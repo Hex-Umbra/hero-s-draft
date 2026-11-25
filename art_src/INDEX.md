@@ -6,7 +6,7 @@ Tout ce que la chaîne pixel art a produit, par catégorie, avec une vignette de
 
 | Catégorie | Dossier | Ce que c'est | Images |
 |:---|:---|:---|:---|
-| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/` | Une créature détourée, en 128 × 192, avec son aperçu sur un fond de fenêtre | 3 |
+| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/` | Une créature détourée, en 128 × 192, avec son aperçu sur un fond de fenêtre | 2 |
 | [Fonds de fenêtre](#fonds-de-fenêtre) | `fonds/<lieu>/` | L'image derrière une créature, dans la fenêtre de son cadre, en 128 × 192 | 3 |
 | [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | 3 |
 | [Décors de la première méthode](#décors-de-la-première-méthode) | `decors/anciens_320x180/<thème>/` | Trois décors en 320 × 180, gardés à part : aucun n'est repris tel quel | 3 |
@@ -20,7 +20,6 @@ La première vignette est le sprite seul ; les suivantes, ses aperçus sur un fo
 
 | Aperçu | Nom | Famille · tier | Taille | Fichier | État |
 |:---|:---|:---|:---|:---|:---|
-| <img src="apercus/sprite_rat_geant.png" width="128" alt=""> <img src="apercus/sprite_rat_geant_foret.png" width="128" alt=""> | **rat_geant** | rat · tier 1 | 128 × 192 · 7 calques | `sprites/rat/tier_1/rat_geant.aseprite` | sprite livré le 14/11/2026, à 80 % de sa taille de génération, pattes arrière et liseré posés — brief validé le 13/11/2026. **Figure retenue :** l'essai de l'audit sur la graine 471738 (guide lâche, prompt corrigé), auquel le propriétaire a fait ajouter les pattes arrière (tour 11), puis qu'il a fait réduire à 80 % (tour 12), la taille qu'il juge parfaite devant les fonds. Il a laissé à l'agent les décisions de la fin de chaîne (ombre, rose, pelage, calques). **Reste :** la retouche à la main (étape 9) — [brief](sprites/rat/tier_1/rat_geant_brief.md) |
 | <img src="apercus/sprite_squelette.png" width="128" alt=""> <img src="apercus/sprite_squelette_foret.png" width="128" alt=""> | **squelette** | squelette · tier 2 | 128 × 192 · 6 calques | `sprites/squelette/tier_2/squelette.aseprite` | — |
 | <img src="apercus/sprite_squelette_faucheuse.png" width="128" alt=""> <img src="apercus/sprite_squelette_faucheuse_foret.png" width="128" alt=""> | **squelette_faucheuse** | squelette · tier 3 | 128 × 192 · 5 calques | `sprites/squelette/tier_3/squelette_faucheuse.aseprite` | — |
 

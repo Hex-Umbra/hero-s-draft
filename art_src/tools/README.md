@@ -105,7 +105,7 @@ Toutes se lancent depuis ce dossier.
 | `window_import.py` | Les fonds de fenêtre : mise sur la grille, un calque. |
 | `pose.py` | Le dessin commun des guides de pose : le bonhomme OpenPose, avec ses couleurs par membre et la convention gauche-droite, et l'écriture des trois guides. |
 | `creature_faucheuse_pose.py`, `creature_squelette_pose.py` | Les guides de pose de la Faucheuse et du Squelette : leurs points et leur équipement. |
-| `creature_rat_geant_pose.py` | Le guide du Rat géant, en contours seuls : la silhouette et les tracés de queues essayés tour par tour. |
+| `creature_rat_geant_pose.py` | Le guide du Rat géant, en contours seuls : la silhouette et les tracés de queues essayés tour par tour. Le Rat géant est aux archives depuis le 25/11/2026 ; le script reste l'exemple d'un guide de créature non humanoïde. |
 | `fond_uni.py` | L'aplatissement d'un fond généré en un ou deux tons. |
 | `creature_controle.py` | La planche du contrôle en situation d'une créature. |
 | `creature_reduire.py` | La réduction d'une créature validée, et le contrôle de sa grille. |

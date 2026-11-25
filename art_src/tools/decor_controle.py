@@ -11,7 +11,7 @@ cartes. Voir ../docs/workflow_decor.md, etape 6.
 d'ensemble, une repeinte — qu'on juge ainsi avant de payer le dernier pas : elle est alors lue a
 un pixel par case. Un ennemi se donne par son tier et son sprite, en .aseprite depuis art_src/ ;
 « ancien:<id> » pose l'ancien sprite de assets/data/enemies/<id>/, recadre sur son illustration
-(B75). Sans --ennemis, les trois creatures livrees et un ancien sprite. --zones ajoute, en voile
+(B75). Sans --ennemis, deux anciens sprites et les deux squelettes produits. --zones ajoute, en voile
 clair, ce que l'interface recouvre.
 
 C'est une maquette, pas le jeu : les places viennent des maquettes du 23/11/2026 (B72, B73, B77),
@@ -39,7 +39,7 @@ PITCH = 310        # d'une carte d'ennemi a la suivante
 TIERS = {1: ((88, 120), 12), 2: ((96, 128), 16), 3: ((104, 136), 20), 4: ((112, 144), 24), 5: ((120, 152), 28)}  # B73
 OLD_CROP = (308, 329, 1388, 1949)  # l'illustration d'un ancien sprite, la meme sur les quatre peintures (B75)
 ZONES = {"ennemis": (40, 14, 600, 126), "heros": (285, 137, 355, 231), "main": (95, 238, 545, 360)}  # sur la grille du decor
-DEFAULT_ROW = ["1:sprites/rat/tier_1/rat_geant.aseprite", "1:ancien:gobelin",
+DEFAULT_ROW = ["1:ancien:slime", "1:ancien:gobelin",
                "2:sprites/squelette/tier_2/squelette.aseprite", "3:sprites/squelette/tier_3/squelette_faucheuse.aseprite"]
 
 RED, GREEN, CYAN = (255, 82, 82), (105, 240, 174), (0, 229, 255)
