@@ -257,6 +257,15 @@ Trois fichiers sortent : la figure cadrée (`<préfixe>_cadree.png`), sa silhoue
 - **la planche des calques** (`<préfixe>_calques.png`), chaque calque seul sur un fond vif.
 
 **La grille se lit sur la créature elle-même.** L'outil affiche sa netteté, et s'arrête sous 3. Les calques suivent la règle commune : chaque calque est un objet complet, complété sous ceux qui le couvrent.
+**Une couleur vive se range par sa teinte, sans changer de clarté.** Chaque case prend la couleur d'Apollo la plus proche. Pour une couleur vive, la teinte compte plus que la clarté : un ivoire dans l'ombre ne vire pas au gris bleuté. Le Gobelin a montré la limite de cette règle :
+- Apollo n'a pas d'olive. La peau olive est donc partie vers les deux crèmes les plus pâles de la palette, et son ombre est devenue plus claire que sa lumière.
+- Depuis le 25/11/2026, une couleur vive se compare à l'angle de sa teinte, et sa clarté ne peut s'écarter de plus de 15 sans compter en entier. Le code est dans `bg_import._distance`.
+- Rejouée sur la figure du Gobelin, la règle rend une peau dans les verts d'Apollo, de l'ombre au reflet.
+- Elle ne change presque rien ailleurs : 8 cases de la Faucheuse, l'ocre de la tenue et du bouclier du Squelette un ton plus sombre, et environ 3 % des cases des fonds de fenêtre de la forêt, dont les bruns tirent un peu plus vers le roux.
+- Les fichiers déjà livrés ne sont pas refaits.
+
+**La planche des calques se regarde aussi pour ses couleurs, pas seulement pour son découpage.** Une peau qui sort pâle se signale au propriétaire avant la validation du design : ensuite, c'est tout le corps qu'il faut reprendre.
+
 
 **Le premier calque est toujours l'ombre.** Le propriétaire l'a décidé le 13/11/2026, sur [maquettes](../../docs/presentations/2026-11-13_ombre_au_sol_creatures_maquettes.pptx) :
 - **peinte par le générateur,** sous la ligne de sol, elle est gardée telle quelle. Celle de la Faucheuse porte le bas de sa robe : la retirer couperait la robe sur une ligne droite ;
