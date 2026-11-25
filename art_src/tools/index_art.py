@@ -20,8 +20,7 @@ import re
 
 from PIL import Image
 
-from aseprite_io import HERE
-from creature_lisere import read_layers
+from aseprite_io import HERE, read_layers
 
 ART = os.path.normpath(os.path.join(HERE, ".."))
 OUT, PREVIEWS = os.path.join(ART, "INDEX.md"), os.path.join(ART, "apercus")

@@ -26,8 +26,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 import frame_tier
-from aseprite_io import HERE
-from creature_lisere import read_layers
+from aseprite_io import HERE, read_layers
 
 ART = os.path.join(HERE, "..")
 REPO = os.path.join(ART, "..")

@@ -21,7 +21,7 @@ La taille de la créature dans l'image se choisit pour sa lisibilité, créature
 - **La résolution :** toujours 128 × 192, générée à 1024 × 1536 (8 fois plus grande, pour la grille du LoRA). Le tier ne change pas la résolution.
 - **La ligne de sol :** les pieds, ou le bas de la tenue, tombent sur la ligne y = 183. Ainsi, n'importe quelle créature tient sur n'importe quel fond.
 - **L'ombre :** toute créature a son ombre au sol, dans son propre calque, Ombre, tout en bas (décision du propriétaire du 13/11/2026). C'est celle que le générateur a peinte, ou, s'il n'en a pas peint, une bande sombre posée par le code (étape 6). Le calque se masque d'un clic : le jeu peut charger le sprite avec ou sans son ombre, selon le fond.
-- **Le liseré :** toutes les créatures portent un liseré de lumière d'un pixel, dans son propre calque. Il se pose en dernier, une fois le design validé, jamais dès le départ (étape 8).
+- **Pas de liseré :** le propriétaire a abandonné le liseré de lumière le 25/11/2026, sur le Gobelin. Ce gris clair d'un pixel cernait la créature comme un détourage raté. Le calque a été retiré du Gobelin, du Squelette et de la Faucheuse, dont les versions avec liseré sont aux archives, et l'outil `creature_lisere.py` a été retiré. Une silhouette qui se perd dans son fond se règle par le design, avant la validation de l'étape 7.
 
 ## Les étapes
 
@@ -107,7 +107,6 @@ Le prompt, les exclusions, le script de guide et ses réglages.
 - La réduction, s'il y en a eu une : le facteur et l'ancre.
 - Le détourage (étape 5) : `--pieds` ou `--dy`, et `--ombre-peinte`.
 - Les calques (étape 6) : la recette, `<nom>_calques.json`, avec les mots retenus et ceux qui n'ont rien donné.
-- Le liseré (étape 8) : le calque de la tenue.
 ```
 
 **La dernière section sert à refaire le sprite sans rien deviner.** Sans elle, les réglages choisis après la génération ne sont écrits nulle part : le Squelette a été réduit à 70 % autour d'une ancre que seul un fichier de travail retenait.
@@ -257,6 +256,7 @@ Trois fichiers sortent : la figure cadrée (`<préfixe>_cadree.png`), sa silhoue
 - **la planche des calques** (`<préfixe>_calques.png`), chaque calque seul sur un fond vif.
 
 **La grille se lit sur la créature elle-même.** L'outil affiche sa netteté, et s'arrête sous 3. Les calques suivent la règle commune : chaque calque est un objet complet, complété sous ceux qui le couvrent.
+
 **Une couleur vive se range par sa teinte, sans changer de clarté.** Chaque case prend la couleur d'Apollo la plus proche. Pour une couleur vive, la teinte compte plus que la clarté : un ivoire dans l'ombre ne vire pas au gris bleuté. Le Gobelin a montré la limite de cette règle :
 - Apollo n'a pas d'olive. La peau olive est donc partie vers les deux crèmes les plus pâles de la palette, et son ombre est devenue plus claire que sa lumière.
 - Depuis le 25/11/2026, une couleur vive se compare à l'angle de sa teinte, et sa clarté ne peut s'écarter de plus de 15 sans compter en entier. Le code est dans `bg_import._distance`.
@@ -265,7 +265,6 @@ Trois fichiers sortent : la figure cadrée (`<préfixe>_cadree.png`), sa silhoue
 - Les fichiers déjà livrés ne sont pas refaits.
 
 **La planche des calques se regarde aussi pour ses couleurs, pas seulement pour son découpage.** Une peau qui sort pâle se signale au propriétaire avant la validation du design : ensuite, c'est tout le corps qu'il faut reprendre.
-
 
 **Le premier calque est toujours l'ombre.** Le propriétaire l'a décidé le 13/11/2026, sur [maquettes](../../docs/presentations/2026-11-13_ombre_au_sol_creatures_maquettes.pptx) :
 - **peinte par le générateur,** sous la ligne de sol, elle est gardée telle quelle. Celle de la Faucheuse porte le bas de sa robe : la retirer couperait la robe sur une ligne droite ;
@@ -298,7 +297,7 @@ La planche montre ce que chaque mot isole, en quatre secondes par mot. Un mot ne
 - **« bones » ne rend que le crâne.** Les os s'obtiennent par « skeleton », réclamé après la tenue.
 - **« shadow » n'est pas fiable :** sur la Faucheuse, il désigne la lame de la faux. L'ombre se prend donc sous la ligne de sol, jamais par un mot.
 - **Un pluriel n'est pas un singulier :** sur la Faucheuse, « hand » rend une main et « hands » l'autre. On donne les deux.
-- **Un détail peut n'avoir aucun mot :** les chiffons des genoux du Squelette restent avec les os. C'est une retouche de l'étape 9.
+- **Un détail peut n'avoir aucun mot :** les chiffons des genoux du Squelette restent avec les os. C'est une retouche de l'étape 8.
 
 **Ce que fait l'outil des mots qu'on lui donne :**
 - **Une case qu'aucun mot ne réclame suit ses voisines.** L'outil affiche combien de cases les mots ont réclamées : 93 % pour le Squelette, 98 % pour la Faucheuse.
@@ -321,7 +320,6 @@ Greffer le sprite sur les trois fonds de son biome, puis le poser dans le cadre 
 
 - **Les fonds sont ceux de la forêt** par défaut ; `--fonds` en nomme d'autres.
 - **Le cadre est tracé par `frame_tier.py`.** Sa fenêtre fait 64 × 96, la moitié du sprite : il est agrandi deux fois pour l'accueillir.
-- **Le calque Liseré est masqué**, sauf avec `--avec-lisere`.
 - **La planche ne montre pas l'écran de combat entier :** le cadre y tient lieu de l'écran.
 
 Trois questions :
@@ -329,24 +327,11 @@ Trois questions :
 - Les pieds tombent-ils sur le sol ?
 - Le tier se lit-il, par le détail ?
 
-Ce contrôle se fait **sans liseré** : il juge le design seul. Tant que le propriétaire ne l'a pas validé, on revient aux étapes précédentes. **Si la créature paraît trop grande devant son fond,** on la réduit (voir [Réduire une créature validée](#réduire-une-créature-validée)).
+Tant que le propriétaire ne l'a pas validé, on revient aux étapes précédentes. **Si la créature paraît trop grande devant son fond,** on la réduit (voir [Réduire une créature validée](#réduire-une-créature-validée)).
 
-### 8. Ajouter le liseré, une fois le design validé
-
-Toutes les créatures reçoivent un liseré de lumière d'un pixel sur le bord extérieur de leur tenue. **Il vient à la fin des générations initiales, quand le design est validé**, jamais dès le départ.
-
-`python creature_lisere.py <sprite.aseprite>`, puis la même commande sur l'aperçu :
-- **Il vit dans son propre calque, « Liseré »,** tout en haut, et se masque d'un clic. C'est un effet stylisé, voulu : la seule lumière de la chaîne qui ne soit pas cuite dans son objet.
-- **Il est gris clair** (`#819796`, un gris d'Apollo) et borde le haut et les côtés de la tenue. Le bas, qui touche le sol, n'en reçoit pas.
-- **Le calque de la tenue est `Robe` par défaut.** Pour une créature d'une autre forme, `--calque` nomme le sien. **Une créature sans tenue, ou dont la tenue est petite et posée contre le corps, reçoit le liseré sur son corps** (décision du propriétaire du 25/11/2026, sur le Gobelin, torse nu et en pagne : `--calque Corps`) : c'est lui qui porte la silhouette.
-
-Le liseré détache aussi la tenue des fonds sombres du biome. L'autre piste, recolorer la tenue dans une teinte que les fonds n'ont pas, a été écartée le 10/11/2026 : elle change le personnage (voir [l'exemple de la Faucheuse](exemples/creature_faucheuse.md)).
-
-### 9. Retoucher dans Aseprite
+### 8. Retoucher dans Aseprite
 
 On reprend à la main les fragments mal rangés, les bords et les détails que la grille a perdus.
-
-**Si la retouche change le bord de la tenue,** on relance `creature_lisere.py`. Il relit le fichier dans Aseprite, garde les retouches et recalcule le liseré.
 
 ## Réduire une créature validée
 
@@ -366,7 +351,7 @@ On essaie plusieurs facteurs, et le propriétaire choisit. L'image retenue devie
 | Fichier | Rôle |
 |:---|:---|
 | `<nom>_brief.md` | Le brief : les réponses du propriétaire, le prompt en cours et le journal des tours |
-| `<nom>.aseprite` | Le sprite, sur fond transparent : le livrable. Ses calques : Ombre, puis ceux de sa recette, puis Liseré une fois le design validé |
+| `<nom>.aseprite` | Le sprite, sur fond transparent : le livrable. Ses calques : Ombre, puis ceux de sa recette |
 | `<nom>_calques.json` | La recette de calques : l'ordre des calques, et les mots qui désignent chacun (étape 6) |
 | `<nom>_<biome>.aseprite` | Un aperçu de la créature posée sur un fond de son biome : le calque Décor, puis ceux du sprite |
 | `<nom>_figure_brute.png` | La dernière génération, intacte : celle d'où la figure est tirée. Quand la figure vient d'une réduction ou d'une variation, c'est l'image repeinte ; les générations d'avant vont aux archives. Elle embarque ses réglages (`comfy_meta.py lire`) |

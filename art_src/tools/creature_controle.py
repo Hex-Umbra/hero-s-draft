@@ -4,10 +4,8 @@ Le sprite est pose sur chacun des fonds de son biome, puis dans le cadre de son 
 d'autres creatures (les voisins) posees sur le premier fond. Le cadre est trace par frame_tier.py :
 sa fenetre fait 64 x 96, la moitie du sprite, et il est donc agrandi deux fois pour l'accueillir.
 
-Le controle juge le design seul : le calque Liseré est masque, sauf avec --avec-lisere.
-
     python creature_controle.py <sprite.aseprite> <tier> <planche.png>
-        [--fonds <fond.aseprite> ...] [--voisins <sprite.aseprite> ...] [--avec-lisere]
+        [--fonds <fond.aseprite> ...] [--voisins <sprite.aseprite> ...]
 
 Sans --fonds, les trois fonds de fenetre de la foret. La planche est agrandie trois fois.
 """
@@ -16,21 +14,19 @@ import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-from aseprite_io import HERE
-from creature_lisere import NAME as RIM, read_layers
+from aseprite_io import HERE, read_layers
 from frame_tier import frame
 
 FOREST = [os.path.join(HERE, "..", "fonds", "forest", f"forest_window_{i}.aseprite") for i in (1, 2, 3)]
 ZOOM, GAP, LABEL = 3, 20, 50  # l'agrandissement de la planche, l'espace entre deux vignettes, la hauteur des titres
 
 
-def flat(path, name, hidden=()):
+def flat(path, name):
     """Le rendu d'un .aseprite : ses calques visibles, l'un sur l'autre."""
     layers = read_layers(path, name)
     out = Image.new("RGBA", layers[0][1].size, (0, 0, 0, 0))
-    for n, im in layers:
-        if n not in hidden:
-            out = Image.alpha_composite(out, im)
+    for _, im in layers:
+        out = Image.alpha_composite(out, im)
     return out
 
 
@@ -70,19 +66,17 @@ def main():
     ap.add_argument("planche")
     ap.add_argument("--fonds", nargs="+", default=FOREST, help="les fonds du biome, en .aseprite")
     ap.add_argument("--voisins", nargs="*", default=[], help="d'autres creatures a poser a cote, en .aseprite")
-    ap.add_argument("--avec-lisere", action="store_true", help="garde le calque Liseré visible")
     a = ap.parse_args()
-    hidden = () if a.avec_lisere else (RIM,)
-    sprite = flat(a.sprite, "controle_sprite", hidden)
+    sprite = flat(a.sprite, "controle_sprite")
     backgrounds = [flat(p, f"controle_fond_{i}") for i, p in enumerate(a.fonds)]
     scenes = [Image.alpha_composite(b, sprite) for b in backgrounds]
     stem = lambda p: os.path.splitext(os.path.basename(p))[0]
     tiles = [(stem(p), s) for p, s in zip(a.fonds, scenes)]
     tiles.append((f"Cadre du tier {a.tier}", framed(scenes[0], a.tier)))
     for i, p in enumerate(a.voisins):
-        tiles.append((stem(p), Image.alpha_composite(backgrounds[0], flat(p, f"controle_voisin_{i}", hidden))))
+        tiles.append((stem(p), Image.alpha_composite(backgrounds[0], flat(p, f"controle_voisin_{i}"))))
     sheet(tiles).save(a.planche)
-    print(f"planche : {len(tiles)} vignettes, lisere {'visible' if a.avec_lisere else 'masque'}")
+    print(f"planche : {len(tiles)} vignettes")
 
 
 if __name__ == "__main__":

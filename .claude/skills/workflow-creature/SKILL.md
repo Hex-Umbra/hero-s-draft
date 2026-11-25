@@ -31,10 +31,9 @@ La demande du propriétaire : **$ARGUMENTS**
 | 3. Design | Tu lances le tour annoncé, tu regardes chaque image, tu remplis le journal | La planche du tour, avec ce que tu y vois | **Le choix du propriétaire, à chaque tour** |
 | 4. Anatomie | Tu comptes membres, mains et armes ; tu corriges sur une copie | Ton compte ; l'avant et l'après de chaque correction | **L'accord sur la figure corrigée**, s'il y a eu correction. Sinon tu continues |
 | 5. Détourage | Tu détoures, tu contrôles `_detouree.png` toi-même, tu recommences si besoin | Rien, sauf un défaut que tu ne sais pas corriger | — |
-| 6. Calques | Tu cherches les mots sur leur planche, tu écris `<nom>_calques.json`, tu contrôles la planche des calques | La planche des calques | **L'accord sur les calques**, et sur celui qui recevra le liseré |
+| 6. Calques | Tu cherches les mots sur leur planche, tu écris `<nom>_calques.json`, tu contrôles la planche des calques | La planche des calques | **L'accord sur les calques** |
 | 7. Contrôle en situation | Tu fais la planche de contrôle | La planche, et les trois questions du workflow | **La validation du design** |
-| 8. Liseré | Tu poses le liseré sur le sprite et sur l'aperçu | La planche avec le liseré | — |
-| 9. Retouche | Rien : elle est au propriétaire | La liste de ce qui reste à reprendre à la main | — |
+| 8. Retouche | Rien : elle est au propriétaire | La liste de ce qui reste à reprendre à la main | — |
 
 **Si le design n'est pas validé à l'étape 7,** tu reviens à l'étape que le propriétaire désigne. Trop grande devant son fond : c'est la réduction du workflow, pas une régénération.
 
@@ -76,7 +75,7 @@ Une autre session doit pouvoir reprendre la créature sans te lire. **À chaque 
 
 ## 5. La livraison
 
-La créature est livrée à la fin de l'étape 8. Ton dernier message donne :
+La créature est livrée à la fin de l'étape 7, quand le propriétaire a validé son design. Ton dernier message donne :
 - les fichiers du dossier `art_src/sprites/<famille>/tier_<n>/`, selon le tableau du workflow, et le script de pose s'il y en a un ;
 - ce qui reste à retoucher à la main dans Aseprite, calque par calque ;
 - ce que cette créature a appris, et que tu as écrit dans le workflow ;

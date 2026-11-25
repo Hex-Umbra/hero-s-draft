@@ -37,12 +37,11 @@ import os
 
 from PIL import Image
 
-from aseprite_io import build, check_independent, work, write_manifest
+from aseprite_io import build, check_independent, read_layers, work, write_manifest
 from bg_hall import APOLLO
 from bg_import import MIN_SHARPNESS, _lab, grid_sharpness, lora_grid, tidy, to_grid
 from creature_controle import sheet
 from creature_detour import CELL
-from creature_lisere import read_layers
 
 N8 = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 N4 = [(1, 0), (-1, 0), (0, 1), (0, -1)]
