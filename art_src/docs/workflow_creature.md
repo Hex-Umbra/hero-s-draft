@@ -55,6 +55,11 @@ Avant tout guide et toute génération, l'agent et le propriétaire fixent la cr
 | Quel geste ? Que fait chaque main ? | La place des poignets et de l'équipement dans le guide |
 | Quelle taille dans le cadre, en part de la hauteur ? | La taille du guide. Elle oriente celle de la créature sans la tenir : le générateur déborde souvent de son guide |
 
+**La morphologie se fixe au brief, sauf pour une créature que son nom décrit à lui seul** (décision du propriétaire du 25/11/2026, sur le Gobelin, qui revient sur celle du matin même). Un squelette ou une faucheuse ressemblent toujours à ce qu'ils sont : le nom suffit, et la carrure peut se laisser au générateur. Un gobelin, au contraire, n'a pas de forme arrêtée pour le modèle : sans traits écrits, il le remplit avec ce que suggère le reste du prompt, et dix tours du Gobelin sont sortis en goules et en zombies. Pour une telle créature, le bloc 2 demande la carrure et les traits du visage, et le prompt les porte dès le premier tour :
+- **le sujet en tête et pondéré,** avec ses traits juste derrière, comme le Rat (`(huge rat walking on all four legs:1.4)`) : le sujet ne pèse jamais moins que le vocabulaire du tier ou qu'un objet ;
+- **un tour d'étalonnage d'abord :** la créature seule, sans guide, sans équipement ni geste, jusqu'à ce qu'une image soit la bonne créature. L'équipement vient ensuite, un élément à la fois ;
+- **une palette qui va à la créature :** les ombres bleu nuit du Squelette vont à des os ; sur une peau vivante, elles donnent un cadavre. Une couleur vive répétée (le vert du poison, trois fois) déteint sur la peau et le fond.
+
 **Pour une créature non humanoïde,** le bloc 2 n'a pas encore de règle générale. Voici ce que le Rat géant a fixé (décisions du propriétaire du 13/11/2026), à reprendre comme précédent :
 - **L'orientation.** Un quadrupède vu de profil remplit mal un cadre en hauteur. Le Rat est vu en plongée et avance presque de face vers le joueur. Le corps se raccourcit derrière la tête, et la silhouette tient dans le cadre. Le propriétaire avait dit « trois quarts » : on lui fait confirmer ce qu'il veut sur sa référence, parce que « three-quarter view » tourne nettement le corps.
 - **La taille.** Elle se donne en part de la largeur et de la hauteur, pas de la hauteur seule : pour le Rat, environ 85 % de la largeur et 60 % de la hauteur, queue comprise.
@@ -206,6 +211,13 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 
 **Sans guide, pour un brief ouvert ou une créature non humanoïde.** On commence par explorer en génération libre (`--libre --creature` : 1024 × 1536, avec le LoRA à 0.8), avec le même gabarit et le même nombre d'images par tour. On part général, le type de créature et le ton, puis on précise à chaque tour ce qu'on a aimé. Pour une créature humanoïde, on trace le guide dès que le design est trouvé (étape 2), puis on continue sous le guide. Pour une créature non humanoïde, on trace son guide en contours dès que la pose voulue ne sort pas, ou dès qu'une référence la fixe (étape 2) : la génération libre trouve l'espèce et les couleurs, rarement la posture.
 
+**L'équipement, ce que le Gobelin a appris** (25/11/2026) :
+- **Un objet tenu se lie au sujet, dans la même parenthèse pondérée :** `(small feral goblin holding a short steel dagger:1.4)`. Posée à part, en fin de prompt, la dague n'est venue sur aucune des trente images du premier essai ; liée au sujet, elle vient sur les six.
+- **Un mot d'archétype apporte son costume.** « goblin rogue » donne la dague, mais aussi la tunique, le baudrier et les bottes du voleur ; les exclure ne fait que les réduire. « feral goblin » garde la dague et rend le torse nu et le pagne. On choisit le mot d'archétype pour ce qu'il habille, pas seulement pour ce qu'il tient.
+- **Le générateur rend une lame plus longue que demandé** (« short dagger » sort en épée courte) : on la raccourcit ensuite par le code.
+- **Une retouche de zone qui est surtout du fond efface ce qui est fin :** l'avant-bras qui devait tenir la dague, la pointe d'une lame. Le générateur y remet du fond. Les petits détails (un poison sur une pointe, une goutte, une ébréchure, une corne à retirer) se posent par le code, sur une copie, et ne repassent pas par une retouche, même légère : à 0.4, elle les défait encore.
+- **Une figure de face se retourne en miroir** pour mettre l'arme dans la main que veut le brief : rien d'autre ne change.
+
 ### 4. Vérifier l'anatomie, et corriger
 
 **Compter les membres, les mains et les armes.** Le générateur en ajoute volontiers un. Il laisse aussi une trace de ce qu'on retire : une manche vide, une moitié de main.
@@ -227,6 +239,7 @@ Après chaque correction, on revérifie l'anatomie sur l'image entière.
 - **Les petits trous fermés sont bouchés.** Un grand espace fermé par la créature reste du fond, comme l'intérieur d'une anse ou l'espace entre un bras et le corps.
 - **Les pieds vont sur la ligne de sol**, par cases entières. Sans ombre peinte, l'outil prend le bas de la silhouette pour les pieds et la place tout seul.
 - **`--ombre-peinte`** sert quand le générateur a peint l'ombre au sol avec la créature : le bas de la silhouette est alors l'ombre, pas les pieds. L'outil affiche la largeur des dernières rangées. On y lit la rangée des pieds, là où la silhouette s'élargit en ombre, et on relance avec `--pieds R`. La Faucheuse : `--ombre-peinte --pieds 185`.
+- **Une ombre peinte qui remonte au-dessus de la ligne de sol,** autour des pieds, s'efface de la figure avant le détourage (décision du propriétaire du 25/11/2026, sur le Gobelin). Sinon, le mot du corps la prend aux calques : celle du Gobelin restait presque toute au Corps, l'Ombre n'en gardant que la frange sous le sol. Son gris sans teinte, plus sombre que le fond et plus clair que les contours, redevient le fond de sa rangée ; on détoure ensuite sans `--ombre-peinte`, et le code pose sa propre bande d'ombre (étape 6).
 - **`--masque <masque.png>`** remplace le détourage par le code par le masque de `comfy_masque.py`, pour un fond taché (étape 3). Ce masque retire l'ombre peinte, mais en laisse des restes collés à la créature : **`--miettes`** les retire, en reconnaissant le ton du fond, assombri (27 cases sur le Rat géant).
 - **Une figure générée sur une toile plus petite que le cadre** est posée telle quelle, sans redimensionnement, centrée et les pieds au sol.
 
@@ -316,7 +329,7 @@ Toutes les créatures reçoivent un liseré de lumière d'un pixel sur le bord e
 `python creature_lisere.py <sprite.aseprite>`, puis la même commande sur l'aperçu :
 - **Il vit dans son propre calque, « Liseré »,** tout en haut, et se masque d'un clic. C'est un effet stylisé, voulu : la seule lumière de la chaîne qui ne soit pas cuite dans son objet.
 - **Il est gris clair** (`#819796`, un gris d'Apollo) et borde le haut et les côtés de la tenue. Le bas, qui touche le sol, n'en reçoit pas.
-- **Le calque de la tenue est `Robe` par défaut.** Pour une créature d'une autre forme, `--calque` nomme le sien.
+- **Le calque de la tenue est `Robe` par défaut.** Pour une créature d'une autre forme, `--calque` nomme le sien. **Une créature sans tenue, ou dont la tenue est petite et posée contre le corps, reçoit le liseré sur son corps** (décision du propriétaire du 25/11/2026, sur le Gobelin, torse nu et en pagne : `--calque Corps`) : c'est lui qui porte la silhouette.
 
 Le liseré détache aussi la tenue des fonds sombres du biome. L'autre piste, recolorer la tenue dans une teinte que les fonds n'ont pas, a été écartée le 10/11/2026 : elle change le personnage (voir [l'exemple de la Faucheuse](exemples/creature_faucheuse.md)).
 
