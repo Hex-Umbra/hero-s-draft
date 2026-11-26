@@ -23,6 +23,11 @@ debruitage : plus tot, le guide tient la place des formes et laisse leur dessin 
 --graines N tire N graines neuves, --seed en accepte plusieurs, separees par des virgules. Les
 images du tour sont alors reunies sur une planche, chacune sous sa graine.
 
+--modele change de generateur : sdxl (par defaut), illustrious (un autre checkpoint SDXL, memes
+guides, meme LoRA) ou zimage (Z-Image Turbo, 8 pas a CFG 1, guide par son propre ControlNet Union ;
+pas de retouche, et le negatif ne joue pas). --lora-z lui donne un LoRA fait pour lui, a la force de --lora.
+Hors sdxl, le nom de l'image porte celui du modele.
+
 L'image porte le nom du prefixe, sa graine et son debruitage. Plusieurs prompts sur une meme
 graine s'ecraseraient : --nom donne a chacun son propre nom d'image. Chaque image generee embarque
 son graphe complet (prompt, exclusions, graine, forces, guides) : comfy_meta.py le relit.
@@ -32,6 +37,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -42,7 +48,14 @@ from PIL import Image, ImageDraw, ImageFont
 from aseprite_io import work
 
 HOST = os.environ.get("COMFY_HOST", "http://127.0.0.1:8188")
-CHECKPOINT = "sd_xl_base_1.0.safetensors"
+# les modeles que la chaine sait conduire (--modele) : deux checkpoints SDXL, qui gardent ControlNet Union
+# et le LoRA, ou Z-Image Turbo, un autre generateur, avec ses propres fichiers et son propre guidage
+CHECKPOINTS = {"sdxl": "sd_xl_base_1.0.safetensors", "illustrious": "Illustrious-XL-v2.0.safetensors"}
+CHECKPOINT = CHECKPOINTS["sdxl"]
+ZIMAGE = dict(unet="z_image_turbo_bf16.safetensors", clip="qwen_3_4b.safetensors", vae="ae.safetensors",
+              control="Z-Image-Turbo-Fun-Controlnet-Union.safetensors")
+# l'echantillonnage de Z-Image Turbo, celui du modele de ComfyUI : 8 pas, CFG 1, et le decalage d'AuraFlow
+Z_STEPS, Z_CFG, Z_SAMPLER, Z_SCHEDULER, Z_SHIFT = 8, 1.0, "res_multistep", "simple", 3.0
 CONTROLNET = "controlnet-union-sdxl-1.0-promax.safetensors"
 LORA = "pixel-art-xl.safetensors"
 NEGATIVE = ("blurry, smooth gradients, 3d render, photo, realistic, text, letters, watermark, signature, logo, "
@@ -89,7 +102,7 @@ CONTROLS = {
 VAE_TILES = dict(tile_size=1024, overlap=64, temporal_size=64, temporal_overlap=8)  # le VAE par morceaux, pour une grande image
 
 
-def workflow(guide, controls, prompt, negative, seed, denoise, lora_strength, size, tiled=False):
+def workflow(guide, controls, prompt, negative, seed, denoise, lora_strength, size, tiled=False, ckpt=CHECKPOINT):
     """Le graphe ComfyUI, au format API : chaque noeud par son numero.
 
     controls : [(image envoyee, type Union, force, fin d'effet)], appliques l'un apres l'autre.
@@ -99,7 +112,7 @@ def workflow(guide, controls, prompt, negative, seed, denoise, lora_strength, si
         return {"class_type": "ImageScale", "inputs": {"image": [node, 0], "upscale_method": "bicubic", "width": size[0], "height": size[1], "crop": "disabled"}}
 
     g = {
-        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": CHECKPOINT}},
+        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": ckpt}},
         "2": {"class_type": "LoraLoader", "inputs": {"model": ["1", 0], "clip": ["1", 1], "lora_name": LORA, "strength_model": lora_strength, "strength_clip": lora_strength}},
         "3": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": prompt}},
         "4": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": negative}},
@@ -125,10 +138,10 @@ def workflow(guide, controls, prompt, negative, seed, denoise, lora_strength, si
     return g
 
 
-def free_workflow(prompt, negative, seed, lora_strength, size):
+def free_workflow(prompt, negative, seed, lora_strength, size, ckpt=CHECKPOINT):
     """Une generation libre, sans guide : le generateur compose seul, pour explorer des idees."""
     return {
-        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": CHECKPOINT}},
+        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": ckpt}},
         "2": {"class_type": "LoraLoader", "inputs": {"model": ["1", 0], "clip": ["1", 1], "lora_name": LORA, "strength_model": lora_strength, "strength_clip": lora_strength}},
         "3": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": prompt}},
         "4": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": negative}},
@@ -139,15 +152,61 @@ def free_workflow(prompt, negative, seed, lora_strength, size):
     }
 
 
+def plain(prompt):
+    """Le prompt sans ses poids : « (goblin:1.4) » devient « goblin ». L'encodeur de Z-Image lit des phrases."""
+    return re.sub(r"\(([^()]*?):\d+(?:\.\d+)?\)", r"\1", prompt)
+
+
+def zimage_workflow(prompt, seed, size, guide=None, controls=(), denoise=1.0, lora=None):
+    """Le graphe de Z-Image Turbo : libre, ou parti de l'image guide et tenu par ses cartes.
+
+    controls : [(image envoyee, force, fin d'effet)] ; le ControlNet Union de Z-Image reconnait seul
+    le type de chaque carte. lora : (fichier, force), un LoRA fait pour Z-Image, qui ne touche que le
+    modele. A CFG 1, le prompt negatif ne joue pas : ce qu'on refuse s'ecrit en positif."""
+    def scaled(node):
+        return {"class_type": "ImageScale", "inputs": {"image": [node, 0], "upscale_method": "bicubic", "width": size[0], "height": size[1], "crop": "disabled"}}
+
+    g = {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": ZIMAGE["unet"], "weight_dtype": "fp8_e4m3fn"}},  # en fp8, pour 8 Go
+        "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": ZIMAGE["clip"], "type": "lumina2", "device": "default"}},
+        "3": {"class_type": "VAELoader", "inputs": {"vae_name": ZIMAGE["vae"]}},
+        "4": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": prompt}},
+        "5": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["4", 0]}},
+    }
+    model = ["1", 0]
+    if lora:
+        g["40"] = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": model, "lora_name": lora[0], "strength_model": lora[1]}}
+        model = ["40", 0]
+    if controls:
+        g["6"] = {"class_type": "ModelPatchLoader", "inputs": {"name": ZIMAGE["control"]}}
+    for i, (image, strength, end) in enumerate(controls):
+        n = 10 + 3 * i
+        g[str(n)] = {"class_type": "LoadImage", "inputs": {"image": image}}
+        g[str(n + 1)] = scaled(str(n))
+        g[str(n + 2)] = {"class_type": "QwenImageDiffsynthControlnet", "inputs": {"model": model, "model_patch": ["6", 0], "vae": ["3", 0], "strength": strength, "image": [str(n + 1), 0], "start_percent": 0.0, "end_percent": end}}
+        model = [str(n + 2), 0]
+    g["7"] = {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": model, "shift": Z_SHIFT}}
+    if guide:
+        g["30"] = {"class_type": "LoadImage", "inputs": {"image": guide}}
+        g["31"] = scaled("30")
+        g["8"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["31", 0], "vae": ["3", 0]}}
+    else:
+        g["8"] = {"class_type": "EmptySD3LatentImage", "inputs": {"width": size[0], "height": size[1], "batch_size": 1}}
+    g["9"] = {"class_type": "KSampler", "inputs": {"model": ["7", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["8", 0], "seed": seed, "steps": Z_STEPS, "cfg": Z_CFG, "sampler_name": Z_SAMPLER, "scheduler": Z_SCHEDULER, "denoise": denoise}}
+    g["98"] = {"class_type": "VAEDecode", "inputs": {"samples": ["9", 0], "vae": ["3", 0]}}
+    g["99"] = {"class_type": "SaveImage", "inputs": {"images": ["98", 0], "filename_prefix": "heros_draft/generation" if guide else "heros_draft/libre"}}
+    return g
+
+
 REPAINT = ("repaint", 1.0)  # le guide de repeinte : son type Union, et sa fin d'effet dans le debruitage
 
 
-def touch_up_workflow(image, mask, prompt, negative, seed, denoise, lora_strength, repaint=None):
+def touch_up_workflow(image, mask, prompt, negative, seed, denoise, lora_strength, repaint=None, ckpt=CHECKPOINT):
     """Une retouche : seule la zone blanche du masque est repeinte, le reste revient a l'identique.
 
     repaint : (image de controle, force). L'image de controle est l'image, noire dans la zone a repeindre."""
     g = {
-        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": CHECKPOINT}},
+        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": ckpt}},
         "2": {"class_type": "LoraLoader", "inputs": {"model": ["1", 0], "clip": ["1", 1], "lora_name": LORA, "strength_model": lora_strength, "strength_clip": lora_strength}},
         "3": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": prompt}},
         "4": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 1], "text": negative}},
@@ -235,6 +294,9 @@ def main():
     ap.add_argument("--repaint", type=float, default=0.0, help="en retouche : force du guide de repeinte, pour repeindre une zone entiere (0 : sans)")
     ap.add_argument("--exclure", default="", help="ce qui s'ajoute au prompt negatif")
     ap.add_argument("--nom", help="le nom de l'image de sortie, a la place de celui du prefixe")
+    ap.add_argument("--modele", choices=["sdxl", "illustrious", "zimage"], default="sdxl",
+                    help="le generateur : SDXL de base (par defaut), Illustrious (SDXL, memes guides et meme LoRA) ou Z-Image Turbo")
+    ap.add_argument("--lora-z", help="avec --modele zimage : le fichier du LoRA pixel art fait pour Z-Image (sans LoRA par defaut)")
     a = ap.parse_args()
     if a.seed and a.graines:
         ap.error("--seed ou --graines, pas les deux")
@@ -243,7 +305,13 @@ def main():
             setattr(a, k, v)
     seeds = ([random.SystemRandom().randrange(1, 1_000_000) for _ in range(a.graines)] if a.graines
              else [int(v) for v in (a.seed or "7").split(",")])
-    name = a.nom or os.path.basename(a.prefix)
+    if a.modele == "zimage" and a.retouche:
+        ap.error("--retouche n'est pas branchee sur Z-Image : elle reste au modele SDXL")
+    name = (a.nom or os.path.basename(a.prefix)) + ("" if a.modele == "sdxl" or a.nom else f"_{a.modele}")
+    ckpt = CHECKPOINTS.get(a.modele)
+    if a.lora_z and a.modele != "zimage":
+        ap.error("--lora-z ne sert qu'avec --modele zimage")
+    z_lora = (a.lora_z, a.lora) if a.lora_z else None
     size = tuple(int(v) for v in a.size.split("x"))
     single = a.libre or a.sujet or a.creature or a.retouche
     negative = NEGATIVE + (ONE_FIGURE if single else NO_FIGURES) + (", " + a.exclure if a.exclure else "")
@@ -261,17 +329,24 @@ def main():
             control = work("comfy", f"{name}_repaint.png")
             Image.composite(Image.new("RGB", source.size, (0, 0, 0)), source, Image.open(band).convert("L")).save(control)
             repaint = (upload(control), a.repaint)
-        graph = lambda seed: touch_up_workflow(*names, a.prompt, negative, seed, a.denoise, a.lora, repaint)
+        graph = lambda seed: touch_up_workflow(*names, a.prompt, negative, seed, a.denoise, a.lora, repaint, ckpt=ckpt)
         stem = lambda seed: f"{name}_retouche_s{seed}_d{a.denoise}"
+    elif a.libre and a.modele == "zimage":
+        graph = lambda seed: zimage_workflow(plain(a.prompt), seed, size, lora=z_lora)
+        stem = lambda seed: f"{name}_libre_s{seed}"
     elif a.libre:
-        graph = lambda seed: free_workflow(a.prompt, negative, seed, a.lora, size)
+        graph = lambda seed: free_workflow(a.prompt, negative, seed, a.lora, size, ckpt=ckpt)
         stem = lambda seed: f"{name}_libre_s{seed}"
     else:
         strengths = {"pose": a.pose, "depth": a.depth, "edges": a.edges}
         controls = [(upload(f"{a.prefix}_{suffix}.png"), kind, strengths[k], a.edges_fin if k == "edges" else end)
                     for k, (suffix, kind, end) in CONTROLS.items() if strengths[k] > 0]
         guide = upload(f"{a.prefix}_{a.guide}.png")
-        graph = lambda seed: workflow(guide, controls, a.prompt, negative, seed, a.denoise, a.lora, size)
+        if a.modele == "zimage":
+            z_controls = [(image, strength, end) for image, _, strength, end in controls]
+            graph = lambda seed: zimage_workflow(plain(a.prompt), seed, size, guide, z_controls, a.denoise, z_lora)
+        else:
+            graph = lambda seed: workflow(guide, controls, a.prompt, negative, seed, a.denoise, a.lora, size, ckpt=ckpt)
         stem = lambda seed: f"{name}_s{seed}_d{a.denoise}"
     tiles = []
     for seed in seeds:

@@ -1,7 +1,7 @@
 """Le decoupage d'une creature en calques : ce que toutes les formes de creature partagent.
 
 Une recette dit quelles cases vont a quel calque, et ne contient que cela. Ce module fait le reste :
-la mise sur la grille Apollo, les outils de tri que les recettes combinent, les controles et
+la mise sur la grille et sur la palette, les outils de tri que les recettes combinent, les controles et
 l'ecriture des .aseprite. Deux recettes existent :
 
 - creature_mots_layers.py, celle par defaut, pour toute forme de creature : SAM3 isole ce que
@@ -30,6 +30,11 @@ Toute creature a son ombre, dans le calque SHADOW, tout en bas (regle du 13/11/2
 le generateur a peinte sous la ligne de sol, ou, s'il n'en a pas peint, celle que pose cast_shadow
 sous ce qui repose au sol. Le calque se masque d'un clic : le jeu peut charger le sprite avec ou
 sans son ombre, selon le fond.
+
+Chaque creature a sa palette propre (decision du 26/11/2026) : ses couleurs principales, tirees de
+l'image source, et quelques accents pour les petites taches vives (les yeux). Apollo n'a ni olive
+ni vert-jaune terne, et y ramener une creature en perdait la tonalite. --apollo garde l'ancienne
+mise sur Apollo, celle des creatures livrees avant cette date.
 """
 import argparse
 import math
@@ -47,18 +52,23 @@ N8 = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 N4 = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 SHADOW = "Ombre"  # le calque de l'ombre au sol : peinte avec la creature, ou posee par le code
 DECOR = "Décor"  # le calque que l'apercu ajoute sous la creature
-SHADOW_COLOUR = min(APOLLO, key=sum)  # l'ombre posee par le code : la couleur la plus sombre d'Apollo
+PALETTE_SIZE = 24  # la palette propre d'une creature : ses couleurs principales, par la mediane
+ACCENTS = 8  # au plus, les couleurs ajoutees pour une petite tache vive que la mediane ecrase
+ACCENT_GAP = 12  # l'ecart, en Lab, au-dela duquel une case n'est pas rendue par les couleurs principales
+ACCENT_MIN = 3  # les cases qu'il faut a une tache pour gagner sa propre couleur
+ISOLATED_GAP = 22  # l'ecart, en Lab, sous lequel un pixel isole prend la couleur de ses voisines
 
 
 class Figure:
-    """Ce qu'une recette lit : la creature sur la grille Apollo, son image source et sa silhouette.
+    """Ce qu'une recette lit : la creature sur la grille et sur sa palette, son image source et sa silhouette.
 
     cells : les cases de la creature ; colour et lab : leur couleur sur la grille ; ground : la ligne
     de sol. La grille fond ensemble des matieres que la source distingue encore : tone et core
     lisent la source."""
 
-    def __init__(self, img, src, silhouette, ground):
-        self.img, self.src, self.ground = img, src, ground
+    def __init__(self, img, src, silhouette, ground, palette):
+        self.img, self.src, self.ground, self.palette = img, src, ground, palette
+        self.shadow_colour = min(palette, key=sum)  # l'ombre posee par le code : la couleur la plus sombre
         self.gw, self.gh = img.size
         ip, sp = img.load(), silhouette.load()
         self.cells = {(x, y) for y in range(self.gh) for x in range(self.gw) if sp[x, y]}
@@ -100,7 +110,7 @@ class Figure:
         feet = [x for x, y in standing if feet_row - 2 <= y <= feet_row]
         cx, cy = (min(feet) + max(feet)) / 2 + 0.5, feet_row + 0.5
         rx, ry = 0.674 * ((max(feet) - min(feet)) / 2 + 6), 0.674 * 3.2  # un peu plus large que l'appui, haute de quatre cases
-        return {(gx, gy): SHADOW_COLOUR
+        return {(gx, gy): self.shadow_colour
                 for gy in range(max(0, int(cy - ry) - 1), min(self.gh, int(cy + ry) + 2))
                 for gx in range(max(0, int(cx - rx) - 1), min(self.gw, int(cx + rx) + 2))
                 if math.hypot((gx + 0.5 - cx) / rx, (gy + 0.5 - cy) / ry) < 1}
@@ -109,7 +119,7 @@ class Figure:
         """L'ombre posee par le code, pour une creature vue de dessus : l'empreinte de `lying`, les
         cases de ce qui repose au sol de tout son long, decalee de quelques cases vers le bas. Une
         bande sous les pieds n'a pas de sens ici : tout le corps touche le sol."""
-        return {(x, y + drop): SHADOW_COLOUR for x, y in lying if y + drop < self.gh}
+        return {(x, y + drop): self.shadow_colour for x, y in lying if y + drop < self.gh}
 
     def pick(self, cells):
         """Les cases d'un calque, avec leur couleur sur la grille."""
@@ -166,11 +176,84 @@ def touches(a, b):
     return any((c[0] + dx, c[1] + dy) in b for c in a for dx, dy in N8)
 
 
-def snap(im, t, gw, gh):
-    """L'image sur la grille Apollo, en ne lisant que le coeur de chaque case du LoRA."""
-    out = to_grid(im, t, gw, gh, APOLLO, 0.25)
-    tidy(out)
-    return out
+def own_palette(colours, size=PALETTE_SIZE):
+    """La palette propre d'une creature, tiree des couleurs de ses cases (une par case).
+
+    La mediane en donne les couleurs principales, au plus size. Une petite tache vive, comme les
+    yeux, y pese trop peu pour garder sa couleur : les cases que ces couleurs rendent mal (plus de
+    ACCENT_GAP en Lab) en recoivent quelques autres, une par tache d'au moins ACCENT_MIN cases."""
+    lab = {c: _lab(c) for c in set(colours)}
+
+    def median(cols, n):
+        m = Image.new("RGB", (len(cols), 1))
+        m.putdata(cols)
+        q = m.quantize(colors=n, method=Image.Quantize.MEDIANCUT, kmeans=3, dither=Image.Dither.NONE)
+        p = q.getpalette()
+        return [tuple(p[3 * i:3 * i + 3]) for i in sorted(set(q.get_flattened_data()))]
+
+    def nearest(c, pal):
+        return min(pal, key=lambda v: math.dist(lab[c], _lab(v)))
+
+    pal = median(colours, size)
+    far = [c for c in colours if math.dist(lab[c], _lab(nearest(c, pal))) > ACCENT_GAP]
+    if far:
+        extra = median(far, ACCENTS)
+        count = {e: 0 for e in extra}
+        for c in far:
+            count[nearest(c, extra)] += 1
+        pal += [e for e in extra if count[e] >= ACCENT_MIN and e not in pal]
+    return pal
+
+
+def clean_isolated(img, cells, rounds=2):
+    """Un pixel isole, qu'aucune voisine directe ne partage, prend la couleur la plus frequente de ses
+    huit voisines de la creature, si elle en a au moins trois et qu'elle lui est proche (moins de
+    ISOLATED_GAP en Lab). Un detail franc, un oeil ou un reflet, reste. Renvoie les pixels repris."""
+    cells = set(cells)
+    w, h = img.size
+    lab = {}
+    done = 0
+    for _ in range(rounds):
+        src = img.copy().load()
+        p = img.load()
+        for x, y in cells:
+            c = src[x, y]
+            if any(src[x + dx, y + dy] == c for dx, dy in N4 if 0 <= x + dx < w and 0 <= y + dy < h):
+                continue
+            near = [src[x + dx, y + dy] for dx, dy in N8 if (x + dx, y + dy) in cells]
+            if not near:
+                continue
+            top = max(set(near), key=near.count)
+            for v in (c, top):
+                lab.setdefault(v, _lab(v))
+            if near.count(top) >= 3 and math.dist(lab[c], lab[top]) < ISOLATED_GAP:
+                p[x, y] = top
+                done += 1
+    return done
+
+
+def snap(im, t, gw, gh, cells, apollo=False):
+    """L'image sur la grille, en ne lisant que le coeur de chaque case, et sur sa palette.
+
+    La palette propre se tire des cases de la creature (cells) ; chaque case prend la plus proche
+    de ses couleurs, en Lab, sans trame : ses couleurs sont deja celles de l'image. Puis les pixels
+    isoles proches de leurs voisines sont repris (clean_isolated). Renvoie l'image et sa palette.
+    apollo : l'ancienne mise sur Apollo, avec sa trame, sans cette reprise."""
+    if apollo:
+        out = to_grid(im, t, gw, gh, APOLLO, 0.25)
+        tidy(out)
+        return out, APOLLO
+    out = to_grid(im, t, gw, gh, None, 0.25)
+    op = out.load()
+    palette = own_palette([op[c] for c in cells])
+    pal_lab = [_lab(c) for c in palette]
+    for y in range(gh):
+        for x in range(gw):
+            v = _lab(op[x, y])
+            op[x, y] = palette[min(range(len(palette)), key=lambda i: math.dist(v, pal_lab[i]))]
+    tidy(out, palette)
+    print(f"pixels isoles repris : {clean_isolated(out, cells)}")
+    return out, palette
 
 
 def layer(size, colour):
@@ -181,8 +264,9 @@ def layer(size, colour):
     return im
 
 
-def write(name, layers, out_aseprite, surfaces):
-    """Assemble le .aseprite, verifie apres aller-retour dans Aseprite."""
+def write(name, layers, out_aseprite, surfaces, palette):
+    """Assemble le .aseprite sur sa palette, verifie apres aller-retour dans Aseprite. Les couleurs
+    des calques qui n'y sont pas (celles du decor d'un apercu) s'ajoutent a sa suite."""
     check_independent(layers, surfaces)
     flat = Image.new("RGBA", layers[0][1].size, (0, 0, 0, 0))
     entries = []
@@ -193,8 +277,12 @@ def write(name, layers, out_aseprite, surfaces):
         flat = Image.alpha_composite(flat, im)
     ref = work(name, "detail_ref.png")
     flat.save(ref)
+    colours = list(palette)
+    for _, im in layers:
+        colours += sorted({c[:3] for c in im.get_flattened_data() if c[3]} - set(colours))
+    assert len(colours) <= 255, f"{len(colours)} couleurs : un .aseprite indexe n'en tient que 255"
     build(write_manifest(name, [dict(out=out_aseprite, ref=ref, w=flat.width, h=flat.height,
-                                     palette=[list(c) for c in APOLLO], layers=entries)]))
+                                     palette=[list(c) for c in colours], layers=entries)]))
 
 
 def check_whole(figure, parts):
@@ -217,6 +305,11 @@ def run(separate, add_options=None, description=None):
     ap.add_argument("--sol", type=int, default=183, help="la ligne de sol : en dessous, l'ombre peinte avec la creature")
     ap.add_argument("--apercu", nargs=2, metavar=("FOND", "SORTIE"),
                     help="ecrit aussi la creature posee sur un fond de fenetre : le fond et l'apercu, en .aseprite")
+    ap.add_argument("--grille-fixe", action="store_true",
+                    help=f"lit la creature en cases fixes de {CELL} pixels, calees sur le cadre, sans chercher la grille "
+                         f"peinte : pour une image de Z-Image, qui imite le pixel art sans le poser sur une grille")
+    ap.add_argument("--apollo", action="store_true",
+                    help="ramene la creature sur Apollo, comme celles livrees avant le 26/11/2026, au lieu de sa palette propre")
     if add_options:
         add_options(ap)
     a = ap.parse_args()
@@ -225,13 +318,22 @@ def run(separate, add_options=None, description=None):
     src = Image.open(f"{a.prefix}_cadree.png").convert("RGB")
     assert src.size == (gw * CELL, gh * CELL), "la figure cadree et sa silhouette ne vont pas ensemble"
     sharp = grid_sharpness(src, gw, gh)
-    t = lora_grid(src, gw, gh)
-    if not t:
-        raise SystemExit(f"la creature n'a pas de grille de {CELL} pixels lisible : nettete {sharp[0]:.1f} en largeur, "
-                         f"{sharp[1]:.1f} en hauteur, pour un minimum de {MIN_SHARPNESS}")
-    print(f"grille de la creature : cases de {t[0]:.2f} x {t[2]:.2f} px, decalage {t[1]:+.2f} {t[3]:+.2f}, "
-          f"nettete {sharp[0]:.1f} et {sharp[1]:.1f} (minimum {MIN_SHARPNESS})")
-    figure = Figure(snap(src, t, gw, gh), src, silhouette, a.sol)
+    if a.grille_fixe:
+        t = (float(CELL), 0.0, float(CELL), 0.0)
+        print(f"grille fixe de {CELL} pixels, calee sur le cadre ; la grille peinte n'est pas lue "
+              f"(nettete {sharp[0]:.1f} et {sharp[1]:.1f})")
+    else:
+        t = lora_grid(src, gw, gh)
+        if not t:
+            raise SystemExit(f"la creature n'a pas de grille de {CELL} pixels lisible : nettete {sharp[0]:.1f} en largeur, "
+                             f"{sharp[1]:.1f} en hauteur, pour un minimum de {MIN_SHARPNESS}. Une image d'un generateur "
+                             f"qui ne peint pas de grille (Z-Image) se lit avec --grille-fixe")
+        print(f"grille de la creature : cases de {t[0]:.2f} x {t[2]:.2f} px, decalage {t[1]:+.2f} {t[3]:+.2f}, "
+              f"nettete {sharp[0]:.1f} et {sharp[1]:.1f} (minimum {MIN_SHARPNESS})")
+    sp = silhouette.load()
+    img, palette = snap(src, t, gw, gh, [(x, y) for y in range(gh) for x in range(gw) if sp[x, y]], a.apollo)
+    print("palette : Apollo" if a.apollo else f"palette propre : {len(palette)} couleurs")
+    figure = Figure(img, src, silhouette, a.sol, palette)
     parts = [(n, cells) for n, cells in separate(figure, a) if cells]
     check_whole(figure, parts)
     print(", ".join(f"{n} {len(cells)} cases" for n, cells in parts))
@@ -242,10 +344,10 @@ def run(separate, add_options=None, description=None):
     for _, im in creature:
         whole = Image.alpha_composite(whole, im)
     sheet([("Tous les calques", whole)] + [(n, Image.alpha_composite(vivid, im)) for n, im in creature]).save(f"{a.prefix}_calques.png")
-    write(name + "_sprite", creature, a.sprite, tuple(n for n, _ in creature))
+    write(name + "_sprite", creature, a.sprite, tuple(n for n, _ in creature), palette)
     if a.apercu:
         decor = Image.new("RGBA", size, (0, 0, 0, 0))
         for _, im in read_layers(a.apercu[0], name + "_fond"):
             decor = Image.alpha_composite(decor, im)
         assert decor.size == size and decor.getchannel("A").getextrema()[0] == 255, "le fond doit couvrir tout le cadre du sprite"
-        write(name + "_apercu", [(DECOR, decor)] + creature, a.apercu[1], (DECOR,))
+        write(name + "_apercu", [(DECOR, decor)] + creature, a.apercu[1], (DECOR,), palette)

@@ -27,7 +27,11 @@ import math
 
 from PIL import Image
 
+from bg_import import _Pixels, _representative
+
 CELL = 8  # la taille des cases peintes par le LoRA pixel art
+CORE = CELL // 4  # le bord de case que l'etape des calques ne lit pas : elle ne lit que le coeur
+BACKGROUND_TOLERANCE = 14  # l'ecart au fond local sous lequel la couleur dominante d'une case est le fond
 
 
 def background_colour(im):
@@ -70,7 +74,11 @@ def _local_background(im, figure, radius=8):
 def detour(im, threshold=28, max_hole=16):
     """La silhouette, une valeur par case : une case appartient a la creature si la moitie
     de ses pixels s'ecarte nettement du fond. Un premier passage compare au fond moyen ; le
-    second, au fond local, mesure autour de chaque case. Les petits ilots isoles sont du bruit."""
+    second, au fond local, mesure autour de chaque case. Les petits ilots isoles sont du bruit.
+
+    Une case dont le coeur a pour couleur dominante le fond reste pourtant du fond, meme si la
+    moitie de ses pixels s'en ecarte : la fente etroite entre un bras et le torse, ou le bord d'un
+    contour sombre. L'etape des calques la lirait dans le gris du fond (regle du 26/11/2026)."""
     gw, gh = im.width // CELL, im.height // CELL
     bg = background_colour(im)
     rough = _far_cells(im, lambda cx, cy: bg, threshold)
@@ -92,8 +100,16 @@ def detour(im, threshold=28, max_hole=16):
                     stack.append(n)
         if len(comp) >= 20:
             kept.update(comp)
+    px = _Pixels(im.load(), im.size)
+
+    def is_background(cx, cy):
+        core = _representative(px, cx * CELL + CORE, (cx + 1) * CELL - CORE, cy * CELL + CORE, (cy + 1) * CELL - CORE)
+        return min(math.dist(core, field[cx, cy]), math.dist(core, bg)) <= BACKGROUND_TOLERANCE  # le fond local se teinte pres de la creature
+
+    kept = {c for c in kept if not is_background(*c)}
     # un petit trou ferme est une case de la creature trop proche du fond (un gris d'os) : on le
-    # bouche. Un grand trou ferme est du vrai fond, entoure par la creature (sous la lame d'une faux).
+    # bouche, sauf ses cases dont la couleur dominante est le fond lui-meme. Un grand trou ferme
+    # est du vrai fond, entoure par la creature (sous la lame d'une faux).
     holes, seen = [], set(kept)
     for start in ((x, y) for y in range(gh) for x in range(gw)):
         if start in seen:
@@ -110,7 +126,7 @@ def detour(im, threshold=28, max_hole=16):
                     stack.append(n)
         if not edge and len(comp) <= max_hole:
             holes.extend(comp)
-    kept.update(holes)
+    kept.update(c for c in holes if not is_background(*c))  # une fente fermee entre un bras et le torse reste du fond
     mask = Image.new("L", (gw, gh), 0)
     mp = mask.load()
     for c in kept:

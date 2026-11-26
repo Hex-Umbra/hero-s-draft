@@ -161,6 +161,14 @@ L'agent annonce le nombre avant chaque tour, montre toutes les images, et le pro
 
 La fin d'effet de la pose est fixée dans `comfy_gen.py`, elle aussi ; celle des contours se règle par `--edges-fin`. À une force de 0.4, les contours gardent la place d'un objet mais pas sa forme : l'écu du Squelette n'était pas rond. **Ces réglages sont provisoires.** Une session dédiée doit les affiner, pour que la base de chaque génération reste la même et que seuls la créature et ses détails changent.
 
+**Un essai, le 26/11/2026 : d'autres générateurs.** `comfy_gen.py --modele` en choisit trois : `sdxl` (le défaut), `illustrious` (un autre checkpoint SDXL, avec le même LoRA et le même ControlNet) et `zimage` (Z-Image Turbo : 8 pas à CFG 1, son propre ControlNet Union, pas de retouche, et le négatif ne joue pas). `--lora-z` donne à Z-Image un LoRA fait pour lui. Le banc d'essai : le prompt et les exclusions du tour É5 du Gobelin, en génération libre, sur ses six graines.
+- **Z-Image Turbo suit le prompt bien mieux que SDXL :** une seule dague courte tenue basse, l'autre main en poing, le pagne déchiré, la ceinture d'os et ses fioles, que SDXL n'a jamais sorties ; ni cornes ni seconde tête. Seul, il dessine un gobelin cartoon, à la peau vert clair. Les six graines se ressemblent beaucoup : changer de graine explore peu.
+- **Avec un LoRA pixel art, il devient plus sombre et plus terne,** à la peau olive. Elusarca (`elusarca-pixel-art.safetensors`, sans mot déclencheur, « pixel art » dans le prompt) est le plus proche du dark fantasy ; tarn59 (`pixel_art_style_z_image_turbo.safetensors`, déclenché par « Pixel art style. ») reste plus cartoon. Tous deux à 0.8.
+- **Z-Image ne peint pas de grille :** aucune taille de pixel, de 4 à 16, ne ressort, avec ou sans LoRA (netteté entre 1 et 8). À l'étape 6, il se lit en grille fixe.
+- **Illustrious peint la grille la plus nette** (22 à 57), mais il tire le gobelin vers l'anime : silhouettes d'elfe, peau citron, ni ceinture d'os ni fioles, trois graines sur six inutilisables. Il est entraîné sur des tags : un prompt en tags n'a pas été essayé.
+
+**Le propriétaire poursuit avec Z-Image et elusarca** (décision du 26/11/2026) : leurs images passent l'étape 6 en grille fixe. Le réglage par défaut de `comfy_gen.py` reste SDXL.
+
 **Un premier essai, le 12/11/2026 : la taille de la toile.** Six graines du Squelette, à 1024 × 1536 puis à 832 × 1248, avec le même prompt et le même guide. Aucune des douze images n'a de membre en trop. Le bâton et l'écu au bras sortent sur trois images à la grande taille, et sur deux à la petite ; le fond est uni sur trois, puis sur quatre. La petite taille prend 48 secondes au lieu de 72. Sur cet échantillon, rien ne justifie de changer de taille.
 
 **Le gabarit du prompt**, à compléter dans cet ordre :
@@ -236,6 +244,7 @@ Après chaque correction, on revérifie l'anatomie sur l'image entière.
 `python creature_detour.py <figure.png> <préfixe>`. La créature est détourée seule : aucun fond n'entre dans son sprite.
 - **Le détourage se fait case par case**, sur les cases de 8 pixels du LoRA. Chaque case est comparée au fond local, mesuré autour d'elle.
 - **Les petits trous fermés sont bouchés.** Un grand espace fermé par la créature reste du fond, comme l'intérieur d'une anse ou l'espace entre un bras et le corps.
+- **Une case dont le cœur a pour couleur dominante le fond reste du fond** (décision du propriétaire du 26/11/2026), même si la moitié de ses pixels s'en écarte, et même au milieu d'un petit trou à boucher. Ce sont les fentes étroites, d'une case, entre un bras et le torse, et le bord des contours sombres : l'étape 6 les lisait dans le gris du fond, en bandes grises le long du corps. Le fond se compare à celui de la case, mesuré autour d'elle, et à celui de toute l'image : près de la créature, le fond mesuré se teinte de ses couleurs. Sur le Gobelin de Z-Image (elusarca 44909), 87 cases sortent de la silhouette, et la forêt se voit entre le bras et le torse. Sur les figures déjà livrées, qui ne sont pas refaites, la règle en retirerait 24 au Gobelin, 47 à la Faucheuse et 102 au Squelette : le long du bâton, entre les côtes, au bord de la robe, et quelques cases claires au bord de son ombre peinte.
 - **Les pieds vont sur la ligne de sol**, par cases entières. Sans ombre peinte, l'outil prend le bas de la silhouette pour les pieds et la place tout seul.
 - **`--ombre-peinte`** sert quand le générateur a peint l'ombre au sol avec la créature : le bas de la silhouette est alors l'ombre, pas les pieds. L'outil affiche la largeur des dernières rangées. On y lit la rangée des pieds, là où la silhouette s'élargit en ombre, et on relance avec `--pieds R`. La Faucheuse : `--ombre-peinte --pieds 185`.
 - **Une ombre peinte qui remonte au-dessus de la ligne de sol,** autour des pieds, s'efface de la figure avant le détourage (décision du propriétaire du 25/11/2026, sur le Gobelin). Sinon, le mot du corps la prend aux calques : celle du Gobelin restait presque toute au Corps, l'Ombre n'en gardant que la frange sous le sol. Son gris sans teinte, plus sombre que le fond et plus clair que les contours, redevient le fond de sa rangée ; on détoure ensuite sans `--ombre-peinte`, et le code pose sa propre bande d'ombre (étape 6).
@@ -255,9 +264,17 @@ Trois fichiers sortent : la figure cadrée (`<préfixe>_cadree.png`), sa silhoue
 - **un aperçu**, la créature posée sur un fond de fenêtre de son biome, pour la retoucher en situation. Tant qu'un biome n'a pas ses fonds, on prend ceux de la forêt ;
 - **la planche des calques** (`<préfixe>_calques.png`), chaque calque seul sur un fond vif.
 
-**La grille se lit sur la créature elle-même.** L'outil affiche sa netteté, et s'arrête sous 3. Les calques suivent la règle commune : chaque calque est un objet complet, complété sous ceux qui le couvrent.
+**Les pixels isolés proches de leurs voisines sont repris** (décision du propriétaire du 26/11/2026), avec la palette propre. Un pixel qu'aucune voisine directe ne partage prend la couleur la plus fréquente de ses huit voisines de la créature, si elle en a au moins trois et qu'elle lui est proche, à moins de 22 en Lab. Deux passages. Un détail franc reste : un œil, un reflet, une tache claire peinte par le générateur. Sur le Gobelin de Z-Image, avec la règle de l'étape 5, les pixels isolés passent de 15 % à 6 % de la créature. **Ce qui reste vient de la source :** des points clairs sur la peau, que Z-Image peint lui-même. Un prompt qui les refuse, ou un LoRA moins fort, n'a pas encore été essayé.
 
-**Une couleur vive se range par sa teinte, sans changer de clarté.** Chaque case prend la couleur d'Apollo la plus proche. Pour une couleur vive, la teinte compte plus que la clarté : un ivoire dans l'ombre ne vire pas au gris bleuté. Le Gobelin a montré la limite de cette règle :
+**La grille se lit sur la créature elle-même.** L'outil affiche sa netteté, et s'arrête sous 3. **Une image de Z-Image se lit en grille fixe** (`--grille-fixe`, décision du propriétaire du 26/11/2026) : Z-Image imite le pixel art sans le poser sur une grille, et l'outil découpe alors la figure cadrée en cases de 8 pixels, calées sur le cadre, sans chercher de grille peinte. L'option reste explicite : sans elle, une image SDXL dont la grille s'est perdue est toujours refusée. Essayé le 26/11/2026 sur la graine 44909 d'elusarca, avec la recette du Gobelin : les quatre calques se découpent, et l'aller-retour dans Aseprite est identique. Les calques suivent la règle commune : chaque calque est un objet complet, complété sous ceux qui le couvrent.
+
+**Chaque créature a sa palette propre** (décision du propriétaire du 26/11/2026). L'outil la tire de l'image source : 24 couleurs principales, par la médiane des couleurs de ses cases, puis jusqu'à 8 accents pour les petites taches vives que la médiane écrase (les yeux), chacun pour une tache d'au moins 3 cases que les couleurs principales rendent à plus de 12 en Lab. Chaque case prend la plus proche de ces couleurs, sans trame. Le `.aseprite` reste indexé, sur cette palette : elle se retouche couleur par couleur. L'aperçu ajoute à sa suite les couleurs du décor.
+
+**Pourquoi pas Apollo :** il n'a ni olive ni vert-jaune terne. Sur le Gobelin de Z-Image (elusarca 44909), la peau olive à 112° de teinte partait vers ses verts à 126°, 134° et 145°. Le Gobelin devenait plus vif de 40 %, et 37 % de ses cases changeaient de teinte de plus de 35° ou de clarté de plus de 18 : un grain de trame sur la peau, des points brun-rouge, des oreilles beige rosé au lieu de brun olive. Avec sa palette propre (32 couleurs), l'écart moyen à la source tombe de 21 à 2,6, et sa vivacité reste celle de la source.
+
+**`--apollo` garde l'ancienne mise sur Apollo,** celle des créatures livrées avant le 26/11/2026 : elle les redonne à l'identique. Ce qui suit la décrit.
+
+**Avec `--apollo`, une couleur vive se range par sa teinte, sans changer de clarté.** Chaque case prend la couleur d'Apollo la plus proche. Pour une couleur vive, la teinte compte plus que la clarté : un ivoire dans l'ombre ne vire pas au gris bleuté. Le Gobelin a montré la limite de cette règle :
 - Apollo n'a pas d'olive. La peau olive est donc partie vers les deux crèmes les plus pâles de la palette, et son ombre est devenue plus claire que sa lumière.
 - Depuis le 25/11/2026, une couleur vive se compare à l'angle de sa teinte, et sa clarté ne peut s'écarter de plus de 15 sans compter en entier. Le code est dans `bg_import._distance`.
 - Rejouée sur la figure du Gobelin, la règle rend une peau dans les verts d'Apollo, de l'ombre au reflet.
@@ -268,7 +285,7 @@ Trois fichiers sortent : la figure cadrée (`<préfixe>_cadree.png`), sa silhoue
 
 **Le premier calque est toujours l'ombre.** Le propriétaire l'a décidé le 13/11/2026, sur [maquettes](../../docs/presentations/2026-11-13_ombre_au_sol_creatures_maquettes.pptx) :
 - **peinte par le générateur,** sous la ligne de sol, elle est gardée telle quelle. Celle de la Faucheuse porte le bas de sa robe : la retirer couperait la robe sur une ligne droite ;
-- **sinon, le code en pose une :** une bande pleine, de la couleur la plus sombre d'Apollo, en ellipse aplatie sous ce qui repose au sol. L'arme ne compte pas : elle peut descendre plus bas que les pieds.
+- **sinon, le code en pose une :** une bande pleine, de la couleur la plus sombre de la palette, en ellipse aplatie sous ce qui repose au sol. L'arme ne compte pas : elle peut descendre plus bas que les pieds.
 
 L'outil refuse une recette qui ne livre pas ce calque.
 
@@ -307,7 +324,7 @@ La planche montre ce que chaque mot isole, en quatre secondes par mot. Un mot ne
 **Pourquoi les mots,** depuis le 13/11/2026. La recette d'avant triait les cases par leur couleur et leur forme, avec des seuils réglés pour chaque créature. Sur les deux créatures existantes, les mots rendent des objets entiers là où elle rendait des pointillés : les os du Squelette passent de 482 cases éparses à 933 d'un seul tenant. Le propriétaire a jugé ce découpage bien meilleur.
 
 **Sans ComfyUI, une recette par le code reste possible.** `creature_squelette_layers.py` trie le Squelette et la Faucheuse par la couleur et la forme, avec `--manche` et `--bouclier`. Elle ne sert qu'à une créature en tenue, avec des os et une arme à manche. Écrire une telle recette pour une autre forme demande du code. Deux principes s'y appliquent :
-- **Une couleur ne suffit pas.** Sur la grille Apollo, des matières différentes tombent sur les mêmes gris. On combine la couleur avec la forme : une droite pour un manche, une tache reliée à l'arme pour une lame.
+- **Une couleur ne suffit pas.** Sur la grille, des matières différentes tombent sur les mêmes gris. On combine la couleur avec la forme : une droite pour un manche, une tache reliée à l'arme pour une lame.
 - **En cas de doute, regarder l'image source.** Elle garde des nuances que la grille a fondues ensemble.
 
 **À contrôler :** la planche des calques. Il ne doit y avoir aucun morceau d'un objet rangé dans le calque d'un autre, et aucun objet coupé en deux.
