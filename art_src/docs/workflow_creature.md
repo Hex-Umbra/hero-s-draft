@@ -355,7 +355,7 @@ La planche montre ce que chaque mot isole, en quatre secondes par mot. Un mot ne
    ```
    `vers` est toujours une couleur du sprite : la retouche ne change pas la palette.
 5. **Appliquer sur une copie :** `python creature_retouche.py appliquer <nom>.aseprite <nom>_retouches.json .work/<nom>_retouche.aseprite .work/<nom>_avant_apres.png --apercu <nom>_<biome>.aseprite .work/<nom>_retouche_<biome>.aseprite`. La planche montre chaque zone agrandie, avant et après, puis la créature entière sur son fond. **L'accord du propriétaire sur cette planche est une porte.**
-6. **Une fois l'accord donné,** on rejoue la même commande avec, pour sorties, le sprite et l'aperçu du dossier de la créature.
+6. **Une fois l'accord donné,** on archive d'abord le sprite et l'aperçu d'avant la retouche (décision du propriétaire du 26/11/2026), selon la règle du [README des outils](../tools/README.md) : dans `art_src/archives/<famille>/tier_<n>/<date>_avant_retouche/`, sous leurs noms d'origine. Puis on rejoue la même commande, avec pour entrées les fichiers archivés et pour sorties le sprite et l'aperçu du dossier de la créature.
 
 **Une case qui n'a plus la couleur attendue arrête l'outil.** Les retouches portent sur le sprite que la recette de calques vient d'écrire. Si l'étape 6 est rejouée, la recette réécrit le sprite, puis on réapplique les retouches. Si ses couleurs ont changé, on refait le repérage.
 
