@@ -1,0 +1,5 @@
+{
+  "calques": ["Ombre", "Corps", "Yeux"],
+  "mots": {"Yeux": ["eyes", "eye"], "Corps": ["slime"]},
+  "sous_le_sol": []
+}
