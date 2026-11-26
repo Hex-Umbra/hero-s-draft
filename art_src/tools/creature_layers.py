@@ -57,6 +57,15 @@ ACCENTS = 8  # au plus, les couleurs ajoutees pour une petite tache vive que la 
 ACCENT_GAP = 12  # l'ecart, en Lab, au-dela duquel une case n'est pas rendue par les couleurs principales
 ACCENT_MIN = 3  # les cases qu'il faut a une tache pour gagner sa propre couleur
 ISOLATED_GAP = 22  # l'ecart, en Lab, sous lequel un pixel isole prend la couleur de ses voisines
+COLOURS = 12  # les couleurs du sprite, apres la fusion des plus proches (decision du 26/11/2026)
+KEEP_APART = 25  # l'ecart, en Lab, au-dela duquel deux couleurs ne se fondent pas : un accent reste
+SPECK_SIZE = 2  # au plus, les cases d'un point clair a retirer : un croc en a davantage
+SPECK_RISE = 15  # la clarte dont un point clair depasse tout son entourage
+BLOB_SUBTLE = 20  # l'ecart, en Lab, sous lequel une petite tache n'est qu'une nuance de ce qui l'entoure
+BLOB_SUBTLE_SIZE = 16  # au plus, les cases d'une tache nuancee a fondre dans son entourage (un reflet de peau)
+BLOB_SHARP_SIZE = 3  # au plus, les cases d'une tache contrastee a fondre (un point sombre, un grain)
+BLOB_SURROUND = 0.6  # la part de l'entourage d'une tache que doit tenir une seule couleur
+CONTOUR_DROP = 10  # la clarte dont un trait au bord de la silhouette doit etre plus sombre que son entourage pour en etre le contour
 
 
 class Figure:
@@ -176,12 +185,16 @@ def touches(a, b):
     return any((c[0] + dx, c[1] + dy) in b for c in a for dx, dy in N8)
 
 
-def own_palette(colours, size=PALETTE_SIZE):
+def own_palette(colours, size=PALETTE_SIZE, final=COLOURS):
     """La palette propre d'une creature, tiree des couleurs de ses cases (une par case).
 
     La mediane en donne les couleurs principales, au plus size. Une petite tache vive, comme les
     yeux, y pese trop peu pour garder sa couleur : les cases que ces couleurs rendent mal (plus de
-    ACCENT_GAP en Lab) en recoivent quelques autres, une par tache d'au moins ACCENT_MIN cases."""
+    ACCENT_GAP en Lab) en recoivent quelques autres, une par tache d'au moins ACCENT_MIN cases.
+    Puis les deux couleurs les plus proches se fondent, en moyenne ponderee par leurs cases,
+    jusqu'a final : la mediane laisse des tons presque en double, qui ne font que du bruit. Deux
+    couleurs a plus de KEEP_APART ne se fondent jamais : un accent garde sa couleur, et la palette
+    peut garder plus de final couleurs."""
     lab = {c: _lab(c) for c in set(colours)}
 
     def median(cols, n):
@@ -202,7 +215,67 @@ def own_palette(colours, size=PALETTE_SIZE):
         for c in far:
             count[nearest(c, extra)] += 1
         pal += [e for e in extra if count[e] >= ACCENT_MIN and e not in pal]
-    return pal
+    use = {v: 0 for v in pal}
+    for c in colours:
+        use[nearest(c, pal)] += 1
+    return merge_close([(v, k) for v, k in use.items() if k], final)
+
+
+def merge_close(weighted, final):
+    """Fond deux a deux les couleurs [(couleur, poids)] jusqu'a final, sans jamais fondre deux
+    couleurs a plus de KEEP_APART en Lab. A chaque pas se fond la paire qui coute le moins : son
+    ecart au carre, multiplie par le poids de la plus petite des deux, a peu pres (methode de Ward).
+    Deux tons presque en double se fondent d'abord ; deux grandes surfaces distinctes, comme une
+    peau et des os, restent separees, meme proches."""
+    groups = [(_lab(c), k, [(c, k)]) for c, k in weighted]
+    while len(groups) > final:
+        pairs = [(groups[i][1] * groups[j][1] / (groups[i][1] + groups[j][1]) * math.dist(groups[i][0], groups[j][0]) ** 2, i, j)
+                 for i in range(len(groups)) for j in range(i + 1, len(groups))
+                 if math.dist(groups[i][0], groups[j][0]) <= KEEP_APART]
+        if not pairs:
+            break
+        _, i, j = min(pairs)
+        members = groups[i][2] + groups[j][2]
+        weight = sum(k for _, k in members)
+        rgb = tuple(round(sum(c[t] * k for c, k in members) / weight) for t in range(3))
+        groups[i] = (_lab(rgb), weight, members)
+        del groups[j]
+    return [tuple(round(sum(c[t] * k for c, k in g[2]) / g[1]) for t in range(3)) for g in groups]
+
+
+def remove_specks(img, cells):
+    """Retire les points clairs : une tache d'une couleur, de SPECK_SIZE cases au plus, plus claire
+    de SPECK_RISE que toutes ses voisines, prend la couleur la plus frequente autour d'elle. Le
+    generateur seme ces reflets sur une peau ; un croc, plus grand, reste. Renvoie les taches retirees."""
+    cells = set(cells)
+    p = img.load()
+    lab = {}
+    light = lambda v: lab.setdefault(v, _lab(v))[0]
+    seen, removed = set(), 0
+    for start in sorted(cells):
+        if start in seen:
+            continue
+        colour = p[start]
+        comp, stack = [start], [start]
+        seen.add(start)
+        while stack:
+            x, y = stack.pop()
+            for dx, dy in N8:
+                n = (x + dx, y + dy)
+                if n in cells and n not in seen and p[n] == colour:
+                    seen.add(n)
+                    comp.append(n)
+                    stack.append(n)
+        if len(comp) > SPECK_SIZE:
+            continue
+        ring = [n for n in {(x + dx, y + dy) for x, y in comp for dx, dy in N8} - set(comp) if n in cells]
+        if ring and light(colour) - max(light(p[n]) for n in ring) > SPECK_RISE:
+            around = [p[n] for n in ring]
+            top = max(set(around), key=around.count)
+            for c in comp:
+                p[c] = top
+            removed += 1
+    return removed
 
 
 def clean_isolated(img, cells, rounds=2):
@@ -232,28 +305,90 @@ def clean_isolated(img, cells, rounds=2):
     return done
 
 
-def snap(im, t, gw, gh, cells, apollo=False):
+def accents(palette):
+    """Les accents d'une palette : les couleurs a plus de KEEP_APART de toutes les autres (les yeux,
+    les crocs, une gemme). Une tache ne se fond jamais dans un accent, et un accent ne se fond pas."""
+    lab = [_lab(c) for c in palette]
+    return {c for i, c in enumerate(palette)
+            if all(math.dist(lab[i], lab[j]) > KEEP_APART for j in range(len(palette)) if j != i)}
+
+
+def absorb_blobs(img, cells, palette, rounds=2):
+    """Fond les petites taches dans la surface qui les entoure : une tache d'une couleur, entouree
+    pour BLOB_SURROUND au moins par une seule autre, prend celle-ci. Une nuance (moins de BLOB_SUBTLE
+    en Lab) se fond jusqu'a BLOB_SUBTLE_SIZE cases : un reflet qui raye la peau. Une tache contrastee,
+    jusqu'a BLOB_SHARP_SIZE : un point sombre, un grain gris. Le generateur seme ces grains sur une
+    peau ; a la taille du sprite, ils ne dessinent rien. Les accents restent (voir accents), sauf
+    une case seule de leur couleur, comme un grain d'acier sur la peau ; et un trait sombre au bord
+    de la silhouette aussi : c'est son contour.
+    Renvoie les taches fondues."""
+    cells = set(cells)
+    keep = accents(palette)
+    p = img.load()
+    lab = {}
+    near_lab = lambda v: lab.setdefault(v, _lab(v))
+    done = 0
+    for _ in range(rounds):
+        seen = set()
+        for start in sorted(cells):
+            if start in seen:
+                continue
+            colour = p[start]
+            comp, stack = [start], [start]
+            seen.add(start)
+            while stack:
+                x, y = stack.pop()
+                for dx, dy in N8:
+                    n = (x + dx, y + dy)
+                    if n in cells and n not in seen and p[n] == colour:
+                        seen.add(n)
+                        comp.append(n)
+                        stack.append(n)
+            if (colour in keep and len(comp) > 1) or len(comp) > BLOB_SUBTLE_SIZE:
+                continue
+            ring = [p[n] for n in {(x + dx, y + dy) for x, y in comp for dx, dy in N8} - set(comp) if n in cells]
+            if not ring:
+                continue
+            top = max(set(ring), key=ring.count)
+            if top in keep or ring.count(top) < BLOB_SURROUND * len(ring):
+                continue
+            outside = any((x + dx, y + dy) not in cells for x, y in comp for dx, dy in N8)
+            if outside and near_lab(colour)[0] < near_lab(top)[0] - CONTOUR_DROP:
+                continue  # un trait sombre au bord de la silhouette est son contour
+            gap = math.dist(near_lab(colour), near_lab(top))
+            if len(comp) <= (BLOB_SUBTLE_SIZE if gap < BLOB_SUBTLE else BLOB_SHARP_SIZE):
+                for c in comp:
+                    p[c] = top
+                done += 1
+    return done
+
+
+def snap(im, t, gw, gh, cells, apollo=False, colours=COLOURS):
     """L'image sur la grille, en ne lisant que le coeur de chaque case, et sur sa palette.
 
     La palette propre se tire des cases de la creature (cells) ; chaque case prend la plus proche
     de ses couleurs, en Lab, sans trame : ses couleurs sont deja celles de l'image. Puis les pixels
-    isoles proches de leurs voisines sont repris (clean_isolated). Renvoie l'image et sa palette.
-    apollo : l'ancienne mise sur Apollo, avec sa trame, sans cette reprise."""
+    isoles proches de leurs voisines sont repris (clean_isolated), et les points clairs retires
+    (remove_specks), puis les petites taches fondues dans leur entourage (absorb_blobs). Renvoie
+    l'image et sa palette. colours : les couleurs apres la fusion des plus
+    proches. apollo : l'ancienne mise sur Apollo, avec sa trame, sans ces reprises."""
     if apollo:
         out = to_grid(im, t, gw, gh, APOLLO, 0.25)
         tidy(out)
         return out, APOLLO
     out = to_grid(im, t, gw, gh, None, 0.25)
     op = out.load()
-    palette = own_palette([op[c] for c in cells])
+    palette = own_palette([op[c] for c in cells], final=colours)
     pal_lab = [_lab(c) for c in palette]
     for y in range(gh):
         for x in range(gw):
             v = _lab(op[x, y])
             op[x, y] = palette[min(range(len(palette)), key=lambda i: math.dist(v, pal_lab[i]))]
     tidy(out, palette)
-    print(f"pixels isoles repris : {clean_isolated(out, cells)}")
-    return out, palette
+    print(f"pixels isoles repris : {clean_isolated(out, cells)} ; points clairs retires : {remove_specks(out, cells)} ; "
+          f"petites taches fondues : {absorb_blobs(out, cells, palette)}")
+    used = {op[c] for c in cells}
+    return out, [c for c in palette if c in used]
 
 
 def layer(size, colour):
@@ -308,6 +443,8 @@ def run(separate, add_options=None, description=None):
     ap.add_argument("--grille-fixe", action="store_true",
                     help=f"lit la creature en cases fixes de {CELL} pixels, calees sur le cadre, sans chercher la grille "
                          f"peinte : pour une image de Z-Image, qui imite le pixel art sans le poser sur une grille")
+    ap.add_argument("--couleurs", type=int, default=COLOURS,
+                    help=f"les couleurs du sprite, apres la fusion des plus proches ({COLOURS} par defaut ; un accent garde toujours la sienne)")
     ap.add_argument("--apollo", action="store_true",
                     help="ramene la creature sur Apollo, comme celles livrees avant le 26/11/2026, au lieu de sa palette propre")
     if add_options:
@@ -331,7 +468,7 @@ def run(separate, add_options=None, description=None):
         print(f"grille de la creature : cases de {t[0]:.2f} x {t[2]:.2f} px, decalage {t[1]:+.2f} {t[3]:+.2f}, "
               f"nettete {sharp[0]:.1f} et {sharp[1]:.1f} (minimum {MIN_SHARPNESS})")
     sp = silhouette.load()
-    img, palette = snap(src, t, gw, gh, [(x, y) for y in range(gh) for x in range(gw) if sp[x, y]], a.apollo)
+    img, palette = snap(src, t, gw, gh, [(x, y) for y in range(gh) for x in range(gw) if sp[x, y]], a.apollo, a.couleurs)
     print("palette : Apollo" if a.apollo else f"palette propre : {len(palette)} couleurs")
     figure = Figure(img, src, silhouette, a.sol, palette)
     parts = [(n, cells) for n, cells in separate(figure, a) if cells]

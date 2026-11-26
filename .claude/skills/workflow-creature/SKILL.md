@@ -32,6 +32,7 @@ La demande du propriétaire : **$ARGUMENTS**
 | 4. Anatomie | Tu comptes membres, mains et armes ; tu corriges sur une copie | Ton compte ; l'avant et l'après de chaque correction | **L'accord sur la figure corrigée**, s'il y a eu correction. Sinon tu continues |
 | 5. Détourage | Tu détoures, tu contrôles `_detouree.png` toi-même, tu recommences si besoin | Rien, sauf un défaut que tu ne sais pas corriger | — |
 | 6. Calques | Tu cherches les mots sur leur planche, tu écris `<nom>_calques.json`, tu contrôles la planche des calques | La planche des calques | **L'accord sur les calques** |
+| 6. Passe de netteté | Tu repères les candidats, tu regardes le sprite agrandi zone par zone, et tu retiens ce qui ne dessine rien | La planche des repères et ta liste de zones ; puis la planche avant / après | **L'accord sur la liste**, puis **l'accord sur l'avant / après** |
 | 7. Contrôle en situation | Tu fais la planche de contrôle | La planche, et les trois questions du workflow | **La validation du design** |
 | 8. Retouche | Rien : elle est au propriétaire | La liste de ce qui reste à reprendre à la main | — |
 

@@ -125,8 +125,9 @@ def detour(im, threshold=28, max_hole=16):
                     comp.append(n)
                     stack.append(n)
         if not edge and len(comp) <= max_hole:
-            holes.extend(comp)
-    kept.update(c for c in holes if not is_background(*c))  # une fente fermee entre un bras et le torse reste du fond
+            holes.append(comp)
+    for hole in holes:  # une fente fermee entre un bras et le torse reste du fond ; un trou d'une ou deux cases, jamais
+        kept.update(c for c in hole if len(hole) <= 2 or not is_background(*c))
     mask = Image.new("L", (gw, gh), 0)
     mp = mask.load()
     for c in kept:
