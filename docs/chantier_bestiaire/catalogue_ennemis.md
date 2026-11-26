@@ -24,15 +24,15 @@ Les quatre ennemis d'aujourd'hui ont un sprite en jeu, une peinture de 1696 × 2
 
 | Tier | Vague | Version | Apparaît à l'acte | Ennemis | Liste | Sprites livrés |
 |:---:|:---:|:---|:---:|:---:|:---|:---:|
-| 1 | 4 | `0.6.4` | 1 | 9 | fixée (B49, B53) | 0 / 9 |
+| 1 | 4 | `0.6.4` | 1 | 9 | fixée (B49, B53) | 2 / 9 |
 | 2 | 5 | `0.6.5` | 6 | 7 | à confirmer | 0 / 7 — 1 produit |
 | 3 | 6 | `0.6.6` | 11 | 7 | à confirmer | 0 / 7 — 1 produit |
 | 4 | 8 | `0.6.8` | 16 (B60) | 5 | à confirmer | 0 / 5 |
 | 5 | 9 | `0.6.9` | 21 (B60) | 5 | à confirmer | 0 / 5 |
 | Boss | 10 | `0.7.0` | hors de l'échelle (B47) | aucun concept | — | — |
-| **Total** | | | | **33**, hors boss | | **0 / 33** — 2 produits |
+| **Total** | | | | **33**, hors boss | | **2 / 33** — 2 autres produits |
 
-Compté le 23/11/2026, corrigé le 25/11 : l'essai du Rat géant est aux archives. Les actes d'apparition sont ceux de la cadence d'aujourd'hui, un tier tous les cinq actes ; elle se réexamine avec la difficulté (B64), en vague 7, avant les tiers 4 et 5.
+Compté le 23/11/2026, corrigé le 25/11 (l'essai du Rat géant est aux archives) et le 26/11 (le Gobelin et le Slime livrés). Les actes d'apparition sont ceux de la cadence d'aujourd'hui, un tier tous les cinq actes ; elle se réexamine avec la difficulté (B64), en vague 7, avant les tiers 4 et 5.
 
 ---
 
@@ -42,7 +42,7 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| **Slime** | Slime — les charges | Existant, redessiné (B52) | 18 · 4 · 5 % | 25 · 10 | Attaque 4 | — | ❌ |
+| **Slime** | Slime — les charges | Existant, redessiné (B52) | 18 · 4 · 5 % | 25 · 10 | Attaque 4 | — | ✅ 26/11 |
 | **Gobelin** | Gobelin — le larcin | Existant, redessiné (B52) ; gagne le larcin (B49) | 28 · 5 · 10 % | 35 · 12 | Attaque 5, qui vole 5 or par coup (B57) | #7 larcin | ✅ 25/11 |
 | **Rat** | Rat — la meute | Neuf | 8 · 3 · à fixer | à fixer | Attaque 3, un seul coup (B54) | #3 demi-place | ❌ |
 | **Slime de givre** | Slime | Neuf, créature à part (B44) | 18 · 3 · à fixer | à fixer | Attaque 3, qui pose 2 Gel ; riposte : le héros qui l'attaque a 50 % de chance de prendre 1 Gel (B71) | #5 pose d'une charge, #20 riposte | ❌ |
