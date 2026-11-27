@@ -58,7 +58,7 @@ Avant tout guide et toute génération, l'agent et le propriétaire fixent la cr
 
 **La morphologie se fixe au brief, sauf pour une créature que son nom décrit à lui seul** (décision du propriétaire du 25/11/2026, sur le Gobelin, qui revient sur celle du matin même). Un squelette ou une faucheuse ressemblent toujours à ce qu'ils sont : le nom suffit, et la carrure peut se laisser au générateur. Un gobelin, au contraire, n'a pas de forme arrêtée pour le modèle : sans traits écrits, il le remplit avec ce que suggère le reste du prompt, et dix tours du Gobelin sont sortis en goules et en zombies. Pour une telle créature, le bloc 2 demande la carrure et les traits du visage, et le prompt les porte dès le premier tour :
 - **le sujet en tête et pondéré,** avec ses traits juste derrière, comme le Rat (`(huge rat walking on all four legs:1.4)`) : le sujet ne pèse jamais moins que le vocabulaire du tier ou qu'un objet ;
-- **un tour d'étalonnage d'abord :** la créature seule, sans guide, sans équipement ni geste, jusqu'à ce qu'une image soit la bonne créature. L'équipement vient ensuite, un élément à la fois ;
+- **un tour d'étalonnage d'abord :** la créature seule, sans guide, sans équipement ni geste, jusqu'à ce qu'une image soit la bonne créature. L'équipement vient ensuite, un élément à la fois. **Il précède le guide, même pour un humanoïde** (décision du propriétaire du 27/11/2026, sur le Kobold, à la suite du Gobelin livré, sorti en génération libre sous Z-Image) : le guide OpenPose ne se trace que si la pose voulue ne sort pas ;
 - **une palette qui va à la créature :** les ombres bleu nuit du Squelette vont à des os ; sur une peau vivante, elles donnent un cadavre. Une couleur vive répétée (le vert du poison, trois fois) déteint sur la peau et le fond.
 
 **Pour une créature non humanoïde,** le bloc 2 n'a pas encore de règle générale. Voici ce que le Rat géant a fixé (décisions du propriétaire du 13/11/2026), à reprendre comme précédent :
@@ -217,7 +217,7 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Plusieurs prompts sur sa graine,** chacun changeant une chose : six bâtons et écus de styles différents, pour le Squelette. `comfy_gen.py` nomme ses images par préfixe, graine et denoise : `--nom` donne à chaque prompt son propre nom d'image, sinon elles s'écrasent.
 - **L'img2img :** l'image retenue devient l'image de départ. On la copie en `<préfixe>_base.png`, à côté des guides de pose et de contours, puis on génère avec `--creature --guide base`, un denoise de 0.6 à 0.7 et des graines neuves. La composition reste, les détails changent.
 
-**Sans guide, pour un brief ouvert ou une créature non humanoïde.** On commence par explorer en génération libre (`--libre --creature` : 1024 × 1536, avec le LoRA à 0.8), avec le même gabarit et le même nombre d'images par tour. On part général, le type de créature et le ton, puis on précise à chaque tour ce qu'on a aimé. Pour une créature humanoïde, on trace le guide dès que le design est trouvé (étape 2), puis on continue sous le guide. Pour une créature non humanoïde, on trace son guide en contours dès que la pose voulue ne sort pas, ou dès qu'une référence la fixe (étape 2) : la génération libre trouve l'espèce et les couleurs, rarement la posture.
+**Sans guide, pour un brief ouvert ou une créature non humanoïde.** On commence par explorer en génération libre (`--libre --creature` : 1024 × 1536, avec le LoRA à 0.8), avec le même gabarit et le même nombre d'images par tour. On part général, le type de créature et le ton, puis on précise à chaque tour ce qu'on a aimé. Pour une créature humanoïde aussi, le guide ne se trace que si la pose voulue ne sort pas (étape 1) : le Gobelin et le Kobold sont sortis sans guide, sous Z-Image. Pour une créature non humanoïde, on trace son guide en contours dès que la pose voulue ne sort pas, ou dès qu'une référence la fixe (étape 2) : la génération libre trouve l'espèce et les couleurs, rarement la posture.
 
 **L'équipement, ce que le Gobelin a appris** (25/11/2026) :
 - **Un objet tenu se lie au sujet, dans la même parenthèse pondérée :** `(small feral goblin holding a short steel dagger:1.4)`. Posée à part, en fin de prompt, la dague n'est venue sur aucune des trente images du premier essai ; liée au sujet, elle vient sur les six.
@@ -225,6 +225,11 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Le générateur rend une lame plus longue que demandé** (« short dagger » sort en épée courte) : on la raccourcit ensuite par le code.
 - **Une retouche de zone qui est surtout du fond efface ce qui est fin :** l'avant-bras qui devait tenir la dague, la pointe d'une lame. Le générateur y remet du fond. Les petits détails (un poison sur une pointe, une goutte, une ébréchure, une corne à retirer) se posent par le code, sur une copie, et ne repassent pas par une retouche, même légère : à 0.4, elle les défait encore.
 - **Une figure de face se retourne en miroir** pour mettre l'arme dans la main que veut le brief : rien d'autre ne change.
+
+**La variation sur une graine, ce que le Kobold a appris** (27/11/2026) :
+- **Sous Z-Image, une graine garde sa créature d'un prompt à l'autre.** Retenue en génération libre, la graine 743595 a gardé la même tête, le même ventre, le même pagne et la même queue sur trois tours où l'on a changé la pose, puis la lance, puis les ailes : trois prompts par tour, sur cette seule graine (`--seed 743595 --nom <préfixe>_v1`…).
+- **Le prompt suit chaque décision du propriétaire, dès qu'elle est prise.** Le propriétaire avait gardé les ailes que la graine lui donnait, mais le prompt disait encore « no wings » : la graine l'ignorait tant que la composition ne bougeait pas, puis l'a suivi dès que la lance l'a changée, et les ailes sont parties sur les trois images. Un trait gardé s'écrit en positif (« bat-like wings »), et ce qui le nie sort du prompt et des exclusions.
+- **« short » ne pèse pas plus sur une lance que sur une dague :** « a short wooden spear » sort plus haute que le kobold.
 
 ### 4. Vérifier l'anatomie, et corriger
 
@@ -317,7 +322,7 @@ L'outil refuse une recette qui ne livre pas ce calque.
 - **`sous_le_sol` :** les calques qui ont le droit de descendre sous la ligne de sol, comme une arme plantée. Tout le reste, sous la ligne de sol, est l'ombre peinte. Ces calques ne comptent pas non plus pour placer l'ombre du code.
 - **`passe_sous`,** facultatif : `{"Corps": ["Tête"]}`, pour un objet qui passe en entier sous un autre. Un calque n'est complété, par défaut, que sous ce qu'il encadre de près, à moins de 8 cases : assez pour une main sur un manche, pas pour le corps d'une bête sous sa tête.
 - **`ombre_sous`,** facultatif : `["Corps"]`, pour une créature vue de dessus, dont tout le corps touche le sol. Sans ombre peinte, le code pose alors l'ombre sous l'empreinte entière de ces calques, décalée de trois cases vers le bas, et non en bande sous les pieds.
-- **`miettes`,** facultatif : `{"Corps": "Tête"}`. Les morceaux détachés du premier calque vont au second : les moustaches du Rat géant, que « rat » désigne et pas « head ».
+- **`miettes`,** facultatif : `{"Corps": "Tête"}`. Les morceaux détachés du premier calque vont au second : les moustaches du Rat géant, que « rat » désigne et pas « head ». **Il ne sert pas quand un calque qui couvre coupe le premier en morceaux :** sur le Kobold, le Pagne coupe le Corps en deux, le buste et les jambes, et `{"Corps": "Ailes"}` a donné aux Ailes les jambes et la queue avec les quatre griffes visées. Ces cases restent alors à la passe de netteté ou à la retouche.
 
 **Les mots se cherchent sur une planche, avant d'écrire la recette :**
 
@@ -328,6 +333,7 @@ La planche montre ce que chaque mot isole, en quatre secondes par mot. Un mot ne
 - **« shadow » n'est pas fiable :** sur la Faucheuse, il désigne la lame de la faux. L'ombre se prend donc sous la ligne de sol, jamais par un mot.
 - **Un pluriel n'est pas un singulier :** sur la Faucheuse, « hand » rend une main et « hands » l'autre. On donne les deux.
 - **Un détail peut n'avoir aucun mot :** les chiffons des genoux du Squelette restent avec les os. C'est une retouche de l'étape 8.
+- **Une paire peut ne rendre qu'une moitié :** sur le Kobold, « wings », « wing », « bat wing » et « left wing » ne rendent qu'une aile, « right wing » l'autre ; « bat wings » et « dragon wings » rendent les deux. On essaie le nom de la paire avec son espèce.
 
 **Ce que fait l'outil des mots qu'on lui donne :**
 - **Une case qu'aucun mot ne réclame suit ses voisines.** L'outil affiche combien de cases les mots ont réclamées : 93 % pour le Squelette, 98 % pour la Faucheuse.
@@ -341,6 +347,8 @@ La planche montre ce que chaque mot isole, en quatre secondes par mot. Un mot ne
 - **En cas de doute, regarder l'image source.** Elle garde des nuances que la grille a fondues ensemble.
 
 **À contrôler :** la planche des calques. Il ne doit y avoir aucun morceau d'un objet rangé dans le calque d'un autre, et aucun objet coupé en deux.
+
+**Une correction de forme demandée sur la planche se fait par le code, sur une copie,** puis passe par la même porte : sur le Kobold, la hampe redessinée en ligne droite, en paliers réguliers, sur 4 cases de large, et les cases isolées du Corps reprises. **Elle ne se rejoue pas par la recette,** qui ne touche que le découpage : si l'étape 6 est rejouée, on rejoue le script de correction sur sa sortie, puis les retouches. Le script reste dans `.work/`, jetable : le brief garde sa règle, de quoi le réécrire.
 
 **Puis la passe de netteté** (décision du propriétaire du 26/11/2026) : l'agent cherche à l'œil les détails que les règles de la mise sur la grille ont laissés, et les retouche case par case. Le but est un sprite avec moins de détails et aucun pixel posé au hasard. Les règles fondent les grains, les points et les petites taches. Il reste ce qu'une règle ne trie pas sans casser un détail voulu : sur le Gobelin, le reflet du ventre avait la taille des reflets des arcades, qui dessinent le visage.
 
@@ -382,6 +390,8 @@ Trois questions :
 - Le tier se lit-il, par le détail ?
 
 Tant que le propriétaire ne l'a pas validé, on revient aux étapes précédentes. **Si la créature paraît trop grande devant son fond,** on la réduit (voir [Réduire une créature validée](#réduire-une-créature-validée)).
+
+**La taille du brief se juge ici, pas avant :** la génération libre sous Z-Image sort des figures de 60 à 90 % de la hauteur. Le Kobold, voulu à 50 %, a été validé tel quel à 70 %, ailes comprises (le propriétaire, 27/11/2026).
 
 ### 8. Retoucher dans Aseprite
 
