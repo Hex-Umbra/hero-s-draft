@@ -1,9 +1,18 @@
+import 'dart:ui';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/l10n/app_localizations.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
+import 'package:roguelike_card_game/ui/widgets/hud/enemy_intents_panel.dart';
+import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
+import 'package:roguelike_card_game/ui/widgets/hud/intent_pips.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +23,21 @@ void main() {
       );
 
   group('EnemyEffect', () {
+    test('statusId et duration sont refuses hors apply_status', () {
+      for (final key in ['statusId', 'duration']) {
+        expect(
+          () => EnemyEffect.fromJson({
+            'type': 'damage',
+            'value': 4,
+            'target': 'hero',
+            key: key == 'duration' ? 3 : 'poison',
+          }),
+          refusing('clé `$key` refusée sur un effet `damage`'),
+          reason: key,
+        );
+      }
+    });
+
     test('un effet admis se lit : damage vers le heros', () {
       final json = {'type': 'damage', 'value': 8, 'target': 'hero'};
       final effect = EnemyEffect.fromJson(json);
@@ -324,6 +348,79 @@ void main() {
       final might = orc.intents[1].lead.effect;
       expect(might.statusId, 'might');
       expect(might.duration, 99);
+    });
+  });
+
+  group('les lecteurs d une intention', () {
+    final locales = [
+      lookupAppLocalizations(const Locale('fr')),
+      lookupAppLocalizations(const Locale('en')),
+    ];
+    const data = EnemyData(
+      id: 'probe',
+      nameFr: 'Sonde',
+      nameEn: 'Probe',
+      maxHp: 10,
+      baseDamage: 1,
+      spritePath: '',
+    );
+
+    /// Passe l'intention par tous les lecteurs que le HUD appelle au build.
+    void readEverywhere(EnemyIntent intent, ChargeCatalog charges) {
+      final kind = IntentKind.of(intent.lead);
+      IntentPips.visuals(kind);
+      for (final l10n in locales) {
+        IntentPips.of(intent, skipped: false, l10n: l10n);
+        EnemyIntentsPanel.compactValue(intent.lead);
+        EnemyIntentsPanel.label(l10n, intent);
+        EnemyIntentsPanel.explanation(l10n, intent: intent, enemyName: 'X');
+        EnemySheetView.of(
+          EnemyInstance(
+            data: data,
+            stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
+            currentIntent: intent,
+          ),
+          charges: charges,
+          l10n: l10n,
+          locale: l10n.localeName,
+        );
+      }
+    }
+
+    test('chaque ligne de castable est lue par tous les lecteurs', () async {
+      final charges = (await loadGameDataRegistry(rootBundle)).charges;
+      for (final line in EnemyEffect.castable) {
+        for (final statusId in line.statusIds ?? <String?>{null}) {
+          final effect = EnemyEffect(
+            CardEffect(
+              type: line.type,
+              value: 3,
+              statusId: statusId,
+              duration: statusId == null ? null : 99,
+            ),
+            line.target,
+          );
+          expect(line.admits(effect), isTrue, reason: line.label);
+          expect(
+            () => readEverywhere(EnemyIntent([effect]), charges),
+            returnsNormally,
+            reason: line.label,
+          );
+        }
+      }
+    });
+
+    test('chaque intention de chaque ennemi livre est lue', () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      for (final enemy in registry.enemies) {
+        for (final intent in enemy.intents) {
+          expect(
+            () => readEverywhere(intent, registry.charges),
+            returnsNormally,
+            reason: enemy.id,
+          );
+        }
+      }
     });
   });
 }
