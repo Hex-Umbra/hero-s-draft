@@ -26,7 +26,7 @@ The codebase strictly separates three layers — never mix them:
   - `HerosDraftGame` is the root game class orchestrating all Flame components.
   - `lib/game/components/` — `CardComponent`, `FloatingText`, `EffectIcon`, entity components (`entities/`), particle/shake/juice effects (`visual_effects/`), Flame-hosted widgets (`widgets/`).
   - `lib/game/systems/` — standalone game systems.
-  - `lib/game/services/` (incl. `effects/`) — game-level services.
+  - `lib/game/services/` (incl. `effects/` and `enemy_effects/`, the enemy-side interpreter of intent effects) — game-level services.
   - Flame components are visual/reactive only: they read Riverpod state and render it, they never own game logic.
 
 - **State & business logic (Riverpod)** — `lib/game/controllers/`
