@@ -17,9 +17,9 @@ import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/data/stat_rule.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
+import 'intent_fixtures.dart';
 
 /// Les trois passifs du Mage (spec P-41, §6.3).
 void main() {
@@ -85,7 +85,7 @@ void main() {
     baseDamage: 1,
     spritePath: 'slime.png',
     tier: 1,
-    intents: [EnemyIntent(type: IntentType.attack, value: 1)],
+    intents: [attackIntent(1)],
   );
 
   late ProviderContainer container;

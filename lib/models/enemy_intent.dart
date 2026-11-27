@@ -2,28 +2,55 @@ import 'package:meta/meta.dart';
 
 import 'data/card_data.dart';
 
-enum IntentType { attack, defend, buff }
-
+/// Une intention : ses effets, dans l'ordre où ils se résolvent (spec P-05
+/// vague 3, §4.2). Le cycle d'un ennemi est sa liste `intents` (A2).
+@immutable
 class EnemyIntent {
-  final IntentType type;
-  final int value;
+  /// Le nombre d'effets qu'une intention porte au plus en `0.6.3` (A5) ; la
+  /// vague 4 le porte à deux, avec la phrase d'une intention à deux effets.
+  static const int maxEffects = 1;
 
-  EnemyIntent({required this.type, required this.value});
+  final List<EnemyEffect> effects;
 
+  const EnemyIntent(this.effects);
+
+  /// Refuse l'ancien format — `type` ou `value` à la racine (A15) —, toute
+  /// autre clé que `effects`, et `effects` absente, vide ou de plus de
+  /// [maxEffects] effets (A5).
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
-    return EnemyIntent(
-      type: IntentType.values.firstWhere(
-        (e) => e.toString().split('.').last == json['type'],
-        orElse: () => IntentType.attack,
-      ),
-      value: json['value'] as int,
-    );
+    if (json.containsKey('type') || json.containsKey('value')) {
+      throw const FormatException(
+        "format d'avant `0.6.3` : écrire `effects`",
+      );
+    }
+    for (final key in json.keys) {
+      if (key != 'effects') {
+        throw FormatException(
+          'clé `$key` refusée sur une intention — admise : `effects`',
+        );
+      }
+    }
+    final raw = json['effects'];
+    if (raw is! List || raw.isEmpty) {
+      throw const FormatException('`effects` est exigée, et non vide');
+    }
+    if (raw.length > maxEffects) {
+      throw FormatException(
+        '${raw.length} effets : une intention en porte $maxEffects en `0.6.3`',
+      );
+    }
+    return EnemyIntent([
+      for (final effect in raw)
+        EnemyEffect.fromJson(effect as Map<String, dynamic>),
+    ]);
   }
 
   Map<String, dynamic> toJson() => {
-    'type': type.toString().split('.').last,
-    'value': value,
-  };
+        'effects': [for (final effect in effects) effect.toJson()],
+      };
+
+  /// L'effet qui nomme l'intention et dit sa phrase : le premier (§6.2).
+  EnemyEffect get lead => effects.first;
 }
 
 /// Qui un effet d'ennemi vise : le héros, ou le lanceur lui-même.

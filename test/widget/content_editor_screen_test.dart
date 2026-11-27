@@ -712,7 +712,11 @@ void main() {
           'baseDamage': 5,
           'spritePath': 'assets/data/enemies/gobelin/sprite.png',
           'intents': [
-            {'type': 'attack', 'value': 5},
+            {
+              'effects': [
+                {'type': 'damage', 'value': 5, 'target': 'hero'},
+              ],
+            },
           ],
         }),
       );

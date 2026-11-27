@@ -51,6 +51,13 @@ void main() {
         'baseDamage': 5,
         'spritePath': 'enemies/test.png',
         'sfx': 'enemy_attack',
+        'intents': [
+          {
+            'effects': [
+              {'type': 'damage', 'value': 5, 'target': 'hero'},
+            ],
+          },
+        ],
       });
 
       expect(enemy, isA<AudioSource>());

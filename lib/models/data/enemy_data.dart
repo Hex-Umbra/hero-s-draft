@@ -12,7 +12,11 @@ class EnemyData implements AudioSource {
   final int xp;
   final int critChance;
   final int gold;
-  final List<EnemyIntent>? intents;
+
+  /// Le cycle des intentions, dans l'ordre (A2). Le chargement en exige une
+  /// au moins (A10) ; `const []` ne sert qu'aux registres des tests, et un
+  /// ennemi sans intention ne fait rien.
+  final List<EnemyIntent> intents;
   @override
   final String? sfx; // Identifiant de son propre a l'ennemi (voir audio.json)
 
@@ -30,24 +34,40 @@ class EnemyData implements AudioSource {
     this.xp = 20,
     this.critChance = 0,
     this.gold = 10,
-    this.intents,
+    this.intents = const [],
     this.sfx,
   });
 
   String getName(String locale) => locale == 'fr' ? nameFr : nameEn;
 
+  /// Refuse un ennemi sans intention (A10) ; une faute d'intention remonte
+  /// nommée par l'ennemi et l'indice de l'intention, compté depuis 0 comme le
+  /// chemin `intents[0]` de l'éditeur.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
-    var intentsJson = json['intents'] as List?;
-    List<EnemyIntent>? parsedIntents;
-    if (intentsJson != null) {
-      parsedIntents = intentsJson.map((e) => EnemyIntent.fromJson(e)).toList();
+    final id = json['id'] as String;
+    final rawIntents = json['intents'];
+    if (rawIntents is! List || rawIntents.isEmpty) {
+      throw FormatException(
+        '`$id` : `intents` est exigée, et non vide — un ennemi sans '
+        'intention ne fait rien',
+      );
+    }
+    final intents = <EnemyIntent>[];
+    for (var i = 0; i < rawIntents.length; i++) {
+      try {
+        intents.add(
+          EnemyIntent.fromJson(rawIntents[i] as Map<String, dynamic>),
+        );
+      } on FormatException catch (e) {
+        throw FormatException('`$id`, intention $i : ${e.message}');
+      }
     }
 
     final nEn = json['name_en'] as String? ?? json['name'] as String? ?? '';
     final nFr = json['name_fr'] as String? ?? json['name'] as String? ?? '';
 
     return EnemyData(
-      id: json['id'] as String,
+      id: id,
       nameEn: nEn,
       nameFr: nFr,
       maxHp: json['maxHp'] as int,
@@ -57,7 +77,7 @@ class EnemyData implements AudioSource {
       xp: json['xp'] as int? ?? 20,
       critChance: json['critChance'] as int? ?? 0,
       gold: json['gold'] as int? ?? 10,
-      intents: parsedIntents,
+      intents: intents,
       sfx: json['sfx'] as String?,
     );
   }

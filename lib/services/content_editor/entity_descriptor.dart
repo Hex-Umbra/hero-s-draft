@@ -123,7 +123,7 @@ class EntityDescriptor {
   final Set<String> forbiddenKeys;
 
   /// Motif -> valeurs admises, lues sur l'enumeration Dart reelle. Un motif
-  /// imbrique (`intents[].type`) vise chaque element.
+  /// imbrique (`intents[].effects[].type`) vise chaque element.
   final Map<String, List<String>> enumKeys;
 
   /// Comme [enumKeys], pour une cle portant une **liste** de valeurs.
@@ -670,7 +670,7 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     label: 'Ennemi',
     directory: 'enemies',
     folderFile: 'enemy.json',
-    requiredKeys: const {'maxHp', 'baseDamage'},
+    requiredKeys: const {'maxHp', 'baseDamage', 'intents'},
     // Un ennemi n'a **pas** de description : seulement un nom.
     bilingualBases: const ['name'],
     construct: EnemyData.fromJson,
@@ -678,7 +678,16 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       'spritePath': AssetSlot.image('sprite.png'),
       'sfx': AssetSlot.sound(),
     },
-    enumKeys: {'intents[].type': _names(IntentType.values)},
+    // Ce qu'un ennemi porte : la table du modele, lue une fois (A14).
+    enumKeys: {
+      'intents[].effects[].type': [
+        ...{for (final row in EnemyEffect.castable) row.type},
+      ],
+      'intents[].effects[].target': _names(EnemyEffectTarget.values),
+      'intents[].effects[].statusId': [
+        ...{for (final row in EnemyEffect.castable) ...?row.statusIds},
+      ],
+    },
     template: '''
 {
   "maxHp": 30,
@@ -688,7 +697,7 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
   "critChance": 0,
   "gold": 10,
   "intents": [
-    { "type": "attack", "value": 5 }
+    { "effects": [ { "type": "damage", "value": 5, "target": "hero" } ] }
   ]
 }''',
   ),

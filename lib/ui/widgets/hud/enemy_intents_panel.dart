@@ -23,16 +23,17 @@ class EnemyIntentsPanel extends StatefulWidget {
     this.maxHeight,
   });
 
-  /// La valeur affichée dans la pastille compacte d'une intention : les
-  /// dégâts nus pour une attaque, un gain signé pour la défense et le buff.
-  static String compactValue(EnemyIntent intent) => switch (intent.type) {
-        IntentType.attack => '${intent.value}',
-        IntentType.defend || IntentType.buff => '+${intent.value}',
-      };
+  /// La valeur affichée dans la pastille d'un effet : les dégâts nus d'un
+  /// `damage`, un gain signé pour tout autre effet.
+  static String compactValue(EnemyEffect effect) =>
+      effect.effect.type == 'damage'
+          ? '${effect.effect.value}'
+          : '+${effect.effect.value}';
 
-  /// La phrase de l'infobulle d'une intention, sous son libellé complet.
-  /// [skippedState] est le nom de l'état rompu d'un ennemi qui ne fera rien
-  /// ce tour : sa phrase remplace l'explication de l'intention.
+  /// La phrase de l'infobulle d'une intention, sous son libellé complet,
+  /// choisie sur le genre de son premier effet (B10). [skippedState] est le
+  /// nom de l'état rompu d'un ennemi qui ne fera rien ce tour : sa phrase
+  /// remplace l'explication de l'intention.
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -41,16 +42,23 @@ class EnemyIntentsPanel extends StatefulWidget {
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     if (skippedState != null) return l10n.intentSkipped(skippedState);
-    return switch (intent.type) {
-      IntentType.attack => l10n.intentAttackExplanation(enemyName, intent.value),
-      IntentType.defend => l10n.intentDefendExplanation(enemyName, intent.value),
-      IntentType.buff => l10n.intentBuffExplanation(enemyName, intent.value),
+    final value = intent.lead.effect.value;
+    return switch (IntentKind.of(intent.lead)) {
+      IntentKind.quickAttack ||
+      IntentKind.attack ||
+      IntentKind.heavyAttack ||
+      IntentKind.devastatingAttack =>
+        l10n.intentAttackExplanation(enemyName, value),
+      IntentKind.defend => l10n.intentDefendExplanation(enemyName, value),
+      IntentKind.buff => l10n.intentBuffExplanation(enemyName, value),
     };
   }
 
-  /// Le libellé complet d'une intention ; "en attente" tant qu'il n'y en a pas.
+  /// Le libellé de l'infobulle : celui du premier effet, avec sa valeur.
   static String label(AppLocalizations l10n, EnemyIntent? intent) =>
-      intent == null ? l10n.waitingIntents : intent.type.getLabel(l10n, intent.value);
+      intent == null
+          ? l10n.waitingIntents
+          : IntentKind.of(intent.lead).label(l10n, intent.lead.effect.value);
 
   @override
   State<EnemyIntentsPanel> createState() => _EnemyIntentsPanelState();

@@ -29,8 +29,8 @@ class IntentPip {
 /// Les pastilles d'une intention, que le panneau et la fiche dessinent sans
 /// rien savoir de plus.
 abstract final class IntentPips {
-  /// Une liste, la forme que le lot des intentions multiples remplira ; en
-  /// 0.6.1, elle a toujours une pastille.
+  /// Une pastille par effet, dans l'ordre des effets (B6) ; sans intention,
+  /// la pastille d'attente. Le « +1 » n'est pas construit (B56).
   static List<IntentPip> of(
     EnemyIntent? intent, {
     required bool skipped,
@@ -47,35 +47,29 @@ abstract final class IntentPips {
         ),
       ];
     }
-    final (icon, color) = _visuals(intent);
-    return [
-      IntentPip(
-        icon: icon,
-        color: skipped ? Colors.white38 : color,
-        value: EnemyIntentsPanel.compactValue(intent),
-        struck: skipped,
-        waiting: false,
-      ),
-    ];
+    return [for (final effect in intent.effects) _pip(effect, skipped)];
   }
 
-  /// L'icône et la couleur du palier d'une intention : les quatre paliers
-  /// d'attaque suivent les seuils des libellés (6, 12 et 20).
-  static (IconData, Color) _visuals(EnemyIntent intent) {
-    switch (intent.type) {
-      case IntentType.attack:
-        if (intent.value >= 20) {
-          return (Icons.gavel, const Color(0xFFC0392B));
-        } else if (intent.value >= 12) {
-          return (Icons.whatshot, const Color(0xFFE74C3C));
-        } else if (intent.value >= 6) {
-          return (Icons.flash_on, const Color(0xFFFF7675));
-        }
-        return (Icons.bolt, const Color(0xFFF39C12));
-      case IntentType.defend:
-        return (Icons.shield, const Color(0xFF448AFF));
-      case IntentType.buff:
-        return (Icons.trending_up, const Color(0xFFE040FB));
-    }
+  static IntentPip _pip(EnemyEffect effect, bool skipped) {
+    final (icon, color) = visuals(IntentKind.of(effect));
+    return IntentPip(
+      icon: icon,
+      color: skipped ? Colors.white38 : color,
+      value: EnemyIntentsPanel.compactValue(effect),
+      struck: skipped,
+      waiting: false,
+    );
   }
+
+  /// L'icône et la couleur d'un genre d'intention ; les quatre paliers
+  /// d'attaque suivent `IntentKind.attackThresholds`. La légende du tutoriel
+  /// les lit ici.
+  static (IconData, Color) visuals(IntentKind kind) => switch (kind) {
+        IntentKind.quickAttack => (Icons.bolt, const Color(0xFFF39C12)),
+        IntentKind.attack => (Icons.flash_on, const Color(0xFFFF7675)),
+        IntentKind.heavyAttack => (Icons.whatshot, const Color(0xFFE74C3C)),
+        IntentKind.devastatingAttack => (Icons.gavel, const Color(0xFFC0392B)),
+        IntentKind.defend => (Icons.shield, const Color(0xFF448AFF)),
+        IntentKind.buff => (Icons.trending_up, const Color(0xFFE040FB)),
+      };
 }

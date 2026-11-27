@@ -86,25 +86,27 @@ extension RelicRarityExtension on RelicRarity {
   }
 }
 
-extension IntentTypeExtension on IntentType {
-  String getLabel(AppLocalizations l10n, int value) {
-    switch (this) {
-      case IntentType.attack:
-        if (value >= 20) {
-          return l10n.intentDevastatingAttack(value);
-        } else if (value >= 12) {
-          return l10n.intentHeavyAttack(value);
-        } else if (value >= 6) {
-          return l10n.intentAttack(value);
-        } else {
-          return l10n.intentQuickAttack(value);
-        }
-      case IntentType.defend:
-        return l10n.intentDefend(value);
-      case IntentType.buff:
-        return l10n.intentBuff(value);
-    }
-  }
+extension IntentKindLabels on IntentKind {
+  /// Le libellé avec sa valeur : « Attaque Lourde : 15 », « Défense : +6 »,
+  /// « Buff Puissance : +2 » (spec P-05 vague 3, §6.2).
+  String label(AppLocalizations l10n, int value) => switch (this) {
+        IntentKind.quickAttack => l10n.intentQuickAttack(value),
+        IntentKind.attack => l10n.intentAttack(value),
+        IntentKind.heavyAttack => l10n.intentHeavyAttack(value),
+        IntentKind.devastatingAttack => l10n.intentDevastatingAttack(value),
+        IntentKind.defend => l10n.intentDefend(value),
+        IntentKind.buff => l10n.intentBuff(value),
+      };
+
+  /// Le nom sans valeur, celui de la fiche.
+  String title(AppLocalizations l10n) => switch (this) {
+        IntentKind.quickAttack => l10n.intentNameQuickAttack,
+        IntentKind.attack => l10n.intentNameAttack,
+        IntentKind.heavyAttack => l10n.intentNameHeavyAttack,
+        IntentKind.devastatingAttack => l10n.intentNameDevastatingAttack,
+        IntentKind.defend => l10n.intentNameDefend,
+        IntentKind.buff => l10n.intentNameBuff,
+      };
 }
 
 extension MightTargetsLabels on Set<MightTarget> {

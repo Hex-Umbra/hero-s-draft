@@ -7,7 +7,6 @@ import 'package:roguelike_card_game/models/data/card_delta.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/signature_evolution_data.dart';
 import 'package:roguelike_card_game/models/data/stat_rule.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/services/content_editor/entity_descriptor.dart';
 
 void main() {
@@ -483,13 +482,14 @@ void main() {
         {'choices[].actions[].type'});
   });
 
-  test('le type d intention d un ennemi est une enumeration imbriquee', () {
-    // `EnemyIntent.fromJson` retombe en silence sur `attack` : sans cette
-    // declaration, une faute de frappe devient une attaque.
-    expect(
-      kEntityDescriptors[EntityCategory.enemy]!.enumKeys['intents[].type'],
-      IntentType.values.map((e) => e.name).toList(),
-    );
+  test('les types, cibles et statuts d un effet d intention sont des '
+      'enumerations imbriquees', () {
+    final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
+    expect(enumKeys['intents[].effects[].type'],
+        ['damage', 'armor', 'apply_status']);
+    expect(enumKeys['intents[].effects[].target'], ['hero', 'self']);
+    expect(enumKeys['intents[].effects[].statusId'], ['might']);
+    expect(enumKeys.containsKey('intents[].type'), isFalse);
   });
 
   // `forge_slot_row.dart` lit `color` et `icon` par leur nom (`amberAccent`,

@@ -1,29 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../models/data/card_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
 import '../../models/entity_stats.dart';
 import '../../ui/widgets/hud/enemy_intents_panel.dart';
+import '../../ui/widgets/hud/intent_pips.dart';
 import '../tutorial_engine.dart';
 
-/// Un palier d'attaque de `enemy_intents_panel.dart` : son icône, sa
-/// couleur, son libellé bilingue et le seuil de valeur qui le déclenche.
-/// Sert uniquement à légender le panneau ci-dessous ; le calcul du palier
-/// lui-même reste dans `EnemyIntentsPanel`, jamais dupliqué ici.
+/// Le libellé bilingue d'un palier d'attaque, dans l'ordre des paliers. Son
+/// icône, sa couleur et ses bornes se lisent sur `IntentKind` et `IntentPips`,
+/// jamais recopiées ici (spec P-05 vague 3, A8).
 class _IntentTierLegend {
-  final IconData icon;
-  final Color color;
   final String labelFr;
   final String labelEn;
-  final String range;
 
-  const _IntentTierLegend({
-    required this.icon,
-    required this.color,
-    required this.labelFr,
-    required this.labelEn,
-    required this.range,
-  });
+  const _IntentTierLegend(this.labelFr, this.labelEn);
 }
 
 /// Étape 11 — les intentions ennemies, sur le vrai panneau du HUD.
@@ -39,35 +31,20 @@ class TutorialEnemyIntentsWidget extends StatelessWidget {
   const TutorialEnemyIntentsWidget({super.key, required this.engine});
 
   static const List<_IntentTierLegend> _tiers = [
-    _IntentTierLegend(
-      icon: Icons.bolt,
-      color: Color(0xFFF39C12),
-      labelFr: 'Rapide',
-      labelEn: 'Quick',
-      range: '< 6',
-    ),
-    _IntentTierLegend(
-      icon: Icons.flash_on,
-      color: Color(0xFFFF7675),
-      labelFr: 'Attaque',
-      labelEn: 'Attack',
-      range: '6–11',
-    ),
-    _IntentTierLegend(
-      icon: Icons.whatshot,
-      color: Color(0xFFE74C3C),
-      labelFr: 'Lourde',
-      labelEn: 'Heavy',
-      range: '12–19',
-    ),
-    _IntentTierLegend(
-      icon: Icons.gavel,
-      color: Color(0xFFC0392B),
-      labelFr: 'Dévastatrice',
-      labelEn: 'Devastating',
-      range: '≥ 20',
-    ),
+    _IntentTierLegend('Rapide', 'Quick'),
+    _IntentTierLegend('Attaque', 'Attack'),
+    _IntentTierLegend('Lourde', 'Heavy'),
+    _IntentTierLegend('Dévastatrice', 'Devastating'),
   ];
+
+  /// Les bornes de chaque palier d'attaque, en texte, lues sur [thresholds] :
+  /// la première sous le premier seuil, la dernière à partir du dernier.
+  static List<String> attackRanges(List<int> thresholds) => [
+        '< ${thresholds.first}',
+        for (var i = 1; i < thresholds.length; i++)
+          '${thresholds[i - 1]}–${thresholds[i] - 1}',
+        '≥ ${thresholds.last}',
+      ];
 
   /// Ennemi d'entraînement dont l'intention d'attaque affichée vaut [value].
   ///
@@ -84,12 +61,22 @@ class TutorialEnemyIntentsWidget extends StatelessWidget {
         armure: 0,
         might: data.baseDamage,
       ),
-      currentIntent: EnemyIntent(type: IntentType.attack, value: value),
+      currentIntent: EnemyIntent([
+        EnemyEffect(
+          CardEffect(type: 'damage', value: value),
+          EnemyEffectTarget.hero,
+        ),
+      ]),
     );
   }
 
-  Widget _legendRow(bool isFrench, _IntentTierLegend tier) {
+  /// La ligne du palier d'indice [index] : son icône et sa couleur sont celles
+  /// d'une attaque à sa borne basse.
+  Widget _legendRow(bool isFrench, _IntentTierLegend tier, int index) {
     final label = isFrench ? tier.labelFr : tier.labelEn;
+    final lower = [0, ...IntentKind.attackThresholds][index];
+    final (icon, color) = IntentPips.visuals(IntentKind.ofDamage(lower));
+    final range = attackRanges(IntentKind.attackThresholds)[index];
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -98,24 +85,24 @@ class TutorialEnemyIntentsWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
-              color: tier.color.withValues(alpha: 0.12),
+              color: color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(tier.icon, color: tier.color, size: 16),
+            child: Icon(icon, color: color, size: 16),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               label,
               style: TextStyle(
-                color: tier.color,
+                color: color,
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
               ),
             ),
           ),
           Text(
-            tier.range,
+            range,
             style: const TextStyle(
               color: Colors.white54,
               fontSize: 12,
@@ -175,7 +162,7 @@ class TutorialEnemyIntentsWidget extends StatelessWidget {
                   ),
                 ),
                 const Divider(color: Colors.white12, height: 14),
-                ..._tiers.map((tier) => _legendRow(isFrench, tier)),
+                for (final (i, tier) in _tiers.indexed) _legendRow(isFrench, tier, i),
               ],
             ),
           ),

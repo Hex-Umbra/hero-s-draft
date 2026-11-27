@@ -27,7 +27,8 @@ void main() {
         'assets/data/locations/forest/window_2.png': '',
         'assets/data/locations/forest/window_3.png': '',
         'assets/data/enemies/rat/enemy.json':
-            '{"maxHp":10,"baseDamage":1,"spritePath":"rat.png","tier":2}',
+            '{"maxHp":10,"baseDamage":1,"spritePath":"rat.png","tier":2,'
+            '"intents":[{"effects":[{"type":"damage","value":1,"target":"hero"}]}]}',
       });
 
       await expectLater(

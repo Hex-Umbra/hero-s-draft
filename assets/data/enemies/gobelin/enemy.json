@@ -10,9 +10,6 @@
   "critChance": 10,
   "gold": 12,
   "intents": [
-    {
-      "type": "attack",
-      "value": 5
-    }
+    { "effects": [{ "type": "damage", "value": 5, "target": "hero" }] }
   ]
 }

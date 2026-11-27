@@ -876,9 +876,37 @@ void main() {
         id: 'troll',
         bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
         mechanics: '{"maxHp": 30, "baseDamage": 5, '
-            '"intents": [{"type": "fly", "value": 5}]}',
+            '"intents": [{"effects": [{"type": "fly", "value": 5, '
+            '"target": "hero"}]}]}',
       ));
-      expect(faults.single.field, 'intents[0].type');
+      expect(faults.single.field, 'intents[0].effects[0].type');
+    });
+
+    test('un effet draw est refuse par la liste fermee des types', () {
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      final faults = validatorWith().validate(EntityDraft(
+        descriptor: enemy,
+        id: 'troll',
+        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+        mechanics: '{"maxHp": 30, "baseDamage": 5, "intents": [{"effects": '
+            '[{"type": "draw", "value": 1, "target": "hero"}]}]}',
+      ));
+      expect(faults.single.field, 'intents[0].effects[0].type');
+    });
+
+    test('une Puissance posee sur le heros est refusee par le modele', () {
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      final faults = validatorWith().validate(EntityDraft(
+        descriptor: enemy,
+        id: 'troll',
+        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+        mechanics: '{"maxHp": 30, "baseDamage": 5, "intents": [{"effects": '
+            '[{"type": "apply_status", "statusId": "might", "value": 2, '
+            '"target": "hero"}]}]}',
+      ));
+      expect(faults.single.message, contains('le modèle refuse ce document'));
+      expect(faults.single.message,
+          contains('`apply_status` (`might`) vers `hero`'));
     });
 
     test('un nom de couleur de forge inconnu du moteur est refuse', () {

@@ -766,11 +766,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       final intent = enemy.effectiveIntent;
       if (intent == null) continue;
 
-      if (intent.type == IntentType.attack) {
+      final kind = IntentKind.of(intent.lead);
+      if (kind == IntentKind.defend || kind == IntentKind.buff) {
+        enemy.buffAnimation(kind);
+      } else {
         audio.onMoment(GameMoment.enemyAttack, source: enemy.data);
         enemy.dashAnimation();
-      } else {
-        enemy.buffAnimation(intent.type);
       }
 
       await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyDashMs));

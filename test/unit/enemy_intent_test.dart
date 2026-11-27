@@ -1,8 +1,13 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/services/game_data_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   Matcher refusing(Pattern message) => throwsA(
         isA<FormatException>()
             .having((e) => e.message, 'message', contains(message)),
@@ -184,6 +189,141 @@ void main() {
         )),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('EnemyIntent et EnemyData', () {
+    Map<String, dynamic> damage(int value) =>
+        {'type': 'damage', 'value': value, 'target': 'hero'};
+    Map<String, dynamic> enemy(List<Object?>? intents) => {
+          'id': 'orc',
+          'maxHp': 50,
+          'baseDamage': 8,
+          'spritePath': 'orc.png',
+          'intents': ?intents,
+        };
+    Matcher refusal(String text) => throwsA(isA<FormatException>()
+        .having((e) => e.message, 'message', contains(text)));
+
+    test('une intention se lit et s ecrit : aller-retour toJson', () {
+      final json = {
+        'effects': [damage(8)],
+      };
+      expect(EnemyIntent.fromJson(json).toJson(), json);
+      expect(EnemyIntent.fromJson(json).lead.effect.value, 8);
+    });
+
+    test('effects absente ou vide est refusee', () {
+      expect(() => EnemyIntent.fromJson({}), refusal('`effects` est exigée'));
+      expect(() => EnemyIntent.fromJson({'effects': []}),
+          refusal('`effects` est exigée'));
+    });
+
+    test('deux effets sont refuses en 0.6.3', () {
+      expect(EnemyIntent.maxEffects, 1);
+      expect(
+        () => EnemyIntent.fromJson({
+          'effects': [damage(8), damage(4)],
+        }),
+        refusal('2 effets'),
+      );
+    });
+
+    test('l ancien format est refuse et nomme', () {
+      expect(() => EnemyIntent.fromJson({'type': 'attack', 'value': 5}),
+          refusal("format d'avant `0.6.3` : écrire `effects`"));
+      expect(() => EnemyIntent.fromJson({'value': 5}),
+          refusal("format d'avant `0.6.3`"));
+    });
+
+    test('une autre cle a la racine est refusee', () {
+      expect(
+        () => EnemyIntent.fromJson({
+          'effects': [damage(8)],
+          'name': 'Morsure',
+        }),
+        refusal('clé `name` refusée sur une intention'),
+      );
+    });
+
+    test('un ennemi sans intention est refuse', () {
+      expect(() => EnemyData.fromJson(enemy(null)), refusal('`orc`'));
+      expect(() => EnemyData.fromJson(enemy([])),
+          refusal('`intents` est exigée'));
+    });
+
+    test('le message nomme l ennemi, l intention et l effet', () {
+      expect(
+        () => EnemyData.fromJson(enemy([
+          {
+            'effects': [damage(8)],
+          },
+          {
+            'effects': [
+              {'type': 'draw', 'value': 1, 'target': 'hero'},
+            ],
+          },
+        ])),
+        refusal("`orc`, intention 1 : `draw` vers `hero` n'est pas un effet "
+            "d'ennemi — admis : `damage` → `hero`, `armor` → `self`, "
+            '`apply_status` (`might`) → `self`'),
+      );
+    });
+
+    test('les quatre ennemis livres : leurs intentions telles que la spec 4.4',
+        () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      List<Object?> cycleOf(String id) => [
+            for (final intent
+                in registry.enemies.firstWhere((e) => e.id == id).intents)
+              intent.toJson(),
+          ];
+
+      expect(cycleOf('slime'), [
+        {
+          'effects': [damage(4)],
+        },
+      ]);
+      expect(cycleOf('gobelin'), [
+        {
+          'effects': [damage(5)],
+        },
+      ]);
+      expect(cycleOf('squelette'), [
+        {
+          'effects': [damage(8)],
+        },
+        {
+          'effects': [damage(10)],
+        },
+      ]);
+      expect(cycleOf('orc'), [
+        {
+          'effects': [damage(8)],
+        },
+        {
+          'effects': [
+            {
+              'type': 'apply_status',
+              'value': 2,
+              'statusId': 'might',
+              'duration': 99,
+              'target': 'self',
+            },
+          ],
+        },
+        {
+          'effects': [damage(12)],
+        },
+      ]);
+    });
+
+    test('la Puissance de l Orc dure 99 tours (A9)', () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
+      final might = orc.intents[1].lead.effect;
+      expect(might.statusId, 'might');
+      expect(might.duration, 99);
     });
   });
 }

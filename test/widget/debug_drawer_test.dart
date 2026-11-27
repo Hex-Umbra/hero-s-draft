@@ -13,12 +13,12 @@ import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/data/stat_rule.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/might_target.dart';
 import 'package:roguelike_card_game/models/data/xp_curve_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/theme/app_theme.dart';
 import 'package:roguelike_card_game/ui/widgets/debug/debug_drawer.dart';
+import '../unit/intent_fixtures.dart';
 
 const _paladin = HeroData(
   id: 'paladin',
@@ -89,7 +89,7 @@ final _goblinData = EnemyData(
   baseDamage: 5,
   spritePath: 'goblin.png',
   tier: 1,
-  intents: [EnemyIntent(type: IntentType.attack, value: 5)],
+  intents: [attackIntent(5)],
 );
 
 /// Le registre doit etre **peuple** : avec des catalogues vides, les onglets

@@ -2,18 +2,16 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/combat_side_panels.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_intents_panel.dart';
+
+import 'intent_fixtures.dart';
 
 /// Les calculs du panneau des intentions ennemies : sa hauteur bornée, la
 /// valeur de sa pastille compacte et la phrase de son infobulle.
 void main() {
   final fr = lookupAppLocalizations(const Locale('fr'));
   final en = lookupAppLocalizations(const Locale('en'));
-
-  EnemyIntent intent(IntentType type, int value) =>
-      EnemyIntent(type: type, value: value);
 
   group('intentsPanelMaxHeight', () {
     test('le haut du panneau s\'arrête sous le compteur de tour', () {
@@ -46,12 +44,12 @@ void main() {
 
   group('compactValue', () {
     test('une attaque montre ses dégâts nus', () {
-      expect(EnemyIntentsPanel.compactValue(intent(IntentType.attack, 12)), '12');
+      expect(EnemyIntentsPanel.compactValue(attackIntent(12).lead), '12');
     });
 
     test('la défense et le buff montrent un gain signé', () {
-      expect(EnemyIntentsPanel.compactValue(intent(IntentType.defend, 10)), '+10');
-      expect(EnemyIntentsPanel.compactValue(intent(IntentType.buff, 2)), '+2');
+      expect(EnemyIntentsPanel.compactValue(guardIntent(10).lead), '+10');
+      expect(EnemyIntentsPanel.compactValue(mightIntent(2).lead), '+2');
     });
   });
 
@@ -60,7 +58,7 @@ void main() {
       expect(
         EnemyIntentsPanel.explanation(
           fr,
-          intent: intent(IntentType.attack, 25),
+          intent: attackIntent(25),
           enemyName: 'Gobelin',
         ),
         'À son tour, Gobelin attaquera le héros pour 25 dégâts.',
@@ -68,7 +66,7 @@ void main() {
       expect(
         EnemyIntentsPanel.explanation(
           fr,
-          intent: intent(IntentType.attack, 1),
+          intent: attackIntent(1),
           enemyName: 'Gobelin',
         ),
         'À son tour, Gobelin attaquera le héros pour 1 dégât.',
@@ -76,7 +74,7 @@ void main() {
       expect(
         EnemyIntentsPanel.explanation(
           fr,
-          intent: intent(IntentType.defend, 10),
+          intent: guardIntent(10),
           enemyName: 'Gobelin',
         ),
         'À son tour, Gobelin gagnera 10 d\'Armure.',
@@ -84,7 +82,7 @@ void main() {
       expect(
         EnemyIntentsPanel.explanation(
           en,
-          intent: intent(IntentType.buff, 2),
+          intent: mightIntent(2),
           enemyName: 'Goblin',
         ),
         'On its turn, Goblin will gain 2 Might.',
@@ -96,7 +94,7 @@ void main() {
         expect(
           EnemyIntentsPanel.explanation(
             en,
-            intent: intent(IntentType.attack, value),
+            intent: attackIntent(value),
             enemyName: 'Goblin',
           ),
           'On its turn, Goblin will attack the hero for $value damage.',
@@ -108,7 +106,7 @@ void main() {
       expect(
         EnemyIntentsPanel.explanation(
           fr,
-          intent: intent(IntentType.attack, 12),
+          intent: attackIntent(12),
           enemyName: 'Gobelin',
           skippedState: 'Gelé',
         ),

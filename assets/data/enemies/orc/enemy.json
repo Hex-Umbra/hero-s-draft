@@ -10,17 +10,8 @@
   "critChance": 15,
   "gold": 25,
   "intents": [
-    {
-      "type": "attack",
-      "value": 8
-    },
-    {
-      "type": "buff",
-      "value": 2
-    },
-    {
-      "type": "attack",
-      "value": 12
-    }
+    { "effects": [{ "type": "damage", "value": 8, "target": "hero" }] },
+    { "effects": [{ "type": "apply_status", "value": 2, "statusId": "might", "duration": 99, "target": "self" }] },
+    { "effects": [{ "type": "damage", "value": 12, "target": "hero" }] }
   ]
 }

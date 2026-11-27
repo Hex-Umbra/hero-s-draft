@@ -8,7 +8,6 @@ import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
@@ -26,6 +25,7 @@ import 'package:roguelike_card_game/models/might_target.dart';
 
 import 'enemy_phase_helper.dart';
 import 'shipped_data.dart';
+import 'intent_fixtures.dart';
 
 void main() {
   group('CombatController Tests', () {
@@ -38,8 +38,8 @@ void main() {
       spritePath: 'goblin.png',
       tier: 1,
       intents: [
-        EnemyIntent(type: IntentType.attack, value: 5),
-        EnemyIntent(type: IntentType.defend, value: 6),
+        attackIntent(5),
+        guardIntent(6),
       ],
     );
 
@@ -51,7 +51,7 @@ void main() {
       baseDamage: 8,
       spritePath: 'orc.png',
       tier: 2,
-      intents: [EnemyIntent(type: IntentType.attack, value: 8)],
+      intents: [attackIntent(8)],
     );
 
     final paladinHero = HeroData(
@@ -87,7 +87,7 @@ void main() {
         final goblinInstance = combatController.currentState.enemies.first;
         expect(goblinInstance.stats.maxPv, 20); // 20 * 1.0
         expect(goblinInstance.stats.might, 5); // 5 * 1.0
-        expect(goblinInstance.currentIntent?.type, IntentType.attack);
+        expect(goblinInstance.currentIntent?.lead.effect.type, 'damage');
         expect(goblinInstance.intentStep, 1); // incremented step
         expect(combatController.currentState.selectedEnemyId, isNull);
         expect(combatController.currentState.turnPhase, TurnPhase.player);
@@ -161,7 +161,7 @@ void main() {
           armure: 0,
           might: 5,
         ),
-        currentIntent: EnemyIntent(type: IntentType.attack, value: 5),
+        currentIntent: attackIntent(5),
         intentStep: 1,
       );
 
@@ -172,8 +172,8 @@ void main() {
       );
 
       // Intent 1: Attack 5
-      expect(enemy.currentIntent?.type, IntentType.attack);
-      expect(enemy.currentIntent?.value, 5);
+      expect(enemy.currentIntent?.lead.effect.type, 'damage');
+      expect(enemy.currentIntent?.lead.effect.value, 5);
 
       final playerHpBefore =
           runController.currentState.heroStats.currentPv; // 100
@@ -189,8 +189,8 @@ void main() {
       combatController
           .endEnemyTurn(); // goblin step 1 -> step 2 (defend) -> step 0 (wrapped since intents length is 2)
       final updatedEnemy = combatController.currentState.enemies.first;
-      expect(updatedEnemy.currentIntent?.type, IntentType.defend);
-      expect(updatedEnemy.currentIntent?.value, 6);
+      expect(updatedEnemy.currentIntent?.lead.effect.type, 'armor');
+      expect(updatedEnemy.currentIntent?.lead.effect.value, 6);
       expect(updatedEnemy.stats.armure, 0);
 
       // Apply defense intent
@@ -211,7 +211,7 @@ void main() {
       final orc = EnemyInstance(
         data: orcData,
         stats: EntityStats(maxPv: 30, currentPv: 30, armure: 0, might: 8),
-        currentIntent: EnemyIntent(type: IntentType.buff, value: 2),
+        currentIntent: mightIntent(2),
       );
       combatController.state = CombatState(
         enemies: [orc],
@@ -228,6 +228,28 @@ void main() {
       expect(might, hasLength(1));
       expect(might.single.sourceId, 'enemy:orc');
       expect(might.single.value, 2 + 2);
+    });
+
+    test('rollIntent sans intention laisse l ennemi sans intention (A10)', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final combat = container.read(combatProvider.notifier);
+      final idle = EnemyInstance(
+        data: const EnemyData(
+          id: 'idle',
+          maxHp: 10,
+          baseDamage: 3,
+          spritePath: '',
+        ),
+        stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 3),
+        currentIntent: attackIntent(3),
+        intentStep: 0,
+      );
+
+      final rolled = combat.rollIntent(idle);
+
+      expect(rolled.currentIntent, isNull);
+      expect(rolled.intentStep, 0);
     });
 
     test(
@@ -814,7 +836,7 @@ void main() {
             points,
             ChargeBearer.enemy,
           ),
-          currentIntent: EnemyIntent(type: IntentType.attack, value: 10),
+          currentIntent: attackIntent(10),
           clearIntent: !withIntent,
           intentStep: 1,
         );
@@ -837,7 +859,7 @@ void main() {
         expect(byId('A').skipsAction, isFalse);
 
         combat.endEnemyTurn();
-        expect(byId('A').currentIntent, goblinData.intents![1]);
+        expect(byId('A').currentIntent, goblinData.intents[1]);
       });
 
       test('ses statuts se resolvent quand meme', () {
@@ -977,7 +999,7 @@ void main() {
               id: 'A',
               data: goblinData,
               stats: EntityStats(maxPv: 20, currentPv: 20, armure: 0, might: 5),
-              currentIntent: EnemyIntent(type: IntentType.attack, value: 5),
+              currentIntent: attackIntent(5),
             ),
           ],
           turnPhase: TurnPhase.player,

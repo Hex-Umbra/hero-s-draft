@@ -450,9 +450,9 @@ class EnemyCard extends CombatEntity
     super.dashAnimation(isDownward: isDownward);
   }
 
-  void buffAnimation(IntentType type) {
+  void buffAnimation(IntentKind kind) {
     final effectIcon = EffectIcon(
-      iconType: type == IntentType.defend ? 'defend' : 'buff',
+      iconType: kind == IntentKind.defend ? 'defend' : 'buff',
       position: position + Vector2(0, -anchorLocalRect.height * scale.y / 2),
     );
     effectIcon.priority = 200;
