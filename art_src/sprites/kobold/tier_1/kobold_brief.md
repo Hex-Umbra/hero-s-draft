@@ -1,6 +1,6 @@
 # Brief — Kobold éclaireur (kobold, tier 1)
 
-**État :** livré le 27/11/2026 — design validé par le propriétaire à l'étape 7. Reste l'étape 8, la retouche à la main dans Aseprite, au propriétaire. Graine 743595, É5 v2 ; calques corrigés (hampe de 4 cases, Corps nettoyé) ; passe de netteté appliquée.
+**État :** livré le 27/11/2026, agrandi à 120 % — design validé par le propriétaire à l'étape 7. Reste l'étape 8, la retouche à la main dans Aseprite, au propriétaire. Graine 743595, É5 v2 ; figure agrandie ×1.2 ; calques corrigés (hampe de 4 cases, Corps nettoyé) ; passe de netteté appliquée.
 
 ## 1. Identité
 
@@ -115,13 +115,25 @@
 
 - `python creature_controle.py ../sprites/kobold/tier_1/kobold.aseprite 1 .work/kobold_controle.png --voisins` Gobelin, Slime, Squelette (tier 2), Faucheuse (tier 3).
 - **Ce que j'y vois :** la silhouette se détache du fond gris-bleu sur les trois fonds, le ventre clair et les yeux surtout ; là où elle croise les troncs bruns (l'aile gauche de l'image sur le fond 3, la hampe sur le fond 1, la queue sur les racines du fond 2), le brun-roux s'y fond un peu. Les pieds et leur ombre tombent sur le chemin, sur les trois fonds. Le détail est bas, en aplats : il se lit tier 1 à côté du Squelette et de la Faucheuse. Mais avec ses ailes, il occupe 70 % de la hauteur et presque toute la largeur du cadre (le brief en voulait 50 %) : il pèse plus lourd que le Gobelin.
-- **Design validé par le propriétaire le 27/11/2026, tel quel :** sans réduction, à 70 % de la hauteur ailes comprises.
+- **Design validé par le propriétaire le 27/11/2026, tel quel :** sans réduction, à 70 % de la hauteur ailes comprises. Puis, le même jour, le propriétaire le fait agrandir : voir ci-dessous.
+
+### Agrandissement à 120 % (27/11/2026)
+
+Demandé par le propriétaire après la livraison : le Kobold, à 69 % de la hauteur, paraît trop petit sur son fond. Maquette de quatre facteurs, le sprite agrandi case par case, pieds fixes (`.work/kobold_agrandir_maquette.png`) : à ×1.1, 76 % de la hauteur et 94 % de la largeur, rien de coupé ; à ×1.2, 83 % et 99 %, le bout de l'aile droite de l'image coupé par le bord ; à ×1.3, les deux ailes, la pointe de la lance et la queue coupées. **×1.2 retenu par le propriétaire.**
+- Le sprite, l'aperçu, les deux figures et les retouches d'avant vont aux archives, `archives/sprites/kobold/tier_1/2026-11-27_avant_agrandissement/`.
+- `creature_reduire.py reduire` sur les deux figures archivées, facteur 1.2, ancre (504, 1216), le milieu des pieds ; sans repeinte (Z-Image, sans guide). Les bases deviennent `kobold_figure_brute.png` et `kobold_figure.png` ; l'ombre peinte, déjà effacée de la seconde, l'est donc aussi agrandie.
+- Détourage : rangées 31 à 183, 80 % de la hauteur, 8105 cases ; décalage +248 px. `_detouree.png` contrôlé : propre, l'aile droite et le bout de la queue coupés au bord de l'image, comme voulu.
+- Calques, même recette, grille fixe : 12 couleurs (les mêmes, à quelques unités près) ; Ombre 168, Ailes 3650, Arme 615, Corps 3996, Pagne 520 ; 7668 cases sur 8105 réclamées.
+- Corrections rejouées par `.work/kobold_corrections.py` (`X12=1 HAMPE=4`) : la hampe de 4 cases, entre la ligature (rangée 54) et le talon (rangée 173), paliers de 7 rangées depuis la colonne 10 ; contour (45, 16, 23), (71, 32, 29), (56, 22, 26), contour. Au Corps, 2 cases détachées retirées, 77 pixels isolés repris. Copies `.work/kobold_x12_corrige.aseprite` et son aperçu ; planches `.work/kobold_x12_calques.png`, `.work/kobold_x12_corrections.png`, `.work/kobold_x12_zoom_lance.png`.
+- **Calques validés par le propriétaire** (27/11/2026) : la copie corrigée devient `kobold.aseprite` et `kobold_foret.aseprite`.
+- **Passe de netteté, refaite :** `creature_retouche.py reperer` donne 39 candidats (`.work/kobold_x12_reperes.png` ; zooms `.work/kobold_x12_zoom_buste.png`, `_zoom_gauche.png`, `_zoom_bas.png`). Gardés, parce qu'ils dessinent : la pointe de la lance (1) et son talon (38) ; le reflet et les nervures des ailes (2, 7, 9) ; la base de la corne (3) ; l'arcade (5) ; le coin de la bouche (8, 10) ; l'épaule gauche (18) ; les jointures du poing (20) ; la ligne du poitrail (21) ; les côtes (22, 25, 26, 28) ; le haut du pagne (30) ; le poignet (31) ; la plaque du genou (32, 35, 36) ; les griffes du pied (39). Retenus, parce qu'ils ne dessinent rien : 16 zones, 4, 6, 11 à 17, 19, 23, 24, 27, 29, 33 et 37 ; leurs couleurs case par case, d'après les voisines hors de la zone ; la 29, sur la frontière du flanc, prend le ton de la ligne qu'elle continue (96, 57, 53), pas le noir du contour. 28 retouches, 44 cases : `.work/kobold_x12_retouches.json`. Appliquées sur une copie, planche `.work/kobold_x12_avant_apres.png`. **Liste et avant / après validés** (le propriétaire, 27/11/2026). `kobold_retouches.json` remplacé (l'ancien est aux archives d'avant l'agrandissement) ; le sprite et l'aperçu d'avant la retouche aux archives, `archives/sprites/kobold/tier_1/2026-11-27_agrandi_avant_retouche/` ; `creature_retouche.py appliquer` les reprend et écrit `kobold.aseprite` et `kobold_foret.aseprite` : 44 cases en 28 retouches.
+- **Contrôle en situation, refait** (`.work/kobold_x12_controle.png`, mêmes voisins) : le Kobold remplit le cadre comme le Gobelin, 80 % de la hauteur ; l'aile droite de l'image touche le bord et s'y coupe, l'aile gauche et la lance le frôlent. La silhouette se détache du gris-bleu sur les trois fonds ; le brun-roux se fond toujours un peu dans les troncs. Les pieds et l'ombre sont sur le chemin. Le détail reste celui du tier 1. **Design validé par le propriétaire le 27/11/2026, à 120 %.**
 
 ### Étape 8 — Retouche (au propriétaire)
 
-À reprendre à la main dans Aseprite, calque par calque :
-- **Corps :** le trou sous le haut du Pagne (invisible tant que le Pagne est affiché) ; quatre cases de griffes d'aile restées au Corps ; les bords là où le brun-roux se fond dans les troncs.
-- **Ailes :** les fins traits sombres à gauche de la tête, gardés au design ; les bords et les nervures que la grille a pu épaissir.
-- **Arme :** la jonction entre la ligature d'origine et la hampe redessinée de 4 cases (rangée 76) ; le talon.
+À reprendre à la main dans Aseprite, calque par calque, sur le sprite agrandi :
+- **Corps :** le trou sous le haut du Pagne (invisible tant que le Pagne est affiché) ; les cases de griffes d'aile qui seraient restées au Corps ; les bords là où le brun-roux se fond dans les troncs.
+- **Ailes :** le bout de l'aile droite de l'image, coupé net par le bord du sprite ; les fins traits sombres à gauche de la tête, gardés au design ; les bords et les nervures que la grille a pu épaissir.
+- **Arme :** la jonction entre la ligature d'origine et la hampe redessinée de 4 cases (rangée 54) ; le talon.
 - **Pagne :** rien de signalé.
 - **Ombre :** posée par le code, à ajuster si les pieds bougent.

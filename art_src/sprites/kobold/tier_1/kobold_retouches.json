@@ -1,361 +1,598 @@
 {
  "retouches": [
   {
-   "zone": "9 : deux cases claires a droite de l'oeil",
+   "zone": "4 : tiret sombre dans l'aile gauche, vers (45, 16, 23)",
    "de": [
-    109,
-    55,
-    42
+    27,
+    7,
+    15
    ],
    "vers": [
-    28,
-    8,
-    16
+    45,
+    16,
+    23
    ],
    "cases": [
     [
-     57,
+     8,
+     74
+    ]
+   ]
+  },
+  {
+   "zone": "4 : tiret sombre dans l'aile gauche, vers (89, 41, 34)",
+   "de": [
+    27,
+    7,
+    15
+   ],
+   "vers": [
+    89,
+    41,
+    34
+   ],
+   "cases": [
+    [
+     8,
+     75
+    ]
+   ]
+  },
+  {
+   "zone": "6 : deux cases sombres a droite de l'oeil, vers (89, 41, 34)",
+   "de": [
+    27,
+    7,
+    15
+   ],
+   "vers": [
+    89,
+    41,
+    34
+   ],
+   "cases": [
+    [
+     59,
+     81
+    ]
+   ]
+  },
+  {
+   "zone": "6 : deux cases sombres a droite de l'oeil, vers (114, 59, 45)",
+   "de": [
+    27,
+    7,
+    15
+   ],
+   "vers": [
+    114,
+    59,
+    45
+   ],
+   "cases": [
+    [
+     59,
+     82
+    ]
+   ]
+  },
+  {
+   "zone": "11 : grain sombre sous la machoire, vers (56, 22, 26)",
+   "de": [
+    27,
+    7,
+    15
+   ],
+   "vers": [
+    56,
+    22,
+    26
+   ],
+   "cases": [
+    [
+     48,
      95
     ],
     [
-     58,
+     48,
+     96
+    ]
+   ]
+  },
+  {
+   "zone": "11 : grain sombre sous la machoire, vers (71, 32, 29)",
+   "de": [
+    27,
+    7,
+    15
+   ],
+   "vers": [
+    71,
+    32,
+    29
+   ],
+   "cases": [
+    [
+     49,
+     95
+    ],
+    [
+     49,
+     96
+    ]
+   ]
+  },
+  {
+   "zone": "12 : tiret noir sous la machoire, a droite, vers (71, 32, 29)",
+   "de": [
+    27,
+    7,
+    15
+   ],
+   "vers": [
+    71,
+    32,
+    29
+   ],
+   "cases": [
+    [
+     63,
      95
     ]
    ]
   },
   {
-   "zone": "14 : points sombres sous la machoire, cote clair",
+   "zone": "12 : tiret noir sous la machoire, a droite, vers (114, 59, 45)",
    "de": [
-    66,
-    28,
-    27
+    27,
+    7,
+    15
    ],
    "vers": [
-    173,
-    117,
-    91
+    114,
+    59,
+    45
    ],
    "cases": [
     [
-     56,
-     103
+     63,
+     96
+    ]
+   ]
+  },
+  {
+   "zone": "13 : tiret sous la machoire, a droite",
+   "de": [
+    71,
+    32,
+    29
+   ],
+   "vers": [
+    114,
+    59,
+    45
+   ],
+   "cases": [
+    [
+     65,
+     95
     ],
     [
-     58,
-     102
+     65,
+     96
     ]
    ]
   },
   {
-   "zone": "14 : point sombre sous la machoire, cote ombre",
+   "zone": "14 : grain sur le menton, vers (71, 32, 29)",
    "de": [
-    66,
-    28,
-    27
+    96,
+    57,
+    53
    ],
    "vers": [
-    95,
+    71,
+    32,
+    29
+   ],
+   "cases": [
+    [
+     53,
+     97
+    ]
+   ]
+  },
+  {
+   "zone": "14 : grain sur le menton, vers (171, 116, 88)",
+   "de": [
+    96,
+    57,
+    53
+   ],
+   "vers": [
+    171,
+    116,
+    88
+   ],
+   "cases": [
+    [
+     54,
+     97
+    ]
+   ]
+  },
+  {
+   "zone": "15 : grain sombre au cou, vers (71, 32, 29)",
+   "de": [
     56,
-    52
-   ],
-   "cases": [
-    [
-     57,
-     103
-    ]
-   ]
-  },
-  {
-   "zone": "15 : trait qui hesite sous la machoire, cote clair",
-   "de": [
-    109,
-    55,
-    42
+    22,
+    26
    ],
    "vers": [
-    173,
-    117,
-    91
+    71,
+    32,
+    29
    ],
    "cases": [
     [
-     59,
-     103
-    ]
-   ]
-  },
-  {
-   "zone": "15 : trait qui hesite sous la machoire, cote ombre",
-   "de": [
-    109,
-    55,
-    42
-   ],
-   "vers": [
-    95,
-    56,
-    52
-   ],
-   "cases": [
-    [
-     59,
-     104
+     49,
+     98
     ],
     [
-     59,
+     50,
+     98
+    ]
+   ]
+  },
+  {
+   "zone": "15 : grain sombre au cou, vers (171, 116, 88)",
+   "de": [
+    56,
+    22,
+    26
+   ],
+   "vers": [
+    171,
+    116,
+    88
+   ],
+   "cases": [
+    [
+     50,
+     99
+    ],
+    [
+     50,
+     100
+    ]
+   ]
+  },
+  {
+   "zone": "16 : case claire sur le contour du cou",
+   "de": [
+    141,
+    83,
+    63
+   ],
+   "vers": [
+    45,
+    16,
+    23
+   ],
+   "cases": [
+    [
+     47,
+     100
+    ],
+    [
+     47,
+     101
+    ]
+   ]
+  },
+  {
+   "zone": "17 : grain au cou",
+   "de": [
+    114,
+    59,
+    45
+   ],
+   "vers": [
+    171,
+    116,
+    88
+   ],
+   "cases": [
+    [
+     48,
+     100
+    ],
+    [
+     49,
+     100
+    ]
+   ]
+  },
+  {
+   "zone": "19 : trait qui hesite entre deux tons a l'epaule, vers (171, 116, 88)",
+   "de": [
+    114,
+    59,
+    45
+   ],
+   "vers": [
+    171,
+    116,
+    88
+   ],
+   "cases": [
+    [
+     64,
+     107
+    ],
+    [
+     65,
+     105
+    ],
+    [
+     65,
+     106
+    ],
+    [
+     66,
      105
     ]
    ]
   },
   {
-   "zone": "16 : tiret noir sur la machoire",
+   "zone": "19 : trait qui hesite entre deux tons a l'epaule, vers (96, 57, 53)",
    "de": [
-    28,
-    8,
-    16
+    114,
+    59,
+    45
    ],
    "vers": [
-    109,
-    55,
-    42
+    96,
+    57,
+    53
    ],
    "cases": [
     [
-     49,
-     104
-    ],
-    [
-     50,
-     104
-    ]
-   ]
-  },
-  {
-   "zone": "17 : tiret sous le menton, cote clair",
-   "de": [
-    76,
-    36,
-    30
-   ],
-   "vers": [
-    173,
-    117,
-    91
-   ],
-   "cases": [
-    [
-     53,
-     104
-    ]
-   ]
-  },
-  {
-   "zone": "17 : tiret sous le menton, cote ombre",
-   "de": [
-    76,
-    36,
-    30
-   ],
-   "vers": [
-    95,
-    56,
-    52
-   ],
-   "cases": [
-    [
-     54,
-     104
-    ]
-   ]
-  },
-  {
-   "zone": "21 : reflet sur l'epaule",
-   "de": [
-    133,
-    74,
-    57
-   ],
-   "vers": [
-    66,
-    28,
-    27
-   ],
-   "cases": [
-    [
-     65,
-     107
-    ],
-    [
-     65,
+     64,
      108
-    ]
-   ]
-  },
-  {
-   "zone": "22 : tiret noir sur le cou",
-   "de": [
-    28,
-    8,
-    16
-   ],
-   "vers": [
-    66,
-    28,
-    27
-   ],
-   "cases": [
-    [
-     51,
-     109
     ],
     [
-     51,
-     110
-    ]
-   ]
-  },
-  {
-   "zone": "25 : tiret sombre sur l'epaule",
-   "de": [
-    49,
-    18,
-    25
-   ],
-   "vers": [
-    109,
-    55,
-    42
-   ],
-   "cases": [
-    [
-     65,
-     111
+     66,
+     106
     ],
     [
-     65,
-     112
+     67,
+     106
     ]
    ]
   },
   {
-   "zone": "26 : grain au bord du poitrail, cote contour",
+   "zone": "19 : trait qui hesite entre deux tons a l'epaule, vers (45, 16, 23)",
    "de": [
-    133,
-    74,
-    57
+    114,
+    59,
+    45
    ],
    "vers": [
-    49,
-    18,
-    25
+    45,
+    16,
+    23
    ],
    "cases": [
     [
-     50,
-     114
-    ]
-   ]
-  },
-  {
-   "zone": "26 : grain au bord du poitrail, cote clair",
-   "de": [
-    133,
-    74,
-    57
-   ],
-   "vers": [
-    173,
-    117,
-    91
-   ],
-   "cases": [
-    [
-     50,
-     115
-    ]
-   ]
-  },
-  {
-   "zone": "27 : tiret sur le poitrail",
-   "de": [
-    95,
-    56,
-    52
-   ],
-   "vers": [
-    173,
-    117,
-    91
-   ],
-   "cases": [
-    [
-     62,
-     114
+     66,
+     104
     ],
     [
-     63,
-     114
+     67,
+     105
     ]
    ]
   },
   {
-   "zone": "29 : trait qui hesite au flanc, cote clair",
+   "zone": "23 : case au flanc, vers (171, 116, 88)",
    "de": [
-    109,
-    55,
-    42
+    96,
+    57,
+    53
    ],
    "vers": [
-    173,
-    117,
-    91
+    171,
+    116,
+    88
    ],
    "cases": [
     [
-     65,
+     68,
+     117
+    ]
+   ]
+  },
+  {
+   "zone": "23 : case au flanc, vers (71, 32, 29)",
+   "de": [
+    96,
+    57,
+    53
+   ],
+   "vers": [
+    71,
+    32,
+    29
+   ],
+   "cases": [
+    [
+     69,
+     117
+    ]
+   ]
+  },
+  {
+   "zone": "24 : trait qui hesite entre deux tons au flanc, vers (171, 116, 88)",
+   "de": [
+    114,
+    59,
+    45
+   ],
+   "vers": [
+    171,
+    116,
+    88
+   ],
+   "cases": [
+    [
+     68,
      118
+    ],
+    [
+     68,
+     119
+    ],
+    [
+     68,
+     120
     ]
    ]
   },
   {
-   "zone": "29 : trait qui hesite au flanc, cote ombre",
+   "zone": "24 : trait qui hesite entre deux tons au flanc, vers (71, 32, 29)",
    "de": [
-    109,
-    55,
-    42
+    114,
+    59,
+    45
    ],
    "vers": [
-    95,
-    56,
-    52
+    71,
+    32,
+    29
    ],
    "cases": [
     [
-     65,
-     119
+     68,
+     121
     ]
    ]
   },
   {
-   "zone": "35 : tiret sur le bras gauche",
+   "zone": "27 : grain sombre au bout d'une cote, vers (171, 116, 88)",
    "de": [
-    90,
-    40,
+    56,
+    22,
+    26
+   ],
+   "vers": [
+    171,
+    116,
+    88
+   ],
+   "cases": [
+    [
+     66,
+     124
+    ]
+   ]
+  },
+  {
+   "zone": "27 : grain sombre au bout d'une cote, vers (96, 57, 53)",
+   "de": [
+    56,
+    22,
+    26
+   ],
+   "vers": [
+    96,
+    57,
+    53
+   ],
+   "cases": [
+    [
+     67,
+     124
+    ]
+   ]
+  },
+  {
+   "zone": "29 : trait qui hesite entre deux tons, flanc gauche",
+   "de": [
+    114,
+    59,
+    45
+   ],
+   "vers": [
+    96,
+    57,
+    53
+   ],
+   "cases": [
+    [
+     57,
+     127
+    ],
+    [
+     57,
+     128
+    ]
+   ]
+  },
+  {
+   "zone": "33 : case grise du pagne sur la jambe",
+   "de": [
+    44,
+    38,
+    41
+   ],
+   "vers": [
+    27,
+    7,
+    15
+   ],
+   "cases": [
+    [
+     69,
+     150
+    ]
+   ]
+  },
+  {
+   "zone": "37 : tiret clair au bord de la queue, vers (56, 22, 26)",
+   "de": [
+    89,
+    41,
     34
    ],
    "vers": [
-    49,
-    18,
-    25
+    56,
+    22,
+    26
    ],
    "cases": [
     [
-     70,
-     124
-    ],
+     103,
+     167
+    ]
+   ]
+  },
+  {
+   "zone": "37 : tiret clair au bord de la queue, vers (45, 16, 23)",
+   "de": [
+    89,
+    41,
+    34
+   ],
+   "vers": [
+    45,
+    16,
+    23
+   ],
+   "cases": [
     [
-     71,
-     124
+     104,
+     167
     ]
    ]
   }
