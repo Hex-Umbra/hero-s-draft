@@ -84,6 +84,9 @@ class EnemyEffect {
 
   const EnemyEffect(this.effect, this.target);
 
+  /// La table des effets qu'un ennemi sait lancer : l'unique déclaration, lue
+  /// par le chargement, l'éditeur de contenu et les tests. Une ligne de plus
+  /// demande aussi son genre dans [IntentKind.of] et ses lecteurs.
   static const List<CastableEffect> castable = [
     CastableEffect('damage', EnemyEffectTarget.hero),
     CastableEffect('armor', EnemyEffectTarget.self),
@@ -102,6 +105,9 @@ class EnemyEffect {
     'target',
   ];
 
+  /// Lit un effet d'ennemi. Refuse, dans l'ordre : une clé hors des clés
+  /// admises, `target` absente ou inconnue, `statusId` ou `duration` sur un
+  /// effet qui n'est pas `apply_status`, puis tout effet absent de [castable].
   factory EnemyEffect.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -124,6 +130,16 @@ class EnemyEffect {
       throw FormatException(
         'cible `$rawTarget` inconnue : `hero` ou `self`',
       );
+    }
+    if (json['type'] != 'apply_status') {
+      for (final key in const ['statusId', 'duration']) {
+        if (json.containsKey(key)) {
+          throw FormatException(
+            "clé `$key` refusée sur un effet `${json['type']}` d'ennemi — "
+            'elle ne se lit que sur `apply_status`',
+          );
+        }
+      }
     }
     final effect = EnemyEffect(CardEffect.fromJson(json), target);
     if (!castable.any((line) => line.admits(effect))) {
@@ -155,11 +171,23 @@ enum IntentKind {
   defend,
   buff;
 
+  /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
+  /// ici et nulle part ailleurs.
   static const List<int> attackThresholds = [6, 12, 20];
 
-  static IntentKind ofDamage(int damage) =>
-      values[attackThresholds.where((t) => t <= damage).length];
+  static const List<IntentKind> _attackTiers = [
+    quickAttack,
+    attack,
+    heavyAttack,
+    devastatingAttack,
+  ];
 
+  /// Le palier d'attaque de [damage] dégâts, d'après [attackThresholds].
+  static IntentKind ofDamage(int damage) =>
+      _attackTiers[attackThresholds.where((t) => t <= damage).length];
+
+  /// Le genre d'un effet d'ennemi ; lève une [ArgumentError] si aucun genre
+  /// ne lui est donné : toute ligne de [EnemyEffect.castable] en exige un.
   static IntentKind of(EnemyEffect effect) {
     switch (effect.effect.type) {
       case 'damage':
