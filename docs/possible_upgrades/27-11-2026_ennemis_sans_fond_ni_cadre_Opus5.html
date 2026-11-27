@@ -50,6 +50,7 @@
   .minus h3 { color: var(--bad); }
   .tag { display: inline-block; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--copper); color: var(--gold); font-size: 13px; }
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .intro img { max-height: 58vh; }
   .dense { font-size: 14px; gap: 1.2vh; }
   .dense td, .dense th { padding: 3px 10px; }
   .dense pre { font-size: 12px; padding: 8px 12px; }
@@ -374,7 +375,26 @@
   <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/29_gen_kobold_ecran_grille_x1.png" alt="L'écran retenu avec le Kobold en grille fine"><figcaption>Un point à surveiller : la hampe de la lance ne fait que 1 à 2 pixels de large. Elle se lit sur la forêt, mais pourrait se perdre sur un décor sombre ; le livré l'avait élargie à 4 cases exprès.</figcaption></figure>
 </section>
 
-<section class="slide" id="s35">
+<section class="slide intro" id="s35">
+  <span class="num">Tout le bestiaire · la grille fine</span>
+  <h2>Les cinq ennemis sur la grille ×1, en forêt</h2>
+  <p class="muted">Pour le Slime, le Squelette et la Faucheuse, rien n'est régénéré : c'est la figure source de leur sprite livré, détourée puis mise sur la grille ×1 à 24 couleurs, à la hauteur de ce sprite. Le Slime vient de Z-Image et d'elusarca ; le Squelette et la Faucheuse de l'ancienne génération (SDXL guidée par la pose). Le Gobelin et le Kobold sont leurs graines livrées, du test précédent.</p>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/30_gen_tous_grille_x1_foret.png" alt="Les cinq ennemis en grille fine dans la forêt"><figcaption>Les cinq ennemis ont la même finesse de pixel : aucun ne paraît venir d'un autre jeu.</figcaption></figure>
+</section>
+
+<section class="slide" id="s36">
+  <span class="num">Tout le bestiaire · sur un décor sombre</span>
+  <h2>Les cinq ennemis sur la grille ×1, dans le donjon</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/31_gen_tous_grille_x1_donjon.png" alt="Les cinq ennemis en grille fine dans le donjon"><figcaption>La Faucheuse reste la plus difficile à lire au repos, bleu-noir sur pierre sombre, mais mieux qu'avant : les reflets bleus de la robe la détachent un peu. Une torche du décor sort juste derrière le Squelette : un sujet de placement, pas de grille.</figcaption></figure>
+</section>
+
+<section class="slide" id="s37">
+  <span class="num">Tout le bestiaire · gros plans ×2</span>
+  <h2>Le Slime, le Squelette et la Faucheuse</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/32_gen_slime_squelette_faucheuse_gros_plans.png" alt="Gros plans du Slime, du Squelette et de la Faucheuse"><figcaption>Le livré, le brut et la grille fine. Le Squelette gagne beaucoup : le crâne, les côtes, les os des mains, les rivets du bouclier, nets là où le livré était bruité. La Faucheuse aussi : les plis de la robe, l'ourlet déchiré, le crâne sous la capuche, une faux franche. Le Slime change peu : son design est simple, et le livré n'avait que 8 couleurs.</figcaption></figure>
+</section>
+
+<section class="slide" id="s38">
   <span class="num">La conclusion du propriétaire</span>
   <h2>Le LoRA, avec une grille fine ×1</h2>
   <p class="lead">Le LoRA avec la grille ×1 donne le meilleur résultat.</p>
@@ -382,10 +402,10 @@
     <div class="card plus"><h3>Ce qu'on garde</h3><ul><li><b>Z-Image Turbo et le LoRA elusarca</b> : c'est lui qui donne le thème et l'ambiance. Sans lui, le Gobelin devient une mascotte.</li><li><b>Une grille fine ×1</b> : une case par pixel d'écran en 1080p, en vrais pixels, avec presque tout le détail du brut.</li><li><b>La palette de la chaîne</b>, qui garde les accents (yeux, gemmes, fioles), avec un budget plus large que 12 couleurs.</li></ul></div>
     <div class="card minus"><h3>Ce qu'on écarte</h3><ul><li><b>Le modèle seul</b>, sans LoRA.</li><li><b>La grille ×2</b> : à taille réelle, elle paraît floue.</li><li><b>Le brut sans grille</b> : riche, mais ses bords sont adoucis et il n'est pas du pixel art.</li></ul></div>
   </div>
-  <div class="card"><h3>Ce qui reste à voir</h3><ul><li>Les créatures auraient des pixels plus fins que ceux du décor (3 pixels d'écran) et de la ronce (2) : l'œil l'accepte en forêt, à confirmer sur d'autres décors.</li><li>Les traits fins (la hampe du Kobold) peuvent disparaître : une règle d'épaisseur minimale, ou une retouche.</li><li>Ce qu'il faut garder de la chaîne après la grille : les calques, la passe de netteté, le nettoyage des pixels isolés.</li><li>Rien n'est encore écrit dans le cadrage ni dans le workflow des créatures, et la règle d'échelle (B72) serait à revoir pour les créatures.</li></ul></div>
+  <div class="card"><h3>Ce qui reste à voir</h3><ul><li>Les créatures auraient des pixels plus fins que ceux du décor (3 pixels d'écran) et de la ronce (2) : l'œil l'accepte en forêt, à confirmer sur d'autres décors.</li><li>Les traits fins (la hampe du Kobold) peuvent disparaître : une règle d'épaisseur minimale, ou une retouche.</li><li>Ce qu'il faut garder de la chaîne après la grille : les calques, la passe de netteté, le nettoyage des pixels isolés.</li><li>Le Squelette et la Faucheuse tiennent sur la grille fine, mais viennent de l'ancienne génération : les régénérer sous Z-Image et elusarca reste à décider.</li><li>La barre se pose au-dessus du sommet de l'arme (la faux) : une règle, barre au-dessus du corps et arme derrière, serait à trancher.</li><li>Rien n'est encore écrit dans le cadrage ni dans le workflow des créatures, et la règle d'échelle (B72) serait à revoir pour les créatures.</li></ul></div>
 </section>
 
-<section class="slide dense" id="s36">
+<section class="slide dense" id="s39">
   <span class="num">Pour refaire les maquettes</span>
   <h2>Les scripts</h2>
   <p class="muted">Ils sont dans <code>27-11-2026_ennemis_sans_fond_ni_cadre/maquettes/</code> et réutilisent les outils de <code>art_src/tools/</code> (<code>decor_controle.py</code>, <code>frame_tier.py</code>, <code>aseprite_io.py</code>), dont ils prennent le dossier en premier argument. Ce sont des maquettes jetables, pas des outils de la chaîne.</p>
@@ -399,6 +419,8 @@
     <tr><td><code>maquette_test.py</code></td><td>Deuxième partie : une génération, seulement détourée, à la place d'un ennemi (<code>MAQUETTE_PLACE</code> : 1 le Gobelin, 2 le Kobold)</td></tr>
     <tr><td><code>maquette_grille.py</code></td><td>Deuxième partie : la même, mise sur une grille (<code>GRILLE_ECHELLE</code> 1 ou 2) et sur la palette de la chaîne (<code>GRILLE_COULEURS</code>)</td></tr>
     <tr><td><code>planches_generation.py</code></td><td>Les planches de la deuxième partie, pour le Gobelin ou le Kobold</td></tr>
+    <tr><td><code>maquette_toutes.py</code></td><td>Toute la rangée sur la grille fine : chaque place remplacée par sa figure, détourée et mise sur la grille ×1</td></tr>
+    <tr><td><code>planches_autres.py</code></td><td>Les gros plans du Slime, du Squelette et de la Faucheuse</td></tr>
     <tr><td><code>paladin_detoure.png</code></td><td>Le paladin détouré de <code>assets/data/classes/paladin/paladin.png</code> (son illustration recadrée, puis <code>comfy_masque.py</code>)</td></tr>
   </table>
   <p class="muted">Les scripts se placent dans le dossier des outils avant de lire leurs fichiers : leurs chemins se donnent en absolu. Depuis la racine du dépôt :</p>
