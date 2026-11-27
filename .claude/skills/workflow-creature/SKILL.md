@@ -27,7 +27,7 @@ La demande du propriétaire : **$ARGUMENTS**
 | Étape du workflow | Ce que tu fais seul | Ce que tu montres | Porte |
 |:---|:---|:---|:---|
 | 1. Brief | Tu écris `<nom>_brief.md` au fil des réponses | Le résumé de la créature après chaque bloc | **Une par bloc**, puis la validation du brief complet |
-| 2. Guide | Tu écris `creature_<nom>_pose.py` et traces les guides | La pose et l'équipement superposés | **L'accord sur le guide** |
+| 2. Guide, si la pose ne sort pas en génération libre | Tu écris `creature_<nom>_pose.py` et traces les guides | La pose et l'équipement superposés | **L'accord sur le guide** |
 | 3. Design | Tu lances le tour annoncé, tu regardes chaque image, tu remplis le journal | La planche du tour, avec ce que tu y vois | **Le choix du propriétaire, à chaque tour** |
 | 4. Anatomie | Tu comptes membres, mains et armes ; tu corriges sur une copie | Ton compte ; l'avant et l'après de chaque correction | **L'accord sur la figure corrigée**, s'il y a eu correction. Sinon tu continues |
 | 5. Détourage | Tu détoures, tu contrôles `_detouree.png` toi-même, tu recommences si besoin | Rien, sauf un défaut que tu ne sais pas corriger | — |
@@ -47,7 +47,7 @@ La demande du propriétaire : **$ARGUMENTS**
 - **Une question qui ne s'applique pas se dit au propriétaire.** Un loup n'a ni arme ni bouclier : tu le dis au bloc 3, et tu demandes ce qui en tient lieu (griffes, cornes, rien).
 
 **La génération**
-- **Aucune génération avant le brief validé.** Pour une créature humanoïde, aucune avant l'accord sur le guide.
+- **Aucune génération avant le brief validé.** Le premier tour est l'étalonnage du workflow, en génération libre, humanoïde compris. Le guide ne se trace que si la pose voulue ne sort pas ; une fois tracé, aucune génération sous guide avant l'accord du propriétaire sur ce guide.
 - **ComfyUI ne sert qu'à partir de l'étape 3,** puis pour les masques des étapes 5 et 6. Avant ta première commande `comfy_*` ou `creature_mots_layers.py` : `curl -s -m 5 http://127.0.0.1:8188/system_stats`. S'il ne répond pas, tu demandes au propriétaire de lancer Comfy Desktop. Tu ne le lances pas toi-même.
 - **Tu annonces le nombre d'images avant chaque tour,** et tu ne changes qu'une chose à la fois.
 - **Tu regardes chaque planche avant de la montrer** (outil Read), et tu dis ce que tu y vois : les défauts d'anatomie, le fond, l'équipement. Puis tu donnes le chemin de la planche en lien, et tu attends.
