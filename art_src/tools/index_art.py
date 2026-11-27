@@ -141,7 +141,7 @@ def main():
         "",
         "| Catégorie | Dossier | Ce que c'est | Images |",
         "|:---|:---|:---|:---|",
-        f"| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/` | Une créature détourée, en 128 × 192, avec son aperçu sur un fond de fenêtre | {len(s)} |",
+        f"| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/` | Une créature détourée, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | {len(s)} |",
         f"| [Fonds de fenêtre](#fonds-de-fenêtre) | `fonds/<lieu>/` | L'image derrière une créature, dans la fenêtre de son cadre, en 128 × 192 | {len(w)} |",
         f"| [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | {len(b)} |",
         f"| [Décors de la première méthode](#décors-de-la-première-méthode) | `decors/{OLD}/<thème>/` | Trois décors en 320 × 180, gardés à part : aucun n'est repris tel quel | {len(o)} |",

@@ -1,6 +1,6 @@
 # Brief — Slime (slimes, tier 1)
 
-**État :** **design validé le 26/11/2026.** Brief validé le 26/11/2026 ; un seul tour (É1, sans guide, Z-Image et elusarca), 617365 retenue ; l'ombre peinte effacée ; 8 couleurs ; réduit à 70 % sans repeinte ; passe de netteté de 5 retouches (7 cases). Reste la retouche à la main (étape 8).
+**État :** **livré sur la grille fine ×1, design et taille validés par le propriétaire le 27/11/2026** (étape 7, dans l'arc, sur la forêt, le donjon et le cimetière). Voir « Sur la grille fine » à la fin du brief. La version 128 × 192 de l'ancienne chaîne est aux archives, `archives/sprites/slimes/tier_1/2026-11-27_grille_128x192/`. Reste, si le propriétaire le veut : les calques (étape 8) et la retouche à la main (étape 9).
 
 ## 1. Identité
 
@@ -130,3 +130,13 @@ Rien à compter ni à retirer : un dôme sans membre, deux yeux, pas de bouche, 
 - **Ombre :** la bande posée par le code est fine ; une case manque à son bord gauche, en (46, 182).
 - **Corps :** deux traces sombres sous les yeux, dans le Corps complété, invisibles tant que les Yeux sont affichés ; le bas de la gelée, à gauche et à droite (rangées 173 à 181), finit en vert sombre sans trait noir de contour.
 - **Yeux :** le calque garde quelques cases de gelée autour des yeux (le bord que « eyes » a pris, et le bas des yeux retouché) ; à vider si l'on veut un calque d'yeux pur, pour les slimes élémentaires.
+
+## Sur la grille fine (27/11/2026)
+
+Le propriétaire adopte la grille fine ×1 pour tout le bestiaire (27/11/2026, [étude du plateau sans cadre](../../../../docs/possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_etude_plateau_sans_cadre_Opus5.md), §8.1). Sans régénérer :
+
+- **La source :** la figure pleine taille, l'ombre peinte effacée (celle de `archives/sprites/slimes/tier_1/2026-11-26_pleine_taille/`), revenue dans le dossier : la grille fine fixe la taille, la réduction à 70 % n'a plus d'objet.
+- **Le masque (étape 5) :** `python comfy_masque.py ../sprites/slimes/tier_1/slime_figure.png ../sprites/slimes/tier_1/slime_masque.png`, BiRefNet ; propre, sans retouche.
+- **La grille fine (étape 6) :** `python creature_grille.py ../sprites/slimes/tier_1/slime_figure.png ../sprites/slimes/tier_1/slime_masque.png ../sprites/slimes/tier_1/slime.aseprite --hauteur 136` : 162 × 152, la créature 154 × 136, 24 couleurs, 1 pixels en trait d'un pixel de large ; calques Ombre (posée par le code) et Créature.
+- **Le contrôle (étape 7) :** dans l'arc, avec le Slime, le Gobelin et le Kobold aux places 0, 1 et 2 et le paladin détouré, sur les trois décors de combat. Validé tel quel par le propriétaire le 27/11/2026.
+- **Aux archives** (`archives/sprites/slimes/tier_1/2026-11-27_grille_128x192/`) : le sprite 128 × 192 à 8 couleurs, son aperçu, sa recette de calques, ses 5 retouches, et les figures réduites à 70 %.

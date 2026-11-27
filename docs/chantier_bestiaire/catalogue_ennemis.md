@@ -12,7 +12,7 @@
 
 | Marque | Ce qu'elle dit |
 |:---:|:---|
-| ✅ | Le sprite neuf (128 × 192) est validé par le propriétaire : la vague peut s'en servir. La date de validation suit la marque. |
+| ✅ | Le sprite neuf, sur la grille fine ×1 (le [workflow des créatures](../../art_src/docs/workflow_creature.md), depuis le 27/11/2026), est validé par le propriétaire : la vague peut s'en servir. La date de validation suit la marque. |
 | 🟡 | Le sprite est produit dans `art_src/sprites/`, mais pas encore livré : en itération, ou sa validation n'est pas tracée. |
 | ❌ | Le sprite est à produire, par `/workflow-creature`. |
 
@@ -32,7 +32,7 @@ Les quatre ennemis d'aujourd'hui ont un sprite en jeu, une peinture de 1696 × 2
 | Boss | 10 | `0.7.0` | hors de l'échelle (B47) | aucun concept | — | — |
 | **Total** | | | | **33**, hors boss | | **3 / 33** — 2 autres produits |
 
-Compté le 23/11/2026, corrigé le 25/11 (l'essai du Rat géant est aux archives) le 26/11 (le Gobelin et le Slime livrés) et le 27/11 (le Kobold livré). Les actes d'apparition sont ceux de la cadence d'aujourd'hui, un tier tous les cinq actes ; elle se réexamine avec la difficulté (B64), en vague 7, avant les tiers 4 et 5.
+Compté le 23/11/2026, corrigé le 25/11 (l'essai du Rat géant est aux archives) le 26/11 (le Gobelin et le Slime livrés) et le 27/11 (le Kobold livré, puis les trois remis sur la grille fine ×1 depuis leur figure source, et validés le même jour : le propriétaire adopte cette recette pour tout le bestiaire). Les actes d'apparition sont ceux de la cadence d'aujourd'hui, un tier tous les cinq actes ; elle se réexamine avec la difficulté (B64), en vague 7, avant les tiers 4 et 5.
 
 ---
 
@@ -42,8 +42,8 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| **Slime** | Slime — les charges | Existant, redessiné (B52) | 18 · 4 · 5 % | 25 · 10 | Attaque 4 | — | ✅ 26/11 |
-| **Gobelin** | Gobelin — le larcin | Existant, redessiné (B52) ; gagne le larcin (B49) | 28 · 5 · 10 % | 35 · 12 | Attaque 5, qui vole 5 or par coup (B57) | #7 larcin | ✅ 25/11 |
+| **Slime** | Slime — les charges | Existant, redessiné (B52) | 18 · 4 · 5 % | 25 · 10 | Attaque 4 | — | ✅ 27/11 |
+| **Gobelin** | Gobelin — le larcin | Existant, redessiné (B52) ; gagne le larcin (B49) | 28 · 5 · 10 % | 35 · 12 | Attaque 5, qui vole 5 or par coup (B57) | #7 larcin | ✅ 27/11 |
 | **Rat** | Rat — la meute | Neuf | 8 · 3 · à fixer | à fixer | Attaque 3, un seul coup (B54) | #3 demi-place | ❌ |
 | **Slime de givre** | Slime | Neuf, créature à part (B44) | 18 · 3 · à fixer | à fixer | Attaque 3, qui pose 2 Gel ; riposte : le héros qui l'attaque a 50 % de chance de prendre 1 Gel (B71) | #5 pose d'une charge, #20 riposte | ❌ |
 | **Slime de braise** | Slime | Neuf, créature à part (B44) | 18 · 3 · à fixer | à fixer | Attaque 3, qui pose 1 Feu ; riposte : 50 % de chance de prendre 1 Feu (B71) | #5 pose d'une charge, #20 riposte | ❌ |

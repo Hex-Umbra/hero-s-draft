@@ -1,6 +1,6 @@
 # Brief — Kobold éclaireur (kobold, tier 1)
 
-**État :** livré le 27/11/2026, agrandi à 120 % — design validé par le propriétaire à l'étape 7. Reste l'étape 8, la retouche à la main dans Aseprite, au propriétaire. Graine 743595, É5 v2 ; figure agrandie ×1.2 ; calques corrigés (hampe de 4 cases, Corps nettoyé) ; passe de netteté appliquée.
+**État :** **livré sur la grille fine ×1, design et taille validés par le propriétaire le 27/11/2026** (étape 7, dans l'arc, sur la forêt, le donjon et le cimetière). Voir « Sur la grille fine » à la fin du brief. La version 128 × 192 de l'ancienne chaîne est aux archives, `archives/sprites/kobold/tier_1/2026-11-27_grille_128x192/`. Reste, si le propriétaire le veut : les calques (étape 8) et la retouche à la main (étape 9).
 
 ## 1. Identité
 
@@ -137,3 +137,14 @@ Demandé par le propriétaire après la livraison : le Kobold, à 69 % de la hau
 - **Arme :** la jonction entre la ligature d'origine et la hampe redessinée de 4 cases (rangée 54) ; le talon.
 - **Pagne :** rien de signalé.
 - **Ombre :** posée par le code, à ajuster si les pieds bougent.
+
+## Sur la grille fine (27/11/2026)
+
+Le propriétaire adopte la grille fine ×1 pour tout le bestiaire (27/11/2026, [étude du plateau sans cadre](../../../../docs/possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_etude_plateau_sans_cadre_Opus5.md), §8.1). Sans régénérer :
+
+- **La source :** la figure d'avant l'agrandissement, l'ombre peinte effacée (celle de `archives/sprites/kobold/tier_1/2026-11-27_avant_agrandissement/`), revenue dans le dossier : l'agrandissement à 120 % coupait le bout d'une aile, la grille fine donne la taille sans rien couper.
+- **Le masque (étape 5) :** `python comfy_masque.py ../sprites/kobold/tier_1/kobold_figure.png ../sprites/kobold/tier_1/kobold_masque.png`, BiRefNet ; propre, sans retouche.
+- **La grille fine (étape 6) :** `python creature_grille.py ../sprites/kobold/tier_1/kobold_figure.png ../sprites/kobold/tier_1/kobold_masque.png ../sprites/kobold/tier_1/kobold.aseprite --hauteur 306` : 257 × 322, la créature 249 × 306, 24 couleurs, 15 pixels en trait d'un pixel de large ; calques Ombre (posée par le code) et Créature.
+- **Le contrôle (étape 7) :** dans l'arc, avec le Slime, le Gobelin et le Kobold aux places 0, 1 et 2 et le paladin détouré, sur les trois décors de combat. Validé tel quel par le propriétaire le 27/11/2026.
+- **Aux archives** (`archives/sprites/kobold/tier_1/2026-11-27_grille_128x192/`) : le sprite 128 × 192 à 12 couleurs, son aperçu, sa recette de calques (avec la hampe redessinée sur 4 cases), ses retouches, et les figures agrandies à 120 %.
+- **À suivre :** à 306 pixels, au centre de l'arc, sa barre de PV passerait 7 pixels sous la barre du haut (B93). Le propriétaire le garde à cette taille : sa place dans l'arc se règle avec la règle de placement du plateau (étude, Q9).
