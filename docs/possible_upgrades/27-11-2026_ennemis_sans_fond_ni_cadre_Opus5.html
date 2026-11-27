@@ -50,6 +50,9 @@
   .minus h3 { color: var(--bad); }
   .tag { display: inline-block; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--copper); color: var(--gold); font-size: 13px; }
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .dense { font-size: 14px; gap: 1.2vh; }
+  .dense td, .dense th { padding: 3px 10px; }
+  .dense pre { font-size: 12px; padding: 8px 12px; }
   .final img { max-height: 48vh; }
   .final .steps { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .final .card { padding: 10px 16px; }
@@ -70,7 +73,7 @@
 <section class="slide" id="s1">
   <span class="num">Exploration · 27/11/2026 · Opus 5</span>
   <h1>Les ennemis sans fond ni cadre</h1>
-  <p class="lead">Ce que l'on gagne et ce que l'on perd à poser les créatures directement sur le décor de combat, en quatre étapes de maquettes, jusqu'à une disposition en arc autour du héros.</p>
+  <p class="lead">Ce que l'on gagne et ce que l'on perd à poser les créatures directement sur le décor de combat, en quatre étapes de maquettes, jusqu'à une disposition en arc autour du héros. Puis, en deuxième partie, comment générer les sprites pour cette mise en scène : avec ou sans le LoRA, et sur quelle grille.</p>
   <p><span class="tag">Exploré, pas tranché</span> &nbsp;Aucune décision B n'est écrite : le <a href="21-11-2026_cadrage_bestiaire_P05_Fable5.md" style="color:var(--gold)">cadrage du bestiaire</a> reste la source de vérité. Ce document rassemble les maquettes et les arguments, pour la décision du propriétaire.</p>
   <p class="muted">Toutes les images sont en 1080p, avec les vrais sprites (Slime, Gobelin, Kobold, Squelette, Faucheuse), les vrais cadres de tier et les décors validés. Ce sont des maquettes, pas le jeu : la main est factice. Flèches ↑ ↓ ou défilement pour naviguer.</p>
 </section>
@@ -266,7 +269,7 @@
   <div class="steps">
     <div class="card"><b>1 · Sans fond ni cadre</b>Les créatures sont posées sur le décor de combat.</div>
     <div class="card"><b>2 · Le joueur aussi</b>Sans fond, à sa taille actuelle, debout sur le chemin.</div>
-    <div class="card"><b>3 · Ennemis ×2</b>Toujours sur des pixels entiers.</div>
+    <div class="card"><b>3 · Ennemis agrandis</b>À la taille du ×2 ; la deuxième partie les dessine sur une grille fine ×1.</div>
     <div class="card"><b>4 · En arc</b>Autour du héros, remonté : le centre au loin, les bords plus proches.</div>
     <div class="card"><b>5 · Ronce autour de la barre</b>Avec l'écusson et les gemmes, elle grandit du tier 1 au tier 5.</div>
     <div class="card"><b>6 · Altérations sous les pieds</b>Des icônes, sans languette : bonus à gauche, malus à droite.</div>
@@ -292,16 +295,97 @@
   <table>
     <tr><th>Décision</th><th>Aujourd'hui</th><th>Avec la direction retenue</th></tr>
     <tr><td>B66, B74</td><td>Un thème de fond de fenêtre par lieu, trois fonds de forêt</td><td>Plus de fonds de fenêtre : un décor par lieu suffit</td></tr>
-    <tr><td>B72</td><td>Un cadre au palier pair, la créature à la moitié</td><td>La créature elle-même passe au palier ×2 en 1080p</td></tr>
+    <tr><td>B72</td><td>Un cadre au palier pair, la créature à la moitié</td><td>La créature s'affiche à la taille du ×2 en 1080p, mais dessinée sur une grille fine ×1 : une case par pixel d'écran (deuxième partie)</td></tr>
     <tr><td>B73</td><td>Une fenêtre de 64 × 96, des canevas qui grandissent par tier</td><td>Plus de fenêtre : le canevas devient celui de la barre</td></tr>
     <tr><td>B77</td><td>Barre et languettes ancrées à un gabarit de 88 × 120, la rangée alignée</td><td>La barre au-dessus de la créature, les altérations sous ses pieds, la rangée devient un arc</td></tr>
     <tr><td>B78</td><td>Le contour de ciblage autour de la fenêtre</td><td>Le contour sur la silhouette</td></tr>
     <tr><td>B81, B82</td><td>La ronce envahit le cadre de l'ennemi</td><td>La même ronce, autour de la barre de PV</td></tr>
   </table>
-  <p class="muted">Le workflow des fonds de fenêtre (<code>art_src/docs/workflow_fond.md</code>) deviendrait inutile. Les anciens sprites encore peints (B75) ne pourraient pas être affichés ainsi avant leur refonte. Le héros a besoin d'un sprite détouré par classe.</p>
+  <p class="muted">Le workflow des fonds de fenêtre (<code>art_src/docs/workflow_fond.md</code>) deviendrait inutile. Les anciens sprites encore peints (B75) ne pourraient pas être affichés ainsi avant leur refonte. Le héros a besoin d'un sprite détouré par classe. Le workflow des créatures (<code>art_src/docs/workflow_creature.md</code>) changerait de grille et de palette (deuxième partie).</p>
 </section>
 
 <section class="slide" id="s24">
+  <span class="num">Deuxième partie · La génération des sprites</span>
+  <h2>Sans fenêtre, faut-il encore toute la chaîne ?</h2>
+  <p class="lead">Un sprite n'est plus enfermé dans une fenêtre de 64 × 96. La chaîne actuelle (pose imposée, détourage, grille de 128 × 192, palette de 12 couleurs, calques, passe de netteté) vaut-elle encore ce qu'elle coûte en détail ?</p>
+  <div class="row">
+    <div class="card"><h3>Le test</h3><ul><li>Le modèle le plus puissant installé : <b>Z-Image Turbo</b> (les autres sont SDXL et Illustrious). C'est déjà lui qui a produit le Gobelin et le Kobold livrés.</li><li>Le prompt retenu de chaque créature, tel quel, et six graines dont la graine livrée.</li><li><b>Avec</b> le LoRA elusarca à 0.8, puis <b>sans</b> : douze images par créature.</li></ul></div>
+    <div class="card"><h3>Comment on juge</h3><ul><li>Les images brutes, côte à côte.</li><li>Les mêmes, seulement détourées, posées dans l'écran retenu à la place du sprite livré, à sa hauteur.</li><li>Puis sur une grille : chaque case prend la moyenne de ses pixels, la palette est celle de la chaîne, qui garde les accents. Ni nettoyage, ni calques.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s25">
+  <span class="num">Le Gobelin · avec et sans le LoRA</span>
+  <h2>Douze images brutes</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/20_gen_gobelin_avec_et_sans_lora.png" alt="Douze Gobelins, avec et sans LoRA"><figcaption>Sans le LoRA, Z-Image sort un dessin vectoriel lisse et cerné, d'un vert vif : un gobelin mignon, une mascotte. Rien ne reste du « grim, menacing » du prompt. Avec le LoRA, les six graines restent dans le style et dans l'ambiance.</figcaption></figure>
+</section>
+
+<section class="slide" id="s26">
+  <span class="num">Le Gobelin · en scène, sans aucun traitement</span>
+  <h2>Posés à la place du Gobelin livré</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/21_gen_gobelin_en_scene_brut.png" alt="Les Gobelins bruts dans la scène"><figcaption>Sans le LoRA, le gobelin jure sur la forêt peinte en pixel art : on dirait un autocollant. Avec le LoRA, il est dans le ton.</figcaption></figure>
+</section>
+
+<section class="slide" id="s27">
+  <span class="num">Le Gobelin · gros plan ×2</span>
+  <h2>Le livré, le brut avec LoRA, le brut sans LoRA</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/22_gen_gobelin_gros_plan_brut.png" alt="Gros plan du Gobelin sur la graine livrée"><figcaption>Même graine 44909. Le brut avec LoRA garde ce que la chaîne a effacé : les fioles et la gemme de la ceinture, les plis du ventre, le modelé du visage. Mais réduit par simple lissage, il n'est pas sur une grille et ses bords sont adoucis.</figcaption></figure>
+</section>
+
+<section class="slide" id="s28">
+  <span class="num">Le Gobelin · la grille</span>
+  <h2>Grille ×2 ou grille fine ×1</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/23_gen_gobelin_grilles_gros_plans.png" alt="Le Gobelin sur trois grilles, trois graines"><figcaption>Gros plans ×2 sur trois graines. <b>Grille ×2</b> : des cases de 2 pixels d'écran, la densité du livré. <b>Grille fine ×1</b> : des cases de 1 pixel. À 24 couleurs, la grille ×2 garde déjà presque tout : ce qui appauvrissait le livré, c'est surtout la palette de 12 couleurs et le nettoyage, pas la grille.</figcaption></figure>
+</section>
+
+<section class="slide" id="s29">
+  <span class="num">Le Gobelin · à taille réelle</span>
+  <h2>Les cinq versions dans l'écran</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/24_gen_gobelin_grilles_taille_reelle.png" alt="Les cinq versions du Gobelin à taille réelle"><figcaption>À taille réelle, la grille ×2 paraît floue. La grille fine ×1 est presque impossible à distinguer du brut, mais en vrais pixels. Entre 12 et 24 couleurs, la différence se voit à peine en grille fine.</figcaption></figure>
+</section>
+
+<section class="slide" id="s30">
+  <span class="num">Le Gobelin · l'écran entier</span>
+  <h2>LoRA, grille fine ×1, 24 couleurs</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/25_gen_gobelin_ecran_grille_x1.png" alt="L'écran retenu avec le Gobelin en grille fine"><figcaption>La graine livrée, mise sur la grille fine, à la place du Gobelin de la chaîne.</figcaption></figure>
+</section>
+
+<section class="slide" id="s31">
+  <span class="num">Le Kobold · avec et sans le LoRA</span>
+  <h2>Le design le plus chargé</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/26_gen_kobold_avec_et_sans_lora.png" alt="Douze Kobolds, avec et sans LoRA"><figcaption>Les ailes, la lance, la queue : c'est le Kobold qui demande le plus de détail. Sans le LoRA, Z-Image sort cette fois du pixel art, mais à gros pixels peints, plat et moucheté, et assez uniforme d'une graine à l'autre. Avec le LoRA, le rendu est plus fin, les écailles et les ailes sont dessinées.</figcaption></figure>
+</section>
+
+<section class="slide" id="s32">
+  <span class="num">Le Kobold · gros plan ×2</span>
+  <h2>La graine livrée, cinq versions</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/27_gen_kobold_gros_plan.png" alt="Gros plan du Kobold sur la graine livrée"><figcaption>Avec le LoRA et la grille ×1, on lit les cornes, les yeux rouges, les côtes, les écailles, les nervures des ailes, la pointe de silex, les griffes. Le livré, en gros pixels et 12 couleurs, est plus bouché. Sans fenêtre, les ailes sont entières : le livré a le bout de l'aile droite coupé par son canevas de 128 pixels.</figcaption></figure>
+</section>
+
+<section class="slide" id="s33">
+  <span class="num">Le Kobold · en scène</span>
+  <h2>Les six graines, au centre de l'arc</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/28_gen_kobold_en_scene.png" alt="Les Kobolds en scène, bruts et en grille fine"><figcaption>Trois rangées : brut avec LoRA, LoRA en grille fine ×1, sans LoRA en grille fine ×1. Les six graines du LoRA gardent le design : une créature sèche, ailée, avec sa lance et sa queue fine.</figcaption></figure>
+</section>
+
+<section class="slide" id="s34">
+  <span class="num">Le Kobold · l'écran entier</span>
+  <h2>LoRA, grille fine ×1, 24 couleurs</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/29_gen_kobold_ecran_grille_x1.png" alt="L'écran retenu avec le Kobold en grille fine"><figcaption>Un point à surveiller : la hampe de la lance ne fait que 1 à 2 pixels de large. Elle se lit sur la forêt, mais pourrait se perdre sur un décor sombre ; le livré l'avait élargie à 4 cases exprès.</figcaption></figure>
+</section>
+
+<section class="slide" id="s35">
+  <span class="num">La conclusion du propriétaire</span>
+  <h2>Le LoRA, avec une grille fine ×1</h2>
+  <p class="lead">Le LoRA avec la grille ×1 donne le meilleur résultat.</p>
+  <div class="row">
+    <div class="card plus"><h3>Ce qu'on garde</h3><ul><li><b>Z-Image Turbo et le LoRA elusarca</b> : c'est lui qui donne le thème et l'ambiance. Sans lui, le Gobelin devient une mascotte.</li><li><b>Une grille fine ×1</b> : une case par pixel d'écran en 1080p, en vrais pixels, avec presque tout le détail du brut.</li><li><b>La palette de la chaîne</b>, qui garde les accents (yeux, gemmes, fioles), avec un budget plus large que 12 couleurs.</li></ul></div>
+    <div class="card minus"><h3>Ce qu'on écarte</h3><ul><li><b>Le modèle seul</b>, sans LoRA.</li><li><b>La grille ×2</b> : à taille réelle, elle paraît floue.</li><li><b>Le brut sans grille</b> : riche, mais ses bords sont adoucis et il n'est pas du pixel art.</li></ul></div>
+  </div>
+  <div class="card"><h3>Ce qui reste à voir</h3><ul><li>Les créatures auraient des pixels plus fins que ceux du décor (3 pixels d'écran) et de la ronce (2) : l'œil l'accepte en forêt, à confirmer sur d'autres décors.</li><li>Les traits fins (la hampe du Kobold) peuvent disparaître : une règle d'épaisseur minimale, ou une retouche.</li><li>Ce qu'il faut garder de la chaîne après la grille : les calques, la passe de netteté, le nettoyage des pixels isolés.</li><li>Rien n'est encore écrit dans le cadrage ni dans le workflow des créatures, et la règle d'échelle (B72) serait à revoir pour les créatures.</li></ul></div>
+</section>
+
+<section class="slide dense" id="s36">
   <span class="num">Pour refaire les maquettes</span>
   <h2>Les scripts</h2>
   <p class="muted">Ils sont dans <code>27-11-2026_ennemis_sans_fond_ni_cadre/maquettes/</code> et réutilisent les outils de <code>art_src/tools/</code> (<code>decor_controle.py</code>, <code>frame_tier.py</code>, <code>aseprite_io.py</code>), dont ils prennent le dossier en premier argument. Ce sont des maquettes jetables, pas des outils de la chaîne.</p>
@@ -312,11 +396,15 @@
     <tr><td><code>maquette_barre.py</code></td><td>Étape 3 : la ronce autour de la barre, les altérations sous les pieds ; <code>--tiers</code> pour les cinq barres</td></tr>
     <tr><td><code>maquette_arc.py</code></td><td>Étape 4 : l'arc, la main abaissée, à l'échelle donnée (2 ou 1.5)</td></tr>
     <tr><td><code>planche.py</code>, <code>planche2.py</code></td><td>Les planches de comparaison des étapes 1 et 2</td></tr>
+    <tr><td><code>maquette_test.py</code></td><td>Deuxième partie : une génération, seulement détourée, à la place d'un ennemi (<code>MAQUETTE_PLACE</code> : 1 le Gobelin, 2 le Kobold)</td></tr>
+    <tr><td><code>maquette_grille.py</code></td><td>Deuxième partie : la même, mise sur une grille (<code>GRILLE_ECHELLE</code> 1 ou 2) et sur la palette de la chaîne (<code>GRILLE_COULEURS</code>)</td></tr>
+    <tr><td><code>planches_generation.py</code></td><td>Les planches de la deuxième partie, pour le Gobelin ou le Kobold</td></tr>
     <tr><td><code>paladin_detoure.png</code></td><td>Le paladin détouré de <code>assets/data/classes/paladin/paladin.png</code> (son illustration recadrée, puis <code>comfy_masque.py</code>)</td></tr>
   </table>
   <p class="muted">Les scripts se placent dans le dossier des outils avant de lire leurs fichiers : leurs chemins se donnent en absolu. Depuis la racine du dépôt :</p>
   <pre>$m = "$PWD/docs/possible_upgrades/27-11-2026_ennemis_sans_fond_ni_cadre/maquettes"
 python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/combat/forest_combat_detail.aseprite" "$PWD/arc.png" "$m/paladin_detoure.png" 2 "cyan:0,1,2,4;ambre:3"</pre>
+  <p class="muted">Les générations de la deuxième partie ne sont pas versionnées (<code>art_src/tools/.work/</code> est ignoré). Elles se refont depuis <code>art_src/tools/</code>, avec le prompt retenu du brief de la créature : <code>comfy_gen.py test_kobold "&lt;prompt&gt;" --libre --creature --modele zimage --lora-z elusarca-pixel-art.safetensors --lora 0.8 --seed &lt;graines&gt; --nom test_kobold_lora</code>, puis la même sans <code>--lora-z</code> ni <code>--lora</code>, avec <code>--nom test_kobold_sans_lora</code>. Graines du Gobelin : 795443, 44909, 593369, 185867, 548677, 329753 ; du Kobold : 480953, 743595, 848622, 195961, 138255, 985735. Les masques se refont par <code>comfy_masque.py</code>.</p>
 </section>
 
 <nav id="nav">1 / 1</nav>
