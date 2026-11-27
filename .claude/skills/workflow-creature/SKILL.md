@@ -36,7 +36,7 @@ La demande du propriétaire : **$ARGUMENTS**
 | 7. Contrôle en situation | Tu fais la planche de contrôle | La planche, et les trois questions du workflow | **La validation du design** |
 | 8. Retouche | Rien : elle est au propriétaire | La liste de ce qui reste à reprendre à la main | — |
 
-**Si le design n'est pas validé à l'étape 7,** tu reviens à l'étape que le propriétaire désigne. Trop grande devant son fond : c'est la réduction du workflow, pas une régénération.
+**Si le design n'est pas validé à l'étape 7,** tu reviens à l'étape que le propriétaire désigne. Trop grande ou trop petite devant son fond : c'est la réduction ou l'agrandissement du workflow, pas une régénération. Pour un agrandissement, le facteur se choisit sur une maquette que tu montres, et le propriétaire tranche.
 
 ## 3. Règles de conduite
 
@@ -57,7 +57,7 @@ La demande du propriétaire : **$ARGUMENTS**
 **Ce que tu ne décides pas**
 - Le design, la graine retenue, la taille dans le cadre, la validation : au propriétaire.
 - **Un réglage ou un vocabulaire que le workflow marque « à trouver » ou « provisoire » :** tu proposes, le propriétaire tranche, puis tu l'écris dans le workflow, à sa place.
-- **Quand le workflow se tait,** tu ne devines pas : tu poses la question, puis tu écris la réponse dans `workflow_creature.md`. C'est ainsi qu'il s'améliore. Il se tait encore sur plusieurs points d'une créature non humanoïde : l'orientation par défaut, la taille dans un cadre en hauteur, l'ordre de ses calques, la variation et la réduction sans guides.
+- **Quand le workflow se tait,** tu ne devines pas : tu poses la question, puis tu écris la réponse dans `workflow_creature.md`. C'est ainsi qu'il s'améliore. Il se tait encore sur plusieurs points d'une créature non humanoïde : l'orientation par défaut, la taille dans un cadre en hauteur, l'ordre de ses calques.
 
 **Les outils**
 - **Toutes les commandes se lancent depuis `art_src/tools/`.** Les fichiers de travail vont dans `.work/`, sous le préfixe `.work/<nom>`.
