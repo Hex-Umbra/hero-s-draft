@@ -207,7 +207,7 @@ Les pièges de la fiche, relevés le 23/11 sans exécution, re-mesurés le 27/11
 | Le tour ennemi est orchestré dans le rendu | **Vrai** : `_enemyRipostePhase` enchaîne la chaîne du Feu, les statuts, puis chaque ennemi de `enemyCards`, arrête sur un héros mort, choisit l'élan sur `intent.type`. Les tests reconstituent le début de phase à la main (`test/unit/enemy_phase_helper.dart:7-11`) et ne jouent pas la suite | `heros_draft_game.dart:734-786`, `:752-781`, `:769-774` |
 | La cible se lit sur la carte, pas sur l'effet | **Vrai, et plus précis** : seuls `damage` et `apply_status` lisent la cible de la carte ; `armor`, `heal`, `gain_mana`, `draw` vont toujours au héros | `strategies.dart:42-47`, `:243`, `:151-227` |
 | Les couches pures sont déjà symétriques | **Vrai pour les dégâts, les charges et les gains**. **Faux pour la Puissance** : celle du héros s'ajoute par coup dans la stratégie, orientée par le type de la carte ; celle d'un ennemi est déjà dans la valeur de son intention, par le multiplicateur d'apparition. `DamagePipeline` n'ajoute aucune Puissance, au contraire de l'étape 1 de [`_rules/03-3`](../../../.obsidian_vault/_rules/03-3-pipeline-de-degats-centralise.md), périmée sur ce point | `damage_pipeline.dart:19-26` ; `strategies.dart:54-56` ; `enemy_instance.dart:33-51` |
-| L'API d'intention se lit dans une quinzaine de fichiers de `lib/` et autant de tests | **20 fichiers de `lib/` et 21 de `test/`** nomment l'API ; dans `lib/`, **16 la lisent**, dont **15 changent** (`debug_actions.dart:248` n'appelle que `rollIntent`, inchangé) ; les 4 autres n'y touchent que par un nom (§2.2) | commande ci-dessous |
+| L'API d'intention se lit dans une quinzaine de fichiers de `lib/` et autant de tests | **20 fichiers de `lib/` et 21 de `test/`** nomment l'API, par la commande ci-dessous sans ses deux derniers motifs ; dans `lib/`, **16 la lisent**, dont **15 changent** (`debug_actions.dart:248` n'appelle que `rollIntent`, inchangé) ; les 4 autres n'y touchent que par un nom (§2.2) | commande ci-dessous |
 | Les paliers 6, 12 et 20, écrits trois fois | **Quatre** : la légende du tutoriel recopie les seuils en texte (« < 6 », « 6–11 »…) et les icônes et couleurs des pastilles | `tutorial_enemy_intents_widget.dart:41-70` |
 | `status_readout.dart` lit une intention (fiche, « À lire ») | **Faux** : il ne lit que les statuts | `grep -n -i intent lib/game/systems/status_readout.dart` (vide) |
 | Trois intentions d'aujourd'hui, attaque, Armure, Puissance | **L'Armure n'est portée par aucun ennemi livré** : elle n'existe que dans le tirage au hasard de `rollIntent`, qu'aucun ennemi n'atteint (A10), et dans les tests. Migrent : l'attaque (Slime, Gobelin, Squelette, Orc) et la Puissance (Orc) | `assets/data/enemies/*/enemy.json` ; `combat_controller.dart:467-484` |
@@ -246,6 +246,7 @@ Les deux derniers motifs ajoutent à `lib/` `services/game_data_service.dart` (l
 | `tutorial/tutorial_engine.dart`, `tutorial/widgets/tutorial_enemy_intents_widget.dart` | Le tutoriel |
 | `services/content_editor/entity_descriptor.dart` | L'éditeur |
 | `game/services/debug_actions.dart` | Appelle `rollIntent` : inchangé |
+| `services/game_data_service.dart` | La source des ennemis : inchangée |
 | `game/components/entities/hero_card.dart`, `ui/widgets/hud/combat_side_panels.dart`, `ui/widgets/hud/status_effects_panel.dart`, `tutorial/tutorial_screen.dart` | Un nom seulement (le `buffAnimation` du héros, l'instanciation du panneau ou du widget, un commentaire) : inchangés |
 
 Les 21 fichiers de `test/` : `encounter_system_test`, `tutorial/tutorial_fixtures_test`, et sous `test/unit/` :
@@ -263,9 +264,10 @@ Les huit fichiers que les motifs `EnemyData.fromJson|enemy.json` ajoutent :
 |:---|:---|
 | `test/unit/tier_frames_test.dart:29-38` | **Passe au rouge** : son rat (`{"maxHp":10,"baseDamage":1,"spritePath":"rat.png","tier":2}`) n'a pas d'`intents` et serait refusé avant que la faute « tier 2 » ne se calcule, sur les seuls ennemis chargés (`game_data_service.dart:248-253`). Il reçoit une intention au nouveau format |
 | `test/unit/audio/audio_source_models_test.dart:47-54` | **Passe au rouge** : `EnemyData.fromJson` sans `intents`. Il reçoit une intention au nouveau format |
-| `test/unit/content_editor/entity_writer_test.dart`, `entity_validator_test.dart` | Écrivent le gabarit du descripteur, qui suit le format (§8) |
-| `test/unit/audio/audio_catalogue_test.dart`, `content_editor/known_values_test.dart`, `entity_id_convention_test.dart`, `game_data_loader_injection_test.dart`, `real_bundle_load_test.dart` | Lisent un chemin, un `sfx`, un compte de fichiers, ou les données livrées : inchangés | `baseDamage`, que lisent aussi `encounter_system.dart:207`
-et `combat_debug_logger.dart:117`, ne change pas (§5.1).
+| `test/unit/content_editor/entity_writer_test.dart` | Écrit le gabarit du descripteur, qui suit le format (§8) |
+| `test/unit/audio/audio_catalogue_test.dart`, `content_editor/known_values_test.dart`, `entity_id_convention_test.dart`, `game_data_loader_injection_test.dart`, `real_bundle_load_test.dart` | Lisent un chemin, un `sfx`, un compte de fichiers, ou les données livrées : inchangés |
+
+`baseDamage`, que lisent aussi `encounter_system.dart:207` et `combat_debug_logger.dart:117`, ne change pas (§5.1).
 
 ---
 
@@ -525,14 +527,19 @@ stratégies, la Puissance par coup, l'éclaboussure, la perforation, le vol de v
 `signature_instance.dart`, `run_controller.dart`, `run/`, `deck_controller.dart`. Les reliques, les passifs, l'écho et
 *Transfusion* y passent : ils ne changent pas non plus.
 
-**Dans les deux fichiers permis qui portent aussi le chemin du héros**, la part du héros ne bouge pas :
+**Dans les quatre fichiers permis qui portent aussi le chemin du héros**, la part du héros ne bouge pas :
 
 - `combat_controller.dart` : rien entre `:229` et `:356` (`applyPlayerCardPlay`, `playSignature`,
-  `_afterCardPlayed`) ; seuls changent l'import `dart:math` (`:1`), devenu inutile — `Random` n'est lu qu'en `:468`,
-  dans le tirage qui part —, `rollIntent` (`:458-486`) et les délégations de la séquence ;
+  `_afterCardPlayed`) ; seuls changent ses imports (`:1-21` — `dart:math` devient inutile, `Random` n'étant lu qu'en
+  `:468`, dans le tirage qui part ; la délégation `enemyActions()` en demande un), `rollIntent` (`:458-486`) et les
+  délégations de la séquence ;
 - `turn_phase_manager.dart` : rien entre `:31` et `:178` (l'ouverture du combat et du tour du joueur, la fermeture
   de phase, la chaîne du Feu, les statuts, la fin de phase) ; seuls changent ses imports, `resolveEnemyIntent`
-  (`:180-239`) et `enemyActions`, ajoutée après.
+  (`:180-239`) et `enemyActions`, ajoutée après ;
+- `game_screen.dart` : rien dans `onPlayCard` (`:343-374`), dont l'élan du héros (`:356-361`), ni dans
+  `_playSignature` (`:470-491`) ; seul s'ajoute le rappel `onEnemyActions`, à côté de `:375-386` ;
+- `heros_draft_game.dart` : seuls changent l'import `:27`, les rappels (`:143-152`, le constructeur `:195-218`),
+  l'appel `:731` et `_enemyRipostePhase` (`:734-786`).
 
 Le contrôle : §10.
 
@@ -558,7 +565,7 @@ class EnemyAction {
 }
 
 // TurnPhaseManager, délégué par CombatController
-/// Les actions de la phase, dans l'ordre du plateau au moment de l'appel ;
+/// Les actions de la phase, dans l'ordre du plateau au premier pas ;
 /// chaque pas relit l'état : rien après la fin du combat ou la mort du
 /// héros, rien pour un ennemi parti, ni pour un ennemi entré après le
 /// premier pas (une invocation, un ajout du menu de debug). Le consommateur
@@ -673,7 +680,7 @@ Slime, son attaque de 4.
 
 ## 7. Ce que le format suppose des suites
 
-Les mécanismes #2 à #20 du [catalogue](../../chantier_bestiaire/catalogue_mecanismes.md), P-09, P-14 et P-44 lot 2
+Les mécanismes #2 à #20, hors #3, #17 et #19, du [catalogue](../../chantier_bestiaire/catalogue_mecanismes.md), P-09, P-14 et P-44 lot 2
 s'écriront dans ce format. **Rien de ce tableau n'est construit.** Ce qu'il attend des vagues suivantes — la
 borne de A5 portée à deux, des lignes de `castable`, une branche d'`ApplyStatusStrategy`, un contexte de résolution
 (#6, #8), une clé de nom — sont des **extensions prévues par le format**, et non une « reprise du format des
@@ -684,7 +691,7 @@ format tient, et ce qui se reprendra si une réponse du propriétaire va autreme
 | Suite | Comment elle s'écrit | Ce qui tient | Ce qui se reprend |
 |:---|:---|:---|:---|
 | **#5** Poser un statut ou une charge (vague 4) | `apply_status` vers `hero`, l'id du statut ou de la charge : une ligne de plus dans `castable`, une branche de `ApplyStatusStrategy` (`addStatus`, ou `ChargeRules.pose` sur le héros pour une charge du catalogue) | Le format, la cible, la table | — ; **la dose** est au propriétaire (A7) |
-| Une intention à deux effets (B53, vague 4) | Deux éléments dans `effects`, résolus dans l'ordre | L'interprète, les pastilles | La borne de A5 se lève ; **la phrase et le nom** sont les questions de la vague 4 — ici, le premier effet nomme l'intention |
+| Une intention à deux effets (B53, vague 4) | Deux éléments dans `effects`, résolus dans l'ordre | L'interprète, les pastilles | La borne de A5 passe à deux ; **la phrase et le nom** sont les questions de la vague 4 — ici, le premier effet nomme l'intention |
 | Un nom propre d'intention (« Morsure ») | Une clé bilingue facultative sur l'objet intention (A2) | L'objet | `IntentKind` cède son nom à la donnée quand elle en porte un |
 | **#6** Vol de vie (Corbeau) | Une clé sur l'effet `damage`, ou un effet `heal` → `self` qui lit le coup qui précède | L'ordre des effets | **« Portés aux PV »** (B53) demande que l'interprète garde, d'un effet au suivant, le résultat du coup : un contexte de résolution, à construire |
 | **#7** Larcin (Gobelin) | Un effet `steal_gold` → `hero` | Le format | L'interprète gagne l'inventaire dans `EnemyCast` |
@@ -692,7 +699,7 @@ format tient, et ce qui se reprendra si une réponse du propriétaire va autreme
 | **#20** Riposte (B71) | Un trait qui porte une chance et une liste d'`EnemyEffect`, résolue par `EnemyEffectResolver` **pendant le tour du héros**, le lanceur étant l'ennemi attaqué ; ses valeurs par `effectiveEffect` | L'interprète, appelable hors de la phase ; `effectiveEffect`, hors des intentions | Son branchement entre dans le chemin des cartes du héros (fiche de la vague 4, « Pièges ») ; jet par coup ou par carte, déclencheur : ses questions P |
 | **#4** Plusieurs coups (vague 5) | `hits` sur un `damage` d'ennemi, que A6 refuse aujourd'hui | — | L'échelle de §5.1 s'applique par coup ; le plancher `max(M', …)` par coup est à revoir avec ses valeurs |
 | **#10** Se renforcer ; le soin de soi (vague 9) | `armor` → `self` existe ; `heal` → `self`, une ligne de la table | Le format | — |
-| **#11** Invocation (vague 5) | Un effet `summon`, l'id d'un ennemi du bestiaire ; l'intention entière est l'action du tour (B23) | L'objet intention, le cycle | **« Annoncée un tour avant »** (cadrage §2) : si elle s'annonce comme toute intention, rien ne change — `rollIntent` la tire et le panneau la montre ; « un rat invoqué n'agit qu'au tour suivant » : `enemyActions` ne fait déjà pas agir un ennemi entré après son premier pas — un renfort tiré par les statuts, avant ce pas, agit comme aujourd'hui |
+| **#11** Invocation (vague 5) | Un effet `summon`, l'id d'un ennemi du bestiaire ; l'intention entière est l'action du tour (B23) | L'objet intention, le cycle | **« Annoncée un tour avant »** (cadrage §2) : si elle s'annonce comme toute intention, rien ne change — `rollIntent` la tire et le panneau la montre ; « un rat invoqué n'agit qu'au tour suivant » : `enemyActions` ne fait déjà pas agir un ennemi entré après le premier pas de la phase — un renfort tiré par les statuts, avant ce pas, agit comme aujourd'hui |
 | **#12** Aura, lien de meute | Hors des intentions : un trait | — | — |
 | **#13** Viser un allié (vague 8) | `target: ally` | L'énumération s'étend | **Quel allié** : une règle à écrire avec le Chaman |
 | **#14** Perce-armure | Une clé sur `damage`, ou un effet qui détruit l'Armure | Le format | — |
@@ -748,7 +755,7 @@ la signature survit à la bascule.
 
 | Sujet | Fichier | Ce qu'il verrouille |
 |:---|:---|:---|
-| **Le filet de la phase ennemie** | `test/unit/enemy_phase_characterization_test.dart` *(nouveau, tâche 1)* | Sur les vraies données (`loadGameDataRegistry(rootBundle)`), pour chacun des quatre ennemis, apparu par `CombatController.scaledEnemy` en combat normal (niveau 1, acte 1), en élite (niveau 6, acte 7) et en boss (niveau 8, acte 10), à une chance de critique forcée à 0 puis à 100 : **deux cycles entiers**, `rollIntent` → `resolveEnemyIntent` → `endEnemyTurn`. À chaque tour : les PV et l'Armure du héros, l'Armure de l'ennemi, sa `effectiveMight`, ses entrées `might` (valeur, durée, source). Variantes : le héros à 5 d'Armure, à 2 Vulnérable, à 2 points de Foudre ; l'ennemi à 1 Faiblesse ; l'ennemi gelé, qui ne fait rien et dépense son gel. **Le filet ne couvre pas la Défense** : aucun ennemi livré n'en porte, et sa colonne d'Armure d'ennemi vaut toujours 0 ; avant la bascule, la Défense n'est gardée que par `combat_controller_test.dart:150-201` (`armure, 6`, `:197-200`), assertions inchangées (ligne « Le cycle ») |
+| **Le filet de la phase ennemie** | `test/unit/enemy_phase_characterization_test.dart` *(nouveau, tâche 1)* | Sur les vraies données (`loadGameDataRegistry(rootBundle)`), pour chacun des quatre ennemis, apparu par `CombatController.scaledEnemy` en combat normal (niveau 1, acte 1), en élite (niveau 6, acte 7) et en boss (niveau 8, acte 10), à une chance de critique forcée à 0 puis à 100 : **deux cycles entiers**, `rollIntent` → `resolveEnemyIntent` → `endEnemyTurn`. À chaque tour : les PV et l'Armure du héros, l'Armure de l'ennemi, sa `effectiveMight`, ses entrées `might` (valeur, durée, source). Variantes : le héros à 5 d'Armure, à 2 Vulnérable, à 2 points de Foudre ; l'ennemi à 1 Faiblesse ; l'ennemi gelé, qui ne fait rien et dépense son gel. **Le filet ne couvre pas la Défense** : aucun ennemi livré n'en porte, et sa colonne d'Armure d'ennemi vaut toujours 0 ; avant la bascule, la Défense n'est gardée que par `combat_controller_test.dart:150-201`. Ses assertions d'effet restent mot pour mot : PV −5 (`:183-186`), `armure` 0 puis 6 (`:194`, `:200`) ; celles sur le type (`:175-176`, `:192-193`) se réécrivent sur `lead` (ligne « Le cycle ») |
 | **Le filet de ce que le joueur lit** | même fichier | À chaque tour de ces cycles, en français et en anglais : les pastilles (`IntentPips.of` : nombre, icône, couleur, valeur), le libellé (`EnemyIntentsPanel.label`, extrait en tâche 1, §6.3), la phrase de l'infobulle (`EnemyIntentsPanel.explanation`), le nom et la phrase de la fiche (`EnemySheetView.of`) |
 | **Le format** | `test/unit/enemy_intent_test.dart` *(nouveau)* | Chaque refus de §4.3, le message nommant l'ennemi et l'effet ; l'ancien format nommé ; l'aller-retour `toJson` ; `EnemyData.fromJson` sans `intents` refusé |
 | **Les quatre ennemis livrés** | même fichier | Leurs intentions telles que §4.4, la Puissance de l'Orc à 99 tours (A9) |
@@ -772,16 +779,22 @@ rappel `onEnemyActions`). **Seules les lignes qui construisent une intention ou 
 
 1. **La liste fermée** (§5.2) : `git diff --name-only 725421fb -- lib` ne nomme que les 15 fichiers de §2.2 qui
    changent et les trois fichiers neufs de §3 ;
-2. **La part du héros des deux contrôleurs** : dans `git diff -U0 725421fb -- lib/game/controllers/combat_controller.dart`,
-   aucun bloc ne touche `:229-356` — seuls l'import `dart:math` (`:1`), `rollIntent` (`:458-486`) et les
-   délégations ; dans `git diff -U0 725421fb -- lib/game/controllers/combat/turn_phase_manager.dart`, aucun bloc ne
-   touche `:31-178` — seuls les imports, `resolveEnemyIntent` et `enemyActions` ;
+2. **La part du héros des quatre fichiers permis qui la portent** (§5.2) : dans
+   `git diff -U0 725421fb -- lib/game/controllers/combat_controller.dart`, aucun bloc ne touche `:229-356` — seuls ses
+   imports (`:1-21`), `rollIntent` (`:458-486`) et les délégations ; dans
+   `git diff -U0 725421fb -- lib/game/controllers/combat/turn_phase_manager.dart`, aucun bloc ne touche `:31-178` —
+   seuls les imports, `resolveEnemyIntent` et `enemyActions` ; dans `lib/ui/screens/game_screen.dart`, aucun bloc ne
+   touche `:343-374` ni `:470-491` ; dans `lib/game/heros_draft_game.dart`, aucun bloc hors de `:27`, `:143-152`,
+   `:195-218`, `:731` et `:734-786` ;
 3. **Les tests** : sur **tout** `git diff 725421fb -- test`, et non sur un échantillon, aucune assertion du chemin du
    héros ne change — un `expect` sur les PV, l'Armure, le Mana, la Puissance, les statuts ou les charges que pose une
-   carte ou une signature, ou sur la main et les piles. Le diff des fichiers qui jouent une carte
-   (`grep -rln "resolveCard\|applyPlayerCardPlay\|playSignature" test` : 17 fichiers, dont `card_costs_test`,
-   `combat_signature_test`, `displayed_effect_value_test`, `hand_size_bound_test`, `scale_with_test`) ne touche que des
-   constructions d'intention ou d'ennemi, ce que le vérificateur relit ligne à ligne.
+   carte ou une signature, ou sur la main et les piles. Des 17 fichiers qui jouent une carte
+   (`grep -rln "resolveCard\|applyPlayerCardPlay\|playSignature" test`), les 9 hors de §2.2 — `card_costs`,
+   `combat_signature`, `displayed_effect_value`, `hand_size_bound`, `multi_hit`, `rune_resolution`, `scale_with`,
+   `stat_gains_characterization`, `tranche_2_cards` — ont un diff vide. Dans les 8 autres — `charge_symmetry`,
+   `combat_controller`, `effect_resolver`, `might_orientation`, `passive_triggers`, `passives_berserker`,
+   `passives_mage`, `tranche_3_cards` —, ne changent que les constructions et les tests d'intention que nomme ce §10,
+   ce que le vérificateur relit ligne à ligne.
 
 ### 10.1. Ce qui s'atteint en jeu, et comment
 
@@ -792,7 +805,7 @@ rappel `onEnemyActions`). **Seules les lignes qui construisent une intention ou 
 | Le cycle de l'Orc, sa Puissance | Onglet Run : acte 11, puis un combat |
 | Les paliers par l'échelle | Une élite ou le boss de l'acte |
 | Un ennemi gelé | Onglet Combat : trois « +1 Gel » sur un ennemi |
-| **Une intention d'Armure** | **Pas en jeu** : aucun ennemi livré n'en porte (§2.1). Le filet ne la couvre pas ; `combat_controller_test.dart:150-201`, assertions inchangées, puis le test de l'interprète et celui de la séquence la gardent ; l'éditeur l'écrit |
+| **Une intention d'Armure** | **Pas en jeu** : aucun ennemi livré n'en porte (§2.1). Le filet ne la couvre pas ; `combat_controller_test.dart:150-201`, ses assertions d'effet mot pour mot (`:194`, `:200`), puis le test de l'interprète et celui de la séquence la gardent ; l'éditeur l'écrit |
 | **Une intention de deux effets** | **Pas en jeu** : refusée au chargement (A5). Le test des pastilles et celui de l'interprète |
 
 ### 10.2. Les tests manuels
@@ -824,7 +837,7 @@ filet ; la séquence se déplace ensuite sur un modèle définitif.
 |:---:|:---|:---|:---|
 | 1 | **Le filet** | — | `enemy_phase_characterization_test.dart`, valeurs mesurées sur le code d'aujourd'hui ; l'extraction de `EnemyIntentsPanel.label` (§6.3), sans changement de rendu |
 | 2 | Les pièces neuves | — | `EnemyEffect`, `EnemyEffectTarget`, `CastableEffect`, `IntentKind` dans le modèle, à côté de l'ancien ; l'interprète, `EnemyCast`, les trois stratégies et leur registre ; leurs tests. Rien ne les appelle encore que leurs tests |
-| 3 | **La bascule** — *tâche à risque* | 1, 2 | `EnemyIntent` sur ses effets ; `EnemyData` et ses refus ; les quatre fichiers ; `effectiveEffect` ; `resolveEnemyIntent` sur l'interprète ; `rollIntent` sans tirage ; les lecteurs — pastilles, nom, infobulle, fiche, tutoriel et sa légende — sur `IntentKind` ; l'onglet Ennemi ; `IntentType` part ; l'aide de test et les fichiers de test de §2.2. Le filet passe, inchangé |
+| 3 | **La bascule** — *tâche à risque* | 1, 2 | `EnemyIntent` sur ses effets ; `EnemyData` et ses refus ; les quatre fichiers ; `effectiveEffect` ; `resolveEnemyIntent` sur l'interprète ; `rollIntent` sans tirage ; les lecteurs — pastilles, nom, infobulle, fiche, tutoriel et sa légende — sur `IntentKind` ; l'onglet Ennemi ; `IntentType` part — le rendu, qui le nomme encore (`heros_draft_game.dart:769`, `:773` ; `enemy_card.dart:453-455`), choisit provisoirement l'élan sur `IntentKind.of(intent.lead)` et `buffAnimation(IntentKind)`, que la tâche 4 remplace par l'indice ; l'aide de test et les fichiers de test de §2.2. Le filet passe, inchangé |
 | 4 | La séquence du tour ennemi | 3 | `EnemyAction` et `EnemyActionCue` — sa règle lit les effets de l'intention courante, qui n'existent qu'après la bascule —, `enemyActions()` et ses délégations ; `onEnemyActions` dans `HerosDraftGame` et `GameScreen` ; `_playEnemyPhase` ; `buffAnimation` sur l'indice ; les getters d'`EnemyCard` partent ; `runEnemyPhase` ; le test de la séquence |
 
 **Pourquoi la tâche 3 est à risque** : elle change la donnée et le chemin de la phase ennemie en même temps que les

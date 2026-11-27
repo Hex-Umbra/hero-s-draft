@@ -34,10 +34,18 @@ Ce fichier accompagne [la spec](2026-11-27-p05-langage-des-intentions-design.md)
 | Tour | Mode | Bloquants | Moyens | Mineurs | Rédaction | Corrigé | Contesté et tranché |
 |:---:|:---|:---:|:---:|:---:|:---:|:---|:---|
 | 1 | complet, vérificateur neuf, sur `725421fb` | 0 | 2 | 7 | 5 | Les 14, par le rédacteur repris avec son contexte. Les deux moyens : la preuve que le chemin du héros ne bouge pas, une liste incomplète de fichiers interdits remplacée par une liste fermée de fichiers permis et un diff borné dans les deux fichiers du contrôleur ; deux tests que A10 rendrait rouges et que l'inventaire ne voyait pas (`tier_frames_test`, `audio_source_models_test`). Les mineurs : l'Armure hors du filet, `EnemyActionCue` déplacé en tâche 4, la borne de A5 portée à deux en vague 4, le renfort tiré par les statuts, les extensions que la vague 4 attend du format, #3, #17 et #19, le type d'`intents` et `compactValue` | — |
+| 2 | différentiel, vérificateur neuf, sur `a691a689` — **prête** | 0 | 0 | 6 | 5 | Les 11, au passage, par le rédacteur : la tâche 3 compilable (l'élan provisoire sur `IntentKind`), les imports du contrôleur, quatre fichiers et non deux qui portent aussi le chemin du héros (`game_screen.dart`, `heros_draft_game.dart` bornés), la preuve 3 réécrite (9 fichiers à diff vide, 8 où ne changent que les tests d'intention nommés), les assertions d'effet du test de la Défense gardées mot pour mot et celles du type réécrites sur `lead`, l'ordre du plateau « au premier pas » ; cinq retouches de rédaction | — |
 
 ## 4. Pour le Review Focus du plan
 
-Remonté par le tour 1 ; le rédacteur du plan le reçoit.
+Remonté par les tours 1 et 2 ; le rédacteur du plan le reçoit.
+
+- **Tour 2 — le renfort tiré par les statuts agit dans la phase** : le cas inverse de « un ennemi entré après le premier pas n'agit pas », à tester au premier pas.
+- **Tour 2 — `test/unit/content_editor/shipped_entities_round_trip_test.dart`**, hors des 29 fichiers, relit les quatre `enemy.json` migrés par le gabarit de l'éditeur et compare en profondeur : il reste vert avec `intents[].effects[]`, et avec les `statusId` et `duration` de l'Orc, absents du gabarit.
+- **Tour 2 — `compactValue(EnemyEffect)`** : `enemy_intents_panel_texts_test.dart:47-54` passe par `.lead`.
+- **Tour 2 — `test/unit/enemy_phase_helper.dart`**, hors des 29 fichiers, gagne `runEnemyPhase` : à compter dans la preuve 3.
+
+Tour 1 :
 
 - **Le héros meurt au boss dans le filet** : le multiplicateur vaut environ 3,84 au niveau 8, acte 10, et avec un critique à 100 l'Orc fait plus de 100 de dégâts en quatre attaques ; `endEnemyTurn` ne fait rien sur un héros mort (`turn_phase_manager.dart:165`). Remettre ses PV à chaque tour, ou lui donner un `maxPv` large.
 - **Les variantes du filet qui manquent** : la Foudre chargée (3 points, rupture active, +2 par point, coup noté ; modèle `charge_symmetry_test.dart:219-229`) ; un Paladin à l'Armure, dont *Ferveur* réagit aux dégâts absorbés (`run_controller.dart:483-491`), ses statuts relevés à chaque tour ; un ennemi à Puissance négative (le plancher `max(M', …)`) ; le Gel d'un boss, à 6 points (`bossThreshold`).
