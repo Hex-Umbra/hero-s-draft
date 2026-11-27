@@ -478,6 +478,104 @@ python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/com
   <figure><img src="images/38_etude_hud_sur_arc.png" alt="Le HUD du combat superposé à l'arc retenu"><figcaption>Zones lues dans le code de <code>main</code>, approchées. La main passe sous le mana et les PV du héros ; le Slime sous la colonne des signatures ; la Faucheuse sous le bouton de fin de tour ; la barre du Kobold mord sur la barre du haut (B93). Flutter peint ces zones et prend l'appui par-dessus Flame : c'est la première question à mettre en maquette.</figcaption></figure>
 </section>
 
+<section class="slide dense" id="s47">
+  <span class="num">Quatrième partie · L'interface du combat</span>
+  <h2>Ce que l'écran de combat montre aujourd'hui</h2>
+  <p class="lead">Avant de déplacer quoi que ce soit, l'inventaire de tout ce qui s'affiche pendant un combat, lu dans le code de la vague 3 (<code>feat/v0.6.3</code>, le 27/11), en 1920 × 1080. Les quatre maquettes qui suivent placent chacune de ces informations, sans en perdre une.</p>
+  <table>
+    <tr><th>Information</th><th>Où elle est aujourd'hui</th><th>Ce qui gêne avec l'arc</th></tr>
+    <tr><td>Acte et niveau ; boutons son, deck, pause</td><td>Les deux coins du haut, sans fond (y 10 à 66)</td><td>Rien : le centre du haut est libre</td></tr>
+    <tr><td>Mana du héros (cristaux, réserve de la Canalisation)</td><td>Le HUD du bas, centré, 998 px de large</td><td>La main abaissée passe dessous</td></tr>
+    <tr><td>PV, armure et puissance du héros</td><td>Le HUD du bas, barre de 300 × 26</td><td>La main abaissée passe dessous</td></tr>
+    <tr><td>Statuts et charges du héros</td><td>Le panneau « Effets » (bas gauche, 250 × 120), et les languettes de la carte du héros</td><td>Affichés deux fois</td></tr>
+    <tr><td>Signatures (deux pour le paladin)</td><td>Une colonne de tuiles de 220 × 80 et plus, à gauche, à mi-hauteur</td><td>Le Slime, au bord gauche de l'arc, tombe dessous</td></tr>
+    <tr><td>Intentions des ennemis</td><td>Un panneau-liste en bas à droite (250 × 389) ; aucune n'est dessinée sur l'ennemi</td><td>Loin de l'ennemi qu'elle concerne</td></tr>
+    <tr><td>Fin de tour, compteur de tours, alertes de mana</td><td>À droite, à mi-hauteur (170 × 48)</td><td>La Faucheuse, au bord droit, tombe dessous</td></tr>
+    <tr><td>Pioche, défausse</td><td>Les coins du bas, en texte (« Pioche : 12 »)</td><td>Rien</td></tr>
+    <tr><td>Selon le moment : infobulle d'une carte, fiche d'un ennemi, bannière de phase, notifications</td><td>Au-dessus de la main ; à côté de l'ennemi ; au centre ; à gauche, à mi-hauteur</td><td>Les notifications tombent sur le Slime</td></tr>
+  </table>
+  <p class="muted">Rien en combat ne montre les reliques, l'or ni la pile d'épuisement : les maquettes n'en ajoutent pas. Tous les états sont factices (le paladin à 52 / 70 PV, 2 / 3 de mana, Châtiment en recharge). Le Squelette et la Faucheuse sont leurs générations Z-Image mises sur la grille fine pour la maquette, pas des sprites livrés. Le Kobold passe sur la place 1, et le Gobelin au centre : les créatures hautes vont aux bords (Q9), et sa barre ne mord plus sur la barre du haut.</p>
+</section>
+
+<section class="slide dense final" id="s48">
+  <span class="num">L'interface · Disposition 1</span>
+  <h2>Les colonnes : les widgets d'aujourd'hui, rangés</h2>
+  <figure><img src="images/39_interface_colonnes.png" alt="Disposition 1 : deux colonnes latérales, l'arc resserré entre elles"><figcaption>À gauche, les signatures, la fiche du héros (PV, armure, puissance, mana, statuts, charges), puis la pioche. À droite, la liste des intentions, la fin de tour, puis la défausse. L'arc est resserré entre les deux colonnes (rayon de 600 au lieu de 760).</figcaption></figure>
+  <div class="row">
+    <div class="card plus"><h3>Pour</h3><ul><li>Le moins de code : les widgets existent, ils changent de place, pas de forme.</li><li>Tout le héros se lit d'un bloc.</li></ul></div>
+    <div class="card minus"><h3>Contre</h3><ul><li>L'arc perd 288 px de large : les ronces du Squelette et de la Faucheuse se touchent déjà à cinq ennemis. À six, il faudrait réduire.</li><li>Les intentions restent dans une liste, loin des ennemis : on lit un nom, puis on cherche la créature.</li><li>L'œil fait des allers-retours entre le centre et les deux bords.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s49">
+  <span class="num">L'interface · Disposition 2</span>
+  <h2>Les coins : chacun porte ses informations, le reste aux coins</h2>
+  <figure><img src="images/40_interface_coins.png" alt="Disposition 2 : PV du héros au-dessus de sa tête, intentions au-dessus des ennemis, le reste aux coins"><figcaption>Le héros porte sa barre de PV, son armure et sa puissance au-dessus de la tête, comme les ennemis, et ses statuts en languettes contre ses flancs. Chaque ennemi porte son intention au-dessus de sa ronce. En bas à gauche : les signatures, la pioche, le mana dans un orbe contre la main. En bas à droite : le tour, la fin de tour, la défausse.</figcaption></figure>
+  <div class="row">
+    <div class="card plus"><h3>Pour</h3><ul><li>L'arc garde toute sa largeur, et le milieu de l'écran est libre.</li><li>On lit l'intention sur l'ennemi : c'est ce que permet la mise en scène sans cadre.</li><li>Le héros et les ennemis parlent la même langue (une barre au-dessus de la tête, les statuts près du corps).</li><li>C'est la recommandation de l'étude (Q8).</li></ul></div>
+    <div class="card minus"><h3>Contre</h3><ul><li>Deux nouveaux éléments dans Flame : l'intention sur l'ennemi et la barre du héros.</li><li>Les signatures en tuiles compactes perdent leur ligne de type et de niveau : elles passent dans l'infobulle.</li><li>Les notifications sont à déplacer (au centre, sous la barre du haut).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s50">
+  <span class="num">L'interface · Disposition 3</span>
+  <h2>Le bandeau : une console au bas de l'écran</h2>
+  <figure><img src="images/41_interface_bandeau.png" alt="Disposition 3 : un bandeau sombre au bas de l'écran, la main au milieu"><figcaption>Tout ce qui est au joueur tient dans un bandeau sombre de 150 px, qui se fond dans le décor : à gauche, le héros (PV, armure, puissance, mana, statuts) ; contre la main, la pioche et la défausse ; à droite, les signatures, la fin de tour et le tour. Les intentions sont sur les ennemis, comme dans la disposition 2.</figcaption></figure>
+  <div class="row">
+    <div class="card plus"><h3>Pour</h3><ul><li>Le plateau au-dessus du bandeau est entièrement libre, des deux bords au héros.</li><li>Une seule zone pour toutes les décisions du joueur : on regarde en bas pour jouer, en haut pour lire l'adversaire.</li><li>Le bandeau sert aussi sur téléphone, où les coins sont étroits.</li></ul></div>
+    <div class="card minus"><h3>Contre</h3><ul><li>Le bandeau assombrit le bas du décor, et la main le recouvre en son centre.</li><li>Les PV du héros sont loin du héros : ses dégâts flottent au milieu, ses PV baissent en bas.</li><li>Le plus de travail sur Flutter : un nouveau widget qui remplace le HUD du bas, les colonnes et les panneaux.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s51">
+  <span class="num">L'interface · Disposition 4</span>
+  <h2>Sur la scène : aucun panneau</h2>
+  <figure><img src="images/42_interface_scene.png" alt="Disposition 4 : aucun panneau, signatures en médaillons autour du héros, un sceau pour finir le tour"><figcaption>Le héros porte une barre dans sa propre ronce, et ses statuts sous les pieds, comme les ennemis. Ses deux signatures deviennent des médaillons de part et d'autre de lui : Châtiment, en recharge, montre le tour restant. Le mana s'empile en cristaux contre la main, la fin de tour est un sceau à son autre bout. La pioche et la défausse sont deux petites piles aux coins, et les boutons du haut sont réduits à leurs icônes.</figcaption></figure>
+  <div class="row">
+    <div class="card plus"><h3>Pour</h3><ul><li>Le plus immersif : l'écran n'est plus qu'une scène, et ce que l'on touche est près de ce qu'il touche.</li><li>Les signatures, autour du héros, se lisent comme ses gestes à lui.</li></ul></div>
+    <div class="card minus"><h3>Contre</h3><ul><li>Un médaillon ne montre ni le type, ni le niveau, ni les effets d'une signature : il faut le survol ou l'appui long. Au-delà de trois signatures, la place manque autour du héros.</li><li>Le plus de création : des médaillons et un sceau à dessiner, une ronce pour le héros.</li><li>Les informations sont dispersées : rien ne se lit d'un coup d'œil, tout se cherche sur la scène.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense" id="s52">
+  <span class="num">L'interface · La comparaison</span>
+  <h2>Où va chaque information</h2>
+  <table>
+    <tr><th>Information</th><th>1. Les colonnes</th><th>2. Les coins</th><th>3. Le bandeau</th><th>4. Sur la scène</th></tr>
+    <tr><td>PV, armure, puissance du héros</td><td>Fiche, colonne gauche</td><td>Au-dessus de sa tête</td><td>Bandeau, à gauche</td><td>Au-dessus de sa tête, dans une ronce</td></tr>
+    <tr><td>Mana</td><td>Fiche, colonne gauche</td><td>Un orbe contre la main</td><td>Bandeau, à gauche</td><td>Des cristaux contre la main</td></tr>
+    <tr><td>Statuts et charges du héros</td><td>Fiche, en lignes</td><td>Languettes contre ses flancs</td><td>Bandeau, en pastilles</td><td>Sous ses pieds</td></tr>
+    <tr><td>Signatures</td><td>Tuiles, colonne gauche</td><td>Tuiles compactes, bas gauche</td><td>Tuiles compactes, bandeau à droite</td><td>Médaillons autour du héros</td></tr>
+    <tr><td>Intentions</td><td>Liste, colonne droite</td><td>Sur chaque ennemi</td><td>Sur chaque ennemi</td><td>Sur chaque ennemi, plus grandes</td></tr>
+    <tr><td>Fin de tour et tour</td><td>Colonne droite, à mi-hauteur</td><td>Bas droite</td><td>Bandeau, à droite</td><td>Un sceau au bout de la main</td></tr>
+    <tr><td>Pioche, défausse</td><td>Coins du bas</td><td>Aux deux bouts de la main</td><td>Aux deux bouts de la main</td><td>Coins du bas</td></tr>
+    <tr><td>Largeur de l'arc</td><td>Resserré (1078 px)</td><td>Entier (1366 px)</td><td>Entier</td><td>Entier</td></tr>
+    <tr><td>Travail</td><td>Le moins : des widgets déplacés</td><td>Moyen : deux éléments Flame, des widgets déplacés</td><td>Élevé : un nouveau HUD Flutter</td><td>Le plus élevé : du dessin, des médaillons, une ronce du héros</td></tr>
+  </table>
+  <div class="row">
+    <div class="card"><h3>Pour les quatre</h3><ul><li>L'infobulle d'une carte reste au-dessus de la main, et la fiche d'un ennemi à côté de lui.</li><li>Les notifications passent au centre, sous la barre du haut : à gauche, elles tomberaient sur le Slime.</li><li>Les quatre peuvent se mélanger : les intentions sur les ennemis valent dans toutes, même avec les colonnes.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>La disposition 2, les coins.</b> Elle tire parti de la mise en scène sans cadre, avec les intentions et les PV sur les corps, sans réduire l'arc ni assombrir le décor. Elle coûte deux éléments Flame et des widgets déplacés, pas une interface à refaire. Les médaillons de la disposition 4 pourraient venir plus tard, s'ils plaisent, pour les signatures seules.</p></div>
+  </div>
+  <p class="muted">Script : <code>maquettes/maquette_interfaces.py</code>, qui écrit les quatre images d'un seul coup. Rien n'est tranché : c'est la question Q8 de l'étude, à trancher par le propriétaire.</p>
+</section>
+
+<section class="slide dense final" id="s53">
+  <span class="num">L'interface · Le mélange du propriétaire · 1/2</span>
+  <h2>La scène, avec la main au repos</h2>
+  <figure><img src="images/43_interface_melange_repos.png" alt="Le mélange : la disposition sur la scène, l'orbe du mana et la barre du héros des coins, la main réduite au bas de l'écran"><figcaption>Le choix du propriétaire (27/11) : la disposition 4, avec trois éléments de la 2. Au repos, la main est réduite à 50 % et à moitié cachée par le bas de l'écran : elle ne dépasse plus que de 58 px. Le héros et l'arc descendent de 140 px (les pieds du héros à 940 au lieu de 800).</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>De la disposition 2, les coins</h3><ul><li>L'orbe du mana, en bas à gauche, à sa place.</li><li>La barre de PV du héros, sans ronce, avec sa puissance et son armure au-dessus.</li><li>Ses bonus et ses malus en languettes contre ses flancs.</li></ul></div>
+    <div class="card"><h3>De la disposition 4, sur la scène</h3><ul><li>Les signatures en médaillons de chaque côté du héros.</li><li>Le sceau de fin de tour, avec le compteur de tours au-dessus. Il ne dépend pas de la main : il est le symétrique de l'orbe du mana, de l'autre côté de l'écran (le propriétaire, le 27/11).</li><li>Les intentions agrandies sur les ennemis, les piles aux coins, les icônes du haut réduites.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s54">
+  <span class="num">L'interface · Le mélange du propriétaire · 2/2</span>
+  <h2>La souris sur la main : toute la main remonte</h2>
+  <figure><img src="images/44_interface_melange_survol.png" alt="Le mélange, au survol : la main à sa taille et à sa disposition normales, la carte survolée sortie"><figcaption>Dès que la souris vient sur la main, toute la main reprend sa taille et sa disposition normales, celles des maquettes de l'arc, et la carte survolée sort en plus (×1,2, 60 px plus haut, droite). La main cache le bas du héros et le médaillon de gauche : le propriétaire l'accepte. Le sceau de fin de tour ne bouge pas.</figcaption></figure>
+  <div class="card"><h3>Ce qui reste à voir</h3><ul><li><b>Les décors</b> : ils sont encore ceux d'aujourd'hui, peints pour un héros plus haut. Leur sol et leur horizon sont à reprendre pour la nouvelle hauteur.</li><li><b>Le déclencheur</b> : la zone qui fait remonter la main (la main seule, ou toute une bande du bas), et ce qui se passe sur écran tactile, où il n'y a pas de survol.</li><li><b>La barre du haut (B93)</b> ne gêne plus. Le Kobold pourrait revenir au centre : il y garderait 132 px entre la barre du haut et sa barre de PV, contre −7 avant la descente.</li><li><b>Les médaillons</b> cachés par la main remontée : on joue une carte ou une signature, pas les deux à la fois, mais c'est à confirmer en jeu.</li></ul></div>
+</section>
+
 <nav id="nav">1 / 1</nav>
 <script>
   const slides = [...document.querySelectorAll(".slide")];

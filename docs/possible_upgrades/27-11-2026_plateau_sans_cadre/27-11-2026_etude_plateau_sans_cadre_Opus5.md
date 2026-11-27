@@ -131,6 +131,8 @@ Le brief et les tours de design ne changent pas, et c'est là qu'est l'essentiel
 
 **C'est la première question à mettre en maquette** (Q8) : où vont le mana et les PV du héros, et l'arc évite-t-il les colonnes latérales ou les fait-il bouger.
 
+**Mis en maquette le 27/11/2026**, dans les diapositives 47 à 52 de la présentation (images `39` à `42`, script `maquettes/maquette_interfaces.py`). La diapositive 47 inventorie tout ce que l'écran de combat de la vague 3 affiche. Les quatre dispositions qui suivent sont les colonnes, les coins, le bandeau et la scène. La recommandation est les coins. Le propriétaire préfère la scène et demande un mélange : la disposition 4, avec l'orbe du mana, la barre de PV et les languettes du héros de la 2. La main au repos est à 50 %, à moitié sous le bas de l'écran, et remonte à sa taille normale au survol. Le héros et l'arc descendent de 140 px. Ce mélange est mis en maquette dans les diapositives 53 et 54 (images `43` et `44`). Rien n'est encore écrit dans le cadrage.
+
 ### 3.3. Les deux blocages hors code
 
 1. **Les quatre ennemis de `main` sont d'anciennes peintures de 1696 × 2528**, avec leur fond : le Gobelin, l'Orc, le Slime et le Squelette. Sans fenêtre, elles ne peuvent pas se poser sur le décor.
@@ -286,6 +288,10 @@ La classe suit l'orchestration §5 : **D** amende une décision acquise, **P** s
 | Q3 | Les étapes gardées après la grille | D (workflow) | **Aucun nettoyage par défaut**, un essai avant / après s'il le faut ; **la passe de netteté retirée** ; **les calques optionnels**, après la validation du design et de la taille |
 | Q4 | Les trois ✅ du tier 1 (le Gobelin, le Slime, le Kobold) | D (B65) | **Remis sur la grille depuis leur figure source**, le Kobold depuis son originale archivée, avant son agrandissement. Une validation chacun |
 | Q5 | Consigner la provenance du LoRA elusarca : son URL, sa version, sa licence et son empreinte, avec une copie hors du dossier de ComfyUI | — | **Oui**, avant d'en faire le socle des 33 sprites |
+
+**Les réponses du propriétaire, le 27/11** : Q1 à Q4 **selon la recommandation**. La recette s'adopte tout de suite, pour les six sprites restants du tier 1 et toute la suite, indépendamment du plateau. Le budget est de 24 couleurs. Après la grille, aucun nettoyage ni passe de netteté, et les calques en option, après la validation du design et de la taille. Le Gobelin, le Slime et le Kobold repassent en 🟡 et se remettent sur la grille depuis leur figure source. Elles deviendront des décisions B avec celles du plateau, sur la branche de la vague 3 ; d'ici là, elles s'appliquent au workflow des créatures. **Appliquées le même jour :** le workflow des créatures est réécrit (étapes 5 à 9, avec `creature_grille.py` et `creature_arc.py`), et le Gobelin, le Slime et le Kobold, remis sur la grille fine depuis leur figure source, sont validés par le propriétaire dans l'arc, le Kobold gardé à 306 pixels.
+
+**Q5, ce qui est relevé** : le fichier est `elusarca-pixel-art.safetensors`, dans `ComfyUI-Shared/models/loras/` de Comfy Desktop. Il pèse 170 128 232 octets, son SHA-256 est `e714a8aef58a26933644a1976077a317c0b5ca41fd9b48ffe882ed3377029ce5`, et il est daté du 26/11/2026. Ses métadonnées disent qu'il a été entraîné par ai-toolkit 0.7.8 (ostris), sans nommer de source. **Son URL de téléchargement reste à donner par le propriétaire.**
 
 ### 8.2. Le plateau
 
