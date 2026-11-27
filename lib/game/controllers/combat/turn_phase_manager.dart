@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/combat_state.dart';
+import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../run_controller.dart';
 import '../combat_controller.dart';
@@ -202,5 +203,24 @@ class TurnPhaseManager {
       ),
       intent.effects,
     );
+  }
+
+  /// Les actions de la phase, dans l'ordre du plateau au premier pas ;
+  /// chaque pas relit l'état : rien après la fin du combat ou la mort du
+  /// héros, rien pour un ennemi parti, ni pour un ennemi entré après le
+  /// premier pas (une invocation, un ajout du menu de debug). Le consommateur
+  /// résout chaque action par [resolveEnemyIntent] avant de demander la
+  /// suivante.
+  Iterable<EnemyAction> enemyActions() sync* {
+    final ids = [for (final enemy in controller.currentState.enemies) enemy.id];
+    for (final id in ids) {
+      if (_isCombatOver) return;
+      final enemy =
+          controller.currentState.enemies.where((e) => e.id == id).firstOrNull;
+      if (enemy == null) continue;
+      final cue = EnemyActionCue.of(enemy);
+      if (cue == null) continue;
+      yield EnemyAction(id, cue);
+    }
   }
 }

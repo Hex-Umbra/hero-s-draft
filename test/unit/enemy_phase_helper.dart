@@ -9,3 +9,12 @@ void runEnemyPhaseStart(CombatController combat) {
   while (combat.resolveNextFireWave()) {}
   combat.resolveEnemyStatuses();
 }
+
+/// La phase ennemie entière, dans l'ordre même que le jeu : son début, puis
+/// chaque action de la séquence, résolue avant que la suivante soit demandée.
+void runEnemyPhase(CombatController combat) {
+  runEnemyPhaseStart(combat);
+  for (final action in combat.enemyActions()) {
+    combat.resolveEnemyIntent(action.enemyId);
+  }
+}

@@ -24,7 +24,7 @@ import 'game_constants.dart';
 
 import 'controllers/run_controller.dart';
 import 'controllers/deck_controller.dart';
-import '../models/enemy_intent.dart';
+import '../models/enemy_action.dart';
 import '../models/combat_state.dart';
 import '../services/audio/audio_director.dart';
 import '../services/audio/game_moment.dart';
@@ -141,6 +141,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   final void Function() onEnemyKilled;
 
   final void Function(String enemyId) onResolveEnemyIntent;
+
+  /// Les actions de la phase ennemie, une à une : le contrôleur en tient
+  /// l'ordre et l'arrêt, le rendu les anime et les résout par
+  /// [onResolveEnemyIntent] avant de demander la suivante.
+  final Iterable<EnemyAction> Function() onEnemyActions;
+
   /// Ouvre la phase ennemie ; vrai si une première vague du Feu s'est jouée.
   final bool Function() onStartEnemyTurn;
 
@@ -203,6 +209,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     required this.onPlayCard,
     required this.onEnemyKilled,
     required this.onResolveEnemyIntent,
+    required this.onEnemyActions,
     required this.onStartEnemyTurn,
     required this.onResolveFireWave,
     required this.onResolveEnemyStatuses,
@@ -728,10 +735,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       return;
     }
 
-    await _enemyRipostePhase();
+    await _playEnemyPhase();
   }
 
-  Future<void> _enemyRipostePhase() async {
+  Future<void> _playEnemyPhase() async {
     onPhaseChanged(TurnPhase.enemy);
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyTurnStartMs));
 
@@ -749,34 +756,28 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
 
-    final activeEnemies = List<EnemyCard>.from(enemyCards);
-    for (var enemy in activeEnemies) {
-      if (currentRunState == null || currentRunState!.isDead) break;
+    for (final action in onEnemyActions()) {
+      final enemy =
+          enemyCards.where((card) => card.id == action.enemyId).firstOrNull;
 
-      // Un ennemi gelé ne fonce pas : son action est perdue, et le contrôleur
-      // consomme le gel même sans intention (spec P-53, A13).
-      if (enemy.skipsAction) {
-        enemy.frozenTurnAnimation();
+      if (action.cue == EnemyActionCue.frozen) {
+        // Un ennemi gelé ne fonce pas : son action est perdue, et le contrôleur
+        // consomme le gel même sans intention (spec P-53, A13).
+        enemy?.frozenTurnAnimation();
         await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayFrozenShakeMs));
-        onResolveEnemyIntent(enemy.id);
-        await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterIntentResolveMs));
-        continue;
-      }
-
-      final intent = enemy.effectiveIntent;
-      if (intent == null) continue;
-
-      final kind = IntentKind.of(intent.lead);
-      if (kind == IntentKind.defend || kind == IntentKind.buff) {
-        enemy.buffAnimation(kind);
       } else {
-        audio.onMoment(GameMoment.enemyAttack, source: enemy.data);
-        enemy.dashAnimation();
+        if (action.cue == EnemyActionCue.strike) {
+          if (enemy != null) {
+            audio.onMoment(GameMoment.enemyAttack, source: enemy.data);
+            enemy.dashAnimation();
+          }
+        } else {
+          enemy?.buffAnimation(action.cue);
+        }
+        await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyDashMs));
       }
 
-      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyDashMs));
-
-      onResolveEnemyIntent(enemy.id);
+      onResolveEnemyIntent(action.enemyId);
 
       await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterIntentResolveMs));
     }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/card_instance.dart';
 import '../../../models/combat_state.dart';
+import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/enemy_data.dart';
@@ -357,6 +358,9 @@ class CombatController extends Notifier<CombatState> {
   void resolveEnemyIntent(String enemyId) {
     _turnPhaseManager.resolveEnemyIntent(enemyId);
   }
+
+  /// Les actions de la phase ennemie, une à une (voir [TurnPhaseManager])
+  Iterable<EnemyAction> enemyActions() => _turnPhaseManager.enemyActions();
 
   /// Ouvre le combat côté joueur (statuts, mana, reliques, main d'ouverture)
   void startPlayerCombat() {

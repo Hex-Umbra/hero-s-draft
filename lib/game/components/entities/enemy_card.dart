@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/tier_frame_data.dart';
-import '../../../models/enemy_intent.dart';
+import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../game_constants.dart';
 import '../../systems/armor_veil.dart';
@@ -38,9 +38,6 @@ class EnemyCard extends CombatEntity
   EnemyData get data => instance.data;
   @override
   EntityStats get stats => instance.stats;
-  EnemyIntent? get currentIntent => instance.currentIntent;
-  EnemyIntent? get effectiveIntent => instance.effectiveIntent;
-  bool get skipsAction => instance.skipsAction;
 
   bool isSelected = false;
   bool isDead = false;
@@ -450,9 +447,9 @@ class EnemyCard extends CombatEntity
     super.dashAnimation(isDownward: isDownward);
   }
 
-  void buffAnimation(IntentKind kind) {
+  void buffAnimation(EnemyActionCue cue) {
     final effectIcon = EffectIcon(
-      iconType: kind == IntentKind.defend ? 'defend' : 'buff',
+      iconType: cue == EnemyActionCue.guard ? 'defend' : 'buff',
       position: position + Vector2(0, -anchorLocalRect.height * scale.y / 2),
     );
     effectIcon.priority = 200;

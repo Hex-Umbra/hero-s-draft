@@ -90,6 +90,7 @@ void main() {
       },
       onEnemyKilled: () {},
       onResolveEnemyIntent: (_) {},
+      onEnemyActions: () => const [],
       onStartEnemyTurn: () => false,
       onResolveFireWave: () => false,
       onResolveEnemyStatuses: () {},
