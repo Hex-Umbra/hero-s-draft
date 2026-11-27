@@ -24,15 +24,15 @@ Les quatre ennemis d'aujourd'hui ont un sprite en jeu, une peinture de 1696 × 2
 
 | Tier | Vague | Version | Apparaît à l'acte | Ennemis | Liste | Sprites livrés |
 |:---:|:---:|:---|:---:|:---:|:---|:---:|
-| 1 | 4 | `0.6.4` | 1 | 9 | fixée (B49, B53) | 2 / 9 |
+| 1 | 4 | `0.6.4` | 1 | 9 | fixée (B49, B53) | 3 / 9 |
 | 2 | 5 | `0.6.5` | 6 | 7 | à confirmer | 0 / 7 — 1 produit |
 | 3 | 6 | `0.6.6` | 11 | 7 | à confirmer | 0 / 7 — 1 produit |
 | 4 | 8 | `0.6.8` | 16 (B60) | 5 | à confirmer | 0 / 5 |
 | 5 | 9 | `0.6.9` | 21 (B60) | 5 | à confirmer | 0 / 5 |
 | Boss | 10 | `0.7.0` | hors de l'échelle (B47) | aucun concept | — | — |
-| **Total** | | | | **33**, hors boss | | **2 / 33** — 2 autres produits |
+| **Total** | | | | **33**, hors boss | | **3 / 33** — 2 autres produits |
 
-Compté le 23/11/2026, corrigé le 25/11 (l'essai du Rat géant est aux archives) et le 26/11 (le Gobelin et le Slime livrés). Les actes d'apparition sont ceux de la cadence d'aujourd'hui, un tier tous les cinq actes ; elle se réexamine avec la difficulté (B64), en vague 7, avant les tiers 4 et 5.
+Compté le 23/11/2026, corrigé le 25/11 (l'essai du Rat géant est aux archives) le 26/11 (le Gobelin et le Slime livrés) et le 27/11 (le Kobold livré). Les actes d'apparition sont ceux de la cadence d'aujourd'hui, un tier tous les cinq actes ; elle se réexamine avec la difficulté (B64), en vague 7, avant les tiers 4 et 5.
 
 ---
 
@@ -50,7 +50,7 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 | **Slime d'orage** | Slime | Neuf, créature à part (B44) | 18 · 4 · à fixer | à fixer | Attaque 4, qui pose 1 Foudre ; riposte : 50 % de chance de prendre 1 Foudre (B71) | #5 pose d'une charge, #20 riposte | ❌ |
 | **Araignée venimeuse** | Araignée — le Poison | Neuve | 16 · 2 · à fixer | à fixer | Morsure 2, qui pose Poison 1 | #5 pose d'un statut | ❌ |
 | **Corbeau charognard** | Corbeau — signature à nommer | Neuf | 16 · 4 · à fixer | à fixer | Attaque 4 ; se soigne de 50 % des dégâts portés aux PV | #6 vol de vie | ❌ |
-| **Kobold éclaireur** | Kobold — signature à nommer | Neuf | 14 · 4 · à fixer | à fixer | Attaque 4 ; esquive 20 % par coup, en trait (B4, B55) | #8 esquive, #9 traits | ❌ |
+| **Kobold éclaireur** | Kobold — signature à nommer | Neuf | 14 · 4 · à fixer | à fixer | Attaque 4 ; esquive 20 % par coup, en trait (B4, B55) | #8 esquive, #9 traits | ✅ 27/11 |
 
 ---
 
