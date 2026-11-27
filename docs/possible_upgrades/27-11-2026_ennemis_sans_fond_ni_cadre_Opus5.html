@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ennemis sans fond ni cadre</title>
+<style>
+  :root {
+    --bg: #0b0a10;
+    --slide: #15131c;
+    --ink: #ece6d8;
+    --muted: #a9a3b4;
+    --gold: #e8c170;
+    --copper: #ad7757;
+    --line: #2c2836;
+    --good: #75a743;
+    --bad: #cf573c;
+    --cyan: #00e5ff;
+    --amber: #ffbf40;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .slide {
+    scroll-snap-align: start;
+    min-height: 100vh;
+    padding: 4vh 5vw;
+    display: flex; flex-direction: column; justify-content: center; gap: 2vh;
+    border-bottom: 1px solid var(--line);
+    background: var(--slide);
+  }
+  .slide:nth-child(even) { background: #12101a; }
+  .num { color: var(--copper); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { font-size: clamp(32px, 5vw, 60px); margin: 0; color: var(--gold); line-height: 1.1; }
+  h2 { font-size: clamp(24px, 3vw, 38px); margin: 0; color: var(--gold); }
+  h3 { margin: 0 0 .4em; font-size: 19px; color: var(--ink); }
+  p, li { max-width: 72ch; }
+  p { margin: 0; }
+  ul { margin: 0; padding-left: 1.2em; }
+  li { margin: .25em 0; }
+  .lead { font-size: 20px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 4px; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 14px; text-align: center; margin-top: .5em; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2vw; align-items: start; }
+  .row img { max-height: 58vh; }
+  .card { background: #1c1925; border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+  .plus h3 { color: var(--good); }
+  .minus h3 { color: var(--bad); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--copper); color: var(--gold); font-size: 13px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .final img { max-height: 48vh; }
+  .final .steps { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .final .card { padding: 10px 16px; }
+  .steps .card b { color: var(--gold); display: block; font-size: 15px; }
+  code { background: #221e2c; padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+  pre { background: #221e2c; padding: 12px 16px; border-radius: 6px; overflow-x: auto; font-size: 13px; margin: 0; }
+  table { border-collapse: collapse; max-width: 100%; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 12px; text-align: left; vertical-align: top; }
+  th { color: var(--gold); font-weight: 600; }
+  .cy { color: var(--cyan); } .am { color: var(--amber); }
+  nav { position: fixed; right: 16px; bottom: 12px; color: var(--muted); font-size: 13px; background: #000a; padding: 4px 10px; border-radius: 6px; }
+  @media (max-width: 700px) { .slide { padding: 24px 16px; } img { max-height: none; } }
+  @media print { html { scroll-snap-type: none; } .slide { page-break-after: always; min-height: auto; } nav { display: none; } }
+</style>
+</head>
+<body>
+
+<section class="slide" id="s1">
+  <span class="num">Exploration · 27/11/2026 · Opus 5</span>
+  <h1>Les ennemis sans fond ni cadre</h1>
+  <p class="lead">Ce que l'on gagne et ce que l'on perd à poser les créatures directement sur le décor de combat, en quatre étapes de maquettes, jusqu'à une disposition en arc autour du héros.</p>
+  <p><span class="tag">Exploré, pas tranché</span> &nbsp;Aucune décision B n'est écrite : le <a href="21-11-2026_cadrage_bestiaire_P05_Fable5.md" style="color:var(--gold)">cadrage du bestiaire</a> reste la source de vérité. Ce document rassemble les maquettes et les arguments, pour la décision du propriétaire.</p>
+  <p class="muted">Toutes les images sont en 1080p, avec les vrais sprites (Slime, Gobelin, Kobold, Squelette, Faucheuse), les vrais cadres de tier et les décors validés. Ce sont des maquettes, pas le jeu : la main est factice. Flèches ↑ ↓ ou défilement pour naviguer.</p>
+</section>
+
+<section class="slide" id="s2">
+  <span class="num">Le point de départ</span>
+  <h2>La question</h2>
+  <p class="lead">Faut-il garder le « côté carte » des ennemis, c'est-à-dire leur fond de fenêtre, ou poser les sprites directement sur le fond de combat ?</p>
+  <div class="row">
+    <div class="card">
+      <h3>Aujourd'hui (B72 à B82)</h3>
+      <ul>
+        <li>Une fenêtre de 64 × 96 par ennemi, avec un fond de forêt (trois par lieu).</li>
+        <li>Autour, le cadre de tier : une ronce d'encre qui envahit le cadre de tier en tier, un écusson, 1 à 5 gemmes.</li>
+        <li>La barre de PV et les languettes ancrées à un gabarit de 88 × 120.</li>
+        <li>Le ciblage : un contour cyan ou ambre autour de la fenêtre.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Pourquoi maintenant</h3>
+      <ul>
+        <li>La vague 2 (<code>0.6.2</code>, le visuel) n'est pas commencée : rien n'est encore codé.</li>
+        <li>Les sprites neufs des tiers 1 à 3 sont détourés : ils peuvent vivre sans fenêtre.</li>
+        <li>Changer d'avis après la vague coûterait le code de la vague et un nouveau cycle de test.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s3">
+  <span class="num">Référence</span>
+  <h2>L'écran d'aujourd'hui</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/01_aujourdhui_foret.png" alt="Combat en forêt, ennemis dans leurs cadres avec un fond de fenêtre"><figcaption>Cinq ennemis dans les cadres de leurs tiers, sur les fonds de fenêtre de forêt, devant le décor de forêt validé le 24/11.</figcaption></figure>
+</section>
+
+<section class="slide" id="s4">
+  <span class="num">Étape 1 · On retire le fond, on garde le cadre</span>
+  <h2>Trois variantes en forêt</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/02_fond_ou_pas_foret.png" alt="Trois rangées : avec fond, avec voile, sans fond"><figcaption><b>A</b> aujourd'hui · <b>B</b> sans fond, avec un voile sombre plus dense vers le sol · <b>C</b> sans fond du tout, le cadre par-dessus le décor.</figcaption></figure>
+</section>
+
+<section class="slide" id="s5">
+  <span class="num">Étape 1 · Sur un décor sombre</span>
+  <h2>Les mêmes variantes dans le donjon</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/03_fond_ou_pas_donjon.png" alt="Trois rangées sur le décor du donjon"><figcaption>Sur la pierre sombre, l'encre des cadres et la robe de la Faucheuse se perdent. Le fond de fenêtre garantissait un contraste maîtrisé.</figcaption></figure>
+</section>
+
+<section class="slide" id="s6">
+  <span class="num">Étape 1 · Gros plans ×2</span>
+  <h2>Le Gobelin et la Faucheuse</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/04_fond_ou_pas_gros_plans.png" alt="Gros plans du Gobelin et de la Faucheuse dans les trois variantes"><figcaption>La surprise : en forêt, la Faucheuse se lit <i>mieux</i> sans fond. Sa robe se perdait dans les troncs du fond de fenêtre et ressort sur la brume du décor. Dans le donjon, c'est l'inverse.</figcaption></figure>
+</section>
+
+<section class="slide" id="s7">
+  <span class="num">Étape 1 · L'écran entier</span>
+  <h2>La variante C, sans fond du tout</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/05_sans_fond_ecran.png" alt="Combat en forêt, ennemis sans fond dans leurs cadres"><figcaption>Les ennemis sont dans la forêt, mais le héros reste une carte peinte, avec son château : c'est l'asymétrie la plus visible.</figcaption></figure>
+</section>
+
+<section class="slide" id="s8">
+  <span class="num">Étape 1 · Bilan</span>
+  <h2>Sans fond, avec le cadre</h2>
+  <div class="row">
+    <div class="card plus">
+      <h3>Ce que ça apporte</h3>
+      <ul>
+        <li>Une scène plutôt qu'une rangée de vignettes : les ennemis sont <i>dans</i> la forêt.</li>
+        <li>Le cadre ajouré (B81) prend tout son sens : on voit le décor entre les vrilles.</li>
+        <li>Les créatures sombres sont plus lisibles sur un décor clair.</li>
+        <li>Moins à produire : plus de fonds de fenêtre, un seul décor par lieu.</li>
+        <li>Un écran plus calme : il n'y a plus cinq petites forêts peintes sur une grande.</li>
+      </ul>
+    </div>
+    <div class="card minus">
+      <h3>Ce que ça enlève</h3>
+      <ul>
+        <li>Le héros reste seul en « carte », avec son illustration peinte : l'écran mêle deux mondes.</li>
+        <li>La lisibilité dépend de chaque décor : la bande derrière les ennemis doit rester claire.</li>
+        <li>Les créatures flottent un peu : la rangée est au niveau des troncs, le sol est en bas.</li>
+        <li>Le filet rectangulaire du cadre dessine une boîte vide.</li>
+        <li>Les anciens sprites (des cartes peintes, B75) ne peuvent pas suivre.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s9">
+  <span class="num">Étape 2 · On retire aussi le cadre</span>
+  <h2>Où mettre la marque du tier ?</h2>
+  <p class="muted">Le cadre portait trois choses : la marque du tier, le ciblage et l'ancrage des languettes. Sans lui, chacune doit trouver une autre place.</p>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/06_sans_cadre_marques_du_tier.png" alt="Quatre façons de marquer le tier sans cadre"><figcaption><b>D1</b> l'écusson sous la barre, trop petit · <b>D2</b> les gemmes seules, illisibles · <b>D3</b> l'écusson au sol, le plus lisible des quatre · <b>D4</b> aucune marque : la Faucheuse de tier 3 a l'air d'un ennemi de tier 1.</figcaption></figure>
+</section>
+
+<section class="slide" id="s10">
+  <span class="num">Étape 2 · Le ciblage</span>
+  <h2>Un contour sur la silhouette</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/07_sans_cadre_ciblage_trois_decors.png" alt="Ciblage sur la silhouette en forêt, donjon et cimetière"><figcaption><span class="cy">Cyan</span> : une cible possible, un contour de 2 pixels autour de la créature. <span class="am">Ambre</span> avec un halo : la carte choisie (ici le Squelette). Il se lit mieux que le rectangle de B78, surtout sur un décor sombre.</figcaption></figure>
+</section>
+
+<section class="slide" id="s11">
+  <span class="num">Étape 2 · Gros plan ×2</span>
+  <h2>Le ciblage, forêt et donjon</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/08_sans_cadre_ciblage_gros_plan.png" alt="Gros plan du ciblage sur le Squelette"><figcaption>La créature sombre, perdue sur la pierre, ressort net dès qu'elle est ciblée. Le contour exclut l'ombre au sol.</figcaption></figure>
+</section>
+
+<section class="slide" id="s12">
+  <span class="num">Étape 2 · L'écran entier</span>
+  <h2>Sans fond ni cadre, l'écusson sous la barre</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/09_sans_cadre_ecran.png" alt="Combat en forêt sans fond ni cadre, avec ciblage"><figcaption>Les languettes, encore ancrées au gabarit invisible, flottent loin des créatures : celle du Slime est la plus parlante.</figcaption></figure>
+</section>
+
+<section class="slide" id="s13">
+  <span class="num">Étape 2 · Bilan</span>
+  <h2>Sans fond ni cadre, première version</h2>
+  <div class="row">
+    <div class="card plus">
+      <h3>Ce qui marche</h3>
+      <ul>
+        <li>Le ciblage sur la silhouette : un vrai gain, à garder quelle que soit la suite.</li>
+        <li>Une rangée de créatures sur le même sol, dans la scène.</li>
+        <li>Plus aucun cadre à produire ni à maintenir.</li>
+      </ul>
+    </div>
+    <div class="card minus">
+      <h3>Ce qui casse</h3>
+      <ul>
+        <li>Le tier ne se lit presque plus, et la progression de la ronce (B81) disparaît.</li>
+        <li>Les languettes flottent : elles restent ancrées à un gabarit devenu invisible (B77).</li>
+        <li>Les créatures paraissent plus petites : le cadre leur donnait de la surface.</li>
+        <li>Les créatures sombres se perdent toujours au repos sur un décor sombre.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s14">
+  <span class="num">Étape 3 · L'idée du propriétaire</span>
+  <h2>La ronce de tier autour de la barre de vie</h2>
+  <p class="muted">On garde les gemmes et leur écusson, et la ronce fait le tour de la barre de PV au lieu de faire le tour de l'ennemi. Le dessin est celui des cadres (<code>frame_tier.py</code>), avec la barre pour fenêtre.</p>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/10_ronce_barre_cinq_tiers.png" alt="Les cinq barres de PV avec leur ronce, du tier 1 au tier 5"><figcaption>Du tier 1 au tier 5, agrandis ×2 : deux coins opposés au tier 1, des pousses au tier 2, des baies au tier 3, le tour complet et tressé aux tiers 4 et 5, des crochets au tier 5. Les gemmes vont de 1 verte à 5 blanches.</figcaption></figure>
+</section>
+
+<section class="slide" id="s15">
+  <span class="num">Étape 3 · L'écran entier</span>
+  <h2>Ronce sur la barre, altérations sous les pieds, héros détouré</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/11_ronce_barre_ecran_foret.png" alt="Combat en forêt sans fond ni cadre, avec ciblage"><figcaption>Les altérations sont des icônes avec leur valeur, sans boîte, sous chaque créature : les bonus à gauche en vert, les malus à droite en rouge. Le paladin a été détouré de son illustration actuelle (le modèle de détourage de ComfyUI) et posé avec une ombre sur le chemin.</figcaption></figure>
+</section>
+
+<section class="slide" id="s16">
+  <span class="num">Étape 3 · Gros plans ×2 et décors sombres</span>
+  <h2>Le Squelette en forêt, la Faucheuse dans le donjon</h2>
+  <div class="row">
+    <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/12_ronce_barre_gros_plans.png" alt="Gros plans de la barre de tier 2 et de tier 3"><figcaption>Le tier se lit d'un coup d'œil, et le travail des cadres (B81, B82) est repris : même encre, même éclat cuivré, mêmes gemmes.</figcaption></figure>
+    <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/13_ronce_barre_ecran_donjon.png" alt="Le même écran dans le donjon"><figcaption>Dans le donjon, la Faucheuse au repos se perd toujours sur la pierre.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" id="s17">
+  <span class="num">Étape 3 · Troisième décor</span>
+  <h2>Le cimetière</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/14_ronce_barre_ecran_cimetiere.png" alt="Le même écran au cimetière, avec ciblage"><figcaption>Sur le bleu nuit du cimetière, la ronce d'encre et ses gemmes restent lisibles. Le ciblage règle la lecture des créatures sombres, pas leur repos.</figcaption></figure>
+</section>
+
+<section class="slide" id="s18">
+  <span class="num">Étape 4 · La mise en page</span>
+  <h2>Main abaissée, ennemis agrandis, disposés en arc</h2>
+  <p class="muted">La main descend au bas de l'écran. Le héros garde sa taille actuelle (268 px). Les ennemis sont agrandis et placés en arc de cercle autour de lui : celui du centre est le plus haut, donc le plus loin ; ceux des bords sont plus proches et dessinés par-dessus.</p>
+  <div class="row">
+    <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/15_arc_x2.png" alt="Arc avec ennemis ×2"><figcaption><b>×2</b> : des pixels entiers, le palier pair de B72. La créature remplit la scène.</figcaption></figure>
+    <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/16_arc_x1_5.png" alt="Arc avec ennemis ×1,5"><figcaption><b>×1,5</b> : plus d'air, mais des pixels inégaux, certains doublés, d'autres non.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" id="s19">
+  <span class="num">Étape 4 · Le ×2 sur un décor sombre</span>
+  <h2>L'arc dans le donjon</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/17_arc_x2_donjon.png" alt="Arc ×2 dans le donjon"><figcaption>Même à cette taille, la Faucheuse se fond dans la pierre au repos.</figcaption></figure>
+</section>
+
+<section class="slide" id="s20">
+  <span class="num">Étape 4 · Remonter l'arc</span>
+  <h2>Deux passes de réglage</h2>
+  <div class="row">
+    <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/18_arc_remonte_60.png" alt="Arc remonté de 60 px"><figcaption>Première passe : tout l'arc remonte de 60 px.</figcaption></figure>
+    <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/19_arc_retenu.png" alt="Arc retenu"><figcaption>Seconde passe, <b>retenue</b> : +20 px au centre, jusqu'à +36 px aux bords, l'arc un peu aplati. La ronce du Kobold, au centre, touche presque le haut de l'écran : c'est la limite.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide final" id="s21">
+  <span class="num">La direction retenue sur maquette</span>
+  <h2>L'écran retenu</h2>
+  <figure><img src="27-11-2026_ennemis_sans_fond_ni_cadre/images/19_arc_retenu.png" alt="L'écran retenu"></figure>
+  <div class="steps">
+    <div class="card"><b>1 · Sans fond ni cadre</b>Les créatures sont posées sur le décor de combat.</div>
+    <div class="card"><b>2 · Le joueur aussi</b>Sans fond, à sa taille actuelle, debout sur le chemin.</div>
+    <div class="card"><b>3 · Ennemis ×2</b>Toujours sur des pixels entiers.</div>
+    <div class="card"><b>4 · En arc</b>Autour du héros, remonté : le centre au loin, les bords plus proches.</div>
+    <div class="card"><b>5 · Ronce autour de la barre</b>Avec l'écusson et les gemmes, elle grandit du tier 1 au tier 5.</div>
+    <div class="card"><b>6 · Altérations sous les pieds</b>Des icônes, sans languette : bonus à gauche, malus à droite.</div>
+    <div class="card"><b>7 · Ciblage sur la silhouette</b><span class="cy">Cyan</span> pour une cible possible, <span class="am">ambre</span> avec un halo pour la carte choisie.</div>
+    <div class="card"><b>8 · Main en bas</b>Au bord de l'écran.</div>
+  </div>
+</section>
+
+<section class="slide" id="s22">
+  <span class="num">Ce qui reste à trancher</span>
+  <h2>Quatre points ouverts</h2>
+  <div class="row">
+    <div class="card"><h3>La taille du héros</h3><p>Face aux ennemis ×2, il paraît petit : le Kobold fait plus d'une fois et demie sa hauteur. C'est peut-être voulu. Un vrai sprite de héros en pixel art, à faire pour chaque classe, demandera de toute façon de fixer son échelle.</p></div>
+    <div class="card"><h3>Les créatures sombres</h3><p>Au repos, sur un décor sombre, elles se perdent. Il faudrait un liseré permanent sur la silhouette (l'étape du liseré du workflow des créatures), ou une règle de dessin des décors pour la zone derrière les ennemis.</p></div>
+    <div class="card"><h3>Plus de cinq ennemis</h3><p>L'arc tient bien cinq ennemis. Un sixième demande de resserrer l'arc ou de faire deux rangs : il faut une règle de placement selon le nombre d'ennemis.</p></div>
+    <div class="card"><h3>Beaucoup d'altérations</h3><p>La ligne d'icônes tient quatre altérations. Au-delà de six, elle déborde la place d'un ennemi : deux lignes, ou des icônes plus serrées.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s23">
+  <span class="num">Si la direction est retenue</span>
+  <h2>Les décisions qu'elle amenderait</h2>
+  <table>
+    <tr><th>Décision</th><th>Aujourd'hui</th><th>Avec la direction retenue</th></tr>
+    <tr><td>B66, B74</td><td>Un thème de fond de fenêtre par lieu, trois fonds de forêt</td><td>Plus de fonds de fenêtre : un décor par lieu suffit</td></tr>
+    <tr><td>B72</td><td>Un cadre au palier pair, la créature à la moitié</td><td>La créature elle-même passe au palier ×2 en 1080p</td></tr>
+    <tr><td>B73</td><td>Une fenêtre de 64 × 96, des canevas qui grandissent par tier</td><td>Plus de fenêtre : le canevas devient celui de la barre</td></tr>
+    <tr><td>B77</td><td>Barre et languettes ancrées à un gabarit de 88 × 120, la rangée alignée</td><td>La barre au-dessus de la créature, les altérations sous ses pieds, la rangée devient un arc</td></tr>
+    <tr><td>B78</td><td>Le contour de ciblage autour de la fenêtre</td><td>Le contour sur la silhouette</td></tr>
+    <tr><td>B81, B82</td><td>La ronce envahit le cadre de l'ennemi</td><td>La même ronce, autour de la barre de PV</td></tr>
+  </table>
+  <p class="muted">Le workflow des fonds de fenêtre (<code>art_src/docs/workflow_fond.md</code>) deviendrait inutile. Les anciens sprites encore peints (B75) ne pourraient pas être affichés ainsi avant leur refonte. Le héros a besoin d'un sprite détouré par classe.</p>
+</section>
+
+<section class="slide" id="s24">
+  <span class="num">Pour refaire les maquettes</span>
+  <h2>Les scripts</h2>
+  <p class="muted">Ils sont dans <code>27-11-2026_ennemis_sans_fond_ni_cadre/maquettes/</code> et réutilisent les outils de <code>art_src/tools/</code> (<code>decor_controle.py</code>, <code>frame_tier.py</code>, <code>aseprite_io.py</code>), dont ils prennent le dossier en premier argument. Ce sont des maquettes jetables, pas des outils de la chaîne.</p>
+  <table>
+    <tr><th>Script</th><th>Ce qu'il rend</th></tr>
+    <tr><td><code>maquette_sans_fond.py</code></td><td>Étape 1 : variantes <code>fenetre</code>, <code>voile</code>, <code>nu</code></td></tr>
+    <tr><td><code>maquette_sans_cadre.py</code></td><td>Étape 2 : marques <code>barre</code>, <code>pastilles</code>, <code>sol</code>, <code>aucune</code>, et le ciblage</td></tr>
+    <tr><td><code>maquette_barre.py</code></td><td>Étape 3 : la ronce autour de la barre, les altérations sous les pieds ; <code>--tiers</code> pour les cinq barres</td></tr>
+    <tr><td><code>maquette_arc.py</code></td><td>Étape 4 : l'arc, la main abaissée, à l'échelle donnée (2 ou 1.5)</td></tr>
+    <tr><td><code>planche.py</code>, <code>planche2.py</code></td><td>Les planches de comparaison des étapes 1 et 2</td></tr>
+    <tr><td><code>paladin_detoure.png</code></td><td>Le paladin détouré de <code>assets/data/classes/paladin/paladin.png</code> (son illustration recadrée, puis <code>comfy_masque.py</code>)</td></tr>
+  </table>
+  <p class="muted">Les scripts se placent dans le dossier des outils avant de lire leurs fichiers : leurs chemins se donnent en absolu. Depuis la racine du dépôt :</p>
+  <pre>$m = "$PWD/docs/possible_upgrades/27-11-2026_ennemis_sans_fond_ni_cadre/maquettes"
+python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/combat/forest_combat_detail.aseprite" "$PWD/arc.png" "$m/paladin_detoure.png" 2 "cyan:0,1,2,4;ambre:3"</pre>
+</section>
+
+<nav id="nav">1 / 1</nav>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  const nav = document.getElementById("nav");
+  let current = 0;
+  const show = i => {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides[current].scrollIntoView({ behavior: "smooth" });
+  };
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        current = slides.indexOf(e.target);
+        nav.textContent = (current + 1) + " / " + slides.length;
+      }
+    });
+  }, { threshold: 0.5 });
+  slides.forEach(s => io.observe(s));
+  document.addEventListener("keydown", e => {
+    if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(current - 1); }
+  });
+</script>
+</body>
+</html>
