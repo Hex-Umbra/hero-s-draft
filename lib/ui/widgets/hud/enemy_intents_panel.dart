@@ -48,6 +48,10 @@ class EnemyIntentsPanel extends StatefulWidget {
     };
   }
 
+  /// Le libellé complet d'une intention ; "en attente" tant qu'il n'y en a pas.
+  static String label(AppLocalizations l10n, EnemyIntent? intent) =>
+      intent == null ? l10n.waitingIntents : intent.type.getLabel(l10n, intent.value);
+
   @override
   State<EnemyIntentsPanel> createState() => _EnemyIntentsPanelState();
 }
@@ -254,9 +258,7 @@ class _IntentPipRowState extends State<_IntentPipRow> {
     final skippedState = widget.skippedState;
     final skipped = intent != null && skippedState != null;
     final pips = IntentPips.of(intent, skipped: skipped, l10n: l10n);
-    final label = intent == null
-        ? l10n.waitingIntents
-        : intent.type.getLabel(l10n, intent.value);
+    final label = EnemyIntentsPanel.label(l10n, intent);
     final borderColor = skipped ? Colors.lightBlueAccent : pips.first.color;
 
     return Tooltip(
