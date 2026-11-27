@@ -391,7 +391,7 @@ Trois questions :
 
 Tant que le propriétaire ne l'a pas validé, on revient aux étapes précédentes. **Si la créature paraît trop grande devant son fond,** on la réduit (voir [Réduire une créature validée](#réduire-une-créature-validée)).
 
-**La taille du brief se juge ici, pas avant :** la génération libre sous Z-Image sort des figures de 60 à 90 % de la hauteur. Le Kobold, voulu à 50 %, a été validé tel quel à 70 %, ailes comprises (le propriétaire, 27/11/2026).
+**La taille du brief se juge ici, pas avant :** la génération libre sous Z-Image sort des figures de 60 à 90 % de la hauteur. Le Kobold, voulu à 50 %, sorti à 70 %, a été jugé trop petit sur son fond et agrandi à 120 % (le propriétaire, 27/11/2026). **Si la créature paraît trop petite,** on l'agrandit (voir [Agrandir une créature validée](#agrandir-une-créature-validée)).
 
 ### 8. Retoucher dans Aseprite
 
@@ -409,6 +409,14 @@ Une créature validée peut paraître trop grande devant son fond. **On ne la r�
 On essaie plusieurs facteurs, et le propriétaire choisit. L'image retenue devient la figure brute, et la version pleine taille va aux archives. La suite reprend à l'étape 4.
 
 **Une figure de Z-Image, ou générée sans guide, se réduit sans repeinte** (décision du propriétaire du 26/11/2026, sur le Slime, à 70 %). Z-Image ne peint pas de grille, et l'étape 6 la lit en grille fixe : la repeinte n'a rien à rendre. Essayée à 0.35, elle troublait un peu la gelée et semait des points sombres à 60 %, et à la taille du sprite elle redonnait presque au pixel près la figure réduite seule. Une créature sans guide n'a ni pose ni contours : `creature_reduire.py` n'écrit alors que la base, qui devient la figure brute. Elle n'embarque pas de réglages : son brief nomme la génération d'où elle vient. **La réduction défait la passe de netteté :** toutes les cases ont changé, et le repérage se refait sur le sprite réduit. Sur le Slime, la réduction a pointé le bas des deux yeux et ouvert le contour en haut à gauche, sur deux cases brunes du fond.
+
+## Agrandir une créature validée
+
+Une créature validée peut aussi paraître trop petite devant son fond (le Kobold, 27/11/2026). **On l'agrandit comme on la réduit, sans régénérer :** `creature_reduire.py reduire` prend un facteur au-dessus de 1, autour du milieu des pieds, qui ne bouge pas.
+
+1. **Choisir le facteur sur une maquette :** le sprite agrandi case par case, pieds fixes, sur un fond de son biome, à plusieurs facteurs, avec la part de la hauteur et de la largeur qu'il prend. **La largeur est la limite :** le sprite ne s'élargit pas, et ce qui dépasse est coupé au bord. Le Kobold : à ×1.1, 76 % de la hauteur et rien de coupé ; à ×1.2, 83 %, le bout d'une aile coupé ; à ×1.3, les ailes, la lance et la queue coupées. **Le propriétaire tranche :** ×1.2.
+2. **Agrandir les deux figures,** la brute et la corrigée, avec le même facteur et la même ancre : la correction de la figure (une ombre peinte effacée) n'a pas à être refaite. Les bases écrites remplacent `<nom>_figure_brute.png` et `<nom>_figure.png` ; les versions d'avant vont aux archives, avec le sprite, l'aperçu et les retouches. Une figure de Z-Image ne se repeint pas, comme pour la réduction.
+3. **Reprendre à l'étape 5 :** le détourage, puis les calques par la même recette, avec leur porte. Les corrections de forme se rejouent, leurs coordonnées agrandies et leurs couleurs reprises dans la nouvelle palette, qui bouge de quelques unités. **Une largeur choisie en cases reste en cases :** la hampe du Kobold garde ses 4 cases, et s'affine donc un peu devant le corps. La passe de netteté est entièrement à refaire : sur le Kobold, 39 candidats, dont 16 retenus. Puis le contrôle en situation.
 
 ## Le dossier d'une créature
 
