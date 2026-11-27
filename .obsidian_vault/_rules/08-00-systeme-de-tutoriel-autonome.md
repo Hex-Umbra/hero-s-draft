@@ -153,7 +153,12 @@ sur l'étape 01.
     bestiaire (sur la branche, ADR-121), le panneau réel prend de lui-même ses trois colonnes —
     « Niv. 1 », le nom, la pastille — et **la prose dit la fiche en une phrase** (B37) : toucher un
     ennemi ouvre sa fiche, et, à la souris, survoler sa carte déroule ses deux languettes. Le
-    tutoriel n'a pas de combat Flame : ni barre, ni languette, ni fiche à y démontrer.
+    tutoriel n'a pas de combat Flame : ni barre, ni languette, ni fiche à y démontrer. Depuis la
+    vague 3 du bestiaire (sur sa branche, [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)),
+    les quatre ennemis d'entraînement (4, 8, 15, 22) portent une intention d'un effet `damage`, et
+    **la légende ne recopie plus ses paliers** : elle lit ses bornes dans
+    `IntentKind.attackThresholds` et ses icônes et couleurs dans `IntentPips` — elle écrit toujours
+    « < 6 », « 6–11 », « 12–19 », « ≥ 20 ».
 12. **Fusion de Cartes** *(fusion effectuée)* : manuelle, hors combat, 3 exemplaires de même
     rareté ; la rareté **augmente** les valeurs sans jamais changer le coût — ×1,2 à ×2,0, et
     toujours d'au moins 1 par fusion —, mais ni la pioche ni le Mana qu'une carte rend (G1, G2,

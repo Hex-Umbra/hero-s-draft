@@ -60,7 +60,7 @@ graph TD
     P02["P-02 Assainissement pioche ✅ livré"] --> B18[Mots-clés de deck]
     P02 --> B19[Effets interactifs]
     P02 --> B20[Malédictions ennemies]
-    P05[P-05 Roster tier-1 + onHitEffect] --> P14[P-14 Variantes d'Élite]
+    P05[P-05 Bestiaire + langage des intentions] --> P14[P-14 Variantes d'Élite]
     P05 --> P15[P-15 Tiers 2-5]
     P06[P-06 P0 animations] --> P07[P-07 P1 juice]
     P06 --> P08["P-08 Cadre ennemi ✅ clos"]
@@ -189,7 +189,7 @@ parallèle du code.
 
 | ID | Chantier | Effort | Difficulté | Apport |
 |:---|:---|:---:|:---:|:---:|
-| **P-05** | **Le bestiaire** — l'interface des ennemis, le langage des intentions, de nouveaux ennemis, la meute · **cadré le 2026-11-21** ([cadrage](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md)), **livré par vagues** — la vague 1, l'interface des ennemis, fusionnée et taguée le 2026-11-22 ; la vague 2, le visuel, fusionnée le 2026-11-25 par la PR #62, tag à poser ; la suite au [journal du chantier](chantier_bestiaire/README.md) | *par vagues* *(+ sprites)* | ★★☆☆☆ | 🔥🔥🔥 |
+| **P-05** | **Le bestiaire** — l'interface des ennemis, le langage des intentions, de nouveaux ennemis, la meute · **cadré le 2026-11-21** ([cadrage](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md)), **livré par vagues**, que le propriétaire ouvre une à une ; l'avancement de chaque vague se lit au [journal du chantier](chantier_bestiaire/README.md), pas ici | *par vagues* *(+ sprites)* | ★★☆☆☆ | 🔥🔥🔥 |
 | **P-06** | **Lot P0 de l'audit animations** (12 correctifs : tokens VFX, perf, z-order, bugs) | **2-3 j** | ★★☆☆☆ | 🔥🔥 |
 | **P-07** | **Lot P1 « juice »** (hit-stop, screenshake, héros qui attaque, impacts, idle, mort) | **4-6 j** | ★★★☆☆ | 🔥🔥🔥 |
 | ~~**P-08**~~ | ~~**Cadre d'ennemi**~~ ✅ **Clos le 2026-11-25** — le cadre en PNG par tier, tranché par l'identité visuelle du 18/09, est construit par la vague 2 du [chantier du bestiaire](chantier_bestiaire/README.md), fusionnée dans `main` le 2026-11-25 par la PR #62 — [ADR-123](../.obsidian_vault/_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md) | — | — | — |
@@ -308,10 +308,10 @@ Rien n'existe hors-run aujourd'hui. Gain d'une monnaie à la fin de chaque run p
 
 ### P-14 — Variantes d'Élite
 **Le chantier le plus ambitieux de tout le backlog.** Cinq affixes (Ardent, Foudroyant, Glacial, Vampirique, Parfait) applicables à n'importe quel ennemi dans n'importe quel combat, s'additionnant aux multiplicateurs de nœud existants. Nécessite un **système de triggers côté ennemi** (`onAttackLanded`/`onDamageTaken`/`onTurnStart`) calqué sur celui des reliques — architecture nouvelle. Chaque affixe « riche » (Foudroyant et sa charge conditionnelle en particulier) est une mini-mécanique à concevoir et tester séparément.
-**À faire après P-05**, qui pose déjà la moitié du socle (`onHitEffect`). Livrer les 4 affixes communs d'abord, Parfait en itération 2.
+**À faire après P-05**, qui pose déjà la moitié du socle : le langage des intentions (B1), où un affixe s'écrit comme une liste d'effets d'ennemi ajoutée aux intentions d'une instance, ou comme un trait ([spec du langage des intentions](superpowers/specs/2026-11-27-p05-langage-des-intentions-design.md), §7). Livrer les 4 affixes communs d'abord, Parfait en itération 2.
 
 ### P-15 — Tiers 2-5
-Réutilise `onHitEffect`/`evadeChance` de P-05 sans nouveau champ. Trois concepts demandent chacun une mécanique inédite et sont à isoler : Chaman Orc (première interaction ennemi → ennemi), Dragon Juvénile (seuil d'enrage — mutualisable avec P-09), Cavalier de la Mort (dégâts différés). Les tiers 4-5 exigent en plus de relever `maxTierAuthored` au-delà de 3. **Depuis le 23/11**, les tiers 2 et 3 se livrent un par vague, en vagues 5 et 6 du [chantier du bestiaire](chantier_bestiaire/README.md) ; les tiers 4 et 5 en vagues 8 et 9, après une refonte de la difficulté.
+S'écrit dans le langage des intentions de P-05 (B1 : la liste `effects` des cartes, une cible par effet), sans nouveau format ; l'esquive (B4) prend place dans le calcul partagé des dégâts. Trois concepts demandent chacun une mécanique inédite et sont à isoler : Chaman Orc (première interaction ennemi → ennemi), Dragon Juvénile (seuil d'enrage — mutualisable avec P-09), Cavalier de la Mort (dégâts différés). Les tiers 4-5 exigent en plus de relever `maxTierAuthored` au-delà de 3. **Depuis le 23/11**, les tiers 2 et 3 se livrent un par vague, en vagues 5 et 6 du [chantier du bestiaire](chantier_bestiaire/README.md) ; les tiers 4 et 5 en vagues 8 et 9, après une refonte de la difficulté.
 
 ### P-48 — Réorganisation des données : un fichier par entité
 
@@ -804,7 +804,7 @@ gantt
     P-06 P0 animations            :j2a, after j1d, 3d
     P-07 P1 juice                 :j2b, after j2a, 6d
     P-08 Cadre ennemi (proto)     :j2c, after j2a, 1d
-    P-05 Roster tier-1            :j2d, after j2c, 3d
+    P-05 Bestiaire par vagues     :j2d, after j2c, 3d
     section Jalon 3 — Structure
     P-10 Finale + Victoire        :j3a, after j2b, 5d
     P-11 Historique des runs      :j3b, after j3a, 3d

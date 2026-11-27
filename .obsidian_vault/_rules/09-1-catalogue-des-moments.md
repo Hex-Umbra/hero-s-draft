@@ -17,7 +17,7 @@ dans la donnée (`assets/data/audio.json`) et la chaîne de repli est décrite e
 | `armorHit` | Même méthode, **perte** d'armure — `combat_entity.dart:196` |
 | `armorGain` | Même méthode, **gain** d'armure — `combat_entity.dart:208`. Séparé d'`armorHit` le 2026-08-29 : les deux branches opposées partageaient le son du coup encaissé, si bien qu'une carte défensive sonnait comme une carte subie |
 | `heal` | Même méthode, gain de PV actuels — `combat_entity.dart:249`. **Voir l'avertissement [`09-00`](09-00-systeme-audio.md) §9.5** |
-| `enemyAttack` | `HerosDraftGame._enemyRipostePhase()`, avant `dashAnimation()` — `heros_draft_game.dart:699` |
+| `enemyAttack` | `HerosDraftGame._playEnemyPhase()`, sur une action d'indice `strike` (`EnemyActionCue`, un effet `damage`) dont la carte est trouvée, avant `dashAnimation()` — `heros_draft_game.dart:771`, re-lu le 2026-11-27 (la méthode s'appelait `_enemyRipostePhase` avant la vague 3 du bestiaire) |
 | `enemyDeath` | **Deux sites** : `HerosDraftGame.resolvePendingDeaths()` (mort différée pendant une animation de carte, `heros_draft_game.dart:251`) et `StateSyncSystem._applyCombatState()` (suppression immédiate hors animation — poison, effets passifs — `lib/game/systems/state_sync_system.dart:113`) |
 | `turnStart` | `TurnPhaseManager.startPlayerTurn()`, avant le tick des reliques et statuts — `lib/game/controllers/combat/turn_phase_manager.dart:61` |
 | `turnEnd` | `HerosDraftGame.executeTurn()`, juste après la garde de validité du tour — `heros_draft_game.dart:327` |

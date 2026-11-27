@@ -54,7 +54,7 @@
            ├→ ref.read(runProvider.notifier).applyRelics(RelicTrigger.endOfTurn)
            ├→ ref.read(deckProvider.notifier).discardHand()
            └→ HerosDraftGame.executeTurn()
-               └→ _enemyRipostePhase()
+               └→ _playEnemyPhase()   (_enemyRipostePhase avant la vague 3 du bestiaire)
 
 4. PHASE ENNEMIE
    ├→ CombatController.startEnemyTurn() → bool   [vague 7 : la phase ennemie s'ouvre en trois temps]
@@ -68,11 +68,14 @@
    │   ├→ Pour chaque ennemi : poison/regen, tick statuts (charges exemptes), Source de Vie
    │   │   (symétrique, vague 8 — aucun ennemi n'en pose), déclins des charges
    │   └→ _cleanDeadEnemies() — une seule fois, les morts de la chaîne compris
-   ├→ Pour chaque ennemi actif vivant :
-   │   ├→ gelé (EnemyInstance.skipsAction) → frozenTurnAnimation, puis resolveEnemyIntent() consomme
-   │   │   le gel sans rien résoudre
-   │   ├→ sinon Animation (dash/buff)
-   │   └→ resolveEnemyIntent() → dégâts héros (DamagePipeline : Foudre du héros, vulnerable, jet de coup critique) / armure / strength
+   ├→ Pour chaque action de CombatController.enemyActions()   [vague 3 du bestiaire : la séquence au contrôleur]
+   │   │   (ordre du plateau au premier pas ; arrêt sur combat fini ou héros mort ; rien pour un
+   │   │   ennemi parti, entré après le premier pas, ou sans intention ni gel)
+   │   ├→ indice frozen (EnemyInstance.skipsAction) → frozenTurnAnimation, puis resolveEnemyIntent()
+   │   │   consomme le gel sans rien résoudre
+   │   ├→ sinon l'animation de l'indice : strike (dash + enemyAttack), guard / empower (buffAnimation)
+   │   └→ resolveEnemyIntent() → EnemyEffectResolver, effet par effet : damage → héros (DamagePipeline :
+   │       Foudre du héros, vulnerable, jet de coup critique) / armor → soi / apply_status might → soi
    └→ CombatController.endEnemyTurn()
        ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste)
        ├→ Re-roll toutes les intentions pour les ennemis actifs (l'intention perdue d'un gelé est consommée)
@@ -106,15 +109,18 @@
 > [!NOTE]
 > **La phase ennemie lit l'état avant d'animer** (vague 7, fusionnée dans `main` le 2026-11-18 par la PR #55 —
 > [ADR-117](../_adr/ADR-117-les-charges-elementaires.md)). Le contrôleur joue la chaîne du Feu
-> une vague à la fois et Flame l'appelle (`HerosDraftGame._enemyRipostePhase` : `onStartEnemyTurn`,
+> une vague à la fois et Flame l'appelle (`HerosDraftGame._playEnemyPhase` : `onStartEnemyTurn`,
 > `onResolveFireWave`, `onResolveEnemyStatuses`) ; l'ennemi gelé se lit sur `skipsAction` **avant**
 > que Flame lance son action, si bien qu'il ne fonce jamais. Aucune règle ne se calcule dans Flame.
-> **Un combat fini ne rouvre aucun tour** (S9, sur la branche `feat/v0.6.1-interface-des-ennemis`
-> — [ADR-122](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md)). Flame joue encore la phase
-> ennemie jusqu'au bout, mais `endEnemyTurn` (étape 4) et `startPlayerTurn` (étape 1) ne font rien
-> dès qu'un camp a perdu — `isCombatEnded`, ou le héros mort (`RunState.isDead`) : ni intentions,
-> ni statuts, ni pioche, ni `turnCount`. Sur `main`, la phase se joue encore après une victoire
-> constatée par les statuts (compte rendu de la vague 7, §4).
+> **Un combat fini ne rouvre aucun tour** (S9, vague 1 du bestiaire —
+> [ADR-122](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md)) : `endEnemyTurn` (étape 4) et
+> `startPlayerTurn` (étape 1) ne font rien dès qu'un camp a perdu — `isCombatEnded`, ou le héros mort
+> (`RunState.isDead`) : ni intentions, ni statuts, ni pioche, ni `turnCount`. **Depuis la vague 3 du
+> bestiaire** (branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la
+> fusion et du tag du propriétaire — [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)),
+> l'ordre et l'arrêt des actions ennemies sont aussi au contrôleur : `enemyActions()` relit l'état à
+> chaque pas et ne rend plus rien sur un combat fini, et Flame ne fait qu'animer puis résoudre ce
+> qu'il rend.
 
 > [!IMPORTANT]
 > **Les étapes 0 et 1 appartiennent à `TurnPhaseManager`, pas à `GameScreen`.** Le widget

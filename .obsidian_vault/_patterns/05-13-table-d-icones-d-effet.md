@@ -52,8 +52,10 @@ ne lit le registre lui-même** : la table descend par paramètre, comme les autr
 > `mana_regen` 💎 et `hp_regen` 💖 (B41) ; **les pastilles des intentions** (`IntentPips`,
 > `lib/ui/widgets/hud/intent_pips.dart`), qui gardent leurs icônes et couleurs propres — le
 > bouclier `Icons.shield` de la Défense, la flèche montante violette de la Puissance (B31) — et ne
-> lisent pas la table : la vague du langage des intentions dira comment chaque effet prend sa
-> pastille ([ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)) ; l'icône de la rune
+> lisent pas la table ([ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)) ; depuis
+> la vague du langage des intentions, sur sa branche, **une pastille par effet**, dans l'ordre des
+> effets, son icône et sa couleur lues sur le genre de l'effet (`IntentKind`), toujours pas sur la
+> table ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) ; l'icône de la rune
 > *Précis*, qui reprend le Vulnérable des cartes (`gps_fixed_rounded`) quand le critique de la
 > table est `flare_rounded`. Passer les faces, les émojis et *Précis* sur le document est la ligne
 > P-55 de `docs/ROADMAP.md`.

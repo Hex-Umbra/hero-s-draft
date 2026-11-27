@@ -18,7 +18,9 @@ Le codebase utilise exhaustivement des enums pour éliminer les typos et optimis
 | `CardRarity` | `card_data.dart` | `common`, `uncommon`, `rare`, `epic`, `legendary` |
 | `CardTarget` | `card_data.dart` | `singleEnemy`, `allEnemies`, `self`, `none` |
 | `MapNodeType` | `map_node.dart` | `combat`, `elite`, `shop`, `rest`, `event`, `boss`, `relicExchange`, `forgeFusion` |
-| `IntentType` | `enemy_intent.dart` | `attack`, `defend`, `buff` |
+| `IntentKind` | `enemy_intent.dart` | `quickAttack`, `attack`, `heavyAttack`, `devastatingAttack`, `defend`, `buff` — le genre d'un effet d'intention, porteur des seuils 6/12/20 ; remplace `IntentType` (`attack`, `defend`, `buff`) depuis la vague 3 du bestiaire, sur sa branche ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) — re-lu le 2026-11-27 |
+| `EnemyEffectTarget` | `enemy_intent.dart` | `hero`, `self` — la cible d'un effet d'ennemi, vue de son lanceur (même vague) |
+| `EnemyActionCue` | `enemy_action.dart` | `strike`, `guard`, `empower`, `frozen` — ce que le rendu montre d'une action ennemie (même vague) |
 | `StatusType` | `status_effect.dart` | `buff`, `debuff` |
 | `TurnPhase` | `combat_state.dart` | `player`, `enemy` |
 | `RelicTrigger` | `relic_data.dart` | `startOfRun`, `startOfCombat`, `startOfTurn`, `endOfTurn`, `onCardPlayed`, `onEnemyKilled`, `onAttackPlayed`, `onSkillPlayed`, `onPowerPlayed`, `onDamageTaken` (P-41 lot B, *Ferveur*), `onDamagingCardPlayed` (vague 8, *Marque du Mage*) — re-lu le 2026-11-18 ; les deux derniers ne sont écoutés par aucune relique |

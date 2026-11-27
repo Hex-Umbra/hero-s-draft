@@ -4,10 +4,24 @@
 
 | ID | Nom | HP | Dégâts Base | Tier | Pattern d'Intentions | Crit Chance |
 |:---|:---|:---|:---|:---|:---|:---|
-| `slime` | Slime | 18 | 4 | 1 | [attack:4] — attaque unique répétée | 5% |
-| `gobelin` | Gobelin | 28 | 5 | 1 | [attack:5] — attaque unique | 10% |
-| `squelette` | Squelette | 22 | 8 | 2 | [attack:8, attack:10] — cycle 2 attaques | 10% |
-| `orc` | Orc Furieux | 50 | 8 | 3 | [attack:8, buff:2, attack:12] — cycle 3 phases | 15% |
+| `slime` | Slime | 18 | 4 | 1 | [damage 4 → hero] — attaque unique répétée | 5% |
+| `gobelin` | Gobelin | 28 | 5 | 1 | [damage 5 → hero] — attaque unique | 10% |
+| `squelette` | Squelette | 22 | 8 | 2 | [damage 8 → hero, damage 10 → hero] — cycle 2 attaques | 10% |
+| `orc` | Orc Furieux | 50 | 8 | 3 | [damage 8 → hero, apply_status `might` 2 pour 99 tours → self, damage 12 → hero] — cycle 3 phases | 15% |
+
+> [!IMPORTANT]
+> **Le langage des intentions** (vague 3 du bestiaire, B1 — livré sur la branche
+> `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du
+> propriétaire ; [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)). Une intention s'écrit
+> `{ "effects": [ { "type": …, "value": …, "target": "hero" | "self" } ] }`, avec les clés des effets
+> de cartes ; la liste `intents`, **exigée et non vide**, est le cycle, joué dans l'ordre. Un ennemi
+> ne porte que ce que la table `EnemyEffect.castable` admet — `damage` → `hero`, `armor` → `self`,
+> `apply_status` de `might` → `self` — et **un effet par intention** ; tout le reste est refusé au
+> chargement, l'ancien format (`type`/`value` à la racine) compris. La valeur d'un `damage` suit
+> l'échelle d'apparition et la Puissance ; l'Armure et la Puissance se posent telles qu'écrites. Le
+> nom affiché (« Attaque Lourde », « Défense », « Buff Puissance ») se lit sur l'effet, après
+> l'échelle, aux seuils 6, 12 et 20 (`IntentKind`). **Il n'y a plus de tirage au hasard** : un ennemi
+> sans intention n'existe plus.
 
 > [!IMPORTANT]
 > **Refonte du Scaling de Difficulté par Acte — Escalier Géométrique & Déblocage de Tier (branche `feature/combat_scaling`, mergée vers `main` via PR #20, livrée en v0.4.5)** :

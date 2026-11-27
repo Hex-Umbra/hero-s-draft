@@ -8,7 +8,7 @@ description: The enemy card composed in layers (P-05 bestiary, wave 2) — windo
 
 ✅ Accepté — 2026-11-25 (P-05, le bestiaire ; décisions du propriétaire B66 à B82 au cadrage, B83 à B89
 sur la spec, tranchées sur maquettes le 25/11, B90 à B93 le même jour après ses tests ; B92 réduit les languettes d'un quart sans déplacer la rangée ; B93 garde la rangée sous la barre du haut). **Vague 2 du [cadrage du bestiaire](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md),
-testée par le propriétaire (7 tests manuels validés sur 25, aucun échec), fusionnée dans `main` le 2026-11-25 par la PR #62 (commit de fusion `d45ae32f`), CI verte, tag `v0.6.2` à poser par le propriétaire.**
+testée par le propriétaire (7 tests manuels validés sur 25, aucun échec), fusionnée dans `main` le 2026-11-25 par la PR #62 (commit de fusion `d45ae32f`), taguée `v0.6.2` sur ce commit le 2026-11-26, CI de `main` et release vertes, release publiée — close, constatée le 2026-11-27 à la porte d'entrée de la vague 3 et re-vérifiée par `gh` le même jour.**
 [Spec](../../docs/superpowers/specs/2026-11-25-p05-cadres-et-decors-design.md) (deux tours),
 [plan](../../docs/superpowers/plans/2026-11-25-p05-cadres-et-decors.md) (deux tours, décisions D1 à
 D15), [compte rendu](../../docs/superpowers/reports/2026-11-25-bestiaire-vague-2-compte-rendu.md) ;

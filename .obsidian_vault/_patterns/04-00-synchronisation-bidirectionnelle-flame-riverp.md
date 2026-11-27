@@ -16,7 +16,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 
 ### 4.2. Remontée d'Événements (Flame → Riverpod)
 
-**17 callbacks fortement typés** injectés via le constructeur de `HerosDraftGame` — **re-compté le 2026-11-22** sur la branche `feat/v0.6.1-interface-des-ennemis` (16 sur `main`, 14 le 2026-10-16, 13 le 2026-09-05) : `grep -cE "^\s+final (void Function|bool Function|VoidCallback)" lib/game/heros_draft_game.dart` :
+**18 callbacks fortement typés** injectés via le constructeur de `HerosDraftGame` — **re-compté le 2026-11-27** sur la branche `feat/v0.6.3-langage-des-intentions` (17 sur `main` le 2026-11-22, 16 avant, 14 le 2026-10-16, 13 le 2026-09-05) : `grep -cE "^\s+final (void Function|bool Function|Iterable<EnemyAction> Function|VoidCallback)" lib/game/heros_draft_game.dart` :
 
 | Callback | Déclencheur |
 |:---|:---|
@@ -26,7 +26,8 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 | `onPhaseChanged` | Changement de phase |
 | `onStartEnemyTurn` / `onEndEnemyTurn` | Début/fin de phase ennemie |
 | `onResolveFireWave` / `onResolveEnemyStatuses` | Vague 7 : la vague suivante de la chaîne du Feu, puis les autres statuts des ennemis |
-| `onResolveEnemyIntent` | Résolution séquentielle d'intention |
+| `onEnemyActions` | *Branche `feat/v0.6.3-langage-des-intentions`.* Les actions de la phase ennemie, une à une, tirées de `CombatController.enemyActions()` — `Iterable<EnemyAction> Function()` (§4.3) |
+| `onResolveEnemyIntent` | Résolution d'une action de la phase ennemie |
 | `onEnemiesDead` / `onEnemyKilled` | Nettoyage d'ennemis |
 | `onEnemiesSpawned` | Spawn initial |
 | `onAnimationStateChanged` | Changement d'état d'animation Flame (force un rebuild HUD) |
@@ -70,18 +71,30 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 > Ces deux-là sont restés listés ici pendant dix-neuf jours, et le total annoncé
 > était donc resté à 16 — un décompte qui décrivait le tableau, non le code.
 
-### 4.3. Phase de Riposte Ennemie (`_enemyRipostePhase`)
+### 4.3. Phase Ennemie (`_playEnemyPhase`)
 
-Flux asynchrone séquentiel avec animations :
-1. `onPhaseChanged(TurnPhase.enemy)` + délai 600ms
-2. `onStartEnemyTurn()` → `CombatController.startEnemyTurn()` (ticks poison, traitement statuts)
-3. Délai 400ms pour animations de tick
-4. **Boucle** sur chaque ennemi : animation d'attaque/buff → `onResolveEnemyIntent(enemyId)` → délai 400ms
+**Le contrôleur ordonne, le rendu anime** — vague 3 du bestiaire, livrée sur la branche
+`feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du
+propriétaire ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) ; la méthode s'appelait
+`_enemyRipostePhase`, la riposte désignant désormais un mécanisme du héros attaqué (B71). Flux
+asynchrone séquentiel :
+1. `onPhaseChanged(TurnPhase.enemy)` + délai `combatDelayEnemyTurnStartMs`
+2. `onStartEnemyTurn()`, puis tant qu'il rend vrai `onResolveFireWave()` (la chaîne du Feu, vague par
+   vague), puis `onResolveEnemyStatuses()` — inchangés
+3. Délai `combatDelayAfterTicksMs`
+4. **Pour chaque action de `onEnemyActions()`** : la carte de l'ennemi est cherchée par son id ; selon
+   l'indice — `frozen` : `frozenTurnAnimation()` et le délai des secousses ; `strike` : le moment
+   `enemyAttack` et `dashAnimation()` ; `guard` ou `empower` : `buffAnimation(cue)` (icône `defend` ou
+   `buff`) —, puis `onResolveEnemyIntent(enemyId)` et le délai d'après résolution. **Une carte
+   introuvable n'anime rien, et l'action se résout quand même** (D10 du plan).
 5. `onEndEnemyTurn()` → re-roll intentions, retour phase joueur
 
-La boucle ne lit pas `isCombatEnded` et se joue jusqu'au bout ; c'est le contrôleur qui refuse :
-sur un combat fini, `endEnemyTurn` et `startPlayerTurn` ne font rien (S9, sur la branche
-`feat/v0.6.1-interface-des-ennemis` — [ADR-122](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md)).
+**Le rendu ne décide plus rien** : ni l'ordre, ni l'arrêt, ni l'animation. L'itérable relit l'état à
+chaque pas et s'arrête de lui-même sur un combat fini ou un héros mort (`_isCombatOver`) — le
+`currentRunState.isDead` que la boucle testait part avec elle ; l'indice se lit sur les effets de
+l'intention par `EnemyActionCue.of`, une fonction pure du modèle. Sur un combat fini, `endEnemyTurn`
+et `startPlayerTurn` ne font toujours rien (S9, [ADR-122](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md)).
+Un ennemi tué par le menu de debug pendant la phase ne s'élance plus (S7 du compte rendu de la vague).
 
 ### 4.4. Système de Mort et de Stats Différé Z-Sync (Delayed Entity Destruction & Visual Stats Synchronization)
 
