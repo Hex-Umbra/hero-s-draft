@@ -398,12 +398,16 @@ def scene(canvas, sprites, paladin):
 MIXTE_FEET = 940  # le heros et l'arc descendus de 140 px : la main au repos ne depasse plus que de 58 px
 
 
-def mixte(canvas, sprites, paladin, survol=False):
+def mixte(canvas, sprites, paladin, survol=False, board=None):
     """5. Le melange du proprietaire (27/11) : la scene, avec l'orbe du mana, la barre et les languettes du heros des coins ;
     la main au repos a 50 %, a moitie sous le bas de l'ecran ; au survol, toute la main remonte a sa taille normale.
-    Le sceau de fin de tour ne suit pas la main : il est le symetrique de l'orbe du mana."""
+    Le sceau de fin de tour ne suit pas la main : il est le symetrique de l'orbe du mana. board(canvas), s'il est donne,
+    pose les ennemis a la place de l'arc a cinq places."""
     left, top, right = hero(canvas, paladin)
-    enemies(canvas, sprites, big_intents=True)
+    if board:
+        board(canvas)
+    else:
+        enemies(canvas, sprites, big_intents=True)
     top_corners(canvas, compact=True)
     hp_bar(canvas, 960 - 110, top - 40, 220, height=24, with_stats=False, font_size=15)
     stat_pair(canvas, 960 - 62, top - 62, "left")

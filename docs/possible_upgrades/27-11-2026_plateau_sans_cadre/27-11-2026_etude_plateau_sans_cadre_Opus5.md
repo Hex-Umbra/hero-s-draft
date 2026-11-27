@@ -308,6 +308,26 @@ La classe suit l'orchestration §5 : **D** amende une décision acquise, **P** s
 | Q14 | Le héros sans fond | P | **L'illustration de chaque classe détourée**, à sa taille d'aujourd'hui. Un vrai sprite de héros aura son propre cadrage, plus tard |
 | Q15 | Les traits fins et les créatures sombres | P | **Une épaisseur minimale de 2 px** pour les armes et les membres, signalée par l'outil. **Pas de liseré permanent** : les effets passent par la silhouette, et une règle de décor garde une bande claire derrière l'arc |
 
+**Les réponses du propriétaire à Q9, Q11 et Q13 (27/11/2026), mises en maquette** dans les diapositives 55 à 59 (images `45` à `51`, script `maquettes/maquette_placement.py`) :
+
+- **Q9** : le moteur place lui-même les ennemis du combat, d'après la largeur réelle de leurs sprites. Six ennemis d'aujourd'hui tiennent sur l'arc à ×1. Pour six des plus grands, qui débordent de 4 %, il faut choisir entre réduire (à 0,962) et échelonner (un sur deux recule, à sa taille). L'échelonnement est recommandé.
+- **Q11** : la barre se pose au-dessus du pixel opaque le plus haut du sprite.
+- **Q13** : trois statuts, puis une pastille « +N » en bas à droite, et les autres apparaissent en dessous au survol. Restent à confirmer : les malus d'abord, l'appui long sur écran tactile, la même règle pour le héros.
+
+**Le retour du propriétaire, mis en maquette** dans les diapositives 60 à 62 (images `52` à `56`, script `maquettes/maquette_statuts.py`) :
+
+- **Q9** : la réduction est acceptée si elle se fait en jeu, à l'affichage, au facteur qu'il faut pour les ennemis du combat. Le fichier du sprite garde sa taille ×1.
+- **Q11** : la ronce est retirée autour de la barre, parce qu'elle cache le sprite. La barre garde ses gemmes et leur écusson.
+- **Q13** : quatre places sont comparées pour les statuts. La place recommandée est entre la barre et la tête.
+- **Le choix du propriétaire (27/11) pour Q13** : les statuts vont entre la barre et la tête, et la barre monte d'une ligne d'icônes.
+
+**Les questions de règles, réponses du propriétaire (27/11/2026)** :
+
+- **Q6** : la vague 3 bis, en `0.6.3`, l'option D avec ses quatre conditions.
+- **Q7** : le Slime et le Gobelin neufs, qui sont déjà ✅. Le Squelette refait avec la nouvelle recette. L'Orc détouré par masque, en transitoire, jusqu'à sa refonte au tier 3. Comme la ronce est retirée (Q11), les cinq ronces ne sont plus un prérequis de la 3 bis.
+- **Q10** : l'échelle est lissée hors 1080p : 1,33 en 1440p, 2 en 4K.
+- **Q12** : la fiche ouverte **agrandit l'ennemi**, contre la recommandation. Le facteur est mis en maquette dans les diapositives 63 et 64 (images `57` à `63`, script `maquettes/maquette_fiche.py`) : ×1,5, ×2 plafonné, ou 480 px pour tous. Le propriétaire retient **×2, plafonné à la place disponible** (28/11) : chaque ennemi double, et celui qui ne tient pas est ramené juste sous les icônes du haut (la Faucheuse à ×1,71). Les mêmes maquettes resserrent l'arc avant de regrouper les ennemis quand un bord déborde.
+
 ### 8.3. Ce qui est retenu sur maquettes et s'écrirait tel quel
 
 - La main en bas.

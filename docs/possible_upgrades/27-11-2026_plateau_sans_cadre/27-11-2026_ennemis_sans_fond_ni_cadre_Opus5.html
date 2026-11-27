@@ -576,6 +576,109 @@ python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/com
   <div class="card"><h3>Ce qui reste à voir</h3><ul><li><b>Les décors</b> : ils sont encore ceux d'aujourd'hui, peints pour un héros plus haut. Leur sol et leur horizon sont à reprendre pour la nouvelle hauteur.</li><li><b>Le déclencheur</b> : la zone qui fait remonter la main (la main seule, ou toute une bande du bas), et ce qui se passe sur écran tactile, où il n'y a pas de survol.</li><li><b>La barre du haut (B93)</b> ne gêne plus. Le Kobold pourrait revenir au centre : il y garderait 132 px entre la barre du haut et sa barre de PV, contre −7 avant la descente.</li><li><b>Les médaillons</b> cachés par la main remontée : on joue une carte ou une signature, pas les deux à la fois, mais c'est à confirmer en jeu.</li></ul></div>
 </section>
 
+<section class="slide dense final" id="s55">
+  <span class="num">Cinquième partie · Les réponses du propriétaire à Q9, Q11 et Q13</span>
+  <h2>Q9 : le moteur place lui-même les ennemis</h2>
+  <p class="lead">Le propriétaire (27/11) : les tailles ne sont plus fixées, le moteur place autant d'ennemis qu'il en faut dans la partie des ennemis. La règle maquettée, sur le mélange retenu pour l'interface :</p>
+  <ul><li><b>Jusqu'à cinq</b>, les ennemis prennent les places de l'arc, à 32° l'une de l'autre, groupe centré. <b>À six</b>, l'écart se resserre (25,6°).</li><li><b>Si deux voisins se touchent</b>, d'après la largeur réelle de leur sprite (son alpha), ils sont rangés côte à côte, au plus près, à 24 px l'un de l'autre.</li><li><b>S'ils ne tiennent pas</b> dans la bande de l'écran (x de 190 à 1730), deux traitements à comparer (diapositive 57).</li></ul>
+  <div class="row">
+    <figure><img src="images/45_placement_un.png" alt="Un seul ennemi, la Faucheuse, au centre de l'arc"><figcaption>Un seul ennemi se place au centre. La barre se pose au-dessus de la pointe de sa faux (Q11).</figcaption></figure>
+    <figure><img src="images/46_placement_trois.png" alt="Trois ennemis sur les places de l'arc"><figcaption>Trois ennemis prennent les trois places du milieu. Le Squelette a cinq statuts : trois se voient, puis « +2 » (Q13).</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s56">
+  <span class="num">Q9 · Six ennemis</span>
+  <h2>Six ennemis d'aujourd'hui tiennent sur l'arc</h2>
+  <figure><img src="images/47_placement_six.png" alt="Six ennemis sur l'arc : deux Slimes, deux Gobelins, le Kobold et le Squelette"><figcaption>Deux Slimes, deux Gobelins, le Kobold et le Squelette, tous à leur taille ×1. Ils prennent les six places de l'arc sans se toucher, et il reste 79 px au plus serré sous la barre du haut (B93). La meute de six n'a besoin d'aucune règle particulière, et le Rat n'a plus besoin d'une demi-place : il prend la largeur de son sprite.</figcaption></figure>
+</section>
+
+<section class="slide dense final" id="s57">
+  <span class="num">Q9 · Six grandes créatures</span>
+  <h2>Quand ils ne tiennent pas : réduire, ou échelonner</h2>
+  <p class="muted">Trois Kobolds et trois Faucheuses, les plus larges des sprites d'aujourd'hui. Ils dépassent la bande de l'écran de 4 %.</p>
+  <div class="row">
+    <figure><img src="images/48_placement_six_grands_reduire.png" alt="Six grandes créatures réduites à 0,962"><figcaption><b>Réduire</b> : tous à la même échelle, ici 0,962, pour tenir côte à côte. L'échelle n'est pas entière.</figcaption></figure>
+    <figure><img src="images/49_placement_six_grands_echelonner.png" alt="Six grandes créatures échelonnées en profondeur"><figcaption><b>Échelonner</b> : chacun à sa taille ×1. Un sur deux recule et monte de 80 px, en partie derrière ses voisins : la moitié la moins haute (ici les Kobolds), pour que les plus hautes restent devant. Celui qui recule ne monte jamais sous la barre du haut (8 px de marge ici).</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s58">
+  <span class="num">Q9 · Ce que coûte une échelle non entière</span>
+  <h2>Le Kobold à ×1, puis réduit à 0,962</h2>
+  <figure><img src="images/50_placement_echelle.png" alt="Le Kobold à la grille fine, puis réduit à 0,962, agrandis trois fois"><figcaption>Agrandis trois fois. À 0,962, une rangée et une colonne sur 26 disparaissent : les traits fins (la hampe, le bout des ailes) peuvent se casser par endroits ; à cette échelle, l'ensemble se lit encore.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les maquettes</h3><ul><li>Avec les sprites des tiers 1 à 3, six ennemis tiennent presque toujours à ×1. Le débordement n'apparaît qu'avec six des plus grands, et il reste petit (4 %).</li><li>Les créatures des tiers 4 et 5, plus grandes, le rendront plus fréquent et plus fort.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>Échelonner</b>, qui garde la grille ×1 qu'on vient d'adopter, et ne jamais réduire. La réduction ne serait gardée qu'en dernier recours, si l'échelonnement ne suffit plus : une échelle sous 0,9 casserait trop le dessin.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s59">
+  <span class="num">Q13 et Q11 · Les statuts, la barre</span>
+  <h2>Trois statuts, puis « +N » ; la barre au-dessus du point le plus haut</h2>
+  <figure><img src="images/51_placement_statuts.png" alt="Le Squelette à cinq statuts, au repos puis au survol"><figcaption>Agrandi deux fois. Au repos, trois icônes, les malus d'abord, et une pastille « +2 » en bas à droite. Au survol, les deux autres apparaissent dessous, dans un petit panneau, peint par-dessus tout, même par-dessus la barre du héros quand l'ennemi est au centre.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Q13, les choix à confirmer</h3><ul><li>Les trois visibles : <b>les malus d'abord</b>, puis les bonus.</li><li>Sur écran tactile, <b>un appui long</b> à la place du survol.</li><li><b>La même règle pour le héros</b> : trois languettes par flanc, puis « +N ».</li></ul></div>
+    <div class="card"><h3>Q11, la barre</h3><ul><li>Le moteur lit <b>le pixel opaque le plus haut</b> du sprite au chargement, et pose la barre au-dessus, centrée sur les pieds. Rien à écrire dans <code>enemy.json</code>.</li><li>Une arme haute monte la barre avec elle (la faux, diapositive 55).</li><li>Pour un sprite animé, ce sera le point le plus haut sur toutes ses images, pour que la barre ne saute pas.</li></ul></div>
+  </div>
+  <p class="muted">Script : <code>maquettes/maquette_placement.py</code>, qui écrit les sept images. Rien n'est encore écrit dans le cadrage.</p>
+</section>
+
+<section class="slide dense" id="s60">
+  <span class="num">Sixième partie · Le retour du propriétaire sur Q9, Q11 et Q13</span>
+  <h2>Ce qui change après le retour du propriétaire</h2>
+  <div class="row">
+    <div class="card"><h3>Q9 : réduire en jeu</h3><p>Le propriétaire (27/11) accepte la réduction si elle se fait <b>en jeu, à l'affichage</b> : le fichier du sprite garde sa taille ×1, et le moteur l'affiche plus petit quand la rangée ne tient pas, au facteur qu'il faut pour ces ennemis-là. C'est le traitement « réduire » de la diapositive 57. La perte de pixels de la diapositive 58 a lieu à l'affichage, pas dans le fichier : à 0,962, l'ensemble se lit encore. Les maquettes qui suivent réduisent quand il le faut.</p></div>
+    <div class="card"><h3>Q11 : plus de ronce autour de la barre</h3><p>La ronce cache une partie du sprite. <b>Elle est retirée</b>. La barre garde ses gemmes, qui disent le tier, et l'écusson qui les entoure. Elle se pose toujours au-dessus du pixel opaque le plus haut, centrée sur les pieds, avec l'intention au-dessus des gemmes.</p></div>
+    <div class="card"><h3>Q13 : où placer les statuts</h3><p>La règle tient : trois icônes, les malus d'abord, puis « +N ». Le propriétaire demande d'autres places. Quatre sont comparées : sous les pieds (la place des maquettes précédentes), entre la barre et la tête, au bout de la barre, contre le flanc (comme les languettes du héros).</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s61">
+  <span class="num">Q13 · Les quatre places en gros plan</span>
+  <h2>Le Squelette à cinq statuts, au repos et au survol</h2>
+  <figure><img src="images/52_statuts_gros_plans.png" alt="Le Squelette à cinq statuts, à quatre places, au repos et au survol"><figcaption>À taille réelle. La barre sans ronce, avec ses gemmes. Au survol, les statuts cachés apparaissent dans un petit panneau, sous la ligne ou sous la colonne.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>1. Sous les pieds</h3><p>Loin de la barre et de l'intention : l'œil fait deux arrêts par ennemi. Au centre, le panneau ouvert couvre la barre du héros.</p></div>
+    <div class="card"><h3>2. Entre la barre et la tête</h3><p>Tout ce qui concerne l'ennemi se lit d'un bloc : l'intention, le tier, les PV, les statuts. La barre monte de 46 px. Ouvert, le panneau couvre un moment le haut de la créature.</p></div>
+    <div class="card"><h3>3. Au bout de la barre</h3><p>Sur la même ligne que les PV, mais la ligne s'allonge vers la droite, et elle entre chez le voisin dès que l'arc se resserre.</p></div>
+    <div class="card"><h3>4. Contre le flanc</h3><p>La même langue que les languettes du héros. Mais la colonne suit la largeur du sprite : les ailes du Kobold la repoussent loin de lui.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s62">
+  <span class="num">Q13 · Les quatre places à six ennemis</span>
+  <h2>À six, avec plusieurs ennemis chargés de statuts</h2>
+  <div class="row" style="grid-template-columns: 1fr 1fr; gap: 10px 1.5vw">
+    <figure><img style="max-height:30vh" src="images/53_statuts_six_pieds.png" alt="Six ennemis, statuts sous les pieds"><figcaption>1. Sous les pieds</figcaption></figure>
+    <figure><img style="max-height:30vh" src="images/54_statuts_six_barre.png" alt="Six ennemis, statuts entre la barre et la tête"><figcaption>2. Entre la barre et la tête</figcaption></figure>
+    <figure><img style="max-height:30vh" src="images/55_statuts_six_bout.png" alt="Six ennemis, statuts au bout de la barre"><figcaption>3. Au bout de la barre : les statuts du Squelette passent sous la barre du Gobelin voisin</figcaption></figure>
+    <figure><img style="max-height:30vh" src="images/56_statuts_six_flanc.png" alt="Six ennemis, statuts contre le flanc"><figcaption>4. Contre le flanc : la colonne du Kobold, repoussée par ses ailes, va vers le Squelette</figcaption></figure>
+  </div>
+  <div class="card"><h3>La recommandation</h3><p><b>La place 2, entre la barre et la tête.</b> Comme sous les pieds, rien ne déborde chez un voisin, et c'est la seule place où chaque ennemi se lit d'un bloc, de haut en bas : ce qu'il va faire, son tier, ses PV, ses statuts. Le bout de la barre est à écarter : il entre chez le voisin. Le flanc reste possible pour les créatures étroites, mais il varie avec la forme du sprite. Script : <code>maquettes/maquette_statuts.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+</section>
+
+<section class="slide dense final" id="s63">
+  <span class="num">Septième partie · Q12, la fiche ouverte</span>
+  <h2>L'ennemi s'agrandit : de combien ?</h2>
+  <p class="lead">Le propriétaire (27/11) veut que l'ennemi s'agrandisse quand sa fiche s'ouvre. Le voile estompe la scène, l'ennemi grandit sur place, ancré à ses pieds, avec son contour ambre. Sa barre, son intention et ses statuts passent dans la fiche, posée du côté où il y a la place. Trois facteurs, sur la plus haute des créatures (la Faucheuse) et la plus petite (le Slime).</p>
+  <figure><img src="images/57_fiche_planche.png" alt="Trois facteurs d'agrandissement, sur la Faucheuse et le Slime"><figcaption>De haut en bas : ×1,5 pour tous ; ×2 ramené à la place disponible ; la même hauteur pour tous (480 px). Chaque écran est aussi en taille réelle : images 58 à 63.</figcaption></figure>
+  <p class="muted">Ces maquettes affinent aussi le placement de Q9 : quand un bord de l'arc déborde de l'écran, l'arc se resserre d'abord, degré par degré, au lieu de ranger tout le groupe au centre. Avec ces cinq ennemis, la Faucheuse dépassait le bord droit de la bande : l'arc passe de 32° à 29° entre deux places.</p>
+</section>
+
+<section class="slide dense final" id="s64">
+  <span class="num">Q12 · Le facteur retenu par le propriétaire (28/11)</span>
+  <h2>×2, ramené à la place disponible</h2>
+  <div class="row">
+    <figure><img src="images/60_fiche_x2_plafond_faucheuse.png" alt="La Faucheuse agrandie à ×1,71, plafonnée"><figcaption>La Faucheuse ne tient pas à ×2 : elle est ramenée à ×1,71 (597 px), juste sous les icônes du haut.</figcaption></figure>
+    <figure><img src="images/61_fiche_x2_plafond_slime.png" alt="Le Slime agrandi à ×2"><figcaption>Le Slime passe à ×2 (280 px), un facteur entier : ses pixels restent nets.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les trois facteurs</h3><ul><li><b>×1,5</b> : un facteur non entier pour tout le monde. Le Slime n'y gagne presque rien (210 px).</li><li><b>×2 plafonné</b> : un facteur entier pour presque toutes les créatures, et seules les plus hautes sont ramenées à ce qui tient.</li><li><b>480 px pour tous</b> : les grands grandissent peu, mais le Slime passe à ×3,43 et devient un gros bloc de pixels.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>×2, plafonné à la place disponible.</b> Les petites et moyennes créatures doublent, avec des pixels nets ; les grandes prennent toute la hauteur libre. La règle tient en une ligne, et elle ne dépend d'aucune valeur à écrire dans <code>enemy.json</code>. Script : <code>maquettes/maquette_fiche.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
 <nav id="nav">1 / 1</nav>
 <script>
   const slides = [...document.querySelectorAll(".slide")];
