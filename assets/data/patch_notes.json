@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.6.3",
+    "date": "2026-11-27",
+    "title": "Les Fondations du Bestiaire",
+    "sections": [
+      {
+        "category": "Technique",
+        "emoji": "🔧",
+        "entries": [
+          "Une version de fondation, invisible en combat : le Slime, le Gobelin, le Squelette et l'Orc frappent, se protègent, se renforcent et annoncent leurs intentions exactement comme avant, avec les mêmes valeurs.",
+          "En coulisses, les actions des ennemis s'écrivent désormais comme les effets des cartes, et leur tour se déroule dans un ordre fixé une fois pour toutes.",
+          "Ce socle prépare l'arrivée, annoncée pour la version suivante, des nouveaux ennemis du premier rang, qui sauront empoisonner, geler, brûler ou voler."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.2",
     "date": "2026-11-25",
     "title": "Les Ennemis Prennent Cadre",
