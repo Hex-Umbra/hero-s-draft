@@ -13,8 +13,8 @@ Z-Image, il impose ses couleurs au prompt : un automne ou une foret de champigno
     python decor_plan_theme.py <plan.png> <theme> <sortie.png> [--graine N]
 
 <theme> : pins (les couleurs du plan gardees, la texture seule), automne, champignons, pour le plan d'arene de la
-foret ; cimetiere, pour celui du cimetiere (decor_graveyard_combat.py --variante arene), dont la texture seule
-s'ajoute. Le plan fait 1280 x 720, son horizon a y = 120 (decor_gabarit.py).
+foret ; cimetiere et donjon, pour les plans de scene du cimetiere et du donjon (decor_graveyard_combat.py et
+decor_dungeon_combat.py --variante scene), dont la texture seule s'ajoute. Le plan fait 1280 x 720, son horizon a y = 120 (decor_gabarit.py).
 """
 import argparse
 import colorsys
@@ -36,6 +36,9 @@ THEMES = {
     # le sol du cimetiere est une terre grise, hors des familles de couleur : il se reconnait a sa couleur
     "cimetiere": dict(recolor=None, terre=(58, 66, 70),
                       taches=[(40, 50, 54), (50, 62, 58), (70, 78, 82), (34, 42, 50), (78, 74, 70)], lueurs=[]),
+    # le sol du donjon : des dalles grises ; de la poussiere, des flaques sombres et un peu de mousse
+    "donjon": dict(recolor=None, terre=(36, 36, 42),
+                   taches=[(24, 24, 30), (48, 46, 48), (30, 36, 34), (56, 50, 46), (18, 20, 26)], lueurs=[]),
 }
 TACHES, LUEURS, FONDU = 520, 90, 0.55  # le nombre de taches, de lueurs par couleur, et leur part dans le sol
 

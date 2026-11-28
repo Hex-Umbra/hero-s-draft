@@ -9,15 +9,18 @@ perspective exacte de l'arc. Le sol est dalle, nu et plat, sous toute la zone de
 piliers, les tonneaux et les torches restent sur les murs, derriere l'arc ou sur les cotes, hors de la bande des
 ennemis. Le noir vient des aplats du plan, pas du prompt (lecon du 24/11).
 
-    python decor_dungeon_combat.py <plan.png> [<controle.png>] [--variante salle|crypte|galeries]
+    python decor_dungeon_combat.py <plan.png> [<controle.png>] [--variante salle|crypte|galeries|scene]
 
-Trois variantes, proposees le 28/11 :
+Quatre variantes, faites le 28/11 ; galeries est le plan du decor installe, scene celui du decor d'arene :
   salle     la cave voutee : une salle de pierre tenue par des cadres de bois ; au fond, une arche ouverte sur un
             couloir noir, encadree de deux torches
   crypte    la crypte : une arcade de piliers ferme le fond, avec un bas-cote plus sombre derriere elle ; deux
             sarcophages de pierre sur les cotes
   galeries  le carrefour des galeries : une caverne de roche, au sol de terre ; trois galeries s'ouvrent au fond, et
             trois traces y menent depuis le heros
+  scene     la grande salle (28/11), pour un decor d'arene : une salle dallee plus large et plus haute, tenue par des
+            piliers contre ses murs ; au fond, une grande arche et deux portes basses ; des tonneaux, des caisses et
+            des eboulis sur les cotes et dans les coins ; le milieu du sol reste libre pour les ennemis
 
 L'image fait 1280 x 720, deux fois la grille du decor. <controle.png> recoit le plan sous le gabarit et ce que
 l'interface recouvre, a la taille de l'ecran (decor_gabarit.py --interface --legende).
@@ -50,7 +53,11 @@ VARIANTES = {
                      traces=[[(0.0, 1.0), (0.0, 1.5), (-0.2, 2.4), (-0.6, 3.6), (-1.0, 4.6), (-1.45, 5.3)],
                              [(0.0, 1.0), (0.0, 1.5), (0.08, 2.4), (0.25, 3.8), (0.25, 5.3)],
                              [(0.0, 1.0), (0.0, 1.5), (0.3, 2.4), (0.95, 3.6), (1.5, 4.6), (1.85, 5.3)]]),
+    "scene": dict(largeur=1.95, plafond=1.3, sol="dalles", fonds=[(6.4, "grande_arche")],
+                  torches=[(-1.5, 3.7, 0.7), (1.5, 3.7, 0.7), (-1.5, 5.1, 0.7), (1.5, 5.1, 0.7),
+                           (-0.98, 6.35, 0.75), (0.98, 6.35, 0.75)]),
 }
+PILIERS = (3.7, 5.1)  # la profondeur des piliers de la grande salle, contre ses murs
 ARCADE_PILIERS = (-2.4, -1.2, 0.0, 1.2, 2.4)
 GALERIES = ((-1.55, 0.5, 0.62), (0.25, 0.55, 0.72), (1.85, 0.48, 0.6))  # (lateral, demi-largeur, hauteur)
 
@@ -74,6 +81,13 @@ def opening(kind, lat, ht):
                 return "bas-cote"
         if abs(lat) > ARCADE_PILIERS[-1] + 0.13 and ht < 1.0:
             return "bas-cote"
+    elif kind == "grande_arche":  # une grande arche au milieu du fond, et une porte basse de chaque cote
+        w, spring = 0.85, 0.62
+        if abs(lat) < w and (ht < spring or math.hypot(lat, ht - spring) < w):
+            return "couloir"
+        for c in (-1.42, 1.42):
+            if abs(lat - c) < 0.3 and (ht < 0.36 or math.hypot(lat - c, ht - 0.36) < 0.3):
+                return "couloir"
     elif kind == "porte":
         if abs(lat) < 0.34 and (ht < 0.42 or math.hypot(lat, ht - 0.42) < 0.34):
             return "couloir"
@@ -220,7 +234,37 @@ def plan(variante="salle"):
             if cam.libre(x - w / 2, x + w / 2, y):
                 d.rectangle([x - w / 2, y - h, x + w / 2, y], fill=STONE)
                 d.polygon([(x - w / 2, y - h), (x + w / 2, y - h), (x + w * 0.42, y - h * 1.35), (x - w * 0.42, y - h * 1.35)], fill=STONE_LIT)
-    if variante != "galeries":  # des tonneaux et une caisse, dans les coins du fond, contre les murs
+    if variante == "scene":  # la grande salle : des piliers contre les murs, et ce qu'on y a laisse
+        for z in PILIERS:
+            for side in (-1, 1):
+                lat = side * (L - 0.28)
+                x, y = cam.sol(lat, z)
+                w = cam.px(0.17, z)
+                d.rectangle([x - w, ceil_y(z), x + w, y], fill=STONE)
+                d.rectangle([x - w, ceil_y(z), x - w + w * 0.35, y], fill=STONE_LIT)
+                d.rectangle([x - w * 1.3, y - cam.px(0.1, z), x + w * 1.3, y], fill=MORTAR)  # la base
+        clutter = [("tonneau", -1.6, 4.3), ("tonneau", -1.45, 4.45), ("caisse", 1.6, 4.4), ("caisse", 1.55, 5.7),
+                   ("tonneau", -1.6, 5.75), ("eboulis", 1.55, 3.2), ("eboulis", -1.55, 3.0),
+                   ("caisse", -1.12, 1.85), ("tonneau", -1.05, 2.15), ("eboulis", 1.1, 1.8), ("tonneau", 1.12, 2.15),
+                   ("eboulis", 0.55, 6.2), ("eboulis", -1.2, 6.15)]
+        for kind, lat, z in sorted(clutter, key=lambda c: -c[2]):
+            x, y = cam.sol(lat, z)
+            if kind == "tonneau":
+                w, h = cam.px(0.2, z), cam.px(0.26, z)
+                d.rounded_rectangle([x - w / 2, y - h, x + w / 2, y], round(w / 4), fill=WOOD)
+                for k in (0.2, 0.55, 0.85):
+                    d.line([(x - w / 2, y - h * k), (x + w / 2, y - h * k)], fill=IRON, width=max(1, round(w / 12)))
+            elif kind == "caisse":
+                w = cam.px(0.24, z)
+                d.rectangle([x - w / 2, y - w, x + w / 2, y], fill=WOOD)
+                d.rectangle([x - w / 2, y - w, x + w / 2, y - w * 0.85], fill=WOOD_LIT)
+                d.line([(x - w / 2, y - w), (x + w / 2, y)], fill=mix(WOOD, IRON, 0.4), width=max(1, round(w / 14)))
+            else:  # un eboulis : quelques blocs tombes
+                for _ in range(6):
+                    bw = cam.px(rnd.uniform(0.05, 0.12), z)
+                    bx = x + cam.px(rnd.uniform(-0.18, 0.18), z)
+                    d.rectangle([bx - bw, y - bw * 0.9, bx + bw, y], fill=rnd.choice((STONE, STONE_LIT, ROCK)))
+    elif variante != "galeries":  # des tonneaux et une caisse, dans les coins du fond, contre les murs
         for lat, z in ((-(L - 0.25), 4.9), (-(L - 0.3), 5.25), (L - 0.25, 5.05)):
             if z >= v["fonds"][0][0]:
                 continue
