@@ -1108,6 +1108,79 @@ python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/com
   </div>
 </section>
 
+<section class="slide dense final" id="s106">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Un même tracé partout : le prompt seul ne le tient pas</h2>
+  <p class="lead">Avec des emplacements posés à la main, le décor n'a plus à tenir l'arc. Le propriétaire veut alors retravailler la chaîne, et donner à tous les décors un même tracé : un sentier en S qui part du bas, et à mi-hauteur un chemin de chaque côté, en S lui aussi, placé au hasard. Trois thèmes de forêt (les pins, l'automne, les champignons), quatre graines chacun, générés librement, sans plan.</p>
+  <div class="row">
+    <figure><img src="images/144_arenes_libre_zimage_pins.png" alt="Z-Image, les pins, quatre graines"><figcaption><b>Z-Image et elusarca, le prompt seul.</b> Les thèmes et la caméra haute tiennent, mais les deux chemins de côté ne sortent presque jamais : un seul sentier, ou une boucle qui se referme. Z-Image ne suit pas une disposition décrite en mots.</figcaption></figure>
+    <figure><img src="images/145_arenes_libre_sdxl_pins.png" alt="SDXL, les pins, les mêmes graines"><figcaption><b>SDXL, les mêmes prompts et graines.</b> Il lit la caméra haute comme une vue de dessus, peint de très gros pixels, perd la palette sombre et met des rivières à la place des sentiers. Le propriétaire écarte SDXL pour les décors.</figcaption></figure>
+  </div>
+  <div class="card"><h3>La recherche d'autres modèles</h3><p>Un agent a comparé FLUX, Qwen-Image, HiDream, SD 3.5, Chroma et les LoRA pixel art d'environnement, pour une carte de 8 Go : aucun n'est fait pour des décors de combat en pixel art. Le levier est d'imposer le tracé par une esquisse, avec le ControlNet de Z-Image en version 2602 (lite, 2 Go), installé le même jour.</p></div>
+</section>
+
+<section class="slide dense final" id="s107">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Une esquisse des chemins : le tracé tient, mais pas sans défaut</h2>
+  <p class="lead">Une esquisse des trois chemins, donnée au ControlNet de Z-Image : le prompt ne porte plus que le thème, l'esquisse impose le tracé. Trois tours, sur les trois thèmes et les quatre mêmes graines.</p>
+  <div class="row" style="grid-template-columns: 1fr 1fr 1fr">
+    <figure><img src="images/146_arenes_esquisse_traits.png" alt="Les quatre esquisses"><figcaption><b>Les esquisses</b>, une par graine : le même S, et deux branches au départ, à la hauteur et à la courbe tirés au hasard. Des traits blancs sur fond noir, lus en Scribble.</figcaption></figure>
+    <figure><img src="images/147_arenes_esquisse_bords_pins.png" alt="Les bords des chemins, à 0.8"><figcaption><b>Les bords des chemins, à 0.8.</b> Les trois chemins sont là sur les douze images ; mais Z-Image lit souvent les deux bords d'un chemin comme des rails, et les arbres reculent au fond.</figcaption></figure>
+    <figure><img src="images/148_arenes_esquisse_pleins08_automne.png" alt="Des chemins pleins, à 0.8"><figcaption><b>Des chemins pleins, à 0.8.</b> Les rails disparaissent presque et le tracé tient ; à 0.65, les décors étaient plus beaux, mais les branches disparaissaient.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce que décide le propriétaire</h3><p>Il abandonne les sentiers communs, et revient aux premiers plans proposés : <b>pas de sentier, une grande arène au milieu</b>, où tous les ennemis peuvent être placés, sur Z-Image et elusarca.</p></div>
+</section>
+
+<section class="slide dense final" id="s108">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Le plan d'arène, repeint pour chaque thème</h2>
+  <p class="lead">Le plan <code>arene</code> de la forêt est une grande clairière moussue, sans sentier, qui couvre tout le milieu et le bas de l'écran. Il est l'image de départ de Z-Image à 0.8, comme pour les décors installés.</p>
+  <div class="row" style="grid-template-columns: 1fr 1fr 1fr">
+    <figure><img src="images/150_arenes_plans_themes.png" alt="Les trois plans des thèmes"><figcaption><b>Les trois plans</b> que fait <code>decor_plan_theme.py</code> : le plan repeint dans la palette du thème, puis des taches couchées en perspective (mousse, feuilles, spores), fondues à moitié dans le sol. Les deux sont nécessaires ; une première texture, trop dense, faisait un camouflage où les ennemis se seraient perdus.</figcaption></figure>
+    <figure><img src="images/149_arenes_plan_unique_automne.png" alt="L'automne sur le plan des pins"><figcaption><b>L'automne, sur le plan des pins.</b> Les couleurs du plan l'emportent sur le prompt : la forêt sort verte, aux troncs bruns, sur un sol uni.</figcaption></figure>
+    <figure><img src="images/151_arenes_texture_automne.png" alt="L'automne sur son plan, au sol texturé"><figcaption><b>L'automne, sur son propre plan, au sol texturé.</b> Les chênes tordus, les buissons rouges, les feuilles au sol et le soleil bas : le thème est là, et le sol a de la matière.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s109">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Les trois forêts retenues</h2>
+  <div class="row">
+    <figure><img src="images/152_arenes_texture_champignons.png" alt="Les champignons, quatre graines"><figcaption><b>Les champignons, sur leur plan texturé.</b> De grands chapeaux roses et lilas, des arbres morts, des lueurs cyan. Le propriétaire retient la 439952, à retravailler.</figcaption></figure>
+    <figure><img src="images/153_arenes_champignons_variations.png" alt="La 439952 et ses quatre variations"><figcaption><b>La 439952 et quatre variations</b>, repeintes à 0.6 depuis elle. Le propriétaire retient la 512105 : le sol le plus texturé. Les variations changent le détail, pas la couleur, toujours d'un lilas délavé.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Retenus : pins 793668, automne 793668, champignons 512105</h3><p>Rangés dans <code>art_src/decors/forest/arene/</code>, avec leurs plans et leur brief. Le propriétaire valide la méthode, inscrite dans le workflow des décors : le plan de la scène, le plan du thème au sol texturé, puis Z-Image et elusarca à 0.8, et la réduction en 640 × 360 par moyenne. La palette des champignons reste à reprendre.</p></div>
+</section>
+
+<section class="slide dense final" id="s110">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Le cimetière : de l'arène à la vraie scène</h2>
+  <div class="row">
+    <figure><img src="images/154_arene_cimetiere_cercle.png" alt="Le cimetière sur le plan arène"><figcaption><b>Le plan <code>arene</code> :</b> une terre battue sombre, cerclée de deux rangs de tombes. Le propriétaire aime l'ambiance de la 604248, mais tout se lit trop comme une arène : « il faut que le reste du fond soit une vraie scène ».</figcaption></figure>
+    <figure><img src="images/156_arene_cimetiere_scene.png" alt="Le cimetière sur le plan scène"><figcaption><b>Le plan <code>scene</code></b>, la 604248 et quatre graines neuves : de vrais cimetières, un mausolée, des arbres morts, la lune dégagée. Z-Image garde bien moins de tombes que le plan n'en pose. Le propriétaire retient la 604248.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="images/155_arene_cimetiere_plan_scene.png" alt="Le plan scène et son sol texturé"><figcaption><b>Le plan <code>scene</code></b>, puis son sol texturé : le même sol partout, le milieu libre sans bord marqué, des tombes à toutes les profondeurs, plus serrées au fond, de grosses tombes aux coins.</figcaption></figure>
+    <div class="card"><h3>La règle qui en sort</h3><p>Un décor d'arène reste une scène : un sol cerclé d'objets se lit comme une arène. Le milieu se laisse libre sans en marquer le bord, et les objets se tiennent à toutes les profondeurs autour.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s111">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Le donjon : une grande salle</h2>
+  <div class="row">
+    <figure><img src="images/157_arene_donjon_plans.png" alt="Le plan de la grande salle"><figcaption><b>Le plan <code>scene</code></b>, rendu rayon par rayon comme le donjon installé, puis son sol texturé (poussière, flaques, mousse) : des piliers et leurs torches contre les murs, une grande arche et deux portes au fond, des tonneaux, des caisses et des éboulis le long des murs. Une salle trop large sortait ses murs de l'écran au premier plan.</figcaption></figure>
+    <figure><img src="images/158_arene_donjon_scene.png" alt="Le donjon, quatre graines"><figcaption><b>Quatre graines</b>, d'une luminosité de 34 à 37 sur 255 (30 pour le donjon installé). Le propriétaire retient la 86789 : la plus ample, des arcades, une estrade devant la grande arche ; quelques petits éboulis au milieu du sol.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s112">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Les cinq arènes, avec les ennemis</h2>
+  <figure><img src="images/143_cinq_arenes_ennemis.png" alt="Les cinq arènes avec les ennemis et le héros"><figcaption><b>Les trois forêts, le cimetière et le donjon</b>, avec les cinq ennemis de la grille fine et le Paladin. Les ennemis sont encore sur l'arc fixe : les emplacements posés à la main ne sont pas construits. Chacun a son sol sous les pieds, et rien ne passe devant un ennemi ni devant le héros.</figcaption></figure>
+  <div class="card"><h3>Ce qui reste à faire</h3><ul><li><b>Les emplacements</b> : la décision B, l'outil qui exporte les slices d'Aseprite, puis le placement dans le jeu (diapositives 103 à 105).</li><li><b>La palette des champignons</b>, d'un lilas délavé.</li><li><b>Poser les décors dans le jeu</b> : le travail d'une vague.</li></ul></div>
+</section>
+
 <nav id="nav">1 / 1</nav>
 <script>
   const slides = [...document.querySelectorAll(".slide")];
