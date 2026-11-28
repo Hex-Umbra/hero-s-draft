@@ -20,20 +20,20 @@
 | Kobold éclaireur | esquive, en trait | 14 PV, 4 dégâts, 20 % par coup (B4) |
 
 - **La riposte des slimes élémentaires** (B71) : quand le héros attaque un Slime de givre, il a 50 % de chance de prendre 1 Gel ; de même 1 Feu en attaquant un Slime de braise, 1 Foudre en attaquant un Slime d'orage. Elle fonctionne comme l'esquive : un trait de l'ennemi, et un jet.
-- **Le Gobelin vole** (B49) : il garde ses valeurs et gagne le larcin — 5 or par coup, perdu, montré par un texte flottant et une languette de butin (B57).
+- **Le Gobelin vole** (B49) : il garde ses valeurs et gagne le larcin — 5 or par coup, perdu, montré par un texte flottant et une icône de butin parmi ses statuts (B57, B103).
 
 ## Prérequis — avant l'ouverture
 
 1. **Les sprites, tous livrés** (B51, B65) : les neuf lignes du tier 1 du [catalogue des ennemis](catalogue_ennemis.md) à ✅ — Rat, Slime de givre, Slime de braise, Slime d'orage, Araignée venimeuse, Corbeau charognard, Kobold éclaireur, **et le Slime et le Gobelin redessinés** (B52). Ils se produisent par `/workflow-creature` (`art_src/sprites/<famille>/tier_1/`) et **se valident sur le cadre du tier 1 et les fonds de la vague 2** (B61).
 2. ✅ **Les réponses du propriétaire** — données le 22/11 sur le [deck du tier 1](https://claude.ai/artifact/88qAGkoUHeX1Yi1YqzFSZK) : les valeurs (B53, B54), l'esquive (B55), le « +1 » reporté (B56), le larcin (B57), le prix d'un effet (B58).
-3. ✅ **Le Rat dans un cadre** — tranché le 23/11 (B72) : aucune mise à l'échelle. Le Rat garde un cadre de tier 1 entier, son sprite est dessiné réduit dans son image, et sa demi-place se lit par un écart plus serré.
+3. ✅ **Le Rat à l'écran** — tranché le 23/11 (B72), puis le 27/11 (B101, B104) : aucune mise à l'échelle. Le Rat n'a plus de cadre ; son sprite est dessiné plus petit, et il se place sur l'arc d'après sa largeur, comme ses voisins.
 4. **Ce que B53 ne fixe pas** : le critique, l'XP et l'or des sept ennemis neufs, et les familles du Corbeau et du Kobold ([catalogue des ennemis](catalogue_ennemis.md), §8).
 5. **Les questions de la riposte** (B71, classe P) :
    - un jet par coup, comme l'esquive, ou un jet par carte jouée ;
    - ce qui compte comme une attaque du héros : toute carte qui inflige des dégâts à ce slime, ou aussi une carte qui ne lui pose qu'un statut ;
    - la riposte s'ajoute-t-elle à ce que le slime pose en attaquant (B53 : 2 Gel, 1 Feu, 1 Foudre par coup), ou le remplace-t-elle ;
    - un coup qui tue le slime, ou qu'un ennemi esquive, déclenche-t-il la riposte ;
-   - ce que le joueur lit : une languette à gauche du slime, le pourcentage à la place de la durée, comme l'esquive (B55), et un texte flottant quand la riposte part ;
+   - ce que le joueur lit : une icône parmi les statuts du slime, le pourcentage à la place de la durée, comme l'esquive (B55, B103), et un texte flottant quand la riposte part ;
    - un héros gelé au seuil par une riposte, en plein tour : ce que devient la suite de son tour.
 
 **L'échelle des doses selon l'acte n'est plus un prérequis** : la riposte est la première réponse à la faiblesse des doses posées par coup (B71), et le reste se traite au cadrage de la difficulté (B64). La spec applique B53 et B71 telles quelles.
@@ -55,18 +55,18 @@ Celle de l'orchestration §3.1, sur la vague 3 : fusionnée, `v0.6.3` posé sur 
 - **L'or** : il vit dans `lib/game/controllers/inventory_controller.dart`, et non dans `run/gold_manager.dart`.
 - **Les lecteurs d'une intention** : `intent_pips.dart`, `enemy_sheet_view.dart`, `enemy_intents_panel.dart`, `lib/game/systems/status_readout.dart`.
 - **Les outils** : l'onglet Ennemi de l'éditeur de contenu (`lib/services/content_editor/entity_descriptor.dart`), l'onglet Combat du menu de debug (`lib/ui/widgets/debug/tabs/debug_combat_tab.dart`).
-- **Le sprite** : `art_src/docs/workflow_creature.md` (le format, 128 × 192 sur fond transparent).
+- **Le sprite** : `art_src/docs/workflow_creature.md` (le format : la grille fine ×1, à la taille libre de la créature, sur fond transparent, B94).
 - **La doc** : le cadrage §1 à §3, le [catalogue des mécanismes](catalogue_mecanismes.md), le [catalogue des ennemis](catalogue_ennemis.md) ; les fiches [`_rules/02-5`](../../.obsidian_vault/_rules/02-5-bestiaire.md) et [`_rules/03-3`](../../.obsidian_vault/_rules/03-3-pipeline-de-degats-centralise.md).
 
 ## La spec doit fixer
 
 1. **Les mécanismes du tier 1**, un par un :
-   - **la demi-place** : la place comme donnée de l'ennemi, la composition qui n'est plus un entier, le plateau à six cartes au plus (B30), le Rat dans un cadre de tier 1 entier et l'écart serré entre deux rats, sur le placement de la vague 2 (B72), la réserve au-delà du plafond (B19) ;
+   - **la demi-place** : la place comme donnée de l'ennemi, la composition qui n'est plus un entier, le plateau à six cartes au plus (B30), le Rat placé par sa largeur sur l'arc de la mise en scène (B104), la réserve au-delà du plafond (B19) ;
    - **poser un statut ou une charge** sur le héros, par les règles existantes, aux doses de B53 ;
    - **la riposte** (B71) : un trait qui porte une chance et une liste d'effets, résolue sur le héros quand il attaque son porteur — une charge pour les slimes ; une contre-attaque en dégâts s'écrit dans la même liste, pour l'ennemi qui la portera. Les réponses du prérequis 5 en fixent le jet, le déclencheur et la lecture ;
    - **le vol de vie** d'un ennemi ;
    - **le larcin** (B57) : l'or retiré, plafonné à ce que le héros a et perdu ; la languette de butin et le texte flottant ;
-   - **l'esquive et les traits** : l'esquive dans le calcul partagé (B4) et sa languette (B55), le trait comme effet permanent porté dès l'entrée en combat. **Le nom est à choisir** : `TraitSystem` désigne déjà le répartiteur des passifs du héros (`lib/game/systems/trait_system.dart`).
+   - **l'esquive et les traits** : l'esquive dans le calcul partagé (B4) et son icône (B55, B103), le trait comme effet permanent porté dès l'entrée en combat. **Le nom est à choisir** : `TraitSystem` désigne déjà le répartiteur des passifs du héros (`lib/game/systems/trait_system.dart`).
 2. **Le prix d'un effet** dans le budget d'un combat : +6 par ennemi qui en porte un (B58, qui se réexaminera avec la difficulté, B64) ; et le prix d'un ennemi qui compte sa place, pour le Rat (B54).
 3. **Les sept ennemis et le Gobelin** : leurs fichiers, leurs dossiers (`dart run tool/sync_assets.dart`), leur tier, leurs valeurs, leurs textes en français et en anglais.
 4. **Ce que le joueur lit** : les pastilles de statut (à la couleur de leur statut, la flèche violette de la Puissance, B31 ; deux au plus au tier 1, le « +1 » étant reporté, B56), la phrase d'une intention à plusieurs effets dans l'infobulle et dans la fiche, en français et en anglais ; l'esquive (B55) et le larcin (B57) à l'écran ; l'icône du larcin et sa couleur.
@@ -96,7 +96,7 @@ Les questions P ont leur réponse dans le cadrage, B53 à B58 et B72, et aux pr�
 
 ## Ne pas absorber
 
-Aucun mécanisme des vagues suivantes (catalogue #4 et #10 à #19) : ni plusieurs coups (B54), ni Rat alpha, ni invocation, ni aura, ni meute, ni perce-armure, ni phases ; aucune reprise du format des intentions (vague 3), des cadres, des fonds ni du placement (vague 2), hors de ce que la demi-place y pose ; ni épines, étourdissement ou malédictions (P-44 lot 2), ni affixes d'élite (P-14), ni intentions cachées (P-19), ni la fuite du voleur ; ni le « +1 » (B56) ; aucun ennemi hors de la table ; **aucun équilibrage des ennemis existants**, hors du larcin du Gobelin ; ni la refonte de la difficulté (B64).
+Aucun mécanisme des vagues suivantes (catalogue #4 et #10 à #19) : ni plusieurs coups (B54), ni Rat alpha, ni invocation, ni aura, ni meute, ni perce-armure, ni phases ; aucune reprise du format des intentions ni de la mise en scène (vague 3), hors de ce que la demi-place pose sur l'arc ; ni épines, étourdissement ou malédictions (P-44 lot 2), ni affixes d'élite (P-14), ni intentions cachées (P-19), ni la fuite du voleur ; ni le « +1 » (B56) ; aucun ennemi hors de la table ; **aucun équilibrage des ennemis existants**, hors du larcin du Gobelin ; ni la refonte de la difficulté (B64).
 
 ## Tâches à risque
 

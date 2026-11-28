@@ -7,7 +7,7 @@
 ## Ce qu'elle livre
 
 - **L'ouverture du tier 4** ([catalogue](catalogue_mecanismes.md), #17) : `maxTierAuthored` passe de 3 à 4. Avec la cadence d'aujourd'hui (B60), un tier tous les cinq actes (`EncounterSystem.getUnlockedTier`), le tier 4 se débloque à l'acte 16 ; la refonte de la difficulté (vague 7) aura dit si cette cadence tient.
-- **Le cadre du tier 4** : dessiné le 24/11 et exporté par la vague 2 avec les quatre autres (B81), il s'affiche dès que le tier s'ouvre.
+- **La marque du tier 4** : l'écusson et les gemmes de son cadre, dessiné le 24/11 (B81), passent sur la barre de PV (B102) ; elle s'affiche dès que le tier s'ouvre. Le cadre lui-même ne s'affiche plus (B101).
 - **Le soutien** : le Chaman soigne ou renforce un autre ennemi. **Viser un allié** (#13) se construit ici, avec lui, son premier ennemi (B46, B68).
 - **Les ennemis de tier 4**, proposés le 27/07 — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §5. Elle en compte cinq, quand le tier 1 en a neuf et les tiers 2 et 3 sept :
 
@@ -22,7 +22,7 @@
 ## Prérequis — avant l'ouverture
 
 1. **La liste des ennemis**, confirmée, réduite ou complétée par le propriétaire.
-2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 4 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. Aucun n'existe. **Le cadre du tier 4** est produit depuis le 24/11 (B81, `art_src/cadres/tier_4.aseprite`) : les sprites se valident dessus.
+2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 4 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. Aucun n'existe. Les sprites se valident dans l'arc, sur les décors de leur lieu (B97) ; l'écusson et les gemmes du tier 4 sont dans `art_src/cadres/tier_4.aseprite` (B81, B102).
 3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient :
    - **les familles** (B2) : les Élémentaires sont-ils les formes hautes des slimes du tier 1, qui posent les mêmes charges, ou une famille à part ; le Chaman est-il de la famille de l'Orc ;
    - **le soutien à l'écran** : quel allié le Chaman vise, et comment le joueur le lit avant qu'il agisse ;

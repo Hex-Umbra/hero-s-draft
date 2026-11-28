@@ -30,7 +30,7 @@
    - **la durée d'un statut posé sur le héros pendant la phase ennemie** : aujourd'hui, une Faiblesse d'un tour expirerait avant d'avoir réduit une seule attaque (voir « Pièges ») — la règle se fixe avant les valeurs ;
    - les valeurs des ennemis, et la Faiblesse du Squelette ;
    - le perce-armure : ignorer l'armure, la détruire, ou les deux ;
-   - ce que le joueur lit d'une invocation et d'une aura (pastille, languette, fiche) ;
+   - ce que le joueur lit d'une invocation et d'une aura (pastille, icône, fiche) ;
    - **le choix d'intention et la lisibilité** : le panneau annonce l'intention un tour avant (vague 1) — une intention tirée au hasard reste-t-elle annoncée, et une intention sous condition dit-elle sa condition ;
    - le « +1 » de B6, si une intention du tier 2 a trois effets (B56).
 
@@ -44,7 +44,7 @@ Celle de l'orchestration §3.1, sur la vague 4 : fusionnée, `v0.6.4` posé sur 
 
 ## À lire
 
-Le format des intentions et la résolution symétrique tels que la vague 3 les a livrés (sa spec, son ADR) ; `lib/game/systems/encounter_system.dart` et la demi-place de la vague 4 ; `lib/game/systems/layout_system.dart` (le placement de la vague 2) ; `lib/game/controllers/combat_controller.dart` (la liste des ennemis d'un combat, la victoire) et `TurnPhaseManager` (l'ordre des actions ennemies) ; `lib/game/services/damage_pipeline.dart` et la rune `assets/data/forge_upgrades/piercing.json` (le perce-armure du héros) ; la récompense d'un combat (`RewardController`) ; ADR-122 (un combat fini ne rouvre aucun tour) ; le cadrage §1.3 et §2.
+Le format des intentions et la résolution symétrique tels que la vague 3 les a livrés (sa spec, son ADR) ; `lib/game/systems/encounter_system.dart` et la demi-place de la vague 4 ; `lib/game/systems/layout_system.dart` (l'arc de la mise en scène, B104) ; `lib/game/controllers/combat_controller.dart` (la liste des ennemis d'un combat, la victoire) et `TurnPhaseManager` (l'ordre des actions ennemies) ; `lib/game/services/damage_pipeline.dart` et la rune `assets/data/forge_upgrades/piercing.json` (le perce-armure du héros) ; la récompense d'un combat (`RewardController`) ; ADR-122 (un combat fini ne rouvre aucun tour) ; le cadrage §1.3 et §2.
 
 ## La spec doit fixer
 
@@ -77,7 +77,7 @@ Les questions P ont leur réponse dans les prérequis. Le reste est de classe T.
 
 ## Ne pas absorber
 
-Les phases (vague 6), viser un allié et le soutien (le Chaman, vague 8), aucune reprise des cadres ni des fonds (vague 2), P-14, P-44 lot 2 ; aucun ennemi hors de la table ; aucun équilibrage des ennemis des vagues précédentes ; ni la refonte de la difficulté (B64).
+Les phases (vague 6), viser un allié et le soutien (le Chaman, vague 8), aucune reprise de la mise en scène (vague 3), P-14, P-44 lot 2 ; aucun ennemi hors de la table ; aucun équilibrage des ennemis des vagues précédentes ; ni la refonte de la difficulté (B64).
 
 ## Tâche à risque
 
