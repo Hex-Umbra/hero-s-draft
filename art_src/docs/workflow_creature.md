@@ -1,12 +1,12 @@
 # Produire une créature ou un personnage en pixel art
 
-**État au 12/11/2026.** La méthode est encore en itération. Les commandes exactes et les prérequis sont dans le [README des outils](../tools/README.md), avec les règles communes à toutes les images. Un cas complet, de la première idée au sprite, est raconté dans [les exemples](exemples/).
+**État au 27/11/2026.** La méthode est encore en itération. **Depuis le 27/11/2026, la créature se met sur la grille fine ×1** (étapes 5 à 9) : l'ancienne chaîne, en 128 × 192, est décrite à part, en fin de document. Les commandes exactes et les prérequis sont dans le [README des outils](../tools/README.md), avec les règles communes à toutes les images. Un cas complet, de la première idée au sprite, est raconté dans [les exemples](exemples/).
 
 **Ce workflow se lance par la commande `/workflow-creature`.** Le [skill](../../.claude/skills/workflow-creature/SKILL.md) le conduit étape par étape : il dit où s'arrêter, ce qu'on montre au propriétaire, et qui décide. Ce document, lui, dit comment faire.
 
 ## Le principe
 
-**La créature est un sprite à part, sur fond transparent.** Le jeu la greffe sur un fond de fenêtre, choisi selon le biome (voir [le workflow des fonds de fenêtre](workflow_fond.md)). Une créature ne se dessine donc qu'une fois, puis apparaît dans tous les décors.
+**La créature est un sprite à part, sur fond transparent.** Le jeu la pose sur son décor : directement sur le décor de combat, si le [plateau sans cadre](../../docs/possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_etude_plateau_sans_cadre_Opus5.md) est retenu, ou dans un fond de fenêtre ([workflow des fonds](workflow_fond.md)) tant que le jeu garde ses cadres. Une créature ne se dessine donc qu'une fois, puis apparaît dans tous les décors.
 
 **Tout part d'un brief, établi avec le propriétaire avant toute génération** (étape 1). On sait dès le premier tour quelle créature le générateur doit dessiner, dans quelle pose et avec quel équipement : c'est ce qui réduit le nombre de tours et de générations.
 
@@ -15,13 +15,15 @@
 - la matière, une pose qui menace et de petits accessoires au tier 3, le palier du milieu ;
 - une tenue riche, une pose spectaculaire et une aura pour un tier haut.
 
-La taille de la créature dans l'image se choisit pour sa lisibilité, créature par créature.
+La taille de la créature à l'écran se choisit pour sa lisibilité, créature par créature.
 
 **Le cadrage est commun à toutes les créatures :**
-- **La résolution :** toujours 128 × 192, générée à 1024 × 1536 (8 fois plus grande, pour la grille du LoRA). Le tier ne change pas la résolution.
-- **La ligne de sol :** les pieds, ou le bas de la tenue, tombent sur la ligne y = 183. Ainsi, n'importe quelle créature tient sur n'importe quel fond.
-- **L'ombre :** toute créature a son ombre au sol, dans son propre calque, Ombre, tout en bas (décision du propriétaire du 13/11/2026). C'est celle que le générateur a peinte, ou, s'il n'en a pas peint, une bande sombre posée par le code (étape 6). Le calque se masque d'un clic : le jeu peut charger le sprite avec ou sans son ombre, selon le fond.
-- **Le liseré :** toutes les créatures portent un liseré de lumière d'un pixel, dans son propre calque. Il se pose en dernier, une fois le design validé, jamais dès le départ (étape 8).
+- **La densité :** un pixel du sprite vaut un pixel d'écran en 1080p, pour toutes les créatures (la grille fine, décision du propriétaire du 27/11/2026). La figure se génère à 1024 × 1536, puis se réduit à la hauteur voulue (étape 6). Le tier ne change pas la densité.
+- **La taille est libre :** le canevas suit la créature, et sa hauteur se choisit au brief, puis se juge dans l'arc (étape 7).
+- **La ligne de sol :** les pieds, ou le bas de la tenue, tombent à 12 pixels du bas du canevas, et le centre au milieu de sa largeur. Ainsi, n'importe quelle créature tient sur n'importe quel décor.
+- **L'ombre :** toute créature a son ombre au sol, dans son propre calque, Ombre, tout en bas (décision du propriétaire du 13/11/2026). Sur la grille fine, c'est une ellipse posée par le code (étape 6) : le masque retire le plus souvent l'ombre peinte. Le calque se masque d'un clic : le jeu peut charger le sprite avec ou sans son ombre, selon le fond.
+- **Une créature n'est jamais transparente** (décision du propriétaire du 26/11/2026, sur le Slime) : rien du décor ne se voit à travers elle. Greffée sur n'importe quel fond, elle ne peut pas montrer le sien : le générateur peindrait son propre fond dans la matière, et le détourage le prendrait pour du fond. Une gelée, un spectre ou du verre se rendent opaques, et leur brillance passe par des reflets clairs.
+- **Pas de liseré :** le propriétaire a abandonné le liseré de lumière le 25/11/2026, sur le Gobelin. Ce gris clair d'un pixel cernait la créature comme un détourage raté. Le calque a été retiré du Gobelin, du Squelette et de la Faucheuse, dont les versions avec liseré sont aux archives, et l'outil `creature_lisere.py` a été retiré. Une silhouette qui se perd dans son fond se règle par le design, avant la validation de l'étape 7.
 
 ## Les étapes
 
@@ -53,7 +55,12 @@ Avant tout guide et toute génération, l'agent et le propriétaire fixent la cr
 | Est-elle humanoïde ? | Si oui, la pose se trace en OpenPose. Sinon, on explore d'abord sans guide (étape 3) |
 | Une autre orientation que de face ? | Le guide et les mots du prompt. La vue de face est la préférence par défaut : la plus pratique et la plus logique pour le jeu |
 | Quel geste ? Que fait chaque main ? | La place des poignets et de l'équipement dans le guide |
-| Quelle taille dans le cadre, en part de la hauteur ? | La taille du guide. Elle oriente celle de la créature sans la tenir : le générateur déborde souvent de son guide |
+| Quelle hauteur à l'écran, en pixels de 1080p ? | La hauteur de la mise sur la grille (étape 6), jugée ensuite dans l'arc (étape 7) ; avec un guide, sa taille. Repères : le Slime fait 136, le Gobelin 262, le Kobold 306, le héros 268 |
+
+**La morphologie se fixe au brief, sauf pour une créature que son nom décrit à lui seul** (décision du propriétaire du 25/11/2026, sur le Gobelin, qui revient sur celle du matin même). Un squelette ou une faucheuse ressemblent toujours à ce qu'ils sont : le nom suffit, et la carrure peut se laisser au générateur. Un gobelin, au contraire, n'a pas de forme arrêtée pour le modèle : sans traits écrits, il le remplit avec ce que suggère le reste du prompt, et dix tours du Gobelin sont sortis en goules et en zombies. Pour une telle créature, le bloc 2 demande la carrure et les traits du visage, et le prompt les porte dès le premier tour :
+- **le sujet en tête et pondéré,** avec ses traits juste derrière, comme le Rat (`(huge rat walking on all four legs:1.4)`) : le sujet ne pèse jamais moins que le vocabulaire du tier ou qu'un objet ;
+- **un tour d'étalonnage d'abord :** la créature seule, sans guide, sans équipement ni geste, jusqu'à ce qu'une image soit la bonne créature. L'équipement vient ensuite, un élément à la fois. **Il précède le guide, même pour un humanoïde** (décision du propriétaire du 27/11/2026, sur le Kobold, à la suite du Gobelin livré, sorti en génération libre sous Z-Image) : le guide OpenPose ne se trace que si la pose voulue ne sort pas ;
+- **une palette qui va à la créature :** les ombres bleu nuit du Squelette vont à des os ; sur une peau vivante, elles donnent un cadavre. Une couleur vive répétée (le vert du poison, trois fois) déteint sur la peau et le fond.
 
 **Pour une créature non humanoïde,** le bloc 2 n'a pas encore de règle générale. Voici ce que le Rat géant a fixé (décisions du propriétaire du 13/11/2026), à reprendre comme précédent :
 - **L'orientation.** Un quadrupède vu de profil remplit mal un cadre en hauteur. Le Rat est vu en plongée et avance presque de face vers le joueur. Le corps se raccourcit derrière la tête, et la silhouette tient dans le cadre. Le propriétaire avait dit « trois quarts » : on lui fait confirmer ce qu'il veut sur sa référence, parce que « three-quarter view » tourne nettement le corps.
@@ -99,10 +106,9 @@ Le prompt, les exclusions, le script de guide et ses réglages.
 
 ## Après la génération
 - Les corrections d'anatomie (étape 4) : ce qui a été retiré, et comment.
-- La réduction, s'il y en a eu une : le facteur et l'ancre.
-- Le détourage (étape 5) : `--pieds` ou `--dy`, et `--ombre-peinte`.
-- Les calques (étape 6) : la recette, `<nom>_calques.json`, avec les mots retenus et ceux qui n'ont rien donné.
-- Le liseré (étape 8) : le calque de la tenue.
+- Le masque (étape 5) : ce qui a été effacé de la figure avant lui.
+- La grille fine (étape 6) : la hauteur, `--couleurs` et `--pieds` s'ils ne sont pas ceux par défaut, et la commande entière.
+- Les calques (étape 8), s'il y en a : la recette, `<nom>_calques.json`, avec les mots retenus et ceux qui n'ont rien donné.
 ```
 
 **La dernière section sert à refaire le sprite sans rien deviner.** Sans elle, les réglages choisis après la génération ne sont écrits nulle part : le Squelette a été réduit à 70 % autour d'une ancre que seul un fichier de travail retenait.
@@ -157,6 +163,14 @@ L'agent annonce le nombre avant chaque tour, montre toutes les images, et le pro
 
 La fin d'effet de la pose est fixée dans `comfy_gen.py`, elle aussi ; celle des contours se règle par `--edges-fin`. À une force de 0.4, les contours gardent la place d'un objet mais pas sa forme : l'écu du Squelette n'était pas rond. **Ces réglages sont provisoires.** Une session dédiée doit les affiner, pour que la base de chaque génération reste la même et que seuls la créature et ses détails changent.
 
+**Un essai, le 26/11/2026 : d'autres générateurs.** `comfy_gen.py --modele` en choisit trois : `sdxl` (le défaut), `illustrious` (un autre checkpoint SDXL, avec le même LoRA et le même ControlNet) et `zimage` (Z-Image Turbo : 8 pas à CFG 1, son propre ControlNet Union, pas de retouche, et le négatif ne joue pas). `--lora-z` donne à Z-Image un LoRA fait pour lui. Le banc d'essai : le prompt et les exclusions du tour É5 du Gobelin, en génération libre, sur ses six graines.
+- **Z-Image Turbo suit le prompt bien mieux que SDXL :** une seule dague courte tenue basse, l'autre main en poing, le pagne déchiré, la ceinture d'os et ses fioles, que SDXL n'a jamais sorties ; ni cornes ni seconde tête. Seul, il dessine un gobelin cartoon, à la peau vert clair. Les six graines se ressemblent beaucoup : changer de graine explore peu.
+- **Avec un LoRA pixel art, il devient plus sombre et plus terne,** à la peau olive. Elusarca (`elusarca-pixel-art.safetensors`, sans mot déclencheur, « pixel art » dans le prompt) est le plus proche du dark fantasy ; tarn59 (`pixel_art_style_z_image_turbo.safetensors`, déclenché par « Pixel art style. ») reste plus cartoon. Tous deux à 0.8.
+- **Z-Image ne peint pas de grille :** aucune taille de pixel, de 4 à 16, ne ressort, avec ou sans LoRA (netteté entre 1 et 8). C'est ce qui a mené à la grille fine (étape 6) : la figure se réduit par moyenne, sans grille à lire.
+- **Illustrious peint la grille la plus nette** (22 à 57), mais il tire le gobelin vers l'anime : silhouettes d'elfe, peau citron, ni ceinture d'os ni fioles, trois graines sur six inutilisables. Il est entraîné sur des tags : un prompt en tags n'a pas été essayé.
+
+**Le propriétaire poursuit avec Z-Image et elusarca** (décision du 26/11/2026), **et en fait la recette de toutes les créatures** (décision du 27/11/2026, sur les essais du [plateau sans cadre](../../docs/possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_ennemis_sans_fond_ni_cadre_Opus5.html)) : `--libre --creature --modele zimage --lora-z elusarca-pixel-art.safetensors --lora 0.8`. Sans le LoRA, le Gobelin sort en dessin vectoriel mignon, et le Kobold en aplats grossiers. Le réglage par défaut de `comfy_gen.py` reste SDXL : la recette se donne à chaque commande.
+
 **Un premier essai, le 12/11/2026 : la taille de la toile.** Six graines du Squelette, à 1024 × 1536 puis à 832 × 1248, avec le même prompt et le même guide. Aucune des douze images n'a de membre en trop. Le bâton et l'écu au bras sortent sur trois images à la grande taille, et sur deux à la petite ; le fond est uni sur trois, puis sur quatre. La petite taille prend 48 secondes au lieu de 72. Sur cet échantillon, rien ne justifie de changer de taille.
 
 **Le gabarit du prompt**, à compléter dans cet ordre :
@@ -167,7 +181,7 @@ La fin d'effet de la pose est fixée dans `comfy_gen.py`, elle aussi ; celle des
 
 > halloween, cute, scenery, landscape, ground details, parchment, paper texture, grunge, textured background, vignette, gradient background, stains
 
-- « grim, menacing » éloigne le résultat du monstre de fête foraine.
+- « grim, menacing » éloigne le résultat du monstre de fête foraine. **Une créature inoffensive par son brief s'en passe** (décision du propriétaire du 26/11/2026, sur le Slime, un blob sans geste) : on retire « grim, menacing », mais on garde « dark fantasy », pour rester dans le monde du jeu, et l'exclusion « cute », contre le chibi.
 - Les exclusions « halloween, cute » retirent le ton enfantin.
 - Les exclusions de texture gardent le fond uni, dont dépend le détourage.
 - **`comfy_gen.py` ajoute les siennes tout seul,** devant celles-ci : le flou, le rendu 3D, la photo, le texte, les cadres, et « duplicate, multiple figures, cropped, cut off » pour une créature. On ne les répète pas dans `--exclure`.
@@ -204,7 +218,19 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Plusieurs prompts sur sa graine,** chacun changeant une chose : six bâtons et écus de styles différents, pour le Squelette. `comfy_gen.py` nomme ses images par préfixe, graine et denoise : `--nom` donne à chaque prompt son propre nom d'image, sinon elles s'écrasent.
 - **L'img2img :** l'image retenue devient l'image de départ. On la copie en `<préfixe>_base.png`, à côté des guides de pose et de contours, puis on génère avec `--creature --guide base`, un denoise de 0.6 à 0.7 et des graines neuves. La composition reste, les détails changent.
 
-**Sans guide, pour un brief ouvert ou une créature non humanoïde.** On commence par explorer en génération libre (`--libre --creature` : 1024 × 1536, avec le LoRA à 0.8), avec le même gabarit et le même nombre d'images par tour. On part général, le type de créature et le ton, puis on précise à chaque tour ce qu'on a aimé. Pour une créature humanoïde, on trace le guide dès que le design est trouvé (étape 2), puis on continue sous le guide. Pour une créature non humanoïde, on trace son guide en contours dès que la pose voulue ne sort pas, ou dès qu'une référence la fixe (étape 2) : la génération libre trouve l'espèce et les couleurs, rarement la posture.
+**Sans guide, pour un brief ouvert ou une créature non humanoïde.** On commence par explorer en génération libre (`--libre --creature` : 1024 × 1536, avec le LoRA à 0.8), avec le même gabarit et le même nombre d'images par tour. On part général, le type de créature et le ton, puis on précise à chaque tour ce qu'on a aimé. Pour une créature humanoïde aussi, le guide ne se trace que si la pose voulue ne sort pas (étape 1) : le Gobelin et le Kobold sont sortis sans guide, sous Z-Image. Pour une créature non humanoïde, on trace son guide en contours dès que la pose voulue ne sort pas, ou dès qu'une référence la fixe (étape 2) : la génération libre trouve l'espèce et les couleurs, rarement la posture.
+
+**L'équipement, ce que le Gobelin a appris** (25/11/2026) :
+- **Un objet tenu se lie au sujet, dans la même parenthèse pondérée :** `(small feral goblin holding a short steel dagger:1.4)`. Posée à part, en fin de prompt, la dague n'est venue sur aucune des trente images du premier essai ; liée au sujet, elle vient sur les six.
+- **Un mot d'archétype apporte son costume.** « goblin rogue » donne la dague, mais aussi la tunique, le baudrier et les bottes du voleur ; les exclure ne fait que les réduire. « feral goblin » garde la dague et rend le torse nu et le pagne. On choisit le mot d'archétype pour ce qu'il habille, pas seulement pour ce qu'il tient.
+- **Le générateur rend une lame plus longue que demandé** (« short dagger » sort en épée courte) : on la raccourcit ensuite par le code.
+- **Une retouche de zone qui est surtout du fond efface ce qui est fin :** l'avant-bras qui devait tenir la dague, la pointe d'une lame. Le générateur y remet du fond. Les petits détails (un poison sur une pointe, une goutte, une ébréchure, une corne à retirer) se posent par le code, sur une copie, et ne repassent pas par une retouche, même légère : à 0.4, elle les défait encore.
+- **Une figure de face se retourne en miroir** pour mettre l'arme dans la main que veut le brief : rien d'autre ne change.
+
+**La variation sur une graine, ce que le Kobold a appris** (27/11/2026) :
+- **Sous Z-Image, une graine garde sa créature d'un prompt à l'autre.** Retenue en génération libre, la graine 743595 a gardé la même tête, le même ventre, le même pagne et la même queue sur trois tours où l'on a changé la pose, puis la lance, puis les ailes : trois prompts par tour, sur cette seule graine (`--seed 743595 --nom <préfixe>_v1`…).
+- **Le prompt suit chaque décision du propriétaire, dès qu'elle est prise.** Le propriétaire avait gardé les ailes que la graine lui donnait, mais le prompt disait encore « no wings » : la graine l'ignorait tant que la composition ne bougeait pas, puis l'a suivi dès que la lance l'a changée, et les ailes sont parties sur les trois images. Un trait gardé s'écrit en positif (« bat-like wings »), et ce qui le nie sort du prompt et des exclusions.
+- **« short » ne pèse pas plus sur une lance que sur une dague :** « a short wooden spear » sort plus haute que le kobold.
 
 ### 4. Vérifier l'anatomie, et corriger
 
@@ -220,13 +246,67 @@ On corrige sur l'image source, en gardant toujours l'originale à côté (`<nom>
 
 Après chaque correction, on revérifie l'anatomie sur l'image entière.
 
-### 5. Détourer et poser dans le cadre
+### 5. Détourer par le masque
+
+`python comfy_masque.py <nom>_figure.png <nom>_masque.png` demande à ComfyUI le masque de la créature (BiRefNet), blanc sur la créature. Le masque se range avec la créature : il sert à rejouer l'étape 6.
+
+- **Une figure de Z-Image n'a pas de grille peinte :** le détourage par cases de 8 pixels (`creature_detour.py`) ne s'y applique pas.
+- **Le masque retire le plus souvent l'ombre peinte au sol.** Ce qui en reste, collé aux pieds, s'efface de la figure avant le masque, comme pour l'ancienne chaîne ; l'ombre du sprite est posée par le code (étape 6).
+- **Un halo,** un grand disque clair derrière la créature, n'est pas retiré : on change de graine.
+
+**À contrôler :** le masque, posé sur la figure. Aucune tache du fond ne doit y rester, et aucune partie fine ne doit manquer (doigts, arme, lambeaux).
+
+### 6. Mettre sur la grille fine
+
+`python creature_grille.py <nom>_figure.png <nom>_masque.png <nom>.aseprite --hauteur H`
+
+**La grille fine** (décision du propriétaire du 27/11/2026, sur les maquettes du [plateau sans cadre](../../docs/possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_etude_plateau_sans_cadre_Opus5.md)) : **un pixel du sprite vaut un pixel d'écran en 1080p.** La figure est rognée sur son masque, puis réduite à `H` pixels de haut :
+- **chaque pixel prend la moyenne des pixels de la créature qu'il couvre,** sans le fond : le fond ne déteint pas sur le bord ;
+- **l'alpha est tranché à 128 :** un pixel couvert à moitié par la créature en fait partie ;
+- **la palette est la palette propre de la créature, à 24 couleurs** (`--couleurs`) : la médiane, puis les accents gardés, comme dans l'ancienne chaîne, mais sans la fusion à 12. Chaque pixel prend la plus proche en Lab, sans trame.
+
+**Aucun nettoyage, aucune passe de netteté** (décision du propriétaire du 27/11/2026). À un pixel d'écran, un pixel isolé se lit comme une texture, pas comme une saleté. C'est la palette à 12 couleurs et le nettoyage, plus que la grille, qui appauvrissaient les sprites de l'ancienne chaîne : à hauteur égale, la grille fine leur donne quatre fois plus de pixels et deux fois plus de couleurs (le Gobelin passe de 6 851 à 27 036 pixels).
+
+**La taille est libre, la densité unique.** `H` est la hauteur de la créature à l'écran, en pixels de 1080p, choisie au brief et jugée à l'étape 7 : un Slime de 136, un Gobelin de 262. Changer la taille ne demande que de rejouer cette commande.
+
+**Le sprite a deux calques :** Ombre, une ellipse aplatie de la couleur la plus sombre de la palette, un peu plus large que l'appui, sous les pieds ; puis Créature. **Le sol est à 12 pixels du bas du canevas,** et le centre au milieu de sa largeur : c'est ainsi que le jeu pose la créature. Les pieds sont la rangée la plus basse de la silhouette ; `--pieds R` les donne quand une arme ou une queue descend plus bas qu'eux. `--sans-ombre` laisse le calque vide, pour une créature qui ne touche pas le sol.
+
+L'outil affiche la taille du sprite, ses couleurs et le nombre de pixels en trait d'un pixel de large : un trait fin (la hampe d'une lance) peut se perdre à cette densité.
+
+### 7. Contrôler dans l'arc, puis faire valider le design et la taille
+
+`python creature_arc.py .work/<nom>_arc <place>=<nom>.aseprite [<place>=<voisin>.aseprite ...] --heros <héros détouré.png>`
+
+La créature est posée **dans l'arc du plateau retenu sur maquette**, à un pixel d'écran par pixel d'art, sur les trois décors de combat (forêt, donjon, cimetière), avec ses voisines et le héros. `<place>` va de 0 à 4, de gauche à droite : 2 est le centre, le plus loin. L'outil écrit un écran entier par décor, puis une planche des gros plans, chaque créature agrandie deux fois sur chaque décor. Il dit aussi la place qui reste entre la tête et la barre du haut, une fois la barre de PV posée (B93).
+
+Trois questions :
+- La silhouette se lit-elle au repos, sur chaque décor ?
+- Les traits fins tiennent-ils ?
+- La taille est-elle juste, face au héros et à ses voisines ?
+
+**Une taille refusée se rejoue à l'étape 6,** avec une autre hauteur, puis ce contrôle : rien d'autre n'est à refaire. **Le propriétaire tranche ; c'est la validation du design.**
+
+### 8. Les calques, en option
+
+Après la validation du design et de la taille, et seulement si la source éditable est voulue (décision du propriétaire du 27/11/2026) : les calques par mots de l'ancienne étape 6, `<nom>_calques.json`. **L'outil des calques ne lit pas encore la grille fine :** `creature_mots_layers.py` travaille en cases de 8 pixels (`CELL`, `REACH`, les seuils de taches). Il s'adaptera quand un sprite en demandera.
+
+### 9. Retoucher dans Aseprite
+
+On reprend à la main ce que la grille a perdu. Une retouche porte sur quatre fois plus de pixels que dans l'ancienne chaîne : c'est de la peinture fine.
+
+## L'ancienne chaîne : 128 × 192, jusqu'au 27/11/2026
+
+**Elle est remplacée par les étapes 5 à 9 ci-dessus** (décision du propriétaire du 27/11/2026). Elle reste décrite ici parce que les sprites livrés avant cette date en sortent (le Squelette, la Faucheuse, et les versions 128 × 192 du Gobelin, du Slime et du Kobold, aux archives), et parce que ses calques par mots (ancienne étape 6) sont ceux de la nouvelle étape 8, une fois l'outil adapté. Le canevas y était fixe, 128 × 192, généré huit fois plus grand ; la palette fondue à 12 couleurs, nettoyée, puis retouchée case par case ; le contrôle se faisait dans le cadre du tier, sur les fonds de fenêtre.
+
+### Ancienne étape 5 — Détourer et poser dans le cadre
 
 `python creature_detour.py <figure.png> <préfixe>`. La créature est détourée seule : aucun fond n'entre dans son sprite.
 - **Le détourage se fait case par case**, sur les cases de 8 pixels du LoRA. Chaque case est comparée au fond local, mesuré autour d'elle.
 - **Les petits trous fermés sont bouchés.** Un grand espace fermé par la créature reste du fond, comme l'intérieur d'une anse ou l'espace entre un bras et le corps.
+- **Une case dont le cœur a pour couleur dominante le fond reste du fond** (décision du propriétaire du 26/11/2026), même si la moitié de ses pixels s'en écarte, et même au milieu d'un petit trou à boucher. Un trou d'une ou deux cases se bouche toujours : un grain clair peint sur la jambe du Gobelin y laissait un trou transparent. Ce sont les fentes étroites, d'une case, entre un bras et le torse, et le bord des contours sombres : l'étape 6 les lisait dans le gris du fond, en bandes grises le long du corps. Le fond se compare à celui de la case, mesuré autour d'elle, et à celui de toute l'image : près de la créature, le fond mesuré se teinte de ses couleurs. Sur le Gobelin de Z-Image (elusarca 44909), 87 cases sortent de la silhouette, et la forêt se voit entre le bras et le torse. Sur les figures déjà livrées, qui ne sont pas refaites, la règle en retirerait 24 au Gobelin, 47 à la Faucheuse et 102 au Squelette : le long du bâton, entre les côtes, au bord de la robe, et quelques cases claires au bord de son ombre peinte.
 - **Les pieds vont sur la ligne de sol**, par cases entières. Sans ombre peinte, l'outil prend le bas de la silhouette pour les pieds et la place tout seul.
 - **`--ombre-peinte`** sert quand le générateur a peint l'ombre au sol avec la créature : le bas de la silhouette est alors l'ombre, pas les pieds. L'outil affiche la largeur des dernières rangées. On y lit la rangée des pieds, là où la silhouette s'élargit en ombre, et on relance avec `--pieds R`. La Faucheuse : `--ombre-peinte --pieds 185`.
+- **Une ombre peinte qui remonte au-dessus de la ligne de sol,** autour des pieds, s'efface de la figure avant le détourage (décision du propriétaire du 25/11/2026, sur le Gobelin). Sinon, le mot du corps la prend aux calques : celle du Gobelin restait presque toute au Corps, l'Ombre n'en gardant que la frange sous le sol. Son gris sans teinte, plus sombre que le fond et plus clair que les contours, redevient le fond de sa rangée ; on détoure ensuite sans `--ombre-peinte`, et le code pose sa propre bande d'ombre (étape 6).
 - **`--masque <masque.png>`** remplace le détourage par le code par le masque de `comfy_masque.py`, pour un fond taché (étape 3). Ce masque retire l'ombre peinte, mais en laisse des restes collés à la créature : **`--miettes`** les retire, en reconnaissant le ton du fond, assombri (27 cases sur le Rat géant).
 - **Une figure générée sur une toile plus petite que le cadre** est posée telle quelle, sans redimensionnement, centrée et les pieds au sol.
 
@@ -236,18 +316,47 @@ Trois fichiers sortent : la figure cadrée (`<préfixe>_cadree.png`), sa silhoue
 
 **À contrôler :** `<préfixe>_detouree.png`. Il ne doit rester aucune tache du fond uni, et aucune partie fine ne doit manquer (doigts, arme, lambeaux).
 
-### 6. Ramener sur la grille et séparer en calques
+### Ancienne étape 6 — Ramener sur la grille et séparer en calques
 
 `python creature_mots_layers.py <préfixe> <nom>.aseprite --recette <nom>_calques.json --apercu <fond.aseprite> <nom>_<biome>.aseprite`. On obtient :
-- **le sprite seul**, sur fond transparent : c'est le livrable. Il entre dans le jeu par `python export_jeu.py ../sprites/<famille>/tier_<n>/<nom>.aseprite ../../assets/data/enemies/<id>/sprite.png --taille 128x192`, calques Ombre et Liseré visibles ;
+- **le sprite seul**, sur fond transparent : c'est le livrable. Il entre dans le jeu par `python export_jeu.py ../sprites/<famille>/tier_<n>/<nom>.aseprite ../../assets/data/enemies/<id>/sprite.png --taille 128x192`, ses calques visibles aplatis (le liseré est abandonné depuis le 25/11/2026) ;
 - **un aperçu**, la créature posée sur un fond de fenêtre de son biome, pour la retoucher en situation. Tant qu'un biome n'a pas ses fonds, on prend ceux de la forêt ;
 - **la planche des calques** (`<préfixe>_calques.png`), chaque calque seul sur un fond vif.
 
-**La grille se lit sur la créature elle-même.** L'outil affiche sa netteté, et s'arrête sous 3. Les calques suivent la règle commune : chaque calque est un objet complet, complété sous ceux qui le couvrent.
+**Les pixels isolés proches de leurs voisines sont repris** (décision du propriétaire du 26/11/2026), avec la palette propre. Un pixel qu'aucune voisine directe ne partage prend la couleur la plus fréquente de ses huit voisines de la créature, si elle en a au moins trois et qu'elle lui est proche, à moins de 22 en Lab. Deux passages. Un détail franc reste : un œil, un reflet, une tache claire peinte par le générateur. Sur le Gobelin de Z-Image, avec la règle de l'étape 5, les pixels isolés passent de 15 % à 6 % de la créature. **Les points clairs sont retirés** (décision du propriétaire du 26/11/2026) : une tache d'une couleur, de 2 cases au plus, plus claire de 15 que toutes ses voisines, prend la couleur la plus fréquente autour d'elle. Ce sont les petits reflets que Z-Image sème sur une peau, que la reprise des pixels isolés gardait, trop contrastés. Un croc, plus grand, reste. Sur le Gobelin de Z-Image, à 12 couleurs : 33 points retirés, et les pixels isolés passent de 6 % à 3 %. Les deux jaunes des yeux se fondent en un, et la gemme garde un seul sarcelle.
+
+**Les petites taches se fondent dans la surface qui les entoure** (décision du propriétaire du 26/11/2026, sur six zones qu'il a entourées sur le Gobelin de Z-Image). Une tache d'une couleur, entourée pour 60 % au moins par une seule autre, prend celle-ci : une nuance (moins de 20 en Lab) jusqu'à 16 cases, un reflet qui raye la peau ; une tache contrastée jusqu'à 3 cases, un point sombre ou un grain gris. Le générateur sème ces grains sur une peau, et à la taille du sprite ils ne dessinent rien. Ce que la règle épargne :
+- **les accents**, les couleurs à plus de 25 de toutes les autres (les yeux, les crocs) : une tache ne s'y fond pas, et ils ne se fondent pas, sauf une case seule de leur couleur, comme un grain d'acier sur la peau ;
+- **le contour :** un trait au bord de la silhouette, plus sombre de 10 que ce qui l'entoure.
+
+Sur le Gobelin : 91 taches fondues ; la main, le poing, la jambe et le coude entourés sont nets. **Deux zones restent pour la retouche à la main :**
+- **le reflet du ventre**, une raie claire de 21 cases : il a la taille des deux reflets des arcades (23 et 31 cases), qui dessinent le visage, et une règle de taille ne les sépare pas ;
+- **la paupière droite**, où deux sombres de même clarté, le brun (68, 51, 35) et l'olive (58, 57, 10), alternent dans le même trait : aucune des deux n'entoure l'autre. À 11 couleurs, ce sont les deux bruns qui se fondent, pas ces deux-là.
+
+Le propriétaire les a fait retoucher case par case, sur une copie (26/11/2026) : la raie du ventre reprend la peau, et la paupière tout entière le brun, avec la case brune seule du haut de l'iris rendue au jaune. 26 cases. C'est l'origine de la passe de netteté, en fin d'étape.
+
+**La grille se lit sur la créature elle-même.** L'outil affiche sa netteté, et s'arrête sous 3. **Une image de Z-Image se lit en grille fixe** (`--grille-fixe`, décision du propriétaire du 26/11/2026) : Z-Image imite le pixel art sans le poser sur une grille, et l'outil découpe alors la figure cadrée en cases de 8 pixels, calées sur le cadre, sans chercher de grille peinte. L'option reste explicite : sans elle, une image SDXL dont la grille s'est perdue est toujours refusée. Essayé le 26/11/2026 sur la graine 44909 d'elusarca, avec la recette du Gobelin : les quatre calques se découpent, et l'aller-retour dans Aseprite est identique. Les calques suivent la règle commune : chaque calque est un objet complet, complété sous ceux qui le couvrent.
+
+**Chaque créature a sa palette propre** (décision du propriétaire du 26/11/2026). L'outil la tire de l'image source : 24 couleurs principales, par la médiane des couleurs de ses cases, puis jusqu'à 8 accents pour les petites taches vives que la médiane écrase (les yeux), chacun pour une tache d'au moins 3 cases que les couleurs principales rendent à plus de 12 en Lab. **Puis la palette se réduit à 12 couleurs** (décision du propriétaire du 26/11/2026, `--couleurs` pour une autre valeur) : la médiane laisse des tons presque en double, quatre peaux moyennes à moins de 2 l'une de l'autre sur le Gobelin, qui ne font que du bruit. Les couleurs se fondent deux à deux, en moyenne pondérée par leurs cases, en commençant par la paire qui coûte le moins : son écart au carré, pesé par la taille des deux (méthode de Ward). Deux tons en double se fondent d'abord ; deux grandes surfaces distinctes restent séparées, même proches. Fondre simplement les deux plus proches avait mêlé les os de la ceinture à la peau, à 15 l'un de l'autre. Deux couleurs à plus de 25 ne se fondent jamais : un accent garde la sienne, et la palette peut dépasser 12. Chaque case prend la plus proche de ces couleurs, sans trame. Le `.aseprite` reste indexé, sur cette palette : elle se retouche couleur par couleur. L'aperçu ajoute à sa suite les couleurs du décor.
+
+**La cible : 4 couleurs de base, à 3 clartés chacune** (décision du propriétaire du 26/11/2026, sur le Slime, pour toutes les créatures à partir de lui). Une couleur de base qui n'a pas besoin de trois clartés en prend moins, et une créature qui n'a pas besoin de quatre couleurs de base en prend moins : la palette peut compter moins de 12 couleurs. **L'outil ne range pas encore la palette en 4 × 3 :** la fusion de Ward s'arrête à 12, sans former de familles. Sur l'essai du Gobelin de Z-Image, ses 12 couleurs se groupaient à peu près en 4 olives, 4 bruns, 2 gris, un sarcelle et le jaune des yeux. On regarde à l'étape 6 si la fusion tient la cible, et l'outil gagne un mode 4 × 3 seulement si elle ne la tient pas (choix du propriétaire, 26/11/2026).
+
+**Pourquoi pas Apollo :** il n'a ni olive ni vert-jaune terne. Sur le Gobelin de Z-Image (elusarca 44909), la peau olive à 112° de teinte partait vers ses verts à 126°, 134° et 145°. Le Gobelin devenait plus vif de 40 %, et 37 % de ses cases changeaient de teinte de plus de 35° ou de clarté de plus de 18 : un grain de trame sur la peau, des points brun-rouge, des oreilles beige rosé au lieu de brun olive. Avec sa palette propre (32 couleurs), l'écart moyen à la source tombe de 21 à 2,6, et sa vivacité reste celle de la source.
+
+**`--apollo` garde l'ancienne mise sur Apollo,** celle des créatures livrées avant le 26/11/2026 : elle les redonne à l'identique. Ce qui suit la décrit.
+
+**Avec `--apollo`, une couleur vive se range par sa teinte, sans changer de clarté.** Chaque case prend la couleur d'Apollo la plus proche. Pour une couleur vive, la teinte compte plus que la clarté : un ivoire dans l'ombre ne vire pas au gris bleuté. Le Gobelin a montré la limite de cette règle :
+- Apollo n'a pas d'olive. La peau olive est donc partie vers les deux crèmes les plus pâles de la palette, et son ombre est devenue plus claire que sa lumière.
+- Depuis le 25/11/2026, une couleur vive se compare à l'angle de sa teinte, et sa clarté ne peut s'écarter de plus de 15 sans compter en entier. Le code est dans `bg_import._distance`.
+- Rejouée sur la figure du Gobelin, la règle rend une peau dans les verts d'Apollo, de l'ombre au reflet.
+- Elle ne change presque rien ailleurs : 8 cases de la Faucheuse, l'ocre de la tenue et du bouclier du Squelette un ton plus sombre, et environ 3 % des cases des fonds de fenêtre de la forêt, dont les bruns tirent un peu plus vers le roux.
+- Les fichiers déjà livrés ne sont pas refaits.
+
+**La planche des calques se regarde aussi pour ses couleurs, pas seulement pour son découpage.** Une peau qui sort pâle se signale au propriétaire avant la validation du design : ensuite, c'est tout le corps qu'il faut reprendre.
 
 **Le premier calque est toujours l'ombre.** Le propriétaire l'a décidé le 13/11/2026, sur [maquettes](../../docs/presentations/2026-11-13_ombre_au_sol_creatures_maquettes.pptx) :
 - **peinte par le générateur,** sous la ligne de sol, elle est gardée telle quelle. Celle de la Faucheuse porte le bas de sa robe : la retirer couperait la robe sur une ligne droite ;
-- **sinon, le code en pose une :** une bande pleine, de la couleur la plus sombre d'Apollo, en ellipse aplatie sous ce qui repose au sol. L'arme ne compte pas : elle peut descendre plus bas que les pieds.
+- **sinon, le code en pose une :** une bande pleine, de la couleur la plus sombre de la palette, en ellipse aplatie sous ce qui repose au sol. L'arme ne compte pas : elle peut descendre plus bas que les pieds.
 
 L'outil refuse une recette qui ne livre pas ce calque.
 
@@ -266,7 +375,7 @@ L'outil refuse une recette qui ne livre pas ce calque.
 - **`sous_le_sol` :** les calques qui ont le droit de descendre sous la ligne de sol, comme une arme plantée. Tout le reste, sous la ligne de sol, est l'ombre peinte. Ces calques ne comptent pas non plus pour placer l'ombre du code.
 - **`passe_sous`,** facultatif : `{"Corps": ["Tête"]}`, pour un objet qui passe en entier sous un autre. Un calque n'est complété, par défaut, que sous ce qu'il encadre de près, à moins de 8 cases : assez pour une main sur un manche, pas pour le corps d'une bête sous sa tête.
 - **`ombre_sous`,** facultatif : `["Corps"]`, pour une créature vue de dessus, dont tout le corps touche le sol. Sans ombre peinte, le code pose alors l'ombre sous l'empreinte entière de ces calques, décalée de trois cases vers le bas, et non en bande sous les pieds.
-- **`miettes`,** facultatif : `{"Corps": "Tête"}`. Les morceaux détachés du premier calque vont au second : les moustaches du Rat géant, que « rat » désigne et pas « head ».
+- **`miettes`,** facultatif : `{"Corps": "Tête"}`. Les morceaux détachés du premier calque vont au second : les moustaches du Rat géant, que « rat » désigne et pas « head ». **Il ne sert pas quand un calque qui couvre coupe le premier en morceaux :** sur le Kobold, le Pagne coupe le Corps en deux, le buste et les jambes, et `{"Corps": "Ailes"}` a donné aux Ailes les jambes et la queue avec les quatre griffes visées. Ces cases restent alors à la passe de netteté ou à la retouche.
 
 **Les mots se cherchent sur une planche, avant d'écrire la recette :**
 
@@ -276,7 +385,8 @@ La planche montre ce que chaque mot isole, en quatre secondes par mot. Un mot ne
 - **« bones » ne rend que le crâne.** Les os s'obtiennent par « skeleton », réclamé après la tenue.
 - **« shadow » n'est pas fiable :** sur la Faucheuse, il désigne la lame de la faux. L'ombre se prend donc sous la ligne de sol, jamais par un mot.
 - **Un pluriel n'est pas un singulier :** sur la Faucheuse, « hand » rend une main et « hands » l'autre. On donne les deux.
-- **Un détail peut n'avoir aucun mot :** les chiffons des genoux du Squelette restent avec les os. C'est une retouche de l'étape 9.
+- **Un détail peut n'avoir aucun mot :** les chiffons des genoux du Squelette restent avec les os. C'est une retouche de l'étape 8.
+- **Une paire peut ne rendre qu'une moitié :** sur le Kobold, « wings », « wing », « bat wing » et « left wing » ne rendent qu'une aile, « right wing » l'autre ; « bat wings » et « dragon wings » rendent les deux. On essaie le nom de la paire avec son espèce.
 
 **Ce que fait l'outil des mots qu'on lui donne :**
 - **Une case qu'aucun mot ne réclame suit ses voisines.** L'outil affiche combien de cases les mots ont réclamées : 93 % pour le Squelette, 98 % pour la Faucheuse.
@@ -286,12 +396,38 @@ La planche montre ce que chaque mot isole, en quatre secondes par mot. Un mot ne
 **Pourquoi les mots,** depuis le 13/11/2026. La recette d'avant triait les cases par leur couleur et leur forme, avec des seuils réglés pour chaque créature. Sur les deux créatures existantes, les mots rendent des objets entiers là où elle rendait des pointillés : les os du Squelette passent de 482 cases éparses à 933 d'un seul tenant. Le propriétaire a jugé ce découpage bien meilleur.
 
 **Sans ComfyUI, une recette par le code reste possible.** `creature_squelette_layers.py` trie le Squelette et la Faucheuse par la couleur et la forme, avec `--manche` et `--bouclier`. Elle ne sert qu'à une créature en tenue, avec des os et une arme à manche. Écrire une telle recette pour une autre forme demande du code. Deux principes s'y appliquent :
-- **Une couleur ne suffit pas.** Sur la grille Apollo, des matières différentes tombent sur les mêmes gris. On combine la couleur avec la forme : une droite pour un manche, une tache reliée à l'arme pour une lame.
+- **Une couleur ne suffit pas.** Sur la grille, des matières différentes tombent sur les mêmes gris. On combine la couleur avec la forme : une droite pour un manche, une tache reliée à l'arme pour une lame.
 - **En cas de doute, regarder l'image source.** Elle garde des nuances que la grille a fondues ensemble.
 
 **À contrôler :** la planche des calques. Il ne doit y avoir aucun morceau d'un objet rangé dans le calque d'un autre, et aucun objet coupé en deux.
 
-### 7. Contrôler en situation, puis faire valider le design
+**Une correction de forme demandée sur la planche se fait par le code, sur une copie,** puis passe par la même porte : sur le Kobold, la hampe redessinée en ligne droite, en paliers réguliers, sur 4 cases de large, et les cases isolées du Corps reprises. **Elle ne se rejoue pas par la recette,** qui ne touche que le découpage : si l'étape 6 est rejouée, on rejoue le script de correction sur sa sortie, puis les retouches. Le script reste dans `.work/`, jetable : le brief garde sa règle, de quoi le réécrire.
+
+**Puis la passe de netteté** (décision du propriétaire du 26/11/2026) : l'agent cherche à l'œil les détails que les règles de la mise sur la grille ont laissés, et les retouche case par case. Le but est un sprite avec moins de détails et aucun pixel posé au hasard. Les règles fondent les grains, les points et les petites taches. Il reste ce qu'une règle ne trie pas sans casser un détail voulu : sur le Gobelin, le reflet du ventre avait la taille des reflets des arcades, qui dessinent le visage.
+
+1. **Repérer.** `python creature_retouche.py reperer <nom>.aseprite .work/<nom>_reperes.png --brouillon .work/<nom>_brouillon.json` numérote les candidats sur une planche, à côté du sprite net, avec un repère toutes les 8 cases. Il y en a trois sortes :
+   - **un trait :** une tache de 2 à 40 cases, entourée pour moitié au moins par une seule couleur, nettement plus claire ou plus sombre qu'elle. C'est un reflet sur une surface unie ou une ombre en miettes ;
+   - **deux tons :** une petite tache collée à une couleur de même clarté, d'une autre teinte. C'est un trait qui hésite entre deux sombres, comme la paupière brune et olive du Gobelin ;
+   - **dans un accent :** une case d'une autre couleur qui mord dans un œil ou un croc.
+2. **Trier à l'œil.** L'outil propose large : 80 candidats sur le Gobelin, dont la plupart dessinent quelque chose. On regarde le sprite agrandi, zone par zone : le visage, les mains, le ventre, les jambes, l'équipement. **Ce qui dessine reste :** l'arcade, le pli du nez, le contour, la ceinture, le bord d'une paupière. **Ce qui ne dessine rien à la taille du sprite part :** un reflet sur une surface unie, un trait qui hésite entre deux couleurs, une case qui entame un œil. L'agent ajoute ce que l'outil n'a pas trouvé.
+3. **Faire valider la liste.** L'agent montre au propriétaire la planche des repères et les zones qu'il retient, chacune avec la couleur qu'elle prendra. **Le propriétaire tranche.** Il peut aussi entourer lui-même des zones sur une capture : on part alors de ses cercles.
+4. **Écrire les retouches** dans `<nom>_retouches.json`, rangé avec la créature. On prend dans le brouillon les candidats validés, et on leur donne un nom de zone :
+   ```json
+   {"retouches": [
+    {"zone": "reflet du ventre", "de": [164, 166, 111], "vers": [129, 135, 78], "cases": [[68, 116], [68, 117]]}
+   ]}
+   ```
+   `vers` est toujours une couleur du sprite : la retouche ne change pas la palette.
+
+   **La couleur d'arrivée se choisit case par case, en regardant les surfaces autour** (décision du propriétaire du 26/11/2026, sur le Slime). La couleur que l'outil propose est celle qui entoure la tache en majorité : elle ne tient pas compte de la forme. Sur le Slime, la première planche avant / après a été refusée, alors que les zones étaient les bonnes : deux cases sombres sous le contour du sommet, passées au noir, épaississaient le contour, alors que la gelée claire de dessous était la bonne couleur ; un trait noir posé à la frontière entre deux tons de vert, passé au vert le plus sombre, laissait une tache plus sombre que ses deux voisins. On lit donc les couleurs autour de chaque case. Une case sur une frontière prend le ton du côté où elle tombe, pour que la frontière continue la ligne qu'elle suit au-dessus et au-dessous. Une zone peut ainsi se scinder en plusieurs retouches, une par couleur d'arrivée : « côté clair », « côté sombre ».
+5. **Appliquer sur une copie :** `python creature_retouche.py appliquer <nom>.aseprite <nom>_retouches.json .work/<nom>_retouche.aseprite .work/<nom>_avant_apres.png --apercu <nom>_<biome>.aseprite .work/<nom>_retouche_<biome>.aseprite`. La planche montre chaque zone agrandie, avant et après, puis la créature entière sur son fond. **L'accord du propriétaire sur cette planche est une porte.**
+6. **Une fois l'accord donné,** on archive d'abord le sprite et l'aperçu d'avant la retouche (décision du propriétaire du 26/11/2026), selon la règle du [README des outils](../tools/README.md) : dans `art_src/archives/<famille>/tier_<n>/<date>_avant_retouche/`, sous leurs noms d'origine. Puis on rejoue la même commande, avec pour entrées les fichiers archivés et pour sorties le sprite et l'aperçu du dossier de la créature.
+
+**Une case qui n'a plus la couleur attendue arrête l'outil.** Les retouches portent sur le sprite que la recette de calques vient d'écrire. Si l'étape 6 est rejouée, la recette réécrit le sprite, puis on réapplique les retouches. Si ses couleurs ont changé, on refait le repérage.
+
+Sur le Gobelin de Z-Image : 3 retouches parmi les 80 candidats, pour 26 cases. Ce sont la paupière droite, une case de l'iris et le reflet du ventre. L'outil redonne au pixel près la retouche validée à la main.
+
+### Ancienne étape 7 — Contrôler en situation, puis faire valider le design
 
 Greffer le sprite sur les trois fonds de son biome, puis le poser dans le cadre de son tier, sur l'écran de combat, à côté des créatures des autres tiers. La planche se fait en une commande :
 
@@ -299,7 +435,6 @@ Greffer le sprite sur les trois fonds de son biome, puis le poser dans le cadre 
 
 - **Les fonds sont ceux de la forêt** par défaut ; `--fonds` en nomme d'autres.
 - **Le cadre est tracé par `frame_tier.py`.** Sa fenêtre fait 64 × 96, la moitié du sprite : il est agrandi deux fois pour l'accueillir.
-- **Le calque Liseré est masqué**, sauf avec `--avec-lisere`.
 - **La planche ne montre pas l'écran de combat entier :** le cadre y tient lieu de l'écran.
 
 Trois questions :
@@ -307,26 +442,15 @@ Trois questions :
 - Les pieds tombent-ils sur le sol ?
 - Le tier se lit-il, par le détail ?
 
-Ce contrôle se fait **sans liseré** : il juge le design seul. Tant que le propriétaire ne l'a pas validé, on revient aux étapes précédentes. **Si la créature paraît trop grande devant son fond,** on la réduit (voir [Réduire une créature validée](#réduire-une-créature-validée)).
+Tant que le propriétaire ne l'a pas validé, on revient aux étapes précédentes. **Si la créature paraît trop grande devant son fond,** on la réduit (voir [Réduire une créature validée](#réduire-une-créature-validée)).
 
-### 8. Ajouter le liseré, une fois le design validé
+**La taille du brief se juge ici, pas avant :** la génération libre sous Z-Image sort des figures de 60 à 90 % de la hauteur. Le Kobold, voulu à 50 %, sorti à 70 %, a été jugé trop petit sur son fond et agrandi à 120 % (le propriétaire, 27/11/2026). **Si la créature paraît trop petite,** on l'agrandit (voir [Agrandir une créature validée](#agrandir-une-créature-validée)).
 
-Toutes les créatures reçoivent un liseré de lumière d'un pixel sur le bord extérieur de leur tenue. **Il vient à la fin des générations initiales, quand le design est validé**, jamais dès le départ.
-
-`python creature_lisere.py <sprite.aseprite>`, puis la même commande sur l'aperçu :
-- **Il vit dans son propre calque, « Liseré »,** tout en haut, et se masque d'un clic. C'est un effet stylisé, voulu : la seule lumière de la chaîne qui ne soit pas cuite dans son objet.
-- **Il est gris clair** (`#819796`, un gris d'Apollo) et borde le haut et les côtés de la tenue. Le bas, qui touche le sol, n'en reçoit pas.
-- **Le calque de la tenue est `Robe` par défaut.** Pour une créature d'une autre forme, `--calque` nomme le sien.
-
-Le liseré détache aussi la tenue des fonds sombres du biome. L'autre piste, recolorer la tenue dans une teinte que les fonds n'ont pas, a été écartée le 10/11/2026 : elle change le personnage (voir [l'exemple de la Faucheuse](exemples/creature_faucheuse.md)).
-
-### 9. Retoucher dans Aseprite
+### Ancienne étape 8 — Retoucher dans Aseprite
 
 On reprend à la main les fragments mal rangés, les bords et les détails que la grille a perdus.
 
-**Si la retouche change le bord de la tenue,** on relance `creature_lisere.py`. Il relit le fichier dans Aseprite, garde les retouches et recalcule le liseré.
-
-## Réduire une créature validée
+### Réduire une créature validée
 
 Une créature validée peut paraître trop grande devant son fond. **On ne la régénère pas avec un guide plus petit :** le générateur déborde de son guide (la Faucheuse occupe 95 % de la hauteur pour un guide de 62 %), et il remplit la place libérée avec ce qu'il veut, comme un second squelette. On réduit la figure retenue, puis on la fait repeindre légèrement :
 
@@ -337,16 +461,27 @@ Une créature validée peut paraître trop grande devant son fond. **On ne la r�
 
 On essaie plusieurs facteurs, et le propriétaire choisit. L'image retenue devient la figure brute, et la version pleine taille va aux archives. La suite reprend à l'étape 4.
 
+**Une figure de Z-Image, ou générée sans guide, se réduit sans repeinte** (décision du propriétaire du 26/11/2026, sur le Slime, à 70 %). Z-Image ne peint pas de grille, et l'étape 6 la lit en grille fixe : la repeinte n'a rien à rendre. Essayée à 0.35, elle troublait un peu la gelée et semait des points sombres à 60 %, et à la taille du sprite elle redonnait presque au pixel près la figure réduite seule. Une créature sans guide n'a ni pose ni contours : `creature_reduire.py` n'écrit alors que la base, qui devient la figure brute. Elle n'embarque pas de réglages : son brief nomme la génération d'où elle vient. **La réduction défait la passe de netteté :** toutes les cases ont changé, et le repérage se refait sur le sprite réduit. Sur le Slime, la réduction a pointé le bas des deux yeux et ouvert le contour en haut à gauche, sur deux cases brunes du fond.
+
+### Agrandir une créature validée
+
+Une créature validée peut aussi paraître trop petite devant son fond (le Kobold, 27/11/2026). **On l'agrandit comme on la réduit, sans régénérer :** `creature_reduire.py reduire` prend un facteur au-dessus de 1, autour du milieu des pieds, qui ne bouge pas.
+
+1. **Choisir le facteur sur une maquette :** le sprite agrandi case par case, pieds fixes, sur un fond de son biome, à plusieurs facteurs, avec la part de la hauteur et de la largeur qu'il prend. **La largeur est la limite :** le sprite ne s'élargit pas, et ce qui dépasse est coupé au bord. Le Kobold : à ×1.1, 76 % de la hauteur et rien de coupé ; à ×1.2, 83 %, le bout d'une aile coupé ; à ×1.3, les ailes, la lance et la queue coupées. **Le propriétaire tranche :** ×1.2.
+2. **Agrandir les deux figures,** la brute et la corrigée, avec le même facteur et la même ancre : la correction de la figure (une ombre peinte effacée) n'a pas à être refaite. Les bases écrites remplacent `<nom>_figure_brute.png` et `<nom>_figure.png` ; les versions d'avant vont aux archives, avec le sprite, l'aperçu et les retouches. Une figure de Z-Image ne se repeint pas, comme pour la réduction.
+3. **Reprendre à l'étape 5 :** le détourage, puis les calques par la même recette, avec leur porte. Les corrections de forme se rejouent, leurs coordonnées agrandies et leurs couleurs reprises dans la nouvelle palette, qui bouge de quelques unités. **Une largeur choisie en cases reste en cases :** la hampe du Kobold garde ses 4 cases, et s'affine donc un peu devant le corps. La passe de netteté est entièrement à refaire : sur le Kobold, 39 candidats, dont 16 retenus. Puis le contrôle en situation.
+
 ## Le dossier d'une créature
 
-**Les créatures sont rangées par famille, puis par tier :** `art_src/sprites/<famille>/tier_<n>/`. Une famille regroupe les formes d'une même créature d'un tier à l'autre : la Faucheuse est le Squelette de tier 3, dans `squelette/tier_3/`. **La famille est la créature elle-même, jamais un groupe de créatures** comme « vermine » ou « bêtes » : le Rat géant est dans `rat/tier_1/` (décision du propriétaire du 13/11/2026). Les fichiers portent le nom de la forme, `<nom>` (`squelette`, `squelette_faucheuse`) :
+**Les créatures sont rangées par famille, puis par tier :** `art_src/sprites/<famille>/tier_<n>/`. Une famille regroupe les formes d'une même créature d'un tier à l'autre : la Faucheuse est le Squelette de tier 3, dans `squelette/tier_3/`. **La famille est la créature elle-même, jamais un groupe de créatures** comme « vermine » ou « bêtes » : le Rat est dans `rat/` (décision du propriétaire du 13/11/2026). **Une créature sans autre forme est sa propre famille,** à son nom : `corbeau/tier_1/`, `kobold/tier_1/` (décision du propriétaire du 25/11/2026) — la plupart des familles n'auront qu'un tier. **Une famille qui prévoit plusieurs formes peut porter son nom au pluriel :** `slimes/`, pour le Slime et les trois slimes élémentaires, tous de tier 1 et rangés ensemble dans `slimes/tier_1/` (décision du propriétaire du 26/11/2026). Ce n'est pas un groupe de créatures : ce sont les formes d'une même créature. Les fichiers portent le nom de la forme, `<nom>` (`squelette`, `squelette_faucheuse`) :
 
 | Fichier | Rôle |
 |:---|:---|
 | `<nom>_brief.md` | Le brief : les réponses du propriétaire, le prompt en cours et le journal des tours |
-| `<nom>.aseprite` | Le sprite, sur fond transparent : le livrable, exporté en `assets/data/enemies/<id>/sprite.png`, 128 × 192, Ombre et Liseré visibles. Ses calques : Ombre, puis ceux de sa recette, puis Liseré une fois le design validé |
-| `<nom>_calques.json` | La recette de calques : l'ordre des calques, et les mots qui désignent chacun (étape 6) |
-| `<nom>_<biome>.aseprite` | Un aperçu de la créature posée sur un fond de son biome : le calque Décor, puis ceux du sprite |
+| `<nom>.aseprite` | Le sprite, sur fond transparent : le livrable, exporté en `assets/data/enemies/<id>/sprite.png` par `export_jeu.py`, ses calques visibles aplatis. Ses calques : Ombre, puis Créature, ou ceux de sa recette de calques (étape 8) |
+| `<nom>_masque.png` | Le masque de la figure par BiRefNet (étape 5), d'où la grille fine se rejoue |
+| `<nom>_calques.json` | S'il y a des calques : leur ordre, et les mots qui désignent chacun (étape 8) |
+| `<nom>_retouches.json`, `<nom>_<biome>.aseprite` | Ancienne chaîne seulement : les retouches de la passe de netteté, et l'aperçu sur un fond de fenêtre. Ils vont aux archives avec la version 128 × 192 qu'ils accompagnent |
 | `<nom>_figure_brute.png` | La dernière génération, intacte : celle d'où la figure est tirée. Quand la figure vient d'une réduction ou d'une variation, c'est l'image repeinte ; les générations d'avant vont aux archives. Elle embarque ses réglages (`comfy_meta.py lire`) |
 | `<nom>_figure.png` | L'image corrigée, d'où le sprite est tiré |
 | `<nom>_pose.png`, `<nom>_edges.png` | Les guides de génération, la pose et l'équipement en contours, sous les noms que les outils leur donnent : `<dossier>/<nom>` sert tel quel de préfixe à `creature_reduire.py`. L'image de départ unie (`_guide.png`) n'est pas gardée : le script de pose la réécrit |

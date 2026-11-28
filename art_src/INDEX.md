@@ -6,9 +6,9 @@ Tout ce que la chaîne pixel art a produit, par catégorie, avec une vignette de
 
 | Catégorie | Dossier | Ce que c'est | Images |
 |:---|:---|:---|:---|
-| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/` | Une créature détourée, en 128 × 192, avec son aperçu sur un fond de fenêtre | 3 |
+| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/` | Une créature détourée, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | 5 |
 | [Fonds de fenêtre](#fonds-de-fenêtre) | `fonds/<lieu>/` | L'image derrière une créature, dans la fenêtre de son cadre, en 128 × 192 | 3 |
-| [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | 3 |
+| [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | 8 |
 | [Décors de la première méthode](#décors-de-la-première-méthode) | `decors/anciens_320x180/<thème>/` | Trois décors en 320 × 180, gardés à part : aucun n'est repris tel quel | 3 |
 | [Cadres](#cadres) | `cadres/` | Le cadre d'un tier d'ennemi, autour de la fenêtre | 5 |
 
@@ -20,9 +20,11 @@ La première vignette est le sprite seul ; les suivantes, ses aperçus sur un fo
 
 | Aperçu | Nom | Famille · tier | Taille | Fichier | État |
 |:---|:---|:---|:---|:---|:---|
-| <img src="apercus/sprite_rat_geant.png" width="128" alt=""> <img src="apercus/sprite_rat_geant_foret.png" width="128" alt=""> | **rat_geant** | rat · tier 1 | 128 × 192 · 7 calques | `sprites/rat/tier_1/rat_geant.aseprite` | sprite livré le 14/11/2026, à 80 % de sa taille de génération, pattes arrière et liseré posés — brief validé le 13/11/2026. **Figure retenue :** l'essai de l'audit sur la graine 471738 (guide lâche, prompt corrigé), auquel le propriétaire a fait ajouter les pattes arrière (tour 11), puis qu'il a fait réduire à 80 % (tour 12), la taille qu'il juge parfaite devant les fonds. Il a laissé à l'agent les décisions de la fin de chaîne (ombre, rose, pelage, calques). **Reste :** la retouche à la main (étape 9) — [brief](sprites/rat/tier_1/rat_geant_brief.md) |
-| <img src="apercus/sprite_squelette.png" width="128" alt=""> <img src="apercus/sprite_squelette_foret.png" width="128" alt=""> | **squelette** | squelette · tier 2 | 128 × 192 · 6 calques | `sprites/squelette/tier_2/squelette.aseprite` | — |
-| <img src="apercus/sprite_squelette_faucheuse.png" width="128" alt=""> <img src="apercus/sprite_squelette_faucheuse_foret.png" width="128" alt=""> | **squelette_faucheuse** | squelette · tier 3 | 128 × 192 · 5 calques | `sprites/squelette/tier_3/squelette_faucheuse.aseprite` | — |
+| <img src="apercus/sprite_gobelin.png" width="128" alt=""> | **gobelin** | gobelin · tier 1 | 198 × 278 · 2 calques | `sprites/gobelin/tier_1/gobelin.aseprite` | **livré sur la grille fine ×1, design et taille validés par le propriétaire le 27/11/2026** (étape 7, dans l'arc, sur la forêt, le donjon et le cimetière). Voir « Sur la grille fine » à la fin du brief. La version 128 × 192 de l'ancienne chaîne est aux archives, `archives/sprites/gobelin/tier_1/2026-11-27_grille_128x192/`. Reste, si le propriétaire le veut : les calques (étape 8) et la retouche à la main (étape 9) — [brief](sprites/gobelin/tier_1/gobelin_brief.md) |
+| <img src="apercus/sprite_kobold.png" width="128" alt=""> | **kobold** | kobold · tier 1 | 257 × 322 · 2 calques | `sprites/kobold/tier_1/kobold.aseprite` | **livré sur la grille fine ×1, design et taille validés par le propriétaire le 27/11/2026** (étape 7, dans l'arc, sur la forêt, le donjon et le cimetière). Voir « Sur la grille fine » à la fin du brief. La version 128 × 192 de l'ancienne chaîne est aux archives, `archives/sprites/kobold/tier_1/2026-11-27_grille_128x192/`. Reste, si le propriétaire le veut : les calques (étape 8) et la retouche à la main (étape 9) — [brief](sprites/kobold/tier_1/kobold_brief.md) |
+| <img src="apercus/sprite_slime.png" width="128" alt=""> | **slime** | slimes · tier 1 | 162 × 152 · 2 calques | `sprites/slimes/tier_1/slime.aseprite` | **livré sur la grille fine ×1, design et taille validés par le propriétaire le 27/11/2026** (étape 7, dans l'arc, sur la forêt, le donjon et le cimetière). Voir « Sur la grille fine » à la fin du brief. La version 128 × 192 de l'ancienne chaîne est aux archives, `archives/sprites/slimes/tier_1/2026-11-27_grille_128x192/`. Reste, si le propriétaire le veut : les calques (étape 8) et la retouche à la main (étape 9) — [brief](sprites/slimes/tier_1/slime_brief.md) |
+| <img src="apercus/sprite_squelette.png" width="128" alt=""> <img src="apercus/sprite_squelette_foret.png" width="128" alt=""> | **squelette** | squelette · tier 2 | 128 × 192 · 5 calques | `sprites/squelette/tier_2/squelette.aseprite` | — |
+| <img src="apercus/sprite_squelette_faucheuse.png" width="128" alt=""> <img src="apercus/sprite_squelette_faucheuse_foret.png" width="128" alt=""> | **squelette_faucheuse** | squelette · tier 3 | 128 × 192 · 4 calques | `sprites/squelette/tier_3/squelette_faucheuse.aseprite` | — |
 
 ## Fonds de fenêtre
 
@@ -40,9 +42,14 @@ Méthode : [le workflow des décors](docs/workflow_decor.md).
 
 | Aperçu | Nom | Lieu · écran | Taille | Fichier | État |
 |:---|:---|:---|:---|:---|:---|
-| <img src="apercus/decor_dungeon_combat.png" width="320" alt=""> | **dungeon_combat** | dungeon · combat | 640 × 360 · 1 calque | `decors/dungeon/combat/dungeon_combat_detail.aseprite` | décor validé le 24/11/2026 — [brief](decors/dungeon/combat/dungeon_combat_brief.md) |
-| <img src="apercus/decor_forest_combat.png" width="320" alt=""> | **forest_combat** | forest · combat | 640 × 360 · 1 calque | `decors/forest/combat/forest_combat_detail.aseprite` | décor validé le 24/11/2026 — [brief](decors/forest/combat/forest_combat_brief.md) |
-| <img src="apercus/decor_graveyard_combat.png" width="320" alt=""> | **graveyard_combat** | graveyard · combat | 640 × 360 · 1 calque | `decors/graveyard/combat/graveyard_combat_detail.aseprite` | décor validé le 24/11/2026, dans sa seconde version : le dernier pas refait à 0.5, après l'analyse de la première — [brief](decors/graveyard/combat/graveyard_combat_brief.md) |
+| <img src="apercus/decor_dungeon_arene_donjon.png" width="320" alt=""> | **dungeon_arene_donjon** | dungeon · arene | 640 × 360 · 1 calque | `decors/dungeon/arene/dungeon_arene_donjon_detail.aseprite` | — |
+| <img src="apercus/decor_dungeon_combat.png" width="320" alt=""> | **dungeon_combat** | dungeon · combat | 640 × 360 · 1 calque | `decors/dungeon/combat/dungeon_combat_detail.aseprite` | refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca, puis retouché ; retenu par le propriétaire le même jour — [brief](decors/dungeon/combat/dungeon_combat_brief.md) |
+| <img src="apercus/decor_forest_arene_automne.png" width="320" alt=""> | **forest_arene_automne** | forest · arene | 640 × 360 · 1 calque | `decors/forest/arene/forest_arene_automne_detail.aseprite` | — |
+| <img src="apercus/decor_forest_arene_champignons.png" width="320" alt=""> | **forest_arene_champignons** | forest · arene | 640 × 360 · 1 calque | `decors/forest/arene/forest_arene_champignons_detail.aseprite` | — |
+| <img src="apercus/decor_forest_arene_pins.png" width="320" alt=""> | **forest_arene_pins** | forest · arene | 640 × 360 · 1 calque | `decors/forest/arene/forest_arene_pins_detail.aseprite` | — |
+| <img src="apercus/decor_forest_combat.png" width="320" alt=""> | **forest_combat** | forest · combat | 640 × 360 · 1 calque | `decors/forest/combat/forest_combat_detail.aseprite` | refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca ; retenu par le propriétaire le même jour — [brief](decors/forest/combat/forest_combat_brief.md) |
+| <img src="apercus/decor_graveyard_arene_cimetiere.png" width="320" alt=""> | **graveyard_arene_cimetiere** | graveyard · arene | 640 × 360 · 1 calque | `decors/graveyard/arene/graveyard_arene_cimetiere_detail.aseprite` | — |
+| <img src="apercus/decor_graveyard_combat.png" width="320" alt=""> | **graveyard_combat** | graveyard · combat | 640 × 360 · 1 calque | `decors/graveyard/combat/graveyard_combat_detail.aseprite` | refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca ; retenu par le propriétaire le même jour — [brief](decors/graveyard/combat/graveyard_combat_brief.md) |
 
 ## Décors de la première méthode
 

@@ -1,0 +1,107 @@
+{
+ "retouches": [
+  {
+   "zone": "contour du haut a gauche, la gelee",
+   "de": [
+    126,
+    179,
+    148
+   ],
+   "vers": [
+    7,
+    38,
+    41
+   ],
+   "cases": [
+    [
+     45,
+     125
+    ]
+   ]
+  },
+  {
+   "zone": "contour du haut a gauche, les cases brunes",
+   "de": [
+    153,
+    133,
+    114
+   ],
+   "vers": [
+    7,
+    38,
+    41
+   ],
+   "cases": [
+    [
+     44,
+     126
+    ],
+    [
+     43,
+     127
+    ]
+   ]
+  },
+  {
+   "zone": "pointe de l oeil gauche",
+   "de": [
+    7,
+    38,
+    41
+   ],
+   "vers": [
+    107,
+    154,
+    133
+   ],
+   "cases": [
+    [
+     52,
+     146
+    ],
+    [
+     53,
+     146
+    ]
+   ]
+  },
+  {
+   "zone": "pointe de l oeil droit, cote clair",
+   "de": [
+    7,
+    38,
+    41
+   ],
+   "vers": [
+    107,
+    154,
+    133
+   ],
+   "cases": [
+    [
+     74,
+     146
+    ]
+   ]
+  },
+  {
+   "zone": "pointe de l oeil droit, cote ombre",
+   "de": [
+    7,
+    38,
+    41
+   ],
+   "vers": [
+    80,
+    137,
+    120
+   ],
+   "cases": [
+    [
+     75,
+     146
+    ]
+   ]
+  }
+ ]
+}

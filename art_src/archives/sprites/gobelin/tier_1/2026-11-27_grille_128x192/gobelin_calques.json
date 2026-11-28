@@ -1,0 +1,6 @@
+{
+  "calques": ["Ombre", "Arme", "Corps", "Pagne"],
+  "mots": {"Arme": ["dagger"], "Pagne": ["loincloth"], "Corps": ["goblin"]},
+  "sous_le_sol": [],
+  "passe_sous": {"Corps": ["Pagne"]}
+}

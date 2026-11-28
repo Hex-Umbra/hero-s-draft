@@ -36,17 +36,26 @@ def describe(path):
     """Les reglages d'une image, lus dans son graphe."""
     g = graph_of(path)
     by_class = lambda name: [n["inputs"] for _, n in sorted(g.items(), key=lambda kv: int(kv[0])) if n["class_type"] == name]
-    sampler, lora = by_class("KSampler")[0], by_class("LoraLoader")[0]
-    positive, negative = (n["text"] for n in by_class("CLIPTextEncode")[:2])
+    sampler, loras = by_class("KSampler")[0], by_class("LoraLoader") + by_class("LoraLoaderModelOnly")
+    texts = [n["text"] for n in by_class("CLIPTextEncode")]
+    positive, negative = texts[0], (texts[1] if len(texts) > 1 else None)  # Z-Image n'a pas de negatif
     for auto in (NEGATIVE + ONE_FIGURE, NEGATIVE + NO_FIGURES):  # ce que comfy_gen.py ajoute de lui-meme
-        if negative.startswith(auto):
+        if negative and negative.startswith(auto):
             negative = negative[len(auto):].lstrip(", ")
+    model = (by_class("CheckpointLoaderSimple") or by_class("UNETLoader"))[0]
+    lora = f"LoRA {loras[0]['lora_name']} a {loras[0]['strength_model']}" if loras else "sans LoRA"
     lines = [f"{path} : {'x'.join(str(v) for v in Image.open(path).size)}, generation {MODES.get(by_class('SaveImage')[0]['filename_prefix'], 'inconnue')}",
+             f"  modele     : {model.get('ckpt_name') or model.get('unet_name')}",
              f"  prompt     : {positive}",
-             f"  exclusions : {negative or '(aucune en plus de celles de comfy_gen.py)'}",
-             f"  graine {sampler['seed']}, debruitage {sampler['denoise']}, LoRA {lora['strength_model']} ; "
+             f"  exclusions : {'(aucune : a CFG 1, le negatif ne joue pas)' if negative is None else negative or '(aucune en plus de celles de comfy_gen.py)'}",
+             f"  graine {sampler['seed']}, debruitage {sampler['denoise']}, {lora} ; "
              f"{sampler['steps']} pas, CFG {sampler['cfg']}, {sampler['sampler_name']} {sampler['scheduler']}"]
     guides = set()
+    for control in by_class("QwenImageDiffsynthControlnet"):  # le ControlNet de Z-Image, par le noeud du modele de ComfyUI
+        image = g[control["image"][0]]["inputs"]["image"][0]
+        image = g[image]["inputs"]["image"]  # sous son changement de taille
+        guides.add(image)
+        lines.append(f"  guide Z-Image : force {control['strength']}, jusqu'a {control['end_percent']:.0%} du debruitage, {image}")
     for control in by_class("ControlNetApplyAdvanced"):
         kind = g[control["control_net"][0]]["inputs"]["type"]
         image = g[g[control["image"][0]]["inputs"]["image"][0]]["inputs"]["image"]  # sous son changement de taille

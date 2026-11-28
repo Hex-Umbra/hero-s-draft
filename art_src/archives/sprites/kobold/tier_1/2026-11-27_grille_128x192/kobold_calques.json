@@ -1,0 +1,6 @@
+{
+  "calques": ["Ombre", "Ailes", "Arme", "Corps", "Pagne"],
+  "mots": {"Arme": ["spear"], "Pagne": ["loincloth"], "Ailes": ["bat wings"], "Corps": ["kobold"]},
+  "sous_le_sol": ["Arme"],
+  "passe_sous": {"Corps": ["Pagne"]}
+}
