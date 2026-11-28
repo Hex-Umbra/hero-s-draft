@@ -751,6 +751,35 @@ python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/com
   </div>
 </section>
 
+<section class="slide dense final" id="s72">
+  <span class="num">Onzième partie · Le détail du héros</span>
+  <h2>Sans panneau, où lire les effets du héros ?</h2>
+  <p class="lead">Le mélange retire tous les panneaux, dont celui des effets du héros (B38). Or, sur écran tactile, c'est le seul endroit qui montre le détail du héros. Au repos, ses statuts restent des languettes contre ses flancs, avec l'icône et la valeur. Ici, le héros porte cinq effets : deux bonus et trois altérations. Quatre façons d'en montrer le nom, la valeur et la durée.</p>
+  <figure><img src="images/74_detail_heros_planche.png" alt="Quatre façons d'afficher le détail des effets du héros"><figcaption>1. La fiche du héros. 2. Les languettes qui se déroulent. 3. Une infobulle par icône. 4. Le tiroir des effets. Chaque écran est aussi en taille réelle : images 75 à 78.</figcaption></figure>
+</section>
+
+<section class="slide dense final" id="s73">
+  <span class="num">Le détail du héros · 1 et 2</span>
+  <h2>La fiche du héros, ou les languettes déroulées</h2>
+  <div class="row">
+    <figure><img src="images/75_detail_heros_fiche.png" alt="La fiche du héros ouverte"><figcaption><b>1. La fiche du héros</b>, comme celle des ennemis : un toucher ou un clic sur le héros, le voile, le héros doublé sur place, avec son contour ambre. Son panneau montre ses PV, son armure, sa Puissance, ses altérations, ses bonus et l'état de ses signatures.</figcaption></figure>
+    <figure><img src="images/76_detail_heros_languettes.png" alt="Les languettes du héros déroulées"><figcaption><b>2. Les languettes se déroulent</b> sur place, vers l'extérieur, au survol ou au toucher du héros. Déroulées, elles couvrent les médaillons des signatures.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s74">
+  <span class="num">Le détail du héros · 3 et 4</span>
+  <h2>Une infobulle par icône, ou un tiroir</h2>
+  <div class="row">
+    <figure><img src="images/77_detail_heros_bulle.png" alt="L'infobulle de la Brûlure"><figcaption><b>3. Une infobulle par icône</b>, au survol ou à l'appui long, comme celle des intentions (B10). Elle dit un seul effet en une phrase.</figcaption></figure>
+    <figure><img src="images/78_detail_heros_tiroir.png" alt="Le tiroir des effets ouvert"><figcaption><b>4. Le tiroir des effets</b> : un bouton « Effets » à côté de la barre du héros ouvre l'ancien panneau, puis le referme. Ouvert, il couvre les ennemis de gauche.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les quatre</h3><ul><li><b>La fiche</b> : tout le détail, au même geste que pour un ennemi ; le combat est voilé tant qu'elle est ouverte.</li><li><b>Les languettes</b> : rien ne se voile, mais il faut le survol, et elles couvrent les signatures.</li><li><b>L'infobulle</b> : la plus discrète, mais un seul effet à la fois, et l'appui long au doigt.</li><li><b>Le tiroir</b> : l'ancien panneau, à la demande, mais un bouton de plus sur l'écran.</li></ul></div>
+    <div class="card"><h3>La recommandation, retenue par le propriétaire (28/11)</h3><p><b>La fiche du héros</b>, symétrique de celle des ennemis : le même geste, un simple toucher comme pour Q13, le même agrandissement, le même voile, et un panneau qui dit tout, signatures comprises. Elle s'ouvre aux mêmes conditions que la fiche d'un ennemi : au tour du joueur, quand aucune carte ni signature n'attend de cible (B13, B35). Script : <code>maquettes/maquette_detail_heros.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
 <nav id="nav">1 / 1</nav>
 <script>
   const slides = [...document.querySelectorAll(".slide")];
