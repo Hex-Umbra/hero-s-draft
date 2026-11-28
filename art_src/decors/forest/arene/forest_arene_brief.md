@@ -2,7 +2,7 @@
 
 **État :** faits le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; trois thèmes retenus par le propriétaire le même jour ; les champignons refaits le 29/11 sur une palette vive
 
-Trois décors de combat d'arène pour le lieu « forêt », en 640 × 360 (B74), en couleurs peintes (B80) : une grande clairière vide au milieu, sans sentier, où le jeu posera les ennemis à des emplacements choisis à la main, décor par décor, selon leur nombre. Ce sont les premiers décors faits pour ces emplacements : ils ne suivent plus l'arc fixe des ennemis. Ils ne portent **ni structure ni calques**, ni encore leurs emplacements. Le jeu affiche, depuis la vague 2 du bestiaire (0.6.2), le décor de combat de la forêt exporté en `assets/data/locations/forest/combat.png` par `export_jeu.py`, sur la rangée des ennemis ; ni le décor refait sur le gabarit le 28/11 (`../combat/`), ni ces arènes n'y sont encore. Les poser dans le jeu, et y placer les ennemis par emplacements, sont le travail d'une vague.
+Trois décors de combat d'arène pour le lieu « forêt », en 640 × 360 (B74), en couleurs peintes (B80) : une grande clairière vide au milieu, sans sentier, où le moteur pose les ennemis sur l'arc (B104). Ils ne portent **ni structure ni calques**. Le jeu affiche, depuis la vague 2 du bestiaire (0.6.2), le décor de combat de la forêt exporté en `assets/data/locations/forest/combat.png` par `export_jeu.py`, sur la rangée des ennemis ; ni le décor refait sur le gabarit le 28/11 (`../combat/`), ni ces arènes n'y sont encore. Les poser dans le jeu est le travail d'une vague.
 
 ## 1. Identité
 
@@ -17,7 +17,7 @@ Trois décors de combat d'arène pour le lieu « forêt », en 640 × 360 (B74),
 
 Le plan suit la caméra du gabarit de perspective (`decor_gabarit.py`) : l'horizon à y = 60 sur la grille, le point de fuite au centre, les pieds du héros en y = 313 (940 en 1080p, B109).
 
-- **La clairière couvre tout le milieu et le bas de l'écran,** la zone des pieds de l'arc et la place du héros, avec de la marge au fond : les emplacements des ennemis s'y posent n'importe où.
+- **La clairière couvre tout le milieu et le bas de l'écran,** la zone des pieds de l'arc et la place du héros, avec de la marge au fond : l'arc s'y pose entier, même resserré ou rangé côte à côte.
 - **Rien ne se dresse dans la clairière.** Les buissons et les pierres marquent son bord ; les arbres, ou les champignons, se tiennent derrière et sur les côtés ; deux gros troncs, ou deux grands champignons, cadrent les bords de l'écran.
 
 ## 3. Couleurs et style
@@ -50,7 +50,6 @@ Chaque thème garde ses couleurs peintes, sans palette. Le plan est repeint dans
 
 - **L'import :** `python window_import.py forest_arene_<thème>_source.png forest_arene_<thème>_detail.aseprite --taille 640x360 --couleurs-peintes --moyenne`. Il n'y a pas de passe de détail.
 - **La retouche :** pas faite.
-- **Les emplacements :** pas encore posés. Ils se poseront à la main, une box par place et par nombre d'ennemis, quand l'outil et la décision existeront (maquette du deck du plateau sans cadre, diapositives 103 à 105).
 
 ## Les fichiers
 

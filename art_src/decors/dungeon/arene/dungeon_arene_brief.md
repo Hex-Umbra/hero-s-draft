@@ -2,7 +2,7 @@
 
 **État :** fait le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; retenu par le propriétaire le même jour
 
-Le décor de combat d'arène du lieu « donjon » (`dungeon`), en 640 × 360 (B74), en couleurs peintes (B80) : une grande salle de donjon, très sombre, dont le milieu reste libre, où le jeu posera les ennemis à des emplacements choisis à la main. Il ne porte **ni structure ni calques**, ni encore ses emplacements. Le décor de combat installé, `../combat/`, reste celui que le jeu attend ; poser ce décor dans le jeu est le travail d'une vague.
+Le décor de combat d'arène du lieu « donjon » (`dungeon`), en 640 × 360 (B74), en couleurs peintes (B80) : une grande salle de donjon, très sombre, dont le milieu reste libre, où le moteur pose les ennemis sur l'arc (B104). Il ne porte **ni structure ni calques**. Le décor de combat installé, `../combat/`, reste celui que le jeu attend ; poser ce décor dans le jeu est le travail d'une vague.
 
 ## 1. Identité
 
@@ -14,7 +14,7 @@ Le décor de combat d'arène du lieu « donjon » (`dungeon`), en 640 × 360 (B7
 
 Le plan est rendu rayon par rayon depuis la caméra du gabarit de perspective (`decor_gabarit.py`), comme celui du donjon installé : l'horizon à y = 60 sur la grille, le point de fuite au centre, les pieds du héros en y = 313 (940 en 1080p, B109).
 
-- **Le sol dallé est nu et plat au milieu**, pour les ennemis et le héros. Z-Image y a semé quelques petits éboulis : à prendre en compte pour les emplacements.
+- **Le sol dallé est nu et plat au milieu**, pour les ennemis et le héros. Z-Image y a semé quelques petits éboulis, sous les pieds de l'arc : à vérifier au contrôle dans l'arc.
 - **Les piliers, les coffres et les tonneaux se tiennent contre les murs** et dans les coins du premier plan.
 - **Au fond**, une grande arche s'ouvre sur un couloir noir, avec une porte basse de chaque côté ; Z-Image a ajouté une estrade ronde devant l'arche.
 
@@ -38,7 +38,6 @@ Presque noir : une luminosité moyenne de 37 sur 255, pour 30 dans le décor ins
 
 - **L'import :** `python window_import.py dungeon_arene_donjon_source.png dungeon_arene_donjon_detail.aseprite --taille 640x360 --couleurs-peintes --moyenne`. Il n'y a pas de passe de détail.
 - **La retouche :** pas faite.
-- **Les emplacements :** pas encore posés.
 
 ## Les fichiers
 

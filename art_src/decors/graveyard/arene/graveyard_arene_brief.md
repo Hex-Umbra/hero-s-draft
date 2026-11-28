@@ -2,7 +2,7 @@
 
 **État :** fait le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; retenu par le propriétaire le même jour
 
-Le décor de combat d'arène du lieu « cimetière » (`graveyard`), en 640 × 360 (B74), en couleurs peintes (B80) : une vraie scène de cimetière dont le milieu reste libre, où le jeu posera les ennemis à des emplacements choisis à la main. Il ne porte **ni structure ni calques**, ni encore ses emplacements. Le décor de combat installé, `../combat/`, reste celui que le jeu attend ; poser ce décor dans le jeu est le travail d'une vague.
+Le décor de combat d'arène du lieu « cimetière » (`graveyard`), en 640 × 360 (B74), en couleurs peintes (B80) : une vraie scène de cimetière dont le milieu reste libre, où le moteur pose les ennemis sur l'arc (B104). Il ne porte **ni structure ni calques**. Le décor de combat installé, `../combat/`, reste celui que le jeu attend ; poser ce décor dans le jeu est le travail d'une vague.
 
 ## 1. Identité
 
@@ -16,7 +16,7 @@ Le plan suit la caméra du gabarit de perspective (`decor_gabarit.py`) : l'horiz
 
 - **Le sol est le même partout,** une herbe sombre de cimetière, sans clairière ni bord marqué.
 - **Le milieu reste libre** pour les ennemis et le héros. Sa limite est irrégulière, pour qu'on n'y lise pas un cercle.
-- **Les tombes se tiennent à toutes les profondeurs,** sur les côtés et au fond ; de grosses tombes occupent les coins du premier plan. Z-Image en garde bien moins que le plan n'en pose : une croix et une stèle se tiennent un peu dans le milieu, à droite, à prendre en compte pour les emplacements.
+- **Les tombes se tiennent à toutes les profondeurs,** sur les côtés et au fond ; de grosses tombes occupent les coins du premier plan. Z-Image en garde bien moins que le plan n'en pose : une croix et une stèle se tiennent un peu dans le milieu, à droite : à vérifier au contrôle dans l'arc.
 - **La lune est au ciel, en haut à droite,** dégagée des arbres ; deux arbres morts cadrent les bords.
 
 ## 3. Couleurs et style
@@ -40,7 +40,6 @@ Des bleus nuit et des gris ardoise, l'ivoire de la lune, la pierre beige du maus
 
 - **L'import :** `python window_import.py graveyard_arene_cimetiere_source.png graveyard_arene_cimetiere_detail.aseprite --taille 640x360 --couleurs-peintes --moyenne`. Il n'y a pas de passe de détail.
 - **La retouche :** pas faite.
-- **Les emplacements :** pas encore posés.
 
 ## Les fichiers
 
