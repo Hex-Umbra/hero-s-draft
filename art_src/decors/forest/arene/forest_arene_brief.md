@@ -1,0 +1,60 @@
+# Brief — Forêt, arènes de combat
+
+**État :** faits le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; trois thèmes retenus par le propriétaire le même jour, les champignons à retravailler
+
+Trois décors de combat d'arène pour le lieu « forêt », en 640 × 360 (B74), en couleurs peintes (B80) : une grande clairière vide au milieu, sans sentier, où le jeu posera les ennemis à des emplacements choisis à la main, décor par décor, selon leur nombre. Ce sont les premiers décors faits pour ces emplacements : ils ne suivent plus l'arc fixe des ennemis. Ils ne portent **ni structure ni calques**, ni encore leurs emplacements. Le décor de combat installé, `../combat/`, reste celui que le jeu attend ; poser ces décors dans le jeu, et le placement des ennemis par emplacements, sont le travail d'une vague.
+
+## 1. Identité
+
+- **Le lieu et l'écran :** la forêt, le combat, en trois thèmes.
+- **Ce qu'on comprend au premier regard :**
+  - **pins** : une clairière de mousse dans une forêt de pins sombre, la lumière grise au fond ;
+  - **automne** : une clairière de feuilles mortes dans une vieille chênaie au crépuscule ;
+  - **champignons** : une clairière de mousse sombre dans une forêt corrompue de champignons géants, aux lueurs cyan.
+- **D'où vient le sujet :** le propriétaire a abandonné, le 28/11, les sentiers qui devaient se ressembler d'un décor à l'autre (un S et deux branches), et est revenu aux premiers plans proposés : pas de sentier, une grande arène au milieu.
+
+## 2. L'écran et son interface
+
+Le plan suit la caméra du gabarit de perspective (`decor_gabarit.py`) : l'horizon à y = 60 sur la grille, le point de fuite au centre, les pieds du héros en y = 313 (940 en 1080p, B109).
+
+- **La clairière couvre tout le milieu et le bas de l'écran,** la zone des pieds de l'arc et la place du héros, avec de la marge au fond : les emplacements des ennemis s'y posent n'importe où.
+- **Rien ne se dresse dans la clairière.** Les buissons et les pierres marquent son bord ; les arbres, ou les champignons, se tiennent derrière et sur les côtés ; deux gros troncs, ou deux grands champignons, cadrent les bords de l'écran.
+
+## 3. Couleurs et style
+
+Chaque thème garde ses couleurs peintes, sans palette. Le plan est repeint dans la palette du thème avant la génération (`decor_plan_theme.py`), son sol semé de taches : sans cela, les couleurs du plan l'emportent sur le prompt.
+
+## Les prompts
+
+> **pins** — dark fantasy pixel art of a dense dark pine forest. An empty scene with no people, no creatures and no animals. A wide round clearing fills the whole middle and lower part of the image, flat and open, with no trees, rocks or bushes inside it. The clearing is covered with flat patches of moss on packed earth. Low bushes and a few rocks mark its edge, pine trunks stand behind it and on its sides, two massive pine trunks frame the far left and right edges of the image. Gnarled tree bark, roots, a rust-colored forest floor. Distant thin trunks fade into a pale light in the center, without fog or mist. Moody lighting, muted cold palette of deep navy blue, slate blue and teal greys, with sparse warm accents of rust, ember orange and old ivory, 16-bit, crisp pixels, highly detailed
+
+> **automne** — dark fantasy pixel art of an ancient autumn oak forest at dusk. An empty scene with no people, no creatures and no animals. A wide round clearing fills the whole middle and lower part of the image, flat and open, with no trees, rocks or bushes inside it. The clearing is covered with fallen red and golden leaves on the flat ground. Low bushes and a few mossy stones mark its edge, old oaks stand behind it and on its sides, two massive gnarled oak trunks with twisted roots frame the far left and right edges of the image. A low setting sun glows between the distant trunks, without fog or mist. Moody warm lighting, palette of deep crimson, burnt orange, ochre and dark brown, with cold accents of dusky violet in the shadows, 16-bit, crisp pixels, highly detailed
+
+> **champignons** — dark fantasy pixel art of an eerie corrupted forest of giant mushrooms. An empty scene with no people, no creatures and no animals. A wide round clearing fills the whole middle and lower part of the image, flat and open, with no trees, rocks or bushes inside it. The clearing is dark mossy earth with faint glowing spores. Clusters of small glowing mushrooms mark its edge, giant mushrooms and dead twisted trees stand behind it and on its sides, two huge mushrooms with wide caps frame the far left and right edges of the image. Distant mushroom caps fade into a dim violet light in the center, without fog or mist. Moody bioluminescent lighting, palette of deep purple, dark indigo and teal, with glowing accents of cyan and pale magenta, 16-bit, crisp pixels, highly detailed
+
+**Les réglages :** Z-Image Turbo, le LoRA `elusarca-pixel-art.safetensors` à 0.8, un débruitage de 0.8, 1280 × 720, le plan du thème comme image de départ, sans carte de profondeur ni de contours. Graines retenues : **pins 793668, automne 793668, champignons 439952**. Chaque image source embarque ses réglages : `python comfy_meta.py lire <source.png>` les relit.
+
+## Le journal des tours
+
+| Tour | Ce qui change | Retenu | Pourquoi |
+|:---|:---|:---|:---|
+| 1 | Génération libre, le prompt seul, un sentier en S et deux branches décrits en mots ; trois thèmes, quatre graines | aucun | Les branches ne sortent presque jamais : Z-Image ne suit pas une disposition décrite en mots. SDXL, essayé sur les mêmes prompts, lit la caméra haute comme une vue de dessus |
+| 2 à 4 | Les chemins imposés par une esquisse (ControlNet Union 2602 lite, en Scribble) : traits de bord à 0.8, chemins pleins à 0.65, puis à 0.8 | aucun | Le tracé tient à 0.8, mais les bords deviennent des rails, ou les branches disparaissent à 0.65 ; le propriétaire abandonne les sentiers |
+| 5 | Le plan `arene`, sans sentier, le même pour les trois thèmes | aucun | Les couleurs du plan l'emportent : l'automne et les champignons sortent verts, aux troncs bruns, sur un sol uni |
+| 6 | Le plan repeint par thème | aucun | Les thèmes se reconnaissent, mais ternes, sur un sol presque uni |
+| 7 | Le plan repeint par thème, plus saturé, son sol semé de taches | pins 793668, automne 793668, champignons 439952 | Choisis par le propriétaire ; les champignons sont à retravailler |
+
+## Après la génération
+
+- **L'import :** `python window_import.py forest_arene_<thème>_source.png forest_arene_<thème>_detail.aseprite --taille 640x360 --couleurs-peintes --moyenne`. Il n'y a pas de passe de détail.
+- **La retouche :** pas faite. Les champignons 439952 sont à retravailler : de nouvelles graines, parties de cette image, sont à l'essai.
+- **Les emplacements :** pas encore posés. Ils se poseront à la main, une box par place et par nombre d'ennemis, quand l'outil et la décision existeront (maquette du deck du plateau sans cadre, diapositives 103 à 105).
+
+## Les fichiers
+
+| Fichier | Rôle |
+|:---|:---|
+| `forest_arene_plan.png` | Le plan en aplats, 1280 × 720, dans les couleurs des pins : `python decor_forest_combat.py forest_arene_plan.png --variante arene` |
+| `forest_arene_<thème>_plan.png` | Le plan du thème, l'image de départ de la génération : `python decor_plan_theme.py forest_arene_plan.png <thème> forest_arene_<thème>_plan.png` |
+| `forest_arene_<thème>_source.png` | L'image générée par Z-Image, 1280 × 720, intacte |
+| `forest_arene_<thème>_detail.aseprite` | Le décor, 640 × 360 : le livrable |

@@ -11,7 +11,7 @@ ennemis ; les rochers et la mousse restent hors de la clairiere.
 
     python decor_forest_combat.py ../decors/forest/combat/forest_combat_plan.png [<controle.png>] [--variante <nom>]
 
-Cinq variantes, faites le 28/11 ; sentier_s est le plan du decor retenu :
+Six variantes, faites le 28/11 ; sentier_s est le plan du decor installe, arene celui des decors d'arene :
   clairiere  la clairiere de terre battue ; le sentier en ressort au fond, vers la droite
   serpente   le sentier part de sous le heros, s'arrete au bord d'une grande clairiere ronde, et repart de son fond
              en serpentant vers la gauche, puis vers le fond (retenue le 28/11)
@@ -20,6 +20,9 @@ Cinq variantes, faites le 28/11 ; sentier_s est le plan du decor retenu :
   sentier_s  la clairiere ronde de serpente, traversee par un sentier etroit en S, dessine en entier : il passe
              entre le Kobold et la Faucheuse (places 1 et 2), puis derriere l'arc, et sort au fond vers la droite.
              Fait le 28/11 pour Z-Image, qui suit le sentier du plan au lieu de l'effacer
+  arene      une grande clairiere moussue, sans sentier, qui couvre tout le milieu et le bas de l'ecran : les
+             ennemis y sont poses a des emplacements choisis a la main, decor par decor. Son plan se repeint
+             pour chaque theme (decor_plan_theme.py)
 
 L'image fait 1280 x 720, deux fois la grille du decor. <controle.png> recoit le plan sous le gabarit et ce que
 l'interface recouvre, a la taille de l'ecran (decor_gabarit.py --interface --legende).
@@ -58,6 +61,8 @@ VARIANTES = {
                       sentier=[(0.0, 1.0), (0.0, 1.44), (-0.08, 1.79), (-0.25, 2.26), (-0.37, 2.81), (-0.38, 3.69),
                                (0.0, 4.52), (0.56, 5.41), (0.96, 7.15), (0.98, 10.08)]),
     "fermee": dict(sol="mousse", fond="ferme", sentier=[(0.0, 1.0), (0.0, 1.6), (0.02, 2.2)]),
+    "arene": dict(sol="mousse", fond="ouvert", clairiere=dict(a=1.6, zc=2.95, b=2.0),
+                  sentier=[(0.0, 0.01), (0.0, 0.02)]),  # pas de sentier : un sentier hors de l'image
     "dalles": dict(sol="dalles", fond="ouvert",
                    sentier=[(0.0, 1.0), (0.0, 1.7), (-0.1, 2.8), (-0.45, 4.4), (-1.0, 5.4), (-1.5, 6.6), (-1.7, 8.2)]),
 }
