@@ -2,7 +2,7 @@
 
 **État :** faits le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; trois thèmes retenus par le propriétaire le même jour ; les champignons, repris d'une variation, restent à retravailler pour leur palette
 
-Trois décors de combat d'arène pour le lieu « forêt », en 640 × 360 (B74), en couleurs peintes (B80) : une grande clairière vide au milieu, sans sentier, où le jeu posera les ennemis à des emplacements choisis à la main, décor par décor, selon leur nombre. Ce sont les premiers décors faits pour ces emplacements : ils ne suivent plus l'arc fixe des ennemis. Ils ne portent **ni structure ni calques**, ni encore leurs emplacements. Le décor de combat installé, `../combat/`, reste celui que le jeu attend ; poser ces décors dans le jeu, et le placement des ennemis par emplacements, sont le travail d'une vague.
+Trois décors de combat d'arène pour le lieu « forêt », en 640 × 360 (B74), en couleurs peintes (B80) : une grande clairière vide au milieu, sans sentier, où le jeu posera les ennemis à des emplacements choisis à la main, décor par décor, selon leur nombre. Ce sont les premiers décors faits pour ces emplacements : ils ne suivent plus l'arc fixe des ennemis. Ils ne portent **ni structure ni calques**, ni encore leurs emplacements. Le jeu affiche, depuis la vague 2 du bestiaire (0.6.2), le décor de combat de la forêt exporté en `assets/data/locations/forest/combat.png` par `export_jeu.py`, sur la rangée des ennemis ; ni le décor refait sur le gabarit le 28/11 (`../combat/`), ni ces arènes n'y sont encore. Les poser dans le jeu, et y placer les ennemis par emplacements, sont le travail d'une vague.
 
 ## 1. Identité
 

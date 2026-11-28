@@ -319,7 +319,7 @@ Trois fichiers sortent : la figure cadrée (`<préfixe>_cadree.png`), sa silhoue
 ### Ancienne étape 6 — Ramener sur la grille et séparer en calques
 
 `python creature_mots_layers.py <préfixe> <nom>.aseprite --recette <nom>_calques.json --apercu <fond.aseprite> <nom>_<biome>.aseprite`. On obtient :
-- **le sprite seul**, sur fond transparent : c'est le livrable ;
+- **le sprite seul**, sur fond transparent : c'est le livrable. Il entre dans le jeu par `python export_jeu.py ../sprites/<famille>/tier_<n>/<nom>.aseprite ../../assets/data/enemies/<id>/sprite.png --taille 128x192`, ses calques visibles aplatis (le liseré est abandonné depuis le 25/11/2026) ;
 - **un aperçu**, la créature posée sur un fond de fenêtre de son biome, pour la retoucher en situation. Tant qu'un biome n'a pas ses fonds, on prend ceux de la forêt ;
 - **la planche des calques** (`<préfixe>_calques.png`), chaque calque seul sur un fond vif.
 
@@ -478,7 +478,7 @@ Une créature validée peut aussi paraître trop petite devant son fond (le Kobo
 | Fichier | Rôle |
 |:---|:---|
 | `<nom>_brief.md` | Le brief : les réponses du propriétaire, le prompt en cours et le journal des tours |
-| `<nom>.aseprite` | Le sprite, sur fond transparent : le livrable. Ses calques : Ombre, puis Créature, ou ceux de sa recette de calques (étape 8) |
+| `<nom>.aseprite` | Le sprite, sur fond transparent : le livrable, exporté en `assets/data/enemies/<id>/sprite.png` par `export_jeu.py`, ses calques visibles aplatis. Ses calques : Ombre, puis Créature, ou ceux de sa recette de calques (étape 8) |
 | `<nom>_masque.png` | Le masque de la figure par BiRefNet (étape 5), d'où la grille fine se rejoue |
 | `<nom>_calques.json` | S'il y a des calques : leur ordre, et les mots qui désignent chacun (étape 8) |
 | `<nom>_retouches.json`, `<nom>_<biome>.aseprite` | Ancienne chaîne seulement : les retouches de la passe de netteté, et l'aperçu sur un fond de fenêtre. Ils vont aux archives avec la version 128 × 192 qu'ils accompagnent |
