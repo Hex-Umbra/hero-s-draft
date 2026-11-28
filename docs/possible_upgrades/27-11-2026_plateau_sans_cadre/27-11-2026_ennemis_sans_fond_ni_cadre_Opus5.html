@@ -1067,6 +1067,47 @@ python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/com
   </div>
 </section>
 
+<section class="slide dense final" id="s103">
+  <span class="num">Quinzième partie · Des emplacements posés sur l'image</span>
+  <h2>Le moteur suit l'image, au lieu que l'image suive le moteur</h2>
+  <p class="lead">Une idée du propriétaire : chaque décor porte ses propres emplacements d'ennemis, posés à la main, et le jeu y place les ennemis selon leur nombre. L'essai reprend la forêt générée librement (elusarca, graine 143523), celle où les ennemis flottaient sur l'arc fixe.</p>
+  <div class="row">
+    <figure><img src="images/103_foret_libre_elusarca_s143523.png" alt="L'arc fixe sur la forêt libre"><figcaption><b>Aujourd'hui, l'arc fixe.</b> Le jeu place les ennemis sans regarder l'image : le Kobold, la Faucheuse et le Gobelin se tiennent devant les troncs, au-dessus du sol.</figcaption></figure>
+    <figure><img src="images/141_emplacements_jeu_5.png" alt="Les mêmes ennemis sur des emplacements posés à la main"><figcaption><b>Des emplacements posés à la main, sur la même image.</b> Chaque ennemi a ses pieds sur la mousse ou sur le sentier : le Slime et le Squelette au premier plan, le Kobold et le Gobelin dans la clairière, la Faucheuse au fond du sentier. La barre de PV suit le sprite.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce que ça change pour les décors</h3><p>Le décor n'a plus besoin du plan qui force l'arc : il peut être généré librement, pour la qualité, et les places se posent ensuite là où le sol est vraiment. Le héros garde sa place fixe, la même sur chaque image.</p></div>
+</section>
+
+<section class="slide dense final" id="s104">
+  <span class="num">Quinzième partie · Des emplacements posés sur l'image</span>
+  <h2>Dans Aseprite : une box par place, et le calque de l'interface</h2>
+  <div class="row">
+    <figure><img src="images/140_emplacements_boxes_5.png" alt="Les boxes des cinq places et celle du héros"><figcaption><b>Ce que le propriétaire pose.</b> En bleu, une box par place, nommée <code>slot_5_1</code> à <code>slot_5_5</code> pour cinq ennemis ; le point au milieu du bas est l'ancre des pieds. En orange, la box du héros, posée par un outil, au même pixel sur chaque décor. En voile clair, le calque de référence de l'interface : la barre du haut, l'orbe et le sceau, les piles, la main au repos, les médaillons, la barre du héros. Il se masque une fois les places posées.</figcaption></figure>
+    <div class="card"><h3>Comment ça marche</h3><ul>
+      <li><b>Les box sont des <i>slices</i> d'Aseprite</b> : des rectangles nommés posés sur l'image, le plus proche des spawn boxes de Godot ou d'Unity. Flame n'a pas d'éditeur de scène, mais il n'en a pas besoin : un emplacement n'est qu'une coordonnée qu'il lit.</li>
+      <li><b>Un script exporte les slices en JSON</b>, à côté du décor, dans les pixels de la grille de 640 × 360 :
+<pre>{ "heros": [320, 313],
+  "places": {
+    "1": [[367, 199]],
+    "3": [[200, 245], [367, 199], [453, 240]],
+    "5": [[143, 267], [217, 233], [367, 199],
+          [443, 230], [510, 263]] } }</pre></li>
+      <li><b>Le jeu convertit ces points</b> avec la même mise à l'échelle que le fond, et dessine du plus lointain au plus proche : l'ennemi du devant cache celui du fond.</li>
+      <li><b>Un mode debug</b> peut dessiner les places par-dessus le fond en jeu, comme les gizmos de Godot.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s105">
+  <span class="num">Quinzième partie · Des emplacements posés sur l'image</span>
+  <h2>Chaque nombre d'ennemis a ses propres places</h2>
+  <figure><img src="images/142_emplacements_3_et_1.png" alt="Les places pour trois ennemis et pour un ennemi"><figcaption><b>En haut, trois ennemis ; en bas, un seul.</b> À gauche les box posées, à droite le combat. Les places de trois ennemis ne sont pas trois des cinq places : elles se resserrent sur la clairière. L'ennemi seul se tient au fond du sentier, face au héros.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Décidé avec le propriétaire</h3><ul><li><b>Les boss</b> ont leurs décors à eux, des arènes, avec leurs propres places.</li><li><b>Le héros</b> a une place fixe, la même partout, posée par un outil.</li><li><b>Les ennemis</b> sont placés à la main, décor par décor, pour chaque nombre d'ennemis.</li><li><b>L'interface ne bouge pas</b>, et les stats d'un ennemi sont collées à son sprite : le calque de référence suffit, sans vérification automatique.</li></ul></div>
+    <div class="card"><h3>Ce qui reste ouvert</h3><ul><li>La taille : les ennemis gardent ×1, comme aujourd'hui, ou une place porte une échelle pour la perspective.</li><li>Garder au-dessus de chaque box la place de la barre de PV, sous la barre du haut.</li><li>Le travail : une décision B pour le bestiaire, l'outil d'export des slices, puis le placement dans <code>layout_system.dart</code>, qui calcule aujourd'hui un arc fixe.</li></ul></div>
+  </div>
+</section>
+
 <nav id="nav">1 / 1</nav>
 <script>
   const slides = [...document.querySelectorAll(".slide")];
