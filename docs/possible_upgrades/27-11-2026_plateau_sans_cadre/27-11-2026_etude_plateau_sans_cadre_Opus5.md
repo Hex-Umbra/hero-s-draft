@@ -291,7 +291,7 @@ La classe suit l'orchestration §5 : **D** amende une décision acquise, **P** s
 
 **Les réponses du propriétaire, le 27/11** : Q1 à Q4 **selon la recommandation**. La recette s'adopte tout de suite, pour les six sprites restants du tier 1 et toute la suite, indépendamment du plateau. Le budget est de 24 couleurs. Après la grille, aucun nettoyage ni passe de netteté, et les calques en option, après la validation du design et de la taille. Le Gobelin, le Slime et le Kobold repassent en 🟡 et se remettent sur la grille depuis leur figure source. Elles deviendront des décisions B avec celles du plateau, sur la branche de la vague 3 ; d'ici là, elles s'appliquent au workflow des créatures. **Appliquées le même jour :** le workflow des créatures est réécrit (étapes 5 à 9, avec `creature_grille.py` et `creature_arc.py`), et le Gobelin, le Slime et le Kobold, remis sur la grille fine depuis leur figure source, sont validés par le propriétaire dans l'arc, le Kobold gardé à 306 pixels.
 
-**Q5, ce qui est relevé** : le fichier est `elusarca-pixel-art.safetensors`, dans `ComfyUI-Shared/models/loras/` de Comfy Desktop. Il pèse 170 128 232 octets, son SHA-256 est `e714a8aef58a26933644a1976077a317c0b5ca41fd9b48ffe882ed3377029ce5`, et il est daté du 26/11/2026. Ses métadonnées disent qu'il a été entraîné par ai-toolkit 0.7.8 (ostris), sans nommer de source. **Son URL de téléchargement reste à donner par le propriétaire.**
+**Q5, ce qui est relevé** : le fichier est `elusarca-pixel-art.safetensors`, dans `ComfyUI-Shared/models/loras/` de Comfy Desktop. Il pèse 170 128 232 octets, son SHA-256 est `e714a8aef58a26933644a1976077a317c0b5ca41fd9b48ffe882ed3377029ce5`, et il est daté du 26/11/2026. Ses métadonnées disent qu'il a été entraîné par ai-toolkit 0.7.8 (ostris), sans nommer de source. **Sa source, donnée par le propriétaire et vérifiée le 28/11** : le dépôt Hugging Face `reverentelusarca/elusarca-pixel-art-style-lora-zimage-turbo`, sous licence Apache 2.0, comme Z-Image Turbo. Le dépôt ne contient que ce fichier, et l'empreinte qu'il publie est celle du fichier local. Le fichier y a été déposé le 31/12/2025, au commit `e6c94820` : l'adresse figée sur ce commit est notée dans le [README des outils](../../../art_src/tools/README.md). Apache 2.0 permet l'usage commercial ; elle ne demande de garder la licence et la mention de l'auteur que si le LoRA lui-même est redistribué, ce que le jeu ne fait pas. **Reste la copie de sauvegarde**, hors du dossier de ComfyUI, à un endroit choisi par le propriétaire.
 
 ### 8.2. Le plateau
 
@@ -347,6 +347,8 @@ La classe suit l'orchestration §5 : **D** amende une décision acquise, **P** s
 
 ### 8.3. Ce qui est retenu sur maquettes et s'écrirait tel quel
 
+*Écrit le 27/11, avant les réponses : la ronce autour de la barre et l'arc remonté sont dépassés par B102 et B109 (§8.5).*
+
 - La main en bas.
 - Le héros à sa taille.
 - L'arc remonté : +20 px au centre, +36 aux bords.
@@ -363,6 +365,67 @@ Ces choix sont laissés à son orchestrateur :
 - les sursauts et la mort depuis les pieds ;
 - les fonctions pures d'abord, dans un premier plan sans effet visible ;
 - pas d'interrupteur.
+
+### 8.5. Les décisions à écrire, B94 et suivantes — la proposition soumise au « ok »
+
+**Rédigée le 28/11/2026, d'après les réponses du propriétaire à Q1 à Q15 et au gabarit de perspective. Rien n'est écrit dans le cadrage.** Après le « ok », elles s'écrivent dans une section §1.10 du cadrage, sur la branche de la vague 3, au format des autres. Chaque décision amendée y est réécrite sous sa forme en vigueur, avec la note *Amendée par Bxx* (§9). Les numéros sont provisoires, jusqu'à l'écriture.
+
+**La recette des sprites**
+
+| N° | Décision | Source | Date |
+|:---|:---|:---:|:---|
+| **B94** | *Amende le workflow des créatures et la définition d'un ✅ (B65).* **Un sprite se génère sous Z-Image Turbo avec le LoRA elusarca à 0,8, puis se pose sur la grille fine ×1** : un pixel d'art pour un pixel d'écran en 1080p, à la taille libre de la créature, son sol à 12 pixels du bas du canevas, son ombre dans un calque à part. La recette vaut pour tous les sprites restants et pour la suite, indépendamment du plateau. | Q1 | 27/11 |
+| **B95** | *Amende B80 pour les créatures.* **Chaque créature a sa palette propre de 24 couleurs**, tirée d'elle-même : elle n'est plus en Apollo exact. La phrase de palette du prompt la garde dans les tons d'Apollo. L'écusson et les gemmes de la barre restent en Apollo. | Q2 | 27/11 |
+| **B96** | *Amende le workflow des créatures.* **Après la grille, il n'y a ni nettoyage, ni passe de netteté, ni liseré.** Les calques sont optionnels, après la validation du design et de la taille. **Aucune épaisseur minimale n'est imposée** : le compte des traits d'un pixel que donne l'outil de grille sert d'alerte, et un vrai trait d'un pixel se reprend à la main. | Q3, Q15 | 27/11, 28/11 |
+| **B97** | *Amende B65.* **Un sprite est ✅ quand il est sur la grille fine et que le propriétaire l'a validé dans l'arc**, sur les décors de son lieu. Le Gobelin, le Slime et le Kobold, remis sur la grille depuis leur figure source, sont ✅ depuis le 27/11. | Q4 | 27/11 |
+| **B98** | **La provenance du LoRA elusarca est consignée avant qu'il porte le bestiaire** : son adresse de téléchargement, sa version, sa licence, son empreinte, et une copie rangée hors du dossier de ComfyUI. | Q5 | 27/11 |
+
+**La place dans le programme**
+
+| N° | Décision | Source | Date |
+|:---|:---|:---:|:---|
+| **B99** | *Amende B62 ; amende B45 et B61.* **La mise en scène est la seconde partie de la vague 3, sous la version `0.6.3`**, sur la même branche, après le test de la première partie. Elle suit le cycle complet (spec, plan, implémentation, compte rendu), dans sa fiche `vague_3bis_mise_en_scene.md`. La vague 3 demande donc des sprites. Aucune autre version ne bouge. | Q6 | 27/11 |
+| **B100** | *Amende B52 pour son calendrier, et B75.* **Les ennemis de la mise en scène** : le Slime et le Gobelin neufs, le Squelette refait sur la nouvelle recette, et l'Orc détouré par masque, en transitoire jusqu'à sa refonte au tier 3. | Q7 | 27/11 |
+
+**Le plateau**
+
+| N° | Décision | Source | Date |
+|:---|:---|:---:|:---|
+| **B101** | *Rend caduques B67, B73, B75, B77 et B87 ; amende B66, B74, B81 et B82.* **Les ennemis se posent directement sur le décor de combat, sans fond de fenêtre ni cadre de tier.** Le décor par lieu et `LocationCatalog` restent. Les fonds de fenêtre, les canevas de cadre, les peintures recadrées, l'ancrage au gabarit et le tirage du fond disparaissent. Le dessin de la ronce n'est plus affiché ; l'écusson et les gemmes du tier passent sur la barre (B102). | étude | 27/11 |
+| **B102** | *Amende B12, B81 et B82.* **La barre de PV se pose au-dessus du pixel opaque le plus haut du sprite, centrée sur ses pieds, sans ronce** : seuls l'écusson et les gemmes de son tier l'entourent. Le voile d'armure reste. L'intention se pose au-dessus de la barre. `enemy.json` n'a pas de point d'ancrage : une arme qui dépasse, comme la faux, compte dans le haut du sprite. | Q11 | 27/11 |
+| **B103** | *Amende B14, B55, B57 et B92 ; rend caduque B39.* **Les statuts d'un ennemi : trois icônes avec leur valeur, entre sa barre et sa tête**, la barre remontée d'une ligne d'icônes. Les altérations passent avant les bonus. Au-delà de trois, une pastille « +N » en bas à droite ; au survol, les autres apparaissent en dessous. Au doigt, il n'y a pas de survol : un simple toucher sur l'ennemi ouvre sa fiche, qui montre tous ses statuts (B13). L'esquive et le butin du Gobelin sont des icônes parmi les autres. | Q13 | 27/11, 28/11 |
+| **B104** | *Amende à l'écran B18, B21, B28 et B30 ; amende B91 pour la place, et B93.* **Le moteur place lui-même les ennemis sur l'arc, d'après la largeur réelle de chaque sprite** (son alpha). L'arc a son centre en x = 960, 760 pixels de demi-largeur et 300 de hauteur ; les pieds y vont de y = 530 au centre à y = 700 aux bords. Jusqu'à cinq ennemis, les places sont à 32° l'une de l'autre ; à six, à 128 / (n − 1). Si un bord sort de la bande de x = 190 à 1730, l'arc se resserre degré par degré, jusqu'à 12°. Si deux voisins se touchent, ils sont rangés côte à côte à 24 pixels l'un de l'autre, le groupe centré. S'ils ne tiennent toujours pas, ils sont réduits ensemble, à l'affichage, au facteur qu'il faut ; le fichier du sprite garde sa taille ×1. Les règles de composition (la demi-place, la meute, six au plus, la réserve) ne changent pas. | Q9 | 27/11 |
+| **B105** | *Amende B72, B85 et B90 ; rend caduques B83 et B91 pour la taille.* **La créature est à ×1 en 1080p ; sur les autres écrans, elle suit la hauteur de l'écran, lissée** : ×1,33 en 1440p, ×2 en 4K, net. B86 (la fenêtre maximisée) et B88 (le décor hors 16:9) ne changent pas. | Q10 | 27/11 |
+| **B106** | *Amende B13, B40, B79, B84 et B89.* **À l'ouverture de sa fiche, l'ennemi s'agrandit sur place**, ancré à ses pieds, avec son contour ambre, sous un voile qui estompe la scène. Il double ; s'il ne tient pas, il est ramené à la hauteur libre sous les icônes du haut. Sa barre, son intention et ses statuts passent dans le panneau de la fiche, posé du côté où il y a la place. Le contenu de la fiche ne change pas (B34 à B37). | Q12 | 28/11 |
+| **B107** | *Amende B78.* **Le contour de ciblage suit la silhouette** : 2 pixels, cyan pour une cible possible, ambre avec un halo pour la cible choisie ou la fiche ouverte. Le liseré blanc reste absent. | maquettes | 27/11 |
+
+**L'interface du combat et le héros**
+
+| N° | Décision | Source | Date |
+|:---|:---|:---:|:---|
+| **B108** | *Rend caduque B9 ; amende B6 (et B38, par B113).* **L'interface du combat est le mélange retenu sur maquette** (diapositives 53 et 54), sans aucun panneau. Les signatures sont des médaillons de part et d'autre du héros. L'intention de chaque ennemi se lit au-dessus de sa barre. La pioche et la défausse sont dans les coins du bas, et les icônes du haut sont compactes. L'orbe du mana est en bas à gauche. La barre de PV du héros, sans cadre, est au-dessus de sa tête, et ses statuts sont en languettes contre ses flancs, les bonus à gauche, les altérations à droite. Le sceau de fin de tour est le symétrique de l'orbe par rapport au centre de l'écran : il ne dépend pas de la main. Le compteur de tours est au-dessus du sceau. B6, B10, B31 et B56 valent pour les pastilles au-dessus des ennemis. | Q8 | 27/11 |
+| **B109** | *Complète B108.* **La main au repos est à 50 %, à moitié sous le bas de l'écran ; quand la souris la survole, toute la main reprend sa taille et sa disposition normales.** Le héros et l'arc descendent de 140 pixels : les pieds du héros sont en y = 940. | Q8 | 27/11 |
+| **B110** | **Les héros seront refaits par la recette des ennemis** (B94), **après la mise en scène.** Pour la mise en scène, l'illustration de chaque classe, détourée, sert de transitoire. | Q14 | 28/11 |
+| **B113** | *Amende B38.* **Le détail du héros est sa fiche, symétrique de celle des ennemis** (B13, B106). Un simple toucher ou un clic sur le héros l'ouvre, aux mêmes conditions : au tour du joueur, quand aucune carte ni signature n'attend de cible. Le voile estompe la scène ; le héros s'agrandit sur place, ancré à ses pieds, avec son contour ambre, ×2 ramené à la hauteur libre s'il ne tient pas. Son panneau montre ses PV, son armure, sa Puissance, ses altérations puis ses bonus (le nom, la valeur, la durée), et l'état de ses signatures. Un toucher ailleurs la referme. Le panneau des effets du héros disparaît. | B38 | 28/11 |
+
+**Les décors de combat**
+
+| N° | Décision | Source | Date |
+|:---|:---|:---:|:---|
+| **B111** | *Amende B74 et le workflow des décors.* **Tous les décors de combat suivent un même gabarit de perspective.** L'arc se lit comme un cercle posé au sol, vu par une caméra droite, le héros sur le même sol. L'horizon est à y = 180 (y = 60 sur la grille du décor), et le point de fuite est au centre de l'écran. Le sol est libre et plat dans la zone des pieds et à la place du héros. Les objets debout se posent derrière l'arc ou sur les côtés, à l'échelle de leur profondeur. Le plan de chaque décor part du gabarit. Les ennemis gardent leur taille ×1 : c'est une convention de scène. | gabarit | 28/11 |
+| **B112** | *Amende B74.* **Les trois décors de combat (la forêt, le cimetière, le donjon) sont refaits** sur le gabarit, avec les nouveaux modèles, pour que les ennemis ne flottent plus. Ils se contrôlent avec les sprites de la grille fine, sans liseré ni contour clair. | Q15 | 28/11 |
+
+**Les réponses du propriétaire aux points ouverts (28/11/2026)** :
+
+- **Q9** : confirmé. La réduction se fait à l'affichage, dans le moteur ; le fichier du sprite n'est pas touché (B104).
+- **Q13** : les altérations passent avant les bonus ; au doigt, un simple toucher ouvre la fiche (B103).
+- **B110** : les héros seront refaits après la mise en scène.
+- **Les créatures sombres** : rien pour le moment, ni liseré ni règle de décor. La question se reposera quand une créature plus sombre que les autres sera produite.
+- **B38** : le panneau des effets du héros disparaissait avec les autres, alors qu'au doigt il était le seul détail du héros. Quatre affichages sont mis en maquette dans les diapositives 72 à 74 (images `74` à `78`, script `maquettes/maquette_detail_heros.py`) : la fiche du héros, les languettes qui se déroulent, une infobulle par icône, le tiroir des effets. **Le propriétaire retient la fiche du héros**, selon la recommandation (B113).
+
+**Le propriétaire a donné son « ok » sur la liste B94 à B113, le 28/11/2026.** Elle s'écrit dans le cadrage comme le dit le §9.
+
+**Aucun point ne reste ouvert dans la liste.** Seule la copie de sauvegarde du LoRA (Q5) reste à ranger, à un endroit que le propriétaire choisira plus tard ; elle ne retient pas l'écriture des décisions.
 
 ---
 
