@@ -1,73 +1,62 @@
 # Brief — Cimetière, combat
 
-**État :** décor validé le 24/11/2026, dans sa seconde version : le dernier pas refait à 0.5, après l'analyse de la première.
+**État :** refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca ; retenu par le propriétaire le même jour
 
-Le décor de combat du lieu « cimetière » (`graveyard`), en 640 × 360 (B74), en couleurs peintes (B80). C'est le second décor produit par le [workflow des décors](../../../docs/workflow_decor.md), et le premier mené d'un bout à l'autre par ses outils : il sert d'essai 7, celui qui dit si la méthode tient sur un autre sujet que la forêt. Il n'a pas eu de session de brief en quatre blocs : le propriétaire a choisi le sujet sur des esquisses libres, que ce document résume. Il ne porte **ni structure ni calques** : c'est une image à plat.
+Le décor de combat du lieu « cimetière » (`graveyard`), en 640 × 360 (B74), en couleurs peintes (B80). C'est le second décor fait par Z-Image Turbo et le LoRA elusarca, après la forêt. Le décor du 24/11 reste dans l'historique de git : c'était une image SDXL repeinte en trois passes, son horizon au milieu de l'écran et ses croix devant les ennemis. Il ne porte **ni structure ni calques** : c'est une image à plat. Sa fabrication est racontée dans le [deck du plateau sans cadre](../../../../docs/possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_ennemis_sans_fond_ni_cadre_Opus5.html), diapositives 89 à 97.
 
 ## 1. Identité
 
 - **Le lieu et l'écran :** le cimetière, le combat.
-- **Ce qu'on comprend au premier regard :** un vieux cimetière, la nuit, sous une grande lune ; des croix de pierre, deux arbres morts.
-- **Les fonds de fenêtre du lieu :** aucun pour l'instant. Le décor a été contrôlé sous les fonds de fenêtre de la forêt.
-- **D'où vient le sujet :** quatre idées de cimetière, trois graines chacune, en génération libre. Le propriétaire a retenu l'idée « sous les arbres morts », graine 121064 : un grand arbre mort à gauche, une grande lune pâle à droite, des croix, un sentier clair.
+- **Ce qu'on comprend au premier regard :** un vieux cimetière la nuit, sous une grande lune pâle ; des croix et des stèles semées dans l'herbe, un sentier qui serpente entre elles.
+- **Les fonds de fenêtre du lieu :** aucun pour l'instant.
+- **Ce qui le distingue de la forêt :** pas de sol à part, pas de clairière. Un cimetière a peu de chemins : les ennemis se tiennent parmi les tombes, et le sol est le même partout (décision du propriétaire, 28/11).
 
 ## 2. L'écran et son interface
 
-Sur la grille de 640 × 360 : la rangée des ennemis de y = 14 à 126, le héros centré en (320, 184), la main à partir de y = 238 entre x = 95 et 545. Ces places sont lues dans le code, pas mesurées sur une capture.
+Le décor suit le gabarit de perspective (`art_src/tools/decor_gabarit.py`) : l'horizon à y = 60 sur la grille, le point de fuite au centre, l'arc des ennemis de B104 et les pieds du héros en y = 313 (940 en 1080p, B109).
 
-Posée telle quelle sous le combat, l'esquisse retenue perdait l'essentiel : sa lune coupée par la dernière carte d'ennemi, ses tombes et son sentier sous la main. Le plan garde ses éléments et les replace :
-
-- **L'horizon et ses tombes remontent** dans la bande restée visible, de y = 126 à 238.
-- **La lune descend dans cette bande,** à droite du héros.
-- **Le tronc de l'arbre mort se range à gauche de la première carte ;** une masse sombre lui répond au bord droit.
-- **Le sentier passe sous le héros et sous la main.**
+- **Le sentier part de sous le héros** et fait un S : il passe entre le Kobold et la Faucheuse (places 1 et 2), puis repart à droite et se perd au loin, sans grille au bout.
+- **Au milieu de l'écran, derrière la Faucheuse, deux chemins plus étroits** s'en écartent et filent vers les coins du fond, derrière le Kobold et derrière le Gobelin.
+- **Les tombes sont semées autour des places des ennemis**, entre elles, derrière elles ou devant elles. Le plan s'écarte ici d'une règle du gabarit : des tombes se dressent dans la bande des ennemis. Elles ne recouvrent ni la silhouette d'un ennemi (260 × 320 pixels autour de sa place en 1080p), ni le sol sous ses pieds, ni la place du héros et de ses médaillons.
+- **La lune est au ciel, en haut à droite,** au-dessus des têtes ; deux arbres morts cadrent les bords.
 
 ## 3. Les plans et les objets
 
-Du plus lointain au plus proche : le ciel de nuit et ses étoiles, la lune, les tombes lointaines sur l'horizon, les croix de pierre sur leurs socles, le sol et son sentier, les deux arbres morts aux bords avec leurs racines. Aucun personnage, aucun animal.
+Du plus lointain au plus proche : le ciel de nuit et la lune, les arbres morts et les tombes lointaines de l'horizon, les croix de bois et les stèles autour des ennemis, le sol d'herbe sombre, le sentier et ses deux chemins, les deux arbres morts du cadre. Aucun personnage, aucun animal.
 
 ## 4. Couleurs et style
 
-Les tons froids d'Apollo — bleu nuit, bleu ardoise, gris de pierre — avec l'ivoire de la lune et la rouille des arbres pour accents. Pas de brume. Le décor garde ses couleurs peintes : il n'est pas ramené sur la palette.
+Des bleus nuit et des gris ardoise, l'ivoire de la lune et du sentier, la rouille des croix de bois. Pas de brume. Le décor garde ses couleurs peintes : il n'est pas ramené sur la palette.
 
 ## Le prompt
 
-> dark fantasy pixel art illustration of an old graveyard at night, wide view, a large gnarled leafless dead tree on the left edge, a large pale full moon low above the horizon on the right, empty scene, highly detailed background with rows of weathered tombstones, stone crosses, twisted roots, a pale dirt path in the center and a deep blue starry night sky, moody lighting, muted cold palette of deep navy blue, slate blue and teal greys, with sparse warm accents of rust, ember orange and old ivory, 16-bit, crisp pixels, highly detailed
+> dark fantasy pixel art of an old graveyard at night, an empty scene with no people, no creatures, no skeletons and no animals. Small low weathered stone crosses and small old tombstones, some of them leaning, stand scattered here and there across the dark grassy ground, each on its own low mound of earth. A narrow pale dirt path starts in the foreground and winds in an S curve between the graves into the distance; in the middle of the image two narrower paths branch off from it and run diagonally towards the far left and far right corners. Two gnarled leafless dead trees frame the far left and right edges of the image, more dead trees on the horizon. A large pale full moon in the deep blue starry night sky, high on the right. Moody moonlight, without fog or mist. Muted cold palette of deep navy blue, slate blue and teal greys, with sparse warm accents of rust and old ivory, 16-bit, crisp pixels, highly detailed
 
-**Exclusions :**
+**Pas d'exclusions :** à CFG 1, le prompt négatif de Z-Image ne joue pas. Ce qu'on refuse s'écrit dans le prompt.
 
-> halloween, cartoon, cute, plain background, fog, mist, haze, people, person, character, creature, animal, skeleton, autumn, orange foliage, leaves
-
-Le même prompt et les mêmes exclusions aux trois générations, sur la graine 121064, LoRA à 0.8. La phrase de palette est celle des fonds de fenêtre de la forêt. Chaque image source embarque ses réglages : `python comfy_meta.py lire <image>` les relit.
+**Les réglages :** Z-Image Turbo, le LoRA `elusarca-pixel-art.safetensors` à 0.8, la graine 564620, un débruitage de 0.7, 1280 × 720, le plan comme image de départ, sans carte de profondeur ni de contours. L'image source embarque ses réglages : `python comfy_meta.py lire graveyard_combat_source.png` les relit.
 
 ## Le journal des tours
 
-| Tour | Passe | Ce qui change | Graine retenue | Pourquoi |
+| Tour | Plan | Ce qui change | Retenu | Pourquoi |
 |:---|:---|:---|:---|:---|
-| 0 | Esquisses libres, 1280 × 720 | Quatre idées, trois graines chacune, sans plan | 121064, idée « sous les arbres morts » | Choisie par le propriétaire pour son sujet et son ambiance |
-| 1 | Ensemble, 1280 × 720 | Le plan en aplats comme image de départ ; débruitage 0.8 puis 0.9, trois graines chacun | 121064, à 0.8 | À 0.8 le plan tient sur les trois graines ; à 0.9 la lune se dédouble ou s'enterre |
-| 2 | Détail, premier pas, 2560 × 1440 | Les trois images à 0.8 repeintes entières, à 0.8 | 121064 | La plus proche de l'esquisse ; ses croix se lisent des deux côtés du héros, sa lune est dégagée |
-| 3 | Détail, dernier pas, 5120 × 2880 | L'image entière repeinte d'un coup, à 0.6 | 121064 | Grille nette à 91,1 × 99,1 ; validé sous la maquette du combat, puis **écarté** : regardé seul, le décor portait sept objets inventés par ce pas — une croix sans pied, des tombes dans un arbre, une seconde lune |
-| 4 | Détail, dernier pas refait | Le même pas à 0.4, à 0.5, et à 0.6 avec un prompt sans objet | 121064, à 0.5 | 0.4 garde les gros pixels du premier pas ; le prompt sans objet change les croix en tours ; 0.5 affine sans refaire la scène, grille nette à 81,5 × 96,3 |
+| 1 | `allee`, `cercle`, `chapelle` | Trois plans sur le gabarit, sans génération | aucun | Le propriétaire ne veut pas de zone au milieu, comme une arène : un seul sentier, et des tombes autour des ennemis |
+| 2 | `eparses`, sentier vers une grille | Quatre graines à 0.8 | aucune | Les tombes sortent plus grandes que le plan et débordent sur les ennemis ; le propriétaire demande un sentier en S sans grille |
+| 3 | `eparses`, le S et deux chemins vers les coins | Quatre graines à 0.7, des tombes « petites et basses » dans le prompt | 564620 | La seule graine qui garde le S et les deux chemins ; aucune tombe ne recouvre un ennemi |
 
 ## Après la génération
 
-- **L'import :** `python window_import.py <image de 5120 × 2880> graveyard_combat_detail.aseprite --taille 640x360 --couleurs-peintes --source graveyard_combat_detail_source.png`. La grille est lue telle quelle, chaque case garde sa couleur peinte ; le `.aseprite` est en couleurs libres, la palette Apollo en nuancier.
-- **Le contrôle en situation :** `python decor_controle.py graveyard_combat_detail.aseprite <sortie.png>`, une maquette — quatre ennemis des tiers 1 à 3 dans leurs cadres provisoires, le héros, une main de cinq cartes.
-- **La retouche :** pas encore faite. Cinq points relevés sur le décor seul, agrandi :
-  - une stèle et deux petites croix dans les branches de l'arbre de gauche : à effacer ;
-  - des brindilles rouges sur deux croix, à gauche du héros : à effacer ;
-  - une branche qui pousse sur la croix du centre, présente dès le premier pas : à effacer ;
-  - une étoile trop grosse dans le ciel, entre la deuxième et la troisième carte d'ennemi : à réduire ;
-  - deux coins sombres sans forme, en bas de l'image, venus des masses de premier plan du plan : l'interface en cache une part.
-- **Pour rejouer les deux repeintes :** `python decor_repeindre.py graveyard_combat_ensemble_source.png 2560x1440`, puis `python decor_repeindre.py graveyard_combat_pas1_source.png 5120x2880 --denoise 0.5`.
+- **L'import :** `python window_import.py graveyard_combat_source.png graveyard_combat_detail.aseprite --taille 640x360 --couleurs-peintes --moyenne`. Il n'y a pas de passe de détail.
+- **Le contrôle en situation :** `python creature_arc.py <sortie> 0=<sprite> … --decor graveyard_combat_detail.aseprite --heros <héros.png>`, avec les cinq sprites de la grille fine et le Paladin détouré.
+- **Le contrôle du décor seul, agrandi, quart par quart,** fait le 28/11 : aucun objet inventé, rien qui flotte, aucune marque.
+- **La retouche :** pas faite. Points relevés :
+  - une dalle couchée derrière le Gobelin (place 3), qui semble sous ses pieds : à effacer, ou à garder comme tombe ;
+  - le cimetière est plus clairsemé que le plan : Z-Image a fait moins de tombes que le plan n'en posait.
 
 ## Les fichiers
 
 | Fichier | Rôle |
 |:---|:---|
-| `graveyard_combat_plan.png` | Le plan en aplats, 1280 × 720, écrit par `art_src/tools/decor_graveyard_combat.py` |
-| `graveyard_combat_ensemble_source.png` | L'image d'ensemble retenue, 1280 × 720 |
-| `graveyard_combat_pas1_source.png` | La repeinte en 2560 × 1440 |
-| `graveyard_combat_detail_source.png` | La repeinte en 5120 × 2880, intacte |
-| `graveyard_combat_detail.aseprite` | Le décor, 640 × 360 : le livrable, à retoucher |
+| `graveyard_combat_plan.png` | Le plan en aplats, 1280 × 720 : `python decor_graveyard_combat.py graveyard_combat_plan.png --variante eparses` |
+| `graveyard_combat_source.png` | L'image générée par Z-Image, 1280 × 720, intacte |
+| `graveyard_combat_detail.aseprite` | Le décor, 640 × 360 : le livrable |

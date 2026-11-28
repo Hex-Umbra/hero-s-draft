@@ -925,6 +925,95 @@ python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/com
   </div>
   <div class="card"><h3>Ce que montre l'essai</h3><ul><li><b>Dire la caméra suffit à monter l'horizon</b> : sans plan, les ennemis du fond ont maintenant un sol. La chaîne tient en une commande, une demi-minute par image.</li><li><b>Ce que le prompt ne tient pas exactement</b> : la place des troncs sur les côtés, au bord de la bande des ennemis, et la forme du sentier (un anneau plutôt qu'un S).</li><li><b>Recommandation : 44191</b>, la plus lisible, et une seule retouche, les deux taches. À essayer ensuite : la même recette sur d'autres graines, et pour le cimetière et le donjon.</li></ul></div>
 </section>
+<section class="slide dense final" id="s89">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Le cimetière, refait sur le gabarit</h2>
+  <p class="lead">Le décor du cimetière du 24/11 a le même défaut que l'ancienne forêt : son horizon passe sous les pieds des ennemis du fond de l'arc, et ses croix se dressent là où ils se tiennent. Les trois plans qui suivent gardent son sujet (la nuit, une grande lune pâle, des croix de pierre, des arbres morts, un sentier clair), mais posent tout par la caméra du gabarit, comme la forêt. Les ennemis se tiennent sur un sol à part, nu et plat ; la lune monte au ciel, à droite, au-dessus des têtes. Ce sont des plans en aplats : la génération y mettra la pierre, la terre et l'écorce.</p>
+  <div class="row">
+    <figure><img src="images/113_cimetiere_24_11.png" alt="Le cimetière du 24/11"><figcaption><b>Le cimetière du 24/11</b>, à refaire : l'horizon au milieu de l'écran, les croix devant les ennemis.</figcaption></figure>
+    <figure><img src="images/112_plan_cimetiere_allee_gabarit.png" alt="Le plan 1 sous le gabarit"><figcaption><b>Le plan 1 sous le gabarit.</b> La terre battue couvre la zone des pieds (en vert) et la place du héros ; les tombes et les arbres restent derrière elle ou sur les côtés. Les trois plans suivent les mêmes règles.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s90">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Trois plans, avec les ennemis et le héros</h2>
+  <div class="row">
+    <figure><img src="images/109_plan_cimetiere_allee.png" alt="Plan 1 : l'allée"><figcaption><b>1. L'allée.</b> Des rangées de tombes fuient de part et d'autre d'une terre battue. Le sentier part de sous le héros, passe entre la Faucheuse et le Gobelin et mène à une grille de fer, au fond à droite.</figcaption></figure>
+    <figure><img src="images/110_plan_cimetiere_cercle.png" alt="Plan 2 : le cercle"><figcaption><b>2. Le cercle.</b> Un muret de pierre rompu entoure la terre battue, comme une arène ; les tombes sont au-delà. Un grand arbre mort au fond à gauche. Le sentier s'arrête au bord du cercle, comme dans la forêt.</figcaption></figure>
+    <figure><img src="images/111_plan_cimetiere_chapelle.png" alt="Plan 3 : la chapelle"><figcaption><b>3. La chapelle en ruine.</b> Le dallage de la nef fait le sol des ennemis, et un mur aux arches brisées ferme le fond ; la lune se lève par son faîte effondré. C'est un lieu nouveau : un cimetière vu de l'intérieur de sa chapelle.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 1. L'allée</h3><p>C'est le plus proche du cimetière du 24/11 et le plus lisible : les rangées de tombes disent le lieu au premier regard, et leur fuite donne la profondeur. La grille donne un but au sentier, sans qu'il file droit au point de fuite. Le cercle est l'alternative : il fait de la clairière une arène, mais ressemble à la forêt. La chapelle demande plus à la génération : son mur et ses arches sont les objets que le générateur refait le plus. Script : <code>art_src/tools/decor_graveyard_combat.py --variante allee|cercle|chapelle</code>.</p></div>
+</section>
+<section class="slide dense final" id="s91">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Un quatrième plan : les tombes éparses, et un seul sentier</h2>
+  <p class="lead">Le propriétaire a écarté les trois plans : pas de zone au milieu cette fois, qui ferait une arène comme la forêt, mais un seul sentier, et des tombes placées par-ci par-là autour des ennemis. Un cimetière a peu de chemins : le sol est celui des tombes, et les ennemis se tiennent parmi elles.</p>
+  <div class="row">
+    <figure><img src="images/114_plan_cimetiere_eparses.png" alt="Les tombes éparses, avec les ennemis"><figcaption><b>Avec les ennemis et le héros.</b> Le sentier part de sous le héros, passe entre la Faucheuse et le Gobelin et mène à la grille. Les tombes se tiennent entre les ennemis, derrière eux, ou devant eux quand elles ne les cachent pas ; au premier plan, quelques-unes seulement, basses.</figcaption></figure>
+    <figure><img src="images/115_plan_cimetiere_eparses_gabarit.png" alt="Le même plan sous le gabarit"><figcaption><b>Sous le gabarit.</b> Ce plan s'écarte d'une règle du gabarit : des tombes se dressent maintenant dans la bande des ennemis, entre leurs places. Elles ne recouvrent ni la silhouette d'un ennemi (260 × 320 pixels autour de sa place), ni le sol sous ses pieds, ni la place du héros et de ses médaillons.</figcaption></figure>
+  </div>
+  <div class="card"><h3>À trancher avant la génération</h3><p>Une tombe entre deux ennemis peut gêner un ennemi plus large que ceux de la grille fine (un boss, un ennemi de tier 5). Le plan les tient à 130 pixels de chaque place ; c'est ce qu'il faudra vérifier avec les plus grands sprites quand ils existeront. Script : <code>decor_graveyard_combat.py --variante eparses</code>.</p></div>
+</section>
+<section class="slide dense final" id="s92">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Quatre graines sur le plan aux tombes éparses</h2>
+  <p class="lead">La recette de la forêt : Z-Image Turbo et elusarca à 0.8, le plan comme image de départ à 0.8, 1280 × 720, réduit en 640 × 360 par moyenne. Quatre graines neuves. Le prompt décrit des croix et des stèles « semées par-ci par-là », un seul sentier étroit jusqu'à une grille, la lune haute à droite.</p>
+  <div class="row">
+    <figure><img src="images/116_cimetiere_zimage_planche.png" alt="Les quatre graines avec les ennemis"><figcaption><b>Les quatre graines, avec les ennemis.</b> Le sentier, la grille, la lune et les arbres morts du cadre tiennent sur les quatre. Mais Z-Image fait moins de tombes que le plan, et plus grandes : au premier plan, elles débordent sur les places des ennemis.</figcaption></figure>
+    <div class="card"><h3>Graine par graine</h3><ul><li><b>965367</b> : une grande stèle derrière le Slime monte sur lui ; une croix touche la Faucheuse.</li><li><b>546104</b> : des tombes petites et rares, aucune ne recouvre un ennemi ; le sentier passe sous le Gobelin.</li><li><b>568432</b> : le plus de tombes, et les plus belles, mais le Slime est posé sur une stèle, et une grande croix penchée se dresse entre lui et le Kobold.</li><li><b>284755</b> : une très grande croix penchée devant le Slime ; le sentier passe sous le Gobelin.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s93">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Les deux meilleures, en grand</h2>
+  <div class="row">
+    <figure><img src="images/117_cimetiere_zimage_s546104.png" alt="Graine 546104"><figcaption><b>546104.</b> La plus lisible : chaque ennemi a son sol, aucune tombe ne le recouvre. Mais le cimetière y est pauvre : peu de tombes, et loin des ennemis.</figcaption></figure>
+    <figure><img src="images/118_cimetiere_zimage_s568432.png" alt="Graine 568432"><figcaption><b>568432.</b> Le plus « cimetière » : des stèles gravées, des croix de bois, des mottes de terre. Mais la stèle sous le Slime et la croix penchée sont à effacer.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 546104, ou un second tour</h3><p>546104 est la seule graine sans tombe sur un ennemi. Si le propriétaire préfère la richesse de 568432, la retouche est possible (deux tombes à effacer), mais un second tour vaut mieux : le même plan à 0.7, qui suit les tailles du plan de plus près, ou un prompt qui dit les tombes « petites et basses ».</p></div>
+</section>
+<section class="slide dense final" id="s94">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Le plan retouché : un sentier en S, sans portail</h2>
+  <p class="lead">Le propriétaire a demandé un sentier en S, et plus de grille au bout. Le sentier reprend le tracé du S de la forêt : il part de sous le héros, tourne à gauche, passe entre le Kobold et la Faucheuse, puis derrière l'arc repart à droite et se perd au loin, entre les tombes. Le reste ne change pas : les tombes éparses autour des ennemis, la lune, les arbres morts.</p>
+  <div class="row">
+    <figure><img src="images/119_plan_cimetiere_eparses_s.png" alt="Le plan au sentier en S, avec les ennemis"><figcaption><b>Avec les ennemis et le héros.</b> Le S laisse les pieds du Kobold et de la Faucheuse libres. Les tombes sont un peu moins nombreuses entre eux : le sentier y passe maintenant.</figcaption></figure>
+    <figure><img src="images/120_plan_cimetiere_eparses_s_gabarit.png" alt="Le même plan sous le gabarit"><figcaption><b>Sous le gabarit.</b> Le sentier traverse la zone des pieds entre les places 1 et 2, comme celui de la forêt.</figcaption></figure>
+  </div>
+</section>
+<section class="slide dense final" id="s95">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Des chemins qui divergent, à partir du milieu</h2>
+  <p class="lead">Le propriétaire a demandé des chemins qui s'écartent du sentier à partir du milieu de l'image. Deux chemins plus étroits partent du S, derrière l'arc : l'un vers la gauche, derrière le Kobold, l'autre vers la droite, derrière le Gobelin. Ils filent entre les tombes jusqu'aux bords de l'écran.</p>
+  <div class="row">
+    <figure><img src="images/121_plan_cimetiere_chemins.png" alt="Le plan aux chemins qui divergent, avec les ennemis"><figcaption><b>Avec les ennemis et le héros.</b> Les deux chemins passent derrière les pieds du Kobold et du Gobelin, sans les toucher. Le sentier principal garde son S et se perd au fond.</figcaption></figure>
+    <figure><img src="images/122_plan_cimetiere_chemins_gabarit.png" alt="Le même plan sous le gabarit"><figcaption><b>Sous le gabarit.</b> Les deux chemins partent de l'arrière de la zone des pieds ; les tombes s'en écartent.</figcaption></figure>
+  </div>
+</section>
+<section class="slide dense final" id="s96">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Les chemins partent du milieu, vers les coins</h2>
+  <p class="lead">Retouche du propriétaire : les deux chemins partent plus près du milieu de l'écran, derrière la Faucheuse, et filent en biais vers les coins du fond, à gauche et à droite, au lieu de longer l'arrière de l'arc.</p>
+  <div class="row">
+    <figure><img src="images/123_plan_cimetiere_chemins_coins.png" alt="Les chemins vers les coins, avec les ennemis"><figcaption><b>Avec les ennemis et le héros.</b> Le chemin de gauche passe derrière le Kobold, celui de droite derrière le Gobelin, tous deux loin de leurs pieds ; ils se perdent entre les tombes, près des arbres du cadre.</figcaption></figure>
+    <figure><img src="images/124_plan_cimetiere_chemins_coins_gabarit.png" alt="Le même plan sous le gabarit"><figcaption><b>Sous le gabarit.</b> Les chemins naissent au fond de la zone des pieds et suivent les lignes de fuite vers les coins.</figcaption></figure>
+  </div>
+</section>
+<section class="slide dense final" id="s97">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Quatre graines sur le plan aux chemins vers les coins</h2>
+  <p class="lead">Z-Image et elusarca à 0.8, le plan à 0.7 cette fois, pour qu'il tienne mieux les tailles ; le prompt demande des tombes « petites et basses », un sentier en S et deux chemins qui s'en écartent vers les coins du fond.</p>
+  <div class="row">
+    <figure><img src="images/125_cimetiere_chemins_planche.png" alt="Les quatre graines avec les ennemis"><figcaption><b>Les quatre graines.</b> Le S tient sur les quatre. Les deux chemins des coins ne tiennent bien que sur 564620 ; ailleurs ils s'effacent. Les tombes sont plus petites qu'au tour d'avant, mais toujours moins nombreuses que dans le plan.</figcaption></figure>
+    <div class="card"><h3>Graine par graine</h3><ul><li><b>856122</b> : le S passe sous la Faucheuse ; un seul chemin, à gauche, à peine tracé ; très peu de tombes.</li><li><b>613045</b> : le plus sombre ; une croix entre les jambes de la Faucheuse, des lettres sans sens peintes au sol près du Slime, une tache rose en bas à droite.</li><li><b>564620</b> : le S et les deux chemins des coins ; des croix de bois et des stèles autour des ennemis, aucune ne les recouvre. Une dalle couchée derrière les pieds du Gobelin.</li><li><b>322865</b> : le S large, pas de chemins ; peu de tombes.</li></ul></div>
+  </div>
+  <div class="row">
+    <figure><img src="images/126_cimetiere_chemins_s564620.png" alt="Graine 564620, en grand"><figcaption><b>564620, en grand.</b> La seule qui suit tout le plan. À retoucher : la dalle derrière le Gobelin, qui semble sous ses pieds.</figcaption></figure>
+    <div class="card"><h3>Recommandation : 564620</h3><p>C'est la seule graine qui a les trois chemins, et ses tombes restent autour des ennemis sans les toucher. Le cimetière y est plus clairsemé que le plan : si le propriétaire en veut davantage, un tour de plus sur la même graine à 0.75 peut en garder plus.</p></div>
+  </div>
+</section>
 
 <nav id="nav">1 / 1</nav>
 <script>
