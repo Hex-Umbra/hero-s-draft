@@ -1,6 +1,6 @@
 # Brief — Forêt, arènes de combat
 
-**État :** faits le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; trois thèmes retenus par le propriétaire le même jour, les champignons à retravailler
+**État :** faits le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; trois thèmes retenus par le propriétaire le même jour ; les champignons, repris d'une variation, restent à retravailler pour leur palette
 
 Trois décors de combat d'arène pour le lieu « forêt », en 640 × 360 (B74), en couleurs peintes (B80) : une grande clairière vide au milieu, sans sentier, où le jeu posera les ennemis à des emplacements choisis à la main, décor par décor, selon leur nombre. Ce sont les premiers décors faits pour ces emplacements : ils ne suivent plus l'arc fixe des ennemis. Ils ne portent **ni structure ni calques**, ni encore leurs emplacements. Le décor de combat installé, `../combat/`, reste celui que le jeu attend ; poser ces décors dans le jeu, et le placement des ennemis par emplacements, sont le travail d'une vague.
 
@@ -32,7 +32,7 @@ Chaque thème garde ses couleurs peintes, sans palette. Le plan est repeint dans
 
 > **champignons** — dark fantasy pixel art of an eerie corrupted forest of giant mushrooms. An empty scene with no people, no creatures and no animals. A wide round clearing fills the whole middle and lower part of the image, flat and open, with no trees, rocks or bushes inside it. The clearing is dark mossy earth with faint glowing spores. Clusters of small glowing mushrooms mark its edge, giant mushrooms and dead twisted trees stand behind it and on its sides, two huge mushrooms with wide caps frame the far left and right edges of the image. Distant mushroom caps fade into a dim violet light in the center, without fog or mist. Moody bioluminescent lighting, palette of deep purple, dark indigo and teal, with glowing accents of cyan and pale magenta, 16-bit, crisp pixels, highly detailed
 
-**Les réglages :** Z-Image Turbo, le LoRA `elusarca-pixel-art.safetensors` à 0.8, un débruitage de 0.8, 1280 × 720, le plan du thème comme image de départ, sans carte de profondeur ni de contours. Graines retenues : **pins 793668, automne 793668, champignons 439952**. Chaque image source embarque ses réglages : `python comfy_meta.py lire <source.png>` les relit.
+**Les réglages :** Z-Image Turbo, le LoRA `elusarca-pixel-art.safetensors` à 0.8, un débruitage de 0.8, 1280 × 720, le plan du thème comme image de départ, sans carte de profondeur ni de contours. Graines retenues : **pins 793668, automne 793668, champignons 439952 puis 512105** : l'image des champignons est une variation de la 439952, repeinte à 0.6 sur la graine 512105, avec le même prompt. Chaque image source embarque ses réglages : `python comfy_meta.py lire <source.png>` les relit.
 
 ## Le journal des tours
 
@@ -43,11 +43,12 @@ Chaque thème garde ses couleurs peintes, sans palette. Le plan est repeint dans
 | 5 | Le plan `arene`, sans sentier, le même pour les trois thèmes | aucun | Les couleurs du plan l'emportent : l'automne et les champignons sortent verts, aux troncs bruns, sur un sol uni |
 | 6 | Le plan repeint par thème | aucun | Les thèmes se reconnaissent, mais ternes, sur un sol presque uni |
 | 7 | Le plan repeint par thème, plus saturé, son sol semé de taches | pins 793668, automne 793668, champignons 439952 | Choisis par le propriétaire ; les champignons sont à retravailler |
+| 8 | Les champignons seuls : l'image 439952 comme image de départ, quatre graines neuves à 0.6 | 512105 | Choisie par le propriétaire : le sol le plus texturé, des herbes et des lueurs au bord du fond. Les variations changent le détail, pas la couleur, toujours d'un lilas délavé |
 
 ## Après la génération
 
 - **L'import :** `python window_import.py forest_arene_<thème>_source.png forest_arene_<thème>_detail.aseprite --taille 640x360 --couleurs-peintes --moyenne`. Il n'y a pas de passe de détail.
-- **La retouche :** pas faite. Les champignons 439952 sont à retravailler : de nouvelles graines, parties de cette image, sont à l'essai.
+- **La retouche :** pas faite. Les champignons restent à retravailler pour leur palette, d'un lilas délavé loin des violets profonds et des lueurs voulus : par un plan plus sombre et plus saturé, ou à la main.
 - **Les emplacements :** pas encore posés. Ils se poseront à la main, une box par place et par nombre d'ennemis, quand l'outil et la décision existeront (maquette du deck du plateau sans cadre, diapositives 103 à 105).
 
 ## Les fichiers
@@ -56,5 +57,5 @@ Chaque thème garde ses couleurs peintes, sans palette. Le plan est repeint dans
 |:---|:---|
 | `forest_arene_plan.png` | Le plan en aplats, 1280 × 720, dans les couleurs des pins : `python decor_forest_combat.py forest_arene_plan.png --variante arene` |
 | `forest_arene_<thème>_plan.png` | Le plan du thème, l'image de départ de la génération : `python decor_plan_theme.py forest_arene_plan.png <thème> forest_arene_<thème>_plan.png` |
-| `forest_arene_<thème>_source.png` | L'image générée par Z-Image, 1280 × 720, intacte |
+| `forest_arene_<thème>_source.png` | L'image générée par Z-Image, 1280 × 720, intacte ; pour les champignons, la variation 512105, repeinte à 0.6 depuis l'image 439952 |
 | `forest_arene_<thème>_detail.aseprite` | Le décor, 640 × 360 : le livrable |
