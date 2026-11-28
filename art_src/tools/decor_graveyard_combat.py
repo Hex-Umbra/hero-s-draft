@@ -8,9 +8,9 @@ une terre battue, nue et plate, qui couvre la zone des pieds et la place du hero
 restent derriere l'arc ou sur les cotes, hors de la bande des ennemis. La lune est au ciel, en haut a droite, au-dessus
 des tetes.
 
-    python decor_graveyard_combat.py <plan.png> [<controle.png>] [--variante allee|cercle|eparses|chapelle]
+    python decor_graveyard_combat.py <plan.png> [<controle.png>] [--variante allee|cercle|eparses|chapelle|arene|scene]
 
-Trois variantes, proposees le 28/11 :
+Six variantes, faites le 28/11 ; eparses est le plan du decor installe, scene celui du decor d'arene :
   allee     l'allee : des rangees de tombes fuient de part et d'autre de la terre battue ; le sentier part de sous le
             heros, la traverse et tourne vers une grille, au fond a droite
   cercle    le cercle : un muret de pierre rompu entoure la terre battue, comme une arene, et les tombes rayonnent
@@ -22,6 +22,12 @@ Trois variantes, proposees le 28/11 :
             recouvrir aucun
   chapelle  la chapelle en ruine : le dallage de sa nef fait le sol des ennemis, son mur aux arches brisees ferme le
             fond ; quelques tombes sur les cotes
+  scene     la scene (28/11) : un sol de cimetiere partout, sans bord marque ; le milieu reste libre pour les
+            ennemis, des tombes a toutes les profondeurs autour, plus serrees au fond, un mausolee a gauche, de grosses
+            tombes aux coins du premier plan. Faite apres l'arene, qui se lisait trop comme une arene
+  arene     l'arene (28/11) : une grande terre battue, sans sentier, qui couvre tout le milieu et le bas de l'ecran,
+            bordee de deux rangs de tombes, comme le cercle sans son muret ; les ennemis y sont poses a des
+            emplacements choisis a la main. Son plan se texture avec decor_plan_theme.py, theme cimetiere
 
 L'image fait 1280 x 720, deux fois la grille du decor. <controle.png> recoit le plan sous le gabarit et ce que
 l'interface recouvre, a la taille de l'ecran (decor_gabarit.py --interface --legende).
@@ -41,6 +47,7 @@ HZ = cam.horizon
 SKY_TOP, SKY_LOW, MOON = (18, 28, 46), (52, 80, 98), (236, 226, 206)
 GROUND, GROUND_FAR = (30, 38, 48), (62, 80, 92)
 EARTH, EARTH_RIM = (96, 94, 92), (66, 72, 76)
+ARENA_EARTH = ((58, 66, 70), (44, 52, 60))  # la terre de l'arene, plus sombre : elle couvre tout le bas de l'ecran
 PATH, PATH_FAR = (150, 136, 122), (128, 130, 132)
 STONE, STONE_LIT, TREE, IRON = (66, 70, 86), (124, 130, 144), (34, 32, 44), (26, 26, 34)
 FLAG, FLAG_JOINT = (104, 106, 110), (62, 66, 72)
@@ -54,6 +61,9 @@ VARIANTES = {
                     branches=[[(-0.32, 3.95), (-0.8, 4.8), (-2.0, 6.2), (-3.8, 8.2), (-6.0, 10.5)],
                               [(0.12, 4.65), (0.9, 5.4), (2.2, 6.7), (4.0, 8.6), (6.2, 11.0)]]),
     "chapelle": dict(sol="dalles", sentier=[(0.0, 1.0), (0.0, 1.5), (0.0, 1.7)]),
+    "scene": dict(sol="aucun", fond_sol=((54, 62, 64), GROUND_FAR), sentier=[(0.0, 0.01), (0.0, 0.02)]),
+    "arene": dict(sol="terre", clairiere=dict(a=1.6, zc=2.95, b=2.0), terre=ARENA_EARTH,
+                  sentier=[(0.0, 0.01), (0.0, 0.02)]),  # pas de sentier : un sentier hors de l'image
 }
 WALL_Z = 5.3  # le mur de la chapelle
 PATH_HALF = 0.12  # la demi-largeur du sentier, en rayons de l'arc
@@ -82,15 +92,16 @@ def ground(variante):
     for y in range(math.ceil(g.horizon) + 1, 360):
         z = g.z(y + 0.5)
         t = far(z)
-        base = mix(GROUND, GROUND_FAR, t ** 0.7)
+        base = mix(*v.get("fond_sol", (GROUND, GROUND_FAR)), t ** 0.7)
         for x in range(640):
             lat = g.lateral(x + 0.5, z)
             col = base
-            e = 9.0 if v["sol"] == "aucun" else in_clearing(lat, z, CLEARING_RONDE)
+            e = 9.0 if v["sol"] == "aucun" else in_clearing(lat, z, v.get("clairiere", CLEARING_RONDE))
             if v["sol"] == "dalles" and abs(lat) < 2.4 and z < WALL_Z:
                 e = min(e, 0.5)  # la nef : le dallage va du bas de l'ecran jusqu'au mur
             if e < 1:
-                col = mix(EARTH, EARTH_RIM, max(0.0, (e - 0.8) / 0.2) ** 1.5)
+                earth, rim = v.get("terre", (EARTH, EARTH_RIM))
+                col = mix(earth, rim, max(0.0, (e - 0.8) / 0.2) ** 1.5)
                 if v["sol"] == "dalles":
                     s = 0.22
                     cz = math.floor(z / s)
@@ -160,6 +171,21 @@ def gate(d, x, y, h, w, fill):
     for k in range(1, 8):
         bx = x - w / 2 + w * k / 8
         d.line([(bx, y), (bx, y - h * 0.8)], fill=fill, width=max(1, round(p * 0.3)))
+
+
+def mausoleum(d, x, y, h, w, fill, lit, dark):
+    """Un mausolee : un petit edifice de pierre, son fronton et sa porte noire ; (x, y) est le milieu de son pied."""
+    d.rectangle([x - w / 2, y - h * 0.72, x + w / 2, y], fill=fill)
+    d.polygon([(x - w * 0.6, y - h * 0.72), (x, y - h), (x + w * 0.6, y - h * 0.72)], fill=fill)
+    d.line([(x - w * 0.6, y - h * 0.72), (x, y - h)], fill=lit, width=max(1, round(w / 30)))
+    d.rectangle([x - w * 0.16, y - h * 0.46, x + w * 0.16, y], fill=dark)
+    d.pieslice([x - w * 0.16, y - h * 0.56, x + w * 0.16, y - h * 0.36], 180, 360, fill=dark)
+
+
+def free_middle(lat, z, rnd_edge):
+    """La scene laisse libre le milieu de son sol, ou se tiendront les ennemis : une zone sans bord marque, dont la
+    limite varie d'une tombe a l'autre (rnd_edge, de 0 a 1)."""
+    return (lat / 1.2) ** 2 + ((z - 2.75) / 1.5) ** 2 < 1.0 + 0.45 * rnd_edge
 
 
 def chapel_wall(img, background, rnd):
@@ -246,9 +272,11 @@ def plan(variante="allee"):
     img.paste(sol.crop((0, math.ceil(HZ) + 2, W, H)), (0, math.ceil(HZ) + 2))
     d = ImageDraw.Draw(img)
 
+    cl = v.get("clairiere", CLEARING_RONDE)
+
     def blocked(lat, z, size):
         """Rien ne se pose sur la terre battue des ennemis ni sur le sentier."""
-        if v["sol"] not in ("dalles", "aucun") and in_clearing(lat, z, CLEARING_RONDE) < 1 + size / CLEARING_RONDE["a"]:
+        if v["sol"] not in ("dalles", "aucun") and in_clearing(lat, z, cl) < 1 + size / cl["a"]:
             return True
         dist, _ = paths(v, lat, z)
         return dist < 1 + size / PATH_HALF
@@ -272,23 +300,23 @@ def plan(variante="allee"):
             for lat in (-1.6, -1.1, -0.6, 1.5, 2.0):
                 things.append((rnd.choice(("croix", "stele")), 4.7 + 0.5 * k, lat + rnd.uniform(-0.08, 0.08), 0.0))
         things.append(("grille", 6.0, 1.05, 0.0))
-    elif variante == "cercle":
+    elif variante in ("cercle", "arene"):
         steps = 90
-        for i in range(steps):  # le muret, en troncons, rompu par endroits
+        for i in range(steps if variante == "cercle" else 0):  # le muret, en troncons, rompu par endroits
             if rnd.random() < 0.18:
                 continue
             pts = []
             for th in (2 * math.pi * i / steps, 2 * math.pi * (i + 1) / steps):
                 r = 1.04 * clearing_edge(th)
-                pts.append((CLEARING_RONDE["a"] * r * math.cos(th), CLEARING_RONDE["zc"] + CLEARING_RONDE["b"] * r * math.sin(th)))
+                pts.append((cl["a"] * r * math.cos(th), cl["zc"] + cl["b"] * r * math.sin(th)))
             if min(p[1] for p in pts) > cam.z_bas:
                 things.append(("muret", max(p[1] for p in pts), pts[0][0], pts))
         for ring, count in ((1.2, 30), (1.42, 38)):
             for i in range(count):
                 th = 2 * math.pi * i / count + ring
                 r = ring * clearing_edge(th)
-                lat = CLEARING_RONDE["a"] * r * math.cos(th)
-                z = CLEARING_RONDE["zc"] + CLEARING_RONDE["b"] * r * math.sin(th)
+                lat = cl["a"] * r * math.cos(th)
+                z = cl["zc"] + cl["b"] * r * math.sin(th)
                 if z > cam.z_bas:
                     things.append((rnd.choice(("croix", "croix", "stele")), z, lat, 0.0))
         things.append(("grand", 5.6, -1.9, 1.0))
@@ -298,6 +326,17 @@ def plan(variante="allee"):
             lat = cam.lateral(rnd.uniform(-60, W + 60), z)
             things.append((rnd.choice(("croix", "stele", "stele", "penchee")), z, lat, 0.0))
         things.append(("grand", 6.8, -2.2, 1.0))
+    elif variante == "scene":
+        for _ in range(300):  # des tombes a toutes les profondeurs, hors du milieu ; plus serrees au fond
+            z = rnd.uniform(cam.z_bas + 0.25, 4.4) if rnd.random() < 0.55 else rnd.uniform(4.4, 9.0)
+            lat = cam.lateral(rnd.uniform(-60, W + 60), z)
+            if not free_middle(lat, z, rnd.random()):
+                things.append((rnd.choice(("croix", "stele", "stele", "penchee")), z, lat, 0.0))
+        for x in (40, 130, 230, 1050, 1150, 1240):  # aux coins du premier plan, de grosses tombes
+            z = rnd.uniform(1.26, 1.4)
+            things.append((rnd.choice(("croix", "stele")) + "_coin", z, cam.lateral(x, z), 0.0))
+        things.append(("mausolee", 6.4, -2.5, 0.0))
+        things.append(("grand", 8.0, 0.9, 1.0))
     else:
         for side in (-1, 1):
             for k in range(14):
@@ -331,6 +370,13 @@ def plan(variante="allee"):
             if cam.libre(min(xa, xb), max(xa, xb), max(ya, yb)):
                 d.polygon([(xa, ya), (xb, yb), (xb, yb - hb), (xa, ya - ha)], fill=stone)
                 d.line([(xa, ya - ha), (xb, yb - hb)], fill=lit, width=max(1, round(ha / 5)))
+        elif kind in ("croix_coin", "stele_coin"):
+            h = min(cam.px(0.2 if kind == "croix_coin" else 0.14, z), 150 * cam.s) * rnd.uniform(0.7, 1.0)
+            w = min(cam.px(0.11 if kind == "croix_coin" else 0.1, z), 80 * cam.s) * rnd.uniform(0.8, 1.0)
+            (cross if kind == "croix_coin" else slab)(d, x, y, h, w, stone, lit)
+        elif kind == "mausolee":
+            w, h = cam.px(0.55, z), cam.px(0.62, z)
+            mausoleum(d, x, y, h, w, stone, lit, IRON)
         elif kind in ("croix", "stele", "penchee"):
             h = cam.px(0.2 if kind == "croix" else 0.13, z) * rnd.uniform(0.85, 1.15)
             w = cam.px(0.11 if kind == "croix" else 0.09, z)
@@ -338,13 +384,16 @@ def plan(variante="allee"):
                 h, w = min(h, 120 * cam.s), min(w, 64 * cam.s)  # au premier plan, des tombes basses, qui ne barrent rien
                 free = around_enemies(x, y, w * 1.4, h) and all(
                     abs(x - px_) > (w + pw) * 0.9 or abs(y - py_) > max(h, ph) * 0.45 for px_, py_, pw, ph in placed)
+            elif variante == "scene":
+                h, w = min(h, 120 * cam.s), min(w, 64 * cam.s)
+                free = all(abs(x - px_) > (w + pw) * 0.9 or abs(y - py_) > max(h, ph) * 0.45 for px_, py_, pw, ph in placed)
             else:
                 free = cam.libre(x - w * 0.6, x + w * 0.6, y)
             if z < 6 and (blocked(lat, z, 0.08) or not free):
                 continue
-            if variante == "eparses":
+            if variante in ("eparses", "scene"):
                 placed.append((x, y, w, h))
-            if variante == "eparses" and z < 8:  # la tombe a sa butte de terre retournee
+            if variante in ("eparses", "scene") and z < 8:  # la tombe a sa butte de terre retournee
                 d.ellipse([x - w * 0.8, y - w * 0.12, x + w * 0.8, y + w * 0.3], fill=mix(GROUND, EARTH, 0.3))
             if kind == "penchee":  # une stele qui penche : dessinee a part, puis tournee sur son pied
                 tile = Image.new("RGBA", (round(w * 3) + 4, round(h * 1.6) + 4), (0, 0, 0, 0))
@@ -364,6 +413,8 @@ def plan(variante="allee"):
             w = cam.px(0.06 if kind == "arbre" else 0.05, z)
             if kind != "bord" and not cam.libre(x - w, x + w, y):
                 continue
+            if variante == "scene" and kind == "arbre" and abs(x - MOON_AT[0]) < MOON_AT[2] * 2.5:
+                continue  # la lune reste degagee
             if kind == "bord":  # les branches des arbres du bord partent vers l'exterieur, et laissent la lune libre
                 left = lat < 0
                 dead_tree(d, x, y, h, w, TREE, rnd, 0.1 if left else -0.1, (1.5, 2.0, 2.6) if left else (0.5, 1.05, 1.5))

@@ -12,8 +12,9 @@ Z-Image, il impose ses couleurs au prompt : un automne ou une foret de champigno
 
     python decor_plan_theme.py <plan.png> <theme> <sortie.png> [--graine N]
 
-<theme> : pins (les couleurs du plan gardees, la texture seule), automne, champignons. Le plan fait 1280 x 720, son
-horizon a y = 120 (decor_gabarit.py).
+<theme> : pins (les couleurs du plan gardees, la texture seule), automne, champignons, pour le plan d'arene de la
+foret ; cimetiere, pour celui du cimetiere (decor_graveyard_combat.py --variante arene), dont la texture seule
+s'ajoute. Le plan fait 1280 x 720, son horizon a y = 120 (decor_gabarit.py).
 """
 import argparse
 import colorsys
@@ -32,6 +33,9 @@ THEMES = {
     "champignons": dict(recolor=dict(sol=(250, 0.6, 0.8), tronc=(285, 0.35, 1.2), fond=(275, 0.65, 1.0)),
                         taches=[(34, 30, 70), (58, 44, 104), (46, 96, 120), (90, 56, 130), (24, 22, 50)],
                         lueurs=[(90, 240, 230), (240, 140, 230)]),
+    # le sol du cimetiere est une terre grise, hors des familles de couleur : il se reconnait a sa couleur
+    "cimetiere": dict(recolor=None, terre=(58, 66, 70),
+                      taches=[(40, 50, 54), (50, 62, 58), (70, 78, 82), (34, 42, 50), (78, 74, 70)], lueurs=[]),
 }
 TACHES, LUEURS, FONDU = 520, 90, 0.55  # le nombre de taches, de lueurs par couleur, et leur part dans le sol
 
@@ -60,14 +64,18 @@ def recolor(im, rec):
     return out
 
 
-def ground_mask(src):
-    """La clairiere : les pixels de la famille du sol, sous le bord du fond, loin des buissons."""
+def ground_mask(src, earth=None):
+    """La clairiere, sous le bord du fond, loin des buissons : les pixels de la famille du sol, ou, si le theme donne
+    la couleur de sa terre, ceux qui en sont proches."""
     m = Image.new("L", src.size, 0)
     sp, mp = src.load(), m.load()
-    fams = {c: family(c)[0] for _, c in src.getcolors(1 << 22)}
+    if earth:
+        ground = {c: sum((a - b) ** 2 for a, b in zip(c, earth)) < 24 ** 2 for _, c in src.getcolors(1 << 22)}
+    else:
+        ground = {c: family(c)[0] == "sol" for _, c in src.getcolors(1 << 22)}
     for y in range(int(src.height * 0.36), src.height):
         for x in range(src.width):
-            if fams[sp[x, y]] == "sol":
+            if ground[sp[x, y]]:
                 mp[x, y] = 255
     return m.filter(ImageFilter.MinFilter(9))
 
@@ -104,7 +112,7 @@ def main():
     src = Image.open(a.plan).convert("RGB")
     theme = THEMES[a.theme]
     base = recolor(src, theme["recolor"]) if theme["recolor"] else src.copy()
-    texture(base, ground_mask(src), theme, a.graine).save(a.sortie)
+    texture(base, ground_mask(src, theme.get("terre")), theme, a.graine).save(a.sortie)
     print(a.sortie)
 
 
