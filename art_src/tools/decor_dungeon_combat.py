@@ -1,135 +1,275 @@
-"""Le plan du decor de combat de la cave : des aplats poses d'apres la place de l'interface.
+"""Le plan du decor de combat du donjon, sur le gabarit de perspective (B111, B112) : un interieur vu par la camera.
 
-Le plan n'est pas le decor : c'est l'image de depart de sa passe d'ensemble, qui tient sa
-composition (workflow des decors, etape 2). Il reprend l'esquisse libre retenue par le
-proprietaire, une cave voutee aux cadres de bois, et ce qu'il a demande ensuite : que le fond soit
-centre et ouvert. Le point de fuite tombe donc derriere le heros, le mur du fond s'ouvre par une
-arche, et le couloir continue derriere la scene de combat. Sur la grille de 640 x 360, la rangee des
-ennemis tient de y = 14 a 126, le heros est centre en (320, 184), la main part de y = 238 entre
-x = 95 et 545 : l'arche est plus large que le heros, et les torches l'encadrent dans la bande restee
-visible. Les aplats sont sombres : c'est le plan, pas le prompt, qui donne le noir du decor.
+Le plan n'est pas le decor : c'est l'image de depart de sa generation, qui tient sa composition (workflow des decors,
+etape 2). Il garde le sujet du decor du 24/11 : une cave sous terre, tres sombre, de pierre et de bois, eclairee de
+quelques torches. Mais la piece est vue par la camera du gabarit (decor_gabarit.py) : l'horizon a y = 120 sur le plan,
+le point de fuite au centre, et la camera haute, a 0.67 rayon de l'arc du sol (pres de trois hauteurs de heros). Chaque
+pixel du sol, des murs, du plafond et du fond est trouve en lancant son rayon depuis la camera : la piece a donc la
+perspective exacte de l'arc. Le sol est dalle, nu et plat, sous toute la zone des pieds ; les cadres de bois, les
+piliers, les tonneaux et les torches restent sur les murs, derriere l'arc ou sur les cotes, hors de la bande des
+ennemis. Le noir vient des aplats du plan, pas du prompt (lecon du 24/11).
 
-    python decor_dungeon_combat.py ../decors/dungeon/combat/dungeon_combat_plan.png [<zones.png>]
+    python decor_dungeon_combat.py <plan.png> [<controle.png>] [--variante salle|crypte|galeries]
 
-L'image fait 1280 x 720, deux fois la grille. <zones.png> recoit le plan sous la carte des zones
-de decor_controle.py : ce que l'interface recouvre.
+Trois variantes, proposees le 28/11 :
+  salle     la cave voutee : une salle de pierre tenue par des cadres de bois ; au fond, une arche ouverte sur un
+            couloir noir, encadree de deux torches
+  crypte    la crypte : une arcade de piliers ferme le fond, avec un bas-cote plus sombre derriere elle ; deux
+            sarcophages de pierre sur les cotes
+  galeries  le carrefour des galeries : une caverne de roche, au sol de terre ; trois galeries s'ouvrent au fond, et
+            trois traces y menent depuis le heros
+
+L'image fait 1280 x 720, deux fois la grille du decor. <controle.png> recoit le plan sous le gabarit et ce que
+l'interface recouvre, a la taille de l'ecran (decor_gabarit.py --interface --legende).
 """
+import argparse
+import math
 import random
-import sys
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from decor_controle import with_zones
+import decor_gabarit as dg
+from decor_forest_combat import mix, path_dist
 
-W, H, K = 1280, 720, 2  # K : pixels du plan par pixel de la grille du decor
-VP = (640, 340)  # le point de fuite : (320, 170) sur la grille, derriere le heros
-HALF, UP, DOWN = 260, 170, 130  # le mur du fond, autour du point de fuite : demi-largeur, haut, bas
-CEILING, WALL, WALL_LIT, MORTAR = (10, 11, 17), (26, 29, 38), (40, 44, 54), (11, 12, 18)
-FLOOR, LANE, DEEP = (26, 26, 32), (42, 41, 46), (5, 6, 10)
-WOOD, WOOD_LIT, IRON, FLAME, WARM = (40, 27, 22), (66, 42, 30), (54, 51, 52), (250, 176, 84), (150, 84, 42)
+W, H = 1280, 720
+cam = dg.Camera(W)
+F = cam.px(1, 1)                       # la focale, en pixels du plan
+CAM_H = (cam.y(1) - cam.horizon) / F   # la hauteur de la camera, en rayons de l'arc
+DEEP, STONE, STONE_LIT, MORTAR = (6, 7, 11), (34, 37, 48), (48, 52, 64), (16, 17, 24)
+FLAG, FLAG_JOINT, EARTH, ROCK = (36, 36, 42), (18, 18, 24), (38, 33, 32), (32, 33, 40)
+CEIL, WOOD, WOOD_LIT, IRON = (14, 15, 21), (44, 30, 24), (70, 46, 32), (56, 54, 56)
+FLAME, WARM = (250, 176, 84), (150, 84, 42)
 
-
-def at(m, dx, dy):
-    """Un point du couloir, a l'echelle m (1 au mur du fond) : dx et dy en parts du mur du fond."""
-    return (VP[0] + HALF * dx * m, VP[1] + (DOWN if dy > 0 else UP) * dy * m)
-
-
-def glow(img, cx, cy, radius, strength):
-    """Le halo chaud d'une torche : l'image tiree vers l'orange, de moins en moins loin du feu."""
-    mask = Image.new("L", img.size, 0)
-    ImageDraw.Draw(mask).ellipse([cx - radius, cy - radius, cx + radius, cy + radius], fill=round(255 * strength))
-    warm = Image.blend(img, Image.new("RGB", img.size, WARM), 0.6)
-    return Image.composite(warm, img, mask.filter(ImageFilter.GaussianBlur(radius / 2.2)))
-
-
-def frame(d, m):
-    """Un cadre de bois : deux poteaux, un linteau, deux contrefiches en arc."""
-    t = 15 * m
-    for side in (-1, 1):
-        x, top, foot = at(m, side, -1)[0], at(m, side, -1)[1], at(m, side, 1)[1]
-        d.rectangle([x - t, top, x + t, foot], fill=WOOD)
-        d.rectangle([x - t if side > 0 else x + t - 5 * m, top, x - t + 5 * m if side > 0 else x + t, foot], fill=WOOD_LIT)
-        d.line([(x, top + 150 * m), (x - side * 110 * m, top + 8 * m)], fill=WOOD, width=round(22 * m))
-    d.rectangle([at(m, -1, -1)[0] - t, at(m, -1, -1)[1] - t, at(m, 1, -1)[0] + t, at(m, 1, -1)[1] + t], fill=WOOD)
-    d.line([(at(m, -1, -1)[0], at(m, -1, -1)[1] + t), (at(m, 1, -1)[0], at(m, 1, -1)[1] + t)], fill=WOOD_LIT, width=max(2, round(3 * m)))
+VARIANTES = {
+    "salle": dict(largeur=2.0, plafond=1.15, sol="dalles", fonds=[(5.6, "arche")],
+                  torches=[(-0.95, 5.55, 0.62), (0.95, 5.55, 0.62), (-1.95, 4.2, 0.7), (1.95, 4.2, 0.7)]),
+    "crypte": dict(largeur=2.6, plafond=1.25, sol="dalles", fonds=[(4.9, "arcade"), (6.6, "porte")],
+                   torches=[(-1.2, 4.85, 0.6), (1.2, 4.85, 0.6), (0.0, 6.55, 0.55)]),
+    "galeries": dict(largeur=2.3, plafond=1.05, sol="terre", fonds=[(5.3, "galeries")],
+                     torches=[(-2.25, 4.2, 0.55), (2.25, 4.0, 0.55), (0.25, 5.25, 0.75)],
+                     traces=[[(0.0, 1.0), (0.0, 1.5), (-0.2, 2.4), (-0.6, 3.6), (-1.0, 4.6), (-1.45, 5.3)],
+                             [(0.0, 1.0), (0.0, 1.5), (0.08, 2.4), (0.25, 3.8), (0.25, 5.3)],
+                             [(0.0, 1.0), (0.0, 1.5), (0.3, 2.4), (0.95, 3.6), (1.5, 4.6), (1.85, 5.3)]]),
+}
+ARCADE_PILIERS = (-2.4, -1.2, 0.0, 1.2, 2.4)
+GALERIES = ((-1.55, 0.5, 0.62), (0.25, 0.55, 0.72), (1.85, 0.48, 0.6))  # (lateral, demi-largeur, hauteur)
 
 
-def plan():
-    rnd = random.Random(3)
-    img = Image.new("RGB", (W, H), CEILING)
+def noise(a, b, seed=0):
+    """Un bruit doux et deterministe, entre -1 et 1."""
+    return (math.sin(a * 3.1 + b * 1.7 + seed) * 0.5 + math.sin(a * 7.3 - b * 4.1 + seed * 2) * 0.3
+            + math.sin(a * 13.7 + b * 9.9 + seed * 3) * 0.2)
+
+
+def opening(kind, lat, ht):
+    """Ce point du plan du fond (lateral, hauteur) est-il ouvert, et sur quoi ? None s'il est plein."""
+    if kind == "arche":  # une arche plus large que le heros
+        w, spring = 0.72, 0.5
+        if abs(lat) < w and (ht < spring or math.hypot(lat, ht - spring) < w):
+            return "couloir"
+    elif kind == "arcade":  # cinq piliers ; entre eux, des arcs en plein cintre jusqu'au plafond
+        for a, b in zip(ARCADE_PILIERS[:-1], ARCADE_PILIERS[1:]):
+            c, w = (a + b) / 2, (b - a) / 2 - 0.13
+            if abs(lat - c) < w and (ht < 0.62 or math.hypot(lat - c, ht - 0.62) < w):
+                return "bas-cote"
+        if abs(lat) > ARCADE_PILIERS[-1] + 0.13 and ht < 1.0:
+            return "bas-cote"
+    elif kind == "porte":
+        if abs(lat) < 0.34 and (ht < 0.42 or math.hypot(lat, ht - 0.42) < 0.34):
+            return "couloir"
+    elif kind == "galeries":
+        for c, w, h in GALERIES:
+            r = w * (1 + 0.12 * noise(ht * 4, c))
+            if abs(lat - c) < r and ht < h * math.sqrt(max(0.0, 1 - ((lat - c) / r) ** 2)) + 0.05:
+                return "couloir"
+    return None
+
+
+def light(v, lat, z, ht):
+    """La lumiere des torches en ce point, et sa part chaude."""
+    s = 0.0
+    for tl, tz, th in v["torches"]:
+        d2 = (lat - tl) ** 2 + (z - tz) ** 2 + (ht - th) ** 2
+        s += 1.0 / (1 + d2 / 0.35)
+    return min(1.6, 0.6 + 0.8 * s), min(0.4, 0.3 * s)
+
+
+def shade(col, v, lat, z, ht):
+    k, warm = light(v, lat, z, ht)
+    c = tuple(min(255, round(x * k)) for x in col)
+    return mix(c, WARM, warm * 0.5)
+
+
+def floor_col(v, lat, z):
+    if v["sol"] == "dalles":
+        s = 0.3
+        cz = math.floor(z / s)
+        fx, fz = (lat / s + 0.5 * (cz % 2)) % 1, (z / s) % 1
+        if fx < 0.05 or fz < 0.07:
+            col = FLAG_JOINT
+        else:
+            t = noise(math.floor(lat / s + 0.5 * (cz % 2)), cz, 1)
+            col = tuple(round(c + 5 * t) for c in FLAG)
+    else:
+        col = tuple(round(c + 4 * noise(lat * 2, z * 2, 5)) for c in EARTH)
+        for tr in v.get("traces", ()):
+            d, _ = path_dist(tr, lat, z, 0.1)
+            if d < 1:
+                col = mix(col, (60, 54, 50), 0.7 * (1 - d))
+    return col
+
+
+def wall_col(v, u, ht, rough):
+    """La pierre d'un mur : u court le long du mur, ht monte. Des assises de blocs, ou de la roche."""
+    if rough:
+        return tuple(round(c + 7 * noise(u * 3, ht * 3, 2)) for c in ROCK)
+    row = math.floor(ht / 0.13)
+    fu, fh = (u / 0.26 + 0.5 * (row % 2)) % 1, (ht / 0.13) % 1
+    if fu < 0.05 or fh < 0.1:
+        return MORTAR
+    t = noise(math.floor(u / 0.26 + 0.5 * (row % 2)), row, 3)
+    return STONE_LIT if t > 0.55 else tuple(round(c + 4 * t) for c in STONE)
+
+
+def render(variante):
+    """La piece a la grille du decor (640 x 360) : un rayon par pixel, depuis la camera du gabarit."""
+    v = VARIANTES[variante]
+    g = dg.Camera(640)
+    fg = g.px(1, 1)
+    img = Image.new("RGB", (640, 360), DEEP)
+    px = img.load()
+    L, HC = v["largeur"], v["plafond"]
+    rough = variante == "galeries"
+    for y in range(360):
+        dy = (g.horizon - (y + 0.5)) / fg
+        for x in range(640):
+            dx = (x + 0.5 - 320) / fg
+            t_env, what = 99.0, None
+            if dy < 0:
+                t_env, what = CAM_H / -dy, "sol"
+            elif dy > 0:
+                t_env, what = (HC - CAM_H) / dy, "plafond"
+            if dx:
+                lw = L
+                if rough:  # une paroi de roche, qui ondule
+                    t0 = L / abs(dx)
+                    lw = L + 0.25 * noise(t0, CAM_H + dy * t0, 7 if dx < 0 else 9)
+                t_side = lw / abs(dx)
+                if t_side < t_env:
+                    t_env, what = t_side, "mur"
+            col, beyond = None, False
+            for z, kind in v["fonds"]:
+                if z >= t_env:
+                    break
+                lat, ht = dx * z, CAM_H + dy * z
+                o = opening(kind, lat, ht)
+                if o is None:
+                    col = shade(wall_col(v, lat, ht, rough), v, lat, z, ht)
+                    break
+                if o == "couloir":
+                    beyond = True
+                    break
+            if col is None and beyond:  # au-dela de l'ouverture : le noir, et un peu de sol qui file
+                zb = v["fonds"][-1][0]
+                if dy < 0 and CAM_H / -dy < zb + 3:
+                    t = CAM_H / -dy
+                    col = mix(shade(floor_col(v, dx * t, t), v, dx * t, t, 0), DEEP, min(1.0, (t - zb) / 3))
+                else:
+                    col = DEEP
+            if col is None:
+                lat, ht = dx * t_env, CAM_H + dy * t_env
+                if what == "sol":
+                    col = shade(floor_col(v, lat, t_env), v, lat, t_env, 0)
+                elif what == "plafond":
+                    col = shade(CEIL if not rough else ROCK, v, lat, t_env, HC)
+                    if not rough and (t_env % 1.1) < 0.12:  # les poutres du plafond
+                        col = shade(WOOD, v, lat, t_env, HC)
+                else:
+                    col = shade(wall_col(v, t_env, ht, rough), v, lat, t_env, ht)
+                if t_env > 7:
+                    col = mix(col, DEEP, min(1.0, (t_env - 7) / 5))
+            px[x, y] = col
+    return img
+
+
+def plan(variante="salle"):
+    v = VARIANTES[variante]
+    rnd = random.Random(7)
+    img = render(variante).resize((W, H), Image.NEAREST)
     d = ImageDraw.Draw(img)
-    far = 3.2  # l'echelle du plan le plus proche, hors de l'image
+    L, HC = v["largeur"], v["plafond"]
 
-    # le sol, et son allee plus claire qui file vers l'arche
-    d.polygon([at(1, -1, 1), at(1, 1, 1), at(far, 1, 1), at(far, -1, 1)], fill=FLOOR)
-    d.polygon([at(1, -0.62, 1), at(1, 0.62, 1), at(far, 0.5, 1), at(far, -0.5, 1)], fill=LANE)
-    for i in range(1, 9):
-        m = 1 + (far - 1) * (i / 9) ** 1.7
-        d.line([at(m, -1, 1), at(m, 1, 1)], fill=MORTAR, width=3)
-    for dx in (-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75):
-        d.line([at(1, dx, 1), at(far, dx, 1)], fill=MORTAR, width=3)
+    def ceil_y(z):
+        return cam.horizon - F * (HC - CAM_H) / z
 
-    # les deux murs de cote, leurs assises de pierre qui fuient
-    for side in (-1, 1):
-        d.polygon([at(1, side, -1), at(far, side, -1), at(far, side, 1), at(1, side, 1)], fill=WALL)
-        for row in range(1, 7):
-            dy = -1 + row * 2 / 7
-            d.line([at(1, side, dy), at(far, side, dy)], fill=MORTAR, width=3)
-        for _ in range(26):
-            m, row = rnd.uniform(1.05, 2.6), rnd.randint(0, 6)
-            m2, dy0, dy1 = m + rnd.uniform(0.08, 0.2), -1 + row * 2 / 7 + 0.03, -1 + (row + 1) * 2 / 7 - 0.03
-            d.polygon([at(m, side, dy0), at(m2, side, dy0), at(m2, side, dy1), at(m, side, dy1)], fill=WALL_LIT)
+    if variante == "salle":  # les cadres de bois : deux poteaux contre les murs, un linteau sous le plafond
+        for z in (3.0, 4.0, 5.0):
+            w = cam.px(0.13, z)
+            for side in (-1, 1):
+                x = cam.x(side * (L - 0.07), z)
+                if cam.libre(x - w, x + w, cam.y(z)):
+                    d.rectangle([x - w, ceil_y(z), x + w, cam.y(z)], fill=WOOD)
+                    d.rectangle([x - w, ceil_y(z), x - w + w * 0.4, cam.y(z)], fill=WOOD_LIT)
+            d.rectangle([cam.x(-L, z), ceil_y(z), cam.x(L, z), ceil_y(z) + cam.px(0.12, z)], fill=WOOD)
+    if variante == "crypte":  # deux sarcophages de pierre, sur les cotes
+        for side in (-1, 1):
+            z = 2.0
+            lat = side * (L - 0.45)
+            x, y = cam.sol(lat, z)
+            w, h = cam.px(0.5, z), cam.px(0.2, z)
+            if cam.libre(x - w / 2, x + w / 2, y):
+                d.rectangle([x - w / 2, y - h, x + w / 2, y], fill=STONE)
+                d.polygon([(x - w / 2, y - h), (x + w / 2, y - h), (x + w * 0.42, y - h * 1.35), (x - w * 0.42, y - h * 1.35)], fill=STONE_LIT)
+    if variante != "galeries":  # des tonneaux et une caisse, dans les coins du fond, contre les murs
+        for lat, z in ((-(L - 0.25), 4.9), (-(L - 0.3), 5.25), (L - 0.25, 5.05)):
+            if z >= v["fonds"][0][0]:
+                continue
+            x, y = cam.sol(lat, z)
+            w, h = cam.px(0.2, z), cam.px(0.26, z)
+            if cam.libre(x - w / 2, x + w / 2, y):
+                d.rounded_rectangle([x - w / 2, y - h, x + w / 2, y], round(w / 4), fill=WOOD)
+                for k in (0.2, 0.55, 0.85):
+                    d.line([(x - w / 2, y - h * k), (x + w / 2, y - h * k)], fill=IRON, width=max(1, round(w / 12)))
+    else:  # des rochers et des stalagmites, sur les cotes
+        for _ in range(40):
+            z = rnd.uniform(cam.z_bas + 0.1, 5.2)
+            lat = rnd.choice((-1, 1)) * rnd.uniform(1.6, L)
+            x, y = cam.sol(lat, z)
+            w = cam.px(rnd.uniform(0.08, 0.2), z)
+            if not cam.libre(x - w, x + w, y):
+                continue
+            if rnd.random() < 0.5:
+                d.ellipse([x - w, y - w * 0.7, x + w, y + w * 0.2], fill=mix(ROCK, (60, 60, 70), 0.3))
+            else:
+                d.polygon([(x - w * 0.6, y), (x + w * 0.6, y), (x + w * 0.1, y - w * 2.6)], fill=mix(ROCK, (60, 60, 70), 0.2))
 
-    # le mur du fond, ouvert par une arche plus large que le heros ; derriere, le couloir continue
-    x0, y0, x1, y1 = at(1, -1, -1) + at(1, 1, 1)
-    d.rectangle([x0, y0, x1, y1], fill=WALL)
-    for row in range(1, 7):
-        d.line([(x0, y0 + row * (y1 - y0) / 7), (x1, y0 + row * (y1 - y0) / 7)], fill=MORTAR, width=3)
-    ax0, ax1, atop = 466, 814, 208
-    d.pieslice([ax0, atop, ax1, atop + 180], 180, 360, fill=DEEP)
-    d.rectangle([ax0, atop + 90, ax1, y1], fill=DEEP)
-    inner = 0.52  # le fond du couloir qui continue, a la moitie de l'echelle
-    d.polygon([(ax0, y1), (ax1, y1), at(inner, 0.62, 1), at(inner, -0.62, 1)], fill=FLOOR)
-    d.polygon([(ax0 + 70, y1), (ax1 - 70, y1), at(inner, 0.3, 1), at(inner, -0.3, 1)], fill=LANE)
-    for side in (-1, 1):
-        edge = ax0 if side < 0 else ax1
-        d.polygon([(edge, atop + 90), at(inner, side * 0.62, -0.7), at(inner, side * 0.62, 1), (edge, y1)], fill=WALL)
-    # le couloir qui continue : un seul arc au fond, et le sol qui file ; les torches du fond le montrent
-    far_hw, far_floor, far_top = HALF * 0.62 * inner, at(inner, 0, 1)[1], at(inner, 0, -0.7)[1]
-    d.pieslice([VP[0] - far_hw, far_top, VP[0] + far_hw, far_top + far_hw * 2], 180, 360, fill=DEEP)
-    d.rectangle([VP[0] - far_hw, far_top + far_hw, VP[0] + far_hw, far_floor], fill=DEEP)
-    d.arc([ax0 - 16, atop - 16, ax1 + 16, atop + 196], 180, 360, fill=(58, 62, 74), width=16)
-    d.rectangle([ax0 - 16, atop + 90, ax0, y1], fill=WALL_LIT)
-    d.rectangle([ax1, atop + 90, ax1 + 16, y1], fill=WALL_LIT)
-
-    # les cadres de bois, du plus lointain au plus proche : le dernier cadre les bords de l'ecran
-    for m in (1.28, 1.72, 2.36):
-        frame(d, m)
-
-    # les torches : deux de part et d'autre de l'arche, dans la bande visible, deux lueurs au fond du couloir
-    torches = ((418, 306, 110, 0.9), (862, 306, 110, 0.9), (524, 338, 52, 0.9), (756, 338, 52, 0.9))
-    for cx, cy, radius, strength in torches:
-        img = glow(img, cx, cy, radius, strength)
+    # les torches : un support de fer et une flamme, avec leur halo chaud
+    glow = Image.new("L", (W, H), 0)
+    gd = ImageDraw.Draw(glow)
+    for lat, z, ht in v["torches"]:
+        x, y = cam.x(lat, z), cam.horizon + F * (CAM_H - ht) / z
+        s = cam.px(0.05, z)
+        r = min(s * 6, 70)  # un halo borne : pres de la camera, une torche ne baigne pas tout l'ecran
+        gd.ellipse([x - r, y - r, x + r, y + r], fill=110)
+    warm = Image.blend(img, Image.new("RGB", img.size, WARM), 0.55)
+    img = Image.composite(warm, img, glow.filter(ImageFilter.GaussianBlur(18)))
     d = ImageDraw.Draw(img)
-    for cx, cy, radius, _ in torches:
-        s = radius / 110
-        d.rectangle([cx - 5 * s, cy, cx + 5 * s, cy + 34 * s], fill=IRON)
-        d.polygon([(cx - 11 * s, cy), (cx + 11 * s, cy), (cx, cy - 30 * s)], fill=FLAME)
-
-    # les chaines aux bords, une caisse et un tonneau dans les coins que la main laisse voir
-    for x in (96, W - 96):
-        d.line([(x, 0), (x, 250)], fill=IRON, width=7)
-    d.rectangle([24, 570, 150, 700], fill=WOOD)
-    d.rectangle([24, 570, 150, 584], fill=WOOD_LIT)
-    d.line([(24, 570), (150, 700)], fill=WOOD_LIT, width=6)
-    d.rounded_rectangle([W - 152, 560, W - 34, 704], 18, fill=WOOD)
-    for y in (588, 632, 678):
-        d.line([(W - 152, y), (W - 34, y)], fill=IRON, width=7)
+    for lat, z, ht in v["torches"]:
+        x, y = cam.x(lat, z), cam.horizon + F * (CAM_H - ht) / z
+        s = cam.px(0.05, z)
+        d.rectangle([x - s * 0.4, y, x + s * 0.4, y + s * 3], fill=IRON)
+        d.polygon([(x - s, y), (x + s, y), (x, y - s * 2.6)], fill=FLAME)
     return img
 
 
 if __name__ == "__main__":
-    image = plan()
-    image.save(sys.argv[1])
-    if len(sys.argv) > 2:
-        with_zones(image, K).convert("RGB").save(sys.argv[2])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("plan")
+    ap.add_argument("controle", nargs="?")
+    ap.add_argument("--variante", default="salle", choices=sorted(VARIANTES))
+    a = ap.parse_args()
+    image = plan(a.variante)
+    image.save(a.plan)
+    if a.controle:
+        canvas = dg.draw(image.convert("RGBA").resize(dg.SCREEN, Image.NEAREST), interface=True)
+        dg.legend(canvas, interface=True).convert("RGB").save(a.controle)

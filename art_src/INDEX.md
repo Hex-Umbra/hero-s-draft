@@ -42,7 +42,7 @@ Méthode : [le workflow des décors](docs/workflow_decor.md).
 
 | Aperçu | Nom | Lieu · écran | Taille | Fichier | État |
 |:---|:---|:---|:---|:---|:---|
-| <img src="apercus/decor_dungeon_combat.png" width="320" alt=""> | **dungeon_combat** | dungeon · combat | 640 × 360 · 1 calque | `decors/dungeon/combat/dungeon_combat_detail.aseprite` | décor validé le 24/11/2026 — [brief](decors/dungeon/combat/dungeon_combat_brief.md) |
+| <img src="apercus/decor_dungeon_combat.png" width="320" alt=""> | **dungeon_combat** | dungeon · combat | 640 × 360 · 1 calque | `decors/dungeon/combat/dungeon_combat_detail.aseprite` | refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca, puis retouché ; retenu par le propriétaire le même jour — [brief](decors/dungeon/combat/dungeon_combat_brief.md) |
 | <img src="apercus/decor_forest_combat.png" width="320" alt=""> | **forest_combat** | forest · combat | 640 × 360 · 1 calque | `decors/forest/combat/forest_combat_detail.aseprite` | refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca ; retenu par le propriétaire le même jour — [brief](decors/forest/combat/forest_combat_brief.md) |
 | <img src="apercus/decor_graveyard_combat.png" width="320" alt=""> | **graveyard_combat** | graveyard · combat | 640 × 360 · 1 calque | `decors/graveyard/combat/graveyard_combat_detail.aseprite` | refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca ; retenu par le propriétaire le même jour — [brief](decors/graveyard/combat/graveyard_combat_brief.md) |
 

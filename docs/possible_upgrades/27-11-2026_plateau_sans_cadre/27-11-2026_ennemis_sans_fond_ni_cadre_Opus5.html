@@ -1014,6 +1014,58 @@ python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/com
     <div class="card"><h3>Recommandation : 564620</h3><p>C'est la seule graine qui a les trois chemins, et ses tombes restent autour des ennemis sans les toucher. Le cimetière y est plus clairsemé que le plan : si le propriétaire en veut davantage, un tour de plus sur la même graine à 0.75 peut en garder plus.</p></div>
   </div>
 </section>
+<section class="slide dense final" id="s98">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>Le donjon, refait sur le gabarit</h2>
+  <p class="lead">Le donjon du 24/11 a le défaut des deux autres : son point de fuite est derrière le héros, au milieu de l'écran, et son sol s'arrête sous les pieds des ennemis du fond. Les trois plans qui suivent gardent son sujet (une cave sous terre, très sombre, de pierre et de bois, éclairée de quelques torches), mais la pièce est vue par la caméra du gabarit. C'est un intérieur : chaque pixel du sol, des murs, du plafond et du fond est trouvé en lançant son rayon depuis la caméra, et la pièce a la perspective exacte de l'arc. Le sol est dallé, nu et plat, sous toute la zone des pieds. Le noir vient des aplats (une luminosité moyenne de 34 à 36, comme le décor actuel du jeu).</p>
+  <div class="row">
+    <figure><img src="images/131_donjon_24_11.png" alt="Le donjon du 24/11"><figcaption><b>Le donjon du 24/11</b>, à refaire : le point de fuite au milieu de l'écran, le sol sous les pieds du héros seulement.</figcaption></figure>
+    <figure><img src="images/130_plan_donjon_salle_gabarit.png" alt="Le plan 1 sous le gabarit"><figcaption><b>Le plan 1 sous le gabarit.</b> La caméra est haute : le sol prend les deux tiers de l'écran, le mur du fond se tient derrière l'arc, le plafond sort presque de l'image.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s99">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>Trois plans, avec les ennemis et le héros</h2>
+  <div class="row">
+    <figure><img src="images/127_plan_donjon_salle.png" alt="Plan 1 : la salle voûtée"><figcaption><b>1. La salle voûtée.</b> Le sujet du 24/11 : une salle de pierre tenue par des cadres de bois. Au fond, derrière la Faucheuse, une arche ouverte sur un couloir noir, entre deux torches ; des tonneaux dans les coins.</figcaption></figure>
+    <figure><img src="images/128_plan_donjon_crypte.png" alt="Plan 2 : la crypte"><figcaption><b>2. La crypte.</b> Une arcade de cinq piliers ferme le fond ; derrière elle, un bas-côté plus sombre et une petite porte éclairée. Deux torches sur les piliers.</figcaption></figure>
+    <figure><img src="images/129_plan_donjon_galeries.png" alt="Plan 3 : les galeries"><figcaption><b>3. Le carrefour des galeries.</b> Une caverne de roche, au sol de terre. Trois galeries s'ouvrent au fond, et trois traces y mènent depuis le héros, comme les chemins du cimetière. Des rochers et des stalagmites sur les côtés.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 1. La salle voûtée</h3><p>C'est le donjon que le propriétaire a choisi le 24/11 : la cave aux cadres de bois, et l'arche du fond qu'il avait demandé d'ouvrir. Sous le gabarit, l'arche se place d'elle-même derrière l'ennemi du centre. La crypte est l'alternative : plus solennelle, mais plus nue. Les galeries changent de lieu (une caverne plutôt qu'une cave), et leurs parois de roche sont ce que la génération invente le plus librement. Script : <code>art_src/tools/decor_dungeon_combat.py --variante salle|crypte|galeries</code>.</p></div>
+</section>
+<section class="slide dense final" id="s100">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>Quatre graines sur le carrefour des galeries</h2>
+  <p class="lead">Le propriétaire a retenu le plan 3. La recette du cimetière : Z-Image et elusarca à 0.8, le plan à 0.7, 1280 × 720, réduit en 640 × 360 par moyenne. Le prompt décrit une caverne de roche très sombre, trois galeries au fond, la galerie du milieu éclairée d'une torche, trois traces au sol. Le noir tient : une luminosité moyenne de 30 à 32,5, pour 34 dans le décor actuel du jeu.</p>
+  <div class="row">
+    <figure><img src="images/132_donjon_galeries_planche.png" alt="Les quatre graines avec les ennemis"><figcaption><b>Les quatre graines, avec les ennemis.</b> Les trois galeries et les torches tiennent sur les quatre ; le sol reste libre sous tous les pieds. Seules les traces changent d'une graine à l'autre.</figcaption></figure>
+    <div class="card"><h3>Graine par graine</h3><ul><li><b>432106</b> : trois grandes galeries voûtées, les plus lisibles ; les traces se croisent en X sous le héros au lieu de partir de lui.</li><li><b>265670</b> : la roche la plus chaotique, des éboulis au fond ; les galeries se lisent mal.</li><li><b>923895</b> : une perche rouge plantée près du Gobelin, un objet inventé ; des rails au sol.</li><li><b>907181</b> : les trois galeries, la torche au-dessus de celle du milieu, et les trois traces qui partent du héros, comme dans le plan.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s101">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>Les deux meilleures, en grand</h2>
+  <div class="row">
+    <figure><img src="images/133_donjon_galeries_s432106.png" alt="Graine 432106"><figcaption><b>432106.</b> Les galeries les plus nettes, et des torches bien placées sur les parois. Mais les traces se croisent sous le héros, et le bas de l'écran est vide.</figcaption></figure>
+    <figure><img src="images/134_donjon_galeries_s907181.png" alt="Graine 907181"><figcaption><b>907181.</b> La plus fidèle au plan : les trois traces partent de sous le héros vers les trois galeries ; la galerie du milieu, éclairée, se tient derrière la Faucheuse.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 907181</h3><p>C'est la seule graine dont les traces partent du héros vers les trois galeries, comme dans le plan, et elle n'invente aucun objet. Sur les quatre, le sol de terre du bas de l'écran reste très uni : il est sous la main au repos, qui en cache une grande part.</p></div>
+</section>
+<section class="slide dense final" id="s102">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>La graine 923895, reprise</h2>
+  <p class="lead">Le propriétaire est reparti de la graine 923895. Ses défauts : une crosse rouge plantée près du Gobelin, deux poteaux et quelques piquets contre la roche, et des rails sur le sol, qui font lire une mine.</p>
+  <div class="row">
+    <figure><img src="images/135_donjon_reprise_prompt.png" alt="La même graine, le prompt changé"><figcaption><b>Essai 1, le prompt : écarté.</b> La même graine, avec « pas de perches, pas de poteaux, pas de rails » dans le prompt, à 0.7 puis à 0.65. À CFG 1, Z-Image lit ces mots comme une demande : il y a plus de poteaux qu'avant, et les rails restent.</figcaption></figure>
+    <figure><img src="images/136_donjon_retouche_avant_apres.png" alt="Avant et après la retouche"><figcaption><b>Essai 2, la retouche, sur la grille de 640 × 360.</b> Avant à gauche, après à droite : la crosse, les deux poteaux et les piquets sont recouverts par la roche voisine, copiée de côté, ses bords fondus. Deux traces sombres restent à gauche de la galerie du milieu, comme des arêtes de roche.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="images/137_donjon_s923895_retouche.png" alt="La graine retouchée, avec les ennemis"><figcaption><b>La graine retouchée, avec les ennemis.</b> Les trois galeries, les trois torches et le sol libre. Les rails sont gardés : ils sont plats, et lient la caverne à une mine.</figcaption></figure>
+    <div class="card"><h3>À trancher</h3><p>Les rails : à garder (la caverne devient le carrefour d'une vieille mine), ou à effacer de la même façon, ce qui est plus long, car ils traversent tout le sol. Aucun objet ne recouvre plus un ennemi.</p></div>
+  </div>
+</section>
 
 <nav id="nav">1 / 1</nav>
 <script>
