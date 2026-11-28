@@ -12,8 +12,8 @@ Z-Image, il impose ses couleurs au prompt : un automne ou une foret de champigno
 
     python decor_plan_theme.py <plan.png> <theme> <sortie.png> [--graine N]
 
-<theme> : pins (les couleurs du plan gardees, la texture seule), automne, champignons, pour le plan d'arene de la
-foret ; cimetiere et donjon, pour les plans de scene du cimetiere et du donjon (decor_graveyard_combat.py et
+<theme> : pins (les couleurs du plan gardees, la texture seule), automne, champignons, champignons_vifs, pour le
+plan d'arene de la foret ; cimetiere et donjon, pour les plans de scene du cimetiere et du donjon (decor_graveyard_combat.py et
 decor_dungeon_combat.py --variante scene), dont la texture seule s'ajoute. Le plan fait 1280 x 720, son horizon a y = 120 (decor_gabarit.py).
 """
 import argparse
@@ -33,6 +33,12 @@ THEMES = {
     "champignons": dict(recolor=dict(sol=(250, 0.6, 0.8), tronc=(285, 0.35, 1.2), fond=(275, 0.65, 1.0)),
                         taches=[(34, 30, 70), (58, 44, 104), (46, 96, 120), (90, 56, 130), (24, 22, 50)],
                         lueurs=[(90, 240, 230), (240, 140, 230)]),
+    # les champignons, plus vifs (29/11) : des chapeaux et des pieds magenta, un fond violet profond, un sol indigo
+    # et sarcelle, et deux fois plus de lueurs ; la palette de champignons sortait d'un lilas delave
+    "champignons_vifs": dict(recolor=dict(sol=(238, 0.75, 0.75), tronc=(312, 0.62, 1.15), fond=(270, 0.85, 1.0)),
+                             taches=[(28, 22, 78), (64, 30, 120), (20, 110, 130), (110, 40, 140), (16, 14, 52),
+                                     (30, 150, 140)],
+                             lueurs=[(80, 250, 235), (250, 110, 230), (170, 255, 120)], nb_lueurs=170),
     # le sol du cimetiere est une terre grise, hors des familles de couleur : il se reconnait a sa couleur
     "cimetiere": dict(recolor=None, terre=(58, 66, 70),
                       taches=[(40, 50, 54), (50, 62, 58), (70, 78, 82), (34, 42, 50), (78, 74, 70)], lueurs=[]),
@@ -96,7 +102,7 @@ def texture(base, mask, theme, seed):
         ry = rx * rnd.uniform(0.22, 0.38)
         d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=rnd.choice(theme["taches"]))
     for col in theme["lueurs"]:
-        for _ in range(LUEURS):
+        for _ in range(theme.get("nb_lueurs", LUEURS)):
             y = HORIZON + (H - HORIZON) * rnd.random() ** 0.8
             x = rnd.uniform(0, W)
             r = 1.2 + 2.2 * (y - HORIZON) / (H - HORIZON)
