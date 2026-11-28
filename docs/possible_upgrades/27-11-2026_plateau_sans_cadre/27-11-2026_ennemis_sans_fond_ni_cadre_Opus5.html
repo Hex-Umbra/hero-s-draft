@@ -679,6 +679,78 @@ python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/com
   </div>
 </section>
 
+<section class="slide dense final" id="s65">
+  <span class="num">Huitième partie · Q14, le héros sans fond</span>
+  <h2>Les trois classes, détourées, sur le plateau</h2>
+  <p class="lead">L'illustration de chaque classe est détourée par BiRefNet. Le détourage gardait une tour du château derrière le Paladin et le Mage, et le rocher sous les pieds du Berserker : SAM3 les retire. Les trois gardent l'échelle de leur illustration : le Paladin fait 268 px, le Mage 275, le Berserker 322, parce que sa hache levée compte dans sa hauteur. Deux rendus, à un pixel pour un pixel.</p>
+  <figure><img src="images/64_heros_planche.png" alt="Le Paladin, le Mage et le Berserker détourés, lissés puis sur la grille fine"><figcaption>En haut : lissé, comme aujourd'hui. En bas : sur la grille fine ×1, 24 couleurs, la recette des ennemis.</figcaption></figure>
+</section>
+
+<section class="slide dense final" id="s66">
+  <span class="num">Q14 · De près</span>
+  <h2>Lissé, ou sur la grille des ennemis</h2>
+  <div class="row">
+    <figure><img src="images/65_heros_zoom_mage.png" alt="Le Mage lissé et sur la grille fine, agrandis deux fois"><figcaption>Le Mage, agrandi deux fois. À gauche, lissé : son contour reste net, mais ses bords sont semi-transparents. À droite, sur la grille : des bords francs, comme les ennemis, mais le contour sombre s'adoucit par endroits, sur le bâton.</figcaption></figure>
+    <figure><img src="images/66_heros_berserker_grille.png" alt="Le Berserker sur la grille fine, l'écran entier"><figcaption>Le Berserker, le plus haut des trois, sur l'écran entier : sa barre passe juste sous les pieds de l'ennemi du centre.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les deux rendus</h3><ul><li><b>Lissé</b> : rien à produire. Mais c'est le seul personnage de l'écran aux bords flous.</li><li><b>Grille fine</b> : la même recette pour tout ce qui se tient sur le plateau, un pixel d'art pour un pixel d'écran. Le détail reste le même.</li><li>Dans les deux cas, le détourage se contrôle à l'œil, classe par classe : les tours et le rocher n'ont été vus qu'à l'aperçu.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>L'illustration détourée, mise sur la grille fine</b>, à l'échelle de son illustration. Le lissé reste le repli, si le contour adouci gêne. Un vrai sprite de héros, avec ses poses, viendra plus tard. Script : <code>maquettes/maquette_heros.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s67">
+  <span class="num">Neuvième partie · Q15, les traits fins</span>
+  <h2>Sur la grille fine, il ne reste que des pointes</h2>
+  <p class="lead">L'étude craignait des traits d'un pixel de large, comme la hampe du Kobold. L'outil de grille les compte déjà (<code>creature_grille.py</code>). Sur les cinq ennemis de la grille fine, les pixels concernés sont marqués en magenta : ce sont des pointes (la lance, les griffes, les lambeaux de la robe), pas des traits.</p>
+  <figure><img src="images/67_traits_fins.png" alt="Les cinq ennemis, leurs pixels d'un pixel de large en magenta"><figcaption>Slime 3, Kobold 19, Gobelin 4, Squelette 10, Faucheuse 44 pixels isolés, sur 12 000 à 35 000 pixels opaques par créature.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Ce qui est mesuré</h3><p>La hampe du Kobold fait 6 à 7 pixels de large sur la grille fine (4 sur l'ancienne recette). Aucun des cinq n'a de trait d'un pixel à épaissir.</p></div>
+    <div class="card"><h3>La recommandation</h3><p><b>Pas de règle d'épaisseur minimale.</b> Le compte que l'outil affiche déjà suffit comme alerte : un trait véritable s'y verrait, et se reprendrait à la main. Script : <code>maquettes/maquette_traits.py</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s68">
+  <span class="num">Q15 · Les créatures sombres</span>
+  <h2>Un liseré permanent, ou un décor qui garde la lumière</h2>
+  <p class="lead">Aucune créature sombre n'est encore produite (le Loup des ombres, la Liche). La Faucheuse, assombrie à 40 %, en tient lieu, au centre de l'arc, sur les trois décors. La bande claire est simulée par une brume du ton du décor : un décor repeint serait plus fin.</p>
+  <figure><img src="images/68_creatures_sombres.png" alt="La Faucheuse assombrie sur les trois décors, avec trois traitements"><figcaption>En colonnes : tel quel, un liseré clair permanent d'un pixel, la bande claire du décor. En lignes : la forêt, le cimetière, le donjon.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les trois traitements</h3><ul><li><b>Tel quel</b> : la créature se lit dans la forêt et au cimetière. Dans le donjon, elle disparaît sur l'arche noire, juste derrière le centre.</li><li><b>Liseré</b> : elle se lit partout, mais tous les ennemis prennent un air de vignette découpée.</li><li><b>Bande claire</b> : elle se lit partout, sans toucher aux sprites, mais l'ambiance du décor change là où on l'éclaircit.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>Pas de liseré permanent.</b> Une règle de décor : des valeurs claires derrière l'arc, posées dès le plan du décor et contrôlées avec une créature sombre. La forêt et le cimetière passent déjà. <b>Le donjon est à reprendre</b>, en même temps que son sol, qui doit déjà descendre de 140 px. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s69">
+  <span class="num">Dixième partie · La perspective des décors</span>
+  <h2>Pourquoi les ennemis flottent</h2>
+  <p class="lead">Le propriétaire (28/11) reprend tous les décors de combat, sans liseré ni contour clair, pour que les ennemis ne flottent plus. Ils suivront une perspective commune. Le diagnostic, sur les trois décors d'aujourd'hui : <b>leur horizon passe sous les pieds des ennemis du fond de l'arc</b>. Les pieds de l'arc vont de y = 530, au centre, à y = 700 aux bords ; l'horizon est à 600 dans la forêt, à 648 au cimetière, à 510 dans le donjon. Ces ennemis se tiennent donc sur le lointain, devant les troncs, la lune ou le mur du fond, et non sur le sol.</p>
+  <figure><img src="images/69_perspective_diagnostic.png" alt="Les trois décors actuels sous le combat, leur horizon et celui du gabarit"><figcaption>En rouge, l'horizon de chaque décor, lu dans son plan. En jaune, celui du gabarit proposé.</figcaption></figure>
+</section>
+
+<section class="slide dense final" id="s70">
+  <span class="num">La perspective · Le gabarit</span>
+  <h2>Une caméra tirée de l'arc : deux hauteurs d'horizon</h2>
+  <p class="lead">Le gabarit lit l'arc comme un cercle posé au sol, et le héros sur ce même sol. La hauteur de l'horizon fixe alors tout le reste : l'ouverture de la caméra, sa hauteur, la grille du sol et la taille vraie de chaque place. Les ennemis gardent leur taille ×1 : c'est une convention de scène, la taille vraie n'est qu'un repère.</p>
+  <div class="row">
+    <figure><img src="images/70_gabarit_dedans.png" alt="Le gabarit, l'horizon à y = 180"><figcaption><b>L'horizon dans l'écran</b>, à y = 180, juste sous les icônes du haut. Une ouverture de 60°. À la place de l'ennemi du centre, le héros ferait ×0,46.</figcaption></figure>
+    <figure><img src="images/71_gabarit_dessus.png" alt="Le gabarit, l'horizon à y = −400"><figcaption><b>L'horizon au-dessus de l'écran</b>, à y = −400. Une ouverture de 34°, le sol vu de plus haut. À la place de l'ennemi du centre, le héros ferait ×0,69.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s71">
+  <span class="num">La perspective · Ce qu'un décor en fait</span>
+  <h2>Un plan en aplats qui suit chaque gabarit</h2>
+  <div class="row">
+    <figure><img src="images/72_exemple_dedans.png" alt="Un plan de forêt qui suit l'horizon à y = 180"><figcaption>L'horizon dans l'écran : le lointain reste visible derrière l'arc, le sentier file vers le point de fuite.</figcaption></figure>
+    <figure><img src="images/73_exemple_dessus.png" alt="Un plan de forêt qui suit l'horizon à y = −400"><figcaption>L'horizon au-dessus : il n'y a plus de ciel, et les arbres du fond sont plus grands.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Les règles que le gabarit donne à chaque décor</h3><ul><li>L'horizon et le point de fuite sont fixés, les mêmes pour tous les décors de combat.</li><li>Le sol est libre et plat dans la zone des pieds et à la place du héros : rien ne s'y tient debout.</li><li>Les arbres, les tombes et les piliers se posent derrière l'arc ou sur les côtés ; leur pied et leur largeur suivent la perspective.</li><li>Le plan de chaque décor (<code>decor_&lt;nom&gt;.py</code>) part du gabarit, au lieu de placer son horizon à la main.</li></ul></div>
+    <div class="card"><h3>La recommandation, retenue par le propriétaire (28/11)</h3><p><b>L'horizon dans l'écran, à y = 180</b> (y = 60 sur la grille du décor). Il garde un lointain derrière l'arc : c'est là que le décor met ses valeurs claires, pour que les créatures sombres s'en détachent sans liseré. Avec l'horizon au-dessus de l'écran, les tailles seraient plus proches de la vraie perspective, mais chaque décor deviendrait un sol vu d'en haut, et un intérieur perdrait sa voûte. Script : <code>maquettes/maquette_perspective.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
 <nav id="nav">1 / 1</nav>
 <script>
   const slides = [...document.querySelectorAll(".slide")];
