@@ -1,8 +1,8 @@
 # Vague 3 — `0.6.3` — tests manuels
 
 **Branche** : `feat/v0.6.3-langage-des-intentions` · **Compte rendu** : [2026-11-27-bestiaire-vague-3-compte-rendu.md](2026-11-27-bestiaire-vague-3-compte-rendu.md)
-**Testé le** : <JJ/MM/AAAA>, sur `<sha>`, sur <plateforme>
-**Résultat** : 0 ✅ · 0 ❌ · 24 non testés
+**Testé le** : 28/11/2026, sur `31429b12` (le dernier commit qui touche au jeu ; les suivants sont des documents), par le propriétaire
+**Résultat** : 24 ✅ (T1 à T24) · 0 ❌ · 0 non testé
 
 **Ce que la vague change, en bref.** **Rien de ce que le joueur voit.** Sous le capot, une intention ennemie n'est plus un couple « type, valeur » : c'est une liste d'effets (`{ "effects": [ { "type", "value", "target" } ] }`), résolue par un interprète côté ennemi ; l'ordre des actions de la phase ennemie quitte le rendu Flame pour le contrôleur (`enemyActions()`) ; le nom, les pastilles, l'infobulle, la fiche et la légende du tutoriel se calculent sur les effets par une seule règle (`IntentKind`, seuils 6, 12, 20 écrits une fois) ; les quatre `enemy.json` migrent à valeurs identiques ; l'onglet Ennemi de l'éditeur lit la même table. Ces tests sont donc des tests de **non-régression visibles** : chaque chose que le joueur voit et que le code de la vague a touchée doit être **identique à `0.6.2`**. Un seul écart est connu et voulu (T4, A11).
 
@@ -62,70 +62,70 @@
 - **Faire** : sans jouer de carte, finir le tour. Regarder la phase ennemie sans toucher à rien, deux fois de suite (deux phases).
 - **Attendu** : la bannière de phase passe à « ennemi » ; les ennemis agissent **de gauche à droite**, **un à la fois** : chacun s'élance vers le héros (élan), son bruitage d'attaque se joue **au moment de l'élan**, puis les PV du héros baissent de la valeur de sa pastille, puis le suivant. Aucun élan simultané, aucun ennemi sauté. Chaque ennemi qui attaque fait perdre au héros la valeur annoncée par sa pastille (hors critique et hors Armure).
 - **Ne doit pas changer** : l'ordre (celui du plateau, gauche vers droite) ; un bruitage par attaque, pas de double ; le nombre de PV perdus (somme des pastilles) ; la chaîne du Feu et les statuts qui se jouent **avant** le premier ennemi, comme avant.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T2 — Le rythme de la phase, et le tour qui revient
 - **Atteindre la situation** : deux Slimes (acte 1), puis la même chose avec un ennemi seul.
 - **Faire** : finir le tour et chronométrer (ou compter) de « fin de tour » jusqu'à la reprise de la main. Puis recommencer avec trois ennemis.
 - **Attendu** : environ `600 + 400 + 600 × N + 300` ms, soit à peu près 2,2 s pour un ennemi, 2,8 s pour deux, 3,4 s pour trois (à une demi-seconde près : le rendu n'a pas changé). Une phase **ne s'arrête pas** entre deux ennemis, ne saute pas, ne se rejoue pas. À la fin, le tour du héros revient : mana plein, main repiochée, et chaque ennemi montre l'intention suivante de son cycle.
 - **Ne doit pas changer** : le rythme perçu d'une phase d'un tour de la `0.6.2` ; la reprise du tour (pas de double reprise, pas de tour sauté) ; le compteur de tours qui avance de 1.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T3 — Le héros meurt au milieu de la phase
 - **Atteindre la situation** : combat à 3 ennemis au moins. Onglet Combat : « PV (max N) » du héros à une valeur que le **premier** ennemi dépasse (p. ex. 3 PV face à un Slime de 4), Armure à 0.
 - **Faire** : finir le tour ; laisser le premier ennemi frapper.
 - **Attendu** : le héros tombe ; la phase s'arrête là : **aucun autre ennemi ne s'élance**, aucun autre bruitage d'attaque ; l'écran de défaite arrive comme avant.
 - **Ne doit pas changer** : l'écran de défaite et son délai ; le premier ennemi frappe bien (son élan et son bruitage jouent) ; rien ne se passe après la mort. Variante : héros à 5 PV face à deux ennemis de 4 — le premier ne tue pas, le second tue, le troisième n'agit pas.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T4 — Un ennemi tué par le menu de debug avant son tour ne s'élance plus *(écart connu et voulu, A11)*
 - **Atteindre la situation** : Onglet Combat, section « Faire apparaitre » : amener six ennemis sur le plateau (le sixième est joué ~3 s après le début de la phase : une fenêtre confortable). Le menu de debug reste ouvert.
 - **Faire** : finir le tour ; **pendant** la phase ennemie, pendant que le premier ou le deuxième ennemi agit, taper « 0 PV » sur la ligne du **dernier** ennemi (il n'a pas encore agi).
 - **Attendu** : l'ennemi tué disparaît ; **il ne s'élance pas**, **son bruitage d'attaque ne se joue pas**, et la phase **n'attend pas** les 600 ms (élan 200 + résolution 400) qu'il aurait pris : elle finit environ 0,6 s plus tôt qu'avec lui vivant. Les ennemis restants agissent normalement, le tour du héros revient.
 - **Ne doit pas changer** : tout le reste de la phase (ordre, délais, bruitages des vivants). **C'est le seul écart avec `0.6.2`** : là, la carte mourante s'élançait encore, avec son bruitage. Outil de développement seulement : un joueur ne tue jamais un ennemi pendant sa phase. Variante : tuer un ennemi **qui a déjà agi** pendant la phase : rien de plus à voir qu'avant.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T5 — Un renfort tiré de la réserve agit dans la même phase
 - **Atteindre la situation** : un combat qui a une **réserve** (plus de cinq ennemis au tirage : acte élevé ou gros budget ; la réserve n'est pas atteignable par le menu de debug, qui ne remplit pas `pendingEnemies`). Rejouer des combats aux actes hauts jusqu'à en voir un (les ennemis restants s'affichent dans le compteur de la rangée). Si aucun ne se présente, noter « non testé : réserve non atteinte » ; le cas est gardé par `test/encounter_system_test.dart:373-391` et `enemy_phase_sequence_test.dart`.
 - **Faire** : plateau à cinq ennemis plus la réserve ; réduire un ennemi à 0 PV pendant le tour du héros (ou par « 0 PV »), puis finir le tour.
 - **Attendu** : au début de la phase ennemie, l'ennemi mort part, **le renfort entre sur le plateau avec son intention déjà affichée et agit dans cette même phase** (son élan, sa résolution), à sa place dans l'ordre du plateau (à droite des autres).
 - **Ne doit pas changer** : le renfort n'attend pas un tour ; il n'agit pas deux fois ; sa pastille est correcte dès son entrée.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T6 — L'animation de renfort et de défense
 - **Atteindre la situation** : « + Orc Furieux » (acte 1) seul. (Une intention de **Défense** n'existe sur aucun ennemi livré : elle n'est pas atteignable en jeu ; l'icône de défense est gardée par les tests `combat_controller_test.dart:150-201` et `enemy_phase_sequence_test.dart`.)
 - **Faire** : finir le tour deux fois (attaque, puis Puissance) ; regarder la deuxième phase.
 - **Attendu** : à la phase de la Puissance, l'Orc **ne s'élance pas** : une **icône de renfort** (la flèche montante de « buff ») apparaît **au-dessus de la carte** puis s'estompe ; pas de bruitage d'attaque ; la languette de gauche de l'Orc montre sa Puissance. La phase prend le même temps qu'une attaque (600 ms pour cet ennemi).
 - **Ne doit pas changer** : l'icône est « buff » (pas « defend », le bouclier) ; elle apparaît au-dessus de la carte, devant elle ; aucune secousse.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T7 — L'éditeur, onglet Ennemi : le gabarit
 - **Atteindre la situation** : accueil, colonne DEBUG, bouton « EDITEUR DE CONTENU ». Onglet **Ennemi**, nouvel ennemi (un `id` de test : `essai_vague_3`).
 - **Faire** : ouvrir le formulaire d'un nouvel ennemi.
 - **Attendu** : le gabarit est au **nouveau format** : `maxHp`, `baseDamage`, `critChance`, `gold`, et **`intents`** avec **une intention contenant une liste d'effets** : un effet `damage`, valeur 5, cible `hero`. Plus de clé `type` ni `value` à la racine de l'intention. La clé `intents` est **obligatoire** (un formulaire sans elle est refusé).
 - **Ne doit pas changer** : les autres champs du gabarit d'ennemi (noms bilingues, `tier`, `xp`, `sfx`, `spritePath`) et l'absence de champ « description ».
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T8 — Le formulaire à deux niveaux de liste
 - **Atteindre la situation** : T7, formulaire de `essai_vague_3` ouvert.
 - **Faire** : dans `intents`, ajouter une seconde intention ; dans l'une d'elles, ajouter un effet, le retirer, changer son **type** dans la liste ; essayer la cible et, pour un `apply_status`, le statut.
 - **Attendu** : le formulaire montre **deux niveaux** : la liste des intentions, et dans chacune la liste de ses effets (`intents[].effects[]`), chacun avec `type`, `value`, `target` (et `statusId`, `duration` pour la Puissance). Le **type** est une **liste fermée** : `damage`, `armor`, `apply_status`. La **cible** : `hero`, `self`. Le **statut** : `might` seulement. Ajouter et retirer un effet ou une intention marche, sans perdre les autres.
 - **Ne doit pas changer** : la liste fermée d'un type n'offre **ni `fly`, ni `attack`, ni `buff`, ni `defend`** (les anciens noms) ; aucun autre onglet de l'éditeur n'est touché (Carte, Signature, Relique : un coup d'œil).
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T9 — Un effet `draw` est refusé ; l'Armure s'écrit
 - **Atteindre la situation** : T8.
 - **Faire** : (a) mettre un effet de type `draw` (si la liste ne l'offre pas, l'écrire dans le JSON brut s'il est éditable) et tenter d'enregistrer ; (b) remplacer par un effet `armor`, valeur 6, cible `self`, et valider ; (c) tenter `armor` vers `hero`, `damage` vers `self`, un `apply_status` d'un autre statut que `might` (`poison`) ; (d) deux effets dans la même intention.
 - **Attendu** : (a) **refusé** (liste fermée, puis construction), avec un message qui nomme l'ennemi, l'intention et l'effet ; (b) **accepté**, rien à dire ; (c) refusés chacun, message qui nomme la table admise (`damage` → `hero`, `armor` → `self`, `apply_status` (`might`) → `self`) ; (d) **refusé** (une intention n'a qu'un effet en `0.6.3`). L'éditeur n'écrit **jamais** l'ancien format.
 - **Ne doit pas changer** : les autres validations (id en `snake_case`, PV positifs…).
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T10 — L'enregistrement d'un ennemi, puis son chargement
 - **Atteindre la situation** : T9 (b), formulaire valide : `essai_vague_3` avec une attaque de 5 puis une Armure de 6, un sprite existant (copier celui du Slime), un nom FR et EN.
 - **Faire** : enregistrer. Relancer le jeu (build Windows ou web : l'éditeur écrit dans le dépôt, donc Windows ; sur le web noter « écriture non testée »). Faire apparaître l'ennemi par le menu de debug.
 - **Attendu** : le fichier `assets/data/enemies/essai_vague_3/enemy.json` est écrit **au nouveau format** (`"intents": [ { "effects": [ … ] } ]`, `target` partout) ; le jeu se charge **sans erreur** ; l'ennemi apparaît (bouton « + <nom> ») et annonce « Attaque Rapide : 5 », puis « Défense : +6 » (pastille `shield` **bleue**, « +6 »), en alternance ; sa phase : une attaque s'élance ; la Défense montre **l'icône de défense** (le bouclier), pas l'élan, et lui donne 6 d'Armure (sa languette).
 - **Ne doit pas changer** : les quatre vrais ennemis se chargent à l'identique. **Nettoyer ensuite** : supprimer le dossier `assets/data/enemies/essai_vague_3/`, relancer `dart run tool/sync_assets.dart`, vérifier `git status` (le propriétaire commite sur la branche : ne rien laisser de ce test). C'est le seul moyen d'atteindre en jeu une intention d'Armure.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T11 — Le cycle de l'Orc : attaque, Puissance, attaque
 - **Atteindre la situation** : « + Orc Furieux » seul à l'acte 1 (ou acte 11 sur la carte du monde puis un combat réel, qui donne les chiffres de l'acte 11 : appliquer la règle des repères). PV du héros hauts (1000) pour ne pas mourir, Armure 0.
@@ -143,98 +143,98 @@
 
   L'infobulle du tour 2 : « À son tour, Orc Furieux gagnera 2 de Puissance. » ; du tour 1 : « À son tour, Orc Furieux attaquera le héros pour 8 dégâts. » La Puissance dans la languette de l'Orc reste ensuite (durée 99 tours : elle ne s'estompe pas).
 - **Ne doit pas changer** : la pastille de la Puissance est **violette, une flèche montante, « +2 »** (pas un bouclier, pas un éclair) ; deux Puissances successives s'ajoutent en **une seule** entrée de la languette (2 puis 4) ; l'attaque qui suit **compte** la Puissance gagnée ; le cycle repart au tour 4 sur l'attaque de 8 (écrite) ; la Puissance reste après la fin du cycle.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T12 — L'Orc en élite et en boss
 - **Atteindre la situation** : carte du monde, onglet Run : acte voulu (acte 11 pour qu'un Orc soit tiré). Un nœud élite, puis le nœud boss (atteint par la carte). Au besoin, à l'acte courant, « + Orc Furieux » ne donne que la Puissance d'un combat **normal** : pour l'élite et le boss, il faut le vrai nœud.
 - **Faire** : sur un Orc élite, puis sur un Orc de boss, laisser trois tours (attaque, Puissance, attaque), en lisant l'intention avant chaque tour.
 - **Attendu** : mêmes pas que T11 (attaque, flèche violette « +2 », attaque), mais les attaques sont **agrandies** par l'échelle : les paliers de nom suivent la valeur affichée (une attaque écrite à 8 devient souvent « Dévastatrice » dès 20 ; sa pastille est alors `gavel` rouge sombre). Règle de contrôle : l'attaque affichée du tour 3 = `arrondi(12 × M₀ ÷ 8) + 2` quand `M₀` est la Puissance de l'Orc au tour 1 (p. ex. élite niveau 6 acte 7 : 28 → 44 ; boss niveau 8 acte 10 : 77 → 118). La Puissance reste **« +2 »**, jamais agrandie.
 - **Ne doit pas changer** : « +2 » n'est pas multiplié ; le palier de l'attaque suit sa valeur **après** l'échelle ; le boss n'a pas d'intention supplémentaire.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T13 — Un ennemi gelé : pastilles, secousses, rien ne se passe
 - **Atteindre la situation** : « + Slime » (acte 1), puis « +1 Gel » **trois fois** sur « 1. Slime ». Il gèle (seuil 3 ; gangue de givre).
 - **Faire** : survoler ses pastilles ; ouvrir sa fiche ; finir le tour.
 - **Attendu** : ses pastilles sont **grisées et barrées** (la pastille garde son icône et sa valeur, 4, mais barrée) ; l'infobulle dit « Gelé : ne fait rien ce tour » ; la fiche aussi. À la phase ennemie : **il se secoue** (secousse du gel, ~300 ms puis 400), **il ne s'élance pas, pas de bruitage d'attaque**, le héros **ne perd aucun PV** ; son gel est dépensé (la gangue disparaît). Au tour suivant, il attaque de nouveau pour 4.
 - **Ne doit pas changer** : durée de la phase pour cet ennemi (700 ms) ; les pastilles reviennent normales dès le tour suivant ; l'ennemi **n'a pas perdu** son intention (le Slime n'a qu'une intention : même chose).
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T14 — Le gel d'un Orc au milieu de son cycle, et d'un ennemi parmi d'autres
 - **Atteindre la situation** : « + Orc Furieux » et « + Slime » ensemble ; avancer l'Orc jusqu'à la Puissance (un tour), puis le geler (« +1 Gel » ×3) avant son tour de Puissance.
 - **Faire** : finir le tour ; relever ce que fait chacun, et l'intention de l'Orc ensuite.
 - **Attendu** : l'Orc gelé **ne gagne pas** sa Puissance ce tour : secousse, pas d'icône de renfort. Le Slime, lui, attaque. Notez ce que l'Orc montre au tour suivant (la même Puissance ou l'attaque de 14) : c'est ce qu'il faisait en `0.6.2` (le filet de la vague le fige à l'identique ; une différence est un défaut). L'ordre de la phase reste gauche → droite, l'Orc secoué compte un pas.
 - **Ne doit pas changer** : les pastilles barrées de l'Orc gelé ; le Slime joue normalement ; le gel ne bloque pas la phase.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T15 — Le Slime et le Gobelin : pastilles, infobulle, fiche, dégâts reçus
 - **Atteindre la situation** : un combat de l'acte 1 (jouer, ou « + Slime » et « + Gobelin »). Héros sans Armure.
 - **Faire** : survoler la pastille de chaque ennemi ; toucher un ennemi pour ouvrir sa fiche ; finir le tour et lire les PV du héros.
 - **Attendu** : Slime : **une** pastille, éclair `bolt` **orange**, valeur **4** ; survol : « **Attaque Rapide : 4** » puis « **À son tour, Slime attaquera le héros pour 4 dégâts.** » Gobelin : pastille orange, **5** ; « Attaque Rapide : 5 » ; « À son tour, Gobelin attaquera le héros pour 5 dégâts. » Les PV du héros baissent de **4**, de **5** (hors critique : Slime 5 %, Gobelin 10 % — un coup plus fort est un critique).
 - **Ne doit pas changer** : le nombre de pastilles (une), leur couleur, le texte exact ; aucun texte brut (`intentQuickAttack`…) ni `null` ; les valeurs du tour 1 jusqu'au dernier (ils attaquent chaque tour pareil, sans cycle).
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T16 — Le Squelette : deux attaques en alternance
 - **Atteindre la situation** : « + Squelette » (acte 1), ou acte 6 puis un combat réel.
 - **Faire** : finir le tour quatre fois, en lisant l'intention avant chaque tour.
 - **Attendu** (acte 1, niveau 1) : **8, 10, 8, 10**, pastille `flash_on` rose-rouge, « Attaque : 8 » puis « Attaque : 10 », « À son tour, Squelette attaquera le héros pour 8 dégâts. » puis 10. PV du héros perdus : 8, 10, 8, 10.
 - **Ne doit pas changer** : l'alternance (cycle à deux pas) ; pas de Puissance qui se glisse ; pas d'Armure.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T17 — Élite et boss : les paliers par l'échelle
 - **Atteindre la situation** : carte du monde : un nœud élite, puis le nœud boss, à un acte où apparaissent des ennemis de tier 1 (acte 1 à 5), 2 (6 à 10), 3 (11+). Au besoin, plusieurs runs.
 - **Faire** : à l'entrée du combat, lire la pastille de chaque ennemi et son libellé.
 - **Attendu** : les attaques sont **agrandies** par rapport à la valeur écrite, et leur **nom suit la valeur affichée** : p. ex. un Slime d'élite à 14 est « Attaque Lourde » (`whatshot`, rouge) ; un Slime de boss à 39 est « Attaque Dévastatrice » (`gavel`, rouge sombre) ; un Squelette de boss alterne 77 et 96 ; seuils **5/6, 11/12, 19/20** : une attaque affichée à 5 est Rapide, à 6 « Attaque », à 11 « Attaque », à 12 Lourde, à 19 Lourde, à 20 Dévastatrice. La valeur affichée est ce que le héros perd (hors critique, hors Armure).
 - **Ne doit pas changer** : aucune valeur n'a bougé depuis `0.6.2` à acte, niveau et nœud égaux (comparer avec la `0.6.2` ou avec les valeurs de référence) ; le boss n'est pas agrandi à l'écran (vague 2).
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T18 — Le tout en anglais
 - **Atteindre la situation** : changer la langue en anglais (réglages ou accueil), recommencer T15, T11 (au moins les tours 1 à 3) et T13 sur un ennemi.
 - **Faire** : survoler les pastilles, ouvrir une fiche, geler un ennemi.
 - **Attendu** : « **Quick Attack: 4** » / « On its turn, Slime will attack the hero for 4 damage. » ; « Attack: 8 », « Heavy Attack: 14 », « Devastating Attack: … » ; Orc : « **Buff Might: +2** » / « On its turn, Furious Orc will gain 2 Might. » ; fiche : « Will attack the hero for 4 damage. » ; gelé : « Frozen: does nothing this turn » ; sans intention : « Intent not known yet. » ; les noms des ennemis en anglais (Goblin, Skeleton, Furious Orc).
 - **Ne doit pas changer** : aucun texte français qui reste en mode anglais ; pas de clé brute ; les mêmes valeurs qu'en français.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T19 — La fiche d'un ennemi et sa phrase
 - **Atteindre la situation** : un combat avec Slime ou Orc ; toucher l'ennemi pour ouvrir sa fiche (la carte au double, vague 2).
 - **Faire** : lire la section « INTENTION » : le nom de l'intention et **une phrase** ; la refermer ; la rouvrir après le tour de l'Orc (Puissance).
 - **Attendu** : Slime : « **Attaque Rapide** » (sans valeur) puis « **Attaquera le héros pour 4 dégâts.** » ; Orc au tour de Puissance : « **Buff Puissance** » puis « **Gagnera 2 de Puissance.** » ; l'attaque lourde de l'Orc : « Attaque Lourde » et « Attaquera le héros pour 14 dégâts. ». Gelé : le nom grisé et « Gelé : ne fait rien ce tour » ; sans intention (impossible en jeu sauf un ennemi neuf sans intention, refusé au chargement) : « Intention pas encore connue. »
 - **Ne doit pas changer** : une seule phrase ; la section « INTENTION » à sa place, aucune ligne en plus ni en moins ; les autres sections de la fiche (PV, statuts, charges, « À lire »).
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T20 — La légende des intentions du tutoriel
 - **Atteindre la situation** : accueil, « TUTORIEL » ; avancer jusqu'à l'étape des **intentions ennemies**.
 - **Faire** : lire les quatre lignes d'exemple (ennemis d'entraînement : 4, 8, 15, 22) et la légende ; survoler une pastille ; passer aux autres étapes.
 - **Attendu** : quatre lignes : « Rapide **< 6** » (`bolt` orange), « Attaque **6–11** » (`flash_on`), « Lourde **12–19** » (`whatshot`), « Dévastatrice **≥ 20** » (`gavel`) ; les quatre ennemis montrent respectivement 4 (Rapide), 8 (Attaque), 15 (Lourde), 22 (Dévastatrice) avec leur icône et couleur. Les bornes sont **écrites telles quelles** : « < 6 », « 6–11 », « 12–19 », « ≥ 20 ». L'ennemi du tutoriel (le Slime) montre « Attaque Rapide : 4 ». En anglais : Quick, Attack, Heavy, Devastating, mêmes bornes.
 - **Ne doit pas changer** : l'étape et son texte ; la pastille cliquable ; les autres étapes du tutoriel ; le tutoriel se termine normalement.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T21 — Le survol des pastilles : une seule infobulle
 - **Atteindre la situation** : un combat avec l'Orc (acte 1) ou n'importe quel ennemi, en haut le panneau des intentions.
 - **Faire** : survoler la rangée de pastilles de chaque ennemi, puis un ennemi gelé, puis un ennemi sans intention connue (au tout début d'un combat, avant la première pastille).
 - **Attendu** : **une seule** infobulle par ennemi, sur toute la rangée : le libellé (« Attaque Lourde : 14 ») puis sa phrase ; le liseré prend la **couleur de la pastille** (orange, rose, rouge…) ; gelé : liseré **bleu clair** et « Gelé : ne fait rien ce tour ». Un panneau « INTENTIONS ENNEMIES » titré comme avant ; « En attente… » tant qu'aucune intention n'est connue.
 - **Ne doit pas changer** : le panneau (position, taille, pastilles compactes) ; la valeur compacte est la valeur **nue** pour une attaque (« 14 »), **signée** pour la Puissance (« +2 »).
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T22 — Les cartes du héros : le chemin des cartes ne bouge pas
 - **Atteindre la situation** : une run avec chacun des trois héros (Berserker, Mage, Paladin si disponibles), un combat normal, des cartes variées en main (attaque, Armure, soin, pioche, gain de Mana, statut).
 - **Faire** : jouer au moins : une attaque seule, une attaque à plusieurs coups, une carte d'Armure, un soin, une pioche, un gain de Mana, une carte qui pose un statut sur l'ennemi, une signature, une carte avec rune ; avec une relique de dégâts et un passif en place.
 - **Attendu** : tout se joue **exactement comme en `0.6.2`** : mêmes dégâts (Puissance du héros, Vulnérable, Faiblesse, Foudre), même Armure, mêmes chiffres de coût, critique, charges (Gel, Feu, Foudre), vol de vie (*Transfusion*), écho, perforation, éclaboussure. Les ennemis prennent les dégâts affichés sur la carte.
 - **Ne doit pas changer** : tout. La vague n'a pas changé un octet du chemin des cartes (`effect_resolver`, `effects/`, `damage_pipeline`, `run_controller`, `deck_controller` sont intacts).
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T23 — Une run entière joue à l'identique
 - **Atteindre la situation** : « JOUER » (run normale, sauvegardée), classe au choix.
 - **Faire** : jouer une run de quelques combats : combat, récompense, carte du monde, boutique, événement ; quitter et reprendre (sauvegarde sur la carte du monde).
 - **Attendu** : rien ne ressemble à autre chose qu'en `0.6.2` : la run se sauvegarde et se reprend ; un combat contre Slime, Gobelin, Squelette, Orc suit T15 à T17 ; l'XP, l'or et les récompenses (valeurs écrites : Slime 25 XP, 10 or ; Gobelin 35, 12 ; Squelette 50, 15 ; Orc 100, 25) sont les mêmes.
 - **Ne doit pas changer** : la sauvegarde (aucune intention n'y figure) ; la carte du monde ; les cadres et décors de la vague 2.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ## T24 — Plus de tirage au hasard d'intention (garde-fou)
 - **Atteindre la situation** : un long combat contre chacun des quatre ennemis, en regardant les intentions se succéder.
 - **Faire** : sur une dizaine de tours, noter chaque intention annoncée.
 - **Attendu** : chaque ennemi suit **exactement son cycle** (Slime, Gobelin : toujours la même attaque ; Squelette : 8, 10, 8, 10… ; Orc : 8, +2, 14, 10, +2, 16…). **Jamais** de Défense, ni de Puissance hors de l'Orc, ni d'attaque à une valeur étrangère. L'ancien tirage (60 % attaque, 25 % Défense, 15 % Puissance) a disparu : un ennemi qui n'a pas de cycle ne fait rien, il ne tire plus.
 - **Ne doit pas changer** : le cycle reprend à la première intention après la dernière.
-- **Résultat** :
+- **Résultat** : ✅ — le 28/11, validé par le propriétaire
 
 ---
 

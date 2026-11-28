@@ -19,7 +19,7 @@
 
 ## Prérequis — avant l'ouverture
 
-1. **Le test de la première partie par le propriétaire** (B99, première condition de l'option D) : ses tests manuels sont écrits ; l'invariant « le jeu est identique à la `0.6.2` » se vérifie sur une base que rien d'autre ne touche.
+1. ✅ **Le test de la première partie par le propriétaire** (B99, première condition de l'option D) : fait le 28/11, ses 24 tests validés ; l'invariant « le jeu est identique à la `0.6.2` » se vérifie sur une base que rien d'autre ne touche.
 2. **Les sprites, tous validés dans l'arc** (B97, B100), sur la grille fine ×1 (B94) :
    - ✅ le Slime et le Gobelin, validés le 27/11 ;
    - ❌ le Squelette, à refaire sur la nouvelle recette, par `/workflow-creature` ;
