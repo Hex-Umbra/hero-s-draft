@@ -780,6 +780,152 @@ python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/com
   </div>
 </section>
 
+<section class="slide dense final" id="s75">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Une clairière où les ennemis se tiennent</h2>
+  <p class="lead">Le premier plan de la forêt sur le gabarit (B111, B112) posait les ennemis sur le sol de la forêt, et son sentier filait tout droit vers le point de fuite. Le propriétaire a demandé un sol à part, où les ennemis peuvent apparaître, et un chemin qui ne va plus tout droit. Les quatre plans qui suivent ont tous une clairière : un sol nu et plat, plus clair que la forêt, qui couvre toute la zone des pieds et la place du héros. Le sentier y entre par le bas, sous le héros. Ce sont des plans en aplats, l'image de départ de la passe d'ensemble, et pas des décors : la génération y mettra l'écorce, la mousse et la terre.</p>
+  <div class="row">
+    <figure><img src="images/83_plan_foret_clairiere_gabarit.png" alt="Le plan de la clairière sous le gabarit de perspective"><figcaption><b>Le plan 1 sous le gabarit.</b> La clairière couvre la zone des pieds (en vert) et la place du héros. Les arbres se tiennent derrière elle ou sur les côtés, hors de la bande des ennemis (en pointillés). Les quatre plans suivent les mêmes règles ; seuls le sol et le sentier changent.</figcaption></figure>
+    <div class="card"><h3>Ce qui est commun aux quatre</h3><ul><li><b>Une clairière</b> au sol, dont le bord est irrégulier. Elle est un peu plus claire en son centre, et ses buissons bas restent hors de la bande des ennemis.</li><li><b>Le sentier</b> entre par le bas et passe sous le héros. Dans la clairière, il n'est plus qu'une trace.</li><li><b>Les arbres</b> se tiennent derrière la clairière et sur les côtés, à la largeur de leur profondeur. Les deux gros troncs cadrent les bords.</li><li><b>Un lointain pâle</b> au point de fuite, pour que les créatures sombres s'en détachent.</li></ul><p>Les ennemis sont les cinq sprites de la grille fine : le Slime, le Kobold et le Gobelin, validés, puis le Squelette et la Faucheuse des essais du 27/11. Le héros est le Paladin détouré. Script : <code>art_src/tools/decor_forest_combat.py --variante &lt;nom&gt;</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s76">
+  <span class="num">Le plan de la forêt · 1 et 2</span>
+  <h2>La clairière de terre battue, ou le sentier qui serpente</h2>
+  <div class="row">
+    <figure><img src="images/79_plan_foret_clairiere.png" alt="Plan 1 : la clairière, le sentier qui repart à droite"><figcaption><b>1. La clairière.</b> Un sol de terre battue. Le sentier ressort au fond de la clairière et tourne vers la droite, entre les troncs : la lumière du fond reste au centre, et le chemin n'y mène pas.</figcaption></figure>
+    <figure><img src="images/80_plan_foret_serpente.png" alt="Plan 2 : le sentier qui serpente"><figcaption><b>2. Le sentier qui serpente.</b> La même clairière. Le sentier arrive du bas à droite, la traverse, puis repart vers la gauche et revient vers le fond en serpentant. C'est plus de mouvement, mais la trace dans la clairière est en biais sous l'arc.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s77">
+  <span class="num">Le plan de la forêt · 3 et 4</span>
+  <h2>La clairière moussue et fermée, ou le sol dallé d'une ruine</h2>
+  <div class="row">
+    <figure><img src="images/81_plan_foret_fermee.png" alt="Plan 3 : la clairière moussue, fermée au fond"><figcaption><b>3. La clairière fermée.</b> Un sol de mousse, et au fond un mur d'arbres serrés : le sentier n'entre que par le bas, rien ne repart. La lumière du fond est plus sourde. Le vert de la mousse est proche de celui du Slime et du Gobelin.</figcaption></figure>
+    <figure><img src="images/82_plan_foret_dalles.png" alt="Plan 4 : le sol dallé d'une ancienne ruine"><figcaption><b>4. Les dalles.</b> Le sol d'une ancienne ruine, envahi de mousse. Les dalles suivent la perspective et font lire le plan du sol mieux que tout autre. Le sentier repart au fond, vers la gauche. C'est le seul plan qui raconte quelque chose de plus que la forêt.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les quatre</h3><ul><li><b>La clairière</b> : le sol le plus simple et le plus calme sous les ennemis, avec un chemin qui donne de la profondeur sans mener au point de fuite.</li><li><b>Le sentier qui serpente</b> : le plus de mouvement, mais une trace qui passe en biais sous l'arc.</li><li><b>La clairière fermée</b> : la plus intime, mais un fond plus sombre et un sol vert qui rapproche des créatures vertes.</li><li><b>Les dalles</b> : la perspective la plus lisible, mais un lieu nouveau, une ruine dans la forêt, que la génération risque de transformer.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>1. La clairière.</b> Son sol de terre se détache des créatures vertes et sombres. Le sentier y entre sous le héros et ressort au fond vers la droite, entre les troncs : il ne file plus droit, et la lumière pâle reste au centre, derrière l'ennemi du fond. Le plan 4 est l'alternative si la forêt doit raconter davantage. Rien n'est généré tant que le plan n'est pas choisi.</p></div>
+  </div>
+</section>
+<section class="slide dense final" id="s78">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Le plan retenu : le sentier qui serpente, autour d'une clairière ronde</h2>
+  <p class="lead">Le propriétaire a retenu le plan 2, avec une retouche : le sentier commence sous le héros, puis vient la grande clairière ronde, et le chemin ne reprend qu'au-delà. Le héros se tient donc sur le sentier, au bord de la clairière ; les ennemis, dans la clairière. Le sentier ne la traverse plus : il s'y efface, puis repart de son fond en serpentant, à droite, puis à gauche, puis de nouveau à droite, jusqu'au lointain.</p>
+  <div class="row">
+    <figure><img src="images/84_plan_foret_serpente_clairiere_ronde.png" alt="Le plan retouché, avec les cinq ennemis et le héros"><figcaption><b>Le plan, avec les ennemis et le héros.</b> Le bord avant de la clairière passe juste derrière le héros, et son bord arrière, juste derrière la Faucheuse. Le sentier reprend derrière elle.</figcaption></figure>
+    <figure><img src="images/85_plan_foret_serpente_clairiere_ronde_gabarit.png" alt="Le même plan sous le gabarit de perspective"><figcaption><b>Le même plan, sous le gabarit.</b> La clairière couvre toute la zone des pieds (en vert) ; la place du héros est sur le sentier, qui est un sol plat et libre lui aussi. Rien ne se dresse dans la bande des ennemis.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce qui change par rapport au plan 2</h3><ul><li><b>Le sentier part de sous le héros</b>, tout droit, au lieu d'arriver du bas à droite. Il n'occupe que le bas de l'écran.</li><li><b>La clairière est plus large et plus ronde.</b> Son bord avant passe juste derrière le héros, et ses côtés sortent de l'écran sous les gros troncs.</li><li><b>Le sentier s'efface dans la clairière</b>, sans y laisser de trace, et ne reprend qu'à son fond.</li></ul><p>C'est ce plan qui partira à la passe d'ensemble, avec trois graines. Script : <code>decor_forest_combat.py --variante serpente</code>.</p></div>
+</section>
+<section class="slide dense final" id="s79">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>La passe d'ensemble : trois graines sur le plan retenu</h2>
+  <p class="lead">Le plan du sentier qui serpente, passé à ComfyUI en 1280 × 720, débruitage 0.8, LoRA à 0.8, sans carte de profondeur ni de contours. Le prompt est celui de la forêt, à une mention près : « une grande clairière ronde de terre battue », et « un sentier qui part du premier plan et reprend au-delà de la clairière ». Les exclusions n'ont pas changé. Ce sont des images d'ensemble, en 1280 × 720 : la matière viendra des deux pas de la passe de détail.</p>
+  <div class="row">
+    <figure><img src="images/86_foret_ensemble_s832745.png" alt="La graine 832745"><figcaption><b>832745, l'ancienne graine.</b> La plus fidèle au plan : la clairière ronde, le sentier sous le héros, la lumière pâle derrière la Faucheuse, les deux gros troncs aux bords. Deux flaques sombres sont apparues dans la clairière, près du Gobelin.</figcaption></figure>
+    <figure><img src="images/87_foret_ensemble_s415093.png" alt="La graine 415093"><figcaption><b>415093.</b> Le sous-bois le plus riche, mais le sentier s'élargit en route et traverse la clairière tout droit jusqu'au fond : on retrouve le défaut du premier plan.</figcaption></figure>
+    <figure><img src="images/88_foret_ensemble_s270611.png" alt="La graine 270611"><figcaption><b>270611.</b> La terre la plus chaude, mais elle quitte le plan : un grand tronc pousse dans la clairière, derrière le Gobelin, deux bandes brunes bordent l'écran, et une marque apparaît en bas à droite.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 832745</h3><p>C'est la seule des trois qui garde la composition du plan. La seconde rend le sentier droit, et la troisième pose un arbre dans la bande des ennemis. Les deux flaques de 832745 sont un sol plat : elles peuvent rester, ou partir à la retouche. Sur la graine retenue, le premier pas de la passe de détail (2560 × 1440, à 0.8) sera jugé avant le second.</p></div>
+</section>
+<section class="slide dense final" id="s80">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Le premier pas du détail : à 0.8, le sentier disparaît ; à 0.7, il traverse</h2>
+  <p class="lead">L'image d'ensemble de la graine 832745, repeinte entière en 2560 × 1440. La matière revient aux deux réglages : l'écorce des troncs, les sapins, les troncs lointains dans la lumière pâle. La clairière ronde et les deux gros troncs tiennent. Ce qui change, c'est le sentier : sa terre était proche de celle de la clairière, et le premier pas en décide.</p>
+  <div class="row">
+    <figure><img src="images/89_foret_pas1_d08.png" alt="Le premier pas à 0.8"><figcaption><b>À 0.8, le réglage du workflow.</b> Le sentier est effacé, sous le héros comme au fond : il ne reste qu'une clairière de terre. Les flaques sont devenues des mottes de mousse ; l'une touche la place du héros, une autre est juste devant le Gobelin.</figcaption></figure>
+    <figure><img src="images/90_foret_pas1_d07.png" alt="Le premier pas à 0.7"><figcaption><b>À 0.7.</b> Le sentier est gardé : il part de sous le héros et serpente. Mais il traverse la clairière jusqu'à son fond, derrière la Faucheuse, au lieu de s'y effacer. Les plaques de mousse restent plates, et la matière est à peine moins riche.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 0.7, puis la retouche</h3><p>C'est le seul des deux qui a un sentier, et son tracé ondule ; il ne file pas droit. Il traverse encore la clairière, mais cela se corrige à la retouche : effacer sa trace dans la clairière, entre le héros et la Faucheuse, sur le décor de 640 × 360. À 0.8, il faudrait au contraire repeindre tout le sentier à la main. Le second pas (5120 × 2880, à 0.5) suivrait sur l'image retenue.</p></div>
+</section>
+<section class="slide dense final" id="s81">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Le décor de la forêt, sur sa grille de 640 × 360</h2>
+  <p class="lead">Le premier pas à 0.7, repeint en 5120 × 2880 à 0.5, puis importé sur la grille du décor en couleurs peintes (B80). Sa grille est nette (50,1 × 54,9). Le second pas a gardé la composition du premier, sans rien y ajouter.</p>
+  <div class="row">
+    <figure><img src="images/91_foret_decor_seul.png" alt="Le décor seul"><figcaption><b>Le décor seul.</b> Inspecté agrandi, quart par quart : aucun objet inventé, rien qui flotte, aucune marque. Les racines touchent le sol et la mousse reste plate. Le sol de la clairière est d'une terre presque unie.</figcaption></figure>
+    <figure><img src="images/92_foret_decor_ennemis.png" alt="Le décor avec les ennemis et le héros"><figcaption><b>Avec les ennemis et le héros.</b> Les créatures sombres se détachent de la lumière pâle du fond et de la terre de la clairière. Le héros se tient sur le sentier.</figcaption></figure>
+  </div>
+  <div class="card"><h3>La retouche qui reste</h3><ul><li><b>Le sentier dans la clairière</b> : effacer sa trace entre le héros et la Faucheuse, pour qu'il s'arrête au bord de la clairière et ne reprenne qu'au fond. C'est la retouche décidée au premier pas.</li><li><b>Le sol de la clairière</b>, presque uni : il peut rester ainsi, ou recevoir quelques cailloux et brindilles plats.</li></ul><p>Le décor est dans <code>art_src/tools/.work/foret_b112/forest_combat_b112.aseprite</code>. Il ne remplace celui du 24/11 qu'une fois validé.</p></div>
+</section>
+<section class="slide dense final" id="s82">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Le décor SDXL retouché, et le même plan avec Z-Image</h2>
+  <p class="lead">À gauche, le décor SDXL, dont j'ai effacé la trace du sentier dans la clairière : il part de sous le héros, s'arrête au bord de la clairière, et on le retrouve derrière la Faucheuse. À droite, le même plan passé à Z-Image Turbo avec le LoRA elusarca à 0.8, la recette des créatures, sur les trois mêmes graines, à 0.8. Les exclusions sont écrites dans le prompt, car le négatif ne joue pas. Une image prend une demi-minute ; Z-Image ne peint pas de grille : l'image de 1280 × 720 est réduite en 640 × 360 par moyenne, sans passe de détail.</p>
+  <div class="row">
+    <figure><img src="images/93_foret_sdxl_retouche.png" alt="Le décor SDXL retouché"><figcaption><b>SDXL, retouché.</b> L'écorce, les sapins, la lumière froide du fond : la matière la plus riche. La clairière est une terre presque unie.</figcaption></figure>
+    <figure><img src="images/94_foret_zimage_s832745.png" alt="Z-Image, graine 832745"><figcaption><b>Z-Image, 832745.</b> Le sentier s'arrête net au bord de la clairière, comme demandé, mais ne reprend pas au fond. Des taches pâles, comme de la neige, sur les buissons du fond.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s83">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Z-Image : les deux autres graines, et les deux générateurs agrandis</h2>
+  <div class="row">
+    <figure><img src="images/95_foret_zimage_s415093.png" alt="Z-Image, graine 415093"><figcaption><b>Z-Image, 415093.</b> Un beau sentier en S, mais il traverse toute la clairière, sous le Kobold et la Faucheuse.</figcaption></figure>
+    <figure><img src="images/96_foret_zimage_s270611.png" alt="Z-Image, graine 270611"><figcaption><b>Z-Image, 270611.</b> Le sentier tourne à droite et sort au fond, mais il passe sous les pieds du Gobelin.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="images/97_foret_zimage_sdxl_agrandis.png" alt="Z-Image et SDXL agrandis"><figcaption><b>Agrandis, sur la grille de 640 × 360</b> : Z-Image (832745) à gauche, SDXL à droite. Z-Image dessine en aplats simples, avec des traits horizontaux sur le sol ; ses troncs sont nus, à branches, plus des pins. SDXL garde l'écorce et les sapins.</figcaption></figure>
+    <div class="card"><h3>Ce que montre l'essai</h3><ul><li><b>Z-Image suit mieux la consigne du sentier</b> (832745), et il est trente fois plus rapide : une demi-minute, contre dix-sept minutes pour les trois passes de SDXL.</li><li><b>SDXL a plus de matière</b>, et une palette plus froide, plus proche des fonds de fenêtre de la forêt. Z-Image tire vers le gris-vert et l'olive, proche du Gobelin et du Slime.</li><li><b>Les deux tiennent le gabarit</b> : rien ne se dresse dans la bande des ennemis.</li></ul><p>Z-Image n'a eu ici que le réglage des créatures, sans essai de débruitage ni de prompt : c'est un premier tour.</p></div>
+  </div>
+</section>
+<section class="slide dense final" id="s84">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>La graine 415093, sur un plan au sentier en S</h2>
+  <p class="lead">Le propriétaire a aimé la graine 415093 de Z-Image, malgré son sentier qui passe sous le Kobold et la Faucheuse. Un nouveau plan dessine le S en entier : un sentier étroit qui part de sous le héros, passe entre le Kobold et la Faucheuse, puis derrière l'arc, et sort au fond vers la droite. La même graine, le même LoRA, et un prompt qui décrit ce S, à 0.8 puis à 0.7.</p>
+  <div class="row">
+    <figure><img src="images/98_foret_zimage_s_d08.png" alt="À 0.8"><figcaption><b>À 0.8.</b> Le plus proche de l'image aimée : un S large, une clairière moussue. Mais le sentier s'élargit : il frôle le pied droit du Kobold, sa queue est posée dessus, et le haut du S touche le pied gauche de la Faucheuse.</figcaption></figure>
+    <figure><img src="images/99_foret_zimage_s_d07.png" alt="À 0.7"><figcaption><b>À 0.7.</b> Le S suit le plan : il passe entre les deux ennemis sans toucher leurs pieds, puis derrière la cape de la Faucheuse. La clairière est plus unie, et quelques plaques de mousse bordent le fond.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="images/100_foret_zimage_s_pieds.png" alt="Les pieds du Kobold et de la Faucheuse, agrandis"><figcaption><b>Agrandis, les pieds du Kobold et de la Faucheuse</b> : à 0.8 à gauche, à 0.7 à droite.</figcaption></figure>
+    <div class="card"><h3>Recommandation : 0.7</h3><p>C'est le seul des deux dont le sentier laisse les pieds libres. Il garde le S, les grands troncs nus et la lumière grise du fond de la graine 415093. Le décor se fait ensuite sans passe de détail : l'image de 1280 × 720 est réduite en 640 × 360, puis importée dans Aseprite.</p></div>
+  </div>
+</section>
+<section class="slide dense final" id="s85">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Une génération libre : le prompt seul, sans plan</h2>
+  <p class="lead">Pour simplifier la chaîne comme pour les créatures : Z-Image Turbo, le prompt du décor retenu et rien d'autre, ni plan, ni guide, ni passe de détail, en 1280 × 720, réduit en 640 × 360 par moyenne. Quatre graines neuves sans LoRA, puis les mêmes avec elusarca à 0.8. Une demi-minute par image.</p>
+  <div class="row">
+    <figure><img src="images/101_foret_libre_sans_lora.png" alt="Sans LoRA"><figcaption><b>Sans LoRA.</b> Un sous-bois vert et touffu, des sentiers qui serpentent, des points lumineux : un rendu de jeu vidéo, plus clair et plus vert que le dark fantasy.</figcaption></figure>
+    <figure><img src="images/102_foret_libre_elusarca.png" alt="Avec elusarca"><figcaption><b>Avec elusarca, les mêmes graines.</b> Plus sombre, plus froid, plus riche : de grands troncs aux racines, des talus moussus, la lumière au fond. La forêt la plus réussie de la journée.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s86">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Libre, la forêt est belle, mais les ennemis flottent</h2>
+  <div class="row">
+    <figure><img src="images/103_foret_libre_elusarca_s143523.png" alt="Graine 143523 avec elusarca, avec les ennemis"><figcaption><b>Elusarca, 143523, avec les ennemis.</b> Le héros est bien posé sur le sentier. Mais le Kobold, la Faucheuse et le Gobelin se tiennent devant les troncs, au-dessus du sol : la forêt ne leur a pas laissé de sol.</figcaption></figure>
+    <figure><img src="images/104_foret_libre_elusarca_s143523_gabarit.png" alt="La même sous le gabarit"><figcaption><b>Sous le gabarit.</b> Le sol de l'image s'arrête vers y = 600, sous la zone des pieds (en vert) : c'est l'horizon trop bas du décor du 24/11 (B112). Des troncs se dressent aussi dans la bande des ennemis, sur les côtés.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce que montre l'essai</h3><ul><li><b>Le LoRA reste nécessaire</b> : sans lui, le décor sort du dark fantasy, comme le Gobelin sortait mignon.</li><li><b>Sans plan, Z-Image choisit sa caméra</b> : un regard presque à l'horizontale, qui ne laisse pas de sol aux ennemis du fond de l'arc. Le plan sert surtout à poser l'horizon et à garder la clairière libre ; c'est lui qui tient le gabarit.</li><li><b>La piste pour simplifier</b> : garder le plan, mais réduit au strict nécessaire (le sol, l'horizon, la clairière, les deux troncs du cadre), et laisser Z-Image peindre tout le reste. Ou dire la caméra dans le prompt (une vue plongeante, le sol sur les deux tiers bas de l'image) : c'est à essayer.</li></ul></div>
+</section>
+<section class="slide dense final" id="s87">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>La caméra dans le prompt : les ennemis retrouvent un sol</h2>
+  <p class="lead">Toujours sans plan : Z-Image et elusarca à 0.8, les quatre mêmes graines, mais le prompt dit la caméra. Une vue plongeante « comme une scène de combat de jeu de rôle », le sol sur les deux tiers bas, l'horizon haut, une clairière ronde au milieu, vide, et des arbres seulement derrière elle et sur ses côtés.</p>
+  <div class="row">
+    <figure><img src="images/105_foret_camera_ennemis.png" alt="Les quatre graines avec les ennemis"><figcaption><b>Avec les ennemis.</b> La caméra est montée sur les quatre : une clairière ronde occupe le milieu, et les ennemis du fond se tiennent sur son bord, au lieu de flotter devant les troncs. Sur deux graines (44191, 143523), le sentier fait le tour de la clairière, comme une arène.</figcaption></figure>
+    <figure><img src="images/106_foret_camera_gabarit.png" alt="Les quatre graines sous le gabarit"><figcaption><b>Sous le gabarit.</b> Le sol monte maintenant jusqu'à la zone des pieds (en vert). Il reste des troncs au bord de la bande des ennemis : le Slime et le Squelette se tiennent au pied d'un arbre, sur les quatre graines.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s88">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Les deux meilleures graines, en grand</h2>
+  <div class="row">
+    <figure><img src="images/107_foret_camera_s44191.png" alt="Graine 44191"><figcaption><b>44191.</b> Une arène : le sentier fait le tour de la clairière moussue, et chaque ennemi a son sol. La Faucheuse sur le sentier, au fond ; le Gobelin et le Squelette sur le bord ; le Kobold sur un talus. Deux petites taches sombres près des pieds du héros, à retoucher.</figcaption></figure>
+    <figure><img src="images/108_foret_camera_s143523.png" alt="Graine 143523"><figcaption><b>143523.</b> La même arène, plus dorée. Le Kobold, la Faucheuse et le Gobelin se tiennent sur le talus sombre derrière la clairière : un sol, mais moins net que dans 44191.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce que montre l'essai</h3><ul><li><b>Dire la caméra suffit à monter l'horizon</b> : sans plan, les ennemis du fond ont maintenant un sol. La chaîne tient en une commande, une demi-minute par image.</li><li><b>Ce que le prompt ne tient pas exactement</b> : la place des troncs sur les côtés, au bord de la bande des ennemis, et la forme du sentier (un anneau plutôt qu'un S).</li><li><b>Recommandation : 44191</b>, la plus lisible, et une seule retouche, les deux taches. À essayer ensuite : la même recette sur d'autres graines, et pour le cimetière et le donjon.</li></ul></div>
+</section>
+
 <nav id="nav">1 / 1</nav>
 <script>
   const slides = [...document.querySelectorAll(".slide")];
