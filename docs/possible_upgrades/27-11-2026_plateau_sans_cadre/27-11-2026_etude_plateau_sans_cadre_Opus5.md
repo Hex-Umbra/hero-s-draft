@@ -328,6 +328,23 @@ La classe suit l'orchestration §5 : **D** amende une décision acquise, **P** s
 - **Q10** : l'échelle est lissée hors 1080p : 1,33 en 1440p, 2 en 4K.
 - **Q12** : la fiche ouverte **agrandit l'ennemi**, contre la recommandation. Le facteur est mis en maquette dans les diapositives 63 et 64 (images `57` à `63`, script `maquettes/maquette_fiche.py`) : ×1,5, ×2 plafonné, ou 480 px pour tous. Le propriétaire retient **×2, plafonné à la place disponible** (28/11) : chaque ennemi double, et celui qui ne tient pas est ramené juste sous les icônes du haut (la Faucheuse à ×1,71). Les mêmes maquettes resserrent l'arc avant de regrouper les ennemis quand un bord déborde.
 
+**Q14 et Q15, mises en maquette (28/11/2026)**, en attente de la réponse du propriétaire :
+
+- **Q14**, diapositives 65 et 66 (images `64` à `66`, script `maquettes/maquette_heros.py`, les détourages `mage_detoure.png` et `berserker_detoure.png`). BiRefNet garde une tour du château derrière le Paladin et le Mage, et le rocher sous le Berserker : SAM3 les retire, et le détourage se contrôle à l'œil. Les trois classes gardent l'échelle de leur illustration : 268, 275 et 322 px, la hache levée du Berserker comprise. La recommandation change : **l'illustration détourée, mise sur la grille fine ×1**, la recette des ennemis, plutôt que lissée. Le lissé reste le repli.
+- **Q15**, diapositives 67 et 68 (images `67` et `68`, script `maquettes/maquette_traits.py`). **Le risque des traits fins ne se vérifie pas sur la grille fine** : les pixels d'un pixel de large sont des pointes (3 à 44 par créature), et la hampe du Kobold fait 6 à 7 px. La recommandation change : pas de règle d'épaisseur minimale, le compte de `creature_grille.py` suffit comme alerte. Pour les créatures sombres (simulées par la Faucheuse assombrie), elle tient : **pas de liseré permanent**, une règle de décor qui garde des valeurs claires derrière l'arc. La forêt et le cimetière passent ; **le donjon est à reprendre**, son arche noire étant juste derrière le centre.
+
+**Les réponses du propriétaire à Q14 et Q15 (28/11/2026)** :
+
+- **Q14** : les héros seront retravaillés comme les sprites des ennemis, par la même recette. Le détourage d'aujourd'hui est un transitoire : ses défauts ne comptent pas.
+- **Q15, les traits fins** : selon la recommandation, pas de règle d'épaisseur minimale.
+- **Q15, les créatures sombres** : aucun liseré ni contour clair, à 100 % (le liseré de lumière est déjà retiré du workflow des créatures depuis le 25/11). **Tous les décors de combat sont à reprendre** avec les nouveaux modèles, pour que les ennemis ne donnent plus l'impression de flotter. Ils suivront tous **une perspective commune**, donnée d'abord par un gabarit : où se tiennent le héros et les ennemis, et où passe l'horizon.
+
+**Le gabarit de perspective, mis en maquette (28/11/2026)** dans les diapositives 69 à 71 (images `69` à `73`, script `maquettes/maquette_perspective.py`). **Le propriétaire retient l'horizon à y = 180** (28/11), selon la recommandation :
+
+- **Le diagnostic** : l'horizon des trois décors actuels passe sous les pieds des ennemis du fond de l'arc (600 dans la forêt, 648 au cimetière, 510 dans le donjon, pour des pieds de 530 à 700). Ces ennemis se tiennent sur le lointain : c'est le flottement.
+- **Le gabarit** lit l'arc comme un cercle posé au sol, vu par une caméra droite, le héros sur le même sol. La hauteur de l'horizon fixe le reste. Deux hauteurs sont comparées : **y = 180**, dans l'écran (ouverture de 60°), et **y = −400**, au-dessus (34°). Les ennemis gardent ×1 ; en vraie perspective, celui du centre ferait ×0,46 ou ×0,69.
+- **La recommandation : l'horizon à y = 180**, soit y = 60 sur la grille du décor, avec ses règles : le sol libre et plat dans la zone des pieds et à la place du héros ; les objets debout derrière l'arc ou sur les côtés, à l'échelle de leur profondeur ; un plan de décor qui part du gabarit.
+
 ### 8.3. Ce qui est retenu sur maquettes et s'écrirait tel quel
 
 - La main en bas.
