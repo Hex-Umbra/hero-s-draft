@@ -555,6 +555,20 @@ void main() {
       if (!File(expected).existsSync()) {
         offenders.add('${hero.id} → $expected manquant');
       }
+      final combat = {
+        'combatSprite': (hero.combatSprite, 'combat.png'),
+        'combatShadow': (hero.combatShadow, 'combat_shadow.png'),
+      };
+      for (final entry in combat.entries) {
+        final (actual, file) = entry.value;
+        final wanted = 'assets/data/classes/${hero.id}/$file';
+        if (actual != wanted) {
+          offenders.add('${hero.id} → ${entry.key} vaut "$actual"');
+        }
+        if (!File(wanted).existsSync()) {
+          offenders.add('${hero.id} → $wanted manquant');
+        }
+      }
     }
 
     for (final enemy in registry.enemies) {
@@ -568,6 +582,57 @@ void main() {
     }
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
+  // D12 : l'ombre est une image a part, et la creature ne descend jamais sous
+  // son sol. Mesure : l'ombre occupe H - 17 a H - 9, la creature au plus H - 13.
+  test('chaque heros : sprite de combat et ombre de meme taille, rien de la '
+      'creature sous son sol', () async {
+    Future<(int, int, ByteData)> decode(String path) async {
+      final bytes = await rootBundle.load(path);
+      final codec = await instantiateImageCodec(
+        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+      );
+      final image = (await codec.getNextFrame()).image;
+      final rgba = (await image.toByteData(format: ImageByteFormat.rawRgba))!;
+      return (image.width, image.height, rgba);
+    }
+
+    final offenders = <String>[];
+    for (final hero in registry.heroes) {
+      final (w, h, creature) = await decode(hero.combatSprite);
+      final (shadowW, shadowH, shadow) = await decode(hero.combatShadow);
+      if ((w, h) != (shadowW, shadowH)) {
+        offenders.add('${hero.id} → ${w}x$h contre ${shadowW}x$shadowH');
+        continue;
+      }
+      var shadowBelowFloor = false;
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          for (final (name, data) in [('sprite', creature), ('ombre', shadow)]) {
+            final alpha = data.getUint8((y * w + x) * 4 + 3);
+            if (alpha != 0 && alpha != 255) {
+              offenders.add('${hero.id} → $name : alpha $alpha en ($x, $y)');
+            }
+          }
+          if (y >= h - 12) {
+            if (creature.getUint8((y * w + x) * 4 + 3) != 0) {
+              offenders.add('${hero.id} → creature opaque sous son sol '
+                  'en ($x, $y)');
+            }
+            if (shadow.getUint8((y * w + x) * 4 + 3) != 0) {
+              shadowBelowFloor = true;
+            }
+          }
+        }
+      }
+      if (!shadowBelowFloor) {
+        offenders.add('${hero.id} → aucune ombre dans les 12 dernieres rangees');
+      }
+    }
+
+    expect(registry.heroes, isNotEmpty);
+    expect(offenders.take(20), isEmpty, reason: offenders.take(20).join('\n'));
   });
 
   test('chaque dossier skills contient exactement les signatures de sa classe',

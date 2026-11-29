@@ -624,6 +624,11 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     folderFile: 'class.json',
     assetKeys: const {
       'classCard': AssetSlot.image('{id}.png'),
+      // Le sprite de combat et son ombre : deux emplacements obligatoires, aux
+      // noms constants. Une classe d'id `combat` ferait de `combat.png` sa
+      // carte aussi : le modele la refuse (A30).
+      'combatSprite': AssetSlot.image('combat.png'),
+      'combatShadow': AssetSlot.image('combat_shadow.png'),
       // Optionnelle : les trois classes livrees n'ont pas d'icone dessinee, et
       // `ClassIdentity.imageOf` retombe alors sur `classCard`.
       'iconPath': AssetSlot.image('icon.png', isRequired: false),
@@ -643,9 +648,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     hexColorKeys: const {'themeColor'},
     bilingualBases: const ['name', 'description'],
     construct: HeroData.fromJson,
-    // Ni `classCard` ni `skills` ne figurent au gabarit : l'ecrivain calcule
-    // le premier, et `_registerSignature` remplit le second a chaque
-    // signature ecrite. `themeColor` y figure au magenta : une classe dont la
+    // Ni `classCard`, `combatSprite`, `combatShadow` ni `skills` ne figurent au
+    // gabarit : l'ecrivain calcule les trois premiers, et `_registerSignature`
+    // remplit le dernier a chaque signature ecrite. `themeColor` y figure au magenta : une classe dont la
     // couleur n'a pas ete choisie doit se voir.
     //
     // `statRules` y figure **vide**, et non garni : une regle toute faite

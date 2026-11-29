@@ -637,7 +637,7 @@ void main() {
   });
 
   group('famille couleur hex — themeColor', () {
-    EntityDraft classDraftWithColor(String? hex) {
+    EntityDraft classDraftWithColor(String? hex, {String id = 'barde'}) {
       final mechanics = <String, dynamic>{
         'maxHp': 90,
         'maxMana': 3,
@@ -646,7 +646,7 @@ void main() {
       if (hex != null) mechanics['themeColor'] = hex;
       return EntityDraft(
         descriptor: kEntityDescriptors[EntityCategory.heroClass]!,
-        id: 'barde',
+        id: id,
         bilingual: const {
           'name_fr': 'Le Barde',
           'name_en': 'The Bard',
@@ -656,6 +656,13 @@ void main() {
         mechanics: jsonEncode(mechanics),
       );
     }
+
+    test('une classe d id combat est refusee par le modele (A30)', () {
+      final faults = validatorWith()
+          .validate(classDraftWithColor('#B71C1C', id: 'combat'));
+      expect(faults.single.message, contains('le modèle refuse ce document'));
+      expect(faults.single.message, contains('combatSprite'));
+    });
 
     test('un hex valide est accepte', () {
       final faults = validatorWith().validate(classDraftWithColor('#B71C1C'));
@@ -687,8 +694,10 @@ void main() {
           .writeAsStringSync('{}');
       // `classCard` est une image obligatoire : la modification exige qu elle
       // soit deja sur le disque (famille ressources).
-      File('$root/assets/data/classes/gambler/gambler.png')
-          .writeAsBytesSync(const []);
+      for (final name in const ['gambler', 'combat', 'combat_shadow']) {
+        File('$root/assets/data/classes/gambler/$name.png')
+            .writeAsBytesSync(const []);
+      }
     }
 
     EntityDraft classDraft(String skillsJson) => EntityDraft(
@@ -1095,8 +1104,10 @@ void main() {
           .createSync(recursive: true);
       File('$root/assets/data/classes/barde/class.json')
           .writeAsStringSync('{}');
-      File('$root/assets/data/classes/barde/barde.png')
-          .writeAsBytesSync(const []);
+      for (final name in const ['barde', 'combat', 'combat_shadow']) {
+        File('$root/assets/data/classes/barde/$name.png')
+            .writeAsBytesSync(const []);
+      }
 
       final faults = validatorWith().validate(EntityDraft(
         descriptor: hero,

@@ -15,6 +15,14 @@ class HeroData {
   /// livrees. C'est elle que `HeroCard` affiche en combat.
   final String classCard;
 
+  /// Le sprite de combat de la classe et son ombre : deux PNG de meme taille,
+  /// que la creature et son sol ne partagent pas (spec §4.1). Aucun composant
+  /// ne les dessine avant la tache 2.1 : `classCard` reste ce que l'ecran
+  /// affiche. Obligatoires dans `class.json` ; la valeur par defaut ne sert
+  /// qu'aux constructions ecrites en code.
+  final String combatSprite;
+  final String combatShadow;
+
   /// Une vraie icone, petite, optionnelle. Absente des trois classes livrees :
   /// le dialogue de stats replie alors sur [classCard].
   final String? iconPath;
@@ -54,6 +62,8 @@ class HeroData {
     this.descriptionEn = '',
     this.descriptionFr = '',
     required this.classCard,
+    this.combatSprite = '',
+    this.combatShadow = '',
     this.iconPath,
     this.themeColor,
     required this.maxHp,
@@ -83,14 +93,28 @@ class HeroData {
         json['description'] as String? ??
         '';
 
+    final classCard = json['classCard'] as String;
+    final combatSprite =
+        _requiredPath(json, 'combatSprite', 'le sprite de combat');
+    final combatShadow = _requiredPath(json, 'combatShadow', 'son ombre');
+    final iconPath = json['iconPath'] as String?;
+    _refuseSharedPaths({
+      'classCard': classCard,
+      'combatSprite': combatSprite,
+      'combatShadow': combatShadow,
+      'iconPath': ?iconPath,
+    });
+
     return HeroData(
       id: json['id'] as String,
       nameEn: nEn,
       nameFr: nFr,
       descriptionEn: dEn,
       descriptionFr: dFr,
-      classCard: json['classCard'] as String,
-      iconPath: json['iconPath'] as String?,
+      classCard: classCard,
+      combatSprite: combatSprite,
+      combatShadow: combatShadow,
+      iconPath: iconPath,
       themeColor: _parseHexColor(json['themeColor']),
       maxHp: json['maxHp'] as int,
       maxMana: json['maxMana'] as int,
@@ -105,6 +129,34 @@ class HeroData {
           [],
       displayOrder: json['displayOrder'] as int? ?? 0,
     );
+  }
+
+  static String _requiredPath(
+    Map<String, dynamic> json,
+    String key,
+    String what,
+  ) {
+    final value = json[key];
+    if (value is! String) {
+      throw FormatException('`$key` est exigé sur une classe : $what');
+    }
+    return value;
+  }
+
+  /// Deux images d'une classe ne partagent jamais un fichier (A30) : une
+  /// classe d'id `combat` ferait de `combat.png` sa carte et son sprite.
+  static void _refuseSharedPaths(Map<String, String> paths) {
+    final keys = paths.keys.toList();
+    for (var i = 0; i < keys.length; i++) {
+      for (var j = i + 1; j < keys.length; j++) {
+        if (paths[keys[i]] == paths[keys[j]]) {
+          throw FormatException(
+            '`${keys[i]}` et `${keys[j]}` désignent le même fichier : '
+            '${paths[keys[i]]}',
+          );
+        }
+      }
+    }
   }
 
   /// `#RRGGBB` -> `0xFFRRGGBB`. `null` pour tout le reste.

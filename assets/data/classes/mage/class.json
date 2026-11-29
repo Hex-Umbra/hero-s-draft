@@ -5,6 +5,8 @@
   "description_en": "Alteration Oriented",
   "description_fr": "Orienté Altération",
   "classCard": "assets/data/classes/mage/mage.png",
+  "combatSprite": "assets/data/classes/mage/combat.png",
+  "combatShadow": "assets/data/classes/mage/combat_shadow.png",
   "themeColor": "#9C27B0",
   "maxHp": 60,
   "maxMana": 3,

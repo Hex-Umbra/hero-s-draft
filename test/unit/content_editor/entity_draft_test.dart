@@ -80,10 +80,10 @@ void main() {
   test('le chemin d image n existe que pour les categories en dossier', () {
     for (final descriptor in kEntityDescriptors.values) {
       final composed = draftFor(descriptor).compose();
-      final required = descriptor.imageKeys.where(descriptor.isComputedImage);
-      final key = required.isEmpty ? null : required.first;
+      final required =
+          descriptor.imageKeys.where(descriptor.isComputedImage).toList();
 
-      if (key == null) {
+      if (required.isEmpty) {
         // Les cinq categories a plat. L'assertion qui compte est que
         // `compose()` n'ait rien ajoute : la boucle qui derive les images
         // n'itere que sur `imageKeys`, vide ici.
@@ -96,15 +96,22 @@ void main() {
         expect(composed.containsKey('spritePath'), isFalse,
             reason: descriptor.label);
       } else {
-        // Un chemin d'asset complet, derive de l'identifiant : c'est
-        // exactement ce qu'une saisie manuelle rate.
+        // Chaque image obligatoire est un chemin d'asset complet, derive de
+        // l'identifiant : c'est exactement ce qu'une saisie manuelle rate.
+        for (final key in required) {
+          expect(
+            composed[key],
+            descriptor.imagePathOf('entite_de_test', key),
+            reason: '${descriptor.label} / $key',
+          );
+        }
+        // Et elles ont le dernier mot, dans l'ordre de `imageKeys` : l'outil
+        // les calcule, on ne les saisit pas.
         expect(
-          composed[key],
-          descriptor.imagePathOf('entite_de_test', key),
+          composed.keys.toList().sublist(composed.length - required.length),
+          required,
           reason: descriptor.label,
         );
-        // Et il a le dernier mot : l'outil le calcule, on ne le saisit pas.
-        expect(composed.keys.last, key, reason: descriptor.label);
       }
     }
   });

@@ -5,6 +5,8 @@
   "description_en": "Survival Oriented",
   "description_fr": "Orienté Survie",
   "classCard": "assets/data/classes/paladin/paladin.png",
+  "combatSprite": "assets/data/classes/paladin/combat.png",
+  "combatShadow": "assets/data/classes/paladin/combat_shadow.png",
   "themeColor": "#2196F3",
   "maxHp": 100,
   "maxMana": 3,

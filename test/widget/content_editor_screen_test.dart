@@ -948,8 +948,10 @@ void main() {
       addTearDown(tester.view.reset);
       Directory('$root/assets/data/classes/mage/skills')
           .createSync(recursive: true);
-      File('$root/assets/data/classes/mage/mage.png')
-          .writeAsStringSync('carte');
+      for (final name in const ['mage', 'combat', 'combat_shadow']) {
+        File('$root/assets/data/classes/mage/$name.png')
+            .writeAsStringSync('carte');
+      }
       File('$root/assets/data/classes/mage/class.json').writeAsStringSync(
         jsonEncode({
           'id': 'mage',

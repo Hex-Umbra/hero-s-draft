@@ -86,6 +86,8 @@ void main() {
 
     for (final id in ['paladin', 'berserker', 'mage']) {
       expect(assets, contains('assets/data/classes/$id/$id.png'));
+      expect(assets, contains('assets/data/classes/$id/combat.png'));
+      expect(assets, contains('assets/data/classes/$id/combat_shadow.png'));
     }
     for (final id in ['slime', 'gobelin', 'squelette', 'orc']) {
       expect(assets, contains('assets/data/enemies/$id/sprite.png'));

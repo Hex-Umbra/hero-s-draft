@@ -221,10 +221,17 @@ void main() {
     }
   });
 
-  test('la classe : classCard obligatoire, iconPath optionnel', () {
+  test('la classe : classCard, combatSprite et combatShadow obligatoires, '
+      'iconPath optionnel', () {
     final hero = kEntityDescriptors[EntityCategory.heroClass]!;
     expect(hero.imagePathOf('gambler', 'classCard'),
         'assets/data/classes/gambler/gambler.png');
+    expect(hero.imagePathOf('gambler', 'combatSprite'),
+        'assets/data/classes/gambler/combat.png');
+    expect(hero.imagePathOf('gambler', 'combatShadow'),
+        'assets/data/classes/gambler/combat_shadow.png');
+    expect(hero.isComputedImage('combatSprite'), isTrue);
+    expect(hero.isComputedImage('combatShadow'), isTrue);
     expect(hero.imagePathOf('gambler', 'iconPath'),
         'assets/data/classes/gambler/icon.png');
     expect(hero.isComputedImage('classCard'), isTrue);
@@ -284,7 +291,8 @@ void main() {
   //   en texte ;
   // - `spritePath` d'une carte : lu par `CardData`, reserve aux illustrations
   //   a venir, sans lecteur a l'ecran. Exclusion nommee, test ci-dessous ;
-  // - `classCard` / `spritePath` d'une classe et d'un ennemi, calcules par
+  // - `classCard`, `combatSprite`, `combatShadow` / `spritePath` d'une classe
+  //   et d'un ennemi, calcules par
   //   `EntityWriter` a partir de l'identifiant ;
   // - `iconPath`, derive de l'identifiant par `ClassRecipe` ;
   // - `skills`, alimente signature par signature par `_registerSignature` ;

@@ -40,6 +40,8 @@ void main() {
     Map<String, dynamic> classJson() => {
           'id': 'mage',
           'classCard': 'assets/data/classes/mage/mage.png',
+          'combatSprite': 'assets/data/classes/mage/combat.png',
+          'combatShadow': 'assets/data/classes/mage/combat_shadow.png',
           'maxHp': 60,
           'maxMana': 3,
           'mightTargets': ['skill', 'alteration'],
