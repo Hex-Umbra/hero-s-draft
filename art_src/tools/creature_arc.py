@@ -6,8 +6,9 @@
 a leur place de B109 (les pieds du heros en y = 940), celle du gabarit de perspective (decor_gabarit.py).
 <sprite> est un .aseprite, ou un PNG sans ombre, dont les pieds sont le dernier pixel opaque.
 Chaque creature est a 1 pixel d'ecran par pixel d'art, en 1080p, ses pieds sur l'arc : son sol est a
-creature_grille.MARGE pixels du bas de son canevas. --heros pose un heros detoure, de 268 pixels de haut, sous
-l'arc, pour juger la taille. --decor remplace les decors des lieux par une image : un plan, une image generee ou le
+creature_grille.MARGE pixels du bas de son canevas. --heros pose un heros detoure, en PNG sans ombre, a sa taille, sous
+l'arc, pour juger la taille : il est rogne a sa silhouette, a 1 pixel d'ecran par pixel (268 de haut pour le heros
+des maquettes). --decor remplace les decors des lieux par une image : un plan, une image generee ou le
 .aseprite d'un decor en cours (son nom de fichier tient lieu de lieu).
 
 Ecrit <sortie>_<lieu>.png, l'ecran entier sur chaque decor, et <sortie>_gros_plans.png, chaque creature agrandie
@@ -47,8 +48,8 @@ def png(path):
 
 def hero(canvas, path):
     im = Image.open(path).convert("RGBA")
-    h = 268
-    im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+    im = im.crop(im.getchannel("A").getbbox())
+    h = im.height
     shadow = Image.new("RGBA", (im.width + 40, 30), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).ellipse([0, 4, shadow.width - 1, 26], fill=(0, 0, 0, 110))
     canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(4)), (dc.SCREEN[0] // 2 - shadow.width // 2, HERO_FEET - 16))

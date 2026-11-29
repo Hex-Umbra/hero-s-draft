@@ -19,7 +19,7 @@ La taille de la créature à l'écran se choisit pour sa lisibilité, créature 
 
 **Le cadrage est commun à toutes les créatures :**
 - **La densité :** un pixel du sprite vaut un pixel d'écran en 1080p, pour toutes les créatures (la grille fine, décision du propriétaire du 27/11/2026). La figure se génère à 1024 × 1536, puis se réduit à la hauteur voulue (étape 6). Le tier ne change pas la densité.
-- **La taille est libre :** le canevas suit la créature, et sa hauteur se choisit au brief, puis se juge dans l'arc (étape 7).
+- **La taille se choisit sur des index :** le canevas suit la créature, et sa taille se choisit au brief, en [hauteur](tailles/hauteurs.md) et en [largeur](tailles/largeurs.md), chacune de 1 à 10, ou par un [gabarit](tailles/gabarits.md) qui les combine ; elle se juge ensuite dans l'arc (étape 7).
 - **La ligne de sol :** les pieds, ou le bas de la tenue, tombent à 12 pixels du bas du canevas, et le centre au milieu de sa largeur. Ainsi, n'importe quelle créature tient sur n'importe quel décor.
 - **L'ombre :** toute créature a son ombre au sol, dans son propre calque, Ombre, tout en bas (décision du propriétaire du 13/11/2026). Sur la grille fine, c'est une ellipse posée par le code (étape 6) : le masque retire le plus souvent l'ombre peinte. Le calque se masque d'un clic : le jeu peut charger le sprite avec ou sans son ombre, selon le fond.
 - **Une créature n'est jamais transparente** (décision du propriétaire du 26/11/2026, sur le Slime) : rien du décor ne se voit à travers elle. Greffée sur n'importe quel fond, elle ne peut pas montrer le sien : le générateur peindrait son propre fond dans la matière, et le détourage le prendrait pour du fond. Une gelée, un spectre ou du verre se rendent opaques, et leur brillance passe par des reflets clairs.
@@ -55,7 +55,7 @@ Avant tout guide et toute génération, l'agent et le propriétaire fixent la cr
 | Est-elle humanoïde ? | Si oui, la pose se trace en OpenPose. Sinon, on explore d'abord sans guide (étape 3) |
 | Une autre orientation que de face ? | Le guide et les mots du prompt. La vue de face est la préférence par défaut : la plus pratique et la plus logique pour le jeu |
 | Quel geste ? Que fait chaque main ? | La place des poignets et de l'équipement dans le guide |
-| Quelle hauteur à l'écran, en pixels de 1080p ? | La hauteur de la mise sur la grille (étape 6), jugée ensuite dans l'arc (étape 7) ; avec un guide, sa taille. Repères : le Slime fait 136, le Gobelin 262, le Kobold 306, le héros 268 |
+| Quelle taille : un gabarit, ou une hauteur et une largeur de 1 à 10 ? | La boîte où la créature tient à l'écran, en pixels de 1080p (décisions du propriétaire du 29/11/2026, sur le Paladin) : une [hauteur](tailles/hauteurs.md) `H1` à `H10`, une [largeur](tailles/largeurs.md) `L1` à `L10`, l'une, l'autre ou les deux, ou un [gabarit](tailles/gabarits.md) qui les nomme. C'est la boîte de la mise sur la grille (étape 6), jugée ensuite dans l'arc (étape 7) ; avec un guide, sa taille. Repères : le Slime est en `petite_bete` (H2 × L3), le Gobelin et le Squelette en `humanoide_moyen` (H6 × L4), l'Orc en `humanoide_massif` (H7 × L7), le Paladin en `heros` (H8 × L5) |
 
 **La morphologie se fixe au brief, sauf pour une créature que son nom décrit à lui seul** (décision du propriétaire du 25/11/2026, sur le Gobelin, qui revient sur celle du matin même). Un squelette ou une faucheuse ressemblent toujours à ce qu'ils sont : le nom suffit, et la carrure peut se laisser au générateur. Un gobelin, au contraire, n'a pas de forme arrêtée pour le modèle : sans traits écrits, il le remplit avec ce que suggère le reste du prompt, et dix tours du Gobelin sont sortis en goules et en zombies. Pour une telle créature, le bloc 2 demande la carrure et les traits du visage, et le prompt les porte dès le premier tour :
 - **le sujet en tête et pondéré,** avec ses traits juste derrière, comme le Rat (`(huge rat walking on all four legs:1.4)`) : le sujet ne pèse jamais moins que le vocabulaire du tier ou qu'un objet ;
@@ -236,6 +236,12 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Un trait trop grand se réduit sur la même graine, par une phrase qui le compare.** « two small short tusks » a rendu des défenses deux fois plus courtes ; « small tusks no longer than his teeth » a aussi ouvert la bouche en grimace, dents serrées, et c'est cette variante que le propriétaire a retenue. Changer la taille d'un trait du visage peut changer l'expression : on le montre en variantes.
 - **Un petit accent de couleur peut perdre sa teinte à la grille.** Réduits à 24 couleurs, les yeux rouges de l'Orc virent au brun-orange : quelques pixels pèsent peu dans le choix de la palette. Si l'accent compte, il se reprend à la main (étape 9).
 
+**Ce que le Paladin a appris** (29/11/2026), le premier héros :
+- **Une référence de style du propriétaire se décrit en mots au brief,** pièce par pièce, et chaque pièce se confirme au bloc qui la touche. Le Paladin est sorti de face, en croisé, l'épée et l'écu du bon côté, sur six images sur six dès le premier tour.
+- **Une cape écrite blanche traîne au sol.** Les trois tournures du tour 3 l'ont évasée de chaque côté des pieds ; elle élargit l'appui. Une cape aux mollets s'écrit si la traîne gêne.
+- **Sans or, l'ornement ne vient que sur l'écu.** Les bordures dorées de la référence dessinaient l'armure ; en acier seul, « engraved », « etched » et « filigree » ne gravent que l'écu.
+- **Le héros se juge à sa propre taille :** `creature_arc.py --heros` pose un PNG du héros, sans ombre, rogné à sa silhouette, à un pixel d'écran par pixel. Le Paladin, refusé à 268 pixels parce qu'il paraissait plus petit que l'Orc, a été retenu à 330, `H8`, sur une planche de quatre hauteurs : c'est de ce choix que sont nés les index des tailles.
+
 **La variation sur une graine, ce que le Kobold a appris** (27/11/2026) :
 - **Sous Z-Image, une graine garde sa créature d'un prompt à l'autre.** Retenue en génération libre, la graine 743595 a gardé la même tête, le même ventre, le même pagne et la même queue sur trois tours où l'on a changé la pose, puis la lance, puis les ailes : trois prompts par tour, sur cette seule graine (`--seed 743595 --nom <préfixe>_v1`…).
 - **Le prompt suit chaque décision du propriétaire, dès qu'elle est prise.** Le propriétaire avait gardé les ailes que la graine lui donnait, mais le prompt disait encore « no wings » : la graine l'ignorait tant que la composition ne bougeait pas, puis l'a suivi dès que la lance l'a changée, et les ailes sont parties sur les trois images. Un trait gardé s'écrit en positif (« bat-like wings »), et ce qui le nie sort du prompt et des exclusions.
@@ -267,7 +273,7 @@ Après chaque correction, on revérifie l'anatomie sur l'image entière.
 
 ### 6. Mettre sur la grille fine
 
-`python creature_grille.py <nom>_figure.png <nom>_masque.png <nom>.aseprite --hauteur H`
+`python creature_grille.py <nom>_figure.png <nom>_masque.png <nom>.aseprite --gabarit <code>` ou `--taille-h N --taille-l N`
 
 **La grille fine** (décision du propriétaire du 27/11/2026, sur les maquettes du [plateau sans cadre](../../docs/possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_etude_plateau_sans_cadre_Opus5.md)) : **un pixel du sprite vaut un pixel d'écran en 1080p.** La figure est rognée sur son masque, puis réduite à `H` pixels de haut :
 - **chaque pixel prend la moyenne des pixels de la créature qu'il couvre,** sans le fond : le fond ne déteint pas sur le bord ;
@@ -276,7 +282,7 @@ Après chaque correction, on revérifie l'anatomie sur l'image entière.
 
 **Aucun nettoyage, aucune passe de netteté** (décision du propriétaire du 27/11/2026). À un pixel d'écran, un pixel isolé se lit comme une texture, pas comme une saleté. C'est la palette à 12 couleurs et le nettoyage, plus que la grille, qui appauvrissaient les sprites de l'ancienne chaîne : à hauteur égale, la grille fine leur donne quatre fois plus de pixels et deux fois plus de couleurs (le Gobelin passe de 6 851 à 27 036 pixels).
 
-**La taille est libre, la densité unique.** `H` est la hauteur de la créature à l'écran, en pixels de 1080p, choisie au brief et jugée à l'étape 7 : un Slime de 136, un Gobelin de 262. Changer la taille ne demande que de rejouer cette commande.
+**La taille se choisit, la densité est unique.** La figure est réduite jusqu'à tenir dans sa boîte, choisie au brief et jugée à l'étape 7, sans être déformée : la plus contraignante des deux mesures décide, et l'outil dit laquelle. `--gabarit <code>` lit la boîte dans l'[index des gabarits](tailles/gabarits.md) ; `--taille-h N` et `--taille-l N` la donnent librement, ensemble ou seules, dans les index des [hauteurs](tailles/hauteurs.md) et des [largeurs](tailles/largeurs.md) : `H8` fait 330 pixels de 1080p. `--hauteur H` et `--largeur L`, en pixels, servent un cas hors de l'échelle, que le propriétaire décide. Changer la taille ne demande que de rejouer cette commande.
 
 **Le sprite a deux calques :** Ombre, une ellipse aplatie de la couleur la plus sombre de la palette, un peu plus large que l'appui, sous les pieds ; puis Créature. **Le sol est à 12 pixels du bas du canevas,** et le centre au milieu de sa largeur : c'est ainsi que le jeu pose la créature. Les pieds sont la rangée la plus basse de la silhouette ; `--pieds R` les donne quand une arme ou une queue descend plus bas qu'eux. `--sans-ombre` laisse le calque vide, pour une créature qui ne touche pas le sol.
 
@@ -295,7 +301,7 @@ Trois questions :
 
 **La hauteur comprend l'arme levée :** `--hauteur` mesure la silhouette entière. Le Squelette, à 270 pixels avec son épée au-dessus de la tête, en garde basse, ne fait qu'environ 230 pixels du crâne aux pieds, et paraît plus petit que le Gobelin (262) ou le héros (268). Le propriétaire l'a validé tel quel (29/11/2026) ; à l'étape 6, on dit l'écart au propriétaire s'il y a une arme levée.
 
-**Une taille refusée se rejoue à l'étape 6,** avec une autre hauteur, puis ce contrôle : rien d'autre n'est à refaire. **Le propriétaire tranche ; c'est la validation du design.**
+**Une taille refusée se rejoue à l'étape 6,** avec une autre taille, puis ce contrôle. Pour choisir, on peut rejouer la grille dans `.work/` à plusieurs tailles et montrer une planche qui les compare sur le même décor, comme pour le Paladin : rien d'autre n'est à refaire. **Le propriétaire tranche ; c'est la validation du design.**
 
 ### 8. Les calques, en option
 
@@ -484,7 +490,7 @@ Une créature validée peut aussi paraître trop petite devant son fond (le Kobo
 
 ## Le dossier d'une créature
 
-**Les créatures sont rangées par famille, puis par tier :** `art_src/sprites/<famille>/tier_<n>/`. Une famille regroupe les formes d'une même créature d'un tier à l'autre : la Faucheuse est le Squelette de tier 3, dans `squelette/tier_3/`. **La famille est la créature elle-même, jamais un groupe de créatures** comme « vermine » ou « bêtes » : le Rat est dans `rat/` (décision du propriétaire du 13/11/2026). **Une créature sans autre forme est sa propre famille,** à son nom : `corbeau/tier_1/`, `kobold/tier_1/` (décision du propriétaire du 25/11/2026) — la plupart des familles n'auront qu'un tier. **Une famille qui prévoit plusieurs formes peut porter son nom au pluriel :** `slimes/`, pour le Slime et les trois slimes élémentaires, tous de tier 1 et rangés ensemble dans `slimes/tier_1/` (décision du propriétaire du 26/11/2026). Ce n'est pas un groupe de créatures : ce sont les formes d'une même créature. Les fichiers portent le nom de la forme, `<nom>` (`squelette`, `squelette_faucheuse`) :
+**Les créatures sont rangées par famille, puis par tier :** `art_src/sprites/<famille>/tier_<n>/`. Une famille regroupe les formes d'une même créature d'un tier à l'autre : la Faucheuse est le Squelette de tier 3, dans `squelette/tier_3/`. **La famille est la créature elle-même, jamais un groupe de créatures** comme « vermine » ou « bêtes » : le Rat est dans `rat/` (décision du propriétaire du 13/11/2026). **Une créature sans autre forme est sa propre famille,** à son nom : `corbeau/tier_1/`, `kobold/tier_1/` (décision du propriétaire du 25/11/2026) — la plupart des familles n'auront qu'un tier. **Une famille qui prévoit plusieurs formes peut porter son nom au pluriel :** `slimes/`, pour le Slime et les trois slimes élémentaires, tous de tier 1 et rangés ensemble dans `slimes/tier_1/` (décision du propriétaire du 26/11/2026). Ce n'est pas un groupe de créatures : ce sont les formes d'une même créature. **Les héros sont rangés à part, sans tier :** `art_src/sprites/heros/<classe>/`, un dossier par classe (`heros/paladin/`), décision du propriétaire du 29/11/2026, sur le Paladin. C'est la seule exception à la règle de la famille : les trois héros forment un trio, et aucun n'a d'autre forme. Ils prennent le vocabulaire du tier 3, celui du sprite le plus vu du jeu. Les fichiers portent le nom de la forme, `<nom>` (`squelette`, `squelette_faucheuse`) :
 
 | Fichier | Rôle |
 |:---|:---|

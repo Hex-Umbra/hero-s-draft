@@ -8,6 +8,7 @@ une image, on relance l'outil et l'index suit.
 
 Une image se reconnait a son dossier et a son nom :
 - un sprite : sprites/<famille>/tier_<n>/<nom>.aseprite, avec son apercu <nom>_<lieu>.aseprite ;
+- un heros : sprites/heros/<classe>/<nom>.aseprite, sans tier ;
 - un fond de fenetre : fonds/<lieu>/<nom>.aseprite ;
 - un decor d'ecran : decors/<lieu>/<ecran>/<nom>_detail.aseprite ;
 - un decor de la premiere methode : decors/anciens_320x180/<theme>/<nom>_detail.aseprite ;
@@ -67,8 +68,11 @@ def cell(path, kind):
 
 def sprites():
     rows = []
-    for folder in sorted(glob.glob(os.path.join(ART, "sprites", "*", "tier_*"))):
-        family, tier = folder.replace(os.sep, "/").split("/")[-2:]
+    tiers = [(f, "{} · {}".format(*f.replace(os.sep, "/").split("/")[-2:]).replace("_", " "))
+             for f in sorted(glob.glob(os.path.join(ART, "sprites", "*", "tier_*")))]
+    heroes = [(f, f"héros · {os.path.basename(f)}") for f in sorted(glob.glob(os.path.join(ART, "sprites", "heros", "*")))
+              if os.path.isdir(f)]
+    for folder, label in tiers + heroes:
         stems = sorted(os.path.basename(p)[:-9] for p in glob.glob(os.path.join(folder, "*.aseprite")))
         for stem in [s for s in stems if not any(s != o and s.startswith(o + "_") for o in stems)]:
             path = os.path.join(folder, f"{stem}.aseprite")
@@ -77,7 +81,7 @@ def sprites():
             for other in sorted(glob.glob(os.path.join(folder, f"{stem}_*.aseprite"))):
                 place = os.path.basename(other)[len(stem) + 1:-9]
                 cells += " " + cell(preview(other, f"sprite_{stem}_{place}", 2)[0], "sprite")
-            rows.append(f"| {cells} | **{stem}** | {family} · {tier.replace('_', ' ')} | {size[0]} × {size[1]} · {count} calques | `{rel(path)}` | {state(folder, stem)} |")
+            rows.append(f"| {cells} | **{stem}** | {label} | {size[0]} × {size[1]} · {count} calques | `{rel(path)}` | {state(folder, stem)} |")
     return rows
 
 
@@ -141,7 +145,7 @@ def main():
         "",
         "| Catégorie | Dossier | Ce que c'est | Images |",
         "|:---|:---|:---|:---|",
-        f"| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/` | Une créature détourée, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | {len(s)} |",
+        f"| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/`, `sprites/heros/<classe>/` | Une créature ou un héros détouré, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | {len(s)} |",
         f"| [Fonds de fenêtre](#fonds-de-fenêtre) | `fonds/<lieu>/` | L'image derrière une créature, dans la fenêtre de son cadre, en 128 × 192 | {len(w)} |",
         f"| [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | {len(b)} |",
         f"| [Décors de la première méthode](#décors-de-la-première-méthode) | `decors/{OLD}/<thème>/` | Trois décors en 320 × 180, gardés à part : aucun n'est repris tel quel | {len(o)} |",
@@ -153,7 +157,7 @@ def main():
         "",
         "La première vignette est le sprite seul ; les suivantes, ses aperçus sur un fond de fenêtre. Méthode : [le workflow des créatures](docs/workflow_creature.md).",
         "",
-        *table(["Aperçu", "Nom", "Famille · tier", "Taille", "Fichier", "État"], s),
+        *table(["Aperçu", "Nom", "Famille · tier ou classe", "Taille", "Fichier", "État"], s),
         "## Fonds de fenêtre",
         "",
         "Méthode : [le workflow des fonds de fenêtre](docs/workflow_fond.md).",
