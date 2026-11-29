@@ -14,7 +14,7 @@
 - **Le contour de ciblage sur la silhouette** (B107).
 - **La fiche de l'ennemi** qui l'agrandit sur place (B106), et **la fiche du héros**, symétrique (B113).
 - **L'interface du combat sans panneau** (B108) : les médaillons des signatures, l'orbe du mana, la barre et les languettes du héros, le sceau de fin de tour, les piles dans les coins ; **la main au repos à 50 %**, qui remonte au survol, et le héros et l'arc descendus de 140 pixels (B109).
-- **Les sprites de la mise en scène** (B100) : le Slime et le Gobelin neufs, le Squelette refait, l'Orc détouré par masque ; **les trois héros** en illustration détourée, en transitoire (B110).
+- **Les sprites de la mise en scène** (B100, B114, B115) : le Slime, le Gobelin, le Squelette et l'Orc, tous neufs ; **les trois héros**, neufs eux aussi, par la même recette.
 - **Le retrait de ce que la vague 2 a construit et qui ne sert plus** : les fonds de fenêtre, les cadres en tant que cadres, le recadrage des peintures, les languettes des ennemis — pas de code mort (`CLAUDE.md`).
 
 ## Prérequis — avant l'ouverture
@@ -23,8 +23,8 @@
 2. **Les sprites, tous validés dans l'arc** (B97, B100), sur la grille fine ×1 (B94) :
    - ✅ le Slime et le Gobelin, validés le 27/11 ;
    - ✅ le Squelette, refait entièrement neuf par `/workflow-creature` et validé dans l'arc le 29/11, à 270 pixels ([son brief](../../art_src/sprites/squelette/tier_2/squelette_brief.md)) ; son export dans `assets/data/enemies/squelette/` reste à faire, avec la vague ;
-   - ❌ l'Orc, détouré par masque depuis sa peinture : un transitoire, à faire valider tel quel.
-3. **Les trois héros détourés** (B110) : le Paladin, le Mage et le Berserker, depuis l'illustration de leur classe. Des détourages de maquette existent (`docs/possible_upgrades/27-11-2026_plateau_sans_cadre/maquettes/`) ; leurs défauts ne comptent pas, mais ils se valident comme assets.
+   - ❌ l'Orc, un sprite neuf par `/workflow-creature` (B114) : aucun détourage de sa peinture.
+3. **Les trois héros neufs** (B115) : le Paladin, le Mage et le Berserker, des sprites par `/workflow-creature` sur la recette des ennemis, validés dans l'arc. Les détourages de maquette (`docs/possible_upgrades/27-11-2026_plateau_sans_cadre/maquettes/`) ne servent plus qu'au contrôle dans l'arc, jusqu'à leur arrivée.
 4. **Le décor de combat de forêt refait sur le gabarit de perspective** (B111, B112) : l'horizon à y = 60 sur la grille du décor, le sol libre et plat dans la zone des pieds et à la place du héros. La forêt est le seul lieu du jeu (B74) ; le cimetière et le donjon, refaits eux aussi, ne sont pas un prérequis de la vague. Le gabarit devient d'abord un outil des plans de décor (`art_src/tools/`, [workflow des décors](../../art_src/docs/workflow_decor.md)).
 5. ✅ **L'art réuni sur une branche que la vague peut lire** : `art/sprites-tier-1` a reçu `main` le 28/11 (le conflit attendu, dans `art_src/docs/workflow_creature.md`, résolu), puis a été fusionnée dans la branche de la vague le 28/11 et de nouveau le 29/11, avec le Squelette : le propriétaire a choisi la fusion. Chaque sprite livré ensuite sur la branche de l'art y arrive par une nouvelle fusion.
 6. ✅ **Les réponses du propriétaire** : toutes données, B94 à B113. Seule la copie de sauvegarde du LoRA reste à ranger (B98), sans retenir la vague.
@@ -58,8 +58,8 @@ Il n'y a pas de fusion à constater : la branche existe, et c'est une reprise (R
 6. **Les deux fiches** (B106, B113) : les conditions du toucher et du clic (B13, B35), l'agrandissement ×2 ramené à la hauteur libre, l'ancrage aux pieds, le voile, la place du panneau, son contenu ; ce qui la ferme ; ce qu'elle devient si l'ennemi meurt ou si le tour change. Le panneau des effets du héros disparaît (B38, amendée).
 7. **Le ciblage** (B107) : le contour cyan ou ambre et son halo sur la silhouette, l'appui sur le masque élargi.
 8. **L'interface** (B108, B109) : la place de chaque élément du HUD en 1080p et sa règle sur les autres écrans ; le retrait du panneau des intentions et de celui des effets ; la main au repos et au survol ; le héros et l'arc descendus de 140 pixels ; ce que l'interface Flutter couvre encore de l'arc.
-9. **Le héros** (B110) : l'illustration détourée de chaque classe, à une même échelle pour les trois, sa place et ses pieds sur le sol ; ses languettes contre ses flancs.
-10. **La donnée et les assets** : le retrait des fonds de fenêtre et des cadres (B101) et de leur donnée ; les sprites neufs à la place des peintures, et l'Orc détouré ; l'export d'un `.aseprite` vers l'asset du jeu ; `enemy.json` sans point d'ancrage (B102).
+9. **Le héros** (B115) : le sprite neuf de chaque classe, à un pixel d'écran par pixel d'art comme les ennemis, sa place et ses pieds sur le sol ; ses languettes contre ses flancs.
+10. **La donnée et les assets** : le retrait des fonds de fenêtre et des cadres (B101) et de leur donnée ; les sprites neufs à la place des peintures, ceux des ennemis et ceux des héros ; l'export d'un `.aseprite` vers l'asset du jeu ; `enemy.json` sans point d'ancrage (B102).
 11. **Le tutoriel** : ce qu'il montre et qui change, maintenant qu'il n'y a plus de panneau des intentions.
 12. **Les tests** — les calculs, les données et les contrôleurs seulement (ADR-113) : les métriques, le placement, l'échelle. Tout ce qui se voit va au fichier de tests manuels.
 
@@ -70,7 +70,6 @@ Lus dans le code et sur les maquettes, sans exécution : à revérifier.
 - **Toute la géométrie d'un ennemi change de repère** : la barre, les statuts, le survol, la fiche, le ciblage et les halos se déduisent aujourd'hui d'une carte. La vague 2 les a écrits en fonctions pures, ce qui rend la réécriture localisée ; elle reste étendue.
 - **Le HUD est peint par Flutter, par-dessus Flame, et il prend l'appui** : sur la disposition d'aujourd'hui, les ennemis des bords tombaient sous des widgets. Le mélange retenu (B108) les en sort, sur les maquettes ; à revérifier sur le jeu lancé, à six ennemis.
 - **Les créatures hautes au centre de l'arc** : au centre, une créature ne dépasse pas environ 298 pixels de haut sans toucher la barre du haut. La réduction à l'affichage règle le cas ; la Faucheuse, la plus haute, n'est pas de cette vague.
-- **Deux rendus côte à côte** : les ennemis en pixels nets, le héros en illustration lissée jusqu'à sa refonte (B110).
 - **Le code mort de la vague 2** : les fonds de fenêtre, les cadres, le recadrage des peintures (`creature_fit.dart`) et les languettes des ennemis (`status_tabs.dart`) partent avec cette vague, sans rester derrière un interrupteur.
 
 ## À arbitrer
