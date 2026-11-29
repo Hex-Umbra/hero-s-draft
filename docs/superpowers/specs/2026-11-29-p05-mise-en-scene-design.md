@@ -174,7 +174,7 @@ fautes, comme A7 de la vague 2. Écartées : garder la table en changeant de sen
 estompe (B36), et elles suivent l'ennemi dans ses secousses, son élan et sa mort. Un composant Flame, enfant de
 l'ennemi, les dessine d'après `IntentPips.of` (A16). Au survol de ses pastilles (souris) ou à l'appui long sur elles
 (doigt), l'ennemi annonce `IntentTooltipRequest(enemyId, rect)` ; Flutter dessine l'infobulle d'aujourd'hui — son
-libellé, sa phrase, son liseré (`enemy_intents_panel.dart:272`) — au-dessus du rectangle. Écartées : une couche Flutter
+libellé, sa phrase, son liseré (`enemy_intents_panel.dart:272`) — au-dessus du rectangle s'il tient, sinon dessous (§7.4). Écartées : une couche Flutter
 qui suit les ennemis (elle resterait nette sous le voile, contre B36, et figée pendant leurs secousses) ; l'infobulle
 écrite en Flame (le texte riche d'aujourd'hui à refaire).
 
@@ -290,7 +290,7 @@ de B107 suit la silhouette, traits d'un pixel compris (B96) : il est **la silhou
 `ImageFilter.dilate(radiusX: r, radiusY: r)`. Le halo ambre est la même silhouette sous
 `ImageFilter.compose(outer: ImageFilter.blur(σ = 5 px réf), inner: ImageFilter.dilate(4 px réf))`, à l'alpha 150
 (`maquette_barre.py:111-112`) ; celui de la Foudre suit la même recette, en jaune et pulsant. Les rayons sont donnés dans le
-repère de l'entité, `r = 2·s / e`, `e` son échelle absolue (`s·k` au repos, × `inspectionFactor` dans la fiche) : l'anneau
+repère de l'entité, `r = 2·s / e`, `e` son échelle absolue (`s·k` au repos, `s·inspectionFactor` dans la fiche, §5.5) : l'anneau
 garde 2 px réf à toute échelle, réduite par l'arc comme agrandie par la fiche, que la maquette cerne après l'agrandissement
 (`maquette_fiche.py:76-80`). La silhouette décalée dans huit directions laissait des trous sur une hampe d'un pixel, une
 diagonale, une pointe ; `MaskFilter.blur` sur une image floute son rectangle, et le halo redevenait rectangulaire
@@ -300,16 +300,20 @@ pointe ; l'anneau dessiné se regarde sur Windows et sur le web (M24).
 
 **A25 — `SilhouetteFx` est le sprite de la créature** *(T, filtre 5)*. Une priorité vaut pour tout un composant : un enfant
 ne peut pas dessiner sous la créature et sur elle à la fois. `SilhouetteFx` étend donc le `SpriteComponent` de la créature
-et devient le `sprite` de l'entité : son `render` dessine les modes du dessous, la créature, puis ceux du dessus. Les
-teintes et l'opacité qui jouent aujourd'hui sur `sprite` (`combat_entity.dart:270-275`) gardent leur cible, et ses modes
-suivent son opacité.
+et devient le `sprite` de l'entité : son `render` dessine les modes du dessous, **l'ombre**, la créature, puis ceux du
+dessus. L'ombre passe ainsi par-dessus l'anneau et les halos, comme dans la maquette, qui cerne le corps puis compose le
+sprite, ombre comprise, par-dessus (`maquette_barre.py:100-101`, `:188-189`) : opaque, elle cache l'anneau sous les pieds au
+lieu d'être traversée par lui. `SilhouetteFx` dessine donc l'ombre (A3) — jamais teintée, jamais dilatée —, qui n'est plus
+un enfant à part. Les teintes et l'opacité qui jouent aujourd'hui sur `sprite` (`combat_entity.dart:270-275`) gardent leur
+cible, et ses modes suivent son opacité.
 
-**A26 — Les modes se cumulent, dans un ordre fixe** *(T, filtre 6)*. Chaque mode est un canal indépendant, que l'entité
-allume et éteint : une Foudre chargée ciblée ou ouverte, un ennemi gelé ciblé portent deux canaux. Du dessous au dessus :
-le halo jaune de la Foudre, le halo ambre, le contour (cyan ou ambre), l'éclat d'un coup sur l'armure, **la créature**, le
-voile de gel. L'ambre, l'état que le joueur vient de choisir, passe sur le jaune ; le contour se lit sur les deux halos ; le
-voile, qui couvre la créature, reste au-dessus d'elle comme la gangue aujourd'hui (`TargetOutline` à 3, `FrostShell` à 4 et
-`ChargeHalo` à 5 sont tous trois sur la carte).
+**A26 — Les modes se cumulent, des canaux indépendants** *(T, filtre 6)*. Chaque mode est un canal indépendant, que
+l'entité allume et éteint : une Foudre chargée ciblée ou ouverte, un ennemi gelé ciblé portent deux canaux. Leur ordre se
+voit : c'est P10 (provisoire), appliquée ici — du dessous au dessus, le halo jaune de la Foudre, le halo ambre, le contour
+(cyan ou ambre), l'éclat d'un coup sur l'armure, l'ombre (A25), **la créature**, le voile de gel. L'ambre, l'état que le
+joueur vient de choisir, passe sur le jaune ; le contour se lit sur les deux halos ; le voile, qui couvre la créature, reste
+au-dessus d'elle comme la gangue aujourd'hui (`TargetOutline` à 3, `FrostShell` à 4 et `ChargeHalo` à 5 sont tous trois
+sur la carte, `target_outline.dart:17`, `frost_shell.dart:19`, `charge_halo.dart:14`).
 
 **A27 — Le survol prend le dessiné par-dessus, sauf dans le tiroir ouvert** *(T, filtre 6)*. Aujourd'hui, la carte survolée
 garde le survol tant que le pointeur reste dans sa zone, parce qu'elle passe alors au-dessus de ses voisines
@@ -350,7 +354,12 @@ qui montent des ennemis reçoivent les marques par leur fixture (§4.5).
 zone vise aujourd'hui (W/2, 0,25·H) (`card_animator.dart:270-272`), désormais au-dessus des têtes ; ses points de lancer,
 (W/2, 0,45·H) (`:219`, `:269`, `:340`), tombent dans le corps de l'ennemi du centre. Le repli vise la moyenne des
 `bodyCenter` des ennemis vivants ; les points de lancer passent au px réf (960, 570), entre les pieds de l'ennemi du centre
-(530) et la tête du héros (610), porté à l'écran comme l'arc (§5.3).
+(530) et la tête du héros (610), porté à l'écran comme l'arc (§5.3). **Ce point est le haut de la barre du héros**
+(`crown.y − 40` = 570, §5.6), sous ses deux nombres (538) : il est gardé en connaissance de cause. Le point de lancer est
+le centre de la carte jouée, qui y vole avant de partir (`card_animator.dart:226-233`, `:280-287`, `:346-353`) : à la
+taille de la main, 233 px réf de haut en 1080p (196 × 1,35 × 0,88), elle couvre toute la bande de 454 à 686 où qu'on la
+pose entre l'arc et le héros, et aucun point n'y est libre. À 570, elle cache un instant la tête et la barre du héros et
+les pieds de l'ennemi du centre ; à 0,45·H, elle cachait le corps de l'ennemi visé.
 
 ### 1.3. Les questions P laissées ouvertes
 
@@ -361,14 +370,15 @@ est la recommandation :
 | # | Question | Options | Appliqué (provisoire) — la recommandation |
 |:---|:---|:---|:---|
 | **P1** | Les languettes du héros au-delà de trois par flanc (la diapositive 59 le pose « à confirmer », B103 ne le tranche pas) | toutes, la colonne descendant vers la main ; trois puis « +N », la règle des ennemis ; resserrées | **Trois par flanc puis « +N »** ; le détail est la fiche (B113) |
-| **P2** | Ce qui fait redescendre la main, et ce que fait le premier toucher (B109 et B117 disent ce qui la remonte) | la main remontée tant qu'une carte la retient, ou jusqu'à un délai ; le premier toucher qui remonte seulement, ou qui remonte et focalise | **La main reste remontée tant qu'une carte est focalisée ou glissée, et, à la souris, tant que le pointeur reste sur l'une de ses cartes, remontées ou au repos (§5.11). Au doigt, le premier toucher d'une carte de la main au repos la remonte et ne fait rien d'autre ; un appui hors d'une carte la redescend. Elle est au repos pendant le tour ennemi et sous une fiche ouverte** |
+| **P2** | Ce qui fait redescendre la main, et ce que fait le premier toucher (B109 et B117 disent ce qui la remonte) | la main remontée tant qu'une carte la retient, ou jusqu'à un délai ; le premier toucher qui remonte seulement, ou qui remonte et focalise | **La main reste remontée tant qu'une carte est focalisée ou glissée, et, à la souris, tant que le pointeur reste sur l'une de ses cartes telle qu'elle se dessine — la survolée dans sa pose survolée — ou sur une pose au repos (§5.11). Au doigt, le premier toucher d'une carte de la main au repos la remonte et ne fait rien d'autre ; un appui hors d'une carte la redescend. Elle est au repos pendant le tour ennemi et sous une fiche ouverte** |
 | **P3** | Ce que la maquette ne montre pas d'un médaillon | l'icône : celle du premier effet, celle du type de carte, l'émoji de la maquette ; le détail : la tuile déployée, une infobulle, rien | **L'icône du premier effet** (`EffectIconTable`) ; **la couleur et les états de la tuile d'aujourd'hui** (inactif estompé, recharge voilée avec son compte, coût en rouge sans mana, armé pulsant — `signature_bar.dart:597-605`) ; **au survol ou à l'appui long, la tuile déployée d'aujourd'hui**, à côté du médaillon, vers l'extérieur ; l'invite « Choisissez une cible » sous le médaillon armé ; au-delà de deux signatures, une de chaque côté en alternant, empilées de 100 px réf vers le haut |
 | **P4** | Ce que la maquette ne montre pas de l'orbe et du sceau (les libellés des piles, eux, y sont : `maquette_interfaces.py:418-419`) | la légende sous l'orbe ou dans son infobulle ; les avertissements au-dessus du compteur ou à côté du sceau | **La légende de la réserve** (*Canalisation*) sous l'orbe ; **les avertissements de mana** au-dessus du compteur de tours, centrés sur le sceau |
 | **P5** | Le haut de la fiche du héros (la maquette écrit « Acte 1 · Niveau 3 », que B113 ne liste pas) | le nom de la classe seul ; avec l'acte et le niveau de la carte ; avec le niveau du héros | **Le nom de la classe, puis le niveau du héros** (« Niv. 3 », `levelLabel`), comme la fiche d'un ennemi |
-| **P6** | Les textes des cinq étapes du tutoriel qui décrivent l'ancien écran, et ses **trois** illustrations (§8) | les textes de §8 ; d'autres formulations ; les illustrations en schéma de la scène ou en capture du jeu | **Les textes de §8, en français et en anglais** — la fiche en une phrase (B37) — et les trois illustrations en schémas de la scène neuve |
+| **P6** | Les textes des cinq étapes du tutoriel qui décrivent l'ancien écran, et ses **quatre** visuels — trois illustrations et le schéma des languettes (§8) | les textes de §8 ; d'autres formulations ; les illustrations en schéma de la scène ou en capture du jeu | **Les textes de §8, en français et en anglais** — la fiche en une phrase (B37) — et les trois illustrations en schémas de la scène neuve, plus le schéma des languettes du héros |
 | **P7** | Un écran plus large que 16:9, et d'abord la fenêtre maximisée de 1080p (1920 × 1009, rapport 1,903, le défaut de B86) : le décor y couvre par sa largeur et se rogne en haut et en bas (B88, `decor_fit.dart:24-30`) ; l'arc, posé depuis le haut par `s`, ne tombe plus sur son sol peint | **(a) l'arc par `s`** — en 1920 × 1009, les pieds de l'arc et du héros 36 px réf (35,5) sous leur sol peint, partout ; tout reste ×1 et net, l'Orc du centre tient avec 33 px réf de marge (`g` = 52,3), sa fiche ×1,62, l'ombre du héros 11 px au-dessus de la main au repos ; en 21:9 (2560 × 1080), les pieds du centre 3 px réf sous leur sol peint, ceux des bords 53 au-dessus, le héros 133 au-dessus de sa place peinte. **(b) le plateau calé sur le rognage du décor**, décalé de `Δ = (H − 1080·s)/2` — en 1920 × 1009, Δ = −35,5 : les pieds sur leur sol peint, l'ombre du héros 46 px au-dessus de la main ; le coût est en haut, où tout monte de 35,5 contre les icônes (`g` = 87,8) : la limite du centre au tier 3 tombe à 287 px réf, **l'Orc du centre (290) réduit tout le groupe à `k` = 0,990, qui se lisse** — le défaut de B86 perd le net dès qu'un Orc est au centre —, sa fiche passe à ×1,50 ; l'arrondi d'A23 tient alors plus bas (1920 × 985 deviendrait net) ; en 21:9, Δ = 0 : (b) y est (a), aucun décalage ne posant l'arc entier sur un décor agrandi de 4/3 quand le plateau ne l'est pas. *Écartée* : le décor calé en haut, rogné en bas seulement, qui amende B88 (« centré », filtre 1) | **(a) l'arc par `s`** : le sol de l'arène est libre et plat sous les pieds et à la place du héros (B111), aucun repère peint ne trahit 36 px, quand (b) lisse le plateau du cas par défaut ; contrôlé en M21 et M22 |
 | **P8** | La place de l'infobulle d'une carte (`CombatTooltipOverlay`), qui couvre aujourd'hui, en 1080p, x 810–1110 et y 680–810 (`combat_tooltip_overlay.dart:20-29`) : le torse du héros au moment où une carte sur soi attend qu'on le touche, et le haut de la carte focalisée | sa place d'aujourd'hui ; fixe à gauche du héros, au-dessus de l'orbe ; à côté du héros, du côté opposé à la carte focalisée ; au-dessus de la carte focalisée (sur la tête du héros ou l'ennemi du centre) | **À côté du héros, du côté opposé à la carte focalisée** — à gauche pour la carte du milieu —, son bord intérieur à 16 px réf × `u` au-delà du médaillon de ce côté, son haut à `H − 360·u` (720 en 1080p : sous les pieds des bords de l'arc, au-dessus de l'orbe et du sceau) ; §7.4 |
 | **P9** | Le sceau de fin de tour inactif (tour ennemi, animation d'une carte) et son second clic de confirmation quand il reste du mana, que ni la maquette ni P4 ne montrent | inactif : estompé, caché, ou inchangé mais sourd ; confirmation : l'avertissement seul, ou le sceau qui change aussi (pulsation, « Confirmer ? »), ou un second clic borné dans le temps | **Ce que le jeu fait aujourd'hui** : inactif, le sceau estompé et désaturé comme le bouton désactivé (`turn_control_panel.dart:141`), sans appui ; avec du mana, le premier clic montre l'avertissement de mana restant (ou de réserve, sous *Canalisation*) au-dessus du compteur (P4) sans changer le sceau, le second confirme, et une carte ou une signature payée retire l'avertissement (`game_screen.dart:428-436`, `:654-672`) ; §7.2 |
+| **P10** | L'ordre dans lequel les effets cumulés d'une silhouette se superposent (A26) — une Foudre chargée sur un ennemi ciblé ou ouvert, un ennemi gelé ciblé —, que ni B32 ni B107 ne donnent. Aujourd'hui, le halo jaune passe au-dessus du contour (`TargetOutline` à 3, `ChargeHalo` à 5 : `target_outline.dart:17`, `charge_halo.dart:14`) | **l'ordre d'A26** : sous la créature, du dessous au dessus, le halo jaune, le halo ambre, le contour, l'éclat, puis l'ombre ; le voile de gel sur la créature · **l'ordre d'aujourd'hui** : le contour sous le halo jaune, le jaune au-dessus de l'ambre · le dernier allumé au-dessus des autres | **L'ordre d'A26** : l'ambre, l'état que le joueur vient de choisir, passe sur le jaune, et le contour de ciblage reste lisible sur les deux halos ; §6.3, M27 |
 
 ---
 
@@ -585,7 +595,8 @@ centré, rogné de 35,5 px en haut et en bas (B88, `decor_fit.dart:24-30`). Les 
 36 px réf sous leur sol peint, sur tout l'arc (P7, provisoire : l'arc par `s`).
 
 Le filtrage suit l'échelle physique de chaque dessin : une entité est nette si et seulement si son échelle physique
-affichée, `s·k·f·dpr` (`k` la réduction de l'arc, `f` l'agrandissement de la fiche, 1 au repos), est entière à `1e-9`
+affichée, `s·k·f·dpr` (`k` la réduction de l'arc, `f = inspectionFactor / k` l'agrandissement de la fiche, 1 au repos :
+dans la fiche, `s·inspectionFactor·dpr`, §5.5), est entière à `1e-9`
 près — `FilterQuality.none` alors, `medium` sinon, pour la créature et son ombre ; la marque, à `2·s·dpr`, de même. `crisp`
 dit seulement que `s·dpr` est entier ; une réduction de l'arc lisse le groupe même sur une échelle arrondie. Le filtrage se
 relit à chaque `onGameResize` (comme `_refreshFiltering`, `enemy_card.dart:330-338`), à chaque placement de l'arc et à
@@ -618,7 +629,7 @@ cartes et partent les particules ; **`silhouetteRect`**, la boîte de la créatu
 
 `EntityZone` est pure : un `SpriteMask` et la transformation qui le pose sur le canevas, plus une liste de rectangles ;
 `contains(Offset)` les lit tous. `pickHoveredEntity` (`entity_hover.dart:75-89`) reçoit des `EntityZone` au lieu de
-`List<List<Rect>>` ; sa règle ne change pas.
+`List<List<Rect>>` ; sa règle devient celle d'A27.
 
 ### 5.3. L'arc — `placeOnArc`
 
@@ -682,14 +693,15 @@ Orc 136) et cinq au plus : les places à 32° tiennent quand les bords sont des 
 (`heros_draft_game.dart:435-442`). Elle se dessine donc au rang 0, avant le héros : sous lui et sous la main comme
 aujourd'hui, mais désormais au-dessus des ennemis, passés en priorités négatives (A6). Le lot ne la déplace pas.
 
-Les enfants d'une entité, du dessous au dessus : l'ombre, puis `SilhouetteFx`, qui dessine ses modes du dessous, la
-créature et le voile (A25, A26), puis les ornements. Les particules d'un coup passent à la priorité des textes flottants
+Les enfants d'une entité, du dessous au dessus : `SilhouetteFx`, qui dessine ses modes du dessous, l'ombre, la créature
+et le voile (A25, A26), puis les ornements. Les particules d'un coup passent à la priorité des textes flottants
 (`combat_entity.dart:266` les posait à la priorité de l'entité + 10).
 
 ### 5.5. L'échelle d'une entité
 
-L'échelle de repos d'un ennemi est `s·k` ; celle du héros `s`. `baseScale` (`enemy_card.dart:55-56`) vaut le repos ×
-`inspectionFactor` quand la fiche est ouverte. Les ornements, enfants de l'entité, portent une échelle qui compense `k` et
+L'échelle de repos d'un ennemi est `s·k` ; celle du héros `s`. `inspectionFactor` étant rapporté au sprite ×1, `k` compris
+(§5.10), `baseScale` (`enemy_card.dart:55-56`) vaut **`s·inspectionFactor`** quand la fiche est ouverte — et non le repos ×
+`inspectionFactor`, qui compterait `k` deux fois ; l'agrandissement relatif au repos est `f = inspectionFactor / k`. Les ornements, enfants de l'entité, portent une échelle qui compense `k` et
 l'agrandissement de la fiche : ils restent à `2·s` (ils sont masqués de l'ouverture de la fiche à la fin de son retour,
 §5.10) ; ils suivent les sursauts, comme aujourd'hui.
 
@@ -772,7 +784,8 @@ premier état appliqué.
 **L'agrandissement** (B106, B113) : l'échelle de l'entité ouverte, rapportée au sprite ×1, vaut
 `inspectionFactor(height, feetY, k) = min(2·k, (feetY − g − 8) / height)`, en px réf — le double de la taille affichée,
 ramené à la hauteur libre sous les icônes du haut, `g` la garde d'A15 (56 en 1080p, et non le 66 de la maquette,
-`maquette_fiche.py:21`), avec la marge de 8 de la maquette (`maquette_fiche.py:74-75`). En 1080p,
+`maquette_fiche.py:21`), avec la marge de 8 de la maquette (`maquette_fiche.py:74-75`). L'entité s'affiche donc à
+`s·inspectionFactor` (§5.5). En 1080p,
 au centre (pieds en 530) : Slime ×2, Gobelin ×1,78, Squelette ×1,73, Orc ×1,61 ; aux places à ±32° (pieds en 575,6) :
 Slime ×2, Gobelin ×1,95, Squelette ×1,89, Orc ×1,76 ; aux bords, ×2 pour les quatre ; le héros, ×2 (660 px réf).
 L'entité grandit sur place, ancrée à ses pieds (A4), en `inspectionSeconds` (0,15 s) ; plus de descente, plus de décalage :
@@ -805,10 +818,14 @@ d'angle nul — et non la pose de base agrandie (`:88-95`), qui laisserait le ha
 survol.
 
 **Ce qui la remonte** : à la souris, le pointeur sur une carte de la main au repos (B109) ; au doigt, le toucher d'une de
-ses cartes (B117). **Ce qui la redescend** — P2 (provisoire) : à la souris, le pointeur sorti de **l'union des poses
-remontées et des poses au repos** de toutes ses cartes, sans carte focalisée ni glissée — l'union couvre la bande entre le
-bas de la main remontée et le bord de l'écran, que les cartes au repos remplissent, et la main n'oscille pas ; au doigt, un
-appui hors d'une carte de la main. Le premier toucher d'une carte au repos ne la focalise pas. La main est au repos pendant
+ses cartes (B117). **Ce qui la redescend** — P2 (provisoire) : à la souris, le pointeur sorti de **la zone qui la
+retient**, sans carte focalisée ni glissée ; cette zone est l'union des cartes de la main remontée telles qu'elles se
+dessinent — la carte survolée dans sa pose survolée, 60·u plus haut et ×1,2 (en 1080p, son haut à 752,3, quand celui de
+sa pose remontée est à 835,6) — et des poses au repos de toutes ses cartes. **La main n'oscille pas** parce que la zone qui
+la remonte, les poses au repos, est incluse dans celle qui la retient : un pointeur qui vient de la remonter la retient, et
+un pointeur sorti de la zone qui la retient ne la remonte pas. Hors de la largeur de l'éventail au repos, la bande entre le
+bas de la main remontée et le bord de l'écran n'appartient ni à l'une ni à l'autre : le pointeur y range la main, qui y
+reste rangée. Au doigt, un appui hors d'une carte de la main. Le premier toucher d'une carte au repos ne la focalise pas. La main est au repos pendant
 le tour ennemi et sous une fiche ouverte. Le lâcher sous **0,7915·H** ramène la carte en main (A14).
 
 ### 5.12. Les effets rebranchés
@@ -837,8 +854,8 @@ le tour ennemi et sous une fiche ouverte. Le lâcher sous **0,7915·H** ramène 
 
 `EnemyCard` et `HeroCard` gardent leur nom et leur logique d'état (pastilles en attente, réactions, gel, fiche). Leur
 taille devient celle du canevas du sprite, leur ancre `feet` (A4), leur échelle `s·k` ou `s` (§5.5). Leurs enfants :
-l'ombre (`SpriteComponent`, le PNG de `shadowPath` ou `combatShadow`) ; `SilhouetteFx`, qui est la créature (`sprite`,
-entière, sans recadrage) et dessine ses modes dessous et dessus (A25) ; les ornements. Les métriques viennent du cache du
+`SilhouetteFx`, qui est la créature (`sprite`, entière, sans recadrage) et dessine ses modes dessous et dessus, et
+l'ombre entre les deux (le PNG de `shadowPath` ou `combatShadow`, A25) ; les ornements. Les métriques viennent du cache du
 jeu (A2), lu à la création. `EnemyCard` ne reçoit plus de cadre : `StateSyncSystem` lui donne la marque de son tier, et lève
 comme aujourd'hui pour un tier sans marque (`state_sync_system.dart:169-176`, A31).
 
@@ -860,7 +877,8 @@ pas de 52 (`maquette_interfaces.py:195-205`) ; au-delà de trois, « +N » (P1, 
 ### 6.3. Le peintre de silhouette
 
 `SilhouetteFx` (A17, A25) est la créature de son entité et ne décide rien : l'entité lui dit quels canaux allumer — quel
-contour, quel halo, quel voile, quel éclat —, qui se cumulent dans l'ordre d'A26. Le contour : 2 px réf (B107), par
+contour, quel halo, quel voile, quel éclat —, qui se cumulent dans l'ordre d'A26 (P10, provisoire), l'ombre entre eux et
+la créature (A25). Le contour : 2 px réf (B107), par
 dilatation carrée (A24), à toute échelle de l'entité, dans la fiche comme sous la réduction de l'arc ; le halo de l'ambre :
 la maquette (`maquette_barre.py:107-114` : dilatation de 4, flou de 5, alpha 150), par les mêmes filtres d'image ; le halo
 de la Foudre, jaune, pulsant comme aujourd'hui, la couleur et la pulsation reprises de `ChargeHalo` (A28) ; le voile de
@@ -991,8 +1009,8 @@ provisoire). Toute clé que le lot laisse sans lecteur part (ADR-121, point 7) ;
 
 ## 8. Le tutoriel
 
-Le tutoriel décrit un écran qui disparaît : **cinq étapes** de `tutorial_data.dart` le racontent, **trois illustrations**
-le dessinent. Textes et illustrations sont P6 (provisoire) ; chaque passage est donné en français, puis en anglais, et
+Le tutoriel décrit un écran qui disparaît : **cinq étapes** de `tutorial_data.dart` le racontent, **trois illustrations et le
+schéma des languettes**, quatre visuels, le dessinent. Textes et visuels sont P6 (provisoire) ; chaque passage est donné en français, puis en anglais, et
 remplace celui qu'il cite, le reste de l'étape inchangé.
 
 - **Le deck de départ** (l'étape `starterDeck`, la barre de signatures « à gauche de l'écran », `:39-42`, `:47-51`) :
@@ -1039,7 +1057,8 @@ remplace celui qu'il cite, le reste de l'étape inchangé.
   schématique au lieu du panneau ; sa légende garde `IntentKind` et `IntentPips` (`:78`).
 - **Les éléments** (`tutorial_elements_widget.dart:472`) montre les effets du héros par `StatusEffectsPanel` : il montre
   ses languettes à la place. `StatusTabs` étant un composant Flame (`status_tabs.dart:16`), le tutoriel, écrit en Flutter,
-  les dessine en schéma, aux mesures de la maquette (36 × 46 px réf, §6.2), sur `StatusReadout.of` ; le widget part.
+  les dessine en un **schéma des languettes**, le quatrième visuel, aux mesures de la maquette (36 × 46 px réf, §6.2), sur
+  `StatusReadout.of` ; le widget part.
 
 ---
 
@@ -1105,7 +1124,7 @@ les données, les contrôleurs ; **aucun test d'écran neuf**, tout ce qui se vo
 | **Les statuts montrés** | `ornament_layout_test.dart` | Altérations avant bonus ; trois montrés ; « +N » juste ; « 2/3 » et « Gelé » relus de `StatusReadout` ; le panneau des cachés |
 | **La fiche** | `inspection_fit_test.dart` *(nouveau)* | ×2 quand il tient ; le plafond (l'Orc au centre ×1,61, à ±32° ×1,76 ; le héros ×2) ; le double de la taille affichée sous la réduction de l'arc (`2·k`) ; la garde `g` = 56·u/s (en 1920 × 1009, 52,3 : l'Orc au centre ×1,62) |
 | **La fiche, l'état** | `heros_draft_game_targeting_test.dart` | Les tests d'état de la vague 1 restent, sur l'entité ouverte généralisée ; ouvrir la fiche du héros, aux mêmes conditions : pas au tour ennemi, pas la run morte, pas avec une carte focalisée qui ne vise pas soi (elle ne fait rien), pas avec une signature armée ; la carte focalisée sur soi joue la carte au lieu d'ouvrir ; la fiche du héros reste ouverte après un état appliqué et ferme sur la fin du combat, la phase ennemie ou la run morte ; les tests de géométrie (palier, canevas, descente, décalage) partent |
-| **La main** | `hand_geometry_test.dart` | Les poses remontée et au repos ; la carte survolée ×1,2, 60 plus haut, droite ; l'arbitre sur les poses au repos puis remontées ; le haut visible de la carte survolée garde le survol ; la bande entre le bas de la main remontée et le bord garde la main remontée ; la zone d'annulation à 0,7915·H ; une main de dix cartes bornée par `handHalfWidth` (409·u) |
+| **La main** | `hand_geometry_test.dart` | Les poses remontée et au repos ; la carte survolée ×1,2, 60 plus haut, droite ; l'arbitre sur les poses au repos puis remontées ; le haut visible de la carte survolée (y 752 à 835 en 1080p) garde le survol et garde la main remontée ; tout point qui remonte la main la retient ; un point à côté de la main au repos d'une seule carte, dans la bande du bas, ne la remonte ni ne la retient ; la zone d'annulation à 0,7915·H ; une main de dix cartes bornée par `handHalfWidth` (409·u) |
 | **Le HUD** | `hud_layout_test.dart` *(nouveau)* | L'orbe et le sceau symétriques par rapport au centre ; `handHalfWidth` = 409 ; `u` = h / 1080 de 680 à 2000 de haut ; en 1920 × 1009, `s` = 1 et `u` = 0,934 |
 | **Les intentions** | `intent_pips_test.dart`, `enemy_intents_panel_texts_test.dart` | Déménagés (A16), mêmes assertions ; les tests de `intentsPanelMaxHeight` partent avec le panneau |
 | **Les médaillons** | `signature_state_test.dart` *(déménagé de `test/widget/signature_bar_test.dart`)* | La priorité des états, inchangée ; le test de `signatureBandPlacement` part |
@@ -1155,7 +1174,7 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-3bis`) les reprend :
 | M9 | Une carte qui vise un ennemi, puis une signature armée | Le contour cyan de 2 pixels sur chaque silhouette, sans lueur pulsante ; l'ennemi choisi en ambre ; la ligne de ciblage passe sur les ennemis, sous le héros et la main |
 | M10 | Touche le bout d'une arme, le vide entre deux ennemis qui se chevauchent, la barre, une icône de statut | L'arme et les ornements désignent l'ennemi ; le vide, celui qu'on voit |
 | M11 | Glisse une carte sur un ennemi lointain à moitié caché | Elle se joue sur celui qu'on voit sous le pointeur |
-| M12 | Un coup, un gel, une Foudre chargée, un Feu, sur un ennemi et sur le héros | Sursaut depuis les pieds ; textes au-dessus de la tête ; gangue qui monte sur la silhouette ; halo jaune sur la silhouette ; boule de feu d'un corps à l'autre ; l'ombre ni teintée ni cernée |
+| M12 | Un coup, un gel, une Foudre chargée, un Feu, sur un ennemi et sur le héros | Sursaut depuis les pieds ; textes au-dessus de la tête ; gangue qui monte sur la silhouette ; halo jaune sur la silhouette ; boule de feu d'un corps à l'autre ; l'ombre ni teintée ni cernée, et sous les pieds l'ombre couvre l'anneau et les halos |
 | M13 | Tue un ennemi | Il s'écrase vers ses pieds ; les autres se replacent |
 | M14 | Regarde l'interface | Pas de panneau ; l'orbe à gauche, le sceau symétrique à droite, le compteur au-dessus ; les piles aux coins ; les icônes compactes en haut ; les médaillons de part et d'autre du héros |
 | M15 | Approche la souris de la main, puis quitte-la ; sélectionne une carte et va vers un ennemi | Au repos, une demi-main à moitié sous l'écran ; elle remonte entière, la carte survolée ×1,2, sortie, droite ; elle redescend dès qu'on la quitte, sauf carte sélectionnée (P2, provisoire) |
@@ -1166,11 +1185,11 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-3bis`) les reprend :
 | M20 | Glisse une carte et lâche-la bas, au niveau du héros | Elle revient en main sous la ligne de la main ; au-dessus, elle se joue |
 | M21 | Fenêtre restaurée (1264 × 681), maximisée (1920 × 1009), plein écran ; 1440p ou 2880 × 1800 si disponible | Le plateau et le HUD suivent ensemble ; **net en plein écran 1080p et dans la fenêtre maximisée** (×1, la main au repos sous les pieds du héros) ; lissé dans la fenêtre restaurée, en 1440p et sur 2880 × 1800 ; dans la fenêtre maximisée, les pieds 36 px réf sous leur sol peint, à juger (P7, provisoire) ; le haut des pastilles de l'ennemi du centre sous le bas des icônes du haut |
 | M22 | Un écran 16:10, et si possible 21:9 | L'arc dans l'écran ; en 21:9, l'écart au sol peint (P7, provisoire) |
-| M23 | Le tutoriel : le deck de départ, la vue d'ensemble, les cartes, jouer des cartes, les éléments, les intentions | Les cinq textes et les trois schémas de la scène neuve ; la fiche dite en une phrase (P6, provisoire) |
-| M24 | Sur Windows, puis dans le navigateur (web) | Le contour de 2 px réf et les halos, ambre et jaune, suivent la silhouette, jamais un rectangle, au repos comme dans la fiche |
+| M23 | Le tutoriel : le deck de départ, la vue d'ensemble, les cartes, jouer des cartes, les éléments, les intentions | Les cinq textes et les trois illustrations et le schéma des languettes de la scène neuve ; la fiche dite en une phrase (P6, provisoire) |
+| M24 | Sur Windows, puis dans le navigateur (web) | Le contour de 2 px réf et les halos, ambre et jaune, suivent la silhouette, jamais un rectangle, au repos comme dans la fiche ; sous les pieds, l'ombre passe par-dessus l'anneau et les halos (A25) |
 | M25 | Ce qui ne doit pas changer | Ce que font les ennemis et les cartes ; les écrans hors combat ; la sélection de classe montre toujours l'illustration de la classe |
 | M26 | Joue une carte de soin, puis une d'armure | Les particules de soin et le dôme sur le corps du héros, à sa taille |
-| M27 | Une Foudre chargée sur un ennemi ciblé, puis ouvert ; un ennemi gelé ciblé | Les deux effets ensemble : le halo jaune sous l'ambre, le contour lisible, le voile de gel sur la créature |
+| M27 | Une Foudre chargée sur un ennemi ciblé, puis ouvert ; un ennemi gelé ciblé | Les deux effets ensemble : le halo jaune sous l'ambre, le contour lisible, le voile de gel sur la créature (P10, provisoire) |
 | M28 | Un ennemi gelé perd son tour | La gangue tient pendant les trois secousses, puis se brise en éclats autour de sa silhouette |
 | M29 | Ouvre puis ferme une fiche | Les ornements de l'ennemi reviennent à la fin du retour, à leur taille |
 | M30 | Un coup critique sur l'Orc du centre | Le sursaut grandit vers le haut depuis les pieds |
@@ -1221,7 +1240,7 @@ cet intervalle, les mêmes tâches s'enchaînent dans un seul plan (la forme de 
 | 2.4 | Les médaillons et le détail des signatures | 2.2 |
 | 2.5 | **L'interface Flutter** — *à risque* : la barre du haut compacte, l'orbe, le sceau, le compteur, les avertissements, les piles ; partent les panneaux, `CombatBottomHud`, `TurnControlPanel`, la bande de `SignatureBar`, `PlayerHealthBar` | 2.3, 2.4 |
 | 2.6 | La main au repos et remontée, son déclencheur, sa réserve, la zone d'annulation | 2.5 |
-| 2.7 | Le tutoriel, ses cinq textes et ses trois illustrations ; `StatusEffectsPanel` et `EnemyIntentsPanel` partent avec leur dernier lecteur | 2.5 |
+| 2.7 | Le tutoriel, ses cinq textes et ses trois illustrations et le schéma des languettes ; `StatusEffectsPanel` et `EnemyIntentsPanel` partent avec leur dernier lecteur | 2.5 |
 | 2.8 | La documentation de `art_src/` (`workflow_creature.md:512` et l'export d'un sprite en deux calques, `tools/README.md` pour `export_jeu.py`, la marque, l'arène) et les trois descriptions de `CLAUDE.md` que le lot rend fausses (§14) | 2.1 |
 | 2.9 | La vérification finale | Toutes |
 
@@ -1262,7 +1281,13 @@ une de ses cartes. **À ne pas dire** : un changement de règle — aucun ennemi
   `for k in $(grep -o -E '^  "[a-zA-Z0-9_]+"' lib/l10n/app_en.arb | tr -d ' "'); do git grep -q -E "\.$k([^A-Za-z0-9_]|$)" -- lib ':!lib/l10n' || echo "$k"; done`
   n'écrit que les neuf clés qu'elle écrit déjà à `82844357` (`pause`, `nextAction`, `goldCount`, `enemyIntents`,
   `cardDescStatusPoison`, `cardDescStatusWeakness`, `cardDescStatusVulnerable`, `deckMergeConfirm`, `rarityLevel`, mesuré le
-  29/11), que le lot ne touche pas ;
+  29/11), que le lot ne touche pas. Elle ne voit qu'un `.clé` : une clé dont le nom est aussi celui d'un autre membre y
+  trouve un faux lecteur — `statusMight`, que l'énum `RuleTarget.statusMight` « lit » (`stat_gains.dart:104`,
+  `model_extensions.dart:172`, `stat_rule.dart:60`). Elle ne s'ancre pas sur l'accès aux traductions, que le code écrit de
+  plusieurs façons (`l10n.`, `localizations.`, `(l) => l.`, `card_component.dart:344`) ;
+- les clés que le lot retire (§4.5, §7.6) sont absentes **par leur nom** des deux ARB :
+  `grep -n -E '"@?(drawPile|discardPile|sheetHp|enemyIntentsTitle|noStatusActive|playerEffects|statusArmorRegen|statusChargeCharged|statusChargeOpen|statusChargePoints|statusChargeWeakenNext|statusChargeWeakenNow|statusHpRegen|statusLifesteal|statusManaRegen|statusMight|statusMightRegen|statusPoison|statusTurns|statusVulnerable|statusWeakness|tabTurns|tabChargeBonus|tabChargeWeakenNext|tabChargeWeakenNow)"' lib/l10n/app_fr.arb lib/l10n/app_en.arb`
+  ne rend rien ;
 - aucun test d'écran neuf (ADR-113) : `git diff 82844357 -- test | grep -c '^+.*testWidgets(' || true` affiche `0` ;
 - `dart analyze` propre ; `flutter test` vert ; `dart run tool/sync_assets.dart --check` passe.
 
@@ -1301,7 +1326,8 @@ une de ses cartes. **À ne pas dire** : un changement de règle — aucun ennemi
   dans `test/` (mesuré le 29/11) — un défaut au constructeur, l'obligation au chargement (`fromJson`) ; l'aller-retour
   `EnemyInstance.toJson` / `fromJson` avec `shadowPath` est un test à créer.
 - **Six ennemis sur composants montés**, construits directement (`combat_controller.dart:149` n'en laisse entrer que cinq),
-  et la fenêtre de 1920 × 1009 : la réduction de l'arc, la garde `g`, le filtrage lissé sous `k` < 1 (§5.1).
+  et la fenêtre de 1920 × 1009 : la réduction de l'arc, la garde `g`, le filtrage lissé sous `k` < 1 (§5.1) ; fiche
+  ouverte sous `k` < 1, l'échelle de l'entité vaut `s·inspectionFactor`, non `s·k·inspectionFactor` (§5.5).
 - **Le survol, l'appui et le lâcher sur deux zones qui se chevauchent** (A27) : le même ennemi par `topmostWhere`, sauf
   dans le tiroir ouvert ; et le survol entre la main remontée et un médaillon qu'elle couvre.
 - **L'anneau du contour** (A24) sur une hampe, une diagonale, une pointe ; son épaisseur de 2 px réf sous la réduction et
@@ -1311,7 +1337,12 @@ une de ses cartes. **À ne pas dire** : un changement de règle — aucun ennemi
   chaque reconstruction, sans état Riverpod neuf.
 - **La fiche du héros** : pas au tour ennemi, ni avec une carte non-soi focalisée, ni avec une signature armée ; ouverte
   après un état appliqué (§5.10).
-- **`hand_geometry_test`** sur le haut de la carte survolée, la bande du bas, et une main de dix cartes bornée par 409·`u`.
+- **`hand_geometry_test`** sur le haut de la carte survolée, la bande du bas, et une main de dix cartes bornée par 409·`u` :
+  le pointeur sur le haut de la carte survolée (y 752 à 835 en 1080p) garde la main remontée ; tout point qui remonte la
+  main la retient ; un point à côté d'une main au repos d'une seule carte ne la remonte ni ne la retient (§5.11).
+- **Les clés ARB retirées** : après le retrait, absentes par leur nom des deux fichiers, `statusMight` compris, que la
+  boucle des lecteurs ne voit pas (§14).
+- **L'ombre sur l'anneau** (A25) : en M12 et M24, sous les pieds, l'anneau et les halos passent sous l'ombre.
 - **`build/unit_test_assets` ne se purge jamais** : les cadres, les fonds et les peintures y restent, sans lecteur, jusqu'à
   ce que le dossier soit vidé ; `real_bundle_load_test` compte ce qu'il y voit.
 - **Les filtres d'image sur le web** : `ImageFilter.dilate` et `ImageFilter.blur` sous CanvasKit, pour le contour et les
