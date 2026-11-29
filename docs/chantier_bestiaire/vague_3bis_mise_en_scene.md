@@ -20,13 +20,13 @@
 ## Prérequis — avant l'ouverture
 
 1. ✅ **Le test de la première partie par le propriétaire** (B99, première condition de l'option D) : fait le 28/11, ses 24 tests validés ; l'invariant « le jeu est identique à la `0.6.2` » se vérifie sur une base que rien d'autre ne touche.
-2. **Les sprites, tous validés dans l'arc** (B97, B100), sur la grille fine ×1 (B94) :
+2. ✅ **Les sprites, tous validés dans l'arc** (B97, B100), sur la grille fine ×1 (B94) :
    - ✅ le Slime et le Gobelin, validés le 27/11 ;
    - ✅ le Squelette, refait entièrement neuf par `/workflow-creature` et validé dans l'arc le 29/11, à 270 pixels ([son brief](../../art_src/sprites/squelette/tier_2/squelette_brief.md)) ; son export dans `assets/data/enemies/squelette/` reste à faire, avec la vague ;
-   - ❌ l'Orc, un sprite neuf par `/workflow-creature` (B114) : aucun détourage de sa peinture.
+   - ✅ l'Orc, un sprite neuf par `/workflow-creature` (B114), sans détourage de sa peinture, validé dans l'arc le 29/11, tel quel, à 290 pixels ([son brief](../../art_src/sprites/orc/tier_3/orc_brief.md)) ; ses yeux, que la grille a fait virer au brun-orange, sont à remettre au rouge à la main ; son export dans `assets/data/enemies/orc/` reste à faire, avec la vague.
 3. **Les trois héros neufs** (B115) : le Paladin, le Mage et le Berserker, des sprites par `/workflow-creature` sur la recette des ennemis, validés dans l'arc. Les détourages de maquette (`docs/possible_upgrades/27-11-2026_plateau_sans_cadre/maquettes/`) ne servent plus qu'au contrôle dans l'arc, jusqu'à leur arrivée.
 4. **Le décor de combat de forêt refait sur le gabarit de perspective** (B111, B112) : l'horizon à y = 60 sur la grille du décor, le sol libre et plat dans la zone des pieds et à la place du héros. La forêt est le seul lieu du jeu (B74) ; le cimetière et le donjon, refaits eux aussi, ne sont pas un prérequis de la vague. Le gabarit devient d'abord un outil des plans de décor (`art_src/tools/`, [workflow des décors](../../art_src/docs/workflow_decor.md)).
-5. ✅ **L'art réuni sur une branche que la vague peut lire** : `art/sprites-tier-1` a reçu `main` le 28/11 (le conflit attendu, dans `art_src/docs/workflow_creature.md`, résolu), puis a été fusionnée dans la branche de la vague le 28/11 et de nouveau le 29/11, avec le Squelette : le propriétaire a choisi la fusion. Chaque sprite livré ensuite sur la branche de l'art y arrive par une nouvelle fusion.
+5. ✅ **L'art réuni sur une branche que la vague peut lire** : `art/sprites-tier-1` a reçu `main` le 28/11 (le conflit attendu, dans `art_src/docs/workflow_creature.md`, résolu), puis a été fusionnée dans la branche de la vague le 28/11 et de nouveau le 29/11, avec le Squelette puis avec l'Orc : le propriétaire a choisi la fusion. Chaque sprite livré ensuite sur la branche de l'art y arrive par une nouvelle fusion.
 6. ✅ **Les réponses du propriétaire** : toutes données, B94 à B113. Seule la copie de sauvegarde du LoRA reste à ranger (B98), sans retenir la vague.
 
 ## Porte d'entrée
