@@ -61,7 +61,7 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
 | **Rat alpha** | Rat — la meute | Neuf (B20) | à fixer | à fixer | Entre seul ; invoque ses rats un par un, deux au plus, au prix de son action (B23) ; lien de meute sur la Puissance (B22) | #11 invocation, #12 aura | ❌ — l'essai du 14/11, le Rat géant, est aux archives depuis le 25/11 (`art_src/archives/sprites/rat/tier_1/2026-11-25_essai_du_workflow/`) : ce n'était qu'un essai du workflow, et le Rat alpha repart de zéro, en `rat/tier_2/` (décision du propriétaire du 25/11, qui remplace B43 ; son numéro B se donne au cadrage) |
-| **Squelette** | Squelette — la Faiblesse | Existant, redessiné (B52) ; prend la Faiblesse (B48) | 22 · 8 · 10 % | 50 · 15 | Attaque 8, puis attaque 10 ; la Faiblesse est à placer dans ce cycle | #5 pose d'un statut | 🟡 produit, encore en itération (`art_src/sprites/squelette/tier_2/`) |
+| **Squelette** | Squelette — la Faiblesse | Existant, redessiné (B52) ; prend la Faiblesse (B48) | 22 · 8 · 10 % | 50 · 15 | Attaque 8, puis attaque 10 ; la Faiblesse est à placer dans ce cycle | #5 pose d'un statut | ✅ 29/11 — refait entièrement neuf pour la mise en scène (B100), à 270 pixels ([son brief](../../art_src/sprites/squelette/tier_2/squelette_brief.md)) |
 | **Zombie enragé** | à nommer | Neuf | à fixer | à fixer | Cycle à deux coups ; chaque coup pose du Poison | #5 pose d'un statut | ❌ |
 | **Loup des ombres** | à nommer | Neuf | à fixer | à fixer | Cycle rapide, critique haut, plusieurs coups | #4 plusieurs coups | ❌ |
 | **Voleur des cryptes** | à nommer | Neuf | à fixer | à fixer | Deux coups, dont un détruit l'armure au lieu de toucher les PV | #14 perce-armure | ❌ |
@@ -76,7 +76,7 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| **Orc Furieux** | Orc — la Puissance | Existant, redessiné (B52) ; sa forme est à fixer | 50 · 8 · 15 % | 100 · 25 | Attaque 8, puis Puissance +2, puis attaque 12 | #10 se renforcer | ❌ |
+| **Orc Furieux** | Orc — la Puissance | Existant, redessiné (B52) ; sa forme est à fixer | 50 · 8 · 15 % | 100 · 25 | Attaque 8, puis Puissance +2, puis attaque 12 | #10 se renforcer | ✅ 29/11 — sprite neuf dès la mise en scène (B114), à 290 pixels ([son brief](../../art_src/sprites/orc/tier_3/orc_brief.md)) ; la vague du tier 3 ne le redessine plus |
 | **Squelette faucheuse** | Squelette — la Faiblesse | Neuve ; forme haute du Squelette ou ennemi à part : la lignée est à trancher | à fixer | à fixer | La Faiblesse, à la forme de tier 3 | #5 pose d'un statut | 🟡 produite (`art_src/sprites/squelette/tier_3/`) — sa validation n'est pas tracée |
 | **Nécromancien novice** | à nommer | Neuf | à fixer | à fixer | Invoque le Squelette (B27) | #11 invocation | ❌ |
 | **Chevalier déchu** | à nommer | Neuf | à fixer | à fixer | Attaque, puis Armure, puis frappe perce-armure | #10 se renforcer, #14 perce-armure | ❌ |
