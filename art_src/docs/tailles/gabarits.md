@@ -36,3 +36,4 @@ Les sprites livrés avant les index **gardent leurs mesures** (décision du prop
 | Kobold (`kobold/tier_1/`) | H7 | L5 | 306 × 249 | — (ses ailes et sa lance le font dépasser `H7`) |
 | Paladin (`heros/paladin/`) | H8 | L5 | 330 × 230 | `heros` |
 | Mage (`heros/mage/`) | H8 | L5 | 330 × 221 | `heros` |
+| Berserker (`heros/berserker/`) | H8 | L5 | 330 × 225 | `heros` |
