@@ -30,29 +30,41 @@
 | A22 | La donnée du héros | T | — | Champs `combatSprite` et `combatShadow`, obligatoires, gérés par les emplacements d'images de l'éditeur | 5 |
 | A23 | L'échelle d'une fenêtre maximisée de 1080p (1920 × 1009), signalée D1 par le rédacteur | **reclassée par l'orchestrateur** : la réponse est dans B86, que B105 maintient, et dans l'arrondi de B90 | (a) B105 à la lettre, ×0,934 lissé : contredit B86 (« net dès l'ouverture ») ; (c) l'échelle lue sur le moniteur : une fenêtre restaurée ne tient plus l'arc | (b) l'arrondi à 10 % près : 1009 donne ×1 net, et tous les exemples de B105 tiennent | 1 |
 
-**Les arbitrages A1 à A22** sont tranchés par le rédacteur et confirmés par l'orchestrateur le 29/11. **A23** est tranché par l'orchestrateur : une option ne contredit aucune décision acquise, ce n'est donc pas une question D (orchestration §5, filtre 1). Le joueur le voit (net ou lissé) : le §0 du compte rendu le signale au propriétaire.
+| A24 | Le contour et le halo (R2, R3, R10) | T | Silhouette décalée dans huit directions (trous sur une hampe, une diagonale) ; `MaskFilter.blur` (halo rectangulaire) ; anneau précalculé en pixels d'art depuis `SpriteMask` (doublé dans la fiche, contre la maquette) ; image de halo précalculée | `ImageFilter.dilate` ou `compose(blur, dilate)`, rayons de 2 et 4 px réf rapportés à l'échelle de l'entité | 1, puis 6 |
+| A25 | Dessiner sous et sur la créature (R4) | T | Deux couches enfants à garder synchrones ; un enfant à une seule priorité | `SilhouetteFx` étend le `SpriteComponent` : c'est le `sprite` de l'entité | 5 |
+| A26 | Le cumul des effets (R5) | T | Un seul mode à la fois ; l'ordre des priorités d'aujourd'hui | Canaux indépendants : jaune, ambre, contour, éclat, créature, voile | 6 |
+| A27 | Survol contre appui (R6) | T | Dire l'écart voulu (la courante garde toute sa zone) | Le dessiné par-dessus, sauf dans le tiroir ouvert | 6 |
+| A28 | Ce qui reste de `ChargeHalo` (R8) | T | Garder la classe comme porte-constantes ; dupliquer la couleur | Couleur et pulsation passent dans `SilhouetteFx`, le fichier part | 5 |
+| A29 | L'état des médaillons (R12) | T | Tout passer par le constructeur ; un état Riverpod | Lu sur l'état synchronisé, plus deux setters (`armedSignatureId`, `signaturesInteractive`) et des rappels au constructeur | 5 |
+| A30 | Une classe d'id `combat` ou `combat_shadow` (M7) | T | Interdire ces deux ids ; des noms avec trait d'union (hors snake_case) ; un sous-dossier `combat/` (lignes `pubspec` en plus) | `HeroData.fromJson` refuse deux chemins d'image égaux | 4 |
+| A31 | `markFor` qui rend `null` (M9) | T | Hauteur nulle, sans marque | `StateError`, comme aujourd'hui | 5 |
+| A32 | Le point de lancer et le repli d'une carte de zone (M6) | T | Les garder (0,45·H tombe dans le corps de l'ennemi du centre, 0,25·H passe au-dessus des têtes) | Moyenne des `bodyCenter`, et le px réf (960, 570) | 6 |
+
+**Les arbitrages A1 à A22** sont tranchés par le rédacteur et confirmés par l'orchestrateur le 29/11. **A24 à A32**, nés de la correction du tour 1, par le correcteur, confirmés par l'orchestrateur le 29/11. **A23** est tranché par l'orchestrateur : une option ne contredit aucune décision acquise, ce n'est donc pas une question D (orchestration §5, filtre 1). Le joueur le voit (net ou lissé) : le §0 du compte rendu le signale au propriétaire.
 
 ## 2. Les questions P ouvertes
 
 Appliquées à titre provisoire selon la recommandation du rédacteur, marquées « (provisoire) » dans la spec ; posées en une fois au propriétaire, sur maquettes, quand il ne restera qu'elles (orchestration §6).
 
-| N° | Question | Options | Recommandé |
+État après la correction du tour 1 ; la spec (§1.3) les tient.
+
+| N° | Question | Options | Recommandé, appliqué à titre provisoire |
 |:---|:---|:---|:---|
-| P1 | Les languettes du héros au-delà de trois par flanc | tout montrer · trois puis « +N » · les resserrer | trois par flanc puis « +N » |
-| P2 | Ce qui fait redescendre la main | — | remontée tant qu'une carte est survolée, focalisée ou glissée ; au doigt, le premier toucher la remonte seulement, un appui hors de la main la range ; au repos pendant le tour ennemi et sous une fiche |
-| P3 | Ce que la maquette ne montre pas d'un médaillon | — | l'icône du premier effet ; la couleur et les états de la tuile d'aujourd'hui ; au survol, la tuile déployée ; au-delà de deux signatures, une de chaque côté en alternant |
-| P4 | L'orbe, le sceau et les piles | — | la légende de la réserve sous l'orbe ; les avertissements de mana au-dessus du compteur ; deux clés ARB neuves pour les libellés des piles |
-| P5 | Le titre de la fiche du héros | « Acte · Niveau » (la maquette) · le nom de la classe et le niveau | le nom de la classe et le niveau du héros |
-| P6 | Les textes et les deux illustrations du tutoriel | — | les textes de la spec §8, en français et en anglais |
-| P7 | Un écran plus large que 16:9 — **élargie au tour 1 (M2)** : la fenêtre maximisée de 1080p, à 1,903, en est un | (a) l'arc par `s` · (b) le plateau calé sur le rognage du décor | à donner par le correcteur, chiffrée |
-| P8 | **Neuve au tour 1 (I11)** : la place de l'infobulle d'une carte, qui couvre aujourd'hui le torse du héros | à donner par le correcteur | à donner par le correcteur |
-| P9 | **Neuve au tour 1 (I14)** : le sceau inactif et le second clic de confirmation | à donner par le correcteur | à donner par le correcteur |
+| P1 | Les languettes du héros au-delà de trois par flanc | toutes · trois puis « +N » · resserrées | trois puis « +N » |
+| P2 | Ce qui fait redescendre la main | remontée tant qu'une carte la retient, ou jusqu'à un délai ; le premier toucher remonte seulement, ou remonte et focalise | remontée tant qu'une carte est focalisée ou glissée, et à la souris tant que le pointeur est sur l'une de ses cartes, remontées ou au repos ; au doigt, le premier toucher remonte seulement, un appui hors de la main la range ; au repos pendant le tour ennemi et sous une fiche |
+| P3 | Ce que la maquette ne montre pas d'un médaillon | icône : du premier effet, du type, l'émoji ; détail : tuile déployée, infobulle, rien | l'icône du premier effet, les états de la tuile d'aujourd'hui, la tuile déployée au survol, l'alternance au-delà de deux signatures |
+| P4 | L'orbe et le sceau (les libellés des piles en sortent, la maquette les montre, I20) | légende sous l'orbe ou en infobulle ; avertissements au-dessus du compteur ou à côté du sceau | légende sous l'orbe, avertissements au-dessus du compteur |
+| P5 | Le titre de la fiche du héros | le nom seul · acte et niveau (la maquette) · la classe et le niveau | la classe, puis « Niv. N » |
+| P6 | Le tutoriel — **élargie au tour 1 (I3, I4)** : cinq étapes, trois illustrations | les textes de §8, d'autres formulations ; schéma ou capture | les textes de §8 en français et en anglais, des schémas de la scène ; la fiche en une phrase (B37) |
+| P7 | Un écran plus large que 16:9 — **élargie au tour 1 (M2)** : la fenêtre maximisée de 1080p (1920 × 1009, 1,903), le cas par défaut | (a) l'arc par `s` : en 1009, pieds 36 px réf sous le sol peint, tout reste ×1 net, fiche ×1,62 · (b) le plateau décalé de Δ = (H − 1080·s)/2 : pieds sur le sol peint, mais garde du haut à 87,8, l'Orc du centre réduit le groupe à `k` = 0,990 et tout se lisse, fiche ×1,50. En 21:9, les deux sont identiques. Le décor calé en haut amende B88 : écarté (filtre 1) | (a) : le cas par défaut reste net, et le sol de l'arène est plat et libre (B111) |
+| P8 | **Neuve au tour 1 (I11)** : la place de l'infobulle d'une carte, qui couvre le torse du héros (son appui, `IgnorePointer` toujours, est T) | sa place d'aujourd'hui · fixe à gauche du héros · du côté opposé à la carte focalisée · au-dessus de la carte | du côté opposé à la carte focalisée, 16·`u` au-delà du médaillon, son haut à H − 360·`u` |
+| P9 | **Neuve au tour 1 (I14)** : le sceau inactif et le second clic de confirmation | estompé, caché ou sourd ; l'avertissement seul, le sceau qui change aussi, ou un délai | ce que le jeu fait aujourd'hui : estompé comme le bouton désactivé, l'avertissement au premier clic, la confirmation au second |
 
 ## 3. Le journal des tours
 
 | Tour | Mode | Bloquants | Moyens | Mineurs | Rédaction | Corrigé, contesté, tranché |
 |:---|:---|---:|---:|---:|---:|:---|
-| 1 | complet, trois vérificateurs par domaine (moteur et donnée M, rendu Flame R, interface et découpage I), consolidés par l'orchestrateur | 0 | 10 | 29 | 6 | M1 et I9 fusionnés. Reclassés P par l'orchestrateur : M2 (P7 élargie), I4 et I3 (P6 élargie), I11 (P8 neuve), I14 (P9 neuve). Tous les autres de classe T. Correction : un correcteur neuf (orchestration §4.6), tous les constats, mineurs et rédaction compris |
+| 1 | complet, trois vérificateurs par domaine (moteur et donnée M, rendu Flame R, interface et découpage I), consolidés par l'orchestrateur | 0 | 10 | 29 | 6 | M1 et I9 fusionnés. Reclassés P par l'orchestrateur : M2 (P7 élargie), I4 et I3 (P6 élargie), I11 (P8 neuve), I14 (P9 neuve). Tous les autres de classe T. Correction : un correcteur neuf (orchestration §4.6), tous les constats, mineurs et rédaction compris. **Corrigés** : les 45, spec de 1066 à 1324 lignes. **Contestés en partie, avec preuve, acceptés** : M1 (×2 ne tient qu'à partir de 1996 px de haut, non 1944), I15 (748 n'est pas une borne : le pied va jusqu'à 830 en côte à côte), I16 (« tels quels » était en §5.11). **Tranchés** : A24 à A32 par le correcteur, confirmés. Deux coquilles hors constats, relevées par le correcteur, corrigées par l'orchestrateur (le px réf à la ligne 27 ; deux renvois à un « §6.6 » qui n'existe pas, vers §7.5) |
 
 ## 4. Tour 1 — les constats
 
