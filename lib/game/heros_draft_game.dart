@@ -1,3 +1,4 @@
+import 'dart:math' show max;
 import 'dart:ui';
 
 import 'package:flame/cache.dart';
@@ -86,7 +87,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   static const double heroRowY = 0.51;
 
   /// L'échelle du héros et de la main pour une hauteur de jeu.
-  static double scaleFactorFor(double height) => (height / 800).clamp(0.85, 2.5);
+  static double scaleFactorFor(double height) => handScaleFor(height);
 
   double get scaleFactor => scaleFactorFor(size.y);
 
@@ -354,30 +355,40 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       if (focused != null && handCards.contains(focused)) focused,
     ];
     final baseScale = scaleFactor * 0.88;
+    final poses = [
+      for (final card in drawn)
+        card == focused
+            ? HandCardPose(
+                x: card.position.x,
+                y: card.position.y,
+                angle: card.angle,
+                scale: card.scale.x / baseScale,
+                hoverable: _isHoverable(card),
+              )
+            : HandCardPose(
+                x: card.originalPosition.x,
+                y: card.originalPosition.y,
+                angle: card.originalAngle,
+                hoverable: _isHoverable(card),
+              ),
+    ];
+    final current = _indexOrNull(drawn, hoveredCard);
+    final currentPose = current == null ? null : poses[current];
     final index = pickHoveredCard(
-      cards: [
-        for (final card in drawn)
-          card == focused
-              ? HandCardPose(
-                  x: card.position.x,
-                  y: card.position.y,
-                  angle: card.angle,
-                  scale: card.scale.x / baseScale,
-                  hoverable: _isHoverable(card),
-                )
-              : HandCardPose(
-                  x: card.originalPosition.x,
-                  y: card.originalPosition.y,
-                  angle: card.originalAngle,
-                  hoverable: _isHoverable(card),
-                ),
-      ],
+      cards: poses,
       pointerX: pointer.x,
       pointerY: pointer.y,
       width: GameConstants.cardWidth * baseScale,
       height: GameConstants.cardHeight * baseScale,
-      hoverScale: GameConstants.cardHoverScale,
-      current: _indexOrNull(drawn, hoveredCard),
+      current: current,
+      currentPose: currentPose == null
+          ? null
+          : HandCardPose(
+              x: currentPose.x,
+              y: currentPose.y,
+              angle: currentPose.angle,
+              scale: max(currentPose.scale, GameConstants.cardHoverScale),
+            ),
     );
     setHoveredCard(index == null ? null : drawn[index]);
   }

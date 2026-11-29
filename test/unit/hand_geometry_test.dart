@@ -69,21 +69,32 @@ void main() {
       HandCardPose(x: 180, y: 0, angle: 0),
     ];
 
+    // La pose de la carte courante, agrandie à 1,2 comme le fait le jeu.
     int? pick(
       List<HandCardPose> cards,
       double x,
       double y, {
       int? current,
-    }) =>
-        pickHoveredCard(
-          cards: cards,
-          pointerX: x,
-          pointerY: y,
-          width: 100,
-          height: 140,
-          hoverScale: 1.2,
-          current: current,
-        );
+    }) {
+      final inList = current != null && current >= 0 && current < cards.length;
+      final pose = inList ? cards[current] : null;
+      return pickHoveredCard(
+        cards: cards,
+        pointerX: x,
+        pointerY: y,
+        width: 100,
+        height: 140,
+        current: current,
+        currentPose: pose == null
+            ? null
+            : HandCardPose(
+                x: pose.x,
+                y: pose.y,
+                angle: pose.angle,
+                scale: max(pose.scale, 1.2),
+              ),
+      );
+    }
 
     test("la bande visible d'une carte du milieu lui appartient", () {
       expect(pick(row, 110, 0), 1);
@@ -141,6 +152,201 @@ void main() {
       const focused = [HandCardPose(x: 0, y: 0, angle: 0, scale: 1.25)];
       expect(pick(focused, 60, 0), 0);
       expect(pick(focused, 64, 0), isNull);
+    });
+  });
+
+  group('les poses de la main', () {
+    // 1920 x 1080 : handScale 1,35, carte de 166,32 x 232,848 en main.
+    const w = 1920.0;
+    const h = 1080.0;
+    const cardWidth = 140 * 1.35 * 0.88;
+    const cardHeight = cardWidth * 1.4;
+    const halfWidth = 409.0;
+    const lift = 60.0;
+    const hoverScale = 1.2;
+
+    List<HandCardPose> raised(int count) => raisedHandPoses(
+          count: count,
+          screenWidth: w,
+          screenHeight: h,
+          cardWidth: cardWidth,
+          fanHalfWidth: halfWidth,
+        );
+    List<HandCardPose> resting(int count) => restingHandPoses(
+          count: count,
+          screenWidth: w,
+          screenHeight: h,
+          cardWidth: cardWidth,
+          fanHalfWidth: halfWidth,
+        );
+    HandCardPose hovered(HandCardPose pose) =>
+        hoveredHandPose(pose, lift: lift, scale: hoverScale);
+    int? pickRaised(
+      List<HandCardPose> cards,
+      double x,
+      double y, {
+      int? current,
+      HandCardPose? currentPose,
+    }) =>
+        pickHoveredCard(
+          cards: cards,
+          pointerX: x,
+          pointerY: y,
+          width: cardWidth,
+          height: cardHeight,
+          current: current,
+          currentPose: currentPose,
+        );
+    bool raises(List<HandCardPose> poses, double x, double y) => handRaises(
+          resting: poses,
+          width: cardWidth,
+          height: cardHeight,
+          pointerX: x,
+          pointerY: y,
+        );
+    bool retains(
+      int count,
+      double x,
+      double y, {
+      HandCardPose? hoveredPose,
+    }) =>
+        handRetains(
+          raised: raised(count),
+          resting: resting(count),
+          hovered: hoveredPose,
+          width: cardWidth,
+          height: cardHeight,
+          pointerX: x,
+          pointerY: y,
+        );
+
+    test('handScaleFor : h / 800 borné à 0,85 et 2,5', () {
+      expect(handScaleFor(1080), closeTo(1.35, 1e-12));
+      expect(handScaleFor(600), 0.85);
+      expect(handScaleFor(2400), 2.5);
+    });
+
+    test('la main remontée : la carte du milieu à 0,8815 H, rayon 1,5 H', () {
+      final poses = raised(5);
+      expect(poses[2].x, closeTo(960, 1e-2));
+      expect(poses[2].y, closeTo(952.02, 1e-2));
+      expect(poses[0].x, closeTo(701.90, 1e-2));
+      expect(poses[0].y, closeTo(972.71, 1e-2));
+      expect(poses[0].angle, closeTo(-0.16, 1e-12));
+      expect(poses[1].angle, closeTo(-0.08, 1e-12));
+      expect(poses.every((pose) => pose.scale == 1), isTrue);
+    });
+
+    test('la main au repos : le même éventail réduit de moitié sur le bord bas',
+        () {
+      final poses = resting(5);
+      expect(poses[2].x, closeTo(960, 1e-2));
+      expect(poses[2].y, closeTo(1080, 1e-2));
+      expect(poses[0].x, closeTo(830.95, 1e-2));
+      expect(poses[0].y, closeTo(1090.35, 1e-2));
+      for (var i = 0; i < 5; i++) {
+        expect(poses[i].angle, closeTo(raised(5)[i].angle, 1e-12));
+      }
+      expect(poses.every((pose) => pose.scale == 0.5), isTrue);
+      // La carte au repos dépasse du bord bas de la moitié de sa hauteur.
+      expect(cardHeight * 0.5 / 2, closeTo(58.2, 1e-1));
+    });
+
+    test('la pose survolée : x1,2, 60 u plus haut, droite', () {
+      final pose = hovered(raised(5)[2]);
+      expect(pose.x, closeTo(960, 1e-2));
+      expect(pose.y, closeTo(892.02, 1e-2));
+      expect(pose.angle, 0);
+      expect(pose.scale, hoverScale);
+      expect(pose.y - cardHeight * hoverScale / 2, closeTo(752.31, 1e-2));
+      expect(pose.y + cardHeight * hoverScale / 2, closeTo(1031.73, 1e-2));
+      expect(pose.x - cardWidth * hoverScale / 2, closeTo(860.21, 1e-2));
+      expect(pose.x + cardWidth * hoverScale / 2, closeTo(1059.79, 1e-2));
+    });
+
+    test("l'arbitre lit les poses au repos, puis les poses remontées", () {
+      expect(pickRaised(resting(1), 960, 1075), 0);
+      expect(pickRaised(raised(1), 960, 1075), isNull);
+      expect(pickRaised(resting(1), 960, 900), isNull);
+      expect(pickRaised(raised(1), 960, 900), 0);
+    });
+
+    test('le haut visible de la carte survolée garde le survol et la main',
+        () {
+      final pose = hovered(raised(1)[0]);
+      for (final y in [760.0, 834.0]) {
+        expect(
+            pickRaised(raised(1), 960, y, current: 0, currentPose: pose), 0);
+        expect(retains(1, 960, y, hoveredPose: pose), isTrue);
+        expect(pickRaised(raised(1), 960, y, current: 0), isNull);
+      }
+    });
+
+    test(
+        'tout point désigné ou qui remonte la main la retient, '
+        'une, cinq et dix cartes', () {
+      final faulty = <String>[];
+      for (final count in [1, 5, 10]) {
+        final poses = raised(count);
+        final rest = resting(count);
+        for (final hover in <int?>[null, for (var i = 0; i < count; i++) i]) {
+          final pose = hover == null ? null : hovered(poses[hover]);
+          for (var x = 0.0; x <= 1920; x += 4) {
+            for (var y = 600.0; y <= 1080; y += 4) {
+              final picked = pickRaised(poses, x, y,
+                      current: hover, currentPose: pose) !=
+                  null;
+              if ((picked || raises(rest, x, y)) &&
+                  !retains(count, x, y, hoveredPose: pose)) {
+                faulty.add('$count cartes, survolée $hover : ($x, $y)');
+              }
+            }
+          }
+        }
+      }
+      expect(faulty, isEmpty);
+    });
+
+    test(
+        'cinq cartes, la quatrième survolée : (1218, 1065) désigne '
+        'la cinquième et retient', () {
+      final poses = raised(5);
+      expect(poses[4].x, closeTo(1218.1, 1e-1));
+      expect(poses[4].y, closeTo(972.7, 1e-1));
+      expect(poses[4].angle, closeTo(0.16, 1e-12));
+      expect(
+          pickRaised(poses, 1218, 1065,
+              current: 3, currentPose: hovered(poses[3])),
+          4);
+      expect(retains(5, 1218, 1065, hoveredPose: hovered(poses[3])), isTrue);
+    });
+
+    test('une carte : (900, 1075) ne remonte ni ne retient, survolée ou non',
+        () {
+      final pose = hovered(raised(1)[0]);
+      expect(raises(resting(1), 900, 1075), isFalse);
+      expect(retains(1, 900, 1075), isFalse);
+      expect(retains(1, 900, 1075, hoveredPose: pose), isFalse);
+      expect(pickRaised(raised(1), 900, 1075), isNull);
+      expect(
+          pickRaised(raised(1), 900, 1075, current: 0, currentPose: pose),
+          isNull);
+      // Contre-épreuves : la pose remontée, puis la carte survolée.
+      expect(retains(1, 890, 1050), isTrue);
+      expect(retains(1, 870, 1000, hoveredPose: pose), isTrue);
+      expect(retains(1, 870, 1000), isFalse);
+    });
+
+    test("dix cartes : l'éventail borné par handHalfWidth", () {
+      final poses = raised(10);
+      expect(poses[1].angle - poses[0].angle, closeTo(0.045, 1e-4));
+      expect(poses[1].angle - poses[0].angle, greaterThan(handMinAngleStep));
+      expect(poses.first.x - cardWidth / 2, closeTo(960 - halfWidth, 1e-6));
+      expect(poses.last.x + cardWidth / 2, closeTo(960 + halfWidth, 1e-6));
+    });
+
+    test("la zone d'annulation à 0,7915 H", () {
+      expect(handCancelY(1080), closeTo(854.82, 1e-2));
     });
   });
 }
