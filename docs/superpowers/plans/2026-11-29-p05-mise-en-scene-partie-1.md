@@ -58,7 +58,7 @@ Classe T, tranchées par l'arbre du §5 du fichier d'orchestration ; la D5 et la
 - **D4 — Les mises en page des ornements s'appellent `EnemyStackLayout` et `HeroOrnamentLayout`** (*filtre 5*) : `EnemyCrest` est le nom du composant Flame de la spec §3. Elles rendent des rectangles en px réf, absolus, à partir de `crown`, `feet` et de la silhouette au repos, que la partie 2 portera à l'écran.
 - **D5 — Le « +N » des languettes du héros** (*filtre 1* : B118, « la règle des ennemis », tranchée sur la maquette P1 qui pose « la pastille sous la troisième languette, centrée sur la colonne », `docs/presentations/2026-11-29_vague_3bis_questions_p/index.html:175` ; *puis 8*) : la pastille des ennemis, 38 × 22, centrée sur la colonne, son haut à la quatrième place (`crown.y + 70 + 3·52`, 6 sous la troisième languette, l'écart de deux languettes).
 - **D6 — Le panneau des statuts cachés est centré sur les pieds** (*filtre 8*) : le texte de §5.7 (« les m icônes centrées dessus ») ; la maquette le décale de 2 px réf (`maquette_statuts.py:83`, de `cx − w/2 − 6` à `cx + w/2 + 10`).
-- **D7 — `placeOnArc` reçoit la garde `g`** (*filtre 5*) : l'étape 4 de §5.3 la lit, la signature de la spec ne la nomme pas. L'algorithme est **imposé ligne à ligne** par §5.3 (quatre étapes numérotées, la règle de `maquette_placement.py:45-78`) : il est écrit en entier à la Task 2, seul bloc de code de ce plan. Une silhouette de hauteur nulle n'entre pas dans `k_v`. **En côte à côte, `k_v` se relit jusqu'à stabilité** (tranché par l'orchestrateur à la vérification du plan, *filtre 1* : seule l'itération tient la garantie de §5.6 ; spec §5.3, étape 4, amendée) : les places recalculées avec un `k` plus petit se rapprochent du centre, donc montent, et une entité hors du centre peut alors passer au-dessus de la garde — deux Orcs de 450 de part et d'autre d'un Squelette, une passe : `k` 0,7421, haut des pastilles à 49,8 < 56. On répète `k = min(k, k_v(places(k)))` tant que `k` baisse de plus de `1e-9`, **20 passes au plus** (`arcMaxHeightPasses`) ; la suite décroît et converge, en 7 passes sur ce cas (`k` 0,7276) et 5 avec des hauteurs de 780 (`k` 0,4132). En mode arc, les places ne dépendent pas de `k` : une passe.
+- **D7 — `placeOnArc` reçoit la garde `g`** (*filtre 5*) : l'étape 4 de §5.3 la lit, la signature de la spec ne la nomme pas. L'algorithme est **imposé ligne à ligne** par §5.3 (quatre étapes numérotées, la règle de `maquette_placement.py:45-78`) : il est écrit en entier à la Task 2, seul bloc de code de ce plan. Une silhouette de hauteur nulle n'entre pas dans `k_v`. **En côte à côte, `k_v` se relit jusqu'à stabilité** (tranché par l'orchestrateur à la vérification du plan, *filtre 1* : seule l'itération tient la garantie de §5.6 ; spec §5.3, étape 4, amendée) : les places recalculées avec un `k` plus petit se rapprochent du centre, donc montent, et une entité hors du centre peut alors passer au-dessus de la garde — deux entités (136, 136, 450, 155) de chaque côté d'une entité (77, 77, 290, 147), une passe : `k` 0,7421, haut des pastilles à 49,8 < 56. On répète `k = min(k, k_v(places(k)))` tant que `k` baisse de plus de `1e-9`, **20 passes au plus** (`_arcMaxHeightPasses`, privée : seul `placeOnArc` la lit) ; la suite décroît et converge, en 7 passes sur ce cas (`k` 0,7276) et 5 quand les quatre de 450 passent à 780 (`k` 0,4132). **La borne peut être atteinte hors des cas mesurés** (balayage aléatoire du vérificateur : 0,4 à 1,2 % des cas en côte à côte, jusqu'à 158 passes sans borne) : le résidu, le haut des pastilles au-dessus de la garde, reste sous 0,01 px réf tant que les hauteurs restent sous 450, invisible ; au-delà (600), il atteint 1,5 px réf dans 2 cas sur 100 000. En mode arc, les places ne dépendent pas de `k` : une passe.
 - **D8 — Les trois textes d'intention deviennent `IntentTexts`** (*filtre 5*), une classe statique de `intent_texts.dart`, à côté d'`IntentPip` et d'`IntentPips` ; leurs tests passent dans `intent_texts_test.dart`, et le groupe `intentsPanelMaxHeight` reste dans `enemy_intents_panel_texts_test.dart`, qui part avec le panneau (2.5).
 - **D9 — L'export** (*filtre 8*) : `--calques` prend un ou plusieurs noms (`nargs="+"`), vérifiés contre la liste de tous les calques (`--all-layers --list-layers`) — un nom inconnu refuse l'export, rien n'est écrit —, et passe chacun à Aseprite par `--layer` (qui exporte un calque masqué : essayé le 29/11 sur une copie de `tier_1.aseprite` au calque « Gemmes » masqué) ; `--rogner` est `--trim` d'Aseprite, avant le contrôle de `--taille`. L'image reste un PNG indexé (mode `P`), comme les cadres livrés : B95 ne convertit aucune couleur, et le jeu la décode en RGBA.
 - **D10 — `TierMarkCatalog` n'expose que `markFor` et `faults`** (*filtre 7*, spec §13 : la partie 1 n'ajoute que ce qu'un lecteur attend) ; la faute d'un ennemi sans marque est `tierMarkFaults`, sur le modèle de `tierFrameFaults` (`game_data_service.dart:242-255`). `imagesToPreload` ne lit pas les marques en partie 1.
@@ -217,7 +217,7 @@ Re-mesuré le 29/11 sur `0ed68a34` :
     13. `une meute rat, alpha, rat sur l arc` — (39, 39, 60, 147), (60, 60, 120, 147), (39, 39, 60, 147) → les trois places du milieu, comme le test 2.
     14. `une silhouette vide compte d une largeur nulle, hors de la hauteur` — (0, 0, 0, 147) seule → (960, 530), `k` 1.
     15. `depthRanks : du plus haut au plus bas, les egalites dans l ordre de l arc` — `[575.6, 530, 575.6, 698.5, 698.5]` → `[1, 0, 2, 3, 4]` ; liste vide → vide.
-    16. `cote a cote, le haut des pastilles reste sous la garde, jusqu a stabilite` — (136, 136, 450, 155) ×2, (77, 77, 290, 147), (136, 136, 450, 155) ×2 → `sideBySide`, `k` ≈ 0,7276 à `1e-3`, x 559,1, 781,0, 960, 1139,0, 1360,9 ; pour chaque entité, `feet.dy − k·height − stack ≥ guard − 1e-6` (la deuxième et la quatrième à 56) ; de même avec des hauteurs de 780 : `k` ≈ 0,4132, chaque haut ≥ 56 − 1e-6.
+    16. `cote a cote, le haut des pastilles reste sous la garde, jusqu a stabilite` — (136, 136, 450, 155) ×2, (77, 77, 290, 147), (136, 136, 450, 155) ×2 → `sideBySide`, `k` ≈ 0,7276 à `1e-3`, x 559,1, 781,0, 960, 1139,0, 1360,9 ; pour chaque entité, `feet.dy − k·height − stack ≥ guard − 1e-6` (la deuxième et la quatrième à 56) ; de même quand les quatre de 450 passent à 780 : `k` ≈ 0,4132, chaque haut ≥ 56 − 1e-6.
   - `ornament_layout_test.dart` (8) — `crown` (0, 0) sauf mention :
     1. `la pile d un ennemi aux cinq tiers` — `markPixels` 12 × 12, 28 × 12, 32 × 16, 38 × 17, 44 × 18 → `stack` 147, 147, 155, 157, 159 ; `bar` `Rect.fromLTWH(-88, -86, 176, 26)` à chaque tier ; `mark.bottom == bar.top`, `mark.center.dx == 0`, `mark.height` 24, 24, 32, 34, 36 ; `pipsBottom == mark.top − 4` ; `statusRowY` −38, la ligne réservée sans statut.
     2. `les icones, le +N et le panneau des caches` — `iconCenters(3)` → (−46, −38), (0, −38), (46, −38) ; `morePill` `Rect.fromLTWH(72, -27, 38, 22)` ; `drawer(2)` `Rect.fromLTWH(-54, -2, 108, 46)` ; `drawerIconCenters(2)` → (−23, 20), (23, 20).
@@ -251,9 +251,11 @@ const double arcGap = 24;
 const double arcMaxHalfBand = 770;
 
 /// Les passes de la réduction par la hauteur en côte à côte (spec §5.3,
-/// étape 4) : la suite des k décroît et converge, en 7 passes au plus sur
-/// les cas mesurés.
-const int arcMaxHeightPasses = 20;
+/// étape 4) : la suite des k décroît et converge. La borne peut être
+/// atteinte (0,4 à 1,2 % des cas en côte à côte, au balayage) : le haut
+/// des pastilles reste alors au plus 0,01 px réf au-dessus de la garde
+/// sous 450 de hauteur, 1,5 px réf à 600, rarement.
+const int _arcMaxHeightPasses = 20;
 
 /// Une entité à placer : ses étendues de part et d'autre des pieds et sa
 /// hauteur, en pixels d'art ; la hauteur de sa pile d'ornements, en px réf.
@@ -335,8 +337,8 @@ ArcPlacement placeOnArc(
   // 4. La hauteur : le haut des pastilles reste sous la garde du haut. Sur
   // l'arc, les places ne dépendent pas de k : une passe. Côte à côte, les
   // places recalculées montent vers le centre : on relit k_v sur elles
-  // jusqu'à stabilité, en arcMaxHeightPasses passes au plus.
-  for (var pass = 0; pass < arcMaxHeightPasses; pass++) {
+  // jusqu'à stabilité, en _arcMaxHeightPasses passes au plus.
+  for (var pass = 0; pass < _arcMaxHeightPasses; pass++) {
     final heightK = _heightFactor(entities, placed, guard);
     if (heightK >= k - 1e-9) break;
     k = heightK;

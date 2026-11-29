@@ -14,7 +14,7 @@ Toutes de classe T, tranchées par l'arbre du §5, confirmées par l'orchestrate
 | D4 | Le nom des mises en page | `EnemyStackLayout` et `HeroOrnamentLayout` : `EnemyCrest` est déjà un composant Flame | 5 |
 | D5 | La place du « +N » des languettes du héros | Une pastille 38 × 22 centrée sur la colonne, à la quatrième place, comme la maquette sur laquelle B118 a été tranchée | 1, puis 8 |
 | D6 | Le panneau des statuts cachés | Centré, selon le texte de la spec §5.7 (la maquette le décale de 2 px réf) | 8 |
-| D7 | La garde du haut dans l'arc | `placeOnArc` reçoit `g` ; `k_v` se calcule en une passe, sans les silhouettes vides | 5 |
+| D7 | La garde du haut dans l'arc | `placeOnArc` reçoit `g` ; `k_v` se calcule sans les silhouettes vides, en une passe sur l'arc, jusqu'à stabilité en côte à côte (F1, tranché par l'orchestrateur) | 5, puis 1 |
 | D8 | Les textes d'intention | Une classe `IntentTexts` ; leurs tests passent dans `intent_texts_test` ; `intentsPanelMaxHeight` reste dans son fichier | 5 |
 | D9 | Les options d'`export_jeu.py` | `--calques` prend plusieurs noms, vérifiés contre la liste des calques ; `--rogner` est le `--trim` d'Aseprite ; le PNG reste indexé (B95) | 8 |
 | D10 | L'interface de `TierMarkCatalog` | `markFor` et `faults` seulement ; `imagesToPreload` ne change pas | 7 (§13) |
@@ -28,6 +28,7 @@ Toutes de classe T, tranchées par l'arbre du §5, confirmées par l'orchestrate
 | Tour | Mode | Bloquants | Moyens | Mineurs | Rédaction | Corrigé, contesté, tranché |
 |:---|:---|---:|---:|---:|---:|:---|
 | 1 | complet, un vérificateur neuf | 0 | 1 | 4 | 2 | `placeOnArc` compilé tel quel et rejoué juste sur tous les cas de la spec ; la main recalculée juste ; l'export Aseprite rend les tailles attendues ; les comptes justes ; D3 prouvé à comportement identique. **Tranchés par l'orchestrateur** : F1 — l'itération de `k_v` jusqu'à stabilité, la spec §5.3 étape 4 amendée (filtre 1, la garantie de §5.6) ; F4 — les constantes de netteté dans `board_unit.dart`, la spec §4.5 amendée (filtre 5, sans import de Flame). Correction : le rédacteur, repris avec son contexte |
+| 2 | différentiel, un vérificateur neuf, sur `git diff 91faa27c 44110f32` | 0 | 0 | 1 | 4 | **Prêt.** Le bloc neuf de `placeOnArc` compilé et rejoué : le cas de F1 tient (`k` = 0,72764 en 7 passes, aucun haut de pastilles sous 56), tous les cas du tour 1 inchangés, une passe sur l'arc. Les sept corrections tiennent ; les amendements de la spec cohérents avec le cadrage (B104). Corrigés au passage, sans nouveau tour : la borne de 20 passes atteignable hors des cas mesurés, avec un résidu sous 0,01 px réf sous 450 de haut, dit dans D7 et la spec (mineur) ; le cas du test 16 décrit juste ; la ligne D7 de ce fichier ; §4.5 de la spec, « la seule source pour `BoardUnit` » ; `arcMaxHeightPasses` privé (rédaction) |
 
 ### Tour 1 — les constats
 
