@@ -1,0 +1,661 @@
+<title>Mise en scène, dix questions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : une colonne de lecture large (les maquettes y tiennent à 1:1), une section par question,
+   les options en cartes lettrées, la recommandation en encadré ambre, la table de synthèse en fin de page. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.page { max-width: 1340px; margin: 0 auto; }
+.prose { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.intro { display: grid; gap: 12px; }
+.howto { display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--muted); font-size: 0.95rem; }
+.howto b { color: var(--ink); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: 0.92rem; }
+button { font: inherit; }
+.toggle { font-family: var(--font-body); font-weight: 600; font-size: 0.92rem; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.toggle:focus-visible, nav.toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section.q { padding-block: 44px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 20px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 75ch; }
+.options { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-width: 90ch; }
+.options li { display: grid; grid-template-columns: 2.4rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.part { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.95rem; color: var(--muted); margin-top: 6px; }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.case { display: grid; gap: 10px; }
+.case > h3 { color: var(--ink); }
+.case > .note { color: var(--muted); font-size: 0.95rem; max-width: 80ch; }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; max-width: 100%; }
+figure img { display: block; max-width: none; height: auto; }
+figure.wide img, body.fit figure img { max-width: 100%; }
+figure.wide .frame, body.fit figure .frame { overflow-x: hidden; }
+figcaption { font-size: 0.92rem; color: var(--muted); max-width: 80ch; }
+figcaption b { color: var(--ink); font-weight: 700; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 90ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 85ch; }
+.assume b { color: var(--ink); }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; max-width: 100%; }
+.rules > div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; min-width: 0; }
+.rules h3 { margin-bottom: 6px; }
+.rules ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.texts { display: grid; gap: 14px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; display: grid; gap: 10px; min-width: 0; }
+.step .where { font-size: 0.88rem; color: var(--muted); }
+.bil { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.bil > div { min-width: 0; }
+.lang { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; color: var(--accent); letter-spacing: 0.08em; }
+.bil p + p { margin-top: 6px; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 90ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 3 bis · 0.6.3</p>
+  <h1>La mise en scène : dix questions à trancher</h1>
+  <div class="intro prose">
+    <p>La vague 3 bis pose les ennemis sur le décor, en arc autour du héros, et retire les panneaux de l'interface du combat. Sa conception est arrêtée à la spec (<code>docs/superpowers/specs/2026-11-29-p05-mise-en-scene-design.md</code>) : il ne reste que dix questions que le joueur verra, P1 à P10.</p>
+    <p>Chacune est déjà appliquée dans la spec à titre provisoire, selon la recommandation. Pour répondre, donnez le numéro et la lettre de l'option (par exemple « P4 a et c »), ou proposez-en une autre.</p>
+  </div>
+  <div class="howto">
+    <span><b>Les maquettes</b> sont en pixels de 1080p, aux mesures de la spec ; chaque option ne change que ce que la question demande.</span>
+    <span><b>Réaliste puis pire cas</b> pour chaque question.</span>
+    <span><b>Ce sont des maquettes</b> : vrais décor, sprites et marques de tier, cartes et états factices.</span>
+  </div>
+  <div class="toolbar">
+    <button class="toggle" id="fit-toggle" type="button" aria-pressed="false">Ajuster les images à la largeur</button>
+    <span id="fit-state">Les recadrages s'affichent à l'échelle 1:1 (un pixel de 1080p pour un pixel CSS) ; les vues d'ensemble sont réduites.</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Les questions">
+  <a href="#p1">P1 Languettes</a><a href="#p2">P2 La main</a><a href="#p3">P3 Médaillons</a><a href="#p4">P4 Orbe et sceau</a>
+  <a href="#p5">P5 Fiche du héros</a><a href="#p6">P6 Tutoriel</a><a href="#p7">P7 Écran large</a><a href="#p8">P8 Infobulle de carte</a>
+  <a href="#p9">P9 Sceau inactif</a><a href="#p10">P10 Effets cumulés</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<figure class="wide">
+  <div class="frame"><img src="vue_provisoire.png" width="1920" height="1080" alt="Le combat en 1080p avec toutes les recommandations appliquées : cinq ennemis en arc, le Paladin, la main rangée, l'orbe du Mana et le sceau de fin de tour."></div>
+  <figcaption><b>L'état provisoire, en 1080p</b> (réduit à la largeur) : cinq ennemis du jeu sur l'arc de l'arène des pins, le Paladin pieds en y = 940, la main rangée à 50 %, toutes les recommandations appliquées.</figcaption>
+</figure>
+
+<!-- P1 ================================================================================================ -->
+<section class="q" id="p1">
+  <div class="qhead">
+    <span class="qnum">P1</span>
+    <h2>Les languettes du héros au-delà de trois</h2>
+    <p class="ask">Quand le héros porte plus de trois effets du même côté, comment ses languettes s'affichent-elles ?</p>
+    <p class="context">Les languettes (36 × 46) sont collées à ses flancs, les bonus à gauche, les altérations à droite, à partir de 70 px sous le haut de sa tête, au pas de 52. La diapositive 59 laissait ce cas « à confirmer ».</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>Toutes, la colonne descendant vers la main.</span></li>
+    <li><span class="letter">(b)</span><span>Trois, puis une pastille « +N », la règle des ennemis. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(c)</span><span>Resserrées : toutes, dans la hauteur de trois.</span></li>
+  </ul>
+  <div class="case">
+    <h3>Cas réaliste : trois effets</h3>
+    <p class="note">Deux bonus à gauche, une altération à droite : les trois options donnent la même image.</p>
+    <div class="grid">
+      <figure><div class="frame"><img src="p1_reel.png" width="720" height="560" alt="Le Paladin avec deux languettes à gauche et une à droite."></div>
+        <figcaption><b>(a), (b) et (c)</b> : Source de Vie et Source de Mana à gauche, Brûlure à droite.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Pire cas : six altérations du même flanc</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p1_pire_a.png" width="720" height="560" alt="Six languettes en colonne à droite du héros, la dernière juste au-dessus de la main rangée."></div>
+        <figcaption><b>(a) toutes</b> : la sixième finit à y = 986, une quarantaine de pixels au-dessus de la main rangée.</figcaption></figure>
+      <figure><div class="frame"><img src="p1_pire_a_main_remontee.png" width="720" height="560" alt="La même colonne, la main remontée la couvre à moitié."></div>
+        <figcaption><b>(a) toutes, main remontée</b> : la main, dessinée au-dessus du héros, couvre les trois dernières.</figcaption></figure>
+      <figure><div class="frame"><img src="p1_pire_b.png" width="720" height="560" alt="Trois languettes à droite puis une pastille +3."></div>
+        <figcaption><b>(b) trois puis « +3 »</b> : le détail est dans la fiche du héros.</figcaption></figure>
+      <figure><div class="frame"><img src="p1_pire_c.png" width="720" height="560" alt="Six languettes qui se chevauchent dans la hauteur de trois."></div>
+        <figcaption><b>(c) resserrées</b> : six languettes au pas de 20,8 ; seules les icônes se lisent, les valeurs se cachent sauf la dernière.</figcaption></figure>
+    </div>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (b)</span>
+    <p>La règle des ennemis, et la colonne ne descend jamais vers la main. Le détail de chaque effet reste à un toucher, dans la fiche du héros (B113).</p></div>
+  <p class="assume"><b>Mesures supposées.</b> La spec ne dit ni où se pose le « +N » du héros, ni comment (c) resserre. J'ai mis la pastille sous la troisième languette, centrée sur la colonne, et tenu (c) à la hauteur de trois languettes (150 px).</p>
+</section>
+
+<!-- P2 ================================================================================================ -->
+<section class="q" id="p2">
+  <div class="qhead">
+    <span class="qnum">P2</span>
+    <h2>Ce qui fait redescendre la main</h2>
+    <p class="ask">Une fois la main remontée, qu'est-ce qui la range à nouveau, et que fait le premier toucher d'une carte quand la main est rangée ?</p>
+    <p class="context">B109 et B117 disent ce qui la remonte : le survol à la souris, le toucher d'une de ses cartes au doigt. La question porte sur deux choix indépendants.</p>
+  </div>
+  <p class="part">La descente</p>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>La main reste remontée tant qu'une carte la retient. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(b)</span><span>La main reste remontée jusqu'à un délai.</span></li>
+  </ul>
+  <p class="part">Le premier toucher</p>
+  <ul class="options">
+    <li><span class="letter">(c)</span><span>Il remonte la main, et ne fait rien d'autre. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(d)</span><span>Il remonte la main et focalise la carte touchée.</span></li>
+  </ul>
+  <figure class="wide">
+    <div class="frame"><img src="p2_zones.png" width="1920" height="1080" alt="Schéma des zones en 1080p : les poses au repos en vert, les poses remontées en bleu, la carte survolée en orange."></div>
+    <figcaption><b>Les zones, en 1080p</b> (réduit) : la main remontée, la quatrième carte survolée. En vert, les poses au repos (cartes ×0,5, sur un cercle de 810 centré au bas de l'écran) ; en bleu, les poses remontées (carte du milieu centrée en y = 952) ; en orange, la carte survolée (×1,2, 60 px plus haut, droite, son haut à y = 752).</figcaption>
+  </figure>
+  <div class="grid">
+    <figure><div class="frame"><img src="p2_zones_detail.png" width="800" height="400" alt="Recadrage à 1:1 du bas de l'écran avec les trois zones."></div>
+      <figcaption><b>Le même, à 1:1</b> : x 560 à 1360, y 680 à 1080.</figcaption></figure>
+  </div>
+  <div class="rules">
+    <div><h3>À la souris, avec (a)</h3><ul>
+      <li>Le pointeur sur une carte rangée remonte la main (vert).</li>
+      <li>Elle reste remontée tant que le pointeur est sur une carte telle qu'elle est dessinée (bleu, orange) ou sur une pose au repos (vert).</li>
+      <li>Une carte focalisée ou glissée la garde remontée, où que soit le pointeur.</li>
+      <li>Hors de ces zones, la main se range.</li>
+    </ul></div>
+    <div><h3>Au doigt, avec (a) et (c)</h3><ul>
+      <li>Toucher une carte de la main rangée la remonte, sans rien d'autre.</li>
+      <li>Un second toucher focalise la carte.</li>
+      <li>Un appui hors d'une carte range la main.</li>
+    </ul></div>
+    <div><h3>Dans tous les cas</h3><ul>
+      <li>La main est rangée pendant le tour ennemi.</li>
+      <li>Elle est rangée sous une fiche ouverte.</li>
+      <li>Avec (b), elle se rangerait après le délai, même sous le pointeur.</li>
+    </ul></div>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (a) et (c)</span>
+    <p>La main ne bouge qu'au geste du joueur : pas de délai qui la range pendant qu'il lit une carte. Au doigt, le premier toucher ne joue jamais une carte qu'on n'a pas encore vue.</p></div>
+  <p class="assume"><b>À savoir.</b> Le troisième tour de vérification a relevé un défaut de rédaction encore ouvert (V3-1, classe T) : la zone qui retient la main doit aussi compter la pose remontée de la carte survolée, sinon la carte sursaute puis la main tombe. Sa correction ne change pas l'option.</p>
+</section>
+
+<!-- P3 ================================================================================================ -->
+<section class="q" id="p3">
+  <div class="qhead">
+    <span class="qnum">P3</span>
+    <h2>Ce que la maquette ne montre pas d'un médaillon</h2>
+    <p class="ask">Quelle icône porte le médaillon d'une signature, et que s'ouvre-t-il quand on le survole ou qu'on appuie longtemps dessus ?</p>
+    <p class="context">Le médaillon est un disque de 40 de rayon, à 110 px de chaque flanc du héros, 120 px au-dessus de ses pieds, le coût en haut à gauche et le nom dessous.</p>
+  </div>
+  <p class="part">L'icône</p>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>Celle du premier effet de la signature (la table des icônes des cartes). <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(b)</span><span>Celle du type de carte (attaque, compétence).</span></li>
+    <li><span class="letter">(c)</span><span>L'émoji de la maquette.</span></li>
+  </ul>
+  <p class="part">Le détail</p>
+  <ul class="options">
+    <li><span class="letter">(d)</span><span>La tuile déployée d'aujourd'hui, à côté du médaillon, vers l'extérieur. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(e)</span><span>Une infobulle.</span></li>
+    <li><span class="letter">(f)</span><span>Rien.</span></li>
+  </ul>
+  <div class="case">
+    <h3>Cas réaliste : deux signatures, l'icône</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p3_icone_a.png" width="800" height="230" alt="Médaillons avec l'icône bouclier bleu et l'icône marteau rouge."></div>
+        <figcaption><b>(a) premier effet</b> : l'Armure pour Bouclier Sacré, les dégâts pour Châtiment.</figcaption></figure>
+      <figure><div class="frame"><img src="p3_icone_b.png" width="800" height="230" alt="Médaillons avec une étincelle et deux épées."></div>
+        <figcaption><b>(b) type de carte</b> : compétence et attaque.</figcaption></figure>
+      <figure><div class="frame"><img src="p3_icone_c.png" width="800" height="230" alt="Médaillons avec l'émoji bouclier et l'émoji épées."></div>
+        <figcaption><b>(c) émoji de la maquette</b>.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Les états, appliqués à titre provisoire</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p3_etats.png" width="800" height="200" alt="Cinq médaillons : disponible, inactif, en recharge, sans Mana, armé."></div>
+        <figcaption>De gauche à droite : <b>disponible</b> (lueur de la classe), <b>inactif</b> (estompé), <b>en recharge</b> (voilé, le compte), <b>sans Mana</b> (coût en rouge), <b>armé</b> (bordure qui pulse, l'invite dessous).</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Cas réaliste : le détail, Bouclier Sacré survolé</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p3_detail_d.png" width="980" height="290" alt="La tuile déployée à gauche du médaillon."></div>
+        <figcaption><b>(d) la tuile déployée</b> : en-tête, effets, évolutions, coût et recharge.</figcaption></figure>
+      <figure><div class="frame"><img src="p3_detail_e.png" width="980" height="290" alt="Une infobulle d'une ligne au-dessus du médaillon."></div>
+        <figcaption><b>(e) une infobulle</b> : le nom, le coût et la phrase.</figcaption></figure>
+      <figure><div class="frame"><img src="p3_detail_f.png" width="980" height="290" alt="Le médaillon sans détail."></div>
+        <figcaption><b>(f) rien</b> : le détail n'est que dans la fiche du héros.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Pire cas : quatre signatures</h3>
+    <p class="note">Au-delà de deux, une de chaque côté en alternant, empilées de 100 px vers le haut. Aucune classe n'en a quatre aujourd'hui : celles du Mage complètent le Paladin pour l'exemple.</p>
+    <div class="grid">
+      <figure><div class="frame"><img src="p3_pire_quatre.png" width="980" height="350" alt="Quatre médaillons sur deux rangs, la tuile déployée de la plus haute à gauche."></div>
+        <figcaption><b>(a) et (d)</b>, la tuile de la troisième signature ouverte. Le nom d'un médaillon du haut chevauche de quelques pixels le rond de coût de celui du dessous : au pas de 100, le nom finit vers y = 782, le rond commence à 776.</figcaption></figure>
+    </div>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (a) et (d)</span>
+    <p>L'icône dit ce que fait la signature, avec les icônes que le joueur lit déjà sur les cartes ; la tuile déployée existe et se lit en entier. Les états et l'alternance au-delà de deux restent ceux d'aujourd'hui.</p></div>
+  <p class="assume"><b>Mesures supposées.</b> Le jeu n'a pas d'icône de type de carte : pour (b), j'ai pris deux épées pour l'attaque et une étincelle pour la compétence. La place et le texte de l'infobulle (e) sont les miens.</p>
+</section>
+
+<!-- P4 ================================================================================================ -->
+<section class="q" id="p4">
+  <div class="qhead">
+    <span class="qnum">P4</span>
+    <h2>L'orbe du Mana et le sceau de fin de tour</h2>
+    <p class="ask">Où se lisent la légende de la réserve de Mana (sous Canalisation) et les avertissements « il vous reste du Mana » ?</p>
+    <p class="context">L'orbe (rayon 70) est centré à 495 px à gauche du milieu, 80 px au-dessus du bas ; le sceau (rayon 60) est son symétrique, le compteur de tours 85 px au-dessus de lui.</p>
+  </div>
+  <p class="part">La légende de la réserve</p>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>Sous l'orbe. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(b)</span><span>Dans l'infobulle de l'orbe.</span></li>
+  </ul>
+  <p class="part">Les avertissements de Mana</p>
+  <ul class="options">
+    <li><span class="letter">(c)</span><span>Au-dessus du compteur de tours, centrés sur le sceau. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(d)</span><span>À côté du sceau.</span></li>
+  </ul>
+  <div class="case">
+    <h3>Cas réaliste : « +1 au prochain tour », « Mana restant »</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p4_legende_a_reel.png" width="340" height="280" alt="La légende cyan sous les cristaux, à cheval sur le bord de l'orbe."></div><figcaption><b>(a)</b> sous l'orbe.</figcaption></figure>
+      <figure><div class="frame"><img src="p4_legende_b_reel.png" width="340" height="280" alt="Une infobulle au-dessus de l'orbe."></div><figcaption><b>(b)</b> dans l'infobulle, au survol.</figcaption></figure>
+      <figure><div class="frame"><img src="p4_avert_c_reel.png" width="560" height="320" alt="La bulle d'avertissement au-dessus du compteur."></div><figcaption><b>(c)</b> au-dessus du compteur.</figcaption></figure>
+      <figure><div class="frame"><img src="p4_avert_d_reel.png" width="560" height="320" alt="La bulle d'avertissement à droite du sceau."></div><figcaption><b>(d)</b> à côté du sceau, vers le coin.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Pire cas : la réserve plafonnée, la réserve pleine</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p4_legende_a_pire.png" width="340" height="280" alt="La légende longue déborde largement de l'orbe."></div><figcaption><b>(a)</b> « +2 au prochain tour (plafond) » : 200 px pour un orbe de 140.</figcaption></figure>
+      <figure><div class="frame"><img src="p4_legende_b_pire.png" width="340" height="280" alt="L'infobulle longue au-dessus de l'orbe."></div><figcaption><b>(b)</b> dans l'infobulle.</figcaption></figure>
+      <figure><div class="frame"><img src="p4_avert_c_pire.png" width="560" height="320" alt="La bulle de réserve pleine au-dessus du compteur."></div><figcaption><b>(c)</b> « Réserve pleine : 3 Mana. Terminer le tour ? ».</figcaption></figure>
+      <figure><div class="frame"><img src="p4_avert_d_pire.png" width="560" height="320" alt="La même bulle à droite du sceau."></div><figcaption><b>(d)</b> à côté du sceau.</figcaption></figure>
+    </div>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (a) et (c)</span>
+    <p>La légende se voit sans survol, sous le Mana qu'elle concerne ; l'avertissement reste au-dessus du sceau qu'on vient de toucher, et à l'écart de la main remontée.</p></div>
+  <p class="assume"><b>À regarder.</b> L'orbe finit à 10 px du bas de l'écran : « sous l'orbe » ne tient pas, la légende passe à cheval sur son bord, et sa forme longue déborde de 30 px de chaque côté. La spec ne donne ni sa taille ni sa place exacte : j'ai pris 14 px, centrée 62 px sous le centre de l'orbe. À droite du sceau pour (d) est mon choix : à gauche, la bulle tomberait sur la main remontée.</p>
+</section>
+
+<!-- P5 ================================================================================================ -->
+<section class="q" id="p5">
+  <div class="qhead">
+    <span class="qnum">P5</span>
+    <h2>Le titre de la fiche du héros</h2>
+    <p class="ask">Qu'écrit le haut de la fiche du héros, sous son nom de classe ?</p>
+    <p class="context">La maquette écrit « Acte 1 · Niveau 3 », que B113 ne liste pas. Le nom vient de la donnée de la classe (« Le Paladin »). La fiche fait 380 de large ; le reste de son contenu est fixé.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>Le nom de la classe seul.</span></li>
+    <li><span class="letter">(b)</span><span>Le nom, puis l'acte et le niveau de la carte, comme la maquette.</span></li>
+    <li><span class="letter">(c)</span><span>Le nom, puis le niveau du héros (« Niv. 2 »), comme la fiche d'un ennemi. <span class="pill">recommandée</span></span></li>
+  </ul>
+  <figure class="wide">
+    <div class="frame"><img src="p5_fiche_ouverte.png" width="1920" height="1080" alt="La fiche du héros ouverte : le voile, le Paladin agrandi deux fois, cerné d'ambre, et le panneau à sa droite."></div>
+    <figcaption><b>La fiche ouverte, en 1080p</b> (réduit), avec (c) : le voile, le héros ×2 sur place (660 px), ses ornements passés dans le panneau, les médaillons nets au-dessus du voile.</figcaption>
+  </figure>
+  <div class="case">
+    <h3>Cas réaliste : le Paladin, niveau 2, acte 1</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p5_titre_a_reel.png" width="420" height="422" alt="Fiche titrée Le Paladin seul."></div><figcaption><b>(a)</b> le nom seul.</figcaption></figure>
+      <figure><div class="frame"><img src="p5_titre_b_reel.png" width="420" height="446" alt="Fiche titrée Le Paladin, Acte 1 · Niveau 3."></div><figcaption><b>(b)</b> l'acte et le niveau de la carte.</figcaption></figure>
+      <figure><div class="frame"><img src="p5_titre_c_reel.png" width="420" height="446" alt="Fiche titrée Le Paladin, Niv. 2."></div><figcaption><b>(c)</b> le niveau du héros.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Pire cas : le Berserker, niveau 12, acte 3, quatre effets</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p5_titre_a_pire.png" width="420" height="452" alt="Fiche titrée Le Berserker seul."></div><figcaption><b>(a)</b></figcaption></figure>
+      <figure><div class="frame"><img src="p5_titre_b_pire.png" width="420" height="476" alt="Fiche titrée Le Berserker, Acte 3 · Niveau 14."></div><figcaption><b>(b)</b></figcaption></figure>
+      <figure><div class="frame"><img src="p5_titre_c_pire.png" width="420" height="476" alt="Fiche titrée Le Berserker, Niv. 12."></div><figcaption><b>(c)</b></figcaption></figure>
+    </div>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (c)</span>
+    <p>La même forme que la fiche d'un ennemi, et une information sur le héros ; l'acte et le niveau de la carte sont déjà écrits en haut à gauche de l'écran.</p></div>
+</section>
+
+<!-- P6 ================================================================================================ -->
+<section class="q" id="p6">
+  <div class="qhead">
+    <span class="qnum">P6</span>
+    <h2>Le tutoriel</h2>
+    <p class="ask">Cinq étapes du tutoriel décrivent l'ancien écran : quels textes les remplacent, et sous quelle forme dessine-t-on ses quatre visuels ?</p>
+    <p class="context">Chaque passage ci-dessous remplace celui qu'il cite dans <code>tutorial_data.dart</code>, le reste de l'étape inchangé. Les textes sont ceux de la spec, §8.</p>
+  </div>
+  <p class="part">Les textes</p>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>Les textes de la spec, en français et en anglais ; la fiche en une seule phrase (B37). <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(b)</span><span>D'autres formulations, à proposer.</span></li>
+  </ul>
+  <p class="part">Les visuels</p>
+  <ul class="options">
+    <li><span class="letter">(c)</span><span>Des schémas de la scène neuve, plus le schéma des languettes du héros. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(d)</span><span>Des captures du jeu.</span></li>
+  </ul>
+  <div class="texts">
+    <div class="step">
+      <h3>Le deck de départ</h3>
+      <p class="where">Étape <code>starterDeck</code> : la barre de signatures « à gauche de l'écran ».</p>
+      <div class="bil">
+        <div><span class="lang">FR</span><p>Votre classe apporte en plus ses deux <b>signatures</b>, qui ne sont pas des cartes : jamais piochées, elles ne fusionnent pas. En combat, elles vous attendent en médaillons de part et d'autre de votre Héros, dès le premier tour ; jouer une signature coûte du Mana, puis elle se recharge quelques tours avant de revenir.</p></div>
+        <div><span class="lang">EN</span><p>Your class also brings its two <b>signatures</b>, which are not cards: never drawn, they never merge. In combat they wait as medallions on either side of your Hero, from the first turn; playing a signature costs Mana, then it recharges for a few turns before it comes back.</p></div>
+      </div>
+    </div>
+    <div class="step">
+      <h3>La vue d'ensemble du combat</h3>
+      <p class="where">Étape <code>combatOverview</code>, tout le corps. Illustration 1.</p>
+      <div class="bil">
+        <div><span class="lang">FR</span><p>Les ennemis se tiennent en arc au-dessus de votre Héros, sur le décor. Chacun porte au-dessus de sa tête son intention, la marque de son tier, sa barre de PV et ses statuts. En bas : votre main, qui se range et remonte quand vous la survolez ou touchez une carte ; à gauche l'orbe du Mana, à droite le sceau de Fin de Tour et le numéro du tour ; vos signatures de part et d'autre du Héros ; la Pioche et la Défausse dans les coins ; en haut à droite, le Deck, la Pause et le son.</p></div>
+        <div><span class="lang">EN</span><p>The enemies stand in an arc above your Hero, on the backdrop. Above its head, each carries its intent, the mark of its tier, its HP bar and its statuses. At the bottom: your hand, tucked away, which rises when you hover it or touch a card; on the left the Mana orb, on the right the End Turn seal and the turn number; your signatures on either side of your Hero; the Draw and Discard piles in the corners; top right, the Deck, Pause and sound.</p></div>
+      </div>
+      <figure><div class="frame"><img src="p6_illustration_1.png" width="720" height="405" alt="Schéma de la scène : trois silhouettes d'ennemis en arc, le héros, les médaillons, la main rangée, l'orbe et le sceau."></div>
+        <figcaption><b>Illustration 1, en schéma (c)</b> : l'arc, le héros, la main, l'orbe, le sceau, à 3/8 de 1080p.</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>Les cartes et le Mana</h3>
+      <p class="where">Étape <code>cards</code> : la carte qui « se relève », le survol qui « ne fait qu'agrandir ».</p>
+      <div class="bil">
+        <div><span class="lang">FR</span><p>• <b>Description complète</b> : votre main se range au bas de l'écran ; survolez-la ou touchez une carte, elle remonte. <b>Appuyez</b> alors sur la carte : elle se relève, son panneau de description s'ouvre à côté de votre Héros et les cibles valides s'illuminent. Le survol ne fait que la sortir de la main.</p></div>
+        <div><span class="lang">EN</span><p>• <b>Full description</b>: your hand rests at the bottom of the screen; hover it or touch a card and it rises. Then <b>tap</b> the card: it rises, its description panel opens beside your Hero, and every valid target lights up. Hovering only lifts it out of the hand.</p></div>
+      </div>
+    </div>
+    <div class="step">
+      <h3>Jouer des cartes et finir le tour</h3>
+      <p class="where">Étape <code>playCard</code> : « votre carte Héros au centre ». Illustration 2.</p>
+      <div class="bil">
+        <div><span class="lang">FR</span><p>« un ennemi pour les attaques, votre Héros pour les cartes qui vous visent »</p><p>Le message du mini-combat : « Glissez la carte sur votre Héros, ou touchez-le ! »</p></div>
+        <div><span class="lang">EN</span><p>"an enemy for attacks, your Hero for cards that affect you"</p><p>The mini-combat message: "Drag the card onto your Hero, or tap your Hero!"</p></div>
+      </div>
+      <figure><div class="frame"><img src="p6_illustration_2.png" width="720" height="405" alt="Le héros en silhouette cernée de cyan, une carte Défense glissée vers lui, le message au-dessus."></div>
+        <figcaption><b>Illustration 2, en schéma (c)</b> : le héros en silhouette sur le sol de la scène, au lieu de la carte libellée « HÉROS ».</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>Les intentions ennemies</h3>
+      <p class="where">Étape <code>enemies</code> : le panneau en bas à droite, son sablier, sa dernière phrase. Illustration 3.</p>
+      <div class="bil">
+        <div><span class="lang">FR</span><p>Les ennemis annoncent leur action avant que vous ne jouiez : leur intention s'affiche au-dessus de leur barre de PV.</p><p>Tant qu'un ennemi n'a pas encore d'intention, une pastille au sablier, <b>En attente...</b>, s'affiche à sa place.</p><p><b>Touchez un ennemi</b>, ou votre Héros, pour ouvrir sa fiche : il s'agrandit sur place, et la fiche donne ses PV, son Armure, sa Puissance, ses bonus, ses altérations et, pour un ennemi, son intention.</p></div>
+        <div><span class="lang">EN</span><p>Enemies announce what they will do before you play: their intent shows above their HP bar.</p><p>Until an enemy has an intent, an hourglass pip, <b>Waiting...</b>, shows in its place.</p><p><b>Tap an enemy</b>, or your Hero, to open its sheet: it grows where it stands, and the sheet gives its HP, Armor, Might, buffs, debuffs and, for an enemy, its intent.</p></div>
+      </div>
+      <figure><div class="frame"><img src="p6_illustration_3.png" width="720" height="405" alt="Un gobelin schématique portant deux pastilles, sa marque et sa barre ; à droite la légende des sept pastilles."></div>
+        <figcaption><b>Illustration 3, en schéma (c)</b> : les pastilles au-dessus d'un ennemi schématique au lieu du panneau ; la légende garde les genres d'intention.</figcaption></figure>
+    </div>
+    <div class="step">
+      <h3>Les éléments</h3>
+      <p class="where">L'étape montre les effets du héros par l'ancien panneau ; elle montre ses languettes à la place.</p>
+      <figure><div class="frame"><img src="p6_illustration_4.png" width="720" height="405" alt="Le héros en silhouette, deux languettes de bonus à gauche, deux d'altérations à droite."></div>
+        <figcaption><b>Le schéma des languettes (c)</b>, le quatrième visuel, aux mesures de la maquette (36 × 46).</figcaption></figure>
+    </div>
+  </div>
+  <div class="grid">
+    <figure><div class="frame"><img src="vue_provisoire.png" width="1920" height="1080" style="width:720px" alt="Capture de la scène en 1080p, réduite."></div>
+      <figcaption><b>(d) une capture</b>, pour comparer : la même scène, réduite à 720 de large comme l'illustration 1.</figcaption></figure>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (a) et (c)</span>
+    <p>Les textes disent l'écran neuf en peu de mots et dans les deux langues. Un schéma ne vieillit pas à chaque retouche du décor ou d'un sprite, et se lit à la taille d'une illustration.</p></div>
+  <p class="assume"><b>Mesures supposées.</b> La spec ne donne pas la taille des illustrations : je les ai croquées à 720 × 405. Ce sont des croquis de principe, pas les visuels finaux.</p>
+</section>
+
+<!-- P7 ================================================================================================ -->
+<section class="q" id="p7">
+  <div class="qhead">
+    <span class="qnum">P7</span>
+    <h2>Un écran plus large que 16:9</h2>
+    <p class="ask">Sur un écran plus large que 16:9, d'abord la fenêtre maximisée d'un écran 1080p (1920 × 1009, le cas par défaut), où se pose le plateau ?</p>
+    <p class="context">Le décor couvre l'écran par sa largeur et se rogne de 35,5 px en haut et en bas. Le plateau, lui, se pose depuis le haut : sans décalage, les pieds ne tombent plus sur leur sol peint.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>L'arc posé depuis le haut, comme en 1080p : les pieds 36 px sous leur sol peint, tout reste ×1 et net. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(b)</span><span>Le plateau calé sur le rognage du décor, décalé de −35,5 px : les pieds sur leur sol peint, mais tout monte vers les icônes du haut ; un Orc au centre réduit le groupe à 0,990 et tout se lisse.</span></li>
+  </ul>
+  <div class="case">
+    <h3>Cas réaliste : 1920 × 1009, l'Orc au centre</h3>
+    <div class="grid">
+      <figure class="wide"><div class="frame"><img src="p7_a_1920x1009.png" width="1920" height="1009" alt="Le combat en 1920 par 1009, option a."></div><figcaption><b>(a)</b> en 1920 × 1009 (réduit) : ×1, net, l'Orc du centre avec 33 px de marge ; la main et le HUD à 0,934, l'ombre du héros 11 px au-dessus de la main rangée.</figcaption></figure>
+      <figure class="wide"><div class="frame"><img src="p7_b_1920x1009.png" width="1920" height="1009" alt="Le combat en 1920 par 1009, option b."></div><figcaption><b>(b)</b> en 1920 × 1009 (réduit) : le plateau monté de 35,5 px, les ennemis réduits à 0,990.</figcaption></figure>
+    </div>
+    <div class="grid">
+      <figure><div class="frame"><img src="p7_a_detail.png" width="600" height="629" alt="Recadrage : les pieds du héros et de l'Orc 36 px sous les repères du sol peint."></div><figcaption><b>(a) à 1:1</b> : en cyan le sol peint, en ambre les pieds ; 36 px d'écart, sur tout l'arc.</figcaption></figure>
+      <figure><div class="frame"><img src="p7_b_detail.png" width="600" height="629" alt="Recadrage : les pieds sur les repères du sol peint."></div><figcaption><b>(b) à 1:1</b> : les pieds sur le sol peint ; l'ombre du héros 46 px au-dessus de la main.</figcaption></figure>
+      <figure><div class="frame"><img src="p7_a_zoom_orc.png" width="420" height="300" alt="Le visage de l'Orc agrandi trois fois, net."></div><figcaption><b>(a)</b> l'Orc, agrandi ×3 : net.</figcaption></figure>
+      <figure><div class="frame"><img src="p7_b_zoom_orc.png" width="420" height="300" alt="Le visage de l'Orc agrandi trois fois, lissé."></div><figcaption><b>(b)</b> l'Orc à 0,990, agrandi ×3 : lissé.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Pire cas : 2560 × 1080 (21:9)</h3>
+    <p class="note">Ici, (a) et (b) donnent la même image : le décor, agrandi ×4, se rogne de 180 px en haut et en bas, et aucun décalage ne pose l'arc entier sur un décor agrandi de 4/3 quand le plateau ne l'est pas. Les pieds du centre tombent 3 px sous leur sol peint, ceux des bords 53 au-dessus, le héros 133 au-dessus de sa place peinte.</p>
+    <figure class="wide"><div class="frame"><img src="p7_2560x1080.png" width="2560" height="1080" alt="Le combat en 2560 par 1080."></div><figcaption><b>(a) = (b)</b> en 2560 × 1080 (réduit).</figcaption></figure>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (a)</span>
+    <p>Le sol de l'arène est plat et libre sous les pieds et à la place du héros (B111) : aucun repère peint ne trahit 36 px. (b) lisse tout le plateau du cas par défaut dès qu'un Orc est au centre.</p></div>
+  <p class="assume"><b>Sur les repères.</b> Les traits cyan et ambre ne sont pas dans le jeu. Le « sol peint » y est la place des pieds en 1080p, que le décor déplace de 35,5 px dans la fenêtre maximisée.</p>
+</section>
+
+<!-- P8 ================================================================================================ -->
+<section class="q" id="p8">
+  <div class="qhead">
+    <span class="qnum">P8</span>
+    <h2>L'infobulle d'une carte</h2>
+    <p class="ask">Où se pose l'infobulle d'une carte focalisée, qui couvre aujourd'hui le torse du héros ?</p>
+    <p class="context">Elle fait 300 de large au plus et ne prend jamais l'appui (cela, c'est tranché). Aujourd'hui centrée, son bas à 270 du bas de l'écran, elle couvre en 1080p x 810 à 1110, y 680 à 810 : le héros, au moment même où une carte sur soi attend qu'on le touche.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>Sa place d'aujourd'hui.</span></li>
+    <li><span class="letter">(b)</span><span>Fixe, à gauche du héros, au-dessus de l'orbe.</span></li>
+    <li><span class="letter">(c)</span><span>À côté du héros, du côté opposé à la carte focalisée (à gauche pour celle du milieu), 16 px au-delà du médaillon, son haut à 720. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(d)</span><span>Au-dessus de la carte focalisée.</span></li>
+  </ul>
+  <div class="case">
+    <h3>Cas réaliste : Défense, la carte du milieu, une carte sur soi</h3>
+    <p class="note">Le héros est cerné de cyan : il attend qu'on le touche.</p>
+    <div class="grid">
+      <figure><div class="frame"><img src="p8_a_reel.png" width="1280" height="600" alt="L'infobulle couvre le torse du héros."></div><figcaption><b>(a)</b> sur le torse du héros.</figcaption></figure>
+      <figure><div class="frame"><img src="p8_b_reel.png" width="1280" height="600" alt="L'infobulle au-dessus de l'orbe."></div><figcaption><b>(b)</b> au-dessus de l'orbe.</figcaption></figure>
+      <figure><div class="frame"><img src="p8_c_reel.png" width="1280" height="600" alt="L'infobulle à gauche du médaillon gauche."></div><figcaption><b>(c)</b> à gauche, au-delà du médaillon.</figcaption></figure>
+      <figure><div class="frame"><img src="p8_d_reel.png" width="1280" height="600" alt="L'infobulle au-dessus de la carte, sur la tête du héros."></div><figcaption><b>(d)</b> au-dessus de la carte : sur la tête du héros.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Pire cas : Percée, la carte de gauche d'une main de huit, une description longue</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p8_a_pire.png" width="1280" height="600" alt="L'infobulle longue sur le torse du héros."></div><figcaption><b>(a)</b></figcaption></figure>
+      <figure><div class="frame"><img src="p8_b_pire.png" width="1280" height="600" alt="L'infobulle longue au-dessus de l'orbe, sur la carte focalisée."></div><figcaption><b>(b)</b> elle tombe sur la carte focalisée elle-même.</figcaption></figure>
+      <figure><div class="frame"><img src="p8_c_pire.png" width="1280" height="600" alt="L'infobulle longue à droite du médaillon droit."></div><figcaption><b>(c)</b> à droite, du côté opposé.</figcaption></figure>
+      <figure><div class="frame"><img src="p8_d_pire.png" width="1280" height="600" alt="L'infobulle longue au-dessus de la carte de gauche."></div><figcaption><b>(d)</b> au-dessus de la carte, contre le médaillon gauche.</figcaption></figure>
+    </div>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (c)</span>
+    <p>Elle ne couvre ni le héros ni la carte, sous les pieds des ennemis des bords et au-dessus de l'orbe et du sceau ; elle change de côté avec la carte au lieu de lui tomber dessus.</p></div>
+  <p class="assume"><b>Mesures supposées.</b> (b) et (d) ne sont pas chiffrées par la spec : (b) centrée sur l'orbe, son bas 16 px au-dessus de lui ; (d) centrée sur la carte, son bas 8 px au-dessus d'elle. La description longue de Percée est inventée pour le pire cas.</p>
+</section>
+
+<!-- P9 ================================================================================================ -->
+<section class="q" id="p9">
+  <div class="qhead">
+    <span class="qnum">P9</span>
+    <h2>Le sceau inactif et sa confirmation</h2>
+    <p class="ask">Comment le sceau se montre-t-il quand on ne peut pas finir le tour, et comment confirme-t-on la fin du tour quand il reste du Mana ?</p>
+    <p class="context">Il est inactif pendant le tour ennemi et pendant l'animation d'une carte. Avec du Mana restant, le premier clic montre un avertissement ; une carte ou une signature payée le retire.</p>
+  </div>
+  <p class="part">Inactif</p>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>Estompé et désaturé, sans appui, comme le bouton d'aujourd'hui. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(b)</span><span>Caché.</span></li>
+    <li><span class="letter">(c)</span><span>Inchangé, mais sourd au clic.</span></li>
+  </ul>
+  <p class="part">La confirmation</p>
+  <ul class="options">
+    <li><span class="letter">(d)</span><span>L'avertissement seul ; le second clic confirme. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(e)</span><span>Le sceau change aussi : il pulse et écrit « Confirmer ? ».</span></li>
+    <li><span class="letter">(f)</span><span>Un second clic borné dans le temps.</span></li>
+  </ul>
+  <div class="case">
+    <h3>Inactif : le tour ennemi</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p9_inactif_a.png" width="460" height="320" alt="Le sceau estompé et gris."></div><figcaption><b>(a)</b> estompé.</figcaption></figure>
+      <figure><div class="frame"><img src="p9_inactif_b.png" width="460" height="320" alt="Le compteur seul, sans sceau."></div><figcaption><b>(b)</b> caché ; le compteur reste.</figcaption></figure>
+      <figure><div class="frame"><img src="p9_inactif_c.png" width="460" height="320" alt="Le sceau inchangé."></div><figcaption><b>(c)</b> inchangé.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Confirmation, cas réaliste : « Mana restant »</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p9_confirm_d_reel.png" width="460" height="320" alt="L'avertissement au-dessus du compteur, le sceau inchangé."></div><figcaption><b>(d)</b></figcaption></figure>
+      <figure><div class="frame"><img src="p9_confirm_e_reel.png" width="460" height="320" alt="Le sceau ambré, lumineux, qui écrit Confirmer ?"></div><figcaption><b>(e)</b></figcaption></figure>
+      <figure><div class="frame"><img src="p9_confirm_f_reel.png" width="460" height="320" alt="Un anneau ambre autour du sceau qui se vide."></div><figcaption><b>(f)</b> l'anneau dit le temps qui reste.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Confirmation, pire cas : « Réserve pleine : 3 Mana »</h3>
+    <div class="grid">
+      <figure><div class="frame"><img src="p9_confirm_d_pire.png" width="460" height="320" alt="L'avertissement long, le sceau inchangé."></div><figcaption><b>(d)</b></figcaption></figure>
+      <figure><div class="frame"><img src="p9_confirm_e_pire.png" width="460" height="320" alt="L'avertissement long et le sceau Confirmer ?"></div><figcaption><b>(e)</b></figcaption></figure>
+      <figure><div class="frame"><img src="p9_confirm_f_pire.png" width="460" height="320" alt="L'avertissement long et l'anneau."></div><figcaption><b>(f)</b></figcaption></figure>
+    </div>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (a) et (d)</span>
+    <p>Ce que le jeu fait aujourd'hui, que le joueur connaît : le sceau dit qu'il dort sans disparaître, et la confirmation reste une phrase lisible, sans minuterie.</p></div>
+  <p class="assume"><b>Mesures supposées.</b> L'aspect de (e) (le sceau ambré qui luit) et la durée de (f) (l'anneau ici aux trois cinquièmes) ne sont pas dans la spec.</p>
+</section>
+
+<!-- P10 =============================================================================================== -->
+<section class="q" id="p10">
+  <div class="qhead">
+    <span class="qnum">P10</span>
+    <h2>L'ordre des effets cumulés</h2>
+    <p class="ask">Quand plusieurs effets s'allument sur une même silhouette, lequel passe au-dessus des autres ?</p>
+    <p class="context">Le contour fait 2 px (cyan pour une cible possible, ambre avec un halo pour la cible choisie ou la fiche ouverte) ; la Foudre chargée allume un halo jaune ; le gel pose un voile bleu sur la créature. Les halos se dessinent sous la créature.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">(a)</span><span>L'ordre d'A26 : du dessous au dessus, le halo jaune, le halo ambre, le contour, l'éclat, l'ombre, la créature, puis le voile de gel. <span class="pill">recommandée</span></span></li>
+    <li><span class="letter">(b)</span><span>L'ordre d'aujourd'hui : le contour sous le halo jaune, le jaune au-dessus de l'ambre.</span></li>
+    <li><span class="letter">(c)</span><span>Le dernier allumé au-dessus des autres.</span></li>
+  </ul>
+  <div class="case">
+    <h3>Cas réaliste : le Gobelin chargé de Foudre, cible possible d'une attaque</h3>
+    <p class="note">Ici (c) donne (a) : la charge était là avant qu'on prenne la carte, le contour s'allume en dernier.</p>
+    <div class="grid">
+      <figure><div class="frame"><img src="p10_reel_a.png" width="270" height="445" alt="Le Gobelin, contour cyan net."></div><figcaption><b>(a)</b> à 1:1.</figcaption></figure>
+      <figure><div class="frame"><img src="p10_reel_a_zoom.png" width="540" height="420" alt="Agrandissement : le contour cyan net, le halo jaune dessous."></div><figcaption><b>(a)</b> ×3 : le cyan reste pur.</figcaption></figure>
+      <figure><div class="frame"><img src="p10_reel_b.png" width="270" height="445" alt="Le Gobelin, contour cyan verdi par le halo jaune."></div><figcaption><b>(b)</b> à 1:1.</figcaption></figure>
+      <figure><div class="frame"><img src="p10_reel_b_zoom.png" width="540" height="420" alt="Agrandissement : le halo jaune teinte le contour cyan."></div><figcaption><b>(b)</b> ×3 : le jaune verdit le cyan.</figcaption></figure>
+    </div>
+  </div>
+  <div class="case">
+    <h3>Pire cas : l'Orc chargé, gelé, choisi comme cible</h3>
+    <p class="note">Ici (c) donne (b) si la charge vient de la carte qui le frappe : le jaune s'allume en dernier.</p>
+    <div class="grid">
+      <figure><div class="frame"><img src="p10_pire_a.png" width="352" height="481" alt="L'Orc bleui par le gel, contour ambre net."></div><figcaption><b>(a)</b> à 1:1.</figcaption></figure>
+      <figure><div class="frame"><img src="p10_pire_a_zoom.png" width="540" height="420" alt="Agrandissement : le contour ambre net."></div><figcaption><b>(a)</b> ×3.</figcaption></figure>
+      <figure><div class="frame"><img src="p10_pire_b.png" width="352" height="481" alt="L'Orc, contour ambre jauni."></div><figcaption><b>(b)</b> à 1:1.</figcaption></figure>
+      <figure><div class="frame"><img src="p10_pire_b_zoom.png" width="540" height="420" alt="Agrandissement : le contour ambre jauni par le halo."></div><figcaption><b>(b)</b> ×3 : l'ambre tire vers le jaune.</figcaption></figure>
+    </div>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : (a)</span>
+    <p>L'ambre, l'état que le joueur vient de choisir, passe sur le jaune, et le contour de ciblage reste lisible sur les deux halos. (c) ferait changer l'image selon l'ordre des événements.</p></div>
+  <p class="assume"><b>À savoir.</b> L'écart entre (a) et (b) est fin à 1:1 : il se voit surtout sur la couleur du contour. Le halo jaune est montré à son plus fort ; dans le jeu il pulse.</p>
+</section>
+
+<!-- Synthèse ========================================================================================== -->
+<section class="q" id="synthese">
+  <div class="qhead">
+    <span class="qnum">Synthèse</span>
+    <h2>Les dix questions en une table</h2>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Question</th><th>Ce qu'elle tranche</th><th>Options</th><th>Recommandée, appliquée à titre provisoire</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>Les languettes du héros au-delà de trois</td><td>(a) toutes · (b) trois puis « +N » · (c) resserrées</td><td><b>(b)</b></td></tr>
+        <tr><td>P2</td><td>Ce qui range la main ; le premier toucher</td><td>(a) tant qu'une carte la retient · (b) un délai ; (c) le toucher remonte seulement · (d) il remonte et focalise</td><td><b>(a) et (c)</b> ; rangée au tour ennemi et sous une fiche</td></tr>
+        <tr><td>P3</td><td>L'icône et le détail d'un médaillon</td><td>(a) premier effet · (b) type · (c) émoji ; (d) tuile déployée · (e) infobulle · (f) rien</td><td><b>(a) et (d)</b>, les états d'aujourd'hui, l'alternance au-delà de deux</td></tr>
+        <tr><td>P4</td><td>La légende de la réserve ; les avertissements</td><td>(a) sous l'orbe · (b) infobulle ; (c) au-dessus du compteur · (d) à côté du sceau</td><td><b>(a) et (c)</b></td></tr>
+        <tr><td>P5</td><td>Le titre de la fiche du héros</td><td>(a) le nom seul · (b) acte et niveau · (c) classe et niveau du héros</td><td><b>(c)</b></td></tr>
+        <tr><td>P6</td><td>Les textes et visuels du tutoriel</td><td>(a) textes de la spec · (b) autres ; (c) schémas · (d) captures</td><td><b>(a) et (c)</b></td></tr>
+        <tr><td>P7</td><td>Le plateau sur un écran plus large que 16:9</td><td>(a) l'arc par l'échelle · (b) calé sur le rognage du décor</td><td><b>(a)</b></td></tr>
+        <tr><td>P8</td><td>La place de l'infobulle d'une carte</td><td>(a) aujourd'hui · (b) fixe au-dessus de l'orbe · (c) côté opposé à la carte · (d) au-dessus de la carte</td><td><b>(c)</b></td></tr>
+        <tr><td>P9</td><td>Le sceau inactif ; la confirmation</td><td>(a) estompé · (b) caché · (c) sourd ; (d) avertissement seul · (e) le sceau change · (f) second clic borné</td><td><b>(a) et (d)</b>, ce que fait le jeu aujourd'hui</td></tr>
+        <tr><td>P10</td><td>L'ordre des effets cumulés</td><td>(a) l'ordre d'A26 · (b) celui d'aujourd'hui · (c) le dernier allumé</td><td><b>(a)</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Maquettes produites à partir des scripts de l'étude du plateau sans cadre (<code>docs/possible_upgrades/27-11-2026_plateau_sans_cadre/maquettes/</code>), recalés sur les mesures de la spec du 29/11/2026. Sprites, ombres, arène des pins et marques de tier lus dans les <code>.aseprite</code> de <code>art_src/</code> ; icônes d'intention et de signature en Material Icons, comme le jeu.</p>
+  <p>Les vérifications de la spec et le journal des tours : <code>docs/superpowers/specs/2026-11-29-p05-mise-en-scene-design-verifications.md</code>.</p>
+</footer>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById("fit-toggle");
+  var state = document.getElementById("fit-state");
+  function apply(fit) {
+    document.body.classList.toggle("fit", fit);
+    btn.setAttribute("aria-pressed", fit ? "true" : "false");
+    btn.textContent = fit ? "Afficher les recadrages à 1:1" : "Ajuster les images à la largeur";
+    state.textContent = fit
+      ? "Toutes les images sont ajustées à la largeur : les recadrages ne sont plus à l'échelle 1:1."
+      : "Les recadrages s'affichent à l'échelle 1:1 (un pixel de 1080p pour un pixel CSS) ; les vues d'ensemble sont réduites.";
+  }
+  var saved = false;
+  try { saved = localStorage.getItem("questions-p-fit") === "1"; } catch (e) { saved = false; }
+  if (!saved && window.matchMedia && window.matchMedia("(max-width: 760px)").matches) saved = true;
+  apply(saved);
+  btn.addEventListener("click", function () {
+    var fit = !document.body.classList.contains("fit");
+    apply(fit);
+    try { localStorage.setItem("questions-p-fit", fit ? "1" : "0"); } catch (e) { /* stockage indisponible */ }
+  });
+})();
+</script>
