@@ -368,7 +368,7 @@ zone vise aujourd'hui (W/2, 0,25·H) (`card_animator.dart:270-272`), désormais 
 (`crown.y − 40` = 570, §5.6), sous ses deux nombres (538) : il est gardé en connaissance de cause. Le point de lancer est
 le centre de la carte jouée, qui y vole avant de partir (`card_animator.dart:226-233`, `:280-287`, `:346-353`) : à la
 taille de la main, 233 px réf de haut en 1080p (196 × 1,35 × 0,88), plus que l'écart de 80 entre les pieds du centre (530) et
-la tête du héros (610), elle couvre l'un ou l'autre où qu'on la pose entre l'arc et le héros — à 570, la bande de 454 à
+la tête du héros (610), elle couvre les deux où qu'on la pose entre l'arc et le héros (sa demi-hauteur, 116, dépasse l'écart) — à 570, la bande de 454 à
 686 —, et aucun point n'y est libre. À 570, elle cache un instant la tête et la barre du héros et
 les pieds de l'ennemi du centre ; à 0,45·H, elle cachait le corps de l'ennemi visé.
 
@@ -376,7 +376,7 @@ les pieds de l'ennemi du centre ; à 0,45·H, elle cachait le corps de l'ennemi 
 
 Les dix questions de classe P que la spec laissait ouvertes sont tranchées par le propriétaire le 29/11, toutes selon la
 recommandation, sur les maquettes de la présentation : ce sont les décisions **B118 à B127** du cadrage (§1.11). Le texte
-de la spec, qui les appliquait, ne change pas ; seule sa source change.
+de la spec, qui les appliquait, ne change pas, hors la correction de V3-1 en §5.11, qui ne change pas l'option ; seule sa source change.
 
 | Question | Décision | Ce qu'elle fixe | Où |
 |:---|:---|:---|:---|
@@ -613,6 +613,11 @@ dit seulement que `s·dpr` est entier ; une réduction de l'arc lisse le groupe 
 relit à chaque `onGameResize` (comme `_refreshFiltering`, `enemy_card.dart:330-338`), à chaque placement de l'arc et à
 chaque fin d'agrandissement — une échelle ×2 nette reste nette, ×1,71 se lisse. Les ornements sont à `2·s` (A8) ; leurs textes et leurs formes se dessinent en vecteurs.
 Le décor garde `decorFitFor` (B88), le héros quitte `scaleFactor` (ADR-002), la main et le HUD le gardent (A15).
+
+**En 21:9** (2560 × 1080, `s` = 1), le décor couvre par sa largeur, agrandi de 4/3 et rogné de 180 px en haut et en bas,
+quand le plateau ne l'est pas (B124) : les pieds de l'ennemi du centre tombent 3 px réf sous leur sol peint, ceux des bords
+53 au-dessus, et le héros 133 au-dessus de sa place peinte. Aucun décalage vertical ne poserait l'arc entier sur ce décor
+agrandi.
 
 ### 5.2. Les métriques d'un sprite — `SpriteMetrics`
 
@@ -916,7 +921,13 @@ centre (B120) ; le coût dans un rond de 13 en haut à gauche ; le nom 14 px ré
 places `(silhouetteRect.left − 110, feet.y − 120)` et `(silhouetteRect.right + 110, feet.y − 120)` du héros
 (`:415-416`), la première signature à gauche — sur sa silhouette **au repos**, que sa fiche n'agrandit pas : les
 médaillons ne sautent pas quand elle s'ouvre. L'état (`signatureTileStateOf`, lu sur ce que Flame tient et sur les deux
-setters d'A29), l'icône et le rendu : B120. Un toucher appelle `onSignatureTap`, et `GameScreen` joue ou arme la
+setters d'A29), l'icône et le rendu : B120. **L'icône** est celle du premier effet de la signature, lue dans
+`EffectIconTable` (`effect_icon_table.dart:17`), la table des icônes des cartes. **Les états** sont les cinq de
+`signatureTileStateOf` (`signature_bar.dart:25-33`), rendus comme la tuile d'aujourd'hui : inactif estompé (opacité 0,45),
+en recharge voilé avec son compte de tours (`_turnsLeft`, `:551`), coût en rouge sans mana (`:409`, `:891`), armé au liseré
+pulsant de la couleur de la classe vers le blanc (`:597-608`), l'invite « Choisissez une cible » (`signatureChooseTarget`,
+`:123`) sous le médaillon armé. **Au-delà de deux signatures**, une de chaque côté en alternant, empilées de 100 px réf vers
+le haut. Un toucher appelle `onSignatureTap`, et `GameScreen` joue ou arme la
 signature comme aujourd'hui ; sans mana, le médaillon tremble et le son de mana insuffisant joue. La main remontée le
 couvre (A11).
 
@@ -1195,7 +1206,7 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-3bis`) les reprend :
 | M19 | Ouvre une fiche, regarde les médaillons, l'orbe, le sceau | Nets au-dessus du voile ; le reste estompé |
 | M20 | Glisse une carte et lâche-la bas, au niveau du héros | Elle revient en main sous la ligne de la main ; au-dessus, elle se joue |
 | M21 | Fenêtre restaurée (1264 × 681), maximisée (1920 × 1009), plein écran ; 1440p ou 2880 × 1800 si disponible | Le plateau et le HUD suivent ensemble ; **net en plein écran 1080p et dans la fenêtre maximisée** (×1, la main au repos sous les pieds du héros) ; lissé dans la fenêtre restaurée, en 1440p et sur 2880 × 1800 ; dans la fenêtre maximisée, les pieds 36 px réf sous leur sol peint (B124) ; le haut des pastilles de l'ennemi du centre sous le bas des icônes du haut |
-| M22 | Un écran 16:10, et si possible 21:9 | L'arc dans l'écran ; en 21:9, l'écart au sol peint (B124) |
+| M22 | Un écran 16:10, et si possible 21:9 | L'arc dans l'écran ; en 21:9 (2560 × 1080), les pieds du centre 3 px réf sous leur sol peint, ceux des bords 53 au-dessus, le héros 133 au-dessus de sa place peinte (B124, §5.1) |
 | M23 | Le tutoriel : le deck de départ, la vue d'ensemble, les cartes, jouer des cartes, les éléments, les intentions | Les cinq textes et les trois illustrations et le schéma des languettes de la scène neuve ; la fiche dite en une phrase (B123) |
 | M24 | Sur Windows, puis dans le navigateur (web) | Le contour de 2 px réf et les halos, ambre et jaune, suivent la silhouette, jamais un rectangle, au repos comme dans la fiche ; sous les pieds, l'ombre passe par-dessus l'anneau et les halos (A25) |
 | M25 | Ce qui ne doit pas changer | Ce que font les ennemis et les cartes ; les écrans hors combat ; la sélection de classe montre toujours l'illustration de la classe |

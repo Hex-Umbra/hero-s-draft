@@ -70,6 +70,18 @@ Appliquées à titre provisoire selon la recommandation du rédacteur, marquées
 
 | 3 | différentiel, un vérificateur neuf, sur `git diff 26da2f6c 5edf4719` | 0 | 1 | 0 | 4 | V2-1 à V2-9 tenus, mais la correction de V2-1 ouvre **V3-1** (moyen, T). Les quatre de rédaction (V3-2 à V3-5) corrigés au passage par l'orchestrateur. **Arrêt** (orchestration §3.3, point 4 ; §6) : après le troisième tour, un constat moyen de classe T en autonomie `strict`, et dix questions P ouvertes |
 
+| 4 | différentiel, un vérificateur neuf, sur `git diff 5edf4719 ce03a770`, accordé par la levée du 29/11 | 0 | 1 | 2 | 2 | V3-1 corrigé et recalculé (une, cinq, dix cartes : aucun point désigné hors de la zone qui retient la main, contre 798, 1734 et 608 avant) ; B118 à B127 reprises fidèlement ; les quatre corrections de l'orchestrateur justes. Reste **V4-1** (moyen, T). V4-2 à V4-5 corrigés au passage par le correcteur |
+
+### Tour 4 — les constats
+
+| N° | Où | Constat | Gravité | Classe | Suite |
+|:---|:---|:---|:---|:---|:---|
+| V4-1 | §12 (« La main »), Review Focus | Le point de test « à côté d'une main d'une carte… ou à x < 877 » est faux quand la carte est survolée : sa pose survolée va de x 860,2 à 1059,8 pour y de 752,3 à 1031,7 ; (870, 1000), (865, 950), (1050, 1000) retiennent la main avec la carte survolée. Un test écrit d'après ce texte serait rouge | moyen | T | Ouvert. Correction recommandée : retirer la clause « ou à x < 877 » et garder « sous y = 1068,4, hors des x 918 à 1002 », avec l'exemple (900, 1075) ; les points qui ne retiennent pas la main se testent avec la carte survolée, et « tout point désigné retient la main » pour chaque carte survolée possible, sur une, cinq et dix cartes |
+| V4-2 | §6.5 | L'empilement de 100 px réf, la source des états (`signature_bar.dart:597-605`) et `EffectIconTable`, perdus avec l'ancienne ligne P3 | mineur | T | Corrigé |
+| V4-3 | §5.1, M22 | Les chiffres du 21:9 (3, 53, 133 px réf), perdus avec l'ancienne ligne P7 | mineur | T | Corrigé |
+| V4-4 | §1.3 | « Le texte… ne change pas » : sauf la correction de V3-1 | rédaction | T | Corrigé |
+| V4-5 | A32 | La carte couvre les deux, pas « l'un ou l'autre » | rédaction | T | Corrigé |
+
 ### Tour 3 — les constats
 
 | N° | Où | Constat | Gravité | Classe | Suite |
