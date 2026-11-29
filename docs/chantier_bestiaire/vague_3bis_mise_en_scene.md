@@ -32,7 +32,7 @@
    Les détourages de maquette (`docs/possible_upgrades/27-11-2026_plateau_sans_cadre/maquettes/`) ne servent plus qu'au contrôle dans l'arc, jusqu'à leur arrivée.
 4. ✅ **Le décor de combat de forêt refait sur le gabarit de perspective** (B111, B112, B116) : l'horizon à y = 60 sur la grille du décor, le sol libre et plat dans la zone des pieds et à la place du héros. Le gabarit est un outil des plans de décor depuis le 28/11 (`art_src/tools/decor_gabarit.py`, [workflow des décors](../../art_src/docs/workflow_decor.md)). **Le décor du jeu est l'arène des pins** (B116), retenue par le propriétaire le 28/11 ([son brief](../../art_src/decors/forest/arene/forest_arene_brief.md), `forest_arene_pins_detail.aseprite`, graine 793668) ; son export dans `assets/data/locations/forest/combat.png` reste à faire, avec la vague. Le décor au sentier en S (`art_src/decors/forest/combat/`), retenu le même jour avant les arènes, n'entre pas dans le jeu ; l'automne et les champignons attendent les lieux. La forêt est le seul lieu du jeu (B74) ; le cimetière et le donjon, refaits eux aussi, ne sont pas un prérequis de la vague.
 5. ✅ **L'art réuni sur une branche que la vague peut lire** : `art/sprites-tier-1` a reçu `main` le 28/11 (le conflit attendu, dans `art_src/docs/workflow_creature.md`, résolu), puis a été fusionnée dans la branche de la vague le 28/11 et de nouveau le 29/11, avec le Squelette, l'Orc, le Paladin, la Mage puis le Berserker : le propriétaire a choisi la fusion. Chaque sprite livré ensuite sur la branche de l'art y arrive par une nouvelle fusion.
-6. ✅ **Les réponses du propriétaire** : toutes données, B94 à B117. Seule la copie de sauvegarde du LoRA reste à ranger (B98), sans retenir la vague.
+6. ✅ **Les réponses du propriétaire** : toutes données, B94 à B117, puis B118 à B127 sur la spec (§1.11). Seule la copie de sauvegarde du LoRA reste à ranger (B98), sans retenir la vague.
 
 ## Porte d'entrée
 
@@ -80,7 +80,7 @@ Lus dans le code et sur les maquettes, sans exécution : à revérifier.
 
 ## À arbitrer
 
-Les questions P ont leur réponse dans B94 à B117 et dans les maquettes. Sont de classe T, laissés à l'orchestrateur (étude, §8.4) : l'appui sur un masque élargi, l'ordre de dessin par profondeur, les sursauts et la mort depuis les pieds, les fonctions pures d'abord dans un premier plan sans effet visible, pas d'interrupteur. Une mesure que les maquettes ne donnent pas, et qui suit leur échelle, est de classe T. Une question P neuve s'écrit et se signale, sans se trancher.
+Les questions P ont leur réponse dans B94 à B127 et dans les maquettes. Sont de classe T, laissés à l'orchestrateur (étude, §8.4) : l'appui sur un masque élargi, l'ordre de dessin par profondeur, les sursauts et la mort depuis les pieds, les fonctions pures d'abord dans un premier plan sans effet visible, pas d'interrupteur. Une mesure que les maquettes ne donnent pas, et qui suit leur échelle, est de classe T. Une question P neuve s'écrit et se signale, sans se trancher.
 
 ## Ne pas absorber
 
