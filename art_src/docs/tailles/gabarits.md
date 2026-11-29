@@ -35,3 +35,4 @@ Les sprites livrés avant les index **gardent leurs mesures** (décision du prop
 | Orc (`orc/tier_3/`) | H7 | L6 | 290 × 272 | `humanoide_massif` |
 | Kobold (`kobold/tier_1/`) | H7 | L5 | 306 × 249 | — (ses ailes et sa lance le font dépasser `H7`) |
 | Paladin (`heros/paladin/`) | H8 | L5 | 330 × 230 | `heros` |
+| Mage (`heros/mage/`) | H8 | L5 | 330 × 221 | `heros` |
