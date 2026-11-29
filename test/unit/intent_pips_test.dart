@@ -4,7 +4,7 @@ import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/tutorial/widgets/tutorial_enemy_intents_widget.dart';
-import 'package:roguelike_card_game/ui/widgets/hud/intent_pips.dart';
+import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 
 import 'intent_fixtures.dart';
 

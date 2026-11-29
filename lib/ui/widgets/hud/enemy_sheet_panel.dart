@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../game/controllers/combat_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/game_data_service.dart';
-import 'enemy_intents_panel.dart';
 import 'enemy_sheet_view.dart';
+import 'intent_pip_chip.dart';
 
 /// Le cadre de la fiche d'un ennemi (spec P-05, §5.4), posé à côté de sa carte
 /// agrandie. Il lit l'ennemi dans l'état de combat à chaque construction, et

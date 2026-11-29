@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../game/systems/intent_texts.dart';
 import '../../models/data/card_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
 import '../../models/entity_stats.dart';
 import '../../ui/widgets/hud/enemy_intents_panel.dart';
-import '../../ui/widgets/hud/intent_pips.dart';
 import '../tutorial_engine.dart';
 
 /// Le libellé bilingue d'un palier d'attaque, dans l'ordre des paliers. Son

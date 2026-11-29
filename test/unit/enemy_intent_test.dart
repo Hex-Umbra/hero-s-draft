@@ -10,9 +10,8 @@ import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
-import 'package:roguelike_card_game/ui/widgets/hud/enemy_intents_panel.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
-import 'package:roguelike_card_game/ui/widgets/hud/intent_pips.dart';
+import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -371,9 +370,9 @@ void main() {
       IntentPips.visuals(kind);
       for (final l10n in locales) {
         IntentPips.of(intent, skipped: false, l10n: l10n);
-        EnemyIntentsPanel.compactValue(intent.lead);
-        EnemyIntentsPanel.label(l10n, intent);
-        EnemyIntentsPanel.explanation(l10n, intent: intent, enemyName: 'X');
+        IntentTexts.compactValue(intent.lead);
+        IntentTexts.label(l10n, intent);
+        IntentTexts.explanation(l10n, intent: intent, enemyName: 'X');
         EnemySheetView.of(
           EnemyInstance(
             data: data,

@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../../../game/systems/intent_texts.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
 import '../../../models/data/model_extensions.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
-import 'intent_pips.dart';
 
 /// Une ligne d'une section de la fiche : « {émoji} {titre} », suivi des tours
 /// restants, et sa ligne d'aide dessous (spec P-05, §4.4).

@@ -14,9 +14,8 @@ import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
-import 'package:roguelike_card_game/ui/widgets/hud/enemy_intents_panel.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
-import 'package:roguelike_card_game/ui/widgets/hud/intent_pips.dart';
+import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 
 /// Le filet de la phase ennemie (spec P-05, vague 3, §10) : la trace de deux
 /// cycles complets d'un ennemi, mesurée sur le code d'avant la bascule des
@@ -66,8 +65,8 @@ void main() {
         .map((p) => '${hex(p.icon.codePoint)}/${hex(p.color.toARGB32())}'
             '/${p.value}/${p.struck}/${p.waiting}')
         .join(';');
-    final label = EnemyIntentsPanel.label(l10n, intent);
-    final explanation = EnemyIntentsPanel.explanation(
+    final label = IntentTexts.label(l10n, intent);
+    final explanation = IntentTexts.explanation(
       l10n,
       intent: intent,
       enemyName: enemy.data.getName(locale),

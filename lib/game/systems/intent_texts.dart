@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../../models/enemy_intent.dart';
-import 'enemy_intents_panel.dart';
+import '../../l10n/app_localizations.dart';
+import '../../models/data/model_extensions.dart';
+import '../../models/enemy_intent.dart';
 
 /// Une pastille d'intention : son icône, sa couleur et sa valeur (spec P-05,
 /// §4.2).
@@ -55,7 +55,7 @@ abstract final class IntentPips {
     return IntentPip(
       icon: icon,
       color: skipped ? Colors.white38 : color,
-      value: EnemyIntentsPanel.compactValue(effect),
+      value: IntentTexts.compactValue(effect),
       struck: skipped,
       waiting: false,
     );
@@ -72,4 +72,45 @@ abstract final class IntentPips {
         IntentKind.defend => (Icons.shield, const Color(0xFF448AFF)),
         IntentKind.buff => (Icons.trending_up, const Color(0xFFE040FB)),
       };
+}
+
+/// Les trois textes d'une intention : la valeur de sa pastille, la phrase et le
+/// libellé de son infobulle.
+abstract final class IntentTexts {
+  /// La valeur affichée dans la pastille d'un effet : les dégâts nus d'un
+  /// `damage`, un gain signé pour tout autre effet.
+  static String compactValue(EnemyEffect effect) =>
+      effect.effect.type == 'damage'
+          ? '${effect.effect.value}'
+          : '+${effect.effect.value}';
+
+  /// La phrase de l'infobulle d'une intention, sous son libellé complet,
+  /// choisie sur le genre de son premier effet (B10). [skippedState] est le
+  /// nom de l'état rompu d'un ennemi qui ne fera rien ce tour : sa phrase
+  /// remplace l'explication de l'intention.
+  static String explanation(
+    AppLocalizations l10n, {
+    required EnemyIntent? intent,
+    required String enemyName,
+    String? skippedState,
+  }) {
+    if (intent == null) return l10n.intentWaitingExplanation(enemyName);
+    if (skippedState != null) return l10n.intentSkipped(skippedState);
+    final value = intent.lead.effect.value;
+    return switch (IntentKind.of(intent.lead)) {
+      IntentKind.quickAttack ||
+      IntentKind.attack ||
+      IntentKind.heavyAttack ||
+      IntentKind.devastatingAttack =>
+        l10n.intentAttackExplanation(enemyName, value),
+      IntentKind.defend => l10n.intentDefendExplanation(enemyName, value),
+      IntentKind.buff => l10n.intentBuffExplanation(enemyName, value),
+    };
+  }
+
+  /// Le libellé de l'infobulle : celui du premier effet, avec sa valeur.
+  static String label(AppLocalizations l10n, EnemyIntent? intent) =>
+      intent == null
+          ? l10n.waitingIntents
+          : IntentKind.of(intent.lead).label(l10n, intent.lead.effect.value);
 }
