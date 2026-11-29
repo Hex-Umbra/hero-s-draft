@@ -569,7 +569,7 @@ combat des héros, les marques et les images du lieu : **`classCard` n'y est plu
 | `EnemyIntentsPanel`, avec la reprise du tutoriel, son second lecteur (2.7, A16) ; `CombatSidePanels`, `CombatBottomHud`, `TurnControlPanel`, la bande de `SignatureBar` (`signatureBandPlacement`, `_RenderSignatureBand`) et `CombatTopBar.bandTop` (`combat_top_bar.dart:10`), que seule la bande lit (`signature_bar.dart:46`) | Flutter |
 | `StatusEffectsPanel`, avec la reprise du tutoriel (§8) | Flutter |
 | Dans `GameScreen` : `screenWidth`, `isMobile`, `textScaleFactor`, `baseHudHeight`, `hudHeight`, `hudWidth` (`game_screen.dart:559-564`), que seul `CombatBottomHud` lit (`:628-629`) | Flutter |
-| Dans `GameConstants` : `priorityEntityHovered`, `inspectionScale`, `handSideReserve`, `enemyHealthBarTop`, `enemyWindow*`, `enemyTemplate*`, `statusTab*`, `enemySlotTabWidth`, `enemyRow*`, `enemyFrameReferenceScale`, `enemyFrameReferenceHeight` (`game_constants.dart:15`, `:30`, `:46`, `:49`, `:59-101`) ; la tolérance et l'erreur de l'arrondi (`:102-103`) restent, pour `BoardUnit` (A23) | Constantes |
+| Dans `GameConstants` : `priorityEntityHovered`, `inspectionScale`, `handSideReserve`, `enemyHealthBarTop`, `enemyWindow*`, `enemyTemplate*`, `statusTab*`, `enemySlotTabWidth`, `enemyRow*`, `enemyFrameReferenceScale`, `enemyFrameReferenceHeight` (`game_constants.dart:15`, `:30`, `:46`, `:49`, `:59-101`) ; la tolérance et l'erreur de l'arrondi (`:102-103`), avec leur dernier lecteur, `boardScaleFor` : `board_unit.dart` en porte la seule copie dès la partie 1, `boardSnapTolerance` et `boardSnapEpsilon` (tranché par l'orchestrateur le 29/11, à la vérification du plan de la partie 1, filtre 5 : `game_constants.dart:1` importe Flame, qu'un calcul pur ne doit pas tirer) | Constantes |
 | Dans `HerosDraftGame` : `heroRowY` (`heros_draft_game.dart:86`), que seul le placement d'aujourd'hui lit (`:464`, `:471`) | Jeu |
 | Dans `EnemyCard` : `frame`, `windowBackground`, `_backgroundSprite`, `_frameSprite`, `_smoothCreature`, `_inspectionDrop`, `_droppedPosition`, l'appel à `inspectionShift` (`enemy_card.dart:104-130`, `:228-243`) ; dans `StateSyncSystem`, `_backgroundRandom` et le tirage (`state_sync_system.dart:27`, `:169-186`) ; dans `HeroCard`, `cardWidth`, `cardHeight`, `boardScaleRatio`, `borderInfo` | Composants |
 | Les clés ARB que le lot laisse sans lecteur : `drawPile`, `discardPile`, `sheetHp` (§7.6) ; `enemyIntentsTitle` (`enemy_intents_panel.dart:194`) ; les dix-sept de `StatusEffectsPanel` (`noStatusActive`, `playerEffects`, `statusArmorRegen`, `statusChargeCharged`, `statusChargeOpen`, `statusChargePoints`, `statusChargeWeakenNext`, `statusChargeWeakenNow`, `statusHpRegen`, `statusLifesteal`, `statusManaRegen`, `statusMight`, `statusMightRegen`, `statusPoison`, `statusTurns`, `statusVulnerable`, `statusWeakness`) ; les quatre du sous-titre des languettes (`tabTurns`, `tabChargeBonus`, `tabChargeWeakenNext`, `tabChargeWeakenNow`) | ARB, français et anglais |
@@ -669,7 +669,11 @@ règle est celle de `maquette_placement.py:45-78`, au traitement « réduire » 
    `k = (largeur de bande − 24·(n − 1)) / Σ(left + right)` : les silhouettes rétrécissent, les écarts non.
 4. **La hauteur** (A7). `k_v` = le plus petit, sur les entités, de `(y − g − stack) / height`, `g = 56·u/s` la garde du
    haut (A15 ; 56 en 1080p, 52,3 en 1920 × 1009) ; `k = min(1, k, k_v)`, et en mode côte à côte les places se recalculent
-   avec ce `k`.
+   avec ce `k`. **En côte à côte, jusqu'à stabilité** (tranché par l'orchestrateur le 29/11, à la vérification du plan de
+   la partie 1, filtre 1 : seule elle tient la garantie de §5.6) : les places recalculées se rapprochent du centre, donc
+   montent, et `k_v` relu sur elles peut descendre encore ; on répète `k = min(k, k_v(places(k)))` tant que `k` baisse de
+   plus de `1e-9`, en 20 passes au plus (la suite décroît et converge : 7 passes pour deux Orcs de 450 de part et d'autre
+   d'un Squelette, `k` = 0,7276). En mode arc, les places ne bougent pas avec `k` : une passe suffit.
 
 Une seule entité se pose au centre ; trois prennent les trois places du milieu (diapositive 55). Les rats de la vague 4 et
 la meute de la vague 5 se posent par leur largeur, sans règle propre (diapositive 56). **L'écran** reçoit les pieds par

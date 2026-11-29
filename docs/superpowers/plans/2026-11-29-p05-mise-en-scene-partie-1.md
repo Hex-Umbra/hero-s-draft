@@ -10,13 +10,13 @@
 
 **Spec :** `docs/superpowers/specs/2026-11-29-p05-mise-en-scene-design.md` — §13, « Partie 1 », tâches 1.1 à 1.4, et ce qu'elles mettent en œuvre : décisions §1.1 et arbitrages A1, A2, A5, A7, A8, A9, A14 à A16, A21 à A23, A27, A30, A31 (§1.2) ; §4.1, §4.2, §4.4 ; §5.1 à §5.3, §5.5 à §5.7, §5.10, §5.11 ; §6.2 et §6.5 (leurs mesures) ; §7.2 (ses places) ; §9 ; §11 ; §12 ; « Pour le Review Focus du plan » ; et ses vérifications, `docs/superpowers/specs/2026-11-29-p05-mise-en-scene-design-verifications.md` §3 et §4.4. **Ne rouvrir aucun de ces arbitrages.**
 
-Branche : `feat/v0.6.3-langage-des-intentions`, sans en créer, un commit par tâche. **Base de tests : 2124** (relevée par l'orchestrateur sur la branche). **Base de code : `82844357`**, la première partie de la vague ; `0ed68a34`, le commit où ce plan s'écrit, n'y ajoute que des documents (`git diff --stat 82844357 0ed68a34 -- lib test assets art_src tool pubspec.yaml` est vide, mesuré le 29/11). Toute référence `fichier:ligne` est lue le 29/11 sur `0ed68a34`. Total attendu à la fin : **2195**.
+Branche : `feat/v0.6.3-langage-des-intentions`, sans en créer, un commit par tâche. **Base de tests : 2124** (relevée par l'orchestrateur sur la branche). **Base de code : `82844357`**, la première partie de la vague ; `0ed68a34`, le commit où ce plan s'écrit, n'y ajoute que des documents (`git diff --stat 82844357 0ed68a34 -- lib test assets art_src tool pubspec.yaml` est vide, mesuré le 29/11). Toute référence `fichier:ligne` est lue le 29/11 sur `0ed68a34`. Total attendu à la fin : **2196**.
 
 **Ordre d'exécution : 1 → 2 → 3 → 4 → 5 → 6.** La Task 2 lit `handScaleFor`, `hudUnitFor` et `boardTopGuard` de la Task 1 ; la Task 5 lit les options d'export de la Task 4 ; la Task 3 est indépendante des autres.
 
 | Après la tâche | 1 | 2 | 3 | 4 | 5 | 6 |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| `flutter test` | 2140 | 2185 | 2185 | 2190 | 2195 | 2195 |
+| `flutter test` | 2140 | 2186 | 2186 | 2191 | 2196 | 2196 |
 | Tâche de la spec (§13) | 1.1 | 1.1 | 1.2 | 1.3 | 1.4 | — |
 
 ---
@@ -32,7 +32,7 @@ Recopiées du fichier d'orchestration (`docs/possible_upgrades/01-10-2026_orches
 - Après toute retouche d'un fichier ARB : `flutter gen-l10n`, et les trois `lib/l10n/app_localizations*.dart` régénérés entrent dans le commit. **Aucune n'est prévue dans cette partie** : `git diff 82844357 -- lib/l10n` reste vide.
 - Après une suppression ou un déplacement sous `assets/` : supprimer `build/unit_test_assets` avant de croire un `real_bundle_load_test` rouge — `flutter test` ne purge jamais ce dossier. Cette partie n'en supprime ni n'en déplace aucun ; elle en ajoute (Tasks 4 et 5).
 - Tout texte joueur d'un JSON porte `_fr` et `_en` (aucun n'est ajouté) ; un id est le nom de son fichier, en `snake_case` ; un dossier neuf sous `assets/` demande `dart run tool/sync_assets.dart` (un seul : `assets/data/tier_marks/`, Task 4).
-- Les trois couches de `CLAUDE.md` ne se mélangent pas : les calculs neufs n'importent ni Flame ni widget ; Flame et Flutter les liront en partie 2. **Pas de code sans lecteur, hors l'intervalle borné de la spec §13** : les symboles publics des Tasks 1 et 2 n'ont que leurs tests pour lecteurs jusqu'à la partie 2, et la Task 6 les liste pour la boucle de sa vérification finale. Pas de code mort, pas de bloc commenté.
+- Les trois couches de `CLAUDE.md` ne se mélangent pas : les calculs neufs n'importent ni Flame ni widget ; Flame et Flutter les liront en partie 2. **Une exception nommée, celle d'A16** : `lib/game/systems/intent_texts.dart` (Task 3) importe `package:flutter/material.dart` pour `IconData`, `Icons` et `Color`, comme `status_readout.dart:1` aujourd'hui, sans aucun arbre de widgets. **Pas de code sans lecteur, hors l'intervalle borné de la spec §13** : les symboles publics des Tasks 1 et 2 n'ont que leurs tests pour lecteurs jusqu'à la partie 2, et la Task 6 les liste pour la boucle de sa vérification finale. Pas de code mort, pas de bloc commenté.
 - **Aucun test d'écran neuf** (ADR-113, D77) : aucun `testWidgets(` ajouté ; les calculs, les données, les contrôleurs. Un test d'écran existant peut être retouché (Task 5, un ensemencement).
 - Commits en français, `type(portee): message`, sans accents ni apostrophes, terminés par la ligne `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Ne toucher ni à `assets/data/patch_notes.json`, ni au champ `version:` de `pubspec.yaml`, ni à `site/` : ils appartiennent à `patch-notes-writer`.
@@ -58,12 +58,13 @@ Classe T, tranchées par l'arbre du §5 du fichier d'orchestration ; la D5 et la
 - **D4 — Les mises en page des ornements s'appellent `EnemyStackLayout` et `HeroOrnamentLayout`** (*filtre 5*) : `EnemyCrest` est le nom du composant Flame de la spec §3. Elles rendent des rectangles en px réf, absolus, à partir de `crown`, `feet` et de la silhouette au repos, que la partie 2 portera à l'écran.
 - **D5 — Le « +N » des languettes du héros** (*filtre 1* : B118, « la règle des ennemis », tranchée sur la maquette P1 qui pose « la pastille sous la troisième languette, centrée sur la colonne », `docs/presentations/2026-11-29_vague_3bis_questions_p/index.html:175` ; *puis 8*) : la pastille des ennemis, 38 × 22, centrée sur la colonne, son haut à la quatrième place (`crown.y + 70 + 3·52`, 6 sous la troisième languette, l'écart de deux languettes).
 - **D6 — Le panneau des statuts cachés est centré sur les pieds** (*filtre 8*) : le texte de §5.7 (« les m icônes centrées dessus ») ; la maquette le décale de 2 px réf (`maquette_statuts.py:83`, de `cx − w/2 − 6` à `cx + w/2 + 10`).
-- **D7 — `placeOnArc` reçoit la garde `g`** (*filtre 5*) : l'étape 4 de §5.3 la lit, la signature de la spec ne la nomme pas. L'algorithme est **imposé ligne à ligne** par §5.3 (quatre étapes numérotées, la règle de `maquette_placement.py:45-78`) : il est écrit en entier à la Task 2, seul bloc de code de ce plan. Une silhouette de hauteur nulle n'entre pas dans `k_v` ; `k_v` se calcule une fois.
+- **D7 — `placeOnArc` reçoit la garde `g`** (*filtre 5*) : l'étape 4 de §5.3 la lit, la signature de la spec ne la nomme pas. L'algorithme est **imposé ligne à ligne** par §5.3 (quatre étapes numérotées, la règle de `maquette_placement.py:45-78`) : il est écrit en entier à la Task 2, seul bloc de code de ce plan. Une silhouette de hauteur nulle n'entre pas dans `k_v`. **En côte à côte, `k_v` se relit jusqu'à stabilité** (tranché par l'orchestrateur à la vérification du plan, *filtre 1* : seule l'itération tient la garantie de §5.6 ; spec §5.3, étape 4, amendée) : les places recalculées avec un `k` plus petit se rapprochent du centre, donc montent, et une entité hors du centre peut alors passer au-dessus de la garde — deux Orcs de 450 de part et d'autre d'un Squelette, une passe : `k` 0,7421, haut des pastilles à 49,8 < 56. On répète `k = min(k, k_v(places(k)))` tant que `k` baisse de plus de `1e-9`, **20 passes au plus** (`arcMaxHeightPasses`) ; la suite décroît et converge, en 7 passes sur ce cas (`k` 0,7276) et 5 avec des hauteurs de 780 (`k` 0,4132). En mode arc, les places ne dépendent pas de `k` : une passe.
 - **D8 — Les trois textes d'intention deviennent `IntentTexts`** (*filtre 5*), une classe statique de `intent_texts.dart`, à côté d'`IntentPip` et d'`IntentPips` ; leurs tests passent dans `intent_texts_test.dart`, et le groupe `intentsPanelMaxHeight` reste dans `enemy_intents_panel_texts_test.dart`, qui part avec le panneau (2.5).
 - **D9 — L'export** (*filtre 8*) : `--calques` prend un ou plusieurs noms (`nargs="+"`), vérifiés contre la liste de tous les calques (`--all-layers --list-layers`) — un nom inconnu refuse l'export, rien n'est écrit —, et passe chacun à Aseprite par `--layer` (qui exporte un calque masqué : essayé le 29/11 sur une copie de `tier_1.aseprite` au calque « Gemmes » masqué) ; `--rogner` est `--trim` d'Aseprite, avant le contrôle de `--taille`. L'image reste un PNG indexé (mode `P`), comme les cadres livrés : B95 ne convertit aucune couleur, et le jeu la décode en RGBA.
 - **D10 — `TierMarkCatalog` n'expose que `markFor` et `faults`** (*filtre 7*, spec §13 : la partie 1 n'ajoute que ce qu'un lecteur attend) ; la faute d'un ennemi sans marque est `tierMarkFaults`, sur le modèle de `tierFrameFaults` (`game_data_service.dart:242-255`). `imagesToPreload` ne lit pas les marques en partie 1.
 - **D11 — `HeroData` refuse par une `FormatException` qui nomme la clé** (*filtre 5*) : `combatSprite` ou `combatShadow` absent ou non chaîne ; deux chemins d'image égaux (A30). Le constructeur garde `''` par défaut (le Review Focus de la spec).
 - **D12 — Le test des sprites de combat livrés prouve que l'ombre n'est pas dans la créature** (*filtre 6*) : les rangées `H − 12` à `H − 1` du PNG de la créature sont transparentes et celles de l'ombre non (mesuré : ombre sur `H − 17` à `H − 9`, créature au plus `H − 13`).
+- **D13 — La tolérance et l'erreur de l'arrondi vivent dans `board_unit.dart`** (tranché par l'orchestrateur à la vérification du plan, *filtre 5* : `game_constants.dart:1` importe Flame, qu'un calcul pur ne doit pas tirer ; spec §4.5 amendée). `boardSnapTolerance` et `boardSnapEpsilon` en sont la seule source pour `BoardUnit` ; `enemyFrameSnapTolerance` et `enemyFrameSnapEpsilon` (`game_constants.dart:102-103`) restent à `boardScaleFor` jusqu'à leur retrait en partie 2, avec lui.
 
 ## Ce que la re-mesure ajoute à la spec
 
@@ -86,7 +87,7 @@ Re-mesuré le 29/11 sur `0ed68a34` :
 | `lib/game/systems/arc_layout.dart` *(neuf)* | 2 | `ArcEntity`, `ArcMode`, `ArcPlacement`, `placeOnArc`, `arcBandHalfWidth`, `depthRanks` |
 | `lib/game/systems/ornament_layout.dart` *(neuf)* | 2 | `EnemyStackLayout`, `HeroOrnamentLayout`, `statusIcons` |
 | `lib/game/systems/inspection_fit.dart` *(neuf)* | 2 | `inspectionFactor` |
-| `test/unit/{sprite_metrics,board_unit,arc_layout,ornament_layout,inspection_fit}_test.dart` *(neufs)* | 2 | +7, +10, +15, +8, +5 |
+| `test/unit/{sprite_metrics,board_unit,arc_layout,ornament_layout,inspection_fit}_test.dart` *(neufs)* | 2 | +7, +10, +16, +8, +5. Le test d'`EntityZone.contains`, que la spec §12 range dans `entity_hover_test.dart`, est dans `sprite_metrics_test` : le test va avec son calcul ; `entity_hover_test` le reprendra en partie 2 avec `pickHoveredEntity` |
 | `lib/ui/widgets/hud/intent_pips.dart` → `lib/game/systems/intent_texts.dart` | 3 | `IntentPip`, `IntentPips`, `IntentTexts` (`git mv`) |
 | `lib/ui/widgets/hud/intent_pip_chip.dart` *(neuf)*, `lib/game/systems/signature_state.dart` *(neuf)* | 3 | `IntentPipChip` ; `SignatureTileState`, `signatureTileStateOf` |
 | `lib/ui/widgets/hud/{enemy_intents_panel,enemy_sheet_panel,enemy_sheet_view,signature_bar}.dart`, `lib/tutorial/widgets/tutorial_enemy_intents_widget.dart` | 3 | Imports et noms rebranchés |
@@ -166,7 +167,7 @@ Re-mesuré le 29/11 sur `0ed68a34` :
   - `class SpriteMetrics { final int canvasWidth; final int canvasHeight; final Rect box; final int ground; final int feetX; final int top; final int left; final int right; final int height; final SpriteMask mask; final SpriteMask hitMask; factory SpriteMetrics.fromRgba(Uint8List bytes, int width, int height); }` — §5.2 : `box` le rectangle des pixels d'alpha non nul (`Rect.fromLTRB(xmin, ymin, xmax + 1, ymax + 1)`), `ground = height − 12`, `feetX = width ~/ 2`, `top = box.top`, `left = feetX − box.left`, `right = box.right − feetX`, `height = ground − top`, `hitMask = mask.dilated(4)`, calculé une fois. Image vide : `box` `Rect.zero`, `top = ground`, `height`, `left`, `right` nuls. `bytes.length == width·height·4` est `assert`é.
   - `class EntityZone { final SpriteMask mask; final Offset origin; final double scale; final List<Rect> rects; const EntityZone({required this.mask, required this.origin, required this.scale, this.rects = const []}); bool contains(Offset point); }` — vrai dans un rectangle, ou si `mask.at(⌊(p.dx − origin.dx)/scale⌋, ⌊(p.dy − origin.dy)/scale⌋)` (§5.2).
 - Produces — `board_unit.dart` (importe `dart:math`, `dart:ui`, `hand_geometry.dart`) :
-  - `const double boardSnapTolerance = 0.10`, `const double boardSnapEpsilon = 1e-9` (les valeurs de `enemyFrameSnapTolerance` et `enemyFrameSnapEpsilon`, `game_constants.dart:102-103`, que la partie 2 retire) ; `const double heroFeetRefY = 940` (B109) ; `const double heroShadowBelowFeet = 4`.
+  - `const double boardSnapTolerance = 0.10`, `const double boardSnapEpsilon = 1e-9` (les valeurs de `enemyFrameSnapTolerance` et `enemyFrameSnapEpsilon`, `game_constants.dart:102-103` ; leur seule source pour `BoardUnit`, D13 — `board_unit.dart` n'importe pas `game_constants.dart`) ; `const double heroFeetRefY = 940` (B109) ; `const double heroShadowBelowFeet = 4`.
   - `class BoardUnit { final double s; final bool crisp; const BoardUnit({required this.s, required this.crisp}); factory BoardUnit.of(Size screen, double devicePixelRatio); static bool crispAt(double physicalScale); Offset toScreen(Offset ref, {required double screenWidth, required double devicePixelRatio}); }` — §5.1 : `t = screen.height·dpr / 1080`, `n` l'entier le plus proche ; si `n ≥ 1`, `|t − n| ≤ 0,10·n + 1e-9` et `(940 + 4)·n/dpr ≤ screen.height − h/2` (`h = 196 × handScaleFor(screen.height) × 0,88 × 0,5`, la carte au repos), alors `s = n/dpr` et `crisp` vrai ; sinon `s = t/dpr`, `crisp` faux. `crispAt` : `|x − round(x)| ≤ 1e-9` et `round(x) ≥ 1`. `toScreen` : `(W/2 + (x − 960)·s, y·s)`, chaque coordonnée arrondie au pixel physique (`(v·dpr).roundToDouble() / dpr`, §5.3).
 - Produces — `arc_layout.dart` (importe `dart:math`, `dart:ui`) : les constantes, `ArcEntity`, `ArcMode`, `ArcPlacement`, `arcBandHalfWidth`, `placeOnArc` du bloc ci-dessous, et `List<int> depthRanks(List<double> feetY)` — le rang de chaque entité, 0 aux pieds les plus hauts (le plus petit `y`), les égalités dans l'ordre de la liste (A6).
 - Produces — `ornament_layout.dart` (importe `dart:ui`, `status_readout.dart`), en px réf absolus (D4) :
@@ -200,7 +201,7 @@ Re-mesuré le 29/11 sur `0ed68a34` :
     8. `le seuil de 10 % est compris` — 1920 × 1188 (t = 1,1) → `s` 1, `crisp` ; 1920 × 1189 → ≈ 1,10093, lissé.
     9. `crispAt : net si l echelle physique est entiere a 1e-9` — 1, 2, `1 + 1e-10` vrais ; 1,71, 0,912, 0,5 faux.
     10. `toScreen : depuis le haut, cale sur le pixel physique` — 1080p : (960, 530) → (960, 530) ; 1264 × 681 : (960, 530) → (632, 334) ; 1440 × 813 à dpr 2 : (1000, 530) → (750, 399).
-  - `arc_layout_test.dart` (15) — px réf ; étendues `ArcEntity(left:, right:, height:, stack:)` : Slime (77, 77, 136, 147), Gobelin (95, 95, 262, 147), Squelette (79, 79, 270, 147), Orc (136, 136, 290, 155) ; `bandHalfWidth` 770 et `guard` 56 sauf mention ; positions à `0,1` :
+  - `arc_layout_test.dart` (16) — px réf ; étendues `ArcEntity(left:, right:, height:, stack:)` : Slime (77, 77, 136, 147), Gobelin (95, 95, 262, 147), Squelette (79, 79, 270, 147), Orc (136, 136, 290, 155) ; `bandHalfWidth` 770 et `guard` 56 sauf mention ; positions à `0,1` :
     1. `une entite au centre` — Slime → pieds (960, 530), `k` 1, `ArcMode.arc`.
     2. `trois aux trois places du milieu` — trois Slimes → (557,3 ; 575,6), (960, 530), (1362,7 ; 575,6).
     3. `cinq Slimes a 32 degres` — x 276,9, 557,3, 960, 1362,7, 1643,1 ; y 698,5, 575,6, 530, 575,6, 698,5 ; idem cinq Squelettes (277 − 79 ≥ 190).
@@ -216,6 +217,7 @@ Re-mesuré le 29/11 sur `0ed68a34` :
     13. `une meute rat, alpha, rat sur l arc` — (39, 39, 60, 147), (60, 60, 120, 147), (39, 39, 60, 147) → les trois places du milieu, comme le test 2.
     14. `une silhouette vide compte d une largeur nulle, hors de la hauteur` — (0, 0, 0, 147) seule → (960, 530), `k` 1.
     15. `depthRanks : du plus haut au plus bas, les egalites dans l ordre de l arc` — `[575.6, 530, 575.6, 698.5, 698.5]` → `[1, 0, 2, 3, 4]` ; liste vide → vide.
+    16. `cote a cote, le haut des pastilles reste sous la garde, jusqu a stabilite` — (136, 136, 450, 155) ×2, (77, 77, 290, 147), (136, 136, 450, 155) ×2 → `sideBySide`, `k` ≈ 0,7276 à `1e-3`, x 559,1, 781,0, 960, 1139,0, 1360,9 ; pour chaque entité, `feet.dy − k·height − stack ≥ guard − 1e-6` (la deuxième et la quatrième à 56) ; de même avec des hauteurs de 780 : `k` ≈ 0,4132, chaque haut ≥ 56 − 1e-6.
   - `ornament_layout_test.dart` (8) — `crown` (0, 0) sauf mention :
     1. `la pile d un ennemi aux cinq tiers` — `markPixels` 12 × 12, 28 × 12, 32 × 16, 38 × 17, 44 × 18 → `stack` 147, 147, 155, 157, 159 ; `bar` `Rect.fromLTWH(-88, -86, 176, 26)` à chaque tier ; `mark.bottom == bar.top`, `mark.center.dx == 0`, `mark.height` 24, 24, 32, 34, 36 ; `pipsBottom == mark.top − 4` ; `statusRowY` −38, la ligne réservée sans statut.
     2. `les icones, le +N et le panneau des caches` — `iconCenters(3)` → (−46, −38), (0, −38), (46, −38) ; `morePill` `Rect.fromLTWH(72, -27, 38, 22)` ; `drawer(2)` `Rect.fromLTWH(-54, -2, 108, 46)` ; `drawerIconCenters(2)` → (−23, 20), (23, 20).
@@ -247,6 +249,11 @@ const double arcRadiusX = 760;
 const double arcRadiusY = 300;
 const double arcGap = 24;
 const double arcMaxHalfBand = 770;
+
+/// Les passes de la réduction par la hauteur en côte à côte (spec §5.3,
+/// étape 4) : la suite des k décroît et converge, en 7 passes au plus sur
+/// les cas mesurés.
+const int arcMaxHeightPasses = 20;
 
 /// Une entité à placer : ses étendues de part et d'autre des pieds et sa
 /// hauteur, en pixels d'art ; la hauteur de sa pile d'ornements, en px réf.
@@ -318,25 +325,37 @@ ArcPlacement placeOnArc(
   // 3. Côte à côte, réduits si le groupe ne tient pas dans la bande.
   final mode = feet == null ? ArcMode.sideBySide : ArcMode.arc;
   var k = 1.0;
-  if (feet == null) {
+  if (mode == ArcMode.sideBySide) {
     final widths = entities.fold<double>(0, (sum, e) => sum + e.left + e.right);
     final room = 2 * bandHalfWidth - arcGap * (n - 1);
     if (widths > room) k = room / widths;
-    feet = _sideBySide(entities, k);
   }
+  var placed = feet ?? _sideBySide(entities, k);
 
-  // 4. La hauteur : le haut des pastilles reste sous la garde du haut.
+  // 4. La hauteur : le haut des pastilles reste sous la garde du haut. Sur
+  // l'arc, les places ne dépendent pas de k : une passe. Côte à côte, les
+  // places recalculées montent vers le centre : on relit k_v sur elles
+  // jusqu'à stabilité, en arcMaxHeightPasses passes au plus.
+  for (var pass = 0; pass < arcMaxHeightPasses; pass++) {
+    final heightK = _heightFactor(entities, placed, guard);
+    if (heightK >= k - 1e-9) break;
+    k = heightK;
+    if (mode == ArcMode.arc) break;
+    placed = _sideBySide(entities, k);
+  }
+  return ArcPlacement(List.unmodifiable(placed), k, mode);
+}
+
+/// k_v : le plus petit, sur les entités de hauteur non nulle, de
+/// (y − garde − pile) / hauteur ; 1 au plus.
+double _heightFactor(List<ArcEntity> entities, List<Offset> feet, double guard) {
   var heightK = 1.0;
-  for (var i = 0; i < n; i++) {
+  for (var i = 0; i < entities.length; i++) {
     final entity = entities[i];
     if (entity.height <= 0) continue;
     heightK = min(heightK, (feet[i].dy - guard - entity.stack) / entity.height);
   }
-  if (heightK < k) {
-    k = heightK;
-    if (mode == ArcMode.sideBySide) feet = _sideBySide(entities, k);
-  }
-  return ArcPlacement(List.unmodifiable(feet), k, mode);
+  return heightK;
 }
 
 /// Les silhouettes à l'échelle [k], rangées à [arcGap] l'une de l'autre, le
@@ -360,7 +379,7 @@ List<Offset> _sideBySide(List<ArcEntity> entities, double k) {
 ```
 
   `depthRanks` s'ajoute au même fichier, à sa signature.
-- [ ] **Step 4 : vérifier.** Les cinq fichiers → `+45` ; `git grep -l -w -e SpriteMetrics -e EntityZone -e placeOnArc -e depthRanks -e BoardUnit -e statusIcons -e inspectionFactor -e EnemyStackLayout -e HeroOrnamentLayout -- lib` → seulement les cinq fichiers neufs ; `git status --short -- lib` → les cinq fichiers neufs, rien de modifié ; `dart analyze` → `No issues found!` ; `flutter test` → **2185** (2140 + 45).
+- [ ] **Step 4 : vérifier.** Les cinq fichiers → `+46` ; `git grep -l -w -e SpriteMetrics -e EntityZone -e placeOnArc -e depthRanks -e BoardUnit -e statusIcons -e inspectionFactor -e EnemyStackLayout -e HeroOrnamentLayout -- lib` → seulement les cinq fichiers neufs ; `git status --short -- lib` → les cinq fichiers neufs, rien de modifié ; `dart analyze` → `No issues found!` ; `flutter test` → **2186** (2140 + 46).
 - [ ] **Step 5 : commit.** `git add` des dix fichiers neufs, par chemin ; `feat(bestiaire): le plateau en calculs purs, metriques echelle arc pile et fiche`.
 
 ### Task 3: Les textes d'intention et l'état des signatures, dans la couche des calculs
@@ -370,7 +389,7 @@ Un déménagement, sans changement de comportement (A16, A11) : mêmes signature
 **Files :**
 - Move : `lib/ui/widgets/hud/intent_pips.dart` → `lib/game/systems/intent_texts.dart` (`git mv`)
 - Create : `lib/ui/widgets/hud/intent_pip_chip.dart` ; `lib/game/systems/signature_state.dart` ; `test/unit/intent_texts_test.dart` ; `test/unit/signature_state_test.dart`
-- Modify : `lib/ui/widgets/hud/enemy_intents_panel.dart` (`:7`, `:26-61` retirés, `:268-269`, `:298`, `:305`, `:340-386` retirés) ; `lib/ui/widgets/hud/enemy_sheet_panel.dart:6` ; `lib/ui/widgets/hud/enemy_sheet_view.dart:10` ; `lib/ui/widgets/hud/signature_bar.dart:23-38` (retirés, un import) ; `lib/tutorial/widgets/tutorial_enemy_intents_widget.dart:8`
+- Modify : `lib/ui/widgets/hud/enemy_intents_panel.dart` (`:4` retiré — l'import de `model_extensions.dart` n'a plus de lecteur une fois `label` parti, son seul usage étant `.label(` à `:61` — ; `:7` devient l'import d'`intent_texts.dart` et d'`intent_pip_chip.dart` ; `:26-61` retirés, `:268-269`, `:298`, `:305`, `:340-386` retirés) ; `lib/ui/widgets/hud/enemy_sheet_panel.dart:6` ; `lib/ui/widgets/hud/enemy_sheet_view.dart:10` ; `lib/ui/widgets/hud/signature_bar.dart:23-38` (retirés, un import) ; `lib/tutorial/widgets/tutorial_enemy_intents_widget.dart:8`
 - Modify (test) : `test/unit/enemy_intents_panel_texts_test.dart` (`:45-…` retirés, avec les imports qu'ils étaient seuls à lire) ; `test/widget/signature_bar_test.dart:5-29` (retiré) ; `test/unit/intent_pips_test.dart:7` ; `test/unit/enemy_intent_test.dart:13`, `:15`, `:371-376` ; `test/unit/enemy_phase_characterization_test.dart:17`, `:19`, `:69-70`
 
 **Interfaces :**
@@ -387,7 +406,7 @@ Un déménagement, sans changement de comportement (A16, A11) : mêmes signature
   - `flutter test test/unit/intent_texts_test.dart test/unit/signature_state_test.dart test/unit/intent_pips_test.dart test/unit/enemy_intent_test.dart test/unit/enemy_phase_characterization_test.dart test/unit/enemy_intents_panel_texts_test.dart test/unit/enemy_sheet_view_test.dart test/widget/signature_bar_test.dart test/tutorial` → vert ; le filet rend `+21`.
   - `git diff -U0 82844357 -- test/unit/enemy_phase_characterization_test.dart | grep '^[-+][^-+]'` → les deux imports et les deux noms qualifiés, rien d'autre ; `git diff 82844357 -- test/unit/enemy_phase_characterization_test.dart | grep -c _measured` → `0`.
   - `git grep -n -e "EnemyIntentsPanel\.\(compactValue\|explanation\|label\)" -e "hud/intent_pips.dart" -- lib test` → rien ; `git grep -n "class IntentPipChip" -- lib` → `lib/ui/widgets/hud/intent_pip_chip.dart` seul ; `git grep -n "SignatureTileState signatureTileStateOf" -- lib` → `lib/game/systems/signature_state.dart` seul.
-  - `dart analyze` → `No issues found!` ; `flutter test` → **2185** (compte inchangé : 6 et 1 tests déménagés).
+  - `dart analyze` → `No issues found!` ; `flutter test` → **2186** (compte inchangé : 6 et 1 tests déménagés).
 - [ ] **Step 4 : commit.** `git add` par chemin (le `git mv` compris) ; `refactor(bestiaire): les textes d intention et l etat des signatures dans les calculs`.
 
 ### Task 4: L'export et les marques de tier
@@ -417,10 +436,10 @@ Un déménagement, sans changement de comportement (A16, A11) : mêmes signature
 - [ ] **Step 2 : faire rougir.** `flutter test test/unit/tier_marks_test.dart` → échec de compilation.
 - [ ] **Step 3 : l'export.** Écrire `--calques` et `--rogner`. Puis, depuis `art_src/tools`, cinq commandes, une par tier :
   `python export_jeu.py ../cadres/tier_1.aseprite ../../assets/data/tier_marks/tier_1.png --calques Écusson Gemmes --rogner --taille 12x12`
-  et de même pour `tier_2` (`--taille 28x12`), `tier_3` (`32x16`), `tier_4` (`38x17`), `tier_5` (`44x18`). Sortie attendue de chacune : `exportés :` / `  Écusson` / `  Gemmes` / `laissés :` / `  Filet` / `  Ronce` / `../../assets/data/tier_marks/tier_<n>.png : <L>x<H>`, code 0. Contre-épreuves, rien d'écrit : `--calques Ecusson` → `calque inconnu : Ecusson`, code 1 ; `--taille 13x12` au tier 1 → `taille refusée : 12x12 au lieu de 13x12`, code 1. `git status --short -- art_src` → `export_jeu.py` seul.
+  et de même pour `tier_2` (`--taille 28x12`), `tier_3` (`32x16`), `tier_4` (`38x17`), `tier_5` (`44x18`). Sortie attendue de chacune : `exportés :` / `  Écusson` / `  Gemmes` / `laissés :` puis les calques laissés de son tier, un par ligne, dans l'ordre du fichier / `../../assets/data/tier_marks/tier_<n>.png : <L>x<H>`, code 0. Calques laissés, relevés le 29/11 par `--all-layers --list-layers` : tier 1, `Filet`, `Ronce` ; tier 2, `Filet`, `Ronce`, `Pousses` ; tier 3, `Filet`, `Ronce`, `Pousses`, `Baies` ; tiers 4 et 5, `Filet`, `Ronce`, `Pousses`, `Fleurons`, `Baies`. Contre-épreuves, rien d'écrit : `--calques Ecusson` → `calque inconnu : Ecusson`, code 1 ; `--taille 13x12` au tier 1 → `taille refusée : 12x12 au lieu de 13x12`, code 1. `git status --short -- art_src` → `export_jeu.py` seul.
 - [ ] **Step 4 : déclarer.** `dart run tool/sync_assets.dart` → la ligne `- assets/data/tier_marks/` entre `assets/data/relics/` et `assets/placeholders/images/` ; `git diff -- pubspec.yaml` → cette ligne seule, `version:` intact ; `dart run tool/sync_assets.dart --check` → code 0.
 - [ ] **Step 5 : implémenter** `TierMarkCatalog`, `tierMarks`, `tierMarkFaults` et le chargement ; la fixture. Étendre `real_bundle_load_test.dart` (`les images d entites sont declarees`, `:83-99`) : `assets/data/tier_marks/tier_$tier.png` pour les cinq tiers, à côté des cadres.
-- [ ] **Step 6 : vérifier.** `flutter test test/unit/tier_marks_test.dart test/unit/tier_frames_test.dart test/unit/real_bundle_load_test.dart test/unit/game_data_loader_test.dart test/unit/game_data_registry_preload_test.dart test/unit/flame_image_prefix_test.dart` → vert, le dernier toujours à 16 images (aucun préchargement neuf) ; `git grep -n -w -e tierMarks -e TierMarkCatalog -- lib/game lib/ui` → rien ; `dart analyze` → `No issues found!` ; `flutter test` → **2190** (2185 + 5).
+- [ ] **Step 6 : vérifier.** `flutter test test/unit/tier_marks_test.dart test/unit/tier_frames_test.dart test/unit/real_bundle_load_test.dart test/unit/game_data_loader_test.dart test/unit/game_data_registry_preload_test.dart test/unit/flame_image_prefix_test.dart` → vert, le dernier toujours à 16 images (aucun préchargement neuf) ; `git grep -n -w -e tierMarks -e TierMarkCatalog -- lib/game lib/ui` → rien ; `dart analyze` → `No issues found!` ; `flutter test` → **2191** (2186 + 5).
 - [ ] **Step 7 : commit.** `git add art_src/tools/export_jeu.py assets/data/tier_marks pubspec.yaml lib/models/data/tier_mark_data.dart lib/models/data/game_data_registry.dart lib/services/game_data_service.dart test/unit/tier_mark_fixture.dart test/unit/tier_marks_test.dart test/unit/real_bundle_load_test.dart` ; `feat(bestiaire): les marques de tier exportees et chargees, sans etre dessinees`.
 
 ### Task 5: Le sprite de combat des héros
@@ -460,14 +479,14 @@ Un déménagement, sans changement de comportement (A16, A11) : mêmes signature
   - `referential_integrity_test.dart:546-569` : `combatSprite` vaut `assets/data/classes/<id>/combat.png` et `combatShadow` `…/combat_shadow.png`, les deux fichiers existent ;
   - `asset_path_convention_test.dart:38-47` : `check('classes', 'combatSprite')` et `check('classes', 'combatShadow')` ;
   - `real_bundle_load_test.dart:87-89` : `combat.png` et `combat_shadow.png` déclarés pour les trois classes.
-- [ ] **Step 6 : vérifier.** `flutter test test/unit/hero_data_identity_test.dart test/unit/content_editor test/unit/referential_integrity_test.dart test/unit/asset_path_convention_test.dart test/unit/real_bundle_load_test.dart test/unit/class_identity_test.dart test/unit/hero_display_order_test.dart test/unit/might_target_test.dart test/unit/stat_rule_test.dart test/widget/content_editor_screen_test.dart test/unit/flame_image_prefix_test.dart` → vert, le dernier toujours à 16 images ; `git grep -n -w -e combatSprite -e combatShadow -- lib/game lib/ui` → rien ; `git diff --stat 82844357 -- assets` → les cinq marques, les six PNG, les trois `class.json` ; `dart analyze` → `No issues found!` ; `flutter test` → **2195** (2190 + 5 : 3 dans `hero_data_identity_test`, 1 dans `entity_validator_test`, 1 dans `referential_integrity_test`).
+- [ ] **Step 6 : vérifier.** `flutter test test/unit/hero_data_identity_test.dart test/unit/content_editor test/unit/referential_integrity_test.dart test/unit/asset_path_convention_test.dart test/unit/real_bundle_load_test.dart test/unit/class_identity_test.dart test/unit/hero_display_order_test.dart test/unit/might_target_test.dart test/unit/stat_rule_test.dart test/widget/content_editor_screen_test.dart test/unit/flame_image_prefix_test.dart` → vert, le dernier toujours à 16 images ; `git grep -n -w -e combatSprite -e combatShadow -- lib/game lib/ui` → rien ; `git diff --stat 82844357 -- assets` → les cinq marques, les six PNG, les trois `class.json` ; `dart analyze` → `No issues found!` ; `flutter test` → **2196** (2191 + 5 : 3 dans `hero_data_identity_test`, 1 dans `entity_validator_test`, 1 dans `referential_integrity_test`).
 - [ ] **Step 7 : commit.** `git add` par chemin (les six PNG, les trois `class.json`, `hero_data.dart`, `entity_descriptor.dart`, les tests retouchés) ; `feat(bestiaire): le sprite de combat des heros, lu et edite sans etre dessine`.
 
 ### Task 6: La vérification finale
 
 **Files :** aucun, sauf correction d'un écart trouvé ici, par un commit de correction au nom de la tâche fautive.
 
-- [ ] **Step 1 : les commandes.** `dart analyze` → `No issues found!` ; supprimer `build/unit_test_assets` (PowerShell : `Remove-Item -Recurse -Force build/unit_test_assets`), puis `flutter test` → `+2195: All tests passed!` ; `dart run tool/sync_assets.dart --check` → code 0.
+- [ ] **Step 1 : les commandes.** `dart analyze` → `No issues found!` ; supprimer `build/unit_test_assets` (PowerShell : `Remove-Item -Recurse -Force build/unit_test_assets`), puis `flutter test` → `+2196: All tests passed!` ; `dart run tool/sync_assets.dart --check` → code 0.
 - [ ] **Step 2 : le jeu est identique** (spec §2.1, §13).
   - Aucune clé ARB : `git diff 82844357 -- lib/l10n` → rien ; la boucle des lecteurs de §14 (`for k in $(grep -o -E '^  "[a-zA-Z0-9_]+"' lib/l10n/app_en.arb | tr -d ' "'); do git grep -q -E "\.$k([^A-Za-z0-9_]|$)" -- lib ':!lib/l10n' || echo "$k"; done`) → ses neuf clés, `pause nextAction goldCount enemyIntents cardDescStatusPoison cardDescStatusWeakness cardDescStatusVulnerable deckMergeConfirm rarityLevel`, ni plus ni moins.
   - Aucun préchargement neuf : `git diff 82844357 -- lib/models/data/game_data_registry.dart | grep -A6 'imagesToPreload'` → aucune ligne `+` dans son corps ; `git diff --stat 82844357 -- test/unit/flame_image_prefix_test.dart test/unit/game_data_registry_preload_test.dart` → rien, et le premier rend toujours ses 16 images.
@@ -480,4 +499,4 @@ Un déménagement, sans changement de comportement (A16, A11) : mêmes signature
   - `git diff --stat 82844357 -- assets` → `tier_marks/tier_{1..5}.png`, `classes/*/combat.png`, `classes/*/combat_shadow.png`, `classes/*/class.json` ; `git diff --stat 82844357 -- art_src` → `art_src/tools/export_jeu.py` seul ;
   - la partie 1 ne retire rien : `git diff --name-status 82844357 -- lib test | grep '^D'` → rien (le déménagement d'`intent_pips.dart` est un `R`) ;
   - `git status --short` → rien que `docs/.obsidian/workspace.json` ; aucun `generated_plugin*` ni `GeneratedPluginRegistrant.swift` modifié.
-- [ ] **Step 4 : rendre** le total de tests (2195), la sortie de chaque contrôle des Steps 2 et 3, et, pour la vérification finale de la partie 2 (§13), **la liste des symboles de la partie 1 à donner à sa boucle** : les treize de la spec — `SpriteMetrics EntityZone placeOnArc depthRanks BoardUnit statusIcons inspectionFactor handHalfWidth raisedHandPoses restingHandPoses TierMarkCatalog combatSprite combatShadow` — et les dix que ce plan ajoute — `hoveredHandPose handRetains handRaises handCancelY HudLayout hudUnitFor boardTopGuard EnemyStackLayout HeroOrnamentLayout arcBandHalfWidth`.
+- [ ] **Step 4 : rendre** le total de tests (2196), la sortie de chaque contrôle des Steps 2 et 3, et, pour la vérification finale de la partie 2 (§13), **la liste des symboles de la partie 1 à donner à sa boucle** : les treize de la spec — `SpriteMetrics EntityZone placeOnArc depthRanks BoardUnit statusIcons inspectionFactor handHalfWidth raisedHandPoses restingHandPoses TierMarkCatalog combatSprite combatShadow` — et les treize que ce plan ajoute — `hoveredHandPose handRetains handRaises handCancelY HudLayout hudUnitFor boardTopGuard EnemyStackLayout HeroOrnamentLayout arcBandHalfWidth pipGap morePillRadius medallionRadius` ; les trois derniers sont des constantes de `ornament_layout.dart` qu'aucun calcul de la partie 1 ne lit, que le dessin de la partie 2 lira (la pastille, le « +N », le médaillon).

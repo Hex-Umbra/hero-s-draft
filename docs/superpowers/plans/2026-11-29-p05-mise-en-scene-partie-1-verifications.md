@@ -27,3 +27,16 @@ Toutes de classe T, tranchées par l'arbre du §5, confirmées par l'orchestrate
 
 | Tour | Mode | Bloquants | Moyens | Mineurs | Rédaction | Corrigé, contesté, tranché |
 |:---|:---|---:|---:|---:|---:|:---|
+| 1 | complet, un vérificateur neuf | 0 | 1 | 4 | 2 | `placeOnArc` compilé tel quel et rejoué juste sur tous les cas de la spec ; la main recalculée juste ; l'export Aseprite rend les tailles attendues ; les comptes justes ; D3 prouvé à comportement identique. **Tranchés par l'orchestrateur** : F1 — l'itération de `k_v` jusqu'à stabilité, la spec §5.3 étape 4 amendée (filtre 1, la garantie de §5.6) ; F4 — les constantes de netteté dans `board_unit.dart`, la spec §4.5 amendée (filtre 5, sans import de Flame). Correction : le rédacteur, repris avec son contexte |
+
+### Tour 1 — les constats
+
+| N° | Tâche | Constat | Gravité | Classe |
+|:---|:---|:---|:---|:---|
+| F1 | 2 (D7, spec §5.3) | En côte à côte, `k_v` calculé une fois laisse le haut des pastilles au-dessus de la garde quand une entité hors du centre est la contrainte (rejeu : k = 0,7421, bords à 49,8 < 56) ; hors de portée en 0.6.3, atteignable aux tiers 4 et 5 | moyen | T |
+| F2 | 4 | Les calques laissés ne sont donnés que pour le tier 1 | mineur | T |
+| F3 | 3 | L'import `model_extensions.dart` d'`enemy_intents_panel.dart:4` perd son lecteur | mineur | T |
+| F4 | 2 | `boardSnapTolerance` et `boardSnapEpsilon` dupliquent `GameConstants` contre la spec §4.5 | mineur | T |
+| F5 | 2 | `pipGap`, `morePillRadius`, `medallionRadius` sans lecteur ni place dans la liste de la Task 6 | mineur | T |
+| F6 | contraintes | `intent_texts.dart` importe `material.dart` : l'exception d'A16 n'est pas dite | rédaction | T |
+| F7 | carte | Le test d'`EntityZone.contains` dans `sprite_metrics_test`, la spec l'attend dans `entity_hover_test` | rédaction | T |
