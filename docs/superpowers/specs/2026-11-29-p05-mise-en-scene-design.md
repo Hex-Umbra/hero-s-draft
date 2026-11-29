@@ -238,7 +238,7 @@ a un second lecteur, l'illustration du tutoriel (`tutorial_enemy_intents_widget.
 du tutoriel (2.7), non avec l'interface (2.5).
 
 **A17 — Un seul peintre de silhouette** *(T, filtre 4)*. `SilhouetteFx`, enfant de chaque entité, dessine le sprite de la
-créature teinté (`ColorFilter` en `srcIn`), jamais l'ombre, en quatre modes : **le contour**, la silhouette teinte dilatée
+créature teinté (`ColorFilter` en `srcIn`) — ses modes ne touchent jamais l'ombre, qu'il dessine aussi, sous la créature (A25) —, en quatre modes : **le contour**, la silhouette teinte dilatée
 de 2 px réf, sous la créature (A24) ; **le halo**, la même silhouette dilatée puis floutée, pulsante ou fixe (A24) ;
 **le voile**, la silhouette teinte par-dessus la créature, découpée par un rectangle qui monte du bas ; **l'éclat**, un
 contour bref. Il dessine aussi la créature elle-même, entre les deux (A25), et ses modes se cumulent (A26). Il sert le
@@ -357,8 +357,9 @@ zone vise aujourd'hui (W/2, 0,25·H) (`card_animator.dart:270-272`), désormais 
 (530) et la tête du héros (610), porté à l'écran comme l'arc (§5.3). **Ce point est le haut de la barre du héros**
 (`crown.y − 40` = 570, §5.6), sous ses deux nombres (538) : il est gardé en connaissance de cause. Le point de lancer est
 le centre de la carte jouée, qui y vole avant de partir (`card_animator.dart:226-233`, `:280-287`, `:346-353`) : à la
-taille de la main, 233 px réf de haut en 1080p (196 × 1,35 × 0,88), elle couvre toute la bande de 454 à 686 où qu'on la
-pose entre l'arc et le héros, et aucun point n'y est libre. À 570, elle cache un instant la tête et la barre du héros et
+taille de la main, 233 px réf de haut en 1080p (196 × 1,35 × 0,88), plus que l'écart de 80 entre les pieds du centre (530) et
+la tête du héros (610), elle couvre l'un ou l'autre où qu'on la pose entre l'arc et le héros — à 570, la bande de 454 à
+686 —, et aucun point n'y est libre. À 570, elle cache un instant la tête et la barre du héros et
 les pieds de l'ennemi du centre ; à 0,45·H, elle cachait le corps de l'ennemi visé.
 
 ### 1.3. Les questions P laissées ouvertes
@@ -1308,11 +1309,11 @@ une de ses cartes. **À ne pas dire** : un changement de règle — aucun ennemi
   est au repos sous une fiche (P2, provisoire).
 - **L'ombre dans le masque** : le test des sprites livrés vérifie que l'ombre n'est pas dans le PNG de la créature ;
   `SpriteMetrics` ne reçoit jamais l'ombre.
-- **Les ornements sous la réduction et la fiche** : leur échelle compense `k` et `inspectionFactor` ; un sursaut les fait
+- **Les ornements sous la réduction et la fiche** : leur échelle compense celle de l'entité — 2/`k` au repos, 2/`inspectionFactor` dans la fiche (§5.5) ; un sursaut les fait
   sauter avec l'entité, comme aujourd'hui.
 - **Les particules et l'opacité de mort** : `spawnDamageParticles` posait les particules à la priorité de l'entité + 10
   (`combat_entity.dart:266`) — devenue négative, elles passeraient sous le héros ; l'`OpacityEffect` de mort n'estompe pas
-  les enfants (défaut connu de la vague 2), dont l'ombre et la pile.
+  les enfants (défaut connu de la vague 2), dont `SilhouetteFx`, l'ombre comprise, et la pile.
 - **Les tests existants que le lot casse**, à réécrire dans la tâche qui les casse : `flame_image_prefix_test.dart:69-75`
   (16 → 20, et `classCard` → `combatSprite`) ; `real_bundle_load_test.dart:80` et `:88-99` ; `entity_id_convention_test.dart:18-24` ;
   `game_data_registry_preload_test.dart:75-131` ; `game_data_loader_test.dart:325-350` ;
