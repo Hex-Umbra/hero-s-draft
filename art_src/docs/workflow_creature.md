@@ -191,13 +191,13 @@ La fin d'effet de la pose est fixée dans `comfy_gen.py`, elle aussi ; celle des
 | Tier | Ajouté au prompt | Ajouté aux exclusions | Trouvé sur |
 |:---|:---|:---|:---|
 | 1 | (simple readable silhouette:1.3), (low detail:1.3), chunky simple shapes, flat colors, simple shading. Pas de « cartoonish » : sur une bête, il tire vers le dessin animé mignon | highly detailed, intricate, detailed anatomy, chibi | Le Rat géant, en cours (validé comme point de départ le 13/11/2026) |
-| 2 | (cartoonish stylized design:1.3), (low detail:1.2), chunky simple shapes, flat colors, simple shading | chibi, highly detailed, intricate, detailed anatomy, realistic proportions | Le Squelette, en cours |
+| 2 | (clean readable silhouette:1.2), (moderate detail:1.2), simple shapes, simple shading. Un cran au-dessus du tier 1 ; pas de « cartoonish », qui tire vers le mignon comme au tier 1 (décision du propriétaire du 29/11/2026, sous Z-Image). L'ancien vocabulaire, trouvé sous SDXL : (cartoonish stylized design:1.3), (low detail:1.2), chunky simple shapes, flat colors, simple shading | chibi, cartoonish, highly detailed, intricate | Le Squelette refait, en cours (29/11/2026) |
 | 3 | highly detailed, et la matière en mots : worn cloth texture, deep folds, frayed torn edges, highly detailed bones | cartoon, flat shading, simple shapes | La Faucheuse |
 | 4 et 5 | à trouver | | |
 
 **La phrase de palette ne colore que le corps et ses ombres, jamais la tenue.** Des couleurs citées sans dire sur quoi les poser habillent la créature : « teal greys » a donné au Squelette un haillon sarcelle pendant six tours, malgré l'exclusion des capes. Celle du Squelette : « muted cold colors, old ivory bones with cold slate blue shading and deep navy blue shadows, sparse warm rust accents ». La couleur de la tenue s'écrit avec la tenue, d'après le bloc 4 du brief.
 
-**La pondération `(mots:1.3)`** donne plus de poids à un passage du prompt, dans la syntaxe de ComfyUI ; de 1.2 à 1.4 suffisent. Elle fait venir un élément que le générateur oublie, comme l'équipement du Squelette. **Le piège :** elle renforce aussi chaque adjectif du passage, et « large » a rendu les écus géants. La taille d'un objet se règle par le guide, jamais par un adjectif.
+**La pondération `(mots:1.3)`** donne plus de poids à un passage du prompt, dans la syntaxe de ComfyUI ; de 1.2 à 1.4 suffisent. Elle fait venir un élément que le générateur oublie, comme l'équipement du Squelette. **Le piège :** elle renforce aussi chaque adjectif du passage, et « large » a rendu les écus géants. La taille d'un objet se règle par le guide, jamais par un adjectif. **Sous Z-Image, la pondération ne joue pas :** `comfy_gen.py` retire les poids du prompt (`plain`), parce que son encodeur lit des phrases ; seuls comptent l'ordre et la tournure. Le Squelette l'a montré (29/11/2026) : « (… holding a rusty sword …:1.4) » n'a rendu qu'une lame grise tachée ; la rouille n'est venue qu'écrite en phrase, « the blade covered in orange rust and flaking corrosion ».
 
 **Le geste et l'orientation du brief s'écrivent aussi en mots,** par exemple « front view, facing the viewer » ou « wide stance, leaning forward toward the viewer ». **On n'exclut jamais une orientation ni une pose :** une créature peut prendre n'importe quelle pose, et c'est le guide qui la tient. **L'exception, sans guide** (décision du propriétaire du 13/11/2026) : pour une créature non humanoïde, rien ne tient la pose. On peut alors exclure les poses que le générateur met à la place de celle du brief. Le Rat géant sortait dressé sur ses pattes arrière, comme un ours-garou, sur cinq images sur six : « standing, upright, bipedal ». On commence par pondérer la pose voulue dans le prompt, et l'exclusion ne vient qu'ensuite. Les prompts du Squelette et de la Faucheuse datent d'avant cette règle : ils excluent encore « profile, side view » ou « front view, standing still ». On ne les recopie pas tels quels.
 
@@ -226,6 +226,10 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Le générateur rend une lame plus longue que demandé** (« short dagger » sort en épée courte) : on la raccourcit ensuite par le code.
 - **Une retouche de zone qui est surtout du fond efface ce qui est fin :** l'avant-bras qui devait tenir la dague, la pointe d'une lame. Le générateur y remet du fond. Les petits détails (un poison sur une pointe, une goutte, une ébréchure, une corne à retirer) se posent par le code, sur une copie, et ne repassent pas par une retouche, même légère : à 0.4, elle les défait encore.
 - **Une figure de face se retourne en miroir** pour mettre l'arme dans la main que veut le brief : rien d'autre ne change.
+
+**Ce que le Squelette a appris** (29/11/2026) :
+- **Une couleur se règle par le code quand le reste est bon.** Le propriétaire a gardé la rouille de la v2, mais plus terne, plus brune qu'orange. Une nouvelle tournure du prompt aurait bougé d'autres détails (les autres variantes de la même graine avaient changé les genoux et les tibias) : la rouille a été ternie par le code, sur une copie, dans une boîte autour de l'épée, la main exclue, par la teinte et la saturation (l'orange glisse vers un brun à 22°, sa saturation et sa clarté baissées), à trois forces montrées au propriétaire. Le réglage retenu s'écrit au brief, dans « Après la génération ».
+- **Une créature claire se génère sur un fond gris moyen,** pas sur l'ocre pâle du gabarit, que des os ivoire risquent d'imiter au détourage. Le fond gris a tenu sur les six images du premier tour, et BiRefNet l'a retiré proprement.
 
 **La variation sur une graine, ce que le Kobold a appris** (27/11/2026) :
 - **Sous Z-Image, une graine garde sa créature d'un prompt à l'autre.** Retenue en génération libre, la graine 743595 a gardé la même tête, le même ventre, le même pagne et la même queue sur trois tours où l'on a changé la pose, puis la lance, puis les ailes : trois prompts par tour, sur cette seule graine (`--seed 743595 --nom <préfixe>_v1`…).
@@ -283,6 +287,8 @@ Trois questions :
 - La silhouette se lit-elle au repos, sur chaque décor ?
 - Les traits fins tiennent-ils ?
 - La taille est-elle juste, face au héros et à ses voisines ?
+
+**La hauteur comprend l'arme levée :** `--hauteur` mesure la silhouette entière. Le Squelette, à 270 pixels avec son épée au-dessus de la tête, en garde basse, ne fait qu'environ 230 pixels du crâne aux pieds, et paraît plus petit que le Gobelin (262) ou le héros (268). Le propriétaire l'a validé tel quel (29/11/2026) ; à l'étape 6, on dit l'écart au propriétaire s'il y a une arme levée.
 
 **Une taille refusée se rejoue à l'étape 6,** avec une autre hauteur, puis ce contrôle : rien d'autre n'est à refaire. **Le propriétaire tranche ; c'est la validation du design.**
 
