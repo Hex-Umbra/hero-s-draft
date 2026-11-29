@@ -10,13 +10,13 @@
 
 **Spec :** `docs/superpowers/specs/2026-11-29-p05-mise-en-scene-design.md` — §13, « Partie 2 — la bascule », tâches 2.1 à 2.9, et ce qu'elles mettent en œuvre : §1 (B94 à B127, A1 à A32), §2, §3, §4, §5, §6, §7, §8, §9, §10, §11, §12, §14, « Pour le Review Focus du plan » ; ses vérifications, `docs/superpowers/specs/2026-11-29-p05-mise-en-scene-design-verifications.md` §3 et §4.4. **Ne rouvrir aucun de ces arbitrages.** Décisions : le cadrage `docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md` §1 (B118 à B127, §1.11). Modèle de forme et prédécesseur : `docs/superpowers/plans/2026-11-29-p05-mise-en-scene-partie-1.md` ; ce que sa revue d'ensemble porte ici : `docs/superpowers/reports/2026-11-29-bestiaire-vague-3bis-compte-rendu.md` §2.3 (S1, S2) et §4.
 
-Branche : `feat/v0.6.3-langage-des-intentions`, sans en créer, un commit par tâche. **Base de tests : 2196** (`flutter test` sur la branche, relevé par l'orchestrateur après la partie 1). **Base de code : `8ecd93df`**, la partie 1 implémentée et son compte rendu ouvert. Toute référence `fichier:ligne` est lue le 29/11 sur `8ecd93df` ; les fichiers que la partie 1 n'a pas touchés gardent les lignes que la spec cite (lues sur `82844357`, `git diff --stat 82844357 8ecd93df -- lib` ne les nomme pas) — `heros_draft_game.dart`, `hero_data.dart`, `game_data_registry.dart`, `game_data_service.dart`, `signature_bar.dart` et `enemy_intents_panel.dart` ont bougé, et ce plan cite leurs lignes d'aujourd'hui. Total attendu à la fin : **2154**.
+Branche : `feat/v0.6.3-langage-des-intentions`, sans en créer, un commit par tâche. **Base de tests : 2196** (`flutter test` sur la branche, relevé par l'orchestrateur après la partie 1). **Base de code : `8ecd93df`**, la partie 1 implémentée et son compte rendu ouvert. Toute référence `fichier:ligne` est lue le 29/11 sur `8ecd93df` ; les fichiers que la partie 1 n'a pas touchés gardent les lignes que la spec cite (lues sur `82844357`, `git diff --stat 82844357 8ecd93df -- lib` ne les nomme pas) — `heros_draft_game.dart`, `hero_data.dart`, `game_data_registry.dart`, `game_data_service.dart`, `signature_bar.dart` et `enemy_intents_panel.dart` ont bougé, et ce plan cite leurs lignes d'aujourd'hui. Total attendu à la fin : **2155**.
 
 **Ordre d'exécution : 1 → 2 → … → 12**, chaque tâche lisant la précédente.
 
 | Après la tâche | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `flutter test` | 2197 | 2199 | 2202 | 2206 | 2138 | 2153 | 2154 | 2152 | 2154 | 2154 | 2154 | 2154 |
+| `flutter test` | 2197 | 2199 | 2202 | 2206 | 2138 | 2153 | 2155 | 2153 | 2155 | 2155 | 2155 | 2155 |
 | Tâche de la spec (§13) | S1 | 2.1 | 2.1 | 2.1 | 2.1 + 2.2 | 2.3 | 2.4 | 2.5 | 2.6 | 2.7 | 2.8 | 2.9 |
 | À risque (code en entier) | — | oui | oui | oui | oui | oui | — | oui | — | — | — | — |
 
@@ -49,11 +49,11 @@ Les cinq modes d'échec de la partie 2 qu'aucun test du dépôt ne garde encore,
 2. **Les ornements à la mauvaise échelle** (§5.5, Review Focus « sous la réduction et la fiche », « six ennemis ») : à `k` < 1 ils doivent rester à `s` (le calque à `1/k`), sauter avec l'entité, se masquer de l'ouverture de la fiche à la fin de son retour, et l'entité ouverte valoir `s·inspectionFactor`, non `s·k·inspectionFactor`. → **Task 5** (`l ennemi au repos est a s fois k, un boss aussi`, qui lit aussi le calque à `1/k`) et **Task 6** (`l echelle de la fiche est s fois inspectionFactor, k ne compte pas deux fois`, `les ornements restent masques de l ouverture a la fin du retour`) ; les deux tests jetables, six ennemis construits en 1920 × 1009.
 3. **Survol, appui et lâcher qui désignent deux ennemis** (A27) : sur deux zones qui se chevauchent, les trois chemins prennent le dessiné par-dessus, sauf dans le tiroir ouvert, qui appartient à son ennemi. → **Task 5** : `entity_hover_test` (`deux zones qui se recouvrent : la dessinee par-dessus, meme courante`, `le tiroir ouvert de la courante l emporte sur la zone dessinee par-dessus`) et `HerosDraftGame.enemyAt`, seul arbitre de l'appui et du lâcher.
 4. **L'appui long sur les pastilles** (§5.9, Review Focus) : l'enchaînement `onTapDown`, `onLongTapDown`, `onTapUp` de Flame, la rétention du pointeur avant le `Listener` de `GameScreen` (`game_screen.dart:589-595`), qui fermerait la fiche au même appui. → **Task 6** : `l appui sur les pastilles retient le pointeur, la fiche s ouvre au relache sans appui long` et `l appui long sur les pastilles annonce l infobulle et n ouvre pas la fiche`.
-5. **Les médaillons et la main sous le voile** (A11, B119, Review Focus) : leur priorité passe de 9 à 185 quand le voile se pose et revient quand il part ; la main est au repos sous une fiche et pendant le tour ennemi. → **Task 7** (`les medaillons passent au-dessus du voile pendant la fiche, puis dessous`) et **Task 9** (`sous une fiche ou au tour ennemi, la main reste au repos`).
+5. **Les médaillons sous le voile et sous la main** (A11, B119, Review Focus) : leur priorité passe de 9 à 185 quand le voile se pose et revient quand il part ; un médaillon que la main couvre ne reçoit pas le survol (D25) ; la main est au repos sous une fiche et pendant le tour ennemi. → **Task 7** (`les medaillons passent au-dessus du voile pendant la fiche, puis dessous`, `le survol d un medaillon que la main couvre n ouvre pas son detail ; decouvert, il l ouvre`) et **Task 9** (`sous une fiche ou au tour ennemi, la main reste au repos`).
 
 ## Décisions du plan
 
-Classe T, tranchées par l'arbre du §5 du fichier d'orchestration (« le brainstorm v3 » s'y lit « le cadrage », D1 à D76 s'y lisent B1 à B127). Aucune ne se voit hors de ce que la spec et ses maquettes fixent ; D17 reprend les mesures des maquettes que le texte de la spec n'écrit pas. D23 et D24 sont deux questions nées en écrivant, signalées P, que l'orchestrateur a reclassées T (filtre 1).
+Classe T, tranchées par l'arbre du §5 du fichier d'orchestration (« le brainstorm v3 » s'y lit « le cadrage », D1 à D76 s'y lisent B1 à B127). Aucune ne se voit hors de ce que la spec et ses maquettes fixent ; D17 reprend les mesures des maquettes que le texte de la spec n'écrit pas. D23 et D24 sont deux questions nées en écrivant, signalées P, que l'orchestrateur a reclassées T (filtre 1) ; D25 et D26, deux constats de la vérification que l'orchestrateur a tranchés.
 
 - **D1 — Le découpage** (*filtre 8* ; le skill : une tâche, un cycle de test qu'un relecteur peut refuser seul). S1 en tête (Task 1). La tâche 2.1 en quatre : la donnée (Task 2), le peintre (Task 3), les ornements (Task 4), l'entité ; **2.1 et 2.2 se rejoignent dans la Task 5** — les cadres partent avec l'entité, et `placeRow` (`enemy_row.dart`) ne place que des cadres (`layout_system.dart:118-123`, `slotOf(enemy.frame)`) : l'entité sans cadre doit naître sur l'arc. Puis 2.3 → Task 6, 2.4 → 7, 2.5 → 8, 2.6 → 9, 2.7 → 10, 2.8 → 11, 2.9 → 12.
 - **D2 — Une seule source pour la carte en main** (*filtre 5* ; S1). `hand_geometry.dart` porte `handCardWidth = 140`, `handCardHeight = 196`, `handCardShare = 0.88` et `handCardScaleFor(h)` ; `GameConstants.cardWidth` et `cardHeight` (`game_constants.dart:35-36`) les reprennent, et chaque `scaleFactor * 0.88` de `lib/` lit `game.handCardScale` (treize sites, Task 1).
@@ -69,23 +69,25 @@ Classe T, tranchées par l'arbre du §5 du fichier d'orchestration (« le brains
 - **D12 — La zone des pastilles** (*filtre 5* ; §5.9). Les rectangles des pastilles sont ceux qu'`EnemyCrest` dessine ; `EnemyCard` les lit pour `TapCallbacks` (`onTapDown`, `onLongTapDown`, `onTapUp`, `onTapCancel`).
 - **D13 — Les médaillons ne lisent rien de `lib/ui/`** (*filtre 5* ; A1). `HerosDraftGame` reçoit `effectVisuals`, la fonction `effectVisualsOf` (`effect_style.dart`) close sur la table, et `classColor` (`ClassIdentity.colorOf`), au lieu de la table `effectIcons` qu'A29 nomme : le sens d'A29 tient (l'icône et la couleur viennent de `GameScreen`), sa lettre change.
 - **D14 — La bande de `SignatureBar` part avec son renommage** (*filtre 8*). `signature_bar.dart` devient `signature_detail.dart` à la Task 7, qui retire `SignatureBar`, `signatureBandPlacement`, `_RenderSignatureBand` et `CombatTopBar.bandTop`, que seule la bande lit (`signature_bar.dart:30`).
-- **D15 — Le HUD se compose dans `CombatHud`** (*filtres 5 puis 8*). Un widget, `lib/ui/widgets/hud/combat_hud.dart`, pose la barre du haut, l'orbe, le sceau, le compteur, les avertissements et les piles ; `GameScreen` le pose une fois, et le test jetable de la Task 8 le monte seul.
+- **D15 — Le HUD se compose dans `CombatHud`** (*filtres 5 puis 8*). Un widget, `lib/ui/widgets/hud/combat_hud.dart`, pose la barre du haut, l'orbe, le sceau, le compteur, les avertissements et les piles ; `GameScreen` le pose une fois, **hors de la `SafeArea`**, et le test jetable de la Task 8 le monte seul. Il se mesure sur `MediaQuery.sizeOf`, la taille de l'écran et du canevas de Flame : A15 ancre chaque élément « à un bord, à un coin ou au centre de l'écran », et `u` suit la hauteur du jeu. Dans la `SafeArea`, il se mesurerait sur l'écran (`SafeArea` ôte les marges de `MediaQueryData`, pas sa taille) mais se poserait dans la boîte rognée de ces marges : décalé du plateau sur un appareil qui en a.
 - **D16 — Le coût d'une signature dans la fiche du héros** (*filtre 5* : aucune clé neuve). « nom · coût Mana » s'écrit `'${name} · $cost ${l10n.tooltipManaTitle}'` (« Mana » dans les deux langues).
 - **D17 — Les mesures des maquettes que la spec n'écrit pas** (*filtre 1* : B108, la maquette fait foi). Pastille d'intention (`maquette_interfaces.py:76-86`, ×1,5) : hauteur 33, rayon 10, fond `(12, 10, 16, 235)`, liseré 2 de sa couleur, icône 22 centrée à 22,5 du bord, valeur 22 à 40,5, largeur `57 + texte`. Icône de statut (`maquette_statuts.py:40-48`). Languette (`maquette_interfaces.py:195-205`). Paire Puissance / armure (`:172-181`, police 17, émoji 19). Orbe, sceau, compteur, piles, icônes du haut (`:138-146`, `:249-280`). Couleurs `GOLD (118, 103, 52)`, `PANEL (20, 20, 30)`, `AMBER (255, 191, 64)`, `CYAN (0, 229, 255)`, `MUTED (169, 163, 180)` (`:24-25`).
 - **D18 — Le haut de la pile du héros** (*filtre 8*). Les textes flottants du héros partent de `crown.y − 74` px réf, le haut de sa paire Puissance / armure (centrée à 62, haute de 24) : `heroStackAboveCrown = 74`.
 - **D19 — Un seul état pour l'arbitre et la zone de la main** (*filtre 5* ; S2). `HandFrame`, pur, dans son propre fichier (`lib/game/systems/hand_frame.dart`, qui lit les poses de `hand_geometry.dart` : la boucle de §13 leur trouve ce lecteur), construit une fois par lecture depuis le compte, l'écran et la carte survolée ; `refreshHover`, le déclencheur de la main et `LayoutSystem` lisent le même (Task 9).
 - **D20 — L'éclat d'un coup sur l'armure dure 0,26 s** (*filtre 8*) : la séquence de `shieldHitAnimation` (`combat_entity.dart:161-175`, 0,06 + 0,2 s), au bout de laquelle la bordure revenait.
 - **D21 — La boucle des lecteurs de la partie 1 lit `pipRects` au lieu de `pipGap`** (*filtre 5*). `pipGap` ne se lit que par `pipRects`, dans son propre fichier (`ornament_layout.dart`) : la crête lit `pipRects`, et la boucle de §13, mécanique, le compte.
-- **D22 — Les tests commités ne construisent aucun événement de Flame** (*filtre 5*). Les décisions d'un toucher vivent dans des méthodes du jeu — `handleHeroTap`, `pressIntentPips`, `longPressIntentPips`, `releaseIntentPips`, `tapSignature` — que les gestionnaires `TapCallbacks` appellent et que les tests appellent directement, comme `handlePlayerTargeting` aujourd'hui.
+- **D22 — Les tests commités ne construisent aucun événement de Flame** (*filtre 5*). Les décisions d'un toucher vivent dans des méthodes du jeu — `handleHeroTap`, `pressIntentPips`, `longPressIntentPips`, `releaseIntentPips`, `tapSignature` — que les gestionnaires `TapCallbacks` appellent et que les tests appellent directement, comme `handlePlayerTargeting` aujourd'hui. Le survol de la souris aussi : `hoverAt(Vector2 pointer)`, que `onPointerMove` appelle (D25).
 - **D23 — La phrase d'effet d'une charge du héros part avec le déroulé** (*filtre 1* ; reclassée T par l'orchestrateur, de P-a). Le retrait de `StatusReadout.subtitle` (spec §4.5) s'applique tel quel. B103 supprime le déroulé des statuts ; B113 fixe le contenu de la fiche du héros — ses altérations puis ses bonus : le nom, la valeur, la durée ; B34 ne donne une ligne de description qu'à la Faiblesse et au Vulnérable, et B106 dit que le contenu de la fiche ne change pas. La phrase d'effet d'une charge du héros (« −50 % de dégâts au prochain tour », « ce tour », le bonus de la Foudre chargée), que seule la languette déroulée montrait, part donc avec le déroulé ; `hint` ne la reprend pas, et `tabChargeBonus`, `tabChargeWeakenNext`, `tabChargeWeakenNow` partent avec `tabTurns` (Task 5).
 - **D24 — Les trois textes d'illustration que §8 ne cite pas se réécrivent** (*filtre 1* ; reclassée T par l'orchestrateur, de P-b). « carte Héros » à `tutorial_play_card_widget.dart:192` et `:539`, et la légende « Le panneau réel (normalement en bas à droite) » à `tutorial_enemy_intents_widget.dart:129-130`, se réécrivent en Task 10 : B123 veut des visuels de la scène neuve, les laisser la contredirait. Leur texte reprend le vocabulaire des textes de §8 que le propriétaire a validés en B123 — « votre Héros » pour la carte, comme « Glissez la carte sur votre Héros, ou touchez-le ! » ; pour la légende, l'idée de « leur intention s'affiche au-dessus de leur barre de PV » —, en français et en anglais. Les trois chaînes sont écrites en dur dans leurs widgets (`isFrench ? '…' : '…'`, re-mesuré le 29/11), pas dans un ARB : elles le restent ; aucun test ne les lit.
+- **D25 — Le médaillon ne reçoit le survol que de l'arbitre du jeu** (*filtre 5* ; tranchée par l'orchestrateur, constats P2-1 et 7.1). Flame livre un survol à tous les composants sous le pointeur (`pointer_move_dispatcher.dart:22`, flame 1.38.2) : un médaillon à `HoverCallbacks` ouvrirait son détail sous une carte de la main remontée qui le couvre (prouvé par une sonde montée). Le médaillon n'a donc pas de `HoverCallbacks` ; `refreshHover`, l'arbitre du survol de la main, désigne aussi le médaillon sous le pointeur, **seulement quand aucune carte de la main n'y est désignée** — la règle d'A27 : un seul arbitre, le dessiné par-dessus. L'appui long reste aux `TapCallbacks` du médaillon, que Flame donne déjà au dessiné par-dessus.
+- **D26 — `CardTooltipAnchor` est déclaré dans `hud_layout.dart`** (*filtre 5* ; tranchée par l'orchestrateur, constats P2-14 et 8.2). Le `typedef` vit dans le calcul pur que le jeu (Flame) et l'infobulle (Flutter) importent déjà ; `combat_tooltip_overlay.dart` n'importe plus `heros_draft_game.dart`, qui tirerait Flame dans l'interface.
 
 ## Ce que la re-mesure ajoute à la spec
 
 Re-mesuré le 29/11 sur `8ecd93df` :
 
 - **Juste** : les six fichiers de test qui partent et leurs 59 tests (`creature_fit_test` 3, `window_background_test` 3, `enemy_row_test` 21, `board_scale_test` 21, `tier_frames_test` 9, `target_outline_test` 2, comptés à l'exécution) ; le cache de Flame passe de 16 images à 20 ; les vingt sites d'ancrage de §5.12 ; la boucle des clés ARB écrit ses neuf clés.
-- **Faux ou incomplet, sans arrêt** : `enemy_sheet_view_test` compte 14 tests à l'exécution (12 déclarations) ; `heros_draft_game_targeting_test` 34 (sa boucle des cinq tiers) ; `test/widget/signature_bar_test.dart` ne porte plus que le test de `signatureBandPlacement` (1), qui part ; `enemy_intents_panel_texts_test.dart` ne porte plus que `intentsPanelMaxHeight` (3), qui part (Task 8) ; `game_data_loader_test.dart:325-334` refuse un registre sans `tier_frames.json` et part, `:337-350` ne lit que des clés factices ; `TierMarkCatalog` n'expose ni ses chemins ni rien que `imagesToPreload` puisse lire (D10 de la partie 1) : la Task 5 lui ajoute `paths` ; le doc-commentaire de `classCard` (`hero_data.dart:14-15`, « C'est elle que `HeroCard` affiche en combat ») devient faux, celui de `combatSprite` (`:18-22`) cite une tâche ; `art_src/docs/workflow_creature.md:353` exporte encore en `--taille 128x192`, et `art_src/docs/workflow_fond.md:38` décrit les fonds de fenêtre qui partent (Task 11).
+- **Faux ou incomplet, sans arrêt** : `enemy_sheet_view_test` compte 12 tests et `status_readout_test` 18 (le rapport JSON de `flutter test` y ajoute `(setUpAll)` et `(tearDownAll)`, qui ne comptent pas) ; `heros_draft_game_targeting_test` 34 (sa boucle des cinq tiers) ; `test/widget/signature_bar_test.dart` ne porte plus que le test de `signatureBandPlacement` (1), qui part ; `enemy_intents_panel_texts_test.dart` ne porte plus que `intentsPanelMaxHeight` (3), qui part (Task 8) ; `game_data_loader_test.dart:325-334` refuse un registre sans `tier_frames.json` et part, `:337-350` ne lit que des clés factices ; `TierMarkCatalog` n'expose ni ses chemins ni rien que `imagesToPreload` puisse lire (D10 de la partie 1) : la Task 5 lui ajoute `paths` ; le doc-commentaire de `classCard` (`hero_data.dart:14-15`, « C'est elle que `HeroCard` affiche en combat ») devient faux, celui de `combatSprite` (`:18-22`) cite une tâche ; `art_src/docs/workflow_creature.md:353` exporte encore en `--taille 128x192`, et `art_src/docs/workflow_fond.md:38` décrit les fonds de fenêtre qui partent (Task 11).
 - **Deux questions nées en écrivant, signalées P, reclassées T par l'orchestrateur** : D23 et D24.
 
 ## Carte des fichiers
@@ -137,7 +139,7 @@ En tête, avant que le dessin de la main au repos ne s'y appuie (compte rendu §
 - Replace : `assets/data/enemies/{slime,gobelin,squelette,orc}/sprite.png` ; `assets/data/locations/forest/combat.png`
 - Create : `assets/data/enemies/{slime,gobelin,squelette,orc}/sprite_shadow.png`
 - Modify : les quatre `assets/data/enemies/<id>/enemy.json` ; `lib/models/data/enemy_data.dart:10`, `:32`, `:46-87` ; `lib/models/enemy_instance.dart:100-118` ; `lib/models/data/hero_data.dart:14-22` (doc seulement) ; `lib/services/content_editor/entity_descriptor.dart:683`
-- Modify (test) : `test/unit/referential_integrity_test.dart:547-587`, `:589-636`, `:657-683` ; `test/unit/enemy_intent_test.dart:220-226` (et un test) ; `test/unit/combat_state_test.dart` (un test) ; `test/unit/audio/audio_source_models_test.dart:48-52` ; `test/unit/tier_marks_test.dart:30-31` ; `test/unit/tier_frames_test.dart:30-31` ; `test/unit/asset_path_convention_test.dart:49` ; `test/unit/real_bundle_load_test.dart:92-94` ; `test/unit/content_editor/entity_descriptor_test.dart:243-244` ; `test/widget/content_editor_screen_test.dart:702-716`
+- Modify (test) : `test/unit/referential_integrity_test.dart:11`, `:547-587`, `:589-636`, `:657-683` ; `test/unit/content_editor/entity_validator_test.dart:1082-1095` ; `test/unit/enemy_intent_test.dart:220-226` (et un test) ; `test/unit/combat_state_test.dart` (un test) ; `test/unit/audio/audio_source_models_test.dart:48-52` ; `test/unit/tier_marks_test.dart:30-31` ; `test/unit/tier_frames_test.dart:30-31` ; `test/unit/asset_path_convention_test.dart:49` ; `test/unit/real_bundle_load_test.dart:92-94` ; `test/unit/content_editor/entity_descriptor_test.dart:243-244` ; `test/widget/content_editor_screen_test.dart:702-716`
 
 **Interfaces :**
 - Produces — `EnemyData.shadowPath` (`String`), l'ombre du sprite, même taille que lui.
@@ -145,14 +147,14 @@ En tête, avant que le dessin de la main au repos ne s'y appuie (compte rendu §
 **Trous confiés à cette tâche :** « L'ombre dans le masque : le test des sprites livrés vérifie que l'ombre n'est pas dans le PNG de la créature » (ennemis) ; « `heroShadowBelowFeet` relié au test des sprites livrés » (§4) ; « les champs neufs obligatoires : un défaut au constructeur, l'obligation au chargement ; l'aller-retour `EnemyInstance` avec `shadowPath`, à créer » ; « deux doc-commentaires qui citent une tâche (`hero_data.dart`) » (§4).
 
 - [ ] **Step 1 : les tests rouges.**
-  - `referential_integrity_test.dart` : le test des héros (`:589-636`) et un test neuf qui remplace `chaque sprite livre est un sprite neuf ou une peinture…` (`:657-683`) partagent une aide, `_spriteFaults(String id, String sprite, String shadow)`, extraite du corps d'aujourd'hui : même taille ; alpha 0 ou 255 ; aucune rangée `H − 12` à `H − 1` opaque dans la créature ; au moins un pixel d'ombre sous le sol. Le test des héros gagne `heroShadowBelowFeet` : pour chaque héros, `(dernière rangée opaque de l'ombre + 1) − (H − 12) == heroShadowBelowFeet` (4, mesuré : ombre de `H − 17` à `H − 9`). Le test neuf, `chaque ennemi : sprite et ombre de meme taille, rien de la creature sous son sol`, applique l'aide aux quatre ennemis. La constante `oldSpriteRect`, que seul le test retiré lisait, part. `chaque dossier de classe et d ennemi porte son image` (`:547-587`) exige `shadowPath == 'assets/data/enemies/<id>/sprite_shadow.png'` et le fichier.
+  - `referential_integrity_test.dart` : le test des héros (`:589-636`) et un test neuf qui remplace `chaque sprite livre est un sprite neuf ou une peinture…` (`:657-683`) partagent une aide, `_spriteFaults(String id, String sprite, String shadow)`, extraite du corps d'aujourd'hui : même taille ; alpha 0 ou 255 ; aucune rangée `H − 12` à `H − 1` opaque dans la créature ; au moins un pixel d'ombre sous le sol. Le test des héros gagne `heroShadowBelowFeet` : pour chaque héros, `(dernière rangée opaque de l'ombre + 1) − (H − 12) == heroShadowBelowFeet` (4, mesuré : ombre de `H − 17` à `H − 9`). Le test neuf, `chaque ennemi : sprite et ombre de meme taille, rien de la creature sous son sol`, applique l'aide aux quatre ennemis. L'import de `creature_fit.dart` (`:11`), que seul le test retiré lisait (pour `oldSpriteRect`, déclarée dans `creature_fit.dart`, qui part avec lui à la Task 5), cède la place à celui de `board_unit.dart` (`heroShadowBelowFeet`). `chaque dossier de classe et d ennemi porte son image` (`:547-587`) exige `shadowPath == 'assets/data/enemies/<id>/sprite_shadow.png'` et le fichier.
   - `enemy_intent_test.dart` : `shadowPath absent fait echouer la lecture, nomme` — `EnemyData.fromJson(enemy(...)..remove('shadowPath'))` lève une `FormatException` dont le message contient `shadowPath` et l'id ; l'aide `enemy()` (`:220-226`) gagne `'shadowPath': 'orc_shadow.png'`.
   - `combat_state_test.dart` : `l aller-retour d EnemyInstance garde shadowPath` — `EnemyInstance.fromJson(instance.toJson()).data.shadowPath == 'assets/data/enemies/orc/sprite_shadow.png'`.
 - [ ] **Step 2 : rougir.** `flutter test test/unit/referential_integrity_test.dart test/unit/enemy_intent_test.dart test/unit/combat_state_test.dart` → rouge.
 - [ ] **Step 3 : l'export**, depuis `art_src/tools`, neuf commandes (A21, §11) — pour chaque ennemi, `--calques Créature` vers `sprite.png` puis `--calques Ombre` vers `sprite_shadow.png` :
   `python export_jeu.py ../sprites/slimes/tier_1/slime.aseprite ../../assets/data/enemies/slime/sprite.png --calques Créature --taille 162x152`
   `python export_jeu.py ../sprites/slimes/tier_1/slime.aseprite ../../assets/data/enemies/slime/sprite_shadow.png --calques Ombre --taille 162x152`
-  et de même `gobelin/tier_1/gobelin.aseprite` (`198x278`), `squelette/tier_2/squelette.aseprite` (`166x286`), `orc/tier_3/orc.aseprite` (`280x306`) ; puis l'arène : `python export_jeu.py ../decors/forest/arene/forest_arene_pins_detail.aseprite ../../assets/data/locations/forest/combat.png --calques Décor --taille 640x360`. Sortie attendue de chacune : `exportés :`, le calque demandé, `laissés :`, l'autre, puis `<cible> : <L>x<H>`, code 0. Les dossiers sont déclarés (`pubspec.yaml:47-61`) : `dart run tool/sync_assets.dart --check` → code 0, `pubspec.yaml` inchangé. Supprimer `build/unit_test_assets`.
+  et de même `gobelin/tier_1/gobelin.aseprite` (`198x278`), `squelette/tier_2/squelette.aseprite` (`166x286`), `orc/tier_3/orc.aseprite` (`280x306`) ; puis l'arène : `python export_jeu.py ../decors/forest/arene/forest_arene_pins_detail.aseprite ../../assets/data/locations/forest/combat.png --calques Décor --taille 640x360`. Sortie attendue de chaque sprite : `exportés :`, le calque demandé, `laissés :`, l'autre, puis `<cible> : <L>x<H>`, code 0 ; de l'arène, qui n'a que son calque « Décor » : `exportés :`, `  Décor`, `laissés :`, `  aucun`, puis `../../assets/data/locations/forest/combat.png : 640x360`, code 0. Les dossiers sont déclarés (`pubspec.yaml:47-61`) : `dart run tool/sync_assets.dart --check` → code 0, `pubspec.yaml` inchangé. Supprimer `build/unit_test_assets`.
 - [ ] **Step 4 : implémenter.** Le code, en entier :
 
 `enemy_data.dart` — le champ après `spritePath`, le constructeur, la lecture :
@@ -203,7 +205,7 @@ Les quatre `enemy.json`, après `spritePath` : `"shadowPath": "assets/data/enemi
   /// qu'aux constructions écrites en code.
 ```
 
-- [ ] **Step 5 : réécrire ce que la donnée neuve casse**, chaque fois sur la même raison qu'avant : les JSON d'ennemi écrits par les tests gagnent `shadowPath` — `audio_source_models_test.dart:48-52`, `tier_marks_test.dart:30-31` et `tier_frames_test.dart:30-31` (`"shadowPath":"rat_shadow.png"`), l'ennemi ensemencé de `content_editor_screen_test.dart:702-716` (`seedGobelin` : le chemin et le fichier `sprite_shadow.png` à côté de `sprite.png`) ; `asset_path_convention_test.dart:49` gagne `check('enemies', 'shadowPath')` ; `real_bundle_load_test.dart:92-94` exige `assets/data/enemies/$id/sprite_shadow.png` ; `entity_descriptor_test.dart:243-244` exige `imagePathOf('gobelin', 'shadowPath') == 'assets/data/enemies/gobelin/sprite_shadow.png'` et `isComputedImage('shadowPath')`. Un autre test qui rougirait sur `shadowPath` reçoit le même chemin ; aucun n'est retiré.
+- [ ] **Step 5 : réécrire ce que la donnée neuve casse**, chaque fois sur la même raison qu'avant : les JSON d'ennemi écrits par les tests gagnent `shadowPath` — `audio_source_models_test.dart:48-52`, `tier_marks_test.dart:30-31` et `tier_frames_test.dart:30-31` (`"shadowPath":"rat_shadow.png"`), l'ennemi ensemencé de `content_editor_screen_test.dart:702-716` (`seedGobelin` : le chemin et le fichier `sprite_shadow.png` à côté de `sprite.png`) ; `asset_path_convention_test.dart:49` gagne `check('enemies', 'shadowPath')` ; `real_bundle_load_test.dart:92-94` exige `assets/data/enemies/$id/sprite_shadow.png` ; `entity_descriptor_test.dart:243-244` exige `imagePathOf('gobelin', 'shadowPath') == 'assets/data/enemies/gobelin/sprite_shadow.png'` et `isComputedImage('shadowPath')` ; `entity_validator_test.dart:1082-1095` (`une image obligatoire absente est refusee en modification`) écrit `sprite_shadow.png` à côté de l'`enemy.json` du troll (`File('$root/assets/data/enemies/troll/sprite_shadow.png').writeAsBytesSync(const [])`), pour que `spritePath` reste sa seule faute. Un autre test qui rougirait sur `shadowPath` reçoit le même chemin ; aucun n'est retiré.
 - [ ] **Step 6 : vérifier.** `flutter test test/unit/referential_integrity_test.dart test/unit/enemy_intent_test.dart test/unit/combat_state_test.dart test/unit/content_editor test/widget/content_editor_screen_test.dart test/unit/asset_path_convention_test.dart test/unit/real_bundle_load_test.dart test/unit/tier_marks_test.dart test/unit/tier_frames_test.dart test/unit/location_catalog_test.dart test/unit/audio` → vert (la forêt garde ses 640 × 360, `location_catalog_test` 14) ; `git diff --stat 8ecd93df -- assets` → les quatre `sprite.png`, les quatre `sprite_shadow.png`, les quatre `enemy.json`, `combat.png` ; `dart analyze` → `No issues found!` ; `flutter test` → **2199** (2197 + 2 : `enemy_intent_test` 1, `combat_state_test` 1 ; le test des sprites d'ennemis remplace celui des peintures).
 - [ ] **Step 7 : commit.** `git add` par chemin ; `feat(bestiaire): les sprites des ennemis et leurs ombres, l arene des pins`.
 
@@ -597,8 +599,8 @@ class FrostShards extends PositionComponent {
 }
 ```
 
-  et `FrostShell.shatter()` ne génère plus d'éclats : il ajoute `FrostShards(area: size.toRect())` et se retire (`removeFromParent()`), garde `if (_shattered) return;` ; son `render` ne dessine plus que le voile ; `_shards`, `_shatterAge` et `_renderShards` partent. La gangue d'aujourd'hui se brise donc par les mêmes éclats que le voile de demain, à l'identique.
-- [ ] **Step 4 : vérifier.** `flutter test test/unit/silhouette_layers_test.dart test/unit/heros_draft_game_targeting_test.dart` → vert, le premier `+3` ; `git grep -l -w -e SilhouetteFx -e FrostVeil -- lib` → `silhouette_fx.dart` seul (son lecteur est la Task 5) ; `git grep -n "class FrostShards" -- lib` → `frost_shell.dart` ; `dart analyze` → `No issues found!` ; `flutter test` → **2202** (2199 + 3).
+  et `FrostShell.shatter()` ne génère plus d'éclats : il pose les éclats **sur son parent**, à sa place, puis se retire — `if (_shattered) return; _shattered = true; parent?.add(FrostShards(area: Rect.fromLTWH(position.x, position.y, size.x, size.y))); removeFromParent();` (ajoutés à la gangue elle-même, les éclats partiraient avec elle sans se voir) ; son `render` ne dessine plus que le voile ; `_shards`, `_shatterAge` et `_renderShards` partent. La gangue d'aujourd'hui se brise donc par les mêmes éclats que le voile de demain, à l'identique.
+- [ ] **Step 4 : vérifier.** `flutter test test/unit/silhouette_layers_test.dart test/unit/heros_draft_game_targeting_test.dart` → vert, le premier `+3` ; `git grep --untracked -l -w -e SilhouetteFx -e FrostVeil -- lib` → `silhouette_fx.dart` seul (son lecteur est la Task 5 ; `--untracked`, le fichier n'étant pas encore suivi) ; `git grep -n "class FrostShards" -- lib` → `frost_shell.dart` ; `dart analyze` → `No issues found!` ; `flutter test` → **2202** (2199 + 3).
 - [ ] **Step 5 : commit.** `git add lib/game/systems/silhouette_layers.dart lib/game/components/visual_effects/silhouette_fx.dart lib/game/components/visual_effects/frost_shell.dart lib/game/heros_draft_game.dart test/unit/silhouette_layers_test.dart` ; `feat(bestiaire): le peintre de silhouette, contour halos et voile de gel`.
 
 ### Task 4: Les ornements — la barre généralisée, la crête de l'ennemi, celle du héros, les statuts cachés
@@ -1160,6 +1162,8 @@ import 'package:flame/components.dart';
 
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
+// Le getter `pipRects` de la crête masque la fonction de même nom.
+import '../../systems/ornament_layout.dart' as ornament show pipRects;
 import '../../systems/status_readout.dart';
 import '../widgets/ornament_paint.dart';
 import 'combat_health_bar.dart';
@@ -1201,7 +1205,7 @@ class EnemyCrest extends PositionComponent {
   /// liseré de l'infobulle.
   void setIntent(List<IntentPip> pips, {required Color hoverColor}) {
     _pips = [for (final pip in pips) _PipPainter(pip)];
-    _pipRects = pipRects(
+    _pipRects = ornament.pipRects(
       valueWidths: [for (final pip in _pips) pip.valueWidth],
       bottom: layout.pipsBottom,
     );
@@ -1451,22 +1455,22 @@ class StatusDrawer extends PositionComponent with TapCallbacks {
 ARB — `app_en.arb`, à côté de `sheetHp` : `"heroHpBar": "{current} / {max} HP",` et `"@heroHpBar": { "placeholders": { "current": { "type": "int" }, "max": { "type": "int" } } },` ; `app_fr.arb` : `"heroHpBar": "{current} / {max} PV",`. Puis `flutter gen-l10n`.
 
 `combat_tap_forwarding_test.dart` : l'import et `:38` lisent `CombatHealthBar.enemy()` (`isNot(isA<TapCallbacks>())`), même raison.
-- [ ] **Step 4 : vérifier.** `flutter test test/unit/ornament_layout_test.dart test/unit/health_trail_test.dart test/unit/combat_tap_forwarding_test.dart test/unit/heros_draft_game_targeting_test.dart` → vert ; `git grep -l -w -e EnemyCrest -e HeroCrest -e StatusDrawer -- lib` → leurs trois fichiers seuls (leur lecteur est la Task 5) ; `git grep -n "EnemyHealthBar\|enemy_health_bar" -- lib test` → rien ; `dart analyze` → `No issues found!` ; `flutter test` → **2206** (2202 + 4).
+- [ ] **Step 4 : vérifier.** `flutter test test/unit/ornament_layout_test.dart test/unit/health_trail_test.dart test/unit/combat_tap_forwarding_test.dart test/unit/heros_draft_game_targeting_test.dart` → vert ; `git grep --untracked -l -w -e EnemyCrest -e HeroCrest -e StatusDrawer -- lib` → leurs trois fichiers seuls (leur lecteur est la Task 5) ; `git grep -n "EnemyHealthBar\|enemy_health_bar" -- lib test` → rien ; `dart analyze` → `No issues found!` ; `flutter test` → **2206** (2202 + 4).
 - [ ] **Step 5 : commit.** `git add` par chemin (le `git mv` compris, les trois `app_localizations*.dart`) ; `feat(bestiaire): les ornements, la barre generalisee la crete et les statuts caches`.
 
 ### Task 5: L'entité composée, posée sur l'arc
 
-À risque (2.1 et 2.2, D1, D4). La bascule du plateau : `EnemyCard` et `HeroCard` deviennent des entités au sol, à `s·k` et `s`, dont `SilhouetteFx` est la créature et dont les ornements vivent dans un calque ; `LayoutSystem` les pose sur l'arc et par profondeur ; la zone suit le masque ; les effets partent du corps ; la carte d'ennemi de la vague 2 et tout ce qui la servait partent. La fiche garde ici son ×2 d'aujourd'hui (`GameConstants.inspectionScale`), ancrée aux pieds : son facteur, le héros et le rappel neuf sont la Task 6.
+À risque (2.1 et 2.2, D1, D4). La bascule du plateau — l'arc posé à l'échelle de l'écran, depuis le haut, par `s` (B124, `BoardUnit.toScreen`) : `EnemyCard` et `HeroCard` deviennent des entités au sol, à `s·k` et `s`, dont `SilhouetteFx` est la créature et dont les ornements vivent dans un calque ; `LayoutSystem` les pose sur l'arc et par profondeur ; la zone suit le masque ; les effets partent du corps ; la carte d'ennemi de la vague 2 et tout ce qui la servait partent. La fiche garde ici son ×2 d'aujourd'hui (`GameConstants.inspectionScale`), ancrée aux pieds : son facteur, le héros et le rappel neuf sont la Task 6.
 
 **Files :**
 - Rewrite : `lib/game/components/entities/combat_entity.dart`, `enemy_card.dart`, `hero_card.dart`, `status_tabs.dart` ; `lib/game/systems/entity_hover.dart`
-- Modify : `lib/game/heros_draft_game.dart` (imports `:22`, `:40-41` ; `:70-72`, `:86-87`, `:94-97`, `:120-123`, `:221`, `:293-334`, `:417-424`, `:438-491`, `:551-574`) ; `lib/game/systems/state_sync_system.dart:1-27`, `:49-62`, `:112-135`, `:168-188` ; `lib/game/systems/layout_system.dart:7-8`, `:106-137` ; `lib/game/systems/combat_visual_system.dart:51-75` ; `lib/game/components/visual_effects/card_animator.dart:219-220`, `:269-272`, `:302-320`, `:340`, `:399`, `:425-436`, `:547-562` ; `lib/game/components/widgets/card_interaction_handler.dart:161-166` ; `lib/game/components/visual_effects/frost_shell.dart` (le composant `FrostShell` part, ses constantes restent) ; `lib/game/systems/sprite_metrics.dart:180-185` ; `lib/game/systems/status_readout.dart:31-33`, `:38-41`, `:50`, `:82-83`, `:178`, `:187-189` ; `lib/game/game_constants.dart:13-15`, `:48-49`, `:57-103` ; `lib/models/data/game_data_registry.dart:15`, `:55-63`, `:87`, `:95-107` ; `lib/models/data/tier_mark_data.dart` ; `lib/models/data/location_data.dart:17-34`, `:52-53`, `:82-114` ; `lib/services/game_data_service.dart:5`, `:9`, `:183-189`, `:199-200`, `:208-217`, `:241`, `:262-313` ; `lib/game/systems/hud_layout.dart:95-98` ; `lib/ui/screens/game_screen.dart:318` ; `pubspec.yaml` (`assets:`, par l'outil) ; ARB (quatre clés retirées) et les trois `app_localizations*.dart`
+- Modify : `lib/game/heros_draft_game.dart` (imports `:22`, `:40-41` ; `:70-72`, `:86-87`, `:94-97`, `:120-123`, `:221`, `:293-334`, `:417-424`, `:438-491`, `:551-574`) ; `lib/game/systems/state_sync_system.dart:1-27`, `:49-62`, `:112-135`, `:168-188` ; `lib/game/systems/layout_system.dart:7-8`, `:106-137` ; `lib/game/systems/combat_visual_system.dart:51-75` ; `lib/game/components/visual_effects/card_animator.dart:219-220`, `:269-272`, `:302-320`, `:340`, `:399`, `:425-436`, `:547-562` ; `lib/game/components/widgets/card_interaction_handler.dart:161-166` ; `lib/game/components/visual_effects/frost_shell.dart` (le composant `FrostShell` part, ses constantes restent) ; `lib/game/systems/sprite_metrics.dart:180-185` ; `lib/game/systems/status_readout.dart:31-33`, `:38-41`, `:50`, `:82-83`, `:178`, `:187-189` ; `lib/game/game_constants.dart:13-15`, `:48-49`, `:57-103` ; `lib/models/data/game_data_registry.dart:15`, `:55-63`, `:87`, `:95-107` ; `lib/models/data/tier_mark_data.dart` ; `lib/models/data/location_data.dart:17-34`, `:52-53`, `:82-114` ; `lib/services/game_data_service.dart:5`, `:9`, `:183-189`, `:199-200`, `:208-217`, `:241`, `:262-313` ; `lib/game/systems/hud_layout.dart:18-21` ; `lib/ui/screens/game_screen.dart:318` ; `pubspec.yaml` (`assets:`, par l'outil) ; ARB (quatre clés retirées) et les trois `app_localizations*.dart`
 - Delete : `lib/models/data/tier_frame_data.dart` ; `lib/game/systems/{creature_fit,window_background,enemy_row,board_scale}.dart` ; `lib/game/components/entities/{target_outline,health_bar}.dart` ; `lib/game/components/visual_effects/charge_halo.dart` ; `assets/data/tier_frames.json`, `assets/data/frames/`, `assets/data/locations/forest/window_{1,2,3}.png` ; `test/unit/{creature_fit,window_background,enemy_row,board_scale,tier_frames,target_outline}_test.dart`, `test/unit/tier_frame_fixture.dart`
 - Create (test) : `test/unit/sprite_metrics_fixture.dart`
 - Modify (test) : `test/unit/heros_draft_game_targeting_test.dart`, `combat_tap_forwarding_test.dart`, `entity_hover_test.dart`, `sprite_metrics_test.dart`, `location_catalog_test.dart`, `game_data_registry_preload_test.dart`, `game_data_loader_test.dart:325-350`, `real_bundle_load_test.dart:80`, `:88-99`, `entity_id_convention_test.dart:18-24`, `flame_image_prefix_test.dart:12-35`, `:51-75`, `tier_marks_test.dart:15-31`, `status_readout_test.dart:131-158`, `:160-165`, `:167-179`, `:206-220`, `:366-376`, `tier_mark_fixture.dart`, `hud_layout_test.dart` et `inspection_fit_test.dart` (`boardTopGuard(…, s:)`)
 
 **Interfaces :**
-- Consumes : `SpriteMetrics`, `EntityZone` (partie 1) ; `placeOnArc`, `ArcEntity`, `ArcMode`, `arcBandHalfWidth`, `depthRanks` (`arc_layout.dart`) ; `BoardUnit`, `heroFeetRefY` (Task 1) ; `hudUnitFor`, `boardTopGuard` (`hud_layout.dart:88`, `:97`) ; `TierMarkCatalog.markFor` ; `statusIcons`, `EnemyStackLayout`, `HeroOrnamentLayout`, `heroStackAboveCrown` (`ornament_layout.dart`, Task 4) ; `SilhouetteFx`, `SilhouetteOutline`, `FrostVeil` (Task 3) ; `EnemyCrest`, `HeroCrest`, `StatusDrawer`, `CombatHealthBar`, `MorePillPainter`, `OutlinedLabel`, `Glyph`, `paintPanel` (Task 4) ; `EnemyData.shadowPath` (Task 2).
+- Consumes : `SpriteMetrics`, `EntityZone` (partie 1) ; `placeOnArc`, `ArcEntity`, `ArcMode`, `arcBandHalfWidth`, `depthRanks` (`arc_layout.dart`) ; `BoardUnit`, `heroFeetRefY` (Task 1) ; `hudUnitFor`, `boardTopGuard` (`hud_layout.dart:11`, `:20`) ; `TierMarkCatalog.markFor` ; `statusIcons`, `EnemyStackLayout`, `HeroOrnamentLayout`, `heroStackAboveCrown` (`ornament_layout.dart`, Task 4) ; `SilhouetteFx`, `SilhouetteOutline`, `FrostVeil` (Task 3) ; `EnemyCrest`, `HeroCrest`, `StatusDrawer`, `CombatHealthBar`, `MorePillPainter`, `OutlinedLabel`, `Glyph`, `paintPanel` (Task 4) ; `EnemyData.shadowPath` (Task 2).
 - Produces — `HerosDraftGame` : `HerosDraftGame({..., List<String> creatureSprites = const [], TierMarkCatalog tierMarks = const TierMarkCatalog.empty(), ...})` (au lieu de `tierFrames`) ; `double boardK` ; `double get hudUnit` ; `double get boardGuard` ; `Vector2 get heroFeet` ; `SpriteMetrics metricsOf(String path)` ; `late final StatusDrawer statusDrawer` ; `EnemyCard? enemyAt(Vector2 point)`.
 - Produces — `CombatEntity({required SpriteMetrics metrics})` : `metrics`, `ornaments` (`OrnamentLayer`), `silhouette`, `feet`, `crown`, `bodyCenter`, `silhouetteRect`, `pileTop`, `zone`, `zoneContains`, `restScale`, `entityBaseScale`, `refreshRestScale()`, `snapScale()`, `refreshFiltering()`, `flashArmorHit()`, `releaseFrost()` (rend un `FrostVeil?`).
 - Produces — `EnemyCard({required EnemyInstance instance, required SpriteMetrics metrics, required String markPath, required Size markPixels, required onTapEnemy})` : `stackLayout`, `markPixels`, `place(Vector2 feet, {required int depth})`, `restPosition`, `playDeath()`, `inspectionRect()` ; `HeroCard(EntityStats stats, {required HeroData hero, required SpriteMetrics metrics})`.
@@ -1476,24 +1480,24 @@ ARB — `app_en.arb`, à côté de `sheetHp` : `"heroHpBar": "{current} / {max} 
 
 - [ ] **Step 1 : la fixture et les tests rouges.**
   - `test/unit/sprite_metrics_fixture.dart` : `SpriteMetrics testMetrics({int width = 20, int height = 30, Rect opaque = const Rect.fromLTRB(4, 6, 16, 18)})` — les octets RGBA d'un canevas transparent dont le rectangle `opaque` est à alpha 255 ; `tier_mark_fixture.dart` gagne `Size testMarkPixels(int tier)` (les tailles de `testTierMarkSizes`) et `String testMarkPath(int tier) => 'assets/data/tier_marks/tier_$tier.png'`.
-  - `heros_draft_game_targeting_test.dart` — le jeu des tests reçoit `tierMarks: testTierMarks()` ; `_enemy(game, id, {int tier = 1, SpriteMetrics? metrics})` construit `EnemyCard(instance:, metrics: metrics ?? testMetrics(), markPath: testMarkPath(tier), markPixels: testMarkPixels(tier), onTapEnemy:)`. Réécrits : `la carte au repos…` devient `l ennemi au repos est a s fois k, un boss aussi` (1280 × 800 : `game.boardUnit.s` ≈ 0,740741, lissé ; `e1.restScale` et `boss.restScale` valent `s · game.boardK`, `boardK` 1 ; puis `game.boardK = 0.87` et `e1.refreshRestScale()` : `e1.scale.x` vaut `s · 0,87` et `e1.ornaments.scale.x` `1 / 0,87`, à `1e-9` — le calque garde les ornements à `s`, D7) ; `la carte d un ennemi mesure le canevas…` devient `l ennemi mesure le canevas de son sprite, ancre a ses pieds` (`size` (20, 30), `anchor` `Anchor(10 / 20, 18 / 30)`) ; `la selection et la surbrillance posees avant le chargement se voient au chargement` met au cache le sprite, l'ombre et la marque (`createTestImage`, comme aujourd'hui `:453-455`) et lit `highlighted.silhouette.outline == SilhouetteOutline.cyan`, `selected.silhouette.outline == SilhouetteOutline.amber` et `selected.silhouette.amberHalo`. Retirés : `la carte ouverte qui sortirait se decale…` (`:433-447`) et la boucle des cinq tiers (`:470-484`). Ajoutés (6) :
-    1. `un sprite de largeur impaire : les pieds sur la colonne W ~/ 2` — `testMetrics(width: 229, height: 346, opaque: Rect.fromLTRB(4, 4, 224, 334))` : `anchor.x == 114 / 229` ; après `place(Vector2(640, 600), depth: 0)`, `feet` vaut (640, 600) à `1e-9`.
+  - `heros_draft_game_targeting_test.dart` — le jeu des tests reçoit `tierMarks: testTierMarks()`, et `_slime` (`:27-33`) `shadowPath: 'slime_shadow.png'` (le test de chargement met son ombre au cache) ; `_enemy(game, id, {int tier = 1, SpriteMetrics? metrics})` construit `EnemyCard(instance:, metrics: metrics ?? testMetrics(), markPath: testMarkPath(tier), markPixels: testMarkPixels(tier), onTapEnemy:)`. Réécrits : `la carte au repos…` devient `l ennemi au repos est a s fois k, un boss aussi` (1280 × 800 : `game.boardUnit.s` ≈ 0,740741, lissé ; `e1.restScale` et `boss.restScale` valent `s · game.boardK`, `boardK` 1 ; puis `game.boardK = 0.87` et `e1.refreshRestScale()` : `e1.scale.x` vaut `s · 0,87` et `e1.ornaments.scale.x` `1 / 0,87`, à `1e-6` (une échelle de `Vector2` est en Float32) — le calque garde les ornements à `s`, D7) ; `la carte d un ennemi mesure le canevas…` devient `l ennemi mesure le canevas de son sprite, ancre a ses pieds` (`size` (20, 30), `anchor` `Anchor(10 / 20, 18 / 30)`) ; `la selection et la surbrillance posees avant le chargement se voient au chargement` met au cache le sprite, l'ombre et la marque (`createTestImage`, comme aujourd'hui `:453-455`) et lit `highlighted.silhouette.outline == SilhouetteOutline.cyan`, `selected.silhouette.outline == SilhouetteOutline.amber` et `selected.silhouette.amberHalo`. Retirés : `la carte ouverte qui sortirait se decale…` (`:433-447`) et la boucle des cinq tiers (`:470-484`). Ajoutés (6) :
+    1. `un sprite de largeur impaire : les pieds sur la colonne W ~/ 2` — `testMetrics(width: 229, height: 346, opaque: Rect.fromLTRB(4, 4, 224, 334))` : `anchor.x == 114 / 229` ; après `place(Vector2(640, 600), depth: 0)`, `feet` vaut (640, 600) à `1e-3` (Float32).
     2. `les ennemis prennent la priorite de leur profondeur` — trois ennemis, `game.layoutSystem = LayoutSystem()..game = game` ; `repositionEnemies()` : arc à trois places, `priority` [−39, −40, −38] (pieds 575,6 ; 530 ; 575,6) ; `boardK` 1.
     3. `le heros a ses pieds en 940 s` — `game.heroFeet == Vector2(640, 696)` (940 × 0,740741 = 696,3, calé au pixel).
     4. `un tier sans marque leve (A31)` — un jeu sans marques, `StateSyncSystem()..game = game` reçoit `CombatState(enemies: [_instance('e')])` : `update(0)` lève un `StateError` qui nomme `e` et le tier 1.
     5. `metricsOf leve pour un sprite hors de creatureSprites` — `expect(() => game.metricsOf('absent.png'), throwsStateError)`.
-    6. `un prechargement qui echoue ne cree aucun systeme` — un jeu dont `imagesToPreload` est `['absent.png']` : `await expectLater(game.onLoad(), throwsA(anything))` ; `game.stateSyncSystem` reste nul (Review Focus 1).
-  - `combat_tap_forwarding_test.dart` (5, réécrit) : `ni la barre ni les cretes ni les languettes ne prennent d appui` (`CombatHealthBar.enemy()`, `CombatHealthBar.hero()`, `HeroCrest(...)`, `StatusTabs(side: StatusSide.right)`) ; `la zone par le masque : l anneau de 4 pixels d art recoit l appui, au-dela non` (`containsLocalPoint(Vector2(0.5, 10))` vrai, `(-0.5, 10)` faux, `(19.5, 10)` vrai, `(20.5, 10)` faux) ; `la barre et la pile recoivent l appui par la zone` (le point du calque (0, −70), soit `(10, -64)` dans l'ennemi à l'échelle 1, vrai ; `(10, -200)` faux) ; `une silhouette vide ne prend que sa pile` (`testMetrics(opaque: Rect.zero)` : `(5, 5)` faux, la barre vraie) ; `sous la reduction et dans la fiche, l anneau suit l echelle` (un ennemi du jeu des tests, `boardK` 0,87 puis `refreshRestScale()`, puis `isInspected = true` et `snapScale()` : à chaque fois `zone.contains` du point `absolutePositionOf(Vector2(0.5, 10))` vrai, de `(-0.5, 10)` faux).
+    6. `un prechargement qui echoue ne cree aucun systeme` — un jeu dont `imagesToPreload` est `['absent.png']` : `await runZonedGuarded(() => expectLater(failing.onLoad(), throwsA(anything)), (error, _) => leaked.add(error));` — le cache de Flame garde un `then` sans gestionnaire d'erreur (`flame-1.38.2/lib/src/cache/images.dart:196-201`), et l'échec remonte une seconde fois hors d'`onLoad`, que la zone retient (`import 'dart:async';`) ; puis `failing.stateSyncSystem` reste nul (Review Focus 1).
+  - `combat_tap_forwarding_test.dart` (5, réécrit) : `ni la barre ni les cretes ni les languettes ne prennent d appui` (`CombatHealthBar.enemy()`, `CombatHealthBar.hero()`, `HeroCrest(...)`, `StatusTabs(side: StatusSide.right)`) ; `la zone par le masque : l anneau de 4 pixels d art recoit l appui, au-dela non` (`containsLocalPoint(Vector2(0.5, 10))` vrai, `(-0.5, 10)` faux, `(19.5, 10)` vrai, `(20.5, 10)` faux) ; `la barre et la pile recoivent l appui par la zone` (le point du calque (0, −70), soit `(10, -64)` dans l'ennemi à l'échelle 1, vrai ; `(10, -200)` faux) ; `une silhouette vide ne prend que sa pile` (`testMetrics(opaque: Rect.zero)` : `(5, 5)` faux, la barre vraie) ; `sous la reduction et dans la fiche, l anneau suit l echelle` (un ennemi d'un `HerosDraftGame` construit dans le test et redimensionné en 1280 × 800, posé par `e.place(Vector2(640, 400), depth: 0)` — l'agrandissement de la Task 6 lit ses pieds —, `boardK` 0,87 puis `refreshRestScale()`, puis `isInspected = true` et `snapScale()` : à chaque fois `zone.contains` du point `absolutePositionOf(Vector2(0.5, 10))` vrai, de `(-0.5, 10)` faux).
   - `sprite_metrics_test.dart` (+1) : `EntityZone a echelle nulle ne contient que ses rectangles` — `EntityZone(mask: (masque plein), origin: Offset.zero, scale: 0)` : `(0, 0)` faux ; avec `rects: [Rect.fromLTWH(0, 0, 4, 4)]`, `(1, 1)` vrai.
-  - `entity_hover_test.dart` (10, réécrit sur `EntityZone` ; les zones de test sont des masques pleins posés) : gardés et réécrits — `le pointeur dans une zone la designe`, `ailleurs : aucune`, `deux zones qui se recouvrent : la dessinee par-dessus, meme courante` (A27 : la courante ne l'emporte plus hors de son tiroir), `l appui, le survol et le lacher choisissent la meme entite : la derniere dessinee qui contient le point`, `la barre et la pile appartiennent a l ennemi` (un rectangle de la zone) ; neuf — `le tiroir ouvert de la courante l emporte sur la zone dessinee par-dessus` (`currentDrawer` contient le point : la courante ; hors du tiroir : la dessinée par-dessus) ; inchangés — les quatre tests d'`inDrawOrder` et de `topmostWhere`. Retirés : les deux tests des languettes voisines au repos (B91), `une languette au repos designe sa carte`, les trois d'`unfoldsInward`, les trois de `la zone d un ennemi` (cinq tiers, coins, gabarit).
-  - `location_catalog_test.dart` (13) : `la foret : son decor de combat` (sans fonds) ; retirés : `deux fonds sont refuses`, `quatre fonds sont refuses` ; neuf : `un window_1.png est un nom de fichier inconnu` ; le test des tailles livrées ne lit plus que `combat.png` (640 × 360) ; `_forestKeys` ne rend que `combat.png`.
+  - `entity_hover_test.dart` (10, réécrit sur `EntityZone` ; les zones de test sont des masques pleins posés) : gardés et réécrits — `le pointeur dans une zone la designe` (`:14-25`), `ailleurs : aucune`, `deux zones qui se recouvrent : la dessinee par-dessus, meme courante` (A27 : la courante ne l'emporte plus hors de son tiroir), `l appui, le survol et le lacher choisissent la meme entite : la derniere dessinee qui contient le point`, `la barre et la pile appartiennent a l ennemi` (un rectangle de la zone) ; neuf, à la place de `dans les languettes deroulees de la courante, hors de sa carte : la courante` (`:27-…`) — `le tiroir ouvert de la courante l emporte sur la zone dessinee par-dessus` (`currentDrawer` contient le point : la courante ; hors du tiroir : la dessinée par-dessus) ; inchangés — les quatre tests d'`inDrawOrder` et de `topmostWhere`. Retirés : les deux tests des languettes voisines au repos (B91), `une languette au repos designe sa carte`, les trois d'`unfoldsInward`, les trois de `la zone d un ennemi` (cinq tiers, coins, gabarit).
+  - `location_catalog_test.dart` (13) : `la foret : son decor de combat` (`images` vaut `[combat.png]`) ; retirés : `deux fonds sont refuses`, `quatre fonds sont refuses` ; neuf : `un window_1.png est un nom de fichier inconnu` (`[..._forestKeys(), window_1.png]`, la seule faute contient `nom de fichier inconnu`) ; trois tests se rebâtissent sans les clés `window_<n>` — `un lieu sans combat.png est refuse` sur `rest.png` seul, `deux lieux sont refuses` et `un dossier de lieu hors snake_case est refuse` sans les fonds de leur second dossier — et `le chargement refuse un second lieu` perd `tier_frames.json` et les fonds de son `FakeBundle` ; le test des tailles livrées devient `le lieu courant livre est la foret, son decor a la taille de B74` (`images` vaut le seul décor, 640 × 360) ; `_forestKeys` ne rend que `combat.png`.
   - `game_data_registry_preload_test.dart` (4, réécrits) : `rassemble les sprites de combat, les ombres et les sprites d ennemis sans doublon` ; `ignore les chemins vides` ; `prend le sprite de combat, ni la carte de classe ni l icone ; creatureSprites ne prend pas les ombres` ; `ajoute les cinq marques et le decor du lieu courant` (`tierMarks: testTierMarks()`, un seul `combat.png`).
   - `flame_image_prefix_test.dart` : `les 20 images se chargent sous des cles distinctes egales a leur chemin` — `hasLength(20)` (sept sprites, sept ombres, cinq marques, le décor) ; la boucle finale lit `hero.combatSprite` (`:69-75`).
   - `real_bundle_load_test.dart` : `:80` n'attend plus `tier_frames.json` ; `:88-99` n'attend plus `frames/tier_<n>.png` ni `window_<n>.png`, et attend `combat.png`.
   - `entity_id_convention_test.dart:18-24` : `tier_frames.json` quitte `_configDocuments` (quatre documents ; le doc-commentaire dit « Les quatre »).
   - `game_data_loader_test.dart` : `le demarrage du jeu refuse un registre sans tier_frames.json` (`:325-334`) part ; `assetsMatching…` (`:337-350`) lit `tier_marks/` au lieu de `frames/`, mêmes assertions.
   - `tier_marks_test.dart:15-31` : le `FakeBundle` du premier test perd `tier_frames.json`, `frames/` et les fonds ; mêmes assertions.
-  - `status_readout_test.dart` : les attendus de `subtitle` partent (`:138`, `:144`, `:151-157`, `:163`, `:176`, `:214-218`) ; `un heros gele : l etat et la baisse de degats…` devient `un heros gele : l etat, au prochain tour puis ce tour` (`title` 'Gelé' pour les deux) ; `une charge sur le heros n a pas de ligne d aide : son sous-titre dit…` devient `une charge sur le heros n a pas de ligne d aide` ; compte inchangé (20).
+  - `status_readout_test.dart` : les attendus de `subtitle` partent (`:138`, `:144`, `:151-157`, `:163`, `:176`, `:214-219`, `:233`, `:236`, et celui de `:366-376`) ; dans `une alteration…`, `two.turnsLeft` vaut 2 à la place de ses sous-titres, et `final one` (`:155`), sans lecteur, part ; `un heros gele : l etat et la baisse de degats…` devient `un heros gele : l etat, au prochain tour puis ce tour` (`title` 'Gelé' pour les deux) ; `une charge sur le heros n a pas de ligne d aide : son sous-titre dit…` devient `une charge sur le heros n a pas de ligne d aide` ; compte inchangé (18).
 - [ ] **Step 2 : rougir.** `flutter test test/unit/heros_draft_game_targeting_test.dart test/unit/combat_tap_forwarding_test.dart test/unit/entity_hover_test.dart` → échec de compilation.
 - [ ] **Step 3 : implémenter**, en entier.
 
@@ -2274,7 +2278,6 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 ```dart
 import 'dart:ui';
 
-import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import '../../../models/entity_stats.dart';
 import '../effect_icon.dart';
@@ -2594,7 +2597,8 @@ int? pickHoveredEntity({
   /// La garde du haut du plateau, `g`, en px réf de plateau (A15).
   double get boardGuard => boardTopGuard(hudUnit: hudUnit, s: boardUnit.s);
 
-  /// Les pieds du héros, en (W/2, 940·s) (B109).
+  /// Les pieds du héros, en (W/2, 940·s), depuis le haut de l'écran (B109,
+  /// B124).
   Vector2 get heroFeet {
     final feet = boardUnit.toScreen(
       const Offset(960, heroFeetRefY),
@@ -2853,7 +2857,7 @@ int? pickHoveredEntity({
   }
 ```
 
-`lib/game/systems/hud_layout.dart:95-98` — `boardTopGuard({required double hudUnit, required double s}) => boardTopClearance * hudUnit / s;` (D3) ; `hud_layout_test.dart` et `inspection_fit_test.dart` passent `s:` au lieu de `boardUnit:`, mêmes attendus.
+`lib/game/systems/hud_layout.dart:18-21` — `boardTopGuard({required double hudUnit, required double s}) => boardTopClearance * hudUnit / s;` (D3) ; `hud_layout_test.dart` et `inspection_fit_test.dart` passent `s:` au lieu de `boardUnit:`, mêmes attendus.
 
 `lib/game/systems/combat_visual_system.dart:51-75` — `FireBurst(position: bearer.bodyCenter, radius: 1.5 * bearer.silhouetteRect.width, …)`, `Fireball(from: bearer.bodyCenter, to: neighbour.bodyCenter, …)`, le texte en `neighbour.pileTop`.
 
@@ -2937,7 +2941,7 @@ abstract final class FrostShell {
 `lib/services/game_data_service.dart` — `game_constants.dart` et `tier_frame_data.dart` (`:5`, `:9`), le document des cadres (`:183-189`), `tierFrameFaults` et son appel (`:208-217`, `:262-313`), `tierFrames: tierFrames!` (`:241`) partent ; le commentaire `:199-200` dit « un tier d'ennemi sans marque est une faute ».
 
 `lib/ui/screens/game_screen.dart:318` — `tierMarks: …tierMarks, creatureSprites: …creatureSprites,` au lieu de `tierFrames:`.
-- [ ] **Step 4 : les retraits.** `git rm` des huit fichiers de `lib/`, des sept de `test/` et de `assets/data/tier_frames.json`, `assets/data/frames/`, `assets/data/locations/forest/window_{1,2,3}.png` ; `dart run tool/sync_assets.dart` → la ligne `- assets/data/frames/` part, rien d'autre (`git diff -- pubspec.yaml`, `version:` intact) ; `--check` → 0 ; **supprimer `build/unit_test_assets`**.
+- [ ] **Step 4 : les retraits.** Les quatre imports que la bascule laisse sans lecteur partent : `package:flame/effects.dart` de `heros_draft_game.dart` et de `state_sync_system.dart` (la mort est `playDeath`), `../../systems/entity_hover.dart` de `card_interaction_handler.dart` (le lâcher lit `enemyAt`), `package:flame/components.dart` de `hero_card.dart` (le bloc ci-dessus ne le porte plus ; la Task 6 le rend, pour le `Vector2` de `restFeet`). `git rm` des huit fichiers de `lib/`, des sept de `test/` et de `assets/data/tier_frames.json`, `assets/data/frames/`, `assets/data/locations/forest/window_{1,2,3}.png` ; `dart run tool/sync_assets.dart` → la ligne `- assets/data/frames/` part, rien d'autre (`git diff -- pubspec.yaml`, `version:` intact) ; `--check` → 0 ; **supprimer `build/unit_test_assets`**.
 - [ ] **Step 5 : le test jetable, non commité** — `test/unit/jetable_bascule_plateau_test.dart`, le rejeu sur composants montés de la spec (« Pour le Review Focus du plan ») :
 
 ```dart
@@ -3059,11 +3063,12 @@ void verifierPlateau(HerosDraftGame game) {
     // Calés sur le pixel physique, sur l'ellipse à un pixel physique près.
     final dpr = unit.devicePixelRatio;
     expect((attendu.dx * dpr - (attendu.dx * dpr).roundToDouble()).abs(), lessThan(1e-6));
+    expect((attendu.dy * dpr - (attendu.dy * dpr).roundToDouble()).abs(), lessThan(1e-6));
     final t = (((attendu.dx - game.size.x / 2) / unit.s) / 760).clamp(-1.0, 1.0);
     expect(attendu.dy / unit.s, closeTo(830 - 300 * sqrt(1 - t * t), 1 / (unit.s * dpr) + 1e-6));
     expect(e.priority, GameConstants.priorityEnemyDepthBase + rangs[i]);
-    expect(e.scale.x, closeTo(unit.s * placement.k, 1e-9));
-    expect(e.ornaments.absoluteScale.x, closeTo(unit.s, 1e-9));
+    expect(e.scale.x, closeTo(unit.s * placement.k, 1e-6));
+    expect(e.ornaments.absoluteScale.x, closeTo(unit.s, 1e-6));
     final hautPastilles = e.crown.y - EnemyStackLayout.stackFor(e.markPixels) * unit.s;
     expect(hautPastilles, greaterThanOrEqualTo(boardTopClearance * game.hudUnit - 0.02 * unit.s));
     expect(
@@ -3074,7 +3079,7 @@ void verifierPlateau(HerosDraftGame game) {
   final hero = game.heroCard!;
   expect(hero.feet.x, closeTo(game.size.x / 2, 1e-6));
   expect(hero.feet.y, closeTo(game.heroFeet.y, 1e-6));
-  expect(hero.scale.x, closeTo(unit.s, 1e-9));
+  expect(hero.scale.x, closeTo(unit.s, 1e-6));
 }
 
 void main() {
@@ -3113,9 +3118,19 @@ void main() {
     await avancer(game, images: 1, dt: 0.01);
     game.onGameResize(Vector2(1920, 1080));
     await avancer(game, images: 40, dt: 0.02);
-    expect(orc.position.x, closeTo(avant.x, 1e-6));
-    expect(orc.position.y, closeTo(avant.y, 1e-6));
-    expect(orc.scale.x, closeTo(game.boardUnit.s * game.boardK, 1e-9));
+    expect(orc.position.x, closeTo(avant.x, 1e-3));
+    expect(orc.position.y, closeTo(avant.y, 1e-3));
+    expect(orc.scale.x, closeTo(game.boardUnit.s * game.boardK, 1e-6));
+
+    // L'agrandissement de la fiche (`EnemyCard.snapScale`) ne se coupe pas non plus.
+    game.handlePlayerTargeting(orc, 1);
+    await avancer(game, images: 1, dt: 0.05);
+    final enCours = orc.scale.x;
+    game.onGameResize(Vector2(1920, 1080));
+    expect(orc.scale.x, enCours);
+    await avancer(game, images: 10, dt: 0.02);
+    expect(orc.scale.x, closeTo(orc.baseScale, 1e-6));
+    expect(orc.scale.x, greaterThan(game.boardUnit.s * game.boardK));
   });
 
   test('l appui au bord de la silhouette, dans l anneau de 4 px et juste au-dela, reduit puis agrandi', () async {
@@ -3159,7 +3174,7 @@ void main() {
   `flutter test test/unit/jetable_bascule_plateau_test.dart` → `+7` ; puis **supprimer le fichier**.
 - [ ] **Step 6 : vérifier.**
   - `flutter test test/unit/heros_draft_game_targeting_test.dart test/unit/combat_tap_forwarding_test.dart test/unit/entity_hover_test.dart test/unit/sprite_metrics_test.dart test/unit/location_catalog_test.dart test/unit/game_data_registry_preload_test.dart test/unit/game_data_loader_test.dart test/unit/real_bundle_load_test.dart test/unit/entity_id_convention_test.dart test/unit/flame_image_prefix_test.dart test/unit/tier_marks_test.dart test/unit/status_readout_test.dart test/unit/hud_layout_test.dart test/unit/inspection_fit_test.dart` → vert : `heros_draft_game_targeting_test` 34, `combat_tap_forwarding_test` 5, `entity_hover_test` 10, `location_catalog_test` 13, `game_data_loader_test` 19, `flame_image_prefix_test` 3 à 20 images.
-  - `git grep -n -e TierFrame -e tier_frames -e windowBackground -e creatureFitOf -e placeRow -e boardScaleFor -e BoardScale -e enemyZoneRect -e unfoldsInward -e TargetOutline -e ChargeHalo -e HealthBarComponent -e heroRowY -e enemyHealthBarTop -e setUnfolded -e priorityEntityHovered -e anchorLocalRect -e windowLocalRect -e subtitle -- lib/game lib/models lib/services test` → rien (`subtitle` des widgets de `lib/ui/` hors de la recherche) ; `git grep -n -e tabTurns -e tabChargeBonus -e tabChargeWeaken -- lib ':!lib/l10n'` → rien.
+  - `git grep -n -w -e TierFrame -e tier_frames -e windowBackground -e creatureFitOf -e placeRow -e boardScaleFor -e BoardScale -e enemyZoneRect -e unfoldsInward -e TargetOutline -e ChargeHalo -e HealthBarComponent -e heroRowY -e enemyHealthBarTop -e setUnfolded -e priorityEntityHovered -e anchorLocalRect -e windowLocalRect -e subtitle -- lib/game lib/models lib/services test/unit` → rien (`-w` : `setChargeHalo` n'est pas `ChargeHalo` ; `test/unit` : le `subtitle` d'un dialogue, `test/widget/rest_card_selection_screen_test.dart:50`, n'est pas celui des languettes) ; `git grep -n -e tabTurns -e tabChargeBonus -e tabChargeWeaken -- lib ':!lib/l10n'` → rien.
   - `git status --short` → aucun `jetable_` ; `dart analyze` → `No issues found!` ; `flutter test` → **2138** (2206 − 59 des six fichiers − 9 d'`entity_hover_test` − 1 de `location_catalog_test` − 1 de `game_data_loader_test` + 1 de `combat_tap_forwarding_test` + 1 de `sprite_metrics_test` ; `heros_draft_game_targeting_test` en retire 6 et en ajoute 6).
 - [ ] **Step 7 : commit.** `git add` par chemin (les `git rm` compris, `pubspec.yaml`, les trois `app_localizations*.dart`) ; `feat(bestiaire): l entite composee posee sur l arc, la carte d ennemi de la vague 2 retiree`.
 
@@ -3173,7 +3188,7 @@ void main() {
 - Modify (test) : `test/unit/heros_draft_game_targeting_test.dart` (`inspectedEnemy` → `inspected`, `EnemyInspection` → `EntityInspection` ; dix tests) ; `test/unit/enemy_sheet_view_test.dart:85`, `:100`
 
 **Interfaces :**
-- Consumes : `inspectionFactor` (`inspection_fit.dart:188`) ; `heroFeetRefY` (`board_unit.dart:15`) ; `SheetEntry`, `SheetPlacement` (`enemy_sheet_view.dart:14`, `:107`) ; `IntentTexts.label`, `IntentTexts.explanation`, `IntentPips` (`intent_texts.dart`) ; Task 5.
+- Consumes : `inspectionFactor` (`inspection_fit.dart:13`) ; `heroFeetRefY` (`board_unit.dart:15`) ; `SheetEntry`, `SheetPlacement` (`enemy_sheet_view.dart:14`, `:107`) ; `IntentTexts.label`, `IntentTexts.explanation`, `IntentPips` (`intent_texts.dart`) ; Task 5.
 - Produces — `heros_draft_game.dart` : `class EntityInspection { final String? enemyId; final Rect rect; final double armorVeil; bool get isHero; }` ; `class IntentTooltipRequest { final String enemyId; final Rect rect; }` ; `CombatEntity? get inspected` ; `void inspect(CombatEntity entity)` (au lieu d'`inspectEnemy`) ; `void handleHeroTap(int pointerId)` ; `bool pressIntentPips(EnemyCard enemy, int pointerId)`, `void longPressIntentPips(EnemyCard enemy)`, `void releaseIntentPips(EnemyCard enemy, int pointerId, {required bool long})`, `void hideIntentTooltip()` ; au constructeur, `final void Function(EntityInspection? inspection) onInspectionChanged;` et `final void Function(IntentTooltipRequest? request)? onIntentTooltip;`.
 - Produces — `CombatEntity` : `bool isInspected` (setter), `double get inspectionScaleFactor`, `double get baseScale`, `Vector2 get restFeet`, `double get armorVeil`, `bool get isGone`, `int get restPriority`, `void animateInspection({bool aboveVeil = false})`, `void revealOrnaments()`, `Rect inspectionRect()`.
 - Produces — `GameConstants.priorityInspectedEntity = 190` (renommé de `priorityInspectedEnemy`) ; `inspectionScale` part.
@@ -3182,14 +3197,14 @@ void main() {
 **Trous confiés à cette tâche :** Review Focus 2 (part fiche) et 4 ; « la fiche du héros : pas au tour ennemi, ni avec une carte non-soi focalisée, ni avec une signature armée ; ouverte après un état appliqué » (§5.10, I1, I2) ; « fiche ouverte : l'échelle, les pieds immobiles, les ornements masqués, le rectangle du rappel » ; « fiche ouverte sous `k` < 1 » ; `enemy_sheet_view_test.dart:85`, `:100` (`sheetHp`) ; l'infobulle d'intention « au-dessus s'il y tient sous les icônes du haut, sinon dessous », retirée quand une fiche s'ouvre (§7.4, R14).
 
 - [ ] **Step 1 : les tests rouges.**
-  - `heros_draft_game_targeting_test.dart` (+10) ; le héros des tests est `HeroCard(stats, hero: _paladin, metrics: testMetrics())..game = game`, posé en `game.heroCard`, `_paladin` une `HeroData` de code :
+  - `heros_draft_game_targeting_test.dart` (+10) ; le héros des tests est `HeroCard(stats, hero: _paladin, metrics: testMetrics())..game = game`, posé en `game.heroCard`, `_paladin` une `HeroData` de code dont `combatSprite` et `combatShadow` sont posés (`'paladin_combat.png'`, `'paladin_combat_shadow.png'`), que les tests 5 et 7 mettent au cache :
     1. `la fiche du heros s ouvre au tour du joueur, son pointeur retenu` — `handleHeroTap(1)` : `inspected` est le héros, `inspections.single!.isHero`, `enemyId` nul ; `closeInspectionUnlessOn(1)` la garde.
     2. `pas de fiche du heros au tour ennemi ni la run morte` — `currentPhase = TurnPhase.enemy` puis une run à 0 PV : `inspected` nul, aucun rappel.
     3. `une carte focalisee garde le toucher du heros : sur soi elle se joue, toute autre ne fait rien` — une carte `CardTarget.self` focalisée : `playedCards` la contient, aucune fiche ; une carte `singleEnemy` focalisée : rien joué, aucune fiche (le modèle de `:214-223`).
     4. `pas de fiche du heros avec une signature armee` — `awaitingEnemyTarget = true` : `handleHeroTap(1)` n'ouvre rien.
-    5. `la fiche du heros reste ouverte apres un etat applique, et ferme sur la fin du combat, la phase ennemie, la run morte` — `closeInspectionIfStale(CombatState())` la garde (aucun ennemi n'y est nommé) ; `isCombatEnded`, puis `turnPhase: enemy`, la ferment ; rouverte, un `RunState` à 0 PV appliqué par `StateSyncSystem()..game = game` (`nextState`, `update(0)`) la ferme.
+    5. `la fiche du heros reste ouverte apres un etat applique, et ferme sur la fin du combat, la phase ennemie, la run morte` — le héros chargé à la main (son sprite et son ombre mis au cache par `createTestImage`, puis `await hero.onLoad()` : la run morte joue les réactions du coup sur sa créature) ; `closeInspectionIfStale(CombatState())` la garde (aucun ennemi n'y est nommé) ; `isCombatEnded`, puis `turnPhase: enemy`, la ferment ; rouverte, un `RunState` à 0 PV appliqué par `StateSyncSystem()..game = game` (`nextState`, `update(0)`) la ferme.
     6. `l echelle de la fiche est s fois inspectionFactor, k ne compte pas deux fois` — `boardK = 0.87`, `e1.place(Vector2(640, 600), depth: 0)`, ouverte : `e1.baseScale == s · inspectionFactor(height: 12, feetY: 600 / s, k: 0.87, guard: game.boardGuard)` à `1e-9`, et différent de `s · 0.87 · ce facteur`.
-    7. `les ornements restent masques de l ouverture a la fin du retour` — `e1.isInspected = true` : `ornaments.isVisible` faux ; `isInspected = false` puis `animateInspection(aboveVeil: true)` : faux, `priority` 190 ; `update(0.1)` puis `update(0.1)` : faux (le retour atteint 0,2 s, la fin se constate à l'image suivante) ; `update(0)` : vrai, et `priority` revient à sa profondeur.
+    7. `les ornements restent masques de l ouverture a la fin du retour` — `e1` chargé à la main (sprite, ombre, marque au cache, `await e1.onLoad()` : `animateInspection` repeint son contour), posé par `e1.place(Vector2(640, 600), depth: 0)` ; `e1.isInspected = true` : `ornaments.isVisible` faux ; `isInspected = false` puis `animateInspection(aboveVeil: true)` : faux, `priority` 190 ; `update(0.1)` puis `update(0.1)` : faux (le retour atteint 0,2 s, la fin se constate à l'image suivante) ; `update(0)` : vrai, et `priority` revient à sa profondeur.
     8. `le rectangle du rappel est la silhouette agrandie, ancree aux pieds` — `e1` posé en (640, 600), ouvert : `inspections.last!.rect == Rect.fromLTRB(640 − 6b, 600 − 12b, 640 + 6b, 600)`, `b = e1.baseScale` ; `armorVeil` 0.
     9. `l appui sur les pastilles retient le pointeur, la fiche s ouvre au relache sans appui long` — la fiche de `e2` ouverte ; `pressIntentPips(e1, 7)` vrai ; `closeInspectionUnlessOn(7)` garde celle de `e2` ; `releaseIntentPips(e1, 7, long: false)` : `inspected == e1` ; avec une carte focalisée, `pressIntentPips` rend faux.
     10. `l appui long sur les pastilles annonce l infobulle et n ouvre pas la fiche` — `pressIntentPips(e1, 7)`, `longPressIntentPips(e1)` : le dernier rappel d'infobulle porte `enemyId: 'e1'` ; `releaseIntentPips(e1, 7, long: true)` : aucune fiche, le dernier rappel est nul.
@@ -3237,7 +3252,6 @@ void main() {
   double get baseScale =>
       _isInspected ? game.boardUnit.s * inspectionScaleFactor : restScale;
 
-  @override
   double get entityBaseScale => baseScale;
 
   ScaleEffect? _inspectionScale;
@@ -3248,7 +3262,6 @@ void main() {
   double? _returning;
   bool _returnAboveVeil = false;
 
-  @override
   int get layerPriority =>
       _isInspected || (_returning != null && _returnAboveVeil)
           ? GameConstants.priorityInspectedEntity
@@ -3256,7 +3269,6 @@ void main() {
 
   /// Pose l'échelle de base, sauf si l'agrandissement y va déjà : une
   /// reconstruction de `GameScreen` à taille inchangée ne le coupe pas.
-  @override
   void snapScale() {
     final target = baseScale;
     final running = _inspectionScale;
@@ -3332,7 +3344,7 @@ void main() {
   }
 ```
 
-  (le `snapScale` simple de la Task 5 cède la place à celui-ci ; `refreshFiltering` lit `entityBaseScale`, donc l'échelle de la fiche : ×2 nette reste nette, ×1,71 se lisse, §5.1.)
+  (`entityBaseScale`, `layerPriority` et `snapScale` **remplacent** les membres de même nom que la Task 5 déclarait dans `CombatEntity` — l'abstrait, `=> 0` et le `snapScale` simple : ils ne les surchargent pas, d'où l'absence d'`@override` ; `refreshFiltering` lit `entityBaseScale`, donc l'échelle de la fiche : ×2 nette reste nette, ×1,71 se lisse, §5.1.)
 
 `enemy_card.dart` — partent `baseScale`, `entityBaseScale`, `_isInspected` et son setter, `_inspectionScale`, `_inspectionScaleTarget`, `snapScale`, `_carriesScale`, `_returnAboveVeil`, `layerPriority`, `animateInspection`, `inspectionRect` et le corps d'`update` (tous dans `CombatEntity`) ; `_refreshBorderVisuals` lit `isInspected` ; s'ajoutent :
 
@@ -3430,7 +3442,7 @@ void main() {
 
   (imports : `inspection_fit.dart`.) `_openDrawer` garde son test `!ornaments.isVisible`.
 
-`hero_card.dart` — s'ajoutent, et `_refreshBorderVisuals` lit la fiche ; `onTapDown` ne garde que `game.handleHeroTap(event.pointerId);` (le jeu porte le toucher d'une carte sur soi, `handleHeroTap`) :
+`hero_card.dart` — `entityBaseScale => restScale` (Task 5) part : l'échelle d'un sursaut se lit sur `CombatEntity.baseScale`, sans quoi une secousse ramènerait le héros ouvert à ×1 ; s'ajoutent, et `_refreshBorderVisuals` lit la fiche ; `onTapDown` ne garde que `game.handleHeroTap(event.pointerId);` (le jeu porte le toucher d'une carte sur soi, `handleHeroTap`) :
 
 ```dart
   @override
@@ -3460,7 +3472,7 @@ void main() {
   }
 ```
 
-  (imports : `inspection_fit.dart`, `board_unit.dart` ; `game_moment.dart` et `card_data.dart` partent avec le toucher.)
+  (imports : `package:flame/components.dart` (le `Vector2` de `restFeet`), `inspection_fit.dart`, `board_unit.dart` ; `game_moment.dart` et `card_data.dart` partent avec le toucher.)
 
 `heros_draft_game.dart` — `EnemyInspection` (`:43-52`) devient :
 
@@ -3662,7 +3674,7 @@ class IntentTooltipRequest {
   }
 ```
 
-  `closeInspectionUnlessOn` se recopie tel quel ; puis :
+  `closeInspectionUnlessOn` se recopie, son doc-commentaire (`:695-697`) disant « est celui que Flame vient de retenir en l'ouvrant, en la gardant ou en appuyant sur des pastilles » ; celui d'`_inspectionPointer` (`:177-179`) dit de même « Le pointeur de l'appui qui vient d'ouvrir ou de garder la fiche, ou d'appuyer sur des pastilles » ; puis :
 
 ```dart
   /// Après chaque état de combat appliqué : le combat fini ou la phase du
@@ -4281,7 +4293,7 @@ void main() {
       guard: game.boardGuard,
     );
     expect(f, closeTo(1.607, 1e-3));
-    expect(orc.scale.x, closeTo(game.boardUnit.s * f, 1e-9));
+    expect(orc.scale.x, closeTo(game.boardUnit.s * f, 1e-6));
     expect(orc.position, pieds);
     expect(orc.ornaments.isVisible, isFalse);
     expect(rappels.last!.rect, orc.inspectionRect());
@@ -4292,7 +4304,7 @@ void main() {
     expect(orc.ornaments.isVisible, isFalse);
     await avancer(game, images: 4, dt: 0.05);
     expect(orc.ornaments.isVisible, isTrue);
-    expect(orc.scale.x, closeTo(game.boardUnit.s * game.boardK, 1e-9));
+    expect(orc.scale.x, closeTo(game.boardUnit.s * game.boardK, 1e-6));
     expect(orc.position, pieds);
   });
 
@@ -4305,7 +4317,7 @@ void main() {
     game.onGameResize(Vector2(1920, 1080));
     expect(gobelin.scale.x, enCours);
     await avancer(game, images: 10, dt: 0.02);
-    expect(gobelin.scale.x, closeTo(game.boardUnit.s * gobelin.inspectionScaleFactor, 1e-9));
+    expect(gobelin.scale.x, closeTo(game.boardUnit.s * gobelin.inspectionScaleFactor, 1e-6));
   });
 
   test('six ennemis en 1920 x 1009 : la fiche vaut s fois inspectionFactor, k une fois', () async {
@@ -4321,7 +4333,7 @@ void main() {
       k: k,
       guard: game.boardGuard,
     );
-    expect(orc.scale.x, closeTo(game.boardUnit.s * f, 1e-9));
+    expect(orc.scale.x, closeTo(game.boardUnit.s * f, 1e-6));
     expect(orc.scale.x, isNot(closeTo(game.boardUnit.s * k * f, 1e-6)));
   });
 
@@ -4332,7 +4344,7 @@ void main() {
     final pieds = hero.position.clone();
     game.handleHeroTap(1);
     await avancer(game, images: 12, dt: 0.02);
-    expect(hero.scale.x, closeTo(2 * game.boardUnit.s, 1e-9));
+    expect(hero.scale.x, closeTo(2 * game.boardUnit.s, 1e-6));
     expect(hero.position, pieds);
     expect(hero.ornaments.isVisible, isFalse);
     expect(rappels.last!.isHero, isTrue);
@@ -4341,7 +4353,7 @@ void main() {
 ```
 
   `flutter test test/unit/jetable_bascule_fiches_test.dart` → `+4` ; puis **supprimer le fichier**.
-- [ ] **Step 5 : vérifier.** `flutter test test/unit/heros_draft_game_targeting_test.dart test/unit/hero_sheet_view_test.dart test/unit/intent_tooltip_test.dart test/unit/enemy_sheet_view_test.dart test/unit/combat_tap_forwarding_test.dart` → vert, `heros_draft_game_targeting_test` 44 ; `git grep -n -e inspectedEnemy -e EnemyInspection -e inspectEnemy -e inspectionScale -e priorityInspectedEnemy -e sheetHp -- lib test ':!lib/l10n/app_localizations*'` → rien ; `git status --short` → aucun `jetable_` ; `dart analyze` → `No issues found!` ; `flutter test` → **2153** (2138 + 10 + 4 + 1).
+- [ ] **Step 5 : vérifier.** `flutter test test/unit/heros_draft_game_targeting_test.dart test/unit/hero_sheet_view_test.dart test/unit/intent_tooltip_test.dart test/unit/enemy_sheet_view_test.dart test/unit/combat_tap_forwarding_test.dart` → vert, `heros_draft_game_targeting_test` 44 ; `git grep -n -w -e inspectedEnemy -e EnemyInspection -e inspectEnemy -e inspectionScale -e priorityInspectedEnemy -e sheetHp -- lib test ':!lib/l10n/app_localizations*'` → rien (`-w` : ni `_inspectionScale` ni `inspectionScaleFactor`) ; `git status --short` → aucun `jetable_` ; `dart analyze` → `No issues found!` ; `flutter test` → **2153** (2138 + 10 + 4 + 1).
 - [ ] **Step 6 : commit.** `git add` par chemin ; `feat(bestiaire): les deux fiches sur place, l entite ouverte generalisee, l infobulle des intentions`.
 
 ### Task 7: Les médaillons des signatures et leur détail
@@ -4350,30 +4362,31 @@ Pas à risque : signatures et décisions (A11, A29, B120, §6.5). Les médaillon
 
 **Files :**
 - Create : `lib/game/components/signature_medallion.dart`
-- Modify : `lib/game/heros_draft_game.dart` (constructeur ; setters ; `refreshMedallions`, `tapSignature` ; `onGameResize` ; `inspect` et `_closeInspection`, la priorité) ; `lib/game/systems/state_sync_system.dart` (`_applyState`, `_applyCombatState`) ; `lib/game/game_constants.dart` ; `lib/ui/screens/game_screen.dart:313-425`, `:679-708`, `:736-742` ; `lib/ui/widgets/hud/combat_top_bar.dart:8-10`
-- Move : `lib/ui/widgets/hud/signature_bar.dart` → `signature_detail.dart` (`git mv`) : `signatureBandPlacement` (`:24-46`), `SignatureBar` (`:47-156`), `_SignatureBandLayout` et `_RenderSignatureBand` (`:158-232`) partent ; la tuile déployée reste
+- Modify : `lib/game/heros_draft_game.dart` (constructeur ; setters ; `refreshMedallions`, `tapSignature`, `medallionAt` ; `onPointerMove` et `hoverAt` ; `refreshHover`, le survol du médaillon, D25 ; `onGameResize` ; `inspect` et `_closeInspection`, la priorité) ; `lib/game/systems/state_sync_system.dart` (`_applyState`, `_applyCombatState`) ; `lib/game/game_constants.dart` ; `lib/ui/screens/game_screen.dart:313-425`, `:679-708`, `:736-742` ; `lib/ui/widgets/hud/combat_top_bar.dart:8-10`
+- Move : `lib/ui/widgets/hud/signature_bar.dart` → `signature_detail.dart` (`git mv`) : `signatureBandPlacement` (`:24-46`), `SignatureBar` (`:47-156`), `_SignatureBandLayout` et `_RenderSignatureBand`, doc-commentaire compris (`:154-228`), partent ; `_medallionSize` et `_medallionGap` (`:230-232`), que la tuile gardée lit (`:395`, `:419`, `:870-871`), restent avec elle
 - Delete (test) : `test/widget/signature_bar_test.dart`
-- Modify (test) : `test/unit/heros_draft_game_targeting_test.dart` (deux tests) ; les `HerosDraftGame(...)` des tests reçoivent les deux rappels neufs
+- Modify (test) : `test/unit/heros_draft_game_targeting_test.dart` (trois tests) ; les `HerosDraftGame(...)` des tests reçoivent les deux rappels neufs
 
 **Interfaces :**
 - Consumes : `signatureTileStateOf`, `SignatureTileState` (`signature_state.dart`) ; `HeroOrnamentLayout.medallionCenter`, `medallionRadius` (`ornament_layout.dart`) ; `DisplayedEffectValue.signatureLines` (`displayed_effect_value.dart:94`) ; `EffectResolver.canAfford` ; `effectVisualsOf` (`effect_style.dart`, lu par `GameScreen` seul, D13) ; `ClassIdentity.colorOf`.
-- Produces — `class SignatureDetailRequest { final String signatureId; final Rect rect; final bool onLeft; }` (dans `heros_draft_game.dart`) ; au constructeur de `HerosDraftGame` : `void Function(String signatureId)? onSignatureTap`, `void Function(SignatureDetailRequest? request)? onSignatureDetail`, `({IconData icon, Color color}) Function(String effectKind)? effectVisuals`, `Color classColor = const Color(0xFFFFFFFF)` ; les setters `String? armedSignatureId` et `bool signaturesInteractive` (sur le modèle d'`awaitingEnemyTarget`, `heros_draft_game.dart:192-200`), chacun relit les médaillons ; `List<SignatureMedallion> get medallions` ; `void refreshMedallions()` ; `void tapSignature(String signatureId)` ; `HeroOrnamentLayout? _heroLayoutRef()`, la mise en page du héros au repos en px réf — pieds (960, 940), couronne `940 − metrics.height`, sa boîte translatée sur ses pieds —, nulle sans héros, que les médaillons lisent ici et l'infobulle d'une carte à la Task 8.
-- Produces — `SignatureMedallion(SignatureInstance signature, {required int index})`, `extends PositionComponent with TapCallbacks, HoverCallbacks, HasGameReference<HerosDraftGame>` : `void refresh({required SignatureTileState state, required int turnsLeft, required IconData icon})`, `void shake()`, `Rect get screenRect`.
+- Produces — `class SignatureDetailRequest { final String signatureId; final Rect rect; final bool onLeft; }` (dans `heros_draft_game.dart`) ; au constructeur de `HerosDraftGame` : `void Function(String signatureId)? onSignatureTap`, `void Function(SignatureDetailRequest? request)? onSignatureDetail`, `({IconData icon, Color color}) Function(String effectKind)? effectVisuals`, `Color classColor = const Color(0xFFFFFFFF)` ; les setters `String? armedSignatureId` et `bool signaturesInteractive` (sur le modèle d'`awaitingEnemyTarget`, `heros_draft_game.dart:192-200`), chacun relit les médaillons ; `List<SignatureMedallion> get medallions` ; `void refreshMedallions()` ; `void tapSignature(String signatureId)` ; `SignatureMedallion? medallionAt(Vector2 point)` (le dessiné par-dessus des médaillons qui contiennent le point) ; `void hoverAt(Vector2 pointer)` — le corps d'`onPointerMove` (`heros_draft_game.dart:264-273`), que `onPointerMove` appelle avec `event.localPosition` et que les tests appellent directement (D22) ; `HeroOrnamentLayout? _heroLayoutRef()`, la mise en page du héros au repos en px réf — pieds (960, 940), couronne `940 − metrics.height`, sa boîte translatée sur ses pieds —, nulle sans héros, que les médaillons lisent ici et l'infobulle d'une carte à la Task 8.
+- Produces — `SignatureMedallion(SignatureInstance signature, {required int index})`, `extends PositionComponent with TapCallbacks, HasGameReference<HerosDraftGame>` — **sans `HoverCallbacks`** (D25) : `void refresh({required SignatureTileState state, required int turnsLeft, required IconData icon})`, `void shake()`, `Rect get screenRect`, `SignatureDetailRequest get detailRequest`.
 - Produces — `GameConstants.priorityMedallion = 9`, `priorityMedallionUnveiled = 185` (§5.4) ; `SignatureDetail({required SignatureInstance signature, required CombatState combatState, required EntityStats heroStats, required EffectIconTable effectIcons, required ChargeCatalog charges, required Color classColor})`, la tuile déployée, sous `IgnorePointer`.
 
-**Trous confiés à cette tâche :** Review Focus 5 (part médaillons) ; « l'état des médaillons par setters, posés par `GameScreen` à chaque reconstruction, sans état Riverpod neuf » (A29) ; « le survol entre la main remontée et un médaillon qu'elle couvre » — la main (10 et plus) passe au-dessus du médaillon (9), et Flame donne l'appui au dessiné par-dessus : vérifié en M17.
+**Trous confiés à cette tâche :** Review Focus 5 (part médaillons) ; « l'état des médaillons par setters, posés par `GameScreen` à chaque reconstruction, sans état Riverpod neuf » (A29) ; « le survol entre la main remontée et un médaillon qu'elle couvre » (P2-1, 7.1) — la main (10 et plus) passe au-dessus du médaillon (9) : Flame donne l'appui au dessiné par-dessus, et le survol passe par l'arbitre du jeu (D25), testé ci-dessous ; M17 le regarde.
 
 **Ce que le médaillon dessine** (§6.5, B120 ; en px réf, à l'échelle `s`, centré sur `medallionCenter(index)` de la silhouette du héros **au repos**, portée à l'écran par `toScreen`) : un disque de rayon 40, fond `PANEL` à 240, bordé de 3 — la couleur de la classe, grise (90, 90, 100) en recharge ou sans mana ; l'icône du premier effet (`DisplayedEffectValue.signatureLines(...).first.kind`, par `effectVisuals`) à 30 ; le coût dans un rond de 13 en haut à gauche (`maquette_interfaces.py:222-237`), rouge sans mana ; le nom en 14, cerné, 14 sous le disque. Les états de `signatureTileStateOf` : inactif, opacité 0,45 ; en recharge, voilé `(0, 0, 0, 120)` et son compte de tours au centre (28) ; sans mana, le coût rouge ; armé, le liseré pulsant de la couleur de la classe vers le blanc en 0,7 s aller-retour (la tuile d'aujourd'hui), et `signatureChooseTarget` sous le nom. Au-delà de deux signatures, `medallionCenter` alterne et empile de 100 (partie 1).
 
-**Le toucher** : `onTapDown` → `game.tapSignature(id)`, qui relit l'état — inactif ou en recharge, rien ; sans mana, `shake()` et le rappel (`GameScreen` joue le son) ; sinon le rappel ; `GameScreen._onSignatureTap(id)` reprend `_SignatureTile._onTap` (`signature_bar.dart:331-347` aujourd'hui) : armé → `_disarmSignature` ; disponible → `_armSignature` si `asCard.data.target == CardTarget.singleEnemy`, sinon `_playSignature` (après `_disarmSignature` si une autre attendait) ; sans mana → le son. **Le détail** : survol (`onHoverEnter` / `onHoverExit`) ou appui long (`onLongTapDown`, puis `onTapUp` / `onTapCancel`) → `onSignatureDetail(SignatureDetailRequest(id, screenRect, onLeft: index.isEven))` puis `null` ; `GameScreen` pose `SignatureDetail` à côté du médaillon, vers l'extérieur (à gauche du médaillon de gauche, son bord droit à 12 de lui ; à droite sinon), son haut au haut du médaillon, borné à l'écran.
+**Le toucher** : `onTapDown` → `game.tapSignature(id)`, qui relit l'état — inactif ou en recharge, rien ; sans mana, `shake()` et le rappel (`GameScreen` joue le son) ; sinon le rappel ; `GameScreen._onSignatureTap(id)` reprend `_SignatureTile._onTap` (`signature_bar.dart:331-347` aujourd'hui) : armé → `_disarmSignature` ; disponible → `_armSignature` si `asCard.data.target == CardTarget.singleEnemy`, sinon `_playSignature` (après `_disarmSignature` si une autre attendait) ; sans mana → le son. **Le détail** : au survol, par l'arbitre du jeu (D25) — `refreshHover` désigne la carte de la main sous le pointeur, puis, **seulement si aucune ne l'est**, `medallionAt(pointer)` ; au changement de médaillon désigné, `onSignatureDetail(medallion.detailRequest)` ou `null` (la fiche ouverte, où aucune carte ne se désigne, laisse les médaillons, nets au-dessus du voile, se survoler) ; au doigt, l'appui long (`onLongTapDown`, puis `onTapUp` / `onTapCancel`) du médaillon même. `detailRequest` vaut `SignatureDetailRequest(signatureId: id, rect: screenRect, onLeft: index.isEven)` ; `GameScreen` pose `SignatureDetail` à côté du médaillon, vers l'extérieur (à gauche du médaillon de gauche, son bord droit à 12 de lui ; à droite sinon), son haut au haut du médaillon, borné à l'écran.
 
 **La priorité** : `priorityMedallion` au repos ; `inspect` les passe à `priorityMedallionUnveiled`, `_closeInspection` les rend (A11, B36). Ils ne bougent pas quand la fiche du héros s'ouvre : leur place se lit sur la silhouette au repos (`heroFeet`, `metrics`), jamais sur l'entité agrandie.
 
-- [ ] **Step 1 : les tests rouges.** Dans `heros_draft_game_targeting_test.dart` (+2), la run des tests porte deux signatures livrées (`registry`, comme `combat_signature_test.dart:225`, ou deux `SignatureData` de code) :
+- [ ] **Step 1 : les tests rouges.** Dans `heros_draft_game_targeting_test.dart` (+3), la run des tests porte deux signatures livrées (`registry`, comme `combat_signature_test.dart:225`, ou deux `SignatureData` de code) :
   1. `toucher un medaillon interactif le rapporte ; inactif ou en recharge, rien` — `refreshMedallions()` : deux médaillons ; `signaturesInteractive = false`, `tapSignature(id)` : aucun rappel ; `true` : `onSignatureTap` reçoit l'id ; la signature en recharge (`signaturesReadyOn`) : aucun rappel.
   2. `les medaillons passent au-dessus du voile pendant la fiche, puis dessous` — `priority` 9 ; `handlePlayerTargeting(e1, 1)` : 185 ; `closeInspection()` : 9.
+  3. `le survol d un medaillon que la main couvre n ouvre pas son detail ; decouvert, il l ouvre` (D25 ; la sonde montée `jetable_sonde_m17_test.dart` du rejeu pour modèle, sans monter le jeu) — le jeu reçoit `onSignatureDetail: details.add` ; après `refreshMedallions()`, `centre = game.medallions.first.absoluteCenter` ; une `CardComponent(CardInstance(data: _strike))..game = game`, `isEnteringHand` faux, `originalPosition = centre`, `originalAngle = 0`, ajoutée à `game.handCards` ; `hoverAt(centre)` : `hoveredCard` est la carte, `details` vide ; la carte retirée de `handCards`, `hoverAt(centre)` : `details.last!.signatureId` est l'id du premier médaillon ; `hoverAt(Vector2(5, 5))` : `details.last` nul.
 - [ ] **Step 2 : rougir**, puis **implémenter** les signatures et ce qui est décrit ; `GameScreen` pose dans `build`, à chaque reconstruction, `_game.armedSignatureId = _armedSignature?.data.id;` et `_game.signaturesInteractive = isPlayerActionable && !combatState.isCombatEnded;` (la condition de `game_screen.dart:689-690`) ; le bloc `SignatureBar` (`:679-708`) part ; `StateSyncSystem._applyState` et `_applyCombatState` appellent `game.refreshMedallions()` (signatures, coût, mana, recharge) ; `onGameResize` replace les médaillons. `CombatTopBar.bandTop`, que seule la bande lit, part (D14) ; les constantes de `CombatSidePanels` restent, lues par le panneau lui-même (`combat_side_panels.dart:116`, `:122`), jusqu'à son retrait (Task 8).
-- [ ] **Step 3 : vérifier.** `flutter test test/unit/heros_draft_game_targeting_test.dart test/unit/signature_state_test.dart` → vert, le premier 46 ; `git grep -n -e SignatureBar -e signatureBandPlacement -e _RenderSignatureBand -e bandTop -- lib test` → rien ; `dart analyze` → `No issues found!` ; `flutter test` → **2154** (2153 + 2 − 1).
+- [ ] **Step 3 : vérifier.** `flutter test test/unit/heros_draft_game_targeting_test.dart test/unit/signature_state_test.dart` → vert, le premier 47 ; `git grep -n -e SignatureBar -e signatureBandPlacement -e _RenderSignatureBand -e bandTop -- lib test` → rien ; `dart analyze` → `No issues found!` ; `flutter test` → **2155** (2153 + 3 − 1).
 - [ ] **Step 4 : commit.** `git add` par chemin (le `git mv`, le `git rm`) ; `feat(bestiaire): les signatures en medaillons autour du heros, le detail a cote`.
 
 ### Task 8: L'interface sans panneau
@@ -4383,18 +4396,18 @@ Pas à risque : signatures et décisions (A11, A29, B120, §6.5). Les médaillon
 **Files :**
 - Create : `lib/ui/widgets/hud/combat_hud.dart`, `mana_orb.dart`, `end_turn_seal.dart`, `draw_piles.dart`, `hud_text.dart`
 - Rewrite : `lib/ui/widgets/hud/combat_top_bar.dart` ; `lib/ui/widgets/hud/combat_tooltip_overlay.dart`
-- Modify : `lib/ui/widgets/hud/mana_indicator.dart:4-25` ; `lib/game/systems/hud_layout.dart` (ajouts) ; `lib/game/heros_draft_game.dart:138` (le rappel de l'infobulle d'une carte) ; `lib/game/systems/card_animation_system.dart:100-104` ; `lib/ui/screens/game_screen.dart:32-36`, `:55-58`, `:330-342`, `:559-564`, `:607-677`, `:714-721` ; ARB et les trois `app_localizations*.dart`
+- Modify : `lib/ui/widgets/hud/mana_indicator.dart:4-25` ; `lib/game/systems/hud_layout.dart` (ajouts, dont `CardTooltipAnchor`, D26) ; `lib/game/heros_draft_game.dart:138` (le rappel de l'infobulle d'une carte) ; `lib/game/systems/card_animation_system.dart:100-104` ; `lib/ui/screens/game_screen.dart:32-36`, `:55-58`, `:330-342`, `:559-564`, `:600-677`, `:714-721` ; ARB et les trois `app_localizations*.dart`
 - Delete : `lib/ui/widgets/hud/combat_side_panels.dart`, `combat_bottom_hud.dart`, `turn_control_panel.dart`, `player_health_bar.dart` ; `test/unit/enemy_intents_panel_texts_test.dart`
-- Modify (test) : `test/unit/hud_layout_test.dart` (un test) ; les `onShowTooltip: (_, _, _) {}` des tests (`heros_draft_game_targeting_test.dart`, `flame_image_prefix_test.dart`) prennent un quatrième paramètre
+- Modify (test) : `test/unit/hud_layout_test.dart` (un test) ; les `onShowTooltip: (_, _, _) {}` des tests (`heros_draft_game_targeting_test.dart`, `flame_image_prefix_test.dart`, et le `HerosDraftGame` que la Task 5 ajoute à `combat_tap_forwarding_test.dart`, pour son test `sous la reduction et dans la fiche…`) prennent un quatrième paramètre
 
 **Interfaces :**
 - Consumes : `HudLayout.of`, `hudUnitFor`, `boardTopClearance` (`hud_layout.dart`) ; `HeroOrnamentLayout.medallionCenter`, `medallionRadius` ; `ManaReserve.shown` et `ManaReservePreview` (`mana_reserve.dart`).
 - Produces — `hud_layout.dart` : `({double? left, double? right, double top, double maxWidth}) cardTooltipFrame({required Size screen, required bool onLeft, required double medallionEdge})` (B125 : le bord intérieur à 16·u au-delà du médaillon, le haut à `H − 360·u`, 300·u au plus).
-- Produces — `typedef CardTooltipAnchor = ({bool onLeft, double medallionEdge});` et `CardTooltipAnchor HerosDraftGame.cardTooltipAnchor(CardComponent card)` ; `onShowTooltip` devient `void Function(String title, String description, CardType cardType, CardTooltipAnchor anchor)`.
+- Produces — `typedef CardTooltipAnchor = ({bool onLeft, double medallionEdge});` **dans `hud_layout.dart`** (D26), et `CardTooltipAnchor HerosDraftGame.cardTooltipAnchor(CardComponent card)` ; `onShowTooltip` devient `void Function(String title, String description, CardType cardType, CardTooltipAnchor anchor)`.
 - Produces — `CombatHud({required int act, required int level, required bool muted, required VoidCallback onPauseTap, required VoidCallback onMuteTap, required int currentMana, required int maxMana, ManaReservePreview? reservePreview, required bool canEndTurn, required VoidCallback onEndTurnTap, required bool showManaWarning, required bool showRemainingManaWarning, required int turnCount, required int drawCount, required int discardCount})`.
 - Produces — ARB `drawPileLabel`, `discardPileLabel` ; `drawPile`, `discardPile` partent (§7.6).
 
-**Trous confiés à cette tâche :** « le sceau inactif et sa confirmation » (B126, I14) ; « l'appui » de chaque élément (§7.2, I12) ; « l'infobulle d'une carte : `IgnorePointer` toujours, à côté du héros, du côté opposé à la carte » (B125, I11) ; « le HUD contre le plateau en 1009 » (M21) pour la part du placement.
+**Trous confiés à cette tâche :** « le sceau inactif et sa confirmation » (B126, I14) ; « l'appui » de chaque élément (§7.2, I12) ; « l'infobulle d'une carte : `IgnorePointer` toujours, à côté du héros, du côté opposé à la carte » (B125, I11) ; « le HUD contre le plateau en 1009 » (M21) pour la part du placement ; le HUD hors de la `SafeArea` (D15, l'observation du tour 1c).
 
 - [ ] **Step 1 : le test rouge.** `hud_layout_test.dart` (+1) : `l infobulle d une carte se pose a cote du heros, du cote oppose` — 1920 × 1080, `onLeft: true`, `medallionEdge: 695` → `right` 1241, `top` 720, `maxWidth` 300, `left` nul ; `onLeft: false`, `medallionEdge: 1225` → `left` 1241, `right` nul.
 - [ ] **Step 2 : rougir.** `flutter test test/unit/hud_layout_test.dart` → échec de compilation.
@@ -4422,13 +4435,15 @@ Pas à risque : signatures et décisions (A11, A29, B120, §6.5). Les médaillon
 }
 ```
 
-`heros_draft_game.dart` — `onShowTooltip` (`:138`) prend l'ancre, et le jeu la calcule :
+`hud_layout.dart`, au niveau du fichier, le `typedef` que le jeu et l'infobulle partagent (D26) :
 
 ```dart
 /// Où se pose l'infobulle d'une carte (B125) : du côté opposé à la carte, et
 /// le bord extérieur du médaillon de ce côté, à l'écran.
 typedef CardTooltipAnchor = ({bool onLeft, double medallionEdge});
 ```
+
+`heros_draft_game.dart` (qui importe `hud_layout.dart` depuis la Task 5) — `onShowTooltip` (`:138`) prend l'ancre, et le jeu la calcule :
 
 ```dart
   final void Function(
@@ -5078,7 +5093,6 @@ class CombatHud extends StatelessWidget {
 
 ```dart
 import 'package:flutter/material.dart';
-import '../../../game/heros_draft_game.dart';
 import '../../../game/systems/hud_layout.dart';
 
 /// L'infobulle de description d'une carte en combat (spec P-05 vague 3 bis,
@@ -5159,7 +5173,7 @@ class CombatTooltipOverlay extends StatelessWidget {
 }
 ```
 
-`game_screen.dart` — les imports de `combat_top_bar.dart`, `combat_bottom_hud.dart`, `turn_control_panel.dart`, `combat_side_panels.dart`, `charge_rules.dart` (`:14`, `:31-34`) partent, `combat_hud.dart` arrive ; `CardTooltipAnchor _tooltipAnchor = (onLeft: true, medallionEdge: 0);` rejoint les champs de l'infobulle (`:55-58`) ; `onShowTooltip: (title, description, cardType, anchor) { setState(() { …; _tooltipAnchor = anchor; _showTooltip = true; }); }` (`:330-337`) ; `screenWidth`, `isMobile`, `textScaleFactor`, `baseHudHeight`, `hudHeight`, `hudWidth` (`:559-564`) partent ; `CombatTopBar`, `CombatBottomHud`, `CombatSidePanels` et `TurnControlPanel` (`:614-677`) deviennent, sous la même condition `!runState.isDead && !_showDraft` :
+`game_screen.dart` — les imports de `combat_top_bar.dart`, `combat_bottom_hud.dart`, `turn_control_panel.dart`, `combat_side_panels.dart`, `charge_rules.dart` (`:14`, `:31-34`) partent, `combat_hud.dart` arrive ; `CardTooltipAnchor _tooltipAnchor = (onLeft: true, medallionEdge: 0);` rejoint les champs de l'infobulle (`:55-58`) ; `onShowTooltip: (title, description, cardType, anchor) { setState(() { …; _tooltipAnchor = anchor; _showTooltip = true; }); }` (`:330-337`) ; `screenWidth`, `isMobile`, `textScaleFactor`, `baseHudHeight`, `hudHeight`, `hudWidth` (`:559-564`) partent ; `CombatTopBar`, `CombatBottomHud`, `CombatSidePanels` et `TurnControlPanel` (`:614-677`) quittent la `SafeArea` ; à leur place, **entre le `GameWidget` (`:600-605`) et la `SafeArea` (`:607-608`)** — au-dessus du plateau, sous la bannière, l'infobulle, l'écran de mort et le tiroir de debug, et mesuré sur l'écran comme le canevas de Flame (D15) —, sous la même condition `!runState.isDead && !_showDraft` :
 
 ```dart
                       CombatHud(
@@ -5209,45 +5223,53 @@ void main() {
       var traverses = 0;
       var finsDeTour = 0;
       var pauses = 0;
-      await tester.pumpWidget(MaterialApp(
-        locale: const Locale('fr'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: Stack(children: [
-          Positioned.fill(
-            child: Listener(
-              behavior: HitTestBehavior.opaque,
-              onPointerDown: (_) => traverses++,
-            ),
-          ),
-          CombatHud(
-            act: 1,
-            level: 3,
-            muted: false,
-            onPauseTap: () => pauses++,
-            onMuteTap: () {},
-            currentMana: 2,
-            maxMana: 3,
-            canEndTurn: true,
-            onEndTurnTap: () => finsDeTour++,
-            showManaWarning: false,
-            showRemainingManaWarning: true,
-            turnCount: 3,
-            drawCount: 12,
-            discardCount: 4,
-          ),
-        ]),
-      ));
+      Widget ecran({required bool canEndTurn}) => MaterialApp(
+            locale: const Locale('fr'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Stack(children: [
+              Positioned.fill(
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (_) => traverses++,
+                ),
+              ),
+              CombatHud(
+                act: 1,
+                level: 3,
+                muted: false,
+                onPauseTap: () => pauses++,
+                onMuteTap: () {},
+                currentMana: 2,
+                maxMana: 3,
+                canEndTurn: canEndTurn,
+                onEndTurnTap: () => finsDeTour++,
+                showManaWarning: false,
+                showRemainingManaWarning: true,
+                turnCount: 3,
+                drawCount: 12,
+                discardCount: 4,
+              ),
+            ]),
+          );
+      await tester.pumpWidget(ecran(canEndTurn: true));
       final layout = HudLayout.of(taille);
       final u = layout.u;
+      final r = layout.sealRadius;
       Future<void> appui(Offset p) async {
         await tester.tapAt(p);
         await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      Future<void> traverse(Offset p) async {
+        final avant = traverses;
+        await appui(p);
+        expect(traverses, avant + 1, reason: 'traversé en $p');
       }
 
       // Le plateau, l'orbe, les piles, l'acte, le compteur, l'avertissement : traversés.
@@ -5261,27 +5283,30 @@ void main() {
         layout.turnCounterCenter,
         layout.turnCounterCenter + Offset(0, -40 * u),
       ]) {
-        final avant = traverses;
-        await appui(p);
-        expect(traverses, avant + 1, reason: 'traversé en $p');
+        await traverse(p);
       }
-      // Le disque du sceau, et juste au-delà.
-      await appui(layout.sealCenter + Offset(layout.sealRadius - 5, 0));
+      // Le disque du sceau, et juste au-delà ; en diagonale, dans le carré de
+      // son appui mais hors du disque : le `ClipOval` laisse passer.
+      await appui(layout.sealCenter + Offset(r - 5, 0));
       expect(finsDeTour, 1);
-      final avant = traverses;
-      await appui(layout.sealCenter + Offset(layout.sealRadius + 5, 0));
+      await traverse(layout.sealCenter + Offset(r + 5, 0));
+      await traverse(layout.sealCenter + Offset(0.8 * r, 0.8 * r));
       expect(finsDeTour, 1);
-      expect(traverses, avant + 1);
       // La pause, à droite : prise.
       await appui(layout.topIconCenters.first);
       expect(pauses, 1);
+
+      // Le sceau inactif (B126) : estompé, il ne prend aucun appui.
+      await tester.pumpWidget(ecran(canEndTurn: false));
+      await traverse(layout.sealCenter);
+      expect(finsDeTour, 1);
     });
   }
 }
 ```
 
   (le `Listener` est sous le HUD : un appui qu'aucun widget du HUD ne prend lui arrive ; le sceau, l'icône et les widgets `IgnorePointer` y sont départagés.) `flutter test test/widget/jetable_bascule_hud_test.dart` → `+3` ; puis **supprimer le fichier**.
-- [ ] **Step 5 : vérifier.** `flutter test test/unit/hud_layout_test.dart test/unit/heros_draft_game_targeting_test.dart test/unit/flame_image_prefix_test.dart` → vert ; `git grep -n -e CombatSidePanels -e CombatBottomHud -e TurnControlPanel -e PlayerHealthBar -e intentsPanelMaxHeight -- lib test` → rien ; `git grep -n -w -e isMobile -e textScaleFactor -e hudHeight -e hudWidth -- lib/ui/screens/game_screen.dart` → rien ; `git grep -n -e "l10n.drawPile(" -e "l10n.discardPile(" -- lib` → rien ; `git status --short` → aucun `jetable_` ; `dart analyze` → `No issues found!` ; `flutter test` → **2152** (2154 − 3 + 1).
+- [ ] **Step 5 : vérifier.** `flutter test test/unit/hud_layout_test.dart test/unit/heros_draft_game_targeting_test.dart test/unit/flame_image_prefix_test.dart` → vert ; `git grep -n -w -e CombatSidePanels -e CombatBottomHud -e TurnControlPanel -e PlayerHealthBar -e intentsPanelMaxHeight -- lib test` → une seule ligne, le commentaire `tutorial_combat_overview_widget.dart:271` (« TurnControlPanel »), que la Task 10 réécrit avec l'illustration 1 ; le doc-commentaire de `GameConstants.handSideReserve` (`game_constants.dart:42-46` aujourd'hui, `:50` après l'import de la Task 1), qui nomme `combat_side_panels.dart`, part avec la constante à la Task 9 ; `git grep -n "CombatTooltipOverlay\|heros_draft_game" -- lib/ui/widgets/hud/combat_tooltip_overlay.dart` → la seule déclaration de la classe (D26) ; `git grep -n -w -e isMobile -e textScaleFactor -e hudHeight -e hudWidth -- lib/ui/screens/game_screen.dart` → rien ; `git grep -n -e "l10n.drawPile(" -e "l10n.discardPile(" -- lib` → rien ; `git status --short` → aucun `jetable_` ; `dart analyze` → `No issues found!` ; `flutter test` → **2153** (2155 − 3 + 1).
 - [ ] **Step 6 : commit.** `git add` par chemin (les `git rm`, les trois `app_localizations*.dart`) ; `feat(bestiaire): l interface sans panneau, orbe sceau piles et barre du haut`.
 
 ### Task 9: La main au repos et remontée
@@ -5298,14 +5323,14 @@ Pas à risque : signatures et décisions (§5.11, A14, B109, B117, B119). La mai
 - Produces — `hand_frame.dart` (pur, importe `hand_geometry.dart`) : `class HandFrame { final List<HandCardPose> raised; final List<HandCardPose> resting; final HandCardPose? hovered; final double cardWidth; final double cardHeight; factory HandFrame.of({required int count, required double screenWidth, required double screenHeight, required double fanHalfWidth, required double hoverLift, required double hoverScale, int? hoveredIndex, List<bool>? hoverable}); int? pick(double x, double y, {required bool raisedHand}); bool raises(double x, double y); bool retains(double x, double y); }` — `cardWidth` et `cardHeight` à l'échelle 1 de la main (`handCard* × handCardScaleFor(H)`), `hovered` la pose survolée de la carte `hoveredIndex` (`hoveredHandPose(raised[i], lift: hoverLift, scale: hoverScale)` ; le jeu passe `hoverLift: 60 * hudUnit`, `hoverScale: GameConstants.cardHoverScale` — le calcul n'importe pas `GameConstants`, qui tire Flame) ; `pick` lit les poses au repos main rangée, les poses remontées main remontée, avec l'hystérésis sur `hovered` (D3 de la partie 1).
 - Produces — `HerosDraftGame` : `bool get handRaised` (vrai seulement au tour du joueur, sans fiche ouverte) ; `void raiseHand()` ; `void lowerHand()` (sans effet avec une carte focalisée ou glissée) ; `HandFrame handFrame()` (la lecture que `refreshHover` et `LayoutSystem` partagent).
 
-**Ce que la tâche fait** : `LayoutSystem.layoutHand` pose chaque carte sur la pose que `handFrame()` lui donne — rangée, `restingHandPoses`, à `handCardScale × 0,5` ; remontée, `raisedHandPoses` ; survolée, `hoveredHandPose`, ×1,2, 60·u plus haut, droite ; focalisée, la pose remontée 60 plus haut, ×1,25, inclinée (aujourd'hui, `layout_system.dart:52-54`) — ; `originalPosition` et `originalAngle` sont la pose remontée ; la réserve des côtés est `2 × handHalfWidth × u` et `GameConstants.handSideReserve` part. `CardAnimationSystem.setHoveredCard` anime la carte quittée et la carte survolée vers leur pose en 0,1 s (le déplacement, l'angle et l'échelle) au lieu de les grossir sur place. **Le déclencheur** (B109, B117, B119) : à la souris, `refreshHover` remonte la main quand `handFrame().raises(p)`, la range quand `!retains(p)` sans carte focalisée ni glissée ; au doigt, `CardInteractionHandler.onTapDown` sur une carte de la main rangée appelle `raiseHand()` et ne focalise rien ; `HerosDraftGame.onTapDown` (le décor), `handlePlayerTargeting`, `handleHeroTap` et `tapSignature` appellent `lowerHand()`. La main est rangée au tour ennemi (`_applyCombatState`, au changement de phase, relit `layoutHand`) et sous une fiche (`inspect` et `_closeInspection` relisent `layoutHand`). Le lâcher sous `handCancelY(H)` (`card_interaction_handler.dart:81`, au lieu de `0.68`) ramène la carte en main (A14).
+**Ce que la tâche fait** : `LayoutSystem.layoutHand` pose chaque carte sur la pose que `handFrame()` lui donne — rangée, `restingHandPoses`, à `handCardScale × 0,5` ; remontée, `raisedHandPoses` ; survolée, `hoveredHandPose`, ×1,2, 60·u plus haut, droite ; focalisée, la pose remontée 60 plus haut, ×1,25, inclinée (aujourd'hui, `layout_system.dart:52-54`) — ; `originalPosition` et `originalAngle` sont la pose remontée ; la réserve des côtés est `2 × handHalfWidth × u` et `GameConstants.handSideReserve` part. `CardAnimationSystem.setHoveredCard` anime la carte quittée et la carte survolée vers leur pose en 0,1 s (le déplacement, l'angle et l'échelle) au lieu de les grossir sur place. **Le médaillon sous la main** (D25) : `refreshHover`, lu sur `handFrame()`, garde la règle de la Task 7 — un médaillon n'est désigné que si `pick` ne désigne aucune carte sous le pointeur. **Le déclencheur** (B109, B117, B119) : à la souris, `refreshHover` remonte la main quand `handFrame().raises(p)`, la range quand `!retains(p)` sans carte focalisée ni glissée ; au doigt, `CardInteractionHandler.onTapDown` sur une carte de la main rangée appelle `raiseHand()` et ne focalise rien ; `HerosDraftGame.onTapDown` (le décor), `handlePlayerTargeting`, `handleHeroTap` et `tapSignature` appellent `lowerHand()`. La main est rangée au tour ennemi (`_applyCombatState`, au changement de phase, relit `layoutHand`) et sous une fiche (`inspect` et `_closeInspection` relisent `layoutHand`). Le lâcher sous `handCancelY(H)` (`card_interaction_handler.dart:81`, au lieu de `0.68`) ramène la carte en main (A14).
 
 **Trous confiés à cette tâche :** Review Focus 5 (part main) ; « un test du câblage commun de la main (l'arbitre et la zone qui retient la main construits depuis le même état) » (§4, S2) ; `hand_geometry_test` sur la zone d'annulation descendue (partie 1 : `handCancelY`) lue par le glisser.
 
 - [ ] **Step 1 : les tests rouges.**
   - `hand_geometry_test.dart` : le groupe `handAngleStep` lit les entrées de la Task 9 — `availableWidth: 2 * handHalfWidth * hudUnitFor(height)`, `cardWidth: handCardWidth * handCardScaleFor(height)` — et ses attendus changent avec elles (calculés le 29/11) : 1280 × 720, dix cartes, écart 0,045004 (à `1e-6`), espacement moyen 48,27 ; 1920 × 1080, dix cartes, 0,045004 (« la même part de l'écran », au lieu du plafond) ; 800 × 600 et 400 × 600, dix cartes, 0,051106 (l'échelle de la main plafonnée à 0,85 ; au-dessus de la règle d'origine, 0,04) ; sept cartes en 1280 × 720 et 1024 × 768, 0,067506 (au-dessus de 0,4 / 7) ; cinq cartes ou moins, l'écart maximal. Neuf : `HandFrame : tout point que l arbitre designe, la meme lecture le retient` — pour `count` ∈ {1, 5, 10} et `hoveredIndex` ∈ {nul, 0 … count − 1}, `HandFrame.of(...)` en 1920 × 1080, sur la grille x = 0 à 1920 et y = 600 à 1080 au pas de 4 : `pick(x, y, raisedHand: true) != null` ou `raises(x, y)` implique `retains(x, y)` ; et `pick` rend ce que `pickHoveredCard` rend sur `raised` avec `currentPose: hovered` (le même état, D19).
   - `heros_draft_game_targeting_test.dart` : `sous une fiche ou au tour ennemi, la main reste au repos` — `raiseHand()` : `handRaised` vrai ; la fiche de `e1` ouverte : faux ; fermée : vrai ; `currentPhase = TurnPhase.enemy` : faux.
-- [ ] **Step 2 : rougir, implémenter, vérifier.** `flutter test test/unit/hand_geometry_test.dart test/unit/heros_draft_game_targeting_test.dart` → vert ; `git grep -n -e handSideReserve -e "0\.68" -- lib test` → rien ; `git grep -l -w -e raisedHandPoses -e restingHandPoses -e hoveredHandPose -e handRetains -e handRaises -- lib` → `hand_geometry.dart` et `hand_frame.dart` ; `git grep -l -w handCancelY -- lib` → `hand_geometry.dart` et `card_interaction_handler.dart` ; `dart analyze` → `No issues found!` ; `flutter test` → **2154** (2152 + 2).
+- [ ] **Step 2 : rougir, implémenter, vérifier.** `flutter test test/unit/hand_geometry_test.dart test/unit/heros_draft_game_targeting_test.dart` → vert ; `git grep -n -w handSideReserve -- lib test` → rien ; `git grep -n "0\.68" -- lib/game/components/widgets/card_interaction_handler.dart` → rien (le seul autre `0.68` de `lib/`, `level_up_curtain.dart:124`, est l'alpha d'un rideau) ; `git grep -l -w -e raisedHandPoses -e restingHandPoses -e hoveredHandPose -e handRetains -e handRaises -- lib` → `hand_geometry.dart` et `hand_frame.dart` ; `git grep -l -w handCancelY -- lib` → `hand_geometry.dart` et `card_interaction_handler.dart` ; `dart analyze` → `No issues found!` ; `flutter test` → **2155** (2153 + 2).
 - [ ] **Step 3 : commit.** `git add` par chemin ; `feat(bestiaire): la main au repos a moitie sous l ecran, remontee au survol ou au toucher`.
 
 ### Task 10: Le tutoriel de la scène neuve
@@ -5313,15 +5338,15 @@ Pas à risque : signatures et décisions (§5.11, A14, B109, B117, B119). La mai
 Pas à risque (§8, B123). Les textes sont ceux de §8, mot pour mot, en français puis en anglais ; chacun remplace le passage qu'il cite, le reste de l'étape inchangé. `StatusEffectsPanel` et `EnemyIntentsPanel` partent avec leur dernier lecteur (A16, §4.5).
 
 **Files :**
-- Modify : `lib/tutorial/tutorial_data.dart:39-42`, `:47-51` (`starterDeck`), `:116-134` (`combatOverview`), `:143-144`, `:155-157` (`cards`), `:170`, `:178` (`playCard`), `:253-255`, `:259-260`, `:263-265`, `:267-269`, `:274-275`, `:279-281` (`enemies`) ; `lib/tutorial/widgets/tutorial_combat_overview_widget.dart:211-…`, `:265-…` ; `tutorial_play_card_widget.dart:36` (doc), `:192-193`, `:324-…`, `:341-342`, `:416`, `:539-540` ; `tutorial_enemy_intents_widget.dart:8`, `:23`, `:129-130`, `:139` ; `tutorial_elements_widget.dart:9`, `:472` ; ARB et les trois `app_localizations*.dart`
+- Modify : `lib/tutorial/tutorial_data.dart:39-42`, `:47-51` (`starterDeck`), `:116-134` (`combatOverview`), `:143-144`, `:155-157` (`cards`), `:170`, `:178` (`playCard`), `:253-255`, `:259-260`, `:263-265`, `:267-269`, `:274-275`, `:279-281` (`enemies`) ; `lib/tutorial/widgets/tutorial_combat_overview_widget.dart:211-…`, `:265-…` ; `tutorial_play_card_widget.dart:36` (doc), `:192-193`, `:324-…`, `:341-342`, `:416`, `:539-540`, `:760` (le commentaire « Mid Part: Hero card », réécrit avec l'illustration) ; `lib/ui/widgets/effect_style.dart:117-123` ; `tutorial_enemy_intents_widget.dart:8`, `:23`, `:129-130`, `:139` ; `tutorial_elements_widget.dart:9`, `:472` ; ARB et les trois `app_localizations*.dart`
 - Delete : `lib/ui/widgets/hud/status_effects_panel.dart`, `lib/ui/widgets/hud/enemy_intents_panel.dart`
 
-**Ce que la tâche fait** — les quatre visuels, en Flutter, aux couleurs du jeu, sans composant Flame : **l'illustration 1** (`tutorial_combat_overview_widget.dart`) remplace ses panneaux et sa carte d'ennemi par un schéma de la scène, peint par un `CustomPainter` — cinq silhouettes en arc, le héros, la demi-main au bas, l'orbe à gauche et le sceau à droite aux places de `HudLayout` réduites au cadre de l'illustration ; **l'illustration 2** (`tutorial_play_card_widget.dart`) dessine le héros en silhouette sur le sol de la scène au lieu de la carte « HÉROS » (`:416`), sa zone de dépôt inchangée, et son message devient celui de §8 (`:341-342`) ; **l'illustration 3** (`tutorial_enemy_intents_widget.dart:139`) pose les pastilles (`IntentPipChip`, sur `IntentPips.of`) au-dessus d'un ennemi schématique au lieu d'`EnemyIntentsPanel`, sa légende sur `IntentKind` et `IntentPips` (`:78`) inchangée ; **le schéma des languettes** (`tutorial_elements_widget.dart:472`) remplace `StatusEffectsPanel` par des languettes de 36 × 46 (la mesure de §6.2, × l'échelle de l'illustration), l'émoji en haut, la valeur dessous, sur `StatusReadout.of`, les bonus à gauche, les altérations à droite. **Les trois textes d'illustration hors de §8** (D24), en dur comme aujourd'hui : `tutorial_play_card_widget.dart:192-193` devient « Cette carte doit être jouée sur vous-même ! Touchez votre Héros. » / "This card must be played on yourself! Tap your Hero." ; `:539-540`, « Étape 2 : glissez ou touchez '$armorName' sur votre Héros. » / "Step 2: drag or tap '$armorName' onto your Hero." ; la légende `tutorial_enemy_intents_widget.dart:129-130`, au-dessus du schéma neuf, « Leur intention s'affiche au-dessus de leur barre de PV : » / "Their intent shows above their HP bar:". ARB : partent `enemyIntentsTitle` et les dix-sept clés de `StatusEffectsPanel` (`noStatusActive`, `playerEffects`, `statusArmorRegen`, `statusChargeCharged`, `statusChargeOpen`, `statusChargePoints`, `statusChargeWeakenNext`, `statusChargeWeakenNow`, `statusHpRegen`, `statusLifesteal`, `statusManaRegen`, `statusMight`, `statusMightRegen`, `statusPoison`, `statusTurns`, `statusVulnerable`, `statusWeakness`), leurs `@` compris ; `flutter gen-l10n`.
+**Ce que la tâche fait** — les quatre visuels, en Flutter, aux couleurs du jeu, sans composant Flame : **l'illustration 1** (`tutorial_combat_overview_widget.dart`) remplace ses panneaux et sa carte d'ennemi par un schéma de la scène, peint par un `CustomPainter` — cinq silhouettes en arc, le héros, la demi-main au bas, l'orbe à gauche et le sceau à droite aux places de `HudLayout` réduites au cadre de l'illustration ; **l'illustration 2** (`tutorial_play_card_widget.dart`) dessine le héros en silhouette sur le sol de la scène au lieu de la carte « HÉROS » (`:416`), sa zone de dépôt inchangée, et son message devient celui de §8 (`:341-342`) ; **l'illustration 3** (`tutorial_enemy_intents_widget.dart:139`) pose les pastilles (`IntentPipChip`, sur `IntentPips.of`) au-dessus d'un ennemi schématique au lieu d'`EnemyIntentsPanel`, sa légende sur `IntentKind` et `IntentPips` (`:78`) inchangée ; **le schéma des languettes** (`tutorial_elements_widget.dart:472`) remplace `StatusEffectsPanel` par des languettes de 36 × 46 (la mesure de §6.2, × l'échelle de l'illustration), l'émoji en haut, la valeur dessous, sur `StatusReadout.of`, les bonus à gauche, les altérations à droite. **Les trois textes d'illustration hors de §8** (D24), en dur comme aujourd'hui : `tutorial_play_card_widget.dart:192-193` devient « Cette carte doit être jouée sur vous-même ! Touchez votre Héros. » / "This card must be played on yourself! Tap your Hero." ; `:539-540`, « Étape 2 : glissez ou touchez '$armorName' sur votre Héros. » / "Step 2: drag or tap '$armorName' onto your Hero." ; la légende `tutorial_enemy_intents_widget.dart:129-130`, au-dessus du schéma neuf, « Leur intention s'affiche au-dessus de leur barre de PV : » / "Their intent shows above their HP bar:". ARB : partent `enemyIntentsTitle` et les dix-sept clés de `StatusEffectsPanel` (`noStatusActive`, `playerEffects`, `statusArmorRegen`, `statusChargeCharged`, `statusChargeOpen`, `statusChargePoints`, `statusChargeWeakenNext`, `statusChargeWeakenNow`, `statusHpRegen`, `statusLifesteal`, `statusManaRegen`, `statusMight`, `statusMightRegen`, `statusPoison`, `statusTurns`, `statusVulnerable`, `statusWeakness`), leurs `@` compris ; `flutter gen-l10n`. `effectVisualsOrNull` (`effect_style.dart:117-123`), que seul `StatusEffectsPanel` lisait (`status_effects_panel.dart:75`, `:170`), part avec lui.
 
 **Trous confiés à cette tâche :** « Les clés ARB retirées : absentes par leur nom des deux fichiers, `statusMight` compris, que la boucle des lecteurs ne voit pas » (§14) ; M23.
 
 - [ ] **Step 1 : implémenter.** Les textes, les quatre visuels, les retraits ; avant de retirer une clé, `git grep -n -w "<clé>" -- lib ':!lib/l10n'` ne rend que le panneau qui part (pour `statusMight`, `git grep -n "l10n.statusMight\|\.statusMight(" -- lib ':!lib/l10n'`, l'énum `RuleTarget.statusMight` étant un autre membre, `stat_gains.dart:104`).
-- [ ] **Step 2 : vérifier.** `flutter test test/tutorial test/unit/intent_pips_test.dart` → vert, compte inchangé ; `git grep -n -e StatusEffectsPanel -e EnemyIntentsPanel -e status_effects_panel -e enemy_intents_panel -- lib test` → rien ; `grep -n -E '"@?(enemyIntentsTitle|noStatusActive|playerEffects|statusArmorRegen|statusChargeCharged|statusChargeOpen|statusChargePoints|statusChargeWeakenNext|statusChargeWeakenNow|statusHpRegen|statusLifesteal|statusManaRegen|statusMight|statusMightRegen|statusPoison|statusTurns|statusVulnerable|statusWeakness)"' lib/l10n/app_fr.arb lib/l10n/app_en.arb` → rien ; `git grep -n "carte Héros\|Hero card\|ce même panneau\|en bas à droite\|bottom-right\|same panel\|panneau réel\|real panel" -- lib/tutorial` → rien (le doc-commentaire `tutorial_enemy_intents_widget.dart:23` et le commentaire `tutorial_combat_overview_widget.dart:164` compris, réécrits avec leur visuel) ; `dart analyze` → `No issues found!` ; `flutter test` → **2154**.
+- [ ] **Step 2 : vérifier.** `flutter test test/tutorial test/unit/intent_pips_test.dart` → vert, compte inchangé ; `git grep -n -e StatusEffectsPanel -e EnemyIntentsPanel -e status_effects_panel -e enemy_intents_panel -e effectVisualsOrNull -e TurnControlPanel -- lib test` → rien ; `grep -n -E '"@?(enemyIntentsTitle|noStatusActive|playerEffects|statusArmorRegen|statusChargeCharged|statusChargeOpen|statusChargePoints|statusChargeWeakenNext|statusChargeWeakenNow|statusHpRegen|statusLifesteal|statusManaRegen|statusMight|statusMightRegen|statusPoison|statusTurns|statusVulnerable|statusWeakness)"' lib/l10n/app_fr.arb lib/l10n/app_en.arb` → rien ; `git grep -n "carte Héros\|Hero card\|ce même panneau\|en bas à droite\|bottom-right\|same panel\|panneau réel\|real panel" -- lib/tutorial` → rien (le doc-commentaire `tutorial_enemy_intents_widget.dart:23` et le commentaire `tutorial_combat_overview_widget.dart:164` compris, réécrits avec leur visuel) ; `dart analyze` → `No issues found!` ; `flutter test` → **2155**.
 - [ ] **Step 3 : commit.** `git add` par chemin ; `feat(bestiaire): le tutoriel de la scene neuve, ses textes et ses quatre visuels`.
 
 ### Task 11: La documentation d'`art_src/` et de `CLAUDE.md`
@@ -5331,29 +5356,29 @@ Pas à risque (2.8, §14). Ce que le lot rend faux, et rien d'autre.
 **Files :**
 - Modify : `art_src/docs/workflow_creature.md:353`, `:512` ; `art_src/docs/workflow_fond.md` (en tête) ; `art_src/tools/README.md:56`, `:109` ; `CLAUDE.md` (l'arbre de « Data-Driven Content Workflow », la couche de données, la liste des documents plats)
 
-**Ce que la tâche écrit** : `workflow_creature.md:353` et `:512` — le sprite s'exporte en deux commandes, `--calques Créature` vers `assets/data/enemies/<id>/sprite.png`, `--calques Ombre` vers `sprite_shadow.png`, `--taille` celle du canevas (un héros : `classes/<id>/combat.png` et `combat_shadow.png`) ; plus de 128 × 192 ni de « calques visibles aplatis » (A3, A21). `tools/README.md:56` — `export_jeu.py <source> <cible> [--calques NOM …] [--rogner] [--taille LxH]` et ses cibles : les sprites et leurs ombres, la marque d'un tier (`tier_marks/tier_<n>.png`, `--calques Écusson Gemmes --rogner`), le décor de combat (`locations/<lieu>/combat.png`, 640 × 360) ; `frames/` et `window_<n>.png` partent ; `:109`, la ligne de l'index, dit « les calques choisis ou visibles, rognés sur demande ». `workflow_fond.md`, une ligne en tête : les fonds de fenêtre ne sont plus lus par le jeu depuis `0.6.3` (B101), le document reste pour l'histoire de la chaîne. `CLAUDE.md` — l'arbre : la ligne des documents plats sans `tier_frames.json` ; la ligne `frames/` devient `tier_marks/tier_<n>.png  # the tier marks, one per tier: read from the asset manifest, no JSON` ; `locations/<id>/{combat.png}` « its combat backdrop, read from the asset manifest; any non-PNG file fails the load » ; `classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}` ; `enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}` ; la couche de données : `tier_frame_data.dart` devient `tier_mark_data.dart`, et la phrase « the enemy frames are PNGs whose sizes and windows `tier_frames.json`, a flat document, lists » devient « `tier_mark_data.dart` reads the tier marks from the asset manifest too » ; la liste des documents plats (« The five configuration documents » de l'arbre) en compte quatre.
+**Ce que la tâche écrit** : `workflow_creature.md:353` et `:512` — le sprite s'exporte en deux commandes, `--calques Créature` vers `assets/data/enemies/<id>/sprite.png`, `--calques Ombre` vers `sprite_shadow.png`, `--taille` celle du canevas (un héros : `classes/<id>/combat.png` et `combat_shadow.png`) ; plus de 128 × 192 ni de « calques visibles aplatis » (A3, A21). `tools/README.md:56` — `export_jeu.py <source> <cible> [--calques NOM …] [--rogner] [--taille LxH]` et ses cibles : les sprites et leurs ombres, la marque d'un tier (`tier_marks/tier_<n>.png`, `--calques Écusson Gemmes --rogner`), le décor de combat (`locations/<lieu>/combat.png`, 640 × 360) ; `frames/` et `window_<n>.png` partent ; `:109`, la ligne de l'index, dit « les calques choisis ou visibles, rognés sur demande ». `workflow_fond.md`, une ligne en tête : les fonds de fenêtre ne sont plus lus par le jeu depuis `0.6.3` (B101), le document reste pour l'histoire de la chaîne. `CLAUDE.md` — l'arbre : la ligne des documents plats sans `tier_frames.json` ; la ligne `frames/` devient `tier_marks/tier_<n>.png  # the tier marks, one per tier: read from the asset manifest, no JSON` ; `locations/<id>/{combat.png}` « its combat backdrop, read from the asset manifest; any non-PNG file fails the load » ; `classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}` ; `enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}` ; la couche de données : `tier_frame_data.dart` devient `tier_mark_data.dart`, et la phrase « the enemy frames are PNGs whose sizes and windows `tier_frames.json`, a flat document, lists » devient « `tier_mark_data.dart` reads the tier marks from the asset manifest too » ; la ligne des documents plats de l'arbre (`CLAUDE.md:76-77`, « flat: single configuration documents, not catalogues ») n'en nomme plus que quatre. Aucun passage historique n'est réécrit : la ligne de `window_import.py` (`tools/README.md:73`) et le corps de `workflow_fond.md` restent.
 
-- [ ] **Step 1 : écrire**, puis **vérifier** : `git grep -n -e tier_frames -e "frames/" -e window_ -e "128x192" -e "128 × 192" -- CLAUDE.md art_src/tools/README.md art_src/docs/workflow_creature.md` → rien ; `git diff --stat` → les cinq fichiers ; aucun fichier de `lib/`, `test/`, `assets/`.
+- [ ] **Step 1 : écrire**, puis **vérifier**, sur les seules lignes réécrites et les motifs que le lot périme : `git grep -n -e tier_frames -e "frames/tier_" -e "window_<1-3>" -- CLAUDE.md` → rien ; `sed -n '353p;512p' art_src/docs/workflow_creature.md | grep -c -e "--taille 128x192" -e "calques visibles aplatis"` → `0` ; `sed -n '56p;109p' art_src/tools/README.md | grep -c -e "frames/tier_" -e "window_" -e "calques visibles aplatis"` → `0` ; `git diff --stat` → les quatre fichiers (`CLAUDE.md`, `workflow_creature.md`, `workflow_fond.md`, `tools/README.md`) ; aucun fichier de `lib/`, `test/`, `assets/`.
 - [ ] **Step 2 : commit.** `git add` par chemin ; `docs(bestiaire): l export en deux calques, la marque, l arene, et CLAUDE.md`.
 
 ### Task 12: La vérification finale
 
 **Files :** aucun, sauf correction d'un écart trouvé ici, par un commit de correction au nom de la tâche fautive.
 
-- [ ] **Step 1 : les commandes.** `dart analyze` → `No issues found!` ; supprimer `build/unit_test_assets`, puis `flutter test` → `+2154: All tests passed!` ; `dart run tool/sync_assets.dart --check` → code 0.
+- [ ] **Step 1 : les commandes.** `dart analyze` → `No issues found!` ; supprimer `build/unit_test_assets`, puis `flutter test` → `+2155: All tests passed!` ; `dart run tool/sync_assets.dart --check` → code 0.
 - [ ] **Step 2 : les contrôles de la spec** (§14), base `82844357` :
   - aucune règle de combat : `git diff 82844357 -- lib/game/controllers lib/game/services` → rien ;
   - aucun modèle d'état : `git diff --name-only 82844357 -- lib/models` → seulement des fichiers de `lib/models/data/` et `lib/models/enemy_instance.dart` ;
   - aucun lecteur des pièces retirées : `git grep -n -e TierFrame -e tier_frames -e windowBackground -e creatureFitOf -e placeRow -e boardScaleFor -e enemyZoneRect -e unfoldsInward -e TargetOutline -e EnemyIntentsPanel -e CombatSidePanels -e CombatBottomHud -e TurnControlPanel -e PlayerHealthBar -e signatureBandPlacement -e inspectionShift -e handSideReserve -e ChargeHalo -e StatusEffectsPanel -e bandTop -e heroRowY -e enemyHealthBarTop -e setUnfolded -- lib test` → rien ; `git grep -n -w -e isMobile -e textScaleFactor -- lib/ui/screens/game_screen.dart` → rien ;
   - chaque symbole de la partie 1 a un lecteur hors de `test/` et de son fichier — depuis la racine, en Bash : `for s in SpriteMetrics EntityZone placeOnArc depthRanks BoardUnit statusIcons inspectionFactor handHalfWidth raisedHandPoses restingHandPoses TierMarkCatalog combatSprite combatShadow hoveredHandPose handRetains handRaises handCancelY HudLayout hudUnitFor boardTopGuard EnemyStackLayout HeroOrnamentLayout arcBandHalfWidth pipRects morePillRadius medallionRadius; do [ "$(git grep -l -w "$s" -- lib | wc -l)" -ge 2 ] || echo "$s"; done` → rien (la liste de la Task 6 de la partie 1, `pipGap` lu par `pipRects` dans son propre fichier remplacé par `pipRects`, que la crête lit — D21) ;
-  - chaque symbole neuf d'une tâche lu par une autre a son lecteur : la même boucle sur `SilhouetteFx FrostVeil FrostShards silhouetteLayers silhouetteRadius HealthTrail CombatHealthBar EnemyCrest HeroCrest StatusDrawer stackFor heroStackAboveCrown creatureSprites metricsOf enemyAt EntityInspection IntentTooltipRequest SignatureDetailRequest CardTooltipAnchor HudText HudCentered CombatHud HandFrame handCardScaleFor cardTooltipFrame` → rien (les symboles publics que seul leur fichier lit, pour un test — `restingCardHeight`, `intentTooltipFitsAbove` —, hors de la boucle) ;
+  - chaque symbole neuf d'une tâche lu par une autre a son lecteur : la même boucle sur `SilhouetteFx FrostVeil FrostShards silhouetteLayers silhouetteRadius HealthTrail CombatHealthBar EnemyCrest HeroCrest StatusDrawer stackFor heroStackAboveCrown creatureSprites metricsOf enemyAt EntityInspection IntentTooltipRequest SignatureDetailRequest CardTooltipAnchor HudText HudCentered CombatHud HandFrame handCardScaleFor cardTooltipFrame CardTooltipAnchor` → rien (les symboles publics que seul leur fichier lit, pour un test — `restingCardHeight`, `intentTooltipFitsAbove` —, hors de la boucle) ;
   - chaque clé de `app_en.arb` a un lecteur : `for k in $(grep -o -E '^  "[a-zA-Z0-9_]+"' lib/l10n/app_en.arb | tr -d ' "'); do git grep -q -E "\.$k([^A-Za-z0-9_]|$)" -- lib ':!lib/l10n' || echo "$k"; done` → les neuf clés de `82844357`, `pause nextAction goldCount enemyIntents cardDescStatusPoison cardDescStatusWeakness cardDescStatusVulnerable deckMergeConfirm rarityLevel`, ni plus ni moins ;
   - les clés retirées sont absentes par leur nom : `grep -n -E '"@?(drawPile|discardPile|sheetHp|enemyIntentsTitle|noStatusActive|playerEffects|statusArmorRegen|statusChargeCharged|statusChargeOpen|statusChargePoints|statusChargeWeakenNext|statusChargeWeakenNow|statusHpRegen|statusLifesteal|statusManaRegen|statusMight|statusMightRegen|statusPoison|statusTurns|statusVulnerable|statusWeakness|tabTurns|tabChargeBonus|tabChargeWeakenNext|tabChargeWeakenNow)"' lib/l10n/app_fr.arb lib/l10n/app_en.arb` → rien ;
   - aucun test d'écran neuf : `git diff 82844357 -- test | grep -c '^+.*testWidgets(' || true` → `0` ; aucun test jetable : `git ls-files --others --exclude-standard -- test | grep jetable` → rien ;
   - `git diff 82844357 -- assets/data/patch_notes.json site` → rien ; `git diff 82844357 -- pubspec.yaml` → les lignes `assets:` de `tier_marks/` (ajoutée) et `frames/` (retirée), `version:` intact ;
   - `git status --short` → rien que `docs/.obsidian/workspace.json` ; aucun `generated_plugin*` ni `GeneratedPluginRegistrant.swift` modifié.
 - [ ] **Step 3 : le jeu lancé**, une fumée, jugée nécessaire : aucun test ne peint le plateau sur un vrai moteur de rendu, et les filtres d'image d'A24 ne se voient que là. Par le skill `run` — le build web de debug (`flutter build web --debug`), servi en local et piloté dans Edge sans tête par le protocole de débogage, la méthode que la mémoire du projet tient pour cette machine (Smart App Control y bloque parfois l'exécutable Windows) : l'accueil s'affiche, puis une run de debug (onglet Run, acte 1) ouvre un combat en 1920 × 1080 ; une capture du combat montre l'arène, les ennemis en arc, leurs piles, le héros, l'orbe, le sceau, la main au repos ; la console ne porte aucune exception. Ce n'est pas un test du propriétaire : il teste la vague entière par M1 à M35.
-- [ ] **Step 4 : rendre** le total de tests (2154), la sortie de chaque contrôle des Steps 1 et 2, la capture du Step 3 et son chemin.
+- [ ] **Step 4 : rendre** le total de tests (2155), la sortie de chaque contrôle des Steps 1 et 2, la capture du Step 3 et son chemin.
 
 ---
 
