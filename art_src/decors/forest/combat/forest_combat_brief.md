@@ -1,6 +1,6 @@
 # Brief — Forêt, combat
 
-**État :** refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca ; retenu par le propriétaire le même jour
+**État :** refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca ; retenu par le propriétaire le même jour ; **n'entre pas dans le jeu** : le soir même, la méthode des arènes prend la suite, et la forêt du jeu est [l'arène des pins](../arene/forest_arene_brief.md) (B116, 29/11)
 
 Le décor de combat du lieu « forêt », en 640 × 360 (B74), en couleurs peintes (B80). C'est le premier décor généré par Z-Image Turbo et le LoRA elusarca, la recette des créatures. Le décor du 24/11 reste dans l'historique de git : c'était une image SDXL repeinte en trois passes, à l'horizon trop bas pour un plateau sans fond ni cadre. Il ne porte **ni structure ni calques** : c'est une image à plat. Sa fabrication est racontée dans le [deck du plateau sans cadre](../../../../docs/possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_ennemis_sans_fond_ni_cadre_Opus5.html), diapositives 75 à 84.
 

@@ -1,8 +1,8 @@
 # Brief — Forêt, arènes de combat
 
-**État :** faits le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; trois thèmes retenus par le propriétaire le même jour ; les champignons refaits le 29/11 sur une palette vive
+**État :** faits le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; trois thèmes retenus par le propriétaire le même jour ; les champignons refaits le 29/11 sur une palette vive. **L'arène des pins est le décor de combat de la forêt du jeu** (B116, tranchée le 29/11) ; l'automne et les champignons attendent les lieux, après `0.7.0`
 
-Trois décors de combat d'arène pour le lieu « forêt », en 640 × 360 (B74), en couleurs peintes (B80) : une grande clairière vide au milieu, sans sentier, où le moteur pose les ennemis sur l'arc (B104). Ils ne portent **ni structure ni calques**. Le jeu affiche, depuis la vague 2 du bestiaire (0.6.2), le décor de combat de la forêt exporté en `assets/data/locations/forest/combat.png` par `export_jeu.py`, sur la rangée des ennemis ; ni le décor refait sur le gabarit le 28/11 (`../combat/`), ni ces arènes n'y sont encore. Les poser dans le jeu est le travail d'une vague.
+Trois décors de combat d'arène pour le lieu « forêt », en 640 × 360 (B74), en couleurs peintes (B80) : une grande clairière vide au milieu, sans sentier, où le moteur pose les ennemis sur l'arc (B104). Ils ne portent **ni structure ni calques**. Le jeu affiche, depuis la vague 2 du bestiaire (0.6.2), le décor de combat de la forêt exporté en `assets/data/locations/forest/combat.png` par `export_jeu.py`, sur la rangée des ennemis ; ni le décor refait sur le gabarit le 28/11 (`../combat/`), ni ces arènes n'y sont encore. Poser l'arène des pins dans le jeu est le travail de la mise en scène (vague 3 bis du bestiaire).
 
 ## 1. Identité
 
