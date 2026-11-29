@@ -61,4 +61,5 @@ flutter:
     - assets/data/locations/forest/
     - assets/data/passives/
     - assets/data/relics/
+    - assets/data/tier_marks/
     - assets/placeholders/images/

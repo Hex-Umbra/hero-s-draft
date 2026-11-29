@@ -7,6 +7,7 @@ import '../models/data/charge_data.dart';
 import '../models/data/effect_icon_table.dart';
 import '../models/data/location_data.dart';
 import '../models/data/tier_frame_data.dart';
+import '../models/data/tier_mark_data.dart';
 import '../models/data/enemy_data.dart';
 import '../models/data/hero_data.dart';
 import '../models/data/card_data.dart';
@@ -195,6 +196,15 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   ]);
   locations.faults.forEach(loader.fault);
 
+  // Les marques des tiers se lisent aussi dans le manifeste : un tier d'ennemi
+  // sans marque est une faute, comme un tier sans cadre.
+  final tierMarks = TierMarkCatalog.fromAssetKeys([
+    for (final asset in await loader.assetsMatching('assets/data/tier_marks/*'))
+      asset.key,
+  ]);
+  tierMarks.faults.forEach(loader.fault);
+  tierMarkFaults(enemies: enemies, marks: tierMarks).forEach(loader.fault);
+
   if (tierFrames != null) {
     tierFrameFaults(
       enemies: enemies,
@@ -229,9 +239,24 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     effectIcons: effectIcons!,
     charges: charges,
     tierFrames: tierFrames!,
+    tierMarks: tierMarks,
     locations: locations,
     audio: audio,
   );
+}
+
+/// Les fautes des marques de tier (spec P-05, mise en scène, §4.2) : un tier
+/// d'ennemi sans marque dans [marks].
+List<String> tierMarkFaults({
+  required List<EnemyData> enemies,
+  required TierMarkCatalog marks,
+}) {
+  return [
+    for (final enemy in enemies)
+      if (marks.markFor(enemy.tier) == null)
+        'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
+            'sans marque dans assets/data/tier_marks/',
+  ];
 }
 
 /// Les fautes de la table des cadres au regard des ennemis et du manifeste

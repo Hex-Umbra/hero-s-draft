@@ -92,6 +92,7 @@ void main() {
     }
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/frames/tier_$tier.png'));
+      expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
     for (final name in ['combat', 'window_1', 'window_2', 'window_3']) {
       expect(assets, contains('assets/data/locations/forest/$name.png'));

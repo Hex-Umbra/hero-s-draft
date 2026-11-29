@@ -13,6 +13,7 @@ import 'audio_data.dart';
 import 'xp_curve_data.dart';
 import 'location_data.dart';
 import 'tier_frame_data.dart';
+import 'tier_mark_data.dart';
 
 class GameDataRegistry {
   final List<EnemyData> enemies;
@@ -56,6 +57,11 @@ class GameDataRegistry {
   /// charge refuse un ennemi dont le tier n'a pas son cadre.
   final TierFrameTable tierFrames;
 
+  /// Les marques des tiers (spec P-05, mise en scène, §4.2). Vide par défaut,
+  /// comme [tierFrames] : `loadGameDataRegistry` la renseigne toujours, et la
+  /// charge refuse un ennemi dont le tier n'a pas sa marque.
+  final TierMarkCatalog tierMarks;
+
   /// Les lieux du jeu (§4.2). Vide par défaut : `loadGameDataRegistry` en
   /// renseigne un seul, un registre construit à la main n'en porte aucun.
   final LocationCatalog locations;
@@ -79,6 +85,7 @@ class GameDataRegistry {
     this.effectIcons = const EffectIconTable.empty(),
     this.charges = const ChargeCatalog.empty(),
     this.tierFrames = const TierFrameTable.empty(),
+    this.tierMarks = const TierMarkCatalog.empty(),
     this.locations = const LocationCatalog.empty(),
     this.audio = const AudioData.disabled(),
   }) {
