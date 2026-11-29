@@ -52,6 +52,16 @@ cadre** de l'écusson et des gemmes, qui vaut 2 px réf. Les mesures des maquett
 | **B109, B117** | La main au repos à 50 %, remontée au survol ou au toucher d'une de ses cartes ; le héros et l'arc descendus de 140 px, pieds du héros en y = 940 | §5.11, §7.2 |
 | **B111, B112, B116** | Le décor de forêt du jeu est l'arène des pins, sur le gabarit de perspective | §11 |
 | **B113** | La fiche du héros, symétrique ; le panneau des effets du héros disparaît | §5.10, §7.1 |
+| **B118** | Au-delà de trois statuts d'un flanc, trois languettes du héros puis « +N » | §6.2 |
+| **B119** | La main remontée tant qu'une carte la retient ; au doigt, le premier toucher la remonte seulement ; au repos pendant le tour ennemi et sous une fiche | §5.11 |
+| **B120** | Le médaillon d'une signature : l'icône de son premier effet, les états de la tuile d'aujourd'hui, la tuile déployée au survol | §6.5, §7.4 |
+| **B121** | La légende de la réserve sous l'orbe ; les avertissements de mana au-dessus du compteur | §7.2 |
+| **B122** | Le haut de la fiche du héros : sa classe, puis son niveau | §7.5 |
+| **B123** | Les textes du tutoriel de §8, bilingues, et ses quatre visuels | §8 |
+| **B124** | Plus large que 16:9, l'arc à l'échelle de l'écran, depuis le haut | §5.1, §5.3 |
+| **B125** | L'infobulle d'une carte à côté du héros, du côté opposé à la carte | §7.4 |
+| **B126** | Le sceau : le comportement du bouton de fin de tour d'aujourd'hui | §7.2 |
+| **B127** | L'ordre des effets cumulés d'une silhouette | A26, §6.3 |
 
 **Les décisions qu'elles amendent, sous leur forme en vigueur** :
 
@@ -309,7 +319,7 @@ cible, et ses modes suivent son opacité.
 
 **A26 — Les modes se cumulent, des canaux indépendants** *(T, filtre 6)*. Chaque mode est un canal indépendant, que
 l'entité allume et éteint : une Foudre chargée ciblée ou ouverte, un ennemi gelé ciblé portent deux canaux. Leur ordre se
-voit : c'est P10 (provisoire), appliquée ici — du dessous au dessus, le halo jaune de la Foudre, le halo ambre, le contour
+voit : c'est B127 — du dessous au dessus, le halo jaune de la Foudre, le halo ambre, le contour
 (cyan ou ambre), l'éclat d'un coup sur l'armure, l'ombre (A25), **la créature**, le voile de gel. L'ambre, l'état que le
 joueur vient de choisir, passe sur le jaune ; le contour se lit sur les deux halos ; le voile, qui couvre la créature, reste
 au-dessus d'elle comme la gangue aujourd'hui (`TargetOutline` à 3, `FrostShell` à 4 et `ChargeHalo` à 5 sont tous trois
@@ -333,7 +343,7 @@ médaillon a besoin de ce que `SignatureBar` reçoit aujourd'hui (`game_screen.d
 les stats du héros sur `currentRunState`, le combat sur `currentCombatState`, `chargeCatalog`, la couleur de la classe sur
 `availableHeroes`. `GameScreen` pose deux setters, sur le modèle d'`awaitingEnemyTarget` (`heros_draft_game.dart:191-199`) :
 `armedSignatureId` (la signature armée, ou nulle) et `signaturesInteractive` (`isPlayerActionable` et le combat en cours,
-`game_screen.dart:568-570`). Le constructeur de `HerosDraftGame` reçoit le reste : `effectIcons` (l'icône, P3),
+`game_screen.dart:568-570`). Le constructeur de `HerosDraftGame` reçoit le reste : `effectIcons` (l'icône, B120),
 `onSignatureTap(id)` — `GameScreen` y garde `_playSignature`, `_armSignature`, `_disarmSignature` et le son de mana
 insuffisant — et `onSignatureDetail(SignatureDetailRequest?)`.
 
@@ -362,24 +372,24 @@ la tête du héros (610), elle couvre l'un ou l'autre où qu'on la pose entre l'
 686 —, et aucun point n'y est libre. À 570, elle cache un instant la tête et la barre du héros et
 les pieds de l'ennemi du centre ; à 0,45·H, elle cachait le corps de l'ennemi visé.
 
-### 1.3. Les questions P laissées ouvertes
+### 1.3. Les réponses du propriétaire
 
-**Les questions de classe P, appliquées à titre provisoire** et marquées « (provisoire) » là où elles s'appliquent —
-aucune n'est donnée par B94 à B117 ni par les maquettes. Chacune attend la réponse du propriétaire ; l'option appliquée
-est la recommandation :
+Les dix questions de classe P que la spec laissait ouvertes sont tranchées par le propriétaire le 29/11, toutes selon la
+recommandation, sur les maquettes de la présentation : ce sont les décisions **B118 à B127** du cadrage (§1.11). Le texte
+de la spec, qui les appliquait, ne change pas ; seule sa source change.
 
-| # | Question | Options | Appliqué (provisoire) — la recommandation |
+| Question | Décision | Ce qu'elle fixe | Où |
 |:---|:---|:---|:---|
-| **P1** | Les languettes du héros au-delà de trois par flanc (la diapositive 59 le pose « à confirmer », B103 ne le tranche pas) | toutes, la colonne descendant vers la main ; trois puis « +N », la règle des ennemis ; resserrées | **Trois par flanc puis « +N »** ; le détail est la fiche (B113) |
-| **P2** | Ce qui fait redescendre la main, et ce que fait le premier toucher (B109 et B117 disent ce qui la remonte) | la main remontée tant qu'une carte la retient, ou jusqu'à un délai ; le premier toucher qui remonte seulement, ou qui remonte et focalise | **La main reste remontée tant qu'une carte est focalisée ou glissée, et, à la souris, tant que le pointeur reste sur l'une de ses cartes telle qu'elle se dessine — la survolée dans sa pose survolée — ou sur une pose au repos (§5.11). Au doigt, le premier toucher d'une carte de la main au repos la remonte et ne fait rien d'autre ; un appui hors d'une carte la redescend. Elle est au repos pendant le tour ennemi et sous une fiche ouverte** |
-| **P3** | Ce que la maquette ne montre pas d'un médaillon | l'icône : celle du premier effet, celle du type de carte, l'émoji de la maquette ; le détail : la tuile déployée, une infobulle, rien | **L'icône du premier effet** (`EffectIconTable`) ; **la couleur et les états de la tuile d'aujourd'hui** (inactif estompé, recharge voilée avec son compte, coût en rouge sans mana, armé pulsant — `signature_bar.dart:597-605`) ; **au survol ou à l'appui long, la tuile déployée d'aujourd'hui**, à côté du médaillon, vers l'extérieur ; l'invite « Choisissez une cible » sous le médaillon armé ; au-delà de deux signatures, une de chaque côté en alternant, empilées de 100 px réf vers le haut |
-| **P4** | Ce que la maquette ne montre pas de l'orbe et du sceau (les libellés des piles, eux, y sont : `maquette_interfaces.py:418-419`) | la légende sous l'orbe ou dans son infobulle ; les avertissements au-dessus du compteur ou à côté du sceau | **La légende de la réserve** (*Canalisation*) sous l'orbe ; **les avertissements de mana** au-dessus du compteur de tours, centrés sur le sceau |
-| **P5** | Le haut de la fiche du héros (la maquette écrit « Acte 1 · Niveau 3 », que B113 ne liste pas) | le nom de la classe seul ; avec l'acte et le niveau de la carte ; avec le niveau du héros | **Le nom de la classe, puis le niveau du héros** (« Niv. 3 », `levelLabel`), comme la fiche d'un ennemi |
-| **P6** | Les textes des cinq étapes du tutoriel qui décrivent l'ancien écran, et ses **quatre** visuels — trois illustrations et le schéma des languettes (§8) | les textes de §8 ; d'autres formulations ; les illustrations en schéma de la scène ou en capture du jeu | **Les textes de §8, en français et en anglais** — la fiche en une phrase (B37) — et les trois illustrations en schémas de la scène neuve, plus le schéma des languettes du héros |
-| **P7** | Un écran plus large que 16:9, et d'abord la fenêtre maximisée de 1080p (1920 × 1009, rapport 1,903, le défaut de B86) : le décor y couvre par sa largeur et se rogne en haut et en bas (B88, `decor_fit.dart:24-30`) ; l'arc, posé depuis le haut par `s`, ne tombe plus sur son sol peint | **(a) l'arc par `s`** — en 1920 × 1009, les pieds de l'arc et du héros 36 px réf (35,5) sous leur sol peint, partout ; tout reste ×1 et net, l'Orc du centre tient avec 33 px réf de marge (`g` = 52,3), sa fiche ×1,62, l'ombre du héros 11 px au-dessus de la main au repos ; en 21:9 (2560 × 1080), les pieds du centre 3 px réf sous leur sol peint, ceux des bords 53 au-dessus, le héros 133 au-dessus de sa place peinte. **(b) le plateau calé sur le rognage du décor**, décalé de `Δ = (H − 1080·s)/2` — en 1920 × 1009, Δ = −35,5 : les pieds sur leur sol peint, l'ombre du héros 46 px au-dessus de la main ; le coût est en haut, où tout monte de 35,5 contre les icônes (`g` = 87,8) : la limite du centre au tier 3 tombe à 287 px réf, **l'Orc du centre (290) réduit tout le groupe à `k` = 0,990, qui se lisse** — le défaut de B86 perd le net dès qu'un Orc est au centre —, sa fiche passe à ×1,50 ; l'arrondi d'A23 tient alors plus bas (1920 × 985 deviendrait net) ; en 21:9, Δ = 0 : (b) y est (a), aucun décalage ne posant l'arc entier sur un décor agrandi de 4/3 quand le plateau ne l'est pas. *Écartée* : le décor calé en haut, rogné en bas seulement, qui amende B88 (« centré », filtre 1) | **(a) l'arc par `s`** : le sol de l'arène est libre et plat sous les pieds et à la place du héros (B111), aucun repère peint ne trahit 36 px, quand (b) lisse le plateau du cas par défaut ; contrôlé en M21 et M22 |
-| **P8** | La place de l'infobulle d'une carte (`CombatTooltipOverlay`), qui couvre aujourd'hui, en 1080p, x 810–1110 et y 680–810 (`combat_tooltip_overlay.dart:20-29`) : le torse du héros au moment où une carte sur soi attend qu'on le touche, et le haut de la carte focalisée | sa place d'aujourd'hui ; fixe à gauche du héros, au-dessus de l'orbe ; à côté du héros, du côté opposé à la carte focalisée ; au-dessus de la carte focalisée (sur la tête du héros ou l'ennemi du centre) | **À côté du héros, du côté opposé à la carte focalisée** — à gauche pour la carte du milieu —, son bord intérieur à 16 px réf × `u` au-delà du médaillon de ce côté, son haut à `H − 360·u` (720 en 1080p : sous les pieds des bords de l'arc, au-dessus de l'orbe et du sceau) ; §7.4 |
-| **P9** | Le sceau de fin de tour inactif (tour ennemi, animation d'une carte) et son second clic de confirmation quand il reste du mana, que ni la maquette ni P4 ne montrent | inactif : estompé, caché, ou inchangé mais sourd ; confirmation : l'avertissement seul, ou le sceau qui change aussi (pulsation, « Confirmer ? »), ou un second clic borné dans le temps | **Ce que le jeu fait aujourd'hui** : inactif, le sceau estompé et désaturé comme le bouton désactivé (`turn_control_panel.dart:141`), sans appui ; avec du mana, le premier clic montre l'avertissement de mana restant (ou de réserve, sous *Canalisation*) au-dessus du compteur (P4) sans changer le sceau, le second confirme, et une carte ou une signature payée retire l'avertissement (`game_screen.dart:428-436`, `:654-672`) ; §7.2 |
-| **P10** | L'ordre dans lequel les effets cumulés d'une silhouette se superposent (A26) — une Foudre chargée sur un ennemi ciblé ou ouvert, un ennemi gelé ciblé —, que ni B32 ni B107 ne donnent. Aujourd'hui, le halo jaune passe au-dessus du contour (`TargetOutline` à 3, `ChargeHalo` à 5 : `target_outline.dart:17`, `charge_halo.dart:14`) | **l'ordre d'A26** : sous la créature, du dessous au dessus, le halo jaune, le halo ambre, le contour, l'éclat, puis l'ombre ; le voile de gel sur la créature · **l'ordre d'aujourd'hui** : le contour sous le halo jaune, le jaune au-dessus de l'ambre · le dernier allumé au-dessus des autres | **L'ordre d'A26** : l'ambre, l'état que le joueur vient de choisir, passe sur le jaune, et le contour de ciblage reste lisible sur les deux halos ; §6.3, M27 |
+| P1 | **B118** | Au-delà de trois statuts d'un flanc, le héros montre trois languettes puis « +N » | §6.2 |
+| P2 | **B119** | La main reste remontée tant qu'une carte la retient (focalisée, glissée, ou le pointeur sur une pose remontée, survolée ou au repos) ; au doigt, le premier toucher la remonte seulement ; au repos pendant le tour ennemi et sous une fiche | §5.11 |
+| P3 | **B120** | Le médaillon : l'icône du premier effet, la couleur et les états de la tuile d'aujourd'hui ; la tuile déployée au survol ou à l'appui long ; au-delà de deux signatures, en alternant | §6.5, §7.4 |
+| P4 | **B121** | La légende de la réserve sous l'orbe ; les avertissements de mana au-dessus du compteur, centrés sur le sceau | §7.2 |
+| P5 | **B122** | Le haut de la fiche du héros : le nom de sa classe, puis « Niv. N » | §7.5 |
+| P6 | **B123** | Les textes du tutoriel de §8, en français et en anglais, la fiche en une phrase ; quatre visuels en schémas de la scène neuve | §8 |
+| P7 | **B124** | Plus large que 16:9, l'arc se pose à l'échelle de l'écran, depuis le haut : tout reste ×1 et net, les pieds 36 px réf sous leur sol peint dans la fenêtre maximisée | §5.1, §5.3 |
+| P8 | **B125** | L'infobulle d'une carte à côté du héros, du côté opposé à la carte, au-delà du médaillon ; jamais d'appui | §7.4 |
+| P9 | **B126** | Le sceau garde le comportement du bouton d'aujourd'hui : estompé et sans appui quand il est inactif ; avertissement au premier clic, confirmation au second | §7.2 |
+| P10 | **B127** | L'ordre des effets cumulés d'une silhouette, du dessous au dessus : halo jaune, halo ambre, contour, éclat, ombre, créature, voile de gel | A26, §6.3 |
 
 ---
 
@@ -593,7 +603,7 @@ Sur une échelle arrondie, le plateau se pose en px réf × `s` depuis le haut d
 maximisée, il est celui du plein écran, ses 71 px du bas en moins — la main au repos, à `scaleFactor`, s'y pose plus bas.
 **Le décor, lui, ne se pose pas depuis le haut** : plus large que 16:9 (1,903), la fenêtre le voit couvrir par sa largeur,
 centré, rogné de 35,5 px en haut et en bas (B88, `decor_fit.dart:24-30`). Les pieds de l'arc et du héros y tombent donc
-36 px réf sous leur sol peint, sur tout l'arc (P7, provisoire : l'arc par `s`).
+36 px réf sous leur sol peint, sur tout l'arc (B124 : l'arc par `s`).
 
 Le filtrage suit l'échelle physique de chaque dessin : une entité est nette si et seulement si son échelle physique
 affichée, `s·k·f·dpr` (`k` la réduction de l'arc, `f = inspectionFactor / k` l'agrandissement de la fiche, 1 au repos :
@@ -658,7 +668,7 @@ règle est celle de `maquette_placement.py:45-78`, au traitement « réduire » 
 
 Une seule entité se pose au centre ; trois prennent les trois places du milieu (diapositive 55). Les rats de la vague 4 et
 la meute de la vague 5 se posent par leur largeur, sans règle propre (diapositive 56). **L'écran** reçoit les pieds par
-`W/2 + (x − 960)·s`, `y·s` (depuis le haut de l'écran : P7, provisoire), calés sur le pixel physique — arrondis à
+`W/2 + (x − 960)·s`, `y·s` (depuis le haut de l'écran, B124), calés sur le pixel physique — arrondis à
 `1/dpr` ; l'entité s'affiche à `s·k`, le fichier du
 sprite garde sa taille ×1 (B104). Le héros a ses pieds en `(W/2, 940·s)` (B109).
 
@@ -819,11 +829,13 @@ d'angle nul — et non la pose de base agrandie (`:88-95`), qui laisserait le ha
 survol.
 
 **Ce qui la remonte** : à la souris, le pointeur sur une carte de la main au repos (B109) ; au doigt, le toucher d'une de
-ses cartes (B117). **Ce qui la redescend** — P2 (provisoire) : à la souris, le pointeur sorti de **la zone qui la
-retient**, sans carte focalisée ni glissée ; cette zone est l'union des cartes de la main remontée telles qu'elles se
-dessinent — la carte survolée dans sa pose survolée, 60·u plus haut et ×1,2 (en 1080p, son haut à 752,3, quand celui de
-sa pose remontée est à 835,6) — et des poses au repos de toutes ses cartes. **La main n'oscille pas** parce que la zone qui
-la remonte, les poses au repos, est incluse dans celle qui la retient : un pointeur qui vient de la remonter la retient, et
+ses cartes (B117). **Ce qui la redescend** (B119) : à la souris, le pointeur sorti de **la zone qui la retient**, sans
+carte focalisée ni glissée ; cette zone est tout ce que l'arbitre peut désigner : l'union de **toutes les poses remontées**,
+celle de la carte survolée comprise, **de la pose survolée** — 60·u plus haut et ×1,2 (en 1080p, son haut à 752,3, quand
+celui de sa pose remontée est à 835,6) — **et des poses au repos** de toutes ses cartes. La pose remontée de la carte
+survolée y reste : l'arbitre la désigne dans cette pose (sa première boucle), et le pointeur venu sur son bas visible, qui
+la fait passer survolée et monter de 60·u, est encore dans la zone. **La main n'oscille pas** parce que la zone qui la
+remonte, les poses au repos, reste incluse dans celle qui la retient : un pointeur qui vient de la remonter la retient, et
 un pointeur sorti de la zone qui la retient ne la remonte pas. Hors de la largeur de l'éventail au repos, la bande entre le
 bas de la main remontée et le bord de l'écran n'appartient ni à l'une ni à l'autre : le pointeur y range la main, qui y
 reste rangée. Au doigt, un appui hors d'une carte de la main. Le premier toucher d'une carte au repos ne la focalise pas. La main est au repos pendant
@@ -872,13 +884,13 @@ elles ne se déroulent plus (les diapositives 72 à 74, qui font foi, écartent 
 **redessinées** à la taille de la maquette, 36 × 46 px réf, lue dans `ornament_layout` et non plus dans les constantes
 `statusTab*` qui partent (§4.5), l'émoji en haut, la valeur dessous : les bonus contre le flanc gauche
 (`silhouetteRect.left − 44`), les altérations contre le droit (`silhouetteRect.right + 8`), à partir de `crown.y + 70`, au
-pas de 52 (`maquette_interfaces.py:195-205`) ; au-delà de trois, « +N » (P1, provisoire). Leur contenu reste celui de `StatusReadout`,
+pas de 52 (`maquette_interfaces.py:195-205`) ; au-delà de trois, « +N » (B118). Leur contenu reste celui de `StatusReadout`,
 💎 et 💖 compris (B41).
 
 ### 6.3. Le peintre de silhouette
 
 `SilhouetteFx` (A17, A25) est la créature de son entité et ne décide rien : l'entité lui dit quels canaux allumer — quel
-contour, quel halo, quel voile, quel éclat —, qui se cumulent dans l'ordre d'A26 (P10, provisoire), l'ombre entre eux et
+contour, quel halo, quel voile, quel éclat —, qui se cumulent dans l'ordre de B127, l'ombre entre eux et
 la créature (A25). Le contour : 2 px réf (B107), par
 dilatation carrée (A24), à toute échelle de l'entité, dans la fiche comme sous la réduction de l'arc ; le halo de l'ambre :
 la maquette (`maquette_barre.py:107-114` : dilatation de 4, flou de 5, alpha 150), par les mêmes filtres d'image ; le halo
@@ -900,11 +912,11 @@ sans intention. Au survol, la pastille sous la souris prend le liseré de l'info
 ### 6.5. Les médaillons
 
 `SignatureMedallion`, au niveau du jeu, un par signature, en px réf : un disque de rayon 40, bordé de 3 ; l'icône au
-centre (P3, provisoire) ; le coût dans un rond de 13 en haut à gauche ; le nom 14 px réf dessous (`maquette_interfaces.py:222-237`) ; aux
+centre (B120) ; le coût dans un rond de 13 en haut à gauche ; le nom 14 px réf dessous (`maquette_interfaces.py:222-237`) ; aux
 places `(silhouetteRect.left − 110, feet.y − 120)` et `(silhouetteRect.right + 110, feet.y − 120)` du héros
 (`:415-416`), la première signature à gauche — sur sa silhouette **au repos**, que sa fiche n'agrandit pas : les
 médaillons ne sautent pas quand elle s'ouvre. L'état (`signatureTileStateOf`, lu sur ce que Flame tient et sur les deux
-setters d'A29), l'icône et le rendu : P3 (provisoire). Un toucher appelle `onSignatureTap`, et `GameScreen` joue ou arme la
+setters d'A29), l'icône et le rendu : B120. Un toucher appelle `onSignatureTap`, et `GameScreen` joue ou arme la
 signature comme aujourd'hui ; sans mana, le médaillon tremble et le son de mana insuffisant joue. La main remontée le
 couvre (A11).
 
@@ -927,17 +939,17 @@ Mesures des diapositives 53 et 54 (`maquette_interfaces.py:398-427`), en px réf
 |:---|:---|:---|:---|
 | L'acte et le niveau | Texte de 20, ambre, à (20, 22), milieu gauche (`actLevel`) | Coin haut gauche | `IgnorePointer` |
 | Pause, deck, son | Icônes de 26, sans fond, centrées à `x = W − 48 − 56·k`, `y = 28`, k = 0, 1, 2 (`:138-146`) ; elles finissent au-dessus de `boardTopClearance` | Coin haut droit | `IconButton`, sa cible de 48, comme aujourd'hui (`combat_top_bar.dart:39-71`) |
-| L'orbe du mana | Disque de rayon 70 centré à `(W/2 − 495, H − 80)` ; « 2/3 » en 34 gras ; les cristaux (`ManaIndicator`) de 18 dessous (`:258-264`) ; la légende de la réserve sous l'orbe (P4, provisoire) | Centre bas | `IgnorePointer` |
-| Le sceau de fin de tour | Le symétrique de l'orbe : centré à `(W/2 + 495, H − 80)`, rayon 60, « Fin de Tour » sur deux lignes (`endTurn`) (`:249-255`, `:421`) ; inactif et confirmation : P9 (provisoire) | Centre bas | Le disque seul, de rayon 60·u |
+| L'orbe du mana | Disque de rayon 70 centré à `(W/2 − 495, H − 80)` ; « 2/3 » en 34 gras ; les cristaux (`ManaIndicator`) de 18 dessous (`:258-264`) ; la légende de la réserve sous l'orbe (B121) | Centre bas | `IgnorePointer` |
+| Le sceau de fin de tour | Le symétrique de l'orbe : centré à `(W/2 + 495, H − 80)`, rayon 60, « Fin de Tour » sur deux lignes (`endTurn`) (`:249-255`, `:421`) ; inactif et confirmation : B126 | Centre bas | Le disque seul, de rayon 60·u |
 | Le compteur de tours | À `(W/2 + 495, H − 165)`, 16 (`turnCount`) | Centre bas | `IgnorePointer` |
-| Les avertissements de mana | Au-dessus du compteur, centrés sur le sceau (P4, provisoire) | Centre bas | `IgnorePointer` |
+| Les avertissements de mana | Au-dessus du compteur, centrés sur le sceau (B121) | Centre bas | `IgnorePointer` |
 | La pioche, la défausse | Paquets de 39 × 54 centrés à `(70, H − 70)` et `(W − 70, H − 70)`, le compte dessus, le libellé dessous, « Pioche » et « Défausse » (`:271-280`, `:418-419`) | Coins bas | `IgnorePointer` |
 
 **L'appui** : un `Container` décoré du HUD prend le pointeur à Flame, qu'il couvre (`game_screen.dart:596-605`, le HUD
 posé après le `GameWidget`). Chaque élément ne prend donc que l'appui de ce qu'il fait : les trois icônes et le disque du
 sceau ; tout le reste est sous `IgnorePointer`, comme les bulles et les infobulles, qui n'ont aucun enfant d'appui (§7.4).
 
-**Le sceau inactif et sa confirmation** — P9 (provisoire), ce que le jeu fait aujourd'hui : pendant le tour ennemi ou
+**Le sceau inactif et sa confirmation** — B126, ce que le jeu fait aujourd'hui : pendant le tour ennemi ou
 l'animation d'une carte (`isPlayerActionable` faux, `game_screen.dart:568-570`), le sceau est estompé et désaturé, comme le
 bouton désactivé (`turn_control_panel.dart:141`), et ne prend aucun appui ; avec du mana restant, le premier clic montre
 l'avertissement de mana restant, ou de réserve sous *Canalisation*, au-dessus du compteur, sans changer le sceau ; le
@@ -962,11 +974,11 @@ phrase, largeur 280 au plus —, posé au-dessus du rectangle annoncé (A10) **s
 dessous** : au centre de l'arc, le haut des pastilles est entre y = 56 et 85 (85 pour l'Orc), sans place au-dessus ; retiré quand le pointeur
 quitte les pastilles, au relâché de l'appui long, et quand une fiche s'ouvre. **Le détail d'une signature** :
 `SignatureDetail`, la tuile déployée d'aujourd'hui (l'en-tête, la liste des effets, les puces d'évolution, la recharge),
-posée à côté du médaillon, vers l'extérieur (P3, provisoire).
+posée à côté du médaillon, vers l'extérieur (B120).
 
 **L'infobulle d'une carte** (`CombatTooltipOverlay`, `game_screen.dart:716-721`) garde son contenu. **Son appui** :
 `IgnorePointer` toujours, et non plus seulement invisible (`combat_tooltip_overlay.dart:28-29`) — visible, elle prendrait
-au doigt le toucher du héros qu'une carte sur soi attend. **Sa place** — P8 (provisoire) : aujourd'hui centrée, son bas à
+au doigt le toucher du héros qu'une carte sur soi attend. **Sa place** — B125 : aujourd'hui centrée, son bas à
 270 du bas (`:20-29`), elle couvre en 1080p x 810–1110, y 680–810, le torse du héros et le haut de la carte focalisée ;
 elle se pose **à côté du héros, du côté opposé à la carte focalisée** — à gauche pour la carte du milieu —, son bord
 intérieur à 16·u au-delà du médaillon de ce côté, son haut à `H − 360·u`, 300·u de large au plus. Le rappel
@@ -979,7 +991,7 @@ Toutes les infobulles, les bulles et le détail d'une signature sont sous `Ignor
 **L'ennemi** — `EnemySheetPanel` garde son contenu (B106 : « Le contenu de la fiche ne change pas » ; B34, B36) ; la ligne
 des PV (`sheetHp`) devient **la barre** de l'ennemi, ses PV dedans, son voile d'armure de la part que le rappel porte
 (B106, `maquette_fiche.py:40`). **Le héros** — `HeroSheetPanel`, sur le même modèle, 380 de large (`maquette_detail_heros.py:76`),
-lit l'état de la run et du combat : le nom de la classe et le niveau du héros (P5, provisoire) ; sa barre ; l'armure et la Puissance ;
+lit l'état de la run et du combat : le nom de la classe et le niveau du héros (B122) ; sa barre ; l'armure et la Puissance ;
 **ses altérations puis ses bonus**, chacun le nom, la valeur, la durée (B113, `SheetEntry`) ; **ses signatures**, chacune
 « nom · coût Mana » et « prête » ou « dans N tours », comme la diapositive 73 (`maquette_detail_heros.py:96`). Une section vide ne s'affiche pas (B34).
 `HeroSheetView.of` est pure, sur le modèle d'`EnemySheetView.of` (`enemy_sheet_view.dart:57-89`). Les deux panneaux
@@ -1001,17 +1013,15 @@ donnée JSON ne change.
 | `sheetHp` | « PV {current}/{max} » | — | **Retirée** : la barre la remplace dans la fiche (`enemy_sheet_view.dart:71`) ; la barre écrit « PV/PV max » comme sur le plateau |
 | `enemyIntentsTitle`, les dix-sept de `StatusEffectsPanel`, `tabTurns`, `tabChargeBonus`, `tabChargeWeakenNext`, `tabChargeWeakenNow` | — | — | **Retirées** avec leur seul lecteur (§4.5) |
 
-Restent lues telles quelles : `actLevel`, `endTurn` (sur deux lignes dans le sceau), `turnCount`, `levelLabel` (P5,
-provisoire), `signatures`, `signatureTurnsLeft` (la tuile déployée), `signatureChooseTarget`, `sheetArmor`, `sheetMight`,
-les clés des intentions et de la fiche. Les textes du tutoriel vivent dans `tutorial_data.dart`, bilingues (§8, P6,
-provisoire). Toute clé que le lot laisse sans lecteur part (ADR-121, point 7) ; le contrôle final le vérifie (§14).
+Restent lues telles quelles : `actLevel`, `endTurn` (sur deux lignes dans le sceau), `turnCount`, `levelLabel` (B122), `signatures`, `signatureTurnsLeft` (la tuile déployée), `signatureChooseTarget`, `sheetArmor`, `sheetMight`,
+les clés des intentions et de la fiche. Les textes du tutoriel vivent dans `tutorial_data.dart`, bilingues (§8, B123). Toute clé que le lot laisse sans lecteur part (ADR-121, point 7) ; le contrôle final le vérifie (§14).
 
 ---
 
 ## 8. Le tutoriel
 
 Le tutoriel décrit un écran qui disparaît : **cinq étapes** de `tutorial_data.dart` le racontent, **trois illustrations et le
-schéma des languettes**, quatre visuels, le dessinent. Textes et visuels sont P6 (provisoire) ; chaque passage est donné en français, puis en anglais, et
+schéma des languettes**, quatre visuels, le dessinent. Textes et visuels sont ceux de B123 ; chaque passage est donné en français, puis en anglais, et
 remplace celui qu'il cite, le reste de l'étape inchangé.
 
 - **Le deck de départ** (l'étape `starterDeck`, la barre de signatures « à gauche de l'écran », `:39-42`, `:47-51`) :
@@ -1125,7 +1135,7 @@ les données, les contrôleurs ; **aucun test d'écran neuf**, tout ce qui se vo
 | **Les statuts montrés** | `ornament_layout_test.dart` | Altérations avant bonus ; trois montrés ; « +N » juste ; « 2/3 » et « Gelé » relus de `StatusReadout` ; le panneau des cachés |
 | **La fiche** | `inspection_fit_test.dart` *(nouveau)* | ×2 quand il tient ; le plafond (l'Orc au centre ×1,61, à ±32° ×1,76 ; le héros ×2) ; le double de la taille affichée sous la réduction de l'arc (`2·k`) ; la garde `g` = 56·u/s (en 1920 × 1009, 52,3 : l'Orc au centre ×1,62) |
 | **La fiche, l'état** | `heros_draft_game_targeting_test.dart` | Les tests d'état de la vague 1 restent, sur l'entité ouverte généralisée ; ouvrir la fiche du héros, aux mêmes conditions : pas au tour ennemi, pas la run morte, pas avec une carte focalisée qui ne vise pas soi (elle ne fait rien), pas avec une signature armée ; la carte focalisée sur soi joue la carte au lieu d'ouvrir ; la fiche du héros reste ouverte après un état appliqué et ferme sur la fin du combat, la phase ennemie ou la run morte ; les tests de géométrie (palier, canevas, descente, décalage) partent |
-| **La main** | `hand_geometry_test.dart` | Les poses remontée et au repos ; la carte survolée ×1,2, 60 plus haut, droite ; l'arbitre sur les poses au repos puis remontées ; le haut visible de la carte survolée (y 752 à 835 en 1080p) garde le survol et garde la main remontée ; tout point qui remonte la main la retient ; un point à côté de la main au repos d'une seule carte, dans la bande du bas, ne la remonte ni ne la retient ; la zone d'annulation à 0,7915·H ; une main de dix cartes bornée par `handHalfWidth` (409·u) |
+| **La main** | `hand_geometry_test.dart` | Les poses remontée et au repos ; la carte survolée ×1,2, 60 plus haut, droite ; l'arbitre sur les poses au repos puis remontées ; le haut visible de la carte survolée (y 752 à 835 en 1080p) garde le survol et garde la main remontée ; tout point qui remonte la main la retient, et tout point où l'arbitre désigne une carte la retient aussi — dans une main de cinq cartes, (1218, 1065), sur le bas visible d'une pose remontée ; un point à côté de la main au repos d'une seule carte, pris sous y = 1068,4 hors des x 918 à 1002, ou à x < 877 — ainsi (900, 1075), et non (890, 1050), qui la retiendrait —, ne la remonte ni ne la retient ; la zone d'annulation à 0,7915·H ; une main de dix cartes bornée par `handHalfWidth` (409·u) |
 | **Le HUD** | `hud_layout_test.dart` *(nouveau)* | L'orbe et le sceau symétriques par rapport au centre ; `handHalfWidth` = 409 ; `u` = h / 1080 de 680 à 2000 de haut ; en 1920 × 1009, `s` = 1 et `u` = 0,934 |
 | **Les intentions** | `intent_pips_test.dart`, `enemy_intents_panel_texts_test.dart` | Déménagés (A16), mêmes assertions ; les tests de `intentsPanelMaxHeight` partent avec le panneau |
 | **Les médaillons** | `signature_state_test.dart` *(déménagé de `test/widget/signature_bar_test.dart`)* | La priorité des états, inchangée ; le test de `signatureBandPlacement` part |
@@ -1178,27 +1188,27 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-3bis`) les reprend :
 | M12 | Un coup, un gel, une Foudre chargée, un Feu, sur un ennemi et sur le héros | Sursaut depuis les pieds ; textes au-dessus de la tête ; gangue qui monte sur la silhouette ; halo jaune sur la silhouette ; boule de feu d'un corps à l'autre ; l'ombre ni teintée ni cernée, et sous les pieds l'ombre couvre l'anneau et les halos |
 | M13 | Tue un ennemi | Il s'écrase vers ses pieds ; les autres se replacent |
 | M14 | Regarde l'interface | Pas de panneau ; l'orbe à gauche, le sceau symétrique à droite, le compteur au-dessus ; les piles aux coins ; les icônes compactes en haut ; les médaillons de part et d'autre du héros |
-| M15 | Approche la souris de la main, puis quitte-la ; sélectionne une carte et va vers un ennemi | Au repos, une demi-main à moitié sous l'écran ; elle remonte entière, la carte survolée ×1,2, sortie, droite ; elle redescend dès qu'on la quitte, sauf carte sélectionnée (P2, provisoire) |
-| M16 | Au doigt (si le propriétaire a un écran tactile, ou dans Chrome en mode tactile) | Le premier toucher d'une carte remonte la main sans la sélectionner ; un toucher hors de la main la range (P2, provisoire) |
+| M15 | Approche la souris de la main, puis quitte-la ; sélectionne une carte et va vers un ennemi | Au repos, une demi-main à moitié sous l'écran ; elle remonte entière, la carte survolée ×1,2, sortie, droite ; elle redescend dès qu'on la quitte, sauf carte sélectionnée (B119) |
+| M16 | Au doigt (si le propriétaire a un écran tactile, ou dans Chrome en mode tactile) | Le premier toucher d'une carte remonte la main sans la sélectionner ; un toucher hors de la main la range (B119) |
 | M17 | Main remontée sur les médaillons ; joue une signature | La main couvre le médaillon de gauche ; main au repos, le médaillon se touche |
-| M18 | Survole un médaillon ; appui long au doigt | La tuile déployée d'aujourd'hui à côté (P3, provisoire) |
+| M18 | Survole un médaillon ; appui long au doigt | La tuile déployée d'aujourd'hui à côté (B120) |
 | M19 | Ouvre une fiche, regarde les médaillons, l'orbe, le sceau | Nets au-dessus du voile ; le reste estompé |
 | M20 | Glisse une carte et lâche-la bas, au niveau du héros | Elle revient en main sous la ligne de la main ; au-dessus, elle se joue |
-| M21 | Fenêtre restaurée (1264 × 681), maximisée (1920 × 1009), plein écran ; 1440p ou 2880 × 1800 si disponible | Le plateau et le HUD suivent ensemble ; **net en plein écran 1080p et dans la fenêtre maximisée** (×1, la main au repos sous les pieds du héros) ; lissé dans la fenêtre restaurée, en 1440p et sur 2880 × 1800 ; dans la fenêtre maximisée, les pieds 36 px réf sous leur sol peint, à juger (P7, provisoire) ; le haut des pastilles de l'ennemi du centre sous le bas des icônes du haut |
-| M22 | Un écran 16:10, et si possible 21:9 | L'arc dans l'écran ; en 21:9, l'écart au sol peint (P7, provisoire) |
-| M23 | Le tutoriel : le deck de départ, la vue d'ensemble, les cartes, jouer des cartes, les éléments, les intentions | Les cinq textes et les trois illustrations et le schéma des languettes de la scène neuve ; la fiche dite en une phrase (P6, provisoire) |
+| M21 | Fenêtre restaurée (1264 × 681), maximisée (1920 × 1009), plein écran ; 1440p ou 2880 × 1800 si disponible | Le plateau et le HUD suivent ensemble ; **net en plein écran 1080p et dans la fenêtre maximisée** (×1, la main au repos sous les pieds du héros) ; lissé dans la fenêtre restaurée, en 1440p et sur 2880 × 1800 ; dans la fenêtre maximisée, les pieds 36 px réf sous leur sol peint (B124) ; le haut des pastilles de l'ennemi du centre sous le bas des icônes du haut |
+| M22 | Un écran 16:10, et si possible 21:9 | L'arc dans l'écran ; en 21:9, l'écart au sol peint (B124) |
+| M23 | Le tutoriel : le deck de départ, la vue d'ensemble, les cartes, jouer des cartes, les éléments, les intentions | Les cinq textes et les trois illustrations et le schéma des languettes de la scène neuve ; la fiche dite en une phrase (B123) |
 | M24 | Sur Windows, puis dans le navigateur (web) | Le contour de 2 px réf et les halos, ambre et jaune, suivent la silhouette, jamais un rectangle, au repos comme dans la fiche ; sous les pieds, l'ombre passe par-dessus l'anneau et les halos (A25) |
 | M25 | Ce qui ne doit pas changer | Ce que font les ennemis et les cartes ; les écrans hors combat ; la sélection de classe montre toujours l'illustration de la classe |
 | M26 | Joue une carte de soin, puis une d'armure | Les particules de soin et le dôme sur le corps du héros, à sa taille |
-| M27 | Une Foudre chargée sur un ennemi ciblé, puis ouvert ; un ennemi gelé ciblé | Les deux effets ensemble : le halo jaune sous l'ambre, le contour lisible, le voile de gel sur la créature (P10, provisoire) |
+| M27 | Une Foudre chargée sur un ennemi ciblé, puis ouvert ; un ennemi gelé ciblé | Les deux effets ensemble : le halo jaune sous l'ambre, le contour lisible, le voile de gel sur la créature (B127) |
 | M28 | Un ennemi gelé perd son tour | La gangue tient pendant les trois secousses, puis se brise en éclats autour de sa silhouette |
 | M29 | Ouvre puis ferme une fiche | Les ornements de l'ennemi reviennent à la fin du retour, à leur taille |
 | M30 | Un coup critique sur l'Orc du centre | Le sursaut grandit vers le haut depuis les pieds |
 | M31 | Une fiche ouverte, ennemi ou héros, quand le tour finit ; puis quand l'ennemi ouvert meurt | La fiche se ferme |
 | M32 | Survole une pastille, puis ouvre une fiche | L'infobulle d'intention se retire ; au centre de l'arc, elle se pose sous les pastilles |
-| M33 | Le tour ennemi ; puis du mana restant et fin de tour, deux fois | Le sceau estompé, sans appui ; le premier clic montre l'avertissement, le second finit le tour (P9, provisoire) |
-| M34 | Le héros à plus de trois bonus ; un médaillon armé, en recharge, sans mana ; la réserve de *Canalisation* | Trois languettes puis « +N » (P1) ; les états du médaillon (P3) ; la légende sous l'orbe, les avertissements au-dessus du compteur (P4) — tous provisoires |
-| M35 | Sélectionne une carte sur soi, à gauche puis à droite de la main, et touche le héros | L'infobulle de la carte du côté opposé, hors du héros ; le héros se touche à travers elle (P8, provisoire) |
+| M33 | Le tour ennemi ; puis du mana restant et fin de tour, deux fois | Le sceau estompé, sans appui ; le premier clic montre l'avertissement, le second finit le tour (B126) |
+| M34 | Le héros à plus de trois bonus ; un médaillon armé, en recharge, sans mana ; la réserve de *Canalisation* | Trois languettes puis « +N » (B118) ; les états du médaillon (B120) ; la légende sous l'orbe, les avertissements au-dessus du compteur (B121) |
+| M35 | Sélectionne une carte sur soi, à gauche puis à droite de la main, et touche le héros | L'infobulle de la carte du côté opposé, hors du héros ; le héros se touche à travers elle (B125) |
 
 ---
 
@@ -1306,7 +1316,7 @@ une de ses cartes. **À ne pas dire** : un changement de règle — aucun ennemi
 - **L'appui long sur les pastilles** (§5.9) : l'enchaînement `onTapDown`, `onLongTapDown`, `onTapUp` de Flame, et la
   rétention du pointeur avant le `Listener` de `GameScreen`, qui ferme la fiche au même appui.
 - **Les médaillons au-dessus et au-dessous du voile** : leur priorité change quand le voile se pose et s'efface ; la main
-  est au repos sous une fiche (P2, provisoire).
+  est au repos sous une fiche (B119).
 - **L'ombre dans le masque** : le test des sprites livrés vérifie que l'ombre n'est pas dans le PNG de la créature ;
   `SpriteMetrics` ne reçoit jamais l'ombre.
 - **Les ornements sous la réduction et la fiche** : leur échelle compense celle de l'entité — 2/`k` au repos, 2/`inspectionFactor` dans la fiche (§5.5) ; un sursaut les fait
@@ -1340,7 +1350,7 @@ une de ses cartes. **À ne pas dire** : un changement de règle — aucun ennemi
   après un état appliqué (§5.10).
 - **`hand_geometry_test`** sur le haut de la carte survolée, la bande du bas, et une main de dix cartes bornée par 409·`u` :
   le pointeur sur le haut de la carte survolée (y 752 à 835 en 1080p) garde la main remontée ; tout point qui remonte la
-  main la retient ; un point à côté d'une main au repos d'une seule carte ne la remonte ni ne la retient (§5.11).
+  main la retient ; tout point où l'arbitre désigne une carte la retient, par (1218, 1065) dans une main de cinq cartes ; un point à côté d'une main au repos d'une seule carte, sous y = 1068,4 ou à x < 877, ne la remonte ni ne la retient (§5.11).
 - **Les clés ARB retirées** : après le retrait, absentes par leur nom des deux fichiers, `statusMight` compris, que la
   boucle des lecteurs ne voit pas (§14).
 - **L'ombre sur l'anneau** (A25) : en M12 et M24, sous les pieds, l'anneau et les halos passent sous l'ombre.
@@ -1352,5 +1362,5 @@ une de ses cartes. **À ne pas dire** : un changement de règle — aucun ennemi
   un test verrouille 1920 × 1009 (×1) et 1920 × 985 (lissé), de part et d'autre de la limite (vers 998 px de haut).
 - **Les tests manuels M26 à M35**, nés du premier tour de vérification : le soin et le dôme, les effets cumulés, la gangue
   pendant les secousses, les ornements au retour de la fiche, le sursaut critique de l'Orc du centre, les fiches fermées,
-  l'infobulle d'intention, le sceau (P9), P1, P3 et P4, l'infobulle d'une carte (P8) ; le HUD contre le plateau en 1009
+  l'infobulle d'intention, le sceau (B126), B118, B120 et B121, l'infobulle d'une carte (B125) ; le HUD contre le plateau en 1009
   est en M21, les halos sur Windows et le web en M24.
