@@ -174,21 +174,21 @@
 - **Faire** : (a) toucher une carte de la main au repos ; (b) la toucher de nouveau ; (c) la retoucher ; (d) toucher le décor hors de la main ; (e) **main au repos, poser le doigt sur une carte et glisser aussitôt vers un ennemi** (sans lever le doigt entre les deux) — avec une attaque, puis avec une carte d'Armure vers le héros ; (f) appui sur le héros, puis sur un ennemi, la main remontée.
 - **Attendu** : (a) **le premier toucher remonte la main et ne fait rien d'autre** : aucune carte n'est sélectionnée, aucun son de prise en main (B119) ; (b) la carte se sélectionne (sortie, ses cibles en cyan, son infobulle à côté du héros) ; (c) elle se repose ; (d) **un appui hors d'une carte range la main** ; (f) le toucher du héros ou d'un ennemi range la main et fait ce qu'il fait (fiche, ou carte jouée). **(e) — à observer et à noter tel quel** : le code laisse partir le glisser au même geste (le premier toucher remonte la main, puis le glisser emporte la carte, avec le son de prise en main) ; B119 dit que le premier toucher « ne fait rien d'autre ». Noter ce qui se voit — la carte suit-elle le doigt, se joue-t-elle au lâcher, la main remonte-t-elle derrière — et si ce comportement convient : un écart à trancher, non un défaut d'office.
 - **Ne doit pas changer** : à la souris, rien de ce test ne s'applique (la main remonte au survol, T11).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11 ; le point (e), le glisser lancé au même geste de la main au repos, lui convient tel quel.
 
 ## T14 — La main de dix cartes, bornée par l'orbe et le sceau
 - **Atteindre la situation** : sur la carte du monde, onglet Run : « Cartes par tour » 10, « Main max » 10 ; onglet Deck : « Ajouter une carte » jusqu'à dix cartes au moins ; puis un combat.
 - **Faire** : regarder la main au repos, puis remontée ; survoler les cartes des bouts.
 - **Attendu** : l'éventail de dix cartes **tient entre l'orbe et le sceau** (en 1080p, de x ≈ 551 à 1369 pour les centres des cartes extrêmes ; aucune carte ne passe sur l'orbe, centré en 465, ni sur le sceau, en 1455) ; au repos comme remontée ; les cartes des bouts se survolent.
 - **Ne doit pas changer** : la pioche de dix cartes ; la défausse de la main en fin de tour.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11, la main au repos à ×0,8 comprise (ses centres extrêmes de x ≈ 633 à 1287 en 1080p, l'éventail remonté à l'échelle).
 
 ## T15 — Les médaillons : l'icône du premier effet et les états
 - **Atteindre la situation** : un combat avec chacun des trois héros (au moins deux), au tour du joueur, puis au tour ennemi.
 - **Faire** : regarder les deux médaillons ; jouer une signature ; vider le mana (« Mana » à 0 dans l'onglet Combat) ; armer une signature à cible unique ; finir le tour.
 - **Attendu** : un **disque** de rayon 40 bordé de la couleur de la classe (Paladin bleu, Mage violet, Berserker rouge), **l'icône blanche du premier effet** au centre, le **coût** dans un rond bleu en haut à gauche, le **nom** dessous ; la première signature à gauche du héros, la seconde à droite. Icônes attendues : Paladin — *Bouclier Sacré* un bouclier, *Châtiment* un marteau ; Mage — *Projectile Magique* un marteau, *Surtension de Mana* un diamant ; Berserker — *Posture de Rage* un éclair, *Frappe Téméraire* un marteau. **États** (B120) : jouée, **en recharge** — voilée, l'icône grise, son compte de tours au centre (« 2 », puis « 1 » au tour suivant, puis prête) ; **sans mana** — le rond du coût **rouge**, l'icône et le bord gris ; un toucher la fait **trembler** et joue le son de mana insuffisant ; **armée** — le bord **pulse** de la couleur de la classe vers le blanc, « Choisissez une cible » sous le nom ; retoucher la désarme ; **au tour ennemi** — **estompée** (inactive), sans appui.
 - **Ne doit pas changer** : ce que joue une signature, son coût, sa recharge de deux tours ; une signature à cible unique s'arme, les autres se jouent au toucher.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T16 — Le détail au survol ; l'appui long au doigt, qui ne joue ni n'arme
 - **Atteindre la situation** : un combat, main au repos, une signature prête, une autre en recharge.
