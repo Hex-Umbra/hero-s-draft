@@ -216,21 +216,21 @@
 - **Faire** : regarder les médaillons, l'orbe, le sceau, les piles, les icônes du haut, sous le voile.
 - **Attendu** : **les médaillons, l'orbe, le sceau, le compteur, les piles et les icônes restent nets et pleins** au-dessus du voile ; le reste du plateau — les autres ennemis, leurs pastilles, le héros (si la fiche est celle d'un ennemi), la main — est **estompé** ; le voile parti, les médaillons repassent **sous** la main remontée.
 - **Ne doit pas changer** : le voile n'estompe ni l'infobulle, ni le panneau de la fiche.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T20 — L'infobulle d'intention : survol, appui long, au-dessus ou dessous, retirée
 - **Atteindre la situation** : cinq ennemis dont un Orc **au centre** (le haut de ses pastilles est vers y = 85, sans place au-dessus) et des ennemis aux bords ; un ennemi gelé (« +1 Gel » ×3) ; l'Orc à son tour de Puissance (finir un tour). En fenêtre (Windows restaurée, ou Chrome hors plein écran) pour le point (e).
 - **Faire** : (a) survoler les pastilles d'un ennemi du bord, puis celles de l'Orc du centre ; (b) survoler les pastilles de l'ennemi gelé ; (c) survoler une pastille puis ouvrir une fiche ; (d) au doigt, **appui long** sur des pastilles, puis relâcher ; toucher bref sur des pastilles ; (e) survoler une pastille, puis **sortir la souris de la fenêtre** d'un geste vif ; (f) à la souris, **un clic tenu environ 500 ms** sur une pastille, relâché sans bouger.
 - **Attendu** : (a) l'infobulle d'aujourd'hui, **une seule par intention** : le libellé dans la couleur de la pastille (« Attaque Rapide : 4 »), puis sa phrase (« À son tour, Slime attaquera le héros pour 4 dégâts. »), 280 de large au plus, **au-dessus des pastilles** pour un ennemi des bords ; **au centre, dessous** (pas de place sous les icônes du haut) ; la pastille survolée prend le liseré ; l'infobulle ne couvre jamais les icônes du haut ; (b) gelé : pastilles **grisées et barrées**, libellé barré, « Gelé : ne fait rien ce tour », liseré bleu clair ; (c) **l'infobulle se retire quand la fiche s'ouvre** ; (d) l'appui long **ouvre l'infobulle et n'ouvre pas la fiche** ; au relâché, elle se retire ; le toucher bref **ouvre la fiche**, au relâché ; (e) **l'infobulle et le liseré de la pastille se retirent** quand la souris quitte la fenêtre ; (f) **à noter** : le clic tenu vaut un appui long — l'infobulle se retire au relâché, la fiche ne s'ouvre pas, et l'infobulle revient au premier mouvement de la souris : elle **clignote**. Noter si c'est gênant.
 - **Ne doit pas changer** : les textes et les valeurs des intentions (vague 3) ; avec une carte focalisée ou une signature armée, un appui sur les pastilles **joue la carte** ou donne la cible, comme sur le reste de l'ennemi.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11 ; le clignotement du clic tenu (f) est accepté tel quel.
 
 ## T21 — L'infobulle d'une carte, à côté du héros, du côté opposé
 - **Atteindre la situation** : un combat, cinq cartes en main, dont une carte d'Armure (sur soi) ; 1080p.
 - **Faire** : (a) sélectionner la carte la plus à gauche ; (b) la carte du milieu ; (c) la plus à droite ; (d) avec la carte d'Armure sélectionnée, **toucher le héros** (à la souris, puis au doigt).
 - **Attendu** : l'infobulle (titre en capitales, description) se pose **à côté du héros, du côté opposé à la carte** : (a) carte à gauche → **à droite**, son bord gauche vers x = 1240, au-delà du médaillon de droite ; (b) carte du milieu → **à gauche** ; (c) carte à droite → **à gauche**, son bord droit vers x = 680 ; son haut vers y = 720, 300 de large au plus ; **jamais sur le héros, ni sur la carte** ; (d) l'infobulle ne prend jamais l'appui : **le héros se touche** et la carte se joue.
 - **Ne doit pas changer** : le contenu de l'infobulle et sa couleur de bord ; elle se retire quand la carte se repose ou se joue ; elle n'apparaît pas sur l'écran de mort.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T22 — Le sceau de fin de tour
 - **Atteindre la situation** : un combat, au tour du joueur, du mana restant.
