@@ -63,9 +63,6 @@ abstract class CombatEntity extends PositionComponent
   /// L'échelle de repos : `s·k` pour un ennemi, `s` pour le héros (§5.5).
   double get restScale;
 
-  /// L'échelle à laquelle les effets ramènent l'entité.
-  double get entityBaseScale;
-
   /// La hauteur de la pile au-dessus de la couronne, en px réf.
   double get pileHeight;
 
@@ -172,12 +169,138 @@ abstract class CombatEntity extends PositionComponent
   /// L'entité est sous la souris.
   bool get isHovered => _hovered;
 
-  /// Sa priorité parmi les entités : le héros, le plus proche, à 0 (A6).
-  int get layerPriority => 0;
-
   /// Le survol ne change plus la priorité (A6) : l'ennemi y ouvre ses statuts
   /// cachés.
   void setHovered(bool hovered) => _hovered = hovered;
+
+  bool _isInspected = false;
+
+  /// La fiche de cette entité est ouverte. Seul `HerosDraftGame` l'écrit ;
+  /// l'ouvrir masque ses ornements, qui passent dans le panneau (B106).
+  bool get isInspected => _isInspected;
+  set isInspected(bool value) {
+    _isInspected = value;
+    if (value) {
+      ornaments.isVisible = false;
+      _returning = null;
+      game.statusDrawer.hideFor(this);
+    }
+    if (isLoaded) refreshBorderVisuals();
+  }
+
+  /// L'agrandissement de la fiche, rapporté au sprite ×1 (§5.10).
+  double get inspectionScaleFactor;
+
+  /// Les pieds au repos, d'où l'entité ouverte grandit.
+  Vector2 get restFeet;
+
+  /// La part de la barre que couvre l'armure, que le rappel porte au panneau.
+  double get armorVeil;
+
+  /// L'entité est morte : ses ornements ne reviennent pas.
+  bool get isGone => false;
+
+  /// Sa priorité hors de la fiche.
+  int get restPriority => 0;
+
+  /// L'échelle de repos, ou `s·inspectionFactor` fiche ouverte : jamais le
+  /// repos × le facteur, qui compterait `k` deux fois (§5.5).
+  double get baseScale =>
+      _isInspected ? game.boardUnit.s * inspectionScaleFactor : restScale;
+
+  /// L'échelle à laquelle les effets ramènent l'entité.
+  double get entityBaseScale => baseScale;
+
+  ScaleEffect? _inspectionScale;
+  double? _inspectionScaleTarget;
+
+  /// Le temps écoulé du retour, nul hors de lui ; [_returnAboveVeil] : au-dessus
+  /// du voile qui s'efface pendant ce retour.
+  double? _returning;
+  bool _returnAboveVeil = false;
+
+  /// Sa priorité parmi les entités : le héros, le plus proche, à 0 (A6) ; la
+  /// fiche ouverte, au-dessus du voile.
+  int get layerPriority =>
+      _isInspected || (_returning != null && _returnAboveVeil)
+          ? GameConstants.priorityInspectedEntity
+          : restPriority;
+
+  /// Pose l'échelle de base, sauf si l'agrandissement y va déjà : une
+  /// reconstruction de `GameScreen` à taille inchangée ne le coupe pas.
+  void snapScale() {
+    final target = baseScale;
+    final running = _inspectionScale;
+    if (running != null &&
+        !running.isRemoving &&
+        !running.isRemoved &&
+        _inspectionScaleTarget == target) {
+      return;
+    }
+    running?.removeFromParent();
+    _inspectionScale = null;
+    scale = Vector2.all(target);
+  }
+
+  static bool _carriesScale(Component c) =>
+      c is ScaleEffect ||
+      (c is SequenceEffect && c.children.any((e) => e is ScaleEffect));
+
+  /// Joue l'agrandissement ou le retour, sur place, ancré aux pieds (A4) ;
+  /// au retour, [aboveVeil] garde l'entité au-dessus du voile jusqu'au bout.
+  void animateInspection({bool aboveVeil = false}) {
+    if (!_isInspected) {
+      _returning = 0;
+      _returnAboveVeil = aboveVeil;
+    }
+    priority = layerPriority;
+    _inspectionScale?.removeFromParent();
+    removeAll(children.where(_carriesScale).toList());
+    _inspectionScaleTarget = baseScale;
+    add(
+      _inspectionScale = ScaleEffect.to(
+        Vector2.all(baseScale),
+        EffectController(duration: GameConstants.inspectionSeconds),
+      ),
+    );
+    refreshBorderVisuals();
+  }
+
+  /// Les ornements reviennent, l'entité à sa taille de repos.
+  void revealOrnaments() {
+    _returning = null;
+    if (!isGone) ornaments.isVisible = true;
+    priority = layerPriority;
+    if (isLoaded) refreshFiltering();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    // Lu avant les effets de l'entité, que Flame met à jour après elle : la
+    // fin se constate à l'image qui suit celle où le retour s'est achevé.
+    final returning = _returning;
+    if (returning == null) return;
+    if (returning >= GameConstants.inspectionSeconds) {
+      revealOrnaments();
+    } else {
+      _returning = returning + dt;
+    }
+  }
+
+  /// La silhouette ouverte à l'arrivée, ancrée aux pieds : ce que
+  /// `SheetPlacement` lit pour poser le panneau.
+  Rect inspectionRect() {
+    final box = metrics.box;
+    final s = baseScale;
+    final f = restFeet;
+    return Rect.fromLTRB(
+      f.x + (box.left - metrics.feetX) * s,
+      f.y + (box.top - metrics.ground) * s,
+      f.x + (box.right - metrics.feetX) * s,
+      f.y + (box.bottom - metrics.ground) * s,
+    );
+  }
 
   /// Relit l'échelle de repos — `s` ou `k` ont changé — et la compensation
   /// des ornements (D7), puis le filtrage.
@@ -186,9 +309,6 @@ abstract class CombatEntity extends PositionComponent
     snapScale();
     if (isLoaded) refreshFiltering();
   }
-
-  /// Pose l'échelle de base.
-  void snapScale() => scale = Vector2.all(entityBaseScale);
 
   /// Net si et seulement si l'échelle physique affichée est entière (§5.1).
   void refreshFiltering() {

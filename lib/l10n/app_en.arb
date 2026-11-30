@@ -1193,11 +1193,11 @@
       "max": { "type": "int" }
     }
   },
-  "sheetHp": "HP {current}/{max}",
-  "@sheetHp": {
+  "signatureReady": "ready",
+  "signatureRechargeIn": "in {count, plural, =1{1 turn} other{{count} turns}}",
+  "@signatureRechargeIn": {
     "placeholders": {
-      "current": { "type": "int" },
-      "max": { "type": "int" }
+      "count": { "type": "int" }
     }
   },
   "sheetArmor": "Armor {value}",

@@ -82,7 +82,8 @@ void main() {
 
     expect(view.title, 'GOBELIN');
     expect(view.level, 'Niv. 1');
-    expect(view.hp, 'PV 9/14');
+    expect(view.currentPv, 9);
+    expect(view.maxPv, 14);
     expect(view.armor, 'Armure 4');
     expect(view.might, 'Puissance 4');
     expect(view.intentName, 'Attaque Rapide');
@@ -97,7 +98,8 @@ void main() {
 
     expect(view.title, 'GOBLIN');
     expect(view.level, 'Lvl. 1');
-    expect(view.hp, 'HP 9/14');
+    expect(view.currentPv, 9);
+    expect(view.maxPv, 14);
     expect(view.armor, 'Armor 4');
     expect(view.might, 'Might 4');
     expect(view.intentName, 'Quick Attack');

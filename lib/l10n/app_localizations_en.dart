@@ -1406,8 +1406,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String sheetHp(int current, int max) {
-    return 'HP $current/$max';
+  String get signatureReady => 'ready';
+
+  @override
+  String signatureRechargeIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count turns',
+      one: '1 turn',
+    );
+    return 'in $_temp0';
   }
 
   @override

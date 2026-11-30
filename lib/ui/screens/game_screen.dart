@@ -12,6 +12,7 @@ import '../../game/controllers/combat_controller.dart';
 import '../../game/controllers/inventory_controller.dart';
 import '../../game/controllers/reward_controller.dart';
 import '../../game/systems/charge_rules.dart';
+import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
 import '../../models/combat_state.dart';
 import '../../models/map_node.dart';
@@ -35,6 +36,8 @@ import '../widgets/hud/combat_side_panels.dart';
 import '../widgets/hud/combat_phase_banner.dart';
 import '../widgets/hud/combat_tooltip_overlay.dart';
 import '../widgets/hud/enemy_sheet_panel.dart';
+import '../widgets/hud/hero_sheet_panel.dart';
+import '../widgets/hud/intent_tooltip.dart';
 import '../widgets/hud/signature_bar.dart';
 import '../widgets/notification_overlay.dart';
 import '../widgets/relic_carousel/relic_carousel_screen.dart';
@@ -78,7 +81,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   /// Le reflet de la fiche ouverte (A12) : il ne sert qu'à poser le cadre,
   /// aucune décision ne le lit.
-  EnemyInspection? _inspection;
+  EntityInspection? _inspection;
+
+  /// L'infobulle d'une intention à montrer, ou nulle (A10).
+  IntentTooltipRequest? _intentTooltip;
 
   void _handleCombatVictory() {
     if (_isVictoryHandled) return;
@@ -419,6 +425,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           if (mounted) setState(() => _inspection = inspection);
         });
       },
+      onIntentTooltip: (request) {
+        if (!mounted) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _intentTooltip = request);
+        });
+      },
       onAnimationStateChanged: () {
         if (mounted) {
           setState(() {});
@@ -737,11 +749,28 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
               // Hors de la SafeArea, après elle : le cadre de la fiche ne
               // passe jamais sous le HUD (A13).
+              if (_intentTooltip case final request?)
+                if (combatState.enemies
+                        .where((e) => e.id == request.enemyId)
+                        .firstOrNull
+                    case final enemy?)
+                  Positioned.fill(
+                    child: IntentTooltip(
+                      enemy: enemy,
+                      pips: request.rect,
+                      topClearance: boardTopClearance * _game.hudUnit,
+                      charges: ref.watch(chargeCatalogProvider),
+                      locale: Localizations.localeOf(context).languageCode,
+                    ),
+                  ),
               if (_inspection case final inspection?)
-                EnemySheetPanel(
-                  enemyId: inspection.enemyId,
-                  card: inspection.rect,
-                ),
+                inspection.isHero
+                    ? HeroSheetPanel(card: inspection.rect, armorVeil: inspection.armorVeil)
+                    : EnemySheetPanel(
+                        enemyId: inspection.enemyId!,
+                        card: inspection.rect,
+                        armorVeil: inspection.armorVeil,
+                      ),
             ],
           ),
         ),

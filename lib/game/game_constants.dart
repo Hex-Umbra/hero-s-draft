@@ -24,16 +24,14 @@ class GameConstants {
   /// Les textes flottants, les icônes d'effet et les particules d'un coup.
   static const int priorityFloatingText = 200;
   static const int priorityCardDraggingMax = 500;
-  /// Le voile qui estompe le plateau pendant la fiche d'un ennemi : au-dessus
-  /// de la carte focalisée de la main, sous la carte ouverte.
+  /// Le voile qui estompe le plateau pendant une fiche : au-dessus
+  /// de la carte focalisée de la main, sous l'entité ouverte.
   static const int priorityInspectionVeil = 180;
-  /// La carte d'un ennemi dont la fiche est ouverte, au-dessus du voile.
-  static const int priorityInspectedEnemy = 190;
+  /// L'entité dont la fiche est ouverte, au-dessus du voile.
+  static const int priorityInspectedEntity = 190;
 
-  // --- FICHE D'UN ENNEMI ---
-  /// L'agrandissement de la carte ouverte : le double, à tout palier (B79, B84).
-  static const double inspectionScale = 2.0;
-  /// Agrandissement, descente et fondu du voile, à l'aller comme au retour.
+  // --- FICHE D'UNE ENTITÉ ---
+  /// Agrandissement et fondu du voile, à l'aller comme au retour.
   static const double inspectionSeconds = 0.15;
 
   // --- CARD DIMENSIONS ---

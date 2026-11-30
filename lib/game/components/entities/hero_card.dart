@@ -1,14 +1,15 @@
 import 'dart:ui';
 
+import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import '../../../models/entity_stats.dart';
 import '../effect_icon.dart';
-import '../../../models/data/card_data.dart';
 import '../../../models/data/charge_data.dart';
 import '../../../models/data/hero_data.dart';
-import '../../../services/audio/game_moment.dart';
 import '../../game_constants.dart';
+import '../../systems/board_unit.dart';
 import '../../systems/charge_rules.dart';
+import '../../systems/inspection_fit.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/passives/passive_counters.dart';
 import '../../systems/status_readout.dart';
@@ -57,7 +58,20 @@ class HeroCard extends CombatEntity with TapCallbacks {
   double get restScale => game.boardUnit.s;
 
   @override
-  double get entityBaseScale => restScale;
+  double get inspectionScaleFactor => inspectionFactor(
+        height: metrics.height.toDouble(),
+        feetY: heroFeetRefY,
+        k: 1,
+        guard: game.boardGuard,
+      );
+
+  @override
+  Vector2 get restFeet => game.heroFeet;
+
+  @override
+  double get armorVeil => stats.maxPv > 0
+      ? (stats.armure / stats.maxPv).clamp(0.0, 1.0).toDouble()
+      : 0.0;
 
   @override
   double get pileHeight => heroStackAboveCrown;
@@ -88,30 +102,18 @@ class HeroCard extends CombatEntity with TapCallbacks {
   }
 
   void _refreshBorderVisuals() {
-    silhouette.outline =
-        _isHighlighted ? SilhouetteOutline.cyan : SilhouetteOutline.none;
+    silhouette
+      ..outline = isInspected
+          ? SilhouetteOutline.amber
+          : _isHighlighted
+              ? SilhouetteOutline.cyan
+              : SilhouetteOutline.none
+      ..amberHalo = isInspected;
   }
 
   @override
   void onTapDown(TapDownEvent event) {
-    super.onTapDown(event);
-
-    // Système Click-to-Play : Ciblage de soi-même
-    if (game.focusedCard != null) {
-      if (game.focusedCard!.card.data.target == CardTarget.self) {
-        final cardToPlay = game.focusedCard!;
-        if (!cardToPlay.canAfford) {
-          game.audio.onMoment(GameMoment.insufficientMana);
-          cardToPlay.shakeAnimation();
-          return;
-        }
-        game.setFocusedCard(null);
-        bool played = game.tryPlayCard(cardToPlay, null);
-        if (played) {
-          return;
-        }
-      }
-    }
+    game.handleHeroTap(event.pointerId);
   }
 
   @override

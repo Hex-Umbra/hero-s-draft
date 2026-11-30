@@ -1424,8 +1424,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String sheetHp(int current, int max) {
-    return 'PV $current/$max';
+  String get signatureReady => 'prête';
+
+  @override
+  String signatureRechargeIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tours',
+      one: '1 tour',
+    );
+    return 'dans $_temp0';
   }
 
   @override

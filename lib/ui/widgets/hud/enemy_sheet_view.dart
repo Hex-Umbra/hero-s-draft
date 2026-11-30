@@ -32,7 +32,8 @@ class SheetEntry {
 class EnemySheetView {
   final String title;
   final String level;
-  final String hp;
+  final int currentPv;
+  final int maxPv;
   final String armor;
   final String might;
   final List<IntentPip> pips;
@@ -44,7 +45,8 @@ class EnemySheetView {
   const EnemySheetView({
     required this.title,
     required this.level,
-    required this.hp,
+    required this.currentPv,
+    required this.maxPv,
     required this.armor,
     required this.might,
     required this.pips,
@@ -68,7 +70,8 @@ class EnemySheetView {
     return EnemySheetView(
       title: enemy.data.getName(locale).toUpperCase(),
       level: l10n.levelLabel(stats.level),
-      hp: l10n.sheetHp(stats.currentPv, stats.maxPv),
+      currentPv: stats.currentPv,
+      maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
       might: l10n.sheetMight(stats.effectiveMight),
       pips: IntentPips.of(intent, skipped: skippingCharge != null, l10n: l10n),

@@ -11,6 +11,7 @@ import '../../../models/enemy_instance.dart';
 import '../../game_constants.dart';
 import '../../systems/armor_veil.dart';
 import '../../systems/board_unit.dart';
+import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/status_readout.dart';
@@ -76,14 +77,6 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   double get restScale => game.boardUnit.s * game.boardK;
 
-  /// L'échelle à laquelle les effets ramènent l'ennemi : agrandi tant que sa
-  /// fiche est ouverte.
-  double get baseScale =>
-      restScale * (_isInspected ? GameConstants.inspectionScale : 1.0);
-
-  @override
-  double get entityBaseScale => baseScale;
-
   @override
   double get pileHeight => stackLayout.stack;
 
@@ -91,14 +84,58 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   List<Rect> get ornamentRects =>
       _crest?.zoneRects ?? [stackLayout.bar, stackLayout.mark];
 
-  bool _isInspected = false;
+  @override
+  double get inspectionScaleFactor => inspectionFactor(
+        height: metrics.height.toDouble(),
+        feetY: restPosition.y / game.boardUnit.s,
+        k: game.boardK,
+        guard: game.boardGuard,
+      );
 
-  /// La fiche de cet ennemi est ouverte. Seul `HerosDraftGame` l'écrit.
-  bool get isInspected => _isInspected;
-  set isInspected(bool value) {
-    _isInspected = value;
-    if (isLoaded) _refreshBorderVisuals();
+  @override
+  Vector2 get restFeet => restPosition;
+
+  @override
+  double get armorVeil =>
+      ArmorVeil.fraction(armor: stats.armure, peak: _armorPeak);
+
+  @override
+  bool get isGone => isDead;
+
+  @override
+  int get restPriority => GameConstants.priorityEnemyDepthBase + _depth;
+
+  /// Les pastilles d'intention à l'écran ; leur bande sous la marque tant
+  /// qu'elles ne sont pas dessinées.
+  Rect get pipsScreenRect {
+    final local = _crest?.pipsBounds ??
+        Rect.fromLTRB(0, stackLayout.pipsTop, 0, stackLayout.pipsBottom);
+    final c = crown;
+    final k = absoluteScale.x * ornaments.scale.x;
+    return Rect.fromLTRB(
+      c.x + local.left * k,
+      c.y + local.top * k,
+      c.x + local.right * k,
+      c.y + local.bottom * k,
+    );
   }
+
+  /// La pastille sous [screen], ou nulle — ses ornements masqués, aucune.
+  int? pipAtScreen(Offset screen) {
+    final crest = _crest;
+    if (crest == null || !ornaments.isVisible) return null;
+    final local = absoluteToLocal(Vector2(screen.dx, screen.dy));
+    return crest.pipAt(Offset(
+      (local.x - ornaments.position.x) / ornaments.scale.x,
+      (local.y - ornaments.position.y) / ornaments.scale.y,
+    ));
+  }
+
+  /// La pastille survolée prend le liseré de l'infobulle (§6.4).
+  set hoveredPip(int? index) => _crest?.hoveredPip = index;
+
+  bool _pipPress = false;
+  bool _longPress = false;
 
   /// Les pieds que l'arc donne à l'ennemi (§5.3).
   Vector2 restPosition = Vector2.zero();
@@ -108,31 +145,6 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// à 0, ne fausse jamais l'arrivée (ADR-121, point 6).
   Vector2 _headingTo = Vector2.zero();
   int _depth = 0;
-
-  ScaleEffect? _inspectionScale;
-  double? _inspectionScaleTarget;
-
-  /// Pose l'échelle de base, sauf si l'agrandissement de la fiche y va déjà :
-  /// chaque reconstruction de `GameScreen` rappelle `onGameResize` à taille
-  /// inchangée, et ne doit pas couper l'animation.
-  @override
-  void snapScale() {
-    final target = baseScale;
-    final running = _inspectionScale;
-    if (running != null &&
-        !running.isRemoving &&
-        !running.isRemoved &&
-        _inspectionScaleTarget == target) {
-      return;
-    }
-    running?.removeFromParent();
-    _inspectionScale = null;
-    scale = Vector2.all(target);
-  }
-
-  static bool _carriesScale(Component c) =>
-      c is ScaleEffect ||
-      (c is SequenceEffect && c.children.any((e) => e is ScaleEffect));
 
   /// Pose les pieds et le rang de profondeur que l'arc donne à l'ennemi.
   /// `LayoutSystem.repositionEnemies` est le seul à l'appeler.
@@ -144,43 +156,6 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     priority = layerPriority;
     refreshRestScale();
     if (isHovered && isLoaded) _openDrawer();
-  }
-
-  /// Le temps écoulé du retour d'un ennemi fermé qui reste au-dessus du voile
-  /// pendant qu'il s'efface ; nul hors de ce retour.
-  double? _returnAboveVeil;
-
-  @override
-  int get layerPriority => _isInspected || _returnAboveVeil != null
-      ? GameConstants.priorityInspectedEnemy
-      : GameConstants.priorityEnemyDepthBase + _depth;
-
-  /// Joue l'agrandissement ou le retour, sur place, ancré aux pieds.
-  void animateInspection({bool aboveVeil = false}) {
-    _returnAboveVeil = !_isInspected && aboveVeil ? 0 : null;
-    priority = layerPriority;
-    _inspectionScale?.removeFromParent();
-    removeAll(children.where(_carriesScale).toList());
-    _inspectionScaleTarget = baseScale;
-    add(
-      _inspectionScale = ScaleEffect.to(
-        Vector2.all(baseScale),
-        EffectController(duration: GameConstants.inspectionSeconds),
-      ),
-    );
-    _refreshBorderVisuals();
-  }
-
-  /// La silhouette de l'ennemi ouvert à l'arrivée, ancrée à ses pieds.
-  Rect inspectionRect() {
-    final box = metrics.box;
-    final s = baseScale;
-    return Rect.fromLTRB(
-      restPosition.x + (box.left - metrics.feetX) * s,
-      restPosition.y + (box.top - metrics.ground) * s,
-      restPosition.x + (box.right - metrics.feetX) * s,
-      restPosition.y + (box.bottom - metrics.ground) * s,
-    );
   }
 
   @override
@@ -327,7 +302,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// Fiche ouverte ou ennemi choisi : le contour ambre et son halo ; cible
   /// possible : le contour cyan ; au repos, rien (B107, §5.8).
   void _refreshBorderVisuals() {
-    final amber = _isInspected || isSelected;
+    final amber = isInspected || isSelected;
     silhouette
       ..outline = amber
           ? SilhouetteOutline.amber
@@ -350,22 +325,6 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _isHighlighted = highlight;
     if (!isLoaded) return;
     _refreshBorderVisuals();
-  }
-
-  @override
-  void update(double dt) {
-    super.update(dt);
-    // Lu avant les effets de l'ennemi, que Flame met à jour après lui : la fin
-    // se constate à l'image qui suit celle où le retour s'est achevé.
-    final returned = _returnAboveVeil;
-    if (returned != null) {
-      if (returned >= GameConstants.inspectionSeconds) {
-        _returnAboveVeil = null;
-        priority = layerPriority;
-      } else {
-        _returnAboveVeil = returned + dt;
-      }
-    }
   }
 
   @override
@@ -427,8 +386,40 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     );
   }
 
+  /// Sur les pastilles, l'appui ouvre la fiche au relâché, sauf appui long,
+  /// qui montre l'infobulle (§5.9) ; une carte focalisée ou une signature
+  /// armée y agit à l'appui, comme sur le reste de la zone.
   @override
   void onTapDown(TapDownEvent event) {
+    final onPips =
+        pipAtScreen(absolutePositionOf(event.localPosition).toOffset()) != null;
+    if (onPips && game.pressIntentPips(this, event.pointerId)) {
+      _pipPress = true;
+      _longPress = false;
+      return;
+    }
+    _pipPress = false;
     onTapEnemy(this, event.pointerId);
+  }
+
+  @override
+  void onLongTapDown(TapDownEvent event) {
+    if (!_pipPress) return;
+    _longPress = true;
+    game.longPressIntentPips(this);
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
+    if (!_pipPress) return;
+    _pipPress = false;
+    game.releaseIntentPips(this, event.pointerId, long: _longPress);
+  }
+
+  @override
+  void onTapCancel(TapCancelEvent event) {
+    if (!_pipPress) return;
+    _pipPress = false;
+    if (_longPress) game.hideIntentTooltip();
   }
 }

@@ -63,6 +63,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     for (var card in game.handCards) {
       card.refreshVisuals();
     }
+
+    // La run morte ferme toute fiche, celle du héros comprise (§5.10).
+    if (state.isDead) game.closeInspection();
   }
 
   void _applyDeckState(DeckState deck) {

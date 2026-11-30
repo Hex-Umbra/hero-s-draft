@@ -7,10 +7,12 @@ import 'dart:ui' show FilterQuality, Rect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/components/card_component.dart';
 import 'package:roguelike_card_game/game/components/entities/enemy_card.dart';
+import 'package:roguelike_card_game/game/components/entities/hero_card.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/game_constants.dart';
 import 'package:roguelike_card_game/game/heros_draft_game.dart';
 import 'package:roguelike_card_game/game/components/visual_effects/silhouette_fx.dart';
+import 'package:roguelike_card_game/game/systems/inspection_fit.dart';
 import 'package:roguelike_card_game/game/systems/layout_system.dart';
 import 'package:roguelike_card_game/game/systems/sprite_metrics.dart';
 import 'package:roguelike_card_game/game/systems/state_sync_system.dart';
@@ -20,6 +22,7 @@ import 'package:roguelike_card_game/models/data/audio_data.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/tier_mark_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
@@ -38,6 +41,24 @@ const _slime = EnemyData(
   baseDamage: 4,
   spritePath: 'slime.png',
   shadowPath: 'slime_shadow.png',
+);
+
+const _paladin = HeroData(
+  id: 'paladin',
+  classCard: '',
+  combatSprite: 'paladin_combat.png',
+  combatShadow: 'paladin_combat_shadow.png',
+  maxHp: 80,
+  maxMana: 3,
+);
+
+const _guard = CardData(
+  id: 'guard',
+  cost: 1,
+  type: CardType.skill,
+  rarity: CardRarity.common,
+  target: CardTarget.self,
+  effects: [CardEffect(type: 'armor', value: 5)],
 );
 
 const _strike = CardData(
@@ -107,15 +128,18 @@ void main() {
   late HerosDraftGame game;
   late List<String?> selectedIds;
   late List<CardInstance> playedCards;
-  late List<EnemyInspection?> inspections;
+  late List<EntityInspection?> inspections;
+  late List<IntentTooltipRequest?> tooltips;
   late int cancellations;
   late EnemyCard e1;
   late EnemyCard e2;
+  late HeroCard hero;
 
   setUp(() {
     selectedIds = [];
     playedCards = [];
     inspections = [];
+    tooltips = [];
     cancellations = 0;
     game = HerosDraftGame(
       audio: AudioDirector(
@@ -145,6 +169,7 @@ void main() {
       onUpdateEnemyStats: (_, _) {},
       onInspectionChanged: inspections.add,
       onEnemyTargetCancelled: () => cancellations++,
+      onIntentTooltip: tooltips.add,
     );
     game.stateSyncSystem = StateSyncSystem()
       ..currentState = RunState(
@@ -165,6 +190,12 @@ void main() {
     game.onGameResize(Vector2(1280, 800));
     e1 = _enemy(game, 'e1');
     e2 = _enemy(game, 'e2');
+    hero = HeroCard(
+      game.currentRunState!.heroStats,
+      hero: _paladin,
+      metrics: testMetrics(),
+    )..game = game;
+    game.heroCard = hero;
   });
 
   test('sans contexte, le rapport de pixels vaut 1', () {
@@ -293,7 +324,7 @@ void main() {
     expect(selectedIds, ['e1']);
     expect(game.awaitingEnemyTarget, isFalse);
     expect(cancellations, 0);
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
     expect(inspections, isEmpty);
   });
 
@@ -301,7 +332,7 @@ void main() {
     game.handlePlayerTargeting(e1, 1);
 
     expect(selectedIds, isEmpty);
-    expect(game.inspectedEnemy, e1);
+    expect(game.inspected, e1);
     expect(e1.isInspected, isTrue);
     expect(inspections.single!.enemyId, 'e1');
   });
@@ -310,7 +341,7 @@ void main() {
     game.handlePlayerTargeting(e1, 1);
     game.handlePlayerTargeting(e2, 2);
 
-    expect(game.inspectedEnemy, e2);
+    expect(game.inspected, e2);
     expect(e1.isInspected, isFalse);
     expect(e2.isInspected, isTrue);
     expect(inspections.map((i) => i!.enemyId), ['e1', 'e2']);
@@ -320,7 +351,7 @@ void main() {
     game.handlePlayerTargeting(e1, 1);
     game.handlePlayerTargeting(e1, 2);
 
-    expect(game.inspectedEnemy, e1);
+    expect(game.inspected, e1);
     expect(inspections, hasLength(1));
   });
 
@@ -342,7 +373,7 @@ void main() {
     game.handlePlayerTargeting(e1, 1);
 
     expect(playedCards, [card.card]);
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
     expect(inspections, isEmpty);
   });
 
@@ -372,7 +403,7 @@ void main() {
   test('hors du tour du joueur, un ennemi mort ou mourant : aucune fiche', () {
     game.currentPhase = TurnPhase.enemy;
     game.handlePlayerTargeting(e1, 1);
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
 
     game.currentPhase = TurnPhase.player;
     e1.isDead = true;
@@ -380,7 +411,7 @@ void main() {
     e2.isPendingDeath = true;
     game.handlePlayerTargeting(e2, 3);
 
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
     expect(inspections, isEmpty);
   });
 
@@ -401,21 +432,21 @@ void main() {
 
     open();
     game.setFocusedCard(CardComponent(CardInstance(data: _strike)));
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
     game.setFocusedCard(null);
 
     open();
     game.awaitingEnemyTarget = true;
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
     game.awaitingEnemyTarget = false;
 
     open();
     game.onTapDown(TapDownEvent(2, game, TapDownDetails()));
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
 
     open();
     await game.executeTurn();
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
 
     expect(e1.isInspected, isFalse);
     expect(inspections.where((i) => i == null), hasLength(4));
@@ -436,7 +467,7 @@ void main() {
     for (final state in states) {
       game.handlePlayerTargeting(e1, 1);
       game.closeInspectionIfStale(state);
-      expect(game.inspectedEnemy, isNull);
+      expect(game.inspected, isNull);
       expect(inspections.last, isNull);
     }
   });
@@ -446,7 +477,7 @@ void main() {
 
     game.closeInspectionIfStale(CombatState(enemies: [_instance('e1')]));
 
-    expect(game.inspectedEnemy, e1);
+    expect(game.inspected, e1);
     expect(inspections, hasLength(1));
   });
 
@@ -454,10 +485,10 @@ void main() {
     game.handlePlayerTargeting(e1, 7);
 
     game.closeInspectionUnlessOn(7);
-    expect(game.inspectedEnemy, e1);
+    expect(game.inspected, e1);
 
     game.closeInspectionUnlessOn(7);
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
   });
 
   test('un autre pointeur ferme la fiche', () {
@@ -465,7 +496,7 @@ void main() {
 
     game.closeInspectionUnlessOn(8);
 
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
     expect(inspections.last, isNull);
   });
 
@@ -476,22 +507,22 @@ void main() {
     game.handlePlayerTargeting(e1, 9);
     game.closeInspectionUnlessOn(9);
 
-    expect(game.inspectedEnemy, e1);
+    expect(game.inspected, e1);
   });
 
   test('ni la carte focalisee ni la signature ne retiennent le pointeur', () {
     game.focusedCard = CardComponent(CardInstance(data: _strike));
     game.handlePlayerTargeting(e1, 5);
     game.focusedCard = null;
-    game.inspectEnemy(e2);
+    game.inspect(e2);
     game.closeInspectionUnlessOn(5);
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
 
     game.awaitingEnemyTarget = true;
     game.handlePlayerTargeting(e1, 6);
-    game.inspectEnemy(e2);
+    game.inspect(e2);
     game.closeInspectionUnlessOn(6);
-    expect(game.inspectedEnemy, isNull);
+    expect(game.inspected, isNull);
   });
 
   test('replacer les ennemis reemet le rectangle de la fiche ouverte', () {
@@ -571,6 +602,176 @@ void main() {
     expect(highlighted.silhouette.outline, SilhouetteOutline.cyan);
     expect(selected.silhouette.outline, SilhouetteOutline.amber);
     expect(selected.silhouette.amberHalo, isTrue);
+  });
+
+  test('la fiche du heros s ouvre au tour du joueur, son pointeur retenu', () {
+    game.handleHeroTap(1);
+
+    expect(game.inspected, hero);
+    expect(hero.isInspected, isTrue);
+    expect(inspections.single!.isHero, isTrue);
+    expect(inspections.single!.enemyId, isNull);
+
+    game.closeInspectionUnlessOn(1);
+    expect(game.inspected, hero);
+  });
+
+  test('pas de fiche du heros au tour ennemi ni la run morte', () {
+    game.currentPhase = TurnPhase.enemy;
+    game.handleHeroTap(1);
+    expect(game.inspected, isNull);
+
+    game.currentPhase = TurnPhase.player;
+    game.stateSyncSystem!.currentState = RunState(
+      currentLevel: 1,
+      heroClassId: 'paladin',
+      heroStats: EntityStats(maxPv: 80, currentPv: 0, armure: 0, might: 0),
+    );
+    game.handleHeroTap(2);
+
+    expect(game.inspected, isNull);
+    expect(inspections, isEmpty);
+  });
+
+  test('une carte focalisee garde le toucher du heros : sur soi elle se joue, '
+      'toute autre ne fait rien', () {
+    final self = CardComponent(CardInstance(data: _guard));
+    game.focusedCard = self;
+    game.handleHeroTap(1);
+    expect(playedCards, [self.card]);
+    expect(game.inspected, isNull);
+
+    playedCards.clear();
+    game.focusedCard = CardComponent(CardInstance(data: _strike));
+    game.handleHeroTap(2);
+    expect(playedCards, isEmpty);
+    expect(game.inspected, isNull);
+    expect(inspections, isEmpty);
+  });
+
+  test('pas de fiche du heros avec une signature armee', () {
+    game.awaitingEnemyTarget = true;
+
+    game.handleHeroTap(1);
+
+    expect(game.inspected, isNull);
+    expect(inspections, isEmpty);
+  });
+
+  test('la fiche du heros reste ouverte apres un etat applique, et ferme sur '
+      'la fin du combat, la phase ennemie, la run morte', () async {
+    final image = await createTestImage(width: 2, height: 2);
+    game.images.add(_paladin.combatSprite, image);
+    game.images.add(_paladin.combatShadow, image);
+    await hero.onLoad();
+
+    game.handleHeroTap(1);
+    game.closeInspectionIfStale(CombatState());
+    expect(game.inspected, hero);
+
+    game.closeInspectionIfStale(CombatState(isCombatEnded: true));
+    expect(game.inspected, isNull);
+
+    game.handleHeroTap(2);
+    game.closeInspectionIfStale(CombatState(turnPhase: TurnPhase.enemy));
+    expect(game.inspected, isNull);
+
+    game.handleHeroTap(3);
+    expect(game.inspected, hero);
+    final system = StateSyncSystem()..game = game;
+    system.nextState = RunState(
+      currentLevel: 1,
+      heroClassId: 'paladin',
+      heroStats: EntityStats(maxPv: 80, currentPv: 0, armure: 0, might: 0),
+    );
+    system.update(0);
+
+    expect(game.inspected, isNull);
+    expect(inspections.last, isNull);
+  });
+
+  test('l echelle de la fiche est s fois inspectionFactor, k ne compte pas deux fois', () {
+    game.boardK = 0.87;
+    e1.place(Vector2(640, 600), depth: 0);
+
+    game.handlePlayerTargeting(e1, 1);
+
+    final s = game.boardUnit.s;
+    final factor = inspectionFactor(
+      height: 12,
+      feetY: 600 / s,
+      k: 0.87,
+      guard: game.boardGuard,
+    );
+    expect(e1.baseScale, closeTo(s * factor, 1e-9));
+    expect(e1.baseScale, isNot(closeTo(s * 0.87 * factor, 1e-9)));
+  });
+
+  test('les ornements restent masques de l ouverture a la fin du retour', () async {
+    final image = await createTestImage(width: 2, height: 2);
+    game.images.add(_slime.spritePath, image);
+    game.images.add(_slime.shadowPath, image);
+    game.images.add(testMarkPath(1), image);
+    await e1.onLoad();
+    e1.place(Vector2(640, 600), depth: 0);
+    expect(e1.ornaments.isVisible, isTrue);
+
+    e1.isInspected = true;
+    expect(e1.ornaments.isVisible, isFalse);
+
+    e1.isInspected = false;
+    e1.animateInspection(aboveVeil: true);
+    expect(e1.ornaments.isVisible, isFalse);
+    expect(e1.priority, GameConstants.priorityInspectedEntity);
+
+    e1.update(0.1);
+    e1.update(0.1);
+    expect(e1.ornaments.isVisible, isFalse);
+
+    e1.update(0);
+    expect(e1.ornaments.isVisible, isTrue);
+    expect(e1.priority, GameConstants.priorityEnemyDepthBase);
+  });
+
+  test('le rectangle du rappel est la silhouette agrandie, ancree aux pieds', () {
+    e1.place(Vector2(640, 600), depth: 0);
+
+    game.handlePlayerTargeting(e1, 1);
+
+    final b = e1.baseScale;
+    expect(
+      inspections.last!.rect,
+      Rect.fromLTRB(640 - 6 * b, 600 - 12 * b, 640 + 6 * b, 600),
+    );
+    expect(inspections.last!.armorVeil, 0);
+  });
+
+  test('l appui sur les pastilles retient le pointeur, la fiche s ouvre au '
+      'relache sans appui long', () {
+    game.handlePlayerTargeting(e2, 2);
+
+    expect(game.pressIntentPips(e1, 7), isTrue);
+    game.closeInspectionUnlessOn(7);
+    expect(game.inspected, e2);
+
+    game.releaseIntentPips(e1, 7, long: false);
+    expect(game.inspected, e1);
+
+    game.focusedCard = CardComponent(CardInstance(data: _strike));
+    expect(game.pressIntentPips(e1, 8), isFalse);
+  });
+
+  test('l appui long sur les pastilles annonce l infobulle et n ouvre pas la fiche', () {
+    expect(game.pressIntentPips(e1, 7), isTrue);
+    game.longPressIntentPips(e1);
+
+    expect(tooltips.last!.enemyId, 'e1');
+
+    game.releaseIntentPips(e1, 7, long: true);
+
+    expect(game.inspected, isNull);
+    expect(inspections, isEmpty);
+    expect(tooltips.last, isNull);
   });
 
   test('le tiroir de l ennemi survole suit sa couronne quand l arc le deplace',

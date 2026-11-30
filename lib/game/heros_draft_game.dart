@@ -41,15 +41,32 @@ import 'systems/board_unit.dart';
 import 'systems/hud_layout.dart';
 import 'systems/sprite_metrics.dart';
 
-/// La fiche ouverte, telle que `GameScreen` la reflète (spec P-05 vague 1,
-/// A12) : l'ennemi, et le rectangle de sa carte agrandie à l'arrivée, barre
-/// et languettes au repos comprises, sur le canevas. Le rectangle ne sert
-/// qu'à placer le cadre ; aucune décision de Flame ne le relit.
-class EnemyInspection {
+/// La fiche ouverte, telle que `GameScreen` la reflète (spec P-05 vague 3
+/// bis, A13) : l'ennemi par son id, ou le héros ; la silhouette agrandie à
+/// l'arrivée, sur le canevas ; la part du voile d'armure, que Flame tient. Le
+/// rectangle ne sert qu'à poser le panneau ; aucune décision de Flame ne le
+/// relit.
+class EntityInspection {
+  final String? enemyId;
+  final Rect rect;
+  final double armorVeil;
+
+  const EntityInspection({
+    required this.enemyId,
+    required this.rect,
+    required this.armorVeil,
+  });
+
+  bool get isHero => enemyId == null;
+}
+
+/// L'infobulle d'une intention que Flutter dessine (A10) : l'ennemi, et le
+/// rectangle de ses pastilles à l'écran.
+class IntentTooltipRequest {
   final String enemyId;
   final Rect rect;
 
-  const EnemyInspection({required this.enemyId, required this.rect});
+  const IntentTooltipRequest({required this.enemyId, required this.rect});
 }
 
 /// Le sprite du décor de combat. B88 : jamais lissé, quel que soit le facteur
@@ -204,16 +221,24 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   final VoidCallback? onEnemyTargetCancelled;
 
   /// Chaque ouverture, remplacement, fermeture de la fiche, et chaque
-  /// rectangle neuf d'une fiche ouverte dont la carte se replace.
-  final void Function(EnemyInspection? inspection) onInspectionChanged;
+  /// rectangle neuf d'une fiche ouverte dont l'entité se replace.
+  final void Function(EntityInspection? inspection) onInspectionChanged;
 
-  /// L'ennemi dont la fiche est ouverte : un état d'affichage, que seul ce
-  /// jeu écrit et que `GameScreen` reflète par [onInspectionChanged].
-  EnemyCard? get inspectedEnemy => _inspectedEnemy;
-  EnemyCard? _inspectedEnemy;
+  /// L'infobulle d'une intention à montrer, ou nulle pour la retirer.
+  final void Function(IntentTooltipRequest? request)? onIntentTooltip;
 
-  /// Le pointeur de l'appui qui vient d'ouvrir ou de garder la fiche, que
-  /// [closeInspectionUnlessOn] lit puis oublie, dans le même appui.
+  /// L'entité dont la fiche est ouverte, ennemi ou héros : un état
+  /// d'affichage, que seul ce jeu écrit et que `GameScreen` reflète.
+  CombatEntity? get inspected => _inspected;
+  CombatEntity? _inspected;
+
+  /// L'ennemi dont l'infobulle est montrée, pour ne la rappeler qu'au
+  /// changement.
+  String? _tooltipEnemy;
+
+  /// Le pointeur de l'appui qui vient d'ouvrir ou de garder la fiche, ou
+  /// d'appuyer sur des pastilles, que [closeInspectionUnlessOn] lit puis
+  /// oublie, dans le même appui.
   int? _inspectionPointer;
 
   InspectionVeil? _inspectionVeil;
@@ -262,6 +287,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     this.onEnemiesSpawned,
     this.onAnimationStateChanged,
     this.onEnemyTargetCancelled,
+    this.onIntentTooltip,
   }) {
     // Cache propre au jeu, jamais le singleton `Flame.images` : le muter en
     // place changerait le prefixe pour tout le processus, et la mutation
@@ -330,8 +356,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// chaque mouvement de la souris, et quand le plateau change sous un
   /// pointeur immobile.
   void refreshEntityHover() {
-    if (inspectedEnemy != null) {
+    if (inspected != null) {
       _setHoveredEntity(null);
+      _refreshPipHover(null);
       return;
     }
     final hero = heroCard;
@@ -361,6 +388,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       pointer: pointer.toOffset(),
     );
     _setHoveredEntity(index == null ? null : entities[index]);
+    _refreshPipHover(pointer.toOffset());
   }
 
   void _setHoveredEntity(CombatEntity? entity) {
@@ -375,7 +403,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// mouvement, et quand la main change sous un pointeur immobile.
   void refreshHover() {
     // Fiche ouverte, le plateau est estompé : aucune carte ne se lève.
-    if (inspectedEnemy != null) {
+    if (inspected != null) {
       setHoveredCard(null);
       return;
     }
@@ -529,6 +557,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     _boardUnit = BoardUnit.of(Size(size.x, size.y), devicePixelRatio);
     super.onGameResize(size);
     heroCard?.position = heroFeet;
+    _reemitInspection();
     if (enemyCards.isNotEmpty) {
       repositionEnemies();
     }
@@ -630,17 +659,21 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     layoutSystem?.layoutHand();
   }
 
-  /// Replace les ennemis ; une fiche ouverte dont l'ennemi reste réémet son
-  /// rectangle s'il a changé, pour que le cadre suive la carte (A12, D16).
+  /// Replace les ennemis ; une fiche ouverte réémet son rectangle s'il a
+  /// changé, pour que le panneau suive l'entité (A12, D16).
   void repositionEnemies() {
     layoutSystem?.repositionEnemies();
-    final enemy = inspectedEnemy;
-    if (enemy != null &&
-        enemyCards.contains(enemy) &&
-        _isAlive(enemy) &&
-        enemy.inspectionRect() != _emittedRect) {
-      _emitInspection(enemy);
+    _reemitInspection();
+  }
+
+  void _reemitInspection() {
+    final entity = inspected;
+    if (entity == null) return;
+    if (entity is EnemyCard &&
+        (!enemyCards.contains(entity) || !_isAlive(entity))) {
+      return;
     }
+    if (entity.inspectionRect() != _emittedRect) _emitInspection(entity);
   }
 
   void handlePlayerTargeting(EnemyCard target, int pointerId) {
@@ -685,27 +718,110 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       return;
     }
 
-    inspectEnemy(target);
+    inspect(target);
     _inspectionPointer = pointerId;
   }
 
-  /// Ouvre la fiche de [enemy], ou remplace celle d'un autre ; sans effet si
-  /// elle est déjà ouverte. L'état change d'abord ; les effets visuels ne
-  /// jouent que sur une carte chargée (spec P-05 vague 1, A11).
-  void inspectEnemy(EnemyCard enemy) {
-    if (inspectedEnemy == enemy) return;
-    final previous = inspectedEnemy;
-    // Le voile reste : la carte quittée repasse dessous tout de suite.
+  /// Le toucher du héros (§5.10, B113) : une carte focalisée le garde — sur
+  /// soi, elle se joue ; toute autre ne fait rien — ; une signature armée
+  /// aussi ; sinon, au tour du joueur et la run vivante, sa fiche s'ouvre et
+  /// le pointeur est retenu.
+  void handleHeroTap(int pointerId) {
+    final hero = heroCard;
+    if (hero == null) return;
+    final focused = focusedCard;
+    if (focused != null) {
+      if (focused.card.data.target == CardTarget.self) {
+        if (!focused.canAfford) {
+          audio.onMoment(GameMoment.insufficientMana);
+          focused.shakeAnimation();
+          return;
+        }
+        setFocusedCard(null);
+        tryPlayCard(focused, null);
+      }
+      return;
+    }
+    if (_awaitingEnemyTarget ||
+        currentRunState == null ||
+        currentRunState!.isDead ||
+        currentPhase != TurnPhase.player) {
+      return;
+    }
+    inspect(hero);
+    _inspectionPointer = pointerId;
+  }
+
+  /// L'appui sur les pastilles d'un ennemi (§5.9) : retenu — et le pointeur
+  /// avec lui, que le `Listener` de `GameScreen` ne ferme pas la fiche au même
+  /// appui — si aucune carte n'est focalisée ni aucune signature armée.
+  bool pressIntentPips(EnemyCard enemy, int pointerId) {
+    if (focusedCard != null || _awaitingEnemyTarget) return false;
+    _inspectionPointer = pointerId;
+    return true;
+  }
+
+  void longPressIntentPips(EnemyCard enemy) => _showIntentTooltip(enemy);
+
+  /// Le relâché des pastilles : après un appui long, l'infobulle se retire ;
+  /// sinon, un toucher sur l'ennemi.
+  void releaseIntentPips(EnemyCard enemy, int pointerId, {required bool long}) {
+    if (long) {
+      hideIntentTooltip();
+    } else {
+      _handlePlayerTargeting(enemy, pointerId);
+    }
+  }
+
+  void _showIntentTooltip(EnemyCard enemy) {
+    _tooltipEnemy = enemy.id;
+    onIntentTooltip?.call(
+      IntentTooltipRequest(enemyId: enemy.id, rect: enemy.pipsScreenRect),
+    );
+  }
+
+  void hideIntentTooltip() {
+    if (_tooltipEnemy == null) return;
+    _tooltipEnemy = null;
+    onIntentTooltip?.call(null);
+  }
+
+  /// La pastille sous la souris : son liseré, et l'infobulle de son ennemi.
+  void _refreshPipHover(Offset? pointer) {
+    final hovered = hoveredEntity;
+    for (final enemy in enemyCards) {
+      enemy.hoveredPip = null;
+    }
+    if (pointer == null || hovered is! EnemyCard) {
+      hideIntentTooltip();
+      return;
+    }
+    final pip = hovered.pipAtScreen(pointer);
+    hovered.hoveredPip = pip;
+    if (pip == null) {
+      hideIntentTooltip();
+    } else if (_tooltipEnemy != hovered.id) {
+      _showIntentTooltip(hovered);
+    }
+  }
+
+  /// Ouvre la fiche de [entity], ou remplace celle d'une autre ; sans effet si
+  /// elle est déjà ouverte. L'état change d'abord ; l'agrandissement ne joue
+  /// que sur une entité chargée (spec P-05 vague 1, A11). L'infobulle d'une
+  /// intention se retire (§7.4).
+  void inspect(CombatEntity entity) {
+    if (inspected == entity) return;
+    final previous = inspected;
     if (previous != null) _releaseInspected(previous, aboveVeil: false);
 
-    _inspectedEnemy = enemy;
-    // Avant la priorité de la carte ouverte : quitter le survol la remet à 0.
+    _inspected = entity;
     _setHoveredEntity(null);
     setHoveredCard(null);
-    enemy.isInspected = true;
-    if (enemy.isLoaded) enemy.animateInspection();
+    hideIntentTooltip();
+    entity.isInspected = true;
+    if (entity.isLoaded) entity.animateInspection();
     _inspectionVeil?.show();
-    _emitInspection(enemy);
+    _emitInspection(entity);
   }
 
   /// Ferme la fiche ouverte ; sans effet si aucune ne l'est.
@@ -714,14 +830,14 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// [rereadHover] faux pour la seule fermeture par `setFocusedCard` : le
   /// survol reprend au prochain mouvement de la souris.
   void _closeInspection({required bool rereadHover}) {
-    final enemy = inspectedEnemy;
-    if (enemy == null) return;
+    final entity = inspected;
+    if (entity == null) return;
     _inspectionPointer = null;
     _emittedRect = null;
-    _inspectedEnemy = null;
-    // Le voile s'efface en même temps que la carte revient : elle reste
+    _inspected = null;
+    // Le voile s'efface en même temps que l'entité revient : elle reste
     // au-dessus jusqu'au bout de son retour.
-    _releaseInspected(enemy, aboveVeil: true);
+    _releaseInspected(entity, aboveVeil: true);
     _inspectionVeil?.hide();
     onInspectionChanged(null);
     if (rereadHover) {
@@ -732,39 +848,48 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   /// Le `Listener` de `GameScreen`, à chaque appui du bouton principal, après
   /// Flame dans le même appui : la fiche reste si et seulement si [pointer]
-  /// est celui que Flame vient de retenir en l'ouvrant ou en la gardant.
+  /// est celui que Flame vient de retenir en l'ouvrant, en la gardant ou en
+  /// appuyant sur des pastilles.
   void closeInspectionUnlessOn(int pointer) {
     final kept = _inspectionPointer == pointer;
     _inspectionPointer = null;
     if (!kept) closeInspection();
   }
 
-  /// Après chaque état de combat appliqué : l'ennemi parti, la phase du
-  /// joueur quittée ou le combat fini ferment la fiche (B35).
+  /// Après chaque état de combat appliqué : le combat fini ou la phase du
+  /// joueur quittée ferment la fiche (B35) ; celle d'un ennemi ferme aussi à
+  /// son départ — non celle du héros, qu'aucun état ne nomme.
   void closeInspectionIfStale(CombatState state) {
-    final enemy = inspectedEnemy;
-    if (enemy == null) return;
+    final entity = inspected;
+    if (entity == null) return;
     final stale = state.isCombatEnded ||
         state.turnPhase != TurnPhase.player ||
-        !state.enemies.any((e) => e.id == enemy.id);
+        (entity is EnemyCard && !state.enemies.any((e) => e.id == entity.id));
     if (stale) closeInspection();
   }
 
-  /// Rend sa taille, sa place et sa bordure à une carte qui n'est plus
-  /// ouverte ; [aboveVeil] la garde au-dessus du voile pendant son retour.
-  /// Une carte morte garde ses effets de mort (D8) ; une carte mourante n'en
-  /// porte pas encore, et revient.
-  void _releaseInspected(EnemyCard enemy, {required bool aboveVeil}) {
-    enemy.isInspected = false;
-    if (enemy.isLoaded && !enemy.isDead) {
-      enemy.animateInspection(aboveVeil: aboveVeil);
+  /// Rend sa taille et sa bordure à une entité qui n'est plus ouverte ;
+  /// [aboveVeil] la garde au-dessus du voile pendant son retour. Une entité
+  /// morte garde ses effets de mort (D8) ; une entité non chargée retrouve
+  /// ses ornements tout de suite.
+  void _releaseInspected(CombatEntity entity, {required bool aboveVeil}) {
+    entity.isInspected = false;
+    if (entity.isGone) return;
+    if (entity.isLoaded) {
+      entity.animateInspection(aboveVeil: aboveVeil);
+    } else {
+      entity.revealOrnaments();
     }
   }
 
-  void _emitInspection(EnemyCard enemy) {
-    final rect = enemy.inspectionRect();
+  void _emitInspection(CombatEntity entity) {
+    final rect = entity.inspectionRect();
     _emittedRect = rect;
-    onInspectionChanged(EnemyInspection(enemyId: enemy.id, rect: rect));
+    onInspectionChanged(EntityInspection(
+      enemyId: entity is EnemyCard ? entity.id : null,
+      rect: rect,
+      armorVeil: entity.armorVeil,
+    ));
   }
 
   Future<void> executeTurn() async {

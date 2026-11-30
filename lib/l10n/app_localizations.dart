@@ -2138,11 +2138,17 @@ abstract class AppLocalizations {
   /// **'{current} / {max} HP'**
   String heroHpBar(int current, int max);
 
-  /// No description provided for @sheetHp.
+  /// No description provided for @signatureReady.
   ///
   /// In en, this message translates to:
-  /// **'HP {current}/{max}'**
-  String sheetHp(int current, int max);
+  /// **'ready'**
+  String get signatureReady;
+
+  /// No description provided for @signatureRechargeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count, plural, =1{1 turn} other{{count} turns}}'**
+  String signatureRechargeIn(int count);
 
   /// No description provided for @sheetArmor.
   ///

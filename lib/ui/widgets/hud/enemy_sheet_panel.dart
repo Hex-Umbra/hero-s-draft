@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/game_data_service.dart';
 import 'enemy_sheet_view.dart';
 import 'intent_pip_chip.dart';
+import 'sheet_health_bar.dart';
 
 /// Le cadre de la fiche d'un ennemi (spec P-05, §5.4), posé à côté de sa carte
 /// agrandie. Il lit l'ennemi dans l'état de combat à chaque construction, et
@@ -12,11 +13,18 @@ import 'intent_pip_chip.dart';
 class EnemySheetPanel extends ConsumerWidget {
   final String enemyId;
 
-  /// Le rectangle de la carte agrandie, barre et languettes au repos
-  /// comprises, sur le canevas du jeu.
+  /// Le rectangle de la silhouette agrandie, sur le canevas du jeu.
   final Rect card;
 
-  const EnemySheetPanel({super.key, required this.enemyId, required this.card});
+  /// La part du voile d'armure, que le rappel porte.
+  final double armorVeil;
+
+  const EnemySheetPanel({
+    super.key,
+    required this.enemyId,
+    required this.card,
+    required this.armorVeil,
+  });
 
   static const double _lineGap = 5;
 
@@ -76,6 +84,14 @@ class EnemySheetPanel extends ConsumerWidget {
               children: [
                 _title(view),
                 const Divider(color: Colors.white12, height: 12),
+                SheetHealthBar(
+                  currentPv: view.currentPv,
+                  maxPv: view.maxPv,
+                  armorVeil: armorVeil,
+                  hero: false,
+                  text: '${view.currentPv}/${view.maxPv}',
+                ),
+                const SizedBox(height: _lineGap),
                 _figures(view),
                 const Divider(color: Colors.white12, height: 12),
                 ..._intent(l10n, view),
@@ -131,7 +147,6 @@ class EnemySheetPanel extends ConsumerWidget {
         runSpacing: _lineGap,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(view.hp, style: _figure(Colors.white)),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
