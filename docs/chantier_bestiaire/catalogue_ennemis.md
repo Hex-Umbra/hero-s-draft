@@ -44,13 +44,13 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 |:---|:---|:---|:---|:---|:---|:---|:---|
 | **Slime** | Slime — les charges | Existant, redessiné (B52) | 18 · 4 · 5 % | 25 · 10 | Attaque 4 | — | ✅ 27/11 |
 | **Gobelin** | Gobelin — le larcin | Existant, redessiné (B52) ; gagne le larcin (B49) | 28 · 5 · 10 % | 35 · 12 | Attaque 5, qui vole 5 or par coup (B57) | #7 larcin | ✅ 27/11 |
-| **Rat** | Rat — la meute | Neuf | 8 · 3 · à fixer | à fixer | Attaque 3, un seul coup (B54) | #3 demi-place | ❌ |
-| **Slime de givre** | Slime | Neuf, créature à part (B44) | 18 · 3 · à fixer | à fixer | Attaque 3, qui pose 2 Gel ; riposte : le héros qui l'attaque a 50 % de chance de prendre 1 Gel (B71) | #5 pose d'une charge, #20 riposte | ❌ |
-| **Slime de braise** | Slime | Neuf, créature à part (B44) | 18 · 3 · à fixer | à fixer | Attaque 3, qui pose 1 Feu ; riposte : 50 % de chance de prendre 1 Feu (B71) | #5 pose d'une charge, #20 riposte | ❌ |
-| **Slime d'orage** | Slime | Neuf, créature à part (B44) | 18 · 4 · à fixer | à fixer | Attaque 4, qui pose 1 Foudre ; riposte : 50 % de chance de prendre 1 Foudre (B71) | #5 pose d'une charge, #20 riposte | ❌ |
-| **Araignée venimeuse** | Araignée — le Poison | Neuve | 16 · 2 · à fixer | à fixer | Morsure 2, qui pose Poison 1 | #5 pose d'un statut | ❌ |
-| **Corbeau charognard** | Corbeau — signature à nommer | Neuf | 16 · 4 · à fixer | à fixer | Attaque 4 ; se soigne de 50 % des dégâts portés aux PV | #6 vol de vie | ❌ |
-| **Kobold éclaireur** | Kobold — signature à nommer | Neuf | 14 · 4 · à fixer | à fixer | Attaque 4 ; esquive 20 % par coup, en trait (B4, B55) | #8 esquive, #9 traits | ✅ 27/11 |
+| **Rat** | Rat — la meute | Neuf | 8 · 3 · 5 % (B129) | sur son prix final, sa demi-place comprise (B130) | Attaque 3, un seul coup (B54) | #3 demi-place | ❌ |
+| **Slime de givre** | Slime | Neuf, créature à part (B44) | 18 · 3 · 5 % | 30 · 11 (B130) | Attaque 3, qui pose 2 Gel ; riposte : le héros qui l'attaque a 50 % de chance de prendre 1 Gel (B71) | #5 pose d'une charge, #20 riposte | ❌ |
+| **Slime de braise** | Slime | Neuf, créature à part (B44) | 18 · 3 · 5 % | 30 · 11 | Attaque 3, qui pose 1 Feu ; riposte : 50 % de chance de prendre 1 Feu (B71) | #5 pose d'une charge, #20 riposte | ❌ |
+| **Slime d'orage** | Slime | Neuf, créature à part (B44) | 18 · 4 · 5 % | 30 · 11 | Attaque 4, qui pose 1 Foudre ; riposte : 50 % de chance de prendre 1 Foudre (B71) | #5 pose d'une charge, #20 riposte | ❌ |
+| **Araignée venimeuse** | Araignée — le Poison | Neuve | 16 · 2 · 5 % | 25 · 10 | Morsure 2, qui pose Poison 1 | #5 pose d'un statut | ❌ |
+| **Corbeau charognard** | Corbeau — le vol de vie (B131) | Neuf | 16 · 4 · 5 % | 30 · 11 | Attaque 4 ; se soigne de 50 % des dégâts portés aux PV | #6 vol de vie | ❌ |
+| **Kobold éclaireur** | Kobold — l'esquive (B131) | Neuf | 14 · 4 · 5 % | 30 · 11 | Attaque 4 ; esquive 20 % par coup, en trait (B4, B55) | #8 esquive, #9 traits | ✅ 27/11 |
 
 ---
 
@@ -123,8 +123,8 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 
 ## 8. Ce que ce dictionnaire ne sait pas encore
 
-- **Le critique, l'XP et l'or des sept ennemis neufs du tier 1** : B53 fixe leurs PV, leurs dégâts et leur effet, pas le reste. À fixer avant la spec de la vague 4.
-- **Les signatures de famille** : B2 en nomme six (Rat, Slime, Araignée, Gobelin, Squelette, Orc). Le Corbeau, le Kobold et tous les ennemis neufs des tiers 2 à 5 n'en ont pas. **Leur dossier, lui, est tranché** (décision du propriétaire du 25/11) : la famille d'un sprite est le nom de la créature, `art_src/sprites/corbeau/tier_1/`, car une famille n'est que l'évolution d'une même créature d'un tier à l'autre — et la plupart n'auront qu'un tier.
+- **L'XP et l'or du Rat** : la règle de B130 les tire de son prix final, que la spec de la vague 4 chiffre avec sa demi-place (B54). Le critique, l'XP et l'or des six autres ennemis neufs du tier 1 sont fixés (B129, B130) ; la même règle donnera ceux des tiers 2 à 5.
+- **Les signatures de famille** : B2 en nomme six (Rat, Slime, Araignée, Gobelin, Squelette, Orc), B131 deux de plus (Corbeau, le vol de vie ; Kobold, l'esquive) et la règle : la signature d'une famille est son mécanisme du tier 1. Les ennemis neufs des tiers 2 à 5 n'en ont pas encore. **Leur dossier, lui, est tranché** (décision du propriétaire du 25/11) : la famille d'un sprite est le nom de la créature, `art_src/sprites/corbeau/tier_1/`, car une famille n'est que l'évolution d'une même créature d'un tier à l'autre — et la plupart n'auront qu'un tier.
 - **Les identifiants** : le nom du dossier de chaque ennemi neuf, fixé par la spec de sa vague.
 - **Toutes les valeurs des tiers 2 à 5**, et la place de la Faiblesse dans le cycle du Squelette.
 - **L'ennemi du tier 2 qui porte le choix d'intention** (B70), et **le premier ennemi qui contre-attaque en dégâts** par la riposte (B71).

@@ -1,0 +1,294 @@
+<title>Tier 1, deux prérequis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : celle des questions de la vague 3 bis — une colonne de lecture, une section par question,
+   les options lettrées, la recommandation en encadré ambre, la table de synthèse en fin de page. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.part-title { padding-block: 40px 0; display: grid; gap: 8px; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num, th.num { text-align: right; }
+tr.known td { color: var(--muted); }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 4 · le tier 1 · 0.6.4</p>
+  <h1>Le tier 1 : les prérequis 4 et 5 à trancher</h1>
+  <div class="prose">
+    <p>La vague 4 fait entrer sept ennemis neufs au tier 1. Avant sa spec, sa fiche (<code>docs/chantier_bestiaire/vague_4_tier_1.md</code>) demande deux séries de réponses : ce que B53 ne fixe pas (le critique, l'XP et l'or des sept ennemis, et les familles du Corbeau et du Kobold), puis les six questions de la riposte des slimes (B71).</p>
+    <p>Pour répondre, donnez le numéro et la lettre de l'option, par exemple « Q4b a, Q5e a », ou « tout recommandé », ou proposez-en une autre.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Questions">
+  <a href="#q4a">Q4a critique</a><a href="#q4b">Q4b XP et or</a><a href="#q4c">Q4c familles</a>
+  <a href="#q5a">Q5a le jet</a><a href="#q5b">Q5b l'attaque</a><a href="#q5c">Q5c ajout</a><a href="#q5d">Q5d mort, esquive</a>
+  <a href="#q5e">Q5e la lecture</a><a href="#q5f">Q5f héros gelé</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<div class="part-title"><p class="eyebrow">Prérequis 4</p><h2>Ce que B53 ne fixe pas</h2></div>
+
+<section class="q" id="q4a">
+  <div class="qhead">
+    <p class="qnum">Q4a</p>
+    <h3>Le critique des sept ennemis neufs</h3>
+    <p class="ask">Quelle chance de coup critique pour le Rat, les trois slimes élémentaires, l'Araignée, le Corbeau et le Kobold ?</p>
+    <p class="context">Aujourd'hui, le Slime a 5 %, le Gobelin 10 %, le Squelette 10 %, l'Orc 15 %. Le critique entre dans le prix d'un ennemi (<code>EncounterSystem.calculateCombatRating</code> : dégâts × 2 × (1 + critique)) : passer de 5 à 10 % n'ajoute que 0,4 au prix d'un ennemi de 4 dégâts.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>5 % pour les sept</b>, la valeur du Slime. Au tier 1, ce qui distingue un ennemi est son effet (charge, Poison, vol de vie, esquive), pas un coup fort. Le Gobelin garde ses 10 %.</span></li>
+    <li><span class="letter">b</span><span><b>5 %, sauf les deux chasseurs à 10 %</b> : le Corbeau et le Kobold, comme le Gobelin.</span></li>
+    <li><span class="letter">c</span><span><b>0 % pour ceux qui portent un trait</b> (l'esquive du Kobold, la riposte des slimes), pour ne pas empiler les jets au hasard ; 5 % pour les autres.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le tier 1 ajoute déjà deux jets neufs, l'esquive et la riposte. Un critique uniforme et bas laisse l'effet de chaque ennemi faire sa différence, et ne bouge presque pas les prix.</p></div>
+</section>
+
+<section class="q" id="q4b">
+  <div class="qhead">
+    <p class="qnum">Q4b</p>
+    <h3>L'XP et l'or</h3>
+    <p class="ask">Comment fixer l'XP et l'or des sept ennemis neufs ?</p>
+    <p class="context">Les quatre ennemis d'aujourd'hui suivent presque une règle : <b>l'XP est le prix de l'ennemi arrondi aux 5 du dessous, et l'or vaut 5 + XP / 5</b>. Le prix est celui de l'acte 1, niveau 1, avec le +6 d'un ennemi qui porte un effet (B58). L'or tombe juste pour les quatre ; l'XP pour trois, l'Orc étant mieux payé que son prix. Les prix des ennemis neufs ci-dessous prennent 5 % de critique (Q4a a) ; à 10 %, le Corbeau et le Kobold gardent 30 XP et 11 or.</p>
+  </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Ennemi</th><th class="num">Prix</th><th class="num">XP par la règle</th><th class="num">Or par la règle</th><th>Aujourd'hui</th></tr></thead>
+    <tbody>
+      <tr class="known"><td>Slime</td><td class="num">27,9</td><td class="num">25</td><td class="num">10</td><td>25 · 10 ✓</td></tr>
+      <tr class="known"><td>Gobelin (larcin, +6)</td><td class="num">39,0</td><td class="num">35</td><td class="num">12</td><td>35 · 12 ✓</td></tr>
+      <tr class="known"><td>Squelette (tier 2)</td><td class="num">53,1</td><td class="num">50</td><td class="num">15</td><td>50 · 15 ✓</td></tr>
+      <tr class="known"><td>Orc (tier 3, Puissance, +6)</td><td class="num">81,9</td><td class="num">80</td><td class="num">21</td><td>100 · 25 : l'exception</td></tr>
+      <tr><td><b>Rat</b></td><td class="num">23,3</td><td class="num">20</td><td class="num">9</td><td>neuf — prix avant sa demi-place (voir ci-dessous)</td></tr>
+      <tr><td><b>Slime de givre</b></td><td class="num">31,8</td><td class="num">30</td><td class="num">11</td><td>neuf</td></tr>
+      <tr><td><b>Slime de braise</b></td><td class="num">31,8</td><td class="num">30</td><td class="num">11</td><td>neuf</td></tr>
+      <tr><td><b>Slime d'orage</b></td><td class="num">33,9</td><td class="num">30</td><td class="num">11</td><td>neuf</td></tr>
+      <tr><td><b>Araignée venimeuse</b></td><td class="num">29,2</td><td class="num">25</td><td class="num">10</td><td>neuve</td></tr>
+      <tr><td><b>Corbeau charognard</b></td><td class="num">33,4</td><td class="num">30</td><td class="num">11</td><td>neuf</td></tr>
+      <tr><td><b>Kobold éclaireur</b></td><td class="num">32,9</td><td class="num">30</td><td class="num">11</td><td>neuf</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La règle</b> : l'XP et l'or se tirent du prix de chaque ennemi, comme ci-dessus. Les quatre ennemis d'aujourd'hui gardent leurs valeurs ; la règle sert aux ennemis neufs, de ce tier et des suivants, et ses valeurs s'écrivent dans leur fichier.</span></li>
+    <li><span class="letter">b</span><span><b>À la main, par analogie</b> : les trois slimes comme le Slime (25 · 10), l'Araignée, le Corbeau et le Kobold un cran au-dessus (30 · 11), le Rat à moitié (12 · 7).</span></li>
+    <li><span class="letter">c</span><span><b>Une seule valeur pour le tier 1</b> : 25 XP et 10 or pour les sept, comme le Slime.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Une règle sert aussi aux tiers 2 à 5, que la vague 7 reverra avec la difficulté (B64). Elle paie ce qui coûte : un ennemi plus cher à affronter rapporte plus.</p></div>
+  <p class="assume"><b>Le Rat.</b> B54 dit que « son prix compte sa demi-place », sans le chiffrer : la spec le fera. La règle se lit sur le prix final. Si la demi-place divise le prix du Rat par deux (environ 12), il rapporte 10 XP et 7 or, et une paire de rats vaut à peu près un Slime.</p>
+  <p class="assume"><b>Le +6 de B58</b> est compté une seule fois, même pour un slime qui porte deux effets (sa charge en attaquant et sa riposte), selon la lettre de B58 (« un ennemi qui en porte un »). Le compter deux fois donnerait 35 XP et 12 or aux slimes élémentaires.</p>
+</section>
+
+<section class="q" id="q4c">
+  <div class="qhead">
+    <p class="qnum">Q4c</p>
+    <h3>Les familles du Corbeau et du Kobold</h3>
+    <p class="ask">Quelle signature de famille pour le Corbeau et pour le Kobold ?</p>
+    <p class="context">B2 donne une signature à six familles : Rat, la meute ; Slime, les charges ; Araignée, le Poison ; Gobelin, le larcin ; Squelette, la Faiblesse ; Orc, la Puissance. Chacune nomme le mécanisme qui distingue la famille. Leur dossier est déjà tranché : <code>art_src/sprites/corbeau/</code>, <code>art_src/sprites/kobold/</code>.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Leur mécanisme du tier 1</b> : Corbeau, <b>le vol de vie</b> ; Kobold, <b>l'esquive</b>. Une forme plus haute de la famille reprendrait ce mécanisme, plus fort.</span></li>
+    <li><span class="letter">b</span><span><b>Une signature qui annonce la suite</b> : Corbeau, <b>la nuée</b> (des corbeaux qui viennent à plusieurs, aux tiers suivants) ; Kobold, <b>les pièges</b> (posés dans le deck ou sur le héros, plus tard).</span></li>
+    <li><span class="letter">c</span><span><b>Pas de signature</b> : ce sont des créatures d'un seul tier ; la signature attend qu'une forme plus haute existe.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>C'est la règle des six familles de B2, et elle ne promet aucun mécanisme qui n'existe pas encore. La nuée et les pièges peuvent venir plus tard, chez une forme plus haute.</p></div>
+</section>
+
+<div class="part-title"><p class="eyebrow">Prérequis 5</p><h2>La riposte des slimes (B71)</h2>
+  <p class="context">B71 : quand le héros attaque un slime élémentaire, il a 50 % de chance de prendre 1 Gel (Slime de givre), 1 Feu (de braise) ou 1 Foudre (d'orage). La riposte est un trait, comme l'esquive du Kobold (B4) ; son premier but est de rendre menaçantes les charges posées par coup, trop faibles au tier 1.</p>
+</div>
+
+<section class="q" id="q5a">
+  <div class="qhead">
+    <p class="qnum">Q5a</p>
+    <h3>Un jet par coup, ou par carte</h3>
+    <p class="ask">Une carte qui frappe trois fois le Slime de givre : un jet de riposte, ou trois ?</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Un jet par coup</b>, comme l'esquive (B4) : trois coups, trois jets, 1,5 Gel en moyenne. Frapper un slime plusieurs fois coûte plus.</span></li>
+    <li><span class="letter">b</span><span><b>Un jet par carte</b> qui le frappe : un jet, quel que soit le nombre de coups.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>B71 la fait fonctionner comme l'esquive, qui joue par coup ; le joueur apprend une seule règle pour les deux traits.</p></div>
+</section>
+
+<section class="q" id="q5b">
+  <div class="qhead">
+    <p class="qnum">Q5b</p>
+    <h3>Ce qui compte comme une attaque du héros</h3>
+    <p class="ask">Quelles actions du héros peuvent déclencher la riposte ?</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Tout coup qui lui inflige des dégâts</b>, d'une carte ou d'une signature, à cible unique ou sur tous les ennemis. Un coup absorbé par l'Armure compte aussi.</span></li>
+    <li><span class="letter">b</span><span><b>Aussi une carte qui ne lui pose qu'un statut</b> (du Poison, une Vulnérabilité), sans dégâts.</span></li>
+    <li><span class="letter">c</span><span><b>Seulement une attaque à cible unique</b> : une carte sur tous les ennemis ne déclenche rien.</span></li>
+  </ul>
+  <p class="assume">Dans tous les cas, <b>le Poison, le Feu qui brûle et ses explosions ne déclenchent rien</b> : ce ne sont pas des coups du héros, comme ils ne s'esquivent pas (B4).</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>« Frapper le slime » se lit sans exception : tout ce qui le touche. Une carte de zone sur trois slimes fait trois jets ; c'est le prix de les frapper tous.</p></div>
+</section>
+
+<section class="q" id="q5c">
+  <div class="qhead">
+    <p class="qnum">Q5c</p>
+    <h3>La riposte s'ajoute-t-elle à la charge que le slime pose en attaquant ?</h3>
+    <p class="ask">Le Slime de givre pose 2 Gel par coup (B53). Avec la riposte, garde-t-il cette pose ?</p>
+    <p class="context">Le héros gèle à 5 Gel. Un Slime de givre qui attaque une fois par tour, frappé deux fois par tour par le héros : avec l'ajout, le héros prend environ 3 Gel par tour et gèle au bout de deux tours ; avec le remplacement, environ 1 Gel par tour, et il gèle vers le cinquième.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Elle s'ajoute</b> : le slime pose sa charge en attaquant (B53) et riposte quand on le frappe (B71).</span></li>
+    <li><span class="letter">b</span><span><b>Elle remplace la pose</b> : l'attaque du slime ne fait que des dégâts ; seule la riposte pose la charge.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>B71 est née de la faiblesse des doses par coup : la retirer d'un côté pour l'ajouter de l'autre la laisserait aussi faible.</p></div>
+</section>
+
+<section class="q" id="q5d">
+  <div class="qhead">
+    <p class="qnum">Q5d</p>
+    <h3>Le coup qui tue, le coup esquivé</h3>
+    <p class="ask">Un coup qui tue le slime déclenche-t-il sa riposte ?</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Oui</b> : le slime riposte en mourant ; tout coup compte, même le dernier.</span></li>
+    <li><span class="letter">b</span><span><b>Non</b> : un slime tué ne riposte plus, comme un ennemi mort n'agit plus. Achever un slime d'un coup fort évite sa riposte.</span></li>
+  </ul>
+  <p class="assume"><b>Un coup esquivé</b> ne la déclenche jamais, quelle que soit la réponse : il ne touche pas, comme un coup esquivé ne pose ni charge ni statut (B4). Aucun slime n'esquive au tier 1 ; la règle vaut pour un ennemi plus tard qui porterait les deux traits.</p>
+  <div class="reco"><span class="lab">Recommandation : b</span><p>Se lit sans surprise : la riposte part d'un ennemi vivant, et son texte ne flotte jamais au-dessus d'une créature qui s'efface. Elle récompense aussi le coup qui achève.</p></div>
+</section>
+
+<section class="q" id="q5e">
+  <div class="qhead">
+    <p class="qnum">Q5e</p>
+    <h3>Ce que lit le joueur</h3>
+    <p class="ask">Comment le joueur sait-il qu'un slime riposte, et quand la riposte part-elle ?</p>
+    <p class="context">B55 et B103 posent déjà l'esquive du Kobold « comme une icône parmi ses statuts, le pourcentage à la place de la durée », et un texte flottant « Esquive ! » à chaque coup esquivé. La réponse vaut pour les deux traits. Aujourd'hui, la ligne d'un ennemi montre trois icônes, <b>les altérations d'abord</b>, puis « +N » (B103).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Une icône propre au trait, toujours en tête de la ligne</b>, « 50% » en vert. Un trait passe avant les altérations : c'est ce qu'est l'ennemi, pas ce qu'il subit. Amende l'ordre de B103 pour les traits.</span></li>
+    <li><span class="letter">b</span><span><b>Une icône propre, rangée avec les bonus</b> : B103 inchangée ; avec trois altérations, la riposte passe sous « +N », visible au survol seulement.</span></li>
+    <li><span class="letter">c</span><span><b>L'icône de la charge qu'elle pose</b> (❄️ pour le givre), « 50% » en vert, en tête de la ligne : elle dit d'un coup d'œil ce qu'elle pose, mais côtoie le Gel que le héros a mis au slime.</span></li>
+    <li><span class="letter">d</span><span><b>Aucune icône</b> : seuls le texte flottant et la fiche la disent. Le joueur la découvre en la subissant.</span></li>
+  </ul>
+  <p class="assume">Dans toutes les options, <b>quand elle part</b> : « Riposte ! » flotte à côté du slime, et la charge reçue paraît sur le héros (« +1 ❄️ »), puis dans sa languette d'altérations. La fiche du slime écrit la phrase entière : « Riposte : 50 % de chance de vous poser 1 Gel quand vous le frappez ».</p>
+  <div class="grid">
+    <figure><div class="frame"><img src="q5e_a_reel.png" alt="Option a, cas réel : le slime sans altération porte l'icône de riposte et 50 % en vert, seule dans sa ligne de statuts." width="760" height="660" loading="lazy"></div><figcaption><b>a, réel</b> : le slime au repos, sa riposte seule dans sa ligne.</figcaption></figure>
+    <figure><div class="frame"><img src="q5e_a_pire.png" alt="Option a, pire cas : la riposte en tête, puis Gel 2 sur 3 et Feu 3, puis une pastille plus un." width="760" height="660" loading="lazy"></div><figcaption><b>a, pire</b> : trois altérations sur lui ; la riposte reste en tête, la Foudre passe sous « +1 ».</figcaption></figure>
+    <figure><div class="frame"><img src="q5e_b_pire.png" alt="Option b, pire cas : Gel, Feu et Foudre occupent la ligne, la riposte est cachée sous plus un." width="760" height="660" loading="lazy"></div><figcaption><b>b, pire</b> : B103 telle quelle ; la riposte est cachée sous « +1 », sous les trois altérations.</figcaption></figure>
+    <figure><div class="frame"><img src="q5e_c_pire.png" alt="Option c, pire cas : un flocon 50 % vert à côté d'un flocon 2 sur 3 rouge." width="760" height="660" loading="lazy"></div><figcaption><b>c, pire</b> : deux flocons côte à côte, l'un sa riposte, l'autre le Gel qu'il porte.</figcaption></figure>
+    <figure><div class="frame"><img src="q5e_d_reel.png" alt="Option d : la ligne de statuts du slime est vide." width="760" height="660" loading="lazy"></div><figcaption><b>d</b> : rien ne la signale avant qu'elle parte.</figcaption></figure>
+    <figure><div class="frame"><img src="q5e_part.png" alt="Quand la riposte part : Riposte ! flotte à côté du slime, plus un flocon sur le héros." width="760" height="660" loading="lazy"></div><figcaption><b>Quand elle part</b>, toutes options : « Riposte ! » à côté du slime, « +1 ❄️ » sur le héros.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Ce sont des maquettes</b> sur ta capture du 30/11, en mesures du jeu (émoji 22, valeur 16, au pas de 46, 38 px au-dessus de la tête). Le Slime y tient la place du Slime de givre, dont le sprite n'existe pas encore ; l'icône ↩️ de la riposte est provisoire.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le trait est ce que le joueur doit savoir avant de frapper ; il ne doit jamais se cacher sous « +N ». Une icône propre évite la confusion des deux flocons, et la même règle sert l'esquive du Kobold.</p></div>
+</section>
+
+<section class="q" id="q5f">
+  <div class="qhead">
+    <p class="qnum">Q5f</p>
+    <h3>Le héros gelé par une riposte, en plein tour</h3>
+    <p class="ask">La riposte porte le Gel du héros à 5, au milieu de son tour : que devient la suite de ce tour ?</p>
+    <p class="context">La règle d'aujourd'hui (ADR-117, <code>_rules/04-00</code> §4.5) : au seuil, le gel du héros est <b>en attente</b> et devient actif au début de son tour suivant, où il frappe moitié moins.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La règle d'aujourd'hui</b> : la suite du tour se joue normalement ; le héros frappe moitié moins au tour suivant.</span></li>
+    <li><span class="letter">b</span><span><b>Le gel prend effet tout de suite</b> : le reste de ce tour à −50 %, puis la règle reprend.</span></li>
+    <li><span class="letter">c</span><span><b>Le tour s'arrête</b> : le héros gelé perd la fin de son tour, comme un ennemi gelé perd son action.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Aucune règle neuve : le Gel se comporte pareil d'où qu'il vienne. Le joueur voit « Gelé » sur sa languette et sait qu'il paiera au tour suivant.</p></div>
+</section>
+
+<section class="q" id="synthese">
+  <div class="qhead"><p class="qnum">Synthèse</p><h3>Les recommandations</h3></div>
+  <div class="tablewrap">
+  <table class="summary">
+    <thead><tr><th>Question</th><th>Recommandation</th><th>Ce que ça décide</th></tr></thead>
+    <tbody>
+      <tr><td>Q4a</td><td>a</td><td>5 % de critique pour les sept ennemis neufs.</td></tr>
+      <tr><td>Q4b</td><td>a</td><td>XP = prix arrondi aux 5 du dessous ; or = 5 + XP / 5 ; pour les ennemis neufs.</td></tr>
+      <tr><td>Q4c</td><td>a</td><td>Corbeau, le vol de vie ; Kobold, l'esquive.</td></tr>
+      <tr><td>Q5a</td><td>a</td><td>Un jet de riposte par coup.</td></tr>
+      <tr><td>Q5b</td><td>a</td><td>Tout coup du héros qui inflige des dégâts au slime ; ni Poison, ni Feu.</td></tr>
+      <tr><td>Q5c</td><td>a</td><td>La riposte s'ajoute à la charge posée en attaquant.</td></tr>
+      <tr><td>Q5d</td><td>b</td><td>Un slime tué ne riposte pas ; un coup esquivé jamais.</td></tr>
+      <tr><td>Q5e</td><td>a</td><td>Une icône propre aux traits, en tête de la ligne ; « Riposte ! » quand elle part.</td></tr>
+      <tr><td>Q5f</td><td>a</td><td>Le gel en attente, actif au tour suivant, comme aujourd'hui.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <p>Sources : la fiche de la vague 4 (<code>docs/chantier_bestiaire/vague_4_tier_1.md</code>, prérequis 4 et 5), le catalogue des ennemis (§2, §8), le catalogue des mécanismes (#8 esquive, #9 traits, #20 riposte), le cadrage du bestiaire (B2, B4, B53 à B58, B71, B103), <code>lib/game/systems/encounter_system.dart</code> (le prix), <code>assets/data/enemies/*/enemy.json</code> (les valeurs d'aujourd'hui), la règle des charges (<code>.obsidian_vault/_rules/04-00</code> §4.5).</p>
+  <p>Préparée le 30/11/2026, après la clôture de la vague 3 (<code>v0.6.3</code>). Les réponses deviendront des décisions B au cadrage.</p>
+</footer>
+</div>

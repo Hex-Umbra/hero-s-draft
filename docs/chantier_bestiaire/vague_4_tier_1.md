@@ -27,14 +27,8 @@
 1. **Les sprites, tous livrés** (B51, B65) : les neuf lignes du tier 1 du [catalogue des ennemis](catalogue_ennemis.md) à ✅ — Rat, Slime de givre, Slime de braise, Slime d'orage, Araignée venimeuse, Corbeau charognard, Kobold éclaireur, **et le Slime et le Gobelin redessinés** (B52). Ils se produisent par `/workflow-creature` (`art_src/sprites/<famille>/tier_1/`) et **se valident sur le cadre du tier 1 et les fonds de la vague 2** (B61).
 2. ✅ **Les réponses du propriétaire** — données le 22/11 sur le [deck du tier 1](https://claude.ai/artifact/88qAGkoUHeX1Yi1YqzFSZK) : les valeurs (B53, B54), l'esquive (B55), le « +1 » reporté (B56), le larcin (B57), le prix d'un effet (B58).
 3. ✅ **Le Rat à l'écran** — tranché le 23/11 (B72), puis le 27/11 (B101, B104) : aucune mise à l'échelle. Le Rat n'a plus de cadre ; son sprite est dessiné plus petit, et il se place sur l'arc d'après sa largeur, comme ses voisins.
-4. **Ce que B53 ne fixe pas** : le critique, l'XP et l'or des sept ennemis neufs, et les familles du Corbeau et du Kobold ([catalogue des ennemis](catalogue_ennemis.md), §8).
-5. **Les questions de la riposte** (B71, classe P) :
-   - un jet par coup, comme l'esquive, ou un jet par carte jouée ;
-   - ce qui compte comme une attaque du héros : toute carte qui inflige des dégâts à ce slime, ou aussi une carte qui ne lui pose qu'un statut ;
-   - la riposte s'ajoute-t-elle à ce que le slime pose en attaquant (B53 : 2 Gel, 1 Feu, 1 Foudre par coup), ou le remplace-t-elle ;
-   - un coup qui tue le slime, ou qu'un ennemi esquive, déclenche-t-il la riposte ;
-   - ce que le joueur lit : une icône parmi les statuts du slime, le pourcentage à la place de la durée, comme l'esquive (B55, B103), et un texte flottant quand la riposte part ;
-   - un héros gelé au seuil par une riposte, en plein tour : ce que devient la suite de son tour.
+4. ✅ **Ce que B53 ne fixe pas** — tranché le 30/11 sur la [page des prérequis 4 et 5](https://claude.ai/artifact/9c2tL6tBf79F1rTbX7jE3a) : 5 % de critique pour les sept ennemis neufs (B129) ; leur XP et leur or tirés de leur prix (B130) ; le Corbeau, le vol de vie, et le Kobold, l'esquive (B131). Les valeurs sont au [catalogue des ennemis](catalogue_ennemis.md), §2.
+5. ✅ **Les questions de la riposte** (B71) — tranchées le même jour : un jet par coup (B132) ; tout coup du héros qui inflige des dégâts au porteur, ni le Poison ni le Feu (B133) ; elle s'ajoute à la charge posée en attaquant (B134) ; un porteur tué par le coup ne riposte pas, un coup esquivé jamais (B135) ; une icône propre aux traits, toujours en tête de la ligne des statuts, et « Riposte ! » quand elle part (B136, qui amende B103 pour les traits) ; un héros gelé en plein tour suit la règle du Gel (B137).
 
 **L'échelle des doses selon l'acte n'est plus un prérequis** : la riposte est la première réponse à la faiblesse des doses posées par coup (B71), et le reste se traite au cadrage de la difficulté (B64). La spec applique B53 et B71 telles quelles.
 
@@ -63,10 +57,10 @@ Celle de l'orchestration §3.1, sur la vague 3 : fusionnée, `v0.6.3` posé sur 
 1. **Les mécanismes du tier 1**, un par un :
    - **la demi-place** : la place comme donnée de l'ennemi, la composition qui n'est plus un entier, le plateau à six cartes au plus (B30), le Rat placé par sa largeur sur l'arc de la mise en scène (B104), la réserve au-delà du plafond (B19) ;
    - **poser un statut ou une charge** sur le héros, par les règles existantes, aux doses de B53 ;
-   - **la riposte** (B71) : un trait qui porte une chance et une liste d'effets, résolue sur le héros quand il attaque son porteur — une charge pour les slimes ; une contre-attaque en dégâts s'écrit dans la même liste, pour l'ennemi qui la portera. Les réponses du prérequis 5 en fixent le jet, le déclencheur et la lecture ;
+   - **la riposte** (B71) : un trait qui porte une chance et une liste d'effets, résolue sur le héros quand il attaque son porteur — une charge pour les slimes ; une contre-attaque en dégâts s'écrit dans la même liste, pour l'ennemi qui la portera. B132 à B137 en fixent le jet, le déclencheur, l'ajout, la mort, la lecture et le héros gelé ;
    - **le vol de vie** d'un ennemi ;
    - **le larcin** (B57) : l'or retiré, plafonné à ce que le héros a et perdu ; la languette de butin et le texte flottant ;
-   - **l'esquive et les traits** : l'esquive dans le calcul partagé (B4) et son icône (B55, B103), le trait comme effet permanent porté dès l'entrée en combat. **Le nom est à choisir** : `TraitSystem` désigne déjà le répartiteur des passifs du héros (`lib/game/systems/trait_system.dart`).
+   - **l'esquive et les traits** : l'esquive dans le calcul partagé (B4) et son icône, en tête de la ligne des statuts (B55, B103, B136), le trait comme effet permanent porté dès l'entrée en combat. **Le nom est à choisir** : `TraitSystem` désigne déjà le répartiteur des passifs du héros (`lib/game/systems/trait_system.dart`).
 2. **Le prix d'un effet** dans le budget d'un combat : +6 par ennemi qui en porte un (B58, qui se réexaminera avec la difficulté, B64) ; et le prix d'un ennemi qui compte sa place, pour le Rat (B54).
 3. **Les sept ennemis et le Gobelin** : leurs fichiers, leurs dossiers (`dart run tool/sync_assets.dart`), leur tier, leurs valeurs, leurs textes en français et en anglais.
 4. **Ce que le joueur lit** : les pastilles de statut (à la couleur de leur statut, la flèche violette de la Puissance, B31 ; deux au plus au tier 1, le « +1 » étant reporté, B56), la phrase d'une intention à plusieurs effets dans l'infobulle et dans la fiche, en français et en anglais ; l'esquive (B55) et le larcin (B57) à l'écran ; l'icône du larcin et sa couleur.
@@ -92,7 +86,7 @@ Lus dans le code, sans exécution : à revérifier.
 
 ## À arbitrer
 
-Les questions P ont leur réponse dans le cadrage, B53 à B58 et B72, et aux prérequis 4 et 5. Le reste — la demi-place dans la composition, l'esquive dans le calcul — est de classe T. Une question P neuve s'écrit et se signale, sans se trancher.
+Les questions P ont leur réponse dans le cadrage, B53 à B58, B72 et B129 à B137 (les prérequis 4 et 5). Le reste — la demi-place dans la composition, l'esquive dans le calcul — est de classe T. Une question P neuve s'écrit et se signale, sans se trancher.
 
 ## Ne pas absorber
 

@@ -22,7 +22,7 @@
 | 6 | **Vol de vie** | L'ennemi se soigne d'une part des dégâts qu'il inflige | Corbeau | ✅ statut et rune | **4** | B53 |
 | 7 | **Larcin** | L'ennemi vole de l'or au héros | Gobelin | — | **4** | B2, B49, B57 |
 | 8 | **Esquive** | Un jet par coup avant le calcul des dégâts ; un coup esquivé ne pose ni charge ni statut ; le Poison et le Feu déjà posés ne s'esquivent pas | Kobold ; plus tard le Cavalier de la mort | — | **4** | B4, B55 |
-| 9 | **Les traits** | Des effets permanents qu'un ennemi porte dès l'entrée en combat — l'esquive et la riposte en sont | Kobold, slimes élémentaires ; plus tard les boss et les affixes d'élite (P-14) | ~ les passifs | **4** | — |
+| 9 | **Les traits** | Des effets permanents qu'un ennemi porte dès l'entrée en combat — l'esquive et la riposte en sont. Un trait se lit par une icône propre, toujours en tête de la ligne des statuts, son pourcentage en vert (B136) | Kobold, slimes élémentaires ; plus tard les boss et les affixes d'élite (P-14) | ~ les passifs | **4** | — |
 | 10 | **Se renforcer** | Armure, Puissance, soin de soi | Golem, Gargouille, Orc ; Liche | ✅ | Armure et Puissance existent ; le soin de soi en **9**, avec la Liche | B68 |
 | 11 | **L'invocation** | Un effet qui fait entrer un ennemi du bestiaire, au prix de l'action du tour | Rat alpha, puis Nécromancien | — | **5** | B20, B23 à B27, consigne du cadrage §1.3, §2 |
 | 12 | **L'aura** | Un bonus qui dépend des alliés vivants ; le lien de meute en est un cas | Rat alpha et ses rats ; plus tard les soutiens | — | **5** | B22, B24, B29 |
@@ -33,7 +33,7 @@
 | 17 | **L'ouverture d'un tier** | Relever `maxTierAuthored` et fixer l'acte où le tier se débloque (aujourd'hui un tier tous les cinq actes) | tout le tier 4, puis le tier 5 | — | **8**, puis **9** | B59, B60, B69, P-15 |
 | 18 | **Les dégâts différés** | Une marque posée sur le héros, qui frappe plus tard | Cavalier de la mort | ~ le Feu, qui se résout au tour du héros | **9** | B59 |
 | 19 | **Le tier boss** | Une réserve de boss à part, hors de l'échelle 1 à 5, sans les multiplicateurs des boss d'aujourd'hui (×3 en PV et en dégâts) | boss | — | **10** | B47 |
-| 20 | **La riposte** | Un trait, comme l'esquive : quand le héros attaque son porteur, celui-ci a une chance de résoudre une liste d'effets sur lui — lui poser un statut ou une charge, ou contre-attaquer | slimes de givre, de braise et d'orage (50 %, 1 charge) ; la contre-attaque en dégâts avec son premier ennemi, à désigner | ~ les épines dues au lot Rempart en seraient le cas à 100 % | **4** | B71 |
+| 20 | **La riposte** | Un trait, comme l'esquive : quand le héros attaque son porteur, celui-ci a une chance de résoudre une liste d'effets sur lui — lui poser un statut ou une charge, ou contre-attaquer. Un jet par coup ; tout coup du héros qui inflige des dégâts, ni Poison ni Feu ; s'ajoute à ce que le porteur pose en attaquant ; un porteur tué par le coup ou un coup esquivé ne la déclenche pas ; un héros gelé en plein tour suit la règle du Gel (B132 à B135, B137) | slimes de givre, de braise et d'orage (50 %, 1 charge) ; la contre-attaque en dégâts avec son premier ennemi, à désigner | ~ les épines dues au lot Rempart en seraient le cas à 100 % | **4** | B71, B132 à B137 |
 
 Le code porte déjà deux coutures dormantes pour le #19 : un identifiant de boss sur le nœud de carte, toujours vide, et le préfixe `boss_`, qu'aucun fichier n'emploie et qui dispense des multiplicateurs.
 
