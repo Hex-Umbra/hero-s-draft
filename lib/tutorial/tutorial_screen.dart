@@ -111,7 +111,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
       case TutorialStepType.elements:
         return TutorialElementsWidget(engine: _engine);
       case TutorialStepType.enemies:
-        return TutorialEnemyIntentsWidget(engine: _engine);
+        return const TutorialEnemyIntentsWidget();
       case TutorialStepType.merge:
         return TutorialMergeWidget(engine: _engine);
       case TutorialStepType.xp:

@@ -4,9 +4,11 @@ import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/card_delta.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/signature_data.dart';
+import 'package:roguelike_card_game/models/data/signature_evolution_data.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/signature_instance.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
@@ -114,6 +116,32 @@ void main() {
     final inEnglish = sheet(state, en, combat: combat);
     expect(inEnglish.signatures[0].state, 'ready');
     expect(inEnglish.signatures[1].state, 'in 2 turns');
+  });
+
+  test('une signature dont une evolution baisse le cout ecrit le cout reduit', () {
+    final data = SignatureData(
+      id: 'smite',
+      heroClass: 'paladin',
+      nameFr: 'Châtiment',
+      nameEn: 'Smite',
+      cost: 2,
+      cooldown: 2,
+      type: CardType.attack,
+      effects: const [CardEffect(type: 'damage', value: 5)],
+      evolutions: const [
+        SignatureEvolutionData(
+          id: 'lighter',
+          tier: EvolutionTier.minor,
+          deltas: [ReduceCostDelta(valuePerLevel: 1)],
+        ),
+      ],
+    );
+    final view = sheet(
+      run(signatures: [SignatureInstance(data, evolutions: const ['lighter:1'])]),
+      fr,
+    );
+
+    expect(view.signatures.single.text, 'Châtiment · 1 Mana');
   });
 
   test('une section vide est absente', () {

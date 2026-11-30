@@ -78,7 +78,7 @@ class HeroSheetView {
             final turns = combat.signatureTurnsLeft(signature.data.id);
             return HeroSheetSignature(
               text: '${signature.data.getName(locale)} · '
-                  '${signature.data.cost} ${l10n.tooltipManaTitle}',
+                  '${signature.cost} ${l10n.tooltipManaTitle}',
               state: turns > 0
                   ? l10n.signatureRechargeIn(turns)
                   : l10n.signatureReady,

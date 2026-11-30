@@ -220,17 +220,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     HandFrame frame,
   ) {
     final index = handCards.indexOf(card);
-    final raised = frame.raised[index];
-    if (card == focusedCard) {
-      return (
-        position: Vector2(raised.x, raised.y - GameConstants.cardFocusLift),
-        angle: raised.angle,
-        scale: handCardScale * GameConstants.cardFocusScale,
-      );
-    }
-    final pose = handRaised
-        ? (card == hoveredCard ? frame.hovered! : raised)
-        : frame.resting[index];
+    final pose = card == focusedCard
+        ? frame.focused!
+        : handRaised
+            ? (card == hoveredCard ? frame.hovered! : frame.raised[index])
+            : frame.resting[index];
     return (
       position: Vector2(pose.x, pose.y),
       angle: pose.angle,
@@ -483,7 +477,13 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       highlightEnemy(enemyAt(pointer));
     }
     refreshHover();
-    refreshEntityHover();
+    if (hoveredCard != null) {
+      // Une carte levée couvre ce qu'elle couvre : aucun ennemi dessous.
+      _setHoveredEntity(null);
+      _refreshPipHover(null);
+    } else {
+      refreshEntityHover();
+    }
   }
 
   /// Oublie le dernier point de la souris : un glisser l'a emportée ailleurs,
@@ -557,7 +557,13 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     final pointer = _lastPointerPos;
     if (inspected != null) {
       setHoveredCard(null);
-      _setHoveredMedallion(pointer == null ? null : medallionAt(pointer));
+      // L'entité ouverte, dessinée au-dessus des médaillons, couvre ce qu'elle
+      // couvre : aucun médaillon n'y est désigné.
+      _setHoveredMedallion(
+        pointer == null || inspected!.zoneContains(pointer)
+            ? null
+            : medallionAt(pointer),
+      );
       return;
     }
     if (pointer == null) return;
@@ -656,7 +662,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     await images.loadAll(imagesToPreload);
     await _readSpriteMetrics();
 
-    // L'ordre où `GameScreen.build` pousse les états : course, deck, combat.
+    // Les états poussés avant la fin du chargement sont remis au système, qui
+    // les applique toujours dans le même ordre : course, deck, combat.
     final system = StateSyncSystem()
       ..nextState = _pendingState
       ..nextDeckState = _pendingDeckState
@@ -931,7 +938,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// L'appui sur les pastilles d'un ennemi (§5.9) : retenu — et le pointeur
   /// avec lui, que le `Listener` de `GameScreen` ne ferme pas la fiche au même
   /// appui — si aucune carte n'est focalisée ni aucune signature armée.
-  bool pressIntentPips(EnemyCard enemy, int pointerId) {
+  bool pressIntentPips(int pointerId) {
     if (focusedCard != null || _awaitingEnemyTarget) return false;
     _inspectionPointer = pointerId;
     return true;
@@ -1208,7 +1215,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       case SignatureTileState.available:
         onSignatureTap?.call(signatureId);
     }
-    // L'écran défocalise en réponse au rappel : la main se range après.
+    // Le rappel peut défocaliser la carte (l'armement d'une signature à cible
+    // unique) ; la main se range ensuite dans tous les cas.
     lowerHand();
   }
 

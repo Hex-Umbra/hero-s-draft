@@ -716,16 +716,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     if (_showPhaseBanner)
                       CombatPhaseBanner(text: _phaseBannerText ?? ''),
 
-                    // Tooltip Overlay. Jamais visible à la mort du héros : une
-                    // infobulle encore ouverte ne couvre pas l'écran de mort.
-                    CombatTooltipOverlay(
-                      visible: _showTooltip && !runState.isDead,
-                      title: _tooltipTitle,
-                      description: _tooltipDescription,
-                      borderColor: _getTooltipBorderColor(),
-                      anchor: _tooltipAnchor,
-                    ),
-
                     // Tiroir de debug, ancre au bord gauche et pose en dernier
                     // pour passer au-dessus des signatures et des panneaux.
                     // `kDebugMode` etant une constante de compilation, il
@@ -737,6 +727,17 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       const DebugDrawer(inCombat: true),
                   ],
                 ),
+              ),
+
+              // Hors de la SafeArea, comme l'ancre que Flame mesure sur
+              // l'écran entier. Jamais visible à la mort du héros : une
+              // infobulle encore ouverte ne couvre pas l'écran de mort.
+              CombatTooltipOverlay(
+                visible: _showTooltip && !runState.isDead,
+                title: _tooltipTitle,
+                description: _tooltipDescription,
+                borderColor: _getTooltipBorderColor(),
+                anchor: _tooltipAnchor,
               ),
 
               // Hors de la SafeArea, après elle : le cadre de la fiche ne

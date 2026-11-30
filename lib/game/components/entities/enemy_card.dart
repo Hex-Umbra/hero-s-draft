@@ -393,7 +393,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   void onTapDown(TapDownEvent event) {
     final onPips =
         pipAtScreen(absolutePositionOf(event.localPosition).toOffset()) != null;
-    if (onPips && game.pressIntentPips(this, event.pointerId)) {
+    if (onPips && game.pressIntentPips(event.pointerId)) {
       _pipPress = true;
       _longPress = false;
       return;

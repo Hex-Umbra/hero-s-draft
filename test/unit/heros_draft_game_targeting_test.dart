@@ -793,7 +793,7 @@ void main() {
       'relache sans appui long', () {
     game.handlePlayerTargeting(e2, 2);
 
-    expect(game.pressIntentPips(e1, 7), isTrue);
+    expect(game.pressIntentPips(7), isTrue);
     game.closeInspectionUnlessOn(7);
     expect(game.inspected, e2);
 
@@ -801,11 +801,11 @@ void main() {
     expect(game.inspected, e1);
 
     game.focusedCard = CardComponent(CardInstance(data: _strike));
-    expect(game.pressIntentPips(e1, 8), isFalse);
+    expect(game.pressIntentPips(8), isFalse);
   });
 
   test('l appui long sur les pastilles annonce l infobulle et n ouvre pas la fiche', () {
-    expect(game.pressIntentPips(e1, 7), isTrue);
+    expect(game.pressIntentPips(7), isTrue);
     game.longPressIntentPips(e1);
 
     expect(tooltips.last!.enemyId, 'e1');
@@ -944,6 +944,65 @@ void main() {
     game.pointerLeft();
     expect(details.last, isNull);
     expect(tooltips.last, isNull);
+  });
+
+  test('une carte survolee couvre l ennemi dessous : aucune entite n est survolee', () async {
+    final image = await createTestImage(width: 2, height: 2);
+    final mounted = _game(tierMarks: testTierMarks())
+      ..onGameResize(Vector2(1280, 800));
+    mounted.images.add(_slime.spritePath, image);
+    mounted.images.add(_slime.shadowPath, image);
+    mounted.images.add(testMarkPath(1), image);
+    // ignore: invalid_use_of_internal_member
+    await mounted.load();
+    // ignore: invalid_use_of_internal_member
+    mounted.mount();
+    final enemy = EnemyCard(
+      instance: _instance('e'),
+      metrics: testMetrics(),
+      markPath: testMarkPath(1),
+      markPixels: testMarkPixels(1),
+      onTapEnemy: (_, _) {},
+    );
+    await mounted.add(enemy);
+    mounted.enemyCards.add(enemy);
+    mounted.update(0);
+    await mounted.ready();
+    mounted.handCards.addAll([
+      for (var i = 0; i < 5; i++)
+        CardComponent(CardInstance(data: _strike))
+          ..game = mounted
+          ..isEnteringHand = false,
+    ]);
+    mounted.raiseHand();
+    final pose = mounted.handFrame().raised[1];
+    final pointer = Vector2(pose.x, pose.y);
+    // L'ennemi se pose de sorte que le centre de sa zone soit sous la carte.
+    enemy.place(Vector2.zero(), depth: 0);
+    final body = enemy.bodyCenter;
+    enemy.place(Vector2(pointer.x - body.x, pointer.y - body.y), depth: 0);
+    expect(enemy.zoneContains(pointer), isTrue);
+
+    mounted.hoverAt(pointer);
+
+    expect(mounted.hoveredCard, mounted.handCards[1]);
+    expect(mounted.hoveredEntity, isNull);
+  });
+
+  test('la fiche ouverte couvre un medaillon : aucun detail n est ouvert dessous', () {
+    giveSignatures();
+    game.refreshMedallions();
+    final centre = game.medallions.first.absoluteCenter;
+    game.inspect(e1);
+    // La fiche se pose de sorte que sa zone contienne le centre du médaillon.
+    e1.place(Vector2.zero(), depth: 0);
+    e1.place(centre - e1.bodyCenter, depth: 0);
+    e1.place(e1.restPosition + centre - e1.bodyCenter, depth: 0);
+    expect(e1.zoneContains(centre), isTrue);
+
+    game.hoverAt(centre);
+
+    expect(details, isEmpty);
   });
 
   test('sous une fiche ou au tour ennemi, la main reste au repos', () {

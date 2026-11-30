@@ -136,9 +136,7 @@ class HeroCard extends CombatEntity with TapCallbacks {
       currentPv: stats.currentPv,
       maxPv: stats.maxPv,
       armor: stats.armure,
-      veil: stats.maxPv > 0
-          ? (stats.armure / stats.maxPv).clamp(0.0, 1.0).toDouble()
-          : 0.0,
+      veil: armorVeil,
       text: l10n.heroHpBar(stats.currentPv, stats.maxPv),
     );
     _crest?.setStats(might: stats.effectiveMight, armor: stats.armure);

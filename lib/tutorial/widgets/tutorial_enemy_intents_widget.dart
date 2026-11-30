@@ -5,7 +5,6 @@ import '../../l10n/app_localizations.dart';
 import '../../models/data/card_data.dart';
 import '../../models/enemy_intent.dart';
 import '../../ui/widgets/hud/intent_pip_chip.dart';
-import '../tutorial_engine.dart';
 import 'tutorial_scene_painters.dart';
 
 /// Le libellé bilingue d'un palier d'attaque, dans l'ordre des paliers. Son
@@ -26,8 +25,7 @@ class _IntentTierLegend {
 /// `IntentPips` : les icônes, couleurs et bornes de chaque ligne ne sont
 /// jamais recopiées ici.
 class TutorialEnemyIntentsWidget extends StatelessWidget {
-  final TutorialEngine engine;
-  const TutorialEnemyIntentsWidget({super.key, required this.engine});
+  const TutorialEnemyIntentsWidget({super.key});
 
   static const List<_IntentTierLegend> _tiers = [
     _IntentTierLegend('Rapide', 'Quick'),
