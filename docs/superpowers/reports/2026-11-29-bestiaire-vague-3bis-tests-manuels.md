@@ -321,21 +321,21 @@
 - **Faire** : sur chaque plateforme, regarder à la Loupe : le contour cyan, l'ambre et son halo, le halo jaune, le voile de gel, au repos puis dans une fiche (×2 et ×1,61) et sous la réduction de six Orcs (T3).
 - **Attendu** : sur les deux plateformes, **le contour fait 2 px et suit la silhouette**, sans trou sur un trait d'un pixel, une diagonale ou une pointe ; **les halos, ambre et jaune, suivent la silhouette, jamais un rectangle** ; sous les pieds, l'ombre couvre l'anneau et les halos ; l'anneau garde 2 px dans la fiche agrandie comme sous la réduction ; aucune image ne clignote ni ne se décale.
 - **Ne doit pas changer** : la fluidité du combat (noter une saccade visible, les filtres se recréant à chaque image : coût non mesuré, compte rendu §4).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T35 — Plein écran 1080p (Chrome, F11) : net
 - **Atteindre la situation** : build web dans Chrome, F11, sur un écran 1920 × 1080, l'affichage de Windows à 100 % ; un combat de l'acte 1 à cinq ennemis.
 - **Faire** : regarder le décor, les créatures, les ornements, le HUD ; à la Loupe.
 - **Attendu** : la **forêt-arène** (une grande clairière de pins) ; les ennemis **nets, ×1** (pixels carrés), posés sur le sol, leur ombre dessous ; le héros net ; toutes les mesures des repères tiennent (pieds du centre en 530, du héros en 940) ; la main au repos sous les pieds du héros.
 - **Ne doit pas changer** : le décor couvre tout l'écran, sans bande noire.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T36 — La fenêtre maximisée de 1080p, 1920 × 1009 : ×1, net
 - **Atteindre la situation** : l'application Windows, qui s'ouvre maximisée sur un écran 1080p (barre des tâches visible) ; un combat à cinq ennemis, dont un Orc au centre.
 - **Faire** : regarder la netteté, les pieds sur le sol peint, la main, le haut de l'arc ; ouvrir la fiche de l'Orc du centre.
 - **Attendu** : **le plateau ×1, net**, le même qu'en plein écran, ses 71 px du bas en moins : **la carte du milieu de la main au repos passe devant les pieds du héros, d'environ 22 px** (main au repos à ×0,8, retouchée aux tests le 30/11 : la netteté l'emporte sur le recouvrement) ; le HUD et la main un peu plus petits (×0,934), le plateau non ; **les pieds tombent environ 36 px sous leur sol peint** (le décor rogné de 35,5 px en haut et en bas) — ils restent sur le sol libre de l'arène, ils ne flottent pas ; le haut des pastilles de l'ennemi du centre **sous le bas des icônes du haut** ; la fiche de l'Orc au centre : ×1,62.
 - **Ne doit pas changer** : la fenêtre s'ouvre maximisée, comme en `0.6.2` (B86).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T37 — 1440p, et 2880 × 1800 s'il est disponible : lissé
 - **Atteindre la situation** : un écran 2560 × 1440 (plein écran Chrome ou fenêtre maximisée), sinon Chrome, barre d'appareil, 2560 × 1440 ; si disponible, un écran 2880 × 1800 (rapport 2), dans Chrome puis en plein écran.
