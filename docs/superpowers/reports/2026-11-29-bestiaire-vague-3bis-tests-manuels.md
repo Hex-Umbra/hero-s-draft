@@ -237,21 +237,21 @@
 - **Faire** : (a) regarder le sceau ; (b) cliquer le sceau avec du mana restant ; (c) jouer une carte, puis recliquer ; (d) recliquer deux fois ; (e) pendant le tour ennemi et pendant l'animation d'une carte jouée, cliquer le sceau ; (f) dépenser tout le mana, attendre, puis cliquer une fois.
 - **Attendu** : (a) un sceau rouge à vingt-quatre pointes, « FIN DE / TOUR » sur deux lignes, « Tour N » au-dessus ; (b) **le premier clic montre l'avertissement** « Mana restant. Terminer le tour ? » **au-dessus du compteur**, centré sur le sceau, sans changer le sceau ; (c) **une carte payée retire l'avertissement** ; (d) premier clic, l'avertissement ; **second clic, la fin du tour** ; (e) **estompé et désaturé, sans appui** : le clic ne fait rien ; (f) 0,6 s après le dernier mana dépensé, « Plus de mana. Terminer le tour ? » paraît seul ; **un seul clic** finit alors le tour.
 - **Ne doit pas changer** : ce que fait la fin du tour (défausse de la main, phase ennemie) ; seul le disque prend le clic (T10).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T23 — L'orbe, la réserve de *Canalisation* et les avertissements
 - **Atteindre la situation** : une run avec **le Mage** et son passif **Canalisation** (sélection de classe) ; un combat.
 - **Faire** : (a) regarder l'orbe ; (b) jouer une carte, garder du mana ; (c) cliquer le sceau une fois ; (d) finir le tour ; (e) recommencer avec le mana au plafond de la réserve.
 - **Attendu** : (a) l'orbe : un disque bleu nuit cerné de bleu, « 3/3 » au centre, les cristaux dessous ; (b) **sous l'orbe, la légende** « +N au prochain tour » en cyan (« +N au prochain tour (plafond) » au plafond) ; (c) **au-dessus du compteur**, « N Mana en réserve. Terminer le tour ? » (bord cyan), ou « Réserve pleine : N Mana. Terminer le tour ? » ; (d) le tour suivant commence avec ce mana en plus, comme en `0.6.2`.
 - **Ne doit pas changer** : le calcul de la réserve et son plafond ; aucune légende sous l'orbe sans ce passif ; l'orbe ne prend aucun appui.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T24 — Les piles dans les coins, leurs comptes
 - **Atteindre la situation** : une RUN DEBUG neuve à l'acte 1, avec le deck de départ de cinq cartes, le premier combat.
 - **Faire** : lire les deux piles au premier tour ; jouer une carte ; finir le tour ; relire.
 - **Attendu** : en bas à gauche, **la pioche** (quatre dos décalés, le compte dessus, « Pioche » dessous) ; en bas à droite, **la défausse** (« Défausse ») ; au premier tour, **la pioche à 0 et la défausse à 0 sont justes** (les cinq cartes sont en main) ; une carte jouée : **défausse à 1** ; au tour suivant, la défausse remélangée, de nouveau 0 et 0.
 - **Ne doit pas changer** : les règles de pioche et de remélange ; les piles ne prennent aucun appui.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T25 — La pile au-dessus d'un ennemi et la marque de son tier
 - **Atteindre la situation** : un combat à l'acte 1 ; « + Squelette » et « + Orc Furieux » ; l'Orc à son tour de Puissance (finir un tour).
