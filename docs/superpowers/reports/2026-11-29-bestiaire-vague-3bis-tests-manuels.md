@@ -195,21 +195,21 @@
 - **Faire** : (a) survoler chaque médaillon à la souris, puis le quitter ; (b) cliquer un médaillon prêt **en tenant le clic environ une demi-seconde** avant de relâcher ; (c) au doigt (émulation tactile) : **appui long** sur un médaillon prêt, puis relâcher ; (d) au doigt, toucher bref.
 - **Attendu** : (a) la **tuile déployée** d'aujourd'hui s'ouvre **à côté du médaillon, vers l'extérieur** (à gauche du médaillon de gauche, à droite de celui de droite) : l'en-tête, la liste des effets, les puces d'évolution, la recharge ; elle se retire quand la souris quitte le médaillon ; (b) **à noter** : le clic tenu plus de 0,3 s compte comme un appui long — le détail s'ouvre, et la signature **ne se joue pas** au relâché ; (c) l'appui long **montre le détail sans jouer ni armer la signature** (A42) ; au relâché, le détail se retire ; aucun mana dépensé ; (d) le toucher bref joue (ou arme) la signature, au relâché.
 - **Ne doit pas changer** : le contenu de la tuile déployée (valeurs de combat, Puissance comprise) ; le détail ne passe jamais par-dessus l'écran de mort.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T17 — Un médaillon couvert n'ouvre pas son détail
 - **Atteindre la situation** : (a) un combat, main remontée de cinq cartes ; (b) un combat avec **le Mage**, sa fiche ouverte (toucher le héros) : agrandi ×2, il couvre en partie ses deux médaillons.
 - **Faire** : (a) main remontée, passer la souris sur la partie d'un médaillon **couverte par une carte**, puis sur sa partie découverte ; ranger la main et le survoler ; (b) fiche du Mage ouverte, survoler la partie d'un médaillon **couverte par sa silhouette agrandie**, puis la partie hors d'elle.
 - **Attendu** : (a) la main remontée **couvre en partie les médaillons** (diapositive 54) ; sous une carte, **la carte se survole, le médaillon n'ouvre pas son détail** ; sur sa partie découverte, le détail s'ouvre ; main au repos, le médaillon se survole et se touche ; (b) sous le Mage agrandi, **aucun détail** ; hors d'elle, le détail s'ouvre. Jamais deux choses désignées à la fois (une carte et un médaillon, une carte et un ennemi).
 - **Ne doit pas changer** : les médaillons **ne sautent pas** quand la fiche du héros s'ouvre (ils restent posés sur sa silhouette au repos).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11, la main au repos à ×0,8 comprise.
 
 ## T18 — Le coût évolué d'une signature, écrit pareil partout
 - **Atteindre la situation** : RUN DEBUG avec le Berserker ; sur la carte du monde, onglet Heros, « Évolutions de signature » : pour *Frappe Téméraire* (coût 2), prendre **« Sang-froid »** (−1 au coût) — s'il n'est pas proposé, « Gagner un niveau » jusqu'à ce qu'il le soit. (Variante : le Paladin, *Châtiment* et « Dévotion », de 1 à 0.) Puis un combat.
 - **Faire** : lire le coût dans le médaillon, dans son détail (survol), et dans la fiche du héros.
 - **Attendu** : **1** partout : le rond du médaillon, la tuile déployée, et la fiche du héros (« Frappe Téméraire · 1 Mana ») ; avec 1 mana, la signature est jouable (le rond reste bleu).
 - **Ne doit pas changer** : le mana réellement dépensé (1) ; les autres signatures, à leur coût écrit.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T19 — Les médaillons, l'orbe et le sceau restent nets au-dessus du voile
 - **Atteindre la situation** : un combat, une fiche d'ennemi ouverte, puis celle du héros.
