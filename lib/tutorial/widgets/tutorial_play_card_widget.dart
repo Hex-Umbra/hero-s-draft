@@ -7,6 +7,7 @@ import '../../models/data/card_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../ui/widgets/ui_card.dart';
 import '../tutorial_engine.dart';
+import 'tutorial_scene_painters.dart';
 
 /// Valeur imprimée sur la carte, à sa rareté, telle que l'applicateur la
 /// calcule — utilisée pour le texte flottant déclenché par le chemin
@@ -33,8 +34,9 @@ int _damageValue(CardInstance card) {
 /// Étape 08 — jouer des cartes et finir le tour.
 ///
 /// Le geste principal du jeu est le glisser-déposer d'une carte sur sa
-/// cible : un ennemi pour les cartes d'attaque, la carte Héros au centre du
-/// plateau pour les cartes qui visent le joueur. Le tap-puis-tap reste
+/// cible : un ennemi pour les cartes d'attaque, le Héros, dessiné en
+/// silhouette sur le sol de la scène, pour les cartes qui visent le joueur.
+/// Le tap-puis-tap reste
 /// disponible comme mode d'interaction alternatif. `TutorialEngine.endTurn`
 /// illustre la double confirmation du jeu réel quand du mana reste, puis
 /// remet l'armure à 0 et le mana au maximum pour le tour suivant.
@@ -189,8 +191,8 @@ class _TutorialPlayCardWidgetState extends State<TutorialPlayCardWidget> {
                   SnackBar(
                     content: Text(
                       isFrench
-                          ? 'Cette carte doit être jouée sur vous-même ! Touchez votre carte Héros.'
-                          : 'This card must be played on yourself! Tap your Hero card.',
+                          ? 'Cette carte doit être jouée sur vous-même ! Touchez votre Héros.'
+                          : 'This card must be played on yourself! Tap your Hero.',
                     ),
                     duration: const Duration(seconds: 2),
                   ),
@@ -321,8 +323,9 @@ class _TutorialPlayCardWidgetState extends State<TutorialPlayCardWidget> {
     );
   }
 
-  /// La cible « Héros » : plus une barre de PV/Mana, mais une carte visuelle
-  /// explicitement libellée, au centre du plateau sous l'ennemi.
+  /// La cible « Héros » : sa silhouette sur le sol de la scène, cernée de cyan
+  /// quand une carte qui le vise est choisie, avec ses PV, son Armure et son
+  /// Mana à côté.
   Widget _buildHeroZone(double scale, bool isFrench) {
     final heroStats = widget.engine.mockState.heroStats;
     final isArmorCardSelected =
@@ -338,8 +341,8 @@ class _TutorialPlayCardWidgetState extends State<TutorialPlayCardWidget> {
               SnackBar(
                 content: Text(
                   isFrench
-                      ? 'Glissez ou touchez la carte Héros au centre !'
-                      : 'Drag or tap the Hero card in the centre!',
+                      ? 'Glissez la carte sur votre Héros, ou touchez-le !'
+                      : 'Drag the card onto your Hero, or tap your Hero!',
                 ),
                 duration: const Duration(seconds: 1),
               ),
@@ -392,118 +395,131 @@ class _TutorialPlayCardWidgetState extends State<TutorialPlayCardWidget> {
           cursor: _selectedCard != null
               ? SystemMouseCursors.precise
               : SystemMouseCursors.basic,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: EdgeInsets.symmetric(
-              horizontal: 16 * scale,
-              vertical: 8 * scale,
-            ),
+          child: Container(
             margin: EdgeInsets.symmetric(vertical: 4 * scale),
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: const Color(0xFF1E293B).withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(12 * scale),
-              border: Border.all(
-                color: isArmorCardSelected
-                    ? Colors.cyanAccent.withValues(alpha: 0.5)
-                    : Colors.amber.withValues(alpha: 0.25),
-                width: 1.5 * scale,
-              ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  isFrench ? 'HÉROS' : 'HERO',
-                  style: TextStyle(
-                    color: Colors.amber,
-                    fontSize: 10 * scale,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                SizedBox(height: 4 * scale),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: CustomPaint(
+              painter: const SceneBackdropPainter(horizon: 0.55),
+              child: LayoutBuilder(
+                builder: (context, box) => Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // HP
-                    Row(
-                      children: [
-                        Icon(Icons.favorite, color: Colors.red, size: 14 * scale),
-                        SizedBox(width: 6 * scale),
-                        Text(
-                          'HP: ${heroStats.currentPv}/${heroStats.maxPv}',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10 * scale,
-                            fontWeight: FontWeight.bold,
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 3 * scale),
+                      child: SizedBox(
+                        width: box.maxHeight * 0.5,
+                        height: box.maxHeight - 6 * scale,
+                        child: CustomPaint(
+                          painter: SilhouettePainter(
+                            pathOf: heroSilhouettePath,
+                            color: heroSilhouetteColor,
+                            outline: isArmorCardSelected
+                                ? Colors.cyanAccent
+                                : null,
                           ),
                         ),
-                        if (heroStats.armure > 0) ...[
-                          SizedBox(width: 8 * scale),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 4 * scale,
-                              vertical: 2 * scale,
+                      ),
+                    ),
+                    SizedBox(width: 14 * scale),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // HP
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.favorite,
+                              color: Colors.red,
+                              size: 14 * scale,
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.blueAccent,
-                              borderRadius: BorderRadius.circular(4 * scale),
+                            SizedBox(width: 6 * scale),
+                            Text(
+                              'HP: ${heroStats.currentPv}/${heroStats.maxPv}',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10 * scale,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.shield,
-                                  color: Colors.white,
-                                  size: 10 * scale,
+                            if (heroStats.armure > 0) ...[
+                              SizedBox(width: 8 * scale),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 4 * scale,
+                                  vertical: 2 * scale,
                                 ),
-                                SizedBox(width: 2 * scale),
-                                Text(
-                                  '${heroStats.armure}',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10 * scale,
-                                    fontWeight: FontWeight.bold,
+                                decoration: BoxDecoration(
+                                  color: Colors.blueAccent,
+                                  borderRadius: BorderRadius.circular(
+                                    4 * scale,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    // Mana
-                    Row(
-                      children: [
-                        Text(
-                          isFrench ? 'MANA : ' : 'MANA: ',
-                          style: TextStyle(
-                            color: Colors.cyanAccent,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 10 * scale,
-                          ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.shield,
+                                      color: Colors.white,
+                                      size: 10 * scale,
+                                    ),
+                                    SizedBox(width: 2 * scale),
+                                    Text(
+                                      '${heroStats.armure}',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10 * scale,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
+                        SizedBox(height: 4 * scale),
+                        // Mana
                         Row(
-                          children: List.generate(heroStats.maxMana, (index) {
-                            final active = index < heroStats.currentMana;
-                            return Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 1.0 * scale,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              isFrench ? 'MANA : ' : 'MANA: ',
+                              style: TextStyle(
+                                color: Colors.cyanAccent,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 10 * scale,
                               ),
-                              child: Icon(
-                                Icons.diamond_rounded,
-                                color: active
-                                    ? Colors.cyanAccent
-                                    : Colors.cyan.withValues(alpha: 0.15),
-                                size: 13 * scale,
-                              ),
-                            );
-                          }),
+                            ),
+                            Row(
+                              children: List.generate(heroStats.maxMana, (
+                                index,
+                              ) {
+                                final active = index < heroStats.currentMana;
+                                return Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 1.0 * scale,
+                                  ),
+                                  child: Icon(
+                                    Icons.diamond_rounded,
+                                    color: active
+                                        ? Colors.cyanAccent
+                                        : Colors.cyan.withValues(alpha: 0.15),
+                                    size: 13 * scale,
+                                  ),
+                                );
+                              }),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -536,8 +552,8 @@ class _TutorialPlayCardWidgetState extends State<TutorialPlayCardWidget> {
         .data
         .getName(locale);
     return isFrench
-        ? "Étape 2 : glissez ou touchez '$armorName' sur votre carte Héros."
-        : "Step 2: drag or tap '$armorName' onto your Hero card.";
+        ? "Étape 2 : glissez ou touchez '$armorName' sur votre Héros."
+        : "Step 2: drag or tap '$armorName' onto your Hero.";
   }
 
   Widget _buildHandZone(
@@ -757,7 +773,7 @@ class _TutorialPlayCardWidgetState extends State<TutorialPlayCardWidget> {
                   if (enemy != null)
                     Expanded(flex: 4, child: _buildEnemyZone(scale, isFrench)),
 
-                  // Mid Part: Hero card
+                  // Mid Part: the Hero, a silhouette on the scene floor
                   Expanded(flex: 2, child: _buildHeroZone(scale, isFrench)),
 
                   // Bottom Part: Hand

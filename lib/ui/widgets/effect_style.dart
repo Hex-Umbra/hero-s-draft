@@ -113,11 +113,3 @@ class EvolutionIcon extends StatelessWidget {
     color: effectColors[entry?.color] ?? Colors.grey,
   );
 }
-
-/// Comme [effectVisualsOf], mais `null` pour une sorte absente de [table] :
-/// ce que lit le panneau des statuts pour garder son icône d'aujourd'hui.
-({IconData icon, Color color})? effectVisualsOrNull(
-  EffectIconTable table,
-  String kind,
-) =>
-    table.entryOf(kind) == null ? null : effectVisualsOf(table, kind);

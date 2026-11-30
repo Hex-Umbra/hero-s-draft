@@ -1,204 +1,112 @@
-import 'package:flutter/material.dart';
-import '../tutorial_engine.dart';
+import 'dart:math';
 
-class TutorialCombatOverviewWidget extends StatefulWidget {
+import 'package:flutter/material.dart';
+
+import '../../game/systems/hand_geometry.dart';
+import '../../game/systems/hud_layout.dart';
+import '../tutorial_engine.dart';
+import 'tutorial_scene_painters.dart';
+
+/// Étape 5 — la vue d'ensemble du combat : un schéma de la scène (spec P-05
+/// vague 3 bis, §8, B123). L'arc des ennemis, le héros et ses médaillons, la
+/// demi-main au bas, l'orbe à gauche, le sceau à droite, les piles et les
+/// icônes du haut, aux places de [HudLayout] sur un écran de 1920 × 1080,
+/// réduites au cadre de l'illustration.
+class TutorialCombatOverviewWidget extends StatelessWidget {
   final TutorialEngine engine;
   const TutorialCombatOverviewWidget({super.key, required this.engine});
 
-  @override
-  State<TutorialCombatOverviewWidget> createState() =>
-      _TutorialCombatOverviewWidgetState();
-}
-
-class _TutorialCombatOverviewWidgetState
-    extends State<TutorialCombatOverviewWidget> {
-  bool _showEnemyLabel = false;
-  bool _showHeroLabel = false;
-  bool _showHandLabel = false;
-
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) setState(() => _showEnemyLabel = true);
-    });
-    Future.delayed(const Duration(milliseconds: 1500), () {
-      if (mounted) setState(() => _showHeroLabel = true);
-    });
-    Future.delayed(const Duration(milliseconds: 2500), () {
-      if (mounted) setState(() => _showHandLabel = true);
-    });
-  }
+  /// L'écran de référence que le schéma réduit.
+  static const Size reference = Size(1920, 1080);
 
   @override
   Widget build(BuildContext context) {
     final isFrench = Localizations.localeOf(context).languageCode == 'fr';
-    final heroStats = widget.engine.mockState.heroStats;
+    final heroStats = engine.mockState.heroStats;
 
     return Center(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final double scaleHeight = constraints.maxHeight / 350.0;
-          final double scaleWidth = constraints.maxWidth / 500.0;
-          final double scale = (scaleHeight < scaleWidth ? scaleHeight : scaleWidth).clamp(0.65, 1.4);
+          final f = min(
+            constraints.maxWidth / reference.width,
+            constraints.maxHeight / reference.height,
+          );
+          final hud = HudLayout.of(reference);
 
-          final width = constraints.maxWidth;
-          final height = constraints.maxHeight;
-          final double colWidth = (width - 24 * scale) * 3.0 / 11.0;
+          Widget label(String text, Offset at, {Color color = Colors.white}) {
+            return Positioned(
+              left: at.dx * f,
+              top: at.dy * f,
+              child: FractionalTranslation(
+                translation: const Offset(-0.5, -0.5),
+                child: Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: max(9.0, 30 * f),
+                    fontWeight: FontWeight.bold,
+                    shadows: const [Shadow(color: Colors.black, blurRadius: 3)],
+                  ),
+                ),
+              ),
+            );
+          }
 
           return SizedBox(
-            width: width,
-            height: height,
+            width: reference.width * f,
+            height: reference.height * f,
             child: Stack(
               children: [
-                // Subtly simulated dungeon grid background
                 Positioned.fill(
-                  child: CustomPaint(painter: DungeonBackgroundPainter()),
-                ),
-
-                // Act & Level header indicator
-                Positioned(
-                  top: 8 * scale,
-                  left: 12 * scale,
-                  child: Text(
-                    isFrench ? 'Acte 1 - Niveau : 1' : 'Act 1 - Level: 1',
-                    style: TextStyle(
-                      color: Colors.amber,
-                      fontSize: 12 * scale,
-                      fontWeight: FontWeight.bold,
+                  child: CustomPaint(
+                    painter: _OverviewScenePainter(
+                      heroHpRatio: heroStats.maxPv == 0
+                          ? 1
+                          : heroStats.currentPv / heroStats.maxPv,
                     ),
                   ),
                 ),
-
-                // Boutons Mon Deck & Pause (Haut Droit), comme CombatTopBar
-                Positioned(
-                  top: 6 * scale,
-                  right: 8 * scale,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.style, color: Colors.amber, size: 16 * scale),
-                      SizedBox(width: 8 * scale),
-                      Icon(
-                        Icons.pause_circle_outline,
-                        color: Colors.white,
-                        size: 16 * scale,
-                      ),
-                    ],
-                  ),
+                label(
+                  'Mana',
+                  hud.orbCenter - Offset(0, hud.orbRadius + 34),
+                  color: Colors.cyanAccent,
                 ),
-
-                // Main Layout Grid
-                Padding(
-                  padding: EdgeInsets.only(
-                    left: 12 * scale,
-                    right: 12 * scale,
-                    top: 30 * scale,
-                    bottom: 8 * scale,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Left Column: Player effects & Draw pile
-                      Expanded(flex: 3, child: _buildLeftPanel(isFrench, scale)),
-
-                      // Center Column: Enemy Card (top), Hero Card (bottom), Hand & Mana (lowest)
-                      Expanded(
-                        flex: 5,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            // Enemy Zone Card
-                            _buildEnemyCard(isFrench, scale),
-
-                            // Hero Zone Card
-                            _buildHeroCard(isFrench, scale),
-
-                            // Player Hand, Mana, and HP bar
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _buildFannedHand(scale),
-                                SizedBox(height: 2 * scale),
-                                _buildManaCrystals(scale),
-                                SizedBox(height: 2 * scale),
-                                _buildHealthBar(
-                                  isFrench,
-                                  scale,
-                                  heroStats.currentPv,
-                                  heroStats.maxPv,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Right Column: End Turn, Tour count, Enemy Intentions & Discard pile
-                      Expanded(flex: 3, child: _buildRightPanel(isFrench, scale)),
-                    ],
-                  ),
+                label(
+                  'Signatures',
+                  const Offset(960, 880),
                 ),
-
-                // Floating Annotation Labels
-                // Label 1: Enemy zone (Top Left, aligned to left panel)
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOut,
-                  top: _showEnemyLabel ? 100 * scale : 90 * scale,
-                  left: 12 * scale,
-                  width: colWidth,
-                  child: AnimatedOpacity(
-                    opacity: _showEnemyLabel ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 300),
-                    child: _buildAnnotationBubble(
-                      text: isFrench
-                          ? '1. L\'Ennemi est en haut. Ses intentions et actions sont détaillées à droite.'
-                          : '1. The Enemy is at the top. Their actions and intent are detailed on the right.',
-                      color: Colors.redAccent,
-                      scale: scale,
-                    ),
-                  ),
+                label(
+                  isFrench ? 'Fin de Tour' : 'End Turn',
+                  hud.turnCounterCenter - const Offset(0, 46),
                 ),
-
-                // Label 2: Hero card, Hand, and HP (Lower Left, aligned to left panel)
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOut,
-                  top: _showHeroLabel ? 175 * scale : 165 * scale,
-                  left: 12 * scale,
-                  width: colWidth,
-                  child: AnimatedOpacity(
-                    opacity: _showHeroLabel ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 300),
-                    child: _buildAnnotationBubble(
-                      text: isFrench
-                          ? '2. Votre Héros est en bas. Vos cartes, cristaux de Mana et PV sont juste en dessous.'
-                          : '2. Your Hero is below. Your cards, Mana crystals, and HP bar are directly under.',
-                      color: Colors.blueAccent,
-                      scale: scale,
-                    ),
-                  ),
+                label(
+                  isFrench ? 'Tour 1' : 'Turn 1',
+                  hud.turnCounterCenter,
+                  color: Colors.grey.shade400,
                 ),
-
-                // Label 3: Side Panels (Lower Right, aligned to right panel)
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOut,
-                  top: _showHandLabel ? 180 * scale : 170 * scale,
-                  right: 12 * scale,
-                  width: colWidth,
-                  child: AnimatedOpacity(
-                    opacity: _showHandLabel ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 300),
-                    child: _buildAnnotationBubble(
-                      text: isFrench
-                          ? '3. Les côtés gèrent les effets (gauche), la pioche/défausse et le bouton Fin de Tour (droite).'
-                          : '3. Side columns manage status effects (left), piles, and the End Turn button (right).',
-                      color: Colors.amber,
-                      scale: scale,
-                    ),
-                  ),
+                label(
+                  isFrench ? 'Votre main, rangée' : 'Your hand, tucked away',
+                  const Offset(960, 985),
+                ),
+                label(
+                  isFrench ? 'Votre Héros' : 'Your Hero',
+                  const Offset(1330, 700),
+                  color: Colors.amber,
+                ),
+                label(
+                  isFrench ? 'Pioche' : 'Draw',
+                  hud.drawPileCenter - const Offset(0, 54),
+                ),
+                label(
+                  isFrench ? 'Défausse' : 'Discard',
+                  hud.discardPileCenter - const Offset(0, 54),
+                ),
+                label(
+                  isFrench
+                      ? 'Les ennemis en arc, chacun avec son intention, sa marque, sa barre et ses statuts'
+                      : 'The enemies in an arc, each with its intent, mark, bar and statuses',
+                  Offset(reference.width / 2, 56),
                 ),
               ],
             ),
@@ -207,464 +115,180 @@ class _TutorialCombatOverviewWidgetState
       ),
     );
   }
-
-  Widget _buildLeftPanel(bool isFrench, double scale) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // EFFETS DU JOUEUR card
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 10 * scale, vertical: 8 * scale),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(6 * scale),
-            border: Border.all(color: Colors.cyan.withValues(alpha: 0.3), width: 1),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                isFrench ? '🔵 EFFETS DU JOUEUR' : '🔵 PLAYER EFFECTS',
-                style: TextStyle(
-                  color: Colors.cyanAccent,
-                  fontSize: 9.5 * scale,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 5 * scale),
-              Text(
-                isFrench ? 'Aucun effet actif' : 'No active effects',
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 8.5 * scale),
-              ),
-            ],
-          ),
-        ),
-        const Spacer(),
-        // Pioche Button
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 10 * scale, vertical: 6 * scale),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E293B),
-            borderRadius: BorderRadius.circular(4 * scale),
-            border: Border.all(color: Colors.white24, width: 0.8 * scale),
-          ),
-          child: Text(
-            isFrench ? 'Pioche: 2' : 'Draw: 2',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 9.5 * scale,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildRightPanel(bool isFrench, double scale) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        // Sur le vrai écran de combat, le bouton Fin de Tour et le compteur
-        // de tour sont ancrés au centre vertical du bord droit
-        // (TurnControlPanel, `top: screenHeight / 2 - 25`), pas en haut :
-        // les deux Spacer() qui encadrent ce bloc reproduisent ce centrage.
-        const Spacer(),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 6 * scale),
-              decoration: BoxDecoration(
-                color: const Color(0xFF3B82F6),
-                borderRadius: BorderRadius.circular(10 * scale),
-                boxShadow: [
-                  BoxShadow(color: Colors.blue.withValues(alpha: 0.3), blurRadius: 3 * scale),
-                ],
-              ),
-              child: Text(
-                isFrench ? '✓ Fin de Tour' : '✓ End Turn',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 10.5 * scale,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            SizedBox(height: 4 * scale),
-            Text(
-              isFrench ? 'Tour 1' : 'Turn 1',
-              style: TextStyle(
-                color: Colors.grey.shade500,
-                fontSize: 9.5 * scale,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        const Spacer(),
-        // INTENTIONS ENNEMIES card
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 10 * scale, vertical: 6 * scale),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(6 * scale),
-            border: Border.all(color: Colors.amber.withValues(alpha: 0.3), width: 1),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                isFrench ? '👁 INTENTIONS ENNEMIES' : '👁 ENEMY INTENTIONS',
-                style: TextStyle(
-                  color: Colors.amber,
-                  fontSize: 9.5 * scale,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 4 * scale),
-              // Niveau, nom, pastille : les trois colonnes du vrai panneau, lues
-              // depuis la gauche. La `Row` prend toute la largeur : la colonne
-              // qui la porte aligne ses enfants à droite.
-              Row(
-                children: [
-                  Text(
-                    isFrench ? 'Niv. 1' : 'Lvl. 1',
-                    style: TextStyle(color: Colors.white38, fontSize: 8.5 * scale),
-                  ),
-                  SizedBox(width: 6 * scale),
-                  Flexible(
-                    child: Text(
-                      isFrench ? 'Gobelin' : 'Goblin',
-                      style: TextStyle(color: Colors.white70, fontSize: 8.5 * scale),
-                    ),
-                  ),
-                  SizedBox(width: 6 * scale),
-                  Icon(Icons.flash_on, color: Colors.amber, size: 10 * scale),
-                  Text(
-                    '5',
-                    style: TextStyle(
-                      color: Colors.amber,
-                      fontSize: 8.5 * scale,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        SizedBox(height: 12 * scale),
-        // Défausse Button
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 10 * scale, vertical: 6 * scale),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E293B),
-            borderRadius: BorderRadius.circular(4 * scale),
-            border: Border.all(color: Colors.white24, width: 0.8 * scale),
-          ),
-          child: Text(
-            isFrench ? 'Défausse: 0' : 'Discard: 0',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 9.5 * scale,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildEnemyCard(bool isFrench, double scale) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // La barre de PV au-dessus de la carte : large comme elle, les PV
-        // écrits dedans, ombrés de noir comme sur la vraie barre.
-        Container(
-          width: 54 * scale,
-          height: 13 * scale,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Colors.redAccent,
-            borderRadius: BorderRadius.circular(3 * scale),
-          ),
-          child: Text(
-            '28/28',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 9 * scale,
-              fontWeight: FontWeight.bold,
-              shadows: [
-                Shadow(
-                  color: Colors.black,
-                  blurRadius: 2 * scale,
-                  offset: Offset(scale, scale),
-                ),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: 4 * scale),
-        // Card Body
-        Container(
-          width: 54 * scale,
-          height: 76 * scale,
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E293B),
-            borderRadius: BorderRadius.circular(5 * scale),
-            border: Border.all(
-              color: Colors.greenAccent.withValues(alpha: 0.4),
-              width: 1.2 * scale,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.pest_control,
-                color: Colors.greenAccent,
-                size: 22 * scale,
-              ),
-              SizedBox(height: 2 * scale),
-              Text(
-                isFrench ? 'Gobelin' : 'Goblin',
-                style: TextStyle(
-                  color: Colors.greenAccent.shade100,
-                  fontSize: 9 * scale,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildHeroCard(bool isFrench, double scale) {
-    return Container(
-      width: 54 * scale,
-      height: 76 * scale,
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
-        borderRadius: BorderRadius.circular(5 * scale),
-        border: Border.all(color: Colors.amber.withValues(alpha: 0.4), width: 1.2 * scale),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.shield, color: Colors.amber, size: 22 * scale),
-          SizedBox(height: 2 * scale),
-          Text(
-            isFrench ? 'Héros' : 'Hero',
-            style: TextStyle(
-              color: Colors.amber,
-              fontSize: 9 * scale,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFannedHand(double scale) {
-    final List<String> cardNames = [
-      'Frappe',
-      'Rage',
-      'Téméraire',
-      'Feu',
-      'Frappe',
-    ];
-    final List<Color> cardColors = [
-      Colors.redAccent,
-      Colors.orangeAccent,
-      Colors.redAccent,
-      Colors.blueAccent,
-      Colors.redAccent,
-    ];
-
-    return SizedBox(
-      height: 48 * scale,
-      width: 160 * scale,
-      child: Stack(
-        alignment: Alignment.center,
-        children: List.generate(5, (index) {
-          final double rotation = (index - 2) * 0.08;
-          final double translationX = (index - 2) * 16.0 * scale;
-          final double translationY = (index - 2).abs() * 2.0 * scale;
-
-          return Transform.translate(
-            offset: Offset(translationX, translationY),
-            child: Transform.rotate(
-              angle: rotation,
-              child: Container(
-                width: 28 * scale,
-                height: 40 * scale,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A40),
-                  borderRadius: BorderRadius.circular(3 * scale),
-                  border: Border.all(
-                    color: cardColors[index].withValues(alpha: 0.6),
-                    width: 0.8 * scale,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      blurRadius: 1.5 * scale,
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    cardNames[index],
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 6.5 * scale,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildManaCrystals(double scale) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(3, (index) {
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 2.0 * scale),
-          child: Icon(Icons.diamond, color: Colors.cyanAccent, size: 14 * scale),
-        );
-      }),
-    );
-  }
-
-  Widget _buildHealthBar(
-    bool isFrench,
-    double scale,
-    int currentPv,
-    int maxPv,
-  ) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.flash_on, color: Colors.redAccent, size: 10 * scale),
-        Text(
-          '0',
-          style: TextStyle(
-            color: Colors.redAccent,
-            fontSize: 10 * scale,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        SizedBox(width: 4 * scale),
-        Icon(Icons.shield, color: Colors.blueAccent, size: 10 * scale),
-        Text(
-          '0',
-          style: TextStyle(
-            color: Colors.blueAccent,
-            fontSize: 10 * scale,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        SizedBox(width: 6 * scale),
-        Container(
-          width: 110 * scale,
-          height: 12 * scale,
-          decoration: BoxDecoration(
-            color: Colors.grey.shade800,
-            borderRadius: BorderRadius.circular(4 * scale),
-            border: Border.all(
-              color: Colors.greenAccent.withValues(alpha: 0.2),
-              width: 0.8 * scale,
-            ),
-          ),
-          child: Stack(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10B981),
-                  borderRadius: BorderRadius.circular(4 * scale),
-                ),
-              ),
-              Center(
-                child: Text(
-                  isFrench ? '$currentPv / $maxPv PV' : '$currentPv / $maxPv HP',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 9 * scale,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAnnotationBubble({required String text, required Color color, required double scale}) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10 * scale, vertical: 6 * scale),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0F172A).withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(6 * scale),
-        border: Border.all(color: color, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 3 * scale,
-            offset: Offset(0, 1.5 * scale),
-          ),
-        ],
-      ),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: (12 * scale).clamp(9.0, 14.0),
-          height: 1.25,
-        ),
-      ),
-    );
-  }
 }
 
-class DungeonBackgroundPainter extends CustomPainter {
+/// Le dessin du schéma, en px réf (1920 × 1080) : la toile est mise à
+/// l'échelle une fois, avant tout trait.
+class _OverviewScenePainter extends CustomPainter {
+  final double heroHpRatio;
+
+  const _OverviewScenePainter({required this.heroHpRatio});
+
+  static const Size _ref = TutorialCombatOverviewWidget.reference;
+
+  /// Les pieds des cinq ennemis : à l'abscisse de la place, sur l'ellipse
+  /// haute de l'arc (centre et demi-axes de `arc_layout.dart`).
+  static const List<double> _enemyOffsets = [-600, -300, 0, 300, 600];
+  static const double _enemyWidth = 150;
+  static const double _enemyHeight = 250;
+
+  static Offset _feetOf(double dx) {
+    const rx = 760.0;
+    const ry = 300.0;
+    final depth = sqrt(1 - (dx / rx) * (dx / rx));
+    return Offset(960 + dx, 830 - ry * depth);
+  }
+
+  Paint _fill(Color color) => Paint()..color = color;
+
+  Paint _stroke(Color color, double width) => Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width;
+
   @override
   void paint(Canvas canvas, Size size) {
-    // Fill background with subtle dark color
-    final bgPaint = Paint()..color = const Color(0xFF0B0F19);
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
+    canvas.scale(size.width / _ref.width);
+    const SceneBackdropPainter(horizon: 0.5).paint(canvas, _ref);
+    final hud = HudLayout.of(_ref);
 
-    // Draw grid lines
-    final gridPaint = Paint()
-      ..color = const Color(0xFF1E293B).withValues(alpha: 0.15)
-      ..strokeWidth = 1.0;
-
-    const double step = 30.0;
-    for (double i = 0; i < size.width; i += step) {
-      canvas.drawLine(Offset(i, 0), Offset(i, size.height), gridPaint);
+    for (final dx in _enemyOffsets) {
+      _paintEnemy(canvas, _feetOf(dx));
     }
-    for (double i = 0; i < size.height; i += step) {
-      canvas.drawLine(Offset(0, i), Offset(size.width, i), gridPaint);
+    _paintHero(canvas);
+    _paintHand(canvas);
+    _paintHud(canvas, hud);
+  }
+
+  /// Une silhouette d'ennemi et sa pile : la pastille d'intention, la marque
+  /// du tier, la barre de PV.
+  void _paintEnemy(Canvas canvas, Offset feet) {
+    final box = Rect.fromLTWH(
+      feet.dx - _enemyWidth / 2,
+      feet.dy - _enemyHeight,
+      _enemyWidth,
+      _enemyHeight,
+    );
+    canvas.drawPath(creatureSilhouettePath(box), _fill(enemySilhouetteColor));
+
+    final pip = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: Offset(feet.dx, box.top - 62),
+        width: 90,
+        height: 30,
+      ),
+      const Radius.circular(10),
+    );
+    canvas.drawRRect(pip, _stroke(const Color(0xFFFF7675), 3));
+    final mark = Offset(feet.dx, box.top - 38);
+    canvas.drawPath(
+      Path()
+        ..addPolygon([
+          mark + const Offset(0, -8),
+          mark + const Offset(8, 0),
+          mark + const Offset(0, 8),
+          mark + const Offset(-8, 0),
+        ], true),
+      _fill(Colors.amber),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(feet.dx - 80, box.top - 24, 160, 16),
+        const Radius.circular(4),
+      ),
+      _fill(const Color(0xFFD64541)),
+    );
+  }
+
+  void _paintHero(Canvas canvas) {
+    const feet = Offset(960, 950);
+    const width = 170.0;
+    const height = 330.0;
+    final box = Rect.fromLTWH(feet.dx - width / 2, feet.dy - height, width, height);
+    canvas.drawPath(heroSilhouettePath(box), _fill(heroSilhouetteColor));
+
+    const barWidth = 240.0;
+    final bar = Rect.fromLTWH(feet.dx - barWidth / 2, box.top - 30, barWidth, 18);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(bar, const Radius.circular(4)),
+      _fill(Colors.black54),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(bar.left, bar.top, barWidth * heroHpRatio.clamp(0.0, 1.0), 18),
+        const Radius.circular(4),
+      ),
+      _fill(const Color(0xFF4CAF50)),
+    );
+
+    for (final side in [-1.0, 1.0]) {
+      final center = Offset(feet.dx + side * 175, 800);
+      canvas.drawCircle(center, 38, _fill(const Color(0xFF0C1028)));
+      canvas.drawCircle(center, 38, _stroke(const Color(0xFF2196F3), 5));
     }
   }
 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
+  /// La demi-main au bas : cinq cartes de la taille du repos, dont le bas
+  /// sort de l'écran.
+  void _paintHand(Canvas canvas) {
+    const cardWidth = handCardWidth * restingHandScale;
+    const cardHeight = handCardHeight * restingHandScale;
+    for (var i = 0; i < 5; i++) {
+      final slot = i - 2;
+      canvas.save();
+      canvas.translate(960 + slot * 76, 1062 + slot.abs() * 5);
+      canvas.rotate(slot * 0.06);
+      final card = RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: cardWidth,
+          height: cardHeight,
+        ),
+        const Radius.circular(6),
+      );
+      canvas.drawRRect(card, _fill(const Color(0xFF6E3C46)));
+      canvas.drawRRect(card, _stroke(const Color(0xFFB08A6A), 2));
+      canvas.restore();
+    }
+  }
 
+  void _paintHud(Canvas canvas, HudLayout hud) {
+    canvas.drawCircle(hud.orbCenter, hud.orbRadius, _fill(const Color(0xFF0C1028)));
+    canvas.drawCircle(hud.orbCenter, hud.orbRadius, _stroke(const Color(0xFF3D8BFF), 6));
+    canvas.drawCircle(hud.sealCenter, hud.sealRadius, _fill(const Color(0xFF7A1F25)));
+    canvas.drawCircle(hud.sealCenter, hud.sealRadius, _stroke(const Color(0xFFC25A60), 5));
+
+    for (final center in [hud.drawPileCenter, hud.discardPileCenter]) {
+      final pile = RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: center,
+          width: hud.pileSize.width,
+          height: hud.pileSize.height,
+        ),
+        const Radius.circular(5),
+      );
+      canvas.drawRRect(pile, _fill(const Color(0xFF3A2C22)));
+      canvas.drawRRect(pile, _stroke(const Color(0xFF96643A), 3));
+    }
+
+    for (final center in hud.topIconCenters) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: center, width: 40, height: 40),
+          const Radius.circular(8),
+        ),
+        _fill(const Color(0xFF5A6482)),
+      );
+    }
+
+    canvas.drawLine(
+      const Offset(1240, 712),
+      const Offset(1048, 770),
+      _stroke(Colors.white70, 2),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_OverviewScenePainter oldDelegate) =>
+      oldDelegate.heroHpRatio != heroHpRatio;
+}

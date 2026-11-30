@@ -2,12 +2,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../game/services/proportional_status.dart';
 import '../../game/systems/charge_rules.dart';
+import '../../game/systems/status_readout.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/data/charge_data.dart';
 import '../../models/entity_stats.dart';
 import '../../models/status_effect.dart';
-import '../../ui/widgets/hud/status_effects_panel.dart';
 import '../tutorial_engine.dart';
+import 'tutorial_scene_painters.dart';
 
 class ElementStatusInfo {
   final IconData icon;
@@ -40,10 +41,38 @@ class _TutorialElementsWidgetState extends State<TutorialElementsWidget> {
   // longueur, ses chiffres viennent de la donnée.
   int _chargeStep = 0;
 
-  // Les deux points de Feu du panneau de démonstration, posés comme le jeu
-  // les pose, sur un héros de démonstration.
+  // Le héros du schéma des languettes : deux bonus, un Poison et deux points
+  // de Feu, posés comme le jeu les pose.
   late final EntityStats _demoStats = ChargeRules.pose(
-    EntityStats(maxPv: 1, currentPv: 1, armure: 0, might: 0),
+    EntityStats(
+      maxPv: 1,
+      currentPv: 1,
+      armure: 0,
+      might: 0,
+      statuses: const [
+        StatusEffect(
+          id: 'hp_regen',
+          name: 'Regeneration',
+          type: StatusType.buff,
+          value: 2,
+          duration: 2,
+        ),
+        StatusEffect(
+          id: 'mana_regen',
+          name: 'Mana regen',
+          type: StatusType.buff,
+          value: 1,
+          duration: 2,
+        ),
+        StatusEffect(
+          id: 'poison',
+          name: 'Poison',
+          type: StatusType.debuff,
+          value: 3,
+          duration: 2,
+        ),
+      ],
+    ),
     widget.engine.data.charges['burn']!,
     2,
     ChargeBearer.hero,
@@ -428,6 +457,119 @@ class _TutorialElementsWidgetState extends State<TutorialElementsWidget> {
     );
   }
 
+  // Le schéma des languettes (le quatrième visuel du tutoriel) : le héros en
+  // silhouette, ses bonus à gauche, ses altérations à droite, lus sur
+  // `StatusReadout.of` comme la scène les lit. Les languettes ont les mesures
+  // de la maquette, 36 × 46 px réf, à l'échelle du schéma.
+  static const double _tabScale = 1.25;
+
+  Widget _buildTabsSchema(AppLocalizations l10n, bool isFrench) {
+    final readout = StatusReadout.of(
+      _demoStats,
+      widget.engine.data.charges,
+      l10n,
+      isFrench ? 'fr' : 'en',
+    );
+
+    Widget column(String title, Color color, List<StatusReadout> entries) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final entry in entries) _buildTab(entry),
+        ],
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: CustomPaint(
+        painter: const SceneBackdropPainter(horizon: 0.8),
+        child: SizedBox(
+          width: 300,
+          height: 220,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: column(
+                  isFrench ? 'Bonus' : 'Buffs',
+                  StatusReadout.toneColor(ReadoutTone.buff),
+                  readout.left,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: SizedBox(
+                  width: 96,
+                  height: 190,
+                  child: CustomPaint(
+                    painter: const SilhouettePainter(
+                      pathOf: heroSilhouettePath,
+                      color: heroSilhouetteColor,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: column(
+                  isFrench ? 'Altérations' : 'Debuffs',
+                  StatusReadout.toneColor(ReadoutTone.debuff),
+                  readout.right,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTab(StatusReadout entry) {
+    return Container(
+      width: 36 * _tabScale,
+      height: 46 * _tabScale,
+      margin: const EdgeInsets.only(bottom: 6 * _tabScale),
+      decoration: BoxDecoration(
+        color: const Color(0xEB14141E),
+        borderRadius: BorderRadius.circular(6 * _tabScale),
+        border: Border.all(color: const Color(0xFF766734), width: 2),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            entry.emoji,
+            style: const TextStyle(fontSize: 19 * _tabScale, height: 1.0),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            entry.restValue,
+            style: TextStyle(
+              color: StatusReadout.toneColor(entry.tone),
+              fontSize: 14 * _tabScale * 0.8,
+              height: 1.0,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -468,22 +610,7 @@ class _TutorialElementsWidgetState extends State<TutorialElementsWidget> {
             ),
           ),
           const SizedBox(height: 10),
-          Center(
-            child: StatusEffectsPanel(
-              effectIcons: widget.engine.data.effectIcons,
-              statuses: const [
-                StatusEffect(
-                  id: 'poison',
-                  name: 'Poison',
-                  type: StatusType.debuff,
-                  value: 3,
-                  duration: 2,
-                ),
-              ],
-              chargeLines: ChargeRules.linesFor(_demoStats),
-              charges: widget.engine.data.charges,
-            ),
-          ),
+          Center(child: _buildTabsSchema(l10n, isFrench)),
         ],
       ),
     );

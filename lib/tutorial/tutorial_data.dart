@@ -37,17 +37,17 @@ const List<TutorialStep> kTutorialSteps = [
         'your starting deck, the one you will play the rest of the tutorial '
         'with.\n\n'
         'Your class also brings its two **signatures**, which are not cards: '
-        'never drawn, they never merge. In combat they wait in a bar on the '
-        'left of the screen, from the first turn; playing a signature costs '
-        'Mana, then it recharges for a few turns before it comes back.',
+        'never drawn, they never merge. In combat they wait as medallions on '
+        'either side of your Hero, from the first turn; playing a signature '
+        'costs Mana, then it recharges for a few turns before it comes back.',
     bodyFr:
         'Choisissez 2 cartes du lot de votre passif et 3 cartes neutres : '
         'elles forment votre deck de départ, celui avec lequel vous jouerez le '
         'reste du tutoriel.\n\n'
         'Votre classe apporte en plus ses deux **signatures**, qui ne sont pas '
         'des cartes : jamais piochées, elles ne fusionnent pas. En combat, elles '
-        'vous attendent dans une barre à gauche de l\'écran, dès le premier '
-        'tour ; jouer une signature coûte du Mana, puis elle se recharge '
+        'vous attendent en médaillons de part et d\'autre de votre Héros, dès le '
+        'premier tour ; jouer une signature coûte du Mana, puis elle se recharge '
         'quelques tours avant de revenir.',
     type: TutorialStepType.starterDeck,
   ),
@@ -117,19 +117,22 @@ const List<TutorialStep> kTutorialSteps = [
     titleEn: 'Combat Screen Overview',
     titleFr: 'Le Combat — Vue d\'ensemble',
     bodyEn:
-        'When entering combat, the screen layout features:\n'
-        '• Center (Vertical Stack): The Enemy card (top) faces your Hero card (bottom) directly.\n'
-        '• Bottom: Your fanned hand of cards, Mana crystals, and your Health bar (HP).\n'
-        '• Left Side: Player active status effects ("Effets du Joueur") and your Draw pile.\n'
-        '• Right Side: End Turn button, current Turn number, Enemy Intentions panel, and Discard pile.\n'
-        '• Top Right: the "My Deck" and "Pause" buttons.',
+        'The enemies stand in an arc above your Hero, on the backdrop. Above '
+        'its head, each carries its intent, the mark of its tier, its HP bar '
+        'and its statuses. At the bottom: your hand, tucked away, which rises '
+        'when you hover it or touch a card; on the left the Mana orb, on the '
+        'right the End Turn seal and the turn number; your signatures on '
+        'either side of your Hero; the Draw and Discard piles in the corners; '
+        'top right, the Deck, Pause and sound.',
     bodyFr:
-        'En combat, l\'interface présente la disposition suivante :\n'
-        '• Centre (Empilement Vertical) : La carte de l\'Ennemi (en haut) fait face à la carte de votre Héros (en bas).\n'
-        '• Bas : Votre main de cartes en éventail, vos cristaux de Mana et votre barre de Points de Vie (PV).\n'
-        '• Côté Gauche : Le panneau des effets du joueur ("Effets du Joueur") et la Pioche.\n'
-        '• Côté Droit : Le bouton "Fin de Tour", le numéro du Tour, le panneau des intentions ennemies ("Intentions Ennemies") et la Défausse.\n'
-        '• Haut Droit : les boutons "Mon Deck" et "Pause".',
+        'Les ennemis se tiennent en arc au-dessus de votre Héros, sur le '
+        'décor. Chacun porte au-dessus de sa tête son intention, la marque de '
+        'son tier, sa barre de PV et ses statuts. En bas : votre main, qui se '
+        'range et remonte quand vous la survolez ou touchez une carte ; à '
+        'gauche l\'orbe du Mana, à droite le sceau de Fin de Tour et le numéro '
+        'du tour ; vos signatures de part et d\'autre du Héros ; la Pioche et '
+        'la Défausse dans les coins ; en haut à droite, le Deck, la Pause et '
+        'le son.',
     type: TutorialStepType.combatOverview,
   ),
   TutorialStep(
@@ -140,8 +143,10 @@ const List<TutorialStep> kTutorialSteps = [
         'at the top-left corner** of the card.\n\n'
         '• **Card body**: icons and numbers, not sentences — a sword for damage, '
         'a shield for Armor, and so on.\n'
-        '• **Full description**: **tap** the card. It rises, its description '
-        'panel opens, and every valid target lights up. Hovering only enlarges it.\n'
+        '• **Full description**: your hand rests at the bottom of the screen; '
+        'hover it or touch a card and it rises. Then **tap** the card: it '
+        'rises, its description panel opens beside your Hero, and every valid '
+        'target lights up. Hovering only lifts it out of the hand.\n'
         '• **Three types**: Attack, Skill and Power. A Power is exiled once '
         'played — it will not come back this combat.\n\n'
         'The damage printed on a card is not the final number: your Hero\'s '
@@ -152,9 +157,11 @@ const List<TutorialStep> kTutorialSteps = [
         'rond cyan en haut à gauche** de la carte.\n\n'
         '• **Corps de la carte** : des icônes et des chiffres, pas des phrases — '
         'une épée pour les dégâts, un bouclier pour l\'Armure, etc.\n'
-        '• **Description complète** : **appuyez** sur la carte. Elle se relève, '
-        'son panneau de description s\'ouvre et les cibles valides s\'illuminent. '
-        'Le survol ne fait que l\'agrandir.\n'
+        '• **Description complète** : votre main se range au bas de l\'écran ; '
+        'survolez-la ou touchez une carte, elle remonte. **Appuyez** alors sur '
+        'la carte : elle se relève, son panneau de description s\'ouvre à côté '
+        'de votre Héros et les cibles valides s\'illuminent. Le survol ne fait '
+        'que la sortir de la main.\n'
         '• **Trois types** : Attaque, Compétence et Pouvoir. Un Pouvoir joué part '
         'à l\'exil — il ne reviendra pas de ce combat.\n\n'
         'Les dégâts imprimés sur une carte ne sont pas le chiffre final : '
@@ -167,7 +174,7 @@ const List<TutorialStep> kTutorialSteps = [
     titleFr: 'Jouer des cartes & finir le tour',
     bodyEn:
         'A turn draws 5 cards. To play one, **drag it onto its target**: an '
-        'enemy for attacks, your Hero card in the centre for cards that '
+        'enemy for attacks, your Hero for cards that '
         'affect you. Dragging a card to the bottom of the screen cancels it.\n\n'
         'You can also tap a card to raise it, then tap its target.\n\n'
         'When you end your turn, any leftover Mana triggers a warning — a '
@@ -175,7 +182,7 @@ const List<TutorialStep> kTutorialSteps = [
         'your next turn opens with your Armor back to 0 and your Mana refilled.',
     bodyFr:
         'Un tour pioche 5 cartes. Pour en jouer une, **glissez-la sur sa '
-        'cible** : un ennemi pour les attaques, votre carte Héros au centre '
+        'cible** : un ennemi pour les attaques, votre Héros '
         'pour les cartes qui vous visent. Relâcher la carte en bas de l\'écran '
         'l\'annule.\n\n'
         'Vous pouvez aussi appuyer sur une carte pour la relever, puis appuyer '
@@ -250,35 +257,34 @@ const List<TutorialStep> kTutorialSteps = [
     titleEn: 'Enemy Intentions',
     titleFr: 'Les Intentions Ennemies',
     bodyEn:
-        'Enemies announce what they will do before you play. Their intent is '
-        'not shown above them — read it in the **Enemy Intentions panel, '
-        'bottom-right**.\n\n'
+        'Enemies announce what they will do before you play: their intent '
+        'shows above their HP bar.\n\n'
         'There are three: Attack, Defend, and Buff Might. Attacks change icon '
         'and colour with their size — Quick, Attack, Heavy, Devastating — so a '
         'glance is enough to tell a scratch from a threat.\n\n'
-        'Until an enemy has an intent, that same panel shows an hourglass and '
-        '**Waiting...** instead.\n\n'
+        'Until an enemy has an intent, an hourglass pip, **Waiting...**, shows '
+        'in its place.\n\n'
         'The number is recalculated live: it grows with the enemy\'s level and '
         'accumulated Might; a Frozen enemy does nothing on its turn.\n\n'
-        '**Tap an enemy** to open its sheet: its HP, Armor, Might, intent, '
-        'buffs and debuffs. With a mouse, hovering its card unfolds its two '
-        'side tabs.',
+        '**Tap an enemy**, or your Hero, to open its sheet: it grows where it '
+        'stands, and the sheet gives its HP, Armor, Might, buffs, debuffs and, '
+        'for an enemy, its intent.',
     bodyFr:
-        'Les ennemis annoncent leur action avant que vous ne jouiez. Leur '
-        'intention n\'est pas affichée au-dessus d\'eux : elle se lit dans le '
-        'panneau **Intentions Ennemies, en bas à droite**.\n\n'
+        'Les ennemis annoncent leur action avant que vous ne jouiez : leur '
+        'intention s\'affiche au-dessus de leur barre de PV.\n\n'
         'Il en existe trois : Attaque, Défense et Buff Puissance. Les attaques '
         'changent d\'icône et de couleur selon leur ampleur — Rapide, Attaque, '
         'Lourde, Dévastatrice — pour distinguer d\'un coup d\'œil l\'égratignure '
         'de la menace.\n\n'
-        'Tant qu\'un ennemi n\'a pas encore d\'intention, ce même panneau '
-        'affiche un sablier et l\'indication **En attente...**.\n\n'
+        'Tant qu\'un ennemi n\'a pas encore d\'intention, une pastille au '
+        'sablier, **En attente...**, s\'affiche à sa place.\n\n'
         'Le chiffre est recalculé en direct : il monte avec le niveau de '
         'l\'ennemi et sa Puissance accumulée ; un ennemi Gelé ne fait rien à son '
         'tour.\n\n'
-        '**Touchez un ennemi** pour ouvrir sa fiche : ses PV, son Armure, sa '
-        'Puissance, son intention, ses bonus et ses altérations. À la souris, '
-        'survoler sa carte déroule ses deux languettes.',
+        '**Touchez un ennemi**, ou votre Héros, pour ouvrir sa fiche : il '
+        's\'agrandit sur place, et la fiche donne ses PV, son Armure, sa '
+        'Puissance, ses bonus, ses altérations et, pour un ennemi, son '
+        'intention.',
     type: TutorialStepType.enemies,
   ),
   TutorialStep(

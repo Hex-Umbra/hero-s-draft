@@ -122,9 +122,7 @@
       "level": { "type": "int" }
     }
   },
-  "playerEffects": "Player Effects",
   "enemyIntents": "Enemy Intentions",
-  "noStatusActive": "No active effect",
   "waitingIntents": "Waiting...",
   "manaWarning": "No mana left.\nEnd your turn?",
   "remainingManaWarning": "Mana remaining.\nEnd your turn?",
@@ -237,7 +235,6 @@
   "cardTypeStatus": "Status",
   "oncePlayed": "ONCE PLAYED",
   "exhaustWarning": "⚠️ ONCE PLAYED (Exhaust)",
-  "enemyIntentsTitle": "ENEMY INTENTIONS",
   "intentDevastatingAttack": "Devastating Attack: {value}",
   "@intentDevastatingAttack": {
     "placeholders": {
@@ -585,106 +582,10 @@
   "fusionRuneSubtitle": "The card keeps its three copies' runes and gains one more, at level 1.",
   "fusionRuneChoose": "Choose",
   "tooltipRunes": "Runes:",
-  "statusPoison": "Poison: {value}",
-  "@statusPoison": {
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
-  "statusMight": "Might: +{value}",
-  "@statusMight": {
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
-  "statusWeakness": "Weakness: {value}",
-  "@statusWeakness": {
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
-  "statusVulnerable": "Vulnerable: {value}",
-  "@statusVulnerable": {
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
-  "statusMightRegen": "Might Awakening: +{value}",
-  "@statusMightRegen": {
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
-  "statusManaRegen": "Mana Spring: +{value}",
-  "@statusManaRegen": {
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
-  "statusHpRegen": "Life Spring: +{value}",
-  "@statusHpRegen": {
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
-  "statusArmorRegen": "Plated Armor: +{value}",
-  "@statusArmorRegen": {
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
   "statusName": "{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} other{{id}}}",
   "@statusName": {
     "placeholders": {
       "id": { "type": "String" }
-    }
-  },
-  "statusLifesteal": "Lifesteal: {value}",
-  "@statusLifesteal": {
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
-  "statusTurns": "{count} turns",
-  "@statusTurns": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "statusChargePoints": "{name}: {points}/{threshold}",
-  "@statusChargePoints": {
-    "placeholders": {
-      "name": { "type": "String" },
-      "points": { "type": "int" },
-      "threshold": { "type": "int" }
-    }
-  },
-  "statusChargeOpen": "{name}: {points}",
-  "@statusChargeOpen": {
-    "placeholders": {
-      "name": { "type": "String" },
-      "points": { "type": "int" }
-    }
-  },
-  "statusChargeWeakenNext": "{state}: −{percent}% damage next turn",
-  "@statusChargeWeakenNext": {
-    "placeholders": {
-      "state": { "type": "String" },
-      "percent": { "type": "int" }
-    }
-  },
-  "statusChargeWeakenNow": "{state}: −{percent}% damage this turn",
-  "@statusChargeWeakenNow": {
-    "placeholders": {
-      "state": { "type": "String" },
-      "percent": { "type": "int" }
-    }
-  },
-  "statusChargeCharged": "{state}: +{bonus} per hit",
-  "@statusChargeCharged": {
-    "placeholders": {
-      "state": { "type": "String" },
-      "bonus": { "type": "int" }
     }
   },
   "intentSkipped": "{state}: does nothing this turn",

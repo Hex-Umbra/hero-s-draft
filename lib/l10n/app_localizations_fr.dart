@@ -244,13 +244,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get playerEffects => 'Effets du Joueur';
-
-  @override
   String get enemyIntents => 'Intentions Ennemies';
-
-  @override
-  String get noStatusActive => 'Aucun effet actif';
 
   @override
   String get waitingIntents => 'En attente...';
@@ -415,9 +409,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get exhaustWarning => '⚠️ USAGE UNIQUE (Épuisement)';
-
-  @override
-  String get enemyIntentsTitle => 'INTENTIONS ENNEMIES';
 
   @override
   String intentDevastatingAttack(int value) {
@@ -852,46 +843,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tooltipRunes => 'Runes :';
 
   @override
-  String statusPoison(int value) {
-    return 'Poison : $value';
-  }
-
-  @override
-  String statusMight(int value) {
-    return 'Puissance : +$value';
-  }
-
-  @override
-  String statusWeakness(int value) {
-    return 'Faiblesse : $value';
-  }
-
-  @override
-  String statusVulnerable(int value) {
-    return 'Vulnérable : $value';
-  }
-
-  @override
-  String statusMightRegen(int value) {
-    return 'Éveil de Puissance : +$value';
-  }
-
-  @override
-  String statusManaRegen(int value) {
-    return 'Source de Mana : +$value';
-  }
-
-  @override
-  String statusHpRegen(int value) {
-    return 'Source de Vie : +$value';
-  }
-
-  @override
-  String statusArmorRegen(int value) {
-    return 'Métallisation : +$value';
-  }
-
-  @override
   String statusName(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'poison': 'Poison',
@@ -912,41 +863,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'other': '$id',
     });
     return '$_temp0';
-  }
-
-  @override
-  String statusLifesteal(int value) {
-    return 'Vol de Vie : $value';
-  }
-
-  @override
-  String statusTurns(int count) {
-    return '$count trs';
-  }
-
-  @override
-  String statusChargePoints(String name, int points, int threshold) {
-    return '$name : $points/$threshold';
-  }
-
-  @override
-  String statusChargeOpen(String name, int points) {
-    return '$name : $points';
-  }
-
-  @override
-  String statusChargeWeakenNext(String state, int percent) {
-    return '$state : −$percent % de dégâts au prochain tour';
-  }
-
-  @override
-  String statusChargeWeakenNow(String state, int percent) {
-    return '$state : −$percent % de dégâts ce tour';
-  }
-
-  @override
-  String statusChargeCharged(String state, int bonus) {
-    return '$state : +$bonus par coup';
   }
 
   @override
