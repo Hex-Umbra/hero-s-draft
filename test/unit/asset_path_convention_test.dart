@@ -47,6 +47,7 @@ void main() {
     // rien d'autre ne surveillait.
     check('classes', 'iconPath');
     check('enemies', 'spritePath');
+    check('enemies', 'shadowPath');
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });

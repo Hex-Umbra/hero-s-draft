@@ -681,6 +681,7 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     construct: EnemyData.fromJson,
     assetKeys: const {
       'spritePath': AssetSlot.image('sprite.png'),
+      'shadowPath': AssetSlot.image('sprite_shadow.png'),
       'sfx': AssetSlot.sound(),
     },
     // Ce qu'un ennemi porte : la table du modele, lue une fois (A14).

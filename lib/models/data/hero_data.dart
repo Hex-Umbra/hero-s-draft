@@ -11,15 +11,15 @@ class HeroData {
   final String descriptionEn;
   final String descriptionFr;
 
-  /// L'image de la carte de classe — 1696 x 2528 pour les trois classes
-  /// livrees. C'est elle que `HeroCard` affiche en combat.
+  /// L'illustration de la classe — 1696 x 2528 pour les trois classes
+  /// livrées : la sélection de classe, les stats et l'éditeur la montrent ;
+  /// le combat dessine [combatSprite].
   final String classCard;
 
-  /// Le sprite de combat de la classe et son ombre : deux PNG de meme taille,
-  /// que la creature et son sol ne partagent pas (spec §4.1). Aucun composant
-  /// ne les dessine avant la tache 2.1 : `classCard` reste ce que l'ecran
-  /// affiche. Obligatoires dans `class.json` ; la valeur par defaut ne sert
-  /// qu'aux constructions ecrites en code.
+  /// Le sprite de combat de la classe et son ombre : deux PNG de même taille,
+  /// que la créature et son sol ne partagent pas (spec P-05 vague 3 bis,
+  /// §4.1). Obligatoires dans `class.json` ; la valeur par défaut ne sert
+  /// qu'aux constructions écrites en code.
   final String combatSprite;
   final String combatShadow;
 

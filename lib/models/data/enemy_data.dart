@@ -8,6 +8,12 @@ class EnemyData implements AudioSource {
   final int maxHp;
   final int baseDamage;
   final String spritePath;
+
+  /// L'ombre du sprite, un PNG de même taille que lui (spec P-05 vague 3 bis,
+  /// A3) : elle se dessine sous la créature, n'entre ni dans son masque ni
+  /// dans son contour. Obligatoire dans `enemy.json` ; la valeur par défaut ne
+  /// sert qu'aux constructions écrites en code.
+  final String shadowPath;
   final int tier;
   final int xp;
   final int critChance;
@@ -30,6 +36,7 @@ class EnemyData implements AudioSource {
     required this.maxHp,
     required this.baseDamage,
     required this.spritePath,
+    this.shadowPath = '',
     this.tier = 1,
     this.xp = 20,
     this.critChance = 0,
@@ -62,6 +69,12 @@ class EnemyData implements AudioSource {
         throw FormatException('`$id`, intention $i : ${e.message}');
       }
     }
+    final shadowPath = json['shadowPath'];
+    if (shadowPath is! String || shadowPath.isEmpty) {
+      throw FormatException(
+        '`$id` : `shadowPath` est exigé sur un ennemi : l\'ombre de son sprite',
+      );
+    }
 
     final nEn = json['name_en'] as String? ?? json['name'] as String? ?? '';
     final nFr = json['name_fr'] as String? ?? json['name'] as String? ?? '';
@@ -73,6 +86,7 @@ class EnemyData implements AudioSource {
       maxHp: json['maxHp'] as int,
       baseDamage: json['baseDamage'] as int,
       spritePath: json['spritePath'] as String,
+      shadowPath: shadowPath,
       tier: json['tier'] as int? ?? 1,
       xp: json['xp'] as int? ?? 20,
       critChance: json['critChance'] as int? ?? 0,

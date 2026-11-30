@@ -5,6 +5,7 @@
   "maxHp": 50,
   "baseDamage": 8,
   "spritePath": "assets/data/enemies/orc/sprite.png",
+  "shadowPath": "assets/data/enemies/orc/sprite_shadow.png",
   "tier": 3,
   "xp": 100,
   "critChance": 15,

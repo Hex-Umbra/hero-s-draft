@@ -1084,6 +1084,8 @@ void main() {
       File('$root/assets/data/enemies/troll/enemy.json')
         ..parent.createSync(recursive: true)
         ..writeAsStringSync('{}');
+      File('$root/assets/data/enemies/troll/sprite_shadow.png')
+          .writeAsBytesSync(const []);
       final faults = validatorWith().validate(EntityDraft(
         descriptor: enemy,
         id: 'troll',

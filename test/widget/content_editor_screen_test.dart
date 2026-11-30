@@ -703,6 +703,8 @@ void main() {
       Directory('$root/assets/data/enemies/gobelin').createSync(recursive: true);
       File('$root/assets/data/enemies/gobelin/sprite.png')
           .writeAsStringSync('ancienne');
+      File('$root/assets/data/enemies/gobelin/sprite_shadow.png')
+          .writeAsStringSync('ancienne');
       File('$root/assets/data/enemies/gobelin/enemy.json').writeAsStringSync(
         jsonEncode({
           'id': 'gobelin',
@@ -711,6 +713,7 @@ void main() {
           'maxHp': 30,
           'baseDamage': 5,
           'spritePath': 'assets/data/enemies/gobelin/sprite.png',
+          'shadowPath': 'assets/data/enemies/gobelin/sprite_shadow.png',
           'intents': [
             {
               'effects': [

@@ -223,6 +223,7 @@ void main() {
           'maxHp': 50,
           'baseDamage': 8,
           'spritePath': 'orc.png',
+          'shadowPath': 'orc_shadow.png',
           'intents': ?intents,
         };
     Matcher refusal(String text) => throwsA(isA<FormatException>()
@@ -273,6 +274,18 @@ void main() {
       expect(() => EnemyData.fromJson(enemy(null)), refusal('`orc`'));
       expect(() => EnemyData.fromJson(enemy([])),
           refusal('`intents` est exigée'));
+    });
+
+    test('shadowPath absent fait echouer la lecture, nomme', () {
+      expect(
+        () => EnemyData.fromJson(enemy([
+          {
+            'effects': [damage(8)],
+          },
+        ])..remove('shadowPath')),
+        throwsA(isA<FormatException>().having((e) => e.message, 'message',
+            allOf(contains('shadowPath'), contains('orc')))),
+      );
     });
 
     test('le message nomme l ennemi, l intention et l effet', () {

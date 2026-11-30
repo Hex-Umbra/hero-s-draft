@@ -242,6 +242,9 @@ void main() {
     final enemy = kEntityDescriptors[EntityCategory.enemy]!;
     expect(enemy.imagePathOf('gobelin', 'spritePath'),
         'assets/data/enemies/gobelin/sprite.png');
+    expect(enemy.imagePathOf('gobelin', 'shadowPath'),
+        'assets/data/enemies/gobelin/sprite_shadow.png');
+    expect(enemy.isComputedImage('shadowPath'), isTrue);
     expect(enemy.imagePathOf('gobelin', 'sfx'), isNull,
         reason: 'un son n est pas une image');
   });

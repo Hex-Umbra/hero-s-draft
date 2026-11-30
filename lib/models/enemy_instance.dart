@@ -106,6 +106,7 @@ class EnemyInstance {
       'maxHp': data.maxHp,
       'baseDamage': data.baseDamage,
       'spritePath': data.spritePath,
+      'shadowPath': data.shadowPath,
       'tier': data.tier,
       'critChance': data.critChance,
       'gold': data.gold,
