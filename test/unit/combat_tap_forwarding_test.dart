@@ -117,7 +117,7 @@ void main() {
       onInspectionChanged: (_) {},
     )..onGameResize(Vector2(1280, 800));
     final e = enemy()..game = game;
-    e.position = Vector2(640, 400);
+    e.place(Vector2(640, 400), depth: 0);
 
     void ringFollows() {
       expect(e.zone.contains(e.absolutePositionOf(Vector2(0.5, 10)).toOffset()),

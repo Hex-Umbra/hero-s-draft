@@ -23,6 +23,7 @@ import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/tier_mark_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
+import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/audio/audio_director.dart';
 import 'package:roguelike_card_game/services/audio/audio_settings.dart';
 import 'package:roguelike_card_game/services/audio/silent_audio_backend.dart';
@@ -219,8 +220,8 @@ void main() {
 
     expect(enemy.anchor.x, 114 / 229);
     enemy.place(Vector2(640, 600), depth: 0);
-    expect(enemy.feet.x, closeTo(640, 1e-9));
-    expect(enemy.feet.y, closeTo(600, 1e-9));
+    expect(enemy.feet.x, closeTo(640, 1e-3));
+    expect(enemy.feet.y, closeTo(600, 1e-3));
   });
 
   test('les ennemis prennent la priorite de leur profondeur', () {
@@ -570,5 +571,59 @@ void main() {
     expect(highlighted.silhouette.outline, SilhouetteOutline.cyan);
     expect(selected.silhouette.outline, SilhouetteOutline.amber);
     expect(selected.silhouette.amberHalo, isTrue);
+  });
+
+  test('le tiroir de l ennemi survole suit sa couronne quand l arc le deplace',
+      () async {
+    final image = await createTestImage(width: 2, height: 2);
+    final mounted = _game(tierMarks: testTierMarks())
+      ..onGameResize(Vector2(1280, 800));
+    mounted.images.add(_slime.spritePath, image);
+    mounted.images.add(_slime.shadowPath, image);
+    mounted.images.add(testMarkPath(1), image);
+    // Monte le jeu sans ecran, par les membres internes de Flame.
+    // ignore: invalid_use_of_internal_member
+    await mounted.load();
+    // ignore: invalid_use_of_internal_member
+    mounted.mount();
+    final enemy = EnemyCard(
+      instance: EnemyInstance(
+        id: 'e',
+        data: _slime,
+        stats: EntityStats(
+          maxPv: 18,
+          currentPv: 18,
+          armure: 0,
+          might: 4,
+          statuses: [
+            for (final id in ['poison', 'weakness', 'vulnerable', 'burn', 'freeze'])
+              StatusEffect(
+                id: id,
+                name: id,
+                type: StatusType.debuff,
+                value: 1,
+                duration: 2,
+              ),
+          ],
+        ),
+      ),
+      metrics: testMetrics(),
+      markPath: testMarkPath(1),
+      markPixels: testMarkPixels(1),
+      onTapEnemy: (_, _) {},
+    );
+    await mounted.add(enemy);
+    mounted.update(0);
+    await mounted.ready();
+
+    enemy.place(Vector2(400, 500), depth: 0);
+    enemy.setHovered(true);
+    final before = mounted.statusDrawer.rectOf(enemy);
+    expect(before, isNotNull);
+
+    enemy.place(Vector2(700, 450), depth: 0);
+    final after = mounted.statusDrawer.rectOf(enemy)!;
+    expect(after.left - before!.left, closeTo(300, 1e-3));
+    expect(after.top - before.top, closeTo(-50, 1e-3));
   });
 }

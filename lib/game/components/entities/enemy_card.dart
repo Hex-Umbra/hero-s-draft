@@ -143,6 +143,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _depth = depth;
     priority = layerPriority;
     refreshRestScale();
+    if (isHovered && isLoaded) _openDrawer();
   }
 
   /// Le temps écoulé du retour d'un ennemi fermé qui reste au-dessus du voile
