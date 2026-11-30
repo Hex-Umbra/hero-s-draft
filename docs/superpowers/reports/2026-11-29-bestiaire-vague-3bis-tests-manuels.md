@@ -279,21 +279,21 @@
 - **Faire** : regarder les flancs du héros, au repos ; le survoler ; ouvrir sa fiche ; avec le passif, jouer une Compétence (Flux de Mana) ou une carte de dégâts (Marque du Mage).
 - **Attendu** : **les bonus en languettes contre le flanc gauche** (36 × 46, l'émoji en haut, la valeur dessous), **les altérations contre le droit** ; **à gauche, trois languettes puis une pastille « +2 »** (B118) ; à droite, trois languettes sans « +N » ; **les languettes ne se déroulent plus au survol** ; leur détail est la fiche (T8) ; 💎 et 💖 comme aujourd'hui ; le compteur du passif paraît en languette (« Compteur » dans la fiche) — noter de quel côté.
 - **Ne doit pas changer** : ce que comptent les statuts et les passifs ; la Marque du Mage pose toujours sa Vulnérabilité sur l'ennemi (icône dans sa ligne de statuts).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T29 — Le contour cyan, l'ambre et son halo, la ligne de ciblage
 - **Atteindre la situation** : cinq ennemis ; en main, une attaque à cible unique, une attaque sur tous les ennemis s'il y en a une, une carte d'Armure ; une signature à cible unique (*Châtiment*, *Projectile Magique* ou *Frappe Téméraire*).
 - **Faire** : (a) sélectionner l'attaque ; (b) la glisser sur un ennemi ; (c) sélectionner la carte d'Armure ; (d) armer la signature et survoler un ennemi ; (e) regarder la ligne de ciblage passer devant les ennemis, le héros et la main.
 - **Attendu** : (a) **un contour cyan de 2 px sur chaque silhouette** vivante, qui suit ses formes (bras, arme, oreilles), **sans lueur pulsante**, sans rectangle ; (b) l'ennemi visé passe **en ambre**, contour et **halo** flou autour de la silhouette ; (c) **le héros** prend le contour cyan, les ennemis rien ; (d) l'ennemi sous la souris passe en ambre ; (e) la ligne de ciblage passe **sur** les ennemis, **sous** le héros et la main. Au repos, **aucun contour** ; l'ombre n'est jamais cernée.
 - **Ne doit pas changer** : quels ennemis sont des cibles possibles (cartes et signatures) ; la sélection d'une carte ne désigne pas d'ennemi au simple survol (seuls le glisser et la signature armée passent en ambre).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T30 — La Foudre chargée, le gel, et l'ordre de leurs couches
 - **Atteindre la situation** : un Slime avec « +1 Foudre » ×3 (chargé) ; un Gobelin avec « +1 Gel » ×3 (gelé) ; un Squelette avec les deux. Sur le héros : « +1 Foudre » ×3, puis « +1 Gel » ×5 (le seuil du héros).
 - **Faire** : (a) regarder chacun au repos ; (b) sélectionner une attaque (cyan sur tous) ; (c) la glisser sur le Squelette (ambre) ; (d) ouvrir la fiche du Slime chargé ; (e) sur le héros, après le Gel, finir le tour et regarder le début du tour suivant.
 - **Attendu** : (a) la Foudre chargée : **un halo jaune qui pulse autour de la silhouette** (jamais un rectangle) ; le gel : **un voile bleu glace qui monte sur la créature**, du bas vers le haut, et la couvre ; (b) le contour cyan **lisible sur le halo jaune** ; (c) **l'ambre passe par-dessus le jaune**, le contour reste lisible, le voile de gel reste **sur** la créature ; (d) idem dans la fiche, à la taille agrandie ; (e) le héros chargé : halo jaune ; gelé : au début du tour suivant, **le voile sur le héros et le givre aux coins de l'écran**. L'ordre, du dessous au dessus (B127) : halo jaune, halo ambre, contour, éclat, ombre, créature, voile de gel ; **sous les pieds, l'ombre passe par-dessus l'anneau et les halos**.
 - **Ne doit pas changer** : ce que font la Foudre (+2 par point au seuil) et le Gel (l'action perdue ; −50 % de dégâts du héros pendant son tour) ; la couleur et la pulsation de la Foudre d'aujourd'hui.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T31 — Un ennemi gelé perd son tour : le voile se brise en éclats
 - **Atteindre la situation** : un Slime, « +1 Gel » ×3 ; un autre ennemi non gelé.
