@@ -38,6 +38,7 @@ import 'systems/hand_geometry.dart';
 import 'systems/entity_hover.dart';
 import 'systems/decor_fit.dart';
 import 'systems/board_scale.dart';
+import 'systems/board_unit.dart';
 import 'systems/enemy_row.dart';
 
 /// La fiche ouverte, telle que `GameScreen` la reflète (spec P-05 vague 1,
@@ -98,6 +99,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// chaque [onGameResize] avant que la taille ne descende aux cartes.
   BoardScale get boardScale => _boardScale;
   late BoardScale _boardScale;
+
+  /// L'unite du plateau `s` et son rapport de pixels (spec P-05 vague 3 bis,
+  /// A24), relus a chaque [onGameResize] ; [boardScale] reste jusqu'a son retrait.
+  BoardUnit get boardUnit => _boardUnit;
+  late BoardUnit _boardUnit;
 
   RunState? get currentRunState => stateSyncSystem?.currentState;
   CombatState? get currentCombatState => stateSyncSystem?.currentCombatState;
@@ -471,6 +477,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   @override
   void onGameResize(Vector2 size) {
     final ratio = devicePixelRatio;
+    _boardUnit = BoardUnit.of(Size(size.x, size.y), ratio);
     _boardScale = boardScaleFor(
       screen: Size(size.x, size.y),
       devicePixelRatio: ratio,

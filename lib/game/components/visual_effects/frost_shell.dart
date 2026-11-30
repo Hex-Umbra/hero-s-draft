@@ -16,39 +16,28 @@ class FrostShell extends PositionComponent {
   /// La duree de la montee du voile, que le serrement de la carte partage.
   static const double riseSeconds = 0.4;
 
+  /// La duree du fondu de sortie du voile.
+  static const double fadeSeconds = 0.2;
+
   static const int _shellPriority = 4;
-  static const double _shatterSeconds = 0.4;
-  static const double _fadeSeconds = 0.2;
   static const double _rimWidth = 2;
-  static const int _minShards = 6;
-  static const int _extraShards = 3;
-  static const double _shardReach = 70;
-  static const double _shardSize = 9;
 
   final double opacity;
 
   double _age = 0;
   double _fadeAge = 0;
   bool _fadingOut = false;
-  double _shatterAge = 0;
-  List<_Shard>? _shards;
+  bool _shattered = false;
 
-  /// Les eclats projetes autour de la carte, puis le retrait de la gangue.
+  /// Les eclats projetes autour de la carte, a la place de la gangue, qui se
+  /// retire : poses sur la gangue, ils partiraient avec elle sans se voir.
   void shatter() {
-    if (_shards != null) return;
-    final rand = Random();
-    final count = _minShards + rand.nextInt(_extraShards);
-    _shards = List.generate(count, (i) {
-      final angle = (i + rand.nextDouble()) / count * 2 * pi;
-      return _Shard(
-        origin: Offset(rand.nextDouble() * size.x, rand.nextDouble() * size.y),
-        direction: Offset(cos(angle), sin(angle)),
-        reach: _shardReach * (0.6 + rand.nextDouble() * 0.6),
-        size: _shardSize * (0.6 + rand.nextDouble() * 0.8),
-        color: i.isEven ? Colors.white : veilColor,
-        turn: rand.nextDouble() * pi,
-      );
-    });
+    if (_shattered) return;
+    _shattered = true;
+    parent?.add(
+      FrostShards(area: Rect.fromLTWH(position.x, position.y, size.x, size.y)),
+    );
+    removeFromParent();
   }
 
   /// Le fondu de sortie, puis le retrait de la gangue.
@@ -60,24 +49,16 @@ class FrostShell extends PositionComponent {
   void update(double dt) {
     super.update(dt);
     _age += dt;
-    if (_shards != null) {
-      _shatterAge += dt;
-      if (_shatterAge >= _shatterSeconds) removeFromParent();
-    } else if (_fadingOut) {
+    if (_fadingOut) {
       _fadeAge += dt;
-      if (_fadeAge >= _fadeSeconds) removeFromParent();
+      if (_fadeAge >= fadeSeconds) removeFromParent();
     }
   }
 
   @override
   void render(Canvas canvas) {
-    final shards = _shards;
-    if (shards != null) {
-      _renderShards(canvas, shards);
-      return;
-    }
     final rise = Curves.easeOut.transform((_age / riseSeconds).clamp(0.0, 1.0));
-    final fade = _fadingOut ? 1 - _fadeAge / _fadeSeconds : 1.0;
+    final fade = _fadingOut ? 1 - _fadeAge / fadeSeconds : 1.0;
     final top = size.y * (1 - rise);
     final rect = Rect.fromLTRB(0, top, size.x, size.y);
     canvas.drawRect(
@@ -92,11 +73,52 @@ class FrostShell extends PositionComponent {
         ..strokeWidth = _rimWidth,
     );
   }
+}
 
-  void _renderShards(Canvas canvas, List<_Shard> shards) {
-    final t = (_shatterAge / _shatterSeconds).clamp(0.0, 1.0);
+/// Les eclats d'un voile de gel qui se brise, projetes depuis [area] puis
+/// retires (spec P-53, §5.2, G-a ; P-05 vague 3 bis, A17).
+class FrostShards extends PositionComponent {
+  FrostShards({required Rect area})
+      : super(
+          position: Vector2(area.left, area.top),
+          size: Vector2(area.width, area.height),
+        ) {
+    final rand = Random();
+    final count = _minShards + rand.nextInt(_extraShards);
+    _shards = List.generate(count, (i) {
+      final angle = (i + rand.nextDouble()) / count * 2 * pi;
+      return _Shard(
+        origin: Offset(rand.nextDouble() * size.x, rand.nextDouble() * size.y),
+        direction: Offset(cos(angle), sin(angle)),
+        reach: _shardReach * (0.6 + rand.nextDouble() * 0.6),
+        size: _shardSize * (0.6 + rand.nextDouble() * 0.8),
+        color: i.isEven ? Colors.white : FrostShell.veilColor,
+        turn: rand.nextDouble() * pi,
+      );
+    });
+  }
+
+  static const double _shatterSeconds = 0.4;
+  static const int _minShards = 6;
+  static const int _extraShards = 3;
+  static const double _shardReach = 70;
+  static const double _shardSize = 9;
+
+  late final List<_Shard> _shards;
+  double _age = 0;
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _age += dt;
+    if (_age >= _shatterSeconds) removeFromParent();
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final t = (_age / _shatterSeconds).clamp(0.0, 1.0);
     final travel = Curves.easeOutCubic.transform(t);
-    for (final shard in shards) {
+    for (final shard in _shards) {
       final center = shard.origin + shard.direction * (shard.reach * travel);
       final half = shard.size / 2;
       canvas.save();
@@ -107,10 +129,7 @@ class FrostShell extends PositionComponent {
         ..lineTo(half * 0.7, half)
         ..lineTo(-half * 0.7, half)
         ..close();
-      canvas.drawPath(
-        path,
-        Paint()..color = shard.color.withValues(alpha: 1 - t),
-      );
+      canvas.drawPath(path, Paint()..color = shard.color.withValues(alpha: 1 - t));
       canvas.restore();
     }
   }
