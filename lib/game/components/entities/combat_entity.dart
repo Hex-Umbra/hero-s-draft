@@ -1,8 +1,10 @@
 import 'dart:math';
+import 'dart:ui';
+
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/particles.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show Colors, Curves, Localizations;
 import '../../heros_draft_game.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/entity_stats.dart';
@@ -12,42 +14,80 @@ import '../../../models/charge_track.dart';
 import '../../../models/data/charge_data.dart';
 import '../floating_text.dart';
 import '../../game_constants.dart';
-import '../../systems/entity_hover.dart';
-import '../../systems/status_readout.dart';
-import '../visual_effects/charge_halo.dart';
+import '../../systems/board_unit.dart';
+import '../../systems/sprite_metrics.dart';
 import '../visual_effects/fire_wave_effects.dart';
 import '../visual_effects/frost_shell.dart';
-import 'status_tabs.dart';
+import '../visual_effects/silhouette_fx.dart';
 
+/// Le calque des ornements d'une entité (D7) : posé sur sa couronne, une unité
+/// y vaut un px réf ; il suit les sursauts de l'entité.
+class OrnamentLayer extends PositionComponent with HasVisibility {
+  OrnamentLayer({super.position}) : super(priority: 1);
+}
+
+/// Une entité de combat au sol (spec P-05 vague 3 bis, §6.1) : sa taille est
+/// celle du canevas de son sprite, son ancre ses pieds (A4), son échelle `s·k`
+/// ou `s` (§5.5). [silhouette] est la créature ; [ornaments] porte ce qui se
+/// pose au-dessus de sa tête.
 abstract class CombatEntity extends PositionComponent
     with HasGameReference<HerosDraftGame> {
-  CombatEntity({super.position, super.size, super.scale, super.angle, super.anchor, super.children, super.priority});
+  CombatEntity({required this.metrics})
+      : ornaments = OrnamentLayer(
+          position: Vector2(metrics.feetX.toDouble(), metrics.top.toDouble()),
+        ),
+        super(
+          size: Vector2(
+            metrics.canvasWidth.toDouble(),
+            metrics.canvasHeight.toDouble(),
+          ),
+          anchor: Anchor(
+            metrics.feetX / metrics.canvasWidth,
+            metrics.ground / metrics.canvasHeight,
+          ),
+        );
 
   /// Delai entre les « +N » de deux coups d'une meme vague de coups.
   static const int chargeHitStaggerMs = 100;
   static const double chargeHitSpreadX = 28;
 
-  SpriteComponent get sprite;
-  /// Le flash d'un coup encaissé sur l'armure : cyan de 4, jusqu'à ce que la
-  /// réaction rende la bordure (D12).
-  void flashArmorHit();
-  double get entityBaseScale;
+  final SpriteMetrics metrics;
+  final OrnamentLayer ornaments;
+  late final SilhouetteFx silhouette;
+
+  String get spritePath;
+  String get shadowPath;
   bool get isPlayer;
   EntityStats get stats;
 
-  /// Le corps de la zone de la carte, en unités de la carte : sans ses
-  /// languettes.
-  Rect get bodyLocalRect;
+  /// L'échelle de repos : `s·k` pour un ennemi, `s` pour le héros (§5.5).
+  double get restScale;
 
-  /// Le rectangle auquel s'ancrent la barre, les languettes, les textes et les
-  /// effets (A16) : le gabarit d'un ennemi, la carte entière du héros.
-  Rect get anchorLocalRect => Rect.fromLTWH(0, 0, size.x, size.y);
+  /// L'échelle à laquelle les effets ramènent l'entité.
+  double get entityBaseScale;
 
-  /// La fenêtre de la carte, en unités de la carte : où se posent la gangue
-  /// de givre et le halo. Le défaut est la carte entière.
-  Rect get windowLocalRect => Rect.fromLTWH(0, 0, size.x, size.y);
+  /// La hauteur de la pile au-dessus de la couronne, en px réf.
+  double get pileHeight;
+
+  /// Les rectangles de la pile, en px réf, la couronne en (0, 0) : la part
+  /// des ornements dans la zone (A5).
+  List<Rect> get ornamentRects;
 
   void refreshBorderVisuals();
+
+  /// La créature, que les teintes des coups visent.
+  SpriteComponent get sprite => silhouette;
+
+  /// Pose la créature et le calque des ornements : la première chose que fait
+  /// le `onLoad` d'une entité.
+  void mountSilhouette() {
+    silhouette = SilhouetteFx(
+      creature: Sprite(game.images.fromCache(spritePath)),
+      shadow: Sprite(game.images.fromCache(shadowPath)),
+      metrics: metrics,
+    );
+    addAll([silhouette, ornaments]);
+  }
 
   String get activeLocale {
     final context = game.buildContext;
@@ -61,97 +101,112 @@ abstract class CombatEntity extends PositionComponent
   /// widget où les lire.
   AppLocalizations get l10n => lookupAppLocalizations(Locale(activeLocale));
 
-  late final StatusTabs leftTabs;
-  late final StatusTabs rightTabs;
+  /// Le point d'ancrage, au sol (A4).
+  Vector2 get feet => absolutePositionOf(
+        Vector2(metrics.feetX.toDouble(), metrics.ground.toDouble()),
+      );
+
+  /// Au-dessus des pieds, à la hauteur du pixel opaque le plus haut : où
+  /// s'empilent la barre et les textes.
+  Vector2 get crown => absolutePositionOf(
+        Vector2(metrics.feetX.toDouble(), metrics.top.toDouble()),
+      );
+
+  /// Entre la couronne et les pieds : où frappent les cartes et partent les
+  /// particules.
+  Vector2 get bodyCenter => (feet + crown) / 2;
+
+  /// La boîte de la créature, à l'écran.
+  Rect get silhouetteRect {
+    final box = metrics.box;
+    return Rect.fromPoints(
+      absolutePositionOf(Vector2(box.left, box.top)).toOffset(),
+      absolutePositionOf(Vector2(box.right, box.bottom)).toOffset(),
+    );
+  }
+
+  /// Le haut de la pile, d'où partent les textes flottants.
+  Vector2 get pileTop =>
+      crown - Vector2(0, pileHeight * game.boardUnit.s);
+
+  Iterable<Rect> get _shownOrnamentRects =>
+      ornaments.isVisible ? ornamentRects : const <Rect>[];
+
+  /// La zone de l'entité à l'écran (A5) : son masque élargi, à l'échelle
+  /// affichée, et les rectangles de sa pile.
+  EntityZone get zone {
+    final origin = absolutePositionOf(Vector2.zero());
+    final c = crown;
+    final k = absoluteScale.x * ornaments.scale.x;
+    return EntityZone(
+      mask: metrics.hitMask,
+      origin: origin.toOffset(),
+      scale: absoluteScale.x,
+      rects: [
+        for (final r in _shownOrnamentRects)
+          Rect.fromLTRB(
+            c.x + r.left * k,
+            c.y + r.top * k,
+            c.x + r.right * k,
+            c.y + r.bottom * k,
+          ),
+      ],
+    );
+  }
+
+  bool zoneContains(Vector2 point) => zone.contains(point.toOffset());
+
+  /// L'appui suit la même zone : le masque élargi, puis la pile (A5).
+  @override
+  bool containsLocalPoint(Vector2 point) {
+    if (metrics.hitMask.at(point.x.floor(), point.y.floor())) return true;
+    final local = Offset(
+      (point.x - ornaments.position.x) / ornaments.scale.x,
+      (point.y - ornaments.position.y) / ornaments.scale.y,
+    );
+    return _shownOrnamentRects.any((rect) => rect.contains(local));
+  }
 
   bool _hovered = false;
 
-  /// Pose les deux languettes contre [anchorLocalRect].
-  void addStatusTabs() {
-    leftTabs = StatusTabs(side: StatusSide.left, anchorRect: anchorLocalRect);
-    rightTabs = StatusTabs(side: StatusSide.right, anchorRect: anchorLocalRect);
-    addAll([leftTabs, rightTabs]);
-  }
-
-  /// Relit les entrées des deux languettes sur [stats] ; [counterId] est l'id
-  /// du compteur du passif actif du héros.
-  void refreshStatusTabs({String? counterId}) {
-    final readout = StatusReadout.of(
-      stats,
-      game.chargeCatalog,
-      l10n,
-      activeLocale,
-      counterId: counterId,
-    );
-    leftTabs.setEntries(readout.left);
-    rightTabs.setEntries(readout.right);
-    // Une largeur déroulée neuve peut changer le sens du déroulé.
-    if (_hovered) setHovered(true);
-  }
-
-  /// La zone de la carte en unités de la carte (spec P-05, §4.5 ; vague 2,
-  /// A17) : son corps et ses languettes, au repos comme déroulées. Le
-  /// rectangle au repos reste dans la zone quand une languette se déroule vers
-  /// l'intérieur : le pointeur qui l'a déroulée y est encore.
-  List<Rect> get _localZone => [
-        bodyLocalRect,
-        if (isLoaded)
-          for (final tabs in [leftTabs, rightTabs]) ...tabs.zoneLocalRects,
-      ];
-
-  /// La même zone, sur le canevas : le survol et le lâcher la lisent.
-  List<Rect> get zone => [for (final local in _localZone) _absoluteRect(local)];
-
-  bool zoneContains(Vector2 point) {
-    final offset = point.toOffset();
-    return zone.any((rect) => rect.contains(offset));
-  }
-
-  /// L'appui suit la même zone : la carte reçoit tout appui de sa zone, coins
-  /// au-dessus du canevas et languettes comprises (A17).
-  @override
-  bool containsLocalPoint(Vector2 point) {
-    final offset = point.toOffset();
-    return _localZone.any((rect) => rect.contains(offset));
-  }
-
-  /// La carte est sous la souris : ses languettes sont déroulées.
+  /// L'entité est sous la souris.
   bool get isHovered => _hovered;
 
-  /// La priorité de la carte parmi ses voisines : au-dessus d'elles quand elle
-  /// est survolée.
-  int get layerPriority => _hovered ? GameConstants.priorityEntityHovered : 0;
+  /// Sa priorité parmi les entités : le héros, le plus proche, à 0 (A6).
+  int get layerPriority => 0;
 
-  /// La carte survolée passe au-dessus de ses voisines et déroule ses deux
-  /// languettes, chacune vers l'intérieur si elle sortirait de l'écran (B39).
-  void setHovered(bool hovered) {
-    _hovered = hovered;
-    priority = layerPriority;
-    for (final tabs in [leftTabs, rightTabs]) {
-      tabs.setUnfolded(
-        hovered,
-        inward: hovered &&
-            unfoldsInward(
-              side: tabs.side,
-              attachEdge: absolutePositionOf(
-                Vector2(
-                  tabs.side == StatusSide.left
-                      ? anchorLocalRect.left
-                      : anchorLocalRect.right,
-                  0,
-                ),
-              ).x,
-              unfoldedWidth: tabs.unfoldedWidth * absoluteScale.x,
-              screenWidth: game.size.x,
-            ),
-      );
-    }
+  /// Le survol ne change plus la priorité (A6) : l'ennemi y ouvre ses statuts
+  /// cachés.
+  void setHovered(bool hovered) => _hovered = hovered;
+
+  /// Relit l'échelle de repos — `s` ou `k` ont changé — et la compensation
+  /// des ornements (D7), puis le filtrage.
+  void refreshRestScale() {
+    ornaments.scale = Vector2.all(game.boardUnit.s / restScale);
+    snapScale();
+    if (isLoaded) refreshFiltering();
   }
 
-  Rect _absoluteRect(Rect local) => Rect.fromPoints(
-        absolutePositionOf(Vector2(local.left, local.top)).toOffset(),
-        absolutePositionOf(Vector2(local.right, local.bottom)).toOffset(),
-      );
+  /// Pose l'échelle de base.
+  void snapScale() => scale = Vector2.all(entityBaseScale);
+
+  /// Net si et seulement si l'échelle physique affichée est entière (§5.1).
+  void refreshFiltering() {
+    final crisp = BoardUnit.crispAt(
+      entityBaseScale * game.boardUnit.devicePixelRatio,
+    );
+    silhouette.paint.filterQuality =
+        crisp ? FilterQuality.none : FilterQuality.medium;
+  }
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    refreshRestScale();
+  }
+
+  /// L'éclat cyan d'un coup encaissé sur l'armure (§5.8, D20).
+  void flashArmorHit() => silhouette.flash();
 
   void shieldHitAnimation() {
     removeAll(children.whereType<ScaleEffect>());
@@ -174,7 +229,6 @@ abstract class CombatEntity extends PositionComponent
       ]),
     );
 
-    // Le flash cyan d'un coup sur l'armure (D12).
     flashArmorHit();
   }
 
@@ -234,39 +288,6 @@ abstract class CombatEntity extends PositionComponent
     );
   }
 
-  void spawnDamageParticles({required Color color, required int count}) {
-    final rand = Random();
-    final centerPos = position.clone();
-
-    game.add(
-      ParticleSystemComponent(
-        particle: Particle.generate(
-          count: count,
-          lifespan: 0.6,
-          generator: (i) {
-            final angle = rand.nextDouble() * 2 * pi;
-            final targetOffset =
-                Vector2(cos(angle), sin(angle)) * (40 + rand.nextDouble() * 60);
-
-            return MovingParticle(
-              curve: Curves.easeOutCubic,
-              from: centerPos,
-              to: centerPos + targetOffset,
-              child: ScaledParticle(
-                child: CircleParticle(
-                  radius: 1.5 + rand.nextDouble() * 2.0,
-                  paint: Paint()
-                    ..color = color.withValues(alpha: 0.95)
-                    ..style = PaintingStyle.fill,
-                ),
-              ),
-            );
-          },
-        ),
-      )..priority = priority + 10,
-    );
-  }
-
   /// La teinte qui joue sur le sprite : deux `ColorEffect` concurrents se
   /// disputeraient son filtre, la suivante remplace donc celle-ci.
   Effect? _spriteTint;
@@ -316,106 +337,6 @@ abstract class CombatEntity extends PositionComponent
     );
   }
 
-  void spawnFloatingText(
-    String text,
-    Color color,
-    Vector2 globalPos, {
-    bool isCritical = false,
-    bool isPoison = false,
-    bool isShield = false,
-  }) {
-    final ft = FloatingText(
-      text: text,
-      color: color,
-      position: globalPos,
-      isUpward: isPlayer,
-      isCritical: isCritical,
-      isPoison: isPoison,
-      isShield: isShield,
-    );
-    ft.priority = 200;
-    game.add(ft);
-  }
-
-  /// Le « +N » de chaque coup que le nouvel etat a de plus que l'ancien, un
-  /// texte par coup, decales dans le temps et de cote pour ne pas se recouvrir.
-  void _spawnChargeHitBonuses(EntityStats oldStats, EntityStats newStats) {
-    final fresh = newStats.chargeHits.skip(oldStats.chargeHits.length).toList();
-    for (var k = 0; k < fresh.length; k++) {
-      final text = '+${fresh[k].bonus}';
-      final offsetX = (k - (fresh.length - 1) / 2) * chargeHitSpreadX;
-      Future.delayed(Duration(milliseconds: k * chargeHitStaggerMs), () {
-        if (!isMounted) return;
-        spawnFloatingText(
-          text,
-          ChargeHalo.color,
-          position + Vector2(offsetX, -anchorLocalRect.height * scale.y / 2),
-        );
-      });
-    }
-  }
-
-  FrostShell? _frostShell;
-  FrostVignette? _frostVignette;
-
-  /// Pose et retire les etats qui durent, a la transition de leur piste de
-  /// charge : le halo d'une piste `amplifyHits` active, la gangue d'une piste
-  /// `skipAction` en attente ou `weakenDealt` active, et le givre aux coins
-  /// de l'ecran pour cette derniere.
-  void refreshChargeVisuals(EntityStats oldStats, EntityStats newStats) {
-    final wasHaloed = _hasActiveAmplify(oldStats);
-    final isHaloed = _hasActiveAmplify(newStats);
-    if (isHaloed && !wasHaloed) {
-      final window = windowLocalRect;
-      add(
-        ChargeHalo(
-          size: Vector2(window.width, window.height),
-          position: Vector2(window.left, window.top),
-        ),
-      );
-    } else if (wasHaloed && !isHaloed) {
-      for (final halo in children.whereType<ChargeHalo>()) {
-        halo.fadeOut();
-      }
-    }
-
-    final oldFrost = _frostKind(oldStats);
-    final newFrost = _frostKind(newStats);
-    if (newFrost != null && oldFrost == null) {
-      final window = windowLocalRect;
-      _frostShell = FrostShell(
-        size: Vector2(window.width, window.height),
-        position: Vector2(window.left, window.top),
-        opacity: newFrost == RuptureKind.skipAction
-            ? FrostShell.enemyOpacity
-            : FrostShell.heroOpacity,
-      );
-      add(_frostShell!);
-      if (newFrost == RuptureKind.skipAction) {
-        _squeezeAnimation();
-      } else {
-        _frostVignette = FrostVignette(
-          size: game.size.clone(),
-          priority: GameConstants.priorityFrostVignette,
-        );
-        game.add(_frostVignette!);
-      }
-    } else if (newFrost == null && oldFrost != null) {
-      _frostShell?.fadeOut();
-      _frostShell = null;
-      _frostVignette?.fadeOut();
-      _frostVignette = null;
-    }
-  }
-
-  /// Cesse de tenir la gangue et la rend (nulle s'il n'y en a pas) : elle
-  /// reste affichee, mais aucune transition ne la retrouve plus.
-  FrostShell? releaseFrost() {
-    final shell = _frostShell;
-    _frostShell = null;
-    return shell;
-  }
-
   /// Le serrement de la carte pendant la montee de la gangue : echelle de
   /// base × 1 → 0,97 → 1, creux a mi-course.
   void _squeezeAnimation() {
@@ -440,6 +361,123 @@ abstract class CombatEntity extends PositionComponent
     _frostVignette?.removeFromParent();
     _frostVignette = null;
     super.onRemove();
+  }
+
+  void spawnDamageParticles({required Color color, required int count}) {
+    final rand = Random();
+    final centerPos = bodyCenter;
+
+    game.add(
+      ParticleSystemComponent(
+        particle: Particle.generate(
+          count: count,
+          lifespan: 0.6,
+          generator: (i) {
+            final angle = rand.nextDouble() * 2 * pi;
+            final targetOffset =
+                Vector2(cos(angle), sin(angle)) * (40 + rand.nextDouble() * 60);
+
+            return MovingParticle(
+              curve: Curves.easeOutCubic,
+              from: centerPos,
+              to: centerPos + targetOffset,
+              child: ScaledParticle(
+                child: CircleParticle(
+                  radius: 1.5 + rand.nextDouble() * 2.0,
+                  paint: Paint()
+                    ..color = color.withValues(alpha: 0.95)
+                    ..style = PaintingStyle.fill,
+                ),
+              ),
+            );
+          },
+        ),
+      )..priority = GameConstants.priorityFloatingText,
+    );
+  }
+
+  void spawnFloatingText(
+    String text,
+    Color color,
+    Vector2 globalPos, {
+    bool isCritical = false,
+    bool isPoison = false,
+    bool isShield = false,
+  }) {
+    final ft = FloatingText(
+      text: text,
+      color: color,
+      position: globalPos,
+      isUpward: isPlayer,
+      isCritical: isCritical,
+      isPoison: isPoison,
+      isShield: isShield,
+    );
+    ft.priority = GameConstants.priorityFloatingText;
+    game.add(ft);
+  }
+
+  /// Le « +N » de chaque coup que le nouvel etat a de plus que l'ancien, un
+  /// texte par coup, decales dans le temps et de cote, au haut de la pile.
+  void _spawnChargeHitBonuses(EntityStats oldStats, EntityStats newStats) {
+    final fresh = newStats.chargeHits.skip(oldStats.chargeHits.length).toList();
+    for (var k = 0; k < fresh.length; k++) {
+      final text = '+${fresh[k].bonus}';
+      final offsetX = (k - (fresh.length - 1) / 2) * chargeHitSpreadX;
+      Future.delayed(Duration(milliseconds: k * chargeHitStaggerMs), () {
+        if (!isMounted) return;
+        spawnFloatingText(
+          text,
+          SilhouetteFx.chargeColor,
+          pileTop + Vector2(offsetX, 0),
+        );
+      });
+    }
+  }
+
+  FrostVeil? _frostVeil;
+  FrostVignette? _frostVignette;
+
+  /// Pose et retire les etats qui durent, a la transition de leur piste de
+  /// charge : le halo jaune d'une piste `amplifyHits` active, le voile de gel
+  /// d'une piste `skipAction` en attente ou `weakenDealt` active, et le givre
+  /// aux coins de l'ecran pour cette derniere.
+  void refreshChargeVisuals(EntityStats oldStats, EntityStats newStats) {
+    final wasHaloed = _hasActiveAmplify(oldStats);
+    final isHaloed = _hasActiveAmplify(newStats);
+    if (isHaloed != wasHaloed) silhouette.setChargeHalo(isHaloed);
+
+    final oldFrost = _frostKind(oldStats);
+    final newFrost = _frostKind(newStats);
+    if (newFrost != null && oldFrost == null) {
+      _frostVeil = silhouette.raiseFrost(
+        newFrost == RuptureKind.skipAction
+            ? FrostShell.enemyOpacity
+            : FrostShell.heroOpacity,
+      );
+      if (newFrost == RuptureKind.skipAction) {
+        _squeezeAnimation();
+      } else {
+        _frostVignette = FrostVignette(
+          size: game.size.clone(),
+          priority: GameConstants.priorityFrostVignette,
+        );
+        game.add(_frostVignette!);
+      }
+    } else if (newFrost == null && oldFrost != null) {
+      _frostVeil?.fadeOut();
+      _frostVeil = null;
+      _frostVignette?.fadeOut();
+      _frostVignette = null;
+    }
+  }
+
+  /// Cesse de tenir le voile et le rend (nul s'il n'y en a pas) : il reste
+  /// posé, mais aucune transition ne le retrouve plus (R7).
+  FrostVeil? releaseFrost() {
+    final veil = _frostVeil;
+    _frostVeil = null;
+    return veil;
   }
 
   /// La sorte de rupture dont la gangue est appelee par un etat : `skipAction`
@@ -484,7 +522,7 @@ abstract class CombatEntity extends PositionComponent
         spawnFloatingText(
           '-$lostArmor',
           const Color(0xFF3B82F6), // Technical premium blue
-          position + Vector2(0, (anchorLocalRect.height / 2 - 20) * scale.y),
+          bodyCenter,
           isShield: true,
         );
         game.audio.onMoment(GameMoment.armorHit);
@@ -494,7 +532,7 @@ abstract class CombatEntity extends PositionComponent
         spawnFloatingText(
           '+$gainedArmor',
           Colors.lightBlueAccent,
-          position + Vector2(0, -anchorLocalRect.height * scale.y / 2),
+          pileTop,
         );
         // Gagner de l'armure et en encaisser un coup sont deux evenements
         // opposes : ils partageaient `armorHit` avant le 2026-08-29, si bien
@@ -515,14 +553,10 @@ abstract class CombatEntity extends PositionComponent
               ? const Color(0xFFF59E0B)
               : const Color(0xFFF87171)); // Red spectrum
 
-      final double verticalOffset = isPlayer
-          ? -anchorLocalRect.height / 4
-          : anchorLocalRect.height / 2;
-
       spawnFloatingText(
         '-$lostHp',
         damageColor,
-        position + Vector2(0, verticalOffset * scale.y),
+        bodyCenter,
         isCritical: isCritical,
         isPoison: isPoisonDamage,
       );

@@ -1235,12 +1235,6 @@
       "value": { "type": "int" }
     }
   },
-  "tabTurns": "{count, plural, =1{1 turn} other{{count} turns}}",
-  "@tabTurns": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "tabChargePoints": "{name} {points}/{threshold}",
   "@tabChargePoints": {
     "placeholders": {
@@ -1254,24 +1248,6 @@
     "placeholders": {
       "name": { "type": "String" },
       "points": { "type": "int" }
-    }
-  },
-  "tabChargeBonus": "+{bonus} per hit",
-  "@tabChargeBonus": {
-    "placeholders": {
-      "bonus": { "type": "int" }
-    }
-  },
-  "tabChargeWeakenNext": "−{percent}% damage next turn",
-  "@tabChargeWeakenNext": {
-    "placeholders": {
-      "percent": { "type": "int" }
-    }
-  },
-  "tabChargeWeakenNow": "−{percent}% damage this turn",
-  "@tabChargeWeakenNow": {
-    "placeholders": {
-      "percent": { "type": "int" }
     }
   },
   "statusPassiveCounter": "Counter",

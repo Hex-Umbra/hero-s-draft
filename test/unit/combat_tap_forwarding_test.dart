@@ -3,22 +3,33 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roguelike_card_game/game/components/entities/enemy_card.dart';
 import 'package:roguelike_card_game/game/components/entities/combat_health_bar.dart';
+import 'package:roguelike_card_game/game/components/entities/enemy_card.dart';
+import 'package:roguelike_card_game/game/components/entities/hero_crest.dart';
 import 'package:roguelike_card_game/game/components/entities/status_tabs.dart';
+import 'package:roguelike_card_game/game/heros_draft_game.dart';
+import 'package:roguelike_card_game/game/systems/ornament_layout.dart';
+import 'package:roguelike_card_game/game/systems/sprite_metrics.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
+import 'package:roguelike_card_game/models/data/audio_data.dart';
+import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
+import 'package:roguelike_card_game/services/audio/audio_director.dart';
+import 'package:roguelike_card_game/services/audio/audio_settings.dart';
+import 'package:roguelike_card_game/services/audio/silent_audio_backend.dart';
 
-import 'tier_frame_fixture.dart';
+import 'sprite_metrics_fixture.dart';
+import 'tier_mark_fixture.dart';
 
-/// La zone de la carte est son test d'appui (spec P-05 vague 2, A17) : ni la
-/// barre ni les languettes ne prennent plus d'appui.
+/// La zone de l'entité est son test d'appui (spec P-05 vague 3 bis, A5) : ni
+/// la barre, ni les crêtes, ni les languettes ne prennent d'appui ; le masque
+/// élargi et la pile le prennent.
 void main() {
-  const gabarit = Rect.fromLTWH(16, 16, 88, 120); // le tier 5
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-  EnemyCard card(int tier) => EnemyCard(
+  EnemyCard enemy({SpriteMetrics? metrics}) => EnemyCard(
         instance: EnemyInstance(
           id: 'e',
           data: const EnemyData(
@@ -29,77 +40,99 @@ void main() {
           ),
           stats: EntityStats(maxPv: 18, currentPv: 18, armure: 0, might: 4),
         ),
-        frame: testFrameOf(tier),
-        windowBackground: null,
+        metrics: metrics ?? testMetrics(),
+        markPath: testMarkPath(1),
+        markPixels: testMarkPixels(1),
         onTapEnemy: (_, _) {},
       );
 
-  test('ni la barre ni les languettes ne prennent d appui', () {
+  test('ni la barre ni les cretes ni les languettes ne prennent d appui', () {
     expect(CombatHealthBar.enemy(), isNot(isA<TapCallbacks>()));
+    expect(CombatHealthBar.hero(), isNot(isA<TapCallbacks>()));
     expect(
-      StatusTabs(side: StatusSide.right, anchorRect: gabarit),
+      HeroCrest(
+        layout: HeroOrnamentLayout.of(
+          feet: const Offset(0, 12),
+          crown: Offset.zero,
+          silhouette: const Rect.fromLTRB(-6, 0, 6, 12),
+        ),
+      ),
       isNot(isA<TapCallbacks>()),
     );
+    expect(StatusTabs(side: StatusSide.right), isNot(isA<TapCallbacks>()));
   });
 
-  test('la zone de la carte recoit l appui jusqu au haut de sa barre, coins '
-      'compris', () {
-    final tier1 = card(1);
-    expect(tier1.containsLocalPoint(Vector2(50, -2)), isTrue);
-    expect(tier1.containsLocalPoint(Vector2(50, -18)), isFalse);
-
-    // Au tier 2, la barre couvre x 4 à 92 ; les coins de part et d'autre,
-    // au-dessus du canevas, sont à la carte.
-    final tier2 = card(2);
-    expect(tier2.containsLocalPoint(Vector2(2, -10)), isTrue);
-    expect(tier2.containsLocalPoint(Vector2(94, -10)), isTrue);
-    expect(tier2.containsLocalPoint(Vector2(2, -14)), isFalse);
-    // Une épine du bord, un jour du cadre sous la fenêtre.
-    expect(tier2.containsLocalPoint(Vector2(1, 60)), isTrue);
-    expect(tier2.containsLocalPoint(Vector2(48, 125)), isTrue);
+  test('la zone par le masque : l anneau de 4 pixels d art recoit l appui, '
+      'au-dela non', () {
+    final e = enemy();
+    expect(e.containsLocalPoint(Vector2(0.5, 10)), isTrue);
+    expect(e.containsLocalPoint(Vector2(-0.5, 10)), isFalse);
+    expect(e.containsLocalPoint(Vector2(19.5, 10)), isTrue);
+    expect(e.containsLocalPoint(Vector2(20.5, 10)), isFalse);
   });
 
-  test('une languette deroulee vers l interieur garde son rectangle de repos '
-      'dans la zone', () {
-    final tabs = StatusTabs(side: StatusSide.right, anchorRect: gabarit);
-    tabs.setEntries(const [
-      StatusReadout(
-        key: 'poison:',
-        emoji: '🧪',
-        restValue: '3',
-        tone: ReadoutTone.debuff,
-        title: 'Poison 3',
-      ),
-    ]);
-    tabs.setUnfolded(true, inward: true);
+  test('la barre et la pile recoivent l appui par la zone', () {
+    final e = enemy();
+    // Le point (0, -70) du calque, posé sur la couronne (10, 6).
+    expect(e.containsLocalPoint(Vector2(10, -64)), isTrue);
+    expect(e.containsLocalPoint(Vector2(10, -200)), isFalse);
+  });
 
-    // Dans la carte : 120 est dans le rectangle de repos (103 à 125,5), hors du
-    // rectangle dessiné, qui finit au bord droit du gabarit (104).
-    const inRest = Offset(120, 30);
-    expect(tabs.localRect!.contains(inRest), isFalse);
-    expect(tabs.restLocalRect!.contains(inRest), isTrue);
-    expect(tabs.zoneLocalRects.any((r) => r.contains(inRest)), isTrue);
+  test('une silhouette vide ne prend que sa pile', () {
+    final e = enemy(metrics: testMetrics(opaque: Rect.zero));
+    expect(e.containsLocalPoint(Vector2(5, 5)), isFalse);
+    final bar = e.stackLayout.bar;
+    final ornaments = e.ornaments.position;
     expect(
-      tabs.zoneLocalRects.any((r) => r.contains(const Offset(150, 30))),
-      isFalse,
+      e.containsLocalPoint(
+        Vector2(ornaments.x + bar.center.dx, ornaments.y + bar.center.dy),
+      ),
+      isTrue,
     );
   });
 
-  test('la languette au repos est reduite d un quart, sa hauteur sur la carte '
-      'non', () {
-    final tabs = StatusTabs(side: StatusSide.right, anchorRect: gabarit);
-    tabs.setEntries(const [
-      StatusReadout(
-        key: 'poison:',
-        emoji: '🧪',
-        restValue: '3',
-        tone: ReadoutTone.debuff,
-        title: 'Poison 3',
+  test('sous la reduction et dans la fiche, l anneau suit l echelle', () {
+    final game = HerosDraftGame(
+      audio: AudioDirector(
+        backend: const SilentAudioBackend(),
+        data: const AudioData.disabled(),
+        settings: () => const AudioSettings(),
       ),
-    ]);
+      imagesToPreload: const [],
+      chargeCatalog: const ChargeCatalog.empty(),
+      onEnemiesDead: () {},
+      onPhaseChanged: (_) {},
+      onShowTooltip: (_, _, _) {},
+      onHideTooltip: () {},
+      onPlayCard: (_, _) => false,
+      onEnemyKilled: () {},
+      onResolveEnemyIntent: (_) {},
+      onEnemyActions: () => const [],
+      onStartEnemyTurn: () => false,
+      onResolveFireWave: () => false,
+      onResolveEnemyStatuses: () {},
+      onEndEnemyTurn: () {},
+      onSelectEnemy: (_) {},
+      onUpdateEnemyStats: (_, _) {},
+      onInspectionChanged: (_) {},
+    )..onGameResize(Vector2(1280, 800));
+    final e = enemy()..game = game;
+    e.position = Vector2(640, 400);
 
-    // 30 × 37 avant réduction (deux marges de 3 et un pas de 31) ; le haut
-    // reste 11 sous celui du gabarit.
-    expect(tabs.restLocalRect, const Rect.fromLTWH(103, 27, 22.5, 27.75));
+    void ringFollows() {
+      expect(e.zone.contains(e.absolutePositionOf(Vector2(0.5, 10)).toOffset()),
+          isTrue);
+      expect(
+          e.zone.contains(e.absolutePositionOf(Vector2(-0.5, 10)).toOffset()),
+          isFalse);
+    }
+
+    game.boardK = 0.87;
+    e.refreshRestScale();
+    ringFollows();
+
+    e.isInspected = true;
+    e.snapScale();
+    ringFollows();
   });
 }

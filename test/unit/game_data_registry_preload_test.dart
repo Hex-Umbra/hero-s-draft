@@ -3,13 +3,13 @@ import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/location_data.dart';
-import 'package:roguelike_card_game/models/data/tier_frame_data.dart';
 
-import 'tier_frame_fixture.dart';
+import 'tier_mark_fixture.dart';
 
 void main() {
   group('GameDataRegistry.imagesToPreload', () {
-    test('collects hero icons and enemy sprites without duplicates', () {
+    test('rassemble les sprites de combat, les ombres et les sprites d '
+        'ennemis sans doublon', () {
       final registry = GameDataRegistry(
         enemies: const [
           EnemyData(
@@ -17,18 +17,22 @@ void main() {
             maxHp: 18,
             baseDamage: 4,
             spritePath: 'enemy_slime.png',
+            shadowPath: 'enemy_slime_shadow.png',
           ),
           EnemyData(
             id: 'slime_clone',
             maxHp: 18,
             baseDamage: 4,
             spritePath: 'enemy_slime.png',
+            shadowPath: 'enemy_slime_shadow.png',
           ),
         ],
         heroes: const [
           HeroData(
             id: 'paladin',
             classCard: 'hero_paladin.png',
+            combatSprite: 'paladin_combat.png',
+            combatShadow: 'paladin_combat_shadow.png',
             maxHp: 100,
             maxMana: 3,
           ),
@@ -42,11 +46,16 @@ void main() {
 
       expect(
         registry.imagesToPreload,
-        unorderedEquals(['hero_paladin.png', 'enemy_slime.png']),
+        unorderedEquals([
+          'paladin_combat.png',
+          'paladin_combat_shadow.png',
+          'enemy_slime.png',
+          'enemy_slime_shadow.png',
+        ]),
       );
     });
 
-    test('skips empty paths', () {
+    test('ignore les chemins vides', () {
       final registry = GameDataRegistry(
         enemies: const [
           EnemyData(id: 'ghost', maxHp: 1, baseDamage: 1, spritePath: ''),
@@ -67,12 +76,11 @@ void main() {
       );
 
       expect(registry.imagesToPreload, isEmpty);
+      expect(registry.creatureSprites, isEmpty);
     });
 
-    // Sans cette assertion, un retour de `imagesToPreload` a l'ancien champ
-    // passerait inapercu : Flame ne prechargerait plus la seule grande image
-    // qu'il prechargeait, et rien n'echouerait avant l'affichage.
-    test('imagesToPreload prend la carte de classe, pas l icone', () {
+    test('prend le sprite de combat, ni la carte de classe ni l icone ; '
+        'creatureSprites ne prend pas les ombres', () {
       final registry = GameDataRegistry(
         cards: const [],
         relics: const [],
@@ -84,25 +92,42 @@ void main() {
             id: 'gambler',
             classCard: 'assets/data/classes/gambler/gambler.png',
             iconPath: 'assets/data/classes/gambler/icon.png',
+            combatSprite: 'assets/data/classes/gambler/combat.png',
+            combatShadow: 'assets/data/classes/gambler/combat_shadow.png',
             maxHp: 100,
             maxMana: 3,
           ),
         ],
-        enemies: const [],
+        enemies: const [
+          EnemyData(
+            id: 'orc',
+            maxHp: 1,
+            baseDamage: 1,
+            spritePath: 'assets/data/enemies/orc/sprite.png',
+            shadowPath: 'assets/data/enemies/orc/sprite_shadow.png',
+          ),
+        ],
       );
 
       expect(
         registry.imagesToPreload,
-        contains('assets/data/classes/gambler/gambler.png'),
+        contains('assets/data/classes/gambler/combat.png'),
+      );
+      expect(
+        registry.imagesToPreload,
+        isNot(contains('assets/data/classes/gambler/gambler.png')),
       );
       expect(
         registry.imagesToPreload,
         isNot(contains('assets/data/classes/gambler/icon.png')),
       );
+      expect(registry.creatureSprites, [
+        'assets/data/classes/gambler/combat.png',
+        'assets/data/enemies/orc/sprite.png',
+      ]);
     });
 
-    test('imagesToPreload ajoute les cinq cadres et les images du lieu courant',
-        () {
+    test('ajoute les cinq marques et le decor du lieu courant', () {
       final registry = GameDataRegistry(
         cards: const [],
         relics: const [],
@@ -111,24 +136,17 @@ void main() {
         forgeUpgrades: const [],
         heroes: const [],
         enemies: const [],
-        tierFrames: const TierFrameTable(testTierFrames),
+        tierMarks: testTierMarks(),
         locations: LocationCatalog.fromAssetKeys(const [
           'assets/data/locations/forest/combat.png',
-          'assets/data/locations/forest/window_1.png',
-          'assets/data/locations/forest/window_2.png',
-          'assets/data/locations/forest/window_3.png',
         ]),
       );
 
       expect(
         registry.imagesToPreload,
         unorderedEquals([
-          for (var tier = 1; tier <= 5; tier++)
-            'assets/data/frames/tier_$tier.png',
+          for (var tier = 1; tier <= 5; tier++) testMarkPath(tier),
           'assets/data/locations/forest/combat.png',
-          'assets/data/locations/forest/window_1.png',
-          'assets/data/locations/forest/window_2.png',
-          'assets/data/locations/forest/window_3.png',
         ]),
       );
     });

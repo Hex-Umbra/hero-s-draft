@@ -35,7 +35,7 @@ void main() {
   });
 
   test('la garde g = 56 u / s : en 1920 x 1009, l Orc au centre a 1,62', () {
-    final guard = boardTopGuard(hudUnit: hudUnitFor(1009), boardUnit: 1);
+    final guard = boardTopGuard(hudUnit: hudUnitFor(1009), s: 1);
 
     expect(factor(290, 530, guard: guard), closeTo(1.6196, 1e-4));
   });

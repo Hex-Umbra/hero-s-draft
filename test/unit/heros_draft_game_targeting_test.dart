@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flutter/gestures.dart';
 import 'dart:ui' show FilterQuality, Rect;
-import 'package:flutter/material.dart' show Colors;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/components/card_component.dart';
 import 'package:roguelike_card_game/game/components/entities/enemy_card.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/game_constants.dart';
 import 'package:roguelike_card_game/game/heros_draft_game.dart';
+import 'package:roguelike_card_game/game/components/visual_effects/silhouette_fx.dart';
+import 'package:roguelike_card_game/game/systems/layout_system.dart';
+import 'package:roguelike_card_game/game/systems/sprite_metrics.dart';
 import 'package:roguelike_card_game/game/systems/state_sync_system.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
@@ -16,13 +20,15 @@ import 'package:roguelike_card_game/models/data/audio_data.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/tier_mark_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/services/audio/audio_director.dart';
 import 'package:roguelike_card_game/services/audio/audio_settings.dart';
 import 'package:roguelike_card_game/services/audio/silent_audio_backend.dart';
 
-import 'tier_frame_fixture.dart';
+import 'sprite_metrics_fixture.dart';
+import 'tier_mark_fixture.dart';
 
 const _slime = EnemyData(
   id: 'slime',
@@ -30,6 +36,7 @@ const _slime = EnemyData(
   maxHp: 18,
   baseDamage: 4,
   spritePath: 'slime.png',
+  shadowPath: 'slime_shadow.png',
 );
 
 const _strike = CardData(
@@ -47,14 +54,51 @@ EnemyInstance _instance(String id) => EnemyInstance(
       stats: EntityStats(maxPv: 18, currentPv: 18, armure: 0, might: 4),
     );
 
-/// Une carte jamais montée : `game` posé à la main, pour que `baseScale` le
-/// lise ; aucun effet visuel ne joue sur une carte non chargée.
-EnemyCard _enemy(HerosDraftGame game, String id, {int tier = 1}) => EnemyCard(
+/// Un ennemi jamais monté : `game` posé à la main, pour que `baseScale` le
+/// lise ; aucun effet visuel ne joue sur un ennemi non chargé.
+EnemyCard _enemy(
+  HerosDraftGame game,
+  String id, {
+  int tier = 1,
+  SpriteMetrics? metrics,
+}) =>
+    EnemyCard(
       instance: _instance(id),
-      frame: testFrameOf(tier),
-      windowBackground: null,
+      metrics: metrics ?? testMetrics(),
+      markPath: testMarkPath(tier),
+      markPixels: testMarkPixels(tier),
       onTapEnemy: (_, _) {},
     )..game = game;
+
+HerosDraftGame _game({
+  List<String> imagesToPreload = const [],
+  TierMarkCatalog? tierMarks,
+}) =>
+    HerosDraftGame(
+      audio: AudioDirector(
+        backend: const SilentAudioBackend(),
+        data: const AudioData.disabled(),
+        settings: () => const AudioSettings(),
+      ),
+      imagesToPreload: imagesToPreload,
+      chargeCatalog: const ChargeCatalog.empty(),
+      tierMarks: tierMarks ?? const TierMarkCatalog.empty(),
+      onEnemiesDead: () {},
+      onPhaseChanged: (_) {},
+      onShowTooltip: (_, _, _) {},
+      onHideTooltip: () {},
+      onPlayCard: (_, _) => false,
+      onEnemyKilled: () {},
+      onResolveEnemyIntent: (_) {},
+      onEnemyActions: () => const [],
+      onStartEnemyTurn: () => false,
+      onResolveFireWave: () => false,
+      onResolveEnemyStatuses: () {},
+      onEndEnemyTurn: () {},
+      onSelectEnemy: (_) {},
+      onUpdateEnemyStats: (_, _) {},
+      onInspectionChanged: (_) {},
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -80,6 +124,7 @@ void main() {
       ),
       imagesToPreload: const [],
       chargeCatalog: const ChargeCatalog.empty(),
+      tierMarks: testTierMarks(),
       onEnemiesDead: () {},
       onPhaseChanged: (_) {},
       onShowTooltip: (_, _, _) {},
@@ -125,7 +170,7 @@ void main() {
     expect(game.devicePixelRatio, 1);
   });
 
-  test('la carte au repos est a l echelle du palier, un boss aussi', () {
+  test('l ennemi au repos est a s fois k, un boss aussi', () {
     final boss = EnemyCard(
       instance: EnemyInstance(
         id: 'boss',
@@ -133,23 +178,101 @@ void main() {
         stats: EntityStats(maxPv: 18, currentPv: 18, armure: 0, might: 4),
         isBoss: true,
       ),
-      frame: testFrameOf(1),
-      windowBackground: null,
+      metrics: testMetrics(),
+      markPath: testMarkPath(1),
+      markPixels: testMarkPixels(1),
       onTapEnemy: (_, _) {},
     )..game = game;
 
-    // En 1280 × 800, la carte entière tient entre la barre du haut (56) et
-    // le héros (304) : (304 − 56) / 153, sous la cible 2,2 × 800 / 1080 (B93).
-    expect(game.boardScale.frame, closeTo((304 - 56) / 153, 1e-9));
-    expect(e1.restScale, game.boardScale.frame);
-    expect(boss.restScale, game.boardScale.frame);
+    // En 1280 × 800 : t = 800 / 1080, à 26 % de 1, lissé.
+    final s = game.boardUnit.s;
+    expect(s, closeTo(0.740741, 1e-6));
+    expect(game.boardUnit.crisp, isFalse);
+    expect(game.boardK, 1);
+    expect(e1.restScale, s * game.boardK);
+    expect(boss.restScale, s * game.boardK);
+
+    game.boardK = 0.87;
+    e1.refreshRestScale();
+    // 1e-6 : l'échelle passe par `Vector2`, en Float32.
+    expect(e1.scale.x, closeTo(s * 0.87, 1e-6));
+    expect(e1.ornaments.scale.x, closeTo(1 / 0.87, 1e-6));
   });
 
-  test('la carte d un ennemi mesure le canevas de son tier, sa fenetre a l offset de la table', () {
-    final card = _enemy(game, 'e3', tier: 3);
+  test('l ennemi mesure le canevas de son sprite, ancre a ses pieds', () {
+    final enemy = _enemy(game, 'e3', tier: 3);
 
-    expect(card.size, Vector2(104, 136));
-    expect(card.windowLocalRect, const Rect.fromLTWH(20, 20, 64, 96));
+    expect(enemy.size, Vector2(20, 30));
+    expect(enemy.anchor, Anchor(10 / 20, 18 / 30));
+  });
+
+  test('un sprite de largeur impaire : les pieds sur la colonne W ~/ 2', () {
+    final enemy = _enemy(
+      game,
+      'mage',
+      metrics: testMetrics(
+        width: 229,
+        height: 346,
+        opaque: const Rect.fromLTRB(4, 4, 224, 334),
+      ),
+    );
+
+    expect(enemy.anchor.x, 114 / 229);
+    enemy.place(Vector2(640, 600), depth: 0);
+    expect(enemy.feet.x, closeTo(640, 1e-9));
+    expect(enemy.feet.y, closeTo(600, 1e-9));
+  });
+
+  test('les ennemis prennent la priorite de leur profondeur', () {
+    final e3 = _enemy(game, 'e3');
+    game.enemyCards.addAll([e1, e2, e3]);
+    game.layoutSystem = LayoutSystem()..game = game;
+
+    game.repositionEnemies();
+
+    expect([for (final e in game.enemyCards) e.priority], [-39, -40, -38]);
+    final s = game.boardUnit.s;
+    expect(e1.restPosition.y, closeTo(575.6 * s, 1));
+    expect(e2.restPosition.y, closeTo(530 * s, 1));
+    expect(e3.restPosition.y, closeTo(575.6 * s, 1));
+    expect(game.boardK, 1);
+  });
+
+  test('le heros a ses pieds en 940 s', () {
+    expect(game.heroFeet, Vector2(640, 696));
+  });
+
+  test('un tier sans marque leve (A31)', () {
+    final bare = _game()..onGameResize(Vector2(1280, 800));
+    final system = StateSyncSystem()..game = bare;
+    system.nextCombatState = CombatState(enemies: [_instance('e')]);
+
+    expect(
+      () => system.update(0),
+      throwsA(isA<StateError>().having(
+        (e) => e.message,
+        'message',
+        allOf(contains('e'), contains('tier 1')),
+      )),
+    );
+  });
+
+  test('metricsOf leve pour un sprite hors de creatureSprites', () {
+    expect(() => game.metricsOf('absent.png'), throwsStateError);
+  });
+
+  test('un prechargement qui echoue ne cree aucun systeme', () async {
+    final failing = _game(imagesToPreload: const ['absent.png']);
+
+    // Le cache de Flame garde un `then` sans gestionnaire d'erreur
+    // (`flame/lib/src/cache/images.dart`, `_ImageAsset.future`) : l'échec
+    // remonte une seconde fois, hors de `onLoad`, et la zone le retient.
+    final leaked = <Object>[];
+    await runZonedGuarded(
+      () => expectLater(failing.onLoad(), throwsA(anything)),
+      (error, _) => leaked.add(error),
+    );
+    expect(failing.stateSyncSystem, isNull);
   });
 
   test('le sprite du decor n est jamais lisse et reste au fond (B88)', () async {
@@ -375,7 +498,7 @@ void main() {
     game.handlePlayerTargeting(e1, 1);
     final before = inspections.single!.rect;
 
-    e1.place(Vector2(300, 200));
+    e1.place(Vector2(300, 200), depth: 0);
     game.repositionEnemies();
 
     expect(inspections, hasLength(2));
@@ -430,56 +553,22 @@ void main() {
     expect(cancellations, 0);
   });
 
-  test('la carte ouverte qui sortirait se decale : le decalage se lit sur le '
-      'rectangle avant decalage, inspectionRect rend le rectangle decale', () {
-    game.enemyCards.add(e1);
-    e1.place(Vector2(1250, 168));
-
-    game.handlePlayerTargeting(e1, 1);
-
-    // Ouverte à 2 × 1,6209, la carte de 88 de large déborde de 112,64 à
-    // droite : décalée de 113 vers la gauche, son bord droit à 1279,64.
-    final rect = inspections.single!.rect;
-    expect(rect.right, lessThanOrEqualTo(1280));
-    expect(rect.right, greaterThan(1279));
-    expect(rect.center.dx, closeTo(1250 - 113, 1e-6));
-    expect(e1.inspectionRect(), rect);
-  });
-
   test('la selection et la surbrillance posees avant le chargement se voient '
       'au chargement', () async {
     // Sans monter le jeu (D1) : les images sont mises au cache, et `onLoad`
-    // est appelé à la main sur des cartes jamais montées.
+    // est appelé à la main sur des ennemis jamais montés.
     final image = await createTestImage(width: 2, height: 2);
     game.images.add(_slime.spritePath, image);
-    game.images.add(testFrameOf(1).imagePath, image);
+    game.images.add(_slime.shadowPath, image);
+    game.images.add(testMarkPath(1), image);
 
     final highlighted = _enemy(game, 'h')..setHighlight(true);
     final selected = _enemy(game, 's')..setSelection(true);
     await highlighted.onLoad();
     await selected.onLoad();
 
-    final window = highlighted.windowLocalRect;
-    expect(highlighted.outline.color, Colors.cyanAccent);
-    expect(highlighted.outline.strokeRect, window.inflate(1.5));
-    expect(selected.outline.color, Colors.amber);
-    expect(selected.outline.strokeRect, window.inflate(2));
+    expect(highlighted.silhouette.outline, SilhouetteOutline.cyan);
+    expect(selected.silhouette.outline, SilhouetteOutline.amber);
+    expect(selected.silhouette.amberHalo, isTrue);
   });
-
-  for (var tier = 1; tier <= 5; tier++) {
-    test('tier $tier : la carte ouverte est au double, sa descente garde le '
-        'haut de sa barre', () {
-      final enemy = _enemy(game, 'e$tier', tier: tier);
-      game.enemyCards.add(enemy);
-      enemy.place(Vector2(640, 300));
-      final f = game.boardScale.frame;
-
-      game.handlePlayerTargeting(enemy, 1);
-
-      expect(enemy.baseScale, closeTo(2 * enemy.restScale, 1e-12));
-      // 1e-3 : la place passe par `Vector2`, en Float32
-      // (`vector_math-2.2.0/lib/src/vector_math/vector2.dart:9`).
-      expect(inspections.single!.rect.top, closeTo(300 - 77 * f, 1e-3));
-    });
-  }
 }

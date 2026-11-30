@@ -1469,17 +1469,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String tabTurns(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tours',
-      one: '1 tour',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String tabChargePoints(String name, int points, int threshold) {
     return '$name $points/$threshold';
   }
@@ -1487,21 +1476,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String tabChargeOpen(String name, int points) {
     return '$name $points';
-  }
-
-  @override
-  String tabChargeBonus(int bonus) {
-    return '+$bonus par coup';
-  }
-
-  @override
-  String tabChargeWeakenNext(int percent) {
-    return '−$percent % de dégâts au prochain tour';
-  }
-
-  @override
-  String tabChargeWeakenNow(int percent) {
-    return '−$percent % de dégâts ce tour';
   }
 
   @override

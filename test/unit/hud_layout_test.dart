@@ -31,9 +31,9 @@ void main() {
   });
 
   test('la garde du haut g = 56 u / s', () {
-    expect(boardTopGuard(hudUnit: 1, boardUnit: 1), 56);
+    expect(boardTopGuard(hudUnit: 1, s: 1), 56);
     expect(
-      boardTopGuard(hudUnit: hudUnitFor(1009), boardUnit: 1),
+      boardTopGuard(hudUnit: hudUnitFor(1009), s: 1),
       closeTo(52.32, 1e-2),
     );
   });

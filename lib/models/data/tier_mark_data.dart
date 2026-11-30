@@ -40,4 +40,7 @@ class TierMarkCatalog {
   /// Le chemin complet de la marque du [tier], ou `null` quand il n'en porte
   /// pas (A31).
   String? markFor(int tier) => _marks[tier];
+
+  /// Les chemins des marques, que le préchargement lit.
+  Iterable<String> get paths => _marks.values;
 }

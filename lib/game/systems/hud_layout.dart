@@ -16,9 +16,9 @@ double hudUnitFor(double logicalHeight) =>
 const double boardTopClearance = 56;
 
 /// La garde `g` du haut du plateau, en px réf de plateau : le dégagement du
-/// HUD ([hudUnit]) ramené à l'unité du plateau ([boardUnit]).
-double boardTopGuard({required double hudUnit, required double boardUnit}) =>
-    boardTopClearance * hudUnit / boardUnit;
+/// HUD ([hudUnit]) ramené à l'unité du plateau ([s]).
+double boardTopGuard({required double hudUnit, required double s}) =>
+    boardTopClearance * hudUnit / s;
 
 /// Le décalage horizontal de l'orbe de mana et du sceau, du centre de l'écran.
 const double hudOrbOffsetX = 495;

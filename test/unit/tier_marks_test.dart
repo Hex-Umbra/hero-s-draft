@@ -18,14 +18,8 @@ void main() {
       final bundle = FakeBundle({
         'assets/data/xp_curve.json': '{"xpPerLevelByAct":[100]}',
         'assets/data/effect_icons.json': '{}',
-        'assets/data/tier_frames.json':
-            '{"frames":[{"tier":2,"size":[96,128],"window":[16,16]}]}',
-        'assets/data/frames/tier_2.png': '',
         'assets/data/tier_marks/tier_1.png': '',
         'assets/data/locations/forest/combat.png': '',
-        'assets/data/locations/forest/window_1.png': '',
-        'assets/data/locations/forest/window_2.png': '',
-        'assets/data/locations/forest/window_3.png': '',
         'assets/data/enemies/rat/enemy.json':
             '{"maxHp":10,"baseDamage":1,"spritePath":"rat.png","shadowPath":"rat_shadow.png","tier":2,'
             '"intents":[{"effects":[{"type":"damage","value":1,"target":"hero"}]}]}',

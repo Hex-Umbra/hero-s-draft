@@ -72,12 +72,11 @@ void main() {
     // l assertion.
     expect(countUnder('assets/data/classes/', 6), 6, reason: 'signatures');
 
-    // Les cinq documents de configuration restent a plat.
+    // Les quatre documents de configuration restent a plat.
     expect(json, contains('assets/data/audio.json'));
     expect(json, contains('assets/data/patch_notes.json'));
     expect(json, contains('assets/data/xp_curve.json'));
     expect(json, contains('assets/data/effect_icons.json'));
-    expect(json, contains('assets/data/tier_frames.json'));
   });
 
   test('les images d entites sont declarees, pas seulement presentes', () async {
@@ -94,12 +93,9 @@ void main() {
       expect(assets, contains('assets/data/enemies/$id/sprite_shadow.png'));
     }
     for (var tier = 1; tier <= 5; tier++) {
-      expect(assets, contains('assets/data/frames/tier_$tier.png'));
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
-    for (final name in ['combat', 'window_1', 'window_2', 'window_3']) {
-      expect(assets, contains('assets/data/locations/forest/$name.png'));
-    }
+    expect(assets, contains('assets/data/locations/forest/combat.png'));
   });
 
   test('le registre se charge entierement depuis le vrai bundle', () async {

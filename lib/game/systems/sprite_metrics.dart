@@ -179,6 +179,7 @@ class EntityZone {
   /// pris.
   bool contains(Offset point) {
     if (rects.any((rect) => rect.contains(point))) return true;
+    if (scale <= 0) return false;
     final x = ((point.dx - origin.dx) / scale).floor();
     final y = ((point.dy - origin.dy) / scale).floor();
     return mask.at(x, y);

@@ -4,8 +4,8 @@ import 'package:flame/effects.dart';
 import 'package:flutter/material.dart' hide Image;
 import '../heros_draft_game.dart';
 import '../game_constants.dart';
-import 'board_scale.dart';
-import 'enemy_row.dart';
+import 'arc_layout.dart';
+import 'ornament_layout.dart';
 import 'hand_geometry.dart';
 
 class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
@@ -103,36 +103,40 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     game.refreshHover();
   }
 
+  /// Pose les ennemis sur l'arc (spec P-05 vague 3 bis, §5.3) : leurs pieds,
+  /// le facteur commun `k`, le rang de profondeur de chacun (A6). Le seul
+  /// écrivain de la place d'un ennemi.
   void repositionEnemies() {
     final enemyCards = game.enemyCards;
     if (enemyCards.isEmpty) {
-      // Le dernier ennemi vient de partir : sa carte qui s'efface ne reste pas
-      // survolée.
+      // Le dernier ennemi vient de partir : il ne reste pas survolé.
       game.refreshEntityHover();
       return;
     }
 
-    // Le centre de chaque fenêtre, sur le pixel physique (spec P-05, vague 2,
-    // §5.6) ; l'ancre de la carte est le centre de sa fenêtre.
-    final ratio = game.devicePixelRatio;
-    final centers = placeRow(
-      slots: [for (final enemy in enemyCards) slotOf(enemy.frame)],
-      unit: game.boardScale.frame,
-      screenWidth: game.size.x,
-      devicePixelRatio: ratio,
+    final unit = game.boardUnit;
+    final placement = placeOnArc(
+      [
+        for (final enemy in enemyCards)
+          ArcEntity(
+            left: enemy.metrics.left.toDouble(),
+            right: enemy.metrics.right.toDouble(),
+            height: enemy.metrics.height.toDouble(),
+            stack: EnemyStackLayout.stackFor(enemy.markPixels),
+          ),
+      ],
+      bandHalfWidth: arcBandHalfWidth(game.size.x, unit.s),
+      guard: game.boardGuard,
     );
-    final rowY = enemyRowCenterYFor(
-      game.size.y,
-      scale: game.boardScale,
-      devicePixelRatio: ratio,
-    );
-
-    for (int i = 0; i < enemyCards.length; i++) {
-      enemyCards[i].place(Vector2(centers[i], rowY));
+    game.boardK = placement.k;
+    final ranks = depthRanks([for (final feet in placement.feet) feet.dy]);
+    for (var i = 0; i < enemyCards.length; i++) {
+      final feet = unit.toScreen(placement.feet[i], screenWidth: game.size.x);
+      enemyCards[i].place(Vector2(feet.dx, feet.dy), depth: ranks[i]);
     }
 
     // Le plateau vient de changer sous un pointeur peut-être immobile :
-    // l'arbitre du survol relit les cartes de combat.
+    // l'arbitre du survol relit les entités.
     game.refreshEntityHover();
   }
 }

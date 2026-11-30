@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:flame/cache.dart';
 import 'package:flame/game.dart';
 import 'package:flame/components.dart';
-import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
 import 'package:flutter/widgets.dart' show View;
 import 'components/card_component.dart';
@@ -19,7 +18,7 @@ import '../models/data/hero_data.dart';
 import '../models/data/card_data.dart';
 import '../models/data/charge_data.dart';
 import '../models/data/location_data.dart';
-import '../models/data/tier_frame_data.dart';
+import '../models/data/tier_mark_data.dart';
 import '../models/entity_stats.dart';
 import 'game_constants.dart';
 
@@ -37,9 +36,10 @@ import 'systems/layout_system.dart';
 import 'systems/hand_geometry.dart';
 import 'systems/entity_hover.dart';
 import 'systems/decor_fit.dart';
-import 'systems/board_scale.dart';
+import 'components/entities/status_drawer.dart';
 import 'systems/board_unit.dart';
-import 'systems/enemy_row.dart';
+import 'systems/hud_layout.dart';
+import 'systems/sprite_metrics.dart';
 
 /// La fiche ouverte, telle que `GameScreen` la reflète (spec P-05 vague 1,
 /// A12) : l'ennemi, et le rectangle de sa carte agrandie à l'arrivée, barre
@@ -68,8 +68,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   CardComponent? hoveredCard;
   CardComponent? focusedCard;
 
-  /// La carte de combat sous la souris, ennemi ou héros : ses languettes sont
-  /// déroulées. Nulle au doigt, qui ne survole jamais.
+  /// L'entité sous la souris, ennemi ou héros : un ennemi survolé ouvre ses
+  /// statuts cachés. Nulle au doigt, qui ne survole jamais.
   CombatEntity? hoveredEntity;
 
   StateSyncSystem? stateSyncSystem;
@@ -84,9 +84,6 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// glisser, qui l'emporte ailleurs.
   Vector2? _lastPointerPos;
 
-  /// La part de la hauteur où se pose le centre de la carte du héros.
-  static const double heroRowY = 0.51;
-
   /// L'échelle du héros et de la main pour une hauteur de jeu.
   static double scaleFactorFor(double height) => handScaleFor(height);
 
@@ -95,15 +92,30 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// L'échelle d'une carte en main, avant le survol et le repos.
   double get handCardScale => handCardScaleFor(size.y);
 
-  /// Le palier du plateau des ennemis (spec P-05, vague 2, §5.1), relu à
-  /// chaque [onGameResize] avant que la taille ne descende aux cartes.
-  BoardScale get boardScale => _boardScale;
-  late BoardScale _boardScale;
-
   /// L'unite du plateau `s` et son rapport de pixels (spec P-05 vague 3 bis,
-  /// A24), relus a chaque [onGameResize] ; [boardScale] reste jusqu'a son retrait.
+  /// A24), relus a chaque [onGameResize].
   BoardUnit get boardUnit => _boardUnit;
   late BoardUnit _boardUnit;
+
+  /// Le facteur commun de l'arc (A7), que seul `LayoutSystem.repositionEnemies`
+  /// écrit.
+  double boardK = 1;
+
+  /// L'unité du HUD, `u` (A15).
+  double get hudUnit => hudUnitFor(size.y);
+
+  /// La garde du haut du plateau, `g`, en px réf de plateau (A15).
+  double get boardGuard => boardTopGuard(hudUnit: hudUnit, s: boardUnit.s);
+
+  /// Les pieds du héros, en (W/2, 940·s), depuis le haut de l'écran (B109,
+  /// B124).
+  Vector2 get heroFeet {
+    final feet = boardUnit.toScreen(
+      const Offset(960, heroFeetRefY),
+      screenWidth: size.x,
+    );
+    return Vector2(feet.dx, feet.dy);
+  }
 
   RunState? get currentRunState => stateSyncSystem?.currentState;
   CombatState? get currentCombatState => stateSyncSystem?.currentCombatState;
@@ -126,10 +138,27 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// et le nom de leur état rompu (spec P-53, A2).
   final ChargeCatalog chargeCatalog;
 
-  /// Les cadres des tiers, injectés comme [chargeCatalog] : la carte d'un
-  /// ennemi y prend son canevas et sa fenêtre. Vide, aucun ennemi n'a de
-  /// carte (`StateSyncSystem` le refuse).
-  final TierFrameTable tierFrames;
+  /// Les marques des tiers, injectées comme [chargeCatalog] : un ennemi y
+  /// prend celle de son tier. Vide, aucun ennemi ne naît (`StateSyncSystem` le
+  /// refuse, A31).
+  final TierMarkCatalog tierMarks;
+
+  /// Les sprites dont les métriques se lisent au chargement (A2) : les
+  /// créatures, jamais leurs ombres.
+  final List<String> creatureSprites;
+
+  final Map<String, SpriteMetrics> _metrics = {};
+
+  /// Les métriques du sprite [path], lues sur son alpha au chargement. Sans
+  /// repli : un sprite hors de [creatureSprites] est un bug de données.
+  SpriteMetrics metricsOf(String path) =>
+      _metrics[path] ??
+      (throw StateError(
+        'Aucune metrique pour $path : le sprite n est pas dans creatureSprites',
+      ));
+
+  /// Le panneau des statuts cachés de l'ennemi survolé (A20).
+  late final StatusDrawer statusDrawer = StatusDrawer();
 
   /// Le lieu dont le décor habille le combat, injecté comme [audio] ; nul,
   /// le fond reste la couleur du jeu.
@@ -227,7 +256,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     required this.onSelectEnemy,
     required this.onUpdateEnemyStats,
     required this.onInspectionChanged,
-    this.tierFrames = const TierFrameTable.empty(),
+    this.tierMarks = const TierMarkCatalog.empty(),
+    this.creatureSprites = const [],
     this.location,
     this.onEnemiesSpawned,
     this.onAnimationStateChanged,
@@ -275,7 +305,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     _lastPointerPos = pointer;
     combatVisualSystem?.updatePointer(pointer);
     if (_awaitingEnemyTarget) {
-      highlightEnemy(_livingEnemyAt(pointer));
+      highlightEnemy(enemyAt(pointer));
     }
     refreshHover();
     refreshEntityHover();
@@ -319,7 +349,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     final current = hovered == null ? -1 : entities.indexOf(hovered);
     final pointer = _lastPointerPos;
     if (pointer == null) {
-      // Sans point connu, rien ne se désigne ; mais une carte morte ou
+      // Sans point connu, rien ne se désigne ; mais une entité morte ou
       // mourante cesse d'être survolée (A9).
       if (current < 0) _setHoveredEntity(null);
       return;
@@ -327,18 +357,16 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     final index = pickHoveredEntity(
       zones: [for (final entity in entities) entity.zone],
       current: current < 0 ? null : current,
+      currentDrawer: hovered == null ? null : statusDrawer.rectOf(hovered),
       pointer: pointer.toOffset(),
     );
     _setHoveredEntity(index == null ? null : entities[index]);
   }
 
-  /// La même carte encore survolée relit son déroulé : sa place ou son échelle
-  /// a pu changer sous le pointeur, et le sens du déroulé avec elles (B39).
   void _setHoveredEntity(CombatEntity? entity) {
-    if (entity != hoveredEntity) {
-      hoveredEntity?.setHovered(false);
-      hoveredEntity = entity;
-    }
+    if (entity == hoveredEntity) return;
+    hoveredEntity?.setHovered(false);
+    hoveredEntity = entity;
     entity?.setHovered(true);
   }
 
@@ -423,14 +451,19 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         children.whereType<EnemyCard>().where(enemyCards.contains),
       );
 
-  /// L'ennemi vivant dont la zone contient le point, le dessiné par-dessus
-  /// d'abord : l'ennemi survolé, dont les languettes déroulées passent sur
-  /// ses voisins (A8), puis, entre deux languettes voisines qui se
-  /// superposent (B91), celle qui se voit.
-  EnemyCard? _livingEnemyAt(Vector2 canvasPos) => topmostWhere(
-        enemiesInDrawOrder,
-        (enemy) => _isAlive(enemy) && enemy.zoneContains(canvasPos),
-      );
+  /// L'ennemi vivant sous [point], pour l'appui et le lâcher : le tiroir
+  /// ouvert appartient à son ennemi avant toute autre zone, sinon le dessiné
+  /// par-dessus — celui que l'appui de Flame choisit (A27).
+  EnemyCard? enemyAt(Vector2 point) {
+    final owner = statusDrawer.ownerAt(point.toOffset());
+    if (owner is EnemyCard && enemyCards.contains(owner) && _isAlive(owner)) {
+      return owner;
+    }
+    return topmostWhere(
+      enemiesInDrawOrder,
+      (enemy) => _isAlive(enemy) && enemy.zoneContains(point),
+    );
+  }
 
   bool _isAlive(EnemyCard enemy) => !enemy.isDead && !enemy.isPendingDeath;
 
@@ -448,6 +481,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   Future<void> onLoad() async {
     await super.onLoad();
 
+    // Les images et les métriques d'abord (A2) : `StateSyncSystem`, qui fait
+    // naître les entités, n'est ajouté qu'après.
+    await images.loadAll(imagesToPreload);
+    await _readSpriteMetrics();
+
     final system = StateSyncSystem();
     stateSyncSystem = system;
     final animSys = CardAnimationSystem();
@@ -462,8 +500,6 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     await add(visualSys);
     await add(laySys);
 
-    await images.loadAll(imagesToPreload);
-
     final decorPath = location?.decorFor(DecorScreen.combat);
     if (decorPath != null) {
       final decor = decorSpriteFor(await images.load(decorPath));
@@ -472,25 +508,27 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       _placeDecor();
     }
     add(_inspectionVeil = InspectionVeil(size: size.clone()));
+    add(statusDrawer);
+  }
+
+  /// Lit l'alpha de chaque créature, une fois (A2).
+  Future<void> _readSpriteMetrics() async {
+    for (final path in creatureSprites) {
+      final image = images.fromCache(path);
+      final bytes = await image.toByteData(format: ImageByteFormat.rawRgba);
+      _metrics[path] = SpriteMetrics.fromRgba(
+        bytes!.buffer.asUint8List(),
+        image.width,
+        image.height,
+      );
+    }
   }
 
   @override
   void onGameResize(Vector2 size) {
-    final ratio = devicePixelRatio;
-    _boardUnit = BoardUnit.of(Size(size.x, size.y), ratio);
-    _boardScale = boardScaleFor(
-      screen: Size(size.x, size.y),
-      devicePixelRatio: ratio,
-      rowCenterY: rowCenterYFor(size.y, devicePixelRatio: ratio),
-      rowFloorY: size.y * heroRowY -
-          HeroCard.cardHeight / 2 *
-              scaleFactorFor(size.y) *
-              HeroCard.boardScaleRatio,
-    );
+    _boardUnit = BoardUnit.of(Size(size.x, size.y), devicePixelRatio);
     super.onGameResize(size);
-    if (heroCard != null) {
-      heroCard!.position = Vector2(size.x / 2, size.y * heroRowY);
-    }
+    heroCard?.position = heroFeet;
     if (enemyCards.isNotEmpty) {
       repositionEnemies();
     }
@@ -566,17 +604,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
     for (var card in deadCards) {
       audio.onMoment(GameMoment.enemyDeath, source: card.data);
-      card.isDead = true;
-      card.add(OpacityEffect.to(0.0, EffectController(duration: 0.4)));
-      card.add(
-        ScaleEffect.to(
-          Vector2.zero(),
-          EffectController(duration: 0.4),
-          onComplete: () {
-            card.removeFromParent();
-          },
-        ),
-      );
+      card.playDeath();
       enemyCards.remove(card);
     }
     repositionEnemies();

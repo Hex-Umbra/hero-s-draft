@@ -50,16 +50,16 @@ class CombatVisualSystem extends Component with HasGameReference<HerosDraftGame>
       }
       game.add(
         FireBurst(
-          position: bearer.position.clone(),
-          radius: 1.5 * bearer.anchorLocalRect.width * bearer.scale.x,
+          position: bearer.bodyCenter,
+          radius: 1.5 * bearer.silhouetteRect.width,
           onComplete: () {
             for (final splash in resolution.splashes) {
               final neighbour = _cardOf(splash.targetId);
               if (neighbour == null) continue;
               game.add(
                 Fireball(
-                  from: bearer.position,
-                  to: neighbour.position.clone(),
+                  from: bearer.bodyCenter,
+                  to: neighbour.bodyCenter,
                   onArrive: () {
                     if (!neighbour.isMounted) return;
                     neighbour.resolvePendingVisualStats();
@@ -70,8 +70,7 @@ class CombatVisualSystem extends Component with HasGameReference<HerosDraftGame>
                     neighbour.spawnFloatingText(
                       '+$charge ${statusEmoji(resolution.chargeId)}',
                       FireBurst.edge,
-                      neighbour.position +
-                          Vector2(0, -neighbour.anchorLocalRect.height * neighbour.scale.y / 2),
+                      neighbour.pileTop,
                     );
                   },
                 ),

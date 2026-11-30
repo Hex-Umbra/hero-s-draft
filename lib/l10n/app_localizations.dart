@@ -2192,12 +2192,6 @@ abstract class AppLocalizations {
   /// **'{name} {value}'**
   String tabDebuff(String name, int value);
 
-  /// No description provided for @tabTurns.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 turn} other{{count} turns}}'**
-  String tabTurns(int count);
-
   /// No description provided for @tabChargePoints.
   ///
   /// In en, this message translates to:
@@ -2209,24 +2203,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} {points}'**
   String tabChargeOpen(String name, int points);
-
-  /// No description provided for @tabChargeBonus.
-  ///
-  /// In en, this message translates to:
-  /// **'+{bonus} per hit'**
-  String tabChargeBonus(int bonus);
-
-  /// No description provided for @tabChargeWeakenNext.
-  ///
-  /// In en, this message translates to:
-  /// **'−{percent}% damage next turn'**
-  String tabChargeWeakenNext(int percent);
-
-  /// No description provided for @tabChargeWeakenNow.
-  ///
-  /// In en, this message translates to:
-  /// **'−{percent}% damage this turn'**
-  String tabChargeWeakenNow(int percent);
 
   /// No description provided for @statusPassiveCounter.
   ///

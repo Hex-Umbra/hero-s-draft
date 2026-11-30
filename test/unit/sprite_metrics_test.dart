@@ -129,4 +129,18 @@ void main() {
     );
     expect(withRect.contains(const Offset(5, 5)), isTrue);
   });
+
+  test('EntityZone a echelle nulle ne contient que ses rectangles', () {
+    final full = _maskOf(4, 4, _block(0, 3, 0, 3));
+    final zone = EntityZone(mask: full, origin: Offset.zero, scale: 0);
+    expect(zone.contains(Offset.zero), isFalse);
+
+    final withRect = EntityZone(
+      mask: full,
+      origin: Offset.zero,
+      scale: 0,
+      rects: [const Rect.fromLTWH(0, 0, 4, 4)],
+    );
+    expect(withRect.contains(const Offset(1, 1)), isTrue);
+  });
 }

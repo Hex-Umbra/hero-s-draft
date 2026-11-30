@@ -1,56 +1,76 @@
-import 'dart:math';
-import 'package:flame/components.dart';
+import 'dart:ui';
+
 import 'package:flame/events.dart';
-import 'package:flutter/material.dart';
 import '../../../models/entity_stats.dart';
 import '../effect_icon.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/charge_data.dart';
+import '../../../models/data/hero_data.dart';
 import '../../../services/audio/game_moment.dart';
+import '../../game_constants.dart';
 import '../../systems/charge_rules.dart';
+import '../../systems/ornament_layout.dart';
 import '../../systems/passives/passive_counters.dart';
+import '../../systems/status_readout.dart';
 import '../visual_effects/fire_wave_effects.dart';
+import '../visual_effects/silhouette_fx.dart';
 import 'combat_entity.dart';
+import 'hero_crest.dart';
+import 'status_tabs.dart';
 
+/// Le héros sur le plateau, nu sur le sol comme les ennemis (spec P-05 vague
+/// 3 bis, B115, §6.2) : sa créature, sa barre et sa paire au-dessus de sa
+/// tête, ses languettes contre ses flancs.
 class HeroCard extends CombatEntity with TapCallbacks {
+  HeroCard(this.stats, {required this.hero, required super.metrics});
+
   @override
   EntityStats stats;
-  final String imagePath;
+  final HeroData hero;
   bool suppressArmorChangeAnimation = false;
+
+  HeroCrest? _crest;
+  final StatusTabs bonusTabs = StatusTabs(side: StatusSide.left);
+  final StatusTabs alterationTabs = StatusTabs(side: StatusSide.right);
+
+  /// Ses ornements, dans le repère du calque : la couronne en (0, 0), les
+  /// pieds dessous, sa silhouette au repos.
+  late final HeroOrnamentLayout ornamentLayout = HeroOrnamentLayout.of(
+    feet: Offset(0, metrics.height.toDouble()),
+    crown: Offset.zero,
+    silhouette: Rect.fromLTRB(
+      metrics.box.left - metrics.feetX,
+      metrics.box.top - metrics.top,
+      metrics.box.right - metrics.feetX,
+      metrics.box.bottom - metrics.top,
+    ),
+  );
 
   @override
   bool get isPlayer => true;
-
-  late final RectangleComponent borderInfo;
   @override
-  late final SpriteComponent sprite;
-
-  /// La carte du héros en pixels de carte, avant son échelle.
-  static const double cardWidth = 120;
-  static const double cardHeight = 160;
-
-  /// Ce qui agrandit la carte du héros sur le plateau, au-delà de `scaleFactor`.
-  static const double boardScaleRatio = 1.3;
-
-  HeroCard(this.stats, {required this.imagePath})
-    : super(size: Vector2(cardWidth, cardHeight));
+  String get spritePath => hero.combatSprite;
+  @override
+  String get shadowPath => hero.combatShadow;
 
   @override
-  double get entityBaseScale => game.scaleFactor * boardScaleRatio;
+  double get restScale => game.boardUnit.s;
 
   @override
-  void refreshBorderVisuals() {
-    _refreshBorderVisuals();
-  }
+  double get entityBaseScale => restScale;
 
   @override
-  void flashArmorHit() {
-    borderInfo.paint.color = Colors.cyanAccent;
-    borderInfo.paint.strokeWidth = 4;
-  }
+  double get pileHeight => heroStackAboveCrown;
 
   @override
-  Rect get bodyLocalRect => Rect.fromLTWH(0, 0, size.x, size.y);
+  List<Rect> get ornamentRects => [
+        ...?_crest?.zoneRects,
+        ...bonusTabs.zoneRects,
+        ...alterationTabs.zoneRects,
+      ];
+
+  @override
+  void refreshBorderVisuals() => _refreshBorderVisuals();
 
   /// L'id du compteur du passif actif, que la languette nomme « Compteur ».
   String? get _counterId {
@@ -59,47 +79,17 @@ class HeroCard extends CombatEntity with TapCallbacks {
   }
 
   bool _isHighlighted = false;
-  double _glowOpacity = 1.0;
-  double _totalTime = 0;
 
+  /// Cible possible d'une carte sur soi : le contour cyan (§5.8).
   void setHighlight(bool highlight) {
     if (_isHighlighted == highlight) return;
     _isHighlighted = highlight;
-
-    if (_isHighlighted) {
-      borderInfo.paint.color = Colors.cyanAccent;
-      borderInfo.paint.strokeWidth = 4;
-    } else {
-      borderInfo.paint.color = Colors.white;
-      borderInfo.paint.strokeWidth = 2;
-    }
+    if (isLoaded) _refreshBorderVisuals();
   }
 
-  @override
-  void update(double dt) {
-    super.update(dt);
-    if (_isHighlighted) {
-      _totalTime += dt;
-      _glowOpacity = 0.5 + 0.3 * sin(_totalTime * 4);
-    }
-  }
-
-  @override
-  void render(Canvas canvas) {
-    if (_isHighlighted) {
-      final rect = size.toRect();
-      final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(0));
-      final glowPaint = Paint()
-        ..color = Colors.cyanAccent.withValues(alpha: _glowOpacity)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 8 + (2 * _glowOpacity)
-        ..maskFilter = MaskFilter.blur(
-          BlurStyle.outer,
-          10 + (4 * _glowOpacity),
-        );
-      canvas.drawRRect(rrect, glowPaint);
-    }
-    super.render(canvas);
+  void _refreshBorderVisuals() {
+    silhouette.outline =
+        _isHighlighted ? SilhouetteOutline.cyan : SilhouetteOutline.none;
   }
 
   @override
@@ -126,40 +116,39 @@ class HeroCard extends CombatEntity with TapCallbacks {
 
   @override
   Future<void> onLoad() async {
-    anchor = Anchor.center;
-
-    // Appliquer l'échelle initiale (Agrandie pour le terrain)
-    scale = Vector2.all(game.scaleFactor * boardScaleRatio);
-
-    // Position par défaut au centre pour le joueur (sera mise à jour par onGameResize du jeu)
-    position = Vector2(game.size.x / 2, game.size.y * 0.6);
-
-    // Visuel Sprite
-    sprite = SpriteComponent(
-      sprite: Sprite(game.images.fromCache(imagePath)),
-      size: size,
-    );
-    add(sprite);
-
-    // Encadré de la carte
-    borderInfo = RectangleComponent(
-      size: size,
-      paint: Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-    add(borderInfo);
-
-    addStatusTabs();
-    refreshStatusTabs(counterId: _counterId);
+    mountSilhouette();
+    final crest = HeroCrest(layout: ornamentLayout);
+    _crest = crest;
+    bonusTabs.place(ornamentLayout);
+    alterationTabs.place(ornamentLayout);
+    ornaments.addAll([crest, bonusTabs, alterationTabs]);
+    refreshRestScale();
+    refreshFiltering();
+    _refreshOrnaments();
+    _refreshBorderVisuals();
   }
 
-  @override
-  void onGameResize(Vector2 size) {
-    super.onGameResize(size);
-    // Mettre à jour l'échelle lors du redimensionnement (Agrandie pour le terrain)
-    scale = Vector2.all(game.scaleFactor * boardScaleRatio);
+  /// La barre, la paire et les languettes, relues sur [stats].
+  void _refreshOrnaments() {
+    _crest?.bar.setValues(
+      currentPv: stats.currentPv,
+      maxPv: stats.maxPv,
+      armor: stats.armure,
+      veil: stats.maxPv > 0
+          ? (stats.armure / stats.maxPv).clamp(0.0, 1.0).toDouble()
+          : 0.0,
+      text: l10n.heroHpBar(stats.currentPv, stats.maxPv),
+    );
+    _crest?.setStats(might: stats.effectiveMight, armor: stats.armure);
+    final readout = StatusReadout.of(
+      stats,
+      game.chargeCatalog,
+      l10n,
+      activeLocale,
+      counterId: _counterId,
+    );
+    bonusTabs.setEntries(readout.left);
+    alterationTabs.setEntries(readout.right);
   }
 
   /// Etat en attente pendant qu'une carte s'anime, sur le modele de
@@ -198,29 +187,6 @@ class HeroCard extends CombatEntity with TapCallbacks {
     _applyStats(pending, _pendingSuppressArmorChange);
   }
 
-  void _applyStats(EntityStats newStats, bool suppressArmorChange) {
-    final ownFire = _ownFire(stats, newStats);
-    triggerHitReactions(
-      stats,
-      newStats,
-      suppressArmorChange: suppressArmorChange,
-      fireDamage: ownFire.burst || ownFire.ember,
-    );
-    // Apres les reactions : le rougeoiement remplace la teinte des degats.
-    if (ownFire.burst) {
-      game.add(
-        FireBurst(
-          position: position.clone(),
-          radius: 1.5 * size.x * scale.x,
-        ),
-      );
-    }
-    if (ownFire.ember) emberFlash();
-    refreshChargeVisuals(stats, newStats);
-    stats = newStats;
-    refreshStatusTabs(counterId: _counterId);
-  }
-
   /// Le Feu du heros resolu dans la transition (spec P-53, §5.2, F-a), lu sur
   /// chaque piste `explode` presente avant et apres : une rupture comptee en
   /// plus appelle l'eclair seul, sans boule de feu ; sinon, des points tombes
@@ -246,23 +212,32 @@ class HeroCard extends CombatEntity with TapCallbacks {
     return (burst: burst, ember: ember);
   }
 
-  void _refreshBorderVisuals() {
-    if (_isHighlighted) {
-      borderInfo.paint.color = Colors.cyanAccent;
-      borderInfo.paint.strokeWidth = 4;
-    } else {
-      borderInfo.paint.color = Colors.white;
-      borderInfo.paint.strokeWidth = 2;
+  void _applyStats(EntityStats newStats, bool suppressArmorChange) {
+    final ownFire = _ownFire(stats, newStats);
+    triggerHitReactions(
+      stats,
+      newStats,
+      suppressArmorChange: suppressArmorChange,
+      fireDamage: ownFire.burst || ownFire.ember,
+    );
+    // Apres les reactions : le rougeoiement remplace la teinte des degats.
+    if (ownFire.burst) {
+      game.add(
+        FireBurst(
+          position: bodyCenter,
+          radius: 1.5 * silhouetteRect.width,
+        ),
+      );
     }
+    if (ownFire.ember) emberFlash();
+    refreshChargeVisuals(stats, newStats);
+    stats = newStats;
+    _refreshOrnaments();
   }
 
   void buffAnimation(String iconType) {
-    // Faire popper l'icône
-    final effectIcon = EffectIcon(
-      iconType: iconType,
-      position: position + Vector2(0, -size.y * scale.y / 2),
-    );
-    effectIcon.priority = 200;
+    final effectIcon = EffectIcon(iconType: iconType, position: pileTop);
+    effectIcon.priority = GameConstants.priorityFloatingText;
     game.add(effectIcon);
   }
 }
