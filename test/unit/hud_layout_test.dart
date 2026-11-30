@@ -71,4 +71,24 @@ void main() {
     }
     near(small.actLevelAnchor, Offset(20 * u, 22 * u));
   });
+
+  test("l infobulle d une carte se pose a cote du heros, du cote oppose", () {
+    final left = cardTooltipFrame(
+      screen: const Size(1920, 1080),
+      onLeft: true,
+      medallionEdge: 695,
+    );
+    expect(left.right, 1241);
+    expect(left.top, 720);
+    expect(left.maxWidth, 300);
+    expect(left.left, isNull);
+
+    final right = cardTooltipFrame(
+      screen: const Size(1920, 1080),
+      onLeft: false,
+      medallionEdge: 1225,
+    );
+    expect(right.left, 1241);
+    expect(right.right, isNull);
+  });
 }

@@ -36,14 +36,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get endTurn => 'Fin de Tour';
 
   @override
-  String drawPile(int count) {
-    return 'Pioche: $count';
-  }
+  String get drawPileLabel => 'Pioche';
 
   @override
-  String discardPile(int count) {
-    return 'Défausse: $count';
-  }
+  String get discardPileLabel => 'Défausse';
 
   @override
   String get pause => 'PAUSE';

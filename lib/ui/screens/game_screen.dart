@@ -11,7 +11,6 @@ import '../../game/controllers/deck_controller.dart';
 import '../../game/controllers/combat_controller.dart';
 import '../../game/controllers/inventory_controller.dart';
 import '../../game/controllers/reward_controller.dart';
-import '../../game/systems/charge_rules.dart';
 import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
 import '../../models/combat_state.dart';
@@ -30,10 +29,7 @@ import '../widgets/effect_style.dart';
 import '../widgets/debug/debug_drawer.dart';
 import '../widgets/hud/dialogs/pause_dialog.dart';
 import '../widgets/hud/death_overlay.dart';
-import '../widgets/hud/combat_top_bar.dart';
-import '../widgets/hud/combat_bottom_hud.dart';
-import '../widgets/hud/turn_control_panel.dart';
-import '../widgets/hud/combat_side_panels.dart';
+import '../widgets/hud/combat_hud.dart';
 import '../widgets/hud/combat_phase_banner.dart';
 import '../widgets/hud/combat_tooltip_overlay.dart';
 import '../widgets/hud/enemy_sheet_panel.dart';
@@ -59,6 +55,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   String? _tooltipTitle;
   String? _tooltipDescription;
   CardType _tooltipCardType = CardType.skill;
+  CardTooltipAnchor _tooltipAnchor = (onLeft: true, medallionEdge: 0);
   bool _showTooltip = false;
 
   Color _getTooltipBorderColor() {
@@ -339,11 +336,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       onEnemyKilled: () {
         ref.read(runProvider.notifier).onEnemyKilled();
       },
-      onShowTooltip: (title, description, cardType) {
+      onShowTooltip: (title, description, cardType, anchor) {
         setState(() {
           _tooltipTitle = title;
           _tooltipDescription = description;
           _tooltipCardType = cardType;
+          _tooltipAnchor = anchor;
           _showTooltip = true;
         });
       },
@@ -551,6 +549,27 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     _refreshManaWarnings(previousMana);
   }
 
+  /// Le sceau de fin de tour : le premier appui avec du mana restant montre
+  /// l'avertissement, le second finit le tour (B126).
+  void _onEndTurnTap(RunState runState) {
+    final currentMana = runState.heroStats.currentMana;
+    if (currentMana > 0 && !_showRemainingManaWarning) {
+      setState(() {
+        _showRemainingManaWarning = true;
+        _showManaWarning = false;
+      });
+      return;
+    }
+    setState(() {
+      _showManaWarning = false;
+      _showRemainingManaWarning = false;
+    });
+    _disarmSignature();
+    ref.read(runProvider.notifier).endTurn();
+    ref.read(deckProvider.notifier).discardHand();
+    _game.executeTurn();
+  }
+
   void _triggerPhaseBanner(String text) async {
     setState(() {
       _phaseBannerText = text;
@@ -616,13 +635,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       isCompleted = currentNode.isCompleted;
     } catch (_) {}
 
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final bool isMobile = screenWidth < 600;
-    final double textScaleFactor = MediaQuery.textScalerOf(context).scale(1.0);
-    final double baseHudHeight = isMobile ? 100.0 : 88.0;
-    final double hudHeight = (baseHudHeight * textScaleFactor).clamp(88.0, 140.0);
-    final double hudWidth = isMobile ? screenWidth * 0.90 : screenWidth * 0.52;
-
     // Tour du joueur côté état et côté Flame, sans animation de carte : ce
     // qui permet de finir le tour, et de jouer une signature.
     final bool isPlayerActionable = combatState.turnPhase == TurnPhase.player &&
@@ -668,77 +680,37 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 ),
               ),
 
-              // HUD et Overlays dans une SafeArea
+              // Le HUD se mesure sur l'écran, comme le canevas de Flame : hors
+              // de la SafeArea, qui le décalerait du plateau (D15). Au-dessus
+              // du plateau, sous la bannière, l'infobulle et l'écran de mort.
+              if (!runState.isDead && !_showDraft)
+                CombatHud(
+                  act: runState.act,
+                  level: runState.currentLevel,
+                  muted: ref.watch(audioSettingsProvider).muted,
+                  onPauseTap: _showPauseMenu,
+                  onMuteTap: () {
+                    ref.read(audioSettingsProvider.notifier).toggleMute();
+                    ref.read(musicConductorProvider).refreshVolume();
+                  },
+                  currentMana: runState.heroStats.currentMana,
+                  maxMana: runState.heroStats.maxMana,
+                  reservePreview: reservePreview,
+                  canEndTurn: isPlayerActionable,
+                  onEndTurnTap: () => _onEndTurnTap(runState),
+                  showManaWarning: _showManaWarning,
+                  showRemainingManaWarning: _showRemainingManaWarning,
+                  turnCount: combatState.turnCount,
+                  drawCount: deckState.drawPile.length,
+                  discardCount: deckState.discardPile.length,
+                ),
+
+              // Les overlays dans une SafeArea
               SafeArea(
                 child: Stack(
                   children: [
 
                     if (!_showDraft && runState.isDead) const DeathOverlay(),
-
-                    if (!runState.isDead && !_showDraft)
-                      CombatTopBar(
-                        act: runState.act,
-                        currentLevel: runState.currentLevel,
-                        onPauseTap: _showPauseMenu,
-                        muted: ref.watch(audioSettingsProvider).muted,
-                        onMuteTap: () {
-                          ref.read(audioSettingsProvider.notifier).toggleMute();
-                          ref.read(musicConductorProvider).refreshVolume();
-                        },
-                      ),
-
-                    if (!runState.isDead && !_showDraft)
-                      CombatBottomHud(
-                        hudHeight: hudHeight,
-                        hudWidth: hudWidth,
-                        currentMana: runState.heroStats.currentMana,
-                        maxMana: runState.heroStats.maxMana,
-                        currentPv: runState.heroStats.currentPv,
-                        maxPv: runState.heroStats.maxPv,
-                        armure: runState.heroStats.armure,
-                        effectiveMight: runState.heroStats.effectiveMight,
-                        reservePreview: reservePreview,
-                      ),
-
-                    if (!runState.isDead && !_showDraft)
-                      CombatSidePanels(
-                        drawPileCount: deckState.drawPile.length,
-                        discardPileCount: deckState.discardPile.length,
-                        heroStatuses: runState.heroStats.statuses,
-                        heroChargeLines: ChargeRules.linesFor(runState.heroStats),
-                        charges: ref.watch(chargeCatalogProvider),
-                        enemies: combatState.enemies,
-                        effectIcons: gameData.effectIcons,
-                      ),
-
-                    // Après les panneaux latéraux : le bouton de fin de tour est
-                    // peint et touché au-dessus du panneau des intentions.
-                    if (!runState.isDead && !_showDraft)
-                      TurnControlPanel(
-                        canEndTurn: isPlayerActionable,
-                        onEndTurnTap: () {
-                          final currentMana = runState.heroStats.currentMana;
-                          if (currentMana > 0 && !_showRemainingManaWarning) {
-                            setState(() {
-                              _showRemainingManaWarning = true;
-                              _showManaWarning = false;
-                            });
-                            return;
-                          }
-                          setState(() {
-                            _showManaWarning = false;
-                            _showRemainingManaWarning = false;
-                          });
-                          _disarmSignature();
-                          ref.read(runProvider.notifier).endTurn();
-                          ref.read(deckProvider.notifier).discardHand();
-                          _game.executeTurn();
-                        },
-                        showManaWarning: _showManaWarning,
-                        showRemainingManaWarning: _showRemainingManaWarning,
-                        turnCount: combatState.turnCount,
-                        reservePreview: reservePreview,
-                      ),
 
                     // Phase Banner Overlay (Centre)
                     if (_showPhaseBanner)
@@ -751,6 +723,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       title: _tooltipTitle,
                       description: _tooltipDescription,
                       borderColor: _getTooltipBorderColor(),
+                      anchor: _tooltipAnchor,
                     ),
 
                     // Tiroir de debug, ancre au bord gauche et pose en dernier

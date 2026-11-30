@@ -96,3 +96,25 @@ class HudLayout {
     );
   }
 }
+
+/// Où se pose l'infobulle d'une carte (B125) : du côté opposé à la carte, et
+/// le bord extérieur du médaillon de ce côté, à l'écran.
+typedef CardTooltipAnchor = ({bool onLeft, double medallionEdge});
+
+/// La place de l'infobulle d'une carte (B125) : à côté du héros, du côté
+/// [onLeft], son bord intérieur à 16·u au-delà du médaillon de ce côté
+/// ([medallionEdge], à l'écran), son haut à `H − 360·u`, 300·u de large au
+/// plus.
+({double? left, double? right, double top, double maxWidth}) cardTooltipFrame({
+  required Size screen,
+  required bool onLeft,
+  required double medallionEdge,
+}) {
+  final u = hudUnitFor(screen.height);
+  return (
+    left: onLeft ? null : medallionEdge + 16 * u,
+    right: onLeft ? screen.width - (medallionEdge - 16 * u) : null,
+    top: screen.height - 360 * u,
+    maxWidth: 300 * u,
+  );
+}

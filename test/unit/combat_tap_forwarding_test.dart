@@ -102,7 +102,7 @@ void main() {
       chargeCatalog: const ChargeCatalog.empty(),
       onEnemiesDead: () {},
       onPhaseChanged: (_) {},
-      onShowTooltip: (_, _, _) {},
+      onShowTooltip: (_, _, _, _) {},
       onHideTooltip: () {},
       onPlayCard: (_, _) => false,
       onEnemyKilled: () {},

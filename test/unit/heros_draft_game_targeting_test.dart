@@ -119,7 +119,7 @@ HerosDraftGame _game({
       tierMarks: tierMarks ?? const TierMarkCatalog.empty(),
       onEnemiesDead: () {},
       onPhaseChanged: (_) {},
-      onShowTooltip: (_, _, _) {},
+      onShowTooltip: (_, _, _, _) {},
       onHideTooltip: () {},
       onPlayCard: (_, _) => false,
       onEnemyKilled: () {},
@@ -168,7 +168,7 @@ void main() {
       tierMarks: testTierMarks(),
       onEnemiesDead: () {},
       onPhaseChanged: (_) {},
-      onShowTooltip: (_, _, _) {},
+      onShowTooltip: (_, _, _, _) {},
       onHideTooltip: () {},
       onPlayCard: (card, _) {
         playedCards.add(card);

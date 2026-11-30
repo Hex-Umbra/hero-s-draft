@@ -152,17 +152,17 @@ abstract class AppLocalizations {
   /// **'End Turn'**
   String get endTurn;
 
-  /// No description provided for @drawPile.
+  /// No description provided for @drawPileLabel.
   ///
   /// In en, this message translates to:
-  /// **'Draw: {count}'**
-  String drawPile(int count);
+  /// **'Draw'**
+  String get drawPileLabel;
 
-  /// No description provided for @discardPile.
+  /// No description provided for @discardPileLabel.
   ///
   /// In en, this message translates to:
-  /// **'Discard: {count}'**
-  String discardPile(int count);
+  /// **'Discard'**
+  String get discardPileLabel;
 
   /// No description provided for @pause.
   ///

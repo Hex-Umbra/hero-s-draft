@@ -11,18 +11,8 @@
   "changeClass": "Change Class",
   "currentLevel": "Current Level",
   "endTurn": "End Turn",
-  "drawPile": "Draw: {count}",
-  "@drawPile": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "discardPile": "Discard: {count}",
-  "@discardPile": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
+  "drawPileLabel": "Draw",
+  "discardPileLabel": "Discard",
   "pause": "PAUSE",
   "resumeCombat": "Resume Combat",
   "playerTurn": "PLAYER TURN",

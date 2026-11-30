@@ -101,6 +101,7 @@ class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame
         card.card.data.getName(card.activeLocale),
         card.buildDetailedDescription(),
         card.card.data.type,
+        game.cardTooltipAnchor(card),
       );
     }
   }

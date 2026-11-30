@@ -210,7 +210,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   final void Function() onEnemiesDead;
   final void Function(TurnPhase) onPhaseChanged;
-  final void Function(String title, String description, CardType cardType) onShowTooltip;
+  final void Function(
+    String title,
+    String description,
+    CardType cardType,
+    CardTooltipAnchor anchor,
+  ) onShowTooltip;
   final void Function() onHideTooltip;
   final bool Function(CardInstance, EnemyCard?) onPlayCard;
   final VoidCallback? onEnemiesSpawned;
@@ -999,6 +1004,25 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         feet.dx + m.box.right - m.feetX,
         feet.dy + m.box.bottom - m.ground,
       ),
+    );
+  }
+
+  /// L'infobulle de [card] se pose du côté opposé à elle, à gauche pour la
+  /// carte du milieu, au-delà du médaillon de ce côté (B125).
+  CardTooltipAnchor cardTooltipAnchor(CardComponent card) {
+    final onLeft = card.originalPosition.x >= size.x / 2 - 1e-6;
+    final layout = _heroLayoutRef();
+    if (layout == null) return (onLeft: onLeft, medallionEdge: size.x / 2);
+    final s = boardUnit.s;
+    final center = boardUnit.toScreen(
+      layout.medallionCenter(onLeft ? 0 : 1),
+      screenWidth: size.x,
+    );
+    return (
+      onLeft: onLeft,
+      medallionEdge: onLeft
+          ? center.dx - medallionRadius * s
+          : center.dx + medallionRadius * s,
     );
   }
 

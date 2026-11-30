@@ -36,14 +36,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endTurn => 'End Turn';
 
   @override
-  String drawPile(int count) {
-    return 'Draw: $count';
-  }
+  String get drawPileLabel => 'Draw';
 
   @override
-  String discardPile(int count) {
-    return 'Discard: $count';
-  }
+  String get discardPileLabel => 'Discard';
 
   @override
   String get pause => 'PAUSE';

@@ -9,19 +9,23 @@ class ManaIndicator extends StatelessWidget {
   /// la flèche de la réserve : ce qui passera au prochain tour.
   final int reserveArrows;
 
+  /// La taille d'un cristal, réduite au-delà de cinq.
+  final double crystalSize;
+
   const ManaIndicator({
     super.key,
     required this.currentMana,
     required this.maxMana,
     this.reserveArrows = 0,
+    this.crystalSize = 24,
   });
 
   @override
   Widget build(BuildContext context) {
     final totalIcons = max(currentMana, maxMana);
-    double baseSize = 24.0;
+    double baseSize = crystalSize;
     if (totalIcons > 5) {
-      baseSize = (24.0 * 5 / totalIcons).clamp(12.0, 24.0);
+      baseSize = (crystalSize * 5 / totalIcons).clamp(crystalSize / 2, crystalSize);
     }
 
     return Wrap(
