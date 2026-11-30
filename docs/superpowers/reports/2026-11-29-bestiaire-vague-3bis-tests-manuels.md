@@ -1,8 +1,8 @@
 # Vague 3 bis — `0.6.3` — la mise en scène — tests manuels
 
 **Branche** : `feat/v0.6.3-langage-des-intentions` · **Compte rendu** : [2026-11-29-bestiaire-vague-3bis-compte-rendu.md](2026-11-29-bestiaire-vague-3bis-compte-rendu.md)
-**Testé le** : <JJ/MM/AAAA>, sur `<sha>` (le dernier commit qui touche au jeu est `338fa75d` ; les suivants sont des documents), sur <plateforme>
-**Résultat** : <K> ✅ · <L> ❌ · <M> non testés
+**Testé le** : 30/11/2026, sur `dde6be09` (le jeu livré en `338fa75d`, plus les deux corrections des tests : `dec0dfac`, `dde6be09`), sur Windows et le web (Chrome)
+**Résultat** : 46 ✅ · 0 ❌ · 0 non testés
 
 **Ce que la vague change, en bref.** **Tout le combat se voit autrement ; rien ne se joue autrement.** Les ennemis quittent leur cadre et leur fond de fenêtre : sprites neufs sur la grille ×1, leur ombre dessous, posés nus sur l'arène des pins, en arc autour du héros, placés par le moteur d'après la largeur de leur silhouette. Au-dessus de chaque tête, de haut en bas : l'intention, la marque du tier, la barre de PV, trois statuts. Le ciblage suit la silhouette (contour cyan, ambre et halo) et l'appui suit un masque élargi de 4 pixels. La fiche agrandit l'entité sur place ; le héros, neuf lui aussi, a la sienne. L'interface n'a plus de panneau : orbe, sceau, piles aux coins, icônes compactes, signatures en médaillons ; la main se range à 50 % et remonte. Le tutoriel est réécrit pour cette scène. Les règles de combat, les valeurs et les cycles des ennemis ne changent pas (`git diff 82844357 -- lib/game/controllers lib/game/services` est vide).
 
@@ -387,28 +387,28 @@
 - **Faire** : lire tout ce qui est neuf à l'écran.
 - **Attendu** : « Draw » et « Discard » sous les piles ; « END / TURN » dans le sceau, « Turn N » ; « Act 1 - Level: 1 » ; la barre du héros « N / N HP » (sur le plateau et dans sa fiche) ; la fiche : « PALADIN », « MAGE » ou « BERSERKER » (le nom anglais, sans article), « Lvl. 1 », « Armor N », « Might N », « DEBUFFS », « BUFFS », « SIGNATURES », « <name> · N Mana », « ready », « in 2 turns » / « in 1 turn » ; « Choose a target » sous un médaillon armé ; « Mana remaining. End your turn? », « No mana left. End your turn? », et sous *Channeling* « +N next turn », « N Mana in reserve. End your turn? ».
 - **Ne doit pas changer** : aucun texte français qui reste ; aucune clé brute ; les textes des intentions (vague 3, T18).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T44 — L'éditeur de contenu : les deux emplacements d'image du héros, l'ombre de l'ennemi
 - **Atteindre la situation** : accueil, colonne DEBUG, « EDITEUR DE CONTENU » (application Windows : il écrit dans le dépôt).
 - **Faire** : (a) onglet **Classe**, ouvrir le Paladin, puis une classe neuve (id `essai_vague_3bis`) ; (b) onglet **Ennemi**, ouvrir le Slime, puis un ennemi neuf ; (c) tenter une classe d'id `combat` ; (d) un coup d'œil aux autres onglets.
 - **Attendu** : (a) la classe a **deux emplacements d'image neufs, obligatoires** : « combatSprite » (`combat.png`) et « combatShadow » (`combat_shadow.png`), à côté de « classCard » ; une classe neuve reçoit l'image de remplacement **magenta**, qui se voit, en combat comme en ombre ; (b) l'ennemi a l'emplacement « shadowPath » (`sprite_shadow.png`), obligatoire ; aucun point d'ancrage ; (c) **refusée** : deux chemins d'image égaux ; (d) les autres onglets comme avant. **Nettoyer ensuite** : supprimer les dossiers d'essai, relancer `dart run tool/sync_assets.dart`, vérifier `git status`.
 - **Ne doit pas changer** : l'onglet Ennemi écrit les intentions au format de la vague 3 ; Carte, Signature, Relique, Passif, Événement… inchangés.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T45 — Les règles de combat, les valeurs des ennemis, le cycle de l'Orc
 - **Atteindre la situation** : « + Orc Furieux » seul à l'acte 1, PV du héros à 1000, Armure 0 ; puis un Slime, un Gobelin, un Squelette.
 - **Faire** : finir le tour six fois face à l'Orc, en lisant l'intention et les PV perdus ; quatre fois face au Squelette ; une fois face au Slime et au Gobelin.
 - **Attendu** (acte 1, niveau 1, comme en vague 3) : l'Orc **8, +2, 14, 10, +2, 16** (sa Puissance de 8 à 10 puis 12) ; le Squelette **8, 10, 8, 10** ; le Slime 4 ; le Gobelin 5 (un coup plus fort est un critique : Slime 5 %, Gobelin 10 %, Squelette 10 %, Orc 15 %) ; les PV : Slime 18, Gobelin 28, Squelette 22, Orc 50 ; l'XP et l'or : 25/10, 35/12, 50/15, 100/25.
 - **Ne doit pas changer** : tout ce qui se joue — dégâts, armure, Puissance, critique, charges, vol de vie, coûts, pioche, signatures et leur évolution ; l'ordre et les délais de la phase ennemie (vague 3).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T46 — Les écrans hors combat, la note de version, une run entière
 - **Atteindre la situation** : « JOUER » (run normale, sauvegardée), classe au choix.
 - **Faire** : quelques combats, une récompense, la carte du monde, une boutique, un événement, un repos, le deck, le dictionnaire des cartes ; quitter et reprendre ; ouvrir les notes de version.
 - **Attendu** : les écrans hors combat sont ceux de la `0.6.2` ; la run se sauvegarde et se reprend sur la carte du monde ; **la note de version `0.6.3`**, « Le Bestiaire Entre en Scène », s'affiche en tête des notes, en français.
 - **Ne doit pas changer** : la sauvegarde (rien de neuf n'est sauvegardé ; une sauvegarde d'une version antérieure n'a pas à se reprendre) ; le décor des autres écrans.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ---
 
@@ -430,3 +430,5 @@
 ## Défauts trouvés
 | # | Test | Ce qui a été vu | Gravité ressentie | Corrigé par |
 |:---:|:---|:---|:---|:---|
+| 1 | T11 | La souris quitte la carte survolée : la carte reste levée, trop grande, puis disparaît sous l'écran quand la main se range. Deux animations de pose dans la même frame s'additionnaient (un effet n'entre dans `children` qu'à la frame suivante). | bloquant | `dec0dfac` — `CardComponent.animateToPose`, seul écrivain de la pose |
+| 2 | T11 | La main au repos, à 50 %, trop petite sous l'écran. | réglage | `dde6be09` — la main au repos à ×0,8, l'écart à la même échelle ; la netteté du plateau garde sa marge (B105 inchangée), la carte du milieu passe devant les pieds du héros sur les fenêtres basses |
