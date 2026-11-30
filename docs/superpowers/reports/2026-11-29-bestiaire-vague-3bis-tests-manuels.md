@@ -300,21 +300,21 @@
 - **Faire** : finir le tour ; regarder le Slime pendant sa phase ; puis le tour suivant.
 - **Attendu** : à son tour, **le voile tient pendant les trois secousses**, puis **se brise en éclats autour de sa silhouette** (non plus dans un rectangle de fenêtre), et « Gelé » flotte au-dessus de sa pile ; il ne s'élance pas, le héros ne perd rien de lui ; au tour suivant, plus de voile, il attaque de nouveau.
 - **Ne doit pas changer** : la durée de sa phase (700 ms) ; l'autre ennemi agit normalement ; les pastilles barrées pendant le gel (vague 3, T13).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T32 — Coups, sursauts, critique, Feu, sur un ennemi et sur le héros
 - **Atteindre la situation** : un combat à trois ennemis dont un Orc **au centre** ; pour le critique, sur la carte du monde, onglet Heros, « Chance de critique (%) » à 100 ; pour le Feu, « +1 Feu » ×3 sur l'ennemi du milieu ; pour l'éclat, de l'Armure au héros (champ « Armure »).
 - **Faire** : (a) frapper un ennemi d'une attaque ; (b) un critique sur l'Orc du centre ; (c) finir le tour : les ennemis frappent le héros (avec puis sans armure) ; (d) le Feu de l'ennemi du milieu se résout à sa phase.
 - **Attendu** : (a) **le sursaut part des pieds** ; le nombre de dégâts part du milieu du corps ; la teinte du coup sur la créature seule, **l'ombre ni teintée ni cernée** ; (b) **le sursaut grandit vers le haut depuis les pieds**, les pieds restent au sol ; (c) le héros sursaute depuis ses pieds ; un coup sur son armure : **un bref éclat cyan** autour de sa silhouette (0,26 s), « −armure » au milieu du corps ; (d) l'explosion du Feu sur l'ennemi, puis **une boule de feu d'un corps à l'autre** vers chaque voisin ; les textes et icônes d'état au-dessus de la pile, jamais dans la tête.
 - **Ne doit pas changer** : les dégâts, le critique, la chaîne du Feu (12 et 1 Feu aux voisins), les sons.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T33 — Soin, armure, carte de zone sans cible
 - **Atteindre la situation** : en main une carte de soin, une carte d'Armure, une carte qui frappe tous les ennemis (ajoutée par l'onglet Deck sur la carte du monde au besoin) ; le Paladin et *Bouclier Sacré*.
 - **Faire** : jouer chacune ; jouer *Bouclier Sacré*.
 - **Attendu** : le soin : **des particules autour du corps du héros**, à sa taille ; l'armure : **un dôme centré sur son corps**, de rayon la moitié de sa hauteur ; la carte de zone vole vers **le milieu des ennemis vivants** (non plus vers le haut de l'écran) ; avant de partir, une carte jouée passe un instant au point de lancer, entre l'ennemi du centre et la tête du héros, et cache un instant la tête et la barre du héros (A32, attendu).
 - **Ne doit pas changer** : les valeurs de soin et d'armure ; la durée des animations.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T34 — Les filtres d'image sur Windows et sur le web
 - **Atteindre la situation** : le même combat (T29, T30) **dans l'application Windows**, puis **dans le build web (Chrome)**.
