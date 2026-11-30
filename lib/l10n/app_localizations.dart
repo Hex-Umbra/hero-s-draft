@@ -2132,6 +2132,12 @@ abstract class AppLocalizations {
   /// **'Intent not known yet.'**
   String get sheetIntentWaiting;
 
+  /// No description provided for @heroHpBar.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {max} HP'**
+  String heroHpBar(int current, int max);
+
   /// No description provided for @sheetHp.
   ///
   /// In en, this message translates to:

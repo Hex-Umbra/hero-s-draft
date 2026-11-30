@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+
+import '../../systems/ornament_layout.dart';
+import '../../systems/status_readout.dart';
+
+/// Les couleurs des ornements, celles des maquettes
+/// (`maquette_interfaces.py:24-25`).
+abstract final class OrnamentColors {
+  static const Color gold = Color(0xFF766734);
+  static const Color panel = Color(0xFF14141E);
+  static const Color amber = Color(0xFFFFBF40);
+  static const Color cyan = Color(0xFF00E5FF);
+  static const Color ink = Color(0xFF0A080E);
+}
+
+/// Un texte cerné de sombre, comme les maquettes l'écrivent (`outlined`).
+class OutlinedLabel {
+  OutlinedLabel(
+    String text, {
+    required double fontSize,
+    required Color color,
+    double stroke = 2,
+    FontWeight fontWeight = FontWeight.bold,
+    FontStyle? fontStyle,
+    bool struck = false,
+  })  : _stroke = _layout(
+          text,
+          TextStyle(
+            fontSize: fontSize,
+            fontWeight: fontWeight,
+            fontStyle: fontStyle,
+            foreground: Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2 * stroke
+              ..color = OrnamentColors.ink,
+          ),
+        ),
+        _fill = _layout(
+          text,
+          TextStyle(
+            fontSize: fontSize,
+            fontWeight: fontWeight,
+            fontStyle: fontStyle,
+            color: color,
+            decoration: struck ? TextDecoration.lineThrough : null,
+            decorationColor: color,
+          ),
+        );
+
+  final TextPainter _stroke;
+  final TextPainter _fill;
+
+  Size get size => _fill.size;
+
+  void paintCentered(Canvas canvas, Offset center) =>
+      _paint(canvas, center - Offset(size.width / 2, size.height / 2));
+
+  /// Le texte commence en [leftCenter], centré verticalement.
+  void paintLeft(Canvas canvas, Offset leftCenter) =>
+      _paint(canvas, leftCenter - Offset(0, size.height / 2));
+
+  void _paint(Canvas canvas, Offset topLeft) {
+    _stroke.paint(canvas, topLeft);
+    _fill.paint(canvas, topLeft);
+  }
+
+  static TextPainter _layout(String text, TextStyle style) => TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+}
+
+/// Un émoji ou une icône Material, dessiné centré.
+class Glyph {
+  Glyph.emoji(String emoji, double size)
+      : _painter = OutlinedLabel._layout(emoji, TextStyle(fontSize: size));
+
+  Glyph.icon(IconData icon, double size, Color color)
+      : _painter = OutlinedLabel._layout(
+          String.fromCharCode(icon.codePoint),
+          TextStyle(
+            fontSize: size,
+            color: color,
+            fontFamily: icon.fontFamily,
+            package: icon.fontPackage,
+          ),
+        );
+
+  final TextPainter _painter;
+
+  void paintCentered(Canvas canvas, Offset center) => _painter.paint(
+        canvas,
+        center - Offset(_painter.width / 2, _painter.height / 2),
+      );
+}
+
+/// Une icône de statut : son émoji, sa valeur cernée en bas à droite, à la
+/// couleur de sa lecture (`maquette_statuts.py:40-43`).
+class StatusIconPainter {
+  StatusIconPainter(StatusReadout entry)
+      : _emoji = Glyph.emoji(entry.emoji, 22),
+        _value = OutlinedLabel(
+          entry.restValue,
+          fontSize: 16,
+          color: StatusReadout.toneColor(entry.tone),
+        );
+
+  final Glyph _emoji;
+  final OutlinedLabel _value;
+
+  void paint(Canvas canvas, Offset center) {
+    _emoji.paintCentered(canvas, center);
+    _value.paintCentered(canvas, center + const Offset(13, 13));
+  }
+}
+
+/// La pastille « +N » des statuts (`maquette_statuts.py:46-48`).
+class MorePillPainter {
+  MorePillPainter(int count)
+      : _label = OutlinedLabel(
+          '+$count',
+          fontSize: 14,
+          color: OrnamentColors.amber,
+        );
+
+  final OutlinedLabel _label;
+
+  void paint(Canvas canvas, Rect rect) {
+    paintPanel(canvas, rect, radius: morePillRadius, alpha: 240);
+    _label.paintCentered(canvas, rect.center);
+  }
+}
+
+/// Un panneau des ornements : fond sombre arrondi, liseré d'or de 2.
+void paintPanel(
+  Canvas canvas,
+  Rect rect, {
+  double radius = 10,
+  int alpha = 225,
+}) {
+  final frame = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+  canvas.drawRRect(frame, Paint()..color = OrnamentColors.panel.withAlpha(alpha));
+  canvas.drawRRect(
+    frame.deflate(1),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = OrnamentColors.gold,
+  );
+}

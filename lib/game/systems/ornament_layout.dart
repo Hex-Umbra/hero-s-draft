@@ -21,6 +21,37 @@ const double pipHeight = 33;
 const double pipGap = 6;
 const double pipsAboveMark = 4;
 
+/// Une pastille d'intention, d'après la maquette à ×1,5
+/// (`maquette_interfaces.py:76-86`) : sa largeur hors texte, son rayon, la
+/// place de son icône et de sa valeur depuis son bord gauche, leurs tailles.
+const double pipBaseWidth = 57;
+const double pipRadius = 10;
+const double pipIconX = 22.5;
+const double pipValueX = 40.5;
+const double pipFontSize = 22;
+const double pipIconSize = 22;
+
+/// Les pastilles d'une intention, côte à côte à [pipGap], centrées sur
+/// [centerX], leur bas en [bottom] : une par largeur de texte de
+/// [valueWidths].
+List<Rect> pipRects({
+  required List<double> valueWidths,
+  required double bottom,
+  double centerX = 0,
+}) {
+  final widths = [for (final width in valueWidths) pipBaseWidth + width];
+  if (widths.isEmpty) return const [];
+  final total =
+      widths.reduce((a, b) => a + b) + pipGap * (widths.length - 1);
+  var left = centerX - total / 2;
+  final rects = <Rect>[];
+  for (final width in widths) {
+    rects.add(Rect.fromLTWH(left, bottom - pipHeight, width, pipHeight));
+    left += width + pipGap;
+  }
+  return rects;
+}
+
 /// Les px réf d'un pixel de la marque du tier.
 const double markPixelScale = 2;
 
@@ -98,6 +129,11 @@ class EnemyStackLayout {
   /// l'arc.
   double get stack => _crownY - pipsTop;
 
+  /// La hauteur de la pile pour une marque de [markPixels], sans couronne :
+  /// l'arc la lit avant que l'ennemi ne soit posé.
+  static double stackFor(Size markPixels) =>
+      EnemyStackLayout.of(crown: Offset.zero, markPixels: markPixels).stack;
+
   /// Les centres de [count] icônes de statut, au pas de [statusPitch], centrés.
   List<Offset> iconCenters(int count) => _centered(count, statusRowY);
 
@@ -151,8 +187,14 @@ class EnemyStackLayout {
 const Size heroBarSize = Size(220, 24);
 const double heroBarTopAboveCrown = 40;
 
-/// L'origine de la paire Puissance / armure, depuis les pieds et la couronne.
+/// L'origine de la paire Puissance / armure, depuis les pieds et la
+/// couronne : son `dx` est le bord gauche de la Puissance, son `dy` le milieu
+/// vertical des deux nombres.
 const Offset heroStatPairOffset = Offset(-62, -62);
+
+/// Le haut de la pile du héros au-dessus de sa couronne, d'où partent ses
+/// textes flottants : la paire, centrée à 62 et haute de 24 (D18).
+const double heroStackAboveCrown = 74;
 
 /// Les languettes du héros : leur taille, leur retrait à gauche et leur écart à
 /// droite de la silhouette, leur départ sous la couronne et leur pas.
@@ -172,6 +214,8 @@ const double medallionStackPitch = 100;
 /// Les ornements du héros, autour de sa silhouette au repos (§5.6, §6.2, §6.5).
 class HeroOrnamentLayout {
   final Rect bar;
+
+  /// Le bord gauche de la Puissance, le milieu vertical des deux nombres.
   final Offset statPairOrigin;
   final Offset _feet;
   final Offset _crown;

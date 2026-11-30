@@ -1186,6 +1186,13 @@
     }
   },
   "sheetIntentWaiting": "Intent not known yet.",
+  "heroHpBar": "{current} / {max} HP",
+  "@heroHpBar": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
   "sheetHp": "HP {current}/{max}",
   "@sheetHp": {
     "placeholders": {

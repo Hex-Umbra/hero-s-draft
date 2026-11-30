@@ -347,6 +347,7 @@
   "sheetIntentDefend": "Gagnera {value} d'Armure.",
   "sheetIntentBuff": "Gagnera {value} de Puissance.",
   "sheetIntentWaiting": "Intention pas encore connue.",
+  "heroHpBar": "{current} / {max} PV",
   "sheetHp": "PV {current}/{max}",
   "sheetArmor": "Armure {value}",
   "sheetMight": "Puissance {value}",

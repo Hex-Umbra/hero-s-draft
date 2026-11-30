@@ -57,6 +57,34 @@ void main() {
     }
   });
 
+  test('la pile se lit sans couronne', () {
+    const marks = [
+      (Size(12, 12), 147.0),
+      (Size(28, 12), 147.0),
+      (Size(32, 16), 155.0),
+      (Size(38, 17), 157.0),
+      (Size(44, 18), 159.0),
+    ];
+    for (final (pixels, stack) in marks) {
+      expect(EnemyStackLayout.stackFor(pixels), stack);
+      expect(
+        EnemyStackLayout.stackFor(pixels),
+        EnemyStackLayout.of(crown: const Offset(300, 400), markPixels: pixels)
+            .stack,
+      );
+    }
+  });
+
+  test('les pastilles cote a cote a 6, centrees, de 57 plus leur texte', () {
+    final rects = pipRects(valueWidths: [10, 30], bottom: -100);
+
+    expect(rects, const [
+      Rect.fromLTWH(-80, -133, 67, 33),
+      Rect.fromLTWH(-7, -133, 87, 33),
+    ]);
+    expect(pipRects(valueWidths: [], bottom: 0), isEmpty);
+  });
+
   test('les icones, le +N et le panneau des caches', () {
     final layout = EnemyStackLayout.of(
         crown: Offset.zero, markPixels: const Size(12, 12));

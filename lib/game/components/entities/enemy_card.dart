@@ -14,7 +14,7 @@ import '../../systems/enemy_row.dart';
 import '../../systems/entity_hover.dart';
 import '../visual_effects/frost_shell.dart';
 import '../effect_icon.dart';
-import 'enemy_health_bar.dart';
+import 'combat_health_bar.dart';
 import 'combat_entity.dart';
 import 'target_outline.dart';
 
@@ -30,7 +30,7 @@ class EnemyCard extends CombatEntity
   bool get isPlayer => false;
 
   late final TargetOutline outline;
-  late final EnemyHealthBar healthBar;
+  late final CombatHealthBar healthBar;
   @override
   late final SpriteComponent sprite;
 
@@ -300,7 +300,12 @@ class EnemyCard extends CombatEntity
     outline = TargetOutline(window: window);
     add(outline);
 
-    healthBar = EnemyHealthBar(anchorRect: anchorLocalRect);
+    healthBar = CombatHealthBar.enemy()
+      ..scale = Vector2.all(1)
+      ..position = Vector2(
+        anchorLocalRect.left,
+        anchorLocalRect.top + GameConstants.enemyHealthBarTop,
+      );
     add(healthBar);
 
     addStatusTabs();
@@ -343,6 +348,7 @@ class EnemyCard extends CombatEntity
       maxPv: stats.maxPv,
       armor: stats.armure,
       veil: ArmorVeil.fraction(armor: stats.armure, peak: _armorPeak),
+      text: '${stats.currentPv}/${stats.maxPv}',
     );
   }
 

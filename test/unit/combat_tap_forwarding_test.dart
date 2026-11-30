@@ -4,7 +4,7 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/components/entities/enemy_card.dart';
-import 'package:roguelike_card_game/game/components/entities/enemy_health_bar.dart';
+import 'package:roguelike_card_game/game/components/entities/combat_health_bar.dart';
 import 'package:roguelike_card_game/game/components/entities/status_tabs.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
@@ -35,7 +35,7 @@ void main() {
       );
 
   test('ni la barre ni les languettes ne prennent d appui', () {
-    expect(EnemyHealthBar(anchorRect: gabarit), isNot(isA<TapCallbacks>()));
+    expect(CombatHealthBar.enemy(), isNot(isA<TapCallbacks>()));
     expect(
       StatusTabs(side: StatusSide.right, anchorRect: gabarit),
       isNot(isA<TapCallbacks>()),

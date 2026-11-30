@@ -1419,6 +1419,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetIntentWaiting => 'Intention pas encore connue.';
 
   @override
+  String heroHpBar(int current, int max) {
+    return '$current / $max PV';
+  }
+
+  @override
   String sheetHp(int current, int max) {
     return 'PV $current/$max';
   }

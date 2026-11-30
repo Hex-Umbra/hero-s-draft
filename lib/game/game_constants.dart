@@ -11,6 +11,8 @@ class GameConstants {
   static const int priorityBackground = -100;
   /// Le givre aux coins de l'ecran : au-dessus du fond, sous les cartes.
   static const int priorityFrostVignette = -50;
+  /// Les statuts cachés d'un ennemi survolé (A20) : au-dessus des entités, sous la main.
+  static const int priorityStatusDrawer = 5;
   /// La carte de combat survolée : ses languettes déroulées passent sur la
   /// carte voisine, sous la main.
   static const int priorityEntityHovered = 5;
