@@ -6,7 +6,22 @@
 
 ## 0. Pour le propriétaire
 
-*À écrire à la fin de la vague (§3.8).*
+**Le principe** : l'écran du combat bascule d'un coup, sans interrupteur — les ennemis sur la clairière de pins, en arc autour du héros, sans cadre ; l'interface sans panneau ; la main au repos ; les deux fiches sur place ; les sprites neufs. Rien ne change à ce que les ennemis font (aucune règle de combat touchée, vérifié par commande).
+
+**À tester d'abord**, par risque (le [cahier des tests manuels](2026-11-29-bestiaire-vague-3bis-tests-manuels.md), T1 à T46, en tient l'ordre) :
+
+1. **L'ouverture d'un combat et l'arc** : le plateau plein dès l'entrée (un défaut trouvé au jeu lancé, corrigé), un à six ennemis, l'appui au bout d'une arme.
+2. **La main** : au repos, au survol, au doigt (le premier toucher ne joue rien) ; et au doigt, un glisser lancé depuis la main au repos, qui remonte la main **et** emporte la carte — B119 dit que le premier toucher ne fait rien d'autre : **à trancher à l'œil** (T13).
+3. **Les deux fiches** (ennemi, héros) et **les médaillons** : au doigt, l'appui long sur un médaillon montre son détail sans jouer la signature.
+4. **L'interface** : rien ne doit voler l'appui au-dessus de l'arc ; l'orbe, le sceau et son avertissement, les piles.
+
+**Vu dans le jeu lancé** (le build web de debug, dans Edge sans tête, 1920 × 1080) : l'arène, le Slime et sa pile, le Paladin neuf et sa barre verte, ses médaillons, l'orbe, le sceau, la main au repos puis remontée, la fiche d'un ennemi ; aucune exception, seulement les musiques absentes du build. **Rien n'a été vu sous Windows**, ni à six ennemis, ni au doigt.
+
+**Les arbitrages que vous verrez** : A23 (la fenêtre maximisée de 1080p à ×1, nette) ; D24 et des **textes neufs du tutoriel** que vous n'avez pas encore lus — les étiquettes de l'illustration 1 (« Mana », « Signatures », « Fin de Tour », « Votre main, rangée », « Votre Héros », « Pioche », « Défausse », « Les ennemis en arc… »), « Bonus » et « Altérations » sur le schéma des languettes, et trois textes réécrits par D24 (T42) ; S7 (un médaillon joue au relâché) ; S9 (la carte focalisée garde le survol). **Faits sans vous** : rien en autonomie `continu`. Les deux arrêts ont été levés par vous (B118 à B127 ; V3-1 et V4-1).
+
+**Risques connus** : le détail d'une signature déborde sous 400 px de haut et les icônes du haut se serrent sous 925 px — sans effet sur bureau, à reprendre avant le mobile (§4) ; le coût des filtres d'image à chaque image n'est pas mesuré.
+
+**Rejouer l'essentiel** : `flutter test test/unit/arc_layout_test.dart test/unit/hand_geometry_test.dart test/unit/heros_draft_game_targeting_test.dart` · `dart analyze` · `bash .github/scripts/verify_version.sh 0.6.3`.
 
 ## 1. La branche et ses chiffres
 
@@ -82,7 +97,7 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 
 ## 3. Les tests manuels
 
-*Le fichier de tests manuels s'écrit à la fin de la vague (§3.8).*
+Le [cahier des tests manuels](2026-11-29-bestiaire-vague-3bis-tests-manuels.md) : 46 tests, du plus risqué au moins risqué, dont les M1 à M35 de la spec §12.2. Résultats : à remplir par le propriétaire.
 
 ## 4. Trouvé périmé, et pour la file
 
@@ -94,8 +109,24 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 
 ## 5. Les leçons
 
-*À écrire à la fin de la vague.*
+1. **Le rejeu dans un clone paie, même sur un plan déjà relu** : celui des tâches à risque de la partie 2 a trouvé 13 constats moyens qu'une lecture complète sur pièces n'avait pas vus, et les corrections du plan ont pu reprendre le code vert du clone. *Amendement proposé* : pour un plan qui transcrit plus de mille lignes de code, rejouer toutes ses tâches à risque en séquence dans un clone dès le premier tour.
+2. **Un implémenteur qui reçoit un clone de référence l'applique au lieu de transcrire la fiche** (Tasks 5 et 7) : deux corrections de la fiche faites après le rejeu ont manqué, rattrapées par la revue. *Amendement proposé* : ne donner le clone qu'au relecteur, ou interdire nommément d'en appliquer le diff.
+3. **Le jeu lancé trouve ce qu'aucun test ne voit** : le plateau vide à l'ouverture d'un combat, à la vérification finale, après douze tâches revues. *Amendement proposé* : une fumée au jeu lancé dès la première tâche qui touche l'écran, pas seulement à la fin.
+4. **Des questions P naissent tard** : dix à la spec, puis deux reclassées T au plan (D23, D24), et des textes neufs du tutoriel à l'implémentation. *Amendement proposé* : rien — les maquettes des dix questions ont permis une réponse en une fois.
+5. **Le plafond strict de trois tours a coûté deux arrêts courts**, levés dans la session même. *Amendement proposé* : rien ; l'arrêt pour un constat moyen T au quatrième tour (V4-1) a pris une question au propriétaire.
 
 ## 6. Les statistiques de la session
 
-*Mesurées à la fin de la vague, juste avant le commit de §3.8.*
+**Mesuré le 30/11/2026 à 03:58**, avant le commit de §3.8 — sessions : 1 · arrêts : 2 · durée : 10 h 16 de bout en bout (29/11 17:40 → 30/11 03:57), dont 4 h 45 de travail de l'orchestrateur · tours de spec : 4 · tours de plan : 2 (partie 1) et 3 (partie 2)
+Prix lus le 30/11 sur https://platform.claude.com/docs/en/about-claude/pricing · 1 € = 1,0957 $ (BCE, 27/11/2026) · suppléments : aucun (`server_tool_use`, `speed`, `inference_geo` vérifiés)
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | 2 h 55 | 4 h 01 | 3 h 18 | 38 min | 4 h 45 | 15 h 38 |
+| Agents — Opus / Sonnet | 9 / 0 | 9 / 0 | 8 / 33 | 3 / 1 | Opus 5.5 | 29 / 34 |
+| Appels au modèle | 710 | 897 | 815 | 232 | 314 | 2 968 |
+| Jetons traités, dont hors cache | 198,65 M, dont 4,59 M | 306,91 M, dont 5,66 M | 116,93 M, dont 4,97 M | 62,02 M, dont 0,95 M | 179,89 M, dont 0,84 M | 864,40 M, dont 17,00 M |
+| Sortie (minimum) | 916 067 | 1 075 236 | 735 464 | 209 921 | 288 383 | 3 225 071 |
+| Coût API — $ / € | 79,89 / 72,91 | 109,82 / 100,23 | 42,73 / 38,99 | 20,47 / 18,68 | 48,24 / 44,03 | **301,14 / 274,84** |
+
+« Plans » compte les deux rejeux dans un clone ; « Implémentation », les deux SDD, leurs revues, les deux revues d'ensemble et la correction d'ensemble. Un agent Haiku 5.5 (le lecteur de prix, 5 appels) est compté dans la fin de vague, hors de la colonne Opus / Sonnet. Les étapes sont attribuées par la description de chaque agent, non par l'heure : le temps actif des étapes est cumulé et dépasse la durée réelle. La mesure tourne avant la fin de l'orchestrateur.
