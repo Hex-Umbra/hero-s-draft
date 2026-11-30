@@ -13,6 +13,7 @@
 | Plan | Commits de code | Tests | `dart analyze` | Superpowers | Claude Code |
 |:---|:---|:---|:---|:---|:---|
 | Partie 1 — les calculs et la donnée, sans effet visible | 5 commits (`782c5b79..856a221e`), écrits après le plan `52da350d` ; la vague 3 bis s'ouvre sur `82844357` | 2124 → **2196** | `No issues found!` | 7.0.0, `bb92a77` | 2.1.319 |
+| Partie 2 — la bascule | 17 commits (`77145f73..338fa75d`), écrits après le plan `193ab978` ; quatre tours de correction de tâche (Tasks 5, 7, 9) et une correction d'ensemble | 2196 → **2161** (59 tests de la vague 2 retirés ; 5 tests commités de plus que le plan n'en comptait) | `No issues found!` | 7.0.0, `bb92a77` | 2.1.319 |
 
 ## 2. Les arbitrages
 
@@ -55,6 +56,30 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 | S3 | Le commit de la Task 3, amendé par son implémenteur avant tout autre commit, après un `git add` partiel, est accepté : l'historique est sain, rien n'était poussé | Aucun |
 | S4 | La Task 5, dont l'implémenteur n'a pas observé le rouge, est acceptée sur la preuve du relecteur que chaque test neuf discrimine | Un test qui ne garde rien |
 
+### 2.4. Le plan de la partie 2
+
+| # | Question | Classe | Choix | Filtre |
+|:---|:---|:---:|:---|:---:|
+| D1 à D22 | Le découpage, les couches, les ornements en px réf, l'injection dans le jeu, les fichiers à part | T | Consignés au plan, confirmés | 1, 5, 8 |
+| D23 | La phrase d'effet d'une charge du héros | T, **reclassée de P** | Elle part avec le déroulé (B103, B113, B34, B106) | 1 |
+| D24 | Trois textes d'illustration du tutoriel hors de la spec §8 | T, **reclassée de P** | Réécrits dans le vocabulaire validé en B123 — **visibles** | 1 |
+| D25 | Le survol d'un médaillon couvert par la main | T | Le médaillon n'a pas de survol propre : l'arbitre du jeu le désigne, seulement quand aucune carte ne l'est | 5 |
+| D26 | Le `typedef` de l'infobulle d'une carte | T | Dans `hud_layout.dart`, pur : aucun widget n'importe le jeu Flame | 5 |
+| SafeArea | Le repère de `CombatHud` | T | Posé entre le `GameWidget` et la `SafeArea`, sur le repère de Flame | 5 |
+
+### 2.5. Les décisions de SDD, partie 2
+
+| # | Décision | Si c'est faux |
+|:---|:---|:---|
+| S5 | Le tiroir des statuts suit son ennemi quand l'arc le replace sous un pointeur immobile (B103) ; un test commité | Un appel de trop, sans effet |
+| S6 | La souris qui quitte la fenêtre retire aussi l'infobulle d'intention et le liseré de la pastille | Une ligne de trop |
+| S7 | Un médaillon joue sa signature au relâché, hors appui long : au doigt, l'appui long n'ouvre que le détail (A42) ; un test commité | Un toucher qui répond au relâché |
+| S8 | Le détail d'une signature ne passe plus par-dessus l'écran de mort ; le médaillon survolé se relit après une reconstruction et au relâcher d'un appui long ; un getter mort retiré | — |
+| S9 | La carte focalisée est la première que l'arbitre lit, la carte dessinée par-dessus (§5.11, D25) ; la main remonte sous une souris immobile au début du tour, et se range après le toucher d'une signature (B119) | La carte focalisée prend le survol comme avant |
+| S10 | Le plateau s'ouvrait vide, l'état poussé pendant le chargement des images étant perdu : le jeu le garde et le remet au système à sa création (trouvé au jeu lancé) ; un test commité | Un état appliqué deux fois à l'ouverture, sans effet |
+| S11 | La correction d'ensemble : la fiche du héros écrit le coût évolué d'une signature ; l'infobulle d'une carte sort de la `SafeArea` ; une carte survolée et un ennemi ne sont plus désignés ensemble ; un médaillon couvert par l'entité ouverte n'ouvre plus son détail ; deux duplications et du code mort retirés ; trois tests commités | Un tour plus long |
+| S12 | Trois commits ont été écrits en appliquant le diff du clone de rejeu plutôt qu'en transcrivant la fiche (Tasks 5 et 7) : la revue les a comparés à la fiche, et les deux corrections que le clone ne portait pas ont été rattrapées au tour suivant ; deux commits portent la ligne d'attribution « Sonnet 5.5 » de l'agent qui les a écrits, laissée telle quelle (aucune réécriture) | Aucun |
+
 ## 3. Les tests manuels
 
 *Le fichier de tests manuels s'écrit à la fin de la vague (§3.8).*
@@ -64,6 +89,8 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 - **Le catalogue des ennemis** marquait encore le Squelette 🟡 et l'Orc ❌, validés le 29/11 dans leurs briefs : corrigé à la porte d'entrée.
 - **Pour le plan de la partie 2** (revue d'ensemble de la partie 1) : une seule source pour la hauteur d'une carte et la part de la main (196, 0,88), lue par `BoardUnit`, `LayoutSystem`, `CardAnimationSystem` et `HerosDraftGame`, avec un test qui relie `BoardUnit` à la hauteur réelle d'une carte au repos ; l'ancre des pieds sur les sprites de largeur impaire (la Mage, 229 ; le Berserker, 233) ; `heroShadowBelowFeet` relié au test des sprites livrés ; `EnemyStackLayout.stack` lisible sans couronne ; `BoardUnit` qui garde son ratio de pixels ; le paramètre de `boardTopGuard` et le sens de `statPairOrigin` ; un test du câblage commun de la main (l'arbitre et la zone depuis le même état) ; deux doc-commentaires qui citent une tâche (`hero_data.dart`) ; `EntityZone.contains` gardé contre une échelle nulle.
 - **Le plan de la partie 1** prescrivait au plus trois blocs de diff dans `heros_draft_game.dart` : cinq, à comportement identique. Le contrôle du plan était faux.
+- **Laissés pour plus tard** (revue d'ensemble de la partie 2) : le détail d'une signature déborde en bas sous 400 px de haut, et les cibles de 48 des icônes du haut se chevauchent sous 925 px — à reprendre avant le mobile ; les `Paint` et filtres d'image créés à chaque image (coût non mesuré) ; le premier test du dépôt qui monte le jeu par des membres internes de Flame (au deuxième, une aide commune ou `flame_test`) ; des noms et docs périmés (« gangue », `_squeezeAnimation`, `_frostKind`) ; « Pioche » et « Défausse » en dur dans le tutoriel alors que la clé ARB existe ; l'arbre de `CLAUDE.md` ne liste pour un lieu que `combat.png`.
+- **Le rejeu dans un clone** des tâches à risque du plan de la partie 2 a trouvé 13 constats moyens qu'aucune lecture sur pièces n'avait vus ; le jeu lancé, à la vérification finale, a trouvé le plateau vide à l'ouverture, qu'aucun test ne voyait.
 
 ## 5. Les leçons
 
