@@ -258,21 +258,21 @@
 - **Faire** : regarder chaque ennemi de haut en bas ; poser un statut (« +1 Gel ») sur un ennemi qui n'en a aucun.
 - **Attendu** : de haut en bas, **centrés sur ses pieds** : **l'intention** (une pastille par effet, côte à côte, fond sombre, liseré de sa couleur, icône et valeur), **la marque du tier** posée sur la barre — **une gemme verte** (Slime, Gobelin), **deux violettes** (Squelette), **trois rouges** (Orc), sur leur écusson —, **la barre** rouge 176 × 26 avec « PV/PV max » en blanc (l'armure en bleu à côté, si l'ennemi en a), **la ligne des statuts**, puis **la tête**. Sans statut, la ligne est **réservée vide** : poser le Gel fait paraître l'icône **sans que la barre saute**. La Puissance de l'Orc **ne s'affiche pas** sur le plateau (l'intention la compte, la fiche l'écrit) ; la flèche violette « +2 » à son tour de Puissance.
 - **Ne doit pas changer** : les valeurs, couleurs et icônes des pastilles (vague 3) ; les marques des tiers 4 et 5 ne s'atteignent pas en jeu (aucun ennemi de ces tiers).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T26 — Les statuts d'un ennemi : trois icônes, « +N », le tiroir au survol
 - **Atteindre la situation** : un Slime ; « Charges », sur lui : « +1 Feu », « +1 Gel », « +1 Foudre » (trois altérations) ; « Bonus », sur lui : « +1 Métallisation », « +1 Source de Vie » (deux bonus). Puis, à part, « +1 Gel » ×3 sur un autre ennemi et « +1 Foudre » ×3 sur un troisième.
 - **Faire** : regarder la ligne des statuts du Slime ; le survoler, n'importe où dans sa zone ; au doigt, le toucher ; regarder les deux autres.
 - **Attendu** : **trois icônes**, chacune son émoji et sa valeur en bas à droite, **les altérations d'abord** (les trois charges, « 1/3 »), puis **« +2 »** en bas à droite ; **au survol, les deux autres** (les deux bonus) s'ouvrent **dessous, dans un petit panneau peint par-dessus tout**, même par-dessus le haut de la créature et la barre du héros ; il se referme quand la souris quitte l'ennemi ; **au doigt, pas de tiroir : le toucher ouvre la fiche**, qui les montre tous. Le gelé : « Gelé » ; la Foudre au seuil : « Chargé », **en jaune**.
 - **Ne doit pas changer** : ce que valent les statuts et leur durée ; le Feu se résout à la phase de l'ennemi (ne pas finir le tour avant d'avoir regardé).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T27 — Le héros : sa barre, sa Puissance et son armure, l'ombre de l'Orc à 4 px
 - **Atteindre la situation** : 1080p plein écran (T35) ; un Orc **seul**, au centre (pieds en 530, le bas de son ombre en 534) ; le héros avec de l'Armure (champ « Armure » : 12) et de la Puissance (« Bonus », « Heros », « +1 Puissance »).
 - **Faire** : regarder au-dessus de la tête du héros, à la Loupe ; perdre des PV (un tour).
 - **Attendu** : au-dessus de la tête du héros, **sa barre verte**, 220 × 24, « N / N PV », **sans armure à côté** ; au-dessus d'elle, **⚡ la Puissance (ambre) puis 🛡 l'armure (cyan)** ; **leur haut (y ≈ 538) ne touche pas l'ombre de l'Orc (534) : 4 px d'écart**, mince mais net ; les PV baissent avec la baisse animée du vert.
 - **Ne doit pas changer** : les PV, l'armure et la Puissance du héros ; le héros n'a plus de liseré blanc ni de lueur au repos.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T28 — Les languettes du héros, « +N » au-delà de trois ; le compteur d'un passif
 - **Atteindre la situation** : un combat ; « Bonus », « Heros » : les cinq boutons une fois chacun (cinq bonus) ; « Charges », « Heros » : « +1 Feu », « +1 Gel », « +1 Foudre ». Puis une run avec un passif à compteur (le Mage et **Flux de Mana**, ou le Mage et **Marque du Mage**).
