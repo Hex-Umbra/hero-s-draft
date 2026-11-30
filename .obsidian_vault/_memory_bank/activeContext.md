@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-11-30 | commit: d7d2a5ba -->
+<!-- last-sync: 2026-11-30 | commit: 4015d9df -->
 
 # 🧠 Contexte Actuel
 
@@ -20,11 +20,12 @@ même jour ([ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-comp
 **La vague 3, le langage des intentions, livrée sur la branche
 `feat/v0.6.3-langage-des-intentions` le 27/11, est testée et validée par le propriétaire le 28/11**
 (24 tests sur 24) — [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md). **La vague 3 bis, la
-mise en scène, seconde partie de la vague 3 (B99), est livrée sur la même branche, en attente du
-test, de la PR, de la fusion et du tag du propriétaire** : les ennemis nus sur le décor, en arc
-autour du héros neuf, l'interface sans panneau, la main au repos —
-[ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md). La PR, la fusion et le
-tag portent les deux parties ensemble.
+mise en scène, seconde partie de la vague 3 (B99), est livrée sur la même branche, testée et
+validée par le propriétaire le 30/11 (46 tests sur 46, deux retouches), en attente de la PR, de la
+fusion et du tag** : les ennemis nus sur le décor, en arc autour du héros neuf, l'interface sans
+panneau, la main au repos — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md),
+amendé par [ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md). La PR, la
+fusion et le tag portent les deux parties ensemble.
 **Le programme a été révisé le 2026-11-23, après un audit** : le visuel et une couture de lieu,
 puis le langage des intentions seul, puis les tiers 1 à 3, un par vague, puis une refonte de la
 difficulté, les tiers 4 et 5 et les boss ; les lieux viennent après. Suivi en clair :
@@ -49,8 +50,12 @@ Réserves à ne pas perdre de vue :
 - **Ce que la vague 3 bis du bestiaire laisse ouvert**, consigné dans
   [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) et au
   [compte rendu de la vague](../../docs/superpowers/reports/2026-11-29-bestiaire-vague-3bis-compte-rendu.md)
-  §4 : **la fin de vague reste à écrire** (§3.8 : le cahier de tests manuels, le §0 et les leçons du
-  compte rendu) ; **à reprendre avant le mobile** : le détail d'une signature déborde sous 400 px de
+  §4 ; **aux tests manuels, joués le 30/11** : 46 ✅ sur 46, deux défauts corrigés
+  ([ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md)) — une carte en main
+  n'a qu'une pose à la fois ; la main au repos à ×0,8 (B128), qui passe devant les pieds du héros
+  sur une fenêtre basse ; les autres effets d'une carte se retirent encore par `children` ;
+  le glisser lancé au même geste de la main au repos, au doigt, convient au propriétaire (T13) ;
+  **à reprendre avant le mobile** : le détail d'une signature déborde sous 400 px de
   haut, les cibles des icônes du haut se chevauchent sous 925 px ; des `Paint` et filtres d'image
   créés à chaque image, coût non mesuré ; `heros_draft_game_targeting_test.dart` monte le jeu par
   des membres internes de Flame (au deuxième test qui le fera, une aide commune ou `flame_test`) ;
@@ -88,21 +93,14 @@ Réserves à ne pas perdre de vue :
   `../_archive/2026-11-30-activeContext-livraisons.md`, et reste dans
   [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md).
 
-- **Ce que la vague 8 laisse ouvert**, consigné à la spec §2 et dans ADR-118 : **une Faiblesse de N
-  tours réduit N − 1 attaques ennemies** — le porteur décompte avant d'agir ; moteur gardé (A19), les
-  durées des cartes de Sanctifié allongées d'un tour, le décalage antérieur (*Sentence*) à la file ;
-  l'ennemi affiche Vulnérable et Faiblesse au-delà du plafond du barème (Vulnérable 8 sous quatre
-  marques, que lit *Exploitation*) ; la face en main d'une carte à source de cible montre sa base ;
-  l'accord des noms anglais de `statusName` n'a pas de test (S4) ; **aucune relique n'écoute
-  `onDamagingCardPlayed`**. **Aux tests manuels** : *Exécution* face aux boss (M10) et le Vulnérable
-  qui s'accumule (M7), à juger — la calibration est P-16 ; **Carnage à l'acte 1**, où chaque combat
-  n'a qu'un ennemi (M9). **Dues à P-44, hors du programme** : les épines de Rempart, la carte
-  `retain` de Voile, *Forge de guerre* de Carnage — portées sur la ligne de P-44 de `docs/ROADMAP.md`.
-- **Deux tests peut-être instables** : `test/widget/content_editor_screen_test.dart`, groupe des
+- **Ce que la vague 8 laisse ouvert** est sorti le 2026-11-30 dans
+  `../_archive/2026-11-30-activeContext-reserves.md`, et reste dans ADR-118.
+- **Trois tests peut-être instables** : `test/widget/content_editor_screen_test.dart`, groupe des
   imports, a échoué une fois dans une suite complète pendant la vague 1 ;
   `test/unit/content_editor/entity_writer_test.dart` (« une sauvegarde ratée ne laisse aucune copie
-  partielle ») une fois pendant la partie 1 de la vague 7. Tous deux verts dans la suite complète
-  de cette synchronisation (2026-11-22). À surveiller.
+  partielle ») une fois pendant la partie 1 de la vague 7 ; `test/unit/map_generator_test.dart`
+  (« quotas are balanced and respected ») une fois le 2026-11-30, vert trois fois seul puis dans la
+  suite complète. À surveiller.
 - **Les réserves des vagues 1 à 7 du chantier « Économie unifiée et catalogue »** sont sorties le
   2026-11-27 dans `../_archive/2026-11-27-activeContext-reserves.md`, et restent dans leurs ADR
   (d'ADR-104 à ADR-117).
@@ -130,8 +128,9 @@ Réserves à ne pas perdre de vue :
 1. **Bestiaire, vague 3 bis — la mise en scène** (2026-11-29 → 2026-11-30, seconde partie de la
    vague 3, sur la même branche `feat/v0.6.3-langage-des-intentions`, base `82844357` ; spec et plans
    `013acc50` → `193ab978`, partie 1 `782c5b79` → `856a221e`, partie 2 `77145f73` → `338fa75d`, note
-   de version reprise pour la vague entière `1e4db7ac` — **livrée sur la branche, en attente du test,
-   de la PR, de la fusion et du tag du propriétaire**) — **le bestiaire entre en scène.** **Plus de
+   de version reprise pour la vague entière `1e4db7ac` — **livrée sur la branche, testée et validée
+   par le propriétaire le 30/11 (46 sur 46), en attente de la PR, de la fusion et du tag**) — **le
+   bestiaire entre en scène.** **Plus de
    fond ni de cadre** (B101) : les ennemis se posent nus sur l'arène des pins (B116) ; du cadre ne
    reste que la marque du tier, `assets/data/tier_marks/`, sans JSON, un tier sans marque refusé au
    chargement. **Un sprite, deux PNG** — la créature et son ombre à part —, les quatre ennemis et les
@@ -146,11 +145,13 @@ Réserves à ne pas perdre de vue :
    repos** à moitié sous l'écran, remontée au survol ou au toucher (B109, B117, B119) ; **un seul
    arbitre du survol**. Le tutoriel suit (B123). Deux arrêts à la spec, levés par B118 à B127 ; quatre
    tours de spec, deux plans (deux et trois tours), dix-huit tâches de SDD, deux revues d'ensemble ;
-   le plateau vide à l'ouverture trouvé au jeu lancé (S10). **2161 tests** (2124 à l'ouverture, 2196
-   après la partie 1, 59 tests de la vague 2 retirés avec leur code), `dart analyze` propre
-   (**vérifié le 2026-11-30**, sur la branche à `d7d2a5ba`) —
+   le plateau vide à l'ouverture trouvé au jeu lancé (S10). **Après les tests du 30/11**, une carte en
+   main n'a plus qu'une pose à la fois (`dec0dfac`) et la main au repos passe à ×0,8 (`dde6be09`,
+   B128), la note complétée (`4015d9df`). **2165 tests** (2124 à l'ouverture, 2196 après la partie 1,
+   59 tests de la vague 2 retirés avec leur code, 2161 à la livraison), `dart analyze` propre
+   (**vérifié le 2026-11-30**, sur la branche à `4015d9df`) —
    [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), qui amende ADR-123,
-   ADR-121 et ADR-002.
+   ADR-121 et ADR-002, amendé par [ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md).
 2. **Bestiaire, vague 3 — le langage des intentions** (2026-11-27, branche
    `feat/v0.6.3-langage-des-intentions`, base `3b97dbd7` ; spec et plan `a691a689` → `3c314f89`, sept
    commits de code `10c78569` → `133b1de5`, note de version `31429b12` — **livrée sur la branche, testée
@@ -226,9 +227,8 @@ Réserves à ne pas perdre de vue :
 
 ## Prochaine étape
 
-**D'abord la fin de la vague 3 bis** (§3.8 du compte rendu : le cahier de tests manuels, le §0 et
-les leçons), **puis le propriétaire** : tester la mise en scène, puis la PR, la fusion et le tag de
-la vague 3 entière. Il produit en parallèle les sprites du tier 1, dont l'état se tient au catalogue des ennemis :
+**Le propriétaire** : la PR, la fusion et le tag de la vague 3 entière (`0.6.3`), la mise en scène
+testée et validée le 30/11. Il produit en parallèle les sprites du tier 1, dont l'état se tient au catalogue des ennemis :
 une vague d'ennemis ne s'ouvre qu'avec tous ses sprites (B51). Deux cadrages restent à tenir avant
 leurs vagues : la difficulté, après le tier 3, et les boss.
 

@@ -2,9 +2,10 @@
 
 > [!NOTE]
 > **La main au repos et la main remontée** — mise en scène, vague 3 bis du bestiaire, livrée sur la
-> branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du
-> propriétaire ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) ; B109,
-> B117, B119). Sur `main`, la main reste un seul éventail centré à 0,77·H.
+> branche `feat/v0.6.3-langage-des-intentions`, testée le 30/11, en attente de la PR, de la fusion et du
+> tag du propriétaire ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md),
+> amendé par [ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md) ; B109, B117,
+> B119, B128). Sur `main`, la main reste un seul éventail centré à 0,77·H.
 
 Les poses sont des fonctions pures de `lib/game/systems/hand_geometry.dart`, en pixels de l'écran
 (`H` sa hauteur, `W` sa largeur) ; l'écart entre deux cartes est le même aux deux poses :
@@ -13,9 +14,14 @@ Les poses sont des fonctions pures de `lib/game/systems/hand_geometry.dart`, en 
 step = handAngleStep(count, availableWidth: 2 * handHalfWidth * u, cardWidth, radius: 1.5 * H)
        // borné entre max(0.04, 0.4 / count) et 0.08
 raisedHandPoses:  radius = 1.5 * H,  center = (W/2, H + 1.5 * H - 0.1185 * H),  scale 1
-restingHandPoses: radius = 0.75 * H, center = (W/2, 1.75 * H),                 scale 0.5
+restingHandPoses: radius = 1.5 * H * r, center = (W/2, H + 1.5 * H * r),        scale r = 0.8
 hoveredHandPose:  la pose remontée, 60 * u plus haut, droite, ×1,2
 ```
+
+- **Un seul écrivain de la pose** : `CardComponent.animateToPose` (place, angle, échelle), lu par
+  `LayoutSystem.layoutHand` et `CardAnimationSystem`. Il retire d'abord les effets de sa pose
+  précédente, **même encore en attente d'ajout** : Flame ne range un effet dans `children` qu'à la
+  frame suivante, et deux `MoveEffect.to` lancés dans la même frame s'additionnent (ADR-126).
 
 - **La largeur de l'éventail** est bornée par l'orbe du mana et le sceau : `handHalfWidth` = 495 − 70 − 16
   = 409 px réf de HUD (`hud_layout.dart`), × `u` (`hudUnitFor`), au lieu de `handSideReserve`. Une carte

@@ -32,7 +32,7 @@ sur le modèle de `pickHoveredCard` dans `hand_geometry.dart`).
 
 | Fichier | Ce qu'il calcule | Lu par |
 |:---|:---|:---|
-| `board_unit.dart` | `BoardUnit.of` : l'échelle `s` du plateau, nette quand l'entier le plus proche est à 10 % près et que l'ombre du héros reste au-dessus de la main au repos ; `crispAt`, `toScreen` (B105, A23) | `HerosDraftGame`, `CombatEntity`, `LayoutSystem` |
+| `board_unit.dart` | `BoardUnit.of` : l'échelle `s` du plateau, nette quand l'entier le plus proche est à 10 % près et que l'ombre du héros garde sa marge, `heroShadowClearance` (le quart d'une carte en main, ADR-126) ; `crispAt`, `toScreen` (B105, A23) | `HerosDraftGame`, `CombatEntity`, `LayoutSystem` |
 | `sprite_metrics.dart` | `SpriteMetrics.fromRgba` (boîte, sol, pieds, haut, étendues, masque), `SpriteMask.dilated`, `EntityZone` (A2, A5) | le jeu au chargement, `CombatEntity` |
 | `arc_layout.dart` | `placeOnArc`, `ArcPlacement`, `depthRanks`, `arcBandHalfWidth` (B104, A6, A7) | `LayoutSystem` |
 | `ornament_layout.dart` | `EnemyStackLayout` (la pile d'un ennemi, sa hauteur que lit l'arc), `HeroOrnamentLayout` (barre, paire, languettes, médaillons du héros), `pipRects` | `EnemyCrest`, `HeroCrest`, `StatusTabs`, les médaillons |

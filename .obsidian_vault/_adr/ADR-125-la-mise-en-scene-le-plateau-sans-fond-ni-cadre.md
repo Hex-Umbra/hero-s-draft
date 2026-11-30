@@ -11,7 +11,9 @@ et B118 à B127 sur la spec, §1.11, tranchées sur maquettes le 29/11). **Vague
 [chantier du bestiaire](../../docs/chantier_bestiaire/README.md), la mise en scène, seconde partie de
 la vague 3, sous sa version et sur sa branche (B99) : livrée sur la branche
 `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du
-propriétaire.** Rien n'en est dans `main`.
+propriétaire.** Rien n'en est dans `main`. **Testée et validée par le propriétaire le 2026-11-30
+(46 sur 46) ; points 6 et 10 amendés par [ADR-126](ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md)**
+(la main au repos à ×0,8, B128 ; la netteté garde sa propre marge).
 [Cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (§1.10, §1.11) ;
 [spec](../../docs/superpowers/specs/2026-11-29-p05-mise-en-scene-design.md) (arbitrages A1 à A32,
 quatre tours, deux arrêts) ; plans [partie 1](../../docs/superpowers/plans/2026-11-29-p05-mise-en-scene-partie-1.md)

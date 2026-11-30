@@ -27,4 +27,5 @@
   `statusTab*`, `inspectionScale` et `handSideReserve` ont disparu de `GameConstants`, qui garde les mesures de
   la barre en pixels de cadre (`enemyHealthBarHeight` = 13, rayon 4, texte 9, bouclier 8). **La carte de la main**
   garde 140 × 196 (`handCardWidth`, `handCardHeight`, `hand_geometry.dart`), à l'échelle `handScaleFor(H)` × 0,88,
-  ×0,5 au repos — [`_patterns/05-6`](05-6-layout-de-main-en-arc.md) ; vérifié le 2026-11-30.
+  ×0,8 au repos depuis les tests de la vague 3 bis (B128) — [`_patterns/05-6`](05-6-layout-de-main-en-arc.md) ;
+  vérifié le 2026-11-30.

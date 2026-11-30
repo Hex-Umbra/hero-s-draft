@@ -57,7 +57,7 @@ double get scaleFactor => (size.y / 800).clamp(0.85, 2.5);
 - Les composants Flame du héros et de la main (cartes, espacements, rayons d'arc de main, positions) sont multipliés par ce coefficient. **Les ennemis non** : depuis la vague 2 (fusionnée dans `main` par la PR #62), leur carte suit la taille de `boardScaleFor` (celle du héros, B90, B91), en pixels physiques — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md), qui amende [ADR-002](../_adr/ADR-002-responsivite-dynamique-par-scalefactor.md).
 - *Sur la branche de la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **le héros non plus**. Tout le plateau, héros et ennemis, suit l'échelle unique `s` de
   `BoardUnit.of` — un pixel d'écran par pixel d'art en 1080p, arrondie à l'entier à 10 % près quand l'ombre du
-  héros reste au-dessus de la main au repos, lissée sinon — ; la formule ci-dessus vit dans `handScaleFor`
+  héros garde sa marge au-dessus du bord bas (`heroShadowClearance`, ADR-126), lissée sinon — ; la formule ci-dessus vit dans `handScaleFor`
   (`hand_geometry.dart`), que lisent la main (`handCardScaleFor`, × 0,88) et le HUD (`u = hudUnitFor(H)`, 1 en
   1080). Les mesures de mise en page se donnent en **px réf** — un pixel des maquettes 1080p —, × `s` sur le
   plateau, × `u` pour le HUD.
