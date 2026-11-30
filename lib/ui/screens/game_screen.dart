@@ -782,8 +782,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       locale: Localizations.localeOf(context).languageCode,
                     ),
                   ),
-              if (_signatureDetail case final request?)
-                if (runState.signatures
+              if (!runState.isDead && !_showDraft)
+                if (_signatureDetail case final request?)
+                  if (runState.signatures
                         .where((sig) => sig.data.id == request.signatureId)
                         .firstOrNull
                     case final signature?)

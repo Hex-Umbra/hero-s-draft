@@ -43,8 +43,6 @@ class SignatureMedallion extends PositionComponent
   double _pulse = 0;
   bool _longPress = false;
 
-  SignatureTileState get state => _state;
-
   void refresh({
     required SignatureTileState state,
     required int turnsLeft,
@@ -167,10 +165,7 @@ class SignatureMedallion extends PositionComponent
   }
 
   @override
-  void onTapDown(TapDownEvent event) {
-    _longPress = false;
-    game.tapSignature(signature.data.id);
-  }
+  void onTapDown(TapDownEvent event) => _longPress = false;
 
   @override
   void onLongTapDown(TapDownEvent event) {
@@ -179,7 +174,10 @@ class SignatureMedallion extends PositionComponent
   }
 
   @override
-  void onTapUp(TapUpEvent event) => _endLongPress();
+  void onTapUp(TapUpEvent event) {
+    if (!_longPress) game.tapSignature(signature.data.id);
+    _endLongPress();
+  }
 
   @override
   void onTapCancel(TapCancelEvent event) => _endLongPress();
@@ -187,7 +185,7 @@ class SignatureMedallion extends PositionComponent
   void _endLongPress() {
     if (!_longPress) return;
     _longPress = false;
-    game.onSignatureDetail?.call(null);
+    game.releaseSignatureDetail();
   }
 
   /// Le détail, à côté du médaillon, vers l'extérieur.

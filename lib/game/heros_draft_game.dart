@@ -535,6 +535,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     onSignatureDetail?.call(medallion?.detailRequest);
   }
 
+  /// Le doigt relâche un appui long : le détail ne reste que si la souris
+  /// désigne encore un médaillon.
+  void releaseSignatureDetail() =>
+      onSignatureDetail?.call(_hoveredMedallion?.detailRequest);
+
   /// Le médaillon dessiné par-dessus ceux qui contiennent [point].
   SignatureMedallion? medallionAt(Vector2 point) =>
       inDrawOrder(_medallions, (medallion) => medallion.priority)
@@ -1028,6 +1033,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
             identical(_medallions[i].signature, signatures[i]),
         ].every((kept) => kept);
     if (!same) {
+      _setHoveredMedallion(null);
       for (final medallion in _medallions) {
         medallion.removeFromParent();
       }
@@ -1065,6 +1071,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       );
     }
     _setMedallionPriority();
+    if (_lastPointerPos != null) refreshHover();
   }
 
   void _setMedallionPriority() {

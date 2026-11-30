@@ -913,4 +913,23 @@ void main() {
     expect(details.last, isNull);
     expect(tooltips.last, isNull);
   });
+
+  test('le medaillon joue au relache d un appui bref ; un appui long ouvre le detail sans rien jouer', () {
+    giveSignatures();
+    game.signaturesInteractive = true;
+    final medallion = game.medallions.first;
+    final id = medallion.signature.data.id;
+
+    medallion.onTapDown(TapDownEvent(1, game, TapDownDetails()));
+    expect(signatureTaps, isEmpty);
+    medallion.onTapUp(TapUpEvent(1, game, TapUpDetails(kind: PointerDeviceKind.touch)));
+    expect(signatureTaps, [id]);
+
+    medallion.onTapDown(TapDownEvent(2, game, TapDownDetails()));
+    medallion.onLongTapDown(TapDownEvent(2, game, TapDownDetails()));
+    expect(details.last!.signatureId, id);
+    medallion.onTapUp(TapUpEvent(2, game, TapUpDetails(kind: PointerDeviceKind.touch)));
+    expect(signatureTaps, [id]);
+    expect(details.last, isNull);
+  });
 }
