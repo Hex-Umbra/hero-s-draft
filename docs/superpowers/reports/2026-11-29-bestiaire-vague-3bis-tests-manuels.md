@@ -342,21 +342,21 @@
 - **Faire** : un combat à cinq ennemis ; le héros, sa paire Puissance / armure, l'Orc au centre ; une fiche.
 - **Attendu** : tout est **×1,333, lissé** (pas de pixels carrés : attendu) ; le plateau et le HUD **suivent ensemble** ; les ornements à la même proportion qu'en 1080p — **la Puissance du héros ne chevauche pas l'ombre de l'Orc du centre** ; 2880 × 1800 : lissé lui aussi (×1,506 dans Chrome, ×1,667 en plein écran). Un écran 4K, s'il en est un : ×2, **net**.
 - **Ne doit pas changer** : la mise en page relative (rien ne se décale ni ne sort de l'écran).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T38 — Un écran bas, 1280 × 720 : la fenêtre restaurée
 - **Atteindre la situation** : l'application Windows, bouton « Restaurer » (1280 × 720, zone de jeu ≈ 1264 × 681) ; ou Chrome, barre d'appareil, 1280 × 720.
 - **Faire** : un combat à cinq ennemis ; la main, les médaillons, le sceau, les icônes du haut, une fiche, le détail d'un médaillon.
 - **Attendu** : tout est **lissé**, à ×0,631 environ, **le plateau et le HUD ensemble** ; l'arc entier dans l'écran ; la main et le HUD lisibles ; la fiche et le détail tiennent dans l'écran. **Connu** (compte rendu §4) : sous 925 px de haut, **les cibles de 48 px des trois icônes du haut se chevauchent** — noter si un clic sur le son ouvre le deck, ou l'inverse.
 - **Ne doit pas changer** : rien n'est coupé ; le passage de maximisé à restauré, et retour, replace tout sans relancer le combat.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T39 — Plus large que 16:9, et 16:10
 - **Atteindre la situation** : Chrome, barre d'appareil : 2560 × 1080 (21:9), 1920 × 800, puis 1920 × 1200 et 1440 × 900 (16:10) ; ou la fenêtre Windows étirée en largeur et basse.
 - **Faire** : un combat à cinq ennemis, dont des Orcs ; regarder l'arc, le décor, le héros.
 - **Attendu** : **plus large que 16:9, l'arc se pose à l'échelle de l'écran, depuis le haut** (B124) : il tient entier, rien ne sort par le haut ni par les côtés ; le décor couvre par la largeur, rogné en haut et en bas ; en 21:9 (×1, net), les pieds du centre tombent environ 3 px sous leur sol peint, ceux des bords 53 au-dessus, le héros 133 au-dessus de sa place peinte (attendu : aucun décalage ne poserait l'arc entier sur ce décor agrandi) ; **en 16:10, l'arc reste dans l'écran**, la bande des ennemis bornée à sa largeur.
 - **Ne doit pas changer** : le HUD reste ancré à ses bords et à ses coins.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T40 — Les trois héros neufs et leurs signatures, en combat ; la sélection de classe
 - **Atteindre la situation** : trois RUN DEBUG, une par classe (Paladin, Mage, Berserker), un combat chacune ; l'écran de sélection de classe.
