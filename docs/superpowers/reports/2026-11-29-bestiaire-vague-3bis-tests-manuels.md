@@ -153,21 +153,21 @@
 - **Faire** : (a) regarder l'écran entier ; (b) toucher chaque ennemi au plus près des éléments de l'interface : ceux des bords, l'ennemi du centre par le haut de ses pastilles (sous les icônes du haut) ; (c) survoler une pastille, puis cliquer l'ennemi **à travers** son infobulle ; (d) ouvrir le détail d'un médaillon et cliquer l'ennemi ou le décor qu'il couvre ; (e) cliquer une pointe du sceau, hors de son disque, et le compteur ; (f) cliquer la pioche, la défausse, l'orbe, « Acte 1 - Niveau : 1 ».
 - **Attendu** : (a) **aucun panneau** : ni panneau des intentions, ni panneau des effets du héros, ni barre du bas, ni bande des signatures ; l'orbe à gauche, le sceau symétrique à droite, « Tour 1 » au-dessus du sceau ; la pioche et la défausse aux coins du bas ; trois icônes sans fond en haut à droite (de droite à gauche : pause, deck, son) ; l'acte et le niveau en haut à gauche ; les médaillons de part et d'autre du héros ; (b) chaque ennemi se touche jusqu'au bord de sa silhouette ; **aucun élément permanent ne couvre la bande des ennemis** (les icônes finissent au-dessus de y = 56, l'orbe et le sceau commencent à y = 930) ; (c) et (d) l'infobulle et le détail **laissent passer le clic** à ce qu'ils couvrent ; (e) seul le **disque** du sceau finit le tour ; une pointe et le compteur valent un clic sur le décor ; (f) rien.
 - **Ne doit pas changer** : la pause, le deck (« Mon Deck ») et le son (« Couper le son ») font ce qu'ils faisaient ; la poignée du tiroir de debug reste au bord gauche (noter si elle couvre un ennemi du bord).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T11 — La main au repos et remontée, à la souris
 - **Atteindre la situation** : un combat, cinq cartes en main, souris loin du bas de l'écran.
 - **Faire** : (a) regarder la main ; (b) approcher la souris d'une carte au repos ; (c) passer de carte en carte ; (d) quitter la main vers le haut, puis vers un coin bas de l'écran, hors de l'éventail ; (e) sélectionner une carte d'attaque (clic) et aller vers un ennemi ; (f) glisser une carte.
 - **Attendu** : (a) **au repos, la main à ×0,8** (B109 disait 50 % ; retouchée aux tests le 30/11), l'écart entre les cartes à la même échelle, la carte du milieu centrée sur le bord bas de l'écran (on en voit le haut, environ 93 px en 1080p) ; (b) dès que la souris est sur une carte au repos, **toute la main remonte** à sa taille et à son éventail (la carte du milieu centrée vers y = 952) ; (c) la carte survolée **sort ×1,2, 60 px plus haut, droite** (non plus grossie sur place, inclinée) ; passer sur son haut visible **la garde** survolée ; la main ne tremble pas, n'oscille pas entre rangée et remontée ; (d) **elle redescend dès qu'on la quitte** (y compris vers le coin bas, hors de sa largeur au repos) ; (e) **une carte sélectionnée retient la main** remontée, même la souris sur un ennemi ; (f) **une carte glissée la retient** aussi, jusqu'au lâcher.
 - **Ne doit pas changer** : le son de survol d'une carte, une fois par carte ; la focalisation (60 px plus haut, ×1,25) et le glisser d'aujourd'hui.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11, après deux corrections : la carte survolée qui disparaissait sous l'écran en quittant la main (`dec0dfac`), la main au repos agrandie à ×0,8 (`dde6be09`).
 
 ## T12 — La main rangée au tour ennemi et sous une fiche ; la souris immobile ; la carte focalisée
 - **Atteindre la situation** : un combat, cinq cartes en main.
 - **Faire** : (a) main remontée, finir le tour ; regarder la main pendant toute la phase ennemie ; (b) laisser la souris **immobile sur l'emplacement d'une carte** jusqu'au retour du tour du joueur ; (c) main remontée, ouvrir une fiche (toucher un ennemi au-dessus de la main) ; (d) focaliser une carte, puis passer la souris sur la carte focalisée, puis sur celles qu'elle couvre ; (e) jouer une signature (main remontée).
 - **Attendu** : (a) au tour ennemi, **la main est au repos**, même la souris dessus ; (b) au retour du tour, **elle remonte sous la souris immobile**, sans attendre un mouvement ; (c) **sous une fiche, la main est au repos** ; aucune carte ne se lève ; (d) **la carte focalisée reste celle que la souris désigne** : passer dessus ne fait pas surgir la carte qu'elle couvre ; (e) après le toucher d'un médaillon, la main se range.
 - **Ne doit pas changer** : la main nouvelle piochée au début du tour ; aucun son de survol pendant le tour ennemi.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T13 — La main au doigt : le premier toucher, l'appui hors d'une carte, un glisser lancé de la main au repos
 - **Atteindre la situation** : un écran tactile, ou Chrome en émulation tactile (repères) ; un combat, la main au repos.
