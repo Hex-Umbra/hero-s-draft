@@ -41,21 +41,13 @@ class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame
   /// et l'échelle, au lieu de grossir sur place.
   void _moveToPose(CardComponent card, HandFrame frame, Curve curve) {
     final target = game.handTarget(card, frame);
-    card.removeAll(card.children.whereType<MoveEffect>());
-    card.removeAll(card.children.whereType<RotateEffect>());
-    card.removeAll(card.children.whereType<ScaleEffect>());
-    card.add(MoveEffect.to(
+    card.animateToPose(
       target.position,
-      EffectController(duration: 0.1, curve: curve),
-    ));
-    card.add(RotateEffect.to(
-      target.angle,
-      EffectController(duration: 0.1, curve: curve),
-    ));
-    card.add(ScaleEffect.to(
-      Vector2.all(target.scale),
-      EffectController(duration: 0.1, curve: curve),
-    ));
+      angle: target.angle,
+      scale: target.scale,
+      duration: 0.1,
+      curve: curve,
+    );
   }
 
   void setFocusedCard(CardComponent? card) {
@@ -65,7 +57,7 @@ class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame
     if (focusedCard != null) {
       final oldFocused = focusedCard;
       oldFocused.priority = oldFocused.basePriority;
-      oldFocused.removeAll(oldFocused.children.whereType<Effect>());
+      oldFocused.clearEffects();
       oldFocused.refreshVisuals();
       if (!oldFocused.isDragging) {
         oldFocused.add(
@@ -90,7 +82,7 @@ class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame
 
     if (card != null) {
       card.priority = GameConstants.priorityCardFocused;
-      card.removeAll(card.children.whereType<Effect>());
+      card.clearEffects();
       card.refreshVisuals();
       if (!card.isDragging) {
         card.add(

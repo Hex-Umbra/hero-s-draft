@@ -1,5 +1,4 @@
 import 'package:flame/components.dart';
-import 'package:flame/effects.dart';
 import 'package:flutter/material.dart' hide Image;
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
@@ -22,39 +21,18 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
       if (card.isDragging) continue;
 
       final target = game.handTarget(card, frame);
-      final targetPos = target.position;
-      final targetAngle = target.angle;
-      final targetScale = Vector2.all(target.scale);
-
-      final double duration = card.isEnteringHand ? 0.7 : 0.35;
-
-      card.removeAll(card.children.whereType<MoveEffect>());
-      card.removeAll(card.children.whereType<RotateEffect>());
-      card.removeAll(card.children.whereType<ScaleEffect>());
-
-      card.add(
-        MoveEffect.to(
-          targetPos,
-          EffectController(duration: duration, curve: Curves.easeOutCubic),
-        ),
-      );
-      card.add(
-        RotateEffect.to(
-          targetAngle,
-          EffectController(duration: duration, curve: Curves.easeOutCubic),
-        ),
-      );
-      card.add(
-        ScaleEffect.to(
-          targetScale,
-          EffectController(duration: duration, curve: Curves.easeOutCubic),
-          onComplete: card.isEnteringHand ? () {
-            card.isEnteringHand = false;
-            // Arrivée en main, la carte devient survolable : le pointeur
-            // immobile au-dessus d'elle doit la désigner sans bouger.
-            game.refreshHover();
-          } : null,
-        ),
+      card.animateToPose(
+        target.position,
+        angle: target.angle,
+        scale: target.scale,
+        duration: card.isEnteringHand ? 0.7 : 0.35,
+        curve: Curves.easeOutCubic,
+        onComplete: card.isEnteringHand ? () {
+          card.isEnteringHand = false;
+          // Arrivée en main, la carte devient survolable : le pointeur
+          // immobile au-dessus d'elle doit la désigner sans bouger.
+          game.refreshHover();
+        } : null,
       );
 
       if (card != game.hoveredCard && card != game.focusedCard) {
