@@ -67,7 +67,7 @@ class CardInteractionHandler {
     cardComponent.priority = 200;
 
     cardComponent.angle = 0;
-    cardComponent.scale = Vector2.all(cardComponent.game.scaleFactor * 0.88 * 1.25);
+    cardComponent.scale = Vector2.all(cardComponent.game.handCardScale * 1.25);
     cardComponent.refreshVisuals();
   }
 

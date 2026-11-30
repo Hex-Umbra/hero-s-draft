@@ -101,6 +101,20 @@ int? pickHoveredCard({
 double handScaleFor(double logicalHeight) =>
     (logicalHeight / 800).clamp(0.85, 2.5);
 
+/// La largeur d'une carte en main, avant l'échelle de l'écran.
+const double handCardWidth = 140;
+
+/// La hauteur d'une carte en main, avant l'échelle de l'écran.
+const double handCardHeight = 196;
+
+/// Le facteur de taille d'une carte en main, avant le repos (§5.11).
+const double handCardShare = 0.88;
+
+/// L'échelle d'une carte en main pour une hauteur de jeu [logicalHeight] :
+/// celle de la main, au facteur de la carte.
+double handCardScaleFor(double logicalHeight) =>
+    handScaleFor(logicalHeight) * handCardShare;
+
 /// Le centre de la main remontée, remonté du bord bas : cette part de la
 /// hauteur de l'écran.
 const double raisedHandCenterLift = 0.1185;

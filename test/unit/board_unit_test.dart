@@ -1,7 +1,10 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/components/card_component.dart';
+import 'package:roguelike_card_game/game/game_constants.dart';
 import 'package:roguelike_card_game/game/systems/board_unit.dart';
+import 'package:roguelike_card_game/game/systems/hand_geometry.dart';
 import 'package:roguelike_card_game/game/systems/hud_layout.dart';
 
 /// L'échelle du plateau et sa netteté (spec P-05 vague 3 bis, §5.1, B105, A23).
@@ -93,21 +96,25 @@ void main() {
 
   test('toScreen : depuis le haut, cale sur le pixel physique', () {
     final full = unit(1920, 1080);
-    expect(
-        full.toScreen(const Offset(960, 530),
-            screenWidth: 1920, devicePixelRatio: 1),
+    expect(full.toScreen(const Offset(960, 530), screenWidth: 1920),
         const Offset(960, 530));
 
     final small = unit(1264, 681);
-    expect(
-        small.toScreen(const Offset(960, 530),
-            screenWidth: 1264, devicePixelRatio: 1),
+    expect(small.toScreen(const Offset(960, 530), screenWidth: 1264),
         const Offset(632, 334));
 
     final retina = unit(1440, 813, 2);
-    expect(
-        retina.toScreen(const Offset(1000, 530),
-            screenWidth: 1440, devicePixelRatio: 2),
+    expect(retina.toScreen(const Offset(1000, 530), screenWidth: 1440),
         const Offset(750, 399));
+  });
+
+  test('la carte au repos de BoardUnit est celle de la main', () {
+    for (final h in [681.0, 985.0, 997.0, 998.0, 1009.0, 1080.0]) {
+      expect(
+          BoardUnit.restingCardHeight(h),
+          GameConstants.cardHeight * handCardScaleFor(h) * restingHandScale);
+    }
+    expect(CardComponent.cardHeight, handCardHeight);
+    expect(BoardUnit.restingCardHeight(1080), closeTo(116.424, 1e-9));
   });
 }

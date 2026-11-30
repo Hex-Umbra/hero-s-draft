@@ -89,8 +89,8 @@ class CardAnimator {
     card.add(
       ScaleEffect.to(
         card.game.focusedCard == card
-            ? Vector2.all(card.game.scaleFactor * 0.88 * 1.25)
-            : Vector2.all(card.game.scaleFactor * 0.88),
+            ? Vector2.all(card.game.handCardScale * 1.25)
+            : Vector2.all(card.game.handCardScale),
         EffectController(duration: 0.4, curve: Curves.elasticOut),
       ),
     );

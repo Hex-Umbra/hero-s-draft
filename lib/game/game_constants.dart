@@ -1,4 +1,5 @@
 import 'package:flame/components.dart';
+import 'package:roguelike_card_game/game/systems/hand_geometry.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 
 /// Une règle de trouvaille : [guaranteed] cartes garanties, puis des jets
@@ -32,8 +33,8 @@ class GameConstants {
   static const double inspectionSeconds = 0.15;
 
   // --- CARD DIMENSIONS ---
-  static const double cardWidth = 140.0;
-  static const double cardHeight = 196.0;
+  static const double cardWidth = handCardWidth;
+  static const double cardHeight = handCardHeight;
   static final Vector2 cardSize = Vector2(cardWidth, cardHeight);
 
   // --- MAIN EN ÉVENTAIL ---

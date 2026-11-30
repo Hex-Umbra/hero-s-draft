@@ -500,7 +500,7 @@ class CardComponent extends PositionComponent
 
   @override
   Future<void> onLoad() async {
-    scale = Vector2.all(game.scaleFactor * 0.88);
+    scale = Vector2.all(game.handCardScale);
     refreshVisuals();
   }
 
@@ -513,7 +513,7 @@ class CardComponent extends PositionComponent
     super.onGameResize(size);
 
     if (!isDragging && game.focusedCard != this) {
-      scale = Vector2.all(game.scaleFactor * 0.88);
+      scale = Vector2.all(game.handCardScale);
     }
   }
 

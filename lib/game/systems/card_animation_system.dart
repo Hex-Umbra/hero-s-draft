@@ -41,7 +41,7 @@ class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame
     card.removeAll(card.children.whereType<ScaleEffect>());
     card.add(
       ScaleEffect.to(
-        Vector2.all(game.scaleFactor * 0.88 * factor),
+        Vector2.all(game.handCardScale * factor),
         EffectController(duration: 0.1, curve: curve),
       ),
     );
@@ -65,7 +65,7 @@ class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame
         );
         oldFocused.add(
           ScaleEffect.to(
-            Vector2.all(game.scaleFactor * 0.88),
+            Vector2.all(game.handCardScale),
             EffectController(duration: 0.15, curve: Curves.easeIn),
           ),
         );
@@ -90,7 +90,7 @@ class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame
         );
         card.add(
           ScaleEffect.to(
-            Vector2.all(game.scaleFactor * 0.88 * 1.25),
+            Vector2.all(game.handCardScale * 1.25),
             EffectController(duration: 0.2, curve: Curves.easeOut),
           ),
         );

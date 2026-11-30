@@ -17,19 +17,24 @@ const double heroFeetRefY = 940;
 /// Les rangées d'ombre sous les pieds du héros.
 const double heroShadowBelowFeet = 4;
 
-/// La hauteur d'une carte en main, avant l'échelle de l'écran.
-const double _handCardHeight = 196;
-
-/// Le facteur de taille d'une carte en main, avant le repos (§5.11).
-const double _handCardShare = 0.88;
-
-/// L'échelle du plateau : `s`, la taille logique d'un pixel d'art, et `crisp`,
-/// vrai quand `s · dpr` est entier.
+/// L'échelle du plateau : `s`, la taille logique d'un pixel d'art, `crisp`,
+/// vrai quand `s · dpr` est entier, et le rapport de pixels `devicePixelRatio`
+/// sur lequel `s` a été calculé.
 class BoardUnit {
   final double s;
   final bool crisp;
+  final double devicePixelRatio;
 
-  const BoardUnit({required this.s, required this.crisp});
+  const BoardUnit({
+    required this.s,
+    required this.crisp,
+    required this.devicePixelRatio,
+  });
+
+  /// La hauteur d'une carte de la main au repos, sur un jeu de hauteur
+  /// [logicalHeight].
+  static double restingCardHeight(double logicalHeight) =>
+      handCardHeight * handCardScaleFor(logicalHeight) * restingHandScale;
 
   /// `s` pour un écran de taille logique [screen] et de rapport [devicePixelRatio].
   ///
@@ -41,17 +46,19 @@ class BoardUnit {
     final t = screen.height * devicePixelRatio / 1080;
     final n = t.round();
     if (n >= 1 && (t - n).abs() <= boardSnapTolerance * n + boardSnapEpsilon) {
-      final restingCardHeight = _handCardHeight *
-          handScaleFor(screen.height) *
-          _handCardShare *
-          restingHandScale;
       final shadowBottom =
           (heroFeetRefY + heroShadowBelowFeet) * n / devicePixelRatio;
-      if (shadowBottom <= screen.height - restingCardHeight / 2) {
-        return BoardUnit(s: n / devicePixelRatio, crisp: true);
+      if (shadowBottom <= screen.height - restingCardHeight(screen.height) / 2) {
+        return BoardUnit(
+            s: n / devicePixelRatio,
+            crisp: true,
+            devicePixelRatio: devicePixelRatio);
       }
     }
-    return BoardUnit(s: t / devicePixelRatio, crisp: false);
+    return BoardUnit(
+        s: t / devicePixelRatio,
+        crisp: false,
+        devicePixelRatio: devicePixelRatio);
   }
 
   /// Vrai si l'échelle physique [physicalScale] est entière à
@@ -63,11 +70,7 @@ class BoardUnit {
 
   /// Le point de référence [ref] à l'écran : `(W/2 + (x − 960)·s, y·s)`, chaque
   /// coordonnée calée sur le pixel physique.
-  Offset toScreen(
-    Offset ref, {
-    required double screenWidth,
-    required double devicePixelRatio,
-  }) {
+  Offset toScreen(Offset ref, {required double screenWidth}) {
     double snap(double v) => (v * devicePixelRatio).roundToDouble() / devicePixelRatio;
     return Offset(
       snap(screenWidth / 2 + (ref.dx - 960) * s),

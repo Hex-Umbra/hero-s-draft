@@ -19,7 +19,7 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     final double angleStep = handAngleStep(
       count: count,
       availableWidth: game.size.x - 2 * GameConstants.handSideReserve,
-      cardWidth: GameConstants.cardWidth * game.scaleFactor * 0.88,
+      cardWidth: GameConstants.cardWidth * game.handCardScale,
       radius: radius,
     );
 
@@ -51,15 +51,15 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
 
       if (card == game.focusedCard) {
         targetPos = Vector2(x, y) + Vector2(0, -60);
-        targetScale = Vector2.all(game.scaleFactor * 0.88 * 1.25);
+        targetScale = Vector2.all(game.handCardScale * 1.25);
       } else if (card == game.hoveredCard) {
         targetPos = Vector2(x, y);
         targetScale = Vector2.all(
-          game.scaleFactor * 0.88 * GameConstants.cardHoverScale,
+          game.handCardScale * GameConstants.cardHoverScale,
         );
       } else {
         targetPos = Vector2(x, y);
-        targetScale = Vector2.all(game.scaleFactor * 0.88);
+        targetScale = Vector2.all(game.handCardScale);
       }
 
       final double duration = card.isEnteringHand ? 0.7 : 0.35;

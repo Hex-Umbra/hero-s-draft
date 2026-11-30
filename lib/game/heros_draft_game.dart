@@ -91,6 +91,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   double get scaleFactor => scaleFactorFor(size.y);
 
+  /// L'échelle d'une carte en main, avant le survol et le repos.
+  double get handCardScale => handCardScaleFor(size.y);
+
   /// Le palier du plateau des ennemis (spec P-05, vague 2, §5.1), relu à
   /// chaque [onGameResize] avant que la taille ne descende aux cartes.
   BoardScale get boardScale => _boardScale;
@@ -354,7 +357,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         if (card != focused) card,
       if (focused != null && handCards.contains(focused)) focused,
     ];
-    final baseScale = scaleFactor * 0.88;
+    final baseScale = handCardScale;
     final poses = [
       for (final card in drawn)
         card == focused
