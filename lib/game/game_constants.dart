@@ -48,8 +48,9 @@ class GameConstants {
   static const double cardHoverScale = 1.2;
   /// De combien une carte survolée monte, en px réf du HUD (× `u`).
   static const double cardHoverLift = 60.0;
-  /// De combien une carte focalisée monte, et son agrandissement relatif à sa
-  /// taille en main.
+  /// De combien une carte focalisée monte, en px logiques (sans `u`, à la
+  /// différence de [cardHoverLift]), et son agrandissement relatif à sa taille
+  /// en main.
   static const double cardFocusLift = 60.0;
   static const double cardFocusScale = 1.25;
 

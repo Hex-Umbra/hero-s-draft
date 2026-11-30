@@ -933,6 +933,9 @@ void main() {
 
     game.currentPhase = TurnPhase.enemy;
     expect(game.handRaised, isFalse);
+
+    game.currentPhase = TurnPhase.player;
+    expect(game.handRaised, isFalse);
   });
 
   test('le medaillon joue au relache d un appui bref ; un appui long ouvre le detail sans rien jouer', () {

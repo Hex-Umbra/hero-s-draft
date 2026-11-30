@@ -64,6 +64,8 @@ void main() {
             fanHalfWidth: handHalfWidth * hudUnitFor(1080),
             hoverLift: 60,
             hoverScale: 1.2,
+            focusLift: 60,
+            focusScale: 1.25,
             hoveredIndex: hoveredIndex,
           );
           for (var x = 0.0; x <= 1920; x += 4) {
@@ -92,6 +94,30 @@ void main() {
           }
         }
       }
+
+      // Une carte focalisée est dessinée par-dessus la main : sur elle, elle
+      // est désignée, même au-dessus de toute pose remontée, et retenue.
+      final frame = HandFrame.of(
+        count: 5,
+        screenWidth: 1920,
+        screenHeight: 1080,
+        fanHalfWidth: handHalfWidth * hudUnitFor(1080),
+        hoverLift: 60,
+        hoverScale: 1.2,
+        focusLift: 60,
+        focusScale: 1.25,
+        hoveredIndex: 1,
+        focusedIndex: 2,
+      );
+      final top = frame.focused!;
+      expect(frame.pick(top.x, top.y, raisedHand: true), 2);
+      final highest = top.y - frame.cardHeight * top.scale / 2 + 4;
+      final raisedTop = frame.raised
+          .map((p) => p.y - frame.cardHeight / 2)
+          .reduce(min);
+      expect(highest, lessThan(raisedTop));
+      expect(frame.pick(top.x, highest, raisedHand: true), 2);
+      expect(frame.retains(top.x, highest), isTrue);
     });
   });
 

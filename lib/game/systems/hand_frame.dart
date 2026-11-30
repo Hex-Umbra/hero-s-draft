@@ -22,6 +22,13 @@ class HandFrame {
   /// La pose de la carte survolée, nulle sans carte survolée.
   final HandCardPose? hovered;
 
+  /// L'indice de la carte focalisée, nul sans carte focalisée.
+  final int? focusedIndex;
+
+  /// La pose de la carte focalisée, dessinée par-dessus toute la main : sa
+  /// pose remontée, levée et agrandie. Nulle sans carte focalisée.
+  final HandCardPose? focused;
+
   /// La largeur d'une carte en main, à l'échelle de l'écran.
   final double cardWidth;
 
@@ -33,14 +40,17 @@ class HandFrame {
     required this.resting,
     required this.hoveredIndex,
     required this.hovered,
+    required this.focusedIndex,
+    required this.focused,
     required this.cardWidth,
     required this.cardHeight,
   });
 
   /// La main de [count] cartes sur un écran de [screenWidth] × [screenHeight].
   /// [hoveredIndex] est la carte survolée, levée de [hoverLift] et agrandie de
-  /// [hoverScale] ; [hoverable] dit quelles cartes l'arbitre peut désigner
-  /// (toutes par défaut).
+  /// [hoverScale] ; [focusedIndex] est la carte focalisée, levée de [focusLift]
+  /// et agrandie de [focusScale], dessinée par-dessus les autres ; [hoverable]
+  /// dit quelles cartes l'arbitre peut désigner (toutes par défaut).
   factory HandFrame.of({
     required int count,
     required double screenWidth,
@@ -48,7 +58,10 @@ class HandFrame {
     required double fanHalfWidth,
     required double hoverLift,
     required double hoverScale,
+    required double focusLift,
+    required double focusScale,
     int? hoveredIndex,
+    int? focusedIndex,
     List<bool>? hoverable,
   }) {
     final scale = handCardScaleFor(screenHeight);
@@ -77,33 +90,80 @@ class HandFrame {
       cardWidth: cardWidth,
       fanHalfWidth: fanHalfWidth,
     ));
+    // La carte focalisée a sa propre pose : elle n'est pas aussi survolée.
+    final hover = hoveredIndex == focusedIndex ? null : hoveredIndex;
     return HandFrame._(
       raised: raised,
       resting: resting,
-      hoveredIndex: hoveredIndex,
-      hovered: hoveredIndex == null
+      hoveredIndex: hover,
+      hovered: hover == null
           ? null
           : hoveredHandPose(
-              raised[hoveredIndex],
+              raised[hover],
               lift: hoverLift,
               scale: hoverScale,
+            ),
+      focusedIndex: focusedIndex,
+      focused: focusedIndex == null
+          ? null
+          : HandCardPose(
+              x: raised[focusedIndex].x,
+              y: raised[focusedIndex].y - focusLift,
+              angle: raised[focusedIndex].angle,
+              scale: focusScale,
+              hoverable: raised[focusedIndex].hoverable,
             ),
       cardWidth: cardWidth,
       cardHeight: handCardHeight * scale,
     );
   }
 
-  /// L'indice de la carte sous le pointeur : lue au repos main rangée, remontée
-  /// main remontée, avec l'hystérésis de la carte survolée.
-  int? pick(double x, double y, {required bool raisedHand}) => pickHoveredCard(
-        cards: raisedHand ? raised : resting,
+  /// L'indice de la carte sous le pointeur : lue au repos main rangée ;
+  /// remontée main remontée, la carte focalisée d'abord — dessinée par-dessus —,
+  /// puis les autres, avec l'hystérésis de la carte survolée.
+  int? pick(double x, double y, {required bool raisedHand}) {
+    if (!raisedHand) {
+      return pickHoveredCard(
+        cards: resting,
         pointerX: x,
         pointerY: y,
         width: cardWidth,
         height: cardHeight,
-        current: raisedHand ? hoveredIndex : null,
-        currentPose: raisedHand ? hovered : null,
       );
+    }
+    final top = focused;
+    if (top != null &&
+        pickHoveredCard(
+              cards: [top],
+              pointerX: x,
+              pointerY: y,
+              width: cardWidth,
+              height: cardHeight,
+            ) !=
+            null) {
+      return focusedIndex;
+    }
+    return pickHoveredCard(
+      cards: [
+        for (var i = 0; i < raised.length; i++)
+          if (i == focusedIndex)
+            HandCardPose(
+              x: raised[i].x,
+              y: raised[i].y,
+              angle: raised[i].angle,
+              hoverable: false,
+            )
+          else
+            raised[i],
+      ],
+      pointerX: x,
+      pointerY: y,
+      width: cardWidth,
+      height: cardHeight,
+      current: hoveredIndex,
+      currentPose: hovered,
+    );
+  }
 
   /// Vrai si le pointeur est sur une carte de la main au repos : elle remonte.
   bool raises(double x, double y) => handRaises(
@@ -116,7 +176,7 @@ class HandFrame {
 
   /// Vrai si le pointeur est dans une zone qui garde la main remontée.
   bool retains(double x, double y) => handRetains(
-        raised: raised,
+        raised: [...raised, ?focused],
         resting: resting,
         hovered: hovered,
         width: cardWidth,

@@ -167,6 +167,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     _currentPhase = phase;
     _handRaised = false;
     layoutHand();
+    // La souris immobile sous la main : elle remonte sans attendre un mouvement.
+    if (phase == TurnPhase.player && _lastPointerPos != null) refreshHover();
   }
 
   bool _handRaised = false;
@@ -194,7 +196,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   /// La main telle que l'arbitre du survol, la zone qui retient la main et
   /// `LayoutSystem` la lisent (D19) : les poses de l'écran et de la carte
-  /// survolée. Une carte focalisée ou glissée n'est pas désignable.
+  /// survolée ou focalisée.
   HandFrame handFrame() => HandFrame.of(
         count: handCards.length,
         screenWidth: size.x,
@@ -202,11 +204,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         fanHalfWidth: handHalfWidth * hudUnit,
         hoverLift: GameConstants.cardHoverLift * hudUnit,
         hoverScale: GameConstants.cardHoverScale,
+        focusLift: GameConstants.cardFocusLift,
+        focusScale: GameConstants.cardFocusScale,
         hoveredIndex: _indexOrNull(handCards, hoveredCard),
-        hoverable: [
-          for (final card in handCards)
-            _isHoverable(card) && card != focusedCard,
-        ],
+        focusedIndex: _indexOrNull(handCards, focusedCard),
+        hoverable: [for (final card in handCards) _isHoverable(card)],
       );
 
   /// Où une carte de la main se pose pour [frame] : focalisée, sa pose
@@ -1166,11 +1168,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     final medallion =
         _medallions.where((m) => m.signature.data.id == signatureId).firstOrNull;
     if (medallion == null) return;
-    lowerHand();
     switch (_medallionState(medallion.signature).state) {
       case SignatureTileState.inactive:
       case SignatureTileState.recharging:
-        return;
+        break;
       case SignatureTileState.unaffordable:
         medallion.shake();
         onSignatureTap?.call(signatureId);
@@ -1178,6 +1179,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       case SignatureTileState.available:
         onSignatureTap?.call(signatureId);
     }
+    // L'écran défocalise en réponse au rappel : la main se range après.
+    lowerHand();
   }
 
   Future<void> executeTurn() async {
