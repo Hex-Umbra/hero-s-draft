@@ -500,7 +500,7 @@ class CardComponent extends PositionComponent
 
   @override
   Future<void> onLoad() async {
-    scale = Vector2.all(game.scaleFactor * 0.88);
+    scale = Vector2.all(game.handCardScale);
     refreshVisuals();
   }
 
@@ -513,7 +513,7 @@ class CardComponent extends PositionComponent
     super.onGameResize(size);
 
     if (!isDragging && game.focusedCard != this) {
-      scale = Vector2.all(game.scaleFactor * 0.88);
+      scale = Vector2.all(game.handCardScale);
     }
   }
 
@@ -527,7 +527,49 @@ class CardComponent extends PositionComponent
   @override
   void onTapDown(TapDownEvent event) => interactionHandler.onTapDown(event);
 
+  /// Les effets de la dernière pose demandée, montés ou encore en attente
+  /// d'ajout : un effet n'entre dans [children] qu'à la frame suivante.
+  final List<Effect> _poseEffects = [];
+
+  /// Le seul écrivain de la pose d'une carte en main : la place, l'angle et
+  /// l'échelle en [duration] secondes. Remplace toute pose en cours, même
+  /// demandée dans la même frame — deux `MoveEffect.to`, relatifs à leur
+  /// départ, s'additionneraient (la main qui se range, puis la carte qui cesse
+  /// d'être survolée, finissait sous l'écran à une échelle négative).
+  void animateToPose(
+    Vector2 target, {
+    required double angle,
+    required double scale,
+    required double duration,
+    required Curve curve,
+    VoidCallback? onComplete,
+  }) {
+    cancelPose();
+    _poseEffects.addAll([
+      MoveEffect.to(target, EffectController(duration: duration, curve: curve)),
+      RotateEffect.to(angle, EffectController(duration: duration, curve: curve)),
+      ScaleEffect.to(
+        Vector2.all(scale),
+        EffectController(duration: duration, curve: curve),
+        onComplete: onComplete,
+      ),
+    ]);
+    addAll(_poseEffects);
+  }
+
+  /// Arrête la pose en cours, effets en attente d'ajout compris.
+  void cancelPose() {
+    for (final effect in _poseEffects) {
+      if (effect.parent == this) effect.removeFromParent();
+    }
+    _poseEffects.clear();
+    removeAll(children.where(
+      (child) => child is MoveEffect || child is RotateEffect || child is ScaleEffect,
+    ));
+  }
+
   void clearEffects() {
+    cancelPose();
     final effects = children.whereType<Effect>().toList();
     if (effects.isNotEmpty) {
       removeAll(effects);

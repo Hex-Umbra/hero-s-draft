@@ -8,7 +8,7 @@ import 'package:roguelike_card_game/game/services/effect_line_texts.dart';
 import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/game/components/widgets/card_text_renderer.dart';
 import 'package:roguelike_card_game/game/services/effects/effect_strategy.dart';
-import 'package:roguelike_card_game/game/systems/creature_fit.dart';
+import 'package:roguelike_card_game/game/systems/board_unit.dart';
 import 'package:roguelike_card_game/game/systems/passive_availability.dart';
 import 'package:roguelike_card_game/game/systems/passives/passive_strategies.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
@@ -555,6 +555,20 @@ void main() {
       if (!File(expected).existsSync()) {
         offenders.add('${hero.id} → $expected manquant');
       }
+      final combat = {
+        'combatSprite': (hero.combatSprite, 'combat.png'),
+        'combatShadow': (hero.combatShadow, 'combat_shadow.png'),
+      };
+      for (final entry in combat.entries) {
+        final (actual, file) = entry.value;
+        final wanted = 'assets/data/classes/${hero.id}/$file';
+        if (actual != wanted) {
+          offenders.add('${hero.id} → ${entry.key} vaut "$actual"');
+        }
+        if (!File(wanted).existsSync()) {
+          offenders.add('${hero.id} → $wanted manquant');
+        }
+      }
     }
 
     for (final enemy in registry.enemies) {
@@ -565,9 +579,41 @@ void main() {
       if (!File(expected).existsSync()) {
         offenders.add('${enemy.id} → $expected manquant');
       }
+      final shadow = 'assets/data/enemies/${enemy.id}/sprite_shadow.png';
+      if (enemy.shadowPath != shadow) {
+        offenders.add('${enemy.id} → shadowPath vaut "${enemy.shadowPath}"');
+      }
+      if (!File(shadow).existsSync()) {
+        offenders.add('${enemy.id} → $shadow manquant');
+      }
     }
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
+  // D12 : l'ombre est une image a part, et la creature ne descend jamais sous
+  // son sol. Mesure : l'ombre occupe H - 17 a H - 9, la creature au plus H - 13.
+  test('chaque heros : sprite de combat et ombre de meme taille, rien de la '
+      'creature sous son sol', () async {
+    final offenders = <String>[];
+    for (final hero in registry.heroes) {
+      offenders.addAll(
+          await _spriteFaults(hero.id, hero.combatSprite, hero.combatShadow));
+      final (w, h, shadow) = await _decode(hero.combatShadow);
+      var lastShadowRow = -1;
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          if (shadow.getUint8((y * w + x) * 4 + 3) != 0) lastShadowRow = y;
+        }
+      }
+      if ((lastShadowRow + 1) - (h - 12) != heroShadowBelowFeet) {
+        offenders.add('${hero.id} → l ombre finit a la rangee $lastShadowRow, '
+            'heroShadowBelowFeet vaut $heroShadowBelowFeet');
+      }
+    }
+
+    expect(registry.heroes, isNotEmpty);
+    expect(offenders.take(20), isEmpty, reason: offenders.take(20).join('\n'));
   });
 
   test('chaque dossier skills contient exactement les signatures de sa classe',
@@ -589,31 +635,62 @@ void main() {
     }
   });
 
-  test('chaque sprite livre est un sprite neuf ou une peinture qui contient '
-      'le rectangle de B75', () {
+  test('chaque ennemi : sprite et ombre de meme taille, rien de la creature '
+      'sous son sol', () async {
+    final offenders = <String>[];
     for (final enemy in registry.enemies) {
-      final file = File('assets/data/enemies/${enemy.id}/sprite.png')
-          .openSync();
-      final Uint8List header;
-      try {
-        header = file.readSync(24);
-      } finally {
-        file.closeSync();
-      }
-      final size = ByteData.sublistView(header);
-      final width = size.getUint32(16);
-      final height = size.getUint32(20);
-
-      final fresh = width == 128 && height == 192;
-      final oldPainting =
-          width >= oldSpriteRect.right && height >= oldSpriteRect.bottom;
-      expect(
-        fresh || oldPainting,
-        isTrue,
-        reason: 'ennemi ${enemy.id} : sprite de $width x $height. '
-            'un ennemi cree par l editeur doit recevoir son vrai sprite '
-            '(128 x 192) avant d etre livre',
-      );
+      offenders.addAll(
+          await _spriteFaults(enemy.id, enemy.spritePath, enemy.shadowPath));
     }
+
+    expect(registry.enemies, isNotEmpty);
+    expect(offenders.take(20), isEmpty, reason: offenders.take(20).join('\n'));
   });
+}
+
+Future<(int, int, ByteData)> _decode(String path) async {
+  final bytes = await rootBundle.load(path);
+  final codec = await instantiateImageCodec(
+    bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+  );
+  final image = (await codec.getNextFrame()).image;
+  final rgba = (await image.toByteData(format: ImageByteFormat.rawRgba))!;
+  return (image.width, image.height, rgba);
+}
+
+/// D12 : l'ombre est une image a part, et la creature ne descend jamais sous
+/// son sol. Les fautes du sprite [sprite] et de son ombre [shadow] : tailles
+/// differentes, alpha ni 0 ni 255, creature opaque dans les 12 dernieres
+/// rangees, aucune ombre sous le sol.
+Future<List<String>> _spriteFaults(
+    String id, String sprite, String shadow) async {
+  final (w, h, creature) = await _decode(sprite);
+  final (shadowW, shadowH, shadowData) = await _decode(shadow);
+  if ((w, h) != (shadowW, shadowH)) {
+    return ['$id → ${w}x$h contre ${shadowW}x$shadowH'];
+  }
+  final offenders = <String>[];
+  var shadowBelowFloor = false;
+  for (var y = 0; y < h; y++) {
+    for (var x = 0; x < w; x++) {
+      for (final (name, data) in [('sprite', creature), ('ombre', shadowData)]) {
+        final alpha = data.getUint8((y * w + x) * 4 + 3);
+        if (alpha != 0 && alpha != 255) {
+          offenders.add('$id → $name : alpha $alpha en ($x, $y)');
+        }
+      }
+      if (y >= h - 12) {
+        if (creature.getUint8((y * w + x) * 4 + 3) != 0) {
+          offenders.add('$id → creature opaque sous son sol en ($x, $y)');
+        }
+        if (shadowData.getUint8((y * w + x) * 4 + 3) != 0) {
+          shadowBelowFloor = true;
+        }
+      }
+    }
+  }
+  if (!shadowBelowFloor) {
+    offenders.add('$id → aucune ombre dans les 12 dernieres rangees');
+  }
+  return offenders;
 }

@@ -18,6 +18,26 @@ class CardAnimator {
 
   CardAnimator(this.card);
 
+  /// Le point de lancer d'une carte (A32) : le px réf (960, 570), porté à
+  /// l'écran comme l'arc.
+  Vector2 get _castingPos {
+    final point = card.game.boardUnit.toScreen(
+      const Offset(960, 570),
+      screenWidth: card.game.size.x,
+    );
+    return Vector2(point.dx, point.dy);
+  }
+
+  /// La moyenne des corps des ennemis vivants (A32), nulle sans ennemi.
+  Vector2? get _enemiesCenter {
+    final living = [
+      for (final enemy in card.game.enemyCards)
+        if (!enemy.isDead && !enemy.isPendingDeath) enemy.bodyCenter,
+    ];
+    if (living.isEmpty) return null;
+    return living.reduce((a, b) => a + b) / living.length.toDouble();
+  }
+
   void spawnTrailParticles() {
     final elementalColor = card.getElementalColor();
     final gravity = Vector2(0, 150);
@@ -89,8 +109,8 @@ class CardAnimator {
     card.add(
       ScaleEffect.to(
         card.game.focusedCard == card
-            ? Vector2.all(card.game.scaleFactor * 0.88 * 1.25)
-            : Vector2.all(card.game.scaleFactor * 0.88),
+            ? Vector2.all(card.game.handCardScale * 1.25)
+            : Vector2.all(card.game.handCardScale),
         EffectController(duration: 0.4, curve: Curves.elasticOut),
       ),
     );
@@ -216,8 +236,8 @@ class CardAnimator {
   ) {
     final isAoe =
         target == null || card.card.data.target == CardTarget.allEnemies;
-    final castingPos = Vector2(card.game.size.x / 2, card.game.size.y * 0.45);
-    final targetPos = target?.position ?? castingPos;
+    final castingPos = _castingPos;
+    final targetPos = target?.bodyCenter ?? castingPos;
 
     card.borderPaint.color = Colors.white;
 
@@ -266,10 +286,8 @@ class CardAnimator {
   ) {
     final isAoe =
         target == null || card.card.data.target == CardTarget.allEnemies;
-    final castingPos = Vector2(card.game.size.x / 2, card.game.size.y * 0.45);
-    final targetPos =
-        target?.position ??
-        Vector2(card.game.size.x / 2, card.game.size.y * 0.25);
+    final castingPos = _castingPos;
+    final targetPos = target?.bodyCenter ?? _enemiesCenter ?? castingPos;
     final startPos = isAoe ? castingPos : card.position;
     final anticipationDir = (startPos - targetPos).normalized();
 
@@ -302,8 +320,8 @@ class CardAnimator {
           if (target != null) {
             card.game.add(
               SlashEffect(
-                position: target.position.clone(),
-                size: Vector2(target.anchorLocalRect.width, target.anchorLocalRect.height) * 1.5,
+                position: target.bodyCenter,
+                size: Vector2(target.silhouetteRect.width, target.silhouetteRect.height) * 1.5,
                 color: Colors.redAccent,
               ),
             );
@@ -311,8 +329,8 @@ class CardAnimator {
             for (final enemy in card.game.enemyCards) {
               card.game.add(
                 SlashEffect(
-                  position: enemy.position.clone(),
-                  size: Vector2(enemy.anchorLocalRect.width, enemy.anchorLocalRect.height) * 1.5,
+                  position: enemy.bodyCenter,
+                  size: Vector2(enemy.silhouetteRect.width, enemy.silhouetteRect.height) * 1.5,
                   color: Colors.redAccent,
                 ),
               );
@@ -337,7 +355,7 @@ class CardAnimator {
   ) {
     final isAoe =
         target == null || card.card.data.target == CardTarget.allEnemies;
-    final castingPos = Vector2(card.game.size.x / 2, card.game.size.y * 0.45);
+    final castingPos = _castingPos;
 
     card.borderPaint.color = Colors.cyanAccent;
 
@@ -396,7 +414,7 @@ class CardAnimator {
     void deliver() {
       if (hero != null) {
         if (hasHeal) {
-          _spawnHealParticles(hero.position);
+          _spawnHealParticles(hero.bodyCenter);
         } else if (hasArmor) {
           _spawnShieldDome(hero);
         }
@@ -423,16 +441,17 @@ class CardAnimator {
   }
 
   void _spawnHealParticles(Vector2 heroPos) {
+    final s = card.game.boardUnit.s;
     card.game.add(
       ParticleSystemComponent(
         particle: Particle.generate(
           count: 20,
           lifespan: 1.2,
           generator: (i) {
-            final startX = heroPos.x + (rand.nextDouble() - 0.5) * 80;
-            final startY = heroPos.y + 40;
-            final endY = startY - 120 - rand.nextDouble() * 60;
-            final endX = startX + (rand.nextDouble() - 0.5) * 30;
+            final startX = heroPos.x + (rand.nextDouble() - 0.5) * 80 * s;
+            final startY = heroPos.y + 40 * s;
+            final endY = startY - (120 + rand.nextDouble() * 60) * s;
+            final endX = startX + (rand.nextDouble() - 0.5) * 30 * s;
 
             final isGold = rand.nextBool();
             final color = isGold
@@ -553,13 +572,13 @@ class ShieldDome extends BaseVisualEffect {
   void update(double dt) {
     super.update(dt);
     _time += dt;
-    position = hero.position;
+    position = hero.bodyCenter;
   }
 
   @override
   void render(Canvas canvas) {
     final double pulse = 1.0 + 0.05 * sin(_time * 15);
-    final double radius = 70.0 * pulse;
+    final double radius = hero.silhouetteRect.height / 2 * pulse;
 
     final currentProgress = (_time / duration).clamp(0.0, 1.0);
     final double opacity = 1.0 - currentProgress;

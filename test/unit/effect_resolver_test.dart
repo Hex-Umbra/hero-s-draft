@@ -25,6 +25,7 @@ import 'package:roguelike_card_game/models/enemy_intent.dart';
 
 import 'shipped_data.dart';
 import 'scripted_random.dart';
+import 'intent_fixtures.dart';
 
 void main() {
   group('EntityStats & StatusEffect', () {
@@ -136,21 +137,21 @@ void main() {
 
       // Raw intent is attack with value 8
       enemy = enemy.copyWith(
-        currentIntent: EnemyIntent(type: IntentType.attack, value: 8),
+        currentIntent: attackIntent(8),
       );
-      expect(enemy.effectiveIntent?.value, 8);
+      expect(enemy.effectiveIntent?.lead.effect.value, 8);
 
       // 1. Permanent/spawn-time scaling: Boost base stats.might to 10 (e.g. from level)
       var scaledEnemy = enemy.copyWith(
         stats: enemy.stats.copyWith(might: 10),
       );
-      expect(scaledEnemy.effectiveIntent?.value, 10); // 8 * 1.25 = 10
+      expect(scaledEnemy.effectiveIntent?.lead.effect.value, 10); // 8 * 1.25 = 10
 
       // Raw intent with value 12 (special attack) when base stats.might is scaled to 10
       scaledEnemy = scaledEnemy.copyWith(
-        currentIntent: EnemyIntent(type: IntentType.attack, value: 12),
+        currentIntent: attackIntent(12),
       );
-      expect(scaledEnemy.effectiveIntent?.value, 15); // 12 * 1.25 = 15
+      expect(scaledEnemy.effectiveIntent?.lead.effect.value, 15); // 12 * 1.25 = 15
 
       // 2. In-battle strength status: Keep base stats.might at 8, add a +2 strength buff
       var buffedEnemy = enemy.copyWith(
@@ -168,9 +169,9 @@ void main() {
 
       // Raw intent with value 12 (special attack) with +2 strength
       buffedEnemy = buffedEnemy.copyWith(
-        currentIntent: EnemyIntent(type: IntentType.attack, value: 12),
+        currentIntent: attackIntent(12),
       );
-      expect(buffedEnemy.effectiveIntent?.value, 14); // 12 + 2 = 14
+      expect(buffedEnemy.effectiveIntent?.lead.effect.value, 14); // 12 + 2 = 14
 
       // 3. In-battle strength debuff: Keep base stats.might at 8, add a -2 strength debuff
       var debuffedEnemy = enemy.copyWith(
@@ -188,9 +189,9 @@ void main() {
 
       // Raw intent with value 12 (special attack) with -2 strength
       debuffedEnemy = debuffedEnemy.copyWith(
-        currentIntent: EnemyIntent(type: IntentType.attack, value: 12),
+        currentIntent: attackIntent(12),
       );
-      expect(debuffedEnemy.effectiveIntent?.value, 10); // 12 - 2 = 10
+      expect(debuffedEnemy.effectiveIntent?.lead.effect.value, 10); // 12 - 2 = 10
     });
 
     test(
@@ -217,9 +218,9 @@ void main() {
 
         // 1st action: Attack 8 in JSON should scale to 18
         eliteEnemy = eliteEnemy.copyWith(
-          currentIntent: EnemyIntent(type: IntentType.attack, value: 8),
+          currentIntent: attackIntent(8),
         );
-        expect(eliteEnemy.effectiveIntent?.value, 18);
+        expect(eliteEnemy.effectiveIntent?.lead.effect.value, 18);
 
         // 2nd action: Buff 2 in JSON is executed, applying 2 Strength status
         eliteEnemy = eliteEnemy.copyWith(
@@ -237,23 +238,46 @@ void main() {
 
         // 3rd action: Attack 8 in JSON should now scale to 18 + 2 (inBattleBonus) = 20
         eliteEnemy = eliteEnemy.copyWith(
-          currentIntent: EnemyIntent(type: IntentType.attack, value: 8),
+          currentIntent: attackIntent(8),
         );
-        expect(eliteEnemy.effectiveIntent?.value, 20);
+        expect(eliteEnemy.effectiveIntent?.lead.effect.value, 20);
 
         // A stronger attack: Attack 10 in JSON should scale to 23 (10 * 2.25) + 2 (inBattleBonus) = 25
         eliteEnemy = eliteEnemy.copyWith(
-          currentIntent: EnemyIntent(type: IntentType.attack, value: 10),
+          currentIntent: attackIntent(10),
         );
-        expect(eliteEnemy.effectiveIntent?.value, 25);
+        expect(eliteEnemy.effectiveIntent?.lead.effect.value, 25);
 
         // An even stronger attack: Attack 12 in JSON should scale to 27 (12 * 2.25) + 2 (inBattleBonus) = 29
         eliteEnemy = eliteEnemy.copyWith(
-          currentIntent: EnemyIntent(type: IntentType.attack, value: 12),
+          currentIntent: attackIntent(12),
         );
-        expect(eliteEnemy.effectiveIntent?.value, 29);
+        expect(eliteEnemy.effectiveIntent?.lead.effect.value, 29);
       },
     );
+
+    test('une Armure et une Puissance gardent leur valeur ecrite sous un '
+        'multiplicateur de 2,25', () {
+      final elite = EnemyInstance(
+        stats: EntityStats(maxPv: 50, currentPv: 50, armure: 0, might: 18),
+        data: const EnemyData(
+          id: 'orc',
+          maxHp: 50,
+          baseDamage: 8,
+          spritePath: '',
+        ),
+      );
+      expect(
+        elite.copyWith(currentIntent: guardIntent(6)).effectiveIntent
+            ?.lead.effect.value,
+        6,
+      );
+      final might =
+          elite.copyWith(currentIntent: mightIntent(2)).effectiveIntent?.lead;
+      expect(might?.effect.value, 2);
+      expect(might?.effect.duration, 99);
+      expect(might?.target, EnemyEffectTarget.self);
+    });
 
     test(
       'un ennemi qui porte du Gel sous le seuil montre son intention entiere',
@@ -273,10 +297,10 @@ void main() {
             baseDamage: 10,
             spritePath: '',
           ),
-          currentIntent: EnemyIntent(type: IntentType.attack, value: 10),
+          currentIntent: attackIntent(10),
         );
 
-        expect(enemy.effectiveIntent?.value, 10);
+        expect(enemy.effectiveIntent?.lead.effect.value, 10);
       },
     );
   });

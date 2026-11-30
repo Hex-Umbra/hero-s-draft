@@ -15,22 +15,19 @@ enum DecorScreen {
 }
 
 /// Les images d'un lieu, lues dans le manifeste d'assets : ses décors par
-/// écran et ses fonds de fenêtre, dans l'ordre de leur numéro.
+/// écran.
 class LocationAssets {
   final String id;
   final Map<DecorScreen, String> _decors;
 
-  /// Les chemins de `window_<n>.png`, dans l'ordre de leur numéro.
-  final List<String> windowBackgrounds;
-
-  const LocationAssets._(this.id, this._decors, this.windowBackgrounds);
+  const LocationAssets._(this.id, this._decors);
 
   /// Le chemin complet du décor de [screen], ou `null` quand le lieu n'en
   /// porte pas : le repli de B76.
   String? decorFor(DecorScreen screen) => _decors[screen];
 
-  /// Tous les chemins d'images du lieu : décors puis fonds.
-  Iterable<String> get images => [..._decors.values, ...windowBackgrounds];
+  /// Tous les chemins d'images du lieu : ses décors.
+  Iterable<String> get images => _decors.values;
 }
 
 /// Les lieux du jeu, lus depuis le manifeste d'assets sans aucun JSON :
@@ -49,8 +46,6 @@ class LocationCatalog {
 
   static const String _root = 'assets/data/locations';
   static final RegExp _idPattern = RegExp(r'^[a-z0-9_]+$');
-  static final RegExp _windowPattern = RegExp(r'^window_([1-9][0-9]*)\.png$');
-  static const List<int> _windowNumbers = [1, 2, 3];
 
   /// Le lieu courant : le seul, ou `null` pour un catalogue sans lieu.
   LocationAssets? get current => locations.isEmpty ? null : locations.single;
@@ -79,20 +74,16 @@ class LocationCatalog {
         faults.add('$folder : l\'id d\'un lieu est en snake_case ASCII minuscule');
       }
       final decors = <DecorScreen, String>{};
-      final windows = <int, String>{};
       for (final file in filesByLocation[id]!) {
         final path = '$folder/$file';
         if (!file.endsWith('.png')) {
           faults.add('$path : un fichier de lieu est un .png en minuscules');
           continue;
         }
-        final window = _windowPattern.firstMatch(file);
         final screen =
             DecorScreen.values.where((s) => s.fileName == file).firstOrNull;
         if (screen != null) {
           decors[screen] = path;
-        } else if (window != null) {
-          windows[int.parse(window[1]!)] = path;
         } else {
           faults.add('$path : nom de fichier inconnu');
         }
@@ -100,17 +91,9 @@ class LocationCatalog {
       if (!decors.containsKey(DecorScreen.combat)) {
         faults.add('$folder : combat.png manquant');
       }
-      if (windows.length != _windowNumbers.length ||
-          !_windowNumbers.every(windows.containsKey)) {
-        faults.add(
-          '$folder : trois fonds exactement, window_1.png à window_3.png — '
-          'trouvés : ${(windows.keys.toList()..sort()).map((n) => 'window_$n.png').join(', ')}',
-        );
-      }
       locations.add(LocationAssets._(
         id,
         {for (final s in DecorScreen.values) if (decors[s] != null) s: decors[s]!},
-        [for (final n in windows.keys.toList()..sort()) windows[n]!],
       ));
     }
 

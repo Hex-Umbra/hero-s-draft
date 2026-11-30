@@ -1,5 +1,41 @@
 [
   {
+    "version": "0.6.3",
+    "date": "2026-11-30",
+    "title": "Le Bestiaire Entre en Scène",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "Les ennemis quittent leur cadre : posés directement sur le décor, sans fond, ils se tiennent en arc autour du héros, les plus proches au premier plan.",
+          "Au-dessus de la tête de chaque ennemi s'affichent ce qu'il va faire, sa barre de vie frappée de la marque de son rang, et ses statuts.",
+          "Un nouveau décor de forêt, une clairière de pins, accueille les combats.",
+          "Le Slime, le Gobelin, le Squelette et l'Orc sont redessinés, tout comme les trois héros : le Paladin, la Mage et le Berserker.",
+          "Ouvrir la fiche d'un ennemi le fait grandir sur place, et le héros a désormais sa propre fiche."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "L'interface de combat abandonne ses panneaux : l'orbe du mana se tient en bas à gauche, le sceau de fin de tour en bas à droite, la pioche et la défausse dans les coins.",
+          "Les signatures du héros deviennent des médaillons placés de part et d'autre de lui, et sa barre de vie flotte au-dessus de sa tête.",
+          "Au repos, la main se range à moitié sous l'écran, ses cartes à peine réduites pour rester lisibles ; elle remonte dès que la souris la survole ou qu'un doigt touche une de ses cartes.",
+          "Le contour de ciblage épouse désormais la silhouette de l'ennemi visé.",
+          "Le tutoriel est redessiné pour la nouvelle scène de combat."
+        ]
+      },
+      {
+        "category": "Technique",
+        "emoji": "🔧",
+        "entries": [
+          "En coulisses, les actions des ennemis s'écrivent désormais comme les effets des cartes : ils frappent, se protègent, se renforcent et annoncent leurs intentions exactement comme avant, avec les mêmes valeurs."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.2",
     "date": "2026-11-25",
     "title": "Les Ennemis Prennent Cadre",

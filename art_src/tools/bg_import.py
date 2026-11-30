@@ -143,6 +143,28 @@ def _lab(c):
     return (116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz))
 
 
+VIVID = 20  # la vivacite (chroma Lab) a partir de laquelle une couleur se lit a l'angle de sa teinte
+LIGHT_SLACK = 15  # l'ecart de clarte qu'une couleur vive peut prendre a moindre poids ; au-dela, il compte en entier
+
+
+def _distance(u, v, wl):
+    """L'ecart a l'oeil de la couleur u a la couleur v, en Lab, la clarte comptee au poids wl.
+
+    Une couleur terne se compare en Lab droit. Une couleur vive se compare par l'angle de sa
+    teinte, mesure a sa propre vivacite : sans cela, une teinte que la palette n'a qu'en clair
+    ou en ocre, comme une peau olive, part vers le ton le plus pale de sa famille, ou vers un
+    beige qui n'en est pas. Sa clarte compte peu, mais seulement sur LIGHT_SLACK : une peau dans
+    l'ombre ne devient jamais le ton le plus clair de la palette."""
+    cu = math.hypot(u[1], u[2])
+    if cu < VIVID:
+        return (wl * (u[0] - v[0])) ** 2 + (u[1] - v[1]) ** 2 + (u[2] - v[2]) ** 2
+    dl = abs(u[0] - v[0])
+    light = wl * min(dl, LIGHT_SLACK) + max(0.0, dl - LIGHT_SLACK)
+    hue = abs(math.atan2(u[2], u[1]) - math.atan2(v[2], v[1]))
+    hue = min(hue, 2 * math.pi - hue)
+    return light ** 2 + (0.5 * (cu - math.hypot(v[1], v[2]))) ** 2 + (cu * hue) ** 2
+
+
 def _representative(src, x0, x1, y0, y1):
     """La couleur d'un bloc : la moyenne de son groupe de couleurs dominant.
 
@@ -164,7 +186,8 @@ def to_grid(src, t, gw, gh, palette=APOLLO, inset=0.0):
 
     Chaque case prend la couleur representative de son bloc, puis la couleur de la palette la
     plus proche a l'oeil, en Lab. Pour une couleur vive, la teinte compte plus que la clarte :
-    sans cela, un ivoire dans l'ombre part vers un gris bleute. Pour un gris, c'est l'inverse :
+    sans cela, un ivoire dans l'ombre part vers un gris bleute. Elle se lit a son angle, et sa
+    clarte ne s'ecarte jamais beaucoup (voir _distance). Pour un gris, c'est l'inverse :
     la pierre garde sa luminosite au lieu de chercher une teinte qu'elle n'a pas. Quand la couleur
     tombe entre deux couleurs voisines de la palette, une trame de Bayer les melange, pour rendre
     les tons que la palette n'a pas. inset retire cette part de chaque bord du bloc : sur la grille
@@ -188,7 +211,7 @@ def to_grid(src, t, gw, gh, palette=APOLLO, inset=0.0):
                 continue
             L = _lab(rep)
             wl = min(1.0, max(0.3, 1 - math.hypot(L[1], L[2]) / 30))  # le poids de la clarte, selon la vivacite
-            dist = lambda u, v: (wl * (u[0] - v[0])) ** 2 + (u[1] - v[1]) ** 2 + (u[2] - v[2]) ** 2
+            dist = lambda u, v: _distance(u, v, wl)
             d = sorted((dist(L, pl), i) for i, pl in enumerate(pal_lab))
             (d1, i1), (d2, i2) = d[0], d[1]
             c1, c2 = pal_lab[i1], pal_lab[i2]

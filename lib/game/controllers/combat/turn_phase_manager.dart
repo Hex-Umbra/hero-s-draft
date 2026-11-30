@@ -1,16 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/combat_state.dart';
+import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
-import '../../../models/enemy_intent.dart';
-import '../../../models/status_effect.dart';
 import '../run_controller.dart';
 import '../combat_controller.dart';
 import '../deck_controller.dart';
 import 'status_effect_processor.dart';
 import '../../systems/charge_rules.dart';
-import '../../systems/stat_gains.dart';
-import '../../services/damage_pipeline.dart';
+import '../../services/enemy_effects/enemy_effect_resolver.dart';
 import '../../../services/audio/audio_providers.dart';
 import '../../../services/game_data_service.dart';
 import '../../../services/audio/game_moment.dart';
@@ -177,11 +175,12 @@ class TurnPhaseManager {
     );
   }
 
-  /// Applique l'effet de l'intention d'un ennemi ; un ennemi gelé ne résout
-  /// rien et dépense son gel, qu'il ait une intention ou non (spec P-53, A13).
+  /// Applique l'intention d'un ennemi par l'interprète côté ennemi (spec P-05
+  /// vague 3, A1) ; un ennemi gelé ne résout rien et dépense son gel, qu'il
+  /// ait une intention ou non (spec P-53, A13).
   void resolveEnemyIntent(String enemyId) {
-    final runController = ref.read(runProvider.notifier);
-    final index = controller.currentState.enemies.indexWhere((e) => e.id == enemyId);
+    final index =
+        controller.currentState.enemies.indexWhere((e) => e.id == enemyId);
     if (index == -1) return;
     final enemy = controller.currentState.enemies[index];
 
@@ -195,46 +194,33 @@ class TurnPhaseManager {
     final intent = enemy.effectiveIntent;
     if (intent == null) return;
 
-    switch (intent.type) {
-      case IntentType.attack:
-        final charges = ref.read(chargeCatalogProvider);
-        final (dmg, isCrit) = DamagePipeline.calculate(
-          initialDamage: intent.value,
-          attackerStats: enemy.stats,
-          defenderStats: runController.currentState.heroStats,
-          charges: charges,
-        );
+    EnemyEffectResolver.resolve(
+      EnemyCast(
+        enemy.id,
+        combat: controller,
+        run: ref.read(runProvider.notifier),
+        charges: ref.read(chargeCatalogProvider),
+      ),
+      intent.effects,
+    );
+  }
 
-        runController.updateHeroStats((s) => ChargeRules.noteHit(s, charges));
-        runController.takeDamage(dmg, isCrit: isCrit);
-        break;
-      case IntentType.defend:
-        final updatedEnemy = enemy.copyWith(
-          stats: StatGains.apply(
-            enemy.stats,
-            StatGain(GainResource.armor, intent.value, GainSource.enemyIntent),
-            const [],
-          ),
-        );
-        controller.updateEnemy(updatedEnemy);
-        break;
-      case IntentType.buff:
-        final updatedEnemy = enemy.copyWith(
-          stats: enemy.stats.addStatus(
-            StatusEffect(
-              id: 'might',
-              name: 'Puissance',
-              type: StatusType.buff,
-              value: intent.value,
-              duration: 99,
-              // L'id de la donnée, jamais l'uuid de l'instance (spec P-43
-              // E0, A2).
-              sourceId: StatusSource.enemy(enemy.data.id),
-            ),
-          ),
-        );
-        controller.updateEnemy(updatedEnemy);
-        break;
+  /// Les actions de la phase, dans l'ordre du plateau au premier pas ;
+  /// chaque pas relit l'état : rien après la fin du combat ou la mort du
+  /// héros, rien pour un ennemi parti, ni pour un ennemi entré après le
+  /// premier pas (une invocation, un ajout du menu de debug). Le consommateur
+  /// résout chaque action par [resolveEnemyIntent] avant de demander la
+  /// suivante.
+  Iterable<EnemyAction> enemyActions() sync* {
+    final ids = [for (final enemy in controller.currentState.enemies) enemy.id];
+    for (final id in ids) {
+      if (_isCombatOver) return;
+      final enemy =
+          controller.currentState.enemies.where((e) => e.id == id).firstOrNull;
+      if (enemy == null) continue;
+      final cue = EnemyActionCue.of(enemy);
+      if (cue == null) continue;
+      yield EnemyAction(id, cue);
     }
   }
 }

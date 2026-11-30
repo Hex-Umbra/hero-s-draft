@@ -9,6 +9,10 @@ n'a plus aucun code de rune. **Complété le 2026-11-17 par
 `feat/v0.5.9-p53-charges-elementaires`, en attente du test, de la PR, de la fusion et du tag du
 propriétaire) : `ApplyStatusEffectStrategy` aiguille un statut qui est une charge du catalogue vers
 `ChargeRules.pose`, les autres vers `addStatus` — toujours une stratégie, aucun `if` sur l'id.
+**Complété le 2026-11-27 par [ADR-124](ADR-124-le-langage-des-intentions.md)** (P-05, vague 3 du
+bestiaire, livré sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR,
+de la fusion et du tag du propriétaire) : un second registre, côté ennemi, à côté de celui-ci, qui
+ne change pas.
 
 ### Contexte
 Dans `EffectResolver`, la résolution des effets de cartes reposait sur un switch/case monolithique géant. L'ajout ou la modification d'effets (dégâts, soin, armure, pioche, mana, statut) nécessitait d'étendre ce switch, augmentant la complexité cyclomatique et le risque de régression à chaque sprint.

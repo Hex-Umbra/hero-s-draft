@@ -29,6 +29,32 @@
      - `DrawEffectStrategy` : Déclenche la pioche de cartes dans le deck.
      - `ApplyStatusEffectStrategy` : Gère l'application d'effets de statut (buffs/debuffs) sur soi ou sur la cible, par `EntityStats.addStatus` ; la Puissance d'une carte porte la source `card:<id>`, tout autre statut aucune ([ADR-104](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md)). Les statuts des runes élémentaires passent par elle — elle lit la cible de la carte : une Attaque `target: self` portant une rune élémentaire poserait le statut sur le héros (aucune carte livrée ; ADR-105, Conséquences). **Depuis la vague 7** (fusionnée dans `main` le 2026-11-18 par la PR #55 — [ADR-117](../_adr/ADR-117-les-charges-elementaires.md)), elle **aiguille** : un statut qui est une charge du catalogue (`chargeCatalogProvider`) passe par `ChargeRules.pose` — sur l'ennemi visé, sur chaque ennemi, ou sur le héros, chaque porteur avec sa piste —, les autres par `addStatus`. `DamageEffectStrategy` note à chaque coup le bonus de Foudre du défenseur (`ChargeRules.noteHit`, `EntityStats.chargeHits`) avant de lui appliquer les dégâts.
 
+#### À côté : l'interprète côté ennemi, `EnemyEffectResolver`
+
+> [!NOTE]
+> **Deux lanceurs, un langage, deux registres** (vague 3 du bestiaire, livrée sur la branche
+> `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du
+> propriétaire — [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md), qui complète
+> [ADR-061](../_adr/ADR-061-strategy-pattern-pour-la-resolution-des-effets-de.md)). Une intention
+> ennemie s'écrit avec les clés des effets de cartes (`CardEffect`), chaque effet enveloppé dans un
+> `EnemyEffect` qui porte sa cible (`hero`, `self`). **Elle ne passe pas par `EffectResolver`**, dont
+> les six stratégies lisent la run, la cible de la carte, ses runes, la Puissance orientée, l'écho et
+> le vol de vie : `EnemyEffectResolver.resolve(EnemyCast, effects)`
+> (`lib/game/services/enemy_effects/enemy_effect_resolver.dart`) les résout dans l'ordre, le lanceur
+> relu à chaque effet, rien s'il a quitté le plateau. Son registre, `enemyEffectStrategies`
+> (`enemy_effect_strategies.dart`), est une table constante :
+>
+> | Type | Stratégie | Couches appelées |
+> |:---|:---|:---|
+> | `damage` → héros | `StrikeHeroStrategy` | `DamagePipeline.calculate`, `ChargeRules.noteHit`, `RunController.takeDamage` |
+> | `armor` → soi | `GainArmorStrategy` | `StatGains.apply` (`GainSource.enemyIntent`, sans règle de classe), `CombatController.updateEnemy` |
+> | `apply_status` (`might`) → soi | `ApplyStatusStrategy` | `EffectResolver.createStatus` (source `StatusSource.enemy(id de la donnée)`), `EntityStats.addStatus` |
+>
+> Les types admis sont ceux de `EnemyEffect.castable`, la table de ce qu'un ennemi porte ; un test
+> vérifie que chaque ligne a sa stratégie et chaque stratégie sa ligne. Le chemin des cartes n'a
+> aucun diff dans cette vague. La valeur reçue est déjà effective (`EnemyInstance.effectiveEffect`,
+> [`_rules/03-3`](../_rules/03-3-pipeline-de-degats-centralise.md)).
+
 #### `DamagePipeline.calculate`
 Le calcul des dégâts physiques, magiques et des intentions d'attaques ennemies est entièrement délégué à la méthode statique unifiée `DamagePipeline.calculate(initialDamage:, attackerStats:, defenderStats:, charges:)` dans `lib/game/services/damage_pipeline.dart` — le catalogue des charges est requis depuis la vague 7. 
 

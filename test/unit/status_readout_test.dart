@@ -135,32 +135,23 @@ void main() {
     final inFrench = read(entity, fr).left.single;
     expect(inFrench.restValue, '2');
     expect(inFrench.title, 'Puissance +2');
-    expect(inFrench.subtitle, '3 tours');
     expect(inFrench.turnsLeft, 3);
     expect(inFrench.tone, ReadoutTone.buff);
 
     final inEnglish = read(entity, en).left.single;
     expect(inEnglish.title, 'Might +2');
-    expect(inEnglish.subtitle, '3 turns');
   });
 
   test('une alteration : son nom et sa valeur, sa duree au pluriel et au '
       'singulier', () {
     final two = onlyRight(stats(statuses: [poison(duration: 2)]), fr);
     expect(two.title, 'Poison 2');
-    expect(two.subtitle, '2 tours');
-    expect(onlyRight(stats(statuses: [poison(duration: 2)]), en).subtitle,
-        '2 turns');
-
-    final one = stats(statuses: [poison(duration: 1)]);
-    expect(onlyRight(one, fr).subtitle, '1 tour');
-    expect(onlyRight(one, en).subtitle, '1 turn');
+    expect(two.turnsLeft, 2);
   });
 
   test('une duree de 99 n ecrit ni duree ni tours restants (B34)', () {
     final forever = read(stats(statuses: [might(duration: 99)]), fr).left.single;
 
-    expect(forever.subtitle, isNull);
     expect(forever.turnsLeft, isNull);
   });
 
@@ -173,7 +164,6 @@ void main() {
     final inFrench = onlyRight(frozen, fr);
     expect(inFrench.restValue, '2/3');
     expect(inFrench.title, 'Gel 2/3');
-    expect(inFrench.subtitle, isNull);
     expect(inFrench.turnsLeft, isNull);
     expect(onlyRight(frozen, en).title, 'Freeze 2/3');
   });
@@ -203,20 +193,13 @@ void main() {
     expect(inEnglish.title, 'Frozen');
   });
 
-  test('un heros gele : l etat et la baisse de degats, au prochain tour puis '
-      'ce tour', () {
+  test('un heros gele : l etat, au prochain tour puis ce tour', () {
     EntityStats hero(ChargeState state) => stats(tracks: {
           'freeze': track('freeze', state, bearer: ChargeBearer.hero),
         });
 
-    final pending = hero(ChargeState.brokenPending);
-    expect(onlyRight(pending, fr).title, 'Gelé');
-    expect(onlyRight(pending, fr).subtitle, '−50 % de dégâts au prochain tour');
-    expect(onlyRight(pending, en).subtitle, '−50% damage next turn');
-
-    final active = hero(ChargeState.brokenActive);
-    expect(onlyRight(active, fr).subtitle, '−50 % de dégâts ce tour');
-    expect(onlyRight(active, en).subtitle, '−50% damage this turn');
+    expect(onlyRight(hero(ChargeState.brokenPending), fr).title, 'Gelé');
+    expect(onlyRight(hero(ChargeState.brokenActive), fr).title, 'Gelé');
   });
 
   test('la Foudre chargee est jaune, en attente comme active ; sous le seuil '
@@ -230,10 +213,8 @@ void main() {
     expect(active.tone, ReadoutTone.charged);
     expect(active.restValue, '3');
     expect(active.title, 'Chargé 3');
-    expect(active.subtitle, '+6 par coup');
     final inEnglish = onlyRight(shock(ChargeState.brokenActive, 3), en);
     expect(inEnglish.title, 'Charged 3');
-    expect(inEnglish.subtitle, '+6 per hit');
 
     expect(onlyRight(shock(ChargeState.brokenPending, 3), fr).tone,
         ReadoutTone.charged);
@@ -363,15 +344,13 @@ void main() {
     );
   });
 
-  test('une charge sur le heros n a pas de ligne d aide : son sous-titre dit '
-      'l effet', () {
+  test('une charge sur le heros n a pas de ligne d aide', () {
     final hero = stats(tracks: {
       'freeze': track('freeze', ChargeState.brokenPending,
           bearer: ChargeBearer.hero),
     });
 
     expect(onlyRight(hero, fr).hint, isNull);
-    expect(onlyRight(hero, fr).subtitle, '−50 % de dégâts au prochain tour');
   });
 
   test('le compteur d un passif se nomme Compteur, Counter', () {

@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ennemis sans fond ni cadre</title>
+<style>
+  :root {
+    --bg: #0b0a10;
+    --slide: #15131c;
+    --ink: #ece6d8;
+    --muted: #a9a3b4;
+    --gold: #e8c170;
+    --copper: #ad7757;
+    --line: #2c2836;
+    --good: #75a743;
+    --bad: #cf573c;
+    --cyan: #00e5ff;
+    --amber: #ffbf40;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .slide {
+    scroll-snap-align: start;
+    min-height: 100vh;
+    padding: 4vh 5vw;
+    display: flex; flex-direction: column; justify-content: center; gap: 2vh;
+    border-bottom: 1px solid var(--line);
+    background: var(--slide);
+  }
+  .slide:nth-child(even) { background: #12101a; }
+  .num { color: var(--copper); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { font-size: clamp(32px, 5vw, 60px); margin: 0; color: var(--gold); line-height: 1.1; }
+  h2 { font-size: clamp(24px, 3vw, 38px); margin: 0; color: var(--gold); }
+  h3 { margin: 0 0 .4em; font-size: 19px; color: var(--ink); }
+  p, li { max-width: 72ch; }
+  p { margin: 0; }
+  ul { margin: 0; padding-left: 1.2em; }
+  li { margin: .25em 0; }
+  .lead { font-size: 20px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 4px; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 14px; text-align: center; margin-top: .5em; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2vw; align-items: start; }
+  .row img { max-height: 58vh; }
+  .card { background: #1c1925; border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+  .plus h3 { color: var(--good); }
+  .minus h3 { color: var(--bad); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--copper); color: var(--gold); font-size: 13px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .intro img { max-height: 58vh; }
+  .dense { font-size: 14px; gap: 1.2vh; }
+  .dense p, .dense li { max-width: none; }
+  .dense td, .dense th { padding: 3px 10px; }
+  .dense pre { font-size: 12px; padding: 8px 12px; }
+  .final img { max-height: 48vh; }
+  .final .steps { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .final .card { padding: 10px 16px; }
+  .steps .card b { color: var(--gold); display: block; font-size: 15px; }
+  code { background: #221e2c; padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+  pre { background: #221e2c; padding: 12px 16px; border-radius: 6px; overflow-x: auto; font-size: 13px; margin: 0; }
+  table { border-collapse: collapse; max-width: 100%; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 12px; text-align: left; vertical-align: top; }
+  th { color: var(--gold); font-weight: 600; }
+  .cy { color: var(--cyan); } .am { color: var(--amber); }
+  nav { position: fixed; right: 16px; bottom: 12px; color: var(--muted); font-size: 13px; background: #000a; padding: 4px 10px; border-radius: 6px; }
+  @media (max-width: 700px) { .slide { padding: 24px 16px; } img { max-height: none; } }
+  @media print { html { scroll-snap-type: none; } .slide { page-break-after: always; min-height: auto; } nav { display: none; } }
+</style>
+</head>
+<body>
+
+<section class="slide" id="s1">
+  <span class="num">Exploration · 27/11/2026 · Opus 5</span>
+  <h1>Les ennemis sans fond ni cadre</h1>
+  <p class="lead">Ce que l'on gagne et ce que l'on perd à poser les créatures directement sur le décor de combat, en quatre étapes de maquettes, jusqu'à une disposition en arc autour du héros. Puis, en deuxième partie, comment générer les sprites pour cette mise en scène : avec ou sans le LoRA, et sur quelle grille.</p>
+  <p><span class="tag">Exploré, pas tranché</span> &nbsp;Aucune décision B n'est écrite : le <a href="../21-11-2026_cadrage_bestiaire_P05_Fable5.md" style="color:var(--gold)">cadrage du bestiaire</a> reste la source de vérité. Ce document rassemble les maquettes et les arguments, pour la décision du propriétaire.</p>
+  <p class="muted">Toutes les images sont en 1080p, avec les vrais sprites (Slime, Gobelin, Kobold, Squelette, Faucheuse), les vrais cadres de tier et les décors validés. Ce sont des maquettes, pas le jeu : la main est factice. Flèches ↑ ↓ ou défilement pour naviguer.</p>
+</section>
+
+<section class="slide" id="s2">
+  <span class="num">Le point de départ</span>
+  <h2>La question</h2>
+  <p class="lead">Faut-il garder le « côté carte » des ennemis, c'est-à-dire leur fond de fenêtre, ou poser les sprites directement sur le fond de combat ?</p>
+  <div class="row">
+    <div class="card">
+      <h3>Aujourd'hui (B72 à B82)</h3>
+      <ul>
+        <li>Une fenêtre de 64 × 96 par ennemi, avec un fond de forêt (trois par lieu).</li>
+        <li>Autour, le cadre de tier : une ronce d'encre qui envahit le cadre de tier en tier, un écusson, 1 à 5 gemmes.</li>
+        <li>La barre de PV et les languettes ancrées à un gabarit de 88 × 120.</li>
+        <li>Le ciblage : un contour cyan ou ambre autour de la fenêtre.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Pourquoi maintenant</h3>
+      <ul>
+        <li>La vague 2 (<code>0.6.2</code>, le visuel) n'est pas commencée : rien n'est encore codé.</li>
+        <li>Les sprites neufs des tiers 1 à 3 sont détourés : ils peuvent vivre sans fenêtre.</li>
+        <li>Changer d'avis après la vague coûterait le code de la vague et un nouveau cycle de test.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s3">
+  <span class="num">Référence</span>
+  <h2>L'écran d'aujourd'hui</h2>
+  <figure><img src="images/01_aujourdhui_foret.png" alt="Combat en forêt, ennemis dans leurs cadres avec un fond de fenêtre"><figcaption>Cinq ennemis dans les cadres de leurs tiers, sur les fonds de fenêtre de forêt, devant le décor de forêt validé le 24/11.</figcaption></figure>
+</section>
+
+<section class="slide" id="s4">
+  <span class="num">Étape 1 · On retire le fond, on garde le cadre</span>
+  <h2>Trois variantes en forêt</h2>
+  <figure><img src="images/02_fond_ou_pas_foret.png" alt="Trois rangées : avec fond, avec voile, sans fond"><figcaption><b>A</b> aujourd'hui · <b>B</b> sans fond, avec un voile sombre plus dense vers le sol · <b>C</b> sans fond du tout, le cadre par-dessus le décor.</figcaption></figure>
+</section>
+
+<section class="slide" id="s5">
+  <span class="num">Étape 1 · Sur un décor sombre</span>
+  <h2>Les mêmes variantes dans le donjon</h2>
+  <figure><img src="images/03_fond_ou_pas_donjon.png" alt="Trois rangées sur le décor du donjon"><figcaption>Sur la pierre sombre, l'encre des cadres et la robe de la Faucheuse se perdent. Le fond de fenêtre garantissait un contraste maîtrisé.</figcaption></figure>
+</section>
+
+<section class="slide" id="s6">
+  <span class="num">Étape 1 · Gros plans ×2</span>
+  <h2>Le Gobelin et la Faucheuse</h2>
+  <figure><img src="images/04_fond_ou_pas_gros_plans.png" alt="Gros plans du Gobelin et de la Faucheuse dans les trois variantes"><figcaption>La surprise : en forêt, la Faucheuse se lit <i>mieux</i> sans fond. Sa robe se perdait dans les troncs du fond de fenêtre et ressort sur la brume du décor. Dans le donjon, c'est l'inverse.</figcaption></figure>
+</section>
+
+<section class="slide" id="s7">
+  <span class="num">Étape 1 · L'écran entier</span>
+  <h2>La variante C, sans fond du tout</h2>
+  <figure><img src="images/05_sans_fond_ecran.png" alt="Combat en forêt, ennemis sans fond dans leurs cadres"><figcaption>Les ennemis sont dans la forêt, mais le héros reste une carte peinte, avec son château : c'est l'asymétrie la plus visible.</figcaption></figure>
+</section>
+
+<section class="slide" id="s8">
+  <span class="num">Étape 1 · Bilan</span>
+  <h2>Sans fond, avec le cadre</h2>
+  <div class="row">
+    <div class="card plus">
+      <h3>Ce que ça apporte</h3>
+      <ul>
+        <li>Une scène plutôt qu'une rangée de vignettes : les ennemis sont <i>dans</i> la forêt.</li>
+        <li>Le cadre ajouré (B81) prend tout son sens : on voit le décor entre les vrilles.</li>
+        <li>Les créatures sombres sont plus lisibles sur un décor clair.</li>
+        <li>Moins à produire : plus de fonds de fenêtre, un seul décor par lieu.</li>
+        <li>Un écran plus calme : il n'y a plus cinq petites forêts peintes sur une grande.</li>
+      </ul>
+    </div>
+    <div class="card minus">
+      <h3>Ce que ça enlève</h3>
+      <ul>
+        <li>Le héros reste seul en « carte », avec son illustration peinte : l'écran mêle deux mondes.</li>
+        <li>La lisibilité dépend de chaque décor : la bande derrière les ennemis doit rester claire.</li>
+        <li>Les créatures flottent un peu : la rangée est au niveau des troncs, le sol est en bas.</li>
+        <li>Le filet rectangulaire du cadre dessine une boîte vide.</li>
+        <li>Les anciens sprites (des cartes peintes, B75) ne peuvent pas suivre.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s9">
+  <span class="num">Étape 2 · On retire aussi le cadre</span>
+  <h2>Où mettre la marque du tier ?</h2>
+  <p class="muted">Le cadre portait trois choses : la marque du tier, le ciblage et l'ancrage des languettes. Sans lui, chacune doit trouver une autre place.</p>
+  <figure><img src="images/06_sans_cadre_marques_du_tier.png" alt="Quatre façons de marquer le tier sans cadre"><figcaption><b>D1</b> l'écusson sous la barre, trop petit · <b>D2</b> les gemmes seules, illisibles · <b>D3</b> l'écusson au sol, le plus lisible des quatre · <b>D4</b> aucune marque : la Faucheuse de tier 3 a l'air d'un ennemi de tier 1.</figcaption></figure>
+</section>
+
+<section class="slide" id="s10">
+  <span class="num">Étape 2 · Le ciblage</span>
+  <h2>Un contour sur la silhouette</h2>
+  <figure><img src="images/07_sans_cadre_ciblage_trois_decors.png" alt="Ciblage sur la silhouette en forêt, donjon et cimetière"><figcaption><span class="cy">Cyan</span> : une cible possible, un contour de 2 pixels autour de la créature. <span class="am">Ambre</span> avec un halo : la carte choisie (ici le Squelette). Il se lit mieux que le rectangle de B78, surtout sur un décor sombre.</figcaption></figure>
+</section>
+
+<section class="slide" id="s11">
+  <span class="num">Étape 2 · Gros plan ×2</span>
+  <h2>Le ciblage, forêt et donjon</h2>
+  <figure><img src="images/08_sans_cadre_ciblage_gros_plan.png" alt="Gros plan du ciblage sur le Squelette"><figcaption>La créature sombre, perdue sur la pierre, ressort net dès qu'elle est ciblée. Le contour exclut l'ombre au sol.</figcaption></figure>
+</section>
+
+<section class="slide" id="s12">
+  <span class="num">Étape 2 · L'écran entier</span>
+  <h2>Sans fond ni cadre, l'écusson sous la barre</h2>
+  <figure><img src="images/09_sans_cadre_ecran.png" alt="Combat en forêt sans fond ni cadre, avec ciblage"><figcaption>Les languettes, encore ancrées au gabarit invisible, flottent loin des créatures : celle du Slime est la plus parlante.</figcaption></figure>
+</section>
+
+<section class="slide" id="s13">
+  <span class="num">Étape 2 · Bilan</span>
+  <h2>Sans fond ni cadre, première version</h2>
+  <div class="row">
+    <div class="card plus">
+      <h3>Ce qui marche</h3>
+      <ul>
+        <li>Le ciblage sur la silhouette : un vrai gain, à garder quelle que soit la suite.</li>
+        <li>Une rangée de créatures sur le même sol, dans la scène.</li>
+        <li>Plus aucun cadre à produire ni à maintenir.</li>
+      </ul>
+    </div>
+    <div class="card minus">
+      <h3>Ce qui casse</h3>
+      <ul>
+        <li>Le tier ne se lit presque plus, et la progression de la ronce (B81) disparaît.</li>
+        <li>Les languettes flottent : elles restent ancrées à un gabarit devenu invisible (B77).</li>
+        <li>Les créatures paraissent plus petites : le cadre leur donnait de la surface.</li>
+        <li>Les créatures sombres se perdent toujours au repos sur un décor sombre.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="s14">
+  <span class="num">Étape 3 · L'idée du propriétaire</span>
+  <h2>La ronce de tier autour de la barre de vie</h2>
+  <p class="muted">On garde les gemmes et leur écusson, et la ronce fait le tour de la barre de PV au lieu de faire le tour de l'ennemi. Le dessin est celui des cadres (<code>frame_tier.py</code>), avec la barre pour fenêtre.</p>
+  <figure><img src="images/10_ronce_barre_cinq_tiers.png" alt="Les cinq barres de PV avec leur ronce, du tier 1 au tier 5"><figcaption>Du tier 1 au tier 5, agrandis ×2 : deux coins opposés au tier 1, des pousses au tier 2, des baies au tier 3, le tour complet et tressé aux tiers 4 et 5, des crochets au tier 5. Les gemmes vont de 1 verte à 5 blanches.</figcaption></figure>
+</section>
+
+<section class="slide" id="s15">
+  <span class="num">Étape 3 · L'écran entier</span>
+  <h2>Ronce sur la barre, altérations sous les pieds, héros détouré</h2>
+  <figure><img src="images/11_ronce_barre_ecran_foret.png" alt="Combat en forêt sans fond ni cadre, avec ciblage"><figcaption>Les altérations sont des icônes avec leur valeur, sans boîte, sous chaque créature : les bonus à gauche en vert, les malus à droite en rouge. Le paladin a été détouré de son illustration actuelle (le modèle de détourage de ComfyUI) et posé avec une ombre sur le chemin.</figcaption></figure>
+</section>
+
+<section class="slide" id="s16">
+  <span class="num">Étape 3 · Gros plans ×2 et décors sombres</span>
+  <h2>Le Squelette en forêt, la Faucheuse dans le donjon</h2>
+  <div class="row">
+    <figure><img src="images/12_ronce_barre_gros_plans.png" alt="Gros plans de la barre de tier 2 et de tier 3"><figcaption>Le tier se lit d'un coup d'œil, et le travail des cadres (B81, B82) est repris : même encre, même éclat cuivré, mêmes gemmes.</figcaption></figure>
+    <figure><img src="images/13_ronce_barre_ecran_donjon.png" alt="Le même écran dans le donjon"><figcaption>Dans le donjon, la Faucheuse au repos se perd toujours sur la pierre.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" id="s17">
+  <span class="num">Étape 3 · Troisième décor</span>
+  <h2>Le cimetière</h2>
+  <figure><img src="images/14_ronce_barre_ecran_cimetiere.png" alt="Le même écran au cimetière, avec ciblage"><figcaption>Sur le bleu nuit du cimetière, la ronce d'encre et ses gemmes restent lisibles. Le ciblage règle la lecture des créatures sombres, pas leur repos.</figcaption></figure>
+</section>
+
+<section class="slide" id="s18">
+  <span class="num">Étape 4 · La mise en page</span>
+  <h2>Main abaissée, ennemis agrandis, disposés en arc</h2>
+  <p class="muted">La main descend au bas de l'écran. Le héros garde sa taille actuelle (268 px). Les ennemis sont agrandis et placés en arc de cercle autour de lui : celui du centre est le plus haut, donc le plus loin ; ceux des bords sont plus proches et dessinés par-dessus.</p>
+  <div class="row">
+    <figure><img src="images/15_arc_x2.png" alt="Arc avec ennemis ×2"><figcaption><b>×2</b> : des pixels entiers, le palier pair de B72. La créature remplit la scène.</figcaption></figure>
+    <figure><img src="images/16_arc_x1_5.png" alt="Arc avec ennemis ×1,5"><figcaption><b>×1,5</b> : plus d'air, mais des pixels inégaux, certains doublés, d'autres non.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide" id="s19">
+  <span class="num">Étape 4 · Le ×2 sur un décor sombre</span>
+  <h2>L'arc dans le donjon</h2>
+  <figure><img src="images/17_arc_x2_donjon.png" alt="Arc ×2 dans le donjon"><figcaption>Même à cette taille, la Faucheuse se fond dans la pierre au repos.</figcaption></figure>
+</section>
+
+<section class="slide" id="s20">
+  <span class="num">Étape 4 · Remonter l'arc</span>
+  <h2>Deux passes de réglage</h2>
+  <div class="row">
+    <figure><img src="images/18_arc_remonte_60.png" alt="Arc remonté de 60 px"><figcaption>Première passe : tout l'arc remonte de 60 px.</figcaption></figure>
+    <figure><img src="images/19_arc_retenu.png" alt="Arc retenu"><figcaption>Seconde passe, <b>retenue</b> : +20 px au centre, jusqu'à +36 px aux bords, l'arc un peu aplati. La ronce du Kobold, au centre, touche presque le haut de l'écran : c'est la limite.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide final" id="s21">
+  <span class="num">La direction retenue sur maquette</span>
+  <h2>L'écran retenu</h2>
+  <figure><img src="images/19_arc_retenu.png" alt="L'écran retenu"></figure>
+  <div class="steps">
+    <div class="card"><b>1 · Sans fond ni cadre</b>Les créatures sont posées sur le décor de combat.</div>
+    <div class="card"><b>2 · Le joueur aussi</b>Sans fond, à sa taille actuelle, debout sur le chemin.</div>
+    <div class="card"><b>3 · Ennemis agrandis</b>À la taille du ×2 ; la deuxième partie les dessine sur une grille fine ×1.</div>
+    <div class="card"><b>4 · En arc</b>Autour du héros, remonté : le centre au loin, les bords plus proches.</div>
+    <div class="card"><b>5 · Ronce autour de la barre</b>Avec l'écusson et les gemmes, elle grandit du tier 1 au tier 5.</div>
+    <div class="card"><b>6 · Altérations sous les pieds</b>Des icônes, sans languette : bonus à gauche, malus à droite.</div>
+    <div class="card"><b>7 · Ciblage sur la silhouette</b><span class="cy">Cyan</span> pour une cible possible, <span class="am">ambre</span> avec un halo pour la carte choisie.</div>
+    <div class="card"><b>8 · Main en bas</b>Au bord de l'écran.</div>
+  </div>
+</section>
+
+<section class="slide" id="s22">
+  <span class="num">Ce qui reste à trancher</span>
+  <h2>Quatre points ouverts</h2>
+  <div class="row">
+    <div class="card"><h3>La taille du héros</h3><p>Face aux ennemis ×2, il paraît petit : le Kobold fait plus d'une fois et demie sa hauteur. C'est peut-être voulu. Un vrai sprite de héros en pixel art, à faire pour chaque classe, demandera de toute façon de fixer son échelle.</p></div>
+    <div class="card"><h3>Les créatures sombres</h3><p>Au repos, sur un décor sombre, elles se perdent. Il faudrait un liseré permanent sur la silhouette (l'étape du liseré du workflow des créatures), ou une règle de dessin des décors pour la zone derrière les ennemis.</p></div>
+    <div class="card"><h3>Plus de cinq ennemis</h3><p>L'arc tient bien cinq ennemis. Un sixième demande de resserrer l'arc ou de faire deux rangs : il faut une règle de placement selon le nombre d'ennemis.</p></div>
+    <div class="card"><h3>Beaucoup d'altérations</h3><p>La ligne d'icônes tient quatre altérations. Au-delà de six, elle déborde la place d'un ennemi : deux lignes, ou des icônes plus serrées.</p></div>
+  </div>
+</section>
+
+<section class="slide" id="s23">
+  <span class="num">Si la direction est retenue</span>
+  <h2>Les décisions qu'elle amenderait</h2>
+  <table>
+    <tr><th>Décision</th><th>Aujourd'hui</th><th>Avec la direction retenue</th></tr>
+    <tr><td>B66, B74</td><td>Un thème de fond de fenêtre par lieu, trois fonds de forêt</td><td>Plus de fonds de fenêtre : un décor par lieu suffit</td></tr>
+    <tr><td>B72</td><td>Un cadre au palier pair, la créature à la moitié</td><td>La créature s'affiche à la taille du ×2 en 1080p, mais dessinée sur une grille fine ×1 : une case par pixel d'écran (deuxième partie)</td></tr>
+    <tr><td>B73</td><td>Une fenêtre de 64 × 96, des canevas qui grandissent par tier</td><td>Plus de fenêtre : le canevas devient celui de la barre</td></tr>
+    <tr><td>B77</td><td>Barre et languettes ancrées à un gabarit de 88 × 120, la rangée alignée</td><td>La barre au-dessus de la créature, les altérations sous ses pieds, la rangée devient un arc</td></tr>
+    <tr><td>B78</td><td>Le contour de ciblage autour de la fenêtre</td><td>Le contour sur la silhouette</td></tr>
+    <tr><td>B81, B82</td><td>La ronce envahit le cadre de l'ennemi</td><td>La même ronce, autour de la barre de PV</td></tr>
+  </table>
+  <p class="muted">Le workflow des fonds de fenêtre (<code>art_src/docs/workflow_fond.md</code>) deviendrait inutile. Les anciens sprites encore peints (B75) ne pourraient pas être affichés ainsi avant leur refonte. Le héros a besoin d'un sprite détouré par classe. Le workflow des créatures (<code>art_src/docs/workflow_creature.md</code>) changerait de grille et de palette (deuxième partie).</p>
+</section>
+
+<section class="slide" id="s24">
+  <span class="num">Deuxième partie · La génération des sprites</span>
+  <h2>Sans fenêtre, faut-il encore toute la chaîne ?</h2>
+  <p class="lead">Un sprite n'est plus enfermé dans une fenêtre de 64 × 96. La chaîne actuelle (pose imposée, détourage, grille de 128 × 192, palette de 12 couleurs, calques, passe de netteté) vaut-elle encore ce qu'elle coûte en détail ?</p>
+  <div class="row">
+    <div class="card"><h3>Le test</h3><ul><li>Le modèle le plus puissant installé : <b>Z-Image Turbo</b> (les autres sont SDXL et Illustrious). C'est déjà lui qui a produit le Gobelin et le Kobold livrés.</li><li>Le prompt retenu de chaque créature, tel quel, et six graines dont la graine livrée.</li><li><b>Avec</b> le LoRA elusarca à 0.8, puis <b>sans</b> : douze images par créature.</li></ul></div>
+    <div class="card"><h3>Comment on juge</h3><ul><li>Les images brutes, côte à côte.</li><li>Les mêmes, seulement détourées, posées dans l'écran retenu à la place du sprite livré, à sa hauteur.</li><li>Puis sur une grille : chaque case prend la moyenne de ses pixels, la palette est celle de la chaîne, qui garde les accents. Ni nettoyage, ni calques.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s25">
+  <span class="num">Le Gobelin · avec et sans le LoRA</span>
+  <h2>Douze images brutes</h2>
+  <figure><img src="images/20_gen_gobelin_avec_et_sans_lora.png" alt="Douze Gobelins, avec et sans LoRA"><figcaption>Sans le LoRA, Z-Image sort un dessin vectoriel lisse et cerné, d'un vert vif : un gobelin mignon, une mascotte. Rien ne reste du « grim, menacing » du prompt. Avec le LoRA, les six graines restent dans le style et dans l'ambiance.</figcaption></figure>
+</section>
+
+<section class="slide" id="s26">
+  <span class="num">Le Gobelin · en scène, sans aucun traitement</span>
+  <h2>Posés à la place du Gobelin livré</h2>
+  <figure><img src="images/21_gen_gobelin_en_scene_brut.png" alt="Les Gobelins bruts dans la scène"><figcaption>Sans le LoRA, le gobelin jure sur la forêt peinte en pixel art : on dirait un autocollant. Avec le LoRA, il est dans le ton.</figcaption></figure>
+</section>
+
+<section class="slide" id="s27">
+  <span class="num">Le Gobelin · gros plan ×2</span>
+  <h2>Le livré, le brut avec LoRA, le brut sans LoRA</h2>
+  <figure><img src="images/22_gen_gobelin_gros_plan_brut.png" alt="Gros plan du Gobelin sur la graine livrée"><figcaption>Même graine 44909. Le brut avec LoRA garde ce que la chaîne a effacé : les fioles et la gemme de la ceinture, les plis du ventre, le modelé du visage. Mais réduit par simple lissage, il n'est pas sur une grille et ses bords sont adoucis.</figcaption></figure>
+</section>
+
+<section class="slide" id="s28">
+  <span class="num">Le Gobelin · la grille</span>
+  <h2>Grille ×2 ou grille fine ×1</h2>
+  <figure><img src="images/23_gen_gobelin_grilles_gros_plans.png" alt="Le Gobelin sur trois grilles, trois graines"><figcaption>Gros plans ×2 sur trois graines. <b>Grille ×2</b> : des cases de 2 pixels d'écran, la densité du livré. <b>Grille fine ×1</b> : des cases de 1 pixel. À 24 couleurs, la grille ×2 garde déjà presque tout : ce qui appauvrissait le livré, c'est surtout la palette de 12 couleurs et le nettoyage, pas la grille.</figcaption></figure>
+</section>
+
+<section class="slide" id="s29">
+  <span class="num">Le Gobelin · à taille réelle</span>
+  <h2>Les cinq versions dans l'écran</h2>
+  <figure><img src="images/24_gen_gobelin_grilles_taille_reelle.png" alt="Les cinq versions du Gobelin à taille réelle"><figcaption>À taille réelle, la grille ×2 paraît floue. La grille fine ×1 est presque impossible à distinguer du brut, mais en vrais pixels. Entre 12 et 24 couleurs, la différence se voit à peine en grille fine.</figcaption></figure>
+</section>
+
+<section class="slide" id="s30">
+  <span class="num">Le Gobelin · l'écran entier</span>
+  <h2>LoRA, grille fine ×1, 24 couleurs</h2>
+  <figure><img src="images/25_gen_gobelin_ecran_grille_x1.png" alt="L'écran retenu avec le Gobelin en grille fine"><figcaption>La graine livrée, mise sur la grille fine, à la place du Gobelin de la chaîne.</figcaption></figure>
+</section>
+
+<section class="slide" id="s31">
+  <span class="num">Le Kobold · avec et sans le LoRA</span>
+  <h2>Le design le plus chargé</h2>
+  <figure><img src="images/26_gen_kobold_avec_et_sans_lora.png" alt="Douze Kobolds, avec et sans LoRA"><figcaption>Les ailes, la lance, la queue : c'est le Kobold qui demande le plus de détail. Sans le LoRA, Z-Image sort cette fois du pixel art, mais à gros pixels peints, plat et moucheté, et assez uniforme d'une graine à l'autre. Avec le LoRA, le rendu est plus fin, les écailles et les ailes sont dessinées.</figcaption></figure>
+</section>
+
+<section class="slide" id="s32">
+  <span class="num">Le Kobold · gros plan ×2</span>
+  <h2>La graine livrée, cinq versions</h2>
+  <figure><img src="images/27_gen_kobold_gros_plan.png" alt="Gros plan du Kobold sur la graine livrée"><figcaption>Avec le LoRA et la grille ×1, on lit les cornes, les yeux rouges, les côtes, les écailles, les nervures des ailes, la pointe de silex, les griffes. Le livré, en gros pixels et 12 couleurs, est plus bouché. Sans fenêtre, les ailes sont entières : le livré a le bout de l'aile droite coupé par son canevas de 128 pixels.</figcaption></figure>
+</section>
+
+<section class="slide" id="s33">
+  <span class="num">Le Kobold · en scène</span>
+  <h2>Les six graines, au centre de l'arc</h2>
+  <figure><img src="images/28_gen_kobold_en_scene.png" alt="Les Kobolds en scène, bruts et en grille fine"><figcaption>Trois rangées : brut avec LoRA, LoRA en grille fine ×1, sans LoRA en grille fine ×1. Les six graines du LoRA gardent le design : une créature sèche, ailée, avec sa lance et sa queue fine.</figcaption></figure>
+</section>
+
+<section class="slide" id="s34">
+  <span class="num">Le Kobold · l'écran entier</span>
+  <h2>LoRA, grille fine ×1, 24 couleurs</h2>
+  <figure><img src="images/29_gen_kobold_ecran_grille_x1.png" alt="L'écran retenu avec le Kobold en grille fine"><figcaption>Un point à surveiller : la hampe de la lance ne fait que 1 à 2 pixels de large. Elle se lit sur la forêt, mais pourrait se perdre sur un décor sombre ; le livré l'avait élargie à 4 cases exprès.</figcaption></figure>
+</section>
+
+<section class="slide intro" id="s35">
+  <span class="num">Tout le bestiaire · la grille fine</span>
+  <h2>Les cinq ennemis sur la grille ×1, en forêt</h2>
+  <p class="muted">Pour le Slime, le Squelette et la Faucheuse, rien n'est régénéré : c'est la figure source de leur sprite livré, détourée puis mise sur la grille ×1 à 24 couleurs, à la hauteur de ce sprite. Le Slime vient de Z-Image et d'elusarca ; le Squelette et la Faucheuse de l'ancienne génération (SDXL guidée par la pose). Le Gobelin et le Kobold sont leurs graines livrées, du test précédent.</p>
+  <figure><img src="images/30_gen_tous_grille_x1_foret.png" alt="Les cinq ennemis en grille fine dans la forêt"><figcaption>Les cinq ennemis ont la même finesse de pixel : aucun ne paraît venir d'un autre jeu.</figcaption></figure>
+</section>
+
+<section class="slide" id="s36">
+  <span class="num">Tout le bestiaire · sur un décor sombre</span>
+  <h2>Les cinq ennemis sur la grille ×1, dans le donjon</h2>
+  <figure><img src="images/31_gen_tous_grille_x1_donjon.png" alt="Les cinq ennemis en grille fine dans le donjon"><figcaption>La Faucheuse reste la plus difficile à lire au repos, bleu-noir sur pierre sombre, mais mieux qu'avant : les reflets bleus de la robe la détachent un peu. Une torche du décor sort juste derrière le Squelette : un sujet de placement, pas de grille.</figcaption></figure>
+</section>
+
+<section class="slide" id="s37">
+  <span class="num">Tout le bestiaire · gros plans ×2</span>
+  <h2>Le Slime, le Squelette et la Faucheuse</h2>
+  <figure><img src="images/32_gen_slime_squelette_faucheuse_gros_plans.png" alt="Gros plans du Slime, du Squelette et de la Faucheuse"><figcaption>Le livré, le brut et la grille fine. Le Squelette gagne beaucoup : le crâne, les côtes, les os des mains, les rivets du bouclier, nets là où le livré était bruité. La Faucheuse aussi : les plis de la robe, l'ourlet déchiré, le crâne sous la capuche, une faux franche. Le Slime change peu : son design est simple, et le livré n'avait que 8 couleurs.</figcaption></figure>
+</section>
+
+<section class="slide intro" id="s38">
+  <span class="num">Le Squelette et la Faucheuse · sous Z-Image</span>
+  <h2>Régénérés avec la recette des autres</h2>
+  <p class="muted">Leurs prompts d'origine, lus dans les métadonnées de leurs figures et inchangés, sous Z-Image Turbo et elusarca à 0.8, en génération libre comme le Gobelin, le Slime et le Kobold. Six graines neuves chacun : les graines SDXL ne veulent rien dire pour ce modèle. La Faucheuse livrée était debout parce qu'une pose lui était imposée.</p>
+  <figure><img src="images/33_gen_squelettes_zimage.png" alt="Six Squelettes et six Faucheuses sous Z-Image"><figcaption>Le Squelette garde son bâton enrubanné, son bouclier rond clouté et son haillon, avec un crâne plus gros, comme le demande le prompt ; Z-Image ajoute souvent des bottes et une ceinture. La Faucheuse suit son prompt : une attaque en plein élan, la faux armée à deux mains, la robe flottante.</figcaption></figure>
+</section>
+
+<section class="slide" id="s39">
+  <span class="num">Le Squelette et la Faucheuse · en scène</span>
+  <h2>Les douze graines sur la grille fine ×1</h2>
+  <figure><img src="images/34_gen_squelettes_en_scene.png" alt="Les Squelettes et les Faucheuses en scène"><figcaption>À gauche de chaque rangée, le sprite livré et sa figure SDXL mise sur la grille ×1 ; puis les six graines de Z-Image, sur la grille ×1 à 24 couleurs, à la hauteur du sprite livré.</figcaption></figure>
+</section>
+
+<section class="slide" id="s40">
+  <span class="num">Le Squelette et la Faucheuse · gros plans ×2</span>
+  <h2>Le livré, la figure SDXL, la figure Z-Image</h2>
+  <figure><img src="images/35_gen_squelettes_gros_plans.png" alt="Gros plans du Squelette et de la Faucheuse"><figcaption>La Faucheuse est bien plus lisible : une robe bleu ardoise au lieu de bleu-noir, les os ivoire visibles sous la robe, un crâne net. Graines 415857 et 164670, choisies pour la maquette seulement : ce n'est pas un choix de design.</figcaption></figure>
+</section>
+
+<section class="slide" id="s41">
+  <span class="num">Tout le bestiaire · une seule recette</span>
+  <h2>Les cinq ennemis sous Z-Image et elusarca, grille ×1</h2>
+  <figure><img src="images/36_gen_tous_zimage_x1_foret.png" alt="Les cinq ennemis sous la même recette, en forêt"><figcaption>Les cinq ennemis ont la même finesse et le même rendu : un seul bestiaire, et non plus deux générations côte à côte.</figcaption></figure>
+</section>
+
+<section class="slide" id="s42">
+  <span class="num">Tout le bestiaire · sur un décor sombre</span>
+  <h2>Une seule recette, dans le donjon</h2>
+  <figure><img src="images/37_gen_tous_zimage_x1_donjon.png" alt="Les cinq ennemis sous la même recette, dans le donjon"><figcaption>Pour la première fois, la Faucheuse se lit au repos sur la pierre du donjon.</figcaption></figure>
+</section>
+
+<section class="slide dense" id="s43">
+  <span class="num">La conclusion du propriétaire</span>
+  <h2>Le LoRA, avec une grille fine ×1</h2>
+  <p class="lead">Le LoRA avec la grille ×1 donne le meilleur résultat.</p>
+  <div class="row">
+    <div class="card plus"><h3>Ce qu'on garde</h3><ul><li><b>Z-Image Turbo et le LoRA elusarca</b> : c'est lui qui donne le thème et l'ambiance. Sans lui, le Gobelin devient une mascotte.</li><li><b>Une grille fine ×1</b> : une case par pixel d'écran en 1080p, en vrais pixels, avec presque tout le détail du brut.</li><li><b>La palette de la chaîne</b>, qui garde les accents (yeux, gemmes, fioles), avec un budget plus large que 12 couleurs.</li></ul></div>
+    <div class="card minus"><h3>Ce qu'on écarte</h3><ul><li><b>Le modèle seul</b>, sans LoRA.</li><li><b>La grille ×2</b> : à taille réelle, elle paraît floue.</li><li><b>Le brut sans grille</b> : riche, mais ses bords sont adoucis et il n'est pas du pixel art.</li></ul></div>
+  </div>
+  <div class="card"><h3>Ce qui reste à voir</h3><ul><li>Les créatures auraient des pixels plus fins que ceux du décor (3 pixels d'écran) et de la ronce (2) : l'œil l'accepte en forêt, à confirmer sur d'autres décors.</li><li>Les traits fins (la hampe du Kobold) peuvent disparaître : une règle d'épaisseur minimale, ou une retouche.</li><li>Ce qu'il faut garder de la chaîne après la grille : les calques, la passe de netteté, le nettoyage des pixels isolés.</li><li>Régénérés sous Z-Image, le Squelette et la Faucheuse rejoignent la recette des autres. La Faucheuse garde son attaque en élan, celle de son prompt (le propriétaire, le 27/11). Reste le choix des graines, qui passerait par le workflow des créatures.</li><li>La barre se pose au-dessus du sommet de l'arme (la faux) : une règle, barre au-dessus du corps et arme derrière, serait à trancher.</li><li>Rien n'est encore écrit dans le cadrage ni dans le workflow des créatures, et la règle d'échelle (B72) serait à revoir pour les créatures.</li></ul></div>
+</section>
+
+<section class="slide dense" id="s44">
+  <span class="num">Pour refaire les maquettes</span>
+  <h2>Les scripts</h2>
+  <p class="muted">Ils sont dans <code>maquettes/</code>, à côté de cette présentation, et réutilisent les outils de <code>art_src/tools/</code> (<code>decor_controle.py</code>, <code>frame_tier.py</code>, <code>aseprite_io.py</code>), dont ils prennent le dossier en premier argument. Ce sont des maquettes jetables, pas des outils de la chaîne.</p>
+  <table>
+    <tr><th>Script</th><th>Ce qu'il rend</th></tr>
+    <tr><td><code>maquette_sans_fond.py</code></td><td>Étape 1 : variantes <code>fenetre</code>, <code>voile</code>, <code>nu</code></td></tr>
+    <tr><td><code>maquette_sans_cadre.py</code></td><td>Étape 2 : marques <code>barre</code>, <code>pastilles</code>, <code>sol</code>, <code>aucune</code>, et le ciblage</td></tr>
+    <tr><td><code>maquette_barre.py</code></td><td>Étape 3 : la ronce autour de la barre, les altérations sous les pieds ; <code>--tiers</code> pour les cinq barres</td></tr>
+    <tr><td><code>maquette_arc.py</code></td><td>Étape 4 : l'arc, la main abaissée, à l'échelle donnée (2 ou 1.5)</td></tr>
+    <tr><td><code>planche.py</code>, <code>planche2.py</code></td><td>Les planches de comparaison des étapes 1 et 2</td></tr>
+    <tr><td><code>maquette_test.py</code></td><td>Deuxième partie : une génération, seulement détourée, à la place d'un ennemi (<code>MAQUETTE_PLACE</code> : 1 le Gobelin, 2 le Kobold)</td></tr>
+    <tr><td><code>maquette_grille.py</code></td><td>Deuxième partie : la même, mise sur une grille (<code>GRILLE_ECHELLE</code> 1 ou 2) et sur la palette de la chaîne (<code>GRILLE_COULEURS</code>)</td></tr>
+    <tr><td><code>planches_generation.py</code></td><td>Les planches de la deuxième partie, pour le Gobelin ou le Kobold</td></tr>
+    <tr><td><code>maquette_toutes.py</code></td><td>Toute la rangée sur la grille fine : chaque place remplacée par sa figure, détourée et mise sur la grille ×1</td></tr>
+    <tr><td><code>planches_autres.py</code></td><td>Les gros plans du Slime, du Squelette et de la Faucheuse</td></tr>
+    <tr><td><code>planches_squelettes.py</code></td><td>Les planches du Squelette et de la Faucheuse régénérés sous Z-Image</td></tr>
+    <tr><td><code>paladin_detoure.png</code></td><td>Le paladin détouré de <code>assets/data/classes/paladin/paladin.png</code> (son illustration recadrée, puis <code>comfy_masque.py</code>)</td></tr>
+  </table>
+  <p class="muted">Les scripts se placent dans le dossier des outils avant de lire leurs fichiers : leurs chemins se donnent en absolu. Depuis la racine du dépôt :</p>
+  <pre>$m = "$PWD/docs/possible_upgrades/27-11-2026_plateau_sans_cadre/maquettes"
+python "$m/maquette_arc.py" "$PWD/art_src/tools" "$PWD/art_src/decors/forest/combat/forest_combat_detail.aseprite" "$PWD/arc.png" "$m/paladin_detoure.png" 2 "cyan:0,1,2,4;ambre:3"</pre>
+  <p class="muted">Les générations de la deuxième partie ne sont pas versionnées (<code>art_src/tools/.work/</code> est ignoré). Elles se refont depuis <code>art_src/tools/</code>, avec le prompt retenu du brief de la créature : <code>comfy_gen.py test_kobold "&lt;prompt&gt;" --libre --creature --modele zimage --lora-z elusarca-pixel-art.safetensors --lora 0.8 --seed &lt;graines&gt; --nom test_kobold_lora</code>, puis la même sans <code>--lora-z</code> ni <code>--lora</code>, avec <code>--nom test_kobold_sans_lora</code>. Graines du Gobelin : 795443, 44909, 593369, 185867, 548677, 329753 ; du Kobold : 480953, 743595, 848622, 195961, 138255, 985735. Le Squelette et la Faucheuse reprennent les prompts lus par <code>comfy_meta.py lire</code> dans leurs <code>_figure_brute.png</code>, sous les noms <code>test_squelette_z</code> et <code>test_faucheuse_z</code>, avec elusarca : graines du Squelette 261130, 707860, 871139, 415857, 481675, 179175 ; de la Faucheuse 777028, 368447, 6859, 910131, 164670, 110928. Les masques se refont par <code>comfy_masque.py</code>.</p>
+</section>
+
+<section class="slide dense" id="s45">
+  <span class="num">Troisième partie · L'étude de faisabilité</span>
+  <h2>Un erratum, et ce que l'étude conclut</h2>
+  <p class="lead">L'étude complète est dans <code>27-11-2026_etude_plateau_sans_cadre_Opus5.md</code>, à côté de cette présentation, avec ses trois rapports (le code, l'art, le chantier) dans <code>rapports/</code>.</p>
+  <div class="row">
+    <div class="card"><h3>Erratum de la diapositive 2</h3><ul><li>La vague 2 n'est pas « pas commencée » : elle est fusionnée (PR #62, 25/11), taguée et publiée en <code>v0.6.2</code> le 26/11. Les joueurs ont les cadres.</li><li>La branche des sprites partait d'avant la vague : son cadrage s'arrêtait à B82, celui de <code>main</code> va jusqu'à B93. La table de la diapositive 23 est incomplète ; la table complète est au §5 de l'étude.</li></ul></div>
+    <div class="card"><h3>Ce que l'étude conclut</h3><ul><li>Faisable sans obstacle technique, mais c'est une vague entière qui remplace du code livré : 10 à 14 jours de développement estimés, 80 à 90 tests de géométrie à réécrire.</li><li>La recette ×1 : quatre fois plus de pixels, deux fois plus de couleurs, une ou deux validations après la graine au lieu de quatre à huit.</li><li>Recommandé : trancher la recette des sprites tout de suite ; placer le plateau dans la vague 3, non taguée, en seconde partie (« 3 bis »), comme le propose le propriétaire, après le test de la première : aucune version ne bouge.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" id="s46">
+  <span class="num">Troisième partie · L'angle mort</span>
+  <h2>Le HUD du jeu, posé sur l'arc</h2>
+  <figure><img src="images/38_etude_hud_sur_arc.png" alt="Le HUD du combat superposé à l'arc retenu"><figcaption>Zones lues dans le code de <code>main</code>, approchées. La main passe sous le mana et les PV du héros ; le Slime sous la colonne des signatures ; la Faucheuse sous le bouton de fin de tour ; la barre du Kobold mord sur la barre du haut (B93). Flutter peint ces zones et prend l'appui par-dessus Flame : c'est la première question à mettre en maquette.</figcaption></figure>
+</section>
+
+<section class="slide dense" id="s47">
+  <span class="num">Quatrième partie · L'interface du combat</span>
+  <h2>Ce que l'écran de combat montre aujourd'hui</h2>
+  <p class="lead">Avant de déplacer quoi que ce soit, l'inventaire de tout ce qui s'affiche pendant un combat, lu dans le code de la vague 3 (<code>feat/v0.6.3</code>, le 27/11), en 1920 × 1080. Les quatre maquettes qui suivent placent chacune de ces informations, sans en perdre une.</p>
+  <table>
+    <tr><th>Information</th><th>Où elle est aujourd'hui</th><th>Ce qui gêne avec l'arc</th></tr>
+    <tr><td>Acte et niveau ; boutons son, deck, pause</td><td>Les deux coins du haut, sans fond (y 10 à 66)</td><td>Rien : le centre du haut est libre</td></tr>
+    <tr><td>Mana du héros (cristaux, réserve de la Canalisation)</td><td>Le HUD du bas, centré, 998 px de large</td><td>La main abaissée passe dessous</td></tr>
+    <tr><td>PV, armure et puissance du héros</td><td>Le HUD du bas, barre de 300 × 26</td><td>La main abaissée passe dessous</td></tr>
+    <tr><td>Statuts et charges du héros</td><td>Le panneau « Effets » (bas gauche, 250 × 120), et les languettes de la carte du héros</td><td>Affichés deux fois</td></tr>
+    <tr><td>Signatures (deux pour le paladin)</td><td>Une colonne de tuiles de 220 × 80 et plus, à gauche, à mi-hauteur</td><td>Le Slime, au bord gauche de l'arc, tombe dessous</td></tr>
+    <tr><td>Intentions des ennemis</td><td>Un panneau-liste en bas à droite (250 × 389) ; aucune n'est dessinée sur l'ennemi</td><td>Loin de l'ennemi qu'elle concerne</td></tr>
+    <tr><td>Fin de tour, compteur de tours, alertes de mana</td><td>À droite, à mi-hauteur (170 × 48)</td><td>La Faucheuse, au bord droit, tombe dessous</td></tr>
+    <tr><td>Pioche, défausse</td><td>Les coins du bas, en texte (« Pioche : 12 »)</td><td>Rien</td></tr>
+    <tr><td>Selon le moment : infobulle d'une carte, fiche d'un ennemi, bannière de phase, notifications</td><td>Au-dessus de la main ; à côté de l'ennemi ; au centre ; à gauche, à mi-hauteur</td><td>Les notifications tombent sur le Slime</td></tr>
+  </table>
+  <p class="muted">Rien en combat ne montre les reliques, l'or ni la pile d'épuisement : les maquettes n'en ajoutent pas. Tous les états sont factices (le paladin à 52 / 70 PV, 2 / 3 de mana, Châtiment en recharge). Le Squelette et la Faucheuse sont leurs générations Z-Image mises sur la grille fine pour la maquette, pas des sprites livrés. Le Kobold passe sur la place 1, et le Gobelin au centre : les créatures hautes vont aux bords (Q9), et sa barre ne mord plus sur la barre du haut.</p>
+</section>
+
+<section class="slide dense final" id="s48">
+  <span class="num">L'interface · Disposition 1</span>
+  <h2>Les colonnes : les widgets d'aujourd'hui, rangés</h2>
+  <figure><img src="images/39_interface_colonnes.png" alt="Disposition 1 : deux colonnes latérales, l'arc resserré entre elles"><figcaption>À gauche, les signatures, la fiche du héros (PV, armure, puissance, mana, statuts, charges), puis la pioche. À droite, la liste des intentions, la fin de tour, puis la défausse. L'arc est resserré entre les deux colonnes (rayon de 600 au lieu de 760).</figcaption></figure>
+  <div class="row">
+    <div class="card plus"><h3>Pour</h3><ul><li>Le moins de code : les widgets existent, ils changent de place, pas de forme.</li><li>Tout le héros se lit d'un bloc.</li></ul></div>
+    <div class="card minus"><h3>Contre</h3><ul><li>L'arc perd 288 px de large : les ronces du Squelette et de la Faucheuse se touchent déjà à cinq ennemis. À six, il faudrait réduire.</li><li>Les intentions restent dans une liste, loin des ennemis : on lit un nom, puis on cherche la créature.</li><li>L'œil fait des allers-retours entre le centre et les deux bords.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s49">
+  <span class="num">L'interface · Disposition 2</span>
+  <h2>Les coins : chacun porte ses informations, le reste aux coins</h2>
+  <figure><img src="images/40_interface_coins.png" alt="Disposition 2 : PV du héros au-dessus de sa tête, intentions au-dessus des ennemis, le reste aux coins"><figcaption>Le héros porte sa barre de PV, son armure et sa puissance au-dessus de la tête, comme les ennemis, et ses statuts en languettes contre ses flancs. Chaque ennemi porte son intention au-dessus de sa ronce. En bas à gauche : les signatures, la pioche, le mana dans un orbe contre la main. En bas à droite : le tour, la fin de tour, la défausse.</figcaption></figure>
+  <div class="row">
+    <div class="card plus"><h3>Pour</h3><ul><li>L'arc garde toute sa largeur, et le milieu de l'écran est libre.</li><li>On lit l'intention sur l'ennemi : c'est ce que permet la mise en scène sans cadre.</li><li>Le héros et les ennemis parlent la même langue (une barre au-dessus de la tête, les statuts près du corps).</li><li>C'est la recommandation de l'étude (Q8).</li></ul></div>
+    <div class="card minus"><h3>Contre</h3><ul><li>Deux nouveaux éléments dans Flame : l'intention sur l'ennemi et la barre du héros.</li><li>Les signatures en tuiles compactes perdent leur ligne de type et de niveau : elles passent dans l'infobulle.</li><li>Les notifications sont à déplacer (au centre, sous la barre du haut).</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s50">
+  <span class="num">L'interface · Disposition 3</span>
+  <h2>Le bandeau : une console au bas de l'écran</h2>
+  <figure><img src="images/41_interface_bandeau.png" alt="Disposition 3 : un bandeau sombre au bas de l'écran, la main au milieu"><figcaption>Tout ce qui est au joueur tient dans un bandeau sombre de 150 px, qui se fond dans le décor : à gauche, le héros (PV, armure, puissance, mana, statuts) ; contre la main, la pioche et la défausse ; à droite, les signatures, la fin de tour et le tour. Les intentions sont sur les ennemis, comme dans la disposition 2.</figcaption></figure>
+  <div class="row">
+    <div class="card plus"><h3>Pour</h3><ul><li>Le plateau au-dessus du bandeau est entièrement libre, des deux bords au héros.</li><li>Une seule zone pour toutes les décisions du joueur : on regarde en bas pour jouer, en haut pour lire l'adversaire.</li><li>Le bandeau sert aussi sur téléphone, où les coins sont étroits.</li></ul></div>
+    <div class="card minus"><h3>Contre</h3><ul><li>Le bandeau assombrit le bas du décor, et la main le recouvre en son centre.</li><li>Les PV du héros sont loin du héros : ses dégâts flottent au milieu, ses PV baissent en bas.</li><li>Le plus de travail sur Flutter : un nouveau widget qui remplace le HUD du bas, les colonnes et les panneaux.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s51">
+  <span class="num">L'interface · Disposition 4</span>
+  <h2>Sur la scène : aucun panneau</h2>
+  <figure><img src="images/42_interface_scene.png" alt="Disposition 4 : aucun panneau, signatures en médaillons autour du héros, un sceau pour finir le tour"><figcaption>Le héros porte une barre dans sa propre ronce, et ses statuts sous les pieds, comme les ennemis. Ses deux signatures deviennent des médaillons de part et d'autre de lui : Châtiment, en recharge, montre le tour restant. Le mana s'empile en cristaux contre la main, la fin de tour est un sceau à son autre bout. La pioche et la défausse sont deux petites piles aux coins, et les boutons du haut sont réduits à leurs icônes.</figcaption></figure>
+  <div class="row">
+    <div class="card plus"><h3>Pour</h3><ul><li>Le plus immersif : l'écran n'est plus qu'une scène, et ce que l'on touche est près de ce qu'il touche.</li><li>Les signatures, autour du héros, se lisent comme ses gestes à lui.</li></ul></div>
+    <div class="card minus"><h3>Contre</h3><ul><li>Un médaillon ne montre ni le type, ni le niveau, ni les effets d'une signature : il faut le survol ou l'appui long. Au-delà de trois signatures, la place manque autour du héros.</li><li>Le plus de création : des médaillons et un sceau à dessiner, une ronce pour le héros.</li><li>Les informations sont dispersées : rien ne se lit d'un coup d'œil, tout se cherche sur la scène.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense" id="s52">
+  <span class="num">L'interface · La comparaison</span>
+  <h2>Où va chaque information</h2>
+  <table>
+    <tr><th>Information</th><th>1. Les colonnes</th><th>2. Les coins</th><th>3. Le bandeau</th><th>4. Sur la scène</th></tr>
+    <tr><td>PV, armure, puissance du héros</td><td>Fiche, colonne gauche</td><td>Au-dessus de sa tête</td><td>Bandeau, à gauche</td><td>Au-dessus de sa tête, dans une ronce</td></tr>
+    <tr><td>Mana</td><td>Fiche, colonne gauche</td><td>Un orbe contre la main</td><td>Bandeau, à gauche</td><td>Des cristaux contre la main</td></tr>
+    <tr><td>Statuts et charges du héros</td><td>Fiche, en lignes</td><td>Languettes contre ses flancs</td><td>Bandeau, en pastilles</td><td>Sous ses pieds</td></tr>
+    <tr><td>Signatures</td><td>Tuiles, colonne gauche</td><td>Tuiles compactes, bas gauche</td><td>Tuiles compactes, bandeau à droite</td><td>Médaillons autour du héros</td></tr>
+    <tr><td>Intentions</td><td>Liste, colonne droite</td><td>Sur chaque ennemi</td><td>Sur chaque ennemi</td><td>Sur chaque ennemi, plus grandes</td></tr>
+    <tr><td>Fin de tour et tour</td><td>Colonne droite, à mi-hauteur</td><td>Bas droite</td><td>Bandeau, à droite</td><td>Un sceau au bout de la main</td></tr>
+    <tr><td>Pioche, défausse</td><td>Coins du bas</td><td>Aux deux bouts de la main</td><td>Aux deux bouts de la main</td><td>Coins du bas</td></tr>
+    <tr><td>Largeur de l'arc</td><td>Resserré (1078 px)</td><td>Entier (1366 px)</td><td>Entier</td><td>Entier</td></tr>
+    <tr><td>Travail</td><td>Le moins : des widgets déplacés</td><td>Moyen : deux éléments Flame, des widgets déplacés</td><td>Élevé : un nouveau HUD Flutter</td><td>Le plus élevé : du dessin, des médaillons, une ronce du héros</td></tr>
+  </table>
+  <div class="row">
+    <div class="card"><h3>Pour les quatre</h3><ul><li>L'infobulle d'une carte reste au-dessus de la main, et la fiche d'un ennemi à côté de lui.</li><li>Les notifications passent au centre, sous la barre du haut : à gauche, elles tomberaient sur le Slime.</li><li>Les quatre peuvent se mélanger : les intentions sur les ennemis valent dans toutes, même avec les colonnes.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>La disposition 2, les coins.</b> Elle tire parti de la mise en scène sans cadre, avec les intentions et les PV sur les corps, sans réduire l'arc ni assombrir le décor. Elle coûte deux éléments Flame et des widgets déplacés, pas une interface à refaire. Les médaillons de la disposition 4 pourraient venir plus tard, s'ils plaisent, pour les signatures seules.</p></div>
+  </div>
+  <p class="muted">Script : <code>maquettes/maquette_interfaces.py</code>, qui écrit les quatre images d'un seul coup. Rien n'est tranché : c'est la question Q8 de l'étude, à trancher par le propriétaire.</p>
+</section>
+
+<section class="slide dense final" id="s53">
+  <span class="num">L'interface · Le mélange du propriétaire · 1/2</span>
+  <h2>La scène, avec la main au repos</h2>
+  <figure><img src="images/43_interface_melange_repos.png" alt="Le mélange : la disposition sur la scène, l'orbe du mana et la barre du héros des coins, la main réduite au bas de l'écran"><figcaption>Le choix du propriétaire (27/11) : la disposition 4, avec trois éléments de la 2. Au repos, la main est réduite à 50 % et à moitié cachée par le bas de l'écran : elle ne dépasse plus que de 58 px. Le héros et l'arc descendent de 140 px (les pieds du héros à 940 au lieu de 800).</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>De la disposition 2, les coins</h3><ul><li>L'orbe du mana, en bas à gauche, à sa place.</li><li>La barre de PV du héros, sans ronce, avec sa puissance et son armure au-dessus.</li><li>Ses bonus et ses malus en languettes contre ses flancs.</li></ul></div>
+    <div class="card"><h3>De la disposition 4, sur la scène</h3><ul><li>Les signatures en médaillons de chaque côté du héros.</li><li>Le sceau de fin de tour, avec le compteur de tours au-dessus. Il ne dépend pas de la main : il est le symétrique de l'orbe du mana, de l'autre côté de l'écran (le propriétaire, le 27/11).</li><li>Les intentions agrandies sur les ennemis, les piles aux coins, les icônes du haut réduites.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s54">
+  <span class="num">L'interface · Le mélange du propriétaire · 2/2</span>
+  <h2>La souris sur la main : toute la main remonte</h2>
+  <figure><img src="images/44_interface_melange_survol.png" alt="Le mélange, au survol : la main à sa taille et à sa disposition normales, la carte survolée sortie"><figcaption>Dès que la souris vient sur la main, toute la main reprend sa taille et sa disposition normales, celles des maquettes de l'arc, et la carte survolée sort en plus (×1,2, 60 px plus haut, droite). La main cache le bas du héros et le médaillon de gauche : le propriétaire l'accepte. Le sceau de fin de tour ne bouge pas.</figcaption></figure>
+  <div class="card"><h3>Ce qui reste à voir</h3><ul><li><b>Les décors</b> : ils sont encore ceux d'aujourd'hui, peints pour un héros plus haut. Leur sol et leur horizon sont à reprendre pour la nouvelle hauteur.</li><li><b>Le déclencheur</b> : la zone qui fait remonter la main (la main seule, ou toute une bande du bas), et ce qui se passe sur écran tactile, où il n'y a pas de survol.</li><li><b>La barre du haut (B93)</b> ne gêne plus. Le Kobold pourrait revenir au centre : il y garderait 132 px entre la barre du haut et sa barre de PV, contre −7 avant la descente.</li><li><b>Les médaillons</b> cachés par la main remontée : on joue une carte ou une signature, pas les deux à la fois, mais c'est à confirmer en jeu.</li></ul></div>
+</section>
+
+<section class="slide dense final" id="s55">
+  <span class="num">Cinquième partie · Les réponses du propriétaire à Q9, Q11 et Q13</span>
+  <h2>Q9 : le moteur place lui-même les ennemis</h2>
+  <p class="lead">Le propriétaire (27/11) : les tailles ne sont plus fixées, le moteur place autant d'ennemis qu'il en faut dans la partie des ennemis. La règle maquettée, sur le mélange retenu pour l'interface :</p>
+  <ul><li><b>Jusqu'à cinq</b>, les ennemis prennent les places de l'arc, à 32° l'une de l'autre, groupe centré. <b>À six</b>, l'écart se resserre (25,6°).</li><li><b>Si deux voisins se touchent</b>, d'après la largeur réelle de leur sprite (son alpha), ils sont rangés côte à côte, au plus près, à 24 px l'un de l'autre.</li><li><b>S'ils ne tiennent pas</b> dans la bande de l'écran (x de 190 à 1730), deux traitements à comparer (diapositive 57).</li></ul>
+  <div class="row">
+    <figure><img src="images/45_placement_un.png" alt="Un seul ennemi, la Faucheuse, au centre de l'arc"><figcaption>Un seul ennemi se place au centre. La barre se pose au-dessus de la pointe de sa faux (Q11).</figcaption></figure>
+    <figure><img src="images/46_placement_trois.png" alt="Trois ennemis sur les places de l'arc"><figcaption>Trois ennemis prennent les trois places du milieu. Le Squelette a cinq statuts : trois se voient, puis « +2 » (Q13).</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s56">
+  <span class="num">Q9 · Six ennemis</span>
+  <h2>Six ennemis d'aujourd'hui tiennent sur l'arc</h2>
+  <figure><img src="images/47_placement_six.png" alt="Six ennemis sur l'arc : deux Slimes, deux Gobelins, le Kobold et le Squelette"><figcaption>Deux Slimes, deux Gobelins, le Kobold et le Squelette, tous à leur taille ×1. Ils prennent les six places de l'arc sans se toucher, et il reste 79 px au plus serré sous la barre du haut (B93). La meute de six n'a besoin d'aucune règle particulière, et le Rat n'a plus besoin d'une demi-place : il prend la largeur de son sprite.</figcaption></figure>
+</section>
+
+<section class="slide dense final" id="s57">
+  <span class="num">Q9 · Six grandes créatures</span>
+  <h2>Quand ils ne tiennent pas : réduire, ou échelonner</h2>
+  <p class="muted">Trois Kobolds et trois Faucheuses, les plus larges des sprites d'aujourd'hui. Ils dépassent la bande de l'écran de 4 %.</p>
+  <div class="row">
+    <figure><img src="images/48_placement_six_grands_reduire.png" alt="Six grandes créatures réduites à 0,962"><figcaption><b>Réduire</b> : tous à la même échelle, ici 0,962, pour tenir côte à côte. L'échelle n'est pas entière.</figcaption></figure>
+    <figure><img src="images/49_placement_six_grands_echelonner.png" alt="Six grandes créatures échelonnées en profondeur"><figcaption><b>Échelonner</b> : chacun à sa taille ×1. Un sur deux recule et monte de 80 px, en partie derrière ses voisins : la moitié la moins haute (ici les Kobolds), pour que les plus hautes restent devant. Celui qui recule ne monte jamais sous la barre du haut (8 px de marge ici).</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s58">
+  <span class="num">Q9 · Ce que coûte une échelle non entière</span>
+  <h2>Le Kobold à ×1, puis réduit à 0,962</h2>
+  <figure><img src="images/50_placement_echelle.png" alt="Le Kobold à la grille fine, puis réduit à 0,962, agrandis trois fois"><figcaption>Agrandis trois fois. À 0,962, une rangée et une colonne sur 26 disparaissent : les traits fins (la hampe, le bout des ailes) peuvent se casser par endroits ; à cette échelle, l'ensemble se lit encore.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les maquettes</h3><ul><li>Avec les sprites des tiers 1 à 3, six ennemis tiennent presque toujours à ×1. Le débordement n'apparaît qu'avec six des plus grands, et il reste petit (4 %).</li><li>Les créatures des tiers 4 et 5, plus grandes, le rendront plus fréquent et plus fort.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>Échelonner</b>, qui garde la grille ×1 qu'on vient d'adopter, et ne jamais réduire. La réduction ne serait gardée qu'en dernier recours, si l'échelonnement ne suffit plus : une échelle sous 0,9 casserait trop le dessin.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s59">
+  <span class="num">Q13 et Q11 · Les statuts, la barre</span>
+  <h2>Trois statuts, puis « +N » ; la barre au-dessus du point le plus haut</h2>
+  <figure><img src="images/51_placement_statuts.png" alt="Le Squelette à cinq statuts, au repos puis au survol"><figcaption>Agrandi deux fois. Au repos, trois icônes, les malus d'abord, et une pastille « +2 » en bas à droite. Au survol, les deux autres apparaissent dessous, dans un petit panneau, peint par-dessus tout, même par-dessus la barre du héros quand l'ennemi est au centre.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Q13, les choix à confirmer</h3><ul><li>Les trois visibles : <b>les malus d'abord</b>, puis les bonus.</li><li>Sur écran tactile, <b>un appui long</b> à la place du survol.</li><li><b>La même règle pour le héros</b> : trois languettes par flanc, puis « +N ».</li></ul></div>
+    <div class="card"><h3>Q11, la barre</h3><ul><li>Le moteur lit <b>le pixel opaque le plus haut</b> du sprite au chargement, et pose la barre au-dessus, centrée sur les pieds. Rien à écrire dans <code>enemy.json</code>.</li><li>Une arme haute monte la barre avec elle (la faux, diapositive 55).</li><li>Pour un sprite animé, ce sera le point le plus haut sur toutes ses images, pour que la barre ne saute pas.</li></ul></div>
+  </div>
+  <p class="muted">Script : <code>maquettes/maquette_placement.py</code>, qui écrit les sept images. Rien n'est encore écrit dans le cadrage.</p>
+</section>
+
+<section class="slide dense" id="s60">
+  <span class="num">Sixième partie · Le retour du propriétaire sur Q9, Q11 et Q13</span>
+  <h2>Ce qui change après le retour du propriétaire</h2>
+  <div class="row">
+    <div class="card"><h3>Q9 : réduire en jeu</h3><p>Le propriétaire (27/11) accepte la réduction si elle se fait <b>en jeu, à l'affichage</b> : le fichier du sprite garde sa taille ×1, et le moteur l'affiche plus petit quand la rangée ne tient pas, au facteur qu'il faut pour ces ennemis-là. C'est le traitement « réduire » de la diapositive 57. La perte de pixels de la diapositive 58 a lieu à l'affichage, pas dans le fichier : à 0,962, l'ensemble se lit encore. Les maquettes qui suivent réduisent quand il le faut.</p></div>
+    <div class="card"><h3>Q11 : plus de ronce autour de la barre</h3><p>La ronce cache une partie du sprite. <b>Elle est retirée</b>. La barre garde ses gemmes, qui disent le tier, et l'écusson qui les entoure. Elle se pose toujours au-dessus du pixel opaque le plus haut, centrée sur les pieds, avec l'intention au-dessus des gemmes.</p></div>
+    <div class="card"><h3>Q13 : où placer les statuts</h3><p>La règle tient : trois icônes, les malus d'abord, puis « +N ». Le propriétaire demande d'autres places. Quatre sont comparées : sous les pieds (la place des maquettes précédentes), entre la barre et la tête, au bout de la barre, contre le flanc (comme les languettes du héros).</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s61">
+  <span class="num">Q13 · Les quatre places en gros plan</span>
+  <h2>Le Squelette à cinq statuts, au repos et au survol</h2>
+  <figure><img src="images/52_statuts_gros_plans.png" alt="Le Squelette à cinq statuts, à quatre places, au repos et au survol"><figcaption>À taille réelle. La barre sans ronce, avec ses gemmes. Au survol, les statuts cachés apparaissent dans un petit panneau, sous la ligne ou sous la colonne.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>1. Sous les pieds</h3><p>Loin de la barre et de l'intention : l'œil fait deux arrêts par ennemi. Au centre, le panneau ouvert couvre la barre du héros.</p></div>
+    <div class="card"><h3>2. Entre la barre et la tête</h3><p>Tout ce qui concerne l'ennemi se lit d'un bloc : l'intention, le tier, les PV, les statuts. La barre monte de 46 px. Ouvert, le panneau couvre un moment le haut de la créature.</p></div>
+    <div class="card"><h3>3. Au bout de la barre</h3><p>Sur la même ligne que les PV, mais la ligne s'allonge vers la droite, et elle entre chez le voisin dès que l'arc se resserre.</p></div>
+    <div class="card"><h3>4. Contre le flanc</h3><p>La même langue que les languettes du héros. Mais la colonne suit la largeur du sprite : les ailes du Kobold la repoussent loin de lui.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s62">
+  <span class="num">Q13 · Les quatre places à six ennemis</span>
+  <h2>À six, avec plusieurs ennemis chargés de statuts</h2>
+  <div class="row" style="grid-template-columns: 1fr 1fr; gap: 10px 1.5vw">
+    <figure><img style="max-height:30vh" src="images/53_statuts_six_pieds.png" alt="Six ennemis, statuts sous les pieds"><figcaption>1. Sous les pieds</figcaption></figure>
+    <figure><img style="max-height:30vh" src="images/54_statuts_six_barre.png" alt="Six ennemis, statuts entre la barre et la tête"><figcaption>2. Entre la barre et la tête</figcaption></figure>
+    <figure><img style="max-height:30vh" src="images/55_statuts_six_bout.png" alt="Six ennemis, statuts au bout de la barre"><figcaption>3. Au bout de la barre : les statuts du Squelette passent sous la barre du Gobelin voisin</figcaption></figure>
+    <figure><img style="max-height:30vh" src="images/56_statuts_six_flanc.png" alt="Six ennemis, statuts contre le flanc"><figcaption>4. Contre le flanc : la colonne du Kobold, repoussée par ses ailes, va vers le Squelette</figcaption></figure>
+  </div>
+  <div class="card"><h3>La recommandation</h3><p><b>La place 2, entre la barre et la tête.</b> Comme sous les pieds, rien ne déborde chez un voisin, et c'est la seule place où chaque ennemi se lit d'un bloc, de haut en bas : ce qu'il va faire, son tier, ses PV, ses statuts. Le bout de la barre est à écarter : il entre chez le voisin. Le flanc reste possible pour les créatures étroites, mais il varie avec la forme du sprite. Script : <code>maquettes/maquette_statuts.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+</section>
+
+<section class="slide dense final" id="s63">
+  <span class="num">Septième partie · Q12, la fiche ouverte</span>
+  <h2>L'ennemi s'agrandit : de combien ?</h2>
+  <p class="lead">Le propriétaire (27/11) veut que l'ennemi s'agrandisse quand sa fiche s'ouvre. Le voile estompe la scène, l'ennemi grandit sur place, ancré à ses pieds, avec son contour ambre. Sa barre, son intention et ses statuts passent dans la fiche, posée du côté où il y a la place. Trois facteurs, sur la plus haute des créatures (la Faucheuse) et la plus petite (le Slime).</p>
+  <figure><img src="images/57_fiche_planche.png" alt="Trois facteurs d'agrandissement, sur la Faucheuse et le Slime"><figcaption>De haut en bas : ×1,5 pour tous ; ×2 ramené à la place disponible ; la même hauteur pour tous (480 px). Chaque écran est aussi en taille réelle : images 58 à 63.</figcaption></figure>
+  <p class="muted">Ces maquettes affinent aussi le placement de Q9 : quand un bord de l'arc déborde de l'écran, l'arc se resserre d'abord, degré par degré, au lieu de ranger tout le groupe au centre. Avec ces cinq ennemis, la Faucheuse dépassait le bord droit de la bande : l'arc passe de 32° à 29° entre deux places.</p>
+</section>
+
+<section class="slide dense final" id="s64">
+  <span class="num">Q12 · Le facteur retenu par le propriétaire (28/11)</span>
+  <h2>×2, ramené à la place disponible</h2>
+  <div class="row">
+    <figure><img src="images/60_fiche_x2_plafond_faucheuse.png" alt="La Faucheuse agrandie à ×1,71, plafonnée"><figcaption>La Faucheuse ne tient pas à ×2 : elle est ramenée à ×1,71 (597 px), juste sous les icônes du haut.</figcaption></figure>
+    <figure><img src="images/61_fiche_x2_plafond_slime.png" alt="Le Slime agrandi à ×2"><figcaption>Le Slime passe à ×2 (280 px), un facteur entier : ses pixels restent nets.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les trois facteurs</h3><ul><li><b>×1,5</b> : un facteur non entier pour tout le monde. Le Slime n'y gagne presque rien (210 px).</li><li><b>×2 plafonné</b> : un facteur entier pour presque toutes les créatures, et seules les plus hautes sont ramenées à ce qui tient.</li><li><b>480 px pour tous</b> : les grands grandissent peu, mais le Slime passe à ×3,43 et devient un gros bloc de pixels.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>×2, plafonné à la place disponible.</b> Les petites et moyennes créatures doublent, avec des pixels nets ; les grandes prennent toute la hauteur libre. La règle tient en une ligne, et elle ne dépend d'aucune valeur à écrire dans <code>enemy.json</code>. Script : <code>maquettes/maquette_fiche.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s65">
+  <span class="num">Huitième partie · Q14, le héros sans fond</span>
+  <h2>Les trois classes, détourées, sur le plateau</h2>
+  <p class="lead">L'illustration de chaque classe est détourée par BiRefNet. Le détourage gardait une tour du château derrière le Paladin et le Mage, et le rocher sous les pieds du Berserker : SAM3 les retire. Les trois gardent l'échelle de leur illustration : le Paladin fait 268 px, le Mage 275, le Berserker 322, parce que sa hache levée compte dans sa hauteur. Deux rendus, à un pixel pour un pixel.</p>
+  <figure><img src="images/64_heros_planche.png" alt="Le Paladin, le Mage et le Berserker détourés, lissés puis sur la grille fine"><figcaption>En haut : lissé, comme aujourd'hui. En bas : sur la grille fine ×1, 24 couleurs, la recette des ennemis.</figcaption></figure>
+</section>
+
+<section class="slide dense final" id="s66">
+  <span class="num">Q14 · De près</span>
+  <h2>Lissé, ou sur la grille des ennemis</h2>
+  <div class="row">
+    <figure><img src="images/65_heros_zoom_mage.png" alt="Le Mage lissé et sur la grille fine, agrandis deux fois"><figcaption>Le Mage, agrandi deux fois. À gauche, lissé : son contour reste net, mais ses bords sont semi-transparents. À droite, sur la grille : des bords francs, comme les ennemis, mais le contour sombre s'adoucit par endroits, sur le bâton.</figcaption></figure>
+    <figure><img src="images/66_heros_berserker_grille.png" alt="Le Berserker sur la grille fine, l'écran entier"><figcaption>Le Berserker, le plus haut des trois, sur l'écran entier : sa barre passe juste sous les pieds de l'ennemi du centre.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les deux rendus</h3><ul><li><b>Lissé</b> : rien à produire. Mais c'est le seul personnage de l'écran aux bords flous.</li><li><b>Grille fine</b> : la même recette pour tout ce qui se tient sur le plateau, un pixel d'art pour un pixel d'écran. Le détail reste le même.</li><li>Dans les deux cas, le détourage se contrôle à l'œil, classe par classe : les tours et le rocher n'ont été vus qu'à l'aperçu.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>L'illustration détourée, mise sur la grille fine</b>, à l'échelle de son illustration. Le lissé reste le repli, si le contour adouci gêne. Un vrai sprite de héros, avec ses poses, viendra plus tard. Script : <code>maquettes/maquette_heros.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s67">
+  <span class="num">Neuvième partie · Q15, les traits fins</span>
+  <h2>Sur la grille fine, il ne reste que des pointes</h2>
+  <p class="lead">L'étude craignait des traits d'un pixel de large, comme la hampe du Kobold. L'outil de grille les compte déjà (<code>creature_grille.py</code>). Sur les cinq ennemis de la grille fine, les pixels concernés sont marqués en magenta : ce sont des pointes (la lance, les griffes, les lambeaux de la robe), pas des traits.</p>
+  <figure><img src="images/67_traits_fins.png" alt="Les cinq ennemis, leurs pixels d'un pixel de large en magenta"><figcaption>Slime 3, Kobold 19, Gobelin 4, Squelette 10, Faucheuse 44 pixels isolés, sur 12 000 à 35 000 pixels opaques par créature.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Ce qui est mesuré</h3><p>La hampe du Kobold fait 6 à 7 pixels de large sur la grille fine (4 sur l'ancienne recette). Aucun des cinq n'a de trait d'un pixel à épaissir.</p></div>
+    <div class="card"><h3>La recommandation</h3><p><b>Pas de règle d'épaisseur minimale.</b> Le compte que l'outil affiche déjà suffit comme alerte : un trait véritable s'y verrait, et se reprendrait à la main. Script : <code>maquettes/maquette_traits.py</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s68">
+  <span class="num">Q15 · Les créatures sombres</span>
+  <h2>Un liseré permanent, ou un décor qui garde la lumière</h2>
+  <p class="lead">Aucune créature sombre n'est encore produite (le Loup des ombres, la Liche). La Faucheuse, assombrie à 40 %, en tient lieu, au centre de l'arc, sur les trois décors. La bande claire est simulée par une brume du ton du décor : un décor repeint serait plus fin.</p>
+  <figure><img src="images/68_creatures_sombres.png" alt="La Faucheuse assombrie sur les trois décors, avec trois traitements"><figcaption>En colonnes : tel quel, un liseré clair permanent d'un pixel, la bande claire du décor. En lignes : la forêt, le cimetière, le donjon.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les trois traitements</h3><ul><li><b>Tel quel</b> : la créature se lit dans la forêt et au cimetière. Dans le donjon, elle disparaît sur l'arche noire, juste derrière le centre.</li><li><b>Liseré</b> : elle se lit partout, mais tous les ennemis prennent un air de vignette découpée.</li><li><b>Bande claire</b> : elle se lit partout, sans toucher aux sprites, mais l'ambiance du décor change là où on l'éclaircit.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>Pas de liseré permanent.</b> Une règle de décor : des valeurs claires derrière l'arc, posées dès le plan du décor et contrôlées avec une créature sombre. La forêt et le cimetière passent déjà. <b>Le donjon est à reprendre</b>, en même temps que son sol, qui doit déjà descendre de 140 px. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s69">
+  <span class="num">Dixième partie · La perspective des décors</span>
+  <h2>Pourquoi les ennemis flottent</h2>
+  <p class="lead">Le propriétaire (28/11) reprend tous les décors de combat, sans liseré ni contour clair, pour que les ennemis ne flottent plus. Ils suivront une perspective commune. Le diagnostic, sur les trois décors d'aujourd'hui : <b>leur horizon passe sous les pieds des ennemis du fond de l'arc</b>. Les pieds de l'arc vont de y = 530, au centre, à y = 700 aux bords ; l'horizon est à 600 dans la forêt, à 648 au cimetière, à 510 dans le donjon. Ces ennemis se tiennent donc sur le lointain, devant les troncs, la lune ou le mur du fond, et non sur le sol.</p>
+  <figure><img src="images/69_perspective_diagnostic.png" alt="Les trois décors actuels sous le combat, leur horizon et celui du gabarit"><figcaption>En rouge, l'horizon de chaque décor, lu dans son plan. En jaune, celui du gabarit proposé.</figcaption></figure>
+</section>
+
+<section class="slide dense final" id="s70">
+  <span class="num">La perspective · Le gabarit</span>
+  <h2>Une caméra tirée de l'arc : deux hauteurs d'horizon</h2>
+  <p class="lead">Le gabarit lit l'arc comme un cercle posé au sol, et le héros sur ce même sol. La hauteur de l'horizon fixe alors tout le reste : l'ouverture de la caméra, sa hauteur, la grille du sol et la taille vraie de chaque place. Les ennemis gardent leur taille ×1 : c'est une convention de scène, la taille vraie n'est qu'un repère.</p>
+  <div class="row">
+    <figure><img src="images/70_gabarit_dedans.png" alt="Le gabarit, l'horizon à y = 180"><figcaption><b>L'horizon dans l'écran</b>, à y = 180, juste sous les icônes du haut. Une ouverture de 60°. À la place de l'ennemi du centre, le héros ferait ×0,46.</figcaption></figure>
+    <figure><img src="images/71_gabarit_dessus.png" alt="Le gabarit, l'horizon à y = −400"><figcaption><b>L'horizon au-dessus de l'écran</b>, à y = −400. Une ouverture de 34°, le sol vu de plus haut. À la place de l'ennemi du centre, le héros ferait ×0,69.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s71">
+  <span class="num">La perspective · Ce qu'un décor en fait</span>
+  <h2>Un plan en aplats qui suit chaque gabarit</h2>
+  <div class="row">
+    <figure><img src="images/72_exemple_dedans.png" alt="Un plan de forêt qui suit l'horizon à y = 180"><figcaption>L'horizon dans l'écran : le lointain reste visible derrière l'arc, le sentier file vers le point de fuite.</figcaption></figure>
+    <figure><img src="images/73_exemple_dessus.png" alt="Un plan de forêt qui suit l'horizon à y = −400"><figcaption>L'horizon au-dessus : il n'y a plus de ciel, et les arbres du fond sont plus grands.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Les règles que le gabarit donne à chaque décor</h3><ul><li>L'horizon et le point de fuite sont fixés, les mêmes pour tous les décors de combat.</li><li>Le sol est libre et plat dans la zone des pieds et à la place du héros : rien ne s'y tient debout.</li><li>Les arbres, les tombes et les piliers se posent derrière l'arc ou sur les côtés ; leur pied et leur largeur suivent la perspective.</li><li>Le plan de chaque décor (<code>decor_&lt;nom&gt;.py</code>) part du gabarit, au lieu de placer son horizon à la main.</li></ul></div>
+    <div class="card"><h3>La recommandation, retenue par le propriétaire (28/11)</h3><p><b>L'horizon dans l'écran, à y = 180</b> (y = 60 sur la grille du décor). Il garde un lointain derrière l'arc : c'est là que le décor met ses valeurs claires, pour que les créatures sombres s'en détachent sans liseré. Avec l'horizon au-dessus de l'écran, les tailles seraient plus proches de la vraie perspective, mais chaque décor deviendrait un sol vu d'en haut, et un intérieur perdrait sa voûte. Script : <code>maquettes/maquette_perspective.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s72">
+  <span class="num">Onzième partie · Le détail du héros</span>
+  <h2>Sans panneau, où lire les effets du héros ?</h2>
+  <p class="lead">Le mélange retire tous les panneaux, dont celui des effets du héros (B38). Or, sur écran tactile, c'est le seul endroit qui montre le détail du héros. Au repos, ses statuts restent des languettes contre ses flancs, avec l'icône et la valeur. Ici, le héros porte cinq effets : deux bonus et trois altérations. Quatre façons d'en montrer le nom, la valeur et la durée.</p>
+  <figure><img src="images/74_detail_heros_planche.png" alt="Quatre façons d'afficher le détail des effets du héros"><figcaption>1. La fiche du héros. 2. Les languettes qui se déroulent. 3. Une infobulle par icône. 4. Le tiroir des effets. Chaque écran est aussi en taille réelle : images 75 à 78.</figcaption></figure>
+</section>
+
+<section class="slide dense final" id="s73">
+  <span class="num">Le détail du héros · 1 et 2</span>
+  <h2>La fiche du héros, ou les languettes déroulées</h2>
+  <div class="row">
+    <figure><img src="images/75_detail_heros_fiche.png" alt="La fiche du héros ouverte"><figcaption><b>1. La fiche du héros</b>, comme celle des ennemis : un toucher ou un clic sur le héros, le voile, le héros doublé sur place, avec son contour ambre. Son panneau montre ses PV, son armure, sa Puissance, ses altérations, ses bonus et l'état de ses signatures.</figcaption></figure>
+    <figure><img src="images/76_detail_heros_languettes.png" alt="Les languettes du héros déroulées"><figcaption><b>2. Les languettes se déroulent</b> sur place, vers l'extérieur, au survol ou au toucher du héros. Déroulées, elles couvrent les médaillons des signatures.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s74">
+  <span class="num">Le détail du héros · 3 et 4</span>
+  <h2>Une infobulle par icône, ou un tiroir</h2>
+  <div class="row">
+    <figure><img src="images/77_detail_heros_bulle.png" alt="L'infobulle de la Brûlure"><figcaption><b>3. Une infobulle par icône</b>, au survol ou à l'appui long, comme celle des intentions (B10). Elle dit un seul effet en une phrase.</figcaption></figure>
+    <figure><img src="images/78_detail_heros_tiroir.png" alt="Le tiroir des effets ouvert"><figcaption><b>4. Le tiroir des effets</b> : un bouton « Effets » à côté de la barre du héros ouvre l'ancien panneau, puis le referme. Ouvert, il couvre les ennemis de gauche.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les quatre</h3><ul><li><b>La fiche</b> : tout le détail, au même geste que pour un ennemi ; le combat est voilé tant qu'elle est ouverte.</li><li><b>Les languettes</b> : rien ne se voile, mais il faut le survol, et elles couvrent les signatures.</li><li><b>L'infobulle</b> : la plus discrète, mais un seul effet à la fois, et l'appui long au doigt.</li><li><b>Le tiroir</b> : l'ancien panneau, à la demande, mais un bouton de plus sur l'écran.</li></ul></div>
+    <div class="card"><h3>La recommandation, retenue par le propriétaire (28/11)</h3><p><b>La fiche du héros</b>, symétrique de celle des ennemis : le même geste, un simple toucher comme pour Q13, le même agrandissement, le même voile, et un panneau qui dit tout, signatures comprises. Elle s'ouvre aux mêmes conditions que la fiche d'un ennemi : au tour du joueur, quand aucune carte ni signature n'attend de cible (B13, B35). Script : <code>maquettes/maquette_detail_heros.py</code>. Rien n'est écrit dans le cadrage.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s75">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Une clairière où les ennemis se tiennent</h2>
+  <p class="lead">Le premier plan de la forêt sur le gabarit (B111, B112) posait les ennemis sur le sol de la forêt, et son sentier filait tout droit vers le point de fuite. Le propriétaire a demandé un sol à part, où les ennemis peuvent apparaître, et un chemin qui ne va plus tout droit. Les quatre plans qui suivent ont tous une clairière : un sol nu et plat, plus clair que la forêt, qui couvre toute la zone des pieds et la place du héros. Le sentier y entre par le bas, sous le héros. Ce sont des plans en aplats, l'image de départ de la passe d'ensemble, et pas des décors : la génération y mettra l'écorce, la mousse et la terre.</p>
+  <div class="row">
+    <figure><img src="images/83_plan_foret_clairiere_gabarit.png" alt="Le plan de la clairière sous le gabarit de perspective"><figcaption><b>Le plan 1 sous le gabarit.</b> La clairière couvre la zone des pieds (en vert) et la place du héros. Les arbres se tiennent derrière elle ou sur les côtés, hors de la bande des ennemis (en pointillés). Les quatre plans suivent les mêmes règles ; seuls le sol et le sentier changent.</figcaption></figure>
+    <div class="card"><h3>Ce qui est commun aux quatre</h3><ul><li><b>Une clairière</b> au sol, dont le bord est irrégulier. Elle est un peu plus claire en son centre, et ses buissons bas restent hors de la bande des ennemis.</li><li><b>Le sentier</b> entre par le bas et passe sous le héros. Dans la clairière, il n'est plus qu'une trace.</li><li><b>Les arbres</b> se tiennent derrière la clairière et sur les côtés, à la largeur de leur profondeur. Les deux gros troncs cadrent les bords.</li><li><b>Un lointain pâle</b> au point de fuite, pour que les créatures sombres s'en détachent.</li></ul><p>Les ennemis sont les cinq sprites de la grille fine : le Slime, le Kobold et le Gobelin, validés, puis le Squelette et la Faucheuse des essais du 27/11. Le héros est le Paladin détouré. Script : <code>art_src/tools/decor_forest_combat.py --variante &lt;nom&gt;</code>.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s76">
+  <span class="num">Le plan de la forêt · 1 et 2</span>
+  <h2>La clairière de terre battue, ou le sentier qui serpente</h2>
+  <div class="row">
+    <figure><img src="images/79_plan_foret_clairiere.png" alt="Plan 1 : la clairière, le sentier qui repart à droite"><figcaption><b>1. La clairière.</b> Un sol de terre battue. Le sentier ressort au fond de la clairière et tourne vers la droite, entre les troncs : la lumière du fond reste au centre, et le chemin n'y mène pas.</figcaption></figure>
+    <figure><img src="images/80_plan_foret_serpente.png" alt="Plan 2 : le sentier qui serpente"><figcaption><b>2. Le sentier qui serpente.</b> La même clairière. Le sentier arrive du bas à droite, la traverse, puis repart vers la gauche et revient vers le fond en serpentant. C'est plus de mouvement, mais la trace dans la clairière est en biais sous l'arc.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s77">
+  <span class="num">Le plan de la forêt · 3 et 4</span>
+  <h2>La clairière moussue et fermée, ou le sol dallé d'une ruine</h2>
+  <div class="row">
+    <figure><img src="images/81_plan_foret_fermee.png" alt="Plan 3 : la clairière moussue, fermée au fond"><figcaption><b>3. La clairière fermée.</b> Un sol de mousse, et au fond un mur d'arbres serrés : le sentier n'entre que par le bas, rien ne repart. La lumière du fond est plus sourde. Le vert de la mousse est proche de celui du Slime et du Gobelin.</figcaption></figure>
+    <figure><img src="images/82_plan_foret_dalles.png" alt="Plan 4 : le sol dallé d'une ancienne ruine"><figcaption><b>4. Les dalles.</b> Le sol d'une ancienne ruine, envahi de mousse. Les dalles suivent la perspective et font lire le plan du sol mieux que tout autre. Le sentier repart au fond, vers la gauche. C'est le seul plan qui raconte quelque chose de plus que la forêt.</figcaption></figure>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Ce que montrent les quatre</h3><ul><li><b>La clairière</b> : le sol le plus simple et le plus calme sous les ennemis, avec un chemin qui donne de la profondeur sans mener au point de fuite.</li><li><b>Le sentier qui serpente</b> : le plus de mouvement, mais une trace qui passe en biais sous l'arc.</li><li><b>La clairière fermée</b> : la plus intime, mais un fond plus sombre et un sol vert qui rapproche des créatures vertes.</li><li><b>Les dalles</b> : la perspective la plus lisible, mais un lieu nouveau, une ruine dans la forêt, que la génération risque de transformer.</li></ul></div>
+    <div class="card"><h3>La recommandation</h3><p><b>1. La clairière.</b> Son sol de terre se détache des créatures vertes et sombres. Le sentier y entre sous le héros et ressort au fond vers la droite, entre les troncs : il ne file plus droit, et la lumière pâle reste au centre, derrière l'ennemi du fond. Le plan 4 est l'alternative si la forêt doit raconter davantage. Rien n'est généré tant que le plan n'est pas choisi.</p></div>
+  </div>
+</section>
+<section class="slide dense final" id="s78">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Le plan retenu : le sentier qui serpente, autour d'une clairière ronde</h2>
+  <p class="lead">Le propriétaire a retenu le plan 2, avec une retouche : le sentier commence sous le héros, puis vient la grande clairière ronde, et le chemin ne reprend qu'au-delà. Le héros se tient donc sur le sentier, au bord de la clairière ; les ennemis, dans la clairière. Le sentier ne la traverse plus : il s'y efface, puis repart de son fond en serpentant, à droite, puis à gauche, puis de nouveau à droite, jusqu'au lointain.</p>
+  <div class="row">
+    <figure><img src="images/84_plan_foret_serpente_clairiere_ronde.png" alt="Le plan retouché, avec les cinq ennemis et le héros"><figcaption><b>Le plan, avec les ennemis et le héros.</b> Le bord avant de la clairière passe juste derrière le héros, et son bord arrière, juste derrière la Faucheuse. Le sentier reprend derrière elle.</figcaption></figure>
+    <figure><img src="images/85_plan_foret_serpente_clairiere_ronde_gabarit.png" alt="Le même plan sous le gabarit de perspective"><figcaption><b>Le même plan, sous le gabarit.</b> La clairière couvre toute la zone des pieds (en vert) ; la place du héros est sur le sentier, qui est un sol plat et libre lui aussi. Rien ne se dresse dans la bande des ennemis.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce qui change par rapport au plan 2</h3><ul><li><b>Le sentier part de sous le héros</b>, tout droit, au lieu d'arriver du bas à droite. Il n'occupe que le bas de l'écran.</li><li><b>La clairière est plus large et plus ronde.</b> Son bord avant passe juste derrière le héros, et ses côtés sortent de l'écran sous les gros troncs.</li><li><b>Le sentier s'efface dans la clairière</b>, sans y laisser de trace, et ne reprend qu'à son fond.</li></ul><p>C'est ce plan qui partira à la passe d'ensemble, avec trois graines. Script : <code>decor_forest_combat.py --variante serpente</code>.</p></div>
+</section>
+<section class="slide dense final" id="s79">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>La passe d'ensemble : trois graines sur le plan retenu</h2>
+  <p class="lead">Le plan du sentier qui serpente, passé à ComfyUI en 1280 × 720, débruitage 0.8, LoRA à 0.8, sans carte de profondeur ni de contours. Le prompt est celui de la forêt, à une mention près : « une grande clairière ronde de terre battue », et « un sentier qui part du premier plan et reprend au-delà de la clairière ». Les exclusions n'ont pas changé. Ce sont des images d'ensemble, en 1280 × 720 : la matière viendra des deux pas de la passe de détail.</p>
+  <div class="row">
+    <figure><img src="images/86_foret_ensemble_s832745.png" alt="La graine 832745"><figcaption><b>832745, l'ancienne graine.</b> La plus fidèle au plan : la clairière ronde, le sentier sous le héros, la lumière pâle derrière la Faucheuse, les deux gros troncs aux bords. Deux flaques sombres sont apparues dans la clairière, près du Gobelin.</figcaption></figure>
+    <figure><img src="images/87_foret_ensemble_s415093.png" alt="La graine 415093"><figcaption><b>415093.</b> Le sous-bois le plus riche, mais le sentier s'élargit en route et traverse la clairière tout droit jusqu'au fond : on retrouve le défaut du premier plan.</figcaption></figure>
+    <figure><img src="images/88_foret_ensemble_s270611.png" alt="La graine 270611"><figcaption><b>270611.</b> La terre la plus chaude, mais elle quitte le plan : un grand tronc pousse dans la clairière, derrière le Gobelin, deux bandes brunes bordent l'écran, et une marque apparaît en bas à droite.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 832745</h3><p>C'est la seule des trois qui garde la composition du plan. La seconde rend le sentier droit, et la troisième pose un arbre dans la bande des ennemis. Les deux flaques de 832745 sont un sol plat : elles peuvent rester, ou partir à la retouche. Sur la graine retenue, le premier pas de la passe de détail (2560 × 1440, à 0.8) sera jugé avant le second.</p></div>
+</section>
+<section class="slide dense final" id="s80">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Le premier pas du détail : à 0.8, le sentier disparaît ; à 0.7, il traverse</h2>
+  <p class="lead">L'image d'ensemble de la graine 832745, repeinte entière en 2560 × 1440. La matière revient aux deux réglages : l'écorce des troncs, les sapins, les troncs lointains dans la lumière pâle. La clairière ronde et les deux gros troncs tiennent. Ce qui change, c'est le sentier : sa terre était proche de celle de la clairière, et le premier pas en décide.</p>
+  <div class="row">
+    <figure><img src="images/89_foret_pas1_d08.png" alt="Le premier pas à 0.8"><figcaption><b>À 0.8, le réglage du workflow.</b> Le sentier est effacé, sous le héros comme au fond : il ne reste qu'une clairière de terre. Les flaques sont devenues des mottes de mousse ; l'une touche la place du héros, une autre est juste devant le Gobelin.</figcaption></figure>
+    <figure><img src="images/90_foret_pas1_d07.png" alt="Le premier pas à 0.7"><figcaption><b>À 0.7.</b> Le sentier est gardé : il part de sous le héros et serpente. Mais il traverse la clairière jusqu'à son fond, derrière la Faucheuse, au lieu de s'y effacer. Les plaques de mousse restent plates, et la matière est à peine moins riche.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 0.7, puis la retouche</h3><p>C'est le seul des deux qui a un sentier, et son tracé ondule ; il ne file pas droit. Il traverse encore la clairière, mais cela se corrige à la retouche : effacer sa trace dans la clairière, entre le héros et la Faucheuse, sur le décor de 640 × 360. À 0.8, il faudrait au contraire repeindre tout le sentier à la main. Le second pas (5120 × 2880, à 0.5) suivrait sur l'image retenue.</p></div>
+</section>
+<section class="slide dense final" id="s81">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Le décor de la forêt, sur sa grille de 640 × 360</h2>
+  <p class="lead">Le premier pas à 0.7, repeint en 5120 × 2880 à 0.5, puis importé sur la grille du décor en couleurs peintes (B80). Sa grille est nette (50,1 × 54,9). Le second pas a gardé la composition du premier, sans rien y ajouter.</p>
+  <div class="row">
+    <figure><img src="images/91_foret_decor_seul.png" alt="Le décor seul"><figcaption><b>Le décor seul.</b> Inspecté agrandi, quart par quart : aucun objet inventé, rien qui flotte, aucune marque. Les racines touchent le sol et la mousse reste plate. Le sol de la clairière est d'une terre presque unie.</figcaption></figure>
+    <figure><img src="images/92_foret_decor_ennemis.png" alt="Le décor avec les ennemis et le héros"><figcaption><b>Avec les ennemis et le héros.</b> Les créatures sombres se détachent de la lumière pâle du fond et de la terre de la clairière. Le héros se tient sur le sentier.</figcaption></figure>
+  </div>
+  <div class="card"><h3>La retouche qui reste</h3><ul><li><b>Le sentier dans la clairière</b> : effacer sa trace entre le héros et la Faucheuse, pour qu'il s'arrête au bord de la clairière et ne reprenne qu'au fond. C'est la retouche décidée au premier pas.</li><li><b>Le sol de la clairière</b>, presque uni : il peut rester ainsi, ou recevoir quelques cailloux et brindilles plats.</li></ul><p>Le décor est dans <code>art_src/tools/.work/foret_b112/forest_combat_b112.aseprite</code>. Il ne remplace celui du 24/11 qu'une fois validé.</p></div>
+</section>
+<section class="slide dense final" id="s82">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Le décor SDXL retouché, et le même plan avec Z-Image</h2>
+  <p class="lead">À gauche, le décor SDXL, dont j'ai effacé la trace du sentier dans la clairière : il part de sous le héros, s'arrête au bord de la clairière, et on le retrouve derrière la Faucheuse. À droite, le même plan passé à Z-Image Turbo avec le LoRA elusarca à 0.8, la recette des créatures, sur les trois mêmes graines, à 0.8. Les exclusions sont écrites dans le prompt, car le négatif ne joue pas. Une image prend une demi-minute ; Z-Image ne peint pas de grille : l'image de 1280 × 720 est réduite en 640 × 360 par moyenne, sans passe de détail.</p>
+  <div class="row">
+    <figure><img src="images/93_foret_sdxl_retouche.png" alt="Le décor SDXL retouché"><figcaption><b>SDXL, retouché.</b> L'écorce, les sapins, la lumière froide du fond : la matière la plus riche. La clairière est une terre presque unie.</figcaption></figure>
+    <figure><img src="images/94_foret_zimage_s832745.png" alt="Z-Image, graine 832745"><figcaption><b>Z-Image, 832745.</b> Le sentier s'arrête net au bord de la clairière, comme demandé, mais ne reprend pas au fond. Des taches pâles, comme de la neige, sur les buissons du fond.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s83">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Z-Image : les deux autres graines, et les deux générateurs agrandis</h2>
+  <div class="row">
+    <figure><img src="images/95_foret_zimage_s415093.png" alt="Z-Image, graine 415093"><figcaption><b>Z-Image, 415093.</b> Un beau sentier en S, mais il traverse toute la clairière, sous le Kobold et la Faucheuse.</figcaption></figure>
+    <figure><img src="images/96_foret_zimage_s270611.png" alt="Z-Image, graine 270611"><figcaption><b>Z-Image, 270611.</b> Le sentier tourne à droite et sort au fond, mais il passe sous les pieds du Gobelin.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="images/97_foret_zimage_sdxl_agrandis.png" alt="Z-Image et SDXL agrandis"><figcaption><b>Agrandis, sur la grille de 640 × 360</b> : Z-Image (832745) à gauche, SDXL à droite. Z-Image dessine en aplats simples, avec des traits horizontaux sur le sol ; ses troncs sont nus, à branches, plus des pins. SDXL garde l'écorce et les sapins.</figcaption></figure>
+    <div class="card"><h3>Ce que montre l'essai</h3><ul><li><b>Z-Image suit mieux la consigne du sentier</b> (832745), et il est trente fois plus rapide : une demi-minute, contre dix-sept minutes pour les trois passes de SDXL.</li><li><b>SDXL a plus de matière</b>, et une palette plus froide, plus proche des fonds de fenêtre de la forêt. Z-Image tire vers le gris-vert et l'olive, proche du Gobelin et du Slime.</li><li><b>Les deux tiennent le gabarit</b> : rien ne se dresse dans la bande des ennemis.</li></ul><p>Z-Image n'a eu ici que le réglage des créatures, sans essai de débruitage ni de prompt : c'est un premier tour.</p></div>
+  </div>
+</section>
+<section class="slide dense final" id="s84">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>La graine 415093, sur un plan au sentier en S</h2>
+  <p class="lead">Le propriétaire a aimé la graine 415093 de Z-Image, malgré son sentier qui passe sous le Kobold et la Faucheuse. Un nouveau plan dessine le S en entier : un sentier étroit qui part de sous le héros, passe entre le Kobold et la Faucheuse, puis derrière l'arc, et sort au fond vers la droite. La même graine, le même LoRA, et un prompt qui décrit ce S, à 0.8 puis à 0.7.</p>
+  <div class="row">
+    <figure><img src="images/98_foret_zimage_s_d08.png" alt="À 0.8"><figcaption><b>À 0.8.</b> Le plus proche de l'image aimée : un S large, une clairière moussue. Mais le sentier s'élargit : il frôle le pied droit du Kobold, sa queue est posée dessus, et le haut du S touche le pied gauche de la Faucheuse.</figcaption></figure>
+    <figure><img src="images/99_foret_zimage_s_d07.png" alt="À 0.7"><figcaption><b>À 0.7.</b> Le S suit le plan : il passe entre les deux ennemis sans toucher leurs pieds, puis derrière la cape de la Faucheuse. La clairière est plus unie, et quelques plaques de mousse bordent le fond.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="images/100_foret_zimage_s_pieds.png" alt="Les pieds du Kobold et de la Faucheuse, agrandis"><figcaption><b>Agrandis, les pieds du Kobold et de la Faucheuse</b> : à 0.8 à gauche, à 0.7 à droite.</figcaption></figure>
+    <div class="card"><h3>Recommandation : 0.7</h3><p>C'est le seul des deux dont le sentier laisse les pieds libres. Il garde le S, les grands troncs nus et la lumière grise du fond de la graine 415093. Le décor se fait ensuite sans passe de détail : l'image de 1280 × 720 est réduite en 640 × 360, puis importée dans Aseprite.</p></div>
+  </div>
+</section>
+<section class="slide dense final" id="s85">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Une génération libre : le prompt seul, sans plan</h2>
+  <p class="lead">Pour simplifier la chaîne comme pour les créatures : Z-Image Turbo, le prompt du décor retenu et rien d'autre, ni plan, ni guide, ni passe de détail, en 1280 × 720, réduit en 640 × 360 par moyenne. Quatre graines neuves sans LoRA, puis les mêmes avec elusarca à 0.8. Une demi-minute par image.</p>
+  <div class="row">
+    <figure><img src="images/101_foret_libre_sans_lora.png" alt="Sans LoRA"><figcaption><b>Sans LoRA.</b> Un sous-bois vert et touffu, des sentiers qui serpentent, des points lumineux : un rendu de jeu vidéo, plus clair et plus vert que le dark fantasy.</figcaption></figure>
+    <figure><img src="images/102_foret_libre_elusarca.png" alt="Avec elusarca"><figcaption><b>Avec elusarca, les mêmes graines.</b> Plus sombre, plus froid, plus riche : de grands troncs aux racines, des talus moussus, la lumière au fond. La forêt la plus réussie de la journée.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s86">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Libre, la forêt est belle, mais les ennemis flottent</h2>
+  <div class="row">
+    <figure><img src="images/103_foret_libre_elusarca_s143523.png" alt="Graine 143523 avec elusarca, avec les ennemis"><figcaption><b>Elusarca, 143523, avec les ennemis.</b> Le héros est bien posé sur le sentier. Mais le Kobold, la Faucheuse et le Gobelin se tiennent devant les troncs, au-dessus du sol : la forêt ne leur a pas laissé de sol.</figcaption></figure>
+    <figure><img src="images/104_foret_libre_elusarca_s143523_gabarit.png" alt="La même sous le gabarit"><figcaption><b>Sous le gabarit.</b> Le sol de l'image s'arrête vers y = 600, sous la zone des pieds (en vert) : c'est l'horizon trop bas du décor du 24/11 (B112). Des troncs se dressent aussi dans la bande des ennemis, sur les côtés.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce que montre l'essai</h3><ul><li><b>Le LoRA reste nécessaire</b> : sans lui, le décor sort du dark fantasy, comme le Gobelin sortait mignon.</li><li><b>Sans plan, Z-Image choisit sa caméra</b> : un regard presque à l'horizontale, qui ne laisse pas de sol aux ennemis du fond de l'arc. Le plan sert surtout à poser l'horizon et à garder la clairière libre ; c'est lui qui tient le gabarit.</li><li><b>La piste pour simplifier</b> : garder le plan, mais réduit au strict nécessaire (le sol, l'horizon, la clairière, les deux troncs du cadre), et laisser Z-Image peindre tout le reste. Ou dire la caméra dans le prompt (une vue plongeante, le sol sur les deux tiers bas de l'image) : c'est à essayer.</li></ul></div>
+</section>
+<section class="slide dense final" id="s87">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>La caméra dans le prompt : les ennemis retrouvent un sol</h2>
+  <p class="lead">Toujours sans plan : Z-Image et elusarca à 0.8, les quatre mêmes graines, mais le prompt dit la caméra. Une vue plongeante « comme une scène de combat de jeu de rôle », le sol sur les deux tiers bas, l'horizon haut, une clairière ronde au milieu, vide, et des arbres seulement derrière elle et sur ses côtés.</p>
+  <div class="row">
+    <figure><img src="images/105_foret_camera_ennemis.png" alt="Les quatre graines avec les ennemis"><figcaption><b>Avec les ennemis.</b> La caméra est montée sur les quatre : une clairière ronde occupe le milieu, et les ennemis du fond se tiennent sur son bord, au lieu de flotter devant les troncs. Sur deux graines (44191, 143523), le sentier fait le tour de la clairière, comme une arène.</figcaption></figure>
+    <figure><img src="images/106_foret_camera_gabarit.png" alt="Les quatre graines sous le gabarit"><figcaption><b>Sous le gabarit.</b> Le sol monte maintenant jusqu'à la zone des pieds (en vert). Il reste des troncs au bord de la bande des ennemis : le Slime et le Squelette se tiennent au pied d'un arbre, sur les quatre graines.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s88">
+  <span class="num">Douzième partie · Le plan de la forêt</span>
+  <h2>Les deux meilleures graines, en grand</h2>
+  <div class="row">
+    <figure><img src="images/107_foret_camera_s44191.png" alt="Graine 44191"><figcaption><b>44191.</b> Une arène : le sentier fait le tour de la clairière moussue, et chaque ennemi a son sol. La Faucheuse sur le sentier, au fond ; le Gobelin et le Squelette sur le bord ; le Kobold sur un talus. Deux petites taches sombres près des pieds du héros, à retoucher.</figcaption></figure>
+    <figure><img src="images/108_foret_camera_s143523.png" alt="Graine 143523"><figcaption><b>143523.</b> La même arène, plus dorée. Le Kobold, la Faucheuse et le Gobelin se tiennent sur le talus sombre derrière la clairière : un sol, mais moins net que dans 44191.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce que montre l'essai</h3><ul><li><b>Dire la caméra suffit à monter l'horizon</b> : sans plan, les ennemis du fond ont maintenant un sol. La chaîne tient en une commande, une demi-minute par image.</li><li><b>Ce que le prompt ne tient pas exactement</b> : la place des troncs sur les côtés, au bord de la bande des ennemis, et la forme du sentier (un anneau plutôt qu'un S).</li><li><b>Recommandation : 44191</b>, la plus lisible, et une seule retouche, les deux taches. À essayer ensuite : la même recette sur d'autres graines, et pour le cimetière et le donjon.</li></ul></div>
+</section>
+<section class="slide dense final" id="s89">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Le cimetière, refait sur le gabarit</h2>
+  <p class="lead">Le décor du cimetière du 24/11 a le même défaut que l'ancienne forêt : son horizon passe sous les pieds des ennemis du fond de l'arc, et ses croix se dressent là où ils se tiennent. Les trois plans qui suivent gardent son sujet (la nuit, une grande lune pâle, des croix de pierre, des arbres morts, un sentier clair), mais posent tout par la caméra du gabarit, comme la forêt. Les ennemis se tiennent sur un sol à part, nu et plat ; la lune monte au ciel, à droite, au-dessus des têtes. Ce sont des plans en aplats : la génération y mettra la pierre, la terre et l'écorce.</p>
+  <div class="row">
+    <figure><img src="images/113_cimetiere_24_11.png" alt="Le cimetière du 24/11"><figcaption><b>Le cimetière du 24/11</b>, à refaire : l'horizon au milieu de l'écran, les croix devant les ennemis.</figcaption></figure>
+    <figure><img src="images/112_plan_cimetiere_allee_gabarit.png" alt="Le plan 1 sous le gabarit"><figcaption><b>Le plan 1 sous le gabarit.</b> La terre battue couvre la zone des pieds (en vert) et la place du héros ; les tombes et les arbres restent derrière elle ou sur les côtés. Les trois plans suivent les mêmes règles.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s90">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Trois plans, avec les ennemis et le héros</h2>
+  <div class="row">
+    <figure><img src="images/109_plan_cimetiere_allee.png" alt="Plan 1 : l'allée"><figcaption><b>1. L'allée.</b> Des rangées de tombes fuient de part et d'autre d'une terre battue. Le sentier part de sous le héros, passe entre la Faucheuse et le Gobelin et mène à une grille de fer, au fond à droite.</figcaption></figure>
+    <figure><img src="images/110_plan_cimetiere_cercle.png" alt="Plan 2 : le cercle"><figcaption><b>2. Le cercle.</b> Un muret de pierre rompu entoure la terre battue, comme une arène ; les tombes sont au-delà. Un grand arbre mort au fond à gauche. Le sentier s'arrête au bord du cercle, comme dans la forêt.</figcaption></figure>
+    <figure><img src="images/111_plan_cimetiere_chapelle.png" alt="Plan 3 : la chapelle"><figcaption><b>3. La chapelle en ruine.</b> Le dallage de la nef fait le sol des ennemis, et un mur aux arches brisées ferme le fond ; la lune se lève par son faîte effondré. C'est un lieu nouveau : un cimetière vu de l'intérieur de sa chapelle.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 1. L'allée</h3><p>C'est le plus proche du cimetière du 24/11 et le plus lisible : les rangées de tombes disent le lieu au premier regard, et leur fuite donne la profondeur. La grille donne un but au sentier, sans qu'il file droit au point de fuite. Le cercle est l'alternative : il fait de la clairière une arène, mais ressemble à la forêt. La chapelle demande plus à la génération : son mur et ses arches sont les objets que le générateur refait le plus. Script : <code>art_src/tools/decor_graveyard_combat.py --variante allee|cercle|chapelle</code>.</p></div>
+</section>
+<section class="slide dense final" id="s91">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Un quatrième plan : les tombes éparses, et un seul sentier</h2>
+  <p class="lead">Le propriétaire a écarté les trois plans : pas de zone au milieu cette fois, qui ferait une arène comme la forêt, mais un seul sentier, et des tombes placées par-ci par-là autour des ennemis. Un cimetière a peu de chemins : le sol est celui des tombes, et les ennemis se tiennent parmi elles.</p>
+  <div class="row">
+    <figure><img src="images/114_plan_cimetiere_eparses.png" alt="Les tombes éparses, avec les ennemis"><figcaption><b>Avec les ennemis et le héros.</b> Le sentier part de sous le héros, passe entre la Faucheuse et le Gobelin et mène à la grille. Les tombes se tiennent entre les ennemis, derrière eux, ou devant eux quand elles ne les cachent pas ; au premier plan, quelques-unes seulement, basses.</figcaption></figure>
+    <figure><img src="images/115_plan_cimetiere_eparses_gabarit.png" alt="Le même plan sous le gabarit"><figcaption><b>Sous le gabarit.</b> Ce plan s'écarte d'une règle du gabarit : des tombes se dressent maintenant dans la bande des ennemis, entre leurs places. Elles ne recouvrent ni la silhouette d'un ennemi (260 × 320 pixels autour de sa place), ni le sol sous ses pieds, ni la place du héros et de ses médaillons.</figcaption></figure>
+  </div>
+  <div class="card"><h3>À trancher avant la génération</h3><p>Une tombe entre deux ennemis peut gêner un ennemi plus large que ceux de la grille fine (un boss, un ennemi de tier 5). Le plan les tient à 130 pixels de chaque place ; c'est ce qu'il faudra vérifier avec les plus grands sprites quand ils existeront. Script : <code>decor_graveyard_combat.py --variante eparses</code>.</p></div>
+</section>
+<section class="slide dense final" id="s92">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Quatre graines sur le plan aux tombes éparses</h2>
+  <p class="lead">La recette de la forêt : Z-Image Turbo et elusarca à 0.8, le plan comme image de départ à 0.8, 1280 × 720, réduit en 640 × 360 par moyenne. Quatre graines neuves. Le prompt décrit des croix et des stèles « semées par-ci par-là », un seul sentier étroit jusqu'à une grille, la lune haute à droite.</p>
+  <div class="row">
+    <figure><img src="images/116_cimetiere_zimage_planche.png" alt="Les quatre graines avec les ennemis"><figcaption><b>Les quatre graines, avec les ennemis.</b> Le sentier, la grille, la lune et les arbres morts du cadre tiennent sur les quatre. Mais Z-Image fait moins de tombes que le plan, et plus grandes : au premier plan, elles débordent sur les places des ennemis.</figcaption></figure>
+    <div class="card"><h3>Graine par graine</h3><ul><li><b>965367</b> : une grande stèle derrière le Slime monte sur lui ; une croix touche la Faucheuse.</li><li><b>546104</b> : des tombes petites et rares, aucune ne recouvre un ennemi ; le sentier passe sous le Gobelin.</li><li><b>568432</b> : le plus de tombes, et les plus belles, mais le Slime est posé sur une stèle, et une grande croix penchée se dresse entre lui et le Kobold.</li><li><b>284755</b> : une très grande croix penchée devant le Slime ; le sentier passe sous le Gobelin.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s93">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Les deux meilleures, en grand</h2>
+  <div class="row">
+    <figure><img src="images/117_cimetiere_zimage_s546104.png" alt="Graine 546104"><figcaption><b>546104.</b> La plus lisible : chaque ennemi a son sol, aucune tombe ne le recouvre. Mais le cimetière y est pauvre : peu de tombes, et loin des ennemis.</figcaption></figure>
+    <figure><img src="images/118_cimetiere_zimage_s568432.png" alt="Graine 568432"><figcaption><b>568432.</b> Le plus « cimetière » : des stèles gravées, des croix de bois, des mottes de terre. Mais la stèle sous le Slime et la croix penchée sont à effacer.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 546104, ou un second tour</h3><p>546104 est la seule graine sans tombe sur un ennemi. Si le propriétaire préfère la richesse de 568432, la retouche est possible (deux tombes à effacer), mais un second tour vaut mieux : le même plan à 0.7, qui suit les tailles du plan de plus près, ou un prompt qui dit les tombes « petites et basses ».</p></div>
+</section>
+<section class="slide dense final" id="s94">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Le plan retouché : un sentier en S, sans portail</h2>
+  <p class="lead">Le propriétaire a demandé un sentier en S, et plus de grille au bout. Le sentier reprend le tracé du S de la forêt : il part de sous le héros, tourne à gauche, passe entre le Kobold et la Faucheuse, puis derrière l'arc repart à droite et se perd au loin, entre les tombes. Le reste ne change pas : les tombes éparses autour des ennemis, la lune, les arbres morts.</p>
+  <div class="row">
+    <figure><img src="images/119_plan_cimetiere_eparses_s.png" alt="Le plan au sentier en S, avec les ennemis"><figcaption><b>Avec les ennemis et le héros.</b> Le S laisse les pieds du Kobold et de la Faucheuse libres. Les tombes sont un peu moins nombreuses entre eux : le sentier y passe maintenant.</figcaption></figure>
+    <figure><img src="images/120_plan_cimetiere_eparses_s_gabarit.png" alt="Le même plan sous le gabarit"><figcaption><b>Sous le gabarit.</b> Le sentier traverse la zone des pieds entre les places 1 et 2, comme celui de la forêt.</figcaption></figure>
+  </div>
+</section>
+<section class="slide dense final" id="s95">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Des chemins qui divergent, à partir du milieu</h2>
+  <p class="lead">Le propriétaire a demandé des chemins qui s'écartent du sentier à partir du milieu de l'image. Deux chemins plus étroits partent du S, derrière l'arc : l'un vers la gauche, derrière le Kobold, l'autre vers la droite, derrière le Gobelin. Ils filent entre les tombes jusqu'aux bords de l'écran.</p>
+  <div class="row">
+    <figure><img src="images/121_plan_cimetiere_chemins.png" alt="Le plan aux chemins qui divergent, avec les ennemis"><figcaption><b>Avec les ennemis et le héros.</b> Les deux chemins passent derrière les pieds du Kobold et du Gobelin, sans les toucher. Le sentier principal garde son S et se perd au fond.</figcaption></figure>
+    <figure><img src="images/122_plan_cimetiere_chemins_gabarit.png" alt="Le même plan sous le gabarit"><figcaption><b>Sous le gabarit.</b> Les deux chemins partent de l'arrière de la zone des pieds ; les tombes s'en écartent.</figcaption></figure>
+  </div>
+</section>
+<section class="slide dense final" id="s96">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Les chemins partent du milieu, vers les coins</h2>
+  <p class="lead">Retouche du propriétaire : les deux chemins partent plus près du milieu de l'écran, derrière la Faucheuse, et filent en biais vers les coins du fond, à gauche et à droite, au lieu de longer l'arrière de l'arc.</p>
+  <div class="row">
+    <figure><img src="images/123_plan_cimetiere_chemins_coins.png" alt="Les chemins vers les coins, avec les ennemis"><figcaption><b>Avec les ennemis et le héros.</b> Le chemin de gauche passe derrière le Kobold, celui de droite derrière le Gobelin, tous deux loin de leurs pieds ; ils se perdent entre les tombes, près des arbres du cadre.</figcaption></figure>
+    <figure><img src="images/124_plan_cimetiere_chemins_coins_gabarit.png" alt="Le même plan sous le gabarit"><figcaption><b>Sous le gabarit.</b> Les chemins naissent au fond de la zone des pieds et suivent les lignes de fuite vers les coins.</figcaption></figure>
+  </div>
+</section>
+<section class="slide dense final" id="s97">
+  <span class="num">Treizième partie · Le plan du cimetière</span>
+  <h2>Quatre graines sur le plan aux chemins vers les coins</h2>
+  <p class="lead">Z-Image et elusarca à 0.8, le plan à 0.7 cette fois, pour qu'il tienne mieux les tailles ; le prompt demande des tombes « petites et basses », un sentier en S et deux chemins qui s'en écartent vers les coins du fond.</p>
+  <div class="row">
+    <figure><img src="images/125_cimetiere_chemins_planche.png" alt="Les quatre graines avec les ennemis"><figcaption><b>Les quatre graines.</b> Le S tient sur les quatre. Les deux chemins des coins ne tiennent bien que sur 564620 ; ailleurs ils s'effacent. Les tombes sont plus petites qu'au tour d'avant, mais toujours moins nombreuses que dans le plan.</figcaption></figure>
+    <div class="card"><h3>Graine par graine</h3><ul><li><b>856122</b> : le S passe sous la Faucheuse ; un seul chemin, à gauche, à peine tracé ; très peu de tombes.</li><li><b>613045</b> : le plus sombre ; une croix entre les jambes de la Faucheuse, des lettres sans sens peintes au sol près du Slime, une tache rose en bas à droite.</li><li><b>564620</b> : le S et les deux chemins des coins ; des croix de bois et des stèles autour des ennemis, aucune ne les recouvre. Une dalle couchée derrière les pieds du Gobelin.</li><li><b>322865</b> : le S large, pas de chemins ; peu de tombes.</li></ul></div>
+  </div>
+  <div class="row">
+    <figure><img src="images/126_cimetiere_chemins_s564620.png" alt="Graine 564620, en grand"><figcaption><b>564620, en grand.</b> La seule qui suit tout le plan. À retoucher : la dalle derrière le Gobelin, qui semble sous ses pieds.</figcaption></figure>
+    <div class="card"><h3>Recommandation : 564620</h3><p>C'est la seule graine qui a les trois chemins, et ses tombes restent autour des ennemis sans les toucher. Le cimetière y est plus clairsemé que le plan : si le propriétaire en veut davantage, un tour de plus sur la même graine à 0.75 peut en garder plus.</p></div>
+  </div>
+</section>
+<section class="slide dense final" id="s98">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>Le donjon, refait sur le gabarit</h2>
+  <p class="lead">Le donjon du 24/11 a le défaut des deux autres : son point de fuite est derrière le héros, au milieu de l'écran, et son sol s'arrête sous les pieds des ennemis du fond. Les trois plans qui suivent gardent son sujet (une cave sous terre, très sombre, de pierre et de bois, éclairée de quelques torches), mais la pièce est vue par la caméra du gabarit. C'est un intérieur : chaque pixel du sol, des murs, du plafond et du fond est trouvé en lançant son rayon depuis la caméra, et la pièce a la perspective exacte de l'arc. Le sol est dallé, nu et plat, sous toute la zone des pieds. Le noir vient des aplats (une luminosité moyenne de 34 à 36, comme le décor actuel du jeu).</p>
+  <div class="row">
+    <figure><img src="images/131_donjon_24_11.png" alt="Le donjon du 24/11"><figcaption><b>Le donjon du 24/11</b>, à refaire : le point de fuite au milieu de l'écran, le sol sous les pieds du héros seulement.</figcaption></figure>
+    <figure><img src="images/130_plan_donjon_salle_gabarit.png" alt="Le plan 1 sous le gabarit"><figcaption><b>Le plan 1 sous le gabarit.</b> La caméra est haute : le sol prend les deux tiers de l'écran, le mur du fond se tient derrière l'arc, le plafond sort presque de l'image.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s99">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>Trois plans, avec les ennemis et le héros</h2>
+  <div class="row">
+    <figure><img src="images/127_plan_donjon_salle.png" alt="Plan 1 : la salle voûtée"><figcaption><b>1. La salle voûtée.</b> Le sujet du 24/11 : une salle de pierre tenue par des cadres de bois. Au fond, derrière la Faucheuse, une arche ouverte sur un couloir noir, entre deux torches ; des tonneaux dans les coins.</figcaption></figure>
+    <figure><img src="images/128_plan_donjon_crypte.png" alt="Plan 2 : la crypte"><figcaption><b>2. La crypte.</b> Une arcade de cinq piliers ferme le fond ; derrière elle, un bas-côté plus sombre et une petite porte éclairée. Deux torches sur les piliers.</figcaption></figure>
+    <figure><img src="images/129_plan_donjon_galeries.png" alt="Plan 3 : les galeries"><figcaption><b>3. Le carrefour des galeries.</b> Une caverne de roche, au sol de terre. Trois galeries s'ouvrent au fond, et trois traces y mènent depuis le héros, comme les chemins du cimetière. Des rochers et des stalagmites sur les côtés.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 1. La salle voûtée</h3><p>C'est le donjon que le propriétaire a choisi le 24/11 : la cave aux cadres de bois, et l'arche du fond qu'il avait demandé d'ouvrir. Sous le gabarit, l'arche se place d'elle-même derrière l'ennemi du centre. La crypte est l'alternative : plus solennelle, mais plus nue. Les galeries changent de lieu (une caverne plutôt qu'une cave), et leurs parois de roche sont ce que la génération invente le plus librement. Script : <code>art_src/tools/decor_dungeon_combat.py --variante salle|crypte|galeries</code>.</p></div>
+</section>
+<section class="slide dense final" id="s100">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>Quatre graines sur le carrefour des galeries</h2>
+  <p class="lead">Le propriétaire a retenu le plan 3. La recette du cimetière : Z-Image et elusarca à 0.8, le plan à 0.7, 1280 × 720, réduit en 640 × 360 par moyenne. Le prompt décrit une caverne de roche très sombre, trois galeries au fond, la galerie du milieu éclairée d'une torche, trois traces au sol. Le noir tient : une luminosité moyenne de 30 à 32,5, pour 34 dans le décor actuel du jeu.</p>
+  <div class="row">
+    <figure><img src="images/132_donjon_galeries_planche.png" alt="Les quatre graines avec les ennemis"><figcaption><b>Les quatre graines, avec les ennemis.</b> Les trois galeries et les torches tiennent sur les quatre ; le sol reste libre sous tous les pieds. Seules les traces changent d'une graine à l'autre.</figcaption></figure>
+    <div class="card"><h3>Graine par graine</h3><ul><li><b>432106</b> : trois grandes galeries voûtées, les plus lisibles ; les traces se croisent en X sous le héros au lieu de partir de lui.</li><li><b>265670</b> : la roche la plus chaotique, des éboulis au fond ; les galeries se lisent mal.</li><li><b>923895</b> : une perche rouge plantée près du Gobelin, un objet inventé ; des rails au sol.</li><li><b>907181</b> : les trois galeries, la torche au-dessus de celle du milieu, et les trois traces qui partent du héros, comme dans le plan.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s101">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>Les deux meilleures, en grand</h2>
+  <div class="row">
+    <figure><img src="images/133_donjon_galeries_s432106.png" alt="Graine 432106"><figcaption><b>432106.</b> Les galeries les plus nettes, et des torches bien placées sur les parois. Mais les traces se croisent sous le héros, et le bas de l'écran est vide.</figcaption></figure>
+    <figure><img src="images/134_donjon_galeries_s907181.png" alt="Graine 907181"><figcaption><b>907181.</b> La plus fidèle au plan : les trois traces partent de sous le héros vers les trois galeries ; la galerie du milieu, éclairée, se tient derrière la Faucheuse.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Recommandation : 907181</h3><p>C'est la seule graine dont les traces partent du héros vers les trois galeries, comme dans le plan, et elle n'invente aucun objet. Sur les quatre, le sol de terre du bas de l'écran reste très uni : il est sous la main au repos, qui en cache une grande part.</p></div>
+</section>
+<section class="slide dense final" id="s102">
+  <span class="num">Quatorzième partie · Le plan du donjon</span>
+  <h2>La graine 923895, reprise</h2>
+  <p class="lead">Le propriétaire est reparti de la graine 923895. Ses défauts : une crosse rouge plantée près du Gobelin, deux poteaux et quelques piquets contre la roche, et des rails sur le sol, qui font lire une mine.</p>
+  <div class="row">
+    <figure><img src="images/135_donjon_reprise_prompt.png" alt="La même graine, le prompt changé"><figcaption><b>Essai 1, le prompt : écarté.</b> La même graine, avec « pas de perches, pas de poteaux, pas de rails » dans le prompt, à 0.7 puis à 0.65. À CFG 1, Z-Image lit ces mots comme une demande : il y a plus de poteaux qu'avant, et les rails restent.</figcaption></figure>
+    <figure><img src="images/136_donjon_retouche_avant_apres.png" alt="Avant et après la retouche"><figcaption><b>Essai 2, la retouche, sur la grille de 640 × 360.</b> Avant à gauche, après à droite : la crosse, les deux poteaux et les piquets sont recouverts par la roche voisine, copiée de côté, ses bords fondus. Deux traces sombres restent à gauche de la galerie du milieu, comme des arêtes de roche.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="images/137_donjon_s923895_retouche.png" alt="La graine retouchée, avec les ennemis"><figcaption><b>La graine retouchée, avec les ennemis.</b> Les trois galeries, les trois torches et le sol libre. Les rails sont gardés : ils sont plats, et lient la caverne à une mine.</figcaption></figure>
+    <div class="card"><h3>À trancher</h3><p>Les rails : à garder (la caverne devient le carrefour d'une vieille mine), ou à effacer de la même façon, ce qui est plus long, car ils traversent tout le sol. Aucun objet ne recouvre plus un ennemi.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s103">
+  <span class="num">Quinzième partie · Des emplacements posés sur l'image</span>
+  <h2>Le moteur suit l'image, au lieu que l'image suive le moteur</h2>
+  <p class="lead">Une idée du propriétaire : chaque décor porte ses propres emplacements d'ennemis, posés à la main, et le jeu y place les ennemis selon leur nombre. L'essai reprend la forêt générée librement (elusarca, graine 143523), celle où les ennemis flottaient sur l'arc fixe.</p>
+  <div class="row">
+    <figure><img src="images/103_foret_libre_elusarca_s143523.png" alt="L'arc fixe sur la forêt libre"><figcaption><b>Aujourd'hui, l'arc fixe.</b> Le jeu place les ennemis sans regarder l'image : le Kobold, la Faucheuse et le Gobelin se tiennent devant les troncs, au-dessus du sol.</figcaption></figure>
+    <figure><img src="images/141_emplacements_jeu_5.png" alt="Les mêmes ennemis sur des emplacements posés à la main"><figcaption><b>Des emplacements posés à la main, sur la même image.</b> Chaque ennemi a ses pieds sur la mousse ou sur le sentier : le Slime et le Squelette au premier plan, le Kobold et le Gobelin dans la clairière, la Faucheuse au fond du sentier. La barre de PV suit le sprite.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce que ça change pour les décors</h3><p>Le décor n'a plus besoin du plan qui force l'arc : il peut être généré librement, pour la qualité, et les places se posent ensuite là où le sol est vraiment. Le héros garde sa place fixe, la même sur chaque image.</p></div>
+</section>
+
+<section class="slide dense final" id="s104">
+  <span class="num">Quinzième partie · Des emplacements posés sur l'image</span>
+  <h2>Dans Aseprite : une box par place, et le calque de l'interface</h2>
+  <div class="row">
+    <figure><img src="images/140_emplacements_boxes_5.png" alt="Les boxes des cinq places et celle du héros"><figcaption><b>Ce que le propriétaire pose.</b> En bleu, une box par place, nommée <code>slot_5_1</code> à <code>slot_5_5</code> pour cinq ennemis ; le point au milieu du bas est l'ancre des pieds. En orange, la box du héros, posée par un outil, au même pixel sur chaque décor. En voile clair, le calque de référence de l'interface : la barre du haut, l'orbe et le sceau, les piles, la main au repos, les médaillons, la barre du héros. Il se masque une fois les places posées.</figcaption></figure>
+    <div class="card"><h3>Comment ça marche</h3><ul>
+      <li><b>Les box sont des <i>slices</i> d'Aseprite</b> : des rectangles nommés posés sur l'image, le plus proche des spawn boxes de Godot ou d'Unity. Flame n'a pas d'éditeur de scène, mais il n'en a pas besoin : un emplacement n'est qu'une coordonnée qu'il lit.</li>
+      <li><b>Un script exporte les slices en JSON</b>, à côté du décor, dans les pixels de la grille de 640 × 360 :
+<pre>{ "heros": [320, 313],
+  "places": {
+    "1": [[367, 199]],
+    "3": [[200, 245], [367, 199], [453, 240]],
+    "5": [[143, 267], [217, 233], [367, 199],
+          [443, 230], [510, 263]] } }</pre></li>
+      <li><b>Le jeu convertit ces points</b> avec la même mise à l'échelle que le fond, et dessine du plus lointain au plus proche : l'ennemi du devant cache celui du fond.</li>
+      <li><b>Un mode debug</b> peut dessiner les places par-dessus le fond en jeu, comme les gizmos de Godot.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s105">
+  <span class="num">Quinzième partie · Des emplacements posés sur l'image</span>
+  <h2>Chaque nombre d'ennemis a ses propres places</h2>
+  <figure><img src="images/142_emplacements_3_et_1.png" alt="Les places pour trois ennemis et pour un ennemi"><figcaption><b>En haut, trois ennemis ; en bas, un seul.</b> À gauche les box posées, à droite le combat. Les places de trois ennemis ne sont pas trois des cinq places : elles se resserrent sur la clairière. L'ennemi seul se tient au fond du sentier, face au héros.</figcaption></figure>
+  <div class="row">
+    <div class="card"><h3>Décidé avec le propriétaire</h3><ul><li><b>Les boss</b> ont leurs décors à eux, des arènes, avec leurs propres places.</li><li><b>Le héros</b> a une place fixe, la même partout, posée par un outil.</li><li><b>Les ennemis</b> sont placés à la main, décor par décor, pour chaque nombre d'ennemis.</li><li><b>L'interface ne bouge pas</b>, et les stats d'un ennemi sont collées à son sprite : le calque de référence suffit, sans vérification automatique.</li></ul></div>
+    <div class="card"><h3>Ce qui reste ouvert</h3><ul><li>La taille : les ennemis gardent ×1, comme aujourd'hui, ou une place porte une échelle pour la perspective.</li><li>Garder au-dessus de chaque box la place de la barre de PV, sous la barre du haut.</li><li>Le travail : une décision B pour le bestiaire, l'outil d'export des slices, puis le placement dans <code>layout_system.dart</code>, qui calcule aujourd'hui un arc fixe.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s106">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Un même tracé partout : le prompt seul ne le tient pas</h2>
+  <p class="lead">Avec des emplacements posés à la main, le décor n'a plus à tenir l'arc. Le propriétaire veut alors retravailler la chaîne, et donner à tous les décors un même tracé : un sentier en S qui part du bas, et à mi-hauteur un chemin de chaque côté, en S lui aussi, placé au hasard. Trois thèmes de forêt (les pins, l'automne, les champignons), quatre graines chacun, générés librement, sans plan.</p>
+  <div class="row">
+    <figure><img src="images/144_arenes_libre_zimage_pins.png" alt="Z-Image, les pins, quatre graines"><figcaption><b>Z-Image et elusarca, le prompt seul.</b> Les thèmes et la caméra haute tiennent, mais les deux chemins de côté ne sortent presque jamais : un seul sentier, ou une boucle qui se referme. Z-Image ne suit pas une disposition décrite en mots.</figcaption></figure>
+    <figure><img src="images/145_arenes_libre_sdxl_pins.png" alt="SDXL, les pins, les mêmes graines"><figcaption><b>SDXL, les mêmes prompts et graines.</b> Il lit la caméra haute comme une vue de dessus, peint de très gros pixels, perd la palette sombre et met des rivières à la place des sentiers. Le propriétaire écarte SDXL pour les décors.</figcaption></figure>
+  </div>
+  <div class="card"><h3>La recherche d'autres modèles</h3><p>Un agent a comparé FLUX, Qwen-Image, HiDream, SD 3.5, Chroma et les LoRA pixel art d'environnement, pour une carte de 8 Go : aucun n'est fait pour des décors de combat en pixel art. Le levier est d'imposer le tracé par une esquisse, avec le ControlNet de Z-Image en version 2602 (lite, 2 Go), installé le même jour.</p></div>
+</section>
+
+<section class="slide dense final" id="s107">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Une esquisse des chemins : le tracé tient, mais pas sans défaut</h2>
+  <p class="lead">Une esquisse des trois chemins, donnée au ControlNet de Z-Image : le prompt ne porte plus que le thème, l'esquisse impose le tracé. Trois tours, sur les trois thèmes et les quatre mêmes graines.</p>
+  <div class="row" style="grid-template-columns: 1fr 1fr 1fr">
+    <figure><img src="images/146_arenes_esquisse_traits.png" alt="Les quatre esquisses"><figcaption><b>Les esquisses</b>, une par graine : le même S, et deux branches au départ, à la hauteur et à la courbe tirés au hasard. Des traits blancs sur fond noir, lus en Scribble.</figcaption></figure>
+    <figure><img src="images/147_arenes_esquisse_bords_pins.png" alt="Les bords des chemins, à 0.8"><figcaption><b>Les bords des chemins, à 0.8.</b> Les trois chemins sont là sur les douze images ; mais Z-Image lit souvent les deux bords d'un chemin comme des rails, et les arbres reculent au fond.</figcaption></figure>
+    <figure><img src="images/148_arenes_esquisse_pleins08_automne.png" alt="Des chemins pleins, à 0.8"><figcaption><b>Des chemins pleins, à 0.8.</b> Les rails disparaissent presque et le tracé tient ; à 0.65, les décors étaient plus beaux, mais les branches disparaissaient.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Ce que décide le propriétaire</h3><p>Il abandonne les sentiers communs, et revient aux premiers plans proposés : <b>pas de sentier, une grande arène au milieu</b>, où tous les ennemis peuvent être placés, sur Z-Image et elusarca.</p></div>
+</section>
+
+<section class="slide dense final" id="s108">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Le plan d'arène, repeint pour chaque thème</h2>
+  <p class="lead">Le plan <code>arene</code> de la forêt est une grande clairière moussue, sans sentier, qui couvre tout le milieu et le bas de l'écran. Il est l'image de départ de Z-Image à 0.8, comme pour les décors installés.</p>
+  <div class="row" style="grid-template-columns: 1fr 1fr 1fr">
+    <figure><img src="images/150_arenes_plans_themes.png" alt="Les trois plans des thèmes"><figcaption><b>Les trois plans</b> que fait <code>decor_plan_theme.py</code> : le plan repeint dans la palette du thème, puis des taches couchées en perspective (mousse, feuilles, spores), fondues à moitié dans le sol. Les deux sont nécessaires ; une première texture, trop dense, faisait un camouflage où les ennemis se seraient perdus.</figcaption></figure>
+    <figure><img src="images/149_arenes_plan_unique_automne.png" alt="L'automne sur le plan des pins"><figcaption><b>L'automne, sur le plan des pins.</b> Les couleurs du plan l'emportent sur le prompt : la forêt sort verte, aux troncs bruns, sur un sol uni.</figcaption></figure>
+    <figure><img src="images/151_arenes_texture_automne.png" alt="L'automne sur son plan, au sol texturé"><figcaption><b>L'automne, sur son propre plan, au sol texturé.</b> Les chênes tordus, les buissons rouges, les feuilles au sol et le soleil bas : le thème est là, et le sol a de la matière.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s109">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Les trois forêts retenues</h2>
+  <div class="row">
+    <figure><img src="images/152_arenes_texture_champignons.png" alt="Les champignons, quatre graines"><figcaption><b>Les champignons, sur leur plan texturé.</b> De grands chapeaux roses et lilas, des arbres morts, des lueurs cyan. Le propriétaire retient la 439952, à retravailler.</figcaption></figure>
+    <figure><img src="images/153_arenes_champignons_variations.png" alt="La 439952 et ses quatre variations"><figcaption><b>La 439952 et quatre variations</b>, repeintes à 0.6 depuis elle. Le propriétaire retient la 512105 : le sol le plus texturé. Les variations changent le détail, pas la couleur, toujours d'un lilas délavé.</figcaption></figure>
+  </div>
+  <div class="card"><h3>Retenus : pins 793668, automne 793668, champignons 512105</h3><p>Rangés dans <code>art_src/decors/forest/arene/</code>, avec leurs plans et leur brief. Le propriétaire valide la méthode, inscrite dans le workflow des décors : le plan de la scène, le plan du thème au sol texturé, puis Z-Image et elusarca à 0.8, et la réduction en 640 × 360 par moyenne. La palette des champignons reste à reprendre.</p></div>
+</section>
+
+<section class="slide dense final" id="s110">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Le cimetière : de l'arène à la vraie scène</h2>
+  <div class="row">
+    <figure><img src="images/154_arene_cimetiere_cercle.png" alt="Le cimetière sur le plan arène"><figcaption><b>Le plan <code>arene</code> :</b> une terre battue sombre, cerclée de deux rangs de tombes. Le propriétaire aime l'ambiance de la 604248, mais tout se lit trop comme une arène : « il faut que le reste du fond soit une vraie scène ».</figcaption></figure>
+    <figure><img src="images/156_arene_cimetiere_scene.png" alt="Le cimetière sur le plan scène"><figcaption><b>Le plan <code>scene</code></b>, la 604248 et quatre graines neuves : de vrais cimetières, un mausolée, des arbres morts, la lune dégagée. Z-Image garde bien moins de tombes que le plan n'en pose. Le propriétaire retient la 604248.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><img src="images/155_arene_cimetiere_plan_scene.png" alt="Le plan scène et son sol texturé"><figcaption><b>Le plan <code>scene</code></b>, puis son sol texturé : le même sol partout, le milieu libre sans bord marqué, des tombes à toutes les profondeurs, plus serrées au fond, de grosses tombes aux coins.</figcaption></figure>
+    <div class="card"><h3>La règle qui en sort</h3><p>Un décor d'arène reste une scène : un sol cerclé d'objets se lit comme une arène. Le milieu se laisse libre sans en marquer le bord, et les objets se tiennent à toutes les profondeurs autour.</p></div>
+  </div>
+</section>
+
+<section class="slide dense final" id="s111">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Le donjon : une grande salle</h2>
+  <div class="row">
+    <figure><img src="images/157_arene_donjon_plans.png" alt="Le plan de la grande salle"><figcaption><b>Le plan <code>scene</code></b>, rendu rayon par rayon comme le donjon installé, puis son sol texturé (poussière, flaques, mousse) : des piliers et leurs torches contre les murs, une grande arche et deux portes au fond, des tonneaux, des caisses et des éboulis le long des murs. Une salle trop large sortait ses murs de l'écran au premier plan.</figcaption></figure>
+    <figure><img src="images/158_arene_donjon_scene.png" alt="Le donjon, quatre graines"><figcaption><b>Quatre graines</b>, d'une luminosité de 34 à 37 sur 255 (30 pour le donjon installé). Le propriétaire retient la 86789 : la plus ample, des arcades, une estrade devant la grande arche ; quelques petits éboulis au milieu du sol.</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide dense final" id="s112">
+  <span class="num">Seizième partie · Les décors d'arène</span>
+  <h2>Les cinq arènes, avec les ennemis</h2>
+  <figure><img src="images/143_cinq_arenes_ennemis.png" alt="Les cinq arènes avec les ennemis et le héros"><figcaption><b>Les trois forêts, le cimetière et le donjon</b>, avec les cinq ennemis de la grille fine et le Paladin. Les ennemis sont encore sur l'arc fixe : les emplacements posés à la main ne sont pas construits. Chacun a son sol sous les pieds, et rien ne passe devant un ennemi ni devant le héros.</figcaption></figure>
+  <div class="card"><h3>Ce qui reste à faire</h3><ul><li><b>Les emplacements</b> : la décision B, l'outil qui exporte les slices d'Aseprite, puis le placement dans le jeu (diapositives 103 à 105).</li><li><b>La palette des champignons</b>, d'un lilas délavé.</li><li><b>Poser les décors dans le jeu</b> : le travail d'une vague.</li></ul></div>
+</section>
+
+<nav id="nav">1 / 1</nav>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  const nav = document.getElementById("nav");
+  let current = 0;
+  const show = i => {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides[current].scrollIntoView({ behavior: "smooth" });
+  };
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        current = slides.indexOf(e.target);
+        nav.textContent = (current + 1) + " / " + slides.length;
+      }
+    });
+  }, { threshold: 0.5 });
+  slides.forEach(s => io.observe(s));
+  document.addEventListener("keydown", e => {
+    if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(current - 1); }
+  });
+</script>
+</body>
+</html>

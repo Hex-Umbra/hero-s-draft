@@ -1,12 +1,13 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../../../game/systems/intent_texts.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
+import '../../../models/data/model_extensions.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
-import 'intent_pips.dart';
 
 /// Une ligne d'une section de la fiche : « {émoji} {titre} », suivi des tours
 /// restants, et sa ligne d'aide dessous (spec P-05, §4.4).
@@ -31,7 +32,8 @@ class SheetEntry {
 class EnemySheetView {
   final String title;
   final String level;
-  final String hp;
+  final int currentPv;
+  final int maxPv;
   final String armor;
   final String might;
   final List<IntentPip> pips;
@@ -43,7 +45,8 @@ class EnemySheetView {
   const EnemySheetView({
     required this.title,
     required this.level,
-    required this.hp,
+    required this.currentPv,
+    required this.maxPv,
     required this.armor,
     required this.might,
     required this.pips,
@@ -67,21 +70,17 @@ class EnemySheetView {
     return EnemySheetView(
       title: enemy.data.getName(locale).toUpperCase(),
       level: l10n.levelLabel(stats.level),
-      hp: l10n.sheetHp(stats.currentPv, stats.maxPv),
+      currentPv: stats.currentPv,
+      maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
       might: l10n.sheetMight(stats.effectiveMight),
       pips: IntentPips.of(intent, skipped: skippingCharge != null, l10n: l10n),
-      intentName: intent == null ? '' : _intentName(intent, l10n),
+      intentName: intent == null ? '' : IntentKind.of(intent.lead).title(l10n),
       intentSentence: switch (intent) {
         null => l10n.sheetIntentWaiting,
         _ when skippingCharge != null => l10n.intentSkipped(
             charges[skippingCharge]?.brokenName(locale) ?? ''),
-        EnemyIntent(type: IntentType.attack, :final value) =>
-          l10n.sheetIntentAttack(value),
-        EnemyIntent(type: IntentType.defend, :final value) =>
-          l10n.sheetIntentDefend(value),
-        EnemyIntent(type: IntentType.buff, :final value) =>
-          l10n.sheetIntentBuff(value),
+        EnemyIntent(:final lead) => _sentence(lead, l10n),
       },
       bonuses: [
         for (final entry in readouts.left) SheetEntry.of(entry, l10n),
@@ -92,18 +91,19 @@ class EnemySheetView {
     );
   }
 
-  /// Le nom de l'intention, sans sa valeur : les paliers d'attaque suivent les
-  /// seuils 6, 12 et 20 de `IntentTypeExtension.getLabel`.
-  static String _intentName(EnemyIntent intent, AppLocalizations l10n) =>
-      switch (intent.type) {
-        IntentType.attack when intent.value >= 20 =>
-          l10n.intentNameDevastatingAttack,
-        IntentType.attack when intent.value >= 12 => l10n.intentNameHeavyAttack,
-        IntentType.attack when intent.value >= 6 => l10n.intentNameAttack,
-        IntentType.attack => l10n.intentNameQuickAttack,
-        IntentType.defend => l10n.intentNameDefend,
-        IntentType.buff => l10n.intentNameBuff,
-      };
+  /// La phrase de la fiche, sur le genre du premier effet (B13).
+  static String _sentence(EnemyEffect lead, AppLocalizations l10n) {
+    final value = lead.effect.value;
+    return switch (IntentKind.of(lead)) {
+      IntentKind.quickAttack ||
+      IntentKind.attack ||
+      IntentKind.heavyAttack ||
+      IntentKind.devastatingAttack =>
+        l10n.sheetIntentAttack(value),
+      IntentKind.defend => l10n.sheetIntentDefend(value),
+      IntentKind.buff => l10n.sheetIntentBuff(value),
+    };
+  }
 }
 
 /// L'endroit où la fiche se pose à côté de la carte agrandie (spec P-05, §4.6).

@@ -139,6 +139,8 @@ void main() {
     Map<String, dynamic> heroJson() => {
           'id': 'berserker',
           'classCard': 'assets/data/classes/berserker/berserker.png',
+          'combatSprite': 'assets/data/classes/berserker/combat.png',
+          'combatShadow': 'assets/data/classes/berserker/combat_shadow.png',
           'maxHp': 80,
           'maxMana': 3,
           'mightTargets': ['attack'],

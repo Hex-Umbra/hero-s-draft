@@ -27,16 +27,16 @@ La demande du propriétaire : **$ARGUMENTS**
 | Étape du workflow | Ce que tu fais seul | Ce que tu montres | Porte |
 |:---|:---|:---|:---|
 | 1. Brief | Tu écris `<nom>_brief.md` au fil des réponses | Le résumé de la créature après chaque bloc | **Une par bloc**, puis la validation du brief complet |
-| 2. Guide | Tu écris `creature_<nom>_pose.py` et traces les guides | La pose et l'équipement superposés | **L'accord sur le guide** |
+| 2. Guide, si la pose ne sort pas en génération libre | Tu écris `creature_<nom>_pose.py` et traces les guides | La pose et l'équipement superposés | **L'accord sur le guide** |
 | 3. Design | Tu lances le tour annoncé, tu regardes chaque image, tu remplis le journal | La planche du tour, avec ce que tu y vois | **Le choix du propriétaire, à chaque tour** |
 | 4. Anatomie | Tu comptes membres, mains et armes ; tu corriges sur une copie | Ton compte ; l'avant et l'après de chaque correction | **L'accord sur la figure corrigée**, s'il y a eu correction. Sinon tu continues |
-| 5. Détourage | Tu détoures, tu contrôles `_detouree.png` toi-même, tu recommences si besoin | Rien, sauf un défaut que tu ne sais pas corriger | — |
-| 6. Calques | Tu cherches les mots sur leur planche, tu écris `<nom>_calques.json`, tu contrôles la planche des calques | La planche des calques | **L'accord sur les calques**, et sur celui qui recevra le liseré |
-| 7. Contrôle en situation | Tu fais la planche de contrôle | La planche, et les trois questions du workflow | **La validation du design** |
-| 8. Liseré | Tu poses le liseré sur le sprite et sur l'aperçu | La planche avec le liseré | — |
+| 5. Masque | Tu demandes le masque BiRefNet, tu le contrôles posé sur la figure, tu effaces de la figure les restes d'ombre peinte | Rien, sauf un défaut que tu ne sais pas corriger | — |
+| 6. Grille fine | Tu mets la figure sur la grille ×1 à la hauteur du brief, et tu regardes le sprite agrandi | Rien : le contrôle de l'étape 7 le montre | — |
+| 7. Contrôle dans l'arc | Tu fais les écrans des trois décors et la planche des gros plans, avec les voisines et le héros | Les planches, et les trois questions du workflow | **La validation du design et de la taille** |
+| 8. Calques, en option | Seulement si le propriétaire veut la source éditable : tu cherches les mots, tu écris `<nom>_calques.json` | La planche des calques | **L'accord sur les calques** |
 | 9. Retouche | Rien : elle est au propriétaire | La liste de ce qui reste à reprendre à la main | — |
 
-**Si le design n'est pas validé à l'étape 7,** tu reviens à l'étape que le propriétaire désigne. Trop grande devant son fond : c'est la réduction du workflow, pas une régénération.
+**Si le design n'est pas validé à l'étape 7,** tu reviens à l'étape que le propriétaire désigne. Trop grande ou trop petite : tu rejoues l'étape 6 avec une autre hauteur, puis l'étape 7, sans régénérer. Les sprites livrés avant le 27/11/2026 sortent de l'ancienne chaîne, décrite en fin de workflow : on ne la rejoue pas.
 
 ## 3. Règles de conduite
 
@@ -47,8 +47,8 @@ La demande du propriétaire : **$ARGUMENTS**
 - **Une question qui ne s'applique pas se dit au propriétaire.** Un loup n'a ni arme ni bouclier : tu le dis au bloc 3, et tu demandes ce qui en tient lieu (griffes, cornes, rien).
 
 **La génération**
-- **Aucune génération avant le brief validé.** Pour une créature humanoïde, aucune avant l'accord sur le guide.
-- **ComfyUI ne sert qu'à partir de l'étape 3,** puis pour les masques des étapes 5 et 6. Avant ta première commande `comfy_*` ou `creature_mots_layers.py` : `curl -s -m 5 http://127.0.0.1:8188/system_stats`. S'il ne répond pas, tu demandes au propriétaire de lancer Comfy Desktop. Tu ne le lances pas toi-même.
+- **Aucune génération avant le brief validé.** Le premier tour est l'étalonnage du workflow, en génération libre, humanoïde compris. Le guide ne se trace que si la pose voulue ne sort pas ; une fois tracé, aucune génération sous guide avant l'accord du propriétaire sur ce guide.
+- **ComfyUI ne sert qu'à partir de l'étape 3,** puis pour les masques des étapes 5 et 8. Avant ta première commande `comfy_*` ou `creature_mots_layers.py` : `curl -s -m 5 http://127.0.0.1:8188/system_stats`. S'il ne répond pas, tu demandes au propriétaire de lancer Comfy Desktop. Tu ne le lances pas toi-même.
 - **Tu annonces le nombre d'images avant chaque tour,** et tu ne changes qu'une chose à la fois.
 - **Tu regardes chaque planche avant de la montrer** (outil Read), et tu dis ce que tu y vois : les défauts d'anatomie, le fond, l'équipement. Puis tu donnes le chemin de la planche en lien, et tu attends.
 - **Après chaque tour, le journal du brief :** `python comfy_meta.py lire <image>` donne le prompt, les exclusions, la graine et les forces.
@@ -57,7 +57,7 @@ La demande du propriétaire : **$ARGUMENTS**
 **Ce que tu ne décides pas**
 - Le design, la graine retenue, la taille dans le cadre, la validation : au propriétaire.
 - **Un réglage ou un vocabulaire que le workflow marque « à trouver » ou « provisoire » :** tu proposes, le propriétaire tranche, puis tu l'écris dans le workflow, à sa place.
-- **Quand le workflow se tait,** tu ne devines pas : tu poses la question, puis tu écris la réponse dans `workflow_creature.md`. C'est ainsi qu'il s'améliore. Il se tait encore sur plusieurs points d'une créature non humanoïde : l'orientation par défaut, la taille dans un cadre en hauteur, l'ordre de ses calques, la variation et la réduction sans guides.
+- **Quand le workflow se tait,** tu ne devines pas : tu poses la question, puis tu écris la réponse dans `workflow_creature.md`. C'est ainsi qu'il s'améliore. Il se tait encore sur plusieurs points d'une créature non humanoïde : l'orientation par défaut, la taille dans un cadre en hauteur, l'ordre de ses calques.
 
 **Les outils**
 - **Toutes les commandes se lancent depuis `art_src/tools/`.** Les fichiers de travail vont dans `.work/`, sous le préfixe `.work/<nom>`.
@@ -76,7 +76,7 @@ Une autre session doit pouvoir reprendre la créature sans te lire. **À chaque 
 
 ## 5. La livraison
 
-La créature est livrée à la fin de l'étape 8. Ton dernier message donne :
+La créature est livrée à la fin de l'étape 7, quand le propriétaire a validé son design et sa taille, ou de l'étape 8 s'il veut ses calques. Ton dernier message donne :
 - les fichiers du dossier `art_src/sprites/<famille>/tier_<n>/`, selon le tableau du workflow, et le script de pose s'il y en a un ;
 - ce qui reste à retoucher à la main dans Aseprite, calque par calque ;
 - ce que cette créature a appris, et que tu as écrit dans le workflow ;

@@ -11,12 +11,12 @@ import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'enemy_phase_helper.dart';
+import 'intent_fixtures.dart';
 
 /// Les cartes des trois lots de la tranche 3 (Sanctifie, Carnage, Marque),
 /// jouees telles que le registre les livre.
@@ -237,7 +237,7 @@ void main() {
       combat.state = combat.currentState.copyWith(
         enemies: [
           combat.currentState.enemies.single.copyWith(
-            currentIntent: EnemyIntent(type: IntentType.attack, value: 8),
+            currentIntent: attackIntent(8),
           ),
         ],
       );

@@ -50,7 +50,7 @@ void main() {
     expect(kindOf(hero, const ['themeColor'], '#FF00FF'), FieldKind.color);
     // `rarity` est une chaine, mais une enumeration d'abord.
     expect(kindOf(card, const ['rarity'], 'common'), FieldKind.enumChoice);
-    expect(kindOf(enemy, const ['intents', 0, 'type'], 'attack'),
+    expect(kindOf(enemy, const ['intents', 0, 'effects', 0, 'type'], 'damage'),
         FieldKind.enumChoice);
     expect(kindOf(forge, const ['eligibleCardTypes'], ['attack']),
         FieldKind.enumMulti);

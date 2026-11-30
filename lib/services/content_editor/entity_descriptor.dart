@@ -123,7 +123,7 @@ class EntityDescriptor {
   final Set<String> forbiddenKeys;
 
   /// Motif -> valeurs admises, lues sur l'enumeration Dart reelle. Un motif
-  /// imbrique (`intents[].type`) vise chaque element.
+  /// imbrique (`intents[].effects[].type`) vise chaque element.
   final Map<String, List<String>> enumKeys;
 
   /// Comme [enumKeys], pour une cle portant une **liste** de valeurs.
@@ -624,6 +624,11 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     folderFile: 'class.json',
     assetKeys: const {
       'classCard': AssetSlot.image('{id}.png'),
+      // Le sprite de combat et son ombre : deux emplacements obligatoires, aux
+      // noms constants. Une classe d'id `combat` ferait de `combat.png` sa
+      // carte aussi : le modele la refuse (A30).
+      'combatSprite': AssetSlot.image('combat.png'),
+      'combatShadow': AssetSlot.image('combat_shadow.png'),
       // Optionnelle : les trois classes livrees n'ont pas d'icone dessinee, et
       // `ClassIdentity.imageOf` retombe alors sur `classCard`.
       'iconPath': AssetSlot.image('icon.png', isRequired: false),
@@ -643,9 +648,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     hexColorKeys: const {'themeColor'},
     bilingualBases: const ['name', 'description'],
     construct: HeroData.fromJson,
-    // Ni `classCard` ni `skills` ne figurent au gabarit : l'ecrivain calcule
-    // le premier, et `_registerSignature` remplit le second a chaque
-    // signature ecrite. `themeColor` y figure au magenta : une classe dont la
+    // Ni `classCard`, `combatSprite`, `combatShadow` ni `skills` ne figurent au
+    // gabarit : l'ecrivain calcule les trois premiers, et `_registerSignature`
+    // remplit le dernier a chaque signature ecrite. `themeColor` y figure au magenta : une classe dont la
     // couleur n'a pas ete choisie doit se voir.
     //
     // `statRules` y figure **vide**, et non garni : une regle toute faite
@@ -670,15 +675,25 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     label: 'Ennemi',
     directory: 'enemies',
     folderFile: 'enemy.json',
-    requiredKeys: const {'maxHp', 'baseDamage'},
+    requiredKeys: const {'maxHp', 'baseDamage', 'intents'},
     // Un ennemi n'a **pas** de description : seulement un nom.
     bilingualBases: const ['name'],
     construct: EnemyData.fromJson,
     assetKeys: const {
       'spritePath': AssetSlot.image('sprite.png'),
+      'shadowPath': AssetSlot.image('sprite_shadow.png'),
       'sfx': AssetSlot.sound(),
     },
-    enumKeys: {'intents[].type': _names(IntentType.values)},
+    // Ce qu'un ennemi porte : la table du modele, lue une fois (A14).
+    enumKeys: {
+      'intents[].effects[].type': [
+        ...{for (final row in EnemyEffect.castable) row.type},
+      ],
+      'intents[].effects[].target': _names(EnemyEffectTarget.values),
+      'intents[].effects[].statusId': [
+        ...{for (final row in EnemyEffect.castable) ...?row.statusIds},
+      ],
+    },
     template: '''
 {
   "maxHp": 30,
@@ -688,7 +703,7 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
   "critChance": 0,
   "gold": 10,
   "intents": [
-    { "type": "attack", "value": 5 }
+    { "effects": [ { "type": "damage", "value": 5, "target": "hero" } ] }
   ]
 }''',
   ),

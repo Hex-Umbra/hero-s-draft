@@ -65,7 +65,7 @@ Les questions P ont leur réponse dans les prérequis. Le reste est de classe T.
 
 ## Ne pas absorber
 
-La refonte de la difficulté (vague 7) ; les tiers 4 et 5 (vagues 8 et 9) ; aucune reprise des cadres ni des fonds (vague 2) ; le tier boss et les boss (`0.7.0`) ; P-14, P-19, P-44 lot 2 ; aucun ennemi hors de la table ; aucun équilibrage des ennemis des vagues précédentes ; ni la refonte de la difficulté (B64).
+La refonte de la difficulté (vague 7) ; les tiers 4 et 5 (vagues 8 et 9) ; aucune reprise de la mise en scène (vague 3) ; le tier boss et les boss (`0.7.0`) ; P-14, P-19, P-44 lot 2 ; aucun ennemi hors de la table ; aucun équilibrage des ennemis des vagues précédentes ; ni la refonte de la difficulté (B64).
 
 ## Tâche à risque
 

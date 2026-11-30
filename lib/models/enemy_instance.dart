@@ -30,24 +30,30 @@ class EnemyInstance {
 
   bool get skipsAction => skippingCharge != null;
 
+  /// La valeur jouée et affichée de [effect] (spec P-05 vague 3, §5.1) : sur
+  /// un `damage`, l'échelle d'apparition et la Puissance de combat ; tout
+  /// autre effet tel qu'écrit (A7). La riposte s'en servira hors des
+  /// intentions.
+  EnemyEffect effectiveEffect(EnemyEffect effect) {
+    if (effect.effect.type != 'damage') return effect;
+    final double spawnMultiplier = data.baseDamage > 0
+        ? stats.might / data.baseDamage
+        : 1.0;
+    final int scaledValue = (effect.effect.value * spawnMultiplier).round();
+    final int inBattleBonus = stats.effectiveMight - stats.might;
+    final int finalValue = (stats.effectiveMight > (scaledValue + inBattleBonus))
+        ? stats.effectiveMight
+        : (scaledValue + inBattleBonus);
+    return effect.withValue(finalValue);
+  }
+
+  /// L'intention courante, chaque effet à sa valeur effective.
   EnemyIntent? get effectiveIntent {
     final intent = currentIntent;
     if (intent == null) return null;
-    if (intent.type == IntentType.attack) {
-      final double spawnMultiplier = data.baseDamage > 0
-          ? stats.might / data.baseDamage
-          : 1.0;
-      final int scaledValue = (intent.value * spawnMultiplier).round();
-      final int inBattleBonus = stats.effectiveMight - stats.might;
-      final int finalValue = (stats.effectiveMight > (scaledValue + inBattleBonus))
-          ? stats.effectiveMight
-          : (scaledValue + inBattleBonus);
-      return EnemyIntent(
-        type: intent.type,
-        value: finalValue,
-      );
-    }
-    return intent;
+    return EnemyIntent([
+      for (final effect in intent.effects) effectiveEffect(effect),
+    ]);
   }
 
   EnemyInstance({
@@ -100,10 +106,11 @@ class EnemyInstance {
       'maxHp': data.maxHp,
       'baseDamage': data.baseDamage,
       'spritePath': data.spritePath,
+      'shadowPath': data.shadowPath,
       'tier': data.tier,
       'critChance': data.critChance,
       'gold': data.gold,
-      'intents': data.intents?.map((i) => i.toJson()).toList(),
+      'intents': data.intents.map((i) => i.toJson()).toList(),
     },
     'stats': stats.toJson(),
     'currentIntent': currentIntent?.toJson(),

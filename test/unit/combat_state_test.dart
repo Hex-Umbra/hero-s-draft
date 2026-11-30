@@ -2,6 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/entity_stats.dart';
 
 /// La table de recharge des signatures (spec P-43 E4, §4.2).
 void main() {
@@ -30,6 +34,29 @@ void main() {
     expect(state.copyWith(turnCount: 2).signaturesReadyOn, {'smite': 3});
     expect(state.copyWith(signaturesReadyOn: const {}).signaturesReadyOn,
         isEmpty);
+  });
+
+  test('l aller-retour d EnemyInstance garde shadowPath', () {
+    final instance = EnemyInstance(
+      data: EnemyData(
+        id: 'orc',
+        maxHp: 50,
+        baseDamage: 8,
+        spritePath: 'assets/data/enemies/orc/sprite.png',
+        shadowPath: 'assets/data/enemies/orc/sprite_shadow.png',
+        intents: [
+          EnemyIntent.fromJson({
+            'effects': [
+              {'type': 'damage', 'value': 8, 'target': 'hero'},
+            ],
+          }),
+        ],
+      ),
+      stats: EntityStats(maxPv: 50, currentPv: 50, armure: 0, might: 0),
+    );
+
+    expect(EnemyInstance.fromJson(instance.toJson()).data.shadowPath,
+        'assets/data/enemies/orc/sprite_shadow.png');
   });
 
   test('toJson n ecrit aucune cle de signature', () {

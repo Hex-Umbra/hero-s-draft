@@ -1,0 +1,177 @@
+import 'package:flame/components.dart';
+import 'package:flutter/material.dart';
+import '../../game_constants.dart';
+import '../../systems/health_trail.dart';
+import '../../systems/ornament_layout.dart';
+import '../widgets/flame_shield_icon.dart';
+import '../widgets/linear_progress_bar.dart';
+
+/// La barre de PV d'une entité de combat (spec P-05 vague 3 bis, A12), en
+/// pixels de cadre, à [markPixelScale] px réf par pixel. Celle d'un ennemi
+/// garde son dégradé rouge, « PV/PV max » et l'armure à côté (B12) ; celle du
+/// héros, le dégradé vert et la baisse animée de la barre d'aujourd'hui,
+/// « 52 / 70 PV », sans armure à côté : l'armure est dans sa paire. Elle ne
+/// décide rien et ne reçoit aucun appui : la zone de son entité le prend.
+class CombatHealthBar extends PositionComponent {
+  CombatHealthBar.enemy()
+      : this._(
+          hero: false,
+          width: enemyBarSize.width / markPixelScale,
+          height: GameConstants.enemyHealthBarHeight,
+        );
+
+  CombatHealthBar.hero()
+      : this._(
+          hero: true,
+          width: heroBarSize.width / markPixelScale,
+          height: heroBarSize.height / markPixelScale,
+        );
+
+  CombatHealthBar._({
+    required bool hero,
+    required double width,
+    required double height,
+  })  : _hero = hero,
+        super(
+          size: Vector2(width, height),
+          scale: Vector2.all(markPixelScale),
+          priority: 1,
+        ) {
+    final centerY = height / 2;
+    _bar = LinearProgressBarComponent(
+      size: Vector2(width, height),
+      percentage: 1.0,
+      borderRadius: GameConstants.enemyHealthBarRadius,
+      fillColors: hero ? _heroFill : LinearProgressBarComponent.enemyFill,
+      trailColors: hero ? _heroTrail : const [],
+    );
+    _hpText = TextComponent(
+      anchor: Anchor.centerLeft,
+      position: Vector2(0, centerY),
+      textRenderer: _renderer(
+        Colors.white,
+        hero ? _heroFontSize : GameConstants.enemyHealthBarFontSize,
+      ),
+    );
+    _armorText = TextComponent(
+      anchor: Anchor.centerLeft,
+      position: Vector2(
+        GameConstants.enemyHealthBarShieldSize +
+            GameConstants.enemyHealthBarArmorGap,
+        centerY,
+      ),
+      textRenderer: _renderer(
+        const Color(0xFF00E5FF),
+        GameConstants.enemyHealthBarFontSize,
+      ),
+    );
+    _armorGroup = PositionComponent(
+      children: [
+        FlameShieldIcon(
+          position: Vector2(0, centerY),
+          size: Vector2.all(GameConstants.enemyHealthBarShieldSize),
+          color: const Color(0xFF2196F3),
+          anchor: Anchor.centerLeft,
+        ),
+        _armorText,
+      ],
+    );
+  }
+
+  /// Le vert de la barre du héros et sa traîne, ceux de l'ancienne barre du
+  /// héros.
+  static const List<Color> _heroFill = [
+    Color(0xFF1E824C),
+    Color(0xFF27AE60),
+    Color(0xFF58D68D),
+  ];
+  static const List<Color> _heroTrail = [
+    Color(0xFFC0392B),
+    Color(0xFFE74C3C),
+    Color(0xFFE67E22),
+  ];
+
+  /// 15 px réf (`maquette_interfaces.py:412`), en pixels de cadre.
+  static const double _heroFontSize = 7.5;
+
+  final bool _hero;
+  late final LinearProgressBarComponent _bar;
+  late final TextComponent _hpText;
+  late final PositionComponent _armorGroup;
+  late final TextComponent _armorText;
+  HealthTrail? _trail;
+  int _maxPv = 0;
+  bool _hasArmor = false;
+
+  static TextPaint _renderer(Color color, double fontSize) => TextPaint(
+        style: TextStyle(
+          color: color,
+          fontSize: fontSize,
+          fontWeight: FontWeight.bold,
+          shadows: const [
+            Shadow(color: Colors.black, blurRadius: 2.0, offset: Offset(1, 1)),
+          ],
+        ),
+      );
+
+  @override
+  Future<void> onLoad() async {
+    addAll([_bar, _hpText, if (!_hero) _armorGroup]);
+    _layout();
+  }
+
+  /// [veil] est la part que couvre l'armure, déjà calculée (`ArmorVeil` pour
+  /// un ennemi, armure / PV max pour le héros) ; [text] est le texte écrit.
+  void setValues({
+    required int currentPv,
+    required int maxPv,
+    required int armor,
+    required double veil,
+    required String text,
+  }) {
+    _maxPv = maxPv;
+    if (_hero) {
+      final trail = _trail ??= HealthTrail(currentPv.toDouble());
+      trail.setTarget(currentPv.toDouble());
+      _showTrail();
+    } else {
+      _bar.percentage = maxPv > 0 ? currentPv / maxPv : 0.0;
+    }
+    _bar.armorPercentage = veil;
+    _hpText.text = text;
+    _armorText.text = '$armor';
+    _hasArmor = !_hero && armor > 0;
+    _layout();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    final trail = _trail;
+    if (trail == null) return;
+    trail.advance(dt);
+    _showTrail();
+  }
+
+  void _showTrail() {
+    final trail = _trail!;
+    _bar.percentage = _maxPv > 0 ? trail.fill / _maxPv : 0.0;
+    _bar.trailPercentage = _maxPv > 0 ? trail.trail / _maxPv : 0.0;
+  }
+
+  /// Centre le groupe « PV, bouclier, armure » ; sans armure, ou pour le
+  /// héros, le texte des PV seul.
+  void _layout() {
+    _armorGroup.scale = _hasArmor ? Vector2.all(1) : Vector2.zero();
+    final armorWidth = GameConstants.enemyHealthBarShieldSize +
+        GameConstants.enemyHealthBarArmorGap +
+        _armorText.size.x;
+    final total = _hasArmor
+        ? _hpText.size.x + GameConstants.enemyHealthBarShieldGap + armorWidth
+        : _hpText.size.x;
+    final start = (size.x - total) / 2;
+    _hpText.position.x = start;
+    _armorGroup.position.x =
+        start + _hpText.size.x + GameConstants.enemyHealthBarShieldGap;
+  }
+}

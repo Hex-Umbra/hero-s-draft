@@ -12,6 +12,8 @@ import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 
+import 'intent_fixtures.dart';
+
 /// Ce que la fiche d'un ennemi écrit, et où son cadre se pose (spec P-05,
 /// §4.4 et §4.6).
 void main() {
@@ -71,19 +73,17 @@ void main() {
         currentIntent: intent,
       );
 
-  EnemyIntent attack(int value) =>
-      EnemyIntent(type: IntentType.attack, value: value);
-
   EnemySheetView sheet(EnemyInstance e, AppLocalizations l10n) =>
       EnemySheetView.of(e,
           charges: charges, l10n: l10n, locale: l10n.localeName);
 
   test('la fiche d un ennemi, en francais', () {
-    final view = sheet(enemy(intent: attack(2)), fr);
+    final view = sheet(enemy(intent: attackIntent(2)), fr);
 
     expect(view.title, 'GOBELIN');
     expect(view.level, 'Niv. 1');
-    expect(view.hp, 'PV 9/14');
+    expect(view.currentPv, 9);
+    expect(view.maxPv, 14);
     expect(view.armor, 'Armure 4');
     expect(view.might, 'Puissance 4');
     expect(view.intentName, 'Attaque Rapide');
@@ -94,11 +94,12 @@ void main() {
   });
 
   test('la fiche d un ennemi, en anglais', () {
-    final view = sheet(enemy(intent: attack(2)), en);
+    final view = sheet(enemy(intent: attackIntent(2)), en);
 
     expect(view.title, 'GOBLIN');
     expect(view.level, 'Lvl. 1');
-    expect(view.hp, 'HP 9/14');
+    expect(view.currentPv, 9);
+    expect(view.maxPv, 14);
     expect(view.armor, 'Armor 4');
     expect(view.might, 'Might 4');
     expect(view.intentName, 'Quick Attack');
@@ -109,7 +110,7 @@ void main() {
   test('un ennemi gele dit qu il ne fait rien', () {
     final frozen = charges['freeze']!;
     final view = sheet(
-      enemy(intent: attack(2), tracks: {
+      enemy(intent: attackIntent(2), tracks: {
         'freeze': ChargeTrack(
           threshold: 3,
           ruptures: 1,
@@ -155,7 +156,7 @@ void main() {
     final weak = EnemyInstance(
       data: rat,
       stats: EntityStats(maxPv: 14, currentPv: 14, armure: 0, might: 1),
-      currentIntent: attack(1),
+      currentIntent: attackIntent(1),
     );
 
     expect(sheet(weak, fr).intentSentence, 'Attaquera le héros pour 1 dégât.');

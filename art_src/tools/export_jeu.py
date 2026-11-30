@@ -1,10 +1,14 @@
 """Exporte un .aseprite vers le PNG que le jeu charge : les calques visibles, aplatis.
 
-python export_jeu.py <source.aseprite> <cible.png> [--taille LxH]
+python export_jeu.py <source.aseprite> <cible.png> [--calques NOM [NOM ...]] [--rogner] [--taille LxH]
 
-L'outil affiche les calques exportes et ceux qu'il laisse, masques, puis refuse une image dont la
+--calques n'exporte que les calques nommes, masques ou non (un nom absent du fichier refuse
+l'export) ; --rogner coupe l'image a son contenu, avant le controle de --taille.
+
+L'outil affiche les calques exportes et ceux qu'il laisse, puis refuse une image dont la
 taille n'est pas --taille : dans ce cas rien n'est ecrit sous la cible. Il ne convertit aucune
-couleur (les cadres et les fonds restent en Apollo exact, le decor en couleurs peintes).
+couleur (les cadres et les fonds restent en Apollo exact, le decor en couleurs peintes) : le PNG
+reste indexe, comme Aseprite l'ecrit, et le jeu le decode en RGBA.
 """
 import argparse
 import os
@@ -39,21 +43,36 @@ def main():
     parser.add_argument("source")
     parser.add_argument("cible")
     parser.add_argument("--taille", type=_parse_size, help="la taille attendue, LxH")
+    parser.add_argument("--calques", nargs="+", metavar="NOM", help="les seuls calques exportes")
+    parser.add_argument("--rogner", action="store_true", help="rogner l'image a son contenu")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
     exe = aseprite_io.aseprite_exe()
-    exported = _layers(exe, args.source, False)
-    left = [name for name in _layers(exe, args.source, True) if name not in exported]
+    every = _layers(exe, args.source, True)
+    if args.calques:
+        for name in args.calques:
+            if name not in every:
+                print(f"calque inconnu : {name}")
+                return 1
+        exported = [name for name in every if name in args.calques]
+    else:
+        exported = _layers(exe, args.source, False)
+    left = [name for name in every if name not in exported]
     print("exportés :")
     for name in exported:
         print(f"  {name}")
-    print("laissés, masqués :")
+    print("laissés :" if args.calques else "laissés, masqués :")
     for name in left or ["aucun"]:
         print(f"  {name}")
 
     staged = aseprite_io.work("export_jeu", os.path.basename(args.cible))
-    subprocess.run([exe, "-b", args.source, "--save-as", staged], check=True)
+    cmd = [exe, "-b", args.source]
+    for name in args.calques or []:
+        cmd += ["--layer", name]
+    if args.rogner:
+        cmd.append("--trim")
+    subprocess.run(cmd + ["--save-as", staged], check=True)
     size = _png_size(staged)
     if args.taille and size != args.taille:
         print(f"taille refusée : {size[0]}x{size[1]} au lieu de {args.taille[0]}x{args.taille[1]}")

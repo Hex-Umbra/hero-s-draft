@@ -1,4 +1,33 @@
-### 5.12. Barre de Signatures — le `RenderBox` de la Bande et le Calque `OverlayPortal`
+### 5.12. Signatures en Combat — les Médaillons Flame et leur Détail (la Barre, sur `main`)
+
+> [!IMPORTANT]
+> **Sur la branche `feat/v0.6.3-langage-des-intentions`, la barre a disparu** — mise en scène, vague 3 bis
+> du bestiaire, livrée en attente du test, de la PR, de la fusion et du tag du propriétaire
+> ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) ; B120). `signature_bar.dart`,
+> sa bande (`signatureBandPlacement`, `_RenderSignatureBand`), son calque `OverlayPortal` et
+> `test/widget/signature_bar_test.dart` sont supprimés ; **§5.12.1 à §5.12.3 décrivent `main`** jusqu'à la
+> fusion. Ce qui les remplace :
+>
+> - **`SignatureMedallion`** (`lib/game/components/signature_medallion.dart`), un composant Flame par
+>   signature, posé par `HerosDraftGame.refreshMedallions` aux places de `HeroOrnamentLayout` — de part et
+>   d'autre du héros **au repos**, la première à gauche, au-delà de deux en alternant, empilées de 100 px réf.
+>   Un disque de rayon 40 px réf : l'icône du premier effet (lue par `effectVisuals`, que `GameScreen` clôt
+>   sur sa table d'icônes), le coût, le nom dessous ; les cinq états de `signatureTileStateOf`, déménagé dans
+>   `lib/game/systems/signature_state.dart`, rendus comme la tuile d'hier (inactif estompé, recharge voilée et
+>   son compte, coût rouge sans mana, armé au liseré pulsant, l'invite « Choisissez une cible »). La main
+>   remontée le couvre ; sous une fiche, il passe au-dessus du voile (185).
+> - **Le toucher** : au relâché hors appui long, `HerosDraftGame.tapSignature` relit l'état — rien si inactif
+>   ou en recharge, la secousse sans mana — puis `onSignatureTap`, et `GameScreen` joue ou arme la signature
+>   comme avant. **Le détail** : au survol de la souris (le médaillon n'a pas de survol propre, l'arbitre du
+>   jeu le désigne sous aucune carte, D25) ou à l'appui long au doigt, `onSignatureDetail` porte la signature,
+>   le disque et le côté ; `SignatureDetail` (`lib/ui/widgets/hud/signature_detail.dart`), la tuile déployée
+>   d'hier — en-tête, liste des effets, puces d'évolution, recharge —, se pose à côté, vers l'extérieur, sous
+>   `IgnorePointer`. Ses valeurs restent celles de `DisplayedEffectValue.signatureLines` (§5.12.3).
+> - La fiche du héros écrit chaque signature, « nom · coût Mana » et « prête » ou « dans N tours », le coût
+>   évolué compris (S11).
+
+*Ce qui suit décrit la barre telle qu'elle vit sur `main`.*
+
 
 `lib/ui/widgets/hud/signature_bar.dart` — la colonne des signatures au milieu gauche de l'écran de
 combat, en miroir du bouton de fin de tour. Livrée par le lot E4 de P-43

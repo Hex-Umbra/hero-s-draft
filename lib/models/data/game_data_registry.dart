@@ -12,7 +12,7 @@ import 'signature_data.dart';
 import 'audio_data.dart';
 import 'xp_curve_data.dart';
 import 'location_data.dart';
-import 'tier_frame_data.dart';
+import 'tier_mark_data.dart';
 
 class GameDataRegistry {
   final List<EnemyData> enemies;
@@ -51,10 +51,10 @@ class GameDataRegistry {
   /// (A4).
   final ChargeCatalog charges;
 
-  /// Les cadres des cinq tiers (spec P-05, vague 2, §4.1). Vide par défaut,
+  /// Les marques des tiers (spec P-05, mise en scène, §4.2). Vide par défaut,
   /// comme [charges] : `loadGameDataRegistry` la renseigne toujours, et la
-  /// charge refuse un ennemi dont le tier n'a pas son cadre.
-  final TierFrameTable tierFrames;
+  /// charge refuse un ennemi dont le tier n'a pas sa marque.
+  final TierMarkCatalog tierMarks;
 
   /// Les lieux du jeu (§4.2). Vide par défaut : `loadGameDataRegistry` en
   /// renseigne un seul, un registre construit à la main n'en porte aucun.
@@ -78,7 +78,7 @@ class GameDataRegistry {
     this.xpCurve,
     this.effectIcons = const EffectIconTable.empty(),
     this.charges = const ChargeCatalog.empty(),
-    this.tierFrames = const TierFrameTable.empty(),
+    this.tierMarks = const TierMarkCatalog.empty(),
     this.locations = const LocationCatalog.empty(),
     this.audio = const AudioData.disabled(),
   }) {
@@ -93,9 +93,16 @@ class GameDataRegistry {
   /// C'est un getter calculé et non un champ de constructeur, pour ne pas
   /// casser les dizaines de `GameDataRegistry(...)` construits par les tests.
   List<String> get imagesToPreload => <String>{
-        ...heroes.map((h) => h.classCard),
-        ...enemies.map((e) => e.spritePath),
-        ...tierFrames.frames.map((f) => f.imagePath),
+        for (final hero in heroes) ...[hero.combatSprite, hero.combatShadow],
+        for (final enemy in enemies) ...[enemy.spritePath, enemy.shadowPath],
+        ...tierMarks.paths,
         ...?locations.current?.images,
+      }.where((path) => path.isNotEmpty).toList();
+
+  /// Les sprites dont `HerosDraftGame` lit les métriques au chargement (A2) :
+  /// les créatures, jamais leurs ombres.
+  List<String> get creatureSprites => <String>{
+        for (final hero in heroes) hero.combatSprite,
+        for (final enemy in enemies) enemy.spritePath,
       }.where((path) => path.isNotEmpty).toList();
 }

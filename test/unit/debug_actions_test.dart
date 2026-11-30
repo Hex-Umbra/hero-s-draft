@@ -15,7 +15,6 @@ import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/data/xp_curve_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -25,6 +24,7 @@ import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 
 import 'shipped_data.dart';
+import 'intent_fixtures.dart';
 
 const paladin = HeroData(
   id: 'paladin',
@@ -181,7 +181,7 @@ void main() {
       baseDamage: 5,
       spritePath: 'goblin.png',
       tier: 1,
-      intents: [EnemyIntent(type: IntentType.attack, value: 5)],
+      intents: [attackIntent(5)],
     );
 
     EnemyInstance freshGoblin() => EnemyInstance(
@@ -355,7 +355,7 @@ void main() {
       expect(spawned.stats.maxPv, 27);
       expect(spawned.stats.currentPv, 27);
       expect(spawned.stats.might, 6);
-      expect(spawned.currentIntent?.type, IntentType.attack);
+      expect(spawned.currentIntent?.lead.effect.type, 'damage');
     });
 
     test('spawnEnemy s arrete a six ennemis et hors d un combat en cours', () {

@@ -50,7 +50,15 @@ void main() {
         'maxHp': 10,
         'baseDamage': 5,
         'spritePath': 'enemies/test.png',
+        'shadowPath': 'enemies/test_shadow.png',
         'sfx': 'enemy_attack',
+        'intents': [
+          {
+            'effects': [
+              {'type': 'damage', 'value': 5, 'target': 'hero'},
+            ],
+          },
+        ],
       });
 
       expect(enemy, isA<AudioSource>());

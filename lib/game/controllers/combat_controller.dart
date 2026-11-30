@@ -1,10 +1,9 @@
-import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/card_instance.dart';
 import '../../../models/combat_state.dart';
+import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
-import '../../../models/enemy_intent.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/relic_data.dart';
@@ -360,6 +359,9 @@ class CombatController extends Notifier<CombatState> {
     _turnPhaseManager.resolveEnemyIntent(enemyId);
   }
 
+  /// Les actions de la phase ennemie, une à une (voir [TurnPhaseManager])
+  Iterable<EnemyAction> enemyActions() => _turnPhaseManager.enemyActions();
+
   /// Ouvre le combat côté joueur (statuts, mana, reliques, main d'ouverture)
   void startPlayerCombat() {
     _turnPhaseManager.startPlayerCombat();
@@ -455,34 +457,16 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// Calcule l'intention suivante d'un ennemi
+  /// L'intention suivante d'un ennemi : celle du pas de son cycle, puis le pas
+  /// suivant modulo la longueur (spec P-05 vague 3, §5.4). Sans intention, il
+  /// n'en a pas, et ne fait rien (A10).
   EnemyInstance rollIntent(EnemyInstance enemy) {
-    final data = enemy.data;
-    EnemyIntent nextIntent;
-    int nextStep = enemy.intentStep;
-
-    if (data.intents != null && data.intents!.isNotEmpty) {
-      nextIntent = data.intents![enemy.intentStep];
-      nextStep = (enemy.intentStep + 1) % data.intents!.length;
-    } else {
-      final random = Random();
-      final roll = random.nextInt(100);
-
-      if (roll < 60) {
-        nextIntent = EnemyIntent(
-          type: IntentType.attack,
-          value: data.baseDamage,
-        );
-      } else if (roll < 85) {
-        nextIntent = EnemyIntent(
-          type: IntentType.defend,
-          value: 5 + random.nextInt(6),
-        );
-      } else {
-        nextIntent = EnemyIntent(type: IntentType.buff, value: 2);
-      }
-    }
-    return enemy.copyWith(currentIntent: nextIntent, intentStep: nextStep);
+    final intents = enemy.data.intents;
+    if (intents.isEmpty) return enemy.copyWith(clearIntent: true);
+    return enemy.copyWith(
+      currentIntent: intents[enemy.intentStep],
+      intentStep: (enemy.intentStep + 1) % intents.length,
+    );
   }
 }
 

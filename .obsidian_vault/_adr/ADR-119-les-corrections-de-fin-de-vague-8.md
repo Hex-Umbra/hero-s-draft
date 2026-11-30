@@ -30,6 +30,8 @@ vague 1, livré sur la branche `feat/v0.6.1-interface-des-ennemis`, test du prop
 la fusion et du tag du propriétaire) : le panneau perd les PV et passe en trois colonnes, niveau, nom,
 pastilles ; l'infobulle enveloppe la rangée des pastilles, son contenu inchangé.
 
+**Complété par [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)** (vague 3 bis du bestiaire, la mise en scène, livrée sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : l'arbitre géométrique du survol de la main, lu sur les poses où les cartes se dessinent (`HandFrame`), désigne aussi les médaillons des signatures, sous aucune carte, puis les entités du plateau — un seul arbitre.
+
 ### Contexte
 
 Le propriétaire a relevé, au fil des vagues, des défauts que la vague 8 corrige avant sa fusion :

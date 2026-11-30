@@ -1,0 +1,156 @@
+import 'dart:math';
+import 'dart:ui';
+
+/// L'ellipse de l'arc, en px réf (spec P-05 vague 3 bis, §5.3) : centre,
+/// demi-axes, l'écart minimal entre deux silhouettes, la demi-bande la plus
+/// large (190 à 1730 en 16:9).
+const double arcCenterX = 960;
+const double arcCenterY = 830;
+const double arcRadiusX = 760;
+const double arcRadiusY = 300;
+const double arcGap = 24;
+const double arcMaxHalfBand = 770;
+
+/// Les passes de la réduction par la hauteur en côte à côte (spec §5.3,
+/// étape 4) : la suite des k décroît et converge. La borne peut être
+/// atteinte (0,4 à 1,2 % des cas en côte à côte, au balayage) : le haut
+/// des pastilles reste alors au plus 0,01 px réf au-dessus de la garde
+/// sous 450 de hauteur, 1,5 px réf à 600, rarement.
+const int _arcMaxHeightPasses = 20;
+
+/// Une entité à placer : ses étendues de part et d'autre des pieds et sa
+/// hauteur, en pixels d'art ; la hauteur de sa pile d'ornements, en px réf.
+class ArcEntity {
+  final double left;
+  final double right;
+  final double height;
+  final double stack;
+
+  const ArcEntity({
+    required this.left,
+    required this.right,
+    required this.height,
+    required this.stack,
+  });
+}
+
+enum ArcMode { arc, sideBySide }
+
+/// Les pieds de chaque entité en px réf, le facteur commun et le mode.
+class ArcPlacement {
+  final List<Offset> feet;
+  final double k;
+  final ArcMode mode;
+
+  const ArcPlacement(this.feet, this.k, this.mode);
+}
+
+/// La demi-bande ouverte aux ennemis : 770, bornée à l'écran.
+double arcBandHalfWidth(double screenWidth, double s) =>
+    min(arcMaxHalfBand, screenWidth / (2 * s));
+
+ArcPlacement placeOnArc(
+  List<ArcEntity> entities, {
+  required double bandHalfWidth,
+  required double guard,
+}) {
+  final n = entities.length;
+  if (n == 0) return const ArcPlacement([], 1, ArcMode.arc);
+  final low = arcCenterX - bandHalfWidth;
+  final high = arcCenterX + bandHalfWidth;
+
+  // 1 et 2. Les places de l'arc, resserrées degré par degré tant qu'un bord
+  // déborde ; deux voisines qui se touchent passent côte à côte.
+  List<Offset>? feet;
+  for (var step = n <= 5 ? 32.0 : 128 / (n - 1); step >= 12; step -= 1) {
+    final angles = [
+      for (var i = 0; i < n; i++) (i - (n - 1) / 2) * step * pi / 180,
+    ];
+    final xs = [for (final a in angles) arcCenterX + arcRadiusX * sin(a)];
+    var apart = true;
+    for (var i = 0; i < n - 1; i++) {
+      if (xs[i + 1] - xs[i] <
+          entities[i].right + entities[i + 1].left + arcGap) {
+        apart = false;
+      }
+    }
+    if (!apart) break;
+    if (xs.first - entities.first.left >= low &&
+        xs.last + entities.last.right <= high) {
+      feet = [
+        for (var i = 0; i < n; i++)
+          Offset(xs[i], arcCenterY - arcRadiusY * cos(angles[i])),
+      ];
+      break;
+    }
+  }
+
+  // 3. Côte à côte, réduits si le groupe ne tient pas dans la bande.
+  final mode = feet == null ? ArcMode.sideBySide : ArcMode.arc;
+  var k = 1.0;
+  if (mode == ArcMode.sideBySide) {
+    final widths = entities.fold<double>(0, (sum, e) => sum + e.left + e.right);
+    final room = 2 * bandHalfWidth - arcGap * (n - 1);
+    if (widths > room) k = room / widths;
+  }
+  var placed = feet ?? _sideBySide(entities, k);
+
+  // 4. La hauteur : le haut des pastilles reste sous la garde du haut. Sur
+  // l'arc, les places ne dépendent pas de k : une passe. Côte à côte, les
+  // places recalculées montent vers le centre : on relit k_v sur elles
+  // jusqu'à stabilité, en _arcMaxHeightPasses passes au plus.
+  for (var pass = 0; pass < _arcMaxHeightPasses; pass++) {
+    final heightK = _heightFactor(entities, placed, guard);
+    if (heightK >= k - 1e-9) break;
+    k = heightK;
+    if (mode == ArcMode.arc) break;
+    placed = _sideBySide(entities, k);
+  }
+  return ArcPlacement(List.unmodifiable(placed), k, mode);
+}
+
+/// k_v : le plus petit, sur les entités de hauteur non nulle, de
+/// (y − garde − pile) / hauteur ; 1 au plus.
+double _heightFactor(List<ArcEntity> entities, List<Offset> feet, double guard) {
+  var heightK = 1.0;
+  for (var i = 0; i < entities.length; i++) {
+    final entity = entities[i];
+    if (entity.height <= 0) continue;
+    heightK = min(heightK, (feet[i].dy - guard - entity.stack) / entity.height);
+  }
+  return heightK;
+}
+
+/// Les silhouettes à l'échelle [k], rangées à [arcGap] l'une de l'autre, le
+/// groupe centré, chaque pied sur l'ellipse.
+List<Offset> _sideBySide(List<ArcEntity> entities, double k) {
+  final total = entities.fold<double>(
+        0,
+        (sum, e) => sum + (e.left + e.right) * k,
+      ) +
+      arcGap * (entities.length - 1);
+  var cursor = arcCenterX - total / 2;
+  final feet = <Offset>[];
+  for (final entity in entities) {
+    final x = cursor + entity.left * k;
+    final t = ((x - arcCenterX) / arcRadiusX).clamp(-1.0, 1.0);
+    feet.add(Offset(x, arcCenterY - arcRadiusY * sqrt(1 - t * t)));
+    cursor += (entity.left + entity.right) * k + arcGap;
+  }
+  return feet;
+}
+
+/// Le rang de chaque entité, 0 aux pieds les plus hauts (le plus petit `y`) ;
+/// les égalités dans l'ordre de la liste (A6).
+List<int> depthRanks(List<double> feetY) {
+  final order = [for (var i = 0; i < feetY.length; i++) i]
+    ..sort((a, b) {
+      final byY = feetY[a].compareTo(feetY[b]);
+      return byY != 0 ? byY : a.compareTo(b);
+    });
+  final ranks = List<int>.filled(feetY.length, 0);
+  for (var rank = 0; rank < order.length; rank++) {
+    ranks[order[rank]] = rank;
+  }
+  return ranks;
+}

@@ -317,7 +317,7 @@ class TutorialEngine extends ChangeNotifier {
         armure: 0,
         might: data.baseDamage,
       ),
-      currentIntent: data.intents?.first,
+      currentIntent: data.intents.firstOrNull,
     );
   }
 

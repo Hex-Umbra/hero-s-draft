@@ -25,6 +25,13 @@ assets/data/
 └── locations/<id>/{combat.png, window_<n>.png, …}   # un lieu, sans JSON : le répertoire le dit
 ```
 
+*Sur la branche de la mise en scène* (vague 3 bis du bestiaire, livrée sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du propriétaire — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), l'arbre devient :
+`enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}` (`shadowPath` obligatoire),
+`classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}` (`combatSprite`,
+`combatShadow` obligatoires), `tier_marks/tier_<n>.png` — l'écusson et les gemmes d'un tier, lus dans le
+manifeste sans JSON, un ennemi dont le tier n'a pas de marque refusé au chargement — au lieu de
+`tier_frames.json` et `frames/`, et `locations/<id>/{combat.png}` sans fonds de fenêtre (B101).
+
 > [!NOTE]
 > **Les cadres de tier et les lieux** (vague 2 du bestiaire, fusionnée dans `main` par la PR #62 — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)) : `tier_frames.json` est un document plat obligatoire (cinq tiers ; un tier d'ennemi sans cadre fait échouer le démarrage), `locations/<id>/` un dossier d'images lu dans le manifeste, sans JSON, avec un seul lieu admis. Mécanisme : [`_patterns/17-00`](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8.
 
@@ -45,7 +52,8 @@ avec les fautes des entités.
 [ADR-114](../_adr/ADR-114-les-evolutions-de-signature.md), réponse P-6 (a)) est **la table d'icônes
 d'effet** : pour chaque **sorte** d'effet, l'icône et la couleur, par leur nom, que la bande et la
 liste de la tuile de signature, les puces d'évolution et les panneaux des statuts du héros et du
-tutoriel lui donnent. Une sorte est `damage`, `armor`, `heal`, `draw`, `gain_mana`,
+tutoriel lui donnent (*Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : les médaillons et le détail des signatures, la fiche du
+héros, le schéma des languettes du tutoriel). Une sorte est `damage`, `armor`, `heal`, `draw`, `gain_mana`,
 `status:<id>` (jamais `apply_status` nu), `crit` ou `target:allEnemies` ; **dix-huit sont livrées**
 (`status:mana_regen` depuis la vague 6, à l'icône et à la couleur de `gain_mana` ; `status:hp_regen`
 depuis la vague 8, sur sa branche, au cœur rose du `heal` — re-compté le 2026-11-18, `grep -c '"icon"'
@@ -142,4 +150,4 @@ son champ `skills`, et **aucun id de signature n'est un id de carte**.
 - **UI Flutter** : 100% via `AppLocalizations` (fichiers ARB `app_en.arb`, `app_fr.arb`). Zéro chaîne codée en dur.
 - **Données JSON** : Double-champs bilingues (`nameEn`/`nameFr`, `descriptionEn`/`descriptionFr`). **Aucun champ de texte visible monolingue ne subsiste depuis le 2026-09-04** — le dernier modèle qui y manquait a disparu avec son système ([ADR-084](../_adr/ADR-084-suppression-de-la-chaine-de-competences-heroiques.md)). Ce n'est pas la même chose que « les deux paires partout » : `EnemyData` n'a pas de description du tout, et le `name` de `StatusEffect` (`lib/models/status_effect.dart`) est un identifiant technique, traduit à l'affichage.
 - **Méthodes d'accès** : `getName(locale)` sur chaque modèle porteur d'un nom, `getDescription(locale)` sur ceux qui ont une description.
-- **Statuts de combat** : Traduits à la volée par `StatusEffectsPanel` à partir d'identifiants techniques neutres.
+- **Statuts de combat** : Traduits à la volée par `StatusEffectsPanel` à partir d'identifiants techniques neutres — *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), par `StatusReadout` et les fiches, `StatusEffectsPanel` étant supprimé.

@@ -48,7 +48,8 @@ if (isStackable) {
 > 4 tours) puis *Mur de Fer* chez le Berserker (5 pendant 1 tour) font **7** ce tour-ci, puis 2
 > pendant trois tours — et non plus 12 pendant quatre. La Puissance de *Rage* ne s'accumule plus
 > dans celle d'une *Forme Démoniaque* en cours. Le panneau des effets montre une ligne par entrée,
-> chacune avec sa durée ; la barre de vie, leur somme.
+> chacune avec sa durée ; la barre de vie, leur somme. *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), le panneau des effets
+> disparaît : la fiche du héros écrit ces lignes, sa paire au-dessus de la tête la somme.
 
 > [!NOTE]
 > **Les statuts des runes élémentaires rejoignent la charge de la cible** —
@@ -71,6 +72,12 @@ if (isStackable) {
 > Faiblesse, Vulnérable, les quatre régénérations), ou la **phrase courte de la charge**, le
 > `summary` de son fichier, à jetons ; aucune pour un compteur de passif ou de relique, ni pour une
 > charge sur le héros, dont la languette dit l'effet (correction C1 de la vague, `1876a07b`).
+>
+> *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **plus de languettes sur les ennemis**. Au-dessus de chacun, une ligne de
+> **trois icônes**, les altérations et les charges d'abord, puis les bonus, et « +N » pour le reste,
+> que le survol de la souris ouvre et que le toucher montre dans la fiche (B103) ; le héros garde ses
+> languettes au repos contre ses flancs, trois puis « +N » (B118). **Rien ne se déroule plus** (B39
+> caduque) : la phrase d'effet d'une charge du héros part avec le déroulé (D23 du plan).
 
 ### 4.4. Les statuts proportionnels
 
@@ -134,6 +141,10 @@ avant le plafond, une fois par résolution ; une explosion n'est pas une carte e
 | Rupture | **Au seuil** : l'ennemi gelé **ne fait rien** à son action — attaque, défense ou renforcement —, son intention est consommée, ses statuts se résolvent ; **le héros gelé ne perd pas son tour** : ses cartes et signatures infligent **50 % de moins** pendant son prochain tour, chaque coup compris, après la Faiblesse (8 → 6 → 3) | **Au tour du porteur** : chaque tranche de 3 fait **4 par point** au porteur et **explose** — **12 dégâts et 1 Feu** à chacun de ses voisins ; le reste fait **2 par point** et n'explose pas (5 points : 16 au porteur, 12 et 1 Feu à chaque voisin) | **Sous le seuil** : chaque coup reçu fait **+1 par point** ; **au seuil**, le porteur est **chargé** aussitôt : **+2 par point** à chaque coup, les suivants de la même carte compris, jusqu'à la fin de la phase en cours |
 | États affichés — languette au repos | « ❄ 2/3 », puis « ❄ Gelé » (B33) | « 🔥 5 » | « ⚡ 2/3 », puis « ⚡ 3 » en jaune (B32) |
 | États affichés — languette déroulée | « Gel 2/3 », puis « Gelé » ; le héros gelé : « −50 % de dégâts au prochain tour » | « Feu 5 » | « Foudre 2/3 », puis « Chargé 3 · +6 par coup » |
+
+*Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), les états « au repos » sont ceux des icônes au-dessus d'un ennemi et des languettes du
+héros ; la ligne « déroulée » n'a plus de lecteur sur le plateau : la fiche écrit le nom, la valeur et la
+durée de chaque entrée.
 
 - **Le Feu : la chaîne**, au début de la phase ennemie. Tous les porteurs vivants se résolvent
   ensemble (vague 1) ; le Feu que leurs explosions posent forme la vague suivante, et elle seule ;

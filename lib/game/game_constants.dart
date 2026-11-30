@@ -1,4 +1,5 @@
 import 'package:flame/components.dart';
+import 'package:roguelike_card_game/game/systems/hand_geometry.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 
 /// Une règle de trouvaille : [guaranteed] cartes garanties, puis des jets
@@ -10,97 +11,56 @@ class GameConstants {
   static const int priorityBackground = -100;
   /// Le givre aux coins de l'ecran : au-dessus du fond, sous les cartes.
   static const int priorityFrostVignette = -50;
-  /// La carte de combat survolée : ses languettes déroulées passent sur la
-  /// carte voisine, sous la main.
-  static const int priorityEntityHovered = 5;
+  /// Les ennemis, par profondeur (A6) : `priorityEnemyDepthBase + rang`, le
+  /// rang 0 au plus loin ; sous le héros, à 0.
+  static const int priorityEnemyDepthBase = -40;
+  /// Les statuts cachés d'un ennemi survolé (A20) : au-dessus des entités, sous la main.
+  static const int priorityStatusDrawer = 5;
+  /// Les médaillons des signatures (§5.4) : sous la main ; au-dessus du voile
+  /// pendant une fiche ([priorityMedallionUnveiled]).
+  static const int priorityMedallion = 9;
+  static const int priorityMedallionUnveiled = 185;
   static const int priorityCardBase = 10;
   static const int priorityCardHovered = 100;
   static const int priorityCardFocused = 150;
   static const int priorityCardTrail = 200;
   static const int priorityTargetingLine = 300;
+  /// Les textes flottants, les icônes d'effet et les particules d'un coup.
+  static const int priorityFloatingText = 200;
   static const int priorityCardDraggingMax = 500;
-  /// Le voile qui estompe le plateau pendant la fiche d'un ennemi : au-dessus
-  /// de la carte focalisée de la main, sous la carte ouverte.
+  /// Le voile qui estompe le plateau pendant une fiche : au-dessus
+  /// de la carte focalisée de la main, sous l'entité ouverte.
   static const int priorityInspectionVeil = 180;
-  /// La carte d'un ennemi dont la fiche est ouverte, au-dessus du voile.
-  static const int priorityInspectedEnemy = 190;
+  /// L'entité dont la fiche est ouverte, au-dessus du voile.
+  static const int priorityInspectedEntity = 190;
 
-  // --- FICHE D'UN ENNEMI ---
-  /// L'agrandissement de la carte ouverte : le double, à tout palier (B79, B84).
-  static const double inspectionScale = 2.0;
-  /// Agrandissement, descente et fondu du voile, à l'aller comme au retour.
+  // --- FICHE D'UNE ENTITÉ ---
+  /// Agrandissement et fondu du voile, à l'aller comme au retour.
   static const double inspectionSeconds = 0.15;
 
   // --- CARD DIMENSIONS ---
-  static const double cardWidth = 140.0;
-  static const double cardHeight = 196.0;
+  static const double cardWidth = handCardWidth;
+  static const double cardHeight = handCardHeight;
   static final Vector2 cardSize = Vector2(cardWidth, cardHeight);
 
   // --- MAIN EN ÉVENTAIL ---
   /// L'agrandissement d'une carte survolée, relatif à sa taille en main.
   static const double cardHoverScale = 1.2;
-  /// La réserve laissée de chaque côté de l'éventail de la main. Elle reflète
-  /// les panneaux latéraux du HUD de combat (`combat_side_panels.dart`) : le
-  /// panneau des statuts à gauche et celui des intentions ennemies à droite,
-  /// larges de 250 et posés à 20 du bord, plus 16 de marge (20 + 250 + 16).
-  static const double handSideReserve = 286.0;
+  /// De combien une carte survolée monte, en px réf du HUD (× `u`).
+  static const double cardHoverLift = 60.0;
+  /// De combien une carte focalisée monte, en px logiques (sans `u`, à la
+  /// différence de [cardHoverLift]), et son agrandissement relatif à sa taille
+  /// en main.
+  static const double cardFocusLift = 60.0;
+  static const double cardFocusScale = 1.25;
 
   // --- BARRE DE PV D'UN ENNEMI (unités de la carte) ---
-  static const double enemyHealthBarTop = -17.0;
   static const double enemyHealthBarHeight = 13.0;
   static const double enemyHealthBarRadius = 4.0;
   static const double enemyHealthBarFontSize = 9.0;
   static const double enemyHealthBarShieldSize = 8.0;
   static const double enemyHealthBarShieldGap = 3.0;
   static const double enemyHealthBarArmorGap = 2.0;
-
-  // --- CADRE ET RANGÉE D'UN ENNEMI (pixels de cadre) ---
-  /// La fenêtre que le cadre entoure, et que le sprite remplit.
-  static const double enemyWindowWidth = 64.0;
-  static const double enemyWindowHeight = 96.0;
-
-  /// Le plus petit cadre admis : la fenêtre et sa marge de chaque côté.
-  static const double enemyTemplateWidth = 88.0;
-  static const double enemyTemplateHeight = 120.0;
-  static const double enemyTemplateMargin = 12.0;
-
-  /// Les languettes d'état : leur échelle, qui réduit d'un quart tout ce
-  /// qu'elles dessinent, cadre, émojis et textes ; leur largeur au repos et
-  /// leur recouvrement sur la carte.
-  static const double statusTabScale = 0.75;
-  static const double statusTabRestWidth = 30.0 * statusTabScale;
-  static const double statusTabOverlap = 1.0;
-
-  /// La part d'une languette dans la place d'un ennemi (B91). Elle ne suit pas
-  /// [statusTabScale] : réduire les languettes ne déplace pas la rangée.
-  static const double enemySlotTabWidth = 29.0;
-
-  /// La rangée des ennemis : écart minimal et maximal entre deux places, part
-  /// utilisable de la largeur d'écran et hauteur du centre (part de l'écran).
-  static const double enemyRowMinGap = 7.0;
-  static const double enemyRowMaxGap = 122.0;
-  static const double enemyRowUsableWidth = 0.95;
-  static const double enemyRowCenterY = 0.21;
-
-  /// Le plus haut que monte le haut d'une barre de PV ennemie, en pixels
-  /// logiques (B93) : sous le bas visible des icônes de la barre du haut du
-  /// combat — posées à 10 du bord avec 8 de marge, 40 de haut, moins la marge
-  /// intérieure de leur dessin. Sur un écran bas, la rangée descend pour le
-  /// tenir, et rétrécit pour rester au-dessus du héros.
-  static const double enemyRowTopClearance = 56.0;
-
-  /// La taille d'un ennemi suit celle du héros (B90, B91) : le cadre vaut
-  /// [enemyFrameReferenceScale] pixels d'écran par pixel de cadre pour
-  /// [enemyFrameReferenceHeight] pixels physiques de hauteur de jeu, et
-  /// s'arrondit à l'entier le plus proche s'il en est à
-  /// [enemyFrameSnapTolerance] près (part de cet entier).
-  /// [enemyFrameSnapEpsilon] est l'erreur de calcul admise à ce seuil, qui
-  /// l'inclut : en double, 2,2 − 2 vaut 0,2000000000000002, et 1080p doit
-  /// s'arrondir à ×2.
-  static const double enemyFrameReferenceScale = 2.2;
-  static const double enemyFrameReferenceHeight = 1080.0;
-  static const double enemyFrameSnapTolerance = 0.10;
-  static const double enemyFrameSnapEpsilon = 1e-9;
 
   // --- MAP GENERATION QUOTAS ---
   static const Map<MapNodeType, ({int min, int max})> nodeQuotas = {

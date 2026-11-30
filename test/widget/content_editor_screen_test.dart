@@ -703,6 +703,8 @@ void main() {
       Directory('$root/assets/data/enemies/gobelin').createSync(recursive: true);
       File('$root/assets/data/enemies/gobelin/sprite.png')
           .writeAsStringSync('ancienne');
+      File('$root/assets/data/enemies/gobelin/sprite_shadow.png')
+          .writeAsStringSync('ancienne');
       File('$root/assets/data/enemies/gobelin/enemy.json').writeAsStringSync(
         jsonEncode({
           'id': 'gobelin',
@@ -711,8 +713,13 @@ void main() {
           'maxHp': 30,
           'baseDamage': 5,
           'spritePath': 'assets/data/enemies/gobelin/sprite.png',
+          'shadowPath': 'assets/data/enemies/gobelin/sprite_shadow.png',
           'intents': [
-            {'type': 'attack', 'value': 5},
+            {
+              'effects': [
+                {'type': 'damage', 'value': 5, 'target': 'hero'},
+              ],
+            },
           ],
         }),
       );
@@ -944,8 +951,10 @@ void main() {
       addTearDown(tester.view.reset);
       Directory('$root/assets/data/classes/mage/skills')
           .createSync(recursive: true);
-      File('$root/assets/data/classes/mage/mage.png')
-          .writeAsStringSync('carte');
+      for (final name in const ['mage', 'combat', 'combat_shadow']) {
+        File('$root/assets/data/classes/mage/$name.png')
+            .writeAsStringSync('carte');
+      }
       File('$root/assets/data/classes/mage/class.json').writeAsStringSync(
         jsonEncode({
           'id': 'mage',

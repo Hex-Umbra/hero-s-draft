@@ -152,17 +152,17 @@ abstract class AppLocalizations {
   /// **'End Turn'**
   String get endTurn;
 
-  /// No description provided for @drawPile.
+  /// No description provided for @drawPileLabel.
   ///
   /// In en, this message translates to:
-  /// **'Draw: {count}'**
-  String drawPile(int count);
+  /// **'Draw'**
+  String get drawPileLabel;
 
-  /// No description provided for @discardPile.
+  /// No description provided for @discardPileLabel.
   ///
   /// In en, this message translates to:
-  /// **'Discard: {count}'**
-  String discardPile(int count);
+  /// **'Discard'**
+  String get discardPileLabel;
 
   /// No description provided for @pause.
   ///
@@ -506,23 +506,11 @@ abstract class AppLocalizations {
   /// **'Act {act} - Level: {level}'**
   String actLevel(int act, int level);
 
-  /// No description provided for @playerEffects.
-  ///
-  /// In en, this message translates to:
-  /// **'Player Effects'**
-  String get playerEffects;
-
   /// No description provided for @enemyIntents.
   ///
   /// In en, this message translates to:
   /// **'Enemy Intentions'**
   String get enemyIntents;
-
-  /// No description provided for @noStatusActive.
-  ///
-  /// In en, this message translates to:
-  /// **'No active effect'**
-  String get noStatusActive;
 
   /// No description provided for @waitingIntents.
   ///
@@ -787,12 +775,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'⚠️ ONCE PLAYED (Exhaust)'**
   String get exhaustWarning;
-
-  /// No description provided for @enemyIntentsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'ENEMY INTENTIONS'**
-  String get enemyIntentsTitle;
 
   /// No description provided for @intentDevastatingAttack.
   ///
@@ -1454,101 +1436,11 @@ abstract class AppLocalizations {
   /// **'Runes:'**
   String get tooltipRunes;
 
-  /// No description provided for @statusPoison.
-  ///
-  /// In en, this message translates to:
-  /// **'Poison: {value}'**
-  String statusPoison(int value);
-
-  /// No description provided for @statusMight.
-  ///
-  /// In en, this message translates to:
-  /// **'Might: +{value}'**
-  String statusMight(int value);
-
-  /// No description provided for @statusWeakness.
-  ///
-  /// In en, this message translates to:
-  /// **'Weakness: {value}'**
-  String statusWeakness(int value);
-
-  /// No description provided for @statusVulnerable.
-  ///
-  /// In en, this message translates to:
-  /// **'Vulnerable: {value}'**
-  String statusVulnerable(int value);
-
-  /// No description provided for @statusMightRegen.
-  ///
-  /// In en, this message translates to:
-  /// **'Might Awakening: +{value}'**
-  String statusMightRegen(int value);
-
-  /// No description provided for @statusManaRegen.
-  ///
-  /// In en, this message translates to:
-  /// **'Mana Spring: +{value}'**
-  String statusManaRegen(int value);
-
-  /// No description provided for @statusHpRegen.
-  ///
-  /// In en, this message translates to:
-  /// **'Life Spring: +{value}'**
-  String statusHpRegen(int value);
-
-  /// No description provided for @statusArmorRegen.
-  ///
-  /// In en, this message translates to:
-  /// **'Plated Armor: +{value}'**
-  String statusArmorRegen(int value);
-
   /// No description provided for @statusName.
   ///
   /// In en, this message translates to:
   /// **'{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} other{{id}}}'**
   String statusName(String id);
-
-  /// No description provided for @statusLifesteal.
-  ///
-  /// In en, this message translates to:
-  /// **'Lifesteal: {value}'**
-  String statusLifesteal(int value);
-
-  /// No description provided for @statusTurns.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} turns'**
-  String statusTurns(int count);
-
-  /// No description provided for @statusChargePoints.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}: {points}/{threshold}'**
-  String statusChargePoints(String name, int points, int threshold);
-
-  /// No description provided for @statusChargeOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}: {points}'**
-  String statusChargeOpen(String name, int points);
-
-  /// No description provided for @statusChargeWeakenNext.
-  ///
-  /// In en, this message translates to:
-  /// **'{state}: −{percent}% damage next turn'**
-  String statusChargeWeakenNext(String state, int percent);
-
-  /// No description provided for @statusChargeWeakenNow.
-  ///
-  /// In en, this message translates to:
-  /// **'{state}: −{percent}% damage this turn'**
-  String statusChargeWeakenNow(String state, int percent);
-
-  /// No description provided for @statusChargeCharged.
-  ///
-  /// In en, this message translates to:
-  /// **'{state}: +{bonus} per hit'**
-  String statusChargeCharged(String state, int bonus);
 
   /// No description provided for @intentSkipped.
   ///
@@ -1777,12 +1669,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 turn} other{{count} turns}}'**
   String signatureTurnsLeft(int count);
-
-  /// A percentage value on a signature's icon band, such as its critical-chance bonus.
-  ///
-  /// In en, this message translates to:
-  /// **'+{value}%'**
-  String effectValuePercent(int value);
 
   /// A line of a signature's long-press effect list: a damage effect.
   ///
@@ -2132,11 +2018,23 @@ abstract class AppLocalizations {
   /// **'Intent not known yet.'**
   String get sheetIntentWaiting;
 
-  /// No description provided for @sheetHp.
+  /// No description provided for @heroHpBar.
   ///
   /// In en, this message translates to:
-  /// **'HP {current}/{max}'**
-  String sheetHp(int current, int max);
+  /// **'{current} / {max} HP'**
+  String heroHpBar(int current, int max);
+
+  /// No description provided for @signatureReady.
+  ///
+  /// In en, this message translates to:
+  /// **'ready'**
+  String get signatureReady;
+
+  /// No description provided for @signatureRechargeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count, plural, =1{1 turn} other{{count} turns}}'**
+  String signatureRechargeIn(int count);
 
   /// No description provided for @sheetArmor.
   ///
@@ -2186,12 +2084,6 @@ abstract class AppLocalizations {
   /// **'{name} {value}'**
   String tabDebuff(String name, int value);
 
-  /// No description provided for @tabTurns.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 turn} other{{count} turns}}'**
-  String tabTurns(int count);
-
   /// No description provided for @tabChargePoints.
   ///
   /// In en, this message translates to:
@@ -2203,24 +2095,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} {points}'**
   String tabChargeOpen(String name, int points);
-
-  /// No description provided for @tabChargeBonus.
-  ///
-  /// In en, this message translates to:
-  /// **'+{bonus} per hit'**
-  String tabChargeBonus(int bonus);
-
-  /// No description provided for @tabChargeWeakenNext.
-  ///
-  /// In en, this message translates to:
-  /// **'−{percent}% damage next turn'**
-  String tabChargeWeakenNext(int percent);
-
-  /// No description provided for @tabChargeWeakenNow.
-  ///
-  /// In en, this message translates to:
-  /// **'−{percent}% damage this turn'**
-  String tabChargeWeakenNow(int percent);
 
   /// No description provided for @statusPassiveCounter.
   ///

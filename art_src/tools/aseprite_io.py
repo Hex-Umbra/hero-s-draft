@@ -68,6 +68,20 @@ def build(manifest_path):
     print(f"{len(entries)} fichier(s) .aseprite identiques a leur rendu apres aller-retour dans Aseprite")
 
 
+def read_layers(path, name):
+    """Les calques d'un .aseprite deja fait, du bas vers le haut : [(nom, image RGBA)].
+
+    Le fichier est relu dans Aseprite, retouches a la main comprises ; name est le dossier de
+    travail ou ses calques sont exportes."""
+    listing = work(name, "calques.json")
+    out = os.path.dirname(listing)
+    subprocess.run([aseprite_exe(), "-b", "--script-param", f"file={os.path.abspath(path)}",
+                    "--script-param", f"out={out}", "--script", os.path.join(HERE, "aseprite_export.lua")], check=True)
+    with open(listing, encoding="utf-8") as f:
+        names = json.load(f)
+    return [(n, Image.open(os.path.join(out, f"{i:02d}.png")).convert("RGBA")) for i, n in enumerate(names)]
+
+
 def write_manifest(name, entries):
     path = work(f"{name}_manifest.json")
     with open(path, "w", encoding="utf-8") as f:

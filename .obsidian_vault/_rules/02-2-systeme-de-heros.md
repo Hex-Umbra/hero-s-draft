@@ -90,6 +90,9 @@ Sacré* et *Surtension de Mana* se rechargent comme les quatre autres.
   unique s'**arme** au toucher, puis se joue sur l'ennemi touché. Aussi : un bloc « Signatures »
   sur la carte de classe de l'écran de sélection, un onglet « Signatures » au dictionnaire, la
   prose de l'étape « Votre deck de départ » du tutoriel ([`_rules/08-00`](08-00-systeme-de-tutoriel-autonome.md)).
+  *Sur la branche de la mise en scène* (vague 3 bis du bestiaire, livrée sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du propriétaire — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : la barre disparaît ; chaque signature est **un médaillon** de part et d'autre du
+  héros, aux mêmes cinq états, son détail au survol ou à l'appui long, et la fiche du héros les écrit
+  toutes, « prête » ou « dans N tours ».
 - **Elles évoluent** tous les 5 niveaux du héros, une évolution choisie parmi trois de leur pool —
   règle en [`_rules/02-8`](02-8-evolutions-de-signature.md), vague 5 ([ADR-114](../_adr/ADR-114-les-evolutions-de-signature.md)).
 - **Le mot `skills`** de `class.json` et le répertoire `skills/` sont les seuls à porter ce mot :
@@ -102,7 +105,8 @@ Sacré* et *Surtension de Mana* se rechargent comme les quatre autres.
 
 | Champ de `class.json` | Obligatoire | Rôle | Si absent |
 |:---|:---:|:---|:---|
-| `classCard` | oui | Carte de classe affichée en combat, `classes/<id>/<id>.png` | — (chargement refusé) |
+| `classCard` | oui | Carte de classe affichée en combat, `classes/<id>/<id>.png` ; *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), hors du combat seulement (sélection, éditeur) | — (chargement refusé) |
+| `combatSprite`, `combatShadow` | oui, *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) | Le sprite du héros en combat et son ombre, deux PNG de même taille, `classes/<id>/combat.png` et `combat_shadow.png` ; deux chemins d'image égaux sont refusés | — (chargement refusé) |
 | `themeColor` | non | Couleur d'accent `#RRGGBB` : paladin `#2196F3`, berserker `#F44336`, mage `#9C27B0` | Bleu |
 | `iconPath` | non | Vraie icône de classe — aucune classe livrée n'en porte | Carte de classe recadrée |
 

@@ -26,6 +26,8 @@ la vague 6 (`b8e0641b`) et re-vérifié par `gh` le 2026-11-15.
 
 **A40 complétée le 2026-11-19 par [ADR-119](ADR-119-les-corrections-de-fin-de-vague-8.md)** (corrections de fin de vague 8, sur la branche) : la tuile lit ses valeurs de combat d'un calcul partagé avec les cartes, `DisplayedEffectValue` — Puissance comprise ; aucun widget ne calcule.
 
+**Complété par [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)** (vague 3 bis du bestiaire, la mise en scène, livrée sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la tuile de la barre devient le détail d'une signature (`SignatureDetail`), montré au survol ou à l'appui long de son médaillon — en-tête, liste des effets, puces d'évolution, recharge ; la bande d'icônes et le calque `OverlayPortal` partent avec la barre.
+
 ### Contexte
 
 ADR-109 a sorti les signatures du deck sans leur donner de progression : une signature au niveau 30

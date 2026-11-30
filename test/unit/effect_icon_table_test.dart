@@ -70,6 +70,5 @@ void main() {
     final visuals = effectVisualsOf(empty, 'damage');
     expect(visuals.icon, Icons.help_outline);
     expect(visuals.color, Colors.grey);
-    expect(effectVisualsOrNull(empty, 'damage'), isNull);
   });
 }

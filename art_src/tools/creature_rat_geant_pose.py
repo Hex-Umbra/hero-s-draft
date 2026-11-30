@@ -17,20 +17,15 @@ Les queues ont plusieurs traces, essayes tour par tour sur la graine 471738 :
   ses bords. Assez large, la bande se lit comme une seule queue, la plus epaisse des essais.
 - a1 a a4 (tour 8) : le contour effile, sur deux queues de longueurs differentes.
 
-    python creature_rat_geant_pose.py <prefixe>
     python creature_rat_geant_pose.py <prefixe> trait|q6|a1|a2|a3|a4
 
 Ecrit <prefixe>_edges.png et <prefixe>_guide.png, a donner a comfy_gen.py --creature --pose 0.
 
-Sans trace nomme, le guide est celui de la figure retenue, recopie du dossier de la creature
-(rat_geant_edges.png) : la figure se rejoue toujours sous le guide qui l'a produite. Ce guide est
-celui du tour 4, une seule queue en bande et une petite gueule, reduit a 80 % avec la figure ; son
-trace a ete remplace des le tour 6 et n'existe plus que dans ce fichier, et a pleine taille aux
-archives. Quand une autre figure est retenue, son guide prend sa place dans le dossier, et ce
-script le redonne sans changer.
+Le Rat geant a ete archive le 25/11/2026 : c'etait un essai du workflow, et le Rat alpha (B43) repart
+de zero. Le guide de sa figure retenue est aux archives, avec elle
+(archives/sprites/rat/tier_1/2026-11-25_essai_du_workflow/). Ce script reste l'exemple d'un guide en
+contours seuls pour une creature non humanoide : un trace de queues se nomme toujours.
 """
-import os
-import shutil
 import sys
 
 from PIL import Image, ImageDraw
@@ -38,8 +33,6 @@ from PIL import Image, ImageDraw
 from pose import EDGE, START, H, W, at
 
 SOL = 183 / 192  # la ligne de sol, en fraction de la hauteur
-# le guide de la figure retenue, garde avec la creature
-RETAINED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sprites", "rat", "tier_1", "rat_geant_edges.png")
 
 # en fractions de l'image
 # les lignes des queues, du dos vers la pointe
@@ -147,12 +140,10 @@ def rat_edges(tails):
 
 
 if __name__ == "__main__":
-    prefix = sys.argv[1]
-    if len(sys.argv) > 2:
-        tails = sys.argv[2]
-        if tails != "trait" and tails not in TAPERED_TAILS:
-            sys.exit(f"trace de queues inconnu : {tails} (trait, {', '.join(TAPERED_TAILS)})")
-        rat_edges(tails).save(prefix + "_edges.png")
-    else:
-        shutil.copyfile(RETAINED, prefix + "_edges.png")
+    if len(sys.argv) != 3:
+        sys.exit(f"usage : creature_rat_geant_pose.py <prefixe> trait|{'|'.join(TAPERED_TAILS)}")
+    prefix, tails = sys.argv[1], sys.argv[2]
+    if tails != "trait" and tails not in TAPERED_TAILS:
+        sys.exit(f"trace de queues inconnu : {tails} (trait, {', '.join(TAPERED_TAILS)})")
+    rat_edges(tails).save(prefix + "_edges.png")
     Image.new("RGB", (W, H), START).save(prefix + "_guide.png")

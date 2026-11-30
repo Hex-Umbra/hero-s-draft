@@ -28,9 +28,8 @@ class StatusReadout {
   final String restValue;
   final ReadoutTone tone;
 
-  /// Ce que la languette déroulée écrit, et son sous-titre.
+  /// Le nom et la valeur de l'entrée, que la fiche écrit.
   final String title;
-  final String? subtitle;
 
   /// Les tours restants, que la fiche écrit ; nul sans durée (99 ou charge).
   final int? turnsLeft;
@@ -38,7 +37,7 @@ class StatusReadout {
   /// La ligne d'aide que la fiche écrit sous l'entrée : ce que fait le
   /// statut, ou la phrase courte de la charge ; nulle pour un statut sans
   /// phrase (le compteur d'un passif, un statut de relique) et pour une charge
-  /// sur le héros, dont le sous-titre dit déjà l'effet.
+  /// sur le héros.
   final String? hint;
 
   const StatusReadout({
@@ -47,7 +46,6 @@ class StatusReadout {
     required this.restValue,
     required this.tone,
     required this.title,
-    this.subtitle,
     this.turnsLeft,
     this.hint,
   });
@@ -79,8 +77,6 @@ class StatusReadout {
         title: isBuff
             ? l10n.tabBuff(name, status.value)
             : l10n.tabDebuff(name, status.value),
-        subtitle:
-            duration > 0 && duration < _permanent ? l10n.tabTurns(duration) : null,
         turnsLeft: duration < _permanent ? duration : null,
         hint: switch (status.id) {
           'weakness' => l10n.statusWeaknessHint(
@@ -175,7 +171,6 @@ class StatusReadout {
           restValue: '${line.points}',
           tone: ReadoutTone.charged,
           title: l10n.tabChargeOpen(state, line.points),
-          subtitle: l10n.tabChargeBonus(line.value),
         ),
       RuptureKind.weakenDealt => StatusReadout(
           key: key,
@@ -184,9 +179,6 @@ class StatusReadout {
           restValue: state,
           tone: ReadoutTone.debuff,
           title: state,
-          subtitle: line.state == ChargeState.brokenPending
-              ? l10n.tabChargeWeakenNext(line.value)
-              : l10n.tabChargeWeakenNow(line.value),
         ),
       _ => StatusReadout(
           key: key,

@@ -1,5 +1,7 @@
 # Produire un fond de fenêtre en pixel art
 
+> Le jeu ne lit plus les fonds de fenêtre depuis la `0.6.3` (B101) : ce document reste pour l'histoire de la chaîne.
+
 **État au 23/11/2026.** La méthode est encore en itération. Les commandes exactes et les prérequis sont dans le [README des outils](../tools/README.md), avec les règles communes à toutes les images. Des cas complets sont racontés dans [les exemples](exemples/).
 
 Il existe deux sortes de fonds, et elles ne se font pas de la même façon. **Depuis le 23/11/2026, le décor d'écran a son propre document** : [le workflow des décors](workflow_decor.md). Celui-ci ne décrit plus que le fond de fenêtre.

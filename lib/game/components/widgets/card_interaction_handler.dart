@@ -3,8 +3,8 @@ import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
 import 'package:flutter/material.dart';
 import '../card_component.dart';
+import '../../systems/hand_geometry.dart';
 import '../entities/enemy_card.dart';
-import '../../systems/entity_hover.dart';
 import '../../../models/data/card_data.dart';
 import '../../../services/audio/game_moment.dart';
 import '../visual_effects/ribbon_trail.dart';
@@ -16,7 +16,11 @@ class CardInteractionHandler {
 
   void onTapDown(TapDownEvent event) {
     if (cardComponent.isEnteringHand || cardComponent.isPlayed) return;
-    if (cardComponent.game.focusedCard == cardComponent) {
+    if (!cardComponent.game.handRaised) {
+      // Au doigt, le premier toucher d'une carte au repos remonte la main et
+      // ne fait rien d'autre (B119).
+      cardComponent.game.raiseHand();
+    } else if (cardComponent.game.focusedCard == cardComponent) {
       cardComponent.game.setFocusedCard(null);
     } else {
       // La carte devient la carte focalisee : c'est le geste de "pick up"
@@ -67,7 +71,7 @@ class CardInteractionHandler {
     cardComponent.priority = 200;
 
     cardComponent.angle = 0;
-    cardComponent.scale = Vector2.all(cardComponent.game.scaleFactor * 0.88 * 1.25);
+    cardComponent.scale = Vector2.all(cardComponent.game.handCardScale * 1.25);
     cardComponent.refreshVisuals();
   }
 
@@ -78,7 +82,8 @@ class CardInteractionHandler {
     cardComponent.position += event.canvasDelta;
     cardComponent.targetTilt = (event.canvasDelta.x * 0.08).clamp(-0.4, 0.4);
 
-    bool isInCancelZone = cardComponent.position.y > cardComponent.game.size.y * 0.68;
+    bool isInCancelZone = cardComponent.position.y >
+        handCancelY(cardComponent.game.size.y);
     if (isInCancelZone != cardComponent.isHoveringCancelZone) {
       cardComponent.isHoveringCancelZone = isInCancelZone;
       applyCancelZoneFeedback(cardComponent.isHoveringCancelZone);
@@ -158,10 +163,8 @@ class CardInteractionHandler {
     cardComponent.game.highlightEnemy(null);
   }
 
-  /// L'ennemi sous la carte glissée, celui qui recevra le lâcher : entre deux
-  /// zones qui se chevauchent, le dessiné par-dessus.
-  EnemyCard? findHoveredEnemy(Vector2 canvasPos) => topmostWhere(
-        cardComponent.game.enemiesInDrawOrder,
-        (enemy) => enemy.zoneContains(canvasPos),
-      );
+  /// L'ennemi sous la carte glissée, celui qui recevra le lâcher : l'arbitre
+  /// du jeu.
+  EnemyCard? findHoveredEnemy(Vector2 canvasPos) =>
+      cardComponent.game.enemyAt(canvasPos);
 }

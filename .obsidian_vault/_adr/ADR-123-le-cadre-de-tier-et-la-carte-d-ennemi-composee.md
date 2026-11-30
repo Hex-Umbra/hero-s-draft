@@ -8,11 +8,13 @@ description: The enemy card composed in layers (P-05 bestiary, wave 2) — windo
 
 ✅ Accepté — 2026-11-25 (P-05, le bestiaire ; décisions du propriétaire B66 à B82 au cadrage, B83 à B89
 sur la spec, tranchées sur maquettes le 25/11, B90 à B93 le même jour après ses tests ; B92 réduit les languettes d'un quart sans déplacer la rangée ; B93 garde la rangée sous la barre du haut). **Vague 2 du [cadrage du bestiaire](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md),
-testée par le propriétaire (7 tests manuels validés sur 25, aucun échec), fusionnée dans `main` le 2026-11-25 par la PR #62 (commit de fusion `d45ae32f`), CI verte, tag `v0.6.2` à poser par le propriétaire.**
+testée par le propriétaire (7 tests manuels validés sur 25, aucun échec), fusionnée dans `main` le 2026-11-25 par la PR #62 (commit de fusion `d45ae32f`), taguée `v0.6.2` sur ce commit le 2026-11-26, CI de `main` et release vertes, release publiée — close, constatée le 2026-11-27 à la porte d'entrée de la vague 3 et re-vérifiée par `gh` le même jour.**
 [Spec](../../docs/superpowers/specs/2026-11-25-p05-cadres-et-decors-design.md) (deux tours),
 [plan](../../docs/superpowers/plans/2026-11-25-p05-cadres-et-decors.md) (deux tours, décisions D1 à
 D15), [compte rendu](../../docs/superpowers/reports/2026-11-25-bestiaire-vague-2-compte-rendu.md) ;
 leurs motifs ne se recopient pas ici.
+
+**Amendé par [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)** (vague 3 bis du bestiaire, la mise en scène, livrée sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du propriétaire) sur le compositing et le placement, ses points 1 à 5 et 7 à 10 : plus de fond de fenêtre ni de cadre (B101), du cadre ne reste que la marque du tier sur la barre (B102) ; l'entité ancrée au sol, sa zone et son contour sur sa silhouette ; l'arc au lieu de la rangée (B104) ; une seule échelle `s` (B105) ; la fiche qui agrandit sur place (B106). Sa couture de lieu (point 6), sans les fonds de fenêtre, son export et la fenêtre maximisée (point 11) restent. Le corps ci-dessous décrit la vague 2 telle que livrée ; où l'ADR-125 le contredit, il fait foi.
 
 **Amende [ADR-121](ADR-121-l-interface-des-ennemis-en-combat.md)** : la barre de PV prend la largeur
 du gabarit et non celle de la carte, les languettes se posent contre lui, la zone de la carte devient

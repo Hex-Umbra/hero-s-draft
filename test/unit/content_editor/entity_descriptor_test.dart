@@ -7,7 +7,6 @@ import 'package:roguelike_card_game/models/data/card_delta.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/signature_evolution_data.dart';
 import 'package:roguelike_card_game/models/data/stat_rule.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/services/content_editor/entity_descriptor.dart';
 
 void main() {
@@ -222,10 +221,17 @@ void main() {
     }
   });
 
-  test('la classe : classCard obligatoire, iconPath optionnel', () {
+  test('la classe : classCard, combatSprite et combatShadow obligatoires, '
+      'iconPath optionnel', () {
     final hero = kEntityDescriptors[EntityCategory.heroClass]!;
     expect(hero.imagePathOf('gambler', 'classCard'),
         'assets/data/classes/gambler/gambler.png');
+    expect(hero.imagePathOf('gambler', 'combatSprite'),
+        'assets/data/classes/gambler/combat.png');
+    expect(hero.imagePathOf('gambler', 'combatShadow'),
+        'assets/data/classes/gambler/combat_shadow.png');
+    expect(hero.isComputedImage('combatSprite'), isTrue);
+    expect(hero.isComputedImage('combatShadow'), isTrue);
     expect(hero.imagePathOf('gambler', 'iconPath'),
         'assets/data/classes/gambler/icon.png');
     expect(hero.isComputedImage('classCard'), isTrue);
@@ -236,6 +242,9 @@ void main() {
     final enemy = kEntityDescriptors[EntityCategory.enemy]!;
     expect(enemy.imagePathOf('gobelin', 'spritePath'),
         'assets/data/enemies/gobelin/sprite.png');
+    expect(enemy.imagePathOf('gobelin', 'shadowPath'),
+        'assets/data/enemies/gobelin/sprite_shadow.png');
+    expect(enemy.isComputedImage('shadowPath'), isTrue);
     expect(enemy.imagePathOf('gobelin', 'sfx'), isNull,
         reason: 'un son n est pas une image');
   });
@@ -285,7 +294,8 @@ void main() {
   //   en texte ;
   // - `spritePath` d'une carte : lu par `CardData`, reserve aux illustrations
   //   a venir, sans lecteur a l'ecran. Exclusion nommee, test ci-dessous ;
-  // - `classCard` / `spritePath` d'une classe et d'un ennemi, calcules par
+  // - `classCard`, `combatSprite`, `combatShadow` / `spritePath` d'une classe
+  //   et d'un ennemi, calcules par
   //   `EntityWriter` a partir de l'identifiant ;
   // - `iconPath`, derive de l'identifiant par `ClassRecipe` ;
   // - `skills`, alimente signature par signature par `_registerSignature` ;
@@ -483,13 +493,14 @@ void main() {
         {'choices[].actions[].type'});
   });
 
-  test('le type d intention d un ennemi est une enumeration imbriquee', () {
-    // `EnemyIntent.fromJson` retombe en silence sur `attack` : sans cette
-    // declaration, une faute de frappe devient une attaque.
-    expect(
-      kEntityDescriptors[EntityCategory.enemy]!.enumKeys['intents[].type'],
-      IntentType.values.map((e) => e.name).toList(),
-    );
+  test('les types, cibles et statuts d un effet d intention sont des '
+      'enumerations imbriquees', () {
+    final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
+    expect(enumKeys['intents[].effects[].type'],
+        ['damage', 'armor', 'apply_status']);
+    expect(enumKeys['intents[].effects[].target'], ['hero', 'self']);
+    expect(enumKeys['intents[].effects[].statusId'], ['might']);
+    expect(enumKeys.containsKey('intents[].type'), isFalse);
   });
 
   // `forge_slot_row.dart` lit `color` et `icon` par leur nom (`amberAccent`,

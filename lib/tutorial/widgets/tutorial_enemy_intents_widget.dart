@@ -1,95 +1,120 @@
 import 'package:flutter/material.dart';
 
-import '../../models/enemy_instance.dart';
+import '../../game/systems/intent_texts.dart';
+import '../../l10n/app_localizations.dart';
+import '../../models/data/card_data.dart';
 import '../../models/enemy_intent.dart';
-import '../../models/entity_stats.dart';
-import '../../ui/widgets/hud/enemy_intents_panel.dart';
-import '../tutorial_engine.dart';
+import '../../ui/widgets/hud/intent_pip_chip.dart';
+import 'tutorial_scene_painters.dart';
 
-/// Un palier d'attaque de `enemy_intents_panel.dart` : son icône, sa
-/// couleur, son libellé bilingue et le seuil de valeur qui le déclenche.
-/// Sert uniquement à légender le panneau ci-dessous ; le calcul du palier
-/// lui-même reste dans `EnemyIntentsPanel`, jamais dupliqué ici.
+/// Le libellé bilingue d'un palier d'attaque, dans l'ordre des paliers. Son
+/// icône, sa couleur et ses bornes se lisent sur `IntentKind` et `IntentPips`,
+/// jamais recopiées ici (spec P-05 vague 3, A8).
 class _IntentTierLegend {
-  final IconData icon;
-  final Color color;
   final String labelFr;
   final String labelEn;
-  final String range;
 
-  const _IntentTierLegend({
-    required this.icon,
-    required this.color,
-    required this.labelFr,
-    required this.labelEn,
-    required this.range,
-  });
+  const _IntentTierLegend(this.labelFr, this.labelEn);
 }
 
-/// Étape 11 — les intentions ennemies, sur le vrai panneau du HUD.
+/// Étape 11 — les intentions ennemies, sur un schéma de la scène neuve.
 ///
-/// Le panneau réellement affiché en combat (`EnemyIntentsPanel`) est
-/// réutilisé tel quel, avec quatre `EnemyInstance` fixtures qui ne varient
-/// que par la valeur de leur intention (4, 8, 15, 22). `effectiveIntent`
-/// range chacune dans un des quatre paliers d'attaque réels : les icônes,
-/// couleurs et valeurs de chaque ligne, comme les libellés de leur
-/// infobulle, viennent du panneau lui-même, jamais d'une copie locale.
+/// Un ennemi schématique sur le sol de la scène, ses pastilles d'intention
+/// (`IntentPipChip`, bâties par `IntentPips.of`) au-dessus de sa barre de PV,
+/// comme en combat. La légende des paliers d'attaque lit `IntentKind` et
+/// `IntentPips` : les icônes, couleurs et bornes de chaque ligne ne sont
+/// jamais recopiées ici.
 class TutorialEnemyIntentsWidget extends StatelessWidget {
-  final TutorialEngine engine;
-  const TutorialEnemyIntentsWidget({super.key, required this.engine});
+  const TutorialEnemyIntentsWidget({super.key});
 
   static const List<_IntentTierLegend> _tiers = [
-    _IntentTierLegend(
-      icon: Icons.bolt,
-      color: Color(0xFFF39C12),
-      labelFr: 'Rapide',
-      labelEn: 'Quick',
-      range: '< 6',
-    ),
-    _IntentTierLegend(
-      icon: Icons.flash_on,
-      color: Color(0xFFFF7675),
-      labelFr: 'Attaque',
-      labelEn: 'Attack',
-      range: '6–11',
-    ),
-    _IntentTierLegend(
-      icon: Icons.whatshot,
-      color: Color(0xFFE74C3C),
-      labelFr: 'Lourde',
-      labelEn: 'Heavy',
-      range: '12–19',
-    ),
-    _IntentTierLegend(
-      icon: Icons.gavel,
-      color: Color(0xFFC0392B),
-      labelFr: 'Dévastatrice',
-      labelEn: 'Devastating',
-      range: '≥ 20',
-    ),
+    _IntentTierLegend('Rapide', 'Quick'),
+    _IntentTierLegend('Attaque', 'Attack'),
+    _IntentTierLegend('Lourde', 'Heavy'),
+    _IntentTierLegend('Dévastatrice', 'Devastating'),
   ];
 
-  /// Ennemi d'entraînement dont l'intention d'attaque affichée vaut [value].
-  ///
-  /// `might: data.baseDamage` annule le multiplicateur de mise à l'échelle
-  /// d'`EnemyInstance.effectiveIntent` (`stats.might / data.baseDamage`) :
-  /// la valeur rendue par le panneau est bien [value].
-  EnemyInstance _sample(int value) {
-    final data = engine.fixtures.trainingEnemy;
-    return EnemyInstance(
-      data: data,
-      stats: EntityStats(
-        maxPv: data.maxHp,
-        currentPv: data.maxHp,
-        armure: 0,
-        might: data.baseDamage,
+  /// Les bornes de chaque palier d'attaque, en texte, lues sur [thresholds] :
+  /// la première sous le premier seuil, la dernière à partir du dernier.
+  static List<String> attackRanges(List<int> thresholds) => [
+        '< ${thresholds.first}',
+        for (var i = 1; i < thresholds.length; i++)
+          '${thresholds[i - 1]}–${thresholds[i] - 1}',
+        '≥ ${thresholds.last}',
+      ];
+
+  /// Le schéma : un ennemi sur le sol de la scène, sa pastille d'intention
+  /// au-dessus de sa marque de tier et de sa barre de PV.
+  Widget _scheme(AppLocalizations l10n) {
+    final pips = IntentPips.of(
+      EnemyIntent([
+        EnemyEffect(
+          CardEffect(type: 'damage', value: 8),
+          EnemyEffectTarget.hero,
+        ),
+      ]),
+      skipped: false,
+      l10n: l10n,
+    );
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: CustomPaint(
+        painter: const SceneBackdropPainter(horizon: 0.72),
+        child: SizedBox(
+          width: 250,
+          height: 200,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [for (final pip in pips) IntentPipChip(pip)],
+              ),
+              const Icon(Icons.diamond, color: Colors.amber, size: 12),
+              const SizedBox(height: 2),
+              Container(
+                width: 110,
+                height: 14,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD64541),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                child: const Text(
+                  '21/28',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                width: 64,
+                height: 90,
+                child: CustomPaint(
+                  painter: const SilhouettePainter(
+                    pathOf: creatureSilhouettePath,
+                    color: enemySilhouetteColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-      currentIntent: EnemyIntent(type: IntentType.attack, value: value),
     );
   }
 
-  Widget _legendRow(bool isFrench, _IntentTierLegend tier) {
+  /// La ligne du palier d'indice [index] : son icône et sa couleur sont celles
+  /// d'une attaque à sa borne basse.
+  Widget _legendRow(bool isFrench, _IntentTierLegend tier, int index) {
     final label = isFrench ? tier.labelFr : tier.labelEn;
+    final lower = [0, ...IntentKind.attackThresholds][index];
+    final (icon, color) = IntentPips.visuals(IntentKind.ofDamage(lower));
+    final range = attackRanges(IntentKind.attackThresholds)[index];
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -98,24 +123,24 @@ class TutorialEnemyIntentsWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
-              color: tier.color.withValues(alpha: 0.12),
+              color: color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(tier.icon, color: tier.color, size: 16),
+            child: Icon(icon, color: color, size: 16),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               label,
               style: TextStyle(
-                color: tier.color,
+                color: color,
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
               ),
             ),
           ),
           Text(
-            tier.range,
+            range,
             style: const TextStyle(
               color: Colors.white54,
               fontSize: 12,
@@ -130,7 +155,7 @@ class TutorialEnemyIntentsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFrench = Localizations.localeOf(context).languageCode == 'fr';
-    final enemies = [4, 8, 15, 22].map(_sample).toList();
+    final l10n = AppLocalizations.of(context)!;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -139,8 +164,8 @@ class TutorialEnemyIntentsWidget extends StatelessWidget {
         children: [
           Text(
             isFrench
-                ? 'Le panneau réel (normalement en bas à droite) :'
-                : 'The real panel (normally bottom-right):',
+                ? 'Leur intention s\'affiche au-dessus de leur barre de PV :'
+                : 'Their intent shows above their HP bar:',
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.white70,
@@ -149,7 +174,7 @@ class TutorialEnemyIntentsWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          EnemyIntentsPanel(enemies: enemies),
+          _scheme(l10n),
           const SizedBox(height: 20),
           Container(
             width: 250,
@@ -175,7 +200,7 @@ class TutorialEnemyIntentsWidget extends StatelessWidget {
                   ),
                 ),
                 const Divider(color: Colors.white12, height: 14),
-                ..._tiers.map((tier) => _legendRow(isFrench, tier)),
+                for (final (i, tier) in _tiers.indexed) _legendRow(isFrench, tier, i),
               ],
             ),
           ),

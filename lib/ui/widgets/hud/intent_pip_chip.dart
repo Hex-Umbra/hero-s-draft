@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+
+import '../../../game/systems/intent_texts.dart';
+
+/// Une pastille d'intention dessinée, celle du panneau et de la fiche d'un
+/// ennemi.
+class IntentPipChip extends StatelessWidget {
+  final IntentPip pip;
+
+  /// Le liseré de la pastille survolée ; `null` hors du survol.
+  final Color? hoverColor;
+
+  const IntentPipChip(this.pip, {super.key, this.hoverColor});
+
+  /// La marge de chaque côté de la pastille, que la fiche retire de l'écart
+  /// qui la suit.
+  static const double marginX = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final hover = hoverColor;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: marginX, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: pip.color.withAlpha(pip.waiting ? 10 : 20),
+        borderRadius: BorderRadius.circular(6),
+        border: hover != null
+            ? Border.all(color: hover, width: 1.5)
+            : Border.all(color: pip.color.withAlpha(60), width: 1.0),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(pip.icon, color: pip.color, size: 14),
+          const SizedBox(width: 4),
+          Text(
+            pip.value,
+            style: TextStyle(
+              color: pip.color,
+              fontSize: 12,
+              fontWeight: pip.waiting ? null : FontWeight.bold,
+              fontStyle: pip.waiting ? FontStyle.italic : null,
+              decoration: pip.struck ? TextDecoration.lineThrough : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

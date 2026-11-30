@@ -18,7 +18,9 @@ Le codebase utilise exhaustivement des enums pour éliminer les typos et optimis
 | `CardRarity` | `card_data.dart` | `common`, `uncommon`, `rare`, `epic`, `legendary` |
 | `CardTarget` | `card_data.dart` | `singleEnemy`, `allEnemies`, `self`, `none` |
 | `MapNodeType` | `map_node.dart` | `combat`, `elite`, `shop`, `rest`, `event`, `boss`, `relicExchange`, `forgeFusion` |
-| `IntentType` | `enemy_intent.dart` | `attack`, `defend`, `buff` |
+| `IntentKind` | `enemy_intent.dart` | `quickAttack`, `attack`, `heavyAttack`, `devastatingAttack`, `defend`, `buff` — le genre d'un effet d'intention, porteur des seuils 6/12/20 ; remplace `IntentType` (`attack`, `defend`, `buff`) depuis la vague 3 du bestiaire, sur sa branche ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) — re-lu le 2026-11-27 |
+| `EnemyEffectTarget` | `enemy_intent.dart` | `hero`, `self` — la cible d'un effet d'ennemi, vue de son lanceur (même vague) |
+| `EnemyActionCue` | `enemy_action.dart` | `strike`, `guard`, `empower`, `frozen` — ce que le rendu montre d'une action ennemie (même vague) |
 | `StatusType` | `status_effect.dart` | `buff`, `debuff` |
 | `TurnPhase` | `combat_state.dart` | `player`, `enemy` |
 | `RelicTrigger` | `relic_data.dart` | `startOfRun`, `startOfCombat`, `startOfTurn`, `endOfTurn`, `onCardPlayed`, `onEnemyKilled`, `onAttackPlayed`, `onSkillPlayed`, `onPowerPlayed`, `onDamageTaken` (P-41 lot B, *Ferveur*), `onDamagingCardPlayed` (vague 8, *Marque du Mage*) — re-lu le 2026-11-18 ; les deux derniers ne sont écoutés par aucune relique |
@@ -53,6 +55,12 @@ double get scaleFactor => (size.y / 800).clamp(0.85, 2.5);
 - **Hauteur de référence** : 800px (résolution portrait mobile standard).
 - **Clamp** : de 0.85 (plancher mobile étroit) à 2.5 (plafond 4K).
 - Les composants Flame du héros et de la main (cartes, espacements, rayons d'arc de main, positions) sont multipliés par ce coefficient. **Les ennemis non** : depuis la vague 2 (fusionnée dans `main` par la PR #62), leur carte suit la taille de `boardScaleFor` (celle du héros, B90, B91), en pixels physiques — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md), qui amende [ADR-002](../_adr/ADR-002-responsivite-dynamique-par-scalefactor.md).
+- *Sur la branche de la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **le héros non plus**. Tout le plateau, héros et ennemis, suit l'échelle unique `s` de
+  `BoardUnit.of` — un pixel d'écran par pixel d'art en 1080p, arrondie à l'entier à 10 % près quand l'ombre du
+  héros garde sa marge au-dessus du bord bas (`heroShadowClearance`, ADR-126), lissée sinon — ; la formule ci-dessus vit dans `handScaleFor`
+  (`hand_geometry.dart`), que lisent la main (`handCardScaleFor`, × 0,88) et le HUD (`u = hudUnitFor(H)`, 1 en
+  1080). Les mesures de mise en page se donnent en **px réf** — un pixel des maquettes 1080p —, × `s` sur le
+  plateau, × `u` pour le HUD.
 
 #### 8.4.2. Stratégies de Responsivité de l'UI Flutter (Patrons Unifiés)
 Pour l'UI Flutter (notamment le système de tutoriel), quatre patrons majeurs de responsivité sont standardisés et doivent être appliqués :

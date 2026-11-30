@@ -4,13 +4,29 @@ import 'package:flutter/material.dart';
 class LinearProgressBarComponent extends PositionComponent {
   double percentage;
   double armorPercentage;
+
+  /// La part que couvre la traîne, sous le remplissage : la baisse animée de
+  /// la barre du héros ; 0 pour un ennemi.
+  double trailPercentage;
   final double borderRadius;
+  final List<Color> fillColors;
+  final List<Color> trailColors;
+
+  /// Le rouge d'un ennemi : foncé, vif, corail.
+  static const List<Color> enemyFill = [
+    Color(0xFF8B0000),
+    Color(0xFFE74C3C),
+    Color(0xFFFF7675),
+  ];
 
   LinearProgressBarComponent({
     required Vector2 size,
     required this.percentage,
     this.armorPercentage = 0.0,
+    this.trailPercentage = 0.0,
     this.borderRadius = 4.0,
+    this.fillColors = enemyFill,
+    this.trailColors = const [],
   }) : super(size: size);
 
   @override
@@ -22,37 +38,11 @@ class LinearProgressBarComponent extends PositionComponent {
     final bgPaint = Paint()..color = Colors.black.withAlpha(200);
     canvas.drawRRect(rrect, bgPaint);
 
+    if (trailPercentage > 0 && trailColors.isNotEmpty) {
+      _drawFill(canvas, rrect, trailPercentage, trailColors);
+    }
     if (percentage > 0) {
-      canvas.save();
-      canvas.clipRRect(rrect);
-
-      // 2. Dessine le remplissage de PV avec gradient (Rouge) doté d'un padding pour loger à l'intérieur
-      final double pvVertPad = 2.0;
-      final double pvHorizPad = 1.5;
-      final fillRect = Rect.fromLTWH(
-        pvHorizPad,
-        pvVertPad,
-        (size.x * percentage.clamp(0.0, 1.0)) - (pvHorizPad * 2),
-        size.y - (pvVertPad * 2),
-      );
-      final pvRRect = RRect.fromRectAndRadius(
-        fillRect,
-        const Radius.circular(2.0),
-      );
-
-      final fillPaint = Paint()
-        ..shader = const LinearGradient(
-          colors: [
-            Color(0xFF8B0000), // Rouge foncé
-            Color(0xFFE74C3C), // Rouge vif
-            Color(0xFFFF7675), // Rouge clair / corail
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ).createShader(fillRect);
-
-      canvas.drawRRect(pvRRect, fillPaint);
-      canvas.restore();
+      _drawFill(canvas, rrect, percentage, fillColors);
     }
 
     if (armorPercentage > 0) {
@@ -105,5 +95,29 @@ class LinearProgressBarComponent extends PositionComponent {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
     canvas.drawRRect(rrect, borderPaint);
+  }
+
+  /// Le remplissage intérieur, à [part] de la largeur, dans le dégradé [colors].
+  void _drawFill(Canvas canvas, RRect frame, double part, List<Color> colors) {
+    canvas.save();
+    canvas.clipRRect(frame);
+    const vertical = 2.0;
+    const horizontal = 1.5;
+    final fillRect = Rect.fromLTWH(
+      horizontal,
+      vertical,
+      size.x * part.clamp(0.0, 1.0) - horizontal * 2,
+      size.y - vertical * 2,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(fillRect, const Radius.circular(2.0)),
+      Paint()
+        ..shader = LinearGradient(
+          colors: colors,
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ).createShader(fillRect),
+    );
+    canvas.restore();
   }
 }

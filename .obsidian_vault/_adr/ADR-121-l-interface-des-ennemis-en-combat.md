@@ -36,7 +36,16 @@ des charges se lisent au repos et au déroulé des languettes — et
 `StatBadge` et `HealthBar` : le différé de Z-Sync vaut désormais pour la barre et les languettes.
 Chacun de ces ADR ne change que de Statut.
 
-**Amendé par [ADR-123](ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)** (vague 2 du bestiaire, fusionnée dans `main` par la PR #62, en attente du test, de la PR, de la fusion et du tag) : la barre à la largeur du gabarit, les languettes contre lui, la zone du canevas devenue le test d'appui de la carte, la fiche doublée au lieu de 1,25, le contour autour de la fenêtre. Le corps ci-dessous décrit la vague 1 telle que livrée ; où l'ADR-123 le contredit, il fait foi.
+**Fusionné dans `main` le 2026-11-22 par la PR #57, tagué `v0.6.1`** (constaté le 2026-11-25 à la porte d'entrée de la vague 2).
+
+**Complété par [ADR-124](ADR-124-le-langage-des-intentions.md)** (vague 3 du bestiaire, livrée sur
+la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag
+du propriétaire) sur ce que ses « Conséquences » laissaient à la vague de B1 : une pastille par effet,
+et les seuils 6, 12 et 20 écrits une fois, dans `IntentKind`.
+
+**Amendé par [ADR-123](ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)** (vague 2 du bestiaire, fusionnée dans `main` le 2026-11-25 par la PR #62, taguée `v0.6.2` le 2026-11-26) : la barre à la largeur du gabarit, les languettes contre lui, la zone du canevas devenue le test d'appui de la carte, la fiche doublée au lieu de 1,25, le contour autour de la fenêtre. Le corps ci-dessous décrit la vague 1 telle que livrée ; où l'ADR-123 le contredit, il fait foi.
+
+**Amendé par [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)** (vague 3 bis du bestiaire, la mise en scène, livrée sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le panneau des intentions, les languettes des ennemis et le déroulé des languettes disparaissent (B9 et B39 caduques) ; les pastilles, la barre et trois statuts se posent au-dessus de la silhouette (B102, B103) ; la fiche agrandit l'entité sur place, ennemi ou héros (B106, B113). Où l'ADR-125 contredit le corps, il fait foi.
 
 ### Contexte
 

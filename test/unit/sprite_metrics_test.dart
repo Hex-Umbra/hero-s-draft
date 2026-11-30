@@ -1,0 +1,146 @@
+import 'dart:typed_data';
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/sprite_metrics.dart';
+
+/// Les octets RGBA d'un canevas [width] × [height] dont seuls les pixels de
+/// [opaque] sont d'alpha non nul.
+Uint8List _rgba(int width, int height, Iterable<(int, int)> opaque) {
+  final bytes = Uint8List(width * height * 4);
+  for (final (x, y) in opaque) {
+    bytes[(y * width + x) * 4 + 3] = 255;
+  }
+  return bytes;
+}
+
+Iterable<(int, int)> _block(int x0, int x1, int y0, int y1) =>
+    [for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) (x, y)];
+
+SpriteMask _maskOf(int width, int height, Iterable<(int, int)> opaque) =>
+    SpriteMask.fromRgba(_rgba(width, height, opaque), width, height);
+
+void main() {
+  test('la boite, les pieds, le haut, les etendues et la hauteur', () {
+    final metrics = SpriteMetrics.fromRgba(
+        _rgba(20, 30, _block(4, 15, 6, 17)), 20, 30);
+
+    expect(metrics.box, const Rect.fromLTRB(4, 6, 16, 18));
+    expect(metrics.ground, 18);
+    expect(metrics.feetX, 10);
+    expect(metrics.top, 6);
+    expect(metrics.left, 6);
+    expect(metrics.right, 6);
+    expect(metrics.height, 12);
+  });
+
+  test('le sol reste H - 12 meme quand une arme descend plus bas', () {
+    final metrics = SpriteMetrics.fromRgba(
+        _rgba(20, 30, [..._block(4, 15, 6, 17), (10, 25)]), 20, 30);
+
+    expect(metrics.ground, 18);
+    expect(metrics.box.bottom, 26);
+    expect(metrics.height, 12);
+  });
+
+  test('une image vide : boite vide, hauteur nulle, rien ne se touche', () {
+    final metrics = SpriteMetrics.fromRgba(_rgba(10, 10, const []), 10, 10);
+
+    expect(metrics.box.isEmpty, isTrue);
+    expect(metrics.height, 0);
+    expect(metrics.left, 0);
+    expect(metrics.right, 0);
+    for (var y = 0; y < 10; y++) {
+      for (var x = 0; x < 10; x++) {
+        expect(metrics.mask.at(x, y), isFalse);
+        expect(metrics.hitMask.at(x, y), isFalse);
+      }
+    }
+  });
+
+  test('une hampe d un pixel se touche a 4 pixels et pas a 5', () {
+    final metrics = SpriteMetrics.fromRgba(
+        _rgba(30, 30, _block(10, 10, 2, 20)), 30, 30);
+
+    expect(metrics.hitMask.at(14, 10), isTrue);
+    expect(metrics.hitMask.at(15, 10), isFalse);
+    expect(metrics.mask.at(11, 10), isFalse);
+  });
+
+  test('le vide entre deux ailes reste hors du masque', () {
+    final metrics = SpriteMetrics.fromRgba(
+        _rgba(20, 15, [..._block(0, 4, 5, 9), ..._block(15, 19, 5, 9)]), 20, 15);
+
+    expect(metrics.mask.at(10, 7), isFalse);
+    expect(metrics.hitMask.at(10, 7), isFalse);
+    expect(metrics.hitMask.at(8, 7), isTrue);
+  });
+
+  test('la dilatation carree n a pas de trou : hampe, diagonale, pointe', () {
+    const size = 30;
+    final shapes = <String, List<(int, int)>>{
+      'hampe': [for (var y = 5; y <= 15; y++) (10, y)],
+      'diagonale': [for (var i = 5; i <= 15; i++) (i, i)],
+      'pointe': [
+        for (var row = 0; row <= 8; row++)
+          for (var x = 10 - row; x <= 10 + row; x++) (x, 3 + row),
+      ],
+    };
+    for (final entry in shapes.entries) {
+      final mask = _maskOf(size, size, entry.value);
+      final dilated = mask.dilated(2);
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) {
+          var expected = false;
+          for (var dy = -2; dy <= 2; dy++) {
+            for (var dx = -2; dx <= 2; dx++) {
+              if (mask.at(x + dx, y + dy)) expected = true;
+            }
+          }
+          expect(dilated.at(x, y), expected, reason: '${entry.key} ($x, $y)');
+        }
+      }
+    }
+
+    final shaft = _maskOf(size, size, shapes['hampe']!).dilated(2);
+    var count = 0;
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        if (shaft.at(x, y)) count++;
+      }
+    }
+    expect(count, 75);
+  });
+
+  test('EntityZone lit le masque pose et ses rectangles', () {
+    final mask = _maskOf(10, 10, const [(3, 4)]);
+    final zone = EntityZone(
+        mask: mask, origin: const Offset(100, 50), scale: 2);
+
+    expect(zone.contains(const Offset(107, 59)), isTrue);
+    expect(zone.contains(const Offset(105, 59)), isFalse);
+    expect(zone.contains(const Offset(109, 59)), isFalse);
+
+    final withRect = EntityZone(
+      mask: mask,
+      origin: const Offset(100, 50),
+      scale: 2,
+      rects: [const Rect.fromLTWH(0, 0, 10, 10)],
+    );
+    expect(withRect.contains(const Offset(5, 5)), isTrue);
+  });
+
+  test('EntityZone a echelle nulle ne contient que ses rectangles', () {
+    final full = _maskOf(4, 4, _block(0, 3, 0, 3));
+    final zone = EntityZone(mask: full, origin: Offset.zero, scale: 0);
+    expect(zone.contains(Offset.zero), isFalse);
+
+    final withRect = EntityZone(
+      mask: full,
+      origin: Offset.zero,
+      scale: 0,
+      rects: [const Rect.fromLTWH(0, 0, 4, 4)],
+    );
+    expect(withRect.contains(const Offset(1, 1)), isTrue);
+  });
+}

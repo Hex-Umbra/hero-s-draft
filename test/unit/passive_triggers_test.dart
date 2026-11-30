@@ -11,10 +11,10 @@ import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 
 import 'shipped_data.dart';
+import 'intent_fixtures.dart';
 
 /// Ce qui déclenche un passif (spec P-41, §6.4) : les déclencheurs que le
 /// lot B pose, et les compteurs par tour et par combat.
@@ -42,7 +42,7 @@ void main() {
     baseDamage: 1,
     spritePath: 'slime.png',
     tier: 1,
-    intents: [EnemyIntent(type: IntentType.attack, value: 1)],
+    intents: [attackIntent(1)],
   );
 
   late ProviderContainer container;

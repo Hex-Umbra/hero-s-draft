@@ -1,6 +1,5 @@
-import 'dart:math';
+import 'dart:ui' show Size;
 import 'package:flame/components.dart';
-import 'package:flame/effects.dart';
 import '../heros_draft_game.dart';
 import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
@@ -10,7 +9,6 @@ import '../../models/fire_wave_report.dart';
 import '../components/entities/hero_card.dart';
 import '../components/entities/enemy_card.dart';
 import '../components/card_component.dart';
-import 'window_background.dart';
 
 class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   RunState? currentState;
@@ -22,9 +20,6 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   /// Le dernier compte rendu de vague du Feu montré : chaque vague en écrit un
   /// neuf, que l'état garde tel quel jusqu'à la suivante.
   FireWaveReport? _lastFireWaveReport;
-
-  /// L'aléa du fond de fenêtre de chaque carte qui naît (B87).
-  final Random _backgroundRandom = Random();
 
   @override
   void update(double dt) {
@@ -56,9 +51,10 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
 
       game.heroCard = HeroCard(
         state.heroStats,
-        imagePath: heroData.classCard,
+        hero: heroData,
+        metrics: game.metricsOf(heroData.combatSprite),
       );
-      game.heroCard!.position = Vector2(game.size.x / 2, game.size.y * 0.51);
+      game.heroCard!.position = game.heroFeet;
       game.add(game.heroCard!);
     } else {
       game.heroCard!.updateStats(state.heroStats);
@@ -67,6 +63,10 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     for (var card in game.handCards) {
       card.refreshVisuals();
     }
+
+    // La run morte ferme toute fiche, celle du héros comprise (§5.10).
+    if (state.isDead) game.closeInspection();
+    game.refreshMedallions();
   }
 
   void _applyDeckState(DeckState deck) {
@@ -113,19 +113,8 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       if (game.isCardAnimating) {
         card.isPendingDeath = true;
       } else {
-        card.isDead = true;
-        card.isPendingDeath = true;
         game.audio.onMoment(GameMoment.enemyDeath, source: card.data);
-        card.add(OpacityEffect.to(0.0, EffectController(duration: 0.4)));
-        card.add(
-          ScaleEffect.to(
-            Vector2.zero(),
-            EffectController(duration: 0.4),
-            onComplete: () {
-              card.removeFromParent();
-            },
-          ),
-        );
+        card.playDeath();
         game.enemyCards.remove(card);
         immediateRemovals = true;
       }
@@ -167,23 +156,19 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         );
       } else {
         final tier = enemyInstance.data.tier;
-        final frame = game.tierFrames.of(tier);
-        if (frame == null) {
+        final markPath = game.tierMarks.markFor(tier);
+        if (markPath == null) {
           throw StateError(
             "L'ennemi ${enemyInstance.id} est du tier $tier, "
-            "dont aucun cadre n'est declare",
+            "dont aucune marque n'est declaree",
           );
         }
-        final backgrounds = game.location?.windowBackgrounds ?? const [];
+        final mark = game.images.fromCache(markPath);
         final enemyCard = EnemyCard(
           instance: enemyInstance,
-          frame: frame,
-          windowBackground: backgrounds.isEmpty
-              ? null
-              : backgrounds[pickWindowBackground(
-                  count: backgrounds.length,
-                  random: _backgroundRandom,
-                )],
+          metrics: game.metricsOf(enemyInstance.data.spritePath),
+          markPath: markPath,
+          markPixels: Size(mark.width.toDouble(), mark.height.toDouble()),
           onTapEnemy: game.handlePlayerTargeting,
         );
         game.enemyCards.add(enemyCard);
@@ -217,5 +202,6 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
 
     currentCombatState = state;
     game.closeInspectionIfStale(state);
+    game.refreshMedallions();
   }
 }

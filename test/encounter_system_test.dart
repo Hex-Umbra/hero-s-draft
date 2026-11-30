@@ -11,10 +11,11 @@ import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 
 import 'unit/enemy_phase_helper.dart';
+import 'unit/intent_fixtures.dart';
 
 void main() {
   group('EncounterSystem & Wave Reserve Tests', () {
-    const slimeData = EnemyData(
+    final slimeData = EnemyData(
       id: 'slime',
       nameEn: 'Slime',
       maxHp: 18,
@@ -22,9 +23,10 @@ void main() {
       spritePath: 'slime.png',
       tier: 1,
       critChance: 5,
+      intents: [attackIntent(4)],
     );
 
-    const goblinData = EnemyData(
+    final goblinData = EnemyData(
       id: 'goblin',
       nameEn: 'Goblin',
       maxHp: 28,
@@ -32,9 +34,10 @@ void main() {
       spritePath: 'goblin.png',
       tier: 1,
       critChance: 10,
+      intents: [attackIntent(5)],
     );
 
-    const squeletteData = EnemyData(
+    final squeletteData = EnemyData(
       id: 'squelette',
       nameEn: 'Skeleton',
       maxHp: 22,
@@ -42,6 +45,7 @@ void main() {
       spritePath: 'skeleton.png',
       tier: 2,
       critChance: 10,
+      intents: [attackIntent(8)],
     );
 
     final paladinHero = HeroData(

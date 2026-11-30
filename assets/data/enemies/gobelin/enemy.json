@@ -5,14 +5,12 @@
   "maxHp": 28,
   "baseDamage": 5,
   "spritePath": "assets/data/enemies/gobelin/sprite.png",
+  "shadowPath": "assets/data/enemies/gobelin/sprite_shadow.png",
   "tier": 1,
   "xp": 35,
   "critChance": 10,
   "gold": 12,
   "intents": [
-    {
-      "type": "attack",
-      "value": 5
-    }
+    { "effects": [{ "type": "damage", "value": 5, "target": "hero" }] }
   ]
 }

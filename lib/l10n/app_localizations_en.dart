@@ -36,14 +36,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endTurn => 'End Turn';
 
   @override
-  String drawPile(int count) {
-    return 'Draw: $count';
-  }
+  String get drawPileLabel => 'Draw';
 
   @override
-  String discardPile(int count) {
-    return 'Discard: $count';
-  }
+  String get discardPileLabel => 'Discard';
 
   @override
   String get pause => 'PAUSE';
@@ -247,13 +243,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get playerEffects => 'Player Effects';
-
-  @override
   String get enemyIntents => 'Enemy Intentions';
-
-  @override
-  String get noStatusActive => 'No active effect';
 
   @override
   String get waitingIntents => 'Waiting...';
@@ -418,9 +408,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exhaustWarning => '⚠️ ONCE PLAYED (Exhaust)';
-
-  @override
-  String get enemyIntentsTitle => 'ENEMY INTENTIONS';
 
   @override
   String intentDevastatingAttack(int value) {
@@ -850,46 +837,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltipRunes => 'Runes:';
 
   @override
-  String statusPoison(int value) {
-    return 'Poison: $value';
-  }
-
-  @override
-  String statusMight(int value) {
-    return 'Might: +$value';
-  }
-
-  @override
-  String statusWeakness(int value) {
-    return 'Weakness: $value';
-  }
-
-  @override
-  String statusVulnerable(int value) {
-    return 'Vulnerable: $value';
-  }
-
-  @override
-  String statusMightRegen(int value) {
-    return 'Might Awakening: +$value';
-  }
-
-  @override
-  String statusManaRegen(int value) {
-    return 'Mana Spring: +$value';
-  }
-
-  @override
-  String statusHpRegen(int value) {
-    return 'Life Spring: +$value';
-  }
-
-  @override
-  String statusArmorRegen(int value) {
-    return 'Plated Armor: +$value';
-  }
-
-  @override
   String statusName(String id) {
     String _temp0 = intl.Intl.selectLogic(id, {
       'poison': 'Poison',
@@ -910,41 +857,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '$id',
     });
     return '$_temp0';
-  }
-
-  @override
-  String statusLifesteal(int value) {
-    return 'Lifesteal: $value';
-  }
-
-  @override
-  String statusTurns(int count) {
-    return '$count turns';
-  }
-
-  @override
-  String statusChargePoints(String name, int points, int threshold) {
-    return '$name: $points/$threshold';
-  }
-
-  @override
-  String statusChargeOpen(String name, int points) {
-    return '$name: $points';
-  }
-
-  @override
-  String statusChargeWeakenNext(String state, int percent) {
-    return '$state: −$percent% damage next turn';
-  }
-
-  @override
-  String statusChargeWeakenNow(String state, int percent) {
-    return '$state: −$percent% damage this turn';
-  }
-
-  @override
-  String statusChargeCharged(String state, int bonus) {
-    return '$state: +$bonus per hit';
   }
 
   @override
@@ -1117,11 +1029,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 turn',
     );
     return '$_temp0';
-  }
-
-  @override
-  String effectValuePercent(int value) {
-    return '+$value%';
   }
 
   @override
@@ -1401,8 +1308,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetIntentWaiting => 'Intent not known yet.';
 
   @override
-  String sheetHp(int current, int max) {
-    return 'HP $current/$max';
+  String heroHpBar(int current, int max) {
+    return '$current / $max HP';
+  }
+
+  @override
+  String get signatureReady => 'ready';
+
+  @override
+  String signatureRechargeIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count turns',
+      one: '1 turn',
+    );
+    return 'in $_temp0';
   }
 
   @override
@@ -1446,17 +1367,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String tabTurns(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count turns',
-      one: '1 turn',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String tabChargePoints(String name, int points, int threshold) {
     return '$name $points/$threshold';
   }
@@ -1464,21 +1374,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tabChargeOpen(String name, int points) {
     return '$name $points';
-  }
-
-  @override
-  String tabChargeBonus(int bonus) {
-    return '+$bonus per hit';
-  }
-
-  @override
-  String tabChargeWeakenNext(int percent) {
-    return '−$percent% damage next turn';
-  }
-
-  @override
-  String tabChargeWeakenNow(int percent) {
-    return '−$percent% damage this turn';
   }
 
   @override

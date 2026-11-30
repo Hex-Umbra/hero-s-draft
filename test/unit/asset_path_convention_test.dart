@@ -36,6 +36,8 @@ void main() {
     }
 
     check('classes', 'classCard');
+    check('classes', 'combatSprite');
+    check('classes', 'combatShadow');
     // `iconPath` est optionnel — les trois classes livrees n'en portent pas,
     // et la garde `path == null` ci-dessus les laisse donc passer. Ce qui est
     // controle ici, c'est le cas d'une classe **creee par l'outil** :
@@ -45,6 +47,7 @@ void main() {
     // rien d'autre ne surveillait.
     check('classes', 'iconPath');
     check('enemies', 'spritePath');
+    check('enemies', 'shadowPath');
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });

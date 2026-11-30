@@ -16,12 +16,12 @@ import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/hero_skills_link.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'enemy_phase_helper.dart';
 import 'shipped_data.dart';
+import 'intent_fixtures.dart';
 
 /// La symétrie héros / ennemis des charges livrées (spec P-53, §4 et §9) :
 /// chaque charge est posée par la règle, sur le héros ou sur un ennemi, et le
@@ -122,7 +122,7 @@ void main() {
 
   test('Gel : l ennemi gele perd son action', () {
     startRun();
-    final hit = EnemyIntent(type: IntentType.attack, value: 10);
+    final hit = attackIntent(10);
     fight([foe('A', might: 10).copyWith(currentIntent: hit)]);
     poseOnFoe('A', freeze, 3);
     expect(byId('A').skipsAction, isTrue);
@@ -207,7 +207,7 @@ void main() {
 
   test('Foudre du heros : les coups ennemis lui font +1 par point', () {
     startRun();
-    final hit = EnemyIntent(type: IntentType.attack, value: 10);
+    final hit = attackIntent(10);
     fight([foe('A', might: 10).copyWith(currentIntent: hit)]);
     poseOnHero(shock, 2);
 
@@ -218,7 +218,7 @@ void main() {
 
   test('Foudre du heros chargee : +2 par point, chaque coup ennemi note', () {
     startRun();
-    final hit = EnemyIntent(type: IntentType.attack, value: 10);
+    final hit = attackIntent(10);
     fight([foe('A', might: 10).copyWith(currentIntent: hit)]);
     poseOnHero(shock, 3);
 

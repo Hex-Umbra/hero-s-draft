@@ -23,14 +23,14 @@
 ## Prérequis — avant l'ouverture
 
 1. **La liste des ennemis**, confirmée ou réduite par le propriétaire, et **l'ennemi qui porte le choix d'intention** (B70) : aucun n'est désigné.
-2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 2 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. Existent : le Rat alpha (`art_src/sprites/rat/tier_1/rat_geant.aseprite`, B43) et le Squelette de tier 2, en refonte en 128 × 192 dans `art_src/sprites/squelette/tier_2/` — le Squelette est redessiné ici (B52). **À trancher** : le Rat alpha a été produit comme un tier 1 (son dossier, son brief) alors qu'il est de tier 2 — la direction artistique veut plus de détail au tier 2 ([DA évolutive](../possible_upgrades/07-11-2026_direction_artistique_evolutive_cartes_Opus5.md), §16.1) : il se garde tel quel, ou se retouche. Les autres sprites sont à produire.
+2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 2 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. Existe : le Squelette de tier 2, en refonte en 128 × 192 dans `art_src/sprites/squelette/tier_2/` — le Squelette est redessiné ici (B52). **Le Rat alpha repart de zéro** (décision du propriétaire du 25/11, qui remplace B43) : le Rat géant, fait comme un tier 1, n'était qu'un essai du workflow ; il est aux archives. Les autres sprites sont à produire.
 3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient :
    - les questions de la meute (cadrage §2) : l'invocation s'annonce-t-elle comme une intention, un tour avant ; un rat invoqué n'agit-il qu'au tour suivant ; la meute compte-t-elle pour 2 dès l'entrée de l'alpha ; le prix de l'alpha dans le budget, qui doit couvrir des rats entrant sans rien coûter ;
    - les pourcentages du lien de meute (+20 % par rat, +25 % pour le rat : des exemples, B22, B29) ;
    - **la durée d'un statut posé sur le héros pendant la phase ennemie** : aujourd'hui, une Faiblesse d'un tour expirerait avant d'avoir réduit une seule attaque (voir « Pièges ») — la règle se fixe avant les valeurs ;
    - les valeurs des ennemis, et la Faiblesse du Squelette ;
    - le perce-armure : ignorer l'armure, la détruire, ou les deux ;
-   - ce que le joueur lit d'une invocation et d'une aura (pastille, languette, fiche) ;
+   - ce que le joueur lit d'une invocation et d'une aura (pastille, icône, fiche) ;
    - **le choix d'intention et la lisibilité** : le panneau annonce l'intention un tour avant (vague 1) — une intention tirée au hasard reste-t-elle annoncée, et une intention sous condition dit-elle sa condition ;
    - le « +1 » de B6, si une intention du tier 2 a trois effets (B56).
 
@@ -44,7 +44,7 @@ Celle de l'orchestration §3.1, sur la vague 4 : fusionnée, `v0.6.4` posé sur 
 
 ## À lire
 
-Le format des intentions et la résolution symétrique tels que la vague 3 les a livrés (sa spec, son ADR) ; `lib/game/systems/encounter_system.dart` et la demi-place de la vague 4 ; `lib/game/systems/layout_system.dart` (le placement de la vague 2) ; `lib/game/controllers/combat_controller.dart` (la liste des ennemis d'un combat, la victoire) et `TurnPhaseManager` (l'ordre des actions ennemies) ; `lib/game/services/damage_pipeline.dart` et la rune `assets/data/forge_upgrades/piercing.json` (le perce-armure du héros) ; la récompense d'un combat (`RewardController`) ; ADR-122 (un combat fini ne rouvre aucun tour) ; le cadrage §1.3 et §2.
+Le format des intentions et la résolution symétrique tels que la vague 3 les a livrés (sa spec, son ADR) ; `lib/game/systems/encounter_system.dart` et la demi-place de la vague 4 ; `lib/game/systems/layout_system.dart` (l'arc de la mise en scène, B104) ; `lib/game/controllers/combat_controller.dart` (la liste des ennemis d'un combat, la victoire) et `TurnPhaseManager` (l'ordre des actions ennemies) ; `lib/game/services/damage_pipeline.dart` et la rune `assets/data/forge_upgrades/piercing.json` (le perce-armure du héros) ; la récompense d'un combat (`RewardController`) ; ADR-122 (un combat fini ne rouvre aucun tour) ; le cadrage §1.3 et §2.
 
 ## La spec doit fixer
 
@@ -77,7 +77,7 @@ Les questions P ont leur réponse dans les prérequis. Le reste est de classe T.
 
 ## Ne pas absorber
 
-Les phases (vague 6), viser un allié et le soutien (le Chaman, vague 8), aucune reprise des cadres ni des fonds (vague 2), P-14, P-44 lot 2 ; aucun ennemi hors de la table ; aucun équilibrage des ennemis des vagues précédentes ; ni la refonte de la difficulté (B64).
+Les phases (vague 6), viser un allié et le soutien (le Chaman, vague 8), aucune reprise de la mise en scène (vague 3), P-14, P-44 lot 2 ; aucun ennemi hors de la table ; aucun équilibrage des ennemis des vagues précédentes ; ni la refonte de la difficulté (B64).
 
 ## Tâche à risque
 

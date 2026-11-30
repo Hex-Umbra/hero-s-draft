@@ -1,0 +1,292 @@
+import 'dart:ui';
+
+import 'status_readout.dart';
+
+// La mise en page des ornements d'une entité, en règles pures : des points en
+// entrée, des rectangles en sortie, en px réf absolus (spec P-05 vague 3 bis,
+// §5.6, §5.7, §6.2, §6.5). La partie 2 les porte à l'écran.
+
+/// La barre d'un ennemi : sa taille et la hauteur de son haut au-dessus de la
+/// couronne.
+const Size enemyBarSize = Size(176, 26);
+const double enemyBarTopAboveCrown = 86;
+
+/// La ligne des statuts, au-dessus de la couronne, et le pas de ses icônes.
+const double statusRowAboveCrown = 38;
+const double statusPitch = 46;
+
+/// Les pastilles d'intention : hauteur, écart, et distance au-dessus de la
+/// marque du tier.
+const double pipHeight = 33;
+const double pipGap = 6;
+const double pipsAboveMark = 4;
+
+/// Une pastille d'intention, d'après la maquette à ×1,5
+/// (`maquette_interfaces.py:76-86`) : sa largeur hors texte, son rayon, la
+/// place de son icône et de sa valeur depuis son bord gauche, leurs tailles.
+const double pipBaseWidth = 57;
+const double pipRadius = 10;
+const double pipIconX = 22.5;
+const double pipValueX = 40.5;
+const double pipFontSize = 22;
+const double pipIconSize = 22;
+
+/// Les pastilles d'une intention, côte à côte à [pipGap], centrées sur
+/// [centerX], leur bas en [bottom] : une par largeur de texte de
+/// [valueWidths].
+List<Rect> pipRects({
+  required List<double> valueWidths,
+  required double bottom,
+  double centerX = 0,
+}) {
+  final widths = [for (final width in valueWidths) pipBaseWidth + width];
+  if (widths.isEmpty) return const [];
+  final total =
+      widths.reduce((a, b) => a + b) + pipGap * (widths.length - 1);
+  var left = centerX - total / 2;
+  final rects = <Rect>[];
+  for (final width in widths) {
+    rects.add(Rect.fromLTWH(left, bottom - pipHeight, width, pipHeight));
+    left += width + pipGap;
+  }
+  return rects;
+}
+
+/// Les px réf d'un pixel de la marque du tier.
+const double markPixelScale = 2;
+
+/// La pastille « +N » des statuts, et sa place par rapport à la troisième
+/// icône : son bord gauche à [morePillOffset] `.dx` de son centre, son milieu
+/// [morePillOffset] `.dy` sous la ligne.
+const Size morePillSize = Size(38, 22);
+const double morePillRadius = 11;
+const Offset morePillOffset = Offset(26, 22);
+
+/// Le panneau des statuts cachés : son haut sous la ligne, sa hauteur, et la
+/// marge ajoutée à 46 px par icône.
+const double drawerBelowRow = 36;
+const double drawerHeight = 46;
+const double drawerPadding = 16;
+
+/// La hauteur du centre des icônes du panneau sous son haut.
+const double drawerIconBelowTop = 22;
+
+/// Le nombre de statuts montrés avant le « +N ».
+const int shownStatusCount = 3;
+
+/// La pile au-dessus d'un ennemi, de bas en haut : la ligne des statuts, la
+/// barre, la marque du tier, les pastilles (§5.6).
+class EnemyStackLayout {
+  final Rect bar;
+  final Rect mark;
+  final double pipsBottom;
+  final double pipsTop;
+  final double statusRowY;
+  final double _centerX;
+  final double _crownY;
+
+  const EnemyStackLayout._({
+    required this.bar,
+    required this.mark,
+    required this.pipsBottom,
+    required this.pipsTop,
+    required this.statusRowY,
+    required double centerX,
+    required double crownY,
+  })  : _centerX = centerX,
+        _crownY = crownY;
+
+  /// La pile d'un ennemi dont la couronne est [crown] ; [markPixels] est la
+  /// taille en pixels de cadre de la marque de son tier.
+  factory EnemyStackLayout.of({required Offset crown, required Size markPixels}) {
+    final bar = Rect.fromLTWH(
+      crown.dx - enemyBarSize.width / 2,
+      crown.dy - enemyBarTopAboveCrown,
+      enemyBarSize.width,
+      enemyBarSize.height,
+    );
+    final markWidth = markPixels.width * markPixelScale;
+    final markHeight = markPixels.height * markPixelScale;
+    final mark = Rect.fromLTWH(
+      crown.dx - markWidth / 2,
+      bar.top - markHeight,
+      markWidth,
+      markHeight,
+    );
+    final pipsBottom = mark.top - pipsAboveMark;
+    return EnemyStackLayout._(
+      bar: bar,
+      mark: mark,
+      pipsBottom: pipsBottom,
+      pipsTop: pipsBottom - pipHeight,
+      statusRowY: crown.dy - statusRowAboveCrown,
+      centerX: crown.dx,
+      crownY: crown.dy,
+    );
+  }
+
+  /// La hauteur de la pile, de la couronne au haut des pastilles : ce que lit
+  /// l'arc.
+  double get stack => _crownY - pipsTop;
+
+  /// La hauteur de la pile pour une marque de [markPixels], sans couronne :
+  /// l'arc la lit avant que l'ennemi ne soit posé.
+  static double stackFor(Size markPixels) =>
+      EnemyStackLayout.of(crown: Offset.zero, markPixels: markPixels).stack;
+
+  /// Les centres de [count] icônes de statut, au pas de [statusPitch], centrés.
+  List<Offset> iconCenters(int count) => _centered(count, statusRowY);
+
+  /// La pastille « +N » : à droite de la troisième icône, plus bas que la ligne.
+  Rect get morePill {
+    final third = iconCenters(shownStatusCount).last;
+    return Rect.fromLTWH(
+      third.dx + morePillOffset.dx,
+      statusRowY + morePillOffset.dy - morePillSize.height / 2,
+      morePillSize.width,
+      morePillSize.height,
+    );
+  }
+
+  /// Le panneau des [hiddenCount] statuts cachés, centré sur les pieds (D6).
+  Rect drawer(int hiddenCount) {
+    final width = statusPitch * hiddenCount + drawerPadding;
+    return Rect.fromLTWH(
+      _centerX - width / 2,
+      statusRowY + drawerBelowRow,
+      width,
+      drawerHeight,
+    );
+  }
+
+  /// Les centres des icônes du panneau, au pas de [statusPitch], centrés,
+  /// [drawerIconBelowTop] sous son haut.
+  List<Offset> drawerIconCenters(int hiddenCount) =>
+      _centered(hiddenCount, drawer(hiddenCount).top + drawerIconBelowTop);
+
+  List<Offset> _centered(int count, double y) => [
+        for (var i = 0; i < count; i++)
+          Offset(_centerX + (i - (count - 1) / 2) * statusPitch, y),
+      ];
+}
+
+/// Les statuts à montrer : les altérations (`right`) d'abord, puis les bonus
+/// (`left`) ; les [shownStatusCount] premiers sont montrés, le reste caché. Les
+/// entrées passent telles quelles (§5.7).
+({List<StatusReadout> shown, List<StatusReadout> hidden}) statusIcons(
+  ({List<StatusReadout> left, List<StatusReadout> right}) readout,
+) {
+  final all = [...readout.right, ...readout.left];
+  return (
+    shown: all.take(shownStatusCount).toList(),
+    hidden: all.skip(shownStatusCount).toList(),
+  );
+}
+
+/// La barre du héros, sa taille et son haut au-dessus de la couronne.
+const Size heroBarSize = Size(220, 24);
+const double heroBarTopAboveCrown = 40;
+
+/// L'origine de la paire Puissance / armure, depuis les pieds et la
+/// couronne : son `dx` est le bord gauche de la Puissance, son `dy` le milieu
+/// vertical des deux nombres.
+const Offset heroStatPairOffset = Offset(-62, -62);
+
+/// Le haut de la pile du héros au-dessus de sa couronne, d'où partent ses
+/// textes flottants : la paire, centrée à 62 et haute de 24 (D18).
+const double heroStackAboveCrown = 74;
+
+/// Les languettes du héros : leur taille, leur retrait à gauche et leur écart à
+/// droite de la silhouette, leur départ sous la couronne et leur pas.
+const Size heroTabSize = Size(36, 46);
+const double heroTabLeftInset = 44;
+const double heroTabRightGap = 8;
+const double heroTabsBelowCrown = 70;
+const double heroTabPitch = 52;
+
+/// Les médaillons : leur rayon, leur écart à la silhouette, leur hauteur
+/// au-dessus des pieds et le pas de leur pile.
+const double medallionRadius = 40;
+const double medallionSideGap = 110;
+const double medallionAboveFeet = 120;
+const double medallionStackPitch = 100;
+
+/// Les ornements du héros, autour de sa silhouette au repos (§5.6, §6.2, §6.5).
+class HeroOrnamentLayout {
+  final Rect bar;
+
+  /// Le bord gauche de la Puissance, le milieu vertical des deux nombres.
+  final Offset statPairOrigin;
+  final Offset _feet;
+  final Offset _crown;
+  final Rect _silhouette;
+
+  const HeroOrnamentLayout._({
+    required this.bar,
+    required this.statPairOrigin,
+    required Offset feet,
+    required Offset crown,
+    required Rect silhouette,
+  })  : _feet = feet,
+        _crown = crown,
+        _silhouette = silhouette;
+
+  factory HeroOrnamentLayout.of({
+    required Offset feet,
+    required Offset crown,
+    required Rect silhouette,
+  }) {
+    return HeroOrnamentLayout._(
+      bar: Rect.fromLTWH(
+        feet.dx - heroBarSize.width / 2,
+        crown.dy - heroBarTopAboveCrown,
+        heroBarSize.width,
+        heroBarSize.height,
+      ),
+      statPairOrigin: Offset(
+        feet.dx + heroStatPairOffset.dx,
+        crown.dy + heroStatPairOffset.dy,
+      ),
+      feet: feet,
+      crown: crown,
+      silhouette: silhouette,
+    );
+  }
+
+  /// La languette [index] d'un côté, contre le flanc de la silhouette.
+  Rect tabSlot(StatusSide side, int index) {
+    final x = side == StatusSide.left
+        ? _silhouette.left - heroTabLeftInset
+        : _silhouette.right + heroTabRightGap;
+    return Rect.fromLTWH(
+      x,
+      _crown.dy + heroTabsBelowCrown + heroTabPitch * index,
+      heroTabSize.width,
+      heroTabSize.height,
+    );
+  }
+
+  /// La pastille « +N » : celle des ennemis, centrée sur la colonne des
+  /// languettes, à la quatrième place (D5).
+  Rect morePill(StatusSide side) {
+    final column = tabSlot(side, 0).center.dx;
+    return Rect.fromLTWH(
+      column - morePillSize.width / 2,
+      tabSlot(side, shownStatusCount).top,
+      morePillSize.width,
+      morePillSize.height,
+    );
+  }
+
+  /// Le médaillon [index] : à gauche s'il est pair, à droite sinon, puis en
+  /// remontant de [medallionStackPitch] toutes les deux places.
+  Offset medallionCenter(int index) {
+    final x = index.isEven
+        ? _silhouette.left - medallionSideGap
+        : _silhouette.right + medallionSideGap;
+    return Offset(
+      x,
+      _feet.dy - medallionAboveFeet - medallionStackPitch * (index ~/ 2),
+    );
+  }
+}

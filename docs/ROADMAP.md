@@ -60,7 +60,7 @@ graph TD
     P02["P-02 Assainissement pioche ✅ livré"] --> B18[Mots-clés de deck]
     P02 --> B19[Effets interactifs]
     P02 --> B20[Malédictions ennemies]
-    P05[P-05 Roster tier-1 + onHitEffect] --> P14[P-14 Variantes d'Élite]
+    P05[P-05 Bestiaire + langage des intentions] --> P14[P-14 Variantes d'Élite]
     P05 --> P15[P-15 Tiers 2-5]
     P06[P-06 P0 animations] --> P07[P-07 P1 juice]
     P06 --> P08["P-08 Cadre ennemi ✅ clos"]
@@ -189,17 +189,17 @@ parallèle du code.
 
 | ID | Chantier | Effort | Difficulté | Apport |
 |:---|:---|:---:|:---:|:---:|
-| **P-05** | **Le bestiaire** — l'interface des ennemis, le langage des intentions, de nouveaux ennemis, la meute · **cadré le 2026-11-21** ([cadrage](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md)), **livré par vagues** — la vague 1, l'interface des ennemis, fusionnée et taguée le 2026-11-22 ; la vague 2, le visuel, fusionnée le 2026-11-25 par la PR #62, tag à poser ; la suite au [journal du chantier](chantier_bestiaire/README.md) | *par vagues* *(+ sprites)* | ★★☆☆☆ | 🔥🔥🔥 |
+| **P-05** | **Le bestiaire** — l'interface des ennemis, le langage des intentions et sa mise en scène, de nouveaux ennemis, la meute · **cadré le 2026-11-21** ([cadrage](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md)), **livré par vagues**, que le propriétaire ouvre une à une ; l'avancement de chaque vague se lit au [journal du chantier](chantier_bestiaire/README.md), pas ici | *par vagues* *(+ sprites)* | ★★☆☆☆ | 🔥🔥🔥 |
 | **P-06** | **Lot P0 de l'audit animations** (12 correctifs : tokens VFX, perf, z-order, bugs) | **2-3 j** | ★★☆☆☆ | 🔥🔥 |
 | **P-07** | **Lot P1 « juice »** (hit-stop, screenshake, héros qui attaque, impacts, idle, mort) | **4-6 j** | ★★★☆☆ | 🔥🔥🔥 |
-| ~~**P-08**~~ | ~~**Cadre d'ennemi**~~ ✅ **Clos le 2026-11-25** — le cadre en PNG par tier, tranché par l'identité visuelle du 18/09, est construit par la vague 2 du [chantier du bestiaire](chantier_bestiaire/README.md), fusionnée dans `main` le 2026-11-25 par la PR #62 — [ADR-123](../.obsidian_vault/_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md) | — | — | — |
+| ~~**P-08**~~ | ~~**Cadre d'ennemi**~~ ✅ **Clos le 2026-11-25** — le cadre en PNG par tier, tranché par l'identité visuelle du 18/09, est construit par la vague 2 du [chantier du bestiaire](chantier_bestiaire/README.md), fusionnée dans `main` le 2026-11-25 par la PR #62 — [ADR-123](../.obsidian_vault/_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md). **Puis retiré par B101** : la mise en scène pose les ennemis sur le décor, sans fond ni cadre ; du cadre ne reste que l'écusson et les gemmes du tier, sur la barre de PV (B102) — [ADR-125](../.obsidian_vault/_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md). **La ligne reste close, sans reste à faire** : aucun cadre n'est à rebâtir ; celui des boss se tranchera avec eux | — | — | — |
 | **P-09** | **Boss multi-phases** (changement de comportement au seuil 50 % HP) — les phases se construisent avec le tier 3 du [chantier du bestiaire](chantier_bestiaire/README.md), les boss ensuite | **3-4 j** | ★★★★☆ | 🔥🔥 |
 | **P-46** | **Sourcing des 4 musiques** (menu, carte, combat, boss) — le moteur est livré, seuls les fichiers manquent | **0,5 j** *(+ 4 pistes)* | ★☆☆☆☆ | 🔥🔥 |
 | ~~**P-45**~~ | ~~**Fidélité du tutoriel**~~ ✅ **Livré le 2026-08-23**, publié en `0.4.9` — 50 écarts corrigés entre `lib/tutorial/` et le jeu réel, tutoriel étendu de 13 à 15 étapes — voir [ADR-081](../.obsidian_vault/_adr/ADR-081-amendement-autonomie-tutoriel-zero-provider-etat.md) | — | — | — |
 
 ### P-05 — Le bestiaire
-**Cadré avec le propriétaire les 20 et 21 novembre 2026** : le [cadrage du bestiaire](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) est la source de vérité de ses décisions (§1) et remplace, là où ils divergent, les brainstorms du 27/07 et du 28/07 — notamment : une intention ennemie s'écrira avec la liste `effects` des cartes, et non avec un champ `onHitEffect` (B1). Le lot n'est donc plus « prêt à passer en spec sans travail de design » : il **se livre par vagues**, que le propriétaire ouvre une à une, et **l'avancement vague par vague se lit au [journal du chantier](chantier_bestiaire/README.md)** (§4), pas ici. **La vague 1, l'interface des ennemis en combat, est fusionnée dans `main` et taguée depuis le 2026-11-22.**
-**Reste à faire** — l'ordre, les versions et l'état de chaque vague sont au [README du chantier](chantier_bestiaire/README.md), révisé le 2026-11-23 après un audit : le visuel (cadres de tier, fonds, décor, et une couture de lieu qui prépare P-12), puis le langage des intentions (B1) seul, puis les tiers 1, 2 et 3, un par vague, puis une refonte de la difficulté, les tiers 4 et 5, et les boss. Les lieux (P-12) viennent après. **Restent à cadrer** : la difficulté, par un brainstorm tenu après le tier 3, et les boss. Tous les ennemis du programme sont au [catalogue des ennemis](chantier_bestiaire/catalogue_ennemis.md).
+**Cadré avec le propriétaire les 20 et 21 novembre 2026** : le [cadrage du bestiaire](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) est la source de vérité de ses décisions (§1) et remplace, là où ils divergent, les brainstorms du 27/07 et du 28/07 — notamment : une intention ennemie s'écrira avec la liste `effects` des cartes, et non avec un champ `onHitEffect` (B1). Le lot n'est donc plus « prêt à passer en spec sans travail de design » : il **se livre par vagues**, que le propriétaire ouvre une à une, et **l'avancement vague par vague se lit au [journal du chantier](chantier_bestiaire/README.md)** (§4), pas ici.
+**Reste à faire** — l'ordre, les versions et l'état de chaque vague sont au [README du chantier](chantier_bestiaire/README.md), révisé le 2026-11-23 après un audit, puis les 27 à 29/11 (la mise en scène, B94 à B127, seconde partie de la vague du langage des intentions) : le visuel (cadres de tier, fonds, décor, et une couture de lieu qui prépare P-12), puis le langage des intentions (B1) et sa mise en scène — le plateau sans fond ni cadre —, puis les tiers 1, 2 et 3, un par vague, puis une refonte de la difficulté, les tiers 4 et 5, et les boss. Les lieux (P-12) viennent après. **Restent à cadrer** : la difficulté, par un brainstorm tenu après le tier 3, et les boss. Tous les ennemis du programme sont au [catalogue des ennemis](chantier_bestiaire/catalogue_ennemis.md).
 **Double apport** : résout le backlog ADR-070/072 (fenêtre tier-1-only resserrée aux Actes 1-5 avec seulement Slime et Gobelin), **et** investit pour toute la run endless — les tier-1 restent piochés comme remplissage budgétaire bon marché à tous les actes, puisque `getMaxEnemiesForNormalCombat(act)` croît indéfiniment.
 **Chemin critique réel** : les sprites — leur état, ennemi par ennemi, se lit au [catalogue des ennemis](chantier_bestiaire/catalogue_ennemis.md).
 
@@ -210,7 +210,7 @@ Douze actions cadrées, dont **3 points chauds de performance** (`TextPaint` rec
 Hit-stop et screenshake pilotés par la magnitude `dégâts / PV max`, le héros qui participe visuellement à ses propres attaques (aujourd'hui il ne bouge jamais), impacts réels pour `magic`/`buff`/`status`, idle breathing déphasé, mort d'ennemi mise en scène, rythme du tour ennemi maîtrisé. **Meilleur ratio impact/effort après l'audio**, et se combine avec lui (un hit-stop sans son ne rend que la moitié de l'effet — envisager de livrer P-03 et P-07 dans la même fenêtre).
 
 ### P-08 — Cadre d'ennemi
-> ✅ **Clos le 2026-11-25** : le cadre en PNG par tier est construit (vague 2 du bestiaire, [ADR-123](../.obsidian_vault/_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)), fusionnée dans `main` le 2026-11-25 par la PR #62. Le texte qui suit est celui d'avant.
+> ✅ **Clos le 2026-11-25** : le cadre en PNG par tier est construit (vague 2 du bestiaire, [ADR-123](../.obsidian_vault/_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)), fusionnée dans `main` le 2026-11-25 par la PR #62. **Depuis B101, le cadre ne s'affiche plus** : la mise en scène retire cadres et fonds de fenêtre, et seule la marque du tier passe sur la barre (B102, [ADR-125](../.obsidian_vault/_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)). P-08 reste close et n'a plus d'objet ; le cadre des boss est hors de cette ligne. Le texte qui suit est celui d'avant.
 
 **Tranché depuis** par l'[identité visuelle du 18/09](possible_upgrades/18-09-2026_identite_visuelle_pixel_art_Opus5.md) : un cadre en PNG par tier. Il se construit dans la vague 2 du [chantier du bestiaire](chantier_bestiaire/README.md), avec les fonds de fenêtre et le décor de combat ; la vague clôt cette ligne. Le texte qui suit est celui d'avant la décision.
 **Une décision, deux documents concurrents.** Option PNG (cadre par tier, compositing 3 couches, `windowRect`) : plus fidèle à l'identité visuelle actuelle, mais risque d'alignement du détourage. Option procédurale (bordure Canvas + 4 icônes vectorielles réutilisées d'`EffectIcon`) : zéro asset, aucun problème d'alignement, mais rendu « UI systémique » plutôt que « portrait peint », et risque de perf sur 5 `EnemyCard` animées simultanément.
@@ -308,10 +308,10 @@ Rien n'existe hors-run aujourd'hui. Gain d'une monnaie à la fin de chaque run p
 
 ### P-14 — Variantes d'Élite
 **Le chantier le plus ambitieux de tout le backlog.** Cinq affixes (Ardent, Foudroyant, Glacial, Vampirique, Parfait) applicables à n'importe quel ennemi dans n'importe quel combat, s'additionnant aux multiplicateurs de nœud existants. Nécessite un **système de triggers côté ennemi** (`onAttackLanded`/`onDamageTaken`/`onTurnStart`) calqué sur celui des reliques — architecture nouvelle. Chaque affixe « riche » (Foudroyant et sa charge conditionnelle en particulier) est une mini-mécanique à concevoir et tester séparément.
-**À faire après P-05**, qui pose déjà la moitié du socle (`onHitEffect`). Livrer les 4 affixes communs d'abord, Parfait en itération 2.
+**À faire après P-05**, qui pose déjà la moitié du socle : le langage des intentions (B1), où un affixe s'écrit comme une liste d'effets d'ennemi ajoutée aux intentions d'une instance, ou comme un trait ([spec du langage des intentions](superpowers/specs/2026-11-27-p05-langage-des-intentions-design.md), §7). Livrer les 4 affixes communs d'abord, Parfait en itération 2.
 
 ### P-15 — Tiers 2-5
-Réutilise `onHitEffect`/`evadeChance` de P-05 sans nouveau champ. Trois concepts demandent chacun une mécanique inédite et sont à isoler : Chaman Orc (première interaction ennemi → ennemi), Dragon Juvénile (seuil d'enrage — mutualisable avec P-09), Cavalier de la Mort (dégâts différés). Les tiers 4-5 exigent en plus de relever `maxTierAuthored` au-delà de 3. **Depuis le 23/11**, les tiers 2 et 3 se livrent un par vague, en vagues 5 et 6 du [chantier du bestiaire](chantier_bestiaire/README.md) ; les tiers 4 et 5 en vagues 8 et 9, après une refonte de la difficulté.
+S'écrit dans le langage des intentions de P-05 (B1 : la liste `effects` des cartes, une cible par effet), sans nouveau format ; l'esquive (B4) prend place dans le calcul partagé des dégâts. Trois concepts demandent chacun une mécanique inédite et sont à isoler : Chaman Orc (première interaction ennemi → ennemi), Dragon Juvénile (seuil d'enrage — mutualisable avec P-09), Cavalier de la Mort (dégâts différés). Les tiers 4-5 exigent en plus de relever `maxTierAuthored` au-delà de 3. **Depuis le 23/11**, les tiers 2 et 3 se livrent un par vague, en vagues 5 et 6 du [chantier du bestiaire](chantier_bestiaire/README.md) ; les tiers 4 et 5 en vagues 8 et 9, après une refonte de la difficulté.
 
 ### P-48 — Réorganisation des données : un fichier par entité
 
@@ -804,7 +804,7 @@ gantt
     P-06 P0 animations            :j2a, after j1d, 3d
     P-07 P1 juice                 :j2b, after j2a, 6d
     P-08 Cadre ennemi (proto)     :j2c, after j2a, 1d
-    P-05 Roster tier-1            :j2d, after j2c, 3d
+    P-05 Bestiaire par vagues     :j2d, after j2c, 3d
     section Jalon 3 — Structure
     P-10 Finale + Victoire        :j3a, after j2b, 5d
     P-11 Historique des runs      :j3b, after j3a, 3d

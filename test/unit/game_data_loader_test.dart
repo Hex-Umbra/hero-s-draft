@@ -321,33 +321,22 @@ void main() {
         throwsA(predicate((e) => e.toString().contains('effect_icons.json'))),
       );
     });
-
-    test('le demarrage du jeu refuse un registre sans tier_frames.json',
-        () async {
-      await expectLater(
-        loadGameDataRegistry(FakeBundle(const {
-          'assets/data/xp_curve.json': '{"xpPerLevelByAct":[100]}',
-          'assets/data/effect_icons.json': '{}',
-        })),
-        throwsA(predicate((e) => e.toString().contains('tier_frames.json'))),
-      );
-    });
   });
 
   group('GameDataLoader — manifeste et fautes', () {
     test('assetsMatching rend les cles et leurs segments sans lire les fichiers',
         () async {
       final loader = GameDataLoader(FakeBundle({
-        'assets/data/frames/tier_1.png': 'pas du json',
-        'assets/data/frames/tier_2.png': 'pas du json non plus',
-        'assets/data/frames/lisez_moi/a.png': 'trop profond',
+        'assets/data/tier_marks/tier_1.png': 'pas du json',
+        'assets/data/tier_marks/tier_2.png': 'pas du json non plus',
+        'assets/data/tier_marks/lisez_moi/a.png': 'trop profond',
       }));
 
-      final matches = await loader.assetsMatching('assets/data/frames/*');
+      final matches = await loader.assetsMatching('assets/data/tier_marks/*');
 
       expect(matches.map((m) => m.key), unorderedEquals([
-        'assets/data/frames/tier_1.png',
-        'assets/data/frames/tier_2.png',
+        'assets/data/tier_marks/tier_1.png',
+        'assets/data/tier_marks/tier_2.png',
       ]));
       for (final match in matches) {
         expect(match.captures, [match.key.split('/').last]);

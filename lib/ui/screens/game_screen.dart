@@ -11,7 +11,7 @@ import '../../game/controllers/deck_controller.dart';
 import '../../game/controllers/combat_controller.dart';
 import '../../game/controllers/inventory_controller.dart';
 import '../../game/controllers/reward_controller.dart';
-import '../../game/systems/charge_rules.dart';
+import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
 import '../../models/combat_state.dart';
 import '../../models/map_node.dart';
@@ -25,17 +25,17 @@ import '../../services/audio/music_scene.dart';
 import '../../models/data/relic_data.dart';
 import '../../models/data/card_data.dart';
 import '../widgets/class_identity.dart';
+import '../widgets/effect_style.dart';
 import '../widgets/debug/debug_drawer.dart';
 import '../widgets/hud/dialogs/pause_dialog.dart';
 import '../widgets/hud/death_overlay.dart';
-import '../widgets/hud/combat_top_bar.dart';
-import '../widgets/hud/combat_bottom_hud.dart';
-import '../widgets/hud/turn_control_panel.dart';
-import '../widgets/hud/combat_side_panels.dart';
+import '../widgets/hud/combat_hud.dart';
 import '../widgets/hud/combat_phase_banner.dart';
 import '../widgets/hud/combat_tooltip_overlay.dart';
 import '../widgets/hud/enemy_sheet_panel.dart';
-import '../widgets/hud/signature_bar.dart';
+import '../widgets/hud/hero_sheet_panel.dart';
+import '../widgets/hud/intent_tooltip.dart';
+import '../widgets/hud/signature_detail.dart';
 import '../widgets/notification_overlay.dart';
 import '../widgets/relic_carousel/relic_carousel_screen.dart';
 
@@ -55,6 +55,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   String? _tooltipTitle;
   String? _tooltipDescription;
   CardType _tooltipCardType = CardType.skill;
+  CardTooltipAnchor _tooltipAnchor = (onLeft: true, medallionEdge: 0);
   bool _showTooltip = false;
 
   Color _getTooltipBorderColor() {
@@ -78,7 +79,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   /// Le reflet de la fiche ouverte (A12) : il ne sert qu'à poser le cadre,
   /// aucune décision ne le lit.
-  EnemyInspection? _inspection;
+  EntityInspection? _inspection;
+
+  /// L'infobulle d'une intention à montrer, ou nulle (A10).
+  IntentTooltipRequest? _intentTooltip;
+
+  /// Le détail d'une signature à poser à côté de son médaillon, ou nul.
+  SignatureDetailRequest? _signatureDetail;
 
   void _handleCombatVictory() {
     if (_isVictoryHandled) return;
@@ -315,7 +322,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       imagesToPreload:
           ref.read(gameDataLoaderProvider).requireValue.imagesToPreload,
       chargeCatalog: ref.read(chargeCatalogProvider),
-      tierFrames: ref.read(gameDataLoaderProvider).requireValue.tierFrames,
+      tierMarks: ref.read(gameDataLoaderProvider).requireValue.tierMarks,
+      creatureSprites:
+          ref.read(gameDataLoaderProvider).requireValue.creatureSprites,
       location: ref.read(currentLocationProvider),
       onEnemiesDead: _handleCombatVictory,
       onPhaseChanged: (phase) {
@@ -327,11 +336,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       onEnemyKilled: () {
         ref.read(runProvider.notifier).onEnemyKilled();
       },
-      onShowTooltip: (title, description, cardType) {
+      onShowTooltip: (title, description, cardType, anchor) {
         setState(() {
           _tooltipTitle = title;
           _tooltipDescription = description;
           _tooltipCardType = cardType;
+          _tooltipAnchor = anchor;
           _showTooltip = true;
         });
       },
@@ -377,6 +387,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             .read(combatProvider.notifier)
             .resolveEnemyIntent(enemyId);
       },
+      onEnemyActions: () => ref.read(combatProvider.notifier).enemyActions(),
       onStartEnemyTurn: () =>
           ref.read(combatProvider.notifier).startEnemyTurn(),
       onResolveFireWave: () =>
@@ -416,6 +427,28 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           if (mounted) setState(() => _inspection = inspection);
         });
       },
+      onIntentTooltip: (request) {
+        if (!mounted) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _intentTooltip = request);
+        });
+      },
+      onSignatureTap: _onSignatureTap,
+      onSignatureDetail: (request) {
+        if (!mounted) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _signatureDetail = request);
+        });
+      },
+      effectVisuals: (kind) => effectVisualsOf(
+        ref.read(gameDataLoaderProvider).requireValue.effectIcons,
+        kind,
+      ),
+      classColor: ClassIdentity.colorOf(
+        ref.read(gameDataLoaderProvider).requireValue.heroes.firstWhere(
+              (h) => h.id == ref.read(runProvider).heroClassId,
+            ),
+      ),
       onAnimationStateChanged: () {
         if (mounted) {
           setState(() {});
@@ -459,6 +492,32 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     _game.awaitingEnemyTarget = true;
   }
 
+  /// Le toucher d'un médaillon que Flame a jugé jouable (§6.5) : sans mana,
+  /// le son ; armé, il se désarme ; à cible unique, il s'arme ; sinon il se
+  /// joue, après avoir désarmé celui qui attendait.
+  void _onSignatureTap(String signatureId) {
+    final runState = ref.read(runProvider);
+    final signature = runState.signatures
+        .where((s) => s.data.id == signatureId)
+        .firstOrNull;
+    if (signature == null) return;
+    if (!EffectResolver.canAfford(signature.asCard, runState.heroStats)) {
+      ref.read(audioDirectorProvider).onMoment(GameMoment.insufficientMana);
+      return;
+    }
+    if (_armedSignature?.data.id == signatureId) {
+      _disarmSignature();
+      return;
+    }
+    // La cible évoluée : une évolution peut viser tous les ennemis.
+    if (signature.asCard.data.target == CardTarget.singleEnemy) {
+      _armSignature(signature);
+      return;
+    }
+    if (_armedSignature != null) _disarmSignature();
+    _playSignature(signature);
+  }
+
   void _disarmSignature() {
     setState(() => _armedSignature = null);
     _game.awaitingEnemyTarget = false;
@@ -488,6 +547,27 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         .onMoment(GameMoment.cardPlay, source: signature.data);
 
     _refreshManaWarnings(previousMana);
+  }
+
+  /// Le sceau de fin de tour : le premier appui avec du mana restant montre
+  /// l'avertissement, le second finit le tour (B126).
+  void _onEndTurnTap(RunState runState) {
+    final currentMana = runState.heroStats.currentMana;
+    if (currentMana > 0 && !_showRemainingManaWarning) {
+      setState(() {
+        _showRemainingManaWarning = true;
+        _showManaWarning = false;
+      });
+      return;
+    }
+    setState(() {
+      _showManaWarning = false;
+      _showRemainingManaWarning = false;
+    });
+    _disarmSignature();
+    ref.read(runProvider.notifier).endTurn();
+    ref.read(deckProvider.notifier).discardHand();
+    _game.executeTurn();
   }
 
   void _triggerPhaseBanner(String text) async {
@@ -555,13 +635,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       isCompleted = currentNode.isCompleted;
     } catch (_) {}
 
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final bool isMobile = screenWidth < 600;
-    final double textScaleFactor = MediaQuery.textScalerOf(context).scale(1.0);
-    final double baseHudHeight = isMobile ? 100.0 : 88.0;
-    final double hudHeight = (baseHudHeight * textScaleFactor).clamp(88.0, 140.0);
-    final double hudWidth = isMobile ? screenWidth * 0.90 : screenWidth * 0.52;
-
     // Tour du joueur côté état et côté Flame, sans animation de carte : ce
     // qui permet de finir le tour, et de jouer une signature.
     final bool isPlayerActionable = combatState.turnPhase == TurnPhase.player &&
@@ -571,6 +644,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     // La réserve de Mana de Canalisation. Le tour ennemi commence, pour
     // l'écran, avec la bannière : l'état Flame le dit avant l'état de combat.
     // Un combat fini ne reporte rien : le suivant repart au Mana maximal.
+    _game.armedSignatureId = _armedSignature?.data.id;
+    _game.signaturesInteractive =
+        isPlayerActionable && !combatState.isCombatEnded;
+
     final reservePreview = combatState.isCombatEnded
         ? null
         : ManaReserve.shown(
@@ -603,121 +680,41 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 ),
               ),
 
-              // HUD et Overlays dans une SafeArea
+              // Le HUD se mesure sur l'écran, comme le canevas de Flame : hors
+              // de la SafeArea, qui le décalerait du plateau (D15). Au-dessus
+              // du plateau, sous la bannière, l'infobulle et l'écran de mort.
+              if (!runState.isDead && !_showDraft)
+                CombatHud(
+                  act: runState.act,
+                  level: runState.currentLevel,
+                  muted: ref.watch(audioSettingsProvider).muted,
+                  onPauseTap: _showPauseMenu,
+                  onMuteTap: () {
+                    ref.read(audioSettingsProvider.notifier).toggleMute();
+                    ref.read(musicConductorProvider).refreshVolume();
+                  },
+                  currentMana: runState.heroStats.currentMana,
+                  maxMana: runState.heroStats.maxMana,
+                  reservePreview: reservePreview,
+                  canEndTurn: isPlayerActionable,
+                  onEndTurnTap: () => _onEndTurnTap(runState),
+                  showManaWarning: _showManaWarning,
+                  showRemainingManaWarning: _showRemainingManaWarning,
+                  turnCount: combatState.turnCount,
+                  drawCount: deckState.drawPile.length,
+                  discardCount: deckState.discardPile.length,
+                ),
+
+              // Les overlays dans une SafeArea
               SafeArea(
                 child: Stack(
                   children: [
 
                     if (!_showDraft && runState.isDead) const DeathOverlay(),
 
-                    if (!runState.isDead && !_showDraft)
-                      CombatTopBar(
-                        act: runState.act,
-                        currentLevel: runState.currentLevel,
-                        onPauseTap: _showPauseMenu,
-                        muted: ref.watch(audioSettingsProvider).muted,
-                        onMuteTap: () {
-                          ref.read(audioSettingsProvider.notifier).toggleMute();
-                          ref.read(musicConductorProvider).refreshVolume();
-                        },
-                      ),
-
-                    if (!runState.isDead && !_showDraft)
-                      CombatBottomHud(
-                        hudHeight: hudHeight,
-                        hudWidth: hudWidth,
-                        currentMana: runState.heroStats.currentMana,
-                        maxMana: runState.heroStats.maxMana,
-                        currentPv: runState.heroStats.currentPv,
-                        maxPv: runState.heroStats.maxPv,
-                        armure: runState.heroStats.armure,
-                        effectiveMight: runState.heroStats.effectiveMight,
-                        reservePreview: reservePreview,
-                      ),
-
-                    if (!runState.isDead && !_showDraft)
-                      CombatSidePanels(
-                        drawPileCount: deckState.drawPile.length,
-                        discardPileCount: deckState.discardPile.length,
-                        heroStatuses: runState.heroStats.statuses,
-                        heroChargeLines: ChargeRules.linesFor(runState.heroStats),
-                        charges: ref.watch(chargeCatalogProvider),
-                        enemies: combatState.enemies,
-                        effectIcons: gameData.effectIcons,
-                      ),
-
-                    // Après les panneaux latéraux : le bouton de fin de tour est
-                    // peint et touché au-dessus du panneau des intentions.
-                    if (!runState.isDead && !_showDraft)
-                      TurnControlPanel(
-                        canEndTurn: isPlayerActionable,
-                        onEndTurnTap: () {
-                          final currentMana = runState.heroStats.currentMana;
-                          if (currentMana > 0 && !_showRemainingManaWarning) {
-                            setState(() {
-                              _showRemainingManaWarning = true;
-                              _showManaWarning = false;
-                            });
-                            return;
-                          }
-                          setState(() {
-                            _showManaWarning = false;
-                            _showRemainingManaWarning = false;
-                          });
-                          _disarmSignature();
-                          ref.read(runProvider.notifier).endTurn();
-                          ref.read(deckProvider.notifier).discardHand();
-                          _game.executeTurn();
-                        },
-                        showManaWarning: _showManaWarning,
-                        showRemainingManaWarning: _showRemainingManaWarning,
-                        turnCount: combatState.turnCount,
-                        reservePreview: reservePreview,
-                      ),
-
-                    // La barre passe au-dessus du panneau de statuts du héros.
-                    if (!runState.isDead &&
-                        !_showDraft &&
-                        runState.signatures.isNotEmpty)
-                      SignatureBar(
-                        signatures: runState.signatures,
-                        combatState: combatState,
-                        heroStats: runState.heroStats,
-                        effectIcons: gameData.effectIcons,
-                        charges: ref.watch(chargeCatalogProvider),
-                        interactive:
-                            isPlayerActionable && !combatState.isCombatEnded,
-                        classColor: ClassIdentity.colorOf(
-                          gameData.heroes.firstWhere(
-                            (h) => h.id == runState.heroClassId,
-                          ),
-                        ),
-                        armedId: _armedSignature?.data.id,
-                        onPlay: (signature) {
-                          // Un seul geste à la fois : jouer une signature
-                          // désarme celle qui attendait une cible.
-                          if (_armedSignature != null) _disarmSignature();
-                          _playSignature(signature);
-                        },
-                        onArm: _armSignature,
-                        onDisarm: _disarmSignature,
-                        onInsufficientMana: () => ref
-                            .read(audioDirectorProvider)
-                            .onMoment(GameMoment.insufficientMana),
-                      ),
-
                     // Phase Banner Overlay (Centre)
                     if (_showPhaseBanner)
                       CombatPhaseBanner(text: _phaseBannerText ?? ''),
-
-                    // Tooltip Overlay. Jamais visible à la mort du héros : une
-                    // infobulle encore ouverte ne couvre pas l'écran de mort.
-                    CombatTooltipOverlay(
-                      visible: _showTooltip && !runState.isDead,
-                      title: _tooltipTitle,
-                      description: _tooltipDescription,
-                      borderColor: _getTooltipBorderColor(),
-                    ),
 
                     // Tiroir de debug, ancre au bord gauche et pose en dernier
                     // pour passer au-dessus des signatures et des panneaux.
@@ -732,13 +729,62 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 ),
               ),
 
+              // Hors de la SafeArea, comme l'ancre que Flame mesure sur
+              // l'écran entier. Jamais visible à la mort du héros : une
+              // infobulle encore ouverte ne couvre pas l'écran de mort.
+              CombatTooltipOverlay(
+                visible: _showTooltip && !runState.isDead,
+                title: _tooltipTitle,
+                description: _tooltipDescription,
+                borderColor: _getTooltipBorderColor(),
+                anchor: _tooltipAnchor,
+              ),
+
               // Hors de la SafeArea, après elle : le cadre de la fiche ne
               // passe jamais sous le HUD (A13).
+              if (_intentTooltip case final request?)
+                if (combatState.enemies
+                        .where((e) => e.id == request.enemyId)
+                        .firstOrNull
+                    case final enemy?)
+                  Positioned.fill(
+                    child: IntentTooltip(
+                      enemy: enemy,
+                      pips: request.rect,
+                      topClearance: boardTopClearance * _game.hudUnit,
+                      charges: ref.watch(chargeCatalogProvider),
+                      locale: Localizations.localeOf(context).languageCode,
+                    ),
+                  ),
+              if (!runState.isDead && !_showDraft)
+                if (_signatureDetail case final request?)
+                  if (runState.signatures
+                        .where((sig) => sig.data.id == request.signatureId)
+                        .firstOrNull
+                    case final signature?)
+                  Positioned(
+                    left: request.onLeft ? null : request.rect.right + 12,
+                    right: request.onLeft
+                        ? MediaQuery.sizeOf(context).width - request.rect.left + 12
+                        : null,
+                    top: request.rect.top.clamp(0.0, MediaQuery.sizeOf(context).height),
+                    child: SignatureDetail(
+                      signature: signature,
+                      combatState: combatState,
+                      heroStats: runState.heroStats,
+                      effectIcons: gameData.effectIcons,
+                      charges: ref.watch(chargeCatalogProvider),
+                      classColor: _game.classColor,
+                    ),
+                  ),
               if (_inspection case final inspection?)
-                EnemySheetPanel(
-                  enemyId: inspection.enemyId,
-                  card: inspection.rect,
-                ),
+                inspection.isHero
+                    ? HeroSheetPanel(card: inspection.rect, armorVeil: inspection.armorVeil)
+                    : EnemySheetPanel(
+                        enemyId: inspection.enemyId!,
+                        card: inspection.rect,
+                        armorVeil: inspection.armorVeil,
+                      ),
             ],
           ),
         ),

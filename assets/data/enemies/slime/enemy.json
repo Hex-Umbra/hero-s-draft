@@ -5,14 +5,12 @@
   "maxHp": 18,
   "baseDamage": 4,
   "spritePath": "assets/data/enemies/slime/sprite.png",
+  "shadowPath": "assets/data/enemies/slime/sprite_shadow.png",
   "tier": 1,
   "xp": 25,
   "critChance": 5,
   "gold": 10,
   "intents": [
-    {
-      "type": "attack",
-      "value": 4
-    }
+    { "effects": [{ "type": "damage", "value": 4, "target": "hero" }] }
   ]
 }

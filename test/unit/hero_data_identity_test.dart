@@ -9,6 +9,8 @@ void main() {
         'description_fr': 'Manipule les probabilites.',
         'description_en': 'Plays the odds.',
         'classCard': 'assets/data/classes/gambler/gambler.png',
+        'combatSprite': 'assets/data/classes/gambler/combat.png',
+        'combatShadow': 'assets/data/classes/gambler/combat_shadow.png',
         'maxHp': 100,
         'maxMana': 3,
         'mightTargets': ['attack'],
@@ -18,6 +20,59 @@ void main() {
     final hero = HeroData.fromJson(base());
     expect(hero.classCard, 'assets/data/classes/gambler/gambler.png');
     expect(hero.iconPath, isNull);
+  });
+
+  test('combatSprite et combatShadow sont lus', () {
+    final hero = HeroData.fromJson(base());
+    expect(hero.combatSprite, 'assets/data/classes/gambler/combat.png');
+    expect(hero.combatShadow, 'assets/data/classes/gambler/combat_shadow.png');
+    expect(
+      const HeroData(id: 'x', classCard: '', maxHp: 1, maxMana: 1).combatSprite,
+      '',
+    );
+  });
+
+  test('un champ de combat absent fait echouer la lecture, nomme', () {
+    for (final key in const ['combatSprite', 'combatShadow']) {
+      expect(
+        () => HeroData.fromJson(base()..remove(key)),
+        throwsA(isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains(key),
+        )),
+        reason: key,
+      );
+      expect(
+        () => HeroData.fromJson(base()..[key] = 3),
+        throwsA(isA<FormatException>()),
+        reason: '$key non chaine',
+      );
+    }
+  });
+
+  test('deux chemins d image egaux sont refuses (A30)', () {
+    expect(
+      () => HeroData.fromJson(
+        base()..['classCard'] = 'assets/data/classes/gambler/combat.png',
+      ),
+      throwsA(isA<FormatException>().having(
+        (e) => e.message,
+        'message',
+        allOf(contains('classCard'), contains('combatSprite')),
+      )),
+    );
+    expect(
+      () => HeroData.fromJson(
+        base()
+          ..['iconPath'] = 'assets/data/classes/gambler/combat_shadow.png',
+      ),
+      throwsA(isA<FormatException>().having(
+        (e) => e.message,
+        'message',
+        allOf(contains('iconPath'), contains('combatShadow')),
+      )),
+    );
   });
 
   test('iconPath est lu quand il est present', () {

@@ -111,8 +111,7 @@ void main() {
 
     test('le Slime a une intention d\'attaque exploitable', () {
       final slime = fixtures.trainingEnemy;
-      expect(slime.intents, isNotNull);
-      expect(slime.intents!, isNotEmpty);
+      expect(slime.intents, isNotEmpty);
       expect(slime.maxHp, greaterThan(0));
     });
 
