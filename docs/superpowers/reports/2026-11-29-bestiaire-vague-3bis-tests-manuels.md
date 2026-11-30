@@ -111,21 +111,21 @@
 - **Faire** : le tuer par une carte, puis un autre par « 0 PV ».
 - **Attendu** : la créature, son ombre et ses effets **s'estompent**, sa pile (intention, marque, barre, statuts) disparaît d'un coup, et elle **s'écrase vers ses pieds** (vers le sol, pas vers son centre) ; puis **les autres se replacent** sur l'arc à quatre (places de l'arc pour quatre entités), sans saut ni téléportation, en gardant l'ordre ; si une fiche était ouverte sur lui, elle se ferme (T9).
 - **Ne doit pas changer** : le butin, l'XP et l'or ; le son de mort ; un ennemi mort n'agit plus dans la phase (vague 3, T4).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T5 — L'appui au masque : le bout d'une arme, l'anneau de 4 px, le vide, les ornements
 - **Atteindre la situation** : plein écran 1080p (T35, ×1 : un pixel d'art = un pixel d'écran), un combat à trois ennemis mêlés (Gobelin, Squelette, Orc), aucune carte focalisée. La Loupe de Windows pour viser au pixel.
 - **Faire** : cliquer (a) le **bout le plus fin** de la silhouette de chaque ennemi (pointe d'arme, oreille, corne : un trait d'un ou deux pixels) ; (b) à **3 px** du bord d'une silhouette, puis à **6 px** ; (c) le vide entre les jambes ou sous un bras ; (d) la barre, la marque, une pastille, une icône de statut ; (e) l'ombre seule, sous les pieds ; puis (f) recommencer (a) à (d) avec une carte d'attaque focalisée, et (g) au doigt (émulation tactile).
 - **Attendu** : (a) le bout d'une arme **désigne l'ennemi** (sa fiche s'ouvre ; avec une carte, la carte se joue sur lui) ; (b) à 3 px, l'ennemi ; à 6 px, **le décor** (rien ne s'ouvre ; une fiche ouverte se ferme ; une carte focalisée se repose) — l'anneau touchable fait 4 px autour de chaque pixel opaque ; (c) un vide de plus de 8 px de large, le décor ; (d) les ornements désignent **leur** ennemi (fiche, ou carte jouée) ; (e) l'ombre seule ne compte pas (hors de l'anneau, c'est le décor) ; (g) au doigt, les mêmes zones. Là où deux zones se recouvrent (s'il s'en trouve, p. ex. cinq Orcs côte à côte, ou la barre du héros sous les pieds de l'ennemi du centre), **le survol, l'appui et le lâcher désignent le même**, celui qui est dessiné par-dessus.
 - **Ne doit pas changer** : un ennemi mort ou mourant ne se touche plus ; au tour ennemi, toucher un ennemi n'ouvre rien.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T6 — Glisser une carte : l'ennemi sous le pointeur, la ligne d'annulation
 - **Atteindre la situation** : un combat à cinq ennemis (des Orcs côte à côte, ou une rangée où un ennemi du fond est en partie caché par un voisin plus proche) ; en main, une attaque à cible unique et une carte d'Armure (sur soi).
 - **Faire** : (a) glisser l'attaque sur l'ennemi du fond **à moitié caché**, la lâcher sur la partie où on le voit, puis sur la partie où on voit son voisin ; (b) glisser la carte d'Armure et la lâcher **bas**, au niveau des jambes du héros (sous y ≈ 855 en 1080p), puis la relâcher plus haut, sur sa poitrine.
 - **Attendu** : (a) pendant le glisser, l'ennemi sous la carte passe **en ambre avec son halo** ; la carte se joue sur **celui qu'on voit sous le pointeur**, jamais sur celui qui est caché derrière ; (b) dans la zone basse, la carte rétrécit (×0,9, l'annulation) et, lâchée, **revient en main** ; au-dessus de la ligne, elle **se joue** (l'Armure du héros monte).
 - **Ne doit pas changer** : une carte sans mana tremble et revient ; une attaque à cible unique lâchée hors de tout ennemi revient en main ; la traînée lumineuse du glisser.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T7 — La fiche de l'ennemi, agrandi sur place
 - **Atteindre la situation** : 1080p ; cinq ennemis dont un Orc **au centre** (composer : Slime, Slime, Orc, Slime, Slime) et un Gobelin à une place ±32° ; aucune carte focalisée.
