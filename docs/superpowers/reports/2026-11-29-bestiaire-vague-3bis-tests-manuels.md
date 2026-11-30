@@ -132,21 +132,21 @@
 - **Faire** : toucher l'ennemi d'un bord, puis le Gobelin, puis l'Orc du centre ; lire chaque panneau.
 - **Attendu** : un **voile** estompe le plateau (55 %) ; l'ennemi **grandit sur place**, **ses pieds ne bougent pas**, en 0,15 s, contour **ambre** et **halo** ; **ses ornements au-dessus de lui disparaissent** (barre, marque, pastilles, statuts) et **passent dans le panneau**, posé à côté, du côté où il y a la place, avec sa barre (PV dedans) ; un bord : ×2 ; le Gobelin à ±32° : ×1,95 ; **l'Orc au centre : ×1,61, ramené sous les icônes du haut** (le haut de sa tête vers y = 64, 8 px sous le bas des icônes du haut). Une fiche à ×2 reste **nette** ; à ×1,61 ou ×1,95, **lissée** (attendu). Toucher un autre ennemi **remplace** la fiche.
 - **Ne doit pas changer** : le contenu du panneau (nom, niveau, PV, Armure, Puissance, l'intention en une phrase, bonus, altérations, « À lire ») ; un ennemi agrandi au bord peut sortir de l'écran, il reste ancré ; aucune descente ni décalage de la fiche de la vague 2.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T8 — La fiche du héros
 - **Atteindre la situation** : un combat, au tour du joueur, une signature jouée (pour qu'elle soit en recharge), deux bonus posés sur le héros par « Bonus », « Heros » (« +1 Puissance », « +1 Métallisation ») ; en main, une carte d'Armure (sur soi) et une attaque.
 - **Faire** : (a) toucher le héros sans carte ; (b) focaliser la carte d'Armure, toucher le héros ; (c) focaliser l'attaque, toucher le héros ; (d) armer une signature à cible unique, toucher le héros ; (e) au tour ennemi, toucher le héros.
 - **Attendu** : (a) le voile ; le héros **grandit ×2 sur place, pieds fixes**, contour ambre et halo ; le panneau (380 de large) à côté : en haut **le nom de la classe en capitales, « LE PALADIN » (ou « LE MAGE », « LE BERSERKER »), puis « Niv. 1 »** ; sa barre « N / N PV » ; « Armure N » en cyan, « ⚡ Puissance N » en rouge ; **ALTÉRATIONS puis BONUS** (nom, valeur, « encore 3 tours ») ; **SIGNATURES** : « <nom> · <coût> Mana » puis « prête » ou « dans 2 tours » ; une section vide ne s'affiche pas ; (b) **la carte se joue** sur le héros, la fiche ne s'ouvre pas ; (c) rien (ni fiche, ni carte jouée) ; (d) rien ; (e) rien.
 - **Ne doit pas changer** : le panneau des effets du joueur a disparu, rien ne le remplace ailleurs ; le survol du héros ne fait rien.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T9 — Les fiches se ferment ; les ornements reviennent
 - **Atteindre la situation** : un combat à trois ennemis, au tour du joueur.
 - **Faire** : (a) ouvrir la fiche d'un ennemi, toucher le décor ; (b) la rouvrir, toucher le panneau lui-même ; (c) la rouvrir, toucher le sceau (fin de tour) ; (d) au tour suivant, ouvrir la fiche du héros et finir le tour ; (e) ouvrir la fiche d'un ennemi à 1 PV (préparé avant par son champ) et le tuer — par la carte focalisée dont le toucher ferme la fiche, ou par le Feu à sa phase ; (f) regarder le retour à chaque fermeture.
 - **Attendu** : chaque fois, **la fiche se ferme** : le voile s'efface, l'entité **reprend sa taille de repos en 0,15 s** et **ses ornements reviennent à la fin du retour, à leur taille** (pas pendant, pas agrandis) ; (c) et (d) la fiche ne survit pas au tour ennemi ; (e) un ennemi ouvert qui meurt ferme sa fiche. La main reste au repos tant qu'une fiche est ouverte (T12).
 - **Ne doit pas changer** : toucher le panneau le ferme aussi (comme en `0.6.2`, A12 de la vague 1) ; une fiche ne s'ouvre jamais au tour ennemi ni la run morte.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T10 — L'interface sans panneau : rien ne vole l'appui au-dessus de l'arc
 - **Atteindre la situation** : 1080p, cinq Slimes (bords en (277, 698,5) et (1643, 698,5)), un ennemi gelé, une signature dont le détail est ouvert au survol.
