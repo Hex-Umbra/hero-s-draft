@@ -90,21 +90,21 @@
 - **Faire** : regarder la toute première image du combat, avant tout mouvement de la souris ni aucun clic.
 - **Attendu** : dès l'entrée, **tout est là** : le décor de l'arène des pins ; chaque ennemi sur son pied d'arc, son ombre dessous, et au-dessus de sa tête son intention, la marque de son tier, sa barre (« 18/18 » pour un Slime), sa ligne de statuts (vide) ; le héros au bas de l'arc, sa barre verte « N / N PV » et sa paire ⚡ / 🛡 au-dessus ; les deux médaillons de part et d'autre ; la main au repos, à moitié sous l'écran ; l'orbe (« 3/3 »), le sceau, « Tour 1 », la pioche et la défausse. **Aucun élément n'attend un mouvement de souris, un clic ou un redimensionnement pour paraître.**
 - **Ne doit pas changer** : l'ordre d'arrivée de la `0.6.2` (la bannière de phase, la main qui se distribue) ; le nombre et la nature des ennemis tirés.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T2 — L'arc à 1, 3 et 5 ennemis ; la profondeur
 - **Atteindre la situation** : RUN DEBUG, plein écran 1080p de préférence (T35), un combat de l'acte 1. Composer la rangée par « Faire apparaitre » et « 0 PV » (repères) : **un** Slime ; puis **trois** Slimes ; puis **cinq** Slimes ; puis cinq ennemis mêlés de l'acte 1 à 5 (Slimes et Gobelins, un Gobelin au milieu).
 - **Faire** : à chaque composition, regarder les pieds, les ombres, l'ordre de dessin ; une capture pour lire les coordonnées.
 - **Attendu** : **un** ennemi : pieds au centre, (960, 530). **Trois** : aux trois places du milieu, pieds en x ≈ 557, 960, 1363 et y ≈ 575,6, 530, 575,6. **Cinq** Slimes : à 32° l'un de l'autre, pieds en x ≈ 277, 557, 960, 1363, 1643, y ≈ 698,5, 575,6, 530, 575,6, 698,5. Chaque créature est **nue sur le sol** (ni fond, ni cadre, ni ronce), ses pieds posés sur l'arène, son ombre sous elle ; **les plus proches (les plus bas) sont dessinés devant les plus lointains** ; rien ne sort de l'écran ; en 1080p, net. L'arc se recentre à chaque ajout ou retrait.
 - **Ne doit pas changer** : l'ordre de la rangée, de gauche à droite, est celui du combat (celui de la phase ennemie, vague 3) ; les ennemis tirés par un vrai combat sont les mêmes qu'en `0.6.2`.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T3 — L'arc qui se resserre, le côte à côte, et six ennemis
 - **Atteindre la situation** : un combat de l'acte 1 ; composer, le premier à gauche nommé en tête (repères) : (a) Gobelin, Slime, Slime, Slime, Slime ; (b) Orc, Slime, Slime, Slime, Slime ; (c) cinq Orcs (« + Orc Furieux » ×5, puis « 0 PV » aux ennemis d'origine) ; (d) **six** Slimes ; (e) **six** Orcs. Puis un vrai combat de l'acte 11 à cinq ennemis, deux Orcs voisins, si le tirage le donne.
 - **Faire** : regarder les places, les écarts, la taille, la netteté.
 - **Attendu** : (a) un Gobelin au bord **resserre l'arc à 31°** : pieds en x ≈ 289, 569, 960, 1351, 1631 ; (b) un Orc au bord le **resserre à 28°** : x ≈ 330, 603, 960, 1317, 1590 ; (c) deux Orcs voisins se toucheraient : **tout le groupe passe côte à côte**, à 24 px l'un de l'autre, centré, pieds sur l'ellipse, en x = 368, 664, 960, 1256, 1552 et y ≈ 641,9, 553,7, 530, 553,7, 641,9 — aucun ne touche son voisin ; (d) six Slimes **sur l'arc à 25,6°** : x ≈ 277, 488, 792, 1128, 1432, 1643, y ≈ 698,5, 594,9, 537,5, 537,5, 594,9, 698,5 ; (e) six Orcs ne tiennent pas dans la bande (190 à 1730) : côte à côte **et réduits ensemble à ×0,870**, pieds en x ≈ 308, 569, 830, 1090, 1351, 1612 — **lissés**, même en 1080p (une échelle non entière), quand cinq Orcs restent nets. Partout : **le haut des pastilles reste sous le bas des icônes du haut** (y = 56), et les ornements (barre, marque, pastilles) **gardent leur taille** quand les créatures rétrécissent.
 - **Ne doit pas changer** : un combat réel n'en pose jamais plus de cinq (la sixième place n'est atteignable que par le debug) ; les règles de composition.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T4 — Un ennemi meurt : il s'écrase vers ses pieds, les autres se replacent
 - **Atteindre la situation** : cinq ennemis sur l'arc (T2) ; PV d'un ennemi du milieu à 1 par son champ, ou une attaque qui le tue.
