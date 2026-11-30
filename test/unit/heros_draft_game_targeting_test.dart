@@ -12,6 +12,7 @@ import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/game_constants.dart';
 import 'package:roguelike_card_game/game/heros_draft_game.dart';
 import 'package:roguelike_card_game/game/components/visual_effects/silhouette_fx.dart';
+import 'package:roguelike_card_game/game/systems/card_animation_system.dart';
 import 'package:roguelike_card_game/game/systems/inspection_fit.dart';
 import 'package:roguelike_card_game/game/systems/layout_system.dart';
 import 'package:roguelike_card_game/game/systems/sprite_metrics.dart';
@@ -23,9 +24,11 @@ import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
+import 'package:roguelike_card_game/models/data/signature_data.dart';
 import 'package:roguelike_card_game/models/data/tier_mark_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
+import 'package:roguelike_card_game/models/signature_instance.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/audio/audio_director.dart';
 import 'package:roguelike_card_game/services/audio/audio_settings.dart';
@@ -69,6 +72,15 @@ const _strike = CardData(
   target: CardTarget.singleEnemy,
   effects: [CardEffect(type: 'damage', value: 6)],
 );
+
+SignatureInstance _signature(String id) => SignatureInstance(SignatureData(
+      id: id,
+      heroClass: 'paladin',
+      cost: 1,
+      cooldown: 2,
+      type: CardType.attack,
+      effects: const [CardEffect(type: 'damage', value: 6)],
+    ));
 
 EnemyInstance _instance(String id) => EnemyInstance(
       id: id,
@@ -130,6 +142,8 @@ void main() {
   late List<CardInstance> playedCards;
   late List<EntityInspection?> inspections;
   late List<IntentTooltipRequest?> tooltips;
+  late List<String> signatureTaps;
+  late List<SignatureDetailRequest?> details;
   late int cancellations;
   late EnemyCard e1;
   late EnemyCard e2;
@@ -140,6 +154,8 @@ void main() {
     playedCards = [];
     inspections = [];
     tooltips = [];
+    signatureTaps = [];
+    details = [];
     cancellations = 0;
     game = HerosDraftGame(
       audio: AudioDirector(
@@ -170,6 +186,8 @@ void main() {
       onInspectionChanged: inspections.add,
       onEnemyTargetCancelled: () => cancellations++,
       onIntentTooltip: tooltips.add,
+      onSignatureTap: signatureTaps.add,
+      onSignatureDetail: details.add,
     );
     game.stateSyncSystem = StateSyncSystem()
       ..currentState = RunState(
@@ -826,5 +844,73 @@ void main() {
     final after = mounted.statusDrawer.rectOf(enemy)!;
     expect(after.left - before!.left, closeTo(300, 1e-3));
     expect(after.top - before.top, closeTo(-50, 1e-3));
+  });
+
+  void giveSignatures() {
+    game.stateSyncSystem!.currentState = game.currentRunState!.copyWith(
+      signatures: [_signature('a'), _signature('b')],
+    );
+  }
+
+  test('toucher un medaillon interactif le rapporte ; inactif ou en recharge, rien', () {
+    giveSignatures();
+    game.refreshMedallions();
+    expect(game.medallions, hasLength(2));
+
+    game.signaturesInteractive = false;
+    game.tapSignature('a');
+    expect(signatureTaps, isEmpty);
+
+    game.signaturesInteractive = true;
+    game.tapSignature('a');
+    expect(signatureTaps, ['a']);
+
+    game.stateSyncSystem!.currentCombatState =
+        CombatState(signaturesReadyOn: const {'b': 3});
+    game.tapSignature('b');
+    expect(signatureTaps, ['a']);
+  });
+
+  test('les medaillons passent au-dessus du voile pendant la fiche, puis dessous', () {
+    giveSignatures();
+    game.refreshMedallions();
+    expect([for (final m in game.medallions) m.priority], [9, 9]);
+
+    game.handlePlayerTargeting(e1, 1);
+    expect([for (final m in game.medallions) m.priority], [185, 185]);
+
+    game.closeInspection();
+    expect([for (final m in game.medallions) m.priority], [9, 9]);
+  });
+
+  test('le survol d un medaillon que la main couvre n ouvre pas son detail ; decouvert, il l ouvre', () {
+    giveSignatures();
+    game.cardAnimationSystem = CardAnimationSystem()..game = game;
+    game.refreshMedallions();
+    expect(game.medallions.first, isNot(isA<HoverCallbacks>()));
+    final centre = game.medallions.first.absoluteCenter;
+    final card = CardComponent(CardInstance(data: _strike))
+      ..game = game
+      ..isEnteringHand = false
+      ..originalPosition = centre
+      ..originalAngle = 0;
+    game.handCards.add(card);
+    game.hoverAt(centre);
+    expect(game.hoveredCard, card);
+    expect(details, isEmpty);
+
+    game.handCards.remove(card);
+    game.hoverAt(centre);
+    expect(details.last!.signatureId, game.medallions.first.signature.data.id);
+
+    game.hoverAt(Vector2(5, 5));
+    expect(details.last, isNull);
+
+    game.hoverAt(centre);
+    game.longPressIntentPips(e1);
+    expect(tooltips.last, isNotNull);
+    game.pointerLeft();
+    expect(details.last, isNull);
+    expect(tooltips.last, isNull);
   });
 }

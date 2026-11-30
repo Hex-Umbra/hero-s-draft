@@ -5,8 +5,9 @@ import 'package:flame/cache.dart';
 import 'package:flame/game.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
-import 'package:flutter/widgets.dart' show View;
+import 'package:flutter/widgets.dart' show IconData, View;
 import 'components/card_component.dart';
+import 'components/signature_medallion.dart';
 import 'components/entities/combat_entity.dart';
 import 'components/entities/hero_card.dart';
 import 'components/entities/enemy_card.dart';
@@ -20,6 +21,9 @@ import '../models/data/charge_data.dart';
 import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
 import '../models/entity_stats.dart';
+import '../models/signature_instance.dart';
+import 'services/displayed_effect_value.dart';
+import 'services/effect_resolver.dart';
 import 'game_constants.dart';
 
 import 'controllers/run_controller.dart';
@@ -39,6 +43,8 @@ import 'systems/decor_fit.dart';
 import 'components/entities/status_drawer.dart';
 import 'systems/board_unit.dart';
 import 'systems/hud_layout.dart';
+import 'systems/ornament_layout.dart';
+import 'systems/signature_state.dart';
 import 'systems/sprite_metrics.dart';
 
 /// La fiche ouverte, telle que `GameScreen` la reflète (spec P-05 vague 3
@@ -67,6 +73,20 @@ class IntentTooltipRequest {
   final Rect rect;
 
   const IntentTooltipRequest({required this.enemyId, required this.rect});
+}
+
+/// Le détail d'une signature que Flutter pose (§6.5) : la signature, le
+/// disque de son médaillon à l'écran, et le côté où le détail s'ouvre.
+class SignatureDetailRequest {
+  final String signatureId;
+  final Rect rect;
+  final bool onLeft;
+
+  const SignatureDetailRequest({
+    required this.signatureId,
+    required this.rect,
+    required this.onLeft,
+  });
 }
 
 /// Le sprite du décor de combat. B88 : jamais lissé, quel que soit le facteur
@@ -249,6 +269,44 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   bool _awaitingEnemyTarget = false;
 
+  /// Le toucher d'un médaillon jouable, que `GameScreen` arme, joue ou
+  /// désarme (A29).
+  final void Function(String signatureId)? onSignatureTap;
+
+  /// Le détail d'une signature à montrer, ou nul pour le retirer.
+  final void Function(SignatureDetailRequest? request)? onSignatureDetail;
+
+  /// L'icône et la couleur d'une sorte d'effet, closes par `GameScreen` sur sa
+  /// table (D13) : la couche Flame ne lit rien de `lib/ui/`.
+  final ({IconData icon, Color color}) Function(String effectKind)? effectVisuals;
+
+  /// La couleur de la classe, bordure des médaillons.
+  final Color classColor;
+
+  final List<SignatureMedallion> _medallions = [];
+
+  /// Les médaillons posés, dans l'ordre des signatures de la run.
+  List<SignatureMedallion> get medallions => List.unmodifiable(_medallions);
+
+  String? _armedSignatureId;
+
+  /// La signature armée, posée par `GameScreen` à chaque reconstruction.
+  String? get armedSignatureId => _armedSignatureId;
+  set armedSignatureId(String? value) {
+    _armedSignatureId = value;
+    refreshMedallions();
+  }
+
+  bool _signaturesInteractive = false;
+
+  /// Les signatures se jouent : tour du joueur, aucune animation, combat en
+  /// cours. Posé par `GameScreen` à chaque reconstruction.
+  bool get signaturesInteractive => _signaturesInteractive;
+  set signaturesInteractive(bool value) {
+    _signaturesInteractive = value;
+    refreshMedallions();
+  }
+
   /// Armee par l ecran : le prochain ennemi vivant touche lui est rapporte
   /// par [onSelectEnemy]. La lever eteint l ennemi illumine sans rappeler
   /// [onEnemyTargetCancelled].
@@ -288,6 +346,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     this.onAnimationStateChanged,
     this.onEnemyTargetCancelled,
     this.onIntentTooltip,
+    this.onSignatureTap,
+    this.onSignatureDetail,
+    this.effectVisuals,
+    this.classColor = const Color(0xFFFFFFFF),
   }) {
     // Cache propre au jeu, jamais le singleton `Flame.images` : le muter en
     // place changerait le prefixe pour tout le processus, et la mutation
@@ -326,8 +388,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   }
 
   @override
-  void onPointerMove(PointerMoveEvent event) {
-    final pointer = event.localPosition;
+  void onPointerMove(PointerMoveEvent event) => hoverAt(event.localPosition);
+
+  /// Le survol de la souris en [pointer] (D22, D25).
+  void hoverAt(Vector2 pointer) {
     _lastPointerPos = pointer;
     combatVisualSystem?.updatePointer(pointer);
     if (_awaitingEnemyTarget) {
@@ -343,12 +407,14 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     _lastPointerPos = null;
   }
 
-  /// La souris a quitté le jeu (bord de la fenêtre) : plus aucune carte
-  /// n'est sous elle.
+  /// La souris a quitté le jeu (bord de la fenêtre) : plus aucune carte,
+  /// aucun médaillon ni aucune pastille n'est sous elle.
   void pointerLeft() {
     forgetPointer();
     setHoveredCard(null);
+    _setHoveredMedallion(null);
     _setHoveredEntity(null);
+    _refreshPipHover(null);
   }
 
   /// Le seul arbitre du survol des cartes de combat (voir
@@ -403,11 +469,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// mouvement, et quand la main change sous un pointeur immobile.
   void refreshHover() {
     // Fiche ouverte, le plateau est estompé : aucune carte ne se lève.
+    final pointer = _lastPointerPos;
     if (inspected != null) {
       setHoveredCard(null);
+      _setHoveredMedallion(pointer == null ? null : medallionAt(pointer));
       return;
     }
-    final pointer = _lastPointerPos;
     if (pointer == null) return;
 
     // La carte focalisée, levée et grossie, est dessinée au-dessus de toute
@@ -456,7 +523,23 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
             ),
     );
     setHoveredCard(index == null ? null : drawn[index]);
+    // Un médaillon ne se désigne que sous aucune carte de la main (D25).
+    _setHoveredMedallion(index == null ? medallionAt(pointer) : null);
   }
+
+  SignatureMedallion? _hoveredMedallion;
+
+  void _setHoveredMedallion(SignatureMedallion? medallion) {
+    if (medallion == _hoveredMedallion) return;
+    _hoveredMedallion = medallion;
+    onSignatureDetail?.call(medallion?.detailRequest);
+  }
+
+  /// Le médaillon dessiné par-dessus ceux qui contiennent [point].
+  SignatureMedallion? medallionAt(Vector2 point) =>
+      inDrawOrder(_medallions, (medallion) => medallion.priority)
+          .where((medallion) => medallion.containsPoint(point))
+          .lastOrNull;
 
   bool _isHoverable(CardComponent card) =>
       !card.isEnteringHand && !card.isPlayed && !card.isDragging;
@@ -562,6 +645,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       repositionEnemies();
     }
     layoutHand();
+    refreshMedallions();
     _inspectionVeil?.size = size;
 
     _placeDecor();
@@ -821,6 +905,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     entity.isInspected = true;
     if (entity.isLoaded) entity.animateInspection();
     _inspectionVeil?.show();
+    _setMedallionPriority();
     _emitInspection(entity);
   }
 
@@ -839,6 +924,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     // au-dessus jusqu'au bout de son retour.
     _releaseInspected(entity, aboveVeil: true);
     _inspectionVeil?.hide();
+    _setMedallionPriority();
     onInspectionChanged(null);
     if (rereadHover) {
       refreshHover();
@@ -890,6 +976,123 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       rect: rect,
       armorVeil: entity.armorVeil,
     ));
+  }
+
+  /// La mise en page du héros au repos, en px réf : pieds en (960, 940), sa
+  /// boîte posée sur eux ; nulle sans héros.
+  HeroOrnamentLayout? _heroLayoutRef() {
+    final hero = heroCard;
+    if (hero == null) return null;
+    final m = hero.metrics;
+    const feet = Offset(960, heroFeetRefY);
+    return HeroOrnamentLayout.of(
+      feet: feet,
+      crown: Offset(feet.dx, feet.dy - m.height),
+      silhouette: Rect.fromLTRB(
+        feet.dx + m.box.left - m.feetX,
+        feet.dy + m.box.top - m.ground,
+        feet.dx + m.box.right - m.feetX,
+        feet.dy + m.box.bottom - m.ground,
+      ),
+    );
+  }
+
+  ({SignatureTileState state, int turnsLeft}) _medallionState(
+    SignatureInstance signature,
+  ) {
+    final combat = currentCombatState ?? CombatState();
+    final hero = currentRunState?.heroStats;
+    final turnsLeft = combat.signatureTurnsLeft(signature.data.id);
+    return (
+      state: signatureTileStateOf(
+        interactive: _signaturesInteractive,
+        turnsLeft: turnsLeft,
+        affordable:
+            hero != null && EffectResolver.canAfford(signature.asCard, hero),
+        armed: _armedSignatureId == signature.data.id,
+      ),
+      turnsLeft: turnsLeft,
+    );
+  }
+
+  /// Relit les médaillons : un par signature de la run, posé sur la
+  /// silhouette du héros au repos, jamais sur l'entité agrandie (§6.5).
+  void refreshMedallions() {
+    final run = currentRunState;
+    final layout = _heroLayoutRef();
+    final signatures =
+        run == null || layout == null ? const <SignatureInstance>[] : run.signatures;
+    final same = _medallions.length == signatures.length &&
+        [
+          for (var i = 0; i < signatures.length; i++)
+            identical(_medallions[i].signature, signatures[i]),
+        ].every((kept) => kept);
+    if (!same) {
+      for (final medallion in _medallions) {
+        medallion.removeFromParent();
+      }
+      _medallions
+        ..clear()
+        ..addAll([
+          for (var i = 0; i < signatures.length; i++)
+            SignatureMedallion(signatures[i], index: i)..game = this,
+        ]);
+      addAll(_medallions);
+    }
+    if (layout == null) return;
+    final s = boardUnit.s;
+    final combat = currentCombatState ?? CombatState();
+    for (final medallion in _medallions) {
+      final center = boardUnit.toScreen(
+        layout.medallionCenter(medallion.index),
+        screenWidth: size.x,
+      );
+      medallion
+        ..position = Vector2(center.dx, center.dy)
+        ..scale = Vector2.all(s);
+      final (:state, :turnsLeft) = _medallionState(medallion.signature);
+      final lines = DisplayedEffectValue.signatureLines(
+        medallion.signature,
+        hero: run!.heroStats,
+        combat: combat,
+      );
+      medallion.refresh(
+        state: state,
+        turnsLeft: turnsLeft,
+        icon: lines.isEmpty || effectVisuals == null
+            ? const IconData(0x2753)
+            : effectVisuals!(lines.first.kind).icon,
+      );
+    }
+    _setMedallionPriority();
+  }
+
+  void _setMedallionPriority() {
+    for (final medallion in _medallions) {
+      medallion.priority = inspected == null
+          ? GameConstants.priorityMedallion
+          : GameConstants.priorityMedallionUnveiled;
+    }
+  }
+
+  /// Le toucher d'un médaillon, qui relit l'état : inactif ou en recharge,
+  /// rien ; sans mana, la secousse et le rappel (l'écran joue le son) ;
+  /// sinon le rappel.
+  void tapSignature(String signatureId) {
+    final medallion =
+        _medallions.where((m) => m.signature.data.id == signatureId).firstOrNull;
+    if (medallion == null) return;
+    switch (_medallionState(medallion.signature).state) {
+      case SignatureTileState.inactive:
+      case SignatureTileState.recharging:
+        return;
+      case SignatureTileState.unaffordable:
+        medallion.shake();
+        onSignatureTap?.call(signatureId);
+      case SignatureTileState.armed:
+      case SignatureTileState.available:
+        onSignatureTap?.call(signatureId);
+    }
   }
 
   Future<void> executeTurn() async {

@@ -16,6 +16,10 @@ class GameConstants {
   static const int priorityEnemyDepthBase = -40;
   /// Les statuts cachés d'un ennemi survolé (A20) : au-dessus des entités, sous la main.
   static const int priorityStatusDrawer = 5;
+  /// Les médaillons des signatures (§5.4) : sous la main ; au-dessus du voile
+  /// pendant une fiche ([priorityMedallionUnveiled]).
+  static const int priorityMedallion = 9;
+  static const int priorityMedallionUnveiled = 185;
   static const int priorityCardBase = 10;
   static const int priorityCardHovered = 100;
   static const int priorityCardFocused = 150;

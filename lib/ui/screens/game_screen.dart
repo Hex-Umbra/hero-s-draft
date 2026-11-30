@@ -26,6 +26,7 @@ import '../../services/audio/music_scene.dart';
 import '../../models/data/relic_data.dart';
 import '../../models/data/card_data.dart';
 import '../widgets/class_identity.dart';
+import '../widgets/effect_style.dart';
 import '../widgets/debug/debug_drawer.dart';
 import '../widgets/hud/dialogs/pause_dialog.dart';
 import '../widgets/hud/death_overlay.dart';
@@ -38,7 +39,7 @@ import '../widgets/hud/combat_tooltip_overlay.dart';
 import '../widgets/hud/enemy_sheet_panel.dart';
 import '../widgets/hud/hero_sheet_panel.dart';
 import '../widgets/hud/intent_tooltip.dart';
-import '../widgets/hud/signature_bar.dart';
+import '../widgets/hud/signature_detail.dart';
 import '../widgets/notification_overlay.dart';
 import '../widgets/relic_carousel/relic_carousel_screen.dart';
 
@@ -85,6 +86,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   /// L'infobulle d'une intention à montrer, ou nulle (A10).
   IntentTooltipRequest? _intentTooltip;
+
+  /// Le détail d'une signature à poser à côté de son médaillon, ou nul.
+  SignatureDetailRequest? _signatureDetail;
 
   void _handleCombatVictory() {
     if (_isVictoryHandled) return;
@@ -431,6 +435,22 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           if (mounted) setState(() => _intentTooltip = request);
         });
       },
+      onSignatureTap: _onSignatureTap,
+      onSignatureDetail: (request) {
+        if (!mounted) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _signatureDetail = request);
+        });
+      },
+      effectVisuals: (kind) => effectVisualsOf(
+        ref.read(gameDataLoaderProvider).requireValue.effectIcons,
+        kind,
+      ),
+      classColor: ClassIdentity.colorOf(
+        ref.read(gameDataLoaderProvider).requireValue.heroes.firstWhere(
+              (h) => h.id == ref.read(runProvider).heroClassId,
+            ),
+      ),
       onAnimationStateChanged: () {
         if (mounted) {
           setState(() {});
@@ -472,6 +492,32 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     setState(() => _armedSignature = signature);
     _game.setFocusedCard(null);
     _game.awaitingEnemyTarget = true;
+  }
+
+  /// Le toucher d'un médaillon que Flame a jugé jouable (§6.5) : sans mana,
+  /// le son ; armé, il se désarme ; à cible unique, il s'arme ; sinon il se
+  /// joue, après avoir désarmé celui qui attendait.
+  void _onSignatureTap(String signatureId) {
+    final runState = ref.read(runProvider);
+    final signature = runState.signatures
+        .where((s) => s.data.id == signatureId)
+        .firstOrNull;
+    if (signature == null) return;
+    if (!EffectResolver.canAfford(signature.asCard, runState.heroStats)) {
+      ref.read(audioDirectorProvider).onMoment(GameMoment.insufficientMana);
+      return;
+    }
+    if (_armedSignature?.data.id == signatureId) {
+      _disarmSignature();
+      return;
+    }
+    // La cible évoluée : une évolution peut viser tous les ennemis.
+    if (signature.asCard.data.target == CardTarget.singleEnemy) {
+      _armSignature(signature);
+      return;
+    }
+    if (_armedSignature != null) _disarmSignature();
+    _playSignature(signature);
   }
 
   void _disarmSignature() {
@@ -586,6 +632,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     // La réserve de Mana de Canalisation. Le tour ennemi commence, pour
     // l'écran, avec la bannière : l'état Flame le dit avant l'état de combat.
     // Un combat fini ne reporte rien : le suivant repart au Mana maximal.
+    _game.armedSignatureId = _armedSignature?.data.id;
+    _game.signaturesInteractive =
+        isPlayerActionable && !combatState.isCombatEnded;
+
     final reservePreview = combatState.isCombatEnded
         ? null
         : ManaReserve.shown(
@@ -690,37 +740,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                         reservePreview: reservePreview,
                       ),
 
-                    // La barre passe au-dessus du panneau de statuts du héros.
-                    if (!runState.isDead &&
-                        !_showDraft &&
-                        runState.signatures.isNotEmpty)
-                      SignatureBar(
-                        signatures: runState.signatures,
-                        combatState: combatState,
-                        heroStats: runState.heroStats,
-                        effectIcons: gameData.effectIcons,
-                        charges: ref.watch(chargeCatalogProvider),
-                        interactive:
-                            isPlayerActionable && !combatState.isCombatEnded,
-                        classColor: ClassIdentity.colorOf(
-                          gameData.heroes.firstWhere(
-                            (h) => h.id == runState.heroClassId,
-                          ),
-                        ),
-                        armedId: _armedSignature?.data.id,
-                        onPlay: (signature) {
-                          // Un seul geste à la fois : jouer une signature
-                          // désarme celle qui attendait une cible.
-                          if (_armedSignature != null) _disarmSignature();
-                          _playSignature(signature);
-                        },
-                        onArm: _armSignature,
-                        onDisarm: _disarmSignature,
-                        onInsufficientMana: () => ref
-                            .read(audioDirectorProvider)
-                            .onMoment(GameMoment.insufficientMana),
-                      ),
-
                     // Phase Banner Overlay (Centre)
                     if (_showPhaseBanner)
                       CombatPhaseBanner(text: _phaseBannerText ?? ''),
@@ -761,6 +780,26 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       topClearance: boardTopClearance * _game.hudUnit,
                       charges: ref.watch(chargeCatalogProvider),
                       locale: Localizations.localeOf(context).languageCode,
+                    ),
+                  ),
+              if (_signatureDetail case final request?)
+                if (runState.signatures
+                        .where((sig) => sig.data.id == request.signatureId)
+                        .firstOrNull
+                    case final signature?)
+                  Positioned(
+                    left: request.onLeft ? null : request.rect.right + 12,
+                    right: request.onLeft
+                        ? MediaQuery.sizeOf(context).width - request.rect.left + 12
+                        : null,
+                    top: request.rect.top.clamp(0.0, MediaQuery.sizeOf(context).height),
+                    child: SignatureDetail(
+                      signature: signature,
+                      combatState: combatState,
+                      heroStats: runState.heroStats,
+                      effectIcons: gameData.effectIcons,
+                      charges: ref.watch(chargeCatalogProvider),
+                      classColor: _game.classColor,
                     ),
                   ),
               if (_inspection case final inspection?)
