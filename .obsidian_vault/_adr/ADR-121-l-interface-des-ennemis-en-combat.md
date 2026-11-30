@@ -45,6 +45,8 @@ et les seuils 6, 12 et 20 écrits une fois, dans `IntentKind`.
 
 **Amendé par [ADR-123](ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)** (vague 2 du bestiaire, fusionnée dans `main` le 2026-11-25 par la PR #62, taguée `v0.6.2` le 2026-11-26) : la barre à la largeur du gabarit, les languettes contre lui, la zone du canevas devenue le test d'appui de la carte, la fiche doublée au lieu de 1,25, le contour autour de la fenêtre. Le corps ci-dessous décrit la vague 1 telle que livrée ; où l'ADR-123 le contredit, il fait foi.
 
+**Amendé par [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)** (vague 3 bis du bestiaire, la mise en scène, livrée sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le panneau des intentions, les languettes des ennemis et le déroulé des languettes disparaissent (B9 et B39 caduques) ; les pastilles, la barre et trois statuts se posent au-dessus de la silhouette (B102, B103) ; la fiche agrandit l'entité sur place, ennemi ou héros (B106, B113). Où l'ADR-125 contredit le corps, il fait foi.
+
 ### Contexte
 
 Au-dessus de la carte d'un ennemi, un badge serrait sa Puissance, son armure et ses PV, et la

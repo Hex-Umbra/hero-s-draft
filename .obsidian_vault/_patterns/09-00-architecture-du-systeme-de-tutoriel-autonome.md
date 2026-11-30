@@ -156,6 +156,13 @@ réécrits : ils sont partagés avec les écrans de production.
   la largeur de sa carte, le panneau en trois colonnes
   ([ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md),
   [`_rules/08-00`](../_rules/08-00-systeme-de-tutoriel-autonome.md), étapes 6 et 11).
+  *Sur la branche de la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)),
+  **le tutoriel ne monte plus aucun panneau de combat** : `EnemyIntentsPanel` et `StatusEffectsPanel` sont
+  supprimés, le tutoriel était leur second lecteur. Quatre visuels redessinés en Flutter (B123) partagent le
+  fond et le sol de `tutorial_scene_painters.dart` : le schéma de la scène (étape 6, qui lit `HudLayout` et
+  `hand_geometry`), le héros en silhouette du mini-combat, les pastilles au-dessus d'un ennemi schématique
+  (`IntentPipChip`, sur `IntentPips`, désormais dans `lib/game/systems/intent_texts.dart`) et le schéma des
+  languettes du héros, sur `StatusReadout.of`. Ils sont à réaligner à chaque changement de l'écran de combat.
 - **Persistance** : aucune depuis le 2026-09-14. `TutorialProgressService` et le badge « NEW »
   de `HomeScreen`, son seul lecteur, sont supprimés ; `TutorialScreen._handleNext` dépile
   simplement à la dernière étape — [ADR-091](../_adr/ADR-091-menu-d-accueil-quitter-par-plateforme-et-retrait-du.md).

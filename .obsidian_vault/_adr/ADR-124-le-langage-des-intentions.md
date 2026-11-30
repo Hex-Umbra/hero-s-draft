@@ -24,6 +24,8 @@ registre de stratégies, côté ennemi, à côté de celui des cartes, qui ne ch
 vague de B1 y devait fixer les pastilles de statut et les seuils 6, 12 et 20 écrits plusieurs fois —
 une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR ne change que de Statut.
 
+**Testé et validé par le propriétaire le 2026-11-28** : 24 tests manuels sur 24 ([cahier](../../docs/superpowers/reports/2026-11-27-bestiaire-vague-3-tests-manuels.md)). La PR, la fusion et le tag attendent la seconde partie de la vague, la mise en scène, livrée sur la même branche (B99) — [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md).
+
 ### Contexte
 
 Une intention ennemie était un couple `type` + `value` (`IntentType` : `attack`, `defend`, `buff`),

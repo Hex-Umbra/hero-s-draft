@@ -38,7 +38,9 @@
 
 2 bis. JOUEUR JOUE UNE SIGNATURE (vague 4 — ADR-109)
    └→ SignatureBar → GameScreen._playSignature(signature, enemyId:) — une signature à cible
-      unique s'arme d'abord, et l'ennemi arrive par onSelectEnemy (_patterns/04-00)
+      unique s'arme d'abord, et l'ennemi arrive par onSelectEnemy (_patterns/04-00) ;
+      sur la branche de la mise en scène (ADR-125) : SignatureMedallion → HerosDraftGame.tapSignature
+      → onSignatureTap → GameScreen, la suite inchangée
        └→ CombatController.playSignature(signature, enemyId:)
            ├→ refus sans effet : tour ennemi, combat fini, pas prête, pas de cible, mana
            ├→ EffectResolver.resolveCard(signature.asCard) → consomme mana, applique effets

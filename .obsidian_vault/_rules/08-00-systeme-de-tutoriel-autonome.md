@@ -83,7 +83,8 @@ sur l'étape 01.
    **signatures** de la classe — pas des cartes, jamais piochées, sans fusion, dans une barre à
    gauche de l'écran dès le premier tour, rechargées après usage — et un bandeau les nomme
    (`fixtures.signature`). **La prose seule** enseigne la barre : aucune étape jouable de plus
-   (réponse du propriétaire, Q-P2). Écrit `masterDeck`.
+   (réponse du propriétaire, Q-P2). Écrit `masterDeck`. *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), la prose dit des
+   **médaillons** de part et d'autre du Héros (B123).
 4. **Carte du Monde** : mini-carte annotée, dix planchers, goulot Élite au 6, Repos garanti au
    9, 3 Boss au sommet. Rappelle qu'un nœud touché engage immédiatement, sans confirmation.
 5. **Types de Rencontres** : les 8 nœuds (Combat, Élite, Boutique, Repos, Événement, Autel des
@@ -101,6 +102,11 @@ sur l'étape 01.
    ses deux maquettes suivent l'écran réel : l'ennemi n'a plus de rangée « ⚡ Puissance · 🛡 armure ·
    barre · PV », mais une barre à la largeur de sa carte, « 28/28 » dedans ; le panneau, une ligne
    « Niv. 1 · Gobelin · [⚡ 5] ». La prose ne change pas.
+   *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : la prose décrit la scène neuve — l'arc des ennemis, leur pile au-dessus de la
+   tête, la main rangée qui remonte, l'orbe, le sceau, les médaillons, les piles dans les coins —, et
+   l'illustration est un schéma de la scène (B123, `tutorial_scene_painters.dart`). Les étapes 7 et 8
+   suivent : la main se range et remonte, la description s'ouvre à côté du Héros, le Héros se dessine en
+   silhouette sur le sol (« Glissez la carte sur votre Héros, ou touchez-le ! »).
 7. **Cartes & Mana** : médaillon de coût, appui pour la description complète, 3 types
    (Attaque/Compétence/Pouvoir), cartes rendues par `UiCard.fromInstance`. *Boule de Feu*
    (`fireball`), lue par son id quel que soit son dossier, y est montrée à toute classe : depuis la
@@ -143,7 +149,9 @@ sur l'étape 01.
     et ses cycles montrent la règle, chiffres lus sur la donnée — Gel « ❄ 1/3 » → « ❄ 2/3 » →
     « ❄ Gelé », Feu « 🔥 1 » → « 🔥 2 » → « 🔥 3 » → « 💥 12 », Foudre « ⚡ 1/3 : +1 » →
     « ⚡ 2/3 : +2 » → « ⚡ Chargé : +6 ».
-    Le panneau de démonstration porte Poison 3 et « Feu : 2 », posé comme une charge. La valeur de
+    Le panneau de démonstration porte Poison 3 et « Feu : 2 », posé comme une charge ; *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)),
+    `StatusEffectsPanel` cède la place à un **schéma des languettes** du héros, aux mesures du plateau,
+    sur `StatusReadout.of`. La valeur de
     Poison ne baisse toujours jamais ([`_rules/04-00`](04-00-alterations-d-etat-statuts.md) §4.5).
 11. **Intentions Ennemies** : lues dans le panneau `EnemyIntentsPanel` réel, en bas à droite —
     pas au-dessus de l'ennemi — avec ses 4 paliers d'attaque ; depuis la vague 7, la prose dit
@@ -159,6 +167,11 @@ sur l'étape 01.
     **la légende ne recopie plus ses paliers** : elle lit ses bornes dans
     `IntentKind.attackThresholds` et ses icônes et couleurs dans `IntentPips` — elle écrit toujours
     « < 6 », « 6–11 », « 12–19 », « ≥ 20 ».
+    *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : plus de panneau — la prose dit l'intention **au-dessus de la barre de PV**, la
+    pastille au sablier « En attente... », et **la phrase unique de B37** : toucher un ennemi, ou le
+    Héros, ouvre sa fiche, l'entité s'agrandissant sur place ; l'illustration pose les pastilles
+    (`IntentPipChip`) au-dessus d'un ennemi schématique, sa légende lisant toujours `IntentKind` et
+    `IntentPips`. `EnemyIntentsPanel` part avec ce second lecteur.
 12. **Fusion de Cartes** *(fusion effectuée)* : manuelle, hors combat, 3 exemplaires de même
     rareté ; la rareté **augmente** les valeurs sans jamais changer le coût — ×1,2 à ×2,0, et
     toujours d'au moins 1 par fusion —, mais ni la pioche ni le Mana qu'une carte rend (G1, G2,

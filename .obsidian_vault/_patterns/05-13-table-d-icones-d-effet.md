@@ -33,7 +33,10 @@ son cœur rouge au panneau ; 18 re-comptées le 2026-11-18 (`grep -c '"icon"' as
 des entités ([`_patterns/17-00`](17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.7) ;
 le registre la porte en `effectIcons`, `EffectIconTable.empty()` par défaut. `GameScreen` la lit
 dans le registre et la passe à `SignatureBar` et à `CombatSidePanels`, qui la passe à
-`StatusEffectsPanel` ; le panneau des éléments du tutoriel la lit sur `engine.data`. **Aucun widget
+`StatusEffectsPanel` ; le panneau des éléments du tutoriel la lit sur `engine.data`. *Sur la branche de la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)),
+ces trois widgets disparaissent : `GameScreen` la passe au détail d'une signature (`SignatureDetail`)
+et la clôt dans `effectVisuals`, la fonction qu'il donne à `HerosDraftGame` pour l'icône d'un médaillon —
+Flame ne lit rien de `lib/ui/`. **Aucun widget
 ne lit le registre lui-même** : la table descend par paramètre, comme les autres données de combat.
 
 #### 5.13.3. Ce qui garde l'alignement
@@ -50,7 +53,8 @@ ne lit le registre lui-même** : la table descend par paramètre, comme les autr
 > branche `feat/v0.6.1-interface-des-ennemis` ; `status_indicator.dart` avant), lus par les
 > languettes des ennemis **et du héros**, la fiche d'un ennemi et le « +N 🔥 » de la vague du Feu ;
 > `mana_regen` 💎 et `hp_regen` 💖 (B41) ; **les pastilles des intentions** (`IntentPips`,
-> `lib/ui/widgets/hud/intent_pips.dart`), qui gardent leurs icônes et couleurs propres — le
+> `lib/ui/widgets/hud/intent_pips.dart`, déménagé dans `lib/game/systems/intent_texts.dart` sur la branche de
+> la mise en scène, lu par Flame et par Flutter), qui gardent leurs icônes et couleurs propres — le
 > bouclier `Icons.shield` de la Défense, la flèche montante violette de la Puissance (B31) — et ne
 > lisent pas la table ([ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)) ; depuis
 > la vague du langage des intentions, sur sa branche, **une pastille par effet**, dans l'ordre des

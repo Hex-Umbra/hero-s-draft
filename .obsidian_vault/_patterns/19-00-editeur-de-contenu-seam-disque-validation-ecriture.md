@@ -57,7 +57,7 @@ document **écrit** n'a jamais la clé.
 | `referenceKeys` | Une entité d'une autre catégorie | *(aucun descripteur livré ne l'emploie depuis P-49 — `passiveTrait` en était le seul ; le mécanisme reste, vérifié sur un descripteur de test)* |
 | `referenceListKeys` | Une **liste** d'entités d'une autre catégorie — ou de la même —, non vide | `classes` d'un passif → catégorie `heroClass` ([ADR-096](../_adr/ADR-096-passifs-partages-eligibilite-et-maitrise-hybride.md)) ; `excludesRunes` d'une rune → catégorie `forgeUpgrade` |
 | `hexColorKeys` | Un `#RRGGBB` | `themeColor` |
-| `assetKeys` | Un `AssetSlot` son, ou image à nom imposé (jeton `{id}`) | `sfx`, `classCard`, `iconPath`, `spritePath` d'un ennemi |
+| `assetKeys` | Un `AssetSlot` son, ou image à nom imposé (jeton `{id}`) | `sfx`, `classCard`, `iconPath`, `spritePath` d'un ennemi ; *Sur la branche de la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), `combatSprite` (`combat.png`) et `combatShadow` (`combat_shadow.png`) d'une classe, `shadowPath` (`sprite_shadow.png`) d'un ennemi, obligatoires — une entité créée reçoit l'image de remplacement |
 
 Un chemin s'écrit `effects[].type`, `[]` valant « tout élément » (`field_path.dart`). Un gabarit ne
 porte **que** les clés qu'une entité de sa catégorie emploie ; `entity_descriptor_test.dart` garde

@@ -14,6 +14,8 @@ testée par le propriétaire (7 tests manuels validés sur 25, aucun échec), fu
 D15), [compte rendu](../../docs/superpowers/reports/2026-11-25-bestiaire-vague-2-compte-rendu.md) ;
 leurs motifs ne se recopient pas ici.
 
+**Amendé par [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)** (vague 3 bis du bestiaire, la mise en scène, livrée sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du propriétaire) sur le compositing et le placement, ses points 1 à 5 et 7 à 10 : plus de fond de fenêtre ni de cadre (B101), du cadre ne reste que la marque du tier sur la barre (B102) ; l'entité ancrée au sol, sa zone et son contour sur sa silhouette ; l'arc au lieu de la rangée (B104) ; une seule échelle `s` (B105) ; la fiche qui agrandit sur place (B106). Sa couture de lieu (point 6), sans les fonds de fenêtre, son export et la fenêtre maximisée (point 11) restent. Le corps ci-dessous décrit la vague 2 telle que livrée ; où l'ADR-125 le contredit, il fait foi.
+
 **Amende [ADR-121](ADR-121-l-interface-des-ennemis-en-combat.md)** : la barre de PV prend la largeur
 du gabarit et non celle de la carte, les languettes se posent contre lui, la zone de la carte devient
 le test d'appui de la carte entière, la barre et les languettes ne renvoient plus d'appui, la fiche

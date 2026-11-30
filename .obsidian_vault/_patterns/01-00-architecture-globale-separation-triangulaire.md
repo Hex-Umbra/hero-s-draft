@@ -7,7 +7,7 @@ graph TD
     subgraph "Couche UI — Flutter Overlay"
         UI["HUD Overlay / Screens<br/>(17 écrans ConsumerWidget)"]
         UiCard["UiCard Widget<br/>(rendu unifié)"]
-        StatusPanel["StatusEffectsPanel"]
+        StatusPanel["CombatHud / fiches / infobulles<br/>(StatusEffectsPanel sur main)"]
         UI <-->|"ref.watch / ref.read"| RVP
     end
 
@@ -26,7 +26,7 @@ graph TD
         HeroComp["HeroCard"]
         TargetLine["TargetingLine"]
         FloatText["FloatingText"]
-        StatBdg["EnemyHealthBar / StatusTabs<br/>InspectionVeil"]
+        StatBdg["SilhouetteFx / EnemyCrest / HeroCrest<br/>SignatureMedallion / InspectionVeil"]
     end
 
     RVP -->|"Orchestre"| ER
@@ -34,8 +34,14 @@ graph TD
     CombatCtrl["CombatController"] -->|"Génère via"| ES
     loadGameDataRegistry -->|"Parse JSON →"| GD
     ER -->|"Mutations d'état"| RVP
-    Game <-->|"17 Callbacks typés ↑<br/>syncState/syncDeck/syncCombat ↓"| RVP
+    Game <-->|"21 Callbacks typés ↑<br/>syncState/syncDeck/syncCombat ↓"| RVP
 ```
+
+Le schéma suit la branche de la mise en scène (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : 21 rappels, re-comptés
+le 2026-11-30 ([`_patterns/04-00`](04-00-synchronisation-bidirectionnelle-flame-riverp.md) §4.2) ; sur
+`main`, 17, `StatusEffectsPanel`, `EnemyHealthBar` et `StatusTabs` des deux côtés. Les règles de mise en
+page que lisent les deux couches de rendu sont des calculs purs de `lib/game/systems/`, qui n'importent
+ni Flame ni widget ([`_patterns/03-6`](03-6-systemes-de-jeu-et-rendu-flame.md)).
 
 ### 1.1. Inventaire des fichiers source
 

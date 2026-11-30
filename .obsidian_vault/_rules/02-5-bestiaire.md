@@ -1,6 +1,6 @@
 ### 2.5. Bestiaire
 
-**4 ennemis**, un par dossier `assets/data/enemies/<id>/` (`enemy.json` + `sprite.png`) :
+**4 ennemis**, un par dossier `assets/data/enemies/<id>/` (`enemy.json` + `sprite.png` ; *sur la branche de la mise en scène*, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), + `sprite_shadow.png`, l'ombre à part, et des sprites neufs sur la grille fine ×1) :
 
 | ID | Nom | HP | Dégâts Base | Tier | Pattern d'Intentions | Crit Chance |
 |:---|:---|:---|:---|:---|:---|:---|

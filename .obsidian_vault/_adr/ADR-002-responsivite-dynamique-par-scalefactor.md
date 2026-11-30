@@ -5,6 +5,8 @@
 
 **Amendé par [ADR-123](ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)** (vague 2 du bestiaire, fusionnée dans `main` par la PR #62) : les cartes d'ennemis quittent `scaleFactor` pour une taille en pixels physiques qui suit celle du héros (B90, B91) ; le héros et la main le gardent.
 
+**Amendé par [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)** (vague 3 bis du bestiaire, la mise en scène, livrée sur la branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le héros quitte `scaleFactor` pour l'échelle unique du plateau, `s` (B105) ; la main et le HUD gardent l'échelle `h/800` (`handScaleFor`).
+
 ### Contexte
 Le jeu cible des supports variés : smartphones étroits, tablettes et moniteurs PC 4K. Flame utilise un canvas absolu par défaut, ce qui peut tronquer ou déformer l'affichage sur des résolutions non-standard.
 

@@ -9,14 +9,14 @@ Les widgets Flutter (via `WidgetRef`) appellent trois setters :
 - `game.syncDeck(DeckState)` → écrit dans `_nextDeckState`
 - `game.syncCombat(CombatState)` → écrit dans `_nextCombatState`
 
-Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non-null :
+Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non-null (depuis la vague 3 bis, les buffers vivent dans `StateSyncSystem`, ajouté après le chargement des images et des métriques des sprites ; un état poussé avant est gardé par le jeu et remis au système à sa création, S10 — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) :
 1. `_applyState(_nextState!)` → crée/met à jour `HeroCard`, rafraîchit les visuels de cartes en main.
 2. `_applyDeckState(_nextDeckState!)` → diff les cartes en main (ajout/suppression), recalcule le layout en arc.
 3. `_applyCombatState(_nextCombatState!)` → diff les ennemis (ajout avec fade/scale, suppression), repositionne, synchronise la sélection visuelle, met à jour la phase.
 
 ### 4.2. Remontée d'Événements (Flame → Riverpod)
 
-**18 callbacks fortement typés** injectés via le constructeur de `HerosDraftGame` — **re-compté le 2026-11-27** sur la branche `feat/v0.6.3-langage-des-intentions` (17 sur `main` le 2026-11-22, 16 avant, 14 le 2026-10-16, 13 le 2026-09-05) : `grep -cE "^\s+final (void Function|bool Function|Iterable<EnemyAction> Function|VoidCallback)" lib/game/heros_draft_game.dart` :
+**21 callbacks fortement typés** injectés via le constructeur de `HerosDraftGame` — **re-compté le 2026-11-30** sur la branche `feat/v0.6.3-langage-des-intentions`, la mise en scène livrée (18 le 2026-11-27 sur la même branche, 17 sur `main` le 2026-11-22, 16 avant, 14 le 2026-10-16, 13 le 2026-09-05) : `grep -cE "^\s+final (void Function|bool Function|Iterable<EnemyAction> Function|VoidCallback)" lib/game/heros_draft_game.dart`. Le constructeur reçoit aussi une fonction qui n'est pas un événement, `effectVisuals` (voir la note en fin de fiche) :
 
 | Callback | Déclencheur |
 |:---|:---|
@@ -31,12 +31,17 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 | `onEnemiesDead` / `onEnemyKilled` | Nettoyage d'ennemis |
 | `onEnemiesSpawned` | Spawn initial |
 | `onAnimationStateChanged` | Changement d'état d'animation Flame (force un rebuild HUD) |
-| `onShowTooltip` / `onHideTooltip` | Infobulle d'une carte de la main — `CardType` non nul depuis que la jauge d'un ennemi n'en ouvre plus |
-| `onInspectionChanged` | *Branche `feat/v0.6.1-interface-des-ennemis`.* Ouverture, remplacement, fermeture de la fiche d'un ennemi, et tout rectangle neuf d'une fiche ouverte dont la carte se replace (`EnemyInspection?` : id et rectangle de la carte agrandie) |
+| `onShowTooltip` / `onHideTooltip` | Infobulle d'une carte de la main — `CardType` non nul depuis que la jauge d'un ennemi n'en ouvre plus ; *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* elle porte un `CardTooltipAnchor` (le côté opposé à la carte, le bord du médaillon de ce côté, B125) |
+| `onInspectionChanged` | Ouverture, remplacement, fermeture de la fiche, et tout rectangle neuf d'une fiche ouverte dont l'entité se replace. *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* `EntityInspection?` : l'id de l'ennemi, ou nul pour **le héros**, la silhouette agrandie, la part du voile d'armure |
+| `onIntentTooltip` | *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* L'infobulle d'une intention à montrer (`IntentTooltipRequest` : l'ennemi, le rectangle de ses pastilles), ou nulle pour la retirer |
+| `onSignatureTap` | *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* Le toucher d'un médaillon jouable : `GameScreen` arme, joue ou désarme la signature, comme la tuile de la barre avant lui |
+| `onSignatureDetail` | *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* Le détail d'une signature à poser à côté de son médaillon (`SignatureDetailRequest`), ou nul |
 
 > [!IMPORTANT]
-> **La fiche d'un ennemi — un état d'affichage que Flame possède et que l'écran reflète** (P-05
-> vague 1, sur la branche — [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)).
+> **La fiche d'une entité — un état d'affichage que Flame possède et que l'écran reflète** (P-05
+> vague 1 — [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md) ; étendue au héros par la
+> vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) : `inspect(CombatEntity)`, une seule entité ouverte ; le héros
+> s'ouvre par `handleHeroTap`, aux mêmes conditions, une carte focalisée sur soi s'y jouant).
 > `_handlePlayerTargeting(target, pointerId)` suit un ordre fixe : run vivante et tour du joueur,
 > sinon rien ; **une carte focalisée garde le toucher** ; un ennemi mort ou mourant n'ouvre rien ;
 > **une signature armée reçoit l'ennemi** ; sinon l'ennemi ouvre sa fiche (`inspectEnemy`), la garde
@@ -46,10 +51,11 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 > Flame vient de retenir, qui est aussitôt oublié. Flame ferme aussi par garde — `setFocusedCard`,
 > le mutateur de `awaitingEnemyTarget`, le décor, `executeTurn` — et par l'état :
 > `StateSyncSystem._applyCombatState` appelle `closeInspectionIfStale` (ennemi parti, phase
-> quittée, combat fini). `repositionEnemies` (qui passe par `placeRow`) réémet le rectangle **s'il a changé** (chaque
+> quittée, combat fini). `repositionEnemies` (qui passe par `placeOnArc` depuis la vague 3 bis, `placeRow` avant) réémet le rectangle **s'il a changé** (chaque
 > reconstruction de `GameScreen` rappelle `onGameResize`). **`GameScreen` diffère tout reflet** par
-> `addPostFrameCallback`, comme `onEnemiesSpawned`. Fiche ouverte, ni la main ni les languettes ne
-> réagissent au survol.
+> `addPostFrameCallback`, comme `onEnemiesSpawned`. Fiche ouverte, ni la main ni les entités ne
+> réagissent au survol ; seul un médaillon hors de l'entité ouverte se désigne encore. La fiche du
+> héros ferme sur la fin du combat, la phase quittée ou la run morte, jamais sur l'absence d'un ennemi.
 
 > [!IMPORTANT]
 > **Le ciblage d'une signature — le contrat entre la barre et Flame** (lot E4 de P-43, branche de
@@ -58,9 +64,14 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 > `HerosDraftGame` ; `false` éteint l'illumination sans rappel). Dans `_handlePlayerTargeting`,
 > **une carte focalisée garde la priorité** ; sinon, un ennemi **vivant** touché est rapporté par
 > `onSelectEnemy` et l'attente cesse — un ennemi mort ou mourant est ignoré, l'attente demeure.
-> Pendant l'attente, l'ennemi survolé s'illumine (`onPointerMove`). **Flame ne connaît ni
-> `SignatureInstance` ni la barre ; la barre ne lit aucun composant Flame.** Le glisser depuis la
+> Pendant l'attente, l'ennemi survolé s'illumine (`onPointerMove`). Le glisser depuis la
 > barre, écarté, aurait demandé à Flutter de lire les positions des composants Flame.
+> **Depuis la vague 3 bis** ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), la barre a disparu : **les médaillons sont des
+> composants Flame**, qui lisent `RunState.signatures` et l'état du combat appliqués par
+> `StateSyncSystem` ; `GameScreen` leur pose la signature armée et leur jouabilité par deux setters,
+> `armedSignatureId` et `signaturesInteractive` (A29), et reçoit leur toucher par `onSignatureTap`.
+> Flutter ne lit toujours aucun composant Flame : le détail d'une signature se pose sur le rectangle que
+> le rappel lui porte.
 
 > [!NOTE]
 > **Six callbacks ont été supprimés depuis la rédaction initiale**, en trois vagues.
@@ -107,7 +118,7 @@ Pour éliminer la condition de concurrence visuelle (race condition) où l'état
 
 2. **Diffèrement des Statistiques HUD & Effets d'Impact (`updateStats`)** :
    - Lors de la réception de nouvelles statistiques dans `EnemyCard.updateStats(newInstance)` :
-     - Si `game.isCardAnimating == true`, la mise à jour de la barre de vie et de son voile d'armure (`EnemyHealthBar`, et le plein du voile, `ArmorVeil.nextPeak`), des languettes de statuts (`StatusTabs`) — `StatBadge` et `StatusIndicator` avant la vague 1 du bestiaire ([ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)) — ainsi que **l'intégralité des effets visuels d'impact** (secousses `Curves.elasticOut`, flashes sprite `ColorEffect`, `FloatingText` de dégâts, et éjection de particules `spawnDamageParticles`) sont **différés** et stockés dans `_pendingVisualInstance`.
+     - Si `game.isCardAnimating == true`, la mise à jour de la barre de vie et de son voile d'armure (`EnemyHealthBar`, `CombatHealthBar` dans `EnemyCrest` depuis la vague 3 bis, et le plein du voile, `ArmorVeil.nextPeak`), des languettes de statuts (`StatusTabs`, la ligne des statuts de la pile depuis la vague 3 bis) — `StatBadge` et `StatusIndicator` avant la vague 1 du bestiaire ([ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)) — ainsi que **l'intégralité des effets visuels d'impact** (secousses `Curves.elasticOut`, flashes sprite `ColorEffect`, `FloatingText` de dégâts, et éjection de particules `spawnDamageParticles`) sont **différés** et stockés dans `_pendingVisualInstance`.
      - Si `game.isCardAnimating == false` (dégâts passifs comme le poison ou le Feu), les indicateurs et effets d'impact physiques sont appliqués et déclenchés immédiatement.
 
 3. **Interception du Nettoyage Visuel (`_applyCombatState`)** :
@@ -127,3 +138,5 @@ Pour éliminer la condition de concurrence visuelle (race condition) où l'état
 
 > [!NOTE]
 > **Ce que `GameScreen` passe au jeu depuis la vague 2** (fusionnée dans `main` par la PR #62 — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)) : la table des cadres (`registry.tierFrames`) et le lieu courant (`currentLocationProvider`), lus une fois dans le registre chargé et reçus par le constructeur de `HerosDraftGame` ; Flame n'en lit aucun provider. Une carte d'ennemi naît avec le cadre de son tier et un fond de fenêtre tiré parmi ceux du lieu ; un tier sans cadre lève une `StateError`.
+>
+> **Depuis la vague 3 bis** ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : les marques de tier (`registry.tierMarks`) au lieu des cadres, les sprites dont le jeu lit l'alpha au chargement (`registry.creatureSprites`), le lieu, la couleur de la classe (`classColor`, bordure des médaillons) et **`effectVisuals`**, une fonction close par `GameScreen` sur sa table d'icônes, qui rend l'icône et la couleur d'une sorte d'effet : la couche Flame ne lit rien de `lib/ui/`. Un ennemi naît avec la marque de son tier ; un tier sans marque lève une `StateError`.
