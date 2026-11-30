@@ -363,14 +363,14 @@
 - **Faire** : regarder le héros au repos, ciblé (une carte sur soi), dans sa fiche ; ses deux médaillons ; la sélection de classe.
 - **Attendu** : chaque héros est **son sprite neuf**, sur la grille ×1, 330 px de haut, net en 1080p, **son ombre sous les pieds**, pieds en (960, 940) ; plus de carte peinte du héros ; ses médaillons portent ses signatures (T15) ; **la sélection de classe montre toujours l'illustration de la classe**, la grande image d'aujourd'hui, pas le sprite.
 - **Ne doit pas changer** : les PV, le mana, les passifs et les signatures des classes (Paladin 100 PV, Mage 60, Berserker 80, 3 de mana).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11.
 
 ## T41 — Le tutoriel : les cinq étapes et les quatre schémas
 - **Atteindre la situation** : accueil, « TUTORIEL » ; le parcourir jusqu'au bout, en français.
 - **Faire** : lire les étapes « Votre deck de départ », « Le Combat — Vue d'ensemble », « Les Cartes & le Mana », « Jouer des cartes & finir le tour », « Les Effets Élémentaires », « Les Intentions Ennemies » ; regarder chaque visuel ; jouer le mini-combat.
 - **Attendu** : les textes de la spec §8 validés en B123 : les signatures **« en médaillons de part et d'autre de votre Héros »** ; la vue d'ensemble décrit l'arc, la pile au-dessus des têtes, la main qui se range et remonte, l'orbe, le sceau, les piles, les icônes ; la carte qui « se relève » et dont le panneau « s'ouvre à côté de votre Héros » ; « un ennemi pour les attaques, votre Héros pour les cartes qui vous visent » ; l'intention « au-dessus de leur barre de PV », la pastille au sablier « En attente... », **la fiche en une phrase** (« Touchez un ennemi, ou votre Héros, pour ouvrir sa fiche : il s'agrandit sur place… »). **Les quatre visuels** : l'illustration 1, un schéma de la scène (l'arc, le héros, la main rangée, l'orbe, le sceau, les piles) ; l'illustration 2, le mini-combat, **le héros en silhouette sur le sol** (plus de carte « HÉROS ») ; l'illustration 3, **les pastilles au-dessus d'un ennemi schématique** (plus de panneau), sa légende des paliers d'attaque gardée (« < 6 », « 6–11 », « 12–19 », « ≥ 20 ») ; **le schéma des languettes** du héros (bonus à gauche, altérations à droite).
 - **Ne doit pas changer** : les autres étapes (carte du monde, rencontres, armure, fusion, XP, draft, reliques) ; le mini-combat se joue et se termine ; le tutoriel se termine normalement.
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11, la main rangée du schéma de la scène à ×0,8 comprise.
 
 ## T42 — Le tutoriel : relire les textes neufs que le propriétaire n'a pas encore lus
 - **Atteindre la situation** : le tutoriel, en français puis en anglais (changer la langue dans les réglages).
@@ -380,7 +380,7 @@
   - **Les trois textes réécrits par D24** : dans le mini-combat, « Cette carte doit être jouée sur vous-même ! Touchez votre Héros. » (« This card must be played on yourself! Tap your Hero. ») et « Étape 2 : glissez ou touchez '<carte d'armure>' sur votre Héros. » (« Step 2: drag or tap '<card>' onto your Hero. ») ; au-dessus de l'illustration 3, « Leur intention s'affiche au-dessus de leur barre de PV : » (« Their intent shows above their HP bar: »).
 - **Attendu** : chaque texte se lit en entier, sans clé brute, sans débordement ni coupure ; le vocabulaire est celui des textes validés (« votre Héros », « au-dessus de leur barre de PV ») ; **le propriétaire note ici ceux qu'il veut reprendre** (un texte à reprendre n'est pas un ❌ du jeu : le noter dans la table des défauts, gravité « texte »).
 - **Ne doit pas changer** : les textes déjà validés de la spec §8 (T41).
-- **Résultat** :
+- **Résultat** : ✅ validé par le propriétaire le 30/11 : les textes neufs, en français et en anglais, conviennent tels quels.
 
 ## T43 — L'interface en anglais
 - **Atteindre la situation** : la langue en anglais ; un combat ; la fiche du héros ; une signature jouée.
