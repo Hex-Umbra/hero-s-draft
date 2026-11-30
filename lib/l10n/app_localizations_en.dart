@@ -1032,11 +1032,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String effectValuePercent(int value) {
-    return '+$value%';
-  }
-
-  @override
   String effectLineDamage(int amount) {
     return 'Deal $amount damage';
   }

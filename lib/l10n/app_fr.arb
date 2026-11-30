@@ -270,7 +270,6 @@
   "signatureEvolutionPending": "Évolution à choisir",
   "signatureChooseTarget": "Choisissez une cible",
   "signatureTurnsLeft": "{count, plural, =1{1 tour} other{{count} tours}}",
-  "effectValuePercent": "+{value} %",
   "effectLineDamage": "Inflige {amount} dégâts",
   "effectLineArmor": "Donne {amount} d'Armure",
   "effectLineHeal": "Soigne {amount} PV",

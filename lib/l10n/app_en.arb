@@ -761,13 +761,6 @@
       "count": { "type": "int" }
     }
   },
-  "effectValuePercent": "+{value}%",
-  "@effectValuePercent": {
-    "description": "A percentage value on a signature's icon band, such as its critical-chance bonus.",
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
   "effectLineDamage": "Deal {amount} damage",
   "@effectLineDamage": {
     "description": "A line of a signature's long-press effect list: a damage effect.",
