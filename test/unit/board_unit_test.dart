@@ -108,13 +108,22 @@ void main() {
         const Offset(750, 399));
   });
 
-  test('la carte au repos de BoardUnit est celle de la main', () {
+  test('la marge de l ombre du heros : le quart d une carte de la main', () {
     for (final h in [681.0, 985.0, 997.0, 998.0, 1009.0, 1080.0]) {
-      expect(
-          BoardUnit.restingCardHeight(h),
-          GameConstants.cardHeight * handCardScaleFor(h) * restingHandScale);
+      expect(BoardUnit.heroShadowClearance(h),
+          GameConstants.cardHeight * handCardScaleFor(h) / 4);
     }
     expect(CardComponent.cardHeight, handCardHeight);
-    expect(BoardUnit.restingCardHeight(1080), closeTo(116.424, 1e-9));
+    expect(BoardUnit.heroShadowClearance(1080), closeTo(58.212, 1e-9));
+  });
+
+  test('la main au repos agrandie ne lisse pas le plateau : elle passe devant '
+      'les pieds du heros', () {
+    expect(restingHandScale, greaterThan(0.5));
+    expect(unit(1920, 1009).crisp, isTrue);
+    // Le haut de la carte du milieu au repos, au-dessus de l'ombre du héros.
+    final restingTop =
+        1009 - handCardHeight * handCardScaleFor(1009) * restingHandScale / 2;
+    expect(restingTop, lessThan(heroFeetRefY + heroShadowBelowFeet));
   });
 }

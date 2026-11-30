@@ -299,19 +299,30 @@ void main() {
       expect(poses.every((pose) => pose.scale == 1), isTrue);
     });
 
-    test('la main au repos : le même éventail réduit de moitié sur le bord bas',
+    test('la main au repos : le même éventail réduit à 0,8 sur le bord bas',
         () {
+      // Rayon 1,5 H × 0,8 = 1296, centre en y = 1080 + 1296.
       final poses = resting(5);
       expect(poses[2].x, closeTo(960, 1e-2));
       expect(poses[2].y, closeTo(1080, 1e-2));
-      expect(poses[0].x, closeTo(830.95, 1e-2));
-      expect(poses[0].y, closeTo(1090.35, 1e-2));
+      expect(poses[0].x, closeTo(753.52, 1e-2));
+      expect(poses[0].y, closeTo(1096.55, 1e-2));
       for (var i = 0; i < 5; i++) {
         expect(poses[i].angle, closeTo(raised(5)[i].angle, 1e-12));
       }
-      expect(poses.every((pose) => pose.scale == 0.5), isTrue);
+      expect(poses.every((pose) => pose.scale == restingHandScale), isTrue);
+      expect(restingHandScale, 0.8);
       // La carte au repos dépasse du bord bas de la moitié de sa hauteur.
-      expect(cardHeight * 0.5 / 2, closeTo(58.2, 1e-1));
+      expect(cardHeight * restingHandScale / 2, closeTo(93.1, 1e-1));
+    });
+
+    test("l'écart au repos suit la taille : l'éventail remonté à l'échelle", () {
+      final up = raised(5);
+      final rest = resting(5);
+      for (var i = 0; i < 5; i++) {
+        expect(rest[i].x - 960,
+            closeTo((up[i].x - 960) * restingHandScale, 1e-9));
+      }
     });
 
     test('la pose survolée : x1,2, 60 u plus haut, droite', () {
@@ -383,15 +394,17 @@ void main() {
       expect(retains(5, 1218, 1065, hoveredPose: hovered(poses[3])), isTrue);
     });
 
-    test('une carte : (900, 1075) ne remonte ni ne retient, survolée ou non',
+    test('une carte : (890, 1075) ne remonte ni ne retient, survolée ou non',
         () {
+      // À gauche de la carte au repos (demi-largeur 66,5 : son bord en 893,5).
       final pose = hovered(raised(1)[0]);
-      expect(raises(resting(1), 900, 1075), isFalse);
-      expect(retains(1, 900, 1075), isFalse);
-      expect(retains(1, 900, 1075, hoveredPose: pose), isFalse);
-      expect(pickRaised(raised(1), 900, 1075), isNull);
+      expect(raises(resting(1), 890, 1075), isFalse);
+      expect(raises(resting(1), 900, 1075), isTrue);
+      expect(retains(1, 890, 1075), isFalse);
+      expect(retains(1, 890, 1075, hoveredPose: pose), isFalse);
+      expect(pickRaised(raised(1), 890, 1075), isNull);
       expect(
-          pickRaised(raised(1), 900, 1075, current: 0, currentPose: pose),
+          pickRaised(raised(1), 890, 1075, current: 0, currentPose: pose),
           isNull);
       // Contre-épreuves : la pose remontée, puis la carte survolée.
       expect(retains(1, 890, 1050), isTrue);

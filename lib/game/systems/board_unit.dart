@@ -31,24 +31,27 @@ class BoardUnit {
     required this.devicePixelRatio,
   });
 
-  /// La hauteur d'une carte de la main au repos, sur un jeu de hauteur
-  /// [logicalHeight].
-  static double restingCardHeight(double logicalHeight) =>
-      handCardHeight * handCardScaleFor(logicalHeight) * restingHandScale;
+  /// La marge que l'ombre du héros garde au-dessus du bord bas, sur un jeu de
+  /// hauteur [logicalHeight] : le quart d'une carte en main, ce que la main au
+  /// repos dépassait du bord à 0,5 (B109). Elle ne suit pas [restingHandScale] :
+  /// la main au repos agrandie passe devant les pieds du héros plutôt que de
+  /// lisser le plateau (30/11).
+  static double heroShadowClearance(double logicalHeight) =>
+      handCardHeight * handCardScaleFor(logicalHeight) / 4;
 
   /// `s` pour un écran de taille logique [screen] et de rapport [devicePixelRatio].
   ///
   /// La cible est `t`, les pixels physiques par pixel d'art. Quand l'entier
   /// `n` le plus proche de `t` est à 10 % de lui et que l'ombre du héros, posée
-  /// à `n`, reste au-dessus de la main au repos, l'échelle physique est `n`,
-  /// nette ; sinon c'est `t`, lissée.
+  /// à `n`, garde sa marge [heroShadowClearance] au-dessus du bord bas,
+  /// l'échelle physique est `n`, nette ; sinon c'est `t`, lissée.
   factory BoardUnit.of(Size screen, double devicePixelRatio) {
     final t = screen.height * devicePixelRatio / 1080;
     final n = t.round();
     if (n >= 1 && (t - n).abs() <= boardSnapTolerance * n + boardSnapEpsilon) {
       final shadowBottom =
           (heroFeetRefY + heroShadowBelowFeet) * n / devicePixelRatio;
-      if (shadowBottom <= screen.height - restingCardHeight(screen.height) / 2) {
+      if (shadowBottom <= screen.height - heroShadowClearance(screen.height)) {
         return BoardUnit(
             s: n / devicePixelRatio,
             crisp: true,

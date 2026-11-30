@@ -119,8 +119,9 @@ double handCardScaleFor(double logicalHeight) =>
 /// hauteur de l'écran.
 const double raisedHandCenterLift = 0.1185;
 
-/// La taille d'une carte de la main au repos, relative à une carte en main.
-const double restingHandScale = 0.5;
+/// La taille d'une carte de la main au repos, relative à une carte en main :
+/// 0,5 en B109, portée à 0,8 aux tests de la vague 3 bis (30/11).
+const double restingHandScale = 0.8;
 
 /// La part de la hauteur de l'écran où commence la zone d'annulation d'un
 /// glisser.
@@ -153,9 +154,11 @@ List<HandCardPose> raisedHandPoses({
   );
 }
 
-/// Les poses de la main au repos : les mêmes angles que [raisedHandPoses], sur
-/// un cercle de rayon `0,75 H` centré en `(W/2, 1,75 H)`, à [restingHandScale] :
-/// la carte du milieu est centrée sur le bord bas.
+/// Les poses de la main au repos : l'éventail remonté réduit à
+/// [restingHandScale] (`r`) — les mêmes angles que [raisedHandPoses], sur un
+/// cercle de rayon `1,5 H · r` centré en `(W/2, H + 1,5 H · r)` : la carte du
+/// milieu est centrée sur le bord bas, et l'écart entre deux cartes suit leur
+/// taille.
 List<HandCardPose> restingHandPoses({
   required int count,
   required double screenWidth,
@@ -163,6 +166,7 @@ List<HandCardPose> restingHandPoses({
   required double cardWidth,
   required double fanHalfWidth,
 }) {
+  final radius = 1.5 * screenHeight * restingHandScale;
   return _fanPoses(
     count: count,
     step: handAngleStep(
@@ -172,8 +176,8 @@ List<HandCardPose> restingHandPoses({
       radius: 1.5 * screenHeight,
     ),
     centerX: screenWidth / 2,
-    centerY: 1.75 * screenHeight,
-    radius: 0.75 * screenHeight,
+    centerY: screenHeight + radius,
+    radius: radius,
     scale: restingHandScale,
   );
 }
