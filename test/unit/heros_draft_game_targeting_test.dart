@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/components/card_component.dart';
 import 'package:roguelike_card_game/game/components/entities/enemy_card.dart';
 import 'package:roguelike_card_game/game/components/entities/hero_card.dart';
+import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/game_constants.dart';
 import 'package:roguelike_card_game/game/heros_draft_game.dart';
@@ -323,6 +324,30 @@ void main() {
       (error, _) => leaked.add(error),
     );
     expect(failing.stateSyncSystem, isNull);
+  });
+
+  test('les etats pousses avant la fin du chargement sont remis au systeme', () async {
+    final loading = _game()..onGameResize(Vector2(1280, 800));
+    final run = RunState(
+      currentLevel: 1,
+      heroClassId: 'paladin',
+      heroStats: EntityStats(maxPv: 80, currentPv: 80, armure: 0, might: 0),
+    );
+    const deck = DeckState();
+    final early = CombatState(enemies: [_instance('early')]);
+    final combat = CombatState(enemies: [_instance('e')]);
+
+    loading
+      ..syncState(run)
+      ..syncDeck(deck)
+      ..syncCombat(early)
+      ..syncCombat(combat);
+    await loading.onLoad();
+
+    final system = loading.stateSyncSystem!;
+    expect(system.nextState, same(run));
+    expect(system.nextDeckState, same(deck));
+    expect(system.nextCombatState, same(combat));
   });
 
   test('le sprite du decor n est jamais lisse et reste au fond (B88)', () async {

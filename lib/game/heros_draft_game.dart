@@ -656,7 +656,14 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     await images.loadAll(imagesToPreload);
     await _readSpriteMetrics();
 
-    final system = StateSyncSystem();
+    // L'ordre où `GameScreen.build` pousse les états : course, deck, combat.
+    final system = StateSyncSystem()
+      ..nextState = _pendingState
+      ..nextDeckState = _pendingDeckState
+      ..nextCombatState = _pendingCombatState;
+    _pendingState = null;
+    _pendingDeckState = null;
+    _pendingCombatState = null;
     stateSyncSystem = system;
     final animSys = CardAnimationSystem();
     cardAnimationSystem = animSys;
@@ -786,16 +793,38 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   @override
   Color backgroundColor() => const Color(0xFF1E1E2C);
 
+  /// Les derniers états poussés avant que [onLoad] ne crée [stateSyncSystem]
+  /// (A2 : images et métriques d'abord) : le plus récent de chaque sorte, remis
+  /// au système à sa création.
+  RunState? _pendingState;
+  DeckState? _pendingDeckState;
+  CombatState? _pendingCombatState;
+
   void syncState(RunState state) {
-    stateSyncSystem?.nextState = state;
+    final system = stateSyncSystem;
+    if (system == null) {
+      _pendingState = state;
+    } else {
+      system.nextState = state;
+    }
   }
 
   void syncDeck(DeckState deckState) {
-    stateSyncSystem?.nextDeckState = deckState;
+    final system = stateSyncSystem;
+    if (system == null) {
+      _pendingDeckState = deckState;
+    } else {
+      system.nextDeckState = deckState;
+    }
   }
 
   void syncCombat(CombatState combatState) {
-    stateSyncSystem?.nextCombatState = combatState;
+    final system = stateSyncSystem;
+    if (system == null) {
+      _pendingCombatState = combatState;
+    } else {
+      system.nextCombatState = combatState;
+    }
   }
 
   void layoutHand() {
