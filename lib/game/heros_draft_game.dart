@@ -1,4 +1,3 @@
-import 'dart:math' show max;
 import 'dart:ui';
 
 import 'package:flame/cache.dart';
@@ -37,6 +36,7 @@ import 'systems/state_sync_system.dart';
 import 'systems/card_animation_system.dart';
 import 'systems/combat_visual_system.dart';
 import 'systems/layout_system.dart';
+import 'systems/hand_frame.dart';
 import 'systems/hand_geometry.dart';
 import 'systems/entity_hover.dart';
 import 'systems/decor_fit.dart';
@@ -157,7 +157,85 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   RunState? get currentRunState => stateSyncSystem?.currentState;
   CombatState? get currentCombatState => stateSyncSystem?.currentCombatState;
 
-  TurnPhase currentPhase = TurnPhase.player;
+  TurnPhase _currentPhase = TurnPhase.player;
+  TurnPhase get currentPhase => _currentPhase;
+
+  /// Un changement de phase range la main : elle ne remonte qu'au tour du
+  /// joueur, sous le pointeur ou le doigt (B119).
+  set currentPhase(TurnPhase phase) {
+    if (phase == _currentPhase) return;
+    _currentPhase = phase;
+    _handRaised = false;
+    layoutHand();
+  }
+
+  bool _handRaised = false;
+
+  /// Vrai si la main est remontée : demandée, au tour du joueur, sans fiche
+  /// ouverte (B119).
+  bool get handRaised =>
+      _handRaised && currentPhase == TurnPhase.player && inspected == null;
+
+  /// Remonte la main, au survol d'une carte au repos ou au premier toucher.
+  void raiseHand() {
+    if (_handRaised) return;
+    _handRaised = true;
+    layoutHand();
+  }
+
+  /// Range la main ; sans effet tant qu'une carte est focalisée ou glissée,
+  /// que la main retient.
+  void lowerHand() {
+    if (!_handRaised || focusedCard != null) return;
+    if (handCards.any((card) => card.isDragging)) return;
+    _handRaised = false;
+    layoutHand();
+  }
+
+  /// La main telle que l'arbitre du survol, la zone qui retient la main et
+  /// `LayoutSystem` la lisent (D19) : les poses de l'écran et de la carte
+  /// survolée. Une carte focalisée ou glissée n'est pas désignable.
+  HandFrame handFrame() => HandFrame.of(
+        count: handCards.length,
+        screenWidth: size.x,
+        screenHeight: size.y,
+        fanHalfWidth: handHalfWidth * hudUnit,
+        hoverLift: GameConstants.cardHoverLift * hudUnit,
+        hoverScale: GameConstants.cardHoverScale,
+        hoveredIndex: _indexOrNull(handCards, hoveredCard),
+        hoverable: [
+          for (final card in handCards)
+            _isHoverable(card) && card != focusedCard,
+        ],
+      );
+
+  /// Où une carte de la main se pose pour [frame] : focalisée, sa pose
+  /// remontée levée et agrandie ; survolée, sa pose survolée ; sinon la pose
+  /// remontée de la main, ou la pose au repos main rangée. Lue par
+  /// `LayoutSystem` et par l'animation du survol.
+  ({Vector2 position, double angle, double scale}) handTarget(
+    CardComponent card,
+    HandFrame frame,
+  ) {
+    final index = handCards.indexOf(card);
+    final raised = frame.raised[index];
+    if (card == focusedCard) {
+      return (
+        position: Vector2(raised.x, raised.y - GameConstants.cardFocusLift),
+        angle: raised.angle,
+        scale: handCardScale * GameConstants.cardFocusScale,
+      );
+    }
+    final pose = handRaised
+        ? (card == hoveredCard ? frame.hovered! : raised)
+        : frame.resting[index];
+    return (
+      position: Vector2(pose.x, pose.y),
+      angle: pose.angle,
+      scale: handCardScale * pose.scale,
+    );
+  }
+
   EnemyCard? selectedEnemy;
   EnemyCard? highlightedEnemy;
   bool isCardAnimating = false;
@@ -482,52 +560,20 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     }
     if (pointer == null) return;
 
-    // La carte focalisée, levée et grossie, est dessinée au-dessus de toute
-    // la main : elle passe en dernier, lue telle qu'elle est à l'écran. Les
-    // autres sont lues à leur place au repos.
-    final focused = focusedCard;
-    final drawn = [
-      for (final card in handCards)
-        if (card != focused) card,
-      if (focused != null && handCards.contains(focused)) focused,
-    ];
-    final baseScale = handCardScale;
-    final poses = [
-      for (final card in drawn)
-        card == focused
-            ? HandCardPose(
-                x: card.position.x,
-                y: card.position.y,
-                angle: card.angle,
-                scale: card.scale.x / baseScale,
-                hoverable: _isHoverable(card),
-              )
-            : HandCardPose(
-                x: card.originalPosition.x,
-                y: card.originalPosition.y,
-                angle: card.originalAngle,
-                hoverable: _isHoverable(card),
-              ),
-    ];
-    final current = _indexOrNull(drawn, hoveredCard);
-    final currentPose = current == null ? null : poses[current];
-    final index = pickHoveredCard(
-      cards: poses,
-      pointerX: pointer.x,
-      pointerY: pointer.y,
-      width: GameConstants.cardWidth * baseScale,
-      height: GameConstants.cardHeight * baseScale,
-      current: current,
-      currentPose: currentPose == null
-          ? null
-          : HandCardPose(
-              x: currentPose.x,
-              y: currentPose.y,
-              angle: currentPose.angle,
-              scale: max(currentPose.scale, GameConstants.cardHoverScale),
-            ),
-    );
-    setHoveredCard(index == null ? null : drawn[index]);
+    // Le déclencheur de la main (B119) : la souris sur une carte au repos la
+    // remonte ; sortie de toute zone qu'elle retient, elle la range. La main
+    // se relit ensuite : remonter ou ranger la déplace.
+    if (currentPhase == TurnPhase.player && !handRaised) {
+      if (handFrame().raises(pointer.x, pointer.y)) raiseHand();
+    } else if (handRaised && !handFrame().retains(pointer.x, pointer.y)) {
+      lowerHand();
+    }
+
+    final frame = handFrame();
+    final index = frame.pick(pointer.x, pointer.y, raisedHand: handRaised);
+    // Une main rangée ne lève aucune carte, mais ses cartes couvrent encore
+    // ce qu'elles couvrent.
+    setHoveredCard(handRaised && index != null ? handCards[index] : null);
     // Un médaillon ne se désigne que sous aucune carte de la main (D25).
     _setHoveredMedallion(index == null ? medallionAt(pointer) : null);
   }
@@ -595,6 +641,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     super.onTapDown(event);
     _cancelEnemyTarget();
     setFocusedCard(null);
+    lowerHand();
     closeInspection();
   }
 
@@ -783,6 +830,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         currentPhase != TurnPhase.player) {
       return;
     }
+    lowerHand();
 
     if (focusedCard != null) {
       if (focusedCard!.card.data.target == CardTarget.singleEnemy ||
@@ -794,6 +842,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
           return;
         }
         setFocusedCard(null);
+        lowerHand();
         bool played = tryPlayCard(cardToPlay, target);
         if (played) {
           return;
@@ -823,6 +872,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   void handleHeroTap(int pointerId) {
     final hero = heroCard;
     if (hero == null) return;
+    lowerHand();
     final focused = focusedCard;
     if (focused != null) {
       if (focused.card.data.target == CardTarget.self) {
@@ -832,6 +882,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
           return;
         }
         setFocusedCard(null);
+        lowerHand();
         tryPlayCard(focused, null);
       }
       return;
@@ -916,6 +967,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     if (entity.isLoaded) entity.animateInspection();
     _inspectionVeil?.show();
     _setMedallionPriority();
+    layoutHand();
     _emitInspection(entity);
   }
 
@@ -935,6 +987,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     _releaseInspected(entity, aboveVeil: true);
     _inspectionVeil?.hide();
     _setMedallionPriority();
+    layoutHand();
     onInspectionChanged(null);
     if (rereadHover) {
       refreshHover();
@@ -1113,6 +1166,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     final medallion =
         _medallions.where((m) => m.signature.data.id == signatureId).firstOrNull;
     if (medallion == null) return;
+    lowerHand();
     switch (_medallionState(medallion.signature).state) {
       case SignatureTileState.inactive:
       case SignatureTileState.recharging:

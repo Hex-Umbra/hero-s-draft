@@ -1,20 +1,20 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roguelike_card_game/game/game_constants.dart';
+import 'package:roguelike_card_game/game/systems/hand_frame.dart';
 import 'package:roguelike_card_game/game/systems/hand_geometry.dart';
+import 'package:roguelike_card_game/game/systems/hud_layout.dart';
 
 /// La géométrie de la main en éventail : l'écart entre deux cartes selon la
 /// taille de l'écran, et l'arbitre qui désigne la carte survolée.
 void main() {
   group('handAngleStep', () {
-    // Les entrées que `LayoutSystem` calcule pour un écran donné.
+    // Les entrées que `HerosDraftGame.handFrame` calcule pour un écran donné.
     double stepFor(double width, double height, int count) {
-      final scaleFactor = (height / 800).clamp(0.85, 2.5);
       return handAngleStep(
         count: count,
-        availableWidth: width - 2 * GameConstants.handSideReserve,
-        cardWidth: GameConstants.cardWidth * scaleFactor * 0.88,
+        availableWidth: 2 * handHalfWidth * hudUnitFor(height),
+        cardWidth: handCardWidth * handCardScaleFor(height),
         radius: height * 1.5,
       );
     }
@@ -25,36 +25,72 @@ void main() {
       return 2 * radius * sin(step * (count - 1) / 2) / (count - 1);
     }
 
-    test("1280x720, 10 cartes : l'éventail s'élargit à la largeur libre", () {
+    test("1280x720, 10 cartes : l'éventail tient dans la part de l'écran", () {
       final step = stepFor(1280, 720, 10);
-      expect(meanSpacing(720, 10, 0.04), closeTo(43.0, 0.5));
-      // (1280 - 2 x 286 - 110,88) / 9 : les cartes extrêmes touchent les
-      // réserves des panneaux.
-      expect(meanSpacing(720, 10, step), closeTo(66.35, 0.1));
-      expect(step, greaterThan(0.04));
-      expect(step, lessThan(handMaxAngleStep));
+      expect(step, closeTo(0.045004, 1e-6));
+      expect(meanSpacing(720, 10, step), closeTo(48.27, 0.1));
     });
 
-    test("1920x1080, 10 cartes : plafonné à l'écart d'une main de cinq", () {
-      expect(stepFor(1920, 1080, 10), handMaxAngleStep);
+    test("1920x1080, 10 cartes : la même part de l'écran", () {
+      expect(stepFor(1920, 1080, 10), closeTo(0.045004, 1e-6));
     });
 
-    test("une fenêtre étroite garde l'écart d'origine, jamais plus serré", () {
-      expect(stepFor(800, 600, 10), closeTo(0.04, 1e-12));
-      expect(stepFor(400, 600, 10), closeTo(0.04, 1e-12));
+    test("une fenêtre étroite : l'échelle de la main plafonnée à 0,85", () {
+      expect(stepFor(800, 600, 10), closeTo(0.051106, 1e-6));
+      expect(stepFor(400, 600, 10), closeTo(0.051106, 1e-6));
     });
 
-    test("7 cartes : la largeur libre ou la règle d'origine, la plus large",
-        () {
-      // En 1280x720, la largeur libre dépasse même l'écart maximal.
-      expect(stepFor(1280, 720, 7), handMaxAngleStep);
-      // En 1024x768, elle ne donnerait que 0,048 : la règle d'origine reste.
-      expect(stepFor(1024, 768, 7), closeTo(0.4 / 7, 1e-12));
+    test("7 cartes : la largeur libre, au-dessus de la règle d'origine", () {
+      expect(stepFor(1280, 720, 7), closeTo(0.067506, 1e-6));
+      expect(stepFor(1024, 768, 7), closeTo(0.067506, 1e-6));
+      expect(stepFor(1280, 720, 7), greaterThan(0.4 / 7));
     });
 
     test("cinq cartes ou moins : l'écart maximal", () {
       for (final count in [1, 2, 3, 4, 5]) {
         expect(stepFor(1280, 720, count), handMaxAngleStep);
+      }
+    });
+  });
+
+  group('HandFrame', () {
+    test('tout point que l arbitre designe, la meme lecture le retient', () {
+      for (final count in [1, 5, 10]) {
+        for (final hoveredIndex in [null, for (var i = 0; i < count; i++) i]) {
+          final frame = HandFrame.of(
+            count: count,
+            screenWidth: 1920,
+            screenHeight: 1080,
+            fanHalfWidth: handHalfWidth * hudUnitFor(1080),
+            hoverLift: 60,
+            hoverScale: 1.2,
+            hoveredIndex: hoveredIndex,
+          );
+          for (var x = 0.0; x <= 1920; x += 4) {
+            for (var y = 600.0; y <= 1080; y += 4) {
+              final picked = frame.pick(x, y, raisedHand: true);
+              if (picked != null || frame.raises(x, y)) {
+                expect(
+                  frame.retains(x, y),
+                  isTrue,
+                  reason: 'count $count, survolée $hoveredIndex, ($x, $y)',
+                );
+              }
+              expect(
+                picked,
+                pickHoveredCard(
+                  cards: frame.raised,
+                  pointerX: x,
+                  pointerY: y,
+                  width: frame.cardWidth,
+                  height: frame.cardHeight,
+                  current: hoveredIndex,
+                  currentPose: frame.hovered,
+                ),
+              );
+            }
+          }
+        }
       }
     });
   });

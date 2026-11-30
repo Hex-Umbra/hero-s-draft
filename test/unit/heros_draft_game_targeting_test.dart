@@ -889,17 +889,24 @@ void main() {
     game.refreshMedallions();
     expect(game.medallions.first, isNot(isA<HoverCallbacks>()));
     final centre = game.medallions.first.absoluteCenter;
-    final card = CardComponent(CardInstance(data: _strike))
-      ..game = game
-      ..isEnteringHand = false
-      ..originalPosition = centre
-      ..originalAngle = 0;
-    game.handCards.add(card);
+    // Cinq cartes, la main remontée : la deuxième, survolée, se lève et se
+    // pose sur le médaillon.
+    game.handCards.addAll([
+      for (var i = 0; i < 5; i++)
+        CardComponent(CardInstance(data: _strike))
+          ..game = game
+          ..isEnteringHand = false,
+    ]);
+    game.raiseHand();
+    final second = game.handFrame().raised[1];
+    game.hoverAt(Vector2(second.x, second.y));
+    expect(game.hoveredCard, game.handCards[1]);
+
     game.hoverAt(centre);
-    expect(game.hoveredCard, card);
+    expect(game.hoveredCard, game.handCards[1]);
     expect(details, isEmpty);
 
-    game.handCards.remove(card);
+    game.handCards.clear();
     game.hoverAt(centre);
     expect(details.last!.signatureId, game.medallions.first.signature.data.id);
 
@@ -912,6 +919,20 @@ void main() {
     game.pointerLeft();
     expect(details.last, isNull);
     expect(tooltips.last, isNull);
+  });
+
+  test('sous une fiche ou au tour ennemi, la main reste au repos', () {
+    expect(game.handRaised, isFalse);
+    game.raiseHand();
+    expect(game.handRaised, isTrue);
+
+    game.inspect(e1);
+    expect(game.handRaised, isFalse);
+    game.closeInspection();
+    expect(game.handRaised, isTrue);
+
+    game.currentPhase = TurnPhase.enemy;
+    expect(game.handRaised, isFalse);
   });
 
   test('le medaillon joue au relache d un appui bref ; un appui long ouvre le detail sans rien jouer', () {

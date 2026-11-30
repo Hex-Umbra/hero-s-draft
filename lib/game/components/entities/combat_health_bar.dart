@@ -78,8 +78,8 @@ class CombatHealthBar extends PositionComponent {
     );
   }
 
-  /// Le vert de la barre du héros et sa traîne, ceux de la barre d'aujourd'hui
-  /// (`player_health_bar.dart:239-241`, `:211-213`).
+  /// Le vert de la barre du héros et sa traîne, ceux de l'ancienne barre du
+  /// héros.
   static const List<Color> _heroFill = [
     Color(0xFF1E824C),
     Color(0xFF27AE60),
