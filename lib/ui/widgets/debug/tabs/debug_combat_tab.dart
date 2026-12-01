@@ -126,6 +126,27 @@ class DebugCombatTab extends ConsumerWidget {
               ),
           ],
         ),
+        for (var i = 0; i < enemies.length; i++)
+          if (enemies[i].data.traits.isNotEmpty)
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text('${i + 1}. ${enemies[i].data.nameFr} :'),
+                for (final (label, chance) in const [
+                  ('Trait 0 %', 0),
+                  ('normal', null),
+                  ('100 %', 100),
+                ])
+                  TextButton(
+                    onPressed: () => DebugActions.setTraitChance(
+                      ref.read,
+                      enemies[i].id,
+                      chance,
+                    ),
+                    child: Text(label),
+                  ),
+              ],
+            ),
         const Divider(),
         TextButton(
           onPressed: () {

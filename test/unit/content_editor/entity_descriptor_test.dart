@@ -504,6 +504,16 @@ void main() {
     expect(enumKeys.containsKey('intents[].type'), isFalse);
   });
 
+  test('les types, cibles et statuts d un trait et de sa riposte sont des '
+      'enumerations imbriquees', () {
+    final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
+    expect(enumKeys['traits[].type'], ['dodge', 'riposte']);
+    expect(enumKeys['traits[].effects[].type'], ['apply_status']);
+    expect(enumKeys['traits[].effects[].target'], ['hero']);
+    expect(enumKeys['traits[].effects[].statusId'],
+        ['poison', 'freeze', 'burn', 'shock']);
+  });
+
   // `forge_slot_row.dart` lit `color` et `icon` par leur nom (`amberAccent`,
   // `flash_on_rounded`) et retombe en silence sur du gris et
   // `Icons.help_outline` : ce sont des vocabulaires du moteur, pas un hex.

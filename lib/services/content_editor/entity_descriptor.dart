@@ -16,6 +16,7 @@ import '../../models/data/signature_data.dart';
 import '../../models/data/signature_evolution_data.dart';
 import '../../models/data/stat_rule.dart';
 import '../../models/enemy_intent.dart';
+import '../../models/enemy_trait.dart';
 import '../../models/might_target.dart';
 
 /// Les onze categories d'entites editables, en regard exact des onze sources
@@ -692,6 +693,18 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       'intents[].effects[].target': _names(EnemyEffectTarget.values),
       'intents[].effects[].statusId': [
         ...{for (final row in EnemyEffect.castable) ...?row.statusIds},
+      ],
+      // Les traits : leurs genres, et pour la riposte les lignes de sa propre
+      // table, un statut posé sur le heros.
+      'traits[].type': _names(TraitKind.values),
+      'traits[].effects[].type': [
+        ...{for (final row in RiposteTrait.castable) row.type},
+      ],
+      'traits[].effects[].target': [
+        ...{for (final row in RiposteTrait.castable) row.target.name},
+      ],
+      'traits[].effects[].statusId': [
+        ...{for (final row in RiposteTrait.castable) ...?row.statusIds},
       ],
     },
     template: '''

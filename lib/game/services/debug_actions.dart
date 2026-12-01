@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/card_instance.dart';
 import '../../models/combat_state.dart';
@@ -248,6 +249,31 @@ class DebugActions {
     combat.updateState(
       state.copyWith(enemies: [...state.enemies, combat.rollIntent(enemy)]),
     );
+  }
+
+  /// Force la chance des traits de l'ennemi [enemyId] : [chance] non nulle la
+  /// pose sur chacun (0 % garde le trait, qui ne se déclenche plus) ; nulle
+  /// rend la donnée du registre chargé, de même id. Rien pour un ennemi
+  /// absent, ni sans registre chargé.
+  static void setTraitChance(RefReader read, String enemyId, int? chance) {
+    if (!_allowed(read)) return;
+    final combat = read(combatProvider.notifier);
+    final enemy = combat.currentState.enemies
+        .where((e) => e.id == enemyId)
+        .firstOrNull;
+    if (enemy == null) return;
+    final EnemyData? data;
+    if (chance != null) {
+      data = enemy.data.withTraits([
+        for (final trait in enemy.data.traits) trait.withChance(chance),
+      ]);
+    } else {
+      data = read(gameDataLoaderProvider).valueOrNull?.enemies
+          .where((e) => e.id == enemy.data.id)
+          .firstOrNull;
+    }
+    if (data == null) return;
+    combat.updateEnemy(enemy.copyWith(data: data));
   }
 
   /// Pose un point de la charge [chargeId] par `ChargeRules.pose` : plafond,

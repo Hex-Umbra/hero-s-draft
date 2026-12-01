@@ -918,6 +918,68 @@ void main() {
           contains('`apply_status` (`might`) vers `hero`'));
     });
 
+    test('un type de trait inconnu et un vol d or de riposte sont refuses par '
+        'les listes fermees', () {
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      EntityDraft withTraits(String traits) => EntityDraft(
+            descriptor: enemy,
+            id: 'troll',
+            bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+            mechanics: '{"maxHp": 30, "baseDamage": 5, "intents": '
+                '[{"effects": [{"type": "damage", "value": 5, '
+                '"target": "hero"}]}], "traits": $traits}',
+          );
+
+      expect(
+        validatorWith()
+            .validate(withTraits('[{"type": "thorns", "chance": 20}]'))
+            .single
+            .field,
+        'traits[0].type',
+      );
+      expect(
+        validatorWith()
+            .validate(withTraits('[{"type": "riposte", "chance": 20, '
+                '"effects": [{"type": "steal_gold", "value": 5, '
+                '"target": "hero"}]}]'))
+            .single
+            .field,
+        'traits[0].effects[0].type',
+      );
+    });
+
+    test('une riposte de deux effets est refusee par le modele', () {
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      const freeze = '{"type": "apply_status", "statusId": "freeze", '
+          '"value": 1, "duration": 1, "target": "hero"}';
+      final faults = validatorWith().validate(EntityDraft(
+        descriptor: enemy,
+        id: 'troll',
+        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+        mechanics: '{"maxHp": 30, "baseDamage": 5, "intents": '
+            '[{"effects": [{"type": "damage", "value": 5, '
+            '"target": "hero"}]}], "traits": [{"type": "riposte", '
+            '"chance": 20, "effects": [$freeze, $freeze]}]}',
+      ));
+      expect(faults.single.message, contains('le modèle refuse ce document'));
+      expect(faults.single.message,
+          contains('2 effets : une riposte en porte 1'));
+    });
+
+    test('le gabarit de l ennemi ne change pas', () {
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      final json = jsonDecode(enemy.template) as Map<String, dynamic>;
+      expect(json.containsKey('place'), isFalse);
+      expect(json.containsKey('traits'), isFalse);
+      final faults = validatorWith().validate(EntityDraft(
+        descriptor: enemy,
+        id: 'troll',
+        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+        mechanics: enemy.template,
+      ));
+      expect(faults, isEmpty, reason: faults.join(' ; '));
+    });
+
     test('un nom de couleur de forge inconnu du moteur est refuse', () {
       final forge = kEntityDescriptors[EntityCategory.forgeUpgrade]!;
       EntityDraft withColor(String color) => EntityDraft(
