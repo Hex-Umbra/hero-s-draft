@@ -59,6 +59,14 @@ Toute référence `fichier:ligne` de ce document a été lue le 2026-12-01 sur l
 | **B65, B97** | Le catalogue des ennemis : les neuf lignes du tier 1 à ✅ ; une fois livrées, elles renvoient à leur donnée | §11 |
 | **B71, B132 à B137** | La riposte : un jet par coup ; tout coup du héros qui inflige des dégâts au porteur, ni Poison ni Feu ; elle s'ajoute à ce que le slime pose en attaquant ; un porteur tué ou un coup esquivé ne riposte pas ; une icône de trait en tête des statuts, « Riposte ! » ; un héros gelé suit la règle du Gel | A12, §5.5 |
 | **B103, B104** | Les statuts en icônes, l'arc : rien ne change, hors l'ordre des traits (B136) | A20, §5.1 |
+| **B138** | Un coup esquivé ne pose pas ce que la carte pose ensuite sur l'esquiveur ; ce qui le précède, runes comprises, se pose : le registre des coups d'une résolution | §5.4, §6.3 |
+| **B139** | Le Poison de l'Araignée venimeuse : 1 pour 3 tours par morsure | §4.6 |
+| **B140** | Le vol de vie, la demie vers le haut ; lu comme tout soin d'ennemi, sans texte | §5.3, §6.5 |
+| **B141** | La morsure de l'Araignée sans nom propre : « Attaque Rapide : 2 » | §6.1, §6.2 |
+| **B142** | Les traits dans une section « Traits » de la fiche, avant les bonus | §6.4 |
+| **B143** | La Marque du Mage ne se pose pas sur un ennemi qui a esquivé tous les coups de la carte, son compteur gardé : le collecteur de `resolveCard`, `PassiveEvent` | §5.4 |
+| **B144** | Un porteur gelé garde ses traits : il riposte, il esquive | §5.4, §5.5 |
+| **B145** | Un coup esquivé ne ricoche pas ; une éclaboussure sur un esquiveur a son propre jet | §5.4 |
 
 Lues et tenues sans être changées : **B60** (la cadence des tiers, un tous les cinq actes, plafonné à 3) et **B64**
 (la difficulté reportée : le budget, le prix d'un effet et l'échelle des doses s'y réexaminent ; jusque-là, la formule
@@ -251,58 +259,9 @@ se montreraient. Au tier 1, chaque porteur a un trait : il reste deux icônes de
 
 ### 1.3. Les questions laissées ouvertes
 
-**Classe P — nées en écrivant, visibles du joueur ; chacune appliquée à titre provisoire selon la recommandation, et
-marquée « (provisoire) » là où elle s'applique.**
-
-- **P1 — Ce qu'un coup esquivé ne pose pas, pour une carte du héros** (B4). Une carte se résout dans l'ordre, les effets
-  de ses runes d'abord (`effect_resolver.dart:189`) — la rune *Congelant* pose son Gel avant le coup.
-  (a) **Ce qui le suit** : dans la même résolution de la carte, un statut ou une charge que la carte poserait *ensuite*
-  sur l'esquiveur ne se pose pas si tous les coups de l'effet de dégâts qui le précède sur lui ont été esquivés ; ce
-  qui le précède, les runes comprises, se pose. (b) **Toute la carte** : rien de ce que la résolution poserait sur
-  l'esquiveur, avant ou après le coup — demande de tirer les esquives avant les effets, ou de différer les poses, ce qui
-  retire au coup l'effet d'un Vulnérable ou d'une Foudre posés juste avant lui. (c) **Le seul coup** : un coup esquivé ne
-  note pas sa Foudre ; les statuts et les charges de la carte se posent. **Recommandation : (a)** — l'ordre de
-  résolution reste celui que le joueur connaît, la règle s'écrit en une phrase, et elle couvre le cas courant, « Inflige
-  6. Applique 2 Poison. » ; (b) reprend l'ordre du chemin des cartes, (c) laisse le Poison d'une carte esquivée se
-  poser, contre la lettre de B4.
-- **P2 — La durée du Poison de l'Araignée.** B53 dit « Poison 1 par morsure », sans durée ; la carte *Coup Empoisonné*
-  pose 1 Poison pour 2 tours (`assets/data/cards/mage_mark/poison_stab.json`), la proposition du 28/07 posait 2 pour
-  3 tours. Les morsures s'additionnent (valeur cumulée, durée la plus longue). (a) **3 tours** ; (b) 2 tours ; (c)
-  1 tour. **Recommandation : (a)** — la menace différée du concept, la dose de B53 gardée.
-- **P3 — Le vol de vie à l'écran et son arrondi.** (a) **La demie vers le haut**, comme la rune *Vampirique*
-  (`strategies.dart:133`), et **le soin se lit comme tout soin d'ennemi aujourd'hui** : la barre remonte, le son du soin,
-  sans texte (`combat_entity.dart:692-701`) ; (b) la même règle, et un « +N » vert flotte sur le Corbeau ; (c)
-  l'arrondi vers le bas. **Recommandation : (a)** — aucune lecture neuve ; 4 dégâts portés font 2, un critique de 6 en
-  fait 3.
-- **P4 — Un nom propre pour la morsure de l'Araignée.** Le catalogue écrit « Morsure 2 ». (a) **Aucun en `0.6.4`** :
-  l'infobulle dit « Attaque Rapide : 2 » et sa phrase la morsure empoisonnée ; (b) une clé bilingue facultative de nom
-  sur l'intention (spec de la vague 3, §7), « Morsure » / « Bite ». **Recommandation : (a)** — un lecteur de plus pour un
-  seul ennemi (B46) ; la clé reste prévue par le format.
-- **P5 — La place des traits dans la fiche de l'ennemi.** B136 veut « la phrase entière » dans la fiche, sans dire où.
-  (a) **Une section « Traits », avant les bonus** ; (b) en tête de la section des bonus ; (c) sous l'intention.
-  **Recommandation : (a)** — un trait n'est pas un bonus : la riposte joue contre le héros, et B136 en fait une
-  catégorie à part.
-- **P6 — La Marque du Mage sur un ennemi qui a esquivé tous les coups de la carte.** Le passif du Mage pose son
-  Vulnérable sur l'ennemi que visait une carte de dégâts, après la carte (`MageMarkPassive`,
-  `lib/game/systems/passives/passive_strategies.dart:58-91`, sur l'événement de `combat_controller.dart:340-349`), sans
-  rien savoir des coups. (a) **Elle ne se pose pas**, et son compteur du tour n'est pas consommé — comme sur une cible
-  morte (`:69-73`) : la carte de dégâts suivante marque ; (b) elle se pose, la carte ayant été jouée. **Recommandation :
-  (a)** — la lettre de B4, un coup esquivé ne pose aucun statut, et la ligne de P1 (a). Pour cela, ce que le registre
-  des coups (§5.4) sait d'une carte — les ennemis que toutes ses résolutions ont entièrement manqués — remonte de
-  `EffectResolver.resolveCard` à `_afterCardPlayed`, et l'événement de passif le porte (`PassiveEvent`,
-  `passive_strategy.dart:12-37`). C'est le seul passif qui lise la cible (`event.enemyId`) ; les autres événements d'une
-  carte jouée, et les reliques, partent comme aujourd'hui.
-- **P7 — Un porteur gelé garde-t-il ses traits ?** ADR-117, D4 : « l'ennemi gelé ne fait rien ». (a) **Il les garde** :
-  un slime gelé riposte, un Kobold gelé esquive — le Gel lui ôte son action, et un trait n'en est pas une ; (b) il ne
-  riposte ni n'esquive tant que son gel est en attente. **Recommandation : (a)** — un trait est permanent (A10), le Gel
-  se lit déjà sur les pastilles barrées de l'intention, et la règle ne demande aucun lien entre les charges et les traits.
-- **P8 — L'éclaboussure de *Ricochant* quand le coup principal est esquivé.** Aujourd'hui, chaque coup sur la cible
-  unique fait éclabousser les autres ennemis d'une part de `initialDamage` (`strategies.dart:65-86`), et jusqu'ici un coup
-  portait toujours. (a) **Un coup esquivé ne ricoche pas** : rien n'éclabousse les autres ; (b) elle part
-  quand même, chaque éclaboussure ayant son propre jet sur un esquiveur. **Recommandation : (a)** — pour *Ricochant*, « la cible
-  frappée, les autres ennemis vivants prennent leur part du coup » (le commentaire du code, `strategies.dart:65-66`) : sans impact, rien ne rebondit ; et le joueur
-  lit « Esquive ! » sans voir les voisins blessés par un coup qui n'a pas eu lieu. Quand la cible principale n'esquive
-  pas, une éclaboussure sur un Kobold a son propre jet (A11), dans les deux options.
+**Classe P — aucune ouverte.** Les huit questions nées en écrivant, P1 à P8, ont été tranchées par le propriétaire le
+01/12, toutes selon la recommandation : **B138 à B145** du cadrage, §1.13, dans l'ordre (P1 → B138, …, P8 → B145),
+qui fait foi. La spec les applique là où elle les nomme.
 
 **Aucune question de classe D.**
 
@@ -554,7 +513,7 @@ de §5.1.
 | `slime_givre` | Slime de givre · Frost Slime | 18 · 3 · 5 | 1 | `damage 3`, `apply_status freeze 2` | riposte 50 : `freeze 1` | 31,8 | 30 · 11 |
 | `slime_braise` | Slime de braise · Ember Slime | 18 · 3 · 5 | 1 | `damage 3`, `apply_status burn 1` | riposte 50 : `burn 1` | 31,8 | 30 · 11 |
 | `slime_orage` | Slime d'orage · Storm Slime | 18 · 4 · 5 | 1 | `damage 4`, `apply_status shock 1` | riposte 50 : `shock 1` | 33,9 | 30 · 11 |
-| `araignee_venimeuse` | Araignée venimeuse · Venomous Spider | 16 · 2 · 5 | 1 | `damage 2`, `apply_status poison 1`, **3 tours (provisoire, P2)** | — | 29,2 | 25 · 10 |
+| `araignee_venimeuse` | Araignée venimeuse · Venomous Spider | 16 · 2 · 5 | 1 | `damage 2`, `apply_status poison 1`, **3 tours (B139)** | — | 29,2 | 25 · 10 |
 | `corbeau_charognard` | Corbeau charognard · Carrion Crow | 16 · 4 · 5 | 1 | `damage 4`, `lifesteal 50` → `self` | — | 33,4 | 30 · 11 |
 | `kobold_eclaireur` | Kobold éclaireur · Kobold Scout | 14 · 4 · 5 | 1 | `damage 4` | esquive 20 | 32,9 | 30 · 11 |
 | `gobelin` | Gobelin · Goblin *(inchangé)* | 28 · 5 · 10 *(inchangé)* | 1 | `damage 5`, **`steal_gold 5`** → `hero` | — | **39,0** | 35 · 12 *(inchangé)* |
@@ -660,7 +619,7 @@ abstract class EnemyEffectStrategy {
 |:---|:---|
 | `StrikeHeroStrategy` *(complétée)* | Comme aujourd'hui (`enemy_effect_strategies.dart:17-34`) ; elle écrit dans `strike` les PV du héros avant le coup moins ceux d'après |
 | `ApplyStatusStrategy` *(branche neuve)* | `self` : la Puissance, inchangée (`:56-74`). `hero` : une charge du catalogue par `ChargeRules.pose(heroStats, charge, value, ChargeBearer.hero)` dans `run.updateHeroStats` ; un statut par `createStatus(statusId, value, duration)` — sans source, la règle des statuts autres que la Puissance (`effect_resolver.dart:18-29`) — puis `run.addStatus` |
-| `DrainStrategy` *(neuve)* | `lifesteal` → `self` : soigne le lanceur de `(value × strike.hpLost + 50) ~/ 100` **(provisoire, P3)**, borné à ses PV max ; rien si `hpLost` est nul |
+| `DrainStrategy` *(neuve)* | `lifesteal` → `self` : soigne le lanceur de `(value × strike.hpLost + 50) ~/ 100` **(B140)**, borné à ses PV max ; rien si `hpLost` est nul |
 | `StealGoldStrategy` *(neuve)* | `steal_gold` → `hero` : `n = inventory.loseGold(value)` ; si `n > 0`, le lanceur gagne `n` à son `loot` |
 
 Le registre (`:76-80`) gagne `lifesteal` et `steal_gold`. `TurnPhaseManager.resolveEnemyIntent` passe
@@ -686,31 +645,31 @@ static RiposteTrait? riposteOf(EnemyInstance enemy);
 son `traitLog`, rien d'autre ne lui est écrit (ni dégâts, ni `noteHit`), le coup compte 0 pour le vol de vie et la rune
 *Vampirique* (`:90-91`), et `_strike` rend 0. Un jet par coup : chaque coup d'un effet à plusieurs coups, chaque cible
 d'une carte sur tous les ennemis, chaque éclaboussure de *Ricochant* qui part. **Un coup esquivé sur la cible unique ne
-ricoche pas (provisoire, P8 a)** : `DamageEffectStrategy.resolve` (`strategies.dart:51-87`) ne lance l'éclaboussure
+ricoche pas (B145)** : `DamageEffectStrategy.resolve` (`strategies.dart:51-87`) ne lance l'éclaboussure
 (`:65-86`) que si `_strike` sur la cible (`:57-64`) a porté ; `_strike` rend donc aussi s'il a été esquivé. **La frappe
 ennemie** n'appelle pas `dodges` : le héros n'a pas de trait (A11).
 
-**Ce qu'un coup esquivé ne pose pas (provisoire, P1 a).** `EffectResolver._resolveEffects` (`effect_resolver.dart:180-214`)
+**Ce qu'un coup esquivé ne pose pas (B138).** `EffectResolver._resolveEffects` (`effect_resolver.dart:180-214`)
 crée, pour une résolution de la carte — l'écho en est une seconde, avec un registre neuf et des jets neufs —, un
 registre des coups, `StrikeLedger` : chaque effet de dégâts y écrit, par cible, s'il l'a touchée au moins une fois ou si
 tous ses coups sur elle ont été esquivés. `ApplyStatusEffectStrategy` (`strategies.dart:229-315`, `resolve` `:231-284`),
 pour une cible ennemie, ne pose rien sur un ennemi que le dernier effet de dégâts **qui le précède** dans la résolution a
 entièrement manqué ; ce qui précède tout coup se pose. Le registre passe aux stratégies par un paramètre neuf de
 `EffectStrategy.resolve` (`effect_strategy.dart:9-19`), que les stratégies autres que les dégâts et les statuts ignorent.
-**La Marque du Mage (provisoire, P6 a)** : `_resolveEffects` crée et **rend** son registre ; `resolveCard` garde son
+**La Marque du Mage (B143)** : `_resolveEffects` crée et **rend** son registre ; `resolveCard` garde son
 `bool` (que quinze tests assertent, `grep -rn "expect(played" test/unit`) et verse, des registres de ses résolutions, les
 ennemis que la carte a entièrement manqués — ceux qu'aucune résolution n'a touchés, l'écho compris — dans un
 **collecteur passé par un paramètre nommé facultatif**, que seul le contrôleur passe (arbitrage de l'orchestrateur, O7) ;
 `applyPlayerCardPlay` (`combat_controller.dart:228-256`) et `playSignature` (`:265-308`) le transmettent à
 `_afterCardPlayed` (`:316-355`), qui le met dans `PassiveEvent` ; `MageMarkPassive` ne pose rien sur un tel ennemi et
 ne consomme pas son compteur. Le Poison et le Feu déjà posés ne s'esquivent pas : ils ne passent pas par `_strike` (B4).
-**Un Kobold gelé esquive (provisoire, P7 a)** : `dodgeChance` ne lit pas les charges.
+**Un Kobold gelé esquive (B144)** : `dodgeChance` ne lit pas les charges.
 
 ### 5.5. La riposte
 
 Dans `_strike`, une fois le coup écrit (`:112-120`), si les dégâts du pipeline valent au moins 1 (B133), si le porteur est
 encore vivant (`currentPv > 0`, B135), relu dans l'état après l'écriture et non sur l'instantané `enemy` que `_strike` a
-reçu, et si `EnemyTraitRules.riposteOf(enemy)` existe — gelé ou non (provisoire, P7 a) :
+reçu, et si `EnemyTraitRules.riposteOf(enemy)` existe — gelé ou non (B144) :
 
 1. le jet de sa chance, un par coup (B132) — `Random?` facultatif, comme l'esquive ;
 2. réussi : une entrée `riposte` au `traitLog` du porteur, puis
@@ -750,7 +709,7 @@ de la ligne (A15) : un complément rend sa valeur nue — la dose d'un statut ou
 | Slime de givre | ⚡ 3 · ❄ 2 (bleu clair) |
 | Slime de braise | ⚡ 3 · 🔥 1 (orange) |
 | Slime d'orage | ⚡ 4 · ⚡ 1 (ambre) — M5 |
-| Araignée venimeuse | ⚡ 2 · 🧪 1 (vert) ; libellé « Attaque Rapide : 2 », sans nom propre (provisoire, P4) |
+| Araignée venimeuse | ⚡ 2 · 🧪 1 (vert) ; libellé « Attaque Rapide : 2 », sans nom propre (B141) |
 | Corbeau charognard | ⚡ 4 · ♥ 50 % (vert) |
 | Kobold éclaireur | ⚡ 4 |
 | Gobelin | ⚡ 5 · 💲 5 (or) |
@@ -760,7 +719,7 @@ Les icônes sont des icônes Material (`bolt`, `ac_unit_rounded`…) ; les émoj
 ### 6.2. L'infobulle et la fiche — la phrase d'une intention à deux effets
 
 Le libellé reste celui du coup (« Attaque Rapide : 3 », `IntentTexts.label`, `:112-115`) ; l'Araignée n'a pas de nom
-propre (provisoire, P4). La phrase (`explanation`, `:91-109` ; `EnemySheetView._sentence`, `enemy_sheet_view.dart:95-106`) :
+propre (B141). La phrase (`explanation`, `:91-109` ; `EnemySheetView._sentence`, `enemy_sheet_view.dart:95-106`) :
 celle du coup seul quand l'intention n'a qu'un effet, inchangée ; sinon une clé par complément. `{status}` est le nom du
 statut (`statusName`) ou de la charge (`ChargeData.name`) : `explanation` reçoit la fonction qui le donne par un
 paramètre **nommé et facultatif**, `statusName`, `l10n.statusName` par défaut ; tout lecteur du jeu passe celle qui lit
@@ -791,7 +750,7 @@ traits d'abord**, toujours montrés, puis les altérations, puis les bonus ; les
 
 | Entrée | Émoji, au repos | Ton | Fiche : titre · aide, en français | en anglais |
 |:---|:---|:---|:---|:---|
-| Esquive | 💨 « 20 % » | vert, `ReadoutTone.trait` | « Esquive 20 % » · « Esquive 20 % des coups du héros : un coup esquivé n'inflige rien, et ne pose rien de ce que la carte pose ensuite sur lui. » **(provisoire, P1 a)** | « Dodge 20% » · « Dodges 20% of the hero's hits: a dodged hit deals nothing, and applies nothing the card applies to it afterwards. » |
+| Esquive | 💨 « 20 % » | vert, `ReadoutTone.trait` | « Esquive 20 % » · « Esquive 20 % des coups du héros : un coup esquivé n'inflige rien, et ne pose rien de ce que la carte pose ensuite sur lui. » **(B138)** | « Dodge 20% » · « Dodges 20% of the hero's hits: a dodged hit deals nothing, and applies nothing the card applies to it afterwards. » |
 | Riposte | ↩️ « 50 % » | vert, `ReadoutTone.trait` | « Riposte 50 % » · « Quand le héros le frappe : 50 % de chances de lui poser 1 Gel. » | « Riposte 50% » · « When the hero hits it: 50% chance to apply 1 Freeze to the hero. » |
 | Butin | 💰 « 5 » | or, `ReadoutTone.loot` | « Butin : 5 or » · « L'or volé est perdu. » | « Loot: 5 gold » · « Stolen gold is lost. » |
 
@@ -802,7 +761,7 @@ Le héros n'a ni trait ni butin : ses languettes ne changent pas.
 ### 6.4. La fiche de l'ennemi
 
 `EnemySheetView.of` (`enemy_sheet_view.dart:59-92`) gagne `traits`, une liste d'entrées, que le panneau dessine **dans une
-section « Traits » / « Traits », avant les bonus, en vert (provisoire, P5)** (`enemy_sheet_panel.dart:98-109`) ; une
+section « Traits » / « Traits », avant les bonus, en vert (B142)** (`enemy_sheet_panel.dart:98-109`) ; une
 section vide ne s'affiche pas (B34). Le butin est une entrée des bonus. La phrase de l'intention suit §6.2.
 
 ### 6.5. Les textes flottants
@@ -812,7 +771,7 @@ section vide ne s'affiche pas (B34). Le butin est une entrée des bonus. La phra
 | « Esquive ! » / « Dodge! » | Au haut de la pile du Kobold | vert des bonus | Une entrée `dodge` de plus à son `traitLog` |
 | « Riposte ! » / « Riposte! » | À côté du porteur | vert des bonus | Une entrée `riposte` de plus |
 | « −5 or » / « −5 gold » | Au-dessus du héros | or | Le `loot` du voleur monte ; « −3 or » s'il ne restait que 3 or, rien s'il n'en restait pas (A17) |
-| *(aucun)* | Le Corbeau | — | Il se soigne : la barre remonte, le son du soin, sans texte **(provisoire, P3 a)** |
+| *(aucun)* | Le Corbeau | — | Il se soigne : la barre remonte, le son du soin, sans texte **(B140)** |
 
 `triggerHitReactions` (`combat_entity.dart:627`) lit la différence du `traitLog`, comme celle de `chargeHits`
 (`:542-556`), un texte par entrée, décalés dans le temps ; `EnemyCard.updateStats` (`enemy_card.dart:257`) lit celle du
@@ -928,16 +887,16 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-4`) les reprend :
 | M1 | Plusieurs combats de l'acte 1 | Des rats par deux, posés côte à côte sur l'arc, plus petits que leurs voisins ; les ennemis neufs, chacun son sprite ; le Slime et le Gobelin redessinés |
 | M2 | Six ennemis (« Faire apparaître ») | L'arc à six, chacun à sa place, rien sous la barre du haut |
 | M3 | Survole chaque ennemi neuf, ouvre sa fiche | Les pastilles de §6.1, le libellé du coup, la phrase à deux effets de §6.2, en français puis en anglais |
-| M4 | Le Kobold, la ligne de ses statuts, sa fiche | 💨 « 20 % » en vert, en tête ; la section « Traits » et sa phrase (provisoire, P5) |
+| M4 | Le Kobold, la ligne de ses statuts, sa fiche | 💨 « 20 % » en vert, en tête ; la section « Traits » et sa phrase (B142) |
 | M5 | Le Slime d'orage, ses deux pastilles ; puis le même en élite, ou monté par l'onglet Run, jusqu'à une attaque de 6 ou plus | Les deux éclairs se distinguent-ils ? À 6 et plus, l'attaque prend `flash_on`, le dessin même de la Foudre : seule la couleur les sépare (A15) |
 | M6 | Frappe le Kobold, « Trait à 100 % » | « Esquive ! », aucun dégât ; une carte « dégâts puis Poison » ne lui pose rien (P1) ; une carte *Ricochant* qu'il esquive n'éclabousse pas ses voisins (P8) ; en Mage, la Marque ne s'y pose pas et la carte de dégâts suivante marque (P6) |
 | M7 | Frappe un Slime de givre, « Trait à 100 % », d'une carte à plusieurs coups | « Riposte ! » à chaque coup, le Gel qui monte sur le héros ; à 5, le héros gelé au tour suivant, pas avant |
 | M8 | La même chose sur un Slime d'orage, jusqu'à 3 Foudre | Le héros chargé, puis remis à 0 à la fin de son tour (§1.3, lectures tenues) |
 | M9 | Tue un slime d'un coup, « Trait à 100 % » | Pas de riposte |
 | M10 | Laisse frapper l'Araignée trois tours | Le Poison du héros monte et le blesse au début de ses tours |
-| M11 | Laisse frapper le Corbeau, d'abord blessé, puis avec de l'Armure | Il se soigne de la moitié des PV perdus, la barre remonte, sans texte (provisoire, P3) ; rien quand l'Armure prend tout |
+| M11 | Laisse frapper le Corbeau, d'abord blessé, puis avec de l'Armure | Il se soigne de la moitié des PV perdus, la barre remonte, sans texte (B140) ; rien quand l'Armure prend tout |
 | M12 | Laisse frapper le Gobelin, or à 20, puis à 3, puis à 0 | « −5 or », puis « −3 or », puis rien ne flotte ; 💰 et son total parmi ses statuts ; l'or perdu après sa mort (onglet Run ou carte) |
-| M13 | Un slime élémentaire gelé, puis frappé à 100 % ; un Kobold gelé, frappé à 100 % | Le slime riposte, le Kobold esquive (provisoire, P7) |
+| M13 | Un slime élémentaire gelé, puis frappé à 100 % ; un Kobold gelé, frappé à 100 % | Le slime riposte, le Kobold esquive (B144) |
 | M14 | L'éditeur, onglet Ennemi : un trait, une demi-place, un complément en tête | Les listes fermées ; le complément en tête refusé |
 | M15 | Les fins de combat avec des rats morts et une réserve | Les entrants arrivent sur l'arc, la victoire attend la réserve vide |
 

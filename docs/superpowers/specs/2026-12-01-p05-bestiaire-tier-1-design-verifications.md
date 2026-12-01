@@ -58,6 +58,8 @@ Nées en écrivant la spec, toutes visibles du joueur (classe P), appliquées à
 
 Aucune question de classe D (O2).
 
+**Posées le 01/12 sur maquettes** ([page privée](https://claude.ai/artifact/DJGgcjwWKgvcSWf8BBbW27), copie dans `docs/presentations/2026-12-01_vague_4_questions_p/`), après le tour 2 : arrêt de la vague à la spec. **Tranchées le même jour par le propriétaire** : « Tout recommandé » — B138 à B145 du cadrage (§1.13). La spec les reprend sans tour de plus : les recommandations y étaient déjà appliquées à titre provisoire, seules les marques changent.
+
 ## 3. Le journal des tours
 
 | Tour | Mode | Bloquants | Moyens | Mineurs | Rédaction | Corrigé | Contesté et tranché |
