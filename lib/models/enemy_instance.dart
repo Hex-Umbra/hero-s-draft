@@ -119,6 +119,7 @@ class EnemyInstance {
       'gold': data.gold,
       'place': data.place,
       'intents': data.intents.map((i) => i.toJson()).toList(),
+      'traits': data.traits.map((t) => t.toJson()).toList(),
     },
     'stats': stats.toJson(),
     'currentIntent': currentIntent?.toJson(),

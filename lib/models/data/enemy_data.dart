@@ -1,5 +1,6 @@
 import '../../services/audio/audio_source.dart';
 import '../enemy_intent.dart';
+import '../enemy_trait.dart';
 
 class EnemyData implements AudioSource {
   final String id;
@@ -30,6 +31,10 @@ class EnemyData implements AudioSource {
   /// au moins (A10) ; `const []` ne sert qu'aux registres des tests, et un
   /// ennemi sans intention ne fait rien.
   final List<EnemyIntent> intents;
+
+  /// Ses traits : des effets permanents qu'il porte dès le début du combat, au
+  /// plus un par genre (spec P-05 vague 4, §4.3).
+  final List<EnemyTrait> traits;
   @override
   final String? sfx; // Identifiant de son propre a l'ennemi (voir audio.json)
 
@@ -50,13 +55,35 @@ class EnemyData implements AudioSource {
     this.gold = 10,
     this.place = 1.0,
     this.intents = const [],
+    this.traits = const [],
     this.sfx,
   });
 
-  /// Vrai si un effet d'une de ses intentions a une ligne `priced` : il paie
-  /// alors le prix d'un effet, une fois (spec P-05 vague 4, §4.5). La seule
-  /// déclaration de la règle.
-  bool get carriesEffect => intents.any(
+  /// Le même ennemi, d'autres traits.
+  EnemyData withTraits(List<EnemyTrait> traits) => EnemyData(
+        id: id,
+        nameEn: nameEn,
+        nameFr: nameFr,
+        maxHp: maxHp,
+        baseDamage: baseDamage,
+        spritePath: spritePath,
+        shadowPath: shadowPath,
+        tier: tier,
+        xp: xp,
+        critChance: critChance,
+        gold: gold,
+        place: place,
+        intents: intents,
+        traits: traits,
+        sfx: sfx,
+      );
+
+  /// Vrai s'il porte un trait, ou si un effet d'une de ses intentions a une
+  /// ligne `priced` : il paie alors le prix d'un effet, une fois (spec P-05
+  /// vague 4, §4.5). La seule déclaration de la règle.
+  bool get carriesEffect =>
+      traits.isNotEmpty ||
+      intents.any(
         (intent) => intent.effects.any((effect) => effect.line?.priced ?? false),
       );
 
@@ -82,6 +109,24 @@ class EnemyData implements AudioSource {
         );
       } on FormatException catch (e) {
         throw FormatException('`$id`, intention $i : ${e.message}');
+      }
+    }
+    final rawTraits = json['traits'] ?? const [];
+    if (rawTraits is! List) {
+      throw FormatException('`$id` : `traits` est une liste');
+    }
+    final traits = <EnemyTrait>[];
+    for (var i = 0; i < rawTraits.length; i++) {
+      try {
+        final trait = EnemyTrait.fromJson(rawTraits[i] as Map<String, dynamic>);
+        if (traits.any((other) => other.kind == trait.kind)) {
+          throw FormatException(
+            'deux traits `${trait.kind.name}` — un seul par genre',
+          );
+        }
+        traits.add(trait);
+      } on FormatException catch (e) {
+        throw FormatException('`$id`, trait $i : ${e.message}');
       }
     }
     final shadowPath = json['shadowPath'];
@@ -114,6 +159,7 @@ class EnemyData implements AudioSource {
       gold: json['gold'] as int? ?? 10,
       place: rawPlace.toDouble(),
       intents: intents,
+      traits: traits,
       sfx: json['sfx'] as String?,
     );
   }
