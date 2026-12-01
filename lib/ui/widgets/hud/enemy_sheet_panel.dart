@@ -95,6 +95,12 @@ class EnemySheetPanel extends ConsumerWidget {
                 _figures(view),
                 const Divider(color: Colors.white12, height: 12),
                 ..._intent(l10n, view),
+                if (view.traits.isNotEmpty)
+                  ..._entries(
+                    l10n.sheetSectionTraits,
+                    view.traits,
+                    const Color(0xFF69F0AE),
+                  ),
                 if (view.bonuses.isNotEmpty)
                   ..._entries(
                     l10n.sheetSectionBonuses,

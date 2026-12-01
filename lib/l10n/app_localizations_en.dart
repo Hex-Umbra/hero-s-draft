@@ -1297,6 +1297,48 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String traitDodgeTitle(int percent) {
+    return 'Dodge $percent%';
+  }
+
+  @override
+  String traitDodgeHint(int percent) {
+    return 'Dodges $percent% of the hero\'s hits: a dodged hit deals nothing, and applies nothing the card applies to it afterwards.';
+  }
+
+  @override
+  String traitRiposteTitle(int percent) {
+    return 'Riposte $percent%';
+  }
+
+  @override
+  String traitRiposteHint(int percent, int amount, String status) {
+    return 'When the hero hits it: $percent% chance to apply $amount $status to the hero.';
+  }
+
+  @override
+  String lootTitle(int gold) {
+    return 'Loot: $gold gold';
+  }
+
+  @override
+  String get lootHint => 'Stolen gold is lost.';
+
+  @override
+  String get sheetSectionTraits => 'Traits';
+
+  @override
+  String get floatDodge => 'Dodge!';
+
+  @override
+  String get floatRiposte => 'Riposte!';
+
+  @override
+  String floatGoldLost(int gold) {
+    return '−$gold gold';
+  }
+
+  @override
   String get intentNameDevastatingAttack => 'Devastating Attack';
 
   @override

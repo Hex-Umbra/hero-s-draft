@@ -214,8 +214,19 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   }
 
   void _refreshStatuses() {
+    final readout =
+        StatusReadout.of(stats, game.chargeCatalog, l10n, activeLocale);
     _statuses = statusIcons(
-      StatusReadout.of(stats, game.chargeCatalog, l10n, activeLocale),
+      (
+        left: [...readout.left, ...StatusReadout.ofLoot(instance.loot, l10n)],
+        right: readout.right,
+      ),
+      traits: StatusReadout.ofTraits(
+        instance.data.traits,
+        game.chargeCatalog,
+        l10n,
+        activeLocale,
+      ),
     );
     _crest?.setStatuses(_statuses.shown, _statuses.hidden.length);
     if (isHovered) _openDrawer();
@@ -293,6 +304,15 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       oldArmor: stats.armure,
       newArmor: next.stats.armure,
     );
+    final stolen = next.loot - instance.loot;
+    final hero = game.heroCard;
+    if (stolen > 0 && hero != null) {
+      hero.spawnFloatingText(
+        l10n.floatGoldLost(stolen),
+        const Color(0xFFFFD54F),
+        hero.pileTop,
+      );
+    }
     instance = next;
     _refreshHealthBar();
     _refreshIntent();

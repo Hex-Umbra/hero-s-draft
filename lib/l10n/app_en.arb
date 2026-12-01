@@ -1080,6 +1080,48 @@
       "value": { "type": "int" }
     }
   },
+  "traitDodgeTitle": "Dodge {percent}%",
+  "@traitDodgeTitle": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "traitDodgeHint": "Dodges {percent}% of the hero's hits: a dodged hit deals nothing, and applies nothing the card applies to it afterwards.",
+  "@traitDodgeHint": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "traitRiposteTitle": "Riposte {percent}%",
+  "@traitRiposteTitle": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "traitRiposteHint": "When the hero hits it: {percent}% chance to apply {amount} {status} to the hero.",
+  "@traitRiposteHint": {
+    "placeholders": {
+      "percent": { "type": "int" },
+      "amount": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "lootTitle": "Loot: {gold} gold",
+  "@lootTitle": {
+    "placeholders": {
+      "gold": { "type": "int" }
+    }
+  },
+  "lootHint": "Stolen gold is lost.",
+  "sheetSectionTraits": "Traits",
+  "floatDodge": "Dodge!",
+  "floatRiposte": "Riposte!",
+  "floatGoldLost": "−{gold} gold",
+  "@floatGoldLost": {
+    "placeholders": {
+      "gold": { "type": "int" }
+    }
+  },
   "intentNameDevastatingAttack": "Devastating Attack",
   "intentNameHeavyAttack": "Heavy Attack",
   "intentNameAttack": "Attack",

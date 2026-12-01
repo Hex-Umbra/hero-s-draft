@@ -8,6 +8,7 @@ import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -257,5 +258,34 @@ void main() {
     );
 
     expect(topLeft.dy, 16);
+  });
+
+  test('la fiche : la section des traits, le butin parmi les bonus', () {
+    const dodger = EnemyData(
+      id: 'dodger',
+      nameFr: 'Esquiveur',
+      nameEn: 'Dodger',
+      maxHp: 14,
+      baseDamage: 2,
+      spritePath: '',
+      traits: [DodgeTrait(20)],
+    );
+    final view = sheet(
+      EnemyInstance(
+        data: dodger,
+        stats: EntityStats(maxPv: 14, currentPv: 14, armure: 0, might: 0),
+        loot: 5,
+      ),
+      fr,
+    );
+
+    expect(view.traits.single.text, '💨 Esquive 20 %');
+    expect(
+      view.traits.single.hint,
+      "Esquive 20 % des coups du héros : un coup esquivé n'inflige rien, et ne "
+      'pose rien de ce que la carte pose ensuite sur lui.',
+    );
+    expect(view.bonuses.last.text, '💰 Butin : 5 or');
+    expect(sheet(enemy(), fr).traits, isEmpty);
   });
 }

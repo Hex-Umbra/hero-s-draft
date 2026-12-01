@@ -1987,6 +1987,66 @@ abstract class AppLocalizations {
   /// **'Recovers {value} HP at the start of its turn'**
   String statusHpRegenHint(int value);
 
+  /// No description provided for @traitDodgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dodge {percent}%'**
+  String traitDodgeTitle(int percent);
+
+  /// No description provided for @traitDodgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dodges {percent}% of the hero\'s hits: a dodged hit deals nothing, and applies nothing the card applies to it afterwards.'**
+  String traitDodgeHint(int percent);
+
+  /// No description provided for @traitRiposteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Riposte {percent}%'**
+  String traitRiposteTitle(int percent);
+
+  /// No description provided for @traitRiposteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When the hero hits it: {percent}% chance to apply {amount} {status} to the hero.'**
+  String traitRiposteHint(int percent, int amount, String status);
+
+  /// No description provided for @lootTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loot: {gold} gold'**
+  String lootTitle(int gold);
+
+  /// No description provided for @lootHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stolen gold is lost.'**
+  String get lootHint;
+
+  /// No description provided for @sheetSectionTraits.
+  ///
+  /// In en, this message translates to:
+  /// **'Traits'**
+  String get sheetSectionTraits;
+
+  /// No description provided for @floatDodge.
+  ///
+  /// In en, this message translates to:
+  /// **'Dodge!'**
+  String get floatDodge;
+
+  /// No description provided for @floatRiposte.
+  ///
+  /// In en, this message translates to:
+  /// **'Riposte!'**
+  String get floatRiposte;
+
+  /// No description provided for @floatGoldLost.
+  ///
+  /// In en, this message translates to:
+  /// **'−{gold} gold'**
+  String floatGoldLost(int gold);
+
   /// No description provided for @intentNameDevastatingAttack.
   ///
   /// In en, this message translates to:

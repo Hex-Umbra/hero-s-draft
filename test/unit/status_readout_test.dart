@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
+import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
+import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -375,5 +378,73 @@ void main() {
     expect(statusEmoji('hp_regen'), '💖');
     expect(statusEmoji('poison'), '🧪');
     expect(statusEmoji('inconnu'), '✨');
+  });
+
+  test('ofTraits : l esquive, son pourcentage, en vert', () {
+    final frRead = StatusReadout.ofTraits(
+        const [DodgeTrait(20)], charges, fr, 'fr').single;
+    final enRead = StatusReadout.ofTraits(
+        const [DodgeTrait(20)], charges, en, 'en').single;
+
+    expect(frRead.key, 'trait:dodge');
+    expect(frRead.emoji, '💨');
+    expect(frRead.restValue, '20 %');
+    expect(enRead.restValue, '20%');
+    expect(frRead.tone, ReadoutTone.trait);
+    expect(frRead.turnsLeft, isNull);
+    expect(frRead.title, 'Esquive 20 %');
+    expect(
+      frRead.hint,
+      "Esquive 20 % des coups du héros : un coup esquivé n'inflige rien, et ne "
+      'pose rien de ce que la carte pose ensuite sur lui.',
+    );
+    expect(
+      enRead.hint,
+      "Dodges 20% of the hero's hits: a dodged hit deals nothing, and applies "
+      'nothing the card applies to it afterwards.',
+    );
+  });
+
+  test('ofTraits : la riposte et sa phrase, la charge nommee au catalogue', () {
+    final riposte = RiposteTrait(50, [
+      EnemyEffect(
+        CardEffect(type: 'apply_status', value: 1, statusId: 'freeze'),
+        EnemyEffectTarget.hero,
+      ),
+    ]);
+    final frRead = StatusReadout.ofTraits([riposte], charges, fr, 'fr').single;
+    final enRead = StatusReadout.ofTraits([riposte], charges, en, 'en').single;
+
+    expect(frRead.key, 'trait:riposte');
+    expect(frRead.emoji, '↩️');
+    expect(frRead.restValue, '50 %');
+    expect(frRead.title, 'Riposte 50 %');
+    expect(frRead.hint,
+        'Quand le héros le frappe : 50 % de chances de lui poser 1 Gel.');
+    expect(enRead.hint,
+        'When the hero hits it: 50% chance to apply 1 Freeze to the hero.');
+  });
+
+  test('ofLoot : rien a 0, le butin et sa phrase sinon', () {
+    expect(StatusReadout.ofLoot(0, fr), isEmpty);
+
+    final frRead = StatusReadout.ofLoot(5, fr).single;
+    final enRead = StatusReadout.ofLoot(5, en).single;
+
+    expect(frRead.key, 'loot');
+    expect(frRead.emoji, '💰');
+    expect(frRead.restValue, '5');
+    expect(frRead.tone, ReadoutTone.loot);
+    expect(frRead.title, 'Butin : 5 or');
+    expect(frRead.hint, "L'or volé est perdu.");
+    expect(enRead.title, 'Loot: 5 gold');
+    expect(enRead.hint, 'Stolen gold is lost.');
+  });
+
+  test('toneColor : le vert des bonus pour un trait, l or pour le butin', () {
+    expect(StatusReadout.toneColor(ReadoutTone.trait),
+        const Color(0xFF69F0AE));
+    expect(StatusReadout.toneColor(ReadoutTone.loot),
+        const Color(0xFFFFD54F));
   });
 }

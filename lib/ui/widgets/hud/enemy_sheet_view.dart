@@ -39,6 +39,7 @@ class EnemySheetView {
   final List<IntentPip> pips;
   final String intentName;
   final String intentSentence;
+  final List<SheetEntry> traits;
   final List<SheetEntry> bonuses;
   final List<SheetEntry> alterations;
 
@@ -52,6 +53,7 @@ class EnemySheetView {
     required this.pips,
     required this.intentName,
     required this.intentSentence,
+    required this.traits,
     required this.bonuses,
     required this.alterations,
   });
@@ -86,8 +88,21 @@ class EnemySheetView {
             (id) => statusOrChargeName(id, charges, l10n, locale),
           ),
       },
+      traits: [
+        for (final entry in StatusReadout.ofTraits(
+          enemy.data.traits,
+          charges,
+          l10n,
+          locale,
+        ))
+          SheetEntry.of(entry, l10n),
+      ],
       bonuses: [
-        for (final entry in readouts.left) SheetEntry.of(entry, l10n),
+        for (final entry in [
+          ...readouts.left,
+          ...StatusReadout.ofLoot(enemy.loot, l10n),
+        ])
+          SheetEntry.of(entry, l10n),
       ],
       alterations: [
         for (final entry in readouts.right) SheetEntry.of(entry, l10n),

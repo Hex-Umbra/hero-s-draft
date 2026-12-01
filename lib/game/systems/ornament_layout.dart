@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'status_readout.dart';
@@ -170,16 +171,19 @@ class EnemyStackLayout {
       ];
 }
 
-/// Les statuts à montrer : les altérations (`right`) d'abord, puis les bonus
-/// (`left`) ; les [shownStatusCount] premiers sont montrés, le reste caché. Les
-/// entrées passent telles quelles (§5.7).
+/// Les statuts à montrer : les [traits] en tête, tous montrés et jamais sous
+/// « +N » (B103, B136) ; puis les altérations (`right`) et les bonus (`left`),
+/// pour les places que les traits laissent sur [shownStatusCount] ; le reste
+/// est caché. Les entrées passent telles quelles (§5.7).
 ({List<StatusReadout> shown, List<StatusReadout> hidden}) statusIcons(
-  ({List<StatusReadout> left, List<StatusReadout> right}) readout,
-) {
+  ({List<StatusReadout> left, List<StatusReadout> right}) readout, {
+  List<StatusReadout> traits = const [],
+}) {
   final all = [...readout.right, ...readout.left];
+  final room = math.max(0, shownStatusCount - traits.length);
   return (
-    shown: all.take(shownStatusCount).toList(),
-    hidden: all.skip(shownStatusCount).toList(),
+    shown: [...traits, ...all.take(room)],
+    hidden: all.skip(room).toList(),
   );
 }
 

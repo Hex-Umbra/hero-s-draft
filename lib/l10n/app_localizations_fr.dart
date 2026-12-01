@@ -1333,6 +1333,48 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String traitDodgeTitle(int percent) {
+    return 'Esquive $percent %';
+  }
+
+  @override
+  String traitDodgeHint(int percent) {
+    return 'Esquive $percent % des coups du héros : un coup esquivé n\'inflige rien, et ne pose rien de ce que la carte pose ensuite sur lui.';
+  }
+
+  @override
+  String traitRiposteTitle(int percent) {
+    return 'Riposte $percent %';
+  }
+
+  @override
+  String traitRiposteHint(int percent, int amount, String status) {
+    return 'Quand le héros le frappe : $percent % de chances de lui poser $amount $status.';
+  }
+
+  @override
+  String lootTitle(int gold) {
+    return 'Butin : $gold or';
+  }
+
+  @override
+  String get lootHint => 'L\'or volé est perdu.';
+
+  @override
+  String get sheetSectionTraits => 'Traits';
+
+  @override
+  String get floatDodge => 'Esquive !';
+
+  @override
+  String get floatRiposte => 'Riposte !';
+
+  @override
+  String floatGoldLost(int gold) {
+    return '−$gold or';
+  }
+
+  @override
   String get intentNameDevastatingAttack => 'Attaque Dévastatrice';
 
   @override

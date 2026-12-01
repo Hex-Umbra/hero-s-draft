@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/charge_track.dart';
 import '../../models/data/charge_data.dart';
+import '../../models/enemy_trait.dart';
 import '../../models/entity_stats.dart';
 import '../../models/status_effect.dart';
 import '../services/proportional_status.dart';
@@ -13,8 +14,9 @@ import 'charge_rules.dart';
 enum StatusSide { left, right }
 
 /// Le ton d'une entrée : vert d'un bonus, rouge d'une altération, jaune de la
-/// seule Foudre chargée (spec P-05, B14, B32).
-enum ReadoutTone { buff, debuff, charged }
+/// seule Foudre chargée (spec P-05, B14, B32) ; vert d'un trait, or du butin
+/// (vague 4, B103).
+enum ReadoutTone { buff, debuff, charged, trait, loot }
 
 /// Une entrée de languette, écrite : ce que la languette montre au repos, ce
 /// qu'elle déroule et ce que la fiche en dit (spec P-05, §4.3). Le côté n'est
@@ -191,10 +193,63 @@ class StatusReadout {
     };
   }
 
+  /// Les entrées des [traits] d'un ennemi, dans l'ordre : une icône, sa chance
+  /// en vert, et pour la riposte le statut qu'elle pose, nommé au catalogue.
+  static List<StatusReadout> ofTraits(
+    List<EnemyTrait> traits,
+    ChargeCatalog charges,
+    AppLocalizations l10n,
+    String locale,
+  ) =>
+      [
+        for (final trait in traits)
+          switch (trait) {
+            DodgeTrait() => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '💨',
+                restValue: l10n.intentPercent(trait.chance),
+                tone: ReadoutTone.trait,
+                title: l10n.traitDodgeTitle(trait.chance),
+                hint: l10n.traitDodgeHint(trait.chance),
+              ),
+            RiposteTrait(:final effects) => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '↩️',
+                restValue: l10n.intentPercent(trait.chance),
+                tone: ReadoutTone.trait,
+                title: l10n.traitRiposteTitle(trait.chance),
+                hint: l10n.traitRiposteHint(
+                  trait.chance,
+                  effects.single.effect.value,
+                  statusOrChargeName(
+                    effects.single.effect.statusId!,
+                    charges,
+                    l10n,
+                    locale,
+                  ),
+                ),
+              ),
+          },
+      ];
+
+  /// Le butin d'un ennemi, l'or qu'il a volé : vide à 0.
+  static List<StatusReadout> ofLoot(int loot, AppLocalizations l10n) => [
+        if (loot > 0)
+          StatusReadout(
+            key: 'loot',
+            emoji: '💰',
+            restValue: '$loot',
+            tone: ReadoutTone.loot,
+            title: l10n.lootTitle(loot),
+            hint: l10n.lootHint,
+          ),
+      ];
+
   static Color toneColor(ReadoutTone tone) => switch (tone) {
-        ReadoutTone.buff => const Color(0xFF69F0AE),
+        ReadoutTone.buff || ReadoutTone.trait => const Color(0xFF69F0AE),
         ReadoutTone.debuff => const Color(0xFFFF5252),
         ReadoutTone.charged => Colors.yellowAccent,
+        ReadoutTone.loot => const Color(0xFFFFD54F),
       };
 }
 
