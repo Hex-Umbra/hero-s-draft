@@ -15,6 +15,7 @@ import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/inventory_state.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
@@ -70,6 +71,11 @@ void main() {
           statusId: id,
           duration: duration),
       EnemyEffectTarget.hero);
+
+  EnemyEffect drain(int percent) => EnemyEffect(
+      CardEffect(type: 'lifesteal', value: percent), EnemyEffectTarget.self);
+  EnemyEffect steal(int gold) => EnemyEffect(
+      CardEffect(type: 'steal_gold', value: gold), EnemyEffectTarget.hero);
 
   EntityStats caster() => combat.currentState.enemies.single.stats;
   int heroPv() => run.currentState.heroStats.currentPv;
@@ -251,6 +257,67 @@ void main() {
     );
     expect(lostWithArmor(4), 6);
     expect(heroStats().statuses.any((s) => s.id == 'might'), isTrue);
+  });
+
+  EntityStats woundedCaster(int pv) =>
+      EntityStats(maxPv: 16, currentPv: pv, armure: 0, might: 0);
+
+  test('lifesteal : la demie vers le haut sur les PV perdus', () {
+    pose(stats: woundedCaster(10));
+    EnemyEffectResolver.resolve(cast(), [hit(3), drain(50)]);
+    expect(caster().currentPv, 12);
+
+    pose(stats: woundedCaster(10));
+    EnemyEffectResolver.resolve(cast(), [hit(4), drain(50)]);
+    expect(caster().currentPv, 12);
+  });
+
+  test('lifesteal : l Armure ne compte pas, rien sans PV perdus', () {
+    pose(stats: woundedCaster(10));
+    run.updateHeroStats((s) => s.copyWith(armure: 10));
+    EnemyEffectResolver.resolve(cast(), [hit(4), drain(50)]);
+    expect(caster().currentPv, 10);
+  });
+
+  test('lifesteal : borne aux PV max', () {
+    pose(stats: woundedCaster(15));
+    EnemyEffectResolver.resolve(cast(), [hit(8), drain(50)]);
+    expect(caster().currentPv, 16);
+  });
+
+  test('steal_gold : 5 or par coup, cumule au butin', () {
+    pose();
+    inventory.hydrate(const InventoryState(gold: 50));
+    EnemyEffectResolver.resolve(cast(), [hit(1), steal(5)]);
+    EnemyEffectResolver.resolve(cast(), [hit(1), steal(5)]);
+    expect(container.read(inventoryProvider).gold, 40);
+    expect(combat.currentState.enemies.single.loot, 10);
+  });
+
+  test('steal_gold : plafonne a l or du heros, rien a 0', () {
+    pose();
+    inventory.hydrate(const InventoryState(gold: 3));
+    EnemyEffectResolver.resolve(cast(), [hit(1), steal(5)]);
+    expect(combat.currentState.enemies.single.loot, 3);
+    expect(container.read(inventoryProvider).gold, 0);
+
+    EnemyEffectResolver.resolve(cast(), [hit(1), steal(5)]);
+    expect(combat.currentState.enemies.single.loot, 3);
+    expect(container.read(inventoryProvider).gold, 0);
+  });
+
+  test('le larcin et le Poison se posent meme quand l Armure prend tout le '
+      'coup', () {
+    pose();
+    inventory.hydrate(const InventoryState(gold: 50));
+    run.updateHeroStats((s) => s.copyWith(armure: 20));
+    EnemyEffectResolver.resolve(cast(), [hit(5), steal(5)]);
+    expect(combat.currentState.enemies.single.loot, 5);
+
+    EnemyEffectResolver.resolve(
+        cast(), [hit(2), posed('poison', 1, duration: 3)]);
+    expect(heroStats().statuses.single.id, 'poison');
+    expect(heroPv(), 100);
   });
 
   test('chaque ligne de castable a sa strategie, et chaque strategie sa ligne',

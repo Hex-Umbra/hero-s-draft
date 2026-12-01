@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
+import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
@@ -160,6 +161,51 @@ void main() {
     );
 
     expect(sheet(weak, fr).intentSentence, 'Attaquera le héros pour 1 dégât.');
+  });
+
+  /// Sans le bonus de Puissance, le coup s'écrit tel qu'il est posé.
+  EnemyIntent strikeThen(EnemyEffect follow, int damage) =>
+      EnemyIntent([attackIntent(damage).lead, follow]);
+
+  test('la fiche d une intention a deux effets nomme la charge au catalogue',
+      () {
+    final intent = strikeThen(
+      const EnemyEffect(
+        CardEffect(type: 'apply_status', value: 2, statusId: 'freeze'),
+        EnemyEffectTarget.hero,
+      ),
+      3,
+    );
+    final view = sheet(enemy(intent: intent, withBonus: false), fr);
+    expect(view.intentName, 'Attaque Rapide');
+    expect(view.intentSentence,
+        'Attaquera le héros pour 3 dégâts et lui posera 2 Gel.');
+    expect(sheet(enemy(intent: intent, withBonus: false), en).intentSentence,
+        'Will attack the hero for 3 damage and apply 2 Freeze.');
+  });
+
+  test('la fiche : le vol de vie et le larcin', () {
+    final drain = strikeThen(
+      const EnemyEffect(
+        CardEffect(type: 'lifesteal', value: 50),
+        EnemyEffectTarget.self,
+      ),
+      4,
+    );
+    final steal = strikeThen(
+      const EnemyEffect(
+        CardEffect(type: 'steal_gold', value: 5),
+        EnemyEffectTarget.hero,
+      ),
+      5,
+    );
+    expect(
+      sheet(enemy(intent: drain, withBonus: false), fr).intentSentence,
+      "Attaquera le héros pour 4 dégâts et se soignera de 50 % des PV qu'il "
+      'lui fera perdre.',
+    );
+    expect(sheet(enemy(intent: steal, withBonus: false), fr).intentSentence,
+        'Attaquera le héros pour 5 dégâts et lui volera 5 or.');
   });
 
   const screen = Size(1280, 800);

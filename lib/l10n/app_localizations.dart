@@ -1472,6 +1472,35 @@ abstract class AppLocalizations {
   /// **'The intent of {enemy} is not known yet.'**
   String intentWaitingExplanation(String enemy);
 
+  /// A percentage, as the combat intent pip of a lifesteal shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String intentPercent(int percent);
+
+  /// Sentence of the tooltip on an enemy's attack that also applies a status or charge to the hero. {status} is the localized status or charge name.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero for {value} damage and apply {amount} {status}.'**
+  String intentAttackAfflictExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+  );
+
+  /// Sentence of the tooltip on an enemy's attack that also heals the enemy from the HP it takes.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero for {value} damage and heal for {percent}% of the HP it takes.'**
+  String intentAttackDrainExplanation(String enemy, int value, int percent);
+
+  /// Sentence of the tooltip on an enemy's attack that also steals gold from the hero.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero for {value} damage and steal {gold} gold.'**
+  String intentAttackStealExplanation(String enemy, int value, int gold);
+
   /// No description provided for @deckTotalCards.
   ///
   /// In en, this message translates to:
@@ -2011,6 +2040,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will gain {value} Might.'**
   String sheetIntentBuff(int value);
+
+  /// No description provided for @sheetIntentAttackAfflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero for {value} damage and apply {amount} {status}.'**
+  String sheetIntentAttackAfflict(int value, int amount, String status);
+
+  /// No description provided for @sheetIntentAttackDrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero for {value} damage and heal for {percent}% of the HP it takes.'**
+  String sheetIntentAttackDrain(int value, int percent);
+
+  /// No description provided for @sheetIntentAttackSteal.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero for {value} damage and steal {gold} gold.'**
+  String sheetIntentAttackSteal(int value, int gold);
 
   /// No description provided for @sheetIntentWaiting.
   ///

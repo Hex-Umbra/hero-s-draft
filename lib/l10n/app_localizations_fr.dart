@@ -897,6 +897,55 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String intentAttackAfflictExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'À son tour, $enemy attaquera le héros pour $value dégâts et lui posera $amount $status.',
+      one:
+          'À son tour, $enemy attaquera le héros pour 1 dégât et lui posera $amount $status.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intentAttackDrainExplanation(String enemy, int value, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'À son tour, $enemy attaquera le héros pour $value dégâts et se soignera de $percent % des PV qu\'il lui fera perdre.',
+      one:
+          'À son tour, $enemy attaquera le héros pour 1 dégât et se soignera de $percent % des PV qu\'il lui fera perdre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intentAttackStealExplanation(String enemy, int value, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'À son tour, $enemy attaquera le héros pour $value dégâts et lui volera $gold or.',
+      one:
+          'À son tour, $enemy attaquera le héros pour 1 dégât et lui volera $gold or.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String deckTotalCards(int count) {
     return 'Total : $count cartes';
   }
@@ -1320,6 +1369,42 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetIntentBuff(int value) {
     return 'Gagnera $value de Puissance.';
+  }
+
+  @override
+  String sheetIntentAttackAfflict(int value, int amount, String status) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'Attaquera le héros pour $value dégâts et lui posera $amount $status.',
+      one: 'Attaquera le héros pour 1 dégât et lui posera $amount $status.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sheetIntentAttackDrain(int value, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'Attaquera le héros pour $value dégâts et se soignera de $percent % des PV qu\'il lui fera perdre.',
+      one:
+          'Attaquera le héros pour 1 dégât et se soignera de $percent % des PV qu\'il lui fera perdre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sheetIntentAttackSteal(int value, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: 'Attaquera le héros pour $value dégâts et lui volera $gold or.',
+      one: 'Attaquera le héros pour 1 dégât et lui volera $gold or.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../models/data/charge_data.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/status_effect.dart';
@@ -99,8 +101,47 @@ class ApplyStatusStrategy extends EnemyEffectStrategy {
   }
 }
 
+/// `lifesteal` sur soi : le lanceur se soigne d'une part des PV que le coup
+/// vient de faire perdre au héros, arrondie à la demie vers le haut (B140).
+class DrainStrategy extends EnemyEffectStrategy {
+  const DrainStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.target == EnemyEffectTarget.self);
+    final healed = (effect.effect.value * strike.hpLost + 50) ~/ 100;
+    if (healed == 0) return;
+    final caster = cast.caster!;
+    final stats = caster.stats;
+    cast.combat.updateEnemy(
+      caster.copyWith(
+        stats: stats.copyWith(
+          currentPv: math.min(stats.maxPv, stats.currentPv + healed),
+        ),
+      ),
+    );
+  }
+}
+
+/// `steal_gold` vers le héros : l'or pris, plafonné à celui du héros, passe au
+/// butin du lanceur.
+class StealGoldStrategy extends EnemyEffectStrategy {
+  const StealGoldStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.target == EnemyEffectTarget.hero);
+    final stolen = cast.inventory.loseGold(effect.effect.value);
+    if (stolen == 0) return;
+    final caster = cast.caster!;
+    cast.combat.updateEnemy(caster.copyWith(loot: caster.loot + stolen));
+  }
+}
+
 const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'damage': StrikeHeroStrategy(),
   'armor': GainArmorStrategy(),
   'apply_status': ApplyStatusStrategy(),
+  'lifesteal': DrainStrategy(),
+  'steal_gold': StealGoldStrategy(),
 };

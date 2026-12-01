@@ -885,6 +885,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String intentAttackAfflictExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+  ) {
+    return 'On its turn, $enemy will attack the hero for $value damage and apply $amount $status.';
+  }
+
+  @override
+  String intentAttackDrainExplanation(String enemy, int value, int percent) {
+    return 'On its turn, $enemy will attack the hero for $value damage and heal for $percent% of the HP it takes.';
+  }
+
+  @override
+  String intentAttackStealExplanation(String enemy, int value, int gold) {
+    return 'On its turn, $enemy will attack the hero for $value damage and steal $gold gold.';
+  }
+
+  @override
   String deckTotalCards(int count) {
     return 'Total: $count cards';
   }
@@ -1302,6 +1327,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentBuff(int value) {
     return 'Will gain $value Might.';
+  }
+
+  @override
+  String sheetIntentAttackAfflict(int value, int amount, String status) {
+    return 'Will attack the hero for $value damage and apply $amount $status.';
+  }
+
+  @override
+  String sheetIntentAttackDrain(int value, int percent) {
+    return 'Will attack the hero for $value damage and heal for $percent% of the HP it takes.';
+  }
+
+  @override
+  String sheetIntentAttackSteal(int value, int gold) {
+    return 'Will attack the hero for $value damage and steal $gold gold.';
   }
 
   @override

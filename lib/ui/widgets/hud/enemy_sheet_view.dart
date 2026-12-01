@@ -80,7 +80,11 @@ class EnemySheetView {
         null => l10n.sheetIntentWaiting,
         _ when skippingCharge != null => l10n.intentSkipped(
             charges[skippingCharge]?.brokenName(locale) ?? ''),
-        EnemyIntent(:final lead) => _sentence(lead, l10n),
+        _ => _sentence(
+            intent,
+            l10n,
+            (id) => statusOrChargeName(id, charges, l10n, locale),
+          ),
       },
       bonuses: [
         for (final entry in readouts.left) SheetEntry.of(entry, l10n),
@@ -91,10 +95,28 @@ class EnemySheetView {
     );
   }
 
-  /// La phrase de la fiche, sur le genre du premier effet (B13).
-  static String _sentence(EnemyEffect lead, AppLocalizations l10n) {
-    final value = lead.effect.value;
-    return switch (IntentKind.of(lead)) {
+  /// La phrase de la fiche, sur le genre du premier effet (B13), ou, avec un
+  /// complément, sur le genre de celui-ci.
+  static String _sentence(
+    EnemyIntent intent,
+    AppLocalizations l10n,
+    String Function(String id) statusName,
+  ) {
+    final value = intent.lead.effect.value;
+    if (intent.effects.length == 2) {
+      final follow = intent.effects[1];
+      final amount = follow.effect.value;
+      return switch (IntentFollow.of(follow)) {
+        IntentFollow.afflict => l10n.sheetIntentAttackAfflict(
+            value,
+            amount,
+            statusName(follow.effect.statusId!),
+          ),
+        IntentFollow.drain => l10n.sheetIntentAttackDrain(value, amount),
+        IntentFollow.steal => l10n.sheetIntentAttackSteal(value, amount),
+      };
+    }
+    return switch (IntentKind.of(intent.lead)) {
       IntentKind.quickAttack ||
       IntentKind.attack ||
       IntentKind.heavyAttack ||

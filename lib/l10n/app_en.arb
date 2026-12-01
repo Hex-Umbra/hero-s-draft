@@ -625,6 +625,41 @@
       "enemy": { "type": "String" }
     }
   },
+  "intentPercent": "{percent}%",
+  "@intentPercent": {
+    "description": "A percentage, as the combat intent pip of a lifesteal shows it.",
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "intentAttackAfflictExplanation": "On its turn, {enemy} will attack the hero for {value} damage and apply {amount} {status}.",
+  "@intentAttackAfflictExplanation": {
+    "description": "Sentence of the tooltip on an enemy's attack that also applies a status or charge to the hero. {status} is the localized status or charge name.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "amount": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "intentAttackDrainExplanation": "On its turn, {enemy} will attack the hero for {value} damage and heal for {percent}% of the HP it takes.",
+  "@intentAttackDrainExplanation": {
+    "description": "Sentence of the tooltip on an enemy's attack that also heals the enemy from the HP it takes.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "percent": { "type": "int" }
+    }
+  },
+  "intentAttackStealExplanation": "On its turn, {enemy} will attack the hero for {value} damage and steal {gold} gold.",
+  "@intentAttackStealExplanation": {
+    "description": "Sentence of the tooltip on an enemy's attack that also steals gold from the hero.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "gold": { "type": "int" }
+    }
+  },
   "deckTotalCards": "Total: {count} cards",
   "@deckTotalCards": {
     "placeholders": {
@@ -1067,6 +1102,28 @@
   "@sheetIntentBuff": {
     "placeholders": {
       "value": { "type": "int" }
+    }
+  },
+  "sheetIntentAttackAfflict": "Will attack the hero for {value} damage and apply {amount} {status}.",
+  "@sheetIntentAttackAfflict": {
+    "placeholders": {
+      "value": { "type": "int" },
+      "amount": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "sheetIntentAttackDrain": "Will attack the hero for {value} damage and heal for {percent}% of the HP it takes.",
+  "@sheetIntentAttackDrain": {
+    "placeholders": {
+      "value": { "type": "int" },
+      "percent": { "type": "int" }
+    }
+  },
+  "sheetIntentAttackSteal": "Will attack the hero for {value} damage and steal {gold} gold.",
+  "@sheetIntentAttackSteal": {
+    "placeholders": {
+      "value": { "type": "int" },
+      "gold": { "type": "int" }
     }
   },
   "sheetIntentWaiting": "Intent not known yet.",

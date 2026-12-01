@@ -3,7 +3,7 @@ import 'package:roguelike_card_game/models/enemy_intent.dart';
 
 /// Les intentions d'un effet que les tests construisent (spec P-05 vague 3,
 /// §10) : une attaque vers le héros, de l'Armure sur soi, la Puissance sur soi
-/// pour tout le combat — les trois lignes de `EnemyEffect.castable`.
+/// pour tout le combat — les trois têtes de `EnemyEffect.castable`.
 EnemyIntent attackIntent(int value) => EnemyIntent([
       EnemyEffect(
         CardEffect(type: 'damage', value: value),

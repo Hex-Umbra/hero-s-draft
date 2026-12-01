@@ -198,6 +198,16 @@ class StatusReadout {
       };
 }
 
+/// Le nom d'un statut ou d'une charge : celui du catalogue des charges, sinon
+/// `statusName`.
+String statusOrChargeName(
+  String id,
+  ChargeCatalog charges,
+  AppLocalizations l10n,
+  String locale,
+) =>
+    charges[id]?.name(locale) ?? l10n.statusName(id);
+
 /// L'emoji d'un statut ou d'une charge, par son id.
 String statusEmoji(String id) {
   switch (id) {

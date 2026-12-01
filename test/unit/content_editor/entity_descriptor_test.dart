@@ -497,9 +497,10 @@ void main() {
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
     expect(enumKeys['intents[].effects[].type'],
-        ['damage', 'armor', 'apply_status']);
+        ['damage', 'armor', 'apply_status', 'lifesteal', 'steal_gold']);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self']);
-    expect(enumKeys['intents[].effects[].statusId'], ['might']);
+    expect(enumKeys['intents[].effects[].statusId'],
+        ['might', 'poison', 'freeze', 'burn', 'shock']);
     expect(enumKeys.containsKey('intents[].type'), isFalse);
   });
 
