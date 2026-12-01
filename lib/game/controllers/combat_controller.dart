@@ -141,18 +141,18 @@ class CombatController extends Notifier<CombatState> {
         ),
     ];
 
-    final List<EnemyInstance> activeEnemies = [];
-    final List<EnemyInstance> pendingEnemies = [];
-
-    for (int i = 0; i < allEnemyInstances.length; i++) {
-      var enemy = allEnemyInstances[i];
-      if (i < 5) {
-        enemy = rollIntent(enemy);
-        activeEnemies.add(enemy);
-      } else {
-        pendingEnemies.add(enemy);
-      }
-    }
+    // Le plateau se remplit dans l'ordre du tirage tant que `fitsOnBoard` le
+    // permet ; le premier qui ne tient pas et ceux qui le suivent attendent
+    // (spec P-05 vague 4, A5).
+    final entering = EncounterSystem.boardEntrants(
+      const [],
+      [for (final enemy in allEnemyInstances) enemy.data],
+    );
+    final List<EnemyInstance> activeEnemies = [
+      for (final enemy in allEnemyInstances.take(entering)) rollIntent(enemy),
+    ];
+    final List<EnemyInstance> pendingEnemies =
+        allEnemyInstances.skip(entering).toList();
 
     state = CombatState(
       enemies: activeEnemies,
@@ -418,14 +418,16 @@ class CombatController extends Notifier<CombatState> {
     }
 
     if (killedCount > 0) {
+      // La file avance tant que sa tête tient sur le plateau restant (A5).
       final List<EnemyInstance> nextPending = List.from(state.pendingEnemies);
-      for (int i = 0; i < killedCount; i++) {
-        if (remainingEnemies.length < 5 && nextPending.isNotEmpty) {
-          var incoming = nextPending.removeAt(0);
-          incoming = rollIntent(incoming);
-          remainingEnemies.add(incoming);
-        }
+      final entering = EncounterSystem.boardEntrants(
+        [for (final enemy in remainingEnemies) enemy.data],
+        [for (final enemy in nextPending) enemy.data],
+      );
+      for (final incoming in nextPending.sublist(0, entering)) {
+        remainingEnemies.add(rollIntent(incoming));
       }
+      nextPending.removeRange(0, entering);
 
       String? nextSelected = state.selectedEnemyId;
       if (nextSelected != null &&

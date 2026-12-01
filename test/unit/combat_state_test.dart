@@ -59,6 +59,29 @@ void main() {
         'assets/data/enemies/orc/sprite_shadow.png');
   });
 
+  test('la place fait l aller-retour', () {
+    final instance = EnemyInstance(
+      data: EnemyData(
+        id: 'rat',
+        maxHp: 8,
+        baseDamage: 3,
+        spritePath: 'assets/data/enemies/rat/sprite.png',
+        shadowPath: 'assets/data/enemies/rat/sprite_shadow.png',
+        place: 0.5,
+        intents: [
+          EnemyIntent.fromJson({
+            'effects': [
+              {'type': 'damage', 'value': 3, 'target': 'hero'},
+            ],
+          }),
+        ],
+      ),
+      stats: EntityStats(maxPv: 8, currentPv: 8, armure: 0, might: 0),
+    );
+
+    expect(EnemyInstance.fromJson(instance.toJson()).data.place, 0.5);
+  });
+
   test('toJson n ecrit aucune cle de signature', () {
     final json =
         CombatState(signaturesReadyOn: const {'smite': 3}).toJson();

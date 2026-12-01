@@ -288,6 +288,34 @@ void main() {
       );
     });
 
+    test('place : 1 par defaut, 0.5 admise', () {
+      final intents = [
+        {
+          'effects': [damage(8)],
+        },
+      ];
+
+      expect(EnemyData.fromJson(enemy(intents)).place, 1.0);
+      expect(EnemyData.fromJson(enemy(intents)..['place'] = 0.5).place, 0.5);
+      expect(EnemyData.fromJson(enemy(intents)..['place'] = 1).place, 1.0);
+    });
+
+    test('place : toute autre valeur est refusee, nommee', () {
+      final intents = [
+        {
+          'effects': [damage(8)],
+        },
+      ];
+
+      for (final bad in <Object>[0.25, 2, 0, '1']) {
+        expect(
+          () => EnemyData.fromJson(enemy(intents)..['place'] = bad),
+          refusal('`orc` : place `$bad` — admises : `1` ou `0.5`'),
+          reason: '$bad',
+        );
+      }
+    });
+
     test('le message nomme l ennemi, l intention et l effet', () {
       expect(
         () => EnemyData.fromJson(enemy([

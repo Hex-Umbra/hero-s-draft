@@ -19,6 +19,13 @@ class EnemyData implements AudioSource {
   final int critChance;
   final int gold;
 
+  /// La place qu'il prend sur le plateau : une entière, ou une demie (spec
+  /// P-05 vague 4, A1). La composition et le plateau la comptent.
+  final double place;
+
+  /// Les places admises au chargement.
+  static const List<double> places = [1.0, 0.5];
+
   /// Le cycle des intentions, dans l'ordre (A2). Le chargement en exige une
   /// au moins (A10) ; `const []` ne sert qu'aux registres des tests, et un
   /// ennemi sans intention ne fait rien.
@@ -41,6 +48,7 @@ class EnemyData implements AudioSource {
     this.xp = 20,
     this.critChance = 0,
     this.gold = 10,
+    this.place = 1.0,
     this.intents = const [],
     this.sfx,
   });
@@ -75,6 +83,12 @@ class EnemyData implements AudioSource {
         '`$id` : `shadowPath` est exigé sur un ennemi : l\'ombre de son sprite',
       );
     }
+    final rawPlace = json['place'] ?? 1;
+    if (rawPlace is! num || !places.contains(rawPlace.toDouble())) {
+      throw FormatException(
+        '`$id` : place `$rawPlace` — admises : `1` ou `0.5`',
+      );
+    }
 
     final nEn = json['name_en'] as String? ?? json['name'] as String? ?? '';
     final nFr = json['name_fr'] as String? ?? json['name'] as String? ?? '';
@@ -91,6 +105,7 @@ class EnemyData implements AudioSource {
       xp: json['xp'] as int? ?? 20,
       critChance: json['critChance'] as int? ?? 0,
       gold: json['gold'] as int? ?? 10,
+      place: rawPlace.toDouble(),
       intents: intents,
       sfx: json['sfx'] as String?,
     );

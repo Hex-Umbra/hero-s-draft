@@ -217,10 +217,11 @@ class DebugActions {
     updateHeroStats(read, (s) => s.copyWith(currentPv: 0));
   }
 
-  /// La rangee la plus longue que le plateau sait placer (spec P-05, vague 2,
-  /// B91). Un combat n'en met jamais plus de cinq a la fois ; le menu de debug
-  /// peut aller jusqu'a six pour essayer la rangee pleine.
-  static const int maxEnemiesOnBoard = 6;
+  /// Le plus d'ennemis que le plateau porte : six (spec P-05 vague 4, A5). Un
+  /// combat les compte aussi en places, cinq au plus ; le menu de debug ne
+  /// compte que les ennemis, et dépasse exprès les places pour essayer l'arc
+  /// plein.
+  static const int maxEnemiesOnBoard = EncounterSystem.boardEnemies;
 
   /// Fait entrer un ennemi de [data] sur le plateau, aux PV et a la Puissance
   /// d'un combat normal de l'acte et du niveau courants, intention tiree.
