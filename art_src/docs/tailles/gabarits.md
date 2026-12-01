@@ -25,15 +25,21 @@
 
 ## Les créatures
 
-Les sprites livrés avant les index **gardent leurs mesures** (décision du propriétaire du 29/11/2026) : ils prennent la hauteur et la largeur les plus proches, sans être recalés.
+Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (décision du propriétaire du 29/11/2026) : ils prenaient la hauteur et la largeur les plus proches, sans être recalés. **Le 30/11/2026, le propriétaire revient sur cette décision pour les ennemis :** le Slime, le Gobelin, le Kobold, le Squelette et l'Orc repassent à « non livré », et chacun se remet sur la grille à une taille des index. Le Slime, le Gobelin et le Kobold, pour la vague 4, depuis leur figure retenue, sans régénérer ; le Squelette et l'Orc avec leur vague. Les héros, faits au gabarit `heros`, restent livrés. Le tableau ci-dessous donne les mesures d'avant ; chaque ligne se corrige à la nouvelle livraison. **Le tier 1 s'est recalé le même jour sur le Rat, livré à `H1`** : le Slime à `L1`, le Gobelin à `H3`, le Kobold à `H6` ; les gabarits `petite_bete` et `humanoide_moyen` ne les décrivent plus.
 
 | Créature | Hauteur | Largeur | Mesures réelles | Gabarit |
 |:---|:---|:---|:---|:---|
-| Slime (`slimes/tier_1/`) | H2 | L2 | 136 × 154 | `petite_bete` |
-| Gobelin (`gobelin/tier_1/`) | H6 | L3 | 262 × 190 | `humanoide_moyen` |
+| Slime (`slimes/tier_1/`), remis le 30/11/2026 | H1 | L1 | 106 × 120 | — |
+| Slime de givre (`slimes/tier_1/`), livré le 30/11/2026 sur les index | H1 | L1 | 113 × 119 | — |
+| Slime de braise (`slimes/tier_1/`), livré le 01/12/2026 sur les index | H1 | L1 | 108 × 120 | — |
+| Slime d'orage (`slimes/tier_1/`), livré le 01/12/2026 sur les index | H1 | L1 | 120 × 105 | — |
+| Araignée venimeuse (`araignee/tier_1/`), livrée le 01/12/2026 sur les index | H2 | L3 | 148 × 180 | — |
+| Corbeau charognard (`corbeau/tier_1/`), livré le 01/12/2026 sur les index | H3 | L3 | 180 × 188 | — |
+| Gobelin (`gobelin/tier_1/`), remis le 30/11/2026 | H3 | L1 | 180 × 130 | — |
 | Squelette (`squelette/tier_2/`) | H6 | L2 | 270 × 158 | `humanoide_moyen` |
 | Orc (`orc/tier_3/`) | H7 | L6 | 290 × 272 | `humanoide_massif` |
-| Kobold (`kobold/tier_1/`) | H7 | L5 | 306 × 249 | — (ses ailes et sa lance le font dépasser `H7`) |
+| Rat (`rat/tier_1/`), livré le 30/11/2026 sur les index | H1 | L1 | 120 × 89, dans une boîte `H1 × L2` | — |
+| Kobold (`kobold/tier_1/`), remis le 30/11/2026 | H6 | L4 | 270 × 219 | — |
 | Paladin (`heros/paladin/`) | H8 | L5 | 330 × 230 | `heros` |
 | Mage (`heros/mage/`) | H8 | L5 | 330 × 221 | `heros` |
 | Berserker (`heros/berserker/`) | H8 | L5 | 330 × 225 | `heros` |
