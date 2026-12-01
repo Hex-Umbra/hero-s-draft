@@ -8,6 +8,7 @@ une image, on relance l'outil et l'index suit.
 
 Une image se reconnait a son dossier et a son nom :
 - un sprite : sprites/<famille>/tier_<n>/<nom>.aseprite, avec son apercu <nom>_<lieu>.aseprite ;
+  une forme qui a son brief (<nom>_<forme>_brief.md, comme slime_givre) est un sprite, pas un apercu ;
 - un heros : sprites/heros/<classe>/<nom>.aseprite, sans tier ;
 - un fond de fenetre : fonds/<lieu>/<nom>.aseprite ;
 - un decor d'ecran : decors/<lieu>/<ecran>/<nom>_detail.aseprite ;
@@ -74,11 +75,15 @@ def sprites():
               if os.path.isdir(f)]
     for folder, label in tiers + heroes:
         stems = sorted(os.path.basename(p)[:-9] for p in glob.glob(os.path.join(folder, "*.aseprite")))
-        for stem in [s for s in stems if not any(s != o and s.startswith(o + "_") for o in stems)]:
+        briefed = {s for s in stems if os.path.exists(os.path.join(folder, f"{s}_brief.md"))}
+        forms = [s for s in stems if s in briefed or not any(s != o and s.startswith(o + "_") for o in stems)]
+        for stem in forms:
             path = os.path.join(folder, f"{stem}.aseprite")
             alone, size, count = preview(path, f"sprite_{stem}", 2)
             cells = cell(alone, "sprite")
             for other in sorted(glob.glob(os.path.join(folder, f"{stem}_*.aseprite"))):
+                if os.path.basename(other)[:-9] in forms:
+                    continue
                 place = os.path.basename(other)[len(stem) + 1:-9]
                 cells += " " + cell(preview(other, f"sprite_{stem}_{place}", 2)[0], "sprite")
             rows.append(f"| {cells} | **{stem}** | {label} | {size[0]} × {size[1]} · {count} calques | `{rel(path)}` | {state(folder, stem)} |")

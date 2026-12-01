@@ -24,15 +24,15 @@ Les quatre ennemis d'aujourd'hui ont un sprite en jeu, une peinture de 1696 × 2
 
 | Tier | Vague | Version | Apparaît à l'acte | Ennemis | Liste | Sprites livrés |
 |:---:|:---:|:---|:---:|:---:|:---|:---:|
-| 1 | 4 | `0.6.4` | 1 | 9 | fixée (B49, B53) | 3 / 9 |
+| 1 | 4 | `0.6.4` | 1 | 9 | fixée (B49, B53) | 9 / 9 |
 | 2 | 5 | `0.6.5` | 6 | 7 | à confirmer | 0 / 7 — 1 produit |
-| 3 | 6 | `0.6.6` | 11 | 7 | à confirmer | 0 / 7 — 1 produit |
+| 3 | 6 | `0.6.6` | 11 | 7 | à confirmer | 0 / 7 — 2 produits |
 | 4 | 8 | `0.6.8` | 16 (B60) | 5 | à confirmer | 0 / 5 |
 | 5 | 9 | `0.6.9` | 21 (B60) | 5 | à confirmer | 0 / 5 |
 | Boss | 10 | `0.7.0` | hors de l'échelle (B47) | aucun concept | — | — |
-| **Total** | | | | **33**, hors boss | | **3 / 33** — 2 autres produits |
+| **Total** | | | | **33**, hors boss | | **9 / 33** — 3 autres produits |
 
-Compté le 23/11/2026, corrigé le 25/11 (l'essai du Rat géant est aux archives) le 26/11 (le Gobelin et le Slime livrés) et le 27/11 (le Kobold livré, puis les trois remis sur la grille fine ×1 depuis leur figure source, et validés le même jour : le propriétaire adopte cette recette pour tout le bestiaire). Les actes d'apparition sont ceux de la cadence d'aujourd'hui, un tier tous les cinq actes ; elle se réexamine avec la difficulté (B64), en vague 7, avant les tiers 4 et 5.
+Compté le 23/11/2026, corrigé le 25/11 (l'essai du Rat géant est aux archives) le 26/11 (le Gobelin et le Slime livrés) et le 27/11 (le Kobold livré, puis les trois remis sur la grille fine ×1 depuis leur figure source, et validés le même jour : le propriétaire adopte cette recette pour tout le bestiaire), puis le 30/11 : tous les sprites d'ennemis, antérieurs aux index des tailles, repassent à « non livré » (décision du propriétaire), et le compte du tier 3 prend l'Orc à côté de la Faucheuse ; le même jour, le Rat livré, à `H1`, puis le Slime, le Gobelin et le Kobold remis sur son échelle et livrés, puis le Slime de givre ; le 01/12, le Slime de braise, puis le Slime d'orage, puis l'Araignée venimeuse, puis le Corbeau charognard : les neuf du tier 1 livrés. Les actes d'apparition sont ceux de la cadence d'aujourd'hui, un tier tous les cinq actes ; elle se réexamine avec la difficulté (B64), en vague 7, avant les tiers 4 et 5.
 
 ---
 
@@ -42,15 +42,15 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| **Slime** | Slime — les charges | Existant, redessiné (B52) | 18 · 4 · 5 % | 25 · 10 | Attaque 4 | — | ✅ 27/11 |
-| **Gobelin** | Gobelin — le larcin | Existant, redessiné (B52) ; gagne le larcin (B49) | 28 · 5 · 10 % | 35 · 12 | Attaque 5, qui vole 5 or par coup (B57) | #7 larcin | ✅ 27/11 |
-| **Rat** | Rat — la meute | Neuf | 8 · 3 · à fixer | à fixer | Attaque 3, un seul coup (B54) | #3 demi-place | ❌ |
-| **Slime de givre** | Slime | Neuf, créature à part (B44) | 18 · 3 · à fixer | à fixer | Attaque 3, qui pose 2 Gel ; riposte : le héros qui l'attaque a 50 % de chance de prendre 1 Gel (B71) | #5 pose d'une charge, #20 riposte | ❌ |
-| **Slime de braise** | Slime | Neuf, créature à part (B44) | 18 · 3 · à fixer | à fixer | Attaque 3, qui pose 1 Feu ; riposte : 50 % de chance de prendre 1 Feu (B71) | #5 pose d'une charge, #20 riposte | ❌ |
-| **Slime d'orage** | Slime | Neuf, créature à part (B44) | 18 · 4 · à fixer | à fixer | Attaque 4, qui pose 1 Foudre ; riposte : 50 % de chance de prendre 1 Foudre (B71) | #5 pose d'une charge, #20 riposte | ❌ |
-| **Araignée venimeuse** | Araignée — le Poison | Neuve | 16 · 2 · à fixer | à fixer | Morsure 2, qui pose Poison 1 | #5 pose d'un statut | ❌ |
-| **Corbeau charognard** | Corbeau — signature à nommer | Neuf | 16 · 4 · à fixer | à fixer | Attaque 4 ; se soigne de 50 % des dégâts portés aux PV | #6 vol de vie | ❌ |
-| **Kobold éclaireur** | Kobold — signature à nommer | Neuf | 14 · 4 · à fixer | à fixer | Attaque 4 ; esquive 20 % par coup, en trait (B4, B55) | #8 esquive, #9 traits | ✅ 27/11 |
+| **Slime** | Slime — les charges | Existant, redessiné (B52) | 18 · 4 · 5 % | 25 · 10 | Attaque 4 | — | ✅ 30/11 — remis à `L1` (106 pixels de haut) depuis sa figure du 27/11, sans régénérer, sur l'échelle du Rat ([son brief](../../art_src/sprites/slimes/tier_1/slime_brief.md)) ; le jeu montre encore la version d'avant, jusqu'à l'export de la vague |
+| **Gobelin** | Gobelin — le larcin | Existant, redessiné (B52) ; gagne le larcin (B49) | 28 · 5 · 10 % | 35 · 12 | Attaque 5, qui vole 5 or par coup (B57) | #7 larcin | ✅ 30/11 — remis à `H3` (180 pixels de haut) depuis sa figure du 27/11, sans régénérer, sur l'échelle du Rat ([son brief](../../art_src/sprites/gobelin/tier_1/gobelin_brief.md)) ; le jeu montre encore la version d'avant, jusqu'à l'export de la vague |
+| **Rat** | Rat — la meute | Neuf | 8 · 3 · 5 % (B129) | sur son prix final, sa demi-place comprise (B130) | Attaque 3, un seul coup (B54) | #3 demi-place | ✅ 30/11 — à `H1` (89 × 120), deux rats côte à côte dans l'arc ([son brief](../../art_src/sprites/rat/tier_1/rat_brief.md)) ; le propriétaire garde cette taille, et c'est celle de ses voisins qui se revoit |
+| **Slime de givre** | Slime | Neuf, créature à part (B44) | 18 · 3 · 5 % | 30 · 11 (B130) | Attaque 3, qui pose 2 Gel ; riposte : le héros qui l'attaque a 50 % de chance de prendre 1 Gel (B71) | #5 pose d'une charge, #20 riposte | ✅ 30/11 — à `L1` (119 × 113), la silhouette de la famille en givre, un anneau de glace au pied ([son brief](../../art_src/sprites/slimes/tier_1/slime_givre_brief.md)) |
+| **Slime de braise** | Slime | Neuf, créature à part (B44) | 18 · 3 · 5 % | 30 · 11 | Attaque 3, qui pose 1 Feu ; riposte : 50 % de chance de prendre 1 Feu (B71) | #5 pose d'une charge, #20 riposte | ✅ 01/12 — à `L1` (120 × 108), la silhouette de la famille sous une croûte de lave refroidie, un anneau de charbons au pied ([son brief](../../art_src/sprites/slimes/tier_1/slime_braise_brief.md)) |
+| **Slime d'orage** | Slime | Neuf, créature à part (B44) | 18 · 4 · 5 % | 30 · 11 | Attaque 4, qui pose 1 Foudre ; riposte : 50 % de chance de prendre 1 Foudre (B71) | #5 pose d'une charge, #20 riposte | ✅ 01/12 — à `H1` (105 × 120), la silhouette de la famille dans une gelée violette à la matière de ciel d'orage, des veines et deux éclairs jaunes ([son brief](../../art_src/sprites/slimes/tier_1/slime_orage_brief.md)) |
+| **Araignée venimeuse** | Araignée — le Poison | Neuve | 16 · 2 · 5 % | 25 · 10 | Morsure 2, qui pose Poison 1 | #5 pose d'un statut | ✅ 01/12 — à `L3` (180 × 148), une araignée de sous-bois brune, huit pattes écartées, des chevrons ocre sur l'abdomen, une grappe de huit yeux ([son brief](../../art_src/sprites/araignee/tier_1/araignee_brief.md)) |
+| **Corbeau charognard** | Corbeau — le vol de vie (B131) | Neuf | 16 · 4 · 5 % | 30 · 11 | Attaque 4 ; se soigne de 50 % des dégâts portés aux PV | #6 vol de vie | ✅ 01/12 — à `H3` (188 × 180), de face, en vol bas, les ailes ouvertes, sans ombre, deux yeux jaune pâle ([son brief](../../art_src/sprites/corbeau/tier_1/corbeau_brief.md)) |
+| **Kobold éclaireur** | Kobold — l'esquive (B131) | Neuf | 14 · 4 · 5 % | 30 · 11 | Attaque 4 ; esquive 20 % par coup, en trait (B4, B55) | #8 esquive, #9 traits | ✅ 30/11 — remis à `H6` (270 pixels de haut) depuis sa figure du 27/11, sans régénérer, sur l'échelle du Rat ([son brief](../../art_src/sprites/kobold/tier_1/kobold_brief.md)) ; le jeu montre encore la version d'avant, jusqu'à l'export de la vague |
 
 ---
 
@@ -61,7 +61,7 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
 | **Rat alpha** | Rat — la meute | Neuf (B20) | à fixer | à fixer | Entre seul ; invoque ses rats un par un, deux au plus, au prix de son action (B23) ; lien de meute sur la Puissance (B22) | #11 invocation, #12 aura | ❌ — l'essai du 14/11, le Rat géant, est aux archives depuis le 25/11 (`art_src/archives/sprites/rat/tier_1/2026-11-25_essai_du_workflow/`) : ce n'était qu'un essai du workflow, et le Rat alpha repart de zéro, en `rat/tier_2/` (décision du propriétaire du 25/11, qui remplace B43 ; son numéro B se donne au cadrage) |
-| **Squelette** | Squelette — la Faiblesse | Existant, redessiné (B52) ; prend la Faiblesse (B48) | 22 · 8 · 10 % | 50 · 15 | Attaque 8, puis attaque 10 ; la Faiblesse est à placer dans ce cycle | #5 pose d'un statut | ✅ 29/11 — refait entièrement neuf pour la mise en scène (B100), à 270 pixels ([son brief](../../art_src/sprites/squelette/tier_2/squelette_brief.md)) |
+| **Squelette** | Squelette — la Faiblesse | Existant, redessiné (B52) ; prend la Faiblesse (B48) | 22 · 8 · 10 % | 50 · 15 | Attaque 8, puis attaque 10 ; la Faiblesse est à placer dans ce cycle | #5 pose d'un statut | 🟡 non livré depuis le 30/11 : antérieur aux [index des tailles](../../art_src/docs/tailles/gabarits.md), comme tous les ennemis (décision du propriétaire) ; sa reprise se tranche avec sa vague. La version du 29/11, refaite neuve pour la mise en scène (B100) à 270 pixels, reste en jeu jusque-là ([son brief](../../art_src/sprites/squelette/tier_2/squelette_brief.md)) |
 | **Zombie enragé** | à nommer | Neuf | à fixer | à fixer | Cycle à deux coups ; chaque coup pose du Poison | #5 pose d'un statut | ❌ |
 | **Loup des ombres** | à nommer | Neuf | à fixer | à fixer | Cycle rapide, critique haut, plusieurs coups | #4 plusieurs coups | ❌ |
 | **Voleur des cryptes** | à nommer | Neuf | à fixer | à fixer | Deux coups, dont un détruit l'armure au lieu de toucher les PV | #14 perce-armure | ❌ |
@@ -76,7 +76,7 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| **Orc Furieux** | Orc — la Puissance | Existant, redessiné (B52) ; sa forme est à fixer | 50 · 8 · 15 % | 100 · 25 | Attaque 8, puis Puissance +2, puis attaque 12 | #10 se renforcer | ✅ 29/11 — sprite neuf dès la mise en scène (B114), à 290 pixels ([son brief](../../art_src/sprites/orc/tier_3/orc_brief.md)) ; la vague du tier 3 ne le redessine plus |
+| **Orc Furieux** | Orc — la Puissance | Existant, redessiné (B52) ; sa forme est à fixer | 50 · 8 · 15 % | 100 · 25 | Attaque 8, puis Puissance +2, puis attaque 12 | #10 se renforcer | 🟡 non livré depuis le 30/11 : antérieur aux [index des tailles](../../art_src/docs/tailles/gabarits.md), comme tous les ennemis (décision du propriétaire) ; sa reprise se tranche avec sa vague. La version du 29/11, neuve dès la mise en scène (B114) à 290 pixels, reste en jeu jusque-là ([son brief](../../art_src/sprites/orc/tier_3/orc_brief.md)) |
 | **Squelette faucheuse** | Squelette — la Faiblesse | Neuve ; forme haute du Squelette ou ennemi à part : la lignée est à trancher | à fixer | à fixer | La Faiblesse, à la forme de tier 3 | #5 pose d'un statut | 🟡 produite (`art_src/sprites/squelette/tier_3/`) — sa validation n'est pas tracée |
 | **Nécromancien novice** | à nommer | Neuf | à fixer | à fixer | Invoque le Squelette (B27) | #11 invocation | ❌ |
 | **Chevalier déchu** | à nommer | Neuf | à fixer | à fixer | Attaque, puis Armure, puis frappe perce-armure | #10 se renforcer, #14 perce-armure | ❌ |
@@ -123,8 +123,8 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 
 ## 8. Ce que ce dictionnaire ne sait pas encore
 
-- **Le critique, l'XP et l'or des sept ennemis neufs du tier 1** : B53 fixe leurs PV, leurs dégâts et leur effet, pas le reste. À fixer avant la spec de la vague 4.
-- **Les signatures de famille** : B2 en nomme six (Rat, Slime, Araignée, Gobelin, Squelette, Orc). Le Corbeau, le Kobold et tous les ennemis neufs des tiers 2 à 5 n'en ont pas. **Leur dossier, lui, est tranché** (décision du propriétaire du 25/11) : la famille d'un sprite est le nom de la créature, `art_src/sprites/corbeau/tier_1/`, car une famille n'est que l'évolution d'une même créature d'un tier à l'autre — et la plupart n'auront qu'un tier.
+- **L'XP et l'or du Rat** : la règle de B130 les tire de son prix final, que la spec de la vague 4 chiffre avec sa demi-place (B54). Le critique, l'XP et l'or des six autres ennemis neufs du tier 1 sont fixés (B129, B130) ; la même règle donnera ceux des tiers 2 à 5.
+- **Les signatures de famille** : B2 en nomme six (Rat, Slime, Araignée, Gobelin, Squelette, Orc), B131 deux de plus (Corbeau, le vol de vie ; Kobold, l'esquive) et la règle : la signature d'une famille est son mécanisme du tier 1. Les ennemis neufs des tiers 2 à 5 n'en ont pas encore. **Leur dossier, lui, est tranché** (décision du propriétaire du 25/11) : la famille d'un sprite est le nom de la créature, `art_src/sprites/corbeau/tier_1/`, car une famille n'est que l'évolution d'une même créature d'un tier à l'autre — et la plupart n'auront qu'un tier.
 - **Les identifiants** : le nom du dossier de chaque ennemi neuf, fixé par la spec de sa vague.
 - **Toutes les valeurs des tiers 2 à 5**, et la place de la Faiblesse dans le cycle du Squelette.
 - **L'ennemi du tier 2 qui porte le choix d'intention** (B70), et **le premier ennemi qui contre-attaque en dégâts** par la riposte (B71).

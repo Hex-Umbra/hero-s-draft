@@ -1,6 +1,8 @@
 # Brief — Kobold éclaireur (kobold, tier 1)
 
-**État :** **livré sur la grille fine ×1, design et taille validés par le propriétaire le 27/11/2026** (étape 7, dans l'arc, sur la forêt, le donjon et le cimetière). Voir « Sur la grille fine » à la fin du brief. La version 128 × 192 de l'ancienne chaîne est aux archives, `archives/sprites/kobold/tier_1/2026-11-27_grille_128x192/`. Reste, si le propriétaire le veut : les calques (étape 8) et la retouche à la main (étape 9).
+**État :** **livré sur les index des tailles, à `H6`, taille validée par le propriétaire le 30/11/2026** (étape 7, dans l'arc, à côté des deux rats, sur la forêt, le donjon et le cimetière : le jeu D de la planche des voisins du Rat). Remis sur la grille depuis sa figure retenue, sans régénérer : le design est celui du 27/11/2026. La version d'avant, à 306 de haut sur un canevas de 257 × 322 pixels, est aux archives, `archives/sprites/kobold/tier_1/2026-11-30_avant_index_tailles/`. Reste, si le propriétaire le veut : les calques (étape 8) et la retouche à la main (étape 9). Voir « Sur les index des tailles » à la fin du brief.
+
+**État précédent, jusqu'au 30/11/2026 :** **livré sur la grille fine ×1, design et taille validés par le propriétaire le 27/11/2026** (étape 7, dans l'arc, sur la forêt, le donjon et le cimetière). Voir « Sur la grille fine » à la fin du brief. La version 128 × 192 de l'ancienne chaîne est aux archives, `archives/sprites/kobold/tier_1/2026-11-27_grille_128x192/`. Reste, si le propriétaire le veut : les calques (étape 8) et la retouche à la main (étape 9).
 
 ## 1. Identité
 
@@ -148,3 +150,12 @@ Le propriétaire adopte la grille fine ×1 pour tout le bestiaire (27/11/2026, [
 - **Le contrôle (étape 7) :** dans l'arc, avec le Slime, le Gobelin et le Kobold aux places 0, 1 et 2 et le paladin détouré, sur les trois décors de combat. Validé tel quel par le propriétaire le 27/11/2026.
 - **Aux archives** (`archives/sprites/kobold/tier_1/2026-11-27_grille_128x192/`) : le sprite 128 × 192 à 12 couleurs, son aperçu, sa recette de calques (avec la hampe redessinée sur 4 cases), ses retouches, et les figures agrandies à 120 %.
 - **À suivre :** à 306 pixels, au centre de l'arc, sa barre de PV passerait 7 pixels sous la barre du haut (B93). Le propriétaire le garde à cette taille : sa place dans l'arc se règle avec la règle de placement du plateau (étude, Q9).
+
+## Sur les index des tailles (30/11/2026)
+
+Le 30/11/2026, à l'ouverture des sprites de la vague 4, le propriétaire repasse tous les ennemis à « non livré » : ils sont antérieurs aux index des tailles. Le Rat, livré le même jour à `H1` (120 pixels), a fixé l'échelle du tier 1 : le propriétaire l'a gardé à `H1` et a jugé ses voisins trop grands. **Le Kobold est remis sur la grille à `H6`**, depuis la même figure et le même masque, sans régénérer :
+
+`python creature_grille.py ../sprites/kobold/tier_1/kobold_figure.png ../sprites/kobold/tier_1/kobold_masque.png ../sprites/kobold/tier_1/kobold.aseprite --taille-h 6`
+
+- **Le sprite :** la créature fait 219 × 270 (largeur × hauteur), sur un canevas de 227 × 286 ; la hauteur a décidé, 24 couleurs, `--couleurs` et `--pieds` par défaut.
+- **Le choix de la taille :** trois jeux comparés dans l'arc, à côté des deux rats et du Paladin (`.work/voisins_tailles_planche.png`, puis `.work/voisins_tailles_planche_D.png`) : A, les tailles d'avant ; B, Slime `H1`, Gobelin `H5`, Kobold `H6` ; C, Slime `L1`, Gobelin `H4`, Kobold `H5`. L'agent penchait pour C ; **le propriétaire veut le Kobold plus grand que le Gobelin, et le Gobelin plus petit encore** : le jeu D, Slime `L1`, Gobelin `H3`, Kobold `H6`, validé le 30/11/2026. L'échelle du tier 1 se lit ainsi : les rats, le Slime, le Gobelin, puis le Kobold.
