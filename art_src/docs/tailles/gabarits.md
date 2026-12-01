@@ -41,6 +41,7 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Rat (`rat/tier_1/`), livré le 30/11/2026 sur les index | H1 | L1 | 120 × 89, dans une boîte `H1 × L2` | — |
 | Kobold (`kobold/tier_1/`), remis le 30/11/2026 | H6 | L4 | 270 × 219 | — |
 | Rat alpha (`rat/tier_2/`), livré le 01/12/2026 sur les index | H3 | L2 | 180 × 154, dans une boîte `H3 × L4` | — |
+| Zombie enragé (`zombie/tier_2/`), livré le 01/12/2026 sur les index | H6 | L3 | 270 × 180 | `humanoide_moyen` |
 | Paladin (`heros/paladin/`) | H8 | L5 | 330 × 230 | `heros` |
 | Mage (`heros/mage/`) | H8 | L5 | 330 × 221 | `heros` |
 | Berserker (`heros/berserker/`) | H8 | L5 | 330 × 225 | `heros` |
