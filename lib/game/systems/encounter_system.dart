@@ -24,6 +24,10 @@ class EncounterSystem {
   static const int _tierUnlockBracketSize = 5;
   static const int maxTierAuthored = 3;
 
+  /// Ce que paie un ennemi qui porte un effet, une fois : un prix fixe, qui ne
+  /// suit pas l'acte (B58).
+  static const double effectPrice = 6.0;
+
   /// Which 2-act difficulty bracket this act falls in (0 for acts 1-2, 1 for acts 3-4, ...).
   static int getActBracket(int act) => ((act - 1) / _actBracketSize).floor();
 
@@ -239,8 +243,9 @@ class EncounterSystem {
     final double rating = (data.tier * 15.0) +
         (hpScale / 4.0) +
         (damageScale * 2.0) * (1.0 + data.critChance / 100.0);
-    // Une demi-place paie la moitié de tout son prix, tier compris (A3).
-    return rating * data.place;
+    // L'effet se paie une fois, à prix fixe, puis une demi-place paie la
+    // moitié de tout, effet compris (A3, B58).
+    return (rating + (data.carriesEffect ? effectPrice : 0.0)) * data.place;
   }
 
   static List<EnemyData> generateEnemiesForLevel(

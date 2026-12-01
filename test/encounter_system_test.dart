@@ -5,7 +5,9 @@ import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
+import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
@@ -652,6 +654,100 @@ void main() {
       expect(price(shipped('gobelin')), closeTo(33.0, 0.01));
       expect(price(shipped('squelette')), closeTo(53.1, 0.01));
       expect(price(shipped('orc')), closeTo(75.9, 0.01));
+    });
+
+    EnemyIntent stealIntent() => EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'damage', value: 5),
+            EnemyEffectTarget.hero,
+          ),
+          EnemyEffect(
+            CardEffect(type: 'steal_gold', value: 5),
+            EnemyEffectTarget.hero,
+          ),
+        ]);
+
+    EnemyIntent poisonIntent() => EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'damage', value: 1),
+            EnemyEffectTarget.hero,
+          ),
+          EnemyEffect(
+            CardEffect(
+              type: 'apply_status',
+              value: 1,
+              statusId: 'poison',
+              duration: 3,
+            ),
+            EnemyEffectTarget.hero,
+          ),
+        ]);
+
+    EnemyData withIntents(
+      List<EnemyIntent> intents, {
+      String id = 'goblin',
+      double place = 1.0,
+    }) =>
+        EnemyData(
+          id: id,
+          maxHp: 28,
+          baseDamage: 5,
+          spritePath: '',
+          critChance: 10,
+          place: place,
+          intents: intents,
+        );
+
+    test('un ennemi qui porte un effet paie 6, une fois', () {
+      expect(
+        price(withIntents([attackIntent(5), stealIntent()])),
+        closeTo(39.0, 0.01),
+      );
+      expect(
+        price(withIntents([attackIntent(5), stealIntent(), poisonIntent()])),
+        closeTo(39.0, 0.01),
+      );
+    });
+
+    test('la Puissance et l Armure ne paient rien', () {
+      final plain = withIntents([attackIntent(5)], id: 'orc');
+      final buffed = withIntents(
+        [attackIntent(5), guardIntent(5), mightIntent(1)],
+        id: 'orc',
+      );
+      expect(buffed.carriesEffect, isFalse);
+      expect(price(buffed), closeTo(price(plain), 0.001));
+    });
+
+    test('le prix d un effet ne suit pas l acte, la place le divise', () {
+      double gap(double place) {
+        double at(List<EnemyIntent> intents) =>
+            EncounterSystem.calculateCombatRating(
+              data: withIntents(intents, place: place),
+              enemyLevel: 1,
+              act: 7,
+              isBoss: false,
+              isElite: true,
+            );
+        return at([attackIntent(5), stealIntent()]) - at([attackIntent(5)]);
+      }
+
+      expect(gap(1.0), closeTo(6.0, 0.001));
+      expect(gap(0.5), closeTo(3.0, 0.001));
+    });
+
+    test('carriesEffect : une ligne priced ; aucun des quatre ennemis livres en partie 1', () async {
+      expect(withIntents([attackIntent(1), poisonIntent()]).carriesEffect, isTrue);
+      expect(withIntents([attackIntent(5)]).carriesEffect, isFalse);
+
+      final registry = await loadGameDataRegistry(rootBundle);
+      for (final id in ['slime', 'gobelin', 'squelette', 'orc']) {
+        expect(
+          registry.enemies.firstWhere((enemy) => enemy.id == id).carriesEffect,
+          isFalse,
+          reason: id,
+        );
+      }
     });
 
     test('a l acte 1, un Rat tire ne laisse tirer qu un Rat', () {

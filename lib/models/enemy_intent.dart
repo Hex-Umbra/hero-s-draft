@@ -93,7 +93,8 @@ class CastableEffect {
   final Set<String>? statusIds;
   final CastableRole role;
 
-  /// La valeur du complément se montre dans sa pastille.
+  /// Sa présence ajoute le prix d'un effet à la cote de l'ennemi (une fois par
+  /// ennemi) ; la valeur de la pastille suit le rôle, non ce drapeau.
   final bool priced;
 
   /// `true` : la durée est exigée ; `false` : elle est refusée (une charge se

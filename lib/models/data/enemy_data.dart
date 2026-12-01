@@ -53,6 +53,13 @@ class EnemyData implements AudioSource {
     this.sfx,
   });
 
+  /// Vrai si un effet d'une de ses intentions a une ligne `priced` : il paie
+  /// alors le prix d'un effet, une fois (spec P-05 vague 4, §4.5). La seule
+  /// déclaration de la règle.
+  bool get carriesEffect => intents.any(
+        (intent) => intent.effects.any((effect) => effect.line?.priced ?? false),
+      );
+
   String getName(String locale) => locale == 'fr' ? nameFr : nameEn;
 
   /// Refuse un ennemi sans intention (A10) ; une faute d'intention remonte
