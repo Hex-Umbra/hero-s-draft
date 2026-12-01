@@ -1,0 +1,509 @@
+<title>Tier 1, huit questions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : celle des pages de questions des 29 et 30/11 — une colonne de lecture, une section par question,
+   les options lettrées, la recommandation en encadré ambre, la synthèse en fin de page. Les séquences des questions
+   de règle gardent les couleurs du jeu (pastilles, statuts, barres), dans les deux thèmes. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px; overflow-wrap: break-word;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.45rem; font-weight: 700; }
+h4 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.84em; overflow-wrap: anywhere; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.answer { font-weight: 600; border-left: 3px solid var(--accent); padding-left: 12px; }
+.toc { list-style: none; margin: 0; padding: 18px 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); border-bottom: 1px solid var(--line); }
+.toc a { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 8px; align-items: baseline; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; border-radius: 6px; }
+.toc a:hover, .toc a:focus-visible { border-color: var(--accent); outline: none; }
+.toc .id { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+.toc .rec { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+section.q { padding-block: 40px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.qnum .kind { color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.9rem; margin-left: 8px; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; font-family: var(--font-body); }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.optblock { display: grid; gap: 10px; }
+.optblock > h4 .letter { margin-right: 6px; }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure.wide { flex-basis: 100%; }
+figure.zoom { flex: 1 1 240px; max-width: 520px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+
+/* Les séquences : des vignettes, les couleurs du jeu à l'intérieur. */
+.seq { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.step { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; align-content: start; }
+.step .sh { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--muted); }
+.step p { font-size: 0.92rem; line-height: 1.4; }
+.step.key { border-color: var(--accent); }
+@media (min-width: 900px) {
+  .seq.flow .step:not(:last-child)::after { content: "→"; position: absolute; right: -12px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 0.95rem; background: var(--bg); line-height: 1; padding: 1px 0; }
+}
+.g { background: #1e1e2c; color: #ffffff; border-radius: 8px; padding: 8px 10px; display: grid; gap: 5px; font-size: 0.86rem; line-height: 1.35;
+  font-family: "Segoe UI", var(--font-body); border: 1px solid #3a3a52; }
+.g .name { color: #ffd740; font-weight: 700; letter-spacing: 0.02em; font-size: 0.8rem; text-transform: uppercase; }
+.g .hint { color: #c9c9d6; }
+.card { background: #4a1c1c; border-color: #c9b070; }
+.card .name { color: #fff; }
+.card .rune { color: #40c4ff; }
+.hp { position: relative; height: 18px; border-radius: 6px; background: #000000c8; overflow: hidden; }
+.hp i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #8b0000, #e74c3c, #ff7675); }
+.hp.hero i { background: linear-gradient(90deg, #1e824c, #27ae60, #58d68d); }
+.hp em { position: relative; display: block; text-align: center; font-style: normal; font-weight: 700; font-size: 0.78rem; line-height: 18px; color: #fff; text-shadow: 1px 1px 2px #000; }
+.sts { display: flex; flex-wrap: wrap; gap: 4px; }
+.st { display: inline-flex; gap: 4px; align-items: center; border-radius: 6px; padding: 1px 7px; font-weight: 700; font-size: 0.82rem; background: #0c0a10; border: 1px solid #3a3a52; }
+.st.bad { color: #ff5252; border-color: #ff525266; }
+.st.good { color: #69f0ae; border-color: #69f0ae66; }
+.st.ice { color: #40c4ff; border-color: #40c4ff66; }
+.st.off { color: #8e8e9c; text-decoration: line-through; border-style: dashed; }
+.fl { font-weight: 800; font-size: 1.05rem; text-shadow: 2px 2px 3px #000; }
+.fl.green { color: #69f0ae; }
+.fl.red { color: #f87171; }
+.fl.none { color: #8e8e9c; font-weight: 600; font-size: 0.9rem; text-shadow: none; }
+.tick { font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num, th.num { text-align: right; }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 4 · le tier 1 · 0.6.4</p>
+  <h1>Le tier 1 : huit questions à trancher</h1>
+  <div class="prose">
+    <p>La spec du tier 1 (<code>docs/superpowers/specs/2026-12-01-p05-bestiaire-tier-1-design.md</code>) est prête. Elle laisse ouvertes huit questions que le joueur verra (§1.3). Chacune est déjà appliquée à titre provisoire selon sa recommandation, et marquée « (provisoire) » là où elle s'applique : retenir la recommandation ne change rien à la spec.</p>
+    <p>Les nombres sont ceux de B53 : le Kobold éclaireur a 14 PV et esquive 20 % des coups ; le Slime de givre pose 2 Gel par coup et riposte une fois sur deux ; l'Araignée venimeuse pose 1 Poison par morsure ; le Corbeau charognard se soigne de 50 % des PV qu'il vous fait perdre. Cinq questions sont des règles, montrées par de petites séquences ; trois se voient à l'écran, montrées en 1080p, un cas réaliste et un pire cas par option.</p>
+    <p class="answer">Pour répondre : « tout recommandé », ou question par question (par exemple « P2 b, P3 b »).</p>
+  </div>
+</header>
+
+<ul class="toc" aria-label="Les huit questions">
+  <li><a href="#p1"><span class="id">P1</span><span>Ce qu'un coup esquivé ne pose pas</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p2"><span class="id">P2</span><span>La durée du Poison de l'Araignée</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p3"><span class="id">P3</span><span>Le vol de vie à l'écran et son arrondi</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p4"><span class="id">P4</span><span>Un nom propre pour la morsure</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p5"><span class="id">P5</span><span>La place des traits dans la fiche</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p6"><span class="id">P6</span><span>La Marque du Mage après une esquive</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p7"><span class="id">P7</span><span>Un porteur gelé garde-t-il ses traits ?</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p8"><span class="id">P8</span><span>Ricochant quand le coup est esquivé</span><span class="rec">recommandée : a</span></a></li>
+</ul>
+
+<!-- P1 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p1">
+  <div class="qhead">
+    <p class="qnum">P1<span class="kind">Règle · B4</span></p>
+    <h3>Ce qu'un coup esquivé ne pose pas, pour une carte du héros</h3>
+    <p class="ask">Quand le Kobold esquive le coup d'une carte, qu'est-ce que la carte pose encore sur lui ?</p>
+    <p class="context">B4 dit qu'un coup esquivé ne pose ni charge ni statut. Mais une carte se résout dans l'ordre, les effets de ses runes d'abord : la rune <i>Congelant</i> pose son Gel <b>avant</b> le coup, le Poison du texte « Inflige 6. Applique 2 Poison. » vient <b>après</b>. Il faut dire ce qui tombe avec le coup esquivé.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Ce qui le suit</b><span class="pill">recommandée</span> : dans la même résolution de la carte, un statut ou une charge que la carte poserait <i>ensuite</i> sur l'esquiveur ne se pose pas si tous les coups de l'effet de dégâts qui le précède sur lui ont été esquivés ; ce qui le précède, les runes comprises, se pose.</span></li>
+    <li><span class="letter">b</span><span><b>Toute la carte</b> : rien de ce que la résolution poserait sur l'esquiveur, avant ou après le coup. Cela demande de tirer les esquives avant les effets, ou de différer les poses, ce qui retire au coup l'effet d'un Vulnérable ou d'une Foudre posés juste avant lui.</span></li>
+    <li><span class="letter">c</span><span><b>Le seul coup</b> : un coup esquivé ne note pas sa Foudre ; les statuts et les charges de la carte se posent.</span></li>
+  </ul>
+
+  <div class="optblock">
+    <h4>La carte de l'exemple, dans les trois options</h4>
+    <div class="seq">
+      <div class="step"><p class="sh">La carte jouée</p>
+        <div class="g card"><span class="name">Attaque · rune Congelant</span><span class="rune">❄️ Applique 1 Gel</span><span>Inflige 6. Applique 2 Poison.</span></div>
+        <p>Sur le Kobold éclaireur, 14 PV. L'ordre : le Gel de la rune, puis le coup, puis le Poison.</p></div>
+      <div class="step"><p class="sh">Si le coup porte</p>
+        <div class="g"><span class="name">Kobold éclaireur</span><div class="hp"><i style="width:57%"></i><em>8/14</em></div><div class="sts"><span class="st good">💨 20 %</span><span class="st bad">🧪 2</span><span class="st bad">❄️ 1/3</span></div></div>
+        <p>Le même dans les trois options : Gel 1, 6 dégâts, Poison 2.</p></div>
+    </div>
+  </div>
+
+  <div class="optblock">
+    <h4><span class="letter">a</span>Ce qui le suit <span class="pill">recommandée</span></h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">Le Gel de la rune</p><div class="g"><span class="st ice">❄️ +1 Gel</span></div><p>Posé : il vient avant le coup.</p></div>
+      <div class="step key"><p class="sh">Le jet du coup</p><div class="g"><span class="fl green">Esquive !</span><span class="hint">20 % par coup</span></div><p>Le coup n'inflige rien.</p></div>
+      <div class="step"><p class="sh">Le Poison du texte</p><div class="g"><span class="st off">🧪 2 Poison</span></div><p>Non posé : il suit un coup entièrement esquivé.</p></div>
+      <div class="step"><p class="sh">Le Kobold après</p><div class="g"><div class="hp"><i style="width:100%"></i><em>14/14</em></div><div class="sts"><span class="st good">💨 20 %</span><span class="st bad">❄️ 1/3</span></div></div></div>
+    </div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">b</span>Toute la carte</h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">Le Gel de la rune</p><div class="g"><span class="st off">❄️ +1 Gel</span></div><p>Non posé : rien ne se pose sur l'esquiveur, même avant le coup.</p></div>
+      <div class="step key"><p class="sh">Le jet du coup</p><div class="g"><span class="fl green">Esquive !</span><span class="hint">tiré avant les effets</span></div><p>Le coup n'inflige rien.</p></div>
+      <div class="step"><p class="sh">Le Poison du texte</p><div class="g"><span class="st off">🧪 2 Poison</span></div><p>Non posé.</p></div>
+      <div class="step"><p class="sh">Le Kobold après</p><div class="g"><div class="hp"><i style="width:100%"></i><em>14/14</em></div><div class="sts"><span class="st good">💨 20 %</span></div></div></div>
+    </div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">c</span>Le seul coup</h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">Le Gel de la rune</p><div class="g"><span class="st ice">❄️ +1 Gel</span></div><p>Posé.</p></div>
+      <div class="step key"><p class="sh">Le jet du coup</p><div class="g"><span class="fl green">Esquive !</span><span class="hint">20 % par coup</span></div><p>Le coup n'inflige rien et ne note pas sa Foudre.</p></div>
+      <div class="step"><p class="sh">Le Poison du texte</p><div class="g"><span class="st bad">🧪 +2 Poison</span></div><p>Posé, bien que le coup ait été esquivé.</p></div>
+      <div class="step"><p class="sh">Le Kobold après</p><div class="g"><div class="hp"><i style="width:100%"></i><em>14/14</em></div><div class="sts"><span class="st good">💨 20 %</span><span class="st bad">🧪 2</span><span class="st bad">❄️ 1/3</span></div></div></div>
+    </div>
+  </div>
+  <p class="assume"><b>À savoir.</b> La fiche du Kobold écrit déjà la règle de (a), à titre provisoire : « Esquive 20 % des coups du héros : un coup esquivé n'inflige rien, et ne pose rien de ce que la carte pose ensuite sur lui. » Le Poison et le Feu déjà posés ne s'esquivent pas, dans les trois options (B4).</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>L'ordre de résolution reste celui que le joueur connaît, la règle s'écrit en une phrase, et elle couvre le cas courant, « Inflige 6. Applique 2 Poison. ». (b) reprend l'ordre du chemin des cartes ; (c) laisse le Poison d'une carte esquivée se poser, contre la lettre de B4.</p></div>
+</section>
+
+<!-- P2 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p2">
+  <div class="qhead">
+    <p class="qnum">P2<span class="kind">Règle · B53</span></p>
+    <h3>La durée du Poison de l'Araignée</h3>
+    <p class="ask">Combien de tours dure le Poison que pose une morsure ?</p>
+    <p class="context">B53 dit « Poison 1 par morsure », sans durée. La carte <i>Coup Empoisonné</i> pose 1 Poison pour 2 tours ; la proposition du 28/07 posait 2 Poison pour 3 tours. Les morsures s'additionnent : la valeur se cumule, la durée la plus longue reste.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>3 tours</b><span class="pill">recommandée</span></span></li>
+    <li><span class="letter">b</span><span><b>2 tours</b></span></li>
+    <li><span class="letter">c</span><span><b>1 tour</b></span></li>
+  </ul>
+  <p class="assume"><b>Le scénario.</b> L'Araignée vous mord à chacun de ses tours, trois fois, et meurt pendant votre tour 4. Le Poison frappe au début de votre tour, puis perd un tour de durée (la règle d'aujourd'hui). Sans Armure ; les 2 dégâts de chaque morsure ne sont pas comptés. Les valeurs sont calculées sur ces règles, elles ne sont pas écrites dans la spec.</p>
+  <div class="optblock">
+    <h4><span class="letter">a</span>3 tours <span class="pill">recommandée</span></h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">1re morsure</p><div class="g"><span class="st bad">🧪 1 · 3 tours</span></div></div>
+      <div class="step"><p class="sh">Votre tour 2</p><div class="g"><span class="fl red tick">−1</span><span class="hint">puis 🧪 2 · 3 tours</span></div></div>
+      <div class="step"><p class="sh">Votre tour 3</p><div class="g"><span class="fl red tick">−2</span><span class="hint">puis 🧪 3 · 3 tours</span></div></div>
+      <div class="step"><p class="sh">Votre tour 4</p><div class="g"><span class="fl red tick">−3</span><span class="hint">l'Araignée meurt</span></div></div>
+      <div class="step"><p class="sh">Tours 5 et 6</p><div class="g"><span class="fl red tick">−3, −3</span><span class="hint">le Poison lui survit deux tours</span></div></div>
+      <div class="step key"><p class="sh">Total du Poison</p><div class="g"><span class="fl red tick">12</span></div></div>
+    </div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">b</span>2 tours</h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">1re morsure</p><div class="g"><span class="st bad">🧪 1 · 2 tours</span></div></div>
+      <div class="step"><p class="sh">Votre tour 2</p><div class="g"><span class="fl red tick">−1</span><span class="hint">puis 🧪 2 · 2 tours</span></div></div>
+      <div class="step"><p class="sh">Votre tour 3</p><div class="g"><span class="fl red tick">−2</span><span class="hint">puis 🧪 3 · 2 tours</span></div></div>
+      <div class="step"><p class="sh">Votre tour 4</p><div class="g"><span class="fl red tick">−3</span><span class="hint">l'Araignée meurt</span></div></div>
+      <div class="step"><p class="sh">Tour 5</p><div class="g"><span class="fl red tick">−3</span><span class="hint">le Poison lui survit un tour</span></div></div>
+      <div class="step key"><p class="sh">Total du Poison</p><div class="g"><span class="fl red tick">9</span></div></div>
+    </div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">c</span>1 tour</h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">1re morsure</p><div class="g"><span class="st bad">🧪 1 · 1 tour</span></div></div>
+      <div class="step"><p class="sh">Votre tour 2</p><div class="g"><span class="fl red tick">−1</span><span class="hint">le Poison s'éteint ; la morsure suivante repose 1</span></div></div>
+      <div class="step"><p class="sh">Votre tour 3</p><div class="g"><span class="fl red tick">−1</span></div></div>
+      <div class="step"><p class="sh">Votre tour 4</p><div class="g"><span class="fl red tick">−1</span><span class="hint">l'Araignée meurt</span></div></div>
+      <div class="step"><p class="sh">Après</p><div class="g"><span class="fl none">rien</span></div></div>
+      <div class="step key"><p class="sh">Total du Poison</p><div class="g"><span class="fl red tick">3</span></div></div>
+    </div>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>La menace différée du concept, la dose de B53 gardée. Dans le scénario, avec 1 tour, le Poison ne s'accumule pas ; avec 3, il continue deux tours après la mort de l'Araignée.</p></div>
+</section>
+
+<!-- P3 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p3">
+  <div class="qhead">
+    <p class="qnum">P3<span class="kind">À l'écran · B53</span></p>
+    <h3>Le vol de vie à l'écran et son arrondi</h3>
+    <p class="ask">Quand le Corbeau se soigne, comment le voit-on, et comment s'arrondit la moitié des PV ?</p>
+    <p class="context">Le Corbeau charognard se soigne de 50 % des PV qu'il vous fait perdre : ce que votre Armure absorbe ne compte pas. Aujourd'hui, un ennemi qui se soigne le montre par sa barre qui remonte et le son du soin, sans texte. Ses pastilles le disent d'avance : « ⚡ 4 · ♥ 50 % ».</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La demie vers le haut</b>, comme la rune <i>Vampirique</i>, <b>et le soin se lit comme tout soin d'ennemi aujourd'hui</b><span class="pill">recommandée</span> : la barre remonte, le son du soin, sans texte.</span></li>
+    <li><span class="letter">b</span><span><b>La même règle, et un « +N » vert flotte sur le Corbeau.</b></span></li>
+    <li><span class="letter">c</span><span><b>L'arrondi vers le bas.</b></span></li>
+  </ul>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p3_ecran.png" alt="L'écran de combat en 1080p : deux rats et le Corbeau charognard sur l'arc, le Paladin en bas ; le Corbeau à 12 sur 16 après sa morsure, le héros à 48 sur 70." width="1920" height="1080" loading="lazy"></div><figcaption><b>L'écran entier, option a, cas réaliste</b> : le Corbeau, à 10/16, vient de vous mordre pour 4 ; vous perdez 4 PV (−4 sur le Paladin), il remonte à 12/16.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_a_reel.png" alt="Option a, cas réaliste : le Corbeau à 12 sur 16, aucun texte sur lui ; moins 4 sur le héros." width="760" height="680" loading="lazy"></div><figcaption><b>a, réaliste</b> : 4 PV perdus, +2 ; seule la barre le dit. <b>c</b> donne ici le même écran (2 tout rond).</figcaption></figure>
+    <figure><div class="frame"><img src="p3_b_reel.png" alt="Option b, cas réaliste : plus 2 vert au-dessus des pastilles du Corbeau." width="760" height="680" loading="lazy"></div><figcaption><b>b, réaliste</b> : la même barre, et « +2 » flotte au haut de sa pile.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_a_pire.png" alt="Option a, pire cas : votre Armure absorbe 1, moins 3 PV ; le Corbeau à 12 sur 16." width="760" height="680" loading="lazy"></div><figcaption><b>a, pire</b> : 1 point absorbé par l'Armure (« 🛡️ −1 »), 3 PV perdus : 1,5 arrondi à 2, 12/16.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_b_pire.png" alt="Option b, pire cas : moins 3 PV, plus 2 vert sur le Corbeau." width="760" height="680" loading="lazy"></div><figcaption><b>b, pire</b> : le même coup, « +2 » sur le Corbeau.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_c_pire.png" alt="Option c, pire cas : moins 3 PV, le Corbeau à 11 sur 16." width="760" height="680" loading="lazy"></div><figcaption><b>c, pire</b> : 1,5 arrondi à 1, 11/16.</figcaption></figure>
+  </div>
+  <div class="grid">
+    <figure class="zoom"><div class="frame"><img src="p3_avant_zoom.png" alt="Zoom : la barre du Corbeau avant la morsure, 10 sur 16." width="520" height="400" loading="lazy"></div><figcaption><b>Zoom ×2, avant</b> : 10/16.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p3_a_reel_zoom.png" alt="Zoom : la barre du Corbeau à 12 sur 16, sans texte." width="520" height="400" loading="lazy"></div><figcaption><b>a, après</b> : 12/16.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p3_b_reel_zoom.png" alt="Zoom : plus 2 vert au-dessus des pastilles, la barre à 12 sur 16." width="520" height="400" loading="lazy"></div><figcaption><b>b, après</b> : « +2 », 12/16.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p3_c_pire_zoom.png" alt="Zoom : la barre du Corbeau à 11 sur 16." width="520" height="400" loading="lazy"></div><figcaption><b>c, pire, après</b> : 11/16.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Mesures supposées.</b> La spec ne fixe ni la place ni la couleur du « +N » de (b) : il est ici au haut de la pile du Corbeau, là où naît le « +N » d'Armure d'un ennemi, dans le vert des bonus (#69F0AE). Le son du soin ne se montre pas sur une image ; la remontée de la barre non plus, d'où les zooms avant et après.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Aucune lecture neuve : la pastille ♥ 50 % annonce le soin, la barre le montre. 4 dégâts portés font 2, un critique de 6 en fait 3.</p></div>
+</section>
+
+<!-- P4 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p4">
+  <div class="qhead">
+    <p class="qnum">P4<span class="kind">À l'écran · B46</span></p>
+    <h3>Un nom propre pour la morsure de l'Araignée</h3>
+    <p class="ask">L'infobulle de l'Araignée dit-elle « Attaque Rapide : 2 » ou « Morsure : 2 » ?</p>
+    <p class="context">Le catalogue des ennemis écrit « Morsure 2 ». Aujourd'hui, une intention porte le nom de son coup selon sa force : à 2 dégâts, « Attaque Rapide », comme le Rat (3) ou le Kobold (4). La phrase sous le libellé dit déjà la morsure empoisonnée.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Aucun en 0.6.4</b><span class="pill">recommandée</span> : l'infobulle dit « Attaque Rapide : 2 » et sa phrase la morsure empoisonnée.</span></li>
+    <li><span class="letter">b</span><span><b>Une clé bilingue facultative de nom sur l'intention</b> (spec de la vague 3, §7), « Morsure » / « Bite ».</span></li>
+  </ul>
+  <div class="grid">
+    <figure><div class="frame"><img src="p4_a_reel.png" alt="Option a, cas réaliste : l'infobulle au-dessus des pastilles de l'Araignée, Attaque Rapide : 2, puis sa phrase." width="800" height="431" loading="lazy"></div><figcaption><b>a, réaliste</b> : un Kobold et l'Araignée ; la souris sur ses pastilles.</figcaption></figure>
+    <figure><div class="frame"><img src="p4_b_reel.png" alt="Option b, cas réaliste : l'infobulle dit Morsure : 2." width="800" height="431" loading="lazy"></div><figcaption><b>b, réaliste</b> : « Morsure : 2 », la même phrase.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p4_a_reel_zoom.png" alt="Zoom de l'infobulle de l'option a." width="600" height="276" loading="lazy"></div><figcaption><b>Zoom ×2, a.</b></figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p4_b_reel_zoom.png" alt="Zoom de l'infobulle de l'option b." width="600" height="276" loading="lazy"></div><figcaption><b>Zoom ×2, b.</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p4_a_pire.png" alt="Option a, pire cas : six ennemis, deux rats, le Kobold, l'Araignée, le Slime d'orage et le Corbeau, tous en éclair orange ; l'infobulle de l'Araignée dit Attaque Rapide : 2." width="1920" height="780" loading="lazy"></div><figcaption><b>a, pire</b> : le plateau plein, six ennemis ; les six coups sont des « Attaque Rapide » de 2 à 4. Seules la seconde pastille et la phrase distinguent l'Araignée.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p4_b_pire.png" alt="Option b, pire cas : le même plateau, l'infobulle de l'Araignée dit Morsure : 2." width="1920" height="780" loading="lazy"></div><figcaption><b>b, pire</b> : le même plateau ; l'Araignée seule a un nom propre.</figcaption></figure>
+  </div>
+  <p class="assume"><b>À savoir.</b> La phrase est celle de la spec (§6.2) : « À son tour, Araignée venimeuse attaquera le héros pour 2 dégâts et lui posera 1 Poison. » Les maquettes ne montrent que l'infobulle : la spec ne dit pas si la clé de (b) changerait aussi le nom écrit dans la fiche.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Un lecteur de plus pour un seul ennemi (B46) ; la clé reste prévue par le format.</p></div>
+</section>
+
+<!-- P5 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p5">
+  <div class="qhead">
+    <p class="qnum">P5<span class="kind">À l'écran · B136</span></p>
+    <h3>La place des traits dans la fiche de l'ennemi</h3>
+    <p class="ask">Où la fiche d'un ennemi écrit-elle son trait, l'esquive ou la riposte ?</p>
+    <p class="context">B136 veut « la phrase entière » du trait dans la fiche, sans dire où. Aujourd'hui, la fiche écrit l'intention, puis les bonus, puis les altérations. Sur le plateau, l'icône du trait est déjà toujours en tête des statuts (B136).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Une section « Traits », avant les bonus</b><span class="pill">recommandée</span>.</span></li>
+    <li><span class="letter">b</span><span><b>En tête de la section des bonus.</b></span></li>
+    <li><span class="letter">c</span><span><b>Sous l'intention.</b></span></li>
+  </ul>
+
+  <div class="optblock">
+    <h4><span class="letter">a</span>Une section « Traits », avant les bonus <span class="pill">recommandée</span></h4>
+    <div class="grid">
+      <figure><div class="frame"><img src="p5_a_reel.png" alt="Option a, cas réaliste : la fiche du Kobold éclaireur ouverte, le Kobold agrandi ; une section Traits après l'intention, Esquive 20 %." width="1920" height="1080" loading="lazy"></div><figcaption><b>a, réaliste</b> : le Kobold éclaireur, sa fiche ouverte.</figcaption></figure>
+      <figure><div class="frame"><img src="p5_a_pire.png" alt="Option a, pire cas : la fiche du Slime de givre gelé ; Traits, puis Bonus, puis Altérations." width="1920" height="1080" loading="lazy"></div><figcaption><b>a, pire</b> : le Slime de givre gelé, empoisonné, deux bonus.</figcaption></figure>
+      <figure class="zoom"><div class="frame"><img src="p5_a_reel_zoom.png" alt="Zoom de la fiche du Kobold, option a." width="660" height="568" loading="lazy"></div><figcaption><b>Zoom ×2, réaliste.</b></figcaption></figure>
+      <figure class="zoom"><div class="frame"><img src="p5_a_pire_zoom.png" alt="Zoom de la fiche du Slime de givre, option a : Intention, Traits, Bonus, Altérations." width="660" height="916" loading="lazy"></div><figcaption><b>Zoom ×2, pire.</b></figcaption></figure>
+    </div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">b</span>En tête de la section des bonus</h4>
+    <div class="grid">
+      <figure><div class="frame"><img src="p5_b_reel.png" alt="Option b, cas réaliste : la fiche du Kobold, Esquive 20 % sous le titre Bonus." width="1920" height="1080" loading="lazy"></div><figcaption><b>b, réaliste.</b></figcaption></figure>
+      <figure><div class="frame"><img src="p5_b_pire.png" alt="Option b, pire cas : la fiche du Slime de givre, la Riposte en tête des bonus, avant Puissance et Source de Vie." width="1920" height="1080" loading="lazy"></div><figcaption><b>b, pire</b> : la riposte, qui joue contre vous, rangée parmi ses bonus.</figcaption></figure>
+      <figure class="zoom"><div class="frame"><img src="p5_b_reel_zoom.png" alt="Zoom de la fiche du Kobold, option b." width="660" height="568" loading="lazy"></div><figcaption><b>Zoom ×2, réaliste.</b></figcaption></figure>
+      <figure class="zoom"><div class="frame"><img src="p5_b_pire_zoom.png" alt="Zoom de la fiche du Slime de givre, option b." width="660" height="874" loading="lazy"></div><figcaption><b>Zoom ×2, pire.</b></figcaption></figure>
+    </div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">c</span>Sous l'intention</h4>
+    <div class="grid">
+      <figure><div class="frame"><img src="p5_c_reel.png" alt="Option c, cas réaliste : la fiche du Kobold, Esquive 20 % juste sous la phrase de l'intention." width="1920" height="1080" loading="lazy"></div><figcaption><b>c, réaliste.</b></figcaption></figure>
+      <figure><div class="frame"><img src="p5_c_pire.png" alt="Option c, pire cas : la fiche du Slime de givre, la Riposte sous Gelé : ne fait rien ce tour." width="1920" height="1080" loading="lazy"></div><figcaption><b>c, pire</b> : la riposte collée à « Gelé : ne fait rien ce tour ».</figcaption></figure>
+      <figure class="zoom"><div class="frame"><img src="p5_c_reel_zoom.png" alt="Zoom de la fiche du Kobold, option c." width="660" height="526" loading="lazy"></div><figcaption><b>Zoom ×2, réaliste.</b></figcaption></figure>
+      <figure class="zoom"><div class="frame"><img src="p5_c_pire_zoom.png" alt="Zoom de la fiche du Slime de givre, option c." width="660" height="874" loading="lazy"></div><figcaption><b>Zoom ×2, pire.</b></figcaption></figure>
+    </div>
+  </div>
+  <p class="assume"><b>Mesures supposées.</b> La fiche est redessinée d'après son code (310 px de large, textes de 12 et 14, la section des traits dans le vert des bonus comme le dit la spec), à côté de l'ennemi agrandi sous le voile ; le zoom la redessine à ×2 plutôt que d'agrandir des pixels. Les deux bonus du pire cas, Puissance +2 et Source de Vie +2, sont posés pour la maquette : aucun ennemi du tier 1 ne se les donne. Les textes des traits sont ceux de la spec (§6.3) ; l'icône ↩️ de la riposte est celle qu'elle retient.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Un trait n'est pas un bonus : la riposte joue contre le héros, et B136 en fait une catégorie à part. Une section à son nom se lit d'un coup d'œil, et une fiche sans trait n'en montre pas (B34).</p></div>
+</section>
+
+<!-- P6 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p6">
+  <div class="qhead">
+    <p class="qnum">P6<span class="kind">Règle · B4</span></p>
+    <h3>La Marque du Mage sur un ennemi qui a esquivé tous les coups de la carte</h3>
+    <p class="ask">Si le Kobold esquive tous les coups d'une carte de dégâts, la Marque du Mage lui pose-t-elle quand même ses 2 Vulnérable ?</p>
+    <p class="context">Le passif du Mage : à chaque tour, la première carte de dégâts qui vise un seul ennemi sans le tuer lui pose 2 Vulnérable pendant 2 tours (+25 % de dégâts subis par point). Il agit après la carte, sans rien savoir de ses coups ; sur une cible morte, il ne pose rien et la carte suivante marque.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Elle ne se pose pas</b><span class="pill">recommandée</span>, et son compteur du tour n'est pas consommé, comme sur une cible morte : la carte de dégâts suivante marque.</span></li>
+    <li><span class="letter">b</span><span><b>Elle se pose</b>, la carte ayant été jouée.</span></li>
+  </ul>
+  <div class="optblock">
+    <h4><span class="letter">a</span>Elle ne se pose pas <span class="pill">recommandée</span></h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">1re carte</p><div class="g card"><span class="name">Attaque</span><span>Inflige 6.</span></div><p>Sur le Kobold, 14 PV.</p></div>
+      <div class="step key"><p class="sh">Le jet</p><div class="g"><span class="fl green">Esquive !</span></div></div>
+      <div class="step"><p class="sh">La Marque</p><div class="g"><span class="st off">🎯 2 Vulnérable</span></div><p>Rien ; son compteur du tour reste à prendre.</p></div>
+      <div class="step"><p class="sh">2e carte, qui touche</p><div class="g"><span class="fl red">−6</span><div class="hp"><i style="width:57%"></i><em>8/14</em></div></div></div>
+      <div class="step"><p class="sh">La Marque</p><div class="g"><span class="st bad">🎯 2 · 2 tours</span></div><p>Posée après la 2e carte : elle vaut pour les suivantes.</p></div>
+    </div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">b</span>Elle se pose</h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">1re carte</p><div class="g card"><span class="name">Attaque</span><span>Inflige 6.</span></div><p>Sur le Kobold, 14 PV.</p></div>
+      <div class="step key"><p class="sh">Le jet</p><div class="g"><span class="fl green">Esquive !</span></div></div>
+      <div class="step"><p class="sh">La Marque</p><div class="g"><span class="st bad">🎯 2 · 2 tours</span></div><p>Posée malgré l'esquive ; le compteur du tour est pris.</p></div>
+      <div class="step"><p class="sh">2e carte, qui touche</p><div class="g"><span class="fl red">−9</span><div class="hp"><i style="width:36%"></i><em>5/14</em></div></div><p>6 + 50 % : la 2e carte profite déjà de la Marque.</p></div>
+      <div class="step"><p class="sh">La Marque</p><div class="g"><span class="fl none">déjà posée ce tour</span></div></div>
+    </div>
+  </div>
+  <p class="assume"><b>À savoir.</b> La 2e carte a son propre jet de 20 % ; la séquence la montre qui touche. Le −9 de (b) est calculé (6 × 1,5) sur la règle du Vulnérable d'aujourd'hui, il n'est pas écrit dans la spec. La Marque est le seul passif qui lise la cible ; les autres passifs et les reliques d'une carte jouée partent comme aujourd'hui, dans les deux options.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>La lettre de B4 : un coup esquivé ne pose aucun statut. C'est aussi la ligne de P1 (a), et le passif garde sa règle d'aujourd'hui sur une cible morte.</p></div>
+</section>
+
+<!-- P7 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p7">
+  <div class="qhead">
+    <p class="qnum">P7<span class="kind">Règle · B71, ADR-117</span></p>
+    <h3>Un porteur gelé garde-t-il ses traits ?</h3>
+    <p class="ask">Un slime gelé riposte-t-il ? Un Kobold gelé esquive-t-il ?</p>
+    <p class="context">Un ennemi gelé « ne fait rien » (ADR-117) : il perd sa prochaine action, et ses pastilles sont grisées et barrées. La question est de savoir si le gel lui retire aussi ses traits, qui ne sont pas des actions.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Il les garde</b><span class="pill">recommandée</span> : un slime gelé riposte, un Kobold gelé esquive — le Gel lui ôte son action, et un trait n'en est pas une.</span></li>
+    <li><span class="letter">b</span><span><b>Il ne riposte ni n'esquive tant que son gel est en attente.</b></span></li>
+  </ul>
+  <div class="optblock">
+    <h4><span class="letter">a</span>Il les garde <span class="pill">recommandée</span></h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">Le Slime de givre, gelé</p><div class="g"><div class="hp"><i style="width:100%"></i><em>18/18</em></div><div class="sts"><span class="st good">↩️ 50 %</span><span class="st bad">❄️ Gelé</span></div></div></div>
+      <div class="step"><p class="sh">Vous le frappez</p><div class="g"><span class="fl red">−6</span><div class="hp"><i style="width:67%"></i><em>12/18</em></div></div></div>
+      <div class="step key"><p class="sh">Le jet de riposte</p><div class="g"><span class="fl green">Riposte !</span><span class="hint">une fois sur deux</span></div></div>
+      <div class="step"><p class="sh">Ce que vous recevez</p><div class="g"><span class="st bad">❄️ 1/5</span><span class="hint">sur vous, le Gel compte jusqu'à 5</span></div></div>
+    </div>
+    <div class="seq flow">
+      <div class="step"><p class="sh">Le Kobold, gelé</p><div class="g"><div class="hp"><i style="width:100%"></i><em>14/14</em></div><div class="sts"><span class="st good">💨 20 %</span><span class="st bad">❄️ Gelé</span></div></div></div>
+      <div class="step"><p class="sh">Vous le frappez</p><div class="g card"><span>Inflige 6.</span></div></div>
+      <div class="step key"><p class="sh">Le jet d'esquive</p><div class="g"><span class="fl green">Esquive !</span><span class="hint">20 % par coup</span></div></div>
+      <div class="step"><p class="sh">Sinon</p><div class="g"><div class="hp"><i style="width:57%"></i><em>8/14</em></div></div></div>
+    </div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">b</span>Ni riposte ni esquive tant que le gel est en attente</h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">Le Slime de givre, gelé</p><div class="g"><div class="hp"><i style="width:100%"></i><em>18/18</em></div><div class="sts"><span class="st good">↩️ 50 %</span><span class="st bad">❄️ Gelé</span></div></div></div>
+      <div class="step"><p class="sh">Vous le frappez</p><div class="g"><span class="fl red">−6</span><div class="hp"><i style="width:67%"></i><em>12/18</em></div></div></div>
+      <div class="step key"><p class="sh">Le jet de riposte</p><div class="g"><span class="fl none">aucun jet</span></div></div>
+      <div class="step"><p class="sh">Ce que vous recevez</p><div class="g"><span class="fl none">rien</span></div></div>
+    </div>
+    <div class="seq flow">
+      <div class="step"><p class="sh">Le Kobold, gelé</p><div class="g"><div class="hp"><i style="width:100%"></i><em>14/14</em></div><div class="sts"><span class="st good">💨 20 %</span><span class="st bad">❄️ Gelé</span></div></div></div>
+      <div class="step"><p class="sh">Vous le frappez</p><div class="g card"><span>Inflige 6.</span></div></div>
+      <div class="step key"><p class="sh">Le jet d'esquive</p><div class="g"><span class="fl none">aucun jet</span></div></div>
+      <div class="step"><p class="sh">Toujours</p><div class="g"><div class="hp"><i style="width:57%"></i><em>8/14</em></div></div></div>
+    </div>
+  </div>
+  <div class="grid">
+    <figure><div class="frame"><img src="p7_a.png" alt="Option a : le Kobold gelé, bleui, ses pastilles barrées, esquive : Esquive ! au-dessus de sa pile." width="840" height="517" loading="lazy"></div><figcaption><b>a, à l'écran</b> : le Kobold gelé esquive encore (« Esquive ! », 14/14).</figcaption></figure>
+    <figure><div class="frame"><img src="p7_b.png" alt="Option b : le Kobold gelé prend le coup, moins 6, 8 sur 14." width="840" height="517" loading="lazy"></div><figcaption><b>b, à l'écran</b> : le coup porte toujours (−6, 8/14).</figcaption></figure>
+  </div>
+  <p class="assume"><b>Mesures supposées.</b> La spec ne dit pas si l'icône du trait change pendant le gel en (b) : la maquette la laisse. « Esquive ! » est posé juste au-dessus des pastilles, pour être lisible ; dans le jeu, il naît au haut de la pile.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Un trait est permanent ; le Gel se lit déjà sur les pastilles barrées de l'intention ; la règle ne demande aucun lien entre les charges et les traits.</p></div>
+</section>
+
+<!-- P8 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p8">
+  <div class="qhead">
+    <p class="qnum">P8<span class="kind">Règle · B4</span></p>
+    <h3>L'éclaboussure de Ricochant quand le coup principal est esquivé</h3>
+    <p class="ask">Une carte à la rune <i>Ricochant</i> vise le Kobold, qui esquive. Les autres ennemis prennent-ils quand même leur éclaboussure ?</p>
+    <p class="context"><i>Ricochant</i> (25 % au niveau 1) fait éclabousser chaque autre ennemi vivant d'une part du coup : pour « Inflige 6 », 2 chacun. Jusqu'ici, un coup portait toujours.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Un coup esquivé ne ricoche pas</b><span class="pill">recommandée</span> : rien n'éclabousse les autres.</span></li>
+    <li><span class="letter">b</span><span><b>Elle part quand même</b>, chaque éclaboussure ayant son propre jet sur un esquiveur.</span></li>
+  </ul>
+  <div class="optblock">
+    <h4><span class="letter">a</span>Un coup esquivé ne ricoche pas <span class="pill">recommandée</span></h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">La carte</p><div class="g card"><span class="name">Attaque · rune Ricochant</span><span>Inflige 6.</span></div><p>Sur le Kobold, entre un Rat et l'Araignée.</p></div>
+      <div class="step key"><p class="sh">Le jet</p><div class="g"><span class="fl green">Esquive !</span></div></div>
+      <div class="step"><p class="sh">L'éclaboussure</p><div class="g"><span class="fl none">ne part pas</span></div></div>
+      <div class="step"><p class="sh">Les voisins</p><div class="g"><div class="hp"><i style="width:100%"></i><em>Rat 8/8</em></div><div class="hp"><i style="width:100%"></i><em>Araignée 16/16</em></div></div></div>
+    </div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">b</span>Elle part quand même</h4>
+    <div class="seq flow">
+      <div class="step"><p class="sh">La carte</p><div class="g card"><span class="name">Attaque · rune Ricochant</span><span>Inflige 6.</span></div><p>Sur le Kobold, entre un Rat et l'Araignée.</p></div>
+      <div class="step key"><p class="sh">Le jet</p><div class="g"><span class="fl green">Esquive !</span></div></div>
+      <div class="step"><p class="sh">L'éclaboussure</p><div class="g"><span class="fl red">−2 · −2</span></div><p>Chacune a son jet si elle tombe sur un esquiveur.</p></div>
+      <div class="step"><p class="sh">Les voisins</p><div class="g"><div class="hp"><i style="width:75%"></i><em>Rat 6/8</em></div><div class="hp"><i style="width:88%"></i><em>Araignée 14/16</em></div></div></div>
+    </div>
+  </div>
+  <div class="grid">
+    <figure><div class="frame"><img src="p8_a_reel.png" alt="Option a, cas réaliste : Esquive ! au-dessus du Kobold, le Rat et l'Araignée intacts." width="1120" height="627" loading="lazy"></div><figcaption><b>a, réaliste</b> : « Esquive ! », rien d'autre.</figcaption></figure>
+    <figure><div class="frame"><img src="p8_b_reel.png" alt="Option b, cas réaliste : Esquive ! sur le Kobold, moins 2 sur le Rat et sur l'Araignée." width="1120" height="627" loading="lazy"></div><figcaption><b>b, réaliste</b> : « Esquive ! » au centre, −2 sur les deux voisins.</figcaption></figure>
+    <figure><div class="frame"><img src="p8_a_pire.png" alt="Option a, pire cas : six ennemis, seul Esquive ! au-dessus du Kobold." width="1920" height="1080" loading="lazy"></div><figcaption><b>a, pire</b> : le plateau plein ; seul « Esquive ! ».</figcaption></figure>
+    <figure><div class="frame"><img src="p8_b_pire.png" alt="Option b, pire cas : moins 2 sur les cinq autres ennemis, Riposte ! à côté du Slime de givre et un Gel 1 sur 5 sur le héros." width="1920" height="1080" loading="lazy"></div><figcaption><b>b, pire</b> : cinq −2 pour un coup qui n'a pas eu lieu ; l'éclaboussure sur le Slime de givre est un coup du héros, elle peut le faire riposter (« Riposte ! », ❄️ 1/5 sur vous).</figcaption></figure>
+  </div>
+  <p class="assume"><b>Dans les deux options</b>, quand la cible principale n'esquive pas, l'éclaboussure part, et celle qui tombe sur un Kobold a son propre jet d'esquive (A11). L'éclaboussure vaut 25 % de 6 arrondis, au moins 1 : 2. La riposte du pire cas (b) n'arrive qu'une fois sur deux ; la maquette la montre réussie.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Pour <i>Ricochant</i>, « la cible frappée, les autres ennemis vivants prennent leur part du coup » : sans impact, rien ne rebondit. Et le joueur lit « Esquive ! » sans voir ses voisins blessés par un coup qui n'a pas eu lieu.</p></div>
+</section>
+
+<!-- Synthèse ------------------------------------------------------------------------------------------------- -->
+<section class="q" id="synthese">
+  <div class="qhead">
+    <p class="qnum">Synthèse</p>
+    <h3>Les huit questions en une table</h3>
+  </div>
+  <div class="tablewrap">
+    <table class="summary">
+      <thead><tr><th>Question</th><th>Le sujet</th><th>Les options</th><th>Recommandée</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>Ce qu'un coup esquivé ne pose pas</td><td>a ce qui le suit · b toute la carte · c le seul coup</td><td>a</td></tr>
+        <tr><td>P2</td><td>La durée du Poison de l'Araignée</td><td>a 3 tours · b 2 tours · c 1 tour</td><td>a</td></tr>
+        <tr><td>P3</td><td>Le vol de vie à l'écran, son arrondi</td><td>a demie vers le haut, sans texte · b la même, et un « +N » vert · c arrondi vers le bas</td><td>a</td></tr>
+        <tr><td>P4</td><td>Un nom propre pour la morsure</td><td>a aucun, « Attaque Rapide : 2 » · b une clé de nom, « Morsure »</td><td>a</td></tr>
+        <tr><td>P5</td><td>La place des traits dans la fiche</td><td>a une section « Traits » avant les bonus · b en tête des bonus · c sous l'intention</td><td>a</td></tr>
+        <tr><td>P6</td><td>La Marque du Mage après une esquive totale</td><td>a ne se pose pas, compteur gardé · b se pose</td><td>a</td></tr>
+        <tr><td>P7</td><td>Un porteur gelé garde ses traits</td><td>a il les garde · b ni riposte ni esquive pendant le gel</td><td>a</td></tr>
+        <tr><td>P8</td><td>Ricochant sur un coup esquivé</td><td>a ne ricoche pas · b part quand même</td><td>a</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Maquettes composées en 1080p par <code>maquettes_tier1.py</code>, dans ce dossier : le décor de combat de la forêt du jeu (<code>assets/data/locations/forest/combat.png</code>), les neuf sprites du tier 1 exportés de leurs <code>.aseprite</code> (calques Créature et Ombre, par <code>art_src/tools/export_jeu.py</code> vers un dossier temporaire), le Paladin du jeu, la marque du tier 1, et les mesures lues dans le code de la branche : l'arc, la pile d'un ennemi, les pastilles et leurs icônes Material, les statuts, la fiche, l'infobulle, les textes flottants. Le reste du HUD (orbe, sceau, piles, main au repos, médaillons) reprend l'étude du plateau sans cadre (<code>docs/possible_upgrades/27-11-2026_plateau_sans_cadre/maquettes/</code>). Ce sont des maquettes, pas des captures du jeu.</p>
+  <p>Les questions, leurs options et leurs recommandations sont celles de la spec, §1.3 ; les décisions acquises, celles du cadrage du bestiaire, §1 (B4, B53, B55, B57, B71, B103, B106, B132 à B137).</p>
+</footer>
+</div>
