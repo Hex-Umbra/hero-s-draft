@@ -1,6 +1,6 @@
 # Vague 4 — `0.6.4` — le tier 1 — compte rendu
 
-**Branche** : `feat/v0.6.4-bestiaire-tier-1` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B53 à B58, B129 à B145, §1.6, §1.12, §1.13) · **Spec** : [tier 1](../specs/2026-12-01-p05-bestiaire-tier-1-design.md) ([vérifications](../specs/2026-12-01-p05-bestiaire-tier-1-design-verifications.md)) · **Plans** : [partie 1](../plans/2026-12-01-p05-bestiaire-tier-1-partie-1.md) ([vérifications](../plans/2026-12-01-p05-bestiaire-tier-1-partie-1-verifications.md)) · partie 2 à écrire · **Questions du propriétaire** : [maquettes](../../presentations/2026-12-01_vague_4_questions_p/index.html)
+**Branche** : `feat/v0.6.4-bestiaire-tier-1` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B53 à B58, B129 à B145, §1.6, §1.12, §1.13) · **Spec** : [tier 1](../specs/2026-12-01-p05-bestiaire-tier-1-design.md) ([vérifications](../specs/2026-12-01-p05-bestiaire-tier-1-design-verifications.md)) · **Plans** : [partie 1](../plans/2026-12-01-p05-bestiaire-tier-1-partie-1.md) ([vérifications](../plans/2026-12-01-p05-bestiaire-tier-1-partie-1-verifications.md)) · [partie 2](../plans/2026-12-01-p05-bestiaire-tier-1-partie-2.md) ([vérifications](../plans/2026-12-01-p05-bestiaire-tier-1-partie-2-verifications.md)) · **Questions du propriétaire** : [maquettes](../../presentations/2026-12-01_vague_4_questions_p/index.html)
 
 *Ce compte rendu a été ouvert le 01/12, à la fin du plan de la partie 1. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantier_bestiaire/README.md).*
 
@@ -13,6 +13,7 @@
 | Plan | Commits de code | Tests | `dart analyze` | Superpowers | Claude Code |
 |:---|:---|:---|:---|:---|:---|
 | Partie 1 — les mécanismes du tier 1 et le prix d'un effet, sur des ennemis de test, sans donnée neuve | 9 commits (`21a862bf..f0be2792`), écrits après le plan `1c77b1b6` ; une revue par tâche, toutes approuvées sans tour de correction ; revue d'ensemble « prête avec corrections » et sa correction (`f0be2792`) ; la vague s'ouvre sur `1eabd370` | 2165 → **2279** | `No issues found!` | 7.0.0, `bb92a77` | 2.1.319 |
+| Partie 2 — les ennemis : sept dossiers, neuf sprites exportés, le larcin du Gobelin | 4 commits (`4d07e4e3..bf95aa56`), écrits après le plan `99e06130` ; une revue par tâche, toutes approuvées sans tour de correction ; revue d'ensemble « prête à fusionner » | 2279 → **2284** | `No issues found!` | 7.0.0, `bb92a77` | 2.1.319 |
 
 ## 2. Les arbitrages
 
@@ -53,6 +54,24 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 | S3 | **Le titre de la section des traits passe en capitales**, « TRAITS », comme ses voisins « INTENTION », « BONUS », « ALTÉRATIONS » : B142 nomme la section, la casse suit la convention de la fiche — **visible** | Une clé ARB à retoucher |
 | S4 | La correction d'ensemble prend trois docs (le butin perdu, B57 ; les PV perdus, *Ferveur* qui donne de la Puissance ; ce qu'exige une ligne `follow` de la table) et la casse de S3 ; les autres mineurs restent, triés par la revue d'ensemble (§4) | Des retouches de forme plus tard |
 | S5 | Le « perdu » de B57 : `loseGold` retire l'or de l'inventaire et aucun chemin ne le rend (la fuite du voleur est hors périmètre) — rien à faire | Aucun |
+
+### 2.4. Le plan de la partie 2
+
+| # | Question | Classe | Choix | Filtre |
+|:---|:---|:---:|:---|:---:|
+| D1 | L'ordre | T | Les tolérances, puis les sprites et `sync_assets`, puis le Gobelin, puis les sept : chaque tâche finit verte | 8 |
+| D2, D3 | La garde des sprites ; sa rangée exacte | T | `_spriteFaultsOf`, pure, et trois tests sur images de synthèse ; faute dès `h − 12 + 11` | 5, 1 |
+| D4, D5 | Relire les sprites dans l'arc ; où l'outillage écrit | T | `creature_arc.py` sur les sources (le mode PNG remonterait l'Araignée) ; `ART_WORK` sous `build/` | 7, 8 |
+| D6, D7 | La règle de B130 ; le parcours des ripostes | T | Dans `encounter_system_test.dart` ; le test du parcours étendu, avec deux gardes contre un parcours vide | 5, 8 |
+| D8 | `registry.enemies.first` devient l'Araignée (douze lectures de test) | T | Laissé : elle n'a pas de trait — à épingler à la prochaine vague d'ennemis | 7 |
+| D9 | L'ordre des clés d'un `enemy.json` | T | `place` après `gold`, `traits` après `intents` | 5 |
+
+### 2.5. Les décisions de SDD, partie 2
+
+| # | Décision | Si c'est faux |
+|:---|:---|:---|
+| S6 | Aucune règle neuve : cinq tâches, chacune revue et approuvée sans tour de correction ; revue d'ensemble « prête à fusionner », sans vague de correction | — |
+| S7 | Les observations du contrôle dans l'arc (l'ombre du Slime neuf à peine visible ; le Corbeau peu contrasté sur le donjon et le cimetière) passent aux tests manuels, sans retouche : ce sont des remarques de dessin, pas des écarts au brief | Une retouche de sprite plus tard |
 
 ## 3. Les tests manuels
 
