@@ -727,7 +727,7 @@ class StrikeLedger {
 
   `_payRuneLifesteal` et `_payLifesteal` ne changent pas.
 
-- [ ] **Step 3 : ce qu'un coup esquivé ne pose pas (B138).** Dans `ApplyStatusEffectStrategy` (`:229-315`), `resolve` reçoit `required StrikeLedger ledger,` ; le bloc de `:264-281` — la branche de la cible unique et celle de `allEnemies`, jusqu'au `else if` de `CardTarget.self` exclu — devient :
+- [ ] **Step 3 : ce qu'un coup esquivé ne pose pas (B138).** Dans `ApplyStatusEffectStrategy` (`:229-315`), `resolve` reçoit `required StrikeLedger ledger,` ; le bloc de `:264-281` — la branche de la cible unique et celle de `allEnemies`, jusqu'à la ligne 281, le `else if` de `CardTarget.self`, que le bloc reproduit telle quelle — devient :
 
 ```dart
     if (card.data.target == CardTarget.singleEnemy && selectedEnemyId != null) {
