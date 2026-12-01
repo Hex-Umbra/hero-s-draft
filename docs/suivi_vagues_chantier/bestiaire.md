@@ -3,7 +3,7 @@
 **Chantier** : donner au jeu des ennemis qui se lisent mieux et qui se servent enfin de ses systèmes — P-05 dans `docs/ROADMAP.md`
 **Versions** : de `0.6.1` à `0.7.0`
 **Ouvert le** : 21/11/2026
-**Avancement** : 3 vagues livrées sur 10, la troisième en deux parties — dernière : vague 3 bis, la mise en scène, le 30/11/2026
+**Avancement** : 4 vagues livrées sur 10, la troisième en deux parties — dernière : vague 4, le tier 1, le 01/12/2026
 **Ce qui fait foi techniquement** : le [chantier du bestiaire](../chantier_bestiaire/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
@@ -57,3 +57,12 @@ Le chantier commence par l'écran : une première vague refait ce que le joueur 
 
 **Après les tests.** Le propriétaire a joué les 46 tests de la vague le 30/11 et les a tous validés. Deux retouches en sont sorties : une carte survolée qui disparaissait sous l'écran quand on quittait la main est corrigée, et la main au repos est agrandie, ses cartes à peine réduites pour rester lisibles — sur une fenêtre basse, la carte du milieu passe devant les pieds du héros, pour que le dessin reste net.
 
+---
+
+## Vague 4 — version `0.6.4` — Le premier rang des ennemis
+
+*Livrée le 01/12/2026.*
+
+**Pourquoi cette vague.** Pendant les cinq premiers actes, le joueur ne croisait que le Slime et le Gobelin, qui répétaient la même attaque. Les cartes du héros savaient empoisonner, geler, brûler, électriser ou voler de la vie ; aucun ennemi ne le faisait. Maintenant que les ennemis parlent la langue des cartes et qu'ils ont leur place sur la scène, le premier rang peut se peupler : chaque nouvel ennemi apporte le mécanisme qui le distingue, et ce mécanisme ne se construit qu'avec lui.
+
+**Ce qu'elle apporte au jeu.** Sept ennemis neufs entrent dès le premier acte. Le Rat, plus petit, ne prend qu'une demi-place : deux rats peuvent tenir la place d'un seul ennemi. Les Slimes de givre, de braise et d'orage posent du Gel, du Feu ou de la Foudre en frappant, et une fois sur deux rendent la pareille à celui qui les frappe — « Riposte ! ». L'Araignée venimeuse empoisonne pour trois tours, le Corbeau charognard se soigne de la moitié des PV qu'il fait perdre, et le Kobold éclaireur esquive un coup sur cinq — « Esquive ! » ; un coup esquivé ne pose rien de ce qui le suit, et ne ricoche pas. Le Gobelin, lui, vole 5 or par coup, et l'or volé est perdu ; il est désormais plus cher à faire entrer dans un combat, si bien qu'il ne sort plus au premier acte pour la Mage et le Berserker. Le Slime et le Gobelin sont redessinés. On lit le trait d'un ennemi, son esquive ou sa riposte, en tête de ses statuts, et sa fiche lui donne une section à part ; l'infobulle dit toute l'attaque en une phrase. Les doses restent faibles : une charge posée par coup gèle rarement le héros, et la Foudre qu'une riposte charge pendant son tour retombe avant que les ennemis frappent. La difficulté qui en découle, les ennemis neufs payés selon la formule d'aujourd'hui, se reprend après le troisième rang.

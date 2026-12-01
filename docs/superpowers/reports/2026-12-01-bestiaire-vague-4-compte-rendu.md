@@ -6,7 +6,21 @@
 
 ## 0. Pour le propriétaire
 
-*À écrire en 3.8, la vague terminée.*
+**Le principe** : sept ennemis neufs au premier rang, chacun avec le mécanisme qui le distingue — la demi-place (le Rat), la pose d'une charge et la riposte (les trois slimes), le Poison (l'Araignée), le vol de vie (le Corbeau), l'esquive (le Kobold) ; le Gobelin vole 5 or par coup ; le Slime et le Gobelin redessinés. Les ennemis d'aujourd'hui ne changent pas, hors du larcin du Gobelin.
+
+**À tester d'abord**, par risque (le [cahier des tests manuels](2026-12-01-bestiaire-vague-4-tests-manuels.md), T1 à T28, en tient l'ordre) :
+
+1. **Le plateau en places** (T1, T2) : deux Rats pour une place, la réserve en file stricte.
+2. **L'esquive et la riposte dans vos coups** (T3 à T8) : ce qu'un coup esquivé ne pose pas (B138), *Ricochant* et la Marque du Mage (B143, B145), la riposte coup par coup, le gel du héros au tour suivant (B137), les porteurs gelés qui gardent leurs traits (B144).
+3. **Le larcin, le vol de vie, le Poison** (T9 à T11).
+
+**Vu dans le jeu lancé** (le build web de debug, dans Edge sans tête, 1920 × 1080) : les sept ennemis et le Gobelin sur l'arc ; l'esquive du Kobold ; la riposte du Slime de givre et le Gel sur le héros ; le vol et le butin ; le Poison ; le soin du Corbeau ; la section « TRAITS » de la fiche ; les phrases à deux effets ; aucune exception. **Rien n'a été vu sous Windows, ni au doigt, ni la riposte des Slimes de braise et d'orage** (T6, T12).
+
+**Les arbitrages que vous verrez** : les huit réponses B138 à B145 ; le prix du Rat, 10 XP et 7 or (A3) ; les icônes et les textes des traits et du butin (💨, ↩️, 💰, « Esquive ! », « Riposte ! », « −5 or », « −3 or » quand l'or manque, A17) ; les noms anglais (A18) ; la Foudre du Slime d'orage, deux éclairs voisins, B6 appliquée (O3, T14) ; **le titre « TRAITS » en capitales**, comme ses voisins (S3, T17). **Faits sans vous** : rien en autonomie `continu` ; un arrêt, levé par vous (B138 à B145).
+
+**Risques connus** : la Foudre qu'une riposte charge pendant votre tour retombe à 0 avant le tour ennemi — la règle des charges, appliquée telle quelle (O2, T28) ; une élite ou un boss de l'acte 1 peut sortir en deux Rats, la composition comptant des places (T21) ; le Gobelin, à 39, ne sort plus à l'acte 1 pour la Mage et le Berserker (B58, T22) ; l'ombre du Slime neuf est à peine visible et le Corbeau peu contrasté sur le donjon et le cimetière (T19) ; le halo ambre de l'ennemi choisi reste sur lui d'un tour à l'autre — un comportement de la mise en scène, que la vague ne touche pas.
+
+**Rejouer l'essentiel** : `flutter test test/unit/enemy_trait_rules_test.dart test/encounter_system_test.dart test/unit/enemy_intent_test.dart` · `dart analyze` · `bash .github/scripts/verify_version.sh 0.6.4`.
 
 ## 1. La branche et ses chiffres
 
@@ -75,10 +89,37 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 
 ## 3. Les tests manuels
 
-*À écrire en 3.8.*
+Le [cahier des tests manuels](2026-12-01-bestiaire-vague-4-tests-manuels.md) : 28 tests, du plus risqué au moins risqué, dont les M1 à M13 de la spec §9.2. Résultats : à remplir par le propriétaire.
 
 ## 4. Trouvé périmé, et pour la file
 
 - **Pour la partie 2** : étendre le parcours `chaque intention de chaque ennemi livre est lue` (`enemy_intent_test.dart`) aux ripostes des ennemis livrés ; la règle de B130 et le +6 du Gobelin sur les vraies données ; la règle stricte des sprites des héros gardée après l'amendement de `_spriteFaults`.
 - **Laissés pour plus tard** (revue d'ensemble de la partie 1) : le message de refus de `place` imprime une chaîne sans guillemets ; un trait forcé à 0 % par le debug ne refait pas l'aller-retour JSON (`CombatState.fromJson` sans appelant) ; `morePill` ancré sur la troisième icône (injoignable : deux traits au plus) ; la composition « statuts + butin, traits à part » écrite deux fois ; le repli `Random()` de `StrikeLedger` sans lecteur (imposé par D6) ; quelques cas de test seulement plus serrés (le +6 du vol de vie, l'ordre de deux traits, la garde du debug).
+- **Trouvé par la mémoire** : la règle du Gel sur le héros (`heroDescription` des charges) n'est lue par aucun code d'affichage, alors que des ennemis posent désormais des charges sur lui — antérieur à la vague, noté dans `_rules/04-00`.
+- **Pour la prochaine vague d'ennemis** : douze tests lisent `registry.enemies.first`, l'Araignée aujourd'hui (D8) — à épingler sur un ennemi nommé.
+- **Les doses** : une charge de Feu ou de Foudre posée par coup ne se voit plus sur le héros après la phase ennemie (le Feu brûle à son tour, la Foudre décline) ; seul le Gel s'accumule. C'est la règle des charges ; l'échelle des doses reste au cadrage de la difficulté (B64, B71).
 - **La méthode** : aux Tasks 2 à 5, 7 et 8, l'implémenteur a écrit le code avant les tests, sans rouge observé ; les revues ont vérifié que les tests discriminent. La Task 6, à qui le rouge était demandé nommément, l'a montré.
+
+## 5. Les leçons
+
+1. **Les questions P naissent à la vérification autant qu'à l'écriture** : cinq à l'écriture de la spec, trois au tour 1 (la Marque du Mage, le gel des porteurs, *Ricochant*), toutes réglées en un seul arrêt sur maquettes. *Amendement proposé* : rien — l'arrêt groupé après le tour qui converge a coûté une seule question au propriétaire.
+2. **Le rejeu par mutation trouve ce que la lecture ne voit pas** : au plan de la partie 1, trois cas de test de la riposte qui ne gardaient pas ce qu'ils disaient (le registre de l'écho, le collecteur des manqués, la garde d'une charge). *Amendement proposé* : pour une tâche à risque, demander au vérificateur du plan une mutation par règle que la tâche impose, et un test qui la voit.
+3. **Les implémenteurs écrivent le code avant les tests** quand le gabarit dit seulement « TDD si la tâche le demande » : sept tâches sur quatorze sans rouge observé ; demandé nommément, le rouge a été montré à chaque fois. *Amendement proposé* : écrire dans le gabarit d'implémenteur du projet « montrer le rouge avant le code, dans le rapport », comme une contrainte et non une option.
+4. **Une revue par tâche sur un plan vérifié et rejoué rend peu** : quatorze tâches, quatorze approbations sans tour de correction ; les deux revues d'ensemble ont trouvé l'essentiel (une doc qui contredisait B57). *Amendement proposé* : rien pour l'instant — à mesurer sur la vague 5 avant d'alléger.
+5. **Le jeu lancé, en fin de partie 2, confirme ce que les tests ne voient pas** (les textes flottants, la fiche, l'arc) : rien de cassé cette fois. *Amendement proposé* : rien — le garder en fin de chaque vague qui touche l'écran.
+
+## 6. Les statistiques de la session
+
+**Mesuré le 01/12/2026 à 21:37**, avant le commit de §3.8 — sessions : 1 · arrêts : 1 · durée : 5 h 17 de bout en bout (01/12 16:19 → 21:36), dont 3 h 20 de travail de l'orchestrateur · tours de spec : 2 · tours de plan : 2 (partie 1) et 1 (partie 2)
+Prix lus le 01/12 sur https://platform.claude.com/docs/en/about-claude/pricing · 1 € = 1,0907 $ (BCE, 01/12/2026) · suppléments : aucun (`server_tool_use`, `speed`, `inference_geo` vérifiés)
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | 1 h 43 | 1 h 47 | 1 h 32 | 34 min | 3 h 20 | 8 h 56 |
+| Agents — Opus / Sonnet | 6 / 0 | 6 / 0 | 9 / 20 | 3 / 1 | Opus 5.5 | 24 / 21 |
+| Appels au modèle | 529 | 474 | 424 | 173 | 205 | 1 805 |
+| Jetons traités, dont hors cache | 136,25 M, dont 3,21 M | 111,50 M, dont 2,67 M | 52,45 M, dont 2,89 M | 43,48 M, dont 0,79 M | 90,41 M, dont 0,60 M | 434,09 M, dont 10,16 M |
+| Sortie (minimum) | 533 123 | 525 616 | 362 139 | 165 264 | 178 409 | 1 764 551 |
+| Coût API — $ / € | 53,30 / 48,87 | 45,64 / 41,84 | 22,34 / 20,48 | 15,43 / 14,15 | 26,34 / 24,15 | **163,05 / 149,49** |
+
+« Spec » compte les maquettes des questions P ; « Implémentation », les deux SDD, leurs revues, les deux revues d'ensemble, la correction de la première et l'essai au jeu lancé ; « Fin de vague », les deux skills, les tests manuels et la mesure elle-même, comptée en partie. Les étapes sont attribuées par la description de chaque agent ; le temps actif des étapes est cumulé et dépasse la durée réelle.
