@@ -645,13 +645,13 @@ void main() {
       expect(price(full), closeTo(23.3, 0.01));
     });
 
-    test('les quatre ennemis livres gardent leur prix', () async {
+    test('les quatre ennemis d aujourd hui : leur prix, le Gobelin a 39 avec son larcin', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       EnemyData shipped(String id) =>
           registry.enemies.firstWhere((enemy) => enemy.id == id);
 
       expect(price(shipped('slime')), closeTo(27.9, 0.01));
-      expect(price(shipped('gobelin')), closeTo(33.0, 0.01));
+      expect(price(shipped('gobelin')), closeTo(39.0, 0.01));
       expect(price(shipped('squelette')), closeTo(53.1, 0.01));
       expect(price(shipped('orc')), closeTo(75.9, 0.01));
     });
@@ -736,7 +736,7 @@ void main() {
       expect(gap(0.5), closeTo(3.0, 0.001));
     });
 
-    test('carriesEffect : une ligne priced ; aucun des quatre ennemis livres en partie 1', () async {
+    test('carriesEffect : une ligne priced ; des quatre ennemis d aujourd hui, le Gobelin seul', () async {
       expect(withIntents([attackIntent(1), poisonIntent()]).carriesEffect, isTrue);
       expect(withIntents([attackIntent(5)]).carriesEffect, isFalse);
 
@@ -744,7 +744,7 @@ void main() {
       for (final id in ['slime', 'gobelin', 'squelette', 'orc']) {
         expect(
           registry.enemies.firstWhere((enemy) => enemy.id == id).carriesEffect,
-          isFalse,
+          id == 'gobelin' ? isTrue : isFalse,
           reason: id,
         );
       }

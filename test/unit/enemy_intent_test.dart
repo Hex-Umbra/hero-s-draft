@@ -370,7 +370,10 @@ void main() {
       ]);
       expect(cycleOf('gobelin'), [
         {
-          'effects': [damage(5)],
+          'effects': [
+            damage(5),
+            {'type': 'steal_gold', 'value': 5, 'target': 'hero'},
+          ],
         },
       ]);
       expect(cycleOf('squelette'), [

@@ -332,25 +332,25 @@ t2 fr | e2d3/ffc0392b/39/false/false | Attaque Dévastatrice : 39 | À son tour,
 t2 en | e2d3/ffc0392b/39/false/false | Devastating Attack: 39 | On its turn, Slime will attack the hero for 39 damage. | Devastating Attack | Will attack the hero for 39 damage.
 t2 | heros 4922/0 statuts  charges  coups  | ennemi 267 arm 0 M 39 might  gel false''',
     'gobelin normal crit0': r'''
-t1 fr | e0ee/fff39c12/5/false/false | Attaque Rapide : 5 | À son tour, Gobelin attaquera le héros pour 5 dégâts. | Attaque Rapide | Attaquera le héros pour 5 dégâts.
-t1 en | e0ee/fff39c12/5/false/false | Quick Attack: 5 | On its turn, Goblin will attack the hero for 5 damage. | Quick Attack | Will attack the hero for 5 damage.
+t1 fr | e0ee/fff39c12/5/false/false;f0040/ffffd54f/5/false/false | Attaque Rapide : 5 | À son tour, Gobelin attaquera le héros pour 5 dégâts et lui volera 5 or. | Attaque Rapide | Attaquera le héros pour 5 dégâts et lui volera 5 or.
+t1 en | e0ee/fff39c12/5/false/false;f0040/ffffd54f/5/false/false | Quick Attack: 5 | On its turn, Goblin will attack the hero for 5 damage and steal 5 gold. | Quick Attack | Will attack the hero for 5 damage and steal 5 gold.
 t1 | heros 4995/0 statuts  charges  coups  | ennemi 28 arm 0 M 5 might  gel false
-t2 fr | e0ee/fff39c12/5/false/false | Attaque Rapide : 5 | À son tour, Gobelin attaquera le héros pour 5 dégâts. | Attaque Rapide | Attaquera le héros pour 5 dégâts.
-t2 en | e0ee/fff39c12/5/false/false | Quick Attack: 5 | On its turn, Goblin will attack the hero for 5 damage. | Quick Attack | Will attack the hero for 5 damage.
+t2 fr | e0ee/fff39c12/5/false/false;f0040/ffffd54f/5/false/false | Attaque Rapide : 5 | À son tour, Gobelin attaquera le héros pour 5 dégâts et lui volera 5 or. | Attaque Rapide | Attaquera le héros pour 5 dégâts et lui volera 5 or.
+t2 en | e0ee/fff39c12/5/false/false;f0040/ffffd54f/5/false/false | Quick Attack: 5 | On its turn, Goblin will attack the hero for 5 damage and steal 5 gold. | Quick Attack | Will attack the hero for 5 damage and steal 5 gold.
 t2 | heros 4990/0 statuts  charges  coups  | ennemi 28 arm 0 M 5 might  gel false''',
     'gobelin elite crit0': r'''
-t1 fr | e6e3/ffe74c3c/18/false/false | Attaque Lourde : 18 | À son tour, Gobelin attaquera le héros pour 18 dégâts. | Attaque Lourde | Attaquera le héros pour 18 dégâts.
-t1 en | e6e3/ffe74c3c/18/false/false | Heavy Attack: 18 | On its turn, Goblin will attack the hero for 18 damage. | Heavy Attack | Will attack the hero for 18 damage.
+t1 fr | e6e3/ffe74c3c/18/false/false;f0040/ffffd54f/5/false/false | Attaque Lourde : 18 | À son tour, Gobelin attaquera le héros pour 18 dégâts et lui volera 5 or. | Attaque Lourde | Attaquera le héros pour 18 dégâts et lui volera 5 or.
+t1 en | e6e3/ffe74c3c/18/false/false;f0040/ffffd54f/5/false/false | Heavy Attack: 18 | On its turn, Goblin will attack the hero for 18 damage and steal 5 gold. | Heavy Attack | Will attack the hero for 18 damage and steal 5 gold.
 t1 | heros 4982/0 statuts  charges  coups  | ennemi 134 arm 0 M 18 might  gel false
-t2 fr | e6e3/ffe74c3c/18/false/false | Attaque Lourde : 18 | À son tour, Gobelin attaquera le héros pour 18 dégâts. | Attaque Lourde | Attaquera le héros pour 18 dégâts.
-t2 en | e6e3/ffe74c3c/18/false/false | Heavy Attack: 18 | On its turn, Goblin will attack the hero for 18 damage. | Heavy Attack | Will attack the hero for 18 damage.
+t2 fr | e6e3/ffe74c3c/18/false/false;f0040/ffffd54f/5/false/false | Attaque Lourde : 18 | À son tour, Gobelin attaquera le héros pour 18 dégâts et lui volera 5 or. | Attaque Lourde | Attaquera le héros pour 18 dégâts et lui volera 5 or.
+t2 en | e6e3/ffe74c3c/18/false/false;f0040/ffffd54f/5/false/false | Heavy Attack: 18 | On its turn, Goblin will attack the hero for 18 damage and steal 5 gold. | Heavy Attack | Will attack the hero for 18 damage and steal 5 gold.
 t2 | heros 4964/0 statuts  charges  coups  | ennemi 134 arm 0 M 18 might  gel false''',
     'gobelin boss crit0': r'''
-t1 fr | e2d3/ffc0392b/48/false/false | Attaque Dévastatrice : 48 | À son tour, Gobelin attaquera le héros pour 48 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 48 dégâts.
-t1 en | e2d3/ffc0392b/48/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage. | Devastating Attack | Will attack the hero for 48 damage.
+t1 fr | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Attaque Dévastatrice : 48 | À son tour, Gobelin attaquera le héros pour 48 dégâts et lui volera 5 or. | Attaque Dévastatrice | Attaquera le héros pour 48 dégâts et lui volera 5 or.
+t1 en | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage and steal 5 gold. | Devastating Attack | Will attack the hero for 48 damage and steal 5 gold.
 t1 | heros 4952/0 statuts  charges  coups  | ennemi 416 arm 0 M 48 might  gel false
-t2 fr | e2d3/ffc0392b/48/false/false | Attaque Dévastatrice : 48 | À son tour, Gobelin attaquera le héros pour 48 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 48 dégâts.
-t2 en | e2d3/ffc0392b/48/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage. | Devastating Attack | Will attack the hero for 48 damage.
+t2 fr | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Attaque Dévastatrice : 48 | À son tour, Gobelin attaquera le héros pour 48 dégâts et lui volera 5 or. | Attaque Dévastatrice | Attaquera le héros pour 48 dégâts et lui volera 5 or.
+t2 en | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage and steal 5 gold. | Devastating Attack | Will attack the hero for 48 damage and steal 5 gold.
 t2 | heros 4904/0 statuts  charges  coups  | ennemi 416 arm 0 M 48 might  gel false''',
     'squelette normal crit0': r'''
 t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
@@ -641,25 +641,25 @@ t2 fr | e2d3/ffc0392b/39/false/false | Attaque Dévastatrice : 39 | À son tour,
 t2 en | e2d3/ffc0392b/39/false/false | Devastating Attack: 39 | On its turn, Slime will attack the hero for 39 damage. | Devastating Attack | Will attack the hero for 39 damage.
 t2 | heros 4882/0 statuts  charges  coups  | ennemi 267 arm 0 M 39 might  gel false''',
     'gobelin normal crit100': r'''
-t1 fr | e0ee/fff39c12/5/false/false | Attaque Rapide : 5 | À son tour, Gobelin attaquera le héros pour 5 dégâts. | Attaque Rapide | Attaquera le héros pour 5 dégâts.
-t1 en | e0ee/fff39c12/5/false/false | Quick Attack: 5 | On its turn, Goblin will attack the hero for 5 damage. | Quick Attack | Will attack the hero for 5 damage.
+t1 fr | e0ee/fff39c12/5/false/false;f0040/ffffd54f/5/false/false | Attaque Rapide : 5 | À son tour, Gobelin attaquera le héros pour 5 dégâts et lui volera 5 or. | Attaque Rapide | Attaquera le héros pour 5 dégâts et lui volera 5 or.
+t1 en | e0ee/fff39c12/5/false/false;f0040/ffffd54f/5/false/false | Quick Attack: 5 | On its turn, Goblin will attack the hero for 5 damage and steal 5 gold. | Quick Attack | Will attack the hero for 5 damage and steal 5 gold.
 t1 | heros 4992/0 statuts  charges  coups  | ennemi 28 arm 0 M 5 might  gel false
-t2 fr | e0ee/fff39c12/5/false/false | Attaque Rapide : 5 | À son tour, Gobelin attaquera le héros pour 5 dégâts. | Attaque Rapide | Attaquera le héros pour 5 dégâts.
-t2 en | e0ee/fff39c12/5/false/false | Quick Attack: 5 | On its turn, Goblin will attack the hero for 5 damage. | Quick Attack | Will attack the hero for 5 damage.
+t2 fr | e0ee/fff39c12/5/false/false;f0040/ffffd54f/5/false/false | Attaque Rapide : 5 | À son tour, Gobelin attaquera le héros pour 5 dégâts et lui volera 5 or. | Attaque Rapide | Attaquera le héros pour 5 dégâts et lui volera 5 or.
+t2 en | e0ee/fff39c12/5/false/false;f0040/ffffd54f/5/false/false | Quick Attack: 5 | On its turn, Goblin will attack the hero for 5 damage and steal 5 gold. | Quick Attack | Will attack the hero for 5 damage and steal 5 gold.
 t2 | heros 4984/0 statuts  charges  coups  | ennemi 28 arm 0 M 5 might  gel false''',
     'gobelin elite crit100': r'''
-t1 fr | e6e3/ffe74c3c/18/false/false | Attaque Lourde : 18 | À son tour, Gobelin attaquera le héros pour 18 dégâts. | Attaque Lourde | Attaquera le héros pour 18 dégâts.
-t1 en | e6e3/ffe74c3c/18/false/false | Heavy Attack: 18 | On its turn, Goblin will attack the hero for 18 damage. | Heavy Attack | Will attack the hero for 18 damage.
+t1 fr | e6e3/ffe74c3c/18/false/false;f0040/ffffd54f/5/false/false | Attaque Lourde : 18 | À son tour, Gobelin attaquera le héros pour 18 dégâts et lui volera 5 or. | Attaque Lourde | Attaquera le héros pour 18 dégâts et lui volera 5 or.
+t1 en | e6e3/ffe74c3c/18/false/false;f0040/ffffd54f/5/false/false | Heavy Attack: 18 | On its turn, Goblin will attack the hero for 18 damage and steal 5 gold. | Heavy Attack | Will attack the hero for 18 damage and steal 5 gold.
 t1 | heros 4973/0 statuts  charges  coups  | ennemi 134 arm 0 M 18 might  gel false
-t2 fr | e6e3/ffe74c3c/18/false/false | Attaque Lourde : 18 | À son tour, Gobelin attaquera le héros pour 18 dégâts. | Attaque Lourde | Attaquera le héros pour 18 dégâts.
-t2 en | e6e3/ffe74c3c/18/false/false | Heavy Attack: 18 | On its turn, Goblin will attack the hero for 18 damage. | Heavy Attack | Will attack the hero for 18 damage.
+t2 fr | e6e3/ffe74c3c/18/false/false;f0040/ffffd54f/5/false/false | Attaque Lourde : 18 | À son tour, Gobelin attaquera le héros pour 18 dégâts et lui volera 5 or. | Attaque Lourde | Attaquera le héros pour 18 dégâts et lui volera 5 or.
+t2 en | e6e3/ffe74c3c/18/false/false;f0040/ffffd54f/5/false/false | Heavy Attack: 18 | On its turn, Goblin will attack the hero for 18 damage and steal 5 gold. | Heavy Attack | Will attack the hero for 18 damage and steal 5 gold.
 t2 | heros 4946/0 statuts  charges  coups  | ennemi 134 arm 0 M 18 might  gel false''',
     'gobelin boss crit100': r'''
-t1 fr | e2d3/ffc0392b/48/false/false | Attaque Dévastatrice : 48 | À son tour, Gobelin attaquera le héros pour 48 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 48 dégâts.
-t1 en | e2d3/ffc0392b/48/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage. | Devastating Attack | Will attack the hero for 48 damage.
+t1 fr | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Attaque Dévastatrice : 48 | À son tour, Gobelin attaquera le héros pour 48 dégâts et lui volera 5 or. | Attaque Dévastatrice | Attaquera le héros pour 48 dégâts et lui volera 5 or.
+t1 en | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage and steal 5 gold. | Devastating Attack | Will attack the hero for 48 damage and steal 5 gold.
 t1 | heros 4928/0 statuts  charges  coups  | ennemi 416 arm 0 M 48 might  gel false
-t2 fr | e2d3/ffc0392b/48/false/false | Attaque Dévastatrice : 48 | À son tour, Gobelin attaquera le héros pour 48 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 48 dégâts.
-t2 en | e2d3/ffc0392b/48/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage. | Devastating Attack | Will attack the hero for 48 damage.
+t2 fr | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Attaque Dévastatrice : 48 | À son tour, Gobelin attaquera le héros pour 48 dégâts et lui volera 5 or. | Attaque Dévastatrice | Attaquera le héros pour 48 dégâts et lui volera 5 or.
+t2 en | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage and steal 5 gold. | Devastating Attack | Will attack the hero for 48 damage and steal 5 gold.
 t2 | heros 4856/0 statuts  charges  coups  | ennemi 416 arm 0 M 48 might  gel false''',
     'squelette normal crit100': r'''
 t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
