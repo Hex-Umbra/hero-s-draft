@@ -230,6 +230,7 @@ class CombatController extends Notifier<CombatState> {
     final deckController = ref.read(deckProvider.notifier);
 
     // 1. Résolution des effets
+    final dodged = <String>{};
     final success = EffectResolver.resolveCard(
       card,
       runController,
@@ -237,6 +238,7 @@ class CombatController extends Notifier<CombatState> {
       this,
       state.selectedEnemyId,
       ref.read(effectRegistryProvider),
+      dodgedEnemyIds: dodged,
     );
     if (!success) return;
 
@@ -252,6 +254,7 @@ class CombatController extends Notifier<CombatState> {
       enemyId: card.data.target == CardTarget.singleEnemy
           ? state.selectedEnemyId
           : null,
+      dodgedEnemyIds: dodged,
     );
   }
 
@@ -285,6 +288,7 @@ class CombatController extends Notifier<CombatState> {
     // résolution, qui paie le mana. Le contrôle de l'étape 2 porte sur le
     // même état : elle réussit.
     if (isSingleTarget) selectEnemy(enemyId);
+    final dodged = <String>{};
     EffectResolver.resolveCard(
       card,
       runController,
@@ -292,6 +296,7 @@ class CombatController extends Notifier<CombatState> {
       this,
       enemyId,
       ref.read(effectRegistryProvider),
+      dodgedEnemyIds: dodged,
     );
 
     // 4. La recharge : le tour à partir duquel elle se rejoue.
@@ -303,7 +308,11 @@ class CombatController extends Notifier<CombatState> {
     );
 
     // 5. Aucune pile. 6. La suite commune.
-    _afterCardPlayed(card, enemyId: isSingleTarget ? enemyId : null);
+    _afterCardPlayed(
+      card,
+      enemyId: isSingleTarget ? enemyId : null,
+      dodgedEnemyIds: dodged,
+    );
     return true;
   }
 
@@ -313,7 +322,11 @@ class CombatController extends Notifier<CombatState> {
   /// événements, puis le nettoyage des morts. Un seul chemin : tout ce
   /// qui écoute une carte jouée voit une signature jouée (spec P-43 E4,
   /// §4.4 ; Q-P1).
-  void _afterCardPlayed(CardInstance card, {required String? enemyId}) {
+  void _afterCardPlayed(
+    CardInstance card, {
+    required String? enemyId,
+    required Set<String> dodgedEnemyIds,
+  }) {
     final runController = ref.read(runProvider.notifier);
 
     // Une signature compte, résolue comme une carte (A12) ; le compte se
@@ -322,7 +335,12 @@ class CombatController extends Notifier<CombatState> {
 
     TraitSystem.dispatch(
       runController,
-      PassiveEvent(RelicTrigger.onCardPlayed, card: card, enemyId: enemyId),
+      PassiveEvent(
+        RelicTrigger.onCardPlayed,
+        card: card,
+        enemyId: enemyId,
+        dodgedEnemyIds: dodgedEnemyIds,
+      ),
     );
     final typedTrigger = switch (card.data.type) {
       CardType.attack => RelicTrigger.onAttackPlayed,
@@ -334,7 +352,12 @@ class CombatController extends Notifier<CombatState> {
     if (typedTrigger != null) {
       TraitSystem.dispatch(
         runController,
-        PassiveEvent(typedTrigger, card: card, enemyId: enemyId),
+        PassiveEvent(
+          typedTrigger,
+          card: card,
+          enemyId: enemyId,
+          dodgedEnemyIds: dodgedEnemyIds,
+        ),
       );
     }
     if (card.effective.dealsDamage) {
@@ -344,6 +367,7 @@ class CombatController extends Notifier<CombatState> {
           RelicTrigger.onDamagingCardPlayed,
           card: card,
           enemyId: enemyId,
+          dodgedEnemyIds: dodgedEnemyIds,
         ),
       );
     }

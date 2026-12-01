@@ -128,7 +128,9 @@ class EffectResolver {
   /// Joue une carte, dans l'ordre de spec §4.7 : (1) refusée, rien n'est
   /// écrit ; (2) le paiement ; (3) les effets ; (4) l'écho ; (5)
   /// *Transfusion*. Une carte payée se résout jusqu'au bout. [random] tire le
-  /// jet de l'écho ; `Random()` par défaut.
+  /// jet de l'écho et ceux des traits ; `Random()` par défaut.
+  /// [dodgedEnemyIds], s'il est donné, reçoit les ennemis que la carte a
+  /// entièrement manqués, l'écho compris.
   static bool resolveCard(
     CardInstance card,
     RunController runController,
@@ -137,6 +139,7 @@ class EffectResolver {
     String? selectedEnemyId,
     EffectRegistry registry, {
     Random? random,
+    Set<String>? dodgedEnemyIds,
   }) {
     // 1.
     if (!canPlayCard(card, runController.currentState, selectedEnemyId)) {
@@ -156,14 +159,23 @@ class EffectResolver {
 
     // 3. et 4. Une seconde résolution au plus, sans coût ni second jet (A19).
     // Elle ne rejoue pas la carte : les piles et les événements « carte
-    // jouée » restent au contrôleur (P-3 (a)).
+    // jouée » restent au contrôleur (P-3 (a)). Chaque résolution a son
+    // registre des coups et ses jets (spec P-05 vague 4, §5.4).
     final effective = card.effective;
-    void resolveOnce() => _resolveEffects(card, effective, runController,
-        deckController, combatController, selectedEnemyId, registry);
+    final rng = random ?? Random();
+    final ledgers = <StrikeLedger>[];
+    void resolveOnce() => ledgers.add(_resolveEffects(card, effective,
+        runController, deckController, combatController, selectedEnemyId,
+        registry, rng));
     resolveOnce();
-    if (effective.echoChance > 0 &&
-        (random ?? Random()).nextInt(100) < effective.echoChance) {
+    if (effective.echoChance > 0 && rng.nextInt(100) < effective.echoChance) {
       resolveOnce();
+    }
+    // Les ennemis qu'aucune résolution n'a touchés (B143).
+    if (dodgedEnemyIds != null) {
+      final struck = {for (final ledger in ledgers) ...ledger.struck};
+      final landed = {for (final ledger in ledgers) ...ledger.landed};
+      dodgedEnemyIds.addAll(struck.difference(landed));
     }
 
     // 5. La moitié du coût en PV, la demie vers le haut, une fois (A20).
@@ -177,7 +189,7 @@ class EffectResolver {
   /// P-44 lot 1, §4.7) : chaque valeur gagne son terme `scaleWith`, lu à cet
   /// instant, et le premier `apply_status` — celui d'une rune compris — gagne
   /// seul la Puissance de statut (Q11, A15).
-  static void _resolveEffects(
+  static StrikeLedger _resolveEffects(
     CardInstance card,
     EffectiveCard effective,
     RunController runController,
@@ -185,7 +197,9 @@ class EffectResolver {
     CombatController combatController,
     String? selectedEnemyId,
     EffectRegistry registry,
+    Random random,
   ) {
+    final ledger = StrikeLedger(random: random);
     final order = [...effective.addedEffects, ...effective.effects];
     final bonusIndex = statusBonusIndex(effective);
     for (var i = 0; i < order.length; i++) {
@@ -209,8 +223,10 @@ class EffectResolver {
             deckController: deckController,
             combatController: combatController,
             selectedEnemyId: selectedEnemyId,
+            ledger: ledger,
           );
     }
+    return ledger;
   }
 
   /// L'indice, dans l'ordre de résolution — les effets ajoutés puis ceux de la
