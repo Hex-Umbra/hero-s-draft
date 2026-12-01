@@ -328,7 +328,7 @@
   "traitRiposteHint": "Quand le héros le frappe : {percent} % de chances de lui poser {amount} {status}.",
   "lootTitle": "Butin : {gold} or",
   "lootHint": "L'or volé est perdu.",
-  "sheetSectionTraits": "Traits",
+  "sheetSectionTraits": "TRAITS",
   "floatDodge": "Esquive !",
   "floatRiposte": "Riposte !",
   "floatGoldLost": "−{gold} or",

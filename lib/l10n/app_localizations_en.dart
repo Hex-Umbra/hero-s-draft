@@ -1325,7 +1325,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lootHint => 'Stolen gold is lost.';
 
   @override
-  String get sheetSectionTraits => 'Traits';
+  String get sheetSectionTraits => 'TRAITS';
 
   @override
   String get floatDodge => 'Dodge!';

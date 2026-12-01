@@ -9,8 +9,8 @@ import 'enemy_effect_strategies.dart';
 /// Le coup qu'un ennemi porte au héros pendant un lancer : ce que les effets
 /// suivants en lisent. Neuf à chaque [EnemyEffectResolver.resolve].
 class EnemyStrike {
-  /// Les PV réellement perdus par le héros : l'Armure et les soins de
-  /// *Ferveur* déjà passés.
+  /// Les PV réellement perdus par le héros, l'Armure déjà passée ; *Ferveur*,
+  /// qui donne de la Force, ne la change pas.
   int hpLost = 0;
 }
 

@@ -1113,7 +1113,7 @@
     }
   },
   "lootHint": "Stolen gold is lost.",
-  "sheetSectionTraits": "Traits",
+  "sheetSectionTraits": "TRAITS",
   "floatDodge": "Dodge!",
   "floatRiposte": "Riposte!",
   "floatGoldLost": "−{gold} gold",

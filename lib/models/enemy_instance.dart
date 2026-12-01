@@ -15,7 +15,8 @@ class EnemyInstance {
   final int intentStep;
   final bool isBoss;
 
-  /// L'or que cet ennemi a volé au héros et rend à sa mort.
+  /// L'or que cet ennemi a volé au héros : il est perdu, il ne revient pas à
+  /// la mort du voleur (B57).
   final int loot;
 
   /// L'id de la charge qui lui ôte sa prochaine action : sa piste `skipAction`

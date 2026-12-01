@@ -2026,7 +2026,7 @@ abstract class AppLocalizations {
   /// No description provided for @sheetSectionTraits.
   ///
   /// In en, this message translates to:
-  /// **'Traits'**
+  /// **'TRAITS'**
   String get sheetSectionTraits;
 
   /// No description provided for @floatDodge.

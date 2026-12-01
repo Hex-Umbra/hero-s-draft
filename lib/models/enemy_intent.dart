@@ -131,7 +131,9 @@ class EnemyEffect {
 
   /// La table des effets qu'un ennemi sait lancer : l'unique déclaration, lue
   /// par le chargement, l'éditeur de contenu et les tests. Une ligne de plus
-  /// demande aussi son genre dans [IntentKind.of] et ses lecteurs.
+  /// demande aussi : pour une ligne `lead`, son genre dans [IntentKind.of] et
+  /// ses lecteurs ; pour une ligne `follow`, [IntentFollow.of], ses visuels dans
+  /// `IntentPips.followVisuals` et une stratégie dans l'interpréteur ennemi.
   static const List<CastableEffect> castable = [
     CastableEffect('damage', EnemyEffectTarget.hero, role: CastableRole.lead),
     CastableEffect('armor', EnemyEffectTarget.self, role: CastableRole.lead),
