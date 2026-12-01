@@ -167,8 +167,9 @@ résout par `EnemyEffectResolver.resolve`, le porteur pour lanceur, chaque effet
 (spec de la vague 3, §7). **Une contre-attaque en dégâts s'écrit dans la même liste**, mais le chargement la refuse
 jusqu'à son premier ennemi : elle pourrait tuer le héros au milieu de sa carte, et ce que devient alors son tour n'est
 pas tranché (vague 3, §7, « Une supposition commune »). En `0.6.4`, une riposte porte **un effet, et un seul**, et ce
-ne peut être qu'un `apply_status` → `hero` : le larcin et le vol de vie lisent un coup de l'ennemi, qu'une riposte n'a
-pas, et l'aide de la fiche n'en formule qu'un (§6.3).
+ne peut être qu'un `apply_status` → `hero` : B71 donne à la riposte de « contre-attaquer, ou lui poser un statut ou
+une charge », ni le larcin ni le vol de vie — celui-ci lirait d'ailleurs un coup de l'ennemi, qu'une riposte n'a pas —,
+et l'aide de la fiche n'en formule qu'un (§6.3).
 
 **A13 — Ce qui se voit d'un trait s'écrit dans un journal du porteur, `EntityStats.traitLog`, hors sauvegarde, que
 Flame lit par différence** *(filtres 5, puis 8)*. Une esquive ne change aucune stat, une riposte que la charge reçue :
@@ -193,8 +194,8 @@ la dose d'un statut ou d'une charge (« 2 »), le pourcentage du vol de vie (« 
 reste (la Puissance « +2 », l'Armure « +10 »). `IntentPips` (`lib/game/systems/`) ne peut lire le convertisseur
 de la table, qui vit sous `lib/ui/` : il garde ses visuels en Dart, comme aujourd'hui pour la Défense et la Puissance
 (`intent_texts.dart:67-74`), et un test les compare à la table. **La Foudre du Slime d'orage** se pose à côté de son
-attaque de 4, un éclair orange (`bolt`) ; à 6 dégâts ou plus, l'attaque prend `flash_on`, le dessin même de la
-Foudre, que la couleur seule sépare. B6 s'applique — la pastille à la couleur de son statut, B31 n'exceptant que la
+attaque de 4, un éclair orange (`bolt`) ; à 6 dégâts ou plus, l'attaque prend `flash_on`, le même dessin que
+la Foudre, arrondi (`flash_on_rounded`), que la couleur seule sépare. B6 s'applique — la pastille à la couleur de son statut, B31 n'exceptant que la
 Puissance — ; le risque se regarde au test manuel M5.
 
 **A16 — La phrase d'une intention à deux effets** *(visible ; filtre 6)*. Une phrase, celle du coup, que le complément
@@ -223,16 +224,21 @@ Corbeau a un calque Ombre, laissé vide par la grille `--sans-ombre`
 ([son brief](../../../art_src/sprites/corbeau/tier_1/corbeau_brief.md), « La grille fine ») : la commande d'export de
 tous les sprites rend une image transparente de 196 × 196, qui se dessine sans rien montrer. Rendre l'ombre facultative
 toucherait le modèle, le peintre de silhouette et l'éditeur, que la vague ne reprend pas. **Mais le test des vrais
-assets la refuserait** : `_spriteFaults` (`test/unit/referential_integrity_test.dart:661-690`, lu par le test
-`:638-647`) veut une ombre dans les 12 dernières rangées, et aucune créature opaque dans ces rangées. Deux sprites
+assets la refuserait** : `_spriteFaults` (`test/unit/referential_integrity_test.dart:661-696`, la fonction `:665-696`,
+lue par le test des ennemis `:638-647`) veut une ombre dans les 12 dernières rangées (le verdict, `:692-694`), et aucune
+créature opaque dans ces rangées. Deux sprites
 validés y échouent : le Corbeau, sans ombre ; **l'Araignée**, dont l'ombre est remontée à `--pieds 136` à la demande du
 propriétaire, et dont les pattes avant descendent jusqu'à 11 pixels sous son sol
 ([son brief](../../../art_src/sprites/araignee/tier_1/araignee_brief.md), « L'ombre remontée ») — la borne de l'outil
 de grille, `MARGE − 1` (`art_src/tools/creature_grille.py:169`), et ce que la mise en scène admet déjà (« une arme ou une
-queue peut descendre plus bas », §5.2). `_spriteFaults` s'amende sur ces deux points, et garde les autres (les tailles
-égales, l'alpha 0 ou 255) : une ombre vide est admise, une ombre non vide doit toucher les 12 dernières rangées ; une
-créature opaque plus de 11 pixels sous son sol reste une faute — la rangée exacte se mesure au plan, sur la règle de
-`creature_grille.py:163-169`.
+queue peut descendre plus bas », §5.2). `_spriteFaults` sert aussi au test des héros (`:596-617`, appel `:601`, dont le
+commentaire `:594-595` mesure la créature « au plus H − 13 ») : il s'amende donc par **deux paramètres nommés, aux
+valeurs d'aujourd'hui par défaut** — l'ombre vide admise ou non, la profondeur admise de la créature sous son sol —, et
+garde le reste (les tailles égales, l'alpha 0 ou 255). L'appel des héros reste tel quel, à sa règle stricte ; **seul le
+test des ennemis passe les tolérances, et elles valent pour tous les ennemis**, non pour deux ids : une ombre vide est
+admise, une ombre non vide doit toucher les 12 dernières rangées ; une créature opaque plus de 11 pixels sous son sol
+reste une faute — la lecture de la mise en scène §5.2, un mécanisme plutôt qu'une liste (arbitrage de l'orchestrateur,
+O6). La rangée exacte se mesure au plan, sur la règle de `creature_grille.py:163-169`.
 
 **A20 — Les traits comptent parmi les trois icônes, toujours montrés en tête** *(filtre 1 : B103 et B136)*. B103 montre
 trois icônes, B136 met un trait toujours en tête et jamais sous « +N » : `statusIcons` prend les traits d'abord, puis
@@ -293,8 +299,8 @@ marquée « (provisoire) » là où elle s'applique.**
 - **P8 — L'éclaboussure de *Ricochant* quand le coup principal est esquivé.** Aujourd'hui, chaque coup sur la cible
   unique fait éclabousser les autres ennemis d'une part de `initialDamage` (`strategies.dart:65-86`), et jusqu'ici un coup
   portait toujours. (a) **Un coup esquivé ne ricoche pas** : rien n'éclabousse les autres ; (b) elle part
-  quand même, chaque éclaboussure ayant son propre jet sur un esquiveur. **Recommandation : (a)** — *Ricochant* répartit
-  « la part du coup » à partir de la cible frappée (spec P-44 lot 1, A17) : sans impact, rien ne rebondit ; et le joueur
+  quand même, chaque éclaboussure ayant son propre jet sur un esquiveur. **Recommandation : (a)** — pour *Ricochant*, « la cible
+  frappée, les autres ennemis vivants prennent leur part du coup » (le commentaire du code, `strategies.dart:65-66`) : sans impact, rien ne rebondit ; et le joueur
   lit « Esquive ! » sans voir les voisins blessés par un coup qui n'a pas eu lieu. Quand la cible principale n'esquive
   pas, une éclaboussure sur un Kobold a son propre jet (A11), dans les deux options.
 
@@ -576,8 +582,9 @@ Chaque sprite, deux commandes, depuis `art_src/tools/` (`art_src/docs/workflow_c
 `python export_jeu.py <source> ../../assets/data/enemies/<id>/sprite.png --calques Créature --taille LxH`, puis la même
 avec `--calques Ombre` vers `sprite_shadow.png`. Aucune couleur convertie. Pour le Corbeau, le plan vérifie d'abord que son
 calque Ombre est vide ; s'il ne l'était pas, l'export s'arrête et la question remonte au propriétaire. Le contrôle des
-sprites livrés (`referential_integrity_test.dart:638-647`, `_spriteFaults` `:661-690`) refuserait l'ombre vide du Corbeau
-et les pattes de l'Araignée sous son sol : il s'amende avant l'export, comme A19 le dit. Puis
+sprites livrés (`referential_integrity_test.dart:638-647`, `_spriteFaults` `:661-696`) refuserait l'ombre vide du Corbeau
+et les pattes de l'Araignée sous son sol : il s'amende avant l'export, comme A19 le dit — deux paramètres nommés, que
+seul le test des ennemis passe ; celui des héros (`:596-617`) garde sa règle stricte. Puis
 `dart run tool/sync_assets.dart` ajoute les sept dossiers au `assets:` de `pubspec.yaml` (`:53-56`), et `--check` passe.
 
 ---
@@ -690,9 +697,12 @@ tous ses coups sur elle ont été esquivés. `ApplyStatusEffectStrategy` (`strat
 pour une cible ennemie, ne pose rien sur un ennemi que le dernier effet de dégâts **qui le précède** dans la résolution a
 entièrement manqué ; ce qui précède tout coup se pose. Le registre passe aux stratégies par un paramètre neuf de
 `EffectStrategy.resolve` (`effect_strategy.dart:9-19`), que les stratégies autres que les dégâts et les statuts ignorent.
-**La Marque du Mage (provisoire, P6 a)** : `resolveCard` rend aussi, des registres de ses résolutions, les ennemis que
-la carte a entièrement manqués ; `applyPlayerCardPlay` et `playSignature` le passent à `_afterCardPlayed`
-(`combat_controller.dart:316-355`), qui le met dans `PassiveEvent` ; `MageMarkPassive` ne pose rien sur un tel ennemi et
+**La Marque du Mage (provisoire, P6 a)** : `_resolveEffects` crée et **rend** son registre ; `resolveCard` garde son
+`bool` (que quinze tests assertent, `grep -rn "expect(played" test/unit`) et verse, des registres de ses résolutions, les
+ennemis que la carte a entièrement manqués — ceux qu'aucune résolution n'a touchés, l'écho compris — dans un
+**collecteur passé par un paramètre nommé facultatif**, que seul le contrôleur passe (arbitrage de l'orchestrateur, O7) ;
+`applyPlayerCardPlay` (`combat_controller.dart:228-256`) et `playSignature` (`:265-308`) le transmettent à
+`_afterCardPlayed` (`:316-355`), qui le met dans `PassiveEvent` ; `MageMarkPassive` ne pose rien sur un tel ennemi et
 ne consomme pas son compteur. Le Poison et le Feu déjà posés ne s'esquivent pas : ils ne passent pas par `_strike` (B4).
 **Un Kobold gelé esquive (provisoire, P7 a)** : `dodgeChance` ne lit pas les charges.
 
@@ -754,9 +764,10 @@ propre (provisoire, P4). La phrase (`explanation`, `:91-109` ; `EnemySheetView._
 celle du coup seul quand l'intention n'a qu'un effet, inchangée ; sinon une clé par complément. `{status}` est le nom du
 statut (`statusName`) ou de la charge (`ChargeData.name`) : `explanation` reçoit la fonction qui le donne par un
 paramètre **nommé et facultatif**, `statusName`, `l10n.statusName` par défaut ; tout lecteur du jeu passe celle qui lit
-aussi le catalogue des charges. Les appels d'aujourd'hui, qui ne le passent pas — le filet de la vague 3
-(`enemy_phase_characterization_test.dart:66-71`) et le parcours de la table (`enemy_intent_test.dart:388`) —, restent
-tels quels : c'est l'invariant de la partie 1 (§10).
+aussi le catalogue des charges. Les appels d'aujourd'hui, qui ne le passent pas, restent tels quels : celui du filet de
+la vague 3 (`enemy_phase_characterization_test.dart:69-74`) — c'est l'invariant de la partie 1 (§10) — et celui du
+parcours de la table (`enemy_intent_test.dart:387`), qui change pourtant à la ligne d'avant, `compactValue(intent.lead)`
+(`:386`), avec le `l10n` de §6.1.
 
 | Clé | Français | Anglais |
 |:---|:---|:---|
@@ -879,8 +890,8 @@ hasard se fixe par des ennemis de test à 0 ou 100 %, comme le critique, ou par 
 | **Les parcours de la table** | `enemy_intent_test.dart:402` | Chaque ligne, tête ou complément, et chaque intention et chaque riposte de chaque ennemi livré, par tous leurs lecteurs |
 | **L'inventaire** | `test/unit/inventory_controller_test.dart` | `loseGold` : plafonné, rend ce qu'il a retiré |
 | **Les ennemis livrés** | `enemy_intent_test.dart:309`, `real_bundle_load_test.dart:91`, `:117` | Les onze ennemis chargés ; les intentions et les traits de §4.6 ; **B130** : pour chaque ennemi livré sauf l'Orc, `xp` = le prix de l'acte 1, niveau 1, arrondi aux 5 du dessous, `gold` = 5 + `xp` / 5 |
-| **Les comptes en dur des vrais assets** | `real_bundle_load_test.dart:26` (le titre, « 143 fichiers ») et `:59-67` (`enemy.json`, `4`) ; `entity_id_convention_test.dart:72-81` (`143`, « 4 enemy.json ») | **Rouges à la partie 2** : 150 fichiers d'entité, 11 `enemy.json` |
-| **Le contrôle des sprites livrés** | `referential_integrity_test.dart:638-647`, `_spriteFaults` `:661-690` | **Amendé avant l'export (partie 2)**, comme A19 : une ombre vide admise ; une créature jusqu'à 11 pixels sous son sol admise, au-delà une faute ; le reste inchangé. Les onze sprites passent |
+| **Les comptes en dur des vrais assets** | `real_bundle_load_test.dart:26` (le titre, « 143 fichiers ») et `:59-67` (`enemy.json`, `4`) ; `entity_id_convention_test.dart:72-81` (`143`, « 4 enemy.json ») ; `test/unit/audio/audio_catalogue_test.dart:47-55` (`96` fichiers de contenu, « 4 ennemis ») | **Rouges à la partie 2** : 150 fichiers d'entité, 11 `enemy.json` ; 103 fichiers de contenu, « 11 ennemis » |
+| **Le contrôle des sprites livrés** | `referential_integrity_test.dart:638-647` (les ennemis), `:596-617` (les héros), `_spriteFaults` `:661-696` | **Amendé avant l'export (partie 2)**, comme A19 : deux paramètres nommés, aux valeurs d'aujourd'hui par défaut ; le test des ennemis passe les tolérances — une ombre vide admise, une créature jusqu'à 11 pixels sous son sol admise, au-delà une faute — pour tous les ennemis ; celui des héros reste tel quel, à sa règle stricte. Les onze sprites d'ennemis et les trois héros passent |
 | **Le filet de la vague 3** | `enemy_phase_characterization_test.dart` | **Inchangé à la partie 1.** À la partie 2, seules les attentes de lecture du Gobelin changent (ses lectures, `:55-82`) — deux pastilles, la phrase du larcin — ; ses PV et son Armure attendus restent mot pour mot, et le vérificateur relit ce diff ligne à ligne |
 | **Le debug** | `debug_actions_test.dart` | `setTraitChance` : forcée, puis rendue |
 | **L'éditeur** | `entity_descriptor_test.dart`, `entity_validator_test.dart` | Les motifs neufs, et les listes exactes de `entity_descriptor_test.dart:496-504` sur la table étendue ; un trait inconnu refusé ; le gabarit inchangé |
@@ -888,12 +899,13 @@ hasard se fixe par des ennemis de test à 0 ou 100 %, comme le critique, ou par 
 
 **La preuve que le chemin des cartes ne change que là où la riposte et l'esquive entrent** : dans `git diff` sur
 `lib/game/services/effects/` et `effect_resolver.dart`, seuls bougent `_strike` ; `DamageEffectStrategy.resolve`, là où il
-appelle `_strike` sur la cible (`strategies.dart:57-64`) et sur les éclaboussures (`:77-84`, P8) ; `ApplyStatusEffectStrategy` ;
-le paramètre neuf de `EffectStrategy.resolve` et ses implémentations ; dans `_resolveEffects`, la création du registre
-des coups ; dans `resolveCard`, ce qu'il rend pour P6 ; et, hors de ces fichiers, `_afterCardPlayed`, `PassiveEvent` et
-`MageMarkPassive` (P6) ; sur tout `git diff -- test`, aucune assertion du chemin
-du héros ne change — les tests qui jouent une carte ne changent que pour passer le paramètre neuf, et le vérificateur
-le relit.
+appelle `_strike` sur la cible (`strategies.dart:57-64`) et sur les éclaboussures (`:77-84`), et la condition de
+l'éclaboussure (`:67-68`, P8) ; `ApplyStatusEffectStrategy` ; le paramètre neuf de `EffectStrategy.resolve` et ses
+implémentations ; dans `_resolveEffects`, le registre des coups qu'il crée et rend ; dans `resolveCard`, le collecteur
+facultatif de P6, son `bool` gardé ; et, hors de ces fichiers, `applyPlayerCardPlay` (`combat_controller.dart:228-256`)
+et `playSignature` (`:265-308`), qui passent le collecteur, `_afterCardPlayed`, `PassiveEvent` et `MageMarkPassive`
+(P6) ; sur tout `git diff -- test`, aucune assertion du chemin du héros ne change — les quinze `expect(played…)`
+compris —, les tests qui jouent une carte ne changent que pour passer le paramètre neuf, et le vérificateur le relit.
 
 ### 9.1. Ce qui s'atteint en jeu, et comment
 
@@ -916,7 +928,7 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-4`) les reprend :
 | M1 | Plusieurs combats de l'acte 1 | Des rats par deux, posés côte à côte sur l'arc, plus petits que leurs voisins ; les ennemis neufs, chacun son sprite ; le Slime et le Gobelin redessinés |
 | M2 | Six ennemis (« Faire apparaître ») | L'arc à six, chacun à sa place, rien sous la barre du haut |
 | M3 | Survole chaque ennemi neuf, ouvre sa fiche | Les pastilles de §6.1, le libellé du coup, la phrase à deux effets de §6.2, en français puis en anglais |
-| M4 | Le Kobold, la ligne de ses statuts, sa fiche | 💨 « 20 % » en vert, en tête ; la section « Traits » et sa phrase |
+| M4 | Le Kobold, la ligne de ses statuts, sa fiche | 💨 « 20 % » en vert, en tête ; la section « Traits » et sa phrase (provisoire, P5) |
 | M5 | Le Slime d'orage, ses deux pastilles ; puis le même en élite, ou monté par l'onglet Run, jusqu'à une attaque de 6 ou plus | Les deux éclairs se distinguent-ils ? À 6 et plus, l'attaque prend `flash_on`, le dessin même de la Foudre : seule la couleur les sépare (A15) |
 | M6 | Frappe le Kobold, « Trait à 100 % » | « Esquive ! », aucun dégât ; une carte « dégâts puis Poison » ne lui pose rien (P1) ; une carte *Ricochant* qu'il esquive n'éclabousse pas ses voisins (P8) ; en Mage, la Marque ne s'y pose pas et la carte de dégâts suivante marque (P6) |
 | M7 | Frappe un Slime de givre, « Trait à 100 % », d'une carte à plusieurs coups | « Riposte ! » à chaque coup, le Gel qui monte sur le héros ; à 5, le héros gelé au tour suivant, pas avant |
@@ -995,6 +1007,16 @@ nu sur le décor, dans l'arc, à sa taille ; le Slime et le Gobelin redessinés.
 - **Une riposte de Gel sur un héros déjà en attente** ne pose rien (`charge_rules.dart:75`).
 - **`entity_descriptor_test.dart:496-504`** attend des listes exactes, qui changent avec la table étendue.
 - **`flutter gen-l10n`** après chaque retouche d'un ARB.
+- **Le test des héros garde sa règle stricte** après l'amendement de `_spriteFaults` : son appel (`referential_integrity_test.dart:601`) ne change pas.
+- **P6 par l'écho et par une signature** : une carte manquée à sa première résolution puis touchée à la seconde marque
+  l'ennemi ; une signature (`playSignature`) suit le même chemin que la carte.
+- **P8 sur une carte à plusieurs coups** : un coup esquivé n'éclabousse pas, le suivant qui porte éclabousse.
+- **Une riposte de Poison**, sa durée comprise, est admise au chargement : la ligne des statuts vers le héros y vaut
+  comme dans une intention.
+- **`compactValue` d'un vol de vie** : « 50 % » en français, « 50% » en anglais.
+- **La Foudre d'une riposte**, rompue à 3 pendant le tour du héros puis remise à 0 à la fin de son tour, se fixe par un
+  test de contrôleur.
+- **`DebugActions.maxEnemiesOnBoard == EncounterSystem.boardEnemies`**, à côté de `debug_actions_test.dart:372`.
 - **Le coup esquivé** : rien n'est écrit sur l'esquiveur que son `traitLog` ; pas de `noteHit`, pas de critique tiré, pas de
   riposte ; le registre des coups vit le temps d'une résolution — l'écho en ouvre un neuf.
 - **La riposte après le coup, avant le nettoyage** : le porteur à 0 PV est encore dans `state.enemies` quand `_strike`

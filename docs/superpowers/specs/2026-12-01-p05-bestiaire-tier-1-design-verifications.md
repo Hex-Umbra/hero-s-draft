@@ -39,6 +39,8 @@ Ce fichier accompagne [la spec](2026-12-01-p05-bestiaire-tier-1-design.md). L'or
 | O3 | Les deux éclairs voisins du Slime d'orage (tour 1, K4) : une question P ? | T | B6 s'applique — la pastille à la couleur de son statut, B31 n'excepte que la Puissance ; le risque reste au test manuel M5, avec l'attaque à 6 ou plus | Une question P neuve, une icône distincte pour la Foudre posée : amenderait B6 | 1 |
 | O4 | La ligne P-05 de `docs/ROADMAP.md`, que la fiche nomme pour `memory-bank-sync` (tour 1, K6) | T | La vague n'y touche pas : P-05 ne se ferme qu'à la clôture du chantier (README, ligne « la clôture » ; orchestration §3.7) | La mettre à jour à chaque vague | 1 |
 | O5 | Qui met à jour les catalogues (tour 1, K8) | T | L'orchestrateur, en 3.8 : le catalogue des ennemis renvoie aux données du tier 1 ; `memory-bank-sync` ne tient pas `docs/chantier_bestiaire/`. Le catalogue des mécanismes n'a pas de colonne « livré » : il ne change pas | Une tâche de la partie 2 ; `memory-bank-sync` | 5, 7 |
+| O6 | La tolérance des sprites (tour 2, V2-1) : `_spriteFaults` sert aussi au test des héros | T | Des paramètres nommés, aux valeurs d'aujourd'hui par défaut ; seul le test des ennemis passe les tolérances (ombre vide, 11 pixels sous le sol), pour tous les ennemis | Desserrer la règle pour tous, héros compris ; des tolérances pour deux ids seulement | 4, 5 |
+| O7 | Le canal des ennemis entièrement manqués (tour 2, V2-4) | T | `resolveCard` garde son `bool` ; un collecteur nommé et facultatif, que seul le contrôleur passe | Changer le type de retour (quinze assertions du chemin du héros bougeraient) | 8 |
 | O2 | « D1 » du rédacteur : la Foudre qu'une riposte charge se rompt à 3 points pendant le tour du héros et sa fermeture de tour la remet à 0 | T, **reclassée de D** | Lecture tenue : la règle acquise d'ADR-117 (D4 ; D86 du brainstorm v3) s'applique telle quelle, comme B137 le fait pour le Gel ; rien n'est à amender pour écrire la vague. Signalée au propriétaire au §0 du compte rendu et par le test manuel M8 | Arrêter la vague pour une question D : aucune décision n'est à amender ; une règle propre aux ripostes : amenderait D86 | 1 |
 
 ## 2. Les questions du propriétaire
@@ -50,9 +52,9 @@ Nées en écrivant la spec, toutes visibles du joueur (classe P), appliquées à
 - **P3** — le vol de vie : son arrondi et sa lecture à l'écran.
 - **P4** — un nom propre pour la morsure de l'Araignée.
 - **P5** — la place des traits dans la fiche de l'ennemi.
-- **P6** — la Marque du Mage sur un ennemi qui a esquivé tous les coups de la carte (née au tour 1, K1 et M1). Recommandée : (a) elle ne se pose pas, son compteur du tour n'est pas consommé ; écartée : (b) elle se pose, la carte ayant été jouée — contre la lettre de B4.
-- **P7** — un porteur gelé garde-t-il ses traits : un slime gelé riposte-t-il, un Kobold gelé esquive-t-il (née au tour 1, K2) ? Recommandée : (a) il les garde — un trait est permanent, le Gel ôte une action ; écartée : (b) ni riposte ni esquive tant que son gel est en attente.
-- **P8** — l'éclaboussure de *Ricochant* quand le coup principal est esquivé (née au tour 1, M7). Recommandée par le rédacteur : (a) un coup esquivé ne ricoche pas — *Ricochant* répartit la part du coup depuis la cible frappée ; écartée : (b) elle part quand même, chaque éclaboussure ayant son jet. Dans les deux, une éclaboussure sur un Kobold a son propre jet.
+- **P6** — la Marque du Mage sur un ennemi qui a esquivé tous les coups de la carte (née au tour 1, K1 et M1).
+- **P7** — un porteur gelé garde-t-il ses traits : un slime gelé riposte-t-il, un Kobold gelé esquive-t-il (née au tour 1, K2) ?
+- **P8** — l'éclaboussure de *Ricochant* quand le coup principal est esquivé (née au tour 1, M7).
 
 Aucune question de classe D (O2).
 
@@ -61,5 +63,8 @@ Aucune question de classe D (O2).
 | Tour | Mode | Bloquants | Moyens | Mineurs | Rédaction | Corrigé | Contesté et tranché |
 |:---:|:---|:---:|:---:|:---:|:---:|:---|:---|
 | 1 | complet, trois vérificateurs neufs en parallèle (le moteur et le code, M ; les décisions et le périmètre, K ; les données, la lecture et les tests, L), sur `331bdfcc` — **à corriger** | 0 | 4 | 18 | 5 | Par le rédacteur repris avec son contexte. Les moyens : la Marque du Mage sur un esquiveur, devenue P6 (K1 = M1) ; deux sprites livrés qui rendraient rouge le test des sprites des vrais assets, l'ombre vide du Corbeau et l'Araignée sous son sol (L1) ; une riposte qui admettrait le vol d'or (L4 = M2) ; la Puissance qui exigerait une durée (M3). Les mineurs : deux P neuves (P7, K2 ; P8, M7), les marques « (provisoire) », l'anglais des aides, les tests existants rendus rouges, l'appel `dodges(0)` mort, la riposte bornée à un effet, les signatures facultatives qui gardent le filet de la vague 3, l'aller-retour de `loot`, le plafond du debug | O2 (D1 reclassé), O3 (K4), O4 (K6), O5 (K8) |
+| 2 | différentiel, vérificateur neuf, sur `359d8421` — **prête** | 0 | 0 | 4 | 6 | Au passage, par le rédacteur : la tolérance des sprites en paramètres, les héros à leur règle stricte (V2-1) ; un compte en dur de plus, `audio_catalogue_test` (V2-3) ; le collecteur des manqués à côté du `bool` (V2-4) ; trois endroits de plus à la preuve du chemin des cartes (V2-5) ; six retouches de rédaction | O6 (V2-1), O7 (V2-4) |
 
 ## 4. Pour le Review Focus du plan
+
+La liste est à la fin de la spec, sous « Pour le Review Focus du plan » : les trous de test remontés par les tours 1 et 2 y ont été versés.
