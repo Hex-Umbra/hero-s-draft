@@ -9,6 +9,8 @@ import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
+import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
@@ -405,6 +407,131 @@ void main() {
       ]);
     });
 
+    test(
+        'les sept ennemis neufs : leurs valeurs, leur place, leurs intentions et leurs traits (spec 4.6)',
+        () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      Map<String, dynamic> status(String id, int value, {int? duration}) => {
+            'type': 'apply_status',
+            'statusId': id,
+            'value': value,
+            'duration': ?duration,
+            'target': 'hero',
+          };
+      Map<String, dynamic> riposte(String statusId) => {
+            'type': 'riposte',
+            'chance': 50,
+            'effects': [status(statusId, 1)],
+          };
+      Map<String, dynamic> strike(int value) =>
+          {'type': 'damage', 'value': value, 'target': 'hero'};
+
+      // id : (nameFr, nameEn, maxHp, baseDamage, place, xp, gold, intentions,
+      // traits) ; critChance 5 et tier 1 pour tous.
+      final expected = <String, (
+        String,
+        String,
+        int,
+        int,
+        double,
+        int,
+        int,
+        List<Object?>,
+        List<Object?>,
+      )>{
+        'rat': ('Rat', 'Rat', 8, 3, 0.5, 10, 7, [
+          {
+            'effects': [strike(3)],
+          },
+        ], []),
+        'slime_givre': ('Slime de givre', 'Frost Slime', 18, 3, 1.0, 30, 11, [
+          {
+            'effects': [strike(3), status('freeze', 2)],
+          },
+        ], [
+          riposte('freeze'),
+        ]),
+        'slime_braise': ('Slime de braise', 'Ember Slime', 18, 3, 1.0, 30, 11, [
+          {
+            'effects': [strike(3), status('burn', 1)],
+          },
+        ], [
+          riposte('burn'),
+        ]),
+        'slime_orage': ("Slime d'orage", 'Storm Slime', 18, 4, 1.0, 30, 11, [
+          {
+            'effects': [strike(4), status('shock', 1)],
+          },
+        ], [
+          riposte('shock'),
+        ]),
+        'araignee_venimeuse': (
+          'Araignée venimeuse',
+          'Venomous Spider',
+          16,
+          2,
+          1.0,
+          25,
+          10,
+          [
+            {
+              'effects': [strike(2), status('poison', 1, duration: 3)],
+            },
+          ],
+          [],
+        ),
+        'corbeau_charognard': (
+          'Corbeau charognard',
+          'Carrion Crow',
+          16,
+          4,
+          1.0,
+          30,
+          11,
+          [
+            {
+              'effects': [
+                strike(4),
+                {'type': 'lifesteal', 'value': 50, 'target': 'self'},
+              ],
+            },
+          ],
+          [],
+        ),
+        'kobold_eclaireur': (
+          'Kobold éclaireur',
+          'Kobold Scout',
+          14,
+          4,
+          1.0,
+          30,
+          11,
+          [
+            {
+              'effects': [strike(4)],
+            },
+          ],
+          [
+            {'type': 'dodge', 'chance': 20},
+          ],
+        ),
+      };
+
+      for (final entry in expected.entries) {
+        final e = registry.enemies.firstWhere((e) => e.id == entry.key);
+        final row = entry.value;
+        expect(
+          (e.nameFr, e.nameEn, e.maxHp, e.baseDamage, e.critChance, e.tier,
+              e.place, e.xp, e.gold),
+          (row.$1, row.$2, row.$3, row.$4, 5, 1, row.$5, row.$6, row.$7),
+          reason: e.id,
+        );
+        expect([for (final i in e.intents) i.toJson()], row.$8,
+            reason: e.id);
+        expect([for (final t in e.traits) t.toJson()], row.$9, reason: e.id);
+      }
+    });
+
     test('la Puissance de l Orc dure 99 tours (A9)', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
@@ -651,7 +778,8 @@ void main() {
       }
     });
 
-    test('chaque intention de chaque ennemi livre est lue', () async {
+    test('chaque intention et chaque trait de chaque ennemi livre sont lus',
+        () async {
       final registry = await loadGameDataRegistry(rootBundle);
       for (final enemy in registry.enemies) {
         for (final intent in enemy.intents) {
@@ -661,7 +789,64 @@ void main() {
             reason: enemy.id,
           );
         }
+        for (final l10n in locales) {
+          expect(
+            StatusReadout.ofTraits(
+              enemy.traits,
+              registry.charges,
+              l10n,
+              l10n.localeName,
+            ),
+            hasLength(enemy.traits.length),
+            reason: enemy.id,
+          );
+          final sheet = EnemySheetView.of(
+            EnemyInstance(
+              data: enemy,
+              stats:
+                  EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
+              currentIntent: enemy.intents.first,
+            ),
+            charges: registry.charges,
+            l10n: l10n,
+            locale: l10n.localeName,
+          );
+          expect(sheet.traits, hasLength(enemy.traits.length),
+              reason: enemy.id);
+        }
+        for (final trait in enemy.traits.whereType<RiposteTrait>()) {
+          for (final effect in trait.effects) {
+            expect(
+              RiposteTrait.castable.any((line) => line.admits(effect)),
+              isTrue,
+              reason: enemy.id,
+            );
+          }
+        }
       }
+
+      // Deux gardes contre un parcours vide.
+      expect(
+        {
+          for (final e in registry.enemies)
+            if (e.traits.isNotEmpty) e.id,
+        },
+        {'kobold_eclaireur', 'slime_braise', 'slime_givre', 'slime_orage'},
+      );
+      expect(
+        {
+          for (final e in registry.enemies)
+            if (e.intents.any((i) => i.effects.length == 2)) e.id,
+        },
+        {
+          'araignee_venimeuse',
+          'corbeau_charognard',
+          'gobelin',
+          'slime_braise',
+          'slime_givre',
+          'slime_orage',
+        },
+      );
     });
   });
 }

@@ -656,6 +656,34 @@ void main() {
       expect(price(shipped('orc')), closeTo(75.9, 0.01));
     });
 
+    test(
+        'B130 sur les onze ennemis livres : le prix de la spec 4.6, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc excepte',
+        () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      expect(registry.enemies, hasLength(11));
+      const prices = {
+        'rat': 11.65,
+        'slime_givre': 31.8,
+        'slime_braise': 31.8,
+        'slime_orage': 33.9,
+        'araignee_venimeuse': 29.2,
+        'corbeau_charognard': 33.4,
+        'kobold_eclaireur': 32.9,
+        'gobelin': 39.0,
+        'slime': 27.9,
+        'squelette': 53.1,
+        'orc': 75.9,
+      };
+      for (final e in registry.enemies) {
+        expect(price(e), closeTo(prices[e.id]!, 0.01), reason: e.id);
+        if (e.id == 'orc') continue;
+        expect(e.xp, (price(e) / 5).floor() * 5, reason: e.id);
+        expect(e.gold, 5 + e.xp ~/ 5, reason: e.id);
+      }
+      final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
+      expect((orc.xp, orc.gold), (100, 25));
+    });
+
     EnemyIntent stealIntent() => EnemyIntent([
           EnemyEffect(
             CardEffect(type: 'damage', value: 5),

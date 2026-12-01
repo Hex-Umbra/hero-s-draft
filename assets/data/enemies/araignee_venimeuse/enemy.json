@@ -1,0 +1,31 @@
+{
+  "id": "araignee_venimeuse",
+  "name_en": "Venomous Spider",
+  "name_fr": "Araignée venimeuse",
+  "maxHp": 16,
+  "baseDamage": 2,
+  "spritePath": "assets/data/enemies/araignee_venimeuse/sprite.png",
+  "shadowPath": "assets/data/enemies/araignee_venimeuse/sprite_shadow.png",
+  "tier": 1,
+  "xp": 25,
+  "critChance": 5,
+  "gold": 10,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 2,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "poison",
+          "value": 1,
+          "duration": 3,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "corbeau_charognard",
+  "name_en": "Carrion Crow",
+  "name_fr": "Corbeau charognard",
+  "maxHp": 16,
+  "baseDamage": 4,
+  "spritePath": "assets/data/enemies/corbeau_charognard/sprite.png",
+  "shadowPath": "assets/data/enemies/corbeau_charognard/sprite_shadow.png",
+  "tier": 1,
+  "xp": 30,
+  "critChance": 5,
+  "gold": 11,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        },
+        {
+          "type": "lifesteal",
+          "value": 50,
+          "target": "self"
+        }
+      ]
+    }
+  ]
+}
