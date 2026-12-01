@@ -36,6 +36,10 @@ médaillons et aux entités), **[ADR-109](ADR-109-signatures-hors-du-deck.md)** 
 **[ADR-114](ADR-114-les-evolutions-de-signature.md)** (la barre de signatures devient des médaillons et
 un détail). Chacun de ces ADR ne change que de Statut.
 
+**Fusionné dans `main` le 2026-11-30 par la PR #64** (commit de fusion `6a4e8ee1`), avec la vague 3 entière, et tagué sur ce commit le même jour ; CI de `main` verte sur `1eabd370` et release verte — constaté le 2026-12-01 à la porte d'entrée de la vague 4 ([README du chantier](../../docs/chantier_bestiaire/README.md), §4).
+
+**Complété le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) sur la ligne des statuts au-dessus de la tête : les traits d'un ennemi en tête, toujours montrés (B136, qui amende B103).
+
 ### Contexte
 
 La vague 2 posait chaque ennemi dans une carte composée — fond, créature recadrée, cadre de ronce —,

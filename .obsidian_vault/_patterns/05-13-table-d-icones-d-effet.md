@@ -33,7 +33,7 @@ son cœur rouge au panneau ; 18 re-comptées le 2026-11-18 (`grep -c '"icon"' as
 des entités ([`_patterns/17-00`](17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.7) ;
 le registre la porte en `effectIcons`, `EffectIconTable.empty()` par défaut. `GameScreen` la lit
 dans le registre et la passe à `SignatureBar` et à `CombatSidePanels`, qui la passe à
-`StatusEffectsPanel` ; le panneau des éléments du tutoriel la lit sur `engine.data`. *Sur la branche de la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)),
+`StatusEffectsPanel` ; le panneau des éléments du tutoriel la lit sur `engine.data`. *Depuis la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)),
 ces trois widgets disparaissent : `GameScreen` la passe au détail d'une signature (`SignatureDetail`)
 et la clôt dans `effectVisuals`, la fonction qu'il donne à `HerosDraftGame` pour l'icône d'un médaillon —
 Flame ne lit rien de `lib/ui/`. **Aucun widget
@@ -59,7 +59,12 @@ ne lit le registre lui-même** : la table descend par paramètre, comme les autr
 > lisent pas la table ([ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)) ; depuis
 > la vague du langage des intentions, sur sa branche, **une pastille par effet**, dans l'ordre des
 > effets, son icône et sa couleur lues sur le genre de l'effet (`IntentKind`), toujours pas sur la
-> table ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) ; l'icône de la rune
+> table ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) ; depuis la vague 4, sur sa branche
+> ([ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), **le complément d'un coup** prend
+> l'icône et la couleur de `status:<id>` de la table — Poison, Gel, Feu, Foudre —, recopiées en Dart
+> dans `IntentPips.followVisuals` parce que `lib/game/systems/` ne lit pas le convertisseur de
+> `lib/ui/`, **et un test les compare à la table** ; le vol de vie (`favorite_rounded` vert) et le
+> larcin (`paid_rounded` or) n'y ont pas d'entrée ; l'icône de la rune
 > *Précis*, qui reprend le Vulnérable des cartes (`gps_fixed_rounded`) quand le critique de la
 > table est `flare_rounded`. Passer les faces, les émojis et *Précis* sur le document est la ligne
 > P-55 de `docs/ROADMAP.md`.

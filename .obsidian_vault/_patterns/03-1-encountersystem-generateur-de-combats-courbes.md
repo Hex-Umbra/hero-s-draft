@@ -78,10 +78,30 @@ entiers.
    - $$\text{Dégâts\_Scalés} = \text{round}(\text{baseDamage} \times \text{DamageMultiplier})$$ avec $\text{DamageMultiplier} = (1.0 + 0.04 \times (EnemyLevel - 1)) \times ActFactor_{Dmg} \times NodeMultiplier$
    - $ActFactor_{HP}$/$ActFactor_{Dmg}$ = `getHpActFactor(act)`/`getDamageActFactor(act)` du point 5bis.
 
+   **Le prix d'un effet et la place** — vague 4 du bestiaire, livrée sur la branche
+   `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire
+   ([ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)) : `calculateCombatRating` rend
+   `(note ci-dessus + effectPrice · [data.carriesEffect]) × data.place`, `effectPrice` = 6.0, fixe,
+   hors de l'échelle de l'acte (B58) ; `EnemyData.carriesEffect` est la seule lecture de « porter un
+   effet » — un trait, ou un effet admis par une ligne `priced` de `EnemyEffect.castable`. Règle :
+   [`_rules/02-6`](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3.
+
 7. **Sélection Procédurale par Budget** :
    - Filtre d'abord le pool d'ennemis candidats par tier débloqué (point 5ter).
-   - Initialise `remainingBudget = FinalBudget`.
-   - Boucle tant que le budget est positif et que la limite de 10 monstres (actifs + réserve) n'est pas atteinte.
-   - Filtre les candidats dont le `CombatRating` individuel est inférieur ou égal à `remainingBudget`.
-   - Si des candidats existent, tire aléatoirement l'un d'eux, l'ajoute au combat et déduit sa valeur du budget.
+   - Initialise `remainingBudget = FinalBudget` et, depuis la vague 4 (sur sa branche), `placesLeft =
+     maxEnemies` : le plafond de l'acte (`getMaxEnemiesForNormalCombat` / `…ForElite` / `…ForBoss`,
+     [ADR-071](../_adr/ADR-071-plafonnement-du-nombre-d-ennemis-par-acte-resoluti.md)) **compte des
+     places** — la fiche disait une « limite de 10 monstres », fausse avant même la vague 4.
+   - Boucle tant que le budget est positif et qu'il reste des places.
+   - Filtre les candidats dont le `CombatRating` individuel est inférieur ou égal à `remainingBudget`
+     **et dont `place` tient dans `placesLeft`** (un ennemi d'une place ne tient plus sur une demie).
+   - Si des candidats existent, tire aléatoirement l'un d'eux, l'ajoute au combat et déduit sa valeur du budget et sa place des places.
    - **Fallback** : Si aucun monstre ne rentre (budget insuffisant pour le plus petit monstre), ajoute d'office le monstre au plus petit `CombatRating` pour garantir au moins une menace.
+
+8. **Le plateau** (vague 4, sur sa branche) : `boardPlaces` = 5, `boardEnemies` = 6 ;
+   `fitsOnBoard(board, incoming)`, vrai si la somme des places reste ≤ 5 et le compte ≤ 6, et
+   `boardEntrants(board, queue)`, le nombre de têtes de la file qui entrent dans l'ordre, sans que
+   l'une passe devant — **une seule règle**, lue par l'ouverture et par la réserve de
+   `CombatController` ([`_patterns/02-2`](02-2-combatcontroller-pilote-de-combat.md)) ; le tirage, lui,
+   lit les places par `maxEnemies`, réserve comprise. Le menu de debug lit `boardEnemies` pour son
+   plafond de six, hors des places.

@@ -3,6 +3,8 @@
 ### Statut
 ✅ Accepté, Implémenté & **Mergé vers `main`** (branche `feature/combat_scaling`, PR #21, poursuite des commits sur la même branche après le merge initial d'ADR-070 via PR #20, 2026-07-25).
 
+**Amendé le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le plafond de l'acte compte des **places**, non des ennemis ; ses trois fonctions gardent leur nom et leurs valeurs.
+
 ### Contexte
 Après le merge de PR #20 (ADR-070), l'analyse du `combat_math.md` corrigé a révélé deux problèmes restants, tous deux explicitement différés par ADR-070 §6 :
 1. **Dérive log/calcul confirmée** : `combat_controller.dart` dupliquait la formule `playerPower`/`finalBudget` d'`EncounterSystem` à des fins d'affichage seulement, et cette copie avait dérivé — elle omettait `playerCardsCount` dans `playerPower` et le bonus `+(act-1)*10` dans `finalBudget`, sous-estimant le budget réel utilisé pour générer les ennemis (de plus en plus au fil des cartes/actes accumulés).

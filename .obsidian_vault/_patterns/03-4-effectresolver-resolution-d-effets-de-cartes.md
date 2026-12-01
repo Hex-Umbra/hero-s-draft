@@ -9,7 +9,7 @@
   `CostRules.canPay` (mana courant, PV strictement supérieurs au coût en PV, Armure) —, carte
   non-status, carte ciblée → `selectedEnemyId` requis ([`_rules/03-14`](../_rules/03-14-couts-combines-croissance-et-multi-coups.md)).
 
-#### `resolveCard(CardInstance, RunController, DeckNotifier, CombatController, String?, EffectRegistry) → bool`
+#### `resolveCard(CardInstance, RunController, DeckNotifier, CombatController, String?, EffectRegistry, {Random? random, Set<String>? dodgedEnemyIds}) → bool`
 1. Paie la carte par `consumeResource({mana, hp, armor})`, une seule écriture d'état (vague 5).
 2. Lit la carte **telle qu'elle se joue** : `card.effective`, l'`EffectiveCard` que calcule l'applicateur
    unique — rareté (G1, G2) et runes comprises ([`_patterns/10-00`](10-00-architecture-du-systeme-de-forge-et-de-fusion.md) §10.4).
@@ -22,19 +22,33 @@
 4. Délègue l'exécution de chaque effet à la stratégie correspondante enregistrée dans l' **`EffectRegistry`** sous `lib/game/services/effects/` :
    - **Strategy Pattern (Extensibilité)** : Au lieu d'un switch/case monolithique, le système instancie des classes implémentant l'interface `EffectStrategy`.
    - **6 Stratégies Spécifiques** :
-     - `DamageEffectStrategy` : Gère le calcul des dégâts physiques/magiques (via `DamagePipeline`), l'application aux cibles (mono ou multi-ennemis) et les statuts associés.
+     - `DamageEffectStrategy` : Gère le calcul des dégâts physiques/magiques (via `DamagePipeline`), l'application aux cibles (mono ou multi-ennemis) et les statuts associés. **Depuis la vague 4 du bestiaire** (livrée sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), son `_strike` — le **seul** coup du héros sur un ennemi, cartes et signatures, cible unique ou groupe, multi-coups et éclaboussures — tire d'abord l'**esquive** du défenseur (`DamagePipeline.dodges(EnemyTraitRules.dodgeChance(enemy))`) : esquivé, une entrée `dodge` au `traitLog` de l'ennemi, rien d'autre, et `_strike` rend 0 et qu'il a été esquivé ; une cible esquivée ne ricoche pas (B145). Porté, après l'écriture du coup, la **riposte** : si le pipeline a rendu au moins 1 et que le porteur relu est vivant, un jet de `EnemyTraitRules.riposteOf(enemy)` ; réussi, une entrée `riposte` au `traitLog`, puis `EnemyEffectResolver.resolve(EnemyCast(enemy.id, …), [effectiveEffect(e)…])`, l'inventaire et le catalogue des charges lus par `runController.ref`. Les jets lisent le `Random` du registre de la résolution.
      - `HealEffectStrategy` : Gère les soins prodigués avec prise en compte des chances critiques.
      - `ArmorEffectStrategy` : Traite la génération d'armure d'un effet de carte (`GainSource.card`) — la Maîtrise, elle, n'agit que sur les gains d'un passif ([`_patterns/03-3`](03-3-traitsystem-passifs-de-heros.md)), jamais sur ceux d'une carte.
      - `GainManaEffectStrategy` : Gère les gains de mana (restauration ou surcapacité temporaire).
      - `DrawEffectStrategy` : Déclenche la pioche de cartes dans le deck.
      - `ApplyStatusEffectStrategy` : Gère l'application d'effets de statut (buffs/debuffs) sur soi ou sur la cible, par `EntityStats.addStatus` ; la Puissance d'une carte porte la source `card:<id>`, tout autre statut aucune ([ADR-104](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md)). Les statuts des runes élémentaires passent par elle — elle lit la cible de la carte : une Attaque `target: self` portant une rune élémentaire poserait le statut sur le héros (aucune carte livrée ; ADR-105, Conséquences). **Depuis la vague 7** (fusionnée dans `main` le 2026-11-18 par la PR #55 — [ADR-117](../_adr/ADR-117-les-charges-elementaires.md)), elle **aiguille** : un statut qui est une charge du catalogue (`chargeCatalogProvider`) passe par `ChargeRules.pose` — sur l'ennemi visé, sur chaque ennemi, ou sur le héros, chaque porteur avec sa piste —, les autres par `addStatus`. `DamageEffectStrategy` note à chaque coup le bonus de Foudre du défenseur (`ChargeRules.noteHit`, `EntityStats.chargeHits`) avant de lui appliquer les dégâts.
 
+#### Le registre des coups d'une résolution, `StrikeLedger`
+
+Vague 4, sur sa branche ([ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md), B138, B143) :
+`_resolveEffects` crée un `StrikeLedger` (`lib/game/services/effects/effect_strategy.dart`) par
+résolution — l'écho en est une seconde, registre et jets neufs —, le passe à chaque stratégie par le
+paramètre `ledger` d'`EffectStrategy.resolve` (les stratégies autres que les dégâts et les statuts
+l'ignorent) et le **rend**. Chaque effet de dégâts y note, par ennemi visé, si un coup au moins l'a
+touché (`noteDamageEffect`). `ApplyStatusEffectStrategy`, sur une cible ennemie, ne pose rien sur un
+ennemi que le dernier effet de dégâts qui le précède a entièrement manqué (`missedByLastDamage`) ; ce
+qui précède tout coup — rune comprise — se pose. `resolveCard` garde son `bool`, et verse dans
+`dodgedEnemyIds`, s'il est donné, les ennemis visés qu'aucune de ses résolutions n'a touchés
+(`struck` moins `landed`) : le contrôleur seul le passe, jusqu'à `PassiveEvent`
+([`_patterns/03-3`](03-3-traitsystem-passifs-de-heros.md)). Le registre porte aussi le `Random` des
+jets des traits, celui de l'écho.
+
 #### À côté : l'interprète côté ennemi, `EnemyEffectResolver`
 
 > [!NOTE]
-> **Deux lanceurs, un langage, deux registres** (vague 3 du bestiaire, livrée sur la branche
-> `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du
-> propriétaire — [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md), qui complète
+> **Deux lanceurs, un langage, deux registres** (vague 3 du bestiaire, fusionnée dans `main` le
+> 2026-11-30 par la PR #64 — [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md), qui complète
 > [ADR-061](../_adr/ADR-061-strategy-pattern-pour-la-resolution-des-effets-de.md)). Une intention
 > ennemie s'écrit avec les clés des effets de cartes (`CardEffect`), chaque effet enveloppé dans un
 > `EnemyEffect` qui porte sa cible (`hero`, `self`). **Elle ne passe pas par `EffectResolver`**, dont
@@ -49,11 +63,25 @@
 > | `damage` → héros | `StrikeHeroStrategy` | `DamagePipeline.calculate`, `ChargeRules.noteHit`, `RunController.takeDamage` |
 > | `armor` → soi | `GainArmorStrategy` | `StatGains.apply` (`GainSource.enemyIntent`, sans règle de classe), `CombatController.updateEnemy` |
 > | `apply_status` (`might`) → soi | `ApplyStatusStrategy` | `EffectResolver.createStatus` (source `StatusSource.enemy(id de la donnée)`), `EntityStats.addStatus` |
+> | `apply_status` → héros *(vague 4)* | `ApplyStatusStrategy`, branche `hero` | une charge : `ChargeRules.pose(…, ChargeBearer.hero)` dans `run.updateHeroStats` ; un statut (`poison`) : `createStatus` sans source, `RunController.addStatus` |
+> | `lifesteal` → soi *(vague 4)* | `DrainStrategy` | `(valeur × strike.hpLost + 50) ~/ 100`, borné aux PV max, `CombatController.updateEnemy` |
+> | `steal_gold` → héros *(vague 4)* | `StealGoldStrategy` | `InventoryController.loseGold`, puis le `loot` du lanceur |
 >
 > Les types admis sont ceux de `EnemyEffect.castable`, la table de ce qu'un ennemi porte ; un test
-> vérifie que chaque ligne a sa stratégie et chaque stratégie sa ligne. Le chemin des cartes n'a
-> aucun diff dans cette vague. La valeur reçue est déjà effective (`EnemyInstance.effectiveEffect`,
+> vérifie que chaque ligne a sa stratégie et chaque stratégie sa ligne. Le chemin des cartes n'avait
+> aucun diff à la vague 3. La valeur reçue est déjà effective (`EnemyInstance.effectiveEffect`,
 > [`_rules/03-3`](../_rules/03-3-pipeline-de-degats-centralise.md)).
+>
+> **Vague 4, sur sa branche** ([ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)) : une
+> intention porte deux effets au plus, un coup puis un complément ; chaque ligne de la table dit son
+> rôle (`CastableRole.lead` / `follow`) et son prix (`priced`). `resolve` crée un **contexte de
+> résolution**, `EnemyStrike`, neuf à chaque lancer et passé à chaque stratégie
+> (`resolve(cast, effect, strike)`) : `StrikeHeroStrategy` y écrit les PV que le héros a réellement
+> perdus, lus avant et après `takeDamage`, que lit le vol de vie. `EnemyCast` reçoit
+> l'**inventaire** (`TurnPhaseManager.resolveEnemyIntent`, et la riposte par `runController.ref`). La
+> riposte passe par le même `resolve`, le porteur pour lanceur, pendant le tour du héros. Une ligne
+> neuve exige son genre (`IntentKind` pour une tête, `IntentFollow` pour un complément), ses lecteurs
+> et sa stratégie : trois tests de parcours la lisent.
 
 #### `DamagePipeline.calculate`
 Le calcul des dégâts physiques, magiques et des intentions d'attaques ennemies est entièrement délégué à la méthode statique unifiée `DamagePipeline.calculate(initialDamage:, attackerStats:, defenderStats:, charges:)` dans `lib/game/services/damage_pipeline.dart` — le catalogue des charges est requis depuis la vague 7. 

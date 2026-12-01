@@ -18,7 +18,7 @@
   `enemyRowCenterY` = 0,21 …). Le héros et la main gardent `scaleFactor`. Les trois tailles de badge ont disparu
   avec `StatBadge` (vague 1, [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)) ; la carte composée
   est l'objet de [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md), fusionnée dans `main` par la PR #62 ; vérifié le 2026-11-25.
-- *Sur la branche de la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), **un ennemi n'est plus une carte** : ni canevas de tier, ni fenêtre, ni gabarit. Une
+- *Depuis la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), **un ennemi n'est plus une carte** : ni canevas de tier, ni fenêtre, ni gabarit. Une
   entité — ennemi ou héros — a **la taille du canevas de son sprite**, en pixels d'art, son sol à 12 pixels du bas,
   et s'affiche à `s·k` (ennemi) ou `s` (héros), `s` venant de `BoardUnit.of` (×1 net en 1080p) et `k` de l'arc ;
   sa fiche à `s·inspectionFactor`, au plus le double. Les ornements sont en px réf (`ornament_layout.dart`) : la

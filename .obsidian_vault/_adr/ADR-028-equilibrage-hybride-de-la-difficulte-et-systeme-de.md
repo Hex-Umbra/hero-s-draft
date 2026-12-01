@@ -3,6 +3,8 @@
 ### Statut
 ✅ Accepté & Implémenté
 
+**Amendé le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la réserve ne borne plus cinq ennemis mais un plateau de cinq places et six ennemis, une seule règle (`EncounterSystem.fitsOnBoard`), la file stricte ; le score de menace gagne le prix d'un effet (+6) et se multiplie par la place.
+
 ### Contexte
 Dans les versions précédentes, la composition des rencontres de combat et le nombre d'ennemis sur le plateau étaient statiques ou faiblement liés à la progression réelle du joueur. Cela entraînait trois problèmes majeurs de game design et de performance :
 1. **Écarts de difficulty** : Les joueurs optimisant fortement leur deck (fusions de raretés élevées, forges optimisées) trivialisaient rapidement le jeu. À l'inverse, les joueurs moins chanceux ou moins expérimentés faisaient face à des pics de difficulté brutaux.

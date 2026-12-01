@@ -36,7 +36,7 @@ est une `Map<String, PassiveStrategy>` **constante** — table de code, pas un �
 | `bloodthirst` | `BloodthirstPassive` | Arme le Vol de vie `duration` tours, valeur croissant par quart de PV manquants |
 | `frenzy` | `FrenzyPassive` | `value` Puissance pour `duration` et `draw` cartes, **par ennemi abattu** — la pioche bornée par `RunState.maxHandSize` depuis la vague 3 |
 | `mana_reserve` | `ManaReservePassive` | *Canalisation* (D30, vague 6, fusionnée dans `main` le 2026-11-15 — [ADR-116](../_adr/ADR-116-canalisation-une-banque-de-mana.md)) : écrit `ManaReserve.preview(passive, heroStats).banked` par `RunController.setManaReserve` — le mana non dépensé, plafonné à `maxMana + value` ; la clé est `ManaReserve.effectType`. Remplace `channeling` / `ChannelingPassive` (`mana non dépensé × value` armure), supprimés |
-| `mage_mark` | `MageMarkPassive` | Sur `onDamagingCardPlayed` (vague 8) : rend `event.enemyId` Vulnérable `duration` tours, une fois par tour. Sans `enemyId` (carte de groupe), rien ; une cible absente **ou à `currentPv <= 0`** — l'ennemi tué est encore dans `enemies` avant `cleanDeadEnemies` — ne consomme pas le compteur (A3 (c), A4 (ii), [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md)) |
+| `mage_mark` | `MageMarkPassive` | Sur `onDamagingCardPlayed` (vague 8) : rend `event.enemyId` Vulnérable `duration` tours, une fois par tour. Sans `enemyId` (carte de groupe), rien ; une cible absente **ou à `currentPv <= 0`** — l'ennemi tué est encore dans `enemies` avant `cleanDeadEnemies` — ne consomme pas le compteur (A3 (c), A4 (ii), [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md)) ; **depuis la vague 4 du bestiaire** (sur la branche `feat/v0.6.4-bestiaire-tier-1`, [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), une cible dans `event.dodgedEnemyIds` — qui a esquivé tous les coups de la carte — non plus : rien n'est posé, la carte de dégâts suivante marque (B143) |
 | `mana_flux` | `ManaFluxPassive` | `value` Mana toutes les `threshold` Compétences du combat — le seuil arrive Maîtrise appliquée, plancher compris ; le plancher codé `threshold < 1 ? 1 : …`, inerte, a disparu depuis la vague 3 |
 
 La Puissance que posent *Ferveur*, *Rage* et *Frénésie* passe par une fabrique locale qui lui donne
@@ -45,12 +45,20 @@ jamais avec la Puissance d'une carte ou d'une relique ([ADR-104](../_adr/ADR-104
 [`_rules/04-00`](../_rules/04-00-alterations-d-etat-statuts.md) §4.3).
 
 **Ce qu'un passif reçoit.** `PassiveEvent(RelicTrigger trigger, {CardInstance? card, String? enemyId,
-int? absorbedDamage, int? survivingArmor})` — toujours `const`-constructible. Les trois charges utiles
+int? absorbedDamage, int? survivingArmor, Set<String> dodgedEnemyIds = const {}})` — toujours `const`-constructible. Les trois charges utiles
 ajoutées par P-41 lot B existent parce qu'un passif ne peut pas les recalculer :
 `absorbedDamage` (ce que l'armure a réellement encaissé), `survivingArmor` (l'armure **capturée avant**
 la remise à zéro de début de tour — le dispatch, lui, n'a pas bougé, sinon tout passif `startOfTurn`
 donnant de l'armure aurait disparu du calcul), et `enemyId`, passé **uniquement** quand la carte vise
-un ennemi unique.
+un ennemi unique. `dodgedEnemyIds` (vague 4, sur sa branche) : les ennemis que la carte jouée a
+entièrement manqués, l'écho compris, que `EffectResolver.resolveCard` verse dans le collecteur du
+contrôleur ; vide pour tout événement qui n'est pas une carte jouée.
+
+> [!NOTE]
+> **Deux « traits », deux mondes.** `TraitSystem` répartit les **passifs du héros** ; les **traits
+> d'un ennemi** (esquive, riposte — `EnemyTrait`, `lib/models/enemy_trait.dart`) ont leurs règles dans
+> `EnemyTraitRules` (`lib/game/systems/enemy_trait_rules.dart`) et ne passent jamais par ici (A10 de
+> la spec du tier 1 : le renommer sortait du lot).
 
 **Ce qu'un passif compte.** Un compteur (« la 1ʳᵉ Attaque du tour », « toutes les N Compétences »)
 est un **statut caché du héros** `<id>_count` — `PassiveCounters` / `CounterScope` — de durée 1 pour

@@ -48,7 +48,7 @@ if (isStackable) {
 > 4 tours) puis *Mur de Fer* chez le Berserker (5 pendant 1 tour) font **7** ce tour-ci, puis 2
 > pendant trois tours — et non plus 12 pendant quatre. La Puissance de *Rage* ne s'accumule plus
 > dans celle d'une *Forme Démoniaque* en cours. Le panneau des effets montre une ligne par entrée,
-> chacune avec sa durée ; la barre de vie, leur somme. *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), le panneau des effets
+> chacune avec sa durée ; la barre de vie, leur somme. *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), le panneau des effets
 > disparaît : la fiche du héros écrit ces lignes, sa paire au-dessus de la tête la somme.
 
 > [!NOTE]
@@ -73,7 +73,7 @@ if (isStackable) {
 > `summary` de son fichier, à jetons ; aucune pour un compteur de passif ou de relique, ni pour une
 > charge sur le héros, dont la languette dit l'effet (correction C1 de la vague, `1876a07b`).
 >
-> *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **plus de languettes sur les ennemis**. Au-dessus de chacun, une ligne de
+> *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **plus de languettes sur les ennemis**. Au-dessus de chacun, une ligne de
 > **trois icônes**, les altérations et les charges d'abord, puis les bonus, et « +N » pour le reste,
 > que le survol de la souris ouvre et que le toucher montre dans la fiche (B103) ; le héros garde ses
 > languettes au repos contre ses flancs, trois puis « +N » (B118). **Rien ne se déroule plus** (B39
@@ -120,7 +120,15 @@ if (isStackable) {
 > taguée `v0.5.9` ; brainstorm v3, D83 à D86 —
 > [ADR-117](../_adr/ADR-117-les-charges-elementaires.md). Le cadre est **symétrique** et **en
 > donnée** : un fichier par charge sous `assets/data/charges/` ([`_rules/07-00`](07-00-architecture-des-donnees.md)),
-> seules quatre sortes de rupture sont écrites en Dart. Aucun ennemi ne pose encore de charge.
+> seules quatre sortes de rupture sont écrites en Dart. **Depuis la vague 4 du bestiaire** (livrée
+> sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag
+> du propriétaire — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), **des ennemis posent des
+> charges sur le héros** — les trois slimes élémentaires, en attaquant et en ripostant — par la même
+> règle, `ChargeRules.pose(…, ChargeBearer.hero)` : le Gel du héros rompt à 5, sa rupture passe en
+> attente et s'active à son tour suivant (B137) ; un Gel déjà en attente ne reçoit rien. Une Foudre
+> qu'une riposte charge pendant le tour du héros retombe à 0 à la fermeture de ce tour (O2 ; la règle
+> telle quelle). **L'Araignée venimeuse pose du Poison au héros**, 1 pour 3 tours par morsure (B139),
+> par `createStatus` sans source, puis `RunController.addStatus` — comme une carte sur soi.
 
 **Les points** d'une charge sont la somme des entrées de même id, sans source ni durée lue : le tic
 ne les décompte pas. **La piste**, par porteur et par élément, porte le seuil courant, les ruptures
@@ -142,7 +150,7 @@ avant le plafond, une fois par résolution ; une explosion n'est pas une carte e
 | États affichés — languette au repos | « ❄ 2/3 », puis « ❄ Gelé » (B33) | « 🔥 5 » | « ⚡ 2/3 », puis « ⚡ 3 » en jaune (B32) |
 | États affichés — languette déroulée | « Gel 2/3 », puis « Gelé » ; le héros gelé : « −50 % de dégâts au prochain tour » | « Feu 5 » | « Foudre 2/3 », puis « Chargé 3 · +6 par coup » |
 
-*Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), les états « au repos » sont ceux des icônes au-dessus d'un ennemi et des languettes du
+*Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), les états « au repos » sont ceux des icônes au-dessus d'un ennemi et des languettes du
 héros ; la ligne « déroulée » n'a plus de lecteur sur le plateau : la fiche écrit le nom, la valeur et la
 durée de chaque entrée.
 
@@ -165,7 +173,9 @@ durée de chaque entrée.
   ennemi et les déclins, puis les actions.
 - **Les noms** (P-a) : Gel, Feu, Foudre ; Freeze, Burn, Shock ; états Gelé / Frozen et Chargé /
   Charged. La règle du Gel sur le héros (`heroDescription`) ne s'affiche nulle part tant qu'aucun
-  ennemi ne pose de charge (Q-P1 (d)).
+  ennemi ne pose de charge (Q-P1 (d)) — **des ennemis en posent depuis la vague 4, et elle n'a
+  toujours aucun lecteur** hors de son modèle (`grep -rn heroDescription lib`, le 2026-12-01 : le seul
+  `charge_data.dart`).
 - **L'intention d'un ennemi n'est plus réduite par le Gel** : il agit en entier, ou ne fait rien.
 - **Les dix contenus qui posent une charge** ([`_rules/02-3`](02-3-catalogue-de-cartes.md),
   [`_rules/03-8`](03-8-systeme-de-forge-forge-de-fusion.md), [`_rules/02-8`](02-8-evolutions-de-signature.md)) :

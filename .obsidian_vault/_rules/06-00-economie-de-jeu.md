@@ -6,6 +6,11 @@
 - **Sources** : Victoires combat (via `completeCurrentNode`), événements (`gain_gold` ; et, depuis la vague 3, la relique cédée au *Colporteur* — `trade_relic`, 40 or × (rang de rareté
   + 1), [`_rules/03-6`](03-6-systeme-d-evenements.md)), reliques.
 - **Dépenses** : Boutique (cartes, services), événements (`spend_gold`).
+- **Pertes** (vague 4 du bestiaire, sur la branche `feat/v0.6.4-bestiaire-tier-1` —
+  [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)) : **le larcin du Gobelin**, 5 or par coup,
+  plafonné à l'or du héros (`InventoryController.loseGold`, qui retire au plus l'or possédé et rend ce
+  qu'il a retiré, quand `spendGold` refuse tout s'il manque). L'or volé est **perdu**, même à la mort
+  du voleur (B57) — [`_rules/02-5`](02-5-bestiaire.md).
 
 ### 6.2. Application d'un Gain de Statistique
 

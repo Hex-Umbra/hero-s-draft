@@ -37,7 +37,7 @@ graph TD
     Game <-->|"21 Callbacks typés ↑<br/>syncState/syncDeck/syncCombat ↓"| RVP
 ```
 
-Le schéma suit la branche de la mise en scène (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : 21 rappels, re-comptés
+Le schéma suit la mise en scène (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : 21 rappels, re-comptés
 le 2026-11-30 ([`_patterns/04-00`](04-00-synchronisation-bidirectionnelle-flame-riverp.md) §4.2) ; sur
 `main`, 17, `StatusEffectsPanel`, `EnemyHealthBar` et `StatusTabs` des deux côtés. Les règles de mise en
 page que lisent les deux couches de rendu sont des calculs purs de `lib/game/systems/`, qui n'importent

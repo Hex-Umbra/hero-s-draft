@@ -36,6 +36,8 @@ nouveau. Chacun de ces ADR ne change que de Statut. **Clôt P-42** dans `docs/RO
 (livré sur la branche `feat/v0.6.1-interface-des-ennemis`, test du propriétaire passé le 2026-11-22, en attente de la PR, de la fusion
 et du tag du propriétaire) : la *Source de Vie* ne soigne plus un tour de trop après une victoire.
 
+**Complété le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : *Marque du Mage* ne se pose pas non plus sur un ennemi qui a esquivé tous les coups de la carte, son compteur gardé (B143).
+
 ### Contexte
 
 Depuis le lot E4 de P-43 (`0.5.6`), *Projectile Magique* est une Compétence, et *Marque du Mage*,
