@@ -635,16 +635,69 @@ void main() {
     }
   });
 
-  test('chaque ennemi : sprite et ombre de meme taille, rien de la creature '
-      'sous son sol', () async {
+  // A19 : une regle pour tous les ennemis, non pour deux ids. Le Corbeau vole,
+  // donc sans ombre ; l'Araignee, remontee a `--pieds 136`, descend jusqu'a la
+  // borne de `creature_grille.py` (MARGE - 1 = 11 pixels sous son sol).
+  test('chaque ennemi : sprite et ombre de meme taille, la creature au plus 11 '
+      'pixels sous son sol, une ombre vide admise', () async {
     final offenders = <String>[];
     for (final enemy in registry.enemies) {
-      offenders.addAll(
-          await _spriteFaults(enemy.id, enemy.spritePath, enemy.shadowPath));
+      offenders.addAll(await _spriteFaults(
+        enemy.id,
+        enemy.spritePath,
+        enemy.shadowPath,
+        allowEmptyShadow: true,
+        maxBelowFloor: 11,
+      ));
     }
 
     expect(registry.enemies, isNotEmpty);
     expect(offenders.take(20), isEmpty, reason: offenders.take(20).join('\n'));
+  });
+
+  // Une image de 4 x 20, alpha 255 aux points donnes, 0 ailleurs. Le sol
+  // commence a la rangee 8 (h - 12) ; la derniere rangee permise a la creature
+  // est la 7 (h - 13).
+  (int, int, ByteData) image(List<(int, int)> opaque) {
+    final data = ByteData(4 * 20 * 4);
+    for (final (x, y) in opaque) {
+      data.setUint8((y * 4 + x) * 4 + 3, 255);
+    }
+    return (4, 20, data);
+  }
+
+  test('_spriteFaultsOf : par defaut, la regle stricte d aujourd hui', () {
+    final shadow = image([(1, 15)]);
+
+    expect(_spriteFaultsOf('t', image([(1, 7)]), shadow), isEmpty);
+    expect(_spriteFaultsOf('t', image([(1, 8)]), shadow),
+        ['t → creature opaque sous son sol en (1, 8)']);
+    expect(_spriteFaultsOf('t', image([(1, 7)]), image([])),
+        ['t → aucune ombre dans les 12 dernieres rangees']);
+  });
+
+  test('_spriteFaultsOf : une ombre vide admise sur demande, une ombre non '
+      'vide toujours au sol', () {
+    final creature = image([(1, 7)]);
+
+    expect(
+        _spriteFaultsOf('t', creature, image([]), allowEmptyShadow: true),
+        isEmpty);
+    expect(
+        _spriteFaultsOf('t', creature, image([(1, 2)]), allowEmptyShadow: true),
+        ['t → aucune ombre dans les 12 dernieres rangees']);
+  });
+
+  test('_spriteFaultsOf : la creature jusqu a maxBelowFloor pixels sous son '
+      'sol, pas un de plus', () {
+    final shadow = image([(1, 15)]);
+
+    expect(_spriteFaultsOf('t', image([(1, 18)]), shadow, maxBelowFloor: 11),
+        isEmpty);
+    expect(_spriteFaultsOf('t', image([(1, 19)]), shadow, maxBelowFloor: 11),
+        ['t → creature opaque sous son sol en (1, 19)']);
+    expect(_spriteFaultsOf('t', image([(1, 18)]), shadow),
+        ['t → creature opaque sous son sol en (1, 18)']);
   });
 }
 
@@ -661,16 +714,41 @@ Future<(int, int, ByteData)> _decode(String path) async {
 /// D12 : l'ombre est une image a part, et la creature ne descend jamais sous
 /// son sol. Les fautes du sprite [sprite] et de son ombre [shadow] : tailles
 /// differentes, alpha ni 0 ni 255, creature opaque dans les 12 dernieres
-/// rangees, aucune ombre sous le sol.
+/// rangees, aucune ombre sous le sol. Deux tolerances, strictes par defaut :
+/// [allowEmptyShadow] (faux) admet une ombre sans aucun pixel, [maxBelowFloor]
+/// (0) laisse la creature descendre de ce nombre de pixels sous son sol.
 Future<List<String>> _spriteFaults(
-    String id, String sprite, String shadow) async {
-  final (w, h, creature) = await _decode(sprite);
-  final (shadowW, shadowH, shadowData) = await _decode(shadow);
+  String id,
+  String sprite,
+  String shadow, {
+  bool allowEmptyShadow = false,
+  int maxBelowFloor = 0,
+}) async {
+  return _spriteFaultsOf(
+    id,
+    await _decode(sprite),
+    await _decode(shadow),
+    allowEmptyShadow: allowEmptyShadow,
+    maxBelowFloor: maxBelowFloor,
+  );
+}
+
+/// Le calcul de [_spriteFaults], sur deux images deja decodees.
+List<String> _spriteFaultsOf(
+  String id,
+  (int, int, ByteData) creatureImage,
+  (int, int, ByteData) shadowImage, {
+  bool allowEmptyShadow = false,
+  int maxBelowFloor = 0,
+}) {
+  final (w, h, creature) = creatureImage;
+  final (shadowW, shadowH, shadowData) = shadowImage;
   if ((w, h) != (shadowW, shadowH)) {
     return ['$id → ${w}x$h contre ${shadowW}x$shadowH'];
   }
   final offenders = <String>[];
   var shadowBelowFloor = false;
+  var shadowAnywhere = false;
   for (var y = 0; y < h; y++) {
     for (var x = 0; x < w; x++) {
       for (final (name, data) in [('sprite', creature), ('ombre', shadowData)]) {
@@ -679,17 +757,19 @@ Future<List<String>> _spriteFaults(
           offenders.add('$id → $name : alpha $alpha en ($x, $y)');
         }
       }
-      if (y >= h - 12) {
-        if (creature.getUint8((y * w + x) * 4 + 3) != 0) {
-          offenders.add('$id → creature opaque sous son sol en ($x, $y)');
-        }
-        if (shadowData.getUint8((y * w + x) * 4 + 3) != 0) {
-          shadowBelowFloor = true;
-        }
+      if (shadowData.getUint8((y * w + x) * 4 + 3) != 0) {
+        shadowAnywhere = true;
+      }
+      if (y >= h - 12 + maxBelowFloor &&
+          creature.getUint8((y * w + x) * 4 + 3) != 0) {
+        offenders.add('$id → creature opaque sous son sol en ($x, $y)');
+      }
+      if (y >= h - 12 && shadowData.getUint8((y * w + x) * 4 + 3) != 0) {
+        shadowBelowFloor = true;
       }
     }
   }
-  if (!shadowBelowFloor) {
+  if (!shadowBelowFloor && !(allowEmptyShadow && !shadowAnywhere)) {
     offenders.add('$id → aucune ombre dans les 12 dernieres rangees');
   }
   return offenders;
