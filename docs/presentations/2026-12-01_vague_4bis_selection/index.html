@@ -1,0 +1,332 @@
+<title>Sélection du héros — quatre écrans</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&display=swap">
+<style>
+:root{
+  --page:#14151d; --ink:#e8e9f0; --muted:#a3a6b8; --line:#2c2f40; --panel:#1b1d28;
+  --gold:#ffd54f; --cyan:#18e0f0;
+  --g-bg1:#1f2130; --g-bg2:#0a0a0e; --g-card:#262a38; --g-bar:#191a25;
+  --atk:#4a1d21; --atk-b:#7a2f35; --atk-i:#ef5350;
+  --skl:#18284a; --skl-b:#2d4a80; --skl-i:#64b5f6;
+  --pow:#4a3a10; --pow-b:#7d6420; --pow-i:#ffca28;
+  color-scheme:dark;
+}
+body{background:var(--page);color:var(--ink);font-family:Roboto,system-ui,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.5}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:flex;flex-direction:column;gap:40px}
+header.top h1{font-size:30px;margin:0 0 6px;letter-spacing:.02em;text-wrap:balance}
+header.top p{margin:0;color:var(--muted);max-width:75ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;color:var(--muted);font-size:13.5px}
+.legend b{color:var(--ink)}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.now figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.now img{display:block;width:100%}
+.now figcaption{padding:8px 12px;font-size:13.5px;color:var(--muted)}
+section.opt{display:flex;flex-direction:column;gap:14px}
+section.opt h2{margin:0;font-size:24px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+section.opt h2 .tag{font-size:13px;color:var(--page);background:var(--gold);border-radius:99px;padding:2px 10px;font-weight:700;letter-spacing:.04em}
+section.opt h2 small{font-size:15px;color:var(--muted);font-weight:400}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:0}
+.notes h3{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.notes ul{margin:0;padding-left:18px}
+.notes li{margin:2px 0}
+.reco{background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:16px 20px}
+.reco h2{margin:0 0 6px;font-size:20px}
+.reco p{margin:4px 0;max-width:90ch}
+
+/* ---------- la scène, à l'échelle 1920 × 1080 ---------- */
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#000}
+.frame{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:linear-gradient(180deg,var(--g-bg1),var(--g-bg2));font-size:13px;color:#fff;line-height:1.35;overflow:hidden}
+.frame *{box-sizing:border-box}
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;line-height:1;display:inline-block;white-space:nowrap;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;vertical-align:middle}
+.abs{position:absolute}
+.bar{position:absolute;left:0;top:0;width:1920px;height:56px;background:var(--g-bar);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:500;letter-spacing:.12em}
+.bar .l,.bar .r{position:absolute;top:16px;font-size:26px;color:#fff}
+.bar .l{left:18px}.bar .r{right:18px}
+.ccard{position:absolute;background:var(--g-card);border:2px solid var(--c);border-radius:16px;overflow:hidden;box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
+.ccard.off{opacity:.5;box-shadow:none}
+.art{position:absolute;inset:0;background-size:cover;background-position:center 18%;opacity:var(--op,.22);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 var(--m1,38%),transparent var(--m2,66%));mask-image:linear-gradient(180deg,#000 0%,#000 var(--m1,38%),transparent var(--m2,66%))}
+.in{position:relative}
+.cname{font-size:30px;font-weight:500;color:var(--c);letter-spacing:.02em;text-shadow:0 2px 8px #000,0 0 2px #000}
+.orient{font-style:italic;color:#ffffffb0;font-size:14px}
+.medal{border-radius:50%;background-size:cover;background-position:center 20%;border:2px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 60%,transparent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;background:#00000059;border:1px solid #ffffff1f;border-radius:10px;padding:5px 10px;font-size:14px}
+.chip .ms{font-size:18px}
+.chip .n{color:#ffffffb8}
+.chip .v{font-weight:700;font-size:16px}
+.tiles{display:flex;gap:10px}
+.tile{flex:1;background:#00000059;border:1px solid #ffffff1f;border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tile .ms{font-size:24px}.tile .v{font-size:26px;font-weight:700}.tile .n{font-size:12.5px;color:#ffffffb8;letter-spacing:.04em}
+.srows{display:flex;flex-direction:column;gap:6px}
+.srow{display:grid;grid-template-columns:28px 1fr auto;align-items:center;background:#00000059;border:1px solid #ffffff1a;border-radius:10px;padding:7px 12px;font-size:15px}
+.srow .ms{font-size:20px}.srow .v{font-weight:700;font-size:17px}.srow .n{color:#ffffffc8}
+.might{background:#ffffff0d;border-radius:8px;padding:7px 10px;color:#ffb74d;font-size:12.5px;text-align:center}
+.slab{color:var(--c);font-weight:500;font-size:13.5px;text-align:center;letter-spacing:.03em}
+.sig{border:2px solid var(--c);border-radius:8px;padding:7px 10px;background:#00000040}
+.sig b{font-size:14px;display:block}
+.sig .co{color:var(--gold);font-size:12px}
+.sig .tx{font-size:12.5px;color:#ffffffd0}
+.pill{border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);border-radius:99px;padding:5px 12px;font-size:13px;color:#ffffffd8;background:#00000040;display:flex;align-items:center;gap:6px}
+.pill.on{background:color-mix(in srgb,var(--c) 34%,transparent);color:#fff;border-color:var(--c);font-weight:500}
+.pass{border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:10px;padding:9px 12px;background:#00000050}
+.pass.on{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 16%,#0008)}
+.pass .h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.pass .h .ms{font-size:20px;color:var(--c)}
+.pass .d{font-size:12.5px;color:#ffffffd0;margin-top:3px}
+.pass .m{font-size:11.5px;color:#40e0ff;font-style:italic;margin-top:2px}
+.btn{border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000),var(--c));color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em}
+.btn.dis{background:#2a2b33;color:#ffffff70;border:1px solid #ffffff30}
+.sect{font-size:17px;font-weight:500;color:var(--c)}
+.sect .q{color:#fff;margin-left:8px;font-weight:400}
+.hint{color:#ffffffa0;font-size:12.5px;font-style:italic}
+.panel{position:absolute;background:#10121acc;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px}
+.row{display:flex;gap:var(--gap,12px)}
+.wrapr{flex-wrap:wrap}
+/* mini-carte */
+.mc{position:relative;width:var(--w,110px);height:calc(var(--w,110px)*1.42);border-radius:8px;border:1.5px solid var(--b);background:var(--bg);flex:none;display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--w,110px)*.13)}
+.mc.A{--bg:var(--atk);--b:var(--atk-b);--i:var(--atk-i)}
+.mc.S{--bg:var(--skl);--b:var(--skl-b);--i:var(--skl-i)}
+.mc.P{--bg:var(--pow);--b:var(--pow-b);--i:var(--pow-i)}
+.mc .co{position:absolute;left:-7px;top:-8px;width:calc(var(--w,110px)*.2);height:calc(var(--w,110px)*.2);min-width:16px;min-height:16px;border-radius:50%;border:2px solid var(--cyan);background:#0b1620;color:#fff;font-size:calc(var(--w,110px)*.11);font-weight:700;display:flex;align-items:center;justify-content:center}
+.mc .nm{font-size:calc(var(--w,110px)*.085);font-weight:700;text-align:center;padding:0 5px;text-transform:uppercase;line-height:1.15}
+.mc .gl{margin-top:auto;font-size:calc(var(--w,110px)*.26);color:var(--i)}
+.mc .gv{font-size:calc(var(--w,110px)*.12);font-weight:700}
+.mc .ty{margin-top:auto;margin-bottom:calc(var(--w,110px)*.05);font-size:calc(var(--w,110px)*.055);letter-spacing:.08em;color:var(--i);opacity:.85}
+.mc.sel{outline:3px solid var(--gold);outline-offset:2px}
+.mc.sel::after{content:"check";font-family:"Material Symbols Rounded";position:absolute;right:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#000;font-size:17px;display:flex;align-items:center;justify-content:center;font-feature-settings:"liga"}
+.mc.dim{opacity:.38}
+.mc.tiny .nm,.mc.tiny .ty,.mc.tiny .co{display:none}
+.mc.tiny{padding-top:0;justify-content:center}
+.mc.tiny .gl{margin:auto}
+.slot{width:var(--w,110px);height:calc(var(--w,110px)*1.42);border-radius:8px;border:2px dashed #ffffff40;flex:none;display:flex;align-items:center;justify-content:center;color:#ffffff55;font-size:12px;text-align:center;padding:6px}
+.slot.lot{border-color:color-mix(in srgb,var(--c) 70%,transparent);color:color-mix(in srgb,var(--c) 85%,#fff)}
+.cnt{display:inline-flex;align-items:center;gap:6px;border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);border-radius:99px;padding:4px 14px;font-size:15px;color:#fff}
+.arrow{width:46px;height:46px;border-radius:50%;background:#00000080;border:1.5px solid #ffffff40;display:flex;align-items:center;justify-content:center;font-size:30px}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff40}
+.dots i.on{background:var(--c)}
+.step{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:500;color:#ffffffa0}
+.step .k{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff60;display:flex;align-items:center;justify-content:center;font-size:15px}
+.step.on{color:#fff}.step.on .k{border-color:var(--gold);color:#000;background:var(--gold)}
+.callout{position:absolute;background:var(--gold);color:#000;font-weight:700;font-size:15px;border-radius:8px;padding:5px 10px;box-shadow:0 2px 8px #0009;z-index:5;max-width:330px;line-height:1.25}
+.callout::before{content:attr(data-n);display:inline-flex;width:22px;height:22px;border-radius:50%;background:#000;color:var(--gold);align-items:center;justify-content:center;margin-right:7px;font-size:13px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Vague 4 bis : l'écran de sélection du héros, en quatre propositions</h1>
+    <p>Chaque maquette dessine un écran 1920 × 1080 avec les vraies valeurs du jeu : le Paladin est choisi, avec son passif Régénération d'Armure ; deux cartes du lot et une neutre sont déjà prises. Les quatre propositions livrent les quatre demandes :</p>
+    <div class="legend"><span><b>①</b> les statistiques nommées (icône, nom, valeur)</span><span><b>②</b> l'illustration de la classe en fond, qui s'efface au-dessus des passifs</span><span><b>③</b> l'affichage des classes réorganisé</span><span><b>④</b> le deck choisi sur le même écran, et les cartes de chaque passif visibles avant de choisir</span></div>
+  </header>
+
+  <div class="now">
+    <figure><img src="actuel_classes.jpg" alt="Écran actuel de choix de la classe"><figcaption>Aujourd'hui, écran 1 : trois cartes de classe, et les passifs repliés sous le bouton.</figcaption></figure>
+    <figure><img src="actuel_deck.jpg" alt="Écran actuel de constitution du deck"><figcaption>Aujourd'hui, écran 2 : on ne découvre les cartes du passif qu'après « Sélectionner ».</figcaption></figure>
+  </div>
+
+  <section class="opt" id="a">
+    <h2><span class="tag">A</span> Les trois cartes, et le deck dessous <small>l'écran d'aujourd'hui, prolongé</small></h2>
+    <div class="stage"><div class="frame" id="fa"></div></div>
+    <div class="notes">
+      <div><h3>Comment ça marche</h3><ul><li>Les trois classes restent côte à côte, plus basses : leurs passifs deviennent trois onglets sur chaque carte.</li><li>Cliquer sur une carte ou sur un onglet remplit le bandeau du bas : les cartes de ce passif et les neutres, puis le deck à droite.</li><li>Survoler un onglet d'une autre classe montre son lot dans le bandeau, sans rien choisir.</li></ul></div>
+      <div><h3>Ce qu'il apporte</h3><ul><li>Le moins dépaysant : le joueur retrouve ses trois cartes.</li><li>On compare les trois classes d'un seul regard.</li></ul></div>
+      <div><h3>Ses limites</h3><ul><li>Le bandeau est serré : 15 cartes sur deux rangées de petites cartes.</li><li>Au-delà de 4 classes, la rangée du haut ne tient plus (défilement).</li><li>Mobile : les cartes en carrousel, le bandeau en dessous.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="opt" id="b">
+    <h2><span class="tag">B</span> La liste, la fiche, le deck <small>trois colonnes, une classe à la fois</small></h2>
+    <div class="stage"><div class="frame" id="fb"></div></div>
+    <div class="notes">
+      <div><h3>Comment ça marche</h3><ul><li>À gauche, la liste des classes (médaillon, nom, orientation).</li><li>Au centre, la fiche de la classe choisie, grande, l'illustration en fond : statistiques en tuiles, signatures, puis les trois passifs en onglets ; sous l'onglet ouvert, ses cartes, où l'on prend les deux du lot.</li><li>À droite, le deck en cinq emplacements et les neutres.</li></ul></div>
+      <div><h3>Ce qu'il apporte</h3><ul><li>Tient autant de classes qu'on en ajoutera (la liste défile).</li><li>Les cartes d'un passif sont à un clic de son onglet, en grand.</li><li>Le deck se lit à part : on voit ce qu'on emporte.</li></ul></div>
+      <div><h3>Ses limites</h3><ul><li>On ne compare plus deux classes côte à côte.</li><li>Mobile : les trois colonnes s'empilent (liste en haut, en défilement horizontal).</li></ul></div>
+    </div>
+  </section>
+
+  <section class="opt" id="c">
+    <h2><span class="tag">C</span> Trois étapes sur une ligne <small>Héros → Passif → Deck, de gauche à droite</small></h2>
+    <div class="stage"><div class="frame" id="fc"></div></div>
+    <div class="notes">
+      <div><h3>Comment ça marche</h3><ul><li>Colonne 1 : une classe à la fois, en grande carte, avec des flèches pour passer de l'une à l'autre ; les statistiques en lignes (icône, nom, valeur).</li><li>Colonne 2 : les trois passifs empilés, chacun avec les miniatures de toutes ses cartes : on compare les trois lots d'un coup.</li><li>Colonne 3 : on prend les deux cartes du passif retenu et les trois neutres.</li></ul></div>
+      <div><h3>Ce qu'il apporte</h3><ul><li>Le chemin se lit tout seul, comme une phrase.</li><li>C'est celle qui montre le mieux les cartes de chaque passif avant de choisir.</li></ul></div>
+      <div><h3>Ses limites</h3><ul><li>Le lot apparaît deux fois : en miniatures (colonne 2), puis à prendre (colonne 3).</li><li>Les flèches cachent les autres classes.</li><li>Mobile : les trois étapes deviennent trois pages qui glissent.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="opt" id="d">
+    <h2><span class="tag">D</span> La vitrine <small>le héros en grand, la main de départ en bas</small></h2>
+    <div class="stage"><div class="frame" id="fd"></div></div>
+    <div class="notes">
+      <div><h3>Comment ça marche</h3><ul><li>L'illustration de la classe occupe la moitié gauche de l'écran et s'efface vers la droite et vers le bas ; les médaillons du haut changent de classe.</li><li>À droite : nom, statistiques, signatures, et les trois passifs en cartes, chacun montrant les miniatures de son lot.</li><li>En bas, une bande : la main de départ (5 emplacements) et les cartes à prendre, en deux onglets.</li></ul></div>
+      <div><h3>Ce qu'il apporte</h3><ul><li>La plus « jeu vidéo » : le héros est mis en scène, le choix se fait comme un écran de sélection de personnage.</li><li>L'illustration en grand, en pleine qualité.</li></ul></div>
+      <div><h3>Ses limites</h3><ul><li>L'illustration passe de la carte à l'écran : c'est votre idée ②, déplacée.</li><li>Les cartes à prendre sont dans une bande à onglets : on ne voit pas les neutres et le lot ensemble.</li><li>Mobile : l'illustration en haut, coupée, le reste en dessous.</li></ul></div>
+    </div>
+  </section>
+
+  <div class="reco">
+    <h2>Ma recommandation : B, avec les miniatures de lot de C</h2>
+    <p>B est la seule qui accueille de nouvelles classes sans se réorganiser, et elle donne aux cartes d'un passif la place de se lire. Si vous tenez à comparer les trois lots d'un regard, la colonne des passifs de C peut prendre la place des onglets dans la fiche de B.</p>
+    <p>A garde le plus de l'écran actuel ; D est la plus spectaculaire, mais elle sort l'illustration de la carte.</p>
+  </div>
+</div>
+
+<script>
+const ART={paladin:'art_paladin.jpg',berserker:'art_berserker.jpg',mage:'art_mage.jpg'};
+const C=[
+ {id:'paladin',name:'Le Paladin',c:'#2196F3',o:'Orienté Survie',
+  st:[['favorite','PV max','100','#ff5252'],['diamond','Mana','3','#18ffff'],['shield','Maîtrise','1','#40c4ff']],
+  might:"Votre Puissance renforce les dégâts de vos Attaques, de vos Compétences et de vos altérations.",
+  sig:[['Bouclier Sacré','Coût : 1 Mana · Recharge : 2 tours',"Donne 8 d'Armure et soigne 2 PV."],['Châtiment','Coût : 1 Mana · Recharge : 2 tours',"Inflige 6 dégâts et donne 4 d'Armure."]],
+  p:[{n:"Régénération d'Armure",d:"Gagne 2 points d'Armure automatiquement à la fin de chaque tour.",m:"Maîtrise 1 : +1 Armure en fin de tour",
+      lot:[['Percée',0,'A','10'],['Fortification',1,'S','6'],['Rempart brisé',1,'A','2'],['Éclat de bouclier',1,'A','8'],['Muraille',2,'S','12'],['Bastion',3,'P','3']]},
+     {n:'Ferveur',d:"Quand votre Armure encaisse des dégâts, gagne 1 Puissance pendant 2 tours.",m:"Maîtrise 1 : +1 Puissance par absorption",
+      lot:[['Fléau béni',1,'A'],['Riposte',1,'A'],['Charge du croisé',2,'A'],['Marteau sacré',2,'A'],['Jugement',3,'A']]},
+     {n:'Bénédiction',d:"Au début du tour, chaque tranche de 5 points d'Armure survivante devient 1 PV.",m:"Maîtrise 1 : +1 PV par tranche",
+      lot:[['Réprimande',1,'S'],['Sommation',1,'S'],['Métallisation',1,'P'],['Édit',2,'S'],['Prière',2,'P']]}]},
+ {id:'berserker',name:'Le Berserker',c:'#F44336',o:'Orienté Dégâts',
+  st:[['favorite','PV max','80','#ff5252'],['diamond','Mana','3','#18ffff'],['bolt','Critique','10 %','#ff5252']],
+  sig:[['Frappe Téméraire','Coût : 2 Mana · Recharge : 2 tours','Inflige 15 dégâts.'],['Posture de Rage','Coût : 1 Mana · Recharge : 2 tours','Applique 2 Puissance ce tour-ci. Pioche 1 carte.']],
+  p:[{n:'Rage',lot:[['Fureur sanguine',1,'S'],['Pacte de sang',0,'S'],['Sang versé',0,'A'],['Forme Démoniaque',2,'P'],['Dernier souffle',2,'A'],['Transe',2,'P']]},
+     {n:'Soif de Sang',lot:[['Lacération',0,'A'],['Morsure',1,'A'],['Frénésie sanglante',1,'A'],['Traque',1,'A'],['Curée',2,'A']]},
+     {n:'Frénésie',lot:[['Exécution',1,'A'],['Tourbillon',1,'A'],['Cri de Guerre',2,'A'],['Moulinet',2,'A'],['Coup de grâce',3,'A']]}]},
+ {id:'mage',name:'Le Mage',c:'#9C27B0',o:'Orienté Altération',
+  st:[['favorite','PV max','60','#ff5252'],['diamond','Mana','3','#18ffff']],
+  sig:[['Projectile Magique','Coût : 1 Mana · Recharge : 2 tours','Inflige 5 dégâts et pioche 1 carte.'],['Surtension de Mana','Coût : 0 Mana · Recharge : 2 tours','Gagne 1 Mana et pioche 1 carte.']],
+  p:[{n:'Canalisation',lot:[['Méditation',1,'S'],['Barrière',2,'P'],['Cataclysme',3,'S'],["Bouclier d'éther",3,'S'],['Sceau',3,'P']]},
+     {n:'Marque du Mage',lot:[['Trait de Glace',1,'A'],['Coup Empoisonné',1,'A'],['Coup de Tonnerre',1,'A'],['Salve',1,'S'],['Boule de Feu',2,'A'],['Exploitation',2,'S']]},
+     {n:'Flux de Mana',lot:[['Éclat',1,'S'],['Embrasement',1,'S'],['Onde',2,'S'],['Nova de givre',2,'S'],["Rafale d'étincelles",2,'S'],['Décharge',3,'S']]}]}];
+const NEU=[['Concentration',0,'S'],['Éveil',1,'S'],['Défense',1,'S','5'],['Potion de Soin',1,'S'],['Attaque Rapide',1,'A'],['Frappe',1,'A','6'],['Balayage',1,'A','3'],['Frappe Lourde',2,'A','12'],['Mur de Fer',2,'S','10']];
+const PICK_LOT=['Fortification','Éclat de bouclier'], PICK_NEU=['Frappe'];
+const GL={A:'swords',S:'shield',P:'auto_awesome'}, TY={A:'ATTAQUE',S:'COMPÉTENCE',P:'POUVOIR'};
+const P=C[0], PA=P.p[0];
+
+function mc(k,w,opt={}){const[n,co,t,v]=k;const sel=opt.sel??((PICK_LOT.includes(n)||PICK_NEU.includes(n))&&!opt.nosel);
+  const cls=['mc',t,sel?'sel':'',opt.dim?'dim':'',opt.tiny?'tiny':''].join(' ');
+  return `<div class="${cls}" style="--w:${w}px"><div class="co">${co}</div><div class="nm">${n}</div><div class="gl ms">${GL[t]}</div>${v&&!opt.tiny?`<div class="gv">${v}</div>`:''}<div class="ty">${TY[t]}</div></div>`;}
+const chips=c=>`<div class="chips">${c.st.map(s=>`<div class="chip"><span class="ms" style="color:${s[3]}">${s[0]}</span><span class="n">${s[1]}</span><span class="v">${s[2]}</span></div>`).join('')}</div>`;
+const tiles=c=>`<div class="tiles">${c.st.map(s=>`<div class="tile"><span class="ms" style="color:${s[3]}">${s[0]}</span><span class="v">${s[2]}</span><span class="n">${s[1].toUpperCase()}</span></div>`).join('')}</div>`;
+const srows=c=>`<div class="srows">${c.st.map(s=>`<div class="srow"><span class="ms" style="color:${s[3]}">${s[0]}</span><span class="n">${s[1]}</span><span class="v">${s[2]}</span></div>`).join('')}</div>`;
+const sig=s=>`<div class="sig"><b>${s[0]}</b><div class="co">${s[1]}</div><div class="tx">${s[2]}</div></div>`;
+const art=(id,css='')=>`<div class="art" style="background-image:url(${ART[id]});${css}"></div>`;
+const medal=(id,sz)=>`<div class="medal" style="width:${sz}px;height:${sz}px;background-image:url(${ART[id]})"></div>`;
+const co=(x,y,n,t)=>`<div class="callout" style="left:${x}px;top:${y}px" data-n="${n}">${t}</div>`;
+const deckSlots=(w,dir='row')=>{const lot=PA.lot.filter(k=>PICK_LOT.includes(k[0])),neu=NEU.filter(k=>PICK_NEU.includes(k[0]));
+  const s=[...lot.map(k=>mc(k,w,{sel:false})),...neu.map(k=>mc(k,w,{sel:false}))];
+  while(s.length<5)s.push(`<div class="slot">neutre</div>`);return s.join('');};
+const bar=t=>`<div class="bar"><span class="ms l">arrow_back_ios_new</span>${t}<span class="ms r">menu_book</span></div>`;
+
+/* ---------- A ---------- */
+function fA(){let h=bar('CHOISISSEZ VOTRE HÉROS');
+  C.forEach((c,i)=>{const x=152+i*548, on=i===0;
+    h+=`<div class="ccard ${on?'':'off'}" style="--c:${c.c};left:${x}px;top:74px;width:520px;height:478px">${art(c.id,'--op:.3;--m1:30%;--m2:62%')}
+      <div class="in" style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;height:100%">
+        <div style="display:flex;gap:14px;align-items:center">${medal(c.id,58)}<div><div class="cname">${c.name}</div><div class="orient">${c.o}</div></div></div>
+        ${chips(c)}
+        <div class="slab" style="text-align:left">Signatures</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${c.sig.map(sig).join('')}</div>
+        <div style="margin-top:auto" class="slab" >Passifs</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${c.p.map((p,j)=>`<div class="pill ${on&&j===0?'on':''}">${on&&j===0?'<span class="ms" style="font-size:16px">check_circle</span>':''}${p.n}</div>`).join('')}</div>
+        ${on?`<div class="pass on" style="padding:7px 10px"><div class="d" style="margin:0">${PA.d}</div><div class="m">${PA.m}</div></div>`:`<div class="hint">Survolez un passif pour voir ses cartes dans le bandeau.</div>`}
+      </div></div>`;});
+  h+=`<div class="panel" style="--c:${P.c};left:24px;top:572px;width:1872px;height:492px"></div>
+   <div class="abs" style="--c:${P.c};left:52px;top:588px"><div class="sect">Cartes de ${PA.n}<span class="q">2/2</span></div></div>
+   <div class="abs row" style="left:60px;top:626px;--gap:14px">${PA.lot.map(k=>mc(k,116)).join('')}</div>
+   <div class="abs" style="--c:${P.c};left:52px;top:816px"><div class="sect" style="color:#fff">Cartes neutres<span class="q">1/3</span></div></div>
+   <div class="abs row" style="left:60px;top:852px;--gap:14px">${NEU.map(k=>mc(k,116)).join('')}</div>
+   <div class="abs" style="--c:${P.c};left:1272px;top:588px;width:600px">
+     <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect" style="color:#fff">Votre deck de départ</div><span class="cnt">3 / 5</span></div>
+     <div class="row" style="margin-top:44px;--gap:14px;justify-content:center">${deckSlots(104)}</div>
+     <div class="hint" style="margin-top:26px;text-align:center">Deux cartes du passif, trois neutres.</div>
+     <div class="btn dis" style="margin:76px auto 0;width:420px;height:58px">ENTRER DANS L'UMBRA</div></div>`;
+  h+=co(430,104,1,'Statistiques nommées')+co(230,330,2,"L'illustration s'efface vers le bas")+co(330,398,4,'Les passifs en onglets')+co(400,584,4,'Les cartes du passif, tout de suite');
+  return h;}
+
+/* ---------- B ---------- */
+function fB(){let h=bar('CHOISISSEZ VOTRE HÉROS');
+  h+=`<div class="abs" style="left:24px;top:76px;width:250px;display:flex;flex-direction:column;gap:12px">`+C.map((c,i)=>`<div style="--c:${c.c};display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid ${i===0?c.c:'#ffffff20'};background:${i===0?`color-mix(in srgb,${c.c} 22%,#0008)`:'#0006'}">${medal(c.id,60)}<div><div style="font-size:19px;font-weight:500;color:${c.c}">${c.name}</div><div class="orient" style="font-size:13px">${c.o}</div></div></div>`).join('')+
+    `<div style="border:2px dashed #ffffff25;border-radius:14px;padding:16px;color:#ffffff55;text-align:center;font-size:13px">les classes à venir<br>s'ajoutent ici</div></div>`;
+  h+=`<div class="ccard" style="--c:${P.c};left:298px;top:76px;width:910px;height:988px">${art(P.id,'--op:.32;--m1:26%;--m2:50%;background-position:center 12%')}
+    <div class="in" style="padding:22px 28px;display:flex;flex-direction:column;gap:12px">
+      <div><div class="cname" style="font-size:44px">${P.name}</div><div class="orient" style="font-size:16px">${P.o}</div></div>
+      <div style="width:520px">${tiles(P)}</div>
+      <div class="might" style="width:620px;text-align:left">${P.might}</div>
+      <div class="slab" style="text-align:left;margin-top:4px">Signatures</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${P.sig.map(sig).join('')}</div>
+      <div class="slab" style="text-align:left;margin-top:8px">Passifs</div>
+      <div style="display:flex;gap:0;border-bottom:2px solid color-mix(in srgb,var(--c) 50%,transparent)">${P.p.map((p,j)=>`<div style="flex:1;text-align:center;padding:10px 6px;font-size:16px;font-weight:${j===0?700:400};color:${j===0?'#fff':'#ffffffa8'};background:${j===0?'color-mix(in srgb,var(--c) 30%,transparent)':'transparent'};border-radius:10px 10px 0 0">${p.n}</div>`).join('')}</div>
+      <div><div class="d" style="font-size:14px">${PA.d}</div><div class="m" style="font-size:13px;color:#40e0ff;font-style:italic">${PA.m}</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect" style="font-size:15px">Les cartes du passif<span class="q">2/2</span></div><div class="hint">Choisissez-en deux.</div></div>
+      <div class="row" style="--gap:16px;padding-left:8px">${PA.lot.map(k=>mc(k,126)).join('')}</div>
+      <div class="hint" style="margin-top:6px">Ouvrir l'onglet Ferveur ou Bénédiction remplace ces cartes par les siennes : on voit chaque lot avant de choisir.</div>
+    </div></div>`;
+  h+=`<div class="panel" style="--c:${P.c};left:1232px;top:76px;width:664px;height:988px"></div>
+    <div class="abs" style="--c:${P.c};left:1260px;top:96px;width:608px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect" style="color:#fff">Votre deck de départ</div><span class="cnt">3 / 5</span></div>
+      <div class="row" style="margin-top:22px;--gap:12px">${deckSlots(110)}</div>
+      <div style="height:1px;background:#ffffff20;margin:26px 0 18px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect" style="color:#fff">Cartes neutres<span class="q">1/3</span></div><div class="hint">Choisissez-en trois.</div></div>
+      <div class="row wrapr" style="margin-top:20px;--gap:18px 14px">${NEU.map(k=>mc(k,108)).join('')}</div>
+      <div class="btn dis" style="margin:40px auto 0;width:440px;height:58px">ENTRER DANS L'UMBRA</div></div>`;
+  h+=co(30,410,3,'Toutes les classes, en liste')+co(830,170,1,'Statistiques en tuiles')+co(940,330,2,"L'illustration s'efface avant les passifs")+co(560,880,4,"Les cartes de l'onglet ouvert");
+  return h;}
+
+/* ---------- C ---------- */
+function fC(){let h=bar('CHOISISSEZ VOTRE HÉROS');
+  h+=`<div class="abs" style="left:0;top:66px;width:1920px;display:flex;justify-content:center;gap:28px;align-items:center">
+    <div class="step on"><span class="k">1</span>Le héros</div><span class="ms" style="color:#ffffff60;font-size:26px">chevron_right</span>
+    <div class="step on"><span class="k">2</span>Le passif</div><span class="ms" style="color:#ffffff60;font-size:26px">chevron_right</span>
+    <div class="step"><span class="k">3</span>Le deck</div></div>`;
+  h+=`<div class="ccard" style="--c:${P.c};left:24px;top:116px;width:520px;height:948px">${art(P.id,'--op:.36;--m1:34%;--m2:60%;background-position:center 10%')}
+    <div class="in" style="padding:22px 26px;display:flex;flex-direction:column;gap:12px;height:100%">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="arrow ms">chevron_left</div><div class="dots" style="--c:${P.c}"><i class="on"></i><i></i><i></i></div><div class="arrow ms">chevron_right</div></div>
+      <div style="text-align:center;margin-top:150px"><div class="cname" style="font-size:42px">${P.name}</div><div class="orient" style="font-size:16px">${P.o}</div></div>
+      ${srows(P)}
+      <div class="might">${P.might}</div>
+      <div class="slab">Signatures</div>
+      ${P.sig.map(sig).join('')}
+    </div></div>`;
+  h+=`<div class="abs" style="--c:${P.c};left:568px;top:116px;width:600px;display:flex;flex-direction:column;gap:14px">`+P.p.map((p,j)=>`
+    <div class="pass ${j===0?'on':''}" style="height:${j===0?320:290}px;display:flex;flex-direction:column">
+      <div class="h"><span class="ms">${j===0?'radio_button_checked':'radio_button_unchecked'}</span>${p.n}</div>
+      <div class="d" style="font-size:13.5px">${p.d}</div><div class="m" style="font-size:12.5px">${p.m}</div>
+      <div class="row" style="margin-top:auto;--gap:10px;padding:6px 0 4px 8px">${p.lot.map(k=>mc(k,j===0?80:74,{nosel:true,tiny:false})).join('')}</div>
+    </div>`).join('')+`</div>`;
+  h+=`<div class="panel" style="--c:${P.c};left:1192px;top:116px;width:704px;height:948px"></div>
+    <div class="abs" style="--c:${P.c};left:1220px;top:136px;width:648px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect">Cartes de ${PA.n}<span class="q">2/2</span></div></div>
+      <div class="row wrapr" style="margin-top:20px;--gap:18px 14px">${PA.lot.map(k=>mc(k,94)).join('')}</div>
+      <div class="sect" style="color:#fff;margin-top:28px">Cartes neutres<span class="q">1/3</span></div>
+      <div class="row wrapr" style="margin-top:20px;--gap:18px 14px">${NEU.map(k=>mc(k,94)).join('')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:30px"><div class="sect" style="color:#fff">Votre deck</div><span class="cnt">3 / 5</span></div>
+      <div class="row" style="margin-top:20px;--gap:12px;justify-content:center">${deckSlots(84)}</div>
+      <div class="btn dis" style="margin:28px auto 0;width:440px;height:56px">ENTRER DANS L'UMBRA</div></div>`;
+  h+=co(150,250,3,'Une classe à la fois, avec des flèches')+co(360,412,1,'Icône, nom, valeur')+co(880,300,4,'Les trois lots, comparés')+co(1560,120,4,'On prend ici');
+  return h;}
+
+/* ---------- D ---------- */
+function fD(){let h=`<div class="abs" style="left:40px;top:0;width:760px;height:1080px;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 60%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 8%,#000 60%,transparent 100%)"><div style="width:100%;height:100%;background:url(${ART[P.id]}) center 14%/cover;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 80%);mask-image:linear-gradient(180deg,#000 55%,transparent 80%);opacity:.85"></div></div>`;
+  h+=`<div class="abs" style="left:24px;top:18px"><span class="ms" style="font-size:28px">arrow_back_ios_new</span></div><div class="abs" style="right:24px;top:18px"><span class="ms" style="font-size:28px">menu_book</span></div>`;
+  h+=`<div class="abs" style="left:0;top:14px;width:1920px;display:flex;justify-content:center;gap:34px">`+C.map((c,i)=>`<div style="--c:${c.c};display:flex;flex-direction:column;align-items:center;gap:4px;opacity:${i===0?1:.55}">${medal(c.id,i===0?76:62)}<div style="font-size:14px;color:${c.c};font-weight:500">${c.name}</div></div>`).join('')+`</div>`;
+  h+=`<div class="abs" style="--c:${P.c};left:840px;top:150px;width:1040px;display:flex;flex-direction:column;gap:14px">
+     <div><div class="cname" style="font-size:60px;line-height:1">${P.name}</div><div class="orient" style="font-size:18px;margin-top:6px">${P.o}</div></div>
+     ${chips(P)}
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${P.sig.map(sig).join('')}</div>
+     <div class="slab" style="text-align:left">Passifs</div>
+     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">${P.p.map((p,j)=>`<div class="pass ${j===0?'on':''}" style="height:196px;display:flex;flex-direction:column"><div class="h"><span class="ms">${j===0?'radio_button_checked':'radio_button_unchecked'}</span>${p.n}</div><div class="d">${p.d}</div><div class="row" style="margin-top:auto;--gap:6px">${p.lot.map(k=>mc(k,42,{tiny:true,nosel:true})).join('')}</div></div>`).join('')}</div></div>`;
+  h+=`<div class="abs" style="left:0;top:730px;width:1920px;height:350px;background:linear-gradient(180deg,transparent,#06070bf2 22%)"></div>
+     <div class="abs" style="--c:${P.c};left:40px;top:770px;width:640px"><div style="display:flex;justify-content:space-between;align-items:center"><div class="sect" style="color:#fff">Votre main de départ</div><span class="cnt">3 / 5</span></div>
+       <div class="row" style="margin-top:22px;--gap:12px">${deckSlots(110)}</div></div>
+     <div class="abs" style="--c:${P.c};left:720px;top:770px;width:1160px">
+       <div style="display:flex;gap:10px;align-items:center"><div class="pill on" style="font-size:15px">Régénération d'Armure · 2/2</div><div class="pill" style="font-size:15px">Neutres · 1/3</div><div class="hint" style="margin-left:auto">Faites défiler pour voir la suite.</div></div>
+       <div class="row" style="margin-top:22px;--gap:14px">${PA.lot.map(k=>mc(k,110)).join('')}${mc(NEU[0],110,{dim:true})}${mc(NEU[1],110,{dim:true})}</div></div>
+     <div class="btn dis" style="--c:${P.c};position:absolute;left:1500px;top:1000px;width:380px;height:56px">ENTRER DANS L'UMBRA</div>`;
+  h+=co(110,640,2,"L'illustration en grand, fondue dans l'écran")+co(1110,40,3,'Changer de héros')+co(1200,255,1,'Statistiques nommées')+co(1215,488,4,'Chaque passif montre ses cartes');
+  return h;}
+
+const F={fa:fA,fb:fB,fc:fC,fd:fD};
+for(const id in F) document.getElementById(id).innerHTML=F[id]();
+function fit(){document.querySelectorAll('.stage').forEach(s=>{s.firstElementChild.style.transform=`scale(${s.clientWidth/1920})`});}
+fit(); addEventListener('resize',fit);
+</script>

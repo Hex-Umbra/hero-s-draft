@@ -1,0 +1,290 @@
+<title>Sélection du héros — retenue</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&display=swap">
+<style>
+:root{
+  --page:#14151d; --ink:#e8e9f0; --muted:#a3a6b8; --line:#2c2f40; --panel:#1b1d28;
+  --gold:#ffd54f; --cyan:#18e0f0;
+  --g-bg1:#1f2130; --g-bg2:#0a0a0e; --g-card:#262a38; --g-bar:#191a25;
+  --atk:#4a1d21; --atk-b:#7a2f35; --atk-i:#ef5350;
+  --skl:#18284a; --skl-b:#2d4a80; --skl-i:#64b5f6;
+  --pow:#4a3a10; --pow-b:#7d6420; --pow-i:#ffca28;
+  color-scheme:dark;
+}
+body{background:var(--page);color:var(--ink);font-family:Roboto,system-ui,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.5}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:flex;flex-direction:column;gap:40px}
+header.top h1{font-size:30px;margin:0 0 6px;letter-spacing:.02em;text-wrap:balance}
+header.top p{margin:0;color:var(--muted);max-width:75ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;color:var(--muted);font-size:13.5px}
+.legend b{color:var(--ink)}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.now figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.now img{display:block;width:100%}
+.now figcaption{padding:8px 12px;font-size:13.5px;color:var(--muted)}
+section.opt{display:flex;flex-direction:column;gap:14px}
+section.opt h2{margin:0;font-size:24px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+section.opt h2 .tag{font-size:13px;color:var(--page);background:var(--gold);border-radius:99px;padding:2px 10px;font-weight:700;letter-spacing:.04em}
+section.opt h2 small{font-size:15px;color:var(--muted);font-weight:400}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:0}
+.notes h3{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.notes ul{margin:0;padding-left:18px}
+.notes li{margin:2px 0}
+.reco{background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:16px 20px}
+.reco h2{margin:0 0 6px;font-size:20px}
+.reco p{margin:4px 0;max-width:90ch}
+
+/* ---------- la scène, à l'échelle 1920 × 1080 ---------- */
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:#000}
+.frame{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:linear-gradient(180deg,var(--g-bg1),var(--g-bg2));font-size:13px;color:#fff;line-height:1.35;overflow:hidden}
+.frame *{box-sizing:border-box}
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;line-height:1;display:inline-block;white-space:nowrap;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;vertical-align:middle}
+.abs{position:absolute}
+.bar{position:absolute;left:0;top:0;width:1920px;height:56px;background:var(--g-bar);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:500;letter-spacing:.12em}
+.bar .l,.bar .r{position:absolute;top:16px;font-size:26px;color:#fff}
+.bar .l{left:18px}.bar .r{right:18px}
+.ccard{position:absolute;background:var(--g-card);border:2px solid var(--c);border-radius:16px;overflow:hidden;box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent)}
+.ccard.off{opacity:.5;box-shadow:none}
+.art{position:absolute;inset:0;background-size:cover;background-position:center 18%;opacity:var(--op,.22);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 var(--m1,38%),transparent var(--m2,66%));mask-image:linear-gradient(180deg,#000 0%,#000 var(--m1,38%),transparent var(--m2,66%))}
+.in{position:relative}
+.cname{font-size:30px;font-weight:500;color:var(--c);letter-spacing:.02em;text-shadow:0 2px 8px #000,0 0 2px #000}
+.orient{font-style:italic;color:#ffffffb0;font-size:14px}
+.medal{border-radius:50%;background-size:cover;background-position:center 20%;border:2px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 60%,transparent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;background:#00000059;border:1px solid #ffffff1f;border-radius:10px;padding:5px 10px;font-size:14px}
+.chip .ms{font-size:18px}
+.chip .n{color:#ffffffb8}
+.chip .v{font-weight:700;font-size:16px}
+.tiles{display:flex;gap:10px}
+.tile{flex:1;background:#00000059;border:1px solid #ffffff1f;border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tile .ms{font-size:24px}.tile .v{font-size:26px;font-weight:700}.tile .n{font-size:12.5px;color:#ffffffb8;letter-spacing:.04em}
+.srows{display:flex;flex-direction:column;gap:6px}
+.srow{display:grid;grid-template-columns:28px 1fr auto;align-items:center;background:#00000059;border:1px solid #ffffff1a;border-radius:10px;padding:7px 12px;font-size:15px}
+.srow .ms{font-size:20px}.srow .v{font-weight:700;font-size:17px}.srow .n{color:#ffffffc8}
+.might{background:#ffffff0d;border-radius:8px;padding:7px 10px;color:#ffb74d;font-size:12.5px;text-align:center}
+.slab{color:var(--c);font-weight:500;font-size:13.5px;text-align:center;letter-spacing:.03em}
+.sig{border:2px solid var(--c);border-radius:8px;padding:7px 10px;background:#00000040}
+.sig b{font-size:14px;display:block}
+.sig .co{color:var(--gold);font-size:12px}
+.sig .tx{font-size:12.5px;color:#ffffffd0}
+.pill{border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);border-radius:99px;padding:5px 12px;font-size:13px;color:#ffffffd8;background:#00000040;display:flex;align-items:center;gap:6px}
+.pill.on{background:color-mix(in srgb,var(--c) 34%,transparent);color:#fff;border-color:var(--c);font-weight:500}
+.pass{border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:10px;padding:9px 12px;background:#00000050}
+.pass.on{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 16%,#0008)}
+.pass .h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.pass .h .ms{font-size:20px;color:var(--c)}
+.pass .d{font-size:12.5px;color:#ffffffd0;margin-top:3px}
+.pass .m{font-size:11.5px;color:#40e0ff;font-style:italic;margin-top:2px}
+.btn{border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000),var(--c));color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;letter-spacing:.04em}
+.btn.dis{background:#2a2b33;color:#ffffff70;border:1px solid #ffffff30}
+.sect{font-size:17px;font-weight:500;color:var(--c)}
+.sect .q{color:#fff;margin-left:8px;font-weight:400}
+.hint{color:#ffffffa0;font-size:12.5px;font-style:italic}
+.panel{position:absolute;background:#10121acc;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:16px}
+.row{display:flex;gap:var(--gap,12px)}
+.wrapr{flex-wrap:wrap}
+/* mini-carte */
+.mc{position:relative;width:var(--w,110px);height:calc(var(--w,110px)*1.42);border-radius:8px;border:1.5px solid var(--b);background:var(--bg);flex:none;display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--w,110px)*.13)}
+.mc.A{--bg:var(--atk);--b:var(--atk-b);--i:var(--atk-i)}
+.mc.S{--bg:var(--skl);--b:var(--skl-b);--i:var(--skl-i)}
+.mc.P{--bg:var(--pow);--b:var(--pow-b);--i:var(--pow-i)}
+.mc .co{position:absolute;left:-7px;top:-8px;width:calc(var(--w,110px)*.2);height:calc(var(--w,110px)*.2);min-width:16px;min-height:16px;border-radius:50%;border:2px solid var(--cyan);background:#0b1620;color:#fff;font-size:calc(var(--w,110px)*.11);font-weight:700;display:flex;align-items:center;justify-content:center}
+.mc .nm{font-size:calc(var(--w,110px)*.085);font-weight:700;text-align:center;padding:0 5px;text-transform:uppercase;line-height:1.15}
+.mc .gl{margin-top:auto;font-size:calc(var(--w,110px)*.26);color:var(--i)}
+.mc .gv{font-size:calc(var(--w,110px)*.12);font-weight:700}
+.mc .ty{margin-top:auto;margin-bottom:calc(var(--w,110px)*.05);font-size:calc(var(--w,110px)*.055);letter-spacing:.08em;color:var(--i);opacity:.85}
+.mc.sel{outline:3px solid var(--gold);outline-offset:2px}
+.mc.sel::after{content:"check";font-family:"Material Symbols Rounded";position:absolute;right:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#000;font-size:17px;display:flex;align-items:center;justify-content:center;font-feature-settings:"liga"}
+.mc.dim{opacity:.38}
+.mc.tiny .nm,.mc.tiny .ty,.mc.tiny .co{display:none}
+.mc.tiny{padding-top:0;justify-content:center}
+.mc.tiny .gl{margin:auto}
+.slot{width:var(--w,110px);height:calc(var(--w,110px)*1.42);border-radius:8px;border:2px dashed #ffffff40;flex:none;display:flex;align-items:center;justify-content:center;color:#ffffff55;font-size:12px;text-align:center;padding:6px}
+.slot.lot{border-color:color-mix(in srgb,var(--c) 70%,transparent);color:color-mix(in srgb,var(--c) 85%,#fff)}
+.cnt{display:inline-flex;align-items:center;gap:6px;border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);border-radius:99px;padding:4px 14px;font-size:15px;color:#fff}
+.arrow{width:46px;height:46px;border-radius:50%;background:#00000080;border:1.5px solid #ffffff40;display:flex;align-items:center;justify-content:center;font-size:30px}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff40}
+.dots i.on{background:var(--c)}
+.step{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:500;color:#ffffffa0}
+.step .k{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff60;display:flex;align-items:center;justify-content:center;font-size:15px}
+.step.on{color:#fff}.step.on .k{border-color:var(--gold);color:#000;background:var(--gold)}
+.callout{position:absolute;background:var(--gold);color:#000;font-weight:700;font-size:15px;border-radius:8px;padding:5px 10px;box-shadow:0 2px 8px #0009;z-index:5;max-width:330px;line-height:1.25}
+.callout::before{content:attr(data-n);display:inline-flex;width:22px;height:22px;border-radius:50%;background:#000;color:var(--gold);align-items:center;justify-content:center;margin-right:7px;font-size:13px}
+</style>
+
+<style>
+.frame .dot{position:absolute;z-index:6;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#000;border:3px solid #000;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--gold),0 3px 8px #000a}
+.leg{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted)}
+.leg i{font-style:normal;display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#000;font-weight:700;font-size:13px;align-items:center;justify-content:center;margin-right:7px}
+.frame .spr{image-rendering:pixelated;image-rendering:crisp-edges}
+.frame .medal{image-rendering:pixelated}
+.trig{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px 3px 7px;font-size:12.5px;font-weight:500;background:#ffffff14;border:1px solid #ffffff30;color:#ffe082;white-space:nowrap}
+.trig .ms{font-size:16px}
+.tagf{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 8px;font-size:12px;background:color-mix(in srgb,var(--c) 22%,#0006);border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.tagf .ms{font-size:14px}
+.mval{display:flex;align-items:center;gap:7px;font-size:13.5px;white-space:nowrap}
+.mval .b{color:#ffffffa0;text-decoration:line-through}
+.mval .n{color:#40e0ff;font-weight:700;font-size:15px}
+.ladder{display:flex;gap:6px}
+.ladder div{flex:1;border-radius:8px;border:1px solid #ffffff25;background:#0006;padding:6px 4px;text-align:center;font-size:12px;color:#ffffffa8}
+.ladder div b{display:block;font-size:16px;color:#fff}
+.ladder div.on{border:2px solid #40e0ff;background:#40e0ff22;color:#fff}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:0;border-radius:10px;overflow:hidden;border:1px solid #ffffff20}
+.kv>div{padding:9px 12px;border-bottom:1px solid #ffffff14;font-size:13.5px}
+.kv>div:nth-child(odd){background:#ffffff0d;color:var(--c);font-weight:500;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+</style>
+<div class="wrap">
+  <header class="top">
+    <h1>Vague 4 bis : l'écran retenu</h1>
+    <p>Le chemin des choix : <b>B</b> (les classes à gauche, la fiche au centre, le deck à droite), puis <b>B4</b> (la liste des passifs, les signatures en tableau) avec <b>le héros de B3</b> et les nouveaux sprites de combat, puis <b>P3</b> (les passifs en trois cartes côte à côte). Deux retouches demandées le 02/12 : <b>les statistiques deviennent elles aussi des petites cartes en colonnes</b>, et <b>les signatures suivent directement les passifs</b> au lieu d'être poussées au bas de la fiche.</p>
+  </header>
+  <section class="opt"><h2><span class="tag">Retenu</span> La fiche du héros <small>Paladin, Régénération d'Armure cochée, 3 cartes sur 5 prises</small></h2>
+    <div class="stage"><div class="frame" id="g3"></div></div>
+    <div class="notes">
+      <div><h3>De gauche à droite</h3><ul><li>La liste des classes, avec leur médaillon tiré du sprite de combat.</li><li>La fiche : le portrait, le nom, l'orientation et la phrase sur la Puissance à gauche ; à droite, les statistiques en petites cartes, les trois passifs en cartes, puis les signatures en tableau.</li><li>Le deck : les cinq emplacements, les cartes du passif coché (2 à prendre), les neutres (3 à prendre), le bouton d'entrée.</li></ul></div>
+      <div><h3>Ce qui se lit sur un passif</h3><ul><li>Quand il agit (Fin du tour, Début du tour, Quand votre Armure encaisse), une icône, le nom, la description.</li><li>Sa valeur avec la Maîtrise de la classe : 2 → 3 Armure pour le Paladin.</li><li>Le nombre de cartes de son lot ; cocher un autre passif remplace ces cartes dans la colonne du deck.</li></ul></div>
+      <div><h3>Ce qu'il reste à décider dans la spec</h3><ul><li>L'icône de chaque passif : une donnée nouvelle dans son fichier, ou l'icône de son effet.</li><li>L'écran au doigt et sur une fenêtre étroite (les trois colonnes s'empilent).</li><li>Le texte des pastilles « quand », en français et en anglais, pour chaque déclencheur.</li></ul></div>
+    </div></section>
+</div>
+
+<script>
+const ART={paladin:'art_paladin.jpg',berserker:'art_berserker.jpg',mage:'art_mage.jpg'};
+const C=[
+ {id:'paladin',name:'Le Paladin',c:'#2196F3',o:'Orienté Survie',
+  st:[['favorite','PV max','100','#ff5252'],['diamond','Mana','3','#18ffff'],['shield','Maîtrise','1','#40c4ff']],
+  might:"Votre Puissance renforce les dégâts de vos Attaques, de vos Compétences et de vos altérations.",
+  sig:[['Bouclier Sacré','Coût : 1 Mana · Recharge : 2 tours',"Donne 8 d'Armure et soigne 2 PV."],['Châtiment','Coût : 1 Mana · Recharge : 2 tours',"Inflige 6 dégâts et donne 4 d'Armure."]],
+  p:[{n:"Régénération d'Armure",d:"Gagne 2 points d'Armure automatiquement à la fin de chaque tour.",m:"Maîtrise 1 : +1 Armure en fin de tour",
+      lot:[['Percée',0,'A','10'],['Fortification',1,'S','6'],['Rempart brisé',1,'A','2'],['Éclat de bouclier',1,'A','8'],['Muraille',2,'S','12'],['Bastion',3,'P','3']]},
+     {n:'Ferveur',d:"Quand votre Armure encaisse des dégâts, gagne 1 Puissance pendant 2 tours.",m:"Maîtrise 1 : +1 Puissance par absorption",
+      lot:[['Fléau béni',1,'A'],['Riposte',1,'A'],['Charge du croisé',2,'A'],['Marteau sacré',2,'A'],['Jugement',3,'A']]},
+     {n:'Bénédiction',d:"Au début du tour, chaque tranche de 5 points d'Armure survivante devient 1 PV.",m:"Maîtrise 1 : +1 PV par tranche",
+      lot:[['Réprimande',1,'S'],['Sommation',1,'S'],['Métallisation',1,'P'],['Édit',2,'S'],['Prière',2,'P']]}]},
+ {id:'berserker',name:'Le Berserker',c:'#F44336',o:'Orienté Dégâts',
+  st:[['favorite','PV max','80','#ff5252'],['diamond','Mana','3','#18ffff'],['bolt','Critique','10 %','#ff5252']],
+  sig:[['Frappe Téméraire','Coût : 2 Mana · Recharge : 2 tours','Inflige 15 dégâts.'],['Posture de Rage','Coût : 1 Mana · Recharge : 2 tours','Applique 2 Puissance ce tour-ci. Pioche 1 carte.']],
+  p:[{n:'Rage',lot:[['Fureur sanguine',1,'S'],['Pacte de sang',0,'S'],['Sang versé',0,'A'],['Forme Démoniaque',2,'P'],['Dernier souffle',2,'A'],['Transe',2,'P']]},
+     {n:'Soif de Sang',lot:[['Lacération',0,'A'],['Morsure',1,'A'],['Frénésie sanglante',1,'A'],['Traque',1,'A'],['Curée',2,'A']]},
+     {n:'Frénésie',lot:[['Exécution',1,'A'],['Tourbillon',1,'A'],['Cri de Guerre',2,'A'],['Moulinet',2,'A'],['Coup de grâce',3,'A']]}]},
+ {id:'mage',name:'Le Mage',c:'#9C27B0',o:'Orienté Altération',
+  st:[['favorite','PV max','60','#ff5252'],['diamond','Mana','3','#18ffff']],
+  sig:[['Projectile Magique','Coût : 1 Mana · Recharge : 2 tours','Inflige 5 dégâts et pioche 1 carte.'],['Surtension de Mana','Coût : 0 Mana · Recharge : 2 tours','Gagne 1 Mana et pioche 1 carte.']],
+  p:[{n:'Canalisation',lot:[['Méditation',1,'S'],['Barrière',2,'P'],['Cataclysme',3,'S'],["Bouclier d'éther",3,'S'],['Sceau',3,'P']]},
+     {n:'Marque du Mage',lot:[['Trait de Glace',1,'A'],['Coup Empoisonné',1,'A'],['Coup de Tonnerre',1,'A'],['Salve',1,'S'],['Boule de Feu',2,'A'],['Exploitation',2,'S']]},
+     {n:'Flux de Mana',lot:[['Éclat',1,'S'],['Embrasement',1,'S'],['Onde',2,'S'],['Nova de givre',2,'S'],["Rafale d'étincelles",2,'S'],['Décharge',3,'S']]}]}];
+const NEU=[['Concentration',0,'S'],['Éveil',1,'S'],['Défense',1,'S','5'],['Potion de Soin',1,'S'],['Attaque Rapide',1,'A'],['Frappe',1,'A','6'],['Balayage',1,'A','3'],['Frappe Lourde',2,'A','12'],['Mur de Fer',2,'S','10']];
+const PICK_LOT=['Fortification','Éclat de bouclier'], PICK_NEU=['Frappe'];
+const GL={A:'swords',S:'shield',P:'auto_awesome'}, TY={A:'ATTAQUE',S:'COMPÉTENCE',P:'POUVOIR'};
+const P=C[0], PA=P.p[0];
+
+function mc(k,w,opt={}){const[n,co,t,v]=k;const sel=opt.sel??((PICK_LOT.includes(n)||PICK_NEU.includes(n))&&!opt.nosel);
+  const cls=['mc',t,sel?'sel':'',opt.dim?'dim':'',opt.tiny?'tiny':''].join(' ');
+  return `<div class="${cls}" style="--w:${w}px"><div class="co">${co}</div><div class="nm">${n}</div><div class="gl ms">${GL[t]}</div>${v&&!opt.tiny?`<div class="gv">${v}</div>`:''}<div class="ty">${TY[t]}</div></div>`;}
+const chips=c=>`<div class="chips">${c.st.map(s=>`<div class="chip"><span class="ms" style="color:${s[3]}">${s[0]}</span><span class="n">${s[1]}</span><span class="v">${s[2]}</span></div>`).join('')}</div>`;
+const tiles=c=>`<div class="tiles">${c.st.map(s=>`<div class="tile"><span class="ms" style="color:${s[3]}">${s[0]}</span><span class="v">${s[2]}</span><span class="n">${s[1].toUpperCase()}</span></div>`).join('')}</div>`;
+const srows=c=>`<div class="srows">${c.st.map(s=>`<div class="srow"><span class="ms" style="color:${s[3]}">${s[0]}</span><span class="n">${s[1]}</span><span class="v">${s[2]}</span></div>`).join('')}</div>`;
+const sig=s=>`<div class="sig"><b>${s[0]}</b><div class="co">${s[1]}</div><div class="tx">${s[2]}</div></div>`;
+const art=(id,css='')=>`<div class="art" style="background-image:url(${ART[id]});${css}"></div>`;
+const medal=(id,sz)=>`<div class="medal" style="width:${sz}px;height:${sz}px;background-image:url(${ART[id]})"></div>`;
+const co=(x,y,n,t)=>`<div class="callout" style="left:${x}px;top:${y}px" data-n="${n}">${t}</div>`;
+const deckSlots=(w,dir='row')=>{const lot=PA.lot.filter(k=>PICK_LOT.includes(k[0])),neu=NEU.filter(k=>PICK_NEU.includes(k[0]));
+  const s=[...lot.map(k=>mc(k,w,{sel:false})),...neu.map(k=>mc(k,w,{sel:false}))];
+  while(s.length<5)s.push(`<div class="slot">neutre</div>`);return s.join('');};
+const bar=t=>`<div class="bar"><span class="ms l">arrow_back_ios_new</span>${t}<span class="ms r">menu_book</span></div>`;
+
+
+/* ---------- B4 + héros de B3, quatre présentations des passifs ---------- */
+const SPR={paladin:'sprite_paladin.png',berserker:'sprite_berserker.png',mage:'sprite_mage.png'};
+const LEG={};let CUR='';
+function pt(x,y,n,t){(LEG[CUR]=LEG[CUR]||[]).push([n,t]);return `<div class="dot" style="left:${x}px;top:${y}px">${n}</div>`;}
+const SIG=[{n:'Bouclier Sacré',co:1,cd:2,t:'S',g:'shield_with_heart',fx:"Donne 8 d'Armure et soigne 2 PV."},{n:'Châtiment',co:1,cd:2,t:'A',g:'gavel',fx:"Inflige 6 dégâts et donne 4 d'Armure."}];
+const MASTERY=1;
+const PD=[
+ {n:"Régénération d'Armure",tr:['hourglass_bottom','Fin du tour'],ic:'autorenew',d:"Gagne 2 points d'Armure automatiquement à la fin de chaque tour.",s:"+2 Armure à chaque fin de tour",base:2,per:1,u:"Armure en fin de tour",uu:'Armure',
+  f:[['shield','Armure'],['autorenew','Métallisation'],['trending_up',"Cartes qui grandissent avec l'Armure"],['payments','Cartes payées en Armure']],lot:6},
+ {n:'Ferveur',tr:['shield','Quand votre Armure encaisse'],ic:'trending_up',d:"Quand votre Armure encaisse des dégâts, gagne 1 Puissance pendant 2 tours.",s:"+1 Puissance quand l'Armure encaisse",base:1,per:1,u:"Puissance par absorption (2 tours)",uu:'Puissance',
+  f:[['shield','Armure'],['swords','Attaques']],lot:5},
+ {n:'Bénédiction',tr:['wb_twilight','Début du tour'],ic:'favorite',d:"Au début du tour, chaque tranche de 5 points d'Armure survivante devient 1 PV.",s:"L'Armure restante devient des PV",base:1,per:1,u:"PV par tranche de 5 Armure",uu:'PV / tranche',
+  f:[['shield','Armure'],['autorenew','Métallisation'],['trending_down','Faiblesse'],['favorite','Source de Vie'],['healing','Soins']],lot:5}];
+const trig=p=>`<span class="trig"><span class="ms">${p.tr[0]}</span>${p.tr[1]}</span>`;
+const mval=p=>`<div class="mval"><span class="ms" style="font-size:17px;color:#40e0ff">school</span><span style="color:#ffffffc8">Avec votre Maîtrise (${MASTERY}) :</span><span class="b">${p.base}</span><span class="ms" style="font-size:15px;color:#ffffff80">arrow_forward</span><span class="n">${p.base+p.per*MASTERY}</span><span>${p.u}</span></div>`;
+const feeds=p=>`<div style="display:flex;flex-wrap:wrap;gap:6px">${p.f.map(([i,t])=>`<span class="tagf"><span class="ms">${i}</span>${t}</span>`).join('')}</div>`;
+const radio=on=>`<span class="ms" style="font-size:22px;color:var(--c)">${on?'radio_button_checked':'radio_button_unchecked'}</span>`;
+const lotN=p=>`<span style="font-size:12.5px;color:#ffffffa0;white-space:nowrap">${p.lot} cartes</span>`;
+const medal2=(id,sz)=>`<div class="medal" style="width:${sz}px;height:${sz}px;background:url(${SPR[id]}) 50% 4%/220% auto no-repeat,radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 35%,#1a1d2a),#0d0f18)"></div>`;
+function rail(){return `<div class="abs" style="left:24px;top:76px;width:250px;display:flex;flex-direction:column;gap:12px">`+C.map((c,i)=>`<div style="--c:${c.c};display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid ${i===0?c.c:'#ffffff20'};background:${i===0?`color-mix(in srgb,${c.c} 22%,#0008)`:'#0006'}">${medal2(c.id,60)}<div><div style="font-size:19px;font-weight:500;color:${c.c}">${c.name}</div><div class="orient" style="font-size:13px">${c.o}</div></div></div>`).join('')+`</div>`;}
+function deckCol(){return `<div class="panel" style="--c:${P.c};left:1232px;top:76px;width:664px;height:988px"></div>
+  <div class="abs" style="--c:${P.c};left:1258px;top:94px;width:612px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect" style="color:#fff">Votre deck de départ</div><span class="cnt">3 / 5</span></div>
+    <div class="row" style="margin-top:20px;--gap:12px">${deckSlots(100)}</div>
+    <div style="height:1px;background:#ffffff20;margin:20px 0 14px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect">Cartes de ${PA.n}<span class="q">2/2</span></div><div class="hint">Choisissez-en deux.</div></div>
+    <div class="row" style="margin-top:18px;--gap:8px">${PA.lot.map(k=>mc(k,94)).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px"><div class="sect" style="color:#fff">Cartes neutres<span class="q">1/3</span></div><div class="hint">Choisissez-en trois.</div></div>
+    <div class="row wrapr" style="margin-top:18px;--gap:16px 8px">${NEU.map(k=>mc(k,94)).join('')}</div>
+    <div class="btn dis" style="margin:22px auto 0;width:440px;height:56px">ENTRER DANS L'UMBRA</div></div>`;}
+function sigTable(){const th='text-align:left;font-size:12px;letter-spacing:.08em;color:var(--c);padding:7px 10px;border-bottom:1.5px solid color-mix(in srgb,var(--c) 50%,transparent)',td='padding:9px 10px;border-bottom:1px solid #ffffff18;font-size:13.5px;vertical-align:top';
+  return `<table style="width:100%;border-collapse:collapse;background:#00000059;border-radius:12px;overflow:hidden"><thead><tr><th style="${th}">SIGNATURE</th><th style="${th};text-align:center">COÛT</th><th style="${th};text-align:center">RECHARGE</th><th style="${th}">EFFET</th></tr></thead>
+  <tbody>${SIG.map(s=>`<tr><td style="${td};font-weight:700;white-space:nowrap"><span class="ms" style="font-size:19px;margin-right:6px;color:${s.t==='A'?'var(--atk-i)':'var(--skl-i)'}">${s.g}</span>${s.n}</td><td style="${td};text-align:center;white-space:nowrap"><span class="ms" style="font-size:17px;color:#18ffff">diamond</span> ${s.co}</td><td style="${td};text-align:center;color:var(--gold);white-space:nowrap"><span class="ms" style="font-size:17px">schedule</span> ${s.cd} tours</td><td style="${td};color:#ffffffd8">${s.fx}</td></tr>`).join('')}</tbody></table>`;}
+/* la fiche commune : héros de B3 à gauche, B4 à droite, la zone des passifs variable */
+function sheet(passives){return `<div class="ccard" style="--c:${P.c};left:298px;top:76px;width:910px;height:988px">
+   <div class="abs" style="left:0;top:0;width:350px;height:988px;background:radial-gradient(ellipse 70% 40% at 50% 46%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),linear-gradient(90deg,#0000,#0000 80%,var(--g-card))"></div>
+   <div class="abs" style="left:46px;top:590px;width:260px;height:26px;border-radius:50%;background:radial-gradient(#000a,#0000 70%)"></div>
+   <img class="spr abs" src="${SPR[P.id]}" style="left:8px;top:96px;width:333px;height:484px" alt="">
+   <div class="abs" style="left:24px;top:640px;width:310px;display:flex;flex-direction:column;gap:12px">
+     <div><div class="cname" style="font-size:42px">${P.name}</div><div class="orient" style="font-size:16px">${P.o}</div></div>
+     <div class="might" style="text-align:left">${P.might}</div></div>
+   <div class="abs" style="left:350px;top:22px;width:536px;height:944px;display:flex;flex-direction:column;gap:12px">
+     <div style="display:grid;grid-template-columns:repeat(${P.st.length},minmax(0,1fr));gap:12px">${P.st.map(s=>`<div style="height:118px;border-radius:12px;border:1.5px solid #ffffff30;background:linear-gradient(180deg,#ffffff12,#0d1020cc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span class="ms" style="font-size:28px;color:${s[3]}">${s[0]}</span><b style="font-size:26px">${s[2]}</b><span style="font-size:12px;letter-spacing:.06em;color:#ffffffb8">${s[1].toUpperCase()}</span></div>`).join('')}</div>
+     <div class="slab" style="text-align:left;margin-top:8px">Passifs — cochez-en un</div>
+     ${passives}
+     <div style="margin-top:14px"><div class="slab" style="text-align:left;margin-bottom:8px">Signatures</div>${sigTable()}</div>
+   </div></div>`;}
+const frameOf=(passives,dots)=>bar('CHOISISSEZ VOTRE HÉROS')+rail()+sheet(passives)+deckCol()+pt(300,92,1,'Le héros de B3 : le nouveau sprite, le nom dessous')+pt(606,92,2,'Les statistiques en petites cartes, en colonnes')+dots+pt(606,640,4,'Les signatures en tableau, juste sous les passifs');
+
+/* P1 : fiches détaillées */
+function g1(){return frameOf(`<div style="display:flex;flex-direction:column;gap:10px">${PD.map((p,j)=>`<div class="pass ${j===0?'on':''}" style="padding:11px 14px;${j===0?'border-left:6px solid var(--c);':''}">
+  <div style="display:flex;align-items:center;gap:8px">${radio(j===0)}<b style="font-size:16px">${p.n}</b><span style="margin-left:auto">${trig(p)}</span></div>
+  <div class="d" style="font-size:13.5px;margin:5px 0 6px 30px">${p.d}</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-left:30px">${mval(p)}${lotN(p)}</div></div>`).join('')}</div>`,
+  pt(606,236,3,'Les trois passifs ouverts : pastille « quand », description, valeur avec votre Maîtrise'));}
+
+/* P2 : accordéon */
+function g2(){const p0=PD[0];return frameOf(`<div style="display:flex;flex-direction:column;gap:8px">
+  <div class="pass on" style="padding:12px 16px;border-left:6px solid var(--c)">
+    <div style="display:flex;align-items:center;gap:8px">${radio(true)}<b style="font-size:17px">${p0.n}</b><span style="margin-left:auto">${trig(p0)}</span><span class="ms" style="font-size:22px;color:#ffffffa0">expand_less</span></div>
+    <div class="d" style="font-size:14px;margin:6px 0 10px 30px">${p0.d}</div>
+    <div style="margin-left:30px;display:flex;flex-direction:column;gap:10px">
+      <div><div style="font-size:12px;letter-spacing:.06em;color:#40e0ff;margin-bottom:5px">ÉCHELLE DE MAÎTRISE — ${p0.uu}</div>
+        <div class="ladder">${[0,1,2,3].map(m=>`<div class="${m===MASTERY?'on':''}"><b>${p0.base+p0.per*m}</b>Maîtrise ${m}${m===MASTERY?' · vous':''}</div>`).join('')}</div></div>
+      <div><div style="font-size:12px;letter-spacing:.06em;color:var(--c);margin-bottom:5px">IL RÉCOMPENSE</div>${feeds(p0)}</div>
+      <div style="display:flex;justify-content:flex-end">${lotN(p0)}</div></div></div>
+  ${PD.slice(1).map(p=>`<div class="pass" style="padding:10px 16px;display:flex;align-items:center;gap:8px">${radio(false)}<b style="font-size:16px">${p.n}</b><span style="color:#ffffffb0;font-size:13px;margin-left:6px">${p.s}</span><span style="margin-left:auto">${trig(p)}</span><span class="ms" style="font-size:22px;color:#ffffffa0">expand_more</span></div>`).join('')}</div>`,
+  pt(606,236,3,"Le passif coché s'ouvre : échelle de Maîtrise et ce qu'il récompense ; les autres tiennent sur une ligne"));}
+
+/* P3 : trois cartes */
+function g3(){return frameOf(`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:12px">${PD.map((p,j)=>`<div style="position:relative;height:400px;border-radius:14px;border:${j===0?'2px solid var(--c)':'1.5px solid #ffffff30'};background:${j===0?'linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#0d1020),#0d1020)':'#0d1020cc'};${j===0?'transform:translateY(-10px);box-shadow:0 0 18px color-mix(in srgb,var(--c) 50%,transparent);':''}padding:12px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+   <span class="trig" style="white-space:normal;text-align:center;justify-content:center"><span class="ms">${p.tr[0]}</span>${p.tr[1]}</span><span class="ms" style="font-size:52px;color:${j===0?'var(--c)':'#ffffffb0'};margin-top:6px">${p.ic}</span>
+   <b style="font-size:16px;line-height:1.2">${p.n}</b>
+   <div style="font-size:12.5px;color:#ffffffd8">${p.d}</div>
+   <div style="margin-top:auto;border-top:1px solid #ffffff20;padding-top:8px;width:100%;font-size:12.5px"><span style="color:#ffffffa0">Maîtrise ${MASTERY} :</span> <span style="color:#ffffffc0;text-decoration:line-through;font-size:14px">${p.base}</span> → <b style="color:#40e0ff;font-size:15px">${p.base+p.per*MASTERY}</b> ${p.uu}</div>
+   <div style="display:flex;justify-content:space-between;width:100%;align-items:center">${radio(j===0)}${lotN(p)}</div></div>`).join('')}</div>`,
+  pt(606,236,3,'Les passifs en trois cartes côte à côte ; la carte cochée est levée'));}
+
+/* P4 : liste et panneau */
+function g4(){const p0=PD[0];return frameOf(`<div style="display:grid;grid-template-columns:186px 1fr;gap:12px">
+  <div style="display:flex;flex-direction:column;gap:8px">${PD.map((p,j)=>`<div class="pass ${j===0?'on':''}" style="padding:10px 12px;display:flex;align-items:center;gap:8px;${j===0?'border-left:6px solid var(--c);':''}">${radio(j===0)}<div><b style="font-size:14.5px;line-height:1.2;display:block">${p.n}</b><span style="font-size:11.5px;color:#ffe082"><span class="ms" style="font-size:13px">${p.tr[0]}</span> ${p.tr[1]}</span></div></div>`).join('')}</div>
+  <div class="kv" style="background:#00000059">
+    <div>Quand</div><div>${trig(p0)}</div>
+    <div>Effet</div><div>${p0.d}</div>
+    <div>Avec votre Maîtrise</div><div><span style="color:#ffffff80;text-decoration:line-through">${p0.base}</span> → <b style="color:#40e0ff;font-size:16px">${p0.base+p0.per*MASTERY}</b> ${p0.u}<div style="font-size:12px;color:#ffffffa0;margin-top:2px">+${p0.per} par point de Maîtrise</div></div>
+    <div>Il récompense</div><div>${feeds(p0)}</div>
+    <div style="border-bottom:0">Ses cartes</div><div style="border-bottom:0">${p0.lot} cartes, montrées dans la colonne du deck</div></div></div>`,
+  pt(606,236,3,'La liste des noms, et le panneau de détail du passif coché'));}
+
+const F={g3};
+for(const id in F){CUR=id;const el=document.getElementById(id);el.innerHTML=F[id]();el.closest('.stage').insertAdjacentHTML('afterend',`<div class="leg">${LEG[id].sort((a,b)=>a[0]-b[0]).map(([n,t])=>`<span><i>${n}</i>${t}</span>`).join('')}</div>`);}
+function fit(){document.querySelectorAll('.stage').forEach(s=>{s.firstElementChild.style.transform=`scale(${s.clientWidth/1920})`});}
+fit(); addEventListener('resize',fit);
+</script>
