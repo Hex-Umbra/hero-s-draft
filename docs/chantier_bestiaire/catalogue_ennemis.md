@@ -65,7 +65,7 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 | **Zombie enragé** | à nommer | Neuf | à fixer | à fixer | Cycle à deux coups ; chaque coup pose du Poison | #5 pose d'un statut | ✅ 01/12 — au gabarit `humanoide_moyen` (180 × 270), de face, un cadavre décharné prêt à charger, les bras en griffes, une coulée de bave verte pour le Poison, les yeux jaunes ([son brief](../../art_src/sprites/zombie/tier_2/zombie_brief.md)) |
 | **Loup des ombres** | à nommer | Neuf | à fixer | à fixer | Cycle rapide, critique haut, plusieurs coups | #4 plusieurs coups | ✅ 01/12 — à `H5` (95 × 240), un loup noir naturel, debout, de face, à hauteur d'yeux, les yeux ambre, des reflets gris-bleu sur le pelage ([son brief](../../art_src/sprites/loup/tier_2/loup_brief.md)) |
 | **Voleur des cryptes** | à nommer | Neuf | à fixer | à fixer | Deux coups, dont un détruit l'armure au lieu de toucher les PV | #14 perce-armure | ❌ |
-| **Golem d'argile** | à nommer | Neuf | à fixer | à fixer | Armure, puis coup lourd — le premier ennemi qui gagne de l'armure | #10 se renforcer | ❌ |
+| **Golem d'argile** | à nommer | Neuf | à fixer | à fixer | Armure, puis coup lourd — le premier ennemi qui gagne de l'armure | #10 se renforcer | ✅ 01/12 — à `H6 × L6` (192 × 270), de face, une masse d'argile brun-ocre pétrie à la main, des galets de rivière enfoncés aux épaules et aux bras pour l'Armure, un glyphe gravé au front ([son brief](../../art_src/sprites/golem/tier_2/golem_brief.md)) |
 | **Harpie** | à nommer | Neuve | à fixer | à fixer | Deux coups, dont un pose le Vulnérable | #5 pose d'un statut | ❌ |
 
 ---
