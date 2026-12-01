@@ -1,3 +1,4 @@
+import '../../../models/data/charge_data.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/status_effect.dart';
 import '../../systems/charge_rules.dart';
@@ -10,7 +11,7 @@ import 'enemy_effect_resolver.dart';
 abstract class EnemyEffectStrategy {
   const EnemyEffectStrategy();
 
-  void resolve(EnemyCast cast, EnemyEffect effect);
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike);
 }
 
 /// `damage` vers le héros.
@@ -18,7 +19,7 @@ class StrikeHeroStrategy extends EnemyEffectStrategy {
   const StrikeHeroStrategy();
 
   @override
-  void resolve(EnemyCast cast, EnemyEffect effect) {
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
     assert(effect.target == EnemyEffectTarget.hero);
     final caster = cast.caster!;
     final (dmg, isCrit) = DamagePipeline.calculate(
@@ -29,7 +30,9 @@ class StrikeHeroStrategy extends EnemyEffectStrategy {
     );
 
     cast.run.updateHeroStats((s) => ChargeRules.noteHit(s, cast.charges));
+    final pvBefore = cast.run.currentState.heroStats.currentPv;
     cast.run.takeDamage(dmg, isCrit: isCrit);
+    strike.hpLost = pvBefore - cast.run.currentState.heroStats.currentPv;
   }
 }
 
@@ -38,7 +41,7 @@ class GainArmorStrategy extends EnemyEffectStrategy {
   const GainArmorStrategy();
 
   @override
-  void resolve(EnemyCast cast, EnemyEffect effect) {
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
     assert(effect.target == EnemyEffectTarget.self);
     final caster = cast.caster!;
     cast.combat.updateEnemy(
@@ -58,18 +61,41 @@ class ApplyStatusStrategy extends EnemyEffectStrategy {
   const ApplyStatusStrategy();
 
   @override
-  void resolve(EnemyCast cast, EnemyEffect effect) {
-    assert(effect.target == EnemyEffectTarget.self);
-    final caster = cast.caster!;
-    final status = EffectResolver.createStatus(
-      effect.effect.statusId!,
-      effect.effect.value,
-      effect.effect.duration ?? 1,
-      sourceId: StatusSource.enemy(caster.data.id),
-    )!;
-    cast.combat.updateEnemy(
-      caster.copyWith(stats: caster.stats.addStatus(status)),
-    );
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    final statusId = effect.effect.statusId!;
+    switch (effect.target) {
+      case EnemyEffectTarget.self:
+        final caster = cast.caster!;
+        final status = EffectResolver.createStatus(
+          statusId,
+          effect.effect.value,
+          effect.effect.duration ?? 1,
+          sourceId: StatusSource.enemy(caster.data.id),
+        )!;
+        cast.combat.updateEnemy(
+          caster.copyWith(stats: caster.stats.addStatus(status)),
+        );
+      case EnemyEffectTarget.hero:
+        final charge = cast.charges[statusId];
+        if (charge != null) {
+          cast.run.updateHeroStats(
+            (s) => ChargeRules.pose(
+              s,
+              charge,
+              effect.effect.value,
+              ChargeBearer.hero,
+            ),
+          );
+          return;
+        }
+        cast.run.addStatus(
+          EffectResolver.createStatus(
+            statusId,
+            effect.effect.value,
+            effect.effect.duration ?? 1,
+          )!,
+        );
+    }
   }
 }
 

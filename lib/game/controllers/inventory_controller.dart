@@ -24,6 +24,13 @@ class InventoryController extends Notifier<InventoryState> {
     return true;
   }
 
+  /// Retire jusqu'à [amount] d'or, sans passer sous 0 ; rend ce qui a été retiré.
+  int loseGold(int amount) {
+    final lost = amount < state.gold ? amount : state.gold;
+    state = state.copyWith(gold: state.gold - lost);
+    return lost;
+  }
+
   void addRelic(RelicData relic) {
     state = state.copyWith(relics: [...state.relics, relic]);
     if (relic.trigger == RelicTrigger.startOfRun) {

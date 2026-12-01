@@ -15,6 +15,9 @@ class EnemyInstance {
   final int intentStep;
   final bool isBoss;
 
+  /// L'or que cet ennemi a volé au héros et rend à sa mort.
+  final int loot;
+
   /// L'id de la charge qui lui ôte sa prochaine action : sa piste `skipAction`
   /// rompue et en attente ; `null` sans elle. Sans catalogue, la piste porte
   /// tout ce qu'il faut (spec P-53, A5).
@@ -63,6 +66,7 @@ class EnemyInstance {
     this.currentIntent,
     this.intentStep = 0,
     this.isBoss = false,
+    this.loot = 0,
   }) : id = id ?? const Uuid().v4();
 
   EnemyInstance copyWith({
@@ -72,6 +76,7 @@ class EnemyInstance {
     EnemyIntent? currentIntent,
     int? intentStep,
     bool? isBoss,
+    int? loot,
     bool clearIntent = false,
   }) {
     return EnemyInstance(
@@ -81,6 +86,7 @@ class EnemyInstance {
       currentIntent: clearIntent ? null : (currentIntent ?? this.currentIntent),
       intentStep: intentStep ?? this.intentStep,
       isBoss: isBoss ?? this.isBoss,
+      loot: loot ?? this.loot,
     );
   }
 
@@ -94,6 +100,7 @@ class EnemyInstance {
           : null,
       intentStep: json['intentStep'] as int? ?? 0,
       isBoss: json['isBoss'] as bool? ?? false,
+      loot: json['loot'] as int? ?? 0,
     );
   }
 
@@ -117,5 +124,6 @@ class EnemyInstance {
     'currentIntent': currentIntent?.toJson(),
     'intentStep': intentStep,
     'isBoss': isBoss,
+    'loot': loot,
   };
 }
