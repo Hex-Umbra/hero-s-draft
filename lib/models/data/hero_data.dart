@@ -12,8 +12,8 @@ class HeroData {
   final String descriptionFr;
 
   /// L'illustration de la classe — 1696 x 2528 pour les trois classes
-  /// livrées : la sélection de classe, les stats et l'éditeur la montrent ;
-  /// le combat dessine [combatSprite].
+  /// livrées : les stats et l'éditeur la montrent ; la sélection du héros et le
+  /// combat dessinent [combatSprite].
   final String classCard;
 
   /// Le sprite de combat de la classe et son ombre : deux PNG de même taille,
@@ -51,7 +51,7 @@ class HeroData {
   final Set<MightTarget> mightTargets;
   final List<String> skills;
 
-  /// Rang d'affichage à la sélection de classe. Donnée de présentation :
+  /// Rang d'affichage à la sélection du héros. Donnée de présentation :
   /// l'ordre ne doit pas dépendre de l'ordre du catalogue.
   final int displayOrder;
 

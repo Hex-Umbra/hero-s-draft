@@ -5,7 +5,6 @@
   },
   "worldMap": "World Map",
   "shop": "Shop",
-  "selectClass": "Choose your Class",
   "youAreDead": "YOU ARE DEAD",
   "mainMenu": "Main Menu",
   "changeClass": "Change Class",
@@ -45,7 +44,6 @@
     }
   },
   "chooseUpgrade": "Choose an upgrade for your hero",
-  "select": "Select",
   "nextAction": "Next action",
 
   "myDeck": "My Deck",
@@ -75,6 +73,23 @@
     }
   },
   "passivesLabel": "Passives",
+  "passiveTriggerStartOfTurn": "Start of turn",
+  "passiveTriggerEndOfTurn": "End of turn",
+  "passiveTriggerDamageTaken": "When your Block absorbs damage",
+  "passiveTriggerAttackPlayed": "When you play an Attack",
+  "passiveTriggerSkillPlayed": "When you play a Skill",
+  "passiveTriggerDamagingCardPlayed": "When you play a damage card",
+  "passiveTriggerEnemyKilled": "When an enemy is slain",
+  "passiveTriggerCardPlayed": "When you play a card",
+  "passiveTriggerPowerPlayed": "When you play a Power",
+  "passiveTriggerStartOfCombat": "Start of combat",
+  "passiveTriggerStartOfRun": "Start of run",
+  "passiveMasteryAt": "Mastery {mastery}:",
+  "@passiveMasteryAt": {
+    "placeholders": {
+      "mastery": { "type": "int" }
+    }
+  },
   "relicInventory": "Relic Inventory",
   "emptyInventory": "Your inventory is empty",
   "luckPercentageTitle": "Rarity Loot Rates",
@@ -522,14 +537,6 @@
   "wellLeave": "Leave the Well",
   "restCampRemoveTitle": "REMOVE A CARD",
   "restCampRemoveSubtitle": "Choose a card to permanently remove from your deck.",
-  "draftDeckTitle": "DECK CONSTITUTION",
-  "draftDeckSubtitle": "Pick 2 cards from your passive and 3 neutral cards to build your starting deck.",
-  "draftDeckSelectedCount": "Selected cards: {count} / 5",
-  "@draftDeckSelectedCount": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "draftDeckLotSection": "{passive} cards",
   "@draftDeckLotSection": {
     "placeholders": {
@@ -557,6 +564,31 @@
       "quota": { "type": "int" }
     }
   },
+  "heroSelectPickHint": "{word, select, one{Pick one.} two{Pick two.} three{Pick three.} four{Pick four.} five{Pick five.} other{Pick your cards.}}",
+  "@heroSelectPickHint": {
+    "placeholders": {
+      "word": { "type": "String" }
+    }
+  },
+  "heroSelectPassivesLabel": "Passives — pick one",
+  "heroSelectLotCount": "{count, plural, =1{1 card} other{{count} cards}}",
+  "@heroSelectLotCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "heroSelectTitle": "Choose your hero",
+  "heroSelectDeckTitle": "Your starting deck",
+  "heroSelectSlotNeutral": "neutral",
+  "heroSelectSignatureHeader": "Signature",
+  "heroSelectCostHeader": "Cost",
+  "heroSelectCooldownHeader": "Cooldown",
+  "heroSelectEffectHeader": "Effect",
+  "heroStatMaxHp": "Max HP",
+  "heroStatMana": "Mana",
+  "heroStatMastery": "Mastery",
+  "heroStatCrit": "Critical",
+  "heroStatLuck": "Luck",
   "mergeLabel": "MERGE ({count})",
   "@mergeLabel": {
     "placeholders": {
@@ -623,6 +655,41 @@
     "description": "Sentence of the tooltip on an enemy whose intent is not chosen yet, in the combat intents panel.",
     "placeholders": {
       "enemy": { "type": "String" }
+    }
+  },
+  "intentPercent": "{percent}%",
+  "@intentPercent": {
+    "description": "A percentage, as the combat intent pip of a lifesteal shows it.",
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "intentAttackAfflictExplanation": "On its turn, {enemy} will attack the hero for {value} damage and apply {amount} {status}.",
+  "@intentAttackAfflictExplanation": {
+    "description": "Sentence of the tooltip on an enemy's attack that also applies a status or charge to the hero. {status} is the localized status or charge name.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "amount": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "intentAttackDrainExplanation": "On its turn, {enemy} will attack the hero for {value} damage and heal for {percent}% of the HP it takes.",
+  "@intentAttackDrainExplanation": {
+    "description": "Sentence of the tooltip on an enemy's attack that also heals the enemy from the HP it takes.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "percent": { "type": "int" }
+    }
+  },
+  "intentAttackStealExplanation": "On its turn, {enemy} will attack the hero for {value} damage and steal {gold} gold.",
+  "@intentAttackStealExplanation": {
+    "description": "Sentence of the tooltip on an enemy's attack that also steals gold from the hero.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "gold": { "type": "int" }
     }
   },
   "deckTotalCards": "Total: {count} cards",
@@ -1045,6 +1112,48 @@
       "value": { "type": "int" }
     }
   },
+  "traitDodgeTitle": "Dodge {percent}%",
+  "@traitDodgeTitle": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "traitDodgeHint": "Dodges {percent}% of the hero's hits: a dodged hit deals nothing, and applies nothing the card applies to it afterwards.",
+  "@traitDodgeHint": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "traitRiposteTitle": "Riposte {percent}%",
+  "@traitRiposteTitle": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "traitRiposteHint": "When the hero hits it: {percent}% chance to apply {amount} {status} to the hero.",
+  "@traitRiposteHint": {
+    "placeholders": {
+      "percent": { "type": "int" },
+      "amount": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "lootTitle": "Loot: {gold} gold",
+  "@lootTitle": {
+    "placeholders": {
+      "gold": { "type": "int" }
+    }
+  },
+  "lootHint": "Stolen gold is lost.",
+  "sheetSectionTraits": "TRAITS",
+  "floatDodge": "Dodge!",
+  "floatRiposte": "Riposte!",
+  "floatGoldLost": "−{gold} gold",
+  "@floatGoldLost": {
+    "placeholders": {
+      "gold": { "type": "int" }
+    }
+  },
   "intentNameDevastatingAttack": "Devastating Attack",
   "intentNameHeavyAttack": "Heavy Attack",
   "intentNameAttack": "Attack",
@@ -1067,6 +1176,28 @@
   "@sheetIntentBuff": {
     "placeholders": {
       "value": { "type": "int" }
+    }
+  },
+  "sheetIntentAttackAfflict": "Will attack the hero for {value} damage and apply {amount} {status}.",
+  "@sheetIntentAttackAfflict": {
+    "placeholders": {
+      "value": { "type": "int" },
+      "amount": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "sheetIntentAttackDrain": "Will attack the hero for {value} damage and heal for {percent}% of the HP it takes.",
+  "@sheetIntentAttackDrain": {
+    "placeholders": {
+      "value": { "type": "int" },
+      "percent": { "type": "int" }
+    }
+  },
+  "sheetIntentAttackSteal": "Will attack the hero for {value} damage and steal {gold} gold.",
+  "@sheetIntentAttackSteal": {
+    "placeholders": {
+      "value": { "type": "int" },
+      "gold": { "type": "int" }
     }
   },
   "sheetIntentWaiting": "Intent not known yet.",

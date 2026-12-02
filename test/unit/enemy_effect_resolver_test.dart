@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
+import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/services/enemy_effects/enemy_effect_resolver.dart';
 import 'package:roguelike_card_game/game/services/enemy_effects/enemy_effect_strategies.dart';
@@ -11,7 +12,10 @@ import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
+import 'package:roguelike_card_game/models/data/passive_data.dart';
+import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/inventory_state.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
@@ -25,10 +29,12 @@ void main() {
   late ProviderContainer container;
   late RunController run;
   late CombatController combat;
+  late InventoryController inventory;
 
   setUp(() {
     container = ProviderContainer(overrides: [shippedChargeOverride()]);
     run = container.read(runProvider.notifier);
+    inventory = container.read(inventoryProvider.notifier);
     combat = container.read(combatProvider.notifier);
     run.startNewRun(HeroData(id: 'h', classCard: '', maxHp: 100, maxMana: 3));
   });
@@ -43,8 +49,8 @@ void main() {
         ),
       ]));
 
-  EnemyCast cast([String id = 'o1']) =>
-      EnemyCast(id, combat: combat, run: run, charges: charges);
+  EnemyCast cast([String id = 'o1']) => EnemyCast(id,
+      combat: combat, run: run, inventory: inventory, charges: charges);
 
   EnemyEffect hit(int value) => EnemyEffect(
       CardEffect(type: 'damage', value: value), EnemyEffectTarget.hero);
@@ -57,6 +63,19 @@ void main() {
           statusId: 'might',
           duration: duration),
       EnemyEffectTarget.self);
+
+  EnemyEffect posed(String id, int value, {int? duration}) => EnemyEffect(
+      CardEffect(
+          type: 'apply_status',
+          value: value,
+          statusId: id,
+          duration: duration),
+      EnemyEffectTarget.hero);
+
+  EnemyEffect drain(int percent) => EnemyEffect(
+      CardEffect(type: 'lifesteal', value: percent), EnemyEffectTarget.self);
+  EnemyEffect steal(int gold) => EnemyEffect(
+      CardEffect(type: 'steal_gold', value: gold), EnemyEffectTarget.hero);
 
   EntityStats caster() => combat.currentState.enemies.single.stats;
   int heroPv() => run.currentState.heroStats.currentPv;
@@ -156,6 +175,149 @@ void main() {
     EnemyEffectResolver.resolve(cast('fantome'), [hit(10), armor(6)]);
     expect(heroPv(), 100);
     expect(identical(combat.currentState, before), isTrue);
+  });
+
+  EntityStats heroStats() => run.currentState.heroStats;
+
+  test('apply_status vers le heros : le Poison et sa duree', () {
+    pose();
+    EnemyEffectResolver.resolve(cast(), [posed('poison', 1, duration: 3)]);
+    final entry = heroStats().statuses.single;
+    expect(entry.id, 'poison');
+    expect(entry.value, 1);
+    expect(entry.duration, 3);
+    expect(entry.sourceId, isNull);
+  });
+
+  test('apply_status vers le heros : deux Poisons s additionnent, la duree '
+      'la plus longue', () {
+    pose();
+    EnemyEffectResolver.resolve(cast(), [posed('poison', 1, duration: 3)]);
+    EnemyEffectResolver.resolve(cast(), [posed('poison', 1, duration: 2)]);
+    final entry = heroStats().statuses.single;
+    expect(entry.value, 2);
+    expect(entry.duration, 3);
+  });
+
+  test('apply_status vers le heros : le Gel par sa regle, rompu en attente a 5',
+      () {
+    pose();
+    EnemyEffectResolver.resolve(cast(), [posed('freeze', 2)]);
+    expect(ChargeRules.points(heroStats(), 'freeze'), 2);
+    expect(heroStats().charges['freeze']!.state, ChargeState.none);
+
+    EnemyEffectResolver.resolve(cast(), [posed('freeze', 3)]);
+    expect(heroStats().charges['freeze']!.state, ChargeState.brokenPending);
+    expect(ChargeRules.weakenPercent(heroStats()), 0);
+  });
+
+  test('apply_status vers le heros : le Feu et la Foudre par leur regle', () {
+    pose();
+    EnemyEffectResolver.resolve(cast(), [posed('burn', 1), posed('shock', 1)]);
+    expect(ChargeRules.points(heroStats(), 'burn'), 1);
+    expect(ChargeRules.points(heroStats(), 'shock'), 1);
+  });
+
+  test('un Gel deja en attente ne recoit rien', () {
+    pose();
+    EnemyEffectResolver.resolve(cast(), [posed('freeze', 5)]);
+    expect(heroStats().charges['freeze']!.state, ChargeState.brokenPending);
+    final before = heroStats();
+
+    EnemyEffectResolver.resolve(cast(), [posed('freeze', 2)]);
+    expect(identical(heroStats().charges, before.charges), isTrue);
+    expect(identical(heroStats().statuses, before.statuses), isTrue);
+  });
+
+  test('la frappe note les PV perdus : l Armure ne compte pas, Ferveur ne '
+      's intercale pas', () {
+    int lostWithArmor(int armure) {
+      pose();
+      run.updateHeroStats((s) => s.copyWith(armure: armure));
+      final strike = EnemyStrike();
+      const StrikeHeroStrategy().resolve(cast(), hit(10), strike);
+      return strike.hpLost;
+    }
+
+    expect(lostWithArmor(0), 10);
+    run.startNewRun(HeroData(id: 'h', classCard: '', maxHp: 100, maxMana: 3));
+    expect(lostWithArmor(4), 6);
+    run.startNewRun(HeroData(id: 'h', classCard: '', maxHp: 100, maxMana: 3));
+    expect(lostWithArmor(20), 0);
+
+    run.startNewRun(
+      HeroData(id: 'h', classCard: '', maxHp: 100, maxMana: 3),
+      const PassiveData(
+        id: 'fervor',
+        trigger: RelicTrigger.onDamageTaken,
+        effectType: 'fervor',
+        value: 1,
+        duration: 2,
+      ),
+    );
+    expect(lostWithArmor(4), 6);
+    expect(heroStats().statuses.any((s) => s.id == 'might'), isTrue);
+  });
+
+  EntityStats woundedCaster(int pv) =>
+      EntityStats(maxPv: 16, currentPv: pv, armure: 0, might: 0);
+
+  test('lifesteal : la demie vers le haut sur les PV perdus', () {
+    pose(stats: woundedCaster(10));
+    EnemyEffectResolver.resolve(cast(), [hit(3), drain(50)]);
+    expect(caster().currentPv, 12);
+
+    pose(stats: woundedCaster(10));
+    EnemyEffectResolver.resolve(cast(), [hit(4), drain(50)]);
+    expect(caster().currentPv, 12);
+  });
+
+  test('lifesteal : l Armure ne compte pas, rien sans PV perdus', () {
+    pose(stats: woundedCaster(10));
+    run.updateHeroStats((s) => s.copyWith(armure: 10));
+    EnemyEffectResolver.resolve(cast(), [hit(4), drain(50)]);
+    expect(caster().currentPv, 10);
+  });
+
+  test('lifesteal : borne aux PV max', () {
+    pose(stats: woundedCaster(15));
+    EnemyEffectResolver.resolve(cast(), [hit(8), drain(50)]);
+    expect(caster().currentPv, 16);
+  });
+
+  test('steal_gold : 5 or par coup, cumule au butin', () {
+    pose();
+    inventory.hydrate(const InventoryState(gold: 50));
+    EnemyEffectResolver.resolve(cast(), [hit(1), steal(5)]);
+    EnemyEffectResolver.resolve(cast(), [hit(1), steal(5)]);
+    expect(container.read(inventoryProvider).gold, 40);
+    expect(combat.currentState.enemies.single.loot, 10);
+  });
+
+  test('steal_gold : plafonne a l or du heros, rien a 0', () {
+    pose();
+    inventory.hydrate(const InventoryState(gold: 3));
+    EnemyEffectResolver.resolve(cast(), [hit(1), steal(5)]);
+    expect(combat.currentState.enemies.single.loot, 3);
+    expect(container.read(inventoryProvider).gold, 0);
+
+    EnemyEffectResolver.resolve(cast(), [hit(1), steal(5)]);
+    expect(combat.currentState.enemies.single.loot, 3);
+    expect(container.read(inventoryProvider).gold, 0);
+  });
+
+  test('le larcin et le Poison se posent meme quand l Armure prend tout le '
+      'coup', () {
+    pose();
+    inventory.hydrate(const InventoryState(gold: 50));
+    run.updateHeroStats((s) => s.copyWith(armure: 20));
+    EnemyEffectResolver.resolve(cast(), [hit(5), steal(5)]);
+    expect(combat.currentState.enemies.single.loot, 5);
+
+    EnemyEffectResolver.resolve(
+        cast(), [hit(2), posed('poison', 1, duration: 3)]);
+    expect(heroStats().statuses.single.id, 'poison');
+    expect(heroPv(), 100);
   });
 
   test('chaque ligne de castable a sa strategie, et chaque strategie sa ligne',

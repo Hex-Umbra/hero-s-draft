@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
+import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -162,6 +164,51 @@ void main() {
     expect(sheet(weak, fr).intentSentence, 'Attaquera le héros pour 1 dégât.');
   });
 
+  /// Sans le bonus de Puissance, le coup s'écrit tel qu'il est posé.
+  EnemyIntent strikeThen(EnemyEffect follow, int damage) =>
+      EnemyIntent([attackIntent(damage).lead, follow]);
+
+  test('la fiche d une intention a deux effets nomme la charge au catalogue',
+      () {
+    final intent = strikeThen(
+      const EnemyEffect(
+        CardEffect(type: 'apply_status', value: 2, statusId: 'freeze'),
+        EnemyEffectTarget.hero,
+      ),
+      3,
+    );
+    final view = sheet(enemy(intent: intent, withBonus: false), fr);
+    expect(view.intentName, 'Attaque Rapide');
+    expect(view.intentSentence,
+        'Attaquera le héros pour 3 dégâts et lui posera 2 Gel.');
+    expect(sheet(enemy(intent: intent, withBonus: false), en).intentSentence,
+        'Will attack the hero for 3 damage and apply 2 Freeze.');
+  });
+
+  test('la fiche : le vol de vie et le larcin', () {
+    final drain = strikeThen(
+      const EnemyEffect(
+        CardEffect(type: 'lifesteal', value: 50),
+        EnemyEffectTarget.self,
+      ),
+      4,
+    );
+    final steal = strikeThen(
+      const EnemyEffect(
+        CardEffect(type: 'steal_gold', value: 5),
+        EnemyEffectTarget.hero,
+      ),
+      5,
+    );
+    expect(
+      sheet(enemy(intent: drain, withBonus: false), fr).intentSentence,
+      "Attaquera le héros pour 4 dégâts et se soignera de 50 % des PV qu'il "
+      'lui fera perdre.',
+    );
+    expect(sheet(enemy(intent: steal, withBonus: false), fr).intentSentence,
+        'Attaquera le héros pour 5 dégâts et lui volera 5 or.');
+  });
+
   const screen = Size(1280, 800);
 
   test('le cadre se pose a droite s il tient', () {
@@ -211,5 +258,34 @@ void main() {
     );
 
     expect(topLeft.dy, 16);
+  });
+
+  test('la fiche : la section des traits, le butin parmi les bonus', () {
+    const dodger = EnemyData(
+      id: 'dodger',
+      nameFr: 'Esquiveur',
+      nameEn: 'Dodger',
+      maxHp: 14,
+      baseDamage: 2,
+      spritePath: '',
+      traits: [DodgeTrait(20)],
+    );
+    final view = sheet(
+      EnemyInstance(
+        data: dodger,
+        stats: EntityStats(maxPv: 14, currentPv: 14, armure: 0, might: 0),
+        loot: 5,
+      ),
+      fr,
+    );
+
+    expect(view.traits.single.text, '💨 Esquive 20 %');
+    expect(
+      view.traits.single.hint,
+      "Esquive 20 % des coups du héros : un coup esquivé n'inflige rien, et ne "
+      'pose rien de ce que la carte pose ensuite sur lui.',
+    );
+    expect(view.bonuses.last.text, '💰 Butin : 5 or');
+    expect(sheet(enemy(), fr).traits, isEmpty);
   });
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
-import '../../screens/class_selection_screen.dart';
+import '../../screens/hero_selection_screen.dart';
 
 /// Écran de fin de run affiché à la mort du héros (GameScreen).
 ///
@@ -49,7 +49,7 @@ class DeathOverlay extends StatelessWidget {
                     ),
                     onPressed: () => Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
-                        builder: (context) => const ClassSelectionScreen(),
+                        builder: (context) => const HeroSelectionScreen(),
                       ),
                     ),
                     child: Text(l10n.changeClass),

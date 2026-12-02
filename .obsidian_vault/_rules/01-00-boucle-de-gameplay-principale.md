@@ -3,7 +3,7 @@
 La progression dans **Hero's Draft** est structurée autour d'une boucle classique de roguelike deckbuilder enrichie d'une mécanique de draft tactique de héros et de cartes.
 
 > [!IMPORTANT]
-> **Persistance de Run (Autosave, v3.2.0)** : Depuis l'introduction du `SaveService`, l'écran d'accueil (`HomeScreen`) propose un bouton **« Continuer »** (visible uniquement si une sauvegarde valide existe) qui court-circuite entièrement les étapes de Sélection de Classe et de Draft Deck Initial pour reprendre directement sur la `MapScreen`, avec le deck — runes comprises —, l'or et les reliques exacts du dernier checkpoint résolu. Voir §3.13 pour les règles métier détaillées de ce mécanisme.
+> **Persistance de Run (Autosave, v3.2.0)** : Depuis l'introduction du `SaveService`, l'écran d'accueil (`HomeScreen`) propose un bouton **« Continuer »** (visible uniquement si une sauvegarde valide existe) qui court-circuite entièrement la Sélection du Héros — la classe, le passif et le deck de départ, sur un seul écran depuis la vague 4 bis du bestiaire ([ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)) — pour reprendre directement sur la `MapScreen`, avec le deck — runes comprises —, l'or et les reliques exacts du dernier checkpoint résolu. Voir §3.13 pour les règles métier détaillées de ce mécanisme.
 
 ```
 [Écran d'Accueil (HomeScreen)]
@@ -11,14 +11,12 @@ La progression dans **Hero's Draft** est structurée autour d'une boucle classiq
        ├─► [Continuer] (si sauvegarde existante) ──────────────────────┐
        │                                                                │
        ▼                                                                │
-[Sélection de Classe (ClassSelectionScreen)] — un passif, parmi ceux qui ont un lot de cartes │
+[Sélection du Héros (HeroSelectionScreen)] — un seul écran : la classe, un passif parmi ceux qui ont un lot, le deck │
   Paladin (100 PV, 3 Mana, Maîtrise 1 — Puissance sur tout)
   Berserker (80 PV, 3 Mana, Critique 10 — Puissance sur les Attaques, armure convertie en Puissance)
   Mage (60 PV, 3 Mana — Puissance sur les Compétences et les altérations)
-       │
-       ▼
-[Draft Deck Initial (StarterDeckDraftScreen)]
-  Constitution du deck : 5 cartes choisies — 2 du lot du passif, 3 neutres (ADR-112) ; la classe apporte ses deux signatures, hors du deck (ADR-109)
+  Deck de départ, composé à côté : 5 cartes choisies — 2 du lot du passif coché, 3 neutres (ADR-112) ; la classe apporte ses deux signatures, hors du deck (ADR-109) ;
+  changer de passif ou de classe retire l'ancien lot, garde les neutres (B152, B155) ; la run naît à « Entrer dans l'Umbra » (ADR-128)
        │                                                                │
        ▼                                                                ▼
 [Carte Stratégique (MapScreen)] ◄──────────────────────────────────────┘ ◄─── Graphe Acyclique Dirigé (10 étages)

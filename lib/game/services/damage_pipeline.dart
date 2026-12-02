@@ -2,9 +2,15 @@ import 'dart:math';
 import '../../models/data/charge_data.dart';
 import '../../models/entity_stats.dart';
 import '../systems/charge_rules.dart';
+import '../systems/enemy_trait_rules.dart';
 import 'proportional_status.dart';
 
 class DamagePipeline {
+  /// L'étape 0 du calcul : le jet d'esquive du défenseur, partagé avec la
+  /// riposte (spec P-05 vague 4, B4). Sous 1 %, rien n'est tiré.
+  static bool dodges(int chance, {Random? random}) =>
+      EnemyTraitRules.rolls(chance, random: random);
+
   /// [critChanceBonus] : les points de pourcentage de critique que la carte
   /// jouée ajoute à ceux de l'attaquant — ses runes (`critBonus`, spec P-43
   /// E2, §4.2) ; 0 pour un ennemi.

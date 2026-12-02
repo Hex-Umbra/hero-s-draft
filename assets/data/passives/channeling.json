@@ -10,10 +10,13 @@
   "effectType": "mana_reserve",
   "value": 0,
   "displayOrder": 1,
+  "icon": "battery_charging_full_rounded",
   "mastery": {
     "field": "value",
     "perPoint": 1,
     "description_en": "+{amount} to the Mana reserve cap",
-    "description_fr": "+{amount} au plafond de la réserve de Mana"
+    "description_fr": "+{amount} au plafond de la réserve de Mana",
+    "unit_en": "extra reserve Mana",
+    "unit_fr": "Mana de réserve en plus"
   }
 }

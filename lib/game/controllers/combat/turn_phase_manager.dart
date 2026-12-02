@@ -6,6 +6,7 @@ import '../../../models/enemy_instance.dart';
 import '../run_controller.dart';
 import '../combat_controller.dart';
 import '../deck_controller.dart';
+import '../inventory_controller.dart';
 import 'status_effect_processor.dart';
 import '../../systems/charge_rules.dart';
 import '../../services/enemy_effects/enemy_effect_resolver.dart';
@@ -37,7 +38,7 @@ class TurnPhaseManager {
 
     if (kDebugMode && ref.read(deckProvider).masterDeck.isEmpty) {
       debugPrint('startPlayerCombat: masterDeck vide — '
-          'StarterDeckDraftScreen a-t-il été court-circuité ?');
+          'HeroSelectionScreen a-t-il été court-circuité ?');
     }
 
     runController.startCombat();
@@ -199,6 +200,7 @@ class TurnPhaseManager {
         enemy.id,
         combat: controller,
         run: ref.read(runProvider.notifier),
+        inventory: ref.read(inventoryProvider.notifier),
         charges: ref.read(chargeCatalogProvider),
       ),
       intent.effects,

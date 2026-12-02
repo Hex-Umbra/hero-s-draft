@@ -7,6 +7,7 @@ import 'package:flame/particles.dart';
 import 'package:flutter/material.dart' show Colors, Curves, Localizations;
 import '../../heros_draft_game.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../models/enemy_trait.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/combat_state.dart';
 import '../../../services/audio/game_moment.dart';
@@ -50,6 +51,11 @@ abstract class CombatEntity extends PositionComponent
   /// Delai entre les « +N » de deux coups d'une meme vague de coups.
   static const int chargeHitStaggerMs = 100;
   static const double chargeHitSpreadX = 28;
+
+  /// Le décalage du « Riposte ! » vers le héros, et sa couleur (le vert des
+  /// traits).
+  static const double traitTextSideX = 70;
+  static const Color _traitColor = Color(0xFF69F0AE);
 
   final SpriteMetrics metrics;
   final OrnamentLayer ornaments;
@@ -555,6 +561,32 @@ abstract class CombatEntity extends PositionComponent
     }
   }
 
+  /// Un texte par trait déclenché que le nouvel état a de plus que l'ancien,
+  /// décalés comme les bonus de Foudre : « Esquive ! » au haut de la pile,
+  /// « Riposte ! » à côté du porteur, du côté du héros.
+  void _spawnTraitTexts(EntityStats oldStats, EntityStats newStats) {
+    final fresh = newStats.traitLog.skip(oldStats.traitLog.length).toList();
+    for (var k = 0; k < fresh.length; k++) {
+      final kind = fresh[k];
+      Future.delayed(Duration(milliseconds: k * chargeHitStaggerMs), () {
+        if (!isMounted) return;
+        switch (kind) {
+          case TraitKind.dodge:
+            spawnFloatingText(l10n.floatDodge, _traitColor, pileTop);
+          case TraitKind.riposte:
+            final hero = game.heroCard;
+            final towardHero =
+                hero != null && hero.bodyCenter.x < bodyCenter.x ? -1 : 1;
+            spawnFloatingText(
+              l10n.floatRiposte,
+              _traitColor,
+              bodyCenter + Vector2(towardHero * traitTextSideX, 0),
+            );
+        }
+      });
+    }
+  }
+
   FrostVeil? _frostVeil;
   FrostVignette? _frostVignette;
 
@@ -662,6 +694,7 @@ abstract class CombatEntity extends PositionComponent
     }
 
     _spawnChargeHitBonuses(oldStats, newStats);
+    _spawnTraitTexts(oldStats, newStats);
 
     if (newStats.currentPv < oldStats.currentPv) {
       final lostHp = oldStats.currentPv - newStats.currentPv;

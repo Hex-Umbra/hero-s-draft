@@ -38,7 +38,7 @@ The codebase strictly separates three layers — never mix them:
   - `EventController` — random narrative event resolution.
   - `InventoryController` — relic inventory.
   - `CheckpointNotifier` (`checkpoint_controller.dart`) — `checkpointProvider` / `autosaveOrchestratorProvider`: triggers the autosave when a map node is resolved.
-  - All shared/business state lives in Riverpod 2.x `Notifier`s here (`extends Notifier<T>`, exposed via `NotifierProvider`) — never in UI widgets or Flame components, and never as global variables/singletons. The migration off `StateNotifier` is complete for the controllers; the only remaining `StateNotifier` is the UI-local toast queue in `lib/ui/widgets/notification_overlay.dart`, which holds no business state. Do not add new ones.
+  - All shared/business state lives in Riverpod 2.x `Notifier`s here (`extends Notifier<T>`, exposed via `NotifierProvider`; for state that lives only as long as one screen, `extends AutoDisposeNotifier<T>`, exposed via `NotifierProvider.autoDispose` — the first is `heroSelectionProvider`, `hero_selection_controller.dart`, which the screen must `ref.watch`) — never in UI widgets or Flame components, and never as global variables/singletons. The migration off `StateNotifier` is complete for the controllers; the only remaining `StateNotifier` is the UI-local toast queue in `lib/ui/widgets/notification_overlay.dart`, which holds no business state. Do not add new ones.
 
 - **Data layer** — `lib/models/data/` holds models mapping 1:1 to the JSON assets (`card_data.dart`, `enemy_data.dart`, `hero_data.dart`, `relic_data.dart`, `passive_data.dart`, `signature_data.dart`, `event_data.dart`, `forge_upgrade_data.dart`, `level_up_reward_data.dart`, `charge_data.dart`, `audio_data.dart`, `xp_curve_data.dart`, `effect_icon_table.dart`, `tier_mark_data.dart`, `location_data.dart`), aggregated via `game_data_registry.dart`. Two of them read images rather than JSON: `location_data.dart` builds the locations from the asset manifest, without any JSON, and `tier_mark_data.dart` reads the tier marks from the asset manifest too. `lib/models/` (top level) holds runtime instances/state (`card_instance.dart`, `signature_instance.dart`, `enemy_instance.dart`, `combat_state.dart`, `status_effect.dart`, etc.).
 
@@ -49,7 +49,7 @@ The codebase strictly separates three layers — never mix them:
   - `SaveService` (`lib/services/save_service.dart`) — serialises `RunState`/`DeckState`/`InventoryState`, three keys, into a single versioned JSON blob under one `shared_preferences` key. Never called mid-combat.
 
 - **UI (Flutter)** — `lib/ui/`
-  - `lib/ui/screens/` — Home, Splash, ClassSelection, Map, Game, Draft, StarterDeckDraft, BossCardDraft, Deck (`deck_screen.dart`), Shop, Event, Rest/RestCardSelection, RelicExchange, PatchNotes, CardDictionary, ForgeFusion.
+  - `lib/ui/screens/` — Home, Splash, HeroSelection, Map, Game, Draft, BossCardDraft, Deck (`deck_screen.dart`), Shop, Event, Rest/RestCardSelection, RelicExchange, PatchNotes, CardDictionary, ForgeFusion.
   - `lib/ui/widgets/` — reusable widgets, grouped by feature (`draft/`, `forge/`, `hud/` incl. `hud/dialogs/`, `map/` incl. `map/dialogs/`, `relic_carousel/`, `ui_card/`).
   - `lib/ui/theme/` — app-wide theme/design tokens (`app_theme.dart`).
   - UI widgets and Flame components must stay decoupled: no Flame references inside UI code, no Flutter widget trees inside Flame components.

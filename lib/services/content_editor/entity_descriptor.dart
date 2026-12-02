@@ -16,6 +16,7 @@ import '../../models/data/signature_data.dart';
 import '../../models/data/signature_evolution_data.dart';
 import '../../models/data/stat_rule.dart';
 import '../../models/enemy_intent.dart';
+import '../../models/enemy_trait.dart';
 import '../../models/might_target.dart';
 
 /// Les onze categories d'entites editables, en regard exact des onze sources
@@ -386,7 +387,14 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     category: EntityCategory.passive,
     label: 'Passif',
     directory: 'passives',
-    requiredKeys: const {'trigger', 'effectType', 'value', 'classes', 'feeds'},
+    requiredKeys: const {
+      'trigger',
+      'effectType',
+      'value',
+      'classes',
+      'feeds',
+      'icon',
+    },
     enumKeys: {
       'trigger': _names(RelicTrigger.values),
       'mastery.field': PassiveMastery.fields,
@@ -396,7 +404,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     referenceListKeys: const {'classes': EntityCategory.heroClass},
     bilingualBases: const ['name', 'description'],
     construct: PassiveData.fromJson,
-    vocabularyKeys: const {'effectType'},
+    // `icon` suit la forme de celui d'une evolution (voir `signature`) : un
+    // nom que l'interface traduit, admis s'il est deja employe.
+    vocabularyKeys: const {'effectType', 'icon'},
     // `displayOrder: 0` place ce passif avant ceux deja classes a la main de
     // sa classe, dans le choix de passif. Mais un passif sans lot n'est
     // propose a aucune classe (O5) : celui-ci ne se choisit qu'une fois une
@@ -412,11 +422,14 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
   "threshold": 0,
   "draw": 0,
   "displayOrder": 0,
+  "icon": "autorenew_rounded",
   "mastery": {
     "field": "value",
     "perPoint": 1,
     "description_fr": "+{amount} Armure en debut de tour",
-    "description_en": "+{amount} Block at start of turn"
+    "description_en": "+{amount} Block at start of turn",
+    "unit_fr": "Armure",
+    "unit_en": "Block"
   }
 }''',
   ),
@@ -692,6 +705,18 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       'intents[].effects[].target': _names(EnemyEffectTarget.values),
       'intents[].effects[].statusId': [
         ...{for (final row in EnemyEffect.castable) ...?row.statusIds},
+      ],
+      // Les traits : leurs genres, et pour la riposte les lignes de sa propre
+      // table, un statut posé sur le heros.
+      'traits[].type': _names(TraitKind.values),
+      'traits[].effects[].type': [
+        ...{for (final row in RiposteTrait.castable) row.type},
+      ],
+      'traits[].effects[].target': [
+        ...{for (final row in RiposteTrait.castable) row.target.name},
+      ],
+      'traits[].effects[].statusId': [
+        ...{for (final row in RiposteTrait.castable) ...?row.statusIds},
       ],
     },
     template: '''

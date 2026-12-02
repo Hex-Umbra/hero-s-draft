@@ -1,12 +1,12 @@
 ### 5.12. Signatures en Combat — les Médaillons Flame et leur Détail (la Barre, sur `main`)
 
 > [!IMPORTANT]
-> **Sur la branche `feat/v0.6.3-langage-des-intentions`, la barre a disparu** — mise en scène, vague 3 bis
-> du bestiaire, livrée en attente du test, de la PR, de la fusion et du tag du propriétaire
+> **Depuis la vague 3 bis, la barre a disparu** — mise en scène, vague 3 bis
+> du bestiaire, fusionnée dans `main` le 2026-11-30 par la PR #64
 > ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) ; B120). `signature_bar.dart`,
 > sa bande (`signatureBandPlacement`, `_RenderSignatureBand`), son calque `OverlayPortal` et
-> `test/widget/signature_bar_test.dart` sont supprimés ; **§5.12.1 à §5.12.3 décrivent `main`** jusqu'à la
-> fusion. Ce qui les remplace :
+> `test/widget/signature_bar_test.dart` sont supprimés ; **§5.12.1 à §5.12.3 décrivent l'état d'avant
+> la fusion**, gardé pour l'histoire. Ce qui les remplace :
 >
 > - **`SignatureMedallion`** (`lib/game/components/signature_medallion.dart`), un composant Flame par
 >   signature, posé par `HerosDraftGame.refreshMedallions` aux places de `HeroOrnamentLayout` — de part et

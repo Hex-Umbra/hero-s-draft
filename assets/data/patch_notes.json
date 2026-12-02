@@ -1,5 +1,37 @@
 [
   {
+    "version": "0.6.4",
+    "date": "2026-12-01",
+    "title": "Sept Créatures, Un Héros en Pied",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "Un seul écran suffit désormais pour commencer une partie : les classes s'alignent en liste à gauche, le héros choisi se tient en pied au centre, et vous composez son deck de cinq cartes (deux de son lot, trois neutres) juste à côté, avant d'entrer dans l'Umbra sans changer d'écran.",
+          "Chaque héros se présente en détail : ses statistiques en petites cartes, ses trois passifs côte à côte (quand il agit, son icône, sa description, sa valeur avec la Maîtrise de la classe et le nombre de cartes de son lot) et ses signatures en tableau (coût, recharge, effet).",
+          "Cochez un passif et ses cartes apparaissent aussitôt ; changer de passif ou de classe retire les cartes de l'ancien lot et garde vos cartes neutres.",
+          "Sept nouveaux ennemis rejoignent le bestiaire, et vous les croiserez dès le premier acte ; les Rats, petits et vifs, ne viennent jamais seuls : ils arrivent par deux.",
+          "Le Slime de givre, le Slime de braise et le Slime d'orage gèlent, brûlent ou électrisent le héros en le frappant, mais frapper l'un d'eux a un prix : une fois sur deux, il rend la pareille à son agresseur en lui infligeant son gel, sa brûlure ou son électricité (« Riposte ! »).",
+          "L'Araignée venimeuse empoisonne le héros à chacune de ses attaques, et le Corbeau charognard se soigne en frappant, de la moitié des PV qu'il fait perdre au héros.",
+          "Le Kobold éclaireur esquive un coup du héros sur cinq (« Esquive ! ») : le coup esquivé ne lui inflige rien.",
+          "Le Gobelin vole 5 or à chacune de ses attaques (« −5 or ») ; l'or volé est perdu."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "Sur un petit écran ou une fenêtre étroite, les trois colonnes de la sélection du héros s'empilent en une seule page qui défile, avec le bouton d'entrée fixé en bas.",
+          "Les deux anciens écrans, le choix de la classe puis la constitution du deck, disparaissent au profit de la sélection du héros ; le tutoriel garde les siens.",
+          "Le Slime et le Gobelin sont redessinés.",
+          "Les traits d'un ennemi, comme l'esquive ou la riposte, s'affichent en tête de ses statuts, et sa fiche leur consacre une section « TRAITS ».",
+          "L'infobulle d'une intention dit désormais toute l'attaque en une phrase : les dégâts, et ce que le coup pose, soigne ou vole en plus."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.3",
     "date": "2026-11-30",
     "title": "Le Bestiaire Entre en Scène",

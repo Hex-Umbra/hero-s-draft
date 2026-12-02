@@ -1,0 +1,894 @@
+<title>Sélection du héros, questions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,1,0&display=swap">
+<style>
+/* Mise en page : celle de la page de questions de la vague 4 — une colonne de lecture, une section par question,
+   les options lettrées, la recommandation en encadré ambre, la synthèse en fin de page. Les maquettes reprennent le
+   dessin de l'écran retenu (retenue.html, scène de 1920 × 1080) et gardent les couleurs du jeu dans les deux thèmes. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px; overflow-wrap: break-word;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h3 { font-size: 1.45rem; font-weight: 700; }
+h4 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.84em; overflow-wrap: anywhere; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.answer { font-weight: 600; border-left: 3px solid var(--accent); padding-left: 12px; }
+.toc { list-style: none; margin: 0; padding: 18px 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); border-bottom: 1px solid var(--line); }
+.toc a { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 8px; align-items: baseline; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; border-radius: 6px; }
+.toc a:hover, .toc a:focus-visible { border-color: var(--accent); outline: none; }
+.toc .id { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+.toc .rec { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+section.q { padding-block: 40px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; min-width: 0; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.qnum .kind { color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.9rem; margin-left: 8px; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; font-family: var(--font-body); }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.optblock { display: grid; gap: 10px; min-width: 0; }
+.optblock > h4 .letter { margin-right: 6px; }
+.sub { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.95rem; color: var(--muted); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; }
+figcaption { font-size: 0.92rem; color: var(--muted); max-width: 88ch; }
+figcaption b { color: var(--ink); }
+.shot { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; padding: 14px; overflow-x: auto; max-width: 100%; }
+.shot.tight { padding: 0; }
+.row { display: flex; gap: 18px; align-items: flex-start; width: max-content; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table.doc { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+table.doc th, table.doc td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+table.doc th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+table.doc td.mut { color: var(--muted); }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+.lbl { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.lbl b { color: var(--accent); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---------- Le jeu : couleurs et mesures de l'écran retenu, identiques dans les deux thèmes ---------- */
+.gm { font-family: Roboto, system-ui, "Segoe UI", Arial, sans-serif; color: #fff; line-height: 1.35; font-size: 13px; text-align: left; }
+.gm * { box-sizing: border-box; }
+.ms { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; line-height: 1; display: inline-block; white-space: nowrap;
+  font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; vertical-align: middle; letter-spacing: 0; text-transform: none; }
+.sc { position: relative; overflow: hidden; flex: none; }
+.sc > .in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.abs { position: absolute; }
+.bgfiche { background: #262A38; }
+.bgscene { background: linear-gradient(180deg, #1f2130, #0a0a0e); }
+.hbar { height: 56px; background: #191a25; display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 500; letter-spacing: .12em; position: relative; color: #fff; }
+.hbar .ms { position: absolute; top: 15px; font-size: 26px; }
+.hbar .l { left: 18px; } .hbar .r { right: 18px; }
+.medal { border-radius: 50%; flex: none; border: 2px solid var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent); }
+.spr { position: absolute; max-width: none; }
+.net { image-rendering: pixelated; }
+.smooth { image-rendering: auto; }
+.cname { font-weight: 500; color: var(--c); letter-spacing: .02em; text-shadow: 0 2px 8px #000, 0 0 2px #000; line-height: 1.15; }
+.orient { font-style: italic; color: #ffffffb0; }
+.might { background: #ffffff0d; border-radius: 8px; padding: 7px 10px; color: #ffb74d; font-size: 12.5px; }
+.might i { display: block; margin-top: 4px; }
+.slab { color: var(--c); font-weight: 500; font-size: 13.5px; letter-spacing: .03em; }
+.stat { height: 118px; border-radius: 12px; border: 1.5px solid #ffffff30; background: linear-gradient(180deg, #ffffff12, #0d1020cc);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
+.stat .ms { font-size: 28px; } .stat b { font-size: 26px; } .stat span.n { font-size: 12px; letter-spacing: .06em; color: #ffffffb8; }
+/* la carte de passif, §8 */
+.pc { position: relative; height: 400px; border-radius: 14px; border: 1.5px solid #ffffff30; background: #0d1020cc; padding: 12px 12px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; }
+.pc.on { border: 2px solid var(--c); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, #0d1020), #0d1020);
+  transform: translateY(-10px); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 50%, transparent); }
+.trig { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border-radius: 99px; padding: 3px 10px 3px 7px; font-size: 12.5px;
+  font-weight: 500; background: #ffffff14; border: 1px solid #ffffff30; color: #ffe082; text-align: center; line-height: 1.25; }
+.trig .ms { font-size: 16px; }
+.pi { font-size: 52px; color: #ffffffb0; }
+.pc .pi { margin-top: 6px; }
+.on .pi { color: var(--c); }
+.pn { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.pd { font-size: 12.5px; color: #ffffffd9; }
+.pm { margin-top: auto; border-top: 1px solid #ffffff1f; padding-top: 8px; width: 100%; font-size: 12.5px; display: grid; gap: 4px; }
+.pm .l { color: #ffffffa1; }
+.pm s { color: #ffffffbf; font-size: 14px; }
+.pm .n { color: #40e0ff; font-weight: 700; font-size: 15px; }
+.pm .e { color: #40e0ff; }
+.pf { display: flex; justify-content: space-between; width: 100%; align-items: center; }
+.radio { font-size: 22px; color: var(--c); }
+.lotn { font-size: 12.5px; color: #ffffffa1; white-space: nowrap; }
+/* le tableau des signatures, §9 */
+table.sig { width: 100%; border-collapse: collapse; background: #00000059; border-radius: 12px; overflow: hidden; }
+table.sig th { text-align: left; font-size: 12px; letter-spacing: .08em; color: var(--c); padding: 7px 10px; border-bottom: 1.5px solid color-mix(in srgb, var(--c) 50%, transparent); font-weight: 500; }
+table.sig td { padding: 9px 10px; border-bottom: 1px solid #ffffff17; font-size: 13.5px; vertical-align: top; }
+table.sig .c { text-align: center; white-space: nowrap; }
+table.sig .nm { font-weight: 700; white-space: nowrap; }
+table.sig .fx { color: #ffffffd9; }
+.qmark { display: inline-flex; width: 19px; height: 19px; border: 1.5px dashed #ffffff80; border-radius: 4px; align-items: center; justify-content: center; font-size: 11px; color: #ffffffa0; vertical-align: middle; margin-right: 6px; }
+/* la colonne du deck, §10 */
+.panel { position: absolute; background: #10121acc; border: 1.5px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 16px; }
+.sect { font-size: 17px; font-weight: 500; color: var(--c); }
+.sect .q { color: #fff; margin-left: 8px; font-weight: 400; }
+.hint { color: #ffffffa1; font-size: 12.5px; font-style: italic; }
+.cnt { display: inline-flex; align-items: center; border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent); border-radius: 99px; padding: 4px 14px; font-size: 15px; color: #fff; }
+.btn { border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, #000), var(--c)); color: #fff; font-weight: 700; font-size: 20px;
+  display: flex; align-items: center; justify-content: center; letter-spacing: .04em; }
+.btn.dis { background: #2a2b33; color: #ffffff70; border: 1px solid #ffffff30; }
+.flexr { display: flex; gap: var(--gap, 12px); }
+.wrapr { flex-wrap: wrap; }
+.slot { border: 2px dashed #ffffff40; border-radius: 8px; flex: none; display: flex; align-items: center; justify-content: center; color: #ffffff40; font-size: 12px; text-align: center; padding: 6px; line-height: 1.2; }
+.slot.lot { border-color: color-mix(in srgb, var(--c) 70%, transparent); color: color-mix(in srgb, var(--c) 85%, #fff); }
+/* UiCard, d'après ui_card.dart : 70/110, coins 12, titre 9, type 6, valeurs 12, icônes 19 */
+.uc { position: relative; flex: none; }
+.uc .ub { position: absolute; inset: 0; border-radius: 12px; background: var(--bg); border: 1.5px solid #ffffff8a; box-shadow: 0 4px 8px #0000004d; overflow: hidden; }
+.uc.A { --bg: #4A1D1D; --t: #FF5252; } .uc.S { --bg: #152A4A; --t: #448AFF; } .uc.P { --bg: #453215; --t: #FFC107; }
+.uc .ut { position: absolute; top: 10px; left: 8px; right: 8px; text-align: center; font-size: 9px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; line-height: 1.15; }
+.uc .sep { width: 30px; height: 1.5px; margin: 3px auto 0; background: color-mix(in srgb, var(--t) 30%, transparent); }
+.uc .once { display: inline-block; margin-top: 6px; padding: 1.5px 4.5px; border-radius: 3px; background: #ff5252cc; font-size: 6px; font-weight: 900; letter-spacing: 0; }
+.uc .ud { position: absolute; left: 8px; right: 8px; bottom: 22px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 4px; }
+.uc .bm { display: inline-flex; align-items: center; }
+.uc .bm .ms { font-size: 19px; }
+.uc .bm b { font-size: 12px; margin-left: 4px; }
+.uc .bs { display: inline-flex; flex-direction: column; align-items: center; }
+.uc .tm { display: inline-flex; align-items: center; gap: 2px; font-size: 8px; font-weight: 700; color: #ffffff99; line-height: 1; }
+.uc .tm .ms { font-size: 8px; }
+.uc .pp { color: #ffffff3d; font-size: 15px; font-weight: 200; padding: 0 2px; }
+.uc .uty { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 6px; font-weight: 700; letter-spacing: 1px; color: color-mix(in srgb, var(--t) 70%, transparent); }
+.uc .med { position: absolute; left: -9px; top: -9px; width: 30px; height: 30px; border-radius: 50%; background: #0D1B2A; border: 1.5px solid #18FFFF;
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.uc .meds { position: absolute; left: -9px; top: 24px; display: flex; flex-direction: column; gap: 2px; }
+.uc .meds .med { position: static; }
+.uc .med.hp { border-color: #FF5252; } .uc .med.ar { border-color: #B0BEC5; }
+.uc.sel .ub { box-shadow: 0 0 15px 4px #ffffff38, 0 4px 8px #0000004d; }
+.uc .chk { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--cc); border: 1.5px solid #fff;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 0 4px #00000080; }
+.uc .chk .ms { font-size: 16px; }
+.uc.dim { opacity: .4; }
+/* la disposition étroite, en px logiques */
+.phone { position: relative; flex: none; border: 6px solid #000; border-radius: 30px; overflow: hidden; background: linear-gradient(180deg, #1f2130, #0a0a0e); box-shadow: 0 0 0 1px #444; }
+.phone .vp { position: relative; overflow: hidden; }
+.phone .vp > .cont { position: absolute; left: 0; top: 0; width: 100%; }
+.phone .hbar { font-size: 15px; letter-spacing: .08em; }
+.phone .hbar .ms { font-size: 22px; top: 17px; } .phone .hbar .l { left: 14px; } .phone .hbar .r { right: 14px; }
+.band { display: flex; gap: 10px; padding: 10px 16px; white-space: nowrap; overflow: hidden; }
+.band .it { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 14px; border: 2px solid #ffffff20; background: #0006; flex: none; }
+.band .it.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 22%, #0008); }
+.band .it b { font-size: 16px; font-weight: 500; color: var(--c); }
+.pr { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; align-items: center; border-radius: 14px; border: 1.5px solid #ffffff30; background: #0d1020cc; padding: 10px; }
+.pr.on { border: 2px solid var(--c); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, #0d1020), #0d1020); }
+.pr .l, .pr .r { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pr .m { display: grid; gap: 4px; min-width: 0; }
+.pr .pm { margin-top: 2px; }
+.sigb { background: #00000059; border-radius: 12px; padding: 10px; display: grid; gap: 4px; font-size: 13.5px; }
+.sigb .h { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.sigb .k { display: flex; gap: 16px; color: #fff; }
+.sigb .fx { color: #ffffffd9; }
+.botbar { position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: #10121af2; border-top: 1.5px solid color-mix(in srgb, var(--c) 45%, transparent);
+  display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+.steps { height: 48px; display: flex; align-items: center; justify-content: center; gap: 14px; background: #00000040; border-bottom: 1px solid #ffffff1a; font-size: 14px; font-weight: 500; color: #ffffffa0; }
+.steps .k { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #ffffff60; align-items: center; justify-content: center; font-size: 12px; margin-right: 6px; }
+.steps .on { color: #fff; } .steps .on .k { border-color: #ffd54f; background: #ffd54f; color: #000; }
+.steps .done .k { border-color: var(--c); color: var(--c); }
+.dot-rule { position: absolute; left: 0; right: 0; border-top: 2px dashed #ffd54f; }
+.mark { position: absolute; z-index: 6; background: #ffd54f; color: #000; font-weight: 700; font-size: 12px; border-radius: 6px; padding: 2px 7px; font-family: Roboto, sans-serif; white-space: nowrap; }
+.tag { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+.iconcell { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; min-width: 70px; }
+.iconcell .sw { background: #1b1d28; border-radius: 8px; padding: 6px 8px; color: #ffe082; }
+.nf { color: #c62828; font-size: 0.78rem; }
+</style>
+
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 4 bis · la sélection du héros · 0.6.4</p>
+  <h1>La sélection du héros : dix questions à trancher</h1>
+  <div class="prose">
+    <p>La spec de la vague 4 bis (<code>docs/superpowers/specs/2026-12-02-p05-selection-du-heros-design.md</code>) laisse ouvertes dix questions que le joueur verra ou entendra (§1.3). Chacune est déjà appliquée à titre provisoire selon sa recommandation, et marquée « (provisoire) » là où elle s'écrit : retenir la recommandation ne change rien à la spec.</p>
+    <p>Les maquettes reprennent le dessin de l'<a href="../2026-12-01_vague_4bis_selection/retenue.html">écran retenu</a> — la scène de 1920 × 1080, ses couleurs, la fiche, les cartes de passif, le tableau, la colonne du deck — avec les mesures de la spec (§4.2, §8 à §10) et les vraies données des fichiers. Sauf mention, <b>un pixel de la page vaut un pixel d'écran</b> : à regarder à 100 % de zoom, sur un écran sans mise à l'échelle.</p>
+    <p class="answer">Pour répondre : « tout recommandé », ou question par question (par exemple « P2 b, P5 a » ; pour P1, le seuil et la disposition : « P1 ii a »).</p>
+  </div>
+</header>
+
+<ul class="toc" aria-label="Les dix questions">
+  <li><a href="#p1"><span class="id">P1</span><span>L'écran sur fenêtre étroite, petite, au doigt</span><span class="rec">recommandée : i + a</span></a></li>
+  <li><a href="#p2"><span class="id">P2</span><span>Le deck quand on change de classe</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p3"><span class="id">P3</span><span>Les icônes des passifs et des pastilles</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p4"><span class="id">P4</span><span>Les onze libellés « quand »</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p5"><span class="id">P5</span><span>La taille et la netteté du héros en pied, ses pieds</span><span class="rec">recommandée : d + ombre</span></a></li>
+  <li><a href="#p6"><span class="id">P6</span><span>La musique de l'écran</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p7"><span class="id">P7</span><span>Le texte d'un emplacement vide du lot</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p8"><span class="id">P8</span><span>La carte de passif à Maîtrise de départ 0</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p9"><span class="id">P9</span><span>La règle de stat du Berserker</span><span class="rec">recommandée : a</span></a></li>
+  <li><a href="#p10"><span class="id">P10</span><span>L'icône d'une signature dans le tableau</span><span class="rec">recommandée : a</span></a></li>
+</ul>
+
+<!-- P1 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p1">
+  <div class="qhead">
+    <p class="qnum">P1<span class="kind">À l'écran · point 2 · A2, §4.1, §5</span></p>
+    <h3>L'écran sur fenêtre étroite, petite, et au doigt</h3>
+    <p class="ask">Sous quel facteur <code>k</code> l'écran quitte-t-il ses trois colonnes, et que devient-il alors ?</p>
+    <p class="context">L'écran est une scène de 1920 × 1024 sous l'en-tête, réduite d'un seul facteur <code>k = min(L / 1920, H / 1024)</code> (A1). Les cartes du deck sont des <code>UiCard</code> posées dans la scène : elles rétrécissent avec elle. La face d'une carte livrée montre son titre (9 px à <code>k = 1</code>), ses effets — une icône de 19, une valeur de 12 en gras — et son type (6). La fenêtre Windows du jeu <b>s'ouvre maximisée</b> (B86) : sur un 1080p à 100 %, corps ≈ 1920 × 953, <code>k ≈ 0,93</code>, titre d'une carte ≈ 8,4 px d'écran ; à 125 %, corps ≈ 1536 × 737, <code>k ≈ 0,72</code>, titre ≈ 8,1 px d'écran (6,5 logiques), valeur ≈ 10,8 px d'écran (8,6 logiques) ; à 150 %, corps ≈ 1280 × 593, <code>k ≈ 0,58</code>. La fenêtre de 1280 × 720 n'apparaît que si le joueur la <b>restaure</b> : corps ≈ 1264 × 625, <code>k ≈ 0,61</code> ; le titre passe de 9 à ≈ 5,5 px, le type de 6 à ≈ 3,7 px, la valeur de 12 à ≈ 7,3 px — le titre et le type ne se lisent plus, l'infobulle seule porte le texte de la carte (elle s'ouvre hors de la scène). Les tailles sont en pixels d'écran.</p>
+  </div>
+  <p class="sub">Le seuil des trois colonnes</p>
+  <ul class="options">
+    <li><span class="letter">i</span><span><b><code>k ≥ 0,6</code></b><span class="pill">recommandée</span> : au lancement, le 1080p maximisé à 100 % et à 125 % en trois colonnes, à 150 % en disposition étroite ; restaurée, la fenêtre reste en trois colonnes, faces petites.</span></li>
+    <li><span class="letter">ii</span><span><b><code>k ≥ 0,75</code></b> : au lancement, le 1080p maximisé à 100 % reste en trois colonnes ; le 1080p maximisé à 125 % et à 150 %, et la fenêtre restaurée, passent en disposition étroite.</span></li>
+    <li><span class="letter">iii</span><span><b>Le seuil (i), et un agrandissement propre des cartes du deck dans la scène</b>, au prix des mesures de la colonne (§4.2) : les mêmes dispositions que (i), des faces plus grandes. Le 1080p maximisé à 150 % passe en disposition étroite avec chacune des trois.</span></li>
+  </ul>
+  <p class="sub">La disposition étroite</p>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Empilée</b><span class="pill">recommandée</span> : les trois colonnes en une seule page qui défile — la liste en bandeau horizontal, la fiche, le deck —, le bouton d'entrée et son compteur fixés en bas.</span></li>
+    <li><span class="letter">b</span><span><b>Une colonne à la fois</b>, en trois étapes « Héros · Passif · Deck », avec un bouton « Suivant ».</span></li>
+    <li><span class="letter">c</span><span><b>Deux colonnes</b>, fiche et deck, la liste en bandeau ; puis l'empilement.</span></li>
+  </ul>
+  <p class="context"><b>Le doigt, partout</b> : taper coche, prend, rend ; l'appui long ouvre l'infobulle d'une carte (le geste par défaut de <code>Tooltip</code> au toucher, celui d'aujourd'hui). Aucun effet de survol.</p>
+
+  <div class="tablewrap">
+    <table class="doc">
+      <thead><tr><th>Fenêtre</th><th>Corps (logique)</th><th><code>k</code></th><th>Titre d'une carte (px d'écran)</th><th>Seuil i (≥ 0,6)</th><th>Seuil ii (≥ 0,75)</th><th>Seuil iii</th></tr></thead>
+      <tbody>
+        <tr><td><b>Au lancement</b> : 1080p maximisé, à 100 %</td><td>≈ 1920 × 953</td><td>≈ 0,93</td><td>≈ 8,4</td><td>trois colonnes</td><td>trois colonnes</td><td>trois colonnes, faces agrandies</td></tr>
+        <tr><td><b>Au lancement</b> : 1080p maximisé, à 125 %</td><td>≈ 1536 × 737</td><td>≈ 0,72</td><td>≈ 8,1</td><td>trois colonnes</td><td><b>étroite</b></td><td>trois colonnes, faces agrandies</td></tr>
+        <tr><td><b>Au lancement</b> : 1080p maximisé, à 150 %</td><td>≈ 1280 × 593</td><td>≈ 0,58</td><td>—</td><td><b>étroite</b></td><td><b>étroite</b></td><td><b>étroite</b></td></tr>
+        <tr><td><b>Restaurée</b> : 1280 × 720 extérieure, à 100 %</td><td>≈ 1264 × 625</td><td>≈ 0,61</td><td>≈ 5,5</td><td>trois colonnes</td><td><b>étroite</b></td><td>trois colonnes, faces agrandies</td></tr>
+        <tr><td>1366 × 768 maximisé, à 100 %</td><td>≈ 1366 × 641</td><td>≈ 0,63</td><td>≈ 5,6</td><td>trois colonnes</td><td><b>étroite</b></td><td>trois colonnes, faces agrandies</td></tr>
+        <tr><td>1440 × 900 logique (2880 × 1800 à 200 %)</td><td>≈ 1440 × 844</td><td>0,75</td><td>≈ 13,5</td><td>trois colonnes</td><td>trois colonnes</td><td>trois colonnes</td></tr>
+        <tr><td>2560 × 1440 maximisé, à 100 %</td><td>≈ 2560 × 1313</td><td>≈ 1,28</td><td>≈ 11,5</td><td>trois colonnes</td><td>trois colonnes</td><td>trois colonnes</td></tr>
+        <tr><td>3840 × 2160 maximisé, à 100 %</td><td>≈ 3840 × 2033</td><td>≈ 1,99</td><td>≈ 17,9</td><td>trois colonnes</td><td>trois colonnes</td><td>trois colonnes</td></tr>
+        <tr><td>Navigateur en plein écran, 1920 × 1080</td><td>1920 × 1024</td><td>1</td><td>9</td><td>trois colonnes</td><td>trois colonnes</td><td>trois colonnes</td></tr>
+        <tr><td>Tout téléphone</td><td>—</td><td>&lt; 0,6</td><td>—</td><td><b>étroite</b></td><td><b>étroite</b></td><td><b>étroite</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="optblock">
+    <h4>Les trois fenêtres, en trois colonnes (seuil i)</h4>
+    <figure>
+      <div class="shot tight" id="m-p1-max100"></div>
+      <figcaption><b>Au lancement, 1080p à 100 %, à sa vraie taille</b> : la fenêtre maximisée, zone cliente 1920 × 1009 — l'en-tête de 56, non réduit, puis la scène à <code>k = 953 / 1024 ≈ 0,93</code>, centrée, bandes de 67 px. Titre d'une carte ≈ 8,4 px d'écran, valeur d'un effet ≈ 11,2 px ; le héros ×1 net (P5 d). Trois colonnes avec les trois seuils.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot tight" id="m-p1-max125"></div>
+      <figcaption><b>Au lancement, 1080p à 125 %, en pixels d'écran</b> : la même fenêtre maximisée, corps de 1536 × 737 logiques à <code>k ≈ 0,72</code>, que Windows agrandit de 1,25 — soit la scène à ≈ 0,90 pixel d'écran par pixel de scène, l'en-tête à 70. Titre d'une carte ≈ 8,1 px d'écran (6,5 logiques), valeur d'un effet ≈ 10,8 px d'écran (8,6 logiques) ; le héros ×0,90 lissé (P5 d). Trois colonnes en (i) et (iii) ; <b>disposition étroite en (ii)</b>.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot tight" id="m-p1-win"></div>
+      <figcaption><b>Restaurée, le pire cas de lisibilité, à sa vraie taille</b> : la zone cliente de la fenêtre de 1280 × 720, 1264 × 681 — l'en-tête de 56, puis la scène à <code>k = 625 / 1024 ≈ 0,61</code>, bandes de 46 px. Titre d'une carte ≈ 5,5 px, type ≈ 3,7 px, valeur d'un effet ≈ 7,3 px ; le héros ×0,61 lissé (P5 d). Trois colonnes en (i) et (iii) ; <b>disposition étroite en (ii)</b>.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><div class="row" id="m-p1-deck"></div></div>
+      <figcaption><b>La colonne du deck seule</b>, à <code>k = 1</code> (plein écran 1080p, à gauche) et à <code>k ≈ 0,61</code> (la fenêtre restaurée, à droite), au même état.</figcaption>
+    </figure>
+    <p class="assume"><b>Le même état partout</b> : Paladin, Régénération d'Armure cochée, 3 cartes sur 5 prises. <b>Seuil ii</b> : le 1080p à 125 % et la fenêtre restaurée prendraient la disposition étroite choisie plus bas. <b>Seuil iii</b> : pas de maquette — la spec ne fixe ni le facteur d'agrandissement des cartes ni les nouvelles mesures de la colonne qu'il demanderait. Les tailles « à 125 % » supposent un écran 1080p dont Windows met tout à l'échelle de 1,25.</p>
+  </div>
+
+  <div class="optblock">
+    <h4><span class="letter">a</span>Empilée, à 400 px de large <span class="pill">recommandée</span></h4>
+    <figure>
+      <div class="shot"><div class="row" id="m-p1-a"></div></div>
+      <figcaption><b>Trois positions du défilement d'une seule page</b> (400 × 860 logiques) : le haut (bandeau, fiche, statistiques), le milieu (passifs, une carte par rangée, puis les signatures en blocs), le bas (le deck). Le bouton d'entrée et le compteur restent fixés au bas, hors du défilement.</figcaption>
+    </figure>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">b</span>Une colonne à la fois</h4>
+    <figure>
+      <div class="shot"><div class="row" id="m-p1-b"></div></div>
+      <figcaption><b>Les trois étapes</b>, « Héros · Passif · Deck », chacune sur son écran, le bouton « Suivant » au bas ; la troisième porte le bouton d'entrée.</figcaption>
+    </figure>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">c</span>Deux colonnes, puis l'empilement</h4>
+    <figure>
+      <div class="shot"><div class="row" id="m-p1-c"></div></div>
+      <figcaption><b>Le téléphone tenu en largeur</b> (860 × 400 logiques, <code>k ≈ 0,34</code>) : la liste en bandeau, la fiche et le deck côte à côte, chacun défilant. <b>En hauteur</b> (400 de large), deux colonnes ne tiennent pas : c'est l'empilement de (a), ci-dessus.</figcaption>
+    </figure>
+  </div>
+  <p class="assume"><b>Mesures supposées.</b> §5 donne l'ordre et la forme des blocs, en px logiques « sans facteur <code>k</code> », mais pas tout : le portrait suit sa règle propre à la disposition étroite, réduit pour tenir dans 40 % de la largeur, lissé sauf entier exact (×0,62, lissé, à 400 de large) ; le nom garde ses 42 px et passe sur deux lignes ; les cartes de l'offre font 86 de large, quatre par rangée ; la barre du bas fait 76 de haut ; en (b), les signatures sont avec le héros, en (c) le bouton reste au bas de la colonne du deck. Les faces de carte sont dessinées d'après <code>ui_card.dart</code> (proportion 70/110, titre 9, type 6, valeurs 12, icônes 19), plus fidèles que les mini-cartes de l'écran retenu.</p>
+  <div class="reco"><span class="lab">Recommandation : seuil i et disposition a</span><p>Sur un 1080p à 100 % et à 125 %, les réglages les plus courants, l'écran s'ouvre maximisé dans la disposition de la maquette, ses faces de carte lisibles (≈ 8,4 et ≈ 8,1 px d'écran de titre) ; la fenêtre restaurée la garde aussi, ses faces petites, et l'infobulle y porte la lecture d'une carte ; une seule disposition de repli ne cache rien.</p></div>
+</section>
+
+<!-- P2 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p2">
+  <div class="qhead">
+    <p class="qnum">P2<span class="kind">Règle · point 4 · B152, §6.3</span></p>
+    <h3>Le deck quand on change de classe</h3>
+    <p class="ask">Le joueur a composé son deck avec le Paladin, puis tape le Berserker : que deviennent ses cinq cartes ?</p>
+    <p class="context">Le deck de départ fait cinq cartes : deux du lot du passif coché, trois neutres. Les neutres sont les mêmes pour toutes les classes ; les lots, non. Changer de <i>passif</i> fait déjà partir les cartes de l'ancien lot (B152).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La règle de B152</b><span class="pill">recommandée</span> : la nouvelle classe a son premier passif coché, les cartes de l'ancien lot partent, les neutres prises restent.</span></li>
+    <li><span class="letter">b</span><span><b>Tout le deck part.</b></span></li>
+    <li><span class="letter">c</span><span><b>Chaque classe garde en mémoire son passif et ses cartes.</b></span></li>
+  </ul>
+  <div class="optblock">
+    <h4>Le point de départ, le même pour les trois options</h4>
+    <div class="shot"><div class="row" id="m-p2-start"></div></div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">a</span>La règle de B152 <span class="pill">recommandée</span></h4>
+    <div class="shot"><div class="row" id="m-p2-a"></div></div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">b</span>Tout le deck part</h4>
+    <div class="shot"><div class="row" id="m-p2-b"></div></div>
+  </div>
+  <div class="optblock">
+    <h4><span class="letter">c</span>Chaque classe garde sa mémoire</h4>
+    <div class="shot"><div class="row" id="m-p2-c"></div></div>
+  </div>
+  <p class="assume"><b>À savoir.</b> Les emplacements suivent l'ordre de l'offre, le lot d'abord (A13) ; un emplacement vide du lot porte le nom du passif coché, selon P7 (a), provisoire. En (a), revenir au Paladin recoche son premier passif, Régénération d'Armure, sans ses anciennes cartes de lot : la classe quittée n'est pas retenue (§6.3). En (c), le Berserker, jamais visité, part vide.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Celle de la fiche : une seule règle pour deux gestes — changer de passif, changer de classe —, et les neutres sont les mêmes pour toutes les classes.</p></div>
+</section>
+
+<!-- P3 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p3">
+  <div class="qhead">
+    <p class="qnum">P3<span class="kind">À l'écran · point 5 · A10, A11, §7.1, §8.1</span></p>
+    <h3>Les icônes des passifs et des pastilles « quand »</h3>
+    <p class="ask">Quelle icône porte chaque passif, et chaque pastille « quand » ?</p>
+    <p class="context">L'icône d'un passif devient une donnée de son fichier (<code>icon</code>, un nom de la table <code>effectIcons</code>) ; celle d'une pastille, une table du code, par déclencheur. La maquette en donne trois de chaque sorte, celles du Paladin ; les autres sont proposées. Toutes sont des Material Icons arrondies de Flutter (<code>*_rounded</code>), dessinées ici par la police « Material Symbols Rounded », dont le tracé peut différer un peu de celui de Flutter.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Les tables de §7.1 et §8.1</b><span class="pill">recommandée</span> : les trois icônes de passif et les trois de pastille de la maquette, une proposition pour chacune des autres.</span></li>
+    <li><span class="letter">b</span><span><b>Les mêmes, avec la seconde proposition</b> que §7.1 donne à chaque passif proposé et que §8.1 donne aux pastilles hors « carte jouée » (<code>onEnemyKilled</code>, <code>startOfCombat</code>, <code>startOfRun</code>).</span></li>
+    <li><span class="letter">c</span><span><b>Pour les pastilles « carte jouée », une icône distincte par déclencheur</b> (les secondes propositions de §8.1 pour ces cinq), au lieu de la carte commune.</span></li>
+  </ul>
+  <p class="context">(b) et (c) se combinent : on peut répondre « P3 b c ».</p>
+  <div class="optblock">
+    <h4>Les passifs, en cartes, à leur taille dans la fiche</h4>
+    <div class="shot"><div class="row" id="m-p3-pal"></div></div>
+    <div class="shot"><div class="row" id="m-p3-ber"></div></div>
+    <div class="shot"><div class="row" id="m-p3-mag"></div></div>
+    <p class="assume"><b>Lecture.</b> À gauche (a), à droite (b) ; le Paladin n'a qu'une rangée, ses trois icônes venant de la maquette, sans seconde proposition. En (b), la pastille de Frénésie change aussi (<code>close</code>), seule pastille hors « carte jouée » d'un passif proposé ; (c) ne change que les pastilles « carte jouée » (Soif de Sang, Marque du Mage, Flux de Mana), les icônes de passif restant celles de (a) — elles se voient dans la table ci-dessous. Les cartes portent les libellés de P4 (a) et la ligne de Maîtrise de P8 (a), provisoires.</p>
+  </div>
+  <div class="optblock">
+    <h4>Les onze pastilles, par option</h4>
+    <div class="tablewrap"><table class="doc" id="m-p3-trig"></table></div>
+    <p class="assume"><b>Lecture.</b> (b) prend la seconde proposition des trois pastilles hors « carte jouée » ; (c), celle des cinq déclencheurs de carte jouée, qui partagent sinon l'icône <code>style</code> ; « b + c » prend les deux colonnes. Les trois pastilles de la maquette ne changent dans aucune option.</p>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Les icônes de la maquette, et une proposition par ligne, toutes dans le jeu <code>Icons.*_rounded</code> que le dépôt emploie déjà ; les libellés distinguent les cinq déclencheurs de carte jouée. À montrer au propriétaire avant le test : c'est l'objet de cette section.</p></div>
+</section>
+
+<!-- P4 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p4">
+  <div class="qhead">
+    <p class="qnum">P4<span class="kind">À l'écran · point 6 · A9, §8.1, §12</span></p>
+    <h3>Les onze libellés des pastilles « quand »</h3>
+    <p class="ask">Comment la pastille d'un passif dit-elle quand il agit, en français et en anglais ?</p>
+    <p class="context">La maquette en donne trois (« Début du tour », « Fin du tour », « Quand votre Armure encaisse ») mais les range parmi ce qui reste à décider. Les libellés des reliques ne sont pas repris tels quels : « Fin Tour » et « Début Tour » contrediraient la maquette, et « Dégâts Subis » dirait faux pour <i>Ferveur</i>, que <code>onDamageTaken</code> ne déclenche que si l'Armure a absorbé (A9). Sept déclencheurs sont portés par un passif ; quatre ne le sont par aucun.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Des phrases courtes, à la manière de la maquette</b><span class="pill">recommandée</span> (« Quand vous jouez une Attaque »).</span></li>
+    <li><span class="letter">b</span><span><b>Les formes brèves des reliques</b> (« Attaque Jouée »).</span></li>
+    <li><span class="letter">c</span><span><b>Ne nommer que les sept que portent les passifs</b>, les quatre autres retombant sur un libellé générique.</span></li>
+  </ul>
+  <div class="optblock"><h4><span class="letter">a</span>Des phrases courtes <span class="pill">recommandée</span></h4>
+    <div class="tablewrap"><table class="doc" id="m-p4-ta"></table></div>
+    <div class="shot"><div class="row" id="m-p4-pa"></div></div></div>
+  <div class="optblock"><h4><span class="letter">b</span>Les formes brèves des reliques</h4>
+    <div class="tablewrap"><table class="doc" id="m-p4-tb"></table></div>
+    <div class="shot"><div class="row" id="m-p4-pb"></div></div></div>
+  <div class="optblock"><h4><span class="letter">c</span>Sept libellés, un générique</h4>
+    <div class="tablewrap"><table class="doc" id="m-p4-tc"></table></div>
+    <div class="shot"><div class="row" id="m-p4-pc"></div></div></div>
+  <p class="assume"><b>À savoir.</b> Les pastilles sont dessinées dans la largeur d'une carte de passif (≈ 147 px utiles) : un libellé long passe à la ligne. En (b), les formes de <code>relicTrigger*</code> et des trois copies en dur, sans changement. En (c), la spec ne donne pas le libellé générique : la table le laisse vide ; dans les trois options, les quatre derniers n'apparaissent sur aucun écran livré.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Les onze textes de §12, tous provisoires : ils prolongent les trois de la maquette, disent juste pour Ferveur, et ne touchent aucun texte de relique que le joueur lit déjà.</p></div>
+</section>
+
+<!-- P5 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p5">
+  <div class="qhead">
+    <p class="qnum">P5<span class="kind">À l'écran · B148, B105, B85, §4.2</span></p>
+    <h3>La taille et la netteté du héros en pied</h3>
+    <p class="ask">À quelle taille, et net ou lissé, la fiche dessine-t-elle le sprite de combat ?</p>
+    <p class="context">La maquette dessine le Paladin à 333 × 484, soit ×1,4 de son sprite de 238 × 346 ; la fiche demande un nombre entier de pixels d'écran par pixel d'art quand c'est possible. Ses pieds sont posés en x 175 de la fiche, sur le centre de l'ellipse (y 603). Les maquettes montrent le tiers gauche de la fiche, de y 80 à 820, en pixels d'écran, sur quatre fenêtres : 1080p (<code>t = 1</code>, le plein écran du navigateur ; la fenêtre maximisée à 100 % donne le même ×1 net), la fenêtre maximisée d'un 1440p (corps 2560 × 1313, <code>t ≈ 1,28</code>), celle d'un 1080p à 125 % (<code>k ≈ 0,72</code> × 1,25, <code>t ≈ 0,90</code>) et la fenêtre restaurée (<code>t ≈ 0,61</code>). Le filet pointillé marque le bord de la zone du portrait (350 px de scène).</p>
+    <p class="context">Une sous-question s'y ajoute : <b>où poser les pieds</b>. La spec les pose sur le centre de l'ombre (y 603 de la fiche), comme au combat ; l'écran retenu pose l'image sans l'ancrer, ses pieds à ≈ 563, 40 px plus haut. Les quatre options ci-dessous suivent la règle de la spec ; la sous-question est montrée à part, en fin de section.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Le plus grand entier qui tient dans la zone du portrait</b>, net.</span></li>
+    <li><span class="letter">b</span><span><b>La taille de la maquette</b>, lissée.</span></li>
+    <li><span class="letter">c</span><span><b>La taille de la maquette, sans lissage</b>, aux pixels inégaux.</span></li>
+    <li><span class="letter">d</span><span><b>La règle de B105 telle qu'elle est</b><span class="pill">recommandée</span> : le sprite suit la scène, un pixel d'art par pixel de scène, soit <code>t = k × dpr</code> pixels physiques par pixel d'art ; net quand <code>t</code> est à 10 % près d'un entier <code>n ≥ 1</code>, lissé sinon.</span></li>
+  </ul>
+  <div class="optblock"><h4><span class="letter">a</span>Le plus grand entier, net</h4><div class="shot"><div class="row" id="m-p5-a"></div></div></div>
+  <div class="optblock"><h4><span class="letter">b</span>La taille de la maquette, lissée</h4><div class="shot"><div class="row" id="m-p5-b"></div></div></div>
+  <div class="optblock"><h4><span class="letter">c</span>La taille de la maquette, sans lissage</h4><div class="shot"><div class="row" id="m-p5-c"></div></div></div>
+  <div class="optblock"><h4><span class="letter">d</span>La règle de B105 <span class="pill">recommandée</span></h4><div class="shot"><div class="row" id="m-p5-d"></div></div></div>
+  <p class="assume"><b>Mesures supposées.</b> En (a), la zone est le tiers gauche (350 px de scène) et le sprite compte par sa toile, 238 de large : en 1440p maximisée, ×2 ferait 476 pour une zone de 449, d'où ×1 ; dans la fenêtre restaurée, même ×1 (238) dépasse la zone (213) — la spec ne dit pas ce que (a) fait alors, la maquette garde ×1. En (b) et (c), la taille de la maquette est posée par la règle des pieds de la spec. En (d), à 125 %, <code>t = 737 / 1024 × 1,25 = 0,8997</code> sort des 10 % autour de 1 (<code>board_unit.dart:51</code>) : ×0,90 lissé. Le 1080p maximisé à 100 % (<code>t ≈ 0,93</code>, ×1 net) donne le même sprite que le 1080p ; il se voit en P1. Le 1080p, la 1440p et la fenêtre restaurée sont à 100 % de mise à l'échelle.</p>
+  <div class="optblock"><h4>La sous-question : les pieds du héros, sur la fiche du Paladin en 1080p (×1 net)</h4><div class="shot"><div class="row" id="m-p5-feet"></div></div></div>
+  <ul class="options">
+    <li><span class="letter">ombre</span><span><b>Sur le centre de son ombre</b>, y 603 de la fiche, comme au combat<span class="pill">recommandée</span>.</span></li>
+    <li><span class="letter">maquette</span><span><b>À la place de l'écran retenu</b>, les pieds à ≈ 563, 40 px au-dessus du centre de l'ombre.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : d, et les pieds sur l'ombre</span><p>La seule qui garde les proportions de l'écran sur toute fenêtre, comme le reste de la scène, et la règle du héros au combat : ×1 net en 1080p et dans la fenêtre maximisée d'un 1080p à 100 %, ×0,90 lissé à 125 %, ×1,28 lissé dans la fenêtre maximisée d'un 1440p (×1,33 seulement en plein écran du navigateur), ×2 net dans la fenêtre maximisée d'un 4K (<code>k ≈ 1,99</code>), ×0,61 lissé dans la fenêtre restaurée. En disposition étroite, le portrait a sa propre règle (§5). Posé sur son ombre, le héros est debout comme au combat.</p></div>
+</section>
+
+<!-- P6 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p6">
+  <div class="qhead">
+    <p class="qnum">P6<span class="kind">Au son · §11.1</span></p>
+    <h3>La musique de l'écran</h3>
+    <p class="ask">L'écran joue-t-il la musique du menu ou celle de la carte ?</p>
+    <p class="context">Aujourd'hui, le choix de la classe joue la musique du menu, la constitution du deck celle de la carte. Le nouvel écran réunit les deux.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Celle du menu</b>, <code>MusicScene.menu</code><span class="pill">recommandée</span> : la musique de l'accueil continue jusqu'à « Entrer dans l'Umbra », et celle de la carte commence quand la carte s'ouvre.</span></li>
+    <li><span class="letter">b</span><span><b>Celle de la carte</b> : la musique change dès l'entrée dans l'écran, et la carte la reprend en s'ouvrant.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>L'écran précède la partie, et la carte ouvre la musique de la carte en s'ouvrant.</p></div>
+</section>
+
+<!-- P7 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p7">
+  <div class="qhead">
+    <p class="qnum">P7<span class="kind">À l'écran · §10</span></p>
+    <h3>Le texte d'un emplacement vide du lot</h3>
+    <p class="ask">Qu'écrit un emplacement du lot tant qu'il est vide ?</p>
+    <p class="context">La maquette écrit « neutre » dans un emplacement vide des neutres, et donne un style aux emplacements du lot sans texte, puisqu'ils y sont remplis. L'état montré : Paladin, Régénération d'Armure cochée, aucune carte du lot prise, Frappe prise.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Le nom du passif coché</b><span class="pill">recommandée</span>.</span></li>
+    <li><span class="letter">b</span><span><b>« passif »</b>.</span></li>
+    <li><span class="letter">c</span><span><b>Aucun texte</b>, la bordure à la couleur de la classe seule.</span></li>
+  </ul>
+  <div class="optblock"><h4>En 1080p</h4><div class="shot"><div class="row" id="m-p7"></div></div></div>
+  <div class="optblock"><h4>Le pire cas : le nom le plus long, dans la fenêtre restaurée (<code>k ≈ 0,61</code>)</h4><div class="shot"><div class="row" id="m-p7-small"></div></div></div>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Il dit d'où la carte doit venir ; « Cartes de Régénération d'Armure » se lit juste dessous, à la même couleur.</p></div>
+</section>
+
+<!-- P8 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p8">
+  <div class="qhead">
+    <p class="qnum">P8<span class="kind">À l'écran · point 7 · A8, §8.2</span></p>
+    <h3>Ce que la carte de passif montre à Maîtrise de départ 0</h3>
+    <p class="ask">Le Berserker et le Mage partent sans Maîtrise : que dit la ligne du bas de leurs cartes de passif ?</p>
+    <p class="context">Avec la Maîtrise de départ du Paladin (1), la ligne dit la valeur avant et après : « Maîtrise 1 : <s>2</s> → 3 Armure ». À 0, « 2 → 2 » ne dirait rien. La phrase d'aujourd'hui dit ce qu'un point de Maîtrise gagné en partie (<i>Affinité</i>) apportera.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La phrase d'aujourd'hui</b><span class="pill">recommandée</span>, « Maîtrise 0 au départ : +1 Puissance par tranche ».</span></li>
+    <li><span class="letter">b</span><span><b>La valeur seule avec son unité</b>, « 1 Puissance / tranche ».</span></li>
+    <li><span class="letter">c</span><span><b>Les deux.</b></span></li>
+  </ul>
+  <div class="optblock"><h4>Rage, le premier passif du Berserker, coché ; Régénération d'Armure du Paladin pour comparaison</h4><div class="shot"><div class="row" id="m-p8"></div></div></div>
+  <div class="optblock"><h4>Le pire cas : Canalisation, la plus longue description, et une valeur de base de 0</h4><div class="shot"><div class="row" id="m-p8-worst"></div></div></div>
+  <p class="assume"><b>Mesures supposées.</b> La spec dit la ligne d'aujourd'hui « au style de la carte » sans plus : « Maîtrise 0 au départ : » est ici au blanc à 63 % de « Maîtrise 1 : », l'effet au cyan de la valeur. En (c), la valeur vient d'abord. Les unités sont celles de §7.2.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Elle dit ce qu'un point de Maîtrise gagné en partie apportera, et la description porte déjà la valeur. (b) écrirait « 0 Mana de réserve en plus » pour Canalisation.</p></div>
+</section>
+
+<!-- P9 ------------------------------------------------------------------------------------------------------- -->
+<section class="q" id="p9">
+  <div class="qhead">
+    <p class="qnum">P9<span class="kind">À l'écran · A22, §4.2</span></p>
+    <h3>La règle de stat du Berserker sous la phrase de la Puissance</h3>
+    <p class="ask">Le bloc sous le nom du Berserker garde-t-il sa règle de conversion de l'Armure ?</p>
+    <p class="context">Aujourd'hui, le même bloc porte la phrase de la Puissance puis, pour le Berserker, sa règle de stat. La maquette ne dessine que le Paladin, qui n'en a pas. Le bas du portrait en 1080p, sprite à ×1 net (P5 d).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La reprendre, comme aujourd'hui</b><span class="pill">recommandée</span>.</span></li>
+    <li><span class="letter">b</span><span><b>La phrase seule</b>, comme la maquette du Paladin.</span></li>
+  </ul>
+  <div class="shot"><div class="row" id="m-p9"></div></div>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>C'est ce qui distingue le Berserker, et elle ne se lit nulle part ailleurs avant la partie.</p></div>
+</section>
+
+<!-- P10 ------------------------------------------------------------------------------------------------------ -->
+<section class="q" id="p10">
+  <div class="qhead">
+    <p class="qnum">P10<span class="kind">À l'écran · A12, §9</span></p>
+    <h3>L'icône d'une signature dans le tableau</h3>
+    <p class="ask">D'où vient l'icône devant le nom d'une signature ?</p>
+    <p class="context">La maquette dessine une icône propre à chaque signature, colorée par le type de carte (<code>shield_with_heart</code>, <code>gavel</code>). Le combat montre déjà, sur le médaillon de la signature, l'icône de la sorte de son premier effet, à sa couleur.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>L'icône de la sorte du premier effet</b>, à sa couleur, celle du médaillon de combat<span class="pill">recommandée</span>.</span></li>
+    <li><span class="letter">b</span><span><b>Une icône par signature, en donnée</b> (un champ <code>icon</code> sur la signature), comme la maquette.</span></li>
+  </ul>
+  <div class="optblock"><h4><span class="letter">a</span>Le premier effet <span class="pill">recommandée</span></h4><div class="shot"><div class="row" id="m-p10-a"></div></div></div>
+  <div class="optblock"><h4><span class="letter">b</span>Une icône par signature</h4><div class="shot"><div class="row" id="m-p10-b"></div></div></div>
+  <p class="assume"><b>À savoir.</b> En (a) : Bouclier Sacré commence par de l'Armure (<code>shield</code>, bleu), Châtiment et Frappe Téméraire par des dégâts (<code>hardware</code>, rouge), Posture de Rage par un statut Puissance (<code>bolt</code>, orange). En (b), la maquette ne donne d'icône qu'aux deux signatures du Paladin : celles du Berserker restent à choisir (cadre pointillé), et <code>shield_with_heart</code> n'existe pas dans <code>Icons</code> de Flutter (§2.1) — il faudrait un équivalent. Les effets sont le gabarit rempli, tel que le jeu l'écrit (« Pioche 1 carte(s). »).</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le joueur retrouve en combat l'icône qu'il a lue ici, et la vague ne s'élargit pas aux six fichiers de signature.</p></div>
+</section>
+
+<!-- Synthèse ------------------------------------------------------------------------------------------------- -->
+<section class="q" id="synthese">
+  <div class="qhead">
+    <p class="qnum">Synthèse</p>
+    <h3>Les dix questions en une table</h3>
+  </div>
+  <div class="tablewrap">
+    <table class="doc summary">
+      <thead><tr><th>Question</th><th>Le sujet</th><th>Les options</th><th>Recommandée</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>Fenêtre étroite, petite, au doigt</td><td>seuil : i <code>k ≥ 0,6</code> · ii <code>k ≥ 0,75</code> · iii (i) et cartes agrandies — disposition : a empilée · b une colonne à la fois · c deux colonnes puis l'empilement</td><td>i + a</td></tr>
+        <tr><td>P2</td><td>Le deck au changement de classe</td><td>a le lot part, les neutres restent · b tout part · c chaque classe garde sa mémoire</td><td>a</td></tr>
+        <tr><td>P3</td><td>Les icônes des passifs et des pastilles</td><td>a les tables de §7.1 et §8.1 · b les secondes propositions des passifs et des pastilles hors « carte jouée » · c une icône par déclencheur de carte jouée (b et c se combinent)</td><td>a</td></tr>
+        <tr><td>P4</td><td>Les onze libellés « quand »</td><td>a phrases courtes · b formes brèves des reliques · c sept libellés et un générique</td><td>a</td></tr>
+        <tr><td>P5</td><td>Le héros en pied</td><td>a le plus grand entier, net · b la taille de la maquette, lissée · c la même, sans lissage · d la règle de B105 — les pieds : sur l'ombre (y 603) · à la place de la maquette (≈ 563)</td><td>d, sur l'ombre</td></tr>
+        <tr><td>P6</td><td>La musique de l'écran</td><td>a celle du menu · b celle de la carte</td><td>a</td></tr>
+        <tr><td>P7</td><td>L'emplacement vide du lot</td><td>a le nom du passif · b « passif » · c aucun texte</td><td>a</td></tr>
+        <tr><td>P8</td><td>Le passif à Maîtrise 0</td><td>a la phrase d'aujourd'hui · b la valeur et l'unité · c les deux</td><td>a</td></tr>
+        <tr><td>P9</td><td>La règle de stat du Berserker</td><td>a la reprendre · b la phrase seule</td><td>a</td></tr>
+        <tr><td>P10</td><td>L'icône d'une signature</td><td>a le premier effet · b une icône par signature, en donnée</td><td>a</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Maquettes composées dans la page, d'après l'écran retenu (<code>docs/presentations/2026-12-01_vague_4bis_selection/retenue.html</code>) et les mesures de la spec (§4.2, §5, §8 à §10) ; les trois sprites sont ceux du jeu (<code>assets/data/classes/&lt;classe&gt;/combat.png</code>), copiés dans ce dossier. Les textes, les valeurs et les cartes sont lus dans les fichiers de la branche : passifs, classes, signatures, cartes, <code>effect_icons.json</code>, <code>app_fr.arb</code>. Ce sont des maquettes, pas des captures du jeu.</p>
+  <p>Les questions, leurs options et leurs recommandations sont celles de la spec, §1.3 ; les décisions acquises, celles du cadrage du bestiaire, §1.14 (B146 à B153), et B85, B105, B115.</p>
+</footer>
+</div>
+
+<script>
+/* ---------- Données lues dans les fichiers de la branche ---------- */
+const HERO = {
+  paladin: { id: 'paladin', n: 'Le Paladin', o: 'Orienté Survie', c: '#2196F3', fx: 119, w: 238, m: 1,
+    st: [['favorite', '100', 'PV MAX', '#ff5252'], ['diamond', '3', 'MANA', '#18ffff'], ['shield', '1', 'MAÎTRISE', '#40c4ff']],
+    might: 'Votre Puissance renforce les dégâts de vos Attaques, les dégâts de vos Compétences et vos altérations.', rules: [],
+    ps: ['regen_armor', 'fervor', 'blessing'],
+    sig: [{ n: 'Bouclier Sacré', co: 1, cd: 2, a: ['shield', '#448AFF'], b: ['shield_with_heart', '#64b5f6'], fx: "Donne 8 d'Armure et soigne 2 PV." },
+          { n: 'Châtiment', co: 1, cd: 2, a: ['hardware', '#FF5252'], b: ['gavel', '#ef5350'], fx: "Inflige 6 dégâts et donne 4 d'Armure." }] },
+  berserker: { id: 'berserker', n: 'Le Berserker', o: 'Orienté Dégâts', c: '#F44336', fx: 116, w: 233, m: 0,
+    st: [['favorite', '80', 'PV MAX', '#ff5252'], ['diamond', '3', 'MANA', '#18ffff'], ['bolt', '10 %', 'CRITIQUE', '#ff5252']],
+    might: 'Votre Puissance renforce les dégâts de vos Attaques.',
+    rules: ["Son Armure devient de la Puissance pour un tour. Taux : 50%, arrondi à l'entier supérieur — 6 Armure → 3 Puissance."],
+    ps: ['rage', 'bloodthirst', 'frenzy'],
+    sig: [{ n: 'Frappe Téméraire', co: 2, cd: 2, a: ['hardware', '#FF5252'], b: null, fx: 'Inflige 15 dégâts.' },
+          { n: 'Posture de Rage', co: 1, cd: 2, a: ['bolt', '#FFAB40'], b: null, fx: 'Applique 2 Puissance ce tour-ci. Pioche 1 carte(s).' }] },
+  mage: { id: 'mage', n: 'Le Mage', o: 'Orienté Altération', c: '#9C27B0', fx: 114, w: 229, m: 0,
+    st: [['favorite', '60', 'PV MAX', '#ff5252'], ['diamond', '3', 'MANA', '#18ffff']],
+    might: 'Votre Puissance renforce les dégâts de vos Compétences et vos altérations.', rules: [],
+    ps: ['channeling', 'mage_mark', 'mana_flux'], sig: [] }
+};
+const PS = {
+  regen_armor: { n: "Régénération d'Armure", t: 'endOfTurn', ia: 'autorenew', ib: null, d: "Gagne 2 points d'Armure automatiquement à la fin de chaque tour.", base: 2, pp: 1, u: 'Armure', per: '+1 Armure en fin de tour', lot: 6 },
+  fervor: { n: 'Ferveur', t: 'onDamageTaken', ia: 'trending_up', ib: null, d: 'Quand votre Armure encaisse des dégâts, gagne 1 Puissance pendant 2 tours.', base: 1, pp: 1, u: 'Puissance', per: '+1 Puissance par absorption', lot: 5 },
+  blessing: { n: 'Bénédiction', t: 'startOfTurn', ia: 'favorite', ib: null, d: "Au début du tour, chaque tranche de 5 points d'Armure survivante devient 1 PV.", base: 1, pp: 1, u: 'PV / tranche', per: '+1 PV par tranche', lot: 5 },
+  rage: { n: 'Rage', t: 'startOfTurn', ia: 'heart_broken', ib: 'whatshot', d: 'Au début du tour, gagne 1 Puissance pour le tour, plus 1 par tranche de 10 PV manquants.', base: 1, pp: 1, u: 'Puissance / tranche', per: '+1 Puissance par tranche', lot: 6 },
+  bloodthirst: { n: 'Soif de Sang', t: 'onAttackPlayed', ia: 'water_drop', ib: 'bloodtype', d: 'Jouer une Attaque arme le Vol de Vie pendant 2 tours : 1 PV par carte de dégâts, plus 1 par quart de PV manquants.', base: 1, pp: 1, u: 'PV drainés', per: '+1 PV drainé', lot: 5 },
+  frenzy: { n: 'Frénésie', t: 'onEnemyKilled', ia: 'military_tech', ib: 'sports_martial_arts', d: 'Chaque ennemi abattu donne 2 Puissance pour le tour et fait piocher 1 carte.', base: 2, pp: 1, u: 'Puissance / ennemi abattu', per: '+1 Puissance par ennemi abattu', lot: 5 },
+  channeling: { n: 'Canalisation', t: 'endOfTurn', ia: 'battery_charging_full', ib: 'savings', d: "À la fin du tour, le Mana non dépensé est mis en réserve, jusqu'à votre Mana max : le tour suivant commence avec ce Mana en plus. Chaque point de Maîtrise relève ce plafond de 1.", base: 0, pp: 1, u: 'Mana de réserve en plus', per: '+1 au plafond de la réserve de Mana', lot: 5 },
+  mage_mark: { n: 'Marque du Mage', t: 'onDamagingCardPlayed', ia: 'my_location', ib: 'ads_click', d: 'À chaque tour, la première carte de dégâts, Attaque ou Compétence, qui vise un seul ennemi sans le tuer lui applique 2 Vulnérable pendant 2 tours.', base: 2, pp: 1, u: 'tours de Vulnérable', per: '+1 tour de Vulnérable', lot: 6 },
+  mana_flux: { n: 'Flux de Mana', t: 'onSkillPlayed', ia: 'waves', ib: 'cyclone', d: 'Toutes les 3 Compétences jouées dans un combat, gagne 1 Mana pour le tour en cours. La Maîtrise abaisse ce seuil, jamais sous 2.', base: 3, pp: -1, floor: 2, u: 'Compétences à réunir', per: '-1 Compétence à réunir', lot: 6 }
+};
+/* les onze déclencheurs : §8.1 (icônes), §12 (a), relicTrigger* et les copies en dur (b) */
+const TR = [
+  ['startOfTurn', 'Début du tour', 'Start of turn', 'Début Tour', 'Turn Start', 'wb_twilight', null, 0, 'Rage, Bénédiction'],
+  ['endOfTurn', 'Fin du tour', 'End of turn', 'Fin Tour', 'Turn End', 'hourglass_bottom', null, 0, "Régénération d'Armure, Canalisation"],
+  ['onDamageTaken', 'Quand votre Armure encaisse', 'When your Block absorbs damage', 'Dégâts Subis', 'Damage Taken', 'shield', null, 0, 'Ferveur'],
+  ['onAttackPlayed', 'Quand vous jouez une Attaque', 'When you play an Attack', 'Attaque Jouée', 'Attack Played', 'style', 'hardware', 1, 'Soif de Sang'],
+  ['onSkillPlayed', 'Quand vous jouez une Compétence', 'When you play a Skill', 'Compétence Jouée', 'Skill Played', 'style', 'psychology', 1, 'Flux de Mana'],
+  ['onDamagingCardPlayed', 'Quand vous jouez une carte de dégâts', 'When you play a damage card', 'Carte de dégâts jouée', 'Damage Card Played', 'style', 'gps_fixed', 1, 'Marque du Mage'],
+  ['onEnemyKilled', 'Quand un ennemi est abattu', 'When an enemy is slain', 'Ennemi Tué', 'Enemy Killed', 'dangerous', 'close', 0, 'Frénésie'],
+  ['onCardPlayed', 'Quand vous jouez une carte', 'When you play a card', 'Carte Jouée', 'Card Played', 'style', 'touch_app', 1, ''],
+  ['onPowerPlayed', 'Quand vous jouez un Pouvoir', 'When you play a Power', 'Pouvoir Joué', 'Power Played', 'style', 'auto_awesome', 1, ''],
+  ['startOfCombat', 'Début du combat', 'Start of combat', 'Début Combat', 'Combat Start', 'flag', 'sports_kabaddi', 0, ''],
+  ['startOfRun', 'Début de la partie', 'Start of run', 'Début Run', 'Run Start', 'flag', 'map', 0, '']
+];
+const TRI = Object.fromEntries(TR.map(r => [r[0], r]));
+/* les cartes : nom, coût en Mana, type, effets [sorte, valeur, durée], coûts en PV / Armure, « usage unique », tous les ennemis */
+const K = (n, c, t, e, x = {}) => ({ n, c, t, e, ...x });
+const NEU = [K('Concentration', 0, 'S', [['draw', 2]], { ex: 1 }), K('Éveil', 1, 'S', [['arm', 4], ['draw', 1]]), K('Défense', 1, 'S', [['arm', 5]]),
+  K('Potion de Soin', 1, 'S', [['heal', 3]], { ex: 1 }), K('Attaque Rapide', 1, 'A', [['dmg', 3], ['draw', 1]]), K('Frappe', 1, 'A', [['dmg', 6]]),
+  K('Balayage', 1, 'A', [['dmg', 3]], { all: 1 }), K('Frappe Lourde', 2, 'A', [['dmg', 12]]), K('Mur de Fer', 2, 'S', [['arm', 10]])];
+const LOT = {
+  regen_armor: [K('Percée', 0, 'A', [['dmg', 10]], { ar: 4 }), K('Fortification', 1, 'S', [['arm', 6]]), K('Rempart brisé', 1, 'A', [['dmg', 2]]),
+    K('Éclat de bouclier', 1, 'A', [['dmg', 8]], { all: 1, ar: 6 }), K('Muraille', 2, 'S', [['arm', 12]]), K('Bastion', 3, 'P', [['aregen', 3, 4]])],
+  rage: [K('Fureur sanguine', 1, 'S', [['might', 1, 1]]), K('Pacte de sang', 1, 'S', [['draw', 2]], { hp: 3 }), K('Sang versé', 0, 'A', [['dmg', 8]], { hp: 4 }),
+    K('Forme Démoniaque', 2, 'P', [['might', 2, 4]]), K('Dernier souffle', 2, 'A', [['dmg', 4]]), K('Transe', 2, 'P', [['mregen', 1, 3]])]
+};
+const EI = { dmg: ['hardware', '#FF5252'], arm: ['shield', '#448AFF'], heal: ['favorite', '#FF4081'], draw: ['style', '#FFC107'],
+  might: ['bolt', '#FFAB40'], mregen: ['bolt', '#FFAB40'], aregen: ['autorenew', '#448AFF'] };
+const TY = { A: 'ATTAQUE', S: 'COMPÉTENCE', P: 'POUVOIR' };
+const card = n => [...NEU, ...LOT.regen_armor, ...LOT.rage].find(k => k.n === n);
+const WORD = ['', 'une', 'deux', 'trois', 'quatre', 'cinq'];
+
+/* ---------- Briques ---------- */
+const ms = (name, style = '') => `<span class="ms" style="${style}">${name}</span>`;
+function scaled(html, W, H, k, extra = '') {
+  return `<div class="sc" style="width:${(W * k).toFixed(2)}px;height:${(H * k).toFixed(2)}px;${extra}"><div class="in" style="width:${W}px;height:${H}px;transform:scale(${k})">${html}</div></div>`;
+}
+function crop(html, W, H, x, y, w, h, k) {
+  return `<div class="sc" style="width:${(w * k).toFixed(2)}px;height:${(h * k).toFixed(2)}px"><div class="in" style="width:${W}px;height:${H}px;transform:scale(${k}) translate(${-x}px,${-y}px)">${html}</div></div>`;
+}
+const cap = (t, sub = '') => `<div class="lbl" style="margin-bottom:6px"><b>${t}</b>${sub ? ' · ' + sub : ''}</div>`;
+const fig = (t, sub, inner) => `<div>${cap(t, sub)}${inner}</div>`;
+const medal = (id, sz) => `<div class="medal" style="--c:${HERO[id].c};width:${sz}px;height:${sz}px;background:url(sprite_${id}.png) 50% 4%/220% auto no-repeat,radial-gradient(circle at 50% 40%,color-mix(in srgb,${HERO[id].c} 35%,#1a1d2a),#0d0f18)"></div>`;
+const radio = on => ms(on ? 'radio_button_checked' : 'radio_button_unchecked', 'font-size:22px;color:var(--c)');
+const lotN = p => `<span class="lotn">${PS[p].lot} cartes</span>`;
+function trigIcon(t, mode) { const r = TRI[t]; return mode === 'b' ? (r[7] ? r[5] : (r[6] || r[5])) : mode === 'c' ? (r[7] ? r[6] : r[5]) : r[5]; }
+function trigLabel(t, lab) { const r = TRI[t]; return lab === 'b' ? r[3] : r[1]; }
+const trig = (t, mode = 'a', lab = 'a') => `<span class="trig">${ms(trigIcon(t, mode))}${trigLabel(t, lab)}</span>`;
+const picon = (p, mode) => (mode === 'b' && PS[p].ib) ? PS[p].ib : PS[p].ia;
+function mastered(p, pts) { const P = PS[p]; let v = P.base + P.pp * pts; if (P.floor != null) v = Math.max(P.floor, v); return v; }
+function mline(p, cls, p8 = 'a') {
+  const P = PS[p], pts = cls.m, v = mastered(p, pts);
+  if (v !== P.base) return `<div><span class="l">Maîtrise ${pts} :</span> <s>${P.base}</s> → <span class="n">${v}</span> ${P.u}</div>`;
+  const phrase = `<div><span class="l">Maîtrise 0 au départ :</span> <span class="e">${P.per}</span></div>`;
+  const value = `<div><span class="n">${P.base}</span> ${P.u}</div>`;
+  return p8 === 'b' ? value : p8 === 'c' ? value + phrase : phrase;
+}
+function pcard(p, cls, on, o = {}) {
+  return `<div class="pc${on ? ' on' : ''}" style="--c:${cls.c}">${trig(PS[p].t, o.mode || 'a', o.lab || 'a')}<span class="ms pi">${picon(p, o.mode || 'a')}</span>
+    <div class="pn">${PS[p].n}</div><div class="pd">${PS[p].d}</div><div class="pm">${mline(p, cls, o.p8)}</div><div class="pf">${radio(on)}${lotN(p)}</div></div>`;
+}
+function prow(cls, o = {}) {
+  return `<div style="display:grid;grid-template-columns:repeat(${cls.ps.length},minmax(0,1fr));gap:12px;padding-top:12px">${cls.ps.map((p, j) => pcard(p, cls, j === 0, o)).join('')}</div>`;
+}
+function stats(cls) {
+  return `<div style="display:grid;grid-template-columns:repeat(${cls.st.length},minmax(0,1fr));gap:12px">${cls.st.map(s => `<div class="stat">${ms(s[0], 'color:' + s[3])}<b>${s[1]}</b><span class="n">${s[2]}</span></div>`).join('')}</div>`;
+}
+function sigTable(cls, mode = 'a') {
+  const ic = s => { const v = mode === 'b' ? s.b : s.a; return v ? ms(v[0], `font-size:19px;margin-right:6px;color:${v[1]}`) : '<span class="qmark">?</span>'; };
+  return `<table class="sig"><thead><tr><th>SIGNATURE</th><th class="c">COÛT</th><th class="c">RECHARGE</th><th>EFFET</th></tr></thead><tbody>${cls.sig.map(s =>
+    `<tr><td class="nm">${ic(s)}${s.n}</td><td class="c">${ms('diamond', 'font-size:17px;color:#18FFFF')} ${s.co}</td><td class="c">${ms('schedule', 'font-size:17px;color:#FFD54F')} ${s.cd} tours</td><td class="fx">${s.fx}</td></tr>`).join('')}</tbody></table>`;
+}
+function uc(k, w, o = {}) {
+  const h = Math.round(w * 110 / 70), badge = k.ex || k.t === 'P';
+  const effs = k.e.map(([kd, v, d]) => {
+    const [ic, col] = EI[kd]; const icons = ms(ic, 'color:' + col).repeat(k.all && kd === 'dmg' ? 2 : 1);
+    const main = `<span class="bm">${icons}<b>${v}</b></span>`;
+    return d ? `<span class="bs">${main}<span class="tm">${ms('timer')}${d}</span></span>` : main;
+  }).join('<span class="pp">|</span>');
+  const meds = (k.hp || k.ar) ? `<div class="meds">${k.hp ? `<div class="med hp">${k.hp}</div>` : ''}${k.ar ? `<div class="med ar">${k.ar}</div>` : ''}</div>` : '';
+  return `<div class="uc ${k.t}${o.sel ? ' sel' : ''}${o.dim ? ' dim' : ''}" style="width:${w}px;height:${h}px;--cc:${o.cc || '#fff'}"><div class="ub"><div class="ut">${k.n}<div class="sep"></div>${badge ? '<span class="once">USAGE UNIQUE</span>' : ''}</div><div class="ud" style="top:${badge ? 52 : 40}px">${effs}</div><div class="uty">${TY[k.t]}</div></div><div class="med">${k.c}</div>${meds}${o.sel ? `<div class="chk">${ms('check')}</div>` : ''}</div>`;
+}
+const slotH = w => Math.round(w * 110 / 70);
+function emptySlot(w, lot, cls, p, p7 = 'a') {
+  const txt = !lot ? 'neutre' : p7 === 'a' ? PS[p].n : p7 === 'b' ? 'passif' : '';
+  return `<div class="slot${lot ? ' lot' : ''}" style="--c:${cls.c};width:${w}px;height:${slotH(w)}px">${txt}</div>`;
+}
+/* les cinq emplacements : le lot (quota 2) puis les neutres (quota 3), chaque groupe dans l'ordre de l'offre */
+function slots(cls, p, lot, neu, w, gap, p7 = 'a') {
+  const L = (LOT[p] || []).filter(k => lot.includes(k.n)), N = NEU.filter(k => neu.includes(k.n));
+  const out = [];
+  for (let i = 0; i < 2; i++) out.push(L[i] ? uc(L[i], w) : emptySlot(w, true, cls, p, p7));
+  for (let i = 0; i < 3; i++) out.push(N[i] ? uc(N[i], w) : emptySlot(w, false, cls, p, p7));
+  return `<div class="flexr" style="--gap:${gap}px">${out.join('')}</div>`;
+}
+function offer(cls, list, picked, quota, w, perRow, gapX, gapY) {
+  const full = picked.length >= quota;
+  return `<div class="flexr wrapr" style="gap:${gapY}px ${gapX}px">${list.map(k => { const s = picked.includes(k.n); return uc(k, w, { sel: s, dim: full && !s, cc: cls.c }); }).join('')}</div>`;
+}
+
+/* ---------- La scène de 1920 × 1024, sous l'en-tête (§4.2) ---------- */
+function rail(cur) {
+  return `<div class="abs" style="left:24px;top:20px;width:250px;display:flex;flex-direction:column;gap:12px">${['paladin', 'berserker', 'mage'].map(id => { const c = HERO[id], on = id === cur;
+    return `<div style="--c:${c.c};display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid ${on ? c.c : '#ffffff1f'};background:${on ? `color-mix(in srgb,${c.c} 22%,#0008)` : '#0006'}">${medal(id, 60)}<div><div style="font-size:19px;font-weight:500;color:${c.c}">${c.n}</div><div class="orient" style="font-size:13px">${c.o}</div></div></div>`; }).join('')}</div>`;
+}
+function sheet(cls, o = {}) {
+  const x = o.x ?? 298, y = o.y ?? 20, s = o.s ?? 1;
+  const spr = o.noSprite ? '' : `<img class="spr ${o.smooth ? 'smooth' : 'net'}" src="sprite_${cls.id}.png" alt="" style="left:${175 - cls.fx * s}px;top:${603 - 334 * s}px;width:${cls.w * s}px;height:${346 * s}px">`;
+  const rules = o.noRules ? '' : cls.rules.map(r => `<i>${r}</i>`).join('');
+  return `<div class="abs bgfiche" style="--c:${cls.c};left:${x}px;top:${y}px;width:910px;height:988px;border:2px solid ${cls.c};border-radius:16px;overflow:hidden;box-shadow:0 0 22px color-mix(in srgb,${cls.c} 45%,transparent)">
+    <div class="abs" style="left:0;top:0;width:350px;height:988px;background:radial-gradient(ellipse 70% 40% at 50% 46%,color-mix(in srgb,${cls.c} 30%,transparent),transparent 70%),linear-gradient(90deg,#0000,#0000 80%,#262A38)"></div>
+    <div class="abs" style="left:46px;top:590px;width:260px;height:26px;border-radius:50%;background:radial-gradient(#000a,#0000 70%)"></div>
+    ${spr}
+    <div class="abs" style="left:24px;top:640px;width:310px;display:flex;flex-direction:column;gap:12px">
+      <div><div class="cname" style="font-size:42px">${cls.n}</div><div class="orient" style="font-size:16px">${cls.o}</div></div>
+      <div class="might">${cls.might}${rules}</div></div>
+    <div class="abs" style="left:350px;top:22px;width:536px;height:944px;display:flex;flex-direction:column;gap:12px">
+      ${stats(cls)}
+      <div class="slab" style="margin-top:8px">Passifs — cochez-en un</div>
+      ${prow(cls)}
+      ${cls.sig.length ? `<div style="margin-top:14px"><div class="slab" style="margin-bottom:8px">Signatures</div>${sigTable(cls)}</div>` : ''}
+    </div></div>`;
+}
+function deckCol(cls, p, lot, neu) {
+  const n = lot.length + neu.length;
+  return `<div class="panel" style="--c:${cls.c};left:1232px;top:20px;width:664px;height:988px"></div>
+  <div class="abs" style="--c:${cls.c};left:1258px;top:38px;width:612px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect" style="color:#fff">Votre deck de départ</div><span class="cnt">${n}/5</span></div>
+    <div style="margin-top:20px">${slots(cls, p, lot, neu, 100, 12)}</div>
+    <div style="height:1px;background:#ffffff1f;margin:20px 0 14px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect">Cartes de ${PS[p].n}<span class="q">${lot.length}/2</span></div><div class="hint">Choisissez-en deux.</div></div>
+    <div style="margin-top:18px">${offer(cls, LOT[p], lot, 2, 94, 6, 8, 16)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px"><div class="sect" style="color:#fff">Cartes neutres<span class="q">${neu.length}/3</span></div><div class="hint">Choisissez-en trois.</div></div>
+    <div style="margin-top:18px">${offer(cls, NEU, neu, 3, 94, 6, 8, 16)}</div>
+    <div class="btn${n === 5 ? '' : ' dis'}" style="margin:22px auto 0;width:440px;height:56px">ENTRER DANS L'UMBRA</div></div>`;
+}
+const PICK = { lot: ['Fortification', 'Éclat de bouclier'], neu: ['Frappe'] };
+function scene(o = {}) {
+  const cls = HERO.paladin;
+  return `<div class="gm" style="position:relative;width:1920px;height:1024px">${rail('paladin')}${sheet(cls, o)}${deckCol(cls, 'regen_armor', PICK.lot, PICK.neu)}</div>`;
+}
+
+/* ---------- P1 ---------- */
+const K61 = 625 / 1024;
+/* une fenêtre : corps logique L × H, l'en-tête de 56 au-dessus, le tout agrandi de dpr (la mise à l'échelle de Windows) ;
+   le héros suit P5 (d) : t = k × dpr, net à ×n quand t est à 10 % près d'un entier, lissé sinon */
+function windowMock(L, H, dpr) {
+  const k = Math.min(L / 1920, H / 1024), t = k * dpr, n = Math.round(t);
+  const net = n >= 1 && Math.abs(t - n) <= 0.1 * n, s = net ? n / (k * dpr) : 1;
+  const inner = `<div class="gm bgscene" style="width:${L}px;height:${H + 56}px;position:relative;overflow:hidden">
+     <div class="hbar">${ms('arrow_back_ios_new').replace('class="ms"', 'class="ms l"')}CHOISISSEZ VOTRE HÉROS${ms('menu_book').replace('class="ms"', 'class="ms r"')}</div>
+     <div style="position:absolute;left:${((L - 1920 * k) / 2).toFixed(1)}px;top:56px">${scaled(scene({ smooth: !net, s }), 1920, 1024, k)}</div></div>`;
+  return dpr === 1 ? inner : scaled(inner, L, H + 56, dpr);
+}
+document.getElementById('m-p1-max100').innerHTML = windowMock(1920, 953, 1);
+document.getElementById('m-p1-max125').innerHTML = windowMock(1536, 737, 1.25);
+document.getElementById('m-p1-win').innerHTML = windowMock(1264, 625, 1);
+document.getElementById('m-p1-deck').innerHTML =
+  fig('k = 1', '1080p', `<div class="bgscene">${crop(scene(), 1920, 1024, 1222, 10, 684, 1008, 1)}</div>`) +
+  fig('k ≈ 0,61', 'la fenêtre restaurée', `<div class="bgscene">${crop(scene({ smooth: true }), 1920, 1024, 1222, 10, 684, 1008, K61)}</div>`);
+
+/* la disposition étroite, en px logiques */
+const PAL = HERO.paladin;
+const nbar = () => `<div class="hbar">${ms('arrow_back_ios_new').replace('class="ms"', 'class="ms l"')}CHOISISSEZ VOTRE HÉROS${ms('menu_book').replace('class="ms"', 'class="ms r"')}</div>`;
+const band = (sz = 48) => `<div class="band">${['paladin', 'berserker', 'mage'].map(id => `<div class="it${id === 'paladin' ? ' on' : ''}" style="--c:${HERO[id].c}">${medal(id, sz)}<b>${HERO[id].n}</b></div>`).join('')}</div>`;
+function nPortrait(cls, W) {
+  const zw = Math.round(W * 0.4), s = zw / cls.w, h = Math.round(346 * s);
+  return `<div style="display:flex;gap:12px;align-items:flex-end;padding:4px 16px 0">
+    <div style="position:relative;width:${zw}px;height:${h + 14}px;flex:none;background:radial-gradient(ellipse 70% 45% at 50% 50%,color-mix(in srgb,${cls.c} 30%,transparent),transparent 70%)">
+      <div class="abs" style="left:${zw * 0.06}px;bottom:2px;width:${zw * 0.88}px;height:16px;border-radius:50%;background:radial-gradient(#000a,#0000 70%)"></div>
+      <img class="spr smooth" src="sprite_${cls.id}.png" alt="" style="left:0;bottom:${10 + 12 * s}px;width:${zw}px;height:${h}px"></div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0;padding-bottom:10px"><div><div class="cname" style="font-size:42px">${cls.n}</div><div class="orient" style="font-size:16px">${cls.o}</div></div><div class="might">${cls.might}</div></div></div>`;
+}
+const nStats = cls => `<div style="padding:0 16px">${stats(cls)}</div>`;
+const nPass = cls => `<div data-a="pass" style="padding:0 16px;display:grid;gap:10px"><div class="slab">Passifs — cochez-en un</div>${cls.ps.map((p, j) =>
+  `<div class="pr${j === 0 ? ' on' : ''}" style="--c:${cls.c}"><div class="l">${trig(PS[p].t)}<span class="ms pi">${PS[p].ia}</span></div><div class="m"><div class="pn">${PS[p].n}</div><div class="pd">${PS[p].d}</div><div class="pm">${mline(p, cls)}</div></div><div class="r">${radio(j === 0)}${lotN(p)}</div></div>`).join('')}</div>`;
+const nSig = cls => `<div style="padding:0 16px;display:grid;gap:8px"><div class="slab">Signatures</div>${cls.sig.map(s =>
+  `<div class="sigb"><div class="h">${ms(s.a[0], 'font-size:19px;color:' + s.a[1])}${s.n}</div><div class="k"><span>${ms('diamond', 'font-size:17px;color:#18FFFF')} ${s.co}</span><span>${ms('schedule', 'font-size:17px;color:#FFD54F')} ${s.cd} tours</span></div><div class="fx">${s.fx}</div></div>`).join('')}</div>`;
+function nDeck(cls, W, withBtn = false) {
+  const inner = W - 32, sw = Math.floor((inner - 4 * 8) / 5), cw = Math.floor((inner - 3 * 8) / 4);
+  return `<div data-a="deck" style="--c:${cls.c};padding:0 16px;display:grid;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect" style="color:#fff">Votre deck de départ</div>${withBtn ? '<span class="cnt">3/5</span>' : ''}</div>
+    ${slots(cls, 'regen_armor', PICK.lot, PICK.neu, sw, 8)}
+    <div style="height:1px;background:#ffffff1f"></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><div class="sect">Cartes de ${PS.regen_armor.n}<span class="q">2/2</span></div><div class="hint">Choisissez-en deux.</div></div>
+    ${offer(cls, LOT.regen_armor, PICK.lot, 2, cw, 4, 8, 16)}
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><div class="sect" style="color:#fff">Cartes neutres<span class="q">1/3</span></div><div class="hint">Choisissez-en trois.</div></div>
+    ${offer(cls, NEU, PICK.neu, 3, cw, 4, 8, 16)}
+    ${withBtn ? '<div class="btn dis" style="height:52px;font-size:17px">ENTRER DANS L\'UMBRA</div>' : ''}<div style="height:16px"></div></div>`;
+}
+const botbar = (cls, label, counter = true) => `<div class="botbar" style="--c:${cls.c}"><div class="btn dis" style="flex:1;height:52px;font-size:17px">${label}</div>${counter ? '<span class="cnt" style="--c:' + cls.c + '">3/5</span>' : ''}</div>`;
+function phone(W, H, top, content, bottom, anchor, bh = 76) {
+  return `<div class="phone gm" style="width:${W + 12}px;height:${H + 12}px"><div style="position:relative;width:${W}px;height:${H}px">${top}<div class="vp" style="height:${H - (top ? (top.includes('steps') ? 104 : 56) : 0) - (bottom ? bh : 0)}px"><div class="cont" data-anchor="${anchor || ''}">${content}</div></div>${bottom}</div></div>`;
+}
+const stackA = `<div style="display:grid;gap:16px;padding-bottom:20px">${band()}${nPortrait(PAL, 400)}${nStats(PAL)}${nPass(PAL)}${nSig(PAL)}${nDeck(PAL, 400)}</div>`;
+document.getElementById('m-p1-a').innerHTML =
+  fig('1', 'le haut', phone(400, 860, nbar(), stackA, botbar(PAL, "ENTRER DANS L'UMBRA"), '')) +
+  fig('2', 'les passifs et les signatures', phone(400, 860, nbar(), stackA, botbar(PAL, "ENTRER DANS L'UMBRA"), 'pass')) +
+  fig('3', 'le deck', phone(400, 860, nbar(), stackA, botbar(PAL, "ENTRER DANS L'UMBRA"), 'deck'));
+const steps = n => `${nbar()}<div class="steps">${['Héros', 'Passif', 'Deck'].map((t, i) => `<span class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}" style="--c:${PAL.c}"><span class="k">${i + 1}</span>${t}</span>`).join('<span style="color:#ffffff40">·</span>')}</div>`;
+document.getElementById('m-p1-b').innerHTML =
+  fig('Étape 1', 'Héros', phone(400, 860, steps(1), `<div style="display:grid;gap:16px;padding-bottom:20px">${band()}${nPortrait(PAL, 400)}${nStats(PAL)}${nSig(PAL)}</div>`, botbar(PAL, 'SUIVANT', false), '')) +
+  fig('Étape 2', 'Passif', phone(400, 860, steps(2), `<div style="display:grid;gap:16px;padding:14px 0 20px">${nPass(PAL)}</div>`, botbar(PAL, 'SUIVANT', false), '')) +
+  fig('Étape 3', 'Deck', phone(400, 860, steps(3), `<div style="padding-top:14px">${nDeck(PAL, 400)}</div>`, botbar(PAL, "ENTRER DANS L'UMBRA"), ''));
+document.getElementById('m-p1-c').innerHTML =
+  fig('En largeur', '860 × 400', `<div class="phone gm" style="width:872px;height:412px"><div style="position:relative;width:860px;height:400px">${nbar()}${band(40)}
+    <div style="position:absolute;left:0;top:${56 + 64}px;right:0;bottom:0;display:grid;grid-template-columns:470px 1fr;gap:0">
+      <div style="overflow:hidden;position:relative"><div style="display:grid;gap:14px;padding-top:4px">${nPortrait(PAL, 470)}${nStats(PAL)}${nPass(PAL)}</div></div>
+      <div style="overflow:hidden;position:relative;border-left:1.5px solid color-mix(in srgb,${PAL.c} 45%,transparent);background:#10121acc">
+        <div style="padding-top:10px">${nDeck(PAL, 390, true)}</div>
+        <div class="botbar" style="--c:${PAL.c};height:64px;border-top:1px solid #ffffff20"><div class="btn dis" style="flex:1;height:46px;font-size:15px">ENTRER DANS L'UMBRA</div><span class="cnt">3/5</span></div></div>
+    </div></div></div>`);
+
+/* ---------- P2 ---------- */
+function deckState(cls, p, lot, neu, title, note) {
+  const n = lot.length + neu.length;
+  return `<div>${cap(title, note)}<div class="gm" style="--c:${cls.c};width:580px;padding:16px;background:#10121a;border:1.5px solid color-mix(in srgb,${cls.c} 45%,transparent);border-radius:16px;display:grid;gap:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="sect" style="color:#fff">Votre deck de départ</div><span class="cnt">${n}/5</span></div>
+    ${slots(cls, p, lot, neu, 100, 12)}
+    <div class="hint" style="font-style:normal">${cls.n} · <span style="color:${cls.c}">${PS[p].n}</span> coché</div></div></div>`;
+}
+const FULL_LOT = ['Fortification', 'Éclat de bouclier'], NEU3 = ['Défense', 'Frappe', 'Mur de Fer'];
+document.getElementById('m-p2-start').innerHTML = deckState(PAL, 'regen_armor', FULL_LOT, NEU3, 'Le Paladin, deck complet', '2 cartes du lot, 3 neutres');
+const BER = HERO.berserker;
+document.getElementById('m-p2-a').innerHTML = deckState(BER, 'rage', [], NEU3, '→ Le Berserker', 'Rage cochée, le lot part, les neutres restent') + deckState(PAL, 'regen_armor', [], NEU3, '→ retour au Paladin', 'son premier passif, sans ses anciennes cartes de lot');
+document.getElementById('m-p2-b').innerHTML = deckState(BER, 'rage', [], [], '→ Le Berserker', 'tout part') + deckState(PAL, 'regen_armor', [], [], '→ retour au Paladin', 'vide');
+document.getElementById('m-p2-c').innerHTML = deckState(BER, 'rage', [], [], '→ Le Berserker', 'jamais visité : vide') + deckState(PAL, 'regen_armor', FULL_LOT, NEU3, '→ retour au Paladin', 'le deck retrouvé');
+
+/* ---------- P3 ---------- */
+const fiche536 = inner => `<div class="gm bgfiche" style="width:560px;padding:0 12px 12px;border-radius:12px">${inner}</div>`;
+document.getElementById('m-p3-pal').innerHTML = fig('a = b', 'le Paladin, les icônes de la maquette', fiche536(prow(PAL)));
+document.getElementById('m-p3-ber').innerHTML = fig('a', 'le Berserker', fiche536(prow(BER))) + fig('b', 'secondes propositions', fiche536(prow(BER, { mode: 'b' })));
+const MAG = HERO.mage;
+document.getElementById('m-p3-mag').innerHTML = fig('a', 'le Mage', fiche536(prow(MAG))) + fig('b', 'secondes propositions', fiche536(prow(MAG, { mode: 'b' })));
+const icell = (name, t) => `<span class="iconcell"><span class="sw gm"><span class="trig">${ms(name)}${t}</span></span><code class="tag">${name}</code></span>`;
+document.getElementById('m-p3-trig').innerHTML = `<thead><tr><th>Déclencheur</th><th>Porté par</th><th>a</th><th>b</th><th>c</th></tr></thead><tbody>${TR.map(r =>
+  `<tr><td><code>${r[0]}</code></td><td class="mut">${r[8] || 'aucun passif'}</td><td>${icell(r[5], '')}</td><td>${r[6] && !r[7] ? icell(r[6], '') : '<span class="mut">= a</span>'}</td><td>${r[7] ? icell(r[6], '') : '<span class="mut">= a</span>'}</td></tr>`).join('')}</tbody>`;
+
+/* ---------- P4 ---------- */
+function p4table(opt) {
+  return `<thead><tr><th>Déclencheur</th><th>Porté par</th><th>Français</th><th>English</th></tr></thead><tbody>${TR.map(r => {
+    const none = !r[8];
+    let fr = opt === 'b' ? r[3] : r[1], en = opt === 'b' ? r[4] : r[2];
+    if (opt === 'c' && none) { fr = '<span class="mut">— le libellé générique</span>'; en = '<span class="mut">— generic label</span>'; }
+    return `<tr><td><code>${r[0]}</code></td><td class="mut">${r[8] || 'aucun passif'}</td><td>${fr}</td><td>${en}</td></tr>`; }).join('')}</tbody>`;
+}
+const pastBox = (t, lab, who) => `<div>${cap(who)}<div class="gm bgfiche" style="width:194px;padding:12px;border-radius:12px;display:flex;justify-content:center">${trig(t, 'a', lab)}</div></div>`;
+['a', 'b', 'c'].forEach(o => {
+  document.getElementById('m-p4-t' + o).innerHTML = p4table(o);
+  document.getElementById('m-p4-p' + o).innerHTML = pastBox('startOfTurn', o === 'b' ? 'b' : 'a', 'Rage') + pastBox('onDamageTaken', o === 'b' ? 'b' : 'a', 'Ferveur') + pastBox('onDamagingCardPlayed', o === 'b' ? 'b' : 'a', 'Marque du Mage, le plus long');
+});
+
+/* ---------- P5 ---------- */
+const RES = [['1080p', 1], ['1440p maximisée', 1313 / 1024], ['1080p maximisé à 125 %', (737 / 1024) * 1.25], ['fenêtre restaurée', K61]];
+function portrait(cls, k, s, net, label, fy = 603) {
+  const Y0 = 80, Y1 = 820, X1 = 380;
+  let left = 175 * k - cls.fx * s, top = (fy - Y0) * k - 334 * s;
+  if (net) { left = Math.round(left); top = Math.round(top); }
+  const w = cls.w * s, h = 346 * s;
+  return `<div>${cap(label[0], label[1])}<div class="sc gm" style="width:${(X1 * k).toFixed(1)}px;height:${((Y1 - Y0) * k).toFixed(1)}px">
+    <div class="in" style="width:910px;height:988px;transform:scale(${k}) translate(0,${-Y0}px)">${sheet(cls, { x: 0, y: 0, noSprite: true })}</div>
+    <img class="spr ${net ? 'net' : 'smooth'}" src="sprite_${cls.id}.png" alt="" style="left:${left}px;top:${top}px;width:${w}px;height:${h}px;z-index:2">
+    <div class="abs" style="left:${(350 * k).toFixed(1)}px;top:0;bottom:0;border-left:1px dashed #ffd54f99;z-index:3"></div></div></div>`;
+}
+const fmt = v => (Number.isInteger(Math.round(v * 100) / 100) ? String(Math.round(v)) : v.toFixed(2)).replace('.', ',');
+const P5 = {
+  a: k => [1, true], b: k => [1.4 * k, false], c: k => [1.4 * k, true],
+  d: k => { const n = Math.round(k); return (n >= 1 && Math.abs(k - n) <= 0.1 * n) ? [n, true] : [k, false]; }
+};
+for (const o of ['a', 'b', 'c', 'd']) {
+  document.getElementById('m-p5-' + o).innerHTML = RES.map(([name, k]) => { const [s, net] = P5[o](k);
+    return portrait(PAL, k, s, net, [name, `×${fmt(s)} ${net ? 'net' : 'lissé'} · ${Math.round(238 * s)} × ${Math.round(346 * s)} px`]); }).join('');
+}
+
+document.getElementById('m-p5-feet').innerHTML = portrait(PAL, 1, 1, true, ['ombre', 'les pieds en y 603, sur le centre de l\'ombre']) +
+  portrait(PAL, 1, 1, true, ['maquette', 'les pieds à ≈ 563, 40 px plus haut'], 563);
+
+/* ---------- P7 ---------- */
+const slotRow = (p7, k = 1) => `<div class="gm" style="--c:${PAL.c};background:#10121a;padding:${16 * k}px;border-radius:${16 * k}px">${k === 1 ? slots(PAL, 'regen_armor', [], ['Frappe'], 100, 12, p7) : scaled(slots(PAL, 'regen_armor', [], ['Frappe'], 100, 12, p7), 548, 157, k)}</div>`;
+document.getElementById('m-p7').innerHTML = fig('a', 'le nom du passif coché', slotRow('a')) + fig('b', '« passif »', slotRow('b')) + fig('c', 'aucun texte', slotRow('c'));
+document.getElementById('m-p7-small').innerHTML = fig('a', 'k ≈ 0,61', slotRow('a', K61)) + fig('b', 'k ≈ 0,61', slotRow('b', K61)) + fig('c', 'k ≈ 0,61', slotRow('c', K61));
+
+/* ---------- P8 ---------- */
+const one = (p, cls, on, o) => `<div class="gm bgfiche" style="width:195px;padding:12px;padding-top:24px;border-radius:12px">${pcard(p, cls, on, o)}</div>`;
+document.getElementById('m-p8').innerHTML = fig('a', 'la phrase', one('rage', BER, true, { p8: 'a' })) + fig('b', 'la valeur et l\'unité', one('rage', BER, true, { p8: 'b' })) +
+  fig('c', 'les deux', one('rage', BER, true, { p8: 'c' })) + fig('Le Paladin', 'Maîtrise 1, pour comparaison', one('regen_armor', PAL, true, {}));
+document.getElementById('m-p8-worst').innerHTML = fig('a', 'Canalisation', one('channeling', MAG, true, { p8: 'a' })) + fig('b', 'Canalisation', one('channeling', MAG, true, { p8: 'b' })) + fig('c', 'Canalisation', one('channeling', MAG, true, { p8: 'c' }));
+
+/* ---------- P9 ---------- */
+const p9 = noRules => `<div class="gm">${crop(`<div style="position:relative;width:910px;height:988px">${sheet(BER, { x: 0, y: 0, noRules })}</div>`, 910, 988, 0, 200, 350, 640, 1)}</div>`;
+document.getElementById('m-p9').innerHTML = fig('a', 'la reprendre', p9(false)) + fig('b', 'la phrase seule', p9(true));
+
+/* ---------- P10 ---------- */
+const sigBox = (cls, mode) => `<div>${cap(cls.n)}<div class="gm bgfiche" style="--c:${cls.c};width:560px;padding:12px;border-radius:12px"><div class="slab" style="margin-bottom:8px">Signatures</div>${sigTable(cls, mode)}</div></div>`;
+document.getElementById('m-p10-a').innerHTML = sigBox(BER, 'a') + sigBox(PAL, 'a');
+document.getElementById('m-p10-b').innerHTML = sigBox(BER, 'b') + sigBox(PAL, 'b');
+
+/* le défilement des écrans de téléphone : chaque écran se cale sur son ancre */
+document.querySelectorAll('.cont[data-anchor]').forEach(c => { const a = c.dataset.anchor; if (!a) return; const el = c.querySelector(`[data-a="${a}"]`); if (el) c.style.transform = `translateY(${-(el.offsetTop - 12)}px)`; });
+</script>

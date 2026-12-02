@@ -141,18 +141,18 @@ class CombatController extends Notifier<CombatState> {
         ),
     ];
 
-    final List<EnemyInstance> activeEnemies = [];
-    final List<EnemyInstance> pendingEnemies = [];
-
-    for (int i = 0; i < allEnemyInstances.length; i++) {
-      var enemy = allEnemyInstances[i];
-      if (i < 5) {
-        enemy = rollIntent(enemy);
-        activeEnemies.add(enemy);
-      } else {
-        pendingEnemies.add(enemy);
-      }
-    }
+    // Le plateau se remplit dans l'ordre du tirage tant que `fitsOnBoard` le
+    // permet ; le premier qui ne tient pas et ceux qui le suivent attendent
+    // (spec P-05 vague 4, A5).
+    final entering = EncounterSystem.boardEntrants(
+      const [],
+      [for (final enemy in allEnemyInstances) enemy.data],
+    );
+    final List<EnemyInstance> activeEnemies = [
+      for (final enemy in allEnemyInstances.take(entering)) rollIntent(enemy),
+    ];
+    final List<EnemyInstance> pendingEnemies =
+        allEnemyInstances.skip(entering).toList();
 
     state = CombatState(
       enemies: activeEnemies,
@@ -230,6 +230,7 @@ class CombatController extends Notifier<CombatState> {
     final deckController = ref.read(deckProvider.notifier);
 
     // 1. Résolution des effets
+    final dodged = <String>{};
     final success = EffectResolver.resolveCard(
       card,
       runController,
@@ -237,6 +238,7 @@ class CombatController extends Notifier<CombatState> {
       this,
       state.selectedEnemyId,
       ref.read(effectRegistryProvider),
+      dodgedEnemyIds: dodged,
     );
     if (!success) return;
 
@@ -252,6 +254,7 @@ class CombatController extends Notifier<CombatState> {
       enemyId: card.data.target == CardTarget.singleEnemy
           ? state.selectedEnemyId
           : null,
+      dodgedEnemyIds: dodged,
     );
   }
 
@@ -285,6 +288,7 @@ class CombatController extends Notifier<CombatState> {
     // résolution, qui paie le mana. Le contrôle de l'étape 2 porte sur le
     // même état : elle réussit.
     if (isSingleTarget) selectEnemy(enemyId);
+    final dodged = <String>{};
     EffectResolver.resolveCard(
       card,
       runController,
@@ -292,6 +296,7 @@ class CombatController extends Notifier<CombatState> {
       this,
       enemyId,
       ref.read(effectRegistryProvider),
+      dodgedEnemyIds: dodged,
     );
 
     // 4. La recharge : le tour à partir duquel elle se rejoue.
@@ -303,7 +308,11 @@ class CombatController extends Notifier<CombatState> {
     );
 
     // 5. Aucune pile. 6. La suite commune.
-    _afterCardPlayed(card, enemyId: isSingleTarget ? enemyId : null);
+    _afterCardPlayed(
+      card,
+      enemyId: isSingleTarget ? enemyId : null,
+      dodgedEnemyIds: dodged,
+    );
     return true;
   }
 
@@ -313,7 +322,11 @@ class CombatController extends Notifier<CombatState> {
   /// événements, puis le nettoyage des morts. Un seul chemin : tout ce
   /// qui écoute une carte jouée voit une signature jouée (spec P-43 E4,
   /// §4.4 ; Q-P1).
-  void _afterCardPlayed(CardInstance card, {required String? enemyId}) {
+  void _afterCardPlayed(
+    CardInstance card, {
+    required String? enemyId,
+    required Set<String> dodgedEnemyIds,
+  }) {
     final runController = ref.read(runProvider.notifier);
 
     // Une signature compte, résolue comme une carte (A12) ; le compte se
@@ -322,7 +335,12 @@ class CombatController extends Notifier<CombatState> {
 
     TraitSystem.dispatch(
       runController,
-      PassiveEvent(RelicTrigger.onCardPlayed, card: card, enemyId: enemyId),
+      PassiveEvent(
+        RelicTrigger.onCardPlayed,
+        card: card,
+        enemyId: enemyId,
+        dodgedEnemyIds: dodgedEnemyIds,
+      ),
     );
     final typedTrigger = switch (card.data.type) {
       CardType.attack => RelicTrigger.onAttackPlayed,
@@ -334,7 +352,12 @@ class CombatController extends Notifier<CombatState> {
     if (typedTrigger != null) {
       TraitSystem.dispatch(
         runController,
-        PassiveEvent(typedTrigger, card: card, enemyId: enemyId),
+        PassiveEvent(
+          typedTrigger,
+          card: card,
+          enemyId: enemyId,
+          dodgedEnemyIds: dodgedEnemyIds,
+        ),
       );
     }
     if (card.effective.dealsDamage) {
@@ -344,6 +367,7 @@ class CombatController extends Notifier<CombatState> {
           RelicTrigger.onDamagingCardPlayed,
           card: card,
           enemyId: enemyId,
+          dodgedEnemyIds: dodgedEnemyIds,
         ),
       );
     }
@@ -418,14 +442,16 @@ class CombatController extends Notifier<CombatState> {
     }
 
     if (killedCount > 0) {
+      // La file avance tant que sa tête tient sur le plateau restant (A5).
       final List<EnemyInstance> nextPending = List.from(state.pendingEnemies);
-      for (int i = 0; i < killedCount; i++) {
-        if (remainingEnemies.length < 5 && nextPending.isNotEmpty) {
-          var incoming = nextPending.removeAt(0);
-          incoming = rollIntent(incoming);
-          remainingEnemies.add(incoming);
-        }
+      final entering = EncounterSystem.boardEntrants(
+        [for (final enemy in remainingEnemies) enemy.data],
+        [for (final enemy in nextPending) enemy.data],
+      );
+      for (final incoming in nextPending.sublist(0, entering)) {
+        remainingEnemies.add(rollIntent(incoming));
       }
+      nextPending.removeRange(0, entering);
 
       String? nextSelected = state.selectedEnemyId;
       if (nextSelected != null &&

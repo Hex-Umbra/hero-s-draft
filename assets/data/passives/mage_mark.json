@@ -11,10 +11,13 @@
   "value": 2,
   "duration": 2,
   "displayOrder": 2,
+  "icon": "my_location_rounded",
   "mastery": {
     "field": "duration",
     "perPoint": 1,
     "description_en": "+{amount} turn of Vulnerable",
-    "description_fr": "+{amount} tour de Vulnérable"
+    "description_fr": "+{amount} tour de Vulnérable",
+    "unit_en": "turns of Vulnerable",
+    "unit_fr": "tours de Vulnérable"
   }
 }

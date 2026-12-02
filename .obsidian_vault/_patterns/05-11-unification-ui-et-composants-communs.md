@@ -20,6 +20,7 @@ Pour éradiquer la duplication massive de code UI et uniformiser l'expérience v
 4. **`CardDraftLayout` (`lib/ui/widgets/draft/card_draft_layout.dart`)** :
    - Structure de mise en page commune pour les phases de draft de cartes.
    - Gère le titre principal, les compteurs de sélection (ex: "Sélectionné : X / Y"), les boutons de validation désactivables et une grille adaptative pour les cartes.
+   - **Depuis la vague 4 bis du bestiaire** (sur la branche `feat/v0.6.4-bestiaire-tier-1`, [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)), il ne sert plus qu'à l'écran de choix des cartes du boss (`BossCardDraftScreen`) : le draft du deck de départ est parti avec `StarterDeckDraftScreen`, et avec lui le bouton retour (`onBack`), le `Stack` et la marge qui le contournaient. L'en-tête du boss reste le même.
 
 5. **Découpage de la Forge (`lib/ui/widgets/forge/`)** :
    - La boîte de dialogue de forge monolithique a été scindée en sous-composants unitaires pour respecter SRP :

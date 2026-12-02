@@ -76,7 +76,16 @@ une section **« Charges »** : pour le héros et pour chaque ennemi, un bouton 
 un point **par la règle du jeu**, `ChargeRules.pose` — plafond, refus sur un porteur rompu,
 rupture —, sans bonus de Puissance ; `DebugActions.clearCharges` vide statuts et pistes ; tous deux
 gardés par `_allowed`. Sans elle, rien de ce qui touche le héros porteur ne se vérifierait à la
-main : aucun ennemi ne pose de charge.
+main : aucun ennemi ne posait de charge avant la vague 4 du bestiaire.
+« Faire apparaître » (`DebugActions.spawnEnemy`, vague 2 du bestiaire) fait entrer un ennemi au choix,
+jusqu'à `maxEnemiesOnBoard` — **depuis la vague 4** (sur la branche `feat/v0.6.4-bestiaire-tier-1`,
+[ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), lu sur `EncounterSystem.boardEnemies`, six,
+qui compte les ennemis et dépasse exprès les cinq places d'un combat pour montrer l'arc plein. Pour
+chaque ennemi qui porte un trait, « Trait à 0 % · normal · 100 % » : `DebugActions.setTraitChance`
+remplace la donnée de l'instance par une copie aux chances forcées (`EnemyData.withTraits`,
+`EnemyTrait.withChance`), `null` rend la donnée du registre chargé ; à 0 %, le trait reste et son
+icône lit « 0 % », la borne de 1 à 100 ne se vérifiant qu'au chargement. Il écrit par
+`CombatController.updateEnemy`, comme les autres actions.
 
 ### 18.3 bis. L'identité de la run dans l'onglet Héros
 

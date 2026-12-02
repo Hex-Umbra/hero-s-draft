@@ -385,8 +385,8 @@ class RunController extends Notifier<RunState> {
           initialBonusShopCards: 0,
         );
 
-    // La run nait ici, deux écrans après le bouton qui a déclaré son mode :
-    // c'est le moment où l'intention posée à l'accueil devient effective.
+    // La run naît ici, à l'entrée dans l'Umbra, un écran après le bouton qui
+    // a déclaré son mode : c'est le moment où l'intention posée à l'accueil devient effective.
     // `kDebugMode` étant une constante de compilation, cette ligne disparaît
     // du build release, où toute run est donc normale.
     if (kDebugMode) {

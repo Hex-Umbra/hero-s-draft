@@ -114,6 +114,23 @@ void main() {
     expect(few.hidden, isEmpty);
   });
 
+  test('statusIcons : les traits d abord, toujours montres, jamais sous +N', () {
+    final t1 = entry('t1');
+    final b1 = entry('b1');
+    final d1 = entry('d1');
+    final d2 = entry('d2');
+    final d3 = entry('d3');
+
+    final one = statusIcons(readout([b1], [d1, d2, d3]), traits: [t1]);
+    expect(one.shown, [t1, d1, d2]);
+    expect(one.hidden, [d3, b1]);
+
+    final four = [for (var i = 0; i < 4; i++) entry('t$i')];
+    final many = statusIcons(readout([b1], [d1]), traits: four);
+    expect(many.shown, four);
+    expect(many.hidden, [d1, b1]);
+  });
+
   test('statusIcons garde les entrees : 2/3 et Gele relus de StatusReadout',
       () {
     final fr = lookupAppLocalizations(const Locale('fr'));

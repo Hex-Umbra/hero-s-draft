@@ -2,6 +2,7 @@ import 'dart:math' show max, min;
 
 import 'package:meta/meta.dart';
 import 'charge_track.dart';
+import 'enemy_trait.dart';
 import 'might_target.dart';
 import 'status_effect.dart';
 
@@ -30,6 +31,11 @@ class EntityStats {
   /// Ne sert qu'à l'affichage : il grossit le temps d'un combat, et
   /// [clearCombatEffects] le vide. Hors sauvegarde : ni `toJson` ni `fromJson`.
   final List<ChargeHit> chargeHits;
+
+  /// Un [TraitKind] par trait qui a joué sur ce porteur, dans l'ordre : ce que
+  /// le rendu lit pour montrer l'esquive et la riposte. [clearCombatEffects]
+  /// le vide. Hors sauvegarde : ni `toJson` ni `fromJson`.
+  final List<TraitKind> traitLog;
   final bool lastActionWasCrit;
 
   EntityStats({
@@ -49,10 +55,12 @@ class EntityStats {
     List<StatusEffect> statuses = const [],
     Map<String, ChargeTrack> charges = const {},
     List<ChargeHit> chargeHits = const [],
+    List<TraitKind> traitLog = const [],
     this.lastActionWasCrit = false,
   })  : statuses = List.unmodifiable(statuses),
         charges = Map.unmodifiable(charges),
-        chargeHits = List.unmodifiable(chargeHits);
+        chargeHits = List.unmodifiable(chargeHits),
+        traitLog = List.unmodifiable(traitLog);
 
   EntityStats copyWith({
     int? maxPv,
@@ -71,6 +79,7 @@ class EntityStats {
     List<StatusEffect>? statuses,
     Map<String, ChargeTrack>? charges,
     List<ChargeHit>? chargeHits,
+    List<TraitKind>? traitLog,
     bool? lastActionWasCrit,
   }) {
     return EntityStats(
@@ -90,6 +99,7 @@ class EntityStats {
       statuses: statuses ?? this.statuses,
       charges: charges ?? this.charges,
       chargeHits: chargeHits ?? this.chargeHits,
+      traitLog: traitLog ?? this.traitLog,
       lastActionWasCrit: lastActionWasCrit ?? this.lastActionWasCrit,
     );
   }
@@ -173,10 +183,14 @@ class EntityStats {
     return copyWith(statuses: newStatuses);
   }
 
-  /// Vide ce que le combat a posé : les statuts, les pistes des charges et le
-  /// journal des coups.
-  EntityStats clearCombatEffects() =>
-      copyWith(statuses: const [], charges: const {}, chargeHits: const []);
+  /// Vide ce que le combat a posé : les statuts, les pistes des charges et les
+  /// journaux des coups et des traits.
+  EntityStats clearCombatEffects() => copyWith(
+        statuses: const [],
+        charges: const {},
+        chargeHits: const [],
+        traitLog: const [],
+      );
 
   int get effectiveMastery {
     int bonus = 0;

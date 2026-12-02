@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../game/systems/intent_texts.dart';
+import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
 import '../../../models/enemy_instance.dart';
@@ -86,6 +87,8 @@ class IntentTooltip extends StatelessWidget {
                     intent: intent,
                     enemyName: enemy.data.getName(locale),
                     skippedState: skippedState,
+                    statusName: (id) =>
+                        statusOrChargeName(id, charges, l10n, locale),
                   ),
                   style: skipped
                       ? const TextStyle(

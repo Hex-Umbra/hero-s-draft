@@ -1,8 +1,8 @@
 ### 5.4. Constantes de Z-Indexing (`GameConstants`)
 
 **Vérifié le 2026-11-30** sur la branche `feat/v0.6.3-langage-des-intentions`
-(`lib/game/game_constants.dart`), où la mise en scène est livrée, en attente du test, de la PR, de
-la fusion et du tag du propriétaire ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)).
+(`lib/game/game_constants.dart`), où la mise en scène était livrée, fusionnée depuis dans `main` le
+2026-11-30 par la PR #64 ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)).
 Il n'existe ni `priorityHero` ni `priorityEnemy` : le héros est à 0 (`CombatEntity.restPriority`), un
 ennemi à `priorityEnemyDepthBase` + son rang de profondeur (`EnemyCard.restPriority`).
 

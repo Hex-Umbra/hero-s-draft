@@ -18,9 +18,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shop => 'Boutique';
 
   @override
-  String get selectClass => 'Choisissez votre Classe';
-
-  @override
   String get youAreDead => 'VOUS ÊTES MORT';
 
   @override
@@ -99,9 +96,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chooseUpgrade => 'Choisissez une amélioration pour votre héros';
 
   @override
-  String get select => 'Sélectionner';
-
-  @override
   String get nextAction => 'Prochaine action';
 
   @override
@@ -145,6 +139,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get passivesLabel => 'Passifs';
+
+  @override
+  String get passiveTriggerStartOfTurn => 'Début du tour';
+
+  @override
+  String get passiveTriggerEndOfTurn => 'Fin du tour';
+
+  @override
+  String get passiveTriggerDamageTaken => 'Quand votre Armure encaisse';
+
+  @override
+  String get passiveTriggerAttackPlayed => 'Quand vous jouez une Attaque';
+
+  @override
+  String get passiveTriggerSkillPlayed => 'Quand vous jouez une Compétence';
+
+  @override
+  String get passiveTriggerDamagingCardPlayed =>
+      'Quand vous jouez une carte de dégâts';
+
+  @override
+  String get passiveTriggerEnemyKilled => 'Quand un ennemi est abattu';
+
+  @override
+  String get passiveTriggerCardPlayed => 'Quand vous jouez une carte';
+
+  @override
+  String get passiveTriggerPowerPlayed => 'Quand vous jouez un Pouvoir';
+
+  @override
+  String get passiveTriggerStartOfCombat => 'Début du combat';
+
+  @override
+  String get passiveTriggerStartOfRun => 'Début de la partie';
+
+  @override
+  String passiveMasteryAt(int mastery) {
+    return 'Maîtrise $mastery :';
+  }
 
   @override
   String get relicInventory => 'Inventaire des Reliques';
@@ -768,18 +801,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez une carte à retirer définitivement de votre deck.';
 
   @override
-  String get draftDeckTitle => 'CONSTITUTION DU DECK';
-
-  @override
-  String get draftDeckSubtitle =>
-      'Choisissez 2 cartes de votre passif et 3 cartes neutres pour constituer votre deck de départ.';
-
-  @override
-  String draftDeckSelectedCount(int count) {
-    return 'Cartes sélectionnées : $count / 5';
-  }
-
-  @override
   String draftDeckLotSection(String passive) {
     return 'Cartes de $passive';
   }
@@ -804,6 +825,69 @@ class AppLocalizationsFr extends AppLocalizations {
   String draftDeckSnackbarMaxNeutral(int quota) {
     return 'Vous avez déjà choisi vos $quota cartes neutres.';
   }
+
+  @override
+  String heroSelectPickHint(String word) {
+    String _temp0 = intl.Intl.selectLogic(word, {
+      'one': 'Choisissez-en une.',
+      'two': 'Choisissez-en deux.',
+      'three': 'Choisissez-en trois.',
+      'four': 'Choisissez-en quatre.',
+      'five': 'Choisissez-en cinq.',
+      'other': 'Choisissez vos cartes.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get heroSelectPassivesLabel => 'Passifs — cochez-en un';
+
+  @override
+  String heroSelectLotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cartes',
+      one: '$count carte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heroSelectTitle => 'Choisissez votre héros';
+
+  @override
+  String get heroSelectDeckTitle => 'Votre deck de départ';
+
+  @override
+  String get heroSelectSlotNeutral => 'neutre';
+
+  @override
+  String get heroSelectSignatureHeader => 'Signature';
+
+  @override
+  String get heroSelectCostHeader => 'Coût';
+
+  @override
+  String get heroSelectCooldownHeader => 'Recharge';
+
+  @override
+  String get heroSelectEffectHeader => 'Effet';
+
+  @override
+  String get heroStatMaxHp => 'PV max';
+
+  @override
+  String get heroStatMana => 'Mana';
+
+  @override
+  String get heroStatMastery => 'Maîtrise';
+
+  @override
+  String get heroStatCrit => 'Critique';
+
+  @override
+  String get heroStatLuck => 'Chance';
 
   @override
   String mergeLabel(int count) {
@@ -894,6 +978,55 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String intentWaitingExplanation(String enemy) {
     return 'L\'intention de $enemy n\'est pas encore connue.';
+  }
+
+  @override
+  String intentPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String intentAttackAfflictExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'À son tour, $enemy attaquera le héros pour $value dégâts et lui posera $amount $status.',
+      one:
+          'À son tour, $enemy attaquera le héros pour 1 dégât et lui posera $amount $status.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intentAttackDrainExplanation(String enemy, int value, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'À son tour, $enemy attaquera le héros pour $value dégâts et se soignera de $percent % des PV qu\'il lui fera perdre.',
+      one:
+          'À son tour, $enemy attaquera le héros pour 1 dégât et se soignera de $percent % des PV qu\'il lui fera perdre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intentAttackStealExplanation(String enemy, int value, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'À son tour, $enemy attaquera le héros pour $value dégâts et lui volera $gold or.',
+      one:
+          'À son tour, $enemy attaquera le héros pour 1 dégât et lui volera $gold or.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1284,6 +1417,48 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String traitDodgeTitle(int percent) {
+    return 'Esquive $percent %';
+  }
+
+  @override
+  String traitDodgeHint(int percent) {
+    return 'Esquive $percent % des coups du héros : un coup esquivé n\'inflige rien, et ne pose rien de ce que la carte pose ensuite sur lui.';
+  }
+
+  @override
+  String traitRiposteTitle(int percent) {
+    return 'Riposte $percent %';
+  }
+
+  @override
+  String traitRiposteHint(int percent, int amount, String status) {
+    return 'Quand le héros le frappe : $percent % de chances de lui poser $amount $status.';
+  }
+
+  @override
+  String lootTitle(int gold) {
+    return 'Butin : $gold or';
+  }
+
+  @override
+  String get lootHint => 'L\'or volé est perdu.';
+
+  @override
+  String get sheetSectionTraits => 'TRAITS';
+
+  @override
+  String get floatDodge => 'Esquive !';
+
+  @override
+  String get floatRiposte => 'Riposte !';
+
+  @override
+  String floatGoldLost(int gold) {
+    return '−$gold or';
+  }
+
+  @override
   String get intentNameDevastatingAttack => 'Attaque Dévastatrice';
 
   @override
@@ -1320,6 +1495,42 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetIntentBuff(int value) {
     return 'Gagnera $value de Puissance.';
+  }
+
+  @override
+  String sheetIntentAttackAfflict(int value, int amount, String status) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'Attaquera le héros pour $value dégâts et lui posera $amount $status.',
+      one: 'Attaquera le héros pour 1 dégât et lui posera $amount $status.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sheetIntentAttackDrain(int value, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'Attaquera le héros pour $value dégâts et se soignera de $percent % des PV qu\'il lui fera perdre.',
+      one:
+          'Attaquera le héros pour 1 dégât et se soignera de $percent % des PV qu\'il lui fera perdre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sheetIntentAttackSteal(int value, int gold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: 'Attaquera le héros pour $value dégâts et lui volera $gold or.',
+      one: 'Attaquera le héros pour 1 dégât et lui volera $gold or.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -45,9 +45,9 @@ dans la donnée (`assets/data/audio.json`) et la chaîne de repli est décrite e
 
 | Moment (`GameMoment`) | Déclencheur |
 |:---|:---|
-| `uiTap` | `GameButton` — `lib/ui/widgets/game_button.dart:44`. **Point unique** : tout menu passe par ce bouton, donc aucun écran n'a de câblage propre |
+| `uiTap` | `GameButton` — `lib/ui/widgets/game_button.dart:45`. Tout menu passe par ce bouton, donc aucun écran n'a de câblage propre — **sauf « Entrer dans l'Umbra »** de la sélection du héros, dont le bouton n'est pas un `GameButton` : `enterUmbra` le joue (`lib/ui/widgets/hero_selection/hero_deck_column.dart:38`, vague 4 bis du bestiaire) |
 | `mapNodeSelect` | `MapScreen._onNodeTap()` — `lib/ui/screens/map_screen.dart:394`. Émis **après** la garde `pendingDrafts` : un clic refusé ne sonne pas comme un départ |
-| `draftCardPick` | `StarterDeckDraftScreen._toggleCardSelection()` — `lib/ui/screens/starter_deck_draft_screen.dart:67`. Sonne aussi à la désélection |
+| `draftCardPick` | `tapDeckCard()`, la colonne du deck de la sélection du héros — `lib/ui/widgets/hero_selection/hero_deck_column.dart:21` (vague 4 bis du bestiaire, [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md) ; `StarterDeckDraftScreen._toggleCardSelection()` avant). Sonne à la prise, au rendu et au refus ; aussi au choix d'une évolution de signature — `lib/ui/screens/signature_evolution_screen.dart:60` |
 | `carouselTick` | Un cran par relique qui défile — `lib/ui/screens/game_screen.dart:164` |
 | `carouselLand` | Le carrousel s'immobilise — `game_screen.dart:166` |
 | `reelTick` | Une carte défile dans un rouleau de draft — `lib/ui/screens/draft_screen.dart:54` |

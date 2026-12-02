@@ -10,10 +10,13 @@
   "effectType": "gain_armor",
   "value": 2,
   "displayOrder": 1,
+  "icon": "autorenew_rounded",
   "mastery": {
     "field": "value",
     "perPoint": 1,
     "description_en": "+{amount} Block at end of turn",
-    "description_fr": "+{amount} Armure en fin de tour"
+    "description_fr": "+{amount} Armure en fin de tour",
+    "unit_en": "Block",
+    "unit_fr": "Armure"
   }
 }

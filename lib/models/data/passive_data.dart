@@ -37,12 +37,20 @@ class PassiveMastery {
   final String descriptionEn;
   final String descriptionFr;
 
+  /// Ce que mesure le paramètre visé, en un mot ou deux (« Armure », « PV /
+  /// tranche ») : l'écran de sélection du héros l'écrit après la valeur de
+  /// base et la valeur maîtrisée (spec §7.2).
+  final String unitEn;
+  final String unitFr;
+
   const PassiveMastery({
     required this.field,
     required this.perPoint,
     this.floor,
     this.descriptionEn = '',
     this.descriptionFr = '',
+    this.unitEn = '',
+    this.unitFr = '',
   });
 
   factory PassiveMastery.fromJson(Map<String, dynamic> json) {
@@ -66,6 +74,13 @@ class PassiveMastery {
         throw FormatException('mastery.$key doit contenir {amount}');
       }
     }
+    final unitEn = json['unit_en'];
+    final unitFr = json['unit_fr'];
+    for (final (key, text) in [('unit_en', unitEn), ('unit_fr', unitFr)]) {
+      if (text is! String || text.isEmpty) {
+        throw FormatException('mastery.$key doit être un texte non vide');
+      }
+    }
     final floor = json['floor'];
     if (floor != null && (floor is! int || perPoint >= 0)) {
       throw FormatException(
@@ -79,6 +94,8 @@ class PassiveMastery {
       floor: floor as int?,
       descriptionEn: descriptionEn,
       descriptionFr: descriptionFr,
+      unitEn: unitEn as String,
+      unitFr: unitFr as String,
     );
   }
 }
@@ -126,6 +143,11 @@ class PassiveData {
   /// par la donnée ; vide pour un passif construit en code.
   final List<String> feeds;
 
+  /// Le nom de l'icône du passif, dans le vocabulaire d'`effectIcons` (spec
+  /// §7.1) : exigé, non vide, par la donnée ; vide pour un passif construit en
+  /// code.
+  final String icon;
+
   /// Ce qu'un point de Maîtrise apporte à ce passif ; `null` : rien.
   final PassiveMastery? mastery;
 
@@ -144,6 +166,7 @@ class PassiveData {
     this.displayOrder = 0,
     this.classes,
     this.feeds = const [],
+    this.icon = '',
     this.mastery,
   });
 
@@ -189,6 +212,18 @@ class PassiveData {
         .replaceAll('{amount}', '$amount');
   }
 
+  /// Le paramètre visé par la Maîtrise, de base et à [points] points,
+  /// plancher compris : ce que l'écran de sélection affiche en « base →
+  /// maîtrisé » (spec §7.2). `null` sans bloc `mastery`.
+  ({int base, int mastered})? masteryValues(int points) {
+    final m = mastery;
+    if (m == null) return null;
+    return (
+      base: _parameterOf(this, m.field),
+      mastered: _parameterOf(withMastery(points), m.field),
+    );
+  }
+
   /// Le paramètre [field] de [passive], parmi ceux qu'une Maîtrise peut viser.
   static int _parameterOf(PassiveData passive, String field) =>
       switch (field) {
@@ -214,6 +249,7 @@ class PassiveData {
         displayOrder: displayOrder,
         classes: classes,
         feeds: feeds,
+        icon: icon,
         mastery: mastery,
       );
 
@@ -251,6 +287,13 @@ class PassiveData {
       final fault = PassiveFeeds.faultOf(entry);
       if (fault != null) throw FormatException('PassiveData "$id": $fault');
     }
+    final icon = json['icon'];
+    if (icon is! String || icon.isEmpty) {
+      throw FormatException(
+        'PassiveData "$id": "icon" doit être un nom d\'icône non vide — '
+        'reçu : $icon',
+      );
+    }
     final masteryJson = json['mastery'] as Map<String, dynamic>?;
 
     final passive = PassiveData(
@@ -268,6 +311,7 @@ class PassiveData {
       displayOrder: json['displayOrder'] as int? ?? 0,
       classes: classesJson.cast<String>(),
       feeds: feeds,
+      icon: icon,
       mastery:
           masteryJson == null ? null : PassiveMastery.fromJson(masteryJson),
     );

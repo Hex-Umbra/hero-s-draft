@@ -62,6 +62,10 @@ class MageMarkPassive extends PassiveStrategy {
   void resolve(PassiveData passive, PassiveEvent event, RunController run) {
     final enemyId = event.enemyId;
     if (enemyId == null) return;
+    // Un ennemi qui a esquivé tous les coups de la carte n'est pas marqué, et
+    // le compteur n'est pas consommé : la carte de dégâts suivante marque
+    // (B143), comme sur une cible morte.
+    if (event.dodgedEnemyIds.contains(enemyId)) return;
 
     final combat = run.ref.read(combatProvider.notifier);
     final index = combat.currentState.enemies

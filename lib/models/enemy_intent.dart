@@ -6,9 +6,9 @@ import 'data/card_data.dart';
 /// vague 3, §4.2). Le cycle d'un ennemi est sa liste `intents` (A2).
 @immutable
 class EnemyIntent {
-  /// Le nombre d'effets qu'une intention porte au plus en `0.6.3` (A5) ; la
-  /// vague 4 le porte à deux, avec la phrase d'une intention à deux effets.
-  static const int maxEffects = 1;
+  /// Le nombre d'effets qu'une intention porte au plus : un coup et son
+  /// complément (spec P-05 vague 4, §4.2).
+  static const int maxEffects = 2;
 
   final List<EnemyEffect> effects;
 
@@ -16,7 +16,8 @@ class EnemyIntent {
 
   /// Refuse l'ancien format — `type` ou `value` à la racine (A15) —, toute
   /// autre clé que `effects`, et `effects` absente, vide ou de plus de
-  /// [maxEffects] effets (A5).
+  /// [maxEffects] effets (A5), puis un complément en tête, un second effet qui
+  /// n'en est pas un, ou un complément qui ne suit pas un coup.
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
       throw const FormatException(
@@ -36,13 +37,37 @@ class EnemyIntent {
     }
     if (raw.length > maxEffects) {
       throw FormatException(
-        '${raw.length} effets : une intention en porte $maxEffects en `0.6.3`',
+        '${raw.length} effets : une intention en porte $maxEffects au plus',
       );
     }
-    return EnemyIntent([
+    final effects = [
       for (final effect in raw)
         EnemyEffect.fromJson(effect as Map<String, dynamic>),
-    ]);
+    ];
+    if (effects.first.line!.role == CastableRole.follow) {
+      throw FormatException(
+        '`${effects.first.effect.type}` est un complément : il suit un coup, '
+        'jamais seul ni en tête',
+      );
+    }
+    if (effects.length == 2) {
+      final first = effects[0];
+      final second = effects[1];
+      if (second.line!.role == CastableRole.lead) {
+        throw FormatException(
+          "un second effet est un complément d'un coup — "
+          "`${second.effect.type}` n'en est pas un",
+        );
+      }
+      if (first.effect.type != 'damage' ||
+          first.target != EnemyEffectTarget.hero) {
+        throw FormatException(
+          "un complément ne suit qu'un `damage` → `hero` — reçu après "
+          '`${first.effect.type}`',
+        );
+      }
+    }
+    return EnemyIntent(effects);
   }
 
   Map<String, dynamic> toJson() => {
@@ -56,14 +81,34 @@ class EnemyIntent {
 /// Qui un effet d'ennemi vise : le héros, ou le lanceur lui-même.
 enum EnemyEffectTarget { hero, self }
 
+/// Le rôle d'une ligne dans une intention : un effet de tête, ou le complément
+/// qui suit un coup.
+enum CastableRole { lead, follow }
+
 /// Une ligne de la table des effets qu'un ennemi sait lancer.
 @immutable
 class CastableEffect {
   final String type;
   final EnemyEffectTarget target;
   final Set<String>? statusIds;
+  final CastableRole role;
 
-  const CastableEffect(this.type, this.target, {this.statusIds});
+  /// Sa présence ajoute le prix d'un effet à la cote de l'ennemi (une fois par
+  /// ennemi) ; la valeur de la pastille suit le rôle, non ce drapeau.
+  final bool priced;
+
+  /// `true` : la durée est exigée ; `false` : elle est refusée (une charge se
+  /// pose par sa règle) ; nul : elle n'est pas contrôlée.
+  final bool? needsDuration;
+
+  const CastableEffect(
+    this.type,
+    this.target, {
+    this.statusIds,
+    required this.role,
+    this.priced = false,
+    this.needsDuration,
+  });
 
   bool admits(EnemyEffect effect) =>
       effect.effect.type == type &&
@@ -86,16 +131,51 @@ class EnemyEffect {
 
   /// La table des effets qu'un ennemi sait lancer : l'unique déclaration, lue
   /// par le chargement, l'éditeur de contenu et les tests. Une ligne de plus
-  /// demande aussi son genre dans [IntentKind.of] et ses lecteurs.
+  /// demande aussi : pour une ligne `lead`, son genre dans [IntentKind.of] et
+  /// ses lecteurs ; pour une ligne `follow`, [IntentFollow.of], ses visuels dans
+  /// `IntentPips.followVisuals` et une stratégie dans l'interpréteur ennemi.
   static const List<CastableEffect> castable = [
-    CastableEffect('damage', EnemyEffectTarget.hero),
-    CastableEffect('armor', EnemyEffectTarget.self),
+    CastableEffect('damage', EnemyEffectTarget.hero, role: CastableRole.lead),
+    CastableEffect('armor', EnemyEffectTarget.self, role: CastableRole.lead),
     CastableEffect(
       'apply_status',
       EnemyEffectTarget.self,
       statusIds: {'might'},
+      role: CastableRole.lead,
+    ),
+    CastableEffect(
+      'apply_status',
+      EnemyEffectTarget.hero,
+      statusIds: {'poison'},
+      role: CastableRole.follow,
+      priced: true,
+      needsDuration: true,
+    ),
+    CastableEffect(
+      'apply_status',
+      EnemyEffectTarget.hero,
+      statusIds: {'freeze', 'burn', 'shock'},
+      role: CastableRole.follow,
+      priced: true,
+      needsDuration: false,
+    ),
+    CastableEffect(
+      'lifesteal',
+      EnemyEffectTarget.self,
+      role: CastableRole.follow,
+      priced: true,
+    ),
+    CastableEffect(
+      'steal_gold',
+      EnemyEffectTarget.hero,
+      role: CastableRole.follow,
+      priced: true,
     ),
   ];
+
+  /// La ligne de [castable] qui admet cet effet ; nulle hors de la table.
+  CastableEffect? get line =>
+      castable.where((line) => line.admits(this)).firstOrNull;
 
   static const List<String> _admittedKeys = [
     'type',
@@ -142,7 +222,8 @@ class EnemyEffect {
       }
     }
     final effect = EnemyEffect(CardEffect.fromJson(json), target);
-    if (!castable.any((line) => line.admits(effect))) {
+    final line = effect.line;
+    if (line == null) {
       final status = effect.effect.statusId;
       throw FormatException(
         '`${effect.effect.type}`${status == null ? '' : ' (`$status`)'} '
@@ -150,7 +231,34 @@ class EnemyEffect {
         '${castable.map((line) => line.label).join(', ')}',
       );
     }
+    _checkLine(effect, line);
     return effect;
+  }
+
+  /// Les refus que [line] ajoute à son admission : la durée d'un statut posé
+  /// sur le héros, la borne de la valeur d'un vol de vie ou d'or.
+  static void _checkLine(EnemyEffect effect, CastableEffect line) {
+    final duration = effect.effect.duration;
+    final prefix = '`apply_status` (`${effect.effect.statusId}`) vers `hero`';
+    if (line.needsDuration == true && duration == null) {
+      throw FormatException('$prefix exige `duration`');
+    }
+    if (line.needsDuration == false && duration != null) {
+      throw FormatException(
+        '$prefix refuse `duration` : une charge se pose par sa règle',
+      );
+    }
+    final value = effect.effect.value;
+    if (line.type == 'lifesteal' && (value < 1 || value > 100)) {
+      throw FormatException(
+        '`lifesteal` : `value` est un pourcentage, de 1 à 100 — reçu $value',
+      );
+    }
+    if (line.type == 'steal_gold' && value < 1) {
+      throw FormatException(
+        "`steal_gold` : `value` est un nombre d'or, au moins 1 — reçu $value",
+      );
+    }
   }
 
   Map<String, dynamic> toJson() => {
@@ -201,6 +309,31 @@ enum IntentKind {
       effect.effect.type,
       'effect',
       "aucun genre d'intention pour cet effet",
+    );
+  }
+}
+
+/// Le genre du complément d'un coup, d'où se lisent sa phrase et sa pastille.
+enum IntentFollow {
+  afflict,
+  drain,
+  steal;
+
+  /// Le genre d'un complément ; lève une [ArgumentError] pour tout autre
+  /// effet : toute ligne `follow` de [EnemyEffect.castable] en exige un.
+  static IntentFollow of(EnemyEffect effect) {
+    switch (effect.effect.type) {
+      case 'apply_status' when effect.target == EnemyEffectTarget.hero:
+        return afflict;
+      case 'lifesteal':
+        return drain;
+      case 'steal_gold':
+        return steal;
+    }
+    throw ArgumentError.value(
+      effect.effect.type,
+      'effect',
+      "aucun genre de complément pour cet effet",
     );
   }
 }

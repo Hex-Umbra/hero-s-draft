@@ -11,10 +11,13 @@
   "value": 1,
   "duration": 2,
   "displayOrder": 2,
+  "icon": "trending_up_rounded",
   "mastery": {
     "field": "value",
     "perPoint": 1,
     "description_en": "+{amount} Might absorbed",
-    "description_fr": "+{amount} Puissance par absorption"
+    "description_fr": "+{amount} Puissance par absorption",
+    "unit_en": "Might",
+    "unit_fr": "Puissance"
   }
 }

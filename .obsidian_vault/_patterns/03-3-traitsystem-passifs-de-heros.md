@@ -19,10 +19,20 @@ Strategy d'[ADR-061](../_adr/ADR-061-strategy-pattern-pour-la-resolution-des-eff
    la Maîtrise passe de `PassiveMastery.describe(points)`, supprimé, à
    **`PassiveData.describeMastery(locale, {from, to})`** : `{amount}` y vaut l'écart **effectif** du
    paramètre entre deux nombres de points, plancher compris, et `null` quand rien ne change. Ses
-   trois lecteurs : la fiche des stats, l'écran de sélection de classe et
+   lecteurs : la fiche des stats, la carte de passif de la sélection du héros quand la Maîtrise de
+   départ ne change pas la valeur (`passiveMasteryLine`, B161), le bloc des passifs du tutoriel
+   (`ClassPassiveList`) et
    `LevelUpRewardData.describe`, la carte d'*Affinité*, qui reçoit la Maîtrise effective
    (`currentMastery`, requis — comme sur `DraftChoiceLabels.getChoiceDescription`).
 4. Délègue à la stratégie de l'`effectType` du passif augmenté.
+
+**Ce que la sélection du héros lit du passif** (vague 4 bis du bestiaire, sur la branche
+`feat/v0.6.4-bestiaire-tier-1`, [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)) :
+**`PassiveData.masteryValues(points)`** rend le paramètre visé, de base et maîtrisé, plancher compris
+— « 2 → 3 Armure » —, `null` sans bloc `mastery` ; **`icon`**, exigé, et **`mastery.unit_fr` /
+`unit_en`**, exigés dans le bloc, sont de la donnée (A7, A10), recopiés par `withMastery`. Le choix
+entre la flèche et la phrase de `describeMastery` est `passiveMasteryLine`
+(`lib/game/systems/passive_card_texts.dart`), à côté du libellé du déclencheur, `passiveTriggerLabel`.
 
 **Le registre `PassiveStrategies.byEffectType`** (`lib/game/systems/passives/passive_strategies.dart`)
 est une `Map<String, PassiveStrategy>` **constante** — table de code, pas un état :
@@ -36,7 +46,7 @@ est une `Map<String, PassiveStrategy>` **constante** — table de code, pas un �
 | `bloodthirst` | `BloodthirstPassive` | Arme le Vol de vie `duration` tours, valeur croissant par quart de PV manquants |
 | `frenzy` | `FrenzyPassive` | `value` Puissance pour `duration` et `draw` cartes, **par ennemi abattu** — la pioche bornée par `RunState.maxHandSize` depuis la vague 3 |
 | `mana_reserve` | `ManaReservePassive` | *Canalisation* (D30, vague 6, fusionnée dans `main` le 2026-11-15 — [ADR-116](../_adr/ADR-116-canalisation-une-banque-de-mana.md)) : écrit `ManaReserve.preview(passive, heroStats).banked` par `RunController.setManaReserve` — le mana non dépensé, plafonné à `maxMana + value` ; la clé est `ManaReserve.effectType`. Remplace `channeling` / `ChannelingPassive` (`mana non dépensé × value` armure), supprimés |
-| `mage_mark` | `MageMarkPassive` | Sur `onDamagingCardPlayed` (vague 8) : rend `event.enemyId` Vulnérable `duration` tours, une fois par tour. Sans `enemyId` (carte de groupe), rien ; une cible absente **ou à `currentPv <= 0`** — l'ennemi tué est encore dans `enemies` avant `cleanDeadEnemies` — ne consomme pas le compteur (A3 (c), A4 (ii), [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md)) |
+| `mage_mark` | `MageMarkPassive` | Sur `onDamagingCardPlayed` (vague 8) : rend `event.enemyId` Vulnérable `duration` tours, une fois par tour. Sans `enemyId` (carte de groupe), rien ; une cible absente **ou à `currentPv <= 0`** — l'ennemi tué est encore dans `enemies` avant `cleanDeadEnemies` — ne consomme pas le compteur (A3 (c), A4 (ii), [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md)) ; **depuis la vague 4 du bestiaire** (sur la branche `feat/v0.6.4-bestiaire-tier-1`, [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), une cible dans `event.dodgedEnemyIds` — qui a esquivé tous les coups de la carte — non plus : rien n'est posé, la carte de dégâts suivante marque (B143) |
 | `mana_flux` | `ManaFluxPassive` | `value` Mana toutes les `threshold` Compétences du combat — le seuil arrive Maîtrise appliquée, plancher compris ; le plancher codé `threshold < 1 ? 1 : …`, inerte, a disparu depuis la vague 3 |
 
 La Puissance que posent *Ferveur*, *Rage* et *Frénésie* passe par une fabrique locale qui lui donne
@@ -45,12 +55,20 @@ jamais avec la Puissance d'une carte ou d'une relique ([ADR-104](../_adr/ADR-104
 [`_rules/04-00`](../_rules/04-00-alterations-d-etat-statuts.md) §4.3).
 
 **Ce qu'un passif reçoit.** `PassiveEvent(RelicTrigger trigger, {CardInstance? card, String? enemyId,
-int? absorbedDamage, int? survivingArmor})` — toujours `const`-constructible. Les trois charges utiles
+int? absorbedDamage, int? survivingArmor, Set<String> dodgedEnemyIds = const {}})` — toujours `const`-constructible. Les trois charges utiles
 ajoutées par P-41 lot B existent parce qu'un passif ne peut pas les recalculer :
 `absorbedDamage` (ce que l'armure a réellement encaissé), `survivingArmor` (l'armure **capturée avant**
 la remise à zéro de début de tour — le dispatch, lui, n'a pas bougé, sinon tout passif `startOfTurn`
 donnant de l'armure aurait disparu du calcul), et `enemyId`, passé **uniquement** quand la carte vise
-un ennemi unique.
+un ennemi unique. `dodgedEnemyIds` (vague 4, sur sa branche) : les ennemis que la carte jouée a
+entièrement manqués, l'écho compris, que `EffectResolver.resolveCard` verse dans le collecteur du
+contrôleur ; vide pour tout événement qui n'est pas une carte jouée.
+
+> [!NOTE]
+> **Deux « traits », deux mondes.** `TraitSystem` répartit les **passifs du héros** ; les **traits
+> d'un ennemi** (esquive, riposte — `EnemyTrait`, `lib/models/enemy_trait.dart`) ont leurs règles dans
+> `EnemyTraitRules` (`lib/game/systems/enemy_trait_rules.dart`) et ne passent jamais par ici (A10 de
+> la spec du tier 1 : le renommer sortait du lot).
 
 **Ce qu'un passif compte.** Un compteur (« la 1ʳᵉ Attaque du tour », « toutes les N Compétences »)
 est un **statut caché du héros** `<id>_count` — `PassiveCounters` / `CounterScope` — de durée 1 pour
@@ -93,8 +111,9 @@ est la seule fonction qui les lit, triés par **`(displayOrder, id)`**. **Depuis
 `passive` ; la règle se lit sur le registre, jamais sur une liste, et un dossier `cards/<passif>/`
 neuf ouvre son passif sans code — ainsi les lots de la tranche 2 ont rouvert *Ferveur*, *Soif de
 Sang* et *Canalisation* (vague 6). P-13 y ajoutera le déblocage, sans toucher aux lecteurs. Ses deux lecteurs ne le
-consomment plus de la même façon depuis le **lot C partie 2** de P-41 : l'écran de sélection de
-classe affiche **toute** la liste et laisse le joueur choisir — jamais un `take(3)`, le compte de
+consomment plus de la même façon depuis le **lot C partie 2** de P-41 : l'écran de sélection —
+`HeroSelection` depuis la vague 4 bis du bestiaire, qui coche le premier et montre les autres en
+cartes côte à côte — affiche **toute** la liste et laisse le joueur choisir — jamais un `take(3)`, le compte de
 trois étant celui d'aujourd'hui et non une règle —, tandis que le **tutoriel**, depuis le lot D, pose le
 premier comme défaut (`TutorialEngine.chooseHero`) et laisse le joueur en choisir un autre. Le
 rang reste explicite : c'est lui qui fixe l'ordre d'affichage et le choix par défaut, là où l'ordre

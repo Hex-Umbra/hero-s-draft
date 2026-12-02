@@ -236,7 +236,6 @@ class CardDictionaryScreen extends ConsumerWidget {
               SignatureTile(
                 signature: signature,
                 classColor: ClassIdentity.colorOf(hero),
-                detailed: true,
               ),
               const SizedBox(height: 12),
             ],

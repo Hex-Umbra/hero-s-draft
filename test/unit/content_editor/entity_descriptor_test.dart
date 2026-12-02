@@ -357,6 +357,7 @@ void main() {
         'threshold',
         'draw',
         'displayOrder',
+        'icon',
         'mastery',
       },
       // Un evenement n'a qu'une cle de mecanique : le texte de ses choix est
@@ -431,11 +432,32 @@ void main() {
     });
   });
 
-  test('classes et feeds sont exiges, et au gabarit (A5, A6)', () {
+  test('classes, feeds et icon sont exiges, et au gabarit', () {
     final descriptor = kEntityDescriptors[EntityCategory.passive]!;
-    expect(descriptor.requiredKeys, containsAll(['classes', 'feeds']));
-    expect(descriptor.decodeTemplate().keys, containsAll(['classes', 'feeds']));
+    expect(descriptor.requiredKeys, containsAll(['classes', 'feeds', 'icon']));
+    expect(descriptor.decodeTemplate().keys,
+        containsAll(['classes', 'feeds', 'icon']));
     expect(descriptor.referenceListKeys, {'classes': EntityCategory.heroClass});
+  });
+
+  test('le gabarit du passif porte l icone et les unites de sa Maitrise', () {
+    final template =
+        kEntityDescriptors[EntityCategory.passive]!.decodeTemplate();
+    expect(template['icon'], 'autorenew_rounded');
+    final mastery = template['mastery'] as Map<String, dynamic>;
+    expect(mastery['unit_fr'], 'Armure');
+    expect(mastery['unit_en'], 'Block');
+    expect(
+      () => PassiveData.fromJson({
+        ...template,
+        'id': 'garde',
+        'name_fr': 'x',
+        'name_en': 'x',
+        'description_fr': 'x',
+        'description_en': 'x',
+      }),
+      returnsNormally,
+    );
   });
 
   test('mastery.field propose les parametres que le modele accepte', () {
@@ -488,7 +510,7 @@ void main() {
     expect(kEntityDescriptors[EntityCategory.relic]!.vocabularyKeys,
         {'effectType'});
     expect(kEntityDescriptors[EntityCategory.passive]!.vocabularyKeys,
-        {'effectType'});
+        {'effectType', 'icon'});
     expect(kEntityDescriptors[EntityCategory.event]!.vocabularyKeys,
         {'choices[].actions[].type'});
   });
@@ -497,10 +519,21 @@ void main() {
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
     expect(enumKeys['intents[].effects[].type'],
-        ['damage', 'armor', 'apply_status']);
+        ['damage', 'armor', 'apply_status', 'lifesteal', 'steal_gold']);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self']);
-    expect(enumKeys['intents[].effects[].statusId'], ['might']);
+    expect(enumKeys['intents[].effects[].statusId'],
+        ['might', 'poison', 'freeze', 'burn', 'shock']);
     expect(enumKeys.containsKey('intents[].type'), isFalse);
+  });
+
+  test('les types, cibles et statuts d un trait et de sa riposte sont des '
+      'enumerations imbriquees', () {
+    final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
+    expect(enumKeys['traits[].type'], ['dodge', 'riposte']);
+    expect(enumKeys['traits[].effects[].type'], ['apply_status']);
+    expect(enumKeys['traits[].effects[].target'], ['hero']);
+    expect(enumKeys['traits[].effects[].statusId'],
+        ['poison', 'freeze', 'burn', 'shock']);
   });
 
   // `forge_slot_row.dart` lit `color` et `icon` par leur nom (`amberAccent`,

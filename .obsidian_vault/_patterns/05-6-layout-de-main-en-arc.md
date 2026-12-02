@@ -1,11 +1,10 @@
 ### 5.6. Layout de Main en Arc
 
 > [!NOTE]
-> **La main au repos et la main remontée** — mise en scène, vague 3 bis du bestiaire, livrée sur la
-> branche `feat/v0.6.3-langage-des-intentions`, testée le 30/11, en attente de la PR, de la fusion et du
-> tag du propriétaire ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md),
+> **La main au repos et la main remontée** — mise en scène, vague 3 bis du bestiaire, fusionnée dans
+> `main` le 2026-11-30 par la PR #64 ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md),
 > amendé par [ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md) ; B109, B117,
-> B119, B128). Sur `main`, la main reste un seul éventail centré à 0,77·H.
+> B119, B128). Avant elle, la main était un seul éventail centré à 0,77·H.
 
 Les poses sont des fonctions pures de `lib/game/systems/hand_geometry.dart`, en pixels de l'écran
 (`H` sa hauteur, `W` sa largeur) ; l'écart entre deux cartes est le même aux deux poses :

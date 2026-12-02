@@ -170,8 +170,7 @@ class DeckScreen extends ConsumerWidget {
     );
   }
 
-  /// Les signatures de la run : côte à côte, empilées sous 600 px comme les
-  /// cartes de la sélection de classe. Chacune garde la hauteur de son
+  /// Les signatures de la run : côte à côte, empilées sous 600 px. Chacune garde la hauteur de son
   /// contenu, pour qu'une fiche longue n'étire pas sa voisine.
   Widget _signatureBand(
     BuildContext context,

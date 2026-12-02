@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../game/controllers/debug_run_controller.dart';
-import 'class_selection_screen.dart';
+import 'hero_selection_screen.dart';
 import 'card_dictionary_screen.dart';
 import 'content_editor_screen.dart';
 import 'patch_notes_screen.dart';
@@ -97,7 +97,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _startDebugRun() async {
     ref.read(debugRunProvider.notifier).requestDebugRun();
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const ClassSelectionScreen()),
+      MaterialPageRoute(builder: (context) => const HeroSelectionScreen()),
     );
     if (mounted) setState(() {});
   }
@@ -134,7 +134,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (!mounted) return;
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const ClassSelectionScreen()),
+      MaterialPageRoute(builder: (context) => const HeroSelectionScreen()),
     );
     // Same reasoning as _continueGame: refresh save state on return, since
     // the pause menu / death overlay pop back here without recreating this

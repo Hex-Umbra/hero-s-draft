@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/card_instance.dart';
 import '../../models/combat_state.dart';
@@ -217,10 +218,11 @@ class DebugActions {
     updateHeroStats(read, (s) => s.copyWith(currentPv: 0));
   }
 
-  /// La rangee la plus longue que le plateau sait placer (spec P-05, vague 2,
-  /// B91). Un combat n'en met jamais plus de cinq a la fois ; le menu de debug
-  /// peut aller jusqu'a six pour essayer la rangee pleine.
-  static const int maxEnemiesOnBoard = 6;
+  /// Le plus d'ennemis que le plateau porte : six (spec P-05 vague 4, A5). Un
+  /// combat les compte aussi en places, cinq au plus ; le menu de debug ne
+  /// compte que les ennemis, et dépasse exprès les places pour essayer l'arc
+  /// plein.
+  static const int maxEnemiesOnBoard = EncounterSystem.boardEnemies;
 
   /// Fait entrer un ennemi de [data] sur le plateau, aux PV et a la Puissance
   /// d'un combat normal de l'acte et du niveau courants, intention tiree.
@@ -247,6 +249,31 @@ class DebugActions {
     combat.updateState(
       state.copyWith(enemies: [...state.enemies, combat.rollIntent(enemy)]),
     );
+  }
+
+  /// Force la chance des traits de l'ennemi [enemyId] : [chance] non nulle la
+  /// pose sur chacun (0 % garde le trait, qui ne se déclenche plus) ; nulle
+  /// rend la donnée du registre chargé, de même id. Rien pour un ennemi
+  /// absent, ni sans registre chargé.
+  static void setTraitChance(RefReader read, String enemyId, int? chance) {
+    if (!_allowed(read)) return;
+    final combat = read(combatProvider.notifier);
+    final enemy = combat.currentState.enemies
+        .where((e) => e.id == enemyId)
+        .firstOrNull;
+    if (enemy == null) return;
+    final EnemyData? data;
+    if (chance != null) {
+      data = enemy.data.withTraits([
+        for (final trait in enemy.data.traits) trait.withChance(chance),
+      ]);
+    } else {
+      data = read(gameDataLoaderProvider).valueOrNull?.enemies
+          .where((e) => e.id == enemy.data.id)
+          .firstOrNull;
+    }
+    if (data == null) return;
+    combat.updateEnemy(enemy.copyWith(data: data));
   }
 
   /// Pose un point de la charge [chargeId] par `ChargeRules.pose` : plafond,

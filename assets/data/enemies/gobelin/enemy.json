@@ -11,6 +11,11 @@
   "critChance": 10,
   "gold": 12,
   "intents": [
-    { "effects": [{ "type": "damage", "value": 5, "target": "hero" }] }
+    {
+      "effects": [
+        { "type": "damage", "value": 5, "target": "hero" },
+        { "type": "steal_gold", "value": 5, "target": "hero" }
+      ]
+    }
   ]
 }

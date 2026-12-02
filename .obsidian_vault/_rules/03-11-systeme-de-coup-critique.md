@@ -15,7 +15,7 @@ Le coup critique introduit un élément probabiliste d'amplification des effets 
   - **Précision** : Augmente de façon permanente `critChance` (de +1% à +5% selon la rareté de la récompense).
   - **Férocité** : Augmente de façon permanente `critMultiplier` (en ajoutant de +0.10 à +0.50 au multiplicateur via l'accumulateur `critDamageAcc`).
 - **Éléments de Données & Reliques** :
-  - Les ennemis (`assets/data/enemies/<id>/enemy.json`) possèdent des chances de critiques de base distinctes (slime: 5%, gobelin: 10%, squelette: 10%, orc furieux: 15%).
+  - Les ennemis (`assets/data/enemies/<id>/enemy.json`) possèdent des chances de critiques de base distinctes (slime: 5%, gobelin: 10%, squelette: 10%, orc furieux: 15%) ; les sept ennemis neufs du tier 1 — vague 4 du bestiaire, sur sa branche — en ont 5 % (B129). Liste complète : [`_rules/02-5`](02-5-bestiaire.md).
   - Deux nouvelles reliques spécifiques aux critiques ont été intégrées sous `assets/data/relics/` via l'effet `gain_crit` :
     - *Focus Lens* (`critical_lens`, Rare, trigger: `startOfCombat`) : confère un buff temporaire de $+15\%$ de critique en combat.
     - *Lucky Charm* (`lucky_charm`, Uncommon, trigger: `startOfRun`) : confère un bonus permanent de $+10\%$ de critique pour toute la run.

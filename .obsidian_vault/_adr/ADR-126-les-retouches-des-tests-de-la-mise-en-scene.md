@@ -14,6 +14,8 @@ joués le 30/11 (46 ✅ sur 46, défauts 1 et 2), sur la branche `feat/v0.6.3-la
 propriétaire, avec la vague 3 entière. **Amende
 [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)**, ses points 6 et 10.
 
+**Fusionné dans `main` le 2026-11-30 par la PR #64** (commit de fusion `6a4e8ee1`), avec la vague 3 entière, et tagué sur ce commit le même jour ; CI de `main` verte sur `1eabd370` et release verte — constaté le 2026-12-01 à la porte d'entrée de la vague 4 ([README du chantier](../../docs/chantier_bestiaire/README.md), §4).
+
 ### Contexte
 
 Au premier test de la main (T11), le propriétaire voit une carte survolée rester levée, trop grande,

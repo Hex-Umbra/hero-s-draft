@@ -33,8 +33,9 @@ enum GameMoment {
   turnStart('turn_start'),
   turnEnd('turn_end'),
 
-  /// Validation d'un bouton d'interface. Emis par `GameButton`, donc par
-  /// tout menu sans cablage ecran par ecran.
+  /// Validation d'un bouton d'interface. Emis par `GameButton`, donc par tout
+  /// menu sans cablage ecran par ecran, et par `enterUmbra` (la selection du
+  /// heros), dont le bouton n'en est pas un.
   uiTap('ui_tap'),
 
   /// Choix d'un noeud sur la carte du monde.

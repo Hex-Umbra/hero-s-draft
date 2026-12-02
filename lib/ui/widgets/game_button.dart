@@ -38,8 +38,9 @@ class GameButton extends ConsumerStatefulWidget {
 class _GameButtonState extends ConsumerState<GameButton> {
   bool _isHovered = false;
 
-  /// Point unique du son de validation d'interface : tout menu passe par ce
-  /// bouton, donc aucun ecran n'a besoin de cabler `uiTap` lui-meme.
+  /// Le son de validation d'interface : tout menu passe par ce bouton, donc
+  /// aucun ecran n'a besoin de cabler `uiTap` lui-meme — sauf « Entrer dans
+  /// l'Umbra », que `enterUmbra` joue (son bouton n'est pas un `GameButton`).
   void _handleTap() {
     ref.read(audioDirectorProvider).onMoment(GameMoment.uiTap);
     widget.onPressed!.call();

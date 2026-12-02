@@ -53,6 +53,19 @@ void main() {
       },
     );
 
+    test('loseGold retire l or et rend ce qu il a retire', () {
+      expect(inventoryController.loseGold(5), 5);
+      expect(inventoryController.state.gold, 45);
+    });
+
+    test('loseGold est plafonne a l or du heros', () {
+      inventoryController.reset(initialGold: 3);
+      expect(inventoryController.loseGold(5), 3);
+      expect(inventoryController.state.gold, 0);
+      expect(inventoryController.loseGold(5), 0);
+      expect(inventoryController.state.gold, 0);
+    });
+
     test(
       'addRelic adds relic and triggers startOfRun effect if trigger is startOfRun',
       () {

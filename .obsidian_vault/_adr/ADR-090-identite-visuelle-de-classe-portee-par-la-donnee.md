@@ -4,6 +4,7 @@
 `feat/menu-debug-lot-2` ; **achevé le 2026-09-14** (commit `ce60b39`), quand les deux derniers écrans
 codés en dur ont été rebranchés sur la donnée (D14 ci-dessous). Prolonge
 [ADR-003](ADR-003-architecture-100-data-driven.md).
+**Complété le 2026-12-02 par [ADR-128](ADR-128-l-ecran-de-selection-du-heros.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : l'identité se lit toujours dans la donnée, mais la sélection du héros montre le sprite de combat, et `classCard` quitte cet écran (B148).
 
 ### Contexte
 

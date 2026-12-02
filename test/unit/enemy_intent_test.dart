@@ -9,6 +9,8 @@ import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
+import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
@@ -110,7 +112,10 @@ void main() {
         refusing(
           "`draw` vers `hero` n'est pas un effet d'ennemi — admis : "
           '`damage` → `hero`, `armor` → `self`, '
-          '`apply_status` (`might`) → `self`',
+          '`apply_status` (`might`) → `self`, '
+          '`apply_status` (`poison`) → `hero`, '
+          '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
+          '`lifesteal` → `self`, `steal_gold` → `hero`',
         ),
       );
       expect(
@@ -243,13 +248,27 @@ void main() {
           refusal('`effects` est exigée'));
     });
 
-    test('deux effets sont refuses en 0.6.3', () {
-      expect(EnemyIntent.maxEffects, 1);
+    test('trois effets sont refuses ; maxEffects vaut 2', () {
+      expect(EnemyIntent.maxEffects, 2);
       expect(
         () => EnemyIntent.fromJson({
-          'effects': [damage(8), damage(4)],
+          'effects': [
+            damage(8),
+            {
+              'type': 'apply_status',
+              'statusId': 'freeze',
+              'value': 2,
+              'target': 'hero',
+            },
+            {
+              'type': 'apply_status',
+              'statusId': 'burn',
+              'value': 1,
+              'target': 'hero',
+            },
+          ],
         }),
-        refusal('2 effets'),
+        refusal('3 effets'),
       );
     });
 
@@ -288,6 +307,34 @@ void main() {
       );
     });
 
+    test('place : 1 par defaut, 0.5 admise', () {
+      final intents = [
+        {
+          'effects': [damage(8)],
+        },
+      ];
+
+      expect(EnemyData.fromJson(enemy(intents)).place, 1.0);
+      expect(EnemyData.fromJson(enemy(intents)..['place'] = 0.5).place, 0.5);
+      expect(EnemyData.fromJson(enemy(intents)..['place'] = 1).place, 1.0);
+    });
+
+    test('place : toute autre valeur est refusee, nommee', () {
+      final intents = [
+        {
+          'effects': [damage(8)],
+        },
+      ];
+
+      for (final bad in <Object>[0.25, 2, 0, '1']) {
+        expect(
+          () => EnemyData.fromJson(enemy(intents)..['place'] = bad),
+          refusal('`orc` : place `$bad` — admises : `1` ou `0.5`'),
+          reason: '$bad',
+        );
+      }
+    });
+
     test('le message nomme l ennemi, l intention et l effet', () {
       expect(
         () => EnemyData.fromJson(enemy([
@@ -302,7 +349,10 @@ void main() {
         ])),
         refusal("`orc`, intention 1 : `draw` vers `hero` n'est pas un effet "
             "d'ennemi — admis : `damage` → `hero`, `armor` → `self`, "
-            '`apply_status` (`might`) → `self`'),
+            '`apply_status` (`might`) → `self`, '
+            '`apply_status` (`poison`) → `hero`, '
+            '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
+            '`lifesteal` → `self`, `steal_gold` → `hero`'),
       );
     });
 
@@ -322,7 +372,10 @@ void main() {
       ]);
       expect(cycleOf('gobelin'), [
         {
-          'effects': [damage(5)],
+          'effects': [
+            damage(5),
+            {'type': 'steal_gold', 'value': 5, 'target': 'hero'},
+          ],
         },
       ]);
       expect(cycleOf('squelette'), [
@@ -354,12 +407,306 @@ void main() {
       ]);
     });
 
+    test(
+        'les sept ennemis neufs : leurs valeurs, leur place, leurs intentions et leurs traits (spec 4.6)',
+        () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      Map<String, dynamic> status(String id, int value, {int? duration}) => {
+            'type': 'apply_status',
+            'statusId': id,
+            'value': value,
+            'duration': ?duration,
+            'target': 'hero',
+          };
+      Map<String, dynamic> riposte(String statusId) => {
+            'type': 'riposte',
+            'chance': 50,
+            'effects': [status(statusId, 1)],
+          };
+      Map<String, dynamic> strike(int value) =>
+          {'type': 'damage', 'value': value, 'target': 'hero'};
+
+      // id : (nameFr, nameEn, maxHp, baseDamage, place, xp, gold, intentions,
+      // traits) ; critChance 5 et tier 1 pour tous.
+      final expected = <String, (
+        String,
+        String,
+        int,
+        int,
+        double,
+        int,
+        int,
+        List<Object?>,
+        List<Object?>,
+      )>{
+        'rat': ('Rat', 'Rat', 8, 3, 0.5, 10, 7, [
+          {
+            'effects': [strike(3)],
+          },
+        ], []),
+        'slime_givre': ('Slime de givre', 'Frost Slime', 18, 3, 1.0, 30, 11, [
+          {
+            'effects': [strike(3), status('freeze', 2)],
+          },
+        ], [
+          riposte('freeze'),
+        ]),
+        'slime_braise': ('Slime de braise', 'Ember Slime', 18, 3, 1.0, 30, 11, [
+          {
+            'effects': [strike(3), status('burn', 1)],
+          },
+        ], [
+          riposte('burn'),
+        ]),
+        'slime_orage': ("Slime d'orage", 'Storm Slime', 18, 4, 1.0, 30, 11, [
+          {
+            'effects': [strike(4), status('shock', 1)],
+          },
+        ], [
+          riposte('shock'),
+        ]),
+        'araignee_venimeuse': (
+          'Araignée venimeuse',
+          'Venomous Spider',
+          16,
+          2,
+          1.0,
+          25,
+          10,
+          [
+            {
+              'effects': [strike(2), status('poison', 1, duration: 3)],
+            },
+          ],
+          [],
+        ),
+        'corbeau_charognard': (
+          'Corbeau charognard',
+          'Carrion Crow',
+          16,
+          4,
+          1.0,
+          30,
+          11,
+          [
+            {
+              'effects': [
+                strike(4),
+                {'type': 'lifesteal', 'value': 50, 'target': 'self'},
+              ],
+            },
+          ],
+          [],
+        ),
+        'kobold_eclaireur': (
+          'Kobold éclaireur',
+          'Kobold Scout',
+          14,
+          4,
+          1.0,
+          30,
+          11,
+          [
+            {
+              'effects': [strike(4)],
+            },
+          ],
+          [
+            {'type': 'dodge', 'chance': 20},
+          ],
+        ),
+      };
+
+      for (final entry in expected.entries) {
+        final e = registry.enemies.firstWhere((e) => e.id == entry.key);
+        final row = entry.value;
+        expect(
+          (e.nameFr, e.nameEn, e.maxHp, e.baseDamage, e.critChance, e.tier,
+              e.place, e.xp, e.gold),
+          (row.$1, row.$2, row.$3, row.$4, 5, 1, row.$5, row.$6, row.$7),
+          reason: e.id,
+        );
+        expect([for (final i in e.intents) i.toJson()], row.$8,
+            reason: e.id);
+        expect([for (final t in e.traits) t.toJson()], row.$9, reason: e.id);
+      }
+    });
+
     test('la Puissance de l Orc dure 99 tours (A9)', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
       final might = orc.intents[1].lead.effect;
       expect(might.statusId, 'might');
       expect(might.duration, 99);
+    });
+  });
+
+  group('Les complements (P-05 vague 4)', () {
+    Map<String, dynamic> damage(int value) =>
+        {'type': 'damage', 'value': value, 'target': 'hero'};
+    Map<String, dynamic> follow(
+      String type,
+      int value, {
+      String? statusId,
+      int? duration,
+      String target = 'hero',
+    }) =>
+        {
+          'type': type,
+          'value': value,
+          'statusId': ?statusId,
+          'duration': ?duration,
+          'target': target,
+        };
+    Map<String, dynamic> status(String id, int value, {int? duration}) =>
+        follow('apply_status', value, statusId: id, duration: duration);
+    Matcher refusal(String text) => throwsA(isA<FormatException>()
+        .having((e) => e.message, 'message', contains(text)));
+
+    test('un coup puis un complement sont admis, dans l ordre', () {
+      final json = {
+        'effects': [damage(3), status('freeze', 2)],
+      };
+      final intent = EnemyIntent.fromJson(json);
+      expect(intent.effects, hasLength(2));
+      expect(intent.effects[1].line!.role, CastableRole.follow);
+      expect(intent.lead.effect.type, 'damage');
+      expect(intent.toJson(), json);
+    });
+
+    test('un complement seul ou en tete est refuse', () {
+      expect(
+        () => EnemyIntent.fromJson({
+          'effects': [status('poison', 1, duration: 3)],
+        }),
+        refusal('`apply_status` est un complément'),
+      );
+      expect(
+        () => EnemyIntent.fromJson({
+          'effects': [status('poison', 1, duration: 3), damage(3)],
+        }),
+        refusal('`apply_status` est un complément'),
+      );
+    });
+
+    test('un complement apres autre chose qu un coup est refuse', () {
+      expect(
+        () => EnemyIntent.fromJson({
+          'effects': [
+            {'type': 'armor', 'value': 5, 'target': 'self'},
+            follow('steal_gold', 5),
+          ],
+        }),
+        refusal('reçu après `armor`'),
+      );
+    });
+
+    test('deux coups sont refuses', () {
+      expect(
+        () => EnemyIntent.fromJson({
+          'effects': [damage(3), damage(3)],
+        }),
+        refusal("`damage` n'en est pas un"),
+      );
+      expect(
+        () => EnemyIntent.fromJson({
+          'effects': [
+            {
+              'type': 'apply_status',
+              'statusId': 'might',
+              'value': 2,
+              'target': 'self',
+            },
+            {'type': 'armor', 'value': 5, 'target': 'self'},
+          ],
+        }),
+        refusal("`armor` n'en est pas un"),
+      );
+    });
+
+    test('les lignes neuves et leur role', () {
+      const table = EnemyEffect.castable;
+      expect(table.length, 7);
+      expect([for (final l in table) l.role], [
+        CastableRole.lead,
+        CastableRole.lead,
+        CastableRole.lead,
+        CastableRole.follow,
+        CastableRole.follow,
+        CastableRole.follow,
+        CastableRole.follow,
+      ]);
+      expect([for (final l in table) l.priced],
+          [false, false, false, true, true, true, true]);
+      expect([for (final l in table) l.needsDuration],
+          [null, null, null, true, false, null, null]);
+    });
+
+    test('un statut vers le heros exige sa duree, une charge la refuse', () {
+      expect(() => EnemyEffect.fromJson(status('poison', 1)),
+          refusal('exige `duration`'));
+      expect(() => EnemyEffect.fromJson(status('freeze', 2, duration: 2)),
+          refusal('refuse `duration`'));
+      expect(EnemyEffect.fromJson(status('poison', 1, duration: 3)).line,
+          isNotNull);
+      expect(EnemyEffect.fromJson(status('freeze', 2)).line, isNotNull);
+    });
+
+    test('Faiblesse et Vulnerable vers le heros sont refuses', () {
+      for (final id in ['weakness', 'vulnerable']) {
+        expect(() => EnemyEffect.fromJson(status(id, 1, duration: 2)),
+            refusal('`$id`'),
+            reason: id);
+      }
+    });
+
+    test('lifesteal de 1 a 100, steal_gold des 1', () {
+      for (final bad in [0, 101]) {
+        expect(() => EnemyEffect.fromJson(follow('lifesteal', bad, target: 'self')),
+            refusal('`value` est un pourcentage, de 1 à 100 — reçu $bad'));
+      }
+      expect(
+          EnemyEffect.fromJson(follow('lifesteal', 50, target: 'self')).line,
+          isNotNull);
+      expect(() => EnemyEffect.fromJson(follow('steal_gold', 0)),
+          refusal("`value` est un nombre d'or, au moins 1 — reçu 0"));
+      expect(EnemyEffect.fromJson(follow('steal_gold', 5)).line, isNotNull);
+    });
+
+    test('IntentFollow : afflict, drain, steal ; chaque genre leve sur l autre '
+        'role', () {
+      IntentFollow of(Map<String, dynamic> json) =>
+          IntentFollow.of(EnemyEffect.fromJson(json));
+      expect(of(status('poison', 1, duration: 3)), IntentFollow.afflict);
+      expect(of(status('freeze', 2)), IntentFollow.afflict);
+      expect(of(follow('lifesteal', 50, target: 'self')), IntentFollow.drain);
+      expect(of(follow('steal_gold', 5)), IntentFollow.steal);
+      expect(() => IntentFollow.of(EnemyEffect.fromJson(damage(3))),
+          throwsArgumentError);
+      expect(
+        () => IntentKind.of(
+            EnemyEffect.fromJson(follow('lifesteal', 50, target: 'self'))),
+        throwsArgumentError,
+      );
+    });
+
+    test('le message nomme l ennemi et l intention d un complement en tete', () {
+      expect(
+        () => EnemyData.fromJson({
+          'id': 'orc',
+          'maxHp': 50,
+          'baseDamage': 8,
+          'spritePath': 'orc.png',
+          'shadowPath': 'orc_shadow.png',
+          'intents': [
+            {
+              'effects': [status('poison', 1, duration: 3)],
+            },
+          ],
+        }),
+        throwsA(isA<FormatException>().having(
+            (e) => e.message, 'message', startsWith('`orc`, intention 0 :'))),
+      );
     });
   });
 
@@ -383,7 +730,9 @@ void main() {
       IntentPips.visuals(kind);
       for (final l10n in locales) {
         IntentPips.of(intent, skipped: false, l10n: l10n);
-        IntentTexts.compactValue(intent.lead);
+        for (final effect in intent.effects) {
+          IntentTexts.compactValue(effect, l10n);
+        }
         IntentTexts.label(l10n, intent);
         IntentTexts.explanation(l10n, intent: intent, enemyName: 'X');
         EnemySheetView.of(
@@ -401,6 +750,10 @@ void main() {
 
     test('chaque ligne de castable est lue par tous les lecteurs', () async {
       final charges = (await loadGameDataRegistry(rootBundle)).charges;
+      final strike = EnemyEffect(
+        const CardEffect(type: 'damage', value: 3),
+        EnemyEffectTarget.hero,
+      );
       for (final line in EnemyEffect.castable) {
         for (final statusId in line.statusIds ?? <String?>{null}) {
           final effect = EnemyEffect(
@@ -408,13 +761,16 @@ void main() {
               type: line.type,
               value: 3,
               statusId: statusId,
-              duration: statusId == null ? null : 99,
+              duration: line.needsDuration == true ? 99 : null,
             ),
             line.target,
           );
           expect(line.admits(effect), isTrue, reason: line.label);
+          final intent = line.role == CastableRole.follow
+              ? EnemyIntent([strike, effect])
+              : EnemyIntent([effect]);
           expect(
-            () => readEverywhere(EnemyIntent([effect]), charges),
+            () => readEverywhere(intent, charges),
             returnsNormally,
             reason: line.label,
           );
@@ -422,7 +778,8 @@ void main() {
       }
     });
 
-    test('chaque intention de chaque ennemi livre est lue', () async {
+    test('chaque intention et chaque trait de chaque ennemi livre sont lus',
+        () async {
       final registry = await loadGameDataRegistry(rootBundle);
       for (final enemy in registry.enemies) {
         for (final intent in enemy.intents) {
@@ -432,7 +789,64 @@ void main() {
             reason: enemy.id,
           );
         }
+        for (final l10n in locales) {
+          expect(
+            StatusReadout.ofTraits(
+              enemy.traits,
+              registry.charges,
+              l10n,
+              l10n.localeName,
+            ),
+            hasLength(enemy.traits.length),
+            reason: enemy.id,
+          );
+          final sheet = EnemySheetView.of(
+            EnemyInstance(
+              data: enemy,
+              stats:
+                  EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
+              currentIntent: enemy.intents.first,
+            ),
+            charges: registry.charges,
+            l10n: l10n,
+            locale: l10n.localeName,
+          );
+          expect(sheet.traits, hasLength(enemy.traits.length),
+              reason: enemy.id);
+        }
+        for (final trait in enemy.traits.whereType<RiposteTrait>()) {
+          for (final effect in trait.effects) {
+            expect(
+              RiposteTrait.castable.any((line) => line.admits(effect)),
+              isTrue,
+              reason: enemy.id,
+            );
+          }
+        }
       }
+
+      // Deux gardes contre un parcours vide.
+      expect(
+        {
+          for (final e in registry.enemies)
+            if (e.traits.isNotEmpty) e.id,
+        },
+        {'kobold_eclaireur', 'slime_braise', 'slime_givre', 'slime_orage'},
+      );
+      expect(
+        {
+          for (final e in registry.enemies)
+            if (e.intents.any((i) => i.effects.length == 2)) e.id,
+        },
+        {
+          'araignee_venimeuse',
+          'corbeau_charognard',
+          'gobelin',
+          'slime_braise',
+          'slime_givre',
+          'slime_orage',
+        },
+      );
     });
   });
 }

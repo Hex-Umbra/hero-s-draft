@@ -10,6 +10,9 @@ import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/services/debug_actions.dart';
+import 'package:roguelike_card_game/game/systems/encounter_system.dart';
+import 'package:roguelike_card_game/game/systems/enemy_trait_rules.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
@@ -377,6 +380,70 @@ void main() {
       );
       DebugActions.spawnEnemy(container.read, goblinData);
       expect(container.read(combatProvider).enemies.length, 1);
+    });
+
+    test('setTraitChance force la chance des traits d une instance, null rend '
+        'la donnee chargee', () async {
+      final esquiveur = EnemyData(
+        id: 'esquiveur',
+        nameEn: 'Dodger',
+        nameFr: 'Esquiveur',
+        maxHp: 20,
+        baseDamage: 5,
+        spritePath: 'esquiveur.png',
+        tier: 1,
+        intents: [attackIntent(5)],
+        traits: const [DodgeTrait(20)],
+      );
+      final container = ProviderContainer(
+        overrides: [
+          xpCurveProvider.overrideWithValue(_d67),
+          shippedChargeOverride(),
+          gameDataLoaderProvider.overrideWith(
+            (ref) async => GameDataRegistry(
+              enemies: [esquiveur],
+              heroes: const [],
+              cards: const [],
+              events: const [],
+              passives: const [],
+              relics: const [],
+              forgeUpgrades: const [],
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.read(debugRunProvider.notifier).requestDebugRun();
+      container.read(runProvider.notifier).startNewRun(paladin);
+      await container.read(gameDataLoaderProvider.future);
+      final enemy = EnemyInstance(
+        data: esquiveur,
+        stats: EntityStats(maxPv: 20, currentPv: 20, armure: 0, might: 5),
+      );
+      container
+          .read(combatProvider.notifier)
+          .updateState(CombatState(enemies: [enemy]));
+      EnemyInstance current() => container.read(combatProvider).enemies.single;
+
+      DebugActions.setTraitChance(container.read, enemy.id, 100);
+      expect(EnemyTraitRules.dodgeChance(current()), 100);
+
+      DebugActions.setTraitChance(container.read, enemy.id, 0);
+      expect(current().data.traits, hasLength(1));
+      expect(EnemyTraitRules.dodgeChance(current()), 0);
+
+      DebugActions.setTraitChance(container.read, enemy.id, null);
+      expect(EnemyTraitRules.dodgeChance(current()), 20);
+
+      DebugActions.setTraitChance(container.read, enemy.id, 100);
+      final before = container.read(combatProvider);
+      DebugActions.setTraitChance(container.read, 'absent', 0);
+      expect(container.read(combatProvider), same(before));
+    });
+
+    test('maxEnemiesOnBoard vaut EncounterSystem.boardEnemies', () {
+      expect(DebugActions.maxEnemiesOnBoard, EncounterSystem.boardEnemies);
+      expect(DebugActions.maxEnemiesOnBoard, 6);
     });
 
     test('hors d une run debug, spawnEnemy n ajoute rien', () {

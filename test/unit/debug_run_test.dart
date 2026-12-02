@@ -38,7 +38,7 @@ void main() {
       expect(container.read(debugRunProvider).isDebugRun, isFalse);
     });
 
-    test('le bouton Run Debug marque la run nee deux ecrans plus loin', () {
+    test('le bouton Run Debug marque la run nee a l entree dans l Umbra', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 

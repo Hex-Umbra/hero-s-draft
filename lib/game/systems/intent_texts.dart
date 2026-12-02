@@ -47,15 +47,21 @@ abstract final class IntentPips {
         ),
       ];
     }
-    return [for (final effect in intent.effects) _pip(effect, skipped)];
+    return [for (final effect in intent.effects) _pip(effect, skipped, l10n)];
   }
 
-  static IntentPip _pip(EnemyEffect effect, bool skipped) {
-    final (icon, color) = visuals(IntentKind.of(effect));
+  static IntentPip _pip(
+    EnemyEffect effect,
+    bool skipped,
+    AppLocalizations l10n,
+  ) {
+    final (icon, color) = effect.line!.role == CastableRole.follow
+        ? followVisuals(effect)
+        : visuals(IntentKind.of(effect));
     return IntentPip(
       icon: icon,
       color: skipped ? Colors.white38 : color,
-      value: IntentTexts.compactValue(effect),
+      value: IntentTexts.compactValue(effect, l10n),
       struck: skipped,
       waiting: false,
     );
@@ -72,31 +78,78 @@ abstract final class IntentPips {
         IntentKind.defend => (Icons.shield, const Color(0xFF448AFF)),
         IntentKind.buff => (Icons.trending_up, const Color(0xFFE040FB)),
       };
+
+  /// L'icône et la couleur du complément d'un coup : celles du statut ou de
+  /// la charge qu'il pose, le cœur vert du vol de vie, la pièce du larcin
+  /// (A15).
+  static (IconData, Color) followVisuals(EnemyEffect effect) {
+    final key = effect.effect.type == 'apply_status'
+        ? effect.effect.statusId
+        : effect.effect.type;
+    return switch (key) {
+      'poison' => (Icons.science_rounded, Colors.greenAccent),
+      'freeze' => (Icons.ac_unit_rounded, Colors.lightBlueAccent),
+      'burn' => (Icons.local_fire_department_rounded, Colors.orangeAccent),
+      'shock' => (Icons.flash_on_rounded, Colors.amberAccent),
+      'lifesteal' => (Icons.favorite_rounded, const Color(0xFF69F0AE)),
+      'steal_gold' => (Icons.paid_rounded, const Color(0xFFFFD54F)),
+      _ => throw ArgumentError.value(
+          key,
+          'effect',
+          "aucune pastille pour ce complément",
+        ),
+    };
+  }
 }
 
 /// Les trois textes d'une intention : la valeur de sa pastille, la phrase et le
 /// libellé de son infobulle.
 abstract final class IntentTexts {
-  /// La valeur affichée dans la pastille d'un effet : les dégâts nus d'un
+  /// La valeur affichée dans la pastille d'un effet : la valeur nue d'un
+  /// complément (un pourcentage pour le vol de vie), les dégâts nus d'un
   /// `damage`, un gain signé pour tout autre effet.
-  static String compactValue(EnemyEffect effect) =>
-      effect.effect.type == 'damage'
-          ? '${effect.effect.value}'
-          : '+${effect.effect.value}';
+  static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
+    final value = effect.effect.value;
+    if (effect.line?.role == CastableRole.follow) {
+      return effect.effect.type == 'lifesteal'
+          ? l10n.intentPercent(value)
+          : '$value';
+    }
+    return effect.effect.type == 'damage' ? '$value' : '+$value';
+  }
 
   /// La phrase de l'infobulle d'une intention, sous son libellé complet,
-  /// choisie sur le genre de son premier effet (B10). [skippedState] est le
-  /// nom de l'état rompu d'un ennemi qui ne fera rien ce tour : sa phrase
-  /// remplace l'explication de l'intention.
+  /// choisie sur le genre de son premier effet (B10), ou, avec un complément,
+  /// sur le genre de celui-ci. [skippedState] est le nom de l'état rompu d'un
+  /// ennemi qui ne fera rien ce tour : sa phrase remplace l'explication de
+  /// l'intention. [statusName] nomme le statut ou la charge d'un complément ;
+  /// `l10n.statusName` par défaut.
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
     required String enemyName,
     String? skippedState,
+    String Function(String id)? statusName,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     if (skippedState != null) return l10n.intentSkipped(skippedState);
     final value = intent.lead.effect.value;
+    if (intent.effects.length == 2) {
+      final follow = intent.effects[1];
+      final amount = follow.effect.value;
+      return switch (IntentFollow.of(follow)) {
+        IntentFollow.afflict => l10n.intentAttackAfflictExplanation(
+            enemyName,
+            value,
+            amount,
+            (statusName ?? l10n.statusName)(follow.effect.statusId!),
+          ),
+        IntentFollow.drain =>
+          l10n.intentAttackDrainExplanation(enemyName, value, amount),
+        IntentFollow.steal =>
+          l10n.intentAttackStealExplanation(enemyName, value, amount),
+      };
+    }
     return switch (IntentKind.of(intent.lead)) {
       IntentKind.quickAttack ||
       IntentKind.attack ||

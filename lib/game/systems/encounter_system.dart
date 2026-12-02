@@ -24,6 +24,10 @@ class EncounterSystem {
   static const int _tierUnlockBracketSize = 5;
   static const int maxTierAuthored = 3;
 
+  /// Ce que paie un ennemi qui porte un effet, une fois : un prix fixe, qui ne
+  /// suit pas l'acte (B58).
+  static const double effectPrice = 6.0;
+
   /// Which 2-act difficulty bracket this act falls in (0 for acts 1-2, 1 for acts 3-4, ...).
   static int getActBracket(int act) => ((act - 1) / _actBracketSize).floor();
 
@@ -177,6 +181,36 @@ class EncounterSystem {
         bossDmgMultiplier;
   }
 
+  /// Le plateau : cinq places, six ennemis au plus (B21, B30 ; spec P-05
+  /// vague 4, A5).
+  static const int boardPlaces = 5;
+  static const int boardEnemies = 6;
+
+  /// Vrai si [incoming] entre sur un plateau de [board] : la somme des places
+  /// reste au plus [boardPlaces], le compte au plus [boardEnemies] (A5).
+  static bool fitsOnBoard(Iterable<EnemyData> board, EnemyData incoming) {
+    var places = incoming.place;
+    var count = 1;
+    for (final data in board) {
+      places += data.place;
+      count++;
+    }
+    return places <= boardPlaces && count <= boardEnemies;
+  }
+
+  /// Combien de têtes de [queue] entrent sur [board], dans l'ordre : la file
+  /// avance tant que sa tête tient, et aucun ne passe devant (B19, A5). Lue
+  /// par l'ouverture du combat et par la réserve.
+  static int boardEntrants(Iterable<EnemyData> board, List<EnemyData> queue) {
+    final filled = [...board];
+    var entered = 0;
+    while (entered < queue.length && fitsOnBoard(filled, queue[entered])) {
+      filled.add(queue[entered]);
+      entered++;
+    }
+    return entered;
+  }
+
   /// Calculates the combat rating for a given enemy under specific parameters.
   static double calculateCombatRating({
     required EnemyData data,
@@ -206,7 +240,12 @@ class EncounterSystem {
     final int hpScale = (data.maxHp * hpMultiplier).round();
     final int damageScale = (data.baseDamage * damageMultiplier).round();
 
-    return (data.tier * 15.0) + (hpScale / 4.0) + (damageScale * 2.0) * (1.0 + data.critChance / 100.0);
+    final double rating = (data.tier * 15.0) +
+        (hpScale / 4.0) +
+        (damageScale * 2.0) * (1.0 + data.critChance / 100.0);
+    // L'effet se paie une fois, à prix fixe, puis une demi-place paie la
+    // moitié de tout, effet compris (A3, B58).
+    return (rating + (data.carriesEffect ? effectPrice : 0.0)) * data.place;
   }
 
   static List<EnemyData> generateEnemiesForLevel(
@@ -271,12 +310,14 @@ class EncounterSystem {
 
     final List<EnemyData> generatedEnemies = [];
     double remainingBudget = finalBudget;
+    // Le plafond de l'acte compte des places, non des ennemis (A2).
+    double placesLeft = maxEnemies.toDouble();
 
     // Choose enemies without exceeding remaining budget or the act-scaled cap
-    while (remainingBudget > 0 && generatedEnemies.length < maxEnemies) {
+    while (remainingBudget > 0 && placesLeft > 0) {
       final candidates = enemyPool.where((enemy) {
         final rating = calculateCombatRatingForEnemy(enemy);
-        return rating <= remainingBudget;
+        return enemy.place <= placesLeft && rating <= remainingBudget;
       }).toList();
 
       if (candidates.isEmpty) {
@@ -286,6 +327,7 @@ class EncounterSystem {
       final chosen = candidates[_rng.nextInt(candidates.length)];
       generatedEnemies.add(chosen);
       remainingBudget -= calculateCombatRatingForEnemy(chosen);
+      placesLeft -= chosen.place;
     }
 
     // Fallback if no enemies could fit into budget: choose the one with the lowest combat rating

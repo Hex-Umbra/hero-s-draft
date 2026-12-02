@@ -1225,4 +1225,170 @@ void main() {
       expect(deckNotifier.state.reshuffleCount, 0);
     });
   });
+
+  group('Le plateau a cinq places et six ennemis (P-05 vague 4)', () {
+    final paladinHero = HeroData(
+      id: 'paladin',
+      nameEn: 'Paladin',
+      nameFr: 'Paladin',
+      descriptionEn: 'A holy knight',
+      descriptionFr: 'Un saint chevalier',
+      classCard: 'paladin.png',
+      maxHp: 100,
+      maxMana: 3,
+      luck: 0,
+      mastery: 0,
+    );
+    final pion = EnemyData(
+      id: 'pion',
+      maxHp: 4,
+      baseDamage: 1,
+      spritePath: '',
+      intents: [attackIntent(1)],
+    );
+    final ratPion = EnemyData(
+      id: 'pion',
+      maxHp: 4,
+      baseDamage: 1,
+      spritePath: '',
+      place: 0.5,
+      intents: [attackIntent(1)],
+    );
+    final slime = EnemyData(
+      id: 'slime',
+      maxHp: 18,
+      baseDamage: 4,
+      spritePath: '',
+      intents: [attackIntent(4)],
+    );
+    final rat = EnemyData(
+      id: 'rat',
+      maxHp: 8,
+      baseDamage: 3,
+      spritePath: '',
+      place: 0.5,
+      intents: [attackIntent(3)],
+    );
+
+    late ProviderContainer container;
+    late CombatController combat;
+
+    setUp(() {
+      container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.read(runProvider.notifier).startNewRun(paladinHero);
+      combat = container.read(combatProvider.notifier);
+    });
+
+    EnemyInstance instance(String id, EnemyData data) => EnemyInstance(
+          id: id,
+          data: data,
+          stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
+        );
+
+    List<EnemyInstance> row(String prefix, EnemyData data, int n) =>
+        [for (var i = 1; i <= n; i++) instance('$prefix$i', data)];
+
+    void setBoard(List<EnemyInstance> enemies, List<EnemyInstance> pending) {
+      combat.state = CombatState(
+        enemies: enemies,
+        pendingEnemies: pending,
+        turnPhase: TurnPhase.player,
+      );
+    }
+
+    void kill(String id) {
+      final target = combat.currentState.enemies.firstWhere((e) => e.id == id);
+      combat.updateEnemyStats(id, target.stats.copyWith(currentPv: 0));
+      combat.cleanDeadEnemies();
+    }
+
+    List<String> ids(List<EnemyInstance> list) => [for (final e in list) e.id];
+
+    test('l ouverture : cinq ennemis d une place, le sixieme en reserve', () {
+      combat.initializeCombat(1, MapNodeType.combat, [pion], act: 6);
+
+      final state = combat.currentState;
+      expect(state.enemies.length, 5);
+      expect(state.enemies.every((e) => e.currentIntent != null), isTrue);
+      expect(state.pendingEnemies.length, 1);
+      expect(state.pendingEnemies.single.currentIntent, isNull);
+    });
+
+    test('l ouverture : six rats sur le plateau, les autres en reserve', () {
+      combat.initializeCombat(1, MapNodeType.combat, [ratPion], act: 6);
+
+      final state = combat.currentState;
+      expect(state.enemies.length, 6);
+      expect(state.pendingEnemies.length, 6);
+    });
+
+    test('un mort d une place fait entrer deux rats', () {
+      setBoard(
+        row('s', slime, 5),
+        [instance('r1', rat), instance('r2', rat), instance('s6', slime)],
+      );
+
+      kill('s1');
+
+      final state = combat.currentState;
+      expect(ids(state.enemies), ['s2', 's3', 's4', 's5', 'r1', 'r2']);
+      expect(ids(state.pendingEnemies), ['s6']);
+    });
+
+    test('la file stricte : une tete d une place bloque les rats qui la suivent', () {
+      setBoard(
+        [...row('s', slime, 4), instance('r1', rat), instance('r2', rat)],
+        [instance('s5', slime), instance('r3', rat)],
+      );
+
+      kill('r1');
+
+      final state = combat.currentState;
+      expect(state.enemies.length, 5);
+      expect(ids(state.pendingEnemies), ['s5', 'r3']);
+    });
+
+    test('un ennemi d une place attend la place que deux rats liberent', () {
+      setBoard(
+        [...row('s', slime, 4), instance('r1', rat), instance('r2', rat)],
+        [instance('s5', slime), instance('r3', rat)],
+      );
+      kill('r1');
+
+      kill('r2');
+
+      final state = combat.currentState;
+      expect(state.enemies.any((e) => e.id == 's5'), isTrue);
+      expect(
+        state.enemies.firstWhere((e) => e.id == 's5').currentIntent,
+        isNotNull,
+      );
+      expect(ids(state.pendingEnemies), ['r3']);
+    });
+
+    test('six ennemis d une place poses par le debug, puis un mort : personne n entre', () {
+      setBoard(row('s', slime, 6), [instance('s7', slime)]);
+
+      kill('s1');
+
+      final state = combat.currentState;
+      expect(state.enemies.length, 5);
+      expect(state.pendingEnemies.length, 1);
+    });
+
+    test('la victoire attend la reserve vide', () {
+      setBoard([instance('r1', rat)], [instance('r2', rat)]);
+
+      kill('r1');
+
+      expect(combat.currentState.isCombatEnded, isFalse);
+      expect(ids(combat.currentState.enemies), ['r2']);
+
+      kill('r2');
+
+      expect(combat.currentState.isCombatEnded, isTrue);
+      expect(combat.currentState.isVictory, isTrue);
+    });
+  });
 }

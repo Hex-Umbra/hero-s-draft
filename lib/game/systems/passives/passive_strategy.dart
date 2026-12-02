@@ -28,12 +28,17 @@ class PassiveEvent {
   /// sa remise à zéro (spec §1.1, §6.3).
   final int? survivingArmor;
 
+  /// Les ennemis que la carte jouée a entièrement manqués — tous ses coups sur
+  /// eux esquivés, l'écho compris (spec P-05 vague 4, B143) ; vide sinon.
+  final Set<String> dodgedEnemyIds;
+
   const PassiveEvent(
     this.trigger, {
     this.card,
     this.enemyId,
     this.absorbedDamage,
     this.survivingArmor,
+    this.dodgedEnemyIds = const {},
   });
 }
 

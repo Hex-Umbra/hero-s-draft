@@ -130,7 +130,7 @@ démarrage** (`game_data_loader_test.dart` le garde). Le registre la porte en `x
 
 Le registre les porte avec un défaut vide, comme `charges` : un registre construit à la main n'a ni cadre ni lieu, et un écran sans lieu garde son fond d'avant. `entity_id_convention_test.dart` compte `tier_frames.json` parmi les documents de configuration.
 
-*Sur la branche de la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **les cadres partent** (B101) — `tier_frames.json`, `frames/`, `TierFrameTable` et
+*Depuis la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **les cadres partent** (B101) — `tier_frames.json`, `frames/`, `TierFrameTable` et
 `tierFrameFaults` avec eux. À leur place, `loadGameDataRegistry` lit `assetsMatching('assets/data/tier_marks/*')`
 et le passe à `TierMarkCatalog.fromAssetKeys` (`lib/models/data/tier_mark_data.dart`), **sans JSON** : un nom
 autre que `tier_<n>.png` ou un fichier qui n'est pas un `.png` y sont des fautes, que `fault` remonte, et

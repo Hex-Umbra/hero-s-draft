@@ -1,11 +1,9 @@
 ### 5.3. Composants Flame (`lib/game/components/`)
 
 > [!NOTE]
-> **Le plateau décrit ici est celui de la mise en scène** (vague 3 bis du bestiaire, livrée sur la branche
-> `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du
-> propriétaire — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)). Sur `main`,
-> la carte d'ennemi composée de la vague 2 ([ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md))
-> est toujours en place.
+> **Le plateau décrit ici est celui de la mise en scène** (vague 3 bis du bestiaire, fusionnée dans `main` le 2026-11-30 par la PR #64 — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)). La carte d'ennemi
+> composée de la vague 2 ([ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md))
+> a quitté `main` avec elle.
 
 | Composant | Héritage | Rôle | Priorité Z |
 |:---|:---|:---|:---|

@@ -1,9 +1,13 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
+import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
+import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
@@ -14,6 +18,8 @@ import 'unit/enemy_phase_helper.dart';
 import 'unit/intent_fixtures.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('EncounterSystem & Wave Reserve Tests', () {
     final slimeData = EnemyData(
       id: 'slime',
@@ -338,16 +344,15 @@ void main() {
       final runController = container.read(runProvider.notifier);
       runController.startNewRun(paladinHero);
 
-      final active1 = EnemyInstance(
-        id: 'active_1',
-        data: slimeData,
-        stats: EntityStats(maxPv: 18, currentPv: 18, armure: 0, might: 4),
-      );
-      final active2 = EnemyInstance(
-        id: 'active_2',
-        data: slimeData,
-        stats: EntityStats(maxPv: 18, currentPv: 18, armure: 0, might: 4),
-      );
+      // Le plateau est plein : cinq slimes d'une place, deux en réserve.
+      final actives = [
+        for (var i = 1; i <= 5; i++)
+          EnemyInstance(
+            id: 'active_$i',
+            data: slimeData,
+            stats: EntityStats(maxPv: 18, currentPv: 18, armure: 0, might: 4),
+          ),
+      ];
       final reserve1 = EnemyInstance(
         id: 'reserve_1',
         data: goblinData,
@@ -360,7 +365,7 @@ void main() {
       );
 
       combatController.state = CombatState(
-        enemies: [active1, active2],
+        enemies: actives,
         pendingEnemies: [reserve1, reserve2],
         defeatedEnemies: const [],
         turnPhase: TurnPhase.player,
@@ -382,7 +387,7 @@ void main() {
       expect(combatController.currentState.enemies.any((e) => e.id == 'active_2'), isTrue);
       expect(combatController.currentState.enemies.any((e) => e.id == 'reserve_1'), isTrue);
       expect(combatController.currentState.enemies.any((e) => e.id == 'active_1'), isFalse);
-      expect(combatController.currentState.enemies.length, 2);
+      expect(combatController.currentState.enemies.length, 5);
 
       expect(combatController.currentState.pendingEnemies.length, 1);
       expect(combatController.currentState.pendingEnemies.first.id, 'reserve_2');
@@ -408,16 +413,18 @@ void main() {
 
       // Both active_2 and reserve_1 died. Since reserve_2 is in pending,
       // reserve_2 should be pulled, and the combat should NOT be ended yet.
-      expect(combatController.currentState.enemies.length, 1);
-      expect(combatController.currentState.enemies.first.id, 'reserve_2');
+      expect(combatController.currentState.enemies.length, 4);
+      expect(combatController.currentState.enemies.any((e) => e.id == 'reserve_2'), isTrue);
       expect(combatController.currentState.pendingEnemies.isEmpty, isTrue);
       expect(combatController.currentState.isCombatEnded, isFalse);
 
-      // 3. Defeat the last reserve enemy
-      combatController.updateEnemyStats(
-        'reserve_2',
-        EntityStats(maxPv: 28, currentPv: 0, armure: 0, might: 5),
-      );
+      // 3. Defeat the four remaining enemies
+      for (final enemy in combatController.currentState.enemies) {
+        combatController.updateEnemyStats(
+          enemy.id,
+          EntityStats(maxPv: enemy.stats.maxPv, currentPv: 0, armure: 0, might: 0),
+        );
+      }
       runEnemyPhaseStart(combatController);
 
       // All enemies dead and no pending. Victory!
@@ -586,6 +593,288 @@ void main() {
       expect(budget.baseBudget, closeTo(40.0, 0.0001));
       expect(budget.nodeMultiplier, closeTo(1.0, 0.0001));
       expect(budget.finalBudget, closeTo(40.0, 0.0001));
+    });
+  });
+
+  group('La place, le prix et le plateau (P-05 vague 4)', () {
+    final ratData = EnemyData(
+      id: 'rat',
+      maxHp: 8,
+      baseDamage: 3,
+      spritePath: '',
+      critChance: 5,
+      place: 0.5,
+      intents: [attackIntent(3)],
+    );
+    final slimeData = EnemyData(
+      id: 'slime',
+      maxHp: 18,
+      baseDamage: 4,
+      spritePath: '',
+      critChance: 5,
+      intents: [attackIntent(4)],
+    );
+    final goblinData = EnemyData(
+      id: 'goblin',
+      maxHp: 28,
+      baseDamage: 5,
+      spritePath: '',
+      critChance: 10,
+      intents: [attackIntent(5)],
+    );
+
+    double price(EnemyData data) => EncounterSystem.calculateCombatRating(
+          data: data,
+          enemyLevel: 1,
+          act: 1,
+          isBoss: false,
+          isElite: false,
+        );
+
+    test('une demi-place coute la moitie du prix : le Rat a 11,65', () {
+      expect(price(ratData), closeTo(11.65, 0.01));
+      final full = EnemyData(
+        id: 'rat',
+        maxHp: 8,
+        baseDamage: 3,
+        spritePath: '',
+        critChance: 5,
+        place: 1,
+        intents: [attackIntent(3)],
+      );
+      expect(price(full), closeTo(23.3, 0.01));
+    });
+
+    test('les quatre ennemis d aujourd hui : leur prix, le Gobelin a 39 avec son larcin', () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      EnemyData shipped(String id) =>
+          registry.enemies.firstWhere((enemy) => enemy.id == id);
+
+      expect(price(shipped('slime')), closeTo(27.9, 0.01));
+      expect(price(shipped('gobelin')), closeTo(39.0, 0.01));
+      expect(price(shipped('squelette')), closeTo(53.1, 0.01));
+      expect(price(shipped('orc')), closeTo(75.9, 0.01));
+    });
+
+    test(
+        'B130 sur les onze ennemis livres : le prix de la spec 4.6, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc excepte',
+        () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      expect(registry.enemies, hasLength(11));
+      const prices = {
+        'rat': 11.65,
+        'slime_givre': 31.8,
+        'slime_braise': 31.8,
+        'slime_orage': 33.9,
+        'araignee_venimeuse': 29.2,
+        'corbeau_charognard': 33.4,
+        'kobold_eclaireur': 32.9,
+        'gobelin': 39.0,
+        'slime': 27.9,
+        'squelette': 53.1,
+        'orc': 75.9,
+      };
+      for (final e in registry.enemies) {
+        expect(price(e), closeTo(prices[e.id]!, 0.01), reason: e.id);
+        if (e.id == 'orc') continue;
+        expect(e.xp, (price(e) / 5).floor() * 5, reason: e.id);
+        expect(e.gold, 5 + e.xp ~/ 5, reason: e.id);
+      }
+      final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
+      expect((orc.xp, orc.gold), (100, 25));
+    });
+
+    EnemyIntent stealIntent() => EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'damage', value: 5),
+            EnemyEffectTarget.hero,
+          ),
+          EnemyEffect(
+            CardEffect(type: 'steal_gold', value: 5),
+            EnemyEffectTarget.hero,
+          ),
+        ]);
+
+    EnemyIntent poisonIntent() => EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'damage', value: 1),
+            EnemyEffectTarget.hero,
+          ),
+          EnemyEffect(
+            CardEffect(
+              type: 'apply_status',
+              value: 1,
+              statusId: 'poison',
+              duration: 3,
+            ),
+            EnemyEffectTarget.hero,
+          ),
+        ]);
+
+    EnemyData withIntents(
+      List<EnemyIntent> intents, {
+      String id = 'goblin',
+      double place = 1.0,
+    }) =>
+        EnemyData(
+          id: id,
+          maxHp: 28,
+          baseDamage: 5,
+          spritePath: '',
+          critChance: 10,
+          place: place,
+          intents: intents,
+        );
+
+    test('un ennemi qui porte un effet paie 6, une fois', () {
+      expect(
+        price(withIntents([attackIntent(5), stealIntent()])),
+        closeTo(39.0, 0.01),
+      );
+      expect(
+        price(withIntents([attackIntent(5), stealIntent(), poisonIntent()])),
+        closeTo(39.0, 0.01),
+      );
+    });
+
+    test('la Puissance et l Armure ne paient rien', () {
+      final plain = withIntents([attackIntent(5)], id: 'orc');
+      final buffed = withIntents(
+        [attackIntent(5), guardIntent(5), mightIntent(1)],
+        id: 'orc',
+      );
+      expect(buffed.carriesEffect, isFalse);
+      expect(price(buffed), closeTo(price(plain), 0.001));
+    });
+
+    test('le prix d un effet ne suit pas l acte, la place le divise', () {
+      double gap(double place) {
+        double at(List<EnemyIntent> intents) =>
+            EncounterSystem.calculateCombatRating(
+              data: withIntents(intents, place: place),
+              enemyLevel: 1,
+              act: 7,
+              isBoss: false,
+              isElite: true,
+            );
+        return at([attackIntent(5), stealIntent()]) - at([attackIntent(5)]);
+      }
+
+      expect(gap(1.0), closeTo(6.0, 0.001));
+      expect(gap(0.5), closeTo(3.0, 0.001));
+    });
+
+    test('carriesEffect : une ligne priced ; des quatre ennemis d aujourd hui, le Gobelin seul', () async {
+      expect(withIntents([attackIntent(1), poisonIntent()]).carriesEffect, isTrue);
+      expect(withIntents([attackIntent(5)]).carriesEffect, isFalse);
+
+      final registry = await loadGameDataRegistry(rootBundle);
+      for (final id in ['slime', 'gobelin', 'squelette', 'orc']) {
+        expect(
+          registry.enemies.firstWhere((enemy) => enemy.id == id).carriesEffect,
+          id == 'gobelin' ? isTrue : isFalse,
+          reason: id,
+        );
+      }
+    });
+
+    test('a l acte 1, un Rat tire ne laisse tirer qu un Rat', () {
+      final seen = <String>{};
+      for (var i = 0; i < 200; i++) {
+        final ids = [
+          for (final enemy in EncounterSystem.generateEnemiesForLevel(
+            1,
+            [ratData, slimeData],
+            nodeType: MapNodeType.combat,
+            act: 1,
+          ))
+            enemy.id,
+        ];
+        expect(ids, anyOf(equals(['slime']), equals(['rat', 'rat'])));
+        seen.add(ids.join(','));
+      }
+      expect(seen, {'slime', 'rat,rat'});
+    });
+
+    test('la somme des places ne depasse jamais maxEnemies', () {
+      for (var act = 1; act <= 8; act++) {
+        for (final type in [
+          MapNodeType.combat,
+          MapNodeType.elite,
+          MapNodeType.boss,
+        ]) {
+          final cap = switch (type) {
+            MapNodeType.boss => EncounterSystem.getMaxEnemiesForBoss(act),
+            MapNodeType.elite => EncounterSystem.getMaxEnemiesForElite(act),
+            _ => EncounterSystem.getMaxEnemiesForNormalCombat(act),
+          };
+          for (var i = 0; i < 30; i++) {
+            final drawn = EncounterSystem.generateEnemiesForLevel(
+              1,
+              [ratData, slimeData, goblinData],
+              nodeType: type,
+              act: act,
+              playerMaxHp: 500,
+            );
+            final places = drawn.fold<double>(0, (sum, e) => sum + e.place);
+            expect(places, lessThanOrEqualTo(cap), reason: '$type acte $act');
+          }
+        }
+      }
+    });
+
+    test('fitsOnBoard : cinq places et six ennemis', () {
+      List<EnemyData> many(EnemyData data, int n) => List.filled(n, data);
+
+      expect(EncounterSystem.fitsOnBoard(const [], slimeData), isTrue);
+      expect(EncounterSystem.fitsOnBoard(many(slimeData, 4), slimeData), isTrue);
+      expect(EncounterSystem.fitsOnBoard(many(slimeData, 5), ratData), isFalse);
+      expect(
+        EncounterSystem.fitsOnBoard([...many(slimeData, 4), ratData], ratData),
+        isTrue,
+      );
+      expect(
+        EncounterSystem.fitsOnBoard(
+          [...many(slimeData, 3), ...many(ratData, 3)],
+          ratData,
+        ),
+        isFalse,
+      );
+      expect(EncounterSystem.fitsOnBoard(many(ratData, 6), ratData), isFalse);
+    });
+
+    test('boardEntrants : la file avance tant que sa tete tient, aucun ne passe devant', () {
+      List<EnemyData> many(EnemyData data, int n) => List.filled(n, data);
+
+      expect(EncounterSystem.boardEntrants(const [], many(slimeData, 6)), 5);
+      expect(
+        EncounterSystem.boardEntrants(
+          const [],
+          [...many(slimeData, 4), ...many(ratData, 2)],
+        ),
+        6,
+      );
+      expect(
+        EncounterSystem.boardEntrants(
+          const [],
+          [...many(slimeData, 3), ...many(ratData, 4)],
+        ),
+        6,
+      );
+      expect(
+        EncounterSystem.boardEntrants(
+          [...many(slimeData, 4), ratData],
+          [slimeData, ratData],
+        ),
+        0,
+      );
+      expect(
+        EncounterSystem.boardEntrants(
+          many(slimeData, 3),
+          [ratData, ratData, slimeData, slimeData],
+        ),
+        3,
+      );
     });
   });
 }

@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import '../../../models/data/charge_data.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/status_effect.dart';
 import '../../systems/charge_rules.dart';
@@ -10,7 +13,7 @@ import 'enemy_effect_resolver.dart';
 abstract class EnemyEffectStrategy {
   const EnemyEffectStrategy();
 
-  void resolve(EnemyCast cast, EnemyEffect effect);
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike);
 }
 
 /// `damage` vers le héros.
@@ -18,7 +21,7 @@ class StrikeHeroStrategy extends EnemyEffectStrategy {
   const StrikeHeroStrategy();
 
   @override
-  void resolve(EnemyCast cast, EnemyEffect effect) {
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
     assert(effect.target == EnemyEffectTarget.hero);
     final caster = cast.caster!;
     final (dmg, isCrit) = DamagePipeline.calculate(
@@ -29,7 +32,9 @@ class StrikeHeroStrategy extends EnemyEffectStrategy {
     );
 
     cast.run.updateHeroStats((s) => ChargeRules.noteHit(s, cast.charges));
+    final pvBefore = cast.run.currentState.heroStats.currentPv;
     cast.run.takeDamage(dmg, isCrit: isCrit);
+    strike.hpLost = pvBefore - cast.run.currentState.heroStats.currentPv;
   }
 }
 
@@ -38,7 +43,7 @@ class GainArmorStrategy extends EnemyEffectStrategy {
   const GainArmorStrategy();
 
   @override
-  void resolve(EnemyCast cast, EnemyEffect effect) {
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
     assert(effect.target == EnemyEffectTarget.self);
     final caster = cast.caster!;
     cast.combat.updateEnemy(
@@ -58,18 +63,78 @@ class ApplyStatusStrategy extends EnemyEffectStrategy {
   const ApplyStatusStrategy();
 
   @override
-  void resolve(EnemyCast cast, EnemyEffect effect) {
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    final statusId = effect.effect.statusId!;
+    switch (effect.target) {
+      case EnemyEffectTarget.self:
+        final caster = cast.caster!;
+        final status = EffectResolver.createStatus(
+          statusId,
+          effect.effect.value,
+          effect.effect.duration ?? 1,
+          sourceId: StatusSource.enemy(caster.data.id),
+        )!;
+        cast.combat.updateEnemy(
+          caster.copyWith(stats: caster.stats.addStatus(status)),
+        );
+      case EnemyEffectTarget.hero:
+        final charge = cast.charges[statusId];
+        if (charge != null) {
+          cast.run.updateHeroStats(
+            (s) => ChargeRules.pose(
+              s,
+              charge,
+              effect.effect.value,
+              ChargeBearer.hero,
+            ),
+          );
+          return;
+        }
+        cast.run.addStatus(
+          EffectResolver.createStatus(
+            statusId,
+            effect.effect.value,
+            effect.effect.duration ?? 1,
+          )!,
+        );
+    }
+  }
+}
+
+/// `lifesteal` sur soi : le lanceur se soigne d'une part des PV que le coup
+/// vient de faire perdre au héros, arrondie à la demie vers le haut (B140).
+class DrainStrategy extends EnemyEffectStrategy {
+  const DrainStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
     assert(effect.target == EnemyEffectTarget.self);
+    final healed = (effect.effect.value * strike.hpLost + 50) ~/ 100;
+    if (healed == 0) return;
     final caster = cast.caster!;
-    final status = EffectResolver.createStatus(
-      effect.effect.statusId!,
-      effect.effect.value,
-      effect.effect.duration ?? 1,
-      sourceId: StatusSource.enemy(caster.data.id),
-    )!;
+    final stats = caster.stats;
     cast.combat.updateEnemy(
-      caster.copyWith(stats: caster.stats.addStatus(status)),
+      caster.copyWith(
+        stats: stats.copyWith(
+          currentPv: math.min(stats.maxPv, stats.currentPv + healed),
+        ),
+      ),
     );
+  }
+}
+
+/// `steal_gold` vers le héros : l'or pris, plafonné à celui du héros, passe au
+/// butin du lanceur.
+class StealGoldStrategy extends EnemyEffectStrategy {
+  const StealGoldStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.target == EnemyEffectTarget.hero);
+    final stolen = cast.inventory.loseGold(effect.effect.value);
+    if (stolen == 0) return;
+    final caster = cast.caster!;
+    cast.combat.updateEnemy(caster.copyWith(loot: caster.loot + stolen));
   }
 }
 
@@ -77,4 +142,6 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'damage': StrikeHeroStrategy(),
   'armor': GainArmorStrategy(),
   'apply_status': ApplyStatusStrategy(),
+  'lifesteal': DrainStrategy(),
+  'steal_gold': StealGoldStrategy(),
 };

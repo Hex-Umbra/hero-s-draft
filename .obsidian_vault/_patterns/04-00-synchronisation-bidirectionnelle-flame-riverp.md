@@ -26,16 +26,16 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 | `onPhaseChanged` | Changement de phase |
 | `onStartEnemyTurn` / `onEndEnemyTurn` | Début/fin de phase ennemie |
 | `onResolveFireWave` / `onResolveEnemyStatuses` | Vague 7 : la vague suivante de la chaîne du Feu, puis les autres statuts des ennemis |
-| `onEnemyActions` | *Branche `feat/v0.6.3-langage-des-intentions`.* Les actions de la phase ennemie, une à une, tirées de `CombatController.enemyActions()` — `Iterable<EnemyAction> Function()` (§4.3) |
+| `onEnemyActions` | *Vague 3 du bestiaire.* Les actions de la phase ennemie, une à une, tirées de `CombatController.enemyActions()` — `Iterable<EnemyAction> Function()` (§4.3) |
 | `onResolveEnemyIntent` | Résolution d'une action de la phase ennemie |
 | `onEnemiesDead` / `onEnemyKilled` | Nettoyage d'ennemis |
 | `onEnemiesSpawned` | Spawn initial |
 | `onAnimationStateChanged` | Changement d'état d'animation Flame (force un rebuild HUD) |
-| `onShowTooltip` / `onHideTooltip` | Infobulle d'une carte de la main — `CardType` non nul depuis que la jauge d'un ennemi n'en ouvre plus ; *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* elle porte un `CardTooltipAnchor` (le côté opposé à la carte, le bord du médaillon de ce côté, B125) |
-| `onInspectionChanged` | Ouverture, remplacement, fermeture de la fiche, et tout rectangle neuf d'une fiche ouverte dont l'entité se replace. *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* `EntityInspection?` : l'id de l'ennemi, ou nul pour **le héros**, la silhouette agrandie, la part du voile d'armure |
-| `onIntentTooltip` | *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* L'infobulle d'une intention à montrer (`IntentTooltipRequest` : l'ennemi, le rectangle de ses pastilles), ou nulle pour la retirer |
-| `onSignatureTap` | *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* Le toucher d'un médaillon jouable : `GameScreen` arme, joue ou désarme la signature, comme la tuile de la barre avant lui |
-| `onSignatureDetail` | *Branche `feat/v0.6.3-langage-des-intentions`, vague 3 bis.* Le détail d'une signature à poser à côté de son médaillon (`SignatureDetailRequest`), ou nul |
+| `onShowTooltip` / `onHideTooltip` | Infobulle d'une carte de la main — `CardType` non nul depuis que la jauge d'un ennemi n'en ouvre plus ; *Vague 3 bis du bestiaire.* elle porte un `CardTooltipAnchor` (le côté opposé à la carte, le bord du médaillon de ce côté, B125) |
+| `onInspectionChanged` | Ouverture, remplacement, fermeture de la fiche, et tout rectangle neuf d'une fiche ouverte dont l'entité se replace. *Vague 3 bis du bestiaire.* `EntityInspection?` : l'id de l'ennemi, ou nul pour **le héros**, la silhouette agrandie, la part du voile d'armure |
+| `onIntentTooltip` | *Vague 3 bis du bestiaire.* L'infobulle d'une intention à montrer (`IntentTooltipRequest` : l'ennemi, le rectangle de ses pastilles), ou nulle pour la retirer |
+| `onSignatureTap` | *Vague 3 bis du bestiaire.* Le toucher d'un médaillon jouable : `GameScreen` arme, joue ou désarme la signature, comme la tuile de la barre avant lui |
+| `onSignatureDetail` | *Vague 3 bis du bestiaire.* Le détail d'une signature à poser à côté de son médaillon (`SignatureDetailRequest`), ou nul |
 
 > [!IMPORTANT]
 > **La fiche d'une entité — un état d'affichage que Flame possède et que l'écran reflète** (P-05
@@ -84,9 +84,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 
 ### 4.3. Phase Ennemie (`_playEnemyPhase`)
 
-**Le contrôleur ordonne, le rendu anime** — vague 3 du bestiaire, livrée sur la branche
-`feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du
-propriétaire ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) ; la méthode s'appelait
+**Le contrôleur ordonne, le rendu anime** — vague 3 du bestiaire, fusionnée dans `main` le 2026-11-30 par la PR #64 ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) ; la méthode s'appelait
 `_enemyRipostePhase`, la riposte désignant désormais un mécanisme du héros attaqué (B71). Flux
 asynchrone séquentiel :
 1. `onPhaseChanged(TurnPhase.enemy)` + délai `combatDelayEnemyTurnStartMs`

@@ -12,8 +12,8 @@ class DebugRunState {
   final bool isDebugRun;
 
   /// Vrai quand la *prochaine* run doit etre une run debug. Pose par le bouton
-  /// de l'accueil, consomme par `startNewRun` — qui n'intervient que deux
-  /// ecrans plus loin, apres le choix de classe et le draft de depart.
+  /// de l'accueil, consomme par `startNewRun` — qui n'intervient qu'un
+  /// ecran plus loin, a l'entree dans l'Umbra.
   final bool requested;
 
   const DebugRunState({this.isDebugRun = false, this.requested = false});

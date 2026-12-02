@@ -70,20 +70,26 @@ sur l'étape 01.
    avec sa description lue dans la donnée — comme celle, neuve, de *Marque du Mage*. Le tutoriel ne
    simule aucun passif. Le bloc dépliant est
    le `ClassPassiveList` de `ClassSelectionScreen` — le widget de production, pas une seconde
-   implémentation : c'est le remède que demande le §1.4 de la spec de P-41. Repliée, chaque carte
+   implémentation : c'est le remède que demande le §1.4 de la spec de P-41. **Depuis la vague 4 bis
+   du bestiaire** (B153, sur la branche `feat/v0.6.4-bestiaire-tier-1`,
+   [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)), `ClassSelectionScreen` est remplacé
+   par la sélection du héros, et le tutoriel garde ses écrans : `ClassPassiveList` n'a plus que lui
+   pour lecteur, **il ne partage plus son bloc de passifs avec un écran du jeu**, et ses étapes 02 et
+   03 ne ressemblent plus à l'écran réel — accepté, une reprise du tutoriel est à la file. Repliée, chaque carte
    montre le passif avec lequel la run partirait ; la carte choisie est dépliée et ses tuiles
    sont cliquables, une seule à la fois. Trois cartes simples, pas le carrousel. Écrit la tranche
    persistante.
 3. **Draft du deck de départ** *(5 cartes choisies)* : les cartes de `registry.cards` que
    `CardData.isOfferable(passif)` retient pour le passif choisi, en **deux quotas** — 2 du lot,
-   3 neutres —, par le même `StarterDraft` que `StarterDeckDraftScreen` (vague 5,
+   3 neutres —, par le même `StarterDraft` que le deck de la sélection du héros (`StarterDeckDraftScreen` jusqu'à
+   la vague 4 bis du bestiaire ; vague 5,
    [ADR-112](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md)) ; la carte d'un groupe plein
    se grise comme au jeu ; le deck est **les 5 cartes choisies, rien d'autre**. Depuis le lot E4 de P-43 (branche de la vague 4,
    [ADR-109](../_adr/ADR-109-signatures-hors-du-deck.md)), la prose de l'étape présente les deux
    **signatures** de la classe — pas des cartes, jamais piochées, sans fusion, dans une barre à
    gauche de l'écran dès le premier tour, rechargées après usage — et un bandeau les nomme
    (`fixtures.signature`). **La prose seule** enseigne la barre : aucune étape jouable de plus
-   (réponse du propriétaire, Q-P2). Écrit `masterDeck`. *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), la prose dit des
+   (réponse du propriétaire, Q-P2). Écrit `masterDeck`. *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), la prose dit des
    **médaillons** de part et d'autre du Héros (B123).
 4. **Carte du Monde** : mini-carte annotée, dix planchers, goulot Élite au 6, Repos garanti au
    9, 3 Boss au sommet. Rappelle qu'un nœud touché engage immédiatement, sans confirmation.
@@ -102,7 +108,7 @@ sur l'étape 01.
    ses deux maquettes suivent l'écran réel : l'ennemi n'a plus de rangée « ⚡ Puissance · 🛡 armure ·
    barre · PV », mais une barre à la largeur de sa carte, « 28/28 » dedans ; le panneau, une ligne
    « Niv. 1 · Gobelin · [⚡ 5] ». La prose ne change pas.
-   *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : la prose décrit la scène neuve — l'arc des ennemis, leur pile au-dessus de la
+   *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : la prose décrit la scène neuve — l'arc des ennemis, leur pile au-dessus de la
    tête, la main rangée qui remonte, l'orbe, le sceau, les médaillons, les piles dans les coins —, et
    l'illustration est un schéma de la scène (B123, `tutorial_scene_painters.dart`). Les étapes 7 et 8
    suivent : la main se range et remonte, la description s'ouvre à côté du Héros, le Héros se dessine en
@@ -149,7 +155,7 @@ sur l'étape 01.
     et ses cycles montrent la règle, chiffres lus sur la donnée — Gel « ❄ 1/3 » → « ❄ 2/3 » →
     « ❄ Gelé », Feu « 🔥 1 » → « 🔥 2 » → « 🔥 3 » → « 💥 12 », Foudre « ⚡ 1/3 : +1 » →
     « ⚡ 2/3 : +2 » → « ⚡ Chargé : +6 ».
-    Le panneau de démonstration porte Poison 3 et « Feu : 2 », posé comme une charge ; *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)),
+    Le panneau de démonstration porte Poison 3 et « Feu : 2 », posé comme une charge ; *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)),
     `StatusEffectsPanel` cède la place à un **schéma des languettes** du héros, aux mesures du plateau,
     sur `StatusReadout.of`. La valeur de
     Poison ne baisse toujours jamais ([`_rules/04-00`](04-00-alterations-d-etat-statuts.md) §4.5).
@@ -167,7 +173,7 @@ sur l'étape 01.
     **la légende ne recopie plus ses paliers** : elle lit ses bornes dans
     `IntentKind.attackThresholds` et ses icônes et couleurs dans `IntentPips` — elle écrit toujours
     « < 6 », « 6–11 », « 12–19 », « ≥ 20 ».
-    *Sur la branche de la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : plus de panneau — la prose dit l'intention **au-dessus de la barre de PV**, la
+    *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : plus de panneau — la prose dit l'intention **au-dessus de la barre de PV**, la
     pastille au sablier « En attente... », et **la phrase unique de B37** : toucher un ennemi, ou le
     Héros, ouvre sa fiche, l'entité s'agrandissant sur place ; l'illustration pose les pastilles
     (`IntentPipChip`) au-dessus d'un ennemi schématique, sa légende lisant toujours `IntentKind` et

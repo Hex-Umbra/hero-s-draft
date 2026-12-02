@@ -142,7 +142,7 @@ extension MightTargetsLabels on Set<MightTarget> {
     return '$debut ${l10n.listJoinAnd} ${parts.last}';
   }
 
-  /// La phrase que lit le joueur à la sélection de classe (spec P-41, §8.3).
+  /// La phrase que lit le joueur à la sélection du héros (spec P-41, §8.3).
   /// Générée depuis l'orientation, jamais écrite classe par classe : c'est la
   /// règle d'ADR-090.
   String sentence(AppLocalizations l10n) =>

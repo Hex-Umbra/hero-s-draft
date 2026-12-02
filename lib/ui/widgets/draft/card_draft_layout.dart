@@ -12,10 +12,6 @@ class CardDraftLayout extends StatelessWidget {
   final Color themeColor;
   final Widget child;
 
-  /// Affiche un bouton retour dans l'en-tête quand il est fourni. Un draft de
-  /// récompense en cours de run n'en a pas : on ne revient pas sur un combat.
-  final VoidCallback? onBack;
-
   const CardDraftLayout({
     super.key,
     required this.title,
@@ -26,7 +22,6 @@ class CardDraftLayout extends StatelessWidget {
     required this.isConfirmEnabled,
     this.themeColor = Colors.amber,
     required this.child,
-    this.onBack,
   });
 
   @override
@@ -61,37 +56,7 @@ class CardDraftLayout extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Stack(
-                // Transmet la largeur imposée : en `loose`, l'en-tête se
-                // réduirait à son contenu et ne serait plus centré.
-                fit: StackFit.passthrough,
-                children: [
-                  Padding(
-                    // Le titre est centré : sans marge symétrique, il
-                    // passerait sous le bouton retour sur un écran étroit.
-                    padding: EdgeInsets.symmetric(
-                      horizontal: onBack == null ? 0 : 40,
-                    ),
-                    child: _buildHeaderContent(isMobile),
-                  ),
-                  if (onBack != null)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        tooltip: MaterialLocalizations.of(
-                          context,
-                        ).backButtonTooltip,
-                        onPressed: onBack,
-                      ),
-                    ),
-                ],
-              ),
+              child: _buildHeaderContent(isMobile),
             ),
             const SizedBox(height: 20),
 

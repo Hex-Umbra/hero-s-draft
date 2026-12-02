@@ -4,16 +4,20 @@ import '../../../models/data/charge_data.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/effective_card.dart';
 import '../../../models/enemy_instance.dart';
+import '../../../models/enemy_trait.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/status_effect.dart';
 import '../../controllers/run_controller.dart';
 import '../../controllers/deck_controller.dart';
 import '../../controllers/combat_controller.dart';
+import '../../controllers/inventory_controller.dart';
 import '../../systems/charge_rules.dart';
+import '../../systems/enemy_trait_rules.dart';
 import '../../systems/stat_gains.dart';
 import '../../systems/power_rules.dart';
 import '../damage_pipeline.dart';
 import '../effect_resolver.dart';
+import '../enemy_effects/enemy_effect_resolver.dart';
 import '../../../services/audio/audio_providers.dart';
 import '../../../services/game_data_service.dart';
 import '../../../services/audio/game_moment.dart';
@@ -29,11 +33,14 @@ class DamageEffectStrategy implements EffectStrategy {
     required DeckNotifier deckController,
     required CombatController combatController,
     required String? selectedEnemyId,
+    required StrikeLedger ledger,
   }) {
     int dealt = 0;
     // Les runes de la carte : critique, perforation, éclaboussure.
     final effective = card.effective;
     final charges = runController.ref.read(chargeCatalogProvider);
+    // Par ennemi visé : un coup au moins a-t-il porté (B138, B143).
+    final landedOn = <String, bool>{};
 
     for (var hit = 0; hit < effect.hits; hit++) {
       // Les ennemis sont relus à chaque coup : un mort ne reçoit plus rien.
@@ -54,18 +61,24 @@ class DamageEffectStrategy implements EffectStrategy {
         final might =
             effect.mightPerHit(heroStats.damageBonusFor(card.data.type));
         final initialDamage = scaledValue + might;
-        dealt += _strike(
+        final struck = _strike(
+          runController,
           combatController,
           effective,
           enemy,
           heroStats,
           initialDamage,
           charges,
+          ledger,
         );
+        dealt += struck.dealt;
+        landedOn[enemy.id] = (landedOn[enemy.id] ?? false) || struck.landed;
         // Ricochant : la cible frappée, les autres ennemis vivants prennent
-        // leur part du coup (spec §4.6, A17).
+        // leur part du coup (spec §4.6, A17). Un coup esquivé ne ricoche pas
+        // (B145) ; chaque éclaboussure a son propre jet.
         if (card.data.target == CardTarget.singleEnemy &&
-            effective.splashPercent > 0) {
+            effective.splashPercent > 0 &&
+            struck.landed) {
           final base = max(
             1,
             (effective.splashPercent * initialDamage + 50) ~/ 100,
@@ -74,34 +87,57 @@ class DamageEffectStrategy implements EffectStrategy {
               .where((e) => e.id != enemy.id && e.stats.currentPv > 0)
               .toList();
           for (final other in others) {
-            dealt += _strike(
+            final splash = _strike(
+              runController,
               combatController,
               effective,
               other,
               heroStats,
               base,
               charges,
+              ledger,
             );
+            dealt += splash.dealt;
+            landedOn[other.id] =
+                (landedOn[other.id] ?? false) || splash.landed;
           }
         }
       }
     }
 
+    ledger.noteDamageEffect(landedOn);
     _payLifesteal(runController, dealt);
     _payRuneLifesteal(runController, effective, dealt);
   }
 
-  /// Un coup de [initialDamage] sur [enemy] : le pipeline contre **ses**
-  /// statuts, puis l'Armure, perforation de la carte comprise. Rend les dégâts
-  /// de pipeline, ceux que le vol de vie compte.
-  int _strike(
+  /// Un coup de [initialDamage] sur [enemy] (spec P-05 vague 4, §5.4, §5.5) :
+  /// d'abord le jet d'esquive — esquivé, seul le journal des traits de
+  /// l'ennemi change ; sinon le pipeline contre **ses** statuts, puis
+  /// l'Armure, perforation de la carte comprise ; puis la riposte d'un porteur
+  /// encore vivant. Rend les dégâts de pipeline — ceux que le vol de vie
+  /// compte, 0 pour un coup esquivé — et si le coup a porté.
+  ({int dealt, bool landed}) _strike(
+    RunController runController,
     CombatController combatController,
     EffectiveCard effective,
     EnemyInstance enemy,
     EntityStats heroStats,
     int initialDamage,
     ChargeCatalog charges,
+    StrikeLedger ledger,
   ) {
+    if (DamagePipeline.dodges(
+      EnemyTraitRules.dodgeChance(enemy),
+      random: ledger.random,
+    )) {
+      combatController.updateEnemyStats(
+        enemy.id,
+        enemy.stats.copyWith(
+          traitLog: [...enemy.stats.traitLog, TraitKind.dodge],
+        ),
+      );
+      return (dealt: 0, landed: false);
+    }
     final (finalDmg, isCrit) = DamagePipeline.calculate(
       initialDamage: initialDamage,
       attackerStats: heroStats,
@@ -118,7 +154,50 @@ class DamageEffectStrategy implements EffectStrategy {
         armorPierceFloor: effective.armorPierceLevel,
       ),
     );
-    return finalDmg;
+    // Tout coup de dégâts, absorbé ou non, déclenche la riposte (B133).
+    if (finalDmg >= 1) {
+      _riposte(runController, combatController, enemy.id, charges, ledger);
+    }
+    return (dealt: finalDmg, landed: true);
+  }
+
+  /// La riposte du porteur [enemyId], juste après le coup qu'il a reçu
+  /// (B132 à B135, B144) : le porteur est relu après l'écriture du coup — un
+  /// mort, encore sur le plateau jusqu'au nettoyage, ne riposte pas ; gelé, il
+  /// riposte. Ses effets se résolvent par l'interprète côté ennemi, le porteur
+  /// pour lanceur (spec P-05 vague 4, A12).
+  void _riposte(
+    RunController runController,
+    CombatController combatController,
+    String enemyId,
+    ChargeCatalog charges,
+    StrikeLedger ledger,
+  ) {
+    final carrier = combatController.currentState.enemies
+        .where((e) => e.id == enemyId)
+        .firstOrNull;
+    if (carrier == null || carrier.stats.currentPv <= 0) return;
+    final riposte = EnemyTraitRules.riposteOf(carrier);
+    if (riposte == null ||
+        !EnemyTraitRules.rolls(riposte.chance, random: ledger.random)) {
+      return;
+    }
+    combatController.updateEnemyStats(
+      enemyId,
+      carrier.stats.copyWith(
+        traitLog: [...carrier.stats.traitLog, TraitKind.riposte],
+      ),
+    );
+    EnemyEffectResolver.resolve(
+      EnemyCast(
+        enemyId,
+        combat: combatController,
+        run: runController,
+        inventory: runController.ref.read(inventoryProvider.notifier),
+        charges: charges,
+      ),
+      [for (final effect in riposte.effects) carrier.effectiveEffect(effect)],
+    );
   }
 
   /// Le soin de la rune Vampirique : `p × L` % des dégâts infligés, la demie
@@ -158,6 +237,7 @@ class HealEffectStrategy implements EffectStrategy {
     required DeckNotifier deckController,
     required CombatController combatController,
     required String? selectedEnemyId,
+    required StrikeLedger ledger,
   }) {
     int healVal = scaledValue;
     final heroStats = runController.currentState.heroStats;
@@ -181,6 +261,7 @@ class ArmorEffectStrategy implements EffectStrategy {
     required DeckNotifier deckController,
     required CombatController combatController,
     required String? selectedEnemyId,
+    required StrikeLedger ledger,
   }) {
     runController.grant(
       StatGain(GainResource.armor, scaledValue, GainSource.card),
@@ -198,6 +279,7 @@ class GainManaEffectStrategy implements EffectStrategy {
     required DeckNotifier deckController,
     required CombatController combatController,
     required String? selectedEnemyId,
+    required StrikeLedger ledger,
   }) {
     runController.grant(
       StatGain(GainResource.mana, scaledValue, GainSource.card),
@@ -216,6 +298,7 @@ class DrawEffectStrategy implements EffectStrategy {
     required DeckNotifier deckController,
     required CombatController combatController,
     required String? selectedEnemyId,
+    required StrikeLedger ledger,
   }) {
     // La carte `draw` et la rune `quick` (un `addEffect draw`) passent toutes
     // deux ici : la borne est la stat de run (spec P-43 E3, §4.3).
@@ -236,6 +319,7 @@ class ApplyStatusEffectStrategy implements EffectStrategy {
     required DeckNotifier deckController,
     required CombatController combatController,
     required String? selectedEnemyId,
+    required StrikeLedger ledger,
   }) {
     final statusId = effect.statusId;
     if (statusId == null) return;
@@ -246,7 +330,7 @@ class ApplyStatusEffectStrategy implements EffectStrategy {
       // Une charge se pose par sa règle : la durée de l'effet n'est pas lue
       // (spec P-53, A7). Le bonus de Puissance de statut est déjà dans
       // [scaledValue] (Q11).
-      _poseCharge(charge, scaledValue, card, runController, combatController, selectedEnemyId);
+      _poseCharge(charge, scaledValue, card, runController, combatController, selectedEnemyId, ledger);
       return;
     }
 
@@ -264,7 +348,9 @@ class ApplyStatusEffectStrategy implements EffectStrategy {
     if (card.data.target == CardTarget.singleEnemy && selectedEnemyId != null) {
       final enemyIndex = combatController.currentState.enemies
           .indexWhere((e) => e.id == selectedEnemyId);
-      if (enemyIndex != -1) {
+      // Un ennemi que le dernier effet de dégâts a entièrement manqué ne
+      // reçoit pas ce que la carte pose ensuite sur lui (B138).
+      if (enemyIndex != -1 && !ledger.missedByLastDamage(selectedEnemyId)) {
         final enemy = combatController.currentState.enemies[enemyIndex];
         combatController.updateEnemyStats(
           selectedEnemyId,
@@ -273,6 +359,7 @@ class ApplyStatusEffectStrategy implements EffectStrategy {
       }
     } else if (card.data.target == CardTarget.allEnemies) {
       for (var enemy in combatController.currentState.enemies) {
+        if (ledger.missedByLastDamage(enemy.id)) continue;
         combatController.updateEnemyStats(
           enemy.id,
           enemy.stats.addStatus(status),
@@ -290,11 +377,16 @@ class ApplyStatusEffectStrategy implements EffectStrategy {
     RunController runController,
     CombatController combatController,
     String? selectedEnemyId,
+    StrikeLedger ledger,
   ) {
-    void poseOn(EnemyInstance enemy) => combatController.updateEnemyStats(
-          enemy.id,
-          ChargeRules.pose(enemy.stats, charge, points, ChargeRules.bearerOf(enemy)),
-        );
+    void poseOn(EnemyInstance enemy) {
+      // Comme un statut : rien sur un ennemi entièrement manqué (B138).
+      if (ledger.missedByLastDamage(enemy.id)) return;
+      combatController.updateEnemyStats(
+        enemy.id,
+        ChargeRules.pose(enemy.stats, charge, points, ChargeRules.bearerOf(enemy)),
+      );
+    }
 
     switch (card.data.target) {
       case CardTarget.singleEnemy:

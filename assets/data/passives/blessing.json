@@ -11,10 +11,13 @@
   "value": 1,
   "threshold": 5,
   "displayOrder": 3,
+  "icon": "favorite_rounded",
   "mastery": {
     "field": "value",
     "perPoint": 1,
     "description_en": "+{amount} HP per tranche",
-    "description_fr": "+{amount} PV par tranche"
+    "description_fr": "+{amount} PV par tranche",
+    "unit_en": "HP / tranche",
+    "unit_fr": "PV / tranche"
   }
 }

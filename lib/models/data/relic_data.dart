@@ -15,13 +15,14 @@ enum RelicTrigger {
 
   /// Le héros vient de subir des dégâts. Posé par le lot B de P-41 (spec §6.4)
   /// pour le passif *Ferveur* ; aucune relique ne l'emploie. Les `switch` de
-  /// l'énumération étant exhaustifs, le compilateur désigne ses trois lecteurs
-  /// d'affichage.
+  /// l'énumération étant exhaustifs, le compilateur désigne ses lecteurs
+  /// d'affichage : les trois des reliques, et les deux de la carte de passif
+  /// (`passiveTriggerLabel`, `passiveTriggerIcon`).
   onDamageTaken,
 
   /// Le héros vient de jouer une carte qui a un effet `damage`. Posé par la
   /// tranche 3 de P-42 pour le passif *Marque du Mage*, son seul lecteur ;
-  /// aucune relique ne l'emploie. Les trois `switch` d'affichage le nomment.
+  /// aucune relique ne l'emploie. Les `switch` d'affichage le nomment.
   onDamagingCardPlayed,
 }
 

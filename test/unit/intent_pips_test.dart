@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/services/game_data_service.dart';
+import 'package:roguelike_card_game/ui/widgets/effect_style.dart';
 import 'package:roguelike_card_game/tutorial/widgets/tutorial_enemy_intents_widget.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 
@@ -10,6 +14,13 @@ import 'intent_fixtures.dart';
 
 /// Les pastilles d'une intention, calculées sans écran (spec P-05, §4.2).
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late GameDataRegistry registry;
+  setUpAll(() async {
+    registry = await loadGameDataRegistry(rootBundle);
+  });
+
   final fr = lookupAppLocalizations(const Locale('fr'));
   final en = lookupAppLocalizations(const Locale('en'));
 
@@ -103,6 +114,53 @@ void main() {
     );
     expect([for (final pip in pips) pip.icon], [Icons.shield, Icons.flash_on]);
     expect([for (final pip in pips) pip.value], ['+6', '8']);
+  });
+
+  EnemyEffect status(String id, int value) => EnemyEffect(
+        CardEffect(type: 'apply_status', value: value, statusId: id),
+        EnemyEffectTarget.hero,
+      );
+
+  test('les pastilles d un statut pose : celles de effect_icons.json', () {
+    for (final id in ['poison', 'freeze', 'burn', 'shock']) {
+      final (icon, color) = IntentPips.followVisuals(status(id, 1));
+      final expected = effectVisualsOf(registry.effectIcons, 'status:$id');
+      expect(icon, expected.icon, reason: id);
+      expect(color, expected.color, reason: id);
+    }
+  });
+
+  test('le vol de vie et le larcin : favorite_rounded vert, paid_rounded or',
+      () {
+    expect(
+      IntentPips.followVisuals(EnemyEffect(
+        const CardEffect(type: 'lifesteal', value: 50),
+        EnemyEffectTarget.self,
+      )),
+      (Icons.favorite_rounded, const Color(0xFF69F0AE)),
+    );
+    expect(
+      IntentPips.followVisuals(EnemyEffect(
+        const CardEffect(type: 'steal_gold', value: 5),
+        EnemyEffectTarget.hero,
+      )),
+      (Icons.paid_rounded, const Color(0xFFFFD54F)),
+    );
+  });
+
+  test('deux pastilles dans l ordre ; un ennemi gele les barre toutes', () {
+    final intent = EnemyIntent([attackIntent(3).lead, status('freeze', 2)]);
+    final pips = IntentPips.of(intent, skipped: false, l10n: fr);
+    expect([for (final pip in pips) pip.icon],
+        [Icons.bolt, Icons.ac_unit_rounded]);
+    expect([for (final pip in pips) pip.color],
+        [const Color(0xFFF39C12), Colors.lightBlueAccent]);
+    expect([for (final pip in pips) pip.value], ['3', '2']);
+
+    final frozen = IntentPips.of(intent, skipped: true, l10n: fr);
+    expect([for (final pip in frozen) pip.struck], [true, true]);
+    expect([for (final pip in frozen) pip.color],
+        [Colors.white38, Colors.white38]);
   });
 
   test('la legende du tutoriel lit ses bornes et ses couleurs', () {

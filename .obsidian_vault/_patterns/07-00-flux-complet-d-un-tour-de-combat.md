@@ -29,17 +29,28 @@
        ├→ EffectResolver.resolveCard() → consomme mana, applique effets (dégâts par DamagePipeline : Foudre et
        │   vulnerable du défenseur, gel du héros, jet de coup critique) ; une charge posée passe par
        │   ChargeRules.pose — le Gel et la Foudre peuvent rompre aussitôt ; chaque coup note son bonus de Foudre
+       │   [vague 4 du bestiaire, sur sa branche — ADR-127] dans chaque coup (_strike), par résolution
+       │   (StrikeLedger, l'écho en est une seconde) :
+       │   ├→ esquive : DamagePipeline.dodges(chance du défenseur) → esquivé : traitLog += dodge, rien d'autre
+       │   ├→ porté : DamagePipeline.calculate, écriture du coup
+       │   └→ riposte : ≥ 1 dégât et porteur vivant → jet → traitLog += riposte,
+       │       EnemyEffectResolver.resolve(porteur, son effet) — un statut ou une charge sur le héros,
+       │       avant l'effet suivant de la carte ; un statut de la carte ne se pose pas sur un ennemi
+       │       que le dernier effet de dégâts a entièrement manqué ; dodgedEnemyIds rempli
        ├→ DeckNotifier.playCard() → main → défausse (ou exhaust)
-       └→ _afterCardPlayed(card, enemyId:) — la suite commune :
+       └→ _afterCardPlayed(card, enemyId:, dodgedEnemyIds:) — la suite commune :
            ├→ TraitSystem : onCardPlayed, puis l'événement du type, puis onDamagingCardPlayed si
-           │   card.effective.dealsDamage (vague 8 — Marque du Mage, son seul lecteur)
+           │   card.effective.dealsDamage (vague 8 — Marque du Mage, son seul lecteur, qui saute
+           │   depuis la vague 4 un ennemi de dodgedEnemyIds)
            ├→ applyRelics(onCardPlayed), puis l'événement du type (jamais onDamagingCardPlayed)
-           └→ _cleanDeadEnemies() → onEnemyKilled() → si ennemis actifs < 5 et réserve non vide, transfère le premier ennemi de pendingEnemies vers enemies et roule son intention.
+           └→ _cleanDeadEnemies() → onEnemyKilled() → la réserve avance tant que sa tête tient sur le plateau
+               (EncounterSystem.boardEntrants : cinq places, six ennemis — vague 4, sur sa branche ; avant elle,
+               un entrant par mort tant que les actifs sont moins de 5), chaque entrant avec son intention.
 
 2 bis. JOUEUR JOUE UNE SIGNATURE (vague 4 — ADR-109)
    └→ SignatureBar → GameScreen._playSignature(signature, enemyId:) — une signature à cible
       unique s'arme d'abord, et l'ennemi arrive par onSelectEnemy (_patterns/04-00) ;
-      sur la branche de la mise en scène (ADR-125) : SignatureMedallion → HerosDraftGame.tapSignature
+      depuis la mise en scène (ADR-125) : SignatureMedallion → HerosDraftGame.tapSignature
       → onSignatureTap → GameScreen, la suite inchangée
        └→ CombatController.playSignature(signature, enemyId:)
            ├→ refus sans effet : tour ennemi, combat fini, pas prête, pas de cible, mana
@@ -77,7 +88,9 @@
    │   │   consomme le gel sans rien résoudre
    │   ├→ sinon l'animation de l'indice : strike (dash + enemyAttack), guard / empower (buffAnimation)
    │   └→ resolveEnemyIntent() → EnemyEffectResolver, effet par effet : damage → héros (DamagePipeline :
-   │       Foudre du héros, vulnerable, jet de coup critique) / armor → soi / apply_status might → soi
+   │       Foudre du héros, vulnerable, jet de coup critique) / armor → soi / apply_status might → soi ;
+   │       vague 4, sur sa branche : puis le complément du coup — statut ou charge → héros,
+   │       lifesteal → soi (sur les PV perdus, EnemyStrike), steal_gold → héros (InventoryController.loseGold)
    └→ CombatController.endEnemyTurn()
        ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste)
        ├→ Re-roll toutes les intentions pour les ennemis actifs (l'intention perdue d'un gelé est consommée)
@@ -118,8 +131,8 @@
 > [ADR-122](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md)) : `endEnemyTurn` (étape 4) et
 > `startPlayerTurn` (étape 1) ne font rien dès qu'un camp a perdu — `isCombatEnded`, ou le héros mort
 > (`RunState.isDead`) : ni intentions, ni statuts, ni pioche, ni `turnCount`. **Depuis la vague 3 du
-> bestiaire** (branche `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la
-> fusion et du tag du propriétaire — [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)),
+> bestiaire** (fusionnée dans `main` le 2026-11-30 par la PR #64 —
+> [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)),
 > l'ordre et l'arrêt des actions ennemies sont aussi au contrôleur : `enemyActions()` relit l'état à
 > chaque pas et ne rend plus rien sur un combat fini, et Flame ne fait qu'animer puis résoudre ce
 > qu'il rend.

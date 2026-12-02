@@ -26,6 +26,10 @@ une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR n
 
 **Testé et validé par le propriétaire le 2026-11-28** : 24 tests manuels sur 24 ([cahier](../../docs/superpowers/reports/2026-11-27-bestiaire-vague-3-tests-manuels.md)). La PR, la fusion et le tag attendent la seconde partie de la vague, la mise en scène, livrée sur la même branche (B99) — [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md).
 
+**Fusionné dans `main` le 2026-11-30 par la PR #64** (commit de fusion `6a4e8ee1`), avec la vague 3 entière, et tagué sur ce commit le même jour ; CI de `main` verte sur `1eabd370` et release verte — constaté le 2026-12-01 à la porte d'entrée de la vague 4 ([README du chantier](../../docs/chantier_bestiaire/README.md), §4).
+
+**Complété le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : ses extensions prévues construites — la table `castable` étendue (rôle et prix de chaque ligne), deux effets par intention, le contexte de résolution `EnemyStrike`, l'inventaire dans `EnemyCast`.
+
 ### Contexte
 
 Une intention ennemie était un couple `type` + `value` (`IntentType` : `attack`, `defend`, `buff`),

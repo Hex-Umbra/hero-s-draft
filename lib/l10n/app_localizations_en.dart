@@ -18,9 +18,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shop => 'Shop';
 
   @override
-  String get selectClass => 'Choose your Class';
-
-  @override
   String get youAreDead => 'YOU ARE DEAD';
 
   @override
@@ -99,9 +96,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseUpgrade => 'Choose an upgrade for your hero';
 
   @override
-  String get select => 'Select';
-
-  @override
   String get nextAction => 'Next action';
 
   @override
@@ -145,6 +139,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passivesLabel => 'Passives';
+
+  @override
+  String get passiveTriggerStartOfTurn => 'Start of turn';
+
+  @override
+  String get passiveTriggerEndOfTurn => 'End of turn';
+
+  @override
+  String get passiveTriggerDamageTaken => 'When your Block absorbs damage';
+
+  @override
+  String get passiveTriggerAttackPlayed => 'When you play an Attack';
+
+  @override
+  String get passiveTriggerSkillPlayed => 'When you play a Skill';
+
+  @override
+  String get passiveTriggerDamagingCardPlayed => 'When you play a damage card';
+
+  @override
+  String get passiveTriggerEnemyKilled => 'When an enemy is slain';
+
+  @override
+  String get passiveTriggerCardPlayed => 'When you play a card';
+
+  @override
+  String get passiveTriggerPowerPlayed => 'When you play a Power';
+
+  @override
+  String get passiveTriggerStartOfCombat => 'Start of combat';
+
+  @override
+  String get passiveTriggerStartOfRun => 'Start of run';
+
+  @override
+  String passiveMasteryAt(int mastery) {
+    return 'Mastery $mastery:';
+  }
 
   @override
   String get relicInventory => 'Relic Inventory';
@@ -762,18 +794,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose a card to permanently remove from your deck.';
 
   @override
-  String get draftDeckTitle => 'DECK CONSTITUTION';
-
-  @override
-  String get draftDeckSubtitle =>
-      'Pick 2 cards from your passive and 3 neutral cards to build your starting deck.';
-
-  @override
-  String draftDeckSelectedCount(int count) {
-    return 'Selected cards: $count / 5';
-  }
-
-  @override
   String draftDeckLotSection(String passive) {
     return '$passive cards';
   }
@@ -798,6 +818,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String draftDeckSnackbarMaxNeutral(int quota) {
     return 'You already picked your $quota neutral cards.';
   }
+
+  @override
+  String heroSelectPickHint(String word) {
+    String _temp0 = intl.Intl.selectLogic(word, {
+      'one': 'Pick one.',
+      'two': 'Pick two.',
+      'three': 'Pick three.',
+      'four': 'Pick four.',
+      'five': 'Pick five.',
+      'other': 'Pick your cards.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get heroSelectPassivesLabel => 'Passives — pick one';
+
+  @override
+  String heroSelectLotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heroSelectTitle => 'Choose your hero';
+
+  @override
+  String get heroSelectDeckTitle => 'Your starting deck';
+
+  @override
+  String get heroSelectSlotNeutral => 'neutral';
+
+  @override
+  String get heroSelectSignatureHeader => 'Signature';
+
+  @override
+  String get heroSelectCostHeader => 'Cost';
+
+  @override
+  String get heroSelectCooldownHeader => 'Cooldown';
+
+  @override
+  String get heroSelectEffectHeader => 'Effect';
+
+  @override
+  String get heroStatMaxHp => 'Max HP';
+
+  @override
+  String get heroStatMana => 'Mana';
+
+  @override
+  String get heroStatMastery => 'Mastery';
+
+  @override
+  String get heroStatCrit => 'Critical';
+
+  @override
+  String get heroStatLuck => 'Luck';
 
   @override
   String mergeLabel(int count) {
@@ -882,6 +965,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String intentWaitingExplanation(String enemy) {
     return 'The intent of $enemy is not known yet.';
+  }
+
+  @override
+  String intentPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String intentAttackAfflictExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+  ) {
+    return 'On its turn, $enemy will attack the hero for $value damage and apply $amount $status.';
+  }
+
+  @override
+  String intentAttackDrainExplanation(String enemy, int value, int percent) {
+    return 'On its turn, $enemy will attack the hero for $value damage and heal for $percent% of the HP it takes.';
+  }
+
+  @override
+  String intentAttackStealExplanation(String enemy, int value, int gold) {
+    return 'On its turn, $enemy will attack the hero for $value damage and steal $gold gold.';
   }
 
   @override
@@ -1272,6 +1380,48 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String traitDodgeTitle(int percent) {
+    return 'Dodge $percent%';
+  }
+
+  @override
+  String traitDodgeHint(int percent) {
+    return 'Dodges $percent% of the hero\'s hits: a dodged hit deals nothing, and applies nothing the card applies to it afterwards.';
+  }
+
+  @override
+  String traitRiposteTitle(int percent) {
+    return 'Riposte $percent%';
+  }
+
+  @override
+  String traitRiposteHint(int percent, int amount, String status) {
+    return 'When the hero hits it: $percent% chance to apply $amount $status to the hero.';
+  }
+
+  @override
+  String lootTitle(int gold) {
+    return 'Loot: $gold gold';
+  }
+
+  @override
+  String get lootHint => 'Stolen gold is lost.';
+
+  @override
+  String get sheetSectionTraits => 'TRAITS';
+
+  @override
+  String get floatDodge => 'Dodge!';
+
+  @override
+  String get floatRiposte => 'Riposte!';
+
+  @override
+  String floatGoldLost(int gold) {
+    return '−$gold gold';
+  }
+
+  @override
   String get intentNameDevastatingAttack => 'Devastating Attack';
 
   @override
@@ -1302,6 +1452,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentBuff(int value) {
     return 'Will gain $value Might.';
+  }
+
+  @override
+  String sheetIntentAttackAfflict(int value, int amount, String status) {
+    return 'Will attack the hero for $value damage and apply $amount $status.';
+  }
+
+  @override
+  String sheetIntentAttackDrain(int value, int percent) {
+    return 'Will attack the hero for $value damage and heal for $percent% of the HP it takes.';
+  }
+
+  @override
+  String sheetIntentAttackSteal(int value, int gold) {
+    return 'Will attack the hero for $value damage and steal $gold gold.';
   }
 
   @override

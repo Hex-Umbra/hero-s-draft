@@ -116,12 +116,6 @@ abstract class AppLocalizations {
   /// **'Shop'**
   String get shop;
 
-  /// No description provided for @selectClass.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose your Class'**
-  String get selectClass;
-
   /// No description provided for @youAreDead.
   ///
   /// In en, this message translates to:
@@ -266,12 +260,6 @@ abstract class AppLocalizations {
   /// **'Choose an upgrade for your hero'**
   String get chooseUpgrade;
 
-  /// No description provided for @select.
-  ///
-  /// In en, this message translates to:
-  /// **'Select'**
-  String get select;
-
   /// No description provided for @nextAction.
   ///
   /// In en, this message translates to:
@@ -337,6 +325,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passives'**
   String get passivesLabel;
+
+  /// No description provided for @passiveTriggerStartOfTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of turn'**
+  String get passiveTriggerStartOfTurn;
+
+  /// No description provided for @passiveTriggerEndOfTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'End of turn'**
+  String get passiveTriggerEndOfTurn;
+
+  /// No description provided for @passiveTriggerDamageTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'When your Block absorbs damage'**
+  String get passiveTriggerDamageTaken;
+
+  /// No description provided for @passiveTriggerAttackPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play an Attack'**
+  String get passiveTriggerAttackPlayed;
+
+  /// No description provided for @passiveTriggerSkillPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play a Skill'**
+  String get passiveTriggerSkillPlayed;
+
+  /// No description provided for @passiveTriggerDamagingCardPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play a damage card'**
+  String get passiveTriggerDamagingCardPlayed;
+
+  /// No description provided for @passiveTriggerEnemyKilled.
+  ///
+  /// In en, this message translates to:
+  /// **'When an enemy is slain'**
+  String get passiveTriggerEnemyKilled;
+
+  /// No description provided for @passiveTriggerCardPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play a card'**
+  String get passiveTriggerCardPlayed;
+
+  /// No description provided for @passiveTriggerPowerPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play a Power'**
+  String get passiveTriggerPowerPlayed;
+
+  /// No description provided for @passiveTriggerStartOfCombat.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of combat'**
+  String get passiveTriggerStartOfCombat;
+
+  /// No description provided for @passiveTriggerStartOfRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of run'**
+  String get passiveTriggerStartOfRun;
+
+  /// No description provided for @passiveMasteryAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery {mastery}:'**
+  String passiveMasteryAt(int mastery);
 
   /// No description provided for @relicInventory.
   ///
@@ -1322,24 +1382,6 @@ abstract class AppLocalizations {
   /// **'Choose a card to permanently remove from your deck.'**
   String get restCampRemoveSubtitle;
 
-  /// No description provided for @draftDeckTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'DECK CONSTITUTION'**
-  String get draftDeckTitle;
-
-  /// No description provided for @draftDeckSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick 2 cards from your passive and 3 neutral cards to build your starting deck.'**
-  String get draftDeckSubtitle;
-
-  /// No description provided for @draftDeckSelectedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected cards: {count} / 5'**
-  String draftDeckSelectedCount(int count);
-
   /// No description provided for @draftDeckLotSection.
   ///
   /// In en, this message translates to:
@@ -1375,6 +1417,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already picked your {quota} neutral cards.'**
   String draftDeckSnackbarMaxNeutral(int quota);
+
+  /// No description provided for @heroSelectPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{word, select, one{Pick one.} two{Pick two.} three{Pick three.} four{Pick four.} five{Pick five.} other{Pick your cards.}}'**
+  String heroSelectPickHint(String word);
+
+  /// No description provided for @heroSelectPassivesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passives — pick one'**
+  String get heroSelectPassivesLabel;
+
+  /// No description provided for @heroSelectLotCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String heroSelectLotCount(int count);
+
+  /// No description provided for @heroSelectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your hero'**
+  String get heroSelectTitle;
+
+  /// No description provided for @heroSelectDeckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your starting deck'**
+  String get heroSelectDeckTitle;
+
+  /// No description provided for @heroSelectSlotNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'neutral'**
+  String get heroSelectSlotNeutral;
+
+  /// No description provided for @heroSelectSignatureHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
+  String get heroSelectSignatureHeader;
+
+  /// No description provided for @heroSelectCostHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get heroSelectCostHeader;
+
+  /// No description provided for @heroSelectCooldownHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooldown'**
+  String get heroSelectCooldownHeader;
+
+  /// No description provided for @heroSelectEffectHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect'**
+  String get heroSelectEffectHeader;
+
+  /// No description provided for @heroStatMaxHp.
+  ///
+  /// In en, this message translates to:
+  /// **'Max HP'**
+  String get heroStatMaxHp;
+
+  /// No description provided for @heroStatMana.
+  ///
+  /// In en, this message translates to:
+  /// **'Mana'**
+  String get heroStatMana;
+
+  /// No description provided for @heroStatMastery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery'**
+  String get heroStatMastery;
+
+  /// No description provided for @heroStatCrit.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get heroStatCrit;
+
+  /// No description provided for @heroStatLuck.
+  ///
+  /// In en, this message translates to:
+  /// **'Luck'**
+  String get heroStatLuck;
 
   /// No description provided for @mergeLabel.
   ///
@@ -1471,6 +1603,35 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The intent of {enemy} is not known yet.'**
   String intentWaitingExplanation(String enemy);
+
+  /// A percentage, as the combat intent pip of a lifesteal shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String intentPercent(int percent);
+
+  /// Sentence of the tooltip on an enemy's attack that also applies a status or charge to the hero. {status} is the localized status or charge name.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero for {value} damage and apply {amount} {status}.'**
+  String intentAttackAfflictExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+  );
+
+  /// Sentence of the tooltip on an enemy's attack that also heals the enemy from the HP it takes.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero for {value} damage and heal for {percent}% of the HP it takes.'**
+  String intentAttackDrainExplanation(String enemy, int value, int percent);
+
+  /// Sentence of the tooltip on an enemy's attack that also steals gold from the hero.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero for {value} damage and steal {gold} gold.'**
+  String intentAttackStealExplanation(String enemy, int value, int gold);
 
   /// No description provided for @deckTotalCards.
   ///
@@ -1958,6 +2119,66 @@ abstract class AppLocalizations {
   /// **'Recovers {value} HP at the start of its turn'**
   String statusHpRegenHint(int value);
 
+  /// No description provided for @traitDodgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dodge {percent}%'**
+  String traitDodgeTitle(int percent);
+
+  /// No description provided for @traitDodgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dodges {percent}% of the hero\'s hits: a dodged hit deals nothing, and applies nothing the card applies to it afterwards.'**
+  String traitDodgeHint(int percent);
+
+  /// No description provided for @traitRiposteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Riposte {percent}%'**
+  String traitRiposteTitle(int percent);
+
+  /// No description provided for @traitRiposteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When the hero hits it: {percent}% chance to apply {amount} {status} to the hero.'**
+  String traitRiposteHint(int percent, int amount, String status);
+
+  /// No description provided for @lootTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loot: {gold} gold'**
+  String lootTitle(int gold);
+
+  /// No description provided for @lootHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stolen gold is lost.'**
+  String get lootHint;
+
+  /// No description provided for @sheetSectionTraits.
+  ///
+  /// In en, this message translates to:
+  /// **'TRAITS'**
+  String get sheetSectionTraits;
+
+  /// No description provided for @floatDodge.
+  ///
+  /// In en, this message translates to:
+  /// **'Dodge!'**
+  String get floatDodge;
+
+  /// No description provided for @floatRiposte.
+  ///
+  /// In en, this message translates to:
+  /// **'Riposte!'**
+  String get floatRiposte;
+
+  /// No description provided for @floatGoldLost.
+  ///
+  /// In en, this message translates to:
+  /// **'−{gold} gold'**
+  String floatGoldLost(int gold);
+
   /// No description provided for @intentNameDevastatingAttack.
   ///
   /// In en, this message translates to:
@@ -2011,6 +2232,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will gain {value} Might.'**
   String sheetIntentBuff(int value);
+
+  /// No description provided for @sheetIntentAttackAfflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero for {value} damage and apply {amount} {status}.'**
+  String sheetIntentAttackAfflict(int value, int amount, String status);
+
+  /// No description provided for @sheetIntentAttackDrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero for {value} damage and heal for {percent}% of the HP it takes.'**
+  String sheetIntentAttackDrain(int value, int percent);
+
+  /// No description provided for @sheetIntentAttackSteal.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero for {value} damage and steal {gold} gold.'**
+  String sheetIntentAttackSteal(int value, int gold);
 
   /// No description provided for @sheetIntentWaiting.
   ///

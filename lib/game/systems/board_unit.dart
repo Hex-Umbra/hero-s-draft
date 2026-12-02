@@ -11,6 +11,16 @@ const double boardSnapTolerance = 0.10;
 /// L'erreur de flottant admise sur cette tolérance.
 const double boardSnapEpsilon = 1e-9;
 
+/// L'entier `n ≥ 1` le plus proche de [t] quand il en est à 10 % près (B90),
+/// `null` sinon.
+int? nearestCrispScale(double t) {
+  final n = t.round();
+  if (n >= 1 && (t - n).abs() <= boardSnapTolerance * n + boardSnapEpsilon) {
+    return n;
+  }
+  return null;
+}
+
 /// Les pieds du héros, en px réf depuis le haut de l'écran (B109).
 const double heroFeetRefY = 940;
 
@@ -47,8 +57,8 @@ class BoardUnit {
   /// l'échelle physique est `n`, nette ; sinon c'est `t`, lissée.
   factory BoardUnit.of(Size screen, double devicePixelRatio) {
     final t = screen.height * devicePixelRatio / 1080;
-    final n = t.round();
-    if (n >= 1 && (t - n).abs() <= boardSnapTolerance * n + boardSnapEpsilon) {
+    final n = nearestCrispScale(t);
+    if (n != null) {
       final shadowBottom =
           (heroFeetRefY + heroShadowBelowFeet) * n / devicePixelRatio;
       if (shadowBottom <= screen.height - heroShadowClearance(screen.height)) {

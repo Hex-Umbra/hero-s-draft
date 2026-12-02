@@ -579,13 +579,17 @@ void main() {
   group('famille 6 — listes de references', () {
     final passive = kEntityDescriptors[EntityCategory.passive]!;
 
-    EntityDraft passiveDraft(Object? classes) {
+    EntityDraft passiveDraft(
+      Object? classes, {
+      void Function(Map<String, dynamic> mechanics)? edit,
+    }) {
       final mechanics = passive.decodeTemplate();
       if (classes != null) {
         mechanics['classes'] = classes;
       } else {
         mechanics.remove('classes');
       }
+      edit?.call(mechanics);
       return EntityDraft(
         descriptor: passive,
         id: 'garde',
@@ -609,6 +613,23 @@ void main() {
       final faults = withClasses().validate(passiveDraft(null));
       expect(faults, hasLength(1));
       expect(faults.first.field, 'classes');
+    });
+
+    test('sans icone, le passif est refuse', () {
+      final faults = withClasses().validate(
+        passiveDraft(['paladin'], edit: (m) => m.remove('icon')),
+      );
+      expect(faults.any((f) => f.field == 'icon'), isTrue);
+    });
+
+    test('une Maitrise sans unite est refusee par le modele', () {
+      final faults = withClasses().validate(
+        passiveDraft(
+          ['paladin'],
+          edit: (m) => (m['mastery'] as Map<String, dynamic>).remove('unit_fr'),
+        ),
+      );
+      expect(faults.any((f) => f.message.contains('mastery.unit_fr')), isTrue);
     });
 
     test('une classe existante passe', () {
@@ -916,6 +937,68 @@ void main() {
       expect(faults.single.message, contains('le modèle refuse ce document'));
       expect(faults.single.message,
           contains('`apply_status` (`might`) vers `hero`'));
+    });
+
+    test('un type de trait inconnu et un vol d or de riposte sont refuses par '
+        'les listes fermees', () {
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      EntityDraft withTraits(String traits) => EntityDraft(
+            descriptor: enemy,
+            id: 'troll',
+            bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+            mechanics: '{"maxHp": 30, "baseDamage": 5, "intents": '
+                '[{"effects": [{"type": "damage", "value": 5, '
+                '"target": "hero"}]}], "traits": $traits}',
+          );
+
+      expect(
+        validatorWith()
+            .validate(withTraits('[{"type": "thorns", "chance": 20}]'))
+            .single
+            .field,
+        'traits[0].type',
+      );
+      expect(
+        validatorWith()
+            .validate(withTraits('[{"type": "riposte", "chance": 20, '
+                '"effects": [{"type": "steal_gold", "value": 5, '
+                '"target": "hero"}]}]'))
+            .single
+            .field,
+        'traits[0].effects[0].type',
+      );
+    });
+
+    test('une riposte de deux effets est refusee par le modele', () {
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      const freeze = '{"type": "apply_status", "statusId": "freeze", '
+          '"value": 1, "duration": 1, "target": "hero"}';
+      final faults = validatorWith().validate(EntityDraft(
+        descriptor: enemy,
+        id: 'troll',
+        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+        mechanics: '{"maxHp": 30, "baseDamage": 5, "intents": '
+            '[{"effects": [{"type": "damage", "value": 5, '
+            '"target": "hero"}]}], "traits": [{"type": "riposte", '
+            '"chance": 20, "effects": [$freeze, $freeze]}]}',
+      ));
+      expect(faults.single.message, contains('le modèle refuse ce document'));
+      expect(faults.single.message,
+          contains('2 effets : une riposte en porte 1'));
+    });
+
+    test('le gabarit de l ennemi ne change pas', () {
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      final json = jsonDecode(enemy.template) as Map<String, dynamic>;
+      expect(json.containsKey('place'), isFalse);
+      expect(json.containsKey('traits'), isFalse);
+      final faults = validatorWith().validate(EntityDraft(
+        descriptor: enemy,
+        id: 'troll',
+        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+        mechanics: enemy.template,
+      ));
+      expect(faults, isEmpty, reason: faults.join(' ; '));
     });
 
     test('un nom de couleur de forge inconnu du moteur est refuse', () {

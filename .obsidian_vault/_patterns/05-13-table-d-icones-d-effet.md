@@ -11,6 +11,14 @@ au cœur rose du `heal` (`favorite_rounded`, `pinkAccent`) — le Vol de vie, ab
 son cœur rouge au panneau ; 18 re-comptées le 2026-11-18 (`grep -c '"icon"' assets/data/effect_icons.json`) :
 [`_rules/07-00`](../_rules/07-00-architecture-des-donnees.md) §7.1.
 
+**Depuis la vague 4 bis du bestiaire** (sur la branche `feat/v0.6.4-bestiaire-tier-1`,
+[ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)), **un passif nomme aussi son icône** dans le
+même vocabulaire : le champ `icon` de `assets/data/passives/<id>.json`, exigé, traduit par `effectIcons`,
+qui gagne sept noms (B156) ; la carte de passif de la sélection du héros le lit. **L'icône d'une
+signature** dans le tableau de cet écran est celle de la sorte de son premier effet, par `EffectKind.of`
+et `effectVisualsOf` — jamais par `effect.type` (B163). Les icônes de la pastille « quand » ne sont
+pas dans la table : un `switch` sur `RelicTrigger`, `passiveTriggerIcon` (`passive_card.dart`).
+
 > [!IMPORTANT]
 > **La donnée nomme, l'interface traduit.** `assets/data/effect_icons.json` porte des **noms**
 > (`"hardware_rounded"`, `"redAccent"`) ; seul `lib/ui/widgets/effect_style.dart` les traduit en
@@ -23,7 +31,7 @@ son cœur rouge au panneau ; 18 re-comptées le 2026-11-18 (`grep -c '"icon"' as
 |:---|:---|:---|
 | `EffectKind` | `lib/models/data/effect_kind.dart` | **La seule écriture du vocabulaire** : `of(effect)` rend `status:<statusId>` pour un `apply_status`, son type sinon ; `isKind(key)` vrai pour `damage`, `armor`, `heal`, `draw`, `gain_mana`, `crit`, `target:allEnemies` ou `status:<id>` en `snake_case` |
 | `EffectIconTable` / `EffectIconEntry` | `lib/models/data/effect_icon_table.dart` | Le document chargé : `entryOf(kind)`, `kinds` ; `fromJson` refuse, en nommant la clé, une sorte inconnue (`apply_status` nu compris), une valeur qui n'est pas un objet à `icon` et `color` non vides, une clé de trop. `EffectIconTable.empty()` sert de défaut aux widgets et aux registres de test |
-| `effectIcons`, `effectColors` | `lib/ui/widgets/effect_style.dart` | Les deux tables de traduction, partagées avec les icônes d'évolution (`EvolutionIcon`, l'anneau d'une majeure) |
+| `effectIcons`, `effectColors` | `lib/ui/widgets/effect_style.dart` | Les deux tables de traduction, partagées avec les icônes d'évolution (`EvolutionIcon`, l'anneau d'une majeure) et, depuis la vague 4 bis, l'icône d'un passif |
 | `effectVisualsOf(table, kind)` | même fichier | L'icône et la couleur d'une sorte ; un nom inconnu ou une sorte absente retombent sur `Icons.help_outline` et le gris |
 | `effectVisualsOrNull(table, kind)` | même fichier | `null` pour une sorte absente : le panneau des statuts garde alors son icône d'aujourd'hui (`metallicize`, `lifesteal`), jamais l'icône d'aide |
 
@@ -33,7 +41,7 @@ son cœur rouge au panneau ; 18 re-comptées le 2026-11-18 (`grep -c '"icon"' as
 des entités ([`_patterns/17-00`](17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.7) ;
 le registre la porte en `effectIcons`, `EffectIconTable.empty()` par défaut. `GameScreen` la lit
 dans le registre et la passe à `SignatureBar` et à `CombatSidePanels`, qui la passe à
-`StatusEffectsPanel` ; le panneau des éléments du tutoriel la lit sur `engine.data`. *Sur la branche de la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)),
+`StatusEffectsPanel` ; le panneau des éléments du tutoriel la lit sur `engine.data`. *Depuis la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)),
 ces trois widgets disparaissent : `GameScreen` la passe au détail d'une signature (`SignatureDetail`)
 et la clôt dans `effectVisuals`, la fonction qu'il donne à `HerosDraftGame` pour l'icône d'un médaillon —
 Flame ne lit rien de `lib/ui/`. **Aucun widget
@@ -44,7 +52,7 @@ ne lit le registre lui-même** : la table descend par paramètre, comme les autr
 | Garde | Ce qu'il rend impossible |
 |:---|:---|
 | `test/unit/effect_icon_table_test.dart` | Une sorte mal formée acceptée, une faute non nommée |
-| `test/unit/referential_integrity_test.dart` | Un nom d'icône ou de couleur livré absent de `effectIcons` / `effectColors` ; un `status:<id>` que `EffectResolver.createStatus` ne fabrique pas **et qui n'est pas une charge du catalogue** — `status:burn`, `status:freeze`, `status:shock` depuis la vague 7 ([ADR-117](../_adr/ADR-117-les-charges-elementaires.md)), chaque charge devant avoir son entrée ; **une sorte que les faces des cartes dessinent autrement** — Flutter (`getEffectVisuals`, `ui_card_helpers.dart`) et Flame (`CardTextRenderer.getEffectVisuals`) comparés au document, P-6 (a) |
+| `test/unit/referential_integrity_test.dart` | Un nom d'icône ou de couleur livré absent de `effectIcons` / `effectColors` — d'une évolution, d'une sorte ou, depuis la vague 4 bis, d'un passif ; une entrée de `effectIcons` qu'aucun des trois n'emploie ; un `status:<id>` que `EffectResolver.createStatus` ne fabrique pas **et qui n'est pas une charge du catalogue** — `status:burn`, `status:freeze`, `status:shock` depuis la vague 7 ([ADR-117](../_adr/ADR-117-les-charges-elementaires.md)), chaque charge devant avoir son entrée ; **une sorte que les faces des cartes dessinent autrement** — Flutter (`getEffectVisuals`, `ui_card_helpers.dart`) et Flame (`CardTextRenderer.getEffectVisuals`) comparés au document, P-6 (a) |
 
 > [!NOTE]
 > **Quatre jeux d'icônes subsistent à côté de la table** : les faces des cartes, qui gardent leur
@@ -59,7 +67,12 @@ ne lit le registre lui-même** : la table descend par paramètre, comme les autr
 > lisent pas la table ([ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)) ; depuis
 > la vague du langage des intentions, sur sa branche, **une pastille par effet**, dans l'ordre des
 > effets, son icône et sa couleur lues sur le genre de l'effet (`IntentKind`), toujours pas sur la
-> table ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) ; l'icône de la rune
+> table ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) ; depuis la vague 4, sur sa branche
+> ([ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), **le complément d'un coup** prend
+> l'icône et la couleur de `status:<id>` de la table — Poison, Gel, Feu, Foudre —, recopiées en Dart
+> dans `IntentPips.followVisuals` parce que `lib/game/systems/` ne lit pas le convertisseur de
+> `lib/ui/`, **et un test les compare à la table** ; le vol de vie (`favorite_rounded` vert) et le
+> larcin (`paid_rounded` or) n'y ont pas d'entrée ; l'icône de la rune
 > *Précis*, qui reprend le Vulnérable des cartes (`gps_fixed_rounded`) quand le critique de la
 > table est `flare_rounded`. Passer les faces, les émojis et *Précis* sur le document est la ligne
 > P-55 de `docs/ROADMAP.md`.
