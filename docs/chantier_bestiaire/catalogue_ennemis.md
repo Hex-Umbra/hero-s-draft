@@ -66,7 +66,7 @@ Liste fixée. Valeurs des ennemis neufs : B53, des valeurs de départ. Les méca
 | **Loup des ombres** | à nommer | Neuf | à fixer | à fixer | Cycle rapide, critique haut, plusieurs coups | #4 plusieurs coups | ✅ 01/12 — à `H5` (95 × 240), un loup noir naturel, debout, de face, à hauteur d'yeux, les yeux ambre, des reflets gris-bleu sur le pelage ([son brief](../../art_src/sprites/loup/tier_2/loup_brief.md)) |
 | **Voleur des cryptes** | à nommer | Neuf | à fixer | à fixer | Deux coups, dont un détruit l'armure au lieu de toucher les PV | #14 perce-armure | ✅ 02/12 — à `H6 × L6` (209 × 270), de trois quarts tourné vers le héros, un bandit des ombres vivant, tout en noir, capuchon et bande sur le visage, une seule dague en main, l'autre poing vide ([son brief](../../art_src/sprites/voleur/tier_2/voleur_brief.md)) |
 | **Golem d'argile** | à nommer | Neuf | à fixer | à fixer | Armure, puis coup lourd — le premier ennemi qui gagne de l'armure | #10 se renforcer | ✅ 01/12 — à `H6 × L6` (192 × 270), de face, une masse d'argile brun-ocre pétrie à la main, des galets de rivière enfoncés aux épaules et aux bras pour l'Armure, un glyphe gravé au front ([son brief](../../art_src/sprites/golem/tier_2/golem_brief.md)) |
-| **Harpie** | à nommer | Neuve | à fixer | à fixer | Deux coups, dont un pose le Vulnérable | #5 pose d'un statut | ❌ |
+| **Harpie** | à nommer | Neuve | à fixer | à fixer | Deux coups, dont un pose le Vulnérable | #5 pose d'un statut | ✅ 02/12 — à `H4 × L5` (176 × 210), de face, la harpie du mythe : un corps d'oiseau de proie brun-gris aux ailes levées, une tête de vieille femme aux yeux jaunes et au petit bec, la collerette crème, perchée sur ses serres ([son brief](../../art_src/sprites/harpie/tier_2/harpie_brief.md)) |
 
 ---
 

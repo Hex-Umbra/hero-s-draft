@@ -45,6 +45,7 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Loup des ombres (`loup/tier_2/`), livré le 01/12/2026 sur les index | H5 | L1 | 240 × 95, dans une boîte `H5 × L5` | — |
 | Golem d'argile (`golem/tier_2/`), livré le 01/12/2026 sur les index | H6 | L3 | 270 × 192, dans une boîte `H6 × L6` | — |
 | Voleur des cryptes (`voleur/tier_2/`), livré le 02/12/2026 sur les index | H6 | L4 | 270 × 209, dans une boîte `H6 × L6` | — |
+| Harpie (`harpie/tier_2/`), livrée le 02/12/2026 sur les index | H4 | L3 | 210 × 176, dans une boîte `H4 × L5` | — |
 | Paladin (`heros/paladin/`) | H8 | L5 | 330 × 230 | `heros` |
 | Mage (`heros/mage/`) | H8 | L5 | 330 × 221 | `heros` |
 | Berserker (`heros/berserker/`) | H8 | L5 | 330 × 225 | `heros` |
