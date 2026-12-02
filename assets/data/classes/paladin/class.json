@@ -7,6 +7,7 @@
   "classCard": "assets/data/classes/paladin/paladin.png",
   "combatSprite": "assets/data/classes/paladin/combat.png",
   "combatShadow": "assets/data/classes/paladin/combat_shadow.png",
+  "portraitSprite": "assets/data/classes/paladin/portrait.png",
   "themeColor": "#2196F3",
   "maxHp": 100,
   "maxMana": 3,

@@ -12,8 +12,8 @@ class HeroData {
   final String descriptionFr;
 
   /// L'illustration de la classe — 1696 x 2528 pour les trois classes
-  /// livrées : les stats et l'éditeur la montrent ; la sélection du héros et le
-  /// combat dessinent [combatSprite].
+  /// livrées : les stats et l'éditeur la montrent ; la sélection du héros
+  /// dessine [menuSprite], le combat [combatSprite].
   final String classCard;
 
   /// Le sprite de combat de la classe et son ombre : deux PNG de même taille,
@@ -22,6 +22,11 @@ class HeroData {
   /// qu'aux constructions écrites en code.
   final String combatSprite;
   final String combatShadow;
+
+  /// Le héros de face, pour les menus, quand le combat le montre de dos.
+  /// Optionnel : une classe sans portrait se montre partout par
+  /// [combatSprite].
+  final String? portraitSprite;
 
   /// Une vraie icone, petite, optionnelle. Absente des trois classes livrees :
   /// le dialogue de stats replie alors sur [classCard].
@@ -64,6 +69,7 @@ class HeroData {
     required this.classCard,
     this.combatSprite = '',
     this.combatShadow = '',
+    this.portraitSprite,
     this.iconPath,
     this.themeColor,
     required this.maxHp,
@@ -76,6 +82,10 @@ class HeroData {
     this.skills = const [],
     this.displayOrder = 0,
   });
+
+  /// Le sprite que les menus montrent : le portrait, ou à défaut le sprite
+  /// de combat.
+  String get menuSprite => portraitSprite ?? combatSprite;
 
   String getName(String locale) => locale == 'fr' ? nameFr : nameEn;
   String getDescription(String locale) =>
@@ -97,11 +107,13 @@ class HeroData {
     final combatSprite =
         _requiredPath(json, 'combatSprite', 'le sprite de combat');
     final combatShadow = _requiredPath(json, 'combatShadow', 'son ombre');
+    final portraitSprite = json['portraitSprite'] as String?;
     final iconPath = json['iconPath'] as String?;
     _refuseSharedPaths({
       'classCard': classCard,
       'combatSprite': combatSprite,
       'combatShadow': combatShadow,
+      'portraitSprite': ?portraitSprite,
       'iconPath': ?iconPath,
     });
 
@@ -114,6 +126,7 @@ class HeroData {
       classCard: classCard,
       combatSprite: combatSprite,
       combatShadow: combatShadow,
+      portraitSprite: portraitSprite,
       iconPath: iconPath,
       themeColor: _parseHexColor(json['themeColor']),
       maxHp: json['maxHp'] as int,

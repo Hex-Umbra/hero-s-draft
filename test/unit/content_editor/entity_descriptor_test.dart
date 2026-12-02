@@ -222,7 +222,7 @@ void main() {
   });
 
   test('la classe : classCard, combatSprite et combatShadow obligatoires, '
-      'iconPath optionnel', () {
+      'portraitSprite et iconPath optionnels', () {
     final hero = kEntityDescriptors[EntityCategory.heroClass]!;
     expect(hero.imagePathOf('gambler', 'classCard'),
         'assets/data/classes/gambler/gambler.png');
@@ -236,6 +236,9 @@ void main() {
         'assets/data/classes/gambler/icon.png');
     expect(hero.isComputedImage('classCard'), isTrue);
     expect(hero.isComputedImage('iconPath'), isFalse);
+    expect(hero.imagePathOf('gambler', 'portraitSprite'),
+        'assets/data/classes/gambler/portrait.png');
+    expect(hero.isComputedImage('portraitSprite'), isFalse);
   });
 
   test('le sprite d un ennemi garde un nom constant', () {

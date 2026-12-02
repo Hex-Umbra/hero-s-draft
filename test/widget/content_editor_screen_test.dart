@@ -13,6 +13,7 @@ import 'package:roguelike_card_game/services/content_editor/content_file_system_
 import 'package:roguelike_card_game/services/content_editor/placeholder_filler.dart';
 import 'package:roguelike_card_game/ui/screens/content_editor_screen.dart';
 import 'package:roguelike_card_game/ui/theme/app_theme.dart';
+import 'package:roguelike_card_game/ui/widgets/content_editor/asset_field.dart';
 import 'package:roguelike_card_game/ui/widgets/content_editor/property_row.dart';
 
 /// L'etat de `assets/data`, a plat comme en profondeur, trie pour une
@@ -294,12 +295,18 @@ void main() {
 
     // A la creation, l'emplacement est present : le champ montre le chemin
     // calcule, et « aucune » le retire vraiment.
+    // Le portrait est optionnel aussi : on vise le champ de l'icone seul.
+    final iconField = find.byWidgetPredicate(
+      (widget) => widget is AssetField && widget.fieldKey == 'iconPath',
+    );
     expect(find.text('assets/data/classes/barde/icon.png'), findsOneWidget);
-    final none = find.text('aucune');
+    final none =
+        find.descendant(of: iconField, matching: find.text('aucune'));
     await tester.ensureVisible(none);
     await tester.tap(none);
     await tester.pumpAndSettle();
-    expect(find.text('(aucune)'), findsOneWidget);
+    expect(find.descendant(of: iconField, matching: find.text('(aucune)')),
+        findsOneWidget);
 
     await tester.tap(find.text('Écrire'));
     await tester.pumpAndSettle();
