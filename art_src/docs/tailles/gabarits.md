@@ -33,7 +33,7 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Slime de givre (`slimes/tier_1/`), livré le 30/11/2026 sur les index | H1 | L1 | 113 × 119 | — |
 | Slime de braise (`slimes/tier_1/`), livré le 01/12/2026 sur les index | H1 | L1 | 108 × 120 | — |
 | Slime d'orage (`slimes/tier_1/`), livré le 01/12/2026 sur les index | H1 | L1 | 120 × 105 | — |
-| Araignée venimeuse (`araignee/tier_1/`), livrée le 01/12/2026 sur les index | H2 | L3 | 148 × 180 | — |
+| Araignée venimeuse (`araignee/tier_1/`), reprise et livrée le 02/12/2026 sur les index | H3 | L3 | 182 × 179 | — |
 | Corbeau charognard (`corbeau/tier_1/`), livré le 01/12/2026 sur les index | H3 | L3 | 180 × 188 | — |
 | Gobelin (`gobelin/tier_1/`), remis le 30/11/2026 | H3 | L1 | 180 × 130 | — |
 | Squelette (`squelette/tier_2/`), livré le 02/12/2026 sur les index | H7 | L3 | 300 × 175 | — |
