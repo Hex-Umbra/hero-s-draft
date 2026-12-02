@@ -38,7 +38,7 @@ class TurnPhaseManager {
 
     if (kDebugMode && ref.read(deckProvider).masterDeck.isEmpty) {
       debugPrint('startPlayerCombat: masterDeck vide — '
-          'StarterDeckDraftScreen a-t-il été court-circuité ?');
+          'HeroSelectionScreen a-t-il été court-circuité ?');
     }
 
     runController.startCombat();

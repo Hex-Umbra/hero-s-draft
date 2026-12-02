@@ -5,7 +5,7 @@ import '../../models/data/passive_data.dart';
 /// Le point d'accès unique aux passifs qu'une classe peut prendre
 /// (spec P-49, §4 ; spec P-42 T1 et P-44 lot 1, §4.8).
 ///
-/// Tout lecteur qui choisit un passif passe par ici : l'écran de sélection,
+/// Tout lecteur qui choisit un passif passe par ici : la sélection du héros,
 /// le tutoriel. Aucun ne lit `PassiveData.classes` ni les lots lui-même.
 /// Disponible vaut **éligible et pourvu d'un lot** : la classe figure dans
 /// `classes`, et au moins une carte du registre porte ce passif, de quelque

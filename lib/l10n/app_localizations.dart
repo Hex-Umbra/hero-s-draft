@@ -116,12 +116,6 @@ abstract class AppLocalizations {
   /// **'Shop'**
   String get shop;
 
-  /// No description provided for @selectClass.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose your Class'**
-  String get selectClass;
-
   /// No description provided for @youAreDead.
   ///
   /// In en, this message translates to:
@@ -265,12 +259,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose an upgrade for your hero'**
   String get chooseUpgrade;
-
-  /// No description provided for @select.
-  ///
-  /// In en, this message translates to:
-  /// **'Select'**
-  String get select;
 
   /// No description provided for @nextAction.
   ///
@@ -1393,24 +1381,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a card to permanently remove from your deck.'**
   String get restCampRemoveSubtitle;
-
-  /// No description provided for @draftDeckTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'DECK CONSTITUTION'**
-  String get draftDeckTitle;
-
-  /// No description provided for @draftDeckSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick 2 cards from your passive and 3 neutral cards to build your starting deck.'**
-  String get draftDeckSubtitle;
-
-  /// No description provided for @draftDeckSelectedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected cards: {count} / 5'**
-  String draftDeckSelectedCount(int count);
 
   /// No description provided for @draftDeckLotSection.
   ///

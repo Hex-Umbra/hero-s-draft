@@ -18,9 +18,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shop => 'Shop';
 
   @override
-  String get selectClass => 'Choose your Class';
-
-  @override
   String get youAreDead => 'YOU ARE DEAD';
 
   @override
@@ -97,9 +94,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseUpgrade => 'Choose an upgrade for your hero';
-
-  @override
-  String get select => 'Select';
 
   @override
   String get nextAction => 'Next action';
@@ -798,18 +792,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get restCampRemoveSubtitle =>
       'Choose a card to permanently remove from your deck.';
-
-  @override
-  String get draftDeckTitle => 'DECK CONSTITUTION';
-
-  @override
-  String get draftDeckSubtitle =>
-      'Pick 2 cards from your passive and 3 neutral cards to build your starting deck.';
-
-  @override
-  String draftDeckSelectedCount(int count) {
-    return 'Selected cards: $count / 5';
-  }
 
   @override
   String draftDeckLotSection(String passive) {

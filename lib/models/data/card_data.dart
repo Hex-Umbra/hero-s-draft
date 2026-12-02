@@ -470,7 +470,7 @@ class CardData implements AudioSource {
 
   /// Ordre d'affichage canonique : rareté, puis coût, puis id.
   ///
-  /// Partagé par `CardDictionaryScreen`, l'écran du draft de départ et le
+  /// Partagé par `CardDictionaryScreen`, la sélection du héros et le
   /// tutoriel (tous deux par `StarterDraft`) pour que les trois pools
   /// s'affichent dans un ordre choisi, et non dans celui — alphabétique par
   /// `id` — que le chargeur donne au registre.

@@ -5,7 +5,6 @@
   },
   "worldMap": "World Map",
   "shop": "Shop",
-  "selectClass": "Choose your Class",
   "youAreDead": "YOU ARE DEAD",
   "mainMenu": "Main Menu",
   "changeClass": "Change Class",
@@ -45,7 +44,6 @@
     }
   },
   "chooseUpgrade": "Choose an upgrade for your hero",
-  "select": "Select",
   "nextAction": "Next action",
 
   "myDeck": "My Deck",
@@ -539,14 +537,6 @@
   "wellLeave": "Leave the Well",
   "restCampRemoveTitle": "REMOVE A CARD",
   "restCampRemoveSubtitle": "Choose a card to permanently remove from your deck.",
-  "draftDeckTitle": "DECK CONSTITUTION",
-  "draftDeckSubtitle": "Pick 2 cards from your passive and 3 neutral cards to build your starting deck.",
-  "draftDeckSelectedCount": "Selected cards: {count} / 5",
-  "@draftDeckSelectedCount": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
   "draftDeckLotSection": "{passive} cards",
   "@draftDeckLotSection": {
     "placeholders": {
