@@ -388,7 +388,7 @@ coins 16.
   physique est `n` et le sprite se dessine sans lissage, sinon elle est `t`, lissée (`board_unit.dart:43-65`). Ce que cela
   donne au Paladin (238 × 346) : la colonne « Le héros » de §4.1 — ×1 net (238 × 346 px physiques) dans la fenêtre
   maximisée d'un 1080p à 100 % ; ×0,90 lissé à 125 % (`t ≈ 0,8997` : `|0,8997 − 1| = 0,1003`, plus que les 10 % de
-  `board_unit.dart:51` ; à 0,0003 de la limite : un corps de 738 de haut le rend net) ; ×1,28 lissé en 1440p maximisée (305 × 443) et ×1,33 en plein écran du navigateur (317 × 461) ; ×2 net en 4K
+  `board_unit.dart:51` ; à 0,0003 de la limite : un corps de 738 de haut le rend net) ; ×1,28 lissé en 1440p maximisée (305 × 444) et ×1,33 en plein écran du navigateur (317 × 461) ; ×2 net en 4K
   (476 × 692) ; ×0,61 lissé dans la fenêtre restaurée (145 × 211) ; ×1,5 lissé sur 2880 × 1800 à 200 %. Net, la position
   se cale sur le pixel physique.
 - *Sous le portrait*, x 24, y 640 de la fiche, largeur 310, écart 12 : le nom (42, graisse 500, couleur de la classe, ombre portée),
