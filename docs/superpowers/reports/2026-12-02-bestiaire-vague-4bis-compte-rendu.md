@@ -99,7 +99,7 @@ Les 26 constats mineurs reportés par les revues de tâche ont été triés par 
 
 ## 3. Les tests manuels
 
-Le [fichier voisin](2026-12-02-bestiaire-vague-4bis-tests-manuels.md). Résultats : à remplir par le propriétaire.
+Le [fichier voisin](2026-12-02-bestiaire-vague-4bis-tests-manuels.md) : 24 tests, T1 à T24, du plus risqué au moins risqué ; ils reprennent M1 à M22 et ajoutent le défaut connu (T3), la page étroite sur une fenêtre large et basse (T7) et l'interface en anglais (T22). Résultats : à remplir par le propriétaire.
 
 ## 4. Trouvé périmé, et pour la file
 
@@ -116,4 +116,16 @@ Le [fichier voisin](2026-12-02-bestiaire-vague-4bis-tests-manuels.md). Résultat
 
 ## 6. Les statistiques de la session
 
-*À mesurer juste avant le commit de §3.8.*
+**Mesuré le 02/12/2026 à 03:53**, avant le commit de §3.8 — sessions : 1 · arrêts : 1 (à la spec, levé le même jour par le propriétaire) · durée : 3 h 44 de bout en bout (02/12 00:09 → 03:53), dont 2 h 33 de travail de l'orchestrateur · tours de spec : 4 · tours de plan : 2
+Prix lus le 02/12 sur https://platform.claude.com/docs/en/about-claude/pricing · 1 € = 1,0907 $ (BCE, 01/12/2026 ; celui du 02/12 pas encore publié) · suppléments : aucun (`server_tool_use`, `speed`, `inference_geo` vérifiés)
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | 2 h 21 | 1 h 00 | 1 h 28 | 4 min | 2 h 33 | 7 h 26 |
+| Agents — Opus / Sonnet | 8 / 0 | 4 / 0 | 8 / 14 | 1 / 3 | Opus 5.5 | 21 / 17 |
+| Appels au modèle | 600 | 287 | 362 | 40 | 184 | 1 473 |
+| Jetons traités, dont hors cache | 158,80 M, dont 4,47 M | 69,93 M, dont 2,06 M | 48,15 M, dont 2,61 M | 4,88 M, dont 0,39 M | 73,38 M, dont 0,73 M | 355,14 M, dont 10,26 M |
+| Sortie (minimum) | 686 538 | 345 380 | 346 784 | 20 907 | 163 412 | 1 563 021 |
+| Coût API — $ / € | 63,49 / 58,21 | 29,07 / 26,66 | 22,37 / 20,51 | 2,28 / 2,09 | 22,30 / 20,45 | **139,52 / 127,92** |
+
+« Spec » compte les quatre tours, l'arrêt et les maquettes des questions P. « Implémentation » compte les neuf tâches, leurs revues, la revue d'ensemble, la vague de correction, sa revue ciblée et le contrôle à l'écran. « Fin de vague » compte la note de version, la mémoire, les tests manuels et la mesure ; celle-ci n'y entre qu'en partie, ce qui fait de la sortie un minimum. Le temps actif des étapes est cumulé : il dépasse la durée réelle.
