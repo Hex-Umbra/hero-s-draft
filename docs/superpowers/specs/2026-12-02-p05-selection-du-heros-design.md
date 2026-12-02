@@ -4,7 +4,7 @@ Date : 2026-12-02
 Statut : **Conception** — seconde partie de la vague 4 du chantier du bestiaire (`0.6.4`), branche `feat/v0.6.4-bestiaire-tier-1`
 
 Chantier ROADMAP : **P-05** « Bestiaire », qui accueille cet écran sans qu'il en soit (B146). Les décisions font foi dans le
-[cadrage du bestiaire](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.14 (B146 à B153) ; la fiche
+[cadrage du bestiaire](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.14 et §1.15 (B146 à B163) ; la fiche
 de la vague est [`docs/chantier_bestiaire/vague_4bis_selection_du_heros.md`](../../chantier_bestiaire/vague_4bis_selection_du_heros.md) ;
 **la disposition fait foi dans l'[écran retenu](../../presentations/2026-12-01_vague_4bis_selection/retenue.html)**, une scène
 dessinée à 1920 × 1080 dont les mesures se lisent en pixels ; la méthode est celle du
@@ -52,7 +52,7 @@ Toute référence `fichier:ligne` de ce document a été lue le 2026-12-02 sur l
 | **B151** | Les signatures en tableau, juste sous les passifs : signature (icône et nom), coût, recharge, effet | §9 |
 | **B152** | Le deck dans la colonne de droite : cinq emplacements, le lot du passif coché, les neutres, le bouton ; cinq cartes, deux du lot, trois neutres ; changer de passif fait partir les cartes de l'ancien lot | §6, §10 |
 | **B153** | Le tutoriel garde ses écrans : la vague ne touche pas son code | §11.3, A15 |
-| **B154** | Trois colonnes tant que `k ≥ 0,6` (le 1080p maximisé à 100 % et à 125 %, la fenêtre restaurée) ; en dessous, une seule page empilée, le bouton et son compteur fixés en bas ; au doigt, taper choisit, l'appui long ouvre l'infobulle | A2, §4.1, §5 |
+| **B154** | Trois colonnes tant que `k ≥ 0,6` (le 1080p maximisé à 100 % et à 125 %, la fenêtre restaurée) ; en dessous, une seule page empilée, le bouton et son compteur fixés en bas ; au doigt, taper coche, prend ou rend, l'appui long ouvre l'infobulle | A2, §4.1, §5 |
 | **B155** (complète B152) | Changer de classe suit la règle d'un changement de passif : premier passif coché, l'ancien lot part, les neutres restent | §6.3 |
 | **B156** | Les icônes des passifs et des pastilles « quand » : les tables de §7.1 et §8.1 | §7.1, §8.1 |
 | **B157** | La pastille « quand » en une phrase courte, pour les onze déclencheurs ; les libellés des reliques ne changent pas | A9, §8.1, §12 |
@@ -72,7 +72,7 @@ au portrait « quand c'est possible », ce que B158 tranche.
 
 ### 1.2. Les arbitrages
 
-Classe T sauf mention, passés par l'arbre de l'orchestration §5 (le cadrage et B1 à B153 y tiennent lieu du brainstorm et
+Classe T sauf mention, passés par l'arbre de l'orchestration §5 (le cadrage et B1 à B163 y tiennent lieu du brainstorm et
 de D1 à D76 ; les filtres 2 et 3 sont sans objet, aucune décision du cadrage ne les porte ici). **« Visible »** marque ce
 que le joueur lira, que la fiche confie à la spec ou que l'écran d'aujourd'hui montre déjà et que la spec reprend en le
 citant : le propriétaire le lit au test.
@@ -336,7 +336,7 @@ Aucun plein écran n'existe dans `lib/` : seul le navigateur en offre un (F11).
 | Fenêtre | Corps (logique) | `k` | Disposition | Titre d'une carte du deck, px physiques (`9 × k × dpr`) | Le héros (B158) |
 |:---|:---|:---:|:---|:---:|:---|
 | **Au lancement, maximisée, 1080p à 100 %** | ≈ 1920 × 953 | ≈ 0,93 | Trois colonnes | ≈ 8,4 | ×1 net (`t ≈ 0,93`) |
-| **Au lancement, maximisée, 1080p à 125 %** | ≈ 1536 × 737 | ≈ 0,72 | Trois colonnes | ≈ 8,1 | ×0,90 lissé (`t ≈ 0,8997`, à plus de 10 % de 1) |
+| **Au lancement, maximisée, 1080p à 125 %** | ≈ 1536 × 737 | ≈ 0,72 | Trois colonnes | ≈ 8,1 | ×0,90 lissé (`t ≈ 0,8997`, à plus de 10 % de 1 ; à 0,0003 de la limite : un corps de 738 de haut le rend net) |
 | **Au lancement, maximisée, 1080p à 150 %** | ≈ 1280 × 593 (1080 − 72 − 34 physiques, moins l'en-tête) | ≈ 0,58 | **Étroite (§5)** | — | §5 |
 | Maximisée, 1366 × 768 à 100 % | ≈ 1366 × 641 | ≈ 0,63 | Trois colonnes | ≈ 5,6 | ×0,63 lissé |
 | Maximisée, 2560 × 1440 à 100 % | ≈ 2560 × 1313 | ≈ 1,28 | Trois colonnes | ≈ 11,5 | ×1,28 lissé |
@@ -388,7 +388,7 @@ coins 16.
   physique est `n` et le sprite se dessine sans lissage, sinon elle est `t`, lissée (`board_unit.dart:43-65`). Ce que cela
   donne au Paladin (238 × 346) : la colonne « Le héros » de §4.1 — ×1 net (238 × 346 px physiques) dans la fenêtre
   maximisée d'un 1080p à 100 % ; ×0,90 lissé à 125 % (`t ≈ 0,8997` : `|0,8997 − 1| = 0,1003`, plus que les 10 % de
-  `board_unit.dart:51`) ; ×1,28 lissé en 1440p maximisée (305 × 443) et ×1,33 en plein écran du navigateur (317 × 461) ; ×2 net en 4K
+  `board_unit.dart:51` ; à 0,0003 de la limite : un corps de 738 de haut le rend net) ; ×1,28 lissé en 1440p maximisée (305 × 443) et ×1,33 en plein écran du navigateur (317 × 461) ; ×2 net en 4K
   (476 × 692) ; ×0,61 lissé dans la fenêtre restaurée (145 × 211) ; ×1,5 lissé sur 2880 × 1800 à 200 %. Net, la position
   se cale sur le pixel physique.
 - *Sous le portrait*, x 24, y 640 de la fiche, largeur 310, écart 12 : le nom (42, graisse 500, couleur de la classe, ombre portée),
@@ -676,7 +676,8 @@ taper : `toggleCard`, le son, l'avertissement sur un refus (A13). La zone 4–5 
 | Le livre de l'en-tête | Pousse `CardDictionaryScreen`, comme aujourd'hui |
 | « Entrer dans l'Umbra » | `startRun()`, puis `pushAndRemoveUntil(MapScreen, route.isFirst)` |
 
-La musique de l'écran est celle du menu, `MusicScene.menu` (**B159**).
+La musique de l'écran est celle du menu, `MusicScene.menu` (**B159**) ; la carte joue la sienne en s'ouvrant
+(`map_screen.dart:158`), inchangé ; l'appel de `starter_deck_draft_screen.dart:116` part avec l'écran.
 
 ### 11.2. Ce qui part, ce qui reste
 
@@ -809,7 +810,7 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-4bis`) les reprend :
 | # | Ce que fait le propriétaire | Ce qu'il doit voir |
 |:---:|:---|:---|
 | M1 | Nouvelle partie, en 1080p | Le titre « CHOISISSEZ VOTRE HÉROS » ; trois colonnes ; le Paladin choisi, Régénération d'Armure cochée et levée, à la couleur de la classe ; cinq emplacements vides, deux bleus (« Régénération d'Armure », B160) et trois « neutre » |
-| M2 | Regarde la fiche de chaque classe | Le héros en pied, net, posé sur son ombre ; nom, orientation, phrase de la Puissance, et pour le Berserker sa règle d'Armure en Puissance (B162) ; les statistiques : trois cartes, trois, deux ; les signatures en tableau, chacune à l'icône de son premier effet (B163), Surtension de Mana à 0 de coût |
+| M2 | Regarde la fiche de chaque classe | Le héros en pied, net en 1080p à 100 % (lissé à 125 %, M13), posé sur son ombre ; nom, orientation, phrase de la Puissance, et pour le Berserker sa règle d'Armure en Puissance (B162) ; les statistiques : trois cartes, trois, deux ; les signatures en tableau, chacune à l'icône de son premier effet (B163), Surtension de Mana à 0 de coût |
 | M3 | Lit les passifs du Paladin | « Fin du tour », « Quand votre Armure encaisse », « Début du tour » (B157) ; l'icône de chacun (B156) ; « Maîtrise 1 : ~~2~~ → 3 Armure », « ~~1~~ → 2 Puissance », « ~~1~~ → 2 PV / tranche » ; « 6 cartes », « 5 cartes », « 5 cartes » |
 | M4 | Lit les passifs du Berserker et du Mage | « Maîtrise 0 au départ : … » sous chacun (B161) ; les pastilles des quatre libellés neufs (B157) |
 | M5 | Prend deux cartes du lot, une troisième | La troisième refusée, l'avertissement « Vous avez déjà choisi vos 2 cartes de passif » ; les autres estompées |
@@ -820,7 +821,7 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-4bis`) les reprend :
 | M10 | La run de debug depuis l'accueil | Le même écran ; la run part en mode debug |
 | M11 | Meurt, « Changer de classe » | Le même écran, la première classe choisie ; son retour mène à la carte de la run morte, comme aujourd'hui |
 | M12 | Depuis l'accueil : retour de l'en-tête ; le livre de l'en-tête, survolé puis tapé | L'accueil ; l'infobulle « Dictionnaire des Cartes », puis le dictionnaire |
-| M13 | La fenêtre au lancement (maximisée), sur un 1080p à 100 %, puis à 125 % ; puis restaurée (≈ 1264 × 681, rapport 1) ; puis maximisée en 1440p, en 4K ou sur 2880 × 1800 | Maximisée, à 100 % et à 125 % : trois colonnes, les faces de carte lisibles (B154) ; le héros net à 100 %, lissé à 125 % (B158). Restaurée : trois colonnes (B154), les faces des cartes du deck petites — leur titre à ≈ 5,5 px —, l'infobulle lisible, le héros lissé. Partout, tout tient aux mêmes proportions ; le héros net en 4K, lissé en 1440p (B158) |
+| M13 | La fenêtre au lancement (maximisée), sur un 1080p à 100 %, puis à 125 % ; puis restaurée (≈ 1264 × 681, rapport 1) ; puis maximisée en 1440p, en 4K ou sur 2880 × 1800 | Maximisée, à 100 % et à 125 % : trois colonnes, les faces de carte lisibles (B154) ; le héros net à 100 %, lissé à 125 % si le corps mesure moins de 737,3 de haut (`k` < 0,72) (B158). Sur le web, le héros est lissé à 100 % comme à 125 % (`t` ≈ 0,87 et ≈ 0,83) : sa netteté se juge dans l'application Windows. Restaurée : trois colonnes (B154), les faces des cartes du deck petites — leur titre à ≈ 5,5 px —, l'infobulle lisible, le héros lissé. Partout, tout tient aux mêmes proportions ; le héros net en 4K, lissé en 1440p (B158) |
 | M14 | Une fenêtre réduite jusqu'à `k < 0,6` (1080p maximisé à 150 %, ou plus étroite), puis le web sur un téléphone | La disposition empilée de §5 ; le bouton et le compteur fixés en bas ; l'appui long ouvre l'infobulle (B154) |
 | M15 | Le tutoriel, étapes 02 et 03 | Inchangées |
 | M16 | L'éditeur, onglet Passif : un passif sans icône | Refusé ; le gabarit porte `icon` et les unités |
@@ -903,12 +904,15 @@ entrées ouvrent et dont le tutoriel partage une part : la liste de §11.2, rien
   `@heroSelectPickHint` déclare `word` de type `String`, dans les deux ARB ; `pickCountWord` se teste aussi pour 1, 4 et 5.
 - **Le test d'échelle prend la fenêtre maximisée** : 1920 × 953 au rapport 1, `k ≈ 0,93`, ×1 net ; 1536 × 737 au rapport
   1,25, `t ≈ 0,8997`, lissé : `|0,8997 − 1| = 0,1003` dépasse la tolérance de `board_unit.dart:51` ; le test encadre la
-  limite (`t` = 0,9 → net, 0,8997 → lissé), en tenant compte de `boardSnapEpsilon` (`board_unit.dart:12`).
+  limite (`t` = 0,9 → net, 0,8997 → lissé), en tenant compte de `boardSnapEpsilon` (`board_unit.dart:12`) ; il l'encadre
+  aussi par la taille du corps (1536 × 737 au rapport 1,25 → lissé ; 1536 × 738 → net), et prend un cas où `t` sort du
+  calcul flottant (`k` = 0,72, `dpr` = 1,25 → net grâce à `boardSnapEpsilon`).
 - **La règle du portrait en disposition étroite** (§5) a son test : une zone de 156 au rapport 3 (lissé, ×2 physique
   déborderait) et le cas où il tient (160 au rapport 3, net).
 - **L'en-tête de l'écran du boss** reste le même après le retrait d'`onBack`, du `Stack` et du `Padding` : un test manuel le
   vérifie.
 - **M13 et M14 sur le web** : Edge maximisé en 1080p à 100 % et à 125 % ; `k` y est à mesurer (≈ 0,87 et ≈ 0,66, la
-  barre du navigateur en moins) ; à 125 %, les faces de carte se jugent sur les valeurs des effets, non sur le titre.
+  barre du navigateur en moins) ; à 125 %, les faces de carte se jugent sur les valeurs des effets, non sur le titre. Sur
+  le web, le héros est lissé à 100 % comme à 125 % (`t` ≈ 0,87 et ≈ 0,83) ; sa netteté se juge dans l'application Windows.
 - **Les pieds du portrait** se lisent par `spriteGroundMargin` (`sprite_metrics.dart:10`) et les dimensions de l'image, sans
   décoder ses pixels ; un test pur vérifie (119, 334) pour le Paladin (238 × 346).
