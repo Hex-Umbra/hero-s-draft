@@ -87,8 +87,9 @@ Sacré* et *Surtension de Mana* se rechargent comme les quatre autres.
   `onDamagingCardPlayed` et la signature marque de nouveau — hors son évolution *Nova*, de groupe.
 - **Où le joueur les voit** : une barre à gauche du HUD de combat, une tuile par signature, cinq
   états (inactive, en recharge, Mana insuffisant, armée, disponible) ; une signature à cible
-  unique s'**arme** au toucher, puis se joue sur l'ennemi touché. Aussi : un bloc « Signatures »
-  sur la carte de classe de l'écran de sélection, un onglet « Signatures » au dictionnaire, la
+  unique s'**arme** au toucher, puis se joue sur l'ennemi touché. Aussi : un tableau des signatures
+  sur la fiche de la sélection du héros — la signature, son coût, sa recharge, son effet, l'icône de
+  la sorte de son premier effet (B151, B163 ; vague 4 bis, [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md) — un bloc « Signatures » sur la carte de classe avant elle), un onglet « Signatures » au dictionnaire, la
   prose de l'étape « Votre deck de départ » du tutoriel ([`_rules/08-00`](08-00-systeme-de-tutoriel-autonome.md)).
   *Depuis la mise en scène* (vague 3 bis du bestiaire, fusionnée dans `main` le 2026-11-30 par la PR #64 — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : la barre disparaît ; chaque signature est **un médaillon** de part et d'autre du
   héros, aux mêmes cinq états, son détail au survol ou à l'appui long, et la fiche du héros les écrit
@@ -105,14 +106,14 @@ Sacré* et *Surtension de Mana* se rechargent comme les quatre autres.
 
 | Champ de `class.json` | Obligatoire | Rôle | Si absent |
 |:---|:---:|:---|:---|
-| `classCard` | oui | Carte de classe affichée en combat, `classes/<id>/<id>.png` ; *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), hors du combat seulement (sélection, éditeur) | — (chargement refusé) |
+| `classCard` | oui | Carte de classe affichée en combat, `classes/<id>/<id>.png` ; *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), hors du combat seulement (sélection, éditeur) ; *depuis la vague 4 bis* ([ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)), la sélection du héros montre le sprite de combat et non plus cette carte (B148) : restent la fiche des stats et l'éditeur | — (chargement refusé) |
 | `combatSprite`, `combatShadow` | oui, *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) | Le sprite du héros en combat et son ombre, deux PNG de même taille, `classes/<id>/combat.png` et `combat_shadow.png` ; deux chemins d'image égaux sont refusés | — (chargement refusé) |
 | `themeColor` | non | Couleur d'accent `#RRGGBB` : paladin `#2196F3`, berserker `#F44336`, mage `#9C27B0` | Bleu |
 | `iconPath` | non | Vraie icône de classe — aucune classe livrée n'en porte | Carte de classe recadrée |
 
 > [!IMPORTANT]
-> **Aucun écran ne déduit l'identité d'une classe de son `id`.** Sélection de classe, draft de
-> départ et dialogue de stats lisent ces champs ; le dégradé des boutons se dérive de `themeColor`.
+> **Aucun écran ne déduit l'identité d'une classe de son `id`.** La sélection du héros (le
+> choix de la classe et le draft de départ avant la vague 4 bis) et le dialogue de stats lisent ces champs ; le dégradé des boutons se dérive de `themeColor`.
 > Une classe ajoutée par un simple dossier s'affiche partout dans sa couleur et avec son image.
 
 **Passifs** (répartis par `TraitSystem.dispatch`, un fichier par passif sous `assets/data/passives/`,
@@ -120,8 +121,15 @@ chacun réservé à sa classe par son propre champ `classes`) — détail du mé
 [`_patterns/03-3`](../_patterns/03-3-traitsystem-passifs-de-heros.md).
 
 **Neuf passifs, trois par classe**, rangés par `displayOrder`. Depuis le **lot C partie 2** de P-41,
-le joueur **choisit le sien à l'écran de sélection de classe** : la carte déplie tous les passifs que
-`availablePassivesFor()` rend pour la classe, et celui qu'il retient part avec la run. Le
+le joueur **choisit le sien à l'écran de sélection** : tous les passifs que
+`availablePassivesFor()` rend pour la classe, et celui qu'il retient part avec la run. **Depuis la
+vague 4 bis du bestiaire** ([ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)), c'est la
+sélection du héros : une carte par passif, côte à côte, toutes visibles — quand il agit, son icône
+(`icon`, en donnée), son nom, sa description, sa valeur avec la Maîtrise de départ de la classe
+(« 2 → 3 Armure », l'unité `mastery.unit_*` en donnée ; à Maîtrise 0, la phrase de ce qu'un point
+apportera, B161) et le nombre de cartes de son lot (B150) ; cocher un passif montre son lot dans la
+colonne du deck, et en retire les cartes de l'ancien (B152) ; changer de classe coche son premier
+passif, par la même règle (B155). Le
 `displayOrder` ne décide donc plus du passif de départ — il décide de l'ordre d'affichage et du
 choix par défaut ([ADR-099](../_adr/ADR-099-choix-du-passif-et-conditionnement-des-recompenses.md)).
 
@@ -169,5 +177,6 @@ choix par défaut ([ADR-099](../_adr/ADR-099-choix-du-passif-et-conditionnement-
 - **L'effet affiché de la Maîtrise dit ce qu'elle change vraiment**, plancher compris :
   `PassiveData.describeMastery(locale, from:, to:)` écrit l'écart du paramètre entre deux nombres
   de points. La fiche des stats (de 0 à la Maîtrise effective, la ligne masquée quand l'écart est
-  nul), l'écran de sélection (de 0 à 1) et la carte d'*Affinité* (de la Maîtrise effective à la
+  nul), l'écran de sélection (de 0 à 1 ; depuis la vague 4 bis, seulement quand la Maîtrise de départ
+  ne change pas la valeur — sinon la flèche de `masteryValues`) et la carte d'*Affinité* (de la Maîtrise effective à la
   même plus le gain, le repli « sans effet sur votre passif » quand rien ne change) le lisent.

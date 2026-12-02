@@ -11,6 +11,14 @@ au cœur rose du `heal` (`favorite_rounded`, `pinkAccent`) — le Vol de vie, ab
 son cœur rouge au panneau ; 18 re-comptées le 2026-11-18 (`grep -c '"icon"' assets/data/effect_icons.json`) :
 [`_rules/07-00`](../_rules/07-00-architecture-des-donnees.md) §7.1.
 
+**Depuis la vague 4 bis du bestiaire** (sur la branche `feat/v0.6.4-bestiaire-tier-1`,
+[ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)), **un passif nomme aussi son icône** dans le
+même vocabulaire : le champ `icon` de `assets/data/passives/<id>.json`, exigé, traduit par `effectIcons`,
+qui gagne sept noms (B156) ; la carte de passif de la sélection du héros le lit. **L'icône d'une
+signature** dans le tableau de cet écran est celle de la sorte de son premier effet, par `EffectKind.of`
+et `effectVisualsOf` — jamais par `effect.type` (B163). Les icônes de la pastille « quand » ne sont
+pas dans la table : un `switch` sur `RelicTrigger`, `passiveTriggerIcon` (`passive_card.dart`).
+
 > [!IMPORTANT]
 > **La donnée nomme, l'interface traduit.** `assets/data/effect_icons.json` porte des **noms**
 > (`"hardware_rounded"`, `"redAccent"`) ; seul `lib/ui/widgets/effect_style.dart` les traduit en
@@ -23,7 +31,7 @@ son cœur rouge au panneau ; 18 re-comptées le 2026-11-18 (`grep -c '"icon"' as
 |:---|:---|:---|
 | `EffectKind` | `lib/models/data/effect_kind.dart` | **La seule écriture du vocabulaire** : `of(effect)` rend `status:<statusId>` pour un `apply_status`, son type sinon ; `isKind(key)` vrai pour `damage`, `armor`, `heal`, `draw`, `gain_mana`, `crit`, `target:allEnemies` ou `status:<id>` en `snake_case` |
 | `EffectIconTable` / `EffectIconEntry` | `lib/models/data/effect_icon_table.dart` | Le document chargé : `entryOf(kind)`, `kinds` ; `fromJson` refuse, en nommant la clé, une sorte inconnue (`apply_status` nu compris), une valeur qui n'est pas un objet à `icon` et `color` non vides, une clé de trop. `EffectIconTable.empty()` sert de défaut aux widgets et aux registres de test |
-| `effectIcons`, `effectColors` | `lib/ui/widgets/effect_style.dart` | Les deux tables de traduction, partagées avec les icônes d'évolution (`EvolutionIcon`, l'anneau d'une majeure) |
+| `effectIcons`, `effectColors` | `lib/ui/widgets/effect_style.dart` | Les deux tables de traduction, partagées avec les icônes d'évolution (`EvolutionIcon`, l'anneau d'une majeure) et, depuis la vague 4 bis, l'icône d'un passif |
 | `effectVisualsOf(table, kind)` | même fichier | L'icône et la couleur d'une sorte ; un nom inconnu ou une sorte absente retombent sur `Icons.help_outline` et le gris |
 | `effectVisualsOrNull(table, kind)` | même fichier | `null` pour une sorte absente : le panneau des statuts garde alors son icône d'aujourd'hui (`metallicize`, `lifesteal`), jamais l'icône d'aide |
 
@@ -44,7 +52,7 @@ ne lit le registre lui-même** : la table descend par paramètre, comme les autr
 | Garde | Ce qu'il rend impossible |
 |:---|:---|
 | `test/unit/effect_icon_table_test.dart` | Une sorte mal formée acceptée, une faute non nommée |
-| `test/unit/referential_integrity_test.dart` | Un nom d'icône ou de couleur livré absent de `effectIcons` / `effectColors` ; un `status:<id>` que `EffectResolver.createStatus` ne fabrique pas **et qui n'est pas une charge du catalogue** — `status:burn`, `status:freeze`, `status:shock` depuis la vague 7 ([ADR-117](../_adr/ADR-117-les-charges-elementaires.md)), chaque charge devant avoir son entrée ; **une sorte que les faces des cartes dessinent autrement** — Flutter (`getEffectVisuals`, `ui_card_helpers.dart`) et Flame (`CardTextRenderer.getEffectVisuals`) comparés au document, P-6 (a) |
+| `test/unit/referential_integrity_test.dart` | Un nom d'icône ou de couleur livré absent de `effectIcons` / `effectColors` — d'une évolution, d'une sorte ou, depuis la vague 4 bis, d'un passif ; une entrée de `effectIcons` qu'aucun des trois n'emploie ; un `status:<id>` que `EffectResolver.createStatus` ne fabrique pas **et qui n'est pas une charge du catalogue** — `status:burn`, `status:freeze`, `status:shock` depuis la vague 7 ([ADR-117](../_adr/ADR-117-les-charges-elementaires.md)), chaque charge devant avoir son entrée ; **une sorte que les faces des cartes dessinent autrement** — Flutter (`getEffectVisuals`, `ui_card_helpers.dart`) et Flame (`CardTextRenderer.getEffectVisuals`) comparés au document, P-6 (a) |
 
 > [!NOTE]
 > **Quatre jeux d'icônes subsistent à côté de la table** : les faces des cartes, qui gardent leur

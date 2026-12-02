@@ -14,6 +14,7 @@ aucun écran ne compare un `hero.id`.
 **Complété le 2026-10-04 par [ADR-107](ADR-107-trouvaille-et-progression.md)** (P-43, lot E3, fusionné dans `main` le 2026-10-04 par la PR #49) sur D1 : une seconde exigence,
 `raisableRune` ; `isAvailableWith` reçoit `hasRaisableRune`, que l'écran de draft calcule sur le
 deck — le conditionnement reste un mécanisme de la donnée.
+**Point 4 amendé le 2026-12-02 par [ADR-128](ADR-128-l-ecran-de-selection-du-heros.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la règle tient — tous les passifs du point d'accès —, mais le passif retenu ne part plus par `StarterDeckDraftScreen(passive:)` ; la sélection du héros choisit classe, passif et deck sur un seul écran.
 
 ### Contexte
 

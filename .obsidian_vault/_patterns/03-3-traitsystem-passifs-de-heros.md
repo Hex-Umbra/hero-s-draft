@@ -19,10 +19,20 @@ Strategy d'[ADR-061](../_adr/ADR-061-strategy-pattern-pour-la-resolution-des-eff
    la Maîtrise passe de `PassiveMastery.describe(points)`, supprimé, à
    **`PassiveData.describeMastery(locale, {from, to})`** : `{amount}` y vaut l'écart **effectif** du
    paramètre entre deux nombres de points, plancher compris, et `null` quand rien ne change. Ses
-   trois lecteurs : la fiche des stats, l'écran de sélection de classe et
+   lecteurs : la fiche des stats, la carte de passif de la sélection du héros quand la Maîtrise de
+   départ ne change pas la valeur (`passiveMasteryLine`, B161), le bloc des passifs du tutoriel
+   (`ClassPassiveList`) et
    `LevelUpRewardData.describe`, la carte d'*Affinité*, qui reçoit la Maîtrise effective
    (`currentMastery`, requis — comme sur `DraftChoiceLabels.getChoiceDescription`).
 4. Délègue à la stratégie de l'`effectType` du passif augmenté.
+
+**Ce que la sélection du héros lit du passif** (vague 4 bis du bestiaire, sur la branche
+`feat/v0.6.4-bestiaire-tier-1`, [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)) :
+**`PassiveData.masteryValues(points)`** rend le paramètre visé, de base et maîtrisé, plancher compris
+— « 2 → 3 Armure » —, `null` sans bloc `mastery` ; **`icon`**, exigé, et **`mastery.unit_fr` /
+`unit_en`**, exigés dans le bloc, sont de la donnée (A7, A10), recopiés par `withMastery`. Le choix
+entre la flèche et la phrase de `describeMastery` est `passiveMasteryLine`
+(`lib/game/systems/passive_card_texts.dart`), à côté du libellé du déclencheur, `passiveTriggerLabel`.
 
 **Le registre `PassiveStrategies.byEffectType`** (`lib/game/systems/passives/passive_strategies.dart`)
 est une `Map<String, PassiveStrategy>` **constante** — table de code, pas un état :
@@ -101,8 +111,9 @@ est la seule fonction qui les lit, triés par **`(displayOrder, id)`**. **Depuis
 `passive` ; la règle se lit sur le registre, jamais sur une liste, et un dossier `cards/<passif>/`
 neuf ouvre son passif sans code — ainsi les lots de la tranche 2 ont rouvert *Ferveur*, *Soif de
 Sang* et *Canalisation* (vague 6). P-13 y ajoutera le déblocage, sans toucher aux lecteurs. Ses deux lecteurs ne le
-consomment plus de la même façon depuis le **lot C partie 2** de P-41 : l'écran de sélection de
-classe affiche **toute** la liste et laisse le joueur choisir — jamais un `take(3)`, le compte de
+consomment plus de la même façon depuis le **lot C partie 2** de P-41 : l'écran de sélection —
+`HeroSelection` depuis la vague 4 bis du bestiaire, qui coche le premier et montre les autres en
+cartes côte à côte — affiche **toute** la liste et laisse le joueur choisir — jamais un `take(3)`, le compte de
 trois étant celui d'aujourd'hui et non une règle —, tandis que le **tutoriel**, depuis le lot D, pose le
 premier comme défaut (`TutorialEngine.chooseHero`) et laisse le joueur en choisir un autre. Le
 rang reste explicite : c'est lui qui fixe l'ordre d'affichage et le choix par défaut, là où l'ordre

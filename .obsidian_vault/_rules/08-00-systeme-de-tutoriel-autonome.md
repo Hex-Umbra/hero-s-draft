@@ -70,13 +70,19 @@ sur l'étape 01.
    avec sa description lue dans la donnée — comme celle, neuve, de *Marque du Mage*. Le tutoriel ne
    simule aucun passif. Le bloc dépliant est
    le `ClassPassiveList` de `ClassSelectionScreen` — le widget de production, pas une seconde
-   implémentation : c'est le remède que demande le §1.4 de la spec de P-41. Repliée, chaque carte
+   implémentation : c'est le remède que demande le §1.4 de la spec de P-41. **Depuis la vague 4 bis
+   du bestiaire** (B153, sur la branche `feat/v0.6.4-bestiaire-tier-1`,
+   [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)), `ClassSelectionScreen` est remplacé
+   par la sélection du héros, et le tutoriel garde ses écrans : `ClassPassiveList` n'a plus que lui
+   pour lecteur, **il ne partage plus son bloc de passifs avec un écran du jeu**, et ses étapes 02 et
+   03 ne ressemblent plus à l'écran réel — accepté, une reprise du tutoriel est à la file. Repliée, chaque carte
    montre le passif avec lequel la run partirait ; la carte choisie est dépliée et ses tuiles
    sont cliquables, une seule à la fois. Trois cartes simples, pas le carrousel. Écrit la tranche
    persistante.
 3. **Draft du deck de départ** *(5 cartes choisies)* : les cartes de `registry.cards` que
    `CardData.isOfferable(passif)` retient pour le passif choisi, en **deux quotas** — 2 du lot,
-   3 neutres —, par le même `StarterDraft` que `StarterDeckDraftScreen` (vague 5,
+   3 neutres —, par le même `StarterDraft` que le deck de la sélection du héros (`StarterDeckDraftScreen` jusqu'à
+   la vague 4 bis du bestiaire ; vague 5,
    [ADR-112](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md)) ; la carte d'un groupe plein
    se grise comme au jeu ; le deck est **les 5 cartes choisies, rien d'autre**. Depuis le lot E4 de P-43 (branche de la vague 4,
    [ADR-109](../_adr/ADR-109-signatures-hors-du-deck.md)), la prose de l'étape présente les deux

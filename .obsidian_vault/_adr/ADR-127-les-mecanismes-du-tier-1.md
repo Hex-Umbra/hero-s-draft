@@ -36,6 +36,11 @@ compte des places, ses trois fonctions gardant leur nom et leurs valeurs. Chacun
 que de Statut. La règle de la Foudre d'[ADR-117](ADR-117-les-charges-elementaires.md) s'applique telle
 quelle à une Foudre posée par une riposte (O2) : ADR-117 n'est pas amendé.
 
+**Testé et validé par le propriétaire le 2026-12-01** — 28 tests sur 28, au
+[fichier de tests manuels](../../docs/superpowers/reports/2026-12-01-bestiaire-vague-4-tests-manuels.md).
+Sa seconde partie, la sélection du héros ([ADR-128](ADR-128-l-ecran-de-selection-du-heros.md)), est
+livrée sur la même branche le 2026-12-02 ; la PR, la fusion et le tag attendent la vague entière.
+
 ### Contexte
 
 Le tier 1 du catalogue demande des mécanismes que le langage des intentions avait prévus sans les

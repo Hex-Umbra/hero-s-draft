@@ -56,3 +56,12 @@ sur le modèle de `pickHoveredCard` dans `hand_geometry.dart`).
 | `intent_texts.dart` | `IntentPips.followVisuals` (la pastille d'un complément), `compactValue` selon le rôle de la ligne, une phrase par complément (`IntentFollow`) | les mêmes lecteurs qu'à la vague 3 bis |
 | `status_readout.dart` | `StatusReadout.ofTraits` et `ofLoot`, les tons `trait` et `loot` | `EnemyCard`, `EnemySheetView` |
 | `ornament_layout.dart` | `statusIcons(…, traits:)` : les traits d'abord, toujours montrés, puis altérations et bonus, les trois premiers hors « +N » (B136) | `EnemyCard` |
+
+**Les règles pures de la vague 4 bis** (la sélection du héros, sur la même branche et dans la même attente — [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)), testées seules ; elles servent un écran Flutter, pas le jeu Flame :
+
+| Fichier | Ce qu'il calcule | Lu par |
+|:---|:---|:---|
+| `hero_selection.dart` *(nouveau)* | `HeroSelection` (l'état de l'écran : `initial`, `withHero`, `withPassive`, `toggle` → `CardToggle`, `slots`, `deck`, `isComplete`, `lotCount`), `heroStats`, `signatureKind` (B152, B155, B163) | `HeroSelectionNotifier`, les widgets de `lib/ui/widgets/hero_selection/` |
+| `hero_selection_layout.dart` *(nouveau)* | `heroSceneScale` (`k`), `showsThreeColumns` (≥ 0,6, B154), `portraitScaleAt`, `widePortraitScale`, `narrowPortraitScale`, `portraitFeet`, `snapToPhysical`, `portraitRect` (B158) | `HeroSelectionScreen`, `HeroSelectionScene`, `HeroPortrait` |
+| `passive_card_texts.dart` *(nouveau)* | `passiveTriggerLabel`, `passiveMasteryLine` (la flèche ou la phrase, B161), `pickCountWord` | `PassiveCard`, `HeroDeckColumn` |
+| `board_unit.dart` | `nearestCrispScale` : l'entier `n ≥ 1` à 10 % près de `t`, extrait de `BoardUnit.of`, qui le lit (PO3, le combat inchangé) | `BoardUnit.of`, `portraitScaleAt` |

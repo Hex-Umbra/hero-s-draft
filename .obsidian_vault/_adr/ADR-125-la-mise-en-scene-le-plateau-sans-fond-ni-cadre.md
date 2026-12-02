@@ -40,6 +40,8 @@ un détail). Chacun de ces ADR ne change que de Statut.
 
 **Complété le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) sur la ligne des statuts au-dessus de la tête : les traits d'un ennemi en tête, toujours montrés (B136, qui amende B103).
 
+**Complété le 2026-12-02 par [ADR-128](ADR-128-l-ecran-de-selection-du-heros.md)** (même branche, même attente) : la règle de netteté de B105 sert au portrait de la sélection du héros (B158), par une fonction partagée, `nearestCrispScale`, que `BoardUnit.of` lit aussi — le combat inchangé.
+
 ### Contexte
 
 La vague 2 posait chaque ennemi dans une carte composée — fond, créature recadrée, cadre de ronce —,

@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-01 | commit: 90dbe053 -->
+<!-- last-sync: 2026-12-02 | commit: 7d26801b -->
 
 # 🧠 Contexte Actuel
 
@@ -21,19 +21,25 @@ verte — constaté le 2026-12-01 à la porte d'entrée de la vague 4
 [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md),
 [ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md)). Les neuf sprites du tier 1
 sont entrés dans `main` le 01/12 par la PR #65 (`2bae7d5f`).
-**La vague 4, le tier 1, est livrée sur la branche `feat/v0.6.4-bestiaire-tier-1` le 01/12, en
-attente du test, de la PR, de la fusion et du tag du propriétaire** : la place d'un ennemi et le
-plateau à cinq places et six ennemis, le prix d'un effet, une intention à deux effets, les traits —
-l'esquive et la riposte, résolues dans le coup du héros pendant son tour —, sept ennemis neufs et le
-Gobelin qui vole — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md). Le fichier de
-[tests manuels](../../docs/superpowers/reports/2026-12-01-bestiaire-vague-4-tests-manuels.md) attend le
-propriétaire ; le [compte rendu](../../docs/superpowers/reports/2026-12-01-bestiaire-vague-4-compte-rendu.md)
-reste ouvert (§0 et §3 à écrire en 3.8).
+**La vague 4, le tier 1, est livrée sur la branche `feat/v0.6.4-bestiaire-tier-1` le 01/12, et
+testée et validée par le propriétaire le même jour (28 tests sur 28,
+[tests manuels](../../docs/superpowers/reports/2026-12-01-bestiaire-vague-4-tests-manuels.md))** : la
+place d'un ennemi et le plateau à cinq places et six ennemis, le prix d'un effet, une intention à deux
+effets, les traits — l'esquive et la riposte —, sept ennemis neufs et le Gobelin qui vole —
+[ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md). **Sa seconde partie, la vague 4 bis — la
+sélection du héros (B146) —, est livrée sur la même branche le 02/12, en attente du test, de la PR, de
+la fusion et du tag du propriétaire** : un seul écran pour la classe, son passif et le deck de départ —
+[ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md). Ce n'est pas du bestiaire : un écran du
+jeu, placé dans ce chantier pour sortir avec la vague 4. Ses
+[tests manuels](../../docs/superpowers/reports/2026-12-02-bestiaire-vague-4bis-tests-manuels.md)
+attendent le propriétaire ; son
+[compte rendu](../../docs/superpowers/reports/2026-12-02-bestiaire-vague-4bis-compte-rendu.md) reste
+ouvert.
 **Le programme a été révisé le 2026-11-23, après un audit** : le visuel et une couture de lieu,
 puis le langage des intentions seul, puis les tiers 1 à 3, un par vague, puis une refonte de la
 difficulté, les tiers 4 et 5 et les boss ; les lieux viennent après. Suivi en clair :
 [`docs/suivi_vagues_chantier/bestiaire.md`](../../docs/suivi_vagues_chantier/bestiaire.md).
-`docs/ROADMAP.md` ne change pas à la vague 4 : P-05 se ferme à la clôture du chantier (arbitrage O4
+`docs/ROADMAP.md` ne change pas à la vague 4 ni à sa seconde partie : P-05 se ferme à la clôture du chantier (arbitrage O4
 de l'orchestrateur) ; le catalogue des ennemis est tenu par l'orchestrateur.
 
 **La méthode** est celle du chantier précédent — [ADR-102](../_adr/ADR-102-chantier-par-vagues-une-version-par-vague.md),
@@ -52,6 +58,16 @@ lot 1 et P-53, en neuf vagues ; sa clôture est fusionnée dans `main` (`f1ecddc
 
 Réserves à ne pas perdre de vue :
 
+- **Ce que la vague 4 bis laisse ouvert**, consigné dans [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)
+  (Conséquences) et au [compte rendu](../../docs/superpowers/reports/2026-12-02-bestiaire-vague-4bis-compte-rendu.md)
+  §0 et §4 : **le tutoriel ne ressemble plus au jeu** (B153) — ses étapes 02 et 03 gardent les cartes
+  de classe et la grille, `ClassPassiveList.isMobile` n'a plus d'appelant pour `false`, ses commentaires
+  nomment les écrans retirés ; une reprise est à la file. **Un défaut connu, laissé au propriétaire** :
+  le titre d'une carte de 94 ou 100 px déborde dans la colonne du deck (trois options, au test puis en
+  correction). **Risques** : le héros lissé à ×0,90 dans la fenêtre maximisée d'un 1080p à 125 % (V3-1) ;
+  la page étroite sans largeur maximale (M14) ; les titres mesurés en Segoe UI seulement ; dans Edge,
+  l'infobulle d'une carte qui reste ouverte et la molette sans effet au-dessus d'une carte ; **rien vu
+  sous Windows ni au doigt**.
 - **Ce que la vague 4 du bestiaire laisse ouvert**, consigné dans [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md) (Conséquences) et au
   [compte rendu de la vague](../../docs/superpowers/reports/2026-12-01-bestiaire-vague-4-compte-rendu.md)
   §4 : **le chemin des cartes a un diff, borné** (`_strike`, l'éclaboussure, les statuts de la carte,
@@ -71,40 +87,25 @@ Réserves à ne pas perdre de vue :
   (vague 5) ; une contre-attaque en dégâts ; le « +1 » de B56 ; le prix d'un effet, le budget et
   l'échelle des doses à la difficulté (B64, vague 7). Méthode : aux Tasks 2 à 5, 7 et 8 de la partie 1,
   le code a précédé les tests, sans rouge observé.
-- **Ce que les vagues 3 et 3 bis du bestiaire laissent ouvert** est sorti le 2026-12-01 dans
-  `../_archive/2026-12-01-activeContext-reserves.md`, et reste dans
-  [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md),
-  [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) et
-  [ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md) et aux comptes rendus des
-  deux parties. **À reprendre avant le mobile** : le détail d'une signature déborde sous 400 px de
-  haut, les cibles des icônes du haut se chevauchent sous 925 px. **Ce que la vague 4 en a réglé** :
-  l'esquive et le butin ont leur icône (💨, 💰) ; la valeur d'un effet qui n'est pas un `damage` — un
-  complément la montre nue, une tête garde « +N » ; une intention de deux effets est atteignable en
-  jeu. Restent l'indice `empower` sans code (S6) et l'échelle des doses d'un statut posé par un ennemi
-  (B71, B64).
-- **Ce que les vagues 1 et 2 du bestiaire laissent ouvert** est sorti dans `../_archive/` — le
-  2026-11-30 (`2026-11-30-activeContext-livraisons.md`) et le 2026-12-01
-  (`2026-12-01-activeContext-livraisons.md`) —, et reste dans
-  [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md) et
-  [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md).
-- **Ce que la vague 8 laisse ouvert** est sorti le 2026-11-30 dans
-  `../_archive/2026-11-30-activeContext-reserves.md`, et reste dans ADR-118.
+- **Les réserves des vagues précédentes** — les vagues 3 et 3 bis, 1 et 2 du bestiaire, la vague 8 et
+  les vagues 1 à 7 du chantier « Économie unifiée et catalogue » — sont sorties le 2026-12-02 dans
+  `../_archive/2026-12-02-activeContext-reserves.md`, qui renvoie aux rotations plus anciennes, et
+  restent dans leurs ADR (d'ADR-104 à ADR-126). **À reprendre avant le mobile** : le détail d'une
+  signature sous 400 px de haut, les cibles des icônes du haut sous 925 px.
 - **Trois tests peut-être instables** : `test/widget/content_editor_screen_test.dart`, groupe des
   imports, a échoué une fois dans une suite complète pendant la vague 1 ;
   `test/unit/content_editor/entity_writer_test.dart` (« une sauvegarde ratée ne laisse aucune copie
   partielle ») une fois pendant la partie 1 de la vague 7 ; `test/unit/map_generator_test.dart`
   (« quotas are balanced and respected ») une fois le 2026-11-30, vert trois fois seul puis dans la
-  suite complète. À surveiller — la suite complète est verte le 2026-12-01 (2284 sur 2284).
-- **Les réserves des vagues 1 à 7 du chantier « Économie unifiée et catalogue »** sont sorties le
-  2026-11-27 dans `../_archive/2026-11-27-activeContext-reserves.md`, et restent dans leurs ADR
-  (d'ADR-104 à ADR-117).
+  suite complète. À surveiller — la suite complète est verte le 2026-12-02 (2335 sur 2335).
 - **⚠️ Les lots 1-2 de P-48 cassent toujours les sauvegardes antérieures à leurs ids de passifs en
   `snake_case`** (commit `7da5db2`) : la seule étape de `SaveMigrator` migre `attaque` →
   `attackPower`, pas l'id de passif.
 - **La version se lit dans `pubspec.yaml` et la 1ʳᵉ entrée de
   `assets/data/patch_notes.json`, jamais ici.** Sur `main`, les trois porteurs de version portent
   celle de la vague 3 du bestiaire ; sur la branche `feat/v0.6.4-bestiaire-tier-1`, celle de la
-  vague 4 (`674be80e`), cohérents entre eux le 2026-12-01. Les versions des vagues font foi au
+  vague 4, reprise pour sa seconde partie (`674be80e`, `7d26801b`), cohérents entre eux le 2026-12-02
+  (`verify_version.sh`). Les versions des vagues font foi au
   fichier d'orchestration, §1, pour le chantier clos, et au README du chantier du bestiaire, §1, pour
   le bestiaire.
 - **Une vague vérifie par `gh` que la précédente est taguée et que sa CI/CD est verte.** Si `gh`
@@ -119,10 +120,32 @@ Réserves à ne pas perdre de vue :
 
 ## 3 dernières livraisons
 
-1. **Bestiaire, vague 4 — le tier 1** (2026-12-01, branche `feat/v0.6.4-bestiaire-tier-1`, ouverture
+1. **Bestiaire, vague 4 bis — la sélection du héros** (2026-12-02, seconde partie de la vague 4, sur
+   la même branche `feat/v0.6.4-bestiaire-tier-1`, reprise à `6c8a2657` ; spec et plan `23f4b597` →
+   `95f13180`, onze commits de code `8d4ee8bb` → `8ff66c02`, note de version reprise pour la vague
+   entière `7d26801b` — **livrée sur la branche, en attente du test, de la PR, de la fusion et du tag du
+   propriétaire**) — **un seul écran pour commencer une partie.** `HeroSelectionScreen` remplace
+   `ClassSelectionScreen` et `StarterDeckDraftScreen`, supprimés (B147) : la liste des classes, la
+   fiche, le deck. **Le héros en pied**, son sprite de combat, net par la règle de B105, partagée
+   (`nearestCrispScale` ; B148, B158) ; **les statistiques en petites cartes** (B149) ; **les passifs en
+   cartes côte à côte** — la pastille « quand » en une phrase (B157), une icône et une unité de
+   Maîtrise en donnée (`icon`, `mastery.unit_*`, exigés ; B156), « 2 → 3 Armure » (`masteryValues`),
+   la phrase d'aujourd'hui à Maîtrise 0 (B161) — ; **les signatures en tableau**, l'icône de leur
+   premier effet (B151, B163) ; **le deck composé sur place** : changer de passif ou de classe retire
+   l'ancien lot et garde les neutres (B152, B155). **L'état pur `HeroSelection` derrière le premier
+   `AutoDisposeNotifier` du dépôt**, que l'écran observe ; `startRun` rejoue les trois appels d'avant.
+   **Une scène de 1920 × 1024 mise à l'échelle par un seul facteur `k`**, trois colonnes tant que
+   `k ≥ 0,6`, une page qui défile en dessous (B154). Le tutoriel laissé à part (B153, O1). Un arrêt à
+   la spec sur dix questions P et la correction V3-1, levé le même jour (B154 à B163) ; quatre tours de
+   spec, deux de plan, neuf tâches de SDD sans tour de correction, une revue d'ensemble et sa
+   correction ; vu dans un build web de debug à cinq tailles. **2335 tests** (+51 sur 2284), `dart
+   analyze` propre (**vérifié le 2026-12-02**, sur la branche à `7d26801b`) —
+   [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md), qui amende ADR-099 (point 4) et complète
+   ADR-090 et ADR-125.
+2. **Bestiaire, vague 4 — le tier 1** (2026-12-01, branche `feat/v0.6.4-bestiaire-tier-1`, ouverture
    `1eabd370` ; spec et plans `359d8421` → `99e06130`, partie 1 `21a862bf` → `f0be2792`, partie 2
    `4d07e4e3` → `bf95aa56`, note de version `674be80e` — **livrée sur la branche, en attente du test,
-   de la PR, de la fusion et du tag du propriétaire**) — **sept créatures sortent de l'ombre.**
+   de la PR, de la fusion et du tag du propriétaire** ; testée et validée par le propriétaire le 01/12, 28 sur 28) — **sept créatures sortent de l'ombre.**
    **La place** (B3, B28) : `"place"`, 1 ou ½, le Rat seul à demi ; **la composition compte des
    places** contre le plafond de l'acte (deux rats pour une place à l'acte 1) et **le plateau cinq
    places et six ennemis** (B21, B30), une seule règle — `EncounterSystem.fitsOnBoard`,
@@ -147,7 +170,7 @@ Réserves à ne pas perdre de vue :
    tour de correction ; les sept ennemis vus dans le jeu lancé. **2284 tests** (2165 à l'ouverture, 2279
    après la partie 1), `dart analyze` propre, **11 ennemis** (**vérifié le 2026-12-01**, sur la branche à
    `90dbe053`) — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md), qui complète ADR-124, ADR-125 et ADR-118 et amende ADR-028 et ADR-071.
-2. **Bestiaire, vague 3 bis — la mise en scène** (2026-11-29 → 2026-11-30, seconde partie de la
+3. **Bestiaire, vague 3 bis — la mise en scène** (2026-11-29 → 2026-11-30, seconde partie de la
    vague 3, sur la même branche `feat/v0.6.3-langage-des-intentions`, base `82844357` ; spec et plans
    `013acc50` → `193ab978`, partie 1 `782c5b79` → `856a221e`, partie 2 `77145f73` → `338fa75d`, note
    de version reprise pour la vague entière `1e4db7ac` — testée et validée par le propriétaire le 30/11
@@ -175,33 +198,9 @@ Réserves à ne pas perdre de vue :
    (**vérifié le 2026-11-30**, sur la branche à `4015d9df`) —
    [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), qui amende ADR-123,
    ADR-121 et ADR-002, amendé par [ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md).
-3. **Bestiaire, vague 3 — le langage des intentions** (2026-11-27, branche
-   `feat/v0.6.3-langage-des-intentions`, base `3b97dbd7` ; spec et plan `a691a689` → `3c314f89`, sept
-   commits de code `10c78569` → `133b1de5`, note de version `31429b12` — testée et validée par le
-   propriétaire le 28/11 (24 sur 24) ; **fusionnée et taguée avec la mise en scène, PR #64 — close,
-   constatée le 01/12**) — **l'ennemi parle la langue
-   des cartes.** **Une intention est une liste d'effets** aux clés de `CardEffect`, chaque effet
-   enveloppé dans un `EnemyEffect` qui porte sa cible, `hero` ou `self`, exigée (B1, A2, A3) ; la
-   liste `intents` reste le cycle. **La table `EnemyEffect.castable`**, déclarée une fois — `damage` →
-   héros, `armor` → soi, Puissance → soi —, lue par le chargement, l'éditeur et les tests (A4, A14) ;
-   un effet par intention ; refusés au chargement : l'ancien format, nommé, les clés inconnues,
-   `hits`, `mightRatio`, `scaleWith`, `statusId` et `duration` hors d'`apply_status`, un ennemi sans
-   intention. **Un interprète côté ennemi**, `EnemyEffectResolver`, et son registre de trois
-   stratégies à côté de celui des cartes, sur `DamagePipeline`, `ChargeRules`, `StatGains` et
-   `createStatus` — **le chemin des cartes du héros sans diff**, prouvé par une liste fermée de
-   fichiers (A1). **L'échelle par effet** (`effectiveEffect`, A7) ; **`IntentKind`, seule source des
-   seuils 6/12/20**, lue par les pastilles — une par effet (B6) —, le panneau, la fiche et la légende
-   du tutoriel (A8) ; la Puissance de l'Orc écrit ses 99 tours (A9) ; **plus de tirage au hasard**
-   (A10). **La séquence du tour ennemi au contrôleur** : `enemyActions()`, un itérable relu à chaque
-   action, l'animation par `EnemyActionCue.of`, `_enemyRipostePhase` devenu `_playEnemyPhase` (A11,
-   A12, A16). Les quatre ennemis migrent à valeurs identiques. Un filet mesuré sur le code d'avant et
-   figé ; deux tours de spec, deux de plan, aucun arrêt ; quatre tâches de SDD et la vérification
-   finale ; **après la revue d'ensemble** (S5), deux tests de parcours de `castable` et le refus de
-   `statusId`/`duration` hors `apply_status`. **2124 tests** (+73 sur la base de **2051**),
-   `dart analyze` propre (**vérifié le 2026-11-27**, sur la branche à `af615ab8`) —
-   [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md), qui complète ADR-061 et ADR-121.
 > [!NOTE]
-> **Rotations.** Sorties le 2026-12-01, dans `../_archive/` : `2026-12-01-activeContext-livraisons.md`
+> **Rotations.** Sortie le 2026-12-02, dans `../_archive/` : `2026-12-02-activeContext-livraisons.md`
+> (la vague 3 du bestiaire, le langage des intentions). Sorties le 2026-12-01 : `2026-12-01-activeContext-livraisons.md`
 > (la vague 2 du bestiaire et ses réserves), `2026-12-01-activeContext-reserves.md` (celles des vagues
 > 3 et 3 bis). Sortie le 2026-11-30 : `2026-11-30-activeContext-livraisons.md`
 > (la vague 1 du bestiaire et ses réserves). Sortie le 2026-11-27 : `2026-11-27-activeContext-livraisons.md`
@@ -226,10 +225,11 @@ Réserves à ne pas perdre de vue :
 
 ## Prochaine étape
 
-**Le propriétaire** : le test de la vague 4 (le
-[fichier de tests manuels](../../docs/superpowers/reports/2026-12-01-bestiaire-vague-4-tests-manuels.md)),
-puis la PR, la fusion et le tag ; l'orchestrateur tient le catalogue des ennemis et clôt le compte
-rendu en 3.8. Il produit en parallèle les sprites du tier 2, dont l'état se tient au catalogue des
+**Le propriétaire** : le test de la vague 4 bis (le
+[fichier de tests manuels](../../docs/superpowers/reports/2026-12-02-bestiaire-vague-4bis-tests-manuels.md)
+— la première partie est validée depuis le 01/12), le défaut des titres des cartes du deck à
+trancher, puis la PR, la fusion et le tag de la vague 4 entière ; l'orchestrateur tient le catalogue
+des ennemis et clôt les comptes rendus en 3.8. Il produit en parallèle les sprites du tier 2, dont l'état se tient au catalogue des
 ennemis : une vague d'ennemis ne s'ouvre qu'avec tous ses sprites (B51). Deux cadrages restent à tenir
 avant leurs vagues : la difficulté, après le tier 3, et les boss.
 
