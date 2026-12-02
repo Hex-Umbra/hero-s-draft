@@ -40,6 +40,18 @@
   "passiveMasteryCurrent": "Maîtrise : {effect}",
   "passiveMasteryAtStart": "{mastery, plural, =0{Maîtrise 0 au départ : {effect}} other{Maîtrise {mastery} : {effect}}}",
   "passivesLabel": "Passifs",
+  "passiveTriggerStartOfTurn": "Début du tour",
+  "passiveTriggerEndOfTurn": "Fin du tour",
+  "passiveTriggerDamageTaken": "Quand votre Armure encaisse",
+  "passiveTriggerAttackPlayed": "Quand vous jouez une Attaque",
+  "passiveTriggerSkillPlayed": "Quand vous jouez une Compétence",
+  "passiveTriggerDamagingCardPlayed": "Quand vous jouez une carte de dégâts",
+  "passiveTriggerEnemyKilled": "Quand un ennemi est abattu",
+  "passiveTriggerCardPlayed": "Quand vous jouez une carte",
+  "passiveTriggerPowerPlayed": "Quand vous jouez un Pouvoir",
+  "passiveTriggerStartOfCombat": "Début du combat",
+  "passiveTriggerStartOfRun": "Début de la partie",
+  "passiveMasteryAt": "Maîtrise {mastery} :",
   "relicInventory": "Inventaire des Reliques",
   "emptyInventory": "Votre inventaire est vide",
   "luckPercentageTitle": "Taux d'obtention des Raretés",
@@ -219,6 +231,12 @@
   "draftDeckProceed": "ENTRER DANS L'UMBRA",
   "draftDeckSnackbarMaxLot": "Vous avez déjà choisi vos {quota} cartes de passif.",
   "draftDeckSnackbarMaxNeutral": "Vous avez déjà choisi vos {quota} cartes neutres.",
+  "heroSelectPickHint": "{word, select, one{Choisissez-en une.} two{Choisissez-en deux.} three{Choisissez-en trois.} four{Choisissez-en quatre.} five{Choisissez-en cinq.} other{Choisissez vos cartes.}}",
+  "@heroSelectPickHint": {
+    "placeholders": {
+      "word": { "type": "String" }
+    }
+  },
   "mergeLabel": "FUSIONNER ({count})",
   "mergePossible": "Fusion possible",
   "mergeMoreRequired": "{count} de plus requis",

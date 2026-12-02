@@ -75,6 +75,23 @@
     }
   },
   "passivesLabel": "Passives",
+  "passiveTriggerStartOfTurn": "Start of turn",
+  "passiveTriggerEndOfTurn": "End of turn",
+  "passiveTriggerDamageTaken": "When your Block absorbs damage",
+  "passiveTriggerAttackPlayed": "When you play an Attack",
+  "passiveTriggerSkillPlayed": "When you play a Skill",
+  "passiveTriggerDamagingCardPlayed": "When you play a damage card",
+  "passiveTriggerEnemyKilled": "When an enemy is slain",
+  "passiveTriggerCardPlayed": "When you play a card",
+  "passiveTriggerPowerPlayed": "When you play a Power",
+  "passiveTriggerStartOfCombat": "Start of combat",
+  "passiveTriggerStartOfRun": "Start of run",
+  "passiveMasteryAt": "Mastery {mastery}:",
+  "@passiveMasteryAt": {
+    "placeholders": {
+      "mastery": { "type": "int" }
+    }
+  },
   "relicInventory": "Relic Inventory",
   "emptyInventory": "Your inventory is empty",
   "luckPercentageTitle": "Rarity Loot Rates",
@@ -555,6 +572,12 @@
   "@draftDeckSnackbarMaxNeutral": {
     "placeholders": {
       "quota": { "type": "int" }
+    }
+  },
+  "heroSelectPickHint": "{word, select, one{Pick one.} two{Pick two.} three{Pick three.} four{Pick four.} five{Pick five.} other{Pick your cards.}}",
+  "@heroSelectPickHint": {
+    "placeholders": {
+      "word": { "type": "String" }
     }
   },
   "mergeLabel": "MERGE ({count})",

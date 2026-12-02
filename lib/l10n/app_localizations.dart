@@ -338,6 +338,78 @@ abstract class AppLocalizations {
   /// **'Passives'**
   String get passivesLabel;
 
+  /// No description provided for @passiveTriggerStartOfTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of turn'**
+  String get passiveTriggerStartOfTurn;
+
+  /// No description provided for @passiveTriggerEndOfTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'End of turn'**
+  String get passiveTriggerEndOfTurn;
+
+  /// No description provided for @passiveTriggerDamageTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'When your Block absorbs damage'**
+  String get passiveTriggerDamageTaken;
+
+  /// No description provided for @passiveTriggerAttackPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play an Attack'**
+  String get passiveTriggerAttackPlayed;
+
+  /// No description provided for @passiveTriggerSkillPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play a Skill'**
+  String get passiveTriggerSkillPlayed;
+
+  /// No description provided for @passiveTriggerDamagingCardPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play a damage card'**
+  String get passiveTriggerDamagingCardPlayed;
+
+  /// No description provided for @passiveTriggerEnemyKilled.
+  ///
+  /// In en, this message translates to:
+  /// **'When an enemy is slain'**
+  String get passiveTriggerEnemyKilled;
+
+  /// No description provided for @passiveTriggerCardPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play a card'**
+  String get passiveTriggerCardPlayed;
+
+  /// No description provided for @passiveTriggerPowerPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'When you play a Power'**
+  String get passiveTriggerPowerPlayed;
+
+  /// No description provided for @passiveTriggerStartOfCombat.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of combat'**
+  String get passiveTriggerStartOfCombat;
+
+  /// No description provided for @passiveTriggerStartOfRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of run'**
+  String get passiveTriggerStartOfRun;
+
+  /// No description provided for @passiveMasteryAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery {mastery}:'**
+  String passiveMasteryAt(int mastery);
+
   /// No description provided for @relicInventory.
   ///
   /// In en, this message translates to:
@@ -1375,6 +1447,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already picked your {quota} neutral cards.'**
   String draftDeckSnackbarMaxNeutral(int quota);
+
+  /// No description provided for @heroSelectPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{word, select, one{Pick one.} two{Pick two.} three{Pick three.} four{Pick four.} five{Pick five.} other{Pick your cards.}}'**
+  String heroSelectPickHint(String word);
 
   /// No description provided for @mergeLabel.
   ///

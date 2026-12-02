@@ -147,6 +147,45 @@ class AppLocalizationsFr extends AppLocalizations {
   String get passivesLabel => 'Passifs';
 
   @override
+  String get passiveTriggerStartOfTurn => 'Début du tour';
+
+  @override
+  String get passiveTriggerEndOfTurn => 'Fin du tour';
+
+  @override
+  String get passiveTriggerDamageTaken => 'Quand votre Armure encaisse';
+
+  @override
+  String get passiveTriggerAttackPlayed => 'Quand vous jouez une Attaque';
+
+  @override
+  String get passiveTriggerSkillPlayed => 'Quand vous jouez une Compétence';
+
+  @override
+  String get passiveTriggerDamagingCardPlayed =>
+      'Quand vous jouez une carte de dégâts';
+
+  @override
+  String get passiveTriggerEnemyKilled => 'Quand un ennemi est abattu';
+
+  @override
+  String get passiveTriggerCardPlayed => 'Quand vous jouez une carte';
+
+  @override
+  String get passiveTriggerPowerPlayed => 'Quand vous jouez un Pouvoir';
+
+  @override
+  String get passiveTriggerStartOfCombat => 'Début du combat';
+
+  @override
+  String get passiveTriggerStartOfRun => 'Début de la partie';
+
+  @override
+  String passiveMasteryAt(int mastery) {
+    return 'Maîtrise $mastery :';
+  }
+
+  @override
   String get relicInventory => 'Inventaire des Reliques';
 
   @override
@@ -803,6 +842,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String draftDeckSnackbarMaxNeutral(int quota) {
     return 'Vous avez déjà choisi vos $quota cartes neutres.';
+  }
+
+  @override
+  String heroSelectPickHint(String word) {
+    String _temp0 = intl.Intl.selectLogic(word, {
+      'one': 'Choisissez-en une.',
+      'two': 'Choisissez-en deux.',
+      'three': 'Choisissez-en trois.',
+      'four': 'Choisissez-en quatre.',
+      'five': 'Choisissez-en cinq.',
+      'other': 'Choisissez vos cartes.',
+    });
+    return '$_temp0';
   }
 
   @override

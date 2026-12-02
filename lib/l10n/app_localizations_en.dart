@@ -147,6 +147,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passivesLabel => 'Passives';
 
   @override
+  String get passiveTriggerStartOfTurn => 'Start of turn';
+
+  @override
+  String get passiveTriggerEndOfTurn => 'End of turn';
+
+  @override
+  String get passiveTriggerDamageTaken => 'When your Block absorbs damage';
+
+  @override
+  String get passiveTriggerAttackPlayed => 'When you play an Attack';
+
+  @override
+  String get passiveTriggerSkillPlayed => 'When you play a Skill';
+
+  @override
+  String get passiveTriggerDamagingCardPlayed => 'When you play a damage card';
+
+  @override
+  String get passiveTriggerEnemyKilled => 'When an enemy is slain';
+
+  @override
+  String get passiveTriggerCardPlayed => 'When you play a card';
+
+  @override
+  String get passiveTriggerPowerPlayed => 'When you play a Power';
+
+  @override
+  String get passiveTriggerStartOfCombat => 'Start of combat';
+
+  @override
+  String get passiveTriggerStartOfRun => 'Start of run';
+
+  @override
+  String passiveMasteryAt(int mastery) {
+    return 'Mastery $mastery:';
+  }
+
+  @override
   String get relicInventory => 'Relic Inventory';
 
   @override
@@ -797,6 +835,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String draftDeckSnackbarMaxNeutral(int quota) {
     return 'You already picked your $quota neutral cards.';
+  }
+
+  @override
+  String heroSelectPickHint(String word) {
+    String _temp0 = intl.Intl.selectLogic(word, {
+      'one': 'Pick one.',
+      'two': 'Pick two.',
+      'three': 'Pick three.',
+      'four': 'Pick four.',
+      'five': 'Pick five.',
+      'other': 'Pick your cards.',
+    });
+    return '$_temp0';
   }
 
   @override
