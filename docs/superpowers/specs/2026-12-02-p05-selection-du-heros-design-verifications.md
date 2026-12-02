@@ -51,3 +51,14 @@ Dix questions de classe P, chacune appliquée à titre provisoire selon la recom
 |:---|:---|:---|:---|:---|:---|
 | 1 | complet | trois, indépendants (K : décisions et classes ; L : code et retrait ; M : disposition et données) | bruts K 0/4/9/7, L 0/3/10/4, M 1/3/5/4 ; dédoublonnés en C1 à C24 : **1/5/11/7** — le bloquant, un `plural` à `=3` que `gen-l10n` refuse ; les moyens, le seuil des trois colonnes sous la fenêtre par défaut, `CardDraftLayout.onBack` mort, la fixture `fixturePassive` sans `icon`, la carte à Maîtrise 0 tranchée en T, la taille du héros sans l'option de B105 | par le rédacteur repris, C1 à C24 | O1 (L5, signalé D, reclassé T), O2 à O4 |
 | 2 | différentiel | un, neuf | **0/2/1/4** — les moyens : la fenêtre Windows s'ouvre maximisée (B86), ce qui fausse la prémisse de P1 et M13 ; le portrait en disposition étroite sans règle d'échelle depuis que P5 recommande B105. Contrôlés par commande : le `select` de C1 accepté par `flutter gen-l10n` (projet jetable), les tailles du portrait, la liste de retrait | par le rédacteur repris, V2-1 à V2-7 | — |
+| 3 | différentiel | un, neuf | **0/1/4/1** — le moyen, V3-1 (classe T) : sur un 1080p maximisé à 125 %, le héros est lissé à ×0,90, non « ×1 net, à la limite » ; le test de §15 serait rouge. Les mineurs : la lisibilité de P1 fondée sur la description de repli d'une carte sans effet (V3-2), des tailles en px logiques (V3-3), `SpriteMetrics` sans décodage (V3-4), les pieds du portrait hors de la maquette, rattachés à P5 (V3-5) ; la rédaction, trois corps de fenêtre (V3-6) | V3-2 à V3-6 au passage, par le rédacteur repris ; **V3-1 non corrigé** : arrêt (§4) | — |
+
+## 4. L'arrêt du 02/12
+
+Après le tour 3, la spec garde un constat moyen de classe T, V3-1. En autonomie `strict`, il arrête la vague (orchestration §3.3.4, §6). Il est groupé, dans un seul arrêt, avec les dix questions P de §2, posées sur maquettes.
+
+**La correction recommandée de V3-1.** Écrire « ×0,90 lissé » au lieu de « ×1 net, à la limite » pour la fenêtre maximisée d'un 1080p à 125 %, en six endroits : §1.3 P5, la ligne 125 % de §4.1, §4.2 (le portrait), M13, §15 « La mise à l'échelle » et le Review Focus. Dans M13, attendre à 125 % « le héros lissé ». Dans le test de §15, attendre « lissé » à ×0,8997 pour 1536 × 737 au rapport 1,25, et encadrer la limite des 10 % : `t` = 0,9 donne net, 0,8997 donne lissé.
+
+**La preuve.** `board_unit.dart:51` arrondit quand `(t - n).abs() <= boardSnapTolerance * n + boardSnapEpsilon` (0,10 et 1e-9, `:9`, `:12`). Or `t` = 737 / 1024 × 1,25 = 0,89966, et |t − 1| = 0,10034 > 0,1. Avec les métriques de Windows à 120 dpi (barre de titre 29, barre des tâches 60), `t` vaut 0,8994 : c'est aussi lissé. La règle de B105 n'est pas en cause. Seul le chiffre de la spec était faux, et un pixel physique de plus ou de moins fait basculer le résultat.
+
+**Après la levée**, un quatrième tour différentiel sur cette correction seule.

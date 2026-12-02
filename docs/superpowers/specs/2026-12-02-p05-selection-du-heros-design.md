@@ -230,15 +230,26 @@ tranche sur maquettes (orchestration §6) ; la spec se termine et se vérifie au
 - **P1 — L'écran sur fenêtre étroite, petite, et au doigt** (point 2 ; le seuil des trois colonnes y entre, arbitrage O2).
   *Le seuil.* Les cartes du deck sont des `UiCard` posées dans la scène : elles rétrécissent avec elle. La fenêtre Windows
   **s'ouvre maximisée** (`win32_window.cpp:153`, `SW_SHOWMAXIMIZED` ; B86) : sur un 1080p à 100 %, corps ≈ 1920 × 953,
-  `k ≈ 0,93`, titre d'une carte ≈ 8,4 px ; à 125 %, corps ≈ 1536 × 737, `k ≈ 0,72`, titre ≈ 6,5 px ; à 150 %, `k ≈ 0,57`. La
-  fenêtre de `Size(1280, 720)` (`windows/runner/main.cpp:29`) n'apparaît que si le joueur la restaure : c'est une taille
-  extérieure, zone cliente ≈ 1264 × 681, corps ≈ 1264 × 625, `k ≈ 0,61` ; à ce `k`, le titre d'une carte passe de 9 à
-  ≈ 5,5 px, le libellé de type (`ui_card.dart:286`) et le badge (`:249`) de 6 à ≈ 3,7 px, la description de 7 à ≈ 4,3 px
-  (`:217` ; `card_compact_description.dart:37`) : la face ne se lit plus, l'infobulle seule reste lisible (elle s'ouvre hors de
-  la scène). Options du seuil, et ce qu'elles donnent : (i) `k ≥ 0,6` — au lancement, le 1080p maximisé à 100 % et à 125 %
-  en trois colonnes, à 150 % en disposition étroite ; restaurée, la fenêtre reste en trois colonnes, faces petites ; (ii)
-  `k ≥ 0,75`, où les faces gardent au moins 6,7 px de titre — au lancement, le 1080p maximisé à 100 % en trois colonnes,
-  à 125 % et à 150 % en disposition étroite ; restaurée, la fenêtre passe en disposition étroite ; (iii) le seuil (i) et un
+  `k ≈ 0,93` ; à 125 %, corps ≈ 1536 × 737, `k ≈ 0,72` ; à 150 %, `k ≈ 0,58`. La fenêtre de `Size(1280, 720)`
+  (`windows/runner/main.cpp:29`) n'apparaît que si le joueur la restaure : c'est une taille extérieure, zone cliente
+  ≈ 1264 × 681, corps ≈ 1264 × 625, `k ≈ 0,61`. Une face de carte porte le titre (9 px de scène, `ui_card.dart:217`), le
+  libellé de type (6, `:286`), le badge d'épuisement (6, `:249`), et ses effets — une icône de 19 et une valeur de 12 en
+  gras (`card_compact_description.dart:77`, `:88-100`) ; la description en texte, à 7 (`:37`), n'est que la branche d'une
+  carte sans effet (`:30`), qu'aucune des 58 cartes livrées ne prend. En pixels physiques (`taille × k × dpr`) :
+
+  | Fenêtre | Titre | Type, badge | Valeur d'un effet |
+  |:---|:---:|:---:|:---:|
+  | Maximisée, 1080p à 100 % | ≈ 8,4 | ≈ 5,6 | ≈ 11,2 |
+  | Maximisée, 1080p à 125 % | ≈ 8,1 | ≈ 5,4 | ≈ 10,8 |
+  | Restaurée, au rapport 1 | ≈ 5,5 | ≈ 3,7 | ≈ 7,3 |
+  | Maximisée, 2880 × 1800 au rapport 2 | ≈ 13,5 | ≈ 9 | ≈ 18 |
+
+  Dans la fenêtre restaurée, le titre et le type deviennent petits, les valeurs des effets restent lisibles, et l'infobulle,
+  qui s'ouvre hors de la scène, porte le texte entier. Options du seuil, et ce qu'elles donnent : (i) `k ≥ 0,6` — au
+  lancement, le 1080p maximisé à 100 % et à 125 % en trois colonnes, à 150 % en disposition étroite ; restaurée, la fenêtre
+  reste en trois colonnes ; (ii) `k ≥ 0,75` — au lancement, le 1080p maximisé à 100 % en trois colonnes, à 125 % et à 150 %
+  en disposition étroite ; restaurée, la fenêtre passe en disposition étroite ; 2880 × 1800 à 200 % (`k ≈ 0,75`) reste à la
+  limite ; (iii) le seuil (i) et un
   agrandissement propre des cartes du deck dans la scène, au prix des mesures de la colonne (§4.2). Le 1080p maximisé à
   150 % passe en disposition étroite avec chacune. *La disposition étroite.* (a) les trois
   colonnes s'empilent en une seule page qui défile — la liste en bandeau horizontal, la fiche, le deck —, le bouton d'entrée
@@ -246,8 +257,9 @@ tranche sur maquettes (orchestration §6) ; la spec se termine et se vérifie au
   « Suivant » ; (c) deux colonnes, fiche et deck, la liste en bandeau, puis l'empilement. *Le doigt*, partout : taper coche,
   prend, rend ; l'appui long ouvre l'infobulle d'une carte (le geste par défaut de `Tooltip` au toucher, celui d'aujourd'hui).
   **Recommandation : seuil (i) et disposition (a)** : sur un 1080p à 100 % et à 125 %, les réglages les plus courants,
-  l'écran s'ouvre maximisé dans la disposition de la maquette, ses faces de carte lisibles (≈ 8,4 et ≈ 6,5 px de titre) ; la
-  fenêtre restaurée la garde aussi, ses faces petites, et l'infobulle y porte la lecture d'une carte ; une seule
+  l'écran s'ouvre maximisé dans la disposition de la maquette, ses faces de carte lisibles (≈ 8,4 et ≈ 8,1 px physiques de
+  titre, ≈ 11 de valeur) ; la fenêtre restaurée la garde aussi, son titre petit mais ses valeurs lisibles, et l'infobulle y
+  porte le texte d'une carte ; une seule
   disposition de repli ne cache rien. Appliquée en A2, §4.1 et §5.
 - **P2 — Le deck quand on change de classe** (point 4). Options : (a) la règle de B152 — la nouvelle classe a son premier
   passif coché, les cartes de l'ancien lot partent, les neutres prises restent ; (b) tout le deck part ; (c) chaque classe
@@ -266,15 +278,19 @@ tranche sur maquettes (orchestration §6) ; la spec se termine et se vérifie au
   la maquette (« Quand vous jouez une Attaque ») ; (b) les formes brèves des reliques (« Attaque Jouée ») ; (c) ne nommer
   que les sept que portent les passifs, les quatre autres retombant sur un libellé générique. **Recommandation : (a)**, les
   onze textes de §12, tous provisoires. Appliquée en §8.1.
-- **P5 — La taille et la netteté du héros en pied.** La maquette le dessine à 333 × 484, soit ×1,4 ; la fiche demande un
-  nombre entier de pixels d'écran par pixel d'art quand c'est possible. Options : (a) le plus grand entier qui tient dans la
+- **P5 — La taille, la netteté et la place du héros en pied.** La maquette le dessine à 333 × 484, soit ×1,4 ; la fiche
+  demande un nombre entier de pixels d'écran par pixel d'art quand c'est possible. *La taille et la netteté* — options : (a) le plus grand entier qui tient dans la
   zone du portrait, net ; (b) la taille de la maquette, lissée ; (c) la taille de la maquette, sans lissage, aux pixels
   inégaux ; (d) **la règle de B105 telle qu'elle est** : le sprite suit la scène, un pixel d'art par pixel de scène, soit
   `t = k × dpr` pixels physiques par pixel d'art ; net quand `t` est à 10 % près d'un entier `n ≥ 1`, comme `BoardUnit.of`
-  (`board_unit.dart:43-65`), lissé sinon — ×1 net en 1080p (238 × 346 pour le Paladin), ×1,33 lissé en 1440p, ×2 net en 4K,
-  ×1 net dans la fenêtre maximisée d'un 1080p à 100 % (`t ≈ 0,93`) et, à la limite, à 125 % (`t ≈ 0,90`), ×0,61 lissé dans
-  la fenêtre restaurée. En disposition étroite, le portrait a sa propre règle (§5). **Recommandation : (d)** : la seule qui garde les proportions de l'écran sur toute
-  fenêtre, comme le reste de la scène, et la règle du héros au combat. Appliquée en §4.2.
+  (`board_unit.dart:43-65`), lissé sinon — ×1 net en 1080p (238 × 346 pour le Paladin), ×1,28 lissé en 1440p maximisée
+  (×1,33 en plein écran du navigateur), ×2 net en 4K, ×1 net dans la fenêtre maximisée d'un 1080p à 100 % (`t ≈ 0,93`) et,
+  à la limite, à 125 % (`t ≈ 0,90`), ×0,61 lissé dans la fenêtre restaurée. En disposition étroite, le portrait a sa propre
+  règle (§5). **Recommandation : (d)** : la seule qui garde les proportions de l'écran sur toute fenêtre, comme le reste de
+  la scène, et la règle du héros au combat. *La place* — options : (e) les pieds sur le centre de l'ombre (y 603 de la
+  fiche), comme au combat ; (f) la place de la maquette, les pieds à ≈ 563 (`retenue.html:233-234`), 40 au-dessus du centre
+  de l'ombre. **Recommandation : (e)** : le héros se tient sur son ombre, comme partout ailleurs dans le jeu. Appliquées en
+  §4.2.
 - **P6 — La musique de l'écran.** Aujourd'hui, le choix de la classe joue la musique du menu
   (`class_selection_screen.dart:67`), la constitution du deck celle de la carte (`starter_deck_draft_screen.dart:116`).
   Options : (a) celle du menu ; (b) celle de la carte. **Recommandation : (a)** : l'écran précède la partie, et la carte
@@ -395,15 +411,15 @@ L'écran est `ScreenScaffold` + `PageHeader` (A18) ; son corps pose la scène de
 fenêtre de `Size(1280, 720)` (`windows/runner/main.cpp:29`), une taille extérieure, n'apparaît que si le joueur la restaure.
 Aucun plein écran n'existe dans `lib/` : seul le navigateur en offre un (F11).
 
-| Fenêtre | Corps (logique) | `k` | Disposition | Titre d'une carte du deck (9 px à `k = 1`) | Le héros (P5) |
+| Fenêtre | Corps (logique) | `k` | Disposition | Titre d'une carte du deck, px physiques (`9 × k × dpr`) | Le héros (P5) |
 |:---|:---|:---:|:---|:---:|:---|
 | **Au lancement, maximisée, 1080p à 100 %** | ≈ 1920 × 953 | ≈ 0,93 | Trois colonnes | ≈ 8,4 | ×1 net (`t ≈ 0,93`) |
-| **Au lancement, maximisée, 1080p à 125 %** | ≈ 1536 × 737 | ≈ 0,72 | Trois colonnes | ≈ 6,5 | ×1 net, à la limite (`t ≈ 0,90`) |
-| **Au lancement, maximisée, 1080p à 150 %** | ≈ 1280 × 585 | ≈ 0,57 | **Étroite (§5)**, quelle que soit l'option de P1 | — | §5 |
+| **Au lancement, maximisée, 1080p à 125 %** | ≈ 1536 × 737 | ≈ 0,72 | Trois colonnes | ≈ 8,1 | ×1 net, à la limite (`t ≈ 0,90`) |
+| **Au lancement, maximisée, 1080p à 150 %** | ≈ 1280 × 593 (1080 − 72 − 34 physiques, moins l'en-tête) | ≈ 0,58 | **Étroite (§5)**, quelle que soit l'option de P1 | — | §5 |
 | Maximisée, 1366 × 768 à 100 % | ≈ 1366 × 641 | ≈ 0,63 | Trois colonnes | ≈ 5,6 | ×0,63 lissé |
 | Maximisée, 2560 × 1440 à 100 % | ≈ 2560 × 1313 | ≈ 1,28 | Trois colonnes | ≈ 11,5 | ×1,28 lissé |
-| Maximisée, 3840 × 2160 à 100 % | ≈ 3840 × 2073 | 2 | Trois colonnes | 18 | ×2 net |
-| Maximisée, 2880 × 1800 à 200 % (1440 × 900 logique) | ≈ 1440 × 789 | ≈ 0,75 | Trois colonnes, bandes en haut et en bas | ≈ 6,75 | ×1,5 lissé (`t ≈ 1,5`) |
+| Maximisée, 3840 × 2160 à 100 % | ≈ 3840 × 2033 (2160 − 71, moins l'en-tête) | ≈ 1,99 | Trois colonnes | ≈ 17,9 | ×2 net |
+| Maximisée, 2880 × 1800 à 200 % (1440 × 900 logique) | ≈ 1440 × 773 (1800 − 96 − 45 physiques, moins l'en-tête) | ≈ 0,75 | Trois colonnes, bandes en haut et en bas | ≈ 13,5 | ×1,5 lissé (`t ≈ 1,5`) |
 | **La fenêtre restaurée**, 1280 × 720 extérieure, à 100 % | ≈ 1264 × 625 | ≈ 0,61 | Trois colonnes | ≈ 5,5 | ×0,61 lissé |
 | Navigateur en plein écran (F11), 1920 × 1080 | 1920 × 1024 | 1 | Trois colonnes, mesures de §4.2 | 9 | ×1 net |
 | Navigateur en plein écran, 2560 × 1080 (21:9) | 2560 × 1024 | 1 | Trois colonnes, bandes à gauche et à droite | 9 | ×1 net |
@@ -430,15 +446,18 @@ coins 16.
 
 - *Le portrait*, tiers gauche (x 0 à 350 de la fiche) : un halo radial à la couleur de la classe ; l'ombre au sol, une
   ellipse de 260 × 26 en (46, 590) de la fiche ; **le sprite de combat** (`combatSprite`), ses pieds en x 175 et sur le
-  centre de l'ellipse (y 603 de la fiche), posé sur son ombre comme au combat. La maquette, elle, pose l'image sans
-  l'ancrer : ses pieds y tombent à ≈ 563 (96 + 334 × 484 / 346, `retenue.html:233-234`), 40 au-dessus du centre de
-  l'ellipse ; l'écart est voulu. Les pieds sont ceux que lit le combat, sans remesurer l'image : `SpriteMetrics.feetX`, la
-  moitié de la largeur, et `SpriteMetrics.ground`, `hauteur − 12` (`sprite_metrics.dart:80-81`, `:118-119` ;
-  `combat_entity.dart:108-109`) — une convention, qui coïncide avec le bas opaque des trois héros. L'échelle suit P5 **(provisoire)**, la règle de B105 : un pixel d'art par pixel de
+  centre de l'ellipse (y 603 de la fiche), posé sur son ombre comme au combat **(provisoire, P5 e)** ; la maquette pose
+  l'image sans l'ancrer, ses pieds y tombent à ≈ 563 (96 + 334 × 484 / 346, `retenue.html:233-234`), 40 au-dessus du
+  centre de l'ellipse (P5 f). Les pieds suivent la convention du combat, calculée depuis les seules dimensions de l'image,
+  sans en décoder les pixels : l'abscisse `largeur ~/ 2` et la rangée `hauteur − spriteGroundMargin`, soit `hauteur − 12`
+  (`spriteGroundMargin`, `sprite_metrics.dart:10` ; la même règle que `SpriteMetrics.fromRgba`, `:118-119`, que seul le
+  combat construit, en lisant les pixels, `heros_draft_game.dart:703`) — (119, 334) pour le Paladin, une convention qui
+  coïncide avec le bas opaque des trois héros. `sprite_metrics.dart` n'importe que `dart:typed_data` et `dart:ui` :
+  l'interface peut lire sa constante. L'échelle suit P5 **(provisoire)**, la règle de B105 : un pixel d'art par pixel de
   scène, soit `t = k × dpr` pixels physiques par pixel d'art ; quand `t` est à 10 % près d'un entier `n ≥ 1`, l'échelle
   physique est `n` et le sprite se dessine sans lissage, sinon elle est `t`, lissée (`board_unit.dart:43-65`). Ce que cela
   donne au Paladin (238 × 346) : la colonne « Le héros » de §4.1 — ×1 net (238 × 346 px physiques) dans la fenêtre
-  maximisée d'un 1080p à 100 %, et à la limite à 125 % ; ×1,33 lissé à `k × dpr` = 1,333 (317 × 461) ; ×2 net en 4K
+  maximisée d'un 1080p à 100 %, et à la limite à 125 % ; ×1,28 lissé en 1440p maximisée (305 × 443) et ×1,33 en plein écran du navigateur (317 × 461) ; ×2 net en 4K
   (476 × 692) ; ×0,61 lissé dans la fenêtre restaurée (145 × 211) ; ×1,5 lissé sur 2880 × 1800 à 200 %. Net, la position
   se cale sur le pixel physique.
 - *Sous le portrait*, x 24, y 640 de la fiche, largeur 310, écart 12 : le nom (42, graisse 500, couleur de la classe, ombre portée),
@@ -962,3 +981,7 @@ entrées ouvrent et dont le tutoriel partage une part : la liste de §11.2, rien
   déborderait) et le cas où il tient (160 au rapport 3, net).
 - **L'en-tête de l'écran du boss** reste le même après le retrait d'`onBack`, du `Stack` et du `Padding` : un test manuel le
   vérifie.
+- **M13 et M14 sur le web** : Edge maximisé en 1080p à 100 % et à 125 % ; `k` y est à mesurer (≈ 0,87 et ≈ 0,66, la
+  barre du navigateur en moins) ; à 125 %, les faces de carte se jugent sur les valeurs des effets, non sur le titre.
+- **Les pieds du portrait** se lisent par `spriteGroundMargin` (`sprite_metrics.dart:10`) et les dimensions de l'image, sans
+  décoder ses pixels ; un test pur vérifie (119, 334) pour le Paladin (238 × 346).
