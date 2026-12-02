@@ -11,11 +11,14 @@
   "value": 1,
   "threshold": 3,
   "displayOrder": 3,
+  "icon": "waves_rounded",
   "mastery": {
     "field": "threshold",
     "perPoint": -1,
     "floor": 2,
     "description_en": "-{amount} Skill to gather",
-    "description_fr": "-{amount} Compétence à réunir"
+    "description_fr": "-{amount} Compétence à réunir",
+    "unit_en": "Skills to gather",
+    "unit_fr": "Compétences à réunir"
   }
 }

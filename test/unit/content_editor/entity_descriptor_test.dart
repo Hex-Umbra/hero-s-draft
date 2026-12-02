@@ -357,6 +357,7 @@ void main() {
         'threshold',
         'draw',
         'displayOrder',
+        'icon',
         'mastery',
       },
       // Un evenement n'a qu'une cle de mecanique : le texte de ses choix est
@@ -431,11 +432,32 @@ void main() {
     });
   });
 
-  test('classes et feeds sont exiges, et au gabarit (A5, A6)', () {
+  test('classes, feeds et icon sont exiges, et au gabarit', () {
     final descriptor = kEntityDescriptors[EntityCategory.passive]!;
-    expect(descriptor.requiredKeys, containsAll(['classes', 'feeds']));
-    expect(descriptor.decodeTemplate().keys, containsAll(['classes', 'feeds']));
+    expect(descriptor.requiredKeys, containsAll(['classes', 'feeds', 'icon']));
+    expect(descriptor.decodeTemplate().keys,
+        containsAll(['classes', 'feeds', 'icon']));
     expect(descriptor.referenceListKeys, {'classes': EntityCategory.heroClass});
+  });
+
+  test('le gabarit du passif porte l icone et les unites de sa Maitrise', () {
+    final template =
+        kEntityDescriptors[EntityCategory.passive]!.decodeTemplate();
+    expect(template['icon'], 'autorenew_rounded');
+    final mastery = template['mastery'] as Map<String, dynamic>;
+    expect(mastery['unit_fr'], 'Armure');
+    expect(mastery['unit_en'], 'Block');
+    expect(
+      () => PassiveData.fromJson({
+        ...template,
+        'id': 'garde',
+        'name_fr': 'x',
+        'name_en': 'x',
+        'description_fr': 'x',
+        'description_en': 'x',
+      }),
+      returnsNormally,
+    );
   });
 
   test('mastery.field propose les parametres que le modele accepte', () {
@@ -488,7 +510,7 @@ void main() {
     expect(kEntityDescriptors[EntityCategory.relic]!.vocabularyKeys,
         {'effectType'});
     expect(kEntityDescriptors[EntityCategory.passive]!.vocabularyKeys,
-        {'effectType'});
+        {'effectType', 'icon'});
     expect(kEntityDescriptors[EntityCategory.event]!.vocabularyKeys,
         {'choices[].actions[].type'});
   });

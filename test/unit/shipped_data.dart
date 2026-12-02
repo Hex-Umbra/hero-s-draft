@@ -6,6 +6,7 @@ import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/forge_upgrade_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
+import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
@@ -70,3 +71,7 @@ GameDataRegistry shippedRuneRegistry(
       relics: const [],
       forgeUpgrades: [for (final id in runeIds) shippedRune(id)],
     );
+
+/// Un passif tel que le jeu le livre (`assets/data/passives/`).
+PassiveData shippedPassive(String id) =>
+    PassiveData.fromJson(_shipped('assets/data/passives/$id.json', id));

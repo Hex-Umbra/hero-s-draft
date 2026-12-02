@@ -12,10 +12,13 @@
   "duration": 1,
   "draw": 1,
   "displayOrder": 3,
+  "icon": "military_tech_rounded",
   "mastery": {
     "field": "value",
     "perPoint": 1,
     "description_en": "+{amount} Might per kill",
-    "description_fr": "+{amount} Puissance par ennemi abattu"
+    "description_fr": "+{amount} Puissance par ennemi abattu",
+    "unit_en": "Might / enemy slain",
+    "unit_fr": "Puissance / ennemi abattu"
   }
 }

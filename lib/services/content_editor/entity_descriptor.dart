@@ -387,7 +387,14 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     category: EntityCategory.passive,
     label: 'Passif',
     directory: 'passives',
-    requiredKeys: const {'trigger', 'effectType', 'value', 'classes', 'feeds'},
+    requiredKeys: const {
+      'trigger',
+      'effectType',
+      'value',
+      'classes',
+      'feeds',
+      'icon',
+    },
     enumKeys: {
       'trigger': _names(RelicTrigger.values),
       'mastery.field': PassiveMastery.fields,
@@ -397,7 +404,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     referenceListKeys: const {'classes': EntityCategory.heroClass},
     bilingualBases: const ['name', 'description'],
     construct: PassiveData.fromJson,
-    vocabularyKeys: const {'effectType'},
+    // `icon` suit la forme de celui d'une evolution (voir `signature`) : un
+    // nom que l'interface traduit, admis s'il est deja employe.
+    vocabularyKeys: const {'effectType', 'icon'},
     // `displayOrder: 0` place ce passif avant ceux deja classes a la main de
     // sa classe, dans le choix de passif. Mais un passif sans lot n'est
     // propose a aucune classe (O5) : celui-ci ne se choisit qu'une fois une
@@ -413,11 +422,14 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
   "threshold": 0,
   "draw": 0,
   "displayOrder": 0,
+  "icon": "autorenew_rounded",
   "mastery": {
     "field": "value",
     "perPoint": 1,
     "description_fr": "+{amount} Armure en debut de tour",
-    "description_en": "+{amount} Block at start of turn"
+    "description_en": "+{amount} Block at start of turn",
+    "unit_fr": "Armure",
+    "unit_en": "Block"
   }
 }''',
   ),

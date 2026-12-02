@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 
+import 'shipped_data.dart';
+
 /// Le modèle d'un passif partagé (spec P-49, §3).
 void main() {
   Map<String, dynamic> passiveJson() => {
@@ -15,6 +17,7 @@ void main() {
         'value': 2,
         'classes': ['paladin'],
         'feeds': ['armor'],
+        'icon': 'autorenew_rounded',
       };
 
   Map<String, dynamic> masteryJson() => {
@@ -22,10 +25,91 @@ void main() {
         'perPoint': 1,
         'description_en': '+{amount} Block at end of turn',
         'description_fr': '+{amount} Armure en fin de tour',
+        'unit_en': 'Block',
+        'unit_fr': 'Armure',
       };
 
   PassiveData regen() =>
       PassiveData.fromJson({...passiveJson(), 'mastery': masteryJson()});
+
+  group('l icone et l unite (P-05 vague 4 bis)', () {
+    test('icon : lu', () {
+      expect(regen().icon, 'autorenew_rounded');
+    });
+
+    test('icon absent, vide ou non textuel : refuse, nomme', () {
+      final absent = passiveJson()..remove('icon');
+      for (final json in [
+        absent,
+        {...passiveJson(), 'icon': ''},
+        {...passiveJson(), 'icon': 3},
+      ]) {
+        expect(
+          () => PassiveData.fromJson(json),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('regen_armor'), contains('"icon"')),
+            ),
+          ),
+        );
+      }
+    });
+
+    test('mastery.unit_en et unit_fr : lues', () {
+      expect(regen().mastery!.unitEn, 'Block');
+      expect(regen().mastery!.unitFr, 'Armure');
+    });
+
+    test('une unite absente ou vide est refusee, nommee', () {
+      for (final key in ['unit_en', 'unit_fr']) {
+        final absent = masteryJson()..remove(key);
+        for (final mastery in [absent, {...masteryJson(), key: ''}]) {
+          expect(
+            () => PassiveData.fromJson({...passiveJson(), 'mastery': mastery}),
+            throwsA(
+              isA<FormatException>().having(
+                (e) => e.message,
+                'message',
+                contains('mastery.$key'),
+              ),
+            ),
+          );
+        }
+      }
+    });
+
+    test('withMastery garde l icone et l unite', () {
+      final mastered = regen().withMastery(2);
+      expect(mastered.icon, 'autorenew_rounded');
+      expect(mastered.mastery!.unitFr, 'Armure');
+    });
+  });
+
+  group('masteryValues (A6)', () {
+    test('Regeneration d Armure a 1 point : 2 -> 3', () {
+      expect(shippedPassive('regen_armor').masteryValues(1),
+          (base: 2, mastered: 3));
+    });
+
+    test('Flux de Mana a 1 et a 5 points : 3 -> 2, son plancher', () {
+      final flux = shippedPassive('mana_flux');
+      expect(flux.masteryValues(1), (base: 3, mastered: 2));
+      expect(flux.masteryValues(5), (base: 3, mastered: 2));
+    });
+
+    test('Marque du Mage a 1 point : sa duree 2 -> 3', () {
+      expect(shippedPassive('mage_mark').masteryValues(1),
+          (base: 2, mastered: 3));
+    });
+
+    test('a 0 point, base == mastered ; sans mastery, null', () {
+      expect(shippedPassive('regen_armor').masteryValues(0),
+          (base: 2, mastered: 2));
+      expect(PassiveData.fromJson(passiveJson()).masteryValues(1), isNull);
+    });
+  });
 
   group('classes', () {
     test('absente : refusee, nommee', () {
@@ -261,6 +345,8 @@ void main() {
           'perPoint': 1,
           'description_en': '+{amount} turn',
           'description_fr': '+{amount} tour',
+          'unit_en': 'x',
+          'unit_fr': 'x',
         },
       });
       expect(passive.withMastery(2).duration, 4);
@@ -279,6 +365,8 @@ void main() {
           'perPoint': -1,
           'description_en': '-{amount} Skill to gather',
           'description_fr': '-{amount} Competence a reunir',
+          'unit_en': 'x',
+          'unit_fr': 'x',
         },
       });
       expect(passive.withMastery(2).threshold, 1);
@@ -302,6 +390,8 @@ void main() {
             'floor': ?floor,
             'description_en': '-{amount} Skill to gather',
             'description_fr': '-{amount} Competence a reunir',
+            'unit_en': 'x',
+            'unit_fr': 'x',
           },
         };
 

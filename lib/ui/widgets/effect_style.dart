@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../../models/data/effect_icon_table.dart';
 import '../../models/data/signature_evolution_data.dart';
 
-/// Les icônes que nomme le champ `icon` d'une évolution de signature et d'une
-/// sorte de `effect_icons.json` (spec §3.7, A35, A39). Un nom absent retombe
+/// Les icônes que nomme le champ `icon` d'une évolution de signature, d'une
+/// sorte de `effect_icons.json` et d'un passif (spec §3.7, A35, A39, §7.1). Un nom absent retombe
 /// sur `Icons.help_outline` ; le test d'intégrité exige que chaque nom livré
 /// y figure.
 const Map<String, IconData> effectIcons = {
@@ -25,6 +25,13 @@ const Map<String, IconData> effectIcons = {
   'science_rounded': Icons.science_rounded,
   'ac_unit_rounded': Icons.ac_unit_rounded,
   'flash_on_rounded': Icons.flash_on_rounded,
+  'trending_up_rounded': Icons.trending_up_rounded,
+  'heart_broken_rounded': Icons.heart_broken_rounded,
+  'water_drop_rounded': Icons.water_drop_rounded,
+  'military_tech_rounded': Icons.military_tech_rounded,
+  'battery_charging_full_rounded': Icons.battery_charging_full_rounded,
+  'my_location_rounded': Icons.my_location_rounded,
+  'waves_rounded': Icons.waves_rounded,
 };
 
 /// Les couleurs que nomme le champ `color` d'une évolution et d'une sorte

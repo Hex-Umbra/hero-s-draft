@@ -138,12 +138,14 @@ void main() {
   // Les icones d effet (spec §3.7, A35, A39) : un nom que les tables ne
   // connaissent pas retomberait en silence sur du gris et une icone d aide.
   test(
-      'chaque icone et chaque couleur d evolution livree et d effect_icons.json '
-      'est connue d effectIcons et effectColors', () {
+      'chaque icone et chaque couleur d evolution livree, d effect_icons.json '
+      'et de chaque passif est connue d effectIcons et effectColors', () {
     final entries = [
       for (final k in registry.effectIcons.kinds) (k, registry.effectIcons.entryOf(k)!),
     ];
     final offenders = [
+      for (final p in registry.passives)
+        if (!effectIcons.containsKey(p.icon)) '${p.id} → icone "${p.icon}"',
       for (final s in registry.signatures)
         for (final e in s.evolutions) ...[
           if (!effectIcons.containsKey(e.icon)) '${s.id}/${e.id} → icone "${e.icon}"',
@@ -162,11 +164,12 @@ void main() {
 
   test(
       'chaque entree d effectIcons et d effectColors sert au moins une '
-      'evolution ou une sorte', () {
+      'evolution, une sorte ou un passif', () {
     final entries = [
       for (final k in registry.effectIcons.kinds) registry.effectIcons.entryOf(k)!,
     ];
     final usedIcons = {
+      ...registry.passives.map((p) => p.icon),
       for (final s in registry.signatures) ...s.evolutions.map((e) => e.icon),
       ...entries.map((e) => e.icon),
     };
@@ -391,6 +394,39 @@ void main() {
     ];
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
+  group('les passifs livres (P-05 vague 4 bis)', () {
+    test('chaque passif livre porte l icone de B156', () {
+      expect({for (final p in registry.passives) p.id: p.icon}, {
+        'regen_armor': 'autorenew_rounded',
+        'fervor': 'trending_up_rounded',
+        'blessing': 'favorite_rounded',
+        'rage': 'heart_broken_rounded',
+        'bloodthirst': 'water_drop_rounded',
+        'frenzy': 'military_tech_rounded',
+        'channeling': 'battery_charging_full_rounded',
+        'mage_mark': 'my_location_rounded',
+        'mana_flux': 'waves_rounded',
+      });
+    });
+
+    test('chaque passif livre porte son unite (spec §7.2)', () {
+      expect({
+        for (final p in registry.passives)
+          p.id: (p.mastery!.unitFr, p.mastery!.unitEn),
+      }, {
+        'regen_armor': ('Armure', 'Block'),
+        'fervor': ('Puissance', 'Might'),
+        'blessing': ('PV / tranche', 'HP / tranche'),
+        'rage': ('Puissance / tranche', 'Might / tranche'),
+        'bloodthirst': ('PV drainés', 'HP drained'),
+        'frenzy': ('Puissance / ennemi abattu', 'Might / enemy slain'),
+        'channeling': ('Mana de réserve en plus', 'extra reserve Mana'),
+        'mage_mark': ('tours de Vulnérable', 'turns of Vulnerable'),
+        'mana_flux': ('Compétences à réunir', 'Skills to gather'),
+      });
+    });
   });
 
   test('les feeds livres sont ceux de spec §3.3', () {

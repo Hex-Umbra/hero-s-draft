@@ -69,6 +69,7 @@ PassiveData fixturePassive(
       'value': 1,
       'classes': [heroClass],
       'feeds': feeds,
+      'icon': 'autorenew_rounded',
     });
 
 HeroData fixtureHero(String id) => HeroData.fromJson({

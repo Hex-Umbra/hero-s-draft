@@ -11,10 +11,13 @@
   "value": 1,
   "duration": 1,
   "displayOrder": 1,
+  "icon": "heart_broken_rounded",
   "mastery": {
     "field": "value",
     "perPoint": 1,
     "description_en": "+{amount} Might per tranche",
-    "description_fr": "+{amount} Puissance par tranche"
+    "description_fr": "+{amount} Puissance par tranche",
+    "unit_en": "Might / tranche",
+    "unit_fr": "Puissance / tranche"
   }
 }

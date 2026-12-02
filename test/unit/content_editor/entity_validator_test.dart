@@ -579,13 +579,17 @@ void main() {
   group('famille 6 — listes de references', () {
     final passive = kEntityDescriptors[EntityCategory.passive]!;
 
-    EntityDraft passiveDraft(Object? classes) {
+    EntityDraft passiveDraft(
+      Object? classes, {
+      void Function(Map<String, dynamic> mechanics)? edit,
+    }) {
       final mechanics = passive.decodeTemplate();
       if (classes != null) {
         mechanics['classes'] = classes;
       } else {
         mechanics.remove('classes');
       }
+      edit?.call(mechanics);
       return EntityDraft(
         descriptor: passive,
         id: 'garde',
@@ -609,6 +613,23 @@ void main() {
       final faults = withClasses().validate(passiveDraft(null));
       expect(faults, hasLength(1));
       expect(faults.first.field, 'classes');
+    });
+
+    test('sans icone, le passif est refuse', () {
+      final faults = withClasses().validate(
+        passiveDraft(['paladin'], edit: (m) => m.remove('icon')),
+      );
+      expect(faults.any((f) => f.field == 'icon'), isTrue);
+    });
+
+    test('une Maitrise sans unite est refusee par le modele', () {
+      final faults = withClasses().validate(
+        passiveDraft(
+          ['paladin'],
+          edit: (m) => (m['mastery'] as Map<String, dynamic>).remove('unit_fr'),
+        ),
+      );
+      expect(faults.any((f) => f.message.contains('mastery.unit_fr')), isTrue);
     });
 
     test('une classe existante passe', () {
