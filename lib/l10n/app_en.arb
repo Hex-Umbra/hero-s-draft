@@ -587,6 +587,9 @@
       "count": { "type": "int" }
     }
   },
+  "heroSelectTitle": "Choose your hero",
+  "heroSelectDeckTitle": "Your starting deck",
+  "heroSelectSlotNeutral": "neutral",
   "heroSelectSignatureHeader": "Signature",
   "heroSelectCostHeader": "Cost",
   "heroSelectCooldownHeader": "Cooldown",

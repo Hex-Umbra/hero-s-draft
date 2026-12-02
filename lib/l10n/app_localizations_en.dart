@@ -865,6 +865,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get heroSelectTitle => 'Choose your hero';
+
+  @override
+  String get heroSelectDeckTitle => 'Your starting deck';
+
+  @override
+  String get heroSelectSlotNeutral => 'neutral';
+
+  @override
   String get heroSelectSignatureHeader => 'Signature';
 
   @override

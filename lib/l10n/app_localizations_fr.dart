@@ -872,6 +872,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get heroSelectTitle => 'Choisissez votre héros';
+
+  @override
+  String get heroSelectDeckTitle => 'Votre deck de départ';
+
+  @override
+  String get heroSelectSlotNeutral => 'neutre';
+
+  @override
   String get heroSelectSignatureHeader => 'Signature';
 
   @override

@@ -1466,6 +1466,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 card} other{{count} cards}}'**
   String heroSelectLotCount(int count);
 
+  /// No description provided for @heroSelectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your hero'**
+  String get heroSelectTitle;
+
+  /// No description provided for @heroSelectDeckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your starting deck'**
+  String get heroSelectDeckTitle;
+
+  /// No description provided for @heroSelectSlotNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'neutral'**
+  String get heroSelectSlotNeutral;
+
   /// No description provided for @heroSelectSignatureHeader.
   ///
   /// In en, this message translates to:
