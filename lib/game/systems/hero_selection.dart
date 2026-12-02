@@ -30,7 +30,7 @@ enum HeroStat { maxHp, mana, mastery, crit, luck }
 class HeroSelection {
   final GameDataRegistry registry;
 
-  /// Les classes, triees par `displayOrder` comme l'ecran de classes.
+  /// Les classes, triees par `displayOrder`.
   final List<HeroData> classes;
   final HeroData hero;
 

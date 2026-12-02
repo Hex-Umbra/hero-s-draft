@@ -848,7 +848,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count cartes',
-      one: '1 carte',
+      one: '$count carte',
     );
     return '$_temp0';
   }

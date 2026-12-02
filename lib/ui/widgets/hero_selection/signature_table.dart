@@ -193,6 +193,7 @@ class _SignatureName extends StatelessWidget {
           child: Text(
             signature.getName(locale),
             softWrap: false,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.bold,

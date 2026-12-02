@@ -159,12 +159,16 @@ class HeroSheet extends ConsumerWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 12 + 8),
-                    Text(l10n.heroSelectPassivesLabel, style: label),
-                    // L'écart de la colonne, puis les 12 de la maquette
-                    // au-dessus des cartes : la carte cochée, levée de 10,
-                    // reste sous le titre.
-                    const SizedBox(height: 12 + 12),
+                    // Une classe sans passif n'en montre ni carte ni titre
+                    // (A5), comme la page étroite.
+                    if (selection.passives.isNotEmpty) ...[
+                      const SizedBox(height: 12 + 8),
+                      Text(l10n.heroSelectPassivesLabel, style: label),
+                      // L'écart de la colonne, puis les 12 de la maquette
+                      // au-dessus des cartes : la carte cochée, levée de 10,
+                      // reste sous le titre.
+                      const SizedBox(height: 12 + 12),
+                    ],
                     const PassiveCardsGrid(),
                     if (hasSignatures) ...[
                       const SizedBox(height: 12 + 14),

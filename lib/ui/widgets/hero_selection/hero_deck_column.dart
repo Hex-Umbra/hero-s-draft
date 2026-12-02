@@ -159,12 +159,44 @@ class DeckCounter extends StatelessWidget {
 /// La largeur d'un emplacement dans la scène (§10).
 const double deckSlotWidth = 100;
 
+/// La largeur à laquelle une carte du deck se pose avant d'être mise à
+/// l'échelle de son emplacement ou de l'offre : `UiCard` garde son médaillon
+/// (jusqu'à x = 21) et la pastille cochée (27 de large en `right: 8`) à leur
+/// taille, quand le titre, centré, s'étale sur toute la carte. Le plus long
+/// titre livré, « FRÉNÉSIE SANGLANTE » (`blood_frenzy`), mesure 108,4 au
+/// `TextPainter` dans son style (Segoe UI Black, 9, interlettrage 0,5) : à
+/// 180, il court de x = 35,8 à 144,2, au large de 21 comme de 180 − 35.
+/// À 170, il atteindrait la pastille.
+const double deckCardLayoutWidth = 180;
+
+/// Pose [child], une face de carte, à [deckCardLayoutWidth] de large, puis la
+/// met tout entière à l'échelle de la largeur reçue : médaillon et pastille
+/// compris, la carte rétrécit d'un bloc.
+class DeckCardScale extends StatelessWidget {
+  const DeckCardScale({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 70 / 110,
+      child: FittedBox(
+        child: SizedBox(
+          width: deckCardLayoutWidth,
+          height: deckCardLayoutWidth * 110 / 70,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 /// Les cinq emplacements, dans l'ordre de `slots` (A13) : de [slotWidth] de
-/// large, ou d'un cinquième de la rangée chacun quand il est nul (§5). Un
-/// cinquième d'une page étroite est sous les ≈ 84 px où une face de carte
-/// tient sans déborder : l'emplacement s'y pose alors à sa largeur de scène,
-/// [deckSlotWidth], puis se met à l'échelle de son cinquième, comme la scène
-/// entière le fait au facteur `k`.
+/// large, ou d'un cinquième de la rangée chacun quand il est nul (§5). Sur
+/// une page étroite, l'emplacement se pose à sa largeur de scène,
+/// [deckSlotWidth], puis se réduit à son cinquième quand celui-ci est plus
+/// étroit, sans jamais grandir au-delà : centré dans un cinquième plus large.
 class DeckSlotsRow extends ConsumerWidget {
   const DeckSlotsRow({super.key, this.slotWidth, required this.spacing});
 
@@ -182,6 +214,7 @@ class DeckSlotsRow extends ConsumerWidget {
           if (slotWidth == null)
             Expanded(
               child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: SizedBox(
                   width: deckSlotWidth,
                   child: DeckSlotView(slot: slots[i]),
@@ -209,11 +242,13 @@ class DeckSlotView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final card = slot.card;
     if (card != null) {
-      return UiCard.fromData(
-        card: card,
-        locale: l10n.localeName,
-        l10n: l10n,
-        onTap: () => tapDeckCard(context, ref, card),
+      return DeckCardScale(
+        child: UiCard.fromData(
+          card: card,
+          locale: l10n.localeName,
+          l10n: l10n,
+          onTap: () => tapDeckCard(context, ref, card),
+        ),
       );
     }
     final color = ClassIdentity.colorOf(selection.hero);
@@ -343,26 +378,28 @@ class OfferCard extends ConsumerWidget {
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 200),
       opacity: groupFull ? 0.4 : 1.0,
-      child: Stack(
-        children: [
-          UiCard.fromData(
-            card: card,
-            locale: l10n.localeName,
-            l10n: l10n,
-            isSelected: taken,
-            onTap: () => tapDeckCard(context, ref, card),
-          ),
-          if (taken)
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IgnorePointer(
-                child: _TakenBadge(
-                  color: ClassIdentity.colorOf(selection.hero),
+      child: DeckCardScale(
+        child: Stack(
+          children: [
+            UiCard.fromData(
+              card: card,
+              locale: l10n.localeName,
+              l10n: l10n,
+              isSelected: taken,
+              onTap: () => tapDeckCard(context, ref, card),
+            ),
+            if (taken)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IgnorePointer(
+                  child: _TakenBadge(
+                    color: ClassIdentity.colorOf(selection.hero),
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -403,31 +440,37 @@ class EnterUmbraButton extends ConsumerWidget {
     final selection = ref.watch(heroSelectionProvider);
     final l10n = AppLocalizations.of(context)!;
     final enabled = selection.isComplete;
-    return GestureDetector(
-      onTap: enabled ? () => enterUmbra(context, ref) : null,
-      child: Container(
-        width: width,
-        height: height,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: enabled
-              ? ClassIdentity.gradientOf(ClassIdentity.colorOf(selection.hero))
-              : null,
-          color: enabled ? null : const Color(0xFF2A2B33),
-          borderRadius: BorderRadius.circular(12),
-          border: enabled
-              ? null
-              : Border.all(color: Colors.white.withValues(alpha: 0.19)),
-        ),
-        child: Text(
-          l10n.draftDeckProceed,
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.8,
-            color: enabled
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.44),
+    // La main de l'ancien bouton de validation (`GameButton`), s'il répond.
+    return MouseRegion(
+      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: GestureDetector(
+        onTap: enabled ? () => enterUmbra(context, ref) : null,
+        child: Container(
+          width: width,
+          height: height,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: enabled
+                ? ClassIdentity.gradientOf(
+                    ClassIdentity.colorOf(selection.hero),
+                  )
+                : null,
+            color: enabled ? null : const Color(0xFF2A2B33),
+            borderRadius: BorderRadius.circular(12),
+            border: enabled
+                ? null
+                : Border.all(color: Colors.white.withValues(alpha: 0.19)),
+          ),
+          child: Text(
+            l10n.draftDeckProceed,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+              color: enabled
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.44),
+            ),
           ),
         ),
       ),

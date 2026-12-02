@@ -233,7 +233,7 @@
     }
   },
   "heroSelectPassivesLabel": "Passifs — cochez-en un",
-  "heroSelectLotCount": "{count, plural, =1{1 carte} other{{count} cartes}}",
+  "heroSelectLotCount": "{count, plural, one{{count} carte} other{{count} cartes}}",
   "heroSelectTitle": "Choisissez votre héros",
   "heroSelectDeckTitle": "Votre deck de départ",
   "heroSelectSlotNeutral": "neutre",
