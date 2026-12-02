@@ -580,6 +580,22 @@
       "word": { "type": "String" }
     }
   },
+  "heroSelectPassivesLabel": "Passives — pick one",
+  "heroSelectLotCount": "{count, plural, =1{1 card} other{{count} cards}}",
+  "@heroSelectLotCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "heroSelectSignatureHeader": "Signature",
+  "heroSelectCostHeader": "Cost",
+  "heroSelectCooldownHeader": "Cooldown",
+  "heroSelectEffectHeader": "Effect",
+  "heroStatMaxHp": "Max HP",
+  "heroStatMana": "Mana",
+  "heroStatMastery": "Mastery",
+  "heroStatCrit": "Critical",
+  "heroStatLuck": "Luck",
   "mergeLabel": "MERGE ({count})",
   "@mergeLabel": {
     "placeholders": {

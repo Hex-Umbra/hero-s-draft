@@ -1,0 +1,119 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import '../../../game/systems/hero_selection_layout.dart';
+import '../../../models/data/hero_data.dart';
+
+/// Une image d'asset résolue en `ui.Image`, pour qui doit connaître ses
+/// dimensions avant de la placer : rien tant qu'elle n'est pas là.
+class SpriteImage extends StatefulWidget {
+  final String asset;
+  final Widget Function(BuildContext context, ui.Image image) builder;
+
+  const SpriteImage({super.key, required this.asset, required this.builder});
+
+  @override
+  State<SpriteImage> createState() => _SpriteImageState();
+}
+
+class _SpriteImageState extends State<SpriteImage> {
+  ImageStream? _stream;
+  ImageInfo? _info;
+  late final ImageStreamListener _listener = ImageStreamListener(_onImage);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(SpriteImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.asset != widget.asset) _resolve();
+  }
+
+  /// Écoute le flux de [SpriteImage.asset] ; un autre asset efface l'image
+  /// d'avant, qui n'est plus celle qu'on attend.
+  void _resolve() {
+    final stream = AssetImage(
+      widget.asset,
+    ).resolve(createLocalImageConfiguration(context));
+    if (stream.key == _stream?.key) return;
+    _stream?.removeListener(_listener);
+    _info?.dispose();
+    _info = null;
+    _stream = stream..addListener(_listener);
+  }
+
+  void _onImage(ImageInfo info, bool synchronousCall) {
+    setState(() {
+      _info?.dispose();
+      _info = info;
+    });
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    _info?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final info = _info;
+    return info == null
+        ? const SizedBox.shrink()
+        : widget.builder(context, info.image);
+  }
+}
+
+/// Le portrait du héros dans la scène (spec P-05 vague 4 bis, §4.2, B158) :
+/// son sprite de combat, ses pieds sur le centre de l'ombre de la fiche, à
+/// l'échelle de B105 — net à un entier de pixels physiques, lissé sinon. La
+/// scène le pose en ses propres coordonnées (D6) : [k] est son facteur, [dpr]
+/// le rapport de pixels de l'écran.
+class ScenePortrait extends StatelessWidget {
+  final HeroData hero;
+  final double k;
+  final double dpr;
+
+  const ScenePortrait({
+    super.key,
+    required this.hero,
+    required this.k,
+    required this.dpr,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SpriteImage(
+      asset: hero.combatSprite,
+      builder: (context, image) {
+        final scale = widePortraitScale(k, dpr);
+        return Stack(
+          children: [
+            Positioned.fromRect(
+              rect: portraitRect(
+                spriteWidth: image.width,
+                spriteHeight: image.height,
+                scale: scale,
+                k: k,
+                dpr: dpr,
+              ),
+              child: RawImage(
+                image: image,
+                fit: BoxFit.fill,
+                filterQuality: scale.crisp
+                    ? FilterQuality.none
+                    : FilterQuality.medium,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

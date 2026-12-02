@@ -237,6 +237,17 @@
       "word": { "type": "String" }
     }
   },
+  "heroSelectPassivesLabel": "Passifs — cochez-en un",
+  "heroSelectLotCount": "{count, plural, =1{1 carte} other{{count} cartes}}",
+  "heroSelectSignatureHeader": "Signature",
+  "heroSelectCostHeader": "Coût",
+  "heroSelectCooldownHeader": "Recharge",
+  "heroSelectEffectHeader": "Effet",
+  "heroStatMaxHp": "PV max",
+  "heroStatMana": "Mana",
+  "heroStatMastery": "Maîtrise",
+  "heroStatCrit": "Critique",
+  "heroStatLuck": "Chance",
   "mergeLabel": "FUSIONNER ({count})",
   "mergePossible": "Fusion possible",
   "mergeMoreRequired": "{count} de plus requis",

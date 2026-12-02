@@ -858,6 +858,47 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get heroSelectPassivesLabel => 'Passifs — cochez-en un';
+
+  @override
+  String heroSelectLotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cartes',
+      one: '1 carte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heroSelectSignatureHeader => 'Signature';
+
+  @override
+  String get heroSelectCostHeader => 'Coût';
+
+  @override
+  String get heroSelectCooldownHeader => 'Recharge';
+
+  @override
+  String get heroSelectEffectHeader => 'Effet';
+
+  @override
+  String get heroStatMaxHp => 'PV max';
+
+  @override
+  String get heroStatMana => 'Mana';
+
+  @override
+  String get heroStatMastery => 'Maîtrise';
+
+  @override
+  String get heroStatCrit => 'Critique';
+
+  @override
+  String get heroStatLuck => 'Chance';
+
+  @override
   String mergeLabel(int count) {
     return 'FUSIONNER ($count)';
   }

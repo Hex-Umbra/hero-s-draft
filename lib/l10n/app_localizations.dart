@@ -1454,6 +1454,72 @@ abstract class AppLocalizations {
   /// **'{word, select, one{Pick one.} two{Pick two.} three{Pick three.} four{Pick four.} five{Pick five.} other{Pick your cards.}}'**
   String heroSelectPickHint(String word);
 
+  /// No description provided for @heroSelectPassivesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passives — pick one'**
+  String get heroSelectPassivesLabel;
+
+  /// No description provided for @heroSelectLotCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String heroSelectLotCount(int count);
+
+  /// No description provided for @heroSelectSignatureHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
+  String get heroSelectSignatureHeader;
+
+  /// No description provided for @heroSelectCostHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get heroSelectCostHeader;
+
+  /// No description provided for @heroSelectCooldownHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooldown'**
+  String get heroSelectCooldownHeader;
+
+  /// No description provided for @heroSelectEffectHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Effect'**
+  String get heroSelectEffectHeader;
+
+  /// No description provided for @heroStatMaxHp.
+  ///
+  /// In en, this message translates to:
+  /// **'Max HP'**
+  String get heroStatMaxHp;
+
+  /// No description provided for @heroStatMana.
+  ///
+  /// In en, this message translates to:
+  /// **'Mana'**
+  String get heroStatMana;
+
+  /// No description provided for @heroStatMastery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery'**
+  String get heroStatMastery;
+
+  /// No description provided for @heroStatCrit.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get heroStatCrit;
+
+  /// No description provided for @heroStatLuck.
+  ///
+  /// In en, this message translates to:
+  /// **'Luck'**
+  String get heroStatLuck;
+
   /// No description provided for @mergeLabel.
   ///
   /// In en, this message translates to:

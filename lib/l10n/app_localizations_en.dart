@@ -851,6 +851,47 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get heroSelectPassivesLabel => 'Passives — pick one';
+
+  @override
+  String heroSelectLotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get heroSelectSignatureHeader => 'Signature';
+
+  @override
+  String get heroSelectCostHeader => 'Cost';
+
+  @override
+  String get heroSelectCooldownHeader => 'Cooldown';
+
+  @override
+  String get heroSelectEffectHeader => 'Effect';
+
+  @override
+  String get heroStatMaxHp => 'Max HP';
+
+  @override
+  String get heroStatMana => 'Mana';
+
+  @override
+  String get heroStatMastery => 'Mastery';
+
+  @override
+  String get heroStatCrit => 'Critical';
+
+  @override
+  String get heroStatLuck => 'Luck';
+
+  @override
   String mergeLabel(int count) {
     return 'MERGE ($count)';
   }
