@@ -27,7 +27,7 @@
   - (b) réduire uniformément la carte, de la valeur que vous choisirez ;
   - (c) faire rétrécir le titre seul dans `UiCard`, un widget que le tutoriel partage (B153).
 
-  Elles se tranchent au test, puis dans une session de correction.
+  Elles se tranchent au test, puis dans une session de correction. **Tranché au test du 02/12** : validé tel quel, option (a).
 
 **Les arbitrages que vous verrez** :
 - les dix réponses B154 à B163 ;
@@ -99,7 +99,7 @@ Les 26 constats mineurs reportés par les revues de tâche ont été triés par 
 
 ## 3. Les tests manuels
 
-Le [fichier voisin](2026-12-02-bestiaire-vague-4bis-tests-manuels.md) : 24 tests, T1 à T24, du plus risqué au moins risqué ; ils reprennent M1 à M22 et ajoutent le défaut connu (T3), la page étroite sur une fenêtre large et basse (T7) et l'interface en anglais (T22). Résultats : à remplir par le propriétaire.
+Le [fichier voisin](2026-12-02-bestiaire-vague-4bis-tests-manuels.md) : 24 tests, T1 à T24, du plus risqué au moins risqué ; ils reprennent M1 à M22 et ajoutent le défaut connu (T3), la page étroite sur une fenêtre large et basse (T7) et l'interface en anglais (T22). Résultats : **24 ✅ · 0 ❌ · 0 non testé**, le 02/12, validés par le propriétaire ; le défaut connu de T3 accepté tel quel (option a : le titre coupé, l'infobulle le donne entier).
 
 ## 4. Trouvé périmé, et pour la file
 
