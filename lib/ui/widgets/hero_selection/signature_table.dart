@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../game/controllers/hero_selection_controller.dart';
 import '../../../game/systems/hero_selection.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../models/data/effect_icon_table.dart';
 import '../../../models/data/hero_skills_link.dart';
 import '../../../models/data/signature_data.dart';
 import '../class_identity.dart';
@@ -47,50 +48,6 @@ class SignatureTable extends ConsumerWidget {
           child: child,
         );
 
-    /// L'icône de la sorte du premier effet, à sa couleur, puis le nom sur une
-    /// ligne (B163).
-    Widget nameCell(SignatureData signature) {
-      final visuals = effectVisualsOf(
-        registry.effectIcons,
-        signatureKind(signature) ?? '',
-      );
-      return cell(
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(visuals.icon, size: 19, color: visuals.color),
-            const SizedBox(width: 6),
-            Text(
-              signature.getName(locale),
-              softWrap: false,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    /// Une icône et sa valeur, centrées dans leur colonne.
-    Widget iconValue(IconData icon, Color tint, String value, Color ink) =>
-        cell(
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 17, color: tint),
-              const SizedBox(width: 4),
-              Text(
-                value,
-                softWrap: false,
-                style: TextStyle(fontSize: 13.5, color: ink),
-              ),
-            ],
-          ),
-        );
-
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: ColoredBox(
@@ -130,18 +87,15 @@ class SignatureTable extends ConsumerWidget {
                   ),
                 ),
                 children: [
-                  nameCell(signature),
-                  iconValue(
-                    Icons.diamond_rounded,
-                    _costCyan,
-                    '${signature.cost}',
-                    Colors.white,
+                  cell(
+                    _SignatureName(
+                      signature: signature,
+                      icons: registry.effectIcons,
+                    ),
                   ),
-                  iconValue(
-                    Icons.schedule_rounded,
-                    _cooldownGold,
-                    l10n.signatureTurnsLeft(signature.cooldown),
-                    _cooldownGold,
+                  cell(Center(child: _SignatureCost(signature: signature))),
+                  cell(
+                    Center(child: _SignatureCooldown(signature: signature)),
                   ),
                   cell(
                     Text(
@@ -157,6 +111,159 @@ class SignatureTable extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Les signatures de la classe en disposition étroite (§5, B154), le tableau
+/// ne tenant pas : un bloc par signature, empilés, dans l'ordre de `skills` —
+/// l'icône et le nom ; le coût et la recharge ; l'effet.
+class SignatureBlocks extends ConsumerWidget {
+  const SignatureBlocks({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selection = ref.watch(heroSelectionProvider);
+    final locale = Localizations.localeOf(context).languageCode;
+    final registry = selection.registry;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, signature)
+            in selection.hero.getSignatures(registry).indexed) ...[
+          if (i > 0) const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _SignatureName(
+                  signature: signature,
+                  icons: registry.effectIcons,
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    _SignatureCost(signature: signature),
+                    const SizedBox(width: 16),
+                    _SignatureCooldown(signature: signature),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  signature.getDescription(locale),
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// L'icône de la sorte du premier effet, à sa couleur, puis le nom sur une
+/// ligne (B163).
+class _SignatureName extends StatelessWidget {
+  const _SignatureName({required this.signature, required this.icons});
+
+  final SignatureData signature;
+  final EffectIconTable icons;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+    final visuals = effectVisualsOf(icons, signatureKind(signature) ?? '');
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(visuals.icon, size: 19, color: visuals.color),
+        const SizedBox(width: 6),
+        // `Flexible` : un nom plus long qu'un bloc étroit s'y coupe au lieu
+        // de déborder ; dans le tableau, la colonne prend sa largeur entière.
+        Flexible(
+          child: Text(
+            signature.getName(locale),
+            softWrap: false,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Le coût d'une signature : le diamant cyan et le nombre.
+class _SignatureCost extends StatelessWidget {
+  const _SignatureCost({required this.signature});
+
+  final SignatureData signature;
+
+  @override
+  Widget build(BuildContext context) => _IconValue(
+        icon: Icons.diamond_rounded,
+        tint: _costCyan,
+        value: '${signature.cost}',
+        ink: Colors.white,
+      );
+}
+
+/// La recharge d'une signature : l'horloge et les tours, en or.
+class _SignatureCooldown extends StatelessWidget {
+  const _SignatureCooldown({required this.signature});
+
+  final SignatureData signature;
+
+  @override
+  Widget build(BuildContext context) => _IconValue(
+        icon: Icons.schedule_rounded,
+        tint: _cooldownGold,
+        value: AppLocalizations.of(context)!.signatureTurnsLeft(
+          signature.cooldown,
+        ),
+        ink: _cooldownGold,
+      );
+}
+
+/// Une icône et sa valeur, sur une ligne.
+class _IconValue extends StatelessWidget {
+  const _IconValue({
+    required this.icon,
+    required this.tint,
+    required this.value,
+    required this.ink,
+  });
+
+  final IconData icon;
+  final Color tint;
+  final String value;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 17, color: tint),
+        const SizedBox(width: 4),
+        Text(
+          value,
+          softWrap: false,
+          style: TextStyle(fontSize: 13.5, color: ink),
+        ),
+      ],
     );
   }
 }

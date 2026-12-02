@@ -132,6 +132,27 @@ class MasteryLineView extends StatelessWidget {
   }
 }
 
+/// Le fond d'un passif, en carte comme en rangée : coché, bordé, teint et
+/// auréolé à la couleur de la classe (§8, B150).
+BoxDecoration _passiveDecoration(Color color, {required bool checked}) =>
+    BoxDecoration(
+      color: checked ? null : _cardDepth.withValues(alpha: 0.8),
+      gradient: checked
+          ? LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color.lerp(_cardDepth, color, 0.3)!, _cardDepth],
+            )
+          : null,
+      borderRadius: BorderRadius.circular(14),
+      border: checked
+          ? Border.all(color: color, width: 2)
+          : Border.all(color: Colors.white.withValues(alpha: 0.19), width: 1.5),
+      boxShadow: checked
+          ? [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 18)]
+          : null,
+    );
+
 /// Une carte de passif (§8, B150) : cochée, elle est levée, bordée et teinte
 /// à la couleur de la classe. Taper la carte la coche.
 ///
@@ -155,26 +176,7 @@ class PassiveCard extends ConsumerWidget {
 
     final card = Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-      decoration: BoxDecoration(
-        color: checked ? null : _cardDepth.withValues(alpha: 0.8),
-        gradient: checked
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color.lerp(_cardDepth, color, 0.3)!, _cardDepth],
-              )
-            : null,
-        borderRadius: BorderRadius.circular(14),
-        border: checked
-            ? Border.all(color: color, width: 2)
-            : Border.all(
-                color: Colors.white.withValues(alpha: 0.19),
-                width: 1.5,
-              ),
-        boxShadow: checked
-            ? [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 18)]
-            : null,
-      ),
+      decoration: _passiveDecoration(color, checked: checked),
       child: Column(
         children: [
           TriggerPill(trigger: passive.trigger),
@@ -244,6 +246,107 @@ class PassiveCard extends ConsumerWidget {
       child: checked
           ? Transform.translate(offset: const Offset(0, -10), child: card)
           : card,
+    );
+  }
+}
+
+/// Un passif en disposition étroite (§5, B154) : une carte par rangée, pleine
+/// largeur, cochée comme [PassiveCard] mais sans se lever — elle mordrait sur
+/// la rangée d'au-dessus. À gauche la pastille et l'icône, au milieu le nom,
+/// la description et la ligne de Maîtrise, à droite le bouton radio et le
+/// nombre de cartes du lot. Taper la rangée la coche.
+class PassiveRow extends ConsumerWidget {
+  final PassiveData passive;
+
+  const PassiveRow({super.key, required this.passive});
+
+  /// La largeur de la colonne de gauche : la pastille y passe à la ligne.
+  static const double _leadWidth = 92;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selection = ref.watch(heroSelectionProvider);
+    final hero = selection.hero;
+    final color = ClassIdentity.colorOf(hero);
+    final checked = passive.id == selection.passive?.id;
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    final line = passiveMasteryLine(passive, hero.mastery, l10n);
+
+    return GestureDetector(
+      onTap: () =>
+          ref.read(heroSelectionProvider.notifier).choosePassive(passive),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: _passiveDecoration(color, checked: checked),
+        child: Row(
+          children: [
+            SizedBox(
+              width: _leadWidth,
+              child: Column(
+                children: [
+                  TriggerPill(trigger: passive.trigger),
+                  const SizedBox(height: 8),
+                  Icon(
+                    effectIcons[passive.icon] ?? Icons.help_outline,
+                    size: 36,
+                    color:
+                        checked ? color : Colors.white.withValues(alpha: 0.69),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    passive.getName(locale),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    passive.getDescription(locale),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: Colors.white.withValues(alpha: 0.85),
+                    ),
+                  ),
+                  if (line != null) ...[
+                    const SizedBox(height: 6),
+                    MasteryLineView(line: line),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              children: [
+                Icon(
+                  checked
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  size: 22,
+                  color: color,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.heroSelectLotCount(selection.lotCount(passive)),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: Colors.white.withValues(alpha: 0.63),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

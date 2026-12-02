@@ -117,3 +117,44 @@ class ScenePortrait extends StatelessWidget {
     );
   }
 }
+
+/// Le portrait du héros en disposition étroite (§5, B154), sans `k` : son
+/// sprite de combat dans une [zone] de large, aligné en bas au centre, à
+/// l'échelle de `narrowPortraitScale` — net à un entier de pixels physiques
+/// s'il tient dans la zone, lissé sinon.
+class NarrowPortrait extends StatelessWidget {
+  final HeroData hero;
+  final double zone;
+
+  const NarrowPortrait({super.key, required this.hero, required this.zone});
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return SizedBox(
+      width: zone,
+      child: SpriteImage(
+        asset: hero.combatSprite,
+        builder: (context, image) {
+          final scale = narrowPortraitScale(
+            zone: zone,
+            spriteWidth: image.width,
+            dpr: dpr,
+          );
+          return Align(
+            alignment: Alignment.bottomCenter,
+            child: RawImage(
+              image: image,
+              width: image.width * scale.physical / dpr,
+              height: image.height * scale.physical / dpr,
+              fit: BoxFit.fill,
+              filterQuality: scale.crisp
+                  ? FilterQuality.none
+                  : FilterQuality.medium,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

@@ -6,6 +6,7 @@ import '../../game/controllers/hero_selection_controller.dart';
 import '../../game/systems/hero_selection_layout.dart';
 import '../../services/audio/audio_providers.dart';
 import '../../services/audio/music_scene.dart';
+import '../widgets/hero_selection/hero_selection_narrow.dart';
 import '../widgets/hero_selection/hero_selection_scene.dart';
 import '../widgets/page_header.dart';
 import '../widgets/screen_scaffold.dart';
@@ -44,7 +45,12 @@ class HeroSelectionScreen extends ConsumerWidget {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final body = constraints.biggest;
-          return HeroSelectionScene(body: body, k: heroSceneScale(body));
+          final k = heroSceneScale(body);
+          // Trois colonnes tant que `k ≥ 0,6` ; en dessous, une seule qui
+          // défile (B154).
+          return showsThreeColumns(k)
+              ? HeroSelectionScene(body: body, k: k)
+              : const HeroSelectionNarrow();
         },
       ),
     );

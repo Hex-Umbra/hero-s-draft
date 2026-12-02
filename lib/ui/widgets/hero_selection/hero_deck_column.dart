@@ -86,7 +86,7 @@ class HeroDeckColumn extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 20),
-          const DeckSlotsRow(slotWidth: 100, spacing: 12),
+          const DeckSlotsRow(slotWidth: deckSlotWidth, spacing: 12),
           const SizedBox(height: 20),
           Container(height: 1, color: Colors.white.withValues(alpha: 0.12)),
           const SizedBox(height: 14),
@@ -156,8 +156,15 @@ class DeckCounter extends StatelessWidget {
   }
 }
 
+/// La largeur d'un emplacement dans la scène (§10).
+const double deckSlotWidth = 100;
+
 /// Les cinq emplacements, dans l'ordre de `slots` (A13) : de [slotWidth] de
-/// large, ou d'un cinquième de la rangée chacun quand il est nul (§5).
+/// large, ou d'un cinquième de la rangée chacun quand il est nul (§5). Un
+/// cinquième d'une page étroite est sous les ≈ 84 px où une face de carte
+/// tient sans déborder : l'emplacement s'y pose alors à sa largeur de scène,
+/// [deckSlotWidth], puis se met à l'échelle de son cinquième, comme la scène
+/// entière le fait au facteur `k`.
 class DeckSlotsRow extends ConsumerWidget {
   const DeckSlotsRow({super.key, this.slotWidth, required this.spacing});
 
@@ -173,7 +180,14 @@ class DeckSlotsRow extends ConsumerWidget {
         for (var i = 0; i < slots.length; i++) ...[
           if (i > 0) SizedBox(width: spacing),
           if (slotWidth == null)
-            Expanded(child: DeckSlotView(slot: slots[i]))
+            Expanded(
+              child: FittedBox(
+                child: SizedBox(
+                  width: deckSlotWidth,
+                  child: DeckSlotView(slot: slots[i]),
+                ),
+              ),
+            )
           else
             SizedBox(width: slotWidth, child: DeckSlotView(slot: slots[i])),
         ],
