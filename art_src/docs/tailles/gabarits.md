@@ -33,13 +33,19 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Slime de givre (`slimes/tier_1/`), livré le 30/11/2026 sur les index | H1 | L1 | 113 × 119 | — |
 | Slime de braise (`slimes/tier_1/`), livré le 01/12/2026 sur les index | H1 | L1 | 108 × 120 | — |
 | Slime d'orage (`slimes/tier_1/`), livré le 01/12/2026 sur les index | H1 | L1 | 120 × 105 | — |
-| Araignée venimeuse (`araignee/tier_1/`), livrée le 01/12/2026 sur les index | H2 | L3 | 148 × 180 | — |
+| Araignée venimeuse (`araignee/tier_1/`), reprise et livrée le 02/12/2026 sur les index | H3 | L3 | 182 × 179 | — |
 | Corbeau charognard (`corbeau/tier_1/`), livré le 01/12/2026 sur les index | H3 | L3 | 180 × 188 | — |
 | Gobelin (`gobelin/tier_1/`), remis le 30/11/2026 | H3 | L1 | 180 × 130 | — |
-| Squelette (`squelette/tier_2/`) | H6 | L2 | 270 × 158 | `humanoide_moyen` |
+| Squelette (`squelette/tier_2/`), livré le 02/12/2026 sur les index | H7 | L3 | 300 × 175 | — |
 | Orc (`orc/tier_3/`) | H7 | L6 | 290 × 272 | `humanoide_massif` |
 | Rat (`rat/tier_1/`), livré le 30/11/2026 sur les index | H1 | L1 | 120 × 89, dans une boîte `H1 × L2` | — |
 | Kobold (`kobold/tier_1/`), remis le 30/11/2026 | H6 | L4 | 270 × 219 | — |
+| Rat alpha (`rat/tier_2/`), livré le 01/12/2026 sur les index | H3 | L2 | 180 × 154, dans une boîte `H3 × L4` | — |
+| Zombie enragé (`zombie/tier_2/`), livré le 01/12/2026 sur les index | H6 | L3 | 270 × 180 | `humanoide_moyen` |
+| Loup des ombres (`loup/tier_2/`), livré le 01/12/2026 sur les index | H5 | L1 | 240 × 95, dans une boîte `H5 × L5` | — |
+| Golem d'argile (`golem/tier_2/`), livré le 01/12/2026 sur les index | H6 | L3 | 270 × 192, dans une boîte `H6 × L6` | — |
+| Voleur des cryptes (`voleur/tier_2/`), livré le 02/12/2026 sur les index | H6 | L4 | 270 × 209, dans une boîte `H6 × L6` | — |
+| Harpie (`harpie/tier_2/`), livrée le 02/12/2026 sur les index | H4 | L3 | 210 × 176, dans une boîte `H4 × L5` | — |
 | Paladin (`heros/paladin/`) | H8 | L5 | 330 × 230 | `heros` |
 | Mage (`heros/mage/`) | H8 | L5 | 330 × 221 | `heros` |
 | Berserker (`heros/berserker/`) | H8 | L5 | 330 × 225 | `heros` |
