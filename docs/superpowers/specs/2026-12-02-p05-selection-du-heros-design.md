@@ -228,31 +228,37 @@ un état jouable que la suivante prolongerait mieux qu'un plan ordonné (§16, l
 tranche sur maquettes (orchestration §6) ; la spec se termine et se vérifie autour d'elles.
 
 - **P1 — L'écran sur fenêtre étroite, petite, et au doigt** (point 2 ; le seuil des trois colonnes y entre, arbitrage O2).
-  *Le seuil.* Les cartes du deck sont des `UiCard` posées dans la scène : elles rétrécissent avec elle. La fenêtre par
-  défaut du jeu, `Size(1280, 720)` (`windows/runner/main.cpp:29`), est une taille extérieure : zone cliente ≈ 1264 × 681,
-  corps ≈ 1264 × 625, `k ≈ 0,61` ; à ce `k`, le titre d'une carte passe de 9 à ≈ 5,5 px, son libellé de type de 6 à
-  ≈ 3,7 px, sa description de 7 à ≈ 4,3 px (`ui_card.dart:217`, `:249`, `:286` ; `card_compact_description.dart:37`) : la
-  face ne se lit plus, l'infobulle seule reste lisible (elle s'ouvre hors de la scène). Options du seuil : (i) `k ≥ 0,6`,
-  qui garde la fenêtre par défaut et un 1366 × 768 maximisé (`k ≈ 0,63`) en trois colonnes, faces de carte petites — mais un
-  1080p maximisé à 150 % (`k ≈ 0,57`) passe en disposition étroite ; (ii) un seuil plus haut, `k ≥ 0,75`, où les faces gardent
-  au moins 6,7 px de titre, la fenêtre par défaut passant en disposition étroite ; (iii) le seuil (i) et un agrandissement
-  propre des cartes du deck dans la scène, au prix des mesures de la colonne (§4.2). *La disposition étroite.* (a) les trois
+  *Le seuil.* Les cartes du deck sont des `UiCard` posées dans la scène : elles rétrécissent avec elle. La fenêtre Windows
+  **s'ouvre maximisée** (`win32_window.cpp:153`, `SW_SHOWMAXIMIZED` ; B86) : sur un 1080p à 100 %, corps ≈ 1920 × 953,
+  `k ≈ 0,93`, titre d'une carte ≈ 8,4 px ; à 125 %, corps ≈ 1536 × 737, `k ≈ 0,72`, titre ≈ 6,5 px ; à 150 %, `k ≈ 0,57`. La
+  fenêtre de `Size(1280, 720)` (`windows/runner/main.cpp:29`) n'apparaît que si le joueur la restaure : c'est une taille
+  extérieure, zone cliente ≈ 1264 × 681, corps ≈ 1264 × 625, `k ≈ 0,61` ; à ce `k`, le titre d'une carte passe de 9 à
+  ≈ 5,5 px, le libellé de type (`ui_card.dart:286`) et le badge (`:249`) de 6 à ≈ 3,7 px, la description de 7 à ≈ 4,3 px
+  (`:217` ; `card_compact_description.dart:37`) : la face ne se lit plus, l'infobulle seule reste lisible (elle s'ouvre hors de
+  la scène). Options du seuil, et ce qu'elles donnent : (i) `k ≥ 0,6` — au lancement, le 1080p maximisé à 100 % et à 125 %
+  en trois colonnes, à 150 % en disposition étroite ; restaurée, la fenêtre reste en trois colonnes, faces petites ; (ii)
+  `k ≥ 0,75`, où les faces gardent au moins 6,7 px de titre — au lancement, le 1080p maximisé à 100 % en trois colonnes,
+  à 125 % et à 150 % en disposition étroite ; restaurée, la fenêtre passe en disposition étroite ; (iii) le seuil (i) et un
+  agrandissement propre des cartes du deck dans la scène, au prix des mesures de la colonne (§4.2). Le 1080p maximisé à
+  150 % passe en disposition étroite avec chacune. *La disposition étroite.* (a) les trois
   colonnes s'empilent en une seule page qui défile — la liste en bandeau horizontal, la fiche, le deck —, le bouton d'entrée
   et son compteur fixés en bas ; (b) une colonne à la fois, en trois étapes « Héros · Passif · Deck » avec un bouton
   « Suivant » ; (c) deux colonnes, fiche et deck, la liste en bandeau, puis l'empilement. *Le doigt*, partout : taper coche,
   prend, rend ; l'appui long ouvre l'infobulle d'une carte (le geste par défaut de `Tooltip` au toucher, celui d'aujourd'hui).
-  **Recommandation : seuil (i) et disposition (a)** : la fenêtre que le joueur voit au premier lancement garde l'écran de la
-  maquette, l'infobulle porte la lecture d'une carte, et une seule disposition de repli ne cache rien. Appliquée en A2, §4.1
-  et §5.
+  **Recommandation : seuil (i) et disposition (a)** : sur un 1080p à 100 % et à 125 %, les réglages les plus courants,
+  l'écran s'ouvre maximisé dans la disposition de la maquette, ses faces de carte lisibles (≈ 8,4 et ≈ 6,5 px de titre) ; la
+  fenêtre restaurée la garde aussi, ses faces petites, et l'infobulle y porte la lecture d'une carte ; une seule
+  disposition de repli ne cache rien. Appliquée en A2, §4.1 et §5.
 - **P2 — Le deck quand on change de classe** (point 4). Options : (a) la règle de B152 — la nouvelle classe a son premier
   passif coché, les cartes de l'ancien lot partent, les neutres prises restent ; (b) tout le deck part ; (c) chaque classe
   garde en mémoire son passif et ses cartes. **Recommandation : (a)**, celle de la fiche : une seule règle pour deux gestes,
   et les neutres sont les mêmes pour toutes les classes. Appliquée en §6.3.
 - **P3 — Les icônes des passifs et des pastilles « quand »** (point 5 ; A10, A11). Options : (a) la table de §7.1 et celle
   de §8.1 — les trois icônes de passif et les trois de pastille de la maquette, et une proposition pour chacune des autres,
-  toutes dans le jeu `Icons.*_rounded` que le dépôt emploie déjà ; (b) les mêmes, avec la seconde proposition que §7.1 et
-  §8.1 donnent à chaque ligne proposée ; (c) pour les pastilles, une icône distincte par déclencheur de carte jouée, au lieu
-  de la carte commune. **Recommandation : (a)**. À montrer au propriétaire avant le test.
+  toutes dans le jeu `Icons.*_rounded` que le dépôt emploie déjà ; (b) les mêmes, avec la seconde proposition que §7.1 donne
+  à chaque passif proposé et que §8.1 donne aux pastilles hors « carte jouée » (`onEnemyKilled`, `startOfCombat`,
+  `startOfRun`) ; (c) pour les pastilles « carte jouée », une icône distincte par déclencheur (les secondes propositions de
+  §8.1 pour ces cinq), au lieu de la carte commune. (b) et (c) se combinent. **Recommandation : (a)**. À montrer au propriétaire avant le test.
 - **P4 — Les onze libellés des pastilles « quand »** (point 6). La maquette en donne trois (« Début du tour », « Fin du
   tour », « Quand votre Armure encaisse ») mais les range parmi ce qui reste à décider (`retenue.html:147`) ; quatre
   déclencheurs portés par un passif n'en ont pas : `onAttackPlayed`, `onSkillPlayed`, `onEnemyKilled`,
@@ -266,7 +272,8 @@ tranche sur maquettes (orchestration §6) ; la spec se termine et se vérifie au
   inégaux ; (d) **la règle de B105 telle qu'elle est** : le sprite suit la scène, un pixel d'art par pixel de scène, soit
   `t = k × dpr` pixels physiques par pixel d'art ; net quand `t` est à 10 % près d'un entier `n ≥ 1`, comme `BoardUnit.of`
   (`board_unit.dart:43-65`), lissé sinon — ×1 net en 1080p (238 × 346 pour le Paladin), ×1,33 lissé en 1440p, ×2 net en 4K,
-  ×0,61 lissé dans la fenêtre par défaut. **Recommandation : (d)** : la seule qui garde les proportions de l'écran sur toute
+  ×1 net dans la fenêtre maximisée d'un 1080p à 100 % (`t ≈ 0,93`) et, à la limite, à 125 % (`t ≈ 0,90`), ×0,61 lissé dans
+  la fenêtre restaurée. En disposition étroite, le portrait a sa propre règle (§5). **Recommandation : (d)** : la seule qui garde les proportions de l'écran sur toute
   fenêtre, comme le reste de la scène, et la règle du héros au combat. Appliquée en §4.2.
 - **P6 — La musique de l'écran.** Aujourd'hui, le choix de la classe joue la musique du menu
   (`class_selection_screen.dart:67`), la constitution du deck celle de la carte (`starter_deck_draft_screen.dart:116`).
@@ -348,7 +355,7 @@ Et ce que la re-mesure ajoute :
 | `MightTargets.sentence` | Lu par la seule sélection de classe ; la fiche le lira (A22) | `class_selection_screen.dart:640` |
 | La table `effectIcons` | Un test exige que chaque nom serve, un autre que chaque nom livré y soit : les icônes de passif y entrent toutes deux | `referential_integrity_test.dart:140-160`, `:163-186` |
 | La fixture de passif de l'éditeur | `fixturePassive` construit un passif sans `icon` : une fois `icon` exigé, les tests qui l'appellent lèvent | `test/unit/content_editor/fixtures.dart:57-72` ; `entity_validator_test.dart:249`, `:250`, `:565`, `:573`, `:795` |
-| `CardDraftLayout.onBack` | Un seul appelant, l'écran du deck retiré ; le boss ne le passe pas | `card_draft_layout.dart:14-17`, `:29`, `:73`, `:77-91` ; `starter_deck_draft_screen.dart:136` ; `boss_card_draft_screen.dart:60-72` |
+| `CardDraftLayout.onBack` | Un seul appelant, l'écran du deck retiré ; le boss ne le passe pas | `card_draft_layout.dart:14-17`, `:29`, `:73`, `:77-92` ; `starter_deck_draft_screen.dart:136` ; `boss_card_draft_screen.dart:60-72` |
 | L'éditeur | Listes exactes des clés du gabarit d'un passif et de ses `vocabularyKeys` | `entity_descriptor_test.dart:350-361`, `:490-491` |
 | Les fichiers générés de `lib/l10n/` | Déjà modifiés dans l'arbre de travail au 02/12, hors du lot | `git status` |
 | Numéro d'ADR | Le dernier est ADR-127 : le suivant est **ADR-128** | `.obsidian_vault/_adr/` |
@@ -383,22 +390,28 @@ Et ce que la re-mesure ajoute :
 
 L'écran est `ScreenScaffold` + `PageHeader` (A18) ; son corps pose la scène de 1920 × 1024 dans un `FittedBox` de mode
 `contain`, centré, au facteur `k = min(L / 1920, H / 1024)` (A1). Les trois colonnes valent tant que `k ≥ 0,6`
-**(provisoire, P1)** (A2) ; en dessous, §5. Une fenêtre de jeu Windows est donnée par sa taille extérieure
-(`windows/runner/main.cpp:29`) : sa zone cliente perd le cadre et la barre de titre, son corps encore l'en-tête.
+**(provisoire, P1)** (A2) ; en dessous, §5. La fenêtre Windows **s'ouvre maximisée** (`win32_window.cpp:153`,
+`SW_SHOWMAXIMIZED` ; B86) : sa zone cliente perd la barre de titre et la barre des tâches, son corps encore l'en-tête. La
+fenêtre de `Size(1280, 720)` (`windows/runner/main.cpp:29`), une taille extérieure, n'apparaît que si le joueur la restaure.
+Aucun plein écran n'existe dans `lib/` : seul le navigateur en offre un (F11).
 
-| Fenêtre | Corps (logique) | `k` | Disposition | Titre d'une carte du deck (9 px à `k = 1`) |
-|:---|:---|:---:|:---|:---:|
-| 1920 × 1080, plein écran | 1920 × 1024 | 1 | Trois colonnes, mesures de §4.2 | 9 |
-| La fenêtre par défaut, 1280 × 720 extérieure, à 100 % | ≈ 1264 × 625 | ≈ 0,61 | Trois colonnes | ≈ 5,5 |
-| 1366 × 768 maximisé, à 100 % | ≈ 1366 × 641 | ≈ 0,63 | Trois colonnes | ≈ 5,6 |
-| 1920 × 1080 maximisé, à 150 % | ≈ 1280 × 585 | ≈ 0,57 | **Étroite (§5)** | — |
-| 2560 × 1440, plein écran | 2560 × 1384 | 1,333 | Trois colonnes | 12 |
-| 3840 × 2160, plein écran à 100 % | 3840 × 2104 | 2 | Trois colonnes | 18 |
-| 1440 × 900 logique (2880 × 1800 à 200 %) | ≈ 1440 × 844 | 0,75 | Trois colonnes, bandes en haut et en bas | 6,75 |
-| 2560 × 1080 (21:9) | 2560 × 1024 | 1 | Trois colonnes, bandes à gauche et à droite | 9 |
-| Tout téléphone | — | < 0,6 | Étroite (§5) | — |
+| Fenêtre | Corps (logique) | `k` | Disposition | Titre d'une carte du deck (9 px à `k = 1`) | Le héros (P5) |
+|:---|:---|:---:|:---|:---:|:---|
+| **Au lancement, maximisée, 1080p à 100 %** | ≈ 1920 × 953 | ≈ 0,93 | Trois colonnes | ≈ 8,4 | ×1 net (`t ≈ 0,93`) |
+| **Au lancement, maximisée, 1080p à 125 %** | ≈ 1536 × 737 | ≈ 0,72 | Trois colonnes | ≈ 6,5 | ×1 net, à la limite (`t ≈ 0,90`) |
+| **Au lancement, maximisée, 1080p à 150 %** | ≈ 1280 × 585 | ≈ 0,57 | **Étroite (§5)**, quelle que soit l'option de P1 | — | §5 |
+| Maximisée, 1366 × 768 à 100 % | ≈ 1366 × 641 | ≈ 0,63 | Trois colonnes | ≈ 5,6 | ×0,63 lissé |
+| Maximisée, 2560 × 1440 à 100 % | ≈ 2560 × 1313 | ≈ 1,28 | Trois colonnes | ≈ 11,5 | ×1,28 lissé |
+| Maximisée, 3840 × 2160 à 100 % | ≈ 3840 × 2073 | 2 | Trois colonnes | 18 | ×2 net |
+| Maximisée, 2880 × 1800 à 200 % (1440 × 900 logique) | ≈ 1440 × 789 | ≈ 0,75 | Trois colonnes, bandes en haut et en bas | ≈ 6,75 | ×1,5 lissé (`t ≈ 1,5`) |
+| **La fenêtre restaurée**, 1280 × 720 extérieure, à 100 % | ≈ 1264 × 625 | ≈ 0,61 | Trois colonnes | ≈ 5,5 | ×0,61 lissé |
+| Navigateur en plein écran (F11), 1920 × 1080 | 1920 × 1024 | 1 | Trois colonnes, mesures de §4.2 | 9 | ×1 net |
+| Navigateur en plein écran, 2560 × 1080 (21:9) | 2560 × 1024 | 1 | Trois colonnes, bandes à gauche et à droite | 9 | ×1 net |
+| Tout téléphone | — | < 0,6 | Étroite (§5) | — | §5 |
 
-Les valeurs « ≈ » dépendent du cadre et de la barre des tâches de Windows ; la fonction de §3 ne lit que `k`.
+Les valeurs « ≈ » dépendent du cadre et de la barre des tâches de Windows (celles d'un 1080p à 100 % suivent la mesure de
+la mise en scène, 1920 × 1009 de zone cliente, `2026-11-29-p05-mise-en-scene-design.md:594`) ; la fonction de §3 ne lit
+que `k`.
 
 ### 4.2. Les mesures, en 1080p
 
@@ -417,13 +430,16 @@ coins 16.
 
 - *Le portrait*, tiers gauche (x 0 à 350 de la fiche) : un halo radial à la couleur de la classe ; l'ombre au sol, une
   ellipse de 260 × 26 en (46, 590) de la fiche ; **le sprite de combat** (`combatSprite`), ses pieds en x 175 et sur le
-  centre de l'ellipse (y 603 de la fiche). Les pieds sont ceux du combat : l'abscisse `feetX` et la rangée `ground`, le pixel
-  opaque le plus bas, au-dessus des rangées transparentes du bas de l'image (rangée 334 sur 346 pour le Paladin ;
-  `combat_entity.dart:38`, `:108-109`). L'échelle suit P5 **(provisoire)**, la règle de B105 : un pixel d'art par pixel de
+  centre de l'ellipse (y 603 de la fiche), posé sur son ombre comme au combat. La maquette, elle, pose l'image sans
+  l'ancrer : ses pieds y tombent à ≈ 563 (96 + 334 × 484 / 346, `retenue.html:233-234`), 40 au-dessus du centre de
+  l'ellipse ; l'écart est voulu. Les pieds sont ceux que lit le combat, sans remesurer l'image : `SpriteMetrics.feetX`, la
+  moitié de la largeur, et `SpriteMetrics.ground`, `hauteur − 12` (`sprite_metrics.dart:80-81`, `:118-119` ;
+  `combat_entity.dart:108-109`) — une convention, qui coïncide avec le bas opaque des trois héros. L'échelle suit P5 **(provisoire)**, la règle de B105 : un pixel d'art par pixel de
   scène, soit `t = k × dpr` pixels physiques par pixel d'art ; quand `t` est à 10 % près d'un entier `n ≥ 1`, l'échelle
   physique est `n` et le sprite se dessine sans lissage, sinon elle est `t`, lissée (`board_unit.dart:43-65`). Ce que cela
-  donne au Paladin (238 × 346) : ×1 net en 1080p (238 × 346 px physiques) ; ×1,33 lissé en 1440p (317 × 461) ; ×2 net en
-  4K (476 × 692) ; ×0,61 lissé dans la fenêtre par défaut (145 × 211) ; ×1,5 lissé sur 2880 × 1800 à 200 %. Net, la position
+  donne au Paladin (238 × 346) : la colonne « Le héros » de §4.1 — ×1 net (238 × 346 px physiques) dans la fenêtre
+  maximisée d'un 1080p à 100 %, et à la limite à 125 % ; ×1,33 lissé à `k × dpr` = 1,333 (317 × 461) ; ×2 net en 4K
+  (476 × 692) ; ×0,61 lissé dans la fenêtre restaurée (145 × 211) ; ×1,5 lissé sur 2880 × 1800 à 200 %. Net, la position
   se cale sur le pixel physique.
 - *Sous le portrait*, x 24, y 640 de la fiche, largeur 310, écart 12 : le nom (42, graisse 500, couleur de la classe, ombre portée),
   l'orientation (16, italique) ; le bloc de la Puissance (12,5, `#FFB74D`, fond blanc à 5 %, coins 8, marge 7 × 10) :
@@ -450,8 +466,12 @@ neutres 148 + 16 + 148, 22, bouton 56 — le bas à y ≈ 927, ≈ 81 au-dessus 
 Sous le seuil d'A2 (`k < 0,6`, provisoire), une seule colonne qui défile, aux tailles en px logiques, sans facteur `k` :
 
 1. **La liste** en bandeau horizontal défilant : médaillon de 48 et nom, la classe choisie encadrée.
-2. **La fiche** : le portrait (même règle d'échelle, sur une zone de 40 % de la largeur) et, à côté, le nom, l'orientation,
-   le bloc de la Puissance ; puis les statistiques en une rangée qui passe à la ligne ; puis les passifs, **une carte par
+2. **La fiche** : le portrait, dans une zone de 40 % de la largeur, et, à côté, le nom, l'orientation, le bloc de la
+   Puissance. Le portrait y a sa propre règle **(provisoire, P1 et P5)**, faute de `k` : `s = min(1, zone / largeur du
+   sprite)` pixels logiques par pixel d'art, `t = s × dpr` ; net à l'échelle physique `n` quand `t` est à 10 % près d'un
+   entier `n ≥ 1` **et** que `n / dpr × largeur ≤ zone`, lissé à `s` sinon. Sur un téléphone de 390 de large au rapport 3,
+   la zone vaut 156 : `s ≈ 0,66`, `t ≈ 1,97`, `n = 2` donnerait 159 de large, plus que la zone — le Paladin est lissé à
+   0,66 ; dans une zone de 160 au même rapport, il est net à ×2 physique. Puis les statistiques en une rangée qui passe à la ligne ; puis les passifs, **une carte par
    rangée**, pleine largeur, son contenu en ligne (la pastille et l'icône à gauche, le nom, la description et la ligne de
    Maîtrise au milieu, le bouton radio et le nombre de cartes à droite), le coché à la couleur de la classe ; puis les
    signatures en blocs empilés (l'icône et le nom ; le coût et la recharge ; l'effet), le tableau ne tenant pas.
@@ -732,7 +752,7 @@ Mesuré par `grep -rn` sur `lib/` et `test/` :
 | ARB `signatures`, `signatureCostAndCooldown` | La sélection, et d'autres écrans | **Reste** |
 | `ClassPassiveList` | La sélection, le tutoriel | **Reste**, inchangé (A15) |
 | `StarterDraft` | L'écran du deck, le tutoriel | **Reste** ; `HeroSelection` le lit |
-| `CardDraftLayout.onBack`, son commentaire (`card_draft_layout.dart:14-17`), son paramètre (`:29`), la marge du titre qu'il commande (`:70-74`) et le bouton retour (`:77-91`) | Le seul écran du deck (`starter_deck_draft_screen.dart:136`) ; le boss ne le passe pas (`boss_card_draft_screen.dart:60-72`) | **Part** : le titre perd sa marge conditionnelle |
+| `CardDraftLayout.onBack`, son commentaire (`card_draft_layout.dart:14-17`), son paramètre (`:29`), le bouton retour (`:77-92`) ; et avec eux le `Stack` (`:64-68`, `StackFit.passthrough` et son commentaire `:65-66`) et le `Padding` à marge conditionnelle (`:69-76`), qui n'ont plus qu'un enfant | Le seul écran du deck (`starter_deck_draft_screen.dart:136`) ; le boss ne le passe pas (`boss_card_draft_screen.dart:60-72`) | **Part** : l'en-tête devient son seul contenu, `_buildHeaderContent` (`:75`), sans changement pour le boss |
 | `UiCard`, `CardDraftLayout` (le reste), `showNotification` | D'autres écrans | **Restent** |
 | `ClassAvatar`, `ClassIdentity.imageOf` | La sélection, la fiche des stats | **Restent** (B148 : ses autres lecteurs ne changent pas) |
 | `ClassIdentity.gradientOf` | Le bouton « Sélectionner » | **Reste** ; le bouton d'entrée le lit |
@@ -831,7 +851,7 @@ les données, les contrôleurs ; aucun test d'écran neuf, tout ce qui se voit v
 | **La valeur avec la Maîtrise** | `test/unit/passive_data_test.dart` | `masteryValues` : Régénération à 1 → (2, 3) ; Flux de Mana à 1 → (3, 2), à 5 → (3, 2), son plancher ; Marque du Mage à 1 → (2, 3), sur `duration` ; à 0 point, `base == mastered` ; sans `mastery`, `null`. `icon` absent ou vide refusé ; `unit_fr` ou `unit_en` absente ou vide refusée ; les fixtures JSON du fichier gagnent les deux champs |
 | **La fixture de l'éditeur** | `test/unit/content_editor/fixtures.dart:57-72` | `fixturePassive` gagne `icon` (elle n'écrit pas de bloc `mastery`, donc pas d'unité) ; sans quoi `entity_validator_test.dart:249`, `:250`, `:565`, `:573`, `:795` lèvent |
 | **Les textes de la carte** | `test/unit/passive_card_texts_test.dart` *(nouveau)* | `passiveTriggerLabel` pour chacune des onze valeurs de `RelicTrigger`, en français et en anglais, aux textes de §12 ; la ligne de Maîtrise : Régénération du Paladin → « Maîtrise 1 : », 2, 3, « Armure » (« Mastery 1: », « Block ») ; Rage du Berserker → « Maîtrise 0 au départ : +1 Puissance par tranche » (provisoire, P8) ; un passif sans `mastery` → rien ; `pickCountWord` : 2 → `two`, 3 → `three`, 0 et 6 → `other` |
-| **La mise à l'échelle** | `test/unit/hero_selection_layout_test.dart` *(nouveau)* | `k` : 1920 × 1024 → 1 ; 1264 × 625 (la fenêtre par défaut) → ≈ 0,61 ; 3840 × 2104 → 2. Le seuil (provisoire, P1) : `k = 0,6` → trois colonnes, `k = 0,59` → étroite. Le portrait (238 × 346, provisoire, P5), échelle physique et netteté : `k × dpr` = 1 (1080p) → ×1 net, 238 × 346 ; 1,333 (1440p) → ×1,333 lissé, 317 × 461 ; 2 (4K) → ×2 net, 476 × 692 ; 0,61 (fenêtre par défaut, rapport de pixels 1) → ×0,61 lissé, 145 × 211 ; 1,05 → ×1 net (à 10 % près) |
+| **La mise à l'échelle** | `test/unit/hero_selection_layout_test.dart` *(nouveau)* | `k` : 1920 × 1024 → 1 ; 1920 × 953 (maximisée, 1080p à 100 %) → ≈ 0,93 ; 1536 × 737 (maximisée, 1080p à 125 %) → ≈ 0,72 ; 1264 × 625 (la fenêtre restaurée) → ≈ 0,61 ; 3840 × 2104 → 2. Le seuil (provisoire, P1) : `k = 0,6` → trois colonnes, `k = 0,59` → étroite. Le portrait (238 × 346, provisoire, P5), échelle physique et netteté : 1920 × 953 au rapport 1 (`t ≈ 0,93`) → ×1 net ; 1536 × 737 au rapport 1,25 (`t ≈ 0,90`) → ×1 net, à la limite des 10 % (`boardSnapEpsilon`) ; `t` = 1,333 → ×1,333 lissé, 317 × 461 ; 2 → ×2 net, 476 × 692 ; 0,61 (fenêtre restaurée, rapport 1) → ×0,61 lissé, 145 × 211 ; 1,05 → ×1 net. En disposition étroite (§5) : zone 156 au rapport 3 → lissé à ≈ 0,66 (×2 physique déborderait, 159 > 156) ; zone 160 au rapport 3 → ×2 physique net ; zone 240 au rapport 1 → ×1 net |
 | **Les icônes** | `test/unit/referential_integrity_test.dart:140-160`, `:163-186` | L'icône de chaque passif livré est connue d'`effectIcons` ; les icônes des passifs comptent parmi les noms qui servent — les sept ajoutés servent |
 | **Les données livrées** | `test/unit/real_bundle_load_test.dart:42`, `:127` | Inchangé : les neuf passifs se chargent — `fromJson` exige désormais `icon` et les unités — et les comptes de fichiers ne bougent pas |
 | **L'éditeur** | `test/unit/content_editor/entity_descriptor_test.dart:350-361`, `:435-439`, `:490-491` | Le gabarit du passif gagne `icon` ; `requiredKeys` contient `icon` ; `vocabularyKeys` vaut `{'effectType', 'icon'}` |
@@ -855,10 +875,11 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-4bis`) les reprend :
 | M10 | La run de debug depuis l'accueil | Le même écran ; la run part en mode debug |
 | M11 | Meurt, « Changer de classe » | Le même écran, la première classe choisie ; son retour mène à la carte de la run morte, comme aujourd'hui |
 | M12 | Depuis l'accueil : retour de l'en-tête ; le livre de l'en-tête, survolé puis tapé | L'accueil ; l'infobulle « Dictionnaire des Cartes », puis le dictionnaire |
-| M13 | La fenêtre par défaut, au premier lancement, non maximisée, rapport de pixels 1 ; puis plein écran en 1080p, en 1440p, en 4K ou sur 2880 × 1800 | Dans la fenêtre par défaut : trois colonnes (provisoire, P1), les faces des cartes du deck petites — leur titre à ≈ 5,5 px — et l'infobulle lisible ; partout, tout tient aux mêmes proportions ; le héros net en 1080p et en 4K, lissé en 1440p et dans la fenêtre par défaut (provisoire, P5) |
+| M13 | La fenêtre au lancement (maximisée), sur un 1080p à 100 %, puis à 125 % ; puis restaurée (≈ 1264 × 681, rapport 1) ; puis maximisée en 1440p, en 4K ou sur 2880 × 1800 | Maximisée, à 100 % et à 125 % : trois colonnes, les faces de carte lisibles, le héros net (provisoire, P1 et P5). Restaurée : trois colonnes (provisoire, P1), les faces des cartes du deck petites — leur titre à ≈ 5,5 px —, l'infobulle lisible, le héros lissé. Partout, tout tient aux mêmes proportions ; le héros net en 4K, lissé en 1440p (provisoire, P5) |
 | M14 | Une fenêtre réduite jusqu'à `k < 0,6` (1080p maximisé à 150 %, ou plus étroite), puis le web sur un téléphone | La disposition empilée de §5 ; le bouton et le compteur fixés en bas ; l'appui long ouvre l'infobulle (provisoire, P1) |
 | M15 | Le tutoriel, étapes 02 et 03 | Inchangées |
 | M16 | L'éditeur, onglet Passif : un passif sans icône | Refusé ; le gabarit porte `icon` et les unités |
+| M17 | Bat un boss qui ouvre le choix de cartes de boss | Son en-tête inchangé : titre centré, sans bouton retour (après le retrait d'`onBack`) |
 
 ---
 
@@ -867,7 +888,7 @@ Le fichier de tests manuels de la vague (`bestiaire-vague-4bis`) les reprend :
 | Quoi | Où, par qui |
 |:---|:---|
 | **ADR-128 « l'écran de sélection du héros »** — un écran pour la classe, le passif et le deck (B147 à B152), la scène mise à l'échelle et le seuil des trois colonnes (A1, A2), l'état pur et son contrôleur `autoDispose` (A4, A5), l'icône et l'unité en donnée (A7, A10), le retrait (A14 à A16) | `memory-bank-sync` |
-| Fiches périmées : **`_patterns/05-1-ecrans-flutter.md`** (ses lignes de `ClassSelectionScreen` et `StarterDeckDraftScreen`, `:6-7`) ; `_patterns/06-00-strategie-de-state-management.md` (le fournisseur neuf, premier `autoDispose`, sur `AutoDisposeNotifier<HeroSelection>`) ; `_patterns/05-11-unification-ui-et-composants-communs.md` (`CardDraftLayout` n'a plus que le boss, et perd `onBack` et son bouton retour, que la fiche décrit) ; `_patterns/05-13-table-d-icones-d-effet.md` (les icônes de passif) ; `_patterns/03-3-traitsystem-passifs-de-heros.md` (`:22`, les lecteurs de la Maîtrise) ; `_rules/01-00` (`:14`, `:20`) ; `_rules/02-2` (`:114`, `:123`) ; `_rules/08-00` (`:72`, `:79` : le tutoriel ne partage plus son bloc de passifs avec un écran du jeu, B153) ; `_rules/09-1` (`:50`, `draftCardPick`) ; `progress.md` (`:125`) | `memory-bank-sync` |
+| Fiches périmées : **`_patterns/05-1-ecrans-flutter.md`** (ses lignes de `ClassSelectionScreen` et `StarterDeckDraftScreen`, `:6-7` — la seconde décrit aussi `onBack`, qui part) ; `_patterns/06-00-strategie-de-state-management.md` (le fournisseur neuf, premier `autoDispose`, sur `AutoDisposeNotifier<HeroSelection>`) ; `_patterns/05-11-unification-ui-et-composants-communs.md` (`CardDraftLayout` ne sert plus qu'au boss) ; `_patterns/05-13-table-d-icones-d-effet.md` (les icônes de passif) ; `_patterns/03-3-traitsystem-passifs-de-heros.md` (`:22`, les lecteurs de la Maîtrise) ; `_rules/01-00` (`:14`, `:20`) ; `_rules/02-2` (`:114`, `:123`) ; `_rules/08-00` (`:72`, `:79` : le tutoriel ne partage plus son bloc de passifs avec un écran du jeu, B153) ; `_rules/09-1` (`:50`, `draftCardPick`) ; `progress.md` (`:125`) | `memory-bank-sync` |
 | `docs/possible_upgrades/upgrade_ideas.md`, `:163-165` : « les statistiques nommées » cochée (B149) ; « l'illustration en fond » cochée, **écartée par B148 au profit du héros en pied**, avec cette raison ; la ligne `:166` reste ouverte, sa part du boss n'étant pas faite | À la livraison |
 | `CLAUDE.md`, la liste des écrans de `lib/ui/screens/` : `ClassSelection` et `StarterDeckDraft` y deviennent `HeroSelection` ; et sa ligne Riverpod (« `extends Notifier<T>`, exposed via `NotifierProvider` »), à compléter de la forme `AutoDisposeNotifier<T>` / `NotifierProvider.autoDispose`, pour un état qui vit avec un écran | L'orchestrateur, à la livraison |
 | `docs/ROADMAP.md` | **Rien** |
@@ -879,7 +900,7 @@ cartes, compose son deck de cinq cartes à côté, et entre dans l'Umbra sans ch
 
 **Les tâches à risque**, pour le plan : **la colonne du deck** — elle reprend en une colonne étroite ce que l'écran de
 constitution faisait sur toute la largeur, et c'est elle qui casse d'abord sous le 1080p : ses mesures (§4.2, §10), son
-défilement (A3) et la fenêtre par défaut (`k ≈ 0,61`, P1) se vérifient à l'écran avant le test ; **le retrait des deux écrans**, que trois
+défilement (A3), la fenêtre maximisée et la fenêtre restaurée (`k ≈ 0,61`, P1) se vérifient à l'écran avant le test ; **le retrait des deux écrans**, que trois
 entrées ouvrent et dont le tutoriel partage une part : la liste de §11.2, rien de plus, rien de moins.
 
 **Ce que le vérificateur contrôle** :
@@ -933,4 +954,11 @@ entrées ouvrent et dont le tutoriel partage une part : la liste de §11.2, rien
 - **`UiCard` à 94 et 100 de large** : la description tient sur quatre lignes ; l'infobulle s'ouvre hors du `FittedBox`.
 - **`shipped_entities_round_trip_test.dart`** : l'aller-retour des fichiers livrés couvre `icon` et `mastery.unit_*`.
 - **`passive_card_texts`** se teste sur un `AppLocalizations` réel par langue (`lookupAppLocalizations`).
-- **`heroSelectPickHint`** est un `select` : `flutter gen-l10n` refuse `=3` à `=5` dans un `plural`.
+- **`heroSelectPickHint`** est un `select` : `flutter gen-l10n` refuse `=3` à `=5` dans un `plural`. Son
+  `@heroSelectPickHint` déclare `word` de type `String`, dans les deux ARB ; `pickCountWord` se teste aussi pour 1, 4 et 5.
+- **Le test d'échelle prend la fenêtre maximisée** : 1920 × 953 au rapport 1, `k ≈ 0,93`, ×1 net ; 1536 × 737 au rapport
+  1,25, `t ≈ 0,90`, à la limite des 10 % — la comparaison tient compte de `boardSnapEpsilon` (`board_unit.dart:12`).
+- **La règle du portrait en disposition étroite** (§5) a son test : une zone de 156 au rapport 3 (lissé, ×2 physique
+  déborderait) et le cas où il tient (160 au rapport 3, net).
+- **L'en-tête de l'écran du boss** reste le même après le retrait d'`onBack`, du `Stack` et du `Padding` : un test manuel le
+  vérifie.

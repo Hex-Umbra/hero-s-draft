@@ -43,10 +43,11 @@ Ce fichier accompagne [la spec](2026-12-02-p05-selection-du-heros-design.md). L'
 
 ## 2. Les questions posées au propriétaire
 
-Sept questions de classe P, nées à l'écriture, chacune appliquée à titre provisoire selon la recommandation et marquée « (provisoire) » dans la spec (§1.3) : P1 l'écran au doigt et sur fenêtre étroite ; P2 le deck quand on change de classe ; P3 les icônes des passifs et des pastilles ; P4 les libellés neufs des pastilles « quand » ; P5 la taille du héros en pied ; P6 la musique de l'écran ; P7 le texte d'un emplacement vide du lot.
+Dix questions de classe P, chacune appliquée à titre provisoire selon la recommandation et marquée « (provisoire) » dans la spec (§1.3). Sept nées à l'écriture : P1 l'écran au doigt et sur fenêtre étroite, élargie au tour 1 au seuil des trois colonnes (O2) ; P2 le deck quand on change de classe ; P3 les icônes des passifs et des pastilles ; P4 les libellés des pastilles « quand », élargie au tour 1 aux onze ; P5 la taille du héros en pied ; P6 la musique de l'écran ; P7 le texte d'un emplacement vide du lot. Trois nées du tour 1 (O4) : P8 la carte de passif à Maîtrise de départ 0 ; P9 la règle de stat du Berserker sous la phrase de la Puissance ; P10 l'icône d'une signature.
 
 ## 3. Le journal des tours
 
 | Tour | Mode | Vérificateurs | Constats (bloquant / moyen / mineur / rédaction) | Corrigé | Contesté et tranché |
 |:---|:---|:---|:---|:---|:---|
 | 1 | complet | trois, indépendants (K : décisions et classes ; L : code et retrait ; M : disposition et données) | bruts K 0/4/9/7, L 0/3/10/4, M 1/3/5/4 ; dédoublonnés en C1 à C24 : **1/5/11/7** — le bloquant, un `plural` à `=3` que `gen-l10n` refuse ; les moyens, le seuil des trois colonnes sous la fenêtre par défaut, `CardDraftLayout.onBack` mort, la fixture `fixturePassive` sans `icon`, la carte à Maîtrise 0 tranchée en T, la taille du héros sans l'option de B105 | par le rédacteur repris, C1 à C24 | O1 (L5, signalé D, reclassé T), O2 à O4 |
+| 2 | différentiel | un, neuf | **0/2/1/4** — les moyens : la fenêtre Windows s'ouvre maximisée (B86), ce qui fausse la prémisse de P1 et M13 ; le portrait en disposition étroite sans règle d'échelle depuis que P5 recommande B105. Contrôlés par commande : le `select` de C1 accepté par `flutter gen-l10n` (projet jetable), les tailles du portrait, la liste de retrait | par le rédacteur repris, V2-1 à V2-7 | — |
