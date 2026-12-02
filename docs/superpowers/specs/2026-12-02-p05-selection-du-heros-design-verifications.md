@@ -62,3 +62,5 @@ Après le tour 3, la spec garde un constat moyen de classe T, V3-1. En autonomie
 **La preuve.** `board_unit.dart:51` arrondit quand `(t - n).abs() <= boardSnapTolerance * n + boardSnapEpsilon` (0,10 et 1e-9, `:9`, `:12`). Or `t` = 737 / 1024 × 1,25 = 0,89966, et |t − 1| = 0,10034 > 0,1. Avec les métriques de Windows à 120 dpi (barre de titre 29, barre des tâches 60), `t` vaut 0,8994 : c'est aussi lissé. La règle de B105 n'est pas en cause. Seul le chiffre de la spec était faux, et un pixel physique de plus ou de moins fait basculer le résultat.
 
 **Après la levée**, un quatrième tour différentiel sur cette correction seule.
+
+**Levé le 02/12** par le propriétaire, dans la session de la vague : « Tout recommandé ». Cela vaut pour les dix recommandations, écrites au cadrage en B154 à B163 (§1.15), et pour la correction recommandée de V3-1. La spec les reprend : la correction de V3-1 appliquée, les marques « (provisoire) » remplacées par leur décision.
