@@ -8,7 +8,7 @@
 
 - **Les mécanismes du tier 2** ([catalogue](catalogue_mecanismes.md), #4, #11, #12, #14 et #16) : plusieurs coups (B54), l'invocation, l'aura, le perce-armure, et **le choix d'intention** — un tirage pondéré, ou une intention sous condition, à côté du cycle fixe —, qui entre dès ce tier pour y préparer le joueur (B70). « Viser un allié » (#13) n'en est plus : il se construit avec son premier ennemi, le Chaman orc du tier 4 (B46, B68).
 - **La famille du Rat entière** : le Rat alpha (tier 2, B20), qui entre seul et invoque ses rats un par un, deux au plus ; le lien de meute (B22, B29), écrit comme une aura.
-- **Les ennemis de tier 2**, proposés le 22/11 — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §3 :
+- **Les ennemis de tier 2**, proposés le 22/11 — **la liste est confirmée le 03/12** (B164) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §3 :
 
 | Ennemi | Mécanisme | Source |
 |:---|:---|:---|
@@ -34,6 +34,8 @@
    - **le choix d'intention et la lisibilité** : le panneau annonce l'intention un tour avant (vague 1) — une intention tirée au hasard reste-t-elle annoncée, et une intention sous condition dit-elle sa condition ;
    - le « +1 » de B6, si une intention du tier 2 a trois effets (B56).
 
+**Posés sur maquettes le 03/12**, avec options et recommandations, sur le code de `main` relevé le même jour : [`docs/presentations/2026-12-03_vague_5_prerequis/`](../presentations/2026-12-03_vague_5_prerequis/index.html), publiée en privé, <https://claude.ai/artifact/5u26LR8MwWGPKkb7c21mM9>. Seize questions, Q1a à Q1c (prérequis 1) et Q3a à Q3m (prérequis 3). Deux s'ajoutent à la liste ci-dessus : l'armure d'un ennemi, qui ne retombe jamais aujourd'hui (Q3b, le Golem), et les effets de mort d'un rat invoqué (Q3l, le piège du marqueur). Le « +1 » de B6 reste reporté : aucune intention proposée n'a trois effets. **Tranchés le même jour par le propriétaire, « Tout recommandé » : B164 à B179** ([cadrage, §1.16](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md)). Avec les sept sprites livrés les 01 et 02/12 (prérequis 2), **les trois prérequis sont remplis** ; la liste des ennemis, leurs familles et leurs valeurs sont au [catalogue des ennemis](catalogue_ennemis.md), §3.
+
 ## Porte d'entrée
 
 Celle de l'orchestration §3.1, sur la vague 4 : fusionnée, `v0.6.4` posé sur un commit de `main`, CI et release vertes ; la vague 4 passe à « close ».
@@ -53,7 +55,7 @@ Le format des intentions et la résolution symétrique tels que la vague 3 les a
 3. **Le perce-armure** : ignorer l'armure, ou la détruire ; sa place dans le calcul partagé ; ce que la rune du héros en garde.
 4. **Plusieurs coups** (B54) : chaque coup résolu à part, avec ce qu'il déclenche — esquive, Foudre, statuts.
 5. **Le choix d'intention** (B70) : le tirage pondéré, la condition, et ce que le panneau annonce ; le cycle fixe reste le cas par défaut, et aucun autre ennemi ne change de comportement.
-6. **La durée d'un statut posé en phase ennemie**, selon la réponse du propriétaire.
+6. **La durée d'un statut** : un statut vieillit à la fin du tour de son porteur (B167), et l'armure d'un ennemi retombe au début de son tour (B168).
 7. **Les ennemis** : leurs fichiers, leurs sprites, leurs valeurs, leurs textes en français et en anglais ; le Squelette qui prend la Faiblesse.
 8. **Ce que le joueur lit** : l'invocation annoncée, l'aura et sa source, l'armure détruite, l'intention choisie.
 9. **Les outils** : l'éditeur de contenu, le menu de debug.
@@ -69,7 +71,7 @@ Lus dans le code, sans exécution : à revérifier.
 - **L'intention d'un invoqué** : la fin de la phase ennemie fait avancer l'intention de tous ; un rat invoqué pendant cette phase sauterait un pas de son cycle.
 - **Le perce-armure côté héros** : il existe pour les ennemis, mais le chemin des dégâts reçus par le héros ne le transmet pas.
 - **Une intention conditionnelle lirait une armure périmée** : l'intention suivante se tire à la fin de la phase ennemie, et l'armure du héros est remise à zéro juste après. Une condition « si le héros a de l'armure » lue au tirage lirait donc l'armure d'avant. Deux sorties : tirer l'intention après la remise à zéro, ou lire délibérément l'armure d'avant et le dire au joueur.
-- **Une branche de tirage aléatoire existe déjà** dans le contrôleur du combat, à côté du cycle fixe, et aucun ennemi ne s'en sert.
+- ~~**Une branche de tirage aléatoire existe déjà** dans le contrôleur du combat, à côté du cycle fixe, et aucun ennemi ne s'en sert.~~ *Revu le 03/12* : elle a été retirée le 27/11 avec le langage des intentions (`de3fbef9`) ; le choix d'intention se construit entièrement (B166).
 
 ## À arbitrer
 

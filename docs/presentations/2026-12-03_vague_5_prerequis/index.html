@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tier 2, les prérequis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : celle des questions de la vague 3 bis — une colonne de lecture, une section par question,
+   les options lettrées, la recommandation en encadré ambre, la table de synthèse en fin de page. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.part-title { padding-block: 40px 0; display: grid; gap: 8px; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num, th.num { text-align: right; }
+tr.known td { color: var(--muted); }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+figure.wide { flex-basis: 100%; }
+figure.zoom { flex: 1 1 240px; max-width: 520px; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 5 · le tier 2 · 0.6.5</p>
+  <h1>Le tier 2 : les prérequis 1 et 3 à trancher</h1>
+  <div class="prose">
+    <p>La vague 5 fait entrer le tier 2, dès l'acte 6 : la meute du Rat alpha, l'invocation, l'aura, le perce-armure, plusieurs coups, le choix d'intention. Ses sept sprites sont livrés (prérequis 2). Il reste deux séries de réponses : la liste des ennemis et l'ennemi qui porte le choix d'intention (prérequis 1), puis les questions des règles, de la meute, de la lecture et des valeurs (prérequis 3 de la fiche, <code>docs/chantier_bestiaire/vague_5_tier_2.md</code>).</p>
+    <p>Chaque question part de ce que le code fait aujourd'hui, relevé sur <code>main</code> le 03/12. Deux faits que la fiche ne connaissait pas sont devenus des questions : <b>l'armure d'un ennemi ne retombe jamais</b> (Q3b), et <b>la branche de tirage au hasard n'existe plus</b> : elle a été retirée avec le langage des intentions (Q1c, Q3e).</p>
+    <p>Pour répondre, donnez le numéro et la lettre de l'option (par exemple « Q3a a, Q3c b »), ou « tout recommandé », ou proposez-en une autre.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Questions">
+  <a href="#q1a">Q1a la liste</a><a href="#q1b">Q1b familles</a><a href="#q1c">Q1c le choix</a>
+  <a href="#q3a">Q3a durée d'un statut</a><a href="#q3b">Q3b armure ennemie</a><a href="#q3c">Q3c perce-armure</a>
+  <a href="#q3d">Q3d plusieurs coups</a><a href="#q3e">Q3e intention tirée</a>
+  <a href="#q3f">Q3f invocation</a><a href="#q3g">Q3g le rat invoqué</a><a href="#q3h">Q3h deux places</a><a href="#q3i">Q3i prix de l'alpha</a>
+  <a href="#q3j">Q3j lien de meute</a><a href="#q3k">Q3k la meute à l'écran</a><a href="#q3l">Q3l effets de mort</a>
+  <a href="#q3m">Q3m les valeurs</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<!-- Prérequis 1 ------------------------------------------------------------------------------------------- -->
+<div class="part-title"><p class="eyebrow">Prérequis 1</p><h2>Qui entre au tier 2</h2></div>
+
+<section class="q" id="q1a">
+  <div class="qhead">
+    <p class="qnum">Q1a</p>
+    <h3>La liste des ennemis</h3>
+    <p class="ask">Les sept ennemis proposés le 22/11 entrent-ils tous au tier 2 ?</p>
+    <p class="context">La liste : Rat alpha, Squelette (repris), Zombie enragé, Loup des ombres, Voleur des cryptes, Golem d'argile, Harpie. Les sept sprites sont livrés les 01 et 02/12, au catalogue des ennemis. Chacun apporte un mécanisme de la vague, sauf deux, qui ne posent que des statuts existants : le Zombie (le Poison) et la Harpie (le Vulnérable, qu'aucun ennemi ne pose encore).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Les sept.</b> Le tier 2 passe d'un ennemi (le Squelette) à sept.</span></li>
+    <li><span class="letter">b</span><span><b>Six, sans la Harpie</b> : le Vulnérable posé par un ennemi attend une vague suivante.</span></li>
+    <li><span class="letter">c</span><span><b>Cinq, sans la Harpie ni le Zombie</b> : la vague ne garde que les ennemis porteurs d'un mécanisme neuf, plus le Squelette.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Leurs sprites sont prêts, et le tier 2 n'a aujourd'hui qu'un seul ennemi pour cinq actes (6 à 10). Le Zombie et la Harpie ne coûtent presque rien : leur effet passe par le même chemin que celui du Squelette (poser un statut sur le héros).</p></div>
+</section>
+
+<section class="q" id="q1b">
+  <div class="qhead">
+    <p class="qnum">Q1b</p>
+    <h3>Les familles des cinq ennemis neufs</h3>
+    <p class="ask">Quelle famille, et quelle signature, pour le Zombie, le Loup, le Voleur, le Golem et la Harpie ?</p>
+    <p class="context">B2 donne six familles à signature ; B131 a fixé que la signature d'une famille neuve est son mécanisme du tier 1. Ces cinq-là n'ont pas de tier 1 : leur colonne « Famille » est « à nommer » au catalogue.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Chacun sa famille, signée par son mécanisme du tier où elle entre</b>, B131 étendue. Zombie : <b>la contagion</b> (du Poison à chaque coup) ; Loup : <b>la curée</b> (plusieurs coups) ; Voleur : <b>briser l'armure</b> ; Golem : <b>l'Armure</b> ; Harpie : <b>le Vulnérable</b>.</span></li>
+    <li><span class="letter">b</span><span><b>Le Zombie rejoint le Squelette</b>, une famille des morts-vivants signée par la Faiblesse ; les quatre autres comme en a.</span></li>
+    <li><span class="letter">c</span><span><b>Pas de signature encore</b> : elle attend qu'une forme plus haute existe.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>C'est la règle de B131, sans exception. La contagion reste distincte du Poison de l'Araignée : une dose à chaque coup, et non une seule dose qui dure.</p></div>
+</section>
+
+<section class="q" id="q1c">
+  <div class="qhead">
+    <p class="qnum">Q1c</p>
+    <h3>L'ennemi qui porte le choix d'intention</h3>
+    <p class="ask">Quel ennemi du tier 2 choisit son intention au lieu de suivre un cycle fixe (B70) ?</p>
+    <p class="context">Le catalogue prévoit deux formes : un tirage pondéré, ou une intention sous condition. Aujourd'hui, toute intention est un pas de cycle (<code>combat_controller.dart:489-496</code>). L'ancienne branche au hasard a été supprimée le 27/11 ; aucun ennemi ne s'en servait. <b>L'intention suivante se tire à la fin de la phase ennemie, avant que l'armure du héros ne retombe</b> : une condition qui lirait cette armure lirait celle d'avant.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Deux porteurs, une forme chacun.</b> Le <b>Rat alpha</b> porte la condition : il invoque tant qu'il a moins de deux rats, sinon il mord. Il en a besoin de toute façon, faute de quoi il perdrait des tours au plafond. Le <b>Loup des ombres</b> porte le tirage : Morsures, 2 coups de 3 (2 chances sur 3), ou Croc, 9 (1 sur 3).</span></li>
+    <li><span class="letter">b</span><span><b>Le Loup seul</b>, par tirage. L'alpha suit un cycle fixe (invoquer, mordre) et mord à la place d'invoquer quand il a déjà deux rats. C'est une exception écrite pour lui, pas un mécanisme.</span></li>
+    <li><span class="letter">c</span><span><b>Le Voleur, par condition sur l'armure du héros</b> : il brise l'armure si vous en avez, sinon il frappe. La condition lirait l'armure d'avant votre tour (voir le contexte) : il faudrait tirer l'intention après la remise à zéro, ou le dire au joueur.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Les deux formes du catalogue entrent, chacune sur l'ennemi qui en a l'usage naturel. Aucune condition ne lit l'état du héros, donc le piège de l'armure d'avant ne se pose pas. Le joueur voit enfin, comme le promet la ligne de la vague, « un ennemi dont le cycle ne se devine plus ».</p></div>
+  <p class="assume"><b>Une condition se lit au tirage</b>, sur l'état du combat à la fin de la phase ennemie. Une intention annoncée ne change plus : si vous tuez un rat pendant votre tour, l'alpha qui avait annoncé sa morsure mord quand même, et il invoquera au tour suivant.</p>
+</section>
+
+<!-- Prérequis 3 : les règles ------------------------------------------------------------------------------ -->
+<div class="part-title"><p class="eyebrow">Prérequis 3 · les règles</p><h2>Ce que les mécanismes font</h2></div>
+
+<section class="q" id="q3a">
+  <div class="qhead">
+    <p class="qnum">Q3a</p>
+    <h3>La durée d'un statut posé pendant la phase adverse</h3>
+    <p class="ask">Quand un statut perd-il un tour de durée ?</p>
+    <p class="context">Aujourd'hui, un statut vieillit <b>au début du tour de son porteur</b> : le héros au début de son tour (<code>run_controller.dart:614</code>), un ennemi au début de la phase ennemie, avant d'agir (<code>turn_phase_manager.dart:141-159</code>). Le Poison frappe avant ce vieillissement, il n'est donc pas touché. Mais une Faiblesse d'un tour que pose le Squelette expire avant votre premier coup. Le défaut existe déjà dans l'autre sens : une Faiblesse d'un tour posée par le héros expire avant l'attaque de l'ennemi. Les cartes l'évitent en écrivant 2 ou 3 tours (<code>edict</code>, <code>rebuke</code>, <code>summons</code>, <code>smite</code>). La Faiblesse retire 25 % des dégâts par point (2 points au plus), le Vulnérable en ajoute 25 % (4 points au plus).</p>
+  </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Ce qui arrive</th><th>Aujourd'hui</th><th>a · à la fin du tour du porteur</th><th>c · posé hors de son tour, il saute un vieillissement</th></tr></thead>
+    <tbody>
+      <tr><td>Le Squelette vous pose Faiblesse 1 (1 tour)</td><td>expire au début de votre tour : <b>sans effet</b></td><td>vos coups du tour suivant font −25 %, puis elle expire</td><td>comme a</td></tr>
+      <tr><td>La Harpie vous pose Vulnérable 1 (2 tours)</td><td>les ennemis qui frappent après elle, puis la phase suivante</td><td>pareil</td><td>pareil</td></tr>
+      <tr><td>L'Araignée vous pose Poison 1 (3 tours)</td><td>3 dégâts, un par tour</td><td>pareil</td><td>pareil</td></tr>
+      <tr><td><code>edict</code> pose Faiblesse 2 (2 tours) à un ennemi</td><td>affaiblit <b>une</b> action ennemie</td><td>affaiblit <b>deux</b> actions ennemies</td><td>comme a</td></tr>
+      <tr><td>Une carte pose Vulnérable sur un ennemi</td><td>vos coups du tour, puis selon sa durée</td><td>pareil</td><td>pareil</td></tr>
+      <tr><td><i>Frénésie</i> : un ennemi meurt du Poison en phase ennemie (+2 Puissance, 1 tour)</td><td>expire au début de votre tour : <b>perdue</b></td><td>sert à votre tour</td><td>comme a</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Un statut vieillit à la fin du tour de son porteur</b> : le héros à la fin du sien, un ennemi à la fin de la phase ennemie, après avoir agi. Le Poison et les régénérations restent au début du tour. Une seule règle, la même des deux côtés.</span></li>
+    <li><span class="letter">b</span><span><b>La règle d'aujourd'hui</b>, avec une durée de plus pour tout statut qu'un ennemi pose : le Squelette pose « Faiblesse 1, 2 tours » pour qu'elle serve un tour. La languette dirait « encore 2 tours » d'un statut qui ne sert qu'une fois.</span></li>
+    <li><span class="letter">c</span><span><b>Un statut posé hors du tour de son porteur ne vieillit pas la première fois.</b> Le résultat est celui de a, mais avec une marque à tenir sur chaque statut.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>La durée se lit enfin comme elle s'écrit, des deux côtés (B1, la symétrie), et la Puissance de <i>Frénésie</i> gagnée en phase ennemie n'est plus perdue. Seul changement d'équilibre : les quatre cartes qui posent la Faiblesse affaiblissent une action ennemie de plus.</p></div>
+</section>
+
+<section class="q" id="q3b">
+  <div class="qhead">
+    <p class="qnum">Q3b</p>
+    <h3>L'armure d'un ennemi</h3>
+    <p class="ask">L'armure que gagne un ennemi retombe-t-elle, comme celle du héros ?</p>
+    <p class="context">L'armure du héros retombe à 0 au début de son tour (<code>run_controller.dart:602-608</code>) : elle le protège pendant la phase ennemie qui suit. <b>Celle d'un ennemi ne retombe jamais</b> : elle ne baisse qu'en absorbant des coups (<code>entity_stats.dart:230-261</code>). Aucun ennemi n'en gagnait jusqu'ici. Le Golem d'argile est le premier : avec un cycle Armure +10, puis Coup lourd 12, il gagnerait 10 tous les deux tours, sans fin.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Elle retombe au début de son tour</b>, comme celle du héros au sien. L'Armure +10 du Golem vous oblige à frapper plus fort pendant votre tour, puis disparaît quand il frappe.</span></li>
+    <li><span class="letter">b</span><span><b>Elle reste</b>, comme aujourd'hui. Le Golem s'épaissit à chaque cycle ; il faut le briser avant qu'il ne devienne un mur.</span></li>
+    <li><span class="letter">c</span><span><b>Elle reste, mais perd la moitié au début de son tour</b> (arrondi au-dessous).</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Elle suit la même règle des deux côtés, et le voile d'armure (B15, B16) se lit tour par tour. Le Golem reste lisible : un tour où il se protège, un tour où il frappe. Un ennemi qui s'épaissit sans fin serait une autre mécanique, à donner à un ennemi qui l'annonce.</p></div>
+</section>
+
+<section class="q" id="q3c">
+  <div class="qhead">
+    <p class="qnum">Q3c</p>
+    <h3>Le perce-armure du Voleur des cryptes</h3>
+    <p class="ask">Le coup du Voleur ignore-t-il votre armure, la détruit-il, ou les deux ?</p>
+    <p class="context">Le perce-armure existe dans un seul sens : la rune <code>piercing</code> (25 % par niveau) fait ignorer à vos coups une part de l'armure d'un ennemi, sans la détruire. Les coups que reçoit le héros ne le transmettent pas. Rien ne détruit d'armure aujourd'hui. Votre armure dure toute la phase ennemie : la briser profite aux ennemis qui frappent après le Voleur, dans l'ordre du plateau, de gauche à droite. Le catalogue dit « détruit l'armure au lieu de toucher les PV » pour le Voleur, et « perce » pour les deux chevaliers des tiers 3 et 4.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Ignorer</b> : son coup de 8 passe l'armure et touche les PV ; votre armure reste pour les autres.</span></li>
+    <li><span class="letter">b</span><span><b>Détruire, sans toucher les PV</b> : « Brise-armure 8 » retire jusqu'à 8 d'armure, et c'est tout. Les ennemis qui frappent ensuite trouvent le héros découvert. Sans armure, le coup ne fait rien.</span></li>
+    <li><span class="letter">c</span><span><b>Détruire, puis frapper</b> : il brise jusqu'à 8 d'armure, puis frappe pour 6. Deux effets dans une seule intention.</span></li>
+  </ul>
+  <div class="grid">
+    <figure><div class="frame"><img src="q3c_avant.png" alt="Avant le coup : le Voleur annonce Brise-armure 8 ; le Paladin a 52 sur 70 PV et 8 d'armure." width="1040" height="970" loading="lazy"></div><figcaption><b>Avant</b> : 52/70 PV, 8 d'armure.</figcaption></figure>
+    <figure><div class="frame"><img src="q3c_a.png" alt="Option a : le coup a ignoré l'armure ; moins 8, 44 sur 70 PV, l'armure toujours à 8." width="1040" height="970" loading="lazy"></div><figcaption><b>a, après</b> : −8 PV, l'armure reste à 8.</figcaption></figure>
+    <figure><div class="frame"><img src="q3c_b.png" alt="Option b : l'armure brisée, moins 8 d'armure en bleu ; 52 sur 70 PV, armure 0." width="1040" height="970" loading="lazy"></div><figcaption><b>b, après</b> : « 🛡️ −8 », les PV intacts, l'armure à 0.</figcaption></figure>
+    <figure><div class="frame"><img src="q3c_c.png" alt="Option c : deux pastilles, Brise-armure 8 et Attaque 6 ; moins 8 d'armure, moins 6 PV, 46 sur 70." width="1040" height="970" loading="lazy"></div><figcaption><b>c, après</b> : l'armure à 0, puis −6 PV.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Proposé pour la maquette</b> : l'icône du bouclier barré (<code>remove_moderator</code>) en orangé (#FF6E40), le texte « 🛡️ −N » en bleu, celui de l'armure perdue d'aujourd'hui. La spec fixe l'icône et la couleur.</p>
+  <div class="reco"><span class="lab">Recommandation : b</span><p>C'est la lettre du catalogue, et cela donne au Voleur un rôle qu'aucun autre ennemi n'a : il ouvre la voie aux autres. Le joueur le lit d'avance sur la pastille et peut le tuer en premier. « Ignorer » reste pour les chevaliers, avec leur vague. La rune <code>piercing</code> ne change pas.</p></div>
+</section>
+
+<section class="q" id="q3d">
+  <div class="qhead">
+    <p class="qnum">Q3d</p>
+    <h3>Plusieurs coups, sur la pastille</h3>
+    <p class="ask">Comment se lit une attaque en plusieurs coups, celle du Loup des ombres ?</p>
+    <p class="context">Chaque coup se résout à part (B54) : le critique, l'esquive, la Foudre, la riposte jouent coup par coup, et la Puissance s'ajoute à chaque coup. Les cartes du héros écrivent déjà « ×N » (<code>card_compact_description.dart:74</code>). Une pastille d'attaque change d'icône et de couleur selon les dégâts : éclair orange sous 6, éclair rose de 6 à 11, flamme de 12 à 19.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Une pastille « 3×2 »</b> : les dégâts d'un coup, puis le nombre de coups. L'icône suit le total (6 : l'éclair rose).</span></li>
+    <li><span class="letter">b</span><span><b>Une pastille par coup</b> : « 3 » et « 3 ».</span></li>
+    <li><span class="letter">c</span><span><b>Une pastille du total</b> : « 6 » ; l'infobulle dit « 2 coups de 3 ».</span></li>
+  </ul>
+  <div class="grid">
+    <figure><div class="frame"><img src="q3d_a_reel.png" alt="Option a, cas réaliste : le Loup des ombres entre le Squelette et le Zombie, une pastille 3 fois 2." width="960" height="477" loading="lazy"></div><figcaption><b>a, réaliste</b> : « 3×2 ».</figcaption></figure>
+    <figure><div class="frame"><img src="q3d_b_reel.png" alt="Option b, cas réaliste : deux pastilles 3 et 3." width="960" height="477" loading="lazy"></div><figcaption><b>b, réaliste</b> : « 3 » « 3 ».</figcaption></figure>
+    <figure><div class="frame"><img src="q3d_c_reel.png" alt="Option c, cas réaliste : une pastille 6." width="960" height="477" loading="lazy"></div><figcaption><b>c, réaliste</b> : « 6 », comme un coup unique de 6.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3d_a_reel_zoom.png" alt="Zoom de la pastille 3 fois 2." width="440" height="286" loading="lazy"></div><figcaption><b>Zoom ×2, a.</b></figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3d_b_reel_zoom.png" alt="Zoom des deux pastilles 3." width="532" height="286" loading="lazy"></div><figcaption><b>Zoom ×2, b.</b></figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3d_c_reel_zoom.png" alt="Zoom de la pastille 6." width="380" height="286" loading="lazy"></div><figcaption><b>Zoom ×2, c.</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3d_a_pire.png" alt="Option a, pire cas : six ennemis, la meute, le Loup avec Puissance 2, le Golem et la Harpie ; le Loup annonce 5 fois 2." width="1920" height="760" loading="lazy"></div><figcaption><b>a, pire</b> : le plateau plein ; le Loup a +2 Puissance, « 5×2 ».</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3d_b_pire.png" alt="Option b, pire cas : le Loup a deux pastilles 5." width="1920" height="760" loading="lazy"></div><figcaption><b>b, pire</b> : « 5 » « 5 » ; deux pastilles, alors que B6 en compte une par effet.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3d_c_pire.png" alt="Option c, pire cas : le Loup annonce 10." width="1920" height="760" loading="lazy"></div><figcaption><b>c, pire</b> : « 10 », que l'armure lirait comme un seul coup de 10.</figcaption></figure>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>C'est l'écriture des cartes du héros, un seul langage (B1). Elle dit ce que l'armure et l'esquive voient vraiment : deux coups de 3, et non un de 6. Elle tient dans une pastille, ce qui garde la règle « une pastille par effet » de B6.</p></div>
+</section>
+
+<section class="q" id="q3e">
+  <div class="qhead">
+    <p class="qnum">Q3e</p>
+    <h3>Ce que le joueur lit d'une intention choisie</h3>
+    <p class="ask">Une intention tirée au hasard, ou choisie sous condition, s'annonce-t-elle comme les autres ?</p>
+    <p class="context">Toute intention s'annonce un tour avant (vague 1) : elle est tirée à la fin de la phase ennemie et se lit pendant tout votre tour. Le tirage du Loup se fait au même moment ; l'imprévu porte donc sur le tour d'après, pas sur celui-ci.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Annoncée comme toute intention.</b> La fiche dit la règle : « Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Croc 9 (1 sur 3) » ; pour l'alpha : « Invoque tant qu'il a moins de deux rats ».</span></li>
+    <li><span class="letter">b</span><span><b>Annoncée, avec un dé sur la pastille</b>, la marque d'une intention tirée ; l'infobulle le dit aussi.</span></li>
+    <li><span class="letter">c</span><span><b>Non annoncée</b> : une pastille « ? » ; l'infobulle liste les intentions possibles et leurs chances.</span></li>
+  </ul>
+  <div class="grid">
+    <figure><div class="frame"><img src="q3e_a_reel.png" alt="Option a : la pastille 3 fois 2 du Loup et son infobulle, Attaque : 3 fois 2." width="960" height="530" loading="lazy"></div><figcaption><b>a</b> : rien ne distingue l'intention tirée ; la fiche dit la règle.</figcaption></figure>
+    <figure><div class="frame"><img src="q3e_b_reel.png" alt="Option b : un dé au coin de la pastille ; l'infobulle dit tirée au hasard." width="960" height="453" loading="lazy"></div><figcaption><b>b</b> : le dé au coin de la pastille.</figcaption></figure>
+    <figure><div class="frame"><img src="q3e_c_reel.png" alt="Option c : une pastille point d'interrogation ; l'infobulle liste Morsures et Croc et leurs chances." width="960" height="453" loading="lazy"></div><figcaption><b>c</b> : « ? », l'infobulle des possibles.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3e_a_zoom.png" alt="Zoom de l'infobulle de l'option a." width="632" height="284" loading="lazy"></div><figcaption><b>Zoom ×2, a.</b></figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3e_b_zoom.png" alt="Zoom de l'option b : le dé et l'infobulle." width="632" height="316" loading="lazy"></div><figcaption><b>Zoom ×2, b.</b></figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3e_c_zoom.png" alt="Zoom de l'option c : le point d'interrogation et l'infobulle." width="624" height="316" loading="lazy"></div><figcaption><b>Zoom ×2, c.</b></figcaption></figure>
+  </div>
+  <p class="assume"><b>Le Loup est grand</b> (H5) : ses pastilles sont hautes sur l'écran. En b et en c, l'infobulle, plus haute d'une ligne, ne tient plus au-dessus et passe dessous, sur son corps, comme le fait le jeu quand la place manque.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le contrat de lecture reste entier : on sait toujours ce qui arrive ce tour. Ce qui change, c'est le tour d'après, et la fiche le dit. Le dé ajouterait une marque sur un plateau déjà chargé ; « ? » casserait l'annonce, qui est la base des intentions (et les intentions cachées sont P-19, en fin de partie).</p></div>
+</section>
+
+<!-- Prérequis 3 : la meute -------------------------------------------------------------------------------- -->
+<div class="part-title"><p class="eyebrow">Prérequis 3 · la meute</p><h2>Le Rat alpha et ses rats</h2></div>
+
+<section class="q" id="q3f">
+  <div class="qhead">
+    <p class="qnum">Q3f</p>
+    <h3>L'invocation s'annonce-t-elle ?</h3>
+    <p class="ask">L'alpha annonce-t-il son invocation un tour avant, comme une attaque ?</p>
+    <p class="context">C'est une proposition du cadrage (§2), sans numéro. Invoquer prend l'action de l'alpha (B23) ; les rats invoqués se placent de part et d'autre de lui (B18), sur l'arc, d'après leur largeur (B104).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Oui</b> : une pastille « Invocation +1 » (l'icône d'un groupe qui s'agrandit, en violet, la couleur des bonus ennemis), un tour avant ; l'infobulle dit combien de rats il a.</span></li>
+    <li><span class="letter">b</span><span><b>Non</b> : l'alpha annonce sa morsure, et invoque à la place quand il le peut. L'invocation est une surprise.</span></li>
+  </ul>
+  <div class="grid">
+    <figure><div class="frame"><img src="q3f_a_reel.png" alt="Option a, cas réaliste : le Rat alpha seul entre le Squelette et le Zombie, pastille Invocation plus 1, son infobulle." width="960" height="460" loading="lazy"></div><figcaption><b>a, réaliste</b> : l'alpha vient d'entrer, seul ; « +1 ».</figcaption></figure>
+    <figure><div class="frame"><img src="q3f_b_reel.png" alt="Option b, cas réaliste : l'alpha seul annonce une morsure de 6." width="960" height="460" loading="lazy"></div><figcaption><b>b, réaliste</b> : il annonce 6, et invoquera à la place.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3f_apres.png" alt="Après l'invocation : un Rat à la droite de l'alpha ; l'alpha et le rat ont chacun le trait de meute plus 1." width="1120" height="482" loading="lazy"></div><figcaption><b>Après l'invocation</b>, dans les deux options : le rat neuf à sa droite, le lien de meute à +1 (Q3j, Q3k).</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3f_a_pire.png" alt="Option a, pire cas : cinq ennemis, un rat, l'alpha annonçant l'invocation, le Voleur, le Golem et la Harpie." width="1920" height="760" loading="lazy"></div><figcaption><b>a, pire</b> : l'alpha et un premier rat parmi le Voleur, le Golem et la Harpie ; le second rat viendra à sa droite.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3f_b_pire.png" alt="Option b, pire cas : l'alpha annonce 7." width="1920" height="760" loading="lazy"></div><figcaption><b>b, pire</b> : « 7 » annoncé, et le tour suivant un rat de plus sur un plateau plein.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Proposé pour la maquette</b> : l'icône <code>group_add</code>, en violet (#E040FB), comme la Puissance d'un ennemi. La spec fixe l'icône et la couleur.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Une intention annoncée est la règle du jeu ; une invocation surprise contredirait la pastille que le joueur vient de lire. Annoncée, elle lui laisse un choix : tuer l'alpha avant que la meute ne grandisse.</p></div>
+</section>
+
+<section class="q" id="q3g">
+  <div class="qhead">
+    <p class="qnum">Q3g</p>
+    <h3>Quand le rat invoqué agit</h3>
+    <p class="ask">Un rat invoqué agit-il dans la phase où il entre ?</p>
+    <p class="context">Le code n'en fait déjà agir aucun : la liste de ceux qui agissent est figée au premier pas de la phase, et son commentaire nomme « une invocation » (<code>turn_phase_manager.dart:210-217</code>). Mais à la fin de la phase, l'intention de tous avance d'un pas, la sienne comprise : il sauterait le premier pas de son cycle. C'est un défaut à corriger dans la spec ; le Rat n'a qu'un pas, il ne se voit pas encore.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Il agit au tour ennemi suivant</b>, et entre avec son intention annoncée, le premier pas de son cycle, lisible dès votre tour.</span></li>
+    <li><span class="letter">b</span><span><b>Il agit tout de suite</b>, juste après l'alpha, dans la même phase.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Vous voyez toujours ce qui vous frappe avant que cela frappe. B23 fait déjà payer l'invocation d'une action ; la faire frapper dans la foulée la paierait double.</p></div>
+</section>
+
+<section class="q" id="q3h">
+  <div class="qhead">
+    <p class="qnum">Q3h</p>
+    <h3>Deux places dès l'entrée de l'alpha</h3>
+    <p class="ask">La meute compte-t-elle pour deux places dès que l'alpha entre, avant tout rat ?</p>
+    <p class="context">Le plateau a 5 places et 6 ennemis au plus (<code>encounter_system.dart:186-199</code>) ; un Rat prend une demi-place. B21 compte une meute pour 2 places, sans dire depuis quand. La donnée <code>place</code> n'admet aujourd'hui que 1 ou 0,5.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Oui</b> : l'alpha prend 2 places à la composition. La place de ses deux rats est réservée, et une invocation trouve toujours la place libre. Sur l'arc, rien n'est réservé : les voisins glissent quand un rat entre.</span></li>
+    <li><span class="letter">b</span><span><b>Non, 1 place</b> : la meute grandit sur une seconde place si elle est libre. Sinon l'alpha mord au lieu d'invoquer.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>C'est la lecture de B21 par le cadrage. Une meute ne déborde jamais du plateau, et le plafond de 6 ennemis tient : la meute en fait 3 au plus, et les 3 places restantes en portent 3 autres.</p></div>
+</section>
+
+<section class="q" id="q3i">
+  <div class="qhead">
+    <p class="qnum">Q3i</p>
+    <h3>Le prix de l'alpha dans le budget du combat</h3>
+    <p class="ask">Combien coûte l'alpha à la composition, sachant que ses rats entrent sans rien coûter ?</p>
+    <p class="context">Le prix d'un ennemi est <code>tier × 15 + PV / 4 + dégâts × 2 × (1 + critique)</code>, plus 6 s'il porte un effet, multiplié par sa place (<code>encounter_system.dart:215-249</code>). À l'acte 1, niveau 1 : un Rat vaut 11,7 (sa demi-place), deux rats 23,3. L'alpha proposé en Q3m (24 PV, 6, 10 %, son lien) vaut 55,2 seul. B130 tire de ce prix son XP et son or ; B25 dit qu'un rat invoqué ne rapporte rien.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>L'alpha et sa meute pleine</b> : 55,2 + 23,3 = <b>78,5</b>. Il rapporte 75 XP et 20 or (B130), ce qui paie la meute entière, puisque ses rats ne rapportent rien.</span></li>
+    <li><span class="letter">b</span><span><b>L'alpha seul</b> : 55,2, soit 55 XP et 16 or. Le combat est plus dur que son prix ne le dit.</span></li>
+    <li><span class="letter">c</span><span><b>L'alpha et un rat</b> : 66,9, soit 65 XP et 18 or ; une moyenne, la meute n'étant pas pleine dès le premier tour.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le budget mesure la menace, et l'alpha la rétablit tant qu'il vit (B23) : sur un combat, c'est la meute pleine qui compte. Sa récompense couvre ce que les rats ne paient pas. La vague 7 reverra la formule (B64).</p></div>
+</section>
+
+<section class="q" id="q3j">
+  <div class="qhead">
+    <p class="qnum">Q3j</p>
+    <h3>Le lien de meute : sa forme et ses valeurs</h3>
+    <p class="ask">Comment le lien de meute renforce-t-il l'alpha et ses rats ?</p>
+    <p class="context">B22 : le lien porte sur la Puissance seule ; l'alpha gagne « un pourcentage » par rat invoqué vivant, un rat invoqué en gagne un tant que son alpha vit, et les valeurs montrées (+20 % par rat, +25 % pour le rat) sont des exemples. Dans le code, la Puissance est une valeur ajoutée à chaque coup, que les pastilles comptent déjà (<code>enemy_instance.dart:41-52</code>). Un pourcentage de dégâts serait un calcul neuf.</p>
+  </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Avec deux rats</th><th class="num">Alpha (6)</th><th class="num">Rat (3)</th><th>Ce que le joueur lit</th></tr></thead>
+    <tbody>
+      <tr><td>a · +1 Puissance par rat, +1 au rat</td><td class="num">8</td><td class="num">4</td><td>la Puissance, comme celle de l'Orc</td></tr>
+      <tr><td>b · +20 % par rat, +25 % au rat (B22)</td><td class="num">8,4 → 8</td><td class="num">3,75 → 4</td><td>un pourcentage, arrondi à chaque coup</td></tr>
+      <tr><td>c · +2 Puissance par rat, +1 au rat</td><td class="num">10</td><td class="num">4</td><td>la Puissance ; un alpha qui mord à 10, la flamme de 12 à portée</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>De la Puissance fixe</b> : l'alpha +1 par rat invoqué vivant, chaque rat invoqué +1 tant que l'alpha vit. Elle amende la forme de B22 (« un pourcentage »), pas son sens.</span></li>
+    <li><span class="letter">b</span><span><b>Des pourcentages</b>, les exemples de B22.</span></li>
+    <li><span class="letter">c</span><span><b>De la Puissance fixe, plus forte pour l'alpha</b> : +2 par rat, +1 au rat.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Avec deux rats, a et b donnent les mêmes chiffres, mais a passe par la Puissance que le jeu sait déjà montrer, compter et lire dans la fiche. Le joueur voit « +1 » et sait ce que cela fait. La vague 7 pourra durcir la meute.</p></div>
+</section>
+
+<section class="q" id="q3k">
+  <div class="qhead">
+    <p class="qnum">Q3k</p>
+    <h3>La meute à l'écran</h3>
+    <p class="ask">Comment le joueur lit-il le lien de meute, et le rat qui en fait partie ?</p>
+    <p class="context">Un trait se lit par une icône propre, toujours en tête de la ligne des statuts, sa valeur en vert (B136) ; trois icônes au plus, puis « +N », mais un trait n'est jamais caché. Un rat invoqué et un rat libre ont le même sprite ; seul l'invoqué est dans le lien (B22) et ne rapporte rien (B25).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Un trait « Meute » 🐾</b> en tête des statuts de l'alpha et de chaque rat invoqué, avec la Puissance qu'il donne en ce moment (+2, +1). La Puissance entre dans la valeur des pastilles d'attaque ; la fiche explique le lien. Un rat libre n'a pas le trait : c'est ce qui le distingue.</span></li>
+    <li><span class="letter">b</span><span><b>La Puissance ordinaire</b> : ⚡ +N parmi les bonus, sans trait. La fiche dit d'où elle vient.</span></li>
+    <li><span class="letter">c</span><span><b>Le trait de a, plus un lien au sol</b> : un trait ambre des pieds de l'alpha à ceux de ses rats.</span></li>
+  </ul>
+  <div class="grid">
+    <figure><div class="frame"><img src="q3k_a_reel.png" alt="Option a, cas réaliste : le Squelette, un rat, l'alpha, un rat ; une patte et plus 1 sur chaque rat, plus 2 sur l'alpha." width="1530" height="569" loading="lazy"></div><figcaption><b>a, réaliste</b> : 🐾 +1 sur les rats, +2 sur l'alpha ; ils annoncent 4 et 8.</figcaption></figure>
+    <figure><div class="frame"><img src="q3k_b_reel.png" alt="Option b, cas réaliste : un éclair plus 1 sur chaque rat, plus 2 sur l'alpha." width="1530" height="569" loading="lazy"></div><figcaption><b>b, réaliste</b> : ⚡ +1, ⚡ +2 ; rien ne dit qu'ils sont liés.</figcaption></figure>
+    <figure><div class="frame"><img src="q3k_c_reel.png" alt="Option c, cas réaliste : les traits de a, et un trait ambre au sol de l'alpha à chaque rat." width="1530" height="569" loading="lazy"></div><figcaption><b>c, réaliste</b> : le lien au sol, en partie sous la barre du héros.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3k_a_pire.png" alt="Option a, pire cas : six ennemis ; les rats empoisonnés et vulnérables, l'alpha affaibli et empoisonné ; la patte toujours en tête." width="1920" height="760" loading="lazy"></div><figcaption><b>a, pire</b> : le plateau plein, des altérations sur la meute ; la patte reste en tête.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3k_b_pire.png" alt="Option b, pire cas : la Puissance de meute passe après les altérations, cachée sous plus 1 sur l'alpha et sur un rat." width="1920" height="760" loading="lazy"></div><figcaption><b>b, pire</b> : les altérations passent d'abord ; le ⚡ de la meute se cache sous « +1 ».</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3k_c_pire.png" alt="Option c, pire cas : les traits de a et le lien au sol sur le plateau plein." width="1920" height="760" loading="lazy"></div><figcaption><b>c, pire</b> : le lien au sol parmi six ennemis.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3k_a_pire_zoom.png" alt="Zoom de la meute, option a." width="1716" height="420" loading="lazy"></div><figcaption><b>Zoom ×2, a, pire.</b></figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3k_b_pire_zoom.png" alt="Zoom de la meute, option b : plus 1 en ambre au bout des statuts." width="1716" height="420" loading="lazy"></div><figcaption><b>Zoom ×2, b, pire.</b></figcaption></figure>
+    <figure><div class="frame"><img src="q3k_fiche.png" alt="La fiche du Rat alpha ouverte, option a : section Traits, Meute plus 2 et sa phrase." width="1920" height="1080" loading="lazy"></div><figcaption><b>a, la fiche de l'alpha</b>.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3k_fiche_zoom.png" alt="Zoom de la fiche : Traits, Meute plus 2, plus 1 Puissance par rat invoqué vivant, 2 sur 2." width="660" height="536" loading="lazy"></div><figcaption><b>Zoom ×2, la fiche.</b></figcaption></figure>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le trait réutilise B136 : toujours visible, en tête, même sous les altérations. Il distingue le rat invoqué du rat libre sans changer de sprite. Le lien au sol (c) ajoute un dessin neuf qui passe sous la barre du héros et se perd sur un plateau plein.</p></div>
+</section>
+
+<section class="q" id="q3l">
+  <div class="qhead">
+    <p class="qnum">Q3l</p>
+    <h3>Un rat invoqué et les effets « à chaque ennemi abattu »</h3>
+    <p class="ask">Tuer un rat invoqué déclenche-t-il ce qui se déclenche à la mort d'un ennemi ?</p>
+    <p class="context">À chaque mort, le jeu déclenche le passif <i>Frénésie</i> (+2 Puissance et une pioche) et deux reliques, Essence spirituelle (+1 Mana) et Croc vampirique (8 PV) (<code>run_controller.dart:518-521</code>). Un rat de 8 PV que l'alpha réinvoque à volonté (B23) deviendrait une source : avec le Croc, 8 PV par rat tué. L'XP et l'or se comptent à la victoire, que B25 règle déjà.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Non</b> : un rat invoqué porte une marque qui l'écarte des récompenses (B25) et des effets de mort. Sa fiche le dit.</span></li>
+    <li><span class="letter">b</span><span><b>Oui</b> : seul le butin lui est refusé (B25) ; la meute devient une ressource que le joueur peut faire durer.</span></li>
+    <li><span class="letter">c</span><span><b>Oui, mais une fois par place</b> : les deux premiers rats déclenchent, les réinvoqués non.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>B25 en est l'esprit : le combat contre un alpha ne doit pas se gagner en le laissant invoquer. La règle se dit en une phrase, et le Nécromancien du tier 3 en héritera.</p></div>
+  <p class="assume"><b>Ce qui compte les ennemis vivants</b> (une carte qui monte avec leur nombre) compte les rats invoqués : ils sont vivants et ciblables.</p>
+</section>
+
+<!-- Prérequis 3 : les valeurs ----------------------------------------------------------------------------- -->
+<div class="part-title"><p class="eyebrow">Prérequis 3 · les valeurs</p><h2>Les sept ennemis, chiffrés</h2></div>
+
+<section class="q" id="q3m">
+  <div class="qhead">
+    <p class="qnum">Q3m</p>
+    <h3>Les valeurs, et la Faiblesse du Squelette</h3>
+    <p class="ask">Ces valeurs vous conviennent-elles pour faire entrer le tier 2 ?</p>
+    <p class="context">Elles suivent les règles du tier 1. Le critique est uniforme et bas (B129) : ici 10 %, celui du Squelette, et 20 % pour le Loup, dont le « critique haut » est le concept. L'XP est le prix arrondi aux 5 du dessous, et l'or vaut 5 + XP / 5 (B130). Le prix est celui de l'acte 1, niveau 1, avec le +6 d'un ennemi à effet. L'ancre est le Squelette d'aujourd'hui : 22 PV, 8 et 10 %, puis 10, à 53,1. Ces valeurs supposent les options recommandées (Q1c a, Q3b a, Q3c b, Q3d a, Q3i a, Q3j a).</p>
+  </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Ennemi</th><th class="num">PV</th><th class="num">Dégâts</th><th class="num">Critique</th><th>Intentions</th><th class="num">Prix</th><th class="num">XP · or</th></tr></thead>
+    <tbody>
+      <tr><td><b>Rat alpha</b></td><td class="num">24</td><td class="num">6</td><td class="num">10 %</td><td>Invocation (+1 Rat) tant qu'il a moins de 2 rats, sinon Morsure 6 ; trait Meute</td><td class="num">55,2 + 23,3</td><td class="num">75 · 20</td></tr>
+      <tr><td><b>Squelette</b></td><td class="num">22</td><td class="num">8</td><td class="num">10 %</td><td>Attaque 8 + Faiblesse 1 (1 tour), puis Attaque 10</td><td class="num">59,1</td><td class="num">50 · 15 (gardés)</td></tr>
+      <tr><td><b>Zombie enragé</b></td><td class="num">26</td><td class="num">5</td><td class="num">10 %</td><td>Morsure 5 + Poison 2 (3 tours), puis Morsure 7 + Poison 1 (3 tours)</td><td class="num">53,5</td><td class="num">50 · 15</td></tr>
+      <tr><td><b>Loup des ombres</b></td><td class="num">18</td><td class="num">3×2</td><td class="num">20 %</td><td>Tirage : Morsures 3×2 (2 chances sur 3) ou Croc 9 (1 sur 3)</td><td class="num">48,9</td><td class="num">45 · 14</td></tr>
+      <tr><td><b>Voleur des cryptes</b></td><td class="num">20</td><td class="num">6</td><td class="num">10 %</td><td>Brise-armure 8, puis Dague 6</td><td class="num">54,2</td><td class="num">50 · 15</td></tr>
+      <tr><td><b>Golem d'argile</b></td><td class="num">30</td><td class="num">12</td><td class="num">10 %</td><td>Armure +10, puis Coup lourd 12</td><td class="num">63,9</td><td class="num">60 · 17</td></tr>
+      <tr><td><b>Harpie</b></td><td class="num">20</td><td class="num">6</td><td class="num">10 %</td><td>Serres 6 + Vulnérable 1 (2 tours), puis Serres 7</td><td class="num">54,2</td><td class="num">50 · 15</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Le tableau</b>, et la Faiblesse du Squelette <b>sur son premier coup</b> : Attaque 8 + Faiblesse 1, puis Attaque 10. Le Squelette garde 50 XP et 15 or, comme B130 le fait pour les ennemis d'aujourd'hui ; son prix monte de 6 de lui-même.</span></li>
+    <li><span class="letter">b</span><span><b>Le tableau</b>, mais la Faiblesse <b>en troisième pas</b> : Attaque 8, Attaque 10, Faiblesse 2 seule (2 tours). Un tour sans dégâts, puis deux tours affaiblis.</span></li>
+    <li><span class="letter">c</span><span><b>Les six neufs au gabarit du Squelette</b> (22 PV, 8 dégâts), seul leur effet les distinguant ; le Squelette comme en a.</span></li>
+  </ul>
+  <p class="assume"><b>Ce que le tableau suppose.</b> Le Loup est chiffré sur ses dégâts totaux (6), sans le +6 : plusieurs coups et un tirage ne sont pas des effets posés. Le Voleur paie le +6 : briser l'armure est un effet. L'Armure du Golem ne paie rien, comme l'Armure et la Puissance d'aujourd'hui. Le Golem frappe à 12, sa flamme est celle d'un coup lourd. Aucune intention n'a trois effets : le « +1 » de B6 reste reporté (B56).</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Les règles B129 et B130 tiennent sans exception, et la Faiblesse, posée avec un coup, se lit sur sa pastille dès le premier tour (avec Q3a a, elle affaiblit votre tour suivant). Les valeurs seront revues par la refonte de la difficulté, en vague 7 (B64) : il s'agit de faire entrer le tier, pas de l'équilibrer.</p></div>
+</section>
+
+<!-- Synthèse ------------------------------------------------------------------------------------------------ -->
+<section class="q" id="synthese">
+  <div class="qhead">
+    <p class="qnum">Synthèse</p>
+    <h3>Les seize questions en une table</h3>
+  </div>
+  <div class="tablewrap">
+    <table class="summary">
+      <thead><tr><th>Question</th><th>Le sujet</th><th>Les options</th><th>Recommandée</th></tr></thead>
+      <tbody>
+        <tr><td>Q1a</td><td>La liste des ennemis</td><td>a les sept · b sans la Harpie · c sans la Harpie ni le Zombie</td><td>a</td></tr>
+        <tr><td>Q1b</td><td>Les familles des cinq neufs</td><td>a chacun la sienne, signée par son mécanisme · b le Zombie avec le Squelette · c pas encore</td><td>a</td></tr>
+        <tr><td>Q1c</td><td>Le porteur du choix d'intention</td><td>a l'alpha (condition) et le Loup (tirage) · b le Loup seul · c le Voleur, sur votre armure</td><td>a</td></tr>
+        <tr><td>Q3a</td><td>Quand un statut vieillit</td><td>a à la fin du tour de son porteur · b aujourd'hui, une durée de plus · c un saut au premier vieillissement</td><td>a</td></tr>
+        <tr><td>Q3b</td><td>L'armure d'un ennemi</td><td>a retombe au début de son tour · b reste · c perd la moitié</td><td>a</td></tr>
+        <tr><td>Q3c</td><td>Le perce-armure du Voleur</td><td>a ignorer · b détruire, sans toucher les PV · c détruire puis frapper</td><td>b</td></tr>
+        <tr><td>Q3d</td><td>Plusieurs coups, sur la pastille</td><td>a « 3×2 » · b une pastille par coup · c le total</td><td>a</td></tr>
+        <tr><td>Q3e</td><td>Une intention choisie, à l'écran</td><td>a annoncée, la fiche dit la règle · b un dé sur la pastille · c « ? »</td><td>a</td></tr>
+        <tr><td>Q3f</td><td>L'invocation annoncée</td><td>a oui, « Invocation +1 » · b non, une surprise</td><td>a</td></tr>
+        <tr><td>Q3g</td><td>Quand le rat invoqué agit</td><td>a au tour ennemi suivant · b tout de suite</td><td>a</td></tr>
+        <tr><td>Q3h</td><td>Deux places dès l'entrée</td><td>a oui · b une place, la meute grandit si elle peut</td><td>a</td></tr>
+        <tr><td>Q3i</td><td>Le prix de l'alpha</td><td>a avec sa meute pleine · b seul · c avec un rat</td><td>a</td></tr>
+        <tr><td>Q3j</td><td>Le lien de meute</td><td>a +1 Puissance par rat, +1 au rat · b des pourcentages · c +2 par rat, +1 au rat</td><td>a</td></tr>
+        <tr><td>Q3k</td><td>La meute à l'écran</td><td>a un trait 🐾 · b la Puissance ordinaire · c le trait et un lien au sol</td><td>a</td></tr>
+        <tr><td>Q3l</td><td>Les effets de mort d'un rat invoqué</td><td>a aucun · b tous · c les deux premiers</td><td>a</td></tr>
+        <tr><td>Q3m</td><td>Les valeurs, la Faiblesse du Squelette</td><td>a le tableau, la Faiblesse au premier coup · b en troisième pas · c au gabarit du Squelette</td><td>a</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Maquettes composées en 1080p par <code>maquettes_tier2.py</code>, dans ce dossier. Le script reprend le dessin de <code>maquettes_tier1.py</code> (la page des questions de la vague 4) : l'arc, la pile d'un ennemi, les pastilles et leurs icônes Material, la ligne des statuts, la fiche, l'infobulle, les textes flottants. Toutes ces mesures ont été relues dans le code de <code>main</code> le 03/12. Les sources : le décor de combat de la forêt du jeu, les sprites du tier 1 du jeu, les sept du tier 2 exportés de leurs <code>.aseprite</code> (calques Créature et Ombre), le Paladin de dos, les marques des tiers 1 et 2. Ce qui n'existe pas encore est dessiné en proposition, à fixer par la spec : la pastille d'invocation, celle de l'armure brisée, celles de la Faiblesse et du Vulnérable posés par un ennemi, « ×N », le dé, le trait de meute. Ce sont des maquettes, pas des captures du jeu.</p>
+  <p>Les décisions acquises citées sont celles du cadrage du bestiaire, §1 (B1, B2, B6, B15, B16, B18, B21 à B25, B54, B56, B64, B70, B104, B129 à B131, B136). Les questions sont celles des prérequis 1 et 3 de la fiche de la vague 5. Q3b est née du relevé du code ; Q3l, d'un piège de la fiche.</p>
+</footer>
+</div>
+</body>
+</html>
