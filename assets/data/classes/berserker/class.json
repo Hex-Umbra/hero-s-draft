@@ -7,6 +7,7 @@
   "classCard": "assets/data/classes/berserker/berserker.png",
   "combatSprite": "assets/data/classes/berserker/combat.png",
   "combatShadow": "assets/data/classes/berserker/combat_shadow.png",
+  "portraitSprite": "assets/data/classes/berserker/portrait.png",
   "themeColor": "#F44336",
   "maxHp": 80,
   "maxMana": 3,
