@@ -642,6 +642,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       // carte aussi : le modele la refuse (A30).
       'combatSprite': AssetSlot.image('combat.png'),
       'combatShadow': AssetSlot.image('combat_shadow.png'),
+      // Optionnel : le heros de face pour les menus, quand le combat le montre
+      // de dos. `HeroData.menuSprite` retombe sinon sur `combatSprite`.
+      'portraitSprite': AssetSlot.image('portrait.png', isRequired: false),
       // Optionnelle : les trois classes livrees n'ont pas d'icone dessinee, et
       // `ClassIdentity.imageOf` retombe alors sur `classCard`.
       'iconPath': AssetSlot.image('icon.png', isRequired: false),

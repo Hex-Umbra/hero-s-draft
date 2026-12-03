@@ -6,7 +6,7 @@ import '../class_identity.dart';
 /// Le fond du médaillon, sous la couleur de la classe (`retenue.html:215`).
 const Color _medalDepth = Color(0xFF0D0F18);
 
-/// Le médaillon d'une classe : un cadrage de son sprite de combat sur un fond
+/// Le médaillon d'une classe : un cadrage de son sprite de face sur un fond
 /// radial à sa couleur (spec P-05 vague 4 bis, §4.2, A17).
 ///
 /// Le sprite y est à 220 % de la largeur du disque, centré, calé à 4 % du haut
@@ -51,7 +51,7 @@ class ClassMedal extends StatelessWidget {
           maxWidth: spriteWidth,
           maxHeight: double.infinity,
           child: Image.asset(
-            hero.combatSprite,
+            hero.menuSprite,
             width: spriteWidth,
             filterQuality: FilterQuality.medium,
           ),

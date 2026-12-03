@@ -75,6 +75,34 @@ void main() {
     );
   });
 
+  test('portraitSprite est optionnel, et menuSprite retombe sur combatSprite',
+      () {
+    final without = HeroData.fromJson(base());
+    expect(without.portraitSprite, isNull);
+    expect(without.menuSprite, 'assets/data/classes/gambler/combat.png');
+
+    final withPortrait = HeroData.fromJson(
+      base()..['portraitSprite'] = 'assets/data/classes/gambler/portrait.png',
+    );
+    expect(withPortrait.portraitSprite,
+        'assets/data/classes/gambler/portrait.png');
+    expect(withPortrait.menuSprite, 'assets/data/classes/gambler/portrait.png');
+    expect(withPortrait.combatSprite, 'assets/data/classes/gambler/combat.png');
+  });
+
+  test('portraitSprite ne partage pas le fichier du sprite de combat (A30)', () {
+    expect(
+      () => HeroData.fromJson(
+        base()..['portraitSprite'] = 'assets/data/classes/gambler/combat.png',
+      ),
+      throwsA(isA<FormatException>().having(
+        (e) => e.message,
+        'message',
+        allOf(contains('combatSprite'), contains('portraitSprite')),
+      )),
+    );
+  });
+
   test('iconPath est lu quand il est present', () {
     final hero = HeroData.fromJson(
       base()..['iconPath'] = 'assets/data/classes/gambler/icon.png',

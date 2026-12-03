@@ -38,6 +38,9 @@ void main() {
     check('classes', 'classCard');
     check('classes', 'combatSprite');
     check('classes', 'combatShadow');
+    // `portraitSprite` est optionnel : seul le Paladin, montre de dos au
+    // combat, en porte un.
+    check('classes', 'portraitSprite');
     // `iconPath` est optionnel — les trois classes livrees n'en portent pas,
     // et la garde `path == null` ci-dessus les laisse donc passer. Ce qui est
     // controle ici, c'est le cas d'une classe **creee par l'outil** :

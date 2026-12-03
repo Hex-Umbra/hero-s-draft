@@ -7,6 +7,7 @@
   "classCard": "assets/data/classes/mage/mage.png",
   "combatSprite": "assets/data/classes/mage/combat.png",
   "combatShadow": "assets/data/classes/mage/combat_shadow.png",
+  "portraitSprite": "assets/data/classes/mage/portrait.png",
   "themeColor": "#9C27B0",
   "maxHp": 60,
   "maxMana": 3,

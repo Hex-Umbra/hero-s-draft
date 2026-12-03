@@ -605,6 +605,16 @@ void main() {
           offenders.add('${hero.id} → $wanted manquant');
         }
       }
+      final portrait = hero.portraitSprite;
+      if (portrait != null) {
+        final wanted = 'assets/data/classes/${hero.id}/portrait.png';
+        if (portrait != wanted) {
+          offenders.add('${hero.id} → portraitSprite vaut "$portrait"');
+        }
+        if (!File(wanted).existsSync()) {
+          offenders.add('${hero.id} → $wanted manquant');
+        }
+      }
     }
 
     for (final enemy in registry.enemies) {

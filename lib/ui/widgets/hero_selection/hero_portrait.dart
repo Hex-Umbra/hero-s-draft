@@ -71,7 +71,7 @@ class _SpriteImageState extends State<SpriteImage> {
 }
 
 /// Le portrait du héros dans la scène (spec P-05 vague 4 bis, §4.2, B158) :
-/// son sprite de combat, ses pieds sur le centre de l'ombre de la fiche, à
+/// son sprite de face ([HeroData.menuSprite]), ses pieds sur le centre de l'ombre de la fiche, à
 /// l'échelle de B105 — net à un entier de pixels physiques, lissé sinon. La
 /// scène le pose en ses propres coordonnées (D6) : [k] est son facteur, [dpr]
 /// le rapport de pixels de l'écran.
@@ -90,7 +90,7 @@ class ScenePortrait extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SpriteImage(
-      asset: hero.combatSprite,
+      asset: hero.menuSprite,
       builder: (context, image) {
         final scale = widePortraitScale(k, dpr);
         return Stack(
@@ -119,7 +119,7 @@ class ScenePortrait extends StatelessWidget {
 }
 
 /// Le portrait du héros en disposition étroite (§5, B154), sans `k` : son
-/// sprite de combat dans une [zone] de large, aligné en bas au centre, à
+/// sprite de face dans une [zone] de large, aligné en bas au centre, à
 /// l'échelle de `narrowPortraitScale` — net à un entier de pixels physiques
 /// s'il tient dans la zone, lissé sinon.
 class NarrowPortrait extends StatelessWidget {
@@ -134,7 +134,7 @@ class NarrowPortrait extends StatelessWidget {
     return SizedBox(
       width: zone,
       child: SpriteImage(
-        asset: hero.combatSprite,
+        asset: hero.menuSprite,
         builder: (context, image) {
           final scale = narrowPortraitScale(
             zone: zone,
