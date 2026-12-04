@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Frappe du mage : la carte brûle, le bâton tire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idée du propriétaire, montrée en maquette animée
+   IDEA    les mêmes codes que les planches de questions des effets visuels
+   PICTURE le combat rejoué en boucle, sur le vrai décor, avec les vrais sprites et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 92ch; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas { display: block; width: 100%; height: auto; }
+figure canvas.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une idée, une maquette</p>
+  <h1>La Frappe du mage : la carte brûle, le bâton tire</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>La Frappe du paladin et celle du berserker, gardées telles quelles pour eux, déclinées pour le mage. Un mage ne frappe pas avec son bâton : son bâton apparaît, et du haut du bâton un projectile de la même couleur que la flamme est envoyé sur l'ennemi.</p></div>
+  <div class="prose">
+    <p>La maquette rejoue le coup en boucle, en 1080p, sur le décor de la forêt, avec les vrais sprites. Ce qui existe déjà vient du code : la taille de la carte qu'on tient, le contour ambre de la cible, la secousse, la teinte, les particules et le nombre flottant d'un coup reçu. Ce qui est nouveau est une proposition : la combustion, le bâton, la charge, le projectile, l'éclat. Les durées sont celles de la Frappe du paladin (<code>../2026-12-04_frappe_epee_paladin/</code>), impact à 1,00 s compris. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#frappe">La Frappe</a><a href="#comparer">Aujourd'hui</a><a href="#trois">Trois Frappes</a><a href="#donnees">Dans les données</a></nav>
+</div>
+
+<section class="s" id="frappe">
+  <h2>La Frappe proposée</h2>
+  <p class="context">La carte quitte la main et grossit à 1,25 fois sa taille, comme aujourd'hui pendant qu'on la tient. Au-dessus du Gobelin, celui-ci prend le contour ambre de la cible. Au lâcher, la carte brûle sur place. Le bâton apparaît en l'air, au-dessus et à droite du mage, loin de celui qu'il tient déjà. Sa flamme se charge : le bâton se penche en arrière, des éclats violets sont aspirés et une boule de lumière grossit au bout. Au tir, le bâton pique vers le Gobelin et la boule part du haut du bâton, sur un arc, avec une traînée et des étincelles. Elle touche le Gobelin à l'instant de l'impact, dans un éclair violet, un anneau qui s'ouvre et des étincelles.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="La Frappe proposée, écran entier : la carte glisse de la main jusqu'au Gobelin et brûle de bas en haut ; le bâton du mage apparaît près de lui et tire un projectile violet qui touche le Gobelin."></canvas></div><figcaption><b>L'écran entier</b> : Frappe sur le Gobelin, 6 dégâts.</figcaption></figure>
+    <figure><div class="frame"><canvas class="px" data-key="propose" data-view="zoom" aria-label="Zoom ×2 sur le Gobelin et le bâton : la carte qui brûle, la charge et le projectile."></canvas></div><figcaption><b>Zoom ×2</b>, sans lissage : le front de braises sur une grille de 3 px, le bâton et sa charge au pixel près.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody>
+        <tr><td>Le lâcher</td><td class="num">0,00 s</td><td class="num">—</td><td>La carte est lâchée sur le Gobelin ; il perd son contour ambre.</td></tr>
+        <tr><td>La carte brûle</td><td class="num">0,00 s</td><td class="num">0,62 s</td><td>Un front irrégulier monte du bas : la carte roussit au-dessus, un liseré de braises jaune, orange et rouge, puis plus rien. 46 braises s'en échappent et montent.</td></tr>
+        <tr><td>Le bâton apparaît</td><td class="num">0,34 s</td><td class="num">0,65 s</td><td>En l'air, au-dessus et à droite du mage, flamme en haut : un éclair blanc, puis ses couleurs, de 80 % à 100 % de sa taille, en montant de 20 px, dans une lueur violette qui vacille.</td></tr>
+        <tr><td>La charge</td><td class="num">0,62 s</td><td class="num">0,78 s</td><td>Il se penche en arrière, à l'opposé de la cible ; des éclats violets sont aspirés par la flamme, la lueur enfle et une boule de lumière y grossit.</td></tr>
+        <tr class="hit"><td>Le tir</td><td class="num">0,78 s</td><td class="num">1,00 s</td><td>Le bâton pique vers la cible ; la boule part du haut du bâton et vole sur un arc, de plus en plus vite, avec une traînée et des étincelles qui retombent. <b>Impact à 1,00 s</b> : un éclair, un anneau qui s'ouvre jusqu'à 95 px, 16 étincelles.</td></tr>
+        <tr><td>Le bâton s'efface</td><td class="num">1,03 s</td><td class="num">1,37 s</td><td>Il se redresse et part en poussière violette ; l'éclat s'éteint à 1,50 s.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> La combustion, l'apparition, l'effacement et l'impact à 1,00 s sont ceux de la Frappe du paladin ; l'élan et le coup y deviennent la charge (0,16 s) et le vol du projectile (0,22 s). La place du bâton, en l'air à droite du mage : le sprite du mage tient déjà le sien, et un second bâton juste à côté se lisait comme un doublon. Le bâton, dessiné pour la maquette d'après celui de ce sprite, avec ses teintes : ce n'est pas un sprite du jeu. L'arc du vol, qui monte d'autant plus que la cible est loin, pour passer au-dessus des autres ennemis. Le point d'impact, un peu au-dessus du centre de la cible. Le projectile, l'éclat et leur couleur, le violet de la flamme. La combustion et ses braises, identiques à celles du paladin.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Aujourd'hui, et proposée</h2>
+  <p class="context">Le même geste de joueur, la même cible. Aujourd'hui, au lâcher, la carte recule de 40 px, file au centre du Gobelin et rétrécit ; l'entaille rouge tombe à l'impact.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="actuel" data-view="crop" aria-label="Aujourd'hui : la carte file au centre du Gobelin et rétrécit, une entaille rouge."></canvas></div><figcaption><span class="big">0,30 s</span><br><b>Aujourd'hui</b> : du lâcher à l'impact.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="Proposée : la carte brûle, le bâton apparaît et tire un projectile violet sur le Gobelin."></canvas></div><figcaption><span class="big">1,00 s</span><br><b>Proposée</b> : du lâcher à l'impact, soit 0,70 s de plus par Frappe.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="trois">
+  <h2>Trois Frappes d'affilée</h2>
+  <p class="context">Frappe est la carte la plus jouée : le coût se compte sur un tour. Ici, trois Frappes sur les trois ennemis, la suivante saisie 0,1 s après l'impact de la précédente.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="trois-actuel" data-view="full" aria-label="Aujourd'hui : trois Frappes d'affilée sur le Kobold, le Gobelin et le Rat."></canvas></div><figcaption><span class="big">2,90 s</span><br><b>Aujourd'hui</b> : le troisième impact.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="trois-propose" data-view="full" aria-label="Proposée : trois Frappes d'affilée, chacune avec sa carte qui brûle, le bâton et son projectile."></canvas></div><figcaption><span class="big">5,00 s</span><br><b>Proposée</b> : le troisième impact, 2,10 s plus tard.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Ce que la maquette suppose.</b> Que le joueur peut saisir la carte suivante pendant que le bâton s'efface (1,03 à 1,37 s), et qu'un geste de joueur dure 0,5 s. Les barres de vie ne baissent pas : ce sont des calques fixes.</p>
+</section>
+
+<section class="s" id="donnees">
+  <h2>Dans les données</h2>
+  <p class="context">L'idée entre dans le système de séquences du document de conception (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>, §4) avec deux ajouts. <b>Une variante par classe</b> : une séquence rangée dans le dossier d'un héros remplace la séquence commune quand c'est lui qui joue la carte ; le dossier porte l'appartenance, comme pour les signatures, et la carte ne change pas. <b>Deux primitives</b> : <code>burn</code>, qui consume l'acteur, et <code>weapon</code>, qui fait apparaître et bouger une image du héros. Le mage n'en demande pas d'autre : son tir est la primitive <code>projectile</code> du document (§4.4), qui sait déjà voler en arc, partie du haut de l'arme au lieu du lanceur, un nouvel ancrage <code>weapon_tip</code> ; la charge et l'éclat se composent de <code>particles</code> et <code>flash</code>.</p>
+  <pre><code>assets/data/vfx/strike.json                     la Frappe commune
+assets/data/classes/paladin/vfx/strike.json     la Frappe quand le paladin la joue
+assets/data/classes/mage/vfx/strike.json        la Frappe quand le mage la joue
+assets/data/classes/mage/vfx/staff.png          son bâton</code></pre>
+  <pre><code>{
+  "id": "strike",
+  "steps": [
+    { "at": 0.00, "do": "burn",   "on": "actor", "duration": 0.62, "cell": 3 },
+    { "at": 0.34, "do": "weapon", "image": "staff", "pose": "appear", "duration": 0.31 },
+    { "at": 0.62, "do": "weapon", "pose": "charge", "duration": 0.16 },
+    { "at": 0.62, "do": "particles", "at_anchor": "weapon_tip", "inward": true, "color": "#A64DFF", "duration": 0.16 },
+    { "at": 0.78, "do": "weapon", "pose": "cast", "duration": 0.08 },
+    { "at": 0.78, "do": "projectile", "from": "weapon_tip", "to": "target", "path": "arc", "color": "#A64DFF", "trail": true, "duration": 0.22 },
+    { "at": 1.00, "do": "impact" },
+    { "at": 1.00, "do": "flash", "on": "target", "color": "#A64DFF" },
+    { "at": 1.00, "do": "particles", "on": "target", "count": 16, "color": "#A64DFF", "duration": 0.50 },
+    { "at": 1.03, "do": "weapon", "pose": "fade", "duration": 0.34 }
+  ]
+}</code></pre>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms des primitives, de leurs poses et de leurs champs sont à écrire avec le reste du document. Les trois Frappes de héros, paladin, berserker et mage, partagent les mêmes temps et la même combustion ; elles ne diffèrent que par l'image et les poses ; le mage y ajoute le tir.</p>
+</section>
+
+<footer>
+  <p>Les calques de la scène viennent de la planche des questions P1 et P2 du 04/12 (<code>../2026-12-04_effets_visuels_questions_p/maquettes_vfx.py</code>). Ils sont recomposés avec le mage par <code>calques_mage.py</code> ; le bâton est dessiné par <code>baton_mage.py</code>, dans ce dossier. La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_frappe_baton_mage.mp4">la vidéo de démonstration</a> (1 min 04, 1080p). Les valeurs reprises du code : la carte tenue à 1,25 fois sa taille et son inclinaison (<code>card_interaction_handler.dart</code>), le contour ambre de la cible (<code>silhouette_fx.dart</code>), le vol et l'entaille d'aujourd'hui (<code>card_animator.dart</code>, <code>slash_effect.dart</code>), la secousse, la teinte et les particules d'un coup reçu (<code>combat_entity.dart</code>), le nombre flottant (<code>floating_text.dart</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.FrappeRendu;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [500, 250, 880, 495, 1], zoom: [790, 290, 420, 460, 2] };
+const cycleOf = (key) => (key.startsWith("trois") ? R.CYCLE_TROIS : R.CYCLE);
+const scenes = new Map();
+function sceneCtx(key) {
+  if (!scenes.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    scenes.set(key, cv.getContext("2d"));
+  }
+  return scenes.get(key);
+}
+
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = R.TIMES.release + 0.6; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const done = new Map();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key;
+    const t = FROZEN !== null ? FROZEN : clock % cycleOf(key);
+    const sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.set(key, t); }
+    const v = VIEWS[cv.dataset.view];
+    const cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const tc = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const rel = tc - R.TIMES.release;
+  clockEl.textContent = (rel >= 0 ? "lâcher + " + rel.toFixed(2) : "t = " + tc.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>
