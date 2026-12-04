@@ -75,6 +75,7 @@ Toute référence `fichier:ligne` de ce document a été lue le 2026-12-03 sur l
 | **B46, B51, B65** | Un mécanisme se construit avec l'ennemi qui s'en sert ; les sept sprites sont livrés (prérequis 2 rempli) | §2, §4.8 |
 | **B58** | +6, une fois, au prix d'un ennemi qui porte un effet | §4.7 |
 | **B99 à B117** (dont **B103, B104, B106, B107, B108, B113**) | L'arc, les statuts en icônes, la fiche qui s'agrandit, les pastilles au-dessus de la barre : rien ne change, hors l'ordre des cartes sur l'arc qui suit celui des ennemis (A20) | A20, §6 |
+| **B184** (amende **B104**) | Tranchée par le propriétaire le 04/12, aux tests de la vague, après la livraison : quand deux voisins se touchent sur l'arc, l'arc garde ses bords et ses écarts s'ajustent ; le côte à côte ne vient que si même l'arc ajusté ne tient plus. Un rat invoqué ne range plus tout le groupe au centre | `arc_layout.dart` |
 | **B138 à B140, B142 à B145** | Lus et tenus : l'esquive et la riposte ne concernent que les coups du héros, que ce lot ne touche pas | — |
 | **B141** | Bornée à `0.6.4` (« en `0.6.4` ») : le nom propre d'une intention du tier 2 n'est pas une décision acquise — **P1, tranchée par B180** | P1, §6.2, §6.4 |
 
