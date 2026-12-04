@@ -2365,6 +2365,40 @@ abstract class AppLocalizations {
   /// **'Intent not known yet.'**
   String get sheetIntentWaiting;
 
+  /// No description provided for @sheetIntentRuleWeighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks at random: {options}.'**
+  String sheetIntentRuleWeighted(String options);
+
+  /// No description provided for @intentRuleOptionFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({weight} in {total})'**
+  String intentRuleOptionFirst(String label, int weight, int total);
+
+  /// No description provided for @intentRuleOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({weight} in {total})'**
+  String intentRuleOption(String label, int weight, int total);
+
+  /// No description provided for @intentRuleOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get intentRuleOr;
+
+  /// No description provided for @sheetIntentRuleConditional.
+  ///
+  /// In en, this message translates to:
+  /// **'Summons while it has fewer than {max, select, 1{one} 2{two} 3{three} other{{max}}} {summonedPlural}; otherwise, {label}.'**
+  String sheetIntentRuleConditional(
+    String max,
+    String summonedPlural,
+    String label,
+  );
+
   /// No description provided for @heroHpBar.
   ///
   /// In en, this message translates to:

@@ -39,6 +39,10 @@ class EnemySheetView {
   final List<IntentPip> pips;
   final String intentName;
   final String intentSentence;
+
+  /// La règle d'un ennemi qui choisit son intention, sous sa phrase (A29,
+  /// B180) ; nulle en cycle.
+  final String? intentRule;
   final List<SheetEntry> traits;
   final List<SheetEntry> bonuses;
   final List<SheetEntry> alterations;
@@ -53,6 +57,7 @@ class EnemySheetView {
     required this.pips,
     required this.intentName,
     required this.intentSentence,
+    this.intentRule,
     required this.traits,
     required this.bonuses,
     required this.alterations,
@@ -89,6 +94,7 @@ class EnemySheetView {
             IntentTexts.summonOf(enemy, locale),
           ),
       },
+      intentRule: _rule(enemy, l10n, locale),
       traits: [
         for (final entry in [
           ...StatusReadout.ofTraits(enemy, charges, l10n, locale),
@@ -107,6 +113,52 @@ class EnemySheetView {
         for (final entry in readouts.right) SheetEntry.of(entry, l10n),
       ],
     );
+  }
+
+  /// La règle du choix d'intention de [enemy] (A29, B180), chaque option à la
+  /// valeur effective de l'instance : le tirage et ses chances, ou la
+  /// condition d'invocation et son repli. Nulle en cycle, et sans pluriel de
+  /// l'invoqué, que le registre exige.
+  static String? _rule(
+    EnemyInstance enemy,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final data = enemy.data;
+    String label(EnemyIntent intent) {
+      final effective = EnemyIntent(
+        [for (final effect in intent.effects) enemy.effectiveEffect(effect)],
+      );
+      final name = intent.nameOf(locale);
+      return name == null
+          ? IntentTexts.label(l10n, effective)
+          : '$name ${IntentTexts.compactValue(effective.lead, l10n)}';
+    }
+
+    switch (data.intentMode) {
+      case IntentMode.cycle:
+        return null;
+      case IntentMode.weighted:
+        final total = data.intents.fold(0, (sum, i) => sum + i.weight!);
+        final options = [
+          for (final (index, intent) in data.intents.indexed)
+            index == 0
+                ? l10n.intentRuleOptionFirst(label(intent), intent.weight!, total)
+                : l10n.intentRuleOption(label(intent), intent.weight!, total),
+        ];
+        return l10n.sheetIntentRuleWeighted(
+          options.join(' ${l10n.intentRuleOr} '),
+        );
+      case IntentMode.conditional:
+        final plural = data.summon?.enemy.pluralName(locale);
+        final spec = data.summonSpec;
+        if (plural == null || spec == null) return null;
+        return l10n.sheetIntentRuleConditional(
+          '${spec.max}',
+          plural,
+          label(data.intents.last),
+        );
+    }
   }
 
   /// La phrase de la fiche, sur le genre du premier effet (B13), ou, avec un

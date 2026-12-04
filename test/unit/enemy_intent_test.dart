@@ -1044,6 +1044,64 @@ void main() {
         IntentMode.conditional,
       );
     });
+
+    test('name_fr et name_en d une intention : ensemble, non vides', () {
+      for (final names in <Map<String, dynamic>>[
+        {'name_fr': 'Morsure'},
+        {'name_en': 'Bite'},
+        {'name_fr': '', 'name_en': 'Bite'},
+        {'name_fr': 'Morsure', 'name_en': ''},
+      ]) {
+        expect(
+          () => EnemyIntent.fromJson({...intent(damage(3)), ...names}),
+          refusal('`name_fr` et `name_en` vont ensemble, non vides'),
+          reason: '$names',
+        );
+      }
+      final named = {
+        'name_fr': 'Morsure',
+        'name_en': 'Bite',
+        ...intent(damage(3)),
+      };
+      final read = EnemyIntent.fromJson(named);
+      expect(read.nameOf('fr'), 'Morsure');
+      expect(read.nameOf('en'), 'Bite');
+      expect(read.toJson(), named);
+      expect(EnemyIntent.fromJson(intent(damage(3))).nameOf('fr'), isNull);
+    });
+
+    test('name_plural_fr et name_plural_en a la racine : ensemble, non vides ;'
+        ' gardes par les copies', () {
+      for (final names in <Map<String, dynamic>>[
+        {'name_plural_fr': 'rats'},
+        {'name_plural_en': 'rats'},
+        {'name_plural_fr': '', 'name_plural_en': 'rats'},
+        {'name_plural_fr': 'rats', 'name_plural_en': ''},
+      ]) {
+        expect(
+          () => EnemyData.fromJson({...enemy([intent(damage(3))]), ...names}),
+          refusal('`name_plural_fr` et `name_plural_en` vont ensemble, non '
+              'vides'),
+          reason: '$names',
+        );
+      }
+      final read = EnemyData.fromJson({
+        ...enemy([intent(damage(3))]),
+        'name_plural_fr': 'rats',
+        'name_plural_en': 'rats',
+      });
+      expect(read.pluralName('fr'), 'rats');
+      expect(read.pluralName('en'), 'rats');
+      expect(EnemyData.fromJson(enemy([intent(damage(3))])).pluralName('fr'),
+          isNull);
+      for (final copy in [
+        read.withTraits(const []),
+        read.withSummon(SummonLink(read, 1)),
+      ]) {
+        expect(copy.namePluralFr, 'rats');
+        expect(copy.namePluralEn, 'rats');
+      }
+    });
   });
 
   group('les lecteurs d une intention', () {

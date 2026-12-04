@@ -15,6 +15,11 @@ class EnemyData implements AudioSource {
   final String id;
   final String nameEn;
   final String nameFr;
+
+  /// Son pluriel, lu par la seule règle de la fiche d'un invocateur (B180) :
+  /// nuls ensemble, et le registre exige celui d'un invoqué `can_summon`.
+  final String? namePluralEn;
+  final String? namePluralFr;
   final int maxHp;
   final int baseDamage;
   final String spritePath;
@@ -59,6 +64,8 @@ class EnemyData implements AudioSource {
     required this.id,
     this.nameEn = '',
     this.nameFr = '',
+    this.namePluralEn,
+    this.namePluralFr,
     required this.maxHp,
     required this.baseDamage,
     required this.spritePath,
@@ -82,6 +89,8 @@ class EnemyData implements AudioSource {
   })  : id = source.id,
         nameEn = source.nameEn,
         nameFr = source.nameFr,
+        namePluralEn = source.namePluralEn,
+        namePluralFr = source.namePluralFr,
         maxHp = source.maxHp,
         baseDamage = source.baseDamage,
         spritePath = source.spritePath,
@@ -141,12 +150,16 @@ class EnemyData implements AudioSource {
 
   String getName(String locale) => locale == 'fr' ? nameFr : nameEn;
 
+  /// Son pluriel dans [locale] ; nul sans pluriel.
+  String? pluralName(String locale) =>
+      locale == 'fr' ? namePluralFr : namePluralEn;
+
   /// Refuse un ennemi sans intention (A10) ; une faute d'intention remonte
   /// nommée par l'ennemi et l'indice de l'intention, compté depuis 0 comme le
   /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
   /// résolu au registre (A15), un mélange des modes de choix d'intention
-  /// (A26), et deux `summon` qui ne nomment pas le même invoqué et le même
-  /// `max`.
+  /// (A26), deux `summon` qui ne nomment pas le même invoqué et le même
+  /// `max`, et un seul des deux pluriels, ou un pluriel vide.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     if (json.containsKey('summon')) {
@@ -214,6 +227,20 @@ class EnemyData implements AudioSource {
       );
     }
 
+    final pluralFr = json['name_plural_fr'];
+    final pluralEn = json['name_plural_en'];
+    if ((pluralFr == null) != (pluralEn == null) ||
+        (pluralFr != null &&
+            (pluralFr is! String ||
+                pluralFr.isEmpty ||
+                pluralEn is! String ||
+                pluralEn.isEmpty))) {
+      throw FormatException(
+        '`$id` : `name_plural_fr` et `name_plural_en` vont ensemble, non '
+        'vides',
+      );
+    }
+
     final nEn = json['name_en'] as String? ?? json['name'] as String? ?? '';
     final nFr = json['name_fr'] as String? ?? json['name'] as String? ?? '';
 
@@ -221,6 +248,8 @@ class EnemyData implements AudioSource {
       id: id,
       nameEn: nEn,
       nameFr: nFr,
+      namePluralEn: pluralEn as String?,
+      namePluralFr: pluralFr as String?,
       maxHp: json['maxHp'] as int,
       baseDamage: json['baseDamage'] as int,
       spritePath: json['spritePath'] as String,

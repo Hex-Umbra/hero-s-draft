@@ -1296,6 +1296,37 @@
     }
   },
   "sheetIntentWaiting": "Intent not known yet.",
+  "sheetIntentRuleWeighted": "Picks at random: {options}.",
+  "@sheetIntentRuleWeighted": {
+    "placeholders": {
+      "options": { "type": "String" }
+    }
+  },
+  "intentRuleOptionFirst": "{label} ({weight} in {total})",
+  "@intentRuleOptionFirst": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "weight": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "intentRuleOption": "{label} ({weight} in {total})",
+  "@intentRuleOption": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "weight": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "intentRuleOr": "or",
+  "sheetIntentRuleConditional": "Summons while it has fewer than {max, select, 1{one} 2{two} 3{three} other{{max}}} {summonedPlural}; otherwise, {label}.",
+  "@sheetIntentRuleConditional": {
+    "placeholders": {
+      "max": { "type": "String" },
+      "summonedPlural": { "type": "String" },
+      "label": { "type": "String" }
+    }
+  },
   "heroHpBar": "{current} / {max} HP",
   "@heroHpBar": {
     "placeholders": {

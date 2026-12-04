@@ -82,6 +82,8 @@ class EnemyInstance {
       [for (final effect in intent.effects) effectiveEffect(effect)],
       weight: intent.weight,
       when: intent.when,
+      nameFr: intent.nameFr,
+      nameEn: intent.nameEn,
     );
   }
 
@@ -164,6 +166,8 @@ class EnemyInstance {
     'id': data.id,
     'name_en': data.nameEn,
     'name_fr': data.nameFr,
+    'name_plural_fr': ?data.namePluralFr,
+    'name_plural_en': ?data.namePluralEn,
     'maxHp': data.maxHp,
     'baseDamage': data.baseDamage,
     'spritePath': data.spritePath,

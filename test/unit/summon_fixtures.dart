@@ -31,8 +31,18 @@ final EnemyData wolfTest = EnemyData(
   shadowPath: 'wolf_test_shadow.png',
   critChance: 20,
   intents: [
-    EnemyIntent(multiHitIntent(3, 2).effects, weight: 2),
-    EnemyIntent(attackIntent(9).effects, weight: 1),
+    EnemyIntent(
+      multiHitIntent(3, 2).effects,
+      weight: 2,
+      nameFr: 'Morsures',
+      nameEn: 'Bites',
+    ),
+    EnemyIntent(
+      attackIntent(9).effects,
+      weight: 1,
+      nameFr: 'Croc',
+      nameEn: 'Fang',
+    ),
   ],
 );
 
@@ -48,6 +58,8 @@ final EnemyData ratTest = EnemyData(
   shadowPath: 'rat_test_shadow.png',
   critChance: 5,
   place: 0.5,
+  namePluralFr: 'rats',
+  namePluralEn: 'rats',
   intents: [attackIntent(3), guardIntent(1)],
 );
 
@@ -103,7 +115,7 @@ final EnemyData alphaTest = EnemyData(
   critChance: summonerSansLien.critChance,
   intents: [
     EnemyIntent(summonIntent().effects, when: IntentCondition.canSummon),
-    attackIntent(6),
+    EnemyIntent(attackIntent(6).effects, nameFr: 'Morsure', nameEn: 'Bite'),
   ],
   traits: const [PackTrait(1)],
 ).withSummon(SummonLink(ratTest, 2));

@@ -141,6 +141,26 @@ void main() {
     });
   });
 
+  test('l invoque d une intention can_summon sans pluriel : faute du '
+      'registre', () {
+    final ratSansPluriel = EnemyData(
+      id: 'rat_test',
+      maxHp: 8,
+      baseDamage: 3,
+      spritePath: 'rat_test.png',
+      shadowPath: 'rat_test_shadow.png',
+      intents: ratTest.intents,
+    );
+
+    final result = resolveSummons([alphaTest, ratSansPluriel]);
+
+    expect(result.faults, hasLength(1));
+    expect(result.faults.single, contains('`rat_test`'));
+    expect(result.faults.single, contains('`name_plural_fr`'));
+    expect(resolveSummons([alphaTest, ratTest]).faults, isEmpty);
+    expect(resolveSummons([summonerSansLien, ratSansPluriel]).faults, isEmpty);
+  });
+
   group('La place a cote de l invocateur (A20)', () {
     test('B182 : premier a droite, second a gauche, puis le cote le moins '
         'garni', () {

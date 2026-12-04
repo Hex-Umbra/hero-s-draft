@@ -20,16 +20,37 @@ class EnemyIntent {
   /// A27) ; nulle hors de ce mode, et sur sa dernière intention, le repli.
   final IntentCondition? when;
 
-  const EnemyIntent(this.effects, {this.weight, this.when});
+  /// Son nom, lu par la seule ligne de règle de la fiche (spec P-05 vague 5,
+  /// B180) ; nuls ensemble, ou écrits ensemble.
+  final String? nameFr;
+  final String? nameEn;
 
-  static const List<String> _admittedKeys = ['effects', 'weight', 'when'];
+  const EnemyIntent(
+    this.effects, {
+    this.weight,
+    this.when,
+    this.nameFr,
+    this.nameEn,
+  });
+
+  /// Son nom dans [locale] (`fr`, sinon l'anglais) ; nul sans nom.
+  String? nameOf(String locale) => locale == 'fr' ? nameFr : nameEn;
+
+  static const List<String> _admittedKeys = [
+    'effects',
+    'weight',
+    'when',
+    'name_fr',
+    'name_en',
+  ];
 
   /// Refuse l'ancien format — `type` ou `value` à la racine (A15) —, toute
   /// autre clé que [_admittedKeys], et `effects` absente, vide ou de plus de
   /// [maxEffects] effets (A5), puis un complément en tête, un second effet qui
   /// n'en est pas un, ou un complément qui ne suit pas un coup ; enfin un
   /// `weight` qui n'est pas un entier d'au moins 1, une condition inconnue, et
-  /// `can_summon` sur une intention qui n'invoque pas.
+  /// `can_summon` sur une intention qui n'invoque pas, et un seul des deux
+  /// noms, ou un nom vide.
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
       throw const FormatException(
@@ -103,10 +124,30 @@ class EnemyIntent {
         '`can_summon` ne se lit que sur une intention qui invoque',
       );
     }
-    return EnemyIntent(effects, weight: weight as int?, when: when);
+    final nameFr = json['name_fr'];
+    final nameEn = json['name_en'];
+    if ((nameFr == null) != (nameEn == null) ||
+        (nameFr != null &&
+            (nameFr is! String ||
+                nameFr.isEmpty ||
+                nameEn is! String ||
+                nameEn.isEmpty))) {
+      throw const FormatException(
+        '`name_fr` et `name_en` vont ensemble, non vides',
+      );
+    }
+    return EnemyIntent(
+      effects,
+      weight: weight as int?,
+      when: when,
+      nameFr: nameFr as String?,
+      nameEn: nameEn as String?,
+    );
   }
 
   Map<String, dynamic> toJson() => {
+        'name_fr': ?nameFr,
+        'name_en': ?nameEn,
         'weight': ?weight,
         'when': ?when?.key,
         'effects': [for (final effect in effects) effect.toJson()],

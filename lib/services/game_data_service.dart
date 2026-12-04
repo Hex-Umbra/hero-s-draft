@@ -17,6 +17,7 @@ import '../models/data/level_up_reward_data.dart';
 import '../models/data/game_data_registry.dart';
 import '../models/data/signature_data.dart';
 import '../models/data/audio_data.dart';
+import '../models/enemy_intent.dart';
 import '../models/data/xp_curve_data.dart';
 import 'game_data_loader.dart';
 
@@ -245,8 +246,9 @@ List<String> tierMarkFaults({
 
 /// Relie chaque invocateur de [enemies] a l ennemi qu il invoque (spec P-05
 /// vague 5, A15) : rendu `withSummon`, l invoque et son `max`. Les fautes, un
-/// `enemyId` inconnu et un invoque qui invoque a son tour, sont levees toutes
-/// ensemble ; l invocateur fautif reste sans lien.
+/// `enemyId` inconnu, un invoque qui invoque a son tour et l invoque d une
+/// intention `can_summon` sans pluriel (B180), sont levees toutes ensemble ;
+/// l invocateur fautif reste sans lien.
 ({List<EnemyData> enemies, List<String> faults}) resolveSummons(
   List<EnemyData> enemies,
 ) {
@@ -269,6 +271,13 @@ List<String> tierMarkFaults({
       );
       resolved.add(enemy);
     } else {
+      if (summoned.namePluralFr == null &&
+          enemy.intents.any((i) => i.when == IntentCondition.canSummon)) {
+        faults.add(
+          '`${spec.enemyId}`, invoqué par `${enemy.id}` sous `can_summon`, '
+          'exige `name_plural_fr` et `name_plural_en`',
+        );
+      }
       resolved.add(enemy.withSummon(SummonLink(summoned, spec.max)));
     }
   }

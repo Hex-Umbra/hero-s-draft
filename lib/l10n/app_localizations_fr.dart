@@ -1638,6 +1638,45 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetIntentWaiting => 'Intention pas encore connue.';
 
   @override
+  String sheetIntentRuleWeighted(String options) {
+    return 'Choisit au hasard : $options.';
+  }
+
+  @override
+  String intentRuleOptionFirst(String label, int weight, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weight,
+      locale: localeName,
+      other: '$weight chances',
+      one: '1 chance',
+    );
+    return '$label ($_temp0 sur $total)';
+  }
+
+  @override
+  String intentRuleOption(String label, int weight, int total) {
+    return '$label ($weight sur $total)';
+  }
+
+  @override
+  String get intentRuleOr => 'ou';
+
+  @override
+  String sheetIntentRuleConditional(
+    String max,
+    String summonedPlural,
+    String label,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(max, {
+      '1': 'un',
+      '2': 'deux',
+      '3': 'trois',
+      'other': '$max',
+    });
+    return 'Invoque tant qu\'il a moins de $_temp0 $summonedPlural ; sinon, $label.';
+  }
+
+  @override
   String heroHpBar(int current, int max) {
     return '$current / $max PV';
   }

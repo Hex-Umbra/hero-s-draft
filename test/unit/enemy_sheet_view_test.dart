@@ -224,6 +224,80 @@ void main() {
         'Will summon a Test Rat at its side (it has 0 of 2).');
   });
 
+  group('la regle de l intention (A29, B180)', () {
+    EnemyInstance wolf({int might = 6, EnemyData? data}) {
+      final base = instance(data ?? wolfTest);
+      return base.copyWith(stats: base.stats.copyWith(might: might));
+    }
+
+    test('regle ponderee : Morsures 3×2 (2 chances sur 3) ou Croc 9 (1 sur 3), '
+        'FR et EN', () {
+      expect(
+        sheet(wolf(), fr).intentRule,
+        'Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Croc 9 '
+        '(1 sur 3).',
+      );
+      expect(
+        sheet(wolf(), en).intentRule,
+        'Picks at random: Bites 3×2 (2 in 3) or Fang 9 (1 in 3).',
+      );
+    });
+
+    test('regle ponderee a un acte haut : valeurs effectives', () {
+      expect(
+        sheet(wolf(might: 12), fr).intentRule,
+        'Choisit au hasard : Morsures 6×2 (2 chances sur 3) ou Croc 18 '
+        '(1 sur 3).',
+      );
+    });
+
+    test('regle conditionnelle : Morsure 6 seul, Morsure 8 avec deux rats, FR '
+        'et EN', () {
+      final alone = instance(alphaTest);
+      expect(sheet(alone, fr).intentRule,
+          "Invoque tant qu'il a moins de deux rats ; sinon, Morsure 6.");
+      expect(sheet(alone, en).intentRule,
+          'Summons while it has fewer than two rats; otherwise, Bite 6.');
+      final pack = alone.copyWith(livingSummons: 2, auraMight: 2);
+      expect(sheet(pack, fr).intentRule,
+          "Invoque tant qu'il a moins de deux rats ; sinon, Morsure 8.");
+    });
+
+    test('une option sans nom retombe sur le libelle de son genre', () {
+      final unnamed = EnemyData(
+        id: wolfTest.id,
+        maxHp: wolfTest.maxHp,
+        baseDamage: wolfTest.baseDamage,
+        spritePath: wolfTest.spritePath,
+        shadowPath: wolfTest.shadowPath,
+        intents: [wolfTest.intents.first, EnemyIntent(attackIntent(9).effects, weight: 1)],
+      );
+
+      expect(
+        sheet(wolf(data: unnamed), fr).intentRule,
+        'Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Attaque : 9 '
+        '(1 sur 3).',
+      );
+    });
+
+    test('un ennemi en cycle n a pas de regle', () {
+      expect(sheet(enemy(intent: attackIntent(2)), fr).intentRule, isNull);
+      expect(sheet(instance(ratTest), fr).intentRule, isNull);
+    });
+
+    test('regle : le pluriel ICU au milieu de la phrase', () {
+      expect(fr.sheetIntentRuleConditional('3', 'rats', 'Morsure 6'),
+          "Invoque tant qu'il a moins de trois rats ; sinon, Morsure 6.");
+      expect(fr.sheetIntentRuleConditional('4', 'rats', 'Morsure 6'),
+          "Invoque tant qu'il a moins de 4 rats ; sinon, Morsure 6.");
+      expect(en.sheetIntentRuleConditional('1', 'rats', 'Bite 6'),
+          'Summons while it has fewer than one rats; otherwise, Bite 6.');
+      expect(fr.intentRuleOptionFirst('Croc 9', 1, 3), 'Croc 9 (1 chance sur 3)');
+      expect(fr.intentRuleOptionFirst('Croc 9', 2, 3), 'Croc 9 (2 chances sur 3)');
+      expect(fr.intentRuleOption('Croc 9', 1, 3), 'Croc 9 (1 sur 3)');
+    });
+  });
+
   const screen = Size(1280, 800);
 
   test('le cadre se pose a droite s il tient', () {

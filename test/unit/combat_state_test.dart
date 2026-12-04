@@ -205,6 +205,29 @@ void main() {
     });
   });
 
+  test('l aller-retour garde les noms et les pluriels', () {
+    final sent = instance(alphaTest, id: 'S')
+        .copyWith(currentIntent: alphaTest.intents.last);
+
+    final back = EnemyInstance.fromJson(
+      jsonDecode(jsonEncode(sent.toJson())) as Map<String, dynamic>,
+    );
+
+    expect(back.data.intents.last.nameFr, 'Morsure');
+    expect(back.data.intents.last.nameEn, 'Bite');
+    expect(back.data.intents.first.nameOf('fr'), isNull);
+    expect(back.currentIntent!.nameOf('en'), 'Bite');
+    expect(back.data.summon!.enemy.namePluralFr, 'rats');
+    expect(back.data.summon!.enemy.pluralName('en'), 'rats');
+    final wolf = EnemyInstance.fromJson(
+      jsonDecode(jsonEncode(instance(wolfTest).toJson()))
+          as Map<String, dynamic>,
+    );
+    expect(wolf.data.intents.first.nameOf('fr'), 'Morsures');
+    expect(wolf.data.intents.last.nameOf('en'), 'Fang');
+    expect(wolf.data.pluralName('fr'), isNull);
+  });
+
   group('les cartes jouees ce tour (P-44 lot 1, A12)', () {
     test('cardsPlayedThisTurn vaut 0 sur un etat neuf, et 0 au tour suivant',
         () {

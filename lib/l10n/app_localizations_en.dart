@@ -1556,6 +1556,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetIntentWaiting => 'Intent not known yet.';
 
   @override
+  String sheetIntentRuleWeighted(String options) {
+    return 'Picks at random: $options.';
+  }
+
+  @override
+  String intentRuleOptionFirst(String label, int weight, int total) {
+    return '$label ($weight in $total)';
+  }
+
+  @override
+  String intentRuleOption(String label, int weight, int total) {
+    return '$label ($weight in $total)';
+  }
+
+  @override
+  String get intentRuleOr => 'or';
+
+  @override
+  String sheetIntentRuleConditional(
+    String max,
+    String summonedPlural,
+    String label,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(max, {
+      '1': 'one',
+      '2': 'two',
+      '3': 'three',
+      'other': '$max',
+    });
+    return 'Summons while it has fewer than $_temp0 $summonedPlural; otherwise, $label.';
+  }
+
+  @override
   String heroHpBar(int current, int max) {
     return '$current / $max HP';
   }
