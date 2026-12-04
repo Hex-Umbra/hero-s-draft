@@ -646,19 +646,19 @@ void main() {
       expect(price(full), closeTo(23.3, 0.01));
     });
 
-    test('les quatre ennemis d aujourd hui : leur prix, le Gobelin a 39 avec son larcin', () async {
+    test('les quatre ennemis d aujourd hui : leur prix, le Gobelin a 39 avec son larcin, le Squelette a 59,1 avec sa Faiblesse', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       EnemyData shipped(String id) =>
           registry.enemies.firstWhere((enemy) => enemy.id == id);
 
       expect(price(shipped('slime')), closeTo(27.9, 0.01));
       expect(price(shipped('gobelin')), closeTo(39.0, 0.01));
-      expect(price(shipped('squelette')), closeTo(53.1, 0.01));
+      expect(price(shipped('squelette')), closeTo(59.1, 0.01));
       expect(price(shipped('orc')), closeTo(75.9, 0.01));
     });
 
     test(
-        'B130 sur les onze ennemis livres : le prix de la spec 4.6, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc excepte',
+        'B130 sur les onze ennemis livres : le prix de la spec 4.6, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc et le Squelette exceptes',
         () async {
       final registry = await loadGameDataRegistry(rootBundle);
       expect(registry.enemies, hasLength(11));
@@ -672,17 +672,19 @@ void main() {
         'kobold_eclaireur': 32.9,
         'gobelin': 39.0,
         'slime': 27.9,
-        'squelette': 53.1,
+        'squelette': 59.1,
         'orc': 75.9,
       };
       for (final e in registry.enemies) {
         expect(price(e), closeTo(prices[e.id]!, 0.01), reason: e.id);
-        if (e.id == 'orc') continue;
+        if (e.id == 'orc' || e.id == 'squelette') continue;
         expect(e.xp, (price(e) / 5).floor() * 5, reason: e.id);
         expect(e.gold, 5 + e.xp ~/ 5, reason: e.id);
       }
       final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
       expect((orc.xp, orc.gold), (100, 25));
+      final squelette = registry.enemies.firstWhere((e) => e.id == 'squelette');
+      expect((squelette.xp, squelette.gold), (50, 15));
     });
 
     EnemyIntent stealIntent() => EnemyIntent([
@@ -808,7 +810,7 @@ void main() {
       expect(gap(0.5), closeTo(3.0, 0.001));
     });
 
-    test('carriesEffect : une ligne priced ; des quatre ennemis d aujourd hui, le Gobelin seul', () async {
+    test('carriesEffect : une ligne priced ; des quatre ennemis d aujourd hui, le Gobelin et le Squelette', () async {
       expect(withIntents([attackIntent(1), poisonIntent()]).carriesEffect, isTrue);
       expect(withIntents([attackIntent(5)]).carriesEffect, isFalse);
 
@@ -816,7 +818,7 @@ void main() {
       for (final id in ['slime', 'gobelin', 'squelette', 'orc']) {
         expect(
           registry.enemies.firstWhere((enemy) => enemy.id == id).carriesEffect,
-          id == 'gobelin' ? isTrue : isFalse,
+          id == 'gobelin' || id == 'squelette' ? isTrue : isFalse,
           reason: id,
         );
       }

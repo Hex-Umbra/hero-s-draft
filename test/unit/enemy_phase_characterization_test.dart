@@ -353,44 +353,44 @@ t2 fr | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Attaque Dév
 t2 en | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage and steal 5 gold. | Devastating Attack | Will attack the hero for 48 damage and steal 5 gold.
 t2 | heros 4904/0 statuts  charges  coups  | ennemi 416 arm 0 M 48 might  gel false''',
     'squelette normal crit0': r'''
-t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
-t1 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
-t1 | heros 4992/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t1 fr | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse. | Attaque | Attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse.
+t1 en | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage and apply 1 Weakness. | Attack | Will attack the hero for 8 damage and apply 1 Weakness.
+t1 | heros 4992/0 statuts weakness:1:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
 t2 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Squelette attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t2 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Skeleton will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t2 | heros 4982/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
-t3 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
-t3 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
-t3 | heros 4974/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t2 | heros 4982/0 statuts weakness:1:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t3 fr | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse. | Attaque | Attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse.
+t3 en | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage and apply 1 Weakness. | Attack | Will attack the hero for 8 damage and apply 1 Weakness.
+t3 | heros 4974/0 statuts weakness:2:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
 t4 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Squelette attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t4 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Skeleton will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t4 | heros 4964/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false''',
+t4 | heros 4964/0 statuts weakness:2:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false''',
     'squelette elite crit0': r'''
-t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
-t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
-t1 | heros 4972/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t1 fr | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse.
+t1 en | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 28 damage and apply 1 Weakness.
+t1 | heros 4972/0 statuts weakness:1:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
 t2 fr | e2d3/ffc0392b/35/false/false | Attaque Dévastatrice : 35 | À son tour, Squelette attaquera le héros pour 35 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 35 dégâts.
 t2 en | e2d3/ffc0392b/35/false/false | Devastating Attack: 35 | On its turn, Skeleton will attack the hero for 35 damage. | Devastating Attack | Will attack the hero for 35 damage.
-t2 | heros 4937/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
-t3 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
-t3 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
-t3 | heros 4909/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t2 | heros 4937/0 statuts weakness:1:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t3 fr | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse.
+t3 en | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 28 damage and apply 1 Weakness.
+t3 | heros 4909/0 statuts weakness:2:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
 t4 fr | e2d3/ffc0392b/35/false/false | Attaque Dévastatrice : 35 | À son tour, Squelette attaquera le héros pour 35 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 35 dégâts.
 t4 en | e2d3/ffc0392b/35/false/false | Devastating Attack: 35 | On its turn, Skeleton will attack the hero for 35 damage. | Devastating Attack | Will attack the hero for 35 damage.
-t4 | heros 4874/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false''',
+t4 | heros 4874/0 statuts weakness:2:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false''',
     'squelette boss crit0': r'''
-t1 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
-t1 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
-t1 | heros 4923/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t1 fr | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse.
+t1 en | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 77 damage and apply 1 Weakness.
+t1 | heros 4923/0 statuts weakness:1:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
 t2 fr | e2d3/ffc0392b/96/false/false | Attaque Dévastatrice : 96 | À son tour, Squelette attaquera le héros pour 96 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 96 dégâts.
 t2 en | e2d3/ffc0392b/96/false/false | Devastating Attack: 96 | On its turn, Skeleton will attack the hero for 96 damage. | Devastating Attack | Will attack the hero for 96 damage.
-t2 | heros 4827/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
-t3 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
-t3 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
-t3 | heros 4750/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t2 | heros 4827/0 statuts weakness:1:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t3 fr | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse.
+t3 en | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 77 damage and apply 1 Weakness.
+t3 | heros 4750/0 statuts weakness:2:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
 t4 fr | e2d3/ffc0392b/96/false/false | Attaque Dévastatrice : 96 | À son tour, Squelette attaquera le héros pour 96 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 96 dégâts.
 t4 en | e2d3/ffc0392b/96/false/false | Devastating Attack: 96 | On its turn, Skeleton will attack the hero for 96 damage. | Devastating Attack | Will attack the hero for 96 damage.
-t4 | heros 4654/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false''',
+t4 | heros 4654/0 statuts weakness:2:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false''',
     'orc normal crit0': r'''
 t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Orc Furieux attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
 t1 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Furious Orc will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
@@ -662,44 +662,44 @@ t2 fr | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Attaque Dév
 t2 en | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage and steal 5 gold. | Devastating Attack | Will attack the hero for 48 damage and steal 5 gold.
 t2 | heros 4856/0 statuts  charges  coups  | ennemi 416 arm 0 M 48 might  gel false''',
     'squelette normal crit100': r'''
-t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
-t1 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
-t1 | heros 4988/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t1 fr | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse. | Attaque | Attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse.
+t1 en | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage and apply 1 Weakness. | Attack | Will attack the hero for 8 damage and apply 1 Weakness.
+t1 | heros 4988/0 statuts weakness:1:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
 t2 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Squelette attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t2 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Skeleton will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t2 | heros 4973/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
-t3 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
-t3 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
-t3 | heros 4961/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t2 | heros 4973/0 statuts weakness:1:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t3 fr | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse. | Attaque | Attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse.
+t3 en | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage and apply 1 Weakness. | Attack | Will attack the hero for 8 damage and apply 1 Weakness.
+t3 | heros 4961/0 statuts weakness:2:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
 t4 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Squelette attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t4 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Skeleton will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t4 | heros 4946/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false''',
+t4 | heros 4946/0 statuts weakness:2:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false''',
     'squelette elite crit100': r'''
-t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
-t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
-t1 | heros 4958/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t1 fr | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse.
+t1 en | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 28 damage and apply 1 Weakness.
+t1 | heros 4958/0 statuts weakness:1:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
 t2 fr | e2d3/ffc0392b/35/false/false | Attaque Dévastatrice : 35 | À son tour, Squelette attaquera le héros pour 35 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 35 dégâts.
 t2 en | e2d3/ffc0392b/35/false/false | Devastating Attack: 35 | On its turn, Skeleton will attack the hero for 35 damage. | Devastating Attack | Will attack the hero for 35 damage.
-t2 | heros 4905/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
-t3 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
-t3 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
-t3 | heros 4863/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t2 | heros 4905/0 statuts weakness:1:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t3 fr | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse.
+t3 en | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 28 damage and apply 1 Weakness.
+t3 | heros 4863/0 statuts weakness:2:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
 t4 fr | e2d3/ffc0392b/35/false/false | Attaque Dévastatrice : 35 | À son tour, Squelette attaquera le héros pour 35 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 35 dégâts.
 t4 en | e2d3/ffc0392b/35/false/false | Devastating Attack: 35 | On its turn, Skeleton will attack the hero for 35 damage. | Devastating Attack | Will attack the hero for 35 damage.
-t4 | heros 4810/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false''',
+t4 | heros 4810/0 statuts weakness:2:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false''',
     'squelette boss crit100': r'''
-t1 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
-t1 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
-t1 | heros 4884/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t1 fr | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse.
+t1 en | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 77 damage and apply 1 Weakness.
+t1 | heros 4884/0 statuts weakness:1:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
 t2 fr | e2d3/ffc0392b/96/false/false | Attaque Dévastatrice : 96 | À son tour, Squelette attaquera le héros pour 96 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 96 dégâts.
 t2 en | e2d3/ffc0392b/96/false/false | Devastating Attack: 96 | On its turn, Skeleton will attack the hero for 96 damage. | Devastating Attack | Will attack the hero for 96 damage.
-t2 | heros 4740/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
-t3 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
-t3 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
-t3 | heros 4624/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t2 | heros 4740/0 statuts weakness:1:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t3 fr | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse.
+t3 en | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 77 damage and apply 1 Weakness.
+t3 | heros 4624/0 statuts weakness:2:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
 t4 fr | e2d3/ffc0392b/96/false/false | Attaque Dévastatrice : 96 | À son tour, Squelette attaquera le héros pour 96 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 96 dégâts.
 t4 en | e2d3/ffc0392b/96/false/false | Devastating Attack: 96 | On its turn, Skeleton will attack the hero for 96 damage. | Devastating Attack | Will attack the hero for 96 damage.
-t4 | heros 4480/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false''',
+t4 | heros 4480/0 statuts weakness:2:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false''',
     'orc normal crit100': r'''
 t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Orc Furieux attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
 t1 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Furious Orc will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.

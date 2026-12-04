@@ -451,7 +451,16 @@ void main() {
       ]);
       expect(cycleOf('squelette'), [
         {
-          'effects': [damage(8)],
+          'effects': [
+            damage(8),
+            {
+              'type': 'apply_status',
+              'value': 1,
+              'statusId': 'weakness',
+              'duration': 1,
+              'target': 'hero',
+            },
+          ],
         },
         {
           'effects': [damage(10)],
@@ -1296,6 +1305,7 @@ void main() {
           'slime_braise',
           'slime_givre',
           'slime_orage',
+          'squelette',
         },
       );
     });
