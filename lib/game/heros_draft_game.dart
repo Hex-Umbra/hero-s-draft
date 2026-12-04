@@ -293,7 +293,6 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   final void Function() onHideTooltip;
   final bool Function(CardInstance, EnemyCard?) onPlayCard;
   final VoidCallback? onEnemiesSpawned;
-  final void Function() onEnemyKilled;
 
   final void Function(String enemyId) onResolveEnemyIntent;
 
@@ -408,7 +407,6 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     required this.onShowTooltip,
     required this.onHideTooltip,
     required this.onPlayCard,
-    required this.onEnemyKilled,
     required this.onResolveEnemyIntent,
     required this.onEnemyActions,
     required this.onStartEnemyTurn,

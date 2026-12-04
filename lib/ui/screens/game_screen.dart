@@ -333,9 +333,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           phase == TurnPhase.player ? l10n.playerTurn : l10n.enemyTurn,
         );
       },
-      onEnemyKilled: () {
-        ref.read(runProvider.notifier).onEnemyKilled();
-      },
       onShowTooltip: (title, description, cardType, anchor) {
         setState(() {
           _tooltipTitle = title;

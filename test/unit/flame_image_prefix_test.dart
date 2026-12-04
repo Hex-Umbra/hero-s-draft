@@ -23,7 +23,6 @@ HerosDraftGame _buildGame({List<String> imagesToPreload = const []}) =>
       onShowTooltip: (_, _, _, _) {},
       onHideTooltip: () {},
       onPlayCard: (_, _) => false,
-      onEnemyKilled: () {},
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],
       onStartEnemyTurn: () => false,

@@ -123,7 +123,6 @@ HerosDraftGame _game({
       onShowTooltip: (_, _, _, _) {},
       onHideTooltip: () {},
       onPlayCard: (_, _) => false,
-      onEnemyKilled: () {},
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],
       onStartEnemyTurn: () => false,
@@ -175,7 +174,6 @@ void main() {
         playedCards.add(card);
         return false;
       },
-      onEnemyKilled: () {},
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],
       onStartEnemyTurn: () => false,

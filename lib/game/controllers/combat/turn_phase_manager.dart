@@ -228,7 +228,10 @@ class TurnPhaseManager {
   /// chaque pas relit l'état : rien après la fin du combat ou la mort du
   /// héros, rien pour un ennemi parti, ni pour un ennemi entré après le
   /// premier pas (une invocation, un ajout du menu de debug). Les acteurs
-  /// figés s'écrivent dans l'état, que [endEnemyTurn] lit (A21). Le
+  /// figés s'écrivent dans l'état, que [endEnemyTurn] lit (A21), au premier
+  /// pas et non à l'appel : le corps d'un `sync*` ne court qu'au premier
+  /// `moveNext`, et un appel sans itération n'écrit rien. Un ennemi entré
+  /// pendant la passe n'entre pas dans cette liste, même la passe finie. Le
   /// consommateur résout chaque action par [resolveEnemyIntent] avant de
   /// demander la suivante.
   Iterable<EnemyAction> enemyActions() sync* {

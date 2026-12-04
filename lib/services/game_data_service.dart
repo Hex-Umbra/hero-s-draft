@@ -18,6 +18,7 @@ import '../models/data/game_data_registry.dart';
 import '../models/data/signature_data.dart';
 import '../models/data/audio_data.dart';
 import '../models/enemy_intent.dart';
+import '../models/enemy_trait.dart';
 import '../models/data/xp_curve_data.dart';
 import 'game_data_loader.dart';
 
@@ -246,19 +247,28 @@ List<String> tierMarkFaults({
 
 /// Relie chaque invocateur de [enemies] a l ennemi qu il invoque (spec P-05
 /// vague 5, A15) : rendu `withSummon`, l invoque et son `max`. Les fautes, un
-/// `enemyId` inconnu, un invoque qui invoque a son tour et l invoque d une
-/// intention `can_summon` sans pluriel (B180), sont levees toutes ensemble ;
+/// `enemyId` inconnu, un invoque qui invoque a son tour, l invoque d une
+/// intention `can_summon` sans pluriel (B180), un porteur de `pack` qui
+/// n invoque pas et un invoque qui porte `pack`, sont levees toutes ensemble ;
 /// l invocateur fautif reste sans lien.
 ({List<EnemyData> enemies, List<String> faults}) resolveSummons(
   List<EnemyData> enemies,
 ) {
   final byId = {for (final enemy in enemies) enemy.id: enemy};
+  final summonedIds = {
+    for (final enemy in enemies)
+      if (enemy.summonSpec != null) enemy.summonSpec!.enemyId,
+  };
   final faults = <String>[];
   final resolved = <EnemyData>[];
   for (final enemy in enemies) {
     final spec = enemy.summonSpec;
     final summoned = spec == null ? null : byId[spec.enemyId];
     if (spec == null) {
+      if (!summonedIds.contains(enemy.id) &&
+          enemy.traits.any((t) => t is PackTrait)) {
+        faults.add('`${enemy.id}` porte `pack` sans invoquer');
+      }
       resolved.add(enemy);
     } else if (summoned == null) {
       faults.add(
@@ -269,6 +279,9 @@ List<String> tierMarkFaults({
       faults.add(
         '`${spec.enemyId}`, invoqué par `${enemy.id}`, invoque à son tour',
       );
+      resolved.add(enemy);
+    } else if (summoned.traits.any((t) => t is PackTrait)) {
+      faults.add('`${spec.enemyId}`, invoqué par `${enemy.id}`, porte `pack`');
       resolved.add(enemy);
     } else {
       if (summoned.namePluralFr == null &&

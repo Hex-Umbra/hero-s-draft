@@ -13,6 +13,7 @@ import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/inventory_state.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -138,6 +139,21 @@ void main() {
         result.faults,
         contains('`rat_test`, invoqué par `meneur_test`, invoque à son tour'),
       );
+    });
+
+    test('resolveSummons : un porteur de pack qui n invoque pas, un invoque '
+        'qui en porte un, leves ensemble (S8)', () {
+      final result = resolveSummons([
+        slimeTest.withTraits(const [PackTrait(1)]),
+        summonerSansLien,
+        ratTest.withTraits(const [PackTrait(1)]),
+      ]);
+
+      expect(result.faults, [
+        '`slime_test` porte `pack` sans invoquer',
+        '`rat_test`, invoqué par `meneur_test`, porte `pack`',
+      ]);
+      expect(result.enemies[1].summon, isNull);
     });
   });
 
@@ -455,6 +471,25 @@ void main() {
       expect(byId('b').currentIntent, same(ratTest.intents.first));
       expect(byId('b').intentStep, 1);
       expect(combat.currentState.phaseActorIds, isNull);
+    });
+
+    test('enemyActions : les acteurs s ecrivent au premier pas, non a '
+        'l appel, et l invoque n y entre pas (S8)', () {
+      pose([leader()], phase: TurnPhase.enemy);
+
+      final actions = combat.enemyActions();
+      expect(combat.currentState.phaseActorIds, isNull);
+
+      final it = actions.iterator;
+      expect(it.moveNext(), isTrue);
+      expect(combat.currentState.phaseActorIds, ['S']);
+
+      combat.resolveEnemyIntent('S');
+      expect(ids(), hasLength(2));
+      expect(combat.currentState.phaseActorIds, ['S']);
+
+      expect(it.moveNext(), isFalse);
+      expect(combat.currentState.phaseActorIds, ['S']);
     });
   });
 }
