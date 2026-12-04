@@ -2,14 +2,27 @@
 
 **Branche** : `feat/v0.6.5-bestiaire-tier-2` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B164 à B183, §1.16, §1.17) · **Spec** : [tier 2](../specs/2026-12-03-p05-bestiaire-tier-2-design.md) ([vérifications](../specs/2026-12-03-p05-bestiaire-tier-2-design-verifications.md)) · **Plans** : [partie 1](../plans/2026-12-04-p05-bestiaire-tier-2-partie-1.md) ([vérifications](../plans/2026-12-04-p05-bestiaire-tier-2-partie-1-verifications.md)), [partie 2](../plans/2026-12-04-p05-bestiaire-tier-2-partie-2.md) ([vérifications](../plans/2026-12-04-p05-bestiaire-tier-2-partie-2-verifications.md)) · **Questions du propriétaire** : [maquettes](../../presentations/2026-12-04_vague_5_questions_p/index.html)
 
-*Ce compte rendu a été ouvert le 04/12, à la fin du plan de la partie 1. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantier_bestiaire/README.md).*
+*Ce compte rendu a été ouvert le 04/12, à la fin du plan de la partie 1, et clos le même jour, la vague livrée sur branche. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantier_bestiaire/README.md).*
 
 ## 0. Pour le propriétaire
 
-*À compléter à la fin de la vague (3.8).* Deux points déjà acquis, à porter ici :
+**Le principe** : le deuxième rang des ennemis, à partir de l'acte 6 — six neufs (le Rat alpha et sa meute, le Zombie enragé, le Loup des ombres, le Voleur des cryptes, le Golem d'argile, la Harpie) et le Squelette, redessiné, qui pose la Faiblesse. Chacun apporte son mécanisme : l'invocation et la meute, plusieurs coups, le Brise-armure, l'Armure d'un ennemi qui retombe à son tour, Faiblesse et Vulnérable posés sur le héros, le choix d'intention (au tirage, ou sous condition). Une règle change pour tout le monde : un statut vieillit à la fin du tour de son porteur (B167).
 
-- **Ferveur gagne un tour** (O2) : sa Puissance « pendant 2 tours », gagnée en phase ennemie, sert désormais deux tours du héros au lieu d'un — B167 appliquée à la lettre ; la garder à un tour amenderait B167. Un test manuel la montrera.
-- **Le Squelette garde son prix** hors de la règle de B130 (A34) : son XP et son or ne suivent pas la formule des dix-sept, comme l'Orc.
+**À tester d'abord**, par risque (le [cahier des tests manuels](2026-12-04-bestiaire-vague-5-tests-manuels.md), T1 à T12, en tient l'ordre ; le menu de debug y mène, acte 6 puis « Faire apparaître ») :
+
+1. **Le Loup et le Golem** (T1, T2) : le texte agrégé de deux coups et le critique du seul dernier coup (B183) ; l'Armure du Golem qui retombe sans un mot, branche différée comprise.
+2. **L'alpha et sa meute** (T3 à T5) : les rats à droite puis à gauche, l'alpha qui réinvoque, un rat mort qui ne déclenche ni *Frénésie* ni le *Croc*, les orphelins.
+3. **Deux points à voir de vos yeux** :
+   - **Ferveur gagne un tour** (O2, T9) : sa Puissance « pendant 2 tours », gagnée en phase ennemie, sert désormais deux tours du héros au lieu d'un — B167 appliquée à la lettre ; la garder à un tour amenderait B167.
+   - **Le Squelette garde son prix** hors de la règle de B130 (A34, T10) : 50 XP et 15 or, là où la formule des dix-sept donnerait 55 et 16, comme l'Orc.
+
+**Vu dans le jeu lancé** (le build web de debug, dans Edge sans tête, 1920 × 1080) : le registre se charge sans faute ; le Rat alpha (« +1 » violet) et le Loup (« 3×2 ») sur l'arc d'un combat de l'acte 1, par le debug ; l'alpha invoque un Rat à son tour, le Rat paraît à côté de lui, 🐾 « +1 » sur l'un et l'autre, l'attaque du Rat à 4 par la meute ; aucune exception. Les seules erreurs de la console sont la musique absente de la copie de travail. **Rien n'a été vu sous Windows, ni au doigt, ni à l'acte 6, ni les cinq autres ennemis en jeu.**
+
+**Les arbitrages que vous verrez** : vos quatre réponses B180 à B183 ; la pastille « 3×2 » (A5), le Brise-armure en `remove_moderator` orange (A7), Faiblesse et Vulnérable aux couleurs de B6 (A10), la retombée muette de l'Armure (A13), 🐾 « Meute » (A25), la ligne de la règle sous la phrase de la fiche (A29), l'invocation en `group_add` violet (A30), les noms anglais (A31). **Faits sans vous** : tout le reste, en autonomie `strict` ; un arrêt, levé par vous (P1 à P4, B180 à B183).
+
+**Risques connus** : un Brise-armure contre un héros sans Armure garde sa ruée et son son d'attaque — seul le « −8 » manque (T7) ; un ennemi qui porterait *Métallisation* (le debug seul) perdrait l'affichage de son « +N » le tour où son Armure retombe (T2) ; à l'acte 6, plusieurs libellés changent de palier par l'échelle (« Attaque Lourde : 13 » pour le Squelette) ; les doses et les prix restent ceux de l'acte 1, la difficulté se reprend en vague 7 (B64).
+
+**Rejouer l'essentiel** : `flutter test test/unit/summon_test.dart test/unit/pack_rules_test.dart test/unit/status_family_test.dart test/unit/enemy_intent_test.dart test/encounter_system_test.dart` · `dart analyze` · `bash .github/scripts/verify_version.sh 0.6.5`.
 
 ## 1. La branche et ses chiffres
 
@@ -77,19 +90,38 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 
 ## 3. Les tests manuels
 
-*À écrire à la fin de la vague (3.8).*
+Le [cahier des tests manuels](2026-12-04-bestiaire-vague-5-tests-manuels.md) : 12 tests, du plus risqué au moins risqué, qui couvrent les M1 à M10 de la spec §9.2, *Ferveur* (O2) et le prix du Squelette (A34). Ses valeurs sont tirées des données et du code, à l'acte 6, aucune vue à l'écran. Résultats : à remplir par le propriétaire.
 
 ## 4. Trouvé périmé, et pour la file
 
 - **Pour la partie 2** : la liste « Pour le plan de la partie 2 » du plan de la partie 1 (fin du fichier), plus S8.
 - **Laissés pour plus tard** (revue d'ensemble de la partie 1, triés « peuvent attendre ») : `temporaryMight()` en quatre copies dans les tests ; l'ensemble `{damage, break_armor}` écrit deux fois (`enemy_action.dart`, `intent_texts.dart`) ; des `!` (`summon!`, `weight!`, `firstWhere` sans repli) qui reposent sur le seul invariant du chargement ; un porteur de `pack` libre lu « orphelin » ; l'import circulaire `encounter_system` ↔ `pack_rules` ; le test de la règle conditionnelle qui fige « fewer than one rats » (aucun invocateur à `max` 1) ; des lignes longues et deux commentaires détachés ; quelques tests verts avant le code, gardes de non-régression (Tasks 4, 6, 7).
 - **Pour un nettoyage** : `rollIntentForEnemy` (`combat_controller.dart`) n'a plus aucun appelant, ni dans `lib/` ni dans les tests (S7) — code mort antérieur à la vague, à supprimer.
-- **La méthode** : le rouge avant le code, demandé dans la consigne commune de chaque implémenteur, a été montré aux neuf tâches.
+- **Trouvé par la mémoire** (`f1a5e78d`) : `_patterns/03-6` cite encore `lib/ui/widgets/hud/intent_pips.dart`, un fichier déménagé avant la vague ; `_rules/04-00` dit l'ordre de la phase des charges inchangé, sans relecture contre le code ; `_patterns/04-00` (la synchronisation Flame) n'a pas été relue — à la prochaine synchronisation.
+- **Le catalogue des mécanismes** n'est pas touché : la vague 4 n'y avait marqué aucun de ses mécanismes livrés ; le catalogue des ennemis, lui, renvoie les sept lignes du tier 2 à leurs données.
+- **Trouvé en écrivant les tests manuels** : quatre textes de la spec que le code rend autrement, sans défaut — la règle conditionnelle par un `select` (S6), la section « Traits » de la fiche sur deux lignes, le signe moins des textes flottants en trait d'union ASCII (antérieur), et les libellés de §6.2 donnés à l'acte 1.
+- **La méthode** : le rouge avant le code, demandé dans la consigne commune de chaque implémenteur, a été montré aux treize tâches des deux parties.
 
 ## 5. Les leçons
 
-*À écrire à la fin de la vague (3.8).*
+1. **Un plan de données se rejoue entier** : sans tâche à risque, les deux vérificateurs du tour 1 ont rejoué le plan de la partie 2 dans deux clones, quatorze exports et vingt-deux mutations ; il a convergé en deux tours, et ses quatre tâches de code ont été approuvées d'emblée. *Amendement proposé* : quand une partie n'a pas de tâche à risque, demander au tour 1 le rejeu de toutes ses tâches — c'est bon marché et c'est ce qui a rendu l'exécution sans correction.
+2. **La revue par tâche, mesurée comme la vague 4 le demandait** (sa leçon 4) : treize tâches, deux tours de correction, tous deux à la partie 1, sur des tâches à risque (un test qui n'assurait rien ; le tirage d'un entrant) ; zéro à la partie 2. *Amendement proposé* : garder la revue par tâche pour les tâches à risque ; pour une partie de données rejouée au plan, une seule revue d'ensemble suffirait — au propriétaire de trancher.
+3. **Le rouge avant le code, écrit comme une contrainte dans la consigne commune** (l'amendement de la leçon 3 de la vague 4), a été montré aux treize tâches, contre sept sur quatorze à la vague 4. *Amendement proposé* : rien — le garder.
+4. **Les comptes en dur d'une spec sont incomplets** : la spec §9 en nommait un, le rédacteur du plan en a trouvé cinq de plus (fichiers d'entité, sons, images) en relançant les tests. *Amendement proposé* : à l'écriture d'une spec qui ajoute des données, chercher les comptes par un `grep` des nombres d'aujourd'hui dans `test/`, non de mémoire.
+5. **Le plafond « la moitié de la spec » a gêné la correction** : le plan de la partie 2 a fini à dix octets de la limite, et chaque correction devait en retirer autant ailleurs. *Amendement proposé* : compter ce plafond en lignes, ou le laisser à l'orchestrateur quand le plan n'a aucun bloc de code.
 
 ## 6. Les statistiques de la session
 
-*À mesurer à la fin de la vague (3.8).*
+**Mesuré le 04/12/2026 à 06:23**, avant le commit de §3.8 — sessions : 1 · arrêts : 1 (les questions P de la spec) · durée : 6 h 52 de bout en bout (03/12 23:29 → 04/12 06:22), dont 3 h 00 de travail de l'orchestrateur · tours de spec : 2 · tours de plan : 3 (partie 1) et 2 (partie 2)
+Prix lus le 04/12 sur https://platform.claude.com/docs/en/about-claude/pricing · 1 € = 1,0827 $ (BCE, 03/12/2026, dernier cours publié à l'heure de la mesure) · suppléments : aucun (`server_tool_use`, `speed`, `inference_geo` vérifiés)
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | 1 h 51 | 2 h 53 | 2 h 26 | 31 min | 3 h 00 | 10 h 42 |
+| Agents — Opus / Sonnet | 7 / 0 | 9 / 0 | 10 / 22 | 3 / 0 | Opus 5.5 | 29 / 22 |
+| Appels au modèle | 575 | 623 | 716 | 197 | 303 | 2 414 |
+| Jetons traités, dont hors cache | 123,45 M, dont 3,33 M | 131,22 M, dont 4,35 M | 106,53 M, dont 4,33 M | 45,81 M, dont 0,93 M | 76,13 M, dont 1,16 M | 483,14 M, dont 14,10 M |
+| Sortie (minimum) | 615 460 | 692 845 | 609 275 | 185 601 | 241 594 | 2 344 775 |
+| Coût API — $ / € | 49,88 / 46,07 | 57,50 / 53,11 | 42,38 / 39,14 | 16,40 / 15,15 | 27,19 / 25,11 | **193,36 / 178,59** |
+
+« Spec » compte l'écriture, les deux tours de vérification (dont un lancement doublé du tour 2, arrêté après un appel) et les maquettes des questions P ; « Plans », l'écriture des deux plans et leurs tours de vérification ; « Implémentation », les deux SDD, leurs revues et re-revues, la vérification finale de la partie 1, les deux revues d'ensemble, la correction de la première et l'essai au jeu lancé ; « Fin de vague », `memory-bank-sync`, les tests manuels et la mesure elle-même, comptée en partie. Les patch notes, écrites sans agent, sont dans la colonne de l'orchestrateur. Les étapes sont attribuées par la description de chaque agent ; le temps actif des étapes est cumulé (écarts de moins de 10 min entre deux messages) et dépasse la durée réelle.
