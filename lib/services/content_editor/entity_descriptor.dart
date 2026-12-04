@@ -709,6 +709,10 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       'intents[].effects[].statusId': [
         ...{for (final row in EnemyEffect.castable) ...?row.statusIds},
       ],
+      // La condition d'une intention choisie, écrite par sa clé.
+      'intents[].when': [
+        for (final condition in IntentCondition.values) condition.key,
+      ],
       // Les traits : leurs genres, et pour la riposte les lignes de sa propre
       // table, un statut posé sur le heros.
       'traits[].type': _names(TraitKind.values),

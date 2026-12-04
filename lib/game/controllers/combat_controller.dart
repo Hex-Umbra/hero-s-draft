@@ -1,9 +1,12 @@
+import 'dart:math' show Random;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/card_instance.dart';
 import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
+import '../../../models/enemy_intent.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/relic_data.dart';
@@ -144,11 +147,12 @@ class CombatController extends Notifier<CombatState> {
 
     // Le plateau se remplit dans l'ordre du tirage tant que `fitsOnBoard` le
     // permet ; le premier qui ne tient pas et ceux qui le suivent attendent
-    // (spec P-05 vague 4, A5).
+    // (spec P-05 vague 4, A5). Chacun tire sur le plateau des entrants (A27).
     final entering =
         EncounterSystem.boardEntrants(const [], allEnemyInstances);
+    final entrants = allEnemyInstances.take(entering).toList();
     final List<EnemyInstance> activeEnemies = [
-      for (final enemy in allEnemyInstances.take(entering)) rollIntent(enemy),
+      for (final enemy in entrants) rollIntent(enemy, board: entrants),
     ];
     final List<EnemyInstance> pendingEnemies =
         allEnemyInstances.skip(entering).toList();
@@ -202,6 +206,7 @@ class CombatController extends Notifier<CombatState> {
         isBoss: scale.isBoss,
         isElite: scale.isElite,
       ).copyWith(summonerId: summonerId),
+      board: state.enemies,
     );
     final enemies = [...state.enemies];
     enemies.insert(besideSummoner(enemies, summonerId), entrant);
@@ -508,12 +513,16 @@ class CombatController extends Notifier<CombatState> {
     }
     if (!anyDead) return;
 
-    // La file avance tant que sa tête tient sur le plateau restant (A5, A18).
+    // La file avance tant que sa tête tient sur le plateau restant (A5, A18) ;
+    // chaque entrant tire sur le plateau où il arrive (A27). Les survivants
+    // gardent l'intention annoncée (B171).
     final List<EnemyInstance> nextPending = List.from(state.pendingEnemies);
     final entering =
         EncounterSystem.boardEntrants(remainingEnemies, nextPending);
-    for (final incoming in nextPending.sublist(0, entering)) {
-      remainingEnemies.add(rollIntent(incoming));
+    final entrants = nextPending.sublist(0, entering);
+    final arrival = [...remainingEnemies, ...entrants];
+    for (final incoming in entrants) {
+      remainingEnemies.add(rollIntent(incoming, board: arrival));
     }
     nextPending.removeRange(0, entering);
 
@@ -545,17 +554,63 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// L'intention suivante d'un ennemi : celle du pas de son cycle, puis le pas
-  /// suivant modulo la longueur (spec P-05 vague 3, §5.4). Sans intention, il
-  /// n'en a pas, et ne fait rien (A10).
-  EnemyInstance rollIntent(EnemyInstance enemy) {
+  /// L'intention suivante d'un ennemi, selon son mode (spec P-05 vague 5,
+  /// §4.3) : en cycle, celle de son pas, puis le pas suivant modulo la
+  /// longueur ; pondéré, un tirage du dé, le pas inchangé ; sous condition, la
+  /// première dont la condition tient sur [board] (le plateau courant par
+  /// défaut), sinon la dernière. Sans intention, il n'en a pas, et ne fait
+  /// rien (A10).
+  EnemyInstance rollIntent(
+    EnemyInstance enemy, {
+    Iterable<EnemyInstance>? board,
+  }) {
     final intents = enemy.data.intents;
     if (intents.isEmpty) return enemy.copyWith(clearIntent: true);
-    return enemy.copyWith(
-      currentIntent: intents[enemy.intentStep],
-      intentStep: (enemy.intentStep + 1) % intents.length,
-    );
+    switch (enemy.data.intentMode) {
+      case IntentMode.cycle:
+        return enemy.copyWith(
+          currentIntent: intents[enemy.intentStep],
+          intentStep: (enemy.intentStep + 1) % intents.length,
+        );
+      case IntentMode.weighted:
+        return enemy.copyWith(currentIntent: _drawn(intents));
+      case IntentMode.conditional:
+        final onBoard = board ?? state.enemies;
+        return enemy.copyWith(
+          currentIntent: intents.firstWhere(
+            (intent) =>
+                intent.when == null || _holds(intent.when!, enemy, onBoard),
+          ),
+        );
+    }
   }
+
+  /// Un seul jet du dé sous la somme des poids : l'intention dont
+  /// l'intervalle cumulé, dans l'ordre du fichier, le contient (D14).
+  EnemyIntent _drawn(List<EnemyIntent> intents) {
+    final total = intents.fold(0, (sum, intent) => sum + intent.weight!);
+    var roll = ref.read(intentRandomProvider).nextInt(total);
+    for (final intent in intents) {
+      roll -= intent.weight!;
+      if (roll < 0) return intent;
+    }
+    return intents.last;
+  }
+
+  /// Vrai si [condition] tient pour [enemy] sur [board] : l'état des seuls
+  /// ennemis, jamais celui du héros (B166).
+  static bool _holds(
+    IntentCondition condition,
+    EnemyInstance enemy,
+    Iterable<EnemyInstance> board,
+  ) =>
+      switch (condition) {
+        IntentCondition.canSummon => PackRules.canSummon(enemy, board),
+      };
 }
+
+/// Le dé du tirage pondéré des intentions (spec P-05 vague 5, A28) : les
+/// tests le remplacent par une graine.
+final intentRandomProvider = Provider<Random>((ref) => Random());
 
 final combatProvider = NotifierProvider<CombatController, CombatState>(CombatController.new);

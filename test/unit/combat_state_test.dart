@@ -154,6 +154,43 @@ void main() {
     expect(CombatState.fromJson(CombatState().toJson()).phaseActorIds, isNull);
   });
 
+  group('l aller-retour du choix d intention (P-05 vague 5)', () {
+    /// [data] en instance annonçant son intention [announced], relue après un
+    /// passage par JSON : le mode, chaque intention et l'intention annoncée,
+    /// `weight` et `when` compris (`EnemyIntent` n'a pas d'`==`).
+    void roundTrip(EnemyData data, int announced, IntentMode mode) {
+      final sent = instance(data, id: 'E').copyWith(
+        currentIntent: data.intents[announced],
+      );
+
+      final back = EnemyInstance.fromJson(
+        jsonDecode(jsonEncode(sent.toJson())) as Map<String, dynamic>,
+      );
+
+      expect(back.data.intentMode, mode);
+      expect(back.data.intentMode, sent.data.intentMode);
+      expect(
+        [for (final intent in back.data.intents) intent.toJson()],
+        [for (final intent in sent.data.intents) intent.toJson()],
+      );
+      expect(back.currentIntent!.toJson(), sent.currentIntent!.toJson());
+    }
+
+    test('l aller-retour d une instance en cycle', () {
+      roundTrip(ratTest, 1, IntentMode.cycle);
+    });
+
+    test('l aller-retour d une instance ponderee', () {
+      roundTrip(wolfTest, 1, IntentMode.weighted);
+      expect(wolfTest.intents.first.toJson()['weight'], 2);
+    });
+
+    test('l aller-retour d une instance conditionnelle', () {
+      roundTrip(alphaTest, 0, IntentMode.conditional);
+      expect(alphaTest.intents.first.toJson()['when'], 'can_summon');
+    });
+  });
+
   group('les cartes jouees ce tour (P-44 lot 1, A12)', () {
     test('cardsPlayedThisTurn vaut 0 sur un etat neuf, et 0 au tour suivant',
         () {

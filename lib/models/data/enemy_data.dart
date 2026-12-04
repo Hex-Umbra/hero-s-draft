@@ -117,6 +117,19 @@ class EnemyData implements AudioSource {
     return null;
   }
 
+  /// Comment il choisit son intention (spec P-05 vague 5, A26) : tirage si
+  /// ses intentions portent `weight`, condition si elles portent `when`,
+  /// cycle sinon. Le chargement refuse tout mélange.
+  IntentMode get intentMode {
+    if (intents.any((intent) => intent.weight != null)) {
+      return IntentMode.weighted;
+    }
+    if (intents.any((intent) => intent.when != null)) {
+      return IntentMode.conditional;
+    }
+    return IntentMode.cycle;
+  }
+
   /// Vrai s'il porte un trait, ou si un effet d'une de ses intentions a une
   /// ligne `priced` : il paie alors le prix d'un effet, une fois (spec P-05
   /// vague 4, §4.5). La seule déclaration de la règle.
@@ -131,8 +144,9 @@ class EnemyData implements AudioSource {
   /// Refuse un ennemi sans intention (A10) ; une faute d'intention remonte
   /// nommée par l'ennemi et l'indice de l'intention, compté depuis 0 comme le
   /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
-  /// résolu au registre (A15), et deux `summon` qui ne nomment pas le même
-  /// invoqué et le même `max`.
+  /// résolu au registre (A15), un mélange des modes de choix d'intention
+  /// (A26), et deux `summon` qui ne nomment pas le même invoqué et le même
+  /// `max`.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     if (json.containsKey('summon')) {
@@ -157,6 +171,7 @@ class EnemyData implements AudioSource {
         throw FormatException('`$id`, intention $i : ${e.message}');
       }
     }
+    _checkIntentMode(id, intents);
     final summons = {
       for (final intent in intents)
         for (final effect in intent.effects)
@@ -219,5 +234,35 @@ class EnemyData implements AudioSource {
       traits: traits,
       sfx: json['sfx'] as String?,
     );
+  }
+
+  /// Refuse un mélange des modes (spec P-05 vague 5, §4.5) : `weight` et
+  /// `when` sur un même ennemi, `weight` sur une partie seulement des
+  /// intentions, `when` sur la dernière, ou absente d'une autre.
+  static void _checkIntentMode(String id, List<EnemyIntent> intents) {
+    final weighted = intents.where((intent) => intent.weight != null).length;
+    final conditional = intents.where((intent) => intent.when != null).length;
+    if (weighted > 0 && conditional > 0) {
+      throw FormatException(
+        '`$id` : `weight` et `when` ne vont pas sur un même ennemi',
+      );
+    }
+    if (weighted > 0 && weighted < intents.length) {
+      throw FormatException(
+        '`$id` : `weight` est sur toutes les intentions, ou sur aucune',
+      );
+    }
+    if (conditional == 0) return;
+    if (intents.last.when != null) {
+      throw FormatException(
+        "`$id` : la dernière intention n'a pas de `when` : elle est le repli",
+      );
+    }
+    if (conditional < intents.length - 1) {
+      throw FormatException(
+        '`$id` : `when` est sur toutes les intentions sauf la dernière, ou '
+        'sur aucune',
+      );
+    }
   }
 }

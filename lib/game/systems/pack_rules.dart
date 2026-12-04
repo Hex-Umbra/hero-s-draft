@@ -24,6 +24,12 @@ abstract final class PackRules {
       livingSummonsOf(summoner.id, board) < summoner.data.summon!.max &&
       board.length < EncounterSystem.boardEnemies;
 
+  /// La condition `can_summon` (spec P-05 vague 5, A27) : [enemy] invoque, et
+  /// en a la place sur [board] — la règle même de l'invocation, lue sur l'état
+  /// des seuls ennemis (B166).
+  static bool canSummon(EnemyInstance enemy, Iterable<EnemyInstance> board) =>
+      enemy.data.summon != null && hasRoomToSummon(enemy, board);
+
   /// Le trait de meute de [data] ; nul s'il n'en porte pas.
   static PackTrait? packOf(EnemyData data) =>
       data.traits.whereType<PackTrait>().firstOrNull;

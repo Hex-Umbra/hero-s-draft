@@ -73,13 +73,16 @@ class EnemyInstance {
     return effect.withValue(effectiveMight > perHit ? effectiveMight : perHit);
   }
 
-  /// L'intention courante, chaque effet à sa valeur effective.
+  /// L'intention courante, chaque effet à sa valeur effective, son poids et
+  /// sa condition gardés.
   EnemyIntent? get effectiveIntent {
     final intent = currentIntent;
     if (intent == null) return null;
-    return EnemyIntent([
-      for (final effect in intent.effects) effectiveEffect(effect),
-    ]);
+    return EnemyIntent(
+      [for (final effect in intent.effects) effectiveEffect(effect)],
+      weight: intent.weight,
+      when: intent.when,
+    );
   }
 
   EnemyInstance({

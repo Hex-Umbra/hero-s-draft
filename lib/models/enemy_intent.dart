@@ -12,12 +12,24 @@ class EnemyIntent {
 
   final List<EnemyEffect> effects;
 
-  const EnemyIntent(this.effects);
+  /// Son poids au tirage d'un ennemi pondéré (spec P-05 vague 5, A26) ; nul
+  /// hors de ce mode.
+  final int? weight;
+
+  /// La condition qui la fait choisir chez un ennemi sous condition (A26,
+  /// A27) ; nulle hors de ce mode, et sur sa dernière intention, le repli.
+  final IntentCondition? when;
+
+  const EnemyIntent(this.effects, {this.weight, this.when});
+
+  static const List<String> _admittedKeys = ['effects', 'weight', 'when'];
 
   /// Refuse l'ancien format — `type` ou `value` à la racine (A15) —, toute
-  /// autre clé que `effects`, et `effects` absente, vide ou de plus de
+  /// autre clé que [_admittedKeys], et `effects` absente, vide ou de plus de
   /// [maxEffects] effets (A5), puis un complément en tête, un second effet qui
-  /// n'en est pas un, ou un complément qui ne suit pas un coup.
+  /// n'en est pas un, ou un complément qui ne suit pas un coup ; enfin un
+  /// `weight` qui n'est pas un entier d'au moins 1, une condition inconnue, et
+  /// `can_summon` sur une intention qui n'invoque pas.
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
       throw const FormatException(
@@ -25,9 +37,10 @@ class EnemyIntent {
       );
     }
     for (final key in json.keys) {
-      if (key != 'effects') {
+      if (!_admittedKeys.contains(key)) {
         throw FormatException(
-          'clé `$key` refusée sur une intention — admise : `effects`',
+          'clé `$key` refusée sur une intention — admises : '
+          '${_admittedKeys.map((k) => '`$k`').join(', ')}',
         );
       }
     }
@@ -72,16 +85,57 @@ class EnemyIntent {
         );
       }
     }
-    return EnemyIntent(effects);
+    final weight = json['weight'];
+    if (weight != null && (weight is! int || weight < 1)) {
+      throw const FormatException('`weight` est un entier, au moins 1');
+    }
+    final rawWhen = json['when'];
+    final when = rawWhen == null ? null : IntentCondition.ofKey(rawWhen);
+    if (rawWhen != null && when == null) {
+      throw FormatException(
+        'condition `$rawWhen` inconnue — admise : '
+        '${IntentCondition.values.map((c) => '`${c.key}`').join(', ')}',
+      );
+    }
+    if (when == IntentCondition.canSummon &&
+        !effects.any((effect) => effect.effect.type == 'summon')) {
+      throw const FormatException(
+        '`can_summon` ne se lit que sur une intention qui invoque',
+      );
+    }
+    return EnemyIntent(effects, weight: weight as int?, when: when);
   }
 
   Map<String, dynamic> toJson() => {
+        'weight': ?weight,
+        'when': ?when?.key,
         'effects': [for (final effect in effects) effect.toJson()],
       };
 
   /// L'effet qui nomme l'intention et dit sa phrase : le premier (§6.2).
   EnemyEffect get lead => effects.first;
 }
+
+/// Une condition qu'une intention écrit sous `when` (spec P-05 vague 5,
+/// A27) ; [key] est son écriture dans un fichier.
+enum IntentCondition {
+  /// L'intention invoque, et l'ennemi en a la place : moins de `max` invoqués
+  /// vivants, moins de six ennemis sur le plateau.
+  canSummon('can_summon');
+
+  final String key;
+
+  const IntentCondition(this.key);
+
+  /// La condition écrite [key] ; nulle si aucune ne l'est.
+  static IntentCondition? ofKey(Object key) =>
+      values.where((condition) => condition.key == key).firstOrNull;
+}
+
+/// Comment un ennemi choisit son intention, déduit de ses intentions (spec
+/// P-05 vague 5, A26) : son cycle, un tirage pondéré par `weight`, ou la
+/// première dont la condition `when` tient.
+enum IntentMode { cycle, weighted, conditional }
 
 /// Qui un effet d'ennemi vise : le héros, ou le lanceur lui-même.
 enum EnemyEffectTarget { hero, self }

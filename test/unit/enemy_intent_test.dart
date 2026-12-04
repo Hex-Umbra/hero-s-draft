@@ -933,6 +933,119 @@ void main() {
     });
   });
 
+  group('Le choix d intention (P-05 vague 5)', () {
+    Map<String, dynamic> damage(int value) =>
+        {'type': 'damage', 'value': value, 'target': 'hero'};
+    Map<String, dynamic> summon() => {
+          'type': 'summon',
+          'value': 1,
+          'enemyId': 'rat_test',
+          'max': 2,
+          'target': 'self',
+        };
+    Map<String, dynamic> intent(
+      Map<String, dynamic> effect, {
+      Object? weight,
+      Object? when,
+    }) =>
+        {
+          'weight': ?weight,
+          'when': ?when,
+          'effects': [effect],
+        };
+    Map<String, dynamic> enemy(List<Map<String, dynamic>> intents) => {
+          'id': 'loup',
+          'maxHp': 18,
+          'baseDamage': 6,
+          'spritePath': 'loup.png',
+          'shadowPath': 'loup_shadow.png',
+          'intents': intents,
+        };
+    Matcher refusal(String text) => throwsA(isA<FormatException>()
+        .having((e) => e.message, 'message', contains(text)));
+
+    test('weight : entier >= 1, sur toutes les intentions ou aucune', () {
+      for (final weight in <Object>[0, 1.5]) {
+        expect(
+          () => EnemyIntent.fromJson(intent(damage(3), weight: weight)),
+          refusal('`weight` est un entier, au moins 1'),
+          reason: '$weight',
+        );
+      }
+      expect(
+        () => EnemyData.fromJson(
+            enemy([intent(damage(3), weight: 2), intent(damage(9))])),
+        refusal('`weight` est sur toutes les intentions, ou sur aucune'),
+      );
+      final read = EnemyIntent.fromJson(intent(damage(3), weight: 2));
+      expect(read.weight, 2);
+      expect(read.toJson(), intent(damage(3), weight: 2));
+    });
+
+    test('when : can_summon seule, jamais sur la derniere, seulement avec un '
+        'summon', () {
+      expect(
+        () => EnemyIntent.fromJson(intent(summon(), when: 'hp_low')),
+        refusal('condition `hp_low` inconnue — admise : `can_summon`'),
+      );
+      expect(
+        () => EnemyData.fromJson(enemy([
+          intent(damage(6)),
+          intent(summon(), when: 'can_summon'),
+        ])),
+        refusal("la dernière intention n'a pas de `when` : elle est le repli"),
+      );
+      expect(
+        () => EnemyData.fromJson(enemy([
+          intent(summon(), when: 'can_summon'),
+          intent(summon()),
+          intent(damage(6)),
+        ])),
+        refusal('`when` est sur toutes les intentions sauf la dernière, ou '
+            'sur aucune'),
+      );
+      expect(
+        () => EnemyIntent.fromJson(intent(damage(6), when: 'can_summon')),
+        refusal('`can_summon` ne se lit que sur une intention qui invoque'),
+      );
+      final read = EnemyIntent.fromJson(intent(summon(), when: 'can_summon'));
+      expect(read.when, IntentCondition.canSummon);
+      expect(read.toJson(), intent(summon(), when: 'can_summon'));
+    });
+
+    test('weight et when sur un meme ennemi : refuses', () {
+      expect(
+        () => EnemyData.fromJson(enemy([
+          intent(summon(), when: 'can_summon'),
+          intent(damage(6), weight: 1),
+        ])),
+        refusal('`weight` et `when` ne vont pas sur un même ennemi'),
+      );
+    });
+
+    test('intentMode : cycle, tirage, condition', () {
+      expect(
+        EnemyData.fromJson(enemy([intent(damage(3)), intent(damage(9))]))
+            .intentMode,
+        IntentMode.cycle,
+      );
+      expect(
+        EnemyData.fromJson(enemy([
+          intent(damage(3), weight: 2),
+          intent(damage(9), weight: 1),
+        ])).intentMode,
+        IntentMode.weighted,
+      );
+      expect(
+        EnemyData.fromJson(enemy([
+          intent(summon(), when: 'can_summon'),
+          intent(damage(6)),
+        ])).intentMode,
+        IntentMode.conditional,
+      );
+    });
+  });
+
   group('les lecteurs d une intention', () {
     final locales = [
       lookupAppLocalizations(const Locale('fr')),

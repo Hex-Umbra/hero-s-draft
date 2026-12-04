@@ -19,8 +19,8 @@ EnemyIntent multiHitIntent(int value, int hits) => EnemyIntent([
       ),
     ]);
 
-/// Le Loup de test : 18 PV, 6 de base, 20 % de critique, une morsure à deux
-/// coups de 3 puis un croc de 9.
+/// Le Loup de test : 18 PV, 6 de base, 20 % de critique ; il tire au sort une
+/// morsure à deux coups de 3 (poids 2) ou un croc de 9 (poids 1).
 final EnemyData wolfTest = EnemyData(
   id: 'wolf_test',
   nameFr: 'Loup',
@@ -30,7 +30,10 @@ final EnemyData wolfTest = EnemyData(
   spritePath: 'wolf_test.png',
   shadowPath: 'wolf_test_shadow.png',
   critChance: 20,
-  intents: [multiHitIntent(3, 2), attackIntent(9)],
+  intents: [
+    EnemyIntent(multiHitIntent(3, 2).effects, weight: 2),
+    EnemyIntent(attackIntent(9).effects, weight: 1),
+  ],
 );
 
 /// Le Rat de test : une demi-place, un cycle de deux pas (une attaque de 3,
@@ -86,8 +89,24 @@ final EnemyData summonerSansLien = EnemyData(
 final EnemyData summonerTest =
     summonerSansLien.withSummon(SummonLink(ratTest, 2));
 
-/// L'alpha de test : le Meneur au trait de meute, +1 par lien (spec §4.4).
-final EnemyData alphaTest = summonerTest.withTraits([const PackTrait(1)]);
+/// L'alpha de test : le Meneur au trait de meute, +1 par lien (spec §4.4),
+/// qui n'invoque que s'il en a la place (`when: can_summon`), sinon mord.
+final EnemyData alphaTest = EnemyData(
+  id: summonerSansLien.id,
+  nameFr: summonerSansLien.nameFr,
+  nameEn: summonerSansLien.nameEn,
+  tier: summonerSansLien.tier,
+  maxHp: summonerSansLien.maxHp,
+  baseDamage: summonerSansLien.baseDamage,
+  spritePath: summonerSansLien.spritePath,
+  shadowPath: summonerSansLien.shadowPath,
+  critChance: summonerSansLien.critChance,
+  intents: [
+    EnemyIntent(summonIntent().effects, when: IntentCondition.canSummon),
+    attackIntent(6),
+  ],
+  traits: const [PackTrait(1)],
+).withSummon(SummonLink(ratTest, 2));
 
 /// Le Slime de test : une place, sans invocation.
 final EnemyData slimeTest = EnemyData(

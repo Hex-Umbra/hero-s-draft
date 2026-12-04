@@ -182,7 +182,7 @@ class TurnPhaseManager {
         enemies: [
           for (final enemy in current.enemies)
             if (actors == null || actors.contains(enemy.id))
-              controller.rollIntent(enemy)
+              controller.rollIntent(enemy, board: current.enemies)
             else
               enemy,
         ],
