@@ -1,22 +1,36 @@
 ## 4. Altérations d'État & Statuts (Status Effects)
 
-Les combattants accumulent des altérations d'état. Le décompte (`tickStatuses()`) s'opère au début de leur tour respectif — **les charges élémentaires en sont exemptes** (§4.5).
+Les combattants accumulent des altérations d'état. Le décompte (`tickStatuses(chargeIds, family:)`) suit la famille du statut — **les charges élémentaires en sont exemptes** (§4.5).
+
+> [!IMPORTANT]
+> **Un statut vieillit en deux familles** (B167 — vague 5 du bestiaire, sur la branche
+> `feat/v0.6.5-bestiaire-tier-2`, [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), déclarées une
+> fois par `StatusFamily` (`lib/models/status_effect.dart`). **Les périodiques** — `poison`,
+> `might_regen`, `armor_regen`, `mana_regen`, `hp_regen` — agissent et vieillissent **au début** du tour
+> de leur porteur, comme avant. **Tous les autres, les durables**, vieillissent **à la fin** de son
+> tour : le héros à la fermeture du sien (début de la phase ennemie), un ennemi à la fin de la phase
+> ennemie, après avoir agi, avant le tirage des intentions. Ce que cela donne : **une Faiblesse d'un
+> tour posée sur le héros en phase ennemie affaiblit son tour suivant**, puis expire ; une carte qui pose
+> Faiblesse 2 (2 tours) sur un ennemi affaiblit deux de ses actions ; la Puissance de *Frénésie* gagnée
+> en phase ennemie sert au tour du héros ; **celle de *Ferveur* (« pendant 2 tours ») sert deux tours au
+> lieu d'un** (O2) ; la Puissance que crée `might_regen` naît à 2 tours et garde sa durée d'avant. Avant
+> la vague 5, tout statut vieillissait au début du tour de son porteur.
 
 ### 4.1. Statuts Implémentés
 
 | Statut (`id`) | Type | Empilable | Effet Mécanique | Tick |
 |:---|:---:|:---:|:---|:---|
-| `poison` | Debuff | Oui | Inflige dégâts directs = valeur au début du tour. Depuis la vague 7, **le seul dégât sur la durée** (D83) | Durée -1 chaque tour |
-| `might` | Buff | Oui, **par source** (§4.3) | La **Puissance** : ajoute sa valeur à `effectiveMight`, que la classe oriente par `mightTargets` — Attaques, Compétences, altérations ([ADR-097](../_adr/ADR-097-puissance-unique-orientee-par-la-classe.md)). `effectiveMight` somme **toutes** les entrées `might`, une par source | Durée -1 chaque tour, chaque entrée pour elle-même |
-| `weakness` | Debuff | Oui | **−25 % de dégâts infligés par point, 2 points au plus** (−50 %) — §4.4. Posée par les cartes du lot Sanctifié depuis la vague 8, par l'évolution *Sentence* avant | Durée -1 chaque tour |
-| `might_regen` | Buff | Oui | Ajoute sa valeur au statut `might` au début du tour, sous la source `status:might_regen` | Durée -1 chaque tour |
-| `mana_regen` | Buff | Oui | La **Source de Mana** (vague 6, fusionnée dans `main` le 2026-11-15 — [ADR-116](../_adr/ADR-116-canalisation-une-banque-de-mana.md)) : donne sa valeur en Mana au début du tour du héros, par `StatGains` (source `status`), après le tic, comme `armor_regen` ; posée par *Méditation* (1 pendant 2 tours). Héros seulement : aucun ennemi n'a de mana. Icône et couleur de `gain_mana`. *Persistant* et *Résonant* ne s'offrent pas à une carte qui la pose ([`_rules/03-8`](03-8-systeme-de-forge-forge-de-fusion.md)) | Durée -1 chaque tour |
-| `armor_regen` | Buff | Oui | Génère de l'armure = valeur au début du tour | Durée -1 chaque tour |
-| `hp_regen` | Buff | Oui | La **Source de Vie** (vague 8, fusionnée dans `main` le 2026-11-19 par la PR #56 — [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md), D55) : rend sa valeur en PV au début du tour du porteur, après le tic, avec la Métallisation et la Source de Mana ; bornée aux PV max ; **ne relève jamais un porteur à 0 PV** (le Poison ou le Feu du même début de tour l'ont tué). Ni `StatGains`, ni critique, ni vol de vie. **Symétrique** : le début de tour d'un ennemi la traite de même, bien qu'aucun n'en pose. Posée par *Prière* (2 pendant 3 tours). Icône et couleur du soin (cœur rose) ; jamais sauvegardée | Durée -1 chaque tour |
+| `poison` | Debuff | Oui | Inflige dégâts directs = valeur au début du tour. Depuis la vague 7, **le seul dégât sur la durée** (D83) | Début du tour du porteur, −1 (périodique) |
+| `might` | Buff | Oui, **par source** (§4.3) | La **Puissance** : ajoute sa valeur à `effectiveMight`, que la classe oriente par `mightTargets` — Attaques, Compétences, altérations ([ADR-097](../_adr/ADR-097-puissance-unique-orientee-par-la-classe.md)). `effectiveMight` somme **toutes** les entrées `might`, une par source | **Fin** du tour du porteur, −1, chaque entrée pour elle-même (durable) |
+| `weakness` | Debuff | Oui | **−25 % de dégâts infligés par point, 2 points au plus** (−50 %) — §4.4. Posée par les cartes du lot Sanctifié depuis la vague 8, par l'évolution *Sentence* avant | **Fin** du tour du porteur, −1 (durable) |
+| `might_regen` | Buff | Oui | Ajoute sa valeur au statut `might` au début du tour, sous la source `status:might_regen` | Début du tour du porteur, −1 (périodique) |
+| `mana_regen` | Buff | Oui | La **Source de Mana** (vague 6, fusionnée dans `main` le 2026-11-15 — [ADR-116](../_adr/ADR-116-canalisation-une-banque-de-mana.md)) : donne sa valeur en Mana au début du tour du héros, par `StatGains` (source `status`), après le tic, comme `armor_regen` ; posée par *Méditation* (1 pendant 2 tours). Héros seulement : aucun ennemi n'a de mana. Icône et couleur de `gain_mana`. *Persistant* et *Résonant* ne s'offrent pas à une carte qui la pose ([`_rules/03-8`](03-8-systeme-de-forge-forge-de-fusion.md)) | Début du tour du porteur, −1 (périodique) |
+| `armor_regen` | Buff | Oui | Génère de l'armure = valeur au début du tour | Début du tour du porteur, −1 (périodique) |
+| `hp_regen` | Buff | Oui | La **Source de Vie** (vague 8, fusionnée dans `main` le 2026-11-19 par la PR #56 — [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md), D55) : rend sa valeur en PV au début du tour du porteur, après le tic, avec la Métallisation et la Source de Mana ; bornée aux PV max ; **ne relève jamais un porteur à 0 PV** (le Poison ou le Feu du même début de tour l'ont tué). Ni `StatGains`, ni critique, ni vol de vie. **Symétrique** : le début de tour d'un ennemi la traite de même, bien qu'aucun n'en pose. Posée par *Prière* (2 pendant 3 tours). Icône et couleur du soin (cœur rose) ; jamais sauvegardée | Début du tour du porteur, −1 (périodique) |
 | `burn` — **le Feu** | Charge | Points | Une **charge** (§4.5) : au tour du porteur, chaque tranche de 3 points le blesse et explose sur ses voisins | Aucun : la charge se résout entière |
 | `freeze` — **le Gel** | Charge | Points | Une **charge** (§4.5) : au seuil, l'ennemi perd sa prochaine action ; le héros frappe moitié moins à son tour suivant | Aucun ; déclin −1 sans gel |
 | `shock` — **la Foudre** | Charge | Points | Une **charge** (§4.5) : chaque coup reçu fait plus, deux fois plus une fois chargé | Aucun ; déclin −1 sous le seuil |
-| `vulnerable` | Debuff | Oui | **+25 % de dégâts reçus par point, 4 points au plus** (+100 %), arrondi — §4.4. Affecte autant le Héros que les Ennemis. | Durée -1 chaque tour |
+| `vulnerable` | Debuff | Oui | **+25 % de dégâts reçus par point, 4 points au plus** (+100 %), arrondi — §4.4. Affecte autant le Héros que les Ennemis. | **Fin** du tour du porteur, −1 (durable) |
 
 ### 4.2. Statuts Partiellement Implémentés
 Aucun. Tous les statuts décrits ci-dessus sont 100% implémentés et opérationnels dans le calcul des dégâts.
@@ -107,10 +121,14 @@ if (isStackable) {
   vivante ([`_rules/02-2`](02-2-systeme-de-heros.md) §Passifs, ADR-118). Ses points s'additionnent
   d'un tour à l'autre sur la même cible : l'ennemi affiche la somme brute, que lit aussi
   `targetStatus` (*Exploitation*), le pipeline n'en compte que 4.
-- **La Faiblesse vieillit avant l'action de son porteur** : l'ennemi décompte ses statuts au début
-  de sa phase, avant ses intentions — une Faiblesse de N tours posée par une carte réduit N − 1
-  attaques. Le moteur n'a pas changé en vague 8 (A19, D83) : les durées des cartes de Sanctifié ont
-  un tour de plus ; le décalage, antérieur (*Sentence*), est à la file.
+- **La Faiblesse vieillit après l'action de son porteur** depuis la vague 5 (sur sa branche, B167,
+  ci-dessus) : une Faiblesse de N tours posée par une carte réduit N attaques. Jusque-là, l'ennemi
+  décomptait ses statuts au début de sa phase et une Faiblesse de N tours n'en réduisait que N − 1 —
+  le décalage que les durées des cartes de Sanctifié compensaient d'un tour (vague 8, A19, D83) ;
+  ces cartes gardent leurs durées : elles affaiblissent une action de plus.
+- **Un ennemi pose la Faiblesse et le Vulnérable sur le héros** depuis la vague 5 (sur sa branche) : le
+  Squelette (Faiblesse 1, 1 tour) et la Harpie (Vulnérable 1, 2 tours), par la ligne des statuts posés
+  sur le héros ([`_rules/02-5`](02-5-bestiaire.md)), sans source, comme le Poison de l'Araignée.
 
 ### 4.5. Les charges élémentaires — le Gel, le Feu, la Foudre
 
@@ -120,9 +138,9 @@ if (isStackable) {
 > taguée `v0.5.9` ; brainstorm v3, D83 à D86 —
 > [ADR-117](../_adr/ADR-117-les-charges-elementaires.md). Le cadre est **symétrique** et **en
 > donnée** : un fichier par charge sous `assets/data/charges/` ([`_rules/07-00`](07-00-architecture-des-donnees.md)),
-> seules quatre sortes de rupture sont écrites en Dart. **Depuis la vague 4 du bestiaire** (livrée
-> sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag
-> du propriétaire — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), **des ennemis posent des
+> seules quatre sortes de rupture sont écrites en Dart. **Depuis la vague 4 du bestiaire** (fusionnée
+> dans `main` le 2026-12-02 par la PR #66 —
+> [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), **des ennemis posent des
 > charges sur le héros** — les trois slimes élémentaires, en attaquant et en ripostant — par la même
 > règle, `ChargeRules.pose(…, ChargeBearer.hero)` : le Gel du héros rompt à 5, sa rupture passe en
 > attente et s'active à son tour suivant (B137) ; un Gel déjà en attente ne reçoit rien. Une Foudre

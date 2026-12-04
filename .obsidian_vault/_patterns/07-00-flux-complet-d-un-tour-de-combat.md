@@ -16,7 +16,8 @@
        │   ├→ applyRelics(startOfTurn)
        │   ├→ Process statuts: Feu d'abord (ChargeRules.resolveOwnFire — sa part seule, sans explosion),
        │   │   puis poison (dégâts), might_regen (→might), armor_regen (→armure), mana_regen (→mana)
-       │   ├→ tickStatuses(charges.ids) (décrémente durées, supprime expirés — les charges exemptes)
+       │   ├→ tickStatuses(charges.ids, family: periodic) (les seuls périodiques — poison et régénérations ;
+       │   │   vague 5, sur sa branche : les durables vieillissent à la fin du tour, étape 4 ; charges exemptes)
        │   ├→ hp_regen (→PV, vague 8) : la Source de Vie, sommée avant le tic, rendue après lui,
        │   │   bornée aux PV max, rien si le Feu ou le poison viennent de tuer le porteur
        │   ├→ ChargeRules.decay, puis startBearerTurn : un gel du héros « en attente » passe « actif »
@@ -29,7 +30,7 @@
        ├→ EffectResolver.resolveCard() → consomme mana, applique effets (dégâts par DamagePipeline : Foudre et
        │   vulnerable du défenseur, gel du héros, jet de coup critique) ; une charge posée passe par
        │   ChargeRules.pose — le Gel et la Foudre peuvent rompre aussitôt ; chaque coup note son bonus de Foudre
-       │   [vague 4 du bestiaire, sur sa branche — ADR-127] dans chaque coup (_strike), par résolution
+       │   [vague 4 du bestiaire — ADR-127] dans chaque coup (_strike), par résolution
        │   (StrikeLedger, l'écho en est une seconde) :
        │   ├→ esquive : DamagePipeline.dodges(chance du défenseur) → esquivé : traitLog += dodge, rien d'autre
        │   ├→ porté : DamagePipeline.calculate, écriture du coup
@@ -44,8 +45,10 @@
            │   depuis la vague 4 un ennemi de dodgedEnemyIds)
            ├→ applyRelics(onCardPlayed), puis l'événement du type (jamais onDamagingCardPlayed)
            └→ _cleanDeadEnemies() → onEnemyKilled() → la réserve avance tant que sa tête tient sur le plateau
-               (EncounterSystem.boardEntrants : cinq places, six ennemis — vague 4, sur sa branche ; avant elle,
-               un entrant par mort tant que les actifs sont moins de 5), chaque entrant avec son intention.
+               (EncounterSystem.boardEntrants : cinq places, six ennemis — vague 4 ; avant elle, un entrant
+               par mort tant que les actifs sont moins de 5 ; vague 5, sur sa branche : l'empreinte d'un
+               invocateur, un seul chef de meute, un invoqué ni vaincu ni onEnemyKilled), chaque entrant
+               avec son intention, puis PackRules.refresh.
 
 2 bis. JOUEUR JOUE UNE SIGNATURE (vague 4 — ADR-109)
    └→ SignatureBar → GameScreen._playSignature(signature, enemyId:) — une signature à cible
@@ -71,29 +74,41 @@
 
 4. PHASE ENNEMIE
    ├→ CombatController.startEnemyTurn() → bool   [vague 7 : la phase ennemie s'ouvre en trois temps]
-   │   ├→ fermeture du tour du joueur : toute Foudre chargée à 0, le gel actif du héros prend fin
+   │   ├→ [vague 5, sur sa branche — ADR-129] l'armure des ennemis à 0, dans l'écriture qui ouvre la phase (B168) ;
+   │   │   muette : _playEnemyPhase arme suppressArmorChangeAnimation sur chaque EnemyCard qui en a,
+   │   │   avant onStartEnemyTurn (B183)
+   │   ├→ fermeture du tour du joueur : toute Foudre chargée à 0, le gel actif du héros prend fin ;
+   │   │   [vague 5] les statuts durables du héros vieillissent (B167 — tickStatuses, family: lasting)
    │   └→ vague 1 de la chaîne du Feu : tous les porteurs vivants se résolvent ensemble,
    │       compte rendu dans CombatState.fireWaveReport ; vrai si une vague s'est jouée
    ├→ tant que vrai : délai combatDelayFireWaveMs (800 ms), l'onde animée par StateSyncSystem →
    │   CombatVisualSystem.playFireWave, puis CombatController.resolveNextFireWave() — la vague
    │   suivante, formée du seul Feu que la précédente a posé ; faux et compte rendu effacé à la fin
    ├→ CombatController.resolveEnemyStatuses()
-   │   ├→ Pour chaque ennemi : poison/regen, tick statuts (charges exemptes), Source de Vie
+   │   ├→ Pour chaque ennemi : poison/regen, tick des périodiques (charges exemptes), Source de Vie
    │   │   (symétrique, vague 8 — aucun ennemi n'en pose), déclins des charges
    │   └→ _cleanDeadEnemies() — une seule fois, les morts de la chaîne compris
    ├→ Pour chaque action de CombatController.enemyActions()   [vague 3 du bestiaire : la séquence au contrôleur]
-   │   │   (ordre du plateau au premier pas ; arrêt sur combat fini ou héros mort ; rien pour un
-   │   │   ennemi parti, entré après le premier pas, ou sans intention ni gel)
+   │   │   (ordre du plateau au premier pas, écrit dans CombatState.phaseActorIds [vague 5] ; arrêt sur
+   │   │   combat fini ou héros mort ; rien pour un ennemi parti, entré après le premier pas — un invoqué —,
+   │   │   ou sans intention ni gel)
    │   ├→ indice frozen (EnemyInstance.skipsAction) → frozenTurnAnimation, puis resolveEnemyIntent()
    │   │   consomme le gel sans rien résoudre
-   │   ├→ sinon l'animation de l'indice : strike (dash + enemyAttack), guard / empower (buffAnimation)
+   │   ├→ sinon l'animation de l'indice : strike (dash + enemyAttack ; break_armor compris), guard /
+   │   │   empower (buffAnimation ; summon compris)
    │   └→ resolveEnemyIntent() → EnemyEffectResolver, effet par effet : damage → héros (DamagePipeline :
    │       Foudre du héros, vulnerable, jet de coup critique) / armor → soi / apply_status might → soi ;
-   │       vague 4, sur sa branche : puis le complément du coup — statut ou charge → héros,
-   │       lifesteal → soi (sur les PV perdus, EnemyStrike), steal_gold → héros (InventoryController.loseGold)
+   │       vague 4 : puis le complément du coup — statut ou charge → héros,
+   │       lifesteal → soi (sur les PV perdus, EnemyStrike), steal_gold → héros (InventoryController.loseGold) ;
+   │       vague 5, sur sa branche — ADR-129 : damage à hits N, N coups un à un tant que le héros vit
+   │       (pipeline, noteHit, takeDamage par coup) ; break_armor → l'armure du héros, rien d'autre ;
+   │       summon → CombatController.summon(lanceur), l'invoqué contre son invocateur, PackRules.refresh ;
+   │       Faiblesse et Vulnérable → héros comme le Poison
    └→ CombatController.endEnemyTurn()
-       ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste)
-       ├→ Re-roll toutes les intentions pour les ennemis actifs (l'intention perdue d'un gelé est consommée)
+       ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste) ;
+       │   [vague 5] les statuts durables des ennemis vieillissent (B167)
+       ├→ Re-roll des intentions (l'intention perdue d'un gelé est consommée) — [vague 5, ADR-130] des seuls
+       │   acteurs de phaseActorIds, puis effacé (nul : tous) ; rollIntent selon le mode : cycle, poids, condition
        ├→ Phase → player
        └→ turnCount++
 

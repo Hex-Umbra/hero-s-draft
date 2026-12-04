@@ -32,6 +32,13 @@ profit du sprite de combat (B148). **Complète
 [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)** : la règle de netteté de
 B105 sert hors du plateau, par une fonction partagée, le combat inchangé (PO3, B158).
 
+**Testé et validé par le propriétaire le 2026-12-02** (24 tests sur 24 ; le titre des cartes étroites
+sous le médaillon accepté tel quel, T3, option a). **Fusionné dans `main` le 2026-12-02 par la PR #66**
+(`e2ccab96`), avec la vague 4 entière, et **tagué `v0.6.4`** — constaté le 2026-12-03 à la porte
+d'entrée de la vague 5. Clos. Le 2026-12-03, hors vague, les trois héros passent **de dos au combat** et
+gardent leur sprite de face dans les menus : `portraitSprite` (`portrait.png`), optionnel, lu par
+`HeroData.menuSprite`, qui retombe sur `combatSprite` ; cet écran dessine `menuSprite`.
+
 ### Contexte
 
 Commencer une partie prenait deux écrans. `ClassSelectionScreen` (883 lignes) montrait une carte

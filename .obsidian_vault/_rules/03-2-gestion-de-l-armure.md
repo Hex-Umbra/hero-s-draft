@@ -33,9 +33,23 @@ part : elle augmente l'effet d'armure de la carte, et ne s'offre qu'à une carte
 - **Maîtrise** : La Maîtrise (`effectiveMastery`), quant à elle, reste persistante tout au long de la partie ou du combat selon son origine.
 
 **L'armure d'un ennemi** — à 0 à son apparition, gagnée pendant sa seule phase (intention Défense,
-statut `armor_regen`), **remise à 0 par aucun tour** : seuls les coups l'entament. Aucun des quatre
-ennemis du jeu n'en gagne aujourd'hui : leurs intentions, fixées dans leur fichier, ne sont
-qu'attaques et Puissance (vérifié le 2026-11-22 sur `assets/data/enemies/`).
+statut `armor_regen`). **Depuis la vague 5 du bestiaire** (sur la branche
+`feat/v0.6.5-bestiaire-tier-2`, B168 — [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), **elle
+retombe à 0 au début de sa phase**, comme celle du héros au début de son tour : dans l'écriture même de
+`TurnPhaseManager.startEnemyTurn` qui ouvre la phase, avant la fermeture du tour du héros et la première
+vague du Feu — le Feu et le Poison trouvent l'ennemi découvert. Elle le protège donc pendant le tour du
+héros qui suit son gain, et seulement lui. **La retombée est muette** (B183) : `_playEnemyPhase` arme
+`suppressArmorChangeAnimation` sur chaque `EnemyCard` qui en porte, ni « −N », ni son, ni secousse ; le
+voile disparaît à zéro. Avant la vague 5, aucun tour ne la remettait à 0. Seul le Golem d'argile en
+gagne (Armure +10, un tour sur deux — vérifié le 2026-12-04 sur `assets/data/enemies/`).
+
+**Le Brise-armure** (B169, B181 — même vague) : `break_armor` N retire `min(N, armure)` à l'armure du
+héros par `updateHeroStats`, **et rien d'autre** — ni PV, ni critique, ni Faiblesse, ni Vulnérable, ni
+`takeDamage`, donc ni *Ferveur* ni coup de Foudre noté ; sans armure, rien. Sa valeur est celle du
+fichier à tout acte. Les ennemis qui frappent ensuite dans la phase trouvent le héros découvert. À
+l'écran, la ruée et le son d'attaque, puis le « −N » bleu au bouclier, tiré du diff des stats du héros.
+**Ignorer l'armure** n'est pas construit : la rune `piercing` (*Perforant*) reste le seul perce-armure,
+et le chemin des dégâts reçus par le héros n'en transmet aucun.
 
 > [!NOTE]
 > **Son voile est la jauge de l'armure seule, pas des PV** (B15, B16 — vague 1 du bestiaire, sur la
@@ -44,6 +58,6 @@ qu'attaques et Puissance (vérifié le 2026-11-22 sur `assets/data/enemies/`).
 > montant atteint depuis que l'armure est tombée à 0 (`ArmorVeil`, `lib/game/systems/armor_veil.dart`) :
 > tout gain devient le nouveau plein, un coup qui entame le laisse, zéro l'efface. 6 d'armure
 > couvrent la barre d'un petit ennemi comme 40 celle d'un boss. Le plein est un état d'affichage de
-> `EnemyCard`, hors de toute règle et de toute sauvegarde. **Dormant aujourd'hui** : aucun ennemi du
-> jeu ne gagne d'armure. Le montant s'écrit en cyan à côté des PV, dans la barre, et dans la fiche
+> `EnemyCard`, hors de toute règle et de toute sauvegarde. **Dormant jusqu'à la vague 5** : le Golem
+> d'argile, sur sa branche, est le premier ennemi qui gagne de l'armure. Le montant s'écrit en cyan à côté des PV, dans la barre, et dans la fiche
 > de l'ennemi (« Armure 4 », même à 0).

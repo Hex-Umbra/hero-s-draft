@@ -79,6 +79,19 @@ chaque coup fait +2 par point : 3 × (3 + 6) = **27**. Le joueur voit le bonus �
 coup en jaune ([`_rules/04-00`](04-00-alterations-d-etat-statuts.md) §4.5). Chez le héros gelé,
 chaque coup perd 50 % ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)).
 
+**Les coups multiples d'un ennemi** (vague 5 du bestiaire, sur la branche `feat/v0.6.5-bestiaire-tier-2`
+— B54, B170, B183, [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)). La même clé, `hits`, sur
+un `damage` → `hero` d'une intention, et nulle part ailleurs ; ni `mightRatio` ni éclaboussure côté
+ennemi. **La Puissance s'ajoute à chaque coup, entière, sans plancher** : un coup vaut
+`round(v × M / dégâts de base) + (M' − M) + aura`, quand un coup unique garde son plancher
+([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)). Chaque coup passe à part par le pipeline,
+`noteHit` et `takeDamage`, tant que le héros vit : un critique tiré par coup, *Ferveur* à chaque coup que
+l'armure encaisse, la Foudre du héros à chaque coup. **Aucun complément** ne suit un coup multiple
+(refusé au chargement). La pastille lit `3×2`, l'icône et la couleur au palier du total ; à l'écran, une
+ruée puis **un seul texte**, la somme de l'armure puis des PV perdus, en critique si le dernier coup
+l'est — comme une carte à plusieurs coups du héros —, les bonus de Foudre un par coup. Seul le Loup des
+ombres en porte (« Morsures », 3 × 2).
+
 > [!NOTE]
 > **Garde de donnée (D38)** : sur chaque carte, Σ `hits` × `mightRatio` ≤ coût en mana + 1. Une
 > Quatre cartes portent `hits`, re-comptées le 2026-11-18 (`grep -rl '"hits"' assets/data/cards`) :
