@@ -65,7 +65,7 @@ Nées en écrivant la spec, visibles du joueur (classe P), appliquées à titre 
 
 Aucune question de classe D.
 
-**Posées le 04/12 sur maquettes** ([page privée](https://claude.ai/artifact/SkFoCtWKGxWKeHg18dC33Z), copie dans `docs/presentations/2026-12-04_vague_5_questions_p/`), après le tour 2 : arrêt de la vague à la spec. Les maquettes ont corrigé un chiffre de la spec (P2 : à l'acte 10, la Dague du Voleur frappe 15 au niveau 1, 21 au niveau 10, et non « 9 ou 10 ») et relevé que l'option (c) de P3 n'a pas de côté quand l'alpha est au centre de l'arc.
+**Posées le 04/12 sur maquettes** ([page privée](https://claude.ai/artifact/SkFoCtWKGxWKeHg18dC33Z), copie dans `docs/presentations/2026-12-04_vague_5_questions_p/`), après le tour 2 : arrêt de la vague à la spec. Les maquettes ont corrigé un chiffre de la spec (P2 : à l'acte 10, la Dague du Voleur frappe 15 au niveau 1, 21 au niveau 10, et non « 9 ou 10 ») et relevé que l'option (c) de P3 n'a pas de côté quand l'alpha est au centre de l'arc. **Tranchées le même jour par le propriétaire** : « Tout recommandé » — B180 à B183 du cadrage (§1.17). La spec les reprend sans tour de plus : les recommandations y étaient déjà appliquées à titre provisoire, seules les marques changent.
 
 ## 3. Le journal des tours
 

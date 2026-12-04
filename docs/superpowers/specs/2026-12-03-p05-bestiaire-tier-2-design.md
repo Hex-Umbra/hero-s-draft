@@ -76,7 +76,7 @@ Toute référence `fichier:ligne` de ce document a été lue le 2026-12-03 sur l
 | **B58** | +6, une fois, au prix d'un ennemi qui porte un effet | §4.7 |
 | **B99 à B117** (dont **B103, B104, B106, B107, B108, B113**) | L'arc, les statuts en icônes, la fiche qui s'agrandit, les pastilles au-dessus de la barre : rien ne change, hors l'ordre des cartes sur l'arc qui suit celui des ennemis (A20) | A20, §6 |
 | **B138 à B140, B142 à B145** | Lus et tenus : l'esquive et la riposte ne concernent que les coups du héros, que ce lot ne touche pas | — |
-| **B141** | Bornée à `0.6.4` (« en `0.6.4` ») : le nom propre d'une intention du tier 2 n'est pas une décision acquise — **P1, provisoire** | P1, §6.2, §6.4 |
+| **B141** | Bornée à `0.6.4` (« en `0.6.4` ») : le nom propre d'une intention du tier 2 n'est pas une décision acquise — **P1, tranchée par B180** | P1, §6.2, §6.4 |
 
 Lues et tenues sans être changées : **B60** (un tier tous les cinq actes, `maxTierAuthored` à 3), **B64** (la difficulté
 reportée : l'échelle d'une valeur hors dégâts, le prix d'un effet et d'une invocation s'y réexaminent ; jusque-là, l'état
@@ -129,7 +129,7 @@ en `deepOrangeAccent` (`0xFFFF6E40`), la proposition de la maquette, valeur nue 
 libellé « Brise-armure : 8 ». La couleur chaude range l'effet parmi les gestes hostiles, et le bouclier barré se
 distingue du Vulnérable, de même couleur mais d'une autre icône et toujours second, derrière un coup. Sa mise en scène
 — la ruée et le son d'attaque (`EnemyActionCue.strike`), le « −8 » bleu au bouclier qui vient sans code du diff des stats
-du héros (`combat_entity.dart:671-681`) — est un choix que rien ne confie à la spec : **(provisoire, P4)**.
+du héros (`combat_entity.dart:671-681`) — est un choix que rien ne confie à la spec : **(B183)**.
 
 **A8 — « Ignorer l'armure » n'est pas construit ; la rune `piercing` et le chemin des dégâts du héros ne changent pas**
 *(filtre 1 : B169 ; puis 7)*. `StrikeHeroStrategy` n'en transmet aucun (`enemy_effect_strategies.dart:36`), alors que
@@ -165,7 +165,7 @@ Celle du héros retombe au premier pas de son tour, avant reliques et statuts (`
 de l'ennemi, au premier pas du sien. Le Feu et le Poison de la phase trouvent donc l'ennemi découvert, comme le Poison
 trouve le héros.
 
-**A13 — Cette retombée est muette (provisoire, P4)**. B168 fixe le moment de la retombée, non son affichage ; la spec
+**A13 — Cette retombée est muette (B183)**. B168 fixe le moment de la retombée, non son affichage ; la spec
 l'aligne sur le héros, en appui sur B15 (le voile, jauge de l'armure seule, disparaît à zéro). Le héros ne montre rien
 quand son armure retombe (`hero_card.dart:31`, armé par `game_screen.dart:285`) ; un ennemi qui la perd montrerait
 « −10 », le son et l'animation d'un coup encaissé (`combat_entity.dart:671-681`). `EnemyCard` reçoit le même drapeau,
@@ -215,7 +215,7 @@ sur le prix propre.
 
 **A20 — L'invoqué entre à côté de son invocateur, et Flame suit l'ordre de l'état** *(filtre 1 : B18, B174 ; puis 6)*.
 Dans `state.enemies`, il s'insère contre son invocateur, du côté où celui-ci a le moins d'invoqués ; à égalité, à droite
-**(provisoire, P3)**. Aujourd'hui Flame ajoute toute carte neuve en fin de liste (`state_sync_system.dart:174`) et place
+**(B182)**. Aujourd'hui Flame ajoute toute carte neuve en fin de liste (`state_sync_system.dart:174`) et place
 l'arc dans l'ordre de ses cartes (`layout_system.dart:51-60`) : `StateSyncSystem` réordonne `game.enemyCards` sur
 l'ordre de `state.enemies` avant `repositionEnemies` (`:182`). Les cartes en mort différée (`isPendingDeath`,
 `:112-118`), encore dans `game.enemyCards` sans être dans l'état, gardent leur place relative, hors du calcul de l'ordre.
@@ -297,7 +297,7 @@ tests remplacent par une graine, sur le précédent de `deckRandomProvider` (`de
 **A29 — La fiche dit la règle d'une intention choisie** *(visible ; filtre 1 : B171)*. Sous la phrase de l'intention,
 une ligne : « Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Croc 9 (1 sur 3). » ; « Invoque tant qu'il a moins
 de deux rats ; sinon, Morsure 6. » — le texte de la maquette acceptée et de B171, les options nommées par la clé de nom
-de leur intention, l'invoqué par son pluriel **(provisoire, P1)**. Chaque option se lit par la valeur effective de
+de leur intention, l'invoqué par son pluriel **(B180)**. Chaque option se lit par la valeur effective de
 l'instance, comme la pastille (`effectiveEffect`, `enemy_instance.dart:41-52`) : l'alpha avec deux rats dit « sinon,
 Morsure 8 », et le palier d'une option suit l'acte. La pastille, elle, ne porte aucune marque.
 
@@ -329,7 +329,7 @@ B179)*. Sa première intention devient « Attaque 8 + Faiblesse 1 (1 tour) » ; 
 
 ### 1.3. Les questions laissées ouvertes
 
-**Classe P — quatre, appliquées à titre provisoire** selon la recommandation, à trancher par le propriétaire :
+**Classe P — quatre, tranchées le 04/12 par le propriétaire, « Tout recommandé » : B180 à B183** (cadrage, §1.17). Les options et les raisons restent ici pour mémoire :
 
 - **P1 — Les noms des intentions, et le texte de la règle de la fiche** (B141, B166, B171, B179). Les tables de B166 et
   B179 écrivent des noms d'intention : « Morsures » et « Croc » (le Loup), « Brise-armure » (le Voleur), « Dague »,
@@ -490,8 +490,8 @@ Et ce que la spec relit pour s'écrire :
 ### 4.1. Le fichier d'un ennemi
 
 Ses clés de racine gagnent `name_plural_fr` et `name_plural_en`, optionnelles et ensemble, que seul le Rat écrit
-(« rats » · *rats*, **provisoire, P1**) ; `summon` y est refusée (A15) ; les traits admettent `pack`. Une intention admet
-`weight` ou `when`, et `name_fr` et `name_en` (**provisoire, P1**) ; un effet admet `hits`, `enemyId` et `max` sur les
+(« rats » · *rats*, **B180**) ; `summon` y est refusée (A15) ; les traits admettent `pack`. Une intention admet
+`weight` ou `when`, et `name_fr` et `name_en` (**B180**) ; un effet admet `hits`, `enemyId` et `max` sur les
 types qui les lisent. L'alpha, entier :
 
 ```json
@@ -712,7 +712,7 @@ lanceur s'il en a un, et son intention tirée par `rollIntent` — le premier pa
 insère dans `state.enemies` à côté du lanceur (A20), puis recalcule la Puissance de meute (A23).
 
 **La place dans la liste.** `c` = les invoqués vivants du lanceur à sa gauche, `d` à sa droite ; l'invoqué va à droite
-si `d ≤ c` **(provisoire, P3)**, sinon à gauche, collé au lanceur ou à son dernier invoqué de ce côté.
+si `d ≤ c` **(B182)**, sinon à gauche, collé au lanceur ou à son dernier invoqué de ce côté.
 
 **L'empreinte** (A18) :
 
@@ -806,7 +806,7 @@ de trait.
 
 - **Puissance** : `EnemyInstance.effectiveMight`, meute comprise.
 - **Intention** : sa phrase, puis, pour un ennemi au tirage ou sous condition, la ligne de sa règle (A29), chaque option
-  à la valeur effective de l'instance **(provisoire, P1)** :
+  à la valeur effective de l'instance **(B180)** :
   « Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Croc 9 (1 sur 3). » ;
   « Invoque tant qu'il a moins de deux rats ; sinon, Morsure 6. » (« Morsure 8 » avec deux rats).
 - **Traits** : « 🐾 Meute +2 — +1 Puissance par invoqué vivant (2 sur 2). Ses invoqués gagnent +1 Puissance tant qu'il
@@ -819,7 +819,7 @@ de trait.
 
 ### 6.5. Les textes flottants et les animations
 
-Tout ce paragraphe applique P4 à titre provisoire.
+Tout ce paragraphe applique P4, tranchée par B183.
 
 - **Brise-armure** : la ruée et le son d'attaque, puis « −8 » bleu au bouclier sur le héros, le son et l'animation
   d'armure touchée, tirés du diff ; rien sans armure (A7).
@@ -860,7 +860,7 @@ Tout ce paragraphe applique P4 à titre provisoire.
 
 Dans la règle de la fiche, `{label}` est « nom valeur » (« Morsures 3×2 », « Croc 9 ») pour une intention qui porte sa
 clé de nom, sinon le libellé de son genre (« Attaque : 9 ») ; `{summonedPlural}` est le pluriel de l'invoqué
-(`name_plural_*`), sans repli : son absence est une faute du registre (§4.5) **(provisoire, P1)**. Les pluriels suivent ceux des clés voisines
+(`name_plural_*`), sans repli : son absence est une faute du registre (§4.5) **(B180)**. Les pluriels suivent ceux des clés voisines
 (`{value, plural, =1{…} other{…}}`). « un {summoned} » vaut pour les invoqués
 du programme connus, Rat et Squelette, tous deux masculins. Les noms des sept ennemis sont au §4.6 ; `flutter gen-l10n`
 après chaque retouche d'un ARB.
