@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tier 2, quatre questions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : celle des prérequis de la vague 5, elle-même celle des questions de la vague 3 bis — une colonne de lecture, une section par question,
+   les options lettrées, la recommandation en encadré ambre, la table de synthèse en fin de page. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.part-title { padding-block: 40px 0; display: grid; gap: 8px; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num, th.num { text-align: right; }
+tr.known td { color: var(--muted); }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+figure.wide { flex-basis: 100%; }
+figure.zoom { flex: 1 1 240px; max-width: 520px; }
+figure.zoom2 { flex: 1 1 560px; max-width: 860px; }
+section.q > h3 { margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 5 · le tier 2 · 0.6.5</p>
+  <h1>Tier 2, quatre questions</h1>
+  <div class="prose">
+    <p><b>La vague 5 est arrêtée à sa spec</b> (<code>docs/superpowers/specs/2026-12-03-p05-bestiaire-tier-2-design.md</code>, §1.3) : il reste quatre questions de classe P, visibles du joueur, appliquées à titre provisoire selon leur recommandation. <b>« Tout recommandé » tranche les quatre.</b></p>
+    <p>Chaque question montre ses options sur des maquettes en 1080p, aux tailles et aux couleurs du jeu : un cas réaliste et un pire cas par option, et un zoom quand le détail est petit. Les valeurs sont celles de l'acte 1 (B179), celles que la spec écrit, sauf aux pires cas, à l'acte 10 ou 20 ; le bandeau en haut à gauche dit lequel.</p>
+    <p>Pour répondre, donnez le numéro et la lettre (par exemple « P1 c, P3 b »), ou « tout recommandé », ou proposez une autre option.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Questions">
+  <a href="#p1">P1 les noms des intentions</a><a href="#p2">P2 l'échelle du Brise-armure</a>
+  <a href="#p3">P3 le côté du premier invoqué</a><a href="#p4">P4 la mise en scène des coups neufs</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<!-- P1 ------------------------------------------------------------------------------------------------------ -->
+<section class="q" id="p1">
+  <div class="qhead">
+    <p class="qnum">P1</p>
+    <h3>Les noms des intentions, et le texte de la règle de la fiche</h3>
+    <p class="ask">Une intention porte-t-elle un nom propre (« Morsures », « Croc », « Morsure »), et où se lit-il ?</p>
+    <p class="context">Le Loup des ombres tire son intention au hasard, le Rat alpha la choisit sous condition. La pastille ne le dit pas (B171) ; la fiche, elle, écrit la règle sur une ligne neuve, sous la phrase de l'intention (A29). La maquette acceptée aux prérequis (Q3e) y montrait des noms : « Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Croc 9 (1 sur 3) ». Mais aucune décision ne fixe ces noms : B141, qui laissait la morsure de l'Araignée sans nom, ne valait qu'en 0.6.4, et le format d'une intention n'admet aujourd'hui aucune clé de nom. Dans tous les cas, chaque option de la règle se lit à la valeur effective de l'ennemi : l'alpha avec deux rats dit « Morsure 8 », seul « Morsure 6 ».</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Aucun nom.</b> La règle dit le libellé du genre : « Choisit au hasard : Attaque : 3×2 (2 chances sur 3) ou Attaque : 9 (1 chance sur 3) » ; « Invoque tant qu'il a moins de deux rats ; sinon : Attaque : 6 ».</span></li>
+    <li><span class="letter">b</span><span><b>Une clé de nom bilingue sur l'intention, lue partout</b> : l'infobulle, la phrase, la fiche et sa règle.</span></li>
+    <li><span class="letter">c</span><span><b>La même clé, lue par la seule règle de la fiche</b> : la pastille, l'infobulle et la phrase gardent le libellé du genre. <span class="pill">recommandé</span></span></li>
+  </ul>
+
+  <h3>La fiche ouverte, à l'écran</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p1_c_ecran.png" alt="Option c : la fiche du Loup des ombres ouverte à côté de sa silhouette agrandie ; sous la phrase, la règle avec Morsures et Croc." width="1920" height="1080" loading="lazy"></div><figcaption><b>c, l'écran entier</b> : la fiche du Loup ouverte, sa règle sous la phrase. Les écrans de <a href="p1_a_ecran.png">a</a> et de <a href="p1_b_ecran.png">b</a> ne diffèrent que dans la fiche, montrée en grand ci-dessous.</figcaption></figure>
+  </div>
+
+  <h3>Les fiches, au réaliste (×2)</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p1_a_fiches_reel.png" alt="Option a : trois fiches ; la règle dit Attaque : 3 fois 2 ou Attaque : 9, et pour l'alpha, sinon : Attaque : 8 ou 6." width="2020" height="704" loading="lazy"></div><figcaption><b>a</b> : la règle redit le libellé du genre ; les deux options du Loup s'appellent toutes deux « Attaque ».</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_b_fiches_reel.png" alt="Option b : le nom Morsures ou Morsure à côté de la pastille et dans la phrase, puis dans la règle." width="2020" height="704" loading="lazy"></div><figcaption><b>b</b> : le nom remplace le genre à côté de la pastille, entre dans la phrase et dans la règle. Seul l'alpha seul ne change pas : « Invocation » est un genre, non un nom.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_c_fiches_reel.png" alt="Option c : la fiche garde Attaque et sa phrase ; seule la règle dit Morsures, Croc et Morsure." width="2020" height="704" loading="lazy"></div><figcaption><b>c</b> : la fiche garde « Attaque » et sa phrase ; seule la règle nomme les options, comme sur la maquette acceptée.</figcaption></figure>
+  </div>
+
+  <h3>Les fiches, au pire cas (×2) : le texte le plus long, et l'anglais</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p1_a_fiches_pire.png" alt="Option a, acte 10 : Choisit au hasard : Attaque Dévastatrice : 11 fois 2 (2 chances sur 3) ou Attaque Dévastatrice : 32 (1 chance sur 3), sur trois lignes ; l'alpha en anglais." width="2020" height="704" loading="lazy"></div><figcaption><b>a</b> : à l'acte 10, les deux options du Loup passent au palier dévastateur ; la règle prend trois lignes et dit deux fois « Attaque Dévastatrice ».</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_b_fiches_pire.png" alt="Option b, acte 10 : Morsures 11 fois 2, Croc 32 ; en anglais Bite 23." width="2020" height="704" loading="lazy"></div><figcaption><b>b</b> : « Morsures 11×2 », « Croc 32 » ; en anglais, <i>Bite</i> à côté de la pastille et dans la phrase.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_c_fiches_pire.png" alt="Option c, acte 10 : la règle nomme Morsures et Croc, en deux lignes ; en anglais, Bite dans la seule règle." width="2020" height="704" loading="lazy"></div><figcaption><b>c</b> : la règle tient en deux lignes ; la fiche garde « Attaque Dévastatrice » à côté de la pastille.</figcaption></figure>
+  </div>
+
+  <h3>L'infobulle (×2) : (b) seule la change</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p1_ac_infobulles.png" alt="Options a et c : les infobulles disent Attaque : 3 fois 2, Attaque : 8, et en anglais Devastating Attack: 11 fois 2." width="1984" height="350" loading="lazy"></div><figcaption><b>a et c</b> : l'infobulle d'aujourd'hui, le libellé du genre.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_b_infobulles.png" alt="Option b : Morsures : 3 fois 2 et sa phrase avec Morsures ; Morsure : 8 ; Bites: 11 fois 2." width="1946" height="350" loading="lazy"></div><figcaption><b>b</b> : le nom au libellé et dans la phrase. La pastille, elle, reste la même : son icône et sa couleur suivent le palier des dégâts.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû écrire.</b> Sous (b), la phrase qui porte le nom n'est écrite nulle part : la maquette propose « attaquera le héros avec Morsures, 2 fois, pour 3 dégâts par coup ». La ligne de la règle n'existe pas encore dans le code : elle est dessinée comme la phrase (12, gris clair <code>0xFFC9C9D6</code>), un écart de 5 plus bas. Sous (a), le texte de la spec dit « (1 chance sur 3) », sous (c) « (1 sur 3) » : chaque option est montrée telle qu'écrite.</p>
+  <div class="reco"><span class="lab">Recommandation : c</span><p>C'est ce que la maquette acceptée montrait, et là seulement. (a) écrirait une règle que vous n'avez pas vue, et (b) mettrait un nom partout où une intention se lit, ce que rien n'a montré. Seules les intentions qu'une règle cite portent une clé de nom : « Morsures » · <i>Bites</i>, « Croc » · <i>Fang</i>, « Morsure » · <i>Bite</i>. Le Rat gagne aussi son pluriel, « rats », que la règle de l'alpha lit sous les trois options.</p></div>
+</section>
+
+<!-- P2 ------------------------------------------------------------------------------------------------------ -->
+<section class="q" id="p2">
+  <div class="qhead">
+    <p class="qnum">P2</p>
+    <h3>L'échelle d'un Brise-armure</h3>
+    <p class="ask">Le Brise-armure du Voleur des cryptes (8 à l'acte 1) grandit-il avec l'acte, comme ses coups ?</p>
+    <p class="context">Aujourd'hui, le jeu ne met à l'échelle que les dégâts : un coup d'ennemi vaut sa valeur écrite fois la Puissance du combat sur ses dégâts de base ; l'Armure qu'un ennemi se donne reste celle du fichier (A7 de la vague 3). La Puissance suit l'acte et le niveau : (1 + 0,04 × (niveau − 1)) × 1,25 par tranche de deux actes, +3 % au second acte de la tranche (<code>encounter_system.dart</code>). La Dague (6) est le coup du Voleur, au tour qui suit son Brise-armure.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La valeur écrite, à tout acte</b>, comme l'Armure d'un ennemi. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>La mise à l'échelle des dégâts</b> : 8 × Puissance / dégâts de base.</span></li>
+    <li><span class="letter">c</span><span><b>Le seul facteur d'acte</b>, sans le niveau.</span></li>
+  </ul>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Acte · niveau d'ennemi</th><th class="num">Puissance</th><th class="num">La Dague</th><th class="num">Brise-armure (a)</th><th class="num">(b)</th><th class="num">(c)</th></tr></thead>
+      <tbody>
+        <tr><td>Acte 1 · niveau 1</td><td class="num">6</td><td class="num">6</td><td class="num">8</td><td class="num">8</td><td class="num">8</td></tr>
+        <tr><td>Acte 10 · niveau 1</td><td class="num">15</td><td class="num">15</td><td class="num">8</td><td class="num">20</td><td class="num">20</td></tr>
+        <tr><td>Acte 10 · niveau 10</td><td class="num">21</td><td class="num">21</td><td class="num">8</td><td class="num">28</td><td class="num">20</td></tr>
+        <tr><td>Acte 20 · niveau 1</td><td class="num">46</td><td class="num">46</td><td class="num">8</td><td class="num">61</td><td class="num">61</td></tr>
+        <tr><td>Acte 20 · niveau 20</td><td class="num">81</td><td class="num">81</td><td class="num">8</td><td class="num">108</td><td class="num">61</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p2_a_pire.png" alt="Option a, acte 20 niveau 20 : la pastille Brise-armure 8, puis la Dague 81." width="1402" height="320" loading="lazy"></div><figcaption><b>a, pire cas</b> (acte 20, niveau 20, ×2) : « 8 » au tour du Brise-armure, « 81 » au tour de la Dague.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p2_b_pire.png" alt="Option b : Brise-armure 108, Dague 81." width="1402" height="320" loading="lazy"></div><figcaption><b>b, pire cas</b> : « 108 », plus que le coup qui suit.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p2_c_pire.png" alt="Option c : Brise-armure 61, Dague 81." width="1402" height="320" loading="lazy"></div><figcaption><b>c, pire cas</b> : « 61 ».</figcaption></figure>
+  </div>
+  <p class="assume"><b>Ce que la table montre.</b> Sous (a), le Brise-armure pèse de moins en moins au fil des actes ; sous (b), il dépasse le coup qu'il prépare ; (c) ne suit pas le niveau.</p>
+  <p class="assume"><b>Le niveau d'ennemi est supposé.</b> Il vaut celui du héros dans un combat normal ; aucune mesure ne dit le niveau du héros à l'acte 10 ou 20 : la table donne le niveau 1 (l'acte seul) et le niveau égal à l'acte. <b>Un écart avec la spec</b> : elle écrit « à l'acte 10, le Voleur brisera 8 quand il frappera 9 ou 10 » ; la formule du jeu le fait frapper 15 au niveau 1, 21 au niveau 10. La recommandation n'en dépend pas, mais l'écart entre le Brise-armure et le coup est plus grand qu'elle ne le dit.</p>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Une règle pour tout effet qui n'est pas un coup, comme l'Armure d'un ennemi ; la refonte de la difficulté (B64, vague 7) reverra l'échelle des valeurs hors dégâts avec celle des doses de statut.</p></div>
+</section>
+
+<!-- P3 ------------------------------------------------------------------------------------------------------ -->
+<section class="q" id="p3">
+  <div class="qhead">
+    <p class="qnum">P3</p>
+    <h3>Le côté du premier invoqué</h3>
+    <p class="ask">Quand le Rat alpha invoque son premier rat, de quel côté de lui entre-t-il ?</p>
+    <p class="context">Les rats invoqués se placent de part et d'autre de l'alpha (B18) ; sur l'arc, ses voisins glissent pour leur faire de la place (B174). L'ordre sur l'arc est aussi celui du Feu, qui touche les voisins. Après deux invocations, l'arc est le même sous les trois options : un rat de chaque côté. L'option ne change que l'arc à un rat, et la place que reprend un rat réinvoqué (ensuite, le côté le moins garni).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>À droite de l'alpha</b>, le second à gauche (la maquette « après l'invocation » des prérequis). <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>À gauche</b>, le second à droite.</span></li>
+    <li><span class="letter">c</span><span><b>Du côté le plus près du centre de l'arc.</b></span></li>
+  </ul>
+  <h3>Réaliste : l'alpha entre le Squelette et le Zombie</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p3_reel_avant.png" alt="Avant : le Squelette, le Rat alpha qui annonce Invocation plus 1, le Zombie." width="1480" height="690" loading="lazy"></div><figcaption><b>Avant</b> : l'alpha seul annonce « Invocation +1 », 🐾 +0.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p3_a_reel_un.png" alt="Option a : le rat entre à droite de l'alpha, entre lui et le Zombie." width="1480" height="690" loading="lazy"></div><figcaption><b>a, un rat</b> : à droite, entre l'alpha et le Zombie.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p3_b_reel_un.png" alt="Option b : le rat entre à gauche de l'alpha, entre le Squelette et lui." width="1480" height="690" loading="lazy"></div><figcaption><b>b, un rat</b> : à gauche, entre le Squelette et l'alpha.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p3_reel_deux.png" alt="Deux rats : un de chaque côté de l'alpha, qui annonce 8." width="1480" height="690" loading="lazy"></div><figcaption><b>Deux rats, sous les trois options</b> : un de chaque côté ; l'alpha, 🐾 +2, mord pour 8.</figcaption></figure>
+  </div>
+  <p class="assume"><b>(c) au réaliste.</b> Avec trois ennemis, l'alpha au milieu est au centre exact de l'arc : (c) ne départage pas, et il lui faudrait une règle de repli (à droite, ce serait l'image de a). (c) ne se distingue que quand l'alpha est d'un côté, ci-dessous.</p>
+  <h3>Pire : le plateau plein, l'alpha au bord droit de l'arc</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p3_pire_avant.png" alt="Avant : Zombie, Golem, Harpie, puis le Rat alpha au bord droit, Invocation plus 1." width="1920" height="740" loading="lazy"></div><figcaption><b>Avant</b> : quatre ennemis, cinq places, l'alpha au bord droit.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p3_a_pire_un.png" alt="Option a : le rat entre à droite de l'alpha, tout au bord de l'arc." width="1920" height="740" loading="lazy"></div><figcaption><b>a, un rat</b> : au bord de l'arc, plus bas, et l'alpha glisse vers le centre.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p3_b_pire_un.png" alt="Option b : le rat entre à gauche de l'alpha, entre la Harpie et lui." width="1920" height="740" loading="lazy"></div><figcaption><b>b, un rat</b> : entre la Harpie et l'alpha ; l'alpha garde le bord.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p3_c_pire_un.png" alt="Option c : le centre est à gauche de l'alpha ; le rat entre à gauche, comme en b." width="1920" height="740" loading="lazy"></div><figcaption><b>c, un rat</b> : le centre est à sa gauche ; même image que b.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p3_pire_deux.png" alt="Deux rats : six ennemis sur l'arc, un rat de chaque côté de l'alpha." width="1920" height="740" loading="lazy"></div><figcaption><b>Deux rats, sous les trois options</b> : six ennemis, le plateau plein ; l'arc se resserre.</figcaption></figure>
+  </div>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>C'est la maquette réaliste des prérequis (« après l'invocation ») ; ensuite, le côté le moins garni, si bien qu'un rat réinvoqué reprend la place laissée vide (B18).</p></div>
+</section>
+
+<!-- P4 ------------------------------------------------------------------------------------------------------ -->
+<section class="q" id="p4">
+  <div class="qhead">
+    <p class="qnum">P4</p>
+    <h3>La mise en scène des coups neufs</h3>
+    <p class="ask">Que voit-on quand un ennemi frappe plusieurs fois, brise l'armure, ou perd son armure au début de son tour ?</p>
+    <p class="context">Aucune décision ne confie ces choix à la spec : le cadrage ne lui confie que les icônes et les couleurs, et B168 fixe le moment où l'armure d'un ennemi retombe, non son affichage. Trois sous-questions, chacune en séquence : avant, pendant, après. La ruée d'un ennemi le porte de 50 px vers le héros ; les textes flottants naissent au centre du corps (la maquette les écarte un peu pour qu'ils se lisent).</p>
+  </div>
+
+  <h3>(i) Plusieurs coups : le Loup, 3×2, sur un héros à 4 d'Armure</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Une ruée, puis un texte agrégé</b> : la somme de l'armure perdue et celle des PV, en critique si le dernier coup l'est. C'est ce que le code fait sans retouche, comme une carte à plusieurs coups du héros sur un ennemi. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Un texte par coup</b>. Il demande un journal des coups sur les stats du héros (comme celui des charges) ou un pas d'action par coup : une reprise de la mise en scène, hors du lot.</span></li>
+  </ul>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p4_i_a_reel.png" alt="Option a, réaliste : avant, 52 PV et 4 d'Armure ; pendant, le Loup fonce, bouclier moins 4 et moins 2 ; après, 50 PV." width="1856" height="968" loading="lazy"></div><figcaption><b>a, réaliste</b> : « 🛡️ −4 » et « −2 », une fois.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p4_i_a_reel_zoom.png" alt="Zoom de l'option a : bouclier moins 4, moins 2." width="708" height="446" loading="lazy"></div><figcaption><b>Zoom ×2, a.</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p4_i_b_reel.png" alt="Option b, réaliste : coup 1, bouclier moins 3 ; coup 2, bouclier moins 1 et moins 2." width="2470" height="968" loading="lazy"></div><figcaption><b>b, réaliste</b> : « 🛡️ −3 », puis « 🛡️ −1 » et « −2 ».</figcaption></figure>
+    <figure class="zoom2"><div class="frame"><img src="p4_i_b_reel_zoom.png" alt="Zoom de l'option b : les deux coups." width="1402" height="446" loading="lazy"></div><figcaption><b>Zoom ×2, b.</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p4_i_a_pire.png" alt="Option a, pire : acte 10, 11 fois 2, le second coup critique ; un seul texte CRIT moins 23." width="1856" height="968" loading="lazy"></div><figcaption><b>a, pire</b> (acte 10, 11×2, le second coup critique à 17) : « 🛡️ −5 » et « 💥 CRIT −23 » — tout le total s'affiche en critique, coup normal compris.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p4_i_a_pire_zoom.png" alt="Zoom : CRIT moins 23." width="708" height="446" loading="lazy"></div><figcaption><b>Zoom ×2, a.</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p4_i_b_pire.png" alt="Option b, pire : coup 1, bouclier moins 5 et moins 6 ; coup 2, CRIT moins 17." width="2470" height="968" loading="lazy"></div><figcaption><b>b, pire</b> : « 🛡️ −5 » et « −6 », puis « 💥 CRIT −17 ».</figcaption></figure>
+    <figure class="zoom2"><div class="frame"><img src="p4_i_b_pire_zoom.png" alt="Zoom des deux coups de l'option b." width="1402" height="446" loading="lazy"></div><figcaption><b>Zoom ×2, b.</b></figcaption></figure>
+  </div>
+
+  <h3>(ii) Le Brise-armure : le Voleur, 8, sur un héros à 8 d'Armure</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La ruée et le son d'attaque</b>, puis le « −8 » bleu au bouclier, tiré sans code du changement des stats du héros (A7). <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>L'animation d'un bonus</b> (les épées croisées qui montent au-dessus de l'ennemi), sans ruée ni son d'attaque ; le « −8 » bleu reste.</span></li>
+  </ul>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p4_ii_a_reel.png" alt="Option a, réaliste : le Voleur fonce ; bouclier moins 8 sur le héros ; après, l'Armure à 0 et la Dague 6 annoncée." width="1856" height="998" loading="lazy"></div><figcaption><b>a, réaliste</b> : la ruée, « 🛡️ −8 », le son et le sursaut d'une armure touchée.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p4_ii_b_reel.png" alt="Option b, réaliste : le Voleur reste en place, deux épées croisées au-dessus de sa pastille ; bouclier moins 8 sur le héros." width="1856" height="998" loading="lazy"></div><figcaption><b>b, réaliste</b> : les épées croisées au-dessus de sa pile, puis « 🛡️ −8 ».</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p4_ii_a_reel_zoom.png" alt="Zoom : bouclier moins 8 sur le héros." width="708" height="446" loading="lazy"></div><figcaption><b>Zoom ×2</b> : le « −8 », le même sous a et b.</figcaption></figure>
+    <figure><div class="frame"><img src="p4_ii_a_pire.png" alt="Option a, pire : le héros n'a pas d'armure ; le Voleur fonce et rien ne se passe." width="1856" height="998" loading="lazy"></div><figcaption><b>a, pire</b> : le héros sans armure ; la ruée et le son d'attaque, puis rien.</figcaption></figure>
+    <figure><div class="frame"><img src="p4_ii_b_pire.png" alt="Option b, pire : le héros n'a pas d'armure ; les épées montent, rien d'autre." width="1856" height="998" loading="lazy"></div><figcaption><b>b, pire</b> : les épées, puis rien.</figcaption></figure>
+  </div>
+
+  <h3>(iii) L'armure d'un ennemi qui retombe : le Golem, 10 d'Armure, au début de son tour</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Muette</b> (la spec ne lettre pas ces deux options : la maquette les nomme a et b), comme celle du héros : le voile d'armure de sa barre (B15) disparaît, rien d'autre. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>« −10 », le son et l'animation d'un coup encaissé</b>, ce que le code ferait sans retouche.</span></li>
+  </ul>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p4_iii_muette_reel.png" alt="Option a, réaliste : à la fin de votre tour, la barre du Golem est voilée de bleu ; à son tour, le voile disparaît, sans rien d'autre." width="1856" height="998" loading="lazy"></div><figcaption><b>a, réaliste</b> : le voile tombe, en silence.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p4_iii_bruyante_reel.png" alt="Option b, réaliste : à son tour, bouclier moins 10 sur le Golem, qui sursaute." width="1856" height="998" loading="lazy"></div><figcaption><b>b, réaliste</b> : « 🛡️ −10 » sur le Golem, qui sursaute (×1,08) au son d'une armure touchée, alors que personne ne l'a frappé.</figcaption></figure>
+    <figure class="zoom2"><div class="frame"><img src="p4_iii_muette_reel_zoom.png" alt="Zoom de l'option a : la barre voilée, puis la barre nue." width="1402" height="616" loading="lazy"></div><figcaption><b>Zoom ×2, a.</b></figcaption></figure>
+    <figure class="zoom2"><div class="frame"><img src="p4_iii_bruyante_reel_zoom.png" alt="Zoom de l'option b : la barre nue et bouclier moins 10." width="1402" height="616" loading="lazy"></div><figcaption><b>Zoom ×2, b.</b></figcaption></figure>
+    <figure><div class="frame"><img src="p4_iii_muette_pire.png" alt="Option a, pire : deux Golems ; à leur tour, les voiles disparaissent ; seul le Poison du second écrit moins 2." width="1588" height="1758" loading="lazy"></div><figcaption><b>a, pire</b> : deux Golems, l'un à 10, l'autre à 4 et empoisonné ; seul le Poison parle, « 🧪 −2 ».</figcaption></figure>
+    <figure><div class="frame"><img src="p4_iii_bruyante_pire.png" alt="Option b, pire : bouclier moins 10, bouclier moins 4 et Poison moins 2 au même moment." width="1588" height="1758" loading="lazy"></div><figcaption><b>b, pire</b> : « 🛡️ −10 », « 🛡️ −4 » et « 🧪 −2 » au même moment, deux sursauts, avant toute action.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Ce que montrent les pires cas.</b> (i) a : le critique du dernier coup colore tout le total, coup normal compris. (ii) : sans armure, le Brise-armure ne fait rien ; sous a, la ruée et le son d'attaque partent quand même. (iii) b : le Golem encaisse un coup que personne n'a porté, et deux armures qui retombent font deux « −N » avant toute action.</p>
+  <div class="reco"><span class="lab">Recommandation : (i) a, (ii) a, (iii) a (muette)</span><p>Ce que le code fait déjà, ou ce que fait le héros ; la spec ne promet plus « les textes de chaque coup ».</p></div>
+</section>
+
+<!-- Synthèse ------------------------------------------------------------------------------------------------ -->
+<section class="q" id="synthese">
+  <div class="qhead">
+    <p class="qnum">Synthèse</p>
+    <h3>Les quatre questions en une table</h3>
+  </div>
+  <div class="tablewrap">
+    <table class="summary">
+      <thead><tr><th>Question</th><th>Le sujet</th><th>Les options</th><th>Recommandée</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>Les noms des intentions, la règle de la fiche</td><td>a aucun nom · b un nom lu partout · c un nom lu par la seule règle de la fiche</td><td>c</td></tr>
+        <tr><td>P2</td><td>L'échelle d'un Brise-armure</td><td>a la valeur écrite · b l'échelle des dégâts · c le facteur d'acte</td><td>a</td></tr>
+        <tr><td>P3</td><td>Le côté du premier invoqué</td><td>a à droite · b à gauche · c vers le centre de l'arc</td><td>a</td></tr>
+        <tr><td>P4</td><td>La mise en scène des coups neufs</td><td>(i) a un texte agrégé · b un texte par coup ; (ii) a la ruée · b un bonus ; (iii) a muette · b « −10 » et un coup encaissé</td><td>(i) a, (ii) a, (iii) a</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Maquettes composées en 1080p par <code>maquettes_questions_p.py</code>, dans ce dossier. Le script reprend le dessin de <code>maquettes_tier2.py</code> (la page des prérequis) et de <code>maquettes_tier1.py</code> (la page des questions de la vague 4) : l'arc, la pile d'un ennemi, les pastilles, la ligne des statuts, l'infobulle, les textes flottants ; il reprend la fiche pour y ajouter la ligne de la règle. Les pastilles de la Faiblesse et du Vulnérable sont celles que la spec fixe (A10), non plus les propositions des prérequis. Les valeurs sont tirées de la formule du jeu (<code>effectiveEffect</code>, <code>getDamageMultiplier</code>, <code>getHpMultiplier</code>, l'arrondi de Dart), le critique d'un ennemi à ×1,5. Les sources : le décor de combat de la forêt, le Rat du jeu, les sept sprites du tier 2 exportés de leurs <code>.aseprite</code>, le Paladin de dos. Ce sont des maquettes, pas des captures du jeu.</p>
+  <p>Les questions, leurs options et leurs recommandations sont celles de la spec, §1.3, sans changement ; elles touchent A7, A13, A20, A25, A29 et le §6. Les décisions citées sont celles du cadrage du bestiaire, §1 (B15, B18, B64, B141, B166, B168, B169, B171, B174, B179).</p>
+</footer>
+</div>
+</body>
+</html>

@@ -361,7 +361,7 @@ B179)*. Sa première intention devient « Attaque 8 + Faiblesse 1 (1 tour) » ; 
 - **P2 — L'échelle d'un Brise-armure.** (a) La valeur écrite à tout acte, comme l'Armure d'un ennemi (A7 de la vague 3) ;
   (b) la mise à l'échelle des dégâts, `v × M / dégâts de base` ; (c) le seul facteur d'acte. **Recommandé : (a)** — une
   règle pour tout effet qui n'est pas un coup, et la refonte de la difficulté (B64) reverra l'échelle des valeurs hors
-  dégâts avec celle des doses. À l'acte 10, le Voleur brisera 8 quand il frappera 9 ou 10.
+  dégâts avec celle des doses. À l'acte 10, le Voleur brisera 8 quand sa Dague frappera 15 au niveau 1, 21 au niveau 10 (la mise à l'échelle des dégâts, mesurée pour les maquettes des questions).
 - **P3 — Le côté du premier invoqué.** (a) À droite de l'alpha, le second à gauche (la maquette « après l'invocation ») ;
   (b) à gauche, le second à droite (la maquette « pire ») ; (c) du côté le plus près du centre de l'arc. **Recommandé :
   (a)** — c'est la maquette réaliste ; ensuite, le côté le moins garni, si bien qu'un rat réinvoqué reprend la place
