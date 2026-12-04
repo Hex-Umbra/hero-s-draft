@@ -1,5 +1,5 @@
 ---
-description: The tier-2 mechanisms of the bestiary (P-05 wave 5) — an enemy strike may carry several hits ("hits" on a damage to the hero), each resolved on its own in StrikeHeroStrategy (pipeline, crit, Shock, takeDamage, Fervor per hit), the effective value of a multi-hit having no floor; "Armor Break" (break_armor) removes up to N armor from the hero and nothing else; Weakness and Vulnerable join Poison as statuses an enemy lays on the hero; statuses age in two families declared once (StatusFamily) — periodic ones (poison and the four regens) act and age at the start of their bearer's turn, all others age at the end of it; an enemy's armor drops to 0 at the start of its phase, silently; an enemy may summon a bestiary enemy (summon, resolved at load time into EnemyData.summon), the summoned instance marked by summonerId — no reward, no on-kill effect, counted among the living —, inserted next to its summoner, the arc following the state's order, its footprint reserved on the board and in the composition, its price added to its summoner's, its intent kept by phaseActorIds; the pack trait gives computed Might while the link lives (PackRules.refresh), and a trait no longer needs a chance; seven tier-2 enemies; completes ADR-127, ADR-122 and ADR-124
+description: The tier-2 mechanisms of the bestiary (P-05 wave 5) — an enemy strike may carry several hits ("hits" on a damage to the hero), each resolved on its own in StrikeHeroStrategy (pipeline, crit, Shock, takeDamage, Fervor per hit), the effective value of a multi-hit having no floor; "Armor Break" (break_armor) removes up to N armor from the hero and nothing else; Weakness and Vulnerable join Poison as statuses an enemy lays on the hero; statuses age in two families declared once (StatusFamily) — periodic ones (poison and the four regens) act and age at the start of their bearer's turn, all others age at the end of it; an enemy's armor drops to 0 at the start of its phase, silently; an enemy may summon a bestiary enemy (summon, resolved at load time into EnemyData.summon), the summoned instance marked by summonerId — no reward, no on-kill effect, counted among the living —, inserted next to its summoner, the arc following the state's order, its footprint reserved on the board and in the composition, its price added to its summoner's, its intent kept by phaseActorIds; the pack trait gives computed Might while the link lives (PackRules.refresh), and a trait no longer needs a chance; seven tier-2 enemies; after the owner's tests (B184), when two neighbours touch on the arc, the arc keeps its ends and its gaps adjust (each pair's need, plus an equal share of the rest), side by side only when even the adjusted arc no longer fits; completes ADR-127, ADR-122 and ADR-124; amends ADR-125 (point 5)
 ---
 
 # ADR-129 — Les Mécanismes du Tier 2
@@ -20,7 +20,10 @@ trois tours) et [partie 2](../../docs/superpowers/plans/2026-12-04-p05-bestiaire
 (D1 à D10, deux tours) ; [compte rendu](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-compte-rendu.md),
 ouvert (§2 : les arbitrages, O1 à O8 de l'orchestrateur, S1 à S12). Partie 1 `492ef761`..`5e1fb99a`
 (plan `cc83fa6f`), partie 2 `d0d68b5a`..`b9750cf4` (plan `0e3a0d94`), sur l'ouverture `e6c06af2` ;
-note de version `94e30405`. Leurs motifs ne se recopient pas ici.
+note de version `94e30405`. Leurs motifs ne se recopient pas ici. **Complété en place le 2026-12-04,
+à la session de correction de la vague** (la vague n'étant pas taguée) : **B184**, tranchée par le
+propriétaire aux tests (§1.17, `f7581ecc`), devient le point 11 — code `8cbecc8f`, tests `46a06eea`,
+note de version reprise `e012969c`, sans changement de version.
 
 **Complète [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** : les traits (un trait sans chance, `pack`),
 la place et le plateau (l'empreinte d'un invocateur, un seul chef de meute), le prix (celui des
@@ -29,8 +32,10 @@ invoqués ajouté), deux `damage` toujours refusés mais un `damage` à plusieur
 l'invocation — aucune invocation, aucun tirage ni aucune entrée après la fin du combat.
 **Complète [ADR-124](ADR-124-le-langage-des-intentions.md)** : la table `castable` gagne `break_armor`
 et `summon`, et la ligne des statuts posés sur le héros s'étend. Le choix d'intention, qui complète
-aussi ADR-124, a son propre ADR, [ADR-130](ADR-130-le-choix-d-intention.md). Chacun de ces ADR ne
-change que de Statut.
+aussi ADR-124, a son propre ADR, [ADR-130](ADR-130-le-choix-d-intention.md).
+**Amende [ADR-125](ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)**, son point 5 (B184
+amende B104) : deux voisins qui se touchent ne rangent plus tout le groupe côte à côte. Chacun de ces
+ADR ne change que de Statut.
 
 ### Contexte
 
@@ -136,6 +141,17 @@ ajoute un au milieu de la phase ennemie.
     Sept sprites exportés ; un test neuf leur applique le contrôle strict des sprites, sans la tolérance
     des ennemis.
 
+11. **L'arc ajusté** (B184, qui amende B104 ; tranchée aux tests du propriétaire, après la livraison).
+    Constat : un rat invoqué par l'alpha faisait passer tout le groupe côte à côte, au centre de l'écran.
+    Désormais, à chaque pas de l'arc de `placeOnArc`, **si deux voisins se touchent, l'arc garde ses
+    bords et ses écarts s'ajustent** : les deux places extrêmes restent celles du pas, chaque paire reçoit
+    l'écart que ses silhouettes demandent (`right + left + arcGap`, 24 px réf entre elles) et la place
+    qui reste se partage à parts égales entre les paires ; les pieds restent sur l'ellipse
+    (`_footOnEllipse`, que `_sideBySide` partage). Un bord qui sort de la bande resserre l'arc degré par
+    degré, comme avant. **Le côte à côte, le groupe centré, ne vient que si même l'arc ajusté ne tient
+    plus** (la place restante négative), puis le facteur commun `k`. Quand l'arc tient tel quel, rien ne
+    change.
+
 ### Preuves dans le code
 
 | Décision | Fichier |
@@ -149,6 +165,7 @@ ajoute un au milieu de la phase ennemie.
 | 8 | `lib/game/systems/encounter_system.dart` (`footprint`, `fitsOnBoard`, `calculateCombatRating`) |
 | 9 | `lib/models/enemy_trait.dart` (`ChanceTrait`, `PackTrait`), `lib/game/systems/pack_rules.dart`, `status_readout.dart` (`ofTraits` sur l'instance, `ofSummoned`), `lib/ui/widgets/hud/enemy_sheet_view.dart`, `lib/game/services/debug_actions.dart` |
 | 10 | `assets/data/enemies/<id>/`, `test/unit/referential_integrity_test.dart` |
+| 11 | `lib/game/systems/arc_layout.dart` (`placeOnArc`, `_footOnEllipse`), `test/unit/arc_layout_test.dart` |
 
 Tests : `test/unit/status_family_test.dart`, `summon_test.dart` (avec `summon_fixtures.dart`) et
 `pack_rules_test.dart` (nouveaux) ; `enemy_intent_test.dart` (les refus, les parcours de la table) ;
@@ -157,7 +174,9 @@ Tests : `test/unit/status_family_test.dart`, `summon_test.dart` (avec `summon_fi
 dix-sept), `arc_layout_test.dart`, `debug_actions_test.dart` ; le filet de la vague 3
 (`enemy_phase_characterization_test.dart`) ré-enregistré, chaque ligne expliquée par B167 ou par le
 Squelette repris. **2461 tests** (2337 à l'ouverture, 2455 après la partie 1), `dart analyze` propre,
-**17 ennemis** — vérifié le 2026-12-04 sur la branche à `94e30405`.
+**17 ennemis** — vérifié le 2026-12-04 sur la branche à `94e30405`. Après la correction B184 (point 11,
+`arc_layout_test.dart` : le partage égal, aussi avec des besoins différents, et la limite de l'arc
+ajusté) : **2465 tests**, `dart analyze` propre — vérifié le 2026-12-04 à `e012969c`.
 
 ### Conséquences
 

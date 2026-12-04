@@ -38,6 +38,12 @@ un détail). Chacun de ces ADR ne change que de Statut.
 
 **Fusionné dans `main` le 2026-11-30 par la PR #64** (commit de fusion `6a4e8ee1`), avec la vague 3 entière, et tagué sur ce commit le même jour ; CI de `main` verte sur `1eabd370` et release verte — constaté le 2026-12-01 à la porte d'entrée de la vague 4 ([README du chantier](../../docs/chantier_bestiaire/README.md), §4).
 
+**Point 5 amendé par [ADR-129](ADR-129-les-mecanismes-du-tier-2.md)**, son point 11 (B184, qui amende
+B104 ; tranchée le 2026-12-04 aux tests de la vague 5, livrée sur la branche
+`feat/v0.6.5-bestiaire-tier-2`, ni fusionnée ni taguée) : quand deux voisins se touchent, l'arc garde
+ses bords et ses écarts s'ajustent ; le côte à côte ne vient que si même l'arc ajusté ne tient plus.
+Là où le point 5 ci-dessous dit « puis côte à côte », ADR-129 fait foi.
+
 **Complété le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) sur la ligne des statuts au-dessus de la tête : les traits d'un ennemi en tête, toujours montrés (B136, qui amende B103).
 
 **Complété le 2026-12-02 par [ADR-128](ADR-128-l-ecran-de-selection-du-heros.md)** (même branche, même attente) : la règle de netteté de B105 sert au portrait de la sélection du héros (B158), par une fonction partagée, `nearestCrispScale`, que `BoardUnit.of` lit aussi — le combat inchangé.

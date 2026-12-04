@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-04 | commit: 94e30405 -->
+<!-- last-sync: 2026-12-04 | commit: e012969c -->
 
 # 🧠 Contexte Actuel
 
@@ -33,8 +33,11 @@ du test, de la fusion et du tag du propriétaire** : plusieurs coups, le Brise-a
 Vulnérable posés sur le héros, la durée des statuts en deux familles (B167), l'armure d'un ennemi qui
 retombe (B168), l'invocation et la meute, le choix d'intention, sept ennemis du tier 2 —
 [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), [ADR-130](../_adr/ADR-130-le-choix-d-intention.md).
-Son [compte rendu](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-compte-rendu.md) reste
-ouvert : ses tests manuels, son §0, ses leçons et ses statistiques s'écrivent en 3.8.
+Son [compte rendu](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-compte-rendu.md) est
+clos et son [cahier des tests manuels](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-tests-manuels.md) écrit (`e5f6e962`). **Aux tests, le
+propriétaire a tranché B184**, qui amende B104 : quand deux voisins se touchent sur l'arc, l'arc garde
+ses bords et ses écarts s'ajustent — corrigé en place sur la branche (`8cbecc8f`, `46a06eea`), note
+reprise (`e012969c`), sans changement de version ([ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), point 11).
 **Le programme a été révisé le 2026-11-23, après un audit** : le visuel et une couture de lieu,
 puis le langage des intentions seul, puis les tiers 1 à 3, un par vague, puis une refonte de la
 difficulté, les tiers 4 et 5 et les boss ; les lieux viennent après. Suivi en clair :
@@ -90,7 +93,7 @@ Réserves à ne pas perdre de vue :
   `test/unit/content_editor/entity_writer_test.dart` (« une sauvegarde ratée ne laisse aucune copie
   partielle ») une fois pendant la partie 1 de la vague 7 ; `test/unit/map_generator_test.dart`
   (« quotas are balanced and respected ») une fois le 2026-11-30, vert trois fois seul puis dans la
-  suite complète. À surveiller — la suite complète est verte le 2026-12-04 (2461 sur 2461).
+  suite complète. À surveiller — la suite complète est verte le 2026-12-04 (2465 sur 2465).
 - **⚠️ Les lots 1-2 de P-48 cassent toujours les sauvegardes antérieures à leurs ids de passifs en
   `snake_case`** (commit `7da5db2`) : la seule étape de `SaveMigrator` migre `attaque` →
   `attackPower`, pas l'id de passif.
@@ -135,9 +138,11 @@ Réserves à ne pas perdre de vue :
    la spec sur quatre questions P, levé le même jour (B180 à B183) ; deux tours de spec, plans en trois et
    deux tours ; quatorze tâches, deux en tour de correction ; deux revues d'ensemble et leurs corrections.
    **2461 tests** (2337 à l'ouverture, 2455 après la partie 1), `dart analyze` propre, **17 ennemis**
-   (**vérifié le 2026-12-04**, sur la branche à `94e30405`) —
-   [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), qui complète ADR-127, ADR-122 et ADR-124, et
-   [ADR-130](../_adr/ADR-130-le-choix-d-intention.md), qui complète ADR-124.
+   (**vérifié le 2026-12-04**, sur la branche à `94e30405`). **Aux tests, B184** : l'arc ajusté quand deux
+   voisins se touchent (`8cbecc8f`, `46a06eea`, note `e012969c`) ; **2465 tests**, `dart analyze` propre
+   (**vérifié le 2026-12-04** à `e012969c`) —
+   [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), qui complète ADR-127, ADR-122 et ADR-124 et
+   amende ADR-125 (point 5), et [ADR-130](../_adr/ADR-130-le-choix-d-intention.md), qui complète ADR-124.
 2. **Bestiaire, vague 4 bis — la sélection du héros** (2026-12-02, seconde partie de la vague 4, sur
    la même branche `feat/v0.6.4-bestiaire-tier-1`, reprise à `6c8a2657` ; spec et plan `23f4b597` →
    `95f13180`, onze commits de code `8d4ee8bb` → `8ff66c02`, note de version reprise pour la vague
@@ -218,11 +223,10 @@ Réserves à ne pas perdre de vue :
 
 ## Prochaine étape
 
-**Le propriétaire** : le test de la vague 5 — le fichier de tests manuels s'écrit en 3.8, avec le §0,
-les leçons et les statistiques du
-[compte rendu](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-compte-rendu.md) ; la
-[spec](../../docs/superpowers/specs/2026-12-03-p05-bestiaire-tier-2-design.md) en liste les points (§9.2,
-M1 à M10), dont *Ferveur* à deux tours — puis la fusion et le tag `v0.6.5`. L'orchestrateur tient les
+**Le propriétaire** : le test de la vague 5, en cours — le [cahier des tests manuels](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-tests-manuels.md)
+(T1 à T12, d'après M1 à M10 de la [spec](../../docs/superpowers/specs/2026-12-03-p05-bestiaire-tier-2-design.md),
+§9.2), dont *Ferveur* à deux tours ; B184 y est déjà tranchée et corrigée — puis la fusion et le tag
+`v0.6.5`. L'orchestrateur tient les
 catalogues du chantier (les lignes du tier 2 renvoient à leurs données). Les sprites du tier 3 se
 produisent en parallèle : une vague d'ennemis ne s'ouvre qu'avec tous ses sprites (B51). Deux cadrages
 restent à tenir avant leurs vagues : la difficulté, après le tier 3, et les boss.
