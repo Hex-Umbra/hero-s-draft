@@ -702,8 +702,8 @@ void main() {
   });
 
   // La regle stricte des heros et la taille du canevas (spec 4.8), appliquees
-  // aux seuls sprites du tier 2 ; les dix-sept autres restent sous la regle
-  // tolerante ci-dessus.
+  // aux seuls sprites du tier 2 ; les dix-sept, ces sept compris, restent sous
+  // la regle tolerante ci-dessus.
   test('les sept sprites du tier 2 : la regle stricte, sans tolerance '
       '(spec 4.8)', () async {
     const canvas = <String, (int, int)>{

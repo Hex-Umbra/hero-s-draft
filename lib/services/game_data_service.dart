@@ -165,7 +165,8 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   ]);
 
   // Chaque invocation se relie a l ennemi qu elle nomme (spec P-05 vague 5,
-  // A15) : un id inconnu, un invoque qui invoque sont des fautes du registre.
+  // A15) ; les fautes croisees que `resolveSummons` nomme sont des fautes du
+  // registre.
   final summons = resolveSummons(loadedEnemies);
   summons.faults.forEach(loader.fault);
   final enemies = summons.enemies;
