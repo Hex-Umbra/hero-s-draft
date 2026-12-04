@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "heros-progress": {
+      "source": {
+        "source": "directory",
+        "path": "C:\\Users\\Gpdac\\development\\heros_progress"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "suivi-vagues@heros-progress": true
+  }
+}
