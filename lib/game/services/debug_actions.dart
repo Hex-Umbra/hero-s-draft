@@ -263,8 +263,10 @@ class DebugActions {
   /// nulle la pose sur chacun (0 % garde le trait, qui ne se déclenche plus),
   /// sans toucher `pack` ; nulle rend la donnée du registre chargé, de même
   /// id, plus le `pack` qu'un invoqué a reçu de son invocateur (A24). Puis la
-  /// meute se recompte. Rien pour un ennemi absent ou sans trait à chance, ni
-  /// sans registre chargé.
+  /// meute se recompte. Rien pour un ennemi absent. Avec [chance] non nulle,
+  /// rien non plus pour un ennemi sans trait à chance ; avec [chance] nulle,
+  /// l'ennemi présent est remis à sa donnée du registre (rien sans registre
+  /// chargé ni donnée de même id), trait à chance ou non.
   static void setTraitChance(RefReader read, String enemyId, int? chance) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);

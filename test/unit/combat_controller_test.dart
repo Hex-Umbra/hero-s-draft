@@ -1567,7 +1567,7 @@ void main() {
     });
 
     test('condition apres une mort en phase : l entrant de la reserve tire sur '
-        'le plateau restant', () {
+        'le plateau ou il arrive', () {
       start();
       // Au pas 1 de son cycle, il mordrait : la condition seule le fait
       // invoquer.
@@ -1643,7 +1643,12 @@ void main() {
               return weak ? armored.addStatus(weakness) : armored;
             });
 
-            combat.rollIntentForEnemy('A');
+            combat.state = combat.currentState.copyWith(
+              enemies: [
+                for (final e in combat.currentState.enemies)
+                  e.id == 'A' ? combat.rollIntent(e) : e,
+              ],
+            );
 
             expect(byId('A').currentIntent, same(expected),
                 reason: '$rats, armure $armor, faiblesse $weak');
