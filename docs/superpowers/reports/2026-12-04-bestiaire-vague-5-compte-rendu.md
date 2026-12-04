@@ -16,6 +16,7 @@
 | Plan | Commits de code | Tests | `dart analyze` | Superpowers | Claude Code |
 |:---|:---|:---|:---|:---|:---|
 | Partie 1 — les mécanismes du tier 2, sur des ennemis de test, sans donnée neuve | 11 commits (`492ef761..5e1fb99a`), écrits après le plan `cc83fa6f` ; une revue par tâche — six approuvées d'emblée, deux après un tour de correction (Tasks 4 et 7) ; revue d'ensemble « prête avec corrections » et sa correction (`5e1fb99a`) ; la vague s'ouvre sur `a8d1468c` | 2337 → **2455** | `No issues found!` | 7.0.0, `bb92a77` | 2.1.319 |
+| Partie 2 — les sept sprites, les trois points de S8, le Squelette et les six ennemis du tier 2 | 5 commits (`d0d68b5a..b9750cf4`), écrits après le plan `0e3a0d94` ; une revue par tâche — les quatre approuvées d'emblée ; la vérification finale (Task 5) jouée par l'orchestrateur, contrôles seuls ; revue d'ensemble « prête », deux commentaires corrigés (`b9750cf4`) | 2455 → **2461** | `No issues found!` | 7.0.0, `bb92a77` | 2.1.319 |
 
 ## 2. Les arbitrages
 
@@ -64,6 +65,15 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 | D5 à D7 | Les trois points de S8 : l'écriture des acteurs ; les fautes de `pack` ; le rappel Flame `onEnemyKilled` | T | Au premier pas du générateur, gardé par un test ; une faute par fautif dans `resolveSummons` ; le rappel retiré | 1 (A21), 5, 6 |
 | D8 à D10 | Le parcours des ennemis devant l'invocation ; le test de B130 ; l'ordre des clés | T | Chaque intention lue portée par son ennemi ; réécrit deux fois ; celui de l'alpha au §4.1 | spec §4.1, 6, 8 |
 | O7, O8 | D'où se lit le contrôle « aucun diff » ; ce qui garde un sprite remplacé lu périmé | T | Du parent du commit de la Task 1 ; la taille de chaque image dans le test strict | 8 |
+
+### 2.5. Les décisions de SDD, partie 2
+
+| # | Décision | Si c'est faux |
+|:---|:---|:---|
+| S9 | S1 reconduite : pas de worktree, l'étape `finishing-a-development-branch` sautée | Rien : la branche est déjà isolée |
+| S10 | Le scan d'avant l'exécution ne relève aucun conflit ; une note portée au dispatch de la Task 4 (les lignes de `flame_image_prefix_test.dart` glissent d'une ligne après la Task 2 : chercher par contenu) | Un implémenteur cherche une ligne une minute |
+| S11 | La Task 5, faite de contrôles seuls, est jouée par l'orchestrateur et non par un implémenteur : chaque commande du plan rejouée, toutes conformes, 2461 verts | Rien : aucun code n'y est écrit |
+| S12 | Les deux mineurs de la revue d'ensemble (deux commentaires inexacts) corrigés directement par l'orchestrateur, sans re-revue : aucune ligne de code ne change | Un commentaire à reprendre |
 
 ## 3. Les tests manuels
 
