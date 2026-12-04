@@ -60,27 +60,44 @@ ArcPlacement placeOnArc(
   final high = arcCenterX + bandHalfWidth;
 
   // 1 et 2. Les places de l'arc, resserrées degré par degré tant qu'un bord
-  // déborde ; deux voisines qui se touchent passent côte à côte.
+  // déborde. Quand deux voisines se touchent, l'arc garde ses bords et ses
+  // écarts s'ajustent (B184, qui amende B104) : les deux places extrêmes
+  // restent celles du pas en cours, chaque paire reçoit l'écart que ses
+  // silhouettes demandent plus [arcGap], et la place restante se partage à
+  // parts égales entre les paires ; les pieds restent sur l'ellipse. Le côte
+  // à côte ne vient que si même l'arc ajusté ne tient plus.
   List<Offset>? feet;
   for (var step = n <= 5 ? 32.0 : 128 / (n - 1); step >= 12; step -= 1) {
     final angles = [
       for (var i = 0; i < n; i++) (i - (n - 1) / 2) * step * pi / 180,
     ];
     final xs = [for (final a in angles) arcCenterX + arcRadiusX * sin(a)];
-    var apart = true;
+    final needs = [
+      for (var i = 0; i < n - 1; i++)
+        entities[i].right + entities[i + 1].left + arcGap,
+    ];
+    var places = xs;
+    var touching = false;
     for (var i = 0; i < n - 1; i++) {
-      if (xs[i + 1] - xs[i] <
-          entities[i].right + entities[i + 1].left + arcGap) {
-        apart = false;
+      if (xs[i + 1] - xs[i] < needs[i]) touching = true;
+    }
+    if (touching) {
+      final slack = (xs.last - xs.first - needs.fold<double>(0, (a, b) => a + b)) /
+          (n - 1);
+      if (slack < 0) break;
+      places = [xs.first];
+      for (var i = 0; i < n - 1; i++) {
+        places.add(places.last + needs[i] + slack);
       }
     }
-    if (!apart) break;
-    if (xs.first - entities.first.left >= low &&
-        xs.last + entities.last.right <= high) {
-      feet = [
-        for (var i = 0; i < n; i++)
-          Offset(xs[i], arcCenterY - arcRadiusY * cos(angles[i])),
-      ];
+    if (places.first - entities.first.left >= low &&
+        places.last + entities.last.right <= high) {
+      feet = touching
+          ? [for (final x in places) _footOnEllipse(x)]
+          : [
+              for (var i = 0; i < n; i++)
+                Offset(xs[i], arcCenterY - arcRadiusY * cos(angles[i])),
+            ];
       break;
     }
   }
@@ -121,6 +138,12 @@ double _heightFactor(List<ArcEntity> entities, List<Offset> feet, double guard) 
   return heightK;
 }
 
+/// Le pied d'abscisse [x], sur l'ellipse de l'arc.
+Offset _footOnEllipse(double x) {
+  final t = ((x - arcCenterX) / arcRadiusX).clamp(-1.0, 1.0);
+  return Offset(x, arcCenterY - arcRadiusY * sqrt(1 - t * t));
+}
+
 /// Les silhouettes à l'échelle [k], rangées à [arcGap] l'une de l'autre, le
 /// groupe centré, chaque pied sur l'ellipse.
 List<Offset> _sideBySide(List<ArcEntity> entities, double k) {
@@ -132,9 +155,7 @@ List<Offset> _sideBySide(List<ArcEntity> entities, double k) {
   var cursor = arcCenterX - total / 2;
   final feet = <Offset>[];
   for (final entity in entities) {
-    final x = cursor + entity.left * k;
-    final t = ((x - arcCenterX) / arcRadiusX).clamp(-1.0, 1.0);
-    feet.add(Offset(x, arcCenterY - arcRadiusY * sqrt(1 - t * t)));
+    feet.add(_footOnEllipse(cursor + entity.left * k));
     cursor += (entity.left + entity.right) * k + arcGap;
   }
   return feet;
