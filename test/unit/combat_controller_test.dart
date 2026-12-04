@@ -665,6 +665,33 @@ void main() {
         expect(byId('B').stats.currentPv, 20 - 12 - 3);
       });
 
+      // B168 : l'armure d'un ennemi retombe au début de son tour, dans
+      // l'écriture même qui ouvre la phase (spec P-05 vague 5, A12).
+      test('l armure d un ennemi retombe a 0 avant le Feu', () {
+        final burning = foe('A', burning: 3, pv: 20);
+        fight([
+          burning.copyWith(stats: burning.stats.copyWith(armure: 5)),
+        ]);
+
+        combat.startEnemyTurn();
+        expect(byId('A').stats.armure, 0);
+        expect(byId('A').stats.currentPv, 20 - 12);
+      });
+
+      test('l armure gagnee en phase protege le tour du heros qui suit', () {
+        fight([foe('A').copyWith(currentIntent: guardIntent(10))]);
+
+        runEnemyPhaseStart(combat);
+        combat.resolveEnemyIntent('A');
+        expect(byId('A').stats.armure, 10);
+
+        combat.endEnemyTurn();
+        expect(byId('A').stats.armure, 10);
+
+        combat.startEnemyTurn();
+        expect(byId('A').stats.armure, 0);
+      });
+
       test('les vagues une a une', () {
         fight([foe('A'), foe('B', burning: 9), foe('C')]);
 

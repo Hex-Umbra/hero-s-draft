@@ -376,7 +376,9 @@ class DebugActions {
 
   /// Raccourci de debug : ne force que la phase joueur. Elle ne joue ni la
   /// chaine du Feu ni les fermetures de phase des charges — une charge
-  /// rompue le reste (decision du plan P-53).
+  /// rompue le reste (decision du plan P-53). Il saute aussi le
+  /// vieillissement de fin de tour du heros (B167) et la retombee de
+  /// l'armure ennemie (B168), qui vivent dans `startEnemyTurn`.
   static void skipEnemyPhase(RefReader read) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);

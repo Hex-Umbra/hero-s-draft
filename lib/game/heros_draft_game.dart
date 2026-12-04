@@ -1244,6 +1244,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     onPhaseChanged(TurnPhase.enemy);
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyTurnStartMs));
 
+    // La retombée de l'armure ennemie est muette (spec P-05 vague 5, A13,
+    // B183) : la première mise à jour de la phase la porte (D3).
+    for (final card in enemyCards) {
+      if (card.stats.armure > 0) card.suppressArmorChangeAnimation = true;
+    }
+
     // La chaîne du Feu, une vague à la fois : chacune laisse son compte rendu
     // dans l'état, que `StateSyncSystem` montre avant la suivante (spec
     // P-53, §4.10). Après chaque vague, le filet relâche un voisin que sa

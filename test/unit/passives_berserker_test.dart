@@ -155,13 +155,16 @@ void main() {
       );
 
       run.startTurn();
+      // La fin du tour du heros : le tic de ses durables (B167).
+      seedEnemy();
+      combat.startEnemyTurn();
       run.startTurn();
 
       final might = stats().statuses.where((s) => s.id == 'might').toList();
       expect(might, hasLength(2));
       final fromDemon =
           might.singleWhere((s) => s.sourceId == 'card:demon_form');
-      expect((fromDemon.value, fromDemon.duration), (2, 2));
+      expect((fromDemon.value, fromDemon.duration), (2, 3));
       final fromRage = might.singleWhere((s) => s.sourceId == 'passive:rage');
       expect((fromRage.value, fromRage.duration), (1, 1));
       // Avant P-43 E0 : une seule entree, 2 + 1 + 1 = 4.

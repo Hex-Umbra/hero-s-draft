@@ -112,7 +112,9 @@ void main() {
       setHero(armure: 10);
       run.takeDamage(2);
 
-      run.startTurn(); // le tic : l'entree passe a 1 tour
+      // l'entree garde ses 2 tours : le tic vient a la fin du tour du heros
+      // (B167)
+      run.startTurn();
       setHero(armure: 10);
       run.takeDamage(2);
 

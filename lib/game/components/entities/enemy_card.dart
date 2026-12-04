@@ -67,6 +67,12 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   bool _pendingFireDamage = false;
   bool _holdingVisualStats = false;
 
+  /// Vrai : la prochaine mise à jour de l'état ne montre pas la variation de
+  /// l'armure — la retombée du début de phase est muette (spec P-05 vague 5,
+  /// A13, B183). `updateStats` le lit puis le remet à faux.
+  bool suppressArmorChangeAnimation = false;
+  bool _pendingSuppressArmorChange = false;
+
   /// Le plus haut montant d'armure atteint depuis qu'elle est tombee a 0 : le
   /// plein du voile de la barre de PV (`ArmorVeil`).
   int _armorPeak;
@@ -265,12 +271,21 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 
   /// [fireDamage] suit l'etat retenu jusqu'a son application : un etat plus
   /// recent qui le remplace garde les degats du Feu qu'il contient.
+  /// [suppressArmorChangeAnimation] suit le meme chemin : lu et remis a faux a
+  /// l'entree, cumule tant que l'etat est retenu.
   void updateStats(EnemyInstance newInstance, {bool fireDamage = false}) {
+    final suppress = suppressArmorChangeAnimation;
+    suppressArmorChangeAnimation = false;
     if (game.isCardAnimating || _holdingVisualStats) {
       _pendingVisualInstance = newInstance;
       _pendingFireDamage = _pendingFireDamage || fireDamage;
+      _pendingSuppressArmorChange = _pendingSuppressArmorChange || suppress;
     } else {
-      _applyInstance(newInstance, fireDamage: fireDamage);
+      _applyInstance(
+        newInstance,
+        fireDamage: fireDamage,
+        suppressArmorChange: suppress,
+      );
     }
   }
 
@@ -288,16 +303,31 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     final pending = _pendingVisualInstance;
     if (pending != null) {
       final fireDamage = _pendingFireDamage;
+      final suppressArmorChange = _pendingSuppressArmorChange;
       _pendingVisualInstance = null;
       _pendingFireDamage = false;
-      _applyInstance(pending, fireDamage: fireDamage);
+      _pendingSuppressArmorChange = false;
+      _applyInstance(
+        pending,
+        fireDamage: fireDamage,
+        suppressArmorChange: suppressArmorChange,
+      );
     }
   }
 
   /// L'unique application d'un etat a l'ennemi, que `updateStats` la joue tout
   /// de suite ou que `resolvePendingVisualStats` la rejoue apres l'impact.
-  void _applyInstance(EnemyInstance next, {bool fireDamage = false}) {
-    triggerHitReactions(stats, next.stats, fireDamage: fireDamage);
+  void _applyInstance(
+    EnemyInstance next, {
+    bool fireDamage = false,
+    bool suppressArmorChange = false,
+  }) {
+    triggerHitReactions(
+      stats,
+      next.stats,
+      fireDamage: fireDamage,
+      suppressArmorChange: suppressArmorChange,
+    );
     refreshChargeVisuals(stats, next.stats);
     _armorPeak = ArmorVeil.nextPeak(
       peak: _armorPeak,

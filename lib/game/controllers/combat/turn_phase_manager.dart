@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
+import '../../../models/entity_stats.dart';
+import '../../../models/status_effect.dart';
 import '../run_controller.dart';
 import '../combat_controller.dart';
 import '../deck_controller.dart';
@@ -68,21 +70,27 @@ class TurnPhaseManager {
   }
 
   /// Une fermeture de phase chez tous les porteurs, héros et ennemis (spec
-  /// P-53, A9).
+  /// P-53, A9), puis le vieillissement des durables du camp dont le tour
+  /// finit : le héros à la fin du sien, les ennemis à la fin de leur phase
+  /// (spec P-05 vague 5, B167).
   void _closePhase({required bool endsPlayerTurn}) {
-    ref.read(runProvider.notifier).updateHeroStats(
-          (s) => ChargeRules.closePhase(s, endsPlayerTurn: endsPlayerTurn),
-        );
+    final chargeIds = ref.read(chargeCatalogProvider).ids;
+    EntityStats close(EntityStats stats, {required bool ages}) {
+      final closed =
+          ChargeRules.closePhase(stats, endsPlayerTurn: endsPlayerTurn);
+      return ages
+          ? closed.tickStatuses(chargeIds, family: StatusFamily.lasting)
+          : closed;
+    }
+
+    ref
+        .read(runProvider.notifier)
+        .updateHeroStats((s) => close(s, ages: endsPlayerTurn));
     controller.updateState(
       controller.currentState.copyWith(
         enemies: [
           for (final enemy in controller.currentState.enemies)
-            enemy.copyWith(
-              stats: ChargeRules.closePhase(
-                enemy.stats,
-                endsPlayerTurn: endsPlayerTurn,
-              ),
-            ),
+            enemy.copyWith(stats: close(enemy.stats, ages: !endsPlayerTurn)),
         ],
       ),
     );
@@ -107,13 +115,22 @@ class TurnPhaseManager {
     return report != null;
   }
 
-  /// Début de la phase ennemie (spec P-53, A12) : la fermeture du tour du
-  /// joueur, puis la première vague du Feu. Rend vrai si elle s'est jouée ;
-  /// les suivantes passent par [resolveNextFireWave], le reste des statuts
-  /// par [resolveEnemyStatuses].
+  /// Début de la phase ennemie (spec P-53, A12) : l'armure des ennemis
+  /// retombe, dans l'écriture même qui ouvre la phase (spec P-05 vague 5,
+  /// A12, B168) ; puis la fermeture du tour du joueur et la première vague du
+  /// Feu. Rend vrai si elle s'est jouée ; les suivantes passent par
+  /// [resolveNextFireWave], le reste des statuts par [resolveEnemyStatuses].
   bool startEnemyTurn() {
     controller.updateState(
-      controller.currentState.copyWith(turnPhase: TurnPhase.enemy),
+      controller.currentState.copyWith(
+        turnPhase: TurnPhase.enemy,
+        enemies: [
+          for (final enemy in controller.currentState.enemies)
+            enemy.stats.armure == 0
+                ? enemy
+                : enemy.copyWith(stats: enemy.stats.copyWith(armure: 0)),
+        ],
+      ),
     );
     _closePhase(endsPlayerTurn: true);
     return _playFireWave(bearerIds: null, wave: 1);

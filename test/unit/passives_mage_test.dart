@@ -329,6 +329,8 @@ void main() {
       seedEnemy();
 
       combat.applyPlayerCardPlay(card(CardType.attack));
+      // Le compteur du tour vieillit a la fin du tour du heros (B167).
+      combat.startEnemyTurn();
       run.startTurn();
       combat.applyPlayerCardPlay(card(CardType.attack));
 

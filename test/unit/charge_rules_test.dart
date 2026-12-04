@@ -141,7 +141,8 @@ void main() {
         duration: 1,
       ));
 
-      final ticked = stats.tickStatuses({'burn'});
+      final ticked =
+          stats.tickStatuses({'burn'}, family: StatusFamily.periodic);
       final entry = ticked.statuses.single;
       expect((entry.id, entry.value, entry.duration), ('burn', 4, 1));
     });
@@ -174,7 +175,12 @@ void main() {
             .charges['freeze'],
         track,
       );
-      expect(stats.tickStatuses({'freeze'}).charges['freeze'], track);
+      expect(
+        stats
+            .tickStatuses({'freeze'}, family: StatusFamily.lasting)
+            .charges['freeze'],
+        track,
+      );
       expect(stats.copyWith(currentPv: 50).charges['freeze'], track);
 
       expect(stats.toJson().containsKey('charges'), isFalse);
@@ -231,7 +237,12 @@ void main() {
             .chargeHits,
         hits,
       );
-      expect(stats.tickStatuses({'shock'}).chargeHits, hits);
+      expect(
+        stats
+            .tickStatuses({'shock'}, family: StatusFamily.lasting)
+            .chargeHits,
+        hits,
+      );
       expect(stats.copyWith(currentPv: 50).chargeHits, hits);
 
       expect(stats.toJson().containsKey('chargeHits'), isFalse);
