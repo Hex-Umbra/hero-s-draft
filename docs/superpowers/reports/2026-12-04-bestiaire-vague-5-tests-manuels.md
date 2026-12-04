@@ -1,8 +1,8 @@
 # Vague 5 — `0.6.5` — le tier 2 — tests manuels
 
 **Branche** : `feat/v0.6.5-bestiaire-tier-2` · **Compte rendu** : [2026-12-04-bestiaire-vague-5-compte-rendu.md](2026-12-04-bestiaire-vague-5-compte-rendu.md) · **Spec** : [tier 2](../specs/2026-12-03-p05-bestiaire-tier-2-design.md), §9
-**Testé le** : à remplir, sur `<commit>` (le jeu livré en `b9750cf4`, corrigé le 04/12 en `46a06eea` — B184, défaut 1 —, la note de version en `94e30405` ; les suivants sont des documents), par le propriétaire
-**Résultat** : — ✅ · — ❌ · — non testé (T1 à T12)
+**Testé le** : 04/12/2026, sur la branche (le jeu livré en `b9750cf4`, corrigé le 04/12 en `46a06eea` — B184, défaut 1 —, la note de version en `94e30405` ; les suivants sont des documents), par le propriétaire
+**Résultat** : 12 ✅ · 0 ❌ · 0 non testé (T1 à T12) — un défaut trouvé (T3), corrigé par B184 et rejoué avec T12
 
 **Ce que la vague change, en bref.** **Sept ennemis au tier 2, à partir de l'acte 6** : le Rat alpha, le Squelette repris et redessiné, le Zombie enragé, le Loup des ombres, le Voleur des cryptes, le Golem d'argile, la Harpie. Une attaque peut porter **plusieurs coups** (le Loup, « 3×2 » à l'acte 1), résolus un à un, lus d'**un seul texte agrégé** et du critique du dernier coup (B183). Un ennemi peut **briser l'armure** du héros sans toucher ses PV (le Voleur). **Faiblesse et Vulnérable** se posent sur le héros (le Squelette, la Harpie). Un statut **vieillit à la fin du tour de son porteur** (B167) : une Faiblesse posée par une carte dure le nombre d'actions qu'elle annonce, et *Ferveur* gagne un tour ; l'armure d'un ennemi **retombe à 0 au début de sa phase, sans bruit** (B168, A13). L'alpha **invoque** des Rats à ses côtés, deux au plus ; un invoqué ne rapporte rien et ne déclenche aucun effet « à chaque ennemi abattu » ; le trait **Meute** 🐾 donne de la Puissance tant que le lien vit. Une intention peut se **tirer au hasard** (le Loup) ou **sous condition** (l'alpha) : la fiche dit la règle. À l'écran : quatre pastilles neuves (« 3×2 », Brise-armure, Invocation, Faiblesse et Vulnérable en complément), 🐾 en tête des statuts, « 🔗 Invoqué » dans la fiche, la ligne de la règle sous la phrase de l'intention.
 
@@ -71,7 +71,7 @@
 - **Faire** : (a) finir le tour plusieurs fois, Armure 0, en regardant au-dessus du héros pendant chaque morsure double ; (b) puis « Armure » à 6, finir le tour ; (c) puis « Charges », « Heros : +1 Foudre », Armure 0, finir le tour ; (d) si le héros est un Paladin avec *Ferveur*, Armure 20, finir le tour, regarder sa languette de gauche.
 - **Attendu** : la pastille **⚡ rose `flash_on` « 5×2 »**, libellé « Attaque : 5×2 », phrase « À son tour, Loup des ombres attaquera le héros 2 fois, pour 5 dégâts par coup. ». À l'action : **une seule ruée** et un seul son d'attaque, puis **un seul texte de PV** sur le héros pour les deux coups. (a) Armure 0 : **« −10 » rouge** sans critique ; **« −13 » rouge, sans rien du critique, quand seul le premier coup l'est** (8 + 5) ; **« −13 » ambre, en critique** (texte, secousse forte, son du critique) **quand le dernier l'est** (5 + 8) ; « −16 » ambre quand les deux le sont. C'est le point de B183 : **le critique se lit sur le dernier coup seul** ; un « −13 » rouge n'est pas un défaut. Avec six Loups, un critique du dernier coup vient environ une fois sur cinq. (b) Armure 6 : **« −6 » bleu au bouclier** (l'armure perdue sur les deux coups : 5, puis 1), avec le son et l'animation d'armure touchée, **puis « −4 »** de PV — deux textes, pas quatre. (c) Foudre 1 : **deux « +1 » jaunes** au haut de la pile du héros, un par coup, décalés (la Foudre sort coup par coup), et « −12 » de PV. (d) Armure 20 : les deux coups encaissés, « −10 » bleu ; **deux** déclenchements de *Ferveur* (+2 Puissance chacun avec la Maîtrise 1 du Paladin) : *Ferveur* part à chaque coup que l'armure encaisse (A3).
 - **Ne doit pas changer** : le Croc, coup unique, « Attaque Lourde : 15 » (flamme rouge), un texte, comme tout coup d'aujourd'hui ; un coup multiple d'une carte du héros sur un ennemi, lu de même.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12
 
 ## T2 — Le Golem : son Armure tient le tour du héros, puis retombe sans bruit à sa phase, branche différée comprise
 *(M7, B168, A12, A13, B183)*
@@ -79,7 +79,7 @@
 - **Faire** : (a) finir le tour : le Golem se cuirasse ; (b) à votre tour, ouvrir sa fiche, puis le frapper d'une carte qui n'entame pas toute son armure (*Attaque Rapide*, 3 dégâts plus la Puissance du héros, ajoutée au deck sur la carte) ; (c) finir le tour, **les yeux sur le Golem au tout début de la phase ennemie**, puis écouter ; (d) au cycle suivant (il se cuirasse de nouveau à (a)), à votre tour, armure en place, « Charges », « 2. Rat : +1 Feu » **×3** ; finir le tour, les yeux sur le Golem ; (e) « Retirer les charges ».
 - **Attendu** : (a) « +10 » bleu clair au-dessus du Golem, le son du gain, le voile d'armure sur sa barre ; (b) la fiche dit « Armure 10 » ; le coup fait **« −N » bleu** au bouclier du Golem (N, les dégâts de la carte), le son et l'animation d'armure touchée, PV intacts, la fiche dit « Armure 10 − N » — **son armure tient pendant le tour du héros** ; (c) au début de la phase, l'armure restante retombe à 0 **sans rien** : **ni « −(10 − N) » bleu, ni son d'armure, ni animation**, le voile disparaît, la fiche dit « Armure 0 » ; puis le Golem frappe « 19 » ; (d) **la branche différée** : au début de la phase, l'armure du Golem retombe d'abord (A12), puis le Feu du Rat explose (le Rat perd 12) ; la boule de feu va au Golem, **qui attend son arrivée pour se mettre à jour** ; à l'impact, **« −12 » rouge, les 12 entiers sur ses PV** (57 → 45 s'il était intact), 1 Feu posé, **et aucun « −10 » bleu**, aucun son d'armure — l'armure, déjà tombée, n'a rien absorbé. Un « −10 » bleu au moment de l'impact serait le défaut que ce test cherche.
 - **Ne doit pas changer** : la retombée de l'armure du héros au début de son tour, muette comme avant ; un coup du héros sur l'armure du Golem pendant son tour, lu « −N » bleu ; le gain « +10 », visible. **À noter si cela se voit** (déduit du code, non vu) : un gain d'armure d'un ennemi au tout début de sa phase (« +1 Métallisation » sur le Golem cuirassé) se fond dans la retombée, et son « +N » ne paraît pas.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12
 
 ## T3 — L'alpha seul, puis ses deux rats, à droite puis à gauche ; la morsure à pleine meute
 *(M2, B172, B173, B176, B177, B182)*
@@ -91,7 +91,7 @@
   - **Deuxième phase** : le premier rat frappe 6 ; **le second paraît à gauche de l'alpha** et n'agit pas ; l'alpha 🐾 « +2 », chaque rat « +1 » ; « Puissance 12 », « Meute +2 », « (2 sur 2) » ; l'alpha annonce enfin **« Attaque Lourde : 12 »** (la flamme rouge ; « Attaque : 8 » à l'acte 1), phrase « À son tour, Rat alpha attaquera le héros pour 12 dégâts. », règle « sinon, Morsure 12 ».
   - **Troisième phase** : de gauche à droite, rat 6, alpha 12, rat 6.
 - **Ne doit pas changer** : l'ordre de la phase, de gauche à droite, celui de l'arc ; la victoire, qui attend le dernier invoqué ; un « + Rat (tier 1) » du menu est un Rat libre, sans 🐾 ni 🔗.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12, rejoué après la correction B184 (défaut 1)
 
 ## T4 — Un rat tué : l'alpha réinvoque du côté vide ; rien pour *Frénésie*, l'*Essence*, le *Croc*
 *(M3, B171, B178, A17)*
@@ -99,7 +99,7 @@
 - **Faire** : (a) tuer le rat invoqué **de droite** (une carte, ou « 0 PV ») ; regarder la Mana, les PV, la languette de gauche du héros, sa main ; relire l'alpha ; (b) tuer le Rat libre, regarder de même ; (c) finir le tour, deux fois.
 - **Attendu** : (a) **rien** : ni +1 Mana, ni +8 PV, ni Puissance, ni carte piochée ; l'alpha garde son intention annoncée (B171), **sa valeur suit la meute** : « Attaque : 11 » (l'éclair rose), 🐾 « +1 », « (1 sur 2) » ; (b) **+1 Mana, +8 PV, +2 Puissance et une carte piochée** : un Rat libre déclenche tout ; (c) l'alpha mord 11 ; en fin de phase il annonce « Invocation : +1 » « (il en a 1 sur 2) » ; à la phase suivante, **le rat neuf paraît à droite de l'alpha**, du côté vidé, n'agit pas, annonce « Attaque : 6 ».
 - **Ne doit pas changer** : la mort de l'alpha déclenche les trois effets (T5) ; un rat tué pendant le tour du héros n'ouvre aucun tirage immédiat.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12
 
 ## T5 — L'alpha tué : ses rats restent, orphelins ; la récompense paie l'alpha seul
 *(M4, B24, B178, A17)*
@@ -107,7 +107,7 @@
 - **Faire** : (a) tuer l'alpha ; regarder la Mana, les PV, la languette de gauche, la main ; lire les rats (pastille, 🐾, fiche) ; (b) finir le tour ; (c) tuer les deux rats (« 0 PV ») ; le combat continue ; « Gagner le combat » ; lire la bannière.
 - **Attendu** : (a) l'alpha est libre : **+1 Mana, +8 PV, +2 Puissance, une carte** ; les rats **restent**, à leur place ; **🐾 « +0 »** sur chacun ; leur pastille tombe à **« Attaque Rapide : 5 »** (⚡ orange ; « 3 » à l'acte 1) ; leur fiche : « Puissance 5 », « 🐾 Meute +0 » · « Son invocateur est tombé : la meute ne lui donne plus rien. », et toujours « 🔗 Invoqué » ; (b) ils frappent 5 ; (c) leur mort ne déclenche rien ; tant qu'un rat vit, le combat n'est pas gagné ; la bannière : **« ⚔️ VICTOIRE ! +20 Or et +75 XP gagnés »** au niveau 1 (au niveau N, ×(1 + 0,1 × (N − 1)), arrondi) — **l'alpha seul**, les deux rats ne comptent pas. Si d'autres ennemis ont été tués avant, ajouter leur XP et leur or (le tableau des repères ; le Rat libre 10 · 7).
 - **Ne doit pas changer** : un combat gagné en tuant le dernier ennemi paie tous les ennemis libres tués, comme avant ; aucune invocation après la fin du combat.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12
 
 ## T6 — La règle de la fiche du Loup et ses tirages ; « 6×2 » passe en Attaque Lourde
 *(M5 suite, B171, B180, A5, A29)*
@@ -115,7 +115,7 @@
 - **Faire** : (a) ouvrir la fiche d'un Loup ; (b) finir le tour une dizaine de fois en notant ce que chaque Loup annonce ; (c) « Bonus », sur la ligne d'un Loup, « +1 Puissance », puis relire sa pastille et sa fiche.
 - **Attendu** : (a) sous la phrase de l'intention (« Attaquera le héros 2 fois, pour 5 dégâts par coup. » ou « Attaquera le héros pour 15 dégâts. »), la ligne **« Choisit au hasard : Morsures 5×2 (2 chances sur 3) ou Croc 15 (1 sur 3). »** (« Morsures 3×2 … Croc 9 » à l'acte 1) ; « Puissance 10 » ; pas de section « TRAITS » ; (b) environ deux annonces sur trois en « 5×2 », une sur trois en « Attaque Lourde : 15 » (la flamme rouge) ; **aucune marque** sur la pastille d'une intention tirée ; une intention annoncée ne change pas avant l'action ; (c) la pastille passe à **« 6×2 » sous la flamme rouge, libellé « Attaque Lourde : 6×2 »** — le palier suit le total, 12 — ou à « Attaque Lourde : 16 » ; la règle suit l'instance : « Morsures 6×2 … ou Croc 16 ».
 - **Ne doit pas changer** : la fiche d'un ennemi au cycle fixe (le Squelette, le Golem) n'a pas de ligne de règle.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12
 
 ## T7 — Le Voleur : « −8 » bleu, PV intacts, l'ennemi suivant frappe un héros découvert
 *(M6, B169, A6, A7, B181)*
@@ -123,7 +123,7 @@
 - **Faire** : (a) lire la pastille, l'infobulle, la fiche ; (b) « Armure » à 8, finir le tour ; (c) au cycle suivant du Voleur, Armure 12 ; (d) puis Armure 0.
 - **Attendu** : (a) pastille **`remove_moderator` orangée « 8 »** (valeur nue, sans « + »), libellé « Brise-armure : 8 », phrase « À son tour, Voleur des cryptes brisera jusqu'à 8 d'Armure du héros, sans toucher ses PV. » ; fiche « Brisera jusqu'à 8 d'Armure du héros, sans toucher ses PV. » ; **8 à l'acte 6 comme à l'acte 1** (B181) ; (b) la ruée et le son d'attaque, puis **« −8 » bleu au bouclier du héros**, le son et l'animation d'armure touchée ; **PV intacts**, aucun critique ; puis le Kobold frappe **un héros découvert** : « −6 » rouge, sans bleu ; (c) « −8 » bleu, puis le Kobold : « −4 » bleu, « −2 » rouge ; (d) la ruée seule, **aucun texte**. Avec *Ferveur* (Paladin), le Brise-armure ne donne aucune Puissance. Sa seconde intention : « Attaque : 10 ».
 - **Ne doit pas changer** : le chemin des dégâts reçus par le héros ; la rune `piercing` des cartes.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12
 
 ## T8 — Le Squelette, la Harpie, le Zombie : Faiblesse, Vulnérable, Poison sur le héros
 *(M8, A9, A10, A35, B167)*
@@ -134,7 +134,7 @@
   - (b) pastilles « Attaque : 10 » · **`gps_fixed` orangée « 1 »**, phrase « … pour 10 dégâts et lui posera 1 Vulnérable. ». Phase 1 : la Harpie 10, le Vulnérable sur le héros, **le Kobold 8 au lieu de 6** ; phase 2 : la Harpie « Attaque Lourde : 12 » fait **15**, le Kobold 8 ; à la fin du tour du héros qui suit, le Vulnérable disparaît ; phase 3 : la Harpie 10, puis le Vulnérable revient, le Kobold 8.
   - (c) « Attaque : 8 » · Poison vert « 2 », phrase « … pour 8 dégâts et lui posera 2 Poison. », puis « Attaque : 11 » · « 1 » ; le Poison paraît sur le héros, **le blesse au début de ses tours**, en vert ; une Armure qui absorbe tout le coup n'empêche pas le Poison.
 - **Ne doit pas changer** : la règle du Poison du héros (l'Araignée) ; la phrase d'un complément ne dit pas la durée.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12
 
 ## T9 — *Ferveur* gagne un tour ; une carte de Faiblesse affaiblit autant d'actions qu'elle annonce — à montrer au propriétaire
 *(M9, O2, B167, A11)*
@@ -142,7 +142,7 @@
 - **Faire** : (a) au tour N, Armure 20, finir le tour ; aux tours N+1, N+2 et N+3, Armure 0, jouer *Frappe* sur le Kobold, lire la languette de gauche du héros ; (b) *Édit*, puis finir le tour trois fois en lisant ses coups et sa fiche ; (c) quand sa Faiblesse est partie, *Sommation*, puis finir le tour quatre fois.
 - **Attendu** : (a) le Kobold frappe 6, l'armure l'encaisse (« −6 » bleu) : *Ferveur* donne **+2 Puissance pendant 2 tours** ; *Frappe* fait 2 de plus **au tour N+1 et au tour N+2**, et la Puissance n'est plus là au tour N+3. **Avant la vague, elle ne servait qu'au tour N+1** : *Ferveur* gagne un tour, B167 appliquée à la lettre ; **au propriétaire de dire s'il la garde** — la ramener à un tour amenderait B167, ce n'est pas un défaut. (b) la fiche du Kobold, « ALTÉRATIONS » : « Faiblesse 2 · encore 2 tours », puis « Faiblesse 2 · encore 1 tour », puis rien ; **ses deux actions suivantes font 3** (−50 %), la troisième 6 — avant la vague, une seule. (c) « Faiblesse 1 · encore 3 tours » ; **trois actions à 5** (6 × 0,75 = 4,5, arrondi à 5), puis 6.
 - **Ne doit pas changer** : la Puissance d'*Éveil de Puissance* sur le héros dure ce qu'elle durait ; le Poison et les régénérations agissent et vieillissent au début du tour ; les charges ne vieillissent pas.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12 : *Ferveur* garde ses deux tours, B167 reste telle quelle
 
 ## T10 — Le Squelette garde 50 XP et 15 or, hors de la règle de B130 — à montrer au propriétaire
 *(A34, B179)*
@@ -150,7 +150,7 @@
 - **Faire** : « 0 PV » au Squelette, puis « Gagner le combat » ; lire la bannière.
 - **Attendu** : **« ⚔️ VICTOIRE ! +15 Or et +50 XP gagnés »** au niveau 1. Sa Faiblesse le fait valoir 59,1, que la règle de B130 paierait **55 XP et 16 or** : il garde 50 et 15, comme l'Orc garde les siens (A34). Les six neufs suivent la règle (le tableau des repères). **Au propriétaire de dire si cela lui convient** ; un changement serait une décision.
 - **Ne doit pas changer** : ses PV (22 de base), son id, sa seconde intention (« Attaque : 10 » à l'acte 1).
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12 : le Squelette garde 50 XP et 15 or
 
 ## T11 — Le violet de la Faiblesse à côté de la flèche de la Puissance ; l'orangé du Brise-armure à côté du Vulnérable
 *(M10, A7, A10, B6, B31)*
@@ -158,7 +158,7 @@
 - **Faire** : regarder les pastilles côte à côte, de loin, puis de près (Loupe).
 - **Attendu** : (a) la flèche montante `trending_up` de l'Orc, la flèche descendante `trending_down` de la Faiblesse du Squelette et le `group_add` de l'alpha ont **exactement le même violet** (`#E040FB`) : **seul le sens de la flèche sépare la Puissance de la Faiblesse** ; (b) le bouclier barré du Brise-armure et la cible du Vulnérable ont **exactement le même orangé** (`#FF6E40`), le Vulnérable toujours second, derrière un coup. **Au propriétaire de juger** s'ils se lisent sur le plateau ; un changement de couleur serait une décision (A7, A10), non un défaut.
 - **Ne doit pas changer** : les pastilles d'aujourd'hui (le Poison, le Gel, le Feu, la Foudre, le vol de vie, le larcin).
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12 : les couleurs restent
 
 ## T12 — Les sept dans l'arc, à leur taille, sur la forêt ; le Squelette sous son dessin neuf
 *(M1, A32, B48, B52)*
@@ -166,7 +166,7 @@
 - **Faire** : regarder chaque créature, ses pieds, son ombre, l'ordre de dessin, le haut des pastilles ; de près (Loupe).
 - **Attendu** : chacun **son sprite**, nu sur le sol, ni fond ni cadre ni liseré, **à sa taille** (un pixel d'écran par pixel d'art en 1080p, net) ; les pieds sur l'arc, **chaque ombre sous les pieds** (les sept en ont une) ; **le Squelette sous son dessin neuf**, 183 × 316, le plus haut des ennemis ; l'alpha nettement plus grand que ses rats (97 × 136) ; le Loup étroit et haut (103 × 256). **Rien sous la barre du haut** : le Squelette au centre garde le moins de marge, le haut de ses pastilles reste sous y = 56. **À juger par le propriétaire** : chaque dessin tel qu'il paraît en jeu ; une retouche serait une demande à part.
 - **Ne doit pas changer** : les dix ennemis du tier 1 et l'Orc ; le placement sur l'arc par la largeur ; les ornements au-dessus des têtes.
-- **Résultat** : à remplir
+- **Résultat** : ✅ validé par le propriétaire le 04/12, rejoué après la correction B184 (défaut 1)
 
 ---
 
@@ -186,4 +186,4 @@
 ## Défauts trouvés
 | # | Test | Ce qui a été vu | Gravité ressentie | Corrigé par |
 |:---:|:---|:---|:---|:---|
-| 1 | T3 | Après l'invocation d'un rat par l'alpha, tous les ennemis se rapprochent au centre de l'écran : cinq sur l'arc, puis six rangés côte à côte (captures du propriétaire, 04/12) | — | B184, l'arc ajusté (`8cbecc8f`, `46a06eea`) — à rejouer : T3 et T12 |
+| 1 | T3 | Après l'invocation d'un rat par l'alpha, tous les ennemis se rapprochent au centre de l'écran : cinq sur l'arc, puis six rangés côte à côte (captures du propriétaire, 04/12) | — | B184, l'arc ajusté (`8cbecc8f`, `46a06eea`) — rejoué le 04/12 : T3 et T12 ✅ |

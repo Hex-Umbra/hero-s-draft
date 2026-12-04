@@ -90,7 +90,7 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 
 ## 3. Les tests manuels
 
-Le [cahier des tests manuels](2026-12-04-bestiaire-vague-5-tests-manuels.md) : 12 tests, du plus risqué au moins risqué, qui couvrent les M1 à M10 de la spec §9.2, *Ferveur* (O2) et le prix du Squelette (A34). Ses valeurs sont tirées des données et du code, à l'acte 6, aucune vue à l'écran. Résultats : à remplir par le propriétaire.
+Le [cahier des tests manuels](2026-12-04-bestiaire-vague-5-tests-manuels.md) : 12 tests, du plus risqué au moins risqué, qui couvrent les M1 à M10 de la spec §9.2, *Ferveur* (O2) et le prix du Squelette (A34). Ses valeurs sont tirées des données et du code, à l'acte 6, aucune vue à l'écran. Résultats : **testés et validés par le propriétaire le 04/12**, 12 sur 12 ; un défaut trouvé en T3 (les ennemis tassés au centre), corrigé par B184 (§7), puis T3 et T12 rejoués.
 
 ## 4. Trouvé périmé, et pour la file
 
