@@ -248,10 +248,12 @@ class DebugActions {
       isBoss: false,
       isElite: false,
     );
+    // Il tire sur le plateau où il arrive, lui compris (A27).
+    final arrival = [...state.enemies, enemy];
     combat.updateState(
       state.copyWith(
         enemies: PackRules.refresh(
-          [...state.enemies, combat.rollIntent(enemy)],
+          [...state.enemies, combat.rollIntent(enemy, board: arrival)],
         ),
       ),
     );

@@ -376,6 +376,16 @@ void main() {
         DebugActions.maxEnemiesOnBoard,
       );
 
+      // A27 : ajouté à cinq ennemis, l'alpha est le sixième ; il tire sur le
+      // plateau où il arrive, et n'annonce pas une invocation sans effet.
+      combat.updateState(
+        CombatState(enemies: [for (var i = 0; i < 5; i++) freshGoblin()]),
+      );
+      DebugActions.spawnEnemy(container.read, alphaTest);
+      final alpha = container.read(combatProvider).enemies.last;
+      expect(alpha.data.id, alphaTest.id);
+      expect(alpha.currentIntent, same(alphaTest.intents.last));
+
       combat.updateState(
         CombatState(enemies: [freshGoblin()], isCombatEnded: true),
       );

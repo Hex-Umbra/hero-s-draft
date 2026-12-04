@@ -183,11 +183,25 @@ void main() {
     test('l aller-retour d une instance ponderee', () {
       roundTrip(wolfTest, 1, IntentMode.weighted);
       expect(wolfTest.intents.first.toJson()['weight'], 2);
+      expect(
+        instance(wolfTest)
+            .copyWith(currentIntent: wolfTest.intents[0])
+            .effectiveIntent!
+            .weight,
+        2,
+      );
     });
 
     test('l aller-retour d une instance conditionnelle', () {
       roundTrip(alphaTest, 0, IntentMode.conditional);
       expect(alphaTest.intents.first.toJson()['when'], 'can_summon');
+      expect(
+        instance(alphaTest)
+            .copyWith(currentIntent: alphaTest.intents.first)
+            .effectiveIntent!
+            .when,
+        IntentCondition.canSummon,
+      );
     });
   });
 

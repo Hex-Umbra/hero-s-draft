@@ -1533,6 +1533,11 @@ void main() {
     test('condition a l ouverture : l invocateur entre en annoncant '
         'l invocation', () {
       start();
+      // Un état périmé de six ennemis : l'alpha ne doit tirer que sur le
+      // plateau des entrants, où il a la place.
+      combat.state = CombatState(enemies: [
+        for (var i = 0; i < 6; i++) instance(slimeTest, id: 'vieux$i'),
+      ]);
 
       combat.initializeCombat(1, MapNodeType.combat, [alphaTest]);
 
