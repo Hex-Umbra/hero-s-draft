@@ -1,6 +1,6 @@
 # Proposition — le workflow allégé par vagues, à l'essai en vague 6 du bestiaire
 
-> **Statut** : proposition du 04/12/2026, **ses six questions tranchées par le propriétaire le même jour** (§10) : l'essai se fera en vague 6. **La méthode n'est pas encore amendée** : tant que le README du bestiaire ne l'a pas reprise (§9.3), elle reste celle du [README du bestiaire](../chantier_bestiaire/README.md) §0 et du [fichier d'orchestration](01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) §3 à §6. Elle naît d'une discussion avec le propriétaire sur le temps et les jetons que coûtent la spec et le plan. Elle reprend R31 ([audit du 05/10](05-10-2026_audit_workflow_ia_et_orchestration_par_vagues.md), essayé une fois, sans verdict : [ADR-120](../../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D5) et l'étend à tous les lots, selon leur poids.
+> **Statut** : proposition du 04/12/2026, **ses six questions tranchées par le propriétaire le même jour** (§10) : l'essai se fera en vague 6. **La méthode est amendée le même jour** : elle fait foi au [README du bestiaire](../chantier_bestiaire/README.md), §6 ; ce document garde le pourquoi. Le [fichier d'orchestration](01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) reste figé. Elle naît d'une discussion avec le propriétaire sur le temps et les jetons que coûtent la spec et le plan. Elle reprend R31 ([audit du 05/10](05-10-2026_audit_workflow_ia_et_orchestration_par_vagues.md), essayé une fois, sans verdict : [ADR-120](../../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D5) et l'étend à tous les lots, selon leur poids.
 
 ## 0. Pour le propriétaire
 
@@ -123,7 +123,7 @@ Le compte rendu de la vague 6 le juge dans une leçon de son §5, comme R31 l'av
 
 ### 9.3. Ce qui changerait, si tu l'adoptes
 
-Rien de ceci n'est fait par cette proposition :
+**Fait le 04/12**, sauf le mod et l'ADR : le README §6, la fiche de la vague 6, `CLAUDE.md`. Reste **le mod `suivi-vagues`** (dépôt à part), et **l'ADR** après le verdict.
 
 - **Le README du bestiaire** : une section « La méthode allégée » qui remplace, à partir de la vague 6, l'orchestration §3.3, §3.4, la revue par tâche de §3.5 et les gabarits §4.1 à §4.4, §4.6 ; le gabarit du rédacteur du fichier de lot et celui du vérificateur de la voie lourde ; les colonnes « Spec » et « Plan » du journal réunies en « Fichier de lot ».
 - **La fiche de la vague 6** : la ligne « Poids » avec ses signaux.
