@@ -3,7 +3,7 @@
 **Chantier** : donner au jeu des ennemis qui se lisent mieux et qui se servent enfin de ses systèmes — P-05 dans `docs/ROADMAP.md`
 **Versions** : de `0.6.1` à `0.7.0`
 **Ouvert le** : 21/11/2026
-**Avancement** : 4 vagues livrées sur 10, la troisième et la quatrième en deux parties — dernière : vague 4 bis, la sélection du héros, le 02/12/2026
+**Avancement** : 5 vagues livrées sur 10, la troisième et la quatrième en deux parties — dernière : vague 5, le deuxième rang des ennemis, le 04/12/2026
 **Ce qui fait foi techniquement** : le [chantier du bestiaire](../chantier_bestiaire/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
@@ -74,3 +74,11 @@ Le chantier commence par l'écran : une première vague refait ce que le joueur 
 **Pourquoi cette vague.** Commencer une partie demandait de passer par deux écrans. Sur le premier, on choisissait la classe sur de grandes cartes, et il fallait déplier ses passifs pour les lire. Sur le second, on composait son deck sur toute la largeur, sans plus voir le héros. Les héros venaient d'être redessinés pour le combat, et ces écrans montraient encore leurs anciennes illustrations. Ce n'est pas du bestiaire : le propriétaire a voulu que ce nouvel écran sorte avec la même version que le premier rang des ennemis.
 
 **Ce qu'elle apporte au jeu.** Un seul écran suffit maintenant pour commencer une partie. Les classes sont listées à gauche, chacune avec un médaillon tiré de son sprite. Au centre, le héros choisi apparaît en pied, tel qu'il se tient en combat. On y voit ses statistiques en petites cartes et ses trois passifs côte à côte. Chaque passif dit quand il agit, sa valeur avec la Maîtrise de la classe et le nombre de cartes de son lot. Les signatures suivent, en tableau : coût, recharge, effet. À droite, on compose le deck sans changer d'écran : cocher un passif montre aussitôt ses cartes, et on en prend deux, plus trois neutres. Changer de passif ou de classe retire les cartes de l'ancien lot et garde les neutres. Sur une fenêtre étroite ou un téléphone, les trois colonnes s'empilent en une page qui défile, avec le bouton d'entrée toujours en bas. Le tutoriel garde ses propres écrans. Un défaut reste à trancher au test : dans la colonne du deck, les cartes sont étroites, et le titre d'une carte longue passe sous son coût.
+
+## Vague 5 — version `0.6.5` — Le deuxième rang des ennemis
+
+*Livrée le 04/12/2026.*
+
+**Pourquoi cette vague.** À partir du sixième acte, le seul ennemi nouveau était le Squelette, qui frappait sans rien poser. Le premier rang avait appris aux ennemis à empoisonner, geler ou esquiver ; il leur manquait encore de quoi changer la façon de jouer un tour : frapper plusieurs fois, ronger l'armure, affaiblir le héros, appeler du renfort, hésiter entre deux attaques. Chacun de ces gestes ne se construit qu'avec l'ennemi qui s'en sert, et le deuxième rang en a besoin pour se distinguer du premier.
+
+**Ce qu'elle apporte au jeu.** Six ennemis neufs entrent à partir de l'acte 6, aux côtés du Squelette redessiné. Le Rat alpha appelle ses rats un à un, deux au plus, qui surgissent à ses côtés et font glisser leurs voisins sur l'arc ; tant qu'il vit, sa meute les rend plus forts, et lui avec, mais un rat appelé ne rapporte ni expérience ni or. Le Loup des ombres mord deux fois de suite ou frappe d'un seul croc, sans qu'on sache lequel avant son annonce, et sa fiche dit ses chances. Le Voleur des cryptes brise jusqu'à 8 points d'Armure sans toucher aux PV, le Golem d'argile se cuirasse un tour sur deux, la Harpie rend Vulnérable, le Zombie enragé empoisonne à chaque morsure, et le Squelette pose désormais une Faiblesse. L'Armure d'un ennemi ne s'accumule plus : elle retombe au début de son tour. Un statut dure enfin le nombre de tours qu'il annonce, même posé pendant le tour des ennemis, si bien que la Puissance de Ferveur sert deux tours au lieu d'un. Les ennemis plus durs, des actes suivants, et la reprise de la difficulté viennent avec les rangs suivants.
