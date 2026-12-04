@@ -1,6 +1,6 @@
 # Vague 5 — `0.6.5` — le tier 2 — compte rendu
 
-**Branche** : `feat/v0.6.5-bestiaire-tier-2` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B164 à B183, §1.16, §1.17) · **Spec** : [tier 2](../specs/2026-12-03-p05-bestiaire-tier-2-design.md) ([vérifications](../specs/2026-12-03-p05-bestiaire-tier-2-design-verifications.md)) · **Plans** : [partie 1](../plans/2026-12-04-p05-bestiaire-tier-2-partie-1.md) ([vérifications](../plans/2026-12-04-p05-bestiaire-tier-2-partie-1-verifications.md)) · **Questions du propriétaire** : [maquettes](../../presentations/2026-12-04_vague_5_questions_p/index.html)
+**Branche** : `feat/v0.6.5-bestiaire-tier-2` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B164 à B183, §1.16, §1.17) · **Spec** : [tier 2](../specs/2026-12-03-p05-bestiaire-tier-2-design.md) ([vérifications](../specs/2026-12-03-p05-bestiaire-tier-2-design-verifications.md)) · **Plans** : [partie 1](../plans/2026-12-04-p05-bestiaire-tier-2-partie-1.md) ([vérifications](../plans/2026-12-04-p05-bestiaire-tier-2-partie-1-verifications.md)), [partie 2](../plans/2026-12-04-p05-bestiaire-tier-2-partie-2.md) ([vérifications](../plans/2026-12-04-p05-bestiaire-tier-2-partie-2-verifications.md)) · **Questions du propriétaire** : [maquettes](../../presentations/2026-12-04_vague_5_questions_p/index.html)
 
 *Ce compte rendu a été ouvert le 04/12, à la fin du plan de la partie 1. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantier_bestiaire/README.md).*
 
@@ -55,6 +55,15 @@ Une ligne par arbitrage. Les options écartées sont dans les fichiers de vérif
 | S6 | La phrase de la règle conditionnelle écrit son nombre par un `select` ICU sur une chaîne (« un », « deux », « trois », sinon le chiffre) : `flutter gen-l10n` refuse `=3` dans un `plural` ; les textes rendus sont ceux de la spec | Un paramètre `String` là où un entier était attendu, à reprendre si un second lecteur apparaît |
 | S7 | La correction d'ensemble prend trois textes (le nom d'un test qui documentait la mauvaise règle de S3 ; la doc de `setTraitChance` ; un test qui enracinait `rollIntentForEnemy`, méthode sans lecteur, réécrit sur `rollIntent`) ; la méthode elle-même, antérieure, reste | Une méthode morte de plus survit jusqu'à un nettoyage |
 | S8 | Trois fragilités inatteignables en `0.6.5` vont au plan de la partie 2 : supprimer le rappel Flame `onEnemyKilled` mort ; deux fautes de `pack` dans `resolveSummons` (un porteur qui n'invoque pas, un invoqué qui en porte un) ; décider de l'écriture des acteurs dans `enemyActions` | La partie 2 en hérite |
+
+### 2.4. Le plan de la partie 2
+
+| # | Question | Classe | Choix | Filtre |
+|:---|:---|:---:|:---|:---:|
+| D1 à D4 | L'ordre des tâches ; le contrôle strict des sprites ; où l'export et l'arc écrivent ; la relecture dans l'arc | T | Sprites, S8, Squelette, puis les six ; un test strict neuf sur les sept ids ; `build/` ; `creature_arc.py` sur les sources | spec §10, §4.8, 7, 8 |
+| D5 à D7 | Les trois points de S8 : l'écriture des acteurs ; les fautes de `pack` ; le rappel Flame `onEnemyKilled` | T | Au premier pas du générateur, gardé par un test ; une faute par fautif dans `resolveSummons` ; le rappel retiré | 1 (A21), 5, 6 |
+| D8 à D10 | Le parcours des ennemis devant l'invocation ; le test de B130 ; l'ordre des clés | T | Chaque intention lue portée par son ennemi ; réécrit deux fois ; celui de l'alpha au §4.1 | spec §4.1, 6, 8 |
+| O7, O8 | D'où se lit le contrôle « aucun diff » ; ce qui garde un sprite remplacé lu périmé | T | Du parent du commit de la Task 1 ; la taille de chaque image dans le test strict | 8 |
 
 ## 3. Les tests manuels
 
