@@ -23,6 +23,21 @@ void main() {
     }
   }
 
+  /// Le partage égal : pour chaque paire, l'écart au-delà du besoin de ses
+  /// silhouettes est le même, et positif.
+  void expectEqualShare(List<ArcEntity> entities, ArcPlacement placement) {
+    final extras = [
+      for (var i = 0; i < entities.length - 1; i++)
+        placement.feet[i + 1].dx -
+            placement.feet[i].dx -
+            (entities[i].right + entities[i + 1].left + 24),
+    ];
+    for (final extra in extras) {
+      expect(extra, closeTo(extras.first, 1e-9));
+      expect(extra, greaterThan(0));
+    }
+  }
+
   test('une entite au centre', () {
     final placement = place([slime]);
 
@@ -102,16 +117,7 @@ void main() {
       [329.9, 645.0, 960, 1275.0, 1590.1],
       [662.2, 557.0, 530, 557.0, 662.2],
     );
-    final extras = [
-      for (var i = 0; i < 4; i++)
-        placement.feet[i + 1].dx -
-            placement.feet[i].dx -
-            (orc.right + orc.left + 24),
-    ];
-    for (final extra in extras) {
-      expect(extra, closeTo(extras.first, 1e-9));
-      expect(extra, greaterThan(0));
-    }
+    expectEqualShare(List.filled(5, orc), placement);
   });
 
   test('la reduction : six Orcs a 0,870', () {
@@ -146,10 +152,12 @@ void main() {
   });
 
   test('le Rat parmi quatre Orcs, place par sa largeur', () {
-    final placement = place([orc, orc, rat, orc, orc]);
+    final entities = [orc, orc, rat, orc, orc];
+    final placement = place(entities);
 
     expect(placement.mode, ArcMode.arc);
     expectFeet(placement, [329.9, 693.5, 960, 1226.5, 1590.1]);
+    expectEqualShare(entities, placement);
   });
 
   test('une meute rat, alpha, rat sur l arc', () {
@@ -216,6 +224,21 @@ void main() {
       [261.0, 474.0, 798.0, 1122.0, 1446.0, 1659.0],
       [712.2, 599.4, 536.9, 536.9, 599.4, 712.2],
     );
+  });
+
+  test('l arc ajuste tient a un pixel pres, puis cede au cote a cote', () {
+    ArcEntity e(double w) =>
+        ArcEntity(left: w, right: w, height: 200, stack: 155);
+
+    final fits = place([rat, e(145.5), e(145.5), e(145.5), e(145.5), rat]);
+    expect(fits.mode, ArcMode.arc);
+    expect(fits.k, 1);
+    expectFeet(fits, [276.9, 486.2, 802.1, 1117.9, 1433.8, 1643.1]);
+
+    final gives = place([rat, e(146.5), e(146.5), e(146.5), e(146.5), rat]);
+    expect(gives.mode, ArcMode.sideBySide);
+    expect(gives.k, 1);
+    expectFeet(gives, [275.0, 484.5, 801.5, 1118.5, 1435.5, 1645.0]);
   });
 
   test('six ennemis du tier 2 : un rat invoque ne range plus le groupe cote '
