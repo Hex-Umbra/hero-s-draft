@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effets visuels, questions P</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE   travail : deux questions à trancher, sur maquettes animées
+   IDEA    la planche de questions des vagues du bestiaire, mêmes codes que les pages précédentes
+   PICTURE le combat rejoué en boucle, sur le vrai décor, avec les vrais sprites et les valeurs du code
+   COLOUR  papier, encre, ambre pour la recommandation, cyan pour ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par question, les options en grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas { display: block; width: 100%; height: auto; }
+figure canvas.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels pilotés par les données</p>
+  <h1>Deux questions sur les effets visuels, en maquettes animées</h1>
+  <div class="prose">
+    <p>Le document du 04/12 propose un « graphe d'effets » écrit en JSON (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>). Il laisse au propriétaire deux questions que le joueur verra, son §9 : <b>P1</b>, le rendu des effets, lisse ou pixel ; <b>P2</b>, qui porte le coup d'une carte d'attaque.</p>
+    <p>Chaque maquette rejoue le coup en boucle, en 1080p, sur le décor de la forêt, avec les vrais sprites et les valeurs lues dans le code : le vol de la carte, l'entaille, la secousse, la teinte, les particules et le nombre flottant. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#p1">P1 · le rendu</a><a href="#p2">P2 · qui frappe</a><a href="#synthese">Synthèse</a></nav>
+</div>
+
+<!-- P1 ------------------------------------------------------------------------------------------------------ -->
+<section class="q" id="p1">
+  <div class="qhead">
+    <p class="qnum">P1</p>
+    <h3>Le rendu des effets : lisse, ou pixel</h3>
+    <p class="ask">Les effets du combat se dessinent-ils lisses et flous, comme aujourd'hui, ou nets, sur une grille de pixels ?</p>
+    <p class="context">Aujourd'hui, un coup qui porte lance 15 particules rondes et lissées (rayon 1,5 à 3,5, durée 0,6 s ; 35 sur un critique), et l'entaille d'une carte de mêlée porte un halo flou (flou de 8). Les sprites, eux, sont dessinés au pixel sur la grille fine : un pixel d'art pour un pixel d'écran en 1080p. Le décor est trois fois plus gros (640 × 360 agrandi ×3). La réponse vaudra pour toutes les primitives du document : particules, entailles, projectiles, halos. La maquette montre les deux effets qui existent déjà, l'entaille et les particules d'un coup.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Lisse, comme aujourd'hui</b> : des cercles lissés, un halo flou, un fondu par transparence.</span></li>
+    <li><span class="letter">b</span><span><b>Pixel fin, sur la grille des sprites</b> (1 px) : des carrés pleins à bords nets, posés au pixel près ; l'entaille est tracée en escalier ; le halo flou devient un liseré sombre ; une particule change de teinte par paliers (claire, franche, sombre) au lieu de s'effacer. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">c</span><span><b>Pixel gros, sur la grille du décor</b> : comme b, avec des pixels de 3 × 3.</span></li>
+  </ul>
+
+  <h3>a · Lisse, comme aujourd'hui</h3>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="p1-reel-a" data-view="crop" aria-label="Option a, réaliste : la carte Frappe file vers le Gobelin, une entaille rouge au halo flou, des particules rondes."></canvas></div><figcaption><b>Réaliste</b> : Frappe sur le Gobelin, 6 dégâts.</figcaption></figure>
+    <figure><div class="frame"><canvas class="px" data-key="p1-reel-a" data-view="zoom" aria-label="Zoom ×3 sur l'impact de l'option a."></canvas></div><figcaption><b>Zoom ×3</b> sur l'impact.</figcaption></figure>
+    <figure class="wide"><div class="frame"><canvas data-key="p1-pire-a" data-view="full" aria-label="Option a, pire cas : un coup de zone critique sur cinq ennemis."></canvas></div><figcaption><b>Pire cas</b> : un coup de zone sur cinq ennemis, le Gobelin en critique : cinq entailles et 95 particules à la fois.</figcaption></figure>
+  </div>
+
+  <h3>b · Pixel fin, sur la grille des sprites</h3>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="p1-reel-b" data-view="crop" aria-label="Option b, réaliste : entaille en escalier avec un liseré sombre, particules carrées nettes."></canvas></div><figcaption><b>Réaliste</b> : Frappe sur le Gobelin, 6 dégâts.</figcaption></figure>
+    <figure><div class="frame"><canvas class="px" data-key="p1-reel-b" data-view="zoom" aria-label="Zoom ×3 sur l'impact de l'option b."></canvas></div><figcaption><b>Zoom ×3</b> : les bords nets, les paliers de teinte.</figcaption></figure>
+    <figure class="wide"><div class="frame"><canvas data-key="p1-pire-b" data-view="full" aria-label="Option b, pire cas : cinq entailles pixel et 95 particules carrées."></canvas></div><figcaption><b>Pire cas</b> : le même coup de zone critique.</figcaption></figure>
+  </div>
+
+  <h3>c · Pixel gros, sur la grille du décor</h3>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="p1-reel-c" data-view="crop" aria-label="Option c, réaliste : entaille et particules en pixels de 3 sur 3."></canvas></div><figcaption><b>Réaliste</b> : Frappe sur le Gobelin, 6 dégâts.</figcaption></figure>
+    <figure><div class="frame"><canvas class="px" data-key="p1-reel-c" data-view="zoom" aria-label="Zoom ×3 sur l'impact de l'option c."></canvas></div><figcaption><b>Zoom ×3</b> : des pixels trois fois plus gros que ceux du Gobelin.</figcaption></figure>
+    <figure class="wide"><div class="frame"><canvas data-key="p1-pire-c" data-view="full" aria-label="Option c, pire cas : cinq entailles et 95 particules en gros pixels."></canvas></div><figcaption><b>Pire cas</b> : le même coup de zone critique.</figcaption></figure>
+  </div>
+
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Sous b et c, le liseré sombre qui remplace le halo (<code>#8E1B1B</code>) et les paliers de teinte des particules (<code>#FCA5A5</code>, <code>#F87171</code>, <code>#B91C1C</code> ; en critique <code>#FCD34D</code>, <code>#F59E0B</code>, <code>#B45309</code>) sont des propositions. L'entaille garde sa forme et sa durée (0,3 s) dans les trois options. Sous b et c, elle s'efface encore par transparence : une planche dessinée la remplacerait par des images successives.</p>
+  <div class="reco"><span class="lab">Recommandation : b</span><p>Les effets touchent les créatures : sur leur grille, ils appartiennent à la même image qu'elles. Sous c, les carrés sont trois fois plus gros que les pixels du Gobelin qu'ils frappent ; ils ne s'accordent qu'avec le décor, qui reste au fond. Sous a, le halo flou de l'entaille est le seul élément flou de toute la scène. Quelle que soit la réponse, les planches dessinées dans Aseprite suivront la grille des sprites, comme les créatures.</p></div>
+</section>
+
+<!-- P2 ------------------------------------------------------------------------------------------------------ -->
+<section class="q" id="p2">
+  <div class="qhead">
+    <p class="qnum">P2</p>
+    <h3>Qui frappe, quand on joue une carte d'attaque</h3>
+    <p class="ask">À l'impact d'une carte d'attaque, qui porte le coup : la carte qui file jusqu'à la cible, le héros qui s'élance, ou la carte qui passe dans le héros avant qu'il s'élance ?</p>
+    <p class="context">Aujourd'hui, la carte recule de 40 px (0,1 s), file vers la cible (0,15 s) et s'y résorbe (0,05 s) : l'entaille et le coup tombent à 0,30 s, et le héros ne bouge pas. L'audit du 25/07 en faisait son point A1, « le héros n'attaque jamais ». Une signature, elle, fait déjà s'élancer le héros (50 px, puis retour), sans rien sur la cible. Le système du document permet les trois gestes ; la question fixe celui de la famille <code>melee</code>, par défaut. Les trois options gardent le coup à 0,30 s et le rendu d'aujourd'hui (a de P1), pour ne comparer que le geste.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La carte frappe</b>, comme aujourd'hui.</span></li>
+    <li><span class="letter">b</span><span><b>Le héros frappe</b> : la carte se dissipe là où on l'a lâchée (0,12 s) ; le héros recule de 24 px (0,12 s), s'élance de 120 px vers la cible (0,18 s), puis revient (0,3 s).</span></li>
+    <li><span class="letter">c</span><span><b>La carte passe dans le héros, qui frappe</b> : la carte file dans le héros et s'y fond (0,15 s), puis il recule (0,05 s) et s'élance (0,10 s) comme sous b. <span class="pill">recommandé</span></span></li>
+  </ul>
+
+  <h3>a · La carte frappe</h3>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="p2-reel-a" data-view="full" aria-label="Option a, réaliste : la carte file du bas de l'écran jusqu'au Gobelin."></canvas></div><figcaption><b>Réaliste</b> : Frappe sur le Gobelin, au centre.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="p2-pire-a" data-view="full" aria-label="Option a, pire cas : la carte traverse l'écran jusqu'à l'Araignée, à l'extrême gauche."></canvas></div><figcaption><b>Pire cas</b> : Frappe sur l'Araignée, au bout gauche de cinq ennemis ; la carte traverse l'écran en 0,15 s.</figcaption></figure>
+  </div>
+
+  <h3>b · Le héros frappe</h3>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="p2-reel-b" data-view="full" aria-label="Option b, réaliste : la carte se dissipe, le Paladin s'élance vers le Gobelin."></canvas></div><figcaption><b>Réaliste</b> : le Paladin s'élance vers le Gobelin.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="p2-pire-b" data-view="full" aria-label="Option b, pire cas : le Paladin s'élance vers la gauche, vers l'Araignée."></canvas></div><figcaption><b>Pire cas</b> : il s'élance de 120 px vers l'Araignée, qui reste loin ; l'entaille tombe sur elle.</figcaption></figure>
+  </div>
+
+  <h3>c · La carte passe dans le héros, qui frappe</h3>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="p2-reel-c" data-view="full" aria-label="Option c, réaliste : la carte file dans le Paladin, qui s'élance vers le Gobelin."></canvas></div><figcaption><b>Réaliste</b> : la carte se fond dans le Paladin, qui s'élance.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="p2-pire-c" data-view="full" aria-label="Option c, pire cas : la carte file dans le Paladin, qui s'élance vers l'Araignée."></canvas></div><figcaption><b>Pire cas</b> : le même élan vers l'Araignée.</figcaption></figure>
+  </div>
+
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Les durées et les distances de b et c sont des propositions : 120 px d'élan, c'est moins de la moitié du chemin jusqu'à l'ennemi le plus proche (335 px), le héros ne quitte donc pas sa place. Dans la maquette, la barre de vie du héros et ses onglets le suivent ; ses médaillons et son ombre restent en place.</p>
+  <div class="reco"><span class="lab">Recommandation : c</span><p>Le geste de jouer une carte reste visible (elle va quelque part), et le héros porte enfin ses coups. Les cartes et les signatures parlent alors la même langue : dans les deux cas, le héros s'élance. Au pire cas, la carte ne traverse plus tout l'écran. Sous b, la carte disparaît sans rien toucher, ce qui coupe le lien entre la main et le coup.</p></div>
+</section>
+
+<!-- Synthèse ------------------------------------------------------------------------------------------------ -->
+<section class="q" id="synthese">
+  <div class="qhead">
+    <p class="qnum">Synthèse</p>
+    <h3>Les deux questions en une table</h3>
+  </div>
+  <div class="tablewrap">
+    <table class="summary">
+      <thead><tr><th>Question</th><th>Le sujet</th><th>Les options</th><th>Recommandée</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>Le rendu des effets</td><td>a lisse, comme aujourd'hui · b pixel fin, la grille des sprites · c pixel gros, la grille du décor</td><td>b</td></tr>
+        <tr><td>P2</td><td>Qui porte le coup d'une carte d'attaque</td><td>a la carte · b le héros · c la carte passe dans le héros, qui frappe</td><td>c</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <p>Les calques de la scène sont composés en 1080p par <code>maquettes_vfx.py</code>, dans ce dossier, qui reprend le dessin de <code>maquettes_tier1.py</code> (l'arc, les barres, les pastilles, la barre du héros, la main au repos, le HUD). La page anime ces calques avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo de démonstration : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <code>demo_effets_visuels.mp4</code> (1 min 03, 1080p). Les valeurs viennent du code : le vol de la carte (<code>card_animator.dart</code>), l'entaille (<code>slash_effect.dart</code>), la secousse, la teinte et les particules d'un coup reçu (<code>combat_entity.dart</code>), le nombre flottant (<code>floating_text.dart</code>). Ce sont des maquettes, pas des captures du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.VfxRendu;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const { VIEWS, CYCLE, T0 } = R;
+const render = R.render;
+const scenes = new Map();
+function sceneCtx(key) {
+  if (!scenes.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    scenes.set(key, cv.getContext("2d"));
+  }
+  return scenes.get(key);
+}
+
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T0 + 0.42; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key;
+    const sctx = sceneCtx(key);
+    if (!done.has(key)) { render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view];
+    const cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  clockEl.textContent = "t = " + t.toFixed(2).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>
