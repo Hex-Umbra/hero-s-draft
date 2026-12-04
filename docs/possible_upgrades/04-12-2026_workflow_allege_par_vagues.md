@@ -1,12 +1,12 @@
 # Proposition — le workflow allégé par vagues, à l'essai en vague 6 du bestiaire
 
-> **Statut** : proposition du 04/12/2026, **rien n'est adopté**. Elle naît d'une discussion avec le propriétaire sur le temps et les jetons que coûtent la spec et le plan. Elle reprend R31 ([audit du 05/10](05-10-2026_audit_workflow_ia_et_orchestration_par_vagues.md), essayé une fois, sans verdict : [ADR-120](../../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D5) et l'étend à tous les lots, selon leur poids. Le propriétaire tranche les questions du §10 ; tant qu'il ne l'a pas fait, la méthode reste celle du [README du bestiaire](../chantier_bestiaire/README.md) §0 et du [fichier d'orchestration](01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) §3 à §6.
+> **Statut** : proposition du 04/12/2026, **ses six questions tranchées par le propriétaire le même jour** (§10) : l'essai se fera en vague 6. **La méthode n'est pas encore amendée** : tant que le README du bestiaire ne l'a pas reprise (§9.3), elle reste celle du [README du bestiaire](../chantier_bestiaire/README.md) §0 et du [fichier d'orchestration](01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) §3 à §6. Elle naît d'une discussion avec le propriétaire sur le temps et les jetons que coûtent la spec et le plan. Elle reprend R31 ([audit du 05/10](05-10-2026_audit_workflow_ia_et_orchestration_par_vagues.md), essayé une fois, sans verdict : [ADR-120](../../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D5) et l'étend à tous les lots, selon leur poids.
 
 ## 0. Pour le propriétaire
 
 **L'idée** : un seul document par lot, court, qui garde **tes décisions** et la **liste des tâches** ; plus de plan ; plus de boucle de vérification sur des documents. La vérification se déplace vers le code : les tests écrits avec chaque tâche, une seule relecture du diff, puis ton test manuel.
 
-**Ce que tu tranches** : les six questions du §10. La première décide de l'essai lui-même.
+**Ce que tu as tranché le 04/12** : les six questions du §10 ; le texte ci-dessous suit tes réponses.
 
 ## 1. Pourquoi
 
@@ -38,14 +38,14 @@ Le poids ne se mesure pas à la taille du code mais au **coût d'une erreur déc
 
 **La règle** : 0 ou 1 signal, **léger** ; 2 ou 3, **moyen** ; 4 ou plus, **lourd**. Les seuils sont une première estimation, à recaler après deux vagues.
 
-**Qui le fait** : la fiche porte déjà une ligne « Poids » ; elle porterait désormais ses signaux (« lourd — S1, S2, S3, S5, S6, S7 »). L'orchestrateur la vérifie à la porte d'entrée et signale un écart ; **le propriétaire a le dernier mot**.
+**Qui le fait** (Q1) : **l'orchestrateur**, à l'ouverture de la vague, comme il juge déjà de son importance. Il relève les signaux sur la fiche, en déduit le poids, et l'écrit au journal et en tête du fichier de lot (« lourd — S1, S2, S3, S5, S6, S7 »). La ligne « Poids » de la fiche reste une indication ; un écart entre elle et le triage se signale au compte rendu.
 
 ## 4. Les trois voies
 
 | | Léger | Moyen | Lourd |
 |:---|:---|:---|:---|
 | **Document** | aucun : la liste des tâches tient dans le brief de l'implémenteur, copiée au compte rendu | le **fichier de lot** (§5) | le fichier de lot, avec ses maquettes ; un lot découpé en parties |
-| **Relecture avant le code** | — | **toi** : l'intention et les décisions ; quelques minutes | toi, puis **un seul vérificateur neuf, un seul tour** (§6, question Q3) |
+| **Relecture avant le code** | — | **toi** : l'intention et les décisions ; quelques minutes | toi, sur maquettes, puis **un seul vérificateur neuf, un seul tour**, après tes réponses (§6, Q3) |
 | **Implémentation** | tâche par tâche, tests d'abord | idem | idem ; les tâches de la partie 2 s'écrivent après l'implémentation de la partie 1, comme aujourd'hui |
 | **Revue** | une relecture du diff | une relecture du diff ; une revue par tâche pour la tâche à risque | idem |
 
@@ -53,7 +53,7 @@ Le poids ne se mesure pas à la taille du code mais au **coût d'une erreur déc
 
 ## 5. Le fichier de lot
 
-**Où** : `docs/superpowers/specs/<AAAA-MM-JJ>-<id>-<sujet>-lot.md` (question Q2) — il tient la place de la spec, là où `CLAUDE.md` range « ce qui est conçu mais pas construit ». Une ligne dans `docs/INDEX.md`, comme une spec. **Pas de fichier de vérifications** : les options écartées tiennent dans sa dernière section, une ligne par arbitrage.
+**Où** (Q2) : **dans le répertoire du chantier**, sous `spec/`, nommé d'après la fiche de la vague, suivi de son poids et du mot `spec` : `docs/chantier_<chantier>/spec/vague_<n>_<sujet>_<poids>_spec.md` — pour la vague 6, `docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md`, à côté de sa fiche `vague_6_tier_3.md`. Une vague à deux lots ajoute `_lot_<n>` avant le poids. Une ligne dans `docs/INDEX.md`, comme une spec. **Pas de fichier de vérifications** : les options écartées tiennent dans sa dernière section, une ligne par arbitrage.
 
 **Plafond** : 25 Ko pour un lot moyen, 35 Ko pour un lot lourd. Un fichier qui le dépasse déclenche le filet (§8).
 
@@ -73,7 +73,7 @@ Le poids ne se mesure pas à la taille du code mais au **coût d'une erreur déc
 ## 6. La relecture avant le code
 
 - **Toi, toujours** (voies moyenne et lourde) : tu lis l'intention et les décisions, tu confirmes ou tu renverses. Un renversement amende le fichier, sans autre tour.
-- **Un vérificateur neuf, pour la voie lourde seulement** (question Q3) : **un tour, complet, sans rejeu dans un clone et sans tour différentiel**. Sa grille est courte : une décision qui contredit une décision B acquise ; un invariant oublié ; une tâche qui ne garde pas sa règle ; un risque sans tâche. Le rédacteur corrige ; **personne ne revérifie**. Un constat bloquant qu'il conteste, l'orchestrateur le tranche par §5.
+- **Un vérificateur neuf, pour la voie lourde seulement** (Q3), **après tes réponses aux questions posées sur maquettes** : il lit le fichier tel que tes réponses l'ont amendé. **Un tour, complet, sans rejeu dans un clone et sans tour différentiel**. Sa grille est courte : une décision qui contredit une décision B acquise ; un invariant oublié ; une tâche qui ne garde pas sa règle ; un risque sans tâche. Le rédacteur corrige ; **personne ne revérifie**. Un constat bloquant qu'il conteste, l'orchestrateur le tranche par §5.
 
 ## 7. L'implémentation et la revue
 
@@ -101,6 +101,7 @@ L'orchestrateur ne bascule pas seul : il s'arrête, et **tu choisis**. Le compte
 
 La [fiche de la vague 6](../chantier_bestiaire/vague_6_tier_3.md) la dit déjà lourde, et le triage le confirme : **S1** (la lecture d'une phase), **S2** (les phases), **S3** (l'intention annoncée doit être celle qui se résout quand un coup franchit un seuil), **S5** (données, modèle, `TurnPhaseManager`, panneau, fiche, éditeur, debug), **S6** (six questions P), **S7** (le format que le Dragon et les boss reprendront) — six signaux, S4 seul absent.
 
+- **Son fichier de lot** : `docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md`, si le triage de l'orchestrateur confirme le poids.
 - **Deux parties, comme la fiche les propose** : les mécanismes, puis les ennemis. Le fichier de lot écrit les décisions des deux et les tâches de la première ; les tâches de la seconde s'ajoutent après l'implémentation de la première.
 - **Ses prérequis font déjà une grande part du travail** : la liste des ennemis, les sprites et les réponses P sur maquettes, avant l'ouverture. Le fichier de lot n'a plus qu'à les reprendre.
 - **La tâche à risque** est celle de la fiche : les phases et l'annonce.
@@ -127,16 +128,16 @@ Rien de ceci n'est fait par cette proposition :
 - **Le README du bestiaire** : une section « La méthode allégée » qui remplace, à partir de la vague 6, l'orchestration §3.3, §3.4, la revue par tâche de §3.5 et les gabarits §4.1 à §4.4, §4.6 ; le gabarit du rédacteur du fichier de lot et celui du vérificateur de la voie lourde ; les colonnes « Spec » et « Plan » du journal réunies en « Fichier de lot ».
 - **La fiche de la vague 6** : la ligne « Poids » avec ses signaux.
 - **Le mod `suivi-vagues`** : ses étapes 3.3 et 3.4 et leurs frises de tours deviennent une étape « fichier de lot » avec, pour un lot lourd, son unique vérification.
-- **`CLAUDE.md`** : la ligne de la carte documentaire sur `specs/` et `plans/`.
+- **`CLAUDE.md`** : la carte documentaire — « ce qui est conçu mais pas construit » vit aussi dans `docs/chantier_<chantier>/spec/` ; et la table des fichiers du README du bestiaire reçoit le répertoire `spec/`.
 - **Un ADR**, par `memory-bank-sync`, une fois le verdict rendu.
 
 ## 10. Les questions au propriétaire
 
-| # | Question | Recommandation |
-|:---:|:---|:---|
-| **Q1** | Faire l'essai en vague 6, en voie lourde ? | **Oui** : c'est sur les vagues lourdes que le coût explose ; un essai sur un lot moyen ne l'apprendrait pas |
-| **Q2** | Le nom du fichier de lot : `…-lot.md` dans `docs/superpowers/specs/` ? | Oui : il prend la place de la spec, au même endroit |
-| **Q3** | Voie lourde : un vérificateur neuf, un tour (§6), ou aucun ? | **Un tour** pour l'essai : un format que les boss reprendront mérite un regard neuf ; à retirer si son verdict est maigre |
-| **Q4** | Qui nomme les tâches à risque, seules à garder une revue par tâche ? | **La fiche**, comme aujourd'hui (« Tâche à risque ») ; le rédacteur peut en proposer une de plus, l'orchestrateur confirme |
-| **Q5** | Les trois déclencheurs du filet (§8) ? | Tels quels pour l'essai |
-| **Q6** | Les seuils du triage (0–1 · 2–3 · 4 et plus) ? | Tels quels, recalés après deux vagues |
+| # | Question | Recommandation | **Réponse du propriétaire, 04/12** |
+|:---:|:---|:---|:---|
+| **Q1** | Faire l'essai en vague 6, en voie lourde ? | **Oui** : c'est sur les vagues lourdes que le coût explose ; un essai sur un lot moyen ne l'apprendrait pas | **L'essai se fait ; l'orchestrateur trie la vague**, comme il juge déjà de son importance (§3) |
+| **Q2** | Le nom du fichier de lot : `…-lot.md` dans `docs/superpowers/specs/` ? | Oui : il prend la place de la spec, au même endroit | **Dans le répertoire du chantier, sous `spec/`**, avec le nom de la vague, son poids et le mot `spec` (§5) |
+| **Q3** | Voie lourde : un vérificateur neuf, un tour (§6), ou aucun ? | **Un tour** pour l'essai : un format que les boss reprendront mérite un regard neuf ; à retirer si son verdict est maigre | **Un vérificateur, après tes réponses aux questions sur maquettes** (§6) |
+| **Q4** | Qui nomme les tâches à risque, seules à garder une revue par tâche ? | **La fiche**, comme aujourd'hui (« Tâche à risque ») ; le rédacteur peut en proposer une de plus, l'orchestrateur confirme | La recommandation |
+| **Q5** | Les trois déclencheurs du filet (§8) ? | Tels quels pour l'essai | La recommandation |
+| **Q6** | Les seuils du triage (0–1 · 2–3 · 4 et plus) ? | Tels quels, recalés après deux vagues | La recommandation |
