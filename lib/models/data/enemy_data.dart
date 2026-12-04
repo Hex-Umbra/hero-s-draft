@@ -2,6 +2,15 @@ import '../../services/audio/audio_source.dart';
 import '../enemy_intent.dart';
 import '../enemy_trait.dart';
 
+/// L'invocation résolue d'un invocateur (spec P-05 vague 5, A15) : l'ennemi
+/// qu'il invoque, et le plus d'invoqués vivants.
+class SummonLink {
+  final EnemyData enemy;
+  final int max;
+
+  const SummonLink(this.enemy, this.max);
+}
+
 class EnemyData implements AudioSource {
   final String id;
   final String nameEn;
@@ -35,6 +44,11 @@ class EnemyData implements AudioSource {
   /// Ses traits : des effets permanents qu'il porte dès le début du combat, au
   /// plus un par genre (spec P-05 vague 4, §4.3).
   final List<EnemyTrait> traits;
+
+  /// Son invocation, résolue au registre par `resolveSummons` (A15) : jamais
+  /// lue d'un fichier ; nulle s'il n'invoque pas, ou avant la résolution. La
+  /// composition, le prix et l'empreinte la lisent sans registre.
+  final SummonLink? summon;
   @override
   final String? sfx; // Identifiant de son propre a l'ennemi (voir audio.json)
 
@@ -57,26 +71,51 @@ class EnemyData implements AudioSource {
     this.intents = const [],
     this.traits = const [],
     this.sfx,
-  });
+  }) : summon = null;
+
+  /// Le seul constructeur de copie : toute copie garde chaque champ de
+  /// [source] qu'elle ne remplace pas, l'invocation résolue comprise.
+  EnemyData._copy(
+    EnemyData source, {
+    List<EnemyTrait>? traits,
+    SummonLink? summon,
+  })  : id = source.id,
+        nameEn = source.nameEn,
+        nameFr = source.nameFr,
+        maxHp = source.maxHp,
+        baseDamage = source.baseDamage,
+        spritePath = source.spritePath,
+        shadowPath = source.shadowPath,
+        tier = source.tier,
+        xp = source.xp,
+        critChance = source.critChance,
+        gold = source.gold,
+        place = source.place,
+        intents = source.intents,
+        traits = traits ?? source.traits,
+        summon = summon ?? source.summon,
+        sfx = source.sfx;
 
   /// Le même ennemi, d'autres traits.
-  EnemyData withTraits(List<EnemyTrait> traits) => EnemyData(
-        id: id,
-        nameEn: nameEn,
-        nameFr: nameFr,
-        maxHp: maxHp,
-        baseDamage: baseDamage,
-        spritePath: spritePath,
-        shadowPath: shadowPath,
-        tier: tier,
-        xp: xp,
-        critChance: critChance,
-        gold: gold,
-        place: place,
-        intents: intents,
-        traits: traits,
-        sfx: sfx,
-      );
+  EnemyData withTraits(List<EnemyTrait> traits) =>
+      EnemyData._copy(this, traits: traits);
+
+  /// Le même ennemi, son invocation résolue.
+  EnemyData withSummon(SummonLink summon) =>
+      EnemyData._copy(this, summon: summon);
+
+  /// L'invocation que ses intentions écrivent : l'unique couple `enemyId`,
+  /// `max` de ses `summon` ; nulle s'il n'en lance aucun.
+  ({String enemyId, int max})? get summonSpec {
+    for (final intent in intents) {
+      for (final effect in intent.effects) {
+        if (effect.effect.type == 'summon') {
+          return (enemyId: effect.enemyId!, max: effect.max!);
+        }
+      }
+    }
+    return null;
+  }
 
   /// Vrai s'il porte un trait, ou si un effet d'une de ses intentions a une
   /// ligne `priced` : il paie alors le prix d'un effet, une fois (spec P-05
@@ -91,9 +130,16 @@ class EnemyData implements AudioSource {
 
   /// Refuse un ennemi sans intention (A10) ; une faute d'intention remonte
   /// nommée par l'ennemi et l'indice de l'intention, compté depuis 0 comme le
-  /// chemin `intents[0]` de l'éditeur.
+  /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
+  /// résolu au registre (A15), et deux `summon` qui ne nomment pas le même
+  /// invoqué et le même `max`.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
+    if (json.containsKey('summon')) {
+      throw FormatException(
+        '`$id` : `summon` est résolu au registre, jamais écrit',
+      );
+    }
     final rawIntents = json['intents'];
     if (rawIntents is! List || rawIntents.isEmpty) {
       throw FormatException(
@@ -110,6 +156,17 @@ class EnemyData implements AudioSource {
       } on FormatException catch (e) {
         throw FormatException('`$id`, intention $i : ${e.message}');
       }
+    }
+    final summons = {
+      for (final intent in intents)
+        for (final effect in intent.effects)
+          if (effect.effect.type == 'summon') (effect.enemyId, effect.max),
+    };
+    if (summons.length > 1) {
+      throw FormatException(
+        '`$id` : deux `summon` qui ne nomment pas le même `enemyId` et le '
+        'même `max`',
+      );
     }
     final rawTraits = json['traits'] ?? const [];
     if (rawTraits is! List) {

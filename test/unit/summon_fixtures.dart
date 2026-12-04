@@ -32,13 +32,85 @@ final EnemyData wolfTest = EnemyData(
   intents: [multiHitIntent(3, 2), attackIntent(9)],
 );
 
+/// Le Rat de test : une demi-place, un cycle de deux pas (une attaque de 3,
+/// puis 1 d'Armure), pour voir le premier.
+final EnemyData ratTest = EnemyData(
+  id: 'rat_test',
+  nameFr: 'Rat test',
+  nameEn: 'Test Rat',
+  maxHp: 8,
+  baseDamage: 3,
+  spritePath: 'rat_test.png',
+  shadowPath: 'rat_test_shadow.png',
+  critChance: 5,
+  place: 0.5,
+  intents: [attackIntent(3), guardIntent(1)],
+);
+
+/// L'intention d'invocation, lue par `EnemyIntent.fromJson` : [value]
+/// invocations de [enemyId] par lancer, [max] invoqués vivants au plus.
+EnemyIntent summonIntent({
+  String enemyId = 'rat_test',
+  int value = 1,
+  int max = 2,
+}) =>
+    EnemyIntent.fromJson({
+      'effects': [
+        {
+          'type': 'summon',
+          'value': value,
+          'enemyId': enemyId,
+          'max': max,
+          'target': 'self',
+        },
+      ],
+    });
+
+/// Le Meneur tel que son fichier le dirait, son invocation pas encore résolue
+/// au registre : les valeurs du Rat alpha (spec §4.6).
+final EnemyData summonerSansLien = EnemyData(
+  id: 'meneur_test',
+  nameFr: 'Meneur',
+  nameEn: 'Leader',
+  tier: 2,
+  maxHp: 24,
+  baseDamage: 6,
+  spritePath: 'meneur_test.png',
+  shadowPath: 'meneur_test_shadow.png',
+  critChance: 10,
+  intents: [summonIntent(), attackIntent(6)],
+);
+
+/// Le Meneur, son invocation résolue : deux Rats de test au plus.
+final EnemyData summonerTest =
+    summonerSansLien.withSummon(SummonLink(ratTest, 2));
+
+/// Le Slime de test : une place, sans invocation.
+final EnemyData slimeTest = EnemyData(
+  id: 'slime_test',
+  nameFr: 'Slime test',
+  nameEn: 'Test Slime',
+  maxHp: 18,
+  baseDamage: 4,
+  spritePath: 'slime_test.png',
+  shadowPath: 'slime_test_shadow.png',
+  critChance: 5,
+  intents: [attackIntent(4)],
+);
+
 /// Un [data] tel que le combat le fait entrer : PV et Puissance de l'acte
-/// [act], niveau d'ennemi 1, ni boss ni élite ; [id] remplace l'id tiré.
-EnemyInstance instance(EnemyData data, {String? id, int act = 1}) =>
+/// [act], niveau d'ennemi 1, ni boss ni élite ; [id] remplace l'id tiré,
+/// [summonerId] le marque invoqué.
+EnemyInstance instance(
+  EnemyData data, {
+  String? id,
+  int act = 1,
+  String? summonerId,
+}) =>
     CombatController.scaledEnemy(
       data,
       enemyLevel: 1,
       act: act,
       isBoss: false,
       isElite: false,
-    ).copyWith(id: id);
+    ).copyWith(id: id, summonerId: summonerId);

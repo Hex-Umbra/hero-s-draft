@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
+import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
@@ -12,6 +13,7 @@ import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 
 import 'intent_fixtures.dart';
+import 'summon_fixtures.dart';
 import 'shipped_data.dart';
 
 /// Les textes d'une intention : la valeur de sa pastille compacte, la phrase de
@@ -283,6 +285,48 @@ void main() {
       ),
       'À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera '
       '1 Faiblesse.',
+    );
+  });
+
+  test('l infobulle compte : 0 sur 2, 1 sur 2 apres une invocation, puis '
+      'apres la mort d un rat, FR et EN', () {
+    final leader = instance(summonerTest, id: 'S');
+    final r1 = instance(ratTest, id: 'r1', summonerId: 'S');
+    final r2 = instance(ratTest, id: 'r2', summonerId: 'S');
+    String tooltip(AppLocalizations l10n, List<EnemyInstance> board) {
+      final s = PackRules.refresh(board).first;
+      return IntentTexts.explanation(
+        l10n,
+        intent: summonIntent(),
+        enemyName: s.data.getName(l10n.localeName),
+        summon: IntentTexts.summonOf(s, l10n.localeName),
+      );
+    }
+
+    expect(
+      tooltip(fr, [leader]),
+      'À son tour, Meneur invoquera un Rat test à ses côtés (il en a 0 sur '
+      '2).',
+    );
+    expect(
+      tooltip(en, [leader]),
+      'On its turn, Leader will summon a Test Rat at its side (it has 0 of '
+      '2).',
+    );
+    expect(tooltip(fr, [leader, r1]), contains('(il en a 1 sur 2)'));
+    expect(tooltip(en, [leader, r1]), contains('(it has 1 of 2)'));
+    expect(tooltip(fr, [leader, r1, r2]), contains('(il en a 2 sur 2)'));
+    expect(tooltip(fr, [leader, r2]), contains('(il en a 1 sur 2)'));
+    expect(tooltip(en, [leader, r2]), contains('(it has 1 of 2)'));
+    expect(IntentTexts.summonOf(r1, 'fr'), isNull);
+    expect(
+      IntentTexts.explanation(
+        fr,
+        intent: summonIntent(value: 2),
+        enemyName: 'Meneur',
+        summon: IntentTexts.summonOf(leader, 'fr'),
+      ),
+      'À son tour, Meneur invoquera 2 Rat test à ses côtés (il en a 0 sur 2).',
     );
   });
 

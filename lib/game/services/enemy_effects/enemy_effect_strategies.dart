@@ -158,6 +158,20 @@ class BreakArmorStrategy extends EnemyEffectStrategy {
   }
 }
 
+/// `summon` sur soi : `value` invocations, chacune par le seul écrivain d'un
+/// invoqué ; la première que la garde refuse arrête le lancer (A22).
+class SummonStrategy extends EnemyEffectStrategy {
+  const SummonStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.target == EnemyEffectTarget.self);
+    for (var i = 0; i < effect.effect.value; i++) {
+      if (!cast.combat.summon(cast.casterId)) return;
+    }
+  }
+}
+
 const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'damage': StrikeHeroStrategy(),
   'armor': GainArmorStrategy(),
@@ -165,4 +179,5 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'lifesteal': DrainStrategy(),
   'steal_gold': StealGoldStrategy(),
   'break_armor': BreakArmorStrategy(),
+  'summon': SummonStrategy(),
 };

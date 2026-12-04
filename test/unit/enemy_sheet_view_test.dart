@@ -15,6 +15,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 
 import 'intent_fixtures.dart';
+import 'summon_fixtures.dart';
 
 /// Ce que la fiche d'un ennemi écrit, et où son cadre se pose (spec P-05,
 /// §4.4 et §4.6).
@@ -207,6 +208,18 @@ void main() {
     );
     expect(sheet(enemy(intent: steal, withBonus: false), fr).intentSentence,
         'Attaquera le héros pour 5 dégâts et lui volera 5 or.');
+  });
+
+  test('la fiche : Invoquera un Rat test a ses cotes (il en a 0 sur 2)', () {
+    final leader = instance(summonerTest).copyWith(
+      currentIntent: summonerTest.intents.first,
+    );
+    final fiche = sheet(leader, fr);
+    expect(fiche.intentName, 'Invocation');
+    expect(fiche.intentSentence,
+        'Invoquera un Rat test à ses côtés (il en a 0 sur 2).');
+    expect(sheet(leader, en).intentSentence,
+        'Will summon a Test Rat at its side (it has 0 of 2).');
   });
 
   const screen = Size(1280, 800);

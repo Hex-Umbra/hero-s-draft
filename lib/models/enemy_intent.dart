@@ -127,13 +127,21 @@ class CastableEffect {
 }
 
 /// Un effet de carte, plus la cible qu'il vise. Un `damage` peut porter `hits`
-/// coups ; les autres clés d'un effet de carte ne se lisent pas ici.
+/// coups ; un `summon` nomme l'ennemi qu'il invoque et le plus d'invoqués
+/// vivants (spec P-05 vague 5, A14) ; les autres clés d'un effet de carte ne
+/// se lisent pas ici.
 @immutable
 class EnemyEffect {
   final CardEffect effect;
   final EnemyEffectTarget target;
 
-  const EnemyEffect(this.effect, this.target);
+  /// L'id de l'ennemi qu'un `summon` invoque ; nul sur tout autre effet.
+  final String? enemyId;
+
+  /// Le plus d'invoqués vivants d'un `summon` ; nul sur tout autre effet.
+  final int? max;
+
+  const EnemyEffect(this.effect, this.target, {this.enemyId, this.max});
 
   /// La table des effets qu'un ennemi sait lancer : l'unique déclaration, lue
   /// par le chargement, l'éditeur de contenu et les tests. Une ligne de plus
@@ -183,6 +191,12 @@ class EnemyEffect {
       role: CastableRole.lead,
       priced: true,
     ),
+    CastableEffect(
+      'summon',
+      EnemyEffectTarget.self,
+      role: CastableRole.lead,
+      priced: true,
+    ),
   ];
 
   /// La ligne de [castable] qui admet cet effet ; nulle hors de la table.
@@ -196,11 +210,15 @@ class EnemyEffect {
     'duration',
     'hits',
     'target',
+    'enemyId',
+    'max',
   ];
 
   /// Lit un effet d'ennemi. Refuse, dans l'ordre : une clé hors des clés
   /// admises, `target` absente ou inconnue, `statusId` ou `duration` sur un
-  /// effet qui n'est pas `apply_status`, puis tout effet absent de [castable].
+  /// effet qui n'est pas `apply_status`, `enemyId` ou `max` hors d'un
+  /// `summon`, un `summon` sans l'un ou l'autre, puis tout effet absent de
+  /// [castable].
   factory EnemyEffect.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -234,7 +252,23 @@ class EnemyEffect {
         }
       }
     }
-    final effect = EnemyEffect(CardEffect.fromJson(json), target);
+    final isSummon = json['type'] == 'summon';
+    if (!isSummon && (json.containsKey('enemyId') || json.containsKey('max'))) {
+      throw const FormatException(
+        '`enemyId` et `max` ne se lisent que sur `summon`',
+      );
+    }
+    final enemyId = json['enemyId'];
+    final max = json['max'];
+    if (isSummon && (enemyId is! String || max is! int)) {
+      throw const FormatException('`summon` exige `enemyId` et `max`');
+    }
+    final effect = EnemyEffect(
+      CardEffect.fromJson(json),
+      target,
+      enemyId: enemyId as String?,
+      max: max as int?,
+    );
     final line = effect.line;
     if (line == null) {
       final status = effect.effect.statusId;
@@ -249,7 +283,8 @@ class EnemyEffect {
   }
 
   /// Les refus que [line] ajoute à son admission : la durée d'un statut posé
-  /// sur le héros, la borne de la valeur d'un vol de vie ou d'or.
+  /// sur le héros, la borne de la valeur d'un vol de vie ou d'or, de l'Armure
+  /// brisée, du nombre d'invoqués et d'invocations.
   static void _checkLine(EnemyEffect effect, CastableEffect line) {
     final duration = effect.effect.duration;
     final prefix = '`apply_status` (`${effect.effect.statusId}`) vers `hero`';
@@ -277,15 +312,36 @@ class EnemyEffect {
         "`break_armor` : `value` est l'Armure retirée, au moins 1 — reçu $value",
       );
     }
+    if (line.type == 'summon') {
+      final max = effect.max!;
+      if (max < 1) {
+        throw FormatException(
+          "`summon` : `max` est le nombre d'invoqués vivants, au moins 1 — "
+          'reçu $max',
+        );
+      }
+      if (value < 1 || value > max) {
+        throw FormatException(
+          '`summon` : `value` invocations par lancer, de 1 à `max` ($max) — '
+          'reçu $value',
+        );
+      }
+    }
   }
 
   Map<String, dynamic> toJson() => {
         ...effect.toJson(),
+        'enemyId': ?enemyId,
+        'max': ?max,
         'target': target.name,
       };
 
-  EnemyEffect withValue(int value) =>
-      EnemyEffect(effect.copyWithValue(value), target);
+  EnemyEffect withValue(int value) => EnemyEffect(
+        effect.copyWithValue(value),
+        target,
+        enemyId: enemyId,
+        max: max,
+      );
 }
 
 /// Le genre d'une intention, d'où se lisent son icône et son libellé.
@@ -296,7 +352,8 @@ enum IntentKind {
   devastatingAttack,
   defend,
   buff,
-  breakArmor;
+  breakArmor,
+  summon;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
   /// ici et nulle part ailleurs.
@@ -323,6 +380,8 @@ enum IntentKind {
         return defend;
       case 'break_armor':
         return breakArmor;
+      case 'summon':
+        return summon;
       case 'apply_status' when effect.effect.statusId == 'might':
         return buff;
     }

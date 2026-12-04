@@ -1,5 +1,6 @@
 import 'dart:math';
 import '../../models/data/enemy_data.dart';
+import '../../models/enemy_instance.dart';
 import '../../models/map_node.dart';
 
 /// Breakdown of the combat budget calculation — see [EncounterSystem.calculateBudget].
@@ -186,14 +187,44 @@ class EncounterSystem {
   static const int boardPlaces = 5;
   static const int boardEnemies = 6;
 
-  /// Vrai si [incoming] entre sur un plateau de [board] : la somme des places
-  /// reste au plus [boardPlaces], le compte au plus [boardEnemies] (A5).
-  static bool fitsOnBoard(Iterable<EnemyData> board, EnemyData incoming) {
-    var places = incoming.place;
-    var count = 1;
-    for (final data in board) {
-      places += data.place;
-      count++;
+  /// L'empreinte d'un ennemi à la composition (spec §5.4, A18) : sa place,
+  /// plus celle des invoqués qu'il appellera, et autant d'ennemis.
+  static ({double places, int enemies}) footprint(EnemyData data) {
+    final link = data.summon;
+    return link == null
+        ? (places: data.place, enemies: 1)
+        : (
+            places: data.place + link.max * link.enemy.place,
+            enemies: 1 + link.max,
+          );
+  }
+
+  /// La charge d'un ennemi sur [board] : un invoqué dont l'invocateur est sur
+  /// le plateau ne compte rien, sa place est déjà réservée.
+  static ({double places, int enemies}) _charge(
+    EnemyInstance enemy,
+    Iterable<EnemyInstance> board,
+  ) {
+    final summonerId = enemy.summonerId;
+    if (summonerId != null && board.any((e) => e.id == summonerId)) {
+      return (places: 0, enemies: 0);
+    }
+    return footprint(enemy.data);
+  }
+
+  /// Vrai si [incoming] entre sur [board] : places au plus [boardPlaces],
+  /// ennemis au plus [boardEnemies], empreintes comprises (A5, A18).
+  static bool fitsOnBoard(
+    Iterable<EnemyInstance> board,
+    EnemyInstance incoming,
+  ) {
+    final all = [...board, incoming];
+    var places = 0.0;
+    var count = 0;
+    for (final enemy in all) {
+      final charge = _charge(enemy, all);
+      places += charge.places;
+      count += charge.enemies;
     }
     return places <= boardPlaces && count <= boardEnemies;
   }
@@ -201,7 +232,10 @@ class EncounterSystem {
   /// Combien de têtes de [queue] entrent sur [board], dans l'ordre : la file
   /// avance tant que sa tête tient, et aucun ne passe devant (B19, A5). Lue
   /// par l'ouverture du combat et par la réserve.
-  static int boardEntrants(Iterable<EnemyData> board, List<EnemyData> queue) {
+  static int boardEntrants(
+    Iterable<EnemyInstance> board,
+    List<EnemyInstance> queue,
+  ) {
     final filled = [...board];
     var entered = 0;
     while (entered < queue.length && fitsOnBoard(filled, queue[entered])) {
@@ -212,6 +246,8 @@ class EncounterSystem {
   }
 
   /// Calculates the combat rating for a given enemy under specific parameters.
+  /// Un invocateur paie en plus `max` fois le prix de son invoqué, aux mêmes
+  /// multiplicateurs (A19).
   static double calculateCombatRating({
     required EnemyData data,
     required int enemyLevel,
@@ -244,8 +280,19 @@ class EncounterSystem {
         (hpScale / 4.0) +
         (damageScale * 2.0) * (1.0 + data.critChance / 100.0);
     // L'effet se paie une fois, à prix fixe, puis une demi-place paie la
-    // moitié de tout, effet compris (A3, B58).
-    return (rating + (data.carriesEffect ? effectPrice : 0.0)) * data.place;
+    // moitié de tout, effet compris (A3, B58) ; la meute pleine s'ajoute.
+    final link = data.summon;
+    return (rating + (data.carriesEffect ? effectPrice : 0.0)) * data.place +
+        (link == null
+            ? 0.0
+            : link.max *
+                calculateCombatRating(
+                  data: link.enemy,
+                  enemyLevel: enemyLevel,
+                  act: act,
+                  isBoss: isBoss,
+                  isElite: isElite,
+                ));
   }
 
   static List<EnemyData> generateEnemiesForLevel(
@@ -310,14 +357,16 @@ class EncounterSystem {
 
     final List<EnemyData> generatedEnemies = [];
     double remainingBudget = finalBudget;
-    // Le plafond de l'acte compte des places, non des ennemis (A2).
+    // Le plafond de l'acte compte des places, non des ennemis (A2), une
+    // empreinte pour un invocateur (A18).
     double placesLeft = maxEnemies.toDouble();
 
     // Choose enemies without exceeding remaining budget or the act-scaled cap
     while (remainingBudget > 0 && placesLeft > 0) {
       final candidates = enemyPool.where((enemy) {
         final rating = calculateCombatRatingForEnemy(enemy);
-        return enemy.place <= placesLeft && rating <= remainingBudget;
+        return footprint(enemy).places <= placesLeft &&
+            rating <= remainingBudget;
       }).toList();
 
       if (candidates.isEmpty) {
@@ -327,7 +376,7 @@ class EncounterSystem {
       final chosen = candidates[_rng.nextInt(candidates.length)];
       generatedEnemies.add(chosen);
       remainingBudget -= calculateCombatRatingForEnemy(chosen);
-      placesLeft -= chosen.place;
+      placesLeft -= footprint(chosen).places;
     }
 
     // Fallback if no enemies could fit into budget: choose the one with the lowest combat rating

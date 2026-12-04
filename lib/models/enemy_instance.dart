@@ -19,6 +19,14 @@ class EnemyInstance {
   /// la mort du voleur (B57).
   final int loot;
 
+  /// L'id de l'instance qui l'a invoqué ; nul pour un ennemi libre (spec P-05
+  /// vague 5, A17). Un invoqué, orphelin compris, ne rapporte rien.
+  final String? summonerId;
+
+  /// Ses invoqués vivants, lus par `summonerId` : un champ calculé, écrit par
+  /// `PackRules.refresh` à chaque écriture de la liste des ennemis (A23).
+  final int livingSummons;
+
   /// L'id de la charge qui lui ôte sa prochaine action : sa piste `skipAction`
   /// rompue et en attente ; `null` sans elle. Sans catalogue, la piste porte
   /// tout ce qu'il faut (spec P-53, A5).
@@ -71,6 +79,8 @@ class EnemyInstance {
     this.intentStep = 0,
     this.isBoss = false,
     this.loot = 0,
+    this.summonerId,
+    this.livingSummons = 0,
   }) : id = id ?? const Uuid().v4();
 
   EnemyInstance copyWith({
@@ -81,6 +91,8 @@ class EnemyInstance {
     int? intentStep,
     bool? isBoss,
     int? loot,
+    String? summonerId,
+    int? livingSummons,
     bool clearIntent = false,
   }) {
     return EnemyInstance(
@@ -91,13 +103,24 @@ class EnemyInstance {
       intentStep: intentStep ?? this.intentStep,
       isBoss: isBoss ?? this.isBoss,
       loot: loot ?? this.loot,
+      summonerId: summonerId ?? this.summonerId,
+      livingSummons: livingSummons ?? this.livingSummons,
     );
   }
 
+  /// Relit une instance ; l'invocation résolue d'un invocateur revient par
+  /// `withSummon`, depuis la clé `summon` de l'instance (spec §8).
   factory EnemyInstance.fromJson(Map<String, dynamic> json) {
+    final data = EnemyData.fromJson(json['data'] as Map<String, dynamic>);
+    final summon = json['summon'] as Map<String, dynamic>?;
     return EnemyInstance(
       id: json['id'] as String,
-      data: EnemyData.fromJson(json['data'] as Map<String, dynamic>),
+      data: summon == null
+          ? data
+          : data.withSummon(SummonLink(
+              EnemyData.fromJson(summon['data'] as Map<String, dynamic>),
+              summon['max'] as int,
+            )),
       stats: EntityStats.fromJson(json['stats'] as Map<String, dynamic>),
       currentIntent: json['currentIntent'] != null
           ? EnemyIntent.fromJson(json['currentIntent'] as Map<String, dynamic>)
@@ -105,30 +128,43 @@ class EnemyInstance {
       intentStep: json['intentStep'] as int? ?? 0,
       isBoss: json['isBoss'] as bool? ?? false,
       loot: json['loot'] as int? ?? 0,
+      summonerId: json['summonerId'] as String?,
+      livingSummons: json['livingSummons'] as int? ?? 0,
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'data': {
-      'id': data.id,
-      'name_en': data.nameEn,
-      'name_fr': data.nameFr,
-      'maxHp': data.maxHp,
-      'baseDamage': data.baseDamage,
-      'spritePath': data.spritePath,
-      'shadowPath': data.shadowPath,
-      'tier': data.tier,
-      'critChance': data.critChance,
-      'gold': data.gold,
-      'place': data.place,
-      'intents': data.intents.map((i) => i.toJson()).toList(),
-      'traits': data.traits.map((t) => t.toJson()).toList(),
-    },
-    'stats': stats.toJson(),
-    'currentIntent': currentIntent?.toJson(),
-    'intentStep': intentStep,
-    'isBoss': isBoss,
-    'loot': loot,
+  /// La donnée telle que `EnemyData.fromJson` la relit : sans son invocation
+  /// résolue, qu'un fichier n'écrit jamais.
+  static Map<String, dynamic> _dataJson(EnemyData data) => {
+    'id': data.id,
+    'name_en': data.nameEn,
+    'name_fr': data.nameFr,
+    'maxHp': data.maxHp,
+    'baseDamage': data.baseDamage,
+    'spritePath': data.spritePath,
+    'shadowPath': data.shadowPath,
+    'tier': data.tier,
+    'critChance': data.critChance,
+    'gold': data.gold,
+    'place': data.place,
+    'intents': data.intents.map((i) => i.toJson()).toList(),
+    'traits': data.traits.map((t) => t.toJson()).toList(),
   };
+
+  Map<String, dynamic> toJson() {
+    final link = data.summon;
+    return {
+      'id': id,
+      'data': _dataJson(data),
+      if (link != null)
+        'summon': {'data': _dataJson(link.enemy), 'max': link.max},
+      'stats': stats.toJson(),
+      'currentIntent': currentIntent?.toJson(),
+      'intentStep': intentStep,
+      'isBoss': isBoss,
+      'loot': loot,
+      'summonerId': summonerId,
+      'livingSummons': livingSummons,
+    };
+  }
 }

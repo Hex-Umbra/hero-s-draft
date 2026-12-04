@@ -1,11 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
+
+import 'summon_fixtures.dart';
 
 /// La table de recharge des signatures (spec P-43 E4, §4.2).
 void main() {
@@ -113,6 +116,36 @@ void main() {
 
     expect(json.keys.any((k) => k.contains('signature')), isFalse);
     expect(jsonEncode(json).contains('smite'), isFalse);
+  });
+
+  test('l aller-retour : summonerId, livingSummons, l invoque resolu, '
+      'l echelle, phaseActorIds', () {
+    final board = PackRules.refresh([
+      instance(summonerTest, id: 'S'),
+      instance(ratTest, id: 'r', summonerId: 'S'),
+    ]);
+    const scale = CombatScale(enemyLevel: 3, act: 6, isElite: true);
+    final state = CombatState(
+      enemies: board,
+      scale: scale,
+      phaseActorIds: const ['S'],
+    );
+
+    final back = CombatState.fromJson(
+      jsonDecode(jsonEncode(state.toJson())) as Map<String, dynamic>,
+    );
+
+    final summoner = back.enemies.first;
+    final rat = back.enemies.last;
+    expect(rat.summonerId, 'S');
+    expect(summoner.summonerId, isNull);
+    expect(summoner.livingSummons, 1);
+    expect(summoner.data.summon!.enemy.id, 'rat_test');
+    expect(summoner.data.summon!.max, 2);
+    expect(rat.data.summon, isNull);
+    expect(back.scale, scale);
+    expect(back.phaseActorIds, ['S']);
+    expect(CombatState.fromJson(CombatState().toJson()).phaseActorIds, isNull);
   });
 
   group('les cartes jouees ce tour (P-44 lot 1, A12)', () {

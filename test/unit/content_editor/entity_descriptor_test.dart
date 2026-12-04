@@ -521,8 +521,15 @@ void main() {
   test('les types, cibles et statuts d un effet d intention sont des '
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
-    expect(enumKeys['intents[].effects[].type'],
-        ['damage', 'armor', 'apply_status', 'lifesteal', 'steal_gold', 'break_armor']);
+    expect(enumKeys['intents[].effects[].type'], [
+      'damage',
+      'armor',
+      'apply_status',
+      'lifesteal',
+      'steal_gold',
+      'break_armor',
+      'summon',
+    ]);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self']);
     expect(enumKeys['intents[].effects[].statusId'],
         ['might', 'poison', 'weakness', 'vulnerable', 'freeze', 'burn', 'shock']);

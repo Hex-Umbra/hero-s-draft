@@ -477,6 +477,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentSummon(int value) {
+    return 'Summon: +$value';
+  }
+
+  @override
   String cardDescDamage(int amount) {
     return 'Deals $amount damage.';
   }
@@ -973,6 +978,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentSummonExplanation(
+    String enemy,
+    String summoned,
+    int current,
+    int max,
+    int value,
+  ) {
+    return 'On its turn, $enemy will summon a $summoned at its side (it has $current of $max).';
+  }
+
+  @override
   String intentLabelHits(String name, int value, int hits) {
     return '$name: $value×$hits';
   }
@@ -1463,6 +1479,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameBreakArmor => 'Armor Break';
 
   @override
+  String get intentNameSummon => 'Summon';
+
+  @override
   String sheetIntentAttack(int value) {
     return 'Will attack the hero for $value damage.';
   }
@@ -1485,6 +1504,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentBreakArmor(int value) {
     return 'Will break up to $value of the hero\'s Armor, without touching their HP.';
+  }
+
+  @override
+  String sheetIntentSummon(String summoned, int current, int max) {
+    return 'Will summon a $summoned at its side (it has $current of $max).';
   }
 
   @override

@@ -16,6 +16,7 @@ import 'package:roguelike_card_game/models/enemy_instance.dart';
 
 import 'unit/enemy_phase_helper.dart';
 import 'unit/intent_fixtures.dart';
+import 'unit/summon_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -867,27 +868,33 @@ void main() {
     });
 
     test('fitsOnBoard : cinq places et six ennemis', () {
-      List<EnemyData> many(EnemyData data, int n) => List.filled(n, data);
+      List<EnemyInstance> many(EnemyData data, int n) =>
+          List.filled(n, instance(data));
+      final slime = instance(slimeData);
+      final rat = instance(ratData);
 
-      expect(EncounterSystem.fitsOnBoard(const [], slimeData), isTrue);
-      expect(EncounterSystem.fitsOnBoard(many(slimeData, 4), slimeData), isTrue);
-      expect(EncounterSystem.fitsOnBoard(many(slimeData, 5), ratData), isFalse);
+      expect(EncounterSystem.fitsOnBoard(const [], slime), isTrue);
+      expect(EncounterSystem.fitsOnBoard(many(slimeData, 4), slime), isTrue);
+      expect(EncounterSystem.fitsOnBoard(many(slimeData, 5), rat), isFalse);
       expect(
-        EncounterSystem.fitsOnBoard([...many(slimeData, 4), ratData], ratData),
+        EncounterSystem.fitsOnBoard([...many(slimeData, 4), rat], rat),
         isTrue,
       );
       expect(
         EncounterSystem.fitsOnBoard(
           [...many(slimeData, 3), ...many(ratData, 3)],
-          ratData,
+          rat,
         ),
         isFalse,
       );
-      expect(EncounterSystem.fitsOnBoard(many(ratData, 6), ratData), isFalse);
+      expect(EncounterSystem.fitsOnBoard(many(ratData, 6), rat), isFalse);
     });
 
     test('boardEntrants : la file avance tant que sa tete tient, aucun ne passe devant', () {
-      List<EnemyData> many(EnemyData data, int n) => List.filled(n, data);
+      List<EnemyInstance> many(EnemyData data, int n) =>
+          List.filled(n, instance(data));
+      final slime = instance(slimeData);
+      final rat = instance(ratData);
 
       expect(EncounterSystem.boardEntrants(const [], many(slimeData, 6)), 5);
       expect(
@@ -906,18 +913,90 @@ void main() {
       );
       expect(
         EncounterSystem.boardEntrants(
-          [...many(slimeData, 4), ratData],
-          [slimeData, ratData],
+          [...many(slimeData, 4), rat],
+          [slime, rat],
         ),
         0,
       );
       expect(
         EncounterSystem.boardEntrants(
           many(slimeData, 3),
-          [ratData, ratData, slimeData, slimeData],
+          [rat, rat, slime, slime],
         ),
         3,
       );
+    });
+
+    test('empreinte : invocateur 2 places et 3 ennemis, invoque 0, orphelin '
+        'sa place', () {
+      final footprint = EncounterSystem.footprint(summonerTest);
+      expect(footprint.places, 2.0);
+      expect(footprint.enemies, 3);
+      expect(EncounterSystem.footprint(slimeTest), (places: 1.0, enemies: 1));
+
+      final s = instance(summonerTest, id: 'S');
+      final r1 = instance(ratTest, id: 'r1', summonerId: 'S');
+      final r2 = instance(ratTest, id: 'r2', summonerId: 'S');
+      List<EnemyInstance> slimes(int n) => [
+            for (var i = 0; i < n; i++) instance(slimeTest, id: 'm$i'),
+          ];
+      final incoming = instance(slimeTest, id: 'entrant');
+
+      expect(
+        EncounterSystem.fitsOnBoard([s, r1, r2, ...slimes(2)], incoming),
+        isTrue,
+      );
+      expect(
+        EncounterSystem.fitsOnBoard([r1, r2, ...slimes(4)], incoming),
+        isFalse,
+      );
+    });
+
+    test('fitsOnBoard : un invocateur dont les invoques reserves debordent ne '
+        'tient pas', () {
+      List<EnemyInstance> slimes(int n) => [
+            for (var i = 0; i < n; i++) instance(slimeTest, id: 'm$i'),
+          ];
+      final s = instance(summonerTest, id: 'S');
+
+      expect(EncounterSystem.fitsOnBoard(slimes(4), s), isFalse);
+      expect(EncounterSystem.fitsOnBoard(slimes(3), s), isTrue);
+    });
+
+    test('prix : 55,2 propre, 78,5 avec ses deux invoques ; 55,2 sans '
+        'invocation resolue', () {
+      double price(EnemyData data) => EncounterSystem.calculateCombatRating(
+            data: data,
+            enemyLevel: 1,
+            act: 1,
+            isBoss: false,
+            isElite: false,
+          );
+
+      expect(price(summonerTest), closeTo(78.5, 0.01));
+      expect(price(summonerSansLien), closeTo(55.2, 0.01));
+    });
+
+    test('composition : un invocateur decompte place + max x place de l '
+        'invoque', () {
+      final cap = EncounterSystem.getMaxEnemiesForNormalCombat(6);
+      var sawSummoner = false;
+      for (var i = 0; i < 200; i++) {
+        final drawn = EncounterSystem.generateEnemiesForLevel(
+          1,
+          [summonerTest, slimeTest],
+          nodeType: MapNodeType.combat,
+          act: 6,
+          playerMaxHp: 500,
+        );
+        final places = drawn.fold<double>(
+          0,
+          (sum, e) => sum + EncounterSystem.footprint(e).places,
+        );
+        expect(places, lessThanOrEqualTo(cap));
+        sawSummoner |= drawn.any((e) => e.id == summonerTest.id);
+      }
+      expect(sawSummoner, isTrue);
     });
   });
 }

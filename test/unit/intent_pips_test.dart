@@ -11,6 +11,7 @@ import 'package:roguelike_card_game/tutorial/widgets/tutorial_enemy_intents_widg
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 
 import 'intent_fixtures.dart';
+import 'summon_fixtures.dart';
 
 /// Les pastilles d'une intention, calculées sans écran (spec P-05, §4.2).
 void main() {
@@ -140,6 +141,17 @@ void main() {
     expect(pip.icon, Icons.remove_moderator);
     expect(pip.color, const Color(0xFFFF6E40));
     expect(pip.value, '8');
+  });
+
+  test('Invocation : group_add, 0xFFE040FB, +1 ; libelle Invocation : +1 et '
+      'Summon: +1', () {
+    final intent = summonIntent();
+    final pip = single(intent);
+    expect(pip.icon, Icons.group_add);
+    expect(pip.color, const Color(0xFFE040FB));
+    expect(pip.value, '+1');
+    expect(IntentTexts.label(fr, intent), 'Invocation : +1');
+    expect(IntentTexts.label(en, intent), 'Summon: +1');
   });
 
   test('Faiblesse et Vulnerable en complement : leurs pastilles', () {

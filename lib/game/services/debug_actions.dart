@@ -14,6 +14,7 @@ import '../../services/game_data_service.dart';
 import '../../services/save_service.dart' show RefReader;
 import '../systems/charge_rules.dart';
 import '../systems/encounter_system.dart';
+import '../systems/pack_rules.dart';
 import '../systems/signature_evolution_rules.dart';
 import 'effect_resolver.dart';
 import '../controllers/combat_controller.dart';
@@ -247,7 +248,11 @@ class DebugActions {
       isElite: false,
     );
     combat.updateState(
-      state.copyWith(enemies: [...state.enemies, combat.rollIntent(enemy)]),
+      state.copyWith(
+        enemies: PackRules.refresh(
+          [...state.enemies, combat.rollIntent(enemy)],
+        ),
+      ),
     );
   }
 

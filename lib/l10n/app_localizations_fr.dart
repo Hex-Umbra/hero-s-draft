@@ -479,6 +479,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentSummon(int value) {
+    return 'Invocation : +$value';
+  }
+
+  @override
   String cardDescDamage(int amount) {
     return 'Inflige $amount dégâts.';
   }
@@ -983,6 +988,23 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String intentBreakArmorExplanation(String enemy, int value) {
     return 'À son tour, $enemy brisera jusqu\'à $value d\'Armure du héros, sans toucher ses PV.';
+  }
+
+  @override
+  String intentSummonExplanation(
+    String enemy,
+    String summoned,
+    int current,
+    int max,
+    int value,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value $summoned',
+      one: 'un $summoned',
+    );
+    return 'À son tour, $enemy invoquera $_temp0 à ses côtés (il en a $current sur $max).';
   }
 
   @override
@@ -1506,6 +1528,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameBreakArmor => 'Brise-armure';
 
   @override
+  String get intentNameSummon => 'Invocation';
+
+  @override
   String sheetIntentAttack(int value) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1540,6 +1565,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetIntentBreakArmor(int value) {
     return 'Brisera jusqu\'à $value d\'Armure du héros, sans toucher ses PV.';
+  }
+
+  @override
+  String sheetIntentSummon(String summoned, int current, int max) {
+    return 'Invoquera un $summoned à ses côtés (il en a $current sur $max).';
   }
 
   @override

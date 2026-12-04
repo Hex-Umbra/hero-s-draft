@@ -878,6 +878,12 @@ abstract class AppLocalizations {
   /// **'Armor Break: {value}'**
   String intentBreakArmor(int value);
 
+  /// No description provided for @intentSummon.
+  ///
+  /// In en, this message translates to:
+  /// **'Summon: +{value}'**
+  String intentSummon(int value);
+
   /// No description provided for @cardDescDamage.
   ///
   /// In en, this message translates to:
@@ -1610,6 +1616,18 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will break up to {value} of the hero\'s Armor, without touching their HP.'**
   String intentBreakArmorExplanation(String enemy, int value);
 
+  /// Sentence of the tooltip on an enemy's summon intent, in the combat intents panel: the summoned enemy's name, then how many of its summons are alive out of the most it may have. The French text says the count of summons when it is more than one.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will summon a {summoned} at its side (it has {current} of {max}).'**
+  String intentSummonExplanation(
+    String enemy,
+    String summoned,
+    int current,
+    int max,
+    int value,
+  );
+
   /// Tooltip label of a multi-hit attack intent: the kind name, then damage per hit times the number of hits.
   ///
   /// In en, this message translates to:
@@ -2245,6 +2263,12 @@ abstract class AppLocalizations {
   /// **'Armor Break'**
   String get intentNameBreakArmor;
 
+  /// No description provided for @intentNameSummon.
+  ///
+  /// In en, this message translates to:
+  /// **'Summon'**
+  String get intentNameSummon;
+
   /// No description provided for @sheetIntentAttack.
   ///
   /// In en, this message translates to:
@@ -2274,6 +2298,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will break up to {value} of the hero\'s Armor, without touching their HP.'**
   String sheetIntentBreakArmor(int value);
+
+  /// No description provided for @sheetIntentSummon.
+  ///
+  /// In en, this message translates to:
+  /// **'Will summon a {summoned} at its side (it has {current} of {max}).'**
+  String sheetIntentSummon(String summoned, int current, int max);
 
   /// No description provided for @sheetIntentAttackAfflict.
   ///

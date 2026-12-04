@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/data/model_extensions.dart';
+import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
 
 /// Une pastille d'intention : son icône, sa couleur et sa valeur (spec P-05,
@@ -79,6 +80,7 @@ abstract final class IntentPips {
         IntentKind.buff => (Icons.trending_up, const Color(0xFFE040FB)),
         IntentKind.breakArmor =>
           (Icons.remove_moderator, const Color(0xFFFF6E40)),
+        IntentKind.summon => (Icons.group_add, const Color(0xFFE040FB)),
       };
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
@@ -127,18 +129,36 @@ abstract final class IntentTexts {
         : '+$value';
   }
 
+  /// L'invocation de [enemy], lue sur l'instance (spec P-05 vague 5, A23) :
+  /// le nom de l'invoqué, ses invoqués vivants et leur plus grand nombre ;
+  /// nulle s'il n'invoque pas.
+  static ({String name, int current, int max})? summonOf(
+    EnemyInstance enemy,
+    String locale,
+  ) {
+    final link = enemy.data.summon;
+    if (link == null) return null;
+    return (
+      name: link.enemy.getName(locale),
+      current: enemy.livingSummons,
+      max: link.max,
+    );
+  }
+
   /// La phrase de l'infobulle d'une intention, sous son libellé complet,
   /// choisie sur le genre de son premier effet (B10), ou, avec un complément,
   /// sur le genre de celui-ci. [skippedState] est le nom de l'état rompu d'un
   /// ennemi qui ne fera rien ce tour : sa phrase remplace l'explication de
   /// l'intention. [statusName] nomme le statut ou la charge d'un complément ;
-  /// `l10n.statusName` par défaut.
+  /// `l10n.statusName` par défaut. [summon], lu par [summonOf], est exigé
+  /// pour une invocation.
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
     required String enemyName,
     String? skippedState,
     String Function(String id)? statusName,
+    ({String name, int current, int max})? summon,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     if (skippedState != null) return l10n.intentSkipped(skippedState);
@@ -172,6 +192,13 @@ abstract final class IntentTexts {
       IntentKind.buff => l10n.intentBuffExplanation(enemyName, value),
       IntentKind.breakArmor =>
         l10n.intentBreakArmorExplanation(enemyName, value),
+      IntentKind.summon => l10n.intentSummonExplanation(
+          enemyName,
+          summon!.name,
+          summon.current,
+          summon.max,
+          value,
+        ),
     };
   }
 

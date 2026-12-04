@@ -86,6 +86,7 @@ class EnemySheetView {
             intent,
             l10n,
             (id) => statusOrChargeName(id, charges, l10n, locale),
+            IntentTexts.summonOf(enemy, locale),
           ),
       },
       traits: [
@@ -111,11 +112,13 @@ class EnemySheetView {
   }
 
   /// La phrase de la fiche, sur le genre du premier effet (B13), ou, avec un
-  /// complément, sur le genre de celui-ci.
+  /// complément, sur le genre de celui-ci ; une invocation dit son compte,
+  /// [summon], lu sur l'instance.
   static String _sentence(
     EnemyIntent intent,
     AppLocalizations l10n,
     String Function(String id) statusName,
+    ({String name, int current, int max})? summon,
   ) {
     final value = intent.lead.effect.value;
     if (intent.effects.length == 2) {
@@ -143,6 +146,8 @@ class EnemySheetView {
       IntentKind.defend => l10n.sheetIntentDefend(value),
       IntentKind.buff => l10n.sheetIntentBuff(value),
       IntentKind.breakArmor => l10n.sheetIntentBreakArmor(value),
+      IntentKind.summon =>
+        l10n.sheetIntentSummon(summon!.name, summon.current, summon.max),
     };
   }
 }
