@@ -72,17 +72,17 @@ Liste fixée. **Les neuf sont livrés en `0.6.4`** (vague 4, sur la branche `fea
 
 ## 4. Tier 3 — dès l'acte 11 — vague 6
 
-**Liste à confirmer** par le propriétaire. Concepts : le 27/07, sauf l'Orc (B48) et la Faucheuse (sprite existant).
+**Liste confirmée le 04/12 (B185)**, ses familles avec elle (B186). Concepts : le 27/07, sauf l'Orc (B48) et la Faucheuse (sprite existant). **Deux ennemis portent les phases** (#15) : l'Ogre, la rage, et la Gargouille, l'éveil.
 
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
 | **Orc Furieux** | Orc — la Puissance | Existant, redessiné (B52) ; sa forme est à fixer | 50 · 8 · 15 % | 100 · 25 | Attaque 8, puis Puissance +2, puis attaque 12 | #10 se renforcer | 🟡 non livré depuis le 30/11 : antérieur aux [index des tailles](../../art_src/docs/tailles/gabarits.md), comme tous les ennemis (décision du propriétaire) ; sa reprise se tranche avec sa vague. La version du 29/11, neuve dès la mise en scène (B114) à 290 pixels, reste en jeu jusque-là ([son brief](../../art_src/sprites/orc/tier_3/orc_brief.md)) |
 | **Squelette faucheuse** | Squelette — la Faiblesse | Neuve ; forme haute du Squelette ou ennemi à part : la lignée est à trancher | à fixer | à fixer | La Faiblesse, à la forme de tier 3 | #5 pose d'un statut | 🟡 produite (`art_src/sprites/squelette/tier_3/`) — sa validation n'est pas tracée |
-| **Nécromancien novice** | à nommer | Neuf | à fixer | à fixer | Invoque le Squelette (B27) | #11 invocation | ❌ |
-| **Chevalier déchu** | à nommer | Neuf | à fixer | à fixer | Attaque, puis Armure, puis frappe perce-armure | #10 se renforcer, #14 perce-armure | ❌ |
-| **Sorcière des marais** | à nommer | Neuve | à fixer | à fixer | Poison et Gel en alternance | #5 pose d'un statut ou d'une charge | ❌ |
-| **Ogre bourrin** | à nommer | Neuf | à fixer | à fixer | Attaque, attaque, frappe énorme ; la rage, une phase sous un seuil de PV | #15 phases | ❌ |
-| **Gargouille animée** | à nommer | Neuve | à fixer | à fixer | Armure, puis deux attaques | #10 se renforcer | ❌ |
+| **Nécromancien novice** | Nécromancien — relever les morts (B186) | Neuf | à fixer | à fixer | Invoque le Squelette (B27) | #11 invocation | ❌ |
+| **Chevalier déchu** | Chevalier — ignorer l'armure (B186) | Neuf | à fixer | à fixer | Attaque, puis Armure, puis une frappe qui ignore l'armure (B169) | #10 se renforcer, #14 perce-armure | ❌ |
+| **Sorcière des marais** | Sorcière — les maléfices alternés (B186) | Neuve | à fixer | à fixer | Poison et Gel en alternance | #5 pose d'un statut ou d'une charge | ❌ |
+| **Ogre bourrin** | Ogre — la rage (B186) | Neuf | à fixer | à fixer | Attaque, attaque, frappe énorme ; la rage, une phase sous un seuil de PV | #15 phases | ❌ |
+| **Gargouille animée** | Golem — l'Armure ; sa forme de tier 3 y ajoute l'éveil (B186) | Neuve | à fixer | à fixer | En pierre, Armure ; sous un seuil de PV, l'éveil : deux attaques (B185) | #10 se renforcer, #15 phases | ❌ |
 
 ---
 
@@ -94,7 +94,7 @@ Liste fixée. **Les neuf sont livrés en `0.6.4`** (vague 4, sur la branche `fea
 |:---|:---|:---|:---|:---|:---|:---|:---|
 | **Élémentaire de feu** | Slime, ou à part : à trancher | Neuf | à fixer | à fixer | Chaque coup pose du Feu | #5 pose d'une charge | ❌ |
 | **Élémentaire de givre** | Slime, ou à part : à trancher | Neuf | à fixer | à fixer | Chaque coup pose du Gel | #5 pose d'une charge | ❌ |
-| **Chevalier spectral** | à nommer | Neuf | à fixer | à fixer | Une attaque qui perce toujours l'armure | #14 perce-armure | ❌ |
+| **Chevalier spectral** | Chevalier — ignorer l'armure (B186) | Neuf | à fixer | à fixer | Une attaque qui perce toujours l'armure | #14 perce-armure | ❌ |
 | **Chaman orc** | Orc, ou à part : à trancher | Neuf | à fixer | à fixer | Soigne ou renforce les autres ennemis : le premier soutien | #13 viser un allié | ❌ |
 | **Aberration difforme** | à nommer | Neuve | à fixer | à fixer | Un coup qui pose à la fois le Vulnérable et la Faiblesse | #5 pose d'un statut | ❌ |
 

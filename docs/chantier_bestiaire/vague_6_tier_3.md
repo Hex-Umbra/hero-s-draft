@@ -7,21 +7,21 @@
 ## Ce qu'elle livre
 
 - **Le mécanisme du tier 3** ([catalogue](catalogue_mecanismes.md), #15) : **les phases** — sous un seuil de PV, l'ennemi change de liste d'intentions. **Le choix d'intention** (#16) — un tirage pondéré, ou une intention sous condition — existe depuis la vague 5 (B70) : un ennemi de cette vague peut le reprendre, si le propriétaire le lui donne (prérequis 3).
-- **Les ennemis de tier 3**, proposés le 22/11 — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §4 :
+- **Les ennemis de tier 3**, proposés le 22/11 et **confirmés le 04/12** (B185), leurs familles avec eux (B186) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §4 :
 
 | Ennemi | Mécanisme | Source |
 |:---|:---|:---|
 | Orc Furieux (existant) | la Puissance, signature de sa famille (B2, B48) — sa forme est à fixer | cadrage |
 | Squelette faucheuse | la Faiblesse, forme de tier 3 de la famille Squelette | sprite existant |
 | Nécromancien novice | invoque le Squelette (B27), avec l'invocation de la vague 5 | 27/07, cadrage |
-| Chevalier déchu | Armure, puis frappe perce-armure | 27/07 |
+| Chevalier déchu | Armure, puis une frappe qui ignore l'armure (B169), signature de sa famille (B186) | 27/07 |
 | Sorcière des marais | Poison et Gel en alternance | 27/07 |
 | Ogre bourrin | la rage : une phase sous un seuil de PV | 27/07 |
-| Gargouille animée | Armure, puis deux attaques | 27/07 |
+| Gargouille animée | les phases : en pierre, l'Armure ; sous un seuil de PV, l'éveil et deux attaques — forme de tier 3 de la famille Golem (B185, B186) | 27/07, phases le 04/12 |
 
 ## Prérequis — avant l'ouverture
 
-1. **La liste des ennemis**, confirmée ou réduite par le propriétaire.
+1. **La liste des ennemis**, confirmée ou réduite par le propriétaire — **fait le 04/12** : les sept, la Gargouille à phases (B185), et leurs familles (B186).
 2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 3 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. Existe : la Squelette faucheuse (`art_src/sprites/squelette/tier_3/`). À produire : les autres, et l'Orc, redessiné (B52).
 3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient :
    - **la lignée** : la Faucheuse est-elle une forme qui succède au Squelette (une évolution d'une forme à l'autre, que B2 laissait en attente, et la [DA évolutive](../possible_upgrades/07-11-2026_direction_artistique_evolutive_cartes_Opus5.md) §16.3 aussi), ou un ennemi à part de la même famille ;
@@ -45,7 +45,7 @@ Le format des intentions de la vague 3, l'invocation et le perce-armure de la va
 
 ## La spec doit fixer
 
-1. **Les phases** : le seuil en donnée, la liste d'intentions de chaque phase, le passage (une seule fois, et à quel moment du tour), ce qui arrive à l'intention déjà annoncée ; **le format se choisit en connaissant ses suites** : la rage du Dragon juvénile (tier 5) et un boss à plusieurs phases (P-09) devront s'y écrire — les boss n'ayant encore aucun concept, la spec écrit ce qu'elle en suppose.
+1. **Les phases** : le seuil en donnée, la liste d'intentions de chaque phase, le passage (une seule fois, et à quel moment du tour), ce qui arrive à l'intention déjà annoncée ; **le format se choisit en connaissant ses suites** : l'Ogre et la Gargouille en usent dès cette vague (B185), la rage du Dragon juvénile (tier 5) et un boss à plusieurs phases (P-09) devront s'y écrire — les boss n'ayant encore aucun concept, la spec écrit ce qu'elle en suppose.
 2. **Le choix d'intention**, seulement si le propriétaire le donne à un ennemi de cette vague (prérequis 3) : son écriture pour cet ennemi, sur le mécanisme de la vague 5, et sa rencontre avec les phases — une liste d'intentions par phase peut-elle être tirée plutôt que cyclée.
 3. **Les ennemis** : leurs fichiers, leurs sprites, leurs valeurs, leurs textes en français et en anglais ; l'Orc ; la Faucheuse et le Squelette selon la réponse sur la lignée.
 4. **Ce que le joueur lit** : la phase, le changement, l'intention choisie.
@@ -77,4 +77,4 @@ Un ADR pour les phases ; les fiches `_rules` du bestiaire et du combat que le di
 
 ## Ce que le joueur voit
 
-À partir de l'acte 11, des ennemis qui changent quand ils faiblissent — un ogre qui enrage —, un nécromancien qui relève des squelettes, une faucheuse, un chevalier qui perce l'armure.
+À partir de l'acte 11, des ennemis qui changent quand ils faiblissent — un ogre qui enrage, une gargouille qui s'éveille —, un nécromancien qui relève des squelettes, une faucheuse, un chevalier qui perce l'armure.
