@@ -154,3 +154,19 @@ List<int> depthRanks(List<double> feetY) {
   }
   return ranks;
 }
+
+/// L'ordre des cartes d'ennemis sur l'arc (spec P-05 vague 5, §5.4,
+/// invariant 6) : une carte mourante garde son rang le temps de sa mort ; les
+/// autres rangs se remplissent dans l'ordre de l'état. [cardIds] contient
+/// chaque id de [stateIds], plus les mourantes.
+List<String> arcOrder(
+  List<String> cardIds,
+  List<String> stateIds,
+  Set<String> pendingDeathIds,
+) {
+  final living = stateIds.iterator;
+  return [
+    for (final id in cardIds)
+      if (pendingDeathIds.contains(id)) id else (living..moveNext()).current,
+  ];
+}

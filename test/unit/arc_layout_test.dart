@@ -195,4 +195,27 @@ void main() {
     expect(deeper.k, closeTo(0.4132, 1e-3));
     expectUnderGuard(second, deeper);
   });
+
+  group('L ordre de l arc (P-05 vague 5)', () {
+    test('arcOrder : un invoque insere au milieu de l etat l est aussi dans l arc',
+        () {
+      expect(
+        arcOrder(['a', 's', 'b', 'r'], ['a', 's', 'r', 'b'], {}),
+        ['a', 's', 'r', 'b'],
+      );
+    });
+
+    test('arcOrder : une carte mourante garde son rang, les vivantes suivent l etat',
+        () {
+      expect(
+        arcOrder(['a', 'x', 's', 'r'], ['a', 'r', 's'], {'x'}),
+        ['a', 'x', 'r', 's'],
+      );
+    });
+
+    test('arcOrder : un etat inchange rend la liste telle quelle', () {
+      final cards = ['a', 'b', 'c'];
+      expect(arcOrder(cards, ['a', 'b', 'c'], {}), cards);
+    });
+  });
 }
