@@ -77,6 +77,8 @@ abstract final class IntentPips {
         IntentKind.devastatingAttack => (Icons.gavel, const Color(0xFFC0392B)),
         IntentKind.defend => (Icons.shield, const Color(0xFF448AFF)),
         IntentKind.buff => (Icons.trending_up, const Color(0xFFE040FB)),
+        IntentKind.breakArmor =>
+          (Icons.remove_moderator, const Color(0xFFFF6E40)),
       };
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
@@ -91,6 +93,8 @@ abstract final class IntentPips {
       'freeze' => (Icons.ac_unit_rounded, Colors.lightBlueAccent),
       'burn' => (Icons.local_fire_department_rounded, Colors.orangeAccent),
       'shock' => (Icons.flash_on_rounded, Colors.amberAccent),
+      'weakness' => (Icons.trending_down_rounded, Colors.purpleAccent),
+      'vulnerable' => (Icons.gps_fixed_rounded, Colors.deepOrangeAccent),
       'lifesteal' => (Icons.favorite_rounded, const Color(0xFF69F0AE)),
       'steal_gold' => (Icons.paid_rounded, const Color(0xFFFFD54F)),
       _ => throw ArgumentError.value(
@@ -107,7 +111,8 @@ abstract final class IntentPips {
 abstract final class IntentTexts {
   /// La valeur affichée dans la pastille d'un effet : la valeur nue d'un
   /// complément (un pourcentage pour le vol de vie), les dégâts nus d'un
-  /// `damage`, un gain signé pour tout autre effet.
+  /// `damage`, l'Armure nue d'un `break_armor`, un gain signé pour tout autre
+  /// effet.
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
     if (effect.line?.role == CastableRole.follow) {
@@ -115,7 +120,9 @@ abstract final class IntentTexts {
           ? l10n.intentPercent(value)
           : '$value';
     }
-    return effect.effect.type == 'damage' ? '$value' : '+$value';
+    return const ['damage', 'break_armor'].contains(effect.effect.type)
+        ? '$value'
+        : '+$value';
   }
 
   /// La phrase de l'infobulle d'une intention, sous son libellé complet,
@@ -158,6 +165,8 @@ abstract final class IntentTexts {
         l10n.intentAttackExplanation(enemyName, value),
       IntentKind.defend => l10n.intentDefendExplanation(enemyName, value),
       IntentKind.buff => l10n.intentBuffExplanation(enemyName, value),
+      IntentKind.breakArmor =>
+        l10n.intentBreakArmorExplanation(enemyName, value),
     };
   }
 

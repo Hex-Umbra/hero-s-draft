@@ -872,6 +872,12 @@ abstract class AppLocalizations {
   /// **'Buff Might: +{value}'**
   String intentBuff(int value);
 
+  /// No description provided for @intentBreakArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Armor Break: {value}'**
+  String intentBreakArmor(int value);
+
   /// No description provided for @cardDescDamage.
   ///
   /// In en, this message translates to:
@@ -1598,6 +1604,12 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will gain {value} Might.'**
   String intentBuffExplanation(String enemy, int value);
 
+  /// Sentence of the tooltip on an enemy's armor break intent, in the combat intents panel.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will break up to {value} of the hero\'s Armor, without touching their HP.'**
+  String intentBreakArmorExplanation(String enemy, int value);
+
   /// Sentence of the tooltip on an enemy whose intent is not chosen yet, in the combat intents panel.
   ///
   /// In en, this message translates to:
@@ -2215,6 +2227,12 @@ abstract class AppLocalizations {
   /// **'Buff Might'**
   String get intentNameBuff;
 
+  /// No description provided for @intentNameBreakArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Armor Break'**
+  String get intentNameBreakArmor;
+
   /// No description provided for @sheetIntentAttack.
   ///
   /// In en, this message translates to:
@@ -2232,6 +2250,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will gain {value} Might.'**
   String sheetIntentBuff(int value);
+
+  /// No description provided for @sheetIntentBreakArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Will break up to {value} of the hero\'s Armor, without touching their HP.'**
+  String sheetIntentBreakArmor(int value);
 
   /// No description provided for @sheetIntentAttackAfflict.
   ///

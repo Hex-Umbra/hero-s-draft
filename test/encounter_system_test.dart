@@ -726,6 +726,49 @@ void main() {
           intents: intents,
         );
 
+    test('le Voleur et la Harpie de test coutent 54,2', () {
+      EnemyData tier2(String id, List<EnemyIntent> intents) => EnemyData(
+            id: id,
+            maxHp: 20,
+            baseDamage: 6,
+            spritePath: '',
+            critChance: 10,
+            tier: 2,
+            intents: intents,
+          );
+      final voleur = tier2('voleur', [
+        EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'break_armor', value: 8),
+            EnemyEffectTarget.hero,
+          ),
+        ]),
+        attackIntent(6),
+      ]);
+      final harpie = tier2('harpie', [
+        EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'damage', value: 6),
+            EnemyEffectTarget.hero,
+          ),
+          EnemyEffect(
+            CardEffect(
+              type: 'apply_status',
+              value: 1,
+              statusId: 'vulnerable',
+              duration: 2,
+            ),
+            EnemyEffectTarget.hero,
+          ),
+        ]),
+        attackIntent(7),
+      ]);
+      expect(voleur.carriesEffect, isTrue);
+      expect(harpie.carriesEffect, isTrue);
+      expect(price(voleur), closeTo(54.2, 0.01));
+      expect(price(harpie), closeTo(54.2, 0.01));
+    });
+
     test('un ennemi qui porte un effet paie 6, une fois', () {
       expect(
         price(withIntents([attackIntent(5), stealIntent()])),

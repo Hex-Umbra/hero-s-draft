@@ -139,6 +139,7 @@ class EnemySheetView {
         l10n.sheetIntentAttack(value),
       IntentKind.defend => l10n.sheetIntentDefend(value),
       IntentKind.buff => l10n.sheetIntentBuff(value),
+      IntentKind.breakArmor => l10n.sheetIntentBreakArmor(value),
     };
   }
 }

@@ -130,6 +130,29 @@ void main() {
     }
   });
 
+  test('Brise-armure : remove_moderator, 0xFFFF6E40, 8 sans signe', () {
+    final pip = single(EnemyIntent([
+      EnemyEffect(
+        const CardEffect(type: 'break_armor', value: 8),
+        EnemyEffectTarget.hero,
+      ),
+    ]));
+    expect(pip.icon, Icons.remove_moderator);
+    expect(pip.color, const Color(0xFFFF6E40));
+    expect(pip.value, '8');
+  });
+
+  test('Faiblesse et Vulnerable en complement : leurs pastilles', () {
+    final pips = {
+      for (final id in ['weakness', 'vulnerable'])
+        id: IntentPips.followVisuals(status(id, 1)),
+    };
+    expect(pips['weakness'], (Icons.trending_down_rounded, Colors.purpleAccent));
+    expect(
+        pips['vulnerable'], (Icons.gps_fixed_rounded, Colors.deepOrangeAccent));
+    expect(IntentTexts.compactValue(status('weakness', 1), fr), '1');
+  });
+
   test('le vol de vie et le larcin : favorite_rounded vert, paid_rounded or',
       () {
     expect(

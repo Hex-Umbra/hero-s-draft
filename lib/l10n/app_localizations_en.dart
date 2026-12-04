@@ -472,6 +472,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentBreakArmor(int value) {
+    return 'Armor Break: $value';
+  }
+
+  @override
   String cardDescDamage(int amount) {
     return 'Deals $amount damage.';
   }
@@ -963,6 +968,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentBreakArmorExplanation(String enemy, int value) {
+    return 'On its turn, $enemy will break up to $value of the hero\'s Armor, without touching their HP.';
+  }
+
+  @override
   String intentWaitingExplanation(String enemy) {
     return 'The intent of $enemy is not known yet.';
   }
@@ -1440,6 +1450,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameBuff => 'Buff Might';
 
   @override
+  String get intentNameBreakArmor => 'Armor Break';
+
+  @override
   String sheetIntentAttack(int value) {
     return 'Will attack the hero for $value damage.';
   }
@@ -1452,6 +1465,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentBuff(int value) {
     return 'Will gain $value Might.';
+  }
+
+  @override
+  String sheetIntentBreakArmor(int value) {
+    return 'Will break up to $value of the hero\'s Armor, without touching their HP.';
   }
 
   @override

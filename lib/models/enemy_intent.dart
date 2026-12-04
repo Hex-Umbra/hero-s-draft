@@ -146,7 +146,7 @@ class EnemyEffect {
     CastableEffect(
       'apply_status',
       EnemyEffectTarget.hero,
-      statusIds: {'poison'},
+      statusIds: {'poison', 'weakness', 'vulnerable'},
       role: CastableRole.follow,
       priced: true,
       needsDuration: true,
@@ -169,6 +169,12 @@ class EnemyEffect {
       'steal_gold',
       EnemyEffectTarget.hero,
       role: CastableRole.follow,
+      priced: true,
+    ),
+    CastableEffect(
+      'break_armor',
+      EnemyEffectTarget.hero,
+      role: CastableRole.lead,
       priced: true,
     ),
   ];
@@ -259,6 +265,11 @@ class EnemyEffect {
         "`steal_gold` : `value` est un nombre d'or, au moins 1 — reçu $value",
       );
     }
+    if (line.type == 'break_armor' && value < 1) {
+      throw FormatException(
+        "`break_armor` : `value` est l'Armure retirée, au moins 1 — reçu $value",
+      );
+    }
   }
 
   Map<String, dynamic> toJson() => {
@@ -277,7 +288,8 @@ enum IntentKind {
   heavyAttack,
   devastatingAttack,
   defend,
-  buff;
+  buff,
+  breakArmor;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
   /// ici et nulle part ailleurs.
@@ -302,6 +314,8 @@ enum IntentKind {
         return ofDamage(effect.effect.value);
       case 'armor':
         return defend;
+      case 'break_armor':
+        return breakArmor;
       case 'apply_status' when effect.effect.statusId == 'might':
         return buff;
     }

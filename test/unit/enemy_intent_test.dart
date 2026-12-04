@@ -113,9 +113,10 @@ void main() {
           "`draw` vers `hero` n'est pas un effet d'ennemi — admis : "
           '`damage` → `hero`, `armor` → `self`, '
           '`apply_status` (`might`) → `self`, '
-          '`apply_status` (`poison`) → `hero`, '
+          '`apply_status` (`poison`, `weakness`, `vulnerable`) → `hero`, '
           '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
-          '`lifesteal` → `self`, `steal_gold` → `hero`',
+          '`lifesteal` → `self`, `steal_gold` → `hero`, '
+          '`break_armor` → `hero`',
         ),
       );
       expect(
@@ -350,9 +351,10 @@ void main() {
         refusal("`orc`, intention 1 : `draw` vers `hero` n'est pas un effet "
             "d'ennemi — admis : `damage` → `hero`, `armor` → `self`, "
             '`apply_status` (`might`) → `self`, '
-            '`apply_status` (`poison`) → `hero`, '
+            '`apply_status` (`poison`, `weakness`, `vulnerable`) → `hero`, '
             '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
-            '`lifesteal` → `self`, `steal_gold` → `hero`'),
+            '`lifesteal` → `self`, `steal_gold` → `hero`, '
+            '`break_armor` → `hero`'),
       );
     });
 
@@ -626,7 +628,7 @@ void main() {
 
     test('les lignes neuves et leur role', () {
       const table = EnemyEffect.castable;
-      expect(table.length, 7);
+      expect(table.length, 8);
       expect([for (final l in table) l.role], [
         CastableRole.lead,
         CastableRole.lead,
@@ -635,11 +637,12 @@ void main() {
         CastableRole.follow,
         CastableRole.follow,
         CastableRole.follow,
+        CastableRole.lead,
       ]);
       expect([for (final l in table) l.priced],
-          [false, false, false, true, true, true, true]);
+          [false, false, false, true, true, true, true, true]);
       expect([for (final l in table) l.needsDuration],
-          [null, null, null, true, false, null, null]);
+          [null, null, null, true, false, null, null, null]);
     });
 
     test('un statut vers le heros exige sa duree, une charge la refuse', () {
@@ -652,12 +655,49 @@ void main() {
       expect(EnemyEffect.fromJson(status('freeze', 2)).line, isNotNull);
     });
 
-    test('Faiblesse et Vulnerable vers le heros sont refuses', () {
+    test('Faiblesse et Vulnerable vers le heros sont admis, duree exigee', () {
       for (final id in ['weakness', 'vulnerable']) {
-        expect(() => EnemyEffect.fromJson(status(id, 1, duration: 2)),
-            refusal('`$id`'),
+        expect(EnemyEffect.fromJson(status(id, 1, duration: 2)).line,
+            isNotNull,
+            reason: id);
+        expect(() => EnemyEffect.fromJson(status(id, 1)),
+            refusal('exige `duration`'),
             reason: id);
       }
+    });
+
+    test('break_armor : admis vers le heros, tete payante', () {
+      final json = {'type': 'break_armor', 'value': 8, 'target': 'hero'};
+      final line = EnemyEffect.fromJson(json).line!;
+      expect(line.role, CastableRole.lead);
+      expect(line.priced, isTrue);
+      final data = EnemyData.fromJson({
+        'id': 'voleur',
+        'maxHp': 20,
+        'baseDamage': 6,
+        'spritePath': 'voleur.png',
+        'shadowPath': 'voleur_shadow.png',
+        'intents': [
+          {
+            'effects': [json],
+          },
+        ],
+      });
+      expect(data.carriesEffect, isTrue);
+    });
+
+    test('break_armor : refuse vers soi, et sous 1', () {
+      expect(
+        () => EnemyEffect.fromJson(
+            {'type': 'break_armor', 'value': 8, 'target': 'self'}),
+        refusal("n'est pas un effet d'ennemi"),
+      );
+      expect(
+        () => EnemyEffect.fromJson(
+            {'type': 'break_armor', 'value': 0, 'target': 'hero'}),
+        refusal("`break_armor` : `value` est l'Armure retirée, au moins 1 — "
+            'reçu 0'),
+      );
     });
 
     test('lifesteal de 1 a 100, steal_gold des 1', () {
@@ -775,6 +815,18 @@ void main() {
             reason: line.label,
           );
         }
+      }
+      for (final l10n in locales) {
+        expect(
+          IntentTexts.compactValue(
+            EnemyEffect(
+              const CardEffect(type: 'break_armor', value: 8),
+              EnemyEffectTarget.hero,
+            ),
+            l10n,
+          ),
+          '8',
+        );
       }
     });
 

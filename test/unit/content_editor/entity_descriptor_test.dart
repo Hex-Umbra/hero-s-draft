@@ -522,10 +522,10 @@ void main() {
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
     expect(enumKeys['intents[].effects[].type'],
-        ['damage', 'armor', 'apply_status', 'lifesteal', 'steal_gold']);
+        ['damage', 'armor', 'apply_status', 'lifesteal', 'steal_gold', 'break_armor']);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self']);
     expect(enumKeys['intents[].effects[].statusId'],
-        ['might', 'poison', 'freeze', 'burn', 'shock']);
+        ['might', 'poison', 'weakness', 'vulnerable', 'freeze', 'burn', 'shock']);
     expect(enumKeys.containsKey('intents[].type'), isFalse);
   });
 
@@ -536,7 +536,7 @@ void main() {
     expect(enumKeys['traits[].effects[].type'], ['apply_status']);
     expect(enumKeys['traits[].effects[].target'], ['hero']);
     expect(enumKeys['traits[].effects[].statusId'],
-        ['poison', 'freeze', 'burn', 'shock']);
+        ['poison', 'weakness', 'vulnerable', 'freeze', 'burn', 'shock']);
   });
 
   // `forge_slot_row.dart` lit `color` et `icon` par leur nom (`amberAccent`,

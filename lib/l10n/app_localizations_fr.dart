@@ -474,6 +474,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentBreakArmor(int value) {
+    return 'Brise-armure : $value';
+  }
+
+  @override
   String cardDescDamage(int amount) {
     return 'Inflige $amount dégâts.';
   }
@@ -973,6 +978,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String intentBuffExplanation(String enemy, int value) {
     return 'À son tour, $enemy gagnera $value de Puissance.';
+  }
+
+  @override
+  String intentBreakArmorExplanation(String enemy, int value) {
+    return 'À son tour, $enemy brisera jusqu\'à $value d\'Armure du héros, sans toucher ses PV.';
   }
 
   @override
@@ -1477,6 +1487,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameBuff => 'Buff Puissance';
 
   @override
+  String get intentNameBreakArmor => 'Brise-armure';
+
+  @override
   String sheetIntentAttack(int value) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1495,6 +1508,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetIntentBuff(int value) {
     return 'Gagnera $value de Puissance.';
+  }
+
+  @override
+  String sheetIntentBreakArmor(int value) {
+    return 'Brisera jusqu\'à $value d\'Armure du héros, sans toucher ses PV.';
   }
 
   @override

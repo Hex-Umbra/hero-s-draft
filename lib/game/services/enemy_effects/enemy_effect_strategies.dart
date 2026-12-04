@@ -138,10 +138,28 @@ class StealGoldStrategy extends EnemyEffectStrategy {
   }
 }
 
+/// `break_armor` vers le héros : l'Armure retirée, plafonnée à celle qu'il a ;
+/// ni critique, ni pipeline de dégâts, aucun PV perdu (B169).
+class BreakArmorStrategy extends EnemyEffectStrategy {
+  const BreakArmorStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.target == EnemyEffectTarget.hero);
+    final removed = math.min(
+      effect.effect.value,
+      cast.run.currentState.heroStats.armure,
+    );
+    if (removed <= 0) return;
+    cast.run.updateHeroStats((s) => s.copyWith(armure: s.armure - removed));
+  }
+}
+
 const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'damage': StrikeHeroStrategy(),
   'armor': GainArmorStrategy(),
   'apply_status': ApplyStatusStrategy(),
   'lifesteal': DrainStrategy(),
   'steal_gold': StealGoldStrategy(),
+  'break_armor': BreakArmorStrategy(),
 };

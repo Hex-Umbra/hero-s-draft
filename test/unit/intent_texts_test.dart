@@ -4,9 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/entity_stats.dart';
+import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 
 import 'intent_fixtures.dart';
+import 'shipped_data.dart';
 
 /// Les textes d'une intention : la valeur de sa pastille compacte, la phrase de
 /// son infobulle.
@@ -169,6 +174,61 @@ void main() {
         'À son tour, Gobelin attaquera le héros pour 3 dégâts.',
       );
     });
+  });
+
+  test('Brise-armure et Faiblesse posee : libelles et phrases, FR et EN', () {
+    const voleur = EnemyData(
+      id: 'voleur',
+      nameFr: 'Voleur',
+      nameEn: 'Voleur',
+      maxHp: 20,
+      baseDamage: 6,
+      spritePath: '',
+    );
+    final breaker = EnemyIntent([
+      EnemyEffect(
+        const CardEffect(type: 'break_armor', value: 8),
+        EnemyEffectTarget.hero,
+      ),
+    ]);
+    EnemySheetView sheet(AppLocalizations l10n) => EnemySheetView.of(
+          EnemyInstance(
+            data: voleur,
+            stats: EntityStats(maxPv: 20, currentPv: 20, armure: 0, might: 0),
+            currentIntent: breaker,
+          ),
+          charges: shippedChargeCatalog(),
+          l10n: l10n,
+          locale: l10n.localeName,
+        );
+
+    expect(IntentTexts.label(fr, breaker), 'Brise-armure : 8');
+    expect(IntentTexts.label(en, breaker), 'Armor Break: 8');
+    expect(
+      IntentTexts.explanation(fr, intent: breaker, enemyName: 'Voleur'),
+      "À son tour, Voleur brisera jusqu'à 8 d'Armure du héros, sans toucher "
+      'ses PV.',
+    );
+    expect(
+      IntentTexts.explanation(en, intent: breaker, enemyName: 'Voleur'),
+      "On its turn, Voleur will break up to 8 of the hero's Armor, without "
+      'touching their HP.',
+    );
+    expect(sheet(fr).intentName, 'Brise-armure');
+    expect(sheet(fr).intentSentence,
+        "Brisera jusqu'à 8 d'Armure du héros, sans toucher ses PV.");
+    expect(sheet(en).intentSentence,
+        "Will break up to 8 of the hero's Armor, without touching their HP.");
+    expect(
+      IntentTexts.explanation(
+        fr,
+        intent: strikeThen(8, 'apply_status', 1,
+            statusId: 'weakness', duration: 1),
+        enemyName: 'Squelette',
+      ),
+      'À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera '
+      '1 Faiblesse.',
+    );
   });
 
   group('explanation', () {

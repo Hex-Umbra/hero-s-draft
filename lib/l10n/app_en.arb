@@ -286,6 +286,12 @@
       "value": { "type": "int" }
     }
   },
+  "intentBreakArmor": "Armor Break: {value}",
+  "@intentBreakArmor": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
   "cardDescDamage": "Deals {amount} damage.",
   "@cardDescDamage": {
     "placeholders": {
@@ -645,6 +651,14 @@
   "intentBuffExplanation": "On its turn, {enemy} will gain {value} Might.",
   "@intentBuffExplanation": {
     "description": "Sentence of the tooltip on an enemy's buff intent, in the combat intents panel.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentBreakArmorExplanation": "On its turn, {enemy} will break up to {value} of the hero's Armor, without touching their HP.",
+  "@intentBreakArmorExplanation": {
+    "description": "Sentence of the tooltip on an enemy's armor break intent, in the combat intents panel.",
     "placeholders": {
       "enemy": { "type": "String" },
       "value": { "type": "int" }
@@ -1160,6 +1174,7 @@
   "intentNameQuickAttack": "Quick Attack",
   "intentNameDefend": "Defend",
   "intentNameBuff": "Buff Might",
+  "intentNameBreakArmor": "Armor Break",
   "sheetIntentAttack": "Will attack the hero for {value} damage.",
   "@sheetIntentAttack": {
     "placeholders": {
@@ -1174,6 +1189,12 @@
   },
   "sheetIntentBuff": "Will gain {value} Might.",
   "@sheetIntentBuff": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "sheetIntentBreakArmor": "Will break up to {value} of the hero's Armor, without touching their HP.",
+  "@sheetIntentBreakArmor": {
     "placeholders": {
       "value": { "type": "int" }
     }
