@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
@@ -299,6 +300,53 @@ void main() {
   });
 
   const screen = Size(1280, 800);
+
+  test('les vrais fichiers : la regle du Loup et celle de l alpha, la phrase de '
+      'l invocation et le Brise-armure, FR et EN (spec 6.2, 6.4)', () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    EnemyData real(String id) => registry.enemies.firstWhere((e) => e.id == id);
+
+    final wolf = instance(real('loup_ombres'));
+    expect(
+      sheet(wolf, fr).intentRule,
+      'Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Croc 9 '
+      '(1 sur 3).',
+    );
+    expect(
+      sheet(wolf, en).intentRule,
+      'Picks at random: Bites 3×2 (2 in 3) or Fang 9 (1 in 3).',
+    );
+
+    final alpha = instance(real('rat_alpha'));
+    expect(
+      sheet(alpha, fr).intentRule,
+      "Invoque tant qu'il a moins de deux rats ; sinon, Morsure 6.",
+    );
+    expect(
+      sheet(alpha, en).intentRule,
+      'Summons while it has fewer than two rats; otherwise, Bite 6.',
+    );
+    final phrases = {
+      fr: "À son tour, Rat alpha invoquera un Rat à ses côtés (il en a 0 sur 2).",
+      en: 'On its turn, Alpha Rat will summon a Rat at its side (it has 0 of 2).',
+    };
+    for (final entry in phrases.entries) {
+      final l10n = entry.key;
+      expect(
+        IntentTexts.explanation(
+          l10n,
+          intent: alpha.data.intents.first,
+          enemyName: alpha.data.getName(l10n.localeName),
+          summon: IntentTexts.summonOf(alpha, l10n.localeName),
+        ),
+        entry.value,
+      );
+    }
+
+    final thief = real('voleur_cryptes');
+    expect(IntentTexts.label(fr, thief.intents.first), 'Brise-armure : 8');
+    expect(IntentTexts.label(en, thief.intents.first), 'Armor Break: 8');
+  });
 
   test('le cadre se pose a droite s il tient', () {
     final topLeft = SheetPlacement.topLeftFor(

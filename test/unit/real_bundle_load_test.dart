@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 /// Le SEUL test qui prouve que l application voit reellement les fichiers.
@@ -23,7 +24,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 150 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 156 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -62,7 +63,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      11,
+      17,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -92,14 +93,20 @@ void main() {
       'araignee_venimeuse',
       'corbeau_charognard',
       'gobelin',
+      'golem_argile',
+      'harpie',
       'kobold_eclaireur',
+      'loup_ombres',
       'orc',
       'rat',
+      'rat_alpha',
       'slime',
       'slime_braise',
       'slime_givre',
       'slime_orage',
       'squelette',
+      'voleur_cryptes',
+      'zombie_enrage',
     ]) {
       expect(assets, contains('assets/data/enemies/$id/sprite.png'));
       expect(assets, contains('assets/data/enemies/$id/sprite_shadow.png'));
@@ -108,6 +115,51 @@ void main() {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
     expect(assets, contains('assets/data/locations/forest/combat.png'));
+  });
+
+  test('les invocations du vrai registre : l alpha invoque le Rat livre, deux '
+      'au plus ; un id inconnu et un invoque qui invoque leves ensemble',
+      () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    final alpha = registry.enemies.firstWhere((e) => e.id == 'rat_alpha');
+    expect(alpha.summon!.enemy.id, 'rat');
+    expect(alpha.summon!.max, 2);
+
+    EnemyData summoner(String id, String enemyId, int max) =>
+        EnemyData.fromJson({
+          'id': id,
+          'name_fr': id,
+          'name_en': id,
+          'maxHp': 8,
+          'baseDamage': 3,
+          'spritePath': '$id.png',
+          'shadowPath': '${id}_shadow.png',
+          'intents': [
+            {
+              'effects': [
+                {
+                  'type': 'summon',
+                  'value': 1,
+                  'enemyId': enemyId,
+                  'max': max,
+                  'target': 'self',
+                },
+              ],
+            },
+          ],
+        });
+    final result = resolveSummons([
+      for (final e in registry.enemies)
+        if (e.id == 'rat') summoner('rat', 'slime', 1) else e,
+      summoner('perdu', 'inconnu', 1),
+    ]);
+
+    expect(result.faults, hasLength(2));
+    expect(result.faults, contains(contains('`inconnu`')));
+    expect(
+      result.faults,
+      contains('`rat`, invoqué par `rat_alpha`, invoque à son tour'),
+    );
   });
 
   test('le registre se charge entierement depuis le vrai bundle', () async {
@@ -126,7 +178,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(11));
+    expect(registry.enemies, hasLength(17));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.

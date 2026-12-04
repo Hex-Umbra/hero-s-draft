@@ -612,6 +612,152 @@ void main() {
       }
     });
 
+    test(
+        'les six ennemis neufs du tier 2 : leurs valeurs, leurs intentions et leurs traits (spec 4.1, 4.6)',
+        () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      Map<String, dynamic> hit(int value, {int? hits}) => {
+            'type': 'damage',
+            'value': value,
+            'hits': ?hits,
+            'target': 'hero',
+          };
+      Map<String, dynamic> status(String id, int value, int duration) => {
+            'type': 'apply_status',
+            'statusId': id,
+            'value': value,
+            'duration': duration,
+            'target': 'hero',
+          };
+
+      // id : (nameFr, nameEn, maxHp, baseDamage, critChance, xp, gold,
+      // intentions, traits) ; tier 2 et place 1.0 pour tous.
+      final expected = <String, (
+        String,
+        String,
+        int,
+        int,
+        int,
+        int,
+        int,
+        List<Object?>,
+        List<Object?>,
+      )>{
+        'rat_alpha': ('Rat alpha', 'Alpha Rat', 24, 6, 10, 75, 20, [
+          {
+            'when': 'can_summon',
+            'effects': [
+              {
+                'type': 'summon',
+                'enemyId': 'rat',
+                'value': 1,
+                'max': 2,
+                'target': 'self',
+              },
+            ],
+          },
+          {
+            'name_fr': 'Morsure',
+            'name_en': 'Bite',
+            'effects': [hit(6)],
+          },
+        ], [
+          {'type': 'pack', 'value': 1},
+        ]),
+        'zombie_enrage': (
+          'Zombie enragé',
+          'Raging Zombie',
+          26,
+          5,
+          10,
+          50,
+          15,
+          [
+            {
+              'effects': [hit(5), status('poison', 2, 3)],
+            },
+            {
+              'effects': [hit(7), status('poison', 1, 3)],
+            },
+          ],
+          [],
+        ),
+        'loup_ombres': ('Loup des ombres', 'Shadow Wolf', 18, 6, 20, 45, 14, [
+          {
+            'weight': 2,
+            'name_fr': 'Morsures',
+            'name_en': 'Bites',
+            'effects': [hit(3, hits: 2)],
+          },
+          {
+            'weight': 1,
+            'name_fr': 'Croc',
+            'name_en': 'Fang',
+            'effects': [hit(9)],
+          },
+        ], []),
+        'voleur_cryptes': (
+          'Voleur des cryptes',
+          'Crypt Thief',
+          20,
+          6,
+          10,
+          50,
+          15,
+          [
+            {
+              'effects': [
+                {'type': 'break_armor', 'value': 8, 'target': 'hero'},
+              ],
+            },
+            {
+              'effects': [hit(6)],
+            },
+          ],
+          [],
+        ),
+        'golem_argile': ("Golem d'argile", 'Clay Golem', 30, 12, 10, 60, 17, [
+          {
+            'effects': [
+              {'type': 'armor', 'value': 10, 'target': 'self'},
+            ],
+          },
+          {
+            'effects': [hit(12)],
+          },
+        ], []),
+        'harpie': ('Harpie', 'Harpy', 20, 6, 10, 50, 15, [
+          {
+            'effects': [hit(6), status('vulnerable', 1, 2)],
+          },
+          {
+            'effects': [hit(7)],
+          },
+        ], []),
+      };
+
+      for (final entry in expected.entries) {
+        final e = registry.enemies.firstWhere((e) => e.id == entry.key);
+        final row = entry.value;
+        expect(
+          (e.nameFr, e.nameEn, e.maxHp, e.baseDamage, e.critChance, e.tier,
+              e.place, e.xp, e.gold),
+          (row.$1, row.$2, row.$3, row.$4, row.$5, 2, 1.0, row.$6, row.$7),
+          reason: e.id,
+        );
+        expect([for (final i in e.intents) i.toJson()], row.$8,
+            reason: e.id);
+        expect([for (final t in e.traits) t.toJson()], row.$9, reason: e.id);
+      }
+
+      final alpha = registry.enemies.firstWhere((e) => e.id == 'rat_alpha');
+      expect(alpha.summon!.enemy.id, 'rat');
+      expect(alpha.summon!.max, 2);
+      final rat = registry.enemies.firstWhere((e) => e.id == 'rat');
+      expect(rat.pluralName('fr'), 'rats');
+      expect(rat.pluralName('en'), 'rats');
+    });
+
     test('la Puissance de l Orc dure 99 tours (A9)', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
@@ -1242,19 +1388,19 @@ void main() {
         () async {
       final registry = await loadGameDataRegistry(rootBundle);
       for (final enemy in registry.enemies) {
+        final carrier = EnemyInstance(
+          data: enemy,
+          stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
+          currentIntent: enemy.intents.first,
+        );
         for (final intent in enemy.intents) {
           expect(
-            () => readEverywhere(intent, registry.charges),
+            () => readEverywhere(intent, registry.charges, caster: carrier),
             returnsNormally,
             reason: enemy.id,
           );
         }
         for (final l10n in locales) {
-          final carrier = EnemyInstance(
-            data: enemy,
-            stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
-            currentIntent: enemy.intents.first,
-          );
           expect(
             StatusReadout.ofTraits(
               carrier,
@@ -1291,7 +1437,13 @@ void main() {
           for (final e in registry.enemies)
             if (e.traits.isNotEmpty) e.id,
         },
-        {'kobold_eclaireur', 'slime_braise', 'slime_givre', 'slime_orage'},
+        {
+          'kobold_eclaireur',
+          'rat_alpha',
+          'slime_braise',
+          'slime_givre',
+          'slime_orage',
+        },
       );
       expect(
         {
@@ -1302,10 +1454,12 @@ void main() {
           'araignee_venimeuse',
           'corbeau_charognard',
           'gobelin',
+          'harpie',
           'slime_braise',
           'slime_givre',
           'slime_orage',
           'squelette',
+          'zombie_enrage',
         },
       );
     });

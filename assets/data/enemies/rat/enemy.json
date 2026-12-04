@@ -2,6 +2,8 @@
   "id": "rat",
   "name_en": "Rat",
   "name_fr": "Rat",
+  "name_plural_en": "rats",
+  "name_plural_fr": "rats",
   "maxHp": 8,
   "baseDamage": 3,
   "spritePath": "assets/data/enemies/rat/sprite.png",

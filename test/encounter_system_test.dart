@@ -658,10 +658,10 @@ void main() {
     });
 
     test(
-        'B130 sur les onze ennemis livres : le prix de la spec 4.6, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc et le Squelette exceptes',
+        'B130 sur les dix-sept ennemis livres : le prix de la spec 4.7, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc et le Squelette exceptes',
         () async {
       final registry = await loadGameDataRegistry(rootBundle);
-      expect(registry.enemies, hasLength(11));
+      expect(registry.enemies, hasLength(17));
       const prices = {
         'rat': 11.65,
         'slime_givre': 31.8,
@@ -674,6 +674,12 @@ void main() {
         'slime': 27.9,
         'squelette': 59.1,
         'orc': 75.9,
+        'rat_alpha': 78.5,
+        'zombie_enrage': 53.5,
+        'loup_ombres': 48.9,
+        'voleur_cryptes': 54.2,
+        'golem_argile': 63.9,
+        'harpie': 54.2,
       };
       for (final e in registry.enemies) {
         expect(price(e), closeTo(prices[e.id]!, 0.01), reason: e.id);

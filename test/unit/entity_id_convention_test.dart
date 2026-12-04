@@ -69,15 +69,15 @@ void main() {
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
-  test('il y a bien 150 fichiers d entite', () {
+  test('il y a bien 156 fichiers d entite', () {
     // 9 cartes neutres + 49 cartes de lot + 28 reliques (dont le Registre des primes, la
     // Sacoche du glaneur et la Meule, P-43 E3) + 7 evenements (dont le
     // Colporteur et le Remouleur) + 16 ameliorations de forge + 9 passifs +
     // 9 recompenses de niveau (dont Transcendance) + 3 class.json + 6 cartes
-    // de classe + 11 enemy.json + 3 charges elementaires.
-    expect(_entityFiles().length, 150,
+    // de classe + 17 enemy.json + 3 charges elementaires.
+    expect(_entityFiles().length, 156,
         reason: '9 cartes neutres + 49 cartes de lot + 28 reliques + 7 evenements + 16 '
             'ameliorations de forge + 9 passifs + 9 recompenses de niveau + '
-            '3 class.json + 6 cartes de classe + 11 enemy.json + 3 charges');
+            '3 class.json + 6 cartes de classe + 17 enemy.json + 3 charges');
   });
 }

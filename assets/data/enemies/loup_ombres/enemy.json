@@ -1,0 +1,40 @@
+{
+  "id": "loup_ombres",
+  "name_en": "Shadow Wolf",
+  "name_fr": "Loup des ombres",
+  "maxHp": 18,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/loup_ombres/sprite.png",
+  "shadowPath": "assets/data/enemies/loup_ombres/sprite_shadow.png",
+  "tier": 2,
+  "xp": 45,
+  "critChance": 20,
+  "gold": 14,
+  "intents": [
+    {
+      "weight": 2,
+      "name_fr": "Morsures",
+      "name_en": "Bites",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 3,
+          "hits": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "weight": 1,
+      "name_fr": "Croc",
+      "name_en": "Fang",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 9,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

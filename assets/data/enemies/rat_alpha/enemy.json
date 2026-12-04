@@ -1,0 +1,44 @@
+{
+  "id": "rat_alpha",
+  "name_en": "Alpha Rat",
+  "name_fr": "Rat alpha",
+  "maxHp": 24,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/rat_alpha/sprite.png",
+  "shadowPath": "assets/data/enemies/rat_alpha/sprite_shadow.png",
+  "tier": 2,
+  "xp": 75,
+  "critChance": 10,
+  "gold": 20,
+  "traits": [
+    {
+      "type": "pack",
+      "value": 1
+    }
+  ],
+  "intents": [
+    {
+      "when": "can_summon",
+      "effects": [
+        {
+          "type": "summon",
+          "enemyId": "rat",
+          "value": 1,
+          "max": 2,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Morsure",
+      "name_en": "Bite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}
