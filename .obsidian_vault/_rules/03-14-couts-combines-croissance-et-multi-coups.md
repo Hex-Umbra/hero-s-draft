@@ -79,7 +79,7 @@ chaque coup fait +2 par point : 3 × (3 + 6) = **27**. Le joueur voit le bonus �
 coup en jaune ([`_rules/04-00`](04-00-alterations-d-etat-statuts.md) §4.5). Chez le héros gelé,
 chaque coup perd 50 % ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)).
 
-**Les coups multiples d'un ennemi** (vague 5 du bestiaire, sur la branche `feat/v0.6.5-bestiaire-tier-2`
+**Les coups multiples d'un ennemi** (vague 5 du bestiaire, dans `main` depuis le 2026-12-04
 — B54, B170, B183, [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)). La même clé, `hits`, sur
 un `damage` → `hero` d'une intention, et nulle part ailleurs ; ni `mightRatio` ni éclaboussure côté
 ennemi. **La Puissance s'ajoute à chaque coup, entière, sans plancher** : un coup vaut

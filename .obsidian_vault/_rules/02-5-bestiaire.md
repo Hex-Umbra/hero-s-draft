@@ -1,6 +1,6 @@
 ### 2.5. Bestiaire
 
-**17 ennemis**, un par dossier `assets/data/enemies/<id>/` (`enemy.json`, `sprite.png` et `sprite_shadow.png`, l'ombre à part, sur la grille fine ×1 — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) — re-comptés le 2026-12-04 (`ls assets/data/enemies/*/enemy.json | wc -l`). Les sept du tier 1 et le larcin du Gobelin sont dans `main` depuis le 2026-12-02 (vague 4, PR #66, `v0.6.4` — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)). **Les six neufs du tier 2, le Squelette repris et les deux clés de pluriel du Rat sont *livrés sur la branche `feat/v0.6.5-bestiaire-tier-2`*** (vague 5, en attente du test, de la fusion et du tag du propriétaire — [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), [ADR-130](../_adr/ADR-130-le-choix-d-intention.md)) ; le Slime et l'Orc ne changent pas de donnée.
+**17 ennemis**, un par dossier `assets/data/enemies/<id>/` (`enemy.json`, `sprite.png` et `sprite_shadow.png`, l'ombre à part, sur la grille fine ×1 — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) — re-comptés le 2026-12-04 (`ls assets/data/enemies/*/enemy.json | wc -l`). Les sept du tier 1 et le larcin du Gobelin sont dans `main` depuis le 2026-12-02 (vague 4, PR #66, `v0.6.4` — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)). **Les six neufs du tier 2, le Squelette repris et les deux clés de pluriel du Rat sont dans `main` depuis le 2026-12-04** (vague 5, PR #67, `v0.6.5` — [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), [ADR-130](../_adr/ADR-130-le-choix-d-intention.md)) ; le Slime et l'Orc ne changent pas de donnée.
 
 | ID | Nom | PV | Dégâts | Tier | Crit | Place | Intentions (le cycle) | Traits | XP · or |
 |:---|:---|:---:|:---:|:---:|:---:|:---:|:---|:---|:---:|
@@ -69,7 +69,7 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 >   « Traits » avant les bonus (B142). « Esquive ! » et « Riposte ! » flottent en vert.
 
 > [!IMPORTANT]
-> **Les mécanismes du tier 2** (vague 5, sur la branche `feat/v0.6.5-bestiaire-tier-2` —
+> **Les mécanismes du tier 2** (vague 5, dans `main` depuis le 2026-12-04, `v0.6.5` —
 > [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), [ADR-130](../_adr/ADR-130-le-choix-d-intention.md)).
 > - **La table s'étend** :
 >
@@ -121,7 +121,7 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
   - **Multiplicateur HP** : $(1.0 + 0.06 \times (EnemyLevel - 1)) \times ActFactor_{HP} \times NodeMultiplier$
   - **Multiplicateur Dégâts** : $(1.0 + 0.04 \times (EnemyLevel - 1)) \times ActFactor_{Dmg} \times NodeMultiplier$
   - Où $NodeMultiplier$ vaut $3.0$ pour un Boss, $1.5$ pour un Élite, et $1.0$ sinon.
-- **Déblocage de tier d'ennemi tous les 5 actes** (resserré de 10 à 5 actes par ADR-072) : $UnlockedTier = \min(3, 1 + \lfloor (Act - 1)/5 \rfloor)$. Le pool d'ennemis disponibles est filtré à `tier <= UnlockedTier` avant la sélection par budget (repli automatique sur le pool complet si ce filtre viderait la sélection). **Gating strict assumé** : le Squelette (tier 2), auparavant accessible dès l'Acte 2 via la sélection molle par budget, n'est plus disponible avant l'**Acte 6** (tier 3 avant l'**Acte 11**). Ce compromis de design conscient réduit la variété d'ennemis des Actes 1-5 (fenêtre resserrée depuis les Actes 1-10) au roster du tier 1 — neuf ennemis depuis la vague 4 du bestiaire (ci-dessus) ; le tier 2, sept ennemis depuis la vague 5, sur sa branche, s'ouvre à l'acte 6.
+- **Déblocage de tier d'ennemi tous les 5 actes** (resserré de 10 à 5 actes par ADR-072) : $UnlockedTier = \min(3, 1 + \lfloor (Act - 1)/5 \rfloor)$. Le pool d'ennemis disponibles est filtré à `tier <= UnlockedTier` avant la sélection par budget (repli automatique sur le pool complet si ce filtre viderait la sélection). **Gating strict assumé** : le Squelette (tier 2), auparavant accessible dès l'Acte 2 via la sélection molle par budget, n'est plus disponible avant l'**Acte 6** (tier 3 avant l'**Acte 11**). Ce compromis de design conscient réduit la variété d'ennemis des Actes 1-5 (fenêtre resserrée depuis les Actes 1-10) au roster du tier 1 — neuf ennemis depuis la vague 4 du bestiaire (ci-dessus) ; le tier 2, sept ennemis depuis la vague 5, s'ouvre à l'acte 6.
 - *Comparaison Acte 25 (effet de l'Acte isolé, niveau joueur constant) : ancien système double-compté ≈ x36.5 HP / x18.2 Dégâts → palier 5 actes (ADR-070) ≈ x3.99 HP / x2.73 Dégâts → palier 2 actes (ADR-072, actuel) ≈ x36.64 HP / x14.55 Dégâts.*
 
 > [!IMPORTANT]
@@ -140,4 +140,4 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 | Élite | ×1.5 | ×1.5 | 2-3 |
 | Boss | ×3.0 | ×2.0 | 1 |
 
-Le **nombre** se lit en **places** depuis la vague 4 : un Rat compte une demie, et depuis la vague 5 (sur sa branche) un invocateur compte son empreinte, l'alpha deux places — plafonds par acte et plateau à [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §4 et §5.
+Le **nombre** se lit en **places** depuis la vague 4 : un Rat compte une demie, et depuis la vague 5 un invocateur compte son empreinte, l'alpha deux places — plafonds par acte et plateau à [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §4 et §5.

@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-04 | commit: e012969c -->
+<!-- last-sync: 2026-12-04 | commit: 2294cc5c -->
 
 # 🧠 Contexte Actuel
 
@@ -11,39 +11,39 @@
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (§1) ; son
 déroulé — les vagues, leurs versions, le journal, les fiches, le catalogue des mécanismes et celui
 des ennemis — dans [`docs/chantier_bestiaire/`](../../docs/chantier_bestiaire/README.md). **Les
-vagues 1 et 2 sont closes** (PR #57 le 22/11, PR #62 le 25/11, taguées, CI/CD verte —
-[ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md),
-[ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)). **La vague 3 est close
-avec sa seconde partie, la mise en scène** : fusionnée dans `main` le 2026-11-30 par la PR #64 (commit
-de fusion `6a4e8ee1`), taguée sur ce commit le même jour, CI de `main` verte sur `1eabd370` et release
-verte — constaté le 2026-12-01 à la porte d'entrée de la vague 4
-([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md),
-[ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md),
-[ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md)). **La vague 4 est close
-avec sa seconde partie, la sélection du héros** : testées et validées par le propriétaire (28 sur 28 le
-01/12, 24 sur 24 le 02/12 — le titre des cartes étroites accepté tel quel, T3, option a), fusionnées
-dans `main` le 02/12 par la PR #66 (`e2ccab96`), taguées `v0.6.4`, CI de `main` verte sur `a8d1468c` et
-release verte — constaté le 03/12 à la porte d'entrée de la vague 5, sa clôture faite à l'ouverture
-(`e6c06af2`) ([ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md),
-[ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)). Le 03/12, hors vague, les trois héros
-passent **de dos au combat**, de face dans les menus (`portraitSprite`, `HeroData.menuSprite`),
-fusionné dans `main` (`da6df3ef`, `32377971`).
-**La vague 5, le tier 2, est livrée sur la branche `feat/v0.6.5-bestiaire-tier-2` le 04/12, en attente
-du test, de la fusion et du tag du propriétaire** : plusieurs coups, le Brise-armure, Faiblesse et
-Vulnérable posés sur le héros, la durée des statuts en deux familles (B167), l'armure d'un ennemi qui
-retombe (B168), l'invocation et la meute, le choix d'intention, sept ennemis du tier 2 —
-[ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), [ADR-130](../_adr/ADR-130-le-choix-d-intention.md).
-Son [compte rendu](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-compte-rendu.md) est
-clos et son [cahier des tests manuels](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-tests-manuels.md) écrit (`e5f6e962`). **Aux tests, le
-propriétaire a tranché B184**, qui amende B104 : quand deux voisins se touchent sur l'arc, l'arc garde
-ses bords et ses écarts s'ajustent — corrigé en place sur la branche (`8cbecc8f`, `46a06eea`), note
-reprise (`e012969c`), sans changement de version ([ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), point 11).
+vagues 1 à 5 sont closes**, chacune fusionnée, taguée, sa CI et sa release vertes ; le journal du
+chantier (README §4) en tient les dates et les commits.
+
+**La vague 5, le tier 2, est close** : testée et validée par le propriétaire le 04/12 (12 sur 12 ; un
+défaut en T3, corrigé par B184, qui amende B104 — quand deux voisins se touchent, l'arc garde ses bords
+et ses écarts s'ajustent —, puis T3 et T12 rejoués), fusionnée dans `main` le 04/12 par la PR #67
+(commit de fusion `68ab6834`), taguée `v0.6.5` sur ce commit le même jour, CI de `main` verte sur
+`68ab6834` (run `47384532853`), release `v0.6.5` verte et publiée (run `47385422355`) — constaté par
+`gh` le 04/12 ([ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md),
+[ADR-130](../_adr/ADR-130-le-choix-d-intention.md)). **Les trois choix laissés au propriétaire sont
+gardés tels quels** : *Ferveur* garde ses deux tours (B167 telle quelle), le Squelette garde 50 XP et
+15 or (A34), les couleurs de la Faiblesse et du Brise-armure restent (A7, A10). **Sa clôture est
+écrite dans une session à part**, et non à l'ouverture de la vague 6 comme d'habitude, parce que la
+vague 6 attend ses sprites ; le journal le dit (`2294cc5c`).
+
+**La vague 6, le tier 3 (`0.6.6`), est à faire** et attend ses prérequis
+([fiche](../../docs/chantier_bestiaire/vague_6_tier_3.md)) : **la liste de ses sept ennemis**, proposée
+le 22/11, à confirmer ou réduire par le propriétaire ; **ses sprites, tous livrés** (B51, B65) — aucun
+ne l'est : la Squelette faucheuse et l'Orc Furieux sont produits mais pas livrés, le Nécromancien
+novice, le Chevalier déchu, la Sorcière des marais, l'Ogre bourrin et la Gargouille animée sont à
+produire ([catalogue des ennemis](../../docs/chantier_bestiaire/catalogue_ennemis.md), §4 : « 0 / 7 — 2
+produits ») ; **les réponses du propriétaire** (classe P, sur maquettes quand elles se voient) — la
+lignée de la Faucheuse, comment une phase se lit, le choix d'intention pour un ennemi de la vague, les
+Squelettes du Nécromancien et leur prix, la signature de l'Orc, les valeurs. Son mécanisme : **les
+phases** (#15), une liste d'intentions par seuil de PV ; sa tâche à risque, l'intention annoncée qui
+doit être celle qui se résout quand un coup franchit un seuil.
+
 **Le programme a été révisé le 2026-11-23, après un audit** : le visuel et une couture de lieu,
 puis le langage des intentions seul, puis les tiers 1 à 3, un par vague, puis une refonte de la
 difficulté, les tiers 4 et 5 et les boss ; les lieux viennent après. Suivi en clair :
 [`docs/suivi_vagues_chantier/bestiaire.md`](../../docs/suivi_vagues_chantier/bestiaire.md).
-`docs/ROADMAP.md` ne change pas à la vague 5 : P-05 se ferme à la clôture du chantier (arbitrage O3
-de la spec) ; les catalogues du chantier sont tenus par l'orchestrateur.
+`docs/ROADMAP.md` ne change pas : P-05 se ferme à la clôture du chantier, après la vague 10 (arbitrage
+O3 de la spec de la vague 5) ; les catalogues du chantier sont tenus par l'orchestrateur.
 
 **La méthode** est celle du chantier précédent — [ADR-102](../_adr/ADR-102-chantier-par-vagues-une-version-par-vague.md),
 [ADR-103](../_adr/ADR-103-vagues-fusion-puis-tag-reference-de-simulation-suivi.md),
@@ -65,8 +65,9 @@ Réserves à ne pas perdre de vue :
   et [ADR-130](../_adr/ADR-130-le-choix-d-intention.md) (Conséquences) et au
   [compte rendu](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-compte-rendu.md) §0 et §4 :
   **deux changements d'équilibre hors du tier 2**, par B167 — les quatre cartes de Faiblesse
-  affaiblissent une action de plus, et **la Puissance de *Ferveur* sert deux tours** au lieu d'un (O2 :
-  la garder à un tour amenderait B167) — ; le Squelette garde 50 XP et 15 or hors de B130 (A34) ;
+  affaiblissent une action de plus, et **la Puissance de *Ferveur* sert deux tours** au lieu d'un,
+  gardée telle quelle par le propriétaire aux tests — ; le Squelette garde 50 XP et 15 or hors de B130
+  (A34), gardés tels quels ;
   **bornés à `0.6.5`** — le plateau d'un invocateur sans meute (le Nécromancien), un complément après
   un coup multiple, l'aura de soutien, un texte par coup ; **laissés pour plus tard** —
   `temporaryMight()` en quatre copies dans les tests, `{damage, break_armor}` écrit deux fois, des `!`
@@ -74,19 +75,12 @@ Réserves à ne pas perdre de vue :
   circulaire `encounter_system` ↔ `pack_rules`, le test qui fige « fewer than one rats » ;
   **`rollIntentForEnemy` n'a plus d'appelant** (code mort antérieur à la vague, S7) ;
   `registry.enemies.first` reste l'Araignée (A33). Ignorer l'armure reste aux chevaliers (A8).
-- **Ce que la vague 4 bis laisse ouvert**, consigné dans [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)
-  (Conséquences) et au [compte rendu](../../docs/superpowers/reports/2026-12-02-bestiaire-vague-4bis-compte-rendu.md)
-  §0 et §4 : **le tutoriel ne ressemble plus au jeu** (B153) — ses étapes 02 et 03 gardent les cartes
-  de classe et la grille, `ClassPassiveList.isMobile` n'a plus d'appelant pour `false`, ses commentaires
-  nomment les écrans retirés ; une reprise est à la file. Le titre d'une carte de 94 ou 100 px qui
-  déborde dans la colonne du deck est **accepté tel quel** par le propriétaire (T3, option a). **Risques** :
-  le héros lissé à ×0,90 dans la fenêtre maximisée d'un 1080p à 125 % (V3-1) ; la page étroite sans
-  largeur maximale (M14) ; les titres mesurés en Segoe UI seulement.
-- **Les réserves des vagues précédentes** — la vague 4 du bestiaire est sortie le 2026-12-04 dans
-  `../_archive/2026-12-04-activeContext-reserves.md` ; les vagues 3 et 3 bis, 1 et 2 du bestiaire, la
-  vague 8 et les vagues 1 à 7 du chantier « Économie unifiée et catalogue » le 2026-12-02 dans
-  `../_archive/2026-12-02-activeContext-reserves.md`, qui renvoie aux rotations plus anciennes ; toutes
-  restent dans leurs ADR (d'ADR-104 à ADR-127). **À reprendre avant le mobile** : le détail d'une
+- **Les réserves des vagues précédentes** — la vague 4 bis du bestiaire est sortie le 2026-12-04, à la
+  clôture de la vague 5, dans `../_archive/2026-12-04-activeContext-cloture-vague-5.md` ; la vague 4 le
+  même jour dans `../_archive/2026-12-04-activeContext-reserves.md` ; les vagues 3 et 3 bis, 1 et 2 du
+  bestiaire, la vague 8 et les vagues 1 à 7 du chantier « Économie unifiée et catalogue » le 2026-12-02
+  dans `../_archive/2026-12-02-activeContext-reserves.md`, qui renvoie aux rotations plus anciennes ;
+  toutes restent dans leurs ADR (d'ADR-104 à ADR-128). **À reprendre avant le mobile** : le détail d'une
   signature sous 400 px de haut, les cibles des icônes du haut sous 925 px.
 - **Trois tests peut-être instables** : `test/widget/content_editor_screen_test.dart`, groupe des
   imports, a échoué une fois dans une suite complète pendant la vague 1 ;
@@ -99,15 +93,15 @@ Réserves à ne pas perdre de vue :
   `attackPower`, pas l'id de passif.
 - **La version se lit dans `pubspec.yaml` et la 1ʳᵉ entrée de
   `assets/data/patch_notes.json`, jamais ici.** Sur `main`, les trois porteurs de version portent
-  celle de la vague 4 du bestiaire ; sur la branche `feat/v0.6.5-bestiaire-tier-2`, celle de la
-  vague 5 (`94e30405`), cohérents entre eux le 2026-12-04 (`verify_version.sh`). Les versions des vagues font foi au
-  fichier d'orchestration, §1, pour le chantier clos, et au README du chantier du bestiaire, §1, pour
-  le bestiaire.
+  celle de la vague 5 du bestiaire (fusion `68ab6834`, tag `v0.6.5`), cohérents entre eux le
+  2026-12-04 (`verify_version.sh`). Les versions des vagues font foi au fichier d'orchestration, §1,
+  pour le chantier clos, et au README du chantier du bestiaire, §1, pour le bestiaire.
 - **Une vague vérifie par `gh` que la précédente est taguée et que sa CI/CD est verte.** Si `gh`
   ne joint pas l'API à une porte d'entrée, c'est le propriétaire qui confirme, et le journal le
   note — la porte ne suppose jamais. La vague 1 du bestiaire en était dispensée (cadrage §4,
   troisième écart) ; la vague 2 a constaté la vague 1 taguée et verte le 2026-11-25, la vague 3 la
-  vague 2 le 2026-11-27, la vague 4 la vague 3 le 2026-12-01, la vague 5 la vague 4 le 2026-12-03.
+  vague 2 le 2026-11-27, la vague 4 la vague 3 le 2026-12-01, la vague 5 la vague 4 le 2026-12-03 ;
+  la vague 5 elle-même est constatée taguée et verte le 2026-12-04, par sa session de clôture.
 - **Les tiers A, B, C et E de `docs/ROADMAP.md` n'ont toujours pas été re-vérifiés contre le
   code** — seuls S et D l'ont été (2026-08-04).
 - **Bouton de téléchargement mort** si le build Windows échoue quand le web réussit — correctif
@@ -119,7 +113,8 @@ Réserves à ne pas perdre de vue :
    ouverture `e6c06af2` sur `a8d1468c` ; spec `e07dc3fb`, arrêt levé `4342262e`, plans `cc83fa6f` et
    `0e3a0d94`, partie 1 `492ef761` →
    `5e1fb99a`, partie 2 `d0d68b5a` → `b9750cf4`, compte rendu `bc0070f1`, note de version `94e30405` —
-   **livrée sur la branche, en attente du test, de la fusion et du tag du propriétaire**) — **la meute
+   testée et validée par le propriétaire le 04/12 (12 sur 12), **fusionnée dans `main` le 04/12 par la
+   PR #67 (`68ab6834`), taguée `v0.6.5` — close, constatée le 04/12**) — **la meute
    sort des ombres.** **Plusieurs coups** (`hits`, B170) : chacun résolu à part dans
    `StrikeHeroStrategy`, la Puissance à chaque coup, sans plancher, « 3×2 », un texte agrégé (B183).
    **Le Brise-armure** (`break_armor`, B169, B181) : retire l'armure du héros et rien d'autre, à sa valeur
@@ -140,7 +135,8 @@ Réserves à ne pas perdre de vue :
    **2461 tests** (2337 à l'ouverture, 2455 après la partie 1), `dart analyze` propre, **17 ennemis**
    (**vérifié le 2026-12-04**, sur la branche à `94e30405`). **Aux tests, B184** : l'arc ajusté quand deux
    voisins se touchent (`8cbecc8f`, `46a06eea`, note `e012969c`) ; **2465 tests**, `dart analyze` propre
-   (**vérifié le 2026-12-04** à `e012969c`) —
+   (**vérifié le 2026-12-04** à `e012969c`, puis re-mesuré le même jour sur le code de `main` à
+   `68ab6834`) —
    [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), qui complète ADR-127, ADR-122 et ADR-124 et
    amende ADR-125 (point 5), et [ADR-130](../_adr/ADR-130-le-choix-d-intention.md), qui complète ADR-124.
 2. **Bestiaire, vague 4 bis — la sélection du héros** (2026-12-02, seconde partie de la vague 4, sur
@@ -195,41 +191,19 @@ Réserves à ne pas perdre de vue :
    après la partie 1), `dart analyze` propre, **11 ennemis** (**vérifié le 2026-12-01**, sur la branche à
    `90dbe053`) — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md), qui complète ADR-124, ADR-125 et ADR-118 et amende ADR-028 et ADR-071.
 > [!NOTE]
-> **Rotations.** Sorties le 2026-12-04, dans `../_archive/` : `2026-12-04-activeContext-livraisons.md`
-> (la vague 3 bis du bestiaire, la mise en scène) et `2026-12-04-activeContext-reserves.md` (les
-> réserves de la vague 4). Sortie le 2026-12-02 : `2026-12-02-activeContext-livraisons.md`
-> (la vague 3 du bestiaire, le langage des intentions). Sorties le 2026-12-01 : `2026-12-01-activeContext-livraisons.md`
-> (la vague 2 du bestiaire et ses réserves), `2026-12-01-activeContext-reserves.md` (celles des vagues
-> 3 et 3 bis). Sortie le 2026-11-30 : `2026-11-30-activeContext-livraisons.md`
-> (la vague 1 du bestiaire et ses réserves). Sortie le 2026-11-27 : `2026-11-27-activeContext-livraisons.md`
-> (la clôture du chantier « Économie unifiée et catalogue »). Sortie le 2026-11-25 : `2026-11-25-activeContext-livraisons.md`
-> (la vague 8, P-42 tranche 3). Sortie le 2026-11-22, dans `../_archive/` : `2026-11-22-activeContext-livraisons.md`
-> (la vague 7, P-53). Sortie le 2026-11-19 : `2026-11-19-activeContext-livraisons.md`
-> (la vague 6, P-42 tranche 2). Sortie le 2026-11-18 : `2026-11-18-activeContext-livraisons.md`
-> (la vague 5, P-42 tranche 1 et P-44 lot 1). Sortie le 2026-11-17 : `2026-11-17-activeContext-livraisons.md`
-> (la vague 4, P-43 lot E4). Sortie le 2026-11-15 : `2026-11-15-activeContext-livraisons.md`
-> (la vague 3, P-43 lot E3). Sortie le 2026-11-04 : `2026-11-04-activeContext-livraisons.md`
-> (la vague 2, P-43 lot E2). Sortie le 2026-10-16 : `2026-10-16-activeContext-livraisons.md`
-> (la vague 1, P-43 lots E0 et E1). Sortie le 2026-10-04 : `2026-10-04-activeContext-livraisons.md`
-> (le dossier du programme — brainstorm v3, revue, simulation, méthode par vagues). Sorties le
-> 2026-10-02 : `2026-10-02-activeContext-livraisons-2.md` (le filtre de classe sur les pools
-> d'offre) et `2026-10-02-activeContext-livraisons.md` (P-41 lot D partie 2). Sortie le 2026-10-01 :
-> `2026-10-01-activeContext-livraisons.md` (P-41 lot D partie 1). Sortie le 2026-09-21 :
-> `2026-09-21-activeContext-livraisons.md` (P-41 lot C partie 2). Sorties le 2026-09-20 :
-> `2026-09-20-activeContext-livraisons-3.md`, `-2.md` et `2026-09-20-activeContext-livraisons.md`
-> (P-41 lots C partie 1 et B). Sorties le 2026-09-18 : `2026-09-18-activeContext-livraisons-2.md`
-> (P-49) et `2026-09-18-activeContext-livraisons.md` (P-41 lot A). Les onze rotations précédentes
-> portent le même nom, daté du 2026-09-17 au 2026-08-20.
+> **Rotations.** Toutes dans `../_archive/`, nommées `<date>-activeContext-*.md`. La dernière, le 2026-12-04 à la clôture de la vague 5 :
+> `2026-12-04-activeContext-cloture-vague-5.md` — le focus courant d'avant la clôture, les réserves de
+> la vague 4 bis et la liste des rotations précédentes, du 2026-08-20 au 2026-12-04.
 
 ## Prochaine étape
 
-**Le propriétaire** : le test de la vague 5, en cours — le [cahier des tests manuels](../../docs/superpowers/reports/2026-12-04-bestiaire-vague-5-tests-manuels.md)
-(T1 à T12, d'après M1 à M10 de la [spec](../../docs/superpowers/specs/2026-12-03-p05-bestiaire-tier-2-design.md),
-§9.2), dont *Ferveur* à deux tours ; B184 y est déjà tranchée et corrigée — puis la fusion et le tag
-`v0.6.5`. L'orchestrateur tient les
-catalogues du chantier (les lignes du tier 2 renvoient à leurs données). Les sprites du tier 3 se
-produisent en parallèle : une vague d'ennemis ne s'ouvre qu'avec tous ses sprites (B51). Deux cadrages
-restent à tenir avant leurs vagues : la difficulté, après le tier 3, et les boss.
+**Le propriétaire** : les prérequis de la vague 6 (le tier 3) — confirmer ou réduire sa liste, produire
+et livrer ses sprites par `/workflow-creature` (une vague d'ennemis ne s'ouvre qu'avec tous ses
+sprites, B51 ; la porte se lit au [catalogue des ennemis](../../docs/chantier_bestiaire/catalogue_ennemis.md),
+§1), répondre à ses questions P ([fiche](../../docs/chantier_bestiaire/vague_6_tier_3.md), prérequis 3).
+Sa porte d'entrée (orchestration §3.1) porte sur la vague 5, déjà constatée fusionnée, taguée et verte
+le 04/12. L'orchestrateur tient les catalogues du chantier. Deux cadrages restent à tenir avant leurs
+vagues : la difficulté, après le tier 3, et les boss.
 
 **Puis la vague 6 du bestiaire (le tier 3)**, que le propriétaire ouvre — ce fichier n'en ouvre
 aucune ; le journal du chantier (README §4) en tient l'avancement. **P-07 doit lire

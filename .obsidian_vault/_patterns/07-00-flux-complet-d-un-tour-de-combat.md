@@ -17,7 +17,7 @@
        │   ├→ Process statuts: Feu d'abord (ChargeRules.resolveOwnFire — sa part seule, sans explosion),
        │   │   puis poison (dégâts), might_regen (→might), armor_regen (→armure), mana_regen (→mana)
        │   ├→ tickStatuses(charges.ids, family: periodic) (les seuls périodiques — poison et régénérations ;
-       │   │   vague 5, sur sa branche : les durables vieillissent à la fin du tour, étape 4 ; charges exemptes)
+       │   │   vague 5 : les durables vieillissent à la fin du tour, étape 4 ; charges exemptes)
        │   ├→ hp_regen (→PV, vague 8) : la Source de Vie, sommée avant le tic, rendue après lui,
        │   │   bornée aux PV max, rien si le Feu ou le poison viennent de tuer le porteur
        │   ├→ ChargeRules.decay, puis startBearerTurn : un gel du héros « en attente » passe « actif »
@@ -46,7 +46,7 @@
            ├→ applyRelics(onCardPlayed), puis l'événement du type (jamais onDamagingCardPlayed)
            └→ _cleanDeadEnemies() → onEnemyKilled() → la réserve avance tant que sa tête tient sur le plateau
                (EncounterSystem.boardEntrants : cinq places, six ennemis — vague 4 ; avant elle, un entrant
-               par mort tant que les actifs sont moins de 5 ; vague 5, sur sa branche : l'empreinte d'un
+               par mort tant que les actifs sont moins de 5 ; vague 5 : l'empreinte d'un
                invocateur, un seul chef de meute, un invoqué ni vaincu ni onEnemyKilled), chaque entrant
                avec son intention, puis PackRules.refresh.
 
@@ -74,7 +74,7 @@
 
 4. PHASE ENNEMIE
    ├→ CombatController.startEnemyTurn() → bool   [vague 7 : la phase ennemie s'ouvre en trois temps]
-   │   ├→ [vague 5, sur sa branche — ADR-129] l'armure des ennemis à 0, dans l'écriture qui ouvre la phase (B168) ;
+   │   ├→ [vague 5 — ADR-129] l'armure des ennemis à 0, dans l'écriture qui ouvre la phase (B168) ;
    │   │   muette : _playEnemyPhase arme suppressArmorChangeAnimation sur chaque EnemyCard qui en a,
    │   │   avant onStartEnemyTurn (B183)
    │   ├→ fermeture du tour du joueur : toute Foudre chargée à 0, le gel actif du héros prend fin ;
@@ -100,7 +100,7 @@
    │       Foudre du héros, vulnerable, jet de coup critique) / armor → soi / apply_status might → soi ;
    │       vague 4 : puis le complément du coup — statut ou charge → héros,
    │       lifesteal → soi (sur les PV perdus, EnemyStrike), steal_gold → héros (InventoryController.loseGold) ;
-   │       vague 5, sur sa branche — ADR-129 : damage à hits N, N coups un à un tant que le héros vit
+   │       vague 5 — ADR-129 : damage à hits N, N coups un à un tant que le héros vit
    │       (pipeline, noteHit, takeDamage par coup) ; break_armor → l'armure du héros, rien d'autre ;
    │       summon → CombatController.summon(lanceur), l'invoqué contre son invocateur, PackRules.refresh ;
    │       Faiblesse et Vulnérable → héros comme le Poison
