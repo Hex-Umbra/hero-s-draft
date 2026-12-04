@@ -322,7 +322,13 @@ void main() {
         [leader(), rat('r1'), rat('r2'), slime('m')],
         pending: [instance(summonerTest, id: 'S2')],
       );
-      expect(combat.currentState.pendingEnemies, hasLength(1));
+      expect(
+        EncounterSystem.fitsOnBoard(
+          combat.currentState.enemies,
+          instance(summonerTest, id: 'S2'),
+        ),
+        isFalse,
+      );
 
       kill('S');
 
