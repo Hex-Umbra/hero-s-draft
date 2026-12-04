@@ -1485,6 +1485,32 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String traitPackTitle(int value) {
+    return 'Meute +$value';
+  }
+
+  @override
+  String traitPackLeaderHint(int per, int current, int max) {
+    return '+$per Puissance par invoqué vivant ($current sur $max). Ses invoqués gagnent +$per Puissance tant qu\'il vit.';
+  }
+
+  @override
+  String traitPackMemberHint(int per) {
+    return '+$per Puissance tant que son invocateur vit.';
+  }
+
+  @override
+  String get traitPackOrphanHint =>
+      'Son invocateur est tombé : la meute ne lui donne plus rien.';
+
+  @override
+  String get sheetSummonedTitle => 'Invoqué';
+
+  @override
+  String get sheetSummonedHint =>
+      'Ne rapporte ni XP ni or, et sa mort ne déclenche aucun effet « à chaque ennemi abattu ».';
+
+  @override
   String lootTitle(int gold) {
     return 'Butin : $gold or';
   }

@@ -176,10 +176,11 @@ class CombatController extends Notifier<CombatState> {
   bool get isCombatOver =>
       state.isCombatEnded || ref.read(runProvider).isDead;
 
-  /// Invoque un ennemi à côté de [summonerId] (spec §5.4) ; faux si la garde
-  /// le refuse : combat fini, invocateur absent, mort ou sans invocation,
-  /// `max` invoqués vivants, six ennemis sur le plateau (A22, invariants 1
-  /// et 3). Le seul écrivain d'un invoqué.
+  /// Invoque un ennemi à côté de [summonerId] (spec §5.4), le trait de meute
+  /// de l'invocateur en plus des siens ; faux si la garde le refuse : combat
+  /// fini, invocateur absent, mort ou sans invocation, `max` invoqués
+  /// vivants, six ennemis sur le plateau (A22, invariants 1 et 3). Le seul
+  /// écrivain d'un invoqué.
   bool summon(String summonerId) {
     if (isCombatOver) return false;
     final summoner =
@@ -190,9 +191,12 @@ class CombatController extends Notifier<CombatState> {
     }
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
     final scale = state.scale;
+    final pack = PackRules.packOf(summoner.data);
     final entrant = rollIntent(
       scaledEnemy(
-        link.enemy,
+        pack == null
+            ? link.enemy
+            : link.enemy.withTraits([...link.enemy.traits, pack]),
         enemyLevel: scale.enemyLevel,
         act: scale.act,
         isBoss: scale.isBoss,

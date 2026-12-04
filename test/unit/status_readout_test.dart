@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
+
+import 'summon_fixtures.dart';
 
 /// Les entrées de languette et leur écriture, sur le catalogue livré (spec
 /// P-05, §4.3).
@@ -381,10 +385,9 @@ void main() {
   });
 
   test('ofTraits : l esquive, son pourcentage, en vert', () {
-    final frRead = StatusReadout.ofTraits(
-        const [DodgeTrait(20)], charges, fr, 'fr').single;
-    final enRead = StatusReadout.ofTraits(
-        const [DodgeTrait(20)], charges, en, 'en').single;
+    final dodger = instance(slimeTest.withTraits(const [DodgeTrait(20)]));
+    final frRead = StatusReadout.ofTraits(dodger, charges, fr, 'fr').single;
+    final enRead = StatusReadout.ofTraits(dodger, charges, en, 'en').single;
 
     expect(frRead.key, 'trait:dodge');
     expect(frRead.emoji, '💨');
@@ -412,8 +415,9 @@ void main() {
         EnemyEffectTarget.hero,
       ),
     ]);
-    final frRead = StatusReadout.ofTraits([riposte], charges, fr, 'fr').single;
-    final enRead = StatusReadout.ofTraits([riposte], charges, en, 'en').single;
+    final carrier = instance(slimeTest.withTraits([riposte]));
+    final frRead = StatusReadout.ofTraits(carrier, charges, fr, 'fr').single;
+    final enRead = StatusReadout.ofTraits(carrier, charges, en, 'en').single;
 
     expect(frRead.key, 'trait:riposte');
     expect(frRead.emoji, '↩️');
@@ -423,6 +427,64 @@ void main() {
         'Quand le héros le frappe : 50 % de chances de lui poser 1 Gel.');
     expect(enRead.hint,
         'When the hero hits it: 50% chance to apply 1 Freeze to the hero.');
+  });
+
+  test('ofTraits sur l instance : patte +2, +1, +0, ton trait, hints par '
+      'role FR et EN', () {
+    final packRat = ratTest.withTraits([const PackTrait(1)]);
+    final board = PackRules.refresh([
+      instance(alphaTest, id: 'A'),
+      instance(packRat, id: 'r1', summonerId: 'A'),
+      instance(packRat, id: 'r2', summonerId: 'A'),
+    ]);
+    StatusReadout read(EnemyInstance enemy, AppLocalizations l10n) =>
+        StatusReadout.ofTraits(enemy, charges, l10n, l10n.localeName).single;
+
+    final leader = read(board.first, fr);
+    expect(leader.key, 'trait:pack');
+    expect(leader.emoji, '🐾');
+    expect(leader.restValue, '+2');
+    expect(leader.tone, ReadoutTone.trait);
+    expect(leader.turnsLeft, isNull);
+    expect(leader.title, 'Meute +2');
+    expect(
+      leader.hint,
+      '+1 Puissance par invoqué vivant (2 sur 2). Ses invoqués gagnent +1 '
+      "Puissance tant qu'il vit.",
+    );
+    expect(read(board.first, en).title, 'Pack +2');
+    expect(
+      read(board.first, en).hint,
+      '+1 Might per living summon (2 of 2). Its summons gain +1 Might while '
+      'it lives.',
+    );
+
+    final member = read(board[1], fr);
+    expect(member.emoji, '🐾');
+    expect(member.restValue, '+1');
+    expect(member.tone, ReadoutTone.trait);
+    expect(member.title, 'Meute +1');
+    expect(member.hint, '+1 Puissance tant que son invocateur vit.');
+    expect(read(board[1], en).hint, '+1 Might while its summoner lives.');
+
+    final orphanBoard =
+        PackRules.refresh([instance(packRat, id: 'r1', summonerId: 'A')]);
+    final orphan = read(orphanBoard.single, fr);
+    expect(orphan.restValue, '+0');
+    expect(orphan.title, 'Meute +0');
+    expect(orphan.hint,
+        'Son invocateur est tombé : la meute ne lui donne plus rien.');
+    expect(read(orphanBoard.single, en).hint,
+        'Its summoner has fallen: the pack no longer grants anything.');
+  });
+
+  test('ofTraits : un rat libre sans trait n a pas d entree', () {
+    final board = PackRules.refresh([
+      instance(alphaTest, id: 'A'),
+      instance(ratTest, id: 'f'),
+    ]);
+
+    expect(StatusReadout.ofTraits(board.last, charges, fr, 'fr'), isEmpty);
   });
 
   test('ofLoot : rien a 0, le butin et sa phrase sinon', () {

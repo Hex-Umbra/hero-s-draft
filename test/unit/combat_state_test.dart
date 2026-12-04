@@ -6,6 +6,7 @@ import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 
 import 'summon_fixtures.dart';
@@ -121,8 +122,9 @@ void main() {
   test('l aller-retour : summonerId, livingSummons, l invoque resolu, '
       'l echelle, phaseActorIds', () {
     final board = PackRules.refresh([
-      instance(summonerTest, id: 'S'),
-      instance(ratTest, id: 'r', summonerId: 'S'),
+      instance(alphaTest, id: 'S'),
+      instance(ratTest.withTraits([const PackTrait(1)]),
+          id: 'r', summonerId: 'S'),
     ]);
     const scale = CombatScale(enemyLevel: 3, act: 6, isElite: true);
     final state = CombatState(
@@ -143,6 +145,10 @@ void main() {
     expect(summoner.data.summon!.enemy.id, 'rat_test');
     expect(summoner.data.summon!.max, 2);
     expect(rat.data.summon, isNull);
+    expect(summoner.auraMight, 1);
+    expect(summoner.packRole, PackRole.leader);
+    expect(rat.auraMight, 1);
+    expect(rat.packRole, PackRole.member);
     expect(back.scale, scale);
     expect(back.phaseActorIds, ['S']);
     expect(CombatState.fromJson(CombatState().toJson()).phaseActorIds, isNull);

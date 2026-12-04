@@ -28,6 +28,7 @@ import 'package:roguelike_card_game/models/status_effect.dart';
 
 import 'shipped_data.dart';
 import 'intent_fixtures.dart';
+import 'summon_fixtures.dart';
 
 const paladin = HeroData(
   id: 'paladin',
@@ -439,6 +440,89 @@ void main() {
       final before = container.read(combatProvider);
       DebugActions.setTraitChance(container.read, 'absent', 0);
       expect(container.read(combatProvider), same(before));
+    });
+
+    /// Une run debug dont le registre chargé porte [enemies].
+    Future<ProviderContainer> withRegistry(List<EnemyData> enemies) async {
+      final container = ProviderContainer(
+        overrides: [
+          xpCurveProvider.overrideWithValue(_d67),
+          shippedChargeOverride(),
+          gameDataLoaderProvider.overrideWith(
+            (ref) async => GameDataRegistry(
+              enemies: enemies,
+              heroes: const [],
+              cards: const [],
+              events: const [],
+              passives: const [],
+              relics: const [],
+              forgeUpgrades: const [],
+            ),
+          ),
+        ],
+      );
+      container.read(debugRunProvider.notifier).requestDebugRun();
+      container.read(runProvider.notifier).startNewRun(paladin);
+      await container.read(gameDataLoaderProvider.future);
+      return container;
+    }
+
+    test('setTraitChance(null) sur un rat invoque garde pack et relance la '
+        'meute', () async {
+      final container = await withRegistry([alphaTest, ratTest]);
+      addTearDown(container.dispose);
+      final combat = container.read(combatProvider.notifier);
+      combat.updateState(
+        CombatState(enemies: [combat.rollIntent(instance(alphaTest, id: 'A'))]),
+      );
+      expect(combat.summon('A'), isTrue);
+      EnemyInstance rat() => container
+          .read(combatProvider)
+          .enemies
+          .singleWhere((e) => e.summonerId == 'A');
+
+      DebugActions.setTraitChance(container.read, rat().id, null);
+
+      expect(rat().data.traits, hasLength(1));
+      expect(rat().data.traits.single, isA<PackTrait>());
+      expect((rat().data.traits.single as PackTrait).value, 1);
+      expect(rat().packRole, PackRole.member);
+      expect(rat().auraMight, 1);
+    });
+
+    test('setTraitChance force la chance sans toucher pack ; aucun trait a '
+        'chance, rien', () async {
+      final dodgingRat = ratTest.withTraits(const [DodgeTrait(20)]);
+      final dodgingAlpha =
+          alphaTest.withSummon(SummonLink(dodgingRat, 2));
+      final container = await withRegistry([dodgingAlpha, dodgingRat]);
+      addTearDown(container.dispose);
+      final combat = container.read(combatProvider.notifier);
+      combat.updateState(CombatState(
+        enemies: [combat.rollIntent(instance(dodgingAlpha, id: 'A'))],
+      ));
+      expect(combat.summon('A'), isTrue);
+      EnemyInstance rat() => container
+          .read(combatProvider)
+          .enemies
+          .singleWhere((e) => e.summonerId == 'A');
+
+      DebugActions.setTraitChance(container.read, rat().id, 100);
+
+      expect(EnemyTraitRules.dodgeChance(rat()), 100);
+      expect(rat().data.traits.last, isA<PackTrait>());
+      expect((rat().data.traits.last as PackTrait).value, 1);
+      expect(rat().packRole, PackRole.member);
+
+      final alpha = container
+          .read(combatProvider)
+          .enemies
+          .singleWhere((e) => e.id == 'A');
+      DebugActions.setTraitChance(container.read, 'A', 100);
+      expect(
+        container.read(combatProvider).enemies.singleWhere((e) => e.id == 'A'),
+        same(alpha),
+      );
     });
 
     test('maxEnemiesOnBoard vaut EncounterSystem.boardEnemies', () {

@@ -1070,9 +1070,14 @@ void main() {
           );
         }
         for (final l10n in locales) {
+          final carrier = EnemyInstance(
+            data: enemy,
+            stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
+            currentIntent: enemy.intents.first,
+          );
           expect(
             StatusReadout.ofTraits(
-              enemy.traits,
+              carrier,
               registry.charges,
               l10n,
               l10n.localeName,
@@ -1081,12 +1086,7 @@ void main() {
             reason: enemy.id,
           );
           final sheet = EnemySheetView.of(
-            EnemyInstance(
-              data: enemy,
-              stats:
-                  EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
-              currentIntent: enemy.intents.first,
-            ),
+            carrier,
             charges: registry.charges,
             l10n: l10n,
             locale: l10n.localeName,

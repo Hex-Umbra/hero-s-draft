@@ -1187,6 +1187,29 @@
       "status": { "type": "String" }
     }
   },
+  "traitPackTitle": "Pack +{value}",
+  "@traitPackTitle": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "traitPackLeaderHint": "+{per} Might per living summon ({current} of {max}). Its summons gain +{per} Might while it lives.",
+  "@traitPackLeaderHint": {
+    "placeholders": {
+      "per": { "type": "int" },
+      "current": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "traitPackMemberHint": "+{per} Might while its summoner lives.",
+  "@traitPackMemberHint": {
+    "placeholders": {
+      "per": { "type": "int" }
+    }
+  },
+  "traitPackOrphanHint": "Its summoner has fallen: the pack no longer grants anything.",
+  "sheetSummonedTitle": "Summoned",
+  "sheetSummonedHint": "Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.",
   "lootTitle": "Loot: {gold} gold",
   "@lootTitle": {
     "placeholders": {

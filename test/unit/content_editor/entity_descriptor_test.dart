@@ -539,7 +539,7 @@ void main() {
   test('les types, cibles et statuts d un trait et de sa riposte sont des '
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
-    expect(enumKeys['traits[].type'], ['dodge', 'riposte']);
+    expect(enumKeys['traits[].type'], ['dodge', 'riposte', 'pack']);
     expect(enumKeys['traits[].effects[].type'], ['apply_status']);
     expect(enumKeys['traits[].effects[].target'], ['hero']);
     expect(enumKeys['traits[].effects[].statusId'],

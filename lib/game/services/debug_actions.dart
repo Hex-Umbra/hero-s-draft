@@ -7,6 +7,7 @@ import '../../models/data/card_data.dart';
 import '../../models/data/charge_data.dart';
 import '../../models/data/enemy_data.dart';
 import '../../models/data/relic_data.dart';
+import '../../models/enemy_trait.dart';
 import '../../models/entity_stats.dart';
 import '../../models/signature_instance.dart';
 import '../../models/status_effect.dart';
@@ -256,29 +257,44 @@ class DebugActions {
     );
   }
 
-  /// Force la chance des traits de l'ennemi [enemyId] : [chance] non nulle la
-  /// pose sur chacun (0 % garde le trait, qui ne se déclenche plus) ; nulle
-  /// rend la donnée du registre chargé, de même id. Rien pour un ennemi
-  /// absent, ni sans registre chargé.
+  /// Force la chance des traits à chance de l'ennemi [enemyId] : [chance] non
+  /// nulle la pose sur chacun (0 % garde le trait, qui ne se déclenche plus),
+  /// sans toucher `pack` ; nulle rend la donnée du registre chargé, de même
+  /// id, plus le `pack` qu'un invoqué a reçu de son invocateur (A24). Puis la
+  /// meute se recompte. Rien pour un ennemi absent ou sans trait à chance, ni
+  /// sans registre chargé.
   static void setTraitChance(RefReader read, String enemyId, int? chance) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
-    final enemy = combat.currentState.enemies
-        .where((e) => e.id == enemyId)
-        .firstOrNull;
+    final state = combat.currentState;
+    final enemy = state.enemies.where((e) => e.id == enemyId).firstOrNull;
     if (enemy == null) return;
     final EnemyData? data;
     if (chance != null) {
+      if (enemy.data.traits.whereType<ChanceTrait>().isEmpty) return;
       data = enemy.data.withTraits([
-        for (final trait in enemy.data.traits) trait.withChance(chance),
+        for (final trait in enemy.data.traits)
+          trait is ChanceTrait ? trait.withChance(chance) : trait,
       ]);
     } else {
-      data = read(gameDataLoaderProvider).valueOrNull?.enemies
+      final received =
+          enemy.summonerId == null ? null : PackRules.packOf(enemy.data);
+      final registered = read(gameDataLoaderProvider).valueOrNull?.enemies
           .where((e) => e.id == enemy.data.id)
           .firstOrNull;
+      data = registered == null || received == null
+          ? registered
+          : registered.withTraits([...registered.traits, received]);
     }
     if (data == null) return;
-    combat.updateEnemy(enemy.copyWith(data: data));
+    combat.updateState(
+      state.copyWith(
+        enemies: PackRules.refresh([
+          for (final e in state.enemies)
+            e.id == enemyId ? e.copyWith(data: data) : e,
+        ]),
+      ),
+    );
   }
 
   /// Pose un point de la charge [chargeId] par `ChargeRules.pose` : plafond,

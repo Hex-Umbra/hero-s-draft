@@ -228,7 +228,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         right: readout.right,
       ),
       traits: StatusReadout.ofTraits(
-        instance.data.traits,
+        instance,
         game.chargeCatalog,
         l10n,
         activeLocale,

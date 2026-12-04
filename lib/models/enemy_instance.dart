@@ -5,6 +5,7 @@ import 'data/enemy_data.dart';
 import 'charge_track.dart';
 import 'data/charge_data.dart';
 import 'enemy_intent.dart';
+import 'enemy_trait.dart';
 
 @immutable
 class EnemyInstance {
@@ -27,6 +28,18 @@ class EnemyInstance {
   /// `PackRules.refresh` à chaque écriture de la liste des ennemis (A23).
   final int livingSummons;
 
+  /// La Puissance de meute, un champ calculé que `PackRules.refresh` pose
+  /// (spec P-05 vague 5, §5.5) : 0 sans trait `pack`.
+  final int auraMight;
+
+  /// Son rôle dans la meute, posé par `PackRules.refresh` ; nul sans trait
+  /// `pack`, ou avant le premier recalcul — `PackRules.roleOf` lit alors le
+  /// rôle par défaut.
+  final PackRole? packRole;
+
+  /// Sa Puissance effective, meute comprise : ce que la fiche écrit.
+  int get effectiveMight => stats.effectiveMight + auraMight;
+
   /// L'id de la charge qui lui ôte sa prochaine action : sa piste `skipAction`
   /// rompue et en attente ; `null` sans elle. Sans catalogue, la piste porte
   /// tout ce qu'il faut (spec P-53, A5).
@@ -43,23 +56,21 @@ class EnemyInstance {
   bool get skipsAction => skippingCharge != null;
 
   /// La valeur jouée et affichée de [effect] (spec P-05 vague 3, §5.1) : sur
-  /// un `damage`, l'échelle d'apparition et la Puissance de combat ; tout
-  /// autre effet tel qu'écrit (A7). La riposte s'en servira hors des
-  /// intentions. Chaque coup d'un coup multiple vaut l'échelle plus la
-  /// Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
-  /// Puissance effective.
+  /// un `damage`, l'échelle d'apparition et la Puissance de combat, meute
+  /// comprise ; tout autre effet tel qu'écrit (A7). La riposte s'en servira
+  /// hors des intentions. Chaque coup d'un coup multiple vaut l'échelle plus
+  /// la Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
+  /// Puissance effective. L'aura tient dans les deux termes (A2).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     if (effect.effect.type != 'damage') return effect;
     final double spawnMultiplier = data.baseDamage > 0
         ? stats.might / data.baseDamage
         : 1.0;
     final int scaledValue = (effect.effect.value * spawnMultiplier).round();
-    final int inBattleBonus = stats.effectiveMight - stats.might;
+    final int inBattleBonus = effectiveMight - stats.might;
     final int perHit = scaledValue + inBattleBonus;
     if (effect.effect.hits > 1) return effect.withValue(perHit);
-    return effect.withValue(
-      stats.effectiveMight > perHit ? stats.effectiveMight : perHit,
-    );
+    return effect.withValue(effectiveMight > perHit ? effectiveMight : perHit);
   }
 
   /// L'intention courante, chaque effet à sa valeur effective.
@@ -81,6 +92,8 @@ class EnemyInstance {
     this.loot = 0,
     this.summonerId,
     this.livingSummons = 0,
+    this.auraMight = 0,
+    this.packRole,
   }) : id = id ?? const Uuid().v4();
 
   EnemyInstance copyWith({
@@ -93,7 +106,10 @@ class EnemyInstance {
     int? loot,
     String? summonerId,
     int? livingSummons,
+    int? auraMight,
+    PackRole? packRole,
     bool clearIntent = false,
+    bool clearPackRole = false,
   }) {
     return EnemyInstance(
       id: id ?? this.id,
@@ -105,6 +121,8 @@ class EnemyInstance {
       loot: loot ?? this.loot,
       summonerId: summonerId ?? this.summonerId,
       livingSummons: livingSummons ?? this.livingSummons,
+      auraMight: auraMight ?? this.auraMight,
+      packRole: clearPackRole ? null : (packRole ?? this.packRole),
     );
   }
 
@@ -130,6 +148,10 @@ class EnemyInstance {
       loot: json['loot'] as int? ?? 0,
       summonerId: json['summonerId'] as String?,
       livingSummons: json['livingSummons'] as int? ?? 0,
+      auraMight: json['auraMight'] as int? ?? 0,
+      packRole: PackRole.values
+          .where((role) => role.name == json['packRole'])
+          .firstOrNull,
     );
   }
 
@@ -165,6 +187,8 @@ class EnemyInstance {
       'loot': loot,
       'summonerId': summonerId,
       'livingSummons': livingSummons,
+      'auraMight': auraMight,
+      'packRole': packRole?.name,
     };
   }
 }

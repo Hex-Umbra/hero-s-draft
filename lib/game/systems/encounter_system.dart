@@ -2,6 +2,7 @@ import 'dart:math';
 import '../../models/data/enemy_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/map_node.dart';
+import 'pack_rules.dart';
 
 /// Breakdown of the combat budget calculation — see [EncounterSystem.calculateBudget].
 typedef BudgetBreakdown = ({
@@ -213,11 +214,16 @@ class EncounterSystem {
   }
 
   /// Vrai si [incoming] entre sur [board] : places au plus [boardPlaces],
-  /// ennemis au plus [boardEnemies], empreintes comprises (A5, A18).
+  /// ennemis au plus [boardEnemies], empreintes comprises (A5, A18), et pas
+  /// de second chef de meute tant qu'un premier vit (spec §5.4, `tient`).
   static bool fitsOnBoard(
     Iterable<EnemyInstance> board,
     EnemyInstance incoming,
   ) {
+    if (PackRules.isPackLeader(incoming.data) &&
+        board.any((enemy) => PackRules.isPackLeader(enemy.data))) {
+      return false;
+    }
     final all = [...board, incoming];
     var places = 0.0;
     var count = 0;

@@ -1436,6 +1436,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String traitPackTitle(int value) {
+    return 'Pack +$value';
+  }
+
+  @override
+  String traitPackLeaderHint(int per, int current, int max) {
+    return '+$per Might per living summon ($current of $max). Its summons gain +$per Might while it lives.';
+  }
+
+  @override
+  String traitPackMemberHint(int per) {
+    return '+$per Might while its summoner lives.';
+  }
+
+  @override
+  String get traitPackOrphanHint =>
+      'Its summoner has fallen: the pack no longer grants anything.';
+
+  @override
+  String get sheetSummonedTitle => 'Summoned';
+
+  @override
+  String get sheetSummonedHint =>
+      'Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.';
+
+  @override
   String lootTitle(int gold) {
     return 'Loot: $gold gold';
   }

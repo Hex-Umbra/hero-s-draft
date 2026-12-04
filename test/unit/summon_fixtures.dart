@@ -3,6 +3,7 @@ import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
 
 import 'intent_fixtures.dart';
 
@@ -84,6 +85,9 @@ final EnemyData summonerSansLien = EnemyData(
 /// Le Meneur, son invocation résolue : deux Rats de test au plus.
 final EnemyData summonerTest =
     summonerSansLien.withSummon(SummonLink(ratTest, 2));
+
+/// L'alpha de test : le Meneur au trait de meute, +1 par lien (spec §4.4).
+final EnemyData alphaTest = summonerTest.withTraits([const PackTrait(1)]);
 
 /// Le Slime de test : une place, sans invocation.
 final EnemyData slimeTest = EnemyData(

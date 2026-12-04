@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/charge_track.dart';
 import '../../models/data/charge_data.dart';
+import '../../models/enemy_instance.dart';
 import '../../models/enemy_trait.dart';
 import '../../models/entity_stats.dart';
 import '../../models/status_effect.dart';
 import '../services/proportional_status.dart';
 import 'charge_rules.dart';
+import 'pack_rules.dart';
 
 /// Le côté d'une carte où se tient une languette : les bonus à gauche, les
 /// altérations et les charges à droite.
@@ -193,16 +195,18 @@ class StatusReadout {
     };
   }
 
-  /// Les entrées des [traits] d'un ennemi, dans l'ordre : une icône, sa chance
-  /// en vert, et pour la riposte le statut qu'elle pose, nommé au catalogue.
+  /// Les entrées des traits de [enemy], dans l'ordre : une icône, sa chance
+  /// en vert, et pour la riposte le statut qu'elle pose, nommé au catalogue ;
+  /// pour la meute, la Puissance qu'elle lui donne et la phrase de son rôle,
+  /// lues sur l'instance (spec P-05 vague 5, §6.3, §6.4, A23).
   static List<StatusReadout> ofTraits(
-    List<EnemyTrait> traits,
+    EnemyInstance enemy,
     ChargeCatalog charges,
     AppLocalizations l10n,
     String locale,
   ) =>
       [
-        for (final trait in traits)
+        for (final trait in enemy.data.traits)
           switch (trait) {
             DodgeTrait() => StatusReadout(
                 key: 'trait:${trait.kind.name}',
@@ -229,7 +233,41 @@ class StatusReadout {
                   ),
                 ),
               ),
+            PackTrait(:final value) => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '🐾',
+                restValue: '+${enemy.auraMight}',
+                tone: ReadoutTone.trait,
+                title: l10n.traitPackTitle(enemy.auraMight),
+                hint: switch (PackRules.roleOf(enemy)!) {
+                  PackRole.leader => l10n.traitPackLeaderHint(
+                      value,
+                      enemy.livingSummons,
+                      enemy.data.summon!.max,
+                    ),
+                  PackRole.member => l10n.traitPackMemberHint(value),
+                  PackRole.orphan => l10n.traitPackOrphanHint,
+                },
+              ),
           },
+      ];
+
+  /// L'entrée d'un invoqué, orphelin compris, que la fiche seule écrit après
+  /// ses traits (spec §6.4, A25) : vide pour un ennemi libre.
+  static List<StatusReadout> ofSummoned(
+    EnemyInstance enemy,
+    AppLocalizations l10n,
+  ) =>
+      [
+        if (enemy.summonerId != null)
+          StatusReadout(
+            key: 'summoned',
+            emoji: '🔗',
+            restValue: '',
+            tone: ReadoutTone.trait,
+            title: l10n.sheetSummonedTitle,
+            hint: l10n.sheetSummonedHint,
+          ),
       ];
 
   /// Le butin d'un ennemi, l'or qu'il a volé : vide à 0.

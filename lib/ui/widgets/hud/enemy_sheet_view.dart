@@ -75,7 +75,7 @@ class EnemySheetView {
       currentPv: stats.currentPv,
       maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
-      might: l10n.sheetMight(stats.effectiveMight),
+      might: l10n.sheetMight(enemy.effectiveMight),
       pips: IntentPips.of(intent, skipped: skippingCharge != null, l10n: l10n),
       intentName: intent == null ? '' : IntentKind.of(intent.lead).title(l10n),
       intentSentence: switch (intent) {
@@ -90,12 +90,10 @@ class EnemySheetView {
           ),
       },
       traits: [
-        for (final entry in StatusReadout.ofTraits(
-          enemy.data.traits,
-          charges,
-          l10n,
-          locale,
-        ))
+        for (final entry in [
+          ...StatusReadout.ofTraits(enemy, charges, l10n, locale),
+          ...StatusReadout.ofSummoned(enemy, l10n),
+        ])
           SheetEntry.of(entry, l10n),
       ],
       bonuses: [

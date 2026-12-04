@@ -582,6 +582,9 @@ abstract class CombatEntity extends PositionComponent
               _traitColor,
               bodyCenter + Vector2(towardHero * traitTextSideX, 0),
             );
+          case TraitKind.pack:
+            // La meute n'écrit jamais dans le journal des traits.
+            break;
         }
       });
     }

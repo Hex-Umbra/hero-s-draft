@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/pack_rules.dart';
+import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
@@ -300,5 +302,47 @@ void main() {
     );
     expect(view.bonuses.last.text, '💰 Butin : 5 or');
     expect(sheet(enemy(), fr).traits, isEmpty);
+  });
+
+  /// Un rat de l'alpha à deux rats : base 3, aura 1.
+  EnemyInstance packMember() => PackRules.refresh([
+        instance(alphaTest, id: 'A'),
+        instance(ratTest.withTraits([const PackTrait(1)]),
+            id: 'r1', summonerId: 'A'),
+        instance(ratTest.withTraits([const PackTrait(1)]),
+            id: 'r2', summonerId: 'A'),
+      ])[1];
+
+  test('la fiche : Puissance meute comprise, Meute puis Invoque, FR et EN', () {
+    final rat = packMember();
+    final frView = sheet(rat, fr);
+    final enView = sheet(rat, en);
+
+    expect(frView.might, 'Puissance 4');
+    expect(enView.might, 'Might 4');
+    expect([for (final e in frView.traits) e.text], ['🐾 Meute +1', '🔗 Invoqué']);
+    expect(frView.traits.first.hint, '+1 Puissance tant que son invocateur vit.');
+    expect(
+      frView.traits.last.hint,
+      'Ne rapporte ni XP ni or, et sa mort ne déclenche aucun effet « à chaque '
+      'ennemi abattu ».',
+    );
+    expect([for (final e in enView.traits) e.text], ['🐾 Pack +1', '🔗 Summoned']);
+    expect(
+      enView.traits.last.hint,
+      'Grants no XP or gold, and its death triggers no "on enemy killed" '
+      'effect.',
+    );
+  });
+
+  test('Invoque n est pas dans ofTraits : traits.length + 1 dans la fiche d '
+      'un invoque', () {
+    final rat = packMember();
+
+    expect(StatusReadout.ofTraits(rat, charges, fr, 'fr'),
+        hasLength(rat.data.traits.length));
+    expect(StatusReadout.ofSummoned(rat, fr), hasLength(1));
+    expect(sheet(rat, fr).traits, hasLength(rat.data.traits.length + 1));
+    expect(StatusReadout.ofSummoned(instance(alphaTest, id: 'A'), fr), isEmpty);
   });
 }

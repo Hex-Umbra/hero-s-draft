@@ -2185,6 +2185,42 @@ abstract class AppLocalizations {
   /// **'When the hero hits it: {percent}% chance to apply {amount} {status} to the hero.'**
   String traitRiposteHint(int percent, int amount, String status);
 
+  /// No description provided for @traitPackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack +{value}'**
+  String traitPackTitle(int value);
+
+  /// No description provided for @traitPackLeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+{per} Might per living summon ({current} of {max}). Its summons gain +{per} Might while it lives.'**
+  String traitPackLeaderHint(int per, int current, int max);
+
+  /// No description provided for @traitPackMemberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+{per} Might while its summoner lives.'**
+  String traitPackMemberHint(int per);
+
+  /// No description provided for @traitPackOrphanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Its summoner has fallen: the pack no longer grants anything.'**
+  String get traitPackOrphanHint;
+
+  /// No description provided for @sheetSummonedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summoned'**
+  String get sheetSummonedTitle;
+
+  /// No description provided for @sheetSummonedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.'**
+  String get sheetSummonedHint;
+
   /// No description provided for @lootTitle.
   ///
   /// In en, this message translates to:
