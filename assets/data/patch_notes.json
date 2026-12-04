@@ -1,5 +1,33 @@
 [
   {
+    "version": "0.6.5",
+    "date": "2026-12-04",
+    "title": "La Meute Sort des Ombres",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "Six nouveaux ennemis rejoignent le bestiaire à partir de l'acte 6, aux côtés du Squelette : le Rat alpha, le Zombie enragé, le Loup des ombres, le Voleur des cryptes, le Golem d'argile et la Harpie.",
+          "Le Rat alpha appelle ses rats un à un, deux au plus, qui surgissent à ses côtés ; tant qu'il vit, la meute les rend plus forts (« Meute ») : chaque rat gagne +1 Puissance, et lui +1 par rat vivant. Un rat invoqué ne rapporte ni XP ni or.",
+          "Le Loup des ombres mord deux fois de suite (« 3×2 ») ou frappe d'un seul Croc, sans qu'on sache lequel avant son annonce ; sa fiche donne ses chances : 2 sur 3 pour les Morsures, 1 sur 3 pour le Croc.",
+          "Le Voleur des cryptes brise jusqu'à 8 points de votre Armure sans toucher à vos PV (« Brise-armure »).",
+          "Le Golem d'argile se cuirasse de 10 d'Armure un tour sur deux, puis frappe de toute sa masse.",
+          "Le Zombie enragé empoisonne à chaque morsure, la Harpie vous rend Vulnérable, et le Squelette, redessiné, vous pose une Faiblesse à sa première attaque.",
+          "La fiche d'un ennemi qui choisit son attaque au hasard ou selon la situation dit désormais sa règle, et certaines attaques portent un nom (Morsure, Morsures, Croc)."
+        ]
+      },
+      {
+        "category": "Équilibrage",
+        "emoji": "⚖️",
+        "entries": [
+          "Un statut dure désormais exactement le nombre de tours qu'il annonce : posé pendant le tour des ennemis, il n'en perd plus un au passage. La Puissance de Ferveur sert donc deux tours au lieu d'un.",
+          "L'Armure d'un ennemi ne s'accumule plus : elle retombe au début de son tour suivant, et ne protège que pendant le vôtre."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.4",
     "date": "2026-12-01",
     "title": "Sept Créatures, Un Héros en Pied",
