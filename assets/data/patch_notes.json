@@ -18,6 +18,13 @@
         ]
       },
       {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "Quand les ennemis manquent de place, ils restent répartis sur toute la largeur du terrain au lieu de se resserrer tous au centre : un rat appelé par le Rat alpha ne fait plus bouger que ses voisins."
+        ]
+      },
+      {
         "category": "Équilibrage",
         "emoji": "⚖️",
         "entries": [
