@@ -176,4 +176,6 @@
 - [ ] Avec la nouvelle taille des sprites, le fait de drag puis drop une carte sur un ennemi n'est pas intuitif, actuellement, seul un endroit spécifique de la carte a jouer permet de poser la carte sur le joueur, la carte entière n'est pas pris en compte ni même la souris, donc il faudrait pouvoir vérifier dans le moteur si la carte est en drag et si elle par dessus l'ennemi, si oui alors elle peut être déposé sur l'ennemi
 - [ ] On vas changer complètement l'économie du jeu. Actuellement, les golds ne servent quasiment a rien, et comme le joueur reçois beaucoup de cartes on pourrait utiliser les cartes comme la monnaie d'échange pour tout les aspects du jeu, cela donne une option au joueur de se débarasser des cartes dont il n'as plus besoin sans forcément s'en débarasser et les jeter a l'aire de repos
 	- [ ] Par conséquent il y a des mécaniques ennemis comme le vol de gold qui devront changer (je pense au gobelin et au bandit)
+		- [ ] Par la même occasion, faire que si le joueur est protégé par de l'armure alors il ne perd rien.
+- [ ] Dans le menu d'affûtage, améliorer la description pour que le joueur comprenne plus facilement l'amélioration qui vas être apporté a la rune.
 

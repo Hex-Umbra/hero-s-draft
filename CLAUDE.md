@@ -110,7 +110,7 @@ One question, one place. Never duplicate a fact across two of these — link ins
 | What is left to do | `docs/ROADMAP.md` — **the single planning source** |
 | The programme in progress, wave by wave | `docs/chantier_bestiaire/` — its `README.md` is authoritative for *how and when* the bestiary programme (P-05, `0.6.1` → `0.7.0`) is delivered: waves, versions, progress journal, one fiche per wave, and the catalogue of enemy mechanisms. Its design decisions live in the bestiary cadrage it cites (`docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md`, §1); its method is the closed programme's orchestration file (`docs/possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md`, §3 to §6). `docs/ROADMAP.md` links to it rather than repeating it (ADR-102). Each wave also leaves a technical report under `docs/superpowers/reports/` |
 | What each wave of a programme brought to the game, and why | `docs/suivi_vagues_chantier/` — one file per programme delivered by waves, one short non-technical section per delivered wave, written by the wave itself. `_modele_suivi.md` is the template every such file follows: header, layout, what to write and how (brainstorm v3, D71) |
-| What is designed but not built | `docs/superpowers/specs/` and `docs/superpowers/plans/` |
+| What is designed but not built | `docs/superpowers/specs/` and `docs/superpowers/plans/`; from the bestiary's wave 6 on, one lot file per wave under `docs/chantier_bestiaire/spec/` (the light method on trial, `docs/chantier_bestiaire/README.md` §6) |
 | What is explored but not decided | `docs/possible_upgrades/` |
 | What the player sees | `assets/data/patch_notes.json` |
 | Frozen history | `.obsidian_vault/_archive/` and `docs/archives/` — read-only |

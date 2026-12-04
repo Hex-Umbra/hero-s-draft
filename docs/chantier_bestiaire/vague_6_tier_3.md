@@ -2,7 +2,7 @@
 
 > Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11, avant les vagues 2 à 5 : relis leurs specs, et revérifie chaque chemin.
 
-**Poids** : lourd — une spec, deux parties (les mécanismes, puis les ennemis).
+**Poids** : lourd — S1, S2, S3, S5, S6, S7, relevés le 04/12 ; l'orchestrateur le confirme à l'ouverture (README §6.1). **Première vague de la méthode allégée** (README §6) : un fichier de lot, deux parties (les mécanismes, puis les ennemis).
 
 ## Ce qu'elle livre
 
@@ -37,7 +37,7 @@ Celle de l'orchestration §3.1, sur la vague 5 : fusionnée, `v0.6.5` posé sur 
 
 ## Fichiers
 
-`p05-bestiaire-tier-3` pour la spec et le plan ; `bestiaire-vague-6` pour le compte rendu et les tests manuels.
+`spec/vague_6_tier_3_lourd_spec.md` pour le fichier de lot (README §6.3), le poids suivant le triage ; `bestiaire-vague-6` pour le compte rendu et les tests manuels.
 
 ## À lire
 

@@ -4,11 +4,12 @@
 >
 > **Ce répertoire fait foi pour le déroulé du chantier** : l'ordre des vagues, ce que chacune livre, sa version, son état. **Les décisions de conception n'y sont pas** : leur source de vérité est le cadrage, §1 (B1 à B184). Ce répertoire les cite sans les recopier ; en cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*. Le cadrage nomme les tiers ; **seul ce fichier leur donne un numéro de vague et une version**.
 >
-> **La méthode** est celle du chantier précédent — [ADR-102](../../.obsidian_vault/_adr/), ADR-103, [ADR-108](../../.obsidian_vault/_adr/ADR-108-methode-par-vagues-calibree-plans-de-decisions-sans-simulation.md), ADR-113 et les amendements d'[ADR-120](../../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D1 — avec le cycle, les gabarits, l'arbre de décision et les garde-fous du [fichier d'orchestration](../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) §3 à §6. **Son journal et ses fiches sont remplacés par ceux de ce répertoire** ; partout où il dit « le brainstorm v3 » et « D1 à D76 », lire « le cadrage » et « B1 à B74 ». Autonomie `strict` par défaut. R31 (pas de spec séparée) ne s'applique pas, sauf si une fiche le dit.
+> **La méthode** est celle du chantier précédent — [ADR-102](../../.obsidian_vault/_adr/), ADR-103, [ADR-108](../../.obsidian_vault/_adr/ADR-108-methode-par-vagues-calibree-plans-de-decisions-sans-simulation.md), ADR-113 et les amendements d'[ADR-120](../../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D1 — avec le cycle, les gabarits, l'arbre de décision et les garde-fous du [fichier d'orchestration](../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) §3 à §6. **Son journal et ses fiches sont remplacés par ceux de ce répertoire** ; partout où il dit « le brainstorm v3 » et « D1 à D76 », lire « le cadrage » et « B1 à B74 ». Autonomie `strict` par défaut. R31 (pas de spec séparée) ne s'applique pas, sauf si une fiche le dit. **À partir de la vague 6, la méthode allégée (§6), à l'essai, remplace la spec, le plan et leurs boucles de vérification** (orchestration §3.3, §3.4, la revue par tâche de §3.5, §4.1 à §4.4, §4.6) : un fichier de lot par vague, trié selon son poids ; elle absorbe R31.
 
 | Fichier | Ce qu'il tient |
 |:---|:---|
-| Ce `README.md` | Les vagues, l'ordre, les états transitoires, le journal, le prompt de lancement |
+| Ce `README.md` | Les vagues, l'ordre, les états transitoires, le journal, le prompt de lancement, la méthode allégée (§6) |
+| `spec/` | Les fichiers de lot, un par vague à partir de la vague 6 (§6.3) : `vague_<n>_<sujet>_<poids>_spec.md` |
 | [`catalogue_mecanismes.md`](catalogue_mecanismes.md) | Tout ce qu'un ennemi peut savoir faire, et la vague qui le construit — ou « au catalogue » |
 | [`catalogue_ennemis.md`](catalogue_ennemis.md) | Tous les ennemis du programme, tier par tier : leur famille, leurs valeurs, leurs intentions, leurs mécanismes, et **si leur sprite est livré** (B65) |
 | [`vague_2_visuel.md`](vague_2_visuel.md) · [`vague_3_socle.md`](vague_3_socle.md) · [`vague_3bis_mise_en_scene.md`](vague_3bis_mise_en_scene.md) · [`vague_4_tier_1.md`](vague_4_tier_1.md) · [`vague_4bis_selection_du_heros.md`](vague_4bis_selection_du_heros.md) · [`vague_5_tier_2.md`](vague_5_tier_2.md) · [`vague_6_tier_3.md`](vague_6_tier_3.md) · [`vague_7_difficulte.md`](vague_7_difficulte.md) · [`vague_8_tier_4.md`](vague_8_tier_4.md) · [`vague_9_tier_5.md`](vague_9_tier_5.md) | Une fiche par vague : ses prérequis, ce qu'elle livre, ce que sa spec doit fixer, les pièges relevés à l'audit |
@@ -22,14 +23,15 @@
 1. Lis `CLAUDE.md`, ce fichier en entier, le cadrage en entier, les deux catalogues, puis la fiche de ta vague.
 2. **Trouve ta vague** comme le fichier d'orchestration §0.2 le dit, avec les motifs `'*feat/v0.6.*' '*feat/v0.7.*'` : sans branche de vague non fusionnée, ta vague est la première ligne du journal (§4) à l'état « à faire » ; une branche existante est une reprise ou une correction.
 3. **Vérifie ses prérequis** (la section « Prérequis » de sa fiche) : les sprites livrés — toutes les lignes de son tier à ✅ au [catalogue des ennemis](catalogue_ennemis.md) —, les questions du propriétaire répondues. **Un prérequis manquant arrête la session avant la branche** : dis lequel, n'écris rien.
-4. Passe la porte d'entrée (orchestration §3.1, plus celle de la fiche), déroule le cycle (§3) en déléguant (§4), arbitre selon §5, respecte §6, arrête-toi à la porte de sortie (§3.9).
+4. Passe la porte d'entrée (orchestration §3.1, plus celle de la fiche), déroule le cycle (orchestration §3) en déléguant (orchestration §4), arbitre selon l'orchestration §5, respecte ses garde-fous (orchestration §6), arrête-toi à la porte de sortie (§3.9). **À partir de la vague 6**, après la branche : trie la vague, puis suis la méthode allégée de ce fichier (§6) à la place des étapes 3.3 et 3.4 et des gabarits qu'elle remplace.
+5. **Suivi en direct** : à l'ouverture de la vague, appelle `mcp__suivi-vagues__etape` avec le chantier, le numéro de vague, son titre, sa version, sa branche, son autonomie, sa base de tests et ses parties ; après le triage (§6.1), avec son `poids` et ses `signaux` ; puis à chaque étape commencée ou faite, avec `sous_etape: relecture` quand tu t'arrêtes pour la lecture du propriétaire (3.4), à chaque tour de vérification rendu (avec ses constats bloquants/moyens/mineurs/rédaction), à chaque tâche d'implémentation acceptée, à chaque décision absente rendue par l'implémentation (`decisions_absentes`, le total), avec `filet` et son motif si le lot repasse au cycle, à la reprise, et avec `fini: true` à la porte de sortie. Le mod `suivi-vagues` en tire la bande, le panneau et le coût et la durée par étape que §6.8 mesure ; il n'affiche que ce que tu rapportes.
 
 **Ce répertoire doit être dans `main` avant qu'une vague ne s'ouvre** : la porte d'entrée part de `main`, et le prompt ci-dessous le lit de là.
 
 **Le prompt qui lance une vague** — le même pour toutes, à coller dans une session neuve :
 
 ````
-Tu travailles dans le dépôt Hero's Draft (Flutter, Flame, Riverpod, 100 % data-driven). Lis `CLAUDE.md` d'abord, puis `docs/chantier_bestiaire/README.md` en entier : ce répertoire fait foi pour le déroulé du bestiaire, le cadrage qu'il cite pour ses décisions. Tu es l'orchestrateur d'une vague : trouve laquelle comme son §0 le dit, vérifie ses prérequis, puis déroule son cycle en orchestrant des sous-agents — la délégation est demandée, y compris par un workflow si tu en as l'outil —, arbitre seul selon le §5 du fichier d'orchestration, respecte ses garde-fous (§6) et arrête-toi à la porte de sortie. Réponds et écris en français.
+Tu travailles dans le dépôt Hero's Draft (Flutter, Flame, Riverpod, 100 % data-driven). Lis `CLAUDE.md` d'abord, puis `docs/chantier_bestiaire/README.md` en entier : ce répertoire fait foi pour le déroulé du bestiaire, le cadrage qu'il cite pour ses décisions. Tu es l'orchestrateur d'une vague : trouve laquelle comme son §0 le dit, vérifie ses prérequis, puis déroule son cycle en orchestrant des sous-agents — la délégation est demandée, y compris par un workflow si tu en as l'outil —, arbitre seul selon le §5 du fichier d'orchestration, respecte ses garde-fous (son §6) et arrête-toi à la porte de sortie. À partir de la vague 6, la spec et le plan cèdent la place à la méthode allégée du README, §6. Réponds et écris en français.
 ````
 
 La session de correction garde le prompt de l'orchestration §3.10, en remplaçant le chemin du fichier d'orchestration par celui de ce `README.md`.
@@ -100,7 +102,7 @@ La session de correction garde le prompt de l'orchestration §3.10, en remplaça
 | 4 — le tier 1 | `0.6.4` | `feat/v0.6.4-bestiaire-tier-1` | [spec](../superpowers/specs/2026-12-01-p05-bestiaire-tier-1-design.md) — deux tours, « prête », B138 à B145 | [partie 1](../superpowers/plans/2026-12-01-p05-bestiaire-tier-1-partie-1.md) — deux tours, « prêt » ; [partie 2](../superpowers/plans/2026-12-01-p05-bestiaire-tier-1-partie-2.md) — un tour, « prêt » | 2165 → 2279 → **2284** | **fusionnée le 02/12** par la PR #66, **taguée `v0.6.4`** le 02/12 — **la vague 4 entière close**, constatée le 03/12 à la porte d'entrée de la vague 5 (CI de `main` verte sur `a8d1468c`, release `v0.6.4` verte) · **livrée sur branche le 01/12** · [compte rendu](../superpowers/reports/2026-12-01-bestiaire-vague-4-compte-rendu.md) · [tests manuels](../superpowers/reports/2026-12-01-bestiaire-vague-4-tests-manuels.md) — **testée et validée par le propriétaire le 01/12** (28 tests sur 28, aucun défaut ; les capitales « TRAITS », S3, confirmées) ; la PR, la fusion et le tag (`v0.6.4`) attendent le propriétaire ; `3.8 · fait` : le compte rendu, les tests manuels, le suivi, le catalogue des ennemis (les neuf du tier 1 renvoient à leurs données) ; `3.7 · fait` : la note `0.6.4`, « Sept Créatures Sortent de l'Ombre » (`674be80e`), la mémoire (`56e76e1a`, ADR-127) ; `partie 2 · 3.5 · fait` le 01/12 : cinq tâches par SDD, chacune revue et approuvée sans tour de correction, revue d'ensemble « prête à fusionner » ; les sept ennemis vus dans le jeu lancé (le build web de debug, dans Edge sans tête) ; `partie 2 · 3.4 · fait` le 01/12 : un tour complet, tout rejoué dans un clone, 0/0/4/1, « prêt », corrigé au passage ; `partie 1 · 3.5 · fait` le 01/12 : neuf tâches par SDD, chacune revue et approuvée sans tour de correction, revue d'ensemble « prête avec corrections » et sa correction (`f0be2792`) · [compte rendu](../superpowers/reports/2026-12-01-bestiaire-vague-4-compte-rendu.md), ouvert ; `partie 1 · 3.4 · fait` le 01/12 : tour 1 par deux vérificateurs, les Tasks 1 et 6 rejouées dans un clone, 1/3/5/7, corrigé ; tour 2 différentiel, rejoué, 0/0/0/1, « prêt » ; `3.3 · fait` le 01/12 : arrêtée à la spec et levée le même jour (ligne « Arrêts », B138 à B145) ; tour 1 complet par trois vérificateurs, 0/4/18/5, corrigé ; tour 2 différentiel, 0/0/4/6, « prête », corrigé au passage ; huit questions P (P1 à P8), appliquées à titre provisoire ; `3.2 · fait` le 01/12 : porte d'entrée passée (`main` à `1eabd370`, `0 0` ; `v0.6.3` dans `main` ; CI de tête et release `v0.6.3` vertes ; `verify_version.sh 0.6.3` cohérent ; `dart analyze` propre, 2165 tests verts ; Superpowers 7.0.0 `bb92a77`, Claude Code 2.1.319) ; arbre rangé — les fichiers générés restaurés, `pubspec.lock` dérivé hors vague (une mise à jour des dépendances) en `stash` « vague 4 ouverture 01/12 ». Avant l'ouverture : la vague 3 close (PR #64, `6a4e8ee1`, taguée `v0.6.3` le 30/11, CI et release vertes) ; prérequis 2 à 5 tranchés (prérequis 4 et 5 le 30/11, B129 à B137) ; **ses neuf sprites livrés** (le Rat, puis le Slime, le Gobelin et le Kobold remis à son échelle, puis le Slime de givre, le 30/11 ; le Slime de braise, le Slime d'orage, l'Araignée venimeuse et le Corbeau charognard, le 01/12), **fusionnés dans `main` le 01/12** par la PR #65 (`2bae7d5f`) : la vague 4 peut s'ouvrir ; le 30/11, le Slime, le Gobelin et le Kobold repassent à « non livré », pour se remettre aux index des tailles ([catalogue des ennemis](catalogue_ennemis.md)) |
 | 4 bis — la sélection du héros | `0.6.4` | `feat/v0.6.4-bestiaire-tier-1`, la même | [spec](../superpowers/specs/2026-12-02-p05-selection-du-heros-design.md) — quatre tours, « prête », B154 à B163 | [plan](../superpowers/plans/2026-12-02-p05-selection-du-heros.md) — deux tours, « prêt » | 2284 → **2335** | **livrée sur branche le 02/12** · [compte rendu](../superpowers/reports/2026-12-02-bestiaire-vague-4bis-compte-rendu.md) · [tests manuels](../superpowers/reports/2026-12-02-bestiaire-vague-4bis-tests-manuels.md) — **testée et validée par le propriétaire le 02/12** (24 tests sur 24, aucun défaut ; le titre des cartes étroites sous le médaillon accepté tel quel, T3, option a) ; la PR de la vague 4 entière ouverte le 02/12, la fusion et le tag (`v0.6.4`) attendent le propriétaire ; `3.8 · fait` : le compte rendu, les tests manuels (24), le suivi ; `3.7 · fait` : la note `0.6.4` reprise pour la vague entière, « Sept Créatures, Un Héros en Pied » (`7d26801b`), la mémoire (`e93fbe2f`, ADR-128) ; `3.5 · fait` le 02/12 : neuf tâches par SDD, chacune revue et approuvée sans tour de correction ; revue d'ensemble « prête avec corrections » et sa correction (`2a966ba4`, `8ff66c02`) ; l'écran vu dans le jeu lancé (build web de debug, Edge sans tête, cinq tailles) ; un défaut connu laissé au propriétaire, le titre des cartes étroites sous le médaillon · [compte rendu](../superpowers/reports/2026-12-02-bestiaire-vague-4bis-compte-rendu.md), ouvert ; `3.4 · fait` le 02/12 : plan écrit, dix tâches, 2284 → 2335 ; tour 1 complet par deux vérificateurs, les Tasks 7 et 9 rejouées dans un clone, 0/3/7/6, corrigé ; tour 2 différentiel, rejoué, 0/0/1/2, « prêt », corrigé au passage ; `3.3 · fait` le 02/12 : spec écrite ; tour 1 complet par trois vérificateurs, 1/5/11/7, corrigé ; tour 2 différentiel, 0/2/1/4, corrigé ; tour 3 différentiel, 0/1/4/1, corrigé sauf V3-1 ; arrêtée sur V3-1 et dix questions P, levée le même jour (ligne « Arrêts », B154 à B163) ; tour 4 différentiel, 0/0/3/3, « prête », corrigé au passage ; `3.2 · fait` le 02/12 : reprise sur la branche de la vague 4 (§0), sans porte d'entrée à refaire ; prérequis 1 à 3 de la [fiche](vague_4bis_selection_du_heros.md) constatés (le test de la première partie, 28 sur 28, `b5bdc8cd` ; B146 à B153 au cadrage §1.14 ; les trois `combat.png` des héros) ; `dart analyze` propre, 2284 tests verts, la base de la vague ; Superpowers 7.0.0 `bb92a77`, Claude Code 2.1.319 ; arbre : les fichiers du propriétaire (`docs/.obsidian/workspace.json`, `docs/possible_upgrades/upgrade_ideas.md`, les fins de ligne de `lib/l10n/app_localizations*.dart`) et les plugins régénérés sous `linux/flutter` et `windows/flutter` laissés en place, hors commit, sans `stash` neuf. Décidée les 01 et 02/12 (B146 à B153) |
 | 5 — le tier 2 | `0.6.5` | `feat/v0.6.5-bestiaire-tier-2` | [spec](../superpowers/specs/2026-12-03-p05-bestiaire-tier-2-design.md) — deux tours, « prête » | [partie 1](../superpowers/plans/2026-12-04-p05-bestiaire-tier-2-partie-1.md) — trois tours, « prêt » ; [partie 2](../superpowers/plans/2026-12-04-p05-bestiaire-tier-2-partie-2.md) — deux tours, « prêt » | 2337 → 2455 → 2461 → **2465** (correction B184) | **fusionnée le 04/12** par la PR #67 (`68ab6834`), **taguée `v0.6.5`** le 04/12 — **la vague 5 close**, constatée le 04/12 dans une session de clôture à part, la vague 6 attendant ses sprites (CI de `main` verte sur `68ab6834`, release `v0.6.5` verte et publiée ; `verify_version.sh 0.6.5` cohérent ; `dart analyze` propre, 2465 tests verts) · **livrée sur branche le 04/12**, **corrigée le 04/12** (session de correction : le premier constat du propriétaire, les ennemis tassés au centre quand un rat invoqué les porte à six ; B184 amende B104, l'arc garde ses bords et ses écarts s'ajustent — `f7581ecc`, `8cbecc8f`, `46a06eea`, la note reprise en `e012969c`) · [compte rendu](../superpowers/reports/2026-12-04-bestiaire-vague-5-compte-rendu.md) · [tests manuels](../superpowers/reports/2026-12-04-bestiaire-vague-5-tests-manuels.md) — **testée et validée par le propriétaire le 04/12** (12 tests sur 12 ; un défaut, en T3, corrigé par B184, puis T3 et T12 rejoués) ; `3.8 · fait` : le compte rendu, les tests manuels (douze), le suivi, le catalogue des ennemis (les sept du tier 2 renvoient à leurs données), le jeu lancé en web (le registre, l'alpha qui invoque, le Loup, aucune exception) ; `3.7 · fait` : la note `0.6.5`, « La Meute Sort des Ombres » (`94e30405`, `verify_version.sh 0.6.5` cohérent, le site et les scripts verts), puis `memory-bank-sync` (`f1a5e78d` : ADR-129, ADR-130, les fiches) ; `partie 2 · 3.5 · fait` le 04/12 : cinq tâches par SDD (`d0d68b5a..ee0373cb`), les quatre tâches de code approuvées d'emblée, chaque sprite relu dans l'arc par l'implémenteur, le relecteur et l'orchestrateur ; la vérification finale jouée par l'orchestrateur ; revue d'ensemble « prête », deux commentaires corrigés (`b9750cf4`) ; 2461 tests verts, `dart analyze` propre ; `partie 2 · 3.4 · fait` le 04/12 : cinq tâches, 2455 → 2461 attendus ; tour 1 par deux vérificateurs, le plan rejoué entier dans deux clones (quatorze exports, vingt-deux mutations), 0/1/5/4, corrigé ; tour 2 différentiel, trois corrections rejouées, « prêt », deux retouches faites au passage ; `partie 1 · 3.5 · fait` le 04/12 : neuf tâches par SDD (`492ef761..7e17088b`), chacune revue ; six approuvées d'emblée, deux après un tour de correction (la Task 4, une assertion qui ne prouvait rien ; la Task 7, le tirage à l'ouverture et le debug) ; revue d'ensemble « prête avec corrections » et sa correction (`5e1fb99a`), re-revue sans constat ; 2455 tests verts, `dart analyze` propre · [compte rendu](../superpowers/reports/2026-12-04-bestiaire-vague-5-compte-rendu.md), ouvert ; `partie 1 · 3.4 · fait` le 04/12 : neuf tâches, 2337 → 2455 attendus ; tour 1 par deux vérificateurs, les Tasks 1, 4 et 5 rejouées dans un clone avec trente-trois mutations, 0/6/11/2, corrigé ; tour 2 différentiel, rejoué, 0/1/3/1 (un test instable par le critique), corrigé ; tour 3 différentiel, rejoué vingt fois, 0/0/2/0, « prêt », corrigé au passage ; `3.3 · fait` le 04/12 : arrêtée à la spec et levée le même jour (ligne « Arrêts », B180 à B183) ; spec écrite ; tour 1 complet par trois vérificateurs, 0/2/15/4, corrigé ; tour 2 différentiel, 0/0/4/4, « prête », corrigé au passage ; quatre questions P (P1 à P4), appliquées à titre provisoire ; `3.2 · fait` le 03/12 : porte d'entrée passée (`main` à `a8d1468c`, `0 0` ; `v0.6.4` dans `main` ; CI de tête et release `v0.6.4` vertes ; `verify_version.sh 0.6.4` cohérent ; `dart analyze` propre, 2337 tests verts, la base de la vague ; Superpowers 7.0.0 `bb92a77`, Claude Code 2.1.319 ; arbre propre). Avant l'ouverture : ses sept sprites livrés les 01 et 02/12 et poussés dans `main` ; les prérequis 1 et 3 posés sur maquettes le 03/12, seize questions (<https://claude.ai/artifact/5u26LR8MwWGPKkb7c21mM9>, [fiche](vague_5_tier_2.md)), tranchés le même jour, « Tout recommandé » : B164 à B179 |
-| 6 — le tier 3 | `0.6.6` | `feat/v0.6.6-bestiaire-tier-3` | — | — | — | à faire — attend ses prérequis |
+| 6 — le tier 3 | `0.6.6` | `feat/v0.6.6-bestiaire-tier-3` | — | — | — | à faire — attend ses prérequis ; **première vague de la méthode allégée** (§6), à l'essai |
 | 7 — la difficulté | `0.6.7` | `feat/v0.6.7-difficulte` | — | — | — | à faire — attend la vague 6 et son cadrage ; fiche à compléter |
 | 8 — le tier 4 | `0.6.8` | `feat/v0.6.8-bestiaire-tier-4` | — | — | — | à faire — attend la vague 7 et ses prérequis |
 | 9 — le tier 5 | `0.6.9` | `feat/v0.6.9-bestiaire-tier-5` | — | — | — | à faire — attend la vague 8 et ses prérequis |
@@ -139,3 +141,116 @@ Les options et les recommandations sont dans la spec, §1.3. Les questions sont 
 - **Les questions du propriétaire.** Chaque fiche liste, sous « Prérequis », les questions visibles du joueur (classe P) à trancher avant l'ouverture, sur maquettes quand elles se voient. Elles se posent hors vague, dans une session de cadrage ; leurs réponses deviennent des décisions B du cadrage.
 - **Le cadrage de la difficulté** (B64) : un brainstorm à tenir après la vague 6, sur les tests des tiers 1 à 3. Il donne sa matière à la vague 7.
 - **Le cadrage des boss**, avant la fiche de la vague 10 ; et celui des lieux, pour après `0.7.0`.
+
+---
+
+## 6. La méthode allégée — à l'essai à partir de la vague 6
+
+*Décidée par le propriétaire le 04/12 : [proposition](../possible_upgrades/04-12-2026_workflow_allege_par_vagues.md), questions Q1 à Q6. Le pourquoi et les chiffres y sont ; ce qui suit est le comment. À l'essai : le compte rendu de la vague 6 la juge (§6.8), le propriétaire la garde, l'ajuste ou revient au cycle du fichier d'orchestration.*
+
+**Ce qu'elle remplace, dans le fichier d'orchestration** : §3.3 et §3.4 — la spec, le plan et leurs boucles de vérification ; la revue par tâche de §3.5 ; les gabarits §4.1 à §4.4 et §4.6 ; les fichiers de vérifications (ADR-108 D4) ; et, à son §6, l'arrêt après trois tours. **Tout le reste tient** : ses §3.1, §3.2, §3.5 hors revue par tâche, §3.7 à §3.10, §4.5, §4.7, son arbre de décision (orchestration §5) et ses garde-fous (orchestration §6). Les numéros d'étape restent, pour le journal et le suivi : **3.3 est le fichier de lot, 3.4 sa relecture**.
+
+### 6.1. Le triage — juste après la branche
+
+Avant d'écrire quoi que ce soit, **tu tries la vague** : le poids d'un lot est le coût d'une erreur découverte tard, pas la taille de son code. Relève sur la fiche chacun de ces signaux :
+
+| # | Signal |
+|:---:|:---|
+| S1 | **Un affichage nouveau**, que seul le test du propriétaire verra |
+| S2 | **Un mécanisme nouveau** — ajouter un ennemi en JSON n'en est pas un |
+| S3 | **Le déroulé du combat** : l'ordre des phases, le moment d'un tirage, d'une annonce, d'un vieillissement |
+| S4 | **La sérialisation** d'un état qui dure — rare : les sauvegardes sont jetables avant la `1.0` |
+| S5 | **Plusieurs couches à la fois** : données, modèle, contrôleur, Flame ou UI |
+| S6 | **Plus de deux questions P** dans la fiche |
+| S7 | **Un format difficile à défaire**, que des vagues suivantes reprendront |
+
+0 ou 1 signal : **léger** ; 2 ou 3 : **moyen** ; 4 ou plus : **lourd**. Écris le poids et ses signaux au journal (« lourd — S1, S2, S3, S5, S6, S7 ») et en tête du fichier de lot. La ligne « Poids » de la fiche n'est qu'une indication : un écart se signale au compte rendu, il n'arrête rien.
+
+### 6.2. Les trois voies
+
+| | Léger | Moyen | Lourd |
+|:---|:---|:---|:---|
+| **3.3 — document** | aucun : la liste des tâches tient dans le brief de l'implémenteur, et se recopie au compte rendu | le fichier de lot (§6.3) | le fichier de lot ; un lot découpé en parties |
+| **3.4 — relecture** | — | le propriétaire (§6.4) | le propriétaire, sur maquettes, **puis** un vérificateur neuf, un tour (§6.4) |
+| **3.5 — implémentation** | §6.5 | §6.5 | §6.5 ; les tâches de la partie 2 s'écrivent au fichier après l'implémentation de la partie 1 |
+
+### 6.3. Le fichier de lot — étape 3.3
+
+**Où** : `docs/chantier_bestiaire/spec/vague_<n>_<sujet>_<poids>_spec.md`, nommé d'après la fiche (`vague_6_tier_3.md` → `spec/vague_6_tier_3_lourd_spec.md`) ; une vague à deux lots ajoute `_lot_<n>` avant le poids. **Plafond** : 25 Ko pour un lot moyen, 35 Ko pour un lot lourd. **Pas de fichier de vérifications** : les options écartées en sont la dernière section.
+
+**Ses sections, dans l'ordre** : (1) **l'intention**, cinq lignes au plus, ce que le joueur verra ou ne verra pas ; (2) **les décisions**, une ligne chacune — question, classe, choix, raison en une phrase, filtre de l'orchestration §5 pour une T, décision B reprise pour une P ; (3) **ce qui ne doit pas changer**, chaque invariant avec le test existant qui le garde ; (4) **les risques**, trois à cinq modes d'échec qu'aucun test ne garde, chacun confié à une tâche, la tâche à risque de la fiche en tête ; (5) **les tâches**, chacune avec ses fichiers, son comportement attendu, ses tests nommés par la règle qu'ils gardent et sa commande de vérification ; (6) **les options écartées**, une ligne par arbitrage. **Sans** signatures exactes, sans total de tests attendu, sans code — sauf un algorithme que la fiche impose ligne à ligne.
+
+Un agent rédacteur l'écrit (gabarit ci-dessous). Il classe chaque question qui naît en écrivant ; tu confirmes les T, une P ou une D s'ajoute à celles que §6.4 pose. Commite le fichier, sa ligne dans `docs/INDEX.md` et la ligne du journal — `3.3 · fait` —, en un commit.
+
+````
+Tu écris le fichier de lot d'une vague du bestiaire de Hero's Draft. Lis `CLAUDE.md` d'abord, puis `docs/chantier_bestiaire/README.md` §6.3 : il fixe l'emplacement, le plafond, les six sections et ce que le fichier ne contient pas. Écris en français. Tu ne modifies aucun autre fichier.
+
+Produit : `docs/chantier_bestiaire/spec/<nom>`. Poids : <poids et signaux, du triage>.
+La fiche : `docs/chantier_bestiaire/<fiche>` — ce qu'elle livre, ses prérequis, « La spec doit fixer », « À arbitrer », « Ne pas absorber », la tâche à risque.
+Les décisions acquises : celles du cadrage (`docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md`, §1) que la fiche cite, et les réponses du propriétaire à ses prérequis ; tu ne les rediscutes pas.
+À lire avant d'écrire : <la liste « À lire » de la fiche>. Toute référence `fichier:ligne` que tu écris, tu l'as lue toi-même aujourd'hui, sur la branche courante.
+<Lot lourd : les décisions des deux parties ; les tâches de la partie 1 seulement.>
+
+Chaque question qui naît en écrivant reçoit sa classe (orchestration §5) : une T, tu la tranches par les huit filtres ; une P ou une D, tu ne la tranches pas — tu l'écris avec ses options et ta recommandation, et tu appliques la recommandation marquée « (provisoire) ».
+
+Rends : le chemin et la taille du fichier ; les questions P et D ouvertes ; toute prémisse de la fiche trouvée fausse en la re-mesurant.
+````
+
+### 6.4. La relecture — étape 3.4
+
+1. **Le propriétaire lit, toujours** (voies moyenne et lourde). **Tu t'arrêtes ici**, comme un arrêt de l'orchestration §6, avec l'état au journal : tu lui présentes l'intention, les décisions, et les questions P ouvertes **sur maquettes quand elles se voient**, avec ta recommandation. Il confirme ou renverse ; le rédacteur repris amende le fichier (les marques « (provisoire) » levées, un renversement appliqué), sans autre tour. La reprise se fait dans la même session.
+2. **Pour un lot lourd seulement, après ses réponses** : **un** vérificateur neuf (gabarit ci-dessous), **un tour, complet, sans rejeu dans un clone et sans tour différentiel**. Le rédacteur repris corrige les constats bloquants et moyens, les autres au passage ; **personne ne revérifie**. Un constat que le rédacteur conteste avec preuve, tu le tranches par l'orchestration §5, et c'est un arbitrage consigné.
+
+Commite le fichier amendé et le journal — `3.4 · fait`, avec les constats du tour pour un lot lourd —, en un commit.
+
+````
+Tu vérifies un fichier de lot que tu n'as pas écrit, pour une vague du bestiaire de Hero's Draft. Lis `CLAUDE.md` d'abord, puis `docs/chantier_bestiaire/README.md` §6.3. Tu ne modifies aucun fichier.
+
+Le fichier : <chemin>. La fiche : <chemin>. Le cadrage : `docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md`, §1. Les réponses du propriétaire, déjà appliquées : <liste>. Un tour, complet ; tu ne rejoues rien dans un clone.
+
+Vérifie, chaque point par une commande ou une citation, jamais de mémoire :
+1. Aucune décision ne contredit une décision B acquise ni une réponse du propriétaire — cite la ligne du cadrage.
+2. Chaque item de « La spec doit fixer » de la fiche est fixé ; rien de « Ne pas absorber » n'y est entré.
+3. Aucun invariant évident n'est oublié : ce que le lot touche et que le jeu fait déjà.
+4. Chaque tâche nomme des tests qui gardent vraiment sa règle ; chaque risque a sa tâche ; la tâche à risque de la fiche est couverte.
+5. Chaque `fichier:ligne` cité existe et dit ce que le fichier lui fait dire, sur la branche courante.
+
+Gravité : bloquant — contredit une décision acquise, ou rend une tâche impossible telle qu'écrite ; moyen — produirait un comportement faux qu'aucun test du fichier ne verrait ; mineur — imprécis, sans risque ; rédaction — la forme. Une préférence n'est pas un constat.
+
+Rends : la table des constats — numéro, gravité, preuve, correction recommandée.
+````
+
+### 6.5. L'implémentation — étape 3.5
+
+L'orchestration §3.5 tient, ses contraintes comprises, à quatre différences près :
+
+- **SDD exécute la section « Les tâches » du fichier de lot**, qui tient lieu de plan ; chaque implémenteur reçoit sa tâche et la section « Ce qui ne doit pas changer ». Voie légère : les tâches du brief.
+- **Les tests s'écrivent avec la tâche, avant son code**, jamais en fin de lot.
+- **La revue par tâche ne se fait que pour la tâche à risque** que la fiche nomme, et pour une autre que le rédacteur propose et que tu confirmes. Pour les autres, `dart analyze` propre et `flutter test` vert à la fin de la tâche suffisent. **La revue d'ensemble reste**, par un agent neuf, sur le diff du lot, contre le fichier de lot.
+- **S'arrêter et demander** : un implémenteur qui rencontre une décision que le fichier ne prend pas ne la prend pas ; il te la rend. Tu la classes : T, tu la tranches, l'ajoutes au fichier et au compte rendu ; P ou D, la vague s'arrête (orchestration §6).
+
+### 6.6. Le filet
+
+Le lot repasse au cycle de l'orchestration — §3.3 puis §3.4, **un tour de vérification chacun au plus** — si :
+
+- le fichier de lot dépasse son plafond (§6.3) ;
+- le vérificateur d'un lot lourd rend plus de deux constats bloquants ;
+- l'implémentation te rend trois décisions absentes ou plus sur un même lot.
+
+Tu ne bascules pas seul : tu t'arrêtes, avec le motif sur la ligne « Arrêts », et **le propriétaire choisit**. Le compte rendu note la bascule.
+
+### 6.7. Le journal et le compte rendu
+
+- **Au journal (§4)**, la colonne « Spec » porte le lien vers le fichier de lot, son poids et, pour un lot lourd, le verdict de son tour ; la colonne « Plan » porte « — (fichier de lot) ». Voie légère : « — (léger) » dans les deux.
+- **Au compte rendu**, la table des arbitrages reprend les décisions du fichier et celles nées à l'implémentation ; les décisions de SDD s'y recopient comme avant.
+
+### 6.8. Juger l'essai — la vague 6
+
+Le compte rendu de la vague 6 consacre une leçon de son §5 à l'essai, mesurée et non estimée :
+
+- **le coût et la durée par étape**, relevés par le mod `suivi-vagues`, comparés aux vagues 4 à 6 du chantier économie — les comptes rendus du bestiaire ne chiffrent pas leur coût ;
+- **la taille du fichier de lot**, comparée aux quelque 270 Ko de spec, plans et vérifications de la vague 5 ;
+- **les décisions absentes** rendues par l'implémentation, et les bascules du filet ;
+- **les défauts trouvés au test du propriétaire**, comparés aux vagues 4 (aucun sur 28) et 5 (un sur 12).
+
+Le verdict est au propriétaire. Gardée, la méthode reçoit son ADR par `memory-bank-sync`.
