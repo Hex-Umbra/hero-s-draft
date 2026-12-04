@@ -53,14 +53,20 @@ flutter:
     - assets/data/enemies/araignee_venimeuse/
     - assets/data/enemies/corbeau_charognard/
     - assets/data/enemies/gobelin/
+    - assets/data/enemies/golem_argile/
+    - assets/data/enemies/harpie/
     - assets/data/enemies/kobold_eclaireur/
+    - assets/data/enemies/loup_ombres/
     - assets/data/enemies/orc/
     - assets/data/enemies/rat/
+    - assets/data/enemies/rat_alpha/
     - assets/data/enemies/slime/
     - assets/data/enemies/slime_braise/
     - assets/data/enemies/slime_givre/
     - assets/data/enemies/slime_orage/
     - assets/data/enemies/squelette/
+    - assets/data/enemies/voleur_cryptes/
+    - assets/data/enemies/zombie_enrage/
     - assets/data/events/
     - assets/data/forge_upgrades/
     - assets/data/level_up_rewards/
