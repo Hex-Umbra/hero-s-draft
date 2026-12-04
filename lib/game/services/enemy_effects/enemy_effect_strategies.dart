@@ -16,7 +16,8 @@ abstract class EnemyEffectStrategy {
   void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike);
 }
 
-/// `damage` vers le héros.
+/// `damage` vers le héros : un jet de dégâts par coup, et le héros mort n'en
+/// reçoit pas un de plus.
 class StrikeHeroStrategy extends EnemyEffectStrategy {
   const StrikeHeroStrategy();
 
@@ -24,17 +25,19 @@ class StrikeHeroStrategy extends EnemyEffectStrategy {
   void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
     assert(effect.target == EnemyEffectTarget.hero);
     final caster = cast.caster!;
-    final (dmg, isCrit) = DamagePipeline.calculate(
-      initialDamage: effect.effect.value,
-      attackerStats: caster.stats,
-      defenderStats: cast.run.currentState.heroStats,
-      charges: cast.charges,
-    );
-
-    cast.run.updateHeroStats((s) => ChargeRules.noteHit(s, cast.charges));
-    final pvBefore = cast.run.currentState.heroStats.currentPv;
-    cast.run.takeDamage(dmg, isCrit: isCrit);
-    strike.hpLost = pvBefore - cast.run.currentState.heroStats.currentPv;
+    for (var hit = 0; hit < effect.effect.hits; hit++) {
+      if (cast.run.currentState.heroStats.currentPv <= 0) return;
+      final (dmg, isCrit) = DamagePipeline.calculate(
+        initialDamage: effect.effect.value,
+        attackerStats: caster.stats,
+        defenderStats: cast.run.currentState.heroStats,
+        charges: cast.charges,
+      );
+      cast.run.updateHeroStats((s) => ChargeRules.noteHit(s, cast.charges));
+      final pvBefore = cast.run.currentState.heroStats.currentPv;
+      cast.run.takeDamage(dmg, isCrit: isCrit);
+      strike.hpLost += pvBefore - cast.run.currentState.heroStats.currentPv;
+    }
   }
 }
 

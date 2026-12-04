@@ -973,6 +973,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentLabelHits(String name, int value, int hits) {
+    return '$name: $value×$hits';
+  }
+
+  @override
+  String intentMultiAttackExplanation(String enemy, int value, int hits) {
+    return 'On its turn, $enemy will attack the hero $hits times, for $value damage per hit.';
+  }
+
+  @override
   String intentWaitingExplanation(String enemy) {
     return 'The intent of $enemy is not known yet.';
   }
@@ -1455,6 +1465,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentAttack(int value) {
     return 'Will attack the hero for $value damage.';
+  }
+
+  @override
+  String sheetIntentMultiAttack(int value, int hits) {
+    return 'Will attack the hero $hits times, for $value damage per hit.';
   }
 
   @override

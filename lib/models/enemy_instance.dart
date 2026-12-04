@@ -37,7 +37,9 @@ class EnemyInstance {
   /// La valeur jouée et affichée de [effect] (spec P-05 vague 3, §5.1) : sur
   /// un `damage`, l'échelle d'apparition et la Puissance de combat ; tout
   /// autre effet tel qu'écrit (A7). La riposte s'en servira hors des
-  /// intentions.
+  /// intentions. Chaque coup d'un coup multiple vaut l'échelle plus la
+  /// Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
+  /// Puissance effective.
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     if (effect.effect.type != 'damage') return effect;
     final double spawnMultiplier = data.baseDamage > 0
@@ -45,10 +47,11 @@ class EnemyInstance {
         : 1.0;
     final int scaledValue = (effect.effect.value * spawnMultiplier).round();
     final int inBattleBonus = stats.effectiveMight - stats.might;
-    final int finalValue = (stats.effectiveMight > (scaledValue + inBattleBonus))
-        ? stats.effectiveMight
-        : (scaledValue + inBattleBonus);
-    return effect.withValue(finalValue);
+    final int perHit = scaledValue + inBattleBonus;
+    if (effect.effect.hits > 1) return effect.withValue(perHit);
+    return effect.withValue(
+      stats.effectiveMight > perHit ? stats.effectiveMight : perHit,
+    );
   }
 
   /// L'intention courante, chaque effet à sa valeur effective.

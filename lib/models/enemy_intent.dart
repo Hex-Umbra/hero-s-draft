@@ -66,6 +66,11 @@ class EnemyIntent {
           '`${first.effect.type}`',
         );
       }
+      if (first.effect.hits > 1) {
+        throw const FormatException(
+          'un complément ne suit pas un coup de plusieurs coups',
+        );
+      }
     }
     return EnemyIntent(effects);
   }
@@ -121,7 +126,8 @@ class CastableEffect {
           '`${target.name}`';
 }
 
-/// Un effet de carte, plus la cible qu'il vise.
+/// Un effet de carte, plus la cible qu'il vise. Un `damage` peut porter `hits`
+/// coups ; les autres clés d'un effet de carte ne se lisent pas ici.
 @immutable
 class EnemyEffect {
   final CardEffect effect;
@@ -188,6 +194,7 @@ class EnemyEffect {
     'value',
     'statusId',
     'duration',
+    'hits',
     'target',
   ];
 
@@ -311,7 +318,7 @@ enum IntentKind {
   static IntentKind of(EnemyEffect effect) {
     switch (effect.effect.type) {
       case 'damage':
-        return ofDamage(effect.effect.value);
+        return ofDamage(effect.effect.value * effect.effect.hits);
       case 'armor':
         return defend;
       case 'break_armor':

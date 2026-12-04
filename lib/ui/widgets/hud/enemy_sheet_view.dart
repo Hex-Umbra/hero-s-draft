@@ -131,12 +131,15 @@ class EnemySheetView {
         IntentFollow.steal => l10n.sheetIntentAttackSteal(value, amount),
       };
     }
+    final hits = intent.lead.effect.hits;
     return switch (IntentKind.of(intent.lead)) {
       IntentKind.quickAttack ||
       IntentKind.attack ||
       IntentKind.heavyAttack ||
       IntentKind.devastatingAttack =>
-        l10n.sheetIntentAttack(value),
+        hits > 1
+            ? l10n.sheetIntentMultiAttack(value, hits)
+            : l10n.sheetIntentAttack(value),
       IntentKind.defend => l10n.sheetIntentDefend(value),
       IntentKind.buff => l10n.sheetIntentBuff(value),
       IntentKind.breakArmor => l10n.sheetIntentBreakArmor(value),

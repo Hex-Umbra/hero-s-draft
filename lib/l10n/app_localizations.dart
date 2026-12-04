@@ -1610,6 +1610,18 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will break up to {value} of the hero\'s Armor, without touching their HP.'**
   String intentBreakArmorExplanation(String enemy, int value);
 
+  /// Tooltip label of a multi-hit attack intent: the kind name, then damage per hit times the number of hits.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value}×{hits}'**
+  String intentLabelHits(String name, int value, int hits);
+
+  /// Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero {hits} times, for {value} damage per hit.'**
+  String intentMultiAttackExplanation(String enemy, int value, int hits);
+
   /// Sentence of the tooltip on an enemy whose intent is not chosen yet, in the combat intents panel.
   ///
   /// In en, this message translates to:
@@ -2238,6 +2250,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will attack the hero for {value} damage.'**
   String sheetIntentAttack(int value);
+
+  /// No description provided for @sheetIntentMultiAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero {hits} times, for {value} damage per hit.'**
+  String sheetIntentMultiAttack(int value, int hits);
 
   /// No description provided for @sheetIntentDefend.
   ///

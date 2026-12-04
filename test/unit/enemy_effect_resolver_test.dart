@@ -388,6 +388,72 @@ void main() {
     expect(EnemyActionCue.of(enemy), EnemyActionCue.strike);
   });
 
+  EnemyEffect twice(int value) => EnemyEffect(
+      CardEffect(type: 'damage', value: value, hits: 2),
+      EnemyEffectTarget.hero);
+
+  EntityStats mightyCaster({int critChance = 0}) => EntityStats(
+      maxPv: 50, currentPv: 50, armure: 0, might: 6, critChance: critChance);
+
+  test('deux coups : deux jets, deux noteHit, deux ChargeHit sous la Foudre',
+      () {
+    pose(stats: mightyCaster());
+    run.updateHeroStats(
+        (s) => ChargeRules.pose(s, charges['shock']!, 2, ChargeBearer.hero));
+    EnemyEffectResolver.resolve(cast(), [twice(3)]);
+    expect(heroStats().chargeHits, hasLength(2));
+  });
+
+  test('critique a 0 % puis a 100 % : lastActionWasCrit suit le dernier coup',
+      () {
+    pose(stats: mightyCaster());
+    EnemyEffectResolver.resolve(cast(), [twice(3)]);
+    expect(heroStats().lastActionWasCrit, isFalse);
+    expect(heroPv(), 100 - 6);
+
+    run.startNewRun(HeroData(id: 'h', classCard: '', maxHp: 100, maxMana: 3));
+    pose(stats: mightyCaster(critChance: 100));
+    EnemyEffectResolver.resolve(cast(), [twice(3)]);
+    expect(heroStats().lastActionWasCrit, isTrue);
+    expect(100 - heroPv(), greaterThan(6));
+  });
+
+  test('Ferveur par coup encaisse par l armure', () {
+    run.startNewRun(
+      HeroData(id: 'h', classCard: '', maxHp: 100, maxMana: 3),
+      const PassiveData(
+        id: 'fervor',
+        trigger: RelicTrigger.onDamageTaken,
+        effectType: 'fervor',
+        value: 1,
+        duration: 2,
+      ),
+    );
+    pose(stats: mightyCaster());
+    run.updateHeroStats((s) => s.copyWith(armure: 10));
+    EnemyEffectResolver.resolve(cast(), [twice(3)]);
+    expect(heroPv(), 100);
+    expect(heroStats().statuses.singleWhere((s) => s.id == 'might').value, 2);
+  });
+
+  test('hpLost additionne les PV perdus des deux coups', () {
+    pose(stats: mightyCaster());
+    final strike = EnemyStrike();
+    const StrikeHeroStrategy().resolve(cast(), twice(3), strike);
+    expect(strike.hpLost, 6);
+  });
+
+  test('le heros mort au premier coup n en recoit pas un second', () {
+    pose(stats: mightyCaster());
+    run.updateHeroStats((s) => ChargeRules.pose(
+        s.copyWith(currentPv: 3), charges['shock']!, 2, ChargeBearer.hero));
+    final strike = EnemyStrike();
+    const StrikeHeroStrategy().resolve(cast(), twice(3), strike);
+    expect(heroPv(), 0);
+    expect(strike.hpLost, 3);
+    expect(heroStats().chargeHits, hasLength(1));
+  });
+
   test('chaque ligne de castable a sa strategie, et chaque strategie sa ligne',
       () {
     expect(

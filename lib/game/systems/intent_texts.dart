@@ -111,10 +111,12 @@ abstract final class IntentPips {
 abstract final class IntentTexts {
   /// La valeur affichée dans la pastille d'un effet : la valeur nue d'un
   /// complément (un pourcentage pour le vol de vie), les dégâts nus d'un
-  /// `damage`, l'Armure nue d'un `break_armor`, un gain signé pour tout autre
+  /// `damage` (« 3×2 » à plusieurs coups), l'Armure nue d'un `break_armor`, un gain signé pour tout autre
   /// effet.
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
+    final hits = effect.effect.hits;
+    if (effect.effect.type == 'damage' && hits > 1) return '$value×$hits';
     if (effect.line?.role == CastableRole.follow) {
       return effect.effect.type == 'lifesteal'
           ? l10n.intentPercent(value)
@@ -157,12 +159,15 @@ abstract final class IntentTexts {
           l10n.intentAttackStealExplanation(enemyName, value, amount),
       };
     }
+    final hits = intent.lead.effect.hits;
     return switch (IntentKind.of(intent.lead)) {
       IntentKind.quickAttack ||
       IntentKind.attack ||
       IntentKind.heavyAttack ||
       IntentKind.devastatingAttack =>
-        l10n.intentAttackExplanation(enemyName, value),
+        hits > 1
+            ? l10n.intentMultiAttackExplanation(enemyName, value, hits)
+            : l10n.intentAttackExplanation(enemyName, value),
       IntentKind.defend => l10n.intentDefendExplanation(enemyName, value),
       IntentKind.buff => l10n.intentBuffExplanation(enemyName, value),
       IntentKind.breakArmor =>
@@ -170,9 +175,16 @@ abstract final class IntentTexts {
     };
   }
 
-  /// Le libellé de l'infobulle : celui du premier effet, avec sa valeur.
-  static String label(AppLocalizations l10n, EnemyIntent? intent) =>
-      intent == null
-          ? l10n.waitingIntents
-          : IntentKind.of(intent.lead).label(l10n, intent.lead.effect.value);
+  /// Le libellé de l'infobulle : celui du premier effet, avec sa valeur, et ses
+  /// coups quand il en porte plusieurs.
+  static String label(AppLocalizations l10n, EnemyIntent? intent) {
+    if (intent == null) return l10n.waitingIntents;
+    final lead = intent.lead;
+    final kind = IntentKind.of(lead);
+    final value = lead.effect.value;
+    final hits = lead.effect.hits;
+    return hits > 1
+        ? l10n.intentLabelHits(kind.title(l10n), value, hits)
+        : kind.label(l10n, value);
+  }
 }

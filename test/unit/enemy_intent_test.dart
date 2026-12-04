@@ -10,10 +10,13 @@ import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
+import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
+
+import 'summon_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -85,9 +88,8 @@ void main() {
       );
     });
 
-    test('hits, mightRatio et scaleWith sont refuses', () {
+    test('mightRatio et scaleWith sont refuses, hits admis', () {
       final extras = <String, Object>{
-        'hits': 2,
         'mightRatio': 0.5,
         'scaleWith': {'source': 'might'},
       };
@@ -101,6 +103,29 @@ void main() {
           }),
           refusing('`${entry.key}`'),
           reason: entry.key,
+        );
+      }
+    });
+
+    test('hits : admis sur damage, entier >= 1', () {
+      final json = {'type': 'damage', 'value': 3, 'hits': 2, 'target': 'hero'};
+      final effect = EnemyEffect.fromJson(json);
+      expect(effect.effect.hits, 2);
+      expect(effect.toJson()['hits'], 2);
+    });
+
+    test('hits : refuse hors de damage, ou non entier, ou sous 1', () {
+      expect(
+        () => EnemyEffect.fromJson(
+            {'type': 'armor', 'value': 5, 'hits': 2, 'target': 'self'}),
+        refusing("\"hits\" n'est permis que sur un effet damage"),
+      );
+      for (final hits in <Object>[0, 1.5]) {
+        expect(
+          () => EnemyEffect.fromJson(
+              {'type': 'damage', 'value': 3, 'hits': hits, 'target': 'hero'}),
+          refusing('"hits" doit etre un entier >= 1'),
+          reason: '$hits',
         );
       }
     });
@@ -218,6 +243,49 @@ void main() {
         )),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('IntentKind et valeur effective des coups multiples', () {
+    EnemyEffect strikeOf(int value, [int hits = 1]) => EnemyEffect(
+          CardEffect(type: 'damage', value: value, hits: hits),
+          EnemyEffectTarget.hero,
+        );
+
+    test('IntentKind lit le palier du total : 3x2 est une Attaque, 3 une '
+        'Attaque Rapide', () {
+      expect(IntentKind.of(strikeOf(3, 2)), IntentKind.attack);
+      expect(IntentKind.of(strikeOf(3)), IntentKind.quickAttack);
+    });
+
+    test('valeur effective : le Loup de test annonce 3x2 et 9 a l acte 1, '
+        'sans plancher', () {
+      final wolf = instance(wolfTest);
+      final multi = wolf.effectiveEffect(strikeOf(3, 2));
+      expect(multi.effect.value, 3);
+      expect(multi.effect.hits, 2);
+      expect(wolf.effectiveEffect(strikeOf(9)).effect.value, 9);
+      expect(wolf.effectiveEffect(strikeOf(3)).effect.value, 6);
+    });
+
+    test('valeur effective a un acte haut : chaque coup prend la Puissance '
+        'gagnee', () {
+      final base = instance(wolfTest);
+      final wolf = base.copyWith(
+        stats: base.stats
+            .copyWith(might: 12)
+            .addStatus(const StatusEffect(
+              id: 'might',
+              name: 'Puissance',
+              type: StatusType.buff,
+              value: 2,
+              duration: 99,
+            )),
+      );
+      final multi = wolf.effectiveEffect(strikeOf(3, 2));
+      expect(multi.effect.value, 8);
+      expect(multi.effect.hits, 2);
+      expect(wolf.effectiveEffect(strikeOf(9)).effect.value, 20);
     });
   });
 
@@ -576,6 +644,18 @@ void main() {
       expect(intent.toJson(), json);
     });
 
+    test('A4 : un complement apres un coup de plusieurs coups est refuse', () {
+      expect(
+        () => EnemyIntent.fromJson({
+          'effects': [
+            {'type': 'damage', 'value': 3, 'hits': 2, 'target': 'hero'},
+            status('poison', 1, duration: 2),
+          ],
+        }),
+        refusal('un complément ne suit pas un coup de plusieurs coups'),
+      );
+    });
+
     test('un complement seul ou en tete est refuse', () {
       expect(
         () => EnemyIntent.fromJson({
@@ -815,6 +895,11 @@ void main() {
             reason: line.label,
           );
         }
+      }
+      final multi = multiHitIntent(3, 2);
+      expect(() => readEverywhere(multi, charges), returnsNormally);
+      for (final l10n in locales) {
+        expect(IntentTexts.compactValue(multi.lead, l10n), '3×2');
       }
       for (final l10n in locales) {
         expect(

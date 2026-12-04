@@ -986,6 +986,22 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentLabelHits(String name, int value, int hits) {
+    return '$name : $value×$hits';
+  }
+
+  @override
+  String intentMultiAttackExplanation(String enemy, int value, int hits) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return 'À son tour, $enemy attaquera le héros $hits fois, pour $_temp0 par coup.';
+  }
+
+  @override
   String intentWaitingExplanation(String enemy) {
     return 'L\'intention de $enemy n\'est pas encore connue.';
   }
@@ -1498,6 +1514,17 @@ class AppLocalizationsFr extends AppLocalizations {
       one: 'Attaquera le héros pour 1 dégât.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String sheetIntentMultiAttack(int value, int hits) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return 'Attaquera le héros $hits fois, pour $_temp0 par coup.';
   }
 
   @override

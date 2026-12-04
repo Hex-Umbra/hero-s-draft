@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
@@ -174,6 +175,60 @@ void main() {
         'À son tour, Gobelin attaquera le héros pour 3 dégâts.',
       );
     });
+  });
+
+  test('3x2 : pastille du palier du total, libelle et phrases FR et EN, 1 '
+      'degat au singulier', () {
+    const loup = EnemyData(
+      id: 'loup',
+      nameFr: 'Loup',
+      nameEn: 'Loup',
+      maxHp: 18,
+      baseDamage: 6,
+      spritePath: '',
+    );
+    EnemyIntent multi(int value) => EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'damage', value: value, hits: 2),
+            EnemyEffectTarget.hero,
+          ),
+        ]);
+    EnemySheetView sheet(AppLocalizations l10n, EnemyIntent intent) =>
+        EnemySheetView.of(
+          EnemyInstance(
+            data: loup,
+            stats: EntityStats(maxPv: 18, currentPv: 18, armure: 0, might: 6),
+            currentIntent: intent,
+          ),
+          charges: shippedChargeCatalog(),
+          l10n: l10n,
+          locale: l10n.localeName,
+        );
+
+    final pip = IntentPips.of(multi(3), skipped: false, l10n: fr).single;
+    expect((pip.icon, pip.color, pip.value),
+        (Icons.flash_on, const Color(0xFFFF7675), '3×2'));
+
+    expect(IntentTexts.label(fr, multi(3)), 'Attaque : 3×2');
+    expect(IntentTexts.label(en, multi(3)), 'Attack: 3×2');
+    expect(
+      IntentTexts.explanation(fr, intent: multi(3), enemyName: 'Loup'),
+      'À son tour, Loup attaquera le héros 2 fois, pour 3 dégâts par coup.',
+    );
+    expect(
+      IntentTexts.explanation(en, intent: multi(3), enemyName: 'Loup'),
+      'On its turn, Loup will attack the hero 2 times, for 3 damage per hit.',
+    );
+    expect(sheet(fr, multi(3)).intentSentence,
+        'Attaquera le héros 2 fois, pour 3 dégâts par coup.');
+    expect(sheet(en, multi(3)).intentSentence,
+        'Will attack the hero 2 times, for 3 damage per hit.');
+    expect(
+      IntentTexts.explanation(fr, intent: multi(1), enemyName: 'Loup'),
+      'À son tour, Loup attaquera le héros 2 fois, pour 1 dégât par coup.',
+    );
+    expect(sheet(fr, multi(1)).intentSentence,
+        'Attaquera le héros 2 fois, pour 1 dégât par coup.');
   });
 
   test('Brise-armure et Faiblesse posee : libelles et phrases, FR et EN', () {
