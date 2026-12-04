@@ -30,7 +30,7 @@ une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR n
 
 **Complété le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : ses extensions prévues construites — la table `castable` étendue (rôle et prix de chaque ligne), deux effets par intention, le contexte de résolution `EnemyStrike`, l'inventaire dans `EnemyCast`. ADR-127 est **fusionné dans `main` le 2026-12-02 par la PR #66, tagué `v0.6.4`** — constaté le 2026-12-03 à la porte d'entrée de la vague 5.
 
-**Complété le 2026-12-04 par [ADR-129](ADR-129-les-mecanismes-du-tier-2.md) et [ADR-130](ADR-130-le-choix-d-intention.md)** (livrés sur la branche `feat/v0.6.5-bestiaire-tier-2`, en attente du test, de la fusion et du tag du propriétaire) : la table `castable` gagne `break_armor` et `summon`, la ligne des statuts posés sur le héros admet la Faiblesse et le Vulnérable, un `damage` porte `hits` (ADR-129) ; une intention admet `weight`, `when` et un nom, `name_fr` et `name_en`, et le cycle n'est plus le seul mode (ADR-130).
+**Complété le 2026-12-04 par [ADR-129](ADR-129-les-mecanismes-du-tier-2.md) et [ADR-130](ADR-130-le-choix-d-intention.md)** (fusionnés dans `main` le 2026-12-04 par la PR #67, tagués `v0.6.5`) : la table `castable` gagne `break_armor` et `summon`, la ligne des statuts posés sur le héros admet la Faiblesse et le Vulnérable, un `damage` porte `hits` (ADR-129) ; une intention admet `weight`, `when` et un nom, `name_fr` et `name_en`, et le cycle n'est plus le seul mode (ADR-130).
 
 ### Contexte
 

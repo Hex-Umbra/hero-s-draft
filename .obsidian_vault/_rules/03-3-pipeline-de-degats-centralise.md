@@ -48,7 +48,7 @@ que `StrikeHeroStrategy` passe au pipeline : le joueur lit à l'écran ce qu'il 
 hors Vulnérable. **Le Gel n'y entre pas** depuis la vague 7 : un ennemi gelé ne fait rien, ses pastilles
 sont barrées.
 
-**Depuis la vague 5 du bestiaire** (sur la branche `feat/v0.6.5-bestiaire-tier-2` —
+**Depuis la vague 5 du bestiaire** (dans `main` depuis le 2026-12-04 —
 [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), la formule ci-dessus **ne vaut plus que pour
 un coup unique**, et elle gagne la Puissance de meute, `aura` (`EnemyInstance.auraMight`, 0 hors meute) :
 

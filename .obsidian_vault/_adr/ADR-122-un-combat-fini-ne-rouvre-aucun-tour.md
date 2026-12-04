@@ -17,8 +17,8 @@ propriétaire.** Rien n'en est dans `main`.
 [ADR-118](ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md) (vague 8). Chacun ne
 change que de Statut.
 
-**Complété le 2026-12-04 par [ADR-129](ADR-129-les-mecanismes-du-tier-2.md)** (livré sur la branche
-`feat/v0.6.5-bestiaire-tier-2`, en attente du test, de la fusion et du tag du propriétaire) : la règle
+**Complété le 2026-12-04 par [ADR-129](ADR-129-les-mecanismes-du-tier-2.md)** (fusionné dans `main` le
+2026-12-04 par la PR #67, tagué `v0.6.5`) : la règle
 couvre l'invocation — aucune invocation, aucun tirage ni aucune entrée de la réserve après la fin du
 combat, la victoire attendant le dernier invoqué ; `endEnemyTurn` ne tire plus que pour les acteurs de
 la phase (`phaseActorIds`).

@@ -3,8 +3,8 @@
 Les combattants accumulent des altérations d'état. Le décompte (`tickStatuses(chargeIds, family:)`) suit la famille du statut — **les charges élémentaires en sont exemptes** (§4.5).
 
 > [!IMPORTANT]
-> **Un statut vieillit en deux familles** (B167 — vague 5 du bestiaire, sur la branche
-> `feat/v0.6.5-bestiaire-tier-2`, [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), déclarées une
+> **Un statut vieillit en deux familles** (B167 — vague 5 du bestiaire, dans `main` depuis
+> le 2026-12-04, [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), déclarées une
 > fois par `StatusFamily` (`lib/models/status_effect.dart`). **Les périodiques** — `poison`,
 > `might_regen`, `armor_regen`, `mana_regen`, `hp_regen` — agissent et vieillissent **au début** du tour
 > de leur porteur, comme avant. **Tous les autres, les durables**, vieillissent **à la fin** de son
@@ -121,12 +121,12 @@ if (isStackable) {
   vivante ([`_rules/02-2`](02-2-systeme-de-heros.md) §Passifs, ADR-118). Ses points s'additionnent
   d'un tour à l'autre sur la même cible : l'ennemi affiche la somme brute, que lit aussi
   `targetStatus` (*Exploitation*), le pipeline n'en compte que 4.
-- **La Faiblesse vieillit après l'action de son porteur** depuis la vague 5 (sur sa branche, B167,
+- **La Faiblesse vieillit après l'action de son porteur** depuis la vague 5 (B167,
   ci-dessus) : une Faiblesse de N tours posée par une carte réduit N attaques. Jusque-là, l'ennemi
   décomptait ses statuts au début de sa phase et une Faiblesse de N tours n'en réduisait que N − 1 —
   le décalage que les durées des cartes de Sanctifié compensaient d'un tour (vague 8, A19, D83) ;
   ces cartes gardent leurs durées : elles affaiblissent une action de plus.
-- **Un ennemi pose la Faiblesse et le Vulnérable sur le héros** depuis la vague 5 (sur sa branche) : le
+- **Un ennemi pose la Faiblesse et le Vulnérable sur le héros** depuis la vague 5 : le
   Squelette (Faiblesse 1, 1 tour) et la Harpie (Vulnérable 1, 2 tours), par la ligne des statuts posés
   sur le héros ([`_rules/02-5`](02-5-bestiaire.md)), sans source, comme le Poison de l'Araignée.
 

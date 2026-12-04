@@ -33,8 +33,8 @@ part : elle augmente l'effet d'armure de la carte, et ne s'offre qu'à une carte
 - **Maîtrise** : La Maîtrise (`effectiveMastery`), quant à elle, reste persistante tout au long de la partie ou du combat selon son origine.
 
 **L'armure d'un ennemi** — à 0 à son apparition, gagnée pendant sa seule phase (intention Défense,
-statut `armor_regen`). **Depuis la vague 5 du bestiaire** (sur la branche
-`feat/v0.6.5-bestiaire-tier-2`, B168 — [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), **elle
+statut `armor_regen`). **Depuis la vague 5 du bestiaire** (dans `main` depuis le
+2026-12-04, B168 — [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), **elle
 retombe à 0 au début de sa phase**, comme celle du héros au début de son tour : dans l'écriture même de
 `TurnPhaseManager.startEnemyTurn` qui ouvre la phase, avant la fermeture du tour du héros et la première
 vague du Feu — le Feu et le Poison trouvent l'ennemi découvert. Elle le protège donc pendant le tour du

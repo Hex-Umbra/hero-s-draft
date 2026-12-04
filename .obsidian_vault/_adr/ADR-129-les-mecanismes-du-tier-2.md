@@ -11,8 +11,13 @@ description: The tier-2 mechanisms of the bestiary (P-05 wave 5) — an enemy st
 03/12 sur les prérequis du tier 2, et **B180 à B183**, §1.17, tranchées le 04/12 sur maquettes —
 « Tout recommandé » ; avec B2, B18 à B30, B46, B48, B52 à B54, B58, B129, B130, B136, B142 acquises).
 **Vague 5 du [chantier du bestiaire](../../docs/chantier_bestiaire/README.md), le tier 2, livrée sur la
-branche `feat/v0.6.5-bestiaire-tier-2`, en attente du test, de la fusion et du tag du propriétaire.**
-Rien n'en est dans `main`.
+branche `feat/v0.6.5-bestiaire-tier-2` le 2026-12-04 ; testée et validée par le propriétaire le
+2026-12-04 (12 sur 12 ; un défaut en T3, corrigé par B184, puis T3 et T12 rejoués), fusionnée dans
+`main` le 2026-12-04 par la PR #67 (commit de fusion `68ab6834`), taguée `v0.6.5` sur ce commit, CI de
+`main` et release vertes — close, constatée le 2026-12-04 dans une session de clôture à part.**
+Les trois choix laissés au propriétaire sont gardés tels quels : *Ferveur* garde ses deux tours (B167
+telle quelle), le Squelette garde 50 XP et 15 or (A34), les couleurs de la Faiblesse et du Brise-armure
+restent (A7, A10).
 [Spec](../../docs/superpowers/specs/2026-12-03-p05-bestiaire-tier-2-design.md) (arbitrages A1 à A35,
 deux tours, un arrêt sur quatre questions P levé le même jour ; son §11 dit ce que la mémoire reçoit) ;
 plans [partie 1](../../docs/superpowers/plans/2026-12-04-p05-bestiaire-tier-2-partie-1.md) (D1 à D17,

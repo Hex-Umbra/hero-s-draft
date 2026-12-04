@@ -66,8 +66,8 @@ jets des traits, celui de l'écho.
 > | `apply_status` → héros *(vague 4)* | `ApplyStatusStrategy`, branche `hero` | une charge : `ChargeRules.pose(…, ChargeBearer.hero)` dans `run.updateHeroStats` ; un statut (`poison`) : `createStatus` sans source, `RunController.addStatus` |
 > | `lifesteal` → soi *(vague 4)* | `DrainStrategy` | `(valeur × strike.hpLost + 50) ~/ 100`, borné aux PV max, `CombatController.updateEnemy` |
 > | `steal_gold` → héros *(vague 4)* | `StealGoldStrategy` | `InventoryController.loseGold`, puis le `loot` du lanceur |
-> | `break_armor` → héros *(vague 5, sur sa branche)* | `BreakArmorStrategy` | `RunController.updateHeroStats` : l'armure moins `min(N, armure)`, rien d'autre |
-> | `summon` → soi *(vague 5, sur sa branche)* | `SummonStrategy` | `CombatController.summon(casterId)`, une fois par invoqué de `value` — le seul écrivain d'un invoqué ([ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)) |
+> | `break_armor` → héros *(vague 5)* | `BreakArmorStrategy` | `RunController.updateHeroStats` : l'armure moins `min(N, armure)`, rien d'autre |
+> | `summon` → soi *(vague 5)* | `SummonStrategy` | `CombatController.summon(casterId)`, une fois par invoqué de `value` — le seul écrivain d'un invoqué ([ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)) |
 >
 > Les types admis sont ceux de `EnemyEffect.castable`, la table de ce qu'un ennemi porte ; un test
 > vérifie que chaque ligne a sa stratégie et chaque stratégie sa ligne. Le chemin des cartes n'avait
