@@ -41,6 +41,7 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Squelette faucheuse (`squelette/tier_3/`), refaite et livrée le 04/12/2026 sur les index | H9 | L4 | 360 × 216 | — |
 | Ogre bourrin (`ogre/tier_3/`), livré le 04/12/2026 sur les index | H8 | L6 | 330 × 257, dans une boîte `H8 × L9` | — |
 | Gargouille animée (`golem/tier_3/`), deux sprites, de pierre et éveillée, livrés le 04/12/2026 sur les index | H7 | L4 | 300 × 201 et 300 × 214, socle compris, dans une boîte `H7 × L9` | — |
+| Chevalier déchu (`chevalier/tier_3/`), livré le 04/12/2026 sur les index | H8 | L2 | 330 × 141, dans une boîte `H8 × L6` | — |
 | Rat (`rat/tier_1/`), livré le 30/11/2026 sur les index | H1 | L1 | 120 × 89, dans une boîte `H1 × L2` | — |
 | Kobold (`kobold/tier_1/`), remis le 30/11/2026 | H6 | L4 | 270 × 219 | — |
 | Rat alpha (`rat/tier_2/`), livré le 01/12/2026 sur les index | H3 | L2 | 180 × 154, dans une boîte `H3 × L4` | — |
