@@ -89,6 +89,7 @@ class IntentTooltip extends StatelessWidget {
                     skippedState: skippedState,
                     statusName: (id) =>
                         statusOrChargeName(id, charges, l10n, locale),
+                    summon: IntentTexts.summonOf(enemy, locale),
                   ),
                   style: skipped
                       ? const TextStyle(

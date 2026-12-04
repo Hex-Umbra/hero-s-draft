@@ -286,6 +286,18 @@
       "value": { "type": "int" }
     }
   },
+  "intentBreakArmor": "Armor Break: {value}",
+  "@intentBreakArmor": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "intentSummon": "Summon: +{value}",
+  "@intentSummon": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
   "cardDescDamage": "Deals {amount} damage.",
   "@cardDescDamage": {
     "placeholders": {
@@ -648,6 +660,43 @@
     "placeholders": {
       "enemy": { "type": "String" },
       "value": { "type": "int" }
+    }
+  },
+  "intentBreakArmorExplanation": "On its turn, {enemy} will break up to {value} of the hero's Armor, without touching their HP.",
+  "@intentBreakArmorExplanation": {
+    "description": "Sentence of the tooltip on an enemy's armor break intent, in the combat intents panel.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentSummonExplanation": "On its turn, {enemy} will summon a {summoned} at its side (it has {current} of {max}).",
+  "@intentSummonExplanation": {
+    "description": "Sentence of the tooltip on an enemy's summon intent, in the combat intents panel: the summoned enemy's name, then how many of its summons are alive out of the most it may have. The French text says the count of summons when it is more than one.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "summoned": { "type": "String" },
+      "current": { "type": "int" },
+      "max": { "type": "int" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentLabelHits": "{name}: {value}×{hits}",
+  "@intentLabelHits": {
+    "description": "Tooltip label of a multi-hit attack intent: the kind name, then damage per hit times the number of hits.",
+    "placeholders": {
+      "name": { "type": "String" },
+      "value": { "type": "int" },
+      "hits": { "type": "int" }
+    }
+  },
+  "intentMultiAttackExplanation": "On its turn, {enemy} will attack the hero {hits} times, for {value} damage per hit.",
+  "@intentMultiAttackExplanation": {
+    "description": "Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "hits": { "type": "int" }
     }
   },
   "intentWaitingExplanation": "The intent of {enemy} is not known yet.",
@@ -1138,6 +1187,29 @@
       "status": { "type": "String" }
     }
   },
+  "traitPackTitle": "Pack +{value}",
+  "@traitPackTitle": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "traitPackLeaderHint": "+{per} Might per living summon ({current} of {max}). Its summons gain +{per} Might while it lives.",
+  "@traitPackLeaderHint": {
+    "placeholders": {
+      "per": { "type": "int" },
+      "current": { "type": "int" },
+      "max": { "type": "int" }
+    }
+  },
+  "traitPackMemberHint": "+{per} Might while its summoner lives.",
+  "@traitPackMemberHint": {
+    "placeholders": {
+      "per": { "type": "int" }
+    }
+  },
+  "traitPackOrphanHint": "Its summoner has fallen: the pack no longer grants anything.",
+  "sheetSummonedTitle": "Summoned",
+  "sheetSummonedHint": "Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.",
   "lootTitle": "Loot: {gold} gold",
   "@lootTitle": {
     "placeholders": {
@@ -1160,10 +1232,19 @@
   "intentNameQuickAttack": "Quick Attack",
   "intentNameDefend": "Defend",
   "intentNameBuff": "Buff Might",
+  "intentNameBreakArmor": "Armor Break",
+  "intentNameSummon": "Summon",
   "sheetIntentAttack": "Will attack the hero for {value} damage.",
   "@sheetIntentAttack": {
     "placeholders": {
       "value": { "type": "int" }
+    }
+  },
+  "sheetIntentMultiAttack": "Will attack the hero {hits} times, for {value} damage per hit.",
+  "@sheetIntentMultiAttack": {
+    "placeholders": {
+      "value": { "type": "int" },
+      "hits": { "type": "int" }
     }
   },
   "sheetIntentDefend": "Will gain {value} Armor.",
@@ -1176,6 +1257,20 @@
   "@sheetIntentBuff": {
     "placeholders": {
       "value": { "type": "int" }
+    }
+  },
+  "sheetIntentBreakArmor": "Will break up to {value} of the hero's Armor, without touching their HP.",
+  "@sheetIntentBreakArmor": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "sheetIntentSummon": "Will summon a {summoned} at its side (it has {current} of {max}).",
+  "@sheetIntentSummon": {
+    "placeholders": {
+      "summoned": { "type": "String" },
+      "current": { "type": "int" },
+      "max": { "type": "int" }
     }
   },
   "sheetIntentAttackAfflict": "Will attack the hero for {value} damage and apply {amount} {status}.",
@@ -1201,6 +1296,37 @@
     }
   },
   "sheetIntentWaiting": "Intent not known yet.",
+  "sheetIntentRuleWeighted": "Picks at random: {options}.",
+  "@sheetIntentRuleWeighted": {
+    "placeholders": {
+      "options": { "type": "String" }
+    }
+  },
+  "intentRuleOptionFirst": "{label} ({weight} in {total})",
+  "@intentRuleOptionFirst": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "weight": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "intentRuleOption": "{label} ({weight} in {total})",
+  "@intentRuleOption": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "weight": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "intentRuleOr": "or",
+  "sheetIntentRuleConditional": "Summons while it has fewer than {max, select, 1{one} 2{two} 3{three} other{{max}}} {summonedPlural}; otherwise, {label}.",
+  "@sheetIntentRuleConditional": {
+    "placeholders": {
+      "max": { "type": "String" },
+      "summonedPlural": { "type": "String" },
+      "label": { "type": "String" }
+    }
+  },
   "heroHpBar": "{current} / {max} HP",
   "@heroHpBar": {
     "placeholders": {

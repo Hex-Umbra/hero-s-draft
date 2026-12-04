@@ -16,7 +16,8 @@ abstract class EnemyEffectStrategy {
   void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike);
 }
 
-/// `damage` vers le héros.
+/// `damage` vers le héros : un jet de dégâts par coup, et le héros mort n'en
+/// reçoit pas un de plus.
 class StrikeHeroStrategy extends EnemyEffectStrategy {
   const StrikeHeroStrategy();
 
@@ -24,17 +25,19 @@ class StrikeHeroStrategy extends EnemyEffectStrategy {
   void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
     assert(effect.target == EnemyEffectTarget.hero);
     final caster = cast.caster!;
-    final (dmg, isCrit) = DamagePipeline.calculate(
-      initialDamage: effect.effect.value,
-      attackerStats: caster.stats,
-      defenderStats: cast.run.currentState.heroStats,
-      charges: cast.charges,
-    );
-
-    cast.run.updateHeroStats((s) => ChargeRules.noteHit(s, cast.charges));
-    final pvBefore = cast.run.currentState.heroStats.currentPv;
-    cast.run.takeDamage(dmg, isCrit: isCrit);
-    strike.hpLost = pvBefore - cast.run.currentState.heroStats.currentPv;
+    for (var hit = 0; hit < effect.effect.hits; hit++) {
+      if (cast.run.currentState.heroStats.currentPv <= 0) return;
+      final (dmg, isCrit) = DamagePipeline.calculate(
+        initialDamage: effect.effect.value,
+        attackerStats: caster.stats,
+        defenderStats: cast.run.currentState.heroStats,
+        charges: cast.charges,
+      );
+      cast.run.updateHeroStats((s) => ChargeRules.noteHit(s, cast.charges));
+      final pvBefore = cast.run.currentState.heroStats.currentPv;
+      cast.run.takeDamage(dmg, isCrit: isCrit);
+      strike.hpLost += pvBefore - cast.run.currentState.heroStats.currentPv;
+    }
   }
 }
 
@@ -138,10 +141,43 @@ class StealGoldStrategy extends EnemyEffectStrategy {
   }
 }
 
+/// `break_armor` vers le héros : l'Armure retirée, plafonnée à celle qu'il a ;
+/// ni critique, ni pipeline de dégâts, aucun PV perdu (B169).
+class BreakArmorStrategy extends EnemyEffectStrategy {
+  const BreakArmorStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.target == EnemyEffectTarget.hero);
+    final removed = math.min(
+      effect.effect.value,
+      cast.run.currentState.heroStats.armure,
+    );
+    if (removed <= 0) return;
+    cast.run.updateHeroStats((s) => s.copyWith(armure: s.armure - removed));
+  }
+}
+
+/// `summon` sur soi : `value` invocations, chacune par le seul écrivain d'un
+/// invoqué ; la première que la garde refuse arrête le lancer (A22).
+class SummonStrategy extends EnemyEffectStrategy {
+  const SummonStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.target == EnemyEffectTarget.self);
+    for (var i = 0; i < effect.effect.value; i++) {
+      if (!cast.combat.summon(cast.casterId)) return;
+    }
+  }
+}
+
 const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'damage': StrikeHeroStrategy(),
   'armor': GainArmorStrategy(),
   'apply_status': ApplyStatusStrategy(),
   'lifesteal': DrainStrategy(),
   'steal_gold': StealGoldStrategy(),
+  'break_armor': BreakArmorStrategy(),
+  'summon': SummonStrategy(),
 };

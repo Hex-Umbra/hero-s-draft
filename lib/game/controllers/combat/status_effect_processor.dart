@@ -54,24 +54,21 @@ class StatusEffectProcessor {
           name: 'Puissance',
           type: StatusType.buff,
           value: mightGain,
-          duration: 3, // 3 tours maximum pour le joueur
+          duration: 2,
           // Le même statut pose à chaque tour : sa Puissance s'additionne
           // comme avant, sans rejoindre celle d'une carte (spec P-43 E0, A2).
           sourceId: StatusSource.status('might_regen'),
         ),
       );
     }
-    // La conversion de `armor_regen` en Puissance temporaire a lieu plus bas,
-    // après ce tic (bloc `armorGain` ci-dessous) : la Puissance qu'elle crée
-    // ne vient donc jamais d'être vieillie le tour même de sa naissance
-    // (spec P-41, §7.2).
-    //
-    // La Puissance issue de `might_regen`, elle, est créée juste au-dessus,
-    // avant ce même tic, et **est** vieillie par lui (3 → 2 tours) : c'est
-    // délibéré, pour préserver le comportement préexistant de `might_regen`,
-    // et non une conséquence du même principe que l'armure. Ne pas aligner
-    // `might_regen` sur `armor_regen` sans rouvrir cette décision.
-    updatedStats = updatedStats.tickStatuses(charges.ids);
+    // La Puissance de `might_regen` naît à 2 tours : ce tic ne la vieillit
+    // plus, la fin du tour du héros le fera ; elle sert ce tour et le suivant,
+    // comme avant (B167). Celle d'`armor_regen` naît après ce tic et garde la
+    // durée de sa règle.
+    updatedStats = updatedStats.tickStatuses(
+      charges.ids,
+      family: StatusFamily.periodic,
+    );
 
     if (armorGain > 0) {
       updatedStats = StatGains.apply(
@@ -131,9 +128,9 @@ class StatusEffectProcessor {
           type: StatusType.buff,
           value: mightGain,
           duration: 1, // 1 tour maximum pour l'ennemi
-          // Une entrée à part, que le tic final ci-dessous retire dans
-          // l'appel même qui la crée : elle ne rejoint plus la Puissance de
-          // l'intention Buff (spec P-43 E0, §4.3 ; ADR-097).
+          // Une entrée à part, qui ne rejoint pas la Puissance de l'intention
+          // Buff (spec P-43 E0, §4.3 ; ADR-097). Durable, elle sert l'action
+          // de la phase, puis vieillit à sa fin (spec P-05 vague 5, A11).
           sourceId: StatusSource.status('might_regen'),
         ),
       );
@@ -148,7 +145,10 @@ class StatusEffectProcessor {
       );
     }
 
-    updatedStats = _heal(updatedStats.tickStatuses(charges.ids), hpGain);
+    updatedStats = _heal(
+      updatedStats.tickStatuses(charges.ids, family: StatusFamily.periodic),
+      hpGain,
+    );
 
     return ChargeRules.decay(updatedStats, charges);
   }

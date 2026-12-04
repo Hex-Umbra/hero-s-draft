@@ -1,6 +1,6 @@
 ### 2.5. Bestiaire
 
-**11 ennemis**, un par dossier `assets/data/enemies/<id>/` (`enemy.json`, `sprite.png` et `sprite_shadow.png`, l'ombre à part, sur la grille fine ×1 — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) — re-comptés le 2026-12-01 (`ls assets/data/enemies/*/enemy.json | wc -l`). Les sept ennemis neufs du tier 1 et le larcin du Gobelin sont *livrés sur la branche `feat/v0.6.4-bestiaire-tier-1`* (vague 4 du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)) ; le Slime, le Squelette et l'Orc ne changent pas de donnée.
+**17 ennemis**, un par dossier `assets/data/enemies/<id>/` (`enemy.json`, `sprite.png` et `sprite_shadow.png`, l'ombre à part, sur la grille fine ×1 — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) — re-comptés le 2026-12-04 (`ls assets/data/enemies/*/enemy.json | wc -l`). Les sept du tier 1 et le larcin du Gobelin sont dans `main` depuis le 2026-12-02 (vague 4, PR #66, `v0.6.4` — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)). **Les six neufs du tier 2, le Squelette repris et les deux clés de pluriel du Rat sont *livrés sur la branche `feat/v0.6.5-bestiaire-tier-2`*** (vague 5, en attente du test, de la fusion et du tag du propriétaire — [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), [ADR-130](../_adr/ADR-130-le-choix-d-intention.md)) ; le Slime et l'Orc ne changent pas de donnée.
 
 | ID | Nom | PV | Dégâts | Tier | Crit | Place | Intentions (le cycle) | Traits | XP · or |
 |:---|:---|:---:|:---:|:---:|:---:|:---:|:---|:---|:---:|
@@ -13,10 +13,16 @@
 | `corbeau_charognard` | Corbeau charognard | 16 | 4 | 1 | 5 % | 1 | [damage 4 → hero, lifesteal 50 % → self] | — | 30 · 11 |
 | `kobold_eclaireur` | Kobold éclaireur | 14 | 4 | 1 | 5 % | 1 | [damage 4 → hero] | esquive 20 % | 30 · 11 |
 | `gobelin` | Gobelin | 28 | 5 | 1 | 10 % | 1 | [damage 5 → hero, **steal_gold 5 → hero**] | — | 35 · 12 |
-| `squelette` | Squelette | 22 | 8 | 2 | 10 % | 1 | [damage 8 → hero], [damage 10 → hero] — cycle de deux | — | 50 · 15 |
+| `rat_alpha` | Rat alpha | 24 | 6 | 2 | 10 % | 1 (empreinte 2) | **sous condition** : [summon `rat` 1, 2 au plus → self] si `can_summon`, sinon [damage 6 → hero] « Morsure » | **meute** (`pack` 1) | 75 · 20 |
+| `squelette` | Squelette | 22 | 8 | 2 | 10 % | 1 | [damage 8 → hero, apply_status `weakness` 1 pour 1 tour → hero], [damage 10 → hero] — cycle de deux, **repris en vague 5** (sprite neuf, sa Faiblesse) | — | 50 · 15 (hors B130) |
+| `zombie_enrage` | Zombie enragé | 26 | 5 | 2 | 10 % | 1 | [damage 5 → hero, apply_status `poison` 2 pour 3 tours → hero], [damage 7 → hero, `poison` 1 pour 3 tours → hero] | — | 50 · 15 |
+| `loup_ombres` | Loup des ombres | 18 | 6 | 2 | 20 % | 1 | **tirage** : [damage 3, **hits 2** → hero] « Morsures », poids 2 ; [damage 9 → hero] « Croc », poids 1 | — | 45 · 14 |
+| `voleur_cryptes` | Voleur des cryptes | 20 | 6 | 2 | 10 % | 1 | [**break_armor 8** → hero], [damage 6 → hero] | — | 50 · 15 |
+| `golem_argile` | Golem d'argile | 30 | 12 | 2 | 10 % | 1 | [armor 10 → self], [damage 12 → hero] | — | 60 · 17 |
+| `harpie` | Harpie | 20 | 6 | 2 | 10 % | 1 | [damage 6 → hero, apply_status `vulnerable` 1 pour 2 tours → hero], [damage 7 → hero] | — | 50 · 15 |
 | `orc` | Orc Furieux | 50 | 8 | 3 | 15 % | 1 | [damage 8 → hero], [apply_status `might` 2 pour 99 tours → self], [damage 12 → hero] — cycle de trois | — | 100 · 25 |
 
-Les familles et leur signature au tier 1 (B2, B131) : le Rat la meute (sa demi-place seule ici), les slimes les charges, l'Araignée le Poison, le Gobelin le larcin, le Corbeau le vol de vie, le Kobold l'esquive. L'XP et l'or du tier 1 suivent **B130** : l'XP au prix de l'acte 1, niveau 1 ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3), arrondi aux 5 du dessous, l'or à 5 + XP / 5 — un test le garde pour chaque ennemi livré sauf l'Orc.
+Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute (sa demi-place seule ici), les slimes les charges, l'Araignée le Poison, le Gobelin le larcin, le Corbeau le vol de vie, le Kobold l'esquive ; au tier 2 : le Rat alpha la meute, le Squelette la Faiblesse, le Zombie la contagion (du Poison à chaque coup), le Loup la curée (plusieurs coups), le Voleur briser l'armure, le Golem l'Armure, la Harpie le Vulnérable. L'XP et l'or suivent **B130** : l'XP au prix de l'acte 1, niveau 1 ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3), arrondi aux 5 du dessous, l'or à 5 + XP / 5 — un test le garde pour chaque ennemi livré sauf l'Orc et le Squelette (B179). Le Rat porte `name_plural_fr` et `name_plural_en` (« rats »), que lit la règle de la fiche de l'alpha.
 
 > [!IMPORTANT]
 > **Le langage des intentions** (vague 3 du bestiaire, B1 — fusionnée dans `main` le 2026-11-30 par
@@ -27,17 +33,18 @@ Les familles et leur signature au tier 1 (B2, B131) : le Rat la meute (sa demi-p
 > l'ancien format (`type`/`value` à la racine) compris. La valeur d'un `damage` suit l'échelle
 > d'apparition et la Puissance ; tout autre effet se pose tel qu'écrit. Le nom affiché (« Attaque
 > Lourde », « Défense », « Buff Puissance ») se lit sur le premier effet, après l'échelle, aux seuils
-> 6, 12 et 20 (`IntentKind`). **Il n'y a plus de tirage au hasard** : un ennemi sans intention
-> n'existe plus.
+> 6, 12 et 20 (`IntentKind`). Un ennemi sans intention n'existe plus. *Depuis la vague 5, sur sa
+> branche* : le cycle reste le défaut, mais une intention peut se tirer au poids ou sous condition
+> (ci-dessous, [ADR-130](../_adr/ADR-130-le-choix-d-intention.md)).
 
 > [!IMPORTANT]
-> **Les mécanismes du tier 1** (vague 4, sur sa branche — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)).
+> **Les mécanismes du tier 1** (vague 4, fusionnée dans `main` le 2026-12-02 par la PR #66 — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)).
 > - **Deux effets au plus par intention** (B56) : un coup (`damage` → `hero`), puis un **complément**.
 >   Chaque ligne de la table dit son rôle (en tête ou en complément) et si elle a un prix :
 >
 >   | Ligne | Rôle | Prix | Règle |
 >   |:---|:---:|:---:|:---|
->   | `damage` → hero | tête | — | Le coup ; deux `damage` sont refusés (plusieurs coups : vague 5) |
+>   | `damage` → hero | tête | — | Le coup ; deux `damage` sont refusés — plusieurs coups s'écrivent `hits` sur un seul (vague 5, ci-dessous) |
 >   | `armor` → self, `apply_status` `might` → self | tête | — | Inchangés ; la Puissance de l'Orc ne paie rien |
 >   | `apply_status` → hero, statut `poison` | complément | +6 | `duration` exigée |
 >   | `apply_status` → hero, charge `freeze`, `burn`, `shock` | complément | +6 | `duration` refusée ; posée par la règle des charges ([`_rules/04-00`](04-00-alterations-d-etat-statuts.md) §4.5) |
@@ -62,6 +69,40 @@ Les familles et leur signature au tier 1 (B2, B131) : le Rat la meute (sa demi-p
 >   « Traits » avant les bonus (B142). « Esquive ! » et « Riposte ! » flottent en vert.
 
 > [!IMPORTANT]
+> **Les mécanismes du tier 2** (vague 5, sur la branche `feat/v0.6.5-bestiaire-tier-2` —
+> [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), [ADR-130](../_adr/ADR-130-le-choix-d-intention.md)).
+> - **La table s'étend** :
+>
+>   | Ligne | Rôle | Prix | Règle |
+>   |:---|:---:|:---:|:---|
+>   | `damage` → hero, **`hits` N** | tête | — | N coups, chacun résolu à part, Puissance comprise à chaque coup, sans plancher ([`_rules/03-14`](03-14-couts-combines-croissance-et-multi-coups.md)) ; aucun complément après un coup multiple. Pastille « 3×2 », au palier du total |
+>   | `apply_status` → hero, statut `poison`, **`weakness`**, **`vulnerable`** | complément | +6 | `duration` exigée ; leurs pastilles à l'icône et à la couleur du statut |
+>   | **`break_armor`** → hero | tête | +6 | **Brise-armure N** : retire jusqu'à N d'armure au héros, et rien d'autre — ni PV, ni critique, ni *Ferveur* ; sans armure, rien. Valeur écrite à tout acte (B181) ; ruée, son d'attaque, « −N » bleu au bouclier ([`_rules/03-2`](03-2-gestion-de-l-armure.md)) |
+>   | **`summon`** → self, `enemyId`, `max` | tête | +6 | **L'invocation** : `value` invoqués de `enemyId`, `max` vivants au plus ; pastille « Invocation +1 », l'infobulle dit le compte (« il en a 0 sur 2 ») |
+>
+> - **L'invocation** (B23 à B27, B172 à B175, B178, B182). L'invoqué naît à l'échelle du combat, entre
+>   **contre son invocateur** — le premier à droite, le second à gauche, puis du côté le moins garni —,
+>   avec le premier pas de son cycle, et **n'agit qu'à la phase suivante**. **Il est marqué** : ni XP, ni
+>   or, ni *Frénésie*, ni relique « à chaque ennemi abattu » ; il compte parmi les vivants et retient la
+>   victoire ; sa fiche le dit (« 🔗 Invoqué »). Rien ne se lance si l'invocateur a déjà `max` invoqués
+>   vivants ou si le plateau compte six ennemis. Un invocateur mort laisse ses invoqués, orphelins. **Un
+>   invoqué n'invoque pas** (refusé au registre). Sa place et son prix : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md).
+> - **La meute** (`pack`, B176, B177). Un trait sans chance : `{ "type": "pack", "value": 1 }`. L'alpha
+>   gagne +1 Puissance par rat invoqué vivant, chaque rat invoqué +1 tant que son alpha vit, un orphelin
+>   0 ; **un rat libre n'a pas le trait**. 🐾 « +N » en vert en tête des statuts, la Puissance du moment ;
+>   la section « Traits » de la fiche dit le lien et le compte. Seul l'invocateur au trait est **chef de
+>   meute** : un seul à l'écran.
+> - **Le choix d'intention** (B166, B171, B180). Sans clé, le **cycle** ; `weight` sur toutes, le
+>   **tirage pondéré** (le Loup) ; `when` sur toutes sauf la dernière, la **condition** — la première qui
+>   tient, sinon la dernière (l'alpha). Une seule condition, `can_summon`, lue sur l'état des ennemis au
+>   tirage, jamais sur celui du héros. **Une intention annoncée ne change plus.** La pastille ne porte
+>   aucune marque ; **la fiche dit la règle** — « Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou
+>   Croc 9 (1 sur 3). », « Invoque tant qu'il a moins de deux rats ; sinon, Morsure 6. » —, chaque option
+>   à la valeur effective, nommée par sa clé `name_fr` / `name_en` si elle en porte une.
+> - **La durée d'un statut** (B167) et **l'armure d'un ennemi** (B168) changent pour tous :
+>   [`_rules/04-00`](04-00-alterations-d-etat-statuts.md), [`_rules/03-2`](03-2-gestion-de-l-armure.md).
+
+> [!IMPORTANT]
 > **Refonte du Scaling de Difficulté par Acte — Escalier Géométrique & Déblocage de Tier (branche `feature/combat_scaling`, mergée vers `main` via PR #20, livrée en v0.4.5)** :
 > L'ancien système comptait l'Acte **deux fois** : une fois dans `enemyLevel`, une seconde fois directement dans les multiplicateurs HP/Dégâts (introduits par ADR-066), provoquant une explosion de difficulté incontrôlée en mode endless (ex : Acte 25 ≈ x36.5 HP par le seul effet de l'Acte). La correction rend `enemyLevel` **strictement indépendant de l'Acte** — l'Acte n'apparaît plus que dans un facteur d'escalier géométrique dédié, ce qui rend le double comptage impossible par construction plutôt que patché numériquement. Voir `decisionLog.md` (ADR-070) pour l'arbitrage complet et `docs/superpowers/specs/2026-07-24-combat-difficulty-scaling-design.md` pour les valeurs numériques détaillées.
 
@@ -80,7 +121,7 @@ Les familles et leur signature au tier 1 (B2, B131) : le Rat la meute (sa demi-p
   - **Multiplicateur HP** : $(1.0 + 0.06 \times (EnemyLevel - 1)) \times ActFactor_{HP} \times NodeMultiplier$
   - **Multiplicateur Dégâts** : $(1.0 + 0.04 \times (EnemyLevel - 1)) \times ActFactor_{Dmg} \times NodeMultiplier$
   - Où $NodeMultiplier$ vaut $3.0$ pour un Boss, $1.5$ pour un Élite, et $1.0$ sinon.
-- **Déblocage de tier d'ennemi tous les 5 actes** (resserré de 10 à 5 actes par ADR-072) : $UnlockedTier = \min(3, 1 + \lfloor (Act - 1)/5 \rfloor)$. Le pool d'ennemis disponibles est filtré à `tier <= UnlockedTier` avant la sélection par budget (repli automatique sur le pool complet si ce filtre viderait la sélection). **Gating strict assumé** : le Squelette (tier 2), auparavant accessible dès l'Acte 2 via la sélection molle par budget, n'est plus disponible avant l'**Acte 6** (tier 3 avant l'**Acte 11**). Ce compromis de design conscient réduit la variété d'ennemis des Actes 1-5 (fenêtre resserrée depuis les Actes 1-10) au roster du tier 1 — neuf ennemis depuis la vague 4 du bestiaire, sur sa branche (ci-dessus).
+- **Déblocage de tier d'ennemi tous les 5 actes** (resserré de 10 à 5 actes par ADR-072) : $UnlockedTier = \min(3, 1 + \lfloor (Act - 1)/5 \rfloor)$. Le pool d'ennemis disponibles est filtré à `tier <= UnlockedTier` avant la sélection par budget (repli automatique sur le pool complet si ce filtre viderait la sélection). **Gating strict assumé** : le Squelette (tier 2), auparavant accessible dès l'Acte 2 via la sélection molle par budget, n'est plus disponible avant l'**Acte 6** (tier 3 avant l'**Acte 11**). Ce compromis de design conscient réduit la variété d'ennemis des Actes 1-5 (fenêtre resserrée depuis les Actes 1-10) au roster du tier 1 — neuf ennemis depuis la vague 4 du bestiaire (ci-dessus) ; le tier 2, sept ennemis depuis la vague 5, sur sa branche, s'ouvre à l'acte 6.
 - *Comparaison Acte 25 (effet de l'Acte isolé, niveau joueur constant) : ancien système double-compté ≈ x36.5 HP / x18.2 Dégâts → palier 5 actes (ADR-070) ≈ x3.99 HP / x2.73 Dégâts → palier 2 actes (ADR-072, actuel) ≈ x36.64 HP / x14.55 Dégâts.*
 
 > [!IMPORTANT]
@@ -99,4 +140,4 @@ Les familles et leur signature au tier 1 (B2, B131) : le Rat la meute (sa demi-p
 | Élite | ×1.5 | ×1.5 | 2-3 |
 | Boss | ×3.0 | ×2.0 | 1 |
 
-Le **nombre** se lit en **places** depuis la vague 4 (sur sa branche) : un Rat compte une demie — plafonds par acte et plateau à [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §4 et §5.
+Le **nombre** se lit en **places** depuis la vague 4 : un Rat compte une demie, et depuis la vague 5 (sur sa branche) un invocateur compte son empreinte, l'alpha deux places — plafonds par acte et plateau à [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §4 et §5.

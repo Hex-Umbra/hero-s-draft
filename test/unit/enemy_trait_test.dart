@@ -61,10 +61,10 @@ void main() {
       }
       final dodge = EnemyTrait.fromJson({'type': 'dodge', 'chance': 20});
       expect(dodge.kind, TraitKind.dodge);
-      expect(dodge.chance, 20);
+      expect((dodge as ChanceTrait).chance, 20);
       final riposte = EnemyTrait.fromJson(freezeRiposte());
       expect(riposte.kind, TraitKind.riposte);
-      expect(riposte.chance, 50);
+      expect((riposte as ChanceTrait).chance, 50);
     });
 
     test('une riposte de Poison, sa duree comprise, est admise', () {
@@ -110,7 +110,7 @@ void main() {
         () => EnemyTrait.fromJson({'type': 'dodge', 'chanse': 20}),
         refusing(
           'clé `chanse` refusée sur un trait — admises : '
-          '`type`, `chance`, `effects`',
+          '`type`, `chance`, `effects`, `value`',
         ),
       );
     });
@@ -245,7 +245,7 @@ void main() {
         intents: [attackIntent(1)],
       );
       final carried = data.withTraits(const [DodgeTrait(10)]);
-      expect(carried.traits.single.chance, 10);
+      expect((carried.traits.single as ChanceTrait).chance, 10);
       expect(carried.id, 'rat');
       expect(carried.place, 0.5);
       expect(carried.intents, data.intents);
@@ -277,6 +277,55 @@ void main() {
       expect(
         [for (final t in back.data.traits) t.toJson()],
         [for (final t in data.traits) t.toJson()],
+      );
+    });
+
+    test('pack : value entier >= 1, lu', () {
+      final trait = EnemyTrait.fromJson({'type': 'pack', 'value': 1});
+
+      expect(trait, isA<PackTrait>());
+      expect((trait as PackTrait).value, 1);
+      expect(trait.kind, TraitKind.pack);
+    });
+
+    test('pack : chance ou effects refuses ; value absente, sous 1, ou hors de '
+        'pack, refusee', () {
+      expect(
+        () => EnemyTrait.fromJson({'type': 'pack', 'value': 1, 'chance': 20}),
+        refusing('`pack` refuse `chance` et `effects`'),
+      );
+      expect(
+        () => EnemyTrait.fromJson(
+            {'type': 'pack', 'value': 1, 'effects': <Object>[]}),
+        refusing('`pack` refuse `chance` et `effects`'),
+      );
+      for (final value in [null, 0, -1, '1']) {
+        expect(
+          () => EnemyTrait.fromJson({'type': 'pack', 'value': ?value}),
+          refusing('`pack` exige `value`, au moins 1'),
+          reason: '$value',
+        );
+      }
+      expect(
+        () => EnemyTrait.fromJson({'type': 'dodge', 'chance': 20, 'value': 1}),
+        refusing('`value` ne se lit que sur `pack`'),
+      );
+    });
+
+    test('pack : aller-retour JSON', () {
+      const trait = PackTrait(2);
+
+      expect(EnemyTrait.fromJson(trait.toJson()).toJson(), trait.toJson());
+      expect(trait.toJson(), {'type': 'pack', 'value': 2});
+    });
+
+    test('seuls les traits a chance en portent une : ChanceTrait', () {
+      expect(const DodgeTrait(20), isA<ChanceTrait>());
+      expect(EnemyTrait.fromJson(freezeRiposte()), isA<ChanceTrait>());
+      expect(const PackTrait(1), isNot(isA<ChanceTrait>()));
+      expect(
+        () => EnemyTrait.fromJson({'type': 'dodge'}),
+        refusing('chance `null` — admise : de 1 à 100'),
       );
     });
   });

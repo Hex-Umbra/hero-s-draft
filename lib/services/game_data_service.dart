@@ -17,6 +17,8 @@ import '../models/data/level_up_reward_data.dart';
 import '../models/data/game_data_registry.dart';
 import '../models/data/signature_data.dart';
 import '../models/data/audio_data.dart';
+import '../models/enemy_intent.dart';
+import '../models/enemy_trait.dart';
 import '../models/data/xp_curve_data.dart';
 import 'game_data_loader.dart';
 
@@ -157,10 +159,17 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
         inject: (c) => {'id': c[0]}),
   ]);
 
-  final enemies = await loader.loadAll<EnemyData>([
+  final loadedEnemies = await loader.loadAll<EnemyData>([
     EntitySource('assets/data/enemies/*/enemy.json', EnemyData.fromJson,
         inject: (c) => {'id': c[0]}),
   ]);
+
+  // Chaque invocation se relie a l ennemi qu elle nomme (spec P-05 vague 5,
+  // A15) ; les fautes croisees que `resolveSummons` nomme sont des fautes du
+  // registre.
+  final summons = resolveSummons(loadedEnemies);
+  summons.faults.forEach(loader.fault);
+  final enemies = summons.enemies;
 
   final charges = ChargeCatalog.of(await loader.loadAll<ChargeData>([chargeSource]));
 
@@ -235,6 +244,58 @@ List<String> tierMarkFaults({
         'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
             'sans marque dans assets/data/tier_marks/',
   ];
+}
+
+/// Relie chaque invocateur de [enemies] a l ennemi qu il invoque (spec P-05
+/// vague 5, A15) : rendu `withSummon`, l invoque et son `max`. Les fautes, un
+/// `enemyId` inconnu, un invoque qui invoque a son tour, l invoque d une
+/// intention `can_summon` sans pluriel (B180), un porteur de `pack` qui
+/// n invoque pas et un invoque qui porte `pack`, sont levees toutes ensemble ;
+/// l invocateur fautif reste sans lien.
+({List<EnemyData> enemies, List<String> faults}) resolveSummons(
+  List<EnemyData> enemies,
+) {
+  final byId = {for (final enemy in enemies) enemy.id: enemy};
+  final summonedIds = {
+    for (final enemy in enemies)
+      if (enemy.summonSpec != null) enemy.summonSpec!.enemyId,
+  };
+  final faults = <String>[];
+  final resolved = <EnemyData>[];
+  for (final enemy in enemies) {
+    final spec = enemy.summonSpec;
+    final summoned = spec == null ? null : byId[spec.enemyId];
+    if (spec == null) {
+      if (!summonedIds.contains(enemy.id) &&
+          enemy.traits.any((t) => t is PackTrait)) {
+        faults.add('`${enemy.id}` porte `pack` sans invoquer');
+      }
+      resolved.add(enemy);
+    } else if (summoned == null) {
+      faults.add(
+        '`${enemy.id}` invoque `${spec.enemyId}`, inconnu au registre',
+      );
+      resolved.add(enemy);
+    } else if (summoned.summonSpec != null) {
+      faults.add(
+        '`${spec.enemyId}`, invoqué par `${enemy.id}`, invoque à son tour',
+      );
+      resolved.add(enemy);
+    } else if (summoned.traits.any((t) => t is PackTrait)) {
+      faults.add('`${spec.enemyId}`, invoqué par `${enemy.id}`, porte `pack`');
+      resolved.add(enemy);
+    } else {
+      if (summoned.namePluralFr == null &&
+          enemy.intents.any((i) => i.when == IntentCondition.canSummon)) {
+        faults.add(
+          '`${spec.enemyId}`, invoqué par `${enemy.id}` sous `can_summon`, '
+          'exige `name_plural_fr` et `name_plural_en`',
+        );
+      }
+      resolved.add(enemy.withSummon(SummonLink(summoned, spec.max)));
+    }
+  }
+  return (enemies: resolved, faults: faults);
 }
 
 /// Charge et met en cache toutes les donnees du jeu au demarrage.

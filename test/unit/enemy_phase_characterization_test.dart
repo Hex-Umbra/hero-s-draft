@@ -353,44 +353,44 @@ t2 fr | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Attaque Dév
 t2 en | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage and steal 5 gold. | Devastating Attack | Will attack the hero for 48 damage and steal 5 gold.
 t2 | heros 4904/0 statuts  charges  coups  | ennemi 416 arm 0 M 48 might  gel false''',
     'squelette normal crit0': r'''
-t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
-t1 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
-t1 | heros 4992/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t1 fr | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse. | Attaque | Attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse.
+t1 en | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage and apply 1 Weakness. | Attack | Will attack the hero for 8 damage and apply 1 Weakness.
+t1 | heros 4992/0 statuts weakness:1:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
 t2 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Squelette attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t2 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Skeleton will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t2 | heros 4982/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
-t3 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
-t3 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
-t3 | heros 4974/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t2 | heros 4982/0 statuts weakness:1:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t3 fr | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse. | Attaque | Attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse.
+t3 en | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage and apply 1 Weakness. | Attack | Will attack the hero for 8 damage and apply 1 Weakness.
+t3 | heros 4974/0 statuts weakness:2:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
 t4 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Squelette attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t4 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Skeleton will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t4 | heros 4964/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false''',
+t4 | heros 4964/0 statuts weakness:2:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false''',
     'squelette elite crit0': r'''
-t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
-t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
-t1 | heros 4972/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t1 fr | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse.
+t1 en | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 28 damage and apply 1 Weakness.
+t1 | heros 4972/0 statuts weakness:1:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
 t2 fr | e2d3/ffc0392b/35/false/false | Attaque Dévastatrice : 35 | À son tour, Squelette attaquera le héros pour 35 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 35 dégâts.
 t2 en | e2d3/ffc0392b/35/false/false | Devastating Attack: 35 | On its turn, Skeleton will attack the hero for 35 damage. | Devastating Attack | Will attack the hero for 35 damage.
-t2 | heros 4937/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
-t3 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
-t3 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
-t3 | heros 4909/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t2 | heros 4937/0 statuts weakness:1:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t3 fr | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse.
+t3 en | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 28 damage and apply 1 Weakness.
+t3 | heros 4909/0 statuts weakness:2:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
 t4 fr | e2d3/ffc0392b/35/false/false | Attaque Dévastatrice : 35 | À son tour, Squelette attaquera le héros pour 35 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 35 dégâts.
 t4 en | e2d3/ffc0392b/35/false/false | Devastating Attack: 35 | On its turn, Skeleton will attack the hero for 35 damage. | Devastating Attack | Will attack the hero for 35 damage.
-t4 | heros 4874/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false''',
+t4 | heros 4874/0 statuts weakness:2:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false''',
     'squelette boss crit0': r'''
-t1 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
-t1 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
-t1 | heros 4923/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t1 fr | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse.
+t1 en | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 77 damage and apply 1 Weakness.
+t1 | heros 4923/0 statuts weakness:1:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
 t2 fr | e2d3/ffc0392b/96/false/false | Attaque Dévastatrice : 96 | À son tour, Squelette attaquera le héros pour 96 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 96 dégâts.
 t2 en | e2d3/ffc0392b/96/false/false | Devastating Attack: 96 | On its turn, Skeleton will attack the hero for 96 damage. | Devastating Attack | Will attack the hero for 96 damage.
-t2 | heros 4827/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
-t3 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
-t3 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
-t3 | heros 4750/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t2 | heros 4827/0 statuts weakness:1:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t3 fr | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse.
+t3 en | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 77 damage and apply 1 Weakness.
+t3 | heros 4750/0 statuts weakness:2:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
 t4 fr | e2d3/ffc0392b/96/false/false | Attaque Dévastatrice : 96 | À son tour, Squelette attaquera le héros pour 96 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 96 dégâts.
 t4 en | e2d3/ffc0392b/96/false/false | Devastating Attack: 96 | On its turn, Skeleton will attack the hero for 96 damage. | Devastating Attack | Will attack the hero for 96 damage.
-t4 | heros 4654/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false''',
+t4 | heros 4654/0 statuts weakness:2:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false''',
     'orc normal crit0': r'''
 t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Orc Furieux attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
 t1 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Furious Orc will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
@@ -400,16 +400,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4992/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:99:enemy:orc gel false
 t3 fr | e6e3/ffe74c3c/14/false/false | Attaque Lourde : 14 | À son tour, Orc Furieux attaquera le héros pour 14 dégâts. | Attaque Lourde | Attaquera le héros pour 14 dégâts.
 t3 en | e6e3/ffe74c3c/14/false/false | Heavy Attack: 14 | On its turn, Furious Orc will attack the hero for 14 damage. | Heavy Attack | Will attack the hero for 14 damage.
-t3 | heros 4978/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:99:enemy:orc gel false
+t3 | heros 4978/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:98:enemy:orc gel false
 t4 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Orc Furieux attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t4 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Furious Orc will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t4 | heros 4968/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:99:enemy:orc gel false
+t4 | heros 4968/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4968/0 statuts  charges  coups  | ennemi 50 arm 0 M 12 might 4:99:enemy:orc gel false
 t6 fr | e6e3/ffe74c3c/16/false/false | Attaque Lourde : 16 | À son tour, Orc Furieux attaquera le héros pour 16 dégâts. | Attaque Lourde | Attaquera le héros pour 16 dégâts.
 t6 en | e6e3/ffe74c3c/16/false/false | Heavy Attack: 16 | On its turn, Furious Orc will attack the hero for 16 damage. | Heavy Attack | Will attack the hero for 16 damage.
-t6 | heros 4952/0 statuts  charges  coups  | ennemi 50 arm 0 M 12 might 4:99:enemy:orc gel false''',
+t6 | heros 4952/0 statuts  charges  coups  | ennemi 50 arm 0 M 12 might 4:98:enemy:orc gel false''',
     'orc elite crit0': r'''
 t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Orc Furieux attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
 t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Furious Orc will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
@@ -419,16 +419,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4972/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/44/false/false | Attaque Dévastatrice : 44 | À son tour, Orc Furieux attaquera le héros pour 44 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 44 dégâts.
 t3 en | e2d3/ffc0392b/44/false/false | Devastating Attack: 44 | On its turn, Furious Orc will attack the hero for 44 damage. | Devastating Attack | Will attack the hero for 44 damage.
-t3 | heros 4928/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t3 | heros 4928/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/30/false/false | Attaque Dévastatrice : 30 | À son tour, Orc Furieux attaquera le héros pour 30 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 30 dégâts.
 t4 en | e2d3/ffc0392b/30/false/false | Devastating Attack: 30 | On its turn, Furious Orc will attack the hero for 30 damage. | Devastating Attack | Will attack the hero for 30 damage.
-t4 | heros 4898/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t4 | heros 4898/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4898/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/46/false/false | Attaque Dévastatrice : 46 | À son tour, Orc Furieux attaquera le héros pour 46 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 46 dégâts.
 t6 en | e2d3/ffc0392b/46/false/false | Devastating Attack: 46 | On its turn, Furious Orc will attack the hero for 46 damage. | Devastating Attack | Will attack the hero for 46 damage.
-t6 | heros 4852/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false''',
+t6 | heros 4852/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:98:enemy:orc gel false''',
     'orc boss crit0': r'''
 t1 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Orc Furieux attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
 t1 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Furious Orc will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
@@ -438,16 +438,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4923/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/118/false/false | Attaque Dévastatrice : 118 | À son tour, Orc Furieux attaquera le héros pour 118 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 118 dégâts.
 t3 en | e2d3/ffc0392b/118/false/false | Devastating Attack: 118 | On its turn, Furious Orc will attack the hero for 118 damage. | Devastating Attack | Will attack the hero for 118 damage.
-t3 | heros 4805/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:99:enemy:orc gel false
+t3 | heros 4805/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/79/false/false | Attaque Dévastatrice : 79 | À son tour, Orc Furieux attaquera le héros pour 79 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 79 dégâts.
 t4 en | e2d3/ffc0392b/79/false/false | Devastating Attack: 79 | On its turn, Furious Orc will attack the hero for 79 damage. | Devastating Attack | Will attack the hero for 79 damage.
-t4 | heros 4726/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:99:enemy:orc gel false
+t4 | heros 4726/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4726/0 statuts  charges  coups  | ennemi 743 arm 0 M 81 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/120/false/false | Attaque Dévastatrice : 120 | À son tour, Orc Furieux attaquera le héros pour 120 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 120 dégâts.
 t6 en | e2d3/ffc0392b/120/false/false | Devastating Attack: 120 | On its turn, Furious Orc will attack the hero for 120 damage. | Devastating Attack | Will attack the hero for 120 damage.
-t6 | heros 4606/0 statuts  charges  coups  | ennemi 743 arm 0 M 81 might 4:99:enemy:orc gel false''',
+t6 | heros 4606/0 statuts  charges  coups  | ennemi 743 arm 0 M 81 might 4:98:enemy:orc gel false''',
     'orc elite armure 5': r'''
 t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Orc Furieux attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
 t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Furious Orc will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
@@ -457,16 +457,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4977/5 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/44/false/false | Attaque Dévastatrice : 44 | À son tour, Orc Furieux attaquera le héros pour 44 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 44 dégâts.
 t3 en | e2d3/ffc0392b/44/false/false | Devastating Attack: 44 | On its turn, Furious Orc will attack the hero for 44 damage. | Devastating Attack | Will attack the hero for 44 damage.
-t3 | heros 4938/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t3 | heros 4938/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/30/false/false | Attaque Dévastatrice : 30 | À son tour, Orc Furieux attaquera le héros pour 30 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 30 dégâts.
 t4 en | e2d3/ffc0392b/30/false/false | Devastating Attack: 30 | On its turn, Furious Orc will attack the hero for 30 damage. | Devastating Attack | Will attack the hero for 30 damage.
-t4 | heros 4913/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t4 | heros 4913/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4913/5 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/46/false/false | Attaque Dévastatrice : 46 | À son tour, Orc Furieux attaquera le héros pour 46 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 46 dégâts.
 t6 en | e2d3/ffc0392b/46/false/false | Devastating Attack: 46 | On its turn, Furious Orc will attack the hero for 46 damage. | Devastating Attack | Will attack the hero for 46 damage.
-t6 | heros 4872/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false''',
+t6 | heros 4872/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:98:enemy:orc gel false''',
     'orc elite vulnerable 2': r'''
 t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Orc Furieux attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
 t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Furious Orc will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
@@ -476,16 +476,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4958/0 statuts vulnerable:2:99 charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/44/false/false | Attaque Dévastatrice : 44 | À son tour, Orc Furieux attaquera le héros pour 44 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 44 dégâts.
 t3 en | e2d3/ffc0392b/44/false/false | Devastating Attack: 44 | On its turn, Furious Orc will attack the hero for 44 damage. | Devastating Attack | Will attack the hero for 44 damage.
-t3 | heros 4892/0 statuts vulnerable:2:99 charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t3 | heros 4892/0 statuts vulnerable:2:99 charges  coups  | ennemi 240 arm 0 M 30 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/30/false/false | Attaque Dévastatrice : 30 | À son tour, Orc Furieux attaquera le héros pour 30 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 30 dégâts.
 t4 en | e2d3/ffc0392b/30/false/false | Devastating Attack: 30 | On its turn, Furious Orc will attack the hero for 30 damage. | Devastating Attack | Will attack the hero for 30 damage.
-t4 | heros 4847/0 statuts vulnerable:2:99 charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t4 | heros 4847/0 statuts vulnerable:2:99 charges  coups  | ennemi 240 arm 0 M 30 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4847/0 statuts vulnerable:2:99 charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/46/false/false | Attaque Dévastatrice : 46 | À son tour, Orc Furieux attaquera le héros pour 46 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 46 dégâts.
 t6 en | e2d3/ffc0392b/46/false/false | Devastating Attack: 46 | On its turn, Furious Orc will attack the hero for 46 damage. | Devastating Attack | Will attack the hero for 46 damage.
-t6 | heros 4778/0 statuts vulnerable:2:99 charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false''',
+t6 | heros 4778/0 statuts vulnerable:2:99 charges  coups  | ennemi 240 arm 0 M 32 might 4:98:enemy:orc gel false''',
     'orc elite foudre 2': r'''
 t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Orc Furieux attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
 t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Furious Orc will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
@@ -495,16 +495,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4970/0 statuts shock:2:1 charges shock:2 coups 2 | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/44/false/false | Attaque Dévastatrice : 44 | À son tour, Orc Furieux attaquera le héros pour 44 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 44 dégâts.
 t3 en | e2d3/ffc0392b/44/false/false | Devastating Attack: 44 | On its turn, Furious Orc will attack the hero for 44 damage. | Devastating Attack | Will attack the hero for 44 damage.
-t3 | heros 4924/0 statuts shock:2:1 charges shock:2 coups 2,2 | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t3 | heros 4924/0 statuts shock:2:1 charges shock:2 coups 2,2 | ennemi 240 arm 0 M 30 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/30/false/false | Attaque Dévastatrice : 30 | À son tour, Orc Furieux attaquera le héros pour 30 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 30 dégâts.
 t4 en | e2d3/ffc0392b/30/false/false | Devastating Attack: 30 | On its turn, Furious Orc will attack the hero for 30 damage. | Devastating Attack | Will attack the hero for 30 damage.
-t4 | heros 4892/0 statuts shock:2:1 charges shock:2 coups 2,2,2 | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t4 | heros 4892/0 statuts shock:2:1 charges shock:2 coups 2,2,2 | ennemi 240 arm 0 M 30 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4892/0 statuts shock:2:1 charges shock:2 coups 2,2,2 | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/46/false/false | Attaque Dévastatrice : 46 | À son tour, Orc Furieux attaquera le héros pour 46 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 46 dégâts.
 t6 en | e2d3/ffc0392b/46/false/false | Devastating Attack: 46 | On its turn, Furious Orc will attack the hero for 46 damage. | Devastating Attack | Will attack the hero for 46 damage.
-t6 | heros 4844/0 statuts shock:2:1 charges shock:2 coups 2,2,2,2 | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false''',
+t6 | heros 4844/0 statuts shock:2:1 charges shock:2 coups 2,2,2,2 | ennemi 240 arm 0 M 32 might 4:98:enemy:orc gel false''',
     'orc elite foudre 3': r'''
 t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Orc Furieux attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
 t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Furious Orc will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
@@ -514,16 +514,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4966/0 statuts  charges shock:0 coups 6 | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/44/false/false | Attaque Dévastatrice : 44 | À son tour, Orc Furieux attaquera le héros pour 44 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 44 dégâts.
 t3 en | e2d3/ffc0392b/44/false/false | Devastating Attack: 44 | On its turn, Furious Orc will attack the hero for 44 damage. | Devastating Attack | Will attack the hero for 44 damage.
-t3 | heros 4922/0 statuts  charges shock:0 coups 6 | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t3 | heros 4922/0 statuts  charges shock:0 coups 6 | ennemi 240 arm 0 M 30 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/30/false/false | Attaque Dévastatrice : 30 | À son tour, Orc Furieux attaquera le héros pour 30 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 30 dégâts.
 t4 en | e2d3/ffc0392b/30/false/false | Devastating Attack: 30 | On its turn, Furious Orc will attack the hero for 30 damage. | Devastating Attack | Will attack the hero for 30 damage.
-t4 | heros 4892/0 statuts  charges shock:0 coups 6 | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t4 | heros 4892/0 statuts  charges shock:0 coups 6 | ennemi 240 arm 0 M 30 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4892/0 statuts  charges shock:0 coups 6 | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/46/false/false | Attaque Dévastatrice : 46 | À son tour, Orc Furieux attaquera le héros pour 46 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 46 dégâts.
 t6 en | e2d3/ffc0392b/46/false/false | Devastating Attack: 46 | On its turn, Furious Orc will attack the hero for 46 damage. | Devastating Attack | Will attack the hero for 46 damage.
-t6 | heros 4846/0 statuts  charges shock:0 coups 6 | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false''',
+t6 | heros 4846/0 statuts  charges shock:0 coups 6 | ennemi 240 arm 0 M 32 might 4:98:enemy:orc gel false''',
     'orc elite faiblesse 1': r'''
 t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Orc Furieux attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
 t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Furious Orc will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
@@ -533,35 +533,35 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4979/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/44/false/false | Attaque Dévastatrice : 44 | À son tour, Orc Furieux attaquera le héros pour 44 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 44 dégâts.
 t3 en | e2d3/ffc0392b/44/false/false | Devastating Attack: 44 | On its turn, Furious Orc will attack the hero for 44 damage. | Devastating Attack | Will attack the hero for 44 damage.
-t3 | heros 4946/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t3 | heros 4946/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/30/false/false | Attaque Dévastatrice : 30 | À son tour, Orc Furieux attaquera le héros pour 30 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 30 dégâts.
 t4 en | e2d3/ffc0392b/30/false/false | Devastating Attack: 30 | On its turn, Furious Orc will attack the hero for 30 damage. | Devastating Attack | Will attack the hero for 30 damage.
-t4 | heros 4923/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t4 | heros 4923/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4923/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/46/false/false | Attaque Dévastatrice : 46 | À son tour, Orc Furieux attaquera le héros pour 46 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 46 dégâts.
 t6 en | e2d3/ffc0392b/46/false/false | Devastating Attack: 46 | On its turn, Furious Orc will attack the hero for 46 damage. | Devastating Attack | Will attack the hero for 46 damage.
-t6 | heros 4888/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false''',
+t6 | heros 4888/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:98:enemy:orc gel false''',
     'orc elite puissance -3': r'''
 t1 fr | e2d3/ffc0392b/25/false/false | Attaque Dévastatrice : 25 | À son tour, Orc Furieux attaquera le héros pour 25 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 25 dégâts.
 t1 en | e2d3/ffc0392b/25/false/false | Devastating Attack: 25 | On its turn, Furious Orc will attack the hero for 25 damage. | Devastating Attack | Will attack the hero for 25 damage.
 t1 | heros 4975/0 statuts  charges  coups  | ennemi 240 arm 0 M 25 might -3:99:null gel false
 t2 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
-t2 | heros 4975/0 statuts  charges  coups  | ennemi 240 arm 0 M 27 might -3:99:null,2:99:enemy:orc gel false
+t2 | heros 4975/0 statuts  charges  coups  | ennemi 240 arm 0 M 27 might -3:98:null,2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/41/false/false | Attaque Dévastatrice : 41 | À son tour, Orc Furieux attaquera le héros pour 41 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 41 dégâts.
 t3 en | e2d3/ffc0392b/41/false/false | Devastating Attack: 41 | On its turn, Furious Orc will attack the hero for 41 damage. | Devastating Attack | Will attack the hero for 41 damage.
-t3 | heros 4934/0 statuts  charges  coups  | ennemi 240 arm 0 M 27 might -3:99:null,2:99:enemy:orc gel false
+t3 | heros 4934/0 statuts  charges  coups  | ennemi 240 arm 0 M 27 might -3:97:null,2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/27/false/false | Attaque Dévastatrice : 27 | À son tour, Orc Furieux attaquera le héros pour 27 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 27 dégâts.
 t4 en | e2d3/ffc0392b/27/false/false | Devastating Attack: 27 | On its turn, Furious Orc will attack the hero for 27 damage. | Devastating Attack | Will attack the hero for 27 damage.
-t4 | heros 4907/0 statuts  charges  coups  | ennemi 240 arm 0 M 27 might -3:99:null,2:99:enemy:orc gel false
+t4 | heros 4907/0 statuts  charges  coups  | ennemi 240 arm 0 M 27 might -3:96:null,2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
-t5 | heros 4907/0 statuts  charges  coups  | ennemi 240 arm 0 M 29 might -3:99:null,4:99:enemy:orc gel false
+t5 | heros 4907/0 statuts  charges  coups  | ennemi 240 arm 0 M 29 might -3:95:null,4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/43/false/false | Attaque Dévastatrice : 43 | À son tour, Orc Furieux attaquera le héros pour 43 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 43 dégâts.
 t6 en | e2d3/ffc0392b/43/false/false | Devastating Attack: 43 | On its turn, Furious Orc will attack the hero for 43 damage. | Devastating Attack | Will attack the hero for 43 damage.
-t6 | heros 4864/0 statuts  charges  coups  | ennemi 240 arm 0 M 29 might -3:99:null,4:99:enemy:orc gel false''',
+t6 | heros 4864/0 statuts  charges  coups  | ennemi 240 arm 0 M 29 might -3:94:null,4:98:enemy:orc gel false''',
     'orc elite paladin ferveur': r'''
 t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Orc Furieux attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
 t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Furious Orc will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
@@ -571,16 +571,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4977/5 statuts might:2:2 charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/44/false/false | Attaque Dévastatrice : 44 | À son tour, Orc Furieux attaquera le héros pour 44 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 44 dégâts.
 t3 en | e2d3/ffc0392b/44/false/false | Devastating Attack: 44 | On its turn, Furious Orc will attack the hero for 44 damage. | Devastating Attack | Will attack the hero for 44 damage.
-t3 | heros 4938/0 statuts might:4:2 charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t3 | heros 4938/0 statuts might:4:2 charges  coups  | ennemi 240 arm 0 M 30 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/30/false/false | Attaque Dévastatrice : 30 | À son tour, Orc Furieux attaquera le héros pour 30 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 30 dégâts.
 t4 en | e2d3/ffc0392b/30/false/false | Devastating Attack: 30 | On its turn, Furious Orc will attack the hero for 30 damage. | Devastating Attack | Will attack the hero for 30 damage.
-t4 | heros 4913/0 statuts might:6:2 charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t4 | heros 4913/0 statuts might:6:2 charges  coups  | ennemi 240 arm 0 M 30 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4913/5 statuts might:6:2 charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/46/false/false | Attaque Dévastatrice : 46 | À son tour, Orc Furieux attaquera le héros pour 46 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 46 dégâts.
 t6 en | e2d3/ffc0392b/46/false/false | Devastating Attack: 46 | On its turn, Furious Orc will attack the hero for 46 damage. | Devastating Attack | Will attack the hero for 46 damage.
-t6 | heros 4872/0 statuts might:8:2 charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false''',
+t6 | heros 4872/0 statuts might:8:2 charges  coups  | ennemi 240 arm 0 M 32 might 4:98:enemy:orc gel false''',
     'orc normal gele': r'''
 t1 fr | e293/62ffffff/8/true/false | Attaque : 8 | Gelé : ne fait rien ce tour | Attaque | Gelé : ne fait rien ce tour
 t1 en | e293/62ffffff/8/true/false | Attack: 8 | Frozen: does nothing this turn | Attack | Frozen: does nothing this turn
@@ -590,16 +590,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 5000/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:99:enemy:orc gel false
 t3 fr | e6e3/ffe74c3c/14/false/false | Attaque Lourde : 14 | À son tour, Orc Furieux attaquera le héros pour 14 dégâts. | Attaque Lourde | Attaquera le héros pour 14 dégâts.
 t3 en | e6e3/ffe74c3c/14/false/false | Heavy Attack: 14 | On its turn, Furious Orc will attack the hero for 14 damage. | Heavy Attack | Will attack the hero for 14 damage.
-t3 | heros 4986/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:99:enemy:orc gel false
+t3 | heros 4986/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:98:enemy:orc gel false
 t4 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Orc Furieux attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t4 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Furious Orc will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t4 | heros 4976/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:99:enemy:orc gel false
+t4 | heros 4976/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4976/0 statuts  charges  coups  | ennemi 50 arm 0 M 12 might 4:99:enemy:orc gel false
 t6 fr | e6e3/ffe74c3c/16/false/false | Attaque Lourde : 16 | À son tour, Orc Furieux attaquera le héros pour 16 dégâts. | Attaque Lourde | Attaquera le héros pour 16 dégâts.
 t6 en | e6e3/ffe74c3c/16/false/false | Heavy Attack: 16 | On its turn, Furious Orc will attack the hero for 16 damage. | Heavy Attack | Will attack the hero for 16 damage.
-t6 | heros 4960/0 statuts  charges  coups  | ennemi 50 arm 0 M 12 might 4:99:enemy:orc gel false''',
+t6 | heros 4960/0 statuts  charges  coups  | ennemi 50 arm 0 M 12 might 4:98:enemy:orc gel false''',
     'orc boss gele 6': r'''
 t1 fr | e2d3/62ffffff/77/true/false | Attaque Dévastatrice : 77 | Gelé : ne fait rien ce tour | Attaque Dévastatrice | Gelé : ne fait rien ce tour
 t1 en | e2d3/62ffffff/77/true/false | Devastating Attack: 77 | Frozen: does nothing this turn | Devastating Attack | Frozen: does nothing this turn
@@ -609,16 +609,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 5000/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/118/false/false | Attaque Dévastatrice : 118 | À son tour, Orc Furieux attaquera le héros pour 118 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 118 dégâts.
 t3 en | e2d3/ffc0392b/118/false/false | Devastating Attack: 118 | On its turn, Furious Orc will attack the hero for 118 damage. | Devastating Attack | Will attack the hero for 118 damage.
-t3 | heros 4882/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:99:enemy:orc gel false
+t3 | heros 4882/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/79/false/false | Attaque Dévastatrice : 79 | À son tour, Orc Furieux attaquera le héros pour 79 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 79 dégâts.
 t4 en | e2d3/ffc0392b/79/false/false | Devastating Attack: 79 | On its turn, Furious Orc will attack the hero for 79 damage. | Devastating Attack | Will attack the hero for 79 damage.
-t4 | heros 4803/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:99:enemy:orc gel false
+t4 | heros 4803/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4803/0 statuts  charges  coups  | ennemi 743 arm 0 M 81 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/120/false/false | Attaque Dévastatrice : 120 | À son tour, Orc Furieux attaquera le héros pour 120 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 120 dégâts.
 t6 en | e2d3/ffc0392b/120/false/false | Devastating Attack: 120 | On its turn, Furious Orc will attack the hero for 120 damage. | Devastating Attack | Will attack the hero for 120 damage.
-t6 | heros 4683/0 statuts  charges  coups  | ennemi 743 arm 0 M 81 might 4:99:enemy:orc gel false''',
+t6 | heros 4683/0 statuts  charges  coups  | ennemi 743 arm 0 M 81 might 4:98:enemy:orc gel false''',
     'slime normal crit100': r'''
 t1 fr | e0ee/fff39c12/4/false/false | Attaque Rapide : 4 | À son tour, Slime attaquera le héros pour 4 dégâts. | Attaque Rapide | Attaquera le héros pour 4 dégâts.
 t1 en | e0ee/fff39c12/4/false/false | Quick Attack: 4 | On its turn, Slime will attack the hero for 4 damage. | Quick Attack | Will attack the hero for 4 damage.
@@ -662,44 +662,44 @@ t2 fr | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Attaque Dév
 t2 en | e2d3/ffc0392b/48/false/false;f0040/ffffd54f/5/false/false | Devastating Attack: 48 | On its turn, Goblin will attack the hero for 48 damage and steal 5 gold. | Devastating Attack | Will attack the hero for 48 damage and steal 5 gold.
 t2 | heros 4856/0 statuts  charges  coups  | ennemi 416 arm 0 M 48 might  gel false''',
     'squelette normal crit100': r'''
-t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
-t1 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
-t1 | heros 4988/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t1 fr | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse. | Attaque | Attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse.
+t1 en | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage and apply 1 Weakness. | Attack | Will attack the hero for 8 damage and apply 1 Weakness.
+t1 | heros 4988/0 statuts weakness:1:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
 t2 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Squelette attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t2 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Skeleton will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t2 | heros 4973/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
-t3 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
-t3 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
-t3 | heros 4961/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t2 | heros 4973/0 statuts weakness:1:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
+t3 fr | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attaque : 8 | À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse. | Attaque | Attaquera le héros pour 8 dégâts et lui posera 1 Faiblesse.
+t3 en | e293/ffff7675/8/false/false;f0252/ffe040fb/1/false/false | Attack: 8 | On its turn, Skeleton will attack the hero for 8 damage and apply 1 Weakness. | Attack | Will attack the hero for 8 damage and apply 1 Weakness.
+t3 | heros 4961/0 statuts weakness:2:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false
 t4 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Squelette attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t4 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Skeleton will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t4 | heros 4946/0 statuts  charges  coups  | ennemi 22 arm 0 M 8 might  gel false''',
+t4 | heros 4946/0 statuts weakness:2:1 charges  coups  | ennemi 22 arm 0 M 8 might  gel false''',
     'squelette elite crit100': r'''
-t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
-t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
-t1 | heros 4958/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t1 fr | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse.
+t1 en | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 28 damage and apply 1 Weakness.
+t1 | heros 4958/0 statuts weakness:1:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
 t2 fr | e2d3/ffc0392b/35/false/false | Attaque Dévastatrice : 35 | À son tour, Squelette attaquera le héros pour 35 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 35 dégâts.
 t2 en | e2d3/ffc0392b/35/false/false | Devastating Attack: 35 | On its turn, Skeleton will attack the hero for 35 damage. | Devastating Attack | Will attack the hero for 35 damage.
-t2 | heros 4905/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
-t3 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
-t3 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
-t3 | heros 4863/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t2 | heros 4905/0 statuts weakness:1:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
+t3 fr | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 28 | À son tour, Squelette attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts et lui posera 1 Faiblesse.
+t3 en | e2d3/ffc0392b/28/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 28 | On its turn, Skeleton will attack the hero for 28 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 28 damage and apply 1 Weakness.
+t3 | heros 4863/0 statuts weakness:2:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false
 t4 fr | e2d3/ffc0392b/35/false/false | Attaque Dévastatrice : 35 | À son tour, Squelette attaquera le héros pour 35 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 35 dégâts.
 t4 en | e2d3/ffc0392b/35/false/false | Devastating Attack: 35 | On its turn, Skeleton will attack the hero for 35 damage. | Devastating Attack | Will attack the hero for 35 damage.
-t4 | heros 4810/0 statuts  charges  coups  | ennemi 106 arm 0 M 28 might  gel false''',
+t4 | heros 4810/0 statuts weakness:2:1 charges  coups  | ennemi 106 arm 0 M 28 might  gel false''',
     'squelette boss crit100': r'''
-t1 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
-t1 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
-t1 | heros 4884/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t1 fr | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse.
+t1 en | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 77 damage and apply 1 Weakness.
+t1 | heros 4884/0 statuts weakness:1:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
 t2 fr | e2d3/ffc0392b/96/false/false | Attaque Dévastatrice : 96 | À son tour, Squelette attaquera le héros pour 96 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 96 dégâts.
 t2 en | e2d3/ffc0392b/96/false/false | Devastating Attack: 96 | On its turn, Skeleton will attack the hero for 96 damage. | Devastating Attack | Will attack the hero for 96 damage.
-t2 | heros 4740/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
-t3 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
-t3 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
-t3 | heros 4624/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t2 | heros 4740/0 statuts weakness:1:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
+t3 fr | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Attaque Dévastatrice : 77 | À son tour, Squelette attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts et lui posera 1 Faiblesse.
+t3 en | e2d3/ffc0392b/77/false/false;f0252/ffe040fb/1/false/false | Devastating Attack: 77 | On its turn, Skeleton will attack the hero for 77 damage and apply 1 Weakness. | Devastating Attack | Will attack the hero for 77 damage and apply 1 Weakness.
+t3 | heros 4624/0 statuts weakness:2:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false
 t4 fr | e2d3/ffc0392b/96/false/false | Attaque Dévastatrice : 96 | À son tour, Squelette attaquera le héros pour 96 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 96 dégâts.
 t4 en | e2d3/ffc0392b/96/false/false | Devastating Attack: 96 | On its turn, Skeleton will attack the hero for 96 damage. | Devastating Attack | Will attack the hero for 96 damage.
-t4 | heros 4480/0 statuts  charges  coups  | ennemi 327 arm 0 M 77 might  gel false''',
+t4 | heros 4480/0 statuts weakness:2:1 charges  coups  | ennemi 327 arm 0 M 77 might  gel false''',
     'orc normal crit100': r'''
 t1 fr | e293/ffff7675/8/false/false | Attaque : 8 | À son tour, Orc Furieux attaquera le héros pour 8 dégâts. | Attaque | Attaquera le héros pour 8 dégâts.
 t1 en | e293/ffff7675/8/false/false | Attack: 8 | On its turn, Furious Orc will attack the hero for 8 damage. | Attack | Will attack the hero for 8 damage.
@@ -709,16 +709,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4988/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:99:enemy:orc gel false
 t3 fr | e6e3/ffe74c3c/14/false/false | Attaque Lourde : 14 | À son tour, Orc Furieux attaquera le héros pour 14 dégâts. | Attaque Lourde | Attaquera le héros pour 14 dégâts.
 t3 en | e6e3/ffe74c3c/14/false/false | Heavy Attack: 14 | On its turn, Furious Orc will attack the hero for 14 damage. | Heavy Attack | Will attack the hero for 14 damage.
-t3 | heros 4967/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:99:enemy:orc gel false
+t3 | heros 4967/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:98:enemy:orc gel false
 t4 fr | e293/ffff7675/10/false/false | Attaque : 10 | À son tour, Orc Furieux attaquera le héros pour 10 dégâts. | Attaque | Attaquera le héros pour 10 dégâts.
 t4 en | e293/ffff7675/10/false/false | Attack: 10 | On its turn, Furious Orc will attack the hero for 10 damage. | Attack | Will attack the hero for 10 damage.
-t4 | heros 4952/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:99:enemy:orc gel false
+t4 | heros 4952/0 statuts  charges  coups  | ennemi 50 arm 0 M 10 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4952/0 statuts  charges  coups  | ennemi 50 arm 0 M 12 might 4:99:enemy:orc gel false
 t6 fr | e6e3/ffe74c3c/16/false/false | Attaque Lourde : 16 | À son tour, Orc Furieux attaquera le héros pour 16 dégâts. | Attaque Lourde | Attaquera le héros pour 16 dégâts.
 t6 en | e6e3/ffe74c3c/16/false/false | Heavy Attack: 16 | On its turn, Furious Orc will attack the hero for 16 damage. | Heavy Attack | Will attack the hero for 16 damage.
-t6 | heros 4928/0 statuts  charges  coups  | ennemi 50 arm 0 M 12 might 4:99:enemy:orc gel false''',
+t6 | heros 4928/0 statuts  charges  coups  | ennemi 50 arm 0 M 12 might 4:98:enemy:orc gel false''',
     'orc elite crit100': r'''
 t1 fr | e2d3/ffc0392b/28/false/false | Attaque Dévastatrice : 28 | À son tour, Orc Furieux attaquera le héros pour 28 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 28 dégâts.
 t1 en | e2d3/ffc0392b/28/false/false | Devastating Attack: 28 | On its turn, Furious Orc will attack the hero for 28 damage. | Devastating Attack | Will attack the hero for 28 damage.
@@ -728,16 +728,16 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4958/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/44/false/false | Attaque Dévastatrice : 44 | À son tour, Orc Furieux attaquera le héros pour 44 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 44 dégâts.
 t3 en | e2d3/ffc0392b/44/false/false | Devastating Attack: 44 | On its turn, Furious Orc will attack the hero for 44 damage. | Devastating Attack | Will attack the hero for 44 damage.
-t3 | heros 4892/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t3 | heros 4892/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/30/false/false | Attaque Dévastatrice : 30 | À son tour, Orc Furieux attaquera le héros pour 30 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 30 dégâts.
 t4 en | e2d3/ffc0392b/30/false/false | Devastating Attack: 30 | On its turn, Furious Orc will attack the hero for 30 damage. | Devastating Attack | Will attack the hero for 30 damage.
-t4 | heros 4847/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:99:enemy:orc gel false
+t4 | heros 4847/0 statuts  charges  coups  | ennemi 240 arm 0 M 30 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4847/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/46/false/false | Attaque Dévastatrice : 46 | À son tour, Orc Furieux attaquera le héros pour 46 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 46 dégâts.
 t6 en | e2d3/ffc0392b/46/false/false | Devastating Attack: 46 | On its turn, Furious Orc will attack the hero for 46 damage. | Devastating Attack | Will attack the hero for 46 damage.
-t6 | heros 4778/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:99:enemy:orc gel false''',
+t6 | heros 4778/0 statuts  charges  coups  | ennemi 240 arm 0 M 32 might 4:98:enemy:orc gel false''',
     'orc boss crit100': r'''
 t1 fr | e2d3/ffc0392b/77/false/false | Attaque Dévastatrice : 77 | À son tour, Orc Furieux attaquera le héros pour 77 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 77 dégâts.
 t1 en | e2d3/ffc0392b/77/false/false | Devastating Attack: 77 | On its turn, Furious Orc will attack the hero for 77 damage. | Devastating Attack | Will attack the hero for 77 damage.
@@ -747,14 +747,14 @@ t2 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc
 t2 | heros 4884/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:99:enemy:orc gel false
 t3 fr | e2d3/ffc0392b/118/false/false | Attaque Dévastatrice : 118 | À son tour, Orc Furieux attaquera le héros pour 118 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 118 dégâts.
 t3 en | e2d3/ffc0392b/118/false/false | Devastating Attack: 118 | On its turn, Furious Orc will attack the hero for 118 damage. | Devastating Attack | Will attack the hero for 118 damage.
-t3 | heros 4707/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:99:enemy:orc gel false
+t3 | heros 4707/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:98:enemy:orc gel false
 t4 fr | e2d3/ffc0392b/79/false/false | Attaque Dévastatrice : 79 | À son tour, Orc Furieux attaquera le héros pour 79 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 79 dégâts.
 t4 en | e2d3/ffc0392b/79/false/false | Devastating Attack: 79 | On its turn, Furious Orc will attack the hero for 79 damage. | Devastating Attack | Will attack the hero for 79 damage.
-t4 | heros 4588/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:99:enemy:orc gel false
+t4 | heros 4588/0 statuts  charges  coups  | ennemi 743 arm 0 M 79 might 2:97:enemy:orc gel false
 t5 fr | e67f/ffe040fb/+2/false/false | Buff Puissance : +2 | À son tour, Orc Furieux gagnera 2 de Puissance. | Buff Puissance | Gagnera 2 de Puissance.
 t5 en | e67f/ffe040fb/+2/false/false | Buff Might: +2 | On its turn, Furious Orc will gain 2 Might. | Buff Might | Will gain 2 Might.
 t5 | heros 4588/0 statuts  charges  coups  | ennemi 743 arm 0 M 81 might 4:99:enemy:orc gel false
 t6 fr | e2d3/ffc0392b/120/false/false | Attaque Dévastatrice : 120 | À son tour, Orc Furieux attaquera le héros pour 120 dégâts. | Attaque Dévastatrice | Attaquera le héros pour 120 dégâts.
 t6 en | e2d3/ffc0392b/120/false/false | Devastating Attack: 120 | On its turn, Furious Orc will attack the hero for 120 damage. | Devastating Attack | Will attack the hero for 120 damage.
-t6 | heros 4408/0 statuts  charges  coups  | ennemi 743 arm 0 M 81 might 4:99:enemy:orc gel false''',
+t6 | heros 4408/0 statuts  charges  coups  | ennemi 743 arm 0 M 81 might 4:98:enemy:orc gel false''',
 };

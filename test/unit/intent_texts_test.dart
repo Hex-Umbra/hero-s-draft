@@ -1,12 +1,20 @@
 import 'dart:ui';
 
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
+import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/entity_stats.dart';
+import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 
 import 'intent_fixtures.dart';
+import 'summon_fixtures.dart';
+import 'shipped_data.dart';
 
 /// Les textes d'une intention : la valeur de sa pastille compacte, la phrase de
 /// son infobulle.
@@ -169,6 +177,157 @@ void main() {
         'À son tour, Gobelin attaquera le héros pour 3 dégâts.',
       );
     });
+  });
+
+  test('3x2 : pastille du palier du total, libelle et phrases FR et EN, 1 '
+      'degat au singulier', () {
+    const loup = EnemyData(
+      id: 'loup',
+      nameFr: 'Loup',
+      nameEn: 'Loup',
+      maxHp: 18,
+      baseDamage: 6,
+      spritePath: '',
+    );
+    EnemyIntent multi(int value) => EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'damage', value: value, hits: 2),
+            EnemyEffectTarget.hero,
+          ),
+        ]);
+    EnemySheetView sheet(AppLocalizations l10n, EnemyIntent intent) =>
+        EnemySheetView.of(
+          EnemyInstance(
+            data: loup,
+            stats: EntityStats(maxPv: 18, currentPv: 18, armure: 0, might: 6),
+            currentIntent: intent,
+          ),
+          charges: shippedChargeCatalog(),
+          l10n: l10n,
+          locale: l10n.localeName,
+        );
+
+    final pip = IntentPips.of(multi(3), skipped: false, l10n: fr).single;
+    expect((pip.icon, pip.color, pip.value),
+        (Icons.flash_on, const Color(0xFFFF7675), '3×2'));
+
+    expect(IntentTexts.label(fr, multi(3)), 'Attaque : 3×2');
+    expect(IntentTexts.label(en, multi(3)), 'Attack: 3×2');
+    expect(
+      IntentTexts.explanation(fr, intent: multi(3), enemyName: 'Loup'),
+      'À son tour, Loup attaquera le héros 2 fois, pour 3 dégâts par coup.',
+    );
+    expect(
+      IntentTexts.explanation(en, intent: multi(3), enemyName: 'Loup'),
+      'On its turn, Loup will attack the hero 2 times, for 3 damage per hit.',
+    );
+    expect(sheet(fr, multi(3)).intentSentence,
+        'Attaquera le héros 2 fois, pour 3 dégâts par coup.');
+    expect(sheet(en, multi(3)).intentSentence,
+        'Will attack the hero 2 times, for 3 damage per hit.');
+    expect(
+      IntentTexts.explanation(fr, intent: multi(1), enemyName: 'Loup'),
+      'À son tour, Loup attaquera le héros 2 fois, pour 1 dégât par coup.',
+    );
+    expect(sheet(fr, multi(1)).intentSentence,
+        'Attaquera le héros 2 fois, pour 1 dégât par coup.');
+  });
+
+  test('Brise-armure et Faiblesse posee : libelles et phrases, FR et EN', () {
+    const voleur = EnemyData(
+      id: 'voleur',
+      nameFr: 'Voleur',
+      nameEn: 'Voleur',
+      maxHp: 20,
+      baseDamage: 6,
+      spritePath: '',
+    );
+    final breaker = EnemyIntent([
+      EnemyEffect(
+        const CardEffect(type: 'break_armor', value: 8),
+        EnemyEffectTarget.hero,
+      ),
+    ]);
+    EnemySheetView sheet(AppLocalizations l10n) => EnemySheetView.of(
+          EnemyInstance(
+            data: voleur,
+            stats: EntityStats(maxPv: 20, currentPv: 20, armure: 0, might: 0),
+            currentIntent: breaker,
+          ),
+          charges: shippedChargeCatalog(),
+          l10n: l10n,
+          locale: l10n.localeName,
+        );
+
+    expect(IntentTexts.label(fr, breaker), 'Brise-armure : 8');
+    expect(IntentTexts.label(en, breaker), 'Armor Break: 8');
+    expect(
+      IntentTexts.explanation(fr, intent: breaker, enemyName: 'Voleur'),
+      "À son tour, Voleur brisera jusqu'à 8 d'Armure du héros, sans toucher "
+      'ses PV.',
+    );
+    expect(
+      IntentTexts.explanation(en, intent: breaker, enemyName: 'Voleur'),
+      "On its turn, Voleur will break up to 8 of the hero's Armor, without "
+      'touching their HP.',
+    );
+    expect(sheet(fr).intentName, 'Brise-armure');
+    expect(sheet(fr).intentSentence,
+        "Brisera jusqu'à 8 d'Armure du héros, sans toucher ses PV.");
+    expect(sheet(en).intentSentence,
+        "Will break up to 8 of the hero's Armor, without touching their HP.");
+    expect(
+      IntentTexts.explanation(
+        fr,
+        intent: strikeThen(8, 'apply_status', 1,
+            statusId: 'weakness', duration: 1),
+        enemyName: 'Squelette',
+      ),
+      'À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera '
+      '1 Faiblesse.',
+    );
+  });
+
+  test('l infobulle compte : 0 sur 2, 1 sur 2 apres une invocation, puis '
+      'apres la mort d un rat, FR et EN', () {
+    final leader = instance(summonerTest, id: 'S');
+    final r1 = instance(ratTest, id: 'r1', summonerId: 'S');
+    final r2 = instance(ratTest, id: 'r2', summonerId: 'S');
+    String tooltip(AppLocalizations l10n, List<EnemyInstance> board) {
+      final s = PackRules.refresh(board).first;
+      return IntentTexts.explanation(
+        l10n,
+        intent: summonIntent(),
+        enemyName: s.data.getName(l10n.localeName),
+        summon: IntentTexts.summonOf(s, l10n.localeName),
+      );
+    }
+
+    expect(
+      tooltip(fr, [leader]),
+      'À son tour, Meneur invoquera un Rat test à ses côtés (il en a 0 sur '
+      '2).',
+    );
+    expect(
+      tooltip(en, [leader]),
+      'On its turn, Leader will summon a Test Rat at its side (it has 0 of '
+      '2).',
+    );
+    expect(tooltip(fr, [leader, r1]), contains('(il en a 1 sur 2)'));
+    expect(tooltip(en, [leader, r1]), contains('(it has 1 of 2)'));
+    expect(tooltip(fr, [leader, r1, r2]), contains('(il en a 2 sur 2)'));
+    expect(tooltip(fr, [leader, r2]), contains('(il en a 1 sur 2)'));
+    expect(tooltip(en, [leader, r2]), contains('(it has 1 of 2)'));
+    expect(IntentTexts.summonOf(r1, 'fr'), isNull);
+    expect(
+      IntentTexts.explanation(
+        fr,
+        intent: summonIntent(value: 2),
+        enemyName: 'Meneur',
+        summon: IntentTexts.summonOf(leader, 'fr'),
+      ),
+      'À son tour, Meneur invoquera 2 Rat test à ses côtés (il en a 0 sur 2).',
+    );
   });
 
   group('explanation', () {

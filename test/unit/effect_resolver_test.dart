@@ -85,10 +85,10 @@ void main() {
       expect(stats.statuses.first.duration, 3); // max(2, 3)
 
       // Tick statuses reduces duration
-      stats = stats.tickStatuses(const {});
+      stats = stats.tickStatuses(const {}, family: StatusFamily.periodic);
       expect(stats.statuses.first.duration, 2);
 
-      stats = stats.tickStatuses(const {});
+      stats = stats.tickStatuses(const {}, family: StatusFamily.periodic);
       expect(stats.statuses.first.duration, 1);
     });
 

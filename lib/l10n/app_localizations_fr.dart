@@ -474,6 +474,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentBreakArmor(int value) {
+    return 'Brise-armure : $value';
+  }
+
+  @override
+  String intentSummon(int value) {
+    return 'Invocation : +$value';
+  }
+
+  @override
   String cardDescDamage(int amount) {
     return 'Inflige $amount dégâts.';
   }
@@ -976,6 +986,44 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentBreakArmorExplanation(String enemy, int value) {
+    return 'À son tour, $enemy brisera jusqu\'à $value d\'Armure du héros, sans toucher ses PV.';
+  }
+
+  @override
+  String intentSummonExplanation(
+    String enemy,
+    String summoned,
+    int current,
+    int max,
+    int value,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value $summoned',
+      one: 'un $summoned',
+    );
+    return 'À son tour, $enemy invoquera $_temp0 à ses côtés (il en a $current sur $max).';
+  }
+
+  @override
+  String intentLabelHits(String name, int value, int hits) {
+    return '$name : $value×$hits';
+  }
+
+  @override
+  String intentMultiAttackExplanation(String enemy, int value, int hits) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return 'À son tour, $enemy attaquera le héros $hits fois, pour $_temp0 par coup.';
+  }
+
+  @override
   String intentWaitingExplanation(String enemy) {
     return 'L\'intention de $enemy n\'est pas encore connue.';
   }
@@ -1437,6 +1485,32 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String traitPackTitle(int value) {
+    return 'Meute +$value';
+  }
+
+  @override
+  String traitPackLeaderHint(int per, int current, int max) {
+    return '+$per Puissance par invoqué vivant ($current sur $max). Ses invoqués gagnent +$per Puissance tant qu\'il vit.';
+  }
+
+  @override
+  String traitPackMemberHint(int per) {
+    return '+$per Puissance tant que son invocateur vit.';
+  }
+
+  @override
+  String get traitPackOrphanHint =>
+      'Son invocateur est tombé : la meute ne lui donne plus rien.';
+
+  @override
+  String get sheetSummonedTitle => 'Invoqué';
+
+  @override
+  String get sheetSummonedHint =>
+      'Ne rapporte ni XP ni or, et sa mort ne déclenche aucun effet « à chaque ennemi abattu ».';
+
+  @override
   String lootTitle(int gold) {
     return 'Butin : $gold or';
   }
@@ -1477,6 +1551,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameBuff => 'Buff Puissance';
 
   @override
+  String get intentNameBreakArmor => 'Brise-armure';
+
+  @override
+  String get intentNameSummon => 'Invocation';
+
+  @override
   String sheetIntentAttack(int value) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1488,6 +1568,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String sheetIntentMultiAttack(int value, int hits) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return 'Attaquera le héros $hits fois, pour $_temp0 par coup.';
+  }
+
+  @override
   String sheetIntentDefend(int value) {
     return 'Gagnera $value d\'Armure.';
   }
@@ -1495,6 +1586,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetIntentBuff(int value) {
     return 'Gagnera $value de Puissance.';
+  }
+
+  @override
+  String sheetIntentBreakArmor(int value) {
+    return 'Brisera jusqu\'à $value d\'Armure du héros, sans toucher ses PV.';
+  }
+
+  @override
+  String sheetIntentSummon(String summoned, int current, int max) {
+    return 'Invoquera un $summoned à ses côtés (il en a $current sur $max).';
   }
 
   @override
@@ -1535,6 +1636,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get sheetIntentWaiting => 'Intention pas encore connue.';
+
+  @override
+  String sheetIntentRuleWeighted(String options) {
+    return 'Choisit au hasard : $options.';
+  }
+
+  @override
+  String intentRuleOptionFirst(String label, int weight, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weight,
+      locale: localeName,
+      other: '$weight chances',
+      one: '1 chance',
+    );
+    return '$label ($_temp0 sur $total)';
+  }
+
+  @override
+  String intentRuleOption(String label, int weight, int total) {
+    return '$label ($weight sur $total)';
+  }
+
+  @override
+  String get intentRuleOr => 'ou';
+
+  @override
+  String sheetIntentRuleConditional(
+    String max,
+    String summonedPlural,
+    String label,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(max, {
+      '1': 'un',
+      '2': 'deux',
+      '3': 'trois',
+      'other': '$max',
+    });
+    return 'Invoque tant qu\'il a moins de $_temp0 $summonedPlural ; sinon, $label.';
+  }
 
   @override
   String heroHpBar(int current, int max) {

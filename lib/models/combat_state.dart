@@ -6,6 +6,49 @@ import 'fire_wave_report.dart';
 
 enum TurnPhase { player, enemy }
 
+/// L'échelle d'un combat : ce qui fait les PV et la Puissance d'un ennemi qui
+/// y entre (spec P-05 vague 5, A16). Écrite à l'ouverture, lue par
+/// l'invocation.
+@immutable
+class CombatScale {
+  final int enemyLevel;
+  final int act;
+  final bool isBoss;
+  final bool isElite;
+
+  const CombatScale({
+    this.enemyLevel = 1,
+    this.act = 1,
+    this.isBoss = false,
+    this.isElite = false,
+  });
+
+  factory CombatScale.fromJson(Map<String, dynamic> json) => CombatScale(
+        enemyLevel: json['enemyLevel'] as int? ?? 1,
+        act: json['act'] as int? ?? 1,
+        isBoss: json['isBoss'] as bool? ?? false,
+        isElite: json['isElite'] as bool? ?? false,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'enemyLevel': enemyLevel,
+        'act': act,
+        'isBoss': isBoss,
+        'isElite': isElite,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is CombatScale &&
+      other.enemyLevel == enemyLevel &&
+      other.act == act &&
+      other.isBoss == isBoss &&
+      other.isElite == isElite;
+
+  @override
+  int get hashCode => Object.hash(enemyLevel, act, isBoss, isElite);
+}
+
 @immutable
 class CombatState {
   final List<EnemyInstance> enemies;
@@ -35,6 +78,14 @@ class CombatState {
   /// chaîne (spec P-53, A12). **Jamais sérialisé**, comme [signaturesReadyOn].
   final FireWaveReport? fireWaveReport;
 
+  /// L'échelle du combat, que l'invoqué prend (A16).
+  final CombatScale scale;
+
+  /// Les acteurs de la phase ennemie, figés à son premier pas (A21) : seuls
+  /// eux tirent leur intention à sa fin. Nulle hors d'une phase jouée : alors
+  /// tous tirent.
+  final List<String>? phaseActorIds;
+
   CombatState({
     List<EnemyInstance> enemies = const [],
     List<EnemyInstance> pendingEnemies = const [],
@@ -48,10 +99,14 @@ class CombatState {
     this.lastPlayedTurn = 0,
     this.playedOnLastPlayedTurn = 0,
     this.fireWaveReport,
+    this.scale = const CombatScale(),
+    List<String>? phaseActorIds,
   })  : enemies = List.unmodifiable(enemies),
         pendingEnemies = List.unmodifiable(pendingEnemies),
         defeatedEnemies = List.unmodifiable(defeatedEnemies),
-        signaturesReadyOn = Map.unmodifiable(signaturesReadyOn);
+        signaturesReadyOn = Map.unmodifiable(signaturesReadyOn),
+        phaseActorIds =
+            phaseActorIds == null ? null : List.unmodifiable(phaseActorIds);
 
   CombatState copyWith({
     List<EnemyInstance>? enemies,
@@ -66,8 +121,11 @@ class CombatState {
     int? lastPlayedTurn,
     int? playedOnLastPlayedTurn,
     FireWaveReport? fireWaveReport,
+    CombatScale? scale,
+    List<String>? phaseActorIds,
     bool clearSelectedEnemy = false,
     bool clearFireWaveReport = false,
+    bool clearPhaseActorIds = false,
   }) {
     return CombatState(
       enemies: enemies ?? this.enemies,
@@ -87,6 +145,10 @@ class CombatState {
       fireWaveReport: clearFireWaveReport
           ? null
           : (fireWaveReport ?? this.fireWaveReport),
+      scale: scale ?? this.scale,
+      phaseActorIds: clearPhaseActorIds
+          ? null
+          : (phaseActorIds ?? this.phaseActorIds),
     );
   }
 
@@ -147,6 +209,10 @@ class CombatState {
       selectedEnemyId: json['selectedEnemyId'] as String?,
       isCombatEnded: json['isCombatEnded'] as bool? ?? false,
       isVictory: json['isVictory'] as bool? ?? false,
+      scale: json['scale'] == null
+          ? const CombatScale()
+          : CombatScale.fromJson(json['scale'] as Map<String, dynamic>),
+      phaseActorIds: (json['phaseActorIds'] as List?)?.cast<String>(),
     );
   }
 
@@ -159,5 +225,7 @@ class CombatState {
     'selectedEnemyId': selectedEnemyId,
     'isCombatEnded': isCombatEnded,
     'isVictory': isVictory,
+    'scale': scale.toJson(),
+    'phaseActorIds': phaseActorIds,
   };
 }

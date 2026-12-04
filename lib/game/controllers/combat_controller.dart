@@ -1,9 +1,12 @@
+import 'dart:math' show Random;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/card_instance.dart';
 import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
+import '../../../models/enemy_intent.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/relic_data.dart';
@@ -11,6 +14,7 @@ import '../../../models/map_node.dart';
 import '../../../models/signature_instance.dart';
 import '../services/combat_debug_logger.dart';
 import '../systems/encounter_system.dart';
+import '../systems/pack_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
@@ -143,19 +147,18 @@ class CombatController extends Notifier<CombatState> {
 
     // Le plateau se remplit dans l'ordre du tirage tant que `fitsOnBoard` le
     // permet ; le premier qui ne tient pas et ceux qui le suivent attendent
-    // (spec P-05 vague 4, A5).
-    final entering = EncounterSystem.boardEntrants(
-      const [],
-      [for (final enemy in allEnemyInstances) enemy.data],
-    );
+    // (spec P-05 vague 4, A5). Chacun tire sur le plateau des entrants (A27).
+    final entering =
+        EncounterSystem.boardEntrants(const [], allEnemyInstances);
+    final entrants = allEnemyInstances.take(entering).toList();
     final List<EnemyInstance> activeEnemies = [
-      for (final enemy in allEnemyInstances.take(entering)) rollIntent(enemy),
+      for (final enemy in entrants) rollIntent(enemy, board: entrants),
     ];
     final List<EnemyInstance> pendingEnemies =
         allEnemyInstances.skip(entering).toList();
 
     state = CombatState(
-      enemies: activeEnemies,
+      enemies: PackRules.refresh(activeEnemies),
       pendingEnemies: pendingEnemies,
       defeatedEnemies: const [],
       turnPhase: TurnPhase.player,
@@ -163,7 +166,70 @@ class CombatController extends Notifier<CombatState> {
       selectedEnemyId: null,
       isCombatEnded: false,
       isVictory: false,
+      scale: CombatScale(
+        enemyLevel: enemyLevel,
+        act: act,
+        isBoss: isBoss,
+        isElite: isElite,
+      ),
     );
+  }
+
+  /// Vrai dès qu'un camp a perdu : le dernier ennemi est mort, ou le héros.
+  /// Plus aucun tour ne s'ouvre, aucune invocation n'a lieu (ADR-122).
+  bool get isCombatOver =>
+      state.isCombatEnded || ref.read(runProvider).isDead;
+
+  /// Invoque un ennemi à côté de [summonerId] (spec §5.4), le trait de meute
+  /// de l'invocateur en plus des siens ; faux si la garde le refuse : combat
+  /// fini, invocateur absent, mort ou sans invocation, `max` invoqués
+  /// vivants, six ennemis sur le plateau (A22, invariants 1 et 3). Le seul
+  /// écrivain d'un invoqué.
+  bool summon(String summonerId) {
+    if (isCombatOver) return false;
+    final summoner =
+        state.enemies.where((e) => e.id == summonerId).firstOrNull;
+    final link = summoner?.data.summon;
+    if (summoner == null || link == null || summoner.stats.currentPv <= 0) {
+      return false;
+    }
+    if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
+    final scale = state.scale;
+    final pack = PackRules.packOf(summoner.data);
+    final entrant = rollIntent(
+      scaledEnemy(
+        pack == null
+            ? link.enemy
+            : link.enemy.withTraits([...link.enemy.traits, pack]),
+        enemyLevel: scale.enemyLevel,
+        act: scale.act,
+        isBoss: scale.isBoss,
+        isElite: scale.isElite,
+      ).copyWith(summonerId: summonerId),
+      board: state.enemies,
+    );
+    final enemies = [...state.enemies];
+    enemies.insert(besideSummoner(enemies, summonerId), entrant);
+    state = state.copyWith(enemies: PackRules.refresh(enemies));
+    return true;
+  }
+
+  /// L'index où entre un invoqué (B182) : à droite si ses invoqués vivants à
+  /// droite ne sont pas plus nombreux qu'à gauche, sinon à gauche ; collé au
+  /// lanceur ou au dernier invoqué de ce côté.
+  static int besideSummoner(List<EnemyInstance> enemies, String summonerId) {
+    final at = enemies.indexWhere((e) => e.id == summonerId);
+    final left = [
+      for (var i = 0; i < at; i++)
+        if (enemies[i].summonerId == summonerId) i,
+    ];
+    final right = [
+      for (var i = at + 1; i < enemies.length; i++)
+        if (enemies[i].summonerId == summonerId) i,
+    ];
+    return right.length <= left.length
+        ? (right.isEmpty ? at : right.last) + 1
+        : (left.isEmpty ? at : left.first);
   }
 
   /// Un ennemi de [data] aux PV et à la Puissance de son combat : niveau
@@ -424,54 +490,59 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// Nettoie les ennemis décédés et met à jour les indicateurs de fin de combat
+  /// Nettoie les morts : un ennemi libre est vaincu et fêté ; un invoqué,
+  /// orphelin compris, part sans rien rapporter ni déclencher (spec §5.4,
+  /// invariant 5, A25) — l'exclusion se lit ici et nulle part ailleurs.
+  /// Puis la réserve avance, la meute se recompte, la victoire attend que
+  /// plateau et réserve soient vides, invoqués compris (invariant 2).
   void cleanDeadEnemies() {
     final runController = ref.read(runProvider.notifier);
     final List<EnemyInstance> remainingEnemies = [];
-    final List<EnemyInstance> newlyKilledEnemies = [];
-    int killedCount = 0;
+    final List<EnemyInstance> defeated = [];
+    var anyDead = false;
 
-    for (var enemy in state.enemies) {
-      if (enemy.stats.currentPv <= 0) {
-        killedCount++;
-        newlyKilledEnemies.add(enemy);
-        runController.onEnemyKilled();
-      } else {
+    for (final enemy in state.enemies) {
+      if (enemy.stats.currentPv > 0) {
         remainingEnemies.add(enemy);
+        continue;
       }
+      anyDead = true;
+      if (enemy.summonerId != null) continue;
+      defeated.add(enemy);
+      runController.onEnemyKilled();
+    }
+    if (!anyDead) return;
+
+    // La file avance tant que sa tête tient sur le plateau restant (A5, A18) ;
+    // chaque entrant tire sur le plateau où il arrive (A27). Les survivants
+    // gardent l'intention annoncée (B171).
+    final List<EnemyInstance> nextPending = List.from(state.pendingEnemies);
+    final entering =
+        EncounterSystem.boardEntrants(remainingEnemies, nextPending);
+    final entrants = nextPending.sublist(0, entering);
+    final arrival = [...remainingEnemies, ...entrants];
+    for (final incoming in entrants) {
+      remainingEnemies.add(rollIntent(incoming, board: arrival));
+    }
+    nextPending.removeRange(0, entering);
+
+    String? nextSelected = state.selectedEnemyId;
+    if (nextSelected != null &&
+        !remainingEnemies.any((e) => e.id == nextSelected)) {
+      nextSelected = null;
     }
 
-    if (killedCount > 0) {
-      // La file avance tant que sa tête tient sur le plateau restant (A5).
-      final List<EnemyInstance> nextPending = List.from(state.pendingEnemies);
-      final entering = EncounterSystem.boardEntrants(
-        [for (final enemy in remainingEnemies) enemy.data],
-        [for (final enemy in nextPending) enemy.data],
-      );
-      for (final incoming in nextPending.sublist(0, entering)) {
-        remainingEnemies.add(rollIntent(incoming));
-      }
-      nextPending.removeRange(0, entering);
+    final bool isCombatEnded = remainingEnemies.isEmpty && nextPending.isEmpty;
 
-      String? nextSelected = state.selectedEnemyId;
-      if (nextSelected != null &&
-          !remainingEnemies.any((e) => e.id == nextSelected)) {
-        nextSelected = null;
-      }
-
-      final bool isCombatEnded = remainingEnemies.isEmpty && nextPending.isEmpty;
-      final bool isVictory = isCombatEnded;
-
-      state = state.copyWith(
-        enemies: remainingEnemies,
-        pendingEnemies: nextPending,
-        defeatedEnemies: [...state.defeatedEnemies, ...newlyKilledEnemies],
-        selectedEnemyId: nextSelected,
-        clearSelectedEnemy: nextSelected == null,
-        isCombatEnded: isCombatEnded,
-        isVictory: isVictory,
-      );
-    }
+    state = state.copyWith(
+      enemies: PackRules.refresh(remainingEnemies),
+      pendingEnemies: nextPending,
+      defeatedEnemies: [...state.defeatedEnemies, ...defeated],
+      selectedEnemyId: nextSelected,
+      clearSelectedEnemy: nextSelected == null,
+      isCombatEnded: isCombatEnded,
+      isVictory: isCombatEnded,
+    );
   }
 
   /// Met à jour l'instance interne d'un ennemi
@@ -483,17 +554,63 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// L'intention suivante d'un ennemi : celle du pas de son cycle, puis le pas
-  /// suivant modulo la longueur (spec P-05 vague 3, §5.4). Sans intention, il
-  /// n'en a pas, et ne fait rien (A10).
-  EnemyInstance rollIntent(EnemyInstance enemy) {
+  /// L'intention suivante d'un ennemi, selon son mode (spec P-05 vague 5,
+  /// §4.3) : en cycle, celle de son pas, puis le pas suivant modulo la
+  /// longueur ; pondéré, un tirage du dé, le pas inchangé ; sous condition, la
+  /// première dont la condition tient sur [board] (le plateau courant par
+  /// défaut), sinon la dernière. Sans intention, il n'en a pas, et ne fait
+  /// rien (A10).
+  EnemyInstance rollIntent(
+    EnemyInstance enemy, {
+    Iterable<EnemyInstance>? board,
+  }) {
     final intents = enemy.data.intents;
     if (intents.isEmpty) return enemy.copyWith(clearIntent: true);
-    return enemy.copyWith(
-      currentIntent: intents[enemy.intentStep],
-      intentStep: (enemy.intentStep + 1) % intents.length,
-    );
+    switch (enemy.data.intentMode) {
+      case IntentMode.cycle:
+        return enemy.copyWith(
+          currentIntent: intents[enemy.intentStep],
+          intentStep: (enemy.intentStep + 1) % intents.length,
+        );
+      case IntentMode.weighted:
+        return enemy.copyWith(currentIntent: _drawn(intents));
+      case IntentMode.conditional:
+        final onBoard = board ?? state.enemies;
+        return enemy.copyWith(
+          currentIntent: intents.firstWhere(
+            (intent) =>
+                intent.when == null || _holds(intent.when!, enemy, onBoard),
+          ),
+        );
+    }
   }
+
+  /// Un seul jet du dé sous la somme des poids : l'intention dont
+  /// l'intervalle cumulé, dans l'ordre du fichier, le contient (D14).
+  EnemyIntent _drawn(List<EnemyIntent> intents) {
+    final total = intents.fold(0, (sum, intent) => sum + intent.weight!);
+    var roll = ref.read(intentRandomProvider).nextInt(total);
+    for (final intent in intents) {
+      roll -= intent.weight!;
+      if (roll < 0) return intent;
+    }
+    return intents.last;
+  }
+
+  /// Vrai si [condition] tient pour [enemy] sur [board] : l'état des seuls
+  /// ennemis, jamais celui du héros (B166).
+  static bool _holds(
+    IntentCondition condition,
+    EnemyInstance enemy,
+    Iterable<EnemyInstance> board,
+  ) =>
+      switch (condition) {
+        IntentCondition.canSummon => PackRules.canSummon(enemy, board),
+      };
 }
+
+/// Le dé du tirage pondéré des intentions (spec P-05 vague 5, A28) : les
+/// tests le remplacent par une graine.
+final intentRandomProvider = Provider<Random>((ref) => Random());
 
 final combatProvider = NotifierProvider<CombatController, CombatState>(CombatController.new);

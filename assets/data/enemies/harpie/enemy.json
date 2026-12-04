@@ -1,0 +1,40 @@
+{
+  "id": "harpie",
+  "name_en": "Harpy",
+  "name_fr": "Harpie",
+  "maxHp": 20,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/harpie/sprite.png",
+  "shadowPath": "assets/data/enemies/harpie/sprite_shadow.png",
+  "tier": 2,
+  "xp": 50,
+  "critChance": 10,
+  "gold": 15,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "vulnerable",
+          "value": 1,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 7,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

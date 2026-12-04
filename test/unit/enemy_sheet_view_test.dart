@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/intent_texts.dart';
+import 'package:roguelike_card_game/game/systems/pack_rules.dart';
+import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
@@ -15,6 +18,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 
 import 'intent_fixtures.dart';
+import 'summon_fixtures.dart';
 
 /// Ce que la fiche d'un ennemi écrit, et où son cadre se pose (spec P-05,
 /// §4.4 et §4.6).
@@ -209,7 +213,140 @@ void main() {
         'Attaquera le héros pour 5 dégâts et lui volera 5 or.');
   });
 
+  test('la fiche : Invoquera un Rat test a ses cotes (il en a 0 sur 2)', () {
+    final leader = instance(summonerTest).copyWith(
+      currentIntent: summonerTest.intents.first,
+    );
+    final fiche = sheet(leader, fr);
+    expect(fiche.intentName, 'Invocation');
+    expect(fiche.intentSentence,
+        'Invoquera un Rat test à ses côtés (il en a 0 sur 2).');
+    expect(sheet(leader, en).intentSentence,
+        'Will summon a Test Rat at its side (it has 0 of 2).');
+  });
+
+  group('la regle de l intention (A29, B180)', () {
+    EnemyInstance wolf({int might = 6, EnemyData? data}) {
+      final base = instance(data ?? wolfTest);
+      return base.copyWith(stats: base.stats.copyWith(might: might));
+    }
+
+    test('regle ponderee : Morsures 3×2 (2 chances sur 3) ou Croc 9 (1 sur 3), '
+        'FR et EN', () {
+      expect(
+        sheet(wolf(), fr).intentRule,
+        'Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Croc 9 '
+        '(1 sur 3).',
+      );
+      expect(
+        sheet(wolf(), en).intentRule,
+        'Picks at random: Bites 3×2 (2 in 3) or Fang 9 (1 in 3).',
+      );
+    });
+
+    test('regle ponderee a un acte haut : valeurs effectives', () {
+      expect(
+        sheet(wolf(might: 12), fr).intentRule,
+        'Choisit au hasard : Morsures 6×2 (2 chances sur 3) ou Croc 18 '
+        '(1 sur 3).',
+      );
+    });
+
+    test('regle conditionnelle : Morsure 6 seul, Morsure 8 avec deux rats, FR '
+        'et EN', () {
+      final alone = instance(alphaTest);
+      expect(sheet(alone, fr).intentRule,
+          "Invoque tant qu'il a moins de deux rats ; sinon, Morsure 6.");
+      expect(sheet(alone, en).intentRule,
+          'Summons while it has fewer than two rats; otherwise, Bite 6.');
+      final pack = alone.copyWith(livingSummons: 2, auraMight: 2);
+      expect(sheet(pack, fr).intentRule,
+          "Invoque tant qu'il a moins de deux rats ; sinon, Morsure 8.");
+    });
+
+    test('une option sans nom retombe sur le libelle de son genre', () {
+      final unnamed = EnemyData(
+        id: wolfTest.id,
+        maxHp: wolfTest.maxHp,
+        baseDamage: wolfTest.baseDamage,
+        spritePath: wolfTest.spritePath,
+        shadowPath: wolfTest.shadowPath,
+        intents: [wolfTest.intents.first, EnemyIntent(attackIntent(9).effects, weight: 1)],
+      );
+
+      expect(
+        sheet(wolf(data: unnamed), fr).intentRule,
+        'Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Attaque : 9 '
+        '(1 sur 3).',
+      );
+    });
+
+    test('un ennemi en cycle n a pas de regle', () {
+      expect(sheet(enemy(intent: attackIntent(2)), fr).intentRule, isNull);
+      expect(sheet(instance(ratTest), fr).intentRule, isNull);
+    });
+
+    test('regle : le pluriel ICU au milieu de la phrase', () {
+      expect(fr.sheetIntentRuleConditional('3', 'rats', 'Morsure 6'),
+          "Invoque tant qu'il a moins de trois rats ; sinon, Morsure 6.");
+      expect(fr.sheetIntentRuleConditional('4', 'rats', 'Morsure 6'),
+          "Invoque tant qu'il a moins de 4 rats ; sinon, Morsure 6.");
+      expect(en.sheetIntentRuleConditional('1', 'rats', 'Bite 6'),
+          'Summons while it has fewer than one rats; otherwise, Bite 6.');
+      expect(fr.intentRuleOptionFirst('Croc 9', 1, 3), 'Croc 9 (1 chance sur 3)');
+      expect(fr.intentRuleOptionFirst('Croc 9', 2, 3), 'Croc 9 (2 chances sur 3)');
+      expect(fr.intentRuleOption('Croc 9', 1, 3), 'Croc 9 (1 sur 3)');
+    });
+  });
+
   const screen = Size(1280, 800);
+
+  test('les vrais fichiers : la regle du Loup et celle de l alpha, la phrase de '
+      'l invocation et le Brise-armure, FR et EN (spec 6.2, 6.4)', () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    EnemyData real(String id) => registry.enemies.firstWhere((e) => e.id == id);
+
+    final wolf = instance(real('loup_ombres'));
+    expect(
+      sheet(wolf, fr).intentRule,
+      'Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Croc 9 '
+      '(1 sur 3).',
+    );
+    expect(
+      sheet(wolf, en).intentRule,
+      'Picks at random: Bites 3×2 (2 in 3) or Fang 9 (1 in 3).',
+    );
+
+    final alpha = instance(real('rat_alpha'));
+    expect(
+      sheet(alpha, fr).intentRule,
+      "Invoque tant qu'il a moins de deux rats ; sinon, Morsure 6.",
+    );
+    expect(
+      sheet(alpha, en).intentRule,
+      'Summons while it has fewer than two rats; otherwise, Bite 6.',
+    );
+    final phrases = {
+      fr: "À son tour, Rat alpha invoquera un Rat à ses côtés (il en a 0 sur 2).",
+      en: 'On its turn, Alpha Rat will summon a Rat at its side (it has 0 of 2).',
+    };
+    for (final entry in phrases.entries) {
+      final l10n = entry.key;
+      expect(
+        IntentTexts.explanation(
+          l10n,
+          intent: alpha.data.intents.first,
+          enemyName: alpha.data.getName(l10n.localeName),
+          summon: IntentTexts.summonOf(alpha, l10n.localeName),
+        ),
+        entry.value,
+      );
+    }
+
+    final thief = real('voleur_cryptes');
+    expect(IntentTexts.label(fr, thief.intents.first), 'Brise-armure : 8');
+    expect(IntentTexts.label(en, thief.intents.first), 'Armor Break: 8');
+  });
 
   test('le cadre se pose a droite s il tient', () {
     final topLeft = SheetPlacement.topLeftFor(
@@ -287,5 +424,47 @@ void main() {
     );
     expect(view.bonuses.last.text, '💰 Butin : 5 or');
     expect(sheet(enemy(), fr).traits, isEmpty);
+  });
+
+  /// Un rat de l'alpha à deux rats : base 3, aura 1.
+  EnemyInstance packMember() => PackRules.refresh([
+        instance(alphaTest, id: 'A'),
+        instance(ratTest.withTraits([const PackTrait(1)]),
+            id: 'r1', summonerId: 'A'),
+        instance(ratTest.withTraits([const PackTrait(1)]),
+            id: 'r2', summonerId: 'A'),
+      ])[1];
+
+  test('la fiche : Puissance meute comprise, Meute puis Invoque, FR et EN', () {
+    final rat = packMember();
+    final frView = sheet(rat, fr);
+    final enView = sheet(rat, en);
+
+    expect(frView.might, 'Puissance 4');
+    expect(enView.might, 'Might 4');
+    expect([for (final e in frView.traits) e.text], ['🐾 Meute +1', '🔗 Invoqué']);
+    expect(frView.traits.first.hint, '+1 Puissance tant que son invocateur vit.');
+    expect(
+      frView.traits.last.hint,
+      'Ne rapporte ni XP ni or, et sa mort ne déclenche aucun effet « à chaque '
+      'ennemi abattu ».',
+    );
+    expect([for (final e in enView.traits) e.text], ['🐾 Pack +1', '🔗 Summoned']);
+    expect(
+      enView.traits.last.hint,
+      'Grants no XP or gold, and its death triggers no "on enemy killed" '
+      'effect.',
+    );
+  });
+
+  test('Invoque n est pas dans ofTraits : traits.length + 1 dans la fiche d '
+      'un invoque', () {
+    final rat = packMember();
+
+    expect(StatusReadout.ofTraits(rat, charges, fr, 'fr'),
+        hasLength(rat.data.traits.length));
+    expect(StatusReadout.ofSummoned(rat, fr), hasLength(1));
+    expect(sheet(rat, fr).traits, hasLength(rat.data.traits.length + 1));
+    expect(StatusReadout.ofSummoned(instance(alphaTest, id: 'A'), fr), isEmpty);
   });
 }

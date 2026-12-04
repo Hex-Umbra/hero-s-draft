@@ -2,7 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
-import '../../../models/enemy_instance.dart';
+import '../../../models/entity_stats.dart';
+import '../../../models/status_effect.dart';
 import '../run_controller.dart';
 import '../combat_controller.dart';
 import '../deck_controller.dart';
@@ -19,13 +20,6 @@ class TurnPhaseManager {
   final Ref ref;
 
   TurnPhaseManager(this.controller, this.ref);
-
-  /// Vrai dès qu'un camp a perdu : le dernier ennemi est mort, ou le héros.
-  /// La phase ennemie peut finir le combat des deux façons — par les statuts
-  /// des ennemis, par leurs attaques — et l'écran enchaîne quand même sa fin
-  /// de phase : plus aucun tour ne doit alors s'ouvrir.
-  bool get _isCombatOver =>
-      controller.currentState.isCombatEnded || ref.read(runProvider).isDead;
 
   /// Ouvre le combat côté joueur : nettoyage des statuts, mana au max,
   /// reliques `startOfCombat`, puis main d'ouverture.
@@ -56,7 +50,7 @@ class TurnPhaseManager {
   ///
   /// Sans effet sur un combat fini.
   void startPlayerTurn() {
-    if (_isCombatOver) return;
+    if (controller.isCombatOver) return;
     ref.read(audioDirectorProvider).onMoment(GameMoment.turnStart);
     final runController = ref.read(runProvider.notifier);
 
@@ -68,21 +62,27 @@ class TurnPhaseManager {
   }
 
   /// Une fermeture de phase chez tous les porteurs, héros et ennemis (spec
-  /// P-53, A9).
+  /// P-53, A9), puis le vieillissement des durables du camp dont le tour
+  /// finit : le héros à la fin du sien, les ennemis à la fin de leur phase
+  /// (spec P-05 vague 5, B167).
   void _closePhase({required bool endsPlayerTurn}) {
-    ref.read(runProvider.notifier).updateHeroStats(
-          (s) => ChargeRules.closePhase(s, endsPlayerTurn: endsPlayerTurn),
-        );
+    final chargeIds = ref.read(chargeCatalogProvider).ids;
+    EntityStats close(EntityStats stats, {required bool ages}) {
+      final closed =
+          ChargeRules.closePhase(stats, endsPlayerTurn: endsPlayerTurn);
+      return ages
+          ? closed.tickStatuses(chargeIds, family: StatusFamily.lasting)
+          : closed;
+    }
+
+    ref
+        .read(runProvider.notifier)
+        .updateHeroStats((s) => close(s, ages: endsPlayerTurn));
     controller.updateState(
       controller.currentState.copyWith(
         enemies: [
           for (final enemy in controller.currentState.enemies)
-            enemy.copyWith(
-              stats: ChargeRules.closePhase(
-                enemy.stats,
-                endsPlayerTurn: endsPlayerTurn,
-              ),
-            ),
+            enemy.copyWith(stats: close(enemy.stats, ages: !endsPlayerTurn)),
         ],
       ),
     );
@@ -107,13 +107,22 @@ class TurnPhaseManager {
     return report != null;
   }
 
-  /// Début de la phase ennemie (spec P-53, A12) : la fermeture du tour du
-  /// joueur, puis la première vague du Feu. Rend vrai si elle s'est jouée ;
-  /// les suivantes passent par [resolveNextFireWave], le reste des statuts
-  /// par [resolveEnemyStatuses].
+  /// Début de la phase ennemie (spec P-53, A12) : l'armure des ennemis
+  /// retombe, dans l'écriture même qui ouvre la phase (spec P-05 vague 5,
+  /// A12, B168) ; puis la fermeture du tour du joueur et la première vague du
+  /// Feu. Rend vrai si elle s'est jouée ; les suivantes passent par
+  /// [resolveNextFireWave], le reste des statuts par [resolveEnemyStatuses].
   bool startEnemyTurn() {
     controller.updateState(
-      controller.currentState.copyWith(turnPhase: TurnPhase.enemy),
+      controller.currentState.copyWith(
+        turnPhase: TurnPhase.enemy,
+        enemies: [
+          for (final enemy in controller.currentState.enemies)
+            enemy.stats.armure == 0
+                ? enemy
+                : enemy.copyWith(stats: enemy.stats.copyWith(armure: 0)),
+        ],
+      ),
     );
     _closePhase(endsPlayerTurn: true);
     return _playFireWave(bearerIds: null, wave: 1);
@@ -158,20 +167,28 @@ class TurnPhaseManager {
     controller.cleanDeadEnemies();
   }
 
-  /// Fin de la phase ennemie : sa fermeture (spec P-53, A9), puis roll
-  /// intents et retour au joueur. Sans effet sur un combat fini.
+  /// Fin de la phase ennemie : sa fermeture (spec P-53, A9), puis le tirage
+  /// des seuls acteurs de la phase — un invoqué ou un entrant venu après le
+  /// premier pas garde le pas que son entrée lui a donné (A21, B173) ; sans
+  /// phase jouée (`phaseActorIds` nul), tous tirent. Sans effet sur un combat
+  /// fini.
   void endEnemyTurn() {
-    if (_isCombatOver) return;
+    if (controller.isCombatOver) return;
     _closePhase(endsPlayerTurn: false);
-    final List<EnemyInstance> rolledEnemies = controller.currentState.enemies
-        .map((enemy) => controller.rollIntent(enemy))
-        .toList();
-
+    final current = controller.currentState;
+    final actors = current.phaseActorIds?.toSet();
     controller.updateState(
-      controller.currentState.copyWith(
-        enemies: rolledEnemies,
+      current.copyWith(
+        enemies: [
+          for (final enemy in current.enemies)
+            if (actors == null || actors.contains(enemy.id))
+              controller.rollIntent(enemy, board: current.enemies)
+            else
+              enemy,
+        ],
         turnPhase: TurnPhase.player,
-        turnCount: controller.currentState.turnCount + 1,
+        turnCount: current.turnCount + 1,
+        clearPhaseActorIds: true,
       ),
     );
   }
@@ -210,13 +227,20 @@ class TurnPhaseManager {
   /// Les actions de la phase, dans l'ordre du plateau au premier pas ;
   /// chaque pas relit l'état : rien après la fin du combat ou la mort du
   /// héros, rien pour un ennemi parti, ni pour un ennemi entré après le
-  /// premier pas (une invocation, un ajout du menu de debug). Le consommateur
-  /// résout chaque action par [resolveEnemyIntent] avant de demander la
-  /// suivante.
+  /// premier pas (une invocation, un ajout du menu de debug). Les acteurs
+  /// figés s'écrivent dans l'état, que [endEnemyTurn] lit (A21), au premier
+  /// pas et non à l'appel : le corps d'un `sync*` ne court qu'au premier
+  /// `moveNext`, et un appel sans itération n'écrit rien. Un ennemi entré
+  /// pendant la passe n'entre pas dans cette liste, même la passe finie. Le
+  /// consommateur résout chaque action par [resolveEnemyIntent] avant de
+  /// demander la suivante.
   Iterable<EnemyAction> enemyActions() sync* {
     final ids = [for (final enemy in controller.currentState.enemies) enemy.id];
+    controller.updateState(
+      controller.currentState.copyWith(phaseActorIds: ids),
+    );
     for (final id in ids) {
-      if (_isCombatOver) return;
+      if (controller.isCombatOver) return;
       final enemy =
           controller.currentState.enemies.where((e) => e.id == id).firstOrNull;
       if (enemy == null) continue;

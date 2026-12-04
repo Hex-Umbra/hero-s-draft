@@ -1,0 +1,47 @@
+{
+  "id": "zombie_enrage",
+  "name_en": "Raging Zombie",
+  "name_fr": "Zombie enragé",
+  "maxHp": 26,
+  "baseDamage": 5,
+  "spritePath": "assets/data/enemies/zombie_enrage/sprite.png",
+  "shadowPath": "assets/data/enemies/zombie_enrage/sprite_shadow.png",
+  "tier": 2,
+  "xp": 50,
+  "critChance": 10,
+  "gold": 15,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "poison",
+          "value": 2,
+          "duration": 3,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 7,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "poison",
+          "value": 1,
+          "duration": 3,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

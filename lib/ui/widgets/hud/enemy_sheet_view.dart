@@ -39,6 +39,10 @@ class EnemySheetView {
   final List<IntentPip> pips;
   final String intentName;
   final String intentSentence;
+
+  /// La règle d'un ennemi qui choisit son intention, sous sa phrase (A29,
+  /// B180) ; nulle en cycle.
+  final String? intentRule;
   final List<SheetEntry> traits;
   final List<SheetEntry> bonuses;
   final List<SheetEntry> alterations;
@@ -53,6 +57,7 @@ class EnemySheetView {
     required this.pips,
     required this.intentName,
     required this.intentSentence,
+    this.intentRule,
     required this.traits,
     required this.bonuses,
     required this.alterations,
@@ -75,7 +80,7 @@ class EnemySheetView {
       currentPv: stats.currentPv,
       maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
-      might: l10n.sheetMight(stats.effectiveMight),
+      might: l10n.sheetMight(enemy.effectiveMight),
       pips: IntentPips.of(intent, skipped: skippingCharge != null, l10n: l10n),
       intentName: intent == null ? '' : IntentKind.of(intent.lead).title(l10n),
       intentSentence: switch (intent) {
@@ -86,15 +91,15 @@ class EnemySheetView {
             intent,
             l10n,
             (id) => statusOrChargeName(id, charges, l10n, locale),
+            IntentTexts.summonOf(enemy, locale),
           ),
       },
+      intentRule: _rule(enemy, l10n, locale),
       traits: [
-        for (final entry in StatusReadout.ofTraits(
-          enemy.data.traits,
-          charges,
-          l10n,
-          locale,
-        ))
+        for (final entry in [
+          ...StatusReadout.ofTraits(enemy, charges, l10n, locale),
+          ...StatusReadout.ofSummoned(enemy, l10n),
+        ])
           SheetEntry.of(entry, l10n),
       ],
       bonuses: [
@@ -110,12 +115,60 @@ class EnemySheetView {
     );
   }
 
+  /// La règle du choix d'intention de [enemy] (A29, B180), chaque option à la
+  /// valeur effective de l'instance : le tirage et ses chances, ou la
+  /// condition d'invocation et son repli. Nulle en cycle, et sans pluriel de
+  /// l'invoqué, que le registre exige.
+  static String? _rule(
+    EnemyInstance enemy,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final data = enemy.data;
+    String label(EnemyIntent intent) {
+      final effective = EnemyIntent(
+        [for (final effect in intent.effects) enemy.effectiveEffect(effect)],
+      );
+      final name = intent.nameOf(locale);
+      return name == null
+          ? IntentTexts.label(l10n, effective)
+          : '$name ${IntentTexts.compactValue(effective.lead, l10n)}';
+    }
+
+    switch (data.intentMode) {
+      case IntentMode.cycle:
+        return null;
+      case IntentMode.weighted:
+        final total = data.intents.fold(0, (sum, i) => sum + i.weight!);
+        final options = [
+          for (final (index, intent) in data.intents.indexed)
+            index == 0
+                ? l10n.intentRuleOptionFirst(label(intent), intent.weight!, total)
+                : l10n.intentRuleOption(label(intent), intent.weight!, total),
+        ];
+        return l10n.sheetIntentRuleWeighted(
+          options.join(' ${l10n.intentRuleOr} '),
+        );
+      case IntentMode.conditional:
+        final plural = data.summon?.enemy.pluralName(locale);
+        final spec = data.summonSpec;
+        if (plural == null || spec == null) return null;
+        return l10n.sheetIntentRuleConditional(
+          '${spec.max}',
+          plural,
+          label(data.intents.last),
+        );
+    }
+  }
+
   /// La phrase de la fiche, sur le genre du premier effet (B13), ou, avec un
-  /// complément, sur le genre de celui-ci.
+  /// complément, sur le genre de celui-ci ; une invocation dit son compte,
+  /// [summon], lu sur l'instance.
   static String _sentence(
     EnemyIntent intent,
     AppLocalizations l10n,
     String Function(String id) statusName,
+    ({String name, int current, int max})? summon,
   ) {
     final value = intent.lead.effect.value;
     if (intent.effects.length == 2) {
@@ -131,14 +184,20 @@ class EnemySheetView {
         IntentFollow.steal => l10n.sheetIntentAttackSteal(value, amount),
       };
     }
+    final hits = intent.lead.effect.hits;
     return switch (IntentKind.of(intent.lead)) {
       IntentKind.quickAttack ||
       IntentKind.attack ||
       IntentKind.heavyAttack ||
       IntentKind.devastatingAttack =>
-        l10n.sheetIntentAttack(value),
+        hits > 1
+            ? l10n.sheetIntentMultiAttack(value, hits)
+            : l10n.sheetIntentAttack(value),
       IntentKind.defend => l10n.sheetIntentDefend(value),
       IntentKind.buff => l10n.sheetIntentBuff(value),
+      IntentKind.breakArmor => l10n.sheetIntentBreakArmor(value),
+      IntentKind.summon =>
+        l10n.sheetIntentSummon(summon!.name, summon.current, summon.max),
     };
   }
 }

@@ -225,15 +225,15 @@ void main() {
   });
 
   test(
-      'Sommation : la Faiblesse reduit les deux attaques suivantes de la '
-      'cible, pas la troisieme (A19)', () {
+      'Sommation : la Faiblesse de 3 tours reduit les trois attaques '
+      'suivantes de la cible, pas la quatrieme (B167)', () {
     startAs('paladin');
     final attacker = foe(might: registry.enemies.first.baseDamage);
     fight([attacker]);
     playShipped('summons');
 
     final lost = <int>[];
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 4; i++) {
       combat.state = combat.currentState.copyWith(
         enemies: [
           combat.currentState.enemies.single.copyWith(
@@ -249,6 +249,6 @@ void main() {
       lost.add(before - hero().currentPv);
     }
 
-    expect(lost, [6, 6, 8]);
+    expect(lost, [6, 6, 6, 8]);
   });
 }

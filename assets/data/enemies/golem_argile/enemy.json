@@ -1,0 +1,33 @@
+{
+  "id": "golem_argile",
+  "name_en": "Clay Golem",
+  "name_fr": "Golem d'argile",
+  "maxHp": 30,
+  "baseDamage": 12,
+  "spritePath": "assets/data/enemies/golem_argile/sprite.png",
+  "shadowPath": "assets/data/enemies/golem_argile/sprite_shadow.png",
+  "tier": 2,
+  "xp": 60,
+  "critChance": 10,
+  "gold": 17,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "armor",
+          "value": 10,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 12,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

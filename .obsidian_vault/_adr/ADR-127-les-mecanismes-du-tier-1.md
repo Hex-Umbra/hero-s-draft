@@ -41,6 +41,16 @@ quelle à une Foudre posée par une riposte (O2) : ADR-117 n'est pas amendé.
 Sa seconde partie, la sélection du héros ([ADR-128](ADR-128-l-ecran-de-selection-du-heros.md)), est
 livrée sur la même branche le 2026-12-02 ; la PR, la fusion et le tag attendent la vague entière.
 
+**Fusionné dans `main` le 2026-12-02 par la PR #66** (`e2ccab96`), avec la vague 4 entière, et
+**tagué `v0.6.4`** sur ce commit ; CI de `main` verte sur `a8d1468c` et release verte — constaté le
+2026-12-03 à la porte d'entrée de la vague 5 ([README du chantier](../../docs/chantier_bestiaire/README.md),
+§4). Clos.
+
+**Complété le 2026-12-04 par [ADR-129](ADR-129-les-mecanismes-du-tier-2.md)** (livré sur la branche
+`feat/v0.6.5-bestiaire-tier-2`, en attente du test, de la fusion et du tag du propriétaire) : un trait
+sans chance (`pack`) ; l'empreinte d'un invocateur et un seul chef de meute sur le plateau ; le prix des
+invoqués ajouté à celui de l'invocateur ; plusieurs coups sur un seul `damage`.
+
 ### Contexte
 
 Le tier 1 du catalogue demande des mécanismes que le langage des intentions avait prévus sans les

@@ -1,0 +1,33 @@
+{
+  "id": "voleur_cryptes",
+  "name_en": "Crypt Thief",
+  "name_fr": "Voleur des cryptes",
+  "maxHp": 20,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/voleur_cryptes/sprite.png",
+  "shadowPath": "assets/data/enemies/voleur_cryptes/sprite_shadow.png",
+  "tier": 2,
+  "xp": 50,
+  "critChance": 10,
+  "gold": 15,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "break_armor",
+          "value": 8,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

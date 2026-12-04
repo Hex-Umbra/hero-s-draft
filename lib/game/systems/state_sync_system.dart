@@ -1,6 +1,8 @@
 import 'dart:ui' show Size;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flame/components.dart';
 import '../heros_draft_game.dart';
+import 'arc_layout.dart';
 import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
@@ -175,6 +177,23 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         game.add(enemyCard);
         listChanged = true;
       }
+    }
+
+    // 2 bis. L'arc suit l'ordre de l'état : un invoqué apparaît à sa place
+    //        (B18, B182), les voisins glissent (B174).
+    final wanted = arcOrder(
+      [for (final c in game.enemyCards) c.id],
+      [for (final e in state.enemies) e.id],
+      {
+        for (final c in game.enemyCards)
+          if (c.isPendingDeath) c.id,
+      },
+    );
+    final current = [for (final c in game.enemyCards) c.id];
+    if (!listEquals(wanted, current)) {
+      final rank = {for (var i = 0; i < wanted.length; i++) wanted[i]: i};
+      game.enemyCards.sort((a, b) => rank[a.id]!.compareTo(rank[b.id]!));
+      listChanged = true;
     }
 
     // 3. Repositionner si la liste a changé

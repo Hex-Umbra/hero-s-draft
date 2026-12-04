@@ -872,6 +872,18 @@ abstract class AppLocalizations {
   /// **'Buff Might: +{value}'**
   String intentBuff(int value);
 
+  /// No description provided for @intentBreakArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Armor Break: {value}'**
+  String intentBreakArmor(int value);
+
+  /// No description provided for @intentSummon.
+  ///
+  /// In en, this message translates to:
+  /// **'Summon: +{value}'**
+  String intentSummon(int value);
+
   /// No description provided for @cardDescDamage.
   ///
   /// In en, this message translates to:
@@ -1598,6 +1610,36 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will gain {value} Might.'**
   String intentBuffExplanation(String enemy, int value);
 
+  /// Sentence of the tooltip on an enemy's armor break intent, in the combat intents panel.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will break up to {value} of the hero\'s Armor, without touching their HP.'**
+  String intentBreakArmorExplanation(String enemy, int value);
+
+  /// Sentence of the tooltip on an enemy's summon intent, in the combat intents panel: the summoned enemy's name, then how many of its summons are alive out of the most it may have. The French text says the count of summons when it is more than one.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will summon a {summoned} at its side (it has {current} of {max}).'**
+  String intentSummonExplanation(
+    String enemy,
+    String summoned,
+    int current,
+    int max,
+    int value,
+  );
+
+  /// Tooltip label of a multi-hit attack intent: the kind name, then damage per hit times the number of hits.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value}×{hits}'**
+  String intentLabelHits(String name, int value, int hits);
+
+  /// Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero {hits} times, for {value} damage per hit.'**
+  String intentMultiAttackExplanation(String enemy, int value, int hits);
+
   /// Sentence of the tooltip on an enemy whose intent is not chosen yet, in the combat intents panel.
   ///
   /// In en, this message translates to:
@@ -2143,6 +2185,42 @@ abstract class AppLocalizations {
   /// **'When the hero hits it: {percent}% chance to apply {amount} {status} to the hero.'**
   String traitRiposteHint(int percent, int amount, String status);
 
+  /// No description provided for @traitPackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack +{value}'**
+  String traitPackTitle(int value);
+
+  /// No description provided for @traitPackLeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+{per} Might per living summon ({current} of {max}). Its summons gain +{per} Might while it lives.'**
+  String traitPackLeaderHint(int per, int current, int max);
+
+  /// No description provided for @traitPackMemberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'+{per} Might while its summoner lives.'**
+  String traitPackMemberHint(int per);
+
+  /// No description provided for @traitPackOrphanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Its summoner has fallen: the pack no longer grants anything.'**
+  String get traitPackOrphanHint;
+
+  /// No description provided for @sheetSummonedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summoned'**
+  String get sheetSummonedTitle;
+
+  /// No description provided for @sheetSummonedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.'**
+  String get sheetSummonedHint;
+
   /// No description provided for @lootTitle.
   ///
   /// In en, this message translates to:
@@ -2215,11 +2293,29 @@ abstract class AppLocalizations {
   /// **'Buff Might'**
   String get intentNameBuff;
 
+  /// No description provided for @intentNameBreakArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Armor Break'**
+  String get intentNameBreakArmor;
+
+  /// No description provided for @intentNameSummon.
+  ///
+  /// In en, this message translates to:
+  /// **'Summon'**
+  String get intentNameSummon;
+
   /// No description provided for @sheetIntentAttack.
   ///
   /// In en, this message translates to:
   /// **'Will attack the hero for {value} damage.'**
   String sheetIntentAttack(int value);
+
+  /// No description provided for @sheetIntentMultiAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero {hits} times, for {value} damage per hit.'**
+  String sheetIntentMultiAttack(int value, int hits);
 
   /// No description provided for @sheetIntentDefend.
   ///
@@ -2232,6 +2328,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will gain {value} Might.'**
   String sheetIntentBuff(int value);
+
+  /// No description provided for @sheetIntentBreakArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Will break up to {value} of the hero\'s Armor, without touching their HP.'**
+  String sheetIntentBreakArmor(int value);
+
+  /// No description provided for @sheetIntentSummon.
+  ///
+  /// In en, this message translates to:
+  /// **'Will summon a {summoned} at its side (it has {current} of {max}).'**
+  String sheetIntentSummon(String summoned, int current, int max);
 
   /// No description provided for @sheetIntentAttackAfflict.
   ///
@@ -2256,6 +2364,40 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Intent not known yet.'**
   String get sheetIntentWaiting;
+
+  /// No description provided for @sheetIntentRuleWeighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks at random: {options}.'**
+  String sheetIntentRuleWeighted(String options);
+
+  /// No description provided for @intentRuleOptionFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({weight} in {total})'**
+  String intentRuleOptionFirst(String label, int weight, int total);
+
+  /// No description provided for @intentRuleOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({weight} in {total})'**
+  String intentRuleOption(String label, int weight, int total);
+
+  /// No description provided for @intentRuleOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get intentRuleOr;
+
+  /// No description provided for @sheetIntentRuleConditional.
+  ///
+  /// In en, this message translates to:
+  /// **'Summons while it has fewer than {max, select, 1{one} 2{two} 3{three} other{{max}}} {summonedPlural}; otherwise, {label}.'**
+  String sheetIntentRuleConditional(
+    String max,
+    String summonedPlural,
+    String label,
+  );
 
   /// No description provided for @heroHpBar.
   ///

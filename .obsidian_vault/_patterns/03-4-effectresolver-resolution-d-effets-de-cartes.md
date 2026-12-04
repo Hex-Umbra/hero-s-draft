@@ -60,19 +60,21 @@ jets des traits, celui de l'écho.
 >
 > | Type | Stratégie | Couches appelées |
 > |:---|:---|:---|
-> | `damage` → héros | `StrikeHeroStrategy` | `DamagePipeline.calculate`, `ChargeRules.noteHit`, `RunController.takeDamage` |
+> | `damage` → héros | `StrikeHeroStrategy` | `DamagePipeline.calculate`, `ChargeRules.noteHit`, `RunController.takeDamage` — depuis la vague 5, une fois par coup de `hits`, tant que le héros vit |
 > | `armor` → soi | `GainArmorStrategy` | `StatGains.apply` (`GainSource.enemyIntent`, sans règle de classe), `CombatController.updateEnemy` |
 > | `apply_status` (`might`) → soi | `ApplyStatusStrategy` | `EffectResolver.createStatus` (source `StatusSource.enemy(id de la donnée)`), `EntityStats.addStatus` |
 > | `apply_status` → héros *(vague 4)* | `ApplyStatusStrategy`, branche `hero` | une charge : `ChargeRules.pose(…, ChargeBearer.hero)` dans `run.updateHeroStats` ; un statut (`poison`) : `createStatus` sans source, `RunController.addStatus` |
 > | `lifesteal` → soi *(vague 4)* | `DrainStrategy` | `(valeur × strike.hpLost + 50) ~/ 100`, borné aux PV max, `CombatController.updateEnemy` |
 > | `steal_gold` → héros *(vague 4)* | `StealGoldStrategy` | `InventoryController.loseGold`, puis le `loot` du lanceur |
+> | `break_armor` → héros *(vague 5, sur sa branche)* | `BreakArmorStrategy` | `RunController.updateHeroStats` : l'armure moins `min(N, armure)`, rien d'autre |
+> | `summon` → soi *(vague 5, sur sa branche)* | `SummonStrategy` | `CombatController.summon(casterId)`, une fois par invoqué de `value` — le seul écrivain d'un invoqué ([ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)) |
 >
 > Les types admis sont ceux de `EnemyEffect.castable`, la table de ce qu'un ennemi porte ; un test
 > vérifie que chaque ligne a sa stratégie et chaque stratégie sa ligne. Le chemin des cartes n'avait
 > aucun diff à la vague 3. La valeur reçue est déjà effective (`EnemyInstance.effectiveEffect`,
 > [`_rules/03-3`](../_rules/03-3-pipeline-de-degats-centralise.md)).
 >
-> **Vague 4, sur sa branche** ([ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)) : une
+> **Vague 4** ([ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)) : une
 > intention porte deux effets au plus, un coup puis un complément ; chaque ligne de la table dit son
 > rôle (`CastableRole.lead` / `follow`) et son prix (`priced`). `resolve` crée un **contexte de
 > résolution**, `EnemyStrike`, neuf à chaque lancer et passé à chaque stratégie

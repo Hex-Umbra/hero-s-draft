@@ -472,6 +472,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentBreakArmor(int value) {
+    return 'Armor Break: $value';
+  }
+
+  @override
+  String intentSummon(int value) {
+    return 'Summon: +$value';
+  }
+
+  @override
   String cardDescDamage(int amount) {
     return 'Deals $amount damage.';
   }
@@ -963,6 +973,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentBreakArmorExplanation(String enemy, int value) {
+    return 'On its turn, $enemy will break up to $value of the hero\'s Armor, without touching their HP.';
+  }
+
+  @override
+  String intentSummonExplanation(
+    String enemy,
+    String summoned,
+    int current,
+    int max,
+    int value,
+  ) {
+    return 'On its turn, $enemy will summon a $summoned at its side (it has $current of $max).';
+  }
+
+  @override
+  String intentLabelHits(String name, int value, int hits) {
+    return '$name: $value×$hits';
+  }
+
+  @override
+  String intentMultiAttackExplanation(String enemy, int value, int hits) {
+    return 'On its turn, $enemy will attack the hero $hits times, for $value damage per hit.';
+  }
+
+  @override
   String intentWaitingExplanation(String enemy) {
     return 'The intent of $enemy is not known yet.';
   }
@@ -1400,6 +1436,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String traitPackTitle(int value) {
+    return 'Pack +$value';
+  }
+
+  @override
+  String traitPackLeaderHint(int per, int current, int max) {
+    return '+$per Might per living summon ($current of $max). Its summons gain +$per Might while it lives.';
+  }
+
+  @override
+  String traitPackMemberHint(int per) {
+    return '+$per Might while its summoner lives.';
+  }
+
+  @override
+  String get traitPackOrphanHint =>
+      'Its summoner has fallen: the pack no longer grants anything.';
+
+  @override
+  String get sheetSummonedTitle => 'Summoned';
+
+  @override
+  String get sheetSummonedHint =>
+      'Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.';
+
+  @override
   String lootTitle(int gold) {
     return 'Loot: $gold gold';
   }
@@ -1440,8 +1502,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameBuff => 'Buff Might';
 
   @override
+  String get intentNameBreakArmor => 'Armor Break';
+
+  @override
+  String get intentNameSummon => 'Summon';
+
+  @override
   String sheetIntentAttack(int value) {
     return 'Will attack the hero for $value damage.';
+  }
+
+  @override
+  String sheetIntentMultiAttack(int value, int hits) {
+    return 'Will attack the hero $hits times, for $value damage per hit.';
   }
 
   @override
@@ -1452,6 +1525,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentBuff(int value) {
     return 'Will gain $value Might.';
+  }
+
+  @override
+  String sheetIntentBreakArmor(int value) {
+    return 'Will break up to $value of the hero\'s Armor, without touching their HP.';
+  }
+
+  @override
+  String sheetIntentSummon(String summoned, int current, int max) {
+    return 'Will summon a $summoned at its side (it has $current of $max).';
   }
 
   @override
@@ -1471,6 +1554,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sheetIntentWaiting => 'Intent not known yet.';
+
+  @override
+  String sheetIntentRuleWeighted(String options) {
+    return 'Picks at random: $options.';
+  }
+
+  @override
+  String intentRuleOptionFirst(String label, int weight, int total) {
+    return '$label ($weight in $total)';
+  }
+
+  @override
+  String intentRuleOption(String label, int weight, int total) {
+    return '$label ($weight in $total)';
+  }
+
+  @override
+  String get intentRuleOr => 'or';
+
+  @override
+  String sheetIntentRuleConditional(
+    String max,
+    String summonedPlural,
+    String label,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(max, {
+      '1': 'one',
+      '2': 'two',
+      '3': 'three',
+      'other': '$max',
+    });
+    return 'Summons while it has fewer than $_temp0 $summonedPlural; otherwise, $label.';
+  }
 
   @override
   String heroHpBar(int current, int max) {

@@ -1,5 +1,24 @@
 enum StatusType { buff, debuff }
 
+/// Les deux familles d'un statut (spec P-05 vague 5, A11, B167) : un
+/// périodique agit au début du tour de son porteur et y vieillit ; un durable
+/// vieillit à la fin du tour de son porteur. Les charges ne vieillissent pas.
+enum StatusFamily {
+  periodic,
+  lasting;
+
+  static const Set<String> periodicIds = {
+    'poison',
+    'might_regen',
+    'armor_regen',
+    'mana_regen',
+    'hp_regen',
+  };
+
+  static StatusFamily of(String id) =>
+      periodicIds.contains(id) ? periodic : lasting;
+}
+
 /// L'identité de ce qui pose un statut, `<nature>:<id>` (spec P-43 E0, §4.2).
 ///
 /// Le seul endroit qui écrive ces formes. La source est l'identifiant du

@@ -16,6 +16,7 @@ import 'package:roguelike_card_game/models/enemy_instance.dart';
 
 import 'unit/enemy_phase_helper.dart';
 import 'unit/intent_fixtures.dart';
+import 'unit/summon_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -645,22 +646,22 @@ void main() {
       expect(price(full), closeTo(23.3, 0.01));
     });
 
-    test('les quatre ennemis d aujourd hui : leur prix, le Gobelin a 39 avec son larcin', () async {
+    test('les quatre ennemis d aujourd hui : leur prix, le Gobelin a 39 avec son larcin, le Squelette a 59,1 avec sa Faiblesse', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       EnemyData shipped(String id) =>
           registry.enemies.firstWhere((enemy) => enemy.id == id);
 
       expect(price(shipped('slime')), closeTo(27.9, 0.01));
       expect(price(shipped('gobelin')), closeTo(39.0, 0.01));
-      expect(price(shipped('squelette')), closeTo(53.1, 0.01));
+      expect(price(shipped('squelette')), closeTo(59.1, 0.01));
       expect(price(shipped('orc')), closeTo(75.9, 0.01));
     });
 
     test(
-        'B130 sur les onze ennemis livres : le prix de la spec 4.6, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc excepte',
+        'B130 sur les dix-sept ennemis livres : le prix de la spec 4.7, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc et le Squelette exceptes',
         () async {
       final registry = await loadGameDataRegistry(rootBundle);
-      expect(registry.enemies, hasLength(11));
+      expect(registry.enemies, hasLength(17));
       const prices = {
         'rat': 11.65,
         'slime_givre': 31.8,
@@ -671,17 +672,25 @@ void main() {
         'kobold_eclaireur': 32.9,
         'gobelin': 39.0,
         'slime': 27.9,
-        'squelette': 53.1,
+        'squelette': 59.1,
         'orc': 75.9,
+        'rat_alpha': 78.5,
+        'zombie_enrage': 53.5,
+        'loup_ombres': 48.9,
+        'voleur_cryptes': 54.2,
+        'golem_argile': 63.9,
+        'harpie': 54.2,
       };
       for (final e in registry.enemies) {
         expect(price(e), closeTo(prices[e.id]!, 0.01), reason: e.id);
-        if (e.id == 'orc') continue;
+        if (e.id == 'orc' || e.id == 'squelette') continue;
         expect(e.xp, (price(e) / 5).floor() * 5, reason: e.id);
         expect(e.gold, 5 + e.xp ~/ 5, reason: e.id);
       }
       final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
       expect((orc.xp, orc.gold), (100, 25));
+      final squelette = registry.enemies.firstWhere((e) => e.id == 'squelette');
+      expect((squelette.xp, squelette.gold), (50, 15));
     });
 
     EnemyIntent stealIntent() => EnemyIntent([
@@ -726,6 +735,49 @@ void main() {
           intents: intents,
         );
 
+    test('le Voleur et la Harpie de test coutent 54,2', () {
+      EnemyData tier2(String id, List<EnemyIntent> intents) => EnemyData(
+            id: id,
+            maxHp: 20,
+            baseDamage: 6,
+            spritePath: '',
+            critChance: 10,
+            tier: 2,
+            intents: intents,
+          );
+      final voleur = tier2('voleur', [
+        EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'break_armor', value: 8),
+            EnemyEffectTarget.hero,
+          ),
+        ]),
+        attackIntent(6),
+      ]);
+      final harpie = tier2('harpie', [
+        EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'damage', value: 6),
+            EnemyEffectTarget.hero,
+          ),
+          EnemyEffect(
+            CardEffect(
+              type: 'apply_status',
+              value: 1,
+              statusId: 'vulnerable',
+              duration: 2,
+            ),
+            EnemyEffectTarget.hero,
+          ),
+        ]),
+        attackIntent(7),
+      ]);
+      expect(voleur.carriesEffect, isTrue);
+      expect(harpie.carriesEffect, isTrue);
+      expect(price(voleur), closeTo(54.2, 0.01));
+      expect(price(harpie), closeTo(54.2, 0.01));
+    });
+
     test('un ennemi qui porte un effet paie 6, une fois', () {
       expect(
         price(withIntents([attackIntent(5), stealIntent()])),
@@ -764,7 +816,7 @@ void main() {
       expect(gap(0.5), closeTo(3.0, 0.001));
     });
 
-    test('carriesEffect : une ligne priced ; des quatre ennemis d aujourd hui, le Gobelin seul', () async {
+    test('carriesEffect : une ligne priced ; des quatre ennemis d aujourd hui, le Gobelin et le Squelette', () async {
       expect(withIntents([attackIntent(1), poisonIntent()]).carriesEffect, isTrue);
       expect(withIntents([attackIntent(5)]).carriesEffect, isFalse);
 
@@ -772,7 +824,7 @@ void main() {
       for (final id in ['slime', 'gobelin', 'squelette', 'orc']) {
         expect(
           registry.enemies.firstWhere((enemy) => enemy.id == id).carriesEffect,
-          id == 'gobelin' ? isTrue : isFalse,
+          id == 'gobelin' || id == 'squelette' ? isTrue : isFalse,
           reason: id,
         );
       }
@@ -824,27 +876,33 @@ void main() {
     });
 
     test('fitsOnBoard : cinq places et six ennemis', () {
-      List<EnemyData> many(EnemyData data, int n) => List.filled(n, data);
+      List<EnemyInstance> many(EnemyData data, int n) =>
+          List.filled(n, instance(data));
+      final slime = instance(slimeData);
+      final rat = instance(ratData);
 
-      expect(EncounterSystem.fitsOnBoard(const [], slimeData), isTrue);
-      expect(EncounterSystem.fitsOnBoard(many(slimeData, 4), slimeData), isTrue);
-      expect(EncounterSystem.fitsOnBoard(many(slimeData, 5), ratData), isFalse);
+      expect(EncounterSystem.fitsOnBoard(const [], slime), isTrue);
+      expect(EncounterSystem.fitsOnBoard(many(slimeData, 4), slime), isTrue);
+      expect(EncounterSystem.fitsOnBoard(many(slimeData, 5), rat), isFalse);
       expect(
-        EncounterSystem.fitsOnBoard([...many(slimeData, 4), ratData], ratData),
+        EncounterSystem.fitsOnBoard([...many(slimeData, 4), rat], rat),
         isTrue,
       );
       expect(
         EncounterSystem.fitsOnBoard(
           [...many(slimeData, 3), ...many(ratData, 3)],
-          ratData,
+          rat,
         ),
         isFalse,
       );
-      expect(EncounterSystem.fitsOnBoard(many(ratData, 6), ratData), isFalse);
+      expect(EncounterSystem.fitsOnBoard(many(ratData, 6), rat), isFalse);
     });
 
     test('boardEntrants : la file avance tant que sa tete tient, aucun ne passe devant', () {
-      List<EnemyData> many(EnemyData data, int n) => List.filled(n, data);
+      List<EnemyInstance> many(EnemyData data, int n) =>
+          List.filled(n, instance(data));
+      final slime = instance(slimeData);
+      final rat = instance(ratData);
 
       expect(EncounterSystem.boardEntrants(const [], many(slimeData, 6)), 5);
       expect(
@@ -863,18 +921,90 @@ void main() {
       );
       expect(
         EncounterSystem.boardEntrants(
-          [...many(slimeData, 4), ratData],
-          [slimeData, ratData],
+          [...many(slimeData, 4), rat],
+          [slime, rat],
         ),
         0,
       );
       expect(
         EncounterSystem.boardEntrants(
           many(slimeData, 3),
-          [ratData, ratData, slimeData, slimeData],
+          [rat, rat, slime, slime],
         ),
         3,
       );
+    });
+
+    test('empreinte : invocateur 2 places et 3 ennemis, invoque 0, orphelin '
+        'sa place', () {
+      final footprint = EncounterSystem.footprint(summonerTest);
+      expect(footprint.places, 2.0);
+      expect(footprint.enemies, 3);
+      expect(EncounterSystem.footprint(slimeTest), (places: 1.0, enemies: 1));
+
+      final s = instance(summonerTest, id: 'S');
+      final r1 = instance(ratTest, id: 'r1', summonerId: 'S');
+      final r2 = instance(ratTest, id: 'r2', summonerId: 'S');
+      List<EnemyInstance> slimes(int n) => [
+            for (var i = 0; i < n; i++) instance(slimeTest, id: 'm$i'),
+          ];
+      final incoming = instance(slimeTest, id: 'entrant');
+
+      expect(
+        EncounterSystem.fitsOnBoard([s, r1, r2, ...slimes(2)], incoming),
+        isTrue,
+      );
+      expect(
+        EncounterSystem.fitsOnBoard([r1, r2, ...slimes(4)], incoming),
+        isFalse,
+      );
+    });
+
+    test('fitsOnBoard : un invocateur dont les invoques reserves debordent ne '
+        'tient pas', () {
+      List<EnemyInstance> slimes(int n) => [
+            for (var i = 0; i < n; i++) instance(slimeTest, id: 'm$i'),
+          ];
+      final s = instance(summonerTest, id: 'S');
+
+      expect(EncounterSystem.fitsOnBoard(slimes(4), s), isFalse);
+      expect(EncounterSystem.fitsOnBoard(slimes(3), s), isTrue);
+    });
+
+    test('prix : 55,2 propre, 78,5 avec ses deux invoques ; 55,2 sans '
+        'invocation resolue', () {
+      double price(EnemyData data) => EncounterSystem.calculateCombatRating(
+            data: data,
+            enemyLevel: 1,
+            act: 1,
+            isBoss: false,
+            isElite: false,
+          );
+
+      expect(price(summonerTest), closeTo(78.5, 0.01));
+      expect(price(summonerSansLien), closeTo(55.2, 0.01));
+    });
+
+    test('composition : un invocateur decompte place + max x place de l '
+        'invoque', () {
+      final cap = EncounterSystem.getMaxEnemiesForNormalCombat(6);
+      var sawSummoner = false;
+      for (var i = 0; i < 200; i++) {
+        final drawn = EncounterSystem.generateEnemiesForLevel(
+          1,
+          [summonerTest, slimeTest],
+          nodeType: MapNodeType.combat,
+          act: 6,
+          playerMaxHp: 500,
+        );
+        final places = drawn.fold<double>(
+          0,
+          (sum, e) => sum + EncounterSystem.footprint(e).places,
+        );
+        expect(places, lessThanOrEqualTo(cap));
+        sawSummoner |= drawn.any((e) => e.id == summonerTest.id);
+      }
+      expect(sawSummoner, isTrue);
     });
   });
 }

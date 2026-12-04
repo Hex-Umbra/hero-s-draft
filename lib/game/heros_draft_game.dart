@@ -293,7 +293,6 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   final void Function() onHideTooltip;
   final bool Function(CardInstance, EnemyCard?) onPlayCard;
   final VoidCallback? onEnemiesSpawned;
-  final void Function() onEnemyKilled;
 
   final void Function(String enemyId) onResolveEnemyIntent;
 
@@ -408,7 +407,6 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     required this.onShowTooltip,
     required this.onHideTooltip,
     required this.onPlayCard,
-    required this.onEnemyKilled,
     required this.onResolveEnemyIntent,
     required this.onEnemyActions,
     required this.onStartEnemyTurn,
@@ -1243,6 +1241,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   Future<void> _playEnemyPhase() async {
     onPhaseChanged(TurnPhase.enemy);
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyTurnStartMs));
+
+    // La retombée de l'armure ennemie est muette (spec P-05 vague 5, A13,
+    // B183) : la première mise à jour de la phase la porte (D3).
+    for (final card in enemyCards) {
+      if (card.stats.armure > 0) card.suppressArmorChangeAnimation = true;
+    }
 
     // La chaîne du Feu, une vague à la fois : chacune laisse son compte rendu
     // dans l'état, que `StateSyncSystem` montre avant la suivante (spec

@@ -307,8 +307,9 @@ void main() {
     });
 
     // La branche ennemie, que rien ne pose aujourd'hui (aucun might_regen sous
-    // assets/data/) : la Puissance d'Eveil devient une entree a part, que le
-    // tic final du meme appel retire.
+    // assets/data/) : la Puissance d'Eveil devient une entree a part. Durable,
+    // le tic periodique ne la touche plus : la Puissance d'un tour sert
+    // l'action de la phase, puis vieillit a sa fin (spec P-05 vague 5, A11).
     test('Eveil de Puissance d un ennemi : ne rejoint plus l intention Buff', () {
       final orc = EntityStats(
         maxPv: 50,
@@ -339,9 +340,10 @@ void main() {
         const ChargeCatalog.empty(),
       );
 
-      // 2, et non 3 comme avant P-43 E0.
-      expect(after.effectiveMight, 2);
-      expect(after.statuses.where((s) => s.id == 'might'), hasLength(1));
+      // 2 + 1 : l'entree d'Eveil sert l'action, a cote de celle de
+      // l'intention Buff qu'elle ne rejoint pas (A11).
+      expect(after.effectiveMight, 3);
+      expect(after.statuses.where((s) => s.id == 'might'), hasLength(2));
     });
   });
 }

@@ -108,6 +108,7 @@ Sacré* et *Surtension de Mana* se rechargent comme les quatre autres.
 |:---|:---:|:---|:---|
 | `classCard` | oui | Carte de classe affichée en combat, `classes/<id>/<id>.png` ; *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), hors du combat seulement (sélection, éditeur) ; *depuis la vague 4 bis* ([ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md)), la sélection du héros montre le sprite de combat et non plus cette carte (B148) : restent la fiche des stats et l'éditeur | — (chargement refusé) |
 | `combatSprite`, `combatShadow` | oui, *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) | Le sprite du héros en combat et son ombre, deux PNG de même taille, `classes/<id>/combat.png` et `combat_shadow.png` ; deux chemins d'image égaux sont refusés | — (chargement refusé) |
+| `portraitSprite` | non, depuis le 2026-12-03 | Le héros **de face**, pour les menus, `classes/<id>/portrait.png`, quand le combat le montre **de dos** — les trois classes livrées en portent un. La sélection du héros (portrait et médaille) lit `HeroData.menuSprite` | `menuSprite` retombe sur `combatSprite` |
 | `themeColor` | non | Couleur d'accent `#RRGGBB` : paladin `#2196F3`, berserker `#F44336`, mage `#9C27B0` | Bleu |
 | `iconPath` | non | Vraie icône de classe — aucune classe livrée n'en porte | Carte de classe recadrée |
 

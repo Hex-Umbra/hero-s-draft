@@ -194,6 +194,10 @@ class EnemySheetPanel extends ConsumerWidget {
           view.intentSentence,
           style: const TextStyle(color: _hintColor, fontSize: 12),
         ),
+        if (view.intentRule case final rule?) ...[
+          const SizedBox(height: _lineGap),
+          Text(rule, style: const TextStyle(color: _hintColor, fontSize: 12)),
+        ],
       ];
 
   List<Widget> _entries(String title, List<SheetEntry> entries, Color color) => [

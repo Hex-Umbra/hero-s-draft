@@ -701,6 +701,36 @@ void main() {
     expect(offenders.take(20), isEmpty, reason: offenders.take(20).join('\n'));
   });
 
+  // La regle stricte des heros et la taille du canevas (spec 4.8), appliquees
+  // aux seuls sprites du tier 2 ; les dix-sept, ces sept compris, restent sous
+  // la regle tolerante ci-dessus.
+  test('les sept sprites du tier 2 : la regle stricte, sans tolerance '
+      '(spec 4.8)', () async {
+    const canvas = <String, (int, int)>{
+      'golem_argile': (200, 286),
+      'harpie': (184, 226),
+      'loup_ombres': (103, 256),
+      'rat_alpha': (162, 196),
+      'squelette': (183, 316),
+      'voleur_cryptes': (217, 286),
+      'zombie_enrage': (188, 286),
+    };
+    final offenders = <String>[];
+    for (final MapEntry(key: id, value: (width, height)) in canvas.entries) {
+      final sprite = 'assets/data/enemies/$id/sprite.png';
+      final shadow = 'assets/data/enemies/$id/sprite_shadow.png';
+      offenders.addAll(await _spriteFaults(id, sprite, shadow));
+      for (final file in [sprite, shadow]) {
+        final (w, h, _) = await _decode(file);
+        if ((w, h) != (width, height)) {
+          offenders.add('$id → $file : ${w}x$h au lieu de ${width}x$height');
+        }
+      }
+    }
+
+    expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
   // Une image de 4 x 20, alpha 255 aux points donnes, 0 ailleurs. Le sol
   // commence a la rangee 8 (h - 12) ; la derniere rangee permise a la creature
   // est la 7 (h - 13).

@@ -168,13 +168,16 @@ class EntityStats {
     return copyWith(statuses: newStatuses);
   }
 
-  /// Décrémente la durée des statuts et supprime ceux expirés. Les entrées
-  /// des charges de [chargeIds] passent intactes : leurs points ne vieillissent
-  /// pas, ils se règlent par les règles des charges.
-  EntityStats tickStatuses(Set<String> chargeIds) {
+  /// Décrémente la durée des statuts de [family] et supprime ceux expirés.
+  /// Les entrées des charges de [chargeIds] passent intactes : leurs points
+  /// ne vieillissent pas, ils se règlent par les règles des charges.
+  EntityStats tickStatuses(
+    Set<String> chargeIds, {
+    required StatusFamily family,
+  }) {
     final newStatuses = [
       for (final s in statuses)
-        if (chargeIds.contains(s.id))
+        if (chargeIds.contains(s.id) || StatusFamily.of(s.id) != family)
           s
         else
           s.copyWith(duration: s.duration - 1),

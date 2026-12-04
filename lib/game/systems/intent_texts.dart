@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/data/model_extensions.dart';
+import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
 
 /// Une pastille d'intention : son icône, sa couleur et sa valeur (spec P-05,
@@ -77,6 +78,9 @@ abstract final class IntentPips {
         IntentKind.devastatingAttack => (Icons.gavel, const Color(0xFFC0392B)),
         IntentKind.defend => (Icons.shield, const Color(0xFF448AFF)),
         IntentKind.buff => (Icons.trending_up, const Color(0xFFE040FB)),
+        IntentKind.breakArmor =>
+          (Icons.remove_moderator, const Color(0xFFFF6E40)),
+        IntentKind.summon => (Icons.group_add, const Color(0xFFE040FB)),
       };
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
@@ -91,6 +95,8 @@ abstract final class IntentPips {
       'freeze' => (Icons.ac_unit_rounded, Colors.lightBlueAccent),
       'burn' => (Icons.local_fire_department_rounded, Colors.orangeAccent),
       'shock' => (Icons.flash_on_rounded, Colors.amberAccent),
+      'weakness' => (Icons.trending_down_rounded, Colors.purpleAccent),
+      'vulnerable' => (Icons.gps_fixed_rounded, Colors.deepOrangeAccent),
       'lifesteal' => (Icons.favorite_rounded, const Color(0xFF69F0AE)),
       'steal_gold' => (Icons.paid_rounded, const Color(0xFFFFD54F)),
       _ => throw ArgumentError.value(
@@ -107,15 +113,36 @@ abstract final class IntentPips {
 abstract final class IntentTexts {
   /// La valeur affichée dans la pastille d'un effet : la valeur nue d'un
   /// complément (un pourcentage pour le vol de vie), les dégâts nus d'un
-  /// `damage`, un gain signé pour tout autre effet.
+  /// `damage` (« 3×2 » à plusieurs coups), l'Armure nue d'un `break_armor`, un gain signé pour tout autre
+  /// effet.
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
+    final hits = effect.effect.hits;
+    if (effect.effect.type == 'damage' && hits > 1) return '$value×$hits';
     if (effect.line?.role == CastableRole.follow) {
       return effect.effect.type == 'lifesteal'
           ? l10n.intentPercent(value)
           : '$value';
     }
-    return effect.effect.type == 'damage' ? '$value' : '+$value';
+    return const ['damage', 'break_armor'].contains(effect.effect.type)
+        ? '$value'
+        : '+$value';
+  }
+
+  /// L'invocation de [enemy], lue sur l'instance (spec P-05 vague 5, A23) :
+  /// le nom de l'invoqué, ses invoqués vivants et leur plus grand nombre ;
+  /// nulle s'il n'invoque pas.
+  static ({String name, int current, int max})? summonOf(
+    EnemyInstance enemy,
+    String locale,
+  ) {
+    final link = enemy.data.summon;
+    if (link == null) return null;
+    return (
+      name: link.enemy.getName(locale),
+      current: enemy.livingSummons,
+      max: link.max,
+    );
   }
 
   /// La phrase de l'infobulle d'une intention, sous son libellé complet,
@@ -123,13 +150,15 @@ abstract final class IntentTexts {
   /// sur le genre de celui-ci. [skippedState] est le nom de l'état rompu d'un
   /// ennemi qui ne fera rien ce tour : sa phrase remplace l'explication de
   /// l'intention. [statusName] nomme le statut ou la charge d'un complément ;
-  /// `l10n.statusName` par défaut.
+  /// `l10n.statusName` par défaut. [summon], lu par [summonOf], est exigé
+  /// pour une invocation.
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
     required String enemyName,
     String? skippedState,
     String Function(String id)? statusName,
+    ({String name, int current, int max})? summon,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     if (skippedState != null) return l10n.intentSkipped(skippedState);
@@ -150,20 +179,39 @@ abstract final class IntentTexts {
           l10n.intentAttackStealExplanation(enemyName, value, amount),
       };
     }
+    final hits = intent.lead.effect.hits;
     return switch (IntentKind.of(intent.lead)) {
       IntentKind.quickAttack ||
       IntentKind.attack ||
       IntentKind.heavyAttack ||
       IntentKind.devastatingAttack =>
-        l10n.intentAttackExplanation(enemyName, value),
+        hits > 1
+            ? l10n.intentMultiAttackExplanation(enemyName, value, hits)
+            : l10n.intentAttackExplanation(enemyName, value),
       IntentKind.defend => l10n.intentDefendExplanation(enemyName, value),
       IntentKind.buff => l10n.intentBuffExplanation(enemyName, value),
+      IntentKind.breakArmor =>
+        l10n.intentBreakArmorExplanation(enemyName, value),
+      IntentKind.summon => l10n.intentSummonExplanation(
+          enemyName,
+          summon!.name,
+          summon.current,
+          summon.max,
+          value,
+        ),
     };
   }
 
-  /// Le libellé de l'infobulle : celui du premier effet, avec sa valeur.
-  static String label(AppLocalizations l10n, EnemyIntent? intent) =>
-      intent == null
-          ? l10n.waitingIntents
-          : IntentKind.of(intent.lead).label(l10n, intent.lead.effect.value);
+  /// Le libellé de l'infobulle : celui du premier effet, avec sa valeur, et ses
+  /// coups quand il en porte plusieurs.
+  static String label(AppLocalizations l10n, EnemyIntent? intent) {
+    if (intent == null) return l10n.waitingIntents;
+    final lead = intent.lead;
+    final kind = IntentKind.of(lead);
+    final value = lead.effect.value;
+    final hits = lead.effect.hits;
+    return hits > 1
+        ? l10n.intentLabelHits(kind.title(l10n), value, hits)
+        : kind.label(l10n, value);
+  }
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,10 +23,15 @@ import 'package:roguelike_card_game/game/systems/charge_rules.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/might_target.dart';
+import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
+import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 
 import 'enemy_phase_helper.dart';
+import 'scripted_random.dart';
 import 'shipped_data.dart';
 import 'intent_fixtures.dart';
+import 'summon_fixtures.dart';
 
 void main() {
   group('CombatController Tests', () {
@@ -663,6 +669,33 @@ void main() {
         resolveRemainingWaves();
         combat.resolveEnemyStatuses();
         expect(byId('B').stats.currentPv, 20 - 12 - 3);
+      });
+
+      // B168 : l'armure d'un ennemi retombe au début de son tour, dans
+      // l'écriture même qui ouvre la phase (spec P-05 vague 5, A12).
+      test('l armure d un ennemi retombe a 0 avant le Feu', () {
+        final burning = foe('A', burning: 3, pv: 20);
+        fight([
+          burning.copyWith(stats: burning.stats.copyWith(armure: 5)),
+        ]);
+
+        combat.startEnemyTurn();
+        expect(byId('A').stats.armure, 0);
+        expect(byId('A').stats.currentPv, 20 - 12);
+      });
+
+      test('l armure gagnee en phase protege le tour du heros qui suit', () {
+        fight([foe('A').copyWith(currentIntent: guardIntent(10))]);
+
+        runEnemyPhaseStart(combat);
+        combat.resolveEnemyIntent('A');
+        expect(byId('A').stats.armure, 10);
+
+        combat.endEnemyTurn();
+        expect(byId('A').stats.armure, 10);
+
+        combat.startEnemyTurn();
+        expect(byId('A').stats.armure, 0);
       });
 
       test('les vagues une a une', () {
@@ -1389,6 +1422,272 @@ void main() {
 
       expect(combat.currentState.isCombatEnded, isTrue);
       expect(combat.currentState.isVictory, isTrue);
+    });
+  });
+
+  group('Le choix d intention (P-05 vague 5)', () {
+    const berserker = HeroData(
+      id: 'berserker',
+      classCard: 'berserker.png',
+      maxHp: 80,
+      maxMana: 3,
+    );
+
+    /// Le Rat de test tel que l'alpha l'invoque : le `pack` de l'alpha en plus.
+    final EnemyData packRat = ratTest.withTraits([const PackTrait(1)]);
+
+    late ProviderContainer container;
+    late CombatController combat;
+
+    /// Un combat neuf, son dé remplacé par [dice].
+    void start([Random? dice]) {
+      container = ProviderContainer(overrides: [
+        shippedChargeOverride(),
+        intentRandomProvider.overrideWithValue(dice ?? Random(0)),
+      ]);
+      container.read(runProvider.notifier).startNewRun(berserker);
+      combat = container.read(combatProvider.notifier);
+    }
+
+    tearDown(() => container.dispose());
+
+    void pose(
+      List<EnemyInstance> enemies, {
+      List<EnemyInstance> pending = const [],
+    }) {
+      combat.state = CombatState(
+        enemies: PackRules.refresh(enemies),
+        pendingEnemies: pending,
+      );
+    }
+
+    EnemyInstance byId(String id) =>
+        combat.currentState.enemies.singleWhere((e) => e.id == id);
+
+    List<String> ids() => [for (final e in combat.currentState.enemies) e.id];
+
+    void kill(String id) {
+      combat.updateEnemyStats(id, byId(id).stats.copyWith(currentPv: 0));
+      combat.cleanDeadEnemies();
+    }
+
+    EnemyIntent summoning() => alphaTest.intents.first;
+    EnemyIntent biting() => alphaTest.intents.last;
+
+    /// L'alpha [id], son intention [announced] posée telle quelle.
+    EnemyInstance alpha(String id, EnemyIntent announced) =>
+        instance(alphaTest, id: id).copyWith(currentIntent: announced);
+
+    EnemyInstance rat(String id, {String? of = 'A'}) =>
+        combat.rollIntent(instance(packRat, id: id, summonerId: of));
+
+    test('pondere sur graine : la suite exacte', () {
+      start(ScriptedRandom([0, 1, 2, 0]));
+      expect([for (final intent in wolfTest.intents) intent.weight], [2, 1]);
+
+      var wolf = instance(wolfTest, id: 'W');
+      final drawn = <EnemyIntent>[];
+      for (var i = 0; i < 4; i++) {
+        wolf = combat.rollIntent(wolf);
+        drawn.add(wolf.currentIntent!);
+      }
+
+      const expected = [0, 0, 1, 0];
+      for (var i = 0; i < expected.length; i++) {
+        expect(drawn[i], same(wolfTest.intents[expected[i]]), reason: '$i');
+      }
+      expect(wolf.intentStep, 0);
+    });
+
+    test('pondere : frequences 2/3 et 1/3 sur 3000 tirages', () {
+      start(Random(42));
+      final wolf = instance(wolfTest, id: 'W');
+
+      var bites = 0;
+      for (var i = 0; i < 3000; i++) {
+        if (identical(combat.rollIntent(wolf).currentIntent,
+            wolfTest.intents[0])) {
+          bites++;
+        }
+      }
+
+      expect(bites / 3000, inInclusiveRange(0.63, 0.70));
+    });
+
+    test('cycle inchange : le pas suivant, modulo', () {
+      // Un dé vide lève à son premier tirage : le cycle ne le lit pas.
+      start(ScriptedRandom(const []));
+      expect(ratTest.intentMode, IntentMode.cycle);
+
+      var rat = instance(ratTest, id: 'r');
+      final steps = <int>[];
+      for (var i = 0; i < 3; i++) {
+        rat = combat.rollIntent(rat);
+        steps.add(ratTest.intents.indexOf(rat.currentIntent!));
+      }
+
+      expect(steps, [0, 1, 0]);
+      expect(rat.intentStep, 1);
+    });
+
+    test('condition a l ouverture : l invocateur entre en annoncant '
+        'l invocation', () {
+      start();
+      // Un état périmé de six ennemis : l'alpha ne doit tirer que sur le
+      // plateau des entrants, où il a la place.
+      combat.state = CombatState(enemies: [
+        for (var i = 0; i < 6; i++) instance(slimeTest, id: 'vieux$i'),
+      ]);
+
+      combat.initializeCombat(1, MapNodeType.combat, [alphaTest]);
+
+      final opened = combat.currentState.enemies.first;
+      expect(opened.data.id, alphaTest.id);
+      expect(opened.currentIntent, same(summoning()));
+    });
+
+    test('condition en fin de phase : deux invoques vivants, il mord', () {
+      start();
+      pose([alpha('A', summoning()), rat('r1'), rat('r2')]);
+
+      combat.endEnemyTurn();
+
+      expect(byId('A').currentIntent, same(biting()));
+    });
+
+    test('B171 : un invoque tue au tour du heros ne retire pas l intention '
+        'annoncee', () {
+      start();
+      pose([alpha('A', biting()), rat('r1'), rat('r2')]);
+
+      kill('r1');
+
+      expect(ids(), ['A', 'r2']);
+      expect(byId('A').currentIntent, same(biting()));
+    });
+
+    test('condition apres une mort en phase : l entrant de la reserve tire sur '
+        'le plateau ou il arrive', () {
+      start();
+      // Au pas 1 de son cycle, il mordrait : la condition seule le fait
+      // invoquer.
+      final waiting = instance(alphaTest, id: 'A2').copyWith(intentStep: 1);
+      pose(
+        [
+          for (final id in ['m1', 'm2', 'm3', 'm4'])
+            combat.rollIntent(instance(slimeTest, id: id)),
+        ],
+        pending: [waiting],
+      );
+
+      kill('m1');
+
+      expect(ids(), ['m2', 'm3', 'm4', 'A2']);
+      expect(byId('A2').currentIntent, same(summoning()));
+    });
+
+    test('can_summon d un second invocateur ne compte pas les orphelins du '
+        'premier', () {
+      start();
+      final second = instance(alphaTest, id: 'A2').copyWith(intentStep: 1);
+      final board = [rat('r1'), rat('r2'), second];
+
+      final rolled = combat.rollIntent(second, board: board);
+
+      expect(PackRules.livingSummonsOf('A', board), 2);
+      expect(PackRules.canSummon(second, board), isTrue);
+      expect(rolled.currentIntent, same(summoning()));
+    });
+
+    test('can_summon lit la garde des six ennemis', () {
+      start();
+      final a = instance(alphaTest, id: 'A');
+      final board = [
+        a,
+        rat('r1'),
+        for (final id in ['f1', 'f2', 'f3', 'f4'])
+          combat.rollIntent(instance(ratTest, id: id)),
+      ];
+
+      final rolled = combat.rollIntent(a, board: board);
+
+      expect(board, hasLength(6));
+      expect(PackRules.livingSummonsOf('A', board), 1);
+      expect(PackRules.canSummon(a, board), isFalse);
+      expect(rolled.currentIntent, same(biting()));
+    });
+
+    test('la condition ne lit ni l armure ni les statuts du heros', () {
+      start();
+      final run = container.read(runProvider.notifier);
+      const weakness = StatusEffect(
+        id: 'weakness',
+        name: 'Faiblesse',
+        type: StatusType.debuff,
+        value: 1,
+        duration: 2,
+      );
+
+      for (final (rats, expected) in [
+        (['r1'], summoning()),
+        (['r1', 'r2'], biting()),
+      ]) {
+        pose([alpha('A', biting()), for (final id in rats) rat(id)]);
+        for (final armor in [0, 30]) {
+          for (final weak in [false, true]) {
+            run.updateHeroStats((stats) {
+              final armored = stats.copyWith(
+                armure: armor,
+                statuses: const [],
+              );
+              return weak ? armored.addStatus(weakness) : armored;
+            });
+
+            combat.state = combat.currentState.copyWith(
+              enemies: [
+                for (final e in combat.currentState.enemies)
+                  e.id == 'A' ? combat.rollIntent(e) : e,
+              ],
+            );
+
+            expect(byId('A').currentIntent, same(expected),
+                reason: '$rats, armure $armor, faiblesse $weak');
+          }
+        }
+      }
+    });
+
+    test('B144 : un invocateur gele n invoque pas, sa meute compte, il tire '
+        'en fin de phase', () {
+      start();
+      final a = instance(alphaTest, id: 'A');
+      // Une invocation annoncée, autre objet que celle du fichier : le
+      // tirage de fin de phase se voit à l'identité.
+      final announced = summonIntent();
+      pose([
+        a.copyWith(
+          stats: ChargeRules.pose(
+            a.stats,
+            shippedChargeCatalog()['freeze']!,
+            3,
+            ChargeRules.bearerOf(a),
+          ),
+          currentIntent: announced,
+        ),
+        rat('r1'),
+      ]);
+      expect(byId('A').skipsAction, isTrue);
+      expect(byId('A').auraMight, 1);
+
+      runEnemyPhase(combat);
+
+      expect(ids(), ['A', 'r1']);
+      expect(byId('A').auraMight, 1);
+      expect(byId('A').currentIntent, same(announced));
+
+      combat.endEnemyTurn();
+
+      expect(byId('A').currentIntent, same(summoning()));
     });
   });
 }

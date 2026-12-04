@@ -23,6 +23,21 @@ void main() {
     }
   }
 
+  /// Le partage égal : pour chaque paire, l'écart au-delà du besoin de ses
+  /// silhouettes est le même, et positif.
+  void expectEqualShare(List<ArcEntity> entities, ArcPlacement placement) {
+    final extras = [
+      for (var i = 0; i < entities.length - 1; i++)
+        placement.feet[i + 1].dx -
+            placement.feet[i].dx -
+            (entities[i].right + entities[i + 1].left + 24),
+    ];
+    for (final extra in extras) {
+      expect(extra, closeTo(extras.first, 1e-9));
+      expect(extra, greaterThan(0));
+    }
+  }
+
   test('une entite au centre', () {
     final placement = place([slime]);
 
@@ -91,17 +106,18 @@ void main() {
     expectFeet(outside, [947, 973]);
   });
 
-  test('deux Orcs voisins se touchent : tous cote a cote, pieds sur l ellipse',
-      () {
+  test('deux Orcs voisins se touchent : l arc garde ses bords, ses ecarts '
+      's ajustent', () {
     final placement = place(List.filled(5, orc));
 
-    expect(placement.mode, ArcMode.sideBySide);
+    expect(placement.mode, ArcMode.arc);
     expect(placement.k, 1);
     expectFeet(
       placement,
-      [368, 664, 960, 1256, 1552],
-      [641.9, 553.7, 530, 553.7, 641.9],
+      [329.9, 645.0, 960, 1275.0, 1590.1],
+      [662.2, 557.0, 530, 557.0, 662.2],
     );
+    expectEqualShare(List.filled(5, orc), placement);
   });
 
   test('la reduction : six Orcs a 0,870', () {
@@ -121,9 +137,9 @@ void main() {
 
     const tallOrc = ArcEntity(left: 136, right: 136, height: 400, stack: 155);
     final five = place(List.filled(5, tallOrc));
-    expect(five.mode, ArcMode.sideBySide);
+    expect(five.mode, ArcMode.arc);
     expect(five.k, closeTo(0.7975, 1e-4));
-    expectFeet(five, [478.2, 719.1, 960, 1200.9, 1441.8]);
+    expectFeet(five, [329.9, 645.0, 960, 1275.0, 1590.1]);
   });
 
   test('la bande bornee sur 1024 x 768', () {
@@ -136,10 +152,12 @@ void main() {
   });
 
   test('le Rat parmi quatre Orcs, place par sa largeur', () {
-    final placement = place([orc, orc, rat, orc, orc]);
+    final entities = [orc, orc, rat, orc, orc];
+    final placement = place(entities);
 
-    expect(placement.mode, ArcMode.sideBySide);
-    expectFeet(placement, [465, 761, 960, 1159, 1455]);
+    expect(placement.mode, ArcMode.arc);
+    expectFeet(placement, [329.9, 693.5, 960, 1226.5, 1590.1]);
+    expectEqualShare(entities, placement);
   });
 
   test('une meute rat, alpha, rat sur l arc', () {
@@ -168,9 +186,8 @@ void main() {
 
   test('cote a cote, le haut des pastilles reste sous la garde, jusqu a '
       'stabilite', () {
-    ArcEntity tall(double height) =>
-        ArcEntity(left: 136, right: 136, height: height, stack: 155);
-    const middle = ArcEntity(left: 77, right: 77, height: 290, stack: 147);
+    ArcEntity w(double height) =>
+        ArcEntity(left: 150, right: 150, height: height, stack: 155);
 
     void expectUnderGuard(List<ArcEntity> entities, ArcPlacement placement) {
       for (var i = 0; i < entities.length; i++) {
@@ -181,18 +198,102 @@ void main() {
       }
     }
 
-    final first = [tall(450), tall(450), middle, tall(450), tall(450)];
+    final first = [rat, w(450), w(450), w(450), w(450), rat];
     final placement = place(first);
     expect(placement.mode, ArcMode.sideBySide);
-    expect(placement.k, closeTo(0.7276, 1e-3));
-    expectFeet(placement, [559.1, 781.0, 960, 1139.0, 1360.9]);
+    expect(placement.k, closeTo(0.71719, 1e-3));
+    expectFeet(placement, [441.7, 601.3, 840.4, 1079.6, 1318.7, 1478.3]);
     expectUnderGuard(first, placement);
-    expect(placement.feet[1].dy - placement.k * 450 - 155, closeTo(56, 1e-6));
+    expect(placement.feet[2].dy - placement.k * 450 - 155, closeTo(56, 1e-6));
     expect(placement.feet[3].dy - placement.k * 450 - 155, closeTo(56, 1e-6));
 
-    final second = [tall(780), tall(780), middle, tall(780), tall(780)];
+    final second = [rat, w(780), w(780), w(780), w(780), rat];
     final deeper = place(second);
-    expect(deeper.k, closeTo(0.4132, 1e-3));
+    expect(deeper.k, closeTo(0.41078, 1e-3));
     expectUnderGuard(second, deeper);
+  });
+
+  test('le cote a cote ne vient que si meme l arc ajuste ne tient plus', () {
+    const big = ArcEntity(left: 150, right: 150, height: 200, stack: 155);
+    final placement = place([rat, big, big, big, big, rat]);
+
+    expect(placement.mode, ArcMode.sideBySide);
+    expect(placement.k, 1);
+    expectFeet(
+      placement,
+      [261.0, 474.0, 798.0, 1122.0, 1446.0, 1659.0],
+      [712.2, 599.4, 536.9, 536.9, 599.4, 712.2],
+    );
+  });
+
+  test('l arc ajuste tient a un pixel pres, puis cede au cote a cote', () {
+    ArcEntity e(double w) =>
+        ArcEntity(left: w, right: w, height: 200, stack: 155);
+
+    final fits = place([rat, e(145.5), e(145.5), e(145.5), e(145.5), rat]);
+    expect(fits.mode, ArcMode.arc);
+    expect(fits.k, 1);
+    expectFeet(fits, [276.9, 486.2, 802.1, 1117.9, 1433.8, 1643.1]);
+
+    final gives = place([rat, e(146.5), e(146.5), e(146.5), e(146.5), rat]);
+    expect(gives.mode, ArcMode.sideBySide);
+    expect(gives.k, 1);
+    expectFeet(gives, [275.0, 484.5, 801.5, 1118.5, 1435.5, 1645.0]);
+  });
+
+  test('six ennemis du tier 2 : un rat invoque ne range plus le groupe cote '
+      'a cote', () {
+    const zombie = ArcEntity(left: 90, right: 90, height: 200, stack: 147);
+    const voleur = ArcEntity(left: 104, right: 105, height: 200, stack: 147);
+    const alpha = ArcEntity(left: 77, right: 77, height: 200, stack: 147);
+    const ratV5 = ArcEntity(left: 44, right: 45, height: 100, stack: 147);
+    const golem = ArcEntity(left: 96, right: 96, height: 200, stack: 147);
+    const harpie = ArcEntity(left: 88, right: 88, height: 200, stack: 147);
+
+    final six = place([zombie, voleur, alpha, ratV5, golem, harpie]);
+    expect(six.mode, ArcMode.arc);
+    expect(six.k, 1);
+    expectFeet(six, [292.1, 588.9, 873.6, 1097.4, 1341.1, 1627.9]);
+
+    final five = place([zombie, voleur, alpha, golem, harpie]);
+    expect(five.mode, ArcMode.arc);
+    expectFeet(five, [289.0, 568.6, 960, 1351.4, 1631.0]);
+  });
+
+  test('sept ennemis du tier 2 : la meute pleine sur l arc', () {
+    const zombie = ArcEntity(left: 90, right: 90, height: 200, stack: 147);
+    const voleur = ArcEntity(left: 104, right: 105, height: 200, stack: 147);
+    const alpha = ArcEntity(left: 77, right: 77, height: 200, stack: 147);
+    const ratV5 = ArcEntity(left: 44, right: 45, height: 100, stack: 147);
+    const golem = ArcEntity(left: 96, right: 96, height: 200, stack: 147);
+    const harpie = ArcEntity(left: 88, right: 88, height: 200, stack: 147);
+
+    final pack = place([zombie, voleur, ratV5, alpha, ratV5, golem, harpie]);
+    expect(pack.mode, ArcMode.arc);
+    expect(pack.k, 1);
+    expectFeet(pack, [295.3, 559.0, 777.8, 969.5, 1160.2, 1371.0, 1624.7]);
+  });
+
+  group('L ordre de l arc (P-05 vague 5)', () {
+    test('arcOrder : un invoque insere au milieu de l etat l est aussi dans l arc',
+        () {
+      expect(
+        arcOrder(['a', 's', 'b', 'r'], ['a', 's', 'r', 'b'], {}),
+        ['a', 's', 'r', 'b'],
+      );
+    });
+
+    test('arcOrder : une carte mourante garde son rang, les vivantes suivent l etat',
+        () {
+      expect(
+        arcOrder(['a', 'x', 's', 'r'], ['a', 'r', 's'], {'x'}),
+        ['a', 'x', 'r', 's'],
+      );
+    });
+
+    test('arcOrder : un etat inchange rend la liste telle quelle', () {
+      final cards = ['a', 'b', 'c'];
+      expect(arcOrder(cards, ['a', 'b', 'c'], {}), cards);
+    });
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../game/controllers/combat_controller.dart';
 import '../../../../game/controllers/run_controller.dart';
 import '../../../../game/services/debug_actions.dart';
+import '../../../../models/enemy_trait.dart';
 import '../../../../services/game_data_service.dart';
 import '../../notification_overlay.dart';
 import '../debug_number_field.dart';
@@ -127,7 +128,7 @@ class DebugCombatTab extends ConsumerWidget {
           ],
         ),
         for (var i = 0; i < enemies.length; i++)
-          if (enemies[i].data.traits.isNotEmpty)
+          if (enemies[i].data.traits.whereType<ChanceTrait>().isNotEmpty)
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [

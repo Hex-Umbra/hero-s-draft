@@ -215,6 +215,8 @@ void main() {
         2,
       );
 
+      // Le compteur du tour vieillit a la fin du tour du heros (B167).
+      combat.startEnemyTurn();
       run.startTurn();
       expect(PassiveCounters.valueOf(run, counted), 0);
     });

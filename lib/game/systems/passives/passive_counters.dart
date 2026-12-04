@@ -4,7 +4,8 @@ import '../../controllers/run_controller.dart';
 
 /// La portée d'un compteur de passif.
 enum CounterScope {
-  /// Remis à zéro au début du tour suivant : « la 1ʳᵉ attaque du tour ».
+  /// Remis à zéro à la fin du tour du héros (B167) : « la 1ʳᵉ attaque du
+  /// tour ».
   turn,
 
   /// Tenu jusqu'à la fin du combat : « toutes les N Compétences ».
@@ -15,10 +16,10 @@ enum CounterScope {
 ///
 /// Portés par un statut caché du héros, comme les charges de reliques
 /// (`shuriken_charge`, `pen_nib_charge`, `incense_charge`) : la portée vient de
-/// la durée du statut — 1 tour, ou 99 pour le combat entier —, les statuts sont
-/// décrémentés au début de chaque tour et vidés à la fin de chaque combat
-/// (`map_progression_manager.dart`). **Aucun état nouveau n'est à sérialiser**,
-/// et un compteur ne survit jamais à son combat.
+/// la durée du statut — 1 tour, ou 99 pour le combat entier —, les statuts,
+/// durables, sont décrémentés à la fin de chaque tour du héros (B167) et vidés
+/// à la fin de chaque combat (`map_progression_manager.dart`). **Aucun état
+/// nouveau n'est à sérialiser**, et un compteur ne survit jamais à son combat.
 abstract final class PassiveCounters {
   /// L'identifiant du statut compteur d'un passif. Un passif par run étant
   /// actif, il n'y a jamais deux compteurs à distinguer, mais le nom porte
