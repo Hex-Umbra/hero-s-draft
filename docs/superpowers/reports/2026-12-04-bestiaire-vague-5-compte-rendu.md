@@ -125,3 +125,26 @@ Prix lus le 04/12 sur https://platform.claude.com/docs/en/about-claude/pricing �
 | Coût API — $ / € | 49,88 / 46,07 | 57,50 / 53,11 | 42,38 / 39,14 | 16,40 / 15,15 | 27,19 / 25,11 | **193,36 / 178,59** |
 
 « Spec » compte l'écriture, les deux tours de vérification (dont un lancement doublé du tour 2, arrêté après un appel) et les maquettes des questions P ; « Plans », l'écriture des deux plans et leurs tours de vérification ; « Implémentation », les deux SDD, leurs revues et re-revues, la vérification finale de la partie 1, les deux revues d'ensemble, la correction de la première et l'essai au jeu lancé ; « Fin de vague », `memory-bank-sync`, les tests manuels et la mesure elle-même, comptée en partie. Les patch notes, écrites sans agent, sont dans la colonne de l'orchestrateur. Les étapes sont attribuées par la description de chaque agent ; le temps actif des étapes est cumulé (écarts de moins de 10 min entre deux messages) et dépasse la durée réelle.
+
+## 7. Corrections du 04/12/2026
+
+**Trouvé au test par le propriétaire** (T3, défaut 1 du cahier) : après l'invocation d'un rat par l'alpha, tous les ennemis se rapprochaient au centre. **La cause** est la règle de l'arc (B104, `0.6.3`), que la vague déclenche pour la première fois en jeu, et non le code de la vague : à six, il manquait 7 px entre le Zombie et le Voleur, et tout le groupe passait côte à côte, centré, ses bords rentrés de 200 px. Rejoué au calcul sur les silhouettes des sprites livrés : les positions des captures.
+
+**La décision** : B184, qui amende B104, tranchée par le propriétaire sur schéma — l'arc garde ses bords, chaque paire reçoit son écart plus une part égale du reste ; le côte à côte ne vient que si même l'arc ajusté ne tient plus (cadrage §1.17, spec §1.1, `f7581ecc`).
+
+**La correction** : un implémenteur, sur des valeurs attendues calculées à part par l'orchestrateur ; une revue indépendante, approuvée (douze mutations, dix tuées), dont les deux mineurs sont ajoutés — le partage égal prouvé là où les besoins diffèrent, la limite où l'arc ajusté cède (`8cbecc8f`, `46a06eea`). Quatre tests réécrits : cinq Orcs et le Rat parmi les Orcs tiennent désormais sur l'arc ; le test de stabilité passe à six entités pour rester côte à côte. **2461 → 2465** tests verts, `dart analyze` propre. La note `0.6.5` gagne une amélioration (`e012969c`, `verify_version.sh 0.6.5` cohérent) ; la mémoire complète ADR-129 et renvoie ADR-125 à lui (`a8890591`).
+
+**Non vu dans le jeu lancé** : la correction n'est prouvée que par le calcul ; T3 et T12 sont à rejouer. **Trouvé périmé par la mémoire, laissé** : `_patterns/03-6`, ligne 20, dit `repositionEnemies` « de 1 à 5 » ennemis ; la description d'ADR-125 dit encore le côte à côte ; `activeContext.md` est à 237 lignes sur 240, la prochaine passe archivera.
+
+**Mesuré le 04/12/2026 à 14:35**, avant le commit de cette section — durée : 25 min de bout en bout (14:09 → 14:35), sans arrêt · prix et cours ceux de §6 (1 € = 1,0827 $, BCE, 03/12/2026, dernier cours publié à l'heure de la mesure) · suppléments : aucun
+
+| | Correction et revue | Mémoire | Orchestrateur | **Total** |
+|:---|---:|---:|---:|---:|
+| Temps actif | 17 min | 3 min | 25 min | 45 min |
+| Agents — Opus / Sonnet | 1 / 1 | 1 / 0 | Opus 5.5 | 2 / 1 |
+| Appels au modèle | 38 | 24 | 76 | 138 |
+| Jetons traités, dont hors cache | 3,81 M, dont 0,33 M | 3,13 M, dont 0,15 M | 16,84 M, dont 0,30 M | 23,77 M, dont 0,79 M |
+| Sortie (minimum) | 29 785 | 19 127 | 56 282 | 105 194 |
+| Coût API — $ / € | 2,22 / 2,05 | 1,64 / 1,52 | 6,39 / 5,90 | **10,26 / 9,47** |
+
+La note de version, écrite sans agent, est dans la colonne de l'orchestrateur ; le temps actif des colonnes est cumulé et dépasse la durée réelle.

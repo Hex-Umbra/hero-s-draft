@@ -1,7 +1,7 @@
 # Vague 5 — `0.6.5` — le tier 2 — tests manuels
 
 **Branche** : `feat/v0.6.5-bestiaire-tier-2` · **Compte rendu** : [2026-12-04-bestiaire-vague-5-compte-rendu.md](2026-12-04-bestiaire-vague-5-compte-rendu.md) · **Spec** : [tier 2](../specs/2026-12-03-p05-bestiaire-tier-2-design.md), §9
-**Testé le** : à remplir, sur `<commit>` (le jeu livré en `b9750cf4`, la note de version en `94e30405` ; les suivants sont des documents), par le propriétaire
+**Testé le** : à remplir, sur `<commit>` (le jeu livré en `b9750cf4`, corrigé le 04/12 en `46a06eea` — B184, défaut 1 —, la note de version en `94e30405` ; les suivants sont des documents), par le propriétaire
 **Résultat** : — ✅ · — ❌ · — non testé (T1 à T12)
 
 **Ce que la vague change, en bref.** **Sept ennemis au tier 2, à partir de l'acte 6** : le Rat alpha, le Squelette repris et redessiné, le Zombie enragé, le Loup des ombres, le Voleur des cryptes, le Golem d'argile, la Harpie. Une attaque peut porter **plusieurs coups** (le Loup, « 3×2 » à l'acte 1), résolus un à un, lus d'**un seul texte agrégé** et du critique du dernier coup (B183). Un ennemi peut **briser l'armure** du héros sans toucher ses PV (le Voleur). **Faiblesse et Vulnérable** se posent sur le héros (le Squelette, la Harpie). Un statut **vieillit à la fin du tour de son porteur** (B167) : une Faiblesse posée par une carte dure le nombre d'actions qu'elle annonce, et *Ferveur* gagne un tour ; l'armure d'un ennemi **retombe à 0 au début de sa phase, sans bruit** (B168, A13). L'alpha **invoque** des Rats à ses côtés, deux au plus ; un invoqué ne rapporte rien et ne déclenche aucun effet « à chaque ennemi abattu » ; le trait **Meute** 🐾 donne de la Puissance tant que le lien vit. Une intention peut se **tirer au hasard** (le Loup) ou **sous condition** (l'alpha) : la fiche dit la règle. À l'écran : quatre pastilles neuves (« 3×2 », Brise-armure, Invocation, Faiblesse et Vulnérable en complément), 🐾 en tête des statuts, « 🔗 Invoqué » dans la fiche, la ligne de la règle sous la phrase de l'intention.
@@ -186,3 +186,4 @@
 ## Défauts trouvés
 | # | Test | Ce qui a été vu | Gravité ressentie | Corrigé par |
 |:---:|:---|:---|:---|:---|
+| 1 | T3 | Après l'invocation d'un rat par l'alpha, tous les ennemis se rapprochent au centre de l'écran : cinq sur l'arc, puis six rangés côte à côte (captures du propriétaire, 04/12) | — | B184, l'arc ajusté (`8cbecc8f`, `46a06eea`) — à rejouer : T3 et T12 |
