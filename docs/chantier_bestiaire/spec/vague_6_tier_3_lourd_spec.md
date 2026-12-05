@@ -2,7 +2,7 @@
 
 > Fichier de lot de la [fiche de la vague 6](../vague_6_tier_3.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S6, S7.** Écrit le 05/12 sur `feat/v0.6.6-bestiaire-tier-3` (`061f935e`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B185 à B198 ; maquettes sur la [page des questions](../../presentations/2026-12-05_vague_6_questions_p/index.html). Hors du lot : la liste « Ne pas absorber » de la fiche.
 >
-> **Deux parties.** Partie 1, les mécanismes : les phases et leur lecture, le choix d'intention du Nécromancien, le perce-armure du Chevalier, les outils. Partie 2, les ennemis : les sept du tier 3 en données, leurs sprites exportés de `art_src/sprites/<famille>/tier_3/`, l'Orc repris, leurs textes. **Ce fichier porte les décisions des deux parties et les tâches de la partie 1** ; celles de la partie 2 s'écriront après l'implémentation de la partie 1 (README §6.2).
+> **Deux parties.** Partie 1, les mécanismes : les phases et leur lecture, le choix d'intention du Nécromancien, le perce-armure du Chevalier, les outils. Partie 2, les ennemis : les sept du tier 3 en données, leurs sprites exportés de `art_src/sprites/<famille>/tier_3/`, l'Orc repris, leurs textes. **Ce fichier porte les décisions et les tâches des deux parties** ; celles de la partie 2, en §5 bis, écrites après l'implémentation de la partie 1 (README §6.2).
 >
 > **L'invariant qui fixe l'ordre** : *la partie 2 n'écrit que des données, des images et leurs textes.* Chaque clé qu'elle écrit est, à la fin de la partie 1, lue par le jeu, refusée hors format au chargement, éditable et testée sur des registres de test ; et les dix-sept ennemis livrés jouent comme avant (le filet de la vague 3 ne bouge pas). Une faute de la partie 2 est alors une faute de données, qu'un test de chargement nomme.
 
@@ -147,7 +147,34 @@ Tests écrits avant le code ; chaque tâche finit sur `dart analyze` propre et `
 - **Tests** : `content_editor/entity_descriptor_test.dart` — « les clés énumérées des intentions valent sous phases[] » ; `content_editor/entity_validator_test.dart` — « un ennemi à phases fautif est refusé, nommé » ; `content_editor/entity_writer_test.dart` — « un ennemi à phases se réécrit à l'identique » ; `debug_actions_test.dart` — « passer le seuil : PV juste sous le seuil, phase passée, intention annoncée gardée », « hors d'une run debug, rien ».
 - **Vérification** : `flutter test test/unit/content_editor test/unit/debug_actions_test.dart`.
 
-**Fin de la partie 1** : `dart analyze` sans aucun problème, `flutter test` vert, le filet sans diff, rien de modifié sous `assets/data/enemies/`. Les tâches de la partie 2 s'écrivent ensuite ici, sur B1 à B12.
+**Fin de la partie 1** : `dart analyze` sans aucun problème, `flutter test` vert, le filet sans diff, rien de modifié sous `assets/data/enemies/`.
+
+## 5 bis. Les tâches — partie 2
+
+Écrites sur `e63cbc0f`, la partie 1 faite (`af633dcb..efb9e1cc`). Tests avant les données ; chaque tâche finit sur `dart analyze` propre et `flutter test` vert, après `rm -rf build/unit_test_assets`. **Aucune revue par tâche** : aucune n'est à risque, aucune ne touche `lib/` ; l'orchestrateur revérifie analyse et suite.
+
+### Tâche 7 — Les huit sprites
+
+- **Fichiers** : `sprite.png` et `sprite_shadow.png` des six dossiers de B2 et d'`orc/`, sous `assets/data/enemies/` ; `gargouille_animee/sprite_eveil.png` et `sprite_eveil_shadow.png` ; `pubspec.yaml` ; `test/unit/referential_integrity_test.dart`.
+- **Comportement** : B4, B11. Depuis `art_src/tools/`, par source : `python export_jeu.py ../sprites/<source>.aseprite ../../assets/data/enemies/<id>/<image>.png --calques Créature --taille <LxH>`, puis `--calques Ombre` vers l'ombre (vague 5). Sources sous `<famille>/tier_3/`, calques `Ombre` et `Créature`, canevas relevés : `squelette_faucheuse` 224 × 376, `necromancien` 194 × 316, `chevalier_dechu` 149 × 346, `sorciere` 227 × 346, `ogre` 265 × 346, `gargouille_pierre` 209 × 316, `gargouille_eveillee` 222 × 316, `orc` 318 × 346 (l'actuel : 280 × 306). Une taille refusée arrête la tâche, sans retouche. Puis `dart run tool/sync_assets.dart` : six lignes. Sans `enemy.json`, le chargeur ignore les six dossiers.
+- **Tests** : `referential_integrity_test.dart` — « les huit sprites du tier 3 : la règle stricte et leur canevas », comme celui du tier 2 (`:711`). À blanc le 05/12, les huit passent.
+- **Vérification** : `flutter test test/unit/referential_integrity_test.dart test/unit/asset_path_convention_test.dart test/unit/sync_assets_test.dart` ; `dart run tool/sync_assets.dart --check` → 0 ; `git status --short -- art_src` vide.
+
+### Tâche 8 — Les six ennemis, le pluriel du Squelette
+
+- **Fichiers** : les six `enemy.json` de B2 ; `squelette/enemy.json` (`name_plural_fr`/`_en`) ; les tests ci-dessous.
+- **Comportement** : B1 à B3, B5 à B10, B12. Sur le modèle de `rat_alpha/enemy.json` : `tier` 3, PV, dégâts, critique, XP et or de B193 ; les intentions de B3, B5 à B8 ; ne portent un nom (B9) que celles qu'une ligne de la fiche cite — la liste de la rage, Griffes, Trait d'ombre —, non la première liste de l'Ogre (B180) ; l'Ogre et la Gargouille avec une phase (B10), la Gargouille avec son sprite éveillé ; l'invocation du Nécromancien (B6), `pierce` 100 au Chevalier (B7). Le pluriel du Squelette entre avec le Nécromancien, sinon le registre lève (A25). L'Orc n'est pas touché (B4).
+- **Tests** : `enemy_intent_test.dart` — « les six ennemis neufs du tier 3 : valeurs, intentions, phases » (comme `:615`) ; `test/encounter_system_test.dart` — le test de B130 (`:660`) sur vingt-trois ennemis, les six prix de B193 (82,5 · 132 · 81,7 · 71,2 · 89 · 81,8), « le Nécromancien livré : deux places, 132 avec son Squelette » ; `real_bundle_load_test.dart` — `:120`, le Nécromancien invoque le Squelette livré, `max` 1. Les comptes : 156 → 162 (`real_bundle_load_test.dart:27`, `entity_id_convention_test.dart:72`, `:78`), 17 → 23 (`real_bundle_load_test.dart:66`, `:181`, `encounter_system_test.dart:664`), les images (`real_bundle_load_test.dart:83`), 109 → 115 (`audio/audio_catalogue_test.dart:53`), 46 → 60 (`flame_image_prefix_test.dart:68`, sept paires de plus).
+- **Vérification** : ces fichiers, puis `enemy_phase_characterization_test.dart`, `summon_test.dart`, `content_editor/shipped_entities_round_trip_test.dart`, `referential_integrity_test.dart` ; `git diff --stat main -- test/unit/enemy_phase_characterization_test.dart` vide.
+
+### Tâche 9 — La lecture, sur les vrais fichiers
+
+- **Fichiers** : `test/unit/enemy_sheet_view_test.dart`, `test/unit/intent_pips_test.dart`.
+- **Comportement** : B9, B10, B12, lus par la partie 1, sans code neuf.
+- **Tests** : `enemy_sheet_view_test.dart` — « les vrais fichiers du tier 3 » (comme `:527`) : les lignes de l'Ogre et de la Gargouille avant et dans la phase, la règle du Nécromancien, la phrase du Chevalier, FR et EN ; `intent_pips_test.dart` — « le Chevalier livré : la pastille perçante ». Au cahier des tests manuels : les sept à l'acte 11 (`spawnEnemy`), la rage, l'éveil dans l'arc, l'Orc à `H8`, un Squelette abattu relevé.
+- **Vérification** : `flutter test test/unit/enemy_sheet_view_test.dart test/unit/intent_pips_test.dart`.
+
+**Fin de la partie 2** : `dart analyze` sans aucun problème, `flutter test` vert, le filet sans diff, `dart run tool/sync_assets.dart --check` à 0, rien de modifié sous `lib/` ni `art_src/`.
 
 ## 6. Les options écartées
 
