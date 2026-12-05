@@ -427,9 +427,9 @@ Le README (`tool/run_journal/README.md`), en français, court : ce qu'est le jou
 
 ## Ce qui reste à arbitrer par le propriétaire
 
-Rien ne bloque l'exécution : chaque point est appliqué à titre provisoire, dans une donnée ou un choix réversible.
+Les points 1 à 3 sont tranchés par le propriétaire le 05/12 ; le point 4 est un constat, sans décision à prendre.
 
 1. ~~**Les marges « à la limite »**~~ — **tranché le 05/12 : acceptées par le propriétaire** (0,5 pour les rapports et les tours, 5 points pour les parts, 3 points pour l'usure). Elles vivent dans `tool/run_journal/difficulty_targets.json` : les changer plus tard ne touche aucun code.
-2. **La riposte compte dans les dégâts bruts des ennemis** (critère 1) : elle frappe le héros comme une attaque ; elle n'est en revanche **pas** une « action » au sens du critère 3 (seul `resolveEnemyIntent` en est une).
-3. **Le dénominateur du critère 3** : tous les combats de l'acte, défaites comprises.
+2. **La riposte compte dans les dégâts bruts des ennemis** (critère 1) — **validé par le propriétaire le 05/12** : elle frappe le héros comme une attaque ; elle n'est en revanche **pas** une « action » au sens du critère 3 (seul `resolveEnemyIntent` en est une).
+3. **Le dénominateur du critère 3** : tous les combats de l'acte, défaites comprises — **validé par le propriétaire le 05/12**.
 4. **La victoire finale** : le jeu n'en a pas (les actes s'enchaînent sans fin) ; aucun `run_end` de victoire n'est branché tant qu'elle n'existe pas.
