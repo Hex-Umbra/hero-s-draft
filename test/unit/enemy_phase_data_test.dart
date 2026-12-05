@@ -1,0 +1,408 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/encounter_system.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
+import 'package:roguelike_card_game/services/game_data_service.dart';
+
+import 'summon_fixtures.dart';
+
+/// Le format des phases (bestiaire, vague 6, tâche 1 ; A1 à A3, A9 à A12) :
+/// la racine `intents` est la première phase, `phases` porte les suivantes.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Map<String, dynamic> damage(int value) =>
+      {'type': 'damage', 'value': value, 'target': 'hero'};
+  Map<String, dynamic> named(String fr, String en, int value) => {
+        'name_fr': fr,
+        'name_en': en,
+        'effects': [damage(value)],
+      };
+  Map<String, dynamic> summon({int max = 2}) => {
+        'type': 'summon',
+        'value': 1,
+        'enemyId': 'rat_test',
+        'max': max,
+        'target': 'self',
+      };
+
+  /// La rage de l'Ogre (B193) : sous 50 %, Massue 13 puis Frappe énorme 20.
+  Map<String, dynamic> rage({int below = 50, List<Object?>? intents}) => {
+        'below': below,
+        'icon': '💢',
+        'name_fr': 'la rage',
+        'name_en': 'rage',
+        'state_fr': 'En rage',
+        'state_en': 'Enraged',
+        'shout_fr': 'Rage !',
+        'shout_en': 'Rage!',
+        'intents': intents ??
+            [
+              named('Massue', 'Club', 13),
+              named('Frappe énorme', 'Mighty Blow', 20),
+            ],
+      };
+
+  /// L'Ogre de test aux valeurs de B193 : 60 PV, 10 de base, 15 % de
+  /// critique, tier 3 ; Massue 10, Massue 10, Frappe énorme 16.
+  Map<String, dynamic> ogre({Object? phases, List<Object?>? intents}) => {
+        'id': 'ogre_test',
+        'name_fr': 'Ogre bourrin',
+        'name_en': 'Brute Ogre',
+        'tier': 3,
+        'maxHp': 60,
+        'baseDamage': 10,
+        'critChance': 15,
+        'spritePath': 'ogre.png',
+        'shadowPath': 'ogre_shadow.png',
+        'intents': intents ??
+            [
+              named('Massue', 'Club', 10),
+              named('Massue', 'Club', 10),
+              named('Frappe énorme', 'Mighty Blow', 16),
+            ],
+        'phases': ?phases,
+      };
+
+  Matcher refusal(String text) => throwsA(isA<FormatException>()
+      .having((e) => e.message, 'message', contains(text)));
+
+  List<Object?> jsonOf(Iterable<EnemyIntent> intents) =>
+      [for (final intent in intents) intent.toJson()];
+
+  test('une phase se lit et s ecrit, l instance et son indice compris', () {
+    final json = rage();
+    final phase = EnemyPhaseData.fromJson(json);
+    expect(phase.below, 50);
+    expect(phase.icon, '💢');
+    expect(phase.nameOf('fr'), 'la rage');
+    expect(phase.nameOf('en'), 'rage');
+    expect(phase.stateOf('fr'), 'En rage');
+    expect(phase.stateOf('en'), 'Enraged');
+    expect(phase.shoutOf('fr'), 'Rage !');
+    expect(phase.shoutOf('en'), 'Rage!');
+    expect(phase.spritePath, isNull);
+    expect(phase.shadowPath, isNull);
+    expect(phase.toJson(), json);
+
+    final awake = {
+      ...rage(below: 25),
+      'spritePath': 'ogre_awake.png',
+      'shadowPath': 'ogre_awake_shadow.png',
+    };
+    expect(EnemyPhaseData.fromJson(awake).toJson(), awake);
+
+    // Trois phases : la racine, la rage sans sprite, l'éveil avec le sien,
+    // puis une dernière sans sprite, qui garde celui de l'éveil (A12).
+    final data = EnemyData.fromJson(ogre(phases: [
+      rage(below: 75),
+      awake,
+      rage(below: 10, intents: [named('Massue', 'Club', 30)]),
+    ]));
+    expect(data.phases, hasLength(3));
+    expect(data.spriteAt(0), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
+    expect(data.spriteAt(1), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
+    expect(data.spriteAt(2),
+        (spritePath: 'ogre_awake.png', shadowPath: 'ogre_awake_shadow.png'));
+    expect(data.spriteAt(3),
+        (spritePath: 'ogre_awake.png', shadowPath: 'ogre_awake_shadow.png'));
+    expect(jsonOf(data.intentsAt(0)), jsonOf(data.intents));
+    expect(jsonOf(data.intentsAt(1)), rage()['intents']);
+    expect(jsonOf(data.intentsAt(3)), [named('Massue', 'Club', 30)]);
+
+    final enraged = instance(data).copyWith(phaseIndex: 1);
+    expect(instance(data).phaseIndex, 0);
+    expect(enraged.phaseIndex, 1);
+    expect(enraged.copyWith(intentStep: 2).phaseIndex, 1);
+    expect(jsonOf(enraged.currentIntents), rage()['intents']);
+    expect(enraged.currentIntentMode, IntentMode.cycle);
+
+    final reread = EnemyInstance.fromJson(enraged.toJson());
+    expect(reread.phaseIndex, 1);
+    expect(
+      [for (final phase in reread.data.phases) phase.toJson()],
+      [for (final phase in data.phases) phase.toJson()],
+    );
+    expect(jsonOf(reread.currentIntents), rage()['intents']);
+  });
+
+  test('chaque refus, nomme', () {
+    final cases = <(Map<String, dynamic>, String)>[
+      (ogre(phases: []), '`ogre_test` : `phases` est une liste, non vide'),
+      (ogre(phases: 'rage'), '`ogre_test` : `phases` est une liste, non vide'),
+      (ogre(phases: ['rage']), '`ogre_test`, `phases[0]` : une phase est un objet'),
+      for (final below in <Object?>[0, 100, 50.5, '50', null])
+        (
+          ogre(phases: [rage()..['below'] = below]),
+          '`ogre_test`, `phases[0]` : `below` est un entier de 1 à 99',
+        ),
+      (
+        ogre(phases: [rage(), rage()]),
+        '`ogre_test`, `phases[1]` : `below` 50 ne descend pas sous 50',
+      ),
+      (
+        ogre(phases: [rage(below: 40), rage(below: 60)]),
+        '`ogre_test`, `phases[1]` : `below` 60 ne descend pas sous 40',
+      ),
+      (
+        ogre(phases: [rage()..remove('intents')]),
+        '`ogre_test`, `phases[0]` : `intents` est exigée, et non vide',
+      ),
+      (
+        ogre(phases: [rage(intents: [])]),
+        '`ogre_test`, `phases[0]` : `intents` est exigée, et non vide',
+      ),
+      (
+        ogre(phases: [
+          rage(intents: [
+            named('Massue', 'Club', 13),
+            {
+              'effects': [
+                {'type': 'draw', 'value': 1, 'target': 'hero'},
+              ],
+            },
+          ]),
+        ]),
+        "`ogre_test`, `phases[0]` : intention 1 : `draw` vers `hero` n'est pas "
+            "un effet d'ennemi",
+      ),
+      (
+        ogre(phases: [
+          rage(intents: [
+            {...named('Massue', 'Club', 13), 'weight': 2},
+            named('Frappe énorme', 'Mighty Blow', 20),
+          ]),
+        ]),
+        '`ogre_test`, `phases[0]` : `weight` est sur toutes les intentions, ou '
+            'sur aucune',
+      ),
+      (
+        ogre(phases: [
+          rage(intents: [
+            {
+              'when': 'can_summon',
+              'effects': [summon()],
+            },
+            {...named('Massue', 'Club', 13), 'weight': 1},
+          ]),
+        ]),
+        '`ogre_test`, `phases[0]` : `weight` et `when` ne vont pas sur un même '
+            'ennemi',
+      ),
+      for (final icon in <Object?>['', null])
+        (
+          ogre(phases: [rage()..['icon'] = icon]),
+          '`ogre_test`, `phases[0]` : `icon` est exigée, un émoji non vide',
+        ),
+      for (final pair in ['name', 'state', 'shout'])
+        for (final broken in <Map<String, dynamic> Function()>[
+          () => rage()..remove('${pair}_fr'),
+          () => rage()..remove('${pair}_en'),
+          () => rage()
+            ..remove('${pair}_fr')
+            ..remove('${pair}_en'),
+          () => rage()..['${pair}_fr'] = '',
+          () => rage()..['${pair}_en'] = '',
+        ])
+          (
+            ogre(phases: [broken()]),
+            '`ogre_test`, `phases[0]` : `${pair}_fr` et `${pair}_en` sont '
+                'exigés ensemble, non vides',
+          ),
+      for (final sprites in <Map<String, dynamic>>[
+        {'spritePath': 'ogre_rage.png'},
+        {'shadowPath': 'ogre_rage_shadow.png'},
+        {'spritePath': '', 'shadowPath': 'ogre_rage_shadow.png'},
+        {'spritePath': 'ogre_rage.png', 'shadowPath': ''},
+      ])
+        (
+          ogre(phases: [
+            {...rage(), ...sprites},
+          ]),
+          '`ogre_test`, `phases[0]` : `spritePath` et `shadowPath` vont '
+              'ensemble, non vides',
+        ),
+      (
+        ogre(phases: [rage()..['bellow'] = 50]),
+        '`ogre_test`, `phases[0]` : clé `bellow` refusée sur une phase',
+      ),
+      (
+        ogre(
+          intents: [
+            {
+              'effects': [summon()],
+            },
+            named('Massue', 'Club', 10),
+          ],
+          phases: [
+            rage(intents: [
+              {
+                'effects': [summon(max: 1)],
+              },
+            ]),
+          ],
+        ),
+        '`ogre_test` : deux `summon` qui ne nomment pas le même `enemyId` et '
+            'le même `max`',
+      ),
+    ];
+    for (final (json, message) in cases) {
+      expect(() => EnemyData.fromJson(json), refusal(message), reason: message);
+    }
+  });
+
+  test(
+      'chaque liste a son mode : une phase ponderee sous une racine en cycle '
+      'est admise', () {
+    final data = EnemyData.fromJson(ogre(phases: [
+      rage(intents: [
+        {...named('Massue', 'Club', 13), 'weight': 2},
+        {...named('Frappe énorme', 'Mighty Blow', 20), 'weight': 1},
+      ]),
+      rage(below: 25, intents: [
+        {
+          'when': 'can_summon',
+          'effects': [summon()],
+        },
+        named('Massue', 'Club', 13),
+      ]),
+    ]));
+    expect(data.intentMode, IntentMode.cycle);
+    expect(data.intentModeAt(0), IntentMode.cycle);
+    expect(data.intentModeAt(1), IntentMode.weighted);
+    expect(data.intentModeAt(2), IntentMode.conditional);
+    final weighted = instance(data).copyWith(phaseIndex: 1);
+    expect(weighted.currentIntentMode, IntentMode.weighted);
+
+    // Et l'inverse : une racine pondérée sous laquelle une phase cycle.
+    final inverse = EnemyData.fromJson(ogre(
+      intents: [
+        {...named('Massue', 'Club', 10), 'weight': 1},
+        {...named('Frappe énorme', 'Mighty Blow', 16), 'weight': 1},
+      ],
+      phases: [rage()],
+    ));
+    expect(inverse.intentModeAt(0), IntentMode.weighted);
+    expect(inverse.intentModeAt(1), IntentMode.cycle);
+  });
+
+  test('une invocation de phase est vue par summonSpec et resolveSummons', () {
+    final data = EnemyData.fromJson(ogre(phases: [
+      rage(intents: [
+        {
+          'effects': [summon(max: 1)],
+        },
+        named('Massue', 'Club', 13),
+      ]),
+    ]));
+    expect(data.summonSpec, (enemyId: 'rat_test', max: 1));
+    expect(data.allIntents, hasLength(5));
+
+    final resolved = resolveSummons([data, ratTest]);
+    expect(resolved.faults, isEmpty);
+    final ogreResolved =
+        resolved.enemies.firstWhere((enemy) => enemy.id == 'ogre_test');
+    expect(ogreResolved.summon!.enemy.id, 'rat_test');
+    expect(ogreResolved.summon!.max, 1);
+    expect(ogreResolved.phases, hasLength(1));
+
+    // Une invocation `can_summon` de phase exige le pluriel de l'invoqué,
+    // comme à la racine : le Slime de test n'en a pas.
+    final conditional = EnemyData.fromJson(ogre(phases: [
+      rage(intents: [
+        {
+          'when': 'can_summon',
+          'effects': [
+            {...summon(), 'enemyId': 'slime_test'},
+          ],
+        },
+        named('Massue', 'Club', 13),
+      ]),
+    ]));
+    expect(
+      resolveSummons([conditional, slimeTest]).faults,
+      [
+        '`slime_test`, invoqué par `ogre_test` sous `can_summon`, exige '
+            '`name_plural_fr` et `name_plural_en`',
+      ],
+    );
+  });
+
+  test('une phase paie le prix d un effet, une fois : un Ogre de test a 89',
+      () {
+    double price(EnemyData data) => EncounterSystem.calculateCombatRating(
+          data: data,
+          enemyLevel: 1,
+          act: 1,
+          isBoss: false,
+          isElite: false,
+        );
+    final plain = EnemyData.fromJson(ogre());
+    final enraged = EnemyData.fromJson(ogre(phases: [rage()]));
+    final twice = EnemyData.fromJson(
+        ogre(phases: [rage(), rage(below: 25)]));
+    expect(plain.carriesEffect, isFalse);
+    expect(enraged.carriesEffect, isTrue);
+    expect(price(plain), closeTo(83.0, 0.01));
+    expect(price(enraged), closeTo(89.0, 0.01));
+    expect(price(twice), closeTo(89.0, 0.01));
+    expect(
+      price(enraged.withTraits(const [DodgeTrait(20)])),
+      closeTo(89.0, 0.01),
+    );
+  });
+
+  test('sans phases, l ennemi d aujourd hui', () async {
+    final data = EnemyData.fromJson(ogre());
+    expect(data.phases, isEmpty);
+    expect(jsonOf(data.allIntents), jsonOf(data.intents));
+    expect(jsonOf(data.intentsAt(0)), jsonOf(data.intents));
+    expect(data.intentModeAt(0), data.intentMode);
+    expect(data.spriteAt(0),
+        (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
+
+    final enemy = instance(data);
+    expect(enemy.phaseIndex, 0);
+    expect(jsonOf(enemy.currentIntents), jsonOf(data.intents));
+    final json = enemy.toJson();
+    expect((json['data'] as Map<String, dynamic>).containsKey('phases'),
+        isFalse);
+    expect(
+      EnemyInstance.fromJson(json..remove('phaseIndex')).phaseIndex,
+      0,
+    );
+
+    // Aucun des fichiers livrés ne porte de phase (A1).
+    final registry = await loadGameDataRegistry(rootBundle);
+    expect(registry.enemies, isNotEmpty);
+    for (final shipped in registry.enemies) {
+      expect(shipped.phases, isEmpty, reason: shipped.id);
+      expect(jsonOf(shipped.allIntents), jsonOf(shipped.intents),
+          reason: shipped.id);
+    }
+  });
+
+  test('withSummon et withTraits gardent les phases', () {
+    final data = EnemyData.fromJson(ogre(phases: [
+      rage(),
+      {
+        ...rage(below: 25),
+        'spritePath': 'ogre_awake.png',
+        'shadowPath': 'ogre_awake_shadow.png',
+      },
+    ]));
+    final expected = [for (final phase in data.phases) phase.toJson()];
+    for (final copy in [
+      data.withTraits(const [DodgeTrait(20)]),
+      data.withSummon(SummonLink(ratTest, 1)),
+    ]) {
+      expect([for (final phase in copy.phases) phase.toJson()], expected);
+      expect(copy.spriteAt(2),
+          (spritePath: 'ogre_awake.png', shadowPath: 'ogre_awake_shadow.png'));
+    }
+  });
+}

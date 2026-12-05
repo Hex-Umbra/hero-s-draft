@@ -1393,7 +1393,8 @@ void main() {
           stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
           currentIntent: enemy.intents.first,
         );
-        for (final intent in enemy.intents) {
+        // Toutes les listes : la racine, puis celle de chaque phase.
+        for (final intent in enemy.allIntents) {
           expect(
             () => readEverywhere(intent, registry.charges, caster: carrier),
             returnsNormally,
@@ -1448,7 +1449,7 @@ void main() {
       expect(
         {
           for (final e in registry.enemies)
-            if (e.intents.any((i) => i.effects.length == 2)) e.id,
+            if (e.allIntents.any((i) => i.effects.length == 2)) e.id,
         },
         {
           'araignee_venimeuse',

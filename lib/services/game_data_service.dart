@@ -249,9 +249,9 @@ List<String> tierMarkFaults({
 /// Relie chaque invocateur de [enemies] a l ennemi qu il invoque (spec P-05
 /// vague 5, A15) : rendu `withSummon`, l invoque et son `max`. Les fautes, un
 /// `enemyId` inconnu, un invoque qui invoque a son tour, l invoque d une
-/// intention `can_summon` sans pluriel (B180), un porteur de `pack` qui
-/// n invoque pas et un invoque qui porte `pack`, sont levees toutes ensemble ;
-/// l invocateur fautif reste sans lien.
+/// intention `can_summon` sans pluriel (B180), de quelque liste qu elle soit
+/// (A10), un porteur de `pack` qui n invoque pas et un invoque qui porte
+/// `pack`, sont levees toutes ensemble ; l invocateur fautif reste sans lien.
 ({List<EnemyData> enemies, List<String> faults}) resolveSummons(
   List<EnemyData> enemies,
 ) {
@@ -286,7 +286,7 @@ List<String> tierMarkFaults({
       resolved.add(enemy);
     } else {
       if (summoned.namePluralFr == null &&
-          enemy.intents.any((i) => i.when == IntentCondition.canSummon)) {
+          enemy.allIntents.any((i) => i.when == IntentCondition.canSummon)) {
         faults.add(
           '`${spec.enemyId}`, invoqué par `${enemy.id}` sous `can_summon`, '
           'exige `name_plural_fr` et `name_plural_en`',
