@@ -87,11 +87,15 @@ class EnemySheetView {
         null => l10n.sheetIntentWaiting,
         _ when skippingCharge != null => l10n.intentSkipped(
             charges[skippingCharge]?.brokenName(locale) ?? ''),
-        _ => _sentence(
-            intent,
+        _ => IntentTexts.pierced(
             l10n,
-            (id) => statusOrChargeName(id, charges, l10n, locale),
-            IntentTexts.summonOf(enemy, locale),
+            intent.lead,
+            _sentence(
+              intent,
+              l10n,
+              (id) => statusOrChargeName(id, charges, l10n, locale),
+              IntentTexts.summonOf(enemy, locale),
+            ),
           ),
       },
       intentRule: _rule(enemy, l10n, locale),
@@ -163,7 +167,8 @@ class EnemySheetView {
 
   /// La phrase de la fiche, sur le genre du premier effet (B13), ou, avec un
   /// complément, sur le genre de celui-ci ; une invocation dit son compte,
-  /// [summon], lu sur l'instance.
+  /// [summon], lu sur l'instance. Un coup perçant la finit par
+  /// `IntentTexts.pierced`.
   static String _sentence(
     EnemyIntent intent,
     AppLocalizations l10n,
@@ -189,7 +194,8 @@ class EnemySheetView {
       IntentKind.quickAttack ||
       IntentKind.attack ||
       IntentKind.heavyAttack ||
-      IntentKind.devastatingAttack =>
+      IntentKind.devastatingAttack ||
+      IntentKind.piercingAttack =>
         hits > 1
             ? l10n.sheetIntentMultiAttack(value, hits)
             : l10n.sheetIntentAttack(value),

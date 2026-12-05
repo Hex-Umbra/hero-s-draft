@@ -105,7 +105,9 @@ class EnemyCrest extends PositionComponent {
 /// Une pastille d'intention dessinée (D17).
 class _PipPainter {
   _PipPainter(this.pip)
-      : _icon = Glyph.icon(pip.icon, pipIconSize, pip.color),
+      : _icon = pip.pierce
+            ? Glyph.pierce(pipIconSize, pip.color)
+            : Glyph.icon(pip.icon, pipIconSize, pip.color),
         _value = OutlinedLabel(
           pip.value,
           fontSize: pipFontSize,

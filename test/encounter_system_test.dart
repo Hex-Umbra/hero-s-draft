@@ -778,6 +778,34 @@ void main() {
       expect(price(harpie), closeTo(54.2, 0.01));
     });
 
+    test('un coup percant paie un effet : un Chevalier de test a 81,7', () {
+      // B193 : 40 PV · 9 dégâts · 15 % ; Taille 9, Armure +12, Frappe
+      // perçante 11 ; 75,7 sans effet, l'Armure ne payant rien.
+      EnemyData knight({required bool pierces}) => EnemyData(
+            id: 'chevalier',
+            maxHp: 40,
+            baseDamage: 9,
+            spritePath: '',
+            critChance: 15,
+            tier: 3,
+            intents: [
+              attackIntent(9),
+              guardIntent(12),
+              EnemyIntent([
+                EnemyEffect(
+                  CardEffect(type: 'damage', value: 11),
+                  EnemyEffectTarget.hero,
+                  pierce: pierces ? 100 : null,
+                ),
+              ]),
+            ],
+          );
+      expect(knight(pierces: true).carriesEffect, isTrue);
+      expect(price(knight(pierces: true)), closeTo(81.7, 0.01));
+      expect(knight(pierces: false).carriesEffect, isFalse);
+      expect(price(knight(pierces: false)), closeTo(75.7, 0.01));
+    });
+
     test('un ennemi qui porte un effet paie 6, une fois', () {
       expect(
         price(withIntents([attackIntent(5), stealIntent()])),

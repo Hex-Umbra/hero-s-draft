@@ -18,12 +18,17 @@ class IntentPip {
   /// La pastille d'attente d'une intention pas encore connue.
   final bool waiting;
 
+  /// Un coup perçant : la pastille porte `PierceGlyph`, son icône propre, à
+  /// la place de [icon], celle du palier de son total (A29).
+  final bool pierce;
+
   const IntentPip({
     required this.icon,
     required this.color,
     required this.value,
     required this.struck,
     required this.waiting,
+    this.pierce = false,
   });
 }
 
@@ -56,26 +61,44 @@ abstract final class IntentPips {
     bool skipped,
     AppLocalizations l10n,
   ) {
-    final (icon, color) = effect.line!.role == CastableRole.follow
-        ? followVisuals(effect)
-        : visuals(IntentKind.of(effect));
+    final kind = effect.line!.role == CastableRole.follow
+        ? null
+        : IntentKind.of(effect);
+    final pierce = kind == IntentKind.piercingAttack;
+    // Un coup perçant prend l'icône et la couleur du palier de son total ;
+    // son icône propre remplace la première au dessin (A29).
+    final (icon, color) = switch (kind) {
+      null => followVisuals(effect),
+      IntentKind.piercingAttack => visuals(
+          IntentKind.ofDamage(effect.effect.value * effect.effect.hits),
+        ),
+      _ => visuals(kind),
+    };
     return IntentPip(
       icon: icon,
       color: skipped ? Colors.white38 : color,
       value: IntentTexts.compactValue(effect, l10n),
       struck: skipped,
       waiting: false,
+      pierce: pierce,
     );
   }
 
   /// L'icône et la couleur d'un genre d'intention ; les quatre paliers
   /// d'attaque suivent `IntentKind.attackThresholds`. La légende du tutoriel
-  /// les lit ici.
+  /// les lit ici. Une Attaque perçante n'a ni icône Material ni couleur de
+  /// genre — `PierceGlyph`, à la couleur du palier de son total, que [of]
+  /// lit — : elle lève une [ArgumentError].
   static (IconData, Color) visuals(IntentKind kind) => switch (kind) {
         IntentKind.quickAttack => (Icons.bolt, const Color(0xFFF39C12)),
         IntentKind.attack => (Icons.flash_on, const Color(0xFFFF7675)),
         IntentKind.heavyAttack => (Icons.whatshot, const Color(0xFFE74C3C)),
         IntentKind.devastatingAttack => (Icons.gavel, const Color(0xFFC0392B)),
+        IntentKind.piercingAttack => throw ArgumentError.value(
+            kind,
+            'kind',
+            "une Attaque perçante prend la couleur du palier de son total",
+          ),
         IntentKind.defend => (Icons.shield, const Color(0xFF448AFF)),
         IntentKind.buff => (Icons.trending_up, const Color(0xFFE040FB)),
         IntentKind.breakArmor =>
@@ -151,7 +174,7 @@ abstract final class IntentTexts {
   /// ennemi qui ne fera rien ce tour : sa phrase remplace l'explication de
   /// l'intention. [statusName] nomme le statut ou la charge d'un complément ;
   /// `l10n.statusName` par défaut. [summon], lu par [summonOf], est exigé
-  /// pour une invocation.
+  /// pour une invocation. Un coup perçant finit sa phrase par [pierced].
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -162,6 +185,21 @@ abstract final class IntentTexts {
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     if (skippedState != null) return l10n.intentSkipped(skippedState);
+    return pierced(
+      l10n,
+      intent.lead,
+      _explanation(l10n, intent, enemyName, statusName, summon),
+    );
+  }
+
+  /// La phrase d'une intention connue, d'un ennemi qui agit, avant [pierced].
+  static String _explanation(
+    AppLocalizations l10n,
+    EnemyIntent intent,
+    String enemyName,
+    String Function(String id)? statusName,
+    ({String name, int current, int max})? summon,
+  ) {
     final value = intent.lead.effect.value;
     if (intent.effects.length == 2) {
       final follow = intent.effects[1];
@@ -184,7 +222,8 @@ abstract final class IntentTexts {
       IntentKind.quickAttack ||
       IntentKind.attack ||
       IntentKind.heavyAttack ||
-      IntentKind.devastatingAttack =>
+      IntentKind.devastatingAttack ||
+      IntentKind.piercingAttack =>
         hits > 1
             ? l10n.intentMultiAttackExplanation(enemyName, value, hits)
             : l10n.intentAttackExplanation(enemyName, value),
@@ -200,6 +239,23 @@ abstract final class IntentTexts {
           value,
         ),
     };
+  }
+
+  /// La phrase [sentence] d'une intention dont [lead] est le premier effet :
+  /// celle d'un coup perçant dit « …, en ignorant son armure. » (B197) — son
+  /// point final ôté, la suite ajoutée, que le coup soit multiple ou suivi
+  /// d'un complément ; toute autre, inchangée. Lue par l'infobulle et la
+  /// fiche.
+  static String pierced(
+    AppLocalizations l10n,
+    EnemyEffect lead,
+    String sentence,
+  ) {
+    if (IntentKind.of(lead) != IntentKind.piercingAttack) return sentence;
+    assert(sentence.endsWith('.'), "la phrase d'un coup finit par un point");
+    return l10n.intentIgnoringArmor(
+      sentence.substring(0, sentence.length - 1),
+    );
   }
 
   /// Le libellé de l'infobulle : celui du premier effet, avec sa valeur, et ses

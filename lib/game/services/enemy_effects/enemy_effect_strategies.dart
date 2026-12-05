@@ -17,7 +17,8 @@ abstract class EnemyEffectStrategy {
 }
 
 /// `damage` vers le héros : un jet de dégâts par coup, et le héros mort n'en
-/// reçoit pas un de plus.
+/// reçoit pas un de plus. Chaque coup d'un coup perçant ignore sa part de
+/// l'Armure sans la consommer (spec P-05 vague 6, A27).
 class StrikeHeroStrategy extends EnemyEffectStrategy {
   const StrikeHeroStrategy();
 
@@ -35,7 +36,11 @@ class StrikeHeroStrategy extends EnemyEffectStrategy {
       );
       cast.run.updateHeroStats((s) => ChargeRules.noteHit(s, cast.charges));
       final pvBefore = cast.run.currentState.heroStats.currentPv;
-      cast.run.takeDamage(dmg, isCrit: isCrit);
+      cast.run.takeDamage(
+        dmg,
+        isCrit: isCrit,
+        armorPiercePercent: effect.pierce ?? 0,
+      );
       strike.hpLost += pvBefore - cast.run.currentState.heroStats.currentPv;
     }
   }

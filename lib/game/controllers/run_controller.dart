@@ -470,19 +470,26 @@ class RunController extends Notifier<RunState> {
     _playerStatsManager.grant(gain);
   }
 
-  /// Subit des dégâts
-  void takeDamage(int amount, {bool isCrit = false}) {
+  /// Subit des dégâts ; [armorPiercePercent] % de l'Armure ne protège pas et
+  /// n'est pas consommée (un coup perçant, spec P-05 vague 6, A27).
+  void takeDamage(
+    int amount, {
+    bool isCrit = false,
+    int armorPiercePercent = 0,
+  }) {
     final armorBefore = state.heroStats.armure;
-    _playerStatsManager.takeDamage(amount, isCrit: isCrit);
+    _playerStatsManager.takeDamage(
+      amount,
+      isCrit: isCrit,
+      armorPiercePercent: armorPiercePercent,
+    );
 
-    // Ce que l'armure a réellement absorbé : de quoi nourrir *Ferveur*, chez
-    // qui encaisser devient une ressource offensive (spec §6.3). Les dégâts
-    // de poison n'arrivent pas ici — ils sont appliqués par
-    // `StatusEffectProcessor`, fonction pure sans controller — et ne
-    // déclenchent donc pas le passif.
-    final absorbed = amount <= 0
-        ? 0
-        : (amount < armorBefore ? amount : armorBefore);
+    // Ce que l'armure a réellement absorbé — la seule part qui protège, celle
+    // que le coup consomme : de quoi nourrir *Ferveur*, chez qui encaisser
+    // devient une ressource offensive (spec §6.3). Les dégâts de poison
+    // n'arrivent pas ici — ils sont appliqués par `StatusEffectProcessor`,
+    // fonction pure sans controller — et ne déclenchent donc pas le passif.
+    final absorbed = armorBefore - state.heroStats.armure;
     if (absorbed > 0) {
       TraitSystem.dispatch(
         this,

@@ -179,14 +179,16 @@ class EnemyData implements AudioSource {
   }
 
   /// Vrai s'il porte un trait ou une phase, ou si un effet d'une intention
-  /// de l'une de ses listes a une ligne `priced` : il paie alors le prix d'un
-  /// effet, une fois (spec P-05 vague 4, §4.5 ; une phase, B193). La seule
-  /// déclaration de la règle.
+  /// de l'une de ses listes a une ligne `priced` ou perce l'armure : il paie
+  /// alors le prix d'un effet, une fois (spec P-05 vague 4, §4.5 ; une phase
+  /// et un coup perçant, B193). La seule déclaration de la règle.
   bool get carriesEffect =>
       traits.isNotEmpty ||
       phases.isNotEmpty ||
       allIntents.any(
-        (intent) => intent.effects.any((effect) => effect.line?.priced ?? false),
+        (intent) => intent.effects.any(
+          (effect) => (effect.line?.priced ?? false) || effect.pierce != null,
+        ),
       );
 
   String getName(String locale) => locale == 'fr' ? nameFr : nameEn;

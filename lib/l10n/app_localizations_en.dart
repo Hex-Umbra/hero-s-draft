@@ -477,6 +477,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentPiercingAttack(int value) {
+    return 'Piercing Attack: $value';
+  }
+
+  @override
   String intentSummon(int value) {
     return 'Summon: +$value';
   }
@@ -1506,6 +1511,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get intentNameSummon => 'Summon';
+
+  @override
+  String get intentNamePiercingAttack => 'Piercing Attack';
+
+  @override
+  String intentIgnoringArmor(String sentence) {
+    return '$sentence, ignoring their armor.';
+  }
 
   @override
   String sheetIntentAttack(int value) {

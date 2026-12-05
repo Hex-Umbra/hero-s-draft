@@ -1259,6 +1259,128 @@ void main() {
     });
   });
 
+  group('Le perce-armure (P-05 vague 6, A27)', () {
+    Map<String, dynamic> strike({
+      Object? pierce = 100,
+      int value = 11,
+      int hits = 1,
+    }) =>
+        {
+          'type': 'damage',
+          'value': value,
+          if (hits > 1) 'hits': hits,
+          'target': 'hero',
+          'pierce': pierce,
+        };
+    Map<String, dynamic> attackJson() =>
+        {'type': 'damage', 'value': 11, 'target': 'hero'};
+
+    test('pierce refuse hors d un damage vers le heros et hors de 1 a 100', () {
+      for (final json in <Map<String, dynamic>>[
+        {'type': 'armor', 'value': 5, 'target': 'self', 'pierce': 100},
+        {'type': 'break_armor', 'value': 8, 'target': 'hero', 'pierce': 100},
+        {'type': 'damage', 'value': 5, 'target': 'self', 'pierce': 100},
+        {
+          'type': 'apply_status',
+          'statusId': 'poison',
+          'value': 1,
+          'duration': 3,
+          'target': 'hero',
+          'pierce': 100,
+        },
+      ]) {
+        expect(
+          () => EnemyEffect.fromJson(json),
+          refusing('`pierce` ne se lit que sur un `damage` vers `hero`'),
+          reason: '$json',
+        );
+      }
+      for (final bad in <Object>[0, 101, -5, 50.5, '100']) {
+        expect(
+          () => EnemyEffect.fromJson(strike(pierce: bad)),
+          refusing(
+            "`pierce` est la part de l'Armure ignorée, de 1 à 100 — reçu $bad",
+          ),
+          reason: '$bad',
+        );
+      }
+      for (final good in [1, 50, 100]) {
+        final json = strike(pierce: good);
+        final effect = EnemyEffect.fromJson(json);
+        expect(effect.pierce, good);
+        expect(effect.toJson(), json);
+      }
+      expect(EnemyEffect.fromJson(attackJson()).pierce, isNull);
+    });
+
+    test('chaque coup d un coup multiple perce ; un complement peut suivre', () {
+      final multi = EnemyEffect.fromJson(strike(hits: 2));
+      expect((multi.effect.hits, multi.pierce), (2, 100));
+      final intent = EnemyIntent.fromJson({
+        'effects': [
+          strike(),
+          {
+            'type': 'apply_status',
+            'statusId': 'poison',
+            'value': 2,
+            'duration': 3,
+            'target': 'hero',
+          },
+        ],
+      });
+      expect(intent.lead.pierce, 100);
+      expect(intent.toJson()['effects'], [strike(), isA<Map>()]);
+    });
+
+    test('withValue et la valeur effective gardent la part ignoree', () {
+      final effect = EnemyEffect.fromJson(strike(pierce: 60));
+      expect(effect.withValue(14).pierce, 60);
+      final knight = EnemyInstance(
+        data: const EnemyData(
+          id: 'chevalier',
+          maxHp: 40,
+          baseDamage: 9,
+          spritePath: '',
+        ),
+        stats: EntityStats(maxPv: 40, currentPv: 40, armure: 0, might: 18),
+        currentIntent: EnemyIntent([effect]),
+      );
+      expect(knight.effectiveIntent!.lead.pierce, 60);
+      expect(knight.effectiveIntent!.lead.effect.value, 22);
+    });
+
+    test('le genre : une Attaque percante a tout total, un coup sans pierce '
+        'garde son palier', () {
+      for (final (value, hits) in [(3, 1), (6, 1), (12, 1), (25, 1), (3, 2)]) {
+        expect(
+          IntentKind.of(
+              EnemyEffect.fromJson(strike(value: value, hits: hits))),
+          IntentKind.piercingAttack,
+          reason: '$value×$hits',
+        );
+      }
+      expect(IntentKind.of(EnemyEffect.fromJson(attackJson())),
+          IntentKind.attack);
+    });
+
+    test('un ennemi qui perce porte un effet (B193) : sans ligne priced', () {
+      EnemyData knight(Map<String, dynamic> hit) => EnemyData.fromJson({
+            'id': 'chevalier',
+            'maxHp': 40,
+            'baseDamage': 9,
+            'spritePath': 'chevalier.png',
+            'shadowPath': 'chevalier_shadow.png',
+            'intents': [
+              {
+                'effects': [hit],
+              },
+            ],
+          });
+      expect(knight(strike()).carriesEffect, isTrue);
+      expect(knight(attackJson()).carriesEffect, isFalse);
+    });
+  });
+
   group('les lecteurs d une intention', () {
     final locales = [
       lookupAppLocalizations(const Locale('fr')),
@@ -1289,7 +1411,9 @@ void main() {
               ))
           .copyWith(currentIntent: intent);
       final kind = IntentKind.of(intent.lead);
-      IntentPips.visuals(kind);
+      // Une Attaque perçante n'a pas de visuel de genre : sa pastille prend
+      // la couleur du palier de son total (A29), lue par `IntentPips.of`.
+      if (kind != IntentKind.piercingAttack) IntentPips.visuals(kind);
       for (final l10n in locales) {
         IntentPips.of(intent, skipped: false, l10n: l10n);
         for (final effect in intent.effects) {
@@ -1381,6 +1505,47 @@ void main() {
           ),
           '8',
         );
+      }
+    });
+
+    test('le genre neuf : un coup percant, a un ou deux coups, suivi de chaque '
+        'complement, est lu par tous les lecteurs', () async {
+      final charges = (await loadGameDataRegistry(rootBundle)).charges;
+      final pierced = EnemyEffect(
+        const CardEffect(type: 'damage', value: 11),
+        EnemyEffectTarget.hero,
+        pierce: 100,
+      );
+      final intents = [
+        EnemyIntent([pierced]),
+        EnemyIntent([
+          EnemyEffect(
+            const CardEffect(type: 'damage', value: 3, hits: 2),
+            EnemyEffectTarget.hero,
+            pierce: 50,
+          ),
+        ]),
+        for (final line in EnemyEffect.castable)
+          if (line.role == CastableRole.follow)
+            for (final statusId in line.statusIds ?? <String?>{null})
+              EnemyIntent([
+                pierced,
+                EnemyEffect(
+                  CardEffect(
+                    type: line.type,
+                    value: 3,
+                    statusId: statusId,
+                    duration: line.needsDuration == true ? 99 : null,
+                  ),
+                  line.target,
+                ),
+              ]),
+      ];
+      expect(intents, hasLength(2 + 8));
+      for (final intent in intents) {
+        expect(IntentKind.of(intent.lead), IntentKind.piercingAttack);
+        expect(() => readEverywhere(intent, charges), returnsNormally,
+            reason: intent.effects.map((e) => e.effect.type).join(' + '));
       }
     });
 

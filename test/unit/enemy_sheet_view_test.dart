@@ -213,6 +213,55 @@ void main() {
         'Attaquera le héros pour 5 dégâts et lui volera 5 or.');
   });
 
+  test('la fiche d un coup percant : Attaque perçante, en ignorant son armure, '
+      'FR et EN', () {
+    const knight = EnemyData(
+      id: 'chevalier',
+      nameFr: 'Chevalier',
+      nameEn: 'Knight',
+      maxHp: 40,
+      baseDamage: 9,
+      spritePath: '',
+    );
+    EnemySheetView of(AppLocalizations l10n, EnemyIntent intent) => sheet(
+          EnemyInstance(
+            data: knight,
+            stats: EntityStats(maxPv: 40, currentPv: 40, armure: 0, might: 9),
+            currentIntent: intent,
+          ),
+          l10n,
+        );
+
+    final fr11 = of(fr, pierceIntent(11));
+    expect(fr11.intentName, 'Attaque perçante');
+    expect(fr11.intentSentence,
+        'Attaquera le héros pour 11 dégâts, en ignorant son armure.');
+    expect(fr11.pips.single.pierce, isTrue);
+    final en11 = of(en, pierceIntent(11));
+    expect(en11.intentName, 'Piercing Attack');
+    expect(en11.intentSentence,
+        'Will attack the hero for 11 damage, ignoring their armor.');
+    expect(of(fr, pierceIntent(3, hits: 2)).intentSentence,
+        'Attaquera le héros 2 fois, pour 3 dégâts par coup, en ignorant son '
+        'armure.');
+    expect(of(en, pierceIntent(3, hits: 2)).intentSentence,
+        'Will attack the hero 2 times, for 3 damage per hit, ignoring their '
+        'armor.');
+    final stealing = EnemyIntent([
+      pierceIntent(11).lead,
+      const EnemyEffect(
+        CardEffect(type: 'steal_gold', value: 5),
+        EnemyEffectTarget.hero,
+      ),
+    ]);
+    expect(of(fr, stealing).intentSentence,
+        'Attaquera le héros pour 11 dégâts et lui volera 5 or, en ignorant son '
+        'armure.');
+    expect(of(en, stealing).intentSentence,
+        'Will attack the hero for 11 damage and steal 5 gold, ignoring their '
+        'armor.');
+  });
+
   test('la fiche : Invoquera un Rat test a ses cotes (il en a 0 sur 2)', () {
     final leader = instance(summonerTest).copyWith(
       currentIntent: summonerTest.intents.first,

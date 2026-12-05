@@ -222,9 +222,9 @@ class CastableEffect {
 }
 
 /// Un effet de carte, plus la cible qu'il vise. Un `damage` peut porter `hits`
-/// coups ; un `summon` nomme l'ennemi qu'il invoque et le plus d'invoqués
-/// vivants (spec P-05 vague 5, A14) ; les autres clés d'un effet de carte ne
-/// se lisent pas ici.
+/// coups, et, vers le héros, `pierce` ; un `summon` nomme l'ennemi qu'il
+/// invoque et le plus d'invoqués vivants (spec P-05 vague 5, A14) ; les autres
+/// clés d'un effet de carte ne se lisent pas ici.
 @immutable
 class EnemyEffect {
   final CardEffect effect;
@@ -236,13 +236,26 @@ class EnemyEffect {
   /// Le plus d'invoqués vivants d'un `summon` ; nul sur tout autre effet.
   final int? max;
 
-  const EnemyEffect(this.effect, this.target, {this.enemyId, this.max});
+  /// La part de l'Armure du héros, de 1 à 100 %, que chaque coup d'un
+  /// `damage` vers le héros ignore sans la consommer (spec P-05 vague 6,
+  /// A27) ; nulle sur un coup ordinaire et sur tout autre effet.
+  final int? pierce;
+
+  const EnemyEffect(
+    this.effect,
+    this.target, {
+    this.enemyId,
+    this.max,
+    this.pierce,
+  });
 
   /// La table des effets qu'un ennemi sait lancer : l'unique déclaration, lue
   /// par le chargement, l'éditeur de contenu et les tests. Une ligne de plus
   /// demande aussi : pour une ligne `lead`, son genre dans [IntentKind.of] et
   /// ses lecteurs ; pour une ligne `follow`, [IntentFollow.of], ses visuels dans
   /// `IntentPips.followVisuals` et une stratégie dans l'interpréteur ennemi.
+  /// Un coup perçant n'y a pas de ligne : il reste un `damage` (A27), de son
+  /// genre propre.
   static const List<CastableEffect> castable = [
     CastableEffect('damage', EnemyEffectTarget.hero, role: CastableRole.lead),
     CastableEffect('armor', EnemyEffectTarget.self, role: CastableRole.lead),
@@ -307,13 +320,14 @@ class EnemyEffect {
     'target',
     'enemyId',
     'max',
+    'pierce',
   ];
 
   /// Lit un effet d'ennemi. Refuse, dans l'ordre : une clé hors des clés
   /// admises, `target` absente ou inconnue, `statusId` ou `duration` sur un
   /// effet qui n'est pas `apply_status`, `enemyId` ou `max` hors d'un
-  /// `summon`, un `summon` sans l'un ou l'autre, puis tout effet absent de
-  /// [castable].
+  /// `summon`, un `summon` sans l'un ou l'autre, `pierce` hors d'un `damage`
+  /// vers le héros ou hors de 1 à 100, puis tout effet absent de [castable].
   factory EnemyEffect.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -358,11 +372,25 @@ class EnemyEffect {
     if (isSummon && (enemyId is! String || max is! int)) {
       throw const FormatException('`summon` exige `enemyId` et `max`');
     }
+    final pierce = json['pierce'];
+    if (json.containsKey('pierce')) {
+      if (json['type'] != 'damage' || target != EnemyEffectTarget.hero) {
+        throw const FormatException(
+          '`pierce` ne se lit que sur un `damage` vers `hero`',
+        );
+      }
+      if (pierce is! int || pierce < 1 || pierce > 100) {
+        throw FormatException(
+          "`pierce` est la part de l'Armure ignorée, de 1 à 100 — reçu $pierce",
+        );
+      }
+    }
     final effect = EnemyEffect(
       CardEffect.fromJson(json),
       target,
       enemyId: enemyId as String?,
       max: max as int?,
+      pierce: pierce as int?,
     );
     final line = effect.line;
     if (line == null) {
@@ -428,6 +456,7 @@ class EnemyEffect {
         ...effect.toJson(),
         'enemyId': ?enemyId,
         'max': ?max,
+        'pierce': ?pierce,
         'target': target.name,
       };
 
@@ -436,6 +465,7 @@ class EnemyEffect {
         target,
         enemyId: enemyId,
         max: max,
+        pierce: pierce,
       );
 }
 
@@ -445,6 +475,10 @@ enum IntentKind {
   attack,
   heavyAttack,
   devastatingAttack,
+
+  /// Un coup qui ignore l'armure, à tout total : sa pastille a son icône
+  /// propre et la couleur du palier de son total (spec P-05 vague 6, A29).
+  piercingAttack,
   defend,
   buff,
   breakArmor,
@@ -469,6 +503,8 @@ enum IntentKind {
   /// ne lui est donné : toute ligne de [EnemyEffect.castable] en exige un.
   static IntentKind of(EnemyEffect effect) {
     switch (effect.effect.type) {
+      case 'damage' when effect.pierce != null:
+        return piercingAttack;
       case 'damage':
         return ofDamage(effect.effect.value * effect.effect.hits);
       case 'armor':
