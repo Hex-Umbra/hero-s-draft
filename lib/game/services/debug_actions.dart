@@ -7,6 +7,7 @@ import '../../models/data/card_data.dart';
 import '../../models/data/charge_data.dart';
 import '../../models/data/enemy_data.dart';
 import '../../models/data/relic_data.dart';
+import '../../models/enemy_instance.dart';
 import '../../models/enemy_trait.dart';
 import '../../models/entity_stats.dart';
 import '../../models/signature_instance.dart';
@@ -188,6 +189,33 @@ class DebugActions {
       enemy.stats.copyWith(currentPv: currentPv),
     );
     combat.cleanDeadEnemies();
+  }
+
+  /// Les PV les plus hauts qui font passer [enemy] à sa prochaine phase : le
+  /// plus grand entier sous le seuil, `PV × 100 < below × PV max` (A3, A30).
+  /// `null` quand aucune phase ne l'attend, ou quand aucun PV ne tient sous
+  /// le seuil (`below × PV max ≤ 100` : le plus haut entier vaudrait 0, une
+  /// mort) — le bouton du menu n'apparaît alors pas.
+  static int? thresholdHp(EnemyInstance enemy) {
+    if (enemy.phaseIndex >= enemy.data.phases.length) return null;
+    final below = enemy.data.phases[enemy.phaseIndex].below;
+    final hp = (below * enemy.stats.maxPv - 1) ~/ 100;
+    return hp >= 1 ? hp : null;
+  }
+
+  /// Fait passer l'ennemi [enemyId] à sa prochaine phase : ses PV au plus haut
+  /// entier sous le seuil ([thresholdHp]), par [setEnemyHp] — donc par le
+  /// réglage des phases du contrôleur de combat (A5), l'intention annoncée
+  /// gardée (B189). Ne fait rien sans phase devant lui.
+  static void passThreshold(RefReader read, String enemyId) {
+    if (!_allowed(read)) return;
+    final enemy = read(
+      combatProvider,
+    ).enemies.where((e) => e.id == enemyId).firstOrNull;
+    if (enemy == null) return;
+    final hp = thresholdHp(enemy);
+    if (hp == null) return;
+    setEnemyHp(read, enemyId, hp);
   }
 
   static void killAllEnemies(RefReader read) {

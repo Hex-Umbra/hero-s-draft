@@ -987,6 +987,45 @@ void main() {
           contains('2 effets : une riposte en porte 1'));
     });
 
+    group('un ennemi a phases', () {
+      const phase = '{"below": 50, "icon": "💢", "name_fr": "la rage", '
+          '"name_en": "rage", "state_fr": "En rage", "state_en": "Enraged", '
+          '"shout_fr": "Rage !", "shout_en": "Rage!", "intents": '
+          '[{"effects": [{"type": "damage", "value": 13, "target": "hero"}]}]}';
+
+      List<ValidationFault> judge(String phases) {
+        final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+        return validatorWith().validate(EntityDraft(
+          descriptor: enemy,
+          id: 'ogre',
+          bilingual: const {'name_fr': 'Ogre', 'name_en': 'Ogre'},
+          mechanics: '{"maxHp": 60, "baseDamage": 10, "intents": '
+              '[{"effects": [{"type": "damage", "value": 10, '
+              '"target": "hero"}]}], "phases": $phases}',
+        ));
+      }
+
+      test('un ennemi a phases bien forme est admis', () {
+        final faults = judge('[$phase]');
+        expect(faults, isEmpty, reason: faults.join(' ; '));
+      });
+
+      test('un ennemi a phases fautif est refuse, nomme', () {
+        // Le modele nomme l'ennemi et le chemin `phases[i]`, `i` des 0.
+        final seuil = judge('[${phase.replaceFirst('"below": 50', '"below": 0')}]');
+        expect(seuil.single.message, contains('le modèle refuse ce document'));
+        expect(seuil.single.message, contains('`ogre`, `phases[0]`'));
+
+        final croissants = judge('[$phase, '
+            '${phase.replaceFirst('"below": 50', '"below": 60')}]');
+        expect(croissants.single.message, contains('`ogre`, `phases[1]`'));
+
+        // Une liste fermee vaut sous `phases[]` comme a la racine.
+        final inconnu = judge('[${phase.replaceFirst('"damage"', '"fly"')}]');
+        expect(inconnu.single.field, 'phases[0].intents[0].effects[0].type');
+      });
+    });
+
     test('le gabarit de l ennemi ne change pas', () {
       final enemy = kEntityDescriptors[EntityCategory.enemy]!;
       final json = jsonDecode(enemy.template) as Map<String, dynamic>;

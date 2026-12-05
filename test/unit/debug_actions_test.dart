@@ -28,6 +28,7 @@ import 'package:roguelike_card_game/models/status_effect.dart';
 
 import 'shipped_data.dart';
 import 'intent_fixtures.dart';
+import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
 
 const paladin = HeroData(
@@ -552,6 +553,115 @@ void main() {
       DebugActions.spawnEnemy(container.read, goblinData);
 
       expect(container.read(combatProvider).enemies.length, 1);
+    });
+
+    group('passer le seuil (A30)', () {
+      /// Un Ogre de test (60 PV, rage sous 50 %) intact, son intention
+      /// annoncée posée, seul sur le plateau d'une run debug.
+      (ProviderContainer, EnemyInstance) ogreOnBoard({bool debug = true}) {
+        final container = ProviderContainer(overrides: [
+          xpCurveProvider.overrideWithValue(_d67),
+          shippedChargeOverride(),
+        ]);
+        addTearDown(container.dispose);
+        final notifier = container.read(debugRunProvider.notifier);
+        debug ? notifier.requestDebugRun() : notifier.requestNormalRun();
+        container.read(runProvider.notifier).startNewRun(paladin);
+        final ogre = EnemyInstance(
+          data: ogreTest,
+          stats: EntityStats(maxPv: 60, currentPv: 60, armure: 0, might: 0),
+          currentIntent: ogreTest.intents.first,
+          intentStep: 2,
+        );
+        container
+            .read(combatProvider.notifier)
+            .updateState(CombatState(enemies: [ogre]));
+        return (container, ogre);
+      }
+
+      test('passer le seuil : PV juste sous le seuil, phase passee, '
+          'intention annoncee gardee', () {
+        final (container, ogre) = ogreOnBoard();
+
+        DebugActions.passThreshold(container.read, ogre.id);
+
+        final after = container.read(combatProvider).enemies.single;
+        // Sous 50 % de 60 : 29 PV tombent (2900 < 3000), 30 non.
+        expect(after.stats.currentPv, 29);
+        expect(after.phaseIndex, 1);
+        expect(after.intentStep, 0);
+        expect(after.currentIntent, same(ogre.currentIntent));
+        expect(after.currentIntents, same(ogreTest.phases.first.intents));
+      });
+
+      test('le seuil vise est le prochain, un par un', () {
+        final container = ProviderContainer(overrides: [
+          xpCurveProvider.overrideWithValue(_d67),
+          shippedChargeOverride(),
+        ]);
+        addTearDown(container.dispose);
+        container.read(debugRunProvider.notifier).requestDebugRun();
+        container.read(runProvider.notifier).startNewRun(paladin);
+        final ogre = EnemyInstance(
+          data: ogreDeuxSeuils,
+          stats: EntityStats(maxPv: 60, currentPv: 60, armure: 0, might: 0),
+        );
+        container
+            .read(combatProvider.notifier)
+            .updateState(CombatState(enemies: [ogre]));
+
+        DebugActions.passThreshold(container.read, ogre.id);
+        expect(container.read(combatProvider).enemies.single.phaseIndex, 1);
+        expect(container.read(combatProvider).enemies.single.stats.currentPv,
+            29);
+
+        DebugActions.passThreshold(container.read, ogre.id);
+        final after = container.read(combatProvider).enemies.single;
+        // Sous 25 % de 60 : 14 PV (1400 < 1500).
+        expect(after.stats.currentPv, 14);
+        expect(after.phaseIndex, 2);
+
+        final before = container.read(combatProvider);
+        DebugActions.passThreshold(container.read, ogre.id);
+        expect(container.read(combatProvider), same(before),
+            reason: 'plus de phase devant : rien');
+      });
+
+      test('hors d une run debug, rien', () {
+        final (container, ogre) = ogreOnBoard(debug: false);
+        final before = container.read(combatProvider);
+
+        DebugActions.passThreshold(container.read, ogre.id);
+
+        expect(container.read(combatProvider), same(before));
+      });
+
+      test('le seuil visé n existe que pour un ennemi qui a une phase devant '
+          'lui et au moins 1 PV sous le seuil', () {
+        EnemyInstance withPv(EnemyData data, int maxPv, {int phase = 0}) =>
+            EnemyInstance(
+              data: data,
+              stats: EntityStats(
+                maxPv: maxPv,
+                currentPv: maxPv,
+                armure: 0,
+                might: 0,
+              ),
+              phaseIndex: phase,
+            );
+
+        expect(DebugActions.thresholdHp(withPv(ogreTest, 60)), 29);
+        expect(DebugActions.thresholdHp(withPv(ogreTest, 100)), 49);
+        expect(DebugActions.thresholdHp(withPv(ogreDeuxSeuils, 60, phase: 1)),
+            14);
+        // Plus de phase devant.
+        expect(DebugActions.thresholdHp(withPv(ogreTest, 60, phase: 1)), isNull);
+        // Un ennemi d'aujourd'hui.
+        expect(DebugActions.thresholdHp(withPv(goblinData, 20)), isNull);
+        // 50 % de 2 PV : aucun entier ne tient sous le seuil.
+        expect(DebugActions.thresholdHp(withPv(ogreTest, 2)), isNull);
+        expect(DebugActions.thresholdHp(withPv(ogreTest, 3)), 1);
+      });
     });
 
     test('chaque bonus du menu est un buff que createStatus sait creer', () {
