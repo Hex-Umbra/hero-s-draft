@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tier 3, les questions P</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : celle des prérequis de la vague 5, elle-même celle des questions de la vague 3 bis — une colonne de lecture, une section par question,
+   les options lettrées, la recommandation en encadré ambre, la table de synthèse en fin de page. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.part-title { padding-block: 40px 0; display: grid; gap: 8px; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num, th.num { text-align: right; }
+tr.known td { color: var(--muted); }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+figure.wide { flex-basis: 100%; }
+figure.zoom { flex: 1 1 240px; max-width: 520px; }
+figure.zoom2 { flex: 1 1 560px; max-width: 860px; }
+section.q > h3 { margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 6 · le tier 3 · 0.6.6</p>
+  <h1>Le tier 3 : les questions P à trancher</h1>
+  <div class="prose">
+    <p>La vague 6 fait entrer le tier 3, dès l'acte 11 : les phases, l'Ogre qui enrage et la Gargouille qui s'éveille, le Nécromancien qui relève des Squelettes, la Faucheuse, le Chevalier, la Sorcière, l'Orc. Sa liste et ses familles sont tranchées (B185, B186), ses sept sprites livrés. Il reste le prérequis 3 de sa fiche (<code>docs/chantier_bestiaire/vague_6_tier_3.md</code>) : les réponses du propriétaire, ici sur maquettes.</p>
+    <p>Chaque question part de ce que le code fait sur <code>main</code> le 05/12. Les maquettes sont à l'acte 11, niveau 8, avec les valeurs que recommande Q7, et un héros de niveau 8 à 140 PV (valeur d'exemple).</p>
+    <p>Pour répondre, donnez le numéro et la lettre de l'option (par exemple « Q2 a, Q5 b »), ou « tout recommandé », ou proposez-en une autre.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Questions">
+  <a href="#q1">Q1 la lignée de la Faucheuse</a><a href="#q2">Q2 comment une phase se lit</a><a href="#q3">Q3 l'intention annoncée quand le seuil tombe</a><a href="#q4">Q4 le choix d'intention au tier 3</a><a href="#q5">Q5 les Squelettes du Nécromancien</a><a href="#q6">Q6 la signature de l'Orc</a><a href="#q7">Q7 les valeurs</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<section class="q" id="q1">
+  <div class="qhead">
+    <p class="qnum">Q1</p>
+    <h3>La lignée de la Faucheuse</h3>
+    <p class="ask">La Squelette faucheuse succède-t-elle au Squelette, ou est-elle un ennemi à part de la même famille ?</p>
+    <p class="context">B2 laissait en attente l'évolution d'une forme à l'autre, et la DA évolutive (§16.3) aussi. B186 range la Faucheuse dans la famille Squelette, avec la Faiblesse. Aujourd'hui, un combat tire ses ennemis parmi tous ceux dont le tier est ouvert (<code>EncounterSystem.getUnlockedTier</code>) : dès l'acte 11, le Squelette et la Faucheuse peuvent se croiser. Le Nécromancien, lui, invoque des Squelettes (B27).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Un ennemi à part, de la même famille.</b> Les deux se croisent ; la Faucheuse reprend la Faiblesse, plus forte (B131). Rien à construire. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Une forme qui succède.</b> Dès l'acte 11, le Squelette sort du tirage, remplacé par la Faucheuse. Il faut un lien « remplacé par » en donnée et une règle de tirage neuve ; le Nécromancien invoquerait encore des Squelettes que le tirage ne donne plus.</span></li>
+    <li><span class="letter">c</span><span><b>Une évolution en combat.</b> Un Squelette devient Faucheuse, sous une condition à fixer. C'est l'évolution que B2 laissait en attente : un mécanisme neuf, hors de cette vague.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>C'est la règle des familles telle qu'elle vaut déjà (B131 : une forme plus haute reprend le mécanisme, plus fort), sans rien à construire. Elle garde le Squelette du Nécromancien cohérent avec le reste du tirage, et laisse l'évolution en combat à un chantier qui la pensera pour toutes les familles.</p></div>
+  <h3>Le plateau, sous chaque option</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q1_a_ensemble.png" alt="Le Squelette à gauche, la Faucheuse au centre, l&#x27;Orc à droite." width="1920" height="780" loading="lazy"></div><figcaption><b>a</b> : le Squelette, la Faucheuse et l'Orc dans un même combat, à l'acte 11. La Faucheuse, haute de 360 pixels, fait réduire tout le plateau de 9 % (le facteur de hauteur de l'arc) : c'est vrai sous toutes les options, dès qu'elle est au centre.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q1_b_seule.png" alt="Le Chevalier déchu, la Faucheuse, l&#x27;Orc." width="1920" height="780" loading="lazy"></div><figcaption><b>b</b> : dès l'acte 11, le Squelette ne sort plus ; la Faucheuse le remplace.</figcaption></figure>
+  </div>
+</section>
+<section class="q" id="q2">
+  <div class="qhead">
+    <p class="qnum">Q2</p>
+    <h3>Comment une phase se lit</h3>
+    <p class="ask">Le seuil d'une phase se voit-il avant qu'il ne tombe, et que dit la fiche ?</p>
+    <p class="context">Les phases sont le mécanisme neuf de la vague (#15) : sous un seuil de PV, l'ennemi change de liste d'intentions. Deux ennemis les portent (B185) : l'Ogre, la rage ; la Gargouille, l'éveil, avec ses deux sprites livrés, en pierre et éveillée. Rien n'en existe aujourd'hui. Le langage des intentions annonce tout ce que fera un ennemi (B1). <b>Sous toutes les options, au passage</b> : un texte flottant (« 💢 Rage ! », « 👁️ Éveil ! »), l'icône de la phase dans la ligne des statuts, et pour la Gargouille le sprite éveillé à la place du sprite en pierre. Ces icônes, ces textes et l'encoche sont des propositions ; le seuil vaut 50 % pour les deux (Q7).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Tout se voit.</b> Une encoche au seuil sur la barre de PV, sur le plateau et à la fiche ; la fiche dit le seuil et la liste de la phase suivante. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>La fiche seule.</b> Pas d'encoche ; la fiche dit « Enrage quand ses PV tombent sous la moitié », sans la liste de la rage.</span></li>
+    <li><span class="letter">c</span><span><b>La surprise.</b> Rien avant le passage ; la fiche ne dit que la phase en cours.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Voir le seuil crée un choix : retenir un coup pour ne pas faire basculer l'Ogre avant d'avoir de l'armure, ou frapper fort pour traverser la rage vite. Caché, il ne reste qu'une surprise, la seule du jeu, puisque tout le reste s'annonce. L'encoche est faite de deux traits courts et d'une pointe : elle laisse lire le texte des PV.</p></div>
+  <h3>La fiche de l'Ogre ouverte, à l'écran</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q2_a_ecran.png" alt="L&#x27;Ogre agrandi, sa fiche ouverte : sous la phrase, « Sous 50 % de ses PV, la rage : Massue 51, puis Frappe énorme 78 »." width="1920" height="1080" loading="lazy"></div><figcaption><b>a, l'écran entier</b> : l'Ogre à 62 % de ses PV, sa fiche ouverte, l'encoche sur la barre de la fiche. Les écrans de <a href="q2_b_ecran.png">b</a> et de <a href="q2_c_ecran.png">c</a> ne diffèrent que dans la fiche, montrée en grand ci-dessous.</figcaption></figure>
+  </div>
+
+  <h3>Le passage, sur le plateau</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q2_ogre_a.png" alt="Deux vignettes de l&#x27;Ogre, avant et après le coup." width="1242" height="1055" loading="lazy"></div><figcaption><b>a</b> : l'Ogre à 56 %, l'encoche sur sa barre ; votre coup le fait passer à 44 % : « 💢 Rage ! », et l'icône de la rage sous sa barre.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_ogre_a_zoom.png" alt="Les deux vignettes de l&#x27;Ogre agrandies." width="1402" height="672" loading="lazy"></div><figcaption><b>a</b>, zoom ×2.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_ogre_bc.png" alt="Les deux vignettes de l&#x27;Ogre, sans encoche." width="1242" height="1055" loading="lazy"></div><figcaption><b>b et c</b> : le même passage, sans encoche.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_ogre_bc_zoom.png" alt="Les deux vignettes de l&#x27;Ogre agrandies, sans encoche." width="1402" height="672" loading="lazy"></div><figcaption><b>b et c</b>, zoom ×2.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_gargouille_a.png" alt="La Gargouille en pierre, puis éveillée." width="1242" height="1028" loading="lazy"></div><figcaption><b>a, la Gargouille</b> : en pierre, elle s'arme ; votre coup la fait passer sous le seuil : son sprite éveillé remplace le sprite en pierre, « 👁️ Éveil ! », et son intention suivante vient de sa liste éveillée.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_gargouille_a_zoom.png" alt="La Gargouille agrandie, en pierre puis éveillée." width="1402" height="646" loading="lazy"></div><figcaption><b>a, la Gargouille</b>, zoom ×2.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_gargouille_bc.png" alt="La Gargouille en pierre, puis éveillée, sans encoche." width="1242" height="1028" loading="lazy"></div><figcaption><b>b et c, la Gargouille</b> : le même passage, sans encoche.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_gargouille_bc_zoom.png" alt="La Gargouille agrandie, sans encoche." width="1402" height="646" loading="lazy"></div><figcaption><b>b et c, la Gargouille</b>, zoom ×2.</figcaption></figure>
+  </div>
+
+  <h3>Les fiches, avant et après le passage (×2)</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q2_fiches_ogre_a.png" alt="Deux fiches de l&#x27;Ogre, option a." width="1360" height="556" loading="lazy"></div><figcaption><b>a, l'Ogre</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_fiches_ogre_b.png" alt="Deux fiches de l&#x27;Ogre, option b." width="1360" height="524" loading="lazy"></div><figcaption><b>b, l'Ogre</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_fiches_ogre_c.png" alt="Deux fiches de l&#x27;Ogre, option c." width="1360" height="524" loading="lazy"></div><figcaption><b>c, l'Ogre</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_fiches_gargouille_a.png" alt="Deux fiches de la Gargouille, option a." width="1360" height="556" loading="lazy"></div><figcaption><b>a, la Gargouille</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_fiches_gargouille_b.png" alt="Deux fiches de la Gargouille, option b." width="1360" height="556" loading="lazy"></div><figcaption><b>b, la Gargouille</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_fiches_gargouille_c.png" alt="Deux fiches de la Gargouille, option c." width="1360" height="556" loading="lazy"></div><figcaption><b>c, la Gargouille</b></figcaption></figure>
+  </div>
+</section>
+<section class="q" id="q3">
+  <div class="qhead">
+    <p class="qnum">Q3</p>
+    <h3>L'intention déjà annoncée, quand le seuil tombe</h3>
+    <p class="ask">Votre coup fait passer l'Ogre sous le seuil : l'intention qu'il a annoncée change-t-elle ?</p>
+    <p class="context">L'intention suivante se tire à la fin de la phase ennemie (<code>TurnPhaseManager</code>) ; un coup du héros peut faire franchir le seuil entre l'annonce et l'action. C'est la tâche à risque de la fiche. B166 a posé qu'une intention annoncée ne change plus. Sous les deux options, l'intention qui se joue est celle que le panneau montre.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>L'annonce reste.</b> La phase change aussitôt (le texte, l'icône), mais l'intention annoncée se joue ; la liste de la rage commence à l'annonce suivante. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>L'annonce change.</b> Au passage, l'intention annoncée est remplacée par la première de la rage, et le panneau se met à jour.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>C'est B166 sans exception : le joueur a préparé sa défense sur ce qui était annoncé. Avec l'encoche (Q2 a), il sait que la rage viendra au tour suivant. Le tirage reste à un seul endroit, la fin de la phase ennemie, ce qui réduit la tâche à risque à un test.</p></div>
+  <h3>Le tour, sous chaque option</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q3_a.png" alt="Trois vignettes : l&#x27;annonce, la rage, le coup." width="1856" height="1058" loading="lazy"></div><figcaption><b>a</b> : l'Ogre annonce Massue 39 ; votre coup le fait enrager, l'annonce reste ; à son tour, il frappe 39, puis annonce Massue 51, la première de la rage.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3_a_zoom.png" alt="Les trois vignettes de a agrandies." width="708" height="672" loading="lazy"></div><figcaption><b>a</b>, zoom ×2.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3_b.png" alt="Trois vignettes : l&#x27;annonce, la rage et l&#x27;annonce changée, le coup." width="1856" height="1058" loading="lazy"></div><figcaption><b>b</b> : au passage, l'annonce devient Massue 51 ; à son tour, il frappe 51, puis annonce Frappe énorme 78.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q3_b_zoom.png" alt="Les trois vignettes de b agrandies." width="708" height="672" loading="lazy"></div><figcaption><b>b</b>, zoom ×2.</figcaption></figure>
+  </div>
+</section>
+<section class="q" id="q4">
+  <div class="qhead">
+    <p class="qnum">Q4</p>
+    <h3>Le choix d'intention au tier 3</h3>
+    <p class="ask">Un ennemi de la vague reprend-il le choix d'intention (B70), et lequel ?</p>
+    <p class="context">Le choix d'intention existe depuis la vague 5 (B166) : la condition, portée par le Rat alpha, et le tirage, porté par le Loup. Pour que le Nécromancien cesse d'invoquer quand son Squelette est debout, il lui faut la condition <code>can_summon</code>, celle de l'alpha. Un tirage pourrait aussi servir la rage de l'Ogre.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Le Nécromancien seul, par condition</b> : « Invoque s'il n'a pas de Squelette ; sinon, Trait d'ombre ». <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Le Nécromancien, et l'Ogre en rage par tirage</b> : « Massue (2 chances sur 3) ou Frappe énorme (1 sur 3) ».</span></li>
+    <li><span class="letter">c</span><span><b>Aucun</b> : le Nécromancien suit un cycle fixe, invocation puis attaques ; une invocation de trop, Squelette debout, ne fait rien.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>La condition existe déjà, et sans elle le Nécromancien perdrait des tours. La rage gagne à rester un cycle fixe : avec l'encoche, le joueur sait ce qui vient, ce qu'un tirage brouillerait au moment le plus dangereux du combat.</p></div>
+  <h3>Les fiches (×2)</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q4_a_necromancien.png" alt="Deux fiches du Nécromancien." width="1360" height="588" loading="lazy"></div><figcaption><b>a</b> : le Nécromancien, sans Squelette puis avec ; la règle sous la phrase, comme celle de l'alpha (B180).</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q4_b_ogre.png" alt="Deux fiches de l&#x27;Ogre en rage." width="1360" height="556" loading="lazy"></div><figcaption><b>b</b> : la rage de l'Ogre en cycle (a), puis tirée (b).</figcaption></figure>
+  </div>
+</section>
+<section class="q" id="q5">
+  <div class="qhead">
+    <p class="qnum">Q5</p>
+    <h3>Les Squelettes du Nécromancien</h3>
+    <p class="ask">Combien de Squelettes le Nécromancien relève-t-il ?</p>
+    <p class="context">Les règles de l'invocation valent pour lui sans rien de neuf : l'invocation prend son tour ; un Squelette abattu se réinvoque (B23) ; un invoqué ne rapporte rien et n'a pas d'effet de mort (B178) ; l'invocateur prend à la composition la place de ses invoqués dès son entrée (B174) ; son prix compte ses invoqués (B175). Mais un Squelette prend une place entière, là où un rat en prend une demie, et le plateau en a cinq (B21). Les prix ci-dessous sont ceux de Q7.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Un à la fois.</b> Son empreinte, 2 places ; son prix, 132 à l'acte 1 (130 XP, 31 or) ; à l'acte 11, niveau 8, 291 sur un budget de 460. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Deux, comme l'alpha ses rats.</b> Son empreinte, 3 places sur 5 ; son prix, 191 (190 XP, 43 or) ; à l'acte 11, niveau 8, 430 sur 460.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Avec deux Squelettes, il prend 93 % du budget d'un combat de l'acte 11 et trois places sur cinq : il viendrait presque toujours seul avec ses morts. Avec un, il laisse place à un ou deux autres ennemis, et son tour se lit d'un coup d'œil : il relève, ou il frappe.</p></div>
+  <h3>Le plateau, puis les fiches (×2)</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q5_a_un.png" alt="Cinq ennemis sur l&#x27;arc, dont le Nécromancien et un Squelette à sa droite." width="1920" height="780" loading="lazy"></div><figcaption><b>a</b> : le Chevalier, le Nécromancien et son Squelette, l'Ogre, la Sorcière.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q5_b_deux.png" alt="Cinq ennemis sur l&#x27;arc : un Squelette, le Nécromancien, un Squelette, le Chevalier, l&#x27;Ogre." width="1920" height="780" loading="lazy"></div><figcaption><b>b</b> : le Nécromancien entre ses deux Squelettes (B182), le Chevalier, l'Ogre : le plateau est plein.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q5_fiches.png" alt="Deux fiches du Nécromancien." width="1360" height="588" loading="lazy"></div><figcaption>La règle du Nécromancien sous chaque option.</figcaption></figure>
+  </div>
+</section>
+<section class="q" id="q6">
+  <div class="qhead">
+    <p class="qnum">Q6</p>
+    <h3>La signature de l'Orc</h3>
+    <p class="ask">Que devient la Puissance de l'Orc au tier 3 ?</p>
+    <p class="context">L'Orc est déjà au tier 3 dans le jeu, avec son cycle d'avant le chantier : Attaque 8, puis Puissance +2 pour tout le combat, cumulable, puis Attaque 12 ; 50 PV, 15 % de critique, 100 XP et 25 or, gardés par B130. Sa famille est signée par la Puissance (B2). Soutenir les autres ennemis revient au Chaman orc du tier 4 (B68) : viser un allié n'est pas pour cette vague.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Garder son cycle.</b> La Puissance reste une intention, annoncée un tour sur trois, qui s'ajoute pour tout le combat. Rien à construire. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>La fureur en trait.</b> +1 Puissance au début de chacun de ses tours, un trait comme la meute ; son cycle devient Attaque 8, puis Attaque 12.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le cycle est déjà dans le jeu, s'annonce, et fait grandir la menace si on laisse l'Orc vivre : c'est la Puissance comme signature. La fureur en trait demanderait un trait neuf pour un gain de lecture faible.</p></div>
+  <h3>Ses trois premiers tours, à la fiche (×2)</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q6_a.png" alt="Trois fiches de l&#x27;Orc, option a." width="2020" height="482" loading="lazy"></div><figcaption><b>a</b> : l'attaque, la Puissance +2 annoncée, puis l'attaque qui en profite.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q6_b.png" alt="Trois fiches de l&#x27;Orc, option b." width="2020" height="630" loading="lazy"></div><figcaption><b>b</b> : la Fureur monte d'un à chaque tour, dans la section des traits.</figcaption></figure>
+  </div>
+</section>
+<section class="q" id="q7">
+  <div class="qhead">
+    <p class="qnum">Q7</p>
+    <h3>Les valeurs</h3>
+    <p class="ask">Ces valeurs, au prix de l'acte 1, niveau 1 ?</p>
+    <p class="context">Comme au tier 2 (B179), chaque ennemi a ses PV, ses dégâts, son critique et ses intentions ; son XP et son or se tirent de son prix (B130) : l'XP est le prix arrondi aux 5 du dessous, l'or vaut 5 + XP / 5. Le prix, <code>calculateCombatRating</code> : 15 × tier + PV / 4 + 2 × dégâts × (1 + critique), et +6 pour un ennemi qui porte un effet (B58). Deux propositions de la page : <b>une phase compte comme un effet</b> (+6), et l'Armure ne paie rien, comme celle du Golem (B179). Le critique : 15 % pour les frappeurs, comme l'Orc ; 10 % pour les autres. Les maquettes de cette page sont tirées de ces valeurs, à l'acte 11, niveau 8. La refonte de la difficulté (B64, vague 7) les reverra toutes.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Les valeurs du tableau.</b> <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>D'autres</b>, ligne par ligne.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Elles placent le tier 3 un cran au-dessus du tier 2 (prix de 71 à 89 contre 45 à 60), au niveau de l'Orc qui y est déjà, et chaque ennemi se distingue par son effet plutôt que par sa masse. La Faucheuse pose la même Faiblesse que le Squelette, mais pour deux tours.</p></div>
+  <h3>Le tableau</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Ennemi</th><th>PV</th><th>Dégâts</th><th>Critique</th><th>Intentions</th><th>Prix</th><th>XP</th><th>Or</th><th>Note</th></tr></thead>
+    <tbody>
+<tr><td><b>Orc Furieux</b></td><td class="num">50</td><td class="num">8</td><td class="num">15 %</td><td>Attaque 8, puis Puissance +2 (cumulable), puis Attaque 12</td><td class="num">81.9</td><td class="num">100</td><td class="num">25</td><td>gardés (B130)</td></tr>
+<tr><td><b>Squelette faucheuse</b></td><td class="num">34</td><td class="num">10</td><td class="num">15 %</td><td>Fauche 10 + Faiblesse 1 (2 tours), puis Fauche 14</td><td class="num">82.5</td><td class="num">80</td><td class="num">21</td><td></td></tr>
+<tr><td><b>Nécromancien novice</b></td><td class="num">26</td><td class="num">7</td><td class="num">10 %</td><td>Invoque un Squelette s'il n'en a pas ; sinon, Trait d'ombre 7</td><td class="num">132.0</td><td class="num">130</td><td class="num">31</td><td>73 + son Squelette, 59 (B175)</td></tr>
+<tr><td><b>Chevalier déchu</b></td><td class="num">40</td><td class="num">9</td><td class="num">15 %</td><td>Taille 9, puis Armure +12, puis Frappe perçante 11, qui ignore l'armure</td><td class="num">81.7</td><td class="num">80</td><td class="num">21</td><td>l'Armure ne paie rien</td></tr>
+<tr><td><b>Sorcière des marais</b></td><td class="num">28</td><td class="num">6</td><td class="num">10 %</td><td>Maléfice 6 + Poison 3 (3 tours), puis Maléfice 6 + Gel 2</td><td class="num">71.2</td><td class="num">70</td><td class="num">19</td><td></td></tr>
+<tr><td><b>Ogre bourrin</b></td><td class="num">60</td><td class="num">10</td><td class="num">15 %</td><td>Massue 10, Massue 10, Frappe énorme 16 ; sous 50 % de ses PV, la rage : Massue 13, puis Frappe énorme 20</td><td class="num">89.0</td><td class="num">85</td><td class="num">22</td><td>la phase paie +6</td></tr>
+<tr><td><b>Gargouille animée</b></td><td class="num">44</td><td class="num">9</td><td class="num">10 %</td><td>En pierre : Armure +12, puis Coup de pierre 9 ; sous 50 % de ses PV, l'éveil : Griffes 6×2, puis Griffes 6×2</td><td class="num">81.8</td><td class="num">80</td><td class="num">21</td><td>la phase paie +6</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="q" id="synthese">
+  <div class="qhead"><p class="qnum">Synthèse</p><h3>Les recommandations</h3></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Question</th><th>Sujet</th><th>Recommandation</th></tr></thead>
+    <tbody>
+<tr><td><a href="#q1">Q1</a></td><td>La lignée de la Faucheuse</td><td>a, un ennemi à part de la même famille</td></tr>
+<tr><td><a href="#q2">Q2</a></td><td>Comment une phase se lit</td><td>a, tout se voit : l'encoche, la fiche, le passage</td></tr>
+<tr><td><a href="#q3">Q3</a></td><td>L'intention annoncée quand le seuil tombe</td><td>a, l'annonce reste</td></tr>
+<tr><td><a href="#q4">Q4</a></td><td>Le choix d'intention au tier 3</td><td>a, le Nécromancien seul, par condition</td></tr>
+<tr><td><a href="#q5">Q5</a></td><td>Les Squelettes du Nécromancien</td><td>a, un à la fois</td></tr>
+<tr><td><a href="#q6">Q6</a></td><td>La signature de l'Orc</td><td>a, garder son cycle</td></tr>
+<tr><td><a href="#q7">Q7</a></td><td>Les valeurs</td><td>a, celles du tableau</td></tr>
+    </tbody></table></div>
+</section>
+
+<footer>
+  <p>Les maquettes sont dessinées par <code>maquettes_tier3.py</code>, à côté de cette page, qui reprend le dessin des pages des vagues 4 et 5 : l'arc, la pile d'un ennemi, les pastilles, la ligne des statuts, la fiche et sa règle, les textes flottants. Il y ajoute l'arc de B184 et son facteur de hauteur, lus dans <code>arc_layout.dart</code>. Ce qui n'existe pas encore dans le jeu est une proposition : l'encoche du seuil, les icônes 💢 et 👁️, les textes du passage, les lignes de fiche des phases. Les valeurs sont tirées de la formule du jeu (<code>effectiveEffect</code>, <code>getDamageMultiplier</code>, <code>getHpMultiplier</code>, <code>calculateCombatRating</code>, <code>calculateBudget</code>). Les sources : le décor de combat de la forêt, les seize ennemis des tiers 1 et 2 du jeu, les sept sprites du tier 3 exportés de leurs <code>.aseprite</code>, le Paladin de dos. Ce sont des maquettes, pas des captures du jeu.</p>
+  <p>Les questions viennent du prérequis 3 de la fiche de la vague 6, plus une (Q3) qui vient de sa tâche à risque. Les décisions citées sont celles du cadrage du bestiaire, §1 (B1, B2, B21, B23, B27, B58, B64, B68, B70, B130, B131, B166, B174, B175, B178, B179, B180, B182, B185, B186).</p>
+</footer>
+</div>
+</body>
+</html>
