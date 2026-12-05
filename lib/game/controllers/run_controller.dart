@@ -627,7 +627,8 @@ class RunController extends Notifier<RunState> {
     // 3. Appliquer les effets de début de tour (ex: Poison, Regen) et décrémenter les statuts via le StatusEffectProcessor
     if (kDebugMode) {
       final raw = StatusEffectProcessor.playerStatusDamage(state.heroStats, ref.read(chargeCatalogProvider));
-      if (raw > 0) ref.read(runJournalProvider.notifier).heroHit(raw: raw, absorbed: min(raw, state.heroStats.armure), hpLost: 0);
+      final absorbed = min(raw, state.heroStats.armure);
+      if (raw > 0) ref.read(runJournalProvider.notifier).heroHit(raw: raw, absorbed: absorbed, hpLost: min(raw - absorbed, state.heroStats.currentPv));
     }
     final updatedStats = StatusEffectProcessor.processPlayerStatuses(
       state.heroStats,
