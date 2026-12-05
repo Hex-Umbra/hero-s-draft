@@ -26,11 +26,14 @@ import 'package:roguelike_card_game/models/might_target.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/game/systems/pack_rules.dart';
+import 'package:roguelike_card_game/game/controllers/debug_run_controller.dart';
+import 'package:roguelike_card_game/game/services/debug_actions.dart';
 
 import 'enemy_phase_helper.dart';
 import 'scripted_random.dart';
 import 'shipped_data.dart';
 import 'intent_fixtures.dart';
+import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
 
 void main() {
@@ -1688,6 +1691,294 @@ void main() {
       combat.endEnemyTurn();
 
       expect(byId('A').currentIntent, same(summoning()));
+    });
+  });
+
+  // Bestiaire, vague 6, A3 à A9 : le passage se règle en un seul point,
+  // l'écriture de l'état ; l'intention annoncée se joue toujours (B189), un
+  // coup mortel ne fait pas passer (B195).
+  group('Le passage de phase (bestiaire, vague 6)', () {
+    const berserker = HeroData(
+      id: 'berserker',
+      classCard: 'berserker.png',
+      maxHp: 80,
+      maxMana: 3,
+    );
+    final rage = ogreTest.phases.single.intents;
+
+    late ProviderContainer container;
+    late CombatController combat;
+    late RunController run;
+
+    /// Un combat neuf, son dé remplacé par [dice] ; [debug] en fait une run
+    /// de debug, que le menu de debug exige.
+    void start({Random? dice, bool debug = false}) {
+      container = ProviderContainer(overrides: [
+        shippedChargeOverride(),
+        intentRandomProvider.overrideWithValue(dice ?? Random(0)),
+      ]);
+      addTearDown(container.dispose);
+      if (debug) container.read(debugRunProvider.notifier).requestDebugRun();
+      run = container.read(runProvider.notifier);
+      run.startNewRun(berserker);
+      combat = container.read(combatProvider.notifier);
+    }
+
+    void pose(List<EnemyInstance> enemies) {
+      combat.state = CombatState(
+        enemies: enemies,
+        selectedEnemyId: enemies.first.id,
+        turnPhase: TurnPhase.player,
+      );
+    }
+
+    EnemyInstance byId(String id) =>
+        combat.currentState.enemies.singleWhere((e) => e.id == id);
+
+    int heroPv() => run.currentState.heroStats.currentPv;
+
+    /// L'Ogre de test entré sur le plateau : son intention tirée, Massue 10,
+    /// au pas 1 de son cycle.
+    EnemyInstance ogre() => combat.rollIntent(instance(ogreTest, id: 'O'));
+
+    /// Une attaque de [hits] coups de [value] sur l'ennemi sélectionné.
+    CardInstance strike(int value, {int hits = 1}) => CardInstance(
+          data: CardData(
+            id: 'coup_test',
+            nameEn: 'Hit',
+            nameFr: 'Coup',
+            descriptionEn: '',
+            descriptionFr: '',
+            cost: 0,
+            type: CardType.attack,
+            rarity: CardRarity.common,
+            target: CardTarget.singleEnemy,
+            effects: [CardEffect(type: 'damage', value: value, hits: hits)],
+          ),
+        );
+
+    /// Joue [card] par le vrai chemin d'une carte, depuis la main.
+    void play(CardInstance card) {
+      final deck = container.read(deckProvider.notifier);
+      deck.initializeStarterDeck([card]);
+      deck.startCombat(
+          handSize: 0, maxHandSize: GameConstants.startingMaxHandSize);
+      deck.state = deck.state.copyWith(hand: [card]);
+      combat.applyPlayerCardPlay(card);
+    }
+
+    test('B189 : un coup de carte qui franchit le seuil laisse l intention '
+        'annoncee, et la phase ennemie resout celle-la', () {
+      start();
+      pose([ogre()]);
+      final announced = byId('O').currentIntent;
+      expect(announced, same(ogreTest.intents[0]));
+      expect(byId('O').intentStep, 1);
+
+      play(strike(31));
+
+      final hit = byId('O');
+      expect(hit.stats.currentPv, 29);
+      expect(hit.phaseIndex, 1);
+      expect(hit.intentStep, 0);
+      expect(hit.currentIntent, same(announced));
+
+      final before = heroPv();
+      runEnemyPhase(combat);
+
+      // Massue 10 de la racine, non Massue 13 de la rage.
+      expect(before - heroPv(), 10);
+      expect(byId('O').currentIntent, same(announced));
+    });
+
+    test('B189 : l annonce suivante est la premiere de la liste neuve, puis '
+        'son cycle', () {
+      start();
+      pose([ogre()]);
+      play(strike(31));
+
+      final announced = <EnemyIntent?>[];
+      for (var turn = 0; turn < 3; turn++) {
+        runEnemyPhase(combat);
+        combat.endEnemyTurn();
+        announced.add(byId('O').currentIntent);
+      }
+
+      expect(announced[0], same(rage[0]));
+      expect(announced[1], same(rage[1]));
+      expect(announced[2], same(rage[0]));
+      expect(byId('O').intentStep, 1);
+    });
+
+    test('le Feu en debut de phase ennemie fait passer, l annoncee se joue, '
+        'la liste neuve tire', () {
+      start();
+      final entered = ogre();
+      pose([
+        entered.copyWith(
+          stats: ChargeRules.pose(
+            entered.stats.copyWith(currentPv: 40),
+            shippedChargeCatalog()['burn']!,
+            3,
+            ChargeRules.bearerOf(entered),
+          ),
+        ),
+      ]);
+      final announced = byId('O').currentIntent;
+
+      combat.startEnemyTurn();
+
+      expect(byId('O').stats.currentPv, 40 - 12);
+      expect(byId('O').phaseIndex, 1);
+      expect(byId('O').currentIntent, same(announced));
+
+      final before = heroPv();
+      while (combat.resolveNextFireWave()) {}
+      combat.resolveEnemyStatuses();
+      for (final action in combat.enemyActions()) {
+        combat.resolveEnemyIntent(action.enemyId);
+      }
+      expect(before - heroPv(), 10);
+
+      combat.endEnemyTurn();
+
+      expect(byId('O').currentIntent, same(rage[0]));
+    });
+
+    test('des PV rendus au-dessus du seuil ne ramenent pas la phase', () {
+      start();
+      pose([ogre()]);
+      play(strike(31));
+      expect(byId('O').phaseIndex, 1);
+
+      combat.updateEnemyStats('O', byId('O').stats.copyWith(currentPv: 60));
+
+      expect(byId('O').phaseIndex, 1);
+      runEnemyPhase(combat);
+      combat.endEnemyTurn();
+      expect(byId('O').currentIntent, same(rage[0]));
+    });
+
+    test('deux seuils d un coup menent a la plus profonde', () {
+      start();
+      pose([combat.rollIntent(instance(ogreDeuxSeuils, id: 'O'))]);
+
+      play(strike(46));
+
+      expect(byId('O').stats.currentPv, 14);
+      expect(byId('O').phaseIndex, 2);
+      runEnemyPhase(combat);
+      combat.endEnemyTurn();
+      expect(
+        byId('O').currentIntent,
+        same(ogreDeuxSeuils.phases.last.intents.single),
+      );
+    });
+
+    test('un coup mortel ne fait pas passer', () {
+      start();
+      pose([ogre()]);
+
+      play(strike(70));
+
+      expect(combat.currentState.enemies, isEmpty);
+      expect(combat.currentState.defeatedEnemies.single.phaseIndex, 0);
+
+      // Deux coups : le premier fait passer, le second tue ; l'état garde le
+      // passage, l'écran ne le montrera pas (A7, A14).
+      start();
+      pose([ogre()]);
+
+      play(strike(31, hits: 2));
+
+      expect(combat.currentState.enemies, isEmpty);
+      expect(combat.currentState.defeatedEnemies.single.phaseIndex, 1);
+    });
+
+    test('une liste de phase ponderee tire sur le de, une liste sous '
+        'condition lit le plateau', () {
+      start(dice: ScriptedRandom([0, 2]));
+      final bite = EnemyIntent(attackIntent(7).effects, weight: 2);
+      final fang = EnemyIntent(attackIntent(9).effects, weight: 1);
+      final drawing = EnemyData(
+        id: 'tirant_test',
+        maxHp: 60,
+        baseDamage: 5,
+        spritePath: 'tirant_test.png',
+        intents: [attackIntent(5)],
+        phases: [phaseTest(below: 50, intents: [bite, fang])],
+      );
+      expect(drawing.intentModeAt(0), IntentMode.cycle);
+      expect(drawing.intentModeAt(1), IntentMode.weighted);
+
+      var drawer = instance(drawing, id: 'T').copyWith(phaseIndex: 1);
+      drawer = combat.rollIntent(drawer);
+      expect(drawer.currentIntent, same(bite));
+      drawer = combat.rollIntent(drawer);
+      expect(drawer.currentIntent, same(fang));
+      expect(drawer.intentStep, 0);
+
+      final raising =
+          EnemyIntent(summonIntent(max: 1).effects, when: IntentCondition.canSummon);
+      final bolt = attackIntent(7);
+      final caller = EnemyData(
+        id: 'appelant_test',
+        maxHp: 60,
+        baseDamage: 5,
+        spritePath: 'appelant_test.png',
+        intents: [attackIntent(5)],
+        phases: [phaseTest(below: 50, intents: [raising, bolt])],
+      ).withSummon(SummonLink(ratTest, 1));
+      expect(caller.intentModeAt(1), IntentMode.conditional);
+
+      final summoner = instance(caller, id: 'N').copyWith(phaseIndex: 1);
+      final raised = instance(ratTest, id: 'r', summonerId: 'N');
+      expect(
+        combat.rollIntent(summoner, board: [summoner]).currentIntent,
+        same(raising),
+      );
+      expect(
+        combat.rollIntent(summoner, board: [summoner, raised]).currentIntent,
+        same(bolt),
+      );
+      expect(
+        combat
+            .rollIntent(summoner.copyWith(phaseIndex: 0), board: [summoner])
+            .currentIntent,
+        same(caller.intents.single),
+      );
+    });
+
+    test('updateEnemy, updateEnemyStats et updateState reglent les phases', () {
+      start(debug: true);
+      EnemyInstance hurt(EnemyInstance enemy) =>
+          enemy.copyWith(stats: enemy.stats.copyWith(currentPv: 29));
+
+      final writers = <String, void Function(EnemyInstance)>{
+        'updateEnemy': (o) => combat.updateEnemy(hurt(o)),
+        'updateEnemyStats': (o) => combat.updateEnemyStats(o.id, hurt(o).stats),
+        'updateState': (o) => combat.updateState(
+              combat.currentState.copyWith(enemies: [hurt(o)]),
+            ),
+        'state': (o) => combat.state = CombatState(enemies: [hurt(o)]),
+        'setEnemyHp (debug)': (o) =>
+            DebugActions.setEnemyHp(container.read, o.id, 29),
+      };
+
+      for (final MapEntry(key: writer, value: write) in writers.entries) {
+        final entered = ogre();
+        pose([entered]);
+        expect(byId('O').phaseIndex, 0, reason: writer);
+
+        write(entered);
+
+        final passed = byId('O');
+        expect(passed.stats.currentPv, 29, reason: writer);
+        expect(passed.phaseIndex, 1, reason: writer);
+        expect(passed.intentStep, 0, reason: writer);
+        expect(passed.currentIntent, same(entered.currentIntent),
+            reason: writer);
+      }
     });
   });
 }

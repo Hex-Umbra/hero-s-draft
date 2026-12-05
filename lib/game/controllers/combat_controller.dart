@@ -1,6 +1,7 @@
 import 'dart:math' show Random;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meta/meta.dart' show protected, visibleForTesting;
 import '../../../models/entity_stats.dart';
 import '../../../models/card_instance.dart';
 import '../../../models/combat_state.dart';
@@ -15,6 +16,7 @@ import '../../../models/signature_instance.dart';
 import '../services/combat_debug_logger.dart';
 import '../systems/encounter_system.dart';
 import '../systems/pack_rules.dart';
+import '../systems/phase_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
@@ -33,6 +35,19 @@ class CombatController extends Notifier<CombatState> {
   }
 
   CombatState get currentState => state;
+
+  /// Le seul point où le passage de phase se décide (bestiaire, vague 6,
+  /// A5) : toute écriture de l'état, d'ici, des managers, des effets ou du
+  /// debug, passe par le réglage des phases du plateau.
+  @override
+  @protected
+  @visibleForTesting
+  set state(CombatState value) {
+    final enemies = PhaseRules.settle(value.enemies);
+    super.state = identical(enemies, value.enemies)
+        ? value
+        : value.copyWith(enemies: enemies);
+  }
 
   /// Permet aux managers de mettre à jour l'état du combat
   void updateState(CombatState newState) {
@@ -554,8 +569,9 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// L'intention suivante d'un ennemi, selon son mode (spec P-05 vague 5,
-  /// §4.3) : en cycle, celle de son pas, puis le pas suivant modulo la
+  /// L'intention suivante d'un ennemi, tirée dans la liste de sa phase et
+  /// selon le mode de cette liste (bestiaire, vague 6, A9 ; spec P-05 vague
+  /// 5, §4.3) : en cycle, celle de son pas, puis le pas suivant modulo la
   /// longueur ; pondéré, un tirage du dé, le pas inchangé ; sous condition, la
   /// première dont la condition tient sur [board] (le plateau courant par
   /// défaut), sinon la dernière. Sans intention, il n'en a pas, et ne fait
@@ -564,9 +580,9 @@ class CombatController extends Notifier<CombatState> {
     EnemyInstance enemy, {
     Iterable<EnemyInstance>? board,
   }) {
-    final intents = enemy.data.intents;
+    final intents = enemy.currentIntents;
     if (intents.isEmpty) return enemy.copyWith(clearIntent: true);
-    switch (enemy.data.intentMode) {
+    switch (enemy.currentIntentMode) {
       case IntentMode.cycle:
         return enemy.copyWith(
           currentIntent: intents[enemy.intentStep],
