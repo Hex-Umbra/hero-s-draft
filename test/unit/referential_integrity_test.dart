@@ -735,6 +735,38 @@ void main() {
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
+  // Meme regle stricte et meme controle du canevas, pour les huit sprites du
+  // tier 3 (bestiaire, vague 6, B4 et B11) : la Gargouille en porte deux, la
+  // pierre et l'eveillee, chacun avec son ombre.
+  test('les huit sprites du tier 3 : la regle stricte et leur canevas',
+      () async {
+    const canvas = <String, (int, int)>{
+      'squelette_faucheuse/sprite': (224, 376),
+      'necromancien_novice/sprite': (194, 316),
+      'chevalier_dechu/sprite': (149, 346),
+      'sorciere_marais/sprite': (227, 346),
+      'ogre_bourrin/sprite': (265, 346),
+      'gargouille_animee/sprite': (209, 316),
+      'gargouille_animee/sprite_eveil': (222, 316),
+      'orc/sprite': (318, 346),
+    };
+    final offenders = <String>[];
+    for (final MapEntry(key: name, value: (width, height)) in canvas.entries) {
+      final id = name.split('/').first;
+      final sprite = 'assets/data/enemies/$name.png';
+      final shadow = 'assets/data/enemies/${name}_shadow.png';
+      offenders.addAll(await _spriteFaults(id, sprite, shadow));
+      for (final file in [sprite, shadow]) {
+        final (w, h, _) = await _decode(file);
+        if ((w, h) != (width, height)) {
+          offenders.add('$id → $file : ${w}x$h au lieu de ${width}x$height');
+        }
+      }
+    }
+
+    expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
   // Une image de 4 x 20, alpha 255 aux points donnes, 0 ailleurs. Le sol
   // commence a la rangee 8 (h - 12) ; la derniere rangee permise a la creature
   // est la 7 (h - 13).
