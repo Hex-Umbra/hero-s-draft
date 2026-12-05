@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-04 | commit: 2294cc5c -->
+<!-- last-sync: 2026-12-05 | commit: f765d3b6 -->
 
 # 🧠 Contexte Actuel
 
@@ -27,12 +27,14 @@ gardés tels quels** : *Ferveur* garde ses deux tours (B167 telle quelle), le Sq
 vague 6 attend ses sprites ; le journal le dit (`2294cc5c`).
 
 **La vague 6, le tier 3 (`0.6.6`), est à faire** et attend ses prérequis
-([fiche](../../docs/chantier_bestiaire/vague_6_tier_3.md)) : **la liste de ses sept ennemis**, proposée
-le 22/11, à confirmer ou réduire par le propriétaire ; **ses sprites, tous livrés** (B51, B65) — aucun
-ne l'est : la Squelette faucheuse et l'Orc Furieux sont produits mais pas livrés, le Nécromancien
-novice, le Chevalier déchu, la Sorcière des marais, l'Ogre bourrin et la Gargouille animée sont à
-produire ([catalogue des ennemis](../../docs/chantier_bestiaire/catalogue_ennemis.md), §4 : « 0 / 7 — 2
-produits ») ; **les réponses du propriétaire** (classe P, sur maquettes quand elles se voient) — la
+([fiche](../../docs/chantier_bestiaire/vague_6_tier_3.md)). **Sa liste est tranchée le 04/12** : les sept
+ennemis, la Gargouille devenue un second porteur des phases, l'éveil (B185), et les familles des cinq
+neufs — Ogre la rage, Chevalier ignorer l'armure, Nécromancien relever les morts, Sorcière les
+maléfices alternés, la Gargouille forme de tier 3 du Golem (B186). **Ses sept sprites sont livrés**
+(B51, B65), les 04 et 05/12, par la PR #71 (`f765d3b6`) : l'Orc recalé à `H8`, la Faucheuse refaite à
+`H9`, l'Ogre, la Gargouille en deux sprites (en pierre, éveillée), le Chevalier déchu, le Nécromancien
+et la Sorcière ([catalogue des ennemis](../../docs/chantier_bestiaire/catalogue_ennemis.md), §1 :
+« 7 / 7 »). Restent **les réponses du propriétaire** (classe P, sur maquettes quand elles se voient) — la
 lignée de la Faucheuse, comment une phase se lit, le choix d'intention pour un ennemi de la vague, les
 Squelettes du Nécromancien et leur prix, la signature de l'Orc, les valeurs. Son mécanisme : **les
 phases** (#15), une liste d'intentions par seuil de PV ; sa tâche à risque, l'intention annoncée qui
@@ -52,9 +54,15 @@ O3 de la spec de la vague 5) ; les catalogues du chantier sont tenus par l'orche
 d'[ADR-120](../_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D1 —,
 avec le cycle et les gabarits du
 [fichier d'orchestration](../../docs/possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md)
-§3 à §6, figé ; ni D3, ni D4, ni R31 ; autonomie `strict`. **Trois écarts du propriétaire pour la
-vague 1** (cadrage §4) : la session de cadrage l'orchestre, la branche part de la correction S9, la
-porte d'entrée ne contrôle ni fusion ni CI d'une vague précédente.
+§3 à §6, figé ; ni D3, ni D4, ni R31 ; autonomie `strict`. **À partir de la vague 6, la méthode
+allégée est à l'essai** ([README du chantier](../../docs/chantier_bestiaire/README.md) §6, fusionné le
+04/12 par la PR #69 ; le pourquoi dans la
+[proposition](../../docs/possible_upgrades/04-12-2026_workflow_allege_par_vagues.md)) : l'orchestrateur
+trie la vague sur sept signaux (léger, moyen, lourd), un seul fichier de lot, dans le dossier `spec/` du chantier (créé
+avec la vague 6), remplace la spec et le plan, la relecture se fait en un tour (le
+propriétaire, puis un vérificateur pour un lot lourd), la revue par tâche ne reste qu'à la tâche à
+risque ; un filet ramène à la spec et au plan. Le mod `suivi-vagues` en suit les étapes (README §0).
+**L'ADR attend le verdict du propriétaire sur l'essai** (README §6.8).
 
 **Le chantier « Économie unifiée et catalogue » est clos depuis le 2026-11-19** — P-43, P-42, P-44
 lot 1 et P-53, en neuf vagues ; sa clôture est fusionnée dans `main` (`f1ecddce`).
@@ -197,15 +205,14 @@ Réserves à ne pas perdre de vue :
 
 ## Prochaine étape
 
-**Le propriétaire** : les prérequis de la vague 6 (le tier 3) — confirmer ou réduire sa liste, produire
-et livrer ses sprites par `/workflow-creature` (une vague d'ennemis ne s'ouvre qu'avec tous ses
-sprites, B51 ; la porte se lit au [catalogue des ennemis](../../docs/chantier_bestiaire/catalogue_ennemis.md),
-§1), répondre à ses questions P ([fiche](../../docs/chantier_bestiaire/vague_6_tier_3.md), prérequis 3).
+**Le propriétaire** : le dernier prérequis de la vague 6 (le tier 3), sa liste (B185, B186) et ses sept
+sprites étant faits — répondre à ses questions P, sur maquettes
+([fiche](../../docs/chantier_bestiaire/vague_6_tier_3.md), prérequis 3).
 Sa porte d'entrée (orchestration §3.1) porte sur la vague 5, déjà constatée fusionnée, taguée et verte
 le 04/12. L'orchestrateur tient les catalogues du chantier. Deux cadrages restent à tenir avant leurs
 vagues : la difficulté, après le tier 3, et les boss.
 
-**Puis la vague 6 du bestiaire (le tier 3)**, que le propriétaire ouvre — ce fichier n'en ouvre
+**Puis la vague 6 du bestiaire (le tier 3)**, la première de la méthode allégée, que le propriétaire ouvre — ce fichier n'en ouvre
 aucune ; le journal du chantier (README §4) en tient l'avancement. **P-07 doit lire
 [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher
 aux animations.**
