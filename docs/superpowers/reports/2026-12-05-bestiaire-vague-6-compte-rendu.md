@@ -85,7 +85,7 @@ Une ligne par arbitrage. Les décisions A1 à A32 et B1 à B12 sont au fichier d
 
 ## 4. Trouvé périmé, et pour la file
 
-- **Le prix de l'Orc à B193** (81,9) est un chiffre dérivé mal mesuré : le code et son test donnent 75,9 (L1). Le cadrage est à corriger par le propriétaire ; aucun fichier n'en dépend.
+- **Le prix de l'Orc à B193** (81,9) est un chiffre dérivé mal mesuré : le code et son test donnent 75,9 (L1). Aucun fichier n'en dépend. **B193 corrigée au cadrage le 05/12, sur l'accord du propriétaire.**
 - La ligne P-09 de la ROADMAP disait le changement de comportement aux PV « à créer » : corrigée par `memory-bank-sync`, sans la clore.
 - `enemy_sheet_view_test.dart:346` fige encore « fewer than one rats », une phrase qu'aucun invocateur livré ne dit plus depuis la clé à `max` 1 : à reprendre si la clé générale est revue.
 - `enemy_intents_panel.dart`, que la fiche de la vague donnait à lire, n'existe plus depuis B108.
