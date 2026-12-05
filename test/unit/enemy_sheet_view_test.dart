@@ -571,6 +571,82 @@ void main() {
     expect(IntentTexts.label(en, thief.intents.first), 'Armor Break: 8');
   });
 
+  test('les vrais fichiers du tier 3 : les phases de l Ogre et de la '
+      'Gargouille, la regle du Necromancien, la phrase du Chevalier, FR et EN '
+      '(B9, B10, B12)', () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    EnemyData real(String id) => registry.enemies.firstWhere((e) => e.id == id);
+    EnemyInstance at(
+      EnemyData data, {
+      int act = 1,
+      int level = 1,
+      int phaseIndex = 0,
+      int? pv,
+    }) {
+      final base = CombatController.scaledEnemy(
+        data,
+        enemyLevel: level,
+        act: act,
+        isBoss: false,
+        isElite: false,
+      );
+      return base.copyWith(
+        phaseIndex: phaseIndex,
+        stats: base.stats.copyWith(currentPv: pv ?? base.stats.currentPv),
+      );
+    }
+
+    // L'Ogre : l'acte 11 au niveau 8, comme les maquettes de Q2.
+    final ogreData = real('ogre_bourrin');
+    final ogre = at(ogreData, act: 11, level: 8);
+    expect(sheet(ogre, fr).phaseLines,
+        ['Sous 50 % de ses PV, la rage : Massue 51, puis Frappe énorme 78.']);
+    expect(sheet(ogre, en).phaseLines,
+        ['Below 50% of its HP, rage: Club 51, then Mighty Blow 78.']);
+    expect(sheet(ogre, fr).notches, [0.5]);
+    final enraged = at(ogreData, act: 11, level: 8, phaseIndex: 1, pv: 20);
+    expect(sheet(enraged, fr).phaseLines,
+        ['💢 En rage : Massue 51, puis Frappe énorme 78.']);
+    expect(sheet(enraged, en).phaseLines,
+        ['💢 Enraged: Club 51, then Mighty Blow 78.']);
+    expect(sheet(enraged, fr).notches, isEmpty);
+
+    // La Gargouille : une seule intention dans l'éveil, dite à chaque tour.
+    final gargoyleData = real('gargouille_animee');
+    final stone = at(gargoyleData);
+    expect(sheet(stone, fr).phaseLines,
+        ["Sous 50 % de ses PV, l'éveil : Griffes 6×2, à chaque tour."]);
+    expect(sheet(stone, en).phaseLines,
+        ['Below 50% of its HP, awakening: Claws 6×2, every turn.']);
+    expect(sheet(stone, fr).notches, [0.5]);
+    final awake = at(gargoyleData, phaseIndex: 1, pv: 10);
+    expect(sheet(awake, fr).phaseLines,
+        ['👁️ Éveillée : Griffes 6×2, à chaque tour.']);
+    expect(sheet(awake, en).phaseLines,
+        ['👁️ Awakened: Claws 6×2, every turn.']);
+
+    // Le Nécromancien : la condition, et rien de tel pour les cycles.
+    final necro = instance(real('necromancien_novice'));
+    expect(sheet(necro, fr).intentRule,
+        "Invoque s'il n'a pas de Squelette ; sinon, Trait d'ombre 7.");
+    expect(sheet(necro, en).intentRule,
+        'Summons if it has no Skeleton; otherwise, Shadow Bolt 7.');
+    expect(sheet(stone, fr).intentRule, isNull);
+    expect(sheet(ogre, fr).intentRule, isNull);
+
+    // Le Chevalier : sa frappe perçante, dite à la fiche.
+    final knight = instance(real('chevalier_dechu'));
+    final pierce = knight.copyWith(
+      currentIntent: knight.data.intents.last,
+    );
+    expect(sheet(pierce, fr).intentName, 'Attaque perçante');
+    expect(sheet(pierce, en).intentName, 'Piercing Attack');
+    expect(sheet(pierce, fr).intentSentence,
+        'Attaquera le héros pour 11 dégâts, en ignorant son armure.');
+    expect(sheet(pierce, en).intentSentence,
+        'Will attack the hero for 11 damage, ignoring their armor.');
+  });
+
   test('le cadre se pose a droite s il tient', () {
     final topLeft = SheetPlacement.topLeftFor(
       card: Rect.fromLTWH(100, 100, 200, 300),

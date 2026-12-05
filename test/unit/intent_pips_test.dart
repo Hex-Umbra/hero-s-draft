@@ -78,6 +78,19 @@ void main() {
         throwsArgumentError);
   });
 
+  test('le Chevalier livre : la pastille percante (B197)', () {
+    final knight = registry.enemies.firstWhere((e) => e.id == 'chevalier_dechu');
+    final pip = single(knight.intents.last);
+    expect(pip.pierce, isTrue);
+    expect(pip.value, '11');
+    expect(pip.color, single(attackIntent(11)).color);
+    expect(IntentTexts.label(fr, knight.intents.last), 'Attaque perçante : 11');
+    expect(IntentTexts.label(en, knight.intents.last), 'Piercing Attack: 11');
+    // Ses deux autres intentions restent des pastilles ordinaires.
+    expect(single(knight.intents.first).pierce, isFalse);
+    expect(single(knight.intents[1]).pierce, isFalse);
+  });
+
   test('titre Attaque percante, FR et EN', () {
     expect(IntentKind.piercingAttack.title(fr), 'Attaque perçante');
     expect(IntentKind.piercingAttack.title(en), 'Piercing Attack');
