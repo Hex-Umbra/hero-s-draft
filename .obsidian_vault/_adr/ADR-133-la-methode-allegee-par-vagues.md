@@ -1,5 +1,5 @@
 ---
-description: The light wave method, trialled on the bestiary's wave 6, is kept by the owner on 2026-12-05 and becomes the method of the bestiary programme (P-05) — after the branch the orchestrator triages the wave on seven signals (light, medium, heavy), one lot file per wave replaces the spec, the plans, their verification loops and the verification files, the owner reads it before the code and a heavy lot gets one fresh verifier for one round, per-task review is kept only for the risky task, a safety net sends a lot back to the spec-and-plan cycle; the method's text lives in the bestiary README §6 and is not copied here; amends ADR-108 D1, D2, D4 and the three-round rule of D3 (and through it ADR-102 D2 and D3), gives R31 its verdict (ADR-120 D5) by absorbing it; records the trial's measures and leaves the three amendments proposed by lessons 2 to 4 of the wave-6 report pending the owner
+description: The light wave method, trialled on the bestiary's wave 6, is kept by the owner on 2026-12-05 and becomes the method of the bestiary programme (P-05) — after the branch the orchestrator triages the wave on seven signals (light, medium, heavy), one lot file per wave replaces the spec, the plans, their verification loops and the verification files, the owner reads it before the code and a heavy lot gets one fresh verifier for one round, per-task review is kept only for the risky task, a safety net sends a lot back to the spec-and-plan cycle; the method's text lives in the bestiary README §6 and is not copied here; amends ADR-108 D1, D2, D4 and the three-round rule of D3 (and through it ADR-102 D2 and D3), gives R31 its verdict (ADR-120 D5) by absorbing it; records the trial's measures and the three amendments proposed by lessons 2 to 4 of the wave-6 report, adopted by the owner the same day and written into the bestiary README §6
 ---
 
 # ADR-133 — La Méthode Allégée par Vagues : un Fichier de Lot Trié selon son Poids, à la Place de la Spec, des Plans et de leurs Boucles de Vérification
@@ -84,15 +84,16 @@ et la règle d'ADR-102 D3 : le vérificateur n'est jamais le rédacteur.
 **D4 — R31 reçoit son verdict : absorbé.** Aucun lot n'a plus de spec séparée ; tout lot, quel que
 soit son poids, n'a qu'un document, ou aucun pour un lot léger (README §0).
 
-**D5 — Trois amendements proposés, non adoptés : ils attendent le propriétaire.** Les leçons 2 à 4
-du compte rendu de la vague 6 les proposent ; cet ADR ne les tranche pas, et rien ne les applique
-avant sa réponse.
+**D5 — Trois amendements, adoptés par le propriétaire le 2026-12-05** (« On valide les trois
+amendements, applique-les »). Les leçons 2 à 4 du compte rendu de la vague 6 les proposent ; ils
+sont écrits au README du chantier : A1 à la ligne « Les questions du propriétaire » et au gabarit du
+rédacteur (§6.3), A2 aux gabarits du rédacteur et du vérificateur (§6.3, §6.4), A3 au §6.5.
 
-| | Amendement proposé | Né de |
+| | Amendement adopté | Né de |
 |:---|:---|:---|
-| P1 | Un prix proposé au propriétaire se calcule par `calculateCombatRating` sur un registre de test, avant la question | leçon 2 — le prix de l'Orc, 81,9 à B193, vaut 75,9 au code (L1) |
-| P2 | Le gabarit du rédacteur lui fait vérifier, pour chaque question P, qu'aucune option n'amende une décision B — sinon c'est une question D, qui arrête la vague | leçon 3 — la question P6 du rédacteur, dont une option amendait B180, reclassée T (A21) |
-| P3 | Rien au chantier ; le README §6 peut signaler que le script `task-brief` de Superpowers ne lit pas les titres « Tâche N » | leçon 4 — les fiches de tâche extraites par un script de l'orchestrateur |
+| A1 | Un prix proposé au propriétaire se calcule par `calculateCombatRating` sur un registre de test, avant la question | leçon 2 — le prix de l'Orc, 81,9 à B193, vaut 75,9 au code (L1) |
+| A2 | Le gabarit du rédacteur lui fait vérifier, pour chaque question P, qu'aucune option n'amende une décision B — sinon c'est une question D, qui arrête la vague | leçon 3 — la question P6 du rédacteur, dont une option amendait B180, reclassée T (A21) |
+| A3 | Le README §6.5 signale que le script `task-brief` de Superpowers ne lit pas les titres « Tâche N », et dit comment extraire les fiches de tâche | leçon 4 — les fiches de tâche extraites par un script de l'orchestrateur |
 
 ### Preuves dans le code
 

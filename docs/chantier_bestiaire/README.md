@@ -140,7 +140,7 @@ Les options et les recommandations sont dans la spec, §1.3. Les questions sont 
 
 - **Les sprites.** Une vague d'ennemis ne s'ouvre qu'une fois **tous** ses sprites livrés (B51) ; leur état se tient au [catalogue des ennemis](catalogue_ennemis.md) (B65), qui est la file de production : 33 sprites hors boss, aucun livré au 23/11. Ils se produisent par `/workflow-creature`, un ennemi à la fois, le propriétaire validant chaque étape ; le skill s'arrête au sprite, la vague fait l'ennemi. **C'est le chemin critique du chantier** : les neuf sprites du tier 1 se produisent pendant que les vagues 2 et 3 se codent ; ceux du tier 2 pendant la vague 4, et ainsi de suite. **Depuis le 27/11**, un sprite se produit sur la grille fine ×1 (B94) et se valide dans l'arc, sur les décors de son lieu (B97). **Les sprites de la mise en scène passent avant ceux du tier 1** : le Squelette refait et l'Orc détouré (B100), puis les trois héros détourés (B110).
 - **Les cadres et le décor de la vague 2.** Les cinq cadres, une gravure épineuse ajourée (B81), sont produits le 24/11 dans `art_src/cadres/`, corrigés le 25/11 (B82) et validés le même jour par le propriétaire, avec les trois fonds de fenêtre de forêt (`art_src/fonds/forest/`). Son décor de combat de forêt, en 640 × 360 (B74) et en couleurs peintes (B80), est validé depuis le 24/11 (`art_src/decors/forest/combat/`). Ses questions étant toutes tranchées (B72 à B82), la vague 2 peut s'ouvrir. *Depuis le 28/11, les cadres et les fonds de fenêtre ne s'affichent plus (B101) : seuls l'écusson et les gemmes du tier passent sur la barre (B102). Les trois décors de combat sont refaits sur un gabarit de perspective commun (B111, B112), le 28/11, puis en arène ; la forêt du jeu est l'arène des pins (B116).*
-- **Les questions du propriétaire.** Chaque fiche liste, sous « Prérequis », les questions visibles du joueur (classe P) à trancher avant l'ouverture, sur maquettes quand elles se voient. Elles se posent hors vague, dans une session de cadrage ; leurs réponses deviennent des décisions B du cadrage.
+- **Les questions du propriétaire.** Chaque fiche liste, sous « Prérequis », les questions visibles du joueur (classe P) à trancher avant l'ouverture, sur maquettes quand elles se voient. Elles se posent hors vague, dans une session de cadrage ; leurs réponses deviennent des décisions B du cadrage. **Un prix, une XP ou un or qu'une question propose se calcule par `calculateCombatRating` sur un registre de test, avant d'être posé, jamais à la main** (ADR-133 D5 : le prix de l'Orc, 81,9 à B193, valait 75,9 au code).
 - **Le cadrage de la difficulté** (B64) : un brainstorm à tenir après la vague 6, sur les tests des tiers 1 à 3. Il donne sa matière à la vague 7.
 - **Le cadrage des boss**, avant la fiche de la vague 10 ; et celui des lieux, pour après `0.7.0`.
 
@@ -193,7 +193,7 @@ Les décisions acquises : celles du cadrage (`docs/possible_upgrades/21-11-2026_
 À lire avant d'écrire : <la liste « À lire » de la fiche>. Toute référence `fichier:ligne` que tu écris, tu l'as lue toi-même aujourd'hui, sur la branche courante.
 <Lot lourd : les décisions des deux parties ; les tâches de la partie 1 seulement.>
 
-Chaque question qui naît en écrivant reçoit sa classe (orchestration §5) : une T, tu la tranches par les huit filtres ; une P ou une D, tu ne la tranches pas — tu l'écris avec ses options et ta recommandation, et tu appliques la recommandation marquée « (provisoire) ».
+Chaque question qui naît en écrivant reçoit sa classe (orchestration §5) : une T, tu la tranches par les huit filtres ; une P ou une D, tu ne la tranches pas — tu l'écris avec ses options et ta recommandation, et tu appliques la recommandation marquée « (provisoire) ». **Avant d'écrire une question P, vérifie qu'aucune de ses options n'amende une décision B acquise** — cite la ligne du cadrage : si l'une le fait, la question est D, et elle arrête la vague. Un prix, une XP ou un or que tu écris se calcule par `calculateCombatRating` sur un registre de test, jamais à la main.
 
 Rends : le chemin et la taille du fichier ; les questions P et D ouvertes ; toute prémisse de la fiche trouvée fausse en la re-mesurant.
 ````
@@ -211,7 +211,7 @@ Tu vérifies un fichier de lot que tu n'as pas écrit, pour une vague du bestiai
 Le fichier : <chemin>. La fiche : <chemin>. Le cadrage : `docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md`, §1. Les réponses du propriétaire, déjà appliquées : <liste>. Un tour, complet ; tu ne rejoues rien dans un clone.
 
 Vérifie, chaque point par une commande ou une citation, jamais de mémoire :
-1. Aucune décision ne contredit une décision B acquise ni une réponse du propriétaire — cite la ligne du cadrage.
+1. Aucune décision ne contredit une décision B acquise ni une réponse du propriétaire, et aucune option d'une question P n'en amende une sans être classée D — cite la ligne du cadrage.
 2. Chaque item de « La spec doit fixer » de la fiche est fixé ; rien de « Ne pas absorber » n'y est entré.
 3. Aucun invariant évident n'est oublié : ce que le lot touche et que le jeu fait déjà.
 4. Chaque tâche nomme des tests qui gardent vraiment sa règle ; chaque risque a sa tâche ; la tâche à risque de la fiche est couverte.
@@ -224,11 +224,12 @@ Rends : la table des constats — numéro, gravité, preuve, correction recomman
 
 ### 6.5. L'implémentation — étape 3.5
 
-L'orchestration §3.5 tient, ses contraintes comprises, à quatre différences près :
+L'orchestration §3.5 tient, ses contraintes comprises, à cinq différences près :
 
 - **SDD exécute la section « Les tâches » du fichier de lot**, qui tient lieu de plan ; chaque implémenteur reçoit sa tâche et la section « Ce qui ne doit pas changer ». Voie légère : les tâches du brief.
 - **Les tests s'écrivent avec la tâche, avant son code**, jamais en fin de lot.
 - **La revue par tâche ne se fait que pour la tâche à risque** que la fiche nomme, et pour une autre que le rédacteur propose et que tu confirmes. Pour les autres, `dart analyze` propre et `flutter test` vert à la fin de la tâche suffisent. **La revue d'ensemble reste**, par un agent neuf, sur le diff du lot, contre le fichier de lot.
+- **Les fiches de tâche** : le script `task-brief` de Superpowers ne trouve que les titres « Task N », pas les « Tâche N » du fichier de lot. Extrais chaque fiche par un petit script, dans le scratchpad : la section de la tâche, précédée de l'en-tête de la section « Les tâches » et suivie de sa phrase de fin.
 - **S'arrêter et demander** : un implémenteur qui rencontre une décision que le fichier ne prend pas ne la prend pas ; il te la rend. Tu la classes : T, tu la tranches, l'ajoutes au fichier et au compte rendu ; P ou D, la vague s'arrête (orchestration §6).
 
 ### 6.6. Le filet

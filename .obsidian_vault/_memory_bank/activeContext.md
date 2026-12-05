@@ -49,8 +49,8 @@ texte au [README du chantier](../../docs/chantier_bestiaire/README.md) §6) : l'
 vague sur sept signaux (léger, moyen, lourd), un seul fichier de lot, sous `spec/` du chantier,
 remplace la spec et le plan, la relecture se fait en un tour (le propriétaire, puis un vérificateur
 pour un lot lourd), la revue par tâche ne reste qu'à la tâche à risque ; un filet ramène à la spec et
-au plan. Le mod `suivi-vagues` en suit les étapes (README §0). **Trois amendements proposés par le
-compte rendu de la vague 6 (leçons 2 à 4) attendent le propriétaire** (ADR-133 D5) : non appliqués.
+au plan. Le mod `suivi-vagues` en suit les étapes (README §0). **Les trois amendements du compte rendu de la
+vague 6 (leçons 2 à 4) sont adoptés le 05/12** et écrits au README §6 (ADR-133 D5).
 
 **Le chantier « Économie unifiée et catalogue » est clos depuis le 2026-11-19** — P-43, P-42, P-44
 lot 1 et P-53, en neuf vagues ; sa clôture est fusionnée dans `main` (`f1ecddce`).
@@ -207,7 +207,6 @@ Réserves à ne pas perdre de vue :
 **La vague 7, la refonte de la difficulté (`0.6.7`)**, la première sous la méthode allégée adoptée
 (ADR-133) : elle attend son cadrage (B64), un brainstorm à tenir avec le propriétaire sur ses tests
 des tiers 1 à 3 ; sa fiche se complète ensuite — ce fichier n'ouvre aucune vague ; le journal du
-chantier (README §4) en tient l'avancement. **Au propriétaire** : les trois amendements proposés
-d'ADR-133 D5, et le prix de l'Orc au cadrage (L1). Le cadrage des boss reste à tenir avant la vague 10. **P-07 doit lire
+chantier (README §4) en tient l'avancement. **Au propriétaire** : le prix de l'Orc au cadrage (L1). Le cadrage des boss reste à tenir avant la vague 10. **P-07 doit lire
 [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher
 aux animations.**
