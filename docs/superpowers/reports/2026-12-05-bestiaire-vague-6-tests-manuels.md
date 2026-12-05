@@ -1,8 +1,8 @@
 # Vague 6 — `0.6.6` — le tier 3 — tests manuels
 
 **Branche** : `feat/v0.6.6-bestiaire-tier-3` · **Compte rendu** : [2026-12-05-bestiaire-vague-6-compte-rendu.md](2026-12-05-bestiaire-vague-6-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md), §4 (les risques)
-**Testé le** : <JJ/MM/AAAA>, sur `<sha>`, sur <plateforme> — écrit sur `198e97f1` (le jeu livré en `67d664f7`, la note de version en `198e97f1`)
-**Résultat** : <K> ✅ · <L> ❌ · <M> non testés (T1 à T11)
+**Testé le** : 05/12/2026, sur la branche (le jeu livré en `67d664f7`, la note de version en `198e97f1` ; les suivants sont des documents), par le propriétaire — écrit sur `198e97f1`
+**Résultat** : 11 ✅ · 0 ❌ · 0 non testé (T1 à T11) — aucun défaut
 
 **Ce que la vague change, en bref.** **Sept ennemis au tier 3, à partir de l'acte 11** : l'Orc Furieux redessiné, la Squelette faucheuse, le Nécromancien novice, le Chevalier déchu, la Sorcière des marais, l'Ogre bourrin, la Gargouille animée. Deux d'entre eux **changent de phase sous 50 % de leurs PV** : une encoche marque le seuil sur la barre, au plateau et à la fiche, et la fiche dit ce qui vient (« Sous 50 % de ses PV, la rage : … ») ; au passage, un cri orange (« 💢 Rage ! », « 👁️ Éveil ! »), l'icône de la phase dans la ligne des statuts, l'encoche qui disparaît, et pour la Gargouille un sprite éveillé à la place de la pierre. **L'intention déjà annoncée se joue toujours** ; la liste neuve commence à l'annonce suivante (B189). **Un coup mortel qui franchit le seuil ne fait pas passer** : ni cri, ni icône, ni sprite (B195). Le Nécromancien **relève un Squelette à la fois** (« Invoque s'il n'a pas de Squelette ; sinon, Trait d'ombre 7. ») ; le Chevalier porte une **Attaque perçante** qui ignore toute l'Armure du héros, sous une pastille neuve, une flèche qui traverse un bouclier (B197). Au menu de debug, un bouton neuf : **« Passer le seuil (N PV) »**. L'éditeur de contenu lit et écrit les phases.
 
@@ -74,7 +74,7 @@
   - (d) Au début de la phase ennemie, le Feu brûle l'Ogre (12 PV, et l'explosion sur ses voisins) ; **avec cette brûlure**, le cri, 💢, l'encoche retirée ; **puis il joue l'intention notée**, non une de la rage ; en fin de phase, il annonce 40.
   - Partout : un seul cri par passage ; « Passer le seuil » ne paraît sur aucun ennemi sans phase (essayer la ligne d'un Chevalier ou d'un Rat).
 - **Ne doit pas changer** : le tirage en fin de phase ennemie ; un ennemi sans phase, lu et joué comme avant ; le champ de PV et « 0 PV » du menu.
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T2 — La Gargouille s'éveille dans l'arc : le sprite, la barre, le contour, le survol, les voisins ; la fiche ouverte au passage
 *(risque 3, A12, A13, B188, R3 ; 5.7, 5.8, 8.3, 9.3)*
@@ -87,7 +87,7 @@
   - (d) Griffes, chaque tour : pastille « Attaque Dévastatrice : 18×2 », phrase « À son tour, Gargouille animée attaquera le héros 2 fois, pour 18 dégâts par coup. » ; une ruée, **un seul texte** sur le héros, « −36 » (B183).
   - (e) la Gargouille agrandie change de créature **sans saut de taille** (elle glisse ou sursaute vers sa taille de fiche neuve) ; le panneau de la fiche se replace contre la silhouette neuve. Pendant le vol, la fiche peut déjà dire « 👁️ Éveillée : Griffes 18×2, à chaque tour. » avant l'impact : elle lit l'état, comme les PV aujourd'hui — ce n'est pas un défaut.
 - **Ne doit pas changer** : le héros ne change jamais de sprite ; les ennemis sans phase ; l'agrandissement d'une fiche ordinaire.
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T3 — Un coup qui franchit le seuil puis tue : ni cri, ni icône, ni sprite ; ce que dit une fiche ouverte
 *(B195, A7, A14, S7, R1 ; 5.9)*
@@ -95,7 +95,7 @@
 - **Faire** : (a) son champ à **99** (le seuil est 98 : elle tient) ; jouer *Fléau béni* sur elle ; (b) le témoin : « + Gargouille animée (tier 3) », champ à 99, *Frappe* sur elle ; (c) la fiche : « + Gargouille animée (tier 3) », champ à 99 ; jouer *Fléau béni* sur elle et, **pendant le vol de la carte, cliquer la Gargouille** pour ouvrir sa fiche ; lire la fiche jusqu'à ce qu'elle se ferme.
 - **Attendu** : (a) le premier coup la mène à 44, le second la tue : **ni cri, ni 👁️, ni sprite éveillé** ; elle meurt **en pierre** ; aucune encoche retirée avant la mort — un cri ou un sprite éveillé, même un instant, est **le défaut que ce test cherche** (B195). (b) le témoin : 99 → 23, vivante : un cri « 👁️ Éveil ! », un seul, à l'impact, au-dessus du « −76 » ; 👁️ ; le sprite éveillé. (c) le plateau ne montre rien du passage (comme en (a)) ; **la fiche, elle, peut dire « 👁️ Éveillée : Griffes 18×2, à chaque tour. » quelques images** avant de se fermer au départ de la Gargouille : elle lit l'état, qui garde le passage du premier coup (S7, gardé tel quel par l'implémentation). **À noter** : ce que la fiche a dit, et combien de temps ; au propriétaire de juger. Si la fiche ne s'ouvre pas pendant le vol, noter « (c) non testable ».
 - **Ne doit pas changer** : la mort d'un ennemi sans phase ; la récompense de la Gargouille (80 XP, 21 or au niveau 1) ; un coup unique mortel (« 0 PV ») ne montre rien non plus.
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T4 — Le Chevalier : l'Attaque perçante contre l'Armure, et *Ferveur* qui ne reçoit rien
 *(B197, A27, A29, risque 4 ; 3.1, 3.2, 3.3, 8.5)*
@@ -107,7 +107,7 @@
   - (d) la pastille **grisée et barrée** ; il saute son action.
   - (e) **« Attaque perçante : 11 »**, la flèche en rose `#FF7675` (le palier de 11), la valeur de B197.
 - **Ne doit pas changer** : le Brise-armure du Voleur (« −8 » bleu, PV intacts) ; la rune *Perforant* des cartes ; *Ferveur* sur tout coup ordinaire.
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T5 — Les sept à l'acte 11 : valeurs, pastilles, phrases, statuts posés, sprites dans l'arc
 *(B185, B186, B187, B193, B48 ; 8.1, 8.6, 9.1)*
@@ -117,7 +117,7 @@
   - (a) des ennemis du tier 3 parmi ceux des tiers 1 et 2 ; **la Faucheuse et le Squelette peuvent se croiser** dans un même combat (B187) — noter les compositions vues, sans attente chiffrée.
   - (b) les valeurs du tableau des repères, à l'unité (PV, Puissance, pastilles, ordre des intentions) ; « Squelette faucheuse » est un ennemi à part du Squelette. La Faucheuse : pastilles marteau « 31 » · `trending_down` violette « 1 », phrase « … pour 31 dégâts et lui posera 1 Faiblesse. » ; sa Faiblesse reste sur le héros **jusqu'à la fin de son deuxième tour** (2 tours), quand celle du Squelette part à la fin du premier. La Sorcière : flamme « 18 » · Poison vert « 3 », puis flamme « 18 » · Gel bleu `ac_unit` « 2 » ; le Poison blesse le héros au début de ses tours, trois tours ; le Gel s'ajoute à sa pile comme celui du Slime de givre. Chacun **son sprite**, nu sur le sol, **à sa taille** (un pixel d'écran par pixel d'art en 1080p, net), les pieds sur l'arc, **chaque ombre sous les pieds**. **Rien sous la barre du haut** : la Faucheuse au centre (376 de haut) est la plus exposée ; si toute la rangée rapetisse quand elle est là, c'est la réduction commune de l'arc, non un défaut. **À juger par le propriétaire** : chaque dessin tel qu'il paraît en jeu ; une retouche serait une demande à part.
 - **Ne doit pas changer** : les dix-sept ennemis d'avant, leurs valeurs à l'acte 11 ; le placement sur l'arc par la largeur ; les ornements au-dessus des têtes.
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T6 — Le Nécromancien : sa règle, un Squelette à la fois, abattu puis relevé ; ce que paie sa mort
 *(B190, B191, B178, A23, A24, A26 ; 8.4, 9.5)*
@@ -131,7 +131,7 @@
   - (e) le Nécromancien mort : **+1 Mana, +8 PV, +2 Puissance, une carte** ; son Squelette **reste**, toujours « 🔗 Invoqué », ses valeurs inchangées ; sa mort ne déclenche rien ; la bannière : **« ⚔️ VICTOIRE ! +31 Or et +130 XP gagnés »** au niveau 1 (au niveau N, ×(1 + 0,1 × (N − 1)), arrondi) — le Nécromancien seul, ses Squelettes ne comptent pas. Si des ennemis d'origine ont été tués en vidant la rangée, ajouter leur XP et leur or.
   - (f) **chacun relève le sien** : deux Squelettes, un par Nécromancien (A26).
 - **Ne doit pas changer** : la meute de l'alpha et sa règle (« Invoque tant qu'il a moins de deux rats ; sinon, Morsure N. ») ; l'ordre de la phase, de gauche à droite ; la victoire, qui attend le dernier invoqué.
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T7 — L'encoche au plateau et à la fiche, et la ligne de phase avant puis dans la phase
 *(B188, B194, A15, A16, A19, R2 ; 5.1, 5.2, 5.3, 5.6, 8.2)*
@@ -143,7 +143,7 @@
   - (c) la ligne suit la Puissance : « Massue 41, puis Frappe énorme 63. » ; la pastille dit 32.
   - (d) **l'encoche disparaît** des deux barres, au plateau comme à la fiche (B194) ; les lignes deviennent **« 💢 En rage : Massue 41, puis Frappe énorme 63. »** et **« 👁️ Éveillée : Griffes 18×2, à chaque tour. »** ; aucune section de phase dans la fiche (sa ligne la dit, B196).
 - **Ne doit pas changer** : la barre et la fiche d'un ennemi sans phase (ni encoche, ni ligne) ; la barre du héros ; la règle de l'alpha et du Loup.
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T8 — Le cri et l'icône de phase : leur couleur, leur place, une seule fois ; l'icône jamais sous « +N »
 *(B188, B196, A17, A18 ; 5.4, 5.5)*
@@ -151,7 +151,7 @@
 - **Faire** : (a) « Passer le seuil (134 PV) » sur l'Ogre, les yeux sur lui ; (b) de même sur la Gargouille ; (c) jouer une carte de dégâts sur l'Ogre enragé ; (d) « Bonus », sur la ligne de l'Ogre, un à un : « +1 Puissance », « +1 Éveil de Puissance », « +1 Métallisation », « +1 Source de Vie », en relisant sa ligne de statuts après chacun ; (e) finir le tour, relire.
 - **Attendu** : (a) **« 💢 Rage ! »**, une fois, orange `#FF6E40` — **le même orange** que le bouclier barré du Voleur —, entre la couronne et le centre de l'Ogre, puis il s'efface comme les autres textes flottants ; 💢 paraît dans sa ligne de statuts. (b) **« 👁️ Éveil ! »**, l'œil rendu en couleur, non un carré vide ; 👁️ dans la ligne. (c) **aucun nouveau cri** : le passage ne se montre qu'une fois. (d) **💢 reste en tête** de la ligne, sans valeur ; les bonus remplissent les places restantes, trois icônes en tout, puis « +N » ; **💢 n'est jamais rangé sous « +N »**. (e) 💢 toujours là, aux tours suivants.
 - **Ne doit pas changer** : les textes flottants d'aujourd'hui (dégâts, armure, critique, Poison) ; les traits en tête des statuts (🐾 de l'alpha) ; l'ordre altérations puis bonus.
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T9 — L'Orc redessiné, plus grand, à sa place sur l'arc
 *(B192, B4, R4 ; 7.1, 9.4)*
@@ -159,7 +159,7 @@
 - **Faire** : regarder l'Orc de près (pieds, ombre, barre, pastilles, haut de la pile) ; finir le tour trois fois.
 - **Attendu** : **son sprite neuf**, canevas 318 × 346 (sa créature 310 × 330, B4), **plus grand qu'avant** (280 × 306) — son canevas dépasse celui du Squelette (316 de haut) et du Golem (286) ; les pieds sur l'arc, l'ombre sous les pieds, la barre et les pastilles au-dessus de sa tête, rien sous la barre du haut ; ses voisins à leur écart. **Son jeu ne change pas** (B192) : « Attaque Dévastatrice : 24 », « Buff Puissance : +2 », « Attaque Dévastatrice : 36 » (38 après son Buff) ; 224 PV ; 100 XP, 25 or. **À juger par le propriétaire** : le dessin en jeu.
 - **Ne doit pas changer** : ses données, son cycle, sa Puissance cumulable ; la place des autres ennemis sur l'arc, hors de l'écart que sa largeur impose.
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T10 — L'anglais : noms, cris, lignes de phase, règle du Nécromancien, coup perçant, et l'émoji 👁️
 *(B198, A32, O2 ; 8.7)*
@@ -167,7 +167,7 @@
 - **Faire** : lire noms, pastilles, infobulles, fiches ; « Passer le seuil (190 PV) » sur l'Ogre, « Passer le seuil (139 PV) » sur la Gargouille ; relire ; laisser le Chevalier arriver à sa Frappe perçante.
 - **Attendu** : les noms **Brute Ogre, Animated Gargoyle, Novice Necromancer, Fallen Knight, Reaper Skeleton, Swamp Witch** (et Skeleton pour l'invoqué). Ogre, fiche : **« Below 50% of its HP, rage: Club 51, then Mighty Blow 78. »** (B198 mot pour mot) ; au passage **« 💢 Rage! »**, puis **« 💢 Enraged: Club 51, then Mighty Blow 78. »**. Gargouille : « Below 50% of its HP, awakening: Claws 23×2, every turn. » ; **« 👁️ Awaken! »** ; « 👁️ Awakened: Claws 23×2, every turn. » — **l'émoji 👁️ rendu sur Windows** comme dans Chrome. Nécromancien : « Summon: +1 », « On its turn, Novice Necromancer will summon a Skeleton at its side (it has 0 of 1). », règle **« Summons if it has no Skeleton; otherwise, Shadow Bolt 27. »**. Chevalier : **« Piercing Attack: 43 »**, « On its turn, Fallen Knight will attack the hero for 43 damage, ignoring their armor. », la fiche « Will attack the hero for 43 damage, ignoring their armor. ». Aucun mot français dans le jeu ; le menu de debug, lui, reste en français.
 - **Ne doit pas changer** : les textes anglais d'aujourd'hui (« Devastating Attack: … », « Defend: +12 »).
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ## T11 — L'éditeur de contenu sur un ennemi à phases
 *(A31, risque 5)*
@@ -175,7 +175,7 @@
 - **Faire** : (a) ouvrir l'Ogre bourrin (« Charger ») ; parcourir le formulaire jusqu'à sa phase ; ouvrir les listes d'une intention de la phase (type d'effet, cible, statut, condition) ; (b) ouvrir la Gargouille animée, regarder sa phase et son sprite éveillé ; (c) sur l'Ogre, « Valider » ; (d) mettre le seuil de la phase (`below`) à 0, « Valider » ; (e) « Charger » de nouveau (la valeur d'origine revient), puis **« Écrire » sans rien changer**, puis `git status --short assets/data/enemies` ; (f) de même sur la Gargouille.
 - **Attendu** : (a) la phase se lit en entier : seuil 50, icône 💢, les trois paires de textes, ses deux intentions nommées (Massue, Frappe énorme) ; **les listes sont fermées sous la phase comme à la racine**, les mêmes choix ; (b) le sprite et l'ombre de la phase sont des chemins écrits (`sprite_eveil.png`, `sprite_eveil_shadow.png`), **sans emplacement d'import** (ceux-ci restent à la racine) ; (c) aucune faute ; (d) **refusé**, la faute nommée par l'ennemi et la phase : « `ogre_bourrin`, `phases[0]` : `below` est un entier de 1 à 99, en % des PV max — reçu `0` » (ou très proche), le lien mène au champ ; (e) et (f) **`git status` vide** : le fichier réécrit est identique, aucune clé perdue ni déplacée. Si un fichier a changé : le noter (c'est le défaut cherché), puis `git checkout -- assets/data/enemies`.
 - **Ne doit pas changer** : les autres ennemis et catégories de l'éditeur ; le gabarit d'un ennemi neuf (sans `phases`).
-- **Résultat** : ✅ · ❌ · non testé —
+- **Résultat** : ✅ validé par le propriétaire le 05/12
 
 ---
 
@@ -195,3 +195,4 @@
 ## Défauts trouvés
 | # | Test | Ce qui a été vu | Gravité ressentie | Corrigé par |
 |:---:|:---|:---|:---|:---|
+| — | — | Aucun défaut : les onze tests validés par le propriétaire le 05/12 | — | — |

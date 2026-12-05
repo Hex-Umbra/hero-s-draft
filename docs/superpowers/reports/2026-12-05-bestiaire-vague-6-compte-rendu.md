@@ -81,7 +81,7 @@ Une ligne par arbitrage. Les décisions A1 à A32 et B1 à B12 sont au fichier d
 
 ## 3. Les tests manuels
 
-[Le cahier](2026-12-05-bestiaire-vague-6-tests-manuels.md) : onze tests, du plus risqué au moins risqué ; ses résultats s'écrivent ici une fois le test fait. Écartés, faute d'un ennemi livré qui les porte : deux seuils sur un ennemi, une phase sous un trait, un coup perçant suivi d'un complément.
+[Le cahier](2026-12-05-bestiaire-vague-6-tests-manuels.md) : onze tests, du plus risqué au moins risqué. **Testée et validée par le propriétaire le 05/12 : 11 ✅ · 0 ❌, aucun défaut.** Écartés, faute d'un ennemi livré qui les porte : deux seuils sur un ennemi, une phase sous un trait, un coup perçant suivi d'un complément.
 
 ## 4. Trouvé périmé, et pour la file
 
@@ -98,9 +98,9 @@ Une ligne par arbitrage. Les décisions A1 à A32 et B1 à B12 sont au fichier d
    - **La taille** : 34,7 Ko pour le fichier de lot, contre 272 Ko de spec, plans et vérifications à la vague 5.
    - **Les décisions absentes et le filet** : aucune décision absente rendue par l'implémentation, aucune bascule du filet. Les trois questions de la partie 2 (L1 à L3) sont venues du rédacteur, avant le code.
    - **Les revues par tâche** : celles des tâches 2 et 5 ont été approuvées d'emblée, et les deux revues d'ensemble n'ont relevé que des mineurs.
-   - **Reste à mesurer** : les défauts du test du propriétaire, à comparer aux vagues 4 (0 sur 28) et 5 (1 sur 12).
+   - **Les défauts du test du propriétaire** : aucun sur 11, contre 0 sur 28 à la vague 4 et 1 sur 12 à la vague 5.
    - **Le contenu diffère** (le mécanisme des phases et six ennemis, en neuf tâches) : la comparaison porte sur la méthode.
-   - **Amendement proposé** : garder la méthode, avec son ADR par `memory-bank-sync`, si le test confirme. **Le verdict est au propriétaire.**
+   - **Amendement proposé** : garder la méthode, avec son ADR par `memory-bank-sync` ; le test la confirme. **Le verdict est au propriétaire.**
 2. **Un prix écrit dans une décision s'était calculé à la main** : le 81,9 de l'Orc (B193) n'a pas résisté au code (L1). Amendement : les prix proposés au propriétaire se calculent par `calculateCombatRating` sur un registre de test, avant la question.
 3. **Le rédacteur a proposé en P une option qui amendait une décision acquise** (P6, contre B180), reclassée T. Amendement : le gabarit du rédacteur lui fait vérifier, pour chaque question P, qu'aucune option n'amende une décision B — sinon c'est une question D, qui arrête la vague.
 4. **Le script `task-brief` de Superpowers ne trouve pas les titres « Tâche N »** : les fiches ont été extraites par un script de l'orchestrateur. Amendement : rien au chantier ; le README §6 peut le signaler à la prochaine vague.
