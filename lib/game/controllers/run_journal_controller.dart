@@ -104,7 +104,8 @@ class RunJournalState {
 }
 
 /// Le journal de run (debug) : il lit le jeu, n'écrit dans aucun autre
-/// fournisseur, et ne laisse jamais une erreur remonter jusqu'au jeu.
+/// fournisseur. Les erreurs d'encodage et d'écriture sur disque sont
+/// contenues ; les points d'entrée ne font que de l'arithmétique simple.
 class RunJournalController extends Notifier<RunJournalState> {
   /// Les nœuds dont la fin écrit le bilan d'un combat gagné.
   static const _combatNodes = {
@@ -172,9 +173,7 @@ class RunJournalController extends Notifier<RunJournalState> {
             {'id': card.data.id, 'rarity': card.data.rarity.name},
         ],
         'signatures': [for (final s in run.signatures) s.data.id],
-        'version': const String.fromEnvironment('FLUTTER_BUILD_NAME').isEmpty
-            ? null
-            : const String.fromEnvironment('FLUTTER_BUILD_NAME'),
+        'version': ref.read(journalVersionProvider),
         'resumed': resumed,
         'hp': run.heroStats.currentPv,
         'maxHp': run.heroStats.maxPv,

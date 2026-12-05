@@ -51,6 +51,29 @@ final journalSinksProvider = Provider<List<JournalSink>>((ref) {
 /// L'horloge du journal, substituable dans les tests.
 final journalClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
+/// La version du jeu (la valeur de `version:` dans `pubspec.yaml`, telle
+/// quelle), ou `null` hors debug, hors arborescence source ou si le fichier
+/// manque ou est illisible.
+final journalVersionProvider = Provider<String?>((ref) {
+  if (!kDebugMode) return null;
+  final fs = ref.watch(contentFileSystemProvider);
+  final root = ref.watch(projectRootProvider);
+  if (fs == null || root == null) return null;
+  final path = '$root/pubspec.yaml';
+  try {
+    if (!fs.fileExists(path)) return null;
+    for (final line in const LineSplitter().convert(fs.readFile(path))) {
+      if (line.startsWith('version:')) {
+        final value = line.substring('version:'.length).trim();
+        return value.isEmpty ? null : value;
+      }
+    }
+  } catch (error) {
+    debugPrint('[journal] pubspec illisible : $error');
+  }
+  return null;
+});
+
 /// Les cibles de difficulté du journal de run, ou `null` hors debug, hors
 /// arborescence source, sans fichier ou avec un fichier illisible : le jeu ne
 /// s'arrête jamais pour un outil de développement.
@@ -60,8 +83,8 @@ final difficultyTargetsProvider = Provider<DifficultyTargets?>((ref) {
   final root = ref.watch(projectRootProvider);
   if (fs == null || root == null) return null;
   final path = '$root/tool/run_journal/difficulty_targets.json';
-  if (!fs.fileExists(path)) return null;
   try {
+    if (!fs.fileExists(path)) return null;
     return DifficultyTargets.fromJson(
       jsonDecode(fs.readFile(path)) as Map<String, Object?>,
     );

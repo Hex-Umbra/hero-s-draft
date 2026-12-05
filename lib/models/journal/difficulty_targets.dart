@@ -145,6 +145,6 @@ class DifficultyTargets {
     final above = max != null && value > max ? value - max : 0.0;
     final excess = below > above ? below : above;
     if (excess == 0) return Verdict.inTarget;
-    return excess <= entry.margin ? Verdict.edge : Verdict.outOfTarget;
+    return excess <= entry.margin + 1e-9 ?Verdict.edge : Verdict.outOfTarget;
   }
 }

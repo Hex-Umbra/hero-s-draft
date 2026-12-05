@@ -4,7 +4,7 @@ Un outil de développement, présent seulement dans un build de debug (`kDebugMo
 
 ## Où est le fichier
 
-`<racine du dépôt>/run_journal/run_<horodatage>-<héros>.jsonl`, un fichier par run, une ligne JSON par événement, vidée sur le disque dès qu'elle est écrite. Le dossier est trouvé **depuis l'exécutable**, pas depuis le dossier courant. Pour le placer ailleurs : `--dart-define=RUN_JOURNAL_DIR=<chemin absolu>`.
+`<racine du dépôt>/run_journal/run_<aaaa-mm-jj_hh-mm-ss>_<héros>.jsonl`, un fichier par run, une ligne JSON par événement, vidée sur le disque dès qu'elle est écrite. Le dossier est trouvé **depuis l'exécutable**, pas depuis le dossier courant. Pour le placer ailleurs : `--dart-define=RUN_JOURNAL_DIR=<chemin absolu>`.
 
 Dans le build web, il n'y a pas de fichier : seule la console reçoit le journal.
 

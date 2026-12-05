@@ -36,18 +36,22 @@ abstract final class ActReportRules {
     required EconomyTally economy,
     required DifficultyTargets? targets,
   }) {
+    // Une valeur non finie (division par zéro) n'est pas mesurable : elle
+    // devient `null`, comme un critère sans échantillon.
     CriterionCell cell(
       Criterion criterion,
       String name,
-      double? value, {
+      double? raw, {
       int samples = 0,
-    }) =>
-        CriterionCell(
-          value: value,
-          samples: samples,
-          target: targets?.rangeFor(criterion, name, act: act),
-          verdict: targets?.verdict(criterion, name, value, act: act),
-        );
+    }) {
+      final value = raw != null && raw.isFinite ? raw : null;
+      return CriterionCell(
+        value: value,
+        samples: samples,
+        target: targets?.rangeFor(criterion, name, act: act),
+        verdict: targets?.verdict(criterion, name, value, act: act),
+      );
+    }
 
     final ratios = [
       for (final c in combats) ?killDeathRatio(c),

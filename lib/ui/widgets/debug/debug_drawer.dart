@@ -118,8 +118,9 @@ class _DebugDrawerState extends State<DebugDrawer> {
   }
 }
 
-/// La poignee, toujours visible : c'est elle qui signale que l'on joue une
-/// run debug, meme tiroir ferme.
+/// La poignee, toujours visible dans toute run d'un build debug, meme tiroir
+/// ferme : elle lit `JOURNAL` dans une run normale et `DEBUG` dans une run
+/// debug.
 class _DrawerHandle extends StatelessWidget {
   final String label;
   final bool open;
