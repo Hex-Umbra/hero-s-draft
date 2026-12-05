@@ -144,6 +144,16 @@ class EnemyData implements AudioSource {
     return (spritePath: spritePath, shadowPath: shadowPath);
   }
 
+  /// Ses sprites et leurs ombres, la racine puis chaque phase qui en écrit
+  /// (A12) : ce que le registre précharge et mesure, et ce que le contrôle des
+  /// sprites parcourt.
+  Iterable<({String spritePath, String shadowPath})> get allSprites => [
+        (spritePath: spritePath, shadowPath: shadowPath),
+        for (final phase in phases)
+          if (phase.spritePath != null)
+            (spritePath: phase.spritePath!, shadowPath: phase.shadowPath!),
+      ];
+
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
   /// aucun.

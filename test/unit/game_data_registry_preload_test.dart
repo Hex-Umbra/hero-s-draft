@@ -4,6 +4,7 @@ import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/location_data.dart';
 
+import 'phase_fixtures.dart';
 import 'tier_mark_fixture.dart';
 
 void main() {
@@ -125,6 +126,64 @@ void main() {
         'assets/data/classes/gambler/combat.png',
         'assets/data/enemies/orc/sprite.png',
       ]);
+    });
+
+    test('les sprites de phase et leurs ombres sont precharges, les sprites '
+        'mesures', () {
+      final registry = GameDataRegistry(
+        cards: const [],
+        relics: const [],
+        events: const [],
+        passives: const [],
+        forgeUpgrades: const [],
+        heroes: const [],
+        enemies: [
+          EnemyData(
+            id: 'gargouille_test',
+            maxHp: 60,
+            baseDamage: 10,
+            spritePath: 'gargouille.png',
+            shadowPath: 'gargouille_shadow.png',
+            phases: [
+              // L'éveil écrit son sprite ; la phase suivante n'en écrit pas
+              // et garde le sien (A12) : rien de plus à charger.
+              phaseTest(below: 50, intents: [massue(13)]).withSprite(
+                'gargouille_eveillee.png',
+                'gargouille_eveillee_shadow.png',
+              ),
+              phaseTest(below: 25, intents: [massue(20)]),
+            ],
+          ),
+          // Une phase qui reprend le sprite de la racine : aucun doublon.
+          EnemyData(
+            id: 'statue_test',
+            maxHp: 60,
+            baseDamage: 10,
+            spritePath: 'gargouille.png',
+            shadowPath: 'gargouille_shadow.png',
+            phases: [
+              phaseTest(below: 50, intents: [massue(13)]).withSprite(
+                'gargouille.png',
+                'gargouille_shadow.png',
+              ),
+            ],
+          ),
+        ],
+      );
+
+      expect(
+        registry.imagesToPreload,
+        unorderedEquals([
+          'gargouille.png',
+          'gargouille_shadow.png',
+          'gargouille_eveillee.png',
+          'gargouille_eveillee_shadow.png',
+        ]),
+      );
+      expect(
+        registry.creatureSprites,
+        unorderedEquals(['gargouille.png', 'gargouille_eveillee.png']),
+      );
     });
 
     test('ajoute les cinq marques et le decor du lieu courant', () {

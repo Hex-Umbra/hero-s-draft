@@ -33,8 +33,9 @@ class OrnamentLayer extends PositionComponent with HasVisibility {
 /// pose au-dessus de sa tête.
 abstract class CombatEntity extends PositionComponent
     with HasGameReference<HerosDraftGame> {
-  CombatEntity({required this.metrics})
-      : ornaments = OrnamentLayer(
+  CombatEntity({required SpriteMetrics metrics})
+      : _metrics = metrics,
+        ornaments = OrnamentLayer(
           position: Vector2(metrics.feetX.toDouble(), metrics.top.toDouble()),
         ),
         super(
@@ -57,7 +58,12 @@ abstract class CombatEntity extends PositionComponent
   static const double traitTextSideX = 70;
   static const Color _traitColor = Color(0xFF69F0AE);
 
-  final SpriteMetrics metrics;
+  /// Les mesures de la créature montrée : tout ce qui se cale sur elle —
+  /// couronne, pile, boîte, masque, contour — les relit à chaque usage, si
+  /// bien qu'une créature remplacée (`wearSprite`) les déplace toutes.
+  SpriteMetrics get metrics => _metrics;
+  SpriteMetrics _metrics;
+
   final OrnamentLayer ornaments;
   late final SilhouetteFx silhouette;
 
@@ -90,6 +96,33 @@ abstract class CombatEntity extends PositionComponent
       metrics: metrics,
     );
     addAll([silhouette, ornaments]);
+  }
+
+  /// Remplace sur place la créature, son ombre et leurs [metrics] (bestiaire,
+  /// vague 6, A13) — [spritePath] et [shadowPath] nomment déjà les neuves.
+  /// La taille et l'ancre suivent le canevas neuf, la position reste : les
+  /// pieds ne bougent pas ; le calque des ornements remonte à la couronne
+  /// neuve. Le composant demeure, et avec lui survol, fiche et animations.
+  /// Seul le héros ne s'en sert pas.
+  void wearSprite(SpriteMetrics metrics) {
+    _metrics = metrics;
+    size = Vector2(
+      metrics.canvasWidth.toDouble(),
+      metrics.canvasHeight.toDouble(),
+    );
+    anchor = Anchor(
+      metrics.feetX / metrics.canvasWidth,
+      metrics.ground / metrics.canvasHeight,
+    );
+    ornaments.position =
+        Vector2(metrics.feetX.toDouble(), metrics.top.toDouble());
+    // Non chargée, l'entité montera la créature neuve à son chargement.
+    if (!isLoaded) return;
+    silhouette.wear(
+      creature: Sprite(game.images.fromCache(spritePath)),
+      shadow: Sprite(game.images.fromCache(shadowPath)),
+      metrics: metrics,
+    );
   }
 
   String get activeLocale {
@@ -260,6 +293,15 @@ abstract class CombatEntity extends PositionComponent
       _returnAboveVeil = aboveVeil;
     }
     priority = layerPriority;
+    glideToBaseScale();
+    refreshBorderVisuals();
+  }
+
+  /// L'échelle va, de celle d'à présent, à celle de base, au pas de
+  /// l'agrandissement ; [snapScale] la laisse aller tant que la base ne
+  /// change pas. Une créature remplacée y glisse aussi, sans saut, fiche
+  /// ouverte comprise.
+  void glideToBaseScale() {
     _inspectionScale?.removeFromParent();
     removeAll(children.where(_carriesScale).toList());
     _inspectionScaleTarget = baseScale;
@@ -269,7 +311,6 @@ abstract class CombatEntity extends PositionComponent
         EffectController(duration: GameConstants.inspectionSeconds),
       ),
     );
-    refreshBorderVisuals();
   }
 
   /// Les ornements reviennent, l'entité à sa taille de repos.
@@ -658,8 +699,9 @@ abstract class CombatEntity extends PositionComponent
       );
 
   /// [fireDamage] vrai : les degats viennent du Feu, et ne prennent jamais la
-  /// teinte ni le texte du Poison.
-  void triggerHitReactions(
+  /// teinte ni le texte du Poison. Rend vrai si un sursaut d'échelle part —
+  /// armure perdue ou PV perdus — : il mène l'entité à son échelle de base.
+  bool triggerHitReactions(
     EntityStats oldStats,
     EntityStats newStats, {
     bool suppressArmorChange = false,
@@ -670,6 +712,7 @@ abstract class CombatEntity extends PositionComponent
         : game.currentPhase == TurnPhase.enemy;
     final hadPoison = oldStats.statuses.any((s) => s.id == 'poison');
     final isPoisonDamage = !fireDamage && isTurnPhaseForPoison && hadPoison;
+    var bumped = false;
 
     if (!suppressArmorChange) {
       if (newStats.armure < oldStats.armure) {
@@ -682,6 +725,7 @@ abstract class CombatEntity extends PositionComponent
         );
         game.audio.onMoment(GameMoment.armorHit);
         shieldHitAnimation();
+        bumped = true;
       } else if (newStats.armure > oldStats.armure) {
         final gainedArmor = newStats.armure - oldStats.armure;
         spawnFloatingText(
@@ -719,6 +763,7 @@ abstract class CombatEntity extends PositionComponent
 
       // Visual animations feedback
       shakeAndFlashAnimation(isPoison: isPoisonDamage, isCritical: isCritical);
+      bumped = true;
 
       // Spawn particles
       spawnDamageParticles(
@@ -736,5 +781,6 @@ abstract class CombatEntity extends PositionComponent
       // meme defaut que `suppressArmorChange` corrige deja pour l'armure.
       game.audio.onMoment(GameMoment.heal);
     }
+    return bumped;
   }
 }

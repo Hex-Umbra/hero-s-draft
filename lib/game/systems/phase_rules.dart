@@ -36,6 +36,15 @@ abstract final class PhaseRules {
     return settled ?? enemies;
   }
 
+  /// La phase que l'écran montre après l'état [applied], quand il montrait
+  /// [shown] : celle de l'état s'il est vivant, sinon [shown]. Un état aux PV
+  /// nuls peut porter un indice avancé — une carte à deux coups, le premier
+  /// fait passer, le second tue (A7) — : ni cri, ni icône, ni sprite sur un
+  /// ennemi qui meurt (A14, B195). Un passage se montre quand elle dépasse
+  /// [shown].
+  static int shownPhase({required int shown, required EnemyInstance applied}) =>
+      applied.stats.currentPv > 0 ? applied.phaseIndex : shown;
+
   /// Les fractions de PV max où l'encoche se marque sur la barre de [enemy] :
   /// les seuils encore devant lui seulement, du plus haut au plus bas — un
   /// seuil franchi n'est plus marqué (A15, B194).

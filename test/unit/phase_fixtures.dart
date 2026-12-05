@@ -24,6 +24,25 @@ EnemyPhaseData phaseTest({
       shoutEn: 'Rage!',
     );
 
+/// Une phase de test qui écrit son sprite et son ombre (A12), comme l'éveil
+/// de la Gargouille.
+extension PhaseSpriteTest on EnemyPhaseData {
+  EnemyPhaseData withSprite(String spritePath, String shadowPath) =>
+      EnemyPhaseData(
+        below: below,
+        intents: intents,
+        icon: icon,
+        nameFr: nameFr,
+        nameEn: nameEn,
+        stateFr: stateFr,
+        stateEn: stateEn,
+        shoutFr: shoutFr,
+        shoutEn: shoutEn,
+        spritePath: spritePath,
+        shadowPath: shadowPath,
+      );
+}
+
 /// Une Massue de [value], nommée comme celle de l'Ogre (B193, B198) : la
 /// règle et la ligne de phase de la fiche la citent par son nom (B180, A21).
 EnemyIntent massue(int value) => EnemyIntent(

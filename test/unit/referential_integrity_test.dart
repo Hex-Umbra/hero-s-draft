@@ -687,14 +687,18 @@ void main() {
   test('chaque ennemi : sprite et ombre de meme taille, la creature au plus 11 '
       'pixels sous son sol, une ombre vide admise', () async {
     final offenders = <String>[];
+    // Ceux de ses phases aussi (bestiaire, vague 6, A12) : `metricsOf` mesure
+    // le sprite éveillé comme celui de la racine.
     for (final enemy in registry.enemies) {
-      offenders.addAll(await _spriteFaults(
-        enemy.id,
-        enemy.spritePath,
-        enemy.shadowPath,
-        allowEmptyShadow: true,
-        maxBelowFloor: 11,
-      ));
+      for (final sprite in enemy.allSprites) {
+        offenders.addAll(await _spriteFaults(
+          enemy.id,
+          sprite.spritePath,
+          sprite.shadowPath,
+          allowEmptyShadow: true,
+          maxBelowFloor: 11,
+        ));
+      }
     }
 
     expect(registry.enemies, isNotEmpty);

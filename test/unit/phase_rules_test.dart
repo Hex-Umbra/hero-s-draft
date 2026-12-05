@@ -100,4 +100,38 @@ void main() {
 
     expect(PhaseRules.notchFractions(instance(slimeTest, id: 's')), isEmpty);
   });
+
+  test('un passage ne se montre que sur un etat vivant : indice avance a 0 PV, '
+      'rien ; a 1 PV, le passage', () {
+    // Une carte a deux coups : le premier fait passer, le second tue ;
+    // l'etat garde l'indice avance (A7), l'ecran garde la phase d'avant.
+    expect(
+      PhaseRules.shownPhase(shown: 0, applied: at(ogreTest, 0, phaseIndex: 1)),
+      0,
+    );
+    expect(
+      PhaseRules.shownPhase(shown: 0, applied: at(ogreTest, 1, phaseIndex: 1)),
+      1,
+    );
+    // Deux seuils d'un coup : un seul passage, vers la plus profonde.
+    expect(
+      PhaseRules.shownPhase(
+        shown: 0,
+        applied: at(ogreDeuxSeuils, 10, phaseIndex: 2),
+      ),
+      2,
+    );
+    expect(
+      PhaseRules.shownPhase(
+        shown: 1,
+        applied: at(ogreDeuxSeuils, 0, phaseIndex: 2),
+      ),
+      1,
+    );
+    // Sans passage, la phase montree reste celle de l'etat.
+    expect(
+      PhaseRules.shownPhase(shown: 1, applied: at(ogreTest, 20, phaseIndex: 1)),
+      1,
+    );
+  });
 }
