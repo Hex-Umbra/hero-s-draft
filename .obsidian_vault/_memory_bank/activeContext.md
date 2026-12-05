@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-05 | commit: f765d3b6 -->
+<!-- last-sync: 2026-12-05 | commit: 983ce0df -->
 
 # 🧠 Contexte Actuel
 
@@ -26,7 +26,7 @@ gardés tels quels** : *Ferveur* garde ses deux tours (B167 telle quelle), le Sq
 écrite dans une session à part**, et non à l'ouverture de la vague 6 comme d'habitude, parce que la
 vague 6 attend ses sprites ; le journal le dit (`2294cc5c`).
 
-**La vague 6, le tier 3 (`0.6.6`), est à faire** et attend ses prérequis
+**La vague 6, le tier 3 (`0.6.6`), est prête à s'ouvrir** : ses prérequis sont remplis
 ([fiche](../../docs/chantier_bestiaire/vague_6_tier_3.md)). **Sa liste est tranchée le 04/12** : les sept
 ennemis, la Gargouille devenue un second porteur des phases, l'éveil (B185), et les familles des cinq
 neufs — Ogre la rage, Chevalier ignorer l'armure, Nécromancien relever les morts, Sorcière les
@@ -34,11 +34,11 @@ maléfices alternés, la Gargouille forme de tier 3 du Golem (B186). **Ses sept 
 (B51, B65), les 04 et 05/12, par la PR #71 (`f765d3b6`) : l'Orc recalé à `H8`, la Faucheuse refaite à
 `H9`, l'Ogre, la Gargouille en deux sprites (en pierre, éveillée), le Chevalier déchu, le Nécromancien
 et la Sorcière ([catalogue des ennemis](../../docs/chantier_bestiaire/catalogue_ennemis.md), §1 :
-« 7 / 7 »). Restent **les réponses du propriétaire** (classe P, sur maquettes quand elles se voient) — la
-lignée de la Faucheuse, comment une phase se lit, le choix d'intention pour un ennemi de la vague, les
-Squelettes du Nécromancien et leur prix, la signature de l'Orc, les valeurs. Son mécanisme : **les
-phases** (#15), une liste d'intentions par seuil de PV ; sa tâche à risque, l'intention annoncée qui
-doit être celle qui se résout quand un coup franchit un seuil.
+« 7 / 7 »). **Ses questions P sont tranchées le 05/12** (B187 à B193, cadrage §1.19, PR #72) : la
+Faucheuse ennemi à part ; une phase visible avant de tomber (encoche, fiche) ; l'intention annoncée
+qui se joue au passage du seuil, ce qui arrête sa tâche à risque ; le choix d'intention au seul
+Nécromancien, qui relève un Squelette à la fois ; l'Orc qui garde son cycle ; les valeurs, seuils à
+50 %. Son mécanisme : **les phases** (#15), une liste d'intentions par seuil de PV.
 
 **Le programme a été révisé le 2026-11-23, après un audit** : le visuel et une couture de lieu,
 puis le langage des intentions seul, puis les tiers 1 à 3, un par vague, puis une refonte de la
@@ -205,9 +205,8 @@ Réserves à ne pas perdre de vue :
 
 ## Prochaine étape
 
-**Le propriétaire** : le dernier prérequis de la vague 6 (le tier 3), sa liste (B185, B186) et ses sept
-sprites étant faits — répondre à ses questions P, sur maquettes
-([fiche](../../docs/chantier_bestiaire/vague_6_tier_3.md), prérequis 3).
+**Le propriétaire** : ouvrir la vague 6 (le tier 3), ses trois prérequis remplis — la liste (B185,
+B186), les sprites (PR #71), les questions P (B187 à B193) ([fiche](../../docs/chantier_bestiaire/vague_6_tier_3.md)).
 Sa porte d'entrée (orchestration §3.1) porte sur la vague 5, déjà constatée fusionnée, taguée et verte
 le 04/12. L'orchestrateur tient les catalogues du chantier. Deux cadrages restent à tenir avant leurs
 vagues : la difficulté, après le tier 3, et les boss.
