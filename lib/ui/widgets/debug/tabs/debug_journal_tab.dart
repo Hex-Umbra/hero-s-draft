@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../game/controllers/run_journal_controller.dart';
 import '../../../../models/journal/act_report.dart';
 import '../../../../models/journal/difficulty_targets.dart';
+import '../../../../models/reward_rarity.dart';
 
 /// L'onglet Journal : le point du dernier acte, le combat en cours et le pied
 /// du fichier. Il ne lit que `runJournalProvider`.
@@ -46,6 +47,15 @@ class _Row {
 String _ratio(double v) => v.toStringAsFixed(2);
 String _turns(double v) => v.toStringAsFixed(1);
 String _share(double v) => '${(v * 100).round()} %';
+
+const _rarityNames = {
+  RewardRarity.common: 'commune',
+  RewardRarity.uncommon: 'peu commune',
+  RewardRarity.rare: 'rare',
+  RewardRarity.epic: 'épique',
+  RewardRarity.legendary: 'légendaire',
+  RewardRarity.mythic: 'mythique',
+};
 
 const _rows = <_Row>[
   _Row('Tours mourir / tuer', Criterion.killDeathRatio, 'all', _ratio),
@@ -105,7 +115,7 @@ class _ActReportBlock extends StatelessWidget {
         _cellOf(last, Criterion.powerRatio, 'priceToBudget')?.value;
 
     String eco(String key) =>
-        (economy?.cells[key]?.value ?? 0).round().toString();
+        economy?.cells[key]?.value?.round().toString() ?? '—';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,6 +133,13 @@ class _ActReportBlock extends StatelessWidget {
           'Économie  or +${eco('goldGained')} / −${eco('goldSpent')}'
           ' · cartes +${eco('cardsAdded')} / −${eco('cardsRemoved')}'
           ' · deck ${eco('deckSize')}',
+          style: const TextStyle(fontSize: 11),
+        ),
+        Text(
+          'Proposées  ${[
+            for (final rarity in RewardRarity.values)
+              '${_rarityNames[rarity]} ${eco('offered_${rarity.name}')}',
+          ].join(' · ')}',
           style: const TextStyle(fontSize: 11),
         ),
         const SizedBox(height: 8),
