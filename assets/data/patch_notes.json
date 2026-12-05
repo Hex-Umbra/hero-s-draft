@@ -1,5 +1,32 @@
 [
   {
+    "version": "0.6.6",
+    "date": "2026-12-05",
+    "title": "La Rage et l'Éveil",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "Six nouveaux ennemis rejoignent le bestiaire à partir de l'acte 11 : la Squelette faucheuse, le Nécromancien novice, le Chevalier déchu, la Sorcière des marais, l'Ogre bourrin et la Gargouille animée.",
+          "Certains ennemis changent quand ils faiblissent : sous 50 % de ses PV, l'Ogre bourrin entre en rage et la Gargouille animée s'éveille, avec de nouvelles attaques. Une encoche marque ce seuil sur leur barre de vie, et leur fiche dit ce qui vient.",
+          "Au passage du seuil, l'ennemi lance « 💢 Rage ! » ou « 👁️ Éveil ! », une icône apparaît sous sa barre de vie, et la Gargouille se dresse sous une nouvelle apparence.",
+          "L'attaque déjà annoncée par un ennemi qui change se joue toujours : ses nouvelles attaques commencent à l'annonce suivante. Un coup mortel ne déclenche pas le changement.",
+          "Le Nécromancien novice relève un Squelette à la fois ; tant que le sien tient debout, il vous frappe d'un Trait d'ombre. Sa fiche le dit : « Invoque s'il n'a pas de Squelette ; sinon, Trait d'ombre 7 ».",
+          "Le Chevalier déchu porte une Frappe perçante qui ignore toute votre Armure, annoncée par une nouvelle pastille d'intention, « Attaque perçante » : une flèche qui traverse un bouclier.",
+          "La Squelette faucheuse vous inflige une Faiblesse avant de faucher plus fort, et la Sorcière des marais alterne Poison et Gel."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "L'Orc Furieux est redessiné : un nouveau sprite, plus grand."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.5",
     "date": "2026-12-04",
     "title": "La Meute Sort des Ombres",
