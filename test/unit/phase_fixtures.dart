@@ -24,6 +24,21 @@ EnemyPhaseData phaseTest({
       shoutEn: 'Rage!',
     );
 
+/// Une Massue de [value], nommée comme celle de l'Ogre (B193, B198) : la
+/// règle et la ligne de phase de la fiche la citent par son nom (B180, A21).
+EnemyIntent massue(int value) => EnemyIntent(
+      attackIntent(value).effects,
+      nameFr: 'Massue',
+      nameEn: 'Club',
+    );
+
+/// Une Frappe énorme de [value], nommée comme celle de l'Ogre (B193, B198).
+EnemyIntent frappeEnorme(int value) => EnemyIntent(
+      attackIntent(value).effects,
+      nameFr: 'Frappe énorme',
+      nameEn: 'Mighty Blow',
+    );
+
 /// L'Ogre de test : 60 PV, 10 de base, sans critique ; Massue 10, Massue 10,
 /// Frappe énorme 16 en cycle, puis, sous 50 %, la rage : Massue 13, Frappe
 /// énorme 20. Chaque intention est un objet distinct : le tirage se voit à
@@ -37,14 +52,14 @@ final EnemyData ogreTest = EnemyData(
   baseDamage: 10,
   spritePath: 'ogre_test.png',
   shadowPath: 'ogre_test_shadow.png',
-  intents: [attackIntent(10), attackIntent(10), attackIntent(16)],
+  intents: [massue(10), massue(10), frappeEnorme(16)],
   phases: [
-    phaseTest(below: 50, intents: [attackIntent(13), attackIntent(20)]),
+    phaseTest(below: 50, intents: [massue(13), frappeEnorme(20)]),
   ],
 );
 
-/// L'Ogre aux deux seuils : la rage sous 50 %, puis la fureur sous 25 %,
-/// une Frappe énorme 24 à chaque tour.
+/// L'Ogre aux deux seuils : la rage sous 50 %, puis la fureur (🔥) sous
+/// 25 %, une Frappe énorme 24 à chaque tour.
 final EnemyData ogreDeuxSeuils = EnemyData(
   id: 'ogre_deux_seuils_test',
   nameFr: 'Ogre test',
@@ -54,9 +69,19 @@ final EnemyData ogreDeuxSeuils = EnemyData(
   baseDamage: 10,
   spritePath: 'ogre_test.png',
   shadowPath: 'ogre_test_shadow.png',
-  intents: [attackIntent(10)],
+  intents: [massue(10)],
   phases: [
-    phaseTest(below: 50, intents: [attackIntent(13), attackIntent(20)]),
-    phaseTest(below: 25, intents: [attackIntent(24)]),
+    phaseTest(below: 50, intents: [massue(13), frappeEnorme(20)]),
+    EnemyPhaseData(
+      below: 25,
+      intents: [frappeEnorme(24)],
+      icon: '🔥',
+      nameFr: 'la fureur',
+      nameEn: 'fury',
+      stateFr: 'En fureur',
+      stateEn: 'Furious',
+      shoutFr: 'Fureur !',
+      shoutEn: 'Fury!',
+    ),
   ],
 );

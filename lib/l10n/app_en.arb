@@ -1341,6 +1341,42 @@
       "label": { "type": "String" }
     }
   },
+  "sheetIntentRuleConditionalOne": "Summons if it has no {summoned}; otherwise, {label}.",
+  "@sheetIntentRuleConditionalOne": {
+    "placeholders": {
+      "summoned": { "type": "String" },
+      "label": { "type": "String" }
+    }
+  },
+  "sheetPhaseNext": "Below {below}% of its HP, {name}: {intents}",
+  "@sheetPhaseNext": {
+    "placeholders": {
+      "below": { "type": "int" },
+      "name": { "type": "String" },
+      "intents": { "type": "String" }
+    }
+  },
+  "sheetPhaseCurrent": "{icon} {state}: {intents}",
+  "@sheetPhaseCurrent": {
+    "placeholders": {
+      "icon": { "type": "String" },
+      "state": { "type": "String" },
+      "intents": { "type": "String" }
+    }
+  },
+  "sheetPhaseSequence": "{intents}.",
+  "@sheetPhaseSequence": {
+    "placeholders": {
+      "intents": { "type": "String" }
+    }
+  },
+  "sheetPhaseThen": "then",
+  "sheetPhaseEveryTurn": "{label}, every turn.",
+  "@sheetPhaseEveryTurn": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
   "heroHpBar": "{current} / {max} HP",
   "@heroHpBar": {
     "placeholders": {

@@ -1690,6 +1690,34 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String sheetIntentRuleConditionalOne(String summoned, String label) {
+    return 'Invoque s\'il n\'a pas de $summoned ; sinon, $label.';
+  }
+
+  @override
+  String sheetPhaseNext(int below, String name, String intents) {
+    return 'Sous $below % de ses PV, $name : $intents';
+  }
+
+  @override
+  String sheetPhaseCurrent(String icon, String state, String intents) {
+    return '$icon $state : $intents';
+  }
+
+  @override
+  String sheetPhaseSequence(String intents) {
+    return '$intents.';
+  }
+
+  @override
+  String get sheetPhaseThen => 'puis';
+
+  @override
+  String sheetPhaseEveryTurn(String label) {
+    return '$label, à chaque tour.';
+  }
+
+  @override
   String heroHpBar(int current, int max) {
     return '$current / $max PV';
   }
