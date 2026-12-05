@@ -624,6 +624,7 @@ void main() {
         ['👁️ Éveillée : Griffes 6×2, à chaque tour.']);
     expect(sheet(awake, en).phaseLines,
         ['👁️ Awakened: Claws 6×2, every turn.']);
+    expect(sheet(awake, fr).notches, isEmpty);
 
     // Le Nécromancien : la condition, et rien de tel pour les cycles.
     final necro = instance(real('necromancien_novice'));

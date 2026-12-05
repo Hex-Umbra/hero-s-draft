@@ -387,8 +387,12 @@ void main() {
       {'ogre_bourrin', 'gargouille_animee'},
     );
     for (final shipped in registry.enemies) {
-      if (shipped.phases.isNotEmpty) continue;
-      expect(jsonOf(shipped.allIntents), jsonOf(shipped.intents),
+      expect(
+          jsonOf(shipped.allIntents),
+          jsonOf([
+            ...shipped.intents,
+            for (final phase in shipped.phases) ...phase.intents,
+          ]),
           reason: shipped.id);
     }
   });
