@@ -1520,7 +1520,7 @@ void main() {
     test('cycle inchange : le pas suivant, modulo', () {
       // Un dé vide lève à son premier tirage : le cycle ne le lit pas.
       start(ScriptedRandom(const []));
-      expect(ratTest.intentMode, IntentMode.cycle);
+      expect(ratTest.intentModeAt(0), IntentMode.cycle);
 
       var rat = instance(ratTest, id: 'r');
       final steps = <int>[];

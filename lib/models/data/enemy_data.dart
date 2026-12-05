@@ -168,9 +168,6 @@ class EnemyData implements AudioSource {
     return null;
   }
 
-  /// Comment il choisit son intention dans sa première phase.
-  IntentMode get intentMode => intentModeAt(0);
-
   /// Comment il choisit son intention dans la phase [phase] : le mode se
   /// déduit de cette seule liste (A9).
   IntentMode intentModeAt(int phase) => _modeOf(intentsAt(phase));

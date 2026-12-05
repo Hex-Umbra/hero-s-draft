@@ -1181,21 +1181,21 @@ void main() {
     test('intentMode : cycle, tirage, condition', () {
       expect(
         EnemyData.fromJson(enemy([intent(damage(3)), intent(damage(9))]))
-            .intentMode,
+            .intentModeAt(0),
         IntentMode.cycle,
       );
       expect(
         EnemyData.fromJson(enemy([
           intent(damage(3), weight: 2),
           intent(damage(9), weight: 1),
-        ])).intentMode,
+        ])).intentModeAt(0),
         IntentMode.weighted,
       );
       expect(
         EnemyData.fromJson(enemy([
           intent(summon(), when: 'can_summon'),
           intent(damage(6)),
-        ])).intentMode,
+        ])).intentModeAt(0),
         IntentMode.conditional,
       );
     });

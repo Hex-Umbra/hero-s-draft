@@ -271,7 +271,7 @@ void main() {
         named('Massue', 'Club', 13),
       ]),
     ]));
-    expect(data.intentMode, IntentMode.cycle);
+    expect(data.intentModeAt(0), IntentMode.cycle);
     expect(data.intentModeAt(0), IntentMode.cycle);
     expect(data.intentModeAt(1), IntentMode.weighted);
     expect(data.intentModeAt(2), IntentMode.conditional);
@@ -361,7 +361,6 @@ void main() {
     expect(data.phases, isEmpty);
     expect(jsonOf(data.allIntents), jsonOf(data.intents));
     expect(jsonOf(data.intentsAt(0)), jsonOf(data.intents));
-    expect(data.intentModeAt(0), data.intentMode);
     expect(data.spriteAt(0),
         (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
 

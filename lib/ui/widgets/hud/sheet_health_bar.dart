@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../game/systems/phase_notch.dart';
@@ -113,13 +114,5 @@ class _NotchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_NotchPainter oldDelegate) =>
-      !_sameFractions(oldDelegate.fractions, fractions);
-
-  static bool _sameFractions(List<double> a, List<double> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
-  }
+      !listEquals(oldDelegate.fractions, fractions);
 }
