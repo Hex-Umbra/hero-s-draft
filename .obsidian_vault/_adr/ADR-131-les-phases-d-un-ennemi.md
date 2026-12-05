@@ -10,9 +10,11 @@ description: Enemy phases (P-05 wave 6) — an optional "phases" key next to the
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.18 à §1.20 —
 les questions P du tier 3 tranchées le 05/12 sur maquettes, « Tout recommandé » ; avec B180 et B184
 acquises). **Vague 6 du [chantier du bestiaire](../../docs/chantier_bestiaire/README.md), le tier 3,
-livrée sur la branche `feat/v0.6.6-bestiaire-tier-3` le 2026-12-05, en attente du test, de la PR, de
-la fusion et du tag du propriétaire.** Première vague de la méthode allégée, à l'essai (README du
-chantier, §6) : un seul [fichier de lot](../../docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md),
+livrée sur la branche `feat/v0.6.6-bestiaire-tier-3` le 2026-12-05 ; testée et validée par le
+propriétaire le 2026-12-05 (11 sur 11), fusionnée dans `main` le 2026-12-05 par la PR #73
+(`1ccc4791`), taguée `v0.6.6` sur ce commit, CI de `main` verte — close, constatée le 2026-12-05.**
+Première vague de la méthode allégée, à l'essai (README du chantier, §6), gardée le 2026-12-05 par
+[ADR-133](ADR-133-la-methode-allegee-par-vagues.md) : un seul [fichier de lot](../../docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md),
 lourd, au lieu d'une spec et d'un plan (décisions A1 à A22, §2.1 ; options écartées, §6) ;
 [compte rendu](../../docs/superpowers/reports/2026-12-05-bestiaire-vague-6-compte-rendu.md) (S1 à S12).
 Livré avec [ADR-132](ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md), dans les mêmes commits.

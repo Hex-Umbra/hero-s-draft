@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-05 | commit: 198e97f1 -->
+<!-- last-sync: 2026-12-05 | commit: 1ccc4791 -->
 
 # 🧠 Contexte Actuel
 
@@ -11,21 +11,20 @@
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (§1) ; son
 déroulé — les vagues, leurs versions, le journal, les fiches, le catalogue des mécanismes et celui
 des ennemis — dans [`docs/chantier_bestiaire/`](../../docs/chantier_bestiaire/README.md). **Les
-vagues 1 à 5 sont closes**, chacune fusionnée, taguée, sa CI et sa release vertes ; le journal du
-chantier (README §4) en tient les dates et les commits.
+vagues 1 à 6 sont closes**, chacune fusionnée et taguée ; le journal du chantier (README §4) en
+tient les dates et les commits.
 
-**La vague 6, le tier 3, est livrée sur la branche `feat/v0.6.6-bestiaire-tier-3`** — vague 6 du
-chantier du bestiaire, **en attente du test, de la PR, de la fusion et du tag du propriétaire**
+**La vague 6, le tier 3, est close** : testée et validée par le propriétaire le 05/12 (11 sur 11,
+aucun défaut), **fusionnée dans `main` le 05/12 par la PR #73 (`1ccc4791`), taguée `v0.6.6`** sur ce
+commit, CI de `main` verte (run `47553032293`), la release (run `47554387970`) encore en cours à cette
+passe — constaté le 2026-12-05 par `gh`
 ([ADR-131](../_adr/ADR-131-les-phases-d-un-ennemi.md),
-[ADR-132](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md) ; livraison n° 1 ci-dessous).
-**Première vague de la méthode allégée**, à l'essai : un seul
-[fichier de lot](../../docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md), trié lourd, arrêté
-une fois à la relecture du propriétaire sur cinq questions P (B194 à B198, levées le même jour), puis
-un vérificateur, un tour ; deux parties, aucune décision absente, filet non déclenché
-([compte rendu](../../docs/superpowers/reports/2026-12-05-bestiaire-vague-6-compte-rendu.md), dont le §0,
-les tests manuels, les leçons et les statistiques s'écrivent à la clôture). **La vague 5 est close** :
-fusionnée dans `main` le 04/12 par la PR #67 (`68ab6834`), taguée `v0.6.5`, CI et release vertes —
-constaté le 04/12, et repassé à la porte d'entrée de la vague 6 le 05/12 (`main` à `439abf53`).
+[ADR-132](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md) ; livraison n° 1 ci-dessous ;
+[compte rendu](../../docs/superpowers/reports/2026-12-05-bestiaire-vague-6-compte-rendu.md)).
+Première vague de la méthode allégée : un seul
+[fichier de lot](../../docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md), trié lourd, un
+arrêt à la relecture (B194 à B198), un vérificateur, un tour ; aucune décision absente, filet non
+déclenché.
 
 **Le programme a été révisé le 2026-11-23, après un audit** : le visuel et une couture de lieu,
 puis le langage des intentions seul, puis les tiers 1 à 3, un par vague, puis une refonte de la
@@ -43,16 +42,15 @@ section de `docs/ROADMAP.md` le dit depuis le 05/12.
 d'[ADR-120](../_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D1 —,
 avec le cycle et les gabarits du
 [fichier d'orchestration](../../docs/possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md)
-§3 à §6, figé ; ni D3, ni D4, ni R31 ; autonomie `strict`. **À partir de la vague 6, la méthode
-allégée est à l'essai** ([README du chantier](../../docs/chantier_bestiaire/README.md) §6, fusionné le
-04/12 par la PR #69 ; le pourquoi dans la
-[proposition](../../docs/possible_upgrades/04-12-2026_workflow_allege_par_vagues.md)) : l'orchestrateur
-trie la vague sur sept signaux (léger, moyen, lourd), un seul fichier de lot, dans le dossier `spec/` du chantier (créé
-avec la vague 6), remplace la spec et le plan, la relecture se fait en un tour (le
-propriétaire, puis un vérificateur pour un lot lourd), la revue par tâche ne reste qu'à la tâche à
-risque ; un filet ramène à la spec et au plan. Le mod `suivi-vagues` en suit les étapes (README §0).
-**L'ADR attend le verdict du propriétaire sur l'essai** (README §6.8), que la clôture de la vague 6
-lui apportera.
+§3 à §6, figé ; ni D3 ni D4 d'ADR-120 ; autonomie `strict`. **La méthode allégée, essayée à la vague 6, est
+gardée par le propriétaire le 2026-12-05 et devient la méthode du chantier**
+([ADR-133](../_adr/ADR-133-la-methode-allegee-par-vagues.md), qui amende ADR-108 et absorbe R31 ; son
+texte au [README du chantier](../../docs/chantier_bestiaire/README.md) §6) : l'orchestrateur trie la
+vague sur sept signaux (léger, moyen, lourd), un seul fichier de lot, sous `spec/` du chantier,
+remplace la spec et le plan, la relecture se fait en un tour (le propriétaire, puis un vérificateur
+pour un lot lourd), la revue par tâche ne reste qu'à la tâche à risque ; un filet ramène à la spec et
+au plan. Le mod `suivi-vagues` en suit les étapes (README §0). **Trois amendements proposés par le
+compte rendu de la vague 6 (leçons 2 à 4) attendent le propriétaire** (ADR-133 D5) : non appliqués.
 
 **Le chantier « Économie unifiée et catalogue » est clos depuis le 2026-11-19** — P-43, P-42, P-44
 lot 1 et P-53, en neuf vagues ; sa clôture est fusionnée dans `main` (`f1ecddce`).
@@ -97,16 +95,15 @@ Réserves à ne pas perdre de vue :
   `test/unit/content_editor/entity_writer_test.dart` (« une sauvegarde ratée ne laisse aucune copie
   partielle ») une fois pendant la partie 1 de la vague 7 ; `test/unit/map_generator_test.dart`
   (« quotas are balanced and respected ») une fois le 2026-11-30, vert trois fois seul puis dans la
-  suite complète. À surveiller — la suite complète est verte le 2026-12-05 (2521 sur 2521, sur la
-  branche de la vague 6 à `198e97f1`).
+  suite complète. À surveiller — la suite complète est verte le 2026-12-05 (2521 sur 2521, sur
+  `main` à `1ccc4791`).
 - **⚠️ Les lots 1-2 de P-48 cassent toujours les sauvegardes antérieures à leurs ids de passifs en
   `snake_case`** (commit `7da5db2`) : la seule étape de `SaveMigrator` migre `attaque` →
   `attackPower`, pas l'id de passif.
 - **La version se lit dans `pubspec.yaml` et la 1ʳᵉ entrée de
   `assets/data/patch_notes.json`, jamais ici.** Sur `main`, les trois porteurs de version portent
-  celle de la vague 5 du bestiaire (fusion `68ab6834`, tag `v0.6.5`) ; sur la branche de la vague 6,
-  celle de sa note (`198e97f1`), `pubspec.yaml` et la 1ʳᵉ entrée de `patch_notes.json` d'accord le
-  2026-12-05. Les versions des vagues font foi au fichier d'orchestration, §1,
+  celle de la vague 6 du bestiaire (fusion `1ccc4791`, tag `v0.6.6`), d'accord avec le tag
+  (`verify_version.sh`, le 2026-12-05). Les versions des vagues font foi au fichier d'orchestration, §1,
   pour le chantier clos, et au README du chantier du bestiaire, §1, pour le bestiaire.
 - **Une vague vérifie par `gh` que la précédente est taguée et que sa CI/CD est verte.** Si `gh`
   ne joint pas l'API à une porte d'entrée, c'est le propriétaire qui confirme, et le journal le
@@ -114,7 +111,8 @@ Réserves à ne pas perdre de vue :
   troisième écart) ; la vague 2 a constaté la vague 1 taguée et verte le 2026-11-25, la vague 3 la
   vague 2 le 2026-11-27, la vague 4 la vague 3 le 2026-12-01, la vague 5 la vague 4 le 2026-12-03 ;
   la vague 5 elle-même est constatée taguée et verte le 2026-12-04, par sa session de clôture, puis à
-  la porte d'entrée de la vague 6 le 2026-12-05.
+  la porte d'entrée de la vague 6 le 2026-12-05 ; la vague 6, taguée, CI de `main` verte, le
+  2026-12-05 (sa release, à reconstater à la porte d'entrée de la vague 7).
 - **Les tiers A, B, C et E de `docs/ROADMAP.md` n'ont toujours pas été re-vérifiés contre le
   code** — seuls S et D l'ont été (2026-08-04).
 - **Bouton de téléchargement mort** si le build Windows échoue quand le web réussit — correctif
@@ -124,9 +122,9 @@ Réserves à ne pas perdre de vue :
 1. **Bestiaire, vague 6 — le tier 3** (2026-12-05, branche `feat/v0.6.6-bestiaire-tier-3`, ouverture
    `061f935e` sur `main` à `439abf53` ; fichier de lot `17b59721` → `dfefadba`, arrêt levé `f9cd557a`,
    partie 1 `af633dcb` → `efb9e1cc`, tâches de la partie 2 `e949767b`, partie 2 `26cb9df0` → `67d664f7`,
-   compte rendu `e63cbc0f` et `482f19e6`, note de version `198e97f1` — **livrée sur la branche
-   `feat/v0.6.6-bestiaire-tier-3` — vague 6 du chantier du bestiaire, en attente du test, de la PR, de
-   la fusion et du tag du propriétaire**) — **la rage et l'éveil.** **Les phases** (B185, B188, B189,
+   compte rendu `e63cbc0f` et `482f19e6`, note de version `198e97f1` — testée et validée par le
+   propriétaire le 05/12 (11 sur 11), **fusionnée dans `main` le 05/12 par la PR #73 (`1ccc4791`),
+   taguée `v0.6.6` — close, constatée le 05/12**) — **la rage et l'éveil.** **Les phases** (B185, B188, B189,
    B193 à B196) : une clé `phases` à côté de la racine `intents`, chaque phase son seuil `below`, sa
    liste (tout mode), son icône, trois paires de textes, un sprite au besoin ; le seuil
    `PV × 100 < below × PV max`, une fois, sans recul, jamais sur un coup mortel ; **un seul point de
@@ -206,14 +204,10 @@ Réserves à ne pas perdre de vue :
 
 ## Prochaine étape
 
-**Le propriétaire** : tester la vague 6 sur sa branche (le cahier des tests manuels du compte rendu,
-§3, que la clôture écrit), puis ouvrir la PR, fusionner et taguer ; la session de clôture constate la
-fusion, le tag et la CI, et écrit le §0, les leçons et les statistiques du compte rendu — avec le
-verdict sur l'essai de la méthode allégée (README §6.8). Le prix de l'Orc au cadrage (L1) est à
-corriger par lui.
-
-**Puis la vague 7, la difficulté (`0.6.7`)**, qui attend son cadrage (B64) : un brainstorm à tenir sur
-les tests des tiers 1 à 3 — ce fichier n'ouvre aucune vague ; le journal du chantier (README §4) en
-tient l'avancement. Le cadrage des boss reste à tenir avant la vague 10. **P-07 doit lire
+**La vague 7, la refonte de la difficulté (`0.6.7`)**, la première sous la méthode allégée adoptée
+(ADR-133) : elle attend son cadrage (B64), un brainstorm à tenir avec le propriétaire sur ses tests
+des tiers 1 à 3 ; sa fiche se complète ensuite — ce fichier n'ouvre aucune vague ; le journal du
+chantier (README §4) en tient l'avancement. **Au propriétaire** : les trois amendements proposés
+d'ADR-133 D5, et le prix de l'Orc au cadrage (L1). Le cadrage des boss reste à tenir avant la vague 10. **P-07 doit lire
 [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher
 aux animations.**

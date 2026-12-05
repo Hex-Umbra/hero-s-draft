@@ -20,6 +20,8 @@ questions sont classées T · P · D ; une valeur mesurée se change comme une d
 
 **Amendé le 2026-11-04 par [ADR-110](ADR-110-une-vague-de-plus-pour-les-charges-elementaires.md)** (brainstorm v3 D76, du 2026-11-03) sur D1 et D7 : le chantier gagne une vague — les charges élémentaires (P-53) en vague 7, la tranche 3 en vague 8.
 
+**Amendé le 2026-12-05 par [ADR-133](ADR-133-la-methode-allegee-par-vagues.md)**, par ADR-108, sur D2 et D3 pour le chantier du bestiaire : un fichier de lot à la place de la spec et du plan, et au plus un tour de vérification ; le vérificateur reste un autre que le rédacteur.
+
 ### Contexte
 
 Les trois chantiers qui restaient du programme « Identité de classe & catalogue » — P-42, P-43,

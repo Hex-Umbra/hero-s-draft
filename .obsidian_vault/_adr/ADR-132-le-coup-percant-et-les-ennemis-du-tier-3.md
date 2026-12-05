@@ -10,8 +10,9 @@ description: The piercing strike and the tier-3 enemies (P-05 wave 6) — a "pie
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.18 à §1.20,
 « Tout recommandé » ; avec B2, B27, B130, B169 et B180 acquises). **Vague 6 du
 [chantier du bestiaire](../../docs/chantier_bestiaire/README.md), le tier 3, livrée sur la branche
-`feat/v0.6.6-bestiaire-tier-3` le 2026-12-05, en attente du test, de la PR, de la fusion et du tag du
-propriétaire.** [Fichier de lot](../../docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md)
+`feat/v0.6.6-bestiaire-tier-3` le 2026-12-05 ; testée et validée par le propriétaire le 2026-12-05
+(11 sur 11), fusionnée dans `main` le 2026-12-05 par la PR #73 (`1ccc4791`), taguée `v0.6.6` sur ce
+commit, CI de `main` verte — close, constatée le 2026-12-05.** [Fichier de lot](../../docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md)
 (A23 à A32, §2.2 ; B1 à B12, §2.3) ;
 [compte rendu](../../docs/superpowers/reports/2026-12-05-bestiaire-vague-6-compte-rendu.md) (O1, O2,
 L1 à L3, S3, S4, S6, S10 à S12). Livré avec [ADR-131](ADR-131-les-phases-d-un-ennemi.md), dans les

@@ -13,6 +13,8 @@ description: Amends ADR-102 and ADR-103 after measuring three delivered waves �
 
 **Complété le 2026-11-19 par [ADR-120](ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md)**, à la clôture du chantier : les cinq amendements adoptés en vagues 4 à 6 rejoignent la méthode, D1 est confirmée par la mesure, et le gel des blueprints de D8 est échu — leur installation reste à la décision du propriétaire.
 
+**Amendé le 2026-12-05 par [ADR-133](ADR-133-la-methode-allegee-par-vagues.md)** pour le chantier du bestiaire, de la vague 7 à sa clôture : la méthode allégée (README du chantier, §6) remplace le plan (D1), la boucle de vérification (D2), la règle des trois tours (D3) et le fichier de vérifications (D4) par un fichier de lot trié selon son poids ; D5 à D7 tiennent.
+
 ### Contexte
 
 Trois vagues sont livrées et mesurées ([audit](../../docs/possible_upgrades/05-10-2026_audit_workflow_ia_et_orchestration_par_vagues.md), §1.2). Les specs et les plans prennent 73 à 76 % des jetons de chaque vague, l'implémentation 5 à 8 % ; le coût passe de 172 à 273 puis 389 $ au tarif de l'API, de 0,040 à 0,068 $ par ligne de code ajoutée. Les plans transcrivent le code : celui de la partie 2 d'E3 fait 11 136 lignes et 673 blocs, et ses vérificateurs le rejouent dans un clone. La vérification de la spec a cessé de converger : six tours et trois arrêts en vague 3, chaque tour confiant la spec entière à un panel neuf, les constats « moyens » étant pour l'essentiel des trous de test. Le gabarit de plan imposait la transcription (« cite le code tel qu'il est »), avec pour modèle de forme le plan de P-49, 3 627 lignes et 249 blocs.
