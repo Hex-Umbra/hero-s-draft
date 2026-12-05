@@ -2,18 +2,26 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/combat_state.dart';
+import '../../models/event_state.dart';
+import '../../models/inventory_state.dart';
 import '../../models/journal/act_report.dart';
 import '../../models/journal/combat_record.dart';
 import '../../models/journal/journal_event.dart';
 import '../../models/map_node.dart';
+import '../../models/shop_state.dart';
 import '../services/journal/journal_providers.dart';
+import '../services/level_up_reward_service.dart';
+import '../systems/journal/act_report_rules.dart';
 import '../systems/journal/combat_tally.dart';
 import '../systems/journal/encounter_record.dart';
+import '../systems/journal/node_snapshot.dart';
 import 'combat_controller.dart';
 import 'deck_controller.dart';
+import 'event_controller.dart';
 import 'inventory_controller.dart';
 import 'reward_controller.dart';
 import 'run_controller.dart';
+import 'shop_controller.dart';
 
 /// Pourquoi une run se clot dans le journal.
 enum RunEndCause { death, abandoned, reloaded }
@@ -116,44 +124,81 @@ class RunJournalController extends Notifier<RunJournalState> {
   /// Les combats finis de l'acte courant, dans l'ordre où ils ont fini.
   List<CombatRecord> get actCombats => List.unmodifiable(_actCombats);
 
+  /// L'économie de l'acte courant.
+  EconomyTally _economy = const EconomyTally();
+
+  /// L'acte en cours à la reprise d'une sauvegarde : son point est partiel.
+  /// Nul pour une run neuve.
+  int? _resumedAct;
+
+  /// La photo du nœud courant, prise à son entrée ; fixée par [openRun].
+  late NodeSnapshot _node;
+
   @override
   RunJournalState build() {
     ref.listen<CombatState>(combatProvider, _onCombatWrite);
     ref.listen<RunState>(runProvider, _onRunWrite);
+    ref.listen<InventoryState>(inventoryProvider, _onInventoryWrite);
+    ref.listen<DeckState>(deckProvider, _onDeckWrite);
+    ref.listen<EventState>(eventProvider, _onEventWrite);
+    ref.listen<ShopState>(shopProvider, (_, next) {
+      if (state.active) _node.sawShop(next);
+    });
     return const RunJournalState();
   }
 
   /// Ouvre un fichier pour la run que les fournisseurs portent à cet instant
-  /// et y écrit `run_start`.
+  /// et y écrit `run_start`. Une run illisible laisse le journal fermé : rien
+  /// ne remonte à l'appelant, `SaveService.load` compris.
   void openRun({bool resumed = false}) {
-    final run = ref.read(runProvider);
-    final deck = ref.read(deckProvider).masterDeck;
-    final start = ref.read(journalClockProvider)();
-    _runId = '${_stamp(start)}-${run.heroClassId}';
+    final String runId;
+    final String fileName;
+    final int act;
+    final NodeSnapshot node;
+    final Map<String, Object?> fields;
+    try {
+      final run = ref.read(runProvider);
+      final deck = ref.read(deckProvider).masterDeck;
+      final start = ref.read(journalClockProvider)();
+      runId = '${_stamp(start)}-${run.heroClassId}';
+      fileName = journalFileName(start, run.heroClassId);
+      act = run.act;
+      node = _snapshot();
+      fields = {
+        'hero': run.heroClassId,
+        'passive': run.activePassive?.id,
+        'deck': [
+          for (final card in deck)
+            {'id': card.data.id, 'rarity': card.data.rarity.name},
+        ],
+        'signatures': [for (final s in run.signatures) s.data.id],
+        'version': const String.fromEnvironment('FLUTTER_BUILD_NAME').isEmpty
+            ? null
+            : const String.fromEnvironment('FLUTTER_BUILD_NAME'),
+        'resumed': resumed,
+        'hp': run.heroStats.currentPv,
+        'maxHp': run.heroStats.maxPv,
+        'gold': ref.read(inventoryProvider).gold,
+      };
+    } catch (error) {
+      debugPrint('[journal] run illisible, journal ferme : $error');
+      _combat = null;
+      state = const RunJournalState();
+      return;
+    }
+    _runId = runId;
     _seq = 0;
     _combat = null;
     _actCombats.clear();
+    _economy = const EconomyTally();
+    _resumedAct = resumed ? act : null;
+    _node = node;
     state = RunJournalState(
       active: true,
-      fileName: journalFileName(start, run.heroClassId),
+      fileName: fileName,
       resumed: resumed,
     );
-    _emit('run_start', {
-      'hero': run.heroClassId,
-      'passive': run.activePassive?.id,
-      'deck': [
-        for (final card in deck)
-          {'id': card.data.id, 'rarity': card.data.rarity.name},
-      ],
-      'signatures': [for (final s in run.signatures) s.data.id],
-      'version': const String.fromEnvironment('FLUTTER_BUILD_NAME').isEmpty
-          ? null
-          : const String.fromEnvironment('FLUTTER_BUILD_NAME'),
-      'resumed': resumed,
-      'hp': run.heroStats.currentPv,
-      'maxHp': run.heroStats.maxPv,
-      'gold': ref.read(inventoryProvider).gold,
-    });
+    _emit('run_start', fields);
   }
 
   /// Écrit `run_end` puis ferme le journal ; sans effet s'il est déjà fermé.
@@ -212,19 +257,118 @@ class RunJournalController extends Notifier<RunJournalState> {
     _refreshView(combat);
   }
 
-  /// La fin du nœud [node] : le bilan du combat qu'il a gagné.
+  /// La fin du nœud [node] : le bilan du combat qu'il a gagné et les choix de
+  /// sa récompense, ou le choix fait à la boutique, au repos, à l'autel.
   void nodeCompleted(MapNode node) {
     if (!state.active) return;
-    _closeWonCombat(node);
+    _closeCombat(node);
+    final deck = ref.read(deckProvider).masterDeck;
+    final choice = switch (node.type) {
+      MapNodeType.shop => _node.shopChoice(
+          deck: deck,
+          purchasedHeal: ref.read(shopProvider).purchasedHeal,
+          price: ShopController.getCardPrice,
+        ),
+      MapNodeType.rest => _node.restChoice(
+          deck: deck,
+          hp: ref.read(runProvider).heroStats.currentPv,
+        ),
+      MapNodeType.relicExchange =>
+        _node.altarChoice(ref.read(inventoryProvider).relics),
+      _ => null,
+    };
+    if (choice != null) _emit('choice', choice);
   }
 
-  /// Écrit `combat_end` et garde le bilan si [node] est un nœud de combat et
-  /// que son combat est gagné ; un combat gagné sur un autre nœud est oublié.
-  void _closeWonCombat(MapNode node) {
+  /// L'XP gagnée : [amount], et [levelsGained] niveaux.
+  void xpGained(int amount, int levelsGained) {
+    if (!state.active) return;
+    _emit('economy', {
+      'source': _source(),
+      'resource': 'xp',
+      'delta': amount,
+      'balance': ref.read(runProvider).heroStats.xp,
+      'levelsGained': levelsGained,
+    });
+  }
+
+  /// La récompense de niveau [taken], prise parmi [offered] : leurs raretés
+  /// comptent dans l'économie de l'acte.
+  void levelUpChosen(DraftChoice taken, List<DraftChoice> offered) {
+    if (!state.active) return;
+    final counts = Map.of(_economy.levelUpOffered);
+    for (final choice in offered) {
+      counts[choice.rarity] = (counts[choice.rarity] ?? 0) + 1;
+    }
+    _economy = _economy.copyWith(levelUpOffered: counts);
+    _emit('choice', {
+      'kind': 'levelUp',
+      'offered': [
+        for (final choice in offered)
+          {
+            'id': choice.data.id,
+            'rarity': choice.rarity.name,
+            'amount': choice.amount,
+          },
+      ],
+      'taken': [taken.data.id],
+    });
+  }
+
+  /// L'acte se termine : son point, partiel s'il a été repris en cours.
+  void actEnded() {
+    if (!state.active) return;
+    _endAct(partial: ref.read(runProvider).act == _resumedAct);
+  }
+
+  /// Écrit `act_end`, garde le point et remet l'acte à zéro.
+  void _endAct({required bool partial}) {
+    final report = ActReportRules.compute(
+      act: ref.read(runProvider).act,
+      partial: partial,
+      combats: _actCombats,
+      economy: _economy.copyWith(
+        deckSize: ref.read(deckProvider).masterDeck.length,
+      ),
+      targets: ref.read(difficultyTargetsProvider),
+    );
+    _emit('act_end', report.toJson(previous: state.reports));
+    state = state.copyWith(reports: [...state.reports, report]);
+    _actCombats.clear();
+    _economy = const EconomyTally();
+  }
+
+  /// La mort du héros : le combat ouvert se clôt en défaite, puis le point
+  /// partiel de l'acte, puis la fin de la run.
+  void _onDeath() {
+    final tally = _openCombat;
+    if (tally != null) {
+      final combat = ref.read(combatProvider);
+      _closeInterval(tally, combat, combat);
+      tally.finish(turns: combat.turnCount);
+      _combat = null;
+      _emit(
+        'combat_end',
+        tally.endFields(
+          victory: false,
+          hpEnd: ref.read(runProvider).heroStats.currentPv,
+          rewards: null,
+        ),
+      );
+      _actCombats.add(tally.toRecord(victory: false));
+    }
+    _endAct(partial: true);
+    closeRun(RunEndCause.death);
+  }
+
+  /// Ferme le combat de la dernière rencontre à la fin de [node]. Gagné sur
+  /// un nœud de combat : écrit `combat_end`, garde le bilan et écrit les
+  /// choix de la récompense. Sinon (gagné ailleurs, ou jamais fini) : oublié.
+  void _closeCombat(MapNode node) {
     final tally = _combat;
-    if (tally == null || !tally.finished) return;
+    if (tally == null) return;
     _combat = null;
-    if (_combatNodes.contains(node.type)) {
+    if (tally.finished && _combatNodes.contains(node.type)) {
       _emit(
         'combat_end',
         tally.endFields(
@@ -234,8 +378,34 @@ class RunJournalController extends Notifier<RunJournalState> {
         ),
       );
       _actCombats.add(tally.toRecord(victory: true));
+      _rewardChoices();
     }
     state = state.copyWith(clearCombat: true);
+  }
+
+  /// Les choix de la récompense : la relique tirée, les cartes du boss.
+  void _rewardChoices() {
+    final rewards = ref.read(rewardProvider);
+    final relic = rewards.rolledRelic;
+    if (relic != null) {
+      _emit('choice', {
+        'kind': 'relic',
+        'offered': [
+          {'id': relic.id, 'rarity': relic.rarity.name},
+        ],
+        'taken': [if (rewards.isRelicCollected) relic.id],
+      });
+    }
+    if (rewards.rolledCards.isNotEmpty) {
+      _emit('choice', {
+        'kind': 'bossCards',
+        'offered': [
+          for (final card in rewards.rolledCards)
+            {'id': card.data.id, 'rarity': card.rarity.name},
+        ],
+        'taken': [for (final card in rewards.selectedCards) card.data.id],
+      });
+    }
   }
 
   /// Les récompenses de la victoire, lues dans `rewardProvider`.
@@ -320,20 +490,100 @@ class RunJournalController extends Notifier<RunJournalState> {
     );
   }
 
-  /// Une écriture de la run pendant un combat ouvert : PV du héros perdus ou
-  /// rendus, Mana dépensé pendant son tour.
+  /// Une écriture de la run : la photo d'un nœud où l'on entre ; pendant un
+  /// combat ouvert, PV du héros perdus ou rendus, Mana dépensé pendant son
+  /// tour ; puis la mort du héros.
   void _onRunWrite(RunState? prev, RunState next) {
+    if (!state.active || prev == null) return;
+    if (prev.currentNodeId != next.currentNodeId) _node = _snapshot();
     final tally = _openCombat;
-    if (tally == null || prev == null) return;
-    final hpDelta = next.heroStats.currentPv - prev.heroStats.currentPv;
-    final manaSpent = prev.heroStats.currentMana - next.heroStats.currentMana;
-    final combat = ref.read(combatProvider);
-    if (hpDelta != 0) tally.heroHpChanged(hpDelta);
-    if (manaSpent > 0 && combat.turnPhase == TurnPhase.player) {
-      tally.spendMana(manaSpent);
+    if (tally != null) {
+      final hpDelta = next.heroStats.currentPv - prev.heroStats.currentPv;
+      final manaSpent = prev.heroStats.currentMana - next.heroStats.currentMana;
+      final combat = ref.read(combatProvider);
+      if (hpDelta != 0) tally.heroHpChanged(hpDelta);
+      if (manaSpent > 0 && combat.turnPhase == TurnPhase.player) {
+        tally.spendMana(manaSpent);
+      }
+      if (hpDelta != 0 || prev.heroStats.armure != next.heroStats.armure) {
+        _refreshView(combat, run: next);
+      }
     }
-    if (hpDelta != 0) _refreshView(combat, run: next);
+    if (!prev.isDead && next.isDead) _onDeath();
   }
+
+  /// Un mouvement d'or.
+  void _onInventoryWrite(InventoryState? prev, InventoryState next) {
+    if (!state.active || prev == null) return;
+    final delta = next.gold - prev.gold;
+    if (delta == 0) return;
+    _economy = delta > 0
+        ? _economy.copyWith(goldGained: _economy.goldGained + delta)
+        : _economy.copyWith(goldSpent: _economy.goldSpent - delta);
+    _emit('economy', {
+      'source': _source(),
+      'resource': 'gold',
+      'delta': delta,
+      'balance': next.gold,
+    });
+  }
+
+  /// Un mouvement du deck : des cartes entrées ou sorties du `masterDeck`.
+  void _onDeckWrite(DeckState? prev, DeckState next) {
+    if (!state.active ||
+        prev == null ||
+        identical(prev.masterDeck, next.masterDeck)) {
+      return;
+    }
+    final diff = deckDiff(prev.masterDeck, next.masterDeck);
+    if (diff.added.isEmpty && diff.removed.isEmpty) return;
+    _economy = _economy.copyWith(
+      cardsAdded: _economy.cardsAdded + diff.added.length,
+      cardsRemoved: _economy.cardsRemoved + diff.removed.length,
+    );
+    _emit('economy', {
+      'source': _source(),
+      'resource': 'deck',
+      'added': diff.added,
+      'removed': diff.removed,
+      'balance': next.masterDeck.length,
+    });
+  }
+
+  /// Le choix d'un événement, au moment où il se résout.
+  void _onEventWrite(EventState? prev, EventState next) {
+    final event = next.activeEvent;
+    final taken = next.selectedChoice;
+    if (!state.active ||
+        (prev?.isResolved ?? false) ||
+        !next.isResolved ||
+        event == null ||
+        taken == null) {
+      return;
+    }
+    _emit('choice', {
+      'kind': 'event',
+      'offered': [
+        for (var i = 0; i < event.choices.length; i++) {'id': '${event.id}#$i'},
+      ],
+      'taken': ['${event.id}#${event.choices.indexOf(taken)}'],
+    });
+  }
+
+  /// D'où vient un mouvement d'économie : le combat ouvert, sa récompense,
+  /// sinon le type du nœud courant, sinon la carte.
+  String _source() {
+    final tally = _combat;
+    if (tally != null) return tally.finished ? 'reward' : 'combat';
+    return ref.read(runProvider).currentNodeType?.name ?? 'map';
+  }
+
+  /// La photo du nœud courant, lue dans le deck, l'inventaire et la run.
+  NodeSnapshot _snapshot() => NodeSnapshot(
+        deck: ref.read(deckProvider).masterDeck,
+        relics: ref.read(inventoryProvider).relics,
+        hp: ref.read(runProvider).heroStats.currentPv,
+      );
 
   /// La vue du combat en cours, lue dans [combat] et dans la run ([run] si
   /// elle vient d'être écrite).

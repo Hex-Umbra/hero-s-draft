@@ -52,6 +52,7 @@ class MapProgressionManager {
   }
 
   void advanceToNextWorld() {
+    if (kDebugMode) ref.read(runJournalProvider.notifier).actEnded();
     final nextAct = controller.currentState.act + 1;
     final newMap = MapGeneratorService.generateMap(act: nextAct);
     controller.updateState(

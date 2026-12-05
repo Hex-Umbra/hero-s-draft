@@ -744,6 +744,9 @@ class _DraftScreenState extends ConsumerState<DraftScreen>
 
     Future.delayed(const Duration(milliseconds: 300), () {
       if (!mounted) return;
+      ref
+          .read(runProvider.notifier)
+          .applyLevelUpReward(choice, offered: _choices);
       if (choice.isCloneOption) {
         _showCloneModal(context, ref);
         return;
@@ -752,8 +755,6 @@ class _DraftScreenState extends ConsumerState<DraftScreen>
         _showRuneCapModal(context, ref);
         return;
       }
-
-      ref.read(runProvider.notifier).applyLevelUpReward(choice);
 
       _finishDraft(ref);
     });

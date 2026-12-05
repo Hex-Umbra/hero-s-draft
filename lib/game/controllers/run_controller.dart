@@ -1,4 +1,4 @@
-import 'dart:math' show min;
+import 'dart:math' show max, min;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -437,9 +437,13 @@ class RunController extends Notifier<RunState> {
     );
   }
 
-  /// Applique une récompense de niveau tirée (spec P-41, §8.1).
-  void applyLevelUpReward(DraftChoice choice) {
-    _playerStatsManager.applyLevelUpReward(choice);
+  /// Applique une récompense de niveau tirée (spec P-41, §8.1), prise parmi
+  /// [offered] : le journal de run note l'offre entière.
+  void applyLevelUpReward(
+    DraftChoice choice, {
+    List<DraftChoice> offered = const [],
+  }) {
+    _playerStatsManager.applyLevelUpReward(choice, offered: offered);
   }
 
   /// Applique un modificateur aux règles de run propres au joueur
@@ -481,7 +485,13 @@ class RunController extends Notifier<RunState> {
     int armorPiercePercent = 0,
   }) {
     final armorBefore = state.heroStats.armure;
-    final pvBefore = state.heroStats.currentPv;
+    // Le journal reçoit le coup avant son écriture, comme les dégâts des
+    // statuts dans `startTurn` : un coup mortel compte ainsi dans le combat
+    // que la mort referme.
+    if (kDebugMode) {
+      final after = state.heroStats.takeDamage(amount, isCrit: isCrit, armorPiercePercent: armorPiercePercent);
+      ref.read(runJournalProvider.notifier).heroHit(raw: amount, absorbed: max(0, armorBefore - after.armure), hpLost: state.heroStats.currentPv - after.currentPv);
+    }
     _playerStatsManager.takeDamage(
       amount,
       isCrit: isCrit,
@@ -494,9 +504,6 @@ class RunController extends Notifier<RunState> {
     // n'arrivent pas ici — ils sont appliqués par `StatusEffectProcessor`,
     // fonction pure sans controller — et ne déclenchent donc pas le passif.
     final absorbed = armorBefore - state.heroStats.armure;
-    if (kDebugMode) {
-      ref.read(runJournalProvider.notifier).heroHit(raw: amount, absorbed: absorbed > 0 ? absorbed : 0, hpLost: pvBefore - state.heroStats.currentPv);
-    }
     if (absorbed > 0) {
       TraitSystem.dispatch(
         this,
