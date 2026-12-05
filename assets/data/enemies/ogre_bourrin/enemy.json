@@ -1,0 +1,78 @@
+{
+  "id": "ogre_bourrin",
+  "name_en": "Brute Ogre",
+  "name_fr": "Ogre bourrin",
+  "maxHp": 60,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/ogre_bourrin/sprite.png",
+  "shadowPath": "assets/data/enemies/ogre_bourrin/sprite_shadow.png",
+  "tier": 3,
+  "xp": 85,
+  "critChance": 15,
+  "gold": 22,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 16,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 50,
+      "icon": "💢",
+      "name_fr": "la rage",
+      "name_en": "rage",
+      "state_fr": "En rage",
+      "state_en": "Enraged",
+      "shout_fr": "Rage !",
+      "shout_en": "Rage!",
+      "intents": [
+        {
+          "name_fr": "Massue",
+          "name_en": "Club",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 13,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Frappe énorme",
+          "name_en": "Mighty Blow",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 20,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../game_constants.dart';
 import '../../systems/health_trail.dart';
 import '../../systems/ornament_layout.dart';
+import '../../systems/phase_notch.dart';
 import '../widgets/flame_shield_icon.dart';
 import '../widgets/linear_progress_bar.dart';
 
@@ -10,8 +11,10 @@ import '../widgets/linear_progress_bar.dart';
 /// pixels de cadre, à [markPixelScale] px réf par pixel. Celle d'un ennemi
 /// garde son dégradé rouge, « PV/PV max » et l'armure à côté (B12) ; celle du
 /// héros, le dégradé vert et la baisse animée de la barre d'aujourd'hui,
-/// « 52 / 70 PV », sans armure à côté : l'armure est dans sa paire. Elle ne
-/// décide rien et ne reçoit aucun appui : la zone de son entité le prend.
+/// « 52 / 70 PV », sans armure à côté : l'armure est dans sa paire. Celle d'un
+/// ennemi à phases porte l'encoche de chaque seuil devant lui (B188, B194).
+/// Elle ne décide rien et ne reçoit aucun appui : la zone de son entité le
+/// prend.
 class CombatHealthBar extends PositionComponent {
   CombatHealthBar.enemy()
       : this._(
@@ -99,6 +102,7 @@ class CombatHealthBar extends PositionComponent {
   late final TextComponent _hpText;
   late final PositionComponent _armorGroup;
   late final TextComponent _armorText;
+  final _NotchMarks _notches = _NotchMarks();
   HealthTrail? _trail;
   int _maxPv = 0;
   bool _hasArmor = false;
@@ -116,20 +120,26 @@ class CombatHealthBar extends PositionComponent {
 
   @override
   Future<void> onLoad() async {
-    addAll([_bar, _hpText, if (!_hero) _armorGroup]);
+    _notches.size = size;
+    // Sur la barre, sous le texte des PV, que ses traits laissent lire.
+    addAll([_bar, _notches, _hpText, if (!_hero) _armorGroup]);
     _layout();
   }
 
   /// [veil] est la part que couvre l'armure, déjà calculée (`ArmorVeil` pour
-  /// un ennemi, armure / PV max pour le héros) ; [text] est le texte écrit.
+  /// un ennemi, armure / PV max pour le héros) ; [text] est le texte écrit ;
+  /// [notches], les fractions des seuils devant l'ennemi
+  /// (`PhaseRules.notchFractions`).
   void setValues({
     required int currentPv,
     required int maxPv,
     required int armor,
     required double veil,
     required String text,
+    List<double> notches = const [],
   }) {
     _maxPv = maxPv;
+    _notches.fractions = notches;
     if (_hero) {
       final trail = _trail ??= HealthTrail(currentPv.toDouble());
       trail.setTarget(currentPv.toDouble());
@@ -174,4 +184,18 @@ class CombatHealthBar extends PositionComponent {
     _armorGroup.position.x =
         start + _hpText.size.x + GameConstants.enemyHealthBarShieldGap;
   }
+}
+
+/// Les encoches des seuils sur la barre (A15), dans son repère : un pixel de
+/// la maquette y vaut `1 / markPixelScale`.
+class _NotchMarks extends PositionComponent {
+  List<double> fractions = const [];
+
+  @override
+  void render(Canvas canvas) => PhaseNotch.paint(
+        canvas,
+        size.toRect(),
+        fractions,
+        1 / markPixelScale,
+      );
 }

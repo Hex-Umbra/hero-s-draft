@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import '../../../game/systems/intent_texts.dart';
+import '../../../game/systems/phase_rules.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
@@ -41,8 +42,17 @@ class EnemySheetView {
   final String intentSentence;
 
   /// La règle d'un ennemi qui choisit son intention, sous sa phrase (A29,
-  /// B180) ; nulle en cycle.
+  /// B180), sur la liste de sa phase ; nulle en cycle.
   final String? intentRule;
+
+  /// Les lignes de phase, sous la règle (bestiaire, vague 6, B188, A19) :
+  /// celle de la phase en cours s'il y en a une, puis celle de la suivante ;
+  /// vide pour un ennemi sans phase.
+  final List<String> phaseLines;
+
+  /// Les fractions de PV max où l'encoche se marque sur la barre de la
+  /// fiche : les seuils encore devant l'ennemi (B194).
+  final List<double> notches;
   final List<SheetEntry> traits;
   final List<SheetEntry> bonuses;
   final List<SheetEntry> alterations;
@@ -58,6 +68,8 @@ class EnemySheetView {
     required this.intentName,
     required this.intentSentence,
     this.intentRule,
+    this.phaseLines = const [],
+    this.notches = const [],
     required this.traits,
     required this.bonuses,
     required this.alterations,
@@ -87,14 +99,26 @@ class EnemySheetView {
         null => l10n.sheetIntentWaiting,
         _ when skippingCharge != null => l10n.intentSkipped(
             charges[skippingCharge]?.brokenName(locale) ?? ''),
-        _ => _sentence(
-            intent,
+        _ => IntentTexts.pierced(
             l10n,
-            (id) => statusOrChargeName(id, charges, l10n, locale),
-            IntentTexts.summonOf(enemy, locale),
+            intent.lead,
+            _sentence(
+              intent,
+              l10n,
+              (id) => statusOrChargeName(id, charges, l10n, locale),
+              IntentTexts.summonOf(enemy, locale),
+            ),
           ),
       },
-      intentRule: _rule(enemy, l10n, locale),
+      intentRule: _rule(
+        enemy,
+        enemy.currentIntents,
+        enemy.currentIntentMode,
+        l10n,
+        locale,
+      ),
+      phaseLines: _phaseLines(enemy, l10n, locale),
+      notches: PhaseRules.notchFractions(enemy),
       traits: [
         for (final entry in [
           ...StatusReadout.ofTraits(enemy, charges, l10n, locale),
@@ -115,55 +139,134 @@ class EnemySheetView {
     );
   }
 
-  /// La règle du choix d'intention de [enemy] (A29, B180), chaque option à la
-  /// valeur effective de l'instance : le tirage et ses chances, ou la
-  /// condition d'invocation et son repli. Nulle en cycle, et sans pluriel de
-  /// l'invoqué, que le registre exige.
+  /// La règle du choix d'intention de [enemy] dans la liste [intents], de
+  /// mode [mode] (A29, B180, A20), chaque option à la valeur effective de
+  /// l'instance : le tirage et ses chances, ou la condition d'invocation et
+  /// son repli — à `max` 1, l'invoqué au singulier (B190, A24). Nulle en
+  /// cycle, et sans pluriel de l'invoqué au-delà de 1, que le registre exige.
   static String? _rule(
     EnemyInstance enemy,
+    List<EnemyIntent> intents,
+    IntentMode mode,
     AppLocalizations l10n,
     String locale,
   ) {
     final data = enemy.data;
-    String label(EnemyIntent intent) {
-      final effective = EnemyIntent(
-        [for (final effect in intent.effects) enemy.effectiveEffect(effect)],
-      );
-      final name = intent.nameOf(locale);
-      return name == null
-          ? IntentTexts.label(l10n, effective)
-          : '$name ${IntentTexts.compactValue(effective.lead, l10n)}';
-    }
-
-    switch (data.intentMode) {
+    switch (mode) {
       case IntentMode.cycle:
         return null;
       case IntentMode.weighted:
-        final total = data.intents.fold(0, (sum, i) => sum + i.weight!);
+        final total = intents.fold(0, (sum, i) => sum + i.weight!);
         final options = [
-          for (final (index, intent) in data.intents.indexed)
+          for (final (index, intent) in intents.indexed)
             index == 0
-                ? l10n.intentRuleOptionFirst(label(intent), intent.weight!, total)
-                : l10n.intentRuleOption(label(intent), intent.weight!, total),
+                ? l10n.intentRuleOptionFirst(
+                    _label(enemy, intent, l10n, locale),
+                    intent.weight!,
+                    total,
+                  )
+                : l10n.intentRuleOption(
+                    _label(enemy, intent, l10n, locale),
+                    intent.weight!,
+                    total,
+                  ),
         ];
         return l10n.sheetIntentRuleWeighted(
           options.join(' ${l10n.intentRuleOr} '),
         );
       case IntentMode.conditional:
-        final plural = data.summon?.enemy.pluralName(locale);
+        final summoned = data.summon?.enemy;
         final spec = data.summonSpec;
-        if (plural == null || spec == null) return null;
-        return l10n.sheetIntentRuleConditional(
-          '${spec.max}',
-          plural,
-          label(data.intents.last),
-        );
+        if (summoned == null || spec == null) return null;
+        final fallback = _label(enemy, intents.last, l10n, locale);
+        if (spec.max == 1) {
+          return l10n.sheetIntentRuleConditionalOne(
+            summoned.getName(locale),
+            fallback,
+          );
+        }
+        final plural = summoned.pluralName(locale);
+        if (plural == null) return null;
+        return l10n.sheetIntentRuleConditional('${spec.max}', plural, fallback);
     }
+  }
+
+  /// Une option, à la valeur effective de [enemy] : son nom et sa valeur
+  /// compacte si elle en porte un, sinon le libellé de son genre (B180).
+  static String _label(
+    EnemyInstance enemy,
+    EnemyIntent intent,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final effective = EnemyIntent(
+      [for (final effect in intent.effects) enemy.effectiveEffect(effect)],
+    );
+    final name = intent.nameOf(locale);
+    return name == null
+        ? IntentTexts.label(l10n, effective)
+        : '$name ${IntentTexts.compactValue(effective.lead, l10n)}';
+  }
+
+  /// Les lignes de phase de [enemy] (B188, A19 à A21) : dans une phase, « 💢
+  /// En rage : … » ; puis, s'il en a une devant lui, la suivante seule,
+  /// « Sous 50 % de ses PV, la rage : … ».
+  static List<String> _phaseLines(
+    EnemyInstance enemy,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final phases = enemy.data.phases;
+    final index = enemy.phaseIndex;
+    return [
+      if (index > 0)
+        l10n.sheetPhaseCurrent(
+          phases[index - 1].icon,
+          phases[index - 1].stateOf(locale),
+          _phaseIntents(enemy, index, l10n, locale),
+        ),
+      if (index < phases.length)
+        l10n.sheetPhaseNext(
+          phases[index].below,
+          phases[index].nameOf(locale),
+          _phaseIntents(enemy, index + 1, l10n, locale),
+        ),
+    ];
+  }
+
+  /// La liste de la phase [phase] de [enemy], à la valeur effective : un
+  /// cycle s'énumère, joint par « , puis », et une seule intention finit par
+  /// « , à chaque tour » (A19) ; une liste tirée ou sous condition se lit par
+  /// sa règle (A20), énumérée si elle n'en a pas.
+  static String _phaseIntents(
+    EnemyInstance enemy,
+    int phase,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final intents = enemy.data.intentsAt(phase);
+    final rule = _rule(
+      enemy,
+      intents,
+      enemy.data.intentModeAt(phase),
+      l10n,
+      locale,
+    );
+    if (rule != null) return rule;
+    final labels = [
+      for (final intent in intents) _label(enemy, intent, l10n, locale),
+    ];
+    return labels.length == 1
+        ? l10n.sheetPhaseEveryTurn(labels.single)
+        : l10n.sheetPhaseSequence(
+            labels.join(', ${l10n.sheetPhaseThen} '),
+          );
   }
 
   /// La phrase de la fiche, sur le genre du premier effet (B13), ou, avec un
   /// complément, sur le genre de celui-ci ; une invocation dit son compte,
-  /// [summon], lu sur l'instance.
+  /// [summon], lu sur l'instance. Un coup perçant la finit par
+  /// `IntentTexts.pierced`.
   static String _sentence(
     EnemyIntent intent,
     AppLocalizations l10n,
@@ -189,7 +292,8 @@ class EnemySheetView {
       IntentKind.quickAttack ||
       IntentKind.attack ||
       IntentKind.heavyAttack ||
-      IntentKind.devastatingAttack =>
+      IntentKind.devastatingAttack ||
+      IntentKind.piercingAttack =>
         hits > 1
             ? l10n.sheetIntentMultiAttack(value, hits)
             : l10n.sheetIntentAttack(value),

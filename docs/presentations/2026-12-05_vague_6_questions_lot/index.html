@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vague 6, les questions P du fichier de lot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : celle des questions P du tier 3 (la veille), elle-même celle des questions de la vague 3 bis — une colonne de lecture, une section par question,
+   les options lettrées, la recommandation en encadré ambre, la table de synthèse en fin de page. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.part-title { padding-block: 40px 0; display: grid; gap: 8px; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num, th.num { text-align: right; }
+tr.known td { color: var(--muted); }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+figure.wide { flex-basis: 100%; }
+figure.zoom { flex: 1 1 240px; max-width: 520px; }
+figure.zoom2 { flex: 1 1 560px; max-width: 860px; }
+section.q > h3 { margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 6 · le tier 3 · 0.6.6</p>
+  <h1>Le fichier de lot : les questions P à trancher</h1>
+  <div class="prose">
+    <p>Cette page porte les cinq questions P nées du fichier de lot de la vague 6 (<code>docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md</code>, §6), avant l'implémentation. Elles complètent des décisions acquises qui ne se rediscutent pas : l'encoche, la fiche et le passage (B188), l'annonce qui reste (B189), les valeurs (B193), la ligne des statuts (B103, B136), le coup multiple (B170).</p>
+    <p>Chaque recommandation est déjà appliquée dans le fichier de lot, marquée « (provisoire) » : répondre « recommandé » ne change rien au lot ; une autre lettre le fait reprendre.</p>
+    <p>Les maquettes sont à l'acte 11, niveau 8, avec les valeurs de B193 (l'Ogre a 382 PV, la Gargouille 280) et un héros de niveau 8 à 140 PV. <b>Ce sont des maquettes, pas le jeu</b> : rien de ce qui est neuf n'existe encore.</p>
+    <p>Pour répondre, donnez le numéro et la lettre (par exemple « P1 a, P4 c »), ou « tout recommandé ».</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Questions">
+  <a href="#p1">P1 l'encoche après le passage</a><a href="#p2">P2 le coup mortel qui franchit le seuil</a><a href="#p3">P3 l'icône de phase dans les statuts</a><a href="#p4">P4 la lecture du coup perçant</a><a href="#p5">P5 les textes anglais</a><a href="#synthese">Récapitulatif</a>
+</nav>
+
+<section class="q" id="p1">
+  <div class="qhead">
+    <p class="qnum">P1 · A16</p>
+    <h3>L'encoche après le passage</h3>
+    <p class="ask">Une fois l'Ogre en rage, l'encoche de 50 % reste-t-elle sur sa barre ?</p>
+    <p class="context">B188 pose l'encoche, deux traits courts et une pointe, au plateau comme à la fiche, pour que le seuil se voie avant de tomber. Il ne dit pas ce qu'elle devient une fois le seuil franchi, et les maquettes de la veille se contredisaient : le plateau la gardait, la fiche non. Après le passage, l'intention annoncée reste la même attaque de 39 (B189) ; la fiche dit la rage en cours.</p>
+    <p class="context">Les fiches de cette page titrent l'intention au libellé de son genre, « Attaque Dévastatrice », avec la phrase d'aujourd'hui, comme le veut B180 (A21 du fichier de lot) : le nom « Massue » ne vit que dans la ligne de la phase. Les maquettes de la veille, qui titraient « Massue », étaient des approximations.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Elle disparaît</b> : seuls les seuils encore devant sont marqués. <span class="pill">recommandé</span> Plus rien à guetter sur cette barre, et la règle vaut telle quelle pour un boss à deux seuils.</span></li>
+    <li><span class="letter">b</span><span><b>Elle reste</b>, à sa place, jusqu'à la fin du combat.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Une encoche dit « quelque chose arrive ici » ; restée, elle marquerait un seuil qui ne fera plus rien, et un boss à deux seuils montrerait deux encoches dont une morte.</p></div>
+
+  <h3>a — elle disparaît</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p1_a_plateau.png" alt="L&#x27;Ogre à 56 % avec l&#x27;encoche, puis à 44 % en rage, sans encoche." width="1242" height="1055" loading="lazy"></div><figcaption><b>a, le plateau</b> : l'Ogre à 56 %, l'encoche à 50 % ; votre coup le fait passer à 44 % : « 💢 Rage ! », l'icône sous la barre, et la barre redevient lisse.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_a_plateau_zoom.png" alt="Les deux barres de l&#x27;Ogre agrandies." width="1402" height="672" loading="lazy"></div><figcaption><b>a</b>, zoom ×2.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_a_fiches.png" alt="Deux fiches de l&#x27;Ogre : avec l&#x27;encoche avant, sans encoche en rage." width="1360" height="556" loading="lazy"></div><figcaption><b>a, la fiche (×2)</b> : avant, l'encoche et « Sous 50 % de ses PV, la rage : … » ; en rage, plus d'encoche, et « 💢 En rage : … ».</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_a_pire.png" alt="La Gargouille éveillée sans encoche, à côté de l&#x27;Ogre à 62 % avec son encoche." width="923" height="548" loading="lazy"></div><figcaption><b>a, le pire cas</b> : la Gargouille éveillée (44 %) à côté d'un Ogre qui n'a pas encore passé son seuil (62 %). Seul l'Ogre porte une encoche : elle ne marque que ce qui peut encore arriver.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_a_pire_zoom.png" alt="Les deux barres agrandies." width="1286" height="332" loading="lazy"></div><figcaption><b>a, le pire cas</b>, zoom ×2.</figcaption></figure>
+  </div>
+
+  <h3>b — elle reste</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p1_b_plateau.png" alt="L&#x27;Ogre à 56 % avec l&#x27;encoche, puis à 44 % en rage, l&#x27;encoche restée." width="1242" height="1055" loading="lazy"></div><figcaption><b>b, le plateau</b> : le même coup ; l'encoche reste, à droite du remplissage. Sa pointe tombe juste au-dessus de l'icône de la rage.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_b_plateau_zoom.png" alt="Les deux barres de l&#x27;Ogre agrandies, l&#x27;encoche restée." width="1402" height="672" loading="lazy"></div><figcaption><b>b</b>, zoom ×2.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_b_fiches.png" alt="Deux fiches de l&#x27;Ogre, l&#x27;encoche sur les deux." width="1360" height="556" loading="lazy"></div><figcaption><b>b, la fiche (×2)</b> : l'encoche reste aussi sur la barre de la fiche.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_b_pire.png" alt="La Gargouille éveillée et l&#x27;Ogre à 62 %, chacun avec une encoche." width="923" height="548" loading="lazy"></div><figcaption><b>b, le pire cas</b> : les deux barres portent la même encoche ; seule l'icône 👁️ dit que la Gargouille a déjà passé la sienne.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_b_pire_zoom.png" alt="Les deux barres agrandies, chacune avec son encoche." width="1286" height="332" loading="lazy"></div><figcaption><b>b, le pire cas</b>, zoom ×2.</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="p2">
+  <div class="qhead">
+    <p class="qnum">P2 · A7</p>
+    <h3>Le coup mortel qui franchit le seuil</h3>
+    <p class="ask">Un coup qui tue l'Ogre en passant sous 50 % le fait-il d'abord enrager ?</p>
+    <p class="context">Le passage se décide en un seul point, à chaque écriture de l'état (A5). Un coup qui fait passer de plus de 50 % à 0 PV traverse le seuil et tue dans la même écriture. À l'acte 11, il faut pour cela un coup d'au moins la moitié des PV de l'ennemi : l'Ogre est à 60 % (229 sur 382), votre coup fait 267, 70 % de ses PV max. La mort, aujourd'hui : la pile disparaît, la créature s'estompe et s'écrase vers ses pieds en 0,4 seconde (<code>playDeath</code>) ; la troisième vignette la montre à mi-course. Le texte flottant dit les PV perdus, 229.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Pas de passage</b> : seul un ennemi aux PV au-dessus de 0 change de phase ; l'Ogre meurt sans cri ni icône. <span class="pill">recommandé</span> Ni cri ni sprite éveillé sur un ennemi qui meurt : un passage n'annonce que ce qu'il va faire, et il ne fera plus rien.</span></li>
+    <li><span class="letter">b</span><span><b>Le passage, puis la mort</b> : « 💢 Rage ! » et l'icône, et pour la Gargouille le sprite éveillé, un instant, avant que la mort ne l'emporte.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le cri ne dit rien d'utile à ce moment, et le sprite éveillé qui s'efface aussitôt se lirait comme un défaut d'affichage.</p></div>
+
+  <h3>L'Ogre</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p2_a_ogre.png" alt="Trois vignettes : l&#x27;Ogre à 60 %, le coup, sa mort sans cri." width="1856" height="1055" loading="lazy"></div><figcaption><b>a</b> : l'Ogre à 60 %, l'encoche sur sa barre ; votre coup : « −229 », la barre vide, rien d'autre ; puis il s'efface.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p2_a_ogre_zoom.png" alt="Le coup et la mort, agrandis." width="1402" height="672" loading="lazy"></div><figcaption><b>a</b>, zoom ×2 du coup et de la mort.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p2_b_ogre.png" alt="Trois vignettes : l&#x27;Ogre à 60 %, le coup avec « Rage ! », sa mort." width="1856" height="1055" loading="lazy"></div><figcaption><b>b</b> : le même coup fait aussi partir « 💢 Rage ! » et poser l'icône sous la barre ; le cri flotte encore pendant que l'Ogre s'efface.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p2_b_ogre_zoom.png" alt="Le coup et la mort, agrandis, avec le cri." width="1402" height="672" loading="lazy"></div><figcaption><b>b</b>, zoom ×2.</figcaption></figure>
+  </div>
+  <h3>La Gargouille</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p2_a_gargouille.png" alt="Trois vignettes : la Gargouille en pierre à 60 %, le coup, sa mort en pierre." width="1856" height="1028" loading="lazy"></div><figcaption><b>a</b> : la Gargouille en pierre à 60 % (168 sur 280) ; votre coup de 196 ; elle s'efface en pierre.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p2_a_gargouille_zoom.png" alt="Le coup et la mort de la Gargouille en pierre, agrandis." width="1402" height="646" loading="lazy"></div><figcaption><b>a</b>, zoom ×2.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p2_b_gargouille.png" alt="Trois vignettes : la Gargouille en pierre, puis éveillée au coup, puis sa mort éveillée." width="1856" height="1028" loading="lazy"></div><figcaption><b>b</b> : au coup, le sprite éveillé remplace la pierre, « 👁️ Éveil ! » part, et c'est la Gargouille éveillée qui s'efface. L'annonce reste l'Armure de la pierre (B189).</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p2_b_gargouille_zoom.png" alt="Le coup et la mort de la Gargouille éveillée, agrandis." width="1402" height="646" loading="lazy"></div><figcaption><b>b</b>, zoom ×2.</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="p3">
+  <div class="qhead">
+    <p class="qnum">P3 · A18</p>
+    <h3>L'icône de phase dans la ligne des statuts</h3>
+    <p class="ask">Où l'icône 👁️ (ou 💢) se range-t-elle parmi les statuts, et peut-elle se cacher sous « +N » ?</p>
+    <p class="context">B188 met l'icône de la phase dans la ligne des statuts. La ligne montre trois icônes, puis « +N » (B103) ; un trait passe toujours en tête et ne se cache jamais (B136) ; puis viennent les altérations, puis les bonus (<code>statusIcons</code>). Aucun ennemi du tier 3 n'a de trait : la vignette du milieu en prête un à la Gargouille, la riposte des slimes, pour que l'on voie où l'icône se range par rapport à lui. Les altérations : Faiblesse 1, Poison 3 ; au pire, Vulnérable 2 et Feu 5 en plus.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Après les traits, avant les altérations</b>, sans valeur, comptée dans les trois, jamais sous « +N » ; pas d'entrée dans les sections de la fiche, dont la ligne de phase dit déjà tout. <span class="pill">recommandé</span> Une phase est un état durable comme un trait, et la tête de la ligne reste aux traits (B136).</span></li>
+    <li><span class="letter">b</span><span><b>Un statut ordinaire</b>, rangé après les altérations, qui peut passer sous « +N ».</span></li>
+    <li><span class="letter">c</span><span><b>Avant les traits</b>, en tête de toute la ligne.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Sous b, la Gargouille couverte d'altérations cache justement ce qui la rend dangereuse ; sous c, l'icône de phase prend la tête que B136 réserve aux traits.</p></div>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p3_a.png" alt="Trois lignes de statuts de la Gargouille, option a." width="1856" height="468" loading="lazy"></div><figcaption><b>a</b> : 👁️ en tête sans trait, juste après le trait quand il y en a un, puis les altérations ; au pire, 👁️ reste visible et « +2 » ne cache que des altérations. Zoom ×2.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p3_b.png" alt="Trois lignes de statuts de la Gargouille, option b." width="1856" height="468" loading="lazy"></div><figcaption><b>b</b> : 👁️ après les altérations ; avec un trait, ou au pire, elle passe sous « +N » et la ligne ne dit plus que la Gargouille est éveillée. Zoom ×2.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p3_c.png" alt="Trois lignes de statuts de la Gargouille, option c." width="1856" height="468" loading="lazy"></div><figcaption><b>c</b> : 👁️ en tête, avant le trait. Sans trait, c'est la même ligne que a ; la différence ne se voit qu'avec un trait. Zoom ×2.</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="p4">
+  <div class="qhead">
+    <p class="qnum">P4 · A29</p>
+    <h3>La lecture du coup perçant du Chevalier</h3>
+    <p class="ask">Comment la pastille annonce-t-elle une Frappe perçante, qui ignore toute l'armure du héros ?</p>
+    <p class="context">Le Chevalier déchu frappe à 11 à l'acte 1 (B193) ; à l'acte 11, niveau 8, sa Frappe perçante fait 43, le palier dévastateur (20 et plus : le marteau, rouge sombre). Le héros a ici 15 d'armure, qui ne servira à rien. Sous toutes les options : l'infobulle et la fiche disent « …, en ignorant son armure. », et rien de neuf à l'impact. L'infobulle est ici dans la forme qu'elle a aujourd'hui (« À son tour, Chevalier déchu attaquera… ») ; la fiche écrit « Attaquera le héros pour 43 dégâts, en ignorant son armure. ».</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La pastille d'attaque de son palier</b> ; seule la phrase dit l'armure ignorée.</span></li>
+    <li><span class="letter">b</span><span><b>Une pastille à icône propre</b>, à la couleur du palier de son total ; son libellé, « Attaque perçante ». <span class="pill">recommandé</span> Le joueur voit d'un coup d'œil, sans survol, que son armure ne servira pas.</span></li>
+    <li><span class="letter">c</span><span><b>La pastille d'attaque, et une pastille de marque</b> à côté, sans valeur.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : b</span><p>Sous a, l'information qui change la décision du tour (poser de l'armure ou non) n'est que dans l'infobulle, qu'on n'ouvre pas au doigt ; c dit la même chose que b avec deux pastilles là où une suffit.</p></div>
+  <div class="assume"><b>L'icône est une proposition</b> : un bouclier traversé de part en part par une flèche, dessinée en pixels à la taille des icônes des pastilles (22). Aucune icône Material ne le dit ; il faudrait la dessiner dans le jeu. Sous c, la pastille de marque la reprend en bleu, la couleur de l'armure.</div>
+  <div class="grid">
+    <figure class="zoom"><div class="frame"><img src="p4_icone_x8.png" alt="L&#x27;icône proposée, agrandie huit fois, en rouge et en bleu." width="424" height="224" loading="lazy"></div><figcaption>L'icône proposée, agrandie ×8 : à la couleur du palier (b), en bleu (c).</figcaption></figure>
+  </div>
+  <h3>a — la pastille d'attaque</h3>
+  <div class="grid">
+    <figure class="zoom2"><div class="frame"><img src="p4_a.png" alt="Le Chevalier, sa pastille d&#x27;attaque et l&#x27;infobulle ; le héros à 15 d&#x27;armure." width="960" height="964" loading="lazy"></div><figcaption><b>a</b> : la pastille au marteau, comme toute attaque de 43. L'infobulle, faute de place au-dessus, s'ouvre sous la pastille.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p4_a_zoom.png" alt="La pastille et l&#x27;infobulle agrandies, option a." width="636" height="400" loading="lazy"></div><figcaption><b>a</b>, zoom ×2.</figcaption></figure>
+  </div>
+  <h3>b — une icône propre</h3>
+  <div class="grid">
+    <figure class="zoom2"><div class="frame"><img src="p4_b.png" alt="Le Chevalier, sa pastille à icône propre et l&#x27;infobulle ; le héros à 15 d&#x27;armure." width="960" height="964" loading="lazy"></div><figcaption><b>b</b> : la flèche qui traverse le bouclier, en rouge sombre comme le palier de 43.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p4_b_zoom.png" alt="La pastille et l&#x27;infobulle agrandies, option b." width="636" height="400" loading="lazy"></div><figcaption><b>b</b>, zoom ×2.</figcaption></figure>
+  </div>
+  <h3>c — l'attaque et une marque</h3>
+  <div class="grid">
+    <figure class="zoom2"><div class="frame"><img src="p4_c.png" alt="Le Chevalier, sa pastille d&#x27;attaque et une pastille de marque bleue ; le héros à 15 d&#x27;armure." width="960" height="964" loading="lazy"></div><figcaption><b>c</b> : le marteau, et à côté la marque bleue, sans valeur.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p4_c_zoom.png" alt="Les deux pastilles et l&#x27;infobulle agrandies, option c." width="636" height="400" loading="lazy"></div><figcaption><b>c</b>, zoom ×2.</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="p5">
+  <div class="qhead">
+    <p class="qnum">P5 · A32, B12</p>
+    <h3>Les textes anglais</h3>
+    <p class="ask">Ces anglais, pour les textes neufs de la vague ?</p>
+    <p class="context">Chaque texte joueur s'écrit en <code>_fr</code> et <code>_en</code>. Les noms d'intention ne valent que pour celles qu'une règle cite (B180) ; les autres se lisent au libellé de leur genre et n'ont pas besoin de nom. Pas de maquette : ces textes se lisent.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Les anglais du tableau.</b> <span class="pill">recommandé</span> Courts, dans le ton des noms anglais qui existent déjà, et tenant dans la fiche à la même longueur que le français.</span></li>
+    <li><span class="letter">b</span><span><b>D'autres</b>, ligne par ligne.</span></li>
+  </ul>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Français</th><th>Anglais recommandé</th></tr></thead>
+    <tbody>
+<tr><td>Squelette faucheuse</td><td>Reaper Skeleton</td></tr>
+<tr><td>Nécromancien novice</td><td>Novice Necromancer</td></tr>
+<tr><td>Chevalier déchu</td><td>Fallen Knight</td></tr>
+<tr><td>Sorcière des marais</td><td>Swamp Witch</td></tr>
+<tr><td>Ogre bourrin</td><td>Brute Ogre</td></tr>
+<tr><td>Gargouille animée</td><td>Animated Gargoyle</td></tr>
+<tr><td>Massue</td><td>Club</td></tr>
+<tr><td>Frappe énorme</td><td>Mighty Blow</td></tr>
+<tr><td>Griffes</td><td>Claws</td></tr>
+<tr><td>Trait d'ombre</td><td>Shadow Bolt</td></tr>
+<tr><td>la rage · En rage · « Rage ! »</td><td>rage · Enraged · « Rage! »</td></tr>
+<tr><td>l'éveil · Éveillée · « Éveil ! »</td><td>awakening · Awakened · « Awaken! »</td></tr>
+<tr><td>« Sous 50 % de ses PV, la rage : Massue 51, puis Frappe énorme 78. »</td><td>« Below 50% of its HP, rage: Club 51, then Mighty Blow 78. »</td></tr>
+<tr><td>« 💢 En rage : … »</td><td>« 💢 Enraged: … »</td></tr>
+<tr><td>« …, à chaque tour »</td><td>« …, every turn »</td></tr>
+<tr><td>« Invoque s'il n'a pas de Squelette ; sinon, Trait d'ombre 7. »</td><td>« Summons if it has no Skeleton; otherwise, Shadow Bolt 7. »</td></tr>
+<tr><td>« Attaquera le héros pour 11 dégâts, en ignorant son armure. »</td><td>« Will attack the hero for 11 damage, ignoring their armor. »</td></tr>
+<tr><td>squelettes</td><td>skeletons</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="q" id="synthese">
+  <div class="qhead"><p class="qnum">Récapitulatif</p><h3>Question → recommandation</h3></div>
+  <ul class="options">
+    <li><span class="letter">P1</span><span><a href="#p1">L'encoche après le passage</a> → <b>a</b>, elle disparaît.</span></li>
+    <li><span class="letter">P2</span><span><a href="#p2">Le coup mortel qui franchit le seuil</a> → <b>a</b>, pas de passage.</span></li>
+    <li><span class="letter">P3</span><span><a href="#p3">L'icône de phase dans les statuts</a> → <b>a</b>, après les traits, avant les altérations, jamais sous « +N ».</span></li>
+    <li><span class="letter">P4</span><span><a href="#p4">La lecture du coup perçant</a> → <b>b</b>, une pastille à icône propre, couleur du palier.</span></li>
+    <li><span class="letter">P5</span><span><a href="#p5">Les textes anglais</a> → <b>a</b>, ceux du tableau.</span></li>
+  </ul>
+</section>
+
+<footer>
+  <p>Les maquettes sont dessinées par <code>maquettes_lot.py</code>, à côté de cette page, qui importe <code>maquettes_tier3.py</code> (la page des questions P du tier 3) et, par lui, le dessin des vagues 4 et 5 : l'arc de B184, la pile d'un ennemi, l'encoche, les pastilles, la ligne des statuts, l'infobulle, la fiche, les textes flottants. Il n'y ajoute que la mort d'un ennemi, lue dans <code>enemy_card.dart</code> (<code>playDeath</code>), l'icône proposée du coup perçant et la pastille de marque. Les valeurs sont tirées de la formule du jeu (<code>effectiveEffect</code>, <code>getDamageMultiplier</code>, <code>getHpMultiplier</code>). Les sources : le décor de combat de la forêt, les sprites de l'Ogre, de la Gargouille (en pierre et éveillée), du Chevalier et de la Sorcière, exportés de leurs <code>.aseprite</code>, le Paladin de dos. Ce sont des maquettes, pas des captures du jeu.</p>
+  <p>Les décisions citées sont celles du cadrage du bestiaire, §1 (B103, B136, B170, B180, B188, B189, B193), et les lignes A5, A7, A16, A18, A29, A32 et B12 du fichier de lot.</p>
+</footer>
+</div>
+</body>
+</html>

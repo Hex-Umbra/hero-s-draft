@@ -109,6 +109,8 @@
        │   [vague 5] les statuts durables des ennemis vieillissent (B167)
        ├→ Re-roll des intentions (l'intention perdue d'un gelé est consommée) — [vague 5, ADR-130] des seuls
        │   acteurs de phaseActorIds, puis effacé (nul : tous) ; rollIntent selon le mode : cycle, poids, condition
+       │   — [vague 6, ADR-131] dans la liste de la phase courante ; le passage de phase, lui, se règle à
+       │   chaque écriture de l'état (setter de CombatController, PhaseRules.settle), l'intention annoncée gardée
        ├→ Phase → player
        └→ turnCount++
 

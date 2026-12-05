@@ -32,6 +32,8 @@ une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR n
 
 **Complété le 2026-12-04 par [ADR-129](ADR-129-les-mecanismes-du-tier-2.md) et [ADR-130](ADR-130-le-choix-d-intention.md)** (fusionnés dans `main` le 2026-12-04 par la PR #67, tagués `v0.6.5`) : la table `castable` gagne `break_armor` et `summon`, la ligne des statuts posés sur le héros admet la Faiblesse et le Vulnérable, un `damage` porte `hits` (ADR-129) ; une intention admet `weight`, `when` et un nom, `name_fr` et `name_en`, et le cycle n'est plus le seul mode (ADR-130).
 
+**Complété le 2026-12-05 par [ADR-131](ADR-131-les-phases-d-un-ennemi.md) et [ADR-132](ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md)** (livrés sur la branche `feat/v0.6.6-bestiaire-tier-3`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : un ennemi peut porter, à côté de sa liste `intents`, des listes de phase sous `phases` (ADR-131) ; un `damage` vers le héros porte `pierce` (ADR-132).
+
 ### Contexte
 
 Une intention ennemie était un couple `type` + `value` (`IntentType` : `attack`, `defend`, `buff`),

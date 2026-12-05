@@ -168,7 +168,10 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         final mark = game.images.fromCache(markPath);
         final enemyCard = EnemyCard(
           instance: enemyInstance,
-          metrics: game.metricsOf(enemyInstance.data.spritePath),
+          // La créature de sa phase (A12), que l'ennemi montre en naissant.
+          metrics: game.metricsOf(
+            enemyInstance.data.spriteAt(enemyInstance.phaseIndex).spritePath,
+          ),
           markPath: markPath,
           markPixels: Size(mark.width.toDouble(), mark.height.toDouble()),
           onTapEnemy: game.handlePlayerTargeting,

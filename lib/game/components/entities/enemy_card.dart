@@ -14,6 +14,7 @@ import '../../systems/board_unit.dart';
 import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
+import '../../systems/phase_rules.dart';
 import '../../systems/status_readout.dart';
 import '../visual_effects/frost_shell.dart';
 import '../visual_effects/silhouette_fx.dart';
@@ -31,9 +32,17 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     required this.markPath,
     required this.markPixels,
     required this.onTapEnemy,
-  }) : _armorPeak = instance.stats.armure;
+  })  : _armorPeak = instance.stats.armure,
+        _shownPhase = instance.phaseIndex;
 
   EnemyInstance instance;
+
+  /// La phase que l'écran montre : celle de [instance], sauf sur un ennemi
+  /// mort au coup qui l'a fait passer, qui garde la sienne (A14, B195).
+  int _shownPhase;
+
+  /// La couleur du cri d'un passage, celle du Brise-armure (A17).
+  static const Color _shoutColor = Color(0xFFFF6E40);
 
   /// La marque du tier et sa taille en pixels de cadre, lues à la naissance
   /// (D6) : l'arc lit la pile avant le chargement.
@@ -51,14 +60,19 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   bool get isPlayer => false;
   @override
-  String get spritePath => data.spritePath;
+  String get spritePath => data.spriteAt(_shownPhase).spritePath;
   @override
-  String get shadowPath => data.shadowPath;
+  String get shadowPath => data.spriteAt(_shownPhase).shadowPath;
 
   String get id => instance.id;
   EnemyData get data => instance.data;
   @override
   EntityStats get stats => instance.stats;
+
+  /// [instance] à la phase montrée : ce que lisent l'encoche et l'icône.
+  EnemyInstance get _shown => instance.phaseIndex == _shownPhase
+      ? instance
+      : instance.copyWith(phaseIndex: _shownPhase);
 
   bool isSelected = false;
   bool isDead = false;
@@ -204,6 +218,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       armor: stats.armure,
       veil: ArmorVeil.fraction(armor: stats.armure, peak: _armorPeak),
       text: '${stats.currentPv}/${stats.maxPv}',
+      notches: PhaseRules.notchFractions(_shown),
     );
   }
 
@@ -233,6 +248,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         l10n,
         activeLocale,
       ),
+      phase: StatusReadout.ofPhase(_shown, activeLocale),
     );
     _crest?.setStatuses(_statuses.shown, _statuses.hidden.length);
     if (isHovered) _openDrawer();
@@ -317,17 +333,31 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 
   /// L'unique application d'un etat a l'ennemi, que `updateStats` la joue tout
   /// de suite ou que `resolvePendingVisualStats` la rejoue apres l'impact.
+  /// Le passage de phase s'y montre, avec l'impact, par la différence entre
+  /// la phase montrée et celle de l'état, vivant seulement (A14) : le sprite
+  /// d'abord, pour que le coup se joue sur la créature neuve, puis le cri ;
+  /// l'icône et l'encoche suivent la phase montrée.
   void _applyInstance(
     EnemyInstance next, {
     bool fireDamage = false,
     bool suppressArmorChange = false,
   }) {
-    triggerHitReactions(
+    final phase = PhaseRules.shownPhase(shown: _shownPhase, applied: next);
+    final passage = phase > _shownPhase;
+    final worn = spritePath;
+    _shownPhase = phase;
+    final swapped = spritePath != worn;
+    if (swapped) _wearPhaseSprite();
+    final bumped = triggerHitReactions(
       stats,
       next.stats,
       fireDamage: fireDamage,
       suppressArmorChange: suppressArmorChange,
     );
+    // Le sursaut du coup mène l'ennemi à son échelle neuve ; sans lui, il y
+    // glisse.
+    if (swapped && !bumped) glideToBaseScale();
+    if (passage) _shout();
     refreshChargeVisuals(stats, next.stats);
     _armorPeak = ArmorVeil.nextPeak(
       peak: _armorPeak,
@@ -347,6 +377,30 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _refreshHealthBar();
     _refreshIntent();
     _refreshStatuses();
+  }
+
+  /// La créature de la phase montrée prend la place de l'autre, sur les mêmes
+  /// pieds, et l'arc se replace (A13, B104, B184) : ses métriques changent
+  /// la couronne, donc la barre, l'encoche, les statuts, le masque et le
+  /// contour ; la fiche ouverte suit par le rectangle que l'arc réémet.
+  /// L'arc pose l'échelle neuve d'un coup : l'ennemi garde celle qui se
+  /// voyait, pour aller à la neuve sans saut.
+  void _wearPhaseSprite() {
+    final shown = scale.clone();
+    wearSprite(game.metricsOf(spritePath));
+    game.repositionEnemies();
+    scale = shown;
+  }
+
+  /// Le cri du passage, l'icône de la phase devant (A17), sur la créature,
+  /// entre sa couronne et son centre : au-dessus des dégâts du coup.
+  void _shout() {
+    final phase = data.phases[_shownPhase - 1];
+    spawnFloatingText(
+      '${phase.icon} ${phase.shoutOf(activeLocale)}',
+      _shoutColor,
+      (crown + bodyCenter) / 2,
+    );
   }
 
   /// Fiche ouverte ou ennemi choisi : le contour ambre et son halo ; cible

@@ -60,7 +60,7 @@ jets des traits, celui de l'écho.
 >
 > | Type | Stratégie | Couches appelées |
 > |:---|:---|:---|
-> | `damage` → héros | `StrikeHeroStrategy` | `DamagePipeline.calculate`, `ChargeRules.noteHit`, `RunController.takeDamage` — depuis la vague 5, une fois par coup de `hits`, tant que le héros vit |
+> | `damage` → héros | `StrikeHeroStrategy` | `DamagePipeline.calculate`, `ChargeRules.noteHit`, `RunController.takeDamage` — depuis la vague 5, une fois par coup de `hits`, tant que le héros vit ; depuis la vague 6, sur sa branche, avec `armorPiercePercent` = `pierce` ([ADR-132](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md)) |
 > | `armor` → soi | `GainArmorStrategy` | `StatGains.apply` (`GainSource.enemyIntent`, sans règle de classe), `CombatController.updateEnemy` |
 > | `apply_status` (`might`) → soi | `ApplyStatusStrategy` | `EffectResolver.createStatus` (source `StatusSource.enemy(id de la donnée)`), `EntityStats.addStatus` |
 > | `apply_status` → héros *(vague 4)* | `ApplyStatusStrategy`, branche `hero` | une charge : `ChargeRules.pose(…, ChargeBearer.hero)` dans `run.updateHeroStats` ; un statut (`poison`) : `createStatus` sans source, `RunController.addStatus` |

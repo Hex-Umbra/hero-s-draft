@@ -1,0 +1,38 @@
+{
+  "id": "necromancien_novice",
+  "name_en": "Novice Necromancer",
+  "name_fr": "Nécromancien novice",
+  "maxHp": 26,
+  "baseDamage": 7,
+  "spritePath": "assets/data/enemies/necromancien_novice/sprite.png",
+  "shadowPath": "assets/data/enemies/necromancien_novice/sprite_shadow.png",
+  "tier": 3,
+  "xp": 130,
+  "critChance": 10,
+  "gold": 31,
+  "intents": [
+    {
+      "when": "can_summon",
+      "effects": [
+        {
+          "type": "summon",
+          "enemyId": "squelette",
+          "value": 1,
+          "max": 1,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Trait d'ombre",
+      "name_en": "Shadow Bolt",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 7,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

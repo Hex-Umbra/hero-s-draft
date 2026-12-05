@@ -172,17 +172,20 @@ class EnemyStackLayout {
 }
 
 /// Les statuts à montrer : les [traits] en tête, tous montrés et jamais sous
-/// « +N » (B103, B136) ; puis les altérations (`right`) et les bonus (`left`),
-/// pour les places que les traits laissent sur [shownStatusCount] ; le reste
-/// est caché. Les entrées passent telles quelles (§5.7).
+/// « +N » (B103, B136), puis l'icône de [phase], de même (B196) ; puis les
+/// altérations (`right`) et les bonus (`left`), pour les places qu'ils
+/// laissent sur [shownStatusCount] ; le reste est caché. Les entrées passent
+/// telles quelles (§5.7).
 ({List<StatusReadout> shown, List<StatusReadout> hidden}) statusIcons(
   ({List<StatusReadout> left, List<StatusReadout> right}) readout, {
   List<StatusReadout> traits = const [],
+  StatusReadout? phase,
 }) {
+  final always = [...traits, ?phase];
   final all = [...readout.right, ...readout.left];
-  final room = math.max(0, shownStatusCount - traits.length);
+  final room = math.max(0, shownStatusCount - always.length);
   return (
-    shown: [...traits, ...all.take(room)],
+    shown: [...always, ...all.take(room)],
     hidden: all.skip(room).toList(),
   );
 }

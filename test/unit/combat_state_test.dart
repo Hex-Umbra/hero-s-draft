@@ -167,8 +167,8 @@ void main() {
         jsonDecode(jsonEncode(sent.toJson())) as Map<String, dynamic>,
       );
 
-      expect(back.data.intentMode, mode);
-      expect(back.data.intentMode, sent.data.intentMode);
+      expect(back.data.intentModeAt(0), mode);
+      expect(back.data.intentModeAt(0), sent.data.intentModeAt(0));
       expect(
         [for (final intent in back.data.intents) intent.toJson()],
         [for (final intent in sent.data.intents) intent.toJson()],

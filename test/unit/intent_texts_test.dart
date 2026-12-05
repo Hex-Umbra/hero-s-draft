@@ -288,6 +288,51 @@ void main() {
     );
   });
 
+  test('coup percant : la phrase de l infobulle, en ignorant son armure, FR '
+      'et EN', () {
+    String inFr(EnemyIntent intent) =>
+        IntentTexts.explanation(fr, intent: intent, enemyName: 'Chevalier');
+    String inEn(EnemyIntent intent) =>
+        IntentTexts.explanation(en, intent: intent, enemyName: 'Chevalier');
+
+    expect(inFr(pierceIntent(11)),
+        'À son tour, Chevalier attaquera le héros pour 11 dégâts, en ignorant '
+        'son armure.');
+    expect(inEn(pierceIntent(11)),
+        'On its turn, Chevalier will attack the hero for 11 damage, ignoring '
+        'their armor.');
+    expect(inFr(pierceIntent(1)),
+        'À son tour, Chevalier attaquera le héros pour 1 dégât, en ignorant '
+        'son armure.');
+    expect(inFr(pierceIntent(3, hits: 2)),
+        'À son tour, Chevalier attaquera le héros 2 fois, pour 3 dégâts par '
+        'coup, en ignorant son armure.');
+    expect(inEn(pierceIntent(3, hits: 2)),
+        'On its turn, Chevalier will attack the hero 2 times, for 3 damage '
+        'per hit, ignoring their armor.');
+
+    // Un complément suit : la phrase du coup et de son complément, puis
+    // « …, en ignorant son armure. » (B197).
+    final poisoned = EnemyIntent([
+      pierceIntent(11).lead,
+      const EnemyEffect(
+        CardEffect(
+            type: 'apply_status', value: 2, statusId: 'poison', duration: 3),
+        EnemyEffectTarget.hero,
+      ),
+    ]);
+    expect(inFr(poisoned),
+        'À son tour, Chevalier attaquera le héros pour 11 dégâts et lui posera '
+        '2 Poison, en ignorant son armure.');
+    expect(inEn(poisoned),
+        'On its turn, Chevalier will attack the hero for 11 damage and apply '
+        '2 Poison, ignoring their armor.');
+
+    // Un coup sans `pierce` ne change pas.
+    expect(inFr(attackIntent(11)),
+        'À son tour, Chevalier attaquera le héros pour 11 dégâts.');
+  });
+
   test('l infobulle compte : 0 sur 2, 1 sur 2 apres une invocation, puis '
       'apres la mort d un rat, FR et EN', () {
     final leader = instance(summonerTest, id: 'S');

@@ -111,6 +111,12 @@ class DebugCombatTab extends ConsumerWidget {
                       DebugActions.setEnemyHp(ref.read, enemies[i].id, 0),
                   child: const Text('0 PV'),
                 ),
+                if (DebugActions.thresholdHp(enemies[i]) case final hp?)
+                  TextButton(
+                    onPressed: () =>
+                        DebugActions.passThreshold(ref.read, enemies[i].id),
+                    child: Text('Passer le seuil ($hp PV)'),
+                  ),
               ],
             ),
           ),

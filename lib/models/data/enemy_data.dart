@@ -1,6 +1,7 @@
 import '../../services/audio/audio_source.dart';
 import '../enemy_intent.dart';
 import '../enemy_trait.dart';
+import 'enemy_phase_data.dart';
 
 /// L'invocation résolue d'un invocateur (spec P-05 vague 5, A15) : l'ennemi
 /// qu'il invoque, et le plus d'invoqués vivants.
@@ -46,6 +47,11 @@ class EnemyData implements AudioSource {
   /// ennemi sans intention ne fait rien.
   final List<EnemyIntent> intents;
 
+  /// Ses phases après la première, dans l'ordre de leurs seuils décroissants
+  /// (bestiaire, vague 6, A1) : la phase 0 est la racine [intents], la phase
+  /// `i` est `phases[i - 1]`. Vide pour l'ennemi d'aujourd'hui.
+  final List<EnemyPhaseData> phases;
+
   /// Ses traits : des effets permanents qu'il porte dès le début du combat, au
   /// plus un par genre (spec P-05 vague 4, §4.3).
   final List<EnemyTrait> traits;
@@ -76,6 +82,7 @@ class EnemyData implements AudioSource {
     this.gold = 10,
     this.place = 1.0,
     this.intents = const [],
+    this.phases = const [],
     this.traits = const [],
     this.sfx,
   }) : summon = null;
@@ -101,6 +108,7 @@ class EnemyData implements AudioSource {
         gold = source.gold,
         place = source.place,
         intents = source.intents,
+        phases = source.phases,
         traits = traits ?? source.traits,
         summon = summon ?? source.summon,
         sfx = source.sfx;
@@ -113,10 +121,44 @@ class EnemyData implements AudioSource {
   EnemyData withSummon(SummonLink summon) =>
       EnemyData._copy(this, summon: summon);
 
-  /// L'invocation que ses intentions écrivent : l'unique couple `enemyId`,
-  /// `max` de ses `summon` ; nulle s'il n'en lance aucun.
+  /// Les intentions de toutes ses listes, la racine puis chaque phase (A10) :
+  /// ce que lisent l'invocation, le prix et les parcours des lecteurs.
+  Iterable<EnemyIntent> get allIntents => [
+        ...intents,
+        for (final phase in phases) ...phase.intents,
+      ];
+
+  /// La liste de la phase [phase] : la racine à 0, `phases[phase - 1]` après.
+  List<EnemyIntent> intentsAt(int phase) =>
+      phase == 0 ? intents : phases[phase - 1].intents;
+
+  /// Le sprite et l'ombre de la phase [phase] : ceux de la plus proche phase,
+  /// elle comprise, qui en écrit, la racine au bout (A12).
+  ({String spritePath, String shadowPath}) spriteAt(int phase) {
+    for (var i = phase; i > 0; i--) {
+      final written = phases[i - 1];
+      if (written.spritePath != null) {
+        return (spritePath: written.spritePath!, shadowPath: written.shadowPath!);
+      }
+    }
+    return (spritePath: spritePath, shadowPath: shadowPath);
+  }
+
+  /// Ses sprites et leurs ombres, la racine puis chaque phase qui en écrit
+  /// (A12) : ce que le registre précharge et mesure, et ce que le contrôle des
+  /// sprites parcourt.
+  Iterable<({String spritePath, String shadowPath})> get allSprites => [
+        (spritePath: spritePath, shadowPath: shadowPath),
+        for (final phase in phases)
+          if (phase.spritePath != null)
+            (spritePath: phase.spritePath!, shadowPath: phase.shadowPath!),
+      ];
+
+  /// L'invocation que ses intentions écrivent, toutes listes comprises :
+  /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
+  /// aucun.
   ({String enemyId, int max})? get summonSpec {
-    for (final intent in intents) {
+    for (final intent in allIntents) {
       for (final effect in intent.effects) {
         if (effect.effect.type == 'summon') {
           return (enemyId: effect.enemyId!, max: effect.max!);
@@ -126,10 +168,14 @@ class EnemyData implements AudioSource {
     return null;
   }
 
-  /// Comment il choisit son intention (spec P-05 vague 5, A26) : tirage si
-  /// ses intentions portent `weight`, condition si elles portent `when`,
-  /// cycle sinon. Le chargement refuse tout mélange.
-  IntentMode get intentMode {
+  /// Comment il choisit son intention dans la phase [phase] : le mode se
+  /// déduit de cette seule liste (A9).
+  IntentMode intentModeAt(int phase) => _modeOf(intentsAt(phase));
+
+  /// Le mode d'une liste d'intentions (spec P-05 vague 5, A26) : tirage si
+  /// elles portent `weight`, condition si elles portent `when`, cycle sinon.
+  /// Le chargement refuse tout mélange dans une liste.
+  static IntentMode _modeOf(List<EnemyIntent> intents) {
     if (intents.any((intent) => intent.weight != null)) {
       return IntentMode.weighted;
     }
@@ -139,13 +185,17 @@ class EnemyData implements AudioSource {
     return IntentMode.cycle;
   }
 
-  /// Vrai s'il porte un trait, ou si un effet d'une de ses intentions a une
-  /// ligne `priced` : il paie alors le prix d'un effet, une fois (spec P-05
-  /// vague 4, §4.5). La seule déclaration de la règle.
+  /// Vrai s'il porte un trait ou une phase, ou si un effet d'une intention
+  /// de l'une de ses listes a une ligne `priced` ou perce l'armure : il paie
+  /// alors le prix d'un effet, une fois (spec P-05 vague 4, §4.5 ; une phase
+  /// et un coup perçant, B193). La seule déclaration de la règle.
   bool get carriesEffect =>
       traits.isNotEmpty ||
-      intents.any(
-        (intent) => intent.effects.any((effect) => effect.line?.priced ?? false),
+      phases.isNotEmpty ||
+      allIntents.any(
+        (intent) => intent.effects.any(
+          (effect) => (effect.line?.priced ?? false) || effect.pierce != null,
+        ),
       );
 
   String getName(String locale) => locale == 'fr' ? nameFr : nameEn;
@@ -158,8 +208,9 @@ class EnemyData implements AudioSource {
   /// nommée par l'ennemi et l'indice de l'intention, compté depuis 0 comme le
   /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
   /// résolu au registre (A15), un mélange des modes de choix d'intention
-  /// (A26), deux `summon` qui ne nomment pas le même invoqué et le même
-  /// `max`, et un seul des deux pluriels, ou un pluriel vide.
+  /// (A26), des phases fautives (`_readPhases`), deux `summon` qui ne
+  /// nomment pas le même invoqué et le même `max`, toutes listes comprises
+  /// (A10), et un seul des deux pluriels, ou un pluriel vide.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     if (json.containsKey('summon')) {
@@ -184,9 +235,13 @@ class EnemyData implements AudioSource {
         throw FormatException('`$id`, intention $i : ${e.message}');
       }
     }
-    _checkIntentMode(id, intents);
+    _checkIntentMode('`$id`', intents);
+    final phases = _readPhases(id, json);
     final summons = {
-      for (final intent in intents)
+      for (final intent in [
+        ...intents,
+        for (final phase in phases) ...phase.intents,
+      ])
         for (final effect in intent.effects)
           if (effect.effect.type == 'summon') (effect.enemyId, effect.max),
     };
@@ -260,36 +315,79 @@ class EnemyData implements AudioSource {
       gold: json['gold'] as int? ?? 10,
       place: rawPlace.toDouble(),
       intents: intents,
+      phases: phases,
       traits: traits,
       sfx: json['sfx'] as String?,
     );
   }
 
-  /// Refuse un mélange des modes (spec P-05 vague 5, §4.5) : `weight` et
-  /// `when` sur un même ennemi, `weight` sur une partie seulement des
-  /// intentions, `when` sur la dernière, ou absente d'une autre.
-  static void _checkIntentMode(String id, List<EnemyIntent> intents) {
+  /// Les phases de [json] (bestiaire, vague 6, A1 à A3, A9) : aucune sans la
+  /// clé `phases` ; sinon une liste non vide d'objets, dont chaque faute
+  /// remonte nommée par l'ennemi et le chemin `phases[i]` de l'éditeur, compté
+  /// depuis 0. Refuse aussi des seuils qui ne décroissent pas strictement, et
+  /// un mélange des modes dans la liste d'une phase.
+  static List<EnemyPhaseData> _readPhases(
+    String id,
+    Map<String, dynamic> json,
+  ) {
+    if (!json.containsKey('phases')) return const [];
+    final raw = json['phases'];
+    if (raw is! List || raw.isEmpty) {
+      throw FormatException('`$id` : `phases` est une liste, non vide');
+    }
+    final phases = <EnemyPhaseData>[];
+    for (var i = 0; i < raw.length; i++) {
+      final where = '`$id`, `phases[$i]`';
+      final entry = raw[i];
+      if (entry is! Map<String, dynamic>) {
+        throw FormatException('$where : une phase est un objet');
+      }
+      final EnemyPhaseData phase;
+      try {
+        phase = EnemyPhaseData.fromJson(entry);
+      } on FormatException catch (e) {
+        throw FormatException('$where : ${e.message}');
+      }
+      if (phases.isNotEmpty && phase.below >= phases.last.below) {
+        throw FormatException(
+          '$where : `below` ${phase.below} ne descend pas sous '
+          '${phases.last.below}, le seuil de la phase d\'avant — les seuils '
+          'décroissent strictement',
+        );
+      }
+      _checkIntentMode(where, phase.intents);
+      phases.add(phase);
+    }
+    return phases;
+  }
+
+  /// Refuse un mélange des modes dans une liste d'intentions (spec P-05
+  /// vague 5, §4.5 ; par liste, A9) : `weight` et `when` ensemble, `weight`
+  /// sur une partie seulement des intentions, `when` sur la dernière, ou
+  /// absente d'une autre. [where] nomme l'ennemi, et la phase s'il y a lieu.
+  static void _checkIntentMode(String where, List<EnemyIntent> intents) {
     final weighted = intents.where((intent) => intent.weight != null).length;
     final conditional = intents.where((intent) => intent.when != null).length;
     if (weighted > 0 && conditional > 0) {
       throw FormatException(
-        '`$id` : `weight` et `when` ne vont pas sur un même ennemi',
+        '$where : `weight` et `when` ne vont pas sur un même ennemi, dans une '
+        "même liste d'intentions",
       );
     }
     if (weighted > 0 && weighted < intents.length) {
       throw FormatException(
-        '`$id` : `weight` est sur toutes les intentions, ou sur aucune',
+        '$where : `weight` est sur toutes les intentions, ou sur aucune',
       );
     }
     if (conditional == 0) return;
     if (intents.last.when != null) {
       throw FormatException(
-        "`$id` : la dernière intention n'a pas de `when` : elle est le repli",
+        "$where : la dernière intention n'a pas de `when` : elle est le repli",
       );
     }
     if (conditional < intents.length - 1) {
       throw FormatException(
-        '`$id` : `when` est sur toutes les intentions sauf la dernière, ou '
+        '$where : `when` est sur toutes les intentions sauf la dernière, ou '
         'sur aucune',
       );
     }

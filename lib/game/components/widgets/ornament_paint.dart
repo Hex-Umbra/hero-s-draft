@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../systems/ornament_layout.dart';
+import '../../systems/pierce_glyph.dart';
 import '../../systems/status_readout.dart';
 
 /// Les couleurs des ornements, celles des maquettes
@@ -70,28 +71,38 @@ class OutlinedLabel {
       )..layout();
 }
 
-/// Un émoji ou une icône Material, dessiné centré.
+/// Un émoji, une icône Material ou l'icône du coup perçant, dessiné centré.
 class Glyph {
   Glyph.emoji(String emoji, double size)
-      : _painter = OutlinedLabel._layout(emoji, TextStyle(fontSize: size));
+      : this._text(OutlinedLabel._layout(emoji, TextStyle(fontSize: size)));
 
   Glyph.icon(IconData icon, double size, Color color)
-      : _painter = OutlinedLabel._layout(
-          String.fromCharCode(icon.codePoint),
-          TextStyle(
-            fontSize: size,
-            color: color,
-            fontFamily: icon.fontFamily,
-            package: icon.fontPackage,
+      : this._text(
+          OutlinedLabel._layout(
+            String.fromCharCode(icon.codePoint),
+            TextStyle(
+              fontSize: size,
+              color: color,
+              fontFamily: icon.fontFamily,
+              package: icon.fontPackage,
+            ),
           ),
         );
 
-  final TextPainter _painter;
+  /// L'icône du coup perçant, un chemin de côté [size] (A29).
+  Glyph.pierce(double size, Color color)
+      : _paint = ((canvas, center) =>
+            PierceGlyph.paint(canvas, center, size, color));
 
-  void paintCentered(Canvas canvas, Offset center) => _painter.paint(
-        canvas,
-        center - Offset(_painter.width / 2, _painter.height / 2),
-      );
+  Glyph._text(TextPainter painter)
+      : _paint = ((canvas, center) => painter.paint(
+              canvas,
+              center - Offset(painter.width / 2, painter.height / 2),
+            ));
+
+  final void Function(Canvas canvas, Offset center) _paint;
+
+  void paintCentered(Canvas canvas, Offset center) => _paint(canvas, center);
 }
 
 /// Une icône de statut : son émoji, sa valeur cernée en bas à droite, à la

@@ -11,6 +11,17 @@ EnemyIntent attackIntent(int value) => EnemyIntent([
       ),
     ]);
 
+/// Un coup perçant (spec P-05 vague 6, A27) : [pierce] % de l'Armure du
+/// héros ignorée, à chacun de ses [hits] coups.
+EnemyIntent pierceIntent(int value, {int hits = 1, int pierce = 100}) =>
+    EnemyIntent([
+      EnemyEffect(
+        CardEffect(type: 'damage', value: value, hits: hits),
+        EnemyEffectTarget.hero,
+        pierce: pierce,
+      ),
+    ]);
+
 EnemyIntent guardIntent(int value) => EnemyIntent([
       EnemyEffect(
         CardEffect(type: 'armor', value: value),

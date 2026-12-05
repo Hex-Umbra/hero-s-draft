@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../../../game/systems/phase_notch.dart';
 
 /// La barre d'une fiche (spec P-05 vague 3 bis, §7.5, B106) : celle du
 /// plateau, en Flutter — rouge pour un ennemi, verte pour le héros —, ses PV
-/// dedans, son voile d'armure de la part que le rappel porte.
+/// dedans, son voile d'armure de la part que le rappel porte, et l'encoche
+/// de chaque seuil devant un ennemi à phases (B188, B194).
 class SheetHealthBar extends StatelessWidget {
   const SheetHealthBar({
     super.key,
@@ -11,6 +15,7 @@ class SheetHealthBar extends StatelessWidget {
     required this.armorVeil,
     required this.hero,
     required this.text,
+    this.notches = const [],
   });
 
   final int currentPv;
@@ -18,6 +23,9 @@ class SheetHealthBar extends StatelessWidget {
   final double armorVeil;
   final bool hero;
   final String text;
+
+  /// Les fractions des seuils devant l'ennemi (`EnemySheetView.notches`).
+  final List<double> notches;
 
   static const List<Color> _enemyFill = [
     Color(0xFF8B0000),
@@ -33,52 +41,78 @@ class SheetHealthBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final part = maxPv > 0 ? (currentPv / maxPv).clamp(0.0, 1.0) : 0.0;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: SizedBox(
-        height: 20,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const ColoredBox(color: Color(0xC8000000)),
-            FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: part,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: hero ? _heroFill : _enemyFill),
-                ),
-              ),
-            ),
-            if (armorVeil > 0)
-              FractionallySizedBox(
-                alignment: Alignment.centerLeft,
-                widthFactor: armorVeil.clamp(0.0, 1.0),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      Colors.blueAccent.withValues(alpha: 0.45),
-                      Colors.lightBlueAccent.withValues(alpha: 0.65),
-                    ]),
+    return SizedBox(
+      height: 20,
+      child: Stack(
+        fit: StackFit.expand,
+        // La pointe de l'encoche dépasse sous la barre.
+        clipBehavior: Clip.none,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const ColoredBox(color: Color(0xC8000000)),
+                FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: part,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient:
+                          LinearGradient(colors: hero ? _heroFill : _enemyFill),
+                    ),
                   ),
                 ),
-              ),
-            Center(
-              child: Text(
-                text,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  shadows: [
-                    Shadow(color: Colors.black, blurRadius: 2, offset: Offset(1, 1)),
-                  ],
-                ),
+                if (armorVeil > 0)
+                  FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: armorVeil.clamp(0.0, 1.0),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [
+                          Colors.blueAccent.withValues(alpha: 0.45),
+                          Colors.lightBlueAccent.withValues(alpha: 0.65),
+                        ]),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          // Sur la barre, sous le texte des PV, comme au plateau.
+          if (notches.isNotEmpty) CustomPaint(painter: _NotchPainter(notches)),
+          Center(
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                shadows: [
+                  Shadow(color: Colors.black, blurRadius: 2, offset: Offset(1, 1)),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Les encoches sur la barre de la fiche, à la taille de la maquette (deux
+/// pixels de maquette par point, `maquettes_tier3.py`, `sheet_notch`).
+class _NotchPainter extends CustomPainter {
+  final List<double> fractions;
+
+  const _NotchPainter(this.fractions);
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      PhaseNotch.paint(canvas, Offset.zero & size, fractions, 0.5);
+
+  @override
+  bool shouldRepaint(_NotchPainter oldDelegate) =>
+      !listEquals(oldDelegate.fractions, fractions);
 }

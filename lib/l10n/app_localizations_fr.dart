@@ -479,6 +479,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentPiercingAttack(int value) {
+    return 'Attaque perçante : $value';
+  }
+
+  @override
   String intentSummon(int value) {
     return 'Invocation : +$value';
   }
@@ -1557,6 +1562,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameSummon => 'Invocation';
 
   @override
+  String get intentNamePiercingAttack => 'Attaque perçante';
+
+  @override
+  String intentIgnoringArmor(String sentence) {
+    return '$sentence, en ignorant son armure.';
+  }
+
+  @override
   String sheetIntentAttack(int value) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1674,6 +1687,34 @@ class AppLocalizationsFr extends AppLocalizations {
       'other': '$max',
     });
     return 'Invoque tant qu\'il a moins de $_temp0 $summonedPlural ; sinon, $label.';
+  }
+
+  @override
+  String sheetIntentRuleConditionalOne(String summoned, String label) {
+    return 'Invoque s\'il n\'a pas de $summoned ; sinon, $label.';
+  }
+
+  @override
+  String sheetPhaseNext(int below, String name, String intents) {
+    return 'Sous $below % de ses PV, $name : $intents';
+  }
+
+  @override
+  String sheetPhaseCurrent(String icon, String state, String intents) {
+    return '$icon $state : $intents';
+  }
+
+  @override
+  String sheetPhaseSequence(String intents) {
+    return '$intents.';
+  }
+
+  @override
+  String get sheetPhaseThen => 'puis';
+
+  @override
+  String sheetPhaseEveryTurn(String label) {
+    return '$label, à chaque tour.';
   }
 
   @override

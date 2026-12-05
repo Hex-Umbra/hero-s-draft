@@ -537,6 +537,23 @@ void main() {
     expect(enumKeys.containsKey('intents[].type'), isFalse);
   });
 
+  test('les cles enumerees des intentions valent sous phases[]', () {
+    final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
+    for (final suffix in const [
+      'effects[].type',
+      'effects[].target',
+      'effects[].statusId',
+      'when',
+    ]) {
+      expect(enumKeys['phases[].intents[].$suffix'],
+          enumKeys['intents[].$suffix'],
+          reason: suffix);
+      expect(enumKeys['phases[].intents[].$suffix'], isNotEmpty,
+          reason: suffix);
+    }
+    expect(enumKeys.containsKey('phases[].intents[].type'), isFalse);
+  });
+
   test('les types, cibles et statuts d un trait et de sa riposte sont des '
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;

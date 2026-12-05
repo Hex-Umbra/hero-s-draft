@@ -454,6 +454,75 @@ void main() {
     expect(heroStats().chargeHits, hasLength(1));
   });
 
+  EnemyEffect pierced(int value, int percent, {int hits = 1}) => EnemyEffect(
+      CardEffect(type: 'damage', value: value, hits: hits),
+      EnemyEffectTarget.hero,
+      pierce: percent);
+
+  void startWithFervor() => run.startNewRun(
+        HeroData(id: 'h', classCard: '', maxHp: 100, maxMana: 3),
+        const PassiveData(
+          id: 'fervor',
+          trigger: RelicTrigger.onDamageTaken,
+          effectType: 'fervor',
+          value: 1,
+          duration: 2,
+        ),
+      );
+  bool fervorFed() => heroStats().statuses.any((s) => s.id == 'might');
+
+  test('coup percant a 100 : 11 contre 12 d armure, 11 PV perdus, l armure '
+      'gardee, Ferveur sans rien', () {
+    startWithFervor();
+    pose();
+    run.updateHeroStats((s) => s.copyWith(armure: 12));
+    final strike = EnemyStrike();
+    const StrikeHeroStrategy().resolve(cast(), pierced(11, 100), strike);
+    expect(heroPv(), 89);
+    expect(strike.hpLost, 11);
+    expect(heroStats().armure, 12);
+    expect(fervorFed(), isFalse);
+  });
+
+  test('a 50 : la moitie ignoree, comme la rune, Ferveur nourrie de la seule '
+      'part d armure qui protege', () {
+    startWithFervor();
+    pose();
+    run.updateHeroStats((s) => s.copyWith(armure: 12));
+    final rune = heroStats().takeDamage(11, armorPiercePercent: 50);
+    EnemyEffectResolver.resolve(cast(), [pierced(11, 50)]);
+    expect((heroPv(), heroStats().armure), (rune.currentPv, rune.armure));
+    expect((heroPv(), heroStats().armure), (95, 6));
+    expect(fervorFed(), isTrue);
+
+    // Une Armure de 1 : la moitié, arrondie, l'ignore toute ; rien ne
+    // protège, Ferveur ne reçoit rien — quand un coup ordinaire la nourrit.
+    startWithFervor();
+    pose();
+    run.updateHeroStats((s) => s.copyWith(armure: 1));
+    EnemyEffectResolver.resolve(cast(), [pierced(11, 50)]);
+    expect((heroPv(), heroStats().armure), (89, 1));
+    expect(fervorFed(), isFalse);
+    EnemyEffectResolver.resolve(cast(), [hit(11)]);
+    expect(fervorFed(), isTrue);
+  });
+
+  test('chaque coup d un coup multiple perce ; un complement suit', () {
+    pose(stats: woundedCaster(10));
+    run.updateHeroStats((s) => s.copyWith(armure: 10));
+    EnemyEffectResolver.resolve(cast(), [pierced(3, 100, hits: 2)]);
+    expect((heroPv(), heroStats().armure), (94, 10));
+
+    EnemyEffectResolver.resolve(cast(), [pierced(4, 100), drain(50)]);
+    expect((heroPv(), heroStats().armure), (90, 10));
+    expect(caster().currentPv, 12);
+
+    EnemyEffectResolver.resolve(
+        cast(), [pierced(2, 100), posed('poison', 1, duration: 3)]);
+    expect(heroPv(), 88);
+    expect(heroStats().statuses.single.id, 'poison');
+  });
+
   test('chaque ligne de castable a sa strategie, et chaque strategie sa ligne',
       () {
     expect(

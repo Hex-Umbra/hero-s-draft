@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../game/systems/intent_texts.dart';
+import '../../../game/systems/pierce_glyph.dart';
 
 /// Une pastille d'intention dessinée, celle du panneau et de la fiche d'un
 /// ennemi.
@@ -32,7 +33,13 @@ class IntentPipChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(pip.icon, color: pip.color, size: 14),
+          if (pip.pierce)
+            CustomPaint(
+              size: const Size.square(14),
+              painter: _PiercePainter(pip.color),
+            )
+          else
+            Icon(pip.icon, color: pip.color, size: 14),
           const SizedBox(width: 4),
           Text(
             pip.value,
@@ -48,4 +55,22 @@ class IntentPipChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// L'icône du coup perçant dans la pastille, à la taille de ses icônes (A29).
+class _PiercePainter extends CustomPainter {
+  final Color color;
+
+  const _PiercePainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) => PierceGlyph.paint(
+        canvas,
+        size.center(Offset.zero),
+        size.shortestSide,
+        color,
+      );
+
+  @override
+  bool shouldRepaint(_PiercePainter oldDelegate) => oldDelegate.color != color;
 }

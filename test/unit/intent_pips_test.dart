@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
+import 'package:roguelike_card_game/models/data/model_extensions.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/widgets/effect_style.dart';
@@ -49,6 +50,56 @@ void main() {
     final devastating = single(attackIntent(22));
     expect(devastating.icon, Icons.gavel);
     expect(devastating.color, const Color(0xFFC0392B));
+  });
+
+  test('coup percant : icone propre, couleur du palier de son total aux trois '
+      'seuils', () {
+    for (final (below, at) in [(5, 6), (11, 12), (19, 20)]) {
+      for (final total in [below, at]) {
+        final pip = single(pierceIntent(total));
+        final tier = single(attackIntent(total));
+        expect(pip.pierce, isTrue, reason: '$total');
+        expect(tier.pierce, isFalse, reason: '$total');
+        expect(pip.color, tier.color, reason: '$total');
+        expect(pip.value, '$total');
+      }
+      expect(single(pierceIntent(below)).color,
+          isNot(single(pierceIntent(at)).color));
+    }
+    // 3×2 : le palier de son total, 6, une Attaque.
+    final multi = single(pierceIntent(3, hits: 2, pierce: 50));
+    expect((multi.pierce, multi.color, multi.value),
+        (true, const Color(0xFFFF7675), '3×2'));
+    // Un ennemi gelé : grisée et barrée, toujours perçante.
+    final frozen = single(pierceIntent(11), skipped: true);
+    expect((frozen.pierce, frozen.color, frozen.struck),
+        (true, Colors.white38, true));
+    expect(() => IntentPips.visuals(IntentKind.piercingAttack),
+        throwsArgumentError);
+  });
+
+  test('le Chevalier livre : la pastille percante (B197)', () {
+    final knight = registry.enemies.firstWhere((e) => e.id == 'chevalier_dechu');
+    final pip = single(knight.intents.last);
+    expect(pip.pierce, isTrue);
+    expect(pip.value, '11');
+    expect(pip.color, single(attackIntent(11)).color);
+    expect(IntentTexts.label(fr, knight.intents.last), 'Attaque perçante : 11');
+    expect(IntentTexts.label(en, knight.intents.last), 'Piercing Attack: 11');
+    // Ses deux autres intentions restent des pastilles ordinaires.
+    expect(single(knight.intents.first).pierce, isFalse);
+    expect(single(knight.intents[1]).pierce, isFalse);
+  });
+
+  test('titre Attaque percante, FR et EN', () {
+    expect(IntentKind.piercingAttack.title(fr), 'Attaque perçante');
+    expect(IntentKind.piercingAttack.title(en), 'Piercing Attack');
+    expect(IntentTexts.label(fr, pierceIntent(11)), 'Attaque perçante : 11');
+    expect(IntentTexts.label(en, pierceIntent(11)), 'Piercing Attack: 11');
+    expect(IntentTexts.label(fr, pierceIntent(3, hits: 2)),
+        'Attaque perçante : 3×2');
+    expect(IntentTexts.label(en, pierceIntent(3, hits: 2)),
+        'Piercing Attack: 3×2');
   });
 
   test('les seuils 6, 12 et 20 ouvrent le palier suivant', () {

@@ -658,10 +658,10 @@ void main() {
     });
 
     test(
-        'B130 sur les dix-sept ennemis livres : le prix de la spec 4.7, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc et le Squelette exceptes',
+        'B130 sur les vingt-trois ennemis livres : le prix de la spec 4.7 et de B193, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc et le Squelette exceptes',
         () async {
       final registry = await loadGameDataRegistry(rootBundle);
-      expect(registry.enemies, hasLength(17));
+      expect(registry.enemies, hasLength(23));
       const prices = {
         'rat': 11.65,
         'slime_givre': 31.8,
@@ -680,6 +680,13 @@ void main() {
         'voleur_cryptes': 54.2,
         'golem_argile': 63.9,
         'harpie': 54.2,
+        // Le tier 3 (B193), l Orc compris plus haut a son prix d aujourd hui.
+        'squelette_faucheuse': 82.5,
+        'necromancien_novice': 132.0,
+        'chevalier_dechu': 81.7,
+        'sorciere_marais': 71.2,
+        'ogre_bourrin': 89.0,
+        'gargouille_animee': 81.8,
       };
       for (final e in registry.enemies) {
         expect(price(e), closeTo(prices[e.id]!, 0.01), reason: e.id);
@@ -691,6 +698,23 @@ void main() {
       expect((orc.xp, orc.gold), (100, 25));
       final squelette = registry.enemies.firstWhere((e) => e.id == 'squelette');
       expect((squelette.xp, squelette.gold), (50, 15));
+    });
+
+    test('le Necromancien livre : deux places, 132 avec son Squelette (B191, '
+        'B193)', () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      EnemyData shipped(String id) =>
+          registry.enemies.firstWhere((enemy) => enemy.id == id);
+      final necro = shipped('necromancien_novice');
+
+      expect(
+        EncounterSystem.footprint(necro),
+        (places: 2.0, enemies: 2),
+      );
+      // 72,9 propre (66,9 + 6 pour l invocation), plus un Squelette a 59,1.
+      expect(price(necro), closeTo(132.0, 0.01));
+      expect(price(necro) - price(shipped('squelette')), closeTo(72.9, 0.01));
+      expect((necro.xp, necro.gold), (130, 31));
     });
 
     EnemyIntent stealIntent() => EnemyIntent([
@@ -776,6 +800,34 @@ void main() {
       expect(harpie.carriesEffect, isTrue);
       expect(price(voleur), closeTo(54.2, 0.01));
       expect(price(harpie), closeTo(54.2, 0.01));
+    });
+
+    test('un coup percant paie un effet : un Chevalier de test a 81,7', () {
+      // B193 : 40 PV · 9 dégâts · 15 % ; Taille 9, Armure +12, Frappe
+      // perçante 11 ; 75,7 sans effet, l'Armure ne payant rien.
+      EnemyData knight({required bool pierces}) => EnemyData(
+            id: 'chevalier',
+            maxHp: 40,
+            baseDamage: 9,
+            spritePath: '',
+            critChance: 15,
+            tier: 3,
+            intents: [
+              attackIntent(9),
+              guardIntent(12),
+              EnemyIntent([
+                EnemyEffect(
+                  CardEffect(type: 'damage', value: 11),
+                  EnemyEffectTarget.hero,
+                  pierce: pierces ? 100 : null,
+                ),
+              ]),
+            ],
+          );
+      expect(knight(pierces: true).carriesEffect, isTrue);
+      expect(price(knight(pierces: true)), closeTo(81.7, 0.01));
+      expect(knight(pierces: false).carriesEffect, isFalse);
+      expect(price(knight(pierces: false)), closeTo(75.7, 0.01));
     });
 
     test('un ennemi qui porte un effet paie 6, une fois', () {

@@ -89,7 +89,9 @@ if (isStackable) {
 >
 > *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **plus de languettes sur les ennemis**. Au-dessus de chacun, une ligne de
 > **trois icônes**, les altérations et les charges d'abord, puis les bonus, et « +N » pour le reste,
-> que le survol de la souris ouvre et que le toucher montre dans la fiche (B103) ; le héros garde ses
+> que le survol de la souris ouvre et que le toucher montre dans la fiche (B103) — devant elles, les
+> traits depuis la vague 4 (B136), puis, depuis la vague 6 sur sa branche, l'icône de la phase atteinte,
+> sans valeur, jamais sous « +N » (B196, [`_rules/02-5`](02-5-bestiaire.md)) ; le héros garde ses
 > languettes au repos contre ses flancs, trois puis « +N » (B118). **Rien ne se déroule plus** (B39
 > caduque) : la phrase d'effet d'une charge du héros part avec le déroulé (D23 du plan).
 
@@ -127,7 +129,8 @@ if (isStackable) {
   le décalage que les durées des cartes de Sanctifié compensaient d'un tour (vague 8, A19, D83) ;
   ces cartes gardent leurs durées : elles affaiblissent une action de plus.
 - **Un ennemi pose la Faiblesse et le Vulnérable sur le héros** depuis la vague 5 : le
-  Squelette (Faiblesse 1, 1 tour) et la Harpie (Vulnérable 1, 2 tours), par la ligne des statuts posés
+  Squelette (Faiblesse 1, 1 tour) et la Harpie (Vulnérable 1, 2 tours) — et, depuis la vague 6 sur sa
+  branche, la Squelette faucheuse (Faiblesse 1, 2 tours) —, par la ligne des statuts posés
   sur le héros ([`_rules/02-5`](02-5-bestiaire.md)), sans source, comme le Poison de l'Araignée.
 
 ### 4.5. Les charges élémentaires — le Gel, le Feu, la Foudre
