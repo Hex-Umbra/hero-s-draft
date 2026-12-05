@@ -2,6 +2,8 @@
   "id": "squelette",
   "name_en": "Skeleton",
   "name_fr": "Squelette",
+  "name_plural_en": "skeletons",
+  "name_plural_fr": "squelettes",
   "maxHp": 22,
   "baseDamage": 8,
   "spritePath": "assets/data/enemies/squelette/sprite.png",

@@ -42,9 +42,10 @@ class SilhouetteFx extends SpriteComponent
     with HasGameReference<HerosDraftGame> {
   SilhouetteFx({
     required Sprite creature,
-    required this.shadow,
+    required Sprite shadow,
     required SpriteMetrics metrics,
-  })  : _box = metrics.box,
+  })  : _shadow = shadow,
+        _box = metrics.box,
         super(
           sprite: creature,
           size: Vector2(
@@ -69,9 +70,26 @@ class SilhouetteFx extends SpriteComponent
   static const double _haloBlurRef = 5;
   static const double _haloAlpha = 150 / 255;
 
-  final Sprite shadow;
-  final Rect _box;
+  Sprite _shadow;
+  Rect _box;
   final Paint _shadowPaint = Paint();
+
+  /// Revêt une autre créature et son ombre, mesurées par [metrics] (A13) :
+  /// contour, halos, éclat et voile se dessinent dès l'image suivante sur la
+  /// silhouette neuve ; les canaux allumés et les teintes en cours restent.
+  void wear({
+    required Sprite creature,
+    required Sprite shadow,
+    required SpriteMetrics metrics,
+  }) {
+    sprite = creature;
+    _shadow = shadow;
+    _box = metrics.box;
+    size = Vector2(
+      metrics.canvasWidth.toDouble(),
+      metrics.canvasHeight.toDouble(),
+    );
+  }
 
   SilhouetteOutline outline = SilhouetteOutline.none;
   bool amberHalo = false;
@@ -166,7 +184,7 @@ class SilhouetteFx extends SpriteComponent
           _shadowPaint
             ..color = Color.fromRGBO(255, 255, 255, opacity)
             ..filterQuality = paint.filterQuality;
-          shadow.render(canvas, size: size, overridePaint: _shadowPaint);
+          _shadow.render(canvas, size: size, overridePaint: _shadowPaint);
         case SilhouetteLayer.creature:
           super.render(canvas);
         case SilhouetteLayer.frost:

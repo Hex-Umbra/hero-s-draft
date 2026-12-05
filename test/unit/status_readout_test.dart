@@ -14,6 +14,7 @@ import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
+import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
 
 /// Les entrées de languette et leur écriture, sur le catalogue livré (spec
@@ -485,6 +486,28 @@ void main() {
     ]);
 
     expect(StatusReadout.ofTraits(board.last, charges, fr, 'fr'), isEmpty);
+  });
+
+  test('l icone de phase apres les traits, avant les alterations, jamais '
+      'sous +N', () {
+    final ogre = instance(ogreDeuxSeuils);
+    expect(StatusReadout.ofPhase(ogre, 'fr'), isNull,
+        reason: 'avant le premier seuil, aucune icone');
+    expect(StatusReadout.ofPhase(instance(slimeTest), 'fr'), isNull);
+
+    final enraged = ogre.copyWith(phaseIndex: 1);
+    final frRead = StatusReadout.ofPhase(enraged, 'fr')!;
+    expect(frRead.key, 'phase');
+    expect(frRead.emoji, '💢');
+    expect(frRead.restValue, '', reason: 'sans valeur (B196)');
+    expect(frRead.tone, ReadoutTone.trait);
+    expect(frRead.turnsLeft, isNull);
+    expect(frRead.title, 'En rage');
+    expect(StatusReadout.ofPhase(enraged, 'en')!.title, 'Enraged');
+
+    final furious = StatusReadout.ofPhase(ogre.copyWith(phaseIndex: 2), 'fr')!;
+    expect(furious.emoji, '🔥');
+    expect(furious.title, 'En fureur');
   });
 
   test('ofLoot : rien a 0, le butin et sa phrase sinon', () {

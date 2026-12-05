@@ -23,6 +23,14 @@ mêmes commits. Leurs motifs ne se recopient pas ici.
 qu'`effects`, et le cycle fixe était le seul mode — la branche de tirage au hasard qu'ADR-124 avait
 supprimée revient, pondérée et déclarée. ADR-124 ne change que de Statut.
 
+**Complété le 2026-12-05 par [ADR-131](ADR-131-les-phases-d-un-ennemi.md) et
+[ADR-132](ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md)** (livrés sur la branche
+`feat/v0.6.6-bestiaire-tier-3`, en attente du test, de la PR, de la fusion et du tag du propriétaire) :
+le mode se déduit par liste, racine et phases (`intentModeAt`, ADR-131) ; la règle à `max` 1 a sa
+phrase, « Invoque s'il n'a pas de Squelette ; sinon, … », et le Squelette ses pluriels (ADR-132) — le
+test qui fige « fewer than one rats » reste, sur la clé générale, qu'un invocateur à `max` 1 ne lit
+plus.
+
 ### Contexte
 
 Deux ennemis du tier 2 ne jouent pas un cycle fixe (B166) : le Rat alpha invoque tant qu'il a moins de

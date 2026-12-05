@@ -203,11 +203,20 @@ class PlayerStatsManager {
     );
   }
 
-  /// Subit des dégâts
-  void takeDamage(int amount, {bool isCrit = false}) {
+  /// Subit des dégâts ; [armorPiercePercent] % de l'Armure est ignoré (voir
+  /// `EntityStats.takeDamage`).
+  void takeDamage(
+    int amount, {
+    bool isCrit = false,
+    int armorPiercePercent = 0,
+  }) {
     controller.updateState(
       controller.currentState.copyWith(
-        heroStats: controller.currentState.heroStats.takeDamage(amount, isCrit: isCrit),
+        heroStats: controller.currentState.heroStats.takeDamage(
+          amount,
+          isCrit: isCrit,
+          armorPiercePercent: armorPiercePercent,
+        ),
       ),
     );
   }

@@ -64,3 +64,6 @@ Le plancher ferait d'un coup de 3 d'un Loup à 6 de base un coup de 6, et « 3×
 s'additionnent dans `EnemyStrike.hpLost`. Le pipeline ne reçoit donc plus une valeur unique par
 intention, mais une par coup. **Le Brise-armure ne passe pas par le pipeline** : ni critique, ni
 Faiblesse, ni Vulnérable, ni `takeDamage` ([`_rules/03-2`](03-2-gestion-de-l-armure.md)).
+**Depuis la vague 6, sur sa branche** ([ADR-132](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md)),
+un coup perçant (`pierce`) suit le même chemin ; seule l'absorption change : `takeDamage` reçoit
+`armorPiercePercent`, comme pour la rune *Perforant* ([`_rules/03-2`](03-2-gestion-de-l-armure.md)).

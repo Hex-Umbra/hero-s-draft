@@ -131,6 +131,29 @@ void main() {
     expect(many.hidden, [d1, b1]);
   });
 
+  test('l icone de phase apres les traits, avant les alterations, jamais '
+      'sous +N', () {
+    final t1 = entry('t1');
+    final phase = entry('phase');
+    final b1 = entry('b1');
+    final d1 = entry('d1');
+    final d2 = entry('d2');
+
+    final counted =
+        statusIcons(readout([b1], [d1, d2]), traits: [t1], phase: phase);
+    expect(counted.shown, [t1, phase, d1]);
+    expect(counted.hidden, [d2, b1]);
+
+    final alone = statusIcons(readout([b1], [d1]), phase: phase);
+    expect(alone.shown, [phase, d1, b1]);
+    expect(alone.hidden, isEmpty);
+
+    final three = [for (var i = 0; i < 3; i++) entry('t$i')];
+    final crowded = statusIcons(readout([b1], [d1]), traits: three, phase: phase);
+    expect(crowded.shown, [...three, phase]);
+    expect(crowded.hidden, [d1, b1]);
+  });
+
   test('statusIcons garde les entrees : 2/3 et Gele relus de StatusReadout',
       () {
     final fr = lookupAppLocalizations(const Locale('fr'));

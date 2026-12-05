@@ -878,6 +878,12 @@ abstract class AppLocalizations {
   /// **'Armor Break: {value}'**
   String intentBreakArmor(int value);
 
+  /// No description provided for @intentPiercingAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Piercing Attack: {value}'**
+  String intentPiercingAttack(int value);
+
   /// No description provided for @intentSummon.
   ///
   /// In en, this message translates to:
@@ -2305,6 +2311,18 @@ abstract class AppLocalizations {
   /// **'Summon'**
   String get intentNameSummon;
 
+  /// No description provided for @intentNamePiercingAttack.
+  ///
+  /// In en, this message translates to:
+  /// **'Piercing Attack'**
+  String get intentNamePiercingAttack;
+
+  /// The sentence of a piercing enemy attack, in its tooltip and in the enemy sheet: the attack sentence without its final period, then what the hit ignores.
+  ///
+  /// In en, this message translates to:
+  /// **'{sentence}, ignoring their armor.'**
+  String intentIgnoringArmor(String sentence);
+
   /// No description provided for @sheetIntentAttack.
   ///
   /// In en, this message translates to:
@@ -2398,6 +2416,42 @@ abstract class AppLocalizations {
     String summonedPlural,
     String label,
   );
+
+  /// No description provided for @sheetIntentRuleConditionalOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Summons if it has no {summoned}; otherwise, {label}.'**
+  String sheetIntentRuleConditionalOne(String summoned, String label);
+
+  /// No description provided for @sheetPhaseNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Below {below}% of its HP, {name}: {intents}'**
+  String sheetPhaseNext(int below, String name, String intents);
+
+  /// No description provided for @sheetPhaseCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'{icon} {state}: {intents}'**
+  String sheetPhaseCurrent(String icon, String state, String intents);
+
+  /// No description provided for @sheetPhaseSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'{intents}.'**
+  String sheetPhaseSequence(String intents);
+
+  /// No description provided for @sheetPhaseThen.
+  ///
+  /// In en, this message translates to:
+  /// **'then'**
+  String get sheetPhaseThen;
+
+  /// No description provided for @sheetPhaseEveryTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, every turn.'**
+  String sheetPhaseEveryTurn(String label);
 
   /// No description provided for @heroHpBar.
   ///

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
@@ -18,6 +19,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 
 import 'intent_fixtures.dart';
+import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
 
 /// Ce que la fiche d'un ennemi écrit, et où son cadre se pose (spec P-05,
@@ -213,6 +215,55 @@ void main() {
         'Attaquera le héros pour 5 dégâts et lui volera 5 or.');
   });
 
+  test('la fiche d un coup percant : Attaque perçante, en ignorant son armure, '
+      'FR et EN', () {
+    const knight = EnemyData(
+      id: 'chevalier',
+      nameFr: 'Chevalier',
+      nameEn: 'Knight',
+      maxHp: 40,
+      baseDamage: 9,
+      spritePath: '',
+    );
+    EnemySheetView of(AppLocalizations l10n, EnemyIntent intent) => sheet(
+          EnemyInstance(
+            data: knight,
+            stats: EntityStats(maxPv: 40, currentPv: 40, armure: 0, might: 9),
+            currentIntent: intent,
+          ),
+          l10n,
+        );
+
+    final fr11 = of(fr, pierceIntent(11));
+    expect(fr11.intentName, 'Attaque perçante');
+    expect(fr11.intentSentence,
+        'Attaquera le héros pour 11 dégâts, en ignorant son armure.');
+    expect(fr11.pips.single.pierce, isTrue);
+    final en11 = of(en, pierceIntent(11));
+    expect(en11.intentName, 'Piercing Attack');
+    expect(en11.intentSentence,
+        'Will attack the hero for 11 damage, ignoring their armor.');
+    expect(of(fr, pierceIntent(3, hits: 2)).intentSentence,
+        'Attaquera le héros 2 fois, pour 3 dégâts par coup, en ignorant son '
+        'armure.');
+    expect(of(en, pierceIntent(3, hits: 2)).intentSentence,
+        'Will attack the hero 2 times, for 3 damage per hit, ignoring their '
+        'armor.');
+    final stealing = EnemyIntent([
+      pierceIntent(11).lead,
+      const EnemyEffect(
+        CardEffect(type: 'steal_gold', value: 5),
+        EnemyEffectTarget.hero,
+      ),
+    ]);
+    expect(of(fr, stealing).intentSentence,
+        'Attaquera le héros pour 11 dégâts et lui volera 5 or, en ignorant son '
+        'armure.');
+    expect(of(en, stealing).intentSentence,
+        'Will attack the hero for 11 damage and steal 5 gold, ignoring their '
+        'armor.');
+  });
+
   test('la fiche : Invoquera un Rat test a ses cotes (il en a 0 sur 2)', () {
     final leader = instance(summonerTest).copyWith(
       currentIntent: summonerTest.intents.first,
@@ -299,6 +350,178 @@ void main() {
     });
   });
 
+  /// Le Squelette de test, l'invoqué du Nécromancien (B190, B198).
+  final skeletonTest = EnemyData(
+    id: 'squelette_test',
+    nameFr: 'Squelette',
+    nameEn: 'Skeleton',
+    namePluralFr: 'squelettes',
+    namePluralEn: 'skeletons',
+    maxHp: 12,
+    baseDamage: 3,
+    spritePath: 'squelette_test.png',
+    shadowPath: 'squelette_test_shadow.png',
+    intents: [attackIntent(3)],
+  );
+
+  /// Le choix du Nécromancien (B190, A23) : invoquer s'il n'a pas de
+  /// Squelette, sinon Trait d'ombre 7.
+  List<EnemyIntent> necroIntents() => [
+        EnemyIntent(
+          summonIntent(enemyId: 'squelette_test', max: 1).effects,
+          when: IntentCondition.canSummon,
+        ),
+        EnemyIntent(
+          attackIntent(7).effects,
+          nameFr: "Trait d'ombre",
+          nameEn: 'Shadow Bolt',
+        ),
+      ];
+
+  test("max 1 : Invoque s il n a pas de Squelette ; sinon, Trait d ombre 7",
+      () {
+    final necro = EnemyData(
+      id: 'necromancien_test',
+      nameFr: 'Nécromancien',
+      nameEn: 'Necromancer',
+      tier: 3,
+      maxHp: 26,
+      baseDamage: 7,
+      spritePath: 'necromancien_test.png',
+      shadowPath: 'necromancien_test_shadow.png',
+      intents: necroIntents(),
+    ).withSummon(SummonLink(skeletonTest, 1));
+
+    expect(sheet(instance(necro), fr).intentRule,
+        "Invoque s'il n'a pas de Squelette ; sinon, Trait d'ombre 7.");
+    expect(sheet(instance(necro), en).intentRule,
+        'Summons if it has no Skeleton; otherwise, Shadow Bolt 7.');
+  });
+
+  group('la ligne de phase (B188, A19 a A21)', () {
+    /// [data] à l'acte [act] et au niveau [level], dans la phase
+    /// [phaseIndex], à [pv] PV si donné.
+    EnemyInstance at(
+      EnemyData data, {
+      int act = 1,
+      int level = 1,
+      int phaseIndex = 0,
+      int? pv,
+    }) {
+      final base = CombatController.scaledEnemy(
+        data,
+        enemyLevel: level,
+        act: act,
+        isBoss: false,
+        isElite: false,
+      );
+      return base.copyWith(
+        phaseIndex: phaseIndex,
+        stats: base.stats.copyWith(currentPv: pv ?? base.stats.currentPv),
+      );
+    }
+
+    test('avant le seuil : Sous 50 % de ses PV, la rage : Massue 51, puis '
+        'Frappe énorme 78, a l acte 11, FR et EN', () {
+      // L'acte 11 au niveau 8 des maquettes de Q2.
+      final ogre = at(ogreTest, act: 11, level: 8);
+      expect(ogre.stats.might, 39);
+      expect(sheet(ogre, fr).phaseLines,
+          ['Sous 50 % de ses PV, la rage : Massue 51, puis Frappe énorme 78.']);
+      expect(sheet(ogre, en).phaseLines,
+          ['Below 50% of its HP, rage: Club 51, then Mighty Blow 78.']);
+      expect(sheet(ogre, fr).notches, [0.5]);
+      expect(sheet(ogre, fr).intentRule, isNull,
+          reason: 'la racine de l Ogre est un cycle');
+
+      expect(sheet(instance(slimeTest), fr).phaseLines, isEmpty);
+      expect(sheet(instance(slimeTest), fr).notches, isEmpty);
+    });
+
+    test('dans la phase : 💢 En rage : …', () {
+      final ogre = at(ogreTest, act: 11, level: 8, phaseIndex: 1, pv: 20);
+      expect(sheet(ogre, fr).phaseLines,
+          ['💢 En rage : Massue 51, puis Frappe énorme 78.']);
+      expect(sheet(ogre, en).phaseLines,
+          ['💢 Enraged: Club 51, then Mighty Blow 78.']);
+      expect(sheet(ogre, fr).notches, isEmpty);
+    });
+
+    test('une liste d une intention : …, a chaque tour', () {
+      final enraged = at(ogreDeuxSeuils, phaseIndex: 1, pv: 20);
+      expect(sheet(enraged, fr).phaseLines, [
+        '💢 En rage : Massue 13, puis Frappe énorme 20.',
+        'Sous 25 % de ses PV, la fureur : Frappe énorme 24, à chaque tour.',
+      ]);
+      expect(sheet(enraged, en).phaseLines, [
+        '💢 Enraged: Club 13, then Mighty Blow 20.',
+        'Below 25% of its HP, fury: Mighty Blow 24, every turn.',
+      ]);
+      expect(sheet(enraged, fr).notches, [0.25]);
+
+      final furious = at(ogreDeuxSeuils, phaseIndex: 2, pv: 10);
+      expect(sheet(furious, fr).phaseLines,
+          ['🔥 En fureur : Frappe énorme 24, à chaque tour.']);
+      expect(sheet(furious, en).phaseLines,
+          ['🔥 Furious: Mighty Blow 24, every turn.']);
+    });
+
+    test('une phase ponderee se lit par la regle de B180', () {
+      final wolfInRage = EnemyData(
+        id: 'loup_phase_test',
+        nameFr: 'Loup',
+        nameEn: 'Wolf',
+        maxHp: 18,
+        baseDamage: 6,
+        spritePath: 'wolf_test.png',
+        shadowPath: 'wolf_test_shadow.png',
+        intents: [attackIntent(6)],
+        phases: [phaseTest(below: 50, intents: wolfTest.intents)],
+      );
+      final before = at(wolfInRage);
+      expect(sheet(before, fr).phaseLines, [
+        'Sous 50 % de ses PV, la rage : Choisit au hasard : Morsures 3×2 '
+            '(2 chances sur 3) ou Croc 9 (1 sur 3).',
+      ]);
+      expect(sheet(before, en).phaseLines, [
+        'Below 50% of its HP, rage: Picks at random: Bites 3×2 (2 in 3) or '
+            'Fang 9 (1 in 3).',
+      ]);
+      expect(sheet(before, fr).intentRule, isNull);
+
+      // Dans la phase, la règle lit la liste courante.
+      final inRage = at(wolfInRage, phaseIndex: 1, pv: 5);
+      expect(sheet(inRage, fr).intentRule,
+          'Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou Croc 9 '
+          '(1 sur 3).');
+      expect(sheet(inRage, fr).phaseLines, [
+        '💢 En rage : Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou '
+            'Croc 9 (1 sur 3).',
+      ]);
+
+      // Une liste sous condition se lit de même (A20).
+      final necroInRage = EnemyData(
+        id: 'necromancien_phase_test',
+        nameFr: 'Nécromancien',
+        nameEn: 'Necromancer',
+        maxHp: 26,
+        baseDamage: 7,
+        spritePath: 'necromancien_test.png',
+        shadowPath: 'necromancien_test_shadow.png',
+        intents: [necroIntents().last],
+        phases: [phaseTest(below: 50, intents: necroIntents())],
+      ).withSummon(SummonLink(skeletonTest, 1));
+      expect(sheet(at(necroInRage), fr).phaseLines, [
+        "Sous 50 % de ses PV, la rage : Invoque s'il n'a pas de Squelette ; "
+            "sinon, Trait d'ombre 7.",
+      ]);
+      expect(sheet(at(necroInRage), en).phaseLines, [
+        'Below 50% of its HP, rage: Summons if it has no Skeleton; otherwise, '
+            'Shadow Bolt 7.',
+      ]);
+    });
+  });
+
   const screen = Size(1280, 800);
 
   test('les vrais fichiers : la regle du Loup et celle de l alpha, la phrase de '
@@ -346,6 +569,83 @@ void main() {
     final thief = real('voleur_cryptes');
     expect(IntentTexts.label(fr, thief.intents.first), 'Brise-armure : 8');
     expect(IntentTexts.label(en, thief.intents.first), 'Armor Break: 8');
+  });
+
+  test('les vrais fichiers du tier 3 : les phases de l Ogre et de la '
+      'Gargouille, la regle du Necromancien, la phrase du Chevalier, FR et EN '
+      '(B9, B10, B12)', () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    EnemyData real(String id) => registry.enemies.firstWhere((e) => e.id == id);
+    EnemyInstance at(
+      EnemyData data, {
+      int act = 1,
+      int level = 1,
+      int phaseIndex = 0,
+      int? pv,
+    }) {
+      final base = CombatController.scaledEnemy(
+        data,
+        enemyLevel: level,
+        act: act,
+        isBoss: false,
+        isElite: false,
+      );
+      return base.copyWith(
+        phaseIndex: phaseIndex,
+        stats: base.stats.copyWith(currentPv: pv ?? base.stats.currentPv),
+      );
+    }
+
+    // L'Ogre : l'acte 11 au niveau 8, comme les maquettes de Q2.
+    final ogreData = real('ogre_bourrin');
+    final ogre = at(ogreData, act: 11, level: 8);
+    expect(sheet(ogre, fr).phaseLines,
+        ['Sous 50 % de ses PV, la rage : Massue 51, puis Frappe énorme 78.']);
+    expect(sheet(ogre, en).phaseLines,
+        ['Below 50% of its HP, rage: Club 51, then Mighty Blow 78.']);
+    expect(sheet(ogre, fr).notches, [0.5]);
+    final enraged = at(ogreData, act: 11, level: 8, phaseIndex: 1, pv: 20);
+    expect(sheet(enraged, fr).phaseLines,
+        ['💢 En rage : Massue 51, puis Frappe énorme 78.']);
+    expect(sheet(enraged, en).phaseLines,
+        ['💢 Enraged: Club 51, then Mighty Blow 78.']);
+    expect(sheet(enraged, fr).notches, isEmpty);
+
+    // La Gargouille : une seule intention dans l'éveil, dite à chaque tour.
+    final gargoyleData = real('gargouille_animee');
+    final stone = at(gargoyleData);
+    expect(sheet(stone, fr).phaseLines,
+        ["Sous 50 % de ses PV, l'éveil : Griffes 6×2, à chaque tour."]);
+    expect(sheet(stone, en).phaseLines,
+        ['Below 50% of its HP, awakening: Claws 6×2, every turn.']);
+    expect(sheet(stone, fr).notches, [0.5]);
+    final awake = at(gargoyleData, phaseIndex: 1, pv: 10);
+    expect(sheet(awake, fr).phaseLines,
+        ['👁️ Éveillée : Griffes 6×2, à chaque tour.']);
+    expect(sheet(awake, en).phaseLines,
+        ['👁️ Awakened: Claws 6×2, every turn.']);
+    expect(sheet(awake, fr).notches, isEmpty);
+
+    // Le Nécromancien : la condition, et rien de tel pour les cycles.
+    final necro = instance(real('necromancien_novice'));
+    expect(sheet(necro, fr).intentRule,
+        "Invoque s'il n'a pas de Squelette ; sinon, Trait d'ombre 7.");
+    expect(sheet(necro, en).intentRule,
+        'Summons if it has no Skeleton; otherwise, Shadow Bolt 7.');
+    expect(sheet(stone, fr).intentRule, isNull);
+    expect(sheet(ogre, fr).intentRule, isNull);
+
+    // Le Chevalier : sa frappe perçante, dite à la fiche.
+    final knight = instance(real('chevalier_dechu'));
+    final pierce = knight.copyWith(
+      currentIntent: knight.data.intents.last,
+    );
+    expect(sheet(pierce, fr).intentName, 'Attaque perçante');
+    expect(sheet(pierce, en).intentName, 'Piercing Attack');
+    expect(sheet(pierce, fr).intentSentence,
+        'Attaquera le héros pour 11 dégâts, en ignorant son armure.');
+    expect(sheet(pierce, en).intentSentence,
+        'Will attack the hero for 11 damage, ignoring their armor.');
   });
 
   test('le cadre se pose a droite s il tient', () {

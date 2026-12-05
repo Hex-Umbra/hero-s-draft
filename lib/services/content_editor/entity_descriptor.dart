@@ -702,17 +702,21 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     },
     // Ce qu'un ennemi porte : la table du modele, lue une fois (A14).
     enumKeys: {
-      'intents[].effects[].type': [
-        ...{for (final row in EnemyEffect.castable) row.type},
-      ],
-      'intents[].effects[].target': _names(EnemyEffectTarget.values),
-      'intents[].effects[].statusId': [
-        ...{for (final row in EnemyEffect.castable) ...?row.statusIds},
-      ],
-      // La condition d'une intention choisie, écrite par sa clé.
-      'intents[].when': [
-        for (final condition in IntentCondition.values) condition.key,
-      ],
+      // Les listes d'intentions valent sous la racine et sous chaque phase
+      // (`phases[].intents[]`, A31) : une même table, deux préfixes.
+      for (final prefix in const ['', 'phases[].']) ...{
+        '${prefix}intents[].effects[].type': [
+          ...{for (final row in EnemyEffect.castable) row.type},
+        ],
+        '${prefix}intents[].effects[].target': _names(EnemyEffectTarget.values),
+        '${prefix}intents[].effects[].statusId': [
+          ...{for (final row in EnemyEffect.castable) ...?row.statusIds},
+        ],
+        // La condition d'une intention choisie, écrite par sa clé.
+        '${prefix}intents[].when': [
+          for (final condition in IntentCondition.values) condition.key,
+        ],
+      },
       // Les traits : leurs genres, et pour la riposte les lignes de sa propre
       // table, un statut posé sur le heros.
       'traits[].type': _names(TraitKind.values),

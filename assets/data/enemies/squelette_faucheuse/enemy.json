@@ -1,0 +1,40 @@
+{
+  "id": "squelette_faucheuse",
+  "name_en": "Reaper Skeleton",
+  "name_fr": "Squelette faucheuse",
+  "maxHp": 34,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/squelette_faucheuse/sprite.png",
+  "shadowPath": "assets/data/enemies/squelette_faucheuse/sprite_shadow.png",
+  "tier": 3,
+  "xp": 80,
+  "critChance": 15,
+  "gold": 21,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "weakness",
+          "value": 1,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

@@ -90,6 +90,7 @@ class EnemySheetPanel extends ConsumerWidget {
                   armorVeil: armorVeil,
                   hero: false,
                   text: '${view.currentPv}/${view.maxPv}',
+                  notches: view.notches,
                 ),
                 const SizedBox(height: _lineGap),
                 _figures(view),
@@ -197,6 +198,12 @@ class EnemySheetPanel extends ConsumerWidget {
         if (view.intentRule case final rule?) ...[
           const SizedBox(height: _lineGap),
           Text(rule, style: const TextStyle(color: _hintColor, fontSize: 12)),
+        ],
+        // Sous la phrase et sa règle, la phase en cours puis la suivante
+        // (B188, A19).
+        for (final line in view.phaseLines) ...[
+          const SizedBox(height: _lineGap),
+          Text(line, style: const TextStyle(color: _hintColor, fontSize: 12)),
         ],
       ];
 

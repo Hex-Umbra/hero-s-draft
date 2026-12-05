@@ -14,6 +14,10 @@ class EnemyInstance {
   final EntityStats stats;
   final EnemyIntent? currentIntent;
   final int intentStep;
+
+  /// L'indice de sa phase (bestiaire, vague 6, A4) : 0 pour la racine
+  /// `intents`, `i` pour `data.phases[i - 1]`.
+  final int phaseIndex;
   final bool isBoss;
 
   /// L'or que cet ennemi a volé au héros : il est perdu, il ne revient pas à
@@ -55,6 +59,12 @@ class EnemyInstance {
 
   bool get skipsAction => skippingCharge != null;
 
+  /// La liste d'intentions de sa phase, que le tirage lit (A9).
+  List<EnemyIntent> get currentIntents => data.intentsAt(phaseIndex);
+
+  /// Comment il choisit son intention dans sa phase (A9).
+  IntentMode get currentIntentMode => data.intentModeAt(phaseIndex);
+
   /// La valeur jouée et affichée de [effect] (spec P-05 vague 3, §5.1) : sur
   /// un `damage`, l'échelle d'apparition et la Puissance de combat, meute
   /// comprise ; tout autre effet tel qu'écrit (A7). La riposte s'en servira
@@ -93,6 +103,7 @@ class EnemyInstance {
     required this.stats,
     this.currentIntent,
     this.intentStep = 0,
+    this.phaseIndex = 0,
     this.isBoss = false,
     this.loot = 0,
     this.summonerId,
@@ -107,6 +118,7 @@ class EnemyInstance {
     EntityStats? stats,
     EnemyIntent? currentIntent,
     int? intentStep,
+    int? phaseIndex,
     bool? isBoss,
     int? loot,
     String? summonerId,
@@ -122,6 +134,7 @@ class EnemyInstance {
       stats: stats ?? this.stats,
       currentIntent: clearIntent ? null : (currentIntent ?? this.currentIntent),
       intentStep: intentStep ?? this.intentStep,
+      phaseIndex: phaseIndex ?? this.phaseIndex,
       isBoss: isBoss ?? this.isBoss,
       loot: loot ?? this.loot,
       summonerId: summonerId ?? this.summonerId,
@@ -149,6 +162,7 @@ class EnemyInstance {
           ? EnemyIntent.fromJson(json['currentIntent'] as Map<String, dynamic>)
           : null,
       intentStep: json['intentStep'] as int? ?? 0,
+      phaseIndex: json['phaseIndex'] as int? ?? 0,
       isBoss: json['isBoss'] as bool? ?? false,
       loot: json['loot'] as int? ?? 0,
       summonerId: json['summonerId'] as String?,
@@ -177,6 +191,8 @@ class EnemyInstance {
     'gold': data.gold,
     'place': data.place,
     'intents': data.intents.map((i) => i.toJson()).toList(),
+    if (data.phases.isNotEmpty)
+      'phases': data.phases.map((p) => p.toJson()).toList(),
     'traits': data.traits.map((t) => t.toJson()).toList(),
   };
 
@@ -190,6 +206,7 @@ class EnemyInstance {
       'stats': stats.toJson(),
       'currentIntent': currentIntent?.toJson(),
       'intentStep': intentStep,
+      'phaseIndex': phaseIndex,
       'isBoss': isBoss,
       'loot': loot,
       'summonerId': summonerId,

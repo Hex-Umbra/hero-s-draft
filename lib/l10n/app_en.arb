@@ -292,6 +292,12 @@
       "value": { "type": "int" }
     }
   },
+  "intentPiercingAttack": "Piercing Attack: {value}",
+  "@intentPiercingAttack": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
   "intentSummon": "Summon: +{value}",
   "@intentSummon": {
     "placeholders": {
@@ -1234,6 +1240,14 @@
   "intentNameBuff": "Buff Might",
   "intentNameBreakArmor": "Armor Break",
   "intentNameSummon": "Summon",
+  "intentNamePiercingAttack": "Piercing Attack",
+  "intentIgnoringArmor": "{sentence}, ignoring their armor.",
+  "@intentIgnoringArmor": {
+    "description": "The sentence of a piercing enemy attack, in its tooltip and in the enemy sheet: the attack sentence without its final period, then what the hit ignores.",
+    "placeholders": {
+      "sentence": { "type": "String" }
+    }
+  },
   "sheetIntentAttack": "Will attack the hero for {value} damage.",
   "@sheetIntentAttack": {
     "placeholders": {
@@ -1324,6 +1338,42 @@
     "placeholders": {
       "max": { "type": "String" },
       "summonedPlural": { "type": "String" },
+      "label": { "type": "String" }
+    }
+  },
+  "sheetIntentRuleConditionalOne": "Summons if it has no {summoned}; otherwise, {label}.",
+  "@sheetIntentRuleConditionalOne": {
+    "placeholders": {
+      "summoned": { "type": "String" },
+      "label": { "type": "String" }
+    }
+  },
+  "sheetPhaseNext": "Below {below}% of its HP, {name}: {intents}",
+  "@sheetPhaseNext": {
+    "placeholders": {
+      "below": { "type": "int" },
+      "name": { "type": "String" },
+      "intents": { "type": "String" }
+    }
+  },
+  "sheetPhaseCurrent": "{icon} {state}: {intents}",
+  "@sheetPhaseCurrent": {
+    "placeholders": {
+      "icon": { "type": "String" },
+      "state": { "type": "String" },
+      "intents": { "type": "String" }
+    }
+  },
+  "sheetPhaseSequence": "{intents}.",
+  "@sheetPhaseSequence": {
+    "placeholders": {
+      "intents": { "type": "String" }
+    }
+  },
+  "sheetPhaseThen": "then",
+  "sheetPhaseEveryTurn": "{label}, every turn.",
+  "@sheetPhaseEveryTurn": {
+    "placeholders": {
       "label": { "type": "String" }
     }
   },

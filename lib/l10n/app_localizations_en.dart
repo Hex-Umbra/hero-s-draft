@@ -477,6 +477,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentPiercingAttack(int value) {
+    return 'Piercing Attack: $value';
+  }
+
+  @override
   String intentSummon(int value) {
     return 'Summon: +$value';
   }
@@ -1508,6 +1513,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameSummon => 'Summon';
 
   @override
+  String get intentNamePiercingAttack => 'Piercing Attack';
+
+  @override
+  String intentIgnoringArmor(String sentence) {
+    return '$sentence, ignoring their armor.';
+  }
+
+  @override
   String sheetIntentAttack(int value) {
     return 'Will attack the hero for $value damage.';
   }
@@ -1586,6 +1599,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '$max',
     });
     return 'Summons while it has fewer than $_temp0 $summonedPlural; otherwise, $label.';
+  }
+
+  @override
+  String sheetIntentRuleConditionalOne(String summoned, String label) {
+    return 'Summons if it has no $summoned; otherwise, $label.';
+  }
+
+  @override
+  String sheetPhaseNext(int below, String name, String intents) {
+    return 'Below $below% of its HP, $name: $intents';
+  }
+
+  @override
+  String sheetPhaseCurrent(String icon, String state, String intents) {
+    return '$icon $state: $intents';
+  }
+
+  @override
+  String sheetPhaseSequence(String intents) {
+    return '$intents.';
+  }
+
+  @override
+  String get sheetPhaseThen => 'then';
+
+  @override
+  String sheetPhaseEveryTurn(String label) {
+    return '$label, every turn.';
   }
 
   @override

@@ -41,15 +41,25 @@ vague du Feu — le Feu et le Poison trouvent l'ennemi découvert. Elle le prot�
 héros qui suit son gain, et seulement lui. **La retombée est muette** (B183) : `_playEnemyPhase` arme
 `suppressArmorChangeAnimation` sur chaque `EnemyCard` qui en porte, ni « −N », ni son, ni secousse ; le
 voile disparaît à zéro. Avant la vague 5, aucun tour ne la remettait à 0. Seul le Golem d'argile en
-gagne (Armure +10, un tour sur deux — vérifié le 2026-12-04 sur `assets/data/enemies/`).
+gagnait à la vague 5 (Armure +10, un tour sur deux) ; depuis la vague 6, sur sa branche, le Chevalier
+déchu (Armure +12, un tour sur trois) et la Gargouille animée en pierre (Armure +12, un tour sur deux)
+aussi — vérifié le 2026-12-05 (`grep -l '"armor"' assets/data/enemies/*/enemy.json`).
 
 **Le Brise-armure** (B169, B181 — même vague) : `break_armor` N retire `min(N, armure)` à l'armure du
 héros par `updateHeroStats`, **et rien d'autre** — ni PV, ni critique, ni Faiblesse, ni Vulnérable, ni
 `takeDamage`, donc ni *Ferveur* ni coup de Foudre noté ; sans armure, rien. Sa valeur est celle du
 fichier à tout acte. Les ennemis qui frappent ensuite dans la phase trouvent le héros découvert. À
 l'écran, la ruée et le son d'attaque, puis le « −N » bleu au bouclier, tiré du diff des stats du héros.
-**Ignorer l'armure** n'est pas construit : la rune `piercing` (*Perforant*) reste le seul perce-armure,
-et le chemin des dégâts reçus par le héros n'en transmet aucun.
+**Ignorer l'armure** — le coup perçant (B169, B197 ; vague 6, livrée sur la branche
+`feat/v0.6.6-bestiaire-tier-3`, en attente du test, de la PR, de la fusion et du tag du propriétaire —
+[ADR-132](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md)). Un `damage` vers le héros peut
+porter `pierce`, de 1 à 100 % ; `StrikeHeroStrategy` le passe à `RunController.takeDamage`
+(`armorPiercePercent`, nul par défaut), qui suit la règle de la rune *Perforant* dans
+`EntityStats.takeDamage` : la part ignorée — `pierce` % de l'armure, arrondi au plus proche, jamais plus
+que l'armure présente — **ne protège pas et n'est pas consommée** ; seule la part qui protège encaisse.
+Chaque coup d'un coup multiple perce. **_Ferveur_ ne reçoit que l'armure réellement consommée** (avant
+moins après) : rien à 100. Le Chevalier déchu frappe à 100 : 11 dégâts contre 12 d'armure, 11 PV perdus,
+les 12 d'armure gardés.
 
 > [!NOTE]
 > **Son voile est la jauge de l'armure seule, pas des PV** (B15, B16 — vague 1 du bestiaire, sur la

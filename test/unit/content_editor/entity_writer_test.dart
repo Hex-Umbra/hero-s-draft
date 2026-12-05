@@ -413,6 +413,57 @@ void main() {
       expect(decoded['spritePath'], 'assets/data/enemies/troll/sprite.png');
     });
 
+    test('un ennemi a phases se reecrit a l identique', () async {
+      // Un fichier a phases, cles dans un ordre que ni le gabarit ni le modele
+      // ne dictent : aucune cle perdue, aucune reordonnee (risque 5).
+      const shipped = '{"id": "ogre", "name_fr": "Ogre", "name_en": "Ogre", '
+          '"tier": 3, "maxHp": 60, "baseDamage": 10, "critChance": 0, '
+          '"xp": 80, "gold": 30, '
+          '"spritePath": "assets/data/enemies/ogre/sprite.png", '
+          '"shadowPath": "assets/data/enemies/ogre/sprite_shadow.png", '
+          '"intents": [{"name_fr": "Massue", "name_en": "Club", "effects": '
+          '[{"type": "damage", "value": 10, "target": "hero"}]}], '
+          '"phases": [{"below": 50, "icon": "💢", "name_fr": "la rage", '
+          '"name_en": "rage", "state_fr": "En rage", "state_en": "Enraged", '
+          '"shout_fr": "Rage !", "shout_en": "Rage!", '
+          '"spritePath": "assets/data/enemies/ogre/rage.png", '
+          '"shadowPath": "assets/data/enemies/ogre/rage_shadow.png", '
+          '"intents": [{"effects": [{"type": "damage", "value": 13, '
+          '"target": "hero", "pierce": 100}]}]}]}';
+      final file = File('$root/assets/data/enemies/ogre/enemy.json');
+      file.createSync(recursive: true);
+      file.writeAsStringSync(shipped);
+
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      final document = jsonDecode(shipped) as Map<String, dynamic>;
+      await writerHere().write(
+        EntityDraft(
+          descriptor: enemy,
+          id: 'ogre',
+          isModification: true,
+          bilingual: const {'name_fr': 'Ogre', 'name_en': 'Ogre'},
+          mechanics: jsonEncode({
+            for (final entry in document.entries)
+              if (!{'id', 'name_fr', 'name_en', 'spritePath', 'shadowPath'}
+                  .contains(entry.key))
+                entry.key: entry.value,
+          }),
+        ),
+      );
+
+      final written = jsonDecode(file.readAsStringSync());
+      expect(written, document);
+      expect(
+        (written as Map<String, dynamic>)['phases'],
+        document['phases'],
+      );
+      expect(
+        jsonEncode((written['phases'] as List).single),
+        jsonEncode((document['phases'] as List).single),
+        reason: 'l ordre des cles d une phase est gardé',
+      );
+    });
+
     test('l image de remplacement est deposee sous le nom attendu', () async {
       // Le bac a sable doit porter une copie du placeholder, comme le depot.
       Directory('$root/assets/placeholders/images').createSync(recursive: true);

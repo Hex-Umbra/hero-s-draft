@@ -1,0 +1,43 @@
+{
+  "id": "chevalier_dechu",
+  "name_en": "Fallen Knight",
+  "name_fr": "Chevalier déchu",
+  "maxHp": 40,
+  "baseDamage": 9,
+  "spritePath": "assets/data/enemies/chevalier_dechu/sprite.png",
+  "shadowPath": "assets/data/enemies/chevalier_dechu/sprite_shadow.png",
+  "tier": 3,
+  "xp": 80,
+  "critChance": 15,
+  "gold": 21,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 9,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "armor",
+          "value": 12,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 11,
+          "pierce": 100,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

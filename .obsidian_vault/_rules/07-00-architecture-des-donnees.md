@@ -33,6 +33,10 @@ manifeste sans JSON, un ennemi dont le tier n'a pas de marque refusé au chargem
 `tier_frames.json` et `frames/`, et `locations/<id>/{combat.png}` sans fonds de fenêtre (B101).
 Le 2026-12-03, une classe gagne un `portrait.png` optionnel (`portraitSprite`, le héros de face pour les
 menus quand `combat.png` le montre de dos — [`_rules/02-2`](02-2-systeme-de-heros.md)).
+Depuis la vague 6 du bestiaire, sur sa branche, un dossier d'ennemi peut porter un second sprite et son
+ombre pour une phase (`gargouille_animee/sprite_eveil.png`, `sprite_eveil_shadow.png`), nommés par les
+chemins `spritePath`/`shadowPath` de la phase — [`_rules/02-5`](02-5-bestiaire.md),
+[ADR-131](../_adr/ADR-131-les-phases-d-un-ennemi.md).
 
 > [!NOTE]
 > **Les cadres de tier et les lieux** (vague 2 du bestiaire, fusionnée dans `main` par la PR #62 — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)) : `tier_frames.json` est un document plat obligatoire (cinq tiers ; un tier d'ennemi sans cadre fait échouer le démarrage), `locations/<id>/` un dossier d'images lu dans le manifeste, sans JSON, avec un seul lieu admis. Mécanisme : [`_patterns/17-00`](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8.

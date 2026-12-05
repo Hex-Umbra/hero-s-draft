@@ -1,7 +1,7 @@
 name: roguelike_card_game
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.6.5+1
+version: 0.6.6+1
 
 environment:
   sdk: ^3.11.4
@@ -51,12 +51,16 @@ flutter:
     - assets/data/classes/paladin/
     - assets/data/classes/paladin/skills/
     - assets/data/enemies/araignee_venimeuse/
+    - assets/data/enemies/chevalier_dechu/
     - assets/data/enemies/corbeau_charognard/
+    - assets/data/enemies/gargouille_animee/
     - assets/data/enemies/gobelin/
     - assets/data/enemies/golem_argile/
     - assets/data/enemies/harpie/
     - assets/data/enemies/kobold_eclaireur/
     - assets/data/enemies/loup_ombres/
+    - assets/data/enemies/necromancien_novice/
+    - assets/data/enemies/ogre_bourrin/
     - assets/data/enemies/orc/
     - assets/data/enemies/rat/
     - assets/data/enemies/rat_alpha/
@@ -64,7 +68,9 @@ flutter:
     - assets/data/enemies/slime_braise/
     - assets/data/enemies/slime_givre/
     - assets/data/enemies/slime_orage/
+    - assets/data/enemies/sorciere_marais/
     - assets/data/enemies/squelette/
+    - assets/data/enemies/squelette_faucheuse/
     - assets/data/enemies/voleur_cryptes/
     - assets/data/enemies/zombie_enrage/
     - assets/data/events/

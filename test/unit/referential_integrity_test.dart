@@ -687,14 +687,18 @@ void main() {
   test('chaque ennemi : sprite et ombre de meme taille, la creature au plus 11 '
       'pixels sous son sol, une ombre vide admise', () async {
     final offenders = <String>[];
+    // Ceux de ses phases aussi (bestiaire, vague 6, A12) : `metricsOf` mesure
+    // le sprite éveillé comme celui de la racine.
     for (final enemy in registry.enemies) {
-      offenders.addAll(await _spriteFaults(
-        enemy.id,
-        enemy.spritePath,
-        enemy.shadowPath,
-        allowEmptyShadow: true,
-        maxBelowFloor: 11,
-      ));
+      for (final sprite in enemy.allSprites) {
+        offenders.addAll(await _spriteFaults(
+          enemy.id,
+          sprite.spritePath,
+          sprite.shadowPath,
+          allowEmptyShadow: true,
+          maxBelowFloor: 11,
+        ));
+      }
     }
 
     expect(registry.enemies, isNotEmpty);
@@ -719,6 +723,38 @@ void main() {
     for (final MapEntry(key: id, value: (width, height)) in canvas.entries) {
       final sprite = 'assets/data/enemies/$id/sprite.png';
       final shadow = 'assets/data/enemies/$id/sprite_shadow.png';
+      offenders.addAll(await _spriteFaults(id, sprite, shadow));
+      for (final file in [sprite, shadow]) {
+        final (w, h, _) = await _decode(file);
+        if ((w, h) != (width, height)) {
+          offenders.add('$id → $file : ${w}x$h au lieu de ${width}x$height');
+        }
+      }
+    }
+
+    expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
+  // Meme regle stricte et meme controle du canevas, pour les huit sprites du
+  // tier 3 (bestiaire, vague 6, B4 et B11) : la Gargouille en porte deux, la
+  // pierre et l'eveillee, chacun avec son ombre.
+  test('les huit sprites du tier 3 : la regle stricte et leur canevas',
+      () async {
+    const canvas = <String, (int, int)>{
+      'squelette_faucheuse/sprite': (224, 376),
+      'necromancien_novice/sprite': (194, 316),
+      'chevalier_dechu/sprite': (149, 346),
+      'sorciere_marais/sprite': (227, 346),
+      'ogre_bourrin/sprite': (265, 346),
+      'gargouille_animee/sprite': (209, 316),
+      'gargouille_animee/sprite_eveil': (222, 316),
+      'orc/sprite': (318, 346),
+    };
+    final offenders = <String>[];
+    for (final MapEntry(key: name, value: (width, height)) in canvas.entries) {
+      final id = name.split('/').first;
+      final sprite = 'assets/data/enemies/$name.png';
+      final shadow = 'assets/data/enemies/${name}_shadow.png';
       offenders.addAll(await _spriteFaults(id, sprite, shadow));
       for (final file in [sprite, shadow]) {
         final (w, h, _) = await _decode(file);
