@@ -24,7 +24,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 156 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 162 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -63,7 +63,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      17,
+      23,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -91,12 +91,16 @@ void main() {
     }
     for (final id in [
       'araignee_venimeuse',
+      'chevalier_dechu',
       'corbeau_charognard',
+      'gargouille_animee',
       'gobelin',
       'golem_argile',
       'harpie',
       'kobold_eclaireur',
       'loup_ombres',
+      'necromancien_novice',
+      'ogre_bourrin',
       'orc',
       'rat',
       'rat_alpha',
@@ -104,13 +108,24 @@ void main() {
       'slime_braise',
       'slime_givre',
       'slime_orage',
+      'sorciere_marais',
       'squelette',
+      'squelette_faucheuse',
       'voleur_cryptes',
       'zombie_enrage',
     ]) {
       expect(assets, contains('assets/data/enemies/$id/sprite.png'));
       expect(assets, contains('assets/data/enemies/$id/sprite_shadow.png'));
     }
+    // Le sprite eveille de la Gargouille et son ombre (B10, B11).
+    expect(
+      assets,
+      contains('assets/data/enemies/gargouille_animee/sprite_eveil.png'),
+    );
+    expect(
+      assets,
+      contains('assets/data/enemies/gargouille_animee/sprite_eveil_shadow.png'),
+    );
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
@@ -118,12 +133,16 @@ void main() {
   });
 
   test('les invocations du vrai registre : l alpha invoque le Rat livre, deux '
-      'au plus ; un id inconnu et un invoque qui invoque leves ensemble',
-      () async {
+      'au plus, le Necromancien le Squelette livre, un au plus ; un id '
+      'inconnu et un invoque qui invoque leves ensemble', () async {
     final registry = await loadGameDataRegistry(rootBundle);
     final alpha = registry.enemies.firstWhere((e) => e.id == 'rat_alpha');
     expect(alpha.summon!.enemy.id, 'rat');
     expect(alpha.summon!.max, 2);
+    final necro =
+        registry.enemies.firstWhere((e) => e.id == 'necromancien_novice');
+    expect(necro.summon!.enemy.id, 'squelette');
+    expect(necro.summon!.max, 1);
 
     EnemyData summoner(String id, String enemyId, int max) =>
         EnemyData.fromJson({
@@ -178,7 +197,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(17));
+    expect(registry.enemies, hasLength(23));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.

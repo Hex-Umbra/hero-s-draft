@@ -1,0 +1,46 @@
+{
+  "id": "sorciere_marais",
+  "name_en": "Swamp Witch",
+  "name_fr": "Sorcière des marais",
+  "maxHp": 28,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/sorciere_marais/sprite.png",
+  "shadowPath": "assets/data/enemies/sorciere_marais/sprite_shadow.png",
+  "tier": 3,
+  "xp": 70,
+  "critChance": 10,
+  "gold": 19,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "poison",
+          "value": 3,
+          "duration": 3,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "freeze",
+          "value": 2,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

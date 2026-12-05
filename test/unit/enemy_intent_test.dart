@@ -758,6 +758,244 @@ void main() {
       expect(rat.pluralName('en'), 'rats');
     });
 
+    test(
+        'les six ennemis neufs du tier 3 : valeurs, intentions, phases (B193, '
+        'vague 6, B1 a B12)', () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      Map<String, dynamic> hit(int value, {int? hits, int? pierce}) => {
+            'type': 'damage',
+            'value': value,
+            'hits': ?hits,
+            'pierce': ?pierce,
+            'target': 'hero',
+          };
+      Map<String, dynamic> status(String id, int value, int duration) => {
+            'type': 'apply_status',
+            'statusId': id,
+            'value': value,
+            'duration': duration,
+            'target': 'hero',
+          };
+      Map<String, dynamic> armor(int value) =>
+          {'type': 'armor', 'value': value, 'target': 'self'};
+      // B9 : seules les intentions qu'une ligne de la fiche cite portent un
+      // nom — la liste de la rage, Griffes, Trait d'ombre (B180, B198).
+      Map<String, dynamic> named(
+        String fr,
+        String en,
+        List<Map<String, dynamic>> effects,
+      ) =>
+          {'name_fr': fr, 'name_en': en, 'effects': effects};
+
+      // id : (nameFr, nameEn, maxHp, baseDamage, critChance, xp, gold,
+      // intentions, phases) ; tier 3, place 1.0 et aucun trait pour tous.
+      final expected = <String, (
+        String,
+        String,
+        int,
+        int,
+        int,
+        int,
+        int,
+        List<Object?>,
+        List<Object?>,
+      )>{
+        'squelette_faucheuse': (
+          'Squelette faucheuse',
+          'Reaper Skeleton',
+          34,
+          10,
+          15,
+          80,
+          21,
+          [
+            {
+              'effects': [hit(10), status('weakness', 1, 2)],
+            },
+            {
+              'effects': [hit(14)],
+            },
+          ],
+          [],
+        ),
+        'necromancien_novice': (
+          'Nécromancien novice',
+          'Novice Necromancer',
+          26,
+          7,
+          10,
+          130,
+          31,
+          [
+            {
+              'when': 'can_summon',
+              'effects': [
+                {
+                  'type': 'summon',
+                  'enemyId': 'squelette',
+                  'value': 1,
+                  'max': 1,
+                  'target': 'self',
+                },
+              ],
+            },
+            named("Trait d'ombre", 'Shadow Bolt', [hit(7)]),
+          ],
+          [],
+        ),
+        'chevalier_dechu': (
+          'Chevalier déchu',
+          'Fallen Knight',
+          40,
+          9,
+          15,
+          80,
+          21,
+          [
+            {
+              'effects': [hit(9)],
+            },
+            {
+              'effects': [armor(12)],
+            },
+            {
+              'effects': [hit(11, pierce: 100)],
+            },
+          ],
+          [],
+        ),
+        'sorciere_marais': (
+          'Sorcière des marais',
+          'Swamp Witch',
+          28,
+          6,
+          10,
+          70,
+          19,
+          [
+            {
+              'effects': [hit(6), status('poison', 3, 3)],
+            },
+            {
+              'effects': [
+                hit(6),
+                {
+                  'type': 'apply_status',
+                  'statusId': 'freeze',
+                  'value': 2,
+                  'target': 'hero',
+                },
+              ],
+            },
+          ],
+          [],
+        ),
+        'ogre_bourrin': (
+          'Ogre bourrin',
+          'Brute Ogre',
+          60,
+          10,
+          15,
+          85,
+          22,
+          [
+            {
+              'effects': [hit(10)],
+            },
+            {
+              'effects': [hit(10)],
+            },
+            {
+              'effects': [hit(16)],
+            },
+          ],
+          [
+            {
+              'below': 50,
+              'icon': '💢',
+              'name_fr': 'la rage',
+              'name_en': 'rage',
+              'state_fr': 'En rage',
+              'state_en': 'Enraged',
+              'shout_fr': 'Rage !',
+              'shout_en': 'Rage!',
+              'intents': [
+                named('Massue', 'Club', [hit(13)]),
+                named('Frappe énorme', 'Mighty Blow', [hit(20)]),
+              ],
+            },
+          ],
+        ),
+        'gargouille_animee': (
+          'Gargouille animée',
+          'Animated Gargoyle',
+          44,
+          9,
+          10,
+          80,
+          21,
+          [
+            {
+              'effects': [armor(12)],
+            },
+            {
+              'effects': [hit(9)],
+            },
+          ],
+          [
+            {
+              'below': 50,
+              'icon': '👁️',
+              'name_fr': "l'éveil",
+              'name_en': 'awakening',
+              'state_fr': 'Éveillée',
+              'state_en': 'Awakened',
+              'shout_fr': 'Éveil !',
+              'shout_en': 'Awaken!',
+              'spritePath':
+                  'assets/data/enemies/gargouille_animee/sprite_eveil.png',
+              'shadowPath':
+                  'assets/data/enemies/gargouille_animee/sprite_eveil_shadow.png',
+              'intents': [
+                named('Griffes', 'Claws', [hit(6, hits: 2)]),
+              ],
+            },
+          ],
+        ),
+      };
+
+      for (final entry in expected.entries) {
+        final e = registry.enemies.firstWhere((e) => e.id == entry.key);
+        final row = entry.value;
+        expect(
+          (e.nameFr, e.nameEn, e.maxHp, e.baseDamage, e.critChance, e.tier,
+              e.place, e.xp, e.gold),
+          (row.$1, row.$2, row.$3, row.$4, row.$5, 3, 1.0, row.$6, row.$7),
+          reason: e.id,
+        );
+        expect(
+          (e.spritePath, e.shadowPath),
+          (
+            'assets/data/enemies/${e.id}/sprite.png',
+            'assets/data/enemies/${e.id}/sprite_shadow.png',
+          ),
+          reason: e.id,
+        );
+        expect([for (final i in e.intents) i.toJson()], row.$8,
+            reason: e.id);
+        expect([for (final p in e.phases) p.toJson()], row.$9, reason: e.id);
+        expect(e.traits, isEmpty, reason: e.id);
+      }
+
+      final necro =
+          registry.enemies.firstWhere((e) => e.id == 'necromancien_novice');
+      expect(necro.summon!.enemy.id, 'squelette');
+      expect(necro.summon!.max, 1);
+      final squelette = registry.enemies.firstWhere((e) => e.id == 'squelette');
+      expect(squelette.pluralName('fr'), 'squelettes');
+      expect(squelette.pluralName('en'), 'skeletons');
+    });
+
     test('la Puissance de l Orc dure 99 tours (A9)', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
@@ -1624,7 +1862,9 @@ void main() {
           'slime_braise',
           'slime_givre',
           'slime_orage',
+          'sorciere_marais',
           'squelette',
+          'squelette_faucheuse',
           'zombie_enrage',
         },
       );

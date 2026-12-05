@@ -1,0 +1,61 @@
+{
+  "id": "gargouille_animee",
+  "name_en": "Animated Gargoyle",
+  "name_fr": "Gargouille animée",
+  "maxHp": 44,
+  "baseDamage": 9,
+  "spritePath": "assets/data/enemies/gargouille_animee/sprite.png",
+  "shadowPath": "assets/data/enemies/gargouille_animee/sprite_shadow.png",
+  "tier": 3,
+  "xp": 80,
+  "critChance": 10,
+  "gold": 21,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "armor",
+          "value": 12,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 9,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 50,
+      "icon": "👁️",
+      "name_fr": "l'éveil",
+      "name_en": "awakening",
+      "state_fr": "Éveillée",
+      "state_en": "Awakened",
+      "shout_fr": "Éveil !",
+      "shout_en": "Awaken!",
+      "spritePath": "assets/data/enemies/gargouille_animee/sprite_eveil.png",
+      "shadowPath": "assets/data/enemies/gargouille_animee/sprite_eveil_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Griffes",
+          "name_en": "Claws",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "hits": 2,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
