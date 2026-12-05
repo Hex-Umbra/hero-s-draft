@@ -13,6 +13,7 @@
 | Partie | Commits de code | Tests | `dart analyze` | Superpowers | Claude Code |
 |:---|:---|:---|:---|:---|:---|
 | Partie 1 — les phases, leur lecture, la règle du Nécromancien, le perce-armure, les outils ; sur des ennemis de test, sans donnée neuve | 7 commits (`af633dcb..efb9e1cc`), écrits après le fichier de lot `dfefadba` ; revue par tâche pour les tâches 2 (à risque) et 5 (l'affichage), toutes deux approuvées d'emblée ; les autres, `dart analyze` et `flutter test` verts, revérifiés par l'orchestrateur ; revue d'ensemble « prête avec corrections » et sa correction (`efb9e1cc`), relue par l'orchestrateur | 2465 → **2516** | `No issues found!` | 7.0.0 `bb92a77` | 2.1.319 |
+| Partie 2 — les sept ennemis : huit sprites exportés (l'Orc réexporté), six `enemy.json`, le pluriel du Squelette ; données, images et tests seulement, `lib/` et `art_src/` sans diff | 4 commits (`26cb9df0..67d664f7`), après les tâches au fichier de lot `e949767b` ; aucune revue par tâche (aucune à risque ni dans `lib/`), chaque tâche revérifiée par l'orchestrateur ; revue d'ensemble « prête », ses deux mineurs de test corrigés (`67d664f7`) | 2516 → **2521** | `No issues found!` | 7.0.0 `bb92a77` | 2.1.319 |
 
 ## 2. Les arbitrages
 
@@ -33,6 +34,9 @@ Une ligne par arbitrage. Les décisions A1 à A32 et B1 à B12 sont au fichier d
 | B194 à B198 | Les cinq questions P du fichier (P1 à P5) | P | **Tranchées par le propriétaire le 05/12**, « Tout recommandé », sur maquettes | — |
 | O1 | « Attaque perçante », minuscule, quand les libellés de genre prennent la capitale | T | Écrit comme B197 et la maquette acceptée : lecture tenue | 1 |
 | O2 | L'anglais du libellé, que B198 ne donne pas | T | *Piercing Attack*, selon les libellés de genre existants : lecture tenue, **visible** | 6, 8 |
+| L1 | Le prix de l'Orc : 81,9 à B193, 75,9 au code (`encounter_system_test.dart:675`) | T | 75,9, le code : la Puissance sur soi n'est pas une ligne payée ; rien n'écrit ce prix, données, XP et or de l'Orc inchangés (B4, B130). **Rendue par le rédacteur des tâches de la partie 2** ; au §4 pour le cadrage | 1, 4 |
+| L2 | Un nom sur la première liste de l'Ogre | T | Aucun : seule une intention qu'une ligne de la fiche cite porte un nom (B180, A21) — la rage, Griffes, Trait d'ombre ; précisé à la tâche 8 | 1 |
+| L3 | Le nom de l'ombre éveillée | T | `sprite_eveil_shadow.png`, sur `sprite_shadow.png` | 5 |
 | V1 à V10 | Le tour du vérificateur : 0/2/5/3 | T | Tous corrigés, aucun contesté ; les deux moyens : le coup multiple qui franchit puis tue ne montre rien (B195) ; la pastille perçante gardée par des tests (B197) | 1, 6 |
 
 ### 2.2. Les décisions de SDD, partie 1
@@ -49,7 +53,15 @@ Une ligne par arbitrage. Les décisions A1 à A32 et B1 à B12 sont au fichier d
 | S8 | `DebugActions.thresholdHp` public ; le bouton « Passer le seuil (N PV) » | — |
 | S9 | Gardés tels quels, de la revue d'ensemble : A4 tenu par convention (un maximum par id casserait les réécritures légitimes) ; la règle du seuil écrite aussi dans le debug, reliée par un test ; l'icône d'une pastille perçante portée sans être dessinée ; la ligne de phase sous règle qui répète la règle | une reprise le jour d'un boss à phase tirée |
 
-**Décisions absentes** rendues par l'implémentation : aucune (README §6.5). **Filet** (§6.6) : non déclenché.
+### 2.3. Les décisions de SDD, partie 2
+
+| # | Décision | Coût si faux |
+|:---|:---|:---|
+| S10 | Le Gel de la Sorcière s'écrit `freeze` 2 sans durée — une charge refuse la durée —, comme le Slime de givre | — |
+| S11 | Deux tests de la partie 1 suivent les données : « sans phases » devient l'ensemble exact {Ogre, Gargouille}, leurs `allIntents` contrôlés ; le canari des intentions à deux effets gagne la Sorcière et la Faucheuse | — |
+| S12 | Le canevas de l'Orc passe de 280 × 306 à 318 × 346 (sa créature, 310 × 330, B4) ; au cahier manuel | l'arc à revoir |
+
+**Décisions absentes** rendues par l'implémentation : aucune, dans les deux parties (README §6.5). **Filet** (§6.6) : non déclenché.
 
 ## 3. Les tests manuels
 
@@ -57,6 +69,7 @@ Une ligne par arbitrage. Les décisions A1 à A32 et B1 à B12 sont au fichier d
 
 ## 4. Trouvé périmé, et pour la file
 
+- **Le prix de l'Orc à B193** (81,9) est un chiffre dérivé mal mesuré : le code et son test donnent 75,9 (L1). Le cadrage est à corriger par le propriétaire ; aucun fichier n'en dépend.
 - `enemy_intents_panel.dart`, que la fiche de la vague donnait à lire, n'existe plus depuis B108.
 
 ## 5. Les leçons
