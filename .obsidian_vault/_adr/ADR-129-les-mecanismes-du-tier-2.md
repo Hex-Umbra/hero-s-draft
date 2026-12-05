@@ -42,6 +42,11 @@ aussi ADR-124, a son propre ADR, [ADR-130](ADR-130-le-choix-d-intention.md).
 amende B104) : deux voisins qui se touchent ne rangent plus tout le groupe côte à côte. Chacun de ces
 ADR ne change que de Statut.
 
+**Complété le 2026-12-05 par [ADR-132](ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md)** (livré
+sur la branche `feat/v0.6.6-bestiaire-tier-3`, en attente du test, de la PR, de la fusion et du tag du
+propriétaire) : deux de ses bornes se lèvent — ignorer l'armure (`pierce`, le Chevalier déchu) et le
+plateau d'un invocateur sans meute (le Nécromancien, admis sans règle neuve).
+
 ### Contexte
 
 Le tier 2 du catalogue demande ce que le moteur du tier 1 refusait encore : un ennemi qui frappe

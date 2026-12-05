@@ -86,6 +86,11 @@ remplace la donnée de l'instance par une copie aux chances forcées (`EnemyData
 `EnemyTrait.withChance`), `null` rend la donnée du registre chargé ; à 0 %, le trait reste et son
 icône lit « 0 % », la borne de 1 à 100 ne se vérifiant qu'au chargement. Il écrit par
 `CombatController.updateEnemy`, comme les autres actions.
+**Depuis la vague 6 du bestiaire, sur sa branche** ([ADR-131](../_adr/ADR-131-les-phases-d-un-ennemi.md)),
+pour chaque ennemi qui a une phase devant lui, « Passer le seuil (N PV) » : `DebugActions.passThreshold`
+met ses PV au plus haut entier sous le seuil (`thresholdHp`, `PV × 100 < below × PV max`) par
+`setEnemyHp`, donc par le réglage des phases du contrôleur, l'intention annoncée gardée ; le bouton
+n'apparaît pas si aucun PV ne tient sous le seuil, et rien ne se fait hors d'une run debug (`_allowed`).
 
 ### 18.3 bis. L'identité de la run dans l'onglet Héros
 
