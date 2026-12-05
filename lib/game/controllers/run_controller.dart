@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/entity_stats.dart';
@@ -23,6 +25,7 @@ import '../systems/stat_gains.dart';
 import 'checkpoint_controller.dart';
 import 'debug_run_controller.dart';
 import 'inventory_controller.dart';
+import 'run_journal_controller.dart';
 import 'run/player_stats_manager.dart';
 import 'run/map_progression_manager.dart';
 import 'run/gold_manager.dart';
@@ -478,6 +481,7 @@ class RunController extends Notifier<RunState> {
     int armorPiercePercent = 0,
   }) {
     final armorBefore = state.heroStats.armure;
+    final pvBefore = state.heroStats.currentPv;
     _playerStatsManager.takeDamage(
       amount,
       isCrit: isCrit,
@@ -490,6 +494,9 @@ class RunController extends Notifier<RunState> {
     // n'arrivent pas ici — ils sont appliqués par `StatusEffectProcessor`,
     // fonction pure sans controller — et ne déclenchent donc pas le passif.
     final absorbed = armorBefore - state.heroStats.armure;
+    if (kDebugMode) {
+      ref.read(runJournalProvider.notifier).heroHit(raw: amount, absorbed: absorbed > 0 ? absorbed : 0, hpLost: pvBefore - state.heroStats.currentPv);
+    }
     if (absorbed > 0) {
       TraitSystem.dispatch(
         this,
@@ -618,6 +625,10 @@ class RunController extends Notifier<RunState> {
     applyRelics(RelicTrigger.startOfTurn);
 
     // 3. Appliquer les effets de début de tour (ex: Poison, Regen) et décrémenter les statuts via le StatusEffectProcessor
+    if (kDebugMode) {
+      final raw = StatusEffectProcessor.playerStatusDamage(state.heroStats, ref.read(chargeCatalogProvider));
+      if (raw > 0) ref.read(runJournalProvider.notifier).heroHit(raw: raw, absorbed: min(raw, state.heroStats.armure), hpLost: 0);
+    }
     final updatedStats = StatusEffectProcessor.processPlayerStatuses(
       state.heroStats,
       state.statRules,

@@ -1,5 +1,6 @@
 import 'dart:math' show Random;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart' show protected, visibleForTesting;
 import '../../../models/entity_stats.dart';
@@ -15,6 +16,7 @@ import '../../../models/map_node.dart';
 import '../../../models/signature_instance.dart';
 import '../services/combat_debug_logger.dart';
 import '../systems/encounter_system.dart';
+import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
 import '../systems/phase_rules.dart';
 import '../systems/passives/passive_strategy.dart';
@@ -23,6 +25,7 @@ import '../services/effect_resolver.dart';
 import '../services/effects/effect_strategy.dart';
 import 'run_controller.dart';
 import 'deck_controller.dart';
+import 'run_journal_controller.dart';
 import 'combat/turn_phase_manager.dart';
 
 class CombatController extends Notifier<CombatState> {
@@ -159,6 +162,23 @@ class CombatController extends Notifier<CombatState> {
           isElite: isElite,
         ),
     ];
+
+    if (kDebugMode) {
+      ref.read(runJournalProvider.notifier).encounter(
+            EncounterRecord.of(
+              nodeType: nodeType,
+              act: act,
+              budget: budget,
+              enemyLevel: enemyLevel,
+              hpMultiplier: hpMultiplier,
+              damageMultiplier: damageMultiplier,
+              maxEnemies: maxEnemies,
+              enemies: allEnemyInstances,
+              isBoss: isBoss,
+              isElite: isElite,
+            ),
+          );
+    }
 
     // Le plateau se remplit dans l'ordre du tirage tant que `fitsOnBoard` le
     // permet ; le premier qui ne tient pas et ceux qui le suivent attendent
@@ -325,6 +345,9 @@ class CombatController extends Notifier<CombatState> {
 
     // 2. Transmettre au deck que la carte est jouée
     deckController.playCard(card);
+    if (kDebugMode) {
+      ref.read(runJournalProvider.notifier).cardPlayed(card.data.id, signature: false);
+    }
 
     // 3. La suite commune. `enemyId` n'est renseigné que pour une carte qui
     // vise un seul ennemi (contrat de `PassiveEvent.enemyId`) : une carte à
@@ -387,6 +410,9 @@ class CombatController extends Notifier<CombatState> {
         id: state.turnCount + signature.cooldown,
       },
     );
+    if (kDebugMode) {
+      ref.read(runJournalProvider.notifier).cardPlayed(id, signature: true);
+    }
 
     // 5. Aucune pile. 6. La suite commune.
     _afterCardPlayed(

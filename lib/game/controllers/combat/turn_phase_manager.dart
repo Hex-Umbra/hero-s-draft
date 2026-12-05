@@ -8,6 +8,7 @@ import '../run_controller.dart';
 import '../combat_controller.dart';
 import '../deck_controller.dart';
 import '../inventory_controller.dart';
+import '../run_journal_controller.dart';
 import 'status_effect_processor.dart';
 import '../../systems/charge_rules.dart';
 import '../../services/enemy_effects/enemy_effect_resolver.dart';
@@ -211,6 +212,9 @@ class TurnPhaseManager {
 
     final intent = enemy.effectiveIntent;
     if (intent == null) return;
+    if (kDebugMode) {
+      ref.read(runJournalProvider.notifier).enemyActs(enemyId);
+    }
 
     EnemyEffectResolver.resolve(
       EnemyCast(

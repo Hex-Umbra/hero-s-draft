@@ -1,11 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/combat_state.dart';
 import '../../models/journal/act_report.dart';
+import '../../models/journal/combat_record.dart';
 import '../../models/journal/journal_event.dart';
+import '../../models/map_node.dart';
 import '../services/journal/journal_providers.dart';
+import '../systems/journal/combat_tally.dart';
+import '../systems/journal/encounter_record.dart';
+import 'combat_controller.dart';
 import 'deck_controller.dart';
 import 'inventory_controller.dart';
+import 'reward_controller.dart';
 import 'run_controller.dart';
 
 /// Pourquoi une run se clot dans le journal.
@@ -91,11 +98,30 @@ class RunJournalState {
 /// Le journal de run (debug) : il lit le jeu, n'écrit dans aucun autre
 /// fournisseur, et ne laisse jamais une erreur remonter jusqu'au jeu.
 class RunJournalController extends Notifier<RunJournalState> {
+  /// Les nœuds dont la fin écrit le bilan d'un combat gagné.
+  static const _combatNodes = {
+    MapNodeType.combat,
+    MapNodeType.elite,
+    MapNodeType.boss,
+  };
+
   String _runId = '';
   int _seq = 0;
 
+  /// Le combat de la dernière rencontre : ouvert, ou gagné et en attente de la
+  /// fin de son nœud ; nul sinon.
+  CombatTally? _combat;
+  final List<CombatRecord> _actCombats = [];
+
+  /// Les combats finis de l'acte courant, dans l'ordre où ils ont fini.
+  List<CombatRecord> get actCombats => List.unmodifiable(_actCombats);
+
   @override
-  RunJournalState build() => const RunJournalState();
+  RunJournalState build() {
+    ref.listen<CombatState>(combatProvider, _onCombatWrite);
+    ref.listen<RunState>(runProvider, _onRunWrite);
+    return const RunJournalState();
+  }
 
   /// Ouvre un fichier pour la run que les fournisseurs portent à cet instant
   /// et y écrit `run_start`.
@@ -105,6 +131,8 @@ class RunJournalController extends Notifier<RunJournalState> {
     final start = ref.read(journalClockProvider)();
     _runId = '${_stamp(start)}-${run.heroClassId}';
     _seq = 0;
+    _combat = null;
+    _actCombats.clear();
     state = RunJournalState(
       active: true,
       fileName: journalFileName(start, run.heroClassId),
@@ -137,7 +165,208 @@ class RunJournalController extends Notifier<RunJournalState> {
       'act': run.act,
       'level': run.heroStats.level,
     });
+    _combat = null;
     state = state.copyWith(active: false, clearCombat: true);
+  }
+
+  /// Ouvre le combat de [record] et écrit `encounter` ; la première écriture
+  /// du combat qui suit en fixe les références.
+  void encounter(EncounterRecord record) {
+    if (!state.active) return;
+    _combat = CombatTally(record);
+    _emit('encounter', record.toJson());
+  }
+
+  /// Une carte ou, si [signature], une signature jouée.
+  void cardPlayed(String cardId, {required bool signature}) {
+    final tally = _openCombat;
+    if (tally == null) return;
+    tally.cardPlayed(cardId, signature: signature);
+    _refreshView(ref.read(combatProvider));
+  }
+
+  /// L'ennemi [enemyInstanceId] résout son intention : les coups qui suivent,
+  /// pendant la phase ennemie, sont les siens.
+  void enemyActs(String enemyInstanceId) {
+    final tally = _openCombat;
+    if (tally == null) return;
+    final combat = ref.read(combatProvider);
+    final enemy =
+        combat.enemies.where((e) => e.id == enemyInstanceId).firstOrNull;
+    tally.enemyActs(enemyInstanceId, enemy?.data.nameFr ?? enemyInstanceId);
+    _refreshView(combat);
+  }
+
+  /// Un coup reçu par le héros : [raw] avant Armure, [absorbed] arrêté par
+  /// elle, [hpLost] PV perdus.
+  void heroHit({required int raw, required int absorbed, required int hpLost}) {
+    final tally = _openCombat;
+    if (tally == null) return;
+    final combat = ref.read(combatProvider);
+    tally.heroHit(
+      raw: raw,
+      absorbed: absorbed,
+      hpLost: hpLost,
+      enemyPhase: combat.turnPhase == TurnPhase.enemy,
+    );
+    _refreshView(combat);
+  }
+
+  /// La fin du nœud [node] : le bilan du combat qu'il a gagné.
+  void nodeCompleted(MapNode node) {
+    if (!state.active) return;
+    _closeWonCombat(node);
+  }
+
+  /// Écrit `combat_end` et garde le bilan si [node] est un nœud de combat et
+  /// que son combat est gagné ; un combat gagné sur un autre nœud est oublié.
+  void _closeWonCombat(MapNode node) {
+    final tally = _combat;
+    if (tally == null || !tally.finished) return;
+    _combat = null;
+    if (_combatNodes.contains(node.type)) {
+      _emit(
+        'combat_end',
+        tally.endFields(
+          victory: true,
+          hpEnd: ref.read(runProvider).heroStats.currentPv,
+          rewards: _rewards(),
+        ),
+      );
+      _actCombats.add(tally.toRecord(victory: true));
+    }
+    state = state.copyWith(clearCombat: true);
+  }
+
+  /// Les récompenses de la victoire, lues dans `rewardProvider`.
+  Map<String, Object?> _rewards() {
+    final rewards = ref.read(rewardProvider);
+    final relic = rewards.rolledRelic;
+    return {
+      'gold': rewards.goldGained,
+      'xp': rewards.xpGained,
+      'foundCards': [for (final card in rewards.foundCards) card.data.id],
+      'relic': relic == null
+          ? null
+          : {
+              'id': relic.id,
+              'rarity': relic.rarity.name,
+              'taken': rewards.isRelicCollected,
+            },
+      'bossCards': rewards.rolledCards.isEmpty
+          ? null
+          : {
+              'offered': [for (final card in rewards.rolledCards) card.data.id],
+              'taken': [for (final card in rewards.selectedCards) card.data.id],
+            },
+    };
+  }
+
+  /// Le combat ouvert, références fixées et pas encore gagné ; nul sinon, ou
+  /// si le journal est fermé.
+  CombatTally? get _openCombat {
+    final tally = _combat;
+    if (!state.active || tally == null || !tally.started || tally.finished) {
+      return null;
+    }
+    return tally;
+  }
+
+  /// Une écriture du combat : les références à la première, sinon les coups
+  /// sur les ennemis, puis les passages de phase et la victoire.
+  void _onCombatWrite(CombatState? prev, CombatState next) {
+    final tally = _combat;
+    if (!state.active || tally == null || tally.finished) return;
+    final run = ref.read(runProvider);
+    if (!tally.started) {
+      tally.start(
+        enemyHpStart: [...next.enemies, ...next.pendingEnemies]
+            .fold(0, (sum, e) => sum + e.stats.currentPv),
+        heroHpStart: run.heroStats.currentPv,
+        heroMaxHp: run.heroStats.maxPv,
+      );
+      _refreshView(next);
+      return;
+    }
+    if (prev == null) return;
+    final phaseChanged = prev.turnPhase != next.turnPhase;
+    tally.observeEnemies(
+      prev.enemies,
+      next.enemies,
+      phaseChanged: phaseChanged,
+    );
+    if (!prev.isCombatEnded && next.isCombatEnded) {
+      _closeInterval(tally, prev, next);
+      tally.finish(turns: next.turnCount);
+    } else if (phaseChanged) {
+      _closeInterval(tally, prev, next);
+      if (next.turnPhase == TurnPhase.enemy) tally.countEnemyTurn();
+    }
+    _refreshView(next);
+  }
+
+  /// Écrit le `turn_end` du camp dont [prev] porte la phase.
+  void _closeInterval(CombatTally tally, CombatState prev, CombatState next) {
+    final run = ref.read(runProvider);
+    _emit(
+      'turn_end',
+      tally.closeInterval(
+        side: prev.turnPhase == TurnPhase.player ? 'hero' : 'enemies',
+        turn: prev.turnCount,
+        heroId: run.heroClassId,
+        hero: run.heroStats,
+        enemies: next.enemies,
+      ),
+    );
+  }
+
+  /// Une écriture de la run pendant un combat ouvert : PV du héros perdus ou
+  /// rendus, Mana dépensé pendant son tour.
+  void _onRunWrite(RunState? prev, RunState next) {
+    final tally = _openCombat;
+    if (tally == null || prev == null) return;
+    final hpDelta = next.heroStats.currentPv - prev.heroStats.currentPv;
+    final manaSpent = prev.heroStats.currentMana - next.heroStats.currentMana;
+    final combat = ref.read(combatProvider);
+    if (hpDelta != 0) tally.heroHpChanged(hpDelta);
+    if (manaSpent > 0 && combat.turnPhase == TurnPhase.player) {
+      tally.spendMana(manaSpent);
+    }
+    if (hpDelta != 0) _refreshView(combat, run: next);
+  }
+
+  /// La vue du combat en cours, lue dans [combat] et dans la run ([run] si
+  /// elle vient d'être écrite).
+  void _refreshView(CombatState combat, {RunState? run}) {
+    final tally = _combat;
+    if (tally == null) return;
+    final stats = run?.heroStats ?? ref.read(runProvider).heroStats;
+    state = state.copyWith(
+      combat: LiveCombatView(
+        nodeType: tally.record.nodeType.name,
+        turn: combat.turnCount,
+        finalBudget: tally.record.budget.finalBudget,
+        price: tally.record.price,
+        actors: [
+          ActorLine(
+            label: 'Héros',
+            hp: stats.currentPv,
+            maxHp: stats.maxPv,
+            armor: stats.armure,
+            detail: 'Puissance ${stats.might}',
+          ),
+          for (final enemy in combat.enemies)
+            ActorLine(
+              label: enemy.data.nameFr,
+              hp: enemy.stats.currentPv,
+              maxHp: enemy.stats.maxPv,
+              armor: enemy.stats.armure,
+              detail: enemy.effectiveIntent?.nameFr ?? '—',
+            ),
+        ],
+        recent: tally.recent,
+      ),
+    );
   }
 
   void _emit(String type, Map<String, Object?> fields) {

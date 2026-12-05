@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/map_node.dart';
 import '../../../services/map_generator_service.dart';
 import '../run_controller.dart';
+import '../run_journal_controller.dart';
 import '../checkpoint_controller.dart';
 
 class MapProgressionManager {
@@ -37,6 +39,10 @@ class MapProgressionManager {
         heroStats: controller.currentState.heroStats.clearCombatEffects().copyWith(armure: 0),
       ),
     );
+
+    if (kDebugMode) {
+      if (completedNode != null) ref.read(runJournalProvider.notifier).nodeCompleted(completedNode!);
+    }
 
     if (completedNode != null && completedNode!.type == MapNodeType.boss) {
       advanceToNextWorld();
