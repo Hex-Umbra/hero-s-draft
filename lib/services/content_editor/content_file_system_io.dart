@@ -30,6 +30,10 @@ class IoContentFileSystem implements ContentFileSystem {
       File(path).writeAsStringSync(contents);
 
   @override
+  Future<void> appendFile(String path, String contents) =>
+      File(path).writeAsString(contents, mode: FileMode.append, flush: true);
+
+  @override
   void deleteFile(String path) => File(path).deleteSync();
 
   @override

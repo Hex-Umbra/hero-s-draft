@@ -40,6 +40,10 @@ abstract class ContentFileSystem {
 
   void writeFile(String path, String contents);
 
+  /// Ajoute [contents] à la fin de [path] (créé s'il n'existe pas) et vide le
+  /// tampon sur disque : le journal de run survit à un arrêt brutal du jeu.
+  Future<void> appendFile(String path, String contents);
+
   void deleteFile(String path);
 
   /// Cree [path] et tous ses parents manquants.
