@@ -16,6 +16,9 @@ confirmée, D8 échue), qui ne change que de Statut ; confirme
 [ADR-113](ADR-113-les-tests-gardent-les-calculs-et-les-donnees.md). ADR-102 et ADR-103 restent la
 méthode.
 
+**Complété le 2026-12-05 par [ADR-133](ADR-133-la-methode-allegee-par-vagues.md)** : R31 (D5)
+reçoit son verdict, absorbé par la méthode allégée que le chantier du bestiaire adopte.
+
 ### Contexte
 
 Le chantier est clos : neuf vagues, de la vague 0 à la vague 8, de `0.5.2` à `0.6.0`, la dernière
