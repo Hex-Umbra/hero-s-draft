@@ -20,7 +20,10 @@ const SLIME_CENTER = [FEET[0], FEET[1] - 53];
 /* L'attaque proposee, en secondes depuis son depart : les images de la planche et leur duree (poses.json de l'essai),
    puis la goutte. La pose de repos (f0) est l'image d'attente, avant et apres. */
 const SHEET = [["f1_tasse", 0.24], ["f2_bosse", 0.09], ["f3_etire", 0.11], ["f4_lache", 0.09], ["f5_rebond", 0.13]];
-const RELEASE = SHEET.slice(0, 3).reduce((s, f) => s + f[1], 0);  // 0,44 s : la premiere image sans la boule
+/* La goutte part pendant la fin de l'image de la boule, pas apres : elle la chevauche OVERLAP s, puis la planche passe a
+   l'image lachee. Le lacher se lit ainsi d'un seul geste, la boule devenant la goutte. */
+const OVERLAP = 0.05;
+const RELEASE = SHEET.slice(0, 3).reduce((s, f) => s + f[1], 0) - OVERLAP;  // 0,39 s, dans f3_etire (0,33 -> 0,44)
 const SHEET_END = SHEET.reduce((s, f) => s + f[1], 0);             // 0,66 s
 const IMPACT = 0.90;                                                // la goutte touche le heros
 /* La goutte part du centre de la boule de f3_etire (x 74,5, y 13,5 dans l'image) et vise la poitrine du heros, sur
@@ -266,7 +269,7 @@ function load() {
 }
 
 const TIMES = {
-  attack: ATTACK0, release: RELEASE, sheetEnd: SHEET_END, impact: IMPACT, impactNow: IMPACT_NOW,
+  attack: ATTACK0, release: RELEASE, overlap: OVERLAP, sheetEnd: SHEET_END, impact: IMPACT, impactNow: IMPACT_NOW,
   frames: SHEET.map(([n, d], i) => [n, SHEET.slice(0, i).reduce((s, f) => s + f[1], 0), d]),
 };
 return { load, render, frameAt, CYCLE, TIMES, SLIME_CENTER, FROM, TO };

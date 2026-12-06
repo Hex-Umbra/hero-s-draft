@@ -102,7 +102,7 @@ footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display
 
 <section class="s" id="crachat">
   <h2>Le crachat proposé</h2>
-  <p class="context">Le Slime, à la première place de l'arc, frappe le mage : 4 dégâts. Il joue sa planche à la place de son sprite. À l'image où la boule disparaît, une goutte part du même point : elle monte d'abord, lancée vers le haut, puis retombe en cloche sur la poitrine du héros, en semant des gouttelettes. Elle s'y écrase : une lueur verte, des gouttelettes projetées qui retombent, une flaque qui glisse et laisse pendre trois gouttes. Le héros encaisse comme aujourd'hui.</p>
+  <p class="context">Le Slime, à la première place de l'arc, frappe le mage : 4 dégâts. Il joue sa planche à la place de son sprite. Pendant la fin de l'image de la boule, une goutte part de son centre : la boule et la goutte se chevauchent 0,05 s, puis la planche passe à l'image lâchée. La goutte monte d'abord, lancée vers le haut, puis retombe en cloche sur la poitrine du héros, en semant des gouttelettes. Elle s'y écrase : une lueur verte, des gouttelettes projetées qui retombent, une flaque qui glisse et laisse pendre trois gouttes. Le héros encaisse comme aujourd'hui.</p>
   <div class="grid">
     <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="Le crachat proposé, écran entier : le Slime se tasse, pousse une boule au sommet et la lâche ; une goutte verte vole en cloche jusqu'au mage et s'écrase sur lui."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
     <figure><div class="frame"><canvas data-key="propose" data-view="path" aria-label="Le trajet de la goutte, du sommet du Slime à la poitrine du mage."></canvas></div><figcaption><b>Le trajet de la goutte</b>, du Slime au héros.</figcaption></figure>
@@ -128,7 +128,7 @@ footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display
 
 <section class="s" id="planche">
   <h2>La planche</h2>
-  <p class="context">Six images de 148 × 172 sur une ligne, le sol à 12 px du bas : les pieds restent posés, l'image grandit vers le haut. L'image 0 est le repos, que le jeu affiche entre deux attaques ; l'attaque joue les cinq suivantes. À l'image « Lâchée », la boule a quitté la planche : c'est le moteur qui la relance, en goutte, du centre de la boule de l'image « La boule » (x 74,5, y 13,5).</p>
+  <p class="context">Six images de 148 × 172 sur une ligne, le sol à 12 px du bas : les pieds restent posés, l'image grandit vers le haut. L'image 0 est le repos, que le jeu affiche entre deux attaques ; l'attaque joue les cinq suivantes. Le moteur lance la goutte du centre de la boule de l'image « La boule » (x 74,5, y 13,5), 0,05 s avant la fin de cette image : la goutte quitte la boule encore visible, et l'image « Lâchée », au creux vide, suit aussitôt.</p>
   <div class="grid">
     <figure class="wide"><div class="frame"><img class="px" src="sprites/slime_attaque_planche.png" alt="La planche d'attaque du Slime : repos, tassé les yeux fermés, la bosse, la boule sur son col, lâchée avec un creux, le rebond."></div><figcaption><b>La planche</b> (<code>slime_attaque_hybride_planche.png</code> de l'essai), ×1.</figcaption></figure>
     <figure class="narrow"><div class="frame"><img class="px" src="sprites/goutte.png" alt="La boule de la pose étirée, découpée : la référence de la goutte." style="max-width:120px;margin:24px auto"></div><figcaption><b>La boule</b>, découpée dans l'image « La boule » (<code>goutte.py</code>) : la référence des couleurs de la goutte.</figcaption></figure>
@@ -146,8 +146,8 @@ assets/data/enemies/slime/enemy.json           "vfx": "slime_spit"</code></pre>
   "id": "slime_spit",
   "steps": [
     { "at": 0.00, "do": "actor_sheet", "sheet": "attack", "durations": [0.24, 0.09, 0.11, 0.09, 0.13] },
-    { "at": 0.44, "do": "projectile", "from": { "sheet_point": [74.5, 13.5] }, "to": "target",
-      "path": "arc", "lift": 280, "shape": "blob", "colors": "sprite", "trail": "drops", "duration": 0.46 },
+    { "at": 0.39, "do": "projectile", "from": { "sheet_point": [74.5, 13.5] }, "to": "target",
+      "path": "arc", "lift": 280, "shape": "blob", "colors": "sprite", "trail": "drops", "duration": 0.51 },
     { "at": 0.90, "do": "impact" },
     { "at": 0.90, "do": "particles", "on": "target", "count": 18, "gravity": 900, "shape": "pixel", "colors": "sprite" },
     { "at": 0.90, "do": "effect", "name": "goo_splat", "on": "target" }
@@ -187,7 +187,7 @@ const LABELS = { f1_tasse: ["Il se tasse", "Les yeux fermés, à 120 % de sa lar
   f2_bosse: ["La bosse", "Une petite boule pousse au sommet."], f3_etire: ["La boule", "Il monte à 124 % de sa hauteur, 82 % de sa largeur ; la boule au bout d'un col."],
   f4_lache: ["Lâchée", "La boule a quitté la planche ; un creux au sommet."], f5_rebond: ["Le rebond", "Il revient au repos."] };
 const rows = T.frames.map(([n, a, d]) => "<tr><td>" + LABELS[n][0] + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(a + d) + " s</td><td>" + LABELS[n][1] + "</td></tr>");
-rows.splice(4, 0, "<tr class=\"engine\"><td>La goutte vole</td><td class=\"num\">" + fr(T.release) + " s</td><td class=\"num\">" + fr(T.impact) + " s</td><td>Le moteur : du centre de la boule à la poitrine du héros, en cloche, en semant des gouttelettes.</td></tr>");
+rows.splice(3, 0, "<tr class=\"engine\"><td>La goutte vole</td><td class=\"num\">" + fr(T.release) + " s</td><td class=\"num\">" + fr(T.impact) + " s</td><td>Le moteur : du centre de la boule, 0,05 s avant la fin de son image, à la poitrine du héros, en cloche, en semant des gouttelettes.</td></tr>");
 rows.push("<tr class=\"hit\"><td>L'impact</td><td class=\"num\">" + fr(T.impact) + " s</td><td class=\"num\">" + fr(T.impact + 0.9) + " s</td><td>La lueur, 18 gouttelettes, la flaque et ses trois gouttes ; le héros encaisse (secousse, teinte, nombre flottant).</td></tr>");
 document.getElementById("steps").innerHTML = rows.join("");
 
