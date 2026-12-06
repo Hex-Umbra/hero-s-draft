@@ -172,6 +172,7 @@ Chaque sujet suit la même chaîne. Tous les documents n'en parcourent pas tous 
 | 📐🔨 | [Scaling du nombre d'ennemis](superpowers/specs/2026-07-25-enemy-count-scaling-design.md) · [plan](superpowers/plans/2026-07-25-enemy-count-scaling.md) | 25/07/2026 |
 | 📐🔨 | [Accélération du scaling](superpowers/specs/2026-07-26-difficulty-scaling-acceleration-design.md) · [plan](superpowers/plans/2026-07-26-difficulty-scaling-acceleration.md) | 26/07/2026 |
 | 🔨 | [Courbe de difficulté](implementation_plans/implementation_plan_difficulty_curve.md) | — |
+| 🔍 | [Rapport du journal de run — trois runs de debug](possible_upgrades/06-12-2026_rapport_journal_de_run_trois_runs_Opus5.md) — Paladin, Berserker et Mage mesurés acte par acte par le journal de run, verdicts recalculés : actes 1-2 trop faciles, morts soudaines, rupture de l'acte 6, rapport de puissance ; questions pour le cadrage de la [vague 7](chantier_bestiaire/vague_7_difficulte.md) | 06/12/2026 |
 | 🗄️ | [Ajustement de la courbe d'ennemis](implementation_plans/done/21_enemy_curve_adjustment.md) · [XP & scaling](implementation_plans/done/implementation_plan_xp_progressions_and_enemy_scaling.md) | — |
 
 ## 5. Équilibrage & économie
