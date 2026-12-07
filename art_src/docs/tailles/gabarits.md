@@ -47,6 +47,7 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Élémentaire de feu (`elementaire/tier_4/`), livré le 07/12/2026 sur les index, sans jambes | H8 | L4 | 330 × 198, dans une boîte `H8 × L7` | — |
 | Élémentaire de givre (`elementaire/tier_4/`), livré le 07/12/2026 sur les index | H8 | L5 | 330 × 239, dans une boîte `H8 × L8` | — |
 | Élémentaire de foudre (`elementaire/tier_4/`), livré le 07/12/2026 sur les index | H8 | L5 | 330 × 228, dans une boîte `H8 × L8` | — |
+| Docteur de la peste (`peste/tier_4/`), livré le 07/12/2026 sur les index | H7 | L2 | 300 × 144, dans une boîte `H7 × L5` | — |
 | Nécromancien novice (`necromancien/tier_3/`), livré le 05/12/2026 sur les index | H7 | L3 | 300 × 186, dans une boîte `H7 × L5` | — |
 | Sorcière des marais (`sorciere/tier_3/`), livrée le 05/12/2026 sur les index | H8 | L4 | 330 × 219, dans une boîte `H8 × L5` | — |
 | Rat (`rat/tier_1/`), livré le 30/11/2026 sur les index | H1 | L1 | 120 × 89, dans une boîte `H1 × L2` | — |
