@@ -178,4 +178,8 @@
 	- [ ] Par conséquent il y a des mécaniques ennemis comme le vol de gold qui devront changer (je pense au gobelin et au bandit)
 		- [ ] Par la même occasion, faire que si le joueur est protégé par de l'armure alors il ne perd rien.
 - [ ] Dans le menu d'affûtage, améliorer la description pour que le joueur comprenne plus facilement l'amélioration qui vas être apporté a la rune.
+- [ ] Pendant un combat, on vas rendre cliquable les icone de pioche et de défausse pour voir ce qu'il y a dans l'un et dans l'autre, comme ça on aura plus besoin du bouton de deck a coté du bouton de pause.
+- [ ] Pour les récompenses d'augmentation de level pour l'augmentation d'une stat entre 3 récompenses tiré aléatoirement, une nouvelle idée a été pensé, inspiré de ce qu'on a fait pour les évolutions des signatures où on a enlevé l'aléatoire, ici on ne vas pas l'enlever on vas l'adapter. Le joueur ne vas plus tirer entre 3 choix différents, maintenant, ce qu'il vas se passer c'est que toutes les stats peuvent être tirés MAIS de base elles seront toutes de rareté peu commune, c'est justement la rareté qui vas être tiré aléatoirement, le joueur choisi ensuite quel stats il veux augmenter. Un bon compromis entre liberté du choix et RNG.
+	- [ ] Pour ce qui est des récompenses mythiques (ou unique je ne me rappelle plus du terme) on garde le tirage rare comme actuellement.
+- [ ] Pour l'évolution des signatures, on vas également rajouter les évolutions mineures réellement tout les 5 niveaux, cela veux dire que même au niveau 10, le joueur pourra choisir des évolutions mineures EN PLUS des évolutions majeures
 
