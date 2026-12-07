@@ -9,12 +9,13 @@
 - **L'ouverture du tier 4** ([catalogue](catalogue_mecanismes.md), #17) : `maxTierAuthored` passe de 3 à 4. Avec la cadence d'aujourd'hui (B60), un tier tous les cinq actes (`EncounterSystem.getUnlockedTier`), le tier 4 se débloque à l'acte 16 ; la refonte de la difficulté (vague 7) aura dit si cette cadence tient.
 - **La marque du tier 4** : l'écusson et les gemmes de son cadre, dessiné le 24/11 (B81), passent sur la barre de PV (B102) ; elle s'affiche dès que le tier s'ouvre. Le cadre lui-même ne s'affiche plus (B101).
 - **Le soutien** : le Chaman soigne ou renforce un autre ennemi. **Viser un allié** (#13) se construit ici, avec lui, son premier ennemi (B46, B68).
-- **Les ennemis de tier 4**, proposés le 27/07 — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §5. Elle en compte cinq, quand le tier 1 en a neuf et les tiers 2 et 3 sept :
+- **Les ennemis de tier 4**, proposés le 27/07 — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §5. Elle en compte six depuis l'ajout de l'Élémentaire de foudre par le propriétaire (07/12), quand le tier 1 en a neuf et les tiers 2 et 3 sept :
 
 | Ennemi | Mécanisme | Source |
 |:---|:---|:---|
 | Élémentaire de feu | pose du Feu à chaque coup | 27/07 |
 | Élémentaire de givre | pose du Gel à chaque coup | 27/07 |
+| Élémentaire de foudre | pose de la Foudre à chaque coup | le propriétaire, 07/12 |
 | Chevalier spectral | une attaque qui perce toujours l'armure | 27/07 |
 | Chaman orc | soigne ou renforce les autres ennemis : le premier soutien | 27/07 |
 | Aberration difforme | un coup qui pose à la fois Vulnérable et Faiblesse | 27/07 |

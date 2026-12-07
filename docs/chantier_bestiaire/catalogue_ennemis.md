@@ -27,10 +27,10 @@ Les quatre ennemis d'aujourd'hui ont un sprite en jeu, une peinture de 1696 × 2
 | 1 | 4 | `0.6.4` | 1 | 9 | fixée (B49, B53) | 9 / 9 |
 | 2 | 5 | `0.6.5` | 6 | 7 | confirmée (B164) | 7 / 7 |
 | 3 | 6 | `0.6.6` | 11 | 7 | confirmée (B185) | 7 / 7 |
-| 4 | 8 | `0.6.8` | 16 (B60) | 5 | à confirmer | 0 / 5 |
+| 4 | 8 | `0.6.8` | 16 (B60) | 6 | à confirmer ; l'Élémentaire de foudre ajouté le 07/12 | 1 / 6 |
 | 5 | 9 | `0.6.9` | 21 (B60) | 5 | à confirmer | 0 / 5 |
 | Boss | 10 | `0.7.0` | hors de l'échelle (B47) | aucun concept | — | — |
-| **Total** | | | | **33**, hors boss | | **23 / 33** |
+| **Total** | | | | **34**, hors boss | | **24 / 34** |
 
 Compté le 23/11/2026, corrigé le 25/11 (l'essai du Rat géant est aux archives) le 26/11 (le Gobelin et le Slime livrés) et le 27/11 (le Kobold livré, puis les trois remis sur la grille fine ×1 depuis leur figure source, et validés le même jour : le propriétaire adopte cette recette pour tout le bestiaire), puis le 30/11 : tous les sprites d'ennemis, antérieurs aux index des tailles, repassent à « non livré » (décision du propriétaire), et le compte du tier 3 prend l'Orc à côté de la Faucheuse ; le même jour, le Rat livré, à `H1`, puis le Slime, le Gobelin et le Kobold remis sur son échelle et livrés, puis le Slime de givre ; le 01/12, le Slime de braise, puis le Slime d'orage, puis l'Araignée venimeuse, puis le Corbeau charognard : les neuf du tier 1 livrés ; les 01 et 02/12, les sept du tier 2, dont la liste est confirmée le 03/12 (B164), exportés dans le jeu en `0.6.5` le 04/12 ; le 04/12 aussi, l'Orc repris à `H8` depuis sa figure, puis la Faucheuse, sprite de l'ancienne chaîne jamais mis sur la grille fine, refaite sous Z-Image et livrée à `H9` (décision du propriétaire), puis l'Ogre bourrin, le premier de la liste du 04/12, livré dans une boîte `H8 × L9`, puis la Gargouille animée, deux sprites à `H7`, puis le Chevalier déchu, à `H8` ; le 05/12, le Nécromancien novice, à `H7`, puis la Sorcière des marais, à `H8` : les sept du tier 3 livrés. Les actes d'apparition sont ceux de la cadence d'aujourd'hui, un tier tous les cinq actes ; elle se réexamine avec la difficulté (B64), en vague 7, avant les tiers 4 et 5.
 
@@ -88,15 +88,16 @@ Liste fixée. **Les neuf sont livrés en `0.6.4`** (vague 4, sur la branche `fea
 
 ## 5. Tier 4 — dès l'acte 16 — vague 8
 
-**Liste à confirmer** : [fiche de la vague 8](vague_8_tier_4.md). Concepts : le 27/07. Ses valeurs se fixent après la refonte de la difficulté (B69).
+**Liste à confirmer** : [fiche de la vague 8](vague_8_tier_4.md). Concepts : le 27/07, sauf l'Élémentaire de foudre, ajouté par le propriétaire le 07/12. Ses valeurs se fixent après la refonte de la difficulté (B69).
 
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| **Élémentaire de feu** | Slime, ou à part : à trancher | Neuf | à fixer | à fixer | Chaque coup pose du Feu | #5 pose d'une charge | ❌ |
-| **Élémentaire de givre** | Slime, ou à part : à trancher | Neuf | à fixer | à fixer | Chaque coup pose du Gel | #5 pose d'une charge | ❌ |
-| **Chevalier spectral** | Chevalier — ignorer l'armure (B186) | Neuf | à fixer | à fixer | Une attaque qui perce toujours l'armure | #14 perce-armure | ❌ |
-| **Chaman orc** | Orc, ou à part : à trancher | Neuf | à fixer | à fixer | Soigne ou renforce les autres ennemis : le premier soutien | #13 viser un allié | ❌ |
-| **Aberration difforme** | à nommer | Neuve | à fixer | à fixer | Un coup qui pose à la fois le Vulnérable et la Faiblesse | #5 pose d'un statut | ❌ |
+| **Élémentaire de feu** | Élémentaire, une famille à part (le propriétaire, 07/12) | Neuf | à fixer | à fixer | Chaque coup pose du Feu | #5 pose d'une charge | ❌ |
+| **Élémentaire de givre** | Élémentaire, une famille à part (le propriétaire, 07/12) | Neuf | à fixer | à fixer | Chaque coup pose du Gel | #5 pose d'une charge | ❌ |
+| **Élémentaire de foudre** | Élémentaire, une famille à part (le propriétaire, 07/12) | Neuf (le propriétaire, 07/12) | à fixer | à fixer | Chaque coup pose de la Foudre | #5 pose d'une charge | ❌ |
+| **Chevalier spectral** | Chevalier — ignorer l'armure (B186) | Neuf | à fixer | à fixer | Une attaque qui perce toujours l'armure | #14 perce-armure | ✅ 07/12 — à `H8` (185 × 330), dans une boîte `H8 × L6` : le Chevalier déchu mort et revenu, un dullahan sans tête, de face, la même armure noircie, fendue et rouillée, le tabard beige à la croix rouge délavée, son heaume aux yeux violets calé sous le bras gauche, la grande épée tenue basse de la main droite ; **livré sans la flamme du col, que le moteur ajoutera, animée** (le propriétaire), ancrée au centre du col, (96, 16) sur le sprite ([son brief](../../art_src/sprites/chevalier/tier_4/chevalier_spectral_brief.md)) |
+| **Chaman orc** | Orc — la Puissance (le propriétaire, 07/12) | Neuf | à fixer | à fixer | Soigne ou renforce les autres ennemis : le premier soutien | #13 viser un allié | ❌ |
+| **Aberration difforme** | Aberration, une famille neuve (le propriétaire, 07/12) | Neuve | à fixer | à fixer | Un coup qui pose à la fois le Vulnérable et la Faiblesse | #5 pose d'un statut | ❌ |
 
 ---
 
