@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage de la démo du Bouclier sacré</title>
+<style>
+/* La table de montage de la video du Bouclier sacre : elle compose chaque image en 1920 x 1080 avec rendu.js et
+   l'encode en H.264 avec WebCodecs, image par image, a son horodatage exact. Les images encodees partent en POST vers
+   montage_video.py, qui les range dans un MP4. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.BouclierRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const GOLD = "#ffe28c", ARMOR = "#40c4ff";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, A0 = T.attack;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au ralenti ×4. */
+function clockOf(s, loops, w0, w1) {
+  const real = loops * R.CYCLE;
+  if (s < real) return { t: s % R.CYCLE, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (loops, w0, w1) => loops * R.CYCLE + (w1 - w0) * 4 + 0.5;
+
+/* La frise : les images de la planche (le Paladin) et la lumiere (le moteur), avec le curseur du temps. */
+const LABELS = { f1_ecarte: "Il écarte le bras", f2_monte: "Il monte", f3_leve: "L'écu levé, face au ciel",
+  f4_redescend: "Il redescend" };
+const COLORS = { f1_ecarte: "#7d7f86", f2_monte: "#a3a5ab", f3_leve: "#d6d8cc", f4_redescend: "#7d7f86" };
+function timeline(rel, y) {
+  const x0 = 330, x1 = 1860, a = -0.05, b = 1.3;
+  const X = (r) => x0 + (r - a) / (b - a) * (x1 - x0);
+  text("La planche", x0 - 16, y + 23, 22, MUTED, "600", "right");
+  text("Le moteur", x0 - 16, y + 93, 22, CYAN, "600", "right");
+  ctx.fillStyle = "#25232e"; ctx.fillRect(x0, y, x1 - x0, 30); ctx.fillRect(x0, y + 70, x1 - x0, 30);
+  T.frames.forEach(([n, s, d], i) => {
+    ctx.fillStyle = COLORS[n]; ctx.globalAlpha = rel >= s ? 1 : 0.35;
+    ctx.fillRect(X(s) + 1, y + 4, X(s + d) - X(s) - 2, 22);
+    ctx.globalAlpha = 1;
+    text(LABELS[n], X(s) + 4, i % 2 === 0 ? y - 10 : y + 56, 20, rel >= s ? INK : MUTED, "600");
+  });
+  ctx.fillStyle = GOLD; ctx.globalAlpha = rel >= T.raised ? 1 : 0.35;
+  ctx.fillRect(X(T.raised), y + 74, X(T.lower + 0.05) - X(T.raised), 22);
+  ctx.globalAlpha = 1;
+  text("Le rayon, l'éclat de l'écu : le moteur", X(T.raised), y + 126, 22, rel >= T.raised ? CYAN : MUTED, "700");
+  ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(X(T.impact), y - 4); ctx.lineTo(X(T.impact), y + 104); ctx.stroke();
+  text("+8 Armure, soin  " + fr(T.impact) + " s", X(T.lower + 0.1), y + 126, 22, rel >= T.impact ? "#ff8a8a" : MUTED, "700");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(X(Math.max(a, Math.min(b, rel))) - 2, y - 6, 4, 112);
+  text("appui + " + fr(Math.max(0, rel)) + " s", x1, y - 14, 22, rel >= 0 ? INK : MUTED, "600", "right");
+}
+
+/* La planche, image par image, agrandie ×1,5, et la croix d'ou le moteur fait partir la lumiere. */
+const NAMES = ["f0_repos", "f1_ecarte", "f2_monte", "f3_leve", "f4_redescend"];
+const FRAMES = NAMES.map((n) => { const im = new Image(); im.src = "sprites/paladin_bouclier/" + n + ".png"; return im; });
+function sheetBoard(s) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text("La planche de la signature : cinq images, une seule ligne", 45, 72, 40, INK, "700");
+  text("L'hybride de l'essai : le bras posé par le code, repeint par Z-Image ; le corps est le sprite livré, pixel pour pixel. 268 × 452 par image, ×1,5.", 45, 118, 24, MUTED);
+  const titles = ["Repos", "Il écarte le bras", "Il monte", "L'écu levé", "Il redescend"];
+  const times = ["attente", ...T.frames.map(([, a, d]) => fr(a) + " → " + fr(a + d) + " s")];
+  ctx.imageSmoothingEnabled = false;
+  const sc = 1.5, cw = 224, ch = 446, fw = cw * sc, gap = 30, x0 = (W - (5 * fw + 4 * gap)) / 2, y0 = 150;
+  NAMES.forEach((n, i) => {
+    const x = x0 + i * (fw + gap);
+    ctx.fillStyle = "#1d1c25"; ctx.fillRect(x, y0, fw, ch * sc);
+    ctx.drawImage(FRAMES[i], 0, 0, cw, ch, x, y0, fw, ch * sc);
+    text(titles[i], x + fw / 2, y0 + ch * sc + 40, 26, i === 3 ? ACCENT : INK, "700", "center");
+    text(times[i], x + fw / 2, y0 + ch * sc + 74, 22, MUTED, "600", "center");
+  });
+  const bx = x0 + 3 * (fw + gap) + 115 * sc, by = y0 + 36 * sc;
+  const pulse = 0.5 + 0.5 * Math.sin(s * 5);
+  ctx.strokeStyle = CYAN; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + 0.4 * pulse;
+  ctx.beginPath(); ctx.arc(bx, by, 34, 0, 2 * Math.PI); ctx.stroke();
+  ctx.globalAlpha = 1;
+  text("la croix : x 115, y 36", bx + 44, by + 8, 22, CYAN, "600");
+  text("Le moteur fait tomber le rayon sur la croix pendant l'image « L'écu levé » ; la bénédiction part de là à " + fr(T.impact) + " s.", 45, 990, 28, INK, "600");
+  text("Le sol de chaque image est au bas : les pieds ne bougent pas, l'image grandit vers le haut et vers la gauche.", 45, 1036, 24, MUTED);
+}
+
+const SEGMENTS = [
+  { dur: 4.5, draw: () => card([
+    ["Hero's Draft · effets visuels · une idée, une maquette", 140, 330, 32, ACCENT, "600"],
+    ["Le Bouclier sacré :", 140, 440, 78, INK, "700"],
+    ["l'écu levé au ciel, puis la lumière", 140, 535, 78, INK, "700"],
+    ["Décor de la forêt, vrais sprites, la planche de l'essai du 07/12, en 1080p.", 140, 640, 30, INK],
+    ["Ce qui est nouveau est une proposition. C'est une maquette, pas une capture du jeu.", 140, 700, 26, MUTED],
+  ]) },
+  { dur: 7.5, draw: () => card([
+    ["L'idée", 140, 250, 40, ACCENT, "700"],
+    ["Le joueur lance la signature : le Paladin écarte le bras,", 140, 340, 44, INK, "700"],
+    ["lève son écu au-dessus de sa tête, la croix face au ciel.", 140, 405, 44, INK, "700"],
+    ["Le jeu prend le relais : un rayon tombe sur l'écu, la croix brille,", 140, 470, 44, INK, "700"],
+    ["et la lumière descend sur lui. Il gagne l'Armure, puis baisse le bras.", 140, 535, 44, INK, "700"],
+    ["La planche du Paladin  0,00 → " + fr(T.sheetEnd) + " s", 140, 660, 32, "#d6d8cc", "600"],
+    ["L'écu en haut, le rayon s'ouvre  " + fr(T.raised) + " s", 140, 710, 32, CYAN, "600"],
+    ["La bénédiction : +8 Armure, le soin  " + fr(T.impact) + " s", 140, 760, 32, ACCENT, "600"],
+    ["Le rayon s'éteint, le bras redescend  " + fr(T.lower) + " s", 140, 810, 32, CYAN, "600"],
+    ["En cyan : ce que le moteur dessine. Le reste vient de la planche du Paladin.", 140, 900, 26, MUTED],
+  ]) },
+  { dur: 2 * R.CYCLE + 0.3, draw: (s) => {
+    header("Le Bouclier sacré proposé : le Paladin lève son écu", false);
+    panel("propose", s % R.CYCLE, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("Le Paladin, de dos, face aux trois ennemis de l'arc ; le Gobelin se tient juste au-dessus de lui.", 200, 1030, 28, MUTED);
+  } },
+  { dur: lengthOf(1, A0 - 0.1, A0 + 1.3), draw: (s) => {
+    const c = clockOf(s, 1, A0 - 0.1, A0 + 1.3);
+    header("Le geste et la lumière, de près", c.slow);
+    panel("propose", c.t, [560, 0, 800, 980], [60, 110, 600, 735]);
+    panel("propose", c.t, [836, 380, 248, 330], [820, 110, 496, 660]);
+    text("Le rayon et la bénédiction", 60, 885, 26, MUTED, "600");
+    text("Le Paladin, ×2 sans lissage", 820, 810, 26, MUTED, "600");
+    text("Pendant la planche, il passe", 1350, 160, 24, MUTED, "600");
+    text("devant sa barre de vie : l'écu", 1350, 192, 24, MUTED, "600");
+    text("levé ne passe pas dessous.", 1350, 224, 24, MUTED, "600");
+    timeline(c.t - A0, 930);
+  } },
+  { dur: lengthOf(2, A0 - 0.1, A0 + 1.2), draw: (s) => {
+    const c = clockOf(s, 2, A0 - 0.1, A0 + 1.2);
+    header("Aujourd'hui, et proposé : de l'appui à l'Armure", c.slow);
+    text("Aujourd'hui", 60, 170, 34, INK, "700");
+    text("Proposé", 980, 170, 34, ACCENT, "700");
+    panel("actuel", c.t, [520, 230, 880, 680], [60, 200, 880, 680]);
+    panel("propose", c.t, [520, 230, 880, 680], [980, 200, 880, 680]);
+    const rel = c.t - A0;
+    text(rel >= 0 ? "0,00 s" : "…", 60, 960, 60, INK, "700");
+    text(rel >= T.impact ? fr(T.impact) + " s" : "…", 980, 960, 60, ACCENT, "700");
+    text("l'icône d'écu bleue monte de la pile ; +8 à l'appui", 260, 955, 26, MUTED);
+    text("l'écu levé, le rayon, la lumière ; +8 quand elle descend", 1180, 955, 26, MUTED);
+    text("appui + " + fr(Math.max(0, rel)) + " s", 960, 1040, 30, rel >= 0 ? INK : MUTED, "600", "center");
+  } },
+  { dur: 7, draw: sheetBoard },
+  { dur: 10, draw: () => card([
+    ["Comment le réaliser · l'image et les données", 140, 170, 40, ACCENT, "700"],
+    ["La planche se fait dans art_src, avec les outils de l'essai, puis s'exporte à côté du sprite :", 140, 250, 32, INK, "700"],
+    ["assets/data/classes/paladin/signature.png", 180, 310, 28, CYAN], ["la planche, 5 × 268 × 452, le sol au bas", 900, 310, 28, CYAN],
+    ["assets/data/vfx/holy_shield.json", 180, 355, 28, CYAN], ["la séquence de la signature", 900, 355, 28, CYAN],
+    ["classes/paladin/skills/holy_shield.json  \"vfx\"", 180, 400, 28, CYAN], ["la signature la joue (à la place de \"buff\")", 900, 400, 28, CYAN],
+    ["La séquence suit le document des effets pilotés par les données (04/12, §4) :", 140, 490, 30, INK],
+    ["{ \"at\": 0.00, \"do\": \"actor_sheet\", \"sheet\": \"signature\", \"durations\": [0.20, 0.09, 0.50, 0.12] }", 180, 550, 26, CYAN],
+    ["{ \"at\": 0.29, \"do\": \"beam\", \"to\": { \"sheet_point\": [115, 36] }, \"color\": \"gold\", \"until\": 0.84 }", 180, 595, 26, CYAN],
+    ["{ \"at\": 0.29, \"do\": \"glow\", \"on\": { \"sheet_box\": [80, 4, 64, 74] }, \"peak\": 0.45 }", 180, 640, 26, CYAN],
+    ["{ \"at\": 0.45, \"do\": \"impact\" }   { \"at\": 0.45, \"do\": \"sweep\", \"on\": \"actor\", \"color\": \"gold\" }", 180, 685, 26, CYAN],
+    ["Trois ajouts au document, à côté d'actor_sheet et sheet_point déjà proposés pour le Slime :", 140, 780, 30, INK],
+    ["beam (le rayon), glow (l'éclat d'une partie d'image) et sweep (la bande qui descend sur l'acteur).", 140, 825, 30, INK],
+    ["Une esquisse : les noms et les champs restent à écrire avec le reste du document.", 140, 920, 26, MUTED],
+  ]) },
+  { dur: 10, draw: () => card([
+    ["Comment le réaliser · le code", 140, 170, 40, ACCENT, "700"],
+    ["La planche joue dans la silhouette, sans nouveau composant de héros", 140, 260, 34, INK, "700"],
+    ["actor_sheet change le sprite de la silhouette à chaque image, puis rend celui du repos. Pendant la", 180, 315, 28, INK],
+    ["planche, la silhouette passe au-dessus de la pile du héros, pour que l'écu levé ne passe pas sous la barre.", 180, 355, 28, INK],
+    ["La lumière est un composant du lecteur de séquences", 140, 450, 34, INK, "700"],
+    ["Le rayon, l'éclat et la bande sont des dessins additifs, avec des grains de 2 et 3 px qui descendent :", 180, 505, 28, INK],
+    ["aucun shader, aucune image de plus. L'icône d'écu bleue d'aujourd'hui cède la place à la séquence.", 180, 545, 28, INK],
+    ["L'Armure attend la bénédiction", 140, 640, 34, INK, "700"],
+    ["Aujourd'hui, l'Armure et le « +8 » arrivent à l'appui. Ils arriveront à l'impact de la séquence.", 180, 695, 28, INK],
+    ["Le coût : " + fr(T.impact) + " s de plus avant l'Armure, " + fr(T.sheetEnd) + " s avant de rejouer une carte.", 180, 735, 28, ACCENT, "600"],
+    ["Les tests suivent la règle D77 : la lecture de la séquence et sa ligne de temps, pas le rendu.", 140, 830, 28, MUTED],
+    ["Le rendu va au cahier de test manuel.", 140, 870, 28, MUTED],
+  ]) },
+  { dur: 7, draw: () => card([
+    ["Ce que la maquette a proposé", 140, 250, 40, ACCENT, "700"],
+    ["Les durées de la planche : l'écu est en haut à " + fr(T.raised) + " s et y reste " + fr(T.lower - T.raised) + " s.", 140, 340, 32, INK],
+    ["La bénédiction à " + fr(T.impact) + " s, l'écu encore levé ; la planche finit à " + fr(T.sheetEnd) + " s.", 140, 400, 32, INK],
+    ["Le rayon, l'éclat, l'étincelle, la bande de lumière, les grains : leur dessin et leur nombre.", 140, 460, 32, INK],
+    ["Le héros devant sa pile pendant la planche ; le HUD qui change à l'impact (8 d'Armure, 54 / 70 PV).", 140, 520, 32, INK],
+    ["La page interactive, avec le ralenti et la pause :", 140, 650, 28, MUTED],
+    ["docs/presentations/2026-12-07_paladin_bouclier_sacre/", 140, 695, 28, CYAN],
+  ]) },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+const loaded = FRAMES.map((im) => new Promise((res) => { if (im.complete) res(); else { im.onload = res; im.onerror = res; } }));
+Promise.all([R.load(), ...loaded]).then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>
