@@ -18,7 +18,7 @@
 | Élémentaire de foudre | pose de la Foudre à chaque coup | le propriétaire, 07/12 |
 | Chevalier spectral | une attaque qui perce toujours l'armure | 27/07 |
 | Chaman orc | soigne ou renforce les autres ennemis : le premier soutien | 27/07 |
-| Aberration difforme | un coup qui pose à la fois Vulnérable et Faiblesse | 27/07 |
+| Docteur de la peste | un coup qui pose à la fois Vulnérable et Faiblesse | le propriétaire, 07/12, à la place de l'Aberration difforme (27/07) |
 
 ## Prérequis — avant l'ouverture
 
@@ -28,7 +28,7 @@
    - **les familles** (B2) : les Élémentaires sont-ils les formes hautes des slimes du tier 1, qui posent les mêmes charges, ou une famille à part ; le Chaman est-il de la famille de l'Orc ;
    - **le soutien à l'écran** : quel allié le Chaman vise, et comment le joueur le lit avant qu'il agisse ;
    - les valeurs des ennemis, et les doses de charge par coup (au tier 1, une charge par coup ne fait presque rien sur le héros : voir B53 et le deck du tier 1) ;
-   - **le « +1 » de B6** (B56) : l'Aberration pose deux statuts en plus de ses dégâts, soit une intention à trois effets.
+   - **le « +1 » de B6** (B56) : le Docteur de la peste pose deux statuts en plus de ses dégâts, soit une intention à trois effets.
 
 ## Porte d'entrée
 
@@ -79,4 +79,4 @@ Un ADR pour l'ouverture d'un tier et le soutien ; les fiches `_rules` du bestiai
 
 ## Ce que le joueur voit
 
-Des élémentaires qui brûlent ou gèlent à chaque coup, un chevalier spectral que l'armure n'arrête pas, un chaman qui soigne ses alliés, une aberration qui affaiblit et rend vulnérable d'un seul coup.
+Des élémentaires qui brûlent ou gèlent à chaque coup, un chevalier spectral que l'armure n'arrête pas, un chaman qui soigne ses alliés, un docteur de la peste qui affaiblit et rend vulnérable d'un seul coup.
