@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage de la démo de Sentence</title>
+<style>
+/* La table de montage de la video de Sentence (le Chatiment, une majeure en couche) : elle compose chaque image en 1920 x 1080 avec rendu.js et
+   l'encode en H.264 avec WebCodecs, image par image, a son horodatage exact. Les images encodees partent en POST vers
+   montage_video.py, qui les range dans un MP4. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.SentenceRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, A0 = T.attack;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au ralenti ×4. */
+function clockOf(s, loops, w0, w1) {
+  const real = loops * R.CYCLE;
+  if (s < real) return { t: s % R.CYCLE, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (loops, w0, w1) => loops * R.CYCLE + (w1 - w0) * 4 + 0.5;
+
+/* La frise : le joueur, puis le moteur (la base), puis la couche Sentence, avec le curseur du temps. */
+const PHASES = [
+  ["Elles naissent", 0, T.appear, "#8a7a4a"],
+  ["L'élan", T.appear, T.launch - T.appear, "#c9a24a"],
+  ["Elles s'abattent", T.launch, T.impact - T.launch, "#ffd678"],
+  ["Plantées", T.impact, T.plant - T.impact, "#fff4d2"],
+  ["Deux se défont, leurs grains vont au Paladin", T.plant, T.armor - T.plant, "#c9a24a"],
+];
+function timeline(rel, y) {
+  const x0 = 330, x1 = 1860, a = -0.6, b = 2.0;
+  const X = (r) => x0 + (r - a) / (b - a) * (x1 - x0);
+  text("Le joueur", x0 - 16, y + 23, 22, MUTED, "600", "right");
+  text("La base", x0 - 16, y + 83, 22, CYAN, "600", "right");
+  ctx.fillStyle = "#25232e"; ctx.fillRect(x0, y, x1 - x0, 30); ctx.fillRect(x0, y + 60, x1 - x0, 30);
+  ctx.fillStyle = "#7d7f86";
+  ctx.fillRect(X(T.press - T.attack) - 3, y + 4, 6, 22); ctx.fillRect(X(0) - 3, y + 4, 6, 22);
+  text("appui sur Châtiment", X(T.press - T.attack) + 10, y + 22, 18, MUTED, "600");
+  text("toucher du Kobold", X(0) + 10, y + 22, 18, MUTED, "600");
+  PHASES.forEach(([label, s, d, color], i) => {
+    ctx.fillStyle = color; ctx.globalAlpha = rel >= s ? 1 : 0.35;
+    ctx.fillRect(X(s) + 1, y + 64, X(s + d) - X(s) - 2, 16);
+    ctx.globalAlpha = 1;
+    if (i >= 3) text(label, X(s) + 4, y + 112, 19, rel >= s ? CYAN : MUTED, "600");
+  });
+  text("Sentence", x0 - 16, y + 153, 22, ACCENT, "600", "right");
+  ctx.fillStyle = "#25232e"; ctx.fillRect(x0, y + 130, x1 - x0, 30);
+  const LAYER = [
+    ["elle tremble", T.plant, T.tremble, "#c08ad8"],
+    ["recul", T.cockAt, T.cock, "#e0a0f0"],
+    ["", T.slamAt, T.slam, "#ffffff"],
+    ["plantée, tant que dure la Faiblesse →", T.sentence, b - T.sentence, "#b48ad0"],
+  ];
+  LAYER.forEach(([label, s, d, color], i) => {
+    ctx.fillStyle = color; ctx.globalAlpha = rel >= s ? 0.9 : 0.28;
+    ctx.fillRect(X(s) + 1, y + 134, Math.max(2, X(s + d) - X(s) - 2), 16);
+    ctx.globalAlpha = 1;
+    if (label) text(label, X(s) + 4, y + 182 + (i === 1 ? 26 : 0), 19, rel >= s ? ACCENT : MUTED, "600");
+  });
+  ctx.lineWidth = 3;
+  for (const [at, label, color] of [[T.impact, "-6  " + fr(T.impact) + " s", "#ff8a8a"], [T.armor, "+4 Armure  " + fr(T.armor) + " s", "#7fd8ff"]]) {
+    ctx.strokeStyle = color;
+    ctx.beginPath(); ctx.moveTo(X(at), y + 52); ctx.lineTo(X(at), y + 94); ctx.stroke();
+    text(label, X(at) + 8, y + 48, 22, rel >= at ? color : MUTED, "700");
+  }
+  ctx.strokeStyle = "#e040fb";
+  ctx.beginPath(); ctx.moveTo(X(T.sentence), y + 122); ctx.lineTo(X(T.sentence), y + 164); ctx.stroke();
+  text("elle se plante, Faiblesse 🥀  " + fr(T.sentence) + " s", X(T.sentence) + 8, y + 236, 22, rel >= T.sentence ? "#e88cff" : MUTED, "700");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(X(Math.max(a, Math.min(b, rel))) - 2, y - 6, 4, 248);
+  text("toucher + " + fr(Math.max(0, rel)) + " s", x1, y - 12, 22, rel >= 0 ? INK : MUTED, "600", "right");
+}
+
+const CROP = [380, 100, 760, 850];
+const ZOOM = [400, 200, 320, 440];
+const SEGMENTS = [
+  { dur: 4.5, draw: () => card([
+    ["Hero's Draft · effets visuels · une majeure, une couche", 140, 330, 32, ACCENT, "600"],
+    ["Le Châtiment + Sentence :", 140, 440, 78, INK, "700"],
+    ["l'épée qui reste plantée", 140, 535, 78, INK, "700"],
+    ["Posée sur les épées d'éther validées le 07/12 : rien n'y change ; celle du centre tremble, puis se plante.", 140, 640, 30, INK],
+    ["Version 2 : le plant avec impact, après le retour du propriétaire le 07/12.", 140, 760, 26, ACCENT, "600"],
+    ["Décor de la forêt, vrais sprites, le Paladin tel qu'il est livré. C'est une maquette, pas une capture du jeu.", 140, 700, 26, MUTED],
+  ]) },
+  { dur: 9, draw: () => card([
+    ["L'idée", 140, 200, 40, ACCENT, "700"],
+    ["Sentence, majeure du Châtiment : « Applique 1 Faiblesse pendant 2 tours ».", 140, 280, 40, INK, "700"],
+    ["Les trois épées tombent comme avant. Les deux des côtés se défont en grains,", 140, 345, 40, INK, "700"],
+    ["qui rapportent l'Armure. Celle du centre tremble, se recule, et se plante d'un coup", 140, 405, 40, INK, "700"],
+    ["dans le sol devant la cible : la Faiblesse tombe ; l'épée reste tant qu'elle dure.", 140, 465, 40, INK, "700"],
+    ["Une majeure déclare une couche, qui s'ajoute à la séquence de base sans la remplacer :", 140, 580, 30, INK, "600"],
+    ["repeat  qui est touché           (Rayonnement)", 180, 640, 30, CYAN, "600"],
+    ["amplify  avec quelle force      (Dévastation, Surcharge — pas dans ce lot)", 180, 685, 30, CYAN, "600"],
+    ["persist  ce qui reste, lié à un statut      (Sentence)", 180, 730, 30, ACCENT, "600"],
+    ["Les couches se cumulent : une signature peut avoir ses quatre majeures, chacune ajoute la sienne.", 140, 830, 28, MUTED],
+    ["En cyan : ce que le moteur dessine. Les sprites sont livrés, inchangés.", 140, 875, 26, MUTED],
+  ]) },
+  { dur: 2 * R.CYCLE + 0.3, draw: (s) => {
+    header("Le Châtiment, avec Sentence", false);
+    panel("majeure", s % R.CYCLE, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("Le joueur touche le Châtiment, puis le Kobold. L'épée du centre tremble et se plante : la Faiblesse 🥀 1 tombe.", 200, 1030, 28, MUTED);
+  } },
+  { dur: lengthOf(1, A0 + 0.45, A0 + 1.85), draw: (s) => {
+    const c = clockOf(s, 1, A0 + 0.45, A0 + 1.85);
+    header("Elle tremble, puis se plante : de près", c.slow);
+    panel("majeure", c.t, CROP, [60, 105, 560, 626]);
+    panel("majeure", c.t, ZOOM, [660, 105, 456, 626]);
+    text("La cible et le Paladin", 60, 765, 26, MUTED, "600");
+    text("Le Kobold, ×1,42", 660, 765, 26, MUTED, "600");
+    text("Les trois s'abattent : « -6 ».", 1170, 130, 28, INK);
+    text("Les deux des côtés partent", 1170, 180, 28, INK);
+    text("en grains vers le Paladin.", 1170, 218, 28, INK);
+    text("Celle du centre tremble,", 1170, 280, 28, ACCENT, "600");
+    text("de plus en plus fort,", 1170, 318, 28, ACCENT, "600");
+    text("se recule, puis se plante", 1170, 356, 28, ACCENT, "600");
+    text("d'un coup dans le sol :", 1170, 394, 28, ACCENT, "600");
+    text("éclair, onde, éclats de terre,", 1170, 432, 28, ACCENT, "600");
+    text("étincelles, poussière, secousse.", 1170, 470, 28, ACCENT, "600");
+    text("La Faiblesse 🥀 1 tombe là.", 1170, 532, 28, INK);
+    text("Puis elle s'assombrit et respire.", 1170, 570, 28, INK);
+    timeline(c.t - A0, 805);
+  } },
+  { dur: lengthOf(1, T.expire - 0.2, T.expire + 1.0), draw: (s) => {
+    const c = clockOf(s, 1, T.expire - 0.2, T.expire + 1.0);
+    header("Deux tours plus tard : la Faiblesse s'en va", c.slow);
+    panel("expire", c.t, CROP, [60, 110, 684, 765]);
+    panel("expire", c.t, ZOOM, [800, 110, 556, 765]);
+    text("La cible et le Paladin", 60, 905, 26, MUTED, "600");
+    text("Le Kobold, ×1,74", 800, 905, 26, MUTED, "600");
+    text("Le statut s'éteint :", 1400, 160, 28, INK);
+    text("l'icône 🥀 se retire,", 1400, 198, 28, INK);
+    text("l'épée blanchit un instant,", 1400, 236, 28, INK);
+    text("puis se défait en grains", 1400, 274, 28, INK);
+    text("qui montent et s'éteignent.", 1400, 312, 28, INK);
+    text("Ils ne vont pas au Paladin :", 1400, 376, 28, ACCENT, "600");
+    text("rien ne lui revient.", 1400, 414, 28, ACCENT, "600");
+    const u = c.t - T.expire;
+    text(u < 0 ? "La Faiblesse : 1, son dernier tour" : "La Faiblesse s'en va  + " + fr(u) + " s", 60, 1010, 32, u < 0 ? INK : ACCENT, "700");
+  } },
+  { dur: 2 * R.CYCLE + 0.3, draw: (s) => {
+    header("Les couches se cumulent : Sentence et Rayonnement", false);
+    panel("cumul", s % R.CYCLE, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("repeat répète la salve sur chaque ennemi ; persist plante l'épée du centre de chacune. Un seul « +4 ».", 200, 1030, 28, MUTED);
+  } },
+  { dur: lengthOf(1, A0 + 0.7, A0 + 1.8), draw: (s) => {
+    const c = clockOf(s, 1, A0 + 0.7, A0 + 1.8);
+    header("Le Châtiment validé, et avec Sentence", c.slow);
+    text("Sans majeure (validé le 07/12)", 60, 170, 34, INK, "700");
+    text("Avec Sentence", 980, 170, 34, ACCENT, "700");
+    panel("base", c.t, CROP, [160, 200, 680, 760]);
+    panel("majeure", c.t, CROP, [1080, 200, 680, 760]);
+    const rel = c.t - A0;
+    text(rel >= T.plant + T.dissolve ? "les trois épées se sont défaites" : "…", 60, 1010, 32, INK, "700");
+    text(rel >= T.sentence ? "celle du centre s'est plantée" : rel >= T.plant ? "celle du centre tremble…" : "…", 980, 1010, 32, ACCENT, "700");
+    text("toucher + " + fr(Math.max(0, rel)) + " s", 1860, 1010, 28, rel >= 0 ? INK : MUTED, "600", "right");
+  } },
+  { dur: 15, draw: () => card([
+    ["Comment le réaliser · les données", 140, 110, 40, ACCENT, "700"],
+    ["La couche s'écrit dans l'évolution, sous « vfx » ; la séquence de base ne change pas.", 140, 170, 30, INK, "700"],
+    ["classes/paladin/skills/smite.json, évolution sentence :", 140, 225, 26, MUTED, "600"],
+    ['"vfx": { "persist": { "keep": "volley", "pick": "center", "on": "target", "while": "weakness",', 180, 268, 25, CYAN],
+    ['  "at": "plant", "tremble": 0.3, "cock": { "time": 0.1, "lift": 28 }, "slam": { "time": 0.06, "into": "ground" },', 180, 304, 25, CYAN],
+    ['  "impact": { "effects": ["apply_status"], "fx": "groundHit", "shake": 6 } } }', 180, 340, 25, CYAN],
+    ["classes/paladin/skills/smite.json, évolution radiance (pour le cumul) :", 140, 395, 26, MUTED, "600"],
+    ['"vfx": { "repeat": "perTarget" }', 180, 435, 25, CYAN],
+    ["persist : un élément de la séquence ne se défait pas ; il devient un composant d'état, posé sur une entité (on)", 140, 500, 27, INK],
+    ["et retiré quand son statut s'en va (while). tremble, cock, slam : le geste qui l'y pose. impact : le sien.", 140, 536, 27, INK],
+    ["Le cumul : repeat d'abord (la salve sur chaque cible), puis persist sur chaque salve — une épée par ennemi.", 140, 590, 27, INK],
+    ["À trancher : la couche porte son propre impact, où tombe la Faiblesse (« apply_status »). Le document (§4.5)", 140, 660, 27, ACCENT, "600"],
+    ["prévoit un impact par séquence ; les épées d'éther en ont déjà deux. Décision de construction.", 140, 696, 27, ACCENT, "600"],
+    ["À trancher aussi : « while » lie l'épée au statut, quelle que soit sa source. Décision de construction.", 140, 750, 27, ACCENT, "600"],
+    ["Les tests suivent la règle D77 : la lecture de la couche et ses fautes (un pick inconnu, un statut absent), pas le rendu.", 140, 830, 25, MUTED],
+    ["Une esquisse : les noms et les champs restent à écrire avec le reste du document.", 140, 868, 25, MUTED],
+  ]) },
+  { dur: 7, draw: () => card([
+    ["Ce que la maquette montre", 140, 250, 40, ACCENT, "700"],
+    ["Sentence ajoute une couche persist aux épées d'éther validées, sans rien y changer.", 140, 340, 30, INK],
+    ["À l'impact (" + fr(T.impact) + " s), le « -6 ». Deux épées partent en grains et rapportent l'Armure à " + fr(T.armor) + " s.", 140, 395, 30, INK],
+    ["Celle du centre tremble " + fr(T.tremble) + " s, se recule, et se plante d'un coup dans le sol à " + fr(T.sentence) + " s, avec son impact :", 140, 450, 30, INK],
+    ["la Faiblesse 🥀 1 tombe là. Elle reste, plus sombre, tant que dure la Faiblesse, puis monte en grains et s'éteint.", 140, 505, 30, INK],
+    ["Validée par le propriétaire le 07/12 : le plant avec impact et la secousse de l'écran.", 140, 580, 30, ACCENT, "600"],
+    ["La page interactive, avec le ralenti et la pause :", 140, 690, 28, MUTED],
+    ["docs/presentations/2026-12-07_paladin_chatiment_sentence/", 140, 735, 28, CYAN],
+  ]) },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+R.load().then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage de la démo de l'Égide durable en runes bleues</title>
+<style>
+/* La table de montage de la video de l'Egide durable en runes bleues : elle compose chaque image en 1920 x 1080 avec rendu.js et
+   l'encode en H.264 avec WebCodecs, image par image, a son horodatage exact. Les images encodees partent en POST vers
+   montage_video.py, qui les range dans un MP4. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EgideRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const BLUE = "#40C4FF";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, A0 = T.attack, C = R.CYCLES;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au ralenti ×4. */
+function clockOf(s, cycle, loops, w0, w1) {
+  const real = loops * cycle;
+  if (s < real) return { t: s % cycle, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (cycle, loops, w0, w1) => loops * cycle + (w1 - w0) * 4 + 0.5;
+
+/* La frise de la signature : le Paladin (son sprite, inchange), la sequence de base et la couche. */
+const PHASES = [
+  ["La colonne s'abat", T.drop, T.impact - T.drop, "#ffd678", 0],
+  ["Elle tient, puis s'efface", T.impact, T.hold + T.fade, "#fff4d2", 0],
+  ["L'anneau bleu s'ouvre", T.impact, T.open, BLUE, 1],
+  ["Il brille, puis se pose", T.impact + T.open, T.settle - T.open + 0.15, "#9fdcff", 1],
+];
+function timeline(rel, y) {
+  const x0 = 330, x1 = 1860, a = -0.05, b = 1.4;
+  const X = (r) => x0 + (r - a) / (b - a) * (x1 - x0);
+  text("Le Paladin", x0 - 16, y + 23, 22, MUTED, "600", "right");
+  text("La base", x0 - 16, y + 69, 22, CYAN, "600", "right");
+  text("La couche", x0 - 16, y + 115, 22, BLUE, "600", "right");
+  ctx.fillStyle = "#25232e";
+  ctx.fillRect(x0, y, x1 - x0, 30); ctx.fillRect(x0, y + 46, x1 - x0, 30); ctx.fillRect(x0, y + 92, x1 - x0, 30);
+  ctx.fillStyle = "#7d7f86"; ctx.fillRect(x0 + 1, y + 4, x1 - x0 - 2, 22);
+  text("sprite livré, immobile", x0 + 10, y + 22, 18, BG, "700");
+  ctx.fillStyle = "#ffd678"; ctx.globalAlpha = rel >= T.shine ? 1 : 0.35;
+  ctx.fillRect(X(T.shine) + 1, y + 4, x1 - X(T.shine) - 2, 22);
+  ctx.globalAlpha = 1;
+  text("il brille (la base) →", X(T.shine) + 10, y + 22, 18, BG, "700");
+  for (const [label, s, d, color, row] of PHASES) {
+    ctx.fillStyle = color; ctx.globalAlpha = rel >= s ? 1 : 0.35;
+    ctx.fillRect(X(s) + 1, y + 50 + 46 * row, Math.min(X(s + d), x1) - X(s) - 2, 22);
+    ctx.globalAlpha = 1;
+    text(label, X(s) + 6, y + 68 + 46 * row, 18, BG, "700");
+  }
+  const rest = T.impact + T.settle + 0.15;
+  ctx.fillStyle = "#5fb8e6"; ctx.globalAlpha = rel >= rest ? 1 : 0.35;
+  ctx.fillRect(X(rest) + 1, y + 96, x1 - X(rest) - 2, 22);
+  ctx.globalAlpha = 1;
+  text("il reste →", X(rest) + 10, y + 114, 18, BG, "700");
+  ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(X(T.impact), y - 4); ctx.lineTo(X(T.impact), y + 126); ctx.stroke();
+  text("+8 Armure, 🛡️ 3  " + fr(T.impact) + " s", X(T.impact) + 8, y - 12, 22, rel >= T.impact ? "#ff8a8a" : MUTED, "700");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(X(Math.max(a, Math.min(b, rel))) - 2, y - 6, 4, 134);
+  text("appui + " + fr(Math.max(0, rel)) + " s", x1, y - 12, 22, rel >= 0 ? INK : MUTED, "600", "right");
+}
+
+/* Un debut de tour : la vue sur le Paladin, a gauche ; a droite, ce qui se passe, ligne a ligne, allumee a son heure. */
+function turnBeat(key, s, loops, w0, w1, title, lines) {
+  const c = clockOf(s, C[key], loops, w0, w1);
+  header(title, c.slow);
+  panel(key, c.t, [660, 470, 600, 560], [60, 120, 780, 728]);
+  text("Le Paladin, ×1,3", 60, 900, 26, MUTED, "600");
+  let y = 200;
+  for (const [s1, at, color] of lines) {
+    const on = at === null || c.t >= at;
+    text(s1, 920, y, 30, on ? (color || INK) : "#4a4756", on && color ? "700" : "400");
+    y += 52;
+  }
+  text("début du tour + " + fr(Math.max(0, c.t - T.turn)) + " s", 920, 950, 30, c.t >= T.turn ? INK : MUTED, "600");
+}
+
+const SEGMENTS = [
+  { dur: 4.5, draw: () => card([
+    ["Hero's Draft · effets visuels · une majeure, une couche", 140, 330, 32, ACCENT, "600"],
+    ["Le Bouclier sacré + Égide durable :", 140, 440, 78, INK, "700"],
+    ["les runes bleues", 140, 535, 78, INK, "700"],
+    ["La colonne divine validée, et la couche de la majeure, sur le vrai décor, en 1080p.", 140, 640, 30, INK],
+    ["Validée par le propriétaire le 07/12. C'est une maquette, pas une capture du jeu.", 140, 700, 26, MUTED],
+  ]) },
+  { dur: 9.5, draw: () => card([
+    ["L'idée", 140, 210, 40, ACCENT, "700"],
+    ["Égide durable : pendant 2 tours, le Paladin gagne 3 Armure au début du tour.", 140, 290, 40, INK, "700"],
+    ["Le retour du propriétaire : la même idée de runes que Consécration, mais bleues,", 140, 350, 40, INK, "700"],
+    ["à l'extérieur de son cercle pour ne pas le chevaucher, et tournant à contre-sens.", 140, 410, 40, INK, "700"],
+    ["Le dôme de la première maquette est mis de côté : un seul langage, les runes au sol.", 140, 470, 40, INK, "700"],
+    ["La colonne, l'impact : +8 Armure, 2 PV, la languette 🛡️ 3  " + fr(T.impact) + " s", 140, 570, 32, CYAN, "600"],
+    ["L'anneau bleu s'ouvre au même impact, en " + fr(T.open) + " s, puis se pose, faible, et tourne à contre-sens", 140, 615, 32, BLUE, "600"],
+    ["Début de tour : l'Armure retombe à 0, les runes flamboient, +3 Armure  " + fr(T.gain - T.turn) + " s après le début", 140, 660, 32, BLUE, "600"],
+    ["Au second début de tour, après son dernier +3, l'anneau se referme", 140, 705, 32, BLUE, "600"],
+    ["Le même élément que Consécration, avec d'autres valeurs : rayon 196 px au lieu de 118, 16 runes, bleu, sens inverse.", 140, 800, 26, MUTED],
+    ["En cyan : la séquence de base, validée. En bleu : la couche. Le Paladin est son sprite livré, inchangé.", 140, 840, 26, MUTED],
+  ]) },
+  { dur: C.majeure + 0.3, draw: (s) => {
+    header("Le Bouclier sacré avec Égide durable", false);
+    panel("majeure", s % C.majeure, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("La colonne de la base ; au même impact, l'anneau de runes bleues s'ouvre et reste sous le Paladin.", 200, 1030, 28, MUTED);
+  } },
+  { dur: lengthOf(C.majeure, 1, A0 - 0.05, A0 + 1.0), draw: (s) => {
+    const c = clockOf(s, C.majeure, 1, A0 - 0.05, A0 + 1.0);
+    header("L'anneau qui s'ouvre, de près", c.slow);
+    panel("majeure", c.t, [560, 0, 800, 1000], [60, 110, 580, 725]);
+    panel("majeure", c.t, [740, 820, 440, 200], [700, 140, 1100, 500]);
+    text("Du ciel au Paladin", 60, 865, 26, MUTED, "600");
+    text("Le sol, ×2,5", 700, 680, 26, MUTED, "600");
+    text("Il s'ouvre depuis 150 px de rayon jusqu'à 196 : il ne passe jamais là où", 700, 730, 26, INK);
+    text("serait le cercle de Consécration. Ses runes s'allument une à une, puis il se pose.", 700, 766, 26, INK);
+    timeline(c.t - A0, 920);
+  } },
+  { dur: lengthOf(C.tour1, 1, 0.6, 1.25), draw: (s) => turnBeat("tour1", s, 1, 0.6, 1.25, "Au début du tour suivant : les runes rechargent", [
+    ["L'anneau tient depuis la signature.", null],
+    ["Le tour commence : l'Armure retombe à 0,", T.turn, CYAN],
+    ["sans animation, comme dans le jeu.", T.turn],
+    ["Le statut agit : les runes flamboient,", T.pulse, BLUE],
+    ["l'anneau s'éclaire, des grains bleus", T.pulse],
+    ["montent des runes jusqu'au Paladin.", T.pulse],
+    ["+3 Armure, la languette s'éclaire.", T.gain, ACCENT],
+    ["Il reste : un tour encore.", T.gain + 0.5, BLUE],
+  ]) },
+  { dur: lengthOf(C.tour2, 1, 1.3, 2.0), draw: (s) => turnBeat("tour2", s, 1, 1.3, 2.0, "Au second début de tour : la fin de l'Égide", [
+    ["Le statut agit une dernière fois :", T.pulse, BLUE],
+    ["le même éclat, +3 Armure.", T.gain, ACCENT],
+    ["Puis l'anneau se referme sur lui-même,", T.brk, BLUE],
+    ["sans franchir 150 px de rayon,", T.brk],
+    ["dans un dernier éclat bleu.", T.brk + 0.4],
+    ["La languette part avec le statut.", T.brk, CYAN],
+  ]) },
+  { dur: 2 * C.cumul + 0.3, draw: (s) => {
+    header("Avec Consécration : les deux couches ensemble", false);
+    const t = s % C.cumul;
+    panel("cumul", t, [560, 380, 800, 640], [60, 120, 1000, 800]);
+    panel("cumul", t, [740, 870, 440, 130], [1110, 140, 770, 228]);
+    text("Le sol, ×1,75", 1110, 410, 26, MUTED, "600");
+    text("Consécration, validée :", 1110, 480, 28, "#ffa040", "700");
+    text("118 px, orange, sens horaire.", 1110, 518, 28, "#ffa040", "600");
+    text("L'Égide :", 1110, 578, 28, BLUE, "700");
+    text("196 px, bleu, sens inverse.", 1110, 616, 28, BLUE, "600");
+    text("Entre le trait orange et le trait", 1110, 686, 26, INK);
+    text("intérieur bleu : 35 px de côté,", 1110, 722, 26, INK);
+    text("9 px devant (la perspective aplatit).", 1110, 758, 26, INK);
+    text("Les languettes : ⚡ 2 puis 🛡️ 3,", 1110, 828, 26, MUTED);
+    text("à 52 px l'une de l'autre.", 1110, 864, 26, MUTED);
+    text("Les deux cercles s'ouvrent au même impact, l'un dans l'autre, sans se croiser.", 60, 980, 28, MUTED);
+  } },
+  { dur: lengthOf(C.cumul_tour1, 2, 0, 0), draw: (s) => turnBeat("cumul_tour1", s, 2, 0, 0, "Un début de tour, les deux couches posées", [
+    ["Les deux cercles tiennent.", null],
+    ["Le tour commence : l'Armure retombe à 0.", T.turn, CYAN],
+    ["Seul l'armor_regen agit :", T.pulse, BLUE],
+    ["l'anneau bleu flamboie, +3 Armure ;", T.pulse, BLUE],
+    ["le cercle orange garde son repos.", T.pulse, "#ffa040"],
+    ["La Puissance ne se recharge pas : elle dure.", T.gain],
+  ]) },
+  { dur: 2 * C.base + 0.3, draw: (s) => {
+    header("La signature validée, et avec la majeure", false);
+    const t = s % C.base;
+    text("Bouclier sacré, validé", 60, 170, 34, INK, "700");
+    text("Avec Égide durable", 980, 170, 34, BLUE, "700");
+    panel("base", t, [520, 230, 880, 800], [60, 200, 760, 691]);
+    panel("majeure", t, [520, 230, 880, 800], [980, 200, 760, 691]);
+    text("la colonne, puis le Paladin brille", 60, 950, 28, MUTED);
+    text("la même colonne, et l'anneau de runes bleues reste", 980, 950, 28, MUTED);
+    const rel = t - A0;
+    text("appui + " + fr(Math.max(0, rel)) + " s", 960, 1040, 30, rel >= 0 ? INK : MUTED, "600", "center");
+  } },
+  { dur: 12, draw: () => card([
+    ["Comment le réaliser · la couche", 140, 130, 40, ACCENT, "700"],
+    ["Un seul élément du moteur, runeCircle, que chaque majeure pose avec ses valeurs, dans son propre fichier :", 140, 195, 30, INK, "700"],
+    ["holy_shield.json, consecration (validée) :", 180, 255, 27, "#ffa040", "600"],
+    ["\"vfx\": { \"persist\": { \"draw\": \"runeCircle\", \"on\": \"actor\", \"at\": \"ground\", \"while\": \"might\" } }", 180, 297, 26, CYAN],
+    ["holy_shield.json, lasting_aegis (validée le 07/12) :", 180, 357, 27, BLUE, "600"],
+    ["\"vfx\": { \"persist\": { \"draw\": \"runeCircle\", \"ring\": \"outer\", \"spin\": -1, \"color\": \"armor\",", 180, 399, 26, CYAN],
+    ["           \"on\": \"actor\", \"at\": \"ground\", \"while\": \"armor_regen\", \"pulse\": \"statusTick\" } }", 180, 437, 26, CYAN],
+    ["ring : l'anneau, inner (118 px, par défaut) ou outer (196 px) ; un anneau pour chaque couche au sol, jamais deux sur le même.", 140, 510, 26, INK],
+    ["spin : le sens, 1 horaire (par défaut) ou -1 ; color : une couleur de la table d'icônes (armor = #40C4FF).", 140, 550, 26, INK],
+    ["pulse statusTick : il flamboie quand le statut agit ; un signal ou la lecture de l'écart d'Armure, à décider à la construction.", 140, 590, 26, INK],
+    ["while : il dure tant que le statut est là, quelle que soit sa source ; à trancher, comme pour Consécration.", 140, 630, 26, INK],
+    ["Trois verbes, un par sorte de majeure :", 140, 700, 30, INK, "700"],
+    ["repeat", 180, 745, 26, CYAN, "700"], ["qui est touché : Rayonnement, Fauchage, Nova", 340, 745, 26, INK],
+    ["amplify", 180, 785, 26, CYAN, "700"], ["avec quelle force : Dévastation, Surcharge", 340, 785, 26, INK],
+    ["persist", 180, 825, 26, BLUE, "700"], ["ce qui reste, lié à un statut : Sentence, Consécration, Égide durable…", 340, 825, 26, INK],
+    ["Une esquisse : les noms et les champs restent à écrire avec le document des effets pilotés par les données.", 140, 930, 26, MUTED],
+  ]) },
+  { dur: 8, draw: () => card([
+    ["Ce que la maquette montre", 140, 230, 40, ACCENT, "700"],
+    ["La colonne divine validée, inchangée : l'impact à " + fr(T.impact) + " s, +8 Armure, 2 PV.", 140, 320, 32, INK],
+    ["Au même impact, un anneau de runes bleues s'ouvre au sol, à l'extérieur du cercle de Consécration.", 140, 380, 32, INK],
+    ["Il tourne à contre-sens ; à chaque début de tour ses runes flamboient et donnent +3 Armure.", 140, 440, 32, INK],
+    ["Après le second, il se referme. Avec Consécration, les deux cercles tiennent sans se chevaucher.", 140, 500, 32, INK],
+    ["Validée par le propriétaire le 07/12 : les runes bleues sur l'anneau extérieur, à la place du dôme.", 140, 600, 34, ACCENT, "700"],
+    ["La page interactive, avec le ralenti et la pause :", 140, 700, 28, MUTED],
+    ["docs/presentations/2026-12-07_paladin_bouclier_egide_runes/", 140, 745, 28, CYAN],
+  ]) },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+R.load().then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>
