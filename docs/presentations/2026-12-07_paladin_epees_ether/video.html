@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage de la démo des épées d'éther</title>
+<style>
+/* La table de montage de la video des epees d'ether : elle compose chaque image en 1920 x 1080 avec rendu.js et
+   l'encode en H.264 avec WebCodecs, image par image, a son horodatage exact. Les images encodees partent en POST vers
+   montage_video.py, qui les range dans un MP4. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EtherRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, A0 = T.attack;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au ralenti ×4. */
+function clockOf(s, loops, w0, w1) {
+  const real = loops * R.CYCLE;
+  if (s < real) return { t: s % R.CYCLE, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (loops, w0, w1) => loops * R.CYCLE + (w1 - w0) * 4 + 0.5;
+
+/* La frise : le joueur, puis le moteur, phase par phase, avec le curseur du temps. */
+const PHASES = [
+  ["Elles naissent", 0, T.appear, "#8a7a4a"],
+  ["L'élan", T.appear, T.launch - T.appear, "#c9a24a"],
+  ["Elles s'abattent", T.launch, T.impact - T.launch, "#ffd678"],
+  ["Plantées", T.impact, T.plant - T.impact, "#fff4d2"],
+  ["Les grains reviennent au Paladin", T.plant, T.armor - T.plant, "#c9a24a"],
+];
+function timeline(rel, y) {
+  const x0 = 330, x1 = 1860, a = -0.6, b = 1.5;
+  const X = (r) => x0 + (r - a) / (b - a) * (x1 - x0);
+  text("Le joueur", x0 - 16, y + 23, 22, MUTED, "600", "right");
+  text("Le moteur", x0 - 16, y + 93, 22, CYAN, "600", "right");
+  ctx.fillStyle = "#25232e"; ctx.fillRect(x0, y, x1 - x0, 30); ctx.fillRect(x0, y + 70, x1 - x0, 30);
+  ctx.fillStyle = "#7d7f86";
+  ctx.fillRect(X(T.press - T.attack) - 3, y + 4, 6, 22); ctx.fillRect(X(0) - 3, y + 4, 6, 22);
+  text("appui sur Châtiment", X(T.press - T.attack) + 10, y + 22, 18, MUTED, "600");
+  text("toucher du Kobold", X(0) + 10, y + 22, 18, MUTED, "600");
+  PHASES.forEach(([label, s, d, color], i) => {
+    ctx.fillStyle = color; ctx.globalAlpha = rel >= s ? 1 : 0.35;
+    ctx.fillRect(X(s) + 1, y + 74, X(s + d) - X(s) - 2, 16);
+    ctx.globalAlpha = 1;
+    text(label, X(s) + 4, i % 2 === 0 ? y + 126 : y + 154, 20, rel >= s ? CYAN : MUTED, "600");
+  });
+  ctx.lineWidth = 3;
+  for (const [at, label, color] of [[T.impact, "-6  " + fr(T.impact) + " s", "#ff8a8a"], [T.armor, "+4 Armure  " + fr(T.armor) + " s", "#7fd8ff"]]) {
+    ctx.strokeStyle = color;
+    ctx.beginPath(); ctx.moveTo(X(at), y + 62); ctx.lineTo(X(at), y + 104); ctx.stroke();
+    text(label, X(at) + 8, y + 56, 22, rel >= at ? color : MUTED, "700");
+  }
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(X(Math.max(a, Math.min(b, rel))) - 2, y - 6, 4, 112);
+  text("toucher + " + fr(Math.max(0, rel)) + " s", x1, y - 12, 22, rel >= 0 ? INK : MUTED, "600", "right");
+}
+
+const CROP = [380, 100, 760, 850];
+const SEGMENTS = [
+  { dur: 4.5, draw: () => card([
+    ["Hero's Draft · effets visuels · une idée, une maquette", 140, 330, 32, ACCENT, "600"],
+    ["Le Châtiment :", 140, 440, 78, INK, "700"],
+    ["trois épées d'éther", 140, 535, 78, INK, "700"],
+    ["Elles s'abattent ensemble du ciel sur la cible, puis rapportent l'Armure au Paladin.", 140, 640, 30, INK],
+    ["Décor de la forêt, vrais sprites, le Paladin tel qu'il est livré. C'est une maquette, pas une capture du jeu.", 140, 700, 26, MUTED],
+  ]) },
+  { dur: 8.5, draw: () => card([
+    ["L'idée", 140, 220, 40, ACCENT, "700"],
+    ["Le joueur arme le Châtiment, puis touche un ennemi. Au-dessus de lui,", 140, 310, 44, INK, "700"],
+    ["trois épées d'éther naissent en éventail, prennent leur élan", 140, 375, 44, INK, "700"],
+    ["et s'abattent ensemble à travers lui. Puis elles se défont en grains,", 140, 440, 44, INK, "700"],
+    ["qui reviennent au Paladin : c'est son Armure.", 140, 505, 44, INK, "700"],
+    ["Elles naissent  0,00 → " + fr(T.appear) + " s, l'élan jusqu'à " + fr(T.launch) + " s", 140, 615, 32, CYAN, "600"],
+    ["Elles s'abattent ensemble en " + fr(T.fly) + " s", 140, 660, 32, CYAN, "600"],
+    ["L'impact : les 6 dégâts, le « -6 »  " + fr(T.impact) + " s", 140, 705, 32, ACCENT, "600"],
+    ["Plantées jusqu'à " + fr(T.plant) + " s, puis elles se défont ; les grains volent au Paladin", 140, 750, 32, CYAN, "600"],
+    ["Ils l'atteignent : +4 Armure  " + fr(T.armor) + " s", 140, 795, 32, ACCENT, "600"],
+    ["Validée par le propriétaire le 07/12 : elles tombent du ciel, les trois ensemble, en un éventail élargi.", 140, 900, 26, MUTED],
+    ["En cyan : ce que le moteur dessine. Le Paladin est son sprite livré, inchangé.", 140, 940, 26, MUTED],
+  ]) },
+  { dur: 2 * R.CYCLE + 0.3, draw: (s) => {
+    header("Le Châtiment proposé : trois épées d'éther", false);
+    panel("propose", s % R.CYCLE, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("Le joueur touche le Châtiment, à droite du Paladin, puis le Kobold, à gauche.", 200, 1030, 28, MUTED);
+  } },
+  { dur: lengthOf(1, A0 - 0.1, A0 + 1.35), draw: (s) => {
+    const c = clockOf(s, 1, A0 - 0.1, A0 + 1.35);
+    header("Les épées et l'impact, de près", c.slow);
+    panel("propose", c.t, CROP, [60, 110, 684, 765]);
+    panel("propose", c.t, [400, 160, 320, 440], [800, 110, 556, 765]);
+    text("La cible et le Paladin", 60, 905, 26, MUTED, "600");
+    text("Le Kobold, ×1,74", 800, 905, 26, MUTED, "600");
+    text("Trois épées,", 1400, 160, 28, INK);
+    text("un seul coup :", 1400, 198, 28, INK);
+    text("un éclat à chaque", 1400, 236, 28, INK);
+    text("pointe, plus grand", 1400, 274, 28, INK);
+    text("au centre, un cercle", 1400, 312, 28, INK);
+    text("d'or au sol, le « -6 ».", 1400, 350, 28, INK);
+    timeline(c.t - A0, 960);
+  } },
+  { dur: lengthOf(2, A0 - 0.1, A0 + 1.35), draw: (s) => {
+    const c = clockOf(s, 2, A0 - 0.1, A0 + 1.35);
+    header("Aujourd'hui, et proposé : du toucher aux dégâts et à l'Armure", c.slow);
+    text("Aujourd'hui", 60, 170, 34, INK, "700");
+    text("Proposé", 980, 170, 34, ACCENT, "700");
+    panel("actuel", c.t, CROP, [160, 200, 680, 760 - 0]);
+    panel("propose", c.t, CROP, [1080, 200, 680, 760]);
+    const rel = c.t - A0;
+    text(rel >= 0 ? "-6 et +4 à 0,00 s" : "…", 60, 1010, 34, INK, "700");
+    text(rel >= T.impact ? "-6 à " + fr(T.impact) + " s" + (rel >= T.armor ? ", +4 à " + fr(T.armor) + " s" : "") : "…", 980, 1010, 34, ACCENT, "700");
+    text("toucher + " + fr(Math.max(0, rel)) + " s", 1860, 1010, 28, rel >= 0 ? INK : MUTED, "600", "right");
+  } },
+  { dur: 11, draw: () => card([
+    ["Comment le réaliser · les données", 140, 150, 40, ACCENT, "700"],
+    ["Aucune image à produire : l'épée existe déjà (la maquette de la Frappe), le moteur la recolore en éther.", 140, 220, 30, INK, "700"],
+    ["assets/data/vfx/ether_blades.json", 180, 280, 28, CYAN], ["la séquence", 900, 280, 28, CYAN],
+    ['classes/paladin/skills/smite.json  "vfx"', 180, 322, 28, CYAN], ['à la place de "animation": "melee"', 900, 322, 28, CYAN],
+    ["Une nouvelle primitive, volley : une salve de N copies d'une image, d'un point de départ à la cible.", 140, 400, 30, INK],
+    ['{ "at": 0.00, "do": "volley", "image": "sword", "tint": "ether", "count": 3, "from": "above_target",', 180, 460, 26, CYAN],
+    ['   "formation": "fan", "spread": 135, "tilt": 14, "aim": [0.25, 0.45], "fly": 0.09, "plant": 0.26 }', 180, 500, 26, CYAN],
+    ['{ "at": 0.54, "do": "impact", "effects": ["damage"] }', 180, 550, 26, CYAN],
+    ['{ "at": 0.80, "do": "particles", "from": "volley", "to": "actor", "arrive": 1.17 }', 180, 590, 26, CYAN],
+    ['{ "at": 1.17, "do": "impact", "effects": ["armor"] }', 180, 630, 26, CYAN],
+    ["Deux impacts : les dégâts quand les épées touchent, l'Armure à l'arrivée des grains. Le document n'en prévoit", 140, 720, 28, INK],
+    ["qu'un par séquence (§4.5) : en permettre un par effet est une décision de construction.", 140, 758, 28, INK],
+    ["particles existe déjà ; « from » et « to » (des grains qui volent d'un point à un autre) sont à ajouter.", 140, 820, 28, INK],
+    ["Une esquisse : les noms et les champs restent à écrire avec le reste du document.", 140, 900, 26, MUTED],
+  ]) },
+  { dur: 12, draw: () => card([
+    ["Comment le réaliser · le code et les évolutions", 140, 150, 40, ACCENT, "700"],
+    ["volley, une primitive pour tous", 140, 225, 32, INK, "700"],
+    ["Un composant Flame par lame : l'image, sa teinte et son halo précalculés une fois, sans shader ; le départ, la", 180, 272, 26, INK],
+    ["formation et l'élan viennent des données. Les ennemis s'en serviraient aussi : lances d'os, éclats de glace.", 180, 308, 26, INK],
+    ["Les évolutions du Châtiment la règlent d'elles-mêmes", 140, 380, 32, INK, "700"],
+    ["Rayonnement (tous les ennemis) : les épées se répartissent, une par ennemi.", 180, 427, 26, INK],
+    ["Ardeur (critique) : sur un coup critique, une quatrième épée, plus grande et dorée.", 180, 463, 26, INK],
+    ["Sentence (Faiblesse, 2 tours) : une épée reste plantée près de l'ennemi tant que la Faiblesse dure ;", 180, 499, 26, INK],
+    ["un composant d'état, comme le brillant du Bouclier sacré, valable pour tout statut, héros ou ennemi.", 180, 535, 26, INK],
+    ["Les dégâts et l'Armure s'affichent à leur impact", 140, 607, 32, INK, "700"],
+    ["L'état est déjà appliqué quand la séquence part (§4.5) ; le « -6 » attend les épées, le « +4 » les grains.", 180, 654, 26, INK],
+    ["Le coût : " + fr(T.impact) + " s jusqu'aux dégâts, " + fr(T.armor) + " s jusqu'à l'Armure, contre 0 aujourd'hui.", 180, 690, 26, ACCENT, "600"],
+    ["Les tests suivent la règle D77 : la lecture de la séquence, ses fautes et sa ligne de temps, pas le rendu.", 140, 774, 26, MUTED],
+    ["Le rendu va au cahier de test manuel.", 140, 810, 26, MUTED],
+  ]) },
+  { dur: 7, draw: () => card([
+    ["Ce que la maquette a proposé", 140, 250, 40, ACCENT, "700"],
+    ["Trois épées d'éther, la silhouette de l'épée de la Frappe recolorée : halo d'or, corps translucide, liseré clair.", 140, 340, 30, INK],
+    ["Elles naissent en un large éventail au-dessus de la cible (135 px, 14° entre deux) en " + fr(T.appear) + " s, prennent leur élan jusqu'à " + fr(T.launch) + " s,", 140, 395, 30, INK],
+    ["puis s'abattent ensemble : les 6 dégâts à " + fr(T.impact) + " s.", 140, 450, 30, INK],
+    ["Plantées un instant, elles se défont en grains qui rapportent l'Armure au Paladin à " + fr(T.armor) + " s.", 140, 505, 30, INK],
+    ["Validée par le propriétaire le 07/12.", 140, 560, 30, ACCENT, "600"],
+    ["La page interactive, avec le ralenti et la pause :", 140, 680, 28, MUTED],
+    ["docs/presentations/2026-12-07_paladin_epees_ether/", 140, 725, 28, CYAN],
+  ]) },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+R.load().then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>
