@@ -1,6 +1,6 @@
 # Brief — Élémentaire de feu (elementaire, tier 4)
 
-**État :** livré le 07/12/2026 — la v3 du tour 3 (graine 838016), sa colonne refaite par l'img2img 83973 du tour 5, design validé par le propriétaire, à `H8` (198 × 330). La base des trois Élémentaires : le givre et la foudre repartent de la graine 838016 et des phrases de la v3 du tour 3.
+**État :** livré le 07/12/2026 — la v3 du tour 3 (graine 838016), sa colonne refaite par l'img2img 83973 du tour 5, design validé par le propriétaire, à `H8` (198 × 330). Il devait porter la base commune des trois ; le propriétaire a voulu un givre d'une autre silhouette (07/12/2026) : ce qui reste commun est l'entrave, la tête lisse et la couleur de la charge.
 
 ## 1. Identité
 

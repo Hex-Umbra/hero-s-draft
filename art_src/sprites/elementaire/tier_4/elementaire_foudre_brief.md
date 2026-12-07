@@ -1,6 +1,6 @@
 # Brief — Élémentaire de foudre (elementaire, tier 4)
 
-**État :** en cours — bloc 1 validé avec celui du feu, le 07/12/2026 ; les blocs 2 à 4 reprennent ceux du feu.
+**État :** en cours — bloc 1 validé avec celui du feu, le 07/12/2026. **La base commune a changé** avec le givre : le propriétaire a voulu un givre différent du feu ; ce qui lie les trois est l'entrave, la tête lisse et la couleur de la charge. La silhouette de la foudre reste à décider : celle du feu, ou une à elle.
 
 ## 1. Identité
 
