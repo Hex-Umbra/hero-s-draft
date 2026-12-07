@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Encodage</title></head>
+<body style="background:#111;color:#ddd;font:16px sans-serif">
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080" style="width:480px"></canvas>
+<script>
+const W = 1920, H = 1080, FPS = 30, N = 660;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+function img(i) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im); im.onerror = rej;
+    im.src = "frames/f" + String(i).padStart(4, "0") + ".jpg";
+  });
+}
+async function record() {
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf); parts.push(buf);
+      sizes.push(chunk.byteLength); keys.push(chunk.type === "key"); times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) description = new Uint8Array(meta.decoderConfig.description);
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrate: 10e6, framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < N; i++) {
+    ctx.drawImage(await img(i), 0, 0);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (2 * FPS) === 0 });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 2));
+    if (i % FPS === 0) st.textContent = "Encodage : " + i + " / " + N;
+  }
+  await enc.flush(); enc.close();
+  const blob = new Blob(parts);
+  let b64 = ""; for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + sizes.length + " images, " + (blob.size / 1e6).toFixed(1) + " Mo, " + r1.status + "/" + r2.status;
+  window.recordResult = { frames: sizes.length, size: blob.size, status: [r1.status, r2.status] };
+}
+record();
+</script></body></html>

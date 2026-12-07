@@ -1,0 +1,178 @@
+import '../../../models/journal/act_report.dart';
+import '../../../models/journal/combat_record.dart';
+import '../../../models/journal/difficulty_targets.dart';
+import '../../../models/map_node.dart';
+import '../../../models/reward_rarity.dart';
+
+/// Les sept critères du point d'acte, en fonctions pures.
+abstract final class ActReportRules {
+  static const _nodeCells = [
+    MapNodeType.combat,
+    MapNodeType.elite,
+    MapNodeType.boss,
+  ];
+
+  /// Tours pour mourir sur tours pour tuer, ou `null` si le combat ne dit
+  /// rien : aucune action ennemie, ou aucun dégât de part ou d'autre.
+  static double? killDeathRatio(CombatRecord c) {
+    if (!c.enemyActed ||
+        c.heroDealt == 0 ||
+        c.enemyRaw == 0 ||
+        c.heroTurns == 0 ||
+        c.enemyTurns == 0) {
+      return null;
+    }
+    final ttk = c.enemyHpStart / (c.heroDealt / c.heroTurns);
+    final ttd = c.heroHpStart / (c.enemyRaw / c.enemyTurns);
+    return ttd / ttk;
+  }
+
+  /// Le point de l'acte [act], mesuré sur [combats] dans l'ordre où ils ont
+  /// fini. Sans [targets], aucune cellule n'a de cible ni de verdict.
+  static ActReport compute({
+    required int act,
+    required bool partial,
+    required List<CombatRecord> combats,
+    required EconomyTally economy,
+    required DifficultyTargets? targets,
+  }) {
+    // Une valeur non finie (division par zéro) n'est pas mesurable : elle
+    // devient `null`, comme un critère sans échantillon.
+    CriterionCell cell(
+      Criterion criterion,
+      String name,
+      double? raw, {
+      int samples = 0,
+    }) {
+      final value = raw != null && raw.isFinite ? raw : null;
+      return CriterionCell(
+        value: value,
+        samples: samples,
+        target: targets?.rangeFor(criterion, name, act: act),
+        verdict: targets?.verdict(criterion, name, value, act: act),
+      );
+    }
+
+    final ratios = [
+      for (final c in combats) ?killDeathRatio(c),
+    ];
+
+    final last = combats.isEmpty ? null : combats.last;
+    final budgetRatios = [
+      for (final c in combats) c.price / c.finalBudget,
+    ];
+    final rawTotal = combats.fold<int>(0, (sum, c) => sum + c.enemyRaw);
+    final absorbedTotal = combats.fold<int>(0, (sum, c) => sum + c.absorbed);
+
+    CriterionReport byNode(
+      Criterion criterion,
+      double Function(CombatRecord) measure,
+    ) =>
+        CriterionReport(
+          criterion: criterion,
+          cells: {
+            for (final type in _nodeCells)
+              type.name: cell(
+                criterion,
+                type.name,
+                _mean([
+                  for (final c in combats)
+                    if (c.nodeType == type) measure(c),
+                ]),
+                samples: combats.where((c) => c.nodeType == type).length,
+              ),
+          },
+        );
+
+    return ActReport(
+      act: act,
+      partial: partial,
+      combats: combats.length,
+      criteria: [
+        CriterionReport(
+          criterion: Criterion.killDeathRatio,
+          cells: {
+            'all': cell(
+              Criterion.killDeathRatio,
+              'all',
+              _mean(ratios),
+              samples: ratios.length,
+            ),
+          },
+        ),
+        byNode(Criterion.combatTurns, (c) => c.turns.toDouble()),
+        CriterionReport(
+          criterion: Criterion.neverActed,
+          cells: {
+            'all': cell(
+              Criterion.neverActed,
+              'all',
+              combats.isEmpty
+                  ? null
+                  : combats.where((c) => c.victory && !c.enemyActed).length /
+                      combats.length,
+              samples: combats.length,
+            ),
+          },
+        ),
+        byNode(
+          Criterion.wear,
+          (c) => (c.hpLost - c.healed) / c.heroMaxHp,
+        ),
+        CriterionReport(
+          criterion: Criterion.armorAbsorbed,
+          cells: {
+            'all': cell(
+              Criterion.armorAbsorbed,
+              'all',
+              rawTotal == 0 ? null : absorbedTotal / rawTotal,
+              samples: combats.length,
+            ),
+          },
+        ),
+        CriterionReport(
+          criterion: Criterion.powerRatio,
+          cells: {
+            'last': cell(
+              Criterion.powerRatio,
+              'last',
+              last == null ? null : last.playerPower / last.expectedPower,
+              samples: last == null ? 0 : 1,
+            ),
+            'priceToBudget': cell(
+              Criterion.powerRatio,
+              'priceToBudget',
+              _mean(budgetRatios),
+              samples: budgetRatios.length,
+            ),
+          },
+        ),
+        CriterionReport(
+          criterion: Criterion.economy,
+          cells: {
+            'goldGained': cell(
+                Criterion.economy, 'goldGained', economy.goldGained.toDouble()),
+            'goldSpent': cell(
+                Criterion.economy, 'goldSpent', economy.goldSpent.toDouble()),
+            'cardsAdded': cell(
+                Criterion.economy, 'cardsAdded', economy.cardsAdded.toDouble()),
+            'cardsRemoved': cell(Criterion.economy, 'cardsRemoved',
+                economy.cardsRemoved.toDouble()),
+            'deckSize': cell(
+                Criterion.economy, 'deckSize', economy.deckSize.toDouble()),
+            for (final rarity in RewardRarity.values)
+              'offered_${rarity.name}': cell(
+                Criterion.economy,
+                'offered_${rarity.name}',
+                (economy.levelUpOffered[rarity] ?? 0).toDouble(),
+              ),
+          },
+        ),
+      ],
+    );
+  }
+
+  static double? _mean(List<double> values) => values.isEmpty
+      ? null
+      : values.fold<double>(0, (sum, v) => sum + v) / values.length;
+}

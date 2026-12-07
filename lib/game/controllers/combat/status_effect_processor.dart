@@ -91,6 +91,19 @@ class StatusEffectProcessor {
     );
   }
 
+  /// Les dégâts bruts que les statuts du héros lui infligent au début de son
+  /// tour, comme [processPlayerStatuses] les applique : PV et Armure perdus
+  /// par son Feu, puis le Poison de l'état brûlé. Les soins n'y entrent pas.
+  static int playerStatusDamage(EntityStats stats, ChargeCatalog charges) {
+    final burned = ChargeRules.resolveOwnFire(stats, charges);
+    final fire = (stats.currentPv + stats.armure) -
+        (burned.currentPv + burned.armure);
+    final poison = burned.statuses
+        .where((status) => status.id == 'poison')
+        .fold(0, (sum, status) => sum + status.value);
+    return fire + poison;
+  }
+
   /// Applique les effets de statut de début de tour sur un ennemi, après la
   /// chaîne du Feu (spec P-53, A10) : Poison, Éveil, Métallisation, le tic,
   /// la Source de Vie, puis les déclins. Retourne les nouvelles statistiques de

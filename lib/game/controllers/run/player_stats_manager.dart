@@ -1,5 +1,6 @@
 import 'dart:math' show min;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/status_effect.dart';
 import '../../../models/data/relic_data.dart';
@@ -9,6 +10,7 @@ import '../../systems/stat_gains.dart';
 import '../../services/level_up_reward_service.dart';
 import '../inventory_controller.dart';
 import '../run_controller.dart';
+import '../run_journal_controller.dart';
 import '../checkpoint_controller.dart';
 import '../../../services/audio/audio_providers.dart';
 import '../../../services/game_data_service.dart';
@@ -73,7 +75,16 @@ class PlayerStatsManager {
   /// l'énumération sans l'appliquer ici ne compile plus. C'était précisément
   /// le trou de la version où `DraftScreen` composait sept accumulateurs à la
   /// main.
-  void applyLevelUpReward(DraftChoice choice) {
+  ///
+  /// [offered] est l'offre dont [choice] a été pris : le journal de run la
+  /// note, Miroir et *Transcendance* compris.
+  void applyLevelUpReward(
+    DraftChoice choice, {
+    List<DraftChoice> offered = const [],
+  }) {
+    if (kDebugMode) {
+      ref.read(runJournalProvider.notifier).levelUpChosen(choice, offered);
+    }
     final stat = choice.data.stat;
     // Le Miroir et *Transcendance* ouvrent chacun leur modale : aucun ne
     // monte de stat.
@@ -152,6 +163,9 @@ class PlayerStatsManager {
         pendingDrafts: run.pendingDrafts + levelsGained,
       ),
     );
+    if (kDebugMode) {
+      ref.read(runJournalProvider.notifier).xpGained(amount, levelsGained);
+    }
 
     return levelsGained > 0;
   }

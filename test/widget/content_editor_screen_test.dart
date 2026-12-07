@@ -1080,6 +1080,10 @@ class _NoProcessFileSystem implements ContentFileSystem {
       _disk.writeFile(path, contents);
 
   @override
+  Future<void> appendFile(String path, String contents) =>
+      _disk.appendFile(path, contents);
+
+  @override
   void deleteFile(String path) => _disk.deleteFile(path);
 
   @override

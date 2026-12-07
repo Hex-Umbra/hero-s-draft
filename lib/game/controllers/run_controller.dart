@@ -1,3 +1,5 @@
+import 'dart:math' show max, min;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/entity_stats.dart';
@@ -23,6 +25,7 @@ import '../systems/stat_gains.dart';
 import 'checkpoint_controller.dart';
 import 'debug_run_controller.dart';
 import 'inventory_controller.dart';
+import 'run_journal_controller.dart';
 import 'run/player_stats_manager.dart';
 import 'run/map_progression_manager.dart';
 import 'run/gold_manager.dart';
@@ -434,9 +437,13 @@ class RunController extends Notifier<RunState> {
     );
   }
 
-  /// Applique une récompense de niveau tirée (spec P-41, §8.1).
-  void applyLevelUpReward(DraftChoice choice) {
-    _playerStatsManager.applyLevelUpReward(choice);
+  /// Applique une récompense de niveau tirée (spec P-41, §8.1), prise parmi
+  /// [offered] : le journal de run note l'offre entière.
+  void applyLevelUpReward(
+    DraftChoice choice, {
+    List<DraftChoice> offered = const [],
+  }) {
+    _playerStatsManager.applyLevelUpReward(choice, offered: offered);
   }
 
   /// Applique un modificateur aux règles de run propres au joueur
@@ -478,6 +485,13 @@ class RunController extends Notifier<RunState> {
     int armorPiercePercent = 0,
   }) {
     final armorBefore = state.heroStats.armure;
+    // Le journal reçoit le coup avant son écriture, comme les dégâts des
+    // statuts dans `startTurn` : un coup mortel compte ainsi dans le combat
+    // que la mort referme.
+    if (kDebugMode) {
+      final after = state.heroStats.takeDamage(amount, isCrit: isCrit, armorPiercePercent: armorPiercePercent);
+      ref.read(runJournalProvider.notifier).heroHit(raw: amount, absorbed: max(0, armorBefore - after.armure), hpLost: state.heroStats.currentPv - after.currentPv);
+    }
     _playerStatsManager.takeDamage(
       amount,
       isCrit: isCrit,
@@ -618,6 +632,11 @@ class RunController extends Notifier<RunState> {
     applyRelics(RelicTrigger.startOfTurn);
 
     // 3. Appliquer les effets de début de tour (ex: Poison, Regen) et décrémenter les statuts via le StatusEffectProcessor
+    if (kDebugMode) {
+      final raw = StatusEffectProcessor.playerStatusDamage(state.heroStats, ref.read(chargeCatalogProvider));
+      final absorbed = min(raw, state.heroStats.armure);
+      if (raw > 0) ref.read(runJournalProvider.notifier).heroHit(raw: raw, absorbed: absorbed, hpLost: min(raw - absorbed, state.heroStats.currentPv));
+    }
     final updatedStats = StatusEffectProcessor.processPlayerStatuses(
       state.heroStats,
       state.statRules,

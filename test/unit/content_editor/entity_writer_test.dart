@@ -835,6 +835,10 @@ class _FlakyFileSystem implements ContentFileSystem {
   }
 
   @override
+  Future<void> appendFile(String path, String contents) async =>
+      files[path] = (files[path] ?? '') + contents;
+
+  @override
   void deleteFile(String path) => files.remove(path);
 
   @override

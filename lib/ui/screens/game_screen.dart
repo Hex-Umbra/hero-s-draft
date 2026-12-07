@@ -717,11 +717,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     // pour passer au-dessus des signatures et des panneaux.
                     // `kDebugMode` etant une constante de compilation, il
                     // disparait du build release avec tout ce qu'il atteint.
-                    if (kDebugMode &&
-                        ref.watch(debugRunProvider).isDebugRun &&
-                        !runState.isDead &&
-                        !_showDraft)
-                      const DebugDrawer(inCombat: true),
+                    if (kDebugMode && !runState.isDead && !_showDraft)
+                      DebugDrawer(
+                        inCombat: true,
+                        debugRun: ref.watch(debugRunProvider).isDebugRun,
+                      ),
                   ],
                 ),
               ),

@@ -346,8 +346,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
           // passer au-dessus de la carte. `kDebugMode` etant une constante de
           // compilation, il disparait du build release avec tout ce qu'il
           // atteint.
-          if (kDebugMode && ref.watch(debugRunProvider).isDebugRun)
-            const Positioned.fill(child: DebugDrawer(inCombat: false)),
+          if (kDebugMode)
+            Positioned.fill(
+              child: DebugDrawer(
+                inCombat: false,
+                debugRun: ref.watch(debugRunProvider).isDebugRun,
+              ),
+            ),
         ],
       ),
     );

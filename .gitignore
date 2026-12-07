@@ -53,5 +53,8 @@ app.*.map.json
 # Sauvegardes de l'editeur de contenu, laissees si leur suppression echoue
 *.editor-backup
 
+# Journal de run, outil de developpement
+/run_journal/
+
 # Fichiers intermediaires de la chaine pixel art (calques PNG, manifestes, rendus de controle)
 art_src/tools/.work/

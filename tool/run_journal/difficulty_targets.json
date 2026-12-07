@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "kill_death_ratio": { "all": { "min": 2, "max": 4 }, "margin": 0.5 },
+    "combat_turns": {
+      "combat": { "min": 2, "max": 4 },
+      "elite": { "min": 3, "max": 6 },
+      "boss": { "min": 5, "max": 8 },
+      "margin": 0.5
+    },
+    "never_acted": { "all": { "max": 0.10 }, "margin": 0.05 },
+    "wear": {
+      "combat": { "min": 0.05, "max": 0.15 },
+      "elite": { "min": 0.15, "max": 0.30 },
+      "boss": { "min": 0.25, "max": 0.50 },
+      "margin": 0.03
+    },
+    "armor_absorbed": { "all": { "max": 0.70 }, "margin": 0.05 },
+    "power_ratio": { "last": { "min": 0.9, "max": 1.2 }, "margin": 0.05 }
+  },
+  "acts": {}
+}

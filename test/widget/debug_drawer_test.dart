@@ -136,7 +136,7 @@ Widget _harness(ProviderContainer container, {required bool inCombat}) {
     child: MaterialApp(
       theme: AppTheme.darkNeonTheme,
       home: Scaffold(
-        body: Stack(children: [DebugDrawer(inCombat: inCombat)]),
+        body: Stack(children: [DebugDrawer(inCombat: inCombat, debugRun: true)]),
       ),
     ),
   );

@@ -6,6 +6,7 @@ import '../game/controllers/debug_run_controller.dart';
 import '../game/controllers/run_controller.dart';
 import '../game/controllers/deck_controller.dart';
 import '../game/controllers/inventory_controller.dart';
+import '../game/controllers/run_journal_controller.dart';
 import '../models/inventory_state.dart';
 import '../models/missing_save_item.dart';
 import 'save_migrations.dart';
@@ -129,9 +130,13 @@ class SaveService {
         json['run'] as Map<String, dynamic>,
       );
 
+      if (kDebugMode) {
+        read(runJournalProvider.notifier).closeRun(RunEndCause.reloaded);
+      }
       read(inventoryProvider.notifier).hydrate(inventory);
       read(deckProvider.notifier).hydrate(deck);
       read(runProvider.notifier).hydrate(run);
+      if (kDebugMode) read(runJournalProvider.notifier).openRun(resumed: true);
 
       return SaveLoadResult(
         success: true,

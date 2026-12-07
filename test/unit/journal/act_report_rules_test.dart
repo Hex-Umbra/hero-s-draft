@@ -1,0 +1,262 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/journal/act_report_rules.dart';
+import 'package:roguelike_card_game/models/journal/act_report.dart';
+import 'package:roguelike_card_game/models/journal/combat_record.dart';
+import 'package:roguelike_card_game/models/journal/difficulty_targets.dart';
+import 'package:roguelike_card_game/models/map_node.dart';
+import 'package:roguelike_card_game/models/reward_rarity.dart';
+
+CombatRecord _combat({
+  MapNodeType nodeType = MapNodeType.combat,
+  int turns = 3,
+  int heroTurns = 2,
+  int enemyTurns = 2,
+  int enemyHpStart = 60,
+  int heroHpStart = 80,
+  int heroMaxHp = 100,
+  int heroDealt = 40,
+  int enemyRaw = 20,
+  int absorbed = 0,
+  int hpLost = 0,
+  int healed = 0,
+  bool enemyActed = true,
+  bool victory = true,
+  double playerPower = 100,
+  double expectedPower = 100,
+  double finalBudget = 40,
+  double price = 40,
+}) =>
+    CombatRecord(
+      nodeType: nodeType,
+      turns: turns,
+      heroTurns: heroTurns,
+      enemyTurns: enemyTurns,
+      enemyHpStart: enemyHpStart,
+      heroHpStart: heroHpStart,
+      heroMaxHp: heroMaxHp,
+      heroDealt: heroDealt,
+      enemyRaw: enemyRaw,
+      absorbed: absorbed,
+      hpLost: hpLost,
+      healed: healed,
+      enemyActed: enemyActed,
+      victory: victory,
+      playerPower: playerPower,
+      expectedPower: expectedPower,
+      finalBudget: finalBudget,
+      price: price,
+    );
+
+DifficultyTargets _shipped() => DifficultyTargets.fromJson(
+      jsonDecode(File('tool/run_journal/difficulty_targets.json')
+          .readAsStringSync()) as Map<String, Object?>,
+    );
+
+ActReport _compute(
+  List<CombatRecord> combats, {
+  EconomyTally economy = const EconomyTally(),
+  DifficultyTargets? targets,
+  bool partial = false,
+  int act = 1,
+}) =>
+    ActReportRules.compute(
+      act: act,
+      partial: partial,
+      combats: combats,
+      economy: economy,
+      targets: targets,
+    );
+
+CriterionCell _cell(ActReport r, Criterion c, String cell) =>
+    r.criteria.firstWhere((e) => e.criterion == c).cells[cell]!;
+
+void main() {
+  group('ActReportRules', () {
+    test('tours pour mourir sur tours pour tuer d un combat', () {
+      final ratio = ActReportRules.killDeathRatio(_combat(
+        enemyHpStart: 60,
+        heroDealt: 40,
+        heroTurns: 2,
+        heroHpStart: 80,
+        enemyRaw: 20,
+        enemyTurns: 2,
+        enemyActed: true,
+      ));
+
+      expect(ratio, closeTo(8 / 3, 1e-9));
+    });
+
+    test('un combat sans action ennemie ou sans degats sort du critere 1', () {
+      expect(
+          ActReportRules.killDeathRatio(_combat(enemyActed: false)), isNull);
+      expect(ActReportRules.killDeathRatio(_combat(enemyRaw: 0)), isNull);
+
+      // ratio = ttd / ttk = (heroHpStart / (enemyRaw / enemyTurns))
+      //         / (enemyHpStart / (heroDealt / heroTurns)).
+      final report = _compute([
+        _combat(
+            enemyHpStart: 10,
+            heroDealt: 10,
+            heroTurns: 1,
+            heroHpStart: 20,
+            enemyRaw: 10,
+            enemyTurns: 1), // ttk 1, ttd 2 -> 2.0
+        _combat(enemyActed: false),
+        _combat(
+            enemyHpStart: 10,
+            heroDealt: 10,
+            heroTurns: 1,
+            heroHpStart: 40,
+            enemyRaw: 10,
+            enemyTurns: 1), // ttk 1, ttd 4 -> 4.0
+      ]);
+
+      final cell = _cell(report, Criterion.killDeathRatio, 'all');
+      expect(cell.value, closeTo(3.0, 1e-9));
+      expect(cell.samples, 2);
+    });
+
+    test('duree moyenne par type de noeud, type absent sans verdict', () {
+      final report = _compute(
+        [
+          _combat(turns: 1),
+          _combat(turns: 3),
+          _combat(nodeType: MapNodeType.boss, turns: 5),
+        ],
+        targets: _shipped(),
+      );
+
+      expect(_cell(report, Criterion.combatTurns, 'combat').value, 2.0);
+      expect(_cell(report, Criterion.combatTurns, 'boss').value, 5.0);
+      final elite = _cell(report, Criterion.combatTurns, 'elite');
+      expect(elite.value, isNull);
+      expect(elite.verdict, isNull);
+    });
+
+    test('part des combats gagnes avant toute action ennemie', () {
+      final report = _compute([
+        _combat(victory: true, enemyActed: false),
+        _combat(),
+        _combat(),
+        _combat(victory: false, enemyActed: false),
+      ]);
+
+      expect(_cell(report, Criterion.neverActed, 'all').value, 0.25);
+    });
+
+    test('usure par type, soins deduits', () {
+      final report = _compute([
+        _combat(hpLost: 20, healed: 5, heroMaxHp: 100),
+      ]);
+
+      expect(
+        _cell(report, Criterion.wear, 'combat').value,
+        closeTo(0.15, 1e-9),
+      );
+    });
+
+    test('part des degats bruts arretes par l Armure', () {
+      final report = _compute([
+        _combat(absorbed: 10, enemyRaw: 20),
+        _combat(absorbed: 20, enemyRaw: 30),
+      ]);
+
+      expect(
+        _cell(report, Criterion.armorAbsorbed, 'all').value,
+        closeTo(0.6, 1e-9),
+      );
+
+      final none = _compute([_combat(absorbed: 0, enemyRaw: 0)]);
+      expect(_cell(none, Criterion.armorAbsorbed, 'all').value, isNull);
+    });
+
+    test('puissance du dernier combat et prix face au budget', () {
+      final report = _compute(
+        [
+          _combat(playerPower: 90, expectedPower: 100, price: 40),
+          _combat(
+              playerPower: 174,
+              expectedPower: 145,
+              price: 60,
+              finalBudget: 40),
+        ],
+        targets: _shipped(),
+      );
+
+      expect(
+        _cell(report, Criterion.powerRatio, 'last').value,
+        closeTo(1.2, 1e-9),
+      );
+      final price = _cell(report, Criterion.powerRatio, 'priceToBudget');
+      expect(price.value, closeTo(1.25, 1e-9));
+      expect(price.verdict, isNull);
+    });
+
+    test('l economie s affiche sans verdict', () {
+      final report = _compute(
+        [_combat()],
+        economy: const EconomyTally(
+          goldGained: 120,
+          goldSpent: 75,
+          cardsAdded: 3,
+          cardsRemoved: 1,
+          deckSize: 14,
+          levelUpOffered: {RewardRarity.epic: 2},
+        ),
+        targets: _shipped(),
+      );
+
+      expect(_cell(report, Criterion.economy, 'goldGained').value, 120);
+      expect(_cell(report, Criterion.economy, 'deckSize').value, 14);
+      expect(_cell(report, Criterion.economy, 'offered_epic').value, 2);
+      expect(_cell(report, Criterion.economy, 'offered_common').value, 0);
+      final economy =
+          report.criteria.firstWhere((e) => e.criterion == Criterion.economy);
+      expect(economy.cells.values.every((c) => c.verdict == null), isTrue);
+    });
+
+    test('compute remplit les verdicts depuis les cibles, et rien sans cibles',
+        () {
+      final combats = [_combat(turns: 1), _combat(turns: 1)];
+
+      final judged = _compute(combats, targets: _shipped(), partial: true);
+      final blind = _compute(combats);
+
+      expect(
+        _cell(judged, Criterion.combatTurns, 'combat').verdict,
+        Verdict.outOfTarget,
+      );
+      expect(judged.partial, isTrue);
+      expect(judged.combats, 2);
+      expect(
+        blind.criteria
+            .expand((c) => c.cells.values)
+            .every((c) => c.verdict == null && c.target == null),
+        isTrue,
+      );
+    });
+
+    test('toJson porte les criteres, les cellules et l historique', () {
+      final act1 = _compute([_combat()], act: 1, targets: _shipped());
+      final act2 = _compute([_combat()], act: 2, targets: _shipped());
+
+      final json = act2.toJson(previous: [act1]);
+
+      final criteria = json['criteria']! as List;
+      expect(criteria, hasLength(7));
+      final first = criteria.first as Map<String, Object?>;
+      expect(first['id'], 'kill_death_ratio');
+      final cells = first['cells']! as Map<String, Object?>;
+      final all = cells['all']! as Map<String, Object?>;
+      expect(all['verdict'], isA<String>());
+      final history = first['history']! as List;
+      expect((history.first as Map<String, Object?>)['act'], 1);
+      expect(json['act'], 2);
+      expect(json['partial'], isFalse);
+      expect(json['combats'], 1);
+    });
+  });
+}

@@ -1,0 +1,328 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/controllers/combat/status_effect_processor.dart';
+import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
+import 'package:roguelike_card_game/game/controllers/reward_controller.dart';
+import 'package:roguelike_card_game/game/controllers/run_controller.dart';
+import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart';
+import 'package:roguelike_card_game/game/systems/encounter_system.dart';
+import 'package:roguelike_card_game/models/data/charge_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/hero_data.dart';
+import 'package:roguelike_card_game/models/data/xp_curve_data.dart';
+import 'package:roguelike_card_game/models/entity_stats.dart';
+import 'package:roguelike_card_game/models/map_node.dart';
+import 'package:roguelike_card_game/models/status_effect.dart';
+import 'package:roguelike_card_game/services/game_data_service.dart';
+
+import '../intent_fixtures.dart';
+import 'journal_test_support.dart';
+
+void main() {
+  final goblin = EnemyData(
+    id: 'goblin',
+    nameEn: 'Goblin',
+    nameFr: 'Gobelin',
+    maxHp: 20,
+    baseDamage: 5,
+    spritePath: 'goblin.png',
+    tier: 1,
+    intents: [attackIntent(5), guardIntent(6)],
+  );
+  final weakGoblin = EnemyData(
+    id: 'weak_goblin',
+    nameEn: 'Weak goblin',
+    nameFr: 'Gobelin faible',
+    maxHp: 5,
+    baseDamage: 5,
+    spritePath: 'goblin.png',
+    tier: 1,
+    intents: [attackIntent(5)],
+  );
+  final pion = EnemyData(
+    id: 'pion',
+    maxHp: 4,
+    baseDamage: 1,
+    spritePath: '',
+    intents: [attackIntent(1)],
+  );
+  final paladin = HeroData(
+    id: 'paladin',
+    nameEn: 'Paladin',
+    nameFr: 'Paladin',
+    descriptionEn: 'A holy knight',
+    descriptionFr: 'Un saint chevalier',
+    classCard: 'paladin.png',
+    maxHp: 100,
+    maxMana: 3,
+    luck: 0,
+    mastery: 0,
+  );
+
+  group('RunJournal, les combats', () {
+    late MemoryJournalSink sink;
+    late ProviderContainer container;
+    late RunJournalController journal;
+    late CombatController combat;
+    late RunController run;
+
+    setUp(() {
+      sink = MemoryJournalSink();
+      container = journalContainer(
+        sink: sink,
+        overrides: [
+          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200])),
+        ],
+      );
+      run = container.read(runProvider.notifier);
+      run.startNewRun(paladin);
+      journal = container.read(runJournalProvider.notifier);
+      journal.openRun();
+      combat = container.read(combatProvider.notifier);
+    });
+
+    List<Map<String, Object?>> ofType(String type) =>
+        sink.events.where((e) => e['type'] == type).toList();
+
+    List<Map<String, Object?>> actors(Map<String, Object?> event) =>
+        (event['actors'] as List).cast<Map<String, Object?>>();
+
+    Map<String, Object?> actor(Map<String, Object?> event, String id) =>
+        actors(event).firstWhere((a) => a['id'] == id);
+
+    void enterCombatNode() {
+      final node = run.currentState.mapNodes
+          .firstWhere((n) => n.type == MapNodeType.combat);
+      run.travelToNode(node.id);
+    }
+
+    void killAll() {
+      while (combat.currentState.enemies.isNotEmpty) {
+        for (final enemy in [...combat.currentState.enemies]) {
+          combat.updateEnemyStats(
+            enemy.id,
+            enemy.stats.copyWith(currentPv: 0),
+          );
+        }
+        combat.cleanDeadEnemies();
+      }
+    }
+
+    void winAndLeave() {
+      killAll();
+      final node = run.currentState.mapNodes
+          .firstWhere((n) => n.id == run.currentState.currentNodeId);
+      final rewards = container.read(rewardProvider.notifier);
+      rewards.handleVictory(
+        defeatedEnemies: combat.currentState.defeatedEnemies,
+        currentNode: node,
+        allRelics: const [],
+        allCards: const [],
+        luck: 0,
+        act: 1,
+      );
+      rewards.collectGoldAndXp();
+      run.completeCurrentNode();
+    }
+
+    test('la rencontre porte le budget et le prix de chaque ennemi', () {
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+
+      final e = ofType('encounter').single;
+      expect(e['nodeType'], 'combat');
+      final budget = e['budget'] as Map;
+      expect(
+        budget['finalBudget'],
+        EncounterSystem.calculateBudget(
+          playerLevel: 1,
+          act: 1,
+          playerMaxHp: 100,
+          playerMight: 0,
+          playerMaxMana: 3,
+          playerRelicsCount: 0,
+          deckFusionRanks: 0,
+          isBoss: false,
+          isElite: false,
+        ).finalBudget,
+      );
+      expect(budget, hasLength(7));
+      final enemies = (e['enemies'] as List).cast<Map<String, Object?>>();
+      final rating = EncounterSystem.calculateCombatRating(
+        data: goblin,
+        enemyLevel: 1,
+        act: 1,
+        isBoss: false,
+        isElite: false,
+      );
+      expect(enemies.first['id'], 'goblin');
+      expect(enemies.first['tier'], 1);
+      expect(enemies.first['hp'], 20);
+      expect(enemies.first['damage'], 5);
+      expect(enemies.first['rating'], rating);
+      expect(
+        e['price'],
+        closeTo(
+          enemies.fold<double>(0, (sum, x) => sum + (x['rating'] as num)),
+          1e-9,
+        ),
+      );
+    });
+
+    test('la fin du tour du heros porte ses degats et ceux de l ennemi', () {
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      final enemy = combat.currentState.enemies.first;
+
+      combat.updateEnemyStats(enemy.id, enemy.stats.takeDamage(12));
+      combat.startEnemyTurn();
+
+      final end = ofType('turn_end').single;
+      expect(end['side'], 'hero');
+      expect(end['turn'], 1);
+      expect(actors(end).first['actor'], 'hero');
+      expect(actors(end).first['dealt'], 12);
+      expect(actors(end).first['raw'], 12);
+      expect(actor(end, enemy.id)['taken'], 12);
+    });
+
+    test('un coup de l ennemi qui agit lui est attribue, armure comprise', () {
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      final enemy = combat.currentState.enemies.first;
+      combat.startEnemyTurn();
+      run.updateHeroStats((s) => s.copyWith(armure: 4));
+
+      journal.enemyActs(enemy.id);
+      run.takeDamage(10);
+      combat.endEnemyTurn();
+
+      final end = ofType('turn_end').last;
+      expect(end['side'], 'enemies');
+      expect(actor(end, enemy.id)['raw'], 10);
+      expect(actor(end, enemy.id)['dealt'], 6);
+      expect(actors(end).first['taken'], 6);
+      expect(actors(end).first['absorbed'], 4);
+      expect((end['other'] as Map)['raw'], 0);
+    });
+
+    test('l excedent du coup mortel ne compte pas', () {
+      combat.initializeCombat(1, MapNodeType.combat, [weakGoblin]);
+      final enemy = combat.currentState.enemies.first;
+
+      combat.updateEnemyStats(enemy.id, enemy.stats.takeDamage(12));
+      combat.startEnemyTurn();
+
+      final end = ofType('turn_end').single;
+      expect(actors(end).first['dealt'], 5);
+      expect(actor(end, enemy.id)['taken'], 5);
+    });
+
+    test('un coup hors action ennemie va dans other', () {
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+
+      run.takeDamage(3);
+      combat.startEnemyTurn();
+
+      final end = ofType('turn_end').single;
+      expect((end['other'] as Map)['raw'], 3);
+      expect((end['other'] as Map)['dealt'], 3);
+      for (final a in actors(end).skip(1)) {
+        expect(a['dealt'], 0);
+        expect(a['raw'], 0);
+      }
+    });
+
+    test('les statuts du heros comptent leurs degats bruts', () {
+      final stats = EntityStats(
+        maxPv: 50,
+        currentPv: 40,
+        armure: 0,
+        might: 0,
+        statuses: const [
+          StatusEffect(
+            id: 'poison',
+            name: 'Poison',
+            type: StatusType.debuff,
+            value: 4,
+            duration: 3,
+          ),
+          StatusEffect(
+            id: 'hp_regen',
+            name: 'Regeneration',
+            type: StatusType.buff,
+            value: 2,
+            duration: 3,
+          ),
+        ],
+      );
+
+      expect(
+        StatusEffectProcessor.playerStatusDamage(
+          stats,
+          const ChargeCatalog.empty(),
+        ),
+        4,
+      );
+    });
+
+    test('les PV de depart comptent la reserve, pas les invoques', () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [pion], act: 6);
+      final state = combat.currentState;
+      expect(state.pendingEnemies, isNotEmpty);
+      final expected = [...state.enemies, ...state.pendingEnemies]
+          .fold<int>(0, (sum, e) => sum + e.stats.currentPv);
+
+      winAndLeave();
+
+      expect(ofType('combat_end').single['enemyHpStart'], expected);
+    });
+
+    test('une victoire avant toute action ennemie ecrit combat_end a la fin '
+        'du noeud', () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+
+      winAndLeave();
+
+      final end = ofType('combat_end').single;
+      expect(end['outcome'], 'victory');
+      expect(end['enemyActed'], false);
+      expect(end['turns'], 1);
+      expect(end['heroTurns'], 1);
+      expect(end['enemyTurns'], 0);
+      final rewards = end['rewards'] as Map;
+      expect(rewards['gold'], container.read(rewardProvider).goldGained);
+      expect(rewards['relic'], isNull);
+      expect(rewards['bossCards'], isNull);
+      expect(journal.actCombats, hasLength(1));
+      expect(journal.actCombats.single.victory, isTrue);
+      expect(container.read(runJournalProvider).combat, isNull);
+    });
+
+    test('la vue du combat en cours suit les acteurs et garde cinq lignes', () {
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+
+      for (var i = 1; i <= 7; i++) {
+        journal.cardPlayed('carte_$i', signature: false);
+      }
+
+      final view = container.read(runJournalProvider).combat!;
+      expect(view.recent, hasLength(5));
+      expect(view.recent.last, 'Carte carte_7');
+      expect(view.actors.first.label, 'Héros');
+      expect(view.actors[1].label, 'Gobelin');
+      expect(view.nodeType, 'combat');
+      expect(view.turn, 1);
+    });
+
+    test('sans run ouverte, un combat n ecrit rien', () {
+      journal.closeRun(RunEndCause.abandoned);
+
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      combat.startEnemyTurn();
+
+      expect(sink.events.last['type'], 'run_end');
+      expect(sink.events, hasLength(2));
+      expect(container.read(runJournalProvider).combat, isNull);
+    });
+  });
+}
