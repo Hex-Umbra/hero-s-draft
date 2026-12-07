@@ -21,9 +21,10 @@ const SLIME_CENTER = [FEET[0], FEET[1] - 53];
    puis la goutte. La pose de repos (f0) est l'image d'attente, avant et apres. */
 const SHEET = [["f1_tasse", 0.24], ["f2_bosse", 0.09], ["f3_etire", 0.11], ["f4_lache", 0.09], ["f5_rebond", 0.13]];
 /* La goutte part pendant la fin de l'image de la boule, pas apres : elle la chevauche OVERLAP s, puis la planche passe a
-   l'image lachee. Le lacher se lit ainsi d'un seul geste, la boule devenant la goutte. */
-const OVERLAP = 0.05;
-const RELEASE = SHEET.slice(0, 3).reduce((s, f) => s + f[1], 0) - OVERLAP;  // 0,39 s, dans f3_etire (0,33 -> 0,44)
+   l'image lachee, ou la boule du sprite disparait. Le depart vise cette image, pour que la boule devienne la goutte
+   d'un seul geste (0,41 s, retenu par le proprietaire le 07/12). */
+const OVERLAP = 0.03;
+const RELEASE = SHEET.slice(0, 3).reduce((s, f) => s + f[1], 0) - OVERLAP;  // 0,41 s, dans f3_etire (0,33 -> 0,44)
 const SHEET_END = SHEET.reduce((s, f) => s + f[1], 0);             // 0,66 s
 const IMPACT = 0.90;                                                // la goutte touche le heros
 /* La goutte part du centre de la boule de f3_etire (x 74,5, y 13,5 dans l'image) et vise la poitrine du heros, sur

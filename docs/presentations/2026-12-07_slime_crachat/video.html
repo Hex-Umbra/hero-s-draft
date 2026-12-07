@@ -135,7 +135,7 @@ function sheetBoard(s) {
   ctx.beginPath(); ctx.arc(bx, by, 30, 0, 2 * Math.PI); ctx.stroke();
   ctx.globalAlpha = 1;
   text("le point de départ de la goutte : x 74,5, y 13,5 de l'image", bx + 40, by - 20, 22, CYAN, "600");
-  text("Le moteur lance la goutte du centre de la boule 0,05 s avant la fin de l'image « La boule » : elles se chevauchent.", 45, 860, 30, INK, "600");
+  text("Le moteur lance la goutte du centre de la boule 0,03 s avant la fin de l'image « La boule » : elles se chevauchent.", 45, 860, 30, INK, "600");
   text("La goutte est dessinée par le jeu, pixel par pixel, aux couleurs de la boule, étirée selon sa vitesse.", 45, 910, 30, INK);
   text("Le sol de chaque image est à 12 px du bas : les pieds restent posés, l'image grandit vers le haut.", 45, 960, 26, MUTED);
 }
@@ -197,8 +197,8 @@ const SEGMENTS = [
     ["enemies/slime/enemy.json  \"vfx\": \"slime_spit\"", 180, 400, 28, CYAN], ["les frappes du Slime la jouent", 860, 400, 28, CYAN],
     ["La séquence suit le document des effets pilotés par les données (04/12, §4) :", 140, 490, 30, INK],
     ["{ \"at\": 0.00, \"do\": \"actor_sheet\", \"sheet\": \"attack\", \"durations\": [0.24, 0.09, 0.11, 0.09, 0.13] }", 180, 550, 26, CYAN],
-    ["{ \"at\": 0.39, \"do\": \"projectile\", \"from\": { \"sheet_point\": [74.5, 13.5] }, \"to\": \"target\",", 180, 595, 26, CYAN],
-    ["   \"path\": \"arc\", \"shape\": \"blob\", \"colors\": \"sprite\", \"trail\": \"drops\", \"duration\": 0.51 }", 180, 635, 26, CYAN],
+    ["{ \"at\": 0.41, \"do\": \"projectile\", \"from\": { \"sheet_point\": [74.5, 13.5] }, \"to\": \"target\",", 180, 595, 26, CYAN],
+    ["   \"path\": \"arc\", \"shape\": \"blob\", \"colors\": \"sprite\", \"trail\": \"drops\", \"duration\": 0.49 }", 180, 635, 26, CYAN],
     ["{ \"at\": 0.90, \"do\": \"impact\" }", 180, 680, 26, CYAN],
     ["{ \"at\": 0.90, \"do\": \"particles\", \"on\": \"target\", \"count\": 18, \"gravity\": 900, \"shape\": \"pixel\" }", 180, 725, 26, CYAN],
     ["Deux ajouts au document : actor_sheet, qui joue la planche de l'acteur à la place de son sprite,", 140, 820, 30, INK],
