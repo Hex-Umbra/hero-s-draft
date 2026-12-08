@@ -11,7 +11,7 @@
           "Chaque combat d'élite a désormais un champion : à l'ouverture du combat, une couronne dorée et une aura sautent d'ennemi en ennemi, ralentissent, puis s'arrêtent sur l'un d'eux, tiré complètement au hasard. C'est un pari pour vous.",
           "Le champion marche jusqu'au centre de l'arène et grandit un peu ; sa marque est une barre de vie cerclée d'or, une couronne 👑 à sa gauche et une aura dorée au sol.",
           "Le champion est bien plus fort que son escorte : pendant le tirage, il affiche les valeurs de son escorte, et sa vraie force se révèle à mesure qu'il grandit.",
-          "Un élite seul reçoit directement la couronne.",
+          "Un ennemi d'élite seul reçoit directement la couronne.",
           "Le nombre d'ennemis varie désormais d'un combat à l'autre."
         ]
       },
@@ -32,7 +32,7 @@
           "La difficulté est entièrement retravaillée : les ennemis n'ont plus de niveau propre, leur force vient de l'acte et du type de combat (combat, élite, boss).",
           "Le bestiaire se renouvelle au fil des actes : les anciens ennemis se font plus rares et les plus récents prennent leur place.",
           "Les combats normaux restent raisonnables en fin de partie, et les cinq premiers actes gardent à peu près la menace d'aujourd'hui.",
-          "Les effets des ennemis grandissent avec eux : dégâts, Armure, vol de vie, Poison et Brûlure par tour suivent leur force, tandis que les charges de Gel et de Foudre, la durée de Faiblesse et de Vulnérabilité et la Force augmentent plus doucement.",
+          "Les effets des ennemis grandissent avec eux : dégâts, Armure, vol de vie, Poison et Brûlure par tour suivent leur force, tandis que les charges de Gel et de Foudre, la durée de Faiblesse et de Vulnérabilité et la Puissance augmentent plus doucement.",
           "L'expérience et l'or suivent la difficulté du combat : chaque ennemi porte sa part, et la courbe de niveaux vise environ deux niveaux par acte, au-delà même de l'acte 15."
         ]
       }
