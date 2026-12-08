@@ -2,7 +2,7 @@
 
 **Branche** : `feat/v0.6.7-difficulte` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B199 à B224, §1.21 et §1.22) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md) · **Fiche** : [vague 7](../../chantier_bestiaire/vague_7_difficulte.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantier_bestiaire/README.md), §6)
 
-*Ouvert le 08/12 à la fin de la partie 1 (le moteur, le revenu et le journal). La partie 2 (le champion à l'écran) et la clôture le complètent.*
+*Ouvert le 08/12 à la fin de la partie 1 (le moteur, le revenu et le journal), complété le même jour à la fin de la partie 2 (le champion à l'écran). La clôture le finit.*
 
 ## 0. Pour le propriétaire
 
@@ -13,10 +13,11 @@
 | Partie | Commits de code | Tests | `dart analyze` |
 |:---|:---|:---|:---|
 | Partie 1 — les règles des rencontres en donnée, le moteur qui partage le budget, les familles d'effets, le revenu sur le budget, le journal (pic, usure brute, PV payés, alerte, `classes`) | 11 commits (`9829aa46..88b2acfd`), après la relecture `8f4ee382` ; revue par tâche pour les tâches 2 (le moteur, à risque) et 3 (les familles) ; revue d'ensemble « prête avec corrections », sans critique ni important, et sa vague de correction (`f5ea34a2..88b2acfd`) | 2568 → **2615** | propre |
+| Partie 2 — le champion au milieu dans l'état, le déroulé en calculs, la garde et le point unique « le joueur peut agir », la sélection à l'écran (la roulette, l'échange, la croissance, la marque dorée, les valeurs d'escorte) | 6 commits (`48fa5688..335f1b80`), après les tâches écrites au fichier `102d71c1` ; revue par tâche pour les tâches 7 (la garde, à risque) et 8 (l'écran), approuvées sans important ; la tâche 6 renvoyée une fois par l'orchestrateur (le test d'uniformité de B217) ; revue d'ensemble « prête avec corrections », un important — la sortie unique de la séquence sans test —, et sa vague de correction (`7ee4db01..dac83c0d`) | 2615 → **2661** | propre |
 
 ## 2. Les arbitrages
 
-Une ligne par arbitrage. Les décisions A1 à A37 et B1 à B10 sont au fichier de lot, §2, avec leur raison ; leurs options écartées, à son §6.
+Une ligne par arbitrage. Les décisions A1 à A38 et B1 à B19 sont au fichier de lot, §2, avec leur raison ; leurs options écartées, à son §6.
 
 ### 2.1. Le fichier de lot et sa relecture
 
@@ -53,5 +54,23 @@ Une ligne par arbitrage. Les décisions A1 à A37 et B1 à B10 sont au fichier d
 | S16 | Gardés tels quels : le chargement de `xp_curve.json` prend un budget plat si `encounters.json` est illisible — inatteignable, le démarrage échoue avant ; le paragraphe-lien du catalogue au lieu d'une colonne « Famille » | — |
 
 **Décisions absentes** rendues par l'implémentation, partie 1 : une (S5). **Filet** (§6.6) : non déclenché.
+
+### 2.3. Les décisions de SDD, partie 2
+
+| # | Décision | Coût si faux |
+|:---|:---|:---|
+| S17 | B11 à B19 confirmés T avant la partie 2. B18 reprend la maquette acceptée (`maquettes_champion.py:56`, `images_selection.py:115`). B19 lit dans le « il y est toujours » de B207 « au milieu à l'ouverture de chaque élite » ; **au cahier des tests manuels** | replacer le champion au milieu après chaque mort : une règle de moteur en plus |
+| S18 | Une revue par tâche pour les tâches 7 (à risque) et 8 (proposée par le rédacteur) ; la tâche 6 est revérifiée par l'orchestrateur | — |
+| S19 | Le filet « sans diff » s'entend hors de l'ordre des ennemis d'élite que B11 change. Le réenregistrement prévu pour ce cas n'a pas servi : le filet est resté sans diff | un réenregistrement limité à l'ordre |
+| S20 | La vue d'escorte d'un `boss_` champion n'est pas traitée : aucun `boss_` n'est dans les données, et le boss n'a pas de champion (B9). **Décision absente n° 2** | une vue d'escorte fausse sur un cas futur |
+| S21 | B217 est gardé par un test : « chacun peut l'être », qui échoue si le tirage est constant. Rétabli par l'orchestrateur après la tâche 6 (`f7630881`) | — |
+| S22 | **La garde se lève dans `initializeCombat`**, au moment où l'état s'écrit, quand `ChampionReveal.applies` le dit ; la séquence Flame ne fait que la baisser, à chaque sortie. Cela ferme la fenêtre entre l'ouverture et le premier geste de la séquence. La forme de B2 est amendée (« la séquence l'écrit ») | une garde levée sans séquence bloquerait le combat : d'où la sortie unique, testée sur un jeu monté |
+| S23 | Le glisser d'une carte et le focus au toucher lisent `playerCanAct`. **Visible** : le glisser est aussi refusé au tour ennemi | un geste refusé que le joueur remarque ; au cahier et à la note de version |
+| S24 | La main se range au passage à `isCombatEnded` ; après une victoire, le sceau de fin de tour n'est plus touchable (il relançait la victoire) | — |
+| S25 | Au démontage de l'écran, la garde peut rester levée jusqu'à l'ouverture suivante, qui la baisse ; c'est sans effet, puisque seul `game_screen` la lit. Le code le dit en commentaire | — |
+| S26 | De la revue d'ensemble : un test de logique monte un `HerosDraftGame` sans rendu, comme `heros_draft_game_targeting_test` (ce n'est pas un test d'écran au sens de D77), et compte une sortie pour chaque cas. `scaleAt` porte l'adoucissement, et l'écran l'appelle. Les lectures sans lecteur sont retirées. Le miroir Flame de la garde part de la valeur du provider. Les pinceaux de la marque sont mis en cache, et l'or est une seule constante | — |
+| S27 | Gardés tels quels : les imports croisés de `combat_controller` et du contrôleur de la garde (`ref.read` à l'appel, sans cycle de providers) ; `_ended` dans l'effet, doublé par le contrôle `identical` du jeu : le test garde les deux ensemble, non chacun seul | — |
+
+**Décisions absentes** rendues par l'implémentation, partie 2 : une (S20) ; sur la vague, deux. **Filet** (§6.6) : non déclenché.
 
 **Pour le calibrage** (B215), relevés à l'implémentation : un ennemi seul prend tout le budget — un Slime d'élite à l'acte 7 monte à 392 PV et frappe 87 ; le boss seul de l'acte 6 frappe au-dessus de 80 ; le ×3 de la récompense « XP » sur un budget ×2 ; un Feu × m qui franchit une tranche de 3.

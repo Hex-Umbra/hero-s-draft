@@ -71,7 +71,7 @@ T : tranchée par les huit filtres (orchestration §5, l. 379-402 ; « le brains
 | # | Question | Cl. | Choix — raison | Filtre / B |
 |:---:|:---|:---:|:---|:---|
 | B1 | Ce que la partie 2 lit | T | La marque et la part du champion, dans l'état depuis la partie 1 ; elle n'écrit que l'affichage (l'invariant) | 5 |
-| B2 | La garde | T | Un drapeau « sélection en cours », dans un `Notifier` à lui, hors de l'état du combat : la séquence Flame l'écrit, `isPlayerActionable` (`game_screen.dart:624`) et le glisser des cartes le lisent ; la séquence est faite d'`Effect`, jamais bloquante ; les intentions sont tirées avant, à la composition | 5, 1 (**B171**) |
+| B2 | La garde | T | Un drapeau « sélection en cours », dans un `Notifier` à lui, hors de l'état du combat : levé par `initializeCombat` à l'ouverture d'une élite à champion, baissé par la séquence Flame à chaque sortie (forme amendée à l'implémentation, compte rendu §2.3, S22), `isPlayerActionable` (`game_screen.dart:624`) et le glisser des cartes le lisent ; la séquence est faite d'`Effect`, jamais bloquante ; les intentions sont tirées avant, à la composition | 5, 1 (**B171**) |
 | B3 | Ce qui se voit pendant la sélection | P | La barre et les pastilles du champion à hauteur d'escorte, le renfort à la croissance (Q7) | **B222** |
 | B4 | La place | T | Le champion finit au milieu de l'arc : il échange sa place avec l'ennemi du milieu, dans l'ordre de l'état (B11) que l'arc suit (`layout_system.dart:51-83`) ; en nombre pair, le milieu de droite | 1 (**B207** « il y est toujours »), 8 |
 | B5 | La marque | T | Barre de PV cerclée d'or, couronne à sa gauche, aura dorée au sol | 1 (**B207**, option c) |
@@ -135,32 +135,9 @@ Ces tests gardent leur nom et leur règle. Ceux marqués † changent d'appel ou
 
 Les tâches 1 à 5 — les données des rencontres, le moteur (à risque, revue), les familles d'effets (revue), le revenu, le journal — sont faites : onze commits (`9829aa46..88b2acfd`), 2 568 → 2 615 tests, `dart analyze` propre, revue d'ensemble « prête avec corrections » et sa correction. Leurs fichiers, leurs tests et les décisions de l'implémentation (S1 à S16, dont A38) sont au [compte rendu](../../superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md), §2.2.
 
-## 5 bis. Les tâches — partie 2
+## 5 bis. Les tâches — partie 2, faites
 
-Tests écrits avant le code ; chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` vert. Aucun test d'écran (D77, ADR-113) : les tests portent sur les calculs, l'état et la garde ; le rythme de la roulette, l'échange, la croissance, les marques et la boucle jamais bloquée vont au cahier des tests manuels de la vague (`docs/superpowers/reports/<date>-bestiaire-vague-7-tests-manuels.md`), écrit à la clôture. **Revue par tâche** : la tâche 7, la garde, tâche à risque de la fiche (« ni bloquer la boucle de jeu, ni laisser le joueur agir avant que le champion soit choisi, ni décaler l'intention annoncée ») ; et **la tâche 8, que le rédacteur propose** : elle rend remplaçables les métriques d'un ennemi grandi, ne s'éprouve qu'au test du propriétaire, et un défaut y échappe à toute la suite.
-
-### Tâche 6 — La place et le déroulé, en calculs
-
-- **Fichiers** : `lib/game/systems/encounter_system.dart` (`compose`, `:241-293`) ; `assets/data/encounters.json` et `lib/models/data/encounter_rules_data.dart` (le bloc `champion`, `:137-139`, `:209`, `:238`, `:332`) ; un module pur neuf sous `lib/game/systems/` : le déroulé, l'ordre de départ, la vue d'escorte.
-- **Comportement** : B11 à B14, B16. Le bloc `reveal` se refuse, nommé, sur une clé inconnue, une durée négative, une liste de sauts vide, une taille sous 1.
-- **Tests** (`test/encounter_system_test.dart` ; `encounter_rules_data_test.dart` ; neuf `champion_reveal_test.dart`) : « le champion est assis à l'indice ⌊n/2⌋ des entrants ; le reste de l'ordre et la réserve ne bougent pas » ; « le bloc reveal livré se lit, chaque refus nommé » ; « le déroulé de la vidéo : roulette à 0,8 s, arrêt à 3,02 s, échange de 3,6 à 4,6 s, croissance de 4,6 à 5,3 s, la main à 5,8 s » ; « seul (B224), ni roulette ni échange : la main à 2,58 s ; déjà au milieu, sans échange : à 4,8 s » ; « la marque ne visite que les entrants, et son dernier saut tombe sur X » ; « l'ordre de départ ne diffère de l'état que par l'échange de X et du milieu ; X uniforme sur N tirages » ; « la vue d'escorte : PV, Puissance et pastilles à m / 2,5, ceux d'un ennemi d'escorte du même tier ; l'instance n'est pas écrite ».
-- **Vérification** : `flutter test test/encounter_system_test.dart test/unit/encounter_rules_data_test.dart test/unit/champion_reveal_test.dart`.
-
-### Tâche 7 — La garde (à risque, revue)
-
-- **Fichiers** : un `Notifier` neuf sous `lib/game/controllers/` ; `lib/ui/screens/game_screen.dart:624` (`isPlayerActionable`) ; `lib/game/heros_draft_game.dart` (la main `:179` et `:572`, la visée `:866`, la fiche `:929`, le survol `:507`).
-- **Comportement** : B2, B15. La garde se lève à l'ouverture d'une élite qui a un champion, tombe une fois à la fin du déroulé ; « le joueur peut agir » se lit en un seul point, pur — tour du joueur, combat en cours, garde baissée —, que l'écran et le jeu lisent. Aucune intention n'est tirée ni changée.
-- **Tests** (neuf `champion_reveal_guard_test.dart`) : « la garde se lève à l'élite à champion, jamais au combat normal ni au boss » ; « elle tombe une fois, à la fin du déroulé » ; « le joueur peut agir au tour du joueur, combat en cours, garde baissée, et seulement alors » ; « la sélection ne tire ni ne change aucune intention, l'annoncée reste (B171) ».
-- **Vérification** : `flutter test test/unit/champion_reveal_guard_test.dart test/unit/combat_controller_test.dart`.
-
-### Tâche 8 — La sélection à l'écran (revue)
-
-- **Fichiers** : `lib/game/components/entities/enemy_card.dart` (la marque, la vue d'escorte, la croissance par le chemin de `_wearPhaseSprite`, `:388-393`), `combat_health_bar.dart` (l'anneau d'or), `combat_entity.dart` (`wearSprite`, `:107`) ; un composant neuf sous `lib/game/components/visual_effects/` (l'aura, les sauts, l'échange, la croissance, en `Effect`) ; `lib/game/systems/arc_layout.dart` (`ArcEntity`, `:23-35`, sa taille), `layout_system.dart:51-83`, `ornament_layout.dart` (`EnemyStackLayout`, `:80`) ; `lib/game/systems/state_sync_system.dart:169` (le départ de la séquence).
-- **Comportement** : B3 à B5, B8 à B10, B12, B13, B17 à B19.
-- **Tests** (`arc_layout_test.dart`, `ornament_layout_test.dart`) : « un ennemi grandi ×1,15 : l'arc compte sa largeur grandie, ses voisins s'écartent, ses pieds restent sur l'arc » ; « la couronne se pose à gauche de la barre, sans décaler barre ni statuts » ; « la pile d'un ennemi grandi se cale sur sa couronne grandie, à la taille des autres ». Au cahier : la séquence entière dans le jeu lancé, les valeurs d'escorte puis le renfort, la fiche et l'infobulle fermées, le champion mort qui emporte sa marque.
-- **Vérification** : `flutter test test/unit/arc_layout_test.dart test/unit/ornament_layout_test.dart` ; une élite vue dans le jeu lancé.
-
-**Fin de la partie 2** : `dart analyze` sans aucun problème, `flutter test` vert, le filet sans diff, rien de modifié sous `assets/data/enemies/`.
+Les tâches 6 à 8 — la place et le déroulé en calculs, la garde (à risque, revue), la sélection à l'écran (revue) — sont faites : six commits (`48fa5688..335f1b80`) et la correction de la revue d'ensemble (`7ee4db01..dac83c0d`), 2 615 → 2 661 tests, `dart analyze` propre, le filet sans diff, rien de modifié sous `assets/data/enemies/`. Leurs fichiers, leurs tests et les décisions de l'implémentation (S17 à S27) sont au [compte rendu](../../superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md), §2.3 ; le rythme de la séquence, l'échange, la croissance et les marques, au cahier des tests manuels de la vague.
 
 ## 6. Les options écartées
 
