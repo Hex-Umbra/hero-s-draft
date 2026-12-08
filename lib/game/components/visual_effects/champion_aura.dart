@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 
+import '../../systems/ornament_layout.dart';
 import '../entities/enemy_card.dart';
 
 /// L'aura dorée du champion, au sol sous ses pieds (spec P-05 vague 7, B5,
@@ -13,9 +14,6 @@ import '../entities/enemy_card.dart';
 /// ornements.
 class ChampionAura extends Component with ParentIsA<EnemyCard> {
   ChampionAura() : super(priority: -1);
-
-  /// L'or de la maquette.
-  static const Color _gold = Color(0xFFFFC440);
 
   /// La demi-largeur de l'aura, sur celle de la créature ; sa hauteur, sur
   /// sa largeur.
@@ -33,6 +31,36 @@ class ChampionAura extends Component with ParentIsA<EnemyCard> {
   static const double _rimWidth = 3;
   static const double _blur = 2;
 
+  /// Les pinceaux, refaits au seul changement de ce qu'ils lisent : le flou
+  /// et le tracé suivent le px réf, les nappes l'impulsion.
+  final List<Paint> _fills = [for (final _ in _layers) Paint()];
+  final Paint _rim = Paint()
+    ..style = PaintingStyle.stroke
+    ..color = championGold.withAlpha(_rimAlpha);
+  double? _paintedPxRef;
+  double? _paintedPulse;
+
+  void _refreshPaints({required double pxRef, required double pulse}) {
+    if (pxRef != _paintedPxRef) {
+      _paintedPxRef = pxRef;
+      final blur = MaskFilter.blur(BlurStyle.normal, _blur * pxRef);
+      for (final fill in _fills) {
+        fill.maskFilter = blur;
+      }
+      _rim
+        ..maskFilter = blur
+        ..strokeWidth = _rimWidth * pxRef;
+    }
+    if (pulse != _paintedPulse) {
+      _paintedPulse = pulse;
+      final boost = 1 + _pulseBoost * pulse;
+      for (var i = 0; i < _layers.length; i++) {
+        _fills[i].color =
+            championGold.withAlpha(min(255, (_layers[i].$2 * boost).round()));
+      }
+    }
+  }
+
   @override
   void render(Canvas canvas) {
     final card = parent;
@@ -42,22 +70,19 @@ class ChampionAura extends Component with ParentIsA<EnemyCard> {
     final metrics = card.metrics;
     // Une unité locale vaut un pixel d'art ; un px réf en vaut l'échelle du
     // calque des ornements.
-    final pxRef = card.ornaments.scale.x;
+    _refreshPaints(pxRef: card.ornaments.scale.x, pulse: pulse);
     final center =
         Offset(metrics.feetX.toDouble(), metrics.ground.toDouble());
     final half = (metrics.left + metrics.right) / 2 * _widthShare;
-    final blur = MaskFilter.blur(BlurStyle.normal, _blur * pxRef);
-    final boost = 1 + _pulseBoost * pulse;
-    for (final (size, alpha) in _layers) {
+    for (var i = 0; i < _layers.length; i++) {
+      final size = _layers[i].$1;
       canvas.drawOval(
         Rect.fromCenter(
           center: center,
           width: 2 * half * size,
           height: 2 * half * size * _flatness,
         ),
-        Paint()
-          ..color = _gold.withAlpha(min(255, (alpha * boost).round()))
-          ..maskFilter = blur,
+        _fills[i],
       );
     }
     canvas.drawOval(
@@ -66,11 +91,7 @@ class ChampionAura extends Component with ParentIsA<EnemyCard> {
         width: 2 * half,
         height: 2 * half * _flatness,
       ),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _rimWidth * pxRef
-        ..color = _gold.withAlpha(_rimAlpha)
-        ..maskFilter = blur,
+      _rim,
     );
   }
 }

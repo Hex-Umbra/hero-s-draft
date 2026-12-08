@@ -46,15 +46,14 @@ class EnemyCrest extends PositionComponent {
   /// La couronne du champion, l'émoji des icônes de phase (B18).
   static const String championCrownEmoji = '👑';
 
-  /// L'or de l'anneau et son liseré sombre (`maquettes_champion.py:19-20`).
-  static const Color championGold = Color(0xFFFFC440);
-  static const Color championGoldDark = Color(0xFF7A4E10);
-
   /// La marque du champion (B5) : nulle, aucune ; sinon l'impulsion de
   /// l'arrêt de la roulette, de 0 à 1, qui gonfle la couronne.
   double? championPulse;
   Glyph? _crownGlyph;
   double _crownGlyphSize = 0;
+  final Paint _ring = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = championRingWidth;
 
   /// Les pastilles d'une intention, ou celle d'attente ; [hoverColor] est le
   /// liseré de l'infobulle.
@@ -120,15 +119,15 @@ class EnemyCrest extends PositionComponent {
   /// L'anneau d'or autour de la barre, dessiné sous elle, et la couronne à
   /// sa gauche (`maquettes_champion.py:50-56`).
   void _paintChampionMark(Canvas canvas, double pulse) {
-    final ring = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = championRingWidth;
-    canvas.drawRect(layout.championRingDark, ring..color = championGoldDark);
-    canvas.drawRect(layout.championRingGold, ring..color = championGold);
+    canvas.drawRect(layout.championRingDark, _ring..color = championGoldDark);
+    canvas.drawRect(layout.championRingGold, _ring..color = championGold);
     final crown = layout.championCrown(pulse: pulse);
-    if (_crownGlyph == null || _crownGlyphSize != crown.width) {
-      _crownGlyphSize = crown.width;
-      _crownGlyph = Glyph.emoji(championCrownEmoji, crown.width);
+    // Au demi-pixel près : l'impulsion ne recompose l'émoji qu'à chaque
+    // demi-pixel gagné ou perdu.
+    final size = (crown.width * 2).round() / 2;
+    if (_crownGlyph == null || _crownGlyphSize != size) {
+      _crownGlyphSize = size;
+      _crownGlyph = Glyph.emoji(championCrownEmoji, size);
     }
     _crownGlyph!.paintCentered(canvas, crown.center);
   }

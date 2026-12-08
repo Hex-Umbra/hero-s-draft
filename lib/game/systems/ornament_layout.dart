@@ -84,6 +84,11 @@ const double championCrownGap = 22;
 const double championCrownPulse = 0.4;
 const double championRingWidth = 2;
 
+/// L'or de la marque — anneau et aura — et le liseré sombre de l'anneau
+/// (`maquettes_champion.py:19-20`).
+const Color championGold = Color(0xFFFFC440);
+const Color championGoldDark = Color(0xFF7A4E10);
+
 /// La pile au-dessus d'un ennemi, de bas en haut : la ligne des statuts, la
 /// barre, la marque du tier, les pastilles (§5.6).
 class EnemyStackLayout {
