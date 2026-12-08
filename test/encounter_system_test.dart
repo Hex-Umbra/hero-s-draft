@@ -612,6 +612,52 @@ void main() {
       }
     });
 
+    test('le champion est un entrant, et chacun peut l etre (B217)', () {
+      // L'indice tire avant l'echange : l'autre place de l'echange, ou le
+      // milieu quand rien n'a bouge (ambigu si un autre entrant porte le meme
+      // ennemi que le milieu : alors on ne compte pas).
+      final drawn = <int, Map<int, int>>{};
+      final pool = [ratData, slimeData, goblinData];
+      for (var seed = 0; seed < 1500; seed++) {
+        final plain = compose(pool, act: 30, random: Random(seed));
+        final elite = compose(
+          pool,
+          act: 30,
+          type: MapNodeType.elite,
+          random: Random(seed),
+        );
+        final ids = [for (final e in plain.enemies) e.data.id];
+        final eliteIds = [for (final e in elite.enemies) e.data.id];
+        final entrants = EncounterSystem.boardEntrants(const [], [
+          for (final e in elite.enemies)
+            CombatController.scaledShare(e, families: rules.families),
+        ]);
+        final middle = entrants ~/ 2;
+        final moved = [
+          for (var i = 0; i < entrants; i++)
+            if (eliteIds[i] != ids[i]) i,
+        ];
+        int? before;
+        if (moved.isNotEmpty) {
+          before = moved.firstWhere((i) => i != middle);
+        } else if (!{
+          for (var i = 0; i < entrants; i++)
+            if (i != middle) ids[i],
+        }.contains(ids[middle])) {
+          before = middle;
+        }
+        if (before == null) continue;
+        final counts = drawn.putIfAbsent(entrants, () => {});
+        counts[before] = (counts[before] ?? 0) + 1;
+      }
+      expect(drawn.keys.any((n) => n >= 3), isTrue);
+      for (final MapEntry(key: entrants, value: counts) in drawn.entries) {
+        if (entrants < 2) continue;
+        expect(counts.keys.toSet(), {for (var i = 0; i < entrants; i++) i},
+            reason: '$entrants entrants : $counts');
+      }
+    });
+
     test('pas de champion hors de l elite', () {
       final random = Random(17);
       for (final type in [MapNodeType.combat, MapNodeType.boss]) {
