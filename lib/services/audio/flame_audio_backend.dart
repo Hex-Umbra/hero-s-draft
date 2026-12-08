@@ -1,5 +1,6 @@
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import 'audio_backend.dart';
 
@@ -15,6 +16,9 @@ abstract class SfxPool {
 /// Cree le reservoir de [file], ou `null` si le fichier est introuvable.
 typedef SfxPoolFactory = Future<SfxPool?> Function(String file);
 
+/// Charge les octets de la piste [file] en cache ; leve si elle est illisible.
+typedef MusicFetcher = Future<void> Function(String file);
+
 /// La SEULE classe du projet qui importe `flame_audio`.
 ///
 /// Toutes les methodes avalent leurs erreurs : l'audio n'a pas le droit de
@@ -29,8 +33,13 @@ typedef SfxPoolFactory = Future<SfxPool?> Function(String file);
 /// geste termine. `AudioPool` paie ce cout une fois, au prechargement :
 /// [playOnce] ne fait plus que reserver un lecteur pret et le relancer.
 class FlameAudioBackend implements AudioBackend {
-  FlameAudioBackend({SfxPoolFactory? poolFactory})
-      : _createPool = poolFactory ?? _createFlamePool;
+  FlameAudioBackend({
+    SfxPoolFactory? poolFactory,
+    AssetBundle? bundle,
+    MusicFetcher? fetchMusic,
+  })  : _createPool = poolFactory ?? _createFlamePool,
+        _bundle = bundle ?? rootBundle,
+        _fetchMusic = fetchMusic ?? _fetchFlameMusic;
 
   /// Lecteurs armes d'entree de jeu, par fichier. Un par bruitage : le
   /// reservoir en cree d'autres a la demande si un son se superpose a
@@ -44,6 +53,11 @@ class FlameAudioBackend implements AudioBackend {
 
   final SfxPoolFactory _createPool;
   final Map<String, SfxPool> _pools = {};
+  final AssetBundle _bundle;
+  final MusicFetcher _fetchMusic;
+
+  /// Le manifeste des assets, lu une fois : il dit quelles pistes existent.
+  Future<AssetManifest>? _manifest;
 
   @override
   Future<bool> preload(String file) async {
@@ -57,15 +71,26 @@ class FlameAudioBackend implements AudioBackend {
   @override
   Future<bool> preloadMusic(String file) async {
     try {
+      // L'existence se lit dans le manifeste, sur toute plateforme : sur le
+      // web, `AudioCache.load` ne fait qu'un `http.get` qui ne leve pas sur
+      // un 404, et une piste absente passait pour presente — `MusicConductor`
+      // tentait alors de la jouer a chaque entree de scene, une erreur a
+      // chaque fois dans la console.
+      final manifest =
+          await (_manifest ??= AssetManifest.loadFromAssetBundle(_bundle));
+      final path = '${FlameAudio.audioCache.prefix}$file';
+      if (!manifest.listAssets().contains(path)) return false;
       // Pas de reservoir ici : `playLoop` passe par `FlameAudio.bgm`, qui a
-      // son propre lecteur unique. On ne fait que remplir le cache d'octets
-      // — et constater au passage si la piste existe.
-      await FlameAudio.audioCache.load(file);
+      // son propre lecteur unique. On ne fait que remplir le cache d'octets.
+      await _fetchMusic(file);
       return true;
     } catch (_) {
       return false;
     }
   }
+
+  static Future<void> _fetchFlameMusic(String file) =>
+      FlameAudio.audioCache.load(file);
 
   @override
   void playOnce(String file, {double volume = 1.0}) {
