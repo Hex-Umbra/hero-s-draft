@@ -332,27 +332,22 @@ void main() {
     );
   });
 
-  test('une phase paie le prix d un effet, une fois : un Ogre de test a 89',
-      () {
-    double price(EnemyData data) => EncounterSystem.calculateCombatRating(
-          data: data,
-          enemyLevel: 1,
-          act: 1,
-          isBoss: false,
-          isElite: false,
-        );
+  test('une phase paie le prix d un effet, une fois, et son plus gros coup : '
+      'un Ogre de test a 136', () {
+    double price(EnemyData data) => EncounterSystem.basePrice(data);
     final plain = EnemyData.fromJson(ogre());
     final enraged = EnemyData.fromJson(ogre(phases: [rage()]));
     final twice = EnemyData.fromJson(
         ogre(phases: [rage(), rage(below: 25)]));
     expect(plain.carriesEffect, isFalse);
     expect(enraged.carriesEffect, isTrue);
-    expect(price(plain), closeTo(83.0, 0.01));
-    expect(price(enraged), closeTo(89.0, 0.01));
-    expect(price(twice), closeTo(89.0, 0.01));
+    // 60/4 + 5 x 16 x 1,15 ; la rage paie 6 et porte le coup de 20.
+    expect(price(plain), closeTo(107.0, 0.01));
+    expect(price(enraged), closeTo(136.0, 0.01));
+    expect(price(twice), closeTo(136.0, 0.01));
     expect(
       price(enraged.withTraits(const [DodgeTrait(20)])),
-      closeTo(89.0, 0.01),
+      closeTo(136.0, 0.01),
     );
   });
 

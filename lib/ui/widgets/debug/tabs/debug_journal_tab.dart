@@ -111,8 +111,6 @@ class _ActReportBlock extends StatelessWidget {
     final economy = last.criteria
         .where((c) => c.criterion == Criterion.economy)
         .firstOrNull;
-    final priceToBudget =
-        _cellOf(last, Criterion.powerRatio, 'priceToBudget')?.value;
 
     String eco(String key) =>
         economy?.cells[key]?.value?.round().toString() ?? '—';
@@ -125,10 +123,6 @@ class _ActReportBlock extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         for (final row in _rows) _line(row, last),
-        Text(
-          'Prix / budget  ${priceToBudget == null ? '—' : _ratio(priceToBudget)}',
-          style: const TextStyle(fontSize: 11),
-        ),
         Text(
           'Économie  or +${eco('goldGained')} / −${eco('goldSpent')}'
           ' · cartes +${eco('cardsAdded')} / −${eco('cardsRemoved')}'
@@ -212,8 +206,7 @@ class _CombatBlock extends StatelessWidget {
           style: const TextStyle(fontSize: 11),
         ),
         Text(
-          'budget ${combat.finalBudget.toStringAsFixed(1)}'
-          ' · prix ${combat.price.toStringAsFixed(1)}',
+          'budget ${combat.budget.toStringAsFixed(1)}',
           style: const TextStyle(fontSize: 11),
         ),
         for (final actor in combat.actors)

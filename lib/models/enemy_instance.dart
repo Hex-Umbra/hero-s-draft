@@ -41,6 +41,27 @@ class EnemyInstance {
   /// rôle par défaut.
   final PackRole? packRole;
 
+  /// m : sa part du budget sur son prix de base (spec P-05 vague 7, A11) ;
+  /// ses PV et sa Puissance de frappe sont ceux du fichier fois m. Un invoqué
+  /// prend celui de son invocateur (A16) ; 1 hors d'une rencontre composée.
+  final double coefficient;
+
+  /// k : les crans de tier ouvert au-dessus du sien, au budget de son nœud
+  /// (A19) ; ce qu'ajoute une valeur douce.
+  final int openTierSteps;
+
+  /// Sa part du budget du nœud (A11) ; 0 pour un invoqué, payé dans celle de
+  /// son invocateur.
+  final double share;
+
+  /// Le champion d'une élite (A12) : la marque que la partie 2 affiche.
+  final bool isChampion;
+
+  /// L'XP et l'or qu'il rapporte à sa mort, sa part fois le taux (A23) ; 0
+  /// pour un invoqué.
+  final int xpReward;
+  final int goldReward;
+
   /// Sa Puissance effective, meute comprise : ce que la fiche écrit.
   int get effectiveMight => stats.effectiveMight + auraMight;
 
@@ -110,6 +131,12 @@ class EnemyInstance {
     this.livingSummons = 0,
     this.auraMight = 0,
     this.packRole,
+    this.coefficient = 1,
+    this.openTierSteps = 0,
+    this.share = 0,
+    this.isChampion = false,
+    this.xpReward = 0,
+    this.goldReward = 0,
   }) : id = id ?? const Uuid().v4();
 
   EnemyInstance copyWith({
@@ -125,6 +152,12 @@ class EnemyInstance {
     int? livingSummons,
     int? auraMight,
     PackRole? packRole,
+    double? coefficient,
+    int? openTierSteps,
+    double? share,
+    bool? isChampion,
+    int? xpReward,
+    int? goldReward,
     bool clearIntent = false,
     bool clearPackRole = false,
   }) {
@@ -141,6 +174,12 @@ class EnemyInstance {
       livingSummons: livingSummons ?? this.livingSummons,
       auraMight: auraMight ?? this.auraMight,
       packRole: clearPackRole ? null : (packRole ?? this.packRole),
+      coefficient: coefficient ?? this.coefficient,
+      openTierSteps: openTierSteps ?? this.openTierSteps,
+      share: share ?? this.share,
+      isChampion: isChampion ?? this.isChampion,
+      xpReward: xpReward ?? this.xpReward,
+      goldReward: goldReward ?? this.goldReward,
     );
   }
 
@@ -171,6 +210,12 @@ class EnemyInstance {
       packRole: PackRole.values
           .where((role) => role.name == json['packRole'])
           .firstOrNull,
+      coefficient: (json['coefficient'] as num?)?.toDouble() ?? 1,
+      openTierSteps: json['openTierSteps'] as int? ?? 0,
+      share: (json['share'] as num?)?.toDouble() ?? 0,
+      isChampion: json['isChampion'] as bool? ?? false,
+      xpReward: json['xpReward'] as int? ?? 0,
+      goldReward: json['goldReward'] as int? ?? 0,
     );
   }
 
@@ -213,6 +258,12 @@ class EnemyInstance {
       'livingSummons': livingSummons,
       'auraMight': auraMight,
       'packRole': packRole?.name,
+      'coefficient': coefficient,
+      'openTierSteps': openTierSteps,
+      'share': share,
+      'isChampion': isChampion,
+      'xpReward': xpReward,
+      'goldReward': goldReward,
     };
   }
 }

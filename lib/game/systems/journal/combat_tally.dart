@@ -20,12 +20,21 @@ class _Hits {
 /// chaque `turn_end` clôt. Une classe sans Riverpod : le contrôleur du journal
 /// lui passe ce qu'il observe.
 class CombatTally {
-  CombatTally(this.record);
+  CombatTally(
+    this.record, {
+    required this.playerPower,
+    required this.expectedPower,
+  });
 
   /// Les lignes récentes que garde la vue du combat en cours.
   static const recentLength = 5;
 
   final EncounterRecord record;
+
+  /// La puissance du héros à l'ouverture, et celle qu'on attend à son niveau
+  /// et à l'acte (`ActReportRules`, A33).
+  final double playerPower;
+  final double expectedPower;
 
   /// Vrai dès que la première écriture du combat a fixé les références.
   bool get started => _started;
@@ -263,10 +272,8 @@ class CombatTally {
     healed: _healed,
     enemyActed: _enemyActed,
     victory: victory,
-    playerPower: record.budget.playerPower,
-    expectedPower: record.budget.expectedPower,
-    finalBudget: record.budget.finalBudget,
-    price: record.price,
+    playerPower: playerPower,
+    expectedPower: expectedPower,
   );
 
   _Hits _hitsOf(String enemyId) => _enemyHits.putIfAbsent(enemyId, _Hits.new);

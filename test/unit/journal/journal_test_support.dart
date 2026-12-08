@@ -6,6 +6,8 @@ import 'package:roguelike_card_game/game/services/journal/journal_providers.dart
 import 'package:roguelike_card_game/game/services/journal/journal_sinks.dart';
 import 'package:roguelike_card_game/models/journal/difficulty_targets.dart';
 
+import '../shipped_data.dart';
+
 /// Une sortie en memoire : chaque ligne recue est decodee.
 class MemoryJournalSink implements JournalSink {
   final List<Map<String, Object?>> events = [];
@@ -33,6 +35,7 @@ ProviderContainer journalContainer({
       journalClockProvider.overrideWithValue(
         clock ?? () => DateTime(2026, 12, 5, 14, 0, 0),
       ),
+      shippedEncounterRulesOverride(),
       ...overrides,
     ],
   );

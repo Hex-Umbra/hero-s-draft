@@ -23,8 +23,6 @@ class CombatRecord {
     required this.victory,
     required this.playerPower,
     required this.expectedPower,
-    required this.finalBudget,
-    required this.price,
   });
 
   final MapNodeType nodeType;
@@ -49,8 +47,6 @@ class CombatRecord {
   final bool victory;
   final double playerPower;
   final double expectedPower;
-  final double finalBudget;
-  final double price;
 }
 
 /// Le cumul de l'économie d'un acte : or, deck et récompenses de niveau

@@ -9,7 +9,6 @@ import '../../game/controllers/debug_run_controller.dart';
 import '../../game/controllers/run_controller.dart';
 import '../../game/controllers/deck_controller.dart';
 import '../../game/controllers/combat_controller.dart';
-import '../../game/controllers/inventory_controller.dart';
 import '../../game/controllers/reward_controller.dart';
 import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
@@ -294,11 +293,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       ref.read(combatProvider.notifier).startPlayerCombat();
 
       final runState = ref.read(runProvider);
-      final currentNode = runState.mapNodes.firstWhere(
-        (n) => n.id == runState.currentNodeId,
-        orElse: () => runState.mapNodes.first,
-      );
-      final bossEnemyId = currentNode.bossEnemyId;
       final gameData = ref.read(gameDataLoaderProvider).requireValue;
       ref
           .read(combatProvider.notifier)
@@ -306,14 +300,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             runState.currentLevel,
             runState.currentNodeType,
             gameData.enemies,
-            playerLevel: runState.heroStats.level,
             act: runState.act,
-            playerMaxHp: runState.heroStats.maxPv,
-            playerMight: runState.heroStats.might,
-            playerMaxMana: runState.heroStats.maxMana,
-            playerRelicsCount: ref.read(inventoryProvider).relics.length,
-            deckFusionRanks: ref.read(deckProvider).fusionRankSum,
-            bossEnemyId: bossEnemyId,
           );
     });
 
@@ -584,8 +571,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   Widget build(BuildContext context) {
     final runState = ref.watch(runProvider);
 
-    // Meme garde que CombatController.initializeCombat et
-    // EncounterSystem.generateEnemiesForLevel (voir combat_controller.dart) :
+    // Meme garde que CombatController.initializeCombat (voir
+    // combat_controller.dart) :
     // le nœud de carte fait foi, le modulo de niveau n'est qu'un repli pour
     // les rencontres sans nœud associé.
     final nodeType = runState.currentNodeType;

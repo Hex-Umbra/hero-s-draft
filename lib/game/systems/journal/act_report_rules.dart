@@ -12,6 +12,22 @@ abstract final class ActReportRules {
     MapNodeType.boss,
   ];
 
+  /// La puissance du héros, que le critère `power_ratio` compare à
+  /// [expectedPower] (spec P-05 vague 7, A33) : le moteur des rencontres ne
+  /// la lit plus, le journal seul la mesure.
+  static double playerPower({
+    required int maxHp,
+    required int might,
+    required int maxMana,
+    required int relics,
+    required int fusionRanks,
+  }) =>
+      maxHp + might * 10.0 + maxMana * 15.0 + relics * 5.0 + fusionRanks * 2.0;
+
+  /// La puissance qu'on attend d'un héros du niveau [level] à l'acte [act].
+  static double expectedPower({required int level, required int act}) =>
+      145.0 + (level - 1) * 15.0 + (act - 1) * 20.0;
+
   /// Tours pour mourir sur tours pour tuer, ou `null` si le combat ne dit
   /// rien : aucune action ennemie, ou aucun dégât de part ou d'autre.
   static double? killDeathRatio(CombatRecord c) {
@@ -58,9 +74,6 @@ abstract final class ActReportRules {
     ];
 
     final last = combats.isEmpty ? null : combats.last;
-    final budgetRatios = [
-      for (final c in combats) c.price / c.finalBudget,
-    ];
     final rawTotal = combats.fold<int>(0, (sum, c) => sum + c.enemyRaw);
     final absorbedTotal = combats.fold<int>(0, (sum, c) => sum + c.absorbed);
 
@@ -138,12 +151,6 @@ abstract final class ActReportRules {
               'last',
               last == null ? null : last.playerPower / last.expectedPower,
               samples: last == null ? 0 : 1,
-            ),
-            'priceToBudget': cell(
-              Criterion.powerRatio,
-              'priceToBudget',
-              _mean(budgetRatios),
-              samples: budgetRatios.length,
             ),
           },
         ),

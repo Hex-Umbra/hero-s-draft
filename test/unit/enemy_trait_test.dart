@@ -187,13 +187,7 @@ void main() {
 
     test('carriesEffect : un trait suffit, et le +6 ne se compte qu une fois',
         () {
-      double price(EnemyData data) => EncounterSystem.calculateCombatRating(
-            data: data,
-            enemyLevel: 1,
-            act: 1,
-            isBoss: false,
-            isElite: false,
-          );
+      double price(EnemyData data) => EncounterSystem.basePrice(data);
 
       final plain = EnemyData.fromJson(enemy(null));
       final dodging = EnemyData.fromJson(enemy([

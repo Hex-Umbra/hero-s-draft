@@ -54,7 +54,11 @@ const _d67 = XpCurveData([
 /// Une run *debug*, seule dans laquelle `DebugActions` accepte d'agir.
 ProviderContainer _startedRun() {
   final container = ProviderContainer(
-    overrides: [xpCurveProvider.overrideWithValue(_d67), shippedChargeOverride()],
+    overrides: [
+      xpCurveProvider.overrideWithValue(_d67),
+      shippedChargeOverride(),
+      shippedEncounterRulesOverride(),
+    ],
   );
   container.read(debugRunProvider.notifier).requestDebugRun();
   container.read(runProvider.notifier).startNewRun(paladin);
@@ -340,14 +344,17 @@ void main() {
       expect(container.read(runProvider).heroStats, same(posed));
     });
 
-    test('spawnEnemy ajoute l ennemi a l echelle de l acte, intention tiree', () {
+    test('l ennemi du debug prend la part d un ennemi seul', () {
       final container = _startedRun();
       addTearDown(container.dispose);
-      DebugActions.updateRun(container.read, (s) => s.copyWith(act: 3));
       final a = freshGoblin();
-      container
-          .read(combatProvider.notifier)
-          .updateState(CombatState(enemies: [a]));
+      // L elite de l acte 4 : 176 x 1,5 = 264 de budget.
+      container.read(combatProvider.notifier).updateState(
+            CombatState(
+              enemies: [a],
+              scale: const CombatScale(act: 4, isElite: true),
+            ),
+          );
 
       DebugActions.spawnEnemy(container.read, goblinData);
 
@@ -356,10 +363,17 @@ void main() {
       expect(enemies.first.id, a.id);
       final spawned = enemies.last;
       expect(spawned.id, isNot(a.id));
-      // Acte 3, niveau 1 : PV x1,35 et Puissance x1,25 (EncounterSystem).
-      expect(spawned.stats.maxPv, 27);
-      expect(spawned.stats.currentPv, 27);
-      expect(spawned.stats.might, 6);
+      // Seul, il prend tout le budget : m = 264 / 30, son prix de base
+      // (20/4 + 5 x 5).
+      expect(spawned.share, 264);
+      expect(spawned.coefficient, closeTo(264 / 30, 1e-9));
+      expect(spawned.stats.maxPv, 176); // 20 x 8,8
+      expect(spawned.stats.currentPv, 176);
+      expect(spawned.stats.might, 44); // 5 x 8,8
+      expect(spawned.openTierSteps, 0);
+      expect(spawned.xpReward, 264);
+      expect(spawned.goldReward, 69); // 264 x 0,26
+      expect(spawned.isChampion, isFalse);
       expect(spawned.currentIntent?.lead.effect.type, 'damage');
     });
 

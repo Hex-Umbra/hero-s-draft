@@ -50,16 +50,14 @@ class LiveCombatView {
   const LiveCombatView({
     required this.nodeType,
     required this.turn,
-    required this.finalBudget,
-    required this.price,
+    required this.budget,
     required this.actors,
     required this.recent,
   });
 
   final String nodeType;
   final int turn;
-  final double finalBudget;
-  final double price;
+  final double budget;
   final List<ActorLine> actors;
   final List<String> recent;
 }
@@ -217,7 +215,22 @@ class RunJournalController extends Notifier<RunJournalState> {
   /// du combat qui suit en fixe les références.
   void encounter(EncounterRecord record) {
     if (!state.active) return;
-    _combat = CombatTally(record);
+    final run = ref.read(runProvider);
+    final hero = run.heroStats;
+    _combat = CombatTally(
+      record,
+      playerPower: ActReportRules.playerPower(
+        maxHp: hero.maxPv,
+        might: hero.might,
+        maxMana: hero.maxMana,
+        relics: ref.read(inventoryProvider).relics.length,
+        fusionRanks: ref.read(deckProvider).fusionRankSum,
+      ),
+      expectedPower: ActReportRules.expectedPower(
+        level: hero.level,
+        act: run.act,
+      ),
+    );
     _emit('encounter', record.toJson());
   }
 
@@ -594,8 +607,7 @@ class RunJournalController extends Notifier<RunJournalState> {
       combat: LiveCombatView(
         nodeType: tally.record.nodeType.name,
         turn: combat.turnCount,
-        finalBudget: tally.record.budget.finalBudget,
-        price: tally.record.price,
+        budget: tally.record.budget,
         actors: [
           ActorLine(
             label: 'Héros',

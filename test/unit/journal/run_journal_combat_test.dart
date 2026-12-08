@@ -125,47 +125,31 @@ void main() {
       run.completeCurrentNode();
     }
 
-    test('la rencontre porte le budget et le prix de chaque ennemi', () {
+    test('la rencontre porte le budget, les places, le tier et m de chaque '
+        'ennemi', () {
       combat.initializeCombat(1, MapNodeType.combat, [goblin]);
 
       final e = ofType('encounter').single;
       expect(e['nodeType'], 'combat');
-      final budget = e['budget'] as Map;
-      expect(
-        budget['finalBudget'],
-        EncounterSystem.calculateBudget(
-          playerLevel: 1,
-          act: 1,
-          playerMaxHp: 100,
-          playerMight: 0,
-          playerMaxMana: 3,
-          playerRelicsCount: 0,
-          deckFusionRanks: 0,
-          isBoss: false,
-          isElite: false,
-        ).finalBudget,
-      );
-      expect(budget, hasLength(7));
+      // Le budget ne lit que l acte et le noeud : 28 a l acte 1 (A2).
+      expect(e['budget'], 28);
+      expect(e['places'], 1);
+      expect(e.containsKey('enemyLevel'), isFalse);
+      expect(e.containsKey('price'), isFalse);
       final enemies = (e['enemies'] as List).cast<Map<String, Object?>>();
-      final rating = EncounterSystem.calculateCombatRating(
-        data: goblin,
-        enemyLevel: 1,
-        act: 1,
-        isBoss: false,
-        isElite: false,
-      );
-      expect(enemies.first['id'], 'goblin');
-      expect(enemies.first['tier'], 1);
-      expect(enemies.first['hp'], 20);
-      expect(enemies.first['damage'], 5);
-      expect(enemies.first['rating'], rating);
-      expect(
-        e['price'],
-        closeTo(
-          enemies.fold<double>(0, (sum, x) => sum + (x['rating'] as num)),
-          1e-9,
-        ),
-      );
+      expect(enemies, hasLength(1));
+      // Seul, il prend tout le budget : m = 28 / 30, son prix de base.
+      expect(enemies.single, {
+        'id': 'goblin',
+        'tier': 1,
+        'hp': 19, // 20 x 0,933
+        'damage': 5, // 5 x 0,933, arrondi
+        'share': 28.0,
+        'm': closeTo(28 / 30, 1e-9),
+        'k': 0,
+        'champion': false,
+      });
+      expect(EncounterSystem.basePrice(goblin), 30);
     });
 
     test('la fin du tour du heros porte ses degats et ceux de l ennemi', () {
@@ -265,7 +249,8 @@ void main() {
 
     test('les PV de depart comptent la reserve, pas les invoques', () {
       enterCombatNode();
-      combat.initializeCombat(1, MapNodeType.combat, [pion], act: 6);
+      // A l acte 30, six places au moins : la reserve se remplit (A5).
+      combat.initializeCombat(1, MapNodeType.combat, [pion], act: 30);
       final state = combat.currentState;
       expect(state.pendingEnemies, isNotEmpty);
       final expected = [...state.enemies, ...state.pendingEnemies]

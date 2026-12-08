@@ -4,8 +4,8 @@ import '../../../models/enemy_instance.dart';
 import '../../../models/map_node.dart';
 import '../encounter_system.dart';
 
-/// Un ennemi tiré pour une rencontre, à l'échelle de son combat, et ce que le
-/// budget le paie.
+/// Un ennemi tiré pour une rencontre, à son échelle, et sa part du budget
+/// (spec P-05 vague 7, A34).
 @immutable
 class EncounterEnemy {
   const EncounterEnemy({
@@ -13,70 +13,64 @@ class EncounterEnemy {
     required this.tier,
     required this.hp,
     required this.damage,
-    required this.rating,
+    required this.share,
+    required this.coefficient,
+    required this.openTierSteps,
+    required this.isChampion,
   });
 
   final String id;
   final int tier;
   final int hp;
   final int damage;
-  final double rating;
+  final double share;
+
+  /// m (A11).
+  final double coefficient;
+
+  /// k (A19).
+  final int openTierSteps;
+  final bool isChampion;
 
   Map<String, Object?> toJson() => {
     'id': id,
     'tier': tier,
     'hp': hp,
     'damage': damage,
-    'rating': rating,
+    'share': share,
+    'm': coefficient,
+    'k': openTierSteps,
+    'champion': isChampion,
   };
 }
 
 /// La rencontre telle que `CombatController.initializeCombat` l'a composée :
-/// le budget, l'échelle des ennemis et ce que chacun coûte.
+/// le budget du nœud, les places tirées, et la part de chaque ennemi (A34).
 @immutable
 class EncounterRecord {
   const EncounterRecord({
     required this.nodeType,
     required this.budget,
-    required this.enemyLevel,
-    required this.hpMultiplier,
-    required this.damageMultiplier,
-    required this.maxEnemies,
+    required this.places,
     required this.enemies,
   });
 
   final MapNodeType nodeType;
-  final BudgetBreakdown budget;
-  final int enemyLevel;
-  final double hpMultiplier;
-  final double damageMultiplier;
-  final int maxEnemies;
+  final double budget;
+  final int places;
   final List<EncounterEnemy> enemies;
 
-  /// Le prix de la rencontre : la somme des prix de ses ennemis.
-  double get price => enemies.fold(0.0, (sum, e) => sum + e.rating);
-
-  /// Les tirés [enemies] (plateau et réserve), lus à leur échelle ; un
-  /// [nodeType] nul est un combat.
+  /// Les tirés [enemies] (plateau et réserve) de [encounter], lus à leur
+  /// échelle ; un [nodeType] nul est un combat.
   static EncounterRecord of({
     required MapNodeType? nodeType,
-    required int act,
-    required BudgetBreakdown budget,
-    required int enemyLevel,
-    required double hpMultiplier,
-    required double damageMultiplier,
-    required int maxEnemies,
+    required Encounter encounter,
     required List<EnemyInstance> enemies,
-    required bool isBoss,
-    required bool isElite,
   }) {
     return EncounterRecord(
       nodeType: nodeType ?? MapNodeType.combat,
-      budget: budget,
-      enemyLevel: enemyLevel,
-      hpMultiplier: hpMultiplier,
-      damageMultiplier: damageMultiplier,
-      maxEnemies: maxEnemies,
+      budget: encounter.budget,
+      places: encounter.places,
       enemies: [
         for (final enemy in enemies)
           EncounterEnemy(
@@ -84,13 +78,10 @@ class EncounterRecord {
             tier: enemy.data.tier,
             hp: enemy.stats.maxPv,
             damage: enemy.stats.might,
-            rating: EncounterSystem.calculateCombatRating(
-              data: enemy.data,
-              enemyLevel: enemyLevel,
-              act: act,
-              isBoss: isBoss,
-              isElite: isElite,
-            ),
+            share: enemy.share,
+            coefficient: enemy.coefficient,
+            openTierSteps: enemy.openTierSteps,
+            isChampion: enemy.isChampion,
           ),
       ],
     );
@@ -99,20 +90,8 @@ class EncounterRecord {
   /// Les champs de l'événement `encounter`.
   Map<String, Object?> toJson() => {
     'nodeType': nodeType.name,
-    'budget': {
-      'playerPower': budget.playerPower,
-      'expectedPower': budget.expectedPower,
-      'baseBudget': budget.baseBudget,
-      'powerRatio': budget.powerRatio,
-      'powerModifier': budget.powerModifier,
-      'nodeMultiplier': budget.nodeMultiplier,
-      'finalBudget': budget.finalBudget,
-    },
-    'enemyLevel': enemyLevel,
-    'hpMultiplier': hpMultiplier,
-    'damageMultiplier': damageMultiplier,
-    'maxEnemies': maxEnemies,
+    'budget': budget,
+    'places': places,
     'enemies': [for (final e in enemies) e.toJson()],
-    'price': price,
   };
 }

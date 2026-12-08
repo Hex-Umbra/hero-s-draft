@@ -33,7 +33,9 @@ void main() {
   late CombatController combat;
 
   setUp(() {
-    container = ProviderContainer(overrides: [shippedChargeOverride()]);
+    container = ProviderContainer(
+      overrides: [shippedChargeOverride(), shippedEncounterRulesOverride()],
+    );
     combat = container.read(combatProvider.notifier);
     container.read(runProvider.notifier).startNewRun(berserker);
   });
@@ -162,7 +164,8 @@ void main() {
 
   group('Chaque ecrivain relance la meute (A23)', () {
     test('refresh a l ouverture', () {
-      combat.initializeCombat(1, MapNodeType.combat, [alphaTest]);
+      // L alpha de test est du tier 2 : il se tire a partir de l acte 6 (A7).
+      combat.initializeCombat(1, MapNodeType.combat, [alphaTest], act: 6);
 
       final opened = combat.currentState.enemies.first;
       expect(opened.data.id, alphaTest.id);
@@ -246,16 +249,8 @@ void main() {
     });
   });
 
-  test('+6 une fois : l alpha au trait et a l invocation coute 78,5', () {
-    expect(
-      EncounterSystem.calculateCombatRating(
-        data: alphaTest,
-        enemyLevel: 1,
-        act: 1,
-        isBoss: false,
-        isElite: false,
-      ),
-      closeTo(78.5, 0.01),
-    );
+  test('+6 une fois : l alpha au trait et a l invocation coute 62,75', () {
+    // 24/4 + 5 x 6 x 1,1 + 6, plus deux Rats a 8,875.
+    expect(EncounterSystem.basePrice(alphaTest), closeTo(62.75, 0.01));
   });
 }

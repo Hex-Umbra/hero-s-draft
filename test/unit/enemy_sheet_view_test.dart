@@ -24,6 +24,10 @@ import 'summon_fixtures.dart';
 
 /// Ce que la fiche d'un ennemi écrit, et où son cadre se pose (spec P-05,
 /// §4.4 et §4.6).
+/// Le m des maquettes de Q2 : la Puissance de frappe d'autrefois à l'acte 11
+/// au niveau 8, 1,28 x 3,0517578125 — les nombres de leurs lignes de phase.
+const double _q2 = 3.90625;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -89,7 +93,6 @@ void main() {
     final view = sheet(enemy(intent: attackIntent(2)), fr);
 
     expect(view.title, 'GOBELIN');
-    expect(view.level, 'Niv. 1');
     expect(view.currentPv, 9);
     expect(view.maxPv, 14);
     expect(view.armor, 'Armure 4');
@@ -105,7 +108,6 @@ void main() {
     final view = sheet(enemy(intent: attackIntent(2)), en);
 
     expect(view.title, 'GOBLIN');
-    expect(view.level, 'Lvl. 1');
     expect(view.currentPv, 9);
     expect(view.maxPv, 14);
     expect(view.armor, 'Armor 4');
@@ -399,21 +401,17 @@ void main() {
   });
 
   group('la ligne de phase (B188, A19 a A21)', () {
-    /// [data] à l'acte [act] et au niveau [level], dans la phase
-    /// [phaseIndex], à [pv] PV si donné.
+    /// [data] au coefficient [coefficient], dans la phase [phaseIndex], à
+    /// [pv] PV si donné.
     EnemyInstance at(
       EnemyData data, {
-      int act = 1,
-      int level = 1,
+      double coefficient = 1,
       int phaseIndex = 0,
       int? pv,
     }) {
       final base = CombatController.scaledEnemy(
         data,
-        enemyLevel: level,
-        act: act,
-        isBoss: false,
-        isElite: false,
+        coefficient: coefficient,
       );
       return base.copyWith(
         phaseIndex: phaseIndex,
@@ -422,9 +420,8 @@ void main() {
     }
 
     test('avant le seuil : Sous 50 % de ses PV, la rage : Massue 51, puis '
-        'Frappe énorme 78, a l acte 11, FR et EN', () {
-      // L'acte 11 au niveau 8 des maquettes de Q2.
-      final ogre = at(ogreTest, act: 11, level: 8);
+        'Frappe énorme 78, au m des maquettes de Q2, FR et EN', () {
+      final ogre = at(ogreTest, coefficient: _q2);
       expect(ogre.stats.might, 39);
       expect(sheet(ogre, fr).phaseLines,
           ['Sous 50 % de ses PV, la rage : Massue 51, puis Frappe énorme 78.']);
@@ -439,7 +436,7 @@ void main() {
     });
 
     test('dans la phase : 💢 En rage : …', () {
-      final ogre = at(ogreTest, act: 11, level: 8, phaseIndex: 1, pv: 20);
+      final ogre = at(ogreTest, coefficient: _q2, phaseIndex: 1, pv: 20);
       expect(sheet(ogre, fr).phaseLines,
           ['💢 En rage : Massue 51, puis Frappe énorme 78.']);
       expect(sheet(ogre, en).phaseLines,
@@ -578,17 +575,13 @@ void main() {
     EnemyData real(String id) => registry.enemies.firstWhere((e) => e.id == id);
     EnemyInstance at(
       EnemyData data, {
-      int act = 1,
-      int level = 1,
+      double coefficient = 1,
       int phaseIndex = 0,
       int? pv,
     }) {
       final base = CombatController.scaledEnemy(
         data,
-        enemyLevel: level,
-        act: act,
-        isBoss: false,
-        isElite: false,
+        coefficient: coefficient,
       );
       return base.copyWith(
         phaseIndex: phaseIndex,
@@ -596,15 +589,15 @@ void main() {
       );
     }
 
-    // L'Ogre : l'acte 11 au niveau 8, comme les maquettes de Q2.
+    // L'Ogre au m des maquettes de Q2.
     final ogreData = real('ogre_bourrin');
-    final ogre = at(ogreData, act: 11, level: 8);
+    final ogre = at(ogreData, coefficient: _q2);
     expect(sheet(ogre, fr).phaseLines,
         ['Sous 50 % de ses PV, la rage : Massue 51, puis Frappe énorme 78.']);
     expect(sheet(ogre, en).phaseLines,
         ['Below 50% of its HP, rage: Club 51, then Mighty Blow 78.']);
     expect(sheet(ogre, fr).notches, [0.5]);
-    final enraged = at(ogreData, act: 11, level: 8, phaseIndex: 1, pv: 20);
+    final enraged = at(ogreData, coefficient: _q2, phaseIndex: 1, pv: 20);
     expect(sheet(enraged, fr).phaseLines,
         ['💢 En rage : Massue 51, puis Frappe énorme 78.']);
     expect(sheet(enraged, en).phaseLines,

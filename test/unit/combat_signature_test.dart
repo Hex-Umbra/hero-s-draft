@@ -21,6 +21,8 @@ import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/models/signature_instance.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
+import 'shipped_data.dart';
+
 /// Le jeu d'une signature (spec P-43 E4, §4.2 à §4.4) — tâche à risque.
 ///
 /// Les signatures sont les vraies, lues du bundle. Le héros est neutre — ni
@@ -39,7 +41,8 @@ void main() {
   late DeckNotifier deck;
 
   setUp(() {
-    container = ProviderContainer();
+    container =
+        ProviderContainer(overrides: [shippedEncounterRulesOverride()]);
     run = container.read(runProvider.notifier);
     combat = container.read(combatProvider.notifier);
     deck = container.read(deckProvider.notifier);

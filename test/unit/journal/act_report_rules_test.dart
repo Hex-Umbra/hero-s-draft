@@ -26,8 +26,6 @@ CombatRecord _combat({
   bool victory = true,
   double playerPower = 100,
   double expectedPower = 100,
-  double finalBudget = 40,
-  double price = 40,
 }) =>
     CombatRecord(
       nodeType: nodeType,
@@ -46,8 +44,6 @@ CombatRecord _combat({
       victory: victory,
       playerPower: playerPower,
       expectedPower: expectedPower,
-      finalBudget: finalBudget,
-      price: price,
     );
 
 DifficultyTargets _shipped() => DifficultyTargets.fromJson(
@@ -173,15 +169,12 @@ void main() {
       expect(_cell(none, Criterion.armorAbsorbed, 'all').value, isNull);
     });
 
-    test('puissance du dernier combat et prix face au budget', () {
+    test('puissance du dernier combat ; le prix face au budget sort, les '
+        'parts font le budget (A33)', () {
       final report = _compute(
         [
-          _combat(playerPower: 90, expectedPower: 100, price: 40),
-          _combat(
-              playerPower: 174,
-              expectedPower: 145,
-              price: 60,
-              finalBudget: 40),
+          _combat(playerPower: 90, expectedPower: 100),
+          _combat(playerPower: 174, expectedPower: 145),
         ],
         targets: _shipped(),
       );
@@ -190,9 +183,26 @@ void main() {
         _cell(report, Criterion.powerRatio, 'last').value,
         closeTo(1.2, 1e-9),
       );
-      final price = _cell(report, Criterion.powerRatio, 'priceToBudget');
-      expect(price.value, closeTo(1.25, 1e-9));
-      expect(price.verdict, isNull);
+      final cells = report.criteria
+          .singleWhere((c) => c.criterion == Criterion.powerRatio)
+          .cells;
+      expect(cells.keys, ['last']);
+    });
+
+    test('la formule de la puissance vit aux regles du journal (A33)', () {
+      // 100 PV, 3 de mana, 2 reliques, dix rangs de fusion : 175.
+      expect(
+        ActReportRules.playerPower(
+          maxHp: 100,
+          might: 0,
+          maxMana: 3,
+          relics: 2,
+          fusionRanks: 10,
+        ),
+        175,
+      );
+      expect(ActReportRules.expectedPower(level: 3, act: 2), 195);
+      expect(ActReportRules.expectedPower(level: 1, act: 1), 145);
     });
 
     test('l economie s affiche sans verdict', () {
