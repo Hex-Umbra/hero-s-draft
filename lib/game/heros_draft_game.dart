@@ -44,6 +44,7 @@ import 'components/entities/status_drawer.dart';
 import 'systems/board_unit.dart';
 import 'systems/hud_layout.dart';
 import 'systems/ornament_layout.dart';
+import 'systems/player_agency.dart';
 import 'systems/signature_state.dart';
 import 'systems/sprite_metrics.dart';
 
@@ -171,16 +172,46 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     if (phase == TurnPhase.player && _lastPointerPos != null) refreshHover();
   }
 
+  bool _revealGuarded = false;
+
+  /// La garde de la sélection du champion (B2), que `GameScreen` reflète à
+  /// chaque changement : la couche Flame ne lit jamais un provider. Levée ou
+  /// baissée, elle range la main, comme un changement de phase ; levée, elle
+  /// ferme la fiche et retire le survol, qui montreraient les vraies valeurs
+  /// du champion (B15) ; baissée, la souris immobile retrouve son survol.
+  bool get revealGuarded => _revealGuarded;
+  set revealGuarded(bool value) {
+    if (value == _revealGuarded) return;
+    _revealGuarded = value;
+    _handRaised = false;
+    if (value) {
+      closeInspection();
+      setHoveredCard(null);
+    }
+    layoutHand();
+    refreshMedallions();
+    refreshEntityHover();
+    if (playerCanAct && _lastPointerPos != null) refreshHover();
+  }
+
+  /// Le point unique « le joueur peut agir » (B2, B15), lu sur la phase de
+  /// Flame : tour du joueur, combat en cours, garde baissée.
+  bool get playerCanAct => canPlayerAct(
+        turnPhase: currentPhase,
+        combatEnded: currentCombatState?.isCombatEnded ?? false,
+        revealGuarded: _revealGuarded,
+      );
+
   bool _handRaised = false;
 
-  /// Vrai si la main est remontée : demandée, au tour du joueur, sans fiche
-  /// ouverte (B119).
-  bool get handRaised =>
-      _handRaised && currentPhase == TurnPhase.player && inspected == null;
+  /// Vrai si la main est remontée : demandée, quand le joueur peut agir, sans
+  /// fiche ouverte (B119, B15).
+  bool get handRaised => _handRaised && playerCanAct && inspected == null;
 
-  /// Remonte la main, au survol d'une carte au repos ou au premier toucher.
+  /// Remonte la main, au survol d'une carte au repos ou au premier toucher ;
+  /// sans effet quand le joueur ne peut pas agir (B15).
   void raiseHand() {
-    if (_handRaised) return;
+    if (_handRaised || !playerCanAct) return;
     _handRaised = true;
     layoutHand();
   }
@@ -505,7 +536,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// chaque mouvement de la souris, et quand le plateau change sous un
   /// pointeur immobile.
   void refreshEntityHover() {
-    if (inspected != null) {
+    // Sous la garde, le survol montrerait les vraies valeurs du champion
+    // (B15) : aucune entité n'est désignée.
+    if (inspected != null || _revealGuarded) {
       _setHoveredEntity(null);
       _refreshPipHover(null);
       return;
@@ -569,7 +602,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     // Le déclencheur de la main (B119) : la souris sur une carte au repos la
     // remonte ; sortie de toute zone qu'elle retient, elle la range. La main
     // se relit ensuite : remonter ou ranger la déplace.
-    if (currentPhase == TurnPhase.player && !handRaised) {
+    if (playerCanAct && !handRaised) {
       if (handFrame().raises(pointer.x, pointer.y)) raiseHand();
     } else if (handRaised && !handFrame().retains(pointer.x, pointer.y)) {
       lowerHand();
@@ -742,7 +775,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     }
   }
 
+  /// Le seul chemin d'une carte jouée, au lâcher comme au toucher : refusé
+  /// quand le joueur ne peut pas agir (B15).
   bool tryPlayCard(dynamic cardComp, EnemyCard? target) {
+    if (!playerCanAct) return false;
     if (cardComp is CardComponent && onPlayCard(cardComp.card, target)) {
       handCards.remove(cardComp);
       layoutHand();
@@ -861,9 +897,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// attente reçoit l'ennemi vivant ; sinon l'ennemi vivant ouvre sa fiche,
   /// la garde ou remplace celle d'un autre, et le pointeur est retenu.
   void _handlePlayerTargeting(EnemyCard target, int pointerId) {
-    if (currentRunState == null ||
-        currentRunState!.isDead ||
-        currentPhase != TurnPhase.player) {
+    if (currentRunState == null || currentRunState!.isDead || !playerCanAct) {
       return;
     }
     lowerHand();
@@ -926,7 +960,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     if (_awaitingEnemyTarget ||
         currentRunState == null ||
         currentRunState!.isDead ||
-        currentPhase != TurnPhase.player) {
+        !playerCanAct) {
       return;
     }
     inspect(hero);
@@ -942,7 +976,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     return true;
   }
 
-  void longPressIntentPips(EnemyCard enemy) => _showIntentTooltip(enemy);
+  /// L'appui long sur les pastilles annonce l'infobulle ; jamais sous la
+  /// garde, où elle montrerait les vraies valeurs du champion (B15).
+  void longPressIntentPips(EnemyCard enemy) {
+    if (!_revealGuarded) _showIntentTooltip(enemy);
+  }
 
   /// Le relâché des pastilles : après un appui long, l'infobulle se retire ;
   /// sinon, un toucher sur l'ennemi.
@@ -1122,8 +1160,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     final hero = currentRunState?.heroStats;
     final turnsLeft = combat.signatureTurnsLeft(signature.data.id);
     return (
+      // L'écran pose l'interactivité à sa reconstruction ; le point unique
+      // la ferme dès que la garde se lève, sans attendre (B15).
       state: signatureTileStateOf(
-        interactive: _signaturesInteractive,
+        interactive: _signaturesInteractive && playerCanAct,
         turnsLeft: turnsLeft,
         affordable:
             hero != null && EffectResolver.canAfford(signature.asCard, hero),

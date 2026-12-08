@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../models/combat_state.dart';
 import '../../models/data/encounter_rules_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
@@ -128,6 +129,14 @@ class EscortView {
 /// Le calcul de la place et du déroulé du champion d'une élite (spec P-05
 /// vague 7, B11 à B14, B16) : sans Flame ni Riverpod, lu par l'écran.
 class ChampionReveal {
+  /// Vrai si l'ouverture de [combat] appelle la sélection (B2, B9) : une
+  /// élite qui a un champion sur le plateau ; jamais un combat normal ni un
+  /// boss, qui est seul.
+  static bool applies(CombatState combat) =>
+      combat.scale.isElite &&
+      !combat.scale.isBoss &&
+      combat.enemies.any((enemy) => enemy.isChampion);
+
   /// Le déroulé pour [entrants] ennemis sur le plateau, la marque s'arrêtant
   /// sur [startIndex] dans l'ordre affiché au départ (B12, B13, B16). Seul
   /// (B7), il n'y a ni roulette ni échange ; déjà au milieu, pas d'échange.

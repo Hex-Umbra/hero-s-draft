@@ -25,6 +25,7 @@ import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
 import '../services/effects/effect_strategy.dart';
+import 'champion_reveal_guard_controller.dart';
 import 'run_controller.dart';
 import 'deck_controller.dart';
 import 'run_journal_controller.dart';
@@ -112,6 +113,10 @@ class CombatController extends Notifier<CombatState> {
     final List<EnemyInstance> pendingEnemies =
         allEnemyInstances.skip(entering).toList();
 
+    // Une garde de sélection restée levée, le joueur parti en plein déroulé,
+    // ne bloque pas ce combat (B2) : chacun s'ouvre garde baissée, et sa
+    // propre sélection la relève.
+    ref.read(championRevealGuardProvider.notifier).lower();
     state = CombatState(
       enemies: PackRules.refresh(activeEnemies),
       pendingEnemies: pendingEnemies,
