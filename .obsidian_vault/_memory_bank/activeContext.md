@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-08 | commit: 20bc446c -->
+<!-- last-sync: 2026-12-08 | commit: 497d23a5 -->
 
 # 🧠 Contexte Actuel
 
@@ -151,7 +151,10 @@ Réserves à ne pas perdre de vue :
    **Après la livraison, le playtest Paladin du 08/12** (mort à la 2ᵉ élite de l'acte 3) : la ligne d'une
    rune de statut compte la Puissance de statut (`8463d2f7`) ; **B225**, le Rat tient une place entière
    et ne vient plus en paire (`55b03eca`) — une demi-place payait moitié prix, donc deux fois la menace.
-   **2664 tests** (**vérifié le 2026-12-08**, à `20bc446c`).
+   **2664 tests** (**vérifié le 2026-12-08**, à `20bc446c`). **Le second playtest Paladin** (mort à la
+   2ᵉ élite de l'acte 4, usure d'élite ≈ 39 %) : une musique déclarée mais absente ne se joue plus sur le
+   web (`4e9b33f3`) ; **B226**, à l'élite les dégâts et la Puissance de frappe ne prennent que 0,8 de m,
+   PV et stacks inchangés (`f9696115`). **2671 tests** (**vérifié le 2026-12-08**, à `497d23a5`).
 2. **Le journal de run** (2026-12-05 → 2026-12-07, branche `feat/journal-de-run`, conception `e3d1f7cf`,
    plan `ecfc88e6`, code `2aa92848` → `ead19fa9`, rapport des trois runs `0bc58b3c` — **fusionné dans
    `main` le 2026-12-07 par la PR #76** (`932081df`), hors des vagues, sans tag ni note de version) —

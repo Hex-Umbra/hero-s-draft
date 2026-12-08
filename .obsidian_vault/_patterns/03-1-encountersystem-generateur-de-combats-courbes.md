@@ -36,7 +36,7 @@ un ennemi dont le tier n'a pas de poids (`tierWeightFaults`).
 | `tierWeight(rules, tier, budget)` | fondu × max(plancher, decay^max(0, âge − decayAfterActs)), lu à l'acte équivalent ; `null` hors d'un tier pesant |
 | `openTierSteps(rules, tier, budget)` | k : le tier 1 et les seuils atteints au budget, moins le tier de l'ennemi, au moins 0, × `openStep` |
 | `basePrice(rules, data)` | le prix de base, une fois sur le fichier : (PV / `hpDivisor` + `hitWeight` × plus gros coup × (1 + crit) + `effectPrice` · `carriesEffect`) × place + `max` × prix de l'invoqué ; `_biggestHit` lit toutes les listes (`allIntents`) |
-| `share(rules, budget, drawn, champion:)` | la liste des `EncounterShare` : poids = prix × poids du tier (× poids du champion), part = budget × poids / Σ, m = part / prix, k, XP et or = arrondi(part × taux) |
+| `share(rules, budget, drawn, champion:, attackRatio:)` | la liste des `EncounterShare` : poids = prix × poids du tier (× poids du champion), part = budget × poids / Σ, m = part / prix, coefficient d'attaque = m × `attackRatio` (celui du nœud, `attackRatio(rules, …)`, B226), k, XP et or = arrondi(part × taux) |
 | `alone(rules, data, act:, isBoss:, isElite:)` | la part d'un ennemi seul, tout le budget du nœud (le debug, le filet, le tutoriel) |
 | `isCustomBoss(data)` | un `boss_` : m = 1, k = 0, ses stats écrites |
 | `compose(rules:, pool:, act:, isBoss:, isElite:, random:)` | l'`Encounter` : le budget, les places tirées, la liste ordonnée des `EncounterShare` |
@@ -52,7 +52,7 @@ un ennemi dont le tier n'a pas de poids (`tierWeightFaults`).
    plateau** (`_entrantsOf`, la même règle que `boardEntrants`), prend le poids ×2,5, puis **échange sa
    place avec l'entrant d'indice ⌊n/2⌋** (B11) — le reste de l'ordre et la réserve ne bougent pas.
 
-`EncounterShare` porte `data`, `share`, `coefficient` (m), `openTierSteps` (k), `isChampion`, `xp`,
+`EncounterShare` porte `data`, `share`, `coefficient` (m), `attackRatio` (le ratio d'attaque du nœud ; `attackCoefficient` = m × ce ratio), `openTierSteps` (k), `isChampion`, `xp`,
 `gold` ; `Encounter` porte aussi `budget` et `places`, que lisent `CombatDebugLogger` et
 `EncounterRecord`. `CombatController.scaledShare` en fait une `EnemyInstance` — PV et Puissance de
 frappe = arrondi(fichier × m), au moins 1 —, m, k, la part, la marque, le revenu et la table des

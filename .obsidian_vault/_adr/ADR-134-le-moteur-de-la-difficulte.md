@@ -26,6 +26,13 @@ demi-place, il payait moitié prix, donc sa part lui donnait deux fois la menace
 décision (« un Rat complète sa place d'un Rat ») ne vaut plus pour aucun ennemi livré ; le prix fois
 la place reste la règle ; d'une place, le Rat entre au tirage du boss (point 5) jusqu'à la `0.7.0`.
 
+**Amendé le 2026-12-08 par B226** (même §1.23), au second playtest : un Paladin mort à la seconde élite
+de l'acte 4, usure d'élite ≈ 39 % pour un plafond de 30 %. **À l'élite, les dégâts d'un ennemi ne
+prennent que 0,8 de son m** : un ratio d'attaque par nœud (`attackRatios`, 1 / 0,8 / 1), lu par une
+famille neuve, `attack` (la `value` d'un `damage`), et par la Puissance de frappe. PV, Armure, statuts et
+charges gardent m entier ; le budget, la part, l'XP et l'or ne bougent pas. Le 0,8 est une valeur de
+départ, à juger au calibrage (B215).
+
 **Remplace** [ADR-028](ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md) pour la difficulté
 dynamique (la réserve reste, telle qu'ADR-127 l'a amendée),
 [ADR-066](ADR-066-revision-du-scaling-de-difficulte-et-du-spawn-des.md),
