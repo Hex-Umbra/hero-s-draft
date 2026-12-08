@@ -119,6 +119,17 @@ démarrage** (`game_data_loader_test.dart` le garde). Le registre la porte en `x
 `loadGameDataRegistry` la renseigne toujours, et tout lecteur du palier lève sans elle —
 `xpCurveProvider` par une `StateError` explicite.
 
+**Depuis la vague 7 du bestiaire**, sur la branche `feat/v0.6.7-difficulte`
+([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A1), un troisième document passe par
+`loadDocument` : **`assets/data/encounters.json`**, lu par `EncounterRulesData.fromJson`, **avant** la
+courbe d'XP, dont `XpCurveData.fromJson` exige désormais le budget (`budgetAt`) pour prolonger sa table
+au-delà de l'acte 15. Ses fautes s'accumulent avec les autres ; s'il est lisible, `tierWeightFaults`
+ajoute par `fault` une faute par ennemi dont le tier n'a pas de poids de part. Illisible, la courbe se lit
+quand même sur un budget plat que personne ne lira, pour que ses propres fautes remontent (S16). Le
+registre le porte en `encounterRules`, optionnel comme `xpCurve`, et `encounterRulesProvider` lève sans
+lui. **Le même lot ferme le schéma d'un ennemi** : `EnemyData.fromJson` refuse un `enemy.json` qui porte
+`xp` ou `gold`, nommés dans la faute.
+
 ### 17.8. Les cadres de tier et les lieux (vague 2 du bestiaire)
 
 *Fusionné dans `main` par la PR #62 — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md).* Le chargeur gagne deux méthodes **publiques** : `assetsMatching(pattern)` rend les clés du manifeste qu'un motif sélectionne, avec leurs segments capturés, **sans lire aucun fichier** — pour ce que le manifeste suffit à dire, un dossier d'images — ; `fault(message)` ajoute une faute que `throwIfFailed` remontera avec les autres, pour une vérification que le chargeur ne fait pas lui-même. Deux apports passent par elles :

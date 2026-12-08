@@ -52,7 +52,7 @@ changement de branche ni écriture sous `assets/data/` tant qu'une passe tourne.
 
 | Dossier ou fichier | Champs lus | Ce que ça implique |
 |:---|:---|:---|
-| `enemies/*/enemy.json` | `id`, `maxHp`, `baseDamage`, `tier`, `xp`, `gold`, `critChance`, `intents` | Un champ renommé casse le chargement |
+| `enemies/*/enemy.json` | `id`, `maxHp`, `baseDamage`, `tier`, `xp`, `gold`, `critChance`, `intents` | Un champ renommé casse le chargement. **`xp` et `gold` ont quitté ces fichiers à la vague 7 du bestiaire**, sur sa branche ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md)) : la simulation, figée, ne les y trouve plus — admis par ADR-108 |
 | `cards/` | chaque fichier, **à plat** | Un sous-dossier de `cards/` n'est pas lu : ses cartes sont **ignorées**. Une carte que le script prend par son identifiant (`lotCards`, `:495` et suivantes) et qui a été déplacée le fait planter |
 | `relics/` | `id`, `rarity`, `trigger`, `effectType`, `value` | **Les trois reliques du brainstorm sont des fichiers depuis la vague 3** — *Registre des primes*, *Sacoche du glaneur*, *Meule* — reconnues à leur `effectType` (`brainstormRelicFiles`, `:700-704`), sorties de la liste tirée et construites à la place exacte de leur entrée en dur (`placedRelic`, `:812`, `:1005-1007`). Un autre fichier qui jouerait l'un de ces effets fait planter le script |
 | `level_up_rewards/` | chaque récompense, son `effect`, sa `stat`, son pool et ses `values` | La mythique de D42(c), `transcendence.json` (`ceilingRewardId`, `:717`), sort de la liste et prend la place du `null` qui la jouait ; *Sagesse* lit sa valeur `mythic`. Tout autre `effect` est accepté : un fichier neuf allonge la liste tirée, sans erreur |

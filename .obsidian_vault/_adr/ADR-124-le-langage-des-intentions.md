@@ -34,6 +34,8 @@ une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR n
 
 **Complété le 2026-12-05 par [ADR-131](ADR-131-les-phases-d-un-ennemi.md) et [ADR-132](ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md)** (livrés sur la branche `feat/v0.6.6-bestiaire-tier-3`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : un ennemi peut porter, à côté de sa liste `intents`, des listes de phase sous `phases` (ADR-131) ; un `damage` vers le héros porte `pierce` (ADR-132).
 
+**Amendé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le point 6 — seuls les dégâts suivaient l'échelle d'apparition, par `M / baseDamage` — cède aux deux familles d'effets, lues par `effectiveEffect` sur m et k posés sur l'instance.
+
 ### Contexte
 
 Une intention ennemie était un couple `type` + `value` (`IntentType` : `attack`, `defend`, `buff`),

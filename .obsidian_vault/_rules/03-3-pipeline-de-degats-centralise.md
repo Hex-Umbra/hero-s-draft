@@ -48,6 +48,25 @@ que `StrikeHeroStrategy` passe au pipeline : le joueur lit à l'écran ce qu'il 
 hors Vulnérable. **Le Gel n'y entre pas** depuis la vague 7 : un ennemi gelé ne fait rien, ses pastilles
 sont barrées.
 
+> [!IMPORTANT]
+> **Depuis la vague 7 du bestiaire, sur la branche `feat/v0.6.7-difficulte`**
+> ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A17 à A22), **chaque effet suit sa famille**,
+> lue dans la table `families` de `assets/data/encounters.json`, seule source, par type de `castable`
+> (et `statusId`) et par champ. `M / baseDamage` cède au **m** posé sur l'instance (sa part du budget sur
+> son prix de base) ; **k** compte les crans de tier ouvert au-dessus du sien au budget du nœud.
+> - **Famille PV** — arrondi(valeur × m), au moins 1 : la valeur de `damage`, `armor`, `break_armor`, du
+>   Poison et du Feu.
+> - **Famille douce** — valeur + k : la valeur du Gel, de la Foudre et de la Puissance ; la durée de la
+>   Faiblesse et de la Vulnérabilité.
+> - **Telle qu'écrite** : le vol de vie (un %), `steal_gold`, `summon`, la valeur de la Faiblesse et de la
+>   Vulnérabilité, la durée du Poison, `hits`, `pierce`, les chances de trait.
+>
+> Sur un `damage`, la Puissance **gagnée en combat** (`M' − M`, meute comprise) s'ajoute ensuite, la
+> Puissance de frappe étant déjà × m ; le plancher du coup unique et l'absence de plancher du coup
+> multiple restent (ci-dessous, `round(v × multiplicateur)` se lit désormais « la valeur de sa famille »).
+> La riposte et sa charge passent par la même table ; la Puissance de meute ne suit aucune famille. Un
+> point unique, `EnemyInstance.effectiveEffect` ; sans table (fixtures, tutoriel), tout reste écrit.
+
 **Depuis la vague 5 du bestiaire** (dans `main` depuis le 2026-12-04 —
 [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), la formule ci-dessus **ne vaut plus que pour
 un coup unique**, et elle gagne la Puissance de meute, `aura` (`EnemyInstance.auraMight`, 0 hors meute) :

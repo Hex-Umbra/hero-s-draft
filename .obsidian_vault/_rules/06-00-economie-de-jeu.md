@@ -3,7 +3,7 @@
 ### 6.1. Or
 
 - **Or initial** : 50 (défini dans `InventoryController.reset(initialGold: 50)`).
-- **Sources** : Victoires combat (via `completeCurrentNode`), événements (`gain_gold` ; et, depuis la vague 3, la relique cédée au *Colporteur* — `trade_relic`, 40 or × (rang de rareté
+- **Sources** : Victoires combat (via `completeCurrentNode` ; depuis la vague 7 du bestiaire, sur sa branche, la somme de l'or que portent les ennemis vaincus — §6.6), événements (`gain_gold` ; et, depuis la vague 3, la relique cédée au *Colporteur* — `trade_relic`, 40 or × (rang de rareté
   + 1), [`_rules/03-6`](03-6-systeme-d-evenements.md)), reliques.
 - **Dépenses** : Boutique (cartes, services), événements (`spend_gold`).
 - **Pertes** (vague 4 du bestiaire, sur la branche `feat/v0.6.4-bestiaire-tier-1` —
@@ -134,13 +134,35 @@ probabilités. La copie de la fiche, qui affichait 0,5 / 4,5 / 15 / 20, a dispar
 *Vague 3 — [ADR-107](../_adr/ADR-107-trouvaille-et-progression.md) (D24, D58, D67).*
 
 Le prix d'un niveau ne dépend plus du niveau mais de **l'acte courant**, lu dans
-`assets/data/xp_curve.json` : **115 · 200 · 310 · 480 · 590 · 775 · 955 · 1100 · 1040 · 1185 ·
-1370 · 1370 · 1300 · 1375 · 1015**, la dernière valeur répétée au-delà de l'acte 15 — de quoi
-gagner deux niveaux par acte. La courbe géométrique `100 × 1,5^(n−1)` a disparu. Le palier est
-**dérivé** à chaque lecture, jamais stocké : un niveau se paie au prix de l'acte où il se termine,
-et un palier qui passe sous l'XP accumulée au changement d'acte — de l'acte 8 (1100) à l'acte 9
-(1040) — donne le niveau au gain suivant. L'XP du boss se compte avant le changement d'acte, au prix
-de son acte. Le surplus d'XP est conservé ; chaque niveau ajoute un draft en attente
-(`pendingDrafts`).
+`assets/data/xp_curve.json`. La courbe géométrique `100 × 1,5^(n−1)` a disparu. Le palier est
+**dérivé** à chaque lecture, jamais stocké : un niveau se paie au prix de l'acte où il se termine.
+L'XP du boss se compte avant le changement d'acte, au prix de son acte. Le surplus d'XP est conservé ;
+chaque niveau ajoute un draft en attente (`pendingDrafts`).
+
+**Depuis la vague 7 du bestiaire, sur la branche `feat/v0.6.7-difficulte`**
+([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A27 ; B211), la table est **recalculée sur le
+budget** : le palier de l'acte a vaut 115 × B(a) / 28 aux 5 près, B(a) le budget d'un combat normal
+([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md)) — **115 · 250 · 500 · 725 ·
+1140 · 1295 · 1520 · 1745 · 1970 · 2195 · 2425 · 2650 · 2875 · 3100 · 3325** —, de quoi gagner environ
+deux niveaux par acte (2,12 mesuré au lot). **Au-delà de l'acte 15**, le palier suit le budget,
+3 325 × B(a) / B(15) (3 551 à l'acte 16, 4 680 à l'acte 21), au lieu de répéter la dernière valeur. La
+table ne recule plus d'un acte à l'autre. Celle d'avant (115 · 200 · 310 · 480 · 590 · 775 · 955 · 1100
+· 1040 · 1185 · 1370 · 1370 · 1300 · 1375 · 1015) reste dans ADR-107.
+
+### 6.6. L'XP et l'or d'un combat — la part du budget
+
+*Vague 7 du bestiaire, sur la branche `feat/v0.6.7-difficulte` —
+[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) (A23 à A26 ; B211, qui remplace B130 ; B220).*
+
+- **Chaque ennemi porte son revenu** : XP = arrondi(part × 1), or = arrondi(part × 0,26), sa part du
+  budget du nœud, posés à la composition et rendus à sa mort (`RewardController.handleVictory` les
+  somme). Les taux vivent au bloc `revenue` de `assets/data/encounters.json`, valeurs de départ.
+- L'élite paie 1,5 fois et le boss 2 fois un combat normal, **par leur budget** ; le ×3 du boss « XP »
+  reste, sur l'XP et sur l'or. Le multiplicateur de niveau d'avant (+10 % par niveau d'ennemi) a disparu.
+- **Un invoqué ne rapporte rien** (B178) : sa part est payée dans celle de son invocateur.
+- Les champs `xp` et `gold` ont quitté les fichiers d'ennemis ; le chargement les refuse. Un Gobelin seul
+  au combat normal de l'acte 1 prend tout le budget : **28 XP**, que lit le tutoriel.
+- Or par acte sur des chemins au hasard, avant / après : acte 1 80 / 63 ; acte 5 554 / 630 ; acte 10
+  1 121 / 1 212 ; acte 21 850 / 2 583 (le lot, Q5). Les prix de la boutique restent fixes par rareté.
 
 Structure du catalogue — [`_rules/07-00`](07-00-architecture-des-donnees.md).

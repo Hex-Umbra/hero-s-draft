@@ -24,6 +24,8 @@ Leurs motifs ne se recopient pas ici.
 d'intentions) **et [ADR-130](ADR-130-le-choix-d-intention.md)** (le mode se déduit par liste). L'un et
 l'autre ne changent que de Statut.
 
+**Complété le 2026-12-08 par [ADR-135](ADR-135-la-selection-du-champion-d-elite.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la taille grandie du champion suit le chemin des métriques du sprite de phase.
+
 ### Contexte
 
 Deux ennemis du tier 3 changent quand ils faiblissent (B185) : l'Ogre bourrin enrage, la Gargouille

@@ -51,6 +51,8 @@ livrée sur la même branche le 2026-12-02 ; la PR, la fusion et le tag attenden
 sans chance (`pack`) ; l'empreinte d'un invocateur et un seul chef de meute sur le plateau ; le prix des
 invoqués ajouté à celui de l'invocateur ; plusieurs coups sur un seul `damage`.
 
+**Amendé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : **B211 remplace B130** — l'XP et l'or d'un ennemi suivent sa part du budget, `xp` et `gold` quittent les fichiers d'ennemis et le chargement les refuse ; le prix d'un effet (+6, une fois, × la place) reste, dans le prix de base. Le plafond de l'acte en places cède au nombre tiré.
+
 ### Contexte
 
 Le tier 1 du catalogue demande des mécanismes que le langage des intentions avait prévus sans les
