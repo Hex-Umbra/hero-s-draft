@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-08 | commit: 3d534dcc -->
+<!-- last-sync: 2026-12-08 | commit: 609621b4 -->
 
 # 🧠 Contexte Actuel
 
@@ -158,7 +158,12 @@ Réserves à ne pas perdre de vue :
    troisième playtest Paladin** (mort au boss de l'acte 4, un Rat seul à 59 par coup ; à l'élite de
    l'acte 4, l'Araignée championne à 9 Poison par morsure, 81 des 90 PV perdus, usure ≈ 80 %) : **B227**,
    le Poison et le Feu d'un ennemi suivent √m, une famille amortie dont l'exposant (0,5) se lit dans
-   `encounters.json` (`31ba09c8`). **2672 tests** (**vérifié le 2026-12-08**, à `3d534dcc`). Le boss reste
+   `encounters.json` (`31ba09c8`). **2672 tests** (**vérifié le 2026-12-08**, à `3d534dcc`). **Le
+   quatrième playtest Paladin** (actes 1 à 4, combats jugés longs et peu variés : aux actes 3 et 4, 8
+   combats sur 10 n'opposent qu'un ennemi, qui prend tout le budget — le Rat boss de l'acte 4 à 159 PV) :
+   **B228**, les PV d'un ennemi ne prennent que 0,7 du bonus de m, 1 + 0,7 × (m − 1), lu dans
+   `encounters.json` (`8aafd482`). **2674 tests** (**vérifié le 2026-12-08**, à `609621b4`). La règle
+   des places (tirage uniforme entre ⌈max/3⌉ et max, cause du combat à un seul ennemi) reste ouverte. Le boss reste
    une loterie jusqu'à la `0.7.0` (B208) : usure du boss 75 % puis 81 % aux actes 3 et 4.
 2. **Le journal de run** (2026-12-05 → 2026-12-07, branche `feat/journal-de-run`, conception `e3d1f7cf`,
    plan `ecfc88e6`, code `2aa92848` → `ead19fa9`, rapport des trois runs `0bc58b3c` — **fusionné dans

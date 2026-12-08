@@ -41,6 +41,14 @@ l'exposant lu dans `damping.exponent` (0,5) et porté par `EffectFamilyTable.dam
 Brise-armure, coups et familles douces ne bougent pas. Conséquence assumée : une pose de Feu ne franchit
 seule le seuil de 3 qu'à m ≥ 6,25 ; ailleurs, le seuil se franchit en cumulant attaque et riposte.
 
+**Amendé le 2026-12-08 par B228** (même §1.23), au quatrième playtest (actes 1 à 4) : combats jugés
+longs, 8 combats sur 10 à un seul ennemi aux actes 3 et 4, qui reçoit tout le budget (Rat boss de l'acte
+4 à 159 PV). **Les PV d'un ennemi ne prennent que 0,7 du bonus de m** : coefficient de PV
+= 1 + ratio × (m − 1), le ratio lu dans `hpBonus.ratio` (0,7), porté par l'instance (`hpBonusRatio`,
+sauvegardé) et par `EncounterShare`. Puissance de frappe, Armure, Brise-armure, statuts, budget, part, XP
+et or ne bougent pas ; un ennemi `boss_` garde ses PV écrits. La règle des places, qui tire le nombre
+d'ennemis uniformément entre ⌈max/3⌉ et max, reste ouverte.
+
 **Remplace** [ADR-028](ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md) pour la difficulté
 dynamique (la réserve reste, telle qu'ADR-127 l'a amendée),
 [ADR-066](ADR-066-revision-du-scaling-de-difficulte-et-du-spawn-des.md),

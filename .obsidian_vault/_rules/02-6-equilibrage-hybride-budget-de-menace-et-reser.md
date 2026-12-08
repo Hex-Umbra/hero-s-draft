@@ -52,11 +52,12 @@ le [fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_
 5. **Le partage** (B204). Le budget se partage entre les ennemis tirés :
    - poids = prix de base × poids du tier (**1 / 1,25 / 1,5** aux tiers 1 à 3) × **2,5** pour le champion ;
    - part = budget × poids / Σ poids ; **m = part / prix de base** ;
-   - PV = arrondi(valeur du fichier × m), au moins 1 ; Puissance de frappe = arrondi(valeur du fichier ×
+   - PV = arrondi(valeur du fichier × (1 + **0,7** × (m − 1))), au moins 1 — les PV ne prennent que 0,7
+     du bonus de m (B228, `hpBonus.ratio`) ; Puissance de frappe = arrondi(valeur du fichier ×
      m × **ratio d'attaque du nœud**), au moins 1 — 1 au combat et au boss, **0,8 à l'élite** (B226,
-     `attackRatios`) ; ses effets suivent leur famille, les dégâts ce même coefficient d'attaque, les
-     statuts et les charges m entier ou k ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)). Un
-     invoqué prend le coefficient d'attaque de son invocateur, la vue d'escorte le divise par 2,5.
+     `attackRatios`) ; ses effets suivent leur famille, les dégâts ce même coefficient d'attaque, le
+     Poison et le Feu √m (B227), les autres statuts et les charges m entier ou k ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)). Un
+     invoqué prend le coefficient d'attaque et le ratio de PV de son invocateur, la vue d'escorte le divise par 2,5.
    - **Le champion d'élite** (B206, B217) : un ennemi tiré au hasard **parmi ceux qui entrent sur le
      plateau** prend le poids ×2,5 et se place au milieu des entrants ; un Rat couronné peut rester plus
      faible qu'un Squelette d'escorte — le pari est voulu. Sa sélection à l'écran :

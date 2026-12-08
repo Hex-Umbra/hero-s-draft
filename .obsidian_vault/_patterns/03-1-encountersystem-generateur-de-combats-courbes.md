@@ -23,7 +23,8 @@ d'acte, les multiplicateurs de PV et de dégâts, `getUnlockedTier`, `getMaxEnem
 `boss.minPlace`, `PriceRules`, les tiers (`openingActs`, `tierShareWeights`, `TierWeightCurve`,
 `openStep`), `RevenueRates`, et `EffectFamilyTable` (`families`), la table des familles qu'une instance
 porte par référence, avec l'exposant de la famille amortie (`dampingExponent`, lu dans
-`damping.exponent`, B227). Le chargement refuse une courbe qui recule ou dépasse la droite, des actes
+`damping.exponent`, B227) ; `hpBonusRatio`, lu dans `hpBonus.ratio` (B228), le ratio du bonus de PV
+que `EnemyInstance.hpCoefficientOf` applique et que chaque `EncounterShare` porte. Le chargement refuse une courbe qui recule ou dépasse la droite, des actes
 d'ouverture qui ne croissent pas, une clé de famille inconnue de `EnemyEffect.castable` ; il refuse aussi
 un ennemi dont le tier n'a pas de poids (`tierWeightFaults`).
 
