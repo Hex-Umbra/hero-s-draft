@@ -543,13 +543,14 @@ void main() {
   });
 
   group('Le champion (A12, A13)', () {
-    test('le champion est un entrant, et chacun peut l etre', () {
+    test('le champion est un entrant, assis a l indice ⌊n/2⌋ des entrants '
+        '(B11)', () {
       final random = Random(13);
-      final crowned = <int>{};
+      final seats = <int>{};
       for (var i = 0; i < 300; i++) {
         // A l acte 30, six places au moins : la reserve se remplit.
         final encounter = compose(
-          [slimeData],
+          [slimeData, ratData, goblinData],
           act: 30,
           type: MapNodeType.elite,
           random: random,
@@ -558,11 +559,57 @@ void main() {
           for (var j = 0; j < encounter.enemies.length; j++)
             if (encounter.enemies[j].isChampion) j,
         ];
+        final entrants = EncounterSystem.boardEntrants(const [], [
+          for (final e in encounter.enemies)
+            CombatController.scaledShare(e, families: rules.families),
+        ]);
         expect(champions, hasLength(1));
-        expect(champions.single, lessThan(EncounterSystem.boardPlaces));
-        crowned.add(champions.single);
+        expect(champions.single, entrants ~/ 2);
+        seats.add(entrants);
       }
-      expect(crowned, {0, 1, 2, 3, 4});
+      expect(seats.length, greaterThan(1));
+    });
+
+    test('le reste de l ordre et la reserve ne bougent pas : l ordre de l elite '
+        'est celui du combat normal, a l echange pres (B11)', () {
+      // Le meme tirage, sans le champion : un seul tier, donc le budget n'y
+      // change rien ; le champion se tire apres les ennemis.
+      for (var seed = 0; seed < 200; seed++) {
+        final act = [2, 3, 30][seed % 3];
+        final pool = [ratData, slimeData, goblinData];
+        final plain = compose(pool, act: act, random: Random(seed));
+        final elite = compose(
+          pool,
+          act: act,
+          type: MapNodeType.elite,
+          random: Random(seed),
+        );
+        final ids = [for (final e in plain.enemies) e.data.id];
+        final eliteIds = [for (final e in elite.enemies) e.data.id];
+        final entrants = EncounterSystem.boardEntrants(const [], [
+          for (final e in elite.enemies)
+            CombatController.scaledShare(e, families: rules.families),
+        ]);
+        final middle = entrants ~/ 2;
+
+        expect(eliteIds, hasLength(ids.length), reason: 'seed $seed');
+        expect(elite.enemies[middle].isChampion, isTrue, reason: 'seed $seed');
+        // La reserve : intacte.
+        expect(eliteIds.skip(entrants), ids.skip(entrants), reason: 'seed $seed');
+        // Les entrants : au plus deux places changent, le milieu et celle du
+        // champion tire, qui echangent leur ennemi.
+        final moved = [
+          for (var i = 0; i < entrants; i++)
+            if (eliteIds[i] != ids[i]) i,
+        ];
+        expect(moved.length, anyOf(0, 2), reason: 'seed $seed');
+        if (moved.isNotEmpty) {
+          expect(moved, contains(middle), reason: 'seed $seed');
+          final other = moved.firstWhere((i) => i != middle);
+          expect(eliteIds[middle], ids[other], reason: 'seed $seed');
+          expect(eliteIds[other], ids[middle], reason: 'seed $seed');
+        }
+      }
     });
 
     test('pas de champion hors de l elite', () {

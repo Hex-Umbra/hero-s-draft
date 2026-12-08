@@ -113,6 +113,43 @@ class RevenueRates {
   const RevenueRates({required this.xpPerBudget, required this.goldPerBudget});
 }
 
+/// Le déroulé de la sélection du champion et de sa croissance (spec P-05
+/// vague 7, B16, B17), en secondes : le bloc `champion.reveal`, lu par l'écran
+/// seul — aucune durée n'y change un combat.
+class ChampionRevealRules {
+  /// Le temps avant le premier saut de la marque.
+  final double startDelay;
+
+  /// La durée de chaque saut de la roulette, dans l'ordre ; le dernier tombe
+  /// sur le champion.
+  final List<double> hops;
+
+  /// Le temps entre l'arrêt de la marque et le début de l'échange.
+  final double stopHold;
+
+  /// La durée de l'échange de place avec l'ennemi du milieu.
+  final double swapDuration;
+
+  /// La durée de la croissance du champion.
+  final double growDuration;
+
+  /// La taille finale du champion, au moins 1.
+  final double growScale;
+
+  /// Le temps entre la fin de la croissance et la main rendue au joueur.
+  final double handDelay;
+
+  const ChampionRevealRules({
+    required this.startDelay,
+    required this.hops,
+    required this.stopHold,
+    required this.swapDuration,
+    required this.growDuration,
+    required this.growScale,
+    required this.handDelay,
+  });
+}
+
 /// Les règles des rencontres (spec P-05 vague 7, A1) : la courbe du budget, le
 /// nœud, le prix de base, l'ouverture des tiers, les familles de valeurs, le revenu — lues dans
 /// `assets/data/encounters.json`.
@@ -137,6 +174,9 @@ class EncounterRulesData {
   /// Le poids de part du champion d'une élite, en plus de celui de son tier
   /// (A11, A12).
   final double championWeight;
+
+  /// Le déroulé de sa sélection à l'écran (B16).
+  final ChampionRevealRules championReveal;
 
   /// La plus petite place d'un ennemi que le boss tire (B218).
   final double bossMinPlace;
@@ -167,6 +207,7 @@ class EncounterRulesData {
     required this.nodeMultipliers,
     required this.places,
     required this.championWeight,
+    required this.championReveal,
     required this.bossMinPlace,
     required this.price,
     required this.tierOpeningActs,
@@ -206,7 +247,16 @@ class EncounterRulesData {
   static const _budgetKeys = ['firstActs', 'base', 'perAct'];
   static const _nodeKeys = ['normal', 'elite', 'boss'];
   static const _placesKeys = ['budgetPerPlace', 'minDivisor'];
-  static const _championKeys = ['weight'];
+  static const _championKeys = ['weight', 'reveal'];
+  static const _revealKeys = [
+    'startDelay',
+    'hops',
+    'stopHold',
+    'swapDuration',
+    'growDuration',
+    'growScale',
+    'handDelay',
+  ];
   static const _bossKeys = ['minPlace'];
   static const _priceKeys = ['hpDivisor', 'hitWeight', 'effectPrice'];
   static const _tiersKeys = [
@@ -236,6 +286,7 @@ class EncounterRulesData {
     final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
     final places = _section(json, 'places', _placesKeys);
     final champion = _section(json, 'champion', _championKeys);
+    final reveal = _section(champion, 'reveal', _revealKeys, 'champion.');
     final boss = _section(json, 'boss', _bossKeys);
     final price = _section(json, 'price', _priceKeys);
     final tiers = _section(json, 'tiers', _tiersKeys);
@@ -330,6 +381,7 @@ class EncounterRulesData {
         minDivisor: _positiveInt(places['minDivisor'], 'minDivisor'),
       ),
       championWeight: _positive(champion['weight'], 'weight'),
+      championReveal: _reveal(reveal),
       bossMinPlace: _positive(boss['minPlace'], 'minPlace'),
       price: PriceRules(
         hpDivisor: _positive(price['hpDivisor'], 'hpDivisor'),
@@ -353,6 +405,33 @@ class EncounterRulesData {
       families: EffectFamilyTable(
         List.unmodifiable(_families(json['families'])),
       ),
+    );
+  }
+
+  /// Le déroulé du champion : des durées d'au moins 0, au moins un saut, une
+  /// taille d'au moins 1.
+  static ChampionRevealRules _reveal(Map<String, dynamic> reveal) {
+    final hops = _list(reveal, 'hops', 'champion.reveal.hops');
+    if (hops.isEmpty) {
+      throw const FormatException(
+        'encounters : "hops" doit porter au moins un saut',
+      );
+    }
+    final scale = _number(reveal['growScale'], 'growScale');
+    if (scale < 1) {
+      throw FormatException(
+        'encounters : "growScale" porte "$scale" ; une taille d au moins 1 '
+        'est exigee',
+      );
+    }
+    return ChampionRevealRules(
+      startDelay: _duration(reveal['startDelay'], 'startDelay'),
+      hops: List.unmodifiable([for (final hop in hops) _duration(hop, 'hops')]),
+      stopHold: _duration(reveal['stopHold'], 'stopHold'),
+      swapDuration: _duration(reveal['swapDuration'], 'swapDuration'),
+      growDuration: _duration(reveal['growDuration'], 'growDuration'),
+      growScale: scale,
+      handDelay: _duration(reveal['handDelay'], 'handDelay'),
     );
   }
 
@@ -478,6 +557,25 @@ class EncounterRulesData {
       throw FormatException('encounters : "$name" doit etre une liste');
     }
     return list;
+  }
+
+  static double _number(Object? value, String name) {
+    if (value is! num) {
+      throw FormatException(
+        'encounters : "$name" porte "$value" ; un nombre est exige',
+      );
+    }
+    return value.toDouble();
+  }
+
+  static double _duration(Object? value, String name) {
+    if (value is! num || value < 0) {
+      throw FormatException(
+        'encounters : "$name" porte "$value" ; une duree d au moins 0 est '
+        'exigee',
+      );
+    }
+    return value.toDouble();
   }
 
   static double _positive(Object? value, String name) {

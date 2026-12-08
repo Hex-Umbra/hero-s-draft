@@ -14,7 +14,16 @@
     "minDivisor": 3
   },
   "champion": {
-    "weight": 2.5
+    "weight": 2.5,
+    "reveal": {
+      "startDelay": 0.8,
+      "hops": [0.14, 0.14, 0.15, 0.17, 0.2, 0.24, 0.3, 0.38, 0.5],
+      "stopHold": 0.58,
+      "swapDuration": 1.0,
+      "growDuration": 0.7,
+      "growScale": 1.15,
+      "handDelay": 0.5
+    }
   },
   "boss": {
     "minPlace": 1

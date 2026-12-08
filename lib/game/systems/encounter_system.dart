@@ -237,7 +237,8 @@ class EncounterSystem {
   /// Compose la rencontre d'un nœud de l'acte [act] parmi [pool] (A5 à A16) :
   /// au boss, un seul ennemi d'une place au moins, tout le budget ;
   /// ailleurs, un nombre de places, un tier et un ennemi par place, et à
-  /// l'élite un champion parmi ceux qui entrent sur le plateau.
+  /// l'élite un champion parmi ceux qui entrent sur le plateau, assis à
+  /// l'indice ⌊n/2⌋ des n entrants (B11).
   static Encounter compose({
     required EncounterRulesData rules,
     required List<EnemyData> pool,
@@ -280,16 +281,18 @@ class EncounterSystem {
     }
 
     final entrants = isElite ? _entrantsOf(drawn) : 0;
-    return Encounter(
-      budget: budget,
-      places: places,
-      enemies: share(
-        rules,
-        budget,
-        drawn,
-        champion: entrants > 0 ? rng.nextInt(entrants) : null,
-      ),
-    );
+    final champion = entrants > 0 ? rng.nextInt(entrants) : null;
+    final shares = share(rules, budget, drawn, champion: champion);
+    if (champion != null) {
+      // B11 : le champion prend la place du milieu des entrants, celle de
+      // l'ennemi qui l'occupait devient la sienne ; les voisins d'une
+      // explosion se lisent dans l'ordre de l'état.
+      final middle = entrants ~/ 2;
+      final seated = shares[champion];
+      shares[champion] = shares[middle];
+      shares[middle] = seated;
+    }
+    return Encounter(budget: budget, places: places, enemies: shares);
   }
 
   /// Un ennemi de [fitting] : un tier selon les poids de la courbe à

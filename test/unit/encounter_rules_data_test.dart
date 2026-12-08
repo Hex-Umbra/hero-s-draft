@@ -217,6 +217,10 @@ void main() {
       (j) => (j['boss'] as Map<String, dynamic>)['minPlace'] = 0,
       'minPlace',
     );
+    expectRefused(
+      (j) => (j['champion'] as Map<String, dynamic>).remove('reveal'),
+      'reveal',
+    );
     expectRefused((j) => j.remove('price'), 'price');
     expectRefused(
       (j) => (j['price'] as Map<String, dynamic>)['hpDivisor'] = 0,
@@ -368,5 +372,63 @@ void main() {
       (j) => families(j).first['chance'] = 'soft',
       'chance',
     );
+  });
+
+  group('Le deroule du champion, bloc champion.reveal (B16, B17)', () {
+    Map<String, dynamic> reveal(Map<String, dynamic> json) =>
+        (json['champion'] as Map<String, dynamic>)['reveal']
+            as Map<String, dynamic>;
+
+    test('le bloc reveal livre se lit : les temps et la taille de la video', () {
+      final reveal = rules().championReveal;
+
+      expect(reveal.startDelay, 0.8);
+      expect(reveal.hops, [0.14, 0.14, 0.15, 0.17, 0.20, 0.24, 0.30, 0.38, 0.50]);
+      expect(reveal.stopHold, 0.58);
+      expect(reveal.swapDuration, 1.0);
+      expect(reveal.growDuration, 0.7);
+      expect(reveal.growScale, 1.15);
+      expect(reveal.handDelay, 0.5);
+    });
+
+    test('chaque refus du bloc reveal est nomme', () {
+      expectRefused((j) => reveal(j)['parNoeud'] = 1, 'parNoeud');
+      for (final key in [
+        'startDelay',
+        'hops',
+        'stopHold',
+        'swapDuration',
+        'growDuration',
+        'growScale',
+        'handDelay',
+      ]) {
+        expectRefused((j) => reveal(j).remove(key), key);
+      }
+      for (final key in [
+        'startDelay',
+        'stopHold',
+        'swapDuration',
+        'growDuration',
+        'handDelay',
+      ]) {
+        expectRefused((j) => reveal(j)[key] = -0.1, key);
+      }
+      expectRefused((j) => reveal(j)['hops'] = <double>[], 'hops');
+      expectRefused((j) => reveal(j)['hops'] = [0.14, -0.2], 'hops');
+      expectRefused((j) => reveal(j)['hops'] = 0.14, 'hops');
+      expectRefused((j) => reveal(j)['growScale'] = 0.99, 'growScale');
+      expectRefused((j) => j['champion'] = {'weight': 2.5}, 'reveal');
+    });
+
+    test('une taille de 1 et des durees nulles se lisent', () {
+      final r = EncounterRulesData.fromJson(
+        mutated((j) {
+          reveal(j)['growScale'] = 1;
+          reveal(j)['swapDuration'] = 0;
+        }),
+      );
+      expect(r.championReveal.growScale, 1);
+      expect(r.championReveal.swapDuration, 0);
+    });
   });
 }
