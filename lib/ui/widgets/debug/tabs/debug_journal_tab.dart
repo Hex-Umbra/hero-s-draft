@@ -76,6 +76,9 @@ const _rows = <_Row>[
   _Row('Pic normal', Criterion.peak, 'combat', _share),
   _Row('Pic élite', Criterion.peak, 'elite', _share),
   _Row('Pic boss', Criterion.peak, 'boss', _share),
+  _Row('Pic max normal', Criterion.peak, 'max_combat', _share),
+  _Row('Pic max élite', Criterion.peak, 'max_elite', _share),
+  _Row('Pic max boss', Criterion.peak, 'max_boss', _share),
   _Row('Absorbé par l\'Armure', Criterion.armorAbsorbed, 'all', _share),
   _Row('Puissance / cible', Criterion.powerRatio, 'last', _ratio),
 ];

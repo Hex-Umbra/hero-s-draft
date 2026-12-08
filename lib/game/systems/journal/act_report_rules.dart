@@ -138,6 +138,28 @@ abstract final class ActReportRules {
       },
     );
 
+    // Le pic d'un acte se juge sur la moyenne des pics de ses combats ; le
+    // plus gros pic d'un combat se lit à côté, sans cible, pour que le tour
+    // isolé qui tue se voie (B212).
+    double peakOf(CombatRecord c) => c.peakRaw / c.heroMaxHp;
+    final meanPeak = byNode(Criterion.peak, peakOf);
+    final peak = CriterionReport(
+      criterion: Criterion.peak,
+      cells: {
+        ...meanPeak.cells,
+        for (final type in _nodeCells)
+          'max_${type.name}': cell(
+            Criterion.peak,
+            'max_${type.name}',
+            _max([
+              for (final c in combats)
+                if (c.nodeType == type) peakOf(c),
+            ]),
+            samples: combats.where((c) => c.nodeType == type).length,
+          ),
+      },
+    );
+
     return ActReport(
       act: act,
       partial: partial,
@@ -170,7 +192,7 @@ abstract final class ActReportRules {
           },
         ),
         wear,
-        byNode(Criterion.peak, (c) => c.peakRaw / c.heroMaxHp),
+        peak,
         CriterionReport(
           criterion: Criterion.armorAbsorbed,
           cells: {
@@ -217,6 +239,9 @@ abstract final class ActReportRules {
       ],
     );
   }
+
+  static double? _max(List<double> values) =>
+      values.isEmpty ? null : values.reduce((a, b) => a > b ? a : b);
 
   static double? _mean(List<double> values) => values.isEmpty
       ? null

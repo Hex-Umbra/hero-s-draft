@@ -190,6 +190,34 @@ void main() {
       expect(_cell(report, Criterion.peak, 'boss').value, isNull);
     });
 
+    test('le pic max : le plus gros pic d un combat, par type de noeud, sans '
+        'cible ni verdict, a cote de la moyenne jugee', () {
+      final report = _compute(
+        [
+          _combat(peakRaw: 30, heroMaxHp: 100),
+          _combat(peakRaw: 10, heroMaxHp: 100),
+          _combat(peakRaw: 90, heroMaxHp: 100),
+          _combat(nodeType: MapNodeType.elite, peakRaw: 45, heroMaxHp: 150),
+        ],
+        targets: _shipped(),
+      );
+
+      // La moyenne des pics reste ce qui se juge ; le tour isole qui tue se
+      // voit dans le plus gros.
+      expect(_cell(report, Criterion.peak, 'combat').value,
+          closeTo((0.3 + 0.1 + 0.9) / 3, 1e-9));
+      final worst = _cell(report, Criterion.peak, 'max_combat');
+      expect(worst.value, closeTo(0.9, 1e-9));
+      expect(worst.samples, 3);
+      expect(worst.target, isNull);
+      expect(worst.verdict, isNull);
+      expect(_cell(report, Criterion.peak, 'max_elite').value,
+          closeTo(0.3, 1e-9));
+      final none = _cell(report, Criterion.peak, 'max_boss');
+      expect(none.value, isNull);
+      expect(none.samples, 0);
+    });
+
     test('tours d elite hors plage : alerte, jamais hors cible', () {
       final report = _compute(
         [
