@@ -422,8 +422,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       encounterRules: ref.read(encounterRulesProvider),
       // La sélection du champion rend la main (B2). Son retrait, l'écran
       // quitté, tombe pendant le démontage de l'arbre, où aucun provider ne
-      // s'écrit : la garde tombe après ; l'écran parti, l'ouverture du
-      // combat suivant la baisse.
+      // s'écrit : la garde tombe après. L'écran démonté, elle peut rester
+      // levée : c'est sans effet, seul cet écran la lit, et
+      // `initializeCombat` la baisse à chaque ouverture.
       onChampionRevealEnd: () => Future.microtask(() {
         if (mounted) ref.read(championRevealGuardProvider.notifier).lower();
       }),
@@ -449,6 +450,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         }
       },
     );
+    // Le miroir de la garde part de sa valeur, non de faux : le `ref.listen`
+    // de `build` ne rapporte que ses changements.
+    _game.revealGuarded = ref.read(championRevealGuardProvider);
   }
 
   /// Après un coup qui a payé du mana, carte ou signature : l'avertissement
