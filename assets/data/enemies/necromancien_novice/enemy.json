@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/necromancien_novice/sprite.png",
   "shadowPath": "assets/data/enemies/necromancien_novice/sprite_shadow.png",
   "tier": 3,
-  "xp": 130,
   "critChance": 10,
-  "gold": 31,
   "intents": [
     {
       "when": "can_summon",

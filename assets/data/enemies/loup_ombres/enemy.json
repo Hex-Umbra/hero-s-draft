@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/loup_ombres/sprite.png",
   "shadowPath": "assets/data/enemies/loup_ombres/sprite_shadow.png",
   "tier": 2,
-  "xp": 45,
   "critChance": 20,
-  "gold": 14,
   "intents": [
     {
       "weight": 2,

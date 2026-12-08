@@ -67,6 +67,12 @@ void main() {
       expect(fixtures.sampleRelic.id, 'iron_talisman');
     });
 
+    test('le Gobelin seul au combat normal de l acte 1 rapporte tout le '
+        'budget : 28 XP, lus sur la regle', () {
+      expect(fixtures.goblin.id, 'gobelin');
+      expect(fixtures.goblinXp, 28);
+    });
+
     test('la fixture signature resout les six signatures', () {
       final resolues = [
         for (final hero in fixtures.heroes)

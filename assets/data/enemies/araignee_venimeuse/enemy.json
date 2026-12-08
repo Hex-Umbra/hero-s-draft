@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/araignee_venimeuse/sprite.png",
   "shadowPath": "assets/data/enemies/araignee_venimeuse/sprite_shadow.png",
   "tier": 1,
-  "xp": 25,
   "critChance": 5,
-  "gold": 10,
   "intents": [
     {
       "effects": [

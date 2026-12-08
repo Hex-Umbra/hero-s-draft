@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/gobelin/sprite.png",
   "shadowPath": "assets/data/enemies/gobelin/sprite_shadow.png",
   "tier": 1,
-  "xp": 35,
   "critChance": 10,
-  "gold": 12,
   "intents": [
     {
       "effects": [

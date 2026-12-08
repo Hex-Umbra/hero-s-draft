@@ -145,7 +145,6 @@ void main() {
       baseDamage: 5,
       spritePath: 'slime.png',
       tier: 1,
-      xp: 30,
     );
 
     test(

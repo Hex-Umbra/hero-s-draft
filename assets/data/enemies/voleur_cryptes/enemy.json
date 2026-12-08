@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/voleur_cryptes/sprite.png",
   "shadowPath": "assets/data/enemies/voleur_cryptes/sprite_shadow.png",
   "tier": 2,
-  "xp": 50,
   "critChance": 10,
-  "gold": 15,
   "intents": [
     {
       "effects": [

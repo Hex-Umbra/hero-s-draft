@@ -413,9 +413,7 @@ void main() {
         'maxHp',
         'baseDamage',
         'tier',
-        'xp',
         'critChance',
-        'gold',
         'intents',
       },
     };

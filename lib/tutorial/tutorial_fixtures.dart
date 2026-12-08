@@ -1,3 +1,4 @@
+import '../game/systems/encounter_system.dart';
 import '../game/systems/passive_availability.dart';
 import '../game/systems/starter_draft.dart';
 import '../models/data/card_data.dart';
@@ -44,10 +45,23 @@ class TutorialFixtures {
   EnemyData get trainingEnemy =>
       registry.enemies.firstWhere((e) => e.id == TutorialFixtureIds.trainingEnemy);
 
-  /// Le Gobelin de démonstration de l'étape XP : son `xp` (35 dans le JSON)
-  /// alimente le libellé du bouton sans jamais être recopié en dur.
+  /// Le Gobelin de démonstration de l'étape XP.
   EnemyData get goblin =>
       registry.enemies.firstWhere((e) => e.id == TutorialFixtureIds.goblin);
+
+  /// L'XP du Gobelin de démonstration, lue sur la règle : seul au combat
+  /// normal de l'acte 1, il prend tout le budget (spec P-05 vague 7, A24).
+  /// Fail-fast, comme le reste : un registre sans règles de rencontre lève.
+  int get goblinXp {
+    final rules = registry.encounterRules;
+    if (rules == null) {
+      throw StateError(
+        'TutorialFixtures.goblinXp : le registre ne porte pas les regles des '
+        'rencontres (assets/data/encounters.json)',
+      );
+    }
+    return EncounterSystem.alone(rules, goblin, act: 1).xp;
+  }
 
   RelicData get sampleRelic =>
       registry.relics.firstWhere((r) => r.id == TutorialFixtureIds.sampleRelic);

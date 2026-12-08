@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/slime_orage/sprite.png",
   "shadowPath": "assets/data/enemies/slime_orage/sprite_shadow.png",
   "tier": 1,
-  "xp": 30,
   "critChance": 5,
-  "gold": 11,
   "intents": [
     {
       "effects": [

@@ -735,9 +735,7 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
   "maxHp": 30,
   "baseDamage": 5,
   "tier": 1,
-  "xp": 35,
   "critChance": 0,
-  "gold": 10,
   "intents": [
     { "effects": [ { "type": "damage", "value": 5, "target": "hero" } ] }
   ]

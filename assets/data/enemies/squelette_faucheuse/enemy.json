@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/squelette_faucheuse/sprite.png",
   "shadowPath": "assets/data/enemies/squelette_faucheuse/sprite_shadow.png",
   "tier": 3,
-  "xp": 80,
   "critChance": 15,
-  "gold": 21,
   "intents": [
     {
       "effects": [

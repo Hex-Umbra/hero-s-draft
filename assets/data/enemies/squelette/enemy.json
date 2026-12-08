@@ -9,9 +9,7 @@
   "spritePath": "assets/data/enemies/squelette/sprite.png",
   "shadowPath": "assets/data/enemies/squelette/sprite_shadow.png",
   "tier": 2,
-  "xp": 50,
   "critChance": 10,
-  "gold": 15,
   "intents": [
     {
       "effects": [

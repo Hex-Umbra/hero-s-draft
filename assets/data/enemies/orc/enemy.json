@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/orc/sprite.png",
   "shadowPath": "assets/data/enemies/orc/sprite_shadow.png",
   "tier": 3,
-  "xp": 100,
   "critChance": 15,
-  "gold": 25,
   "intents": [
     { "effects": [{ "type": "damage", "value": 8, "target": "hero" }] },
     { "effects": [{ "type": "apply_status", "value": 2, "statusId": "might", "duration": 99, "target": "self" }] },

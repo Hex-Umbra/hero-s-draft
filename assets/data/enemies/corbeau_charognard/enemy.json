@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/corbeau_charognard/sprite.png",
   "shadowPath": "assets/data/enemies/corbeau_charognard/sprite_shadow.png",
   "tier": 1,
-  "xp": 30,
   "critChance": 5,
-  "gold": 11,
   "intents": [
     {
       "effects": [

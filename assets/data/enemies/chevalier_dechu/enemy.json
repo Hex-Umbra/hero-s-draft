@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/chevalier_dechu/sprite.png",
   "shadowPath": "assets/data/enemies/chevalier_dechu/sprite_shadow.png",
   "tier": 3,
-  "xp": 80,
   "critChance": 15,
-  "gold": 21,
   "intents": [
     {
       "effects": [

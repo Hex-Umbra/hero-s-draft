@@ -261,7 +261,6 @@ class EnemyInstance {
     'shadowPath': data.shadowPath,
     'tier': data.tier,
     'critChance': data.critChance,
-    'gold': data.gold,
     'place': data.place,
     'intents': data.intents.map((i) => i.toJson()).toList(),
     if (data.phases.isNotEmpty)
