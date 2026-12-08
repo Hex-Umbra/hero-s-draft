@@ -14,7 +14,7 @@ Un ennemi ne tire plus sa force d'une part de budget : son m vient de l'acte, mu
 
 ## 2. Les décisions
 
-T : tranchée par les huit filtres (orchestration §5 ; « le brainstorm » lu « le cadrage »). Aucune question P n'est née : chaque choix visible du joueur est écrit par B229 à B233 ou en découle par le filtre 1. Aucune question D.
+T : tranchée par les huit filtres (orchestration §5 ; « le brainstorm » lu « le cadrage »). Aucune question P ni D. **Relu le 08/12 par le propriétaire** (§6.4) : C6, C9 et C12 confirmés, « ok pour les trois points ».
 
 ### 2.1. Le m, les places et les tiers
 
@@ -129,7 +129,7 @@ Ces tests gardent leur nom et leur règle. Ceux marqués † changent d'appel ou
 1. **La tâche à risque — un ennemi échappe à la nouvelle échelle.** L'ennemi du debug, un invoqué, un ennemi de la réserve ou un `boss_` garde un m de part ; un lecteur lit encore `share` ; le champion reçoit 2,5 deux fois, ou pas du tout. → **Tâche 2**, revue par tâche : chaque chemin qui pose un m (`compose`, `alone`, `summon`) testé sur une valeur de §2.5.
 2. **Le partage de la récompense ment.** Un invoqué compté dans Σm, la réserve oubliée, le champion payé comme l'escorte : l'XP d'un combat ne vaut plus R × nœud. → **Tâche 2** : la somme des XP d'une composition vaut R × nœud, à un près par ennemi ; le cas de l'élite de l'acte 4.
 3. **L'acte de tier de l'élite et du boss.** Un décalage appliqué au fondu mais pas à l'âge ni à k, ou au boss mais pas à l'élite. → **Tâche 2** : tier 2 à mi-poids à l'élite de l'acte 3 ; k = 1 au tier 1 de l'élite de l'acte 3, 0 au combat.
-4. **La menace du boss et des invocateurs** (aucun test ne la juge). Le boss seul prend m(a) × 2 — 3,6 à l'acte 5, quand un combat normal aligne 2 ou 3 ennemis à 1,8 ; un invocateur ne paie plus ses invoqués, qui prennent son m. → **Au calibrage** (B215), en jeu, avec le journal : des valeurs à juger, pas des règles ; à signaler au compte rendu.
+4. **La menace des invocateurs** (aucun test ne la juge) : un invocateur ne paie plus ses invoqués, qui prennent son m. → **Au calibrage** (B215), avec le journal. Le boss seul à m(a) × 2 (3,6 à l'acte 5) **n'est pas un risque** : ses ratios sont provisoires, les ennemis de tier boss de la `0.7.0` les remplaceront (le propriétaire, 08/12) ; on ne les calibre pas.
 5. **Le filet cache un changement.** Les traces d'élite (acte 7) et de boss (acte 10) changent de valeurs ; un réenregistrement en bloc pourrait masquer un défaut de famille. → **Tâche 4** : le diff limité aux nombres que le m change (PV, coups, doses), les textes et l'ordre identiques.
 
 ## 5. Les tâches
