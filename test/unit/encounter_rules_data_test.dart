@@ -150,6 +150,23 @@ void main() {
       (j) => (j['budget'] as Map<String, dynamic>)['firstActs'] = [],
       'firstActs',
     );
+    // La courbe ne recule ni ne stagne, et elle reste sous la droite qui la
+    // prolonge : 40 + 55 x 5 = 315 a l'acte 6.
+    expectRefused(
+      (j) => (j['budget'] as Map<String, dynamic>)['firstActs'] =
+          [28, 61, 61, 176, 278],
+      'firstActs',
+    );
+    expectRefused(
+      (j) => (j['budget'] as Map<String, dynamic>)['firstActs'] =
+          [28, 61, 122, 300, 278],
+      'firstActs',
+    );
+    expectRefused(
+      (j) => (j['budget'] as Map<String, dynamic>)['firstActs'] =
+          [28, 61, 122, 176, 315],
+      'firstActs',
+    );
     expectRefused(
       (j) => (j['nodeMultipliers'] as Map<String, dynamic>)['elite'] = -1.5,
       'elite',

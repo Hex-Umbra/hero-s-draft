@@ -1155,6 +1155,45 @@ void main() {
       );
     });
 
+    test('une valeur sous 1 est refusee, nommee, sur les champs des familles '
+        'PV et douce (damage, armor, apply_status) et sur la duree de la '
+        'Faiblesse et de la Vulnerabilite', () {
+      for (final bad in [0, -3]) {
+        expect(
+          () => EnemyEffect.fromJson(
+              {'type': 'damage', 'value': bad, 'target': 'hero'}),
+          refusal('`damage` : `value` est lue par les familles, au moins 1 — '
+              'reçu $bad'),
+        );
+        expect(
+          () => EnemyEffect.fromJson(
+              {'type': 'armor', 'value': bad, 'target': 'self'}),
+          refusal('`armor` : `value` est lue par les familles, au moins 1 — '
+              'reçu $bad'),
+        );
+        expect(
+          () => EnemyEffect.fromJson(status('freeze', bad)),
+          refusal('`apply_status` (`freeze`) : `value` est lue par les '
+              'familles, au moins 1 — reçu $bad'),
+        );
+        expect(
+          () => EnemyEffect.fromJson(status('weakness', 1, duration: bad)),
+          refusal('`apply_status` (`weakness`) : `duration` est lue par les '
+              'familles, au moins 1 — reçu $bad'),
+        );
+        expect(
+          () => EnemyEffect.fromJson(status('vulnerable', 1, duration: bad)),
+          refusal('`apply_status` (`vulnerable`) : `duration` est lue par les '
+              'familles, au moins 1 — reçu $bad'),
+        );
+      }
+      expect(EnemyEffect.fromJson(status('freeze', 1)).line, isNotNull);
+      expect(
+        EnemyEffect.fromJson(status('weakness', 1, duration: 1)).line,
+        isNotNull,
+      );
+    });
+
     test('lifesteal de 1 a 100, steal_gold des 1', () {
       for (final bad in [0, 101]) {
         expect(() => EnemyEffect.fromJson(follow('lifesteal', bad, target: 'self')),

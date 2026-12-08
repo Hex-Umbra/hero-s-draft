@@ -294,12 +294,32 @@ class EncounterRulesData {
       );
     }
 
+    final firstBudgets = [
+      for (final value in firstActs) _positive(value, 'firstActs'),
+    ];
+    for (var i = 1; i < firstBudgets.length; i++) {
+      if (firstBudgets[i] <= firstBudgets[i - 1]) {
+        throw FormatException(
+          'encounters : "firstActs" doit croitre strictement, trouve '
+          '${firstBudgets[i]} apres ${firstBudgets[i - 1]} en position '
+          '${i + 1}',
+        );
+      }
+    }
+    final lateBase = _positive(budget['base'], 'base');
+    final latePerAct = _positive(budget['perAct'], 'perAct');
+    final lineStart = lateBase + latePerAct * firstBudgets.length;
+    if (firstBudgets.last >= lineStart) {
+      throw FormatException(
+        'encounters : le dernier budget de "firstActs" (${firstBudgets.last}) '
+        'doit rester sous celui de la droite a l acte suivant ($lineStart)',
+      );
+    }
+
     return EncounterRulesData(
-      firstActsBudgets: List.unmodifiable([
-        for (final value in firstActs) _positive(value, 'firstActs'),
-      ]),
-      lateBase: _positive(budget['base'], 'base'),
-      latePerAct: _positive(budget['perAct'], 'perAct'),
+      firstActsBudgets: List.unmodifiable(firstBudgets),
+      lateBase: lateBase,
+      latePerAct: latePerAct,
       nodeMultipliers: NodeMultipliers(
         _positive(nodes['normal'], 'normal'),
         _positive(nodes['elite'], 'elite'),

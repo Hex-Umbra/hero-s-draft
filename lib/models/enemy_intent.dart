@@ -430,6 +430,22 @@ class EnemyEffect {
         "`steal_gold` : `value` est un nombre d'or, au moins 1 — reçu $value",
       );
     }
+    final status = effect.effect.statusId;
+    final label = status == null ? '`${line.type}`' : '`${line.type}` (`$status`)';
+    if ((line.type == 'damage' || line.type == 'armor' || line.type == 'apply_status') &&
+        value < 1) {
+      throw FormatException(
+        '$label : `value` est lue par les familles, au moins 1 — reçu $value',
+      );
+    }
+    if ((status == 'weakness' || status == 'vulnerable') &&
+        duration != null &&
+        duration < 1) {
+      throw FormatException(
+        '$label : `duration` est lue par les familles, au moins 1 — '
+        'reçu $duration',
+      );
+    }
     if (line.type == 'break_armor' && value < 1) {
       throw FormatException(
         "`break_armor` : `value` est l'Armure retirée, au moins 1 — reçu $value",

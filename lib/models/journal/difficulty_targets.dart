@@ -118,6 +118,18 @@ class DifficultyTargets {
     required bool required,
   }) {
     final prefix = where.isEmpty ? '' : '$where.';
+    final admitted = [
+      'criteria',
+      'acts',
+      if (required) 'classes',
+    ];
+    for (final key in json.keys) {
+      if (!admitted.contains(key)) {
+        throw FormatException(
+          '$prefix$key : clé inconnue ; admises : ${admitted.join(', ')}',
+        );
+      }
+    }
     final rawCriteria = json['criteria'];
     final criteria = rawCriteria == null && !required
         ? <Criterion, _CriterionTargets>{}

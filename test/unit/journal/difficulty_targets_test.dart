@@ -195,6 +195,38 @@ void main() {
       );
     });
 
+    test('une cle inconnue dans le bloc d une classe est refusee et nommee, '
+        'et la faute de frappe ne passe pas pour une cible absente', () {
+      Map<String, Object?> entry() => {
+            'all': {'max': 1},
+            'margin': 0,
+          };
+      expect(
+        () => _targets({
+          'criteria': {'never_acted': entry()},
+          'classes': {
+            'paladin': {
+              'criteria': {'never_acted': entry()},
+              'act': {'2': {'never_acted': entry()}},
+            },
+          },
+        }),
+        throwsA(isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('classes.paladin'), contains('act')),
+        )),
+      );
+      expect(
+        () => _targets({
+          'criteria': {'never_acted': entry()},
+          'crtieria': <String, Object?>{},
+        }),
+        throwsA(isA<FormatException>()
+            .having((e) => e.message, 'message', contains('crtieria'))),
+      );
+    });
+
     test('aux actes 1 et 2, seule la borne du trop dur juge ; armor_absorbed '
         'et power_ratio gardent leur cible', () {
       final targets = DifficultyTargets.fromJson(
