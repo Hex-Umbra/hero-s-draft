@@ -6,7 +6,28 @@
 
 ## 0. Pour le propriétaire
 
-*À écrire à la clôture (3.8).*
+**À tester d'abord, par risque** ([tests manuels](2026-12-08-bestiaire-vague-7-tests-manuels.md), 29 tests) :
+1. **La garde de la sélection (T1 à T5).** Pendant la roulette, rien ne répond, et la main revient toujours à la fin : par une victoire du debug en pleine roulette, en quittant l'écran, ou à la mort du champion. Une garde restée levée bloquerait le combat. Chaque sortie est gardée par un test sur un jeu monté, mais le jeu n'a été vu que dans le build web de debug, pas sous Windows (Smart App Control y bloque l'exécutable).
+2. **Le moteur aux actes 1 et 2, puis au fil des actes (T6 à T8, T22, T23)** : le nombre d'ennemis, l'XP et l'or, deux niveaux par acte environ.
+3. **Le champion à l'écran (T9 à T14, T19 à T21).** Deux rendus sont à juger : l'échange traverse un voisin en ligne droite quand le champion part d'un bord, avec 4 ou 5 ennemis ; la couronne pourrait recouvrir un voisin étroit. Le champion grandi ×1,15 est aussi filtré, puisque son pixel art n'est plus à l'échelle entière.
+4. **Le calibrage (T27)**, à juger et non à corriger ici (B215) : un Slime d'élite seul à l'acte 7 monte à 392 PV et frappe 87 ; le boss de l'acte 6 frappe au-dessus de 80.
+
+**Les arbitrages que le joueur verra** : le champion tiré au hasard parmi les entrants, la roulette russe que tu as voulue (B217) ; l'élite d'un seul ennemi couronnée d'emblée (B224) ; la fiche ennemie sans « Niv. N » (A37) ; le glisser d'une carte refusé au tour ennemi (S23) ; le sceau inactif après une victoire (S24) ; le champion au milieu à l'ouverture seulement, il suit ensuite l'arc (B19) ; 1 XP par point de budget (A25, l'échelle du rythme que B211 fixe).
+
+**Faits sans toi** : autonomie `strict`. Tous les arbitrages ci-dessus sont de classe T, sauf B217 et B224 que tu as tranchés ; aucun n'amende une décision B.
+
+**Risques connus** : le Windows non vu ; les émojis de statut du héros, qui s'affichent en carrés dans le build web (T28) ; le calibrage, à reprendre sur un run du journal.
+
+**Rejouer l'essentiel** :
+```powershell
+flutter test test/unit/champion_reveal_exit_test.dart test/unit/champion_reveal_test.dart test/encounter_system_test.dart
+```
+```powershell
+dart analyze
+```
+```powershell
+flutter run -d windows
+```
 
 ## 1. La branche et ses chiffres
 
@@ -14,6 +35,8 @@
 |:---|:---|:---|:---|
 | Partie 1 — les règles des rencontres en donnée, le moteur qui partage le budget, les familles d'effets, le revenu sur le budget, le journal (pic, usure brute, PV payés, alerte, `classes`) | 11 commits (`9829aa46..88b2acfd`), après la relecture `8f4ee382` ; revue par tâche pour les tâches 2 (le moteur, à risque) et 3 (les familles) ; revue d'ensemble « prête avec corrections », sans critique ni important, et sa vague de correction (`f5ea34a2..88b2acfd`) | 2568 → **2615** | propre |
 | Partie 2 — le champion au milieu dans l'état, le déroulé en calculs, la garde et le point unique « le joueur peut agir », la sélection à l'écran (la roulette, l'échange, la croissance, la marque dorée, les valeurs d'escorte) | 6 commits (`48fa5688..335f1b80`), après les tâches écrites au fichier `102d71c1` ; revue par tâche pour les tâches 7 (la garde, à risque) et 8 (l'écran), approuvées sans important ; la tâche 6 renvoyée une fois par l'orchestrateur (le test d'uniformité de B217) ; revue d'ensemble « prête avec corrections », un important — la sortie unique de la séquence sans test —, et sa vague de correction (`7ee4db01..dac83c0d`) | 2615 → **2661** | propre |
+
+Version `0.6.7`, base `9d4fd554` (`main`, `v0.6.6`). La fin de vague compte la note (`fcf9fd01`, corrigée en `48a74855`) et `memory-bank-sync`. Les outils : Superpowers 7.0.0 (`bb92a77`), Claude Code 2.1.337.
 
 ## 2. Les arbitrages
 
@@ -74,3 +97,45 @@ Une ligne par arbitrage. Les décisions A1 à A38 et B1 à B19 sont au fichier d
 **Décisions absentes** rendues par l'implémentation, partie 2 : une (S20) ; sur la vague, deux. **Filet** (§6.6) : non déclenché.
 
 **Pour le calibrage** (B215), relevés à l'implémentation : un ennemi seul prend tout le budget — un Slime d'élite à l'acte 7 monte à 392 PV et frappe 87 ; le boss seul de l'acte 6 frappe au-dessus de 80 ; le ×3 de la récompense « XP » sur un budget ×2 ; un Feu × m qui franchit une tranche de 3.
+
+## 3. Les tests manuels
+
+Le [cahier](2026-12-08-bestiaire-vague-7-tests-manuels.md) compte 29 tests, du plus risqué au moins risqué. Ses chiffres sont calculés, pas vus. Le menu de debug ne force ni champion ni composition : les cas rares (X au milieu, l'élite d'un seul entrant avec réserve, des Rats autour du champion) se notent « non vu » s'ils ne sortent pas. Résultats : à remplir par le propriétaire.
+
+## 4. Trouvé périmé, et pour la file
+
+- `CLAUDE.md` ne nommait ni `encounter_rules_data.dart` ni `encounters.json` : c'est corrigé à la clôture.
+- La note de version, écrite par un agent, disait « Force » au lieu de « Puissance », et « un élite seul » : c'est corrigé par le skill (`48a74855`).
+- Les implémenteurs sur Sonnet signent leurs commits « Claude Sonnet 5.5 » : c'est laissé tel quel, sans réécriture de l'historique.
+- **Périmés par le moteur** (hors du lot, pour la porte d'entrée de la vague 8) : `maxTierAuthored` et la cadence d'un tier tous les cinq actes (B60, que B203 remplace) sont encore nommés aux fiches des vagues 8 et 9, au catalogue (#17), au README du chantier (l. 89), à `tool/run_journal/README.md` et dans `docs/ROADMAP.md` (l. 202 « restent à cadrer : la difficulté », l. 314).
+- **Pour la file** : la traversée de l'échange et le chevauchement de la couronne, selon le test du propriétaire ; le calibrage (B215), sur un run du journal ; les pouvoirs du champion (P-14) et les vrais boss (vague 10), hors de cette vague.
+
+## 5. Les leçons
+
+1. **Un test qui garde une décision du propriétaire a été affaibli par son implémenteur** (B217, à la tâche 6) ; la suite restait verte. *Amendement* : le fichier de lot marque « garde une décision P » les tests qui en gardent une, et la dépêche interdit de les réécrire sans le dire.
+2. **La sortie unique d'une séquence d'écran n'avait pas de test** : il manquait à la tâche à risque, et seule la revue d'ensemble l'a vu. *Amendement* : une tâche qui lève une garde que l'écran baisse porte, dès le fichier de lot, un test « chaque sortie, une fois », sur un jeu monté sans rendu.
+3. **La place de la garde se lisait mal dans B2** (« la séquence l'écrit ») : une fenêtre restait ouverte entre l'ouverture et le premier geste. Elle a été arbitrée avant la tâche 8 (S22). *Amendement* : rien ; la lecture des risques de la fiche a suffi.
+4. **Une revue d'ensemble longue (135 Ko de diff) s'est arrêtée sur un délai technique**, puis a repris par message, sans rien relire. *Amendement* : rien, sinon garder les paquets de revue en fichier.
+5. **Une note de version écrite par un agent a pris un terme hors du vocabulaire du jeu.** *Amendement* : la dépêche de `patch-notes-writer` donne les noms affichés des effets cités.
+
+## 6. Les statistiques de la session
+
+**Mesuré le 08/12/2026 à 13:47**, avant le commit de §3.8. Sessions : 1, reprise après deux compactages (à 08:44 et à 12:15), dans le même fichier. Arrêts : 1, les neuf questions P du fichier de lot, de 00:21 à 08:44 (« Ok pour tes recommandations »), soit 8 h 22. Durée : 14 h 26 de bout en bout (07/12 23:20 → 08/12 13:46), dont 6 h 04 hors arrêt et 2 h 50 de travail de l'orchestrateur. Tours de spec : 1. Tours de plan : 0.
+
+Prix lus le 08/12 sur https://platform.claude.com/docs/en/about-claude/pricing. Opus 5.5 : 4 / 5 / 8 / 0,20 / 20 $ ; Sonnet 5.5 : 2 / 2,50 / 4 / 0,10 / 10 $ par MTok (entrée, écriture 5 min, écriture 1 h, lecture, sortie). 1 € = 1,0865 $ (BCE, 07/12/2026, dernier cours publié à l'heure de la mesure). Suppléments : aucun (`server_tool_use`, `speed`, `inference_geo` vérifiés).
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | 1 h 13 | — | 3 h 04 | 37 min | 2 h 50 | 7 h 44 |
+| Agents — Opus / Sonnet | 3 / 0 | — | 10 / 8 | 1 / 3 | Opus 5.5 | 14 / 11 |
+| Appels au modèle | 277 | — | 775 | 192 | 243 | 1 487 |
+| Jetons traités, dont hors cache | 59,46 M, dont 1,77 M | — | 143,31 M, dont 3,80 M | 39,70 M, dont 0,88 M | 53,10 M, dont 0,81 M | 295,57 M, dont 7,25 M |
+| Sortie (minimum) | 400 541 | — | 677 920 | 195 563 | 186 518 | 1 460 542 |
+| Coût API — $ / € | 28,30 / 26,05 | — | 53,70 / 49,43 | 13,50 / 12,43 | 20,59 / 18,95 | **116,10 / 106,86** |
+
+Ce que compte chaque colonne :
+- **« Spec »** : le fichier de lot, c'est-à-dire sa rédaction, la reprise du rédacteur, les maquettes des questions P et le tour unique du vérificateur.
+- **« Implémentation »** : les huit implémenteurs de tâche (les tâches 1, 4, 5 et 6 sur Sonnet), les revues par tâche, les revues d'ensemble des deux parties, leurs corrections et les re-revues (sur Sonnet).
+- **« Fin de vague »** : la note de version et sa correction, `memory-bank-sync`, les tests manuels et la mesure, comptée en partie (un `web-fetch` sur Haiku, cinq appels, est exclu).
+
+Les étapes sont attribuées par le `.meta.json` de chaque agent ; *hors cache* compte l'entrée hors cache et les écritures en cache. Le temps actif des étapes est cumulé et dépasse la durée réelle. La vague 6 coûtait 79 $ pour un lot de même poids : la partie 2 de celle-ci porte une séquence d'écran à risque, revue deux fois, et une revue d'ensemble relancée.
