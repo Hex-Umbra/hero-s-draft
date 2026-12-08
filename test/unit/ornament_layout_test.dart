@@ -97,6 +97,43 @@ void main() {
         const [Offset(-23, 20), Offset(23, 20)]);
   });
 
+  test('la couronne se pose a gauche de la barre, sans decaler barre ni '
+      'statuts', () {
+    const pixels = Size(12, 12);
+    final layout = EnemyStackLayout.of(crown: Offset.zero, markPixels: pixels);
+
+    // La marque du champion (B5, `maquettes_champion.py:54-56`) : la
+    // couronne de 26 centrée 22 à gauche du bord de la barre, à sa hauteur.
+    final crown = layout.championCrown();
+    expect(crown, Rect.fromCenter(
+      center: const Offset(-110, -73),
+      width: 26,
+      height: 26,
+    ));
+    expect(crown.right, lessThanOrEqualTo(layout.bar.left));
+    expect(crown.overlaps(layout.mark), isFalse);
+    for (final center in layout.iconCenters(3)) {
+      expect(
+        crown.overlaps(Rect.fromCenter(center: center, width: 22, height: 22)),
+        isFalse,
+      );
+    }
+    // L'arrêt de la roulette la gonfle sur place.
+    expect(layout.championCrown(pulse: 1).center, crown.center);
+    expect(layout.championCrown(pulse: 1).width, closeTo(26 * 1.4, 1e-9));
+
+    // L'anneau d'or cerne la barre : un liseré d'or, un liseré sombre.
+    expect(layout.championRingGold, layout.bar.inflate(1));
+    expect(layout.championRingDark, layout.bar.inflate(3));
+
+    // Rien d'autre ne bouge.
+    expect(layout.bar, const Rect.fromLTWH(-88, -86, 176, 26));
+    expect(layout.statusRowY, -38);
+    expect(layout.iconCenters(3),
+        const [Offset(-46, -38), Offset(0, -38), Offset(46, -38)]);
+    expect(layout.stack, EnemyStackLayout.stackFor(pixels));
+  });
+
   test('statusIcons : les alterations avant les bonus, trois montrees, le '
       'reste cache', () {
     final b1 = entry('b1');

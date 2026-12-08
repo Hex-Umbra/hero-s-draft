@@ -19,19 +19,28 @@ const double arcMaxHalfBand = 770;
 const int _arcMaxHeightPasses = 20;
 
 /// Une entité à placer : ses étendues de part et d'autre des pieds et sa
-/// hauteur, en pixels d'art ; la hauteur de sa pile d'ornements, en px réf.
+/// hauteur, en pixels d'art ; la hauteur de sa pile d'ornements, en px réf ;
+/// sa taille, ×1 sauf le champion grandi (spec P-05 vague 7, B17), qui
+/// grandit sa créature et son emprise sur l'arc, jamais sa pile.
 class ArcEntity {
   final double left;
   final double right;
   final double height;
   final double stack;
+  final double scale;
 
   const ArcEntity({
     required this.left,
     required this.right,
     required this.height,
     required this.stack,
+    this.scale = 1,
   });
+
+  /// Les étendues et la hauteur à sa taille.
+  double get shownLeft => left * scale;
+  double get shownRight => right * scale;
+  double get shownHeight => height * scale;
 }
 
 enum ArcMode { arc, sideBySide }
@@ -74,7 +83,7 @@ ArcPlacement placeOnArc(
     final xs = [for (final a in angles) arcCenterX + arcRadiusX * sin(a)];
     final needs = [
       for (var i = 0; i < n - 1; i++)
-        entities[i].right + entities[i + 1].left + arcGap,
+        entities[i].shownRight + entities[i + 1].shownLeft + arcGap,
     ];
     var places = xs;
     var touching = false;
@@ -90,8 +99,8 @@ ArcPlacement placeOnArc(
         places.add(places.last + needs[i] + slack);
       }
     }
-    if (places.first - entities.first.left >= low &&
-        places.last + entities.last.right <= high) {
+    if (places.first - entities.first.shownLeft >= low &&
+        places.last + entities.last.shownRight <= high) {
       feet = touching
           ? [for (final x in places) _footOnEllipse(x)]
           : [
@@ -106,7 +115,10 @@ ArcPlacement placeOnArc(
   final mode = feet == null ? ArcMode.sideBySide : ArcMode.arc;
   var k = 1.0;
   if (mode == ArcMode.sideBySide) {
-    final widths = entities.fold<double>(0, (sum, e) => sum + e.left + e.right);
+    final widths = entities.fold<double>(
+      0,
+      (sum, e) => sum + e.shownLeft + e.shownRight,
+    );
     final room = 2 * bandHalfWidth - arcGap * (n - 1);
     if (widths > room) k = room / widths;
   }
@@ -127,13 +139,17 @@ ArcPlacement placeOnArc(
 }
 
 /// k_v : le plus petit, sur les entités de hauteur non nulle, de
-/// (y − garde − pile) / hauteur ; 1 au plus.
+/// (y − garde − pile) / hauteur à sa taille ; 1 au plus. La pile garde la
+/// sienne (B17).
 double _heightFactor(List<ArcEntity> entities, List<Offset> feet, double guard) {
   var heightK = 1.0;
   for (var i = 0; i < entities.length; i++) {
     final entity = entities[i];
-    if (entity.height <= 0) continue;
-    heightK = min(heightK, (feet[i].dy - guard - entity.stack) / entity.height);
+    if (entity.shownHeight <= 0) continue;
+    heightK = min(
+      heightK,
+      (feet[i].dy - guard - entity.stack) / entity.shownHeight,
+    );
   }
   return heightK;
 }
@@ -149,14 +165,14 @@ Offset _footOnEllipse(double x) {
 List<Offset> _sideBySide(List<ArcEntity> entities, double k) {
   final total = entities.fold<double>(
         0,
-        (sum, e) => sum + (e.left + e.right) * k,
+        (sum, e) => sum + (e.shownLeft + e.shownRight) * k,
       ) +
       arcGap * (entities.length - 1);
   var cursor = arcCenterX - total / 2;
   final feet = <Offset>[];
   for (final entity in entities) {
-    feet.add(_footOnEllipse(cursor + entity.left * k));
-    cursor += (entity.left + entity.right) * k + arcGap;
+    feet.add(_footOnEllipse(cursor + entity.shownLeft * k));
+    cursor += (entity.shownLeft + entity.shownRight) * k + arcGap;
   }
   return feet;
 }

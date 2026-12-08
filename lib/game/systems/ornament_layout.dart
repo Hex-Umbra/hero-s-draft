@@ -75,6 +75,15 @@ const double drawerIconBelowTop = 22;
 /// Le nombre de statuts montrés avant le « +N ».
 const int shownStatusCount = 3;
 
+/// La marque du champion sur sa pile (spec P-05 vague 7, B5, B18 ;
+/// `maquettes_champion.py:50-56`) : la couronne, son côté, la distance de
+/// son centre au bord gauche de la barre et son gonflement à l'arrêt de la
+/// roulette ; la largeur des deux liserés de l'anneau d'or.
+const double championCrownSize = 26;
+const double championCrownGap = 22;
+const double championCrownPulse = 0.4;
+const double championRingWidth = 2;
+
 /// La pile au-dessus d'un ennemi, de bas en haut : la ligne des statuts, la
 /// barre, la marque du tier, les pastilles (§5.6).
 class EnemyStackLayout {
@@ -134,6 +143,22 @@ class EnemyStackLayout {
   /// l'arc la lit avant que l'ennemi ne soit posé.
   static double stackFor(Size markPixels) =>
       EnemyStackLayout.of(crown: Offset.zero, markPixels: markPixels).stack;
+
+  /// La couronne du champion : à gauche de la barre, à sa hauteur, hors de
+  /// la pile qu'elle ne décale pas ; [pulse], de 0 à 1, la gonfle sur place.
+  Rect championCrown({double pulse = 0}) {
+    final side = championCrownSize * (1 + championCrownPulse * pulse);
+    return Rect.fromCenter(
+      center: Offset(bar.left - championCrownGap, bar.center.dy),
+      width: side,
+      height: side,
+    );
+  }
+
+  /// L'anneau d'or de la barre : le liseré d'or contre elle, le sombre
+  /// autour, chacun le tracé de [championRingWidth] centré sur ce rectangle.
+  Rect get championRingGold => bar.inflate(championRingWidth / 2);
+  Rect get championRingDark => bar.inflate(championRingWidth * 1.5);
 
   /// Les centres de [count] icônes de statut, au pas de [statusPitch], centrés.
   List<Offset> iconCenters(int count) => _centered(count, statusRowY);
