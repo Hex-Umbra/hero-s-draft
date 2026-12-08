@@ -13,20 +13,18 @@ class XpCurveData {
   final List<int> xpPerLevelByAct;
 
   /// Le budget normal d'un acte (`EncounterRulesData.budgetAt`), sur lequel la
-  /// table se prolonge. Nul pour une courbe construite à la main : la dernière
-  /// valeur se répète alors (D67).
-  final double Function(int act)? budgetAt;
+  /// table se prolonge.
+  final double Function(int act) budgetAt;
 
-  const XpCurveData(this.xpPerLevelByAct, {this.budgetAt});
+  const XpCurveData(this.xpPerLevelByAct, {required this.budgetAt});
 
   /// Le palier d'XP à l'acte [act] : l'acte borné à 1 en dessous ; au-delà de
   /// la table, le dernier palier mis à l'échelle du budget, 3 325 × B(a) /
   /// B(15) pour une table de quinze actes.
   int thresholdFor(int act) {
     final last = xpPerLevelByAct.length;
-    final budget = budgetAt;
-    if (act > last && budget != null) {
-      return (xpPerLevelByAct.last * budget(act) / budget(last)).round();
+    if (act > last) {
+      return (xpPerLevelByAct.last * budgetAt(act) / budgetAt(last)).round();
     }
     return xpPerLevelByAct[min(max(act, 1), last) - 1];
   }
@@ -35,7 +33,7 @@ class XpCurveData {
   /// entier d'au moins 1 : un palier nul ferait boucler `gainXp` sans fin.
   factory XpCurveData.fromJson(
     Map<String, dynamic> json, {
-    double Function(int act)? budgetAt,
+    required double Function(int act) budgetAt,
   }) {
     final raw = json['xpPerLevelByAct'];
     if (raw is! List || raw.isEmpty) {

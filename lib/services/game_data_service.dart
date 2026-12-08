@@ -187,9 +187,15 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
         .forEach(loader.fault);
   }
 
+  // Sans règles lisibles, la faute est déjà levée et le démarrage échouera :
+  // la courbe se lit quand même, pour que ses propres fautes remontent avec
+  // les autres, sur un budget plat que personne ne lira.
   final xpCurve = await loader.loadDocument(
     'assets/data/xp_curve.json',
-    (json) => XpCurveData.fromJson(json, budgetAt: encounterRules?.budgetAt),
+    (json) => XpCurveData.fromJson(
+      json,
+      budgetAt: encounterRules?.budgetAt ?? (_) => 1,
+    ),
   );
 
   // Les icones d effet (spec §3.7, A39) : un document plat, qui fait lui

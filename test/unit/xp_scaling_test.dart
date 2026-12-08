@@ -10,13 +10,14 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'enemy_phase_helper.dart';
 import 'shipped_data.dart';
+import 'xp_curve_fixtures.dart';
 
 /// La courbe de D67, écrite ici et non lue dans le fichier : ces cas gardent
 /// la règle du palier ; `real_bundle_load_test.dart` garde la donnée livrée.
 const _d67 = XpCurveData([
   115, 200, 310, 480, 590, 775, 955, 1100, //
   1040, 1185, 1370, 1370, 1300, 1375, 1015,
-]);
+], budgetAt: flatBudget);
 
 void main() {
   // Le palier est dérivé de l'acte, jamais stocké (spec P-43 E3, §4.4, A8).

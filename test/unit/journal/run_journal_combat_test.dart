@@ -18,6 +18,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import '../intent_fixtures.dart';
 import '../shipped_data.dart';
 import 'journal_test_support.dart';
+import '../xp_curve_fixtures.dart';
 
 void main() {
   final goblin = EnemyData(
@@ -72,7 +73,7 @@ void main() {
       container = journalContainer(
         sink: sink,
         overrides: [
-          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200])),
+          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], budgetAt: flatBudget)),
         ],
       );
       run = container.read(runProvider.notifier);

@@ -5,6 +5,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/tutorial/tutorial_data.dart';
 import 'package:roguelike_card_game/tutorial/tutorial_prose.dart';
 import 'package:roguelike_card_game/tutorial/tutorial_step.dart';
+import '../unit/xp_curve_fixtures.dart';
 
 /// La prose du tutoriel ne recopie plus la liste des récompenses à la main
 /// (spec P-41, §8.1 : « la prose du tutoriel [...] lit le registre »).
@@ -106,7 +107,7 @@ void main() {
     expect(fillXpPlaceholders('{xpAct1} puis {xpAct2}', curve), '115 puis 250');
     // Une autre courbe, d'autres nombres : la prose ne recopie rien.
     expect(
-      fillXpPlaceholders('{xpAct1} puis {xpAct2}', const XpCurveData([70, 90])),
+      fillXpPlaceholders('{xpAct1} puis {xpAct2}', const XpCurveData([70, 90], budgetAt: flatBudget)),
       '70 puis 90',
     );
   });

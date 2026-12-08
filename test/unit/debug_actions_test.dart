@@ -30,6 +30,7 @@ import 'shipped_data.dart';
 import 'intent_fixtures.dart';
 import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
+import 'xp_curve_fixtures.dart';
 
 const paladin = HeroData(
   id: 'paladin',
@@ -49,7 +50,7 @@ const paladin = HeroData(
 const _d67 = XpCurveData([
   115, 200, 310, 480, 590, 775, 955, 1100, //
   1040, 1185, 1370, 1370, 1300, 1375, 1015,
-]);
+], budgetAt: flatBudget);
 
 /// Une run *debug*, seule dans laquelle `DebugActions` accepte d'agir.
 ProviderContainer _startedRun() {
