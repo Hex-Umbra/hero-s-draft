@@ -592,7 +592,17 @@ void main() {
         ]);
         final middle = entrants ~/ 2;
 
+        // L'ancre : les deux tirages ont les memes ennemis et le meme nombre
+        // d'entrants ; un ecart ici est un tirage qui diverge, pas l'echange.
         expect(eliteIds, hasLength(ids.length), reason: 'seed $seed');
+        expect(
+          EncounterSystem.boardEntrants(const [], [
+            for (final e in plain.enemies)
+              CombatController.scaledShare(e, families: rules.families),
+          ]),
+          entrants,
+          reason: 'seed $seed : le meme nombre d entrants',
+        );
         expect(elite.enemies[middle].isChampion, isTrue, reason: 'seed $seed');
         // La reserve : intacte.
         expect(eliteIds.skip(entrants), ids.skip(entrants), reason: 'seed $seed');

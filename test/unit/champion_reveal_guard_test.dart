@@ -180,8 +180,8 @@ void main() {
       expect(seen, [false, true]);
     });
 
-    test('la selection ne tire ni ne change aucune intention, l annoncee '
-        'reste (B171)', () {
+    test('lever puis baisser la garde ne tire ni ne change aucune intention, '
+        'l annoncee reste (B171)', () {
       final c = container();
       c.read(combatProvider.notifier)
           .initializeCombat(1, MapNodeType.elite, [rat], act: 6);
