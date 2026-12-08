@@ -177,7 +177,7 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   // La courbe d XP (spec P-43 E3, §3.2 ; D24) : un document plat, a cote
   // d `audio.json` — mais, a sa difference, elle fait echouer le demarrage.
   // Les regles des rencontres (spec P-05 vague 7, A1) : elles se lisent avant
-  // la courbe, dont la table se prolonge sur leur budget (A27).
+  // la courbe, dont la table se prolonge sur leur recompense (C14).
   final encounterRules = await loader.loadDocument(
     'assets/data/encounters.json',
     EncounterRulesData.fromJson,

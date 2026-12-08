@@ -7,8 +7,8 @@ import 'package:roguelike_card_game/models/map_node.dart';
 
 void main() {
   group('CombatDebugLogger Unit Tests', () {
-    test('logCombatInitialization ecrit le budget, les places, et le tier, m '
-        'et k de chaque ennemi (A34)', () {
+    test('logCombatInitialization ecrit le m de l acte, la recompense, les '
+        'places, et le tier, m, k, XP et or de chaque ennemi', () {
       // Le journal passe par `debugPrint` : on le capture pour lire ce qu'il
       // ecrit.
       final printed = StringBuffer();
@@ -32,16 +32,16 @@ void main() {
           act: 6,
           nodeType: MapNodeType.elite,
           encounter: Encounter(
-            budget: 472.5,
+            coefficient: 2.2,
+            reward: 472.5,
             places: 3,
             enemies: [
               EncounterShare(
                 data: mockEnemy,
-                share: 472.5,
-                coefficient: 7.875,
+                coefficient: 8.25,
                 attackRatio: 0.8,
-                hpBonusRatio: 0.6,
-                openTierSteps: 0,
+                hpBonusRatio: 0.7,
+                openTierSteps: 1,
                 isChampion: true,
                 xp: 473,
                 gold: 123,
@@ -52,9 +52,12 @@ void main() {
       }, returnsNormally);
 
       final log = printed.toString();
-      expect(log, contains('budget 472.50 · places 3'));
+      expect(log, contains('m 2.20 · recompense 472.5 · places 3'));
       expect(log, contains('Test Enemy (Tier 2) champion'));
-      expect(log, contains('m 7.875, attaque 6.300, pv 5.125, k 0'));
+      expect(log,
+          contains('m 8.250, attaque 6.600, pv 6.075, k 1, xp 473, or 123'));
+      expect(log, isNot(contains('budget')));
+      expect(log, isNot(contains('part ')));
       expect(log, isNot(contains('Level')));
       expect(log, isNot(contains('PlayerPower')));
     });
@@ -64,7 +67,12 @@ void main() {
         CombatDebugLogger.logCombatInitialization(
           act: 1,
           nodeType: null,
-          encounter: const Encounter(budget: 28, places: 1, enemies: []),
+          encounter: const Encounter(
+            coefficient: 1,
+            reward: 28,
+            places: 1,
+            enemies: [],
+          ),
         );
       }, returnsNormally);
     });

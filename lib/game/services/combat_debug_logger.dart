@@ -4,9 +4,9 @@ import '../systems/encounter_system.dart';
 
 /// Service responsible for logging combat initialization details with formatted output.
 class CombatDebugLogger {
-  /// Écrit la rencontre composée (spec P-05 vague 7, A34) : le budget du
-  /// nœud, les places tirées, puis le tier, la part, m et k de chaque ennemi,
-  /// le champion marqué.
+  /// Écrit la rencontre composée (spec P-05 vague 7, A34 ; lot 2, C18) : le
+  /// m de l'acte, la récompense du nœud, les places tirées, puis le tier, m,
+  /// k, l'XP et l'or de chaque ennemi, le champion marqué.
   static void logCombatInitialization({
     required int act,
     required MapNodeType? nodeType,
@@ -38,10 +38,12 @@ class CombatDebugLogger {
     buffer.writeln(buildLine('⚔️  COMBAT INITIALIZATION', prefix: '$bold$red', suffix: reset));
     buffer.writeln('$cyan├──────────────────────────────────────────────────────────────────────────────┤$reset');
 
-    buffer.writeln(buildLine('📊 BUDGET:', prefix: '$bold$yellow', suffix: reset));
+    buffer.writeln(buildLine('📊 SCALE:', prefix: '$bold$yellow', suffix: reset));
     buffer.writeln(buildLine('  • Act: ${act.toString().padRight(4)} Node Type: $nodeTypeString'));
     buffer.writeln(buildLine(
-      '    budget ${encounter.budget.toStringAsFixed(2)} · places ${encounter.places}',
+      '    m ${encounter.coefficient.toStringAsFixed(2)}'
+      ' · recompense ${encounter.reward.toStringAsFixed(1)}'
+      ' · places ${encounter.places}',
       prefix: green,
       suffix: reset,
     ));
@@ -52,11 +54,11 @@ class CombatDebugLogger {
       final data = enemy.data;
       final champion = enemy.isChampion ? ' champion' : '';
       final enemyLine = '  - ${data.nameEn} (Tier ${data.tier})$champion,'
-          ' part ${enemy.share.toStringAsFixed(2)},'
           ' m ${enemy.coefficient.toStringAsFixed(3)},'
           ' attaque ${enemy.attackCoefficient.toStringAsFixed(3)},'
           ' pv ${enemy.hpCoefficient.toStringAsFixed(3)},'
-          ' k ${enemy.openTierSteps}';
+          ' k ${enemy.openTierSteps},'
+          ' xp ${enemy.xp}, or ${enemy.gold}';
       buffer.writeln(buildLine(enemyLine, prefix: magenta, suffix: reset));
     }
 

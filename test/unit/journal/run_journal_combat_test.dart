@@ -5,7 +5,6 @@ import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/reward_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart';
-import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
@@ -16,7 +15,6 @@ import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import '../intent_fixtures.dart';
-import '../shipped_data.dart';
 import 'journal_test_support.dart';
 import '../xp_curve_fixtures.dart';
 
@@ -127,31 +125,33 @@ void main() {
       run.completeCurrentNode();
     }
 
-    test('la rencontre porte le budget, les places, le tier et m de chaque '
-        'ennemi', () {
+    test('la rencontre porte le m de l acte, les places, et m, k, XP et or de '
+        'chaque ennemi', () {
       combat.initializeCombat(1, MapNodeType.combat, [goblin]);
 
       final e = ofType('encounter').single;
       expect(e['nodeType'], 'combat');
-      // Le budget ne lit que l acte et le noeud : 28 a l acte 1 (A2).
-      expect(e['budget'], 28);
+      // Le m de l acte 1, avant le noeud, et la recompense du noeud (C18).
+      expect(e['m'], 1.0);
+      expect(e['reward'], 28);
       expect(e['places'], 1);
+      expect(e.containsKey('budget'), isFalse);
       expect(e.containsKey('enemyLevel'), isFalse);
       expect(e.containsKey('price'), isFalse);
       final enemies = (e['enemies'] as List).cast<Map<String, Object?>>();
       expect(enemies, hasLength(1));
-      // Seul, il prend tout le budget : m = 28 / 30, son prix de base.
+      // Seul au combat de l acte 1 : m = 1, toute la recompense.
       expect(enemies.single, {
         'id': 'goblin',
         'tier': 1,
-        'hp': 19, // 20 x 0,933
-        'damage': 5, // 5 x 0,933, arrondi
-        'share': 28.0,
-        'm': closeTo(28 / 30, 1e-9),
+        'hp': 20,
+        'damage': 5,
+        'm': closeTo(1, 1e-9),
         'k': 0,
         'champion': false,
+        'xp': 28,
+        'gold': 7,
       });
-      expect(EncounterSystem.basePrice(shippedEncounterRules(), goblin), 30);
     });
 
     test('la fin du tour du heros porte ses degats et ceux de l ennemi', () {

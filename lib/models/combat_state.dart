@@ -6,9 +6,9 @@ import 'fire_wave_report.dart';
 
 enum TurnPhase { player, enemy }
 
-/// Le nœud d'un combat : l'acte et le type de nœud, d'où se lit son budget
-/// (spec P-05 vague 7, A2 à A4). Écrit à l'ouverture, lu par l'ennemi du
-/// debug, qui prend la part d'un ennemi seul à ce budget (A16).
+/// Le nœud d'un combat : l'acte et le type de nœud, d'où se lisent son m et
+/// sa récompense (vague 7, lot 2, C3, C12). Écrit à l'ouverture, lu par
+/// l'ennemi du debug, qui prend l'échelle d'un ennemi seul à ce nœud (C17).
 @immutable
 class CombatScale {
   final int act;
@@ -73,7 +73,7 @@ class CombatState {
   /// chaîne (spec P-53, A12). **Jamais sérialisé**, comme [signaturesReadyOn].
   final FireWaveReport? fireWaveReport;
 
-  /// Le nœud du combat, d'où se lit son budget (A16).
+  /// Le nœud du combat, d'où se lisent son m et sa récompense (C17).
   final CombatScale scale;
 
   /// Les acteurs de la phase ennemie, figés à son premier pas (A21) : seuls

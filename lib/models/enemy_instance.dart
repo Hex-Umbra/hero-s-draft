@@ -44,8 +44,9 @@ class EnemyInstance {
   /// rôle par défaut.
   final PackRole? packRole;
 
-  /// m : sa part du budget sur son prix de base (spec P-05 vague 7, A11) ;
-  /// ses PV et sa Puissance de frappe en suivent, à leurs ratios. Un invoqué
+  /// m : le m de l'acte fois le multiplicateur du nœud, fois le poids du
+  /// champion s'il l'est (vague 7, lot 2, C3) ; ses PV et sa Puissance de
+  /// frappe en suivent, à leurs ratios. Un invoqué
   /// prend celui de son invocateur (A16) ; 1 hors d'une rencontre composée.
   final double coefficient;
 
@@ -57,8 +58,7 @@ class EnemyInstance {
   /// ce coefficient, et la famille `attack` le lit.
   double get attackCoefficient => coefficient * attackRatio;
 
-  /// La part du bonus de PV qu'il prend de sa part du budget (B228), 1 par
-  /// défaut ; un invoqué prend celle de son invocateur.
+  /// La part du bonus de PV qu'il prend de m (B228), 1 par défaut ; un invoqué prend celle de son invocateur.
   final double hpBonusRatio;
 
   /// 1 + [hpBonusRatio] × (m − 1) : ses PV sont ceux du fichier fois ce
@@ -70,19 +70,15 @@ class EnemyInstance {
   static double hpCoefficientOf(double coefficient, double hpBonusRatio) =>
       1 + hpBonusRatio * (coefficient - 1);
 
-  /// k : les crans de tier ouvert au-dessus du sien, au budget de son nœud
-  /// (A19) ; ce qu'ajoute une valeur douce.
+  /// k : les crans de tier ouvert au-dessus du sien, à l'acte de tier de son
+  /// nœud (C9) ; ce qu'ajoute une valeur douce.
   final int openTierSteps;
-
-  /// Sa part du budget du nœud (A11) ; 0 pour un invoqué, payé dans celle de
-  /// son invocateur.
-  final double share;
 
   /// Le champion d'une élite (A12) : la marque que la partie 2 affiche.
   final bool isChampion;
 
-  /// L'XP et l'or qu'il rapporte à sa mort, sa part fois le taux (A23) ; 0
-  /// pour un invoqué.
+  /// L'XP et l'or qu'il rapporte à sa mort, sa part de la récompense du nœud
+  /// au prorata de m (C13) ; 0 pour un invoqué.
   final int xpReward;
   final int goldReward;
 
@@ -186,7 +182,6 @@ class EnemyInstance {
     this.attackRatio = 1,
     this.hpBonusRatio = 1,
     this.openTierSteps = 0,
-    this.share = 0,
     this.isChampion = false,
     this.xpReward = 0,
     this.goldReward = 0,
@@ -210,7 +205,6 @@ class EnemyInstance {
     double? attackRatio,
     double? hpBonusRatio,
     int? openTierSteps,
-    double? share,
     bool? isChampion,
     int? xpReward,
     int? goldReward,
@@ -234,7 +228,6 @@ class EnemyInstance {
       attackRatio: attackRatio ?? this.attackRatio,
       hpBonusRatio: hpBonusRatio ?? this.hpBonusRatio,
       openTierSteps: openTierSteps ?? this.openTierSteps,
-      share: share ?? this.share,
       isChampion: isChampion ?? this.isChampion,
       xpReward: xpReward ?? this.xpReward,
       goldReward: goldReward ?? this.goldReward,
@@ -273,7 +266,6 @@ class EnemyInstance {
       attackRatio: (json['attackRatio'] as num?)?.toDouble() ?? 1,
       hpBonusRatio: (json['hpBonusRatio'] as num?)?.toDouble() ?? 1,
       openTierSteps: json['openTierSteps'] as int? ?? 0,
-      share: (json['share'] as num?)?.toDouble() ?? 0,
       isChampion: json['isChampion'] as bool? ?? false,
       xpReward: json['xpReward'] as int? ?? 0,
       goldReward: json['goldReward'] as int? ?? 0,
@@ -322,7 +314,6 @@ class EnemyInstance {
       'attackRatio': attackRatio,
       'hpBonusRatio': hpBonusRatio,
       'openTierSteps': openTierSteps,
-      'share': share,
       'isChampion': isChampion,
       'xpReward': xpReward,
       'goldReward': goldReward,

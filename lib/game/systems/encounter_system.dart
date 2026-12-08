@@ -7,13 +7,12 @@ import '../../models/data/enemy_data.dart';
 import '../../models/enemy_instance.dart';
 import 'pack_rules.dart';
 
-/// Un ennemi tiré et sa part du budget (spec P-05 vague 7, A11) : ce que le
-/// combat pose sur son instance.
+/// Un ennemi tiré, à son échelle (vague 7, lot 2, C3, C13) : ce que le combat
+/// pose sur son instance.
 @immutable
 class EncounterShare {
   const EncounterShare({
     required this.data,
-    required this.share,
     required this.coefficient,
     required this.attackRatio,
     required this.hpBonusRatio,
@@ -25,10 +24,8 @@ class EncounterShare {
 
   final EnemyData data;
 
-  /// Sa part du budget du nœud.
-  final double share;
-
-  /// m : sa part sur son prix de base ; 1 pour un ennemi `boss_` (A14).
+  /// m : le m de l'acte fois le multiplicateur du nœud, fois le poids du
+  /// champion s'il l'est (C3) ; 1 pour un ennemi `boss_` (B233).
   final double coefficient;
 
   /// Le ratio d'attaque de son nœud (B226) ; 1 pour un ennemi `boss_`.
@@ -38,49 +35,58 @@ class EncounterShare {
   /// frappe.
   double get attackCoefficient => coefficient * attackRatio;
 
-  /// La part du bonus de PV qu'il prend de sa part (B228), celle des règles.
+  /// La part du bonus de PV qu'il prend de m (B228), celle des règles.
   final double hpBonusRatio;
 
   /// 1 + [hpBonusRatio] × (m − 1) : ce que prennent ses PV.
   double get hpCoefficient =>
       EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio);
 
-  /// k : les crans de tier ouvert au-dessus du sien (A19).
+  /// k : les crans de tier ouvert au-dessus du sien, à l'acte de tier de son
+  /// nœud (C9).
   final int openTierSteps;
 
   /// Le champion d'une élite (A12).
   final bool isChampion;
 
-  /// Ce qu'il rapporte à sa mort : sa part fois le taux, arrondie (A23).
+  /// Ce qu'il rapporte à sa mort : la récompense du nœud au prorata de son m,
+  /// fois le taux, arrondie (C13).
   final int xp;
   final int gold;
 }
 
-/// Une rencontre composée : le budget du nœud, les places tirées, et les
-/// ennemis dans l'ordre du tirage, chacun avec sa part.
+/// Une rencontre composée : le m de l'acte, la récompense du nœud, les places
+/// tirées, et les ennemis dans l'ordre du tirage, chacun à son échelle (C18).
 @immutable
 class Encounter {
   const Encounter({
-    required this.budget,
+    required this.coefficient,
+    required this.reward,
     required this.places,
     required this.enemies,
   });
 
-  final double budget;
+  /// Le m de l'acte, avant le multiplicateur du nœud (C1).
+  final double coefficient;
 
-  /// Les places tirées (A5) ; 1 au boss, qui tire un seul ennemi (A14).
+  /// La récompense du nœud : R de l'acte fois le nœud de la récompense
+  /// (C11, C12).
+  final double reward;
+
+  /// Les places tirées (C5) ; 1 au boss, qui tire un seul ennemi (A14).
   final int places;
   final List<EncounterShare> enemies;
 }
 
-/// Le moteur des rencontres (spec P-05 vague 7, A2 à A16) : le budget ne lit
-/// que l'acte et le nœud ; il tire un nombre de places, un tier et un ennemi
-/// par place, puis partage le budget. Toutes ses valeurs viennent de
+/// Le moteur des rencontres (vague 7, lot 2, C1 à C17) : le m d'un ennemi
+/// vient de l'acte et du nœud ; le moteur tire un nombre de places, un tier
+/// et un ennemi par place à l'acte de tier du nœud, puis pose sur chacun son
+/// m, son k et sa part de la récompense. Toutes ses valeurs viennent de
 /// [EncounterRulesData].
 class EncounterSystem {
   static final Random _rng = Random();
 
-  /// Le multiplicateur de nœud du budget (A3).
+  /// Le multiplicateur de nœud du m (C3).
   static double nodeMultiplier(
     EncounterRulesData rules, {
     bool isBoss = false,
@@ -100,133 +106,129 @@ class EncounterSystem {
     return isBoss ? ratios.boss : (isElite ? ratios.elite : ratios.normal);
   }
 
-  /// Le budget d'un nœud de l'acte [act] : le budget normal fois le
-  /// multiplicateur du nœud (A2, A3).
-  static double nodeBudget(
+  /// Le m d'un nœud de l'acte [act] : le m de l'acte fois le multiplicateur
+  /// du nœud (C3), avant le poids du champion.
+  static double nodeCoefficient(
     EncounterRulesData rules,
     int act, {
     bool isBoss = false,
     bool isElite = false,
   }) =>
-      rules.budgetAt(act) *
+      rules.coefficientAt(act) *
       nodeMultiplier(rules, isBoss: isBoss, isElite: isElite);
 
-  /// Les places qu'un combat de l'acte [act] peut tirer, élite comprise, sur
-  /// le budget normal de l'acte (A5).
-  static ({int min, int max}) placeRange(EncounterRulesData rules, int act) {
-    final places = rules.places;
-    final most = 1 + (rules.budgetAt(act) / places.budgetPerPlace).floor();
-    return (min: (most / places.minDivisor).ceil(), max: most);
-  }
-
-  /// L'acte où le budget normal égale [budget], fractionnaire, sans arrondi
-  /// (A7) : entre deux actes, la courbe se lit en droite.
-  static double equivalentAct(EncounterRulesData rules, double budget) {
-    if (budget <= rules.budgetAt(1)) return 1;
-    var act = 1;
-    while (rules.budgetAt(act + 1) <= budget) {
-      act++;
-    }
-    final low = rules.budgetAt(act);
-    return act + (budget - low) / (rules.budgetAt(act + 1) - low);
-  }
-
-  /// Le poids de tirage du tier [tier] à [budget] (A7, A8) : le fondu à son
-  /// ouverture, puis la perte des tiers anciens, au plancher. 0 pour un tier
-  /// au-delà du dernier seuil.
-  static double tierWeight(EncounterRulesData rules, int tier, double budget) {
-    final opening = rules.tierOpeningActs;
-    if (tier < 1 || tier > opening.length + 1) return 0;
-    final curve = rules.weightCurve;
-    var openAct = 1;
-    var blend = 1.0;
-    if (tier > 1) {
-      openAct = opening[tier - 2];
-      final threshold = rules.budgetAt(openAct);
-      blend = ((budget / threshold - curve.blendFrom) / curve.blendSpan)
-          .clamp(0.0, 1.0);
-    }
-    final age = equivalentAct(rules, budget) - openAct;
-    final decayed =
-        pow(curve.decay, max(0.0, age - curve.decayAfterActs)).toDouble();
-    return blend * max(curve.floor, decayed);
-  }
-
-  /// k (A19) : le tier 1 plus les seuils que [budget] atteint, moins [tier],
-  /// au moins 0, fois le pas.
-  static int openTierSteps(EncounterRulesData rules, int tier, double budget) {
-    final open = 1 +
-        rules.tierThresholdBudgets.where((threshold) => budget >= threshold)
-            .length;
-    return max(0, open - tier) * rules.openTierStep;
-  }
-
-  /// Le prix de base d'un ennemi, sur son fichier (A10, B205), aux poids de
-  /// [EncounterRulesData.price] : ses PV divisés, plus son plus gros coup
-  /// pondéré, critique compris, plus le prix d'un effet s'il en porte un
-  /// (une fois, B58), le tout fois sa place ; un invocateur paie en plus
-  /// `max` fois le prix de base de son invoqué.
-  static double basePrice(EncounterRulesData rules, EnemyData data) {
-    final price = rules.price;
-    final own = data.maxHp / price.hpDivisor +
-        price.hitWeight * _biggestHit(data) * (1 + data.critChance / 100) +
-        (data.carriesEffect ? price.effectPrice : 0);
-    final link = data.summon;
-    return own * data.place +
-        (link == null ? 0 : link.max * basePrice(rules, link.enemy));
-  }
-
-  /// La plus grosse valeur d'un seul coup, sur toutes ses listes, phases
-  /// comprises (A10) ; 0 sans coup.
-  static int _biggestHit(EnemyData data) {
-    var biggest = 0;
-    for (final intent in data.allIntents) {
-      for (final effect in intent.effects) {
-        if (effect.effect.type == 'damage') {
-          biggest = max(biggest, effect.effect.value);
-        }
-      }
-    }
-    return biggest;
-  }
-
-  /// Le partage de [budget] entre les tirés [drawn] (A11) : la part de
-  /// chacun suit son prix de base, le poids de son tier et, pour le
-  /// [champion] (un indice dans [drawn]), le poids du champion ; la somme des
-  /// parts vaut [budget]. Le coefficient d'attaque de chacun est son m fois
-  /// [attackRatio], celui du nœud (B226).
-  static List<EncounterShare> share(
+  /// La récompense d'un nœud de l'acte [act] : R de l'acte fois le
+  /// multiplicateur de nœud de la récompense, distinct de celui du m (C11,
+  /// C12).
+  static double nodeReward(
     EncounterRulesData rules,
-    double budget,
-    List<EnemyData> drawn, {
-    int? champion,
-    double attackRatio = 1,
+    int act, {
+    bool isBoss = false,
+    bool isElite = false,
   }) {
-    double weightOf(int index) {
-      final data = drawn[index];
-      final tierWeight = rules.tierShareWeights[data.tier];
-      if (tierWeight == null) {
-        throw StateError(
-          '`${data.id}` : tier ${data.tier} sans poids dans les regles des '
-          'rencontres',
-        );
-      }
-      return basePrice(rules, data) *
-          tierWeight *
-          (index == champion ? rules.championWeight : 1);
-    }
+    final nodes = rules.reward.nodeMultipliers;
+    return rules.rewardAt(act) *
+        (isBoss ? nodes.boss : (isElite ? nodes.elite : nodes.normal));
+  }
 
-    final weights = [for (var i = 0; i < drawn.length; i++) weightOf(i)];
-    final total = weights.fold<double>(0, (sum, w) => sum + w);
+  /// Les places qu'un combat de l'acte [act] peut tirer, élite comprise
+  /// (C5).
+  static ({int min, int max}) placeRange(EncounterRulesData rules, int act) =>
+      (min: rules.minPlacesAt(act), max: rules.maxPlacesAt(act));
+
+  /// L'acte de tier d'un nœud de l'acte [act] : son acte plus le décalage de
+  /// son nœud (C6). Le fondu, l'âge et k d'un tier s'y lisent tous trois.
+  static int tierAct(
+    EncounterRulesData rules,
+    int act, {
+    bool isBoss = false,
+    bool isElite = false,
+  }) {
+    final offsets = rules.nodeActOffsets;
+    return act +
+        (isBoss ? offsets.boss : (isElite ? offsets.elite : offsets.normal));
+  }
+
+  /// Le poids de tirage du tier [tier] à un nœud de l'acte [act] : le fondu
+  /// et le vieillissement, à l'acte de tier du nœud (C7, C8).
+  static double tierWeight(
+    EncounterRulesData rules,
+    int tier,
+    int act, {
+    bool isBoss = false,
+    bool isElite = false,
+  }) =>
+      rules.tierWeightAt(
+        tier,
+        tierAct(rules, act, isBoss: isBoss, isElite: isElite),
+      );
+
+  /// k d'un ennemi du tier [tier] à un nœud de l'acte [act] : les crans de
+  /// tier ouvert à l'acte de tier du nœud (C9).
+  static int openTierSteps(
+    EncounterRulesData rules,
+    int tier,
+    int act, {
+    bool isBoss = false,
+    bool isElite = false,
+  }) =>
+      rules.openStepsAt(
+        tier,
+        tierAct(rules, act, isBoss: isBoss, isElite: isElite),
+      );
+
+  /// Les tirés [drawn] d'un nœud de l'acte [act], à leur échelle, dans leur
+  /// ordre : à chacun le m du nœud, fois le poids du champion pour le
+  /// [champion] (un indice dans [drawn]), son k et le ratio d'attaque du
+  /// nœud (C3, C9) ; un `boss_` garde m = 1 et k = 0 (B233). La récompense du
+  /// nœud se partage au prorata des m, tous les tirés comptés, plateau et
+  /// réserve ; chacun s'arrondit seul (C13).
+  static List<EncounterShare> scale(
+    EncounterRulesData rules,
+    List<EnemyData> drawn, {
+    required int act,
+    bool isBoss = false,
+    bool isElite = false,
+    int? champion,
+  }) {
+    final m = nodeCoefficient(rules, act, isBoss: isBoss, isElite: isElite);
+    final ratio = attackRatio(rules, isBoss: isBoss, isElite: isElite);
+    final coefficients = [
+      for (var i = 0; i < drawn.length; i++)
+        isCustomBoss(drawn[i])
+            ? 1.0
+            : m * (i == champion ? rules.championWeight : 1),
+    ];
+    final total = coefficients.fold<double>(0, (sum, c) => sum + c);
+    final reward = nodeReward(rules, act, isBoss: isBoss, isElite: isElite);
+    final xp = reward * rules.reward.xpRate;
+    final gold = reward * rules.reward.goldRate;
     return [
       for (var i = 0; i < drawn.length; i++)
-        _shareOf(rules, drawn[i], budget * weights[i] / total, budget,
-            isChampion: i == champion, attackRatio: attackRatio),
+        EncounterShare(
+          data: drawn[i],
+          coefficient: coefficients[i],
+          attackRatio: isCustomBoss(drawn[i]) ? 1 : ratio,
+          hpBonusRatio: rules.hpBonusRatio,
+          openTierSteps: isCustomBoss(drawn[i])
+              ? 0
+              : openTierSteps(
+                  rules,
+                  drawn[i].tier,
+                  act,
+                  isBoss: isBoss,
+                  isElite: isElite,
+                ),
+          isChampion: i == champion,
+          xp: (xp * coefficients[i] / total).round(),
+          gold: (gold * coefficients[i] / total).round(),
+        ),
     ];
   }
 
-  /// La part de [data] seul au budget d'un nœud de l'acte [act] : tout le
-  /// budget, au m de son prix de base. Celle de l'ennemi du debug (A16).
+  /// [data] seul à un nœud de l'acte [act] : le m du nœud, sans champion, et
+  /// toute la récompense du nœud (C17). Celui de l'ennemi du debug et du
+  /// Gobelin du tutoriel.
   static EncounterShare alone(
     EncounterRulesData rules,
     EnemyData data, {
@@ -234,44 +236,17 @@ class EncounterSystem {
     bool isBoss = false,
     bool isElite = false,
   }) =>
-      share(
-        rules,
-        nodeBudget(rules, act, isBoss: isBoss, isElite: isElite),
-        [data],
-        attackRatio: attackRatio(rules, isBoss: isBoss, isElite: isElite),
-      ).single;
-
-  static EncounterShare _shareOf(
-    EncounterRulesData rules,
-    EnemyData data,
-    double share,
-    double budget, {
-    required bool isChampion,
-    required double attackRatio,
-  }) {
-    final custom = isCustomBoss(data);
-    return EncounterShare(
-      data: data,
-      share: share,
-      coefficient: custom ? 1 : share / basePrice(rules, data),
-      attackRatio: custom ? 1 : attackRatio,
-      hpBonusRatio: rules.hpBonusRatio,
-      openTierSteps: custom ? 0 : openTierSteps(rules, data.tier, budget),
-      isChampion: isChampion,
-      xp: (share * rules.revenue.xpPerBudget).round(),
-      gold: (share * rules.revenue.goldPerBudget).round(),
-    );
-  }
+      scale(rules, [data], act: act, isBoss: isBoss, isElite: isElite).single;
 
   /// Un ennemi `boss_`, écrit à la main : il garde m = 1, k = 0 et ses
-  /// stats écrites, effets compris (A14).
+  /// stats écrites, effets compris (A14, B233).
   static bool isCustomBoss(EnemyData data) => data.id.startsWith('boss_');
 
-  /// Compose la rencontre d'un nœud de l'acte [act] parmi [pool] (A5 à A16) :
-  /// au boss, un seul ennemi d'une place au moins, tout le budget ;
-  /// ailleurs, un nombre de places, un tier et un ennemi par place, et à
-  /// l'élite un champion parmi ceux qui entrent sur le plateau, assis à
-  /// l'indice ⌊n/2⌋ des n entrants (B11).
+  /// Compose la rencontre d'un nœud de l'acte [act] parmi [pool] (C3 à C9,
+  /// C13) : au boss, un seul ennemi d'une place au moins ; ailleurs, un
+  /// nombre de places, puis un tier et un ennemi par place, tirés à l'acte de
+  /// tier du nœud, et à l'élite un champion parmi ceux qui entrent sur le
+  /// plateau, assis à l'indice ⌊n/2⌋ des n entrants (B11).
   static Encounter compose({
     required EncounterRulesData rules,
     required List<EnemyData> pool,
@@ -281,22 +256,24 @@ class EncounterSystem {
     Random? random,
   }) {
     final rng = random ?? _rng;
-    final budget = nodeBudget(rules, act, isBoss: isBoss, isElite: isElite);
-    final ratio = attackRatio(rules, isBoss: isBoss, isElite: isElite);
+    double weightOf(int tier) =>
+        tierWeight(rules, tier, act, isBoss: isBoss, isElite: isElite);
+    final coefficient = rules.coefficientAt(act);
+    final reward = nodeReward(rules, act, isBoss: isBoss, isElite: isElite);
 
     if (isBoss) {
       final boss = _drawOne(
-        rules,
         pool.where((enemy) => enemy.place >= rules.bossMinPlace),
-        budget,
+        weightOf,
         rng,
       );
       return Encounter(
-        budget: budget,
+        coefficient: coefficient,
+        reward: reward,
         places: 1,
         enemies: boss == null
             ? const []
-            : share(rules, budget, [boss], attackRatio: ratio),
+            : scale(rules, [boss], act: act, isBoss: true),
       );
     }
 
@@ -306,9 +283,8 @@ class EncounterSystem {
     var left = places.toDouble();
     while (left > 0) {
       final enemy = _drawOne(
-        rules,
         pool.where((candidate) => footprint(candidate).places <= left),
-        budget,
+        weightOf,
         rng,
       );
       if (enemy == null) break;
@@ -318,32 +294,36 @@ class EncounterSystem {
 
     final entrants = isElite ? _entrantsOf(drawn) : 0;
     final champion = entrants > 0 ? rng.nextInt(entrants) : null;
-    final shares = share(
+    final scaled = scale(
       rules,
-      budget,
       drawn,
+      act: act,
+      isElite: isElite,
       champion: champion,
-      attackRatio: ratio,
     );
     if (champion != null) {
       // B11 : le champion prend la place du milieu des entrants, celle de
       // l'ennemi qui l'occupait devient la sienne ; les voisins d'une
       // explosion se lisent dans l'ordre de l'état.
       final middle = entrants ~/ 2;
-      final seated = shares[champion];
-      shares[champion] = shares[middle];
-      shares[middle] = seated;
+      final seated = scaled[champion];
+      scaled[champion] = scaled[middle];
+      scaled[middle] = seated;
     }
-    return Encounter(budget: budget, places: places, enemies: shares);
+    return Encounter(
+      coefficient: coefficient,
+      reward: reward,
+      places: places,
+      enemies: scaled,
+    );
   }
 
-  /// Un ennemi de [fitting] : un tier selon les poids de la courbe à
-  /// [budget], parmi ceux qui ont un candidat, puis un candidat de ce tier,
-  /// uniforme (A6) ; nul si aucun tier ne pèse.
+  /// Un ennemi de [fitting] : un tier selon [weightOf], parmi ceux qui ont un
+  /// candidat, puis un candidat de ce tier, uniforme (A6) ; nul si aucun tier
+  /// ne pèse.
   static EnemyData? _drawOne(
-    EncounterRulesData rules,
     Iterable<EnemyData> fitting,
-    double budget,
+    double Function(int tier) weightOf,
     Random rng,
   ) {
     final byTier = <int, List<EnemyData>>{};
@@ -351,7 +331,7 @@ class EncounterSystem {
       byTier.putIfAbsent(enemy.tier, () => []).add(enemy);
     }
     final weights = {
-      for (final tier in byTier.keys) tier: tierWeight(rules, tier, budget),
+      for (final tier in byTier.keys) tier: weightOf(tier),
     }..removeWhere((_, weight) => weight <= 0);
     if (weights.isEmpty) return null;
 

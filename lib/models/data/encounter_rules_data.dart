@@ -63,8 +63,8 @@ class EffectFamilyTable {
   }
 }
 
-/// Une valeur par type de nœud : les multiplicateurs du budget (A3), les
-/// ratios d'attaque (B226).
+/// Une valeur par type de nœud : les multiplicateurs du m (C3) et de la
+/// récompense (C12), les ratios d'attaque (B226).
 class NodeMultipliers {
   final double normal;
   final double elite;
@@ -134,16 +134,11 @@ class RewardRules {
   }
 }
 
-/// La courbe de poids d'un tier (A7, A8) : le fondu à l'ouverture, puis la
+/// La courbe de poids d'un tier (C7, C8) : le fondu à l'ouverture, puis la
 /// perte de poids des tiers anciens, qui ne descend pas sous [floor].
 class TierWeightCurve {
   /// Le plus petit poids d'un tier ancien, en part du plein poids (A8).
   final double floor;
-
-  /// Le fondu va de `blendFrom` à `blendFrom + blendSpan` fois le budget du
-  /// seuil du tier : (b / S - blendFrom) / blendSpan, borné à [0, 1].
-  final double blendFrom;
-  final double blendSpan;
 
   /// Le fondu va de l'acte d'ouverture moins [fadeActs] à l'acte d'ouverture
   /// plus [fadeActs] (C7).
@@ -155,20 +150,14 @@ class TierWeightCurve {
 
   const TierWeightCurve({
     required this.floor,
-    required this.blendFrom,
-    required this.blendSpan,
     required this.fadeActs,
     required this.decay,
     required this.decayAfterActs,
   });
 }
 
-/// Le nombre de places d'un combat (A5) : au plus 1 + ⌊budget normal /
-/// [budgetPerPlace]⌋, au moins ⌈maximum / [minDivisor]⌉.
+/// Le nombre de places d'un combat (C5).
 class PlaceRules {
-  final double budgetPerPlace;
-  final int minDivisor;
-
   /// Un acte de plus par place au maximum, et par place au minimum (C5) :
   /// max(a) = 1 + ⌊(a − 1) / maxEvery⌋, min(a) = 1 + ⌊(a − 1) / minEvery⌋ sous
   /// le maximum.
@@ -176,34 +165,9 @@ class PlaceRules {
   final int minEvery;
 
   const PlaceRules({
-    required this.budgetPerPlace,
-    required this.minDivisor,
     required this.maxEvery,
     required this.minEvery,
   });
-}
-
-/// Les poids du prix de base d'un ennemi (A10, B205, B58) : PV / [hpDivisor],
-/// plus [hitWeight] fois son plus gros coup, plus [effectPrice] s'il porte un
-/// effet.
-class PriceRules {
-  final double hpDivisor;
-  final double hitWeight;
-  final double effectPrice;
-
-  const PriceRules({
-    required this.hpDivisor,
-    required this.hitWeight,
-    required this.effectPrice,
-  });
-}
-
-/// Les taux qui convertissent un point de budget en récompense (A25, A26).
-class RevenueRates {
-  final double xpPerBudget;
-  final double goldPerBudget;
-
-  const RevenueRates({required this.xpPerBudget, required this.goldPerBudget});
 }
 
 /// Le déroulé de la sélection du champion et de sa croissance (spec P-05
@@ -243,8 +207,9 @@ class ChampionRevealRules {
   });
 }
 
-/// Les règles des rencontres (spec P-05 vague 7, A1) : la courbe du budget, le
-/// nœud, le prix de base, l'ouverture des tiers, les familles de valeurs, le revenu — lues dans
+/// Les règles des rencontres (spec P-05 vague 7, A1 ; lot 2, C1 à C19) : la
+/// courbe du m, le nœud, les places, l'ouverture des tiers, la table de
+/// récompense, les familles de valeurs — lues dans
 /// `assets/data/encounters.json`.
 ///
 /// Un document de configuration, pas une entité : ni id, ni dossier, comme
@@ -255,14 +220,6 @@ class EncounterRulesData {
   /// La courbe du m de l'acte (C1, C2).
   final CoefficientCurve coefficient;
 
-  /// Le budget normal des premiers actes, un par acte (A2).
-  final List<double> firstActsBudgets;
-
-  /// Le budget normal à partir de l'acte suivant la liste : base + perAct ×
-  /// (acte − 1).
-  final double lateBase;
-  final double latePerAct;
-
   /// Le multiplicateur de nœud du m (C3) ; celui de la récompense est
   /// [RewardRules.nodeMultipliers] (C12).
   final NodeMultipliers nodeMultipliers;
@@ -272,15 +229,15 @@ class EncounterRulesData {
   /// le prennent pas.
   final NodeMultipliers attackRatios;
 
-  /// La part du bonus de PV qu'un ennemi prend de sa part du budget (B228) :
+  /// La part du bonus de PV qu'un ennemi prend de son m (B228) :
   /// ses PV sont ceux du fichier fois 1 + ratio × (m − 1). À 1, ses PV
   /// suivent m entier.
   final double hpBonusRatio;
 
   final PlaceRules places;
 
-  /// Le poids de part du champion d'une élite, en plus de celui de son tier
-  /// (A11, A12).
+  /// Le poids du champion d'une élite : son m est celui du nœud fois ce
+  /// poids (A12, C3).
   final double championWeight;
 
   /// Le déroulé de sa sélection à l'écran (B16).
@@ -289,8 +246,6 @@ class EncounterRulesData {
   /// La plus petite place d'un ennemi que le boss tire (B218).
   final double bossMinPlace;
 
-  final PriceRules price;
-
   /// Les actes où s'ouvrent les tiers 2, 3, … (A7) : le premier est celui du
   /// tier 2.
   final List<int> tierOpeningActs;
@@ -298,17 +253,11 @@ class EncounterRulesData {
   /// Le décalage d'acte de tier de chaque nœud (C6).
   final NodeActOffsets nodeActOffsets;
 
-  /// Le poids de part de chaque tier d'ennemi livré (A11) ; un tier sans poids
-  /// est refusé au chargement (A9).
-  final Map<int, double> tierShareWeights;
-
   final TierWeightCurve weightCurve;
 
   /// Le pas de « tier ouvert » : ce que chaque cran ajoute à une valeur douce
   /// (A19).
   final int openTierStep;
-
-  final RevenueRates revenue;
 
   /// La table de récompense (C11 à C13).
   final RewardRules reward;
@@ -317,9 +266,6 @@ class EncounterRulesData {
 
   const EncounterRulesData({
     required this.coefficient,
-    required this.firstActsBudgets,
-    required this.lateBase,
-    required this.latePerAct,
     required this.nodeMultipliers,
     required this.attackRatios,
     required this.hpBonusRatio,
@@ -327,13 +273,10 @@ class EncounterRulesData {
     required this.championWeight,
     required this.championReveal,
     required this.bossMinPlace,
-    required this.price,
     required this.tierOpeningActs,
     required this.nodeActOffsets,
-    required this.tierShareWeights,
     required this.weightCurve,
     required this.openTierStep,
-    required this.revenue,
     required this.reward,
     required this.families,
   });
@@ -399,24 +342,8 @@ class EncounterRulesData {
   int openStepsAt(int tier, int tierAct) =>
       max(0, openTiersAt(tierAct) - tier) * openTierStep;
 
-  /// Le budget d'un combat normal à l'acte [act], avant le multiplicateur de
-  /// nœud (A2). Un acte sous 1 se lit comme l'acte 1.
-  double budgetAt(int act) {
-    final index = act < 1 ? 1 : act;
-    return index <= firstActsBudgets.length
-        ? firstActsBudgets[index - 1]
-        : lateBase + latePerAct * (index - 1);
-  }
-
-  /// Le budget des seuils d'ouverture, lu sur la courbe : un budget recalibré
-  /// déplace le sien (A7).
-  List<double> get tierThresholdBudgets => [
-        for (final act in tierOpeningActs) budgetAt(act),
-      ];
-
   static const _rootKeys = [
     'coefficient',
-    'budget',
     'nodeMultipliers',
     'attackRatios',
     'damping',
@@ -424,9 +351,7 @@ class EncounterRulesData {
     'places',
     'champion',
     'boss',
-    'price',
     'tiers',
-    'revenue',
     'reward',
     'families',
   ];
@@ -439,16 +364,10 @@ class EncounterRulesData {
     'xpRate',
     'goldRate',
   ];
-  static const _budgetKeys = ['firstActs', 'base', 'perAct'];
   static const _nodeKeys = ['normal', 'elite', 'boss'];
   static const _dampingKeys = ['exponent'];
   static const _hpBonusKeys = ['ratio'];
-  static const _placesKeys = [
-    'budgetPerPlace',
-    'minDivisor',
-    'maxEvery',
-    'minEvery',
-  ];
+  static const _placesKeys = ['maxEvery', 'minEvery'];
   static const _championKeys = ['weight', 'reveal'];
   static const _revealKeys = [
     'startDelay',
@@ -460,34 +379,24 @@ class EncounterRulesData {
     'handDelay',
   ];
   static const _bossKeys = ['minPlace'];
-  static const _priceKeys = ['hpDivisor', 'hitWeight', 'effectPrice'];
   static const _tiersKeys = [
     'openingActs',
     'nodeActOffsets',
-    'shareWeights',
     'weightCurve',
     'openStep',
   ];
-  static const _curveKeys = [
-    'floor',
-    'blendFrom',
-    'blendSpan',
-    'fadeActs',
-    'decay',
-    'decayAfterActs',
-  ];
-  static const _revenueKeys = ['xpPerBudget', 'goldPerBudget'];
+  static const _curveKeys = ['floor', 'fadeActs', 'decay', 'decayAfterActs'];
   static const _familyFieldKeys = ['value', 'duration', 'hits', 'pierce'];
 
   /// Lit les règles. Refuse, en nommant la clé : une clé inconnue ou absente,
-  /// un nombre négatif ou nul là où il en faut un positif, des actes de seuil
-  /// non croissants, un poids pour un tier qui n'a pas d'acte d'ouverture, une
-  /// ligne de [EnemyEffect.castable] sans famille, une famille pour un effet
-  /// que la table ne connaît pas.
+  /// un nombre négatif ou nul là où il en faut un positif, un entier attendu
+  /// qui n'en est pas un, une courbe du m qui recule, des actes de seuil non
+  /// croissants, une table de récompense vide, non croissante ou au-dessus de
+  /// sa droite, une ligne de [EnemyEffect.castable] sans famille, une famille
+  /// pour un effet que la table ne connaît pas.
   factory EncounterRulesData.fromJson(Map<String, dynamic> json) {
     _checkKeys(json, _rootKeys, 'encounters');
     final coefficient = _section(json, 'coefficient', _coefficientKeys);
-    final budget = _section(json, 'budget', _budgetKeys);
     final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
     final attack = _section(json, 'attackRatios', _nodeKeys);
     final damping = _section(json, 'damping', _dampingKeys);
@@ -496,10 +405,8 @@ class EncounterRulesData {
     final champion = _section(json, 'champion', _championKeys);
     final reveal = _section(champion, 'reveal', _revealKeys, 'champion.');
     final boss = _section(json, 'boss', _bossKeys);
-    final price = _section(json, 'price', _priceKeys);
     final tiers = _section(json, 'tiers', _tiersKeys);
     final curve = _section(tiers, 'weightCurve', _curveKeys, 'tiers.');
-    final revenue = _section(json, 'revenue', _revenueKeys);
     final reward = _section(json, 'reward', _rewardKeys);
     final rewardNodes = _section(reward, 'nodeMultipliers', _nodeKeys, 'reward.');
     final actOffsets = _section(tiers, 'nodeActOffsets', _nodeKeys, 'tiers.');
@@ -513,25 +420,6 @@ class EncounterRulesData {
           'l acte 2, trouve ${ints[i]} en position ${i + 1}',
         );
       }
-    }
-
-    final weights = tiers['shareWeights'];
-    if (weights is! Map<String, dynamic> || weights.isEmpty) {
-      throw const FormatException(
-        'encounters : "shareWeights" doit etre un objet non vide, un poids '
-        'par numero de tier',
-      );
-    }
-    final tierShareWeights = <int, double>{};
-    for (final entry in weights.entries) {
-      final tier = int.tryParse(entry.key);
-      if (tier == null || tier < 1 || tier > ints.length + 1) {
-        throw FormatException(
-          'encounters : "shareWeights" porte le tier "${entry.key}" ; un tier '
-          'va de 1 a ${ints.length + 1}, un par acte d ouverture plus le premier',
-        );
-      }
-      tierShareWeights[tier] = _positive(entry.value, 'shareWeights');
     }
 
     final floor = _positive(curve['floor'], 'floor');
@@ -549,10 +437,6 @@ class EncounterRulesData {
       );
     }
 
-    final firstBudgets = _actsTable(budget, 'budget');
-    final lateBase = _positive(budget['base'], 'base');
-    final latePerAct = _positive(budget['perAct'], 'perAct');
-    _checkLine(firstBudgets, lateBase, latePerAct);
     final rewardActs = _actsTable(reward, 'reward');
     final rewardBase = _positive(reward['base'], 'base');
     final rewardPerAct = _positive(reward['perAct'], 'perAct');
@@ -571,9 +455,6 @@ class EncounterRulesData {
         slope: _positive(coefficient['slope'], 'slope'),
         slopeFactor: slopeFactor,
       ),
-      firstActsBudgets: List.unmodifiable(firstBudgets),
-      lateBase: lateBase,
-      latePerAct: latePerAct,
       nodeMultipliers: NodeMultipliers(
         _positive(nodes['normal'], 'normal'),
         _positive(nodes['elite'], 'elite'),
@@ -586,39 +467,25 @@ class EncounterRulesData {
       ),
       hpBonusRatio: _positive(hpBonus['ratio'], 'hpBonus.ratio'),
       places: PlaceRules(
-        budgetPerPlace: _positive(places['budgetPerPlace'], 'budgetPerPlace'),
-        minDivisor: _positiveInt(places['minDivisor'], 'minDivisor'),
         maxEvery: _positiveInt(places['maxEvery'], 'maxEvery'),
         minEvery: _positiveInt(places['minEvery'], 'minEvery'),
       ),
       championWeight: _positive(champion['weight'], 'weight'),
       championReveal: _reveal(reveal),
       bossMinPlace: _positive(boss['minPlace'], 'minPlace'),
-      price: PriceRules(
-        hpDivisor: _positive(price['hpDivisor'], 'hpDivisor'),
-        hitWeight: _positive(price['hitWeight'], 'hitWeight'),
-        effectPrice: _positive(price['effectPrice'], 'effectPrice'),
-      ),
       tierOpeningActs: List.unmodifiable(ints),
       nodeActOffsets: NodeActOffsets(
         _offset(actOffsets['normal'], 'nodeActOffsets.normal'),
         _offset(actOffsets['elite'], 'nodeActOffsets.elite'),
         _offset(actOffsets['boss'], 'nodeActOffsets.boss'),
       ),
-      tierShareWeights: Map.unmodifiable(tierShareWeights),
       weightCurve: TierWeightCurve(
         floor: floor,
-        blendFrom: _positive(curve['blendFrom'], 'blendFrom'),
-        blendSpan: _positive(curve['blendSpan'], 'blendSpan'),
         fadeActs: _positiveInt(curve['fadeActs'], 'fadeActs'),
         decay: decay,
         decayAfterActs: _positiveInt(curve['decayAfterActs'], 'decayAfterActs'),
       ),
       openTierStep: _positiveInt(tiers['openStep'], 'openStep'),
-      revenue: RevenueRates(
-        xpPerBudget: _positive(revenue['xpPerBudget'], 'xpPerBudget'),
-        goldPerBudget: _positive(revenue['goldPerBudget'], 'goldPerBudget'),
-      ),
       reward: RewardRules(
         firstActs: List.unmodifiable(rewardActs),
         base: rewardBase,
@@ -638,8 +505,8 @@ class EncounterRulesData {
     );
   }
 
-  /// Les premiers actes d'une table par acte, ici le budget ou la récompense
-  /// ([where]) : au moins un, strictement croissants.
+  /// Les premiers actes de la table de récompense ([where]) : au moins un,
+  /// strictement croissants.
   static List<double> _actsTable(Map<String, dynamic> section, String where) {
     final firstActs = _list(section, 'firstActs', '$where.firstActs');
     if (firstActs.isEmpty) {

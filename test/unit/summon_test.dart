@@ -402,12 +402,11 @@ void main() {
   group('L echelle, la strategie et les acteurs de la phase', () {
     test('l invoque prend le m de son invocateur', () {
       // Le Meneur a m = 2,5 et k = 1 : son Rat aussi, et il ne rapporte rien
-      // (A16) ; sa part est dans celle du Meneur.
+      // (A16, C13).
       pose([
         leader().copyWith(
           coefficient: 2.5,
           openTierSteps: 1,
-          share: 156.875,
           xpReward: 157,
           goldReward: 41,
         ),
@@ -420,7 +419,6 @@ void main() {
       expect(summoned.openTierSteps, 1);
       expect(summoned.stats.maxPv, 20); // 8 x 2,5
       expect(summoned.stats.might, 8); // 3 x 2,5, arrondi
-      expect(summoned.share, 0);
       expect(summoned.xpReward, 0);
       expect(summoned.goldReward, 0);
       expect(summoned.isChampion, isFalse);

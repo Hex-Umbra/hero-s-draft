@@ -4,11 +4,6 @@
     "slope": 0.2,
     "slopeFactor": 2
   },
-  "budget": {
-    "firstActs": [28, 61, 122, 176, 278],
-    "base": 40,
-    "perAct": 55
-  },
   "nodeMultipliers": {
     "normal": 1,
     "elite": 1.5,
@@ -26,8 +21,6 @@
     "ratio": 0.7
   },
   "places": {
-    "budgetPerPlace": 100,
-    "minDivisor": 3,
     "maxEvery": 2,
     "minEvery": 3
   },
@@ -46,28 +39,16 @@
   "boss": {
     "minPlace": 1
   },
-  "price": {
-    "hpDivisor": 4,
-    "hitWeight": 5,
-    "effectPrice": 6
-  },
   "tiers": {
     "openingActs": [6, 11, 16, 21],
     "nodeActOffsets": { "normal": 0, "elite": 3, "boss": 3 },
-    "shareWeights": { "1": 1, "2": 1.25, "3": 1.5 },
     "weightCurve": {
       "floor": 0.25,
-      "blendFrom": 0.8,
-      "blendSpan": 0.4,
       "fadeActs": 1,
       "decay": 0.9,
       "decayAfterActs": 8
     },
     "openStep": 1
-  },
-  "revenue": {
-    "xpPerBudget": 1,
-    "goldPerBudget": 0.26
   },
   "reward": {
     "firstActs": [28, 61, 122, 176, 278],

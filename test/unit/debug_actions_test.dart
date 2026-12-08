@@ -345,11 +345,12 @@ void main() {
       expect(container.read(runProvider).heroStats, same(posed));
     });
 
-    test('l ennemi du debug prend la part d un ennemi seul', () {
+    test('l ennemi du debug prend le m du noeud courant', () {
       final container = _startedRun();
       addTearDown(container.dispose);
       final a = freshGoblin();
-      // L elite de l acte 4 : 176 x 1,5 = 264 de budget.
+      // L elite de l acte 4 : m 1,6 x 1,5 = 2,4 ; 176 x 1,5 = 264 de
+      // recompense ; ses tiers lus a l acte 7.
       container.read(combatProvider.notifier).updateState(
             CombatState(
               enemies: [a],
@@ -364,16 +365,15 @@ void main() {
       expect(enemies.first.id, a.id);
       final spawned = enemies.last;
       expect(spawned.id, isNot(a.id));
-      // Seul, il prend tout le budget : m = 264 / 30, son prix de base
-      // (20/4 + 5 x 5).
-      expect(spawned.share, 264);
-      expect(spawned.coefficient, closeTo(264 / 30, 1e-9));
+      // Seul, il prend le m du noeud, sans champion, et toute la recompense
+      // (C17).
+      expect(spawned.coefficient, closeTo(2.4, 1e-9));
       // B228 : les PV prennent 0,7 du bonus de m.
-      expect(spawned.stats.maxPv, 129); // 20 x (1 + 0,7 x 7,8) = 129,2
-      expect(spawned.stats.currentPv, 129);
+      expect(spawned.stats.maxPv, 40); // 20 x (1 + 0,7 x 1,4) = 39,6
+      expect(spawned.stats.currentPv, 40);
       // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
-      expect(spawned.stats.might, 35); // 5 x 8,8 x 0,8 = 35,2
-      expect(spawned.openTierSteps, 0);
+      expect(spawned.stats.might, 10); // 5 x 2,4 x 0,8 = 9,6
+      expect(spawned.openTierSteps, 1);
       expect(spawned.xpReward, 264);
       expect(spawned.goldReward, 69); // 264 x 0,26
       expect(spawned.isChampion, isFalse);

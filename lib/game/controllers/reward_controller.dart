@@ -109,8 +109,8 @@ class RewardController extends Notifier<RewardState> {
     Random? random,
   }) {
     // 1. L'XP et l'or : la somme de ce que chaque ennemi vaincu porte, sa
-    // part du budget posée à la composition (spec P-05 vague 7, A23). Un
-    // invoqué ne porte rien.
+    // part de la récompense du nœud posée à la composition (vague 7, lot 2,
+    // C13). Un invoqué ne porte rien.
     int totalXp = 0;
     int totalGold = 0;
     for (final enemy in defeatedEnemies) {

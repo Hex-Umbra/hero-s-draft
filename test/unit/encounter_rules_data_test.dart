@@ -7,8 +7,8 @@ import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
-/// Les regles des rencontres (spec P-05 vague 7, A1 a A3, A7 a A9, A17 a A19,
-/// A25, A26) : `assets/data/encounters.json` et son modele.
+/// Les regles des rencontres (spec P-05 vague 7, A1, A17, A18 ; lot 2, C1 a
+/// C19) : `assets/data/encounters.json` et son modele.
 void main() {
   Map<String, dynamic> shipped() =>
       jsonDecode(File('assets/data/encounters.json').readAsStringSync())
@@ -43,17 +43,11 @@ void main() {
   List<Map<String, dynamic>> families(Map<String, dynamic> json) =>
       (json['families'] as List).cast<Map<String, dynamic>>();
 
-  test('les regles livrees se lisent : budget 28 a l acte 1, 315 a l acte 6, '
-      'seuils aux actes 6, 11, 16, 21, soit 315, 590, 865, 1 140', () {
+  test('les regles livrees se lisent : ouvertures aux actes 6, 11, 16, 21, '
+      'noeuds, ratios et courbe des tiers', () {
     final r = rules();
 
-    expect([for (var a = 1; a <= 5; a++) r.budgetAt(a)], [28, 61, 122, 176, 278]);
-    expect(r.budgetAt(6), 315);
-    expect(r.budgetAt(10), 535);
-    expect(r.budgetAt(21), 1140);
-
     expect(r.tierOpeningActs, [6, 11, 16, 21]);
-    expect(r.tierThresholdBudgets, [315, 590, 865, 1140]);
 
     expect(r.nodeMultipliers.normal, 1);
     expect(r.nodeMultipliers.elite, 1.5);
@@ -66,16 +60,10 @@ void main() {
     expect(r.families.dampingExponent, 0.5);
     expect(r.hpBonusRatio, 0.7);
 
-    expect(r.tierShareWeights, {1: 1.0, 2: 1.25, 3: 1.5});
     expect(r.weightCurve.floor, 0.25);
-    expect(r.weightCurve.blendFrom, 0.8);
-    expect(r.weightCurve.blendSpan, 0.4);
     expect(r.weightCurve.decay, 0.9);
     expect(r.weightCurve.decayAfterActs, 8);
     expect(r.openTierStep, 1);
-
-    expect(r.revenue.xpPerBudget, 1);
-    expect(r.revenue.goldPerBudget, 0.26);
   });
 
   test('les regles livrees se lisent : m 1 a l acte 1, 1,8 a l acte 5, 2,2 a '
@@ -212,24 +200,12 @@ void main() {
     expect(r.openStepsAt(5, 1), 0, reason: 'jamais negatif');
   });
 
-  test('le nombre, le champion et le boss livres : 100 de budget par place, '
-      'le minimum au tiers du maximum, le champion a 2,5, le boss sur une '
-      'place au moins (A5, A11, A12, B218)', () {
+  test('le champion et le boss livres : le champion a 2,5, le boss sur une '
+      'place au moins (A12, B218)', () {
     final r = rules();
 
-    expect(r.places.budgetPerPlace, 100);
-    expect(r.places.minDivisor, 3);
     expect(r.championWeight, 2.5);
     expect(r.bossMinPlace, 1);
-  });
-
-  test('le prix de base livre : PV / 4, 5 fois le plus gros coup, 6 pour un '
-      'effet (A10, B205, B58)', () {
-    final price = rules().price;
-
-    expect(price.hpDivisor, 4);
-    expect(price.hitWeight, 5);
-    expect(price.effectPrice, 6);
   });
 
   test('les familles livrees : A17, A18, A35, A36, B226, B227', () {
@@ -261,53 +237,37 @@ void main() {
     expect(r.families.familyOf('apply_status', 'poison', 'hits'), isNull);
   });
 
-  test('un seuil suit la courbe : un budget recalibre deplace le sien', () {
-    final recalibrated = EncounterRulesData.fromJson(mutated((json) {
-      (json['budget'] as Map<String, dynamic>)['perAct'] = 60;
-    }));
-
-    expect(recalibrated.tierOpeningActs, [6, 11, 16, 21]);
-    expect(recalibrated.tierThresholdBudgets, [340, 640, 940, 1240]);
-    expect(recalibrated.budgetAt(5), 278, reason: 'les cinq premiers actes');
-  });
-
   test('chaque refus, nomme', () {
     expectRefused((j) => j['inconnue'] = 1, 'inconnue');
-    expectRefused(
-      (j) => (j['budget'] as Map<String, dynamic>)['bonus'] = 1,
-      'bonus',
-    );
-    expectRefused((j) => j.remove('budget'), 'budget');
     expectRefused((j) => j.remove('families'), 'families');
 
-    // Un nombre negatif ou nul la ou il en faut un positif.
+    // Les blocs sortis avec le budget (C15, §2.4) : des cles inconnues.
+    for (final removed in ['budget', 'price', 'revenue']) {
+      expectRefused((j) => j[removed] = <String, dynamic>{}, removed);
+    }
     expectRefused(
-      (j) => (j['budget'] as Map<String, dynamic>)['perAct'] = 0,
-      'perAct',
+      (j) => (j['places'] as Map<String, dynamic>)['minDivisor'] = 3,
+      'minDivisor',
     );
     expectRefused(
-      (j) => (j['budget'] as Map<String, dynamic>)['firstActs'] = [28, -1],
-      'firstActs',
+      (j) => ((j['tiers'] as Map<String, dynamic>)['weightCurve']
+          as Map<String, dynamic>)['blendFrom'] = 0.8,
+      'blendFrom',
     );
     expectRefused(
-      (j) => (j['budget'] as Map<String, dynamic>)['firstActs'] = [],
-      'firstActs',
+      (j) => ((j['tiers'] as Map<String, dynamic>)['weightCurve']
+          as Map<String, dynamic>)['blendSpan'] = 0.4,
+      'blendSpan',
     );
-    // La courbe ne recule ni ne stagne, et elle reste sous la droite qui la
-    // prolonge : 40 + 55 x 5 = 315 a l'acte 6.
+
+    // La table de recompense : un nombre negatif, une courbe qui recule ou
+    // stagne, ou qui passe la droite qui la prolonge — 40 + 55 x 5 = 315 a
+    // l'acte 6 (les refus de l'ancien budget, deplaces).
+    Map<String, dynamic> reward(Map<String, dynamic> j) =>
+        j['reward'] as Map<String, dynamic>;
+    expectRefused((j) => reward(j)['firstActs'] = [28, -1], 'firstActs');
     expectRefused(
-      (j) => (j['budget'] as Map<String, dynamic>)['firstActs'] =
-          [28, 61, 61, 176, 278],
-      'firstActs',
-    );
-    expectRefused(
-      (j) => (j['budget'] as Map<String, dynamic>)['firstActs'] =
-          [28, 61, 122, 300, 278],
-      'firstActs',
-    );
-    expectRefused(
-      (j) => (j['budget'] as Map<String, dynamic>)['firstActs'] =
-          [28, 61, 122, 176, 315],
+      (j) => reward(j)['firstActs'] = [28, 61, 122, 300, 278],
       'firstActs',
     );
     expectRefused(
@@ -342,35 +302,14 @@ void main() {
       'openStep',
     );
     expectRefused(
-      (j) => (j['revenue'] as Map<String, dynamic>)['goldPerBudget'] = 0,
-      'goldPerBudget',
-    );
-    expectRefused(
-      (j) => (j['revenue'] as Map<String, dynamic>)['xpPerBudget'] = -1,
-      'xpPerBudget',
-    );
-    expectRefused(
       (j) => ((j['tiers'] as Map<String, dynamic>)['weightCurve']
           as Map<String, dynamic>)['floor'] = 0,
       'floor',
-    );
-    expectRefused(
-      (j) => ((j['tiers'] as Map<String, dynamic>)['shareWeights']
-          as Map<String, dynamic>)['2'] = -1,
-      'shareWeights',
     );
 
     expectRefused((j) => j.remove('places'), 'places');
     expectRefused((j) => j.remove('champion'), 'champion');
     expectRefused((j) => j.remove('boss'), 'boss');
-    expectRefused(
-      (j) => (j['places'] as Map<String, dynamic>)['budgetPerPlace'] = 0,
-      'budgetPerPlace',
-    );
-    expectRefused(
-      (j) => (j['places'] as Map<String, dynamic>)['minDivisor'] = 1.5,
-      'minDivisor',
-    );
     expectRefused(
       (j) => (j['places'] as Map<String, dynamic>)['parNoeud'] = 1,
       'parNoeud',
@@ -386,23 +325,6 @@ void main() {
     expectRefused(
       (j) => (j['champion'] as Map<String, dynamic>).remove('reveal'),
       'reveal',
-    );
-    expectRefused((j) => j.remove('price'), 'price');
-    expectRefused(
-      (j) => (j['price'] as Map<String, dynamic>)['hpDivisor'] = 0,
-      'hpDivisor',
-    );
-    expectRefused(
-      (j) => (j['price'] as Map<String, dynamic>)['hitWeight'] = -5,
-      'hitWeight',
-    );
-    expectRefused(
-      (j) => (j['price'] as Map<String, dynamic>)['effectPrice'] = 'six',
-      'effectPrice',
-    );
-    expectRefused(
-      (j) => (j['price'] as Map<String, dynamic>)['parPlace'] = 1,
-      'parPlace',
     );
 
     // Le schema sans budget (C1 a C12) : chaque cle neuve, nommee.
@@ -457,13 +379,6 @@ void main() {
       (j) => (j['tiers'] as Map<String, dynamic>)['openingActs'] =
           [1, 11, 16, 21],
       'openingActs',
-    );
-
-    // Un poids pour un tier qui n'existe pas.
-    expectRefused(
-      (j) => ((j['tiers'] as Map<String, dynamic>)['shareWeights']
-          as Map<String, dynamic>)['9'] = 2,
-      'shareWeights',
     );
   });
 

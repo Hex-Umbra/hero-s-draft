@@ -179,28 +179,15 @@ class EnemyData implements AudioSource {
     return IntentMode.cycle;
   }
 
-  /// Vrai s'il porte un trait ou une phase, ou si un effet d'une intention
-  /// de l'une de ses listes a une ligne `priced` ou perce l'armure : il paie
-  /// alors le prix d'un effet, une fois (spec P-05 vague 4, §4.5 ; une phase
-  /// et un coup perçant, B193). La seule déclaration de la règle.
-  bool get carriesEffect =>
-      traits.isNotEmpty ||
-      phases.isNotEmpty ||
-      allIntents.any(
-        (intent) => intent.effects.any(
-          (effect) => (effect.line?.priced ?? false) || effect.pierce != null,
-        ),
-      );
-
   String getName(String locale) => locale == 'fr' ? nameFr : nameEn;
 
   /// Son pluriel dans [locale] ; nul sans pluriel.
   String? pluralName(String locale) =>
       locale == 'fr' ? namePluralFr : namePluralEn;
 
-  /// Refuse `xp` et `gold`, que la part du budget remplace (A24), un ennemi
-  /// sans intention (A10) ; une faute d'intention remonte
-  /// nommée par l'ennemi et l'indice de l'intention, compté depuis 0 comme le
+  /// Refuse `xp` et `gold`, que la table de récompense remplace (C13), un
+  /// ennemi sans intention (A10) ; une faute d'intention remonte nommée par
+  /// l'ennemi et l'indice de l'intention, compté depuis 0 comme le
   /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
   /// résolu au registre (A15), un mélange des modes de choix d'intention
   /// (A26), des phases fautives (`_readPhases`), deux `summon` qui ne
@@ -211,8 +198,8 @@ class EnemyData implements AudioSource {
     for (final field in const ['xp', 'gold']) {
       if (json.containsKey(field)) {
         throw FormatException(
-          '`$id` : `$field` est la part du budget de la rencontre, jamais '
-          'écrit',
+          '`$id` : `$field` vient de la table de récompense de la '
+          'rencontre, jamais écrit',
         );
       }
     }

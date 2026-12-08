@@ -60,8 +60,8 @@ class CombatController extends Notifier<CombatState> {
     state = newState;
   }
 
-  /// Compose la rencontre du nœud (spec P-05 vague 7, A2 à A16) et ouvre le
-  /// combat : le budget ne lit que l'acte et le nœud, jamais le héros.
+  /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C13) et ouvre le
+  /// combat : le m ne lit que l'acte et le nœud, jamais le héros.
   void initializeCombat(
     int level,
     MapNodeType? nodeType,
@@ -155,8 +155,8 @@ class CombatController extends Notifier<CombatState> {
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
     final pack = PackRules.packOf(summoner.data);
     // L'invoqué prend le m, le k et la table des familles de son
-    // invocateur, et ne rapporte rien (A16) : sa part est dans celle de son
-    // invocateur. Il porte le drapeau de boss du combat.
+    // invocateur, et ne rapporte rien (A16, C13) : il ne compte pas dans le
+    // partage de la récompense. Il porte le drapeau de boss du combat.
     final entrant = rollIntent(
       scaledEnemy(
         pack == null
@@ -195,11 +195,11 @@ class CombatController extends Notifier<CombatState> {
         : (left.isEmpty ? at : left.first);
   }
 
-  /// Un ennemi de [data] à son coefficient m (spec P-05 vague 7, A11) : PV
-  /// du fichier fois 1 + [hpBonusRatio] × (m − 1) (B228), Puissance de
-  /// frappe fois m × [attackRatio] (B226), arrondis, au moins 1 ; sa
-  /// part, sa marque de champion, k, l'XP et l'or posés tels quels. Sans
-  /// intention : c'est l'entrée sur le plateau qui la tire.
+  /// Un ennemi de [data] à son coefficient m (vague 7, lot 2, C4) : PV du
+  /// fichier fois 1 + [hpBonusRatio] × (m − 1) (B228), Puissance de frappe
+  /// fois m × [attackRatio] (B226), arrondis, au moins 1 ; sa marque de
+  /// champion, k, l'XP et l'or posés tels quels. Sans intention : c'est
+  /// l'entrée sur le plateau qui la tire.
   static EnemyInstance scaledEnemy(
     EnemyData data, {
     required EffectFamilyTable families,
@@ -207,7 +207,6 @@ class CombatController extends Notifier<CombatState> {
     double attackRatio = 1,
     double hpBonusRatio = 1,
     int openTierSteps = 0,
-    double share = 0,
     bool isChampion = false,
     int xpReward = 0,
     int goldReward = 0,
@@ -230,7 +229,6 @@ class CombatController extends Notifier<CombatState> {
       attackRatio: attackRatio,
       hpBonusRatio: hpBonusRatio,
       openTierSteps: openTierSteps,
-      share: share,
       isChampion: isChampion,
       xpReward: xpReward,
       goldReward: goldReward,
@@ -238,8 +236,8 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// Un ennemi tiré, à sa part entière : [drawn] porte m, k, la part, la marque
-  /// de champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance.
+  /// Un ennemi tiré, à son échelle : [drawn] porte m, k, la marque de
+  /// champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance.
   static EnemyInstance scaledShare(
     EncounterShare drawn, {
     required EffectFamilyTable families,
@@ -252,7 +250,6 @@ class CombatController extends Notifier<CombatState> {
         attackRatio: drawn.attackRatio,
         hpBonusRatio: drawn.hpBonusRatio,
         openTierSteps: drawn.openTierSteps,
-        share: drawn.share,
         isChampion: drawn.isChampion,
         xpReward: drawn.xp,
         goldReward: drawn.gold,

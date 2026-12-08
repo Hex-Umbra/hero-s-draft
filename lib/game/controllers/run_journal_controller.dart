@@ -50,14 +50,16 @@ class LiveCombatView {
   const LiveCombatView({
     required this.nodeType,
     required this.turn,
-    required this.budget,
+    required this.coefficient,
     required this.actors,
     required this.recent,
   });
 
   final String nodeType;
   final int turn;
-  final double budget;
+
+  /// Le m de l'acte du combat, avant le nœud (C18).
+  final double coefficient;
   final List<ActorLine> actors;
   final List<String> recent;
 }
@@ -625,7 +627,7 @@ class RunJournalController extends Notifier<RunJournalState> {
       combat: LiveCombatView(
         nodeType: tally.record.nodeType.name,
         turn: combat.turnCount,
-        budget: tally.record.budget,
+        coefficient: tally.record.coefficient,
         actors: [
           ActorLine(
             label: 'Héros',

@@ -50,7 +50,8 @@ class TutorialFixtures {
       registry.enemies.firstWhere((e) => e.id == TutorialFixtureIds.goblin);
 
   /// L'XP du Gobelin de démonstration, lue sur la règle : seul au combat
-  /// normal de l'acte 1, il prend tout le budget (spec P-05 vague 7, A24).
+  /// normal de l'acte 1, il prend toute la récompense du nœud (vague 7,
+  /// lot 2, C17).
   /// Fail-fast, comme le reste : un registre sans règles de rencontre lève.
   int get goblinXp {
     final rules = registry.encounterRules;

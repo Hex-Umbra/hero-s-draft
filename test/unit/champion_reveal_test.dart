@@ -247,19 +247,19 @@ void main() {
       intents: [attackIntent(8)],
     );
 
-    /// Un champion, et un ennemi d'escorte du meme fichier, au budget [budget]
-    /// et au ratio d'attaque [attackRatio] (B226).
+    /// Un champion, et un ennemi d'escorte du meme fichier, a un noeud de
+    /// l'acte [act] : l'elite si [isElite], a son ratio d'attaque (B226).
     ({EnemyInstance champion, EnemyInstance escort}) crowned(
       EnemyData data,
-      double budget, {
-      double attackRatio = 1,
+      int act, {
+      bool isElite = false,
     }) {
-      final shares = EncounterSystem.share(
+      final shares = EncounterSystem.scale(
         rules,
-        budget,
         [data, data],
+        act: act,
+        isElite: isElite,
         champion: 1,
-        attackRatio: attackRatio,
       );
       return (
         escort: CombatController.scaledShare(shares[0], families: rules.families),
@@ -270,14 +270,13 @@ void main() {
 
     test('PV, Puissance et pastilles a m / 2,5 : ceux d un ennemi d escorte du '
         'meme tier, au ratio d attaque de l elite aussi (B226)', () {
-      for (final (data, budget, ratio) in [
-        (slime, 200.0, 1.0),
-        (squelette, 370.0, 1.0),
-        (slime, 200.0, rules.attackRatios.elite),
-        (squelette, 370.0, rules.attackRatios.elite),
+      for (final (data, act, isElite) in [
+        (slime, 4, false),
+        (squelette, 7, false),
+        (slime, 4, true),
+        (squelette, 7, true),
       ]) {
-        final (:champion, :escort) =
-            crowned(data, budget, attackRatio: ratio);
+        final (:champion, :escort) = crowned(data, act, isElite: isElite);
         final view = ChampionReveal.escortView(champion, rules);
 
         expect(champion.coefficient,
@@ -322,14 +321,14 @@ void main() {
     });
 
     test('l instance n est pas ecrite', () {
-      final (:champion, escort: _) = crowned(slime, 200);
+      final (:champion, escort: _) = crowned(slime, 4);
       final before = (
         champion.coefficient,
         champion.stats.maxPv,
         champion.stats.currentPv,
         champion.stats.might,
         champion.isChampion,
-        champion.share,
+        champion.xpReward,
       );
 
       final view = ChampionReveal.escortView(champion, rules);
@@ -343,14 +342,14 @@ void main() {
           champion.stats.currentPv,
           champion.stats.might,
           champion.isChampion,
-          champion.share,
+          champion.xpReward,
         ),
         before,
       );
     });
 
     test('le 2,5 est lu de la donnee : un poids de 4 divise m par 4', () {
-      final (:champion, escort: _) = crowned(slime, 200);
+      final (:champion, escort: _) = crowned(slime, 4);
       final json = rulesJson();
       (json['champion'] as Map<String, dynamic>)['weight'] = 4;
       final heavy = EncounterRulesData.fromJson(json);
@@ -370,7 +369,12 @@ void main() {
         CardEffect(type: 'apply_status', value: 1, statusId: 'freeze', duration: 2),
         EnemyEffectTarget.hero,
       );
-      final shares = EncounterSystem.share(rules, 400, [slime, slime], champion: 1);
+      final shares = EncounterSystem.scale(
+        rules,
+        [slime, slime],
+        act: 6,
+        champion: 1,
+      );
       final champion = CombatController.scaledShare(shares[1], families: rules.families)
           .copyWith(openTierSteps: 2);
       final escort = CombatController.scaledShare(shares[0], families: rules.families)

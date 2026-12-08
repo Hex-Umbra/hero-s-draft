@@ -1094,8 +1094,6 @@ void main() {
         CastableRole.lead,
         CastableRole.lead,
       ]);
-      expect([for (final l in table) l.priced],
-          [false, false, false, true, true, true, true, true, true]);
       expect([for (final l in table) l.needsDuration],
           [null, null, null, true, false, null, null, null, null]);
     });
@@ -1121,24 +1119,10 @@ void main() {
       }
     });
 
-    test('break_armor : admis vers le heros, tete payante', () {
+    test('break_armor : admis vers le heros, en tete', () {
       final json = {'type': 'break_armor', 'value': 8, 'target': 'hero'};
       final line = EnemyEffect.fromJson(json).line!;
       expect(line.role, CastableRole.lead);
-      expect(line.priced, isTrue);
-      final data = EnemyData.fromJson({
-        'id': 'voleur',
-        'maxHp': 20,
-        'baseDamage': 6,
-        'spritePath': 'voleur.png',
-        'shadowPath': 'voleur_shadow.png',
-        'intents': [
-          {
-            'effects': [json],
-          },
-        ],
-      });
-      expect(data.carriesEffect, isTrue);
     });
 
     test('break_armor : refuse vers soi, et sous 1', () {
@@ -1274,12 +1258,11 @@ void main() {
     Matcher refusal(String text) => throwsA(isA<FormatException>()
         .having((e) => e.message, 'message', contains(text)));
 
-    test('summon : admis vers soi, avec enemyId et max, tete payante', () {
+    test('summon : admis vers soi, avec enemyId et max, en tete', () {
       final effect = summonIntent().lead;
       expect(effect.enemyId, 'rat_test');
       expect(effect.max, 2);
       expect(effect.line!.role, CastableRole.lead);
-      expect(effect.line!.priced, isTrue);
       expect(effect.toJson(), summon());
       expect(effect.withValue(2).enemyId, 'rat_test');
       expect(effect.withValue(2).max, 2);
@@ -1623,23 +1606,6 @@ void main() {
       }
       expect(IntentKind.of(EnemyEffect.fromJson(attackJson())),
           IntentKind.attack);
-    });
-
-    test('un ennemi qui perce porte un effet (B193) : sans ligne priced', () {
-      EnemyData knight(Map<String, dynamic> hit) => EnemyData.fromJson({
-            'id': 'chevalier',
-            'maxHp': 40,
-            'baseDamage': 9,
-            'spritePath': 'chevalier.png',
-            'shadowPath': 'chevalier_shadow.png',
-            'intents': [
-              {
-                'effects': [hit],
-              },
-            ],
-          });
-      expect(knight(strike()).carriesEffect, isTrue);
-      expect(knight(attackJson()).carriesEffect, isFalse);
     });
   });
 

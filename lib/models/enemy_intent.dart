@@ -193,10 +193,6 @@ class CastableEffect {
   final Set<String>? statusIds;
   final CastableRole role;
 
-  /// Sa présence ajoute le prix d'un effet à la cote de l'ennemi (une fois par
-  /// ennemi) ; la valeur de la pastille suit le rôle, non ce drapeau.
-  final bool priced;
-
   /// `true` : la durée est exigée ; `false` : elle est refusée (une charge se
   /// pose par sa règle) ; nul : elle n'est pas contrôlée.
   final bool? needsDuration;
@@ -206,7 +202,6 @@ class CastableEffect {
     this.target, {
     this.statusIds,
     required this.role,
-    this.priced = false,
     this.needsDuration,
   });
 
@@ -270,7 +265,6 @@ class EnemyEffect {
       EnemyEffectTarget.hero,
       statusIds: {'poison', 'weakness', 'vulnerable'},
       role: CastableRole.follow,
-      priced: true,
       needsDuration: true,
     ),
     CastableEffect(
@@ -278,32 +272,27 @@ class EnemyEffect {
       EnemyEffectTarget.hero,
       statusIds: {'freeze', 'burn', 'shock'},
       role: CastableRole.follow,
-      priced: true,
       needsDuration: false,
     ),
     CastableEffect(
       'lifesteal',
       EnemyEffectTarget.self,
       role: CastableRole.follow,
-      priced: true,
     ),
     CastableEffect(
       'steal_gold',
       EnemyEffectTarget.hero,
       role: CastableRole.follow,
-      priced: true,
     ),
     CastableEffect(
       'break_armor',
       EnemyEffectTarget.hero,
       role: CastableRole.lead,
-      priced: true,
     ),
     CastableEffect(
       'summon',
       EnemyEffectTarget.self,
       role: CastableRole.lead,
-      priced: true,
     ),
   ];
 

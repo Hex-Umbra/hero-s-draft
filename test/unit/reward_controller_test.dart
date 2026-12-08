@@ -175,7 +175,7 @@ void main() {
       );
     });
 
-    group('le revenu suit le budget (A23 a A27)', () {
+    group('le revenu suit la table (B232)', () {
       final rules = shippedEncounterRules();
 
       EnemyData fighter(String id, int maxHp, int hit) => EnemyData(
@@ -186,10 +186,21 @@ void main() {
             intents: [attackIntent(hit)],
           );
 
-      /// Les ennemis qu'un combat de budget [budget] pose, partagés comme le
-      /// moteur les partage, leur XP et leur or posés sur l'instance.
-      List<EnemyInstance> shared(double budget, List<EnemyData> drawn) => [
-            for (final part in EncounterSystem.share(rules, budget, drawn))
+      /// Les ennemis [drawn] qu'un nœud de l'acte [act] pose, mis à
+      /// l'échelle comme le moteur les met, leur XP et leur or posés sur
+      /// l'instance.
+      List<EnemyInstance> shared(
+        int act,
+        List<EnemyData> drawn, {
+        bool isElite = false,
+      }) =>
+          [
+            for (final part in EncounterSystem.scale(
+              rules,
+              drawn,
+              act: act,
+              isElite: isElite,
+            ))
               CombatController.scaledShare(part, families: rules.families),
           ];
 
@@ -203,37 +214,42 @@ void main() {
             act: act,
           );
 
-      test('l XP et l or d un combat valent son budget x taux, arrondis par '
-          'ennemi', () {
-        final enemies = shared(61, [
+      test('l XP et l or d un combat valent sa recompense x taux, arrondis '
+          'par ennemi', () {
+        final enemies = shared(2, [
           fighter('rat', 8, 2),
           fighter('gobelin', 28, 4),
           fighter('ogre', 60, 10),
         ]);
         win(enemies, act: 2);
 
+        final total = enemies.fold<double>(0, (sum, e) => sum + e.coefficient);
         expect(
           rewardController.state.xpGained,
-          enemies.fold<int>(0, (sum, e) => sum + (e.share * 1).round()),
+          enemies.fold<int>(
+            0,
+            (sum, e) => sum + (61 * e.coefficient / total).round(),
+          ),
         );
         expect(
           rewardController.state.goldGained,
-          enemies.fold<int>(0, (sum, e) => sum + (e.share * 0.26).round()),
+          enemies.fold<int>(
+            0,
+            (sum, e) => sum + (61 * 0.26 * e.coefficient / total).round(),
+          ),
         );
-        // Trois arrondis : l'écart au budget reste sous un point par ennemi.
+        // Trois arrondis : l'écart à la récompense reste sous un point par
+        // ennemi.
         expect(rewardController.state.xpGained, closeTo(61, 1.5));
         expect(rewardController.state.goldGained, closeTo(61 * 0.26, 1.5));
       });
 
       test('l elite rapporte 1,5 fois le combat normal de son acte', () {
         final goblin = fighter('gobelin', 28, 4);
-        final normal = EncounterSystem.nodeBudget(rules, 3);
-        final elite = EncounterSystem.nodeBudget(rules, 3, isElite: true);
-
-        win(shared(normal, [goblin]), act: 3);
+        win(shared(3, [goblin]), act: 3);
         final normalXp = rewardController.state.xpGained;
         final normalGold = rewardController.state.goldGained;
-        win(shared(elite, [goblin]),
+        win(shared(3, [goblin], isElite: true),
             node: makeNode(type: MapNodeType.elite), act: 3);
 
         expect(normalXp, 122);

@@ -4,8 +4,8 @@ import 'package:roguelike_card_game/services/game_data_loader.dart';
 
 import 'fake_bundle.dart';
 
-/// Le revenu d'un ennemi vient de sa part du budget (spec P-05 vague 7, A23,
-/// A24) : son fichier n'ecrit ni `xp` ni `gold`.
+/// Le revenu d un ennemi vient de la table de recompense (spec P-05 vague 7,
+/// A24 ; lot 2, C13) : son fichier n ecrit ni `xp` ni `gold`.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

@@ -4,8 +4,8 @@ import '../../../models/enemy_instance.dart';
 import '../../../models/map_node.dart';
 import '../encounter_system.dart';
 
-/// Un ennemi tiré pour une rencontre, à son échelle, et sa part du budget
-/// (spec P-05 vague 7, A34).
+/// Un ennemi tiré pour une rencontre, à son échelle, et ce qu'il rapporte
+/// (spec P-05 vague 7, A34 ; lot 2, C18).
 @immutable
 class EncounterEnemy {
   const EncounterEnemy({
@@ -13,50 +13,62 @@ class EncounterEnemy {
     required this.tier,
     required this.hp,
     required this.damage,
-    required this.share,
     required this.coefficient,
     required this.openTierSteps,
     required this.isChampion,
+    required this.xp,
+    required this.gold,
   });
 
   final String id;
   final int tier;
   final int hp;
   final int damage;
-  final double share;
 
-  /// m (A11).
+  /// m (C3).
   final double coefficient;
 
-  /// k (A19).
+  /// k (C9).
   final int openTierSteps;
   final bool isChampion;
+
+  /// Sa part de la récompense du nœud (C13).
+  final int xp;
+  final int gold;
 
   Map<String, Object?> toJson() => {
     'id': id,
     'tier': tier,
     'hp': hp,
     'damage': damage,
-    'share': share,
     'm': coefficient,
     'k': openTierSteps,
     'champion': isChampion,
+    'xp': xp,
+    'gold': gold,
   };
 }
 
 /// La rencontre telle que `CombatController.initializeCombat` l'a composée :
-/// le budget du nœud, les places tirées, et la part de chaque ennemi (A34).
+/// le m de l'acte, la récompense du nœud, les places tirées, et l'échelle de
+/// chaque ennemi (A34, C18).
 @immutable
 class EncounterRecord {
   const EncounterRecord({
     required this.nodeType,
-    required this.budget,
+    required this.coefficient,
+    required this.reward,
     required this.places,
     required this.enemies,
   });
 
   final MapNodeType nodeType;
-  final double budget;
+
+  /// Le m de l'acte, avant le nœud (C1).
+  final double coefficient;
+
+  /// La récompense du nœud (C11, C12).
+  final double reward;
   final int places;
   final List<EncounterEnemy> enemies;
 
@@ -69,7 +81,8 @@ class EncounterRecord {
   }) {
     return EncounterRecord(
       nodeType: nodeType ?? MapNodeType.combat,
-      budget: encounter.budget,
+      coefficient: encounter.coefficient,
+      reward: encounter.reward,
       places: encounter.places,
       enemies: [
         for (final enemy in enemies)
@@ -78,10 +91,11 @@ class EncounterRecord {
             tier: enemy.data.tier,
             hp: enemy.stats.maxPv,
             damage: enemy.stats.might,
-            share: enemy.share,
             coefficient: enemy.coefficient,
             openTierSteps: enemy.openTierSteps,
             isChampion: enemy.isChampion,
+            xp: enemy.xpReward,
+            gold: enemy.goldReward,
           ),
       ],
     );
@@ -90,7 +104,8 @@ class EncounterRecord {
   /// Les champs de l'événement `encounter`.
   Map<String, Object?> toJson() => {
     'nodeType': nodeType.name,
-    'budget': budget,
+    'm': coefficient,
+    'reward': reward,
     'places': places,
     'enemies': [for (final e in enemies) e.toJson()],
   };

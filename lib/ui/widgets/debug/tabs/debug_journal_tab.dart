@@ -226,7 +226,7 @@ class _CombatBlock extends StatelessWidget {
           style: const TextStyle(fontSize: 11),
         ),
         Text(
-          'budget ${combat.budget.toStringAsFixed(1)}',
+          'm ${combat.coefficient.toStringAsFixed(2)}',
           style: const TextStyle(fontSize: 11),
         ),
         for (final actor in combat.actors)

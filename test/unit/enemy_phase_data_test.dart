@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
@@ -8,7 +7,6 @@ import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
-import 'shipped_data.dart';
 import 'summon_fixtures.dart';
 
 /// Le format des phases (bestiaire, vague 6, tâche 1 ; A1 à A3, A9 à A12) :
@@ -330,25 +328,6 @@ void main() {
         '`slime_test`, invoqué par `ogre_test` sous `can_summon`, exige '
             '`name_plural_fr` et `name_plural_en`',
       ],
-    );
-  });
-
-  test('une phase paie le prix d un effet, une fois, et son plus gros coup : '
-      'un Ogre de test a 136', () {
-    double price(EnemyData data) => EncounterSystem.basePrice(shippedEncounterRules(), data);
-    final plain = EnemyData.fromJson(ogre());
-    final enraged = EnemyData.fromJson(ogre(phases: [rage()]));
-    final twice = EnemyData.fromJson(
-        ogre(phases: [rage(), rage(below: 25)]));
-    expect(plain.carriesEffect, isFalse);
-    expect(enraged.carriesEffect, isTrue);
-    // 60/4 + 5 x 16 x 1,15 ; la rage paie 6 et porte le coup de 20.
-    expect(price(plain), closeTo(107.0, 0.01));
-    expect(price(enraged), closeTo(136.0, 0.01));
-    expect(price(twice), closeTo(136.0, 0.01));
-    expect(
-      price(enraged.withTraits(const [DodgeTrait(20)])),
-      closeTo(136.0, 0.01),
     );
   });
 

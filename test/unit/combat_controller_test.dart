@@ -83,35 +83,35 @@ void main() {
             ProviderContainer(overrides: [shippedEncounterRulesOverride()]);
         final combatController = container.read(combatProvider.notifier);
 
-        // Standard Node : seul a l acte 1, il prend les 28 du budget ; son
-        // prix de base vaut 20/4 + 5 x 5 = 30, m = 28/30 (A11).
+        // Standard Node : l acte 1, m = 1 (C1, C3).
         combatController.initializeCombat(1, MapNodeType.combat, [goblinData]);
         expect(combatController.currentState.enemies.length, 1);
 
         final goblinInstance = combatController.currentState.enemies.first;
-        expect(goblinInstance.stats.maxPv, 19); // 20 * 0.933 = 18.7 -> 19
-        expect(goblinInstance.stats.might, 5); // 5 * 0.933 = 4.7 -> 5
+        expect(goblinInstance.stats.maxPv, 20);
+        expect(goblinInstance.stats.might, 5);
         expect(goblinInstance.currentIntent?.lead.effect.type, 'damage');
         expect(goblinInstance.intentStep, 1); // incremented step
         expect(combatController.currentState.selectedEnemyId, isNull);
         expect(combatController.currentState.turnPhase, TurnPhase.player);
         expect(combatController.currentState.isCombatEnded, isFalse);
 
-        // Elite Node : 28 x 1,5 = 42, m = 1,4 ; attaque 0,8 x m (B226)
+        // Elite Node : seul, il est le champion, m = 1 x 1,5 x 2,5 = 3,75 ;
+        // attaque 0,8 x m (B226)
         combatController.initializeCombat(1, MapNodeType.elite, [goblinData]);
         final eliteGoblin = combatController.currentState.enemies.first;
         // B228 : les PV prennent 0,7 du bonus de m.
-        expect(eliteGoblin.stats.maxPv, 26); // 20 * (1 + 0.7 * 0.4) = 25.6
+        expect(eliteGoblin.stats.maxPv, 59); // 20 * (1 + 0.7 * 2.75) = 58.5
         // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
-        expect(eliteGoblin.stats.might, 6); // 5 * 1.4 * 0.8 = 5.6
+        expect(eliteGoblin.stats.might, 15); // 5 * 3.75 * 0.8
         expect(eliteGoblin.isChampion, isTrue);
 
-        // Boss Node : 28 x 2 = 56, m = 1,867
+        // Boss Node : m = 1 x 2
         combatController.initializeCombat(1, MapNodeType.boss, [goblinData]);
         expect(combatController.currentState.enemies.length, 1);
         final bossGoblin = combatController.currentState.enemies.first;
-        expect(bossGoblin.stats.maxPv, 32); // 20 * (1 + 0.7 * 0.867) = 32.1
-        expect(bossGoblin.stats.might, 9); // 5 * 1.867 = 9.3 -> 9
+        expect(bossGoblin.stats.maxPv, 34); // 20 * (1 + 0.7 * 1)
+        expect(bossGoblin.stats.might, 10); // 5 * 2
       },
     );
 
