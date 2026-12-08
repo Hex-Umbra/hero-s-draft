@@ -273,13 +273,8 @@ class DebugActions {
       isBoss: node.isBoss,
       isElite: node.isElite,
     );
-    final enemy = CombatController.scaledEnemy(
-      data,
-      coefficient: alone.coefficient,
-      openTierSteps: alone.openTierSteps,
-      share: alone.share,
-      xpReward: alone.xp,
-      goldReward: alone.gold,
+    final enemy = CombatController.scaledShare(
+      alone,
       families: rules.families,
     );
     // Il tire sur le plateau où il arrive, lui compris (A27).

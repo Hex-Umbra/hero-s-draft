@@ -67,9 +67,9 @@ class EnemyInstance {
 
   /// La table des familles de `encounters.json`, par référence, posée à la
   /// composition comme m et k (A17, A22) ; un invoqué prend celle de son
-  /// invocateur. Nulle, l'instance lit ses effets comme à m = 1 et k = 0 :
-  /// les fixtures, le tutoriel, une instance relue de JSON.
-  final EffectFamilyTable? families;
+  /// invocateur. Vide par défaut — les fixtures, le tutoriel, une instance
+  /// relue de JSON : aucune ligne, donc chaque valeur telle qu'écrite.
+  final EffectFamilyTable families;
 
   /// Sa Puissance effective, meute comprise : ce que la fiche écrit.
   int get effectiveMight => stats.effectiveMight + auraMight;
@@ -118,7 +118,6 @@ class EnemyInstance {
   /// ou sans famille, ou sans table, la valeur du fichier.
   EnemyEffect _byFamily(EnemyEffect effect) {
     final table = families;
-    if (table == null) return effect;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;
     return effect.withScaledFields(
@@ -163,7 +162,7 @@ class EnemyInstance {
     this.isChampion = false,
     this.xpReward = 0,
     this.goldReward = 0,
-    this.families,
+    this.families = const EffectFamilyTable([]),
   }) : id = id ?? const Uuid().v4();
 
   EnemyInstance copyWith({

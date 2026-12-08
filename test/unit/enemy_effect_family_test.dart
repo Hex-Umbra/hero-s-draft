@@ -6,6 +6,7 @@ import 'package:roguelike_card_game/game/systems/enemy_trait_rules.dart';
 import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
+import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
@@ -301,8 +302,14 @@ void main() {
     );
   });
 
-  test('sans table, une instance lit chaque valeur comme a m = 1 et k = 0', () {
-    final plain = CombatController.scaledEnemy(shipped('slime'));
+  test('une table vide posee explicitement laisse chaque valeur telle '
+      'qu ecrite, a m = 2,5 comme a k = 2', () {
+    final plain = CombatController.scaledEnemy(
+      shipped('slime'),
+      families: const EffectFamilyTable([]),
+      coefficient: 2.5,
+      openTierSteps: 2,
+    );
     expect(
       valueOf(plain, {
         'type': 'apply_status',
@@ -313,6 +320,7 @@ void main() {
       2,
     );
     expect(valueOf(plain, {'type': 'armor', 'value': 5, 'target': 'self'}), 5);
-    expect(valueOf(plain, {'type': 'damage', 'value': 6, 'target': 'hero'}), 6);
+    // Au-dessus de la Puissance de frappe (4 x 2,5 = 10), un coup reste le sien.
+    expect(valueOf(plain, {'type': 'damage', 'value': 12, 'target': 'hero'}), 12);
   });
 }

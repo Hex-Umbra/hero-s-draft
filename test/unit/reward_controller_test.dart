@@ -26,6 +26,7 @@ import 'package:flame/extensions.dart';
 import 'intent_fixtures.dart';
 import 'scripted_random.dart';
 import 'shipped_data.dart';
+import 'xp_curve_fixtures.dart';
 
 void main() {
   group('RewardController Unit Tests', () {
@@ -132,7 +133,7 @@ void main() {
       // montage »).
       container = ProviderContainer(
         overrides: [
-          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200])),
+          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], budgetAt: flatBudget)),
         ],
       );
       rewardController = container.read(rewardProvider.notifier);
@@ -189,13 +190,7 @@ void main() {
       /// moteur les partage, leur XP et leur or posés sur l'instance.
       List<EnemyInstance> shared(double budget, List<EnemyData> drawn) => [
             for (final part in EncounterSystem.share(rules, budget, drawn))
-              CombatController.scaledEnemy(
-                part.data,
-                coefficient: part.coefficient,
-                share: part.share,
-                xpReward: part.xp,
-                goldReward: part.gold,
-              ),
+              CombatController.scaledShare(part, families: rules.families),
           ];
 
       void win(List<EnemyInstance> enemies, {MapNode? node, int act = 1}) =>

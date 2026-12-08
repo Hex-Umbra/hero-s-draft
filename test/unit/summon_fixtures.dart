@@ -1,5 +1,6 @@
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
@@ -141,5 +142,5 @@ EnemyInstance instance(
   String? id,
   String? summonerId,
 }) =>
-    CombatController.scaledEnemy(data)
+    CombatController.scaledEnemy(data, families: const EffectFamilyTable([]))
         .copyWith(id: id, summonerId: summonerId);

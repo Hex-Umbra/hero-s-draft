@@ -456,7 +456,7 @@ void main() {
           EncounterSystem.share(rules, 370, [ratData, slimeData, squeletteData]);
       final enemies = [
         for (final s in shares)
-          CombatController.scaledEnemy(s.data, coefficient: s.coefficient),
+          CombatController.scaledShare(s, families: rules.families),
       ];
       expect(shares[0].share, lessThan(shares[1].share));
       expect(shares[1].share, lessThan(shares[2].share));
@@ -488,15 +488,15 @@ void main() {
         expect(rat.share, closeTo(14, 1e-9));
       }
       // Les PV et la Puissance de frappe : le fichier fois m, arrondis.
-      final gobelin = CombatController.scaledEnemy(
-        shipped('gobelin'),
-        coefficient: goblin.single.coefficient,
+      final gobelin = CombatController.scaledShare(
+        goblin.single,
+        families: rules.families,
       );
       expect(gobelin.stats.maxPv, 19); // 28 x 0,691
       expect(gobelin.stats.might, 3); // 5 x 0,691
-      final rat = CombatController.scaledEnemy(
-        shipped('rat'),
-        coefficient: rats.first.coefficient,
+      final rat = CombatController.scaledShare(
+        rats.first,
+        families: rules.families,
       );
       expect(rat.stats.maxPv, 13); // 8 x 1,577
       expect(rat.stats.might, 5); // 3 x 1,577
@@ -645,6 +645,7 @@ void main() {
         'l aller-retour JSON', () {
       final enemy = CombatController.scaledEnemy(
         slimeTest,
+        families: rules.families,
         coefficient: 2.5,
         openTierSteps: 2,
         share: 101.25,
@@ -668,7 +669,7 @@ void main() {
       expectKept(EnemyInstance.fromJson(enemy.toJson()));
 
       final plain = EnemyInstance.fromJson(
-        CombatController.scaledEnemy(slimeTest).toJson(),
+        CombatController.scaledEnemy(slimeTest, families: rules.families).toJson(),
       );
       expect(plain.coefficient, 1);
       expect(plain.openTierSteps, 0);

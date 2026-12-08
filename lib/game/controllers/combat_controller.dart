@@ -87,17 +87,7 @@ class CombatController extends Notifier<CombatState> {
 
     final List<EnemyInstance> allEnemyInstances = [
       for (final drawn in encounter.enemies)
-        scaledEnemy(
-          drawn.data,
-          coefficient: drawn.coefficient,
-          openTierSteps: drawn.openTierSteps,
-          share: drawn.share,
-          isChampion: drawn.isChampion,
-          xpReward: drawn.xp,
-          goldReward: drawn.gold,
-          isBoss: isBoss,
-          families: rules.families,
-        ),
+        scaledShare(drawn, families: rules.families, isBoss: isBoss),
     ];
 
     if (kDebugMode) {
@@ -200,6 +190,7 @@ class CombatController extends Notifier<CombatState> {
   /// intention : c'est l'entrée sur le plateau qui la tire.
   static EnemyInstance scaledEnemy(
     EnemyData data, {
+    required EffectFamilyTable families,
     double coefficient = 1,
     int openTierSteps = 0,
     double share = 0,
@@ -207,7 +198,6 @@ class CombatController extends Notifier<CombatState> {
     int xpReward = 0,
     int goldReward = 0,
     bool isBoss = false,
-    EffectFamilyTable? families,
   }) {
     int scaled(int value) => max(1, (value * coefficient).round());
     final int maxPv = scaled(data.maxHp);
@@ -230,6 +220,25 @@ class CombatController extends Notifier<CombatState> {
       families: families,
     );
   }
+
+  /// Un ennemi tiré, à sa part entière : [drawn] porte m, k, la part, la marque
+  /// de champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance.
+  static EnemyInstance scaledShare(
+    EncounterShare drawn, {
+    required EffectFamilyTable families,
+    bool isBoss = false,
+  }) =>
+      scaledEnemy(
+        drawn.data,
+        families: families,
+        coefficient: drawn.coefficient,
+        openTierSteps: drawn.openTierSteps,
+        share: drawn.share,
+        isChampion: drawn.isChampion,
+        xpReward: drawn.xp,
+        goldReward: drawn.gold,
+        isBoss: isBoss,
+      );
 
   /// Sélectionne l'ennemi ciblé par le joueur
   void selectEnemy(String? enemyId) {
