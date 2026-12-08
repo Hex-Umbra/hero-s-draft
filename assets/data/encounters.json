@@ -14,6 +14,9 @@
     "elite": 0.8,
     "boss": 1
   },
+  "damping": {
+    "exponent": 0.5
+  },
   "places": {
     "budgetPerPlace": 100,
     "minDivisor": 3
@@ -58,10 +61,10 @@
     { "type": "damage", "value": "attack", "hits": "asWritten", "pierce": "asWritten" },
     { "type": "armor", "value": "hp" },
     { "type": "break_armor", "value": "hp" },
-    { "type": "apply_status", "statusId": "poison", "value": "hp", "duration": "asWritten" },
+    { "type": "apply_status", "statusId": "poison", "value": "damped", "duration": "asWritten" },
     { "type": "apply_status", "statusId": "weakness", "value": "asWritten", "duration": "soft" },
     { "type": "apply_status", "statusId": "vulnerable", "value": "asWritten", "duration": "soft" },
-    { "type": "apply_status", "statusId": "burn", "value": "hp" },
+    { "type": "apply_status", "statusId": "burn", "value": "damped" },
     { "type": "apply_status", "statusId": "freeze", "value": "soft" },
     { "type": "apply_status", "statusId": "shock", "value": "soft" },
     { "type": "apply_status", "statusId": "might", "value": "soft" },

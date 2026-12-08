@@ -63,6 +63,8 @@ void main() {
     expect(r.attackRatios.elite, 0.8);
     expect(r.attackRatios.boss, 1);
 
+    expect(r.families.dampingExponent, 0.5);
+
     expect(r.tierShareWeights, {1: 1.0, 2: 1.25, 3: 1.5});
     expect(r.weightCurve.floor, 0.25);
     expect(r.weightCurve.blendFrom, 0.8);
@@ -95,10 +97,11 @@ void main() {
     expect(price.effectPrice, 6);
   });
 
-  test('les familles livrees : A17, A18, A35, A36, B226', () {
+  test('les familles livrees : A17, A18, A35, A36, B226, B227', () {
     final r = rules();
     const hp = EffectFamily.hp;
     const attack = EffectFamily.attack;
+    const damped = EffectFamily.damped;
     const soft = EffectFamily.soft;
     const written = EffectFamily.asWritten;
 
@@ -107,9 +110,9 @@ void main() {
     expect(r.families.familyOf('damage', null, 'pierce'), written);
     expect(r.families.familyOf('armor', null, 'value'), hp);
     expect(r.families.familyOf('break_armor', null, 'value'), hp);
-    expect(r.families.familyOf('apply_status', 'poison', 'value'), hp);
+    expect(r.families.familyOf('apply_status', 'poison', 'value'), damped);
     expect(r.families.familyOf('apply_status', 'poison', 'duration'), written);
-    expect(r.families.familyOf('apply_status', 'burn', 'value'), hp);
+    expect(r.families.familyOf('apply_status', 'burn', 'value'), damped);
     expect(r.families.familyOf('apply_status', 'freeze', 'value'), soft);
     expect(r.families.familyOf('apply_status', 'shock', 'value'), soft);
     expect(r.families.familyOf('apply_status', 'might', 'value'), soft);
@@ -184,6 +187,15 @@ void main() {
     expectRefused(
       (j) => (j['attackRatios'] as Map<String, dynamic>).remove('boss'),
       'boss',
+    );
+    expectRefused((j) => j.remove('damping'), 'damping');
+    expectRefused(
+      (j) => (j['damping'] as Map<String, dynamic>)['exponent'] = 0,
+      'damping.exponent',
+    );
+    expectRefused(
+      (j) => (j['damping'] as Map<String, dynamic>)['exposant'] = 0.5,
+      'exposant',
     );
     expectRefused(
       (j) => (j['tiers'] as Map<String, dynamic>)['openStep'] = 0,

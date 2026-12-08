@@ -10,6 +10,10 @@ enum EffectFamily {
   /// ratio d'attaque du nœud (B226).
   attack,
 
+  /// La valeur est multipliée par m élevé à l'exposant d'amortissement de la
+  /// table : √m à 0,5 (B227). Le Poison et le Feu d'un ennemi y sont.
+  damped,
+
   /// La valeur grandit d'un cran par tier ouvert (+ k).
   soft,
 
@@ -38,7 +42,12 @@ class EffectFamilyLine {
 class EffectFamilyTable {
   final List<EffectFamilyLine> lines;
 
-  const EffectFamilyTable(this.lines);
+  /// L'exposant de la famille amortie (B227) : la valeur y suit m élevé à
+  /// cette puissance. Sans effet sur une table sans ligne amortie ; à 1, la
+  /// famille amortie vaut la famille PV.
+  final double dampingExponent;
+
+  const EffectFamilyTable(this.lines, {this.dampingExponent = 1});
 
   /// La famille du champ [field] de l'effet [type] (et de [statusId] pour un
   /// `apply_status`) ; nulle si la table n'en porte aucune.
@@ -175,8 +184,8 @@ class EncounterRulesData {
   final NodeMultipliers nodeMultipliers;
 
   /// Le ratio d'attaque de chaque nœud (B226) : la part de m que prennent les
-  /// dégâts et la Puissance de frappe d'un ennemi — PV, statuts et charges
-  /// gardent m entier.
+  /// dégâts et la Puissance de frappe d'un ennemi — PV, Armure et statuts ne
+  /// le prennent pas.
   final NodeMultipliers attackRatios;
 
   final PlaceRules places;
@@ -248,6 +257,7 @@ class EncounterRulesData {
     'budget',
     'nodeMultipliers',
     'attackRatios',
+    'damping',
     'places',
     'champion',
     'boss',
@@ -258,6 +268,7 @@ class EncounterRulesData {
   ];
   static const _budgetKeys = ['firstActs', 'base', 'perAct'];
   static const _nodeKeys = ['normal', 'elite', 'boss'];
+  static const _dampingKeys = ['exponent'];
   static const _placesKeys = ['budgetPerPlace', 'minDivisor'];
   static const _championKeys = ['weight', 'reveal'];
   static const _revealKeys = [
@@ -297,6 +308,7 @@ class EncounterRulesData {
     final budget = _section(json, 'budget', _budgetKeys);
     final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
     final attack = _section(json, 'attackRatios', _nodeKeys);
+    final damping = _section(json, 'damping', _dampingKeys);
     final places = _section(json, 'places', _placesKeys);
     final champion = _section(json, 'champion', _championKeys);
     final reveal = _section(champion, 'reveal', _revealKeys, 'champion.');
@@ -422,6 +434,7 @@ class EncounterRulesData {
       ),
       families: EffectFamilyTable(
         List.unmodifiable(_families(json['families'])),
+        dampingExponent: _positive(damping['exponent'], 'damping.exponent'),
       ),
     );
   }

@@ -1,4 +1,4 @@
-import 'dart:math' show max;
+import 'dart:math' show max, pow;
 
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
@@ -122,8 +122,10 @@ class EnemyInstance {
   }
 
   /// [effect], chaque champ à sa famille (A17) : la famille PV vaut
-  /// arrondi(valeur × m), au moins 1 ; la douce, valeur + k ; telle qu'écrite,
-  /// ou sans famille, ou sans table, la valeur du fichier.
+  /// arrondi(valeur × m), au moins 1 ; l'attaque, arrondi(valeur × m × ratio)
+  /// (B226) ; l'amortie, arrondi(valeur × m^exposant) (B227) ; la douce,
+  /// valeur + k ; telle qu'écrite, ou sans famille, ou sans table, la valeur
+  /// du fichier.
   EnemyEffect _byFamily(EnemyEffect effect) {
     final table = families;
     final type = effect.effect.type;
@@ -132,6 +134,8 @@ class EnemyInstance {
       (field, value) => switch (table.familyOf(type, statusId, field)) {
         EffectFamily.hp => max(1, (value * coefficient).round()),
         EffectFamily.attack => max(1, (value * attackCoefficient).round()),
+        EffectFamily.damped =>
+          max(1, (value * pow(coefficient, table.dampingExponent)).round()),
         EffectFamily.soft => value + openTierSteps,
         EffectFamily.asWritten || null => value,
       },

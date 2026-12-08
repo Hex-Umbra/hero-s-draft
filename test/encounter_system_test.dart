@@ -847,7 +847,7 @@ void main() {
     });
 
     test('l elite seule de l acte 4 : PV a m, degats et Puissance de frappe a '
-        '0,8 x m, le Feu et le Poison a m', () {
+        '0,8 x m, le Feu et le Poison a racine de m (B227)', () {
       final burner = EnemyData(
         id: 'braise_test',
         maxHp: 18,
@@ -896,8 +896,10 @@ void main() {
                 .effects)
               e.effect.value,
           ];
-      expect(shown(burner.intents[0]), [(3 * 0.8 * m).round(), (1 * m).round()]);
-      expect(shown(burner.intents[1]), [(3 * 0.8 * m).round(), (2 * m).round()]);
+      expect(shown(burner.intents[0]),
+          [(3 * 0.8 * m).round(), (1 * sqrt(m)).round()]);
+      expect(shown(burner.intents[1]),
+          [(3 * 0.8 * m).round(), (2 * sqrt(m)).round()]);
       expect(EnemyInstance.fromJson(enemy.toJson()).attackCoefficient,
           closeTo(0.8 * m, 1e-9));
       expect(enemy.copyWith(coefficient: 2).attackCoefficient, closeTo(1.6, 1e-9),

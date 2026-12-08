@@ -16,8 +16,9 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 
 /// Les familles d'effets (spec P-05 vague 7, A17 à A22, A35, A36) : ce qu'un
 /// ennemi pose ou se donne, lu par `effectiveEffect` sur la table de
-/// `encounters.json`. La famille PV suit m, la famille douce prend + k, le
-/// reste ne bouge pas. Les instances sont à m = 2,5 et k = 2.
+/// `encounters.json`. La famille PV suit m, l'amortie √m (B227), la famille
+/// douce prend + k, le reste ne bouge pas. Les instances sont à m = 2,5 et
+/// k = 2.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -47,7 +48,7 @@ void main() {
   int valueOf(EnemyInstance enemy, Map<String, dynamic> json) =>
       effective(enemy, json).effect.value;
 
-  test('famille PV : degats, Armure, Poison par tour et Feu suivent m', () {
+  test('famille PV : degats et Armure suivent m', () {
     // Slime : Puissance de frappe 4 x 2,5 = 10.
     final slime = at('slime');
     expect(slime.stats.might, 10);
@@ -55,25 +56,6 @@ void main() {
     expect(valueOf(slime, {'type': 'damage', 'value': 4, 'target': 'hero'}), 10);
     expect(valueOf(slime, {'type': 'damage', 'value': 7, 'target': 'hero'}), 18);
     expect(valueOf(slime, {'type': 'armor', 'value': 5, 'target': 'self'}), 13);
-    expect(
-      valueOf(slime, {
-        'type': 'apply_status',
-        'statusId': 'poison',
-        'value': 3,
-        'duration': 3,
-        'target': 'hero',
-      }),
-      8,
-    );
-    expect(
-      valueOf(slime, {
-        'type': 'apply_status',
-        'statusId': 'burn',
-        'value': 2,
-        'target': 'hero',
-      }),
-      5,
-    );
 
     // Au moins 1 : une Armure de 1 a m = 0,2 ne tombe pas a 0.
     expect(
@@ -94,6 +76,50 @@ void main() {
       }),
       13,
     );
+  });
+
+  test('famille amortie : le Poison par tour et le Feu suivent la racine de m '
+      '(B227)', () {
+    final poison = {
+      'type': 'apply_status',
+      'statusId': 'poison',
+      'value': 3,
+      'duration': 3,
+      'target': 'hero',
+    };
+    final burn = {
+      'type': 'apply_status',
+      'statusId': 'burn',
+      'value': 2,
+      'target': 'hero',
+    };
+    // A m = 2,5 : 3 x 1,58 = 4,74 et 2 x 1,58 = 3,16, arrondis.
+    final slime = at('slime');
+    expect(valueOf(slime, poison), 5);
+    expect(valueOf(slime, burn), 3);
+
+    // L'Araignee champion de l'acte 4 du playtest du 08/12 : m 8,516, 1 Poison
+    // par morsure ; 3 au lieu de 9.
+    expect(
+      valueOf(at('araignee_venimeuse', m: 8.516), {...poison, 'value': 1}),
+      3,
+    );
+
+    // Au moins 1 : 1 Feu a m = 0,2 ne tombe pas a 0.
+    expect(valueOf(at('slime', m: 0.2), {...burn, 'value': 1}), 1);
+
+    // A l'exposant 1, la famille amortie vaut la famille PV.
+    final linear = CombatController.scaledEnemy(
+      shipped('slime'),
+      families: EffectFamilyTable(
+        registry.encounterRules!.families.lines,
+        dampingExponent: 1,
+      ),
+      coefficient: 2.5,
+      openTierSteps: 2,
+    );
+    expect(valueOf(linear, poison), 8);
+    expect(valueOf(linear, burn), 5);
   });
 
   test('famille douce : Gel, Foudre, Puissance, durees de Faiblesse et de '
@@ -224,12 +250,12 @@ void main() {
     );
   });
 
-  test('la riposte du Slime de braise pose son Feu x m', () {
+  test('la riposte du Slime de braise pose son Feu x racine de m', () {
     final braise = at('slime_braise');
     final riposte = EnemyTraitRules.riposteOf(braise)!;
     final played = braise.effectiveEffect(riposte.effects.single);
     expect(played.effect.statusId, 'burn');
-    expect(played.effect.value, 3); // 1 x 2,5, arrondi
+    expect(played.effect.value, 2); // 1 x 1,58, arrondi
   });
 
   test('la duree du Poison reste ecrite', () {
@@ -240,7 +266,7 @@ void main() {
       'duration': 4,
       'target': 'hero',
     }).effect;
-    expect(poison.value, 5);
+    expect(poison.value, 3); // 2 x 1,58, arrondi
     expect(poison.duration, 4);
   });
 
