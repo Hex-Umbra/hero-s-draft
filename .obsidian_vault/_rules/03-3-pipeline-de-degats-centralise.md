@@ -57,8 +57,11 @@ sont barrées.
 > - **Famille attaque** — arrondi(valeur × m × ratio d'attaque du nœud), au moins 1 : la valeur de
 >   `damage` (B226, le playtest du 08/12). Le ratio se lit dans `attackRatios` : **1 au combat et au
 >   boss, 0,8 à l'élite** ; ce produit est le **coefficient d'attaque** de l'instance.
-> - **Famille PV** — arrondi(valeur × m), au moins 1 : la valeur de `armor`, `break_armor`, du Poison et
->   du Feu — à l'élite aussi, le nombre de stacks posés suit m entier.
+> - **Famille PV** — arrondi(valeur × m), au moins 1 : la valeur de `armor` et de `break_armor`.
+> - **Famille amortie** (`damped`) — arrondi(valeur × m^exposant), au moins 1 : la valeur du Poison et du
+>   Feu, riposte du Slime de braise comprise (B227, le troisième playtest du 08/12). L'exposant se lit dans
+>   `damping.exponent` : **0,5**, soit √m ; à 1, la famille vaut la famille PV. Le ratio d'attaque ne s'y
+>   applique pas. L'Araignée championne de l'acte 4 (m ≈ 8,5) pose 3 Poison par morsure, et non 9.
 > - **Famille douce** — valeur + k : la valeur du Gel, de la Foudre et de la Puissance ; la durée de la
 >   Faiblesse et de la Vulnérabilité.
 > - **Telle qu'écrite** : le vol de vie (un %), `steal_gold`, `summon`, la valeur de la Faiblesse et de la

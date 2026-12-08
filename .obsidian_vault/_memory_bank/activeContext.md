@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-08 | commit: 497d23a5 -->
+<!-- last-sync: 2026-12-08 | commit: 3d534dcc -->
 
 # 🧠 Contexte Actuel
 
@@ -154,7 +154,12 @@ Réserves à ne pas perdre de vue :
    **2664 tests** (**vérifié le 2026-12-08**, à `20bc446c`). **Le second playtest Paladin** (mort à la
    2ᵉ élite de l'acte 4, usure d'élite ≈ 39 %) : une musique déclarée mais absente ne se joue plus sur le
    web (`4e9b33f3`) ; **B226**, à l'élite les dégâts et la Puissance de frappe ne prennent que 0,8 de m,
-   PV et stacks inchangés (`f9696115`). **2671 tests** (**vérifié le 2026-12-08**, à `497d23a5`).
+   PV et stacks inchangés (`f9696115`). **2671 tests** (**vérifié le 2026-12-08**, à `497d23a5`). **Le
+   troisième playtest Paladin** (mort au boss de l'acte 4, un Rat seul à 59 par coup ; à l'élite de
+   l'acte 4, l'Araignée championne à 9 Poison par morsure, 81 des 90 PV perdus, usure ≈ 80 %) : **B227**,
+   le Poison et le Feu d'un ennemi suivent √m, une famille amortie dont l'exposant (0,5) se lit dans
+   `encounters.json` (`31ba09c8`). **2672 tests** (**vérifié le 2026-12-08**, à `3d534dcc`). Le boss reste
+   une loterie jusqu'à la `0.7.0` (B208) : usure du boss 75 % puis 81 % aux actes 3 et 4.
 2. **Le journal de run** (2026-12-05 → 2026-12-07, branche `feat/journal-de-run`, conception `e3d1f7cf`,
    plan `ecfc88e6`, code `2aa92848` → `ead19fa9`, rapport des trois runs `0bc58b3c` — **fusionné dans
    `main` le 2026-12-07 par la PR #76** (`932081df`), hors des vagues, sans tag ni note de version) —

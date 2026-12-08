@@ -9,11 +9,11 @@
 
 | Métrique | Valeur | Commande |
 |:---|:---|:---|
-| Tests automatisés (jeu) | 2671 au vert | `flutter test` |
-| Fichiers de test | 215 | `find test -name "*.dart" \| wc -l` |
+| Tests automatisés (jeu) | 2672 au vert | `flutter test` |
+| Fichiers de test | 216 | `find test -name "*.dart" \| wc -l` |
 | Analyse statique | 0 erreur (`No issues found!`) | `dart analyze` |
 | Fichiers Dart (`lib/`) | 353 | `find lib -name "*.dart" \| wc -l` |
-| Lignes de code (`lib/`) | 75 873 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
+| Lignes de code (`lib/`) | 75 890 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
 | Fichiers de données | 167 | `find assets/data -name '*.json' \| wc -l` |
 | Ennemis livrés | 23 | `ls assets/data/enemies/*/enemy.json \| wc -l` |
 | Tests de la logique du site | 20 au vert | `cd site && node --test` |
@@ -21,12 +21,13 @@
 | Fichiers suivis sous `site/` | 16 | `git ls-files site/ \| wc -l` |
 
 > [!NOTE]
-> **Métriques ci-dessus re-mesurées le 2026-12-08 sur la branche `feat/v0.6.7-difficulte` à `497d23a5`.**
+> **Métriques ci-dessus re-mesurées le 2026-12-08 sur la branche `feat/v0.6.7-difficulte` à `3d534dcc`.**
 > **La vague 7 du bestiaire, la difficulté, est livrée sur la branche `feat/v0.6.7-difficulte` — vague 7
 > du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire** :
 > **2568** tests à l'ouverture, **2615** après la partie 1, **2661** à la livraison, **2664** après les deux corrections du playtest du 08/12 (la ligne des runes de
 > statut, le Rat sur une place entière, B225), **2671** après le second (la musique absente sur le web,
-> l'attaque d'élite à 0,8 de m, B226) ; **23 ennemis** ; un
+> l'attaque d'élite à 0,8 de m, B226), **2672** après le troisième (le Poison et le Feu des ennemis à √m,
+> B227) ; **23 ennemis** ; un
 > fichier de données de plus, `encounters.json`. Les lignes *Bestiaire, vague 7* ne sont vraies que sur
 > cette branche ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md),
 > [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md)). **Le journal de run** est dans `main`

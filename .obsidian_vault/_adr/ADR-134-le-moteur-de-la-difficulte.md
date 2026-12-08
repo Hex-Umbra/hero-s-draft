@@ -33,6 +33,14 @@ famille neuve, `attack` (la `value` d'un `damage`), et par la Puissance de frapp
 charges gardent m entier ; le budget, la part, l'XP et l'or ne bougent pas. Le 0,8 est une valeur de
 départ, à juger au calibrage (B215).
 
+**Amendé le 2026-12-08 par B227** (même §1.23), au troisième playtest : à l'élite de l'acte 4, l'Araignée
+venimeuse championne (m ≈ 8,5) posait 9 Poison par morsure ; l'armure arrêtait 89 % de ses coups, son
+Poison seul prenait 81 PV sur 90 (usure d'élite ≈ 80 % pour un plafond de 30 %). **Le Poison et le Feu
+d'un ennemi suivent la racine de m** : une famille neuve, `damped`, vaut arrondi(valeur × m^exposant),
+l'exposant lu dans `damping.exponent` (0,5) et porté par `EffectFamilyTable.dampingExponent`. PV, Armure,
+Brise-armure, coups et familles douces ne bougent pas. Conséquence assumée : une pose de Feu ne franchit
+seule le seuil de 3 qu'à m ≥ 6,25 ; ailleurs, le seuil se franchit en cumulant attaque et riposte.
+
 **Remplace** [ADR-028](ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md) pour la difficulté
 dynamique (la réserve reste, telle qu'ADR-127 l'a amendée),
 [ADR-066](ADR-066-revision-du-scaling-de-difficulte-et-du-spawn-des.md),

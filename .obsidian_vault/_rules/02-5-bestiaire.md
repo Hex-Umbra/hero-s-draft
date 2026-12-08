@@ -37,7 +37,7 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 > de cartes ; la liste `intents`, **exigée et non vide**, est le cycle, joué dans l'ordre. Un ennemi
 > ne porte que ce que la table `EnemyEffect.castable` admet ; tout le reste est refusé au chargement,
 > l'ancien format (`type`/`value` à la racine) compris. Chaque effet suit sa
-> famille — × m ou + k, ou tel qu'écrit — depuis la vague 7 ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)) ; la Puissance s'ajoute aux dégâts. Le nom affiché (« Attaque
+> famille — × m, × √m (le Poison et le Feu, B227) ou + k, ou tel qu'écrit — depuis la vague 7 ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)) ; la Puissance s'ajoute aux dégâts. Le nom affiché (« Attaque
 > Lourde », « Défense », « Buff Puissance ») se lit sur le premier effet, après l'échelle, aux seuils
 > 6, 12 et 20 (`IntentKind`). Un ennemi sans intention n'existe plus. *Depuis la vague 5* : le cycle reste le défaut, mais une intention peut se tirer au poids ou sous condition
 > (ci-dessous, [ADR-130](../_adr/ADR-130-le-choix-d-intention.md)) ; *depuis la vague 6, sur sa branche*, un
@@ -144,7 +144,7 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 > **La force d'un ennemi vient de sa part du budget** (vague 7, sur la branche `feat/v0.6.7-difficulte` —
 > [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md)). Un ennemi n'a plus de niveau ; ses PV et sa
 > Puissance de frappe sont ceux de son fichier × m, sa part du budget sur son prix de base — à l'élite,
-> sa Puissance de frappe et ses dégâts ne prennent que 0,8 de m (B226) ; ses effets suivent m ou k. Le budget, la courbe de vie des tiers (ouverts aux actes 6, 11, 16 et 21, qui
+> sa Puissance de frappe et ses dégâts ne prennent que 0,8 de m (B226) ; ses effets suivent m, √m (le Poison et le Feu, B227) ou k. Le budget, la courbe de vie des tiers (ouverts aux actes 6, 11, 16 et 21, qui
 > vieillissent) et le partage : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md).
 > L'escalier d'acte, le niveau d'ennemi et le tier débloqué tous les cinq actes qui vivaient ici
 > (ADR-070, ADR-072) sont remplacés.
