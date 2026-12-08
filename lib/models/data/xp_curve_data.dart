@@ -6,25 +6,25 @@ import 'dart:math' show max, min;
 /// Un document de configuration, pas une entité : ni id, ni dossier, hors de
 /// l'éditeur de contenu, comme `audio.json`. Le palier d'un niveau en est
 /// **dérivé** à chaque lecture, jamais stocké (A8). Sa table est celle de la
-/// vague 7 (A27) : le palier de l'acte a vaut 115 × B(a) / 28, aux 5 près.
+/// vague 7 (A27) : le palier de l'acte a vaut 115 × R(a) / 28, aux 5 près.
 class XpCurveData {
-  /// Le prix d'un niveau à l'acte 1, 2, … ; au-delà de la table, il suit le
-  /// budget normal (A27).
+  /// Le prix d'un niveau à l'acte 1, 2, … ; au-delà de la table, il suit la
+  /// récompense (A27).
   final List<int> xpPerLevelByAct;
 
-  /// Le budget normal d'un acte (`EncounterRulesData.budgetAt`), sur lequel la
+  /// La récompense R d'un acte (`EncounterRulesData.rewardAt`), sur laquelle la
   /// table se prolonge.
-  final double Function(int act) budgetAt;
+  final double Function(int act) rewardAt;
 
-  const XpCurveData(this.xpPerLevelByAct, {required this.budgetAt});
+  const XpCurveData(this.xpPerLevelByAct, {required this.rewardAt});
 
   /// Le palier d'XP à l'acte [act] : l'acte borné à 1 en dessous ; au-delà de
-  /// la table, le dernier palier mis à l'échelle du budget, 3 325 × B(a) /
-  /// B(15) pour une table de quinze actes.
+  /// la table, le dernier palier mis à l'échelle de R, 3 325 × R(a) /
+  /// R(15) pour une table de quinze actes.
   int thresholdFor(int act) {
     final last = xpPerLevelByAct.length;
     if (act > last) {
-      return (xpPerLevelByAct.last * budgetAt(act) / budgetAt(last)).round();
+      return (xpPerLevelByAct.last * rewardAt(act) / rewardAt(last)).round();
     }
     return xpPerLevelByAct[min(max(act, 1), last) - 1];
   }
@@ -33,7 +33,7 @@ class XpCurveData {
   /// entier d'au moins 1 : un palier nul ferait boucler `gainXp` sans fin.
   factory XpCurveData.fromJson(
     Map<String, dynamic> json, {
-    required double Function(int act) budgetAt,
+    required double Function(int act) rewardAt,
   }) {
     final raw = json['xpPerLevelByAct'];
     if (raw is! List || raw.isEmpty) {
@@ -51,6 +51,6 @@ class XpCurveData {
       }
       values.add(value);
     }
-    return XpCurveData(List.unmodifiable(values), budgetAt: budgetAt);
+    return XpCurveData(List.unmodifiable(values), rewardAt: rewardAt);
   }
 }

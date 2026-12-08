@@ -1,3 +1,5 @@
+import 'dart:math' show max, min, pow;
+
 import '../enemy_intent.dart';
 
 /// Comment une valeur d'effet d'ennemi suit la difficulté (spec P-05 vague 7,
@@ -71,6 +73,67 @@ class NodeMultipliers {
   const NodeMultipliers(this.normal, this.elite, this.boss);
 }
 
+/// La courbe du m de l'acte (C1, C2) : m(1) = [start], puis m(a) = m(a - 1)
+/// + [slope] × [slopeFactor] élevé au nombre d'actes d'ouverture atteints.
+class CoefficientCurve {
+  final double start;
+  final double slope;
+
+  /// Le facteur de la pente à chaque acte d'ouverture d'un tier ; au moins 1,
+  /// la courbe ne recule jamais.
+  final double slopeFactor;
+
+  const CoefficientCurve({
+    required this.start,
+    required this.slope,
+    required this.slopeFactor,
+  });
+}
+
+/// Un décalage d'acte par type de nœud (C6) : l'acte de tier d'un nœud est son
+/// acte plus ce décalage.
+class NodeActOffsets {
+  final int normal;
+  final int elite;
+  final int boss;
+
+  const NodeActOffsets(this.normal, this.elite, this.boss);
+}
+
+/// La table de récompense (C11 à C13) : la récompense R d'un acte, le
+/// multiplicateur de nœud de la récompense (C12) et les taux d'XP et d'or.
+class RewardRules {
+  /// R des premiers actes, un par acte.
+  final List<double> firstActs;
+
+  /// R à partir de l'acte suivant la liste : base + perAct × (acte − 1).
+  final double base;
+  final double perAct;
+
+  /// Le multiplicateur de nœud de la récompense, distinct de celui du m (C12).
+  final NodeMultipliers nodeMultipliers;
+
+  final double xpRate;
+  final double goldRate;
+
+  const RewardRules({
+    required this.firstActs,
+    required this.base,
+    required this.perAct,
+    required this.nodeMultipliers,
+    required this.xpRate,
+    required this.goldRate,
+  });
+
+  /// R à l'acte [act]. Un acte sous 1 se lit comme l'acte 1.
+  double at(int act) {
+    final index = act < 1 ? 1 : act;
+    return index <= firstActs.length
+        ? firstActs[index - 1]
+        : base + perAct * (index - 1);
+  }
+}
+
 /// La courbe de poids d'un tier (A7, A8) : le fondu à l'ouverture, puis la
 /// perte de poids des tiers anciens, qui ne descend pas sous [floor].
 class TierWeightCurve {
@@ -82,6 +145,10 @@ class TierWeightCurve {
   final double blendFrom;
   final double blendSpan;
 
+  /// Le fondu va de l'acte d'ouverture moins [fadeActs] à l'acte d'ouverture
+  /// plus [fadeActs] (C7).
+  final int fadeActs;
+
   /// Le facteur de perte par acte écoulé au-delà de [decayAfterActs].
   final double decay;
   final int decayAfterActs;
@@ -90,6 +157,7 @@ class TierWeightCurve {
     required this.floor,
     required this.blendFrom,
     required this.blendSpan,
+    required this.fadeActs,
     required this.decay,
     required this.decayAfterActs,
   });
@@ -101,7 +169,18 @@ class PlaceRules {
   final double budgetPerPlace;
   final int minDivisor;
 
-  const PlaceRules({required this.budgetPerPlace, required this.minDivisor});
+  /// Un acte de plus par place au maximum, et par place au minimum (C5) :
+  /// max(a) = 1 + ⌊(a − 1) / maxEvery⌋, min(a) = 1 + ⌊(a − 1) / minEvery⌋ sous
+  /// le maximum.
+  final int maxEvery;
+  final int minEvery;
+
+  const PlaceRules({
+    required this.budgetPerPlace,
+    required this.minDivisor,
+    required this.maxEvery,
+    required this.minEvery,
+  });
 }
 
 /// Les poids du prix de base d'un ennemi (A10, B205, B58) : PV / [hpDivisor],
@@ -173,6 +252,9 @@ class ChampionRevealRules {
 /// la table est la seule source des familles, le catalogue des mécanismes la
 /// cite par lien.
 class EncounterRulesData {
+  /// La courbe du m de l'acte (C1, C2).
+  final CoefficientCurve coefficient;
+
   /// Le budget normal des premiers actes, un par acte (A2).
   final List<double> firstActsBudgets;
 
@@ -181,6 +263,8 @@ class EncounterRulesData {
   final double lateBase;
   final double latePerAct;
 
+  /// Le multiplicateur de nœud du m (C3) ; celui de la récompense est
+  /// [RewardRules.nodeMultipliers] (C12).
   final NodeMultipliers nodeMultipliers;
 
   /// Le ratio d'attaque de chaque nœud (B226) : la part de m que prennent les
@@ -211,6 +295,9 @@ class EncounterRulesData {
   /// tier 2.
   final List<int> tierOpeningActs;
 
+  /// Le décalage d'acte de tier de chaque nœud (C6).
+  final NodeActOffsets nodeActOffsets;
+
   /// Le poids de part de chaque tier d'ennemi livré (A11) ; un tier sans poids
   /// est refusé au chargement (A9).
   final Map<int, double> tierShareWeights;
@@ -222,9 +309,14 @@ class EncounterRulesData {
   final int openTierStep;
 
   final RevenueRates revenue;
+
+  /// La table de récompense (C11 à C13).
+  final RewardRules reward;
+
   final EffectFamilyTable families;
 
   const EncounterRulesData({
+    required this.coefficient,
     required this.firstActsBudgets,
     required this.lateBase,
     required this.latePerAct,
@@ -237,12 +329,75 @@ class EncounterRulesData {
     required this.bossMinPlace,
     required this.price,
     required this.tierOpeningActs,
+    required this.nodeActOffsets,
     required this.tierShareWeights,
     required this.weightCurve,
     required this.openTierStep,
     required this.revenue,
+    required this.reward,
     required this.families,
   });
+
+  /// Le m de l'acte [act], avant le nœud (C1) : m(1) = start, puis chaque acte
+  /// ajoute slope × slopeFactor^n, n le nombre d'actes d'ouverture atteints.
+  /// Un acte sous 1 se lit comme l'acte 1 ; au-delà du dernier acte
+  /// d'ouverture, la pente reste la dernière. Jamais arrondi.
+  double coefficientAt(int act) {
+    var m = coefficient.start;
+    for (var a = 2; a <= act; a++) {
+      m += coefficient.slope * pow(coefficient.slopeFactor, openTiersAt(a) - 1);
+    }
+    return m;
+  }
+
+  /// La récompense R de l'acte [act] (C11).
+  double rewardAt(int act) => reward.at(act);
+
+  /// Le plus grand nombre de places d'un combat de l'acte [act] (C5).
+  int maxPlacesAt(int act) => 1 + (max(act, 1) - 1) ~/ places.maxEvery;
+
+  /// Le plus petit nombre de places d'un combat de l'acte [act] (C5).
+  int minPlacesAt(int act) => min(
+        maxPlacesAt(act),
+        1 + (max(act, 1) - 1) ~/ places.minEvery,
+      );
+
+  /// Le nombre de tiers ouverts à l'acte de tier [tierAct] : le tier 1 plus
+  /// un par acte d'ouverture atteint (C9).
+  int openTiersAt(int tierAct) =>
+      1 + tierOpeningActs.where((opening) => opening <= tierAct).length;
+
+  /// Le fondu du tier [tier] à l'acte de tier [tierAct] (C7) : 0 un acte
+  /// avant son ouverture, 0,5 à l'ouverture, 1 un acte après ; le tier 1 est
+  /// sans fondu. 0 pour un tier sans acte d'ouverture.
+  double tierFadeAt(int tier, int tierAct) {
+    if (tier < 1 || tier > tierOpeningActs.length + 1) return 0;
+    if (tier == 1) return 1;
+    final fade = weightCurve.fadeActs;
+    return ((tierAct - tierOpeningActs[tier - 2] + fade) / (2 * fade))
+        .clamp(0.0, 1.0);
+  }
+
+  /// Le poids de tirage du tier [tier] à l'acte de tier [tierAct] (C7, C8) :
+  /// le fondu, fois le vieillissement — max(floor, decay^max(0, âge −
+  /// decayAfterActs)), âge = acte de tier − acte d'ouverture (1 pour le
+  /// tier 1). 0 pour un tier sans acte d'ouverture.
+  double tierWeightAt(int tier, int tierAct) {
+    if (tier < 1 || tier > tierOpeningActs.length + 1) return 0;
+    final openAct = tier == 1 ? 1 : tierOpeningActs[tier - 2];
+    final age = tierAct - openAct;
+    final aged = pow(
+      weightCurve.decay,
+      max(0, age - weightCurve.decayAfterActs),
+    ).toDouble();
+    return tierFadeAt(tier, tierAct) * max(weightCurve.floor, aged);
+  }
+
+  /// k, les crans de tier ouvert (C9), d'un ennemi du tier [tier] à l'acte de
+  /// tier [tierAct] : le nombre de tiers ouverts moins [tier], au moins 0,
+  /// fois le pas.
+  int openStepsAt(int tier, int tierAct) =>
+      max(0, openTiersAt(tierAct) - tier) * openTierStep;
 
   /// Le budget d'un combat normal à l'acte [act], avant le multiplicateur de
   /// nœud (A2). Un acte sous 1 se lit comme l'acte 1.
@@ -260,6 +415,7 @@ class EncounterRulesData {
       ];
 
   static const _rootKeys = [
+    'coefficient',
     'budget',
     'nodeMultipliers',
     'attackRatios',
@@ -271,13 +427,28 @@ class EncounterRulesData {
     'price',
     'tiers',
     'revenue',
+    'reward',
     'families',
+  ];
+  static const _coefficientKeys = ['start', 'slope', 'slopeFactor'];
+  static const _rewardKeys = [
+    'firstActs',
+    'base',
+    'perAct',
+    'nodeMultipliers',
+    'xpRate',
+    'goldRate',
   ];
   static const _budgetKeys = ['firstActs', 'base', 'perAct'];
   static const _nodeKeys = ['normal', 'elite', 'boss'];
   static const _dampingKeys = ['exponent'];
   static const _hpBonusKeys = ['ratio'];
-  static const _placesKeys = ['budgetPerPlace', 'minDivisor'];
+  static const _placesKeys = [
+    'budgetPerPlace',
+    'minDivisor',
+    'maxEvery',
+    'minEvery',
+  ];
   static const _championKeys = ['weight', 'reveal'];
   static const _revealKeys = [
     'startDelay',
@@ -292,6 +463,7 @@ class EncounterRulesData {
   static const _priceKeys = ['hpDivisor', 'hitWeight', 'effectPrice'];
   static const _tiersKeys = [
     'openingActs',
+    'nodeActOffsets',
     'shareWeights',
     'weightCurve',
     'openStep',
@@ -300,6 +472,7 @@ class EncounterRulesData {
     'floor',
     'blendFrom',
     'blendSpan',
+    'fadeActs',
     'decay',
     'decayAfterActs',
   ];
@@ -313,6 +486,7 @@ class EncounterRulesData {
   /// que la table ne connaît pas.
   factory EncounterRulesData.fromJson(Map<String, dynamic> json) {
     _checkKeys(json, _rootKeys, 'encounters');
+    final coefficient = _section(json, 'coefficient', _coefficientKeys);
     final budget = _section(json, 'budget', _budgetKeys);
     final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
     final attack = _section(json, 'attackRatios', _nodeKeys);
@@ -326,6 +500,9 @@ class EncounterRulesData {
     final tiers = _section(json, 'tiers', _tiersKeys);
     final curve = _section(tiers, 'weightCurve', _curveKeys, 'tiers.');
     final revenue = _section(json, 'revenue', _revenueKeys);
+    final reward = _section(json, 'reward', _rewardKeys);
+    final rewardNodes = _section(reward, 'nodeMultipliers', _nodeKeys, 'reward.');
+    final actOffsets = _section(tiers, 'nodeActOffsets', _nodeKeys, 'tiers.');
 
     final openingActs = _list(tiers, 'openingActs', 'tiers.openingActs');
     final ints = [for (final act in openingActs) _positiveInt(act, 'openingActs')];
@@ -372,36 +549,28 @@ class EncounterRulesData {
       );
     }
 
-    final firstActs = _list(budget, 'firstActs', 'budget.firstActs');
-    if (firstActs.isEmpty) {
-      throw const FormatException(
-        'encounters : "firstActs" doit porter au moins un budget',
-      );
-    }
-
-    final firstBudgets = [
-      for (final value in firstActs) _positive(value, 'firstActs'),
-    ];
-    for (var i = 1; i < firstBudgets.length; i++) {
-      if (firstBudgets[i] <= firstBudgets[i - 1]) {
-        throw FormatException(
-          'encounters : "firstActs" doit croitre strictement, trouve '
-          '${firstBudgets[i]} apres ${firstBudgets[i - 1]} en position '
-          '${i + 1}',
-        );
-      }
-    }
+    final firstBudgets = _actsTable(budget, 'budget');
     final lateBase = _positive(budget['base'], 'base');
     final latePerAct = _positive(budget['perAct'], 'perAct');
-    final lineStart = lateBase + latePerAct * firstBudgets.length;
-    if (firstBudgets.last >= lineStart) {
+    _checkLine(firstBudgets, lateBase, latePerAct);
+    final rewardActs = _actsTable(reward, 'reward');
+    final rewardBase = _positive(reward['base'], 'base');
+    final rewardPerAct = _positive(reward['perAct'], 'perAct');
+    _checkLine(rewardActs, rewardBase, rewardPerAct);
+    final slopeFactor = _positive(coefficient['slopeFactor'], 'slopeFactor');
+    if (slopeFactor < 1) {
       throw FormatException(
-        'encounters : le dernier budget de "firstActs" (${firstBudgets.last}) '
-        'doit rester sous celui de la droite a l acte suivant ($lineStart)',
+        'encounters : "slopeFactor" porte "$slopeFactor" ; la courbe du m ne '
+        'recule pas, un facteur d au moins 1 est exige',
       );
     }
 
     return EncounterRulesData(
+      coefficient: CoefficientCurve(
+        start: _positive(coefficient['start'], 'start'),
+        slope: _positive(coefficient['slope'], 'slope'),
+        slopeFactor: slopeFactor,
+      ),
       firstActsBudgets: List.unmodifiable(firstBudgets),
       lateBase: lateBase,
       latePerAct: latePerAct,
@@ -419,6 +588,8 @@ class EncounterRulesData {
       places: PlaceRules(
         budgetPerPlace: _positive(places['budgetPerPlace'], 'budgetPerPlace'),
         minDivisor: _positiveInt(places['minDivisor'], 'minDivisor'),
+        maxEvery: _positiveInt(places['maxEvery'], 'maxEvery'),
+        minEvery: _positiveInt(places['minEvery'], 'minEvery'),
       ),
       championWeight: _positive(champion['weight'], 'weight'),
       championReveal: _reveal(reveal),
@@ -429,11 +600,17 @@ class EncounterRulesData {
         effectPrice: _positive(price['effectPrice'], 'effectPrice'),
       ),
       tierOpeningActs: List.unmodifiable(ints),
+      nodeActOffsets: NodeActOffsets(
+        _offset(actOffsets['normal'], 'nodeActOffsets.normal'),
+        _offset(actOffsets['elite'], 'nodeActOffsets.elite'),
+        _offset(actOffsets['boss'], 'nodeActOffsets.boss'),
+      ),
       tierShareWeights: Map.unmodifiable(tierShareWeights),
       weightCurve: TierWeightCurve(
         floor: floor,
         blendFrom: _positive(curve['blendFrom'], 'blendFrom'),
         blendSpan: _positive(curve['blendSpan'], 'blendSpan'),
+        fadeActs: _positiveInt(curve['fadeActs'], 'fadeActs'),
         decay: decay,
         decayAfterActs: _positiveInt(curve['decayAfterActs'], 'decayAfterActs'),
       ),
@@ -442,11 +619,58 @@ class EncounterRulesData {
         xpPerBudget: _positive(revenue['xpPerBudget'], 'xpPerBudget'),
         goldPerBudget: _positive(revenue['goldPerBudget'], 'goldPerBudget'),
       ),
+      reward: RewardRules(
+        firstActs: List.unmodifiable(rewardActs),
+        base: rewardBase,
+        perAct: rewardPerAct,
+        nodeMultipliers: NodeMultipliers(
+          _positive(rewardNodes['normal'], 'reward.normal'),
+          _positive(rewardNodes['elite'], 'reward.elite'),
+          _positive(rewardNodes['boss'], 'reward.boss'),
+        ),
+        xpRate: _positive(reward['xpRate'], 'xpRate'),
+        goldRate: _positive(reward['goldRate'], 'goldRate'),
+      ),
       families: EffectFamilyTable(
         List.unmodifiable(_families(json['families'])),
         dampingExponent: _positive(damping['exponent'], 'damping.exponent'),
       ),
     );
+  }
+
+  /// Les premiers actes d'une table par acte, ici le budget ou la récompense
+  /// ([where]) : au moins un, strictement croissants.
+  static List<double> _actsTable(Map<String, dynamic> section, String where) {
+    final firstActs = _list(section, 'firstActs', '$where.firstActs');
+    if (firstActs.isEmpty) {
+      throw const FormatException(
+        'encounters : "firstActs" doit porter au moins une valeur',
+      );
+    }
+    final values = [
+      for (final value in firstActs) _positive(value, 'firstActs'),
+    ];
+    for (var i = 1; i < values.length; i++) {
+      if (values[i] <= values[i - 1]) {
+        throw FormatException(
+          'encounters : "firstActs" doit croitre strictement, trouve '
+          '${values[i]} apres ${values[i - 1]} en position ${i + 1}',
+        );
+      }
+    }
+    return values;
+  }
+
+  /// La dernière valeur de [firstActs] reste sous celle de la droite à l'acte
+  /// suivant.
+  static void _checkLine(List<double> firstActs, double base, double perAct) {
+    final lineStart = base + perAct * firstActs.length;
+    if (firstActs.last >= lineStart) {
+      throw FormatException(
+        'encounters : la derniere valeur de "firstActs" (${firstActs.last}) '
+        'doit rester sous celle de la droite a l acte suivant ($lineStart)',
+      );
+    }
   }
 
   /// Le déroulé du champion : des durées d'au moins 0, au moins un saut, une
@@ -627,6 +851,16 @@ class EncounterRulesData {
       );
     }
     return value.toDouble();
+  }
+
+  static int _offset(Object? value, String name) {
+    if (value is! int || value < 0) {
+      throw FormatException(
+        'encounters : "$name" porte "$value" ; un entier d au moins 0 est '
+        'exige',
+      );
+    }
+    return value;
   }
 
   static int _positiveInt(Object? value, String name) {

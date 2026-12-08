@@ -133,7 +133,7 @@ void main() {
       // montage »).
       container = ProviderContainer(
         overrides: [
-          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], budgetAt: flatBudget)),
+          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], rewardAt: flatReward)),
         ],
       );
       rewardController = container.read(rewardProvider.notifier);
@@ -262,11 +262,11 @@ void main() {
         expect(rewardController.state.goldGained, 8);
       });
 
-      test('le seuil d un niveau suit le budget au-dela de l acte 15', () {
+      test('le seuil d un niveau suit la recompense au-dela de l acte 15', () {
         final curve = XpCurveData.fromJson(
           jsonDecode(File('assets/data/xp_curve.json').readAsStringSync())
               as Map<String, dynamic>,
-          budgetAt: rules.budgetAt,
+          rewardAt: rules.rewardAt,
         );
         final threshold = curve.thresholdFor(16);
         final leveling = ProviderContainer(

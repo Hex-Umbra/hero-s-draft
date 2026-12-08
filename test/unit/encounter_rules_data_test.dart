@@ -78,6 +78,140 @@ void main() {
     expect(r.revenue.goldPerBudget, 0.26);
   });
 
+  test('les regles livrees se lisent : m 1 a l acte 1, 1,8 a l acte 5, 2,2 a '
+      'l acte 6, 4,6 a l acte 11, 31,8 a l acte 25 (C1, C2)', () {
+    final r = rules();
+
+    expect(r.coefficient.start, 1);
+    expect(r.coefficient.slope, 0.2);
+    expect(r.coefficient.slopeFactor, 2);
+    const expected = {
+      1: 1.0, 2: 1.2, 3: 1.4, 4: 1.6, 5: 1.8, 6: 2.2, 7: 2.6, 10: 3.8, //
+      11: 4.6, 15: 7.8, 16: 9.4, 20: 15.8, 21: 19.0, 25: 31.8,
+    };
+    for (final entry in expected.entries) {
+      expect(r.coefficientAt(entry.key), closeTo(entry.value, 1e-9),
+          reason: 'acte ${entry.key}');
+    }
+    expect(r.coefficientAt(0), closeTo(1, 1e-9), reason: 'sous 1 : l acte 1');
+    expect(r.coefficientAt(-3), closeTo(1, 1e-9));
+  });
+
+  test('au-dela du dernier acte d ouverture, la pente reste la derniere : '
+      '35,0 a l acte 26', () {
+    final r = rules();
+
+    expect(r.coefficientAt(26), closeTo(35.0, 1e-9));
+    expect(r.coefficientAt(30), closeTo(31.8 + 5 * 3.2, 1e-9));
+  });
+
+  test('un acte d ouverture recalibre deplace la marche du m', () {
+    final moved = EncounterRulesData.fromJson(mutated((json) {
+      (json['tiers'] as Map<String, dynamic>)['openingActs'] = [4, 11, 16, 21];
+    }));
+
+    expect(moved.coefficientAt(3), closeTo(1.4, 1e-9));
+    expect(moved.coefficientAt(4), closeTo(1.8, 1e-9), reason: 'pente 0,4');
+    expect(moved.coefficientAt(5), closeTo(2.2, 1e-9));
+    expect(moved.coefficientAt(6), closeTo(2.6, 1e-9));
+  });
+
+  test('la table de recompense : 28 a l acte 1, 315 a l acte 6, 1 360 a '
+      'l acte 25 (C11, C12)', () {
+    final r = rules();
+
+    expect([for (var a = 1; a <= 5; a++) r.rewardAt(a)], [28, 61, 122, 176, 278]);
+    expect(r.rewardAt(0), 28);
+    expect(r.rewardAt(6), 315);
+    expect(r.rewardAt(7), 370);
+    expect(r.rewardAt(10), 535);
+    expect(r.rewardAt(21), 1140);
+    expect(r.rewardAt(25), 1360);
+    expect(r.rewardAt(26), 1415);
+
+    expect(r.reward.nodeMultipliers.normal, 1);
+    expect(r.reward.nodeMultipliers.elite, 1.5);
+    expect(r.reward.nodeMultipliers.boss, 2);
+    expect(r.reward.xpRate, 1);
+    expect(r.reward.goldRate, 0.26);
+  });
+
+  test('les places par acte : max = 1 + (a - 1) / 2, min = 1 + (a - 1) / 3 '
+      'sous le max (C5)', () {
+    final r = rules();
+    const expected = [
+      [1, 1], [1, 1], [1, 2], [2, 2], [2, 3], [2, 3], [3, 4], [3, 4], [3, 5], //
+      [4, 5], [4, 6], [4, 6], [5, 7], [5, 7], [5, 8], [6, 8], [6, 9], [6, 9],
+      [7, 10], [7, 10], [7, 11], [8, 11], [8, 12], [8, 12], [9, 13],
+    ];
+
+    for (var act = 1; act <= expected.length; act++) {
+      expect([r.minPlacesAt(act), r.maxPlacesAt(act)], expected[act - 1],
+          reason: 'acte $act');
+    }
+    expect([r.minPlacesAt(0), r.maxPlacesAt(0)], [1, 1]);
+    expect(r.places.maxEvery, 2);
+    expect(r.places.minEvery, 3);
+  });
+
+  test('les decalages de nœud et les tiers : fondu, vieillissement, k '
+      '(C6 a C9)', () {
+    final r = rules();
+
+    expect(r.nodeActOffsets.normal, 0);
+    expect(r.nodeActOffsets.elite, 3);
+    expect(r.nodeActOffsets.boss, 3);
+    expect(r.weightCurve.fadeActs, 1);
+
+    // Le fondu : 0 a l ouverture - 1, 0,5 a l ouverture, 1 a l ouverture + 1.
+    expect(r.tierFadeAt(1, 1), 1);
+    expect(r.tierFadeAt(2, 5), closeTo(0, 1e-9));
+    expect(r.tierFadeAt(2, 6), closeTo(0.5, 1e-9));
+    expect(r.tierFadeAt(2, 7), closeTo(1, 1e-9));
+    expect(r.tierFadeAt(2, 12), closeTo(1, 1e-9));
+    expect(r.tierFadeAt(2, 1), closeTo(0, 1e-9));
+
+    // L acte de tier de l elite de l acte 3 : l acte 6, tier 2 a mi-poids.
+    final elite3 = 3 + r.nodeActOffsets.elite;
+    expect(
+      r.tierWeightAt(1, elite3) /
+          (r.tierWeightAt(1, elite3) + r.tierWeightAt(2, elite3)),
+      closeTo(2 / 3, 1e-9),
+    );
+
+    // Les parts de tirage, en pour cent, par acte de tier.
+    String shares(int act) {
+      final weights = [for (var t = 1; t <= 5; t++) r.tierWeightAt(t, act)];
+      final total = weights.reduce((a, b) => a + b);
+      return [for (final w in weights) (100 * w / total).round()].join('/');
+    }
+
+    expect(shares(1), '100/0/0/0/0');
+    expect(shares(5), '100/0/0/0/0');
+    expect(shares(7), '50/50/0/0/0');
+    expect(shares(10), '47/53/0/0/0');
+    expect(shares(11), '35/43/22/0/0');
+    expect(shares(15), '22/37/41/0/0');
+    expect(shares(16), '17/29/36/18/0');
+    expect(shares(21), '9/16/26/33/16');
+    expect(shares(25), '8/10/18/30/33');
+    expect(r.tierWeightAt(6, 25), 0, reason: 'un tier sans acte d ouverture');
+
+    // Les tiers ouverts, et k.
+    expect(
+      [for (final a in [1, 5, 6, 11, 16, 21, 30]) r.openTiersAt(a)],
+      [1, 1, 2, 3, 4, 5, 5],
+    );
+    expect(r.openStepsAt(1, 5), 0);
+    expect(r.openStepsAt(1, 6), 1);
+    expect(r.openStepsAt(1, 3 + 3), 1, reason: 'l elite de l acte 3');
+    expect(r.openStepsAt(1, 3), 0, reason: 'le combat de l acte 3');
+    expect(r.openStepsAt(1, 25), 4);
+    expect(r.openStepsAt(3, 25), 2);
+    expect(r.openStepsAt(5, 25), 0);
+    expect(r.openStepsAt(5, 1), 0, reason: 'jamais negatif');
+  });
+
   test('le nombre, le champion et le boss livres : 100 de budget par place, '
       'le minimum au tiers du maximum, le champion a 2,5, le boss sur une '
       'place au moins (A5, A11, A12, B218)', () {
@@ -271,6 +405,43 @@ void main() {
       'parPlace',
     );
 
+    // Le schema sans budget (C1 a C12) : chaque cle neuve, nommee.
+    Map<String, dynamic> block(Map<String, dynamic> j, String key) =>
+        j[key] as Map<String, dynamic>;
+    Map<String, dynamic> tiers(Map<String, dynamic> j) => block(j, 'tiers');
+    expectRefused((j) => j.remove('coefficient'), 'coefficient');
+    expectRefused((j) => block(j, 'coefficient')['pente'] = 1, 'pente');
+    expectRefused((j) => block(j, 'coefficient').remove('start'), 'start');
+    expectRefused((j) => block(j, 'coefficient')['start'] = 0, 'start');
+    expectRefused((j) => block(j, 'coefficient')['slope'] = -0.2, 'slope');
+    expectRefused((j) => block(j, 'coefficient')['slopeFactor'] = 0.5, 'slopeFactor');
+    expectRefused((j) => block(j, 'coefficient')['slopeFactor'] = 'deux', 'slopeFactor');
+    expectRefused((j) => block(j, 'places').remove('maxEvery'), 'maxEvery');
+    expectRefused((j) => block(j, 'places')['maxEvery'] = 0, 'maxEvery');
+    expectRefused((j) => block(j, 'places')['minEvery'] = 1.5, 'minEvery');
+    expectRefused((j) => block(j, 'places').remove('minEvery'), 'minEvery');
+    expectRefused((j) => tiers(j).remove('nodeActOffsets'), 'nodeActOffsets');
+    expectRefused((j) => block(tiers(j), 'nodeActOffsets')['elite'] = -1, 'elite');
+    expectRefused((j) => block(tiers(j), 'nodeActOffsets')['boss'] = 1.5, 'boss');
+    expectRefused((j) => block(tiers(j), 'nodeActOffsets').remove('normal'), 'normal');
+    expectRefused((j) => block(tiers(j), 'nodeActOffsets')['parNoeud'] = 1, 'parNoeud');
+    expectRefused((j) => block(tiers(j), 'weightCurve').remove('fadeActs'), 'fadeActs');
+    expectRefused((j) => block(tiers(j), 'weightCurve')['fadeActs'] = 0, 'fadeActs');
+    expectRefused((j) => block(tiers(j), 'weightCurve')['fadeActs'] = 0.5, 'fadeActs');
+    expectRefused((j) => j.remove('reward'), 'reward');
+    expectRefused((j) => block(j, 'reward')['bonus'] = 1, 'bonus');
+    expectRefused((j) => block(j, 'reward').remove('xpRate'), 'xpRate');
+    expectRefused((j) => block(j, 'reward')['xpRate'] = 0, 'xpRate');
+    expectRefused((j) => block(j, 'reward')['goldRate'] = -0.26, 'goldRate');
+    expectRefused((j) => block(j, 'reward')['firstActs'] = [], 'firstActs');
+    expectRefused((j) => block(j, 'reward')['firstActs'] = [28, 61, 61], 'firstActs');
+    expectRefused((j) => block(j, 'reward')['firstActs'] = [28, 61, 122, 176, 315], 'firstActs');
+    expectRefused((j) => block(j, 'reward')['base'] = 0, 'base');
+    expectRefused((j) => block(j, 'reward')['perAct'] = 0, 'perAct');
+    expectRefused((j) => block(block(j, 'reward'), 'nodeMultipliers')['elite'] = 0, 'elite');
+    expectRefused((j) => block(block(j, 'reward'), 'nodeMultipliers').remove('boss'), 'boss');
+    expectRefused((j) => block(j, 'reward').remove('nodeMultipliers'), 'nodeMultipliers');
+
     // Des actes de seuil non croissants, ou hors du premier acte.
     expectRefused(
       (j) => (j['tiers'] as Map<String, dynamic>)['openingActs'] =
@@ -296,8 +467,8 @@ void main() {
     );
   });
 
-  test('un ennemi d un tier sans poids est refuse, l ennemi et le tier nommes',
-      () {
+  test('un ennemi d un tier sans acte d ouverture est refuse, l ennemi et le '
+      'tier nommes (C10)', () {
     final r = rules();
     EnemyData enemy(String id, int tier) => EnemyData(
           id: id,
@@ -307,16 +478,16 @@ void main() {
           tier: tier,
         );
 
-    expect(tierWeightFaults(enemies: [enemy('rat', 3)], rules: r), isEmpty);
+    expect(tierWeightFaults(enemies: [enemy('rat', 5)], rules: r), isEmpty);
 
     final faults = tierWeightFaults(
-      enemies: [enemy('rat', 1), enemy('chimere', 4)],
+      enemies: [enemy('rat', 1), enemy('chimere', 6)],
       rules: r,
     );
 
     expect(faults, hasLength(1));
     expect(faults.single, contains('chimere'));
-    expect(faults.single, contains('tier 4'));
+    expect(faults.single, contains('tier 6'));
     expect(faults.single, contains('encounters.json'));
   });
 

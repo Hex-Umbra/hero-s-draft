@@ -7,8 +7,8 @@ import 'package:roguelike_card_game/models/data/xp_curve_data.dart';
 
 import 'xp_curve_fixtures.dart';
 
-/// La courbe d'XP (spec P-43 E3, §3.2, §8 ; D24, D58, D67), remise sur le
-/// budget par la vague 7 (A27).
+/// La courbe d'XP (spec P-43 E3, §3.2, §8 ; D24, D58, D67), remise sur la
+/// recompense par la vague 7 (A27).
 void main() {
   /// La table livree : 115 x B(a) / 28, aux 5 pres (A27).
   const shipped = [
@@ -29,12 +29,12 @@ void main() {
         ),
       );
 
-  test('la table d XP : 115 a l acte 1, et au-dela de l acte 15 elle suit le '
-      'budget, 3 551 a l acte 16', () {
+  test('la table d XP au-dela de l acte 15 suit la recompense : 115 a l acte 1 '
+      'et 3 551 a l acte 16', () {
     final json = jsonDecode(File('assets/data/xp_curve.json').readAsStringSync())
         as Map<String, dynamic>;
     final shippedRules = rules();
-    final curve = XpCurveData.fromJson(json, budgetAt: shippedRules.budgetAt);
+    final curve = XpCurveData.fromJson(json, rewardAt: shippedRules.rewardAt);
 
     expect(curve.xpPerLevelByAct, shipped);
     expect(curve.thresholdFor(1), 115);
@@ -44,10 +44,10 @@ void main() {
     expect(curve.thresholdFor(0), 115);
   });
 
-  test('un budget recalibre deplace la table au-dela de l acte 15', () {
+  test('une recompense recalibree deplace la table au-dela de l acte 15', () {
     final curve = XpCurveData.fromJson(
       {'xpPerLevelByAct': shipped},
-      budgetAt: (act) => act * 100.0,
+      rewardAt: (act) => act * 100.0,
     );
 
     expect(curve.thresholdFor(15), 3325);
@@ -55,9 +55,9 @@ void main() {
   });
 
   test('refuse une table absente ou vide', () {
-    expect(() => XpCurveData.fromJson(const {}, budgetAt: flatBudget), refused());
+    expect(() => XpCurveData.fromJson(const {}, rewardAt: flatReward), refused());
     expect(
-      () => XpCurveData.fromJson(const {'xpPerLevelByAct': []}, budgetAt: flatBudget),
+      () => XpCurveData.fromJson(const {'xpPerLevelByAct': []}, rewardAt: flatReward),
       refused(),
     );
   });
@@ -67,7 +67,7 @@ void main() {
       expect(
         () => XpCurveData.fromJson({
           'xpPerLevelByAct': [115, bad],
-        }, budgetAt: flatBudget),
+        }, rewardAt: flatReward),
         refused(),
         reason: '$bad',
       );
@@ -79,7 +79,7 @@ void main() {
       expect(
         () => XpCurveData.fromJson({
           'xpPerLevelByAct': [bad],
-        }, budgetAt: flatBudget),
+        }, rewardAt: flatReward),
         refused(),
         reason: '$bad',
       );

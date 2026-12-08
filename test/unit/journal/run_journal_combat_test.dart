@@ -73,7 +73,7 @@ void main() {
       container = journalContainer(
         sink: sink,
         overrides: [
-          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], budgetAt: flatBudget)),
+          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], rewardAt: flatReward)),
         ],
       );
       run = container.read(runProvider.notifier);

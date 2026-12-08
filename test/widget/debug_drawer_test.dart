@@ -118,7 +118,7 @@ ProviderContainer _debugRunContainer({
   // appelants (spec P-43 E3, §8, « Le piège du montage »).
   final container = ProviderContainer(
     overrides: [
-      xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], budgetAt: flatBudget)),
+      xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], rewardAt: flatReward)),
     ],
   );
   container.read(debugRunProvider.notifier).requestDebugRun();

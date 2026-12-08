@@ -107,7 +107,7 @@ void main() {
     expect(fillXpPlaceholders('{xpAct1} puis {xpAct2}', curve), '115 puis 250');
     // Une autre courbe, d'autres nombres : la prose ne recopie rien.
     expect(
-      fillXpPlaceholders('{xpAct1} puis {xpAct2}', const XpCurveData([70, 90], budgetAt: flatBudget)),
+      fillXpPlaceholders('{xpAct1} puis {xpAct2}', const XpCurveData([70, 90], rewardAt: flatReward)),
       '70 puis 90',
     );
   });

@@ -226,7 +226,7 @@ void main() {
   });
 
   // La table d XP de la vague 7, valeur par valeur (spec P-05 vague 7, A27).
-  test('la courbe d XP livree est celle de A27, prolongee sur le budget',
+  test('la courbe d XP livree est celle de A27, prolongee sur la recompense',
       () async {
     final registry = await loadGameDataRegistry(rootBundle);
 
@@ -238,16 +238,16 @@ void main() {
     expect(registry.xpCurve!.thresholdFor(16), 3551);
   });
 
-  test('les regles des rencontres se chargent, un poids par tier livre',
-      () async {
+  test('les regles des rencontres se chargent, un acte d ouverture par tier '
+      'livre', () async {
     final registry = await loadGameDataRegistry(rootBundle);
     final rules = registry.encounterRules;
 
     expect(rules, isNotNull);
-    expect(rules!.budgetAt(1), 28);
+    expect(rules!.rewardAt(1), 28);
     expect(
       {for (final enemy in registry.enemies) enemy.tier},
-      everyElement(isIn(rules.tierShareWeights.keys)),
+      everyElement(isIn([for (var t = 1; t <= rules.tierOpeningActs.length + 1; t++) t])),
     );
   });
 

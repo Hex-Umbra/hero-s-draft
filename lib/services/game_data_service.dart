@@ -189,12 +189,12 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
 
   // Sans règles lisibles, la faute est déjà levée et le démarrage échouera :
   // la courbe se lit quand même, pour que ses propres fautes remontent avec
-  // les autres, sur un budget plat que personne ne lira.
+  // les autres, sur une recompense plate que personne ne lira.
   final xpCurve = await loader.loadDocument(
     'assets/data/xp_curve.json',
     (json) => XpCurveData.fromJson(
       json,
-      budgetAt: encounterRules?.budgetAt ?? (_) => 1,
+      rewardAt: encounterRules?.rewardAt ?? (_) => 1,
     ),
   );
 
@@ -251,17 +251,19 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   );
 }
 
-/// Les fautes des poids de tier (spec P-05 vague 7, A9) : un tier d'ennemi
-/// sans poids dans [rules].
+/// Les fautes des tiers sans acte d'ouverture (spec P-05 vague 7, C10) : un
+/// ennemi dont le tier dépasse le nombre d'actes d'ouverture de [rules] plus
+/// un ne serait jamais tiré.
 List<String> tierWeightFaults({
   required List<EnemyData> enemies,
   required EncounterRulesData rules,
 }) {
+  final tiers = rules.tierOpeningActs.length + 1;
   return [
     for (final enemy in enemies)
-      if (!rules.tierShareWeights.containsKey(enemy.tier))
+      if (enemy.tier > tiers)
         'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
-            'sans poids dans assets/data/encounters.json',
+            'sans acte d ouverture dans assets/data/encounters.json',
   ];
 }
 
