@@ -5,7 +5,6 @@ import 'package:flutter/material.dart' hide Image;
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../models/card_instance.dart';
 import '../../models/data/card_data.dart';
-import '../../models/data/forge_upgrade_data.dart';
 import '../heros_draft_game.dart';
 import '../game_constants.dart';
 import '../services/card_rule_texts.dart';
@@ -442,9 +441,10 @@ class CardComponent extends PositionComponent
     }
 
     // Une ligne par rune, au niveau total de ses exemplaires — celui que joue
-    // le moteur —, lue dans la donnée (spec P-43 E1, §5.2).
-    final runeLines = ForgeUpgradeData.tooltipLines(
-        card.forgeUpgrades, activeLocale, card.data, card.rarity);
+    // le moteur —, lue dans la donnée (spec P-43 E1, §5.2), la Puissance de
+    // statut comprise, comme les badges (`DisplayedEffectValue`).
+    final runeLines = DisplayedEffectValue.runeLines(card, activeLocale,
+        hero: game.currentRunState?.heroStats);
     if (runeLines.isNotEmpty) {
       // Le même dans les deux langues, en ligne : la couche Flame, hors de la
       // règle ARB de `lib/ui/` (spec P-43 E2, §5.7).

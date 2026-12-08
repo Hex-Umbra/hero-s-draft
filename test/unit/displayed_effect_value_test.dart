@@ -206,7 +206,10 @@ void main() {
     late DeckNotifier deck;
 
     setUp(() {
-      container = ProviderContainer();
+      // Les charges livrées : le Gel d'une rune se pose par sa règle.
+      container = ProviderContainer(overrides: [
+        chargeCatalogProvider.overrideWithValue(registry.charges),
+      ]);
       run = container.read(runProvider.notifier);
       combat = container.read(combatProvider.notifier);
       deck = container.read(deckProvider.notifier);
@@ -314,6 +317,34 @@ void main() {
       final displayed = shown(missile).first.value!;
       expect(combat.playSignature(missile, enemyId: enemy().id), isTrue);
       expect(200 - enemy().stats.currentPv, displayed);
+    });
+
+    // Le cas du playtest du 08/12 : la ligne de la rune disait 1 Gel, le
+    // moteur en posait 1 + la Puissance d'alteration du Paladin.
+    test('Paladin a Puissance d alteration : la ligne de Congelant dit le Gel '
+        'pose', () {
+      start('paladin', const {
+        MightTarget.attack,
+        MightTarget.skill,
+        MightTarget.alteration,
+      });
+      run.updateState(
+          run.currentState.copyWith(heroStats: hero().copyWith(might: 1)));
+      final strike = registry.cards.singleWhere((c) => c.id == 'strike_basic');
+      final frozen =
+          CardInstance(data: strike, forgeUpgrades: const ['freezing:1']);
+
+      expect(DisplayedEffectValue.runeLines(frozen, 'fr', hero: hero()),
+          ['Congelant 1 : Applique 2 Gel']);
+      expect(DisplayedEffectValue.runeLines(frozen, 'fr', hero: null),
+          ['Congelant 1 : Applique 1 Gel']);
+
+      combat.selectEnemy(enemy().id);
+      combat.applyPlayerCardPlay(frozen);
+      expect(
+        enemy().stats.statuses.singleWhere((s) => s.id == 'freeze').value,
+        2,
+      );
     });
 
     test('deux statuts ajoutes : seul le premier pris porte le bonus', () {

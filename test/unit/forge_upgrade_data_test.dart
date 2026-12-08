@@ -637,6 +637,33 @@ void main() {
       expect(text('quick', 1), 'Pioche +1 carte(s)');
       expect(text('eco', 1), "Gagne +1 Mana à l'utilisation");
     });
+
+    // Le moteur donne la Puissance de statut au premier statut pose, rune
+    // comprise (Q11, A15) : la ligne de cette rune-la la compte, les autres
+    // non.
+    test('la Puissance de statut va a la premiere rune qui pose un statut',
+        () {
+      shippedRuneRegistry(const ['sharp', 'freezing', 'burning']);
+      final card = shippedCard('strike_basic');
+      expect(
+        ForgeUpgradeData.tooltipLines(
+            const ['sharp:1', 'freezing:1', 'burning:2'],
+            'fr',
+            card,
+            CardRarity.common,
+            statusBonus: 5),
+        [
+          'Tranchant 1 : ${shippedRune('sharp').getDescription(1, 'fr', card, CardRarity.common)}',
+          'Congelant 1 : Applique 6 Gel',
+          'Brûlant 2 : Applique 2 Feu',
+        ],
+      );
+      expect(
+        ForgeUpgradeData.tooltipLines(
+            const ['freezing:1'], 'fr', card, CardRarity.common),
+        ['Congelant 1 : Applique 1 Gel'],
+      );
+    });
   });
 
   // La regle des infobulles, que suivent la ligne de rune et le dialogue de
