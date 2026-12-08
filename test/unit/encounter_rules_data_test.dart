@@ -71,6 +71,17 @@ void main() {
     expect(r.revenue.goldPerBudget, 0.26);
   });
 
+  test('le nombre, le champion et le boss livres : 100 de budget par place, '
+      'le minimum au tiers du maximum, le champion a 2,5, le boss sur une '
+      'place au moins (A5, A11, A12, B218)', () {
+    final r = rules();
+
+    expect(r.places.budgetPerPlace, 100);
+    expect(r.places.minDivisor, 3);
+    expect(r.championWeight, 2.5);
+    expect(r.bossMinPlace, 1);
+  });
+
   test('les familles livrees : A17, A18, A35, A36', () {
     final r = rules();
     const hp = EffectFamily.hp;
@@ -155,6 +166,30 @@ void main() {
       (j) => ((j['tiers'] as Map<String, dynamic>)['shareWeights']
           as Map<String, dynamic>)['2'] = -1,
       'shareWeights',
+    );
+
+    expectRefused((j) => j.remove('places'), 'places');
+    expectRefused((j) => j.remove('champion'), 'champion');
+    expectRefused((j) => j.remove('boss'), 'boss');
+    expectRefused(
+      (j) => (j['places'] as Map<String, dynamic>)['budgetPerPlace'] = 0,
+      'budgetPerPlace',
+    );
+    expectRefused(
+      (j) => (j['places'] as Map<String, dynamic>)['minDivisor'] = 1.5,
+      'minDivisor',
+    );
+    expectRefused(
+      (j) => (j['places'] as Map<String, dynamic>)['parNoeud'] = 1,
+      'parNoeud',
+    );
+    expectRefused(
+      (j) => (j['champion'] as Map<String, dynamic>)['weight'] = -2.5,
+      'weight',
+    );
+    expectRefused(
+      (j) => (j['boss'] as Map<String, dynamic>)['minPlace'] = 0,
+      'minPlace',
     );
 
     // Des actes de seuil non croissants, ou hors du premier acte.

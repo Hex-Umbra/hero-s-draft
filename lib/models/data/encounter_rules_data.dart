@@ -61,6 +61,15 @@ class TierWeightCurve {
   });
 }
 
+/// Le nombre de places d'un combat (A5) : au plus 1 + ⌊budget normal /
+/// [budgetPerPlace]⌋, au moins ⌈maximum / [minDivisor]⌉.
+class PlaceRules {
+  final double budgetPerPlace;
+  final int minDivisor;
+
+  const PlaceRules({required this.budgetPerPlace, required this.minDivisor});
+}
+
 /// Les taux qui convertissent un point de budget en récompense (A25, A26).
 class RevenueRates {
   final double xpPerBudget;
@@ -88,6 +97,15 @@ class EncounterRulesData {
 
   final NodeMultipliers nodeMultipliers;
 
+  final PlaceRules places;
+
+  /// Le poids de part du champion d'une élite, en plus de celui de son tier
+  /// (A11, A12).
+  final double championWeight;
+
+  /// La plus petite place d'un ennemi que le boss tire (B218).
+  final double bossMinPlace;
+
   /// Les actes où s'ouvrent les tiers 2, 3, … (A7) : le premier est celui du
   /// tier 2.
   final List<int> tierOpeningActs;
@@ -110,6 +128,9 @@ class EncounterRulesData {
     required this.lateBase,
     required this.latePerAct,
     required this.nodeMultipliers,
+    required this.places,
+    required this.championWeight,
+    required this.bossMinPlace,
     required this.tierOpeningActs,
     required this.tierShareWeights,
     required this.weightCurve,
@@ -147,12 +168,18 @@ class EncounterRulesData {
   static const _rootKeys = [
     'budget',
     'nodeMultipliers',
+    'places',
+    'champion',
+    'boss',
     'tiers',
     'revenue',
     'families',
   ];
   static const _budgetKeys = ['firstActs', 'base', 'perAct'];
   static const _nodeKeys = ['normal', 'elite', 'boss'];
+  static const _placesKeys = ['budgetPerPlace', 'minDivisor'];
+  static const _championKeys = ['weight'];
+  static const _bossKeys = ['minPlace'];
   static const _tiersKeys = [
     'openingActs',
     'shareWeights',
@@ -178,6 +205,9 @@ class EncounterRulesData {
     _checkKeys(json, _rootKeys, 'encounters');
     final budget = _section(json, 'budget', _budgetKeys);
     final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
+    final places = _section(json, 'places', _placesKeys);
+    final champion = _section(json, 'champion', _championKeys);
+    final boss = _section(json, 'boss', _bossKeys);
     final tiers = _section(json, 'tiers', _tiersKeys);
     final curve = _section(tiers, 'weightCurve', _curveKeys, 'tiers.');
     final revenue = _section(json, 'revenue', _revenueKeys);
@@ -245,6 +275,12 @@ class EncounterRulesData {
         _positive(nodes['elite'], 'elite'),
         _positive(nodes['boss'], 'boss'),
       ),
+      places: PlaceRules(
+        budgetPerPlace: _positive(places['budgetPerPlace'], 'budgetPerPlace'),
+        minDivisor: _positiveInt(places['minDivisor'], 'minDivisor'),
+      ),
+      championWeight: _positive(champion['weight'], 'weight'),
+      bossMinPlace: _positive(boss['minPlace'], 'minPlace'),
       tierOpeningActs: List.unmodifiable(ints),
       tierShareWeights: Map.unmodifiable(tierShareWeights),
       weightCurve: TierWeightCurve(

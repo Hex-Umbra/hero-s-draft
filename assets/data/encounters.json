@@ -9,6 +9,16 @@
     "elite": 1.5,
     "boss": 2
   },
+  "places": {
+    "budgetPerPlace": 100,
+    "minDivisor": 3
+  },
+  "champion": {
+    "weight": 2.5
+  },
+  "boss": {
+    "minPlace": 1
+  },
   "tiers": {
     "openingActs": [6, 11, 16, 21],
     "shareWeights": { "1": 1, "2": 1.25, "3": 1.5 },
