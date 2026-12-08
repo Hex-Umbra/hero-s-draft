@@ -54,6 +54,9 @@ class CombatTally {
   int _enemyRaw = 0;
   int _absorbed = 0;
   int _hpLost = 0;
+  int _hpPaid = 0;
+  int _phaseRaw = 0;
+  int _peakRaw = 0;
   int _healed = 0;
   bool _enemyActed = false;
 
@@ -122,6 +125,7 @@ class CombatTally {
     required bool enemyPhase,
   }) {
     _enemyRaw += raw;
+    if (enemyPhase) _phaseRaw += raw;
     _absorbed += absorbed;
     _heroAbsorbed += absorbed;
     final acting = _actingEnemyId;
@@ -141,6 +145,10 @@ class CombatTally {
       _healed += delta;
     }
   }
+
+  /// Des PV payés pour une carte : ils sont déjà dans [heroHpChanged], ils se
+  /// notent à part.
+  void payHp(int amount) => _hpPaid += amount;
 
   void spendMana(int amount) => _manaSpent += amount;
 
@@ -186,6 +194,7 @@ class CombatTally {
       dealt += hits.taken;
       raw += hits.taken + hits.absorbed;
     }
+    if (side == 'enemies') _closePhase();
     final fields = {
       'side': side,
       'turn': turn,
@@ -247,6 +256,8 @@ class CombatTally {
     'hpEnd': hpEnd,
     'maxHp': _heroMaxHp,
     'hpLost': _hpLost,
+    'hpPaid': _hpPaid,
+    'peakRaw': max(_peakRaw, _phaseRaw),
     'healed': _healed,
     'enemyActed': _enemyActed,
     'enemyHpStart': _enemyHpStart,
@@ -269,12 +280,20 @@ class CombatTally {
     enemyRaw: _enemyRaw,
     absorbed: _absorbed,
     hpLost: _hpLost,
+    hpPaid: _hpPaid,
+    peakRaw: max(_peakRaw, _phaseRaw),
     healed: _healed,
     enemyActed: _enemyActed,
     victory: victory,
     playerPower: playerPower,
     expectedPower: expectedPower,
   );
+
+  /// Clôt une phase ennemie : son total brut entre au pic s'il le dépasse.
+  void _closePhase() {
+    _peakRaw = max(_peakRaw, _phaseRaw);
+    _phaseRaw = 0;
+  }
 
   _Hits _hitsOf(String enemyId) => _enemyHits.putIfAbsent(enemyId, _Hits.new);
 

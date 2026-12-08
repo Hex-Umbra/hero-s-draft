@@ -4,7 +4,7 @@ import '../../../models/journal/difficulty_targets.dart';
 import '../../../models/map_node.dart';
 import '../../../models/reward_rarity.dart';
 
-/// Les sept critères du point d'acte, en fonctions pures.
+/// Les critères du point d'acte, en fonctions pures.
 abstract final class ActReportRules {
   static const _nodeCells = [
     MapNodeType.combat,
@@ -44,13 +44,15 @@ abstract final class ActReportRules {
   }
 
   /// Le point de l'acte [act], mesuré sur [combats] dans l'ordre où ils ont
-  /// fini. Sans [targets], aucune cellule n'a de cible ni de verdict.
+  /// fini. Sans [targets], aucune cellule n'a de cible ni de verdict ;
+  /// [heroClass] cherche d'abord les cibles propres à la classe (A31).
   static ActReport compute({
     required int act,
     required bool partial,
     required List<CombatRecord> combats,
     required EconomyTally economy,
     required DifficultyTargets? targets,
+    String? heroClass,
   }) {
     // Une valeur non finie (division par zéro) n'est pas mesurable : elle
     // devient `null`, comme un critère sans échantillon.
@@ -64,8 +66,19 @@ abstract final class ActReportRules {
       return CriterionCell(
         value: value,
         samples: samples,
-        target: targets?.rangeFor(criterion, name, act: act),
-        verdict: targets?.verdict(criterion, name, value, act: act),
+        target: targets?.rangeFor(
+          criterion,
+          name,
+          act: act,
+          heroClass: heroClass,
+        ),
+        verdict: targets?.verdict(
+          criterion,
+          name,
+          value,
+          act: act,
+          heroClass: heroClass,
+        ),
       );
     }
 
@@ -96,6 +109,34 @@ abstract final class ActReportRules {
               ),
           },
         );
+
+    // L'usure brute par type de nœud : les PV payés pour une carte n'usent pas
+    // et les soins ne se déduisent pas (A29). L'usure nette d'avant et les PV
+    // payés suivent en cellules sans cible, sur tous les combats.
+    final grossWear = byNode(
+      Criterion.wear,
+      (c) => (c.hpLost - c.hpPaid) / c.heroMaxHp,
+    );
+    final wear = CriterionReport(
+      criterion: Criterion.wear,
+      cells: {
+        ...grossWear.cells,
+        'net': cell(
+          Criterion.wear,
+          'net',
+          _mean([
+            for (final c in combats) (c.hpLost - c.healed) / c.heroMaxHp,
+          ]),
+          samples: combats.length,
+        ),
+        'paid': cell(
+          Criterion.wear,
+          'paid',
+          _mean([for (final c in combats) c.hpPaid / c.heroMaxHp]),
+          samples: combats.length,
+        ),
+      },
+    );
 
     return ActReport(
       act: act,
@@ -128,10 +169,8 @@ abstract final class ActReportRules {
             ),
           },
         ),
-        byNode(
-          Criterion.wear,
-          (c) => (c.hpLost - c.healed) / c.heroMaxHp,
-        ),
+        wear,
+        byNode(Criterion.peak, (c) => c.peakRaw / c.heroMaxHp),
         CriterionReport(
           criterion: Criterion.armorAbsorbed,
           cells: {

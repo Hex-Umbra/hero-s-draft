@@ -70,6 +70,7 @@ class RunJournalState {
     this.fileName,
     this.eventCount = 0,
     this.resumed = false,
+    this.heroClass,
     this.reports = const [],
     this.combat,
   });
@@ -78,6 +79,10 @@ class RunJournalState {
   final String? fileName;
   final int eventCount;
   final bool resumed;
+
+  /// La classe du héros de la run, fixée à l'ouverture : c'est elle que les
+  /// cibles de classe cherchent (A31).
+  final String? heroClass;
   final List<ActReport> reports;
   final LiveCombatView? combat;
 
@@ -95,6 +100,7 @@ class RunJournalState {
       fileName: fileName ?? this.fileName,
       eventCount: eventCount ?? this.eventCount,
       resumed: resumed ?? this.resumed,
+      heroClass: heroClass,
       reports: reports ?? this.reports,
       combat: clearCombat ? null : (combat ?? this.combat),
     );
@@ -152,6 +158,7 @@ class RunJournalController extends Notifier<RunJournalState> {
   void openRun({bool resumed = false}) {
     final String runId;
     final String fileName;
+    final String heroClass;
     final int act;
     final NodeSnapshot node;
     final Map<String, Object?> fields;
@@ -161,6 +168,7 @@ class RunJournalController extends Notifier<RunJournalState> {
       final start = ref.read(journalClockProvider)();
       runId = '${_stamp(start)}-${run.heroClassId}';
       fileName = journalFileName(start, run.heroClassId);
+      heroClass = run.heroClassId;
       act = run.act;
       node = _snapshot();
       fields = {
@@ -194,6 +202,7 @@ class RunJournalController extends Notifier<RunJournalState> {
       active: true,
       fileName: fileName,
       resumed: resumed,
+      heroClass: heroClass,
     );
     _emit('run_start', fields);
   }
@@ -267,6 +276,14 @@ class RunJournalController extends Notifier<RunJournalState> {
       enemyPhase: combat.turnPhase == TurnPhase.enemy,
     );
     _refreshView(combat);
+  }
+
+  /// Des PV payés pour une carte : ils ne comptent pas dans l'usure, ils se
+  /// notent à part (A29).
+  void hpPaid(int amount) {
+    final tally = _openCombat;
+    if (tally == null) return;
+    tally.payHp(amount);
   }
 
   /// La fin du nœud [node] : le bilan du combat qu'il a gagné et les choix de
@@ -343,6 +360,7 @@ class RunJournalController extends Notifier<RunJournalState> {
         deckSize: ref.read(deckProvider).masterDeck.length,
       ),
       targets: ref.read(difficultyTargetsProvider),
+      heroClass: state.heroClass,
     );
     _emit('act_end', report.toJson(previous: state.reports));
     state = state.copyWith(reports: [...state.reports, report]);

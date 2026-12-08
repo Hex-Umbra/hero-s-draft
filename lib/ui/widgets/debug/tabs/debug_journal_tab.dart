@@ -18,6 +18,11 @@ class DebugJournalTab extends ConsumerWidget {
 
     return ListView(
       children: [
+        if (journal.heroClass != null)
+          Text(
+            'Classe : ${journal.heroClass}',
+            style: const TextStyle(fontSize: 11),
+          ),
         if (journal.reports.isNotEmpty) _ActReportBlock(journal.reports),
         if (combat != null) _CombatBlock(combat),
         const Divider(),
@@ -63,9 +68,14 @@ const _rows = <_Row>[
   _Row('Durée élite', Criterion.combatTurns, 'elite', _turns),
   _Row('Durée boss', Criterion.combatTurns, 'boss', _turns),
   _Row('Ennemis inactifs', Criterion.neverActed, 'all', _share),
-  _Row('Usure normal', Criterion.wear, 'combat', _share),
-  _Row('Usure élite', Criterion.wear, 'elite', _share),
-  _Row('Usure boss', Criterion.wear, 'boss', _share),
+  _Row('Usure brute normal', Criterion.wear, 'combat', _share),
+  _Row('Usure brute élite', Criterion.wear, 'elite', _share),
+  _Row('Usure brute boss', Criterion.wear, 'boss', _share),
+  _Row('Usure nette', Criterion.wear, 'net', _share),
+  _Row('PV payés (cartes)', Criterion.wear, 'paid', _share),
+  _Row('Pic normal', Criterion.peak, 'combat', _share),
+  _Row('Pic élite', Criterion.peak, 'elite', _share),
+  _Row('Pic boss', Criterion.peak, 'boss', _share),
   _Row('Absorbé par l\'Armure', Criterion.armorAbsorbed, 'all', _share),
   _Row('Puissance / cible', Criterion.powerRatio, 'last', _ratio),
 ];
@@ -97,6 +107,7 @@ Color? _dot(Verdict? verdict) => switch (verdict) {
       Verdict.inTarget => Colors.green,
       Verdict.edge => Colors.orange,
       Verdict.outOfTarget => Colors.red,
+      Verdict.alert => Colors.orange,
       null => null,
     };
 
@@ -152,7 +163,13 @@ class _ActReportBlock extends StatelessWidget {
             width: 14,
             child: color == null
                 ? null
-                : Icon(Icons.circle, size: 10, color: color),
+                : Icon(
+                    verdict == Verdict.alert
+                        ? Icons.warning_amber
+                        : Icons.circle,
+                    size: 10,
+                    color: color,
+                  ),
           ),
           Expanded(
             child: Text(row.label, style: const TextStyle(fontSize: 11)),

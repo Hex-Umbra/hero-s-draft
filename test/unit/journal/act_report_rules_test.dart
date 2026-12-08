@@ -21,6 +21,8 @@ CombatRecord _combat({
   int enemyRaw = 20,
   int absorbed = 0,
   int hpLost = 0,
+  int hpPaid = 0,
+  int peakRaw = 0,
   int healed = 0,
   bool enemyActed = true,
   bool victory = true,
@@ -39,6 +41,8 @@ CombatRecord _combat({
       enemyRaw: enemyRaw,
       absorbed: absorbed,
       hpLost: hpLost,
+      hpPaid: hpPaid,
+      peakRaw: peakRaw,
       healed: healed,
       enemyActed: enemyActed,
       victory: victory,
@@ -57,6 +61,7 @@ ActReport _compute(
   DifficultyTargets? targets,
   bool partial = false,
   int act = 1,
+  String? heroClass,
 }) =>
     ActReportRules.compute(
       act: act,
@@ -64,6 +69,7 @@ ActReport _compute(
       combats: combats,
       economy: economy,
       targets: targets,
+      heroClass: heroClass,
     );
 
 CriterionCell _cell(ActReport r, Criterion c, String cell) =>
@@ -143,15 +149,95 @@ void main() {
       expect(_cell(report, Criterion.neverActed, 'all').value, 0.25);
     });
 
-    test('usure par type, soins deduits', () {
+    test('usure brute : les soins ne se deduisent pas', () {
       final report = _compute([
         _combat(hpLost: 20, healed: 5, heroMaxHp: 100),
       ]);
 
       expect(
         _cell(report, Criterion.wear, 'combat').value,
-        closeTo(0.15, 1e-9),
+        closeTo(0.20, 1e-9),
       );
+      // L usure nette d hier reste, en cellule sans cible.
+      final net = _cell(report, Criterion.wear, 'net');
+      expect(net.value, closeTo(0.15, 1e-9));
+      expect(net.target, isNull);
+      expect(net.verdict, isNull);
+    });
+
+    test('une carte qui coute des PV n use pas, elle se note a part', () {
+      final report = _compute(
+        [_combat(hpLost: 20, hpPaid: 20, heroMaxHp: 100)],
+        targets: _shipped(),
+      );
+
+      expect(_cell(report, Criterion.wear, 'combat').value, 0);
+      final paid = _cell(report, Criterion.wear, 'paid');
+      expect(paid.value, closeTo(0.20, 1e-9));
+      expect(paid.target, isNull);
+      expect(paid.verdict, isNull);
+    });
+
+    test('le pic : le plus gros tour, avant l Armure, sur les PV max', () {
+      final report = _compute([
+        _combat(peakRaw: 30, heroMaxHp: 100),
+        _combat(peakRaw: 10, heroMaxHp: 100),
+        _combat(nodeType: MapNodeType.elite, peakRaw: 45, heroMaxHp: 150),
+      ]);
+
+      expect(_cell(report, Criterion.peak, 'combat').value, closeTo(0.2, 1e-9));
+      expect(_cell(report, Criterion.peak, 'elite').value, closeTo(0.3, 1e-9));
+      expect(_cell(report, Criterion.peak, 'boss').value, isNull);
+    });
+
+    test('tours d elite hors plage : alerte, jamais hors cible', () {
+      final report = _compute(
+        [
+          _combat(turns: 12),
+          _combat(nodeType: MapNodeType.elite, turns: 12),
+          _combat(nodeType: MapNodeType.boss, turns: 1),
+        ],
+        targets: _shipped(),
+        act: 3,
+      );
+
+      expect(_cell(report, Criterion.combatTurns, 'combat').verdict,
+          Verdict.outOfTarget);
+      expect(_cell(report, Criterion.combatTurns, 'elite').verdict,
+          Verdict.alert);
+      expect(_cell(report, Criterion.combatTurns, 'boss').verdict,
+          Verdict.alert);
+    });
+
+    test('la classe du run choisit la cible, puis l acte, puis la base', () {
+      final targets = DifficultyTargets.fromJson({
+        'criteria': {
+          'combat_turns': {
+            'combat': {'min': 2, 'max': 4},
+            'margin': 0.5,
+          },
+        },
+        'acts': {},
+        'classes': {
+          'paladin': {
+            'criteria': {
+              'combat_turns': {
+                'combat': {'min': 5, 'max': 6},
+                'margin': 0.5,
+              },
+            },
+          },
+        },
+      });
+      final combats = [_combat(turns: 3)];
+
+      final paladin = _compute(combats, targets: targets, heroClass: 'paladin');
+      final other = _compute(combats, targets: targets, heroClass: 'mage');
+
+      expect(_cell(paladin, Criterion.combatTurns, 'combat').verdict,
+          Verdict.outOfTarget);
+      expect(_cell(other, Criterion.combatTurns, 'combat').verdict,
+          Verdict.inTarget);
     });
 
     test('part des degats bruts arretes par l Armure', () {
@@ -232,7 +318,9 @@ void main() {
         () {
       final combats = [_combat(turns: 1), _combat(turns: 1)];
 
-      final judged = _compute(combats, targets: _shipped(), partial: true);
+      // A l acte 3 : les actes 1 et 2 n ont plus de borne du trop facile.
+      final judged =
+          _compute(combats, targets: _shipped(), partial: true, act: 3);
       final blind = _compute(combats);
 
       expect(
@@ -256,7 +344,7 @@ void main() {
       final json = act2.toJson(previous: [act1]);
 
       final criteria = json['criteria']! as List;
-      expect(criteria, hasLength(7));
+      expect(criteria, hasLength(8));
       final first = criteria.first as Map<String, Object?>;
       expect(first['id'], 'kill_death_ratio');
       final cells = first['cells']! as Map<String, Object?>;

@@ -1,6 +1,6 @@
 # Le journal de run
 
-Un outil de développement, présent seulement dans un build de debug (`kDebugMode`) : il est absent du release. Il écrit, pour chaque run, ce qui s'est passé (rencontres, tours, récompenses, économie, choix) et mesure sept critères de difficulté à chaque fin d'acte. Conception : [la spec](../../docs/superpowers/specs/2026-12-05-journal-de-run-design.md) ; plan : [le plan](../../docs/superpowers/plans/2026-12-05-journal-de-run.md).
+Un outil de développement, présent seulement dans un build de debug (`kDebugMode`) : il est absent du release. Il écrit, pour chaque run, ce qui s'est passé (rencontres, tours, récompenses, économie, choix) et mesure sept critères de difficulté, plus l'économie, à chaque fin d'acte. Conception : [la spec](../../docs/superpowers/specs/2026-12-05-journal-de-run-design.md) ; plan : [le plan](../../docs/superpowers/plans/2026-12-05-journal-de-run.md).
 
 ## Où est le fichier
 
@@ -22,14 +22,20 @@ Si le jeu est tué en cours d'écriture, la dernière ligne peut être tronquée
 
 Les cibles sont dans `tool/run_journal/difficulty_targets.json`, lues au lancement du jeu (relancer pour une valeur changée).
 
-- `criteria` : par critère, une entrée par **cellule** (`all`, un type de nœud `combat` / `elite` / `boss`, ou `last`), chacune avec `min` et/ou `max` (une borne absente ne borne pas de ce côté), plus la `margin` du critère : l'écart au-delà de la plage qui reste « à la limite » (orange) avant d'être « hors cible » (rouge).
-- `acts` : pour un acte donné, remplace l'entrée **entière** d'un critère ; une cellule absente de la surcharge n'a plus de cible à cet acte.
+- `criteria` : par critère, une entrée par **cellule** (`all`, un type de nœud `combat` / `elite` / `boss`, ou `last`), chacune avec `min` et/ou `max` (une borne absente ne borne pas de ce côté), plus la `margin` du critère : l'écart au-delà de la plage qui reste « à la limite » (orange) avant d'être « hors cible » (rouge). Une cellule marquée `"alert": true` ne donne jamais « hors cible » : tout écart donne le verdict « alerte » (orange, pastille d'avertissement). Les tours d'élite et de boss sont ainsi marqués.
+- `acts` : pour un acte donné, remplace l'entrée **entière** d'un critère ; une cellule absente de la surcharge n'a plus de cible à cet acte. Les actes 1 et 2 ne surchargent que cinq critères, pour ne garder que la borne du « trop dur » : le maximum de l'usure, des tours et du pic, le minimum du rapport tuer / mourir, et « jamais agi » sans cible. `armor_absorbed` et `power_ratio` y gardent leur cible de base.
+- `classes` : vide au départ. `classes.<id de la classe>` reprend les deux blocs `criteria` et `acts` ; une cible se cherche dans la classe et l'acte, puis la classe, puis l'acte, puis la base. La classe du run s'affiche dans l'onglet Journal. Remplir ce bloc est une décision du propriétaire.
+
+## Ce que mesurent le pic et l'usure
+
+- **Le pic** : le plus gros total des dégâts bruts, avant l'Armure, que le héros subit sur une seule phase ennemie, divisé par ses PV max. Le Feu et le Poison qui tombent à l'ouverture du tour du héros sont dans la phase du héros : hors du pic.
+- **L'usure** : brute, la somme des PV perdus sous les coups après l'Armure, sans retirer les soins. Les PV payés pour une carte (`consumeResource`) n'usent pas : ils se notent à part (cellule `paid`, sans cible). L'usure nette d'avant, soins déduits, reste en cellule `net`, sans cible.
 
 L'économie n'a pas de cible : ses valeurs sont affichées sans verdict.
 
 ## Ce que Claude fait en direct
 
-Pendant une session de test, Claude suit le fichier de la run en cours (ou la console). Il se tait jusqu'à un `act_end`, puis publie dans la conversation le tableau des sept critères (le même que l'onglet Journal du tiroir de debug) et deux ou trois lignes d'explication.
+Pendant une session de test, Claude suit le fichier de la run en cours (ou la console). Il se tait jusqu'à un `act_end`, puis publie dans la conversation le tableau des critères (le même que l'onglet Journal du tiroir de debug) et deux ou trois lignes d'explication.
 
 ## L'onglet Journal
 

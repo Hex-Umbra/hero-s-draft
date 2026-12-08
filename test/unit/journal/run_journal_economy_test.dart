@@ -315,7 +315,7 @@ void main() {
       final end = ofType('act_end').single;
       expect(end['act'], 1);
       expect(end['combats'], 1);
-      expect(end['criteria'], hasLength(7));
+      expect(end['criteria'], hasLength(8));
       expect(end['partial'], false);
       expect(container.read(runJournalProvider).reports, hasLength(1));
       expect(journal.actCombats, isEmpty);

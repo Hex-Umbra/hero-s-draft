@@ -248,6 +248,82 @@ void main() {
       );
     });
 
+    test('le pic : le plus gros tour, avant l Armure, sur les PV max', () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      final enemy = combat.currentState.enemies.first;
+
+      // Premiere phase ennemie : 10 + 8 bruts, dont 12 arretes par l Armure.
+      combat.startEnemyTurn();
+      run.updateHeroStats((s) => s.copyWith(armure: 12));
+      journal.enemyActs(enemy.id);
+      run.takeDamage(10);
+      run.takeDamage(8);
+      combat.endEnemyTurn();
+      // Seconde phase, plus douce : 5 bruts.
+      combat.startEnemyTurn();
+      journal.enemyActs(enemy.id);
+      run.takeDamage(5);
+      combat.endEnemyTurn();
+      winAndLeave();
+
+      final record = journal.actCombats.single;
+      expect(record.peakRaw, 18);
+      expect(record.heroMaxHp, 100);
+    });
+
+    test('le Poison et le Feu tombes au tour du heros restent hors du pic',
+        () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      final enemy = combat.currentState.enemies.first;
+      combat.startEnemyTurn();
+      journal.enemyActs(enemy.id);
+      run.takeDamage(7);
+      combat.endEnemyTurn();
+
+      // Le tour du heros s ouvre : le Poison tombe, hors de la phase ennemie.
+      run.updateHeroStats(
+        (s) => s.copyWith(
+          statuses: const [
+            StatusEffect(
+              id: 'poison',
+              name: 'Poison',
+              type: StatusType.debuff,
+              value: 9,
+              duration: 3,
+            ),
+          ],
+        ),
+      );
+      run.startTurn();
+      winAndLeave();
+
+      final record = journal.actCombats.single;
+      expect(record.peakRaw, 7);
+      // Le Poison use pourtant le heros : il compte dans l usure.
+      expect(record.hpLost, 16);
+    });
+
+    test('les PV payes pour une carte se notent a part', () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+
+      expect(run.consumeResource(hp: 6), isTrue);
+      run.takeDamage(4);
+      winAndLeave();
+
+      final record = journal.actCombats.single;
+      expect(record.hpPaid, 6);
+      expect(record.hpLost, 10);
+      expect(ofType('combat_end').single['hpPaid'], 6);
+      expect(ofType('combat_end').single['peakRaw'], 0);
+    });
+
+    test('la classe du run est gardee a l ouverture du journal', () {
+      expect(container.read(runJournalProvider).heroClass, 'paladin');
+    });
+
     test('les PV de depart comptent la reserve, pas les invoques', () {
       enterCombatNode();
       // A l acte 30, six places au moins : la reserve se remplit (A5).
