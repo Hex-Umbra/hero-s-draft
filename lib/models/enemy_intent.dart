@@ -467,6 +467,30 @@ class EnemyEffect {
         max: max,
         pierce: pierce,
       );
+
+  /// Cet effet, chacun de ses champs chiffrés — `value`, `duration`, `hits`,
+  /// `pierce`, sous le nom que la table des familles leur donne (spec P-05
+  /// vague 7, A17) — passé par [scale] ; un champ absent le reste, tout le
+  /// reste est gardé.
+  EnemyEffect withScaledFields(int Function(String field, int value) scale) {
+    final duration = effect.duration;
+    final pierce = this.pierce;
+    return EnemyEffect(
+      CardEffect(
+        type: effect.type,
+        value: scale('value', effect.value),
+        statusId: effect.statusId,
+        duration: duration == null ? null : scale('duration', duration),
+        hits: scale('hits', effect.hits),
+        mightRatio: effect.mightRatio,
+        scaleWith: effect.scaleWith,
+      ),
+      target,
+      enemyId: enemyId,
+      max: max,
+      pierce: pierce == null ? null : scale('pierce', pierce),
+    );
+  }
 }
 
 /// Le genre d'une intention, d'où se lisent son icône et son libellé.

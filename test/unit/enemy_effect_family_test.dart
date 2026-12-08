@@ -1,0 +1,318 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
+import 'package:roguelike_card_game/game/systems/enemy_trait_rules.dart';
+import 'package:roguelike_card_game/game/systems/pack_rules.dart';
+import 'package:roguelike_card_game/game/systems/status_readout.dart';
+import 'package:roguelike_card_game/l10n/app_localizations.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/game_data_registry.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
+import 'package:roguelike_card_game/services/game_data_service.dart';
+
+/// Les familles d'effets (spec P-05 vague 7, A17 à A22, A35, A36) : ce qu'un
+/// ennemi pose ou se donne, lu par `effectiveEffect` sur la table de
+/// `encounters.json`. La famille PV suit m, la famille douce prend + k, le
+/// reste ne bouge pas. Les instances sont à m = 2,5 et k = 2.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late GameDataRegistry registry;
+  setUpAll(() async {
+    registry = await loadGameDataRegistry(rootBundle);
+  });
+
+  EnemyData shipped(String id) =>
+      registry.enemies.singleWhere((enemy) => enemy.id == id);
+
+  /// Un ennemi livré à m et k, la table des familles posée comme à la
+  /// composition.
+  EnemyInstance at(String id, {double m = 2.5, int k = 2, String? summonerId}) {
+    final enemy = CombatController.scaledEnemy(
+      shipped(id),
+      coefficient: m,
+      openTierSteps: k,
+      families: registry.encounterRules!.families,
+    );
+    return summonerId == null ? enemy : enemy.copyWith(summonerId: summonerId);
+  }
+
+  EnemyEffect effective(EnemyInstance enemy, Map<String, dynamic> json) =>
+      enemy.effectiveEffect(EnemyEffect.fromJson(json));
+
+  int valueOf(EnemyInstance enemy, Map<String, dynamic> json) =>
+      effective(enemy, json).effect.value;
+
+  test('famille PV : degats, Armure, Poison par tour et Feu suivent m', () {
+    // Slime : Puissance de frappe 4 x 2,5 = 10.
+    final slime = at('slime');
+    expect(slime.stats.might, 10);
+
+    expect(valueOf(slime, {'type': 'damage', 'value': 4, 'target': 'hero'}), 10);
+    expect(valueOf(slime, {'type': 'damage', 'value': 7, 'target': 'hero'}), 18);
+    expect(valueOf(slime, {'type': 'armor', 'value': 5, 'target': 'self'}), 13);
+    expect(
+      valueOf(slime, {
+        'type': 'apply_status',
+        'statusId': 'poison',
+        'value': 3,
+        'duration': 3,
+        'target': 'hero',
+      }),
+      8,
+    );
+    expect(
+      valueOf(slime, {
+        'type': 'apply_status',
+        'statusId': 'burn',
+        'value': 2,
+        'target': 'hero',
+      }),
+      5,
+    );
+
+    // Au moins 1 : une Armure de 1 a m = 0,2 ne tombe pas a 0.
+    expect(
+      valueOf(at('slime', m: 0.2), {
+        'type': 'armor',
+        'value': 1,
+        'target': 'self',
+      }),
+      1,
+    );
+
+    // La table survit a copyWith.
+    expect(
+      valueOf(slime.copyWith(loot: 1), {
+        'type': 'armor',
+        'value': 5,
+        'target': 'self',
+      }),
+      13,
+    );
+  });
+
+  test('famille douce : Gel, Foudre, Puissance, durees de Faiblesse et de '
+      'Vulnerabilite, + k', () {
+    final slime = at('slime');
+
+    expect(
+      valueOf(slime, {
+        'type': 'apply_status',
+        'statusId': 'freeze',
+        'value': 2,
+        'target': 'hero',
+      }),
+      4,
+    );
+    expect(
+      valueOf(slime, {
+        'type': 'apply_status',
+        'statusId': 'shock',
+        'value': 1,
+        'target': 'hero',
+      }),
+      3,
+    );
+    expect(
+      valueOf(slime, {
+        'type': 'apply_status',
+        'statusId': 'might',
+        'value': 2,
+        'target': 'self',
+      }),
+      4,
+    );
+
+    for (final status in ['weakness', 'vulnerable']) {
+      final effect = effective(slime, {
+        'type': 'apply_status',
+        'statusId': status,
+        'value': 1,
+        'duration': 2,
+        'target': 'hero',
+      }).effect;
+      expect(effect.duration, 4, reason: status);
+      expect(effect.value, 1, reason: '$status : sa valeur reste ecrite');
+    }
+  });
+
+  test('telles qu ecrites : vol de vie en %, larcin 5, nombre de coups, '
+      'chances', () {
+    final slime = at('slime');
+
+    expect(
+      valueOf(slime, {'type': 'lifesteal', 'value': 50, 'target': 'self'}),
+      50,
+    );
+    expect(
+      valueOf(slime, {'type': 'steal_gold', 'value': 5, 'target': 'hero'}),
+      5,
+    );
+
+    // Trois coups de 2 : le nombre de coups reste 3, chaque coup suit m.
+    final flurry = effective(slime, {
+      'type': 'damage',
+      'value': 2,
+      'hits': 3,
+      'target': 'hero',
+    });
+    expect(flurry.effect.hits, 3);
+    expect(flurry.effect.value, 5);
+
+    final pierced = effective(slime, {
+      'type': 'damage',
+      'value': 4,
+      'pierce': 50,
+      'target': 'hero',
+    });
+    expect(pierced.pierce, 50);
+
+    // L'invocation du Nécromancien reste celle du fichier.
+    final necro = at('necromancien_novice');
+    for (final intent in necro.data.intents) {
+      for (final effect in intent.effects) {
+        if (effect.effect.type != 'summon') continue;
+        final played = necro.effectiveEffect(effect);
+        expect(played.effect.value, effect.effect.value);
+        expect(played.max, effect.max);
+      }
+    }
+
+    // Les chances d'esquive et de riposte restent celles du fichier.
+    final kobold = at('kobold_eclaireur');
+    final dodge = kobold.data.traits.whereType<DodgeTrait>().single;
+    expect(EnemyTraitRules.dodgeChance(kobold), dodge.chance);
+    expect(EnemyTraitRules.riposteOf(at('slime_givre'))!.chance, 50);
+  });
+
+  test('le Brise-armure suit la famille PV (B219)', () {
+    expect(
+      valueOf(at('voleur_cryptes'), {
+        'type': 'break_armor',
+        'value': 3,
+        'target': 'hero',
+      }),
+      8,
+    );
+  });
+
+  test('la riposte du Slime de givre pose 1 + k Gel', () {
+    final givre = at('slime_givre');
+    final riposte = EnemyTraitRules.riposteOf(givre)!;
+    final played = [
+      for (final effect in riposte.effects) givre.effectiveEffect(effect),
+    ];
+    expect(played.single.effect.statusId, 'freeze');
+    expect(played.single.effect.value, 3);
+
+    // La fiche écrit la dose jouée.
+    final fr = lookupAppLocalizations(const Locale('fr'));
+    final readout = StatusReadout.ofTraits(givre, registry.charges, fr, 'fr')
+        .singleWhere((r) => r.key == 'trait:riposte');
+    expect(
+      readout.hint,
+      fr.traitRiposteHint(
+        50,
+        3,
+        statusOrChargeName('freeze', registry.charges, fr, 'fr'),
+      ),
+    );
+  });
+
+  test('la riposte du Slime de braise pose son Feu x m', () {
+    final braise = at('slime_braise');
+    final riposte = EnemyTraitRules.riposteOf(braise)!;
+    final played = braise.effectiveEffect(riposte.effects.single);
+    expect(played.effect.statusId, 'burn');
+    expect(played.effect.value, 3); // 1 x 2,5, arrondi
+  });
+
+  test('la duree du Poison reste ecrite', () {
+    final poison = effective(at('araignee_venimeuse'), {
+      'type': 'apply_status',
+      'statusId': 'poison',
+      'value': 2,
+      'duration': 4,
+      'target': 'hero',
+    }).effect;
+    expect(poison.value, 5);
+    expect(poison.duration, 4);
+  });
+
+  test('la Puissance de meute reste fixe', () {
+    final alpha = at('rat_alpha');
+    final rat = CombatController.scaledEnemy(
+      shipped('rat').withTraits([...shipped('rat').traits, const PackTrait(1)]),
+      coefficient: 2.5,
+      openTierSteps: 2,
+      families: registry.encounterRules!.families,
+    ).copyWith(summonerId: alpha.id);
+
+    final pack = PackRules.refresh([alpha, rat]);
+    final leader = pack.singleWhere((e) => e.id == alpha.id);
+    // L'aura vaut 1 par invoqué vivant, ni x m ni + k.
+    expect(leader.auraMight, 1);
+    expect(leader.stats.might, 15); // 6 x 2,5
+    expect(leader.effectiveMight, 16);
+    // Morsure 6 : 6 x 2,5 = 15, puis l'aura, une fois.
+    expect(
+      valueOf(leader, {'type': 'damage', 'value': 6, 'target': 'hero'}),
+      16,
+    );
+  });
+
+  test('a m = 1 et k = 0, chaque valeur est celle du fichier', () {
+    for (final data in registry.enemies) {
+      final enemy = at(data.id, m: 1, k: 0);
+      final effects = [
+        for (var phase = 0; phase <= data.phases.length; phase++)
+          for (final intent in data.intentsAt(phase)) ...intent.effects,
+        for (final trait in data.traits)
+          if (trait is RiposteTrait) ...trait.effects,
+      ];
+      for (final effect in effects) {
+        final played = enemy.effectiveEffect(effect);
+        final reason = '${data.id} ${effect.effect.type}';
+        expect(played.effect.value, effect.effect.value, reason: reason);
+        expect(played.effect.duration, effect.effect.duration, reason: reason);
+        expect(played.effect.hits, effect.effect.hits, reason: reason);
+        expect(played.pierce, effect.pierce, reason: reason);
+      }
+    }
+  });
+
+  test('les degats ne prennent m qu une fois', () {
+    // Slime : Puissance de frappe 10 ; un coup de 4 vaut 10, pas 25.
+    expect(
+      valueOf(at('slime'), {'type': 'damage', 'value': 4, 'target': 'hero'}),
+      10,
+    );
+    // Slime de givre : 3 x 2,5 = 7,5, arrondi a 8 ; un coup de 6 vaut
+    // 6 x m = 15, et non 6 x 8 / 3 = 16 lu sur la Puissance arrondie.
+    final givre = at('slime_givre');
+    expect(givre.stats.might, 8);
+    expect(
+      valueOf(givre, {'type': 'damage', 'value': 6, 'target': 'hero'}),
+      15,
+    );
+  });
+
+  test('sans table, une instance lit chaque valeur comme a m = 1 et k = 0', () {
+    final plain = CombatController.scaledEnemy(shipped('slime'));
+    expect(
+      valueOf(plain, {
+        'type': 'apply_status',
+        'statusId': 'freeze',
+        'value': 2,
+        'target': 'hero',
+      }),
+      2,
+    );
+    expect(valueOf(plain, {'type': 'armor', 'value': 5, 'target': 'self'}), 5);
+    expect(valueOf(plain, {'type': 'damage', 'value': 6, 'target': 'hero'}), 6);
+  });
+}

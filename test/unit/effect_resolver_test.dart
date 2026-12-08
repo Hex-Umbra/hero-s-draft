@@ -21,7 +21,6 @@ import 'package:roguelike_card_game/models/signature_instance.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 
 import 'shipped_data.dart';
 import 'scripted_random.dart';
@@ -117,7 +116,10 @@ void main() {
       expect(stats.effectiveMight, 8); // 5 base + 3 strength
     });
 
-    test('EnemyInstance effectiveIntent scales attack with current stats', () {
+    test('EnemyInstance effectiveIntent scales attack with current stats',
+        () async {
+      final families =
+          (await loadGameDataRegistry(rootBundle)).encounterRules!.families;
       var enemy = EnemyInstance(
         stats: EntityStats(
           maxPv: 20,
@@ -133,6 +135,7 @@ void main() {
           baseDamage: 8,
           spritePath: '',
         ),
+        families: families,
       );
 
       // Raw intent is attack with value 8
@@ -141,9 +144,11 @@ void main() {
       );
       expect(enemy.effectiveIntent?.lead.effect.value, 8);
 
-      // 1. Permanent/spawn-time scaling: Boost base stats.might to 10 (e.g. from level)
+      // 1. Permanent/spawn-time scaling: m = 1.25 boosts base stats.might to
+      // 10, the family table set as at composition (spec P-05 wave 7, A11, A22)
       var scaledEnemy = enemy.copyWith(
         stats: enemy.stats.copyWith(might: 10),
+        coefficient: 1.25,
       );
       expect(scaledEnemy.effectiveIntent?.lead.effect.value, 10); // 8 * 1.25 = 10
 
@@ -196,9 +201,12 @@ void main() {
 
     test(
       'EnemyInstance effectiveIntent scales attack proportionally for Elites with buffs',
-      () {
+      () async {
         // Simulate an elite enemy spawned with a multiplier of 2.25
-        // JSON baseDamage = 8. Spawns with stats.might = 18.
+        // JSON baseDamage = 8. Spawns with stats.might = 18, the family table
+        // set as at composition (spec P-05 wave 7, A11, A22).
+        final families =
+            (await loadGameDataRegistry(rootBundle)).encounterRules!.families;
         var eliteEnemy = EnemyInstance(
           stats: EntityStats(
             maxPv: 50,
@@ -214,6 +222,8 @@ void main() {
             baseDamage: 8,
             spritePath: '',
           ),
+          coefficient: 2.25,
+          families: families,
         );
 
         // 1st action: Attack 8 in JSON should scale to 18
@@ -255,29 +265,6 @@ void main() {
         expect(eliteEnemy.effectiveIntent?.lead.effect.value, 29);
       },
     );
-
-    test('une Armure et une Puissance gardent leur valeur ecrite sous un '
-        'multiplicateur de 2,25', () {
-      final elite = EnemyInstance(
-        stats: EntityStats(maxPv: 50, currentPv: 50, armure: 0, might: 18),
-        data: const EnemyData(
-          id: 'orc',
-          maxHp: 50,
-          baseDamage: 8,
-          spritePath: '',
-        ),
-      );
-      expect(
-        elite.copyWith(currentIntent: guardIntent(6)).effectiveIntent
-            ?.lead.effect.value,
-        6,
-      );
-      final might =
-          elite.copyWith(currentIntent: mightIntent(2)).effectiveIntent?.lead;
-      expect(might?.effect.value, 2);
-      expect(might?.effect.duration, 99);
-      expect(might?.target, EnemyEffectTarget.self);
-    });
 
     test(
       'un ennemi qui porte du Gel sous le seuil montre son intention entiere',

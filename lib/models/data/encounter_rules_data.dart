@@ -28,6 +28,26 @@ class EffectFamilyLine {
   String get label => statusId == null ? type : '$type/$statusId';
 }
 
+/// La table des familles de `encounters.json` (A17), la seule : l'instance
+/// d'un ennemi composé la porte par référence, et `effectiveEffect` y lit la
+/// famille de chaque champ.
+class EffectFamilyTable {
+  final List<EffectFamilyLine> lines;
+
+  const EffectFamilyTable(this.lines);
+
+  /// La famille du champ [field] de l'effet [type] (et de [statusId] pour un
+  /// `apply_status`) ; nulle si la table n'en porte aucune.
+  EffectFamily? familyOf(String type, String? statusId, String field) {
+    for (final line in lines) {
+      if (line.type == type && line.statusId == statusId) {
+        return line.fields[field];
+      }
+    }
+    return null;
+  }
+}
+
 /// Les trois multiplicateurs de nœud du budget (A3).
 class NodeMultipliers {
   final double normal;
@@ -138,7 +158,7 @@ class EncounterRulesData {
   final int openTierStep;
 
   final RevenueRates revenue;
-  final List<EffectFamilyLine> families;
+  final EffectFamilyTable families;
 
   const EncounterRulesData({
     required this.firstActsBudgets,
@@ -171,17 +191,6 @@ class EncounterRulesData {
   List<double> get tierThresholdBudgets => [
         for (final act in tierOpeningActs) budgetAt(act),
       ];
-
-  /// La famille du champ [field] de l'effet [type] (et de [statusId] pour un
-  /// `apply_status`) ; nulle si la table n'en porte aucune.
-  EffectFamily? familyOf(String type, String? statusId, String field) {
-    for (final line in families) {
-      if (line.type == type && line.statusId == statusId) {
-        return line.fields[field];
-      }
-    }
-    return null;
-  }
 
   static const _rootKeys = [
     'budget',
@@ -321,7 +330,9 @@ class EncounterRulesData {
         xpPerBudget: _positive(revenue['xpPerBudget'], 'xpPerBudget'),
         goldPerBudget: _positive(revenue['goldPerBudget'], 'goldPerBudget'),
       ),
-      families: List.unmodifiable(_families(json['families'])),
+      families: EffectFamilyTable(
+        List.unmodifiable(_families(json['families'])),
+      ),
     );
   }
 

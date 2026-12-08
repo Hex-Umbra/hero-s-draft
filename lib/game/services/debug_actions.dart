@@ -265,8 +265,9 @@ class DebugActions {
       return;
     }
     final node = state.scale;
+    final rules = read(encounterRulesProvider);
     final alone = EncounterSystem.alone(
-      read(encounterRulesProvider),
+      rules,
       data,
       act: node.act,
       isBoss: node.isBoss,
@@ -279,6 +280,7 @@ class DebugActions {
       share: alone.share,
       xpReward: alone.xp,
       goldReward: alone.gold,
+      families: rules.families,
     );
     // Il tire sur le plateau où il arrive, lui compris (A27).
     final arrival = [...state.enemies, enemy];

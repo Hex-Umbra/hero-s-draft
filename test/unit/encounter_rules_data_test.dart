@@ -97,25 +97,25 @@ void main() {
     const soft = EffectFamily.soft;
     const written = EffectFamily.asWritten;
 
-    expect(r.familyOf('damage', null, 'value'), hp);
-    expect(r.familyOf('damage', null, 'hits'), written);
-    expect(r.familyOf('damage', null, 'pierce'), written);
-    expect(r.familyOf('armor', null, 'value'), hp);
-    expect(r.familyOf('break_armor', null, 'value'), hp);
-    expect(r.familyOf('apply_status', 'poison', 'value'), hp);
-    expect(r.familyOf('apply_status', 'poison', 'duration'), written);
-    expect(r.familyOf('apply_status', 'burn', 'value'), hp);
-    expect(r.familyOf('apply_status', 'freeze', 'value'), soft);
-    expect(r.familyOf('apply_status', 'shock', 'value'), soft);
-    expect(r.familyOf('apply_status', 'might', 'value'), soft);
-    expect(r.familyOf('apply_status', 'weakness', 'value'), written);
-    expect(r.familyOf('apply_status', 'weakness', 'duration'), soft);
-    expect(r.familyOf('apply_status', 'vulnerable', 'value'), written);
-    expect(r.familyOf('apply_status', 'vulnerable', 'duration'), soft);
-    expect(r.familyOf('lifesteal', null, 'value'), written);
-    expect(r.familyOf('steal_gold', null, 'value'), written);
-    expect(r.familyOf('summon', null, 'value'), written);
-    expect(r.familyOf('apply_status', 'poison', 'hits'), isNull);
+    expect(r.families.familyOf('damage', null, 'value'), hp);
+    expect(r.families.familyOf('damage', null, 'hits'), written);
+    expect(r.families.familyOf('damage', null, 'pierce'), written);
+    expect(r.families.familyOf('armor', null, 'value'), hp);
+    expect(r.families.familyOf('break_armor', null, 'value'), hp);
+    expect(r.families.familyOf('apply_status', 'poison', 'value'), hp);
+    expect(r.families.familyOf('apply_status', 'poison', 'duration'), written);
+    expect(r.families.familyOf('apply_status', 'burn', 'value'), hp);
+    expect(r.families.familyOf('apply_status', 'freeze', 'value'), soft);
+    expect(r.families.familyOf('apply_status', 'shock', 'value'), soft);
+    expect(r.families.familyOf('apply_status', 'might', 'value'), soft);
+    expect(r.families.familyOf('apply_status', 'weakness', 'value'), written);
+    expect(r.families.familyOf('apply_status', 'weakness', 'duration'), soft);
+    expect(r.families.familyOf('apply_status', 'vulnerable', 'value'), written);
+    expect(r.families.familyOf('apply_status', 'vulnerable', 'duration'), soft);
+    expect(r.families.familyOf('lifesteal', null, 'value'), written);
+    expect(r.families.familyOf('steal_gold', null, 'value'), written);
+    expect(r.families.familyOf('summon', null, 'value'), written);
+    expect(r.families.familyOf('apply_status', 'poison', 'hits'), isNull);
   });
 
   test('un seuil suit la courbe : un budget recalibre deplace le sien', () {
@@ -273,15 +273,19 @@ void main() {
     for (final line in EnemyEffect.castable) {
       for (final status in line.statusIds ?? <String?>{null}) {
         final label = '${line.type}/$status';
-        expect(r.familyOf(line.type, status, 'value'), isNotNull, reason: label);
         expect(
-          r.familyOf(line.type, status, 'duration') != null,
+          r.families.familyOf(line.type, status, 'value'),
+          isNotNull,
+          reason: label,
+        );
+        expect(
+          r.families.familyOf(line.type, status, 'duration') != null,
           line.needsDuration == true,
           reason: label,
         );
       }
     }
-    for (final family in r.families) {
+    for (final family in r.families.lines) {
       final admitted = EnemyEffect.castable.any(
         (line) =>
             line.type == family.type &&

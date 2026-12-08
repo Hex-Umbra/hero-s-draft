@@ -1,9 +1,12 @@
+import 'dart:math' show max;
+
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 import 'entity_stats.dart';
 import 'data/enemy_data.dart';
 import 'charge_track.dart';
 import 'data/charge_data.dart';
+import 'data/encounter_rules_data.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
 
@@ -62,6 +65,12 @@ class EnemyInstance {
   final int xpReward;
   final int goldReward;
 
+  /// La table des familles de `encounters.json`, par référence, posée à la
+  /// composition comme m et k (A17, A22) ; un invoqué prend celle de son
+  /// invocateur. Nulle, l'instance lit ses effets comme à m = 1 et k = 0 :
+  /// les fixtures, le tutoriel, une instance relue de JSON.
+  final EffectFamilyTable? families;
+
   /// Sa Puissance effective, meute comprise : ce que la fiche écrit.
   int get effectiveMight => stats.effectiveMight + auraMight;
 
@@ -86,22 +95,39 @@ class EnemyInstance {
   /// Comment il choisit son intention dans sa phase (A9).
   IntentMode get currentIntentMode => data.intentModeAt(phaseIndex);
 
-  /// La valeur jouée et affichée de [effect] (spec P-05 vague 3, §5.1) : sur
-  /// un `damage`, l'échelle d'apparition et la Puissance de combat, meute
-  /// comprise ; tout autre effet tel qu'écrit (A7). La riposte s'en servira
-  /// hors des intentions. Chaque coup d'un coup multiple vaut l'échelle plus
-  /// la Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
-  /// Puissance effective. L'aura tient dans les deux termes (A2).
+  /// La valeur jouée et affichée de [effect], le seul point où un effet
+  /// d'ennemi prend sa difficulté (spec P-05 vague 7, A22) : intentions,
+  /// pastilles, fiche et riposte y passent. Chaque champ suit sa famille dans
+  /// [families] (A17) ; sur un `damage`, la Puissance gagnée en combat, meute
+  /// comprise, s'y ajoute — la Puissance de frappe, déjà fois m, n'est pas
+  /// comptée deux fois. Chaque coup d'un coup multiple vaut sa valeur plus la
+  /// Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
+  /// Puissance effective. L'aura tient dans les deux termes (A2) et ne suit
+  /// aucune famille (A21).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
-    if (effect.effect.type != 'damage') return effect;
-    final double spawnMultiplier = data.baseDamage > 0
-        ? stats.might / data.baseDamage
-        : 1.0;
-    final int scaledValue = (effect.effect.value * spawnMultiplier).round();
+    final scaled = _byFamily(effect);
+    if (effect.effect.type != 'damage') return scaled;
     final int inBattleBonus = effectiveMight - stats.might;
-    final int perHit = scaledValue + inBattleBonus;
-    if (effect.effect.hits > 1) return effect.withValue(perHit);
-    return effect.withValue(effectiveMight > perHit ? effectiveMight : perHit);
+    final int perHit = scaled.effect.value + inBattleBonus;
+    if (scaled.effect.hits > 1) return scaled.withValue(perHit);
+    return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
+  }
+
+  /// [effect], chaque champ à sa famille (A17) : la famille PV vaut
+  /// arrondi(valeur × m), au moins 1 ; la douce, valeur + k ; telle qu'écrite,
+  /// ou sans famille, ou sans table, la valeur du fichier.
+  EnemyEffect _byFamily(EnemyEffect effect) {
+    final table = families;
+    if (table == null) return effect;
+    final type = effect.effect.type;
+    final statusId = effect.effect.statusId;
+    return effect.withScaledFields(
+      (field, value) => switch (table.familyOf(type, statusId, field)) {
+        EffectFamily.hp => max(1, (value * coefficient).round()),
+        EffectFamily.soft => value + openTierSteps,
+        EffectFamily.asWritten || null => value,
+      },
+    );
   }
 
   /// L'intention courante, chaque effet à sa valeur effective, son poids et
@@ -137,6 +163,7 @@ class EnemyInstance {
     this.isChampion = false,
     this.xpReward = 0,
     this.goldReward = 0,
+    this.families,
   }) : id = id ?? const Uuid().v4();
 
   EnemyInstance copyWith({
@@ -180,6 +207,7 @@ class EnemyInstance {
       isChampion: isChampion ?? this.isChampion,
       xpReward: xpReward ?? this.xpReward,
       goldReward: goldReward ?? this.goldReward,
+      families: families,
     );
   }
 

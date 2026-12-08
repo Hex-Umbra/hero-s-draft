@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
@@ -270,11 +271,18 @@ void main() {
     });
 
     test('valeur effective a un acte haut : chaque coup prend la Puissance '
-        'gagnee', () {
-      final base = instance(wolfTest);
+        'gagnee', () async {
+      // Un acte haut : m = 2, la table des familles posee comme a la
+      // composition (spec P-05 vague 7, A11, A22).
+      final rules = (await loadGameDataRegistry(rootBundle)).encounterRules!;
+      final base = CombatController.scaledEnemy(
+        wolfTest,
+        coefficient: 2,
+        families: rules.families,
+      );
+      expect(base.stats.might, 12);
       final wolf = base.copyWith(
         stats: base.stats
-            .copyWith(might: 12)
             .addStatus(const StatusEffect(
               id: 'might',
               name: 'Puissance',
@@ -1570,9 +1578,12 @@ void main() {
       expect(intent.toJson()['effects'], [strike(), isA<Map>()]);
     });
 
-    test('withValue et la valeur effective gardent la part ignoree', () {
+    test('withValue et la valeur effective gardent la part ignoree', () async {
+      final rules = (await loadGameDataRegistry(rootBundle)).encounterRules!;
       final effect = EnemyEffect.fromJson(strike(pierce: 60));
       expect(effect.withValue(14).pierce, 60);
+      // m = 2 : la Puissance de frappe 9 x 2, la table posee comme a la
+      // composition (spec P-05 vague 7, A11, A22).
       final knight = EnemyInstance(
         data: const EnemyData(
           id: 'chevalier',
@@ -1582,6 +1593,8 @@ void main() {
         ),
         stats: EntityStats(maxPv: 40, currentPv: 40, armure: 0, might: 18),
         currentIntent: EnemyIntent([effect]),
+        coefficient: 2,
+        families: rules.families,
       );
       expect(knight.effectiveIntent!.lead.pierce, 60);
       expect(knight.effectiveIntent!.lead.effect.value, 22);

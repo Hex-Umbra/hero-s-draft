@@ -10,6 +10,7 @@ import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/data/card_data.dart';
+import '../../../models/data/encounter_rules_data.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/relic_data.dart';
 import '../../../models/map_node.dart';
@@ -69,8 +70,9 @@ class CombatController extends Notifier<CombatState> {
     final bool isBoss = nodeType == MapNodeType.boss || (nodeType == null && level > 0 && level % 10 == 0);
     final bool isElite = nodeType == MapNodeType.elite;
 
+    final rules = ref.read(encounterRulesProvider);
     final encounter = EncounterSystem.compose(
-      rules: ref.read(encounterRulesProvider),
+      rules: rules,
       pool: availableEnemies,
       act: act,
       isBoss: isBoss,
@@ -94,6 +96,7 @@ class CombatController extends Notifier<CombatState> {
           xpReward: drawn.xp,
           goldReward: drawn.gold,
           isBoss: isBoss,
+          families: rules.families,
         ),
     ];
 
@@ -152,9 +155,9 @@ class CombatController extends Notifier<CombatState> {
     }
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
     final pack = PackRules.packOf(summoner.data);
-    // L'invoqué prend le m et le k de son invocateur, et ne rapporte rien
-    // (A16) : sa part est dans celle de son invocateur. Il porte le drapeau
-    // de boss du combat.
+    // L'invoqué prend le m, le k et la table des familles de son
+    // invocateur, et ne rapporte rien (A16) : sa part est dans celle de son
+    // invocateur. Il porte le drapeau de boss du combat.
     final entrant = rollIntent(
       scaledEnemy(
         pack == null
@@ -163,6 +166,7 @@ class CombatController extends Notifier<CombatState> {
         coefficient: summoner.coefficient,
         openTierSteps: summoner.openTierSteps,
         isBoss: state.scale.isBoss,
+        families: summoner.families,
       ).copyWith(summonerId: summonerId),
       board: state.enemies,
     );
@@ -203,6 +207,7 @@ class CombatController extends Notifier<CombatState> {
     int xpReward = 0,
     int goldReward = 0,
     bool isBoss = false,
+    EffectFamilyTable? families,
   }) {
     int scaled(int value) => max(1, (value * coefficient).round());
     final int maxPv = scaled(data.maxHp);
@@ -222,6 +227,7 @@ class CombatController extends Notifier<CombatState> {
       isChampion: isChampion,
       xpReward: xpReward,
       goldReward: goldReward,
+      families: families,
     );
   }
 

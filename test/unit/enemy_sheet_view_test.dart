@@ -9,6 +9,7 @@ import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
+import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
@@ -32,8 +33,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late ChargeCatalog charges;
+  late EffectFamilyTable families;
   setUpAll(() async {
-    charges = (await loadGameDataRegistry(rootBundle)).charges;
+    final registry = await loadGameDataRegistry(rootBundle);
+    charges = registry.charges;
+    families = registry.encounterRules!.families;
   });
 
   final fr = lookupAppLocalizations(const Locale('fr'));
@@ -279,10 +283,14 @@ void main() {
   });
 
   group('la regle de l intention (A29, B180)', () {
-    EnemyInstance wolf({int might = 6, EnemyData? data}) {
-      final base = instance(data ?? wolfTest);
-      return base.copyWith(stats: base.stats.copyWith(might: might));
-    }
+    /// Le Loup à m, la table des familles posée comme à la composition
+    /// (spec P-05 vague 7, A11, A22).
+    EnemyInstance wolf({double m = 1, EnemyData? data}) =>
+        CombatController.scaledEnemy(
+          data ?? wolfTest,
+          coefficient: m,
+          families: families,
+        );
 
     test('regle ponderee : Morsures 3×2 (2 chances sur 3) ou Croc 9 (1 sur 3), '
         'FR et EN', () {
@@ -299,7 +307,7 @@ void main() {
 
     test('regle ponderee a un acte haut : valeurs effectives', () {
       expect(
-        sheet(wolf(might: 12), fr).intentRule,
+        sheet(wolf(m: 2), fr).intentRule,
         'Choisit au hasard : Morsures 6×2 (2 chances sur 3) ou Croc 18 '
         '(1 sur 3).',
       );
@@ -412,6 +420,7 @@ void main() {
       final base = CombatController.scaledEnemy(
         data,
         coefficient: coefficient,
+        families: families,
       );
       return base.copyWith(
         phaseIndex: phaseIndex,
@@ -582,6 +591,7 @@ void main() {
       final base = CombatController.scaledEnemy(
         data,
         coefficient: coefficient,
+        families: families,
       );
       return base.copyWith(
         phaseIndex: phaseIndex,
