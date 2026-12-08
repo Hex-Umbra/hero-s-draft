@@ -12,7 +12,7 @@
           "Le champion marche jusqu'au centre de l'arène et grandit un peu ; sa marque est une barre de vie cerclée d'or, une couronne 👑 à sa gauche et une aura dorée au sol.",
           "Le champion est bien plus fort que son escorte : pendant le tirage, il affiche les valeurs de son escorte, et sa vraie force se révèle à mesure qu'il grandit.",
           "Un ennemi d'élite seul reçoit directement la couronne.",
-          "Le nombre d'ennemis varie désormais d'un combat à l'autre."
+          "Le nombre d'ennemis varie désormais d'un combat à l'autre et grandit avec les actes : un seul ennemi aux deux premiers actes, au moins deux dès l'acte 4, puis toujours plus, les derniers attendant en renfort qu'une place se libère dans l'arène."
         ]
       },
       {
@@ -31,12 +31,12 @@
         "entries": [
           "La difficulté est entièrement retravaillée : les ennemis n'ont plus de niveau propre, leur force vient de l'acte et du type de combat (combat, élite, boss).",
           "Le bestiaire se renouvelle au fil des actes : les anciens ennemis se font plus rares et les plus récents prennent leur place.",
-          "Les combats normaux restent raisonnables en fin de partie, et les cinq premiers actes gardent à peu près la menace d'aujourd'hui.",
+          "La force des ennemis monte d'acte en acte, doucement au début puis plus vite chaque fois que de nouveaux ennemis rejoignent le bestiaire, aux actes 6, 11, 16 et 21 ; les élites et les boss rencontrent ces nouveaux ennemis trois actes avant les combats normaux.",
           "Les effets des ennemis grandissent avec eux : dégâts, Armure, vol de vie, Poison et Brûlure par tour suivent leur force, tandis que les charges de Gel et de Foudre, la durée de Faiblesse et de Vulnérabilité et la Puissance augmentent plus doucement.",
-          "L'expérience et l'or suivent la difficulté du combat : chaque ennemi porte sa part, et la courbe de niveaux vise environ deux niveaux par acte, au-delà même de l'acte 15.",
+          "L'expérience et l'or d'un combat dépendent de l'acte et du type de combat, puis se partagent entre ses ennemis selon leur force : le champion rapporte plus que son escorte, et la courbe de niveaux vise environ deux niveaux par acte, au-delà même de l'acte 15.",
           "Le Rat prend désormais une place entière et ne vient plus en paire : deux Rats, surtout couronnés en élite, frappaient deux fois plus fort que leur combat ne le prévoyait. Le Rat alpha appelle toujours ses deux Rats.",
           "Les ennemis des combats d'élite frappent 20 % moins fort qu'avant : leurs PV et les statuts qu'ils posent, comme le Feu et le Poison, ne changent pas.",
-          "Les ennemis gagnent moins de PV au fil des actes, et le Poison et le Feu qu'ils posent grandissent moins vite qu'eux : à l'acte 4, le Rat boss a environ 113 PV au lieu de 159, et l'Araignée venimeuse championne pose 3 Poison par morsure au lieu de 9."
+          "Les ennemis gagnent moins de PV que de force au fil des actes, et le Poison et le Feu qu'ils posent grandissent moins vite qu'eux : à l'acte 4, un Slime de combat a 26 PV, et l'Araignée venimeuse championne pose 2 Poison par morsure."
         ]
       },
       {
