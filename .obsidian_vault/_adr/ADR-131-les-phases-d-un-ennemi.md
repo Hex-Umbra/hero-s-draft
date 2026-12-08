@@ -26,6 +26,8 @@ l'autre ne changent que de Statut.
 
 **Complété le 2026-12-08 par [ADR-135](ADR-135-la-selection-du-champion-d-elite.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la taille grandie du champion suit le chemin des métriques du sprite de phase.
 
+**Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, même branche, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le +6 qu'une phase payait au prix de base sort avec lui (B229).
+
 ### Contexte
 
 Deux ennemis du tier 3 changent quand ils faiblissent (B185) : l'Ogre bourrin enrage, la Gargouille

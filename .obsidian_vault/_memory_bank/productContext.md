@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Plafond : 240 lignes.** Ce fichier est un index, jamais un contenu. Chaque règle métier vit dans sa fiche sous `../_rules/`. Les arbitrages qui les ont produites vivent dans `../_adr/`.
 
-**Vérifié le 2026-12-08** — 29 fiches, en bijection avec `../_rules/`, colonne « Lignes » re-mesurée par `wc -l`, découpées depuis un `productContext.md` de 807 lignes. La **§5 (Compétences Héroïques) a été retirée le 2026-09-05** : le système qu'elle décrivait est supprimé du jeu ([ADR-084](../_adr/ADR-084-suppression-de-la-chaine-de-competences-heroiques.md)), sa fiche est archivée verbatim dans `../_archive/2026-09-05-competences-heroiques.md`, et son numéro n'est pas réattribué.
+**Vérifié le 2026-12-09** — 29 fiches, en bijection avec `../_rules/`, colonne « Lignes » re-mesurée par `wc -l`, découpées depuis un `productContext.md` de 807 lignes. La **§5 (Compétences Héroïques) a été retirée le 2026-09-05** : le système qu'elle décrivait est supprimé du jeu ([ADR-084](../_adr/ADR-084-suppression-de-la-chaine-de-competences-heroiques.md)), sa fiche est archivée verbatim dans `../_archive/2026-09-05-competences-heroiques.md`, et son numéro n'est pas réattribué.
 
 ### 1. Boucle de Gameplay Principale (Core Loop)
 
@@ -19,8 +19,8 @@
 | 2.2. Système de Héros | [02-2-systeme-de-heros.md](../_rules/02-2-systeme-de-heros.md) | 183 |
 | 2.3. Catalogue de Cartes | [02-3-catalogue-de-cartes.md](../_rules/02-3-catalogue-de-cartes.md) | 126 |
 | 2.4. Progression de Rareté Dynamique et Fusion Interactive | [02-4-progression-de-rarete-dynamique-et-fusion-int.md](../_rules/02-4-progression-de-rarete-dynamique-et-fusion-int.md) | 33 |
-| 2.5. Bestiaire | [02-5-bestiaire.md](../_rules/02-5-bestiaire.md) | 159 |
-| 2.6. Le Budget d'un Combat, son Partage et la Réserve de Vagues (`EncounterSystem`, `encounters.json`) | [02-6-equilibrage-hybride-budget-de-menace-et-reser.md](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) | 80 |
+| 2.5. Bestiaire | [02-5-bestiaire.md](../_rules/02-5-bestiaire.md) | 165 |
+| 2.6. Le m d'un Ennemi par Acte, les Places, les Tiers, la Récompense et la Réserve de Vagues (`EncounterSystem`, `encounters.json`) | [02-6-equilibrage-hybride-budget-de-menace-et-reser.md](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) | 107 |
 | 2.7. 🔄 Autel d'Échange de Reliques (Relic Exchange Shrine) | [02-7-autel-d-echange-de-reliques.md](../_rules/02-7-autel-d-echange-de-reliques.md) | 24 |
 | 2.8. ✨ Évolutions de Signature | [02-8-evolutions-de-signature.md](../_rules/02-8-evolutions-de-signature.md) | 78 |
 
@@ -30,7 +30,7 @@
 |:---|:---|---:|
 | 3.1. 🔋 Gestion du Mana | [03-1-gestion-du-mana.md](../_rules/03-1-gestion-du-mana.md) | 9 |
 | 3.2. 🛡️ Gestion de l'Armure | [03-2-gestion-de-l-armure.md](../_rules/03-2-gestion-de-l-armure.md) | 73 |
-| 3.3. ⚔️ Pipeline de Dégâts Centralisé | [03-3-pipeline-de-degats-centralise.md](../_rules/03-3-pipeline-de-degats-centralise.md) | 88 |
+| 3.3. ⚔️ Pipeline de Dégâts Centralisé | [03-3-pipeline-de-degats-centralise.md](../_rules/03-3-pipeline-de-degats-centralise.md) | 97 |
 | 3.4. 🃏 Système de Piles de Cartes | [03-4-systeme-de-piles-de-cartes.md](../_rules/03-4-systeme-de-piles-de-cartes.md) | 73 |
 | 3.5. 🎒 Système de Reliques | [03-5-systeme-de-reliques.md](../_rules/03-5-systeme-de-reliques.md) | 83 |
 | 3.6. 🎪 Système d'Événements | [03-6-systeme-d-evenements.md](../_rules/03-6-systeme-d-evenements.md) | 74 |
@@ -41,7 +41,7 @@
 | 3.11. 🎯 Système de Coup Critique (Critical Hit System) | [03-11-systeme-de-coup-critique.md](../_rules/03-11-systeme-de-coup-critique.md) | 21 |
 | 3.12. 🎨 Optimisations Visuelles, Fluidité & Animations de Combat | [03-12-optimisations-visuelles-fluidite-animations-d.md](../_rules/03-12-optimisations-visuelles-fluidite-animations-d.md) | 20 |
 | 3.13. 💾 Persistance de Run (Autosave) | [03-13-persistance-de-run.md](../_rules/03-13-persistance-de-run.md) | 14 |
-| 3.14. 🩸 Coûts Combinés, Croissance et Multi-coups (P-44, lot 1) | [03-14-couts-combines-croissance-et-multi-coups.md](../_rules/03-14-couts-combines-croissance-et-multi-coups.md) | 119 |
+| 3.14. 🩸 Coûts Combinés, Croissance et Multi-coups (P-44, lot 1) | [03-14-couts-combines-croissance-et-multi-coups.md](../_rules/03-14-couts-combines-croissance-et-multi-coups.md) | 124 |
 
 ### 4. Altérations d'État & Statuts (Status Effects)
 
@@ -53,13 +53,13 @@
 
 | Domaine | Fiche | Lignes |
 |:---|:---|---:|
-| 6. Économie de Jeu | [06-00-economie-de-jeu.md](../_rules/06-00-economie-de-jeu.md) | 168 |
+| 6. Économie de Jeu | [06-00-economie-de-jeu.md](../_rules/06-00-economie-de-jeu.md) | 173 |
 
 ### 7. Architecture des Données (100% Data-Driven)
 
 | Domaine | Fiche | Lignes |
 |:---|:---|---:|
-| 7. Architecture des Données (100% Data-Driven) | [07-00-architecture-des-donnees.md](../_rules/07-00-architecture-des-donnees.md) | 179 |
+| 7. Architecture des Données (100% Data-Driven) | [07-00-architecture-des-donnees.md](../_rules/07-00-architecture-des-donnees.md) | 182 |
 
 ### 8. Système de Tutoriel Autonome (Tutorial System)
 

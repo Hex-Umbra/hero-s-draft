@@ -106,8 +106,8 @@ les chiffres des charges dans ce même catalogue, rien en dur
 **L'XP du Gobelin de démonstration se lit sur la règle**, non plus sur son fichier, depuis la vague 7
 du bestiaire, sur sa branche ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A24) : le
 fichier d'ennemi n'a plus de champ `xp` ; `TutorialFixtures.goblinXp` rend
-`EncounterSystem.alone(rules, goblin, act: 1).xp` — seul au combat normal de l'acte 1, il prend tout le
-budget, 28 XP —, de même fail-fast : un registre sans règles de rencontre lève une `StateError`.
+`EncounterSystem.alone(rules, goblin, act: 1).xp` — seul au combat normal de l'acte 1, il prend toute la
+récompense du nœud, 28 XP ([ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), C17) —, de même fail-fast : un registre sans règles de rencontre lève une `StateError`.
 
 Depuis la vague 4 ([ADR-109](../_adr/ADR-109-signatures-hors-du-deck.md)), les
 signatures ne sont plus des cartes : `TutorialFixtures.signature(id)` les résout, de même

@@ -122,10 +122,11 @@ démarrage** (`game_data_loader_test.dart` le garde). Le registre la porte en `x
 **Depuis la vague 7 du bestiaire**, sur la branche `feat/v0.6.7-difficulte`
 ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A1), un troisième document passe par
 `loadDocument` : **`assets/data/encounters.json`**, lu par `EncounterRulesData.fromJson`, **avant** la
-courbe d'XP, dont `XpCurveData.fromJson` exige désormais le budget (`budgetAt`) pour prolonger sa table
+courbe d'XP, dont `XpCurveData.fromJson` exige désormais la récompense (`rewardAt`, depuis le lot 2 —
+[ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) ; le budget au lot 1) pour prolonger sa table
 au-delà de l'acte 15. Ses fautes s'accumulent avec les autres ; s'il est lisible, `tierWeightFaults`
-ajoute par `fault` une faute par ennemi dont le tier n'a pas de poids de part. Illisible, la courbe se lit
-quand même sur un budget plat que personne ne lira, pour que ses propres fautes remontent (S16). Le
+ajoute par `fault` une faute par ennemi dont le tier n'a pas d'acte d'ouverture. Illisible, la courbe se
+lit quand même sur une récompense plate que personne ne lira, pour que ses propres fautes remontent (S16). Le
 registre le porte en `encounterRules`, optionnel comme `xpCurve`, et `encounterRulesProvider` lève sans
 lui. **Le même lot ferme le schéma d'un ennemi** : `EnemyData.fromJson` refuse un `enemy.json` qui porte
 `xp` ou `gold`, nommés dans la faute.

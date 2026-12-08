@@ -52,8 +52,10 @@ sont barrées.
 > **Depuis la vague 7 du bestiaire, sur la branche `feat/v0.6.7-difficulte`**
 > ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A17 à A22), **chaque effet suit sa famille**,
 > lue dans la table `families` de `assets/data/encounters.json`, seule source, par type de `castable`
-> (et `statusId`) et par champ. `M / baseDamage` cède au **m** posé sur l'instance (sa part du budget sur
-> son prix de base) ; **k** compte les crans de tier ouvert au-dessus du sien au budget du nœud.
+> (et `statusId`) et par champ. `M / baseDamage` cède au **m** posé sur l'instance — celui de l'acte, × le
+> nœud, × 2,5 pour le champion, depuis le lot 2 ([ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) — ;
+> **k** compte les crans de tier ouvert au-dessus du sien, à l'acte de tier du nœud
+> ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §2 et §4).
 > - **Famille attaque** — arrondi(valeur × m × ratio d'attaque du nœud), au moins 1 : la valeur de
 >   `damage` (B226, le playtest du 08/12). Le ratio se lit dans `attackRatios` : **1 au combat et au
 >   boss, 0,8 à l'élite** ; ce produit est le **coefficient d'attaque** de l'instance.
@@ -61,7 +63,8 @@ sont barrées.
 > - **Famille amortie** (`damped`) — arrondi(valeur × m^exposant), au moins 1 : la valeur du Poison et du
 >   Feu, riposte du Slime de braise comprise (B227, le troisième playtest du 08/12). L'exposant se lit dans
 >   `damping.exponent` : **0,5**, soit √m ; à 1, la famille vaut la famille PV. Le ratio d'attaque ne s'y
->   applique pas. L'Araignée championne de l'acte 4 (m ≈ 8,5) pose 3 Poison par morsure, et non 9.
+>   applique pas. Une Araignée à m ≈ 8,5 (la championne de l'acte 4 du playtest, sous le budget) pose 3 Poison par
+>   morsure, et non 9.
 > - **Famille douce** — valeur + k : la valeur du Gel, de la Foudre et de la Puissance ; la durée de la
 >   Faiblesse et de la Vulnérabilité.
 > - **Telle qu'écrite** : le vol de vie (un %), `steal_gold`, `summon`, la valeur de la Faiblesse et de la

@@ -80,7 +80,7 @@ un point **par la règle du jeu**, `ChargeRules.pose` — plafond, refus sur un 
 rupture —, sans bonus de Puissance ; `DebugActions.clearCharges` vide statuts et pistes ; tous deux
 gardés par `_allowed`. Sans elle, rien de ce qui touche le héros porteur ne se vérifierait à la
 main : aucun ennemi ne posait de charge avant la vague 4 du bestiaire.
-« Faire apparaître » (`DebugActions.spawnEnemy`, vague 2 du bestiaire) fait entrer un ennemi au choix — depuis la vague 7, sur sa branche ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A16), à la part d'un ennemi seul au budget du nœud courant (`EncounterSystem.alone` sur `state.scale`, puis `scaledShare`), et non plus au niveau du héros —,
+« Faire apparaître » (`DebugActions.spawnEnemy`, vague 2 du bestiaire) fait entrer un ennemi au choix — depuis la vague 7, sur sa branche ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A16), au m d'un ennemi seul au nœud courant, avec toute sa récompense depuis le lot 2 ([ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) (`EncounterSystem.alone` sur `state.scale`, puis `scaledShare`), et non plus au niveau du héros —,
 jusqu'à `maxEnemiesOnBoard` — **depuis la vague 4** (sur la branche `feat/v0.6.4-bestiaire-tier-1`,
 [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), lu sur `EncounterSystem.boardEnemies`, six,
 qui compte les ennemis et dépasse exprès les cinq places d'un combat pour montrer l'arc plein. Pour

@@ -1,78 +1,93 @@
-### 2.6. Le Budget d'un Combat, son Partage et la Réserve de Vagues
+### 2.6. Le m d'un Ennemi par Acte, les Places, les Tiers, la Récompense et la Réserve de Vagues
 
 *Vague 7 du bestiaire, livrée sur la branche `feat/v0.6.7-difficulte`, en attente du test, de la PR, de
-la fusion et du tag du propriétaire — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) ; elle
-remplace la difficulté dynamique d'[ADR-028](../_adr/ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md),
+la fusion et du tag du propriétaire — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) (lot 1),
+remplacé pour son moteur par [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) (lot 2, B229 à
+B233). Elle remplace la difficulté dynamique d'[ADR-028](../_adr/ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md),
 le `CombatRating`, l'escalier d'acte et les plafonds par acte (ADR-066, ADR-070 à ADR-072). Décisions :
-le [fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md), A1 à A38.*
+les fichiers de lot [1](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md) (A1 à A38)
+et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md) (C1 à C19).*
 
 > [!IMPORTANT]
-> **Un combat ne lit plus le héros.** Son budget ne dépend que de l'acte et du nœud ; ni la puissance du
-> héros, ni son niveau, ni son deck n'y entrent. Un ennemi n'a plus de niveau. **Toutes les valeurs
-> ci-dessous vivent dans `assets/data/encounters.json`** et sont des valeurs de départ, que le
-> propriétaire calibre en jeu avec le journal de run (B215).
+> **Un combat ne lit plus le héros, et il n'a plus de budget.** La force d'un ennemi — son **m** — vient
+> de l'acte et du nœud ; ni la puissance du héros, ni son niveau, ni son deck n'y entrent. Un ennemi n'a
+> plus de niveau. **Toutes les valeurs ci-dessous vivent dans `assets/data/encounters.json`** et sont des
+> valeurs de départ, que le propriétaire calibre en jeu avec le journal de run (B215).
 
-1. **Le budget** (B199, B201) :
-   - combat normal, actes 1 à 5 : **28, 61, 122, 176, 278** — la menace d'avant la vague, gardée ;
-     à partir de l'acte 6 : **40 + 55 × (acte − 1)** (315 à l'acte 6, 535 à l'acte 10, 1 140 à l'acte 21) ;
-   - le nœud multiplie tout le budget : **×1** combat, **×1,5** élite, **×2** boss.
+1. **Le m de l'acte** (B229 ; C1, C2) : m(1) = **1**, puis m(a) = m(a − 1) + pente(a), la pente valant
+   **0,2** et **doublant** (facteur **2**) à chaque acte d'ouverture d'un tier (**6, 11, 16, 21**) — une
+   seule liste, celle des tiers. Au-delà du dernier acte d'ouverture, la pente reste la dernière ; m n'est
+   jamais arrondi (bloc `coefficient`).
 
-2. **Le nombre, en places** (B202, B3/B28). Un entier uniforme entre ⌈max/3⌉ et
-   **max = 1 + ⌊budget normal / 100⌋** — 1, 1, 2, 2, 3, 4 places aux actes 1 à 6. L'élite tire sur le budget
-   **normal** de son acte. Un ennemi d'une demi-place complèterait sa place d'un second — aucun ennemi livré
-   n'en porte depuis que le Rat tient une place entière (B225) ; un ennemi de deux places
-   (un invocateur et ses invoqués réservés, son **empreinte**) ne sort que s'il en reste deux.
-
-3. **Le tier d'une place, par la courbe de vie** (B200, B203 — qui remplace la cadence de B60 —, B216).
-   Pour chaque place, un tier est tiré selon son poids, parmi les tiers qui ont un ennemi qui tient dans les
-   places restantes, puis un ennemi de ce tier, uniforme.
-   - **Les seuils** : un tier s'ouvre à l'acte **6, 11, 16, 21** (tiers 2 à 5), le budget de son seuil se
-     lisant sur la courbe du point 1 (315, 590, 865, 1 140).
-   - **Le poids** = fondu × max(plancher, 0,9^max(0, âge − 8)) ; le **fondu** monte de 0 à 1 entre 80 et
-     120 % du budget du seuil, le tier 1 sans fondu ; l'**âge** compte les actes depuis l'ouverture du
-     tier, lu à l'**acte équivalent** du nœud — celui où le budget normal égale le sien, fractionnaire
-     (l'élite de l'acte 10 vieillit à l'acte 14,86) ; le **plancher** vaut **0,25**. Un tier garde son plein
-     poids huit actes, puis perd 10 % par acte.
-   - À l'acte 21, la projection : 9 / 16 / 26 / 33 / 16 % des places aux tiers 1 à 5.
-   - Les tiers 4 et 5 ont leurs seuils en donnée, pas encore leurs poids de part : un ennemi d'un tier sans
-     poids est refusé au chargement.
-
-4. **Le prix de base** (B205, B54, B58, B175), calculé une fois sur le fichier de l'ennemi :
-   $$\text{prix} = \left[\frac{\text{PV}}{4} + 5 \times \text{plus gros coup} \times \left(1 + \frac{\text{crit}}{100}\right) + 6 \cdot [\text{porte un effet}]\right] \times \text{place} + \text{max} \times \text{prix de l'invoqué}$$
-   Le plus gros coup : la plus grosse valeur d'un seul coup sur toutes les listes d'intentions, phases
-   comprises. « Porter un effet » (`EnemyData.carriesEffect`, +6 une fois) : un trait, un effet à prix
-   posé sur le héros (statut, charge, vol de vie, larcin), une phase, un coup perçant, une invocation ;
-   l'Armure et la Puissance ne paient rien ([`_rules/02-5`](02-5-bestiaire.md)). Mesuré : Rat 17,75 (B225 ; 8,875 à demi-place),
-   Gobelin 40,5, Rat alpha 80,5 avec ses deux Rats (trois places réservées), Nécromancien 117,5 avec son
-   Squelette, Ogre 136. La place multiplie le prix : une demi-place payait moitié prix et recevait donc,
-   par sa part, deux fois la menace payée — le défaut que le playtest du 08/12 a montré sur le Rat.
-   Conséquence acceptée de B225 : d'une place, le Rat entre au tirage du boss (B218), jusqu'aux boss
-   écrits de la `0.7.0`.
-
-5. **Le partage** (B204). Le budget se partage entre les ennemis tirés :
-   - poids = prix de base × poids du tier (**1 / 1,25 / 1,5** aux tiers 1 à 3) × **2,5** pour le champion ;
-   - part = budget × poids / Σ poids ; **m = part / prix de base** ;
+2. **Le m d'un ennemi** (B229, B233 ; C3) = m de l'acte × le **nœud** (**×1** combat, **×1,5** élite,
+   **×2** boss ; `nodeMultipliers`) × **2,5** pour le champion d'élite. Un ennemi `boss_` garde ses stats
+   écrites (m = 1, k = 0).
    - PV = arrondi(valeur du fichier × (1 + **0,7** × (m − 1))), au moins 1 — les PV ne prennent que 0,7
-     du bonus de m (B228, `hpBonus.ratio`) ; Puissance de frappe = arrondi(valeur du fichier ×
-     m × **ratio d'attaque du nœud**), au moins 1 — 1 au combat et au boss, **0,8 à l'élite** (B226,
-     `attackRatios`) ; ses effets suivent leur famille, les dégâts ce même coefficient d'attaque, le
-     Poison et le Feu √m (B227), les autres statuts et les charges m entier ou k ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)). Un
-     invoqué prend le coefficient d'attaque et le ratio de PV de son invocateur, la vue d'escorte le divise par 2,5.
-   - **Le champion d'élite** (B206, B217) : un ennemi tiré au hasard **parmi ceux qui entrent sur le
-     plateau** prend le poids ×2,5 et se place au milieu des entrants ; un Rat couronné peut rester plus
-     faible qu'un Squelette d'escorte — le pari est voulu. Sa sélection à l'écran :
-     [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md).
-   - **Le boss** (B208, B218) : un seul ennemi, tout le budget du boss, ses tiers par la courbe à ce
-     budget, d'une place au moins (jamais un Rat seul). Un ennemi `boss_` garde ses stats écrites.
-   - **Un invoqué** prend le m et le k de son invocateur et ne rapporte rien (B178) ; l'ennemi qu'ajoute
-     le menu de debug prend la part d'un ennemi seul au budget du nœud.
-   - Un ennemi seul prend tout le budget : c'est voulu, et une valeur à juger au calibrage.
+     du bonus de m (B228, `hpBonus.ratio`) ; Puissance de frappe = arrondi(valeur du fichier × m ×
+     **ratio d'attaque du nœud**), au moins 1 — 1 au combat et au boss, **0,8 à l'élite** (B226,
+     `attackRatios`) ; ses effets suivent leur famille ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)).
 
-6. **L'XP et l'or suivent le budget** (B211, qui remplace B130) : l'XP et l'or d'un ennemi valent
-   arrondi(part × taux), **1 XP et 0,26 or par point de budget**, posés à la composition et rendus à sa
-   mort ; l'élite et le boss paient plus par leur budget. Détail : [`_rules/06-00`](06-00-economie-de-jeu.md).
+   | Acte | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 10 | 11 | 16 | 21 | 25 |
+   |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+   | m (combat) | 1,0 | 1,2 | 1,4 | 1,6 | 1,8 | 2,2 | 2,6 | 3,8 | 4,6 | 9,4 | 19,0 | 31,8 |
+   | élite | 1,5 | 1,8 | 2,1 | 2,4 | 2,7 | 3,3 | 3,9 | 5,7 | 6,9 | 14,1 | 28,5 | 47,7 |
+   | champion | 3,75 | 4,5 | 5,25 | 6,0 | 6,75 | 8,25 | 9,75 | 14,25 | 17,25 | 35,25 | 71,25 | 119,25 |
+   | boss | 2,0 | 2,4 | 2,8 | 3,2 | 3,6 | 4,4 | 5,2 | 7,6 | 9,2 | 18,8 | 38,0 | 63,6 |
 
-7. **Le plateau et la réserve (`pendingEnemies`)** — inchangés par la vague 7 :
+3. **Le nombre, en places** (B230 ; C5). Un entier uniforme entre le minimum
+   **1 + ⌊(acte − 1) / 3⌋** et le maximum **1 + ⌊(acte − 1) / 2⌋**, le minimum borné au maximum
+   (`places.minEvery`, `maxEvery`) : actes 1 et 2, un ennemi ; acte 3, 1 ou 2 ; acte 4, 2 ; acte 7, 3 ou
+   4 ; acte 10, 4 ou 5. **L'élite tire ses places comme le combat** ; le boss reste seul. Aucun ennemi
+   livré ne porte de demi-place depuis que le Rat tient une place entière (B225) ; un ennemi de deux places
+   (un invocateur et ses invoqués réservés, son **empreinte**) ne sort que s'il en reste deux. Au-delà de
+   cinq places, le surplus va en réserve (point 8).
+
+4. **Le tier d'une place, à l'acte de tier du nœud** (B231, B203 — qui remplace la cadence de B60 —,
+   B208, B210, B216 ; C6 à C9). Pour chaque place, un tier est tiré selon son poids, parmi les tiers qui
+   ont un ennemi qui tient dans les places restantes, puis un ennemi de ce tier, uniforme. Pas de repli :
+   le tier 1 pèse toujours.
+   - **L'acte de tier** d'un nœud = son acte + **0** au combat, **+3** à l'élite, **+3** au boss
+     (`tiers.nodeActOffsets`) : l'élite et le boss voient leurs tiers trois actes en avance. Le fondu,
+     l'âge et k s'y lisent tous trois.
+   - **Les ouvertures** : un tier s'ouvre à l'acte **6, 11, 16, 21** (tiers 2 à 5).
+   - **Le poids** = fondu × max(plancher, 0,9^max(0, âge − 8)) ; le **fondu** vaut 0 un acte avant
+     l'ouverture, la moitié à l'ouverture, plein un acte après (`fadeActs` 1), le tier 1 sans fondu ;
+     l'**âge** compte les actes entiers depuis l'ouverture ; le **plancher** vaut **0,25**. Un tier garde
+     son plein poids huit actes, puis perd 10 % par acte.
+   - À l'acte 21 du combat (et à l'élite de l'acte 18), la projection : 9 / 16 / 26 / 33 / 16 % des
+     places aux tiers 1 à 5. L'élite de l'acte 3 tire déjà le tier 2 à mi-poids.
+   - **k**, les crans de tier ouvert = (le nombre de tiers ouverts à l'acte de tier − le tier de
+     l'ennemi), au moins 0, × `openStep` (1) : le premier +1 d'un ennemi du tier 1 vient à l'acte 6 au
+     combat, à l'acte 3 à l'élite et au boss.
+   - Un ennemi dont le tier n'a pas d'acte d'ouverture est refusé au chargement.
+
+5. **Le champion d'élite** (B206, B217). Un ennemi tiré au hasard **parmi ceux qui entrent sur le
+   plateau** prend le m ×2,5 et se place au milieu des entrants ; un Rat couronné peut rester plus faible
+   qu'un Squelette d'escorte — le pari est voulu. Aux actes 1 et 2, l'élite d'un seul ennemi est un
+   champion seul. Sa sélection à l'écran : [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md).
+
+6. **Le boss** (B208, B218). Un seul ennemi, à m × 2, ses tiers à son acte de tier, d'une place au
+   moins ; d'une place, le Rat entre à son tirage (B225) jusqu'aux boss écrits de la `0.7.0`, dont les
+   ennemis de tier boss remplaceront ses ratios, provisoires.
+
+7. **Un invoqué, l'ennemi seul** (B175, B178 ; C17). Un invoqué prend le m, le k et la table de son
+   invocateur et ne rapporte rien ; personne ne le paie. Un ennemi seul — celui qu'ajoute le menu de debug,
+   le Gobelin du tutoriel — prend le m de son nœud, sans champion, et **toute la récompense du nœud**.
+
+8. **L'XP et l'or : la récompense, partagée au prorata du m** (B232, qui remplace l'XP sur le budget ;
+   C11 à C13).
+   - **La table R** de l'acte : **28, 61, 122, 176, 278** aux actes 1 à 5, puis **40 + 55 × (acte − 1)**
+     (315 à l'acte 6, 535 à l'acte 10, 1 140 à l'acte 21) — les valeurs de l'ancien budget, gardées pour
+     le réglage d'environ deux niveaux par acte (bloc `reward`).
+   - × le nœud de la récompense, **1 / 1,5 / 2**, un bloc distinct de celui du m (`reward.nodeMultipliers`) ;
+   - XP d'un ennemi = arrondi(R × nœud × **1** × m / Σm), or = arrondi(R × nœud × **0,26** × m / Σm) ;
+     Σm sur tous les tirés, plateau et réserve, sans les invoqués. Le champion porte donc davantage.
+     Chacun s'arrondit seul.
+   - Exemples : un Gobelin seul à l'acte 1, **28 XP et 7 or** ; à l'élite de l'acte 4, un champion
+     (m 6,0) et une escorte (m 2,4) se partagent 264 : 189 et 75 XP. Le reste — le ×3 du boss « XP »,
+     la table d'XP — : [`_rules/06-00`](06-00-economie-de-jeu.md) §6.5 et §6.6.
+
+9. **Le plateau et la réserve (`pendingEnemies`)** — inchangés par la vague 7 :
    Le plateau porte **cinq places et six ennemis au plus** (`EncounterSystem.boardPlaces`, `boardEnemies` ; B21, B30) — vague 4 ; avant elle, cinq ennemis. **Une seule règle**, `EncounterSystem.fitsOnBoard`, que lisent l'ouverture du combat et la réserve (`boardEntrants`) : un ennemi entre si la somme des places reste ≤ 5 et le compte ≤ 6.
    - **L'empreinte** (vague 5 — B19, B21, B30, B174) : sur le plateau, un invocateur compte `place + max × place de l'invoqué` places et `1 + max` ennemis (l'alpha : 2 places, 3 ennemis), un invoqué dont l'invocateur vit compte 0, un orphelin sa place et 1. **Un seul chef de meute à l'écran** : `fitsOnBoard` refuse un second invocateur au trait `pack` tant qu'un premier vit ; il attend en réserve, la file restant stricte. À la mort de l'alpha, son empreinte part et ses orphelins n'en reprennent qu'une part (1 place et 2 ennemis pour deux rats) : le second alpha peut entrer. Sur l'arc, rien n'est réservé : les voisins glissent quand un rat entre — et, si deux voisins se touchent, l'arc garde ses bords et ses écarts s'ajustent ; le groupe ne passe côte à côte, au centre, que si même l'arc ajusté ne tient plus (B184, [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), point 11).
    - À l'ouverture, les ennemis tirés entrent dans l'ordre tant qu'ils tiennent ; le premier qui ne tient pas et tous ceux qui le suivent vont à la réserve. Depuis la vague 7, le champion d'une élite est d'abord échangé avec l'entrant du milieu (B11).
@@ -86,4 +101,7 @@ le [fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_
 > `40 + 10 × (niveau − 1) + 25 × (acte − 1)` et ses +10 par acte, le niveau d'ennemi, les facteurs d'acte
 > ×1,35 et ×1,25 tous les deux actes, l'élite ×1,5 et le boss ×3 sur les stats, le tier débloqué tous les
 > cinq actes, les plafonds d'ennemis par acte : leurs motifs restent dans ADR-028, ADR-066 et ADR-070 à
-> ADR-072, désormais remplacés.
+> ADR-072, désormais remplacés. **Puis, au lot 2 de la vague 7** : le budget par acte et par nœud, le
+> nombre de places tiré sur ce budget, l'acte équivalent, le prix de base d'un ennemi et le prix d'un effet
+> (+6), les poids de tier (1 / 1,25 / 1,5) et le partage du budget — leurs motifs restent dans
+> [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), remplacé pour son moteur par ADR-136.

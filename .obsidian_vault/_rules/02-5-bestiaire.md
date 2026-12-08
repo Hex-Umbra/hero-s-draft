@@ -28,7 +28,7 @@
 | `ogre_bourrin` | Ogre bourrin | 60 | 10 | 3 | 15 % | 1 | [damage 10], [damage 10], [damage 16] → hero ; **phase sous 50 %** 💢 « la rage » : [damage 13] « Massue », [damage 20] « Frappe énorme » | — |
 | `gargouille_animee` | Gargouille animée | 44 | 9 | 3 | 10 % | 1 | [armor 12 → self], [damage 9 → hero] ; **phase sous 50 %** 👁️ « l'éveil », `sprite_eveil.png` : [damage 6, hits 2 → hero] « Griffes » | — |
 
-Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute (seul ici : il ne vient plus en paire depuis B225), les slimes les charges, l'Araignée le Poison, le Gobelin le larcin, le Corbeau le vol de vie, le Kobold l'esquive ; au tier 2 : le Rat alpha la meute, le Squelette la Faiblesse, le Zombie la contagion (du Poison à chaque coup), le Loup la curée (plusieurs coups), le Voleur briser l'armure, le Golem l'Armure, la Harpie le Vulnérable ; au tier 3 (B186) : l'Orc la Puissance, la Faucheuse la Faiblesse (un ennemi à part qui croise le Squelette, B187), le Nécromancien relever les morts, le Chevalier ignorer l'armure, la Sorcière les maléfices alternés, l'Ogre la rage, la Gargouille la forme de tier 3 du Golem. L'XP et l'or suivent **B130** : l'XP au prix de l'acte 1, niveau 1 ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3), arrondi aux 5 du dessous, l'or à 5 + XP / 5 — un test le garde pour chaque ennemi livré sauf l'Orc et le Squelette (B179), sur les prix de B193 au tier 3 ; le prix de l'Orc est 75,9, B193 corrigée le 05/12 (L1 du [compte rendu](../../docs/superpowers/reports/2026-12-05-bestiaire-vague-6-compte-rendu.md) de la vague 6). Le Rat et, depuis la vague 6, le Squelette portent `name_plural_fr` et `name_plural_en`, que lit la règle de la fiche de leur invocateur.
+Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute (seul ici : il ne vient plus en paire depuis B225), les slimes les charges, l'Araignée le Poison, le Gobelin le larcin, le Corbeau le vol de vie, le Kobold l'esquive ; au tier 2 : le Rat alpha la meute, le Squelette la Faiblesse, le Zombie la contagion (du Poison à chaque coup), le Loup la curée (plusieurs coups), le Voleur briser l'armure, le Golem l'Armure, la Harpie le Vulnérable ; au tier 3 (B186) : l'Orc la Puissance, la Faucheuse la Faiblesse (un ennemi à part qui croise le Squelette, B187), le Nécromancien relever les morts, le Chevalier ignorer l'armure, la Sorcière les maléfices alternés, l'Ogre la rage, la Gargouille la forme de tier 3 du Golem. L'XP et l'or ne se lisent plus dans le fichier d'un ennemi : **B130** a cédé à B211 (vague 7, lot 1), puis à **B232** (lot 2) — la récompense de l'acte, partagée au prorata du m ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §8). Le Rat et, depuis la vague 6, le Squelette portent `name_plural_fr` et `name_plural_en`, que lit la règle de la fiche de leur invocateur.
 
 > [!IMPORTANT]
 > **Le langage des intentions** (vague 3 du bestiaire, B1 — fusionnée dans `main` le 2026-11-30 par
@@ -46,7 +46,9 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 > [!IMPORTANT]
 > **Les mécanismes du tier 1** (vague 4, fusionnée dans `main` le 2026-12-02 par la PR #66 — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)).
 > - **Deux effets au plus par intention** (B56) : un coup (`damage` → `hero`), puis un **complément**.
->   Chaque ligne de la table dit son rôle (en tête ou en complément) et si elle a un prix :
+>   Chaque ligne de la table dit son rôle (en tête ou en complément) ; la colonne « Prix » dit ce qu'elle
+>   ajoutait au prix de base d'un ennemi, **retiré avec lui au lot 2 de la vague 7** (B229,
+>   [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) : elle ne règle plus rien.
 >
 >   | Ligne | Rôle | Prix | Règle |
 >   |:---|:---:|:---:|:---|
@@ -94,7 +96,7 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 >   or, ni *Frénésie*, ni relique « à chaque ennemi abattu » ; il compte parmi les vivants et retient la
 >   victoire ; sa fiche le dit (« 🔗 Invoqué »). Rien ne se lance si l'invocateur a déjà `max` invoqués
 >   vivants ou si le plateau compte six ennemis. Un invocateur mort laisse ses invoqués, orphelins. **Un
->   invoqué n'invoque pas** (refusé au registre). Sa place et son prix : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md).
+>   invoqué n'invoque pas** (refusé au registre). Sa place et son m : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3 et §7.
 > - **La meute** (`pack`, B176, B177). Un trait sans chance : `{ "type": "pack", "value": 1 }`. L'alpha
 >   gagne +1 Puissance par rat invoqué vivant, chaque rat invoqué +1 tant que son alpha vit, un orphelin
 >   0 ; **un rat libre n'a pas le trait**. 🐾 « +N » en vert en tête des statuts, la Puissance du moment ;
@@ -122,8 +124,7 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 >   `PV × 100 < below × PV max` — à 50 % pile, rien ; **une seule fois**, sans retour même si les PV
 >   remontent ; deux seuils d'un coup mènent à la plus profonde ; **un coup mortel ne fait pas passer**
 >   (B195). **L'intention annoncée se joue** : au passage, seul le pas revient à 0 sur la liste neuve,
->   qui sert au tirage suivant (B189) — sur un coup de carte comme sur le Feu ou le Poison. Une phase
->   paie +6, une fois ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3).
+>   qui sert au tirage suivant (B189) — sur un coup de carte comme sur le Feu ou le Poison.
 > - **À l'écran** : **une encoche** sur la barre, au plateau et dans la fiche, pour chaque seuil encore
 >   devant (B188), qui disparaît une fois franchi (B194) ; au passage, avec l'impact, **le sprite de la
 >   phase** sur les mêmes pieds, l'arc replacé, puis **le cri** (« 💢 Rage ! », « 👁️ Éveil ! ») en
@@ -133,7 +134,7 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 >   un ennemi tué au coup qui l'a fait passer.
 > - **Le coup perçant** (B169, B197). `pierce`, de 1 à 100 %, sur un `damage` → `hero` seulement :
 >   cette part de l'armure du héros ne protège pas et n'est pas consommée
->   ([`_rules/03-2`](03-2-gestion-de-l-armure.md)) ; chaque coup d'un coup multiple perce ; +6. Une
+>   ([`_rules/03-2`](03-2-gestion-de-l-armure.md)) ; chaque coup d'un coup multiple perce. Une
 >   pastille à icône propre, une flèche qui traverse un bouclier, « Attaque perçante » ; la phrase
 >   « Attaquera le héros pour 11 dégâts, en ignorant son armure. »
 > - **La règle à `max` 1** (B190, B191). Le Nécromancien relève un Squelette à la fois, sous
@@ -141,11 +142,14 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 >   Nécromancien est admis : seul le chef de meute est unique sur le plateau.
 
 > [!IMPORTANT]
-> **La force d'un ennemi vient de sa part du budget** (vague 7, sur la branche `feat/v0.6.7-difficulte` —
-> [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md)). Un ennemi n'a plus de niveau ; ses PV sont ceux de
-> son fichier × (1 + 0,7 × (m − 1)) (B228), sa Puissance de frappe celle de son fichier × m, sa part du budget sur son prix de base — à l'élite,
-> sa Puissance de frappe et ses dégâts ne prennent que 0,8 de m (B226) ; ses effets suivent m, √m (le Poison et le Feu, B227) ou k. Le budget, la courbe de vie des tiers (ouverts aux actes 6, 11, 16 et 21, qui
-> vieillissent) et le partage : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md).
+> **La force d'un ennemi vient de l'acte** (vague 7, sur la branche `feat/v0.6.7-difficulte` —
+> [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), remplacé pour son moteur par
+> [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)). Un ennemi n'a plus de niveau ni de part d'un
+> budget : son **m** est celui de l'acte, × son nœud, × 2,5 s'il est le champion ; ses PV sont ceux de son
+> fichier × (1 + 0,7 × (m − 1)) (B228), sa Puissance de frappe celle de son fichier × m — à l'élite, sa
+> Puissance de frappe et ses dégâts ne prennent que 0,8 de m (B226) ; ses effets suivent m, √m (le Poison
+> et le Feu, B227) ou k. La courbe du m, les places, les tiers (ouverts aux actes 6, 11, 16 et 21, qui
+> vieillissent) et la récompense : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md).
 > L'escalier d'acte, le niveau d'ennemi et le tier débloqué tous les cinq actes qui vivaient ici
 > (ADR-070, ADR-072) sont remplacés.
 
@@ -158,4 +162,4 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 > *Raison de la correction* : Auparavant, toute rencontre au floor 10 (ou multiple de 10) était tagguée comme Boss, même si le joueur se trouvait sur un nœud de combat standard (`MapNodeType.combat`), appliquant à tort un multiplicateur massif de statistiques ($3.0 \times$ HP / $2.0 \times$ Dégâts). La correction garantit que les modificateurs de boss ne s'appliquent pas aux nœuds de combat classiques, préservant ainsi l'équilibrage de la courbe de difficulté.
 
 
-Le **nombre** se lit en **places** : un entier tiré entre ⌈max/3⌉ et 1 + ⌊budget normal / 100⌋, l'élite sur le budget normal de son acte, le boss seul ; un Rat compte une demie, un invocateur son empreinte, l'alpha et le Nécromancien deux places — [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §2 et §7.
+Le **nombre** se lit en **places** : un entier tiré entre 1 + ⌊(acte − 1) / 3⌋ et 1 + ⌊(acte − 1) / 2⌋, l'élite comme le combat, le boss seul ; un Rat compte une place entière (B225), un invocateur son empreinte, l'alpha et le Nécromancien deux places — [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3 et §9.

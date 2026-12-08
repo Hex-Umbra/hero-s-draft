@@ -56,7 +56,7 @@ sur le modèle de `pickHoveredCard` dans `hand_geometry.dart`).
 | Fichier | Ce qu'il calcule | Lu par |
 |:---|:---|:---|
 | `enemy_trait_rules.dart` *(nouveau)* | `EnemyTraitRules.dodgeChance`, `riposteOf`, `rolls` : la chance d'esquive d'un ennemi (0 sans trait), sa riposte, le jet d'un trait (rien sous 1 %) — un porteur gelé garde ses traits (B144) | `DamagePipeline.dodges`, `DamageEffectStrategy._strike` |
-| `encounter_system.dart` | `fitsOnBoard`, `boardEntrants` (cinq places, six ennemis) ; le prix d'un effet et la place, dans `calculateCombatRating` jusqu'à la vague 7, dans `basePrice` depuis elle ([`_patterns/03-1`](03-1-encountersystem-generateur-de-combats-courbes.md)) | `CombatController` (ouverture et réserve), le tirage, le debug |
+| `encounter_system.dart` | `fitsOnBoard`, `boardEntrants` (cinq places, six ennemis) ; le prix d'un effet et la place, dans `calculateCombatRating` jusqu'à la vague 7, dans `basePrice` à son lot 1 ; le prix sorti au lot 2 ([ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)), la place compte au tirage et au plateau ([`_patterns/03-1`](03-1-encountersystem-generateur-de-combats-courbes.md)) | `CombatController` (ouverture et réserve), le tirage, le debug |
 | `intent_texts.dart` | `IntentPips.followVisuals` (la pastille d'un complément), `compactValue` selon le rôle de la ligne, une phrase par complément (`IntentFollow`) | les mêmes lecteurs qu'à la vague 3 bis |
 | `status_readout.dart` | `StatusReadout.ofTraits` et `ofLoot`, les tons `trait` et `loot` | `EnemyCard`, `EnemySheetView` |
 | `ornament_layout.dart` | `statusIcons(…, traits:)` : les traits d'abord, toujours montrés, puis altérations et bonus, les trois premiers hors « +N » (B136) | `EnemyCard` |
@@ -77,7 +77,7 @@ attente du test, de la PR, de la fusion et du tag du propriétaire —
 
 | Fichier | Ce qu'il calcule | Lu par |
 |:---|:---|:---|
-| `encounter_system.dart` *(réécrit)* | le budget du nœud, les places, l'acte équivalent, la courbe de vie des tiers, k, le prix de base, le partage, `alone`, `compose` ([`_patterns/03-1`](03-1-encountersystem-generateur-de-combats-courbes.md)) | `CombatController`, le debug, le tutoriel, le journal |
+| `encounter_system.dart` *(réécrit)* | le m du nœud, la récompense du nœud, les places, l'acte de tier, la courbe de vie des tiers, k, `scale`, `alone`, `compose` (sans budget depuis le lot 2, [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) ([`_patterns/03-1`](03-1-encountersystem-generateur-de-combats-courbes.md)) | `CombatController`, le debug, le tutoriel, le journal |
 | `champion_reveal.dart` *(nouveau)* | `ChampionReveal.applies`, `plan` → `ChampionRevealPlan` (`markAt`, `stopPulseAt`, `swapProgress`, `growProgress`, `scaleAt`), `drawStartIndex`, `startOrder`, `escortView` → `EscortView` : le déroulé de la sélection, sans jamais écrire l'état | `ChampionRevealGuard`, `ChampionRevealEffect`, `EnemyCard` |
 | `player_agency.dart` *(nouveau)* | `canPlayerAct` : le point unique « le joueur peut agir » — tour du joueur, combat en cours, garde baissée | `GameScreen`, `HerosDraftGame.playerCanAct` |
 | `arc_layout.dart`, `layout_system.dart` | `ArcEntity` porte une taille, ×1,15 pour le champion grandi : sa créature et son emprise sur l'arc, jamais sa pile ; `EnemySwap` (`layout_system.dart`), l'échange de la sélection entre l'ordre affiché au départ et celui de l'état | `LayoutSystem`, `ChampionRevealEffect` |

@@ -140,29 +140,34 @@ L'XP du boss se compte avant le changement d'acte, au prix de son acte. Le surpl
 chaque niveau ajoute un draft en attente (`pendingDrafts`).
 
 **Depuis la vague 7 du bestiaire, sur la branche `feat/v0.6.7-difficulte`**
-([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A27 ; B211), la table est **recalculée sur le
-budget** : le palier de l'acte a vaut 115 × B(a) / 28 aux 5 près, B(a) le budget d'un combat normal
-([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md)) — **115 · 250 · 500 · 725 ·
+([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A27 ; B211 ;
+[ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), B232), la table est **recalculée sur la
+récompense d'un combat** : le palier de l'acte a vaut 115 × R(a) / 28 aux 5 près, R(a) la récompense
+d'un combat normal, qui reprend les valeurs de l'ancien budget
+([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §8) — **115 · 250 · 500 · 725 ·
 1140 · 1295 · 1520 · 1745 · 1970 · 2195 · 2425 · 2650 · 2875 · 3100 · 3325** —, de quoi gagner environ
-deux niveaux par acte (2,12 mesuré au lot). **Au-delà de l'acte 15**, le palier suit le budget,
-3 325 × B(a) / B(15) (3 551 à l'acte 16, 4 680 à l'acte 21), au lieu de répéter la dernière valeur. La
+deux niveaux par acte (2,12 mesuré au lot 1). **Au-delà de l'acte 15**, le palier suit la récompense,
+3 325 × R(a) / R(15) (3 551 à l'acte 16, 4 680 à l'acte 21), au lieu de répéter la dernière valeur. La
 table ne recule plus d'un acte à l'autre. Celle d'avant (115 · 200 · 310 · 480 · 590 · 775 · 955 · 1100
 · 1040 · 1185 · 1370 · 1370 · 1300 · 1375 · 1015) reste dans ADR-107.
 
-### 6.6. L'XP et l'or d'un combat — la part du budget
+### 6.6. L'XP et l'or d'un combat — la récompense de l'acte
 
 *Vague 7 du bestiaire, sur la branche `feat/v0.6.7-difficulte` —
-[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) (A23 à A26 ; B211, qui remplace B130 ; B220).*
+[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) (A23 à A26 ; B211, qui remplace B130 ; B220),
+puis [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) (B232, qui remplace l'XP sur le budget).*
 
-- **Chaque ennemi porte son revenu** : XP = arrondi(part × 1), or = arrondi(part × 0,26), sa part du
-  budget du nœud, posés à la composition et rendus à sa mort (`RewardController.handleVictory` les
-  somme). Les taux vivent au bloc `revenue` de `assets/data/encounters.json`, valeurs de départ.
-- L'élite paie 1,5 fois et le boss 2 fois un combat normal, **par leur budget** ; le ×3 du boss « XP »
-  reste, sur l'XP et sur l'or. Le multiplicateur de niveau d'avant (+10 % par niveau d'ennemi) a disparu.
-- **Un invoqué ne rapporte rien** (B178) : sa part est payée dans celle de son invocateur.
+- **Un combat rapporte la récompense de son acte**, × son nœud, partagée entre ses ennemis au prorata de
+  leur m — la table, le partage et leurs valeurs :
+  [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §8. Chaque ennemi porte sa part
+  d'XP et d'or, posée à la composition et rendue à sa mort (`RewardController.handleVictory` les somme) ;
+  les taux vivent au bloc `reward` de `assets/data/encounters.json`, valeurs de départ.
+- L'élite paie 1,5 fois et le boss 2 fois un combat normal ; le ×3 du boss « XP » reste, sur l'XP et sur
+  l'or. Le multiplicateur de niveau d'avant (+10 % par niveau d'ennemi) a disparu.
+- **Un invoqué ne rapporte rien** (B178) et n'entre pas dans le partage.
 - Les champs `xp` et `gold` ont quitté les fichiers d'ennemis ; le chargement les refuse. Un Gobelin seul
-  au combat normal de l'acte 1 prend tout le budget : **28 XP**, que lit le tutoriel.
-- Or par acte sur des chemins au hasard, avant / après : acte 1 80 / 63 ; acte 5 554 / 630 ; acte 10
-  1 121 / 1 212 ; acte 21 850 / 2 583 (le lot, Q5). Les prix de la boutique restent fixes par rareté.
+  au combat normal de l'acte 1 prend toute la récompense : **28 XP**, que lit le tutoriel.
+- Or par acte sur des chemins au hasard, avant / après le lot 1 : acte 1 80 / 63 ; acte 5 554 / 630 ;
+  acte 10 1 121 / 1 212 ; acte 21 850 / 2 583 (le lot 1, Q5) ; le lot 2 garde la somme d'un combat. Les prix de la boutique restent fixes par rareté.
 
 Structure du catalogue — [`_rules/07-00`](07-00-architecture-des-donnees.md).

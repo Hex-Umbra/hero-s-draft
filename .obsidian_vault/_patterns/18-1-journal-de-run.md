@@ -61,8 +61,10 @@ Les verdicts (`Verdict`) : `in`, `edge` (orange), `out` (rouge) et, depuis la va
 cellule marquée `"alert": true` ne donne jamais « hors cible », tout écart y est orange avec une pastille
 d'avertissement (A30, S14).
 
-**La trace d'une rencontre** (vague 7, A34) : `EncounterRecord` écrit le budget du nœud, les places
-tirées et, par ennemi, le tier, la part, m, k et la marque de champion — la même rencontre que
+**La trace d'une rencontre** (vague 7, A34 ; lot 2, C18 — [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) :
+`EncounterRecord` et l'événement `encounter` écrivent `m` (celui de l'acte, avant le nœud), `reward` (la
+récompense du nœud), `places` et, par ennemi, `id`, `tier`, `hp`, `damage`, `m`, `k`, `champion`, `xp`,
+`gold` ; l'onglet Journal du tiroir lit « m 1.60 » au lieu du budget — la même rencontre que
 `CombatDebugLogger` imprime ([`_patterns/03-5`](03-5-combatdebuglogger-service-de-journalisation-m.md)).
 
 Tests : `test/unit/journal/` (`difficulty_targets_test.dart`, `act_report_rules_test.dart`,

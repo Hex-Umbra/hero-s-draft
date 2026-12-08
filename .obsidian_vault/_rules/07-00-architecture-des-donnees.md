@@ -57,20 +57,23 @@ avec les fautes des entités.
 
 **`encounters.json`** (vague 7 du bestiaire, livrée sur la branche `feat/v0.6.7-difficulte`, en attente
 du test, de la PR, de la fusion et du tag du propriétaire —
-[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md)) porte **les règles des rencontres** : le
-budget (`budget`), les multiplicateurs de nœud (`nodeMultipliers`), le nombre de places (`places`), le
-champion et le déroulé de sa sélection (`champion`, `champion.reveal`), le boss (`boss`), les poids du
-prix de base (`price`), les seuils, les poids de part et la courbe de vie des tiers (`tiers`), les taux
-du revenu (`revenue`) et la table des deux familles d'effets (`families`) — règles :
-[`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Lu par `EncounterRulesData`
-(`lib/models/data/encounter_rules_data.dart`) et `encounterRulesProvider`, chargé **avant**
-`xp_curve.json`, dont la table se prolonge sur son budget ; hors de l'éditeur ; **son absence ou sa faute
-fait échouer le démarrage** — une courbe de budget qui recule ou dépasse la droite, des actes
-d'ouverture qui ne croissent pas, un effet de famille que `EnemyEffect.castable` ne connaît pas, un tier
-d'ennemi sans poids de part, et, pour un effet des familles PV et douce, une valeur sous 1.
+[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), schéma refait au lot 2 —
+[ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) porte **les règles des rencontres** : la courbe
+du m par acte (`coefficient`), les multiplicateurs de nœud du m (`nodeMultipliers`), les ratios d'attaque
+(`attackRatios`), l'amortissement (`damping`), le bonus de PV (`hpBonus`), le nombre de places
+(`places`), le champion et le déroulé de sa sélection (`champion`, `champion.reveal`), le boss (`boss`),
+les actes d'ouverture, les décalages de nœud et la courbe de vie des tiers (`tiers`), la table de
+récompense, ses multiplicateurs de nœud et ses taux (`reward`), et la table des familles d'effets
+(`families`) — règles : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Lu par
+`EncounterRulesData` (`lib/models/data/encounter_rules_data.dart`) et `encounterRulesProvider`, chargé
+**avant** `xp_curve.json`, dont la table se prolonge sur sa récompense ; hors de l'éditeur ; **son
+absence ou sa faute fait échouer le démarrage**, la clé nommée — une clé inconnue ou absente, une table
+de récompense qui recule ou dépasse la droite, des actes d'ouverture qui ne croissent pas, une pente qui
+recule, un effet de famille que `EnemyEffect.castable` ne connaît pas, un ennemi d'un tier sans acte
+d'ouverture, et, pour un effet des familles PV et douce, une valeur sous 1.
 
 **Le schéma d'un ennemi perd `xp` et `gold`** (même vague, A24) : un `enemy.json` qui les porte est
-refusé au chargement, le revenu d'un ennemi suivant sa part du budget
+refusé au chargement, le revenu d'un ennemi suivant sa part de la récompense
 ([`_rules/06-00`](06-00-economie-de-jeu.md) §6.6) ; ses PV et ses dégâts écrits sont ceux d'un ennemi à
 m = 1. Les 23 fichiers livrés les ont perdus.
 

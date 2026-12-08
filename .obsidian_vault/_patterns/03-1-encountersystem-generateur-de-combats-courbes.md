@@ -1,11 +1,12 @@
-### 3.1. `EncounterSystem` — le Moteur des Rencontres (Budget, Places, Tiers, Partage)
+### 3.1. `EncounterSystem` — le Moteur des Rencontres (m par Acte, Places, Tiers, Récompense)
 
 **Type** : classe statique pure, sans état (`lib/game/systems/encounter_system.dart`), appelée par
 `CombatController.initializeCombat`, l'invocation et le menu de debug. **Elle ne lit jamais le héros.**
 
 *Réécrite par la vague 7 du bestiaire, livrée sur la branche `feat/v0.6.7-difficulte`, en attente du
 test, de la PR, de la fusion et du tag du propriétaire —
-[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md). Règles :
+[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), puis, sans budget, par son lot 2 —
+[ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md). Règles :
 [`_rules/02-6`](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Elle remplace
 `generateEnemiesForLevel`, `calculateBudget`, `calculateCombatRating`, `getEnemyLevel`, les facteurs
 d'acte, les multiplicateurs de PV et de dégâts, `getUnlockedTier`, `getMaxEnemiesFor…` et
@@ -17,48 +18,57 @@ d'acte, les multiplicateurs de PV et de dégâts, `getUnlockedTier`, `getMaxEnem
 > et servi par `encounterRulesProvider` (`lib/services/game_data_service.dart`) ; chaque fonction du
 > moteur reçoit ces règles en paramètre (`rules`). Aucune constante d'équilibrage en Dart.
 
-**`EncounterRulesData`** — un bloc, une classe : `budget` (`budgetAt(act)` : la table `firstActs`, puis
-`base + perAct × (acte − 1)`), `NodeMultipliers`, `PlaceRules`, le poids du champion et
-`ChampionRevealRules` (`champion.reveal`, lu par l'écran seul — [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md)),
-`boss.minPlace`, `PriceRules`, les tiers (`openingActs`, `tierShareWeights`, `TierWeightCurve`,
-`openStep`), `RevenueRates`, et `EffectFamilyTable` (`families`), la table des familles qu'une instance
-porte par référence, avec l'exposant de la famille amortie (`dampingExponent`, lu dans
-`damping.exponent`, B227) ; `hpBonusRatio`, lu dans `hpBonus.ratio` (B228), le ratio du bonus de PV
-que `EnemyInstance.hpCoefficientOf` applique et que chaque `EncounterShare` porte. Le chargement refuse une courbe qui recule ou dépasse la droite, des actes
-d'ouverture qui ne croissent pas, une clé de famille inconnue de `EnemyEffect.castable` ; il refuse aussi
-un ennemi dont le tier n'a pas de poids (`tierWeightFaults`).
+**`EncounterRulesData`** — un bloc, une classe : `CoefficientCurve` (`coefficient`), deux
+`NodeMultipliers` (`nodeMultipliers` pour le m, `attackRatios`), `PlaceRules` (`maxEvery`, `minEvery`),
+le poids du champion et `ChampionRevealRules` (`champion.reveal`, lu par l'écran seul —
+[ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md)), `boss.minPlace`, les tiers
+(`tierOpeningActs`, `NodeActOffsets`, `TierWeightCurve`, `openTierStep`), `RewardRules` (`reward` : la
+table `firstActs`, puis `base + perAct × (acte − 1)`, ses propres `NodeMultipliers`, `xpRate`,
+`goldRate`), et `EffectFamilyTable` (`families`), la table des familles qu'une instance porte par
+référence, avec l'exposant de la famille amortie (`dampingExponent`, lu dans `damping.exponent`, B227) ;
+`hpBonusRatio`, lu dans `hpBonus.ratio` (B228), le ratio du bonus de PV que
+`EnemyInstance.hpCoefficientOf` applique et que chaque `EncounterShare` porte. **Ses lectures par
+acte** : `coefficientAt(act)` (le m de l'acte, jamais arrondi), `rewardAt(act)`, `maxPlacesAt`,
+`minPlacesAt`, et, à un acte de tier, `openTiersAt`, `tierFadeAt`, `tierWeightAt`, `openStepsAt`. Le
+chargement nomme chaque refus (une clé inconnue ou absente, une courbe du m qui recule, une table de
+récompense qui recule ou dépasse la droite, des actes d'ouverture qui ne croissent pas, une clé de
+famille inconnue de `EnemyEffect.castable`) ; `tierWeightFaults` refuse un ennemi dont le tier n'a pas
+d'acte d'ouverture.
 
 **Les fonctions pures** :
 
 | Fonction | Ce qu'elle rend |
 |:---|:---|
-| `nodeMultiplier`, `nodeBudget(rules, act, isElite:, isBoss:)` | le budget du nœud : `budgetAt(act)` × 1 / 1,5 / 2 |
-| `placeRange(rules, act)` | `(min: ⌈max/3⌉, max: 1 + ⌊budget normal / budgetPerPlace⌋)` |
-| `equivalentAct(rules, budget)` | l'acte, fractionnaire, où le budget normal égale `budget` |
-| `tierWeight(rules, tier, budget)` | fondu × max(plancher, decay^max(0, âge − decayAfterActs)), lu à l'acte équivalent ; `null` hors d'un tier pesant |
-| `openTierSteps(rules, tier, budget)` | k : le tier 1 et les seuils atteints au budget, moins le tier de l'ennemi, au moins 0, × `openStep` |
-| `basePrice(rules, data)` | le prix de base, une fois sur le fichier : (PV / `hpDivisor` + `hitWeight` × plus gros coup × (1 + crit) + `effectPrice` · `carriesEffect`) × place + `max` × prix de l'invoqué ; `_biggestHit` lit toutes les listes (`allIntents`) |
-| `share(rules, budget, drawn, champion:, attackRatio:)` | la liste des `EncounterShare` : poids = prix × poids du tier (× poids du champion), part = budget × poids / Σ, m = part / prix, coefficient d'attaque = m × `attackRatio` (celui du nœud, `attackRatio(rules, …)`, B226), k, XP et or = arrondi(part × taux) |
-| `alone(rules, data, act:, isBoss:, isElite:)` | la part d'un ennemi seul, tout le budget du nœud (le debug, le filet, le tutoriel) |
+| `nodeMultiplier`, `attackRatio(rules, isBoss:, isElite:)` | le multiplicateur de nœud du m (1 / 1,5 / 2) ; le ratio d'attaque du nœud (B226) |
+| `nodeCoefficient(rules, act, isBoss:, isElite:)` | le m du nœud : `coefficientAt(act)` × `nodeMultiplier`, avant le champion |
+| `nodeReward(rules, act, isBoss:, isElite:)` | la récompense du nœud : `rewardAt(act)` × `reward.nodeMultipliers` |
+| `placeRange(rules, act)` | `(min: minPlacesAt(act), max: maxPlacesAt(act))`, l'élite comprise |
+| `tierAct(rules, act, isBoss:, isElite:)` | l'acte de tier du nœud : l'acte + `nodeActOffsets` (0 / 3 / 3) |
+| `tierWeight(rules, tier, act, …)` | `tierWeightAt(tier, tierAct)` : fondu × max(plancher, decay^max(0, âge − decayAfterActs)) ; 0 pour un tier sans acte d'ouverture |
+| `openTierSteps(rules, tier, act, …)` | k : `openStepsAt(tier, tierAct)`, les tiers ouverts moins le tier de l'ennemi, au moins 0, × `openStep` |
+| `scale(rules, drawn, act:, isBoss:, isElite:, champion:)` | la liste des `EncounterShare`, dans l'ordre : m du nœud (× poids du champion pour l'indice `champion` ; 1 pour un `boss_`), ratio d'attaque, k, XP et or = arrondi(récompense × taux × m / Σm), Σm sur tous les tirés |
+| `alone(rules, data, act:, isBoss:, isElite:)` | un ennemi seul : le m du nœud, sans champion, toute la récompense du nœud (le debug, le tutoriel) |
 | `isCustomBoss(data)` | un `boss_` : m = 1, k = 0, ses stats écrites |
-| `compose(rules:, pool:, act:, isBoss:, isElite:, random:)` | l'`Encounter` : le budget, les places tirées, la liste ordonnée des `EncounterShare` |
+| `compose(rules:, pool:, act:, isBoss:, isElite:, random:)` | l'`Encounter` : le m de l'acte, la récompense du nœud, les places tirées, la liste ordonnée des `EncounterShare` |
 
 **`compose`, en trois temps** :
-1. **Le nombre** : un entier uniforme dans `placeRange` (l'élite tire sur le budget normal de son acte) ;
-   le boss, un seul ennemi, tiré parmi ceux d'au moins `boss.minPlace` place, sur tout le budget.
+1. **Le nombre** : un entier uniforme dans `placeRange`, l'élite comme le combat ; le boss, un seul
+   ennemi, tiré parmi ceux d'au moins `boss.minPlace` place, à son acte de tier.
 2. **Le tier puis l'ennemi, place par place** (`_drawOne`) : parmi les tiers qui ont un ennemi tenant
-   dans les places restantes (sa `footprint`), un tier tiré sur `tierWeight` au budget du nœud, puis un
+   dans les places restantes (sa `footprint`), un tier tiré sur `tierWeight` à l'acte de tier du nœud, puis un
    ennemi uniforme de ce tier ; boucle tant qu'il reste des places. Pas de repli (A38) : le tier 1 pèse
    toujours et porte des ennemis d'une place.
-3. **Le partage** : `share`. **À l'élite**, le champion est tiré uniformément parmi les **entrants du
-   plateau** (`_entrantsOf`, la même règle que `boardEntrants`), prend le poids ×2,5, puis **échange sa
+3. **L'échelle** : `scale`. **À l'élite**, le champion est tiré uniformément parmi les **entrants du
+   plateau** (`_entrantsOf`, la même règle que `boardEntrants`), prend le m ×2,5, puis **échange sa
    place avec l'entrant d'indice ⌊n/2⌋** (B11) — le reste de l'ordre et la réserve ne bougent pas.
 
-`EncounterShare` porte `data`, `share`, `coefficient` (m), `attackRatio` (le ratio d'attaque du nœud ; `attackCoefficient` = m × ce ratio), `openTierSteps` (k), `isChampion`, `xp`,
-`gold` ; `Encounter` porte aussi `budget` et `places`, que lisent `CombatDebugLogger` et
-`EncounterRecord`. `CombatController.scaledShare` en fait une `EnemyInstance` — PV et Puissance de
-frappe = arrondi(fichier × m), au moins 1 —, m, k, la part, la marque, le revenu et la table des
-familles posés dessus ; `effectiveEffect` lit ensuite m et k
+`EncounterShare` (un tiré à son échelle ; le nom est resté) porte `data`, `coefficient` (m),
+`attackRatio` (`attackCoefficient` = m × ce ratio), `hpBonusRatio` (`hpCoefficient`), `openTierSteps`
+(k), `isChampion`, `xp`, `gold` ; `Encounter` porte `coefficient` (le m de l'acte, avant le nœud),
+`reward` (celle du nœud) et `places`, que lisent `CombatDebugLogger` et `EncounterRecord`.
+`CombatController.scaledShare` en fait une `EnemyInstance` par `scaledEnemy` — PV = arrondi(fichier ×
+`hpCoefficient`), Puissance de frappe = arrondi(fichier × `attackCoefficient`), au moins 1 —, m, k, la
+marque, l'XP, l'or et la table des familles posés dessus ; l'instance ne porte plus de part ; `effectiveEffect` lit ensuite m et k
 ([`_rules/03-3`](../_rules/03-3-pipeline-de-degats-centralise.md)).
 
 **Le plateau** (vague 4, dans `main`) : `boardPlaces` = 5, `boardEnemies` = 6 ;

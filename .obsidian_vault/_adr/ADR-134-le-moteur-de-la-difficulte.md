@@ -49,6 +49,18 @@ sauvegardé) et par `EncounterShare`. Puissance de frappe, Armure, Brise-armure,
 et or ne bougent pas ; un ennemi `boss_` garde ses PV écrits. La règle des places, qui tire le nombre
 d'ennemis uniformément entre ⌈max/3⌉ et max, reste ouverte.
 
+⚠️ **Remplacé en partie le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de
+la vague, B229 à B233, livré sur la même branche, en attente du test, de la PR, de la fusion et du tag du
+propriétaire), pour son moteur : le budget (point 2) ; les trois temps (point 3) — les places suivent
+l'acte, les tiers se lisent à l'acte de tier du nœud au lieu de l'acte équivalent, le partage cède au m
+posé, m(acte) × nœud × 2,5 pour le champion ; le boss sur m × 2 (point 5) ; l'ennemi seul et le debug
+(point 6) ; la définition de k, lue à l'acte de tier (point 7) ; le revenu, sur la table de récompense au
+prorata du m (point 8) ; la table d'XP, prolongée sur cette table au lieu du budget, mêmes nombres
+(point 9) ; la trace d'une rencontre (point 10, sa dernière phrase) ; le prix d'un effet et le prix de
+base. **Restent valables** : les valeurs en donnée (point 1, au schéma d'ADR-136) ; les familles d'effets
+(point 7, hors k) et leurs amendements B226 à B228 ; le champion (point 4) ; le plateau et la réserve ; le
+refus de `xp` et `gold` ; le journal (point 10, hors sa dernière phrase).
+
 **Remplace** [ADR-028](ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md) pour la difficulté
 dynamique (la réserve reste, telle qu'ADR-127 l'a amendée),
 [ADR-066](ADR-066-revision-du-scaling-de-difficulte-et-du-spawn-des.md),
