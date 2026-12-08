@@ -1,0 +1,408 @@
+import '../enemy_intent.dart';
+
+/// Comment une valeur d'effet d'ennemi suit la difficulté (spec P-05 vague 7,
+/// A17) : avec les PV de l'ennemi, en douceur, ou telle qu'écrite.
+enum EffectFamily {
+  /// La valeur est multipliée par le coefficient de l'ennemi (× m).
+  hp,
+
+  /// La valeur grandit d'un cran par tier ouvert (+ k).
+  soft,
+
+  /// La valeur reste celle du fichier.
+  asWritten;
+
+  static EffectFamily? named(Object? name) =>
+      values.where((family) => family.name == name).firstOrNull;
+}
+
+/// Une ligne de la table des familles : un type d'effet (et son `statusId`
+/// pour un `apply_status`), et la famille de chacun de ses champs.
+class EffectFamilyLine {
+  final String type;
+  final String? statusId;
+  final Map<String, EffectFamily> fields;
+
+  const EffectFamilyLine(this.type, this.statusId, this.fields);
+
+  String get label => statusId == null ? type : '$type/$statusId';
+}
+
+/// Les trois multiplicateurs de nœud du budget (A3).
+class NodeMultipliers {
+  final double normal;
+  final double elite;
+  final double boss;
+
+  const NodeMultipliers(this.normal, this.elite, this.boss);
+}
+
+/// La courbe de poids d'un tier (A7, A8) : le fondu à l'ouverture, puis la
+/// perte de poids des tiers anciens, qui ne descend pas sous [floor].
+class TierWeightCurve {
+  /// Le plus petit poids d'un tier ancien, en part du plein poids (A8).
+  final double floor;
+
+  /// Le fondu va de `blendFrom` à `blendFrom + blendSpan` fois le budget du
+  /// seuil du tier : (b / S - blendFrom) / blendSpan, borné à [0, 1].
+  final double blendFrom;
+  final double blendSpan;
+
+  /// Le facteur de perte par acte écoulé au-delà de [decayAfterActs].
+  final double decay;
+  final int decayAfterActs;
+
+  const TierWeightCurve({
+    required this.floor,
+    required this.blendFrom,
+    required this.blendSpan,
+    required this.decay,
+    required this.decayAfterActs,
+  });
+}
+
+/// Les taux qui convertissent un point de budget en récompense (A25, A26).
+class RevenueRates {
+  final double xpPerBudget;
+  final double goldPerBudget;
+
+  const RevenueRates({required this.xpPerBudget, required this.goldPerBudget});
+}
+
+/// Les règles des rencontres (spec P-05 vague 7, A1) : la courbe du budget, le
+/// nœud, l'ouverture des tiers, les familles de valeurs, le revenu — lues dans
+/// `assets/data/encounters.json`.
+///
+/// Un document de configuration, pas une entité : ni id, ni dossier, comme
+/// `xp_curve.json`. Les valeurs de [families] sont rangées par type d'effet ;
+/// la table est la seule source des familles, le catalogue des mécanismes la
+/// cite par lien.
+class EncounterRulesData {
+  /// Le budget normal des premiers actes, un par acte (A2).
+  final List<double> firstActsBudgets;
+
+  /// Le budget normal à partir de l'acte suivant la liste : base + perAct ×
+  /// (acte − 1).
+  final double lateBase;
+  final double latePerAct;
+
+  final NodeMultipliers nodeMultipliers;
+
+  /// Les actes où s'ouvrent les tiers 2, 3, … (A7) : le premier est celui du
+  /// tier 2.
+  final List<int> tierOpeningActs;
+
+  /// Le poids de part de chaque tier d'ennemi livré (A11) ; un tier sans poids
+  /// est refusé au chargement (A9).
+  final Map<int, double> tierShareWeights;
+
+  final TierWeightCurve weightCurve;
+
+  /// Le pas de « tier ouvert » : ce que chaque cran ajoute à une valeur douce
+  /// (A19).
+  final int openTierStep;
+
+  final RevenueRates revenue;
+  final List<EffectFamilyLine> families;
+
+  const EncounterRulesData({
+    required this.firstActsBudgets,
+    required this.lateBase,
+    required this.latePerAct,
+    required this.nodeMultipliers,
+    required this.tierOpeningActs,
+    required this.tierShareWeights,
+    required this.weightCurve,
+    required this.openTierStep,
+    required this.revenue,
+    required this.families,
+  });
+
+  /// Le budget d'un combat normal à l'acte [act], avant le multiplicateur de
+  /// nœud (A2). Un acte sous 1 se lit comme l'acte 1.
+  double budgetAt(int act) {
+    final index = act < 1 ? 1 : act;
+    return index <= firstActsBudgets.length
+        ? firstActsBudgets[index - 1]
+        : lateBase + latePerAct * (index - 1);
+  }
+
+  /// Le budget des seuils d'ouverture, lu sur la courbe : un budget recalibré
+  /// déplace le sien (A7).
+  List<double> get tierThresholdBudgets => [
+        for (final act in tierOpeningActs) budgetAt(act),
+      ];
+
+  /// La famille du champ [field] de l'effet [type] (et de [statusId] pour un
+  /// `apply_status`) ; nulle si la table n'en porte aucune.
+  EffectFamily? familyOf(String type, String? statusId, String field) {
+    for (final line in families) {
+      if (line.type == type && line.statusId == statusId) {
+        return line.fields[field];
+      }
+    }
+    return null;
+  }
+
+  static const _rootKeys = [
+    'budget',
+    'nodeMultipliers',
+    'tiers',
+    'revenue',
+    'families',
+  ];
+  static const _budgetKeys = ['firstActs', 'base', 'perAct'];
+  static const _nodeKeys = ['normal', 'elite', 'boss'];
+  static const _tiersKeys = [
+    'openingActs',
+    'shareWeights',
+    'weightCurve',
+    'openStep',
+  ];
+  static const _curveKeys = [
+    'floor',
+    'blendFrom',
+    'blendSpan',
+    'decay',
+    'decayAfterActs',
+  ];
+  static const _revenueKeys = ['xpPerBudget', 'goldPerBudget'];
+  static const _familyFieldKeys = ['value', 'duration', 'hits', 'pierce'];
+
+  /// Lit les règles. Refuse, en nommant la clé : une clé inconnue ou absente,
+  /// un nombre négatif ou nul là où il en faut un positif, des actes de seuil
+  /// non croissants, un poids pour un tier qui n'a pas d'acte d'ouverture, une
+  /// ligne de [EnemyEffect.castable] sans famille, une famille pour un effet
+  /// que la table ne connaît pas.
+  factory EncounterRulesData.fromJson(Map<String, dynamic> json) {
+    _checkKeys(json, _rootKeys, 'encounters');
+    final budget = _section(json, 'budget', _budgetKeys);
+    final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
+    final tiers = _section(json, 'tiers', _tiersKeys);
+    final curve = _section(tiers, 'weightCurve', _curveKeys, 'tiers.');
+    final revenue = _section(json, 'revenue', _revenueKeys);
+
+    final openingActs = _list(tiers, 'openingActs', 'tiers.openingActs');
+    final ints = [for (final act in openingActs) _positiveInt(act, 'openingActs')];
+    for (var i = 0; i < ints.length; i++) {
+      if (ints[i] < 2 || (i > 0 && ints[i] <= ints[i - 1])) {
+        throw FormatException(
+          'encounters : "openingActs" doit croitre strictement a partir de '
+          'l acte 2, trouve ${ints[i]} en position ${i + 1}',
+        );
+      }
+    }
+
+    final weights = tiers['shareWeights'];
+    if (weights is! Map<String, dynamic> || weights.isEmpty) {
+      throw const FormatException(
+        'encounters : "shareWeights" doit etre un objet non vide, un poids '
+        'par numero de tier',
+      );
+    }
+    final tierShareWeights = <int, double>{};
+    for (final entry in weights.entries) {
+      final tier = int.tryParse(entry.key);
+      if (tier == null || tier < 1 || tier > ints.length + 1) {
+        throw FormatException(
+          'encounters : "shareWeights" porte le tier "${entry.key}" ; un tier '
+          'va de 1 a ${ints.length + 1}, un par acte d ouverture plus le premier',
+        );
+      }
+      tierShareWeights[tier] = _positive(entry.value, 'shareWeights');
+    }
+
+    final floor = _positive(curve['floor'], 'floor');
+    if (floor > 1) {
+      throw FormatException(
+        'encounters : "floor" est une part du plein poids, au plus 1 ; '
+        'trouve $floor',
+      );
+    }
+    final decay = _positive(curve['decay'], 'decay');
+    if (decay > 1) {
+      throw FormatException(
+        'encounters : "decay" est un facteur de perte, au plus 1 ; '
+        'trouve $decay',
+      );
+    }
+
+    final firstActs = _list(budget, 'firstActs', 'budget.firstActs');
+    if (firstActs.isEmpty) {
+      throw const FormatException(
+        'encounters : "firstActs" doit porter au moins un budget',
+      );
+    }
+
+    return EncounterRulesData(
+      firstActsBudgets: List.unmodifiable([
+        for (final value in firstActs) _positive(value, 'firstActs'),
+      ]),
+      lateBase: _positive(budget['base'], 'base'),
+      latePerAct: _positive(budget['perAct'], 'perAct'),
+      nodeMultipliers: NodeMultipliers(
+        _positive(nodes['normal'], 'normal'),
+        _positive(nodes['elite'], 'elite'),
+        _positive(nodes['boss'], 'boss'),
+      ),
+      tierOpeningActs: List.unmodifiable(ints),
+      tierShareWeights: Map.unmodifiable(tierShareWeights),
+      weightCurve: TierWeightCurve(
+        floor: floor,
+        blendFrom: _positive(curve['blendFrom'], 'blendFrom'),
+        blendSpan: _positive(curve['blendSpan'], 'blendSpan'),
+        decay: decay,
+        decayAfterActs: _positiveInt(curve['decayAfterActs'], 'decayAfterActs'),
+      ),
+      openTierStep: _positiveInt(tiers['openStep'], 'openStep'),
+      revenue: RevenueRates(
+        xpPerBudget: _positive(revenue['xpPerBudget'], 'xpPerBudget'),
+        goldPerBudget: _positive(revenue['goldPerBudget'], 'goldPerBudget'),
+      ),
+      families: List.unmodifiable(_families(json['families'])),
+    );
+  }
+
+  /// La table des familles, confrontée à [EnemyEffect.castable] : une ligne de
+  /// la table des effets sans famille, ou une famille sans ligne, est une
+  /// faute.
+  static List<EffectFamilyLine> _families(Object? raw) {
+    if (raw is! List) {
+      throw const FormatException('encounters : "families" doit etre une liste');
+    }
+    final lines = <EffectFamilyLine>[];
+    final lineFor = <String, CastableEffect>{
+      for (final line in EnemyEffect.castable)
+        for (final status in line.statusIds ?? <String?>{null})
+          _key(line.type, status): line,
+    };
+
+    for (final entry in raw) {
+      if (entry is! Map<String, dynamic>) {
+        throw const FormatException(
+          'encounters : chaque ligne de "families" doit etre un objet',
+        );
+      }
+      _checkKeys(
+        entry,
+        ['type', 'statusId', ..._familyFieldKeys],
+        'encounters.families',
+      );
+      final type = entry['type'];
+      final statusId = entry['statusId'];
+      final key = _key('$type', statusId as String?);
+      final castable = lineFor[key];
+      if (castable == null) {
+        throw FormatException(
+          'encounters : "families" nomme `$key`, un effet que '
+          '`EnemyEffect.castable` ne connait pas',
+        );
+      }
+      if (lines.any((line) => line.label == key)) {
+        throw FormatException('encounters : "families" porte `$key` deux fois');
+      }
+
+      final fields = <String, EffectFamily>{};
+      for (final field in _familyFieldKeys) {
+        if (!entry.containsKey(field)) continue;
+        final family = EffectFamily.named(entry[field]);
+        if (family == null) {
+          throw FormatException(
+            'encounters : `$key`, "$field" porte "${entry[field]}" ; admises : '
+            '${EffectFamily.values.map((f) => f.name).join(', ')}',
+          );
+        }
+        fields[field] = family;
+      }
+      if (!fields.containsKey('value')) {
+        throw FormatException('encounters : `$key` n a pas de "value"');
+      }
+      if (fields.containsKey('duration') != (castable.needsDuration == true)) {
+        throw FormatException(
+          'encounters : `$key` ${castable.needsDuration == true ? 'exige' : 'refuse'} '
+          'une "duration"',
+        );
+      }
+      for (final field in const ['hits', 'pierce']) {
+        if (fields.containsKey(field) && type != 'damage') {
+          throw FormatException(
+            'encounters : `$key` ne porte pas "$field", propre a `damage`',
+          );
+        }
+      }
+      lines.add(EffectFamilyLine(type as String, statusId, fields));
+    }
+
+    for (final key in lineFor.keys) {
+      if (!lines.any((line) => line.label == key)) {
+        throw FormatException(
+          'encounters : "families" n a pas de ligne pour `$key`, qui figure '
+          'dans `EnemyEffect.castable`',
+        );
+      }
+    }
+    return lines;
+  }
+
+  static String _key(String type, String? statusId) =>
+      statusId == null ? type : '$type/$statusId';
+
+  static void _checkKeys(
+    Map<String, dynamic> json,
+    List<String> admitted,
+    String where,
+  ) {
+    for (final key in json.keys) {
+      if (!admitted.contains(key)) {
+        throw FormatException(
+          '$where : cle "$key" refusee ; admises : ${admitted.join(', ')}',
+        );
+      }
+    }
+  }
+
+  static Map<String, dynamic> _section(
+    Map<String, dynamic> json,
+    String key,
+    List<String> admitted, [
+    String prefix = '',
+  ]) {
+    final section = json[key];
+    if (section is! Map<String, dynamic>) {
+      throw FormatException('encounters : "$prefix$key" doit etre un objet');
+    }
+    _checkKeys(section, admitted, 'encounters.$prefix$key');
+    return section;
+  }
+
+  static List<Object?> _list(
+    Map<String, dynamic> json,
+    String key,
+    String name,
+  ) {
+    final list = json[key];
+    if (list is! List) {
+      throw FormatException('encounters : "$name" doit etre une liste');
+    }
+    return list;
+  }
+
+  static double _positive(Object? value, String name) {
+    if (value is! num || value <= 0) {
+      throw FormatException(
+        'encounters : "$name" porte "$value" ; un nombre strictement positif '
+        'est exige',
+      );
+    }
+    return value.toDouble();
+  }
+
+  static int _positiveInt(Object? value, String name) {
+    if (value is! int || value < 1) {
+      throw FormatException(
+        'encounters : "$name" porte "$value" ; un entier d au moins 1 est exige',
+      );
+    }
+    return value;
+  }
+}

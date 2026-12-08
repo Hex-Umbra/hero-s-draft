@@ -20,6 +20,7 @@ import '../models/data/audio_data.dart';
 import '../models/enemy_intent.dart';
 import '../models/enemy_trait.dart';
 import '../models/data/xp_curve_data.dart';
+import '../models/data/encounter_rules_data.dart';
 import 'game_data_loader.dart';
 
 /// Charge `audio.json`. Contrairement au chargement des entites, cette
@@ -175,9 +176,20 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
 
   // La courbe d XP (spec P-43 E3, §3.2 ; D24) : un document plat, a cote
   // d `audio.json` — mais, a sa difference, elle fait echouer le demarrage.
+  // Les regles des rencontres (spec P-05 vague 7, A1) : elles se lisent avant
+  // la courbe, dont la table se prolonge sur leur budget (A27).
+  final encounterRules = await loader.loadDocument(
+    'assets/data/encounters.json',
+    EncounterRulesData.fromJson,
+  );
+  if (encounterRules != null) {
+    tierWeightFaults(enemies: enemies, rules: encounterRules)
+        .forEach(loader.fault);
+  }
+
   final xpCurve = await loader.loadDocument(
     'assets/data/xp_curve.json',
-    XpCurveData.fromJson,
+    (json) => XpCurveData.fromJson(json, budgetAt: encounterRules?.budgetAt),
   );
 
   // Les icones d effet (spec §3.7, A39) : un document plat, qui fait lui
@@ -224,12 +236,27 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     forgeUpgrades: forgeUpgrades,
     levelUpRewards: levelUpRewards,
     xpCurve: xpCurve,
+    encounterRules: encounterRules,
     effectIcons: effectIcons!,
     charges: charges,
     tierMarks: tierMarks,
     locations: locations,
     audio: audio,
   );
+}
+
+/// Les fautes des poids de tier (spec P-05 vague 7, A9) : un tier d'ennemi
+/// sans poids dans [rules].
+List<String> tierWeightFaults({
+  required List<EnemyData> enemies,
+  required EncounterRulesData rules,
+}) {
+  return [
+    for (final enemy in enemies)
+      if (!rules.tierShareWeights.containsKey(enemy.tier))
+        'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
+            'sans poids dans assets/data/encounters.json',
+  ];
 }
 
 /// Les fautes des marques de tier (spec P-05, mise en scène, §4.2) : un tier
@@ -323,6 +350,23 @@ final xpCurveProvider = Provider<XpCurveData>((ref) {
     );
   }
   return curve;
+});
+
+/// Les regles des rencontres du registre charge (spec P-05 vague 7, A1) : un
+/// provider, comme [xpCurveProvider], pour qu un test les surcharge.
+///
+/// Un registre construit a la main peut ne pas les porter : les lire alors est
+/// une faute de montage, signalee comme telle.
+final encounterRulesProvider = Provider<EncounterRulesData>((ref) {
+  final rules = ref.watch(gameDataLoaderProvider).requireValue.encounterRules;
+  if (rules == null) {
+    throw StateError(
+      'encounterRulesProvider : le registre charge ne porte pas de regles de '
+      'rencontre (assets/data/encounters.json). Un registre de test qui les '
+      'lit doit en recevoir, ou le test doit surcharger encounterRulesProvider.',
+    );
+  }
+  return rules;
 });
 
 /// Le catalogue des charges elementaires (spec P-53, A2) : un provider, et non

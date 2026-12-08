@@ -10,6 +10,7 @@ import 'forge_upgrade_data.dart';
 import 'level_up_reward_data.dart';
 import 'signature_data.dart';
 import 'audio_data.dart';
+import 'encounter_rules_data.dart';
 import 'xp_curve_data.dart';
 import 'location_data.dart';
 import 'tier_mark_data.dart';
@@ -39,6 +40,12 @@ class GameDataRegistry {
   /// la main peut ne pas la porter, et tout lecteur du palier lève alors —
   /// `xpCurveProvider` par une `StateError` explicite.
   final XpCurveData? xpCurve;
+
+  /// Les règles des rencontres (spec P-05 vague 7, A1). Optionnelles, comme
+  /// [xpCurve] : `loadGameDataRegistry` les renseigne toujours, et un registre
+  /// construit à la main peut ne pas les porter — `encounterRulesProvider`
+  /// lève alors une `StateError` explicite.
+  final EncounterRulesData? encounterRules;
 
   /// Les icônes d'effet par sorte (spec §3.7, A39). Défaut vide, comme
   /// [levelUpRewards] : `loadGameDataRegistry` la renseigne toujours, et un
@@ -76,6 +83,7 @@ class GameDataRegistry {
     this.levelUpRewards = const [],
     this.signatures = const [],
     this.xpCurve,
+    this.encounterRules,
     this.effectIcons = const EffectIconTable.empty(),
     this.charges = const ChargeCatalog.empty(),
     this.tierMarks = const TierMarkCatalog.empty(),

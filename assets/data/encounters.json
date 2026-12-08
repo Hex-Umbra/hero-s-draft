@@ -1,0 +1,43 @@
+{
+  "budget": {
+    "firstActs": [28, 61, 122, 176, 278],
+    "base": 40,
+    "perAct": 55
+  },
+  "nodeMultipliers": {
+    "normal": 1,
+    "elite": 1.5,
+    "boss": 2
+  },
+  "tiers": {
+    "openingActs": [6, 11, 16, 21],
+    "shareWeights": { "1": 1, "2": 1.25, "3": 1.5 },
+    "weightCurve": {
+      "floor": 0.25,
+      "blendFrom": 0.8,
+      "blendSpan": 0.4,
+      "decay": 0.9,
+      "decayAfterActs": 8
+    },
+    "openStep": 1
+  },
+  "revenue": {
+    "xpPerBudget": 1,
+    "goldPerBudget": 0.26
+  },
+  "families": [
+    { "type": "damage", "value": "hp", "hits": "asWritten", "pierce": "asWritten" },
+    { "type": "armor", "value": "hp" },
+    { "type": "break_armor", "value": "hp" },
+    { "type": "apply_status", "statusId": "poison", "value": "hp", "duration": "asWritten" },
+    { "type": "apply_status", "statusId": "weakness", "value": "asWritten", "duration": "soft" },
+    { "type": "apply_status", "statusId": "vulnerable", "value": "asWritten", "duration": "soft" },
+    { "type": "apply_status", "statusId": "burn", "value": "hp" },
+    { "type": "apply_status", "statusId": "freeze", "value": "soft" },
+    { "type": "apply_status", "statusId": "shock", "value": "soft" },
+    { "type": "apply_status", "statusId": "might", "value": "soft" },
+    { "type": "lifesteal", "value": "asWritten" },
+    { "type": "steal_gold", "value": "asWritten" },
+    { "type": "summon", "value": "asWritten" }
+  ]
+}

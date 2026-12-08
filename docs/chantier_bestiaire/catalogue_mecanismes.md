@@ -35,6 +35,8 @@
 | 19 | **Le tier boss** | Une réserve de boss à part, hors de l'échelle 1 à 5, sans les multiplicateurs des boss d'aujourd'hui (×3 en PV et en dégâts) | boss | — | **10** | B47 |
 | 20 | **La riposte** | Un trait, comme l'esquive : quand le héros attaque son porteur, celui-ci a une chance de résoudre une liste d'effets sur lui — lui poser un statut ou une charge, ou contre-attaquer. Un jet par coup ; tout coup du héros qui inflige des dégâts, ni Poison ni Feu ; s'ajoute à ce que le porteur pose en attaquant ; un porteur tué par le coup ou un coup esquivé ne la déclenche pas ; un héros gelé en plein tour suit la règle du Gel (B132 à B135, B137) | slimes de givre, de braise et d'orage (50 %, 1 charge) ; la contre-attaque en dégâts avec son premier ennemi, à désigner | ~ les épines dues au lot Rempart en seraient le cas à 100 % | **4** | B71, B132 à B137 |
 
+**La famille d'une valeur** (PV, douce, telle qu'écrite : comment elle suit la difficulté) se lit par type d'effet dans la section `families` de [`assets/data/encounters.json`](../../assets/data/encounters.json), seule source (vague 7, A17) ; elle n'est copiée nulle part ici.
+
 Le code porte déjà deux coutures dormantes pour le #19 : un identifiant de boss sur le nœud de carte, toujours vide, et le préfixe `boss_`, qu'aucun fichier n'emploie et qui dispense des multiplicateurs.
 
 ---

@@ -103,7 +103,7 @@ void main() {
       () async {
     final curve = (await loadGameDataRegistry(rootBundle)).xpCurve!;
 
-    expect(fillXpPlaceholders('{xpAct1} puis {xpAct2}', curve), '115 puis 200');
+    expect(fillXpPlaceholders('{xpAct1} puis {xpAct2}', curve), '115 puis 250');
     // Une autre courbe, d'autres nombres : la prose ne recopie rien.
     expect(
       fillXpPlaceholders('{xpAct1} puis {xpAct2}', const XpCurveData([70, 90])),
@@ -127,7 +127,7 @@ void main() {
       );
       expect(rendu, isNot(contains('{')));
       expect(rendu, contains('115'));
-      expect(rendu, contains('200'));
+      expect(rendu, contains('250'));
     }
   });
 
