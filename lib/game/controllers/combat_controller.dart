@@ -114,9 +114,12 @@ class CombatController extends Notifier<CombatState> {
         allEnemyInstances.skip(entering).toList();
 
     // Une garde de sélection restée levée, le joueur parti en plein déroulé,
-    // ne bloque pas ce combat (B2) : chacun s'ouvre garde baissée, et sa
-    // propre sélection la relève.
-    ref.read(championRevealGuardProvider.notifier).lower();
+    // ne bloque pas ce combat (B2) : chacun s'ouvre garde baissée ; l'élite
+    // à champion la relève aussitôt son état écrit, si bien qu'aucune image
+    // ne laisse le joueur agir avant le premier geste de la sélection. La
+    // séquence Flame la baisse à chacune de ses sorties.
+    final guard = ref.read(championRevealGuardProvider.notifier);
+    guard.lower();
     state = CombatState(
       enemies: PackRules.refresh(activeEnemies),
       pendingEnemies: pendingEnemies,
@@ -128,6 +131,7 @@ class CombatController extends Notifier<CombatState> {
       isVictory: false,
       scale: CombatScale(act: act, isBoss: isBoss, isElite: isElite),
     );
+    guard.raise();
   }
 
   /// Vrai dès qu'un camp a perdu : le dernier ennemi est mort, ou le héros.

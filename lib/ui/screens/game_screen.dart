@@ -419,6 +419,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           if (mounted) setState(() => _intentTooltip = request);
         });
       },
+      encounterRules: ref.read(encounterRulesProvider),
+      // La sélection du champion rend la main (B2). Son retrait, l'écran
+      // quitté, tombe pendant le démontage de l'arbre, où aucun provider ne
+      // s'écrit : la garde tombe après ; l'écran parti, l'ouverture du
+      // combat suivant la baisse.
+      onChampionRevealEnd: () => Future.microtask(() {
+        if (mounted) ref.read(championRevealGuardProvider.notifier).lower();
+      }),
       onSignatureTap: _onSignatureTap,
       onSignatureDetail: (request) {
         if (!mounted) return;

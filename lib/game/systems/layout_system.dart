@@ -1,8 +1,20 @@
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart' hide Image;
+import '../components/entities/enemy_card.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
 import 'ornament_layout.dart';
+
+/// L'échange de la sélection du champion (spec P-05 vague 7, B4, B12) : les
+/// ennemis partent de leur place dans [from], l'ordre affiché au départ, vers
+/// la leur dans l'ordre de l'état, que l'arc suit ; [progress], déjà adouci,
+/// de 0 à 1. Seule la séquence de la sélection l'écrit.
+class EnemySwap {
+  EnemySwap(this.from);
+
+  final List<EnemyCard> from;
+  double progress = 0;
+}
 
 class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
   void layoutHand() {
@@ -57,23 +69,48 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     }
 
     final unit = game.boardUnit;
-    final placement = placeOnArc(
-      [
-        for (final enemy in enemyCards)
-          ArcEntity(
-            left: enemy.metrics.left.toDouble(),
-            right: enemy.metrics.right.toDouble(),
-            height: enemy.metrics.height.toDouble(),
-            stack: EnemyStackLayout.stackFor(enemy.markPixels),
-          ),
-      ],
-      bandHalfWidth: arcBandHalfWidth(game.size.x, unit.s),
-      guard: game.boardGuard,
-    );
-    game.boardK = placement.k;
-    final ranks = depthRanks([for (final feet in placement.feet) feet.dy]);
+    ArcPlacement placeAll(List<EnemyCard> cards) => placeOnArc(
+          [
+            for (final enemy in cards)
+              ArcEntity(
+                left: enemy.metrics.left.toDouble(),
+                right: enemy.metrics.right.toDouble(),
+                height: enemy.metrics.height.toDouble(),
+                stack: EnemyStackLayout.stackFor(enemy.markPixels),
+                scale: enemy.growth,
+              ),
+          ],
+          bandHalfWidth: arcBandHalfWidth(game.size.x, unit.s),
+          guard: game.boardGuard,
+        );
+    final placement = placeAll(enemyCards);
+    var places = placement.feet;
+    var k = placement.k;
+
+    // Pendant l'échange, chacun glisse de sa place dans l'ordre du départ à
+    // la sienne dans l'ordre de l'état.
+    final swap = game.enemySwap;
+    if (swap != null &&
+        swap.progress < 1 &&
+        swap.from.length == enemyCards.length &&
+        enemyCards.every(swap.from.contains)) {
+      final from = placeAll(swap.from);
+      final p = swap.progress;
+      places = [
+        for (var i = 0; i < enemyCards.length; i++)
+          Offset.lerp(
+            from.feet[swap.from.indexOf(enemyCards[i])],
+            placement.feet[i],
+            p,
+          )!,
+      ];
+      k = from.k + (placement.k - from.k) * p;
+    }
+
+    game.boardK = k;
+    final ranks = depthRanks([for (final feet in places) feet.dy]);
     for (var i = 0; i < enemyCards.length; i++) {
-      final feet = unit.toScreen(placement.feet[i], screenWidth: game.size.x);
+      final feet = unit.toScreen(places[i], screenWidth: game.size.x);
       enemyCards[i].place(Vector2(feet.dx, feet.dy), depth: ranks[i]);
     }
 

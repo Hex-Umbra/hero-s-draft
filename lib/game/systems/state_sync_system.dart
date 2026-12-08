@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flame/components.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
+import 'champion_reveal.dart';
 import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
@@ -103,6 +104,11 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
 
   void _applyCombatState(CombatState state) {
     game.currentPhase = state.turnPhase;
+    final wasEnded = currentCombatState?.isCombatEnded ?? false;
+
+    // Le combat fini pendant la sélection du champion l'arrête : la main
+    // revient (B2).
+    if (state.isCombatEnded) game.endChampionReveal();
 
     // 1. Gérer les disparitions (morts)
     final newEnemiesIds = state.enemies.map((e) => e.id).toSet();
@@ -147,6 +153,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       }
     }
 
+    EnemyCard? champion;
     for (var enemyInstance in state.enemies) {
       final existingIndex = game.enemyCards.indexWhere(
         (c) => c.id == enemyInstance.id,
@@ -179,6 +186,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         game.enemyCards.add(enemyCard);
         game.add(enemyCard);
         listChanged = true;
+        if (enemyInstance.isChampion) champion = enemyCard;
       }
     }
 
@@ -197,6 +205,14 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       final rank = {for (var i = 0; i < wanted.length; i++) wanted[i]: i};
       game.enemyCards.sort((a, b) => rank[a.id]!.compareTo(rank[b.id]!));
       listChanged = true;
+    }
+
+    // 2 ter. Le champion naît avec l'élite : la sélection part de là (B12,
+    //        B16), avant que l'arc ne place les entrants.
+    if (champion != null &&
+        !state.isCombatEnded &&
+        ChampionReveal.applies(state)) {
+      game.beginChampionReveal(champion);
     }
 
     // 3. Repositionner si la liste a changé
@@ -225,5 +241,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     currentCombatState = state;
     game.closeInspectionIfStale(state);
     game.refreshMedallions();
+    // Le combat fini, le joueur ne peut plus agir : la main se range.
+    if (state.isCombatEnded && !wasEnded) game.layoutHand();
   }
 }

@@ -16,6 +16,15 @@ class CardInteractionHandler {
 
   void onTapDown(TapDownEvent event) {
     if (cardComponent.isEnteringHand || cardComponent.isPlayed) return;
+    // Hors du tour du joueur ou sous la garde de la sélection du champion,
+    // aucune carte ne se lève ni ne se focalise (B2, B15) : le toucher
+    // s'arrête à elle sans rien faire.
+    if (cardComponent.game.playerCanAct) _takeTap();
+    cardComponent.refreshVisuals();
+    event.continuePropagation = false;
+  }
+
+  void _takeTap() {
     if (!cardComponent.game.handRaised) {
       // Au doigt, le premier toucher d'une carte au repos remonte la main et
       // ne fait rien d'autre (B119).
@@ -30,12 +39,16 @@ class CardInteractionHandler {
       cardComponent.game.audio.onMoment(GameMoment.cardPickup);
       cardComponent.game.setFocusedCard(cardComponent);
     }
-    cardComponent.refreshVisuals();
-    event.continuePropagation = false;
   }
 
   void onDragStart(DragStartEvent event) {
-    if (cardComponent.isEnteringHand || cardComponent.isPlayed) return;
+    // Quand le joueur ne peut pas agir, la carte ne se soulève pas (B2,
+    // B15) : sans glisser commencé, ni la suite ni le lâcher ne font rien.
+    if (cardComponent.isEnteringHand ||
+        cardComponent.isPlayed ||
+        !cardComponent.game.playerCanAct) {
+      return;
+    }
 
     cardComponent.isDragging = true;
     cardComponent.targetTilt = 0;

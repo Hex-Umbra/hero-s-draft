@@ -1,3 +1,4 @@
+import 'dart:math' show Random;
 import 'dart:ui';
 
 import 'package:flame/cache.dart';
@@ -10,6 +11,7 @@ import 'components/signature_medallion.dart';
 import 'components/entities/combat_entity.dart';
 import 'components/entities/hero_card.dart';
 import 'components/entities/enemy_card.dart';
+import 'components/visual_effects/champion_reveal_effect.dart';
 import 'components/visual_effects/inspection_veil.dart';
 import 'components/visual_effects/targeting_line.dart';
 import '../models/card_instance.dart';
@@ -17,6 +19,7 @@ import '../models/data/enemy_data.dart';
 import '../models/data/hero_data.dart';
 import '../models/data/card_data.dart';
 import '../models/data/charge_data.dart';
+import '../models/data/encounter_rules_data.dart';
 import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
 import '../models/entity_stats.dart';
@@ -356,6 +359,59 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// L'infobulle d'une intention à montrer, ou nulle pour la retirer.
   final void Function(IntentTooltipRequest? request)? onIntentTooltip;
 
+  /// Les règles des rencontres, injectées comme [chargeCatalog] : la
+  /// sélection du champion y lit son déroulé et le poids du champion (spec
+  /// P-05 vague 7, B14, B16). Nulles, aucune sélection ne se joue.
+  final EncounterRulesData? encounterRules;
+
+  /// La sélection du champion rend la main (B2) : à chacune de ses sorties,
+  /// une fois. L'écran y baisse la garde.
+  final VoidCallback? onChampionRevealEnd;
+
+  /// L'échange en cours de la sélection, que l'arc lit ; nul hors de lui.
+  EnemySwap? enemySwap;
+
+  ChampionRevealEffect? _championReveal;
+  final Random _revealRandom = Random();
+
+  /// Ouvre la sélection du champion [champion], né à l'instant avec les
+  /// autres entrants de [enemyCards] (B12, B13, B16) : son départ est posé
+  /// avant la première image et avant que l'arc ne place quiconque. Sans
+  /// règles, la main revient aussitôt : jamais une garde levée sans
+  /// sélection.
+  void beginChampionReveal(EnemyCard champion) {
+    // Une sélection encore en cours cède la place sans rendre la main : la
+    // neuve la rendra.
+    final previous = _championReveal;
+    _championReveal = null;
+    previous?.abort();
+    final rules = encounterRules;
+    if (rules == null) {
+      onChampionRevealEnd?.call();
+      return;
+    }
+    late final ChampionRevealEffect reveal;
+    reveal = ChampionRevealEffect(
+      game: this,
+      entrants: [...enemyCards],
+      champion: champion,
+      rules: rules,
+      random: _revealRandom,
+      onEnd: () {
+        if (!identical(_championReveal, reveal)) return;
+        _championReveal = null;
+        onChampionRevealEnd?.call();
+      },
+    );
+    _championReveal = reveal;
+    reveal.stage();
+    add(reveal);
+  }
+
+  /// Arrête la sélection en cours sur son état final : le combat a fini
+  /// pendant elle. Sans sélection, rien.
+  void endChampionReveal() => _championReveal?.abort();
+
   /// L'entité dont la fiche est ouverte, ennemi ou héros : un état
   /// d'affichage, que seul ce jeu écrit et que `GameScreen` reflète.
   CombatEntity? get inspected => _inspected;
@@ -454,6 +510,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     this.onAnimationStateChanged,
     this.onEnemyTargetCancelled,
     this.onIntentTooltip,
+    this.encounterRules,
+    this.onChampionRevealEnd,
     this.onSignatureTap,
     this.onSignatureDetail,
     this.effectVisuals,

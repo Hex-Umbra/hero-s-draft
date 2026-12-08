@@ -90,23 +90,40 @@ void main() {
       );
     });
 
-    test('ouverts par le controleur : l elite leve la garde, le combat normal '
-        'et le boss la laissent baissee', () {
+    test('la garde est levee des initializeCombat d une elite a champion',
+        () {
+      final c = container();
+      c.read(combatProvider.notifier)
+          .initializeCombat(1, MapNodeType.elite, [rat]);
+
+      // Aucune fenetre : levee au point meme ou l'etat du combat s'ecrit,
+      // avant que la sequence ne joue son premier geste.
+      expect(ChampionReveal.applies(c.read(combatProvider)), isTrue);
+      expect(c.read(championRevealGuardProvider), isTrue);
+      expect(canPlayerAct(
+        turnPhase: c.read(combatProvider).turnPhase,
+        combatEnded: c.read(combatProvider).isCombatEnded,
+        revealGuarded: c.read(championRevealGuardProvider),
+      ), isFalse);
+    });
+
+    test('elle n est jamais levee au combat normal ni au boss', () {
       final c = container();
       final combat = c.read(combatProvider.notifier);
-      final guard = c.read(championRevealGuardProvider.notifier);
 
-      combat.initializeCombat(1, MapNodeType.combat, [rat]);
-      expect(guard.raise(), isFalse);
-      expect(c.read(championRevealGuardProvider), isFalse);
-
-      combat.initializeCombat(1, MapNodeType.boss, [rat]);
-      expect(guard.raise(), isFalse);
-      expect(c.read(championRevealGuardProvider), isFalse);
-
-      combat.initializeCombat(1, MapNodeType.elite, [rat]);
-      expect(guard.raise(), isTrue);
-      expect(c.read(championRevealGuardProvider), isTrue);
+      for (final act in [1, 6]) {
+        for (final node in [MapNodeType.combat, MapNodeType.boss]) {
+          combat.initializeCombat(1, node, [rat], act: act);
+          expect(c.read(championRevealGuardProvider), isFalse,
+              reason: '$node a l acte $act');
+          // Meme apres une elite, dont la garde etait levee.
+          combat.initializeCombat(1, MapNodeType.elite, [rat], act: act);
+          expect(c.read(championRevealGuardProvider), isTrue);
+          combat.initializeCombat(1, node, [rat], act: act);
+          expect(c.read(championRevealGuardProvider), isFalse,
+              reason: '$node apres une elite, a l acte $act');
+        }
+      }
     });
   });
 
@@ -119,14 +136,13 @@ void main() {
       final seen = <bool>[];
       c.listen<bool>(championRevealGuardProvider, (_, next) => seen.add(next));
 
-      expect(guard.raise(), isTrue);
-      // Une seconde levee ne change rien.
+      // Deja levee par l'ouverture : une levee de plus ne change rien.
       expect(guard.raise(), isTrue);
       guard.lower();
       // Une seconde baisse non plus.
       guard.lower();
 
-      expect(seen, [true, false]);
+      expect(seen, [false]);
       expect(c.read(championRevealGuardProvider), isFalse);
     });
 
@@ -146,23 +162,22 @@ void main() {
         'le combat suivant', () {
       final c = container();
       final combat = c.read(combatProvider.notifier);
-      final guard = c.read(championRevealGuardProvider.notifier);
 
       combat.initializeCombat(1, MapNodeType.elite, [rat]);
-      expect(guard.raise(), isTrue);
+      expect(c.read(championRevealGuardProvider), isTrue);
 
       // Le joueur quitte l'elite en pleine selection ; le combat suivant
       // s'ouvre.
       combat.initializeCombat(1, MapNodeType.combat, [rat]);
       expect(c.read(championRevealGuardProvider), isFalse);
 
-      // Une elite suivie d'une elite : la seconde repart baissee, sa propre
-      // selection la relevera.
-      expect(guard.raise(), isFalse);
+      // Une elite suivie d'une elite : la seconde la baisse, puis sa propre
+      // ouverture la releve.
       combat.initializeCombat(1, MapNodeType.elite, [rat]);
-      expect(guard.raise(), isTrue);
+      final seen = <bool>[];
+      c.listen<bool>(championRevealGuardProvider, (_, next) => seen.add(next));
       combat.initializeCombat(1, MapNodeType.elite, [rat]);
-      expect(c.read(championRevealGuardProvider), isFalse);
+      expect(seen, [false, true]);
     });
 
     test('la selection ne tire ni ne change aucune intention, l annoncee '
