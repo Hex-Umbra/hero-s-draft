@@ -35,7 +35,8 @@
           "Les effets des ennemis grandissent avec eux : dégâts, Armure, vol de vie, Poison et Brûlure par tour suivent leur force, tandis que les charges de Gel et de Foudre, la durée de Faiblesse et de Vulnérabilité et la Puissance augmentent plus doucement.",
           "L'expérience et l'or suivent la difficulté du combat : chaque ennemi porte sa part, et la courbe de niveaux vise environ deux niveaux par acte, au-delà même de l'acte 15.",
           "Le Rat prend désormais une place entière et ne vient plus en paire : deux Rats, surtout couronnés en élite, frappaient deux fois plus fort que leur combat ne le prévoyait. Le Rat alpha appelle toujours ses deux Rats.",
-          "Les ennemis des combats d'élite frappent 20 % moins fort qu'avant : leurs PV et les statuts qu'ils posent, comme le Feu et le Poison, ne changent pas."
+          "Les ennemis des combats d'élite frappent 20 % moins fort qu'avant : leurs PV et les statuts qu'ils posent, comme le Feu et le Poison, ne changent pas.",
+          "Le Poison et le Feu que posent les ennemis grandissent moins vite qu'eux au fil des actes : l'Araignée venimeuse championne de l'acte 4, par exemple, pose 3 Poison par morsure au lieu de 9."
         ]
       },
       {
