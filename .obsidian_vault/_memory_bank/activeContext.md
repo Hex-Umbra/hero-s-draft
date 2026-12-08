@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-08 | commit: 48a74855 -->
+<!-- last-sync: 2026-12-08 | commit: 20bc446c -->
 
 # 🧠 Contexte Actuel
 
@@ -97,8 +97,8 @@ Réserves à ne pas perdre de vue :
   `test/unit/content_editor/entity_writer_test.dart` (« une sauvegarde ratée ne laisse aucune copie
   partielle ») une fois pendant la partie 1 de la vague 7 ; `test/unit/map_generator_test.dart`
   (« quotas are balanced and respected ») une fois le 2026-11-30, vert trois fois seul puis dans la
-  suite complète. À surveiller — la suite complète est verte le 2026-12-08 (2661 sur 2661, sur la
-  branche de la vague 7 à `48a74855`).
+  suite complète. À surveiller — la suite complète est verte le 2026-12-08 (2664 sur 2664, sur la
+  branche de la vague 7 à `20bc446c`).
 - **⚠️ Les lots 1-2 de P-48 cassent toujours les sauvegardes antérieures à leurs ids de passifs en
   `snake_case`** (commit `7da5db2`) : la seule étape de `SaveMigrator` migre `attaque` →
   `attackPower`, pas l'id de passif.
@@ -148,6 +148,10 @@ Réserves à ne pas perdre de vue :
    [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), qui remplace ADR-028 (la difficulté
    dynamique), ADR-066, ADR-070, ADR-071 et ADR-072 et amende ADR-107, ADR-124, ADR-127 et ADR-129, et
    [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md), qui complète ADR-134 et ADR-131.
+   **Après la livraison, le playtest Paladin du 08/12** (mort à la 2ᵉ élite de l'acte 3) : la ligne d'une
+   rune de statut compte la Puissance de statut (`8463d2f7`) ; **B225**, le Rat tient une place entière
+   et ne vient plus en paire (`55b03eca`) — une demi-place payait moitié prix, donc deux fois la menace.
+   **2664 tests** (**vérifié le 2026-12-08**, à `20bc446c`).
 2. **Le journal de run** (2026-12-05 → 2026-12-07, branche `feat/journal-de-run`, conception `e3d1f7cf`,
    plan `ecfc88e6`, code `2aa92848` → `ead19fa9`, rapport des trois runs `0bc58b3c` — **fusionné dans
    `main` le 2026-12-07 par la PR #76** (`932081df`), hors des vagues, sans tag ni note de version) —

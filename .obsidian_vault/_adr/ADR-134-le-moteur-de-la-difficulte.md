@@ -20,6 +20,12 @@ A1 à A38, §2.1 et §2.2 ; options écartées, §6) ;
 ne se recopient pas ici. Livré avec [ADR-135](ADR-135-la-selection-du-champion-d-elite.md), sur la même
 branche.
 
+**Amendé le 2026-12-08 par B225** ([cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md),
+§1.23), au playtest de la branche : le Rat tient une place entière et ne vient plus en paire — à
+demi-place, il payait moitié prix, donc sa part lui donnait deux fois la menace payée. Le point 2 de la
+décision (« un Rat complète sa place d'un Rat ») ne vaut plus pour aucun ennemi livré ; le prix fois
+la place reste la règle ; d'une place, le Rat entre au tirage du boss (point 5) jusqu'à la `0.7.0`.
+
 **Remplace** [ADR-028](ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md) pour la difficulté
 dynamique (la réserve reste, telle qu'ADR-127 l'a amendée),
 [ADR-066](ADR-066-revision-du-scaling-de-difficulte-et-du-spawn-des.md),

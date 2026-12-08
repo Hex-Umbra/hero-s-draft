@@ -106,6 +106,11 @@ Feu et porte la rune *Brûlant* ne compte la Puissance qu'une fois — depuis la
 ajoute des points de charge, avant le plafond du Gel ; une explosion de Feu n'en reçoit aucun. **Un écho est une seconde
 résolution** : son premier `apply_status` reçoit le sien.
 
+**L'infobulle de combat le montre** : le badge d'un effet de la carte, et depuis le playtest du
+08/12 la ligne de la rune qui pose le premier statut (`DisplayedEffectValue.runeLines`) — un
+Paladin à 5 Puissance lit « Congelant 1 : Applique 6 Gel », non plus le 1 de la rune seule. Hors
+combat, sans héros, la ligne garde la valeur de la rune.
+
 #### 3.14.5. L'ordre d'un jeu de carte
 
 1. L'accessibilité (§3.14.1), avec le statut et la cible d'aujourd'hui ;

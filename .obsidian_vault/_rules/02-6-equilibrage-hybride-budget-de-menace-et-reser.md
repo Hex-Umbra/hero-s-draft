@@ -19,7 +19,8 @@ le [fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_
 
 2. **Le nombre, en places** (B202, B3/B28). Un entier uniforme entre ⌈max/3⌉ et
    **max = 1 + ⌊budget normal / 100⌋** — 1, 1, 2, 2, 3, 4 places aux actes 1 à 6. L'élite tire sur le budget
-   **normal** de son acte. Un Rat (une demi-place) complète sa place d'un Rat ; un ennemi de deux places
+   **normal** de son acte. Un ennemi d'une demi-place complèterait sa place d'un second — aucun ennemi livré
+   n'en porte depuis que le Rat tient une place entière (B225) ; un ennemi de deux places
    (un invocateur et ses invoqués réservés, son **empreinte**) ne sort que s'il en reste deux.
 
 3. **Le tier d'une place, par la courbe de vie** (B200, B203 — qui remplace la cadence de B60 —, B216).
@@ -41,8 +42,12 @@ le [fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_
    Le plus gros coup : la plus grosse valeur d'un seul coup sur toutes les listes d'intentions, phases
    comprises. « Porter un effet » (`EnemyData.carriesEffect`, +6 une fois) : un trait, un effet à prix
    posé sur le héros (statut, charge, vol de vie, larcin), une phase, un coup perçant, une invocation ;
-   l'Armure et la Puissance ne paient rien ([`_rules/02-5`](02-5-bestiaire.md)). Mesuré au lot : Rat 8,875,
-   Gobelin 40,5, Rat alpha 62,75 meute comprise, Nécromancien 117,5 avec son Squelette, Ogre 136.
+   l'Armure et la Puissance ne paient rien ([`_rules/02-5`](02-5-bestiaire.md)). Mesuré : Rat 17,75 (B225 ; 8,875 à demi-place),
+   Gobelin 40,5, Rat alpha 80,5 avec ses deux Rats (trois places réservées), Nécromancien 117,5 avec son
+   Squelette, Ogre 136. La place multiplie le prix : une demi-place payait moitié prix et recevait donc,
+   par sa part, deux fois la menace payée — le défaut que le playtest du 08/12 a montré sur le Rat.
+   Conséquence acceptée de B225 : d'une place, le Rat entre au tirage du boss (B218), jusqu'aux boss
+   écrits de la `0.7.0`.
 
 5. **Le partage** (B204). Le budget se partage entre les ennemis tirés :
    - poids = prix de base × poids du tier (**1 / 1,25 / 1,5** aux tiers 1 à 3) × **2,5** pour le champion ;

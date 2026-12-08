@@ -379,7 +379,7 @@ Tranchée le 08/12 par le propriétaire, au vu du journal d'un run Paladin mort 
 
 | N° | Décision | Date |
 |:---|:---|:---|
-| **B225** | *Remplace B3 et B28 pour le Rat.* **Le Rat tient une place entière, et ne vient donc plus en paire** : il paie son prix plein (17,75), et une place de Rat vaut son budget comme celle de tout ennemi. Le Rat alpha n'y change rien en combat — il invoque toujours deux Rats —, mais il réserve désormais trois places à la composition, au lieu de deux. La demi-place reste admise par le format, sans ennemi pour la porter. | 08/12 |
+| **B225** | *Remplace B3 et B28 pour le Rat.* **Le Rat tient une place entière, et ne vient donc plus en paire** : il paie son prix plein (17,75), et une place de Rat vaut son budget comme celle de tout ennemi. Le Rat alpha n'y change rien en combat — il invoque toujours deux Rats —, mais il réserve désormais trois places à la composition, au lieu de deux. La demi-place reste admise par le format, sans ennemi pour la porter. Conséquence acceptée : d'une place, le Rat entre dans le tirage du boss que B218 lui fermait ; il y reste jusqu'aux boss écrits de la `0.7.0`, qui ne tireront plus d'ennemi ordinaire. | 08/12 |
 
 ### 1.8. L'histoire de l'ordre des vagues
 
