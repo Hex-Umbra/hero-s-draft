@@ -22,12 +22,12 @@ import 'intent_fixtures.dart';
 import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
 
-/// Ce que la fiche d'un ennemi écrit, et où son cadre se pose (spec P-05,
-/// §4.4 et §4.6).
 /// Le m des maquettes de Q2 : la Puissance de frappe d'autrefois à l'acte 11
 /// au niveau 8, 1,28 x 3,0517578125 — les nombres de leurs lignes de phase.
 const double _q2 = 3.90625;
 
+/// Ce que la fiche d'un ennemi écrit, et où son cadre se pose (spec P-05,
+/// §4.4 et §4.6).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

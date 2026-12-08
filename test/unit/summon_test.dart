@@ -440,6 +440,18 @@ void main() {
       );
     });
 
+    test('en combat de boss, l invoque porte le drapeau de boss du combat', () {
+      // Le drapeau suit le combat, pas l invocateur : la charge le lit
+      // (charge_rules, porteur boss).
+      pose([leader()], scale: const CombatScale(act: 10, isBoss: true));
+      expect(combat.summon('S'), isTrue);
+      expect(byId(ids()[1]).isBoss, isTrue);
+
+      pose([leader()]);
+      expect(combat.summon('S'), isTrue);
+      expect(byId(ids()[1]).isBoss, isFalse);
+    });
+
     test('SummonStrategy : value invocations, bornees par la garde', () {
       final twice = summonIntent(value: 2);
       pose([leader().copyWith(currentIntent: twice)]);

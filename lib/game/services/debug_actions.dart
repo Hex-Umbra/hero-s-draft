@@ -264,18 +264,14 @@ class DebugActions {
     if (state.isCombatEnded || state.enemies.length >= maxEnemiesOnBoard) {
       return;
     }
-    final rules = read(encounterRulesProvider);
     final node = state.scale;
-    final alone = EncounterSystem.share(
-      rules,
-      EncounterSystem.nodeBudget(
-        rules,
-        node.act,
-        isBoss: node.isBoss,
-        isElite: node.isElite,
-      ),
-      [data],
-    ).single;
+    final alone = EncounterSystem.alone(
+      read(encounterRulesProvider),
+      data,
+      act: node.act,
+      isBoss: node.isBoss,
+      isElite: node.isElite,
+    );
     final enemy = CombatController.scaledEnemy(
       data,
       coefficient: alone.coefficient,
@@ -283,7 +279,6 @@ class DebugActions {
       share: alone.share,
       xpReward: alone.xp,
       goldReward: alone.gold,
-      isBoss: node.isBoss,
     );
     // Il tire sur le plateau où il arrive, lui compris (A27).
     final arrival = [...state.enemies, enemy];

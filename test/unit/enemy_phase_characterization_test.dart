@@ -139,19 +139,15 @@ void main() {
       _ => throw ArgumentError(combat),
     };
     final data = registry.enemies.singleWhere((e) => e.id == enemyId);
-    final rules = registry.encounterRules!;
     final alone = combat == 'normal'
         ? null
-        : EncounterSystem.share(
-            rules,
-            EncounterSystem.nodeBudget(
-              rules,
-              act,
-              isBoss: isBoss,
-              isElite: isElite,
-            ),
-            [data],
-          ).single;
+        : EncounterSystem.alone(
+            registry.encounterRules!,
+            data,
+            act: act,
+            isBoss: isBoss,
+            isElite: isElite,
+          );
     var enemy = CombatController.scaledEnemy(
       data,
       coefficient: alone?.coefficient ?? 1,

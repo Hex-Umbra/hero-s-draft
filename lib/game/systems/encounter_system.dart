@@ -135,22 +135,20 @@ class EncounterSystem {
     return max(0, open - tier) * rules.openTierStep;
   }
 
-  /// Le prix de base d'un ennemi, sur son fichier (A10, B205) : PV / 4, plus
-  /// 5 fois son plus gros coup, critique compris, plus 6 s'il porte un effet,
-  /// le tout fois sa place ; un invocateur paie en plus `max` fois le prix de
-  /// base de son invoqué.
-  static double basePrice(EnemyData data) {
-    final own = data.maxHp / 4 +
-        5 * _biggestHit(data) * (1 + data.critChance / 100) +
-        (data.carriesEffect ? _effectPrice : 0);
+  /// Le prix de base d'un ennemi, sur son fichier (A10, B205), aux poids de
+  /// [EncounterRulesData.price] : ses PV divisés, plus son plus gros coup
+  /// pondéré, critique compris, plus le prix d'un effet s'il en porte un
+  /// (une fois, B58), le tout fois sa place ; un invocateur paie en plus
+  /// `max` fois le prix de base de son invoqué.
+  static double basePrice(EncounterRulesData rules, EnemyData data) {
+    final price = rules.price;
+    final own = data.maxHp / price.hpDivisor +
+        price.hitWeight * _biggestHit(data) * (1 + data.critChance / 100) +
+        (data.carriesEffect ? price.effectPrice : 0);
     final link = data.summon;
     return own * data.place +
-        (link == null ? 0 : link.max * basePrice(link.enemy));
+        (link == null ? 0 : link.max * basePrice(rules, link.enemy));
   }
-
-  /// Ce que paie un ennemi qui porte un effet, une fois : un prix fixe, que
-  /// la place divise (B58).
-  static const double _effectPrice = 6.0;
 
   /// La plus grosse valeur d'un seul coup, sur toutes ses listes, phases
   /// comprises (A10) ; 0 sans coup.
@@ -185,7 +183,7 @@ class EncounterSystem {
           'rencontres',
         );
       }
-      return basePrice(data) *
+      return basePrice(rules, data) *
           tierWeight *
           (index == champion ? rules.championWeight : 1);
     }
@@ -199,6 +197,21 @@ class EncounterSystem {
     ];
   }
 
+  /// La part de [data] seul au budget d'un nœud de l'acte [act] : tout le
+  /// budget, au m de son prix de base. Celle de l'ennemi du debug (A16).
+  static EncounterShare alone(
+    EncounterRulesData rules,
+    EnemyData data, {
+    required int act,
+    bool isBoss = false,
+    bool isElite = false,
+  }) =>
+      share(
+        rules,
+        nodeBudget(rules, act, isBoss: isBoss, isElite: isElite),
+        [data],
+      ).single;
+
   static EncounterShare _shareOf(
     EncounterRulesData rules,
     EnemyData data,
@@ -209,15 +222,16 @@ class EncounterSystem {
       EncounterShare(
         data: data,
         share: share,
-        coefficient: isCustomBoss(data) ? 1 : share / basePrice(data),
-        openTierSteps: openTierSteps(rules, data.tier, budget),
+        coefficient: isCustomBoss(data) ? 1 : share / basePrice(rules, data),
+        openTierSteps:
+            isCustomBoss(data) ? 0 : openTierSteps(rules, data.tier, budget),
         isChampion: isChampion,
         xp: (share * rules.revenue.xpPerBudget).round(),
         gold: (share * rules.revenue.goldPerBudget).round(),
       );
 
-  /// Un ennemi `boss_`, écrit à la main : il garde m = 1 et ses stats
-  /// écrites (A14).
+  /// Un ennemi `boss_`, écrit à la main : il garde m = 1, k = 0 et ses
+  /// stats écrites, effets compris (A14).
   static bool isCustomBoss(EnemyData data) => data.id.startsWith('boss_');
 
   /// Compose la rencontre d'un nœud de l'acte [act] parmi [pool] (A5 à A16) :

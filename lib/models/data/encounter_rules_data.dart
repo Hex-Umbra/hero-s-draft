@@ -70,6 +70,21 @@ class PlaceRules {
   const PlaceRules({required this.budgetPerPlace, required this.minDivisor});
 }
 
+/// Les poids du prix de base d'un ennemi (A10, B205, B58) : PV / [hpDivisor],
+/// plus [hitWeight] fois son plus gros coup, plus [effectPrice] s'il porte un
+/// effet.
+class PriceRules {
+  final double hpDivisor;
+  final double hitWeight;
+  final double effectPrice;
+
+  const PriceRules({
+    required this.hpDivisor,
+    required this.hitWeight,
+    required this.effectPrice,
+  });
+}
+
 /// Les taux qui convertissent un point de budget en récompense (A25, A26).
 class RevenueRates {
   final double xpPerBudget;
@@ -79,7 +94,7 @@ class RevenueRates {
 }
 
 /// Les règles des rencontres (spec P-05 vague 7, A1) : la courbe du budget, le
-/// nœud, l'ouverture des tiers, les familles de valeurs, le revenu — lues dans
+/// nœud, le prix de base, l'ouverture des tiers, les familles de valeurs, le revenu — lues dans
 /// `assets/data/encounters.json`.
 ///
 /// Un document de configuration, pas une entité : ni id, ni dossier, comme
@@ -106,6 +121,8 @@ class EncounterRulesData {
   /// La plus petite place d'un ennemi que le boss tire (B218).
   final double bossMinPlace;
 
+  final PriceRules price;
+
   /// Les actes où s'ouvrent les tiers 2, 3, … (A7) : le premier est celui du
   /// tier 2.
   final List<int> tierOpeningActs;
@@ -131,6 +148,7 @@ class EncounterRulesData {
     required this.places,
     required this.championWeight,
     required this.bossMinPlace,
+    required this.price,
     required this.tierOpeningActs,
     required this.tierShareWeights,
     required this.weightCurve,
@@ -171,6 +189,7 @@ class EncounterRulesData {
     'places',
     'champion',
     'boss',
+    'price',
     'tiers',
     'revenue',
     'families',
@@ -180,6 +199,7 @@ class EncounterRulesData {
   static const _placesKeys = ['budgetPerPlace', 'minDivisor'];
   static const _championKeys = ['weight'];
   static const _bossKeys = ['minPlace'];
+  static const _priceKeys = ['hpDivisor', 'hitWeight', 'effectPrice'];
   static const _tiersKeys = [
     'openingActs',
     'shareWeights',
@@ -208,6 +228,7 @@ class EncounterRulesData {
     final places = _section(json, 'places', _placesKeys);
     final champion = _section(json, 'champion', _championKeys);
     final boss = _section(json, 'boss', _bossKeys);
+    final price = _section(json, 'price', _priceKeys);
     final tiers = _section(json, 'tiers', _tiersKeys);
     final curve = _section(tiers, 'weightCurve', _curveKeys, 'tiers.');
     final revenue = _section(json, 'revenue', _revenueKeys);
@@ -281,6 +302,11 @@ class EncounterRulesData {
       ),
       championWeight: _positive(champion['weight'], 'weight'),
       bossMinPlace: _positive(boss['minPlace'], 'minPlace'),
+      price: PriceRules(
+        hpDivisor: _positive(price['hpDivisor'], 'hpDivisor'),
+        hitWeight: _positive(price['hitWeight'], 'hitWeight'),
+        effectPrice: _positive(price['effectPrice'], 'effectPrice'),
+      ),
       tierOpeningActs: List.unmodifiable(ints),
       tierShareWeights: Map.unmodifiable(tierShareWeights),
       weightCurve: TierWeightCurve(

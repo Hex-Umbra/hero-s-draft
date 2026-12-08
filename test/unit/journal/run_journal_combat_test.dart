@@ -16,6 +16,7 @@ import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import '../intent_fixtures.dart';
+import '../shipped_data.dart';
 import 'journal_test_support.dart';
 
 void main() {
@@ -149,7 +150,7 @@ void main() {
         'k': 0,
         'champion': false,
       });
-      expect(EncounterSystem.basePrice(goblin), 30);
+      expect(EncounterSystem.basePrice(shippedEncounterRules(), goblin), 30);
     });
 
     test('la fin du tour du heros porte ses degats et ceux de l ennemi', () {

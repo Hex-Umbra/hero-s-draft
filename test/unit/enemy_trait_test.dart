@@ -8,6 +8,7 @@ import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 
 import 'intent_fixtures.dart';
+import 'shipped_data.dart';
 
 void main() {
   Matcher refusing(Pattern message) => throwsA(
@@ -187,7 +188,7 @@ void main() {
 
     test('carriesEffect : un trait suffit, et le +6 ne se compte qu une fois',
         () {
-      double price(EnemyData data) => EncounterSystem.basePrice(data);
+      double price(EnemyData data) => EncounterSystem.basePrice(shippedEncounterRules(), data);
 
       final plain = EnemyData.fromJson(enemy(null));
       final dodging = EnemyData.fromJson(enemy([

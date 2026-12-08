@@ -39,7 +39,6 @@ class MapNodeGenerator {
       for (int x = 0; x < rowWidth; x++) {
         final id = 'node_${y}_$x';
         MapNodeType type = getRandomNodeType(y, floors, random);
-        String? bossEnemyId;
         BossRewardType? bossRewardType;
 
         // Force structure rules
@@ -71,7 +70,6 @@ class MapNodeGenerator {
             type: type,
             connections: [],
             position: Vector2(posX, posY),
-            bossEnemyId: bossEnemyId,
             bossRewardType: bossRewardType,
           ),
         );

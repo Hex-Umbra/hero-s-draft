@@ -19,6 +19,11 @@
   "boss": {
     "minPlace": 1
   },
+  "price": {
+    "hpDivisor": 4,
+    "hitWeight": 5,
+    "effectPrice": 6
+  },
   "tiers": {
     "openingActs": [6, 11, 16, 21],
     "shareWeights": { "1": 1, "2": 1.25, "3": 1.5 },

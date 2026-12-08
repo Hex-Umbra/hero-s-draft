@@ -251,6 +251,6 @@ void main() {
 
   test('+6 une fois : l alpha au trait et a l invocation coute 62,75', () {
     // 24/4 + 5 x 6 x 1,1 + 6, plus deux Rats a 8,875.
-    expect(EncounterSystem.basePrice(alphaTest), closeTo(62.75, 0.01));
+    expect(EncounterSystem.basePrice(shippedEncounterRules(), alphaTest), closeTo(62.75, 0.01));
   });
 }

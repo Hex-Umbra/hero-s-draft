@@ -153,7 +153,8 @@ class CombatController extends Notifier<CombatState> {
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
     final pack = PackRules.packOf(summoner.data);
     // L'invoqué prend le m et le k de son invocateur, et ne rapporte rien
-    // (A16) : sa part est dans celle de son invocateur.
+    // (A16) : sa part est dans celle de son invocateur. Il porte le drapeau
+    // de boss du combat.
     final entrant = rollIntent(
       scaledEnemy(
         pack == null
@@ -161,6 +162,7 @@ class CombatController extends Notifier<CombatState> {
             : link.enemy.withTraits([...link.enemy.traits, pack]),
         coefficient: summoner.coefficient,
         openTierSteps: summoner.openTierSteps,
+        isBoss: state.scale.isBoss,
       ).copyWith(summonerId: summonerId),
       board: state.enemies,
     );

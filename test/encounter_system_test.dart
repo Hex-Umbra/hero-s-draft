@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -428,7 +430,7 @@ void main() {
           for (final e in encounter.enemies) {
             expect(
               e.coefficient,
-              closeTo(e.share / EncounterSystem.basePrice(e.data), 1e-9),
+              closeTo(e.share / EncounterSystem.basePrice(rules, e.data), 1e-9),
             );
           }
         }
@@ -525,6 +527,19 @@ void main() {
         expect(s.gold, (s.share * 0.26).round());
       }
     });
+
+    test('un ennemi seul prend tout le budget de son noeud (A16)', () {
+      // Elite de l acte 4 : 176 x 1,5.
+      final alone =
+          EncounterSystem.alone(rules, slimeData, act: 4, isElite: true);
+      expect(alone.share, 264);
+      expect(
+        alone.coefficient,
+        closeTo(264 / EncounterSystem.basePrice(rules, slimeData), 1e-9),
+      );
+      expect(alone.isChampion, isFalse);
+      expect(EncounterSystem.alone(rules, slimeData, act: 4).share, 176);
+    });
   });
 
   group('Le champion (A12, A13)', () {
@@ -581,7 +596,7 @@ void main() {
         expect(boss.share, encounter.budget);
         expect(
           boss.coefficient,
-          closeTo(encounter.budget / EncounterSystem.basePrice(boss.data), 1e-9),
+          closeTo(encounter.budget / EncounterSystem.basePrice(rules, boss.data), 1e-9),
         );
       }
     });
@@ -609,12 +624,18 @@ void main() {
       final encounter = compose([custom], act: 6, type: MapNodeType.boss);
       expect(encounter.enemies.single.coefficient, 1);
       expect(encounter.enemies.single.share, 630);
+      // A l acte 6, le budget du boss (630) passe les seuils des actes 6 et
+      // 11 : la regle generale donnerait k = 2 a un tier 1. Ses stats
+      // ecrites couvrent ses effets (A14).
+      expect(EncounterSystem.openTierSteps(rules, 1, 630), 2);
+      expect(encounter.enemies.single.openTierSteps, 0);
 
       final combat = container().read(combatProvider.notifier);
       combat.initializeCombat(1, MapNodeType.boss, [custom], act: 6);
       final boss = combat.currentState.enemies.single;
       expect(boss.stats.maxPv, 300);
       expect(boss.stats.might, 20);
+      expect(boss.openTierSteps, 0);
       expect(boss.isBoss, isTrue);
     });
   });
@@ -682,7 +703,7 @@ void main() {
   });
 
   group('La place, le prix et le plateau (P-05 vague 4)', () {
-    double price(EnemyData data) => EncounterSystem.basePrice(data);
+    double price(EnemyData data) => EncounterSystem.basePrice(rules, data);
 
     test('une demi-place coute la moitie du prix : le Rat a 8,875', () {
       expect(price(ratData), closeTo(8.875, 1e-9));
@@ -843,6 +864,23 @@ void main() {
       expect(price(knight(pierces: false)), closeTo(73.25, 1e-9));
     });
 
+    test('le prix de base lit ses poids dans les regles (B205)', () {
+      final json = jsonDecode(
+        File('assets/data/encounters.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      json['price'] = {'hpDivisor': 2, 'hitWeight': 1, 'effectPrice': 10};
+      final custom = EncounterRulesData.fromJson(json);
+
+      // 28/2 + 1 x 5 x 1,1 + 10.
+      expect(
+        EncounterSystem.basePrice(
+          custom,
+          withIntents([attackIntent(5), stealIntent()]),
+        ),
+        closeTo(29.5, 1e-9),
+      );
+    });
+
     test('un ennemi qui porte un effet paie 6, une fois', () {
       // 28/4 + 5 x 5 x 1,1 + 6.
       expect(
@@ -875,7 +913,10 @@ void main() {
     test('le prix d un effet ne suit pas l acte, la place le divise', () {
       double gap(double place) {
         double at(List<EnemyIntent> intents) =>
-            EncounterSystem.basePrice(withIntents(intents, place: place));
+            EncounterSystem.basePrice(
+              rules,
+              withIntents(intents, place: place),
+            );
         return at([attackIntent(5), stealIntent()]) - at([attackIntent(5)]);
       }
 

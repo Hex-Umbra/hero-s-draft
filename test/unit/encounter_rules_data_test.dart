@@ -82,6 +82,15 @@ void main() {
     expect(r.bossMinPlace, 1);
   });
 
+  test('le prix de base livre : PV / 4, 5 fois le plus gros coup, 6 pour un '
+      'effet (A10, B205, B58)', () {
+    final price = rules().price;
+
+    expect(price.hpDivisor, 4);
+    expect(price.hitWeight, 5);
+    expect(price.effectPrice, 6);
+  });
+
   test('les familles livrees : A17, A18, A35, A36', () {
     final r = rules();
     const hp = EffectFamily.hp;
@@ -190,6 +199,23 @@ void main() {
     expectRefused(
       (j) => (j['boss'] as Map<String, dynamic>)['minPlace'] = 0,
       'minPlace',
+    );
+    expectRefused((j) => j.remove('price'), 'price');
+    expectRefused(
+      (j) => (j['price'] as Map<String, dynamic>)['hpDivisor'] = 0,
+      'hpDivisor',
+    );
+    expectRefused(
+      (j) => (j['price'] as Map<String, dynamic>)['hitWeight'] = -5,
+      'hitWeight',
+    );
+    expectRefused(
+      (j) => (j['price'] as Map<String, dynamic>)['effectPrice'] = 'six',
+      'effectPrice',
+    );
+    expectRefused(
+      (j) => (j['price'] as Map<String, dynamic>)['parPlace'] = 1,
+      'parPlace',
     );
 
     // Des actes de seuil non croissants, ou hors du premier acte.

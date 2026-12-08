@@ -8,6 +8,7 @@ import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
+import 'shipped_data.dart';
 import 'summon_fixtures.dart';
 
 /// Le format des phases (bestiaire, vague 6, tâche 1 ; A1 à A3, A9 à A12) :
@@ -334,7 +335,7 @@ void main() {
 
   test('une phase paie le prix d un effet, une fois, et son plus gros coup : '
       'un Ogre de test a 136', () {
-    double price(EnemyData data) => EncounterSystem.basePrice(data);
+    double price(EnemyData data) => EncounterSystem.basePrice(shippedEncounterRules(), data);
     final plain = EnemyData.fromJson(ogre());
     final enraged = EnemyData.fromJson(ogre(phases: [rage()]));
     final twice = EnemyData.fromJson(
