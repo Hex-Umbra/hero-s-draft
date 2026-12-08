@@ -64,6 +64,7 @@ void main() {
     expect(r.attackRatios.boss, 1);
 
     expect(r.families.dampingExponent, 0.5);
+    expect(r.hpBonusRatio, 0.7);
 
     expect(r.tierShareWeights, {1: 1.0, 2: 1.25, 3: 1.5});
     expect(r.weightCurve.floor, 0.25);
@@ -189,6 +190,11 @@ void main() {
       'boss',
     );
     expectRefused((j) => j.remove('damping'), 'damping');
+    expectRefused((j) => j.remove('hpBonus'), 'hpBonus');
+    expectRefused(
+      (j) => (j['hpBonus'] as Map<String, dynamic>)['ratio'] = 0,
+      'hpBonus.ratio',
+    );
     expectRefused(
       (j) => (j['damping'] as Map<String, dynamic>)['exponent'] = 0,
       'damping.exponent',

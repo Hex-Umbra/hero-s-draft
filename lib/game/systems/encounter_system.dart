@@ -16,6 +16,7 @@ class EncounterShare {
     required this.share,
     required this.coefficient,
     required this.attackRatio,
+    required this.hpBonusRatio,
     required this.openTierSteps,
     required this.isChampion,
     required this.xp,
@@ -36,6 +37,13 @@ class EncounterShare {
   /// m fois [attackRatio] : ce que prennent ses dégâts et sa Puissance de
   /// frappe.
   double get attackCoefficient => coefficient * attackRatio;
+
+  /// La part du bonus de PV qu'il prend de sa part (B228), celle des règles.
+  final double hpBonusRatio;
+
+  /// 1 + [hpBonusRatio] × (m − 1) : ce que prennent ses PV.
+  double get hpCoefficient =>
+      EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio);
 
   /// k : les crans de tier ouvert au-dessus du sien (A19).
   final int openTierSteps;
@@ -247,6 +255,7 @@ class EncounterSystem {
       share: share,
       coefficient: custom ? 1 : share / basePrice(rules, data),
       attackRatio: custom ? 1 : attackRatio,
+      hpBonusRatio: rules.hpBonusRatio,
       openTierSteps: custom ? 0 : openTierSteps(rules, data.tier, budget),
       isChampion: isChampion,
       xp: (share * rules.revenue.xpPerBudget).round(),

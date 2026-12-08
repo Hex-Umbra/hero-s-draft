@@ -202,7 +202,8 @@ class ChampionReveal {
   }
 
   /// La vue d'escorte de [champion] (B14) : ses valeurs à m / poids du
-  /// champion, au poids de [rules] — son ratio d'attaque gardé (B226). Ne lit
+  /// champion, au poids de [rules] — ses ratios d'attaque (B226) et de PV
+  /// bonus (B228) gardés. Ne lit
   /// que l'instance, ne l'écrit pas.
   static EscortView escortView(
     EnemyInstance champion,
@@ -210,7 +211,9 @@ class ChampionReveal {
   ) {
     final coefficient = champion.coefficient / rules.championWeight;
     final attack = coefficient * champion.attackRatio;
-    final maxPv = max(1, (champion.data.maxHp * coefficient).round());
+    final vitality =
+        EnemyInstance.hpCoefficientOf(coefficient, champion.hpBonusRatio);
+    final maxPv = max(1, (champion.data.maxHp * vitality).round());
     return EscortView._(
       champion.copyWith(
         coefficient: coefficient,

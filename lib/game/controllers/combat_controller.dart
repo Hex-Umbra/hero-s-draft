@@ -164,6 +164,7 @@ class CombatController extends Notifier<CombatState> {
             : link.enemy.withTraits([...link.enemy.traits, pack]),
         coefficient: summoner.coefficient,
         attackRatio: summoner.attackRatio,
+        hpBonusRatio: summoner.hpBonusRatio,
         openTierSteps: summoner.openTierSteps,
         isBoss: state.scale.isBoss,
         families: summoner.families,
@@ -195,8 +196,8 @@ class CombatController extends Notifier<CombatState> {
   }
 
   /// Un ennemi de [data] à son coefficient m (spec P-05 vague 7, A11) : PV
-  /// du fichier fois m, Puissance de frappe fois m × [attackRatio] (B226),
-  /// arrondis, au moins 1 ; sa
+  /// du fichier fois 1 + [hpBonusRatio] × (m − 1) (B228), Puissance de
+  /// frappe fois m × [attackRatio] (B226), arrondis, au moins 1 ; sa
   /// part, sa marque de champion, k, l'XP et l'or posés tels quels. Sans
   /// intention : c'est l'entrée sur le plateau qui la tire.
   static EnemyInstance scaledEnemy(
@@ -204,6 +205,7 @@ class CombatController extends Notifier<CombatState> {
     required EffectFamilyTable families,
     double coefficient = 1,
     double attackRatio = 1,
+    double hpBonusRatio = 1,
     int openTierSteps = 0,
     double share = 0,
     bool isChampion = false,
@@ -212,7 +214,8 @@ class CombatController extends Notifier<CombatState> {
     bool isBoss = false,
   }) {
     final attack = coefficient * attackRatio;
-    final int maxPv = max(1, (data.maxHp * coefficient).round());
+    final vitality = EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio);
+    final int maxPv = max(1, (data.maxHp * vitality).round());
     return EnemyInstance(
       data: data,
       stats: EntityStats(
@@ -225,6 +228,7 @@ class CombatController extends Notifier<CombatState> {
       isBoss: isBoss,
       coefficient: coefficient,
       attackRatio: attackRatio,
+      hpBonusRatio: hpBonusRatio,
       openTierSteps: openTierSteps,
       share: share,
       isChampion: isChampion,
@@ -246,6 +250,7 @@ class CombatController extends Notifier<CombatState> {
         families: families,
         coefficient: drawn.coefficient,
         attackRatio: drawn.attackRatio,
+        hpBonusRatio: drawn.hpBonusRatio,
         openTierSteps: drawn.openTierSteps,
         share: drawn.share,
         isChampion: drawn.isChampion,

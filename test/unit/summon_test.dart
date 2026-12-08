@@ -433,7 +433,8 @@ void main() {
       final rat = combat.currentState.enemies
           .singleWhere((e) => e.summonerId == opened.id);
       expect(rat.coefficient, opened.coefficient);
-      expect(rat.stats.maxPv, (8 * opened.coefficient).round());
+      expect(rat.hpBonusRatio, opened.hpBonusRatio);
+      expect(rat.stats.maxPv, (8 * opened.hpCoefficient).round());
       expect(
         combat.currentState.scale,
         const CombatScale(act: 6, isElite: true),

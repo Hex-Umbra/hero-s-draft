@@ -188,6 +188,11 @@ class EncounterRulesData {
   /// le prennent pas.
   final NodeMultipliers attackRatios;
 
+  /// La part du bonus de PV qu'un ennemi prend de sa part du budget (B228) :
+  /// ses PV sont ceux du fichier fois 1 + ratio × (m − 1). À 1, ses PV
+  /// suivent m entier.
+  final double hpBonusRatio;
+
   final PlaceRules places;
 
   /// Le poids de part du champion d'une élite, en plus de celui de son tier
@@ -225,6 +230,7 @@ class EncounterRulesData {
     required this.latePerAct,
     required this.nodeMultipliers,
     required this.attackRatios,
+    required this.hpBonusRatio,
     required this.places,
     required this.championWeight,
     required this.championReveal,
@@ -258,6 +264,7 @@ class EncounterRulesData {
     'nodeMultipliers',
     'attackRatios',
     'damping',
+    'hpBonus',
     'places',
     'champion',
     'boss',
@@ -269,6 +276,7 @@ class EncounterRulesData {
   static const _budgetKeys = ['firstActs', 'base', 'perAct'];
   static const _nodeKeys = ['normal', 'elite', 'boss'];
   static const _dampingKeys = ['exponent'];
+  static const _hpBonusKeys = ['ratio'];
   static const _placesKeys = ['budgetPerPlace', 'minDivisor'];
   static const _championKeys = ['weight', 'reveal'];
   static const _revealKeys = [
@@ -309,6 +317,7 @@ class EncounterRulesData {
     final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
     final attack = _section(json, 'attackRatios', _nodeKeys);
     final damping = _section(json, 'damping', _dampingKeys);
+    final hpBonus = _section(json, 'hpBonus', _hpBonusKeys);
     final places = _section(json, 'places', _placesKeys);
     final champion = _section(json, 'champion', _championKeys);
     final reveal = _section(champion, 'reveal', _revealKeys, 'champion.');
@@ -406,6 +415,7 @@ class EncounterRulesData {
         _positive(attack['elite'], 'attackRatios.elite'),
         _positive(attack['boss'], 'attackRatios.boss'),
       ),
+      hpBonusRatio: _positive(hpBonus['ratio'], 'hpBonus.ratio'),
       places: PlaceRules(
         budgetPerPlace: _positive(places['budgetPerPlace'], 'budgetPerPlace'),
         minDivisor: _positiveInt(places['minDivisor'], 'minDivisor'),

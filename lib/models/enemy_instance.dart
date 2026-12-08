@@ -45,7 +45,7 @@ class EnemyInstance {
   final PackRole? packRole;
 
   /// m : sa part du budget sur son prix de base (spec P-05 vague 7, A11) ;
-  /// ses PV et sa Puissance de frappe sont ceux du fichier fois m. Un invoqué
+  /// ses PV et sa Puissance de frappe en suivent, à leurs ratios. Un invoqué
   /// prend celui de son invocateur (A16) ; 1 hors d'une rencontre composée.
   final double coefficient;
 
@@ -56,6 +56,19 @@ class EnemyInstance {
   /// m fois [attackRatio] : sa Puissance de frappe est celle du fichier fois
   /// ce coefficient, et la famille `attack` le lit.
   double get attackCoefficient => coefficient * attackRatio;
+
+  /// La part du bonus de PV qu'il prend de sa part du budget (B228), 1 par
+  /// défaut ; un invoqué prend celle de son invocateur.
+  final double hpBonusRatio;
+
+  /// 1 + [hpBonusRatio] × (m − 1) : ses PV sont ceux du fichier fois ce
+  /// coefficient.
+  double get hpCoefficient => hpCoefficientOf(coefficient, hpBonusRatio);
+
+  /// Le coefficient de PV d'un m et d'un ratio de PV bonus (B228) : le
+  /// fichier, plus [hpBonusRatio] du bonus que m lui donne.
+  static double hpCoefficientOf(double coefficient, double hpBonusRatio) =>
+      1 + hpBonusRatio * (coefficient - 1);
 
   /// k : les crans de tier ouvert au-dessus du sien, au budget de son nœud
   /// (A19) ; ce qu'ajoute une valeur douce.
@@ -171,6 +184,7 @@ class EnemyInstance {
     this.packRole,
     this.coefficient = 1,
     this.attackRatio = 1,
+    this.hpBonusRatio = 1,
     this.openTierSteps = 0,
     this.share = 0,
     this.isChampion = false,
@@ -194,6 +208,7 @@ class EnemyInstance {
     PackRole? packRole,
     double? coefficient,
     double? attackRatio,
+    double? hpBonusRatio,
     int? openTierSteps,
     double? share,
     bool? isChampion,
@@ -217,6 +232,7 @@ class EnemyInstance {
       packRole: clearPackRole ? null : (packRole ?? this.packRole),
       coefficient: coefficient ?? this.coefficient,
       attackRatio: attackRatio ?? this.attackRatio,
+      hpBonusRatio: hpBonusRatio ?? this.hpBonusRatio,
       openTierSteps: openTierSteps ?? this.openTierSteps,
       share: share ?? this.share,
       isChampion: isChampion ?? this.isChampion,
@@ -255,6 +271,7 @@ class EnemyInstance {
           .firstOrNull,
       coefficient: (json['coefficient'] as num?)?.toDouble() ?? 1,
       attackRatio: (json['attackRatio'] as num?)?.toDouble() ?? 1,
+      hpBonusRatio: (json['hpBonusRatio'] as num?)?.toDouble() ?? 1,
       openTierSteps: json['openTierSteps'] as int? ?? 0,
       share: (json['share'] as num?)?.toDouble() ?? 0,
       isChampion: json['isChampion'] as bool? ?? false,
@@ -303,6 +320,7 @@ class EnemyInstance {
       'packRole': packRole?.name,
       'coefficient': coefficient,
       'attackRatio': attackRatio,
+      'hpBonusRatio': hpBonusRatio,
       'openTierSteps': openTierSteps,
       'share': share,
       'isChampion': isChampion,

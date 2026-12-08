@@ -17,6 +17,9 @@
   "damping": {
     "exponent": 0.5
   },
+  "hpBonus": {
+    "ratio": 0.7
+  },
   "places": {
     "budgetPerPlace": 100,
     "minDivisor": 3

@@ -357,8 +357,11 @@ void main() {
 
       final view = ChampionReveal.escortView(champion, heavy);
 
-      expect(view.maxPv,
-          max(1, (slime.maxHp * champion.coefficient / 4).round()));
+      final vitality = EnemyInstance.hpCoefficientOf(
+        champion.coefficient / 4,
+        champion.hpBonusRatio,
+      );
+      expect(view.maxPv, max(1, (slime.maxHp * vitality).round()));
     });
 
     test('les pastilles suivent les familles : un Gel gagne k en douceur, un '

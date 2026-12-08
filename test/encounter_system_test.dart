@@ -486,18 +486,19 @@ void main() {
       final rats = EncounterSystem.share(rules, 28, [shipped('rat')]);
       expect(rats.single.coefficient, closeTo(28 / 17.75, 1e-9));
       expect(rats.single.share, 28);
-      // Les PV et la Puissance de frappe : le fichier fois m, arrondis.
+      // Les PV : le fichier fois 1 + 0,7 x (m - 1) (B228) ; la Puissance de
+      // frappe : le fichier fois m ; arrondis.
       final gobelin = CombatController.scaledShare(
         goblin.single,
         families: rules.families,
       );
-      expect(gobelin.stats.maxPv, 19); // 28 x 0,691
+      expect(gobelin.stats.maxPv, 22); // 28 x (1 + 0,7 x (0,691 - 1))
       expect(gobelin.stats.might, 3); // 5 x 0,691
       final rat = CombatController.scaledShare(
         rats.first,
         families: rules.families,
       );
-      expect(rat.stats.maxPv, 13); // 8 x 1,577
+      expect(rat.stats.maxPv, 11); // 8 x (1 + 0,7 x 0,577)
       expect(rat.stats.might, 5); // 3 x 1,577
     });
 
@@ -792,7 +793,7 @@ void main() {
       );
       expect(all.where((e) => e.isChampion), hasLength(1));
       for (final e in all) {
-        expect(e.stats.maxPv, (28 * e.coefficient).round());
+        expect(e.stats.maxPv, (28 * e.hpCoefficient).round());
         expect(e.openTierSteps, 1);
         expect(e.xpReward, e.share.round());
         expect(e.goldReward, (e.share * 0.26).round());
@@ -801,6 +802,64 @@ void main() {
       expect(
         state.scale,
         const CombatScale(act: 6, isElite: true),
+      );
+    });
+  });
+
+  group('Le ratio de PV bonus (B228)', () {
+    final brute = EnemyData(
+      id: 'brute_test',
+      maxHp: 30,
+      baseDamage: 5,
+      spritePath: 'brute.png',
+      shadowPath: 'brute_shadow.png',
+      intents: [
+        EnemyIntent([
+          EnemyEffect(
+            CardEffect(type: 'damage', value: 5),
+            EnemyEffectTarget.hero,
+          ),
+        ]),
+      ],
+    );
+
+    test('les PV prennent le fichier plus 0,7 du bonus de m ; la Puissance '
+        'de frappe ne change pas', () {
+      expect(rules.hpBonusRatio, 0.7);
+      expect(EnemyInstance.hpCoefficientOf(1, 0.7), 1);
+      expect(EnemyInstance.hpCoefficientOf(7, 0.7), closeTo(5.2, 1e-9));
+      expect(EnemyInstance.hpCoefficientOf(7, 1), 7,
+          reason: 'a 1, les PV suivent m entier');
+
+      final drawn = EncounterSystem.alone(rules, brute, act: 4);
+      final m = drawn.coefficient;
+      expect(drawn.hpCoefficient, closeTo(1 + 0.7 * (m - 1), 1e-9));
+      final enemy =
+          CombatController.scaledShare(drawn, families: rules.families);
+      expect(enemy.stats.maxPv, (30 * drawn.hpCoefficient).round());
+      expect(enemy.stats.maxPv, lessThan((30 * m).round()));
+      expect(enemy.stats.might, (5 * m).round());
+      expect(EnemyInstance.fromJson(enemy.toJson()).hpBonusRatio, 0.7);
+      expect(enemy.copyWith(coefficient: 3).hpCoefficient, closeTo(2.4, 1e-9),
+          reason: 'le ratio suit un m reecrit');
+    });
+
+    test('un ennemi boss_ garde ses PV ecrits', () {
+      final custom = EnemyData(
+        id: 'boss_liche',
+        maxHp: 300,
+        baseDamage: 20,
+        spritePath: '',
+        intents: [attackIntent(20)],
+      );
+      final drawn =
+          EncounterSystem.alone(rules, custom, act: 6, isBoss: true);
+      expect(drawn.hpCoefficient, 1);
+      expect(
+        CombatController.scaledShare(drawn, families: rules.families)
+            .stats
+            .maxPv,
+        300,
       );
     });
   });
@@ -848,6 +907,7 @@ void main() {
 
     test('l elite seule de l acte 4 : PV a m, degats et Puissance de frappe a '
         '0,8 x m, le Feu et le Poison a racine de m (B227)', () {
+      // Les PV au ratio de PV bonus (B228).
       final burner = EnemyData(
         id: 'braise_test',
         maxHp: 18,
@@ -888,7 +948,7 @@ void main() {
 
       final enemy =
           CombatController.scaledShare(drawn, families: rules.families);
-      expect(enemy.stats.maxPv, (18 * m).round());
+      expect(enemy.stats.maxPv, (18 * drawn.hpCoefficient).round());
       expect(enemy.stats.might, (3 * 0.8 * m).round());
       List<int> shown(EnemyIntent intent) => [
             for (final e in enemy.copyWith(currentIntent: intent)
@@ -918,7 +978,7 @@ void main() {
         for (final e in [...state.enemies, ...state.pendingEnemies]) {
           expect(e.attackCoefficient, closeTo(e.coefficient * ratio, 1e-9));
           expect(e.stats.might, (5 * e.attackCoefficient).round());
-          expect(e.stats.maxPv, (28 * e.coefficient).round());
+          expect(e.stats.maxPv, (28 * e.hpCoefficient).round());
         }
       }
     });

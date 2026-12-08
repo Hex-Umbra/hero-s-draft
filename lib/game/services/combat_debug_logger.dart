@@ -55,6 +55,7 @@ class CombatDebugLogger {
           ' part ${enemy.share.toStringAsFixed(2)},'
           ' m ${enemy.coefficient.toStringAsFixed(3)},'
           ' attaque ${enemy.attackCoefficient.toStringAsFixed(3)},'
+          ' pv ${enemy.hpCoefficient.toStringAsFixed(3)},'
           ' k ${enemy.openTierSteps}';
       buffer.writeln(buildLine(enemyLine, prefix: magenta, suffix: reset));
     }
