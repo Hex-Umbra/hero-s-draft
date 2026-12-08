@@ -370,7 +370,8 @@ void main() {
       expect(spawned.coefficient, closeTo(264 / 30, 1e-9));
       expect(spawned.stats.maxPv, 176); // 20 x 8,8
       expect(spawned.stats.currentPv, 176);
-      expect(spawned.stats.might, 44); // 5 x 8,8
+      // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
+      expect(spawned.stats.might, 35); // 5 x 8,8 x 0,8 = 35,2
       expect(spawned.openTierSteps, 0);
       expect(spawned.xpReward, 264);
       expect(spawned.goldReward, 69); // 264 x 0,26

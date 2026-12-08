@@ -49,6 +49,14 @@ class EnemyInstance {
   /// prend celui de son invocateur (A16) ; 1 hors d'une rencontre composée.
   final double coefficient;
 
+  /// Le ratio d'attaque de son nœud (B226), 1 par défaut ; un invoqué prend
+  /// celui de son invocateur.
+  final double attackRatio;
+
+  /// m fois [attackRatio] : sa Puissance de frappe est celle du fichier fois
+  /// ce coefficient, et la famille `attack` le lit.
+  double get attackCoefficient => coefficient * attackRatio;
+
   /// k : les crans de tier ouvert au-dessus du sien, au budget de son nœud
   /// (A19) ; ce qu'ajoute une valeur douce.
   final int openTierSteps;
@@ -123,6 +131,7 @@ class EnemyInstance {
     return effect.withScaledFields(
       (field, value) => switch (table.familyOf(type, statusId, field)) {
         EffectFamily.hp => max(1, (value * coefficient).round()),
+        EffectFamily.attack => max(1, (value * attackCoefficient).round()),
         EffectFamily.soft => value + openTierSteps,
         EffectFamily.asWritten || null => value,
       },
@@ -157,6 +166,7 @@ class EnemyInstance {
     this.auraMight = 0,
     this.packRole,
     this.coefficient = 1,
+    this.attackRatio = 1,
     this.openTierSteps = 0,
     this.share = 0,
     this.isChampion = false,
@@ -179,6 +189,7 @@ class EnemyInstance {
     int? auraMight,
     PackRole? packRole,
     double? coefficient,
+    double? attackRatio,
     int? openTierSteps,
     double? share,
     bool? isChampion,
@@ -201,6 +212,7 @@ class EnemyInstance {
       auraMight: auraMight ?? this.auraMight,
       packRole: clearPackRole ? null : (packRole ?? this.packRole),
       coefficient: coefficient ?? this.coefficient,
+      attackRatio: attackRatio ?? this.attackRatio,
       openTierSteps: openTierSteps ?? this.openTierSteps,
       share: share ?? this.share,
       isChampion: isChampion ?? this.isChampion,
@@ -238,6 +250,7 @@ class EnemyInstance {
           .where((role) => role.name == json['packRole'])
           .firstOrNull,
       coefficient: (json['coefficient'] as num?)?.toDouble() ?? 1,
+      attackRatio: (json['attackRatio'] as num?)?.toDouble() ?? 1,
       openTierSteps: json['openTierSteps'] as int? ?? 0,
       share: (json['share'] as num?)?.toDouble() ?? 0,
       isChampion: json['isChampion'] as bool? ?? false,
@@ -285,6 +298,7 @@ class EnemyInstance {
       'auraMight': auraMight,
       'packRole': packRole?.name,
       'coefficient': coefficient,
+      'attackRatio': attackRatio,
       'openTierSteps': openTierSteps,
       'share': share,
       'isChampion': isChampion,

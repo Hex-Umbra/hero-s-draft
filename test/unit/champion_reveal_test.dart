@@ -247,16 +247,19 @@ void main() {
       intents: [attackIntent(8)],
     );
 
-    /// Un champion, et un ennemi d'escorte du meme fichier, au budget [budget].
+    /// Un champion, et un ennemi d'escorte du meme fichier, au budget [budget]
+    /// et au ratio d'attaque [attackRatio] (B226).
     ({EnemyInstance champion, EnemyInstance escort}) crowned(
       EnemyData data,
-      double budget,
-    ) {
+      double budget, {
+      double attackRatio = 1,
+    }) {
       final shares = EncounterSystem.share(
         rules,
         budget,
         [data, data],
         champion: 1,
+        attackRatio: attackRatio,
       );
       return (
         escort: CombatController.scaledShare(shares[0], families: rules.families),
@@ -266,9 +269,15 @@ void main() {
     }
 
     test('PV, Puissance et pastilles a m / 2,5 : ceux d un ennemi d escorte du '
-        'meme tier', () {
-      for (final (data, budget) in [(slime, 200.0), (squelette, 370.0)]) {
-        final (:champion, :escort) = crowned(data, budget);
+        'meme tier, au ratio d attaque de l elite aussi (B226)', () {
+      for (final (data, budget, ratio) in [
+        (slime, 200.0, 1.0),
+        (squelette, 370.0, 1.0),
+        (slime, 200.0, rules.attackRatios.elite),
+        (squelette, 370.0, rules.attackRatios.elite),
+      ]) {
+        final (:champion, :escort) =
+            crowned(data, budget, attackRatio: ratio);
         final view = ChampionReveal.escortView(champion, rules);
 
         expect(champion.coefficient,

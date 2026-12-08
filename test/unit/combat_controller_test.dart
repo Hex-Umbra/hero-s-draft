@@ -97,11 +97,12 @@ void main() {
         expect(combatController.currentState.turnPhase, TurnPhase.player);
         expect(combatController.currentState.isCombatEnded, isFalse);
 
-        // Elite Node : 28 x 1,5 = 42, m = 1,4
+        // Elite Node : 28 x 1,5 = 42, m = 1,4 ; attaque 0,8 x m (B226)
         combatController.initializeCombat(1, MapNodeType.elite, [goblinData]);
         final eliteGoblin = combatController.currentState.enemies.first;
         expect(eliteGoblin.stats.maxPv, 28); // 20 * 1.4
-        expect(eliteGoblin.stats.might, 7); // 5 * 1.4
+        // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
+        expect(eliteGoblin.stats.might, 6); // 5 * 1.4 * 0.8 = 5.6
         expect(eliteGoblin.isChampion, isTrue);
 
         // Boss Node : 28 x 2 = 56, m = 1,867

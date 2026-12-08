@@ -59,6 +59,10 @@ void main() {
     expect(r.nodeMultipliers.elite, 1.5);
     expect(r.nodeMultipliers.boss, 2);
 
+    expect(r.attackRatios.normal, 1);
+    expect(r.attackRatios.elite, 0.8);
+    expect(r.attackRatios.boss, 1);
+
     expect(r.tierShareWeights, {1: 1.0, 2: 1.25, 3: 1.5});
     expect(r.weightCurve.floor, 0.25);
     expect(r.weightCurve.blendFrom, 0.8);
@@ -91,13 +95,14 @@ void main() {
     expect(price.effectPrice, 6);
   });
 
-  test('les familles livrees : A17, A18, A35, A36', () {
+  test('les familles livrees : A17, A18, A35, A36, B226', () {
     final r = rules();
     const hp = EffectFamily.hp;
+    const attack = EffectFamily.attack;
     const soft = EffectFamily.soft;
     const written = EffectFamily.asWritten;
 
-    expect(r.families.familyOf('damage', null, 'value'), hp);
+    expect(r.families.familyOf('damage', null, 'value'), attack);
     expect(r.families.familyOf('damage', null, 'hits'), written);
     expect(r.families.familyOf('damage', null, 'pierce'), written);
     expect(r.families.familyOf('armor', null, 'value'), hp);
@@ -170,6 +175,15 @@ void main() {
     expectRefused(
       (j) => (j['nodeMultipliers'] as Map<String, dynamic>)['elite'] = -1.5,
       'elite',
+    );
+    expectRefused((j) => j.remove('attackRatios'), 'attackRatios');
+    expectRefused(
+      (j) => (j['attackRatios'] as Map<String, dynamic>)['elite'] = 0,
+      'attackRatios.elite',
+    );
+    expectRefused(
+      (j) => (j['attackRatios'] as Map<String, dynamic>).remove('boss'),
+      'boss',
     );
     expectRefused(
       (j) => (j['tiers'] as Map<String, dynamic>)['openStep'] = 0,

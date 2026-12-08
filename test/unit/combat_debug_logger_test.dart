@@ -39,6 +39,7 @@ void main() {
                 data: mockEnemy,
                 share: 472.5,
                 coefficient: 7.875,
+                attackRatio: 0.8,
                 openTierSteps: 0,
                 isChampion: true,
                 xp: 473,
@@ -52,7 +53,7 @@ void main() {
       final log = printed.toString();
       expect(log, contains('budget 472.50 · places 3'));
       expect(log, contains('Test Enemy (Tier 2) champion'));
-      expect(log, contains('m 7.875, k 0'));
+      expect(log, contains('m 7.875, attaque 6.300, k 0'));
       expect(log, isNot(contains('Level')));
       expect(log, isNot(contains('PlayerPower')));
     });

@@ -9,6 +9,11 @@
     "elite": 1.5,
     "boss": 2
   },
+  "attackRatios": {
+    "normal": 1,
+    "elite": 0.8,
+    "boss": 1
+  },
   "places": {
     "budgetPerPlace": 100,
     "minDivisor": 3
@@ -50,7 +55,7 @@
     "goldPerBudget": 0.26
   },
   "families": [
-    { "type": "damage", "value": "hp", "hits": "asWritten", "pierce": "asWritten" },
+    { "type": "damage", "value": "attack", "hits": "asWritten", "pierce": "asWritten" },
     { "type": "armor", "value": "hp" },
     { "type": "break_armor", "value": "hp" },
     { "type": "apply_status", "statusId": "poison", "value": "hp", "duration": "asWritten" },

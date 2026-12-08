@@ -15,6 +15,7 @@ class EncounterShare {
     required this.data,
     required this.share,
     required this.coefficient,
+    required this.attackRatio,
     required this.openTierSteps,
     required this.isChampion,
     required this.xp,
@@ -28,6 +29,13 @@ class EncounterShare {
 
   /// m : sa part sur son prix de base ; 1 pour un ennemi `boss_` (A14).
   final double coefficient;
+
+  /// Le ratio d'attaque de son nœud (B226) ; 1 pour un ennemi `boss_`.
+  final double attackRatio;
+
+  /// m fois [attackRatio] : ce que prennent ses dégâts et sa Puissance de
+  /// frappe.
+  double get attackCoefficient => coefficient * attackRatio;
 
   /// k : les crans de tier ouvert au-dessus du sien (A19).
   final int openTierSteps;
@@ -72,6 +80,16 @@ class EncounterSystem {
   }) {
     final nodes = rules.nodeMultipliers;
     return isBoss ? nodes.boss : (isElite ? nodes.elite : nodes.normal);
+  }
+
+  /// Le ratio d'attaque du nœud (B226).
+  static double attackRatio(
+    EncounterRulesData rules, {
+    bool isBoss = false,
+    bool isElite = false,
+  }) {
+    final ratios = rules.attackRatios;
+    return isBoss ? ratios.boss : (isElite ? ratios.elite : ratios.normal);
   }
 
   /// Le budget d'un nœud de l'acte [act] : le budget normal fois le
@@ -167,12 +185,14 @@ class EncounterSystem {
   /// Le partage de [budget] entre les tirés [drawn] (A11) : la part de
   /// chacun suit son prix de base, le poids de son tier et, pour le
   /// [champion] (un indice dans [drawn]), le poids du champion ; la somme des
-  /// parts vaut [budget].
+  /// parts vaut [budget]. Le coefficient d'attaque de chacun est son m fois
+  /// [attackRatio], celui du nœud (B226).
   static List<EncounterShare> share(
     EncounterRulesData rules,
     double budget,
     List<EnemyData> drawn, {
     int? champion,
+    double attackRatio = 1,
   }) {
     double weightOf(int index) {
       final data = drawn[index];
@@ -193,7 +213,7 @@ class EncounterSystem {
     return [
       for (var i = 0; i < drawn.length; i++)
         _shareOf(rules, drawn[i], budget * weights[i] / total, budget,
-            isChampion: i == champion),
+            isChampion: i == champion, attackRatio: attackRatio),
     ];
   }
 
@@ -210,6 +230,7 @@ class EncounterSystem {
         rules,
         nodeBudget(rules, act, isBoss: isBoss, isElite: isElite),
         [data],
+        attackRatio: attackRatio(rules, isBoss: isBoss, isElite: isElite),
       ).single;
 
   static EncounterShare _shareOf(
@@ -218,17 +239,20 @@ class EncounterSystem {
     double share,
     double budget, {
     required bool isChampion,
-  }) =>
-      EncounterShare(
-        data: data,
-        share: share,
-        coefficient: isCustomBoss(data) ? 1 : share / basePrice(rules, data),
-        openTierSteps:
-            isCustomBoss(data) ? 0 : openTierSteps(rules, data.tier, budget),
-        isChampion: isChampion,
-        xp: (share * rules.revenue.xpPerBudget).round(),
-        gold: (share * rules.revenue.goldPerBudget).round(),
-      );
+    required double attackRatio,
+  }) {
+    final custom = isCustomBoss(data);
+    return EncounterShare(
+      data: data,
+      share: share,
+      coefficient: custom ? 1 : share / basePrice(rules, data),
+      attackRatio: custom ? 1 : attackRatio,
+      openTierSteps: custom ? 0 : openTierSteps(rules, data.tier, budget),
+      isChampion: isChampion,
+      xp: (share * rules.revenue.xpPerBudget).round(),
+      gold: (share * rules.revenue.goldPerBudget).round(),
+    );
+  }
 
   /// Un ennemi `boss_`, écrit à la main : il garde m = 1, k = 0 et ses
   /// stats écrites, effets compris (A14).
@@ -249,6 +273,7 @@ class EncounterSystem {
   }) {
     final rng = random ?? _rng;
     final budget = nodeBudget(rules, act, isBoss: isBoss, isElite: isElite);
+    final ratio = attackRatio(rules, isBoss: isBoss, isElite: isElite);
 
     if (isBoss) {
       final boss = _drawOne(
@@ -260,7 +285,9 @@ class EncounterSystem {
       return Encounter(
         budget: budget,
         places: 1,
-        enemies: boss == null ? const [] : share(rules, budget, [boss]),
+        enemies: boss == null
+            ? const []
+            : share(rules, budget, [boss], attackRatio: ratio),
       );
     }
 
@@ -282,7 +309,13 @@ class EncounterSystem {
 
     final entrants = isElite ? _entrantsOf(drawn) : 0;
     final champion = entrants > 0 ? rng.nextInt(entrants) : null;
-    final shares = share(rules, budget, drawn, champion: champion);
+    final shares = share(
+      rules,
+      budget,
+      drawn,
+      champion: champion,
+      attackRatio: ratio,
+    );
     if (champion != null) {
       // B11 : le champion prend la place du milieu des entrants, celle de
       // l'ennemi qui l'occupait devient la sienne ; les voisins d'une

@@ -6,6 +6,10 @@ enum EffectFamily {
   /// La valeur est multipliée par le coefficient de l'ennemi (× m).
   hp,
 
+  /// La valeur est multipliée par son coefficient d'attaque : m fois le
+  /// ratio d'attaque du nœud (B226).
+  attack,
+
   /// La valeur grandit d'un cran par tier ouvert (+ k).
   soft,
 
@@ -48,7 +52,8 @@ class EffectFamilyTable {
   }
 }
 
-/// Les trois multiplicateurs de nœud du budget (A3).
+/// Une valeur par type de nœud : les multiplicateurs du budget (A3), les
+/// ratios d'attaque (B226).
 class NodeMultipliers {
   final double normal;
   final double elite;
@@ -169,6 +174,11 @@ class EncounterRulesData {
 
   final NodeMultipliers nodeMultipliers;
 
+  /// Le ratio d'attaque de chaque nœud (B226) : la part de m que prennent les
+  /// dégâts et la Puissance de frappe d'un ennemi — PV, statuts et charges
+  /// gardent m entier.
+  final NodeMultipliers attackRatios;
+
   final PlaceRules places;
 
   /// Le poids de part du champion d'une élite, en plus de celui de son tier
@@ -205,6 +215,7 @@ class EncounterRulesData {
     required this.lateBase,
     required this.latePerAct,
     required this.nodeMultipliers,
+    required this.attackRatios,
     required this.places,
     required this.championWeight,
     required this.championReveal,
@@ -236,6 +247,7 @@ class EncounterRulesData {
   static const _rootKeys = [
     'budget',
     'nodeMultipliers',
+    'attackRatios',
     'places',
     'champion',
     'boss',
@@ -284,6 +296,7 @@ class EncounterRulesData {
     _checkKeys(json, _rootKeys, 'encounters');
     final budget = _section(json, 'budget', _budgetKeys);
     final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
+    final attack = _section(json, 'attackRatios', _nodeKeys);
     final places = _section(json, 'places', _placesKeys);
     final champion = _section(json, 'champion', _championKeys);
     final reveal = _section(champion, 'reveal', _revealKeys, 'champion.');
@@ -375,6 +388,11 @@ class EncounterRulesData {
         _positive(nodes['normal'], 'normal'),
         _positive(nodes['elite'], 'elite'),
         _positive(nodes['boss'], 'boss'),
+      ),
+      attackRatios: NodeMultipliers(
+        _positive(attack['normal'], 'attackRatios.normal'),
+        _positive(attack['elite'], 'attackRatios.elite'),
+        _positive(attack['boss'], 'attackRatios.boss'),
       ),
       places: PlaceRules(
         budgetPerPlace: _positive(places['budgetPerPlace'], 'budgetPerPlace'),

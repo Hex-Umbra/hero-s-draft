@@ -805,6 +805,135 @@ void main() {
     });
   });
 
+  group('Le ratio d attaque (B226)', () {
+    test('a l elite, chaque ennemi prend 0,8 x m en attaque ; au combat et au '
+        'boss, m entier ; un boss_ garde 1', () {
+      final random = Random(31);
+      for (final (type, ratio) in [
+        (MapNodeType.combat, 1.0),
+        (MapNodeType.elite, 0.8),
+        (MapNodeType.boss, 1.0),
+      ]) {
+        for (final act in [1, 4, 6, 12]) {
+          final encounter = compose(
+            [ratData, slimeData, goblinData, squeletteData],
+            act: act,
+            type: type,
+            random: random,
+          );
+          for (final e in encounter.enemies) {
+            expect(
+              e.attackCoefficient,
+              closeTo(e.coefficient * ratio, 1e-9),
+              reason: '$type acte $act',
+            );
+          }
+        }
+      }
+      final custom = EnemyData(
+        id: 'boss_liche',
+        maxHp: 300,
+        baseDamage: 20,
+        spritePath: '',
+        intents: [attackIntent(20)],
+      );
+      expect(
+        compose([custom], act: 6, type: MapNodeType.boss)
+            .enemies
+            .single
+            .attackCoefficient,
+        1,
+      );
+    });
+
+    test('l elite seule de l acte 4 : PV a m, degats et Puissance de frappe a '
+        '0,8 x m, le Feu et le Poison a m', () {
+      final burner = EnemyData(
+        id: 'braise_test',
+        maxHp: 18,
+        baseDamage: 3,
+        spritePath: 'braise.png',
+        shadowPath: 'braise_shadow.png',
+        intents: [
+          EnemyIntent([
+            EnemyEffect(
+              CardEffect(type: 'damage', value: 3),
+              EnemyEffectTarget.hero,
+            ),
+            EnemyEffect(
+              CardEffect(type: 'apply_status', value: 1, statusId: 'burn'),
+              EnemyEffectTarget.hero,
+            ),
+          ]),
+          EnemyIntent([
+            EnemyEffect(
+              CardEffect(type: 'damage', value: 3),
+              EnemyEffectTarget.hero,
+            ),
+            EnemyEffect(
+              CardEffect(
+                type: 'apply_status',
+                value: 2,
+                statusId: 'poison',
+                duration: 3,
+              ),
+              EnemyEffectTarget.hero,
+            ),
+          ]),
+        ],
+      );
+      final drawn = EncounterSystem.alone(rules, burner, act: 4, isElite: true);
+      final m = drawn.coefficient;
+      expect(drawn.attackCoefficient, closeTo(0.8 * m, 1e-9));
+
+      final enemy =
+          CombatController.scaledShare(drawn, families: rules.families);
+      expect(enemy.stats.maxPv, (18 * m).round());
+      expect(enemy.stats.might, (3 * 0.8 * m).round());
+      List<int> shown(EnemyIntent intent) => [
+            for (final e in enemy.copyWith(currentIntent: intent)
+                .effectiveIntent!
+                .effects)
+              e.effect.value,
+          ];
+      expect(shown(burner.intents[0]), [(3 * 0.8 * m).round(), (1 * m).round()]);
+      expect(shown(burner.intents[1]), [(3 * 0.8 * m).round(), (2 * m).round()]);
+      expect(EnemyInstance.fromJson(enemy.toJson()).attackCoefficient,
+          closeTo(0.8 * m, 1e-9));
+      expect(enemy.copyWith(coefficient: 2).attackCoefficient, closeTo(1.6, 1e-9),
+          reason: 'le ratio suit un m reecrit');
+    });
+
+    test('l ouverture d une elite pose le coefficient d attaque ; un combat '
+        'normal garde m', () {
+      for (final (type, ratio) in [
+        (MapNodeType.elite, 0.8),
+        (MapNodeType.combat, 1.0),
+      ]) {
+        final combat = container().read(combatProvider.notifier);
+        combat.initializeCombat(1, type, [goblinData], act: 6);
+        final state = combat.currentState;
+        for (final e in [...state.enemies, ...state.pendingEnemies]) {
+          expect(e.attackCoefficient, closeTo(e.coefficient * ratio, 1e-9));
+          expect(e.stats.might, (5 * e.attackCoefficient).round());
+          expect(e.stats.maxPv, (28 * e.coefficient).round());
+        }
+      }
+    });
+
+    test('un invoque prend le coefficient d attaque de son invocateur', () {
+      final combat = container().read(combatProvider.notifier);
+      combat.initializeCombat(1, MapNodeType.elite, [summonerTest], act: 6);
+      final summoner = combat.currentState.enemies
+          .firstWhere((e) => e.data.summon != null);
+      expect(combat.summon(summoner.id), isTrue);
+      final summoned = combat.currentState.enemies
+          .firstWhere((e) => e.summonerId == summoner.id);
+      expect(summoned.attackCoefficient, summoner.attackCoefficient);
+      expect(summoned.coefficient, summoner.coefficient);
+    });
+  });
+
   group('La place, le prix et le plateau (P-05 vague 4)', () {
     double price(EnemyData data) => EncounterSystem.basePrice(rules, data);
 

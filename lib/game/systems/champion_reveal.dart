@@ -202,21 +202,22 @@ class ChampionReveal {
   }
 
   /// La vue d'escorte de [champion] (B14) : ses valeurs à m / poids du
-  /// champion, au poids de [rules]. Ne lit que l'instance, ne l'écrit pas.
+  /// champion, au poids de [rules] — son ratio d'attaque gardé (B226). Ne lit
+  /// que l'instance, ne l'écrit pas.
   static EscortView escortView(
     EnemyInstance champion,
     EncounterRulesData rules,
   ) {
     final coefficient = champion.coefficient / rules.championWeight;
-    int scaled(int value) => max(1, (value * coefficient).round());
-    final maxPv = scaled(champion.data.maxHp);
+    final attack = coefficient * champion.attackRatio;
+    final maxPv = max(1, (champion.data.maxHp * coefficient).round());
     return EscortView._(
       champion.copyWith(
         coefficient: coefficient,
         stats: champion.stats.copyWith(
           maxPv: maxPv,
           currentPv: maxPv,
-          might: scaled(champion.data.baseDamage),
+          might: max(1, (champion.data.baseDamage * attack).round()),
         ),
       ),
     );

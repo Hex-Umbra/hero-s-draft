@@ -163,6 +163,7 @@ class CombatController extends Notifier<CombatState> {
             ? link.enemy
             : link.enemy.withTraits([...link.enemy.traits, pack]),
         coefficient: summoner.coefficient,
+        attackRatio: summoner.attackRatio,
         openTierSteps: summoner.openTierSteps,
         isBoss: state.scale.isBoss,
         families: summoner.families,
@@ -194,13 +195,15 @@ class CombatController extends Notifier<CombatState> {
   }
 
   /// Un ennemi de [data] à son coefficient m (spec P-05 vague 7, A11) : PV
-  /// et Puissance de frappe du fichier fois m, arrondis, au moins 1 ; sa
+  /// du fichier fois m, Puissance de frappe fois m × [attackRatio] (B226),
+  /// arrondis, au moins 1 ; sa
   /// part, sa marque de champion, k, l'XP et l'or posés tels quels. Sans
   /// intention : c'est l'entrée sur le plateau qui la tire.
   static EnemyInstance scaledEnemy(
     EnemyData data, {
     required EffectFamilyTable families,
     double coefficient = 1,
+    double attackRatio = 1,
     int openTierSteps = 0,
     double share = 0,
     bool isChampion = false,
@@ -208,19 +211,20 @@ class CombatController extends Notifier<CombatState> {
     int goldReward = 0,
     bool isBoss = false,
   }) {
-    int scaled(int value) => max(1, (value * coefficient).round());
-    final int maxPv = scaled(data.maxHp);
+    final attack = coefficient * attackRatio;
+    final int maxPv = max(1, (data.maxHp * coefficient).round());
     return EnemyInstance(
       data: data,
       stats: EntityStats(
         maxPv: maxPv,
         currentPv: maxPv,
         armure: 0,
-        might: scaled(data.baseDamage),
+        might: max(1, (data.baseDamage * attack).round()),
         critChance: data.critChance,
       ),
       isBoss: isBoss,
       coefficient: coefficient,
+      attackRatio: attackRatio,
       openTierSteps: openTierSteps,
       share: share,
       isChampion: isChampion,
@@ -241,6 +245,7 @@ class CombatController extends Notifier<CombatState> {
         drawn.data,
         families: families,
         coefficient: drawn.coefficient,
+        attackRatio: drawn.attackRatio,
         openTierSteps: drawn.openTierSteps,
         share: drawn.share,
         isChampion: drawn.isChampion,

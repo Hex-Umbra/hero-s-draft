@@ -53,7 +53,9 @@ class CombatDebugLogger {
       final champion = enemy.isChampion ? ' champion' : '';
       final enemyLine = '  - ${data.nameEn} (Tier ${data.tier})$champion,'
           ' part ${enemy.share.toStringAsFixed(2)},'
-          ' m ${enemy.coefficient.toStringAsFixed(3)}, k ${enemy.openTierSteps}';
+          ' m ${enemy.coefficient.toStringAsFixed(3)},'
+          ' attaque ${enemy.attackCoefficient.toStringAsFixed(3)},'
+          ' k ${enemy.openTierSteps}';
       buffer.writeln(buildLine(enemyLine, prefix: magenta, suffix: reset));
     }
 
