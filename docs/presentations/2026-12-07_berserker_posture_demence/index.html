@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Posture de rage + Démence : le cœur qui bat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une majeure posee en couche sur une signature validee, montree en maquette animee
+   IDEA    les memes codes que les maquettes des couches du Paladin du 07/12 et que celle du cri de guerre
+   PICTURE le combat rejoue en boucle, sur le vrai decor, le Berserker livre, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idee et la couche, cyan pour ce que le moteur dessine
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idee, des grilles de figures animees */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une majeure, une couche</p>
+  <h1>La Posture de rage + Démence : le cœur qui bat</h1>
+  <div class="idea"><span class="lab">L'idée</span><p><b>Démence</b> est une majeure de la Posture de rage : pendant 3 tours, le Berserker gagne 1 Puissance au début du tour (le statut <code>might_regen</code>). Elle ne remplace pas le cri de guerre : elle y ajoute une <b>couche</b> <code>persist</code>, un état du héros lié à ce statut, qui bat comme un cœur. Au cri, un premier battement, double : l'aura et les griffures pulsent, les bords de l'écran palpitent en rouge sombre. Entre les tours, ses griffures gardent une braise sourde qui bat lentement. Au début de chaque tour, le battement fort, et +1 Puissance. Après le troisième, la braise s'éteint.</p><p><b>Idée retenue par le propriétaire le 07/12</b>, avec la base (« un battement de cœur rouge au début de chaque tour »), construite après la validation du cri de guerre (version 2, le cri à l'appui).</p><p><b>Validée par le propriétaire le 08/12.</b></p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt, avec et sans Démence, puis deux débuts de tour plus tard. Le Berserker y est son sprite livré, sans aucune retouche ; tout le reste est dessiné par le moteur, en cyan dans les tableaux, et ce que la couche ajoute est en orange. La base est <a href="https://claude.ai/artifact/GxYweSVs6Lwf7mS3Sq6fxS">le cri de guerre validé</a>, reprise telle quelle. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <button id="layer" type="button" aria-pressed="true">Avec Démence</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#couche">La couche</a><a href="#tours">Les tours suivants</a><a href="#comparer">Sans, avec</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="couche">
+  <h2>Le cri, puis le premier battement</h2>
+  <p class="context">Tout se passe comme dans la base : à l'appui, les griffures s'allument, il hurle, l'écran secoue, la Puissance passe à 2, la carte piochée arrive, l'aura de braises s'installe. <b>Puis, à 0,62 s, le premier battement</b>, double comme un cœur (« boum-boum », le second coup 0,17 s après, plus faible) : l'aura gonfle, les griffures reflambent, une lueur rouge sombre bat au dos, il se soulève de 2 px, l'écran descend de 2 px et remonte, un anneau rouge sombre s'ouvre au sol à chaque coup, les bords de l'écran palpitent en rouge sombre. La languette ✊ 1 (le statut, la Puissance qui reviendra) sort sous la languette ⚡ 2. Plus tard dans le tour, à 2,12 s, un battement sourd, sur les griffures seules.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="majeure" data-toggle="1" data-view="full" aria-label="La Posture de rage avec Démence, écran entier : le cri, puis un battement de cœur rouge, et la languette du statut."></canvas></div><figcaption><b>L'écran entier.</b> Le bouton « Avec Démence » montre la base, sans la couche.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-toggle="1" data-view="crop" aria-label="Autour du Berserker : le battement, les deux languettes."></canvas></div><figcaption><b>Autour du Berserker.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="majeure" data-toggle="1" data-view="back" aria-label="Le dos du Berserker, grossi trois fois : les griffures battent."></canvas></div><figcaption><b>Le dos, ×3</b>, sans lissage : les griffures.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="s" id="tours">
+  <h2>Les tours suivants : la braise, et le battement fort</h2>
+  <p class="context"><b>Entre les tours</b>, la Puissance de la base a expiré et son aura s'est éteinte. Il ne reste que la couche : les griffures gardent une braise sourde, à un cinquième de leur éclat, qui bat lentement, un battement toutes les 1,5 s ; la languette ✊ 1 est seule. <b>Au début de chaque tour</b>, le battement fort : l'aura gonfle d'un coup, les griffures flambent, l'écran descend de 3 px puis 2 px et remonte, deux anneaux au sol, les bords de l'écran palpitent. +1 Puissance flotte, le blason passe à 1, la languette ⚡ 1 sort. <b>Comme il a de nouveau de la Puissance, l'aura de braises de la base revient pour ce tour</b> : elle est liée à la Puissance, pas à la signature, et la couche n'a rien à dessiner pour elle. <b>Au troisième tour</b>, après le battement fort, un dernier battement, faible, à 2,30 s ; la braise s'éteint en 0,6 s avec une volute de fumée, la languette ✊ part et ⚡ remonte à sa place. L'aura de la Puissance reste jusqu'à la fin de ce tour, comme dans la base.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="tour1" data-view="crop" aria-label="Un début de tour : la braise sourde, puis le battement fort, +1 Puissance et l'aura qui revient."></canvas></div><figcaption><b>Un début de tour</b>, en boucle : la braise, le début du tour à 0,90 s, le battement fort à 1,00 s.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="tour3" data-view="crop" aria-label="Le troisième et dernier début de tour : le battement fort, puis un dernier battement faible, la braise s'éteint, la languette du statut part."></canvas></div><figcaption><b>Le troisième tour</b> : le battement fort, puis le dernier, faible, à 2,30 s ; la braise s'éteint.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="turnsteps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> La forme du battement (deux bosses, la seconde à 75 %, 0,17 s plus tard), sa force (0,7 au cri, 1 au début du tour, 0,45 pour le dernier), le coup sourd de l'écran (3 puis 2 px, sur 0,11 s : une pulsation, pas une secousse), les anneaux au sol, la vignette rouge sombre, la braise à un cinquième, le rythme de 1,5 s entre les tours, la volute de fumée. Le tour des ennemis est sauté : leurs PV et leurs intentions ne bougent pas. L'ordre des languettes (✊ au-dessus de ⚡ aux débuts de tour) suit l'ordre d'arrivée des statuts, à vérifier dans <code>status_readout.dart</code>. Le HUD à 1 de Puissance est une retouche de la capture (<code>hud_demence.py</code>).</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Sans Démence, et avec</h2>
+  <p class="context">Le même cri, côte à côte. Sans Démence, le cri, puis l'aura. Avec Démence, le premier battement s'ajoute à 0,62 s et la languette ✊ sort ; rien d'autre ne change.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="cmp" aria-label="Sans Démence : le cri de guerre validé."></canvas></div><figcaption><span class="big">Sans</span><br><b>Le cri de guerre validé.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="cmp" aria-label="Avec Démence : le cri, puis un battement de cœur rouge."></canvas></div><figcaption><span class="big">0,62 s</span><br><b>Avec Démence</b> : le premier battement.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment le réaliser</h2>
+  <p class="context">Aucune image à produire. La couche est déclarée dans l'évolution <code>berserk</code> de la signature, avec le même verbe que Sentence, Consécration et l'Égide durable : <code>persist</code>. L'élément dessiné, <code>heartbeat</code>, est nouveau ; il réutilise les calques des griffures et de l'aura que la base calcule déjà depuis le sprite.</p>
+  <pre><code>assets/data/classes/berserker/skills/rage_form.json   l'évolution berserk</code></pre>
+  <pre><code>{
+  "id": "berserk",
+  "tier": "major",
+  ...
+  "vfx": { "persist": { "draw": "heartbeat", "on": "actor", "while": "might_regen", "pulse": "statusTick" } }
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>Le cri</td><td>Rien : la séquence <code>war_cry</code> de la base, validée, est jouée telle quelle.</td></tr>
+        <tr><td>La couche</td><td>Un composant d'état sur l'entité du héros, comme l'aura : il s'allume quand <code>might_regen</code> apparaît, entretient la braise des griffures et son battement lent, et s'éteint quand le statut part. <code>pulse: "statusTick"</code> : il joue le battement fort chaque fois que le statut agit, au début du tour. Il ne possède aucune règle : il rend un état.</td></tr>
+        <tr><td>Le premier battement</td><td>Au cri, le statut vient d'apparaître : le composant joue un premier battement, plus faible (0,7), à 0,62 s. La languette ✊ sort avec lui plutôt qu'au cri : c'est une décision de construction, comme l'impact propre de Sentence.</td></tr>
+        <tr><td>L'aura aux débuts de tour</td><td>Rien à écrire : l'aura de la base est liée à la Puissance (<code>might</code>). Quand la Démence en redonne 1, elle revient d'elle-même pour ce tour.</td></tr>
+        <tr><td>Les primitives</td><td>Le coup sourd de l'écran est la secousse de la base, réglée autrement (verticale, 3 px, 0,11 s) ; la vignette et l'onde au sol sont celles du cri, en rouge sombre.</td></tr>
+        <tr><td>À trancher</td><td>Comment le composant apprend que le statut a agi (un signal, ou la lecture du gain de Puissance), comme pour l'Égide durable ; et <code>while</code> lie la braise au statut quelle que soit sa source.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la couche, la condition du composant (le statut présent) et le déclenchement du battement à chaque action du statut. Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Le nom <code>heartbeat</code> et ses réglages (la force des battements, le rythme de la braise) sont à écrire avec le reste du document des effets.</p>
+</section>
+
+<footer>
+  <p>Le décor, les ennemis, le Berserker, son HUD et ses deux médaillons viennent de la maquette du cri de guerre (<code>../2026-12-07_berserker_posture_cri_de_guerre/</code>), recopiés ici ; le HUD à 2 de Puissance est sa retouche (<code>hud_puissance.py</code>), celui à 1 en est une autre (<code>hud_demence.py</code>). Les débuts de tour suivent la maquette de l'Égide durable en runes (<code>../2026-12-07_paladin_bouclier_egide_runes/</code>). La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_berserker_posture_demence.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature et la majeure (<code>classes/berserker/skills/rage_form.json</code> : Démence, 1 Puissance au début du tour pendant 3 tours, le statut <code>might_regen</code>), l'icône de la majeure (<code>effect_icons.json</code>), les émojis des statuts, ⚡ et ✊ (<code>status_readout.dart</code>), la languette (<code>status_tabs.dart</code>, <code>ornament_layout.dart</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.DemenceRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [460, 380, 1000, 700, 1], cmp: [520, 400, 880, 680, 1], back: [880, 660, 160, 140, 3] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const row = ([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + (typeof b === "string" ? b : fr(b) + " s") + "</td><td>" + d + "</td></tr>";
+const ROWS = [
+  ["", "L'appui", 0, 0, "Le joueur touche le médaillon de la Posture de rage."],
+  ["engine", "Le cri", T.cry, T.cry + 0.6, "La base, telle quelle : les griffures en lave, les ondes, la secousse de 8 px, les bords rouges, les braises ; ⚡ 2."],
+  ["engine", "La carte piochée", T.card, T.card + T.cardFly, "La base, telle quelle."],
+  ["hit", "Le premier battement", T.beat1, T.beat1 + T.gap + 0.34, "Deux coups, 0,17 s d'écart : l'aura et les griffures pulsent, le coup sourd de l'écran, deux anneaux au sol, les bords qui palpitent en rouge sombre. La languette ✊ 1 sort."],
+  ["hit", "Un battement sourd", T.beat1 + T.slow, T.beat1 + T.slow + T.gap + 0.34, "Sur les griffures seules, plus faible. Il revient toutes les 1,5 s tant que dure le statut."],
+];
+const TURN = [
+  ["hit", "La braise", 0, T.turn, "Entre les tours : pas de Puissance, pas d'aura ; les griffures à un cinquième de leur éclat, un battement sourd à 0,20 s. ✊ 1 seule."],
+  ["", "Le début du tour", T.turn, T.turn, "Le tour du joueur commence ; le statut agit."],
+  ["hit", "Le battement fort", T.pulse, T.pulse + T.gap + 0.34, "L'aura gonfle, les griffures flambent, l'écran descend de 3 puis 2 px, deux anneaux, les bords palpitent."],
+  ["engine", "+1 Puissance", T.gain, T.gain + 1.2, "Le « +1 » flotte, le blason passe à 1, la languette ⚡ 1 sort sous ✊ ; l'aura de la base revient pour ce tour."],
+  ["hit", "Tour 3 : le dernier battement", T.last, T.last + T.gap + 0.34, "Faible : les griffures, un anneau, une palpitation légère."],
+  ["hit", "Tour 3 : la braise s'éteint", T.leave, T.leave + T.out, "Une volute de fumée monte du dos, la languette ✊ part, ⚡ remonte. L'aura de la Puissance reste jusqu'à la fin du tour."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(row).join("");
+document.getElementById("turnsteps").innerHTML = TURN.map(row).join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), layerBtn = document.getElementById("layer");
+const clockEl = document.getElementById("clock");
+let speed = 1, paused = false, withLayer = true, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.beat1 + 0.05; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+  layerBtn.setAttribute("aria-pressed", String(withLayer));
+  layerBtn.textContent = withLayer ? "Avec Démence" : "Sans Démence";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+layerBtn.addEventListener("click", () => { withLayer = !withLayer; syncButtons(); });
+syncButtons();
+
+function draw(cv, t) {
+  const key = cv.dataset.toggle && !withLayer ? "base" : cv.dataset.key, sctx = sceneCtx(key);
+  const tt = FROZEN !== null ? FROZEN : t % R.CYCLES[key];
+  if (sctx.t !== tt) { R.render(sctx, key, tt); sctx.t = tt; }
+  const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+  cctx.imageSmoothingEnabled = v[4] === 1;
+  cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  for (const cv of (FROZEN !== null ? canvases : visible)) draw(cv, clock);
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE, rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "appui + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

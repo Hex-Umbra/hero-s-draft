@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Frappe téméraire + Fauchage : la hache qui traverse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une majeure en couche sur une signature validée, montrée en maquette animée
+   IDEA    les mêmes codes que les maquettes des Frappes du 04/12 et du crachat du Slime
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Berserker livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une majeure, une couche</p>
+  <h1>La Frappe téméraire + Fauchage : la hache qui traverse</h1>
+  <div class="idea"><span class="lab">L'idée</span><p><i>Fauchage</i> est une majeure de la Frappe téméraire : elle touche tous les ennemis. Elle ne remplace pas le lancer de la hache, validé le 07/12 : elle y ajoute une <b>couche</b>, déclarée dans son évolution. Même élan, même départ ; mais la hache ne retombe pas devant la cible. Elle décrit une boucle à gauche du Kobold et fauche la ligne des ennemis, de gauche à droite : le Kobold, le Gobelin, puis le Rat, une entaille rouge et un « -15 » à chaque passage. Au-delà du dernier, elle s'éteint en braises, en vol. Elle ne revient pas.</p><p>Retenue comme idée par le propriétaire le 07/12, avec la base. <b>Proposition, à valider par le propriétaire.</b></p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt, avec et sans la majeure. Tout ce qui précède le premier passage vient de la base, sans changement : le Berserker livré, seulement penché puis jeté en avant, la lueur rouge sur sa hache, la copie rouge qui s'arrache de son épaule à la même vitesse, dans le même sens. La base est <a href="https://claude.ai/artifact/GixujQWZdShevtSjzvHQjW">la maquette du lancer</a>. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <button id="layer" type="button" aria-pressed="true">Avec Fauchage</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#couche">La couche</a><a href="#temps">Les temps</a><a href="#comparer">Sans, avec</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="couche">
+  <h2>La hache qui traverse</h2>
+  <p class="context">Le joueur touche la Frappe téméraire, puis le Kobold : la signature vise tous les ennemis, les trois s'allument. Le Berserker se penche en arrière et lance sa grande hache, comme dans la base. Elle monte à gauche, passe au-dessus du Kobold, redescend à sa gauche et revient à hauteur des corps : elle traverse le Kobold à 0,54 s, l'instant de l'impact de la base, puis le Gobelin à 0,66 s, puis le Rat à 0,78 s. À chaque passage, une entaille rouge en travers de l'ennemi, dans le sens de la hache, un éclair, des étincelles et des éclats projetés vers l'avant, la secousse et l'éclat rouge de l'ennemi, ses 15 dégâts, son « -15 ». L'écran secoue un peu aux deux premiers passages, et comme dans la base au dernier. Puis elle file encore, ralentit et s'éteint en braises, en vol.</p>
+  <p class="context">Le bouton <b>Avec Fauchage</b> rejoue la même boucle sans la majeure : la base validée, la hache plantée devant le Kobold.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="majeure" data-view="full" data-toggle="1" aria-label="Écran entier : la hache rouge du Berserker décrit une boucle et traverse le Kobold, le Gobelin puis le Rat."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="ligne" data-toggle="1" aria-label="La ligne des trois ennemis."></canvas></div><figcaption><b>La ligne des ennemis.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="majeure" data-view="zoom" data-toggle="1" aria-label="Zoom ×2 sur le Kobold : l'entaille du premier passage."></canvas></div><figcaption><b>Le Kobold, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="temps">
+  <h2>Les temps</h2>
+  <p class="context">En secondes depuis le toucher de la cible, l'instant où la signature est jouée. En orange, ce que la couche ajoute ou change.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> La trajectoire : une courbe par sept points datés, aux vitesses continues, qui part de l'épaule avec la vitesse du lancer validé, monte à (770, 300), redescend à gauche du Kobold à (452, 352), puis passe par le centre de chaque ennemi ; environ 3 400 px/s, la vitesse de la base. La rotation, celle de la base, un peu plus de six tours par seconde. Un passage toutes les 0,12 s. L'entaille : 230, 190 et 130 px, à la taille de chaque ennemi, inclinée vers le haut. La secousse de l'écran : 3 px pendant 0,10 s aux deux premiers passages, 6 px pendant 0,16 s au dernier, celle de la base. La fin : elle file encore, ralentit et s'éteint en 0,24 s.</p>
+  <p class="assume"><b>Pourquoi une secousse plus forte au dernier passage.</b> Trois secousses égales, à 0,12 s d'écart, se fondraient en un tremblement continu de 0,4 s, sans coup lisible. Deux légères puis une forte font un crescendo : on sent chaque passage, et le dernier ferme le coup avec la secousse de la base.</p>
+  <p class="assume"><b>Ce que la capture fige.</b> Le décor et le HUD sont une capture du jeu : la jauge de mana reste à 2/3 et les barres de vie des ennemis ne baissent pas après les « -15 ». Pour passer du côté droit du Kobold à sa gauche, la hache passe un instant au-dessus de sa tête, près de sa ligne de statuts : c'est le prix de la boucle ; elle n'y reste que trois images.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Sans la majeure, avec</h2>
+  <p class="context">À gauche, la Frappe téméraire validée : la hache se plante devant le Kobold. À droite, avec Fauchage : le même lancer, puis la hache traverse les trois ennemis. Le premier « -15 » tombe au même instant, 0,54 s ; les deux autres suivent à 0,12 s d'écart.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="ligne" aria-label="Sans Fauchage : la hache se plante devant le Kobold."></canvas></div><figcaption><span class="big">1 coup</span><br><b>Sans Fauchage</b> : la base, plantée à 0,54 s.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="ligne" aria-label="Avec Fauchage : la hache traverse les trois ennemis."></canvas></div><figcaption><span class="big">3 coups</span><br><b>Avec Fauchage</b> : 0,54, 0,66 et 0,78 s.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment la réaliser · les données</h2>
+  <p class="context">Aucune image à produire : la hache est celle de la base. Comme toutes les majeures, Fauchage déclare sa couche dans son évolution, sous <code>vfx</code>, avec l'un des trois verbes, <code>repeat</code> (qui est touché), <code>amplify</code> (avec quelle force), <code>persist</code> (ce qui reste). Elle change déjà la cible, <code>"target": "allEnemies"</code> ; sa couche dit comment la séquence de la base s'étend aux cibles.</p>
+  <pre><code>assets/data/classes/berserker/skills/reckless_strike.json   évolution cleave, "vfx"
+assets/data/vfx/rage_axe_throw.json                         la séquence de la base, inchangée</code></pre>
+  <pre><code>{
+  "id": "cleave",
+  "tier": "major",
+  "target": "allEnemies",
+  "vfx": { "repeat": "perTarget", "path": "chain", "end": "embers" }
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>Deux <code>repeat</code></td><td><b>Rayonnement</b>, sur le Châtiment (<code>"repeat": "perTarget"</code>), rejoue la salve sur chaque cible, <b>ensemble</b> : neuf épées tombent en même temps. <b>Fauchage</b> ajoute <code>"path": "chain"</code> : une <b>seule</b> copie visite les cibles l'une après l'autre, dans l'ordre de l'écran. Le même verbe, deux façons de l'étendre ; <code>path</code> les distingue, et vaut <code>"together"</code> par défaut.</td></tr>
+        <tr><td>Le trajet</td><td>Le <code>volley</code> de la base garde son départ (<code>"from": "actor_weapon"</code>, <code>arc</code>, <code>spin</code>) ; avec <code>chain</code>, il ne se plante pas (<code>plant</code> ignoré) : le moteur trace une courbe qui entre par la gauche de la première cible et passe par le centre de chaque cible, à la vitesse du vol de la base, un passage toutes les 0,12 s.</td></tr>
+        <tr><td>Les passages</td><td>L'impact de la base se rejoue à chaque passage, sur sa cible : ses dégâts, sa secousse, son « -15 ». Son effet visuel n'est plus <code>groundHit</code> mais une entaille (<code>slash</code>), puisque rien ne touche le sol. La secousse de l'écran : légère aux passages, celle de la base au dernier.</td></tr>
+        <tr><td>La fin</td><td><code>"end": "embers"</code> : au-delà de la dernière cible, la copie file encore et s'éteint en braises, en vol. Rien ne revient au héros.</td></tr>
+        <tr><td>Le cumul</td><td>Avec <b>Dévastation</b> (<code>amplify</code>), la hache embrasée et plus grosse fait le même trajet : la couche <code>amplify</code> change la copie et ses impacts, <code>repeat</code> change le trajet ; elles ne se touchent pas.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : l'ordre des passages (de gauche à droite à l'écran), leurs instants, une cible morte au passage précédent, une seule cible (Fauchage ressemble alors à la base, sans se planter). Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> <code>path</code>, <code>end</code> et <code>slash</code> sont à écrire avec le reste du document. <b>À trancher :</b> l'ordre des passages (l'ordre de l'écran ici, ou l'ordre des ennemis dans le combat) ; ce que fait la hache si un ennemi meurt avant son passage (elle le saute ici).</p>
+</section>
+
+<footer>
+  <p>Le décor, les ennemis, le Berserker, son HUD et la grande hache viennent de la maquette du lancer (<code>../2026-12-07_berserker_frappe_temeraire_lancer/</code>, validée le 07/12), recopiés ici sans retouche. La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_berserker_frappe_temeraire_fauchage.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature et sa majeure (<code>classes/berserker/skills/reckless_strike.json</code> : 15 dégâts, 2 mana, l'évolution <code>cleave</code>, « Touche tous les ennemis », <code>"target": "allEnemies"</code>), la couleur de la classe (<code>classes/berserker/class.json</code> : #F44336), la secousse et l'éclat rouge des ennemis, leurs particules, le contour ambre des cibles (<code>silhouette_fx.dart</code>), les nombres flottants (<code>floating_text.dart</code>). Les maquettes citées : <a href="https://claude.ai/artifact/GixujQWZdShevtSjzvHQjW">le lancer</a>, la base ; <a href="https://claude.ai/artifact/JmqGLhjtW9YMxzGHCCqZoc">Rayonnement</a>, l'autre <code>repeat</code>. C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.FauchageRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], ligne: [360, 200, 1440, 560, 1], zoom: [430, 290, 300, 320, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const H = T.hits;
+const ROWS = [
+  ["engine", "L'élan", 0, T.wind, "Comme la base : le Berserker se penche en arrière, une lueur rouge monte sur la grande hache de son épaule."],
+  ["engine", "Le lancer", T.throw, T.throw + 0.12, "Comme la base : une copie rouge s'arrache de son épaule dans un éclair blanc ; il se jette en avant, puis revient."],
+  ["layer", "La boucle", T.throw, H[0], "Elle monte à gauche en tournoyant, passe au-dessus du Kobold, redescend à sa gauche et revient à hauteur des corps."],
+  ["hit", "Le Kobold", H[0], H[0] + 0.3, "Elle le traverse : l'entaille, l'éclair, les étincelles et les éclats ; sa secousse, ses 15 dégâts, le « -15 ». L'écran secoue un peu (3 px)."],
+  ["hit", "Le Gobelin", H[1], H[1] + 0.3, "Le même passage, 0,12 s plus tard."],
+  ["hit", "Le Rat", H[2], H[2] + 0.3, "Le même passage ; l'écran secoue comme dans la base (6 px, " + fr(T.shake) + " s)."],
+  ["layer", "Les braises", T.fade0, T.fade0 + T.fade, "Elle file encore, ralentit et s'éteint en braises, en vol. Rien ne revient au Berserker."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr" + (c === "hit" ? " class=\"hit\"" : c === "engine" ? " class=\"engine\"" : " style=\"color: var(--accent)\"") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(b) + " s</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), layerBtn = document.getElementById("layer");
+const clockEl = document.getElementById("clock");
+let speed = 1, paused = false, layer = true, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + H[1] + 0.03; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+  layerBtn.setAttribute("aria-pressed", String(layer));
+  layerBtn.textContent = layer ? "Avec Fauchage" : "Sans Fauchage";
+  for (const cv of canvases) if (cv.dataset.toggle) cv.dataset.key = layer ? "majeure" : "base";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+layerBtn.addEventListener("click", () => { layer = !layer; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "toucher + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>
