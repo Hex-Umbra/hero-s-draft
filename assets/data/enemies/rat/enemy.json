@@ -10,7 +10,6 @@
   "shadowPath": "assets/data/enemies/rat/sprite_shadow.png",
   "tier": 1,
   "critChance": 5,
-  "place": 0.5,
   "intents": [
     {
       "effects": [

@@ -16,7 +16,7 @@
 |:---:|:---|:---|:---|:---:|:---:|:---|
 | 1 | **Le langage des intentions** | Une intention est une liste d'effets, celle des cartes ; un effet part d'un lanceur, héros ou ennemi, vers sa cible | tous | ✅ les cartes | **3** | B1, B6, B62 |
 | 2 | **Le prix d'un effet** | Ce qu'un effet ajoute au coût d'un ennemi dans le budget d'un combat ; sans lui, un ennemi qui empoisonne « ne coûte rien » | tous les ennemis neufs | — | **4**, revu en **7** | B58 (+6), B64 |
-| 3 | **La demi-place** | Un ennemi prend une part de place à la composition d'un combat : deux rats pour une place ; le plateau porte six cartes au plus | Rat | — | **4** | B3, B28, B7, B17, B30 |
+| 3 | **La demi-place** | Un ennemi prend une part de place à la composition d'un combat : deux rats pour une place ; le plateau porte six cartes au plus. Le format l'admet toujours, mais plus aucun ennemi ne la porte : le Rat tient une place entière depuis le 08/12 (B225) | — (le Rat jusqu'au 08/12) | — | **4** | B3, B28, B7, B17, B30 |
 | 4 | **Plusieurs coups** | Une attaque en N coups, chacun résolu à part ; se lit « 3×2 », l'icône suit le total | Loup des ombres | ✅ `hits` | **5** | B54, B170 |
 | 5 | **Poser un statut ou une charge** | Poison, Faiblesse, Vulnérable, Gel, Feu, Foudre, sur le héros | Araignée, slimes de givre, de braise et d'orage ; puis Squelette, Zombie, Harpie, Faucheuse, Sorcière ; Élémentaires, Aberration, Chimère | ✅ | **4** | B5, B53, B167 |
 | 6 | **Vol de vie** | L'ennemi se soigne d'une part des dégâts qu'il inflige | Corbeau | ✅ statut et rune | **4** | B53 |

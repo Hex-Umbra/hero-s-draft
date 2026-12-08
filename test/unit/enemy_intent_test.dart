@@ -525,7 +525,7 @@ void main() {
         List<Object?>,
         List<Object?>,
       )>{
-        'rat': ('Rat', 'Rat', 8, 3, 0.5, [
+        'rat': ('Rat', 'Rat', 8, 3, 1.0, [
           {
             'effects': [strike(3)],
           },

@@ -373,6 +373,14 @@ Tranchées le 08/12 par le propriétaire, sur la page <https://claude.ai/artifac
 | **B223** | *Tranche Q8 ; complète B207.* **Les durées et la taille de la sélection sont celles de la vidéo**, en donnée : la roulette part à 0,8 s, neuf sauts de 0,14 à 0,50 s, l'échange à 3,6 s en 1,0 s, la croissance à 4,6 s en 0,7 s, jusqu'à ×1,15. | 08/12 |
 | **B224** | *Tranche Q9 ; complète B207.* **Une élite d'un seul ennemi reçoit sa couronne sans roulette** : elle se pose, sans tirage à montrer. | 08/12 |
 
+### 1.23. Le playtest du 08/12, sur la branche de la vague 7
+
+Tranchée le 08/12 par le propriétaire, au vu du journal d'un run Paladin mort à la seconde élite de l'acte 3 : deux Rats, dont un champion à 118 PV et 44 dégâts, un pic de 62 % pour une cible de 20 à 40 %. Cause : un Rat payait la moitié de son prix (A10, le prix fois la place), et la vague 7 tire sa force de sa part divisée par son prix — chaque Rat portait deux fois la menace que sa part payait.
+
+| N° | Décision | Date |
+|:---|:---|:---|
+| **B225** | *Remplace B3 et B28 pour le Rat.* **Le Rat tient une place entière, et ne vient donc plus en paire** : il paie son prix plein (17,75), et une place de Rat vaut son budget comme celle de tout ennemi. Le Rat alpha n'y change rien en combat — il invoque toujours deux Rats —, mais il réserve désormais trois places à la composition, au lieu de deux. La demi-place reste admise par le format, sans ennemi pour la porter. | 08/12 |
+
 ### 1.8. L'histoire de l'ordre des vagues
 
 Pour mémoire : seule la dernière ligne vaut, et le [README du chantier](../chantier_bestiaire/README.md) en tient les numéros.

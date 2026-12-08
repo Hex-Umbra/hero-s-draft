@@ -471,7 +471,9 @@ void main() {
       );
     });
 
-    test('a l acte 1, un Gobelin seul prend m = 28 / 40,5, une paire de Rats '
+    // Le Rat tient une place entiere depuis le playtest du 08/12 : il vient
+    // seul, au prix plein, et une place de Rat vaut son budget.
+    test('a l acte 1, un Gobelin seul prend m = 28 / 40,5, un Rat seul '
         'm = 28 / 17,75', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       EnemyData shipped(String id) =>
@@ -481,12 +483,9 @@ void main() {
       expect(goblin.single.coefficient, closeTo(28 / 40.5, 1e-9));
       expect(goblin.single.share, 28);
 
-      final rats =
-          EncounterSystem.share(rules, 28, [shipped('rat'), shipped('rat')]);
-      for (final rat in rats) {
-        expect(rat.coefficient, closeTo(28 / 17.75, 1e-9));
-        expect(rat.share, closeTo(14, 1e-9));
-      }
+      final rats = EncounterSystem.share(rules, 28, [shipped('rat')]);
+      expect(rats.single.coefficient, closeTo(28 / 17.75, 1e-9));
+      expect(rats.single.share, 28);
       // Les PV et la Puissance de frappe : le fichier fois m, arrondis.
       final gobelin = CombatController.scaledShare(
         goblin.single,
@@ -809,7 +808,8 @@ void main() {
   group('La place, le prix et le plateau (P-05 vague 4)', () {
     double price(EnemyData data) => EncounterSystem.basePrice(rules, data);
 
-    test('une demi-place coute la moitie du prix : le Rat a 8,875', () {
+    test('une demi-place coute la moitie du prix : 8,875 aux stats du Rat',
+        () {
       expect(price(ratData), closeTo(8.875, 1e-9));
       final full = EnemyData(
         id: 'rat',
@@ -823,15 +823,16 @@ void main() {
       expect(price(full), closeTo(17.75, 1e-9));
     });
 
-    test('Rat 8,875, Gobelin 40,5, alpha 62,75 avec sa meute, Necromancien '
+    test('Rat 17,75, Gobelin 40,5, alpha 80,5 avec sa meute, Necromancien '
         '117,5 avec son Squelette, Ogre 136 sur le coup de sa phase', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       EnemyData shipped(String id) =>
           registry.enemies.firstWhere((enemy) => enemy.id == id);
 
-      expect(price(shipped('rat')), closeTo(8.875, 1e-9));
+      expect(price(shipped('rat')), closeTo(17.75, 1e-9));
       expect(price(shipped('gobelin')), closeTo(40.5, 1e-9));
-      expect(price(shipped('rat_alpha')), closeTo(62.75, 1e-9));
+      // 45 propre (6 + 33 + 6 pour l invocation), plus deux Rats a 17,75.
+      expect(price(shipped('rat_alpha')), closeTo(80.5, 1e-9));
       expect(price(shipped('necromancien_novice')), closeTo(117.5, 1e-9));
       expect(price(shipped('ogre_bourrin')), closeTo(136, 1e-9));
     });
@@ -852,6 +853,38 @@ void main() {
       expect(price(necro), closeTo(117.5, 1e-9));
       expect(price(shipped('squelette')), closeTo(66.5, 1e-9));
       expect(price(necro) - price(shipped('squelette')), closeTo(51, 1e-9));
+    });
+
+    // Le Rat tient une place entiere depuis le playtest du 08/12 : il ne vient
+    // plus en paire, et le Rat alpha reserve une place par Rat qu il appelle.
+    test('le Rat livre vient seul ; le Rat alpha livre tient trois places avec '
+        'ses deux Rats et sort toujours a l acte 6', () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      final pool = registry.enemies;
+      final alpha = pool.firstWhere((enemy) => enemy.id == 'rat_alpha');
+
+      expect(EncounterSystem.footprint(alpha), (places: 3.0, enemies: 3));
+
+      for (var seed = 0; seed < 300; seed++) {
+        final encounter = compose(pool, act: 1, random: Random(seed));
+        final rats = encounter.enemies.where((e) => e.data.id == 'rat');
+        if (rats.isNotEmpty) {
+          expect(encounter.enemies, hasLength(1), reason: 'graine $seed');
+        }
+      }
+
+      var withAlpha = 0;
+      for (var seed = 0; seed < 1000; seed++) {
+        final encounter = compose(pool, act: 6, random: Random(seed));
+        expect(placesOf(encounter), lessThanOrEqualTo(encounter.places),
+            reason: 'graine $seed');
+        if (encounter.enemies.any((e) => e.data.id == 'rat_alpha')) {
+          withAlpha++;
+          expect(encounter.places, greaterThanOrEqualTo(3),
+              reason: 'graine $seed');
+        }
+      }
+      expect(withAlpha, greaterThan(0));
     });
 
     EnemyIntent stealIntent() => EnemyIntent([
