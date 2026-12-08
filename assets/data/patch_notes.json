@@ -35,6 +35,13 @@
           "Les effets des ennemis grandissent avec eux : dégâts, Armure, vol de vie, Poison et Brûlure par tour suivent leur force, tandis que les charges de Gel et de Foudre, la durée de Faiblesse et de Vulnérabilité et la Puissance augmentent plus doucement.",
           "L'expérience et l'or suivent la difficulté du combat : chaque ennemi porte sa part, et la courbe de niveaux vise environ deux niveaux par acte, au-delà même de l'acte 15."
         ]
+      },
+      {
+        "category": "Corrections",
+        "emoji": "🐛",
+        "entries": [
+          "En combat, la description d'une rune Congelant, Brûlant ou Surchargé sur une carte affiche désormais le vrai nombre de points qu'elle pose, Puissance comprise : elle annonçait jusqu'ici le chiffre de base de la rune, par exemple « Applique 1 Gel » pour une carte qui en posait 6."
+        ]
       }
     ]
   },
