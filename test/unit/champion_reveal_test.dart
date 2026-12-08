@@ -65,7 +65,6 @@ void main() {
       // Trois entrants : le milieu est l'indice 1 ; cinq : l'indice 2.
       for (final (n, middle) in [(3, 1), (4, 2), (5, 2)]) {
         final p = plan(entrants: n, start: middle);
-        expect(p.middle, middle, reason: '$n entrants');
         expect(p.hasRoulette, isTrue);
         expect(p.hasSwap, isFalse);
         expect(p.stopAt, closeTo(3.02, 1e-9));
@@ -97,8 +96,11 @@ void main() {
       expect(p.growProgress(4.59), 0);
       expect(p.growProgress(4.95), closeTo(0.5, 1e-9));
       expect(p.growProgress(9), 1);
+      // La taille adoucie de la video, x²(3 − 2x) : au milieu de la
+      // croissance, la moitie ; au quart, 0,15625 du chemin, pas 0,25.
       expect(p.scaleAt(0), 1);
       expect(p.scaleAt(4.95), closeTo(1.075, 1e-9));
+      expect(p.scaleAt(4.775), closeTo(1 + 0.15 * 0.15625, 1e-9));
       expect(p.scaleAt(9), closeTo(1.15, 1e-9));
 
       final noSwap = plan(entrants: 3, start: 1);
@@ -273,18 +275,40 @@ void main() {
             closeTo(rules.championWeight * escort.coefficient, 1e-9));
         expect(view.maxPv, escort.stats.maxPv);
         expect(view.currentPv, escort.stats.maxPv);
-        expect(view.might, escort.stats.might);
         expect(view.maxPv, lessThan(champion.stats.maxPv));
+        // Les pastilles, Puissance de frappe comprise : celles de l'escorte
+        // pour chaque intention.
         for (final intent in data.intents) {
-          for (final effect in intent.effects) {
-            expect(
-              view.effectiveEffect(effect).effect.value,
-              escort.effectiveEffect(effect).effect.value,
-            );
-          }
+          final shown = ChampionReveal.escortView(
+            champion.copyWith(currentIntent: intent),
+            rules,
+          ).effectiveIntent!;
+          expect(
+            [for (final e in shown.effects) e.effect.value],
+            [
+              for (final e in escort.copyWith(currentIntent: intent)
+                  .effectiveIntent!
+                  .effects)
+                e.effect.value,
+            ],
+          );
         }
-        expect(view.effectiveEffect(data.intents.first.effects.first).effect.value,
-            lessThan(champion.effectiveEffect(data.intents.first.effects.first).effect.value));
+        final first = data.intents.first;
+        expect(
+          ChampionReveal.escortView(champion.copyWith(currentIntent: first), rules)
+              .effectiveIntent!
+              .effects
+              .first
+              .effect
+              .value,
+          lessThan(champion
+              .copyWith(currentIntent: first)
+              .effectiveIntent!
+              .effects
+              .first
+              .effect
+              .value),
+        );
       }
     });
 
@@ -300,7 +324,8 @@ void main() {
       );
 
       final view = ChampionReveal.escortView(champion, rules);
-      view.effectiveEffect(slime.intents.first.effects.first);
+      view.effectiveIntent;
+      view.maxPv;
 
       expect(
         (
@@ -339,12 +364,20 @@ void main() {
       final escort = CombatController.scaledShare(shares[0], families: rules.families)
           .copyWith(openTierSteps: 2);
 
-      final view = ChampionReveal.escortView(champion, rules);
+      final intent = EnemyIntent([freeze]);
+      final view = ChampionReveal.escortView(
+        champion.copyWith(currentIntent: intent),
+        rules,
+      );
+      final shown = view.effectiveIntent!.effects.single.effect.value;
 
       // Le Gel : valeur douce, + k ; k ne se divise pas.
-      expect(view.effectiveEffect(freeze).effect.value, 3);
-      expect(view.effectiveEffect(freeze).effect.value,
-          escort.effectiveEffect(freeze).effect.value);
+      expect(shown, 3);
+      expect(
+        shown,
+        escort.copyWith(currentIntent: intent).effectiveIntent!.effects.single
+            .effect.value,
+      );
     });
   });
 }

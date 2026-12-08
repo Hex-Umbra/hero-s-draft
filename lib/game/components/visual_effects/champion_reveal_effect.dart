@@ -13,9 +13,9 @@ import '../entities/enemy_card.dart';
 /// B3 à B5, B12, B13, B16, B17) : la marque visite les entrants, ralentit et
 /// s'arrête sur le champion ; il échange sa place avec l'ennemi du milieu,
 /// puis grandit et prend son renfort. Un `Effect` qui joue le déroulé du
-/// module pur (`ChampionReveal.plan`), adouci ici : il ne bloque rien et
-/// n'écrit jamais l'état du combat — X n'est tiré que pour l'affichage
-/// (B12).
+/// module pur (`ChampionReveal.plan`), l'échange adouci ici, la croissance
+/// par `scaleAt` : il ne bloque rien et n'écrit jamais l'état du combat — X
+/// n'est tiré que pour l'affichage (B12).
 ///
 /// Chacune de ses sorties rend la main par [onEnd], une fois : la fin du
 /// déroulé, l'arrêt ([abort] : combat fini, champion parti) et le retrait du
@@ -110,7 +110,7 @@ class ChampionRevealEffect extends Effect {
         moved = true;
       }
     }
-    final growth = 1 + (plan.growScale - 1) * _ease(plan.growProgress(t));
+    final growth = plan.scaleAt(t);
     if (growth != champion.growth) {
       champion.growth = growth;
       moved = true;
@@ -160,6 +160,7 @@ class ChampionRevealEffect extends Effect {
     _onEnd();
   }
 
-  /// L'adoucissement de la vidéo (`images_selection.py:36-38`).
+  /// L'adoucissement de la vidéo (`images_selection.py:36-38`), celui de
+  /// `ChampionRevealPlan.scaleAt`.
   static double _ease(double x) => x * x * (3 - 2 * x);
 }

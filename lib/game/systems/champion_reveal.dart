@@ -67,10 +67,6 @@ class ChampionRevealPlan {
     required double stopHold,
   }) : _stopHold = stopHold;
 
-  /// L'indice, dans l'ordre affiché, où le champion finit : le milieu des
-  /// entrants (B11).
-  int get middle => entrants ~/ 2;
-
   /// L'entrant que porte la marque à l'instant [t] : nul avant qu'elle ne
   /// paraisse, l'entrant du saut en cours pendant la roulette, X dès l'arrêt.
   int? markAt(double t) {
@@ -95,9 +91,13 @@ class ChampionRevealPlan {
   /// L'avancement linéaire de la croissance, de 0 à 1.
   double growProgress(double t) => _progress(t, growStart, growEnd);
 
-  /// La taille du champion à l'instant [t], de 1 à [growScale] ; l'écran
-  /// l'adoucit.
-  double scaleAt(double t) => 1 + (growScale - 1) * growProgress(t);
+  /// La taille du champion à l'instant [t], de 1 à [growScale], adoucie
+  /// comme la vidéo (`images_selection.py:36-38`) : x²(3 − 2x) sur
+  /// l'avancement de la croissance.
+  double scaleAt(double t) {
+    final x = growProgress(t);
+    return 1 + (growScale - 1) * x * x * (3 - 2 * x);
+  }
 
   static double _progress(double t, double from, double to) {
     if (t < from) return 0;
@@ -118,14 +118,8 @@ class EscortView {
   int get maxPv => _escort.stats.maxPv;
   int get currentPv => _escort.stats.currentPv;
 
-  /// Sa Puissance de frappe.
-  int get might => _escort.stats.might;
-
-  /// La valeur d'intention de [effect] pour l'escorte, par les familles.
-  EnemyEffect effectiveEffect(EnemyEffect effect) =>
-      _escort.effectiveEffect(effect);
-
-  /// L'intention courante du champion, à ces valeurs : ses pastilles.
+  /// L'intention courante du champion, à ces valeurs — sa Puissance de
+  /// frappe et ses familles comprises : ses pastilles.
   EnemyIntent? get effectiveIntent => _escort.effectiveIntent;
 }
 
