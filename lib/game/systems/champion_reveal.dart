@@ -123,9 +123,6 @@ class EscortView {
   /// La valeur d'intention de [effect] pour l'escorte, par les familles.
   EnemyEffect effectiveEffect(EnemyEffect effect) =>
       _escort.effectiveEffect(effect);
-
-  /// L'intention courante du champion, à ces valeurs.
-  EnemyIntent? get effectiveIntent => _escort.effectiveIntent;
 }
 
 /// Le calcul de la place et du déroulé du champion d'une élite (spec P-05
