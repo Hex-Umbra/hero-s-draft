@@ -5,7 +5,7 @@
 
 **Amendé le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la réserve ne borne plus cinq ennemis mais un plateau de cinq places et six ennemis, une seule règle (`EncounterSystem.fitsOnBoard`), la file stricte ; le score de menace gagne le prix d'un effet (+6) et se multiplie par la place.
 
-⚠️ **Remplacé pour la difficulté dynamique le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le budget ne lit plus le héros — `PlayerPower`, `ExpectedPower`, le rapport amorti et le terme de deck sortent du moteur ; il ne dépend que de l'acte et du nœud. **La réserve de vagues reste**, telle qu'ADR-127 l'a amendée.
+⚠️ **Remplacé pour la difficulté dynamique le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (vague 7 du chantier du bestiaire, fusionnée dans `main` le 2026-12-09 et taguée `v0.6.7`) : le budget ne lit plus le héros — `PlayerPower`, `ExpectedPower`, le rapport amorti et le terme de deck sortent du moteur ; il ne dépend que de l'acte et du nœud. **La réserve de vagues reste**, telle qu'ADR-127 l'a amendée.
 
 ### Contexte
 Dans les versions précédentes, la composition des rencontres de combat et le nombre d'ennemis sur le plateau étaient statiques ou faiblement liés à la progression réelle du joueur. Cela entraînait trois problèmes majeurs de game design et de performance :

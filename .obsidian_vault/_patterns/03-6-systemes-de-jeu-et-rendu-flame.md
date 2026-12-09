@@ -70,8 +70,7 @@ sur le modèle de `pickHoveredCard` dans `hand_geometry.dart`).
 | `passive_card_texts.dart` *(nouveau)* | `passiveTriggerLabel`, `passiveMasteryLine` (la flèche ou la phrase, B161), `pickCountWord` | `PassiveCard`, `HeroDeckColumn` |
 | `board_unit.dart` | `nearestCrispScale` : l'entier `n ≥ 1` à 10 % près de `t`, extrait de `BoardUnit.of`, qui le lit (PO3, le combat inchangé) | `BoardUnit.of`, `portraitScaleAt` |
 
-**Les règles pures de la vague 7 du bestiaire** (livrée sur la branche `feat/v0.6.7-difficulte`, en
-attente du test, de la PR, de la fusion et du tag du propriétaire —
+**Les règles pures de la vague 7 du bestiaire** (dans `main` depuis le 2026-12-09 —
 [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md),
 [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md)), testées seules :
 

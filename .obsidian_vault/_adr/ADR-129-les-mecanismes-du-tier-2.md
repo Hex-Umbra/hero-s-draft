@@ -47,9 +47,9 @@ sur la branche `feat/v0.6.6-bestiaire-tier-3`, en attente du test, de la PR, de 
 propriétaire) : deux de ses bornes se lèvent — ignorer l'armure (`pierce`, le Chevalier déchu) et le
 plateau d'un invocateur sans meute (le Nécromancien, admis sans règle neuve).
 
-**Amendé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le prix de l'invocateur avec ses invoqués (B175) reste, dans le prix de base ; l'XP et l'or tirés de ce prix (B130) cèdent à la part du budget (B211) ; un invoqué prend le m, le k et la table de son invocateur.
+**Amendé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (vague 7 du chantier du bestiaire, fusionnée dans `main` le 2026-12-09 et taguée `v0.6.7`) : le prix de l'invocateur avec ses invoqués (B175) reste, dans le prix de base ; l'XP et l'or tirés de ce prix (B130) cèdent à la part du budget (B211) ; un invoqué prend le m, le k et la table de son invocateur.
 
-**Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, même branche, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le prix de l'invocateur avec ses invoqués (B175) sort avec le prix de base (B229) — un invoqué prend le m de son invocateur sans qu'aucun prix ne le paie ; il ne rapporte toujours rien.
+**Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, fusionné dans `main` le 2026-12-09 et tagué `v0.6.7`) : le prix de l'invocateur avec ses invoqués (B175) sort avec le prix de base (B229) — un invoqué prend le m de son invocateur sans qu'aucun prix ne le paie ; il ne rapporte toujours rien.
 
 ### Contexte
 

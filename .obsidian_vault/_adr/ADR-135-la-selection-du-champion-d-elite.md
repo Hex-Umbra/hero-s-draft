@@ -11,8 +11,7 @@ description: The elite champion selection on screen (P-05 wave 7, part 2) — th
 B224**, §1.22, tranchées le 08/12 sur maquettes ; avec B171 acquise ; séquence : la
 [vidéo de la sélection](../../docs/presentations/2026-12-06_selection_champion_elite/)). **Vague 7 du
 [chantier du bestiaire](../../docs/chantier_bestiaire/README.md), la difficulté, livrée sur la branche
-`feat/v0.6.7-difficulte` le 2026-12-08, en attente du test, de la PR, de la fusion et du tag du
-propriétaire.** Partie 2 de la vague : décisions B1 à B19 du
+`feat/v0.6.7-difficulte` le 2026-12-08 ; fusionnée dans `main` le 2026-12-09 avec la partie 1 par la PR #77 (`0654c655`), taguée `v0.6.7` — close, constatée le 2026-12-09.** Partie 2 de la vague : décisions B1 à B19 du
 [fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md), §2.3 ;
 [compte rendu](../../docs/superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md), §2.3 (S17 à
 S27). Leurs motifs ne se recopient pas ici. Livré avec [ADR-134](ADR-134-le-moteur-de-la-difficulte.md),

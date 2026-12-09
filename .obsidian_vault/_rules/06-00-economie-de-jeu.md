@@ -139,7 +139,7 @@ Le prix d'un niveau ne dépend plus du niveau mais de **l'acte courant**, lu dan
 L'XP du boss se compte avant le changement d'acte, au prix de son acte. Le surplus d'XP est conservé ;
 chaque niveau ajoute un draft en attente (`pendingDrafts`).
 
-**Depuis la vague 7 du bestiaire, sur la branche `feat/v0.6.7-difficulte`**
+**Depuis la vague 7 du bestiaire, dans `main` depuis le 2026-12-09**
 ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A27 ; B211 ;
 [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), B232), la table est **recalculée sur la
 récompense d'un combat** : le palier de l'acte a vaut 115 × R(a) / 28 aux 5 près, R(a) la récompense
@@ -153,7 +153,7 @@ table ne recule plus d'un acte à l'autre. Celle d'avant (115 · 200 · 310 · 4
 
 ### 6.6. L'XP et l'or d'un combat — la récompense de l'acte
 
-*Vague 7 du bestiaire, sur la branche `feat/v0.6.7-difficulte` —
+*Vague 7 du bestiaire, dans `main` depuis le 2026-12-09 —
 [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) (A23 à A26 ; B211, qui remplace B130 ; B220),
 puis [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) (B232, qui remplace l'XP sur le budget).*
 

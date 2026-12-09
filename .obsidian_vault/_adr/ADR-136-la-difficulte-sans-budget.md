@@ -11,8 +11,7 @@ description: Difficulty without a budget (P-05 wave 7, lot 2; B229 to B233) — 
 08/12, avec B208, B210, B217, B218, B225 et B226 à B228 acquises). **Lot 2 de la vague 7 du
 [chantier du bestiaire](../../docs/chantier_bestiaire/README.md), la difficulté, livré sur la branche
 `feat/v0.6.7-difficulte` le 2026-12-09** (`2aa13aa4`, `615de457`, `526c8667` ; note de version
-complétée au commit `7b9d2cfb`), **en attente du test, de la PR, de la fusion et du tag du
-propriétaire.** Méthode allégée ([ADR-133](ADR-133-la-methode-allegee-par-vagues.md)) : un
+complétée au commit `7b9d2cfb`) ; **testé par le propriétaire le 2026-12-09, fusionné dans `main` le 2026-12-09 par la PR #77 (`0654c655`), tagué `v0.6.7` — close, constatée le 2026-12-09.** Méthode allégée ([ADR-133](ADR-133-la-methode-allegee-par-vagues.md)) : un
 [fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md), moyen
 (décisions C1 à C19, §2 ; valeurs attendues, §2.5 ; options écartées, §6), relu par le propriétaire le
 08/12 (C6, C9 et C12 confirmés). Leurs motifs ne se recopient pas ici.

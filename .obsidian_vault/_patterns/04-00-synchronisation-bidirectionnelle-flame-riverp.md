@@ -84,8 +84,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 
 ### 4.2 bis. La Garde de la Sélection du Champion — un Miroir, un Seul Point
 
-*Vague 7 du bestiaire, partie 2, livrée sur la branche `feat/v0.6.7-difficulte`, en attente du test, de
-la PR, de la fusion et du tag du propriétaire —
+*Vague 7 du bestiaire, partie 2, dans `main` depuis le 2026-12-09 —
 [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md).*
 
 - **Riverpod tient la garde** : `championRevealGuardProvider`, levé par `initializeCombat` à l'ouverture
