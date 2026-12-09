@@ -21,11 +21,7 @@
 **Rejouer l'essentiel** :
 ```powershell
 flutter test test/unit/champion_reveal_exit_test.dart test/unit/champion_reveal_test.dart test/encounter_system_test.dart
-```
-```powershell
 dart analyze
-```
-```powershell
 flutter run -d windows
 ```
 
@@ -100,7 +96,7 @@ Une ligne par arbitrage. Les décisions A1 à A38 et B1 à B19 sont au fichier d
 
 ## 3. Les tests manuels
 
-Le [cahier](2026-12-08-bestiaire-vague-7-tests-manuels.md) compte 29 tests, du plus risqué au moins risqué. Ses chiffres sont calculés, pas vus. Le menu de debug ne force ni champion ni composition : les cas rares (X au milieu, l'élite d'un seul entrant avec réserve, des Rats autour du champion) se notent « non vu » s'ils ne sortent pas. Résultats : à remplir par le propriétaire.
+Le [cahier](2026-12-08-bestiaire-vague-7-tests-manuels.md) : **29 ✅ · 0 ❌ · 0 non testés**, validés par le propriétaire le 09/12 en playtests Paladin. Deux défauts hors cahier, corrigés (sa table). Les chiffres calculés du cahier décrivent le lot 1, remplacé par le lot 2.
 
 ## 4. Trouvé périmé, et pour la file
 
@@ -133,9 +129,21 @@ Prix lus le 08/12 sur https://platform.claude.com/docs/en/about-claude/pricing. 
 | Sortie (minimum) | 400 541 | — | 677 920 | 195 563 | 186 518 | 1 460 542 |
 | Coût API — $ / € | 28,30 / 26,05 | — | 53,70 / 49,43 | 13,50 / 12,43 | 20,59 / 18,95 | **116,10 / 106,86** |
 
-Ce que compte chaque colonne :
-- **« Spec »** : le fichier de lot, c'est-à-dire sa rédaction, la reprise du rédacteur, les maquettes des questions P et le tour unique du vérificateur.
-- **« Implémentation »** : les huit implémenteurs de tâche (les tâches 1, 4, 5 et 6 sur Sonnet), les revues par tâche, les revues d'ensemble des deux parties, leurs corrections et les re-revues (sur Sonnet).
-- **« Fin de vague »** : la note de version et sa correction, `memory-bank-sync`, les tests manuels et la mesure, comptée en partie (un `web-fetch` sur Haiku, cinq appels, est exclu).
+Les colonnes : *Spec*, le fichier de lot, ses maquettes et le vérificateur ; *Implémentation*, les huit implémenteurs (tâches 1, 4, 5 et 6 sur Sonnet), les revues et leurs corrections ; *Fin de vague*, la note, `memory-bank-sync`, les tests manuels et la mesure (un `web-fetch` sur Haiku exclu).
 
 Les étapes sont attribuées par le `.meta.json` de chaque agent ; *hors cache* compte l'entrée hors cache et les écritures en cache. Le temps actif des étapes est cumulé et dépasse la durée réelle. La vague 6 coûtait 79 $ pour un lot de même poids : la partie 2 de celle-ci porte une séquence d'écran à risque, revue deux fois, et une revue d'ensemble relancée.
+
+## Corrections du 08/12 et du 09/12
+
+**Après la livraison, quatre playtests Paladin le 08/12**, chacun corrigé sur la branche : la ligne d'une rune de statut (`8463d2f7`) ; B225, le Rat sur une place entière (`55b03eca`) ; la musique absente sur le web (`4e9b33f3`) ; B226, l'élite à 0,8 de m (`f9696115`) ; B227, le Poison et le Feu à √m (`31ba09c8`) ; B228, les PV à 0,7 du bonus de m (`8aafd482`). **Le lot 2, la difficulté sans budget** (B229 à B233, [ADR-136](../../../.obsidian_vault/_adr/ADR-136-la-difficulte-sans-budget.md)) : un [fichier de lot](../../chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md) moyen en session fraîche (`374f1f35`), relu (`3688f27a`) et corrigé (`18baf8f1`, 2/3/5/4) ; quatre tâches (`2aa13aa4..526c8667`), revue par tâche à la tâche 2, à risque, puis revue d'ensemble ; aucune question P ni D. **Le 09/12, le test des actes 1 à 7** : élites réglées, combats normaux sans usure ; B234, les PV de base du tier 1 à +50 % et le champion à ×2 (`7d73ace2`) ; B235, les PV à m entier (`3e01c868`) ; B236, la part de Puissance d'un effet en donnée, `mightRatio` à 0 par défaut, si bien que les runes *Brûlant*, *Congelant* et *Surchargé* ne la reçoivent plus (`f1102ff6`). La Puissance en pourcentage et un ratio par classe restent ouverts. Note complétée (`7b9d2cfb`, `c29abad3`), `memory-bank-sync` (`8377059d`, `94aa6c48`). Tests 2661 → 2674 → 2663 → **2667**, `dart analyze` propre.
+
+**Mesuré le 09/12/2026 à 19:55**, de la fin du §6 (08/12 13:47) — sessions : 4 (l'orchestrateur, deux pour le fichier de lot 2, une pour son implémentation) · arrêts : les playtests du propriétaire · durée : 30 h de bout en bout · tours de spec : 1 · tours de plan : 0. Prix et taux du §6 (08/12), non relus.
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | 31 min | — | 53 min | 15 min | 5 h 49 | 7 h 28 |
+| Agents — Opus / Sonnet | 2 / 0 | — | 4 / 1 | 1 / 1 | Opus 5.5 | 8 / 2 |
+| Appels au modèle | 98 | — | 240 | 109 | 570 | 1 017 |
+| Jetons traités, dont hors cache | 18,43 M, dont 0,50 M | — | 49,18 M, dont 1,04 M | 22,40 M, dont 0,28 M | 137,73 M, dont 2,37 M | 227,74 M, dont 4,19 M |
+| Sortie (minimum) | 103 204 | — | 207 126 | 97 223 | 463 253 | 870 806 |
+| Coût API — $ / € | 9,66 / 8,89 | — | 18,50 / 17,03 | 7,61 / 7,00 | 55,16 / 50,77 | **90,93 / 83,69** |
