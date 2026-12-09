@@ -18,7 +18,7 @@
     "exponent": 0.5
   },
   "hpBonus": {
-    "ratio": 0.7
+    "ratio": 1
   },
   "places": {
     "maxEvery": 2,

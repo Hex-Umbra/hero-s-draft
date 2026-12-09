@@ -368,9 +368,9 @@ void main() {
       // Seul, il prend le m du noeud, sans champion, et toute la recompense
       // (C17).
       expect(spawned.coefficient, closeTo(2.4, 1e-9));
-      // B228 : les PV prennent 0,7 du bonus de m.
-      expect(spawned.stats.maxPv, 40); // 20 x (1 + 0,7 x 1,4) = 39,6
-      expect(spawned.stats.currentPv, 40);
+      // B235 : les PV suivent m entier.
+      expect(spawned.stats.maxPv, 48); // 20 x 2,4
+      expect(spawned.stats.currentPv, 48);
       // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
       expect(spawned.stats.might, 10); // 5 x 2,4 x 0,8 = 9,6
       expect(spawned.openTierSteps, 1);

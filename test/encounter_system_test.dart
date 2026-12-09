@@ -533,8 +533,8 @@ void main() {
   });
 
   group('L echelle et la recompense (C3, C4, C11 a C13, C17)', () {
-    test('un Slime au combat de l acte 4 a 26 PV ; champion d elite de l acte '
-        '4 a 66 PV', () {
+    test('un Slime au combat de l acte 4 a 29 PV ; champion d elite de l acte '
+        '4 a 86 PV', () {
       final random = Random(47);
       for (var i = 0; i < 20; i++) {
         for (final drawn in compose([slimeData], act: 4, random: random)
@@ -543,7 +543,7 @@ void main() {
             CombatController.scaledShare(drawn, families: rules.families)
                 .stats
                 .maxPv,
-            26,
+            29,
           );
         }
         final elite = compose(
@@ -558,7 +558,7 @@ void main() {
           CombatController.scaledShare(champion, families: rules.families)
               .stats
               .maxPv,
-          66,
+          86,
         );
       }
     });
@@ -973,7 +973,7 @@ void main() {
     });
   });
 
-  group('Le ratio de PV bonus (B228)', () {
+  group('Le ratio de PV bonus (B228, B235)', () {
     final brute = EnemyData(
       id: 'brute_test',
       maxHp: 30,
@@ -990,9 +990,9 @@ void main() {
       ],
     );
 
-    test('les PV prennent le fichier plus 0,7 du bonus de m ; la Puissance '
-        'de frappe ne change pas', () {
-      expect(rules.hpBonusRatio, 0.7);
+    test('le ratio livre vaut 1 : les PV suivent m entier (B235) ; a 0,7, ils '
+        'ne prendraient que 0,7 du bonus de m', () {
+      expect(rules.hpBonusRatio, 1);
       expect(EnemyInstance.hpCoefficientOf(1, 0.7), 1);
       expect(EnemyInstance.hpCoefficientOf(7, 0.7), closeTo(5.2, 1e-9));
       expect(EnemyInstance.hpCoefficientOf(7, 1), 7,
@@ -1000,14 +1000,13 @@ void main() {
 
       final drawn = EncounterSystem.alone(rules, brute, act: 4);
       final m = drawn.coefficient;
-      expect(drawn.hpCoefficient, closeTo(1 + 0.7 * (m - 1), 1e-9));
+      expect(drawn.hpCoefficient, closeTo(m, 1e-9));
       final enemy =
           CombatController.scaledShare(drawn, families: rules.families);
-      expect(enemy.stats.maxPv, (30 * drawn.hpCoefficient).round());
-      expect(enemy.stats.maxPv, lessThan((30 * m).round()));
+      expect(enemy.stats.maxPv, (30 * m).round());
       expect(enemy.stats.might, (5 * m).round());
-      expect(EnemyInstance.fromJson(enemy.toJson()).hpBonusRatio, 0.7);
-      expect(enemy.copyWith(coefficient: 3).hpCoefficient, closeTo(2.4, 1e-9),
+      expect(EnemyInstance.fromJson(enemy.toJson()).hpBonusRatio, 1);
+      expect(enemy.copyWith(coefficient: 3).hpCoefficient, closeTo(3, 1e-9),
           reason: 'le ratio suit un m reecrit');
     });
 

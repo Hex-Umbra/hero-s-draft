@@ -58,7 +58,7 @@ void main() {
     expect(r.attackRatios.boss, 1);
 
     expect(r.families.dampingExponent, 0.5);
-    expect(r.hpBonusRatio, 0.7);
+    expect(r.hpBonusRatio, 1);
 
     expect(r.weightCurve.floor, 0.25);
     expect(r.weightCurve.decay, 0.9);
