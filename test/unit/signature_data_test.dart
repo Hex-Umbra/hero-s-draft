@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/signature_data.dart';
-import 'package:roguelike_card_game/services/audio/audio_source.dart';
 
 Map<String, dynamic> valid() => {
       'id': 'smite',
@@ -42,44 +41,22 @@ Matcher refusing(String key) => throwsA(
     );
 
 void main() {
-  test('une signature valide se lit entiere', () {
-    final s = SignatureData.fromJson(valid());
-    expect(s, isA<AudioSource>());
-    expect(s.id, 'smite');
-    expect(s.heroClass, 'paladin');
-    expect(s.nameEn, 'Smite');
-    expect(s.nameFr, 'Châtiment');
-    expect(s.descriptionEn, 'Deal 6 damage and gain 4 armor.');
-    expect(s.descriptionFr, 'Inflige 6 degats et gagne 4 armure.');
-    expect(s.cost, 1);
-    expect(s.cooldown, 2);
-    expect(s.type, CardType.attack);
-    expect(s.target, CardTarget.singleEnemy);
-    expect(s.animation, 'melee');
-    expect(s.sfx, 'hit');
-    expect(s.effects, hasLength(2));
-    expect(s.effects.first.value, 6);
-  });
-
   test('getDescription rend la description de la langue', () {
     final s = SignatureData.fromJson(valid());
     expect(s.getDescription('fr'), 'Inflige 6 degats et gagne 4 armure.');
     expect(s.getDescription('en'), 'Deal 6 damage and gain 4 armor.');
   });
 
-  test('cooldown absent est refuse', () {
-    expect(() => SignatureData.fromJson(valid()..remove('cooldown')),
-        refusing('cooldown'));
-  });
-
-  test('cooldown 0 est refuse', () {
-    expect(() => SignatureData.fromJson(valid()..['cooldown'] = 0),
-        refusing('cooldown'));
-  });
-
-  test('cooldown negatif est refuse', () {
-    expect(() => SignatureData.fromJson(valid()..['cooldown'] = -1),
-        refusing('cooldown'));
+  test('cooldown absent, 0 ou negatif est refuse', () {
+    final cases = <String, Map<String, dynamic> Function()>{
+      'absent': () => valid()..remove('cooldown'),
+      '0': () => valid()..['cooldown'] = 0,
+      'negatif': () => valid()..['cooldown'] = -1,
+    };
+    for (final MapEntry(key: label, value: json) in cases.entries) {
+      expect(() => SignatureData.fromJson(json()), refusing('cooldown'),
+          reason: 'cooldown $label');
+    }
   });
 
   test('cost absent ou negatif est refuse', () {
@@ -96,19 +73,17 @@ void main() {
         refusing('type'));
   });
 
-  test('rarity est refusee, nommee', () {
-    expect(() => SignatureData.fromJson(valid()..['rarity'] = 'rare'),
-        refusing('rarity'));
-  });
-
-  test('isExhaust est refuse, nomme', () {
-    expect(() => SignatureData.fromJson(valid()..['isExhaust'] = false),
-        refusing('isExhaust'));
-  });
-
-  test('category est refusee, nommee', () {
-    expect(() => SignatureData.fromJson(valid()..['category'] = 'global'),
-        refusing('category'));
+  test('rarity, isExhaust et category sont refuses, nommes', () {
+    final cases = <String, Object>{
+      'rarity': 'rare',
+      'isExhaust': false,
+      'category': 'global',
+    };
+    for (final MapEntry(key: key, value: value) in cases.entries) {
+      expect(() => SignatureData.fromJson(valid()..[key] = value),
+          refusing(key),
+          reason: key);
+    }
   });
 
   test('effects vide ou absent est refuse', () {

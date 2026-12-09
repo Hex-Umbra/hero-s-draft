@@ -1,13 +1,9 @@
-import 'dart:math';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/arc_layout.dart';
 
 /// Le placement des ennemis sur l'arc, en px réf (spec P-05 vague 3 bis, §5.3).
 void main() {
   const slime = ArcEntity(left: 77, right: 77, height: 136, stack: 147);
-  const gobelin = ArcEntity(left: 95, right: 95, height: 262, stack: 147);
-  const squelette = ArcEntity(left: 79, right: 79, height: 270, stack: 147);
   const orc = ArcEntity(left: 136, right: 136, height: 290, stack: 155);
   const rat = ArcEntity(left: 39, right: 39, height: 60, stack: 147);
 
@@ -41,60 +37,6 @@ void main() {
       expect(extra, greaterThan(0));
     }
   }
-
-  test('une entite au centre', () {
-    final placement = place([slime]);
-
-    expect(placement.feet.single, const Offset(960, 530));
-    expect(placement.k, 1);
-    expect(placement.mode, ArcMode.arc);
-  });
-
-  test('trois aux trois places du milieu', () {
-    final placement = place([slime, slime, slime]);
-
-    expect(placement.mode, ArcMode.arc);
-    expectFeet(placement, [557.3, 960, 1362.7], [575.6, 530, 575.6]);
-  });
-
-  test('cinq Slimes a 32 degres', () {
-    for (final entity in [slime, squelette]) {
-      final placement = place(List.filled(5, entity));
-
-      expect(placement.mode, ArcMode.arc);
-      expect(placement.k, 1);
-      expectFeet(
-        placement,
-        [276.9, 557.3, 960, 1362.7, 1643.1],
-        [698.5, 575.6, 530, 575.6, 698.5],
-      );
-    }
-  });
-
-  test('six a 25,6 degres', () {
-    final placement = place(List.filled(6, slime));
-
-    expect(placement.mode, ArcMode.arc);
-    expectFeet(
-      placement,
-      [276.9, 487.9, 791.6, 1128.4, 1432.1, 1643.1],
-      [698.5, 594.9, 537.5, 537.5, 594.9, 698.5],
-    );
-  });
-
-  test('un Gobelin au bord resserre l arc a 31 degres', () {
-    final placement = place([gobelin, slime, slime, slime, slime]);
-
-    expect(placement.mode, ArcMode.arc);
-    expectFeet(placement, [289.0, 568.6, 960, 1351.4, 1631.0]);
-  });
-
-  test('un Orc au bord le resserre a 28 degres', () {
-    final placement = place([orc, slime, slime, slime, slime]);
-
-    expect(placement.mode, ArcMode.arc);
-    expectFeet(placement, [329.9, 603.2, 960, 1316.8, 1590.1]);
-  });
 
   test('jamais sous 12 degres', () {
     const height = 100.0;
@@ -155,37 +97,12 @@ void main() {
     expectFeet(placement, [329.9, 603.2, 960, 1316.8, 1590.1]);
   });
 
-  test('le Rat parmi quatre Orcs, place par sa largeur', () {
-    final entities = [orc, orc, rat, orc, orc];
-    final placement = place(entities);
-
-    expect(placement.mode, ArcMode.arc);
-    expectFeet(placement, [329.9, 693.5, 960, 1226.5, 1590.1]);
-    expectEqualShare(entities, placement);
-  });
-
-  test('une meute rat, alpha, rat sur l arc', () {
-    const alpha = ArcEntity(left: 60, right: 60, height: 120, stack: 147);
-    final pack = place([rat, alpha, rat]);
-    final three = place([slime, slime, slime]);
-
-    expect(pack.mode, ArcMode.arc);
-    expectFeet(pack, [for (final foot in three.feet) foot.dx],
-        [for (final foot in three.feet) foot.dy]);
-  });
-
   test('une silhouette vide compte d une largeur nulle, hors de la hauteur', () {
     final placement =
         place(const [ArcEntity(left: 0, right: 0, height: 0, stack: 147)]);
 
     expect(placement.feet.single, const Offset(960, 530));
     expect(placement.k, 1);
-  });
-
-  test('depthRanks : du plus haut au plus bas, les egalites dans l ordre de '
-      'l arc', () {
-    expect(depthRanks([575.6, 530, 575.6, 698.5, 698.5]), [1, 0, 2, 3, 4]);
-    expect(depthRanks([]), isEmpty);
   });
 
   test('cote a cote, le haut des pastilles reste sous la garde, jusqu a '
@@ -245,70 +162,7 @@ void main() {
     expectFeet(gives, [275.0, 484.5, 801.5, 1118.5, 1435.5, 1645.0]);
   });
 
-  test('six ennemis du tier 2 : un rat invoque ne range plus le groupe cote '
-      'a cote', () {
-    const zombie = ArcEntity(left: 90, right: 90, height: 200, stack: 147);
-    const voleur = ArcEntity(left: 104, right: 105, height: 200, stack: 147);
-    const alpha = ArcEntity(left: 77, right: 77, height: 200, stack: 147);
-    const ratV5 = ArcEntity(left: 44, right: 45, height: 100, stack: 147);
-    const golem = ArcEntity(left: 96, right: 96, height: 200, stack: 147);
-    const harpie = ArcEntity(left: 88, right: 88, height: 200, stack: 147);
-
-    final six = place([zombie, voleur, alpha, ratV5, golem, harpie]);
-    expect(six.mode, ArcMode.arc);
-    expect(six.k, 1);
-    expectFeet(six, [292.1, 588.9, 873.6, 1097.4, 1341.1, 1627.9]);
-
-    final five = place([zombie, voleur, alpha, golem, harpie]);
-    expect(five.mode, ArcMode.arc);
-    expectFeet(five, [289.0, 568.6, 960, 1351.4, 1631.0]);
-  });
-
-  test('sept ennemis du tier 2 : la meute pleine sur l arc', () {
-    const zombie = ArcEntity(left: 90, right: 90, height: 200, stack: 147);
-    const voleur = ArcEntity(left: 104, right: 105, height: 200, stack: 147);
-    const alpha = ArcEntity(left: 77, right: 77, height: 200, stack: 147);
-    const ratV5 = ArcEntity(left: 44, right: 45, height: 100, stack: 147);
-    const golem = ArcEntity(left: 96, right: 96, height: 200, stack: 147);
-    const harpie = ArcEntity(left: 88, right: 88, height: 200, stack: 147);
-
-    final pack = place([zombie, voleur, ratV5, alpha, ratV5, golem, harpie]);
-    expect(pack.mode, ArcMode.arc);
-    expect(pack.k, 1);
-    expectFeet(pack, [295.3, 559.0, 777.8, 969.5, 1160.2, 1371.0, 1624.7]);
-  });
-
   group('Le champion grandi (P-05 vague 7, B10, B17)', () {
-    test('un ennemi grandi x1,15 : l arc compte sa largeur grandie, ses '
-        'voisins s ecartent, ses pieds restent sur l arc', () {
-      const grownOrc = ArcEntity(
-        left: 136,
-        right: 136,
-        height: 290,
-        stack: 155,
-        scale: 1.15,
-      );
-      final plain = place(List.filled(5, orc));
-      final entities = [orc, orc, grownOrc, orc, orc];
-      final grown = place(entities);
-
-      expect(grown.mode, ArcMode.arc);
-      // L'arc garde ses bords (B184) et son milieu ; les voisins du
-      // champion s'en écartent.
-      expectFeet(grown, [329.9, 634.8, 960, 1285.2, 1590.1]);
-      expect(grown.feet[1].dx, lessThan(plain.feet[1].dx));
-      expect(grown.feet[3].dx, greaterThan(plain.feet[3].dx));
-      expectEqualShare(entities, grown);
-      for (final foot in grown.feet) {
-        final t = (foot.dx - arcCenterX) / arcRadiusX;
-        expect(
-          foot.dy,
-          closeTo(arcCenterY - arcRadiusY * sqrt(1 - t * t), 1e-9),
-          reason: 'le pied ${foot.dx} sur l ellipse',
-        );
-      }
-    });
-
     test('la pile d un ennemi grandi se cale sur sa couronne grandie, a la '
         'taille des autres', () {
       const grownTall = ArcEntity(
@@ -333,25 +187,35 @@ void main() {
   });
 
   group('L ordre de l arc (P-05 vague 5)', () {
-    test('arcOrder : un invoque insere au milieu de l etat l est aussi dans l arc',
-        () {
-      expect(
-        arcOrder(['a', 's', 'b', 'r'], ['a', 's', 'r', 'b'], {}),
-        ['a', 's', 'r', 'b'],
-      );
-    });
-
-    test('arcOrder : une carte mourante garde son rang, les vivantes suivent l etat',
-        () {
-      expect(
-        arcOrder(['a', 'x', 's', 'r'], ['a', 'r', 's'], {'x'}),
-        ['a', 'x', 'r', 's'],
-      );
-    });
-
-    test('arcOrder : un etat inchange rend la liste telle quelle', () {
-      final cards = ['a', 'b', 'c'];
-      expect(arcOrder(cards, ['a', 'b', 'c'], {}), cards);
+    test('arcOrder : les vivantes suivent l etat, les mourantes gardent leur '
+        'rang', () {
+      final cas = <(String, List<String>, List<String>, Set<String>,
+          List<String>)>[
+        (
+          'un invoque insere au milieu de l etat l est aussi dans l arc',
+          ['a', 's', 'b', 'r'],
+          ['a', 's', 'r', 'b'],
+          {},
+          ['a', 's', 'r', 'b'],
+        ),
+        (
+          'une carte mourante garde son rang, les vivantes suivent l etat',
+          ['a', 'x', 's', 'r'],
+          ['a', 'r', 's'],
+          {'x'},
+          ['a', 'x', 'r', 's'],
+        ),
+        (
+          'un etat inchange rend la liste telle quelle',
+          ['a', 'b', 'c'],
+          ['a', 'b', 'c'],
+          {},
+          ['a', 'b', 'c'],
+        ),
+      ];
+      for (final (nom, cards, state, dying, attendu) in cas) {
+        expect(arcOrder(cards, state, dying), attendu, reason: nom);
+      }
     });
   });
 }

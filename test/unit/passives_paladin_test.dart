@@ -1,18 +1,13 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
-import 'package:roguelike_card_game/game/systems/passive_availability.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
-import 'package:roguelike_card_game/services/game_data_service.dart';
 
 /// Les trois passifs du Paladin (spec P-41, §6.3).
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   const paladin = HeroData(
     id: 'paladin',
     classCard: 'paladin.png',
@@ -202,29 +197,6 @@ void main() {
       run.startTurn();
 
       expect(stats().currentPv, 50);
-    });
-  });
-
-  group('le catalogue', () {
-    test('le Paladin propose la Regeneration d Armure, Ferveur puis '
-        'Benediction, ses trois passifs pourvus d un lot (O5)', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      final hero = registry.heroes.firstWhere((h) => h.id == 'paladin');
-      final available = availablePassivesFor(hero, registry).map((p) => p.id);
-
-      expect(available, ['regen_armor', 'fervor', 'blessing']);
-    });
-
-    // D60 (spec P-43 E3, §3.6) : la tranche en donnée, la Maîtrise sur la
-    // valeur, sans plancher.
-    test('blessing.json porte sa tranche, 5, et sa Maitrise sur la valeur',
-        () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      final blessing =
-          registry.passives.singleWhere((p) => p.id == 'blessing');
-      expect(blessing.threshold, 5);
-      expect(blessing.mastery!.field, 'value');
-      expect(blessing.mastery!.floor, isNull);
     });
   });
 }

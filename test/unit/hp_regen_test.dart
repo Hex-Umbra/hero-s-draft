@@ -70,15 +70,6 @@ void main() {
     expect(stats.currentPv, 54);
   });
 
-  test('un heros que son Poison tue n est pas releve', () {
-    final poison = EffectResolver.createStatus('poison', 3, 1)!;
-    final stats = playerTurn(
-      bearer(currentPv: 2).addStatus(poison).addStatus(spring()),
-    );
-
-    expect(stats.currentPv, 0);
-  });
-
   test('sur un ennemi : +2 PV au debut de ses trois tours suivants, borne aux '
       'PV max', () {
     var stats = bearer().addStatus(spring());
@@ -94,12 +85,18 @@ void main() {
     expect(enemyTurn(bearer(currentPv: 79).addStatus(spring())).currentPv, 80);
   });
 
-  test('un ennemi que son Poison tue n est pas releve', () {
-    final poison = EffectResolver.createStatus('poison', 3, 1)!;
-    final stats = enemyTurn(
-      bearer(currentPv: 2).addStatus(poison).addStatus(spring()),
-    );
+  test('un porteur que son Poison tue n est pas releve, heros ou ennemi', () {
+    final cases = {
+      'heros': playerTurn,
+      'ennemi': enemyTurn,
+    };
+    for (final MapEntry(key: name, value: turn) in cases.entries) {
+      final poison = EffectResolver.createStatus('poison', 3, 1)!;
+      final stats = turn(
+        bearer(currentPv: 2).addStatus(poison).addStatus(spring()),
+      );
 
-    expect(stats.currentPv, 0);
+      expect(stats.currentPv, 0, reason: name);
+    }
   });
 }

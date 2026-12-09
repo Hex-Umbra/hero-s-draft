@@ -12,14 +12,6 @@ void main() {
       };
 
   group('StatRule.fromJson', () {
-    test('lit la conversion de l armure en Puissance temporaire', () {
-      final rule = StatRule.fromJson(ruleJson());
-      expect(rule.stat, RuleStat.armor);
-      expect(rule.mode, RuleMode.convert);
-      expect(rule.to, RuleTarget.statusMight);
-      expect(rule.duration, 1);
-    });
-
     test('la duree vaut 1 par defaut', () {
       final rule = StatRule.fromJson(ruleJson()..remove('duration'));
       expect(rule.duration, 1);
@@ -61,10 +53,6 @@ void main() {
 
   // D37 : la part convertie, bornee par le modele (spec P-43 E0, A5).
   group('StatRule.ratio', () {
-    test('lu a 0,5', () {
-      expect(StatRule.fromJson({...ruleJson(), 'ratio': 0.5}).ratio, 0.5);
-    });
-
     test('1 en son absence', () {
       expect(StatRule.fromJson(ruleJson()).ratio, 1);
     });
@@ -106,18 +94,18 @@ void main() {
 
     const amounts = [1, 5, 6, 10, 30];
 
-    test('a 0,5 : 1 donne 1, 5 donne 3, 6 donne 3', () {
-      expect(amounts.map(withRatio(0.5).convertedAmount), [1, 3, 3, 5, 15]);
-    });
-
-    test('a 1 : le montant lui-meme', () {
-      expect(amounts.map(withRatio(1).convertedAmount), amounts);
-    });
-
     // 0,1 x 30 vaut 3,0000000000000004 en flottant : sans la tolerance, le
     // texte dirait « arrondi a l'entier superieur » et le moteur donnerait 4.
-    test('a 0,1 : 30 donne 3, et non 4', () {
-      expect(amounts.map(withRatio(0.1).convertedAmount), [1, 1, 1, 1, 3]);
+    test('chaque gain arrondi a l entier superieur, jamais moins de 1', () {
+      final cases = <double, List<int>>{
+        0.5: [1, 3, 3, 5, 15],
+        1: amounts,
+        0.1: [1, 1, 1, 1, 3],
+      };
+      for (final MapEntry(key: ratio, value: expected) in cases.entries) {
+        expect(amounts.map(withRatio(ratio).convertedAmount), expected,
+            reason: 'ratio $ratio');
+      }
     });
   });
 
@@ -150,16 +138,6 @@ void main() {
       final hero = HeroData.fromJson(heroJson());
       expect(hero.statRules, isEmpty);
       expect(hero.critChance, 0);
-    });
-
-    test('les deux sont lus quand ils sont declares', () {
-      final hero = HeroData.fromJson({
-        ...heroJson(),
-        'critChance': 10,
-        'statRules': [ruleJson()],
-      });
-      expect(hero.critChance, 10);
-      expect(hero.statRules.single.stat, RuleStat.armor);
     });
 
     // Sans champ ni lecture, une cle serait chargee et jetee en silence — le

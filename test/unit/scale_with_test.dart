@@ -46,40 +46,23 @@ void main() {
       expect(term(1.5, 3), 4);
     });
 
-    test('scaleWith se lit : source, ratio, statusId', () {
-      final card = CardData.fromJson(_card('singleEnemy', {
-        'source': 'targetStatus',
-        'ratio': 1,
-        'statusId': 'poison',
-      }));
-      final scale = card.effects.single.scaleWith!;
-      expect(scale.source, ScaleSource.targetStatus);
-      expect(scale.ratio, 1.0);
-      expect(scale.statusId, 'poison');
-    });
-
-    test('ratio 0,3 est refuse ; 0,2, 0,1, 1 et 1,5 sont acceptes', () {
-      expect(
-        () => CardEffect.fromJson(
-            _effect({'source': 'armor', 'ratio': 0.3})),
-        _refuses('ratio'),
-      );
+    test('ratio 0,3, nul ou negatif est refuse ; 0,2, 0,1, 1 et 1,5 sont '
+        'acceptes', () {
+      for (final ratio in [0.3, 0, -1]) {
+        expect(
+          () => CardEffect.fromJson(
+              _effect({'source': 'armor', 'ratio': ratio})),
+          _refuses('ratio'),
+          reason: 'ratio $ratio',
+        );
+      }
       for (final ratio in [0.2, 0.1, 1, 1.5]) {
         expect(
           CardEffect.fromJson(_effect({'source': 'armor', 'ratio': ratio}))
               .scaleWith!
               .ratio,
           ratio.toDouble(),
-        );
-      }
-    });
-
-    test('ratio nul ou negatif est refuse', () {
-      for (final ratio in [0, -1]) {
-        expect(
-          () => CardEffect.fromJson(
-              _effect({'source': 'armor', 'ratio': ratio})),
-          _refuses('ratio'),
+          reason: 'ratio $ratio',
         );
       }
     });

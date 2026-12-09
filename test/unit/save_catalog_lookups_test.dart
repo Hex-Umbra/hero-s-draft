@@ -7,25 +7,6 @@ import 'package:roguelike_card_game/models/data/forge_upgrade_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 
 void main() {
-  group('MissingSaveItem', () {
-    test('two items with the same fields are equal', () {
-      const a = MissingSaveItem(
-        id: 'kunai',
-        nameFr: 'Croc Kunaï',
-        nameEn: 'Kunai Fang',
-        category: 'relic',
-      );
-      const b = MissingSaveItem(
-        id: 'kunai',
-        nameFr: 'Croc Kunaï',
-        nameEn: 'Kunai Fang',
-        category: 'relic',
-      );
-      expect(a, equals(b));
-      expect(a.hashCode, equals(b.hashCode));
-    });
-  });
-
   group('Catalog getById helpers', () {
     setUp(() {
       GameDataRegistry(
@@ -64,28 +45,18 @@ void main() {
       );
     });
 
-    test('CardData.getById finds an existing card', () {
-      expect(CardData.getById('strike_basic')?.id, 'strike_basic');
-    });
-
-    test('CardData.getById returns null for an unknown id', () {
-      expect(CardData.getById('does_not_exist'), isNull);
-    });
-
-    test('RelicData.getById finds an existing relic', () {
-      expect(RelicData.getById('kunai')?.id, 'kunai');
-    });
-
-    test('RelicData.getById returns null for an unknown id', () {
-      expect(RelicData.getById('does_not_exist'), isNull);
-    });
-
-    test('PassiveData.getById finds an existing passive', () {
-      expect(PassiveData.getById('regen_armor')?.id, 'regen_armor');
-    });
-
-    test('PassiveData.getById returns null for an unknown id', () {
-      expect(PassiveData.getById('does_not_exist'), isNull);
+    test('getById trouve un id du catalogue et rend null pour un id inconnu',
+        () {
+      final cases = <(String, String, String? Function(String))>[
+        ('CardData', 'strike_basic', (id) => CardData.getById(id)?.id),
+        ('RelicData', 'kunai', (id) => RelicData.getById(id)?.id),
+        ('PassiveData', 'regen_armor', (id) => PassiveData.getById(id)?.id),
+      ];
+      for (final (catalog, known, lookup) in cases) {
+        expect(lookup(known), known, reason: '$catalog : id existant');
+        expect(lookup('does_not_exist'), isNull,
+            reason: '$catalog : id inconnu');
+      }
     });
   });
 

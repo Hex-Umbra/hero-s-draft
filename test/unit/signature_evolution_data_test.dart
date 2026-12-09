@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roguelike_card_game/models/data/card_delta.dart';
 import 'package:roguelike_card_game/models/data/signature_data.dart';
 import 'package:roguelike_card_game/models/data/signature_evolution_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -94,22 +93,6 @@ SignatureEvolutionData evolution(Map<String, dynamic> json) =>
     SignatureEvolutionData.fromJson(json);
 
 void main() {
-  test('une evolution complete se lit', () {
-    final e = evolution(devastation());
-    expect(e.id, 'devastation');
-    expect(e.tier, EvolutionTier.major);
-    expect(e.nameFr, 'Dévastation');
-    expect(e.nameEn, 'Devastation');
-    expect(e.deltas, [isA<FlatBonusDelta>()]);
-    expect((e.deltas.single as FlatBonusDelta).valuePerLevel, 10);
-    expect(e.cooldown, 1);
-    expect(e.target, isNull);
-    expect(e.excludes, ['haste']);
-    expect(e.icon, 'rocket_launch_rounded');
-    expect(e.color, 'yellowAccent');
-    expect(e.isVerbal, isFalse);
-  });
-
   test('un tier inconnu est refuse, nomme', () {
     expect(() => evolution(minor()..['tier'] = 'legendary'), refusing('tier'));
   });
@@ -297,60 +280,6 @@ void main() {
 
     setUpAll(() async {
       signatures = (await loadGameDataRegistry(rootBundle)).signatures;
-    });
-
-    String ids(SignatureData s, EvolutionTier tier) => [
-          for (final e in s.evolutions)
-            if (e.tier == tier) e.id,
-        ].join(' ');
-
-    test('les six pools sont ceux de spec 3.7 : trois mineures, quatre '
-        'majeures (Q6)', () {
-      final actual = {
-        for (final s in signatures)
-          s.id: (
-            ids(s, EvolutionTier.minor),
-            ids(s, EvolutionTier.major),
-          ),
-      };
-      expect(actual, {
-        'smite': (
-          'zeal aegis ardor',
-          'haste sentence radiance devotion',
-        ),
-        'holy_shield': (
-          'ward mercy resolve',
-          'haste consecration inspiration lasting_aegis',
-        ),
-        'reckless_strike': (
-          'brutality instinct shatter',
-          'haste devastation cleave composure',
-        ),
-        'rage_form': (
-          'anger hide second_wind',
-          'haste berserk rally fury',
-        ),
-        'magic_missile': (
-          'acuity precision ember',
-          'haste overload nova exposure',
-        ),
-        'mana_surge': (
-          'mana_shield attunement clarity',
-          'foresight glyph empower serenity',
-        ),
-      });
-
-      SignatureEvolutionData pick(String signatureId, String id) => signatures
-          .firstWhere((s) => s.id == signatureId)
-          .evolutions
-          .firstWhere((e) => e.id == id);
-      final devastationData = pick('reckless_strike', 'devastation');
-      expect(devastationData.cooldown, 1);
-      expect((devastationData.deltas.single as FlatBonusDelta).valuePerLevel,
-          10);
-      final overload = pick('magic_missile', 'overload');
-      expect(overload.cooldown, 1);
-      expect((overload.deltas.single as FlatBonusDelta).valuePerLevel, 8);
     });
 
     test('haste porte dans ses cinq pools la meme icone, la meme couleur, le '

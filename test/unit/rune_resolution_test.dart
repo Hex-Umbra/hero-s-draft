@@ -97,27 +97,41 @@ void main() {
     expect(played, isTrue);
   }
 
-  group('Tranchant et Endurci : 15 % de la base par niveau, au moins +1', () {
-    test('Tranchant 1 sur une Frappe commune : +1', () {
-      play(card('strike_basic', runes: const ['sharp:1']));
-      expect(enemy().currentPv, 100 - (6 + 1));
-    });
-
-    test('Tranchant 2 sur une Frappe legendaire : +4', () {
-      play(card('strike_basic',
-          rarity: CardRarity.legendary, runes: const ['sharp:2']));
-      expect(enemy().currentPv, 100 - (12 + 4));
-    });
-
-    test('Endurci 1 sur une Defense : +1', () {
-      play(card('defend_basic', runes: const ['hardened:1']));
-      expect(hero().armure, 5 + 1);
-    });
-
-    test('Endurci 1 sur un Mur de Fer : +2', () {
-      play(card('iron_wall', runes: const ['hardened:1']));
-      expect(hero().armure, 10 + 2);
-    });
+  test('Tranchant et Endurci : 15 % de la base par niveau, au moins +1', () {
+    int dealt() => 100 - enemy().currentPv;
+    int armor() => hero().armure;
+    final cases = [
+      (
+        label: 'Tranchant 1 sur une Frappe commune : +1',
+        card: card('strike_basic', runes: const ['sharp:1']),
+        measure: dealt,
+        expected: 6 + 1,
+      ),
+      (
+        label: 'Tranchant 2 sur une Frappe legendaire : +4',
+        card: card('strike_basic',
+            rarity: CardRarity.legendary, runes: const ['sharp:2']),
+        measure: dealt,
+        expected: 12 + 4,
+      ),
+      (
+        label: 'Endurci 1 sur une Defense : +1',
+        card: card('defend_basic', runes: const ['hardened:1']),
+        measure: armor,
+        expected: 5 + 1,
+      ),
+      (
+        label: 'Endurci 1 sur un Mur de Fer : +2',
+        card: card('iron_wall', runes: const ['hardened:1']),
+        measure: armor,
+        expected: 10 + 2,
+      ),
+    ];
+    for (final c in cases) {
+      final before = c.measure();
+      play(c.card);
+      expect(c.measure() - before, c.expected, reason: c.label);
+    }
   });
 
   group('les effets ajoutes passent par le registre de strategies', () {

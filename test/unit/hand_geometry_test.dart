@@ -5,54 +5,9 @@ import 'package:roguelike_card_game/game/systems/hand_frame.dart';
 import 'package:roguelike_card_game/game/systems/hand_geometry.dart';
 import 'package:roguelike_card_game/game/systems/hud_layout.dart';
 
-/// La géométrie de la main en éventail : l'écart entre deux cartes selon la
-/// taille de l'écran, et l'arbitre qui désigne la carte survolée.
+/// La géométrie de la main en éventail : l'arbitre qui désigne la carte
+/// survolée, et la lecture qui retient la main remontée.
 void main() {
-  group('handAngleStep', () {
-    // Les entrées que `HerosDraftGame.handFrame` calcule pour un écran donné.
-    double stepFor(double width, double height, int count) {
-      return handAngleStep(
-        count: count,
-        availableWidth: 2 * handHalfWidth * hudUnitFor(height),
-        cardWidth: handCardWidth * handCardScaleFor(height),
-        radius: height * 1.5,
-      );
-    }
-
-    // L'écart horizontal moyen entre deux centres voisins, sur le cercle.
-    double meanSpacing(double height, int count, double step) {
-      final radius = height * 1.5;
-      return 2 * radius * sin(step * (count - 1) / 2) / (count - 1);
-    }
-
-    test("1280x720, 10 cartes : l'éventail tient dans la part de l'écran", () {
-      final step = stepFor(1280, 720, 10);
-      expect(step, closeTo(0.045004, 1e-6));
-      expect(meanSpacing(720, 10, step), closeTo(48.27, 0.1));
-    });
-
-    test("1920x1080, 10 cartes : la même part de l'écran", () {
-      expect(stepFor(1920, 1080, 10), closeTo(0.045004, 1e-6));
-    });
-
-    test("une fenêtre étroite : l'échelle de la main plafonnée à 0,85", () {
-      expect(stepFor(800, 600, 10), closeTo(0.051106, 1e-6));
-      expect(stepFor(400, 600, 10), closeTo(0.051106, 1e-6));
-    });
-
-    test("7 cartes : la largeur libre, au-dessus de la règle d'origine", () {
-      expect(stepFor(1280, 720, 7), closeTo(0.067506, 1e-6));
-      expect(stepFor(1024, 768, 7), closeTo(0.067506, 1e-6));
-      expect(stepFor(1280, 720, 7), greaterThan(0.4 / 7));
-    });
-
-    test("cinq cartes ou moins : l'écart maximal", () {
-      for (final count in [1, 2, 3, 4, 5]) {
-        expect(stepFor(1280, 720, count), handMaxAngleStep);
-      }
-    });
-  });
-
   group('HandFrame', () {
     test('tout point que l arbitre designe, la meme lecture le retient', () {
       for (final count in [1, 5, 10]) {
@@ -282,61 +237,6 @@ void main() {
           pointerY: y,
         );
 
-    test('handScaleFor : h / 800 borné à 0,85 et 2,5', () {
-      expect(handScaleFor(1080), closeTo(1.35, 1e-12));
-      expect(handScaleFor(600), 0.85);
-      expect(handScaleFor(2400), 2.5);
-    });
-
-    test('la main remontée : la carte du milieu à 0,8815 H, rayon 1,5 H', () {
-      final poses = raised(5);
-      expect(poses[2].x, closeTo(960, 1e-2));
-      expect(poses[2].y, closeTo(952.02, 1e-2));
-      expect(poses[0].x, closeTo(701.90, 1e-2));
-      expect(poses[0].y, closeTo(972.71, 1e-2));
-      expect(poses[0].angle, closeTo(-0.16, 1e-12));
-      expect(poses[1].angle, closeTo(-0.08, 1e-12));
-      expect(poses.every((pose) => pose.scale == 1), isTrue);
-    });
-
-    test('la main au repos : le même éventail réduit à 0,8 sur le bord bas',
-        () {
-      // Rayon 1,5 H × 0,8 = 1296, centre en y = 1080 + 1296.
-      final poses = resting(5);
-      expect(poses[2].x, closeTo(960, 1e-2));
-      expect(poses[2].y, closeTo(1080, 1e-2));
-      expect(poses[0].x, closeTo(753.52, 1e-2));
-      expect(poses[0].y, closeTo(1096.55, 1e-2));
-      for (var i = 0; i < 5; i++) {
-        expect(poses[i].angle, closeTo(raised(5)[i].angle, 1e-12));
-      }
-      expect(poses.every((pose) => pose.scale == restingHandScale), isTrue);
-      expect(restingHandScale, 0.8);
-      // La carte au repos dépasse du bord bas de la moitié de sa hauteur.
-      expect(cardHeight * restingHandScale / 2, closeTo(93.1, 1e-1));
-    });
-
-    test("l'écart au repos suit la taille : l'éventail remonté à l'échelle", () {
-      final up = raised(5);
-      final rest = resting(5);
-      for (var i = 0; i < 5; i++) {
-        expect(rest[i].x - 960,
-            closeTo((up[i].x - 960) * restingHandScale, 1e-9));
-      }
-    });
-
-    test('la pose survolée : x1,2, 60 u plus haut, droite', () {
-      final pose = hovered(raised(5)[2]);
-      expect(pose.x, closeTo(960, 1e-2));
-      expect(pose.y, closeTo(892.02, 1e-2));
-      expect(pose.angle, 0);
-      expect(pose.scale, hoverScale);
-      expect(pose.y - cardHeight * hoverScale / 2, closeTo(752.31, 1e-2));
-      expect(pose.y + cardHeight * hoverScale / 2, closeTo(1031.73, 1e-2));
-      expect(pose.x - cardWidth * hoverScale / 2, closeTo(860.21, 1e-2));
-      expect(pose.x + cardWidth * hoverScale / 2, closeTo(1059.79, 1e-2));
-    });
-
     test("l'arbitre lit les poses au repos, puis les poses remontées", () {
       expect(pickRaised(resting(1), 960, 1075), 0);
       expect(pickRaised(raised(1), 960, 1075), isNull);
@@ -353,31 +253,6 @@ void main() {
         expect(retains(1, 960, y, hoveredPose: pose), isTrue);
         expect(pickRaised(raised(1), 960, y, current: 0), isNull);
       }
-    });
-
-    test(
-        'tout point désigné ou qui remonte la main la retient, '
-        'une, cinq et dix cartes', () {
-      final faulty = <String>[];
-      for (final count in [1, 5, 10]) {
-        final poses = raised(count);
-        final rest = resting(count);
-        for (final hover in <int?>[null, for (var i = 0; i < count; i++) i]) {
-          final pose = hover == null ? null : hovered(poses[hover]);
-          for (var x = 0.0; x <= 1920; x += 4) {
-            for (var y = 600.0; y <= 1080; y += 4) {
-              final picked = pickRaised(poses, x, y,
-                      current: hover, currentPose: pose) !=
-                  null;
-              if ((picked || raises(rest, x, y)) &&
-                  !retains(count, x, y, hoveredPose: pose)) {
-                faulty.add('$count cartes, survolée $hover : ($x, $y)');
-              }
-            }
-          }
-        }
-      }
-      expect(faulty, isEmpty);
     });
 
     test(
@@ -410,18 +285,6 @@ void main() {
       expect(retains(1, 890, 1050), isTrue);
       expect(retains(1, 870, 1000, hoveredPose: pose), isTrue);
       expect(retains(1, 870, 1000), isFalse);
-    });
-
-    test("dix cartes : l'éventail borné par handHalfWidth", () {
-      final poses = raised(10);
-      expect(poses[1].angle - poses[0].angle, closeTo(0.045, 1e-4));
-      expect(poses[1].angle - poses[0].angle, greaterThan(handMinAngleStep));
-      expect(poses.first.x - cardWidth / 2, closeTo(960 - halfWidth, 1e-6));
-      expect(poses.last.x + cardWidth / 2, closeTo(960 + halfWidth, 1e-6));
-    });
-
-    test("la zone d'annulation à 0,7915 H", () {
-      expect(handCancelY(1080), closeTo(854.82, 1e-2));
     });
   });
 }

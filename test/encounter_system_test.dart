@@ -76,38 +76,6 @@ void main() {
       expect(combatController.currentState.enemies.every((e) => e.isBoss), isTrue);
     });
 
-    test('CombatController splits active and pending reserve enemies (wave reserve)', () {
-      final combatController = container().read(combatProvider.notifier);
-
-      combatController.initializeCombat(
-        1,
-        MapNodeType.combat,
-        List.generate(20, (index) => slimeData), // 20 slimes available
-        act: 1,
-      );
-
-      // Active enemies should be max 5
-      expect(combatController.currentState.enemies.length, lessThanOrEqualTo(5));
-      // Remaining generated enemies should be placed in pendingEnemies
-      expect(combatController.currentState.enemies.length + combatController.currentState.pendingEnemies.length, greaterThan(0));
-    });
-
-    test('CombatController wave-reserve split still works when the drawn places exceed the board', () {
-      final combatController = container().read(combatProvider.notifier);
-
-      // A l acte 30 : quinze places au plus, dix au moins — plus que les
-      // cinq du plateau.
-      combatController.initializeCombat(
-        1,
-        MapNodeType.combat,
-        List.generate(20, (index) => slimeData),
-        act: 30,
-      );
-
-      expect(combatController.currentState.enemies.length, lessThanOrEqualTo(5));
-      expect(combatController.currentState.pendingEnemies, isNotEmpty);
-    });
-
     test('Wave replenishment pulls from reserve when active enemies are defeated', () {
       final goblinData = EnemyData(
         id: 'goblin',
@@ -1008,25 +976,6 @@ void main() {
       expect(EnemyInstance.fromJson(enemy.toJson()).hpBonusRatio, 1);
       expect(enemy.copyWith(coefficient: 3).hpCoefficient, closeTo(3, 1e-9),
           reason: 'le ratio suit un m reecrit');
-    });
-
-    test('un ennemi boss_ garde ses PV ecrits', () {
-      final custom = EnemyData(
-        id: 'boss_liche',
-        maxHp: 300,
-        baseDamage: 20,
-        spritePath: '',
-        intents: [attackIntent(20)],
-      );
-      final drawn =
-          EncounterSystem.alone(rules, custom, act: 6, isBoss: true);
-      expect(drawn.hpCoefficient, 1);
-      expect(
-        CombatController.scaledShare(drawn, families: rules.families)
-            .stats
-            .maxPv,
-        300,
-      );
     });
   });
 

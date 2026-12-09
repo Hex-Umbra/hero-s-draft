@@ -88,16 +88,71 @@ void main() {
       expect(missing, isEmpty);
     });
 
-    test('cardsPerTurn round-trip et vaut 5 sur une sauvegarde antérieure', () {
-      final json = buildRunState().toJson();
-      expect(json['cardsPerTurn'], 7);
+    // Les stats de run : la main par tour, la main maximale (spec P-43 E3,
+    // §4.3, §8), les deux règles de trouvaille des reliques, celle de la
+    // *Meule* et le bonus de plafond de Transcendance (spec P-43 E3, §3.8,
+    // §8). Chacune revient telle quelle, et prend son défaut sur une
+    // sauvegarde antérieure, sans la clé.
+    test('chaque stat de run round-trip et prend son defaut quand la cle '
+        'manque', () {
+      final cases = <({
+        RunState state,
+        Map<String, (Object, Object? Function(RunState), Object)> fields,
+      })>[
+        (
+          state: buildRunState(),
+          fields: {'cardsPerTurn': (7, (s) => s.cardsPerTurn, 5)},
+        ),
+        (
+          state: buildRunState().copyWith(maxHandSize: 7),
+          fields: {
+            'maxHandSize': (
+              7,
+              (s) => s.maxHandSize,
+              GameConstants.startingMaxHandSize,
+            ),
+          },
+        ),
+        (
+          state: buildRunState()
+              .copyWith(extraCombatCards: 2, eliteCardChanceBonus: 50),
+          fields: {
+            'extraCombatCards': (2, (s) => s.extraCombatCards, 0),
+            'eliteCardChanceBonus': (50, (s) => s.eliteCardChanceBonus, 0),
+          },
+        ),
+        (
+          state: buildRunState().copyWith(extraBossRuneSharpens: 2),
+          fields: {
+            'extraBossRuneSharpens': (2, (s) => s.extraBossRuneSharpens, 0),
+          },
+        ),
+        (
+          state: buildRunState().copyWith(runeCapBonus: {'eco': 1, 'quick': 2}),
+          fields: {
+            'runeCapBonus': (
+              {'eco': 1, 'quick': 2},
+              (s) => s.runeCapBonus,
+              isEmpty,
+            ),
+          },
+        ),
+      ];
+      for (final c in cases) {
+        final json = c.state.toJson();
+        final (restored, _) =
+            RunState.fromJsonWithReport(jsonDecode(jsonEncode(json)));
+        final legacy = Map<String, dynamic>.from(json)
+          ..removeWhere((key, _) => c.fields.containsKey(key));
+        final (restoredLegacy, _) = RunState.fromJsonWithReport(legacy);
 
-      final (restored, _) = RunState.fromJsonWithReport(json);
-      expect(restored.cardsPerTurn, 7);
-
-      final legacy = Map<String, dynamic>.from(json)..remove('cardsPerTurn');
-      final (restoredLegacy, _) = RunState.fromJsonWithReport(legacy);
-      expect(restoredLegacy.cardsPerTurn, 5);
+        for (final MapEntry(key: key, value: (value, read, fallback))
+            in c.fields.entries) {
+          expect(json[key], value, reason: '$key ecrit');
+          expect(read(restored), value, reason: '$key relu');
+          expect(read(restoredLegacy), fallback, reason: '$key sans la cle');
+        }
+      }
     });
 
     test('manaReserve ne se sauvegarde pas : la sauvegarde n a jamais lieu '
@@ -107,72 +162,6 @@ void main() {
 
       final (restored, _) = RunState.fromJsonWithReport(json);
       expect(restored.manaReserve, 0);
-    });
-
-    // La main maximale, stat de run (spec P-43 E3, §4.3, §8).
-    test('maxHandSize round-trip et vaut la main de depart quand la cle '
-        'manque', () {
-      final json = buildRunState().copyWith(maxHandSize: 7).toJson();
-      expect(json['maxHandSize'], 7);
-
-      final (restored, _) = RunState.fromJsonWithReport(json);
-      expect(restored.maxHandSize, 7);
-
-      final legacy = Map<String, dynamic>.from(json)..remove('maxHandSize');
-      final (restoredLegacy, _) = RunState.fromJsonWithReport(legacy);
-      expect(restoredLegacy.maxHandSize, GameConstants.startingMaxHandSize);
-    });
-
-    // Les deux règles de trouvaille des reliques (spec P-43 E3, §3.8, §8).
-    test('extraCombatCards et eliteCardChanceBonus round-trip et valent 0 '
-        'quand la cle manque', () {
-      final json = buildRunState()
-          .copyWith(extraCombatCards: 2, eliteCardChanceBonus: 50)
-          .toJson();
-      expect(json['extraCombatCards'], 2);
-      expect(json['eliteCardChanceBonus'], 50);
-
-      final (restored, _) = RunState.fromJsonWithReport(json);
-      expect(restored.extraCombatCards, 2);
-      expect(restored.eliteCardChanceBonus, 50);
-
-      final legacy = Map<String, dynamic>.from(json)
-        ..remove('extraCombatCards')
-        ..remove('eliteCardChanceBonus');
-      final (restoredLegacy, _) = RunState.fromJsonWithReport(legacy);
-      expect(restoredLegacy.extraCombatCards, 0);
-      expect(restoredLegacy.eliteCardChanceBonus, 0);
-    });
-
-    // La règle de run de la *Meule* (spec P-43 E3, §3.8, §8).
-    test('extraBossRuneSharpens round-trip et vaut 0 quand la cle manque', () {
-      final json =
-          buildRunState().copyWith(extraBossRuneSharpens: 2).toJson();
-      expect(json['extraBossRuneSharpens'], 2);
-
-      final (restored, _) = RunState.fromJsonWithReport(json);
-      expect(restored.extraBossRuneSharpens, 2);
-
-      final legacy = Map<String, dynamic>.from(json)
-        ..remove('extraBossRuneSharpens');
-      final (restoredLegacy, _) = RunState.fromJsonWithReport(legacy);
-      expect(restoredLegacy.extraBossRuneSharpens, 0);
-    });
-
-    // Le bonus de plafond de Transcendance (spec P-43 E3, §3.8, §8).
-    test('runeCapBonus round-trip et vaut vide quand la cle manque', () {
-      final json = buildRunState()
-          .copyWith(runeCapBonus: {'eco': 1, 'quick': 2})
-          .toJson();
-      expect(json['runeCapBonus'], {'eco': 1, 'quick': 2});
-
-      final (restored, _) =
-          RunState.fromJsonWithReport(jsonDecode(jsonEncode(json)));
-      expect(restored.runeCapBonus, {'eco': 1, 'quick': 2});
-
-      final legacy = Map<String, dynamic>.from(json)..remove('runeCapBonus');
-      final (restoredLegacy, _) = RunState.fromJsonWithReport(legacy);
-      expect(restoredLegacy.runeCapBonus, isEmpty);
     });
 
     test('leaves activePassive null and reports a missing passive', () {

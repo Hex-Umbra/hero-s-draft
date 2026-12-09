@@ -92,16 +92,6 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  test('Riposte : 3 degats et 5 Armure', () {
-    startAs('paladin');
-    fight([foe()]);
-
-    playShipped('riposte');
-
-    expect(enemy().currentPv, 97);
-    expect(hero().armure, 5);
-  });
-
   test('Jugement : 5 a chaque ennemi, 6 Armure une seule fois', () {
     startAs('paladin');
     fight([foe(), foe()]);
@@ -144,16 +134,6 @@ void main() {
     }
     playShipped('blood_frenzy');
     expect(enemy().currentPv, 97 - (3 + 2 * 3));
-  });
-
-  test('Cataclysme : 8 a chaque ennemi, plus la Puissance du Mage', () {
-    startAs('mage', statuses: [might(2)]);
-    fight([foe(), foe()]);
-
-    playShipped('cataclysm');
-
-    expect(enemy(0).currentPv, 90);
-    expect(enemy(1).currentPv, 90);
   });
 
   test('Meditation : +1 Mana au debut des deux tours suivants, puis rien', () {

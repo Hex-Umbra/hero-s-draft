@@ -213,16 +213,6 @@ void main() {
             e.toString().contains('objet JSON'))),
       );
     });
-
-    test('sans erreur, throwIfFailed ne leve pas', () async {
-      final loader = GameDataLoader(FakeBundle({
-        'assets/data/things/a.json': '{"id":"a","label":"A"}',
-      }));
-      await loader.loadAll<Thing>([
-        EntitySource('assets/data/things/*.json', Thing.fromJson),
-      ]);
-      loader.throwIfFailed();
-    });
   });
 
   // Un document plat, comme `xp_curve.json` (spec P-43 E3, §3.2) : ni motif,
@@ -265,37 +255,28 @@ void main() {
       );
     });
 
-    test('un document illisible rend null et son erreur est accumulee',
-        () async {
-      final loader = GameDataLoader(FakeBundle({
-        'assets/data/curve.json': '{ ceci n est pas du json',
-      }));
-
-      final thing =
-          await loader.loadDocument('assets/data/curve.json', Thing.fromJson);
-
-      expect(thing, isNull);
-      expect(
-        () => loader.throwIfFailed(),
-        throwsA(predicate((e) => e.toString().contains('curve.json'))),
-      );
-    });
-
-    test('un fromJson qui leve rend null et son erreur est accumulee',
-        () async {
+    test('un document illisible ou que fromJson refuse rend null et son erreur '
+        'est accumulee', () async {
       // `Thing.fromJson` exige un `label` : son absence leve.
-      final loader = GameDataLoader(FakeBundle({
-        'assets/data/curve.json': '{"id":"curve"}',
-      }));
+      const cases = {
+        'illisible': '{ ceci n est pas du json',
+        'fromJson qui leve': '{"id":"curve"}',
+      };
+      for (final MapEntry(key: name, value: content) in cases.entries) {
+        final loader = GameDataLoader(FakeBundle({
+          'assets/data/curve.json': content,
+        }));
 
-      final thing =
-          await loader.loadDocument('assets/data/curve.json', Thing.fromJson);
+        final thing =
+            await loader.loadDocument('assets/data/curve.json', Thing.fromJson);
 
-      expect(thing, isNull);
-      expect(
-        () => loader.throwIfFailed(),
-        throwsA(predicate((e) => e.toString().contains('curve.json'))),
-      );
+        expect(thing, isNull, reason: name);
+        expect(
+          () => loader.throwIfFailed(),
+          throwsA(predicate((e) => e.toString().contains('curve.json'))),
+          reason: name,
+        );
+      }
     });
 
     test('le demarrage du jeu refuse un registre sans xp_curve.json', () async {

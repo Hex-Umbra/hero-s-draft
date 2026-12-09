@@ -119,21 +119,59 @@ void main() {
           isNull);
     });
 
-    test('une cle inconnue leve en la nommant', () {
-      expect(
-        () => _targets({
-          'criteria': {
-            'speed': {
-              'all': {'min': 1},
-              'margin': 0.1,
+    test('une cle inconnue leve en la nommant, dans les criteres, le bloc d une '
+        'classe ou a la racine, et la faute de frappe ne passe pas pour une '
+        'cible absente', () {
+      Map<String, Object?> entry() => {
+            'all': {'max': 1},
+            'margin': 0,
+          };
+      final cases = [
+        (
+          name: 'cle de critere',
+          json: <String, Object?>{
+            'criteria': {
+              'speed': {
+                'all': {'min': 1},
+                'margin': 0.1,
+              },
             },
           },
-        }),
-        throwsA(
-          isA<FormatException>()
-              .having((e) => e.message, 'message', contains('speed')),
+          named: ['speed'],
         ),
-      );
+        (
+          name: 'bloc de classe',
+          json: <String, Object?>{
+            'criteria': {'never_acted': entry()},
+            'classes': {
+              'paladin': {
+                'criteria': {'never_acted': entry()},
+                'act': {'2': {'never_acted': entry()}},
+              },
+            },
+          },
+          named: ['classes.paladin', 'act'],
+        ),
+        (
+          name: 'faute de frappe a la racine',
+          json: <String, Object?>{
+            'criteria': {'never_acted': entry()},
+            'crtieria': <String, Object?>{},
+          },
+          named: ['crtieria'],
+        ),
+      ];
+      for (final c in cases) {
+        expect(
+          () => _targets(c.json),
+          throwsA(isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf([for (final name in c.named) contains(name)]),
+          )),
+          reason: c.name,
+        );
+      }
     });
 
     test('une cellule alert donne alerte hors plage, jamais hors cible', () {
@@ -192,38 +230,6 @@ void main() {
         targets.verdict(Criterion.neverActed, 'all', 3.5,
             act: 1, heroClass: 'paladin'),
         Verdict.outOfTarget,
-      );
-    });
-
-    test('une cle inconnue dans le bloc d une classe est refusee et nommee, '
-        'et la faute de frappe ne passe pas pour une cible absente', () {
-      Map<String, Object?> entry() => {
-            'all': {'max': 1},
-            'margin': 0,
-          };
-      expect(
-        () => _targets({
-          'criteria': {'never_acted': entry()},
-          'classes': {
-            'paladin': {
-              'criteria': {'never_acted': entry()},
-              'act': {'2': {'never_acted': entry()}},
-            },
-          },
-        }),
-        throwsA(isA<FormatException>().having(
-          (e) => e.message,
-          'message',
-          allOf(contains('classes.paladin'), contains('act')),
-        )),
-      );
-      expect(
-        () => _targets({
-          'criteria': {'never_acted': entry()},
-          'crtieria': <String, Object?>{},
-        }),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', contains('crtieria'))),
       );
     });
 

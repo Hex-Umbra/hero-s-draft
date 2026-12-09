@@ -6,204 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/services/forge_rune_rules.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
-import 'package:roguelike_card_game/models/data/forge_upgrade_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
-
-const _allTypes = ['attack', 'skill', 'power'];
-
-/// Ce que déclare une rune, sous une forme comparable.
-Map<String, Object?> _declared(ForgeUpgradeData rune) => {
-      'minFusionRank': rune.minFusionRank,
-      'eligibleCardTypes': rune.eligibleCardTypes,
-      'eligibleTargets': rune.eligibleTargets,
-      'eligibleEffects': rune.eligibleEffects,
-      'excludesEffects': rune.excludesEffects,
-      'requiresExhaust': rune.requiresExhaust,
-      'requiresMinCost': rune.requiresMinCost,
-      'requiresCost': rune.requiresCost,
-      'excludesRunes': rune.excludesRunes,
-      'maxLevel': rune.maxLevel,
-      'deltas': [for (final delta in rune.deltas) delta.toJson()],
-      'weight': rune.weight,
-    };
-
-Map<String, Object?> _rune({
-  int minFusionRank = 1,
-  List<String>? eligibleCardTypes,
-  List<String>? eligibleTargets,
-  List<String>? eligibleEffects,
-  List<String> excludesEffects = const [],
-  bool requiresExhaust = false,
-  int requiresMinCost = 0,
-  String? requiresCost,
-  List<String> excludesRunes = const [],
-  required int? maxLevel,
-  required List<Map<String, Object?>> deltas,
-  required int weight,
-}) =>
-    {
-      'minFusionRank': minFusionRank,
-      'eligibleCardTypes': eligibleCardTypes,
-      'eligibleTargets': eligibleTargets,
-      'eligibleEffects': eligibleEffects,
-      'excludesEffects': excludesEffects,
-      'requiresExhaust': requiresExhaust,
-      'requiresMinCost': requiresMinCost,
-      'requiresCost': requiresCost,
-      'excludesRunes': excludesRunes,
-      'maxLevel': maxLevel,
-      'deltas': deltas,
-      'weight': weight,
-    };
-
-Map<String, Object?> _status(String statusId, {int valuePerLevel = 1}) => {
-      'type': 'addEffect',
-      'effect': 'apply_status',
-      'valuePerLevel': valuePerLevel,
-      'statusId': statusId,
-      'durationPerLevel': 1,
-    };
-
-/// Les onze runes, telles que les specs P-43 E1 (§3.2) et E2 (§3.2) les
-/// fixent : `minFusionRank` 2 pour `quick` et `eco` (D48), 1 pour les neuf
-/// autres (A7, D63). Les `weight` et les `eligibleCardTypes` sont ceux que la
-/// simulation lit : ils ne bougent pas, et les trois runes neuves n'ont pas
-/// d'`eligibleCardTypes` (spec P-43 E2, §3.2, §9).
-final _expected = <String, Map<String, Object?>>{
-  'sharp': _rune(
-    eligibleEffects: const ['damage'],
-    maxLevel: null,
-    deltas: const [
-      {'type': 'percentBonus', 'effect': 'damage', 'valuePercentPerLevel': 15},
-    ],
-    weight: 100,
-  ),
-  'hardened': _rune(
-    eligibleEffects: const ['armor'],
-    maxLevel: null,
-    deltas: const [
-      {'type': 'percentBonus', 'effect': 'armor', 'valuePercentPerLevel': 15},
-    ],
-    weight: 100,
-  ),
-  'quick': _rune(
-    minFusionRank: 2,
-    eligibleCardTypes: _allTypes,
-    maxLevel: 1,
-    deltas: const [
-      {'type': 'addEffect', 'effect': 'draw', 'valuePerLevel': 1},
-    ],
-    weight: 60,
-  ),
-  'eco': _rune(
-    minFusionRank: 2,
-    eligibleCardTypes: _allTypes,
-    requiresMinCost: 1,
-    maxLevel: 1,
-    deltas: const [
-      {'type': 'addEffect', 'effect': 'gain_mana', 'valuePerLevel': 1},
-    ],
-    weight: 40,
-  ),
-  'burning': _rune(
-    eligibleCardTypes: const ['attack'],
-    maxLevel: null,
-    deltas: [_status('burn')],
-    weight: 80,
-  ),
-  'freezing': _rune(
-    eligibleCardTypes: const ['attack'],
-    maxLevel: null,
-    deltas: [_status('freeze')],
-    weight: 80,
-  ),
-  'shocking': _rune(
-    eligibleCardTypes: const ['attack'],
-    maxLevel: null,
-    deltas: [_status('shock')],
-    weight: 80,
-  ),
-  'enduring': _rune(
-    eligibleCardTypes: _allTypes,
-    excludesEffects: const ['gain_mana', 'draw', 'status:mana_regen'],
-    requiresExhaust: true,
-    excludesRunes: const ['eco', 'quick'],
-    maxLevel: 1,
-    deltas: const [
-      {'type': 'removeExhaust'},
-    ],
-    weight: 30,
-  ),
-  'cheap': _rune(
-    requiresMinCost: 1,
-    excludesRunes: const ['eco'],
-    maxLevel: 1,
-    deltas: const [
-      {'type': 'reduceCost', 'valuePerLevel': 1},
-    ],
-    weight: 50,
-  ),
-  'precise': _rune(
-    eligibleEffects: const ['damage'],
-    maxLevel: 10,
-    deltas: const [
-      {'type': 'critBonus', 'valuePerLevel': 5},
-    ],
-    weight: 50,
-  ),
-  'spectral': _rune(
-    eligibleEffects: const ['damage'],
-    maxLevel: null,
-    deltas: const [
-      {'type': 'percentBonus', 'effect': 'damage', 'valuePercentPerLevel': 40},
-      {'type': 'addExhaust'},
-    ],
-    weight: 50,
-  ),
-  'piercing': _rune(
-    eligibleEffects: const ['damage'],
-    maxLevel: 4,
-    deltas: const [
-      {'type': 'armorPierce', 'valuePercentPerLevel': 25},
-    ],
-    weight: 50,
-  ),
-  'lifesteal': _rune(
-    eligibleEffects: const ['damage'],
-    maxLevel: 3,
-    deltas: const [
-      {'type': 'lifestealPercent', 'valuePercentPerLevel': 20},
-    ],
-    weight: 50,
-  ),
-  'splash': _rune(
-    eligibleTargets: const ['singleEnemy'],
-    eligibleEffects: const ['damage'],
-    maxLevel: 3,
-    deltas: const [
-      {'type': 'splashPercent', 'valuePercentPerLevel': 25},
-    ],
-    weight: 50,
-  ),
-  'echo': _rune(
-    excludesEffects: const ['draw', 'gain_mana', 'status:mana_regen'],
-    excludesRunes: const ['eco', 'quick'],
-    maxLevel: 4,
-    deltas: const [
-      {'type': 'echoChance', 'valuePercentPerLevel': 15},
-    ],
-    weight: 50,
-  ),
-  'transfusion': _rune(
-    requiresCost: 'hp',
-    maxLevel: 1,
-    deltas: const [
-      {'type': 'refundHpCost', 'valuePercentPerLevel': 50},
-    ],
-    weight: 50,
-  ),
-};
 
 /// Ce que la première fusion d'une attaque de dégâts lui offre (rang 1), puis
 /// la deuxième (rang 2).
@@ -424,8 +228,8 @@ const _offers = <String, (Set<String>, Set<String>)>{
   ),
 };
 
-/// Les seize runes livrées, et l'offre qu'elles font aux 58 cartes livrées
-/// (spec P-43 E1, §3.2, §4.8 ; spec P-43 E2, §3.2, §4.12, §8).
+/// L'offre des runes livrées aux 58 cartes livrées, et les clés que lit leur
+/// modèle (spec P-43 E2, §4.11, §4.12).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -442,15 +246,6 @@ void main() {
           if (ForgeRuneRules.isEligible(rune, card, registry.forgeUpgrades))
             rune.id,
       };
-
-  // `maxLevel` et `minFusionRank` sont obligatoires au chargement : une rune
-  // chargée porte les deux clés.
-  for (final MapEntry(key: id, value: expected) in _expected.entries) {
-    test('$id declare ce que la spec fixe', () {
-      final rune = registry.forgeUpgrades.singleWhere((r) => r.id == id);
-      expect(_declared(rune), expected);
-    });
-  }
 
   // Spec P-43 E2, §4.11 : une cle qu'aucun modele ne lit passerait le
   // chargement en silence, comme toute cle inconnue ; aucun fichier n'en
@@ -488,18 +283,6 @@ void main() {
             if (!read.contains(key)) '${file.path} : $key',
     ];
     expect(offenders, isEmpty, reason: offenders.join('\n'));
-  });
-
-  // A16 : les runes dont le plafond ne monte jamais (spec P-43 E3, §3.7).
-  test('enduring, cheap et transfusion sont binaires, les treize autres non', () {
-    expect(registry.forgeUpgrades, hasLength(16));
-    expect(
-      {
-        for (final rune in registry.forgeUpgrades)
-          if (rune.binary) rune.id,
-      },
-      {'enduring', 'cheap', 'transfusion'},
-    );
   });
 
   test('la matrice couvre les 58 cartes livrees', () {

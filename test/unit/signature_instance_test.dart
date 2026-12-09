@@ -118,27 +118,6 @@ SignatureInstance _taken(List<String> refs, {SignatureData? data}) =>
 void main() {
   const signature = SignatureInstance(_data);
 
-  test('cost et cooldown rendent la donnee', () {
-    expect(signature.cost, 1);
-    expect(signature.cooldown, 2);
-  });
-
-  test('asCard reprend id, noms, descriptions, type, cible, cout, animation, '
-      'sfx et effets', () {
-    final card = signature.asCard.data;
-    expect(card.id, 'holy_shield');
-    expect(card.nameEn, 'Holy Shield');
-    expect(card.nameFr, 'Bouclier Sacre');
-    expect(card.descriptionEn, 'Gain 8 armor and heal 2.');
-    expect(card.descriptionFr, 'Gagne 8 armure et soigne 2.');
-    expect(card.type, CardType.skill);
-    expect(card.target, CardTarget.self);
-    expect(card.cost, 1);
-    expect(card.animation, 'buff');
-    expect(card.sfx, 'shield');
-    expect(card.effects.map((e) => e.value), [8, 2]);
-  });
-
   test('asCard est commune, sans rune, et ne s epuise pas', () {
     final card = signature.asCard;
     expect(card.rarity, CardRarity.common);

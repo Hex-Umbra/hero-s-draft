@@ -75,14 +75,16 @@ void main() {
       expect(status.isOfferable('rage'), isFalse);
     });
 
-    test('CardData.fromJson refuse heroClass, en le nommant', () {
-      expect(() => CardData.fromJson(_json()..['heroClass'] = 'mage'),
-          _refusing('heroClass'));
-    });
-
-    test('CardData.fromJson refuse category, en le nommant', () {
-      expect(() => CardData.fromJson(_json()..['category'] = 'global'),
-          _refusing('category'));
+    test('CardData.fromJson refuse un champ impose par le repertoire, en le '
+        'nommant', () {
+      final cas = <(String, Object)>[
+        ('heroClass', 'mage'),
+        ('category', 'global'),
+      ];
+      for (final (cle, valeur) in cas) {
+        expect(() => CardData.fromJson(_json()..[cle] = valeur),
+            _refusing(cle), reason: cle);
+      }
     });
 
     test('toJson ecrit passive s il n est pas nul, et l aller-retour le garde ; '

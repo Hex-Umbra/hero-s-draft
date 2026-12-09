@@ -66,41 +66,24 @@ void main() {
       expect(catalog.faults.single, contains('combat.png'));
     });
 
-    test('un window_1.png est un nom de fichier inconnu', () {
-      final catalog = LocationCatalog.fromAssetKeys(
-        [..._forestKeys(), '$_forest/window_1.png'],
-      );
+    test('un nom de fichier inconnu est refuse, nomme : window_1.png, sky.png, '
+        'combat.jpg, combat.PNG', () {
+      const cases = {
+        'window_1.png': ['window_1.png', 'nom de fichier inconnu'],
+        'sky.png': ['sky.png'],
+        'combat.jpg': ['combat.jpg'],
+        'combat.PNG': ['combat.PNG'],
+      };
+      for (final MapEntry(key: file, value: fragments) in cases.entries) {
+        final catalog = LocationCatalog.fromAssetKeys(
+          [..._forestKeys(), '$_forest/$file'],
+        );
 
-      expect(catalog.faults, hasLength(1));
-      expect(catalog.faults.single, contains('window_1.png'));
-      expect(catalog.faults.single, contains('nom de fichier inconnu'));
-    });
-
-    test('un nom de fichier inconnu est refuse', () {
-      final catalog = LocationCatalog.fromAssetKeys(
-        [..._forestKeys(), '$_forest/sky.png'],
-      );
-
-      expect(catalog.faults, hasLength(1));
-      expect(catalog.faults.single, contains('sky.png'));
-    });
-
-    test('un combat.jpg est refuse', () {
-      final catalog = LocationCatalog.fromAssetKeys(
-        [..._forestKeys(), '$_forest/combat.jpg'],
-      );
-
-      expect(catalog.faults, hasLength(1));
-      expect(catalog.faults.single, contains('combat.jpg'));
-    });
-
-    test('un combat.PNG est refuse', () {
-      final catalog = LocationCatalog.fromAssetKeys(
-        [..._forestKeys(), '$_forest/combat.PNG'],
-      );
-
-      expect(catalog.faults, hasLength(1));
-      expect(catalog.faults.single, contains('combat.PNG'));
+        expect(catalog.faults, hasLength(1), reason: file);
+        for (final fragment in fragments) {
+          expect(catalog.faults.single, contains(fragment), reason: file);
+        }
+      }
     });
 
     test('un dossier de lieu hors snake_case est refuse', () {

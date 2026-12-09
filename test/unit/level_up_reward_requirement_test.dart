@@ -48,37 +48,26 @@ void main() {
     return vues;
   }
 
-  test('affinity.json déclare son exigence', () {
-    final affinity = rewards.firstWhere((r) => r.id == 'affinity');
-    expect(affinity.requires, RewardRequirement.passiveMastery);
-  });
-
-  test('hors d Affinite et de Transcendance, aucune récompense n exige quoi '
-      'que ce soit', () {
-    for (final reward in rewards
-        .where((r) => r.id != 'affinity' && r.id != 'transcendence')) {
-      expect(reward.requires, isNull, reason: reward.id);
+  test('isAvailableWith lit l exigence sans passer par le tirage : '
+      'Transcendance suit le fait de la rune, Affinite la Maitrise du passif, '
+      'une recompense sans exigence est toujours disponible', () {
+    final cases = [
+      (name: 'Transcendance sans rune', id: 'transcendence', passive: null, rune: false, available: false),
+      (name: 'Transcendance avec rune', id: 'transcendence', passive: null, rune: true, available: true),
+      (name: 'Affinite, passif a Maitrise', id: 'affinity', passive: passif(mastery: bloc), rune: false, available: true),
+      (name: 'Affinite, passif sans Maitrise, rune', id: 'affinity', passive: passif(), rune: true, available: false),
+      (name: 'Affinite, passif sans Maitrise', id: 'affinity', passive: passif(), rune: false, available: false),
+      (name: 'Affinite sans passif', id: 'affinity', passive: null, rune: false, available: false),
+      (name: 'Vitalite sans passif', id: 'vitality', passive: null, rune: false, available: true),
+    ];
+    for (final c in cases) {
+      final reward = rewards.firstWhere((r) => r.id == c.id);
+      expect(
+        reward.isAvailableWith(c.passive, hasRaisableRune: c.rune),
+        c.available,
+        reason: c.name,
+      );
     }
-  });
-
-  // Transcendance (spec P-43 E3, §4.8 ; A15) : tirée seulement si une rune du
-  // deck est à son plafond effectif.
-  test('transcendence.json declare son exigence', () {
-    final transcendence = rewards.firstWhere((r) => r.id == 'transcendence');
-    expect(transcendence.requires, RewardRequirement.raisableRune);
-    expect(transcendence.effect, RewardEffect.raiseRuneCap);
-    expect(transcendence.pool, RewardPool.mythic);
-  });
-
-  test('isAvailableWith : Transcendance suit le fait de la rune, Affinite '
-      'n en depend pas', () {
-    final transcendence = rewards.firstWhere((r) => r.id == 'transcendence');
-    final affinity = rewards.firstWhere((r) => r.id == 'affinity');
-
-    expect(transcendence.isAvailableWith(null), isFalse);
-    expect(transcendence.isAvailableWith(null, hasRaisableRune: true), isTrue);
-    expect(affinity.isAvailableWith(passif(mastery: bloc)), isTrue);
-    expect(affinity.isAvailableWith(passif(), hasRaisableRune: true), isFalse);
   });
 
   test('generateChoices sous forceLegendary sort Transcendance avec une rune '
@@ -99,13 +88,6 @@ void main() {
         ['wisdom', 'lucky_clover', 'mirror']);
   });
 
-  test('un passif avec Maitrise laisse les cinq types tirables', () {
-    expect(
-      tirees(activePassive: passif(mastery: bloc)),
-      {'vitality', 'sharpening', 'affinity', 'precision', 'ferocity'},
-    );
-  });
-
   test('un passif sans Maitrise retire l Affinite de la table', () {
     final vues = tirees(activePassive: passif());
     expect(vues, isNot(contains('affinity')));
@@ -120,16 +102,5 @@ void main() {
     // Une récompense de Maîtrise sans passif est tout aussi inerte : c'est le
     // même cas (décision 2 du plan).
     expect(tirees(), isNot(contains('affinity')));
-  });
-
-  test('l exigence se lit sans passer par le tirage', () {
-    final affinity = rewards.firstWhere((r) => r.id == 'affinity');
-    final vitality = rewards.firstWhere((r) => r.id == 'vitality');
-
-    expect(affinity.isAvailableWith(passif(mastery: bloc)), isTrue);
-    expect(affinity.isAvailableWith(passif()), isFalse);
-    expect(affinity.isAvailableWith(null), isFalse);
-    // Une récompense sans exigence est toujours disponible.
-    expect(vitality.isAvailableWith(null), isTrue);
   });
 }

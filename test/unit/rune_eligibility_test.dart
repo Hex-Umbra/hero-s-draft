@@ -208,15 +208,26 @@ void main() {
   });
 
   // D3 : une seule rune de chaque type par carte (spec P-43 E2, §4.3,
-  // condition 8) ; le plafond atteint d'E1 (D75) en est un cas.
-  test('une rune portee sous son plafond ne se repropose pas', () {
-    final rune = _rune('capped', maxLevel: 2);
-    expect(_eligible(rune, _card()), isTrue);
-    expect(_eligible(rune, _card(runes: const ['capped:1'])), isFalse);
-  });
+  // condition 8) ; le plafond atteint d'E1 (D75) en est un cas. Une
+  // sauvegarde d'avant 0.5.3 peut porter eco:3 (Review Focus 2).
+  test('une rune deja portee ne se repropose pas, plafond ou non', () {
+    final capped = _rune('capped', maxLevel: 2);
+    expect(_eligible(capped, _card()), isTrue,
+        reason: 'sous son plafond, pas encore portee');
 
-  test('une rune sans plafond portee ne se repropose pas', () {
-    expect(_eligible(_rune('sharp'), _card(runes: const ['sharp:5'])), isFalse);
+    final cases = [
+      (label: 'sous son plafond', rune: capped, runes: const ['capped:1']),
+      (label: 'sans plafond', rune: _rune('sharp'), runes: const ['sharp:5']),
+      (
+        label: 'deja au-dela du plafond',
+        rune: _rune('eco', maxLevel: 1),
+        runes: const ['eco:3'],
+      ),
+    ];
+    for (final c in cases) {
+      expect(_eligible(c.rune, _card(runes: c.runes)), isFalse,
+          reason: c.label);
+    }
   });
 
   // D48 : la condition 7, contre le rang de la carte qui recoit la rune.
@@ -244,12 +255,5 @@ void main() {
   test('une rune portee absente du catalogue est ignoree', () {
     final rune = _rune('enduring', excludesRunes: const ['legacy']);
     expect(_eligible(rune, _card(runes: const ['legacy:1'])), isTrue);
-  });
-
-  // Review Focus 2 : une sauvegarde d'avant 0.5.3 peut porter eco:3.
-  test('une carte deja au-dela du plafond ne se voit pas reproposer la rune',
-      () {
-    expect(_eligible(_rune('eco', maxLevel: 1), _card(runes: const ['eco:3'])),
-        isFalse);
   });
 }

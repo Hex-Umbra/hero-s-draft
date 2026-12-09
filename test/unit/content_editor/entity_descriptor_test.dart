@@ -60,55 +60,66 @@ void main() {
   });
 
   group('pathOf', () {
-    test('une carte neutre va dans cards/', () {
-      expect(
-        kEntityDescriptors[EntityCategory.card]!.pathOf('coup_bas'),
-        'assets/data/cards/coup_bas.json',
-      );
-    });
-
-    test('une signature va dans skills de sa classe', () {
-      expect(
-        kEntityDescriptors[EntityCategory.signature]!
-            .pathOf('smite', owner: 'paladin'),
-        'assets/data/classes/paladin/skills/smite.json',
-      );
-    });
-
-    test('une carte de lot va dans cards/<passif>/', () {
-      expect(
-        kEntityDescriptors[EntityCategory.lotCard]!
-            .pathOf('kindle', owner: 'mana_flux'),
-        'assets/data/cards/mana_flux/kindle.json',
-      );
-    });
-
-    test('une relique va dans relics/', () {
-      expect(
-        kEntityDescriptors[EntityCategory.relic]!.pathOf('talisman'),
-        'assets/data/relics/talisman.json',
-      );
-    });
-
-    test('une classe est un dossier portant class.json', () {
-      expect(
-        kEntityDescriptors[EntityCategory.heroClass]!.pathOf('barde'),
-        'assets/data/classes/barde/class.json',
-      );
-    });
-
-    test('un ennemi est un dossier portant enemy.json', () {
-      expect(
-        kEntityDescriptors[EntityCategory.enemy]!.pathOf('troll'),
-        'assets/data/enemies/troll/enemy.json',
-      );
-    });
-
-    test('une recompense de niveau va dans level_up_rewards/', () {
-      expect(
-        kEntityDescriptors[EntityCategory.levelUpReward]!.pathOf('affinity'),
-        'assets/data/level_up_rewards/affinity.json',
-      );
+    test('chaque categorie range son fichier dans le repertoire qui la porte',
+        () {
+      final cas = <(String, EntityCategory, String, String?, String)>[
+        (
+          'une carte neutre va dans cards/',
+          EntityCategory.card,
+          'coup_bas',
+          null,
+          'assets/data/cards/coup_bas.json',
+        ),
+        (
+          'une signature va dans skills de sa classe',
+          EntityCategory.signature,
+          'smite',
+          'paladin',
+          'assets/data/classes/paladin/skills/smite.json',
+        ),
+        (
+          'une carte de lot va dans cards/<passif>/',
+          EntityCategory.lotCard,
+          'kindle',
+          'mana_flux',
+          'assets/data/cards/mana_flux/kindle.json',
+        ),
+        (
+          'une relique va dans relics/',
+          EntityCategory.relic,
+          'talisman',
+          null,
+          'assets/data/relics/talisman.json',
+        ),
+        (
+          'une classe est un dossier portant class.json',
+          EntityCategory.heroClass,
+          'barde',
+          null,
+          'assets/data/classes/barde/class.json',
+        ),
+        (
+          'un ennemi est un dossier portant enemy.json',
+          EntityCategory.enemy,
+          'troll',
+          null,
+          'assets/data/enemies/troll/enemy.json',
+        ),
+        (
+          'une recompense de niveau va dans level_up_rewards/',
+          EntityCategory.levelUpReward,
+          'affinity',
+          null,
+          'assets/data/level_up_rewards/affinity.json',
+        ),
+      ];
+      for (final (nom, category, id, owner, attendu) in cas) {
+        expect(
+          kEntityDescriptors[category]!.pathOf(id, owner: owner),
+          attendu,
+          reason: nom,
+        );
+      }
     });
   });
 

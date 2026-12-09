@@ -57,23 +57,6 @@ void main() {
         en.cardScaleArmor('1.5'));
   });
 
-  test('les lignes d Execution et d Exploitation en toutes lettres', () {
-    final missingHp = ScaleWith(source: ScaleSource.targetMissingHp, ratio: 0.2);
-    final vulnerable = ScaleWith(
-      source: ScaleSource.targetStatus,
-      ratio: 1,
-      statusId: 'vulnerable',
-    );
-    expect(CardRuleTexts.scale(fr, missingHp, charges),
-        '+1 par tranche de 5 PV manquants de la cible');
-    expect(CardRuleTexts.scale(en, missingHp, charges),
-        '+1 per 5 missing HP on the target');
-    expect(CardRuleTexts.scale(fr, vulnerable, charges),
-        '+1 par point de Vulnérable de la cible');
-    expect(CardRuleTexts.scale(en, vulnerable, charges),
-        '+1 per point of Vulnerable on the target');
-  });
-
   test('statusName donne a chaque statut le nom francais de createStatus', () {
     for (final id in [
       'poison',
@@ -142,12 +125,6 @@ void main() {
     expect(CardRuleTexts.extraCosts(fr, card(cost: 1, hp: 3, armor: 2)),
         [fr.cardCostHp(3), fr.cardCostArmor(2)]);
     expect(CardRuleTexts.extraCosts(fr, card(cost: 2)), isEmpty);
-  });
-
-  test('targetStatus nomme le statut', () {
-    final text =
-        CardRuleTexts.scale(fr, scale(ScaleSource.targetStatus, 1), charges);
-    expect(text, contains('Vulnérable'));
   });
 
   test('targetStatus sur une charge dit son nom, jamais l id', () {

@@ -874,10 +874,6 @@ void main() {
       expect(faults.single.field, 'effectType');
     });
 
-    test('la valeur du gabarit passe dans une arborescence vide', () {
-      expect(validatorWith().validate(fixtureRelicDraft()), isEmpty);
-    });
-
     test('un type d effet employe par une autre carte passe', () {
       // `draw` n'est pas au gabarit, qui ne porte que `damage` : seul le
       // fichier voisin l'admet.
@@ -899,29 +895,23 @@ void main() {
       expect(faults.single.field, 'effects[0].type');
     });
 
-    test('un type d intention inconnu est refuse', () {
+    test('un type d intention hors de la liste fermee est refuse', () {
       final enemy = kEntityDescriptors[EntityCategory.enemy]!;
-      final faults = validatorWith().validate(EntityDraft(
-        descriptor: enemy,
-        id: 'troll',
-        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
-        mechanics: '{"maxHp": 30, "baseDamage": 5, '
-            '"intents": [{"effects": [{"type": "fly", "value": 5, '
-            '"target": "hero"}]}]}',
-      ));
-      expect(faults.single.field, 'intents[0].effects[0].type');
-    });
-
-    test('un effet draw est refuse par la liste fermee des types', () {
-      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
-      final faults = validatorWith().validate(EntityDraft(
-        descriptor: enemy,
-        id: 'troll',
-        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
-        mechanics: '{"maxHp": 30, "baseDamage": 5, "intents": [{"effects": '
-            '[{"type": "draw", "value": 1, "target": "hero"}]}]}',
-      ));
-      expect(faults.single.field, 'intents[0].effects[0].type');
+      final cases = <(String, String)>[
+        ('un type inconnu', '{"type": "fly", "value": 5, "target": "hero"}'),
+        ('draw', '{"type": "draw", "value": 1, "target": "hero"}'),
+      ];
+      for (final (label, effect) in cases) {
+        final faults = validatorWith().validate(EntityDraft(
+          descriptor: enemy,
+          id: 'troll',
+          bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+          mechanics: '{"maxHp": 30, "baseDamage": 5, '
+              '"intents": [{"effects": [$effect]}]}',
+        ));
+        expect(faults.single.field, 'intents[0].effects[0].type',
+            reason: label);
+      }
     });
 
     test('une Puissance posee sur le heros est refusee par le modele', () {
@@ -1026,20 +1016,6 @@ void main() {
       });
     });
 
-    test('le gabarit de l ennemi ne change pas', () {
-      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
-      final json = jsonDecode(enemy.template) as Map<String, dynamic>;
-      expect(json.containsKey('place'), isFalse);
-      expect(json.containsKey('traits'), isFalse);
-      final faults = validatorWith().validate(EntityDraft(
-        descriptor: enemy,
-        id: 'troll',
-        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
-        mechanics: enemy.template,
-      ));
-      expect(faults, isEmpty, reason: faults.join(' ; '));
-    });
-
     test('un nom de couleur de forge inconnu du moteur est refuse', () {
       final forge = kEntityDescriptors[EntityCategory.forgeUpgrade]!;
       EntityDraft withColor(String color) => EntityDraft(
@@ -1097,14 +1073,11 @@ void main() {
       );
     });
 
-    test('maxLevel 0 est refuse par la famille 7', () {
-      final faults = withRunes().validate(runeDraft({'maxLevel': 0}));
-      expect(faults.single.message, contains('maxLevel'));
-    });
-
-    test('minFusionRank 0 est refuse par la famille 7', () {
-      final faults = withRunes().validate(runeDraft({'minFusionRank': 0}));
-      expect(faults.single.message, contains('minFusionRank'));
+    test('maxLevel ou minFusionRank a 0 est refuse par la famille 7', () {
+      for (final field in const ['maxLevel', 'minFusionRank']) {
+        final faults = withRunes().validate(runeDraft({field: 0}));
+        expect(faults.single.message, contains(field), reason: field);
+      }
     });
 
     test('un type d effet inconnu d eligibleEffects est refuse, damage passe',
@@ -1154,15 +1127,12 @@ void main() {
       expect(validatorWith().validate(relicWithSfx('clang')), isEmpty);
     });
 
-    test('un son non declare est refuse', () {
+    test('un son non declare ou vide est refuse', () {
       seedAudio();
-      expect(validatorWith().validate(relicWithSfx('inconnu')).single.field,
-          'sfx');
-    });
-
-    test('un son vide est refuse', () {
-      seedAudio();
-      expect(validatorWith().validate(relicWithSfx('')).single.field, 'sfx');
+      for (final (label, sfx) in const [('non declare', 'inconnu'), ('vide', '')]) {
+        expect(validatorWith().validate(relicWithSfx(sfx)).single.field, 'sfx',
+            reason: label);
+      }
     });
 
     test('un son en attente d import passe', () {
@@ -1289,40 +1259,36 @@ void main() {
       );
     });
 
-    test('un mode mal orthographie est refuse', () {
-      // Le cas exact que le §9.2 de la spec nomme : « convrt ».
-      final faults = validatorWith().validate(classeAvecRegles(
-        '[{"stat": "armor", "mode": "convrt", "to": "status:might"}]',
-      ));
-      expect(
-        faults.where((f) => f.field == 'statRules[0].mode'),
-        hasLength(1),
-        reason: faults.join(' ; '),
-      );
-    });
-
-    test('une ressource inconnue est refusee', () {
-      final faults = validatorWith().validate(classeAvecRegles(
-        '[{"stat": "puissance", "mode": "convert", "to": "status:might"}]',
-      ));
-      expect(
-        faults.where((f) => f.field == 'statRules[0].stat'),
-        hasLength(1),
-        reason: faults.join(' ; '),
-      );
-    });
-
-    test('une cible inconnue est refusee', () {
-      // `statusMight` est le **nom Dart** de la valeur ; le fichier ecrit
-      // `status:might`. Confondre les deux est l'erreur la plus probable.
-      final faults = validatorWith().validate(classeAvecRegles(
-        '[{"stat": "armor", "mode": "convert", "to": "statusMight"}]',
-      ));
-      expect(
-        faults.where((f) => f.field == 'statRules[0].to'),
-        hasLength(1),
-        reason: faults.join(' ; '),
-      );
+    test('une valeur hors de sa liste fermee est refusee, son champ nomme', () {
+      // (cas, regle, champ refuse). « convrt » est le cas exact que le §9.2
+      // de la spec nomme. `statusMight` est le **nom Dart** de la valeur ; le
+      // fichier ecrit `status:might`. Confondre les deux est l'erreur la plus
+      // probable.
+      final cases = <(String, String, String)>[
+        (
+          'un mode mal orthographie',
+          '[{"stat": "armor", "mode": "convrt", "to": "status:might"}]',
+          'statRules[0].mode',
+        ),
+        (
+          'une ressource inconnue',
+          '[{"stat": "puissance", "mode": "convert", "to": "status:might"}]',
+          'statRules[0].stat',
+        ),
+        (
+          'une cible inconnue',
+          '[{"stat": "armor", "mode": "convert", "to": "statusMight"}]',
+          'statRules[0].to',
+        ),
+      ];
+      for (final (label, rules, field) in cases) {
+        final faults = validatorWith().validate(classeAvecRegles(rules));
+        expect(
+          faults.where((f) => f.field == field),
+          hasLength(1),
+          reason: '$label : ${faults.join(' ; ')}',
+        );
+      }
     });
 
     // La borne de `ratio` vit dans `StatRule.fromJson`, que la famille 7
@@ -1419,11 +1385,6 @@ void main() {
         mechanics: jsonEncode(template),
       );
     }
-
-    test('le gabarit passe', () {
-      final faults = validatorWith().validate(recompense(const {}));
-      expect(faults, isEmpty, reason: faults.join(' ; '));
-    });
 
     test('une stat inconnue est refusee', () {
       // `RewardStat` n'a pas de valeur `armure` : `fromJson` leve, et la

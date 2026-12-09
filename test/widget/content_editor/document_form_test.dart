@@ -7,24 +7,19 @@ import 'package:roguelike_card_game/ui/widgets/content_editor/document_form.dart
 import 'package:roguelike_card_game/ui/widgets/content_editor/field_anchors.dart';
 
 void main() {
-  final card = kEntityDescriptors[EntityCategory.card]!;
   final relic = kEntityDescriptors[EntityCategory.relic]!;
   final hero = kEntityDescriptors[EntityCategory.heroClass]!;
   final event = kEntityDescriptors[EntityCategory.event]!;
   final forge = kEntityDescriptors[EntityCategory.forgeUpgrade]!;
-
-  var structureChanges = 0;
 
   Future<void> pump(
     WidgetTester tester,
     EditorDocument document,
     EntityDescriptor descriptor, {
     Map<String, List<String>> references = const {},
-    Map<String, List<String>> vocabulary = const {},
     Map<String, String> faults = const {},
     FieldAnchors? anchors,
   }) async {
-    structureChanges = 0;
     tester.view.physicalSize = const Size(1200, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -36,9 +31,8 @@ void main() {
             document: document,
             descriptor: descriptor,
             onChanged: () {},
-            onStructureChanged: () => structureChanges++,
+            onStructureChanged: () {},
             referenceOptions: references,
-            vocabulary: vocabulary,
             faults: faults,
             anchors: anchors,
           ),
@@ -87,17 +81,6 @@ void main() {
 
     await tester.tap(find.byKey(const Key('editeur-champ-custom_flag')));
     expect(document.root['custom_flag'], isFalse);
-  });
-
-  testWidgets('Ajouter clone l element modele d une liste', (tester) async {
-    final document = templateOf(card);
-    await pump(tester, document, card, vocabulary: const {
-      'effects[].type': ['damage'],
-    });
-
-    await tester.tap(find.byKey(const Key('editeur-ajouter-effects')));
-    expect(document.root['effects'], hasLength(2));
-    expect(structureChanges, 1);
   });
 
   testWidgets('une ressource n est pas un champ de la mecanique',

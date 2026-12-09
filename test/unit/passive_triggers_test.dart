@@ -85,18 +85,20 @@ void main() {
       );
 
   group('les declencheurs par type de carte', () {
-    test('onAttackPlayed atteint le passif', () {
-      run.startNewRun(hero, armorOn(RelicTrigger.onAttackPlayed));
-      seedEnemy();
-      combat.applyPlayerCardPlay(card(CardType.attack));
-      expect(armor(), 2);
-    });
-
-    test('onSkillPlayed atteint le passif', () {
-      run.startNewRun(hero, armorOn(RelicTrigger.onSkillPlayed));
-      seedEnemy();
-      combat.applyPlayerCardPlay(card(CardType.skill));
-      expect(armor(), 2);
+    // `onCardPlayed` reste servi : c'est le declencheur de P-49.
+    test('onAttackPlayed, onSkillPlayed et onCardPlayed atteignent le passif',
+        () {
+      final cases = [
+        (trigger: RelicTrigger.onAttackPlayed, type: CardType.attack),
+        (trigger: RelicTrigger.onSkillPlayed, type: CardType.skill),
+        (trigger: RelicTrigger.onCardPlayed, type: CardType.attack),
+      ];
+      for (final c in cases) {
+        run.startNewRun(hero, armorOn(c.trigger));
+        seedEnemy();
+        combat.applyPlayerCardPlay(card(c.type));
+        expect(armor(), 2, reason: c.trigger.name);
+      }
     });
 
     test('le type d une carte ne declenche pas celui d une autre', () {
@@ -104,14 +106,6 @@ void main() {
       seedEnemy();
       combat.applyPlayerCardPlay(card(CardType.attack));
       expect(armor(), 0);
-    });
-
-    // `onCardPlayed` reste servi : c'est le declencheur de P-49.
-    test('onCardPlayed reste servi, quel que soit le type', () {
-      run.startNewRun(hero, armorOn(RelicTrigger.onCardPlayed));
-      seedEnemy();
-      combat.applyPlayerCardPlay(card(CardType.attack));
-      expect(armor(), 2);
     });
   });
 

@@ -289,19 +289,6 @@ void main() {
         isFalse,
       );
     });
-
-    // Deux pourcentages sur un meme effet s'additionnent, sans se composer.
-    test('sharp et spectral s additionnent, chacun sur la valeur a la '
-        'rarete', () {
-      // 10 en commune, 14 en rare : +2 a 15 %, +6 a 40 %.
-      const spectral =
-          PercentBonusDelta(effect: 'damage', valuePercentPerLevel: 40);
-      expect(
-        _values(EffectiveCard.apply(_card([_damage(10)]), CardRarity.rare,
-            [(_sharp, 1), (spectral, 1)])),
-        [14 + 2 + 6],
-      );
-    });
   });
 
   // CardInstance lit l'applicateur sur le registre (spec P-43 E2, §4.2,

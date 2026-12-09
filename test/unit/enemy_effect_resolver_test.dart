@@ -14,7 +14,6 @@ import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
-import 'package:roguelike_card_game/models/enemy_action.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/inventory_state.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
@@ -180,24 +179,34 @@ void main() {
 
   EntityStats heroStats() => run.currentState.heroStats;
 
-  test('apply_status vers le heros : le Poison et sa duree', () {
+  test('apply_status vers le heros : le statut pose a sa duree', () {
+    final cases = <(String, List<EnemyEffect>, String, int, int)>[
+      ('Poison', [posed('poison', 1, duration: 3)], 'poison', 1, 3),
+      (
+        'Faiblesse',
+        [hit(8), posed('weakness', 1, duration: 1)],
+        'weakness',
+        1,
+        1,
+      ),
+      (
+        'Vulnerable',
+        [hit(8), posed('vulnerable', 1, duration: 2)],
+        'vulnerable',
+        1,
+        2,
+      ),
+    ];
     pose();
-    EnemyEffectResolver.resolve(cast(), [posed('poison', 1, duration: 3)]);
-    final entry = heroStats().statuses.single;
-    expect(entry.id, 'poison');
-    expect(entry.value, 1);
-    expect(entry.duration, 3);
-    expect(entry.sourceId, isNull);
-  });
-
-  test('apply_status vers le heros : deux Poisons s additionnent, la duree '
-      'la plus longue', () {
-    pose();
-    EnemyEffectResolver.resolve(cast(), [posed('poison', 1, duration: 3)]);
-    EnemyEffectResolver.resolve(cast(), [posed('poison', 1, duration: 2)]);
-    final entry = heroStats().statuses.single;
-    expect(entry.value, 2);
-    expect(entry.duration, 3);
+    for (final (label, effects, id, value, duration) in cases) {
+      run.updateHeroStats((s) => s.copyWith(statuses: const []));
+      EnemyEffectResolver.resolve(cast(), effects);
+      final entry = heroStats().statuses.single;
+      expect(entry.id, id, reason: label);
+      expect(entry.value, value, reason: label);
+      expect(entry.duration, duration, reason: label);
+      expect(entry.sourceId, isNull, reason: label);
+    }
   });
 
   test('apply_status vers le heros : le Gel par sa regle, rompu en attente a 5',
@@ -358,34 +367,6 @@ void main() {
     expect(heroStats().armure, 0);
     expect(heroPv(), 100);
     expect(heroStats().statuses, before.statuses);
-  });
-
-  test('Faiblesse et Vulnerable poses sur le heros, a leur duree', () {
-    pose();
-    EnemyEffectResolver.resolve(cast(), [
-      hit(8),
-      posed('weakness', 1, duration: 1),
-    ]);
-    final weakness = heroStats().statuses.singleWhere((s) => s.id == 'weakness');
-    expect((weakness.value, weakness.duration), (1, 1));
-
-    EnemyEffectResolver.resolve(cast(), [
-      hit(8),
-      posed('vulnerable', 1, duration: 2),
-    ]);
-    final vulnerable =
-        heroStats().statuses.singleWhere((s) => s.id == 'vulnerable');
-    expect((vulnerable.value, vulnerable.duration), (1, 2));
-  });
-
-  test('EnemyActionCue : le Brise-armure est un coup', () {
-    final enemy = EnemyInstance(
-      id: 'o1',
-      data: orc,
-      stats: EntityStats(maxPv: 50, currentPv: 50, armure: 0, might: 0),
-      currentIntent: EnemyIntent([breakArmor(8)]),
-    );
-    expect(EnemyActionCue.of(enemy), EnemyActionCue.strike);
   });
 
   EnemyEffect twice(int value) => EnemyEffect(

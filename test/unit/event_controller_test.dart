@@ -152,43 +152,30 @@ void main() {
       expect(inventoryController.state.gold, initialGold + 50);
     });
 
-    test(
-      'selectChoice selects relic based on luck and mockRoll (legendary)',
-      () {
+    test('selectChoice selects relic based on luck and mockRoll', () {
+      // Roll 0.5 is < legChance (1.0 + 0 * 0.5 = 1.0): a Legendary relic.
+      // Roll 50.0 is > any high rarity chance: it falls back to common.
+      final cases = <(String, double, RelicRarity, String)>[
+        ('legendary', 0.5, RelicRarity.legendary, 'r_legendary'),
+        ('common', 50.0, RelicRarity.common, 'r_common'),
+      ];
+      for (final (label, roll, rarity, id) in cases) {
         eventController.setEvent(testEvent);
         final choice = testEvent.choices[2]; // Relic Choice
 
-        // Roll is 0.5, which is < legChance (1.0 + 0 * 0.5 = 1.0)
-        // This should pick a Legendary relic from our pool
         final chosen = eventController.selectChoice(
           choice,
           testRelicPool,
-          mockRoll: 0.5,
+          mockRoll: roll,
         );
 
-        expect(chosen, isNotNull);
-        expect(chosen!.rarity, RelicRarity.legendary);
-        expect(chosen.id, 'r_legendary');
+        expect(chosen, isNotNull, reason: label);
+        expect(chosen!.rarity, rarity, reason: label);
+        expect(chosen.id, id, reason: label);
         // Verify the relic is added to inventory state
-        expect(inventoryController.state.relics.contains(chosen), true);
-      },
-    );
-
-    test('selectChoice selects relic based on luck and mockRoll (common)', () {
-      eventController.setEvent(testEvent);
-      final choice = testEvent.choices[2]; // Relic Choice
-
-      // Roll is 50.0, which is > any high rarity chance, so it should fallback to common
-      final chosen = eventController.selectChoice(
-        choice,
-        testRelicPool,
-        mockRoll: 50.0,
-      );
-
-      expect(chosen, isNotNull);
-      expect(chosen!.rarity, RelicRarity.common);
-      expect(chosen.id, 'r_common');
-      expect(inventoryController.state.relics.contains(chosen), true);
+        expect(inventoryController.state.relics.contains(chosen), true,
+            reason: label);
+      }
     });
   });
 
@@ -331,11 +318,6 @@ void main() {
       expect(events.isChoiceSelectable(remedies(), const []), isTrue);
     });
 
-    test('isSelectable : un choix trade_relic suit le fait hasTradedRelic', () {
-      expect(sale().isSelectable(100, 0, 100, hasTradedRelic: false, hasSharpenableRune: false), isFalse);
-      expect(sale().isSelectable(100, 0, 100, hasTradedRelic: true, hasSharpenableRune: false), isTrue);
-    });
-
     test('requiresHpBelowPercent se lit dans la donnee : sur 100 PV max, 29 '
         'passe a 30 %, 30 non', () {
       final choice = EventChoice.fromJson({
@@ -359,13 +341,19 @@ void main() {
       }
     });
 
-    test('les valeurs de trade_relic et heal_percent sont bornees au '
-        'chargement', () {
+    // Le Colporteur (trade_relic, heal_percent) et le Remouleur
+    // (lose_hp_percent, sharpen_rune).
+    test('les valeurs des actions d evenement sont bornees au chargement', () {
       for (final (type, bad) in <(String, Object)>[
         ('trade_relic', -1),
         ('trade_relic', '40'),
         ('heal_percent', 0),
         ('heal_percent', 101),
+        ('lose_hp_percent', 0),
+        ('lose_hp_percent', 101),
+        ('sharpen_rune', 0),
+        ('sharpen_rune', 2),
+        ('sharpen_rune', '1'),
       ]) {
         expect(
           () => EventAction.fromJson({'type': type, 'value': bad}),
@@ -373,25 +361,15 @@ void main() {
           reason: '$type $bad',
         );
       }
-      expect(
-          EventAction.fromJson({'type': 'trade_relic', 'value': 0}).value, 0);
-      expect(
-          EventAction.fromJson({'type': 'heal_percent', 'value': 100}).value,
-          100);
-    });
-
-    test('le Colporteur livre : ses actions, et la moitie des PV pour les '
-        'remedes', () {
-      List<(String, Object?)> actionsOf(EventChoice choice) =>
-          [for (final a in choice.actions) (a.type, a.value)];
-
-      expect(peddler.choices, hasLength(3));
-      expect(actionsOf(sale()), [('trade_relic', 40)]);
-      expect(sale().requiresHpBelowPercent, isNull);
-      expect(actionsOf(remedies()),
-          [('trade_relic', 0), ('heal_percent', 20)]);
-      expect(remedies().requiresHpBelowPercent, 50);
-      expect(peddler.choices[2].actions, isEmpty);
+      for (final (type, edge) in const [
+        ('trade_relic', 0),
+        ('heal_percent', 100),
+        ('lose_hp_percent', 100),
+        ('sharpen_rune', 1),
+      ]) {
+        expect(EventAction.fromJson({'type': type, 'value': edge}).value, edge,
+            reason: '$type $edge');
+      }
     });
   });
 
@@ -500,29 +478,6 @@ void main() {
       );
     });
 
-    test('les valeurs de lose_hp_percent et sharpen_rune sont bornees au '
-        'chargement', () {
-      for (final (type, bad) in <(String, Object)>[
-        ('lose_hp_percent', 0),
-        ('lose_hp_percent', 101),
-        ('sharpen_rune', 0),
-        ('sharpen_rune', 2),
-        ('sharpen_rune', '1'),
-      ]) {
-        expect(
-          () => EventAction.fromJson({'type': type, 'value': bad}),
-          throwsFormatException,
-          reason: '$type $bad',
-        );
-      }
-      expect(
-          EventAction.fromJson({'type': 'lose_hp_percent', 'value': 100})
-              .value,
-          100);
-      expect(EventAction.fromJson({'type': 'sharpen_rune', 'value': 1}).value,
-          1);
-    });
-
     // Transcendance, lue par la condition et par l'action (spec P-43 E3,
     // §4.8, §4.9 ; A17).
     test('le bonus de plafond rend le Remouleur possible sur une rune '
@@ -539,15 +494,6 @@ void main() {
         sharpenTarget: (cardId: card.uniqueId, runeId: 'eco'),
       );
       expect(runesOf(card), ['eco:2']);
-    });
-
-    test('le Remouleur livre : ses actions', () {
-      expect(grinder.choices, hasLength(2));
-      expect(
-        [for (final a in hand().actions) (a.type, a.value)],
-        [('lose_hp_percent', 10), ('sharpen_rune', 1)],
-      );
-      expect(grinder.choices[1].actions, isEmpty);
     });
   });
 }

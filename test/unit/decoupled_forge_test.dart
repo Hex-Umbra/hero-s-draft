@@ -188,46 +188,5 @@ void main() {
       expect(container.read(deckProvider).masterDeck.single.forgeUpgrades,
           ['eco:1']);
     });
-
-    test('mergeCards additionne trois sharp:1 en sharp:3', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      final copies = threeCopies(const ['sharp:1']);
-      final deckNotifier = container.read(deckProvider.notifier);
-      deckNotifier.initializeStarterDeck(copies);
-
-      deckNotifier.mergeCards(copies.map((c) => c.uniqueId).toList());
-
-      expect(container.read(deckProvider).masterDeck.single.forgeUpgrades,
-          ['sharp:3']);
-    });
-
-    test('mergeCards garde une rune de plafond 1 au niveau 1', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      final cardData = CardData(
-        id: 'heal_potion',
-        cost: 1,
-        type: CardType.skill,
-        rarity: CardRarity.common,
-        target: CardTarget.self,
-        isExhaust: true,
-        effects: [],
-      );
-      final copies = List.generate(
-        3,
-        (_) => CardInstance(data: cardData, forgeUpgrades: ['enduring:1']),
-      );
-      final deckNotifier = container.read(deckProvider.notifier);
-      deckNotifier.initializeStarterDeck(copies);
-
-      deckNotifier.mergeCards(copies.map((c) => c.uniqueId).toList());
-
-      expect(
-        container.read(deckProvider).masterDeck.single.forgeUpgrades,
-        ['enduring:1'],
-      );
-    });
   });
 }

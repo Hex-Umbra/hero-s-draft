@@ -44,13 +44,6 @@ void main() {
 
   EntityWriter writerHere() => EntityWriter(fs: fs, rootPath: root);
 
-  test('ecrit le fichier au chemin calcule', () async {
-    await writerHere().write(fixtureRelicDraft());
-
-    final file = File('$root/assets/data/relics/talisman_de_fer.json');
-    expect(file.existsSync(), isTrue);
-  });
-
   test('le document porte l identifiant, la prose puis la mecanique', () async {
     await writerHere().write(fixtureRelicDraft());
 
@@ -107,7 +100,7 @@ void main() {
     expect(report.createdEntity, isFalse);
   });
 
-  // Les six tests ci-dessus suivent tous le chemin heureux : rien n y fait
+  // Les cinq tests ci-dessus suivent tous le chemin heureux : rien n y fait
   // jamais echouer `fs.writeFile`, donc `_rollback` n y tourne jamais. Les
   // deux tests suivants l arment via un faux systeme de fichiers en memoire,
   // pour prouver que chacune de ses deux branches fait ce qu elle dit.

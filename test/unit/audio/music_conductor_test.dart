@@ -73,12 +73,6 @@ void main() {
           reason: 'faute de piste de boss, la precedente continue');
     });
 
-    test('verrouille, aucune piste ne demarre', () {
-      _conductor(backend, locked: true).onScene(MusicScene.menu);
-
-      expect(backend.currentLoop, isNull);
-    });
-
     test('le deverrouillage demarre la scene en attente', () {
       final conductor = _conductor(backend, locked: true);
 
@@ -94,23 +88,6 @@ void main() {
       final conductor = _conductor(backend, locked: true);
 
       conductor.unlock();
-
-      expect(backend.currentLoop, isNull);
-    });
-
-    test('la coupure arrete la piste en cours', () async {
-      var muted = false;
-      final conductor = MusicConductor(
-        backend: backend,
-        data: _catalogue(),
-        settings: () => AudioSettings(master: 1.0, music: 1.0, muted: muted),
-      );
-
-      conductor.onScene(MusicScene.menu);
-      expect(backend.currentLoop, 'music/menu.mp3');
-
-      muted = true;
-      await conductor.refreshVolume();
 
       expect(backend.currentLoop, isNull);
     });

@@ -16,22 +16,6 @@ void main() {
         'mightTargets': ['attack'],
       };
 
-  test('classCard est lu, et iconPath vaut null quand il est absent', () {
-    final hero = HeroData.fromJson(base());
-    expect(hero.classCard, 'assets/data/classes/gambler/gambler.png');
-    expect(hero.iconPath, isNull);
-  });
-
-  test('combatSprite et combatShadow sont lus', () {
-    final hero = HeroData.fromJson(base());
-    expect(hero.combatSprite, 'assets/data/classes/gambler/combat.png');
-    expect(hero.combatShadow, 'assets/data/classes/gambler/combat_shadow.png');
-    expect(
-      const HeroData(id: 'x', classCard: '', maxHp: 1, maxMana: 1).combatSprite,
-      '',
-    );
-  });
-
   test('un champ de combat absent fait echouer la lecture, nomme', () {
     for (final key in const ['combatSprite', 'combatShadow']) {
       expect(
@@ -51,28 +35,35 @@ void main() {
     }
   });
 
-  test('deux chemins d image egaux sont refuses (A30)', () {
-    expect(
-      () => HeroData.fromJson(
-        base()..['classCard'] = 'assets/data/classes/gambler/combat.png',
+  test('deux chemins d image egaux sont refuses, nommes (A30)', () {
+    const cases = [
+      (
+        key: 'classCard',
+        path: 'assets/data/classes/gambler/combat.png',
+        named: ['classCard', 'combatSprite'],
       ),
-      throwsA(isA<FormatException>().having(
-        (e) => e.message,
-        'message',
-        allOf(contains('classCard'), contains('combatSprite')),
-      )),
-    );
-    expect(
-      () => HeroData.fromJson(
-        base()
-          ..['iconPath'] = 'assets/data/classes/gambler/combat_shadow.png',
+      (
+        key: 'iconPath',
+        path: 'assets/data/classes/gambler/combat_shadow.png',
+        named: ['iconPath', 'combatShadow'],
       ),
-      throwsA(isA<FormatException>().having(
-        (e) => e.message,
-        'message',
-        allOf(contains('iconPath'), contains('combatShadow')),
-      )),
-    );
+      (
+        key: 'portraitSprite',
+        path: 'assets/data/classes/gambler/combat.png',
+        named: ['combatSprite', 'portraitSprite'],
+      ),
+    ];
+    for (final c in cases) {
+      expect(
+        () => HeroData.fromJson(base()..[c.key] = c.path),
+        throwsA(isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          allOf([for (final name in c.named) contains(name)]),
+        )),
+        reason: c.key,
+      );
+    }
   });
 
   test('portraitSprite est optionnel, et menuSprite retombe sur combatSprite',
@@ -88,26 +79,6 @@ void main() {
         'assets/data/classes/gambler/portrait.png');
     expect(withPortrait.menuSprite, 'assets/data/classes/gambler/portrait.png');
     expect(withPortrait.combatSprite, 'assets/data/classes/gambler/combat.png');
-  });
-
-  test('portraitSprite ne partage pas le fichier du sprite de combat (A30)', () {
-    expect(
-      () => HeroData.fromJson(
-        base()..['portraitSprite'] = 'assets/data/classes/gambler/combat.png',
-      ),
-      throwsA(isA<FormatException>().having(
-        (e) => e.message,
-        'message',
-        allOf(contains('combatSprite'), contains('portraitSprite')),
-      )),
-    );
-  });
-
-  test('iconPath est lu quand il est present', () {
-    final hero = HeroData.fromJson(
-      base()..['iconPath'] = 'assets/data/classes/gambler/icon.png',
-    );
-    expect(hero.iconPath, 'assets/data/classes/gambler/icon.png');
   });
 
   test('themeColor decode #RRGGBB en ARGB opaque', () {

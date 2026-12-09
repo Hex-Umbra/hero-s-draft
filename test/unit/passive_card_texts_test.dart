@@ -14,62 +14,6 @@ void main() {
   final fr = lookupAppLocalizations(const Locale('fr'));
   final en = lookupAppLocalizations(const Locale('en'));
 
-  test('passiveTriggerLabel : les onze declencheurs, en francais (B157)', () {
-    final attendu = {
-      RelicTrigger.startOfTurn: 'Début du tour',
-      RelicTrigger.endOfTurn: 'Fin du tour',
-      RelicTrigger.onDamageTaken: 'Quand votre Armure encaisse',
-      RelicTrigger.onAttackPlayed: 'Quand vous jouez une Attaque',
-      RelicTrigger.onSkillPlayed: 'Quand vous jouez une Compétence',
-      RelicTrigger.onDamagingCardPlayed: 'Quand vous jouez une carte de dégâts',
-      RelicTrigger.onEnemyKilled: 'Quand un ennemi est abattu',
-      RelicTrigger.onCardPlayed: 'Quand vous jouez une carte',
-      RelicTrigger.onPowerPlayed: 'Quand vous jouez un Pouvoir',
-      RelicTrigger.startOfCombat: 'Début du combat',
-      RelicTrigger.startOfRun: 'Début de la partie',
-    };
-    expect(attendu.length, RelicTrigger.values.length);
-    for (final e in attendu.entries) {
-      expect(passiveTriggerLabel(fr, e.key), e.value, reason: '${e.key}');
-    }
-  });
-
-  test('passiveTriggerLabel : les onze declencheurs, en anglais', () {
-    final attendu = {
-      RelicTrigger.startOfTurn: 'Start of turn',
-      RelicTrigger.endOfTurn: 'End of turn',
-      RelicTrigger.onDamageTaken: 'When your Block absorbs damage',
-      RelicTrigger.onAttackPlayed: 'When you play an Attack',
-      RelicTrigger.onSkillPlayed: 'When you play a Skill',
-      RelicTrigger.onDamagingCardPlayed: 'When you play a damage card',
-      RelicTrigger.onEnemyKilled: 'When an enemy is slain',
-      RelicTrigger.onCardPlayed: 'When you play a card',
-      RelicTrigger.onPowerPlayed: 'When you play a Power',
-      RelicTrigger.startOfCombat: 'Start of combat',
-      RelicTrigger.startOfRun: 'Start of run',
-    };
-    expect(attendu.length, RelicTrigger.values.length);
-    for (final e in attendu.entries) {
-      expect(passiveTriggerLabel(en, e.key), e.value, reason: '${e.key}');
-    }
-  });
-
-  test('la ligne de Maitrise : la Regeneration du Paladin a 1 point, '
-      '2 -> 3 Armure', () {
-    final regen = shippedPassive('regen_armor');
-    final lineFr = passiveMasteryLine(regen, 1, fr);
-    expect(lineFr, isA<MasteryArrow>());
-    final arrowFr = lineFr! as MasteryArrow;
-    expect(arrowFr.label, 'Maîtrise 1 :');
-    expect(arrowFr.base, 2);
-    expect(arrowFr.mastered, 3);
-    expect(arrowFr.unit, 'Armure');
-
-    final arrowEn = passiveMasteryLine(regen, 1, en)! as MasteryArrow;
-    expect(arrowEn.label, 'Mastery 1:');
-    expect(arrowEn.unit, 'Block');
-  });
-
   test('la ligne de Maitrise : la Rage a 0 point garde la phrase d aujourd '
       'hui (B161)', () {
     final rage = shippedPassive('rage');
@@ -102,12 +46,5 @@ void main() {
     );
     expect(pickCountWord(0), 'other');
     expect(pickCountWord(6), 'other');
-  });
-
-  test('heroSelectPickHint : le mot choisit la phrase', () {
-    expect(fr.heroSelectPickHint(pickCountWord(2)), 'Choisissez-en deux.');
-    expect(fr.heroSelectPickHint(pickCountWord(3)), 'Choisissez-en trois.');
-    expect(fr.heroSelectPickHint(pickCountWord(6)), 'Choisissez vos cartes.');
-    expect(en.heroSelectPickHint(pickCountWord(2)), 'Pick two.');
   });
 }

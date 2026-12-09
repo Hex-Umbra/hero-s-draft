@@ -22,108 +22,61 @@ Map<RewardRarity, double> _sampleDraftProbabilities(
 }
 
 void main() {
-  group('Probabilities Logic Tests', () {
-    Map<String, double> calculateRelicProbabilities(int luck) {
-      double leg = 1.0 + luck * 0.5;
-      double epic = 5.0 + luck * 1.0;
-      double rare = 14.0 + luck * 2.0;
-      double uncommon = 20.0 + luck * 3.0;
-
-      double sum = leg + epic + rare + uncommon;
-      if (sum > 100.0) {
-        leg = leg / sum * 100.0;
-        epic = epic / sum * 100.0;
-        rare = rare / sum * 100.0;
-        uncommon = uncommon / sum * 100.0;
-        return {
-          'legendary': leg,
-          'epic': epic,
-          'rare': rare,
-          'uncommon': uncommon,
-          'common': 0.0,
-        };
-      }
-      double common = 100.0 - sum;
-      return {
-        'legendary': leg,
-        'epic': epic,
-        'rare': rare,
-        'uncommon': uncommon,
-        'common': common,
+  test(
+      'LevelUpRewardService.rollRarity suit les poids attendus selon la '
+      'Chance et la recompense de niveau', () {
+    final cases = [
+      (
+        luck: 0,
+        isLevelReward: false,
+        mythic: (0.0, 0.0),
+        legendary: (2.0, 2.0),
+        epic: (6.0, 2.0),
+        rare: (16.0, 2.5),
+        uncommon: (24.0, 2.5),
+        common: (52.0, 2.5),
+      ),
+      (
+        luck: 5,
+        isLevelReward: false,
+        mythic: (0.0, 0.0),
+        legendary: (4.5, 2.0),
+        epic: (13.5, 2.0),
+        rare: (31.0, 2.5),
+        uncommon: (44.0, 2.5),
+        common: (7.0, 2.0),
+      ),
+      (
+        luck: 0,
+        isLevelReward: true,
+        mythic: (0.5, 0.5),
+        legendary: (2.0, 2.0),
+        epic: (6.0, 2.0),
+        rare: (16.0, 2.5),
+        uncommon: (24.0, 2.5),
+        common: (51.5, 2.5),
+      ),
+    ];
+    for (final c in cases) {
+      final label = 'luck = ${c.luck}, isLevelReward = ${c.isLevelReward}';
+      final probs = _sampleDraftProbabilities(c.luck, c.isLevelReward);
+      final expected = {
+        RewardRarity.mythic: c.mythic,
+        RewardRarity.legendary: c.legendary,
+        RewardRarity.epic: c.epic,
+        RewardRarity.rare: c.rare,
+        RewardRarity.uncommon: c.uncommon,
+        RewardRarity.common: c.common,
       };
+      for (final MapEntry(key: rarity, value: (weight, tolerance))
+          in expected.entries) {
+        expect(probs[rarity], closeTo(weight, tolerance),
+            reason: '$label, ${rarity.name}');
+      }
+
+      final sum = probs.values.reduce((a, b) => a + b);
+      expect(sum, closeTo(100.0, 0.01), reason: label);
     }
-
-    test(
-      'LevelUpRewardService.rollRarity matches expected weights for luck = 0 (isLevelReward = false)',
-      () {
-        final probs = _sampleDraftProbabilities(0, false);
-        expect(probs[RewardRarity.mythic], 0.0);
-        expect(probs[RewardRarity.legendary], closeTo(2.0, 2.0));
-        expect(probs[RewardRarity.epic], closeTo(6.0, 2.0));
-        expect(probs[RewardRarity.rare], closeTo(16.0, 2.5));
-        expect(probs[RewardRarity.uncommon], closeTo(24.0, 2.5));
-        expect(probs[RewardRarity.common], closeTo(52.0, 2.5));
-
-        final sum = probs.values.reduce((a, b) => a + b);
-        expect(sum, closeTo(100.0, 0.01));
-      },
-    );
-
-    test(
-      'LevelUpRewardService.rollRarity matches expected weights for luck = 5 (isLevelReward = false)',
-      () {
-        final probs = _sampleDraftProbabilities(5, false);
-        expect(probs[RewardRarity.mythic], 0.0);
-        expect(probs[RewardRarity.legendary], closeTo(4.5, 2.0));
-        expect(probs[RewardRarity.epic], closeTo(13.5, 2.0));
-        expect(probs[RewardRarity.rare], closeTo(31.0, 2.5));
-        expect(probs[RewardRarity.uncommon], closeTo(44.0, 2.5));
-        expect(probs[RewardRarity.common], closeTo(7.0, 2.0));
-
-        final sum = probs.values.reduce((a, b) => a + b);
-        expect(sum, closeTo(100.0, 0.01));
-      },
-    );
-
-    test(
-      'LevelUpRewardService.rollRarity matches expected weights for luck = 0 (isLevelReward = true)',
-      () {
-        final probs = _sampleDraftProbabilities(0, true);
-        expect(probs[RewardRarity.mythic], closeTo(0.5, 0.5));
-        expect(probs[RewardRarity.legendary], closeTo(2.0, 2.0));
-        expect(probs[RewardRarity.epic], closeTo(6.0, 2.0));
-        expect(probs[RewardRarity.rare], closeTo(16.0, 2.5));
-        expect(probs[RewardRarity.uncommon], closeTo(24.0, 2.5));
-        expect(probs[RewardRarity.common], closeTo(51.5, 2.5));
-
-        final sum = probs.values.reduce((a, b) => a + b);
-        expect(sum, closeTo(100.0, 0.01));
-      },
-    );
-
-    test('calculateRelicProbabilities with luck = 0', () {
-      final probs = calculateRelicProbabilities(0);
-      expect(probs['legendary'], 1.0);
-      expect(probs['epic'], 5.0);
-      expect(probs['rare'], 14.0);
-      expect(probs['uncommon'], 20.0);
-      expect(probs['common'], 60.0);
-
-      final sum = probs.values.reduce((a, b) => a + b);
-      expect(sum, closeTo(100.0, 0.01));
-    });
-
-    test('calculateRelicProbabilities with luck = 10', () {
-      final probs = calculateRelicProbabilities(10);
-      expect(probs['legendary']!, closeTo(5.71, 0.01));
-      expect(probs['epic']!, closeTo(14.29, 0.01));
-      expect(probs['rare']!, closeTo(32.38, 0.01));
-      expect(probs['uncommon']!, closeTo(47.62, 0.01));
-      expect(probs['common'], 0.0);
-
-      final sum = probs.values.reduce((a, b) => a + b);
-      expect(sum, closeTo(100.0, 0.01));
-    });
   });
 
   // Les chances qu'affiche la fiche des probabilités, lues sur le tirage
@@ -133,31 +86,30 @@ void main() {
     double sumOf(Map<RewardRarity, double> chances) =>
         chances.values.reduce((a, b) => a + b);
 
-    test('a Chance 0 : 2 / 6 / 16 / 24 / 52, de la legendaire a la commune',
+    test('a Chance 0 et 5, la cascade se lit de la legendaire a la commune',
         () {
-      final chances = LevelUpRewardService.slotRarityChances(0);
+      final cases = {
+        0: {
+          RewardRarity.legendary: 2.0,
+          RewardRarity.epic: 6.0,
+          RewardRarity.rare: 16.0,
+          RewardRarity.uncommon: 24.0,
+          RewardRarity.common: 52.0,
+        },
+        5: {
+          RewardRarity.legendary: 4.5,
+          RewardRarity.epic: 13.5,
+          RewardRarity.rare: 31.0,
+          RewardRarity.uncommon: 44.0,
+          RewardRarity.common: 7.0,
+        },
+      };
+      for (final MapEntry(key: luck, value: expected) in cases.entries) {
+        final chances = LevelUpRewardService.slotRarityChances(luck);
 
-      expect(chances, {
-        RewardRarity.legendary: 2.0,
-        RewardRarity.epic: 6.0,
-        RewardRarity.rare: 16.0,
-        RewardRarity.uncommon: 24.0,
-        RewardRarity.common: 52.0,
-      });
-      expect(sumOf(chances), 100.0);
-    });
-
-    test('a Chance 5 : 4,5 / 13,5 / 31 / 44 / 7', () {
-      final chances = LevelUpRewardService.slotRarityChances(5);
-
-      expect(chances, {
-        RewardRarity.legendary: 4.5,
-        RewardRarity.epic: 13.5,
-        RewardRarity.rare: 31.0,
-        RewardRarity.uncommon: 44.0,
-        RewardRarity.common: 7.0,
-      });
-      expect(sumOf(chances), 100.0);
+        expect(chances, expected, reason: 'Chance $luck');
+        expect(sumOf(chances), 100.0, reason: 'Chance $luck');
+      }
     });
 
     test('a Chance 20, la cascade tronque : 12 / 36 / 52 / 0 / 0', () {

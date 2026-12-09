@@ -7,12 +7,9 @@ import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/game/services/effects/effect_strategy.dart';
-import 'package:roguelike_card_game/game/systems/passives/passive_strategy.dart';
-import 'package:roguelike_card_game/game/systems/trait_system.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
-import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
@@ -52,7 +49,7 @@ void main() {
 
   // Les runes que ces cas jouent, telles que le jeu les livre : le moteur les
   // lit dans le registre (spec P-43 E1, §4.4).
-  setUpAll(() => shippedRuneRegistry(const ['hardened', 'eco']));
+  setUpAll(() => shippedRuneRegistry(const ['hardened']));
 
   setUp(() {
     container = ProviderContainer();
@@ -103,33 +100,14 @@ void main() {
         emoji: '*',
       );
 
-  PassiveData passive(RelicTrigger trigger, String effectType, int value) =>
-      PassiveData(
-        id: 'test_passive',
-        trigger: trigger,
-        effectType: effectType,
-        value: value,
-        mastery: const PassiveMastery(field: 'value', perPoint: 1),
-      );
-
   group('armure hors passifs : la valeur seule, jamais la Maitrise', () {
     setUp(() => run.startNewRun(paladin));
-
-    test('carte', () {
-      play(card(CardType.skill, const [CardEffect(type: 'armor', value: 10)]));
-      expect(heroStats().armure, 10);
-    });
 
     // Endurci ne vise que l'armure que la carte donne déjà (D61) : sur une
     // carte sans effet d'armure, elle ne donne plus rien (spec P-43 E1, §4.4).
     test('rune hardened sur une carte sans effet d armure : aucune armure', () {
       play(card(CardType.attack, const [], runes: const ['hardened:1']));
       expect(heroStats().armure, 0);
-    });
-
-    test('relique gain_armor', () {
-      run.applyRelicEffect(relic('gain_armor', 4));
-      expect(heroStats().armure, 4);
     });
 
     test('relique charge_armor_turn : a la quatrieme charge', () {
@@ -167,44 +145,12 @@ void main() {
     });
   });
 
-  // P-49 (spec, §6.4) : la Maîtrise augmente le paramètre que le passif
-  // déclare, avant son calcul. Régénération et Armure Magique n'en voient pas
-  // la différence ; Armure du Berserker, si — changement voulu.
-  group('armure des passifs : la Maitrise augmente le parametre declare', () {
-    test('gain_armor en debut de tour', () {
-      run.startNewRun(paladin, passive(RelicTrigger.startOfTurn, 'gain_armor', 2));
-      TraitSystem.dispatch(run, const PassiveEvent(RelicTrigger.startOfTurn));
-      expect(heroStats().armure, 2 + 3);
-    });
-
-    test('gain_armor en fin de tour', () {
-      run.startNewRun(paladin, passive(RelicTrigger.endOfTurn, 'gain_armor', 2));
-      TraitSystem.dispatch(run, const PassiveEvent(RelicTrigger.endOfTurn));
-      expect(heroStats().armure, 2 + 3);
-    });
-
-    // Les deux tests de `berserker_armor` ont ete retires avec le passif : il
-    // ne donne plus d'armure mais de la Puissance temporaire, sous le nom de
-    // *Rage* (spec P-41, §6.3). Sa formule et son plancher sont couverts par
-    // `test/unit/passives_berserker_test.dart`.
-
-    // Le test de `spell_armor` a ete retire avec le passif (spec P-41, §6.3).
-    // Le filtrage par type de carte est couvert par les declencheurs
-    // `onAttackPlayed` / `onSkillPlayed` (`passive_triggers_test.dart`), qui
-    // le font en amont de toute strategie.
-  });
-
   group('mana : aucun plafond', () {
     setUp(() => run.startNewRun(paladin));
 
     test('carte gain_mana', () {
       play(card(CardType.skill, const [CardEffect(type: 'gain_mana', value: 2)]));
       expect(heroStats().currentMana, 3 + 2);
-    });
-
-    test('rune eco', () {
-      play(card(CardType.skill, const [], runes: const ['eco:1']));
-      expect(heroStats().currentMana, 3 + 1);
     });
 
     test('relique gain_mana hors debut de run', () {

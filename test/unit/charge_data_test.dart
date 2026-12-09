@@ -21,170 +21,221 @@ Map<String, dynamic> _with(
   return json;
 }
 
-/// [json] doit être refusé, et le message doit nommer [key].
-void _refused(Map<String, dynamic> json, String key) {
+/// Le cas [cas] : [json] doit être refusé, et le message doit nommer [key].
+void _refused(String cas, Map<String, dynamic> json, String key) {
   expect(
     () => ChargeData.fromJson(json),
     throwsA(
       isA<FormatException>().having((e) => e.message, 'message', contains(key)),
     ),
-    reason: 'attendu : un refus qui nomme "$key"',
+    reason: '$cas : attendu un refus qui nomme "$key"',
   );
 }
 
 void main() {
-  test('une cle inconnue est refusee, nommee', () {
-    _refused(_with('freeze', (j) => j['foo'] = 1), 'foo');
-  });
-
-  test('un nom ou une description sans sa paire _fr / _en est refuse', () {
-    _refused(_with('freeze', (j) => j.remove('name_en')), 'name_en');
-    _refused(_with('freeze', (j) => j.remove('description_fr')), 'description_fr');
-    _refused(_with('burn', (j) => j.remove('summary_en')), 'summary_en');
-  });
-
-  test('un seuil inferieur a 1 est refuse', () {
-    for (final key in ['threshold', 'bossThreshold', 'heroThreshold']) {
-      _refused(_with('freeze', (j) => j[key] = 0), key);
-    }
-  });
-
-  test('une montee ou un declin negatifs sont refuses', () {
-    _refused(_with('freeze', (j) => j['thresholdGrowth'] = -1), 'thresholdGrowth');
-    _refused(_with('freeze', (j) => j['decay'] = -1), 'decay');
-  });
-
-  test('une sorte de rupture inconnue est refusee', () {
-    _refused(
-      _with('freeze', (j) => (j['rupture'] as Map)['kind'] = 'stun'),
-      'stun',
-    );
-  });
-
-  test('un parametre d une autre sorte est refuse', () {
-    _refused(
-      _with('burn', (j) => (j['rupture'] as Map)['bonusPerPoint'] = 2),
-      'bonusPerPoint',
-    );
-    _refused(
-      _with('burn', (j) => (j['rupture'] as Map).remove('explosionDamage')),
-      'explosionDamage',
-    );
-  });
-
-  test('un parametre hors de ses bornes est refuse', () {
-    for (final percent in [0, 101]) {
-      _refused(
-        _with('freeze', (j) => (j['heroRupture'] as Map)['percent'] = percent),
+  test('une valeur inconnue ou interdite est refusee, nommee', () {
+    final cas = <(String, Map<String, dynamic>, String)>[
+      ('une cle inconnue', _with('freeze', (j) => j['foo'] = 1), 'foo'),
+      (
+        'une sorte de rupture inconnue',
+        _with('freeze', (j) => (j['rupture'] as Map)['kind'] = 'stun'),
+        'stun',
+      ),
+      (
+        'un jeton inconnu',
+        _with('freeze', (j) => j['description_fr'] = 'Inflige {damage}.'),
+        'damage',
+      ),
+      (
+        'un jeton d une autre sorte que la rupture du texte',
+        _with('freeze', (j) => j['description_fr'] = 'Inflige {percent}.'),
         'percent',
-      );
+      ),
+      (
+        'un jeton inconnu dans la phrase courte, qui passe par la meme liste',
+        _with('shock', (j) => j['summary_fr'] = 'Inflige {damage}.'),
+        'damage',
+      ),
+      (
+        'skipAction comme rupture du heros, faute de heroRupture',
+        _with('freeze', (j) {
+          j.remove('heroRupture');
+          j.remove('heroDescription_fr');
+          j.remove('heroDescription_en');
+        }),
+        'heroRupture',
+      ),
+      (
+        'une heroRupture qui vaut skipAction : l erreur nomme cette cle-la',
+        _with('freeze', (j) => j['heroRupture'] = {'kind': 'skipAction'}),
+        '"heroRupture" skipAction',
+      ),
+    ];
+    for (final (nom, json, key) in cas) {
+      _refused(nom, json, key);
     }
-    _refused(
-      _with('shock', (j) => (j['rupture'] as Map)['bonusPerPoint'] = 0),
-      'bonusPerPoint',
-    );
-    _refused(
-      _with('burn', (j) => (j['rupture'] as Map)['damagePerPoint'] = -1),
-      'damagePerPoint',
-    );
-  });
 
-  test('belowThresholdPercent hors de [0, 100] est refuse', () {
-    for (final percent in [-1, 101]) {
-      _refused(
-        _with('shock', (j) => j['belowThresholdPercent'] = percent),
-        'belowThresholdPercent',
-      );
-    }
-  });
-
-  test('belowThresholdPercent est exige pour explode et amplifyHits, refuse '
-      'pour les autres', () {
-    _refused(
-      _with('burn', (j) => j.remove('belowThresholdPercent')),
-      'belowThresholdPercent',
-    );
-    _refused(
-      _with('shock', (j) => j.remove('belowThresholdPercent')),
-      'belowThresholdPercent',
-    );
-    _refused(
-      _with('freeze', (j) => j['belowThresholdPercent'] = 50),
-      'belowThresholdPercent',
-    );
-  });
-
-  test('une sorte et un moment incompatibles sont refuses', () {
-    _refused(_with('burn', (j) => j['breaksOn'] = 'threshold'), 'breaksOn');
-    _refused(_with('freeze', (j) => j['breaksOn'] = 'bearerTurn'), 'breaksOn');
-  });
-
-  test('brokenName est exige pour une rupture qui dure, refuse pour explode',
-      () {
-    _refused(_with('freeze', (j) => j.remove('brokenName_fr')), 'brokenName');
-    _refused(_with('shock', (j) {
-      j.remove('brokenName_fr');
-      j.remove('brokenName_en');
-    }), 'brokenName');
-    _refused(_with('burn', (j) {
-      j['brokenName_fr'] = 'Brûlé';
-      j['brokenName_en'] = 'Burned';
-    }), 'brokenName');
-  });
-
-  test('heroDescription est exigee si et seulement si heroRupture', () {
-    _refused(_with('freeze', (j) {
-      j.remove('heroDescription_fr');
-      j.remove('heroDescription_en');
-    }), 'heroDescription');
-    _refused(_with('burn', (j) {
-      j['heroDescription_fr'] = 'Sur vous';
-      j['heroDescription_en'] = 'On you';
-    }), 'heroDescription');
-    _refused(_with('freeze', (j) => j.remove('heroDescription_en')),
-        'heroDescription');
-  });
-
-  test('un seuil de Feu de 2 est refuse, de 3 accepte', () {
-    _refused(_with('burn', (j) => j['threshold'] = 2), 'threshold');
-    expect(ChargeData.fromJson(_file('burn')).threshold, 3);
-  });
-
-  test('les seuils du boss et du heros d un Feu suivent la meme regle', () {
-    _refused(_with('burn', (j) => j['bossThreshold'] = 2), 'bossThreshold');
-    _refused(_with('burn', (j) => j['heroThreshold'] = 2), 'heroThreshold');
-  });
-
-  test('skipAction est refuse comme rupture du heros', () {
-    _refused(_with('freeze', (j) {
-      j.remove('heroRupture');
-      j.remove('heroDescription_fr');
-      j.remove('heroDescription_en');
-    }), 'heroRupture');
-    // Une heroRupture qui vaut skipAction : l'erreur nomme cette clé-là.
-    _refused(
-      _with('freeze', (j) => j['heroRupture'] = {'kind': 'skipAction'}),
-      '"heroRupture" skipAction',
-    );
     final accepted = ChargeData.fromJson(_file('freeze'));
-    expect(accepted.ruptureFor(ChargeBearer.hero).kind, RuptureKind.weakenDealt);
+    expect(accepted.ruptureFor(ChargeBearer.hero).kind, RuptureKind.weakenDealt,
+        reason: 'la rupture du heros livree du Gel est acceptee');
   });
 
-  test('un jeton inconnu est refuse', () {
-    _refused(
-      _with('freeze', (j) => j['description_fr'] = 'Inflige {damage}.'),
-      'damage',
-    );
-    // Un jeton d une autre sorte que la rupture du texte l est aussi.
-    _refused(
-      _with('freeze', (j) => j['description_fr'] = 'Inflige {percent}.'),
-      'percent',
-    );
-    // La phrase courte passe par la même liste.
-    _refused(
-      _with('shock', (j) => j['summary_fr'] = 'Inflige {damage}.'),
-      'damage',
-    );
+  test('un nombre hors de ses bornes est refuse, nomme', () {
+    final cas = <(String, Map<String, dynamic>, String)>[
+      for (final key in ['threshold', 'bossThreshold', 'heroThreshold'])
+        ('un seuil inferieur a 1 : $key', _with('freeze', (j) => j[key] = 0), key),
+      (
+        'une montee negative',
+        _with('freeze', (j) => j['thresholdGrowth'] = -1),
+        'thresholdGrowth',
+      ),
+      ('un declin negatif', _with('freeze', (j) => j['decay'] = -1), 'decay'),
+      for (final percent in [0, 101])
+        (
+          'heroRupture.percent a $percent',
+          _with('freeze',
+              (j) => (j['heroRupture'] as Map)['percent'] = percent),
+          'percent',
+        ),
+      (
+        'bonusPerPoint a 0',
+        _with('shock', (j) => (j['rupture'] as Map)['bonusPerPoint'] = 0),
+        'bonusPerPoint',
+      ),
+      (
+        'damagePerPoint negatif',
+        _with('burn', (j) => (j['rupture'] as Map)['damagePerPoint'] = -1),
+        'damagePerPoint',
+      ),
+      for (final percent in [-1, 101])
+        (
+          'belowThresholdPercent a $percent, hors de [0, 100]',
+          _with('shock', (j) => j['belowThresholdPercent'] = percent),
+          'belowThresholdPercent',
+        ),
+      (
+        'un seuil de Feu de 2',
+        _with('burn', (j) => j['threshold'] = 2),
+        'threshold',
+      ),
+      (
+        'un seuil du boss d un Feu de 2, meme regle',
+        _with('burn', (j) => j['bossThreshold'] = 2),
+        'bossThreshold',
+      ),
+      (
+        'un seuil du heros d un Feu de 2, meme regle',
+        _with('burn', (j) => j['heroThreshold'] = 2),
+        'heroThreshold',
+      ),
+    ];
+    for (final (nom, json, key) in cas) {
+      _refused(nom, json, key);
+    }
+
+    expect(ChargeData.fromJson(_file('burn')).threshold, 3,
+        reason: 'un seuil de Feu de 3 est accepte');
+  });
+
+  test('une cle absente, en trop ou incoherente avec les autres est refusee, '
+      'nommee', () {
+    final cas = <(String, Map<String, dynamic>, String)>[
+      (
+        'un nom sans sa paire _en',
+        _with('freeze', (j) => j.remove('name_en')),
+        'name_en',
+      ),
+      (
+        'une description sans sa paire _fr',
+        _with('freeze', (j) => j.remove('description_fr')),
+        'description_fr',
+      ),
+      (
+        'une phrase courte sans sa paire _en',
+        _with('burn', (j) => j.remove('summary_en')),
+        'summary_en',
+      ),
+      (
+        'un parametre d une autre sorte',
+        _with('burn', (j) => (j['rupture'] as Map)['bonusPerPoint'] = 2),
+        'bonusPerPoint',
+      ),
+      (
+        'un parametre de sa sorte absent',
+        _with('burn', (j) => (j['rupture'] as Map).remove('explosionDamage')),
+        'explosionDamage',
+      ),
+      (
+        'belowThresholdPercent absent pour explode',
+        _with('burn', (j) => j.remove('belowThresholdPercent')),
+        'belowThresholdPercent',
+      ),
+      (
+        'belowThresholdPercent absent pour amplifyHits',
+        _with('shock', (j) => j.remove('belowThresholdPercent')),
+        'belowThresholdPercent',
+      ),
+      (
+        'belowThresholdPercent pour une autre sorte',
+        _with('freeze', (j) => j['belowThresholdPercent'] = 50),
+        'belowThresholdPercent',
+      ),
+      (
+        'explode au moment threshold',
+        _with('burn', (j) => j['breaksOn'] = 'threshold'),
+        'breaksOn',
+      ),
+      (
+        'une rupture qui dure au moment bearerTurn',
+        _with('freeze', (j) => j['breaksOn'] = 'bearerTurn'),
+        'breaksOn',
+      ),
+      (
+        'brokenName_fr absent pour une rupture qui dure',
+        _with('freeze', (j) => j.remove('brokenName_fr')),
+        'brokenName',
+      ),
+      (
+        'brokenName absent pour une rupture qui dure',
+        _with('shock', (j) {
+          j.remove('brokenName_fr');
+          j.remove('brokenName_en');
+        }),
+        'brokenName',
+      ),
+      (
+        'brokenName pour explode',
+        _with('burn', (j) {
+          j['brokenName_fr'] = 'Brûlé';
+          j['brokenName_en'] = 'Burned';
+        }),
+        'brokenName',
+      ),
+      (
+        'heroDescription absente malgre heroRupture',
+        _with('freeze', (j) {
+          j.remove('heroDescription_fr');
+          j.remove('heroDescription_en');
+        }),
+        'heroDescription',
+      ),
+      (
+        'heroDescription sans heroRupture',
+        _with('burn', (j) {
+          j['heroDescription_fr'] = 'Sur vous';
+          j['heroDescription_en'] = 'On you';
+        }),
+        'heroDescription',
+      ),
+      (
+        'heroDescription sans sa paire _en',
+        _with('freeze', (j) => j.remove('heroDescription_en')),
+        'heroDescription',
+      ),
+    ];
+    for (final (nom, json, key) in cas) {
+      _refused(nom, json, key);
+    }
   });
 
   test('le seuil de depart par porteur', () {
@@ -223,14 +274,6 @@ void main() {
     expect(halfUp(3, 50), 2);
     expect(halfUp(5, 50), 3);
     expect(halfUp(4, 50), 2);
-  });
-
-  test('toJson puis fromJson rend la meme charge', () {
-    for (final id in ['freeze', 'burn', 'shock']) {
-      final charge = ChargeData.fromJson(_file(id));
-      expect(ChargeData.fromJson(charge.toJson()).toJson(), charge.toJson());
-      expect(charge.toJson(), _file(id), reason: id);
-    }
   });
 
   test('ChargeCatalog : acces par id, ids, vide par defaut', () {

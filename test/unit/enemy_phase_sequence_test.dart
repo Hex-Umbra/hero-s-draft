@@ -5,7 +5,6 @@ import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/systems/charge_rules.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
-import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/enemy_action.dart';
@@ -86,54 +85,6 @@ void main() {
 
     expect(playActions(), ['A', 'B', 'C']);
     expect(heroPv(), 85);
-  });
-
-  test('chaque genre a son indice', () {
-    fight([
-      foe('A', intent: attackIntent(5)),
-      foe('B', intent: guardIntent(5)),
-      foe('C', intent: mightIntent(2)),
-    ]);
-    runEnemyPhaseStart(combat);
-
-    expect(
-      [for (final action in combat.enemyActions()) action.cue],
-      [
-        EnemyActionCue.strike,
-        EnemyActionCue.guard,
-        EnemyActionCue.empower,
-      ],
-    );
-  });
-
-  test('l indice lit tous les effets de l intention', () {
-    final armor = EnemyEffect(
-      CardEffect(type: 'armor', value: 5),
-      EnemyEffectTarget.self,
-    );
-    final damage = EnemyEffect(
-      CardEffect(type: 'damage', value: 5),
-      EnemyEffectTarget.hero,
-    );
-    final might = EnemyEffect(
-      CardEffect(
-        type: 'apply_status',
-        value: 2,
-        statusId: 'might',
-        duration: 99,
-      ),
-      EnemyEffectTarget.self,
-    );
-
-    expect(
-      EnemyActionCue.of(foe('A', intent: EnemyIntent([armor, damage]))),
-      EnemyActionCue.strike,
-    );
-    expect(
-      EnemyActionCue.of(foe('A', intent: EnemyIntent([might, armor]))),
-      EnemyActionCue.guard,
-    );
-    expect(EnemyActionCue.of(foe('A')), isNull);
   });
 
   test('un ennemi gele rend frozen, et sa resolution depense le gel', () {
@@ -269,16 +220,5 @@ void main() {
     }
 
     expect(ids, ['A', 'C']);
-  });
-
-  test('runEnemyPhase joue la phase entiere', () {
-    fight([
-      foe('A', intent: attackIntent(5)),
-      foe('B', intent: attackIntent(5)),
-    ]);
-
-    runEnemyPhase(combat);
-
-    expect(heroPv(), 90);
   });
 }

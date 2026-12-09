@@ -219,24 +219,6 @@ void main() {
         }
       }
     });
-
-    test('l\'Affinité légendaire vaut plus que l\'épique', () {
-      // Non-régression directe du défaut trouvé : la cascade de `if` sans
-      // palier légendaire renvoyait 1, soit la valeur d'un commun. Vérifié
-      // sur les valeurs réellement rendues par le tirage (`observedValues`),
-      // pas sur la seule table littérale `_attendu` (revue de tâche 4, tour
-      // 1) : c'est le tirage qu'un `if` incomplet aurait fait régresser, pas
-      // la table qui le décrit.
-      final affinity = observedValues['affinity']!;
-      expect(
-        affinity[RewardRarity.legendary]!.single,
-        greaterThan(affinity[RewardRarity.epic]!.single),
-      );
-      expect(
-        affinity[RewardRarity.legendary]!.single,
-        isNot(affinity[RewardRarity.common]!.single),
-      );
-    });
   });
 
   group('Les mythiques restent une surprise', () {

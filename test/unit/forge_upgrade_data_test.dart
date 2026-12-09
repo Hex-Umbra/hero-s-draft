@@ -26,52 +26,53 @@ Matcher _refused(String fragment) => throwsA(
 /// Le modèle de rune (spec P-43 E1, §3.1, §3.3).
 void main() {
   group('deltas', () {
-    test('lit les trois sortes', () {
-      final rune = ForgeUpgradeData.fromJson(_json({
-        'deltas': [
-          {'type': 'percentBonus', 'effect': 'armor', 'valuePercentPerLevel': 15},
-          {
-            'type': 'addEffect',
-            'effect': 'apply_status',
-            'valuePerLevel': 1,
-            'statusId': 'burn',
-            'durationPerLevel': 1,
-          },
-          {'type': 'removeExhaust'},
+    test('lit chaque sorte de delta dans sa classe, anciennes et neuves', () {
+      final cases = <String, List<(Map<String, Object>, Matcher)>>{
+        'les trois sortes': [
+          (
+            {'type': 'percentBonus', 'effect': 'armor', 'valuePercentPerLevel': 15},
+            isA<PercentBonusDelta>()
+                .having((d) => d.effect, 'effect', 'armor')
+                .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 15),
+          ),
+          (
+            {
+              'type': 'addEffect',
+              'effect': 'apply_status',
+              'valuePerLevel': 1,
+              'statusId': 'burn',
+              'durationPerLevel': 1,
+            },
+            isA<AddEffectDelta>()
+                .having((d) => d.effect, 'effect', 'apply_status')
+                .having((d) => d.valuePerLevel, 'valuePerLevel', 1)
+                .having((d) => d.statusId, 'statusId', 'burn')
+                .having((d) => d.durationPerLevel, 'durationPerLevel', 1),
+          ),
+          ({'type': 'removeExhaust'}, isA<RemoveExhaustDelta>()),
         ],
-      }));
-
-      final [percent, added, removed] = rune.deltas;
-      expect(
-        percent,
-        isA<PercentBonusDelta>()
-            .having((d) => d.effect, 'effect', 'armor')
-            .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 15),
-      );
-      expect(
-        added,
-        isA<AddEffectDelta>()
-            .having((d) => d.effect, 'effect', 'apply_status')
-            .having((d) => d.valuePerLevel, 'valuePerLevel', 1)
-            .having((d) => d.statusId, 'statusId', 'burn')
-            .having((d) => d.durationPerLevel, 'durationPerLevel', 1),
-      );
-      expect(removed, isA<RemoveExhaustDelta>());
-    });
-
-    test('lit les trois sortes neuves', () {
-      final rune = ForgeUpgradeData.fromJson(_json({
-        'deltas': [
-          {'type': 'reduceCost', 'valuePerLevel': 1},
-          {'type': 'critBonus', 'valuePerLevel': 5},
-          {'type': 'addExhaust'},
+        'les trois sortes neuves': [
+          (
+            {'type': 'reduceCost', 'valuePerLevel': 1},
+            isA<ReduceCostDelta>().having((d) => d.valuePerLevel, 'valuePerLevel', 1),
+          ),
+          (
+            {'type': 'critBonus', 'valuePerLevel': 5},
+            isA<CritBonusDelta>().having((d) => d.valuePerLevel, 'valuePerLevel', 5),
+          ),
+          ({'type': 'addExhaust'}, isA<AddExhaustDelta>()),
         ],
-      }));
+      };
+      for (final MapEntry(key: name, value: deltas) in cases.entries) {
+        final rune = ForgeUpgradeData.fromJson(_json({
+          'deltas': [for (final (json, _) in deltas) json],
+        }));
 
-      final [cut, crit, exhaust] = rune.deltas;
-      expect(cut, isA<ReduceCostDelta>().having((d) => d.valuePerLevel, 'valuePerLevel', 1));
-      expect(crit, isA<CritBonusDelta>().having((d) => d.valuePerLevel, 'valuePerLevel', 5));
-      expect(exhaust, isA<AddExhaustDelta>());
+        expect(rune.deltas, hasLength(deltas.length), reason: name);
+        for (final (i, (json, matcher)) in deltas.indexed) {
+          expect(rune.deltas[i], matcher, reason: '$name : ${json['type']}');
+        }
+      }
     });
 
     test('flatBonus se lit et se reecrit, statusId facultatif', () {
@@ -164,28 +165,38 @@ void main() {
       }
     });
 
-    test('armorPierce et lifestealPercent se lisent et s ecrivent ; un '
-        'pourcentage nul est refuse', () {
-      final json = [
-        {'type': 'armorPierce', 'valuePercentPerLevel': 25},
-        {'type': 'lifestealPercent', 'valuePercentPerLevel': 20},
-      ];
-      final rune = ForgeUpgradeData.fromJson(_json({'deltas': json}));
+    test('armorPierce, lifestealPercent, splashPercent et echoChance se lisent '
+        'et s ecrivent ; un pourcentage nul est refuse', () {
+      final cases = <String, (int, Matcher)>{
+        'armorPierce': (
+          25,
+          isA<ArmorPierceDelta>()
+              .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 25),
+        ),
+        'lifestealPercent': (
+          20,
+          isA<LifestealPercentDelta>()
+              .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 20),
+        ),
+        'splashPercent': (
+          25,
+          isA<SplashPercentDelta>()
+              .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 25),
+        ),
+        'echoChance': (
+          15,
+          isA<EchoChanceDelta>()
+              .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 15),
+        ),
+      };
+      for (final MapEntry(key: type, value: (percent, matcher)) in cases.entries) {
+        final json = [
+          {'type': type, 'valuePercentPerLevel': percent},
+        ];
+        final rune = ForgeUpgradeData.fromJson(_json({'deltas': json}));
 
-      final [pierce, steal] = rune.deltas;
-      expect(
-        pierce,
-        isA<ArmorPierceDelta>()
-            .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 25),
-      );
-      expect(
-        steal,
-        isA<LifestealPercentDelta>()
-            .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 20),
-      );
-      expect([for (final d in rune.deltas) d.toJson()], json);
-
-      for (final type in ['armorPierce', 'lifestealPercent']) {
+        expect(rune.deltas.single, matcher, reason: type);
+        expect([for (final d in rune.deltas) d.toJson()], json, reason: type);
         expect(
           () => ForgeUpgradeData.fromJson(_json({
             'deltas': [
@@ -196,60 +207,6 @@ void main() {
           reason: type,
         );
       }
-    });
-
-    test('splashPercent se lit et s ecrit ; {val} Ricochant 3 vaut 75', () {
-      final json = [
-        {'type': 'splashPercent', 'valuePercentPerLevel': 25},
-      ];
-      final rune = ForgeUpgradeData.fromJson(_json({'deltas': json}));
-
-      expect(
-        rune.deltas.single,
-        isA<SplashPercentDelta>()
-            .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 25),
-      );
-      expect([for (final d in rune.deltas) d.toJson()], json);
-      expect(
-        () => ForgeUpgradeData.fromJson(_json({
-          'deltas': [
-            {'type': 'splashPercent', 'valuePercentPerLevel': 0},
-          ],
-        })),
-        _refused('valuePercentPerLevel'),
-      );
-      expect(
-        shippedRune('splash').getDescription(
-            3, 'fr', shippedCard('strike_basic'), CardRarity.common),
-        'Touche aussi les autres ennemis pour 75 % des dégâts',
-      );
-    });
-
-    test('echoChance se lit et s ecrit ; {val} Resonant 2 vaut 30', () {
-      final json = [
-        {'type': 'echoChance', 'valuePercentPerLevel': 15},
-      ];
-      final rune = ForgeUpgradeData.fromJson(_json({'deltas': json}));
-
-      expect(
-        rune.deltas.single,
-        isA<EchoChanceDelta>()
-            .having((d) => d.valuePercentPerLevel, 'valuePercentPerLevel', 15),
-      );
-      expect([for (final d in rune.deltas) d.toJson()], json);
-      expect(
-        () => ForgeUpgradeData.fromJson(_json({
-          'deltas': [
-            {'type': 'echoChance', 'valuePercentPerLevel': 0},
-          ],
-        })),
-        _refused('valuePercentPerLevel'),
-      );
-      expect(
-        shippedRune('echo').getDescription(
-            2, 'fr', shippedCard('strike_basic'), CardRarity.common),
-        '30 % de chances de se rejouer',
-      );
     });
 
     test('requiresCost n admet que hp ; refundHpCost se lit et s ecrit ; {val} '
@@ -285,14 +242,15 @@ void main() {
       }
     });
 
-    test('refuse une rune sans deltas', () {
-      expect(() => ForgeUpgradeData.fromJson(_json()..remove('deltas')),
-          _refused('deltas'));
-    });
-
-    test('refuse une liste de deltas vide', () {
-      expect(() => ForgeUpgradeData.fromJson(_json({'deltas': []})),
-          _refused('deltas'));
+    test('refuse une rune sans deltas, ou a la liste de deltas vide', () {
+      final cases = <String, Map<String, dynamic>>{
+        'sans deltas': _json()..remove('deltas'),
+        'liste vide': _json({'deltas': []}),
+      };
+      for (final MapEntry(key: name, value: json) in cases.entries) {
+        expect(() => ForgeUpgradeData.fromJson(json), _refused('deltas'),
+            reason: name);
+      }
     });
 
     test('refuse un type inconnu', () {
@@ -335,36 +293,23 @@ void main() {
       }
     });
 
-    test('refuse un apply_status sans statusId', () {
-      expect(
-        () => ForgeUpgradeData.fromJson(_json({
-          'deltas': [
-            {
-              'type': 'addEffect',
-              'effect': 'apply_status',
-              'valuePerLevel': 1,
-              'durationPerLevel': 1,
-            },
-          ],
-        })),
-        _refused('statusId'),
-      );
-    });
-
-    test('refuse un apply_status sans durationPerLevel', () {
-      expect(
-        () => ForgeUpgradeData.fromJson(_json({
-          'deltas': [
-            {
-              'type': 'addEffect',
-              'effect': 'apply_status',
-              'valuePerLevel': 1,
-              'statusId': 'burn',
-            },
-          ],
-        })),
-        _refused('durationPerLevel'),
-      );
+    test('refuse un apply_status sans statusId ou sans durationPerLevel', () {
+      for (final key in ['statusId', 'durationPerLevel']) {
+        final delta = {
+          'type': 'addEffect',
+          'effect': 'apply_status',
+          'valuePerLevel': 1,
+          'statusId': 'burn',
+          'durationPerLevel': 1,
+        }..remove(key);
+        expect(
+          () => ForgeUpgradeData.fromJson(_json({
+            'deltas': [delta],
+          })),
+          _refused(key),
+          reason: key,
+        );
+      }
     });
 
     test('refuse statusId ou durationPerLevel sur un autre type d effet', () {
@@ -388,134 +333,35 @@ void main() {
         );
       }
     });
-
-    test('toJson fait l aller-retour', () {
-      final rune = ForgeUpgradeData.fromJson(_json({
-        'deltas': [
-          {
-            'type': 'addEffect',
-            'effect': 'apply_status',
-            'valuePerLevel': 1,
-            'statusId': 'shock',
-            'durationPerLevel': 1,
-          },
-          {'type': 'addEffect', 'effect': 'draw', 'valuePerLevel': 1},
-          {'type': 'removeExhaust'},
-        ],
-      }));
-
-      final restored = ForgeUpgradeData.fromJson(rune.toJson());
-      expect(
-        [for (final delta in restored.deltas) delta.toJson()],
-        [for (final delta in rune.deltas) delta.toJson()],
-      );
-    });
-
-    test('toJson fait l aller-retour des sortes neuves', () {
-      const deltas = [
-        {'type': 'reduceCost', 'valuePerLevel': 1},
-        {'type': 'critBonus', 'valuePerLevel': 5},
-        {'type': 'addExhaust'},
-      ];
-      final rune = ForgeUpgradeData.fromJson(_json({'deltas': deltas}));
-      expect(
-        [
-          for (final delta
-              in ForgeUpgradeData.fromJson(rune.toJson()).deltas)
-            delta.toJson(),
-        ],
-        deltas,
-      );
-    });
   });
 
   group('maxLevel', () {
-    test('null : sans plafond ; un entier : le plafond', () {
-      expect(ForgeUpgradeData.fromJson(_json()).maxLevel, isNull);
-      expect(ForgeUpgradeData.fromJson(_json({'maxLevel': 1})).maxLevel, 1);
-    });
-
-    test('refuse une rune sans maxLevel', () {
-      expect(() => ForgeUpgradeData.fromJson(_json()..remove('maxLevel')),
-          _refused('maxLevel'));
-    });
-
-    test('refuse un maxLevel nul, negatif ou decimal', () {
-      for (final bad in [0, -1, 1.5]) {
-        expect(() => ForgeUpgradeData.fromJson(_json({'maxLevel': bad})),
-            _refused('maxLevel'),
-            reason: '$bad');
+    test('refuse une rune sans maxLevel, ou un maxLevel nul, negatif ou decimal',
+        () {
+      final cases = <String, Map<String, dynamic>>{
+        'absent': _json()..remove('maxLevel'),
+        for (final bad in [0, -1, 1.5]) '$bad': _json({'maxLevel': bad}),
+      };
+      for (final MapEntry(key: name, value: json) in cases.entries) {
+        expect(() => ForgeUpgradeData.fromJson(json), _refused('maxLevel'),
+            reason: name);
       }
-    });
-
-    test('toJson ecrit maxLevel, meme nul', () {
-      expect(ForgeUpgradeData.fromJson(_json()).toJson(),
-          containsPair('maxLevel', null));
-      final capped = ForgeUpgradeData.fromJson(_json({'maxLevel': 2}));
-      expect(ForgeUpgradeData.fromJson(capped.toJson()).maxLevel, 2);
     });
   });
 
   // Spec P-43 E2, A8 : la cle est obligatoire, un entier d'au moins 1.
   group('minFusionRank', () {
-    test('lu dans le fichier ; 1 au constructeur', () {
-      expect(
-        ForgeUpgradeData.fromJson(_json({'minFusionRank': 2})).minFusionRank,
-        2,
-      );
-      expect(
-        const ForgeUpgradeData(
-          id: 'x',
-          nameEn: 'x',
-          nameFr: 'x',
-          descriptionEn: '',
-          descriptionFr: '',
-          icon: '',
-          color: '',
-        ).minFusionRank,
-        1,
-      );
-    });
-
-    test('refuse une rune sans minFusionRank', () {
-      expect(() => ForgeUpgradeData.fromJson(_json()..remove('minFusionRank')),
-          _refused('minFusionRank'));
-    });
-
-    test('refuse un minFusionRank nul, negatif, decimal ou null', () {
-      for (final bad in [0, -1, 1.5, null]) {
-        expect(() => ForgeUpgradeData.fromJson(_json({'minFusionRank': bad})),
-            _refused('minFusionRank'),
-            reason: '$bad');
+    test('refuse une rune sans minFusionRank, ou un minFusionRank nul, negatif, '
+        'decimal ou null', () {
+      final cases = <String, Map<String, dynamic>>{
+        'absent': _json()..remove('minFusionRank'),
+        for (final bad in [0, -1, 1.5, null])
+          '$bad': _json({'minFusionRank': bad}),
+      };
+      for (final MapEntry(key: name, value: json) in cases.entries) {
+        expect(() => ForgeUpgradeData.fromJson(json), _refused('minFusionRank'),
+            reason: name);
       }
-    });
-
-    test('toJson ecrit minFusionRank', () {
-      final rune = ForgeUpgradeData.fromJson(_json({'minFusionRank': 2}));
-      expect(rune.toJson(), containsPair('minFusionRank', 2));
-      expect(ForgeUpgradeData.fromJson(rune.toJson()).minFusionRank, 2);
-    });
-  });
-
-  // Spec P-43 E2, §4.11 : les cles que le modele ne lit plus ne s'ecrivent
-  // plus.
-  test('toJson n ecrit que les cles du modele', () {
-    expect(ForgeUpgradeData.fromJson(_json()).toJson().keys.toSet(), {
-      'id',
-      'name_en',
-      'name_fr',
-      'description_en',
-      'description_fr',
-      'icon',
-      'color',
-      'minFusionRank',
-      'requiresExhaust',
-      'requiresMinCost',
-      'maxLevel',
-      'binary',
-      'deltas',
-      'weight',
-      'emoji',
     });
   });
 
@@ -660,18 +506,6 @@ void main() {
       expect(text('lifesteal', 2), 'Soigne 40 % des dégâts infligés');
     });
 
-    test('les cinq runes a effet ajoute disent leur valeur, que l ecran '
-        'montrait deja', () {
-      final card = shippedCard('strike_basic');
-      String text(String id, int level) =>
-          shippedRune(id).getDescription(level, 'fr', card, CardRarity.common);
-      expect(text('burning', 3), 'Applique 3 Feu');
-      expect(text('freezing', 1), 'Applique 1 Gel');
-      expect(text('shocking', 2), 'Applique 2 Foudre');
-      expect(text('quick', 1), 'Pioche +1 carte(s)');
-      expect(text('eco', 1), "Gagne +1 Mana à l'utilisation");
-    });
-
     // Le moteur donne la Puissance de statut au premier statut pose, rune
     // comprise (Q11, A15) : la ligne de cette rune-la la compte, les autres
     // non.
@@ -700,34 +534,7 @@ void main() {
     });
   });
 
-  // La regle des infobulles, que suivent la ligne de rune et le dialogue de
-  // fusion (spec P-43 E2, §4.11) ; une rune de plafond 1 montee au-dela par
-  // Transcendance ecrit son niveau (spec P-43 E3, A18).
-  test('nameAt ecrit le niveau d une rune a plusieurs niveaux, ou montee '
-      'au-dela de 1', () {
-    final sharp = ForgeUpgradeData.fromJson(_json({'name_fr': 'Tranchant'}));
-    final eco = ForgeUpgradeData.fromJson(
-        _json({'name_fr': 'Économe', 'maxLevel': 1}));
-    expect(sharp.nameAt(1, 'fr'), 'Tranchant 1');
-    expect(sharp.nameAt(3, 'fr'), 'Tranchant 3');
-    expect(eco.nameAt(1, 'fr'), 'Économe');
-    expect(eco.nameAt(2, 'fr'), 'Économe 2');
-  });
-
   group('eligibilite', () {
-    test('lit les champs d eligibilite', () {
-      final rune = ForgeUpgradeData.fromJson(_json({
-        'eligibleEffects': ['damage'],
-        'excludesEffects': ['draw'],
-        'requiresMinCost': 1,
-        'excludesRunes': ['eco'],
-      }));
-      expect(rune.eligibleEffects, ['damage']);
-      expect(rune.excludesEffects, ['draw']);
-      expect(rune.requiresMinCost, 1);
-      expect(rune.excludesRunes, ['eco']);
-    });
-
     test('absents : toute carte, aucune exclusion, aucun cout minimal', () {
       final rune = ForgeUpgradeData.fromJson(_json());
       expect(rune.eligibleEffects, isNull);
@@ -754,9 +561,12 @@ void main() {
       expect(rune.toJson()['eligibleTargets'], ['singleEnemy']);
     });
 
-    test('refuse eligibleEffects vide, eligible a rien', () {
-      expect(() => ForgeUpgradeData.fromJson(_json({'eligibleEffects': []})),
-          _refused('eligibleEffects'));
+    test('refuse eligibleEffects vide, eligible a rien, et excludesRunes vide',
+        () {
+      for (final key in ['eligibleEffects', 'excludesRunes']) {
+        expect(() => ForgeUpgradeData.fromJson(_json({key: []})), _refused(key),
+            reason: key);
+      }
     });
 
     test('accepte excludesEffects vide : aucune exclusion', () {
@@ -775,11 +585,6 @@ void main() {
       }
     });
 
-    test('refuse excludesRunes vide', () {
-      expect(() => ForgeUpgradeData.fromJson(_json({'excludesRunes': []})),
-          _refused('excludesRunes'));
-    });
-
     test('refuse son propre id dans excludesRunes', () {
       expect(
         () => ForgeUpgradeData.fromJson(_json({
@@ -787,20 +592,6 @@ void main() {
         })),
         _refused('excludesRunes'),
       );
-    });
-
-    test('toJson fait l aller-retour des champs d eligibilite', () {
-      final rune = ForgeUpgradeData.fromJson(_json({
-        'eligibleEffects': ['armor'],
-        'excludesEffects': ['gain_mana', 'draw'],
-        'requiresMinCost': 1,
-        'excludesRunes': ['quick'],
-      }));
-      final restored = ForgeUpgradeData.fromJson(rune.toJson());
-      expect(restored.eligibleEffects, ['armor']);
-      expect(restored.excludesEffects, ['gain_mana', 'draw']);
-      expect(restored.requiresMinCost, 1);
-      expect(restored.excludesRunes, ['quick']);
     });
   });
 

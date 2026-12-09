@@ -5,34 +5,34 @@ import 'package:roguelike_card_game/models/might_target.dart';
 /// L'orientation de la Puissance, déclarée par la classe (spec P-41, §7.1).
 void main() {
   group('MightTarget.parseAll', () {
-    test('lit chaque cible nommee', () {
-      expect(
-        MightTarget.parseAll(['skill', 'alteration']),
-        {MightTarget.skill, MightTarget.alteration},
-      );
+    test('lit chaque cible nommee, seule ou toutes ensemble', () {
+      final cases = {
+        'deux cibles': (
+          ['skill', 'alteration'],
+          {MightTarget.skill, MightTarget.alteration},
+        ),
+        'les trois cibles': (
+          ['attack', 'skill', 'alteration'],
+          MightTarget.values.toSet(),
+        ),
+      };
+      for (final MapEntry(key: name, value: (raw, parsed)) in cases.entries) {
+        expect(MightTarget.parseAll(raw), parsed, reason: name);
+      }
     });
 
-    test('les trois cibles ensemble', () {
-      expect(
-        MightTarget.parseAll(['attack', 'skill', 'alteration']),
-        MightTarget.values.toSet(),
-      );
-    });
-
-    test('une liste vide est refusee', () {
-      expect(() => MightTarget.parseAll(<String>[]), throwsFormatException);
-    });
-
-    test('une valeur qui n est pas une liste est refusee', () {
-      expect(() => MightTarget.parseAll('attack'), throwsFormatException);
-      expect(() => MightTarget.parseAll(null), throwsFormatException);
-    });
-
-    test('une cible inconnue est refusee', () {
-      expect(
-        () => MightTarget.parseAll(['attack', 'defense']),
-        throwsFormatException,
-      );
+    test('refuse une liste vide, une valeur qui n est pas une liste, une cible '
+        'inconnue', () {
+      final cases = <String, Object?>{
+        'liste vide': <String>[],
+        'chaine': 'attack',
+        'null': null,
+        'cible inconnue': ['attack', 'defense'],
+      };
+      for (final MapEntry(key: name, value: raw) in cases.entries) {
+        expect(() => MightTarget.parseAll(raw), throwsFormatException,
+            reason: name);
+      }
     });
   });
 
@@ -46,13 +46,6 @@ void main() {
           'maxMana': 3,
           'mightTargets': ['skill', 'alteration'],
         };
-
-    test('lue dans class.json', () {
-      expect(
-        HeroData.fromJson(classJson()).mightTargets,
-        {MightTarget.skill, MightTarget.alteration},
-      );
-    });
 
     test('une classe sans mightTargets ne se charge pas', () {
       expect(

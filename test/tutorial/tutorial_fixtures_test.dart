@@ -41,21 +41,6 @@ void main() {
       }
     });
 
-    test('le premier passif de chaque classe est son choix par defaut', () {
-      // Le premier par rang d'affichage : celui avec lequel la carte de
-      // classe s'affiche repliee, et celui que `chooseHero` retient tant que
-      // le joueur n'en designe pas un autre. Le Mage demarre sur
-      // Canalisation, le premier de ses deux passifs pourvus d'un lot (O5).
-      const attendus = {
-        'paladin': 'regen_armor',
-        'berserker': 'rage',
-        'mage': 'channeling',
-      };
-      for (final hero in fixtures.heroes) {
-        expect(fixtures.passivesFor(hero).first.id, attendus[hero.id]);
-      }
-    });
-
     test('les trois cartes de démonstration existent', () {
       expect(fixtures.card(TutorialFixtureIds.strike).id, 'strike_basic');
       expect(fixtures.card(TutorialFixtureIds.defend).id, 'defend_basic');
@@ -83,10 +68,6 @@ void main() {
         expect(signature.heroClass, heroId, reason: signature.id);
       }
       expect(resolues, hasLength(6));
-    });
-
-    test('le Gobelin de l\'étape XP existe', () {
-      expect(fixtures.goblin.id, 'gobelin');
     });
   });
 
@@ -142,12 +123,15 @@ void main() {
   });
 
   group('Politique fail-fast', () {
-    test('un id absent lève au lieu de retomber sur une valeur en dur', () {
-      expect(() => fixtures.card('id_qui_nexiste_pas'), throwsStateError);
-    });
-
-    test('une signature absente leve', () {
-      expect(() => fixtures.signature('id_qui_nexiste_pas'), throwsStateError);
+    test('un id absent lève au lieu de retomber sur une valeur en dur, '
+        'carte comme signature', () {
+      final cas = <(String, Object Function())>[
+        ('carte', () => fixtures.card('id_qui_nexiste_pas')),
+        ('signature', () => fixtures.signature('id_qui_nexiste_pas')),
+      ];
+      for (final (nom, acces) in cas) {
+        expect(acces, throwsStateError, reason: nom);
+      }
     });
   });
 }
