@@ -1,6 +1,6 @@
 ---
 name: patch-notes-writer
-description: Use after an implementation lands in Hero's Draft to write the player-facing patch note — prepends a new semver entry to assets/data/patch_notes.json, keeps pubspec.yaml in sync, and adds the matching entry to site/_site/versions.json. Writes French player-facing prose only, never developer jargon, and never edits existing entries.
+description: Use after an implementation lands in Hero's Draft to write the player-facing patch note — prepends a new semver entry to assets/data/patch_notes.json, keeps pubspec.yaml in sync, and adds the matching entry to site/_site/versions.json. Writes short, straight-to-the-point French player-facing entries only (what changed, never how or why), never developer jargon, and never edits existing entries.
 ---
 
 # Rédaction des patch notes
@@ -73,7 +73,33 @@ N'inclus que les catégories ayant au moins une entrée. Ordre imposé : Nouvell
 
 **Titre** — 3 à 6 mots, évocateur, en français. Ne répète pas le numéro de version. Exemples : « La Grande Refonte », « Le Défi S'Intensifie ».
 
-**Entrées** — une phrase complète par entrée, en français, du point de vue du joueur. Aucun jargon technique (`StateNotifier`, `Riverpod`, `rootBundle`…). Sois précis : « Le sort "Boule de feu" coûte désormais 2 mana au lieu de 3 » plutôt que « Coût réduit ». Maximum 8 entrées par catégorie.
+**Entrées** — droit au but. Chaque entrée dit **ce qui a changé** et ce que ça change **pour le joueur**, en une seule idée, en français. Aucun jargon technique (`StateNotifier`, `Riverpod`, `rootBundle`…). Maximum 8 entrées par catégorie.
+
+- **Une ligne.** Vise environ 100 caractères ; au-delà de 150, coupe. Une phrase simple, pas une chaîne de « : » et de « ; ».
+- **Un chiffre reste quand il est le changement** : « Les ennemis d'élite infligent 20 % de dégâts en moins ». « Coût réduit » ne suffit pas ; « Boule de feu coûte désormais 2 mana au lieu de 3 » est juste.
+- **Une nouveauté, une entrée.** Ses cas particuliers ne deviennent pas des entrées séparées : ils se fondent dans la sienne ou disparaissent.
+- **Les petits ajustements d'interface sans effet sur le jeu s'omettent.** Moins d'entrées, plus lisibles, vaut mieux qu'un inventaire.
+
+**Ce qu'on n'écrit pas** — le joueur le découvre en jouant, ou n'en a pas besoin :
+
+| N'écris pas | Exemple refusé (0.6.7) |
+|:---|:---|
+| La mise en scène, l'animation | « une couronne dorée et une aura sautent d'ennemi en ennemi, ralentissent, puis s'arrêtent » |
+| Le fonctionnement interne, les formules, les paliers | « plus vite […] aux actes 6, 11, 16 et 21 ; les élites et les boss rencontrent ces nouveaux ennemis trois actes avant » |
+| La justification, le pourquoi | « deux Rats […] frappaient deux fois plus fort que leur combat ne le prévoyait » |
+| Les exemples chiffrés d'illustration | « à l'acte 4, un Slime de combat a 29 PV et un Slime champion d'élite 86 PV » |
+| Les listes exhaustives de noms | « (Rat, Gobelin, Kobold éclaireur, Corbeau charognard, Araignée venimeuse et les Slimes) » |
+| L'ancien comportement d'un bug | « alors qu'elles posaient jusqu'ici leur chiffre plus votre Puissance sans l'afficher » |
+
+**Avant / après** — la même nouveauté :
+
+- ❌ « Chaque combat d'élite a désormais un champion : à l'ouverture du combat, une couronne dorée et une aura sautent d'ennemi en ennemi, ralentissent, puis s'arrêtent sur l'un d'eux, tiré complètement au hasard. C'est un pari pour vous. » — suivie de trois entrées sur sa marche, sa marque, sa force et le cas de l'élite seule.
+- ✅ « Les combats d'élite ont désormais un champion tiré au hasard : couronné, plus grand et bien plus fort que son escorte. »
+
+D'autres entrées au bon niveau :
+
+- ✅ « Les runes Congelant, Brûlant et Surchargé appliquent désormais exactement la valeur indiquée. »
+- ✅ « Le Rat ne vient plus en paire. »
 
 **Date** — la date réelle du jour, au format `YYYY-MM-DD`.
 
@@ -132,7 +158,7 @@ fait échouer la release à la moindre divergence.
 
 1. Lire les sources du §1 et déterminer `<base>`.
 2. Lire la version courante en tête de `patch_notes.json`, calculer la suivante.
-3. Rédiger les entrées, les regrouper par catégorie, plafonner à 8.
+3. Rédiger les entrées, les regrouper par catégorie, plafonner à 8. Relire chacune contre le tableau « Ce qu'on n'écrit pas » du §3 et couper ce qui en relève.
 4. Insérer le nouvel objet en position `[0]`. Ne toucher à aucun objet existant.
 5. Mettre `pubspec.yaml` à jour.
 6. Mettre à jour `site/_site/versions.json` et rafraîchir les deux liens de repli (§4).
