@@ -66,8 +66,15 @@ Un effet grandit d'un terme **`floor(ratio × quantité)`**, lu au moment de l'e
 
 #### 3.14.3. Multi-coups et `mightRatio`
 
-`hits` (entier ≥ 1, 1 par défaut) et `mightRatio` (]0, 1], 1 par défaut), sur un effet de dégâts
-seulement. Pour chaque coup et chaque cible vivante : la valeur jouée plus
+`hits` (entier ≥ 1, 1 par défaut), sur un effet de dégâts seulement, et `mightRatio`, la part de
+Puissance que reçoit l'effet. **Depuis B236** (vague 7 du bestiaire, 2026-12-09, sur la branche
+`feat/v0.6.7-difficulte`) : `mightRatio` est dans **[0, 1], 0 s'il est absent, partout** — sur un
+`damage` ou un `apply_status`, d'une carte, d'une signature ou d'un `addEffect` de rune ou
+d'évolution (`CardEffect.readMightRatio`) ; refusé sur tout autre type. Avant, ]0, 1] et 1 par
+défaut, sur un `damage` seul. La bascule a écrit `"mightRatio": 1` partout où la Puissance
+comptait (dégâts des cartes et signatures, premier statut des cartes qui visent un ennemi,
+évolutions *Braise*, *Mise à nu*, *Sentence*, *Fracas*) : le jeu n'a changé que pour les trois
+runes de statut. Pour chaque coup et chaque cible vivante : la valeur jouée plus
 **`floor(Puissance × mightRatio)`**, puis le pipeline — critique et Foudre par coup —, puis
 l'absorption et l'éclaboussure. Un coup ne tombe que sur une cible vivante ; le vol de vie, de
 statut comme de rune, se paie **une fois**, après tous les coups. Le badge affiche `3×3`.
@@ -100,16 +107,21 @@ ombres en porte (« Morsures », 3 × 2).
 
 #### 3.14.4. Un seul bonus de Puissance de statut par résolution
 
-**Le premier `apply_status` de la résolution reçoit le bonus de Puissance** de statut
-(`statusBonusFor`), tous statuts confondus ; les suivants, non (Q11). Une carte qui pose du
-Feu et porte la rune *Brûlant* ne compte la Puissance qu'une fois — depuis la vague 7, le bonus
+**Le premier `apply_status` de `mightRatio` non nul de la résolution reçoit le bonus de Puissance**
+de statut (`statusBonusFor`), **× son ratio, arrondi vers le bas** (`mightShare`, B236), tous
+statuts confondus ; les suivants, non (Q11). Un statut à 0 laisse le bonus au suivant.
+**Les runes *Brûlant*, *Congelant* et *Surchargé* ne déclarent pas `mightRatio`** : elles posent
+leur seule valeur, et le statut propre de la carte, qui passe après elles, reprend le bonus —
+*Coup de Tonnerre* et *Brûlant* : la Brûlure de la rune reste à 1, l'Électrocution prend la
+Puissance. Une carte qui pose du
+Feu et porte la rune *Brûlant* ne compte la Puissance qu'une fois, sur le Feu de la carte — depuis la vague 7, le bonus
 ajoute des points de charge, avant le plafond du Gel ; une explosion de Feu n'en reçoit aucun. **Un écho est une seconde
 résolution** : son premier `apply_status` reçoit le sien.
 
 **L'infobulle de combat le montre** : le badge d'un effet de la carte, et depuis le playtest du
-08/12 la ligne de la rune qui pose le premier statut (`DisplayedEffectValue.runeLines`) — un
-Paladin à 5 Puissance lit « Congelant 1 : Applique 6 Gel », non plus le 1 de la rune seule. Hors
-combat, sans héros, la ligne garde la valeur de la rune.
+08/12 la ligne d'une rune qui pose le statut bonifié (`DisplayedEffectValue.runeLines`). Depuis
+B236, aucune rune livrée ne l'est : un Paladin à 5 Puissance lit « Congelant 1 : Applique 1 Gel »,
+et la rune en pose 1. Hors combat, sans héros, la ligne garde la valeur de la rune.
 
 #### 3.14.5. L'ordre d'un jeu de carte
 

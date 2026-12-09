@@ -122,5 +122,7 @@ dans son fichier — des ordres de grandeur que le test du propriétaire corrige
 - `target` : singleEnemy, allEnemies, self, none
 - `isExhaust` : boolean (carte épuisée après usage)
 - `effects` : List\<CardEffect\> avec `type`, `value`, `statusId?`, `duration?`, et sur un effet de
-  dégâts `hits` et `mightRatio` ; `scaleWith` (`source`, `ratio`, `statusId?`)
+  dégâts `hits` ; `mightRatio` sur un `damage` ou un `apply_status`, dans [0, 1], 0 s'il est
+  absent (B236, [`_rules/03-14`](03-14-couts-combines-croissance-et-multi-coups.md) §3.14.3) ;
+  `scaleWith` (`source`, `ratio`, `statusId?`)
 - `passive` : **injecté** par le répertoire, jamais écrit ; ni `category` ni `heroClass`

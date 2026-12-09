@@ -48,6 +48,8 @@ longs, 8 combats sur 10 à un seul ennemi aux actes 3 et 4, qui reçoit tout le 
 sauvegardé) et par `EncounterShare`. Puissance de frappe, Armure, Brise-armure, statuts, budget, part, XP
 et or ne bougent pas ; un ennemi `boss_` garde ses PV écrits. La règle des places, qui tire le nombre
 d'ennemis uniformément entre ⌈max/3⌉ et max, reste ouverte.
+**B228 remplacé le 2026-12-09 par B235** ([ADR-136](ADR-136-la-difficulte-sans-budget.md), Statut) :
+`hpBonus.ratio` vaut 1, les PV suivent m entier.
 
 ⚠️ **Remplacé en partie le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de
 la vague, B229 à B233, livré sur la même branche, en attente du test, de la PR, de la fusion et du tag du

@@ -26,7 +26,7 @@ le poids du champion et `ChampionRevealRules` (`champion.reveal`, lu par l'écra
 table `firstActs`, puis `base + perAct × (acte − 1)`, ses propres `NodeMultipliers`, `xpRate`,
 `goldRate`), et `EffectFamilyTable` (`families`), la table des familles qu'une instance porte par
 référence, avec l'exposant de la famille amortie (`dampingExponent`, lu dans `damping.exponent`, B227) ;
-`hpBonusRatio`, lu dans `hpBonus.ratio` (B228), le ratio du bonus de PV que
+`hpBonusRatio`, lu dans `hpBonus.ratio` (B228 ; 1 depuis B235, les PV suivent m entier), le ratio du bonus de PV que
 `EnemyInstance.hpCoefficientOf` applique et que chaque `EncounterShare` porte. **Ses lectures par
 acte** : `coefficientAt(act)` (le m de l'acte, jamais arrondi), `rewardAt(act)`, `maxPlacesAt`,
 `minPlacesAt`, et, à un acte de tier, `openTiersAt`, `tierFadeAt`, `tierWeightAt`, `openStepsAt`. Le
@@ -59,7 +59,7 @@ d'acte d'ouverture.
    ennemi uniforme de ce tier ; boucle tant qu'il reste des places. Pas de repli (A38) : le tier 1 pèse
    toujours et porte des ennemis d'une place.
 3. **L'échelle** : `scale`. **À l'élite**, le champion est tiré uniformément parmi les **entrants du
-   plateau** (`_entrantsOf`, la même règle que `boardEntrants`), prend le m ×2,5, puis **échange sa
+   plateau** (`_entrantsOf`, la même règle que `boardEntrants`), prend le m × `champion.weight` (2 depuis B234), puis **échange sa
    place avec l'entrant d'indice ⌊n/2⌋** (B11) — le reste de l'ordre et la réserve ne bougent pas.
 
 `EncounterShare` (un tiré à son échelle ; le nom est resté) porte `data`, `coefficient` (m),

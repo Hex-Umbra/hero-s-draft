@@ -102,8 +102,10 @@ Il retourne un tuple `(int finalDamage, bool isCrit)`.
 **Depuis le lot 1 de P-44** (vague 5, fusionnée dans `main` le 2026-11-09 —
 [ADR-111](../_adr/ADR-111-profondeur-lot-1-couts-croissance-multi-coups-statuts-proportionnels.md)) :
 chaque effet reçoit son terme de croissance, `EffectResolver.scaleTerm` (`floor(ratio × source)`,
-lu au moment de l'effet), et le premier `apply_status` de la résolution le bonus de statut ;
+lu au moment de l'effet), et le premier `apply_status` de `mightRatio` non nul de la résolution
+le bonus de statut, × son ratio (`CardEffect.mightShare`, `EffectResolver.statusBonusIndex`,
+B236) ;
 `DamageEffectStrategy` boucle sur `hits` et sur les cibles vivantes, Puissance par coup
-`floor(bonus × mightRatio)`, éclaboussure à chaque coup, vol de vie une fois ; après les effets,
+`mightShare(bonus)` = `floor(bonus × mightRatio)`, éclaboussure à chaque coup, vol de vie une fois ; après les effets,
 `resolveCard` tire l'écho sur un `Random` facultatif, injectable pour les tests, puis rembourse
 *Transfusion*. Ordre complet : [`_rules/03-14`](../_rules/03-14-couts-combines-croissance-et-multi-coups.md) §3.14.5.

@@ -145,8 +145,9 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 > **La force d'un ennemi vient de l'acte** (vague 7, sur la branche `feat/v0.6.7-difficulte` —
 > [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), remplacé pour son moteur par
 > [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)). Un ennemi n'a plus de niveau ni de part d'un
-> budget : son **m** est celui de l'acte, × son nœud, × 2,5 s'il est le champion ; ses PV sont ceux de son
-> fichier × (1 + 0,7 × (m − 1)) (B228), sa Puissance de frappe celle de son fichier × m — à l'élite, sa
+> budget : son **m** est celui de l'acte, × son nœud, × 2 s'il est le champion (B234, 2,5 avant) ; ses PV
+> sont ceux de son fichier × m (B235, qui remplace le 1 + 0,7 × (m − 1) de B228) — les neuf ennemis du
+> tier 1 ont 50 % de PV de base en plus dans leur fichier depuis B234 (le Rat 8 → 12) —, sa Puissance de frappe celle de son fichier × m — à l'élite, sa
 > Puissance de frappe et ses dégâts ne prennent que 0,8 de m (B226) ; ses effets suivent m, √m (le Poison
 > et le Feu, B227) ou k. La courbe du m, les places, les tiers (ouverts aux actes 6, 11, 16 et 21, qui
 > vieillissent) et la récompense : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md).

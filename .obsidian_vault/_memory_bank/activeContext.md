@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-09 | commit: 7b9d2cfb -->
+<!-- last-sync: 2026-12-09 | commit: c29abad3 -->
 
 # 🧠 Contexte Actuel
 
@@ -138,6 +138,24 @@ Réserves à ne pas perdre de vue :
    **23 ennemis** (**vérifié le 2026-12-09**, sur la branche à `7b9d2cfb`) —
    [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), qui remplace ADR-134 pour son moteur et
    amende ADR-107, ADR-127, ADR-129, ADR-131 et ADR-132.
+   **Après la livraison, les PV et la Puissance** (2026-12-09, cadrage §1.24) : **B234**, les PV de base
+   des neuf ennemis du tier 1 à +50 % et le champion d'élite à ×2 au lieu de ×2,5 (`7d73ace2`) ;
+   **B235**, `hpBonus.ratio` à 1, les PV suivent m entier, B228 remplacé (`3e01c868`) — ADR-136,
+   Statut. **Le test Paladin du propriétaire, actes 1 à 7** (journaux `post_correction_2`) : les élites
+   sont réglées (usure de 9 à 41 % selon l'acte, 3 à 4,7 tours, le héros tombé à 4 PV à l'acte 5 ; le
+   Slime de braise champion fait 124 des 219 PV perdus en élite, dont 110 par le Feu), mais **les
+   combats normaux n'usent rien** : tués en 1 à 2,5 tours, l'Armure absorbe tout dès l'acte 3 ; PV
+   d'élite et dégâts du héros par tour montent tous deux ×5,6 de l'acte 1 à l'acte 7. Le propriétaire
+   juge les combats normaux difficiles à évaluer par lui-même et ne chiffre aucun levier ; il retient
+   un défaut de la Puissance : fixe, elle touche tout, statuts compris (une rune à 1 Feu en posait 16 à
+   15 de Puissance). **B236**, la part de Puissance d'un effet devient une donnée, `mightRatio` dans
+   [0, 1], 0 par défaut partout, sur les dégâts et les statuts, runes et évolutions comprises ; écrit à
+   1 partout où la Puissance comptait, si bien que seules *Brûlant*, *Congelant* et *Surchargé* la
+   perdent (`f1102ff6`) — ADR-111, Statut. **Restent ouverts** : la Puissance en pourcentage et un
+   ratio par classe, à rouvrir avec la future mise à jour où le joueur choisira la stat qu'il monte
+   aux récompenses (`docs/possible_upgrades/upgrade_ideas.md`) ; *Braise* garde la Puissance (écrite à
+   1). Note de version complétée (`c29abad3`). **2667 tests**, `dart analyze` propre, **23 ennemis**
+   (**vérifié le 2026-12-09**, à `c29abad3`).
 2. **Bestiaire, vague 7 — la difficulté** (2026-12-07 → 2026-12-08, branche `feat/v0.6.7-difficulte`,
    ouverture `9f8b7a8b` sur `main` à `9d4fd554` ; fichier de lot `dd6fa8c7`, arrêt `571abcdf`, relecture
    `8f4ee382`, partie 1 `9829aa46` → `88b2acfd`, tâches de la partie 2 `102d71c1`, partie 2 `48fa5688` →

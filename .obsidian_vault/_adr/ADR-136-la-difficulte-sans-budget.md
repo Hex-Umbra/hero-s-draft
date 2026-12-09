@@ -28,6 +28,12 @@ toujours (point 10 de la décision ci-dessous). **Amende**
 [ADR-131](ADR-131-les-phases-d-un-ennemi.md) et [ADR-132](ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md)
 (le prix d'un effet, +6, et le prix de base ne règlent plus rien). Chacun ne change que de Statut.
 
+**Amendé le 2026-12-09 par B234 et B235** ([cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.24), après le test du propriétaire
+(actes 1 à 7) : **B234** (`7d73ace2`) porte les PV de base des neuf ennemis du tier 1 à +50 % dans
+leur fichier (le Rat 8 → 12) et le poids du champion d'élite (`champion.weight`) de 2,5 à **2** ;
+**B235** (`3e01c868`) met `hpBonus.ratio` à **1** : PV = fichier × m, B228 remplacé. Le point 2 de
+la décision ci-dessous et sa formule des PV, 1 + 0,7 × (m − 1), se lisent avec ces valeurs.
+
 ### Contexte
 
 Quatre playtests du 08/12 sur la partie 1 de la vague ont amendé ADR-134 trois fois (B226 à B228) sans

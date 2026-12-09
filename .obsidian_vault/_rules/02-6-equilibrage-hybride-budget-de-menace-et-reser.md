@@ -20,10 +20,12 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    jamais arrondi (bloc `coefficient`).
 
 2. **Le m d'un ennemi** (B229, B233 ; C3) = m de l'acte × le **nœud** (**×1** combat, **×1,5** élite,
-   **×2** boss ; `nodeMultipliers`) × **2,5** pour le champion d'élite. Un ennemi `boss_` garde ses stats
+   **×2** boss ; `nodeMultipliers`) × **2** pour le champion d'élite (`champion.weight`, B234 ; 2,5
+   avant). Un ennemi `boss_` garde ses stats
    écrites (m = 1, k = 0).
-   - PV = arrondi(valeur du fichier × (1 + **0,7** × (m − 1))), au moins 1 — les PV ne prennent que 0,7
-     du bonus de m (B228, `hpBonus.ratio`) ; Puissance de frappe = arrondi(valeur du fichier × m ×
+   - PV = arrondi(valeur du fichier × m), au moins 1 — `hpBonus.ratio` vaut **1** depuis B235 (le
+     coefficient reste 1 + ratio × (m − 1) ; à 0,7, B228, les PV ne prenaient que 0,7 du bonus de m) ;
+     les PV de base du tier 1 sont à +50 % (B234) ; Puissance de frappe = arrondi(valeur du fichier × m ×
      **ratio d'attaque du nœud**), au moins 1 — 1 au combat et au boss, **0,8 à l'élite** (B226,
      `attackRatios`) ; ses effets suivent leur famille ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)).
 
@@ -31,7 +33,7 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
    | m (combat) | 1,0 | 1,2 | 1,4 | 1,6 | 1,8 | 2,2 | 2,6 | 3,8 | 4,6 | 9,4 | 19,0 | 31,8 |
    | élite | 1,5 | 1,8 | 2,1 | 2,4 | 2,7 | 3,3 | 3,9 | 5,7 | 6,9 | 14,1 | 28,5 | 47,7 |
-   | champion | 3,75 | 4,5 | 5,25 | 6,0 | 6,75 | 8,25 | 9,75 | 14,25 | 17,25 | 35,25 | 71,25 | 119,25 |
+   | champion | 3,0 | 3,6 | 4,2 | 4,8 | 5,4 | 6,6 | 7,8 | 11,4 | 13,8 | 28,2 | 57,0 | 95,4 |
    | boss | 2,0 | 2,4 | 2,8 | 3,2 | 3,6 | 4,4 | 5,2 | 7,6 | 9,2 | 18,8 | 38,0 | 63,6 |
 
 3. **Le nombre, en places** (B230 ; C5). Un entier uniforme entre le minimum
@@ -62,7 +64,7 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    - Un ennemi dont le tier n'a pas d'acte d'ouverture est refusé au chargement.
 
 5. **Le champion d'élite** (B206, B217). Un ennemi tiré au hasard **parmi ceux qui entrent sur le
-   plateau** prend le m ×2,5 et se place au milieu des entrants ; un Rat couronné peut rester plus faible
+   plateau** prend le m ×2 (B234) et se place au milieu des entrants ; un Rat couronné peut rester plus faible
    qu'un Squelette d'escorte — le pari est voulu. Aux actes 1 et 2, l'élite d'un seul ennemi est un
    champion seul. Sa sélection à l'écran : [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md).
 
