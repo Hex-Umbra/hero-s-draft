@@ -187,8 +187,9 @@ class EffectResolver {
 
   /// Une résolution complète des effets de [effective], dans l'ordre (spec
   /// P-44 lot 1, §4.7) : chaque valeur gagne son terme `scaleWith`, lu à cet
-  /// instant, et le premier `apply_status` — celui d'une rune compris — gagne
-  /// seul la Puissance de statut (Q11, A15).
+  /// instant, et le premier `apply_status` de ratio non nul — celui d'une
+  /// rune compris — gagne seul la Puissance de statut, × son ratio (Q11, A15,
+  /// B236).
   static StrikeLedger _resolveEffects(
     CardInstance card,
     EffectiveCard effective,
@@ -213,7 +214,7 @@ class EffectResolver {
             targetId: selectedEnemyId,
           );
       if (i == bonusIndex) {
-        value += heroStats.statusBonusFor(card.data.target);
+        value += effect.mightShare(heroStats.statusBonusFor(card.data.target));
       }
       registry.get(effect.type)?.resolve(
             card: card,
@@ -231,11 +232,13 @@ class EffectResolver {
 
   /// L'indice, dans l'ordre de résolution — les effets ajoutés puis ceux de la
   /// carte —, du seul effet qui reçoit la Puissance de statut : le premier
-  /// `apply_status`, tous statuts confondus, même s'il est posé sur soi et que
-  /// le bonus y vaut 0 (Q11, A15) ; -1 sans statut. Lu par la résolution et
-  /// par la face de la carte.
+  /// `apply_status` dont le `mightRatio` n'est pas nul, tous statuts
+  /// confondus, même s'il est posé sur soi et que le bonus y vaut 0 (Q11,
+  /// A15) ; un statut à 0 la laisse au suivant (B236) ; -1 sans statut qui la
+  /// reçoive. Lu par la résolution et par la face de la carte.
   static int statusBonusIndex(EffectiveCard effective) {
-    bool isStatus(CardEffect e) => e.type == 'apply_status';
+    bool isStatus(CardEffect e) =>
+        e.type == 'apply_status' && e.mightRatio > 0;
     final added = effective.addedEffects.indexWhere(isStatus);
     if (added != -1) return added;
     final own = effective.effects.indexWhere(isStatus);

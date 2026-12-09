@@ -298,7 +298,8 @@ class ForgeUpgradeData {
   /// [carried] niveaux qu'elle en porte déjà, sur son premier delta chiffré
   /// (spec P-43 E2, A14, §5.2) — 0 si elle n'en a pas. Le [statusBonus] — la
   /// Puissance de statut que le moteur donne au statut qu'elle pose (Q11,
-  /// A15) — s'ajoute à `{val}` quand ce delta pose un statut.
+  /// A15) — s'ajoute à `{val}`, × le ratio du delta, quand ce delta pose un
+  /// statut (B236).
   String getDescription(
     int level,
     String locale,
@@ -316,10 +317,11 @@ class ForgeUpgradeData {
             '${_valueAdded(card, rarity, level, carried, statusBonus)}');
   }
 
-  /// Vrai si la rune ajoute un statut à la carte : c'est elle, la première
-  /// de la carte à le faire, que la Puissance de statut renforce (Q11, A15).
-  bool get addsStatus => deltas
-      .any((d) => d is AddEffectDelta && d.effect == 'apply_status');
+  /// Vrai si la rune ajoute à la carte un statut de ratio non nul : c'est
+  /// elle, la première de la carte à le faire, que la Puissance de statut
+  /// renforce (Q11, A15) ; un statut à 0 n'en prend pas (B236).
+  bool get addsStatus => deltas.any((d) =>
+      d is AddEffectDelta && d.effect == 'apply_status' && d.mightRatio > 0);
 
   /// `{val}` : ce que le premier delta chiffré de la rune ajoute à [card] —
   /// le gain que joue le moteur, l'applicateur le calcule quand il dépend de
@@ -336,7 +338,9 @@ class ForgeUpgradeData {
         PercentBonusDelta() =>
           _percentAdded(card, rarity, level, carried, delta),
         AddEffectDelta() => delta.valuePerLevel * level +
-            (delta.effect == 'apply_status' ? statusBonus : 0),
+            (delta.effect == 'apply_status'
+                ? delta.effectAt(level).mightShare(statusBonus)
+                : 0),
         FlatBonusDelta() => delta.valuePerLevel * level,
         RemoveExhaustDelta() => null,
         ReduceCostDelta() => _costCut(card, rarity, level, carried, delta),
@@ -407,7 +411,8 @@ class ForgeUpgradeData {
   /// Les lignes des runes [runes] dans l'infobulle de [card] à [rarity] : une
   /// par id, au niveau total de ses exemplaires ([levelsOf]) ; une rune absente
   /// du registre n'en a pas. Le [statusBonus] va à la seule première rune qui
-  /// pose un statut, dans l'ordre où l'applicateur ajoute leurs effets
+  /// pose un statut de ratio non nul (B236), dans l'ordre où l'applicateur
+  /// ajoute leurs effets
   /// (`EffectiveCard.runeDeltas`) : celle que le moteur renforce (Q11, A15).
   static List<String> tooltipLines(
     List<String> runes,

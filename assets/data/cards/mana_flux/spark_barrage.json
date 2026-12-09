@@ -14,7 +14,8 @@
       "type": "apply_status",
       "statusId": "shock",
       "value": 1,
-      "duration": 1
+      "duration": 1,
+      "mightRatio": 1
     },
     {
       "type": "damage",

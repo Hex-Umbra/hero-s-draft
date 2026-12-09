@@ -394,7 +394,7 @@ void main() {
             type: CardType.attack,
             rarity: CardRarity.common,
             target: CardTarget.singleEnemy,
-            effects: [CardEffect(type: 'damage', value: 6)],
+            effects: [CardEffect(type: 'damage', value: 6, mightRatio: 1)],
           ),
         );
 
@@ -846,7 +846,11 @@ void main() {
             rarity: CardRarity.common,
             target: CardTarget.singleEnemy,
             effects: [
-              CardEffect(type: 'apply_status', value: 3, statusId: 'burn'),
+              CardEffect(
+                  type: 'apply_status',
+                  value: 3,
+                  statusId: 'burn',
+                  mightRatio: 1),
             ],
           ),
         ));

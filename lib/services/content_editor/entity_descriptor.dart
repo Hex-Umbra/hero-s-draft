@@ -244,8 +244,10 @@ final Map<String, List<String>> _cardEnumKeys = {
 // Le gabarit ne porte que ce qu'une carte emploie (spec §3.1) : ni
 // `spritePath`, qu'aucune carte ne porte et qu'aucun ecran n'affiche, ni
 // `sfx`, choisi dans le champ de ressource et absent tant qu'aucun son ne
-// l'est. `hits`, `mightRatio` et `costs` n'y figurent pas : absents, ils
-// valent leur defaut, et le formulaire les rend selon leur type JSON.
+// l'est. `hits` et `costs` n'y figurent pas : absents, ils valent leur
+// defaut, et le formulaire les rend selon leur type JSON. `mightRatio` y
+// figure a 1 : absent, il vaudrait 0 et l'attaque ne recevrait pas la
+// Puissance (B236).
 const String _cardTemplate = '''
 {
   "cost": 1,
@@ -255,7 +257,7 @@ const String _cardTemplate = '''
   "animation": "melee",
   "isExhaust": false,
   "effects": [
-    { "type": "damage", "value": 6 }
+    { "type": "damage", "value": 6, "mightRatio": 1 }
   ]
 }''';
 

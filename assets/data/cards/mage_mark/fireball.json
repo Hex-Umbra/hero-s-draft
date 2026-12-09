@@ -12,13 +12,15 @@
   "effects": [
     {
       "type": "damage",
-      "value": 6
+      "value": 6,
+      "mightRatio": 1
     },
     {
       "type": "apply_status",
       "statusId": "burn",
       "value": 2,
-      "duration": 2
+      "duration": 2,
+      "mightRatio": 1
     }
   ]
 }

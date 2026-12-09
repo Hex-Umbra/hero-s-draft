@@ -12,7 +12,8 @@
   "effects": [
     {
       "type": "damage",
-      "value": 15
+      "value": 15,
+      "mightRatio": 1
     }
   ],
   "evolutions": [
@@ -62,7 +63,8 @@
           "effect": "apply_status",
           "valuePerLevel": 1,
           "statusId": "vulnerable",
-          "durationPerLevel": 1
+          "durationPerLevel": 1,
+          "mightRatio": 1
         }
       ],
       "icon": "gps_fixed_rounded",

@@ -12,7 +12,8 @@
   "effects": [
     {
       "type": "damage",
-      "value": 5
+      "value": 5,
+      "mightRatio": 1
     },
     {
       "type": "armor",

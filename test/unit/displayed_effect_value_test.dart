@@ -58,12 +58,28 @@ void main() {
       expect(DisplayedEffectValue.of(armor, scaleTerm: 2, damageBonus: 5), 8);
     });
 
-    test('la Puissance de statut ne touche qu un statut', () {
+    test('la Puissance de statut ne touche qu un statut, selon son ratio',
+        () {
       const freeze = CardEffect(
-          type: 'apply_status', value: 2, statusId: 'freeze', duration: 1);
-      const damage = CardEffect(type: 'damage', value: 4);
+          type: 'apply_status',
+          value: 2,
+          statusId: 'freeze',
+          duration: 1,
+          mightRatio: 1);
+      const damage = CardEffect(type: 'damage', value: 4, mightRatio: 1);
       expect(DisplayedEffectValue.of(freeze, statusBonus: 1), 3);
       expect(DisplayedEffectValue.of(damage, statusBonus: 1), 4);
+
+      const unboosted = CardEffect(
+          type: 'apply_status', value: 2, statusId: 'freeze', duration: 1);
+      const half = CardEffect(
+          type: 'apply_status',
+          value: 2,
+          statusId: 'freeze',
+          duration: 1,
+          mightRatio: 0.5);
+      expect(DisplayedEffectValue.of(unboosted, statusBonus: 5), 2);
+      expect(DisplayedEffectValue.of(half, statusBonus: 5), 4);
     });
 
     test('le terme lu sur le heros, 0 sans combat', () {
@@ -107,10 +123,25 @@ void main() {
         );
     const damage = CardEffect(type: 'damage', value: 4);
     const freeze = CardEffect(
-        type: 'apply_status', value: 2, statusId: 'freeze', duration: 1);
+        type: 'apply_status',
+        value: 2,
+        statusId: 'freeze',
+        duration: 1,
+        mightRatio: 1);
     const poison = CardEffect(
-        type: 'apply_status', value: 1, statusId: 'poison', duration: 2);
+        type: 'apply_status',
+        value: 1,
+        statusId: 'poison',
+        duration: 2,
+        mightRatio: 1);
     const burn = AddEffectDelta(
+      effect: 'apply_status',
+      valuePerLevel: 1,
+      statusId: 'burn',
+      durationPerLevel: 1,
+      mightRatio: 1,
+    );
+    const unboostedBurn = AddEffectDelta(
       effect: 'apply_status',
       valuePerLevel: 1,
       statusId: 'burn',
@@ -149,6 +180,21 @@ void main() {
       expect(EffectResolver.cardEffectGetsStatusBonus(effective, 1), isFalse);
     });
 
+    test(
+        'une rune a 0 laisse le bonus au premier statut de la carte de ratio '
+        'non nul (B236)', () {
+      final effective = EffectiveCard.apply(card([damage, freeze]),
+          CardRarity.common, const [(unboostedBurn, 1)]);
+      expect(EffectResolver.statusBonusIndex(effective), 2);
+      expect(EffectResolver.cardEffectGetsStatusBonus(effective, 1), isTrue);
+
+      const bare = CardEffect(
+          type: 'apply_status', value: 2, statusId: 'freeze', duration: 1);
+      final none = EffectiveCard.apply(
+          card([damage, bare]), CardRarity.common, const [(unboostedBurn, 1)]);
+      expect(EffectResolver.statusBonusIndex(none), -1);
+    });
+
     test('sans statut, personne ne porte le bonus', () {
       final effective =
           EffectiveCard.apply(card([damage]), CardRarity.common, const []);
@@ -168,7 +214,7 @@ void main() {
         type: CardType.attack,
         target: CardTarget.singleEnemy,
         effects: [
-          CardEffect(type: 'damage', value: 3, hits: 2),
+          CardEffect(type: 'damage', value: 3, hits: 2, mightRatio: 1),
           CardEffect(type: 'armor', value: 2),
         ],
       );
@@ -320,9 +366,11 @@ void main() {
     });
 
     // Le cas du playtest du 08/12 : la ligne de la rune disait 1 Gel, le
-    // moteur en posait 1 + la Puissance d'alteration du Paladin.
+    // moteur en posait 1 + la Puissance d'alteration du Paladin. Depuis
+    // B236, la rune ne recoit plus la Puissance : la ligne et le moteur
+    // disent 1.
     test('Paladin a Puissance d alteration : la ligne de Congelant dit le Gel '
-        'pose', () {
+        'pose, sans Puissance (B236)', () {
       start('paladin', const {
         MightTarget.attack,
         MightTarget.skill,
@@ -335,7 +383,7 @@ void main() {
           CardInstance(data: strike, forgeUpgrades: const ['freezing:1']);
 
       expect(DisplayedEffectValue.runeLines(frozen, 'fr', hero: hero()),
-          ['Congelant 1 : Applique 2 Gel']);
+          ['Congelant 1 : Applique 1 Gel']);
       expect(DisplayedEffectValue.runeLines(frozen, 'fr', hero: null),
           ['Congelant 1 : Applique 1 Gel']);
 
@@ -343,7 +391,7 @@ void main() {
       combat.applyPlayerCardPlay(frozen);
       expect(
         enemy().stats.statuses.singleWhere((s) => s.id == 'freeze').value,
-        2,
+        1,
       );
     });
 

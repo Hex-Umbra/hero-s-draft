@@ -14,7 +14,8 @@
       "type": "apply_status",
       "statusId": "weakness",
       "value": 2,
-      "duration": 2
+      "duration": 2,
+      "mightRatio": 1
     }
   ]
 }

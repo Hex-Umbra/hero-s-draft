@@ -393,9 +393,11 @@ void main() {
         .toList();
 
     test(
-        'Boule de Feu et Brulant : la Brulure de la rune recoit la Puissance, '
-        'celle de la carte non', () {
+        'Boule de Feu et Brulant : la Brulure de la carte recoit la Puissance, '
+        'celle de la rune non (B236)', () {
       play(shipped('fireball'), runes: const ['burning:1']);
+
+      // 2 + 2 de la carte, 1 de la rune, cumules.
 
       final burn = onEnemy('burn').single;
       expect(burn.value, 5);
@@ -403,12 +405,12 @@ void main() {
     });
 
     test(
-        'Coup de Tonnerre et Brulant : la Brulure de la rune la recoit, '
-        'l Electrocution non', () {
+        'Coup de Tonnerre et Brulant : l Electrocution de la carte la recoit, '
+        'la Brulure de la rune non (B236)', () {
       play(shipped('thunder_clap'), runes: const ['burning:1']);
 
-      expect(onEnemy('burn').single.value, 3);
-      expect(onEnemy('shock').single.value, 1);
+      expect(onEnemy('burn').single.value, 1);
+      expect(onEnemy('shock').single.value, 1 + 2);
     });
 
     test(

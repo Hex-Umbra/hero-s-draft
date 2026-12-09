@@ -154,7 +154,9 @@ class CardEffect {
   /// Le nombre de coups d'un effet `damage` (spec P-44 lot 1, §3.1).
   final int hits;
 
-  /// La part de Puissance que chaque coup d'un `damage` reçoit, dans ]0, 1].
+  /// La part de Puissance que reçoit l'effet, dans [0, 1], 0 si elle est
+  /// absente (B236) : celle de chaque coup d'un `damage`, celle de la
+  /// Puissance de statut d'un `apply_status`.
   final double mightRatio;
 
   /// La croissance de l'effet, `null` s'il ne grandit pas.
@@ -166,7 +168,7 @@ class CardEffect {
     this.statusId,
     this.duration,
     this.hits = 1,
-    this.mightRatio = 1,
+    this.mightRatio = 0,
     this.scaleWith,
   });
 
@@ -175,20 +177,14 @@ class CardEffect {
     FormatException fault(String key, String why) =>
         FormatException('CardEffect "$type": "$key" $why');
 
-    for (final key in const ['hits', 'mightRatio']) {
-      if (json.containsKey(key) && type != 'damage') {
-        throw fault(key, 'n\'est permis que sur un effet damage');
-      }
+    if (json.containsKey('hits') && type != 'damage') {
+      throw fault('hits', 'n\'est permis que sur un effet damage');
     }
     final rawHits = json['hits'];
     if (json.containsKey('hits') && (rawHits is! int || rawHits < 1)) {
       throw fault('hits', 'doit etre un entier >= 1 : $rawHits');
     }
-    final rawRatio = json['mightRatio'];
-    if (json.containsKey('mightRatio') &&
-        (rawRatio is! num || rawRatio <= 0 || rawRatio > 1)) {
-      throw fault('mightRatio', 'doit etre dans ]0, 1] : $rawRatio');
-    }
+    final mightRatio = readMightRatio(json, type, fault);
     final hits = rawHits as int? ?? 1;
 
     final rawScale = json['scaleWith'];
@@ -207,18 +203,43 @@ class CardEffect {
       statusId: json['statusId'] as String?,
       duration: json['duration'] as int?,
       hits: hits,
-      mightRatio: (rawRatio as num?)?.toDouble() ?? 1,
+      mightRatio: mightRatio,
       scaleWith: rawScale == null
           ? null
           : ScaleWith.fromJson(rawScale as Map<String, dynamic>),
     );
   }
 
-  /// La part de la Puissance [damageBonus] que reçoit chaque coup : arrondie
-  /// vers le bas, avec la tolérance de [ScaleWith.termFor] (A13). Lue par la
-  /// résolution, le badge et l'infobulle.
-  int mightPerHit(int damageBonus) =>
-      (damageBonus * mightRatio + 1e-9).floor();
+  /// Les types d'effet qui reçoivent la Puissance, seuls à pouvoir déclarer
+  /// `mightRatio` (B236).
+  static const mightTypes = {'damage', 'apply_status'};
+
+  /// Le `mightRatio` de [json], pour un effet de type [type] : 0 s'il est
+  /// absent (B236), refusé hors de [0, 1] ou sur un type hors de
+  /// [mightTypes]. Lu par une carte et par l'effet qu'ajoute une rune ou une
+  /// évolution de signature.
+  static double readMightRatio(
+    Map<String, dynamic> json,
+    String type,
+    FormatException Function(String key, String why) fault,
+  ) {
+    if (!json.containsKey('mightRatio')) return 0;
+    if (!mightTypes.contains(type)) {
+      throw fault('mightRatio',
+          'n\'est permis que sur un effet damage ou apply_status');
+    }
+    final raw = json['mightRatio'];
+    if (raw is! num || raw < 0 || raw > 1) {
+      throw fault('mightRatio', 'doit etre dans [0, 1] : $raw');
+    }
+    return raw.toDouble();
+  }
+
+  /// La part de la Puissance [bonus] que reçoit l'effet — chaque coup d'un
+  /// `damage`, ou le statut d'un `apply_status` : arrondie vers le bas, avec
+  /// la tolérance de [ScaleWith.termFor] (A13). Lue par la résolution, le
+  /// badge et l'infobulle.
+  int mightShare(int bonus) => (bonus * mightRatio + 1e-9).floor();
 
   /// Cet effet à la valeur [value], tous ses autres champs gardés.
   CardEffect copyWithValue(int value) => CardEffect(
@@ -258,7 +279,7 @@ class CardEffect {
         if (statusId != null) 'statusId': statusId,
         if (duration != null) 'duration': duration,
         if (hits != 1) 'hits': hits,
-        if (mightRatio != 1) 'mightRatio': mightRatio,
+        if (mightRatio != 0) 'mightRatio': mightRatio,
         if (scaleWith != null) 'scaleWith': scaleWith!.toJson(),
       };
 }
