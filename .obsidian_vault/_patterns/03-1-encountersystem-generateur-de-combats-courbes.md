@@ -1,107 +1,88 @@
-### 3.1. `EncounterSystem` — Générateur de Combats & Courbes d'Équilibrage
+### 3.1. `EncounterSystem` — le Moteur des Rencontres (m par Acte, Places, Tiers, Récompense)
 
-**Type** : Classe statique utilitaire (sans état, appelée lors de l'initialisation du combat).
+**Type** : classe statique pure, sans état (`lib/game/systems/encounter_system.dart`), appelée par
+`CombatController.initializeCombat`, l'invocation et le menu de debug. **Elle ne lit jamais le héros.**
 
-**Méthode** :
+*Réécrite par la vague 7 du bestiaire, livrée sur la branche `feat/v0.6.7-difficulte`, en attente du
+test, de la PR, de la fusion et du tag du propriétaire —
+[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), puis, sans budget, par son lot 2 —
+[ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md). Règles :
+[`_rules/02-6`](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Elle remplace
+`generateEnemiesForLevel`, `calculateBudget`, `calculateCombatRating`, `getEnemyLevel`, les facteurs
+d'acte, les multiplicateurs de PV et de dégâts, `getUnlockedTier`, `getMaxEnemiesFor…` et
+`bossEnemyId` (ADR-028, ADR-066, ADR-070 à ADR-072, remplacés).*
+
+> [!IMPORTANT]
+> **Ses valeurs sont une donnée.** Toutes les constantes vivent dans `assets/data/encounters.json`, lu
+> une fois au démarrage par `EncounterRulesData.fromJson` (`lib/models/data/encounter_rules_data.dart`)
+> et servi par `encounterRulesProvider` (`lib/services/game_data_service.dart`) ; chaque fonction du
+> moteur reçoit ces règles en paramètre (`rules`). Aucune constante d'équilibrage en Dart.
+
+**`EncounterRulesData`** — un bloc, une classe : `CoefficientCurve` (`coefficient`), deux
+`NodeMultipliers` (`nodeMultipliers` pour le m, `attackRatios`), `PlaceRules` (`maxEvery`, `minEvery`),
+le poids du champion et `ChampionRevealRules` (`champion.reveal`, lu par l'écran seul —
+[ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md)), `boss.minPlace`, les tiers
+(`tierOpeningActs`, `NodeActOffsets`, `TierWeightCurve`, `openTierStep`), `RewardRules` (`reward` : la
+table `firstActs`, puis `base + perAct × (acte − 1)`, ses propres `NodeMultipliers`, `xpRate`,
+`goldRate`), et `EffectFamilyTable` (`families`), la table des familles qu'une instance porte par
+référence, avec l'exposant de la famille amortie (`dampingExponent`, lu dans `damping.exponent`, B227) ;
+`hpBonusRatio`, lu dans `hpBonus.ratio` (B228 ; 1 depuis B235, les PV suivent m entier), le ratio du bonus de PV que
+`EnemyInstance.hpCoefficientOf` applique et que chaque `EncounterShare` porte. **Ses lectures par
+acte** : `coefficientAt(act)` (le m de l'acte, jamais arrondi), `rewardAt(act)`, `maxPlacesAt`,
+`minPlacesAt`, et, à un acte de tier, `openTiersAt`, `tierFadeAt`, `tierWeightAt`, `openStepsAt`. Le
+chargement nomme chaque refus (une clé inconnue ou absente, une courbe du m qui recule, une table de
+récompense qui recule ou dépasse la droite, des actes d'ouverture qui ne croissent pas, une clé de
+famille inconnue de `EnemyEffect.castable`) ; `tierWeightFaults` refuse un ennemi dont le tier n'a pas
+d'acte d'ouverture.
+
+**Les fonctions pures** :
+
+| Fonction | Ce qu'elle rend |
+|:---|:---|
+| `nodeMultiplier`, `attackRatio(rules, isBoss:, isElite:)` | le multiplicateur de nœud du m (1 / 1,5 / 2) ; le ratio d'attaque du nœud (B226) |
+| `nodeCoefficient(rules, act, isBoss:, isElite:)` | le m du nœud : `coefficientAt(act)` × `nodeMultiplier`, avant le champion |
+| `nodeReward(rules, act, isBoss:, isElite:)` | la récompense du nœud : `rewardAt(act)` × `reward.nodeMultipliers` |
+| `placeRange(rules, act)` | `(min: minPlacesAt(act), max: maxPlacesAt(act))`, l'élite comprise |
+| `tierAct(rules, act, isBoss:, isElite:)` | l'acte de tier du nœud : l'acte + `nodeActOffsets` (0 / 3 / 3) |
+| `tierWeight(rules, tier, act, …)` | `tierWeightAt(tier, tierAct)` : fondu × max(plancher, decay^max(0, âge − decayAfterActs)) ; 0 pour un tier sans acte d'ouverture |
+| `openTierSteps(rules, tier, act, …)` | k : `openStepsAt(tier, tierAct)`, les tiers ouverts moins le tier de l'ennemi, au moins 0, × `openStep` |
+| `scale(rules, drawn, act:, isBoss:, isElite:, champion:)` | la liste des `EncounterShare`, dans l'ordre : m du nœud (× poids du champion pour l'indice `champion` ; 1 pour un `boss_`), ratio d'attaque, k, XP et or = arrondi(récompense × taux × m / Σm), Σm sur tous les tirés |
+| `alone(rules, data, act:, isBoss:, isElite:)` | un ennemi seul : le m du nœud, sans champion, toute la récompense du nœud (le debug, le tutoriel) |
+| `isCustomBoss(data)` | un `boss_` : m = 1, k = 0, ses stats écrites |
+| `compose(rules:, pool:, act:, isBoss:, isElite:, random:)` | l'`Encounter` : le m de l'acte, la récompense du nœud, les places tirées, la liste ordonnée des `EncounterShare` |
+
+**`compose`, en trois temps** :
+1. **Le nombre** : un entier uniforme dans `placeRange`, l'élite comme le combat ; le boss, un seul
+   ennemi, tiré parmi ceux d'au moins `boss.minPlace` place, à son acte de tier.
+2. **Le tier puis l'ennemi, place par place** (`_drawOne`) : parmi les tiers qui ont un ennemi tenant
+   dans les places restantes (sa `footprint`), un tier tiré sur `tierWeight` à l'acte de tier du nœud, puis un
+   ennemi uniforme de ce tier ; boucle tant qu'il reste des places. Pas de repli (A38) : le tier 1 pèse
+   toujours et porte des ennemis d'une place.
+3. **L'échelle** : `scale`. **À l'élite**, le champion est tiré uniformément parmi les **entrants du
+   plateau** (`_entrantsOf`, la même règle que `boardEntrants`), prend le m × `champion.weight` (2 depuis B234), puis **échange sa
+   place avec l'entrant d'indice ⌊n/2⌋** (B11) — le reste de l'ordre et la réserve ne bougent pas.
+
+`EncounterShare` (un tiré à son échelle ; le nom est resté) porte `data`, `coefficient` (m),
+`attackRatio` (`attackCoefficient` = m × ce ratio), `hpBonusRatio` (`hpCoefficient`), `openTierSteps`
+(k), `isChampion`, `xp`, `gold` ; `Encounter` porte `coefficient` (le m de l'acte, avant le nœud),
+`reward` (celle du nœud) et `places`, que lisent `CombatDebugLogger` et `EncounterRecord`.
+`CombatController.scaledShare` en fait une `EnemyInstance` par `scaledEnemy` — PV = arrondi(fichier ×
+`hpCoefficient`), Puissance de frappe = arrondi(fichier × `attackCoefficient`), au moins 1 —, m, k, la
+marque, l'XP, l'or et la table des familles posés dessus ; l'instance ne porte plus de part ; `effectiveEffect` lit ensuite m et k
+([`_rules/03-3`](../_rules/03-3-pipeline-de-degats-centralise.md)).
+
+**Le plateau** (vague 4, dans `main`) : `boardPlaces` = 5, `boardEnemies` = 6 ;
+`footprint(data)` (un invocateur : `place + max × place de l'invoqué`) ; `fitsOnBoard(board, incoming)`,
+vrai si la somme des places reste ≤ 5 et le compte ≤ 6, un seul chef de meute ; `boardEntrants(board,
+queue)`, le nombre de têtes de la file qui entrent dans l'ordre, sans que l'une passe devant — **une
+seule règle**, lue par l'ouverture et par la réserve de `CombatController`
+([`_patterns/02-2`](02-2-combatcontroller-pilote-de-combat.md)). Le menu de debug lit `boardEnemies`
+pour son plafond de six, hors des places.
+
+La classification de boss reste celle de `initializeCombat` :
 ```dart
-static List<EnemyData> generateEnemiesForLevel(
-  int level,
-  List<EnemyData> availableEnemies, {
-  MapNodeType? nodeType,
-  int playerLevel = 1,
-  int act = 1,
-  int playerMaxHp = 100,
-  int playerMight = 0,
-  int playerMaxMana = 3,
-  int playerRelicsCount = 0,
-  int deckFusionRanks = 0,
-  String? bossEnemyId,
-})
+final bool isBoss = nodeType == MapNodeType.boss || (nodeType == null && level > 0 && level % 10 == 0);
 ```
 
-Signature relue le 2026-10-04 : `playerAttaque`, que cette fiche écrivait, est `playerMight` depuis
-ADR-097 ; `playerCardsCount` est devenu **`deckFusionRanks`** depuis la vague 3
-([ADR-107](../_adr/ADR-107-trouvaille-et-progression.md), A12, D47, D59), de même sur
-`calculateBudget`, `CombatController.initializeCombat` et `CombatDebugLogger`. L'écran de combat
-passe `ref.read(deckProvider).fusionRankSum` ; `EncounterSystem` reste une fonction pure sur des
-entiers.
-
-**Logique de Dimensionnement et Algorithme d'Équilibrage** :
-1. **Évaluation de la Puissance Réelle du Joueur (`PlayerPower`)** — le terme de deck lit sa qualité, non sa taille :
-   $$\text{PlayerPower} = \text{playerMaxHp} + (\text{playerMight} \times 10.0) + (\text{playerMaxMana} \times 15.0) + (\text{playerRelicsCount} \times 5.0) + (\text{deckFusionRanks} \times 2.0)$$
-2. **Puissance Théorique Attendue (`ExpectedPower`)** :
-   $$\text{ExpectedPower} = 145.0 + ((\text{playerLevel} - 1) \times 15.0) + ((\text{act} - 1) \times 20.0)$$
-3. **Budget de Base théorique (`BaseBudget`)** :
-   $$\text{BaseBudget} = 40.0 + ((\text{playerLevel} - 1) \times 10.0) + ((\text{act} - 1) \times 25.0)$$
-4. **Calcul du Budget Final (`FinalBudget`)** :
-   Le ratio de puissance est pondéré par un facteur d'amortissement de $0.5$ pour stabiliser la courbe, et un bonus fixe de $+10.0$ par acte supplémentaire au-delà de l'acte 1 est appliqué :
-   $$\text{PowerRatio} = \frac{\text{PlayerPower}}{\text{ExpectedPower}}$$
-   $$\text{PowerModifier} = 1.0 + (\text{PowerRatio} - 1.0) \times 0.5$$
-   $$\text{FinalBudget} = (\text{BaseBudget} \times \text{PowerModifier} \times \text{NodeMultiplier}) + ((\text{act} - 1) \times 10.0)$$
-   *(Avec `NodeMultiplier` = 1.0 pour normal, 1.5 pour élite, 2.0 pour boss)*
-
-5. **Formule du Niveau Ennemi (`getEnemyLevel`)** — *branche `feature/combat_scaling`, mergée vers `main` (voir ADR-070)* :
-   $$EnemyLevel = \max(1, PlayerLevel + NodeModifier)$$
-   *(Avec `NodeModifier` = 2 pour boss, 1 pour élite, 0 sinon). L'Acte n'apparaît plus dans cette formule — voir point 5bis.*
-
-   La classification de Boss suit la règle unifiée :
-   ```dart
-   final bool isBoss = nodeType == MapNodeType.boss || (nodeType == null && level > 0 && level % 10 == 0);
-   ```
-   Si `isBoss` est vrai, `NodeModifier` est de `2` et `NodeMultiplier` de `2.0` (pour le budget) ou `3.0` (pour HP de base) et `2.0` (pour l'attaque de base). Si `isElite` est vrai (`nodeType == MapNodeType.elite`), `NodeModifier` est de `1` et `NodeMultiplier` de `1.5`. Sinon, ils valent respectivement `0` et `1.0`.
-
-5bis. **Facteur d'Acte en Escalier Géométrique (`getHpActFactor`/`getDamageActFactor`)** — remplace l'ancien terme linéaire direct qui, combiné à l'Acte déjà présent dans `enemyLevel`, provoquait un double comptage (ADR-070) ; cadence resserrée de 5 à 2 actes par ADR-072 (branche `fix/combat_scaling`, mergée vers `main` via PR #22) :
-   ```dart
-   static int getActBracket(int act) => ((act - 1) / 2).floor();
-   static int getActPositionInBracket(int act) => (act - 1) % 2;
-   static double getHpActFactor(int act) =>
-       pow(1.35, getActBracket(act)) * (1.0 + getActPositionInBracket(act) * 0.05);
-   static double getDamageActFactor(int act) =>
-       pow(1.25, getActBracket(act)) * (1.0 + getActPositionInBracket(act) * 0.03);
-   ```
-   Chaque palier de **2 actes** multiplie géométriquement (x1.35 HP / x1.25 Dégâts, composé — bases inchangées depuis ADR-070), la rampe intra-palier restant douce (max +5% HP / +3% Dégâts en fin de palier, un seul acte de ramp désormais) et se réinitialisant à chaque nouveau palier. Trajectoire résultante non plafonnée assumée (ADR-072) : facteur HP ≈ x3.49 à l'Acte 10, ≈ x36.64 à l'Acte 25.
-
-5ter. **Déblocage de Tier d'Ennemi (`getUnlockedTier`)** — tous les 5 actes, plafonné à `maxTierAuthored = 3` (cadence resserrée de 10 à 5 actes par ADR-072) :
-   ```dart
-   static int getUnlockedTier(int act) {
-     final unlocked = 1 + ((act - 1) / 5).floor();
-     return unlocked > maxTierAuthored ? maxTierAuthored : unlocked;
-   }
-   ```
-   `generateEnemiesForLevel` filtre `availableEnemies` à `tier <= unlockedTier` avant la sélection par budget (repli sur le pool complet non filtré si ce filtre viderait la liste de candidats). **Gating strict** : le Squelette (tier 2) n'est plus sélectionnable avant l'Acte 6 (tier 3 avant l'Acte 11).
-
-6. **Formule du CombatRating de l'Ennemi** :
-   Le coût de menace de chaque type d'ennemi est évalué à l'aide de ses statistiques simulées mises à l'échelle pour le niveau de combat, en atténuant l'impact des PV bruts (divisé par 4) et en augmentant l'impact des dégâts (multiplié par 2) pour favoriser l'apparition de groupes d'ennemis :
-   $$\text{CombatRating} = (\text{tier} \times 15.0) + \frac{\text{HP\_Scalé}}{4.0} + (\text{Dégâts\_Scalés} \times 2.0) \times \left(1.0 + \frac{\text{critChance}}{100.0}\right)$$
-   Où :
-   - $$\text{HP\_Scalé} = \text{round}(\text{maxHp} \times \text{HpMultiplier})$$ avec $\text{HpMultiplier} = (1.0 + 0.06 \times (EnemyLevel - 1)) \times ActFactor_{HP} \times NodeMultiplier$
-   - $$\text{Dégâts\_Scalés} = \text{round}(\text{baseDamage} \times \text{DamageMultiplier})$$ avec $\text{DamageMultiplier} = (1.0 + 0.04 \times (EnemyLevel - 1)) \times ActFactor_{Dmg} \times NodeMultiplier$
-   - $ActFactor_{HP}$/$ActFactor_{Dmg}$ = `getHpActFactor(act)`/`getDamageActFactor(act)` du point 5bis.
-
-   **Le prix d'un effet et la place** — vague 4 du bestiaire, livrée sur la branche
-   `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire
-   ([ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)) : `calculateCombatRating` rend
-   `(note ci-dessus + effectPrice · [data.carriesEffect]) × data.place`, `effectPrice` = 6.0, fixe,
-   hors de l'échelle de l'acte (B58) ; `EnemyData.carriesEffect` est la seule lecture de « porter un
-   effet » — un trait, ou un effet admis par une ligne `priced` de `EnemyEffect.castable`. Règle :
-   [`_rules/02-6`](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3.
-
-7. **Sélection Procédurale par Budget** :
-   - Filtre d'abord le pool d'ennemis candidats par tier débloqué (point 5ter).
-   - Initialise `remainingBudget = FinalBudget` et, depuis la vague 4 (sur sa branche), `placesLeft =
-     maxEnemies` : le plafond de l'acte (`getMaxEnemiesForNormalCombat` / `…ForElite` / `…ForBoss`,
-     [ADR-071](../_adr/ADR-071-plafonnement-du-nombre-d-ennemis-par-acte-resoluti.md)) **compte des
-     places** — la fiche disait une « limite de 10 monstres », fausse avant même la vague 4.
-   - Boucle tant que le budget est positif et qu'il reste des places.
-   - Filtre les candidats dont le `CombatRating` individuel est inférieur ou égal à `remainingBudget`
-     **et dont `place` tient dans `placesLeft`** (un ennemi d'une place ne tient plus sur une demie).
-   - Si des candidats existent, tire aléatoirement l'un d'eux, l'ajoute au combat et déduit sa valeur du budget et sa place des places.
-   - **Fallback** : Si aucun monstre ne rentre (budget insuffisant pour le plus petit monstre), ajoute d'office le monstre au plus petit `CombatRating` pour garantir au moins une menace.
-
-8. **Le plateau** (vague 4, sur sa branche) : `boardPlaces` = 5, `boardEnemies` = 6 ;
-   `fitsOnBoard(board, incoming)`, vrai si la somme des places reste ≤ 5 et le compte ≤ 6, et
-   `boardEntrants(board, queue)`, le nombre de têtes de la file qui entrent dans l'ordre, sans que
-   l'une passe devant — **une seule règle**, lue par l'ouverture et par la réserve de
-   `CombatController` ([`_patterns/02-2`](02-2-combatcontroller-pilote-de-combat.md)) ; le tirage, lui,
-   lit les places par `maxEnemies`, réserve comprise. Le menu de debug lit `boardEnemies` pour son
-   plafond de six, hors des places.
+Tests : `test/encounter_system_test.dart`, `test/unit/encounter_rules_data_test.dart`,
+`test/unit/enemy_effect_family_test.dart`.

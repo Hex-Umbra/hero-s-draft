@@ -108,23 +108,17 @@ class RewardController extends Notifier<RewardState> {
     required int act,
     Random? random,
   }) {
-    // 1. Calculate XP from defeated enemies
+    // 1. L'XP et l'or : la somme de ce que chaque ennemi vaincu porte, sa
+    // part de la récompense du nœud posée à la composition (vague 7, lot 2,
+    // C13). Un invoqué ne porte rien.
     int totalXp = 0;
-    for (var enemy in defeatedEnemies) {
-      final double levelMultiplier = 1.0 + 0.10 * (enemy.stats.level - 1);
-      totalXp += (enemy.data.xp * levelMultiplier).round();
+    int totalGold = 0;
+    for (final enemy in defeatedEnemies) {
+      totalXp += enemy.xpReward;
+      totalGold += enemy.goldReward;
     }
     if (currentNode.bossRewardType == BossRewardType.doubleXp) {
       totalXp *= 3;
-    }
-
-    // 2. Calculate Gold from defeated enemies
-    int totalGold = 0;
-    for (var enemy in defeatedEnemies) {
-      final double levelMultiplier = 1.0 + 0.10 * (enemy.stats.level - 1);
-      totalGold += (enemy.data.gold * levelMultiplier).round();
-    }
-    if (currentNode.bossRewardType == BossRewardType.doubleXp) {
       totalGold *= 3;
     }
 

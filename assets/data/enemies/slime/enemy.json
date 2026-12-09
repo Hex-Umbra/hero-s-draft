@@ -2,14 +2,12 @@
   "id": "slime",
   "name_en": "Slime",
   "name_fr": "Slime",
-  "maxHp": 18,
+  "maxHp": 27,
   "baseDamage": 4,
   "spritePath": "assets/data/enemies/slime/sprite.png",
   "shadowPath": "assets/data/enemies/slime/sprite_shadow.png",
   "tier": 1,
-  "xp": 25,
   "critChance": 5,
-  "gold": 10,
   "intents": [
     { "effects": [{ "type": "damage", "value": 4, "target": "hero" }] }
   ]

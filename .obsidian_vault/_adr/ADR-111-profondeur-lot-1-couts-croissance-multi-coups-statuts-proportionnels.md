@@ -25,6 +25,14 @@ livré sur la branche `feat/v0.5.9-p53-charges-elementaires`, en attente du test
 fusion et du tag du propriétaire) : le Gel quitte le barème — `ProportionalStatus` n'en garde que
 Vulnérable et Faiblesse — et devient une charge ; *Congelant* pose 1 point par niveau, 2 avant.
 **Complété le 2026-11-18 par [ADR-118](ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md)** (P-42 tranche 3, vague 8, livré sur la branche `feat/v0.6.0-p42-tranche-3`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : *Exécution* et *Exploitation* sont les premières cartes à lire `targetMissingHp` et `targetStatus` ; les cartes du lot Sanctifié, les premières à poser la Faiblesse ; le barème et le tic ne changent pas.
+**D3 et D5 amendées le 2026-12-09 par B236** ([cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.24 ; vague 7 du bestiaire, `f1102ff6`,
+sur la branche `feat/v0.6.7-difficulte`, en attente du test, de la PR, de la fusion et du tag du
+propriétaire) : `mightRatio` passe dans [0, 1], **0 s'il est absent, partout**, permis sur un
+`damage` ou un `apply_status`, d'une carte ou d'un `addEffect` (`CardEffect.readMightRatio`) ; le
+premier statut **de ratio non nul** reçoit le bonus de statut × son ratio, arrondi vers le bas. Une
+bascule a écrit 1 partout où la Puissance comptait : seules les runes *Brûlant*, *Congelant* et
+*Surchargé* la perdent, et le statut propre de la carte la reprend. Le passage de la Puissance en
+pourcentage et un ratio par classe restent ouverts. Règle : [`_rules/03-14`](../_rules/03-14-couts-combines-croissance-et-multi-coups.md) §3.14.3 et §3.14.4.
 
 ### Contexte
 

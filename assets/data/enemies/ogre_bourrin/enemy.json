@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/ogre_bourrin/sprite.png",
   "shadowPath": "assets/data/enemies/ogre_bourrin/sprite_shadow.png",
   "tier": 3,
-  "xp": 85,
   "critChance": 15,
-  "gold": 22,
   "intents": [
     {
       "effects": [

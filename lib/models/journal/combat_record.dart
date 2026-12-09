@@ -18,13 +18,13 @@ class CombatRecord {
     required this.enemyRaw,
     required this.absorbed,
     required this.hpLost,
+    required this.hpPaid,
+    required this.peakRaw,
     required this.healed,
     required this.enemyActed,
     required this.victory,
     required this.playerPower,
     required this.expectedPower,
-    required this.finalBudget,
-    required this.price,
   });
 
   final MapNodeType nodeType;
@@ -43,14 +43,23 @@ class CombatRecord {
 
   /// Part de [enemyRaw] arrêtée par l'Armure du héros.
   final int absorbed;
+
+  /// PV perdus par le héros, tout compris : coups, Poison, Feu et PV payés
+  /// pour des cartes.
   final int hpLost;
+
+  /// Part de [hpLost] payée pour des cartes : elle n'use pas, elle se note à
+  /// part (spec P-05 vague 7, A29).
+  final int hpPaid;
+
+  /// Le plus gros total de dégâts bruts, avant l'Armure, que le héros a subi
+  /// sur une seule phase ennemie (A28).
+  final int peakRaw;
   final int healed;
   final bool enemyActed;
   final bool victory;
   final double playerPower;
   final double expectedPower;
-  final double finalBudget;
-  final double price;
 }
 
 /// Le cumul de l'économie d'un acte : or, deck et récompenses de niveau

@@ -19,6 +19,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/theme/app_theme.dart';
 import 'package:roguelike_card_game/ui/widgets/debug/debug_drawer.dart';
 import '../unit/intent_fixtures.dart';
+import '../unit/xp_curve_fixtures.dart';
 
 const _paladin = HeroData(
   id: 'paladin',
@@ -117,7 +118,7 @@ ProviderContainer _debugRunContainer({
   // appelants (spec P-43 E3, §8, « Le piège du montage »).
   final container = ProviderContainer(
     overrides: [
-      xpCurveProvider.overrideWithValue(const XpCurveData([115, 200])),
+      xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], rewardAt: flatReward)),
     ],
   );
   container.read(debugRunProvider.notifier).requestDebugRun();

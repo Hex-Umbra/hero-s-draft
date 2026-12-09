@@ -73,10 +73,11 @@ void main() {
     // l assertion.
     expect(countUnder('assets/data/classes/', 6), 6, reason: 'signatures');
 
-    // Les quatre documents de configuration restent a plat.
+    // Les cinq documents de configuration restent a plat.
     expect(json, contains('assets/data/audio.json'));
     expect(json, contains('assets/data/patch_notes.json'));
     expect(json, contains('assets/data/xp_curve.json'));
+    expect(json, contains('assets/data/encounters.json'));
     expect(json, contains('assets/data/effect_icons.json'));
   });
 
@@ -224,15 +225,30 @@ void main() {
     expect(ids, orderedEquals(List<String>.of(ids)..sort()));
   });
 
-  // La table de D67, valeur par valeur (spec P-43 E3, §3.2, §8).
-  test('la courbe d XP livree est celle de D67', () async {
+  // La table d XP de la vague 7, valeur par valeur (spec P-05 vague 7, A27).
+  test('la courbe d XP livree est celle de A27, prolongee sur la recompense',
+      () async {
     final registry = await loadGameDataRegistry(rootBundle);
 
     expect(registry.xpCurve, isNotNull);
     expect(registry.xpCurve!.xpPerLevelByAct, [
-      115, 200, 310, 480, 590, 775, 955, 1100, //
-      1040, 1185, 1370, 1370, 1300, 1375, 1015,
+      115, 250, 500, 725, 1140, 1295, 1520, 1745, //
+      1970, 2195, 2425, 2650, 2875, 3100, 3325,
     ]);
+    expect(registry.xpCurve!.thresholdFor(16), 3551);
+  });
+
+  test('les regles des rencontres se chargent, un acte d ouverture par tier '
+      'livre', () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    final rules = registry.encounterRules;
+
+    expect(rules, isNotNull);
+    expect(rules!.rewardAt(1), 28);
+    expect(
+      {for (final enemy in registry.enemies) enemy.tier},
+      everyElement(isIn([for (var t = 1; t <= rules.tierOpeningActs.length + 1; t++) t])),
+    );
   });
 
   // Les trois charges, valeur par valeur (spec P-53, D84 a D86, A18).

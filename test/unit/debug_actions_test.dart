@@ -30,6 +30,7 @@ import 'shipped_data.dart';
 import 'intent_fixtures.dart';
 import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
+import 'xp_curve_fixtures.dart';
 
 const paladin = HeroData(
   id: 'paladin',
@@ -49,12 +50,16 @@ const paladin = HeroData(
 const _d67 = XpCurveData([
   115, 200, 310, 480, 590, 775, 955, 1100, //
   1040, 1185, 1370, 1370, 1300, 1375, 1015,
-]);
+], rewardAt: flatReward);
 
 /// Une run *debug*, seule dans laquelle `DebugActions` accepte d'agir.
 ProviderContainer _startedRun() {
   final container = ProviderContainer(
-    overrides: [xpCurveProvider.overrideWithValue(_d67), shippedChargeOverride()],
+    overrides: [
+      xpCurveProvider.overrideWithValue(_d67),
+      shippedChargeOverride(),
+      shippedEncounterRulesOverride(),
+    ],
   );
   container.read(debugRunProvider.notifier).requestDebugRun();
   container.read(runProvider.notifier).startNewRun(paladin);
@@ -340,14 +345,18 @@ void main() {
       expect(container.read(runProvider).heroStats, same(posed));
     });
 
-    test('spawnEnemy ajoute l ennemi a l echelle de l acte, intention tiree', () {
+    test('l ennemi du debug prend le m du noeud courant', () {
       final container = _startedRun();
       addTearDown(container.dispose);
-      DebugActions.updateRun(container.read, (s) => s.copyWith(act: 3));
       final a = freshGoblin();
-      container
-          .read(combatProvider.notifier)
-          .updateState(CombatState(enemies: [a]));
+      // L elite de l acte 4 : m 1,6 x 1,5 = 2,4 ; 176 x 1,5 = 264 de
+      // recompense ; ses tiers lus a l acte 7.
+      container.read(combatProvider.notifier).updateState(
+            CombatState(
+              enemies: [a],
+              scale: const CombatScale(act: 4, isElite: true),
+            ),
+          );
 
       DebugActions.spawnEnemy(container.read, goblinData);
 
@@ -356,10 +365,18 @@ void main() {
       expect(enemies.first.id, a.id);
       final spawned = enemies.last;
       expect(spawned.id, isNot(a.id));
-      // Acte 3, niveau 1 : PV x1,35 et Puissance x1,25 (EncounterSystem).
-      expect(spawned.stats.maxPv, 27);
-      expect(spawned.stats.currentPv, 27);
-      expect(spawned.stats.might, 6);
+      // Seul, il prend le m du noeud, sans champion, et toute la recompense
+      // (C17).
+      expect(spawned.coefficient, closeTo(2.4, 1e-9));
+      // B235 : les PV suivent m entier.
+      expect(spawned.stats.maxPv, 48); // 20 x 2,4
+      expect(spawned.stats.currentPv, 48);
+      // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
+      expect(spawned.stats.might, 10); // 5 x 2,4 x 0,8 = 9,6
+      expect(spawned.openTierSteps, 1);
+      expect(spawned.xpReward, 264);
+      expect(spawned.goldReward, 69); // 264 x 0,26
+      expect(spawned.isChampion, isFalse);
       expect(spawned.currentIntent?.lead.effect.type, 'damage');
     });
 

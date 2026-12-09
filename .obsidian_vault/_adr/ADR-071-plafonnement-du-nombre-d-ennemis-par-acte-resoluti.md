@@ -5,6 +5,8 @@
 
 **Amendé le 2026-12-01 par [ADR-127](ADR-127-les-mecanismes-du-tier-1.md)** (livré sur la branche `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le plafond de l'acte compte des **places**, non des ennemis ; ses trois fonctions gardent leur nom et leurs valeurs.
 
+⚠️ **Remplacé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : les plafonds par acte et par nœud (`getMaxEnemiesForNormalCombat`, `…Elite`, `…Boss`) sortent ; le nombre de places est tiré entre ⌈max/3⌉ et 1 + ⌊budget normal / 100⌋. La formule que dupliquait le log n'existe plus : le log écrit la rencontre composée.
+
 ### Contexte
 Après le merge de PR #20 (ADR-070), l'analyse du `combat_math.md` corrigé a révélé deux problèmes restants, tous deux explicitement différés par ADR-070 §6 :
 1. **Dérive log/calcul confirmée** : `combat_controller.dart` dupliquait la formule `playerPower`/`finalBudget` d'`EncounterSystem` à des fins d'affichage seulement, et cette copie avait dérivé — elle omettait `playerCardsCount` dans `playerPower` et le bonus `+(act-1)*10` dans `finalBudget`, sous-estimant le budget réel utilisé pour générer les ennemis (de plus en plus au fil des cartes/actes accumulés).

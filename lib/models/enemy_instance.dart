@@ -1,9 +1,12 @@
+import 'dart:math' show max, pow;
+
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 import 'entity_stats.dart';
 import 'data/enemy_data.dart';
 import 'charge_track.dart';
 import 'data/charge_data.dart';
+import 'data/encounter_rules_data.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
 
@@ -41,6 +44,50 @@ class EnemyInstance {
   /// rôle par défaut.
   final PackRole? packRole;
 
+  /// m : le m de l'acte fois le multiplicateur du nœud, fois le poids du
+  /// champion s'il l'est (vague 7, lot 2, C3) ; ses PV et sa Puissance de
+  /// frappe en suivent, à leurs ratios. Un invoqué
+  /// prend celui de son invocateur (A16) ; 1 hors d'une rencontre composée.
+  final double coefficient;
+
+  /// Le ratio d'attaque de son nœud (B226), 1 par défaut ; un invoqué prend
+  /// celui de son invocateur.
+  final double attackRatio;
+
+  /// m fois [attackRatio] : sa Puissance de frappe est celle du fichier fois
+  /// ce coefficient, et la famille `attack` le lit.
+  double get attackCoefficient => coefficient * attackRatio;
+
+  /// La part du bonus de PV qu'il prend de m (B228), 1 par défaut ; un invoqué prend celle de son invocateur.
+  final double hpBonusRatio;
+
+  /// 1 + [hpBonusRatio] × (m − 1) : ses PV sont ceux du fichier fois ce
+  /// coefficient.
+  double get hpCoefficient => hpCoefficientOf(coefficient, hpBonusRatio);
+
+  /// Le coefficient de PV d'un m et d'un ratio de PV bonus (B228) : le
+  /// fichier, plus [hpBonusRatio] du bonus que m lui donne.
+  static double hpCoefficientOf(double coefficient, double hpBonusRatio) =>
+      1 + hpBonusRatio * (coefficient - 1);
+
+  /// k : les crans de tier ouvert au-dessus du sien, à l'acte de tier de son
+  /// nœud (C9) ; ce qu'ajoute une valeur douce.
+  final int openTierSteps;
+
+  /// Le champion d'une élite (A12) : la marque que la partie 2 affiche.
+  final bool isChampion;
+
+  /// L'XP et l'or qu'il rapporte à sa mort, sa part de la récompense du nœud
+  /// au prorata de m (C13) ; 0 pour un invoqué.
+  final int xpReward;
+  final int goldReward;
+
+  /// La table des familles de `encounters.json`, par référence, posée à la
+  /// composition comme m et k (A17, A22) ; un invoqué prend celle de son
+  /// invocateur. Vide par défaut — les fixtures, le tutoriel, une instance
+  /// relue de JSON : aucune ligne, donc chaque valeur telle qu'écrite.
+  final EffectFamilyTable families;
+
   /// Sa Puissance effective, meute comprise : ce que la fiche écrit.
   int get effectiveMight => stats.effectiveMight + auraMight;
 
@@ -65,22 +112,43 @@ class EnemyInstance {
   /// Comment il choisit son intention dans sa phase (A9).
   IntentMode get currentIntentMode => data.intentModeAt(phaseIndex);
 
-  /// La valeur jouée et affichée de [effect] (spec P-05 vague 3, §5.1) : sur
-  /// un `damage`, l'échelle d'apparition et la Puissance de combat, meute
-  /// comprise ; tout autre effet tel qu'écrit (A7). La riposte s'en servira
-  /// hors des intentions. Chaque coup d'un coup multiple vaut l'échelle plus
-  /// la Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
-  /// Puissance effective. L'aura tient dans les deux termes (A2).
+  /// La valeur jouée et affichée de [effect], le seul point où un effet
+  /// d'ennemi prend sa difficulté (spec P-05 vague 7, A22) : intentions,
+  /// pastilles, fiche et riposte y passent. Chaque champ suit sa famille dans
+  /// [families] (A17) ; sur un `damage`, la Puissance gagnée en combat, meute
+  /// comprise, s'y ajoute — la Puissance de frappe, déjà fois m, n'est pas
+  /// comptée deux fois. Chaque coup d'un coup multiple vaut sa valeur plus la
+  /// Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
+  /// Puissance effective. L'aura tient dans les deux termes (A2) et ne suit
+  /// aucune famille (A21).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
-    if (effect.effect.type != 'damage') return effect;
-    final double spawnMultiplier = data.baseDamage > 0
-        ? stats.might / data.baseDamage
-        : 1.0;
-    final int scaledValue = (effect.effect.value * spawnMultiplier).round();
+    final scaled = _byFamily(effect);
+    if (effect.effect.type != 'damage') return scaled;
     final int inBattleBonus = effectiveMight - stats.might;
-    final int perHit = scaledValue + inBattleBonus;
-    if (effect.effect.hits > 1) return effect.withValue(perHit);
-    return effect.withValue(effectiveMight > perHit ? effectiveMight : perHit);
+    final int perHit = scaled.effect.value + inBattleBonus;
+    if (scaled.effect.hits > 1) return scaled.withValue(perHit);
+    return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
+  }
+
+  /// [effect], chaque champ à sa famille (A17) : la famille PV vaut
+  /// arrondi(valeur × m), au moins 1 ; l'attaque, arrondi(valeur × m × ratio)
+  /// (B226) ; l'amortie, arrondi(valeur × m^exposant) (B227) ; la douce,
+  /// valeur + k ; telle qu'écrite, ou sans famille, ou sans table, la valeur
+  /// du fichier.
+  EnemyEffect _byFamily(EnemyEffect effect) {
+    final table = families;
+    final type = effect.effect.type;
+    final statusId = effect.effect.statusId;
+    return effect.withScaledFields(
+      (field, value) => switch (table.familyOf(type, statusId, field)) {
+        EffectFamily.hp => max(1, (value * coefficient).round()),
+        EffectFamily.attack => max(1, (value * attackCoefficient).round()),
+        EffectFamily.damped =>
+          max(1, (value * pow(coefficient, table.dampingExponent)).round()),
+        EffectFamily.soft => value + openTierSteps,
+        EffectFamily.asWritten || null => value,
+      },
+    );
   }
 
   /// L'intention courante, chaque effet à sa valeur effective, son poids et
@@ -110,6 +178,14 @@ class EnemyInstance {
     this.livingSummons = 0,
     this.auraMight = 0,
     this.packRole,
+    this.coefficient = 1,
+    this.attackRatio = 1,
+    this.hpBonusRatio = 1,
+    this.openTierSteps = 0,
+    this.isChampion = false,
+    this.xpReward = 0,
+    this.goldReward = 0,
+    this.families = const EffectFamilyTable([]),
   }) : id = id ?? const Uuid().v4();
 
   EnemyInstance copyWith({
@@ -125,6 +201,13 @@ class EnemyInstance {
     int? livingSummons,
     int? auraMight,
     PackRole? packRole,
+    double? coefficient,
+    double? attackRatio,
+    double? hpBonusRatio,
+    int? openTierSteps,
+    bool? isChampion,
+    int? xpReward,
+    int? goldReward,
     bool clearIntent = false,
     bool clearPackRole = false,
   }) {
@@ -141,6 +224,14 @@ class EnemyInstance {
       livingSummons: livingSummons ?? this.livingSummons,
       auraMight: auraMight ?? this.auraMight,
       packRole: clearPackRole ? null : (packRole ?? this.packRole),
+      coefficient: coefficient ?? this.coefficient,
+      attackRatio: attackRatio ?? this.attackRatio,
+      hpBonusRatio: hpBonusRatio ?? this.hpBonusRatio,
+      openTierSteps: openTierSteps ?? this.openTierSteps,
+      isChampion: isChampion ?? this.isChampion,
+      xpReward: xpReward ?? this.xpReward,
+      goldReward: goldReward ?? this.goldReward,
+      families: families,
     );
   }
 
@@ -171,6 +262,13 @@ class EnemyInstance {
       packRole: PackRole.values
           .where((role) => role.name == json['packRole'])
           .firstOrNull,
+      coefficient: (json['coefficient'] as num?)?.toDouble() ?? 1,
+      attackRatio: (json['attackRatio'] as num?)?.toDouble() ?? 1,
+      hpBonusRatio: (json['hpBonusRatio'] as num?)?.toDouble() ?? 1,
+      openTierSteps: json['openTierSteps'] as int? ?? 0,
+      isChampion: json['isChampion'] as bool? ?? false,
+      xpReward: json['xpReward'] as int? ?? 0,
+      goldReward: json['goldReward'] as int? ?? 0,
     );
   }
 
@@ -188,7 +286,6 @@ class EnemyInstance {
     'shadowPath': data.shadowPath,
     'tier': data.tier,
     'critChance': data.critChance,
-    'gold': data.gold,
     'place': data.place,
     'intents': data.intents.map((i) => i.toJson()).toList(),
     if (data.phases.isNotEmpty)
@@ -213,6 +310,13 @@ class EnemyInstance {
       'livingSummons': livingSummons,
       'auraMight': auraMight,
       'packRole': packRole?.name,
+      'coefficient': coefficient,
+      'attackRatio': attackRatio,
+      'hpBonusRatio': hpBonusRatio,
+      'openTierSteps': openTierSteps,
+      'isChampion': isChampion,
+      'xpReward': xpReward,
+      'goldReward': goldReward,
     };
   }
 }

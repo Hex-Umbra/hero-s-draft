@@ -666,8 +666,14 @@ class RunController extends Notifier<RunState> {
   }
 
   /// Débite le coût d'une carte ; voir `PlayerStatsManager.consumeResource`.
-  bool consumeResource({int mana = 0, int hp = 0, int armor = 0}) =>
-      _playerStatsManager.consumeResource(mana: mana, hp: hp, armor: armor);
+  bool consumeResource({int mana = 0, int hp = 0, int armor = 0}) {
+    final paid =
+        _playerStatsManager.consumeResource(mana: mana, hp: hp, armor: armor);
+    if (paid && hp > 0 && kDebugMode) {
+      ref.read(runJournalProvider.notifier).hpPaid(hp);
+    }
+    return paid;
+  }
 
   /// Le remboursement de *Transfusion* ; voir `PlayerStatsManager.refundHp`.
   void refundHp(int amount) => _playerStatsManager.refundHp(amount);

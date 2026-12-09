@@ -9,13 +9,15 @@ import 'package:roguelike_card_game/models/data/xp_curve_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'enemy_phase_helper.dart';
+import 'shipped_data.dart';
+import 'xp_curve_fixtures.dart';
 
 /// La courbe de D67, écrite ici et non lue dans le fichier : ces cas gardent
 /// la règle du palier ; `real_bundle_load_test.dart` garde la donnée livrée.
 const _d67 = XpCurveData([
   115, 200, 310, 480, 590, 775, 955, 1100, //
   1040, 1185, 1370, 1370, 1300, 1375, 1015,
-]);
+], rewardAt: flatReward);
 
 void main() {
   // Le palier est dérivé de l'acte, jamais stocké (spec P-43 E3, §4.4, A8).
@@ -137,62 +139,6 @@ void main() {
     });
   });
 
-  group('Enemy Level & Stats Scaling Unit Tests', () {
-    final slimeData = const EnemyData(
-      id: 'slime',
-      maxHp: 20,
-      baseDamage: 5,
-      spritePath: 'slime.png',
-      tier: 1,
-      xp: 30,
-    );
-
-    test(
-      'Enemy level calculates correctly based on player level, act and node type',
-      () {
-        final container = ProviderContainer();
-        final combatController = container.read(combatProvider.notifier);
-
-        // Case 1: Player Lvl 1, Act 1, Normal Combat -> Enemy Lvl 1
-        combatController.initializeCombat(
-          1,
-          MapNodeType.combat,
-          [slimeData],
-          playerLevel: 1,
-          act: 1,
-        );
-        expect(combatController.currentState.enemies.first.stats.level, 1);
-        expect(
-          combatController.currentState.enemies.first.stats.maxPv,
-          20,
-        ); // 20 * 1.0
-
-        // Case 2: Player Lvl 2, Act 1, Elite Combat -> Enemy Lvl 3 (playerLvl 2 + actMod 0 + eliteMod 1)
-        combatController.initializeCombat(
-          1,
-          MapNodeType.elite,
-          [slimeData],
-          playerLevel: 2,
-          act: 1,
-        );
-        expect(combatController.currentState.enemies.first.stats.level, 3);
-        // HP multiplier = (1.0 + 0.06 * (3-1)) * 1.5 = 1.12 * 1.5 = 1.68
-        // maxPv = (20 * 1.68).round() = 34
-        expect(combatController.currentState.enemies.first.stats.maxPv, 34);
-
-        // Case 3: Player Lvl 3, Act 2, Boss Combat -> Enemy Lvl 5 (playerLvl 3 + bossMod 2; act no longer contributes to enemy level)
-        combatController.initializeCombat(
-          1,
-          MapNodeType.boss,
-          [slimeData],
-          playerLevel: 3,
-          act: 2,
-        );
-        expect(combatController.currentState.enemies.first.stats.level, 5);
-      },
-    );
-  });
-
   group('Defeated Enemies and XP Collection Unit Tests', () {
     final slimeData = const EnemyData(
       id: 'slime',
@@ -200,22 +146,16 @@ void main() {
       baseDamage: 5,
       spritePath: 'slime.png',
       tier: 1,
-      xp: 30,
     );
 
     test(
       'Defeated enemies are recorded in defeatedEnemies list when cleaned',
       () {
-        final container = ProviderContainer();
+        final container =
+            ProviderContainer(overrides: [shippedEncounterRulesOverride()]);
         final combatController = container.read(combatProvider.notifier);
 
-        combatController.initializeCombat(
-          1,
-          MapNodeType.combat,
-          [slimeData],
-          playerLevel: 1,
-          act: 1,
-        );
+        combatController.initializeCombat(1, MapNodeType.combat, [slimeData]);
 
         final initialEnemyCount = combatController.currentState.enemies.length;
         expect(initialEnemyCount, greaterThan(0));

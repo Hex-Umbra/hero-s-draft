@@ -1,8 +1,12 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/reward_controller.dart';
+import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
@@ -19,8 +23,10 @@ import 'package:roguelike_card_game/models/data/xp_curve_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:flame/extensions.dart';
 
+import 'intent_fixtures.dart';
 import 'scripted_random.dart';
 import 'shipped_data.dart';
+import 'xp_curve_fixtures.dart';
 
 void main() {
   group('RewardController Unit Tests', () {
@@ -52,8 +58,6 @@ void main() {
           maxHp: 20,
           baseDamage: 5,
           spritePath: 'slime.png',
-          xp: xp,
-          gold: gold,
         ),
         stats: EntityStats(
           maxPv: 20,
@@ -62,6 +66,8 @@ void main() {
           might: 5,
           level: level,
         ),
+        xpReward: xp,
+        goldReward: gold,
       );
     }
 
@@ -127,7 +133,7 @@ void main() {
       // montage »).
       container = ProviderContainer(
         overrides: [
-          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200])),
+          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], rewardAt: flatReward)),
         ],
       );
       rewardController = container.read(rewardProvider.notifier);
@@ -142,11 +148,11 @@ void main() {
       container.dispose();
     });
 
-    test('handleVictory sums gold/xp across enemies with per-level scaling, no relic nor boss clone but one found card on a normal combat node', () {
+    test('handleVictory sums what the defeated enemies carry, with no relic nor boss clone but one found card on a normal combat node', () {
       rewardController.handleVictory(
         defeatedEnemies: [
-          makeEnemy(xp: 20, gold: 10, level: 1),
-          makeEnemy(xp: 20, gold: 10, level: 3), // level 3 -> x(1 + 0.10*2) = x1.20
+          makeEnemy(xp: 20, gold: 10),
+          makeEnemy(xp: 24, gold: 12),
         ],
         currentNode: makeNode(),
         allRelics: allRelics,
@@ -155,8 +161,6 @@ void main() {
         act: 1,
       );
 
-      // enemy1: 20*1.0 = 20 xp, 10*1.0 = 10 gold
-      // enemy2: 20*1.2 = 24 xp, 10*1.2 = 12 gold
       expect(rewardController.state.xpGained, 44);
       expect(rewardController.state.goldGained, 22);
       expect(rewardController.state.rolledRelic, isNull);
@@ -169,6 +173,145 @@ void main() {
         rewardController.state.foundCards.map((c) => c.data.id),
         ['c_normal'],
       );
+    });
+
+    group('le revenu suit la table (B232)', () {
+      final rules = shippedEncounterRules();
+
+      EnemyData fighter(String id, int maxHp, int hit) => EnemyData(
+            id: id,
+            maxHp: maxHp,
+            baseDamage: hit,
+            spritePath: '$id.png',
+            intents: [attackIntent(hit)],
+          );
+
+      /// Les ennemis [drawn] qu'un nœud de l'acte [act] pose, mis à
+      /// l'échelle comme le moteur les met, leur XP et leur or posés sur
+      /// l'instance.
+      List<EnemyInstance> shared(
+        int act,
+        List<EnemyData> drawn, {
+        bool isElite = false,
+      }) =>
+          [
+            for (final part in EncounterSystem.scale(
+              rules,
+              drawn,
+              act: act,
+              isElite: isElite,
+            ))
+              CombatController.scaledShare(part, families: rules.families),
+          ];
+
+      void win(List<EnemyInstance> enemies, {MapNode? node, int act = 1}) =>
+          rewardController.handleVictory(
+            defeatedEnemies: enemies,
+            currentNode: node ?? makeNode(),
+            allRelics: allRelics,
+            allCards: allCards,
+            luck: 0,
+            act: act,
+          );
+
+      test('l XP et l or d un combat valent sa recompense x taux, arrondis '
+          'par ennemi', () {
+        final enemies = shared(2, [
+          fighter('rat', 8, 2),
+          fighter('gobelin', 28, 4),
+          fighter('ogre', 60, 10),
+        ]);
+        win(enemies, act: 2);
+
+        final total = enemies.fold<double>(0, (sum, e) => sum + e.coefficient);
+        expect(
+          rewardController.state.xpGained,
+          enemies.fold<int>(
+            0,
+            (sum, e) => sum + (61 * e.coefficient / total).round(),
+          ),
+        );
+        expect(
+          rewardController.state.goldGained,
+          enemies.fold<int>(
+            0,
+            (sum, e) => sum + (61 * 0.26 * e.coefficient / total).round(),
+          ),
+        );
+        // Trois arrondis : l'écart à la récompense reste sous un point par
+        // ennemi.
+        expect(rewardController.state.xpGained, closeTo(61, 1.5));
+        expect(rewardController.state.goldGained, closeTo(61 * 0.26, 1.5));
+      });
+
+      test('l elite rapporte 1,5 fois le combat normal de son acte', () {
+        final goblin = fighter('gobelin', 28, 4);
+        win(shared(3, [goblin]), act: 3);
+        final normalXp = rewardController.state.xpGained;
+        final normalGold = rewardController.state.goldGained;
+        win(shared(3, [goblin], isElite: true),
+            node: makeNode(type: MapNodeType.elite), act: 3);
+
+        expect(normalXp, 122);
+        expect(rewardController.state.xpGained, 183);
+        expect(rewardController.state.xpGained, normalXp * 1.5);
+        expect(rewardController.state.goldGained, closeTo(normalGold * 1.5, 1));
+      });
+
+      test('le niveau du heros ne change plus le revenu', () {
+        win([makeEnemy(xp: 40, gold: 10)]);
+        final xpAtLevelOne = rewardController.state.xpGained;
+        final goldAtLevelOne = rewardController.state.goldGained;
+
+        win([makeEnemy(xp: 40, gold: 10, level: 5)]);
+
+        expect(rewardController.state.xpGained, xpAtLevelOne);
+        expect(rewardController.state.goldGained, goldAtLevelOne);
+        expect(xpAtLevelOne, 40);
+        expect(goldAtLevelOne, 10);
+      });
+
+      test('un invoque ne rapporte rien', () {
+        win([makeEnemy(xp: 30, gold: 8), makeEnemy(xp: 0, gold: 0)]);
+
+        expect(rewardController.state.xpGained, 30);
+        expect(rewardController.state.goldGained, 8);
+      });
+
+      test('le seuil d un niveau suit la recompense au-dela de l acte 15', () {
+        final curve = XpCurveData.fromJson(
+          jsonDecode(File('assets/data/xp_curve.json').readAsStringSync())
+              as Map<String, dynamic>,
+          rewardAt: rules.rewardAt,
+        );
+        final threshold = curve.thresholdFor(16);
+        final leveling = ProviderContainer(
+          overrides: [xpCurveProvider.overrideWithValue(curve)],
+        );
+        addTearDown(leveling.dispose);
+
+        void collect(int xp) {
+          final run = leveling.read(runProvider.notifier);
+          run.startNewRun(dummyHero);
+          run.updateState(run.currentState.copyWith(act: 16));
+          final reward = leveling.read(rewardProvider.notifier);
+          reward.handleVictory(
+            defeatedEnemies: [makeEnemy(xp: xp, gold: 0)],
+            currentNode: makeNode(),
+            allRelics: allRelics,
+            allCards: allCards,
+            luck: 0,
+            act: 16,
+          );
+          reward.collectGoldAndXp();
+        }
+
+        collect(threshold - 1);
+        expect(leveling.read(runProvider).heroStats.level, 1);
+        collect(threshold);
+        expect(leveling.read(runProvider).heroStats.level, 2);
+        expect(threshold, greaterThan(curve.thresholdFor(15)));
+      });
     });
 
     test('handleVictory triples gold and xp for a doubleXp boss reward node', () {

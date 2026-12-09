@@ -193,10 +193,6 @@ class CastableEffect {
   final Set<String>? statusIds;
   final CastableRole role;
 
-  /// Sa présence ajoute le prix d'un effet à la cote de l'ennemi (une fois par
-  /// ennemi) ; la valeur de la pastille suit le rôle, non ce drapeau.
-  final bool priced;
-
   /// `true` : la durée est exigée ; `false` : elle est refusée (une charge se
   /// pose par sa règle) ; nul : elle n'est pas contrôlée.
   final bool? needsDuration;
@@ -206,7 +202,6 @@ class CastableEffect {
     this.target, {
     this.statusIds,
     required this.role,
-    this.priced = false,
     this.needsDuration,
   });
 
@@ -270,7 +265,6 @@ class EnemyEffect {
       EnemyEffectTarget.hero,
       statusIds: {'poison', 'weakness', 'vulnerable'},
       role: CastableRole.follow,
-      priced: true,
       needsDuration: true,
     ),
     CastableEffect(
@@ -278,32 +272,27 @@ class EnemyEffect {
       EnemyEffectTarget.hero,
       statusIds: {'freeze', 'burn', 'shock'},
       role: CastableRole.follow,
-      priced: true,
       needsDuration: false,
     ),
     CastableEffect(
       'lifesteal',
       EnemyEffectTarget.self,
       role: CastableRole.follow,
-      priced: true,
     ),
     CastableEffect(
       'steal_gold',
       EnemyEffectTarget.hero,
       role: CastableRole.follow,
-      priced: true,
     ),
     CastableEffect(
       'break_armor',
       EnemyEffectTarget.hero,
       role: CastableRole.lead,
-      priced: true,
     ),
     CastableEffect(
       'summon',
       EnemyEffectTarget.self,
       role: CastableRole.lead,
-      priced: true,
     ),
   ];
 
@@ -430,6 +419,22 @@ class EnemyEffect {
         "`steal_gold` : `value` est un nombre d'or, au moins 1 — reçu $value",
       );
     }
+    final status = effect.effect.statusId;
+    final label = status == null ? '`${line.type}`' : '`${line.type}` (`$status`)';
+    if ((line.type == 'damage' || line.type == 'armor' || line.type == 'apply_status') &&
+        value < 1) {
+      throw FormatException(
+        '$label : `value` est lue par les familles, au moins 1 — reçu $value',
+      );
+    }
+    if ((status == 'weakness' || status == 'vulnerable') &&
+        duration != null &&
+        duration < 1) {
+      throw FormatException(
+        '$label : `duration` est lue par les familles, au moins 1 — '
+        'reçu $duration',
+      );
+    }
     if (line.type == 'break_armor' && value < 1) {
       throw FormatException(
         "`break_armor` : `value` est l'Armure retirée, au moins 1 — reçu $value",
@@ -467,6 +472,30 @@ class EnemyEffect {
         max: max,
         pierce: pierce,
       );
+
+  /// Cet effet, chacun de ses champs chiffrés — `value`, `duration`, `hits`,
+  /// `pierce`, sous le nom que la table des familles leur donne (spec P-05
+  /// vague 7, A17) — passé par [scale] ; un champ absent le reste, tout le
+  /// reste est gardé.
+  EnemyEffect withScaledFields(int Function(String field, int value) scale) {
+    final duration = effect.duration;
+    final pierce = this.pierce;
+    return EnemyEffect(
+      CardEffect(
+        type: effect.type,
+        value: scale('value', effect.value),
+        statusId: effect.statusId,
+        duration: duration == null ? null : scale('duration', duration),
+        hits: scale('hits', effect.hits),
+        mightRatio: effect.mightRatio,
+        scaleWith: effect.scaleWith,
+      ),
+      target,
+      enemyId: enemyId,
+      max: max,
+      pierce: pierce == null ? null : scale('pierce', pierce),
+    );
+  }
 }
 
 /// Le genre d'une intention, d'où se lisent son icône et son libellé.

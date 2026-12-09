@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/harpie/sprite.png",
   "shadowPath": "assets/data/enemies/harpie/sprite_shadow.png",
   "tier": 2,
-  "xp": 50,
   "critChance": 10,
-  "gold": 15,
   "intents": [
     {
       "effects": [

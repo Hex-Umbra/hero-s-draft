@@ -1,5 +1,6 @@
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
@@ -133,19 +134,13 @@ final EnemyData slimeTest = EnemyData(
   intents: [attackIntent(4)],
 );
 
-/// Un [data] tel que le combat le fait entrer : PV et Puissance de l'acte
-/// [act], niveau d'ennemi 1, ni boss ni élite ; [id] remplace l'id tiré,
-/// [summonerId] le marque invoqué.
+/// Un [data] tel que le combat le fait entrer à m = 1 et k = 0 : les PV et
+/// la Puissance de son fichier ; [id] remplace l'id tiré, [summonerId] le
+/// marque invoqué.
 EnemyInstance instance(
   EnemyData data, {
   String? id,
-  int act = 1,
   String? summonerId,
 }) =>
-    CombatController.scaledEnemy(
-      data,
-      enemyLevel: 1,
-      act: act,
-      isBoss: false,
-      isElite: false,
-    ).copyWith(id: id, summonerId: summonerId);
+    CombatController.scaledEnemy(data, families: const EffectFamilyTable([]))
+        .copyWith(id: id, summonerId: summonerId);

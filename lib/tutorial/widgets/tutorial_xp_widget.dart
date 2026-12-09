@@ -59,9 +59,9 @@ class _TutorialXpWidgetState extends State<TutorialXpWidget> {
     final state = widget.engine.mockState;
     final threshold = widget.engine.xpThreshold;
     final progress = (state.playerXp / threshold).clamp(0.0, 1.0);
-    // L'XP du Gobelin vient du registre (`assets/data/enemies/`) : jamais
-    // recopiée en dur ici.
-    final goblinXp = widget.engine.fixtures.goblin.xp;
+    // L'XP du Gobelin vient de la règle des rencontres : jamais recopiée en
+    // dur ici.
+    final goblinXp = widget.engine.fixtures.goblinXp;
 
     return Stack(
       alignment: Alignment.center,

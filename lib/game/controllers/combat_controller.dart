@@ -1,4 +1,4 @@
-import 'dart:math' show Random;
+import 'dart:math' show Random, max;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,10 +10,12 @@ import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/data/card_data.dart';
+import '../../../models/data/encounter_rules_data.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/relic_data.dart';
 import '../../../models/map_node.dart';
 import '../../../models/signature_instance.dart';
+import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
 import '../systems/encounter_system.dart';
 import '../systems/journal/encounter_record.dart';
@@ -23,6 +25,7 @@ import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
 import '../services/effects/effect_strategy.dart';
+import 'champion_reveal_guard_controller.dart';
 import 'run_controller.dart';
 import 'deck_controller.dart';
 import 'run_journal_controller.dart';
@@ -57,125 +60,43 @@ class CombatController extends Notifier<CombatState> {
     state = newState;
   }
 
-  /// Génère les ennemis via EncounterSystem et initialise l'état du combat
+  /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C13) et ouvre le
+  /// combat : le m ne lit que l'acte et le nœud, jamais le héros.
   void initializeCombat(
     int level,
     MapNodeType? nodeType,
     List<EnemyData> availableEnemies, {
-    int playerLevel = 1,
     int act = 1,
-    int playerMaxHp = 100,
-    int playerMight = 0,
-    int playerMaxMana = 3,
-    int playerRelicsCount = 0,
-    int deckFusionRanks = 0,
-    String? bossEnemyId,
   }) {
-    final enemyDataList = EncounterSystem.generateEnemiesForLevel(
-      level,
-      availableEnemies,
-      nodeType: nodeType,
-      playerLevel: playerLevel,
-      act: act,
-      playerMaxHp: playerMaxHp,
-      playerMight: playerMight,
-      playerMaxMana: playerMaxMana,
-      playerRelicsCount: playerRelicsCount,
-      deckFusionRanks: deckFusionRanks,
-      bossEnemyId: bossEnemyId,
-    );
-
     final bool isBoss = nodeType == MapNodeType.boss || (nodeType == null && level > 0 && level % 10 == 0);
     final bool isElite = nodeType == MapNodeType.elite;
 
-    final int enemyLevel = EncounterSystem.getEnemyLevel(
-      playerLevel: playerLevel,
-      isBoss: isBoss,
-      isElite: isElite,
-    );
-
-    final double hpMultiplier = EncounterSystem.getHpMultiplier(
-      enemyLevel: enemyLevel,
+    final rules = ref.read(encounterRulesProvider);
+    final encounter = EncounterSystem.compose(
+      rules: rules,
+      pool: availableEnemies,
       act: act,
-      isBoss: isBoss,
-      isElite: isElite,
-    );
-
-    final double damageMultiplier = EncounterSystem.getDamageMultiplier(
-      enemyLevel: enemyLevel,
-      act: act,
-      isBoss: isBoss,
-      isElite: isElite,
-    );
-
-    final int maxEnemies = isBoss
-        ? EncounterSystem.getMaxEnemiesForBoss(act)
-        : (isElite ? EncounterSystem.getMaxEnemiesForElite(act) : EncounterSystem.getMaxEnemiesForNormalCombat(act));
-
-    // Detailed debug prints with mathematical calculations and formulas.
-    // Delegates to EncounterSystem.calculateBudget so the displayed values
-    // can never drift from the ones actually used to generate enemyDataList.
-    final budget = EncounterSystem.calculateBudget(
-      playerLevel: playerLevel,
-      act: act,
-      playerMaxHp: playerMaxHp,
-      playerMight: playerMight,
-      playerMaxMana: playerMaxMana,
-      playerRelicsCount: playerRelicsCount,
-      deckFusionRanks: deckFusionRanks,
       isBoss: isBoss,
       isElite: isElite,
     );
 
     CombatDebugLogger.logCombatInitialization(
-      playerLevel: playerLevel,
       act: act,
       nodeType: nodeType,
-      playerMaxHp: playerMaxHp,
-      playerMight: playerMight,
-      playerMaxMana: playerMaxMana,
-      playerRelicsCount: playerRelicsCount,
-      deckFusionRanks: deckFusionRanks,
-      playerPower: budget.playerPower,
-      expectedPower: budget.expectedPower,
-      baseBudget: budget.baseBudget,
-      powerRatio: budget.powerRatio,
-      powerModifier: budget.powerModifier,
-      nodeMultiplier: budget.nodeMultiplier,
-      finalBudget: budget.finalBudget,
-      enemyLevel: enemyLevel,
-      hpMultiplier: hpMultiplier,
-      damageMultiplier: damageMultiplier,
-      maxEnemies: maxEnemies,
-      enemyDataList: enemyDataList,
-      isBoss: isBoss,
-      isElite: isElite,
+      encounter: encounter,
     );
 
     final List<EnemyInstance> allEnemyInstances = [
-      for (final data in enemyDataList)
-        scaledEnemy(
-          data,
-          enemyLevel: enemyLevel,
-          act: act,
-          isBoss: isBoss,
-          isElite: isElite,
-        ),
+      for (final drawn in encounter.enemies)
+        scaledShare(drawn, families: rules.families, isBoss: isBoss),
     ];
 
     if (kDebugMode) {
       ref.read(runJournalProvider.notifier).encounter(
             EncounterRecord.of(
               nodeType: nodeType,
-              act: act,
-              budget: budget,
-              enemyLevel: enemyLevel,
-              hpMultiplier: hpMultiplier,
-              damageMultiplier: damageMultiplier,
-              maxEnemies: maxEnemies,
+              encounter: encounter,
               enemies: allEnemyInstances,
-              isBoss: isBoss,
-              isElite: isElite,
             ),
           );
     }
@@ -192,6 +113,13 @@ class CombatController extends Notifier<CombatState> {
     final List<EnemyInstance> pendingEnemies =
         allEnemyInstances.skip(entering).toList();
 
+    // Une garde de sélection restée levée, le joueur parti en plein déroulé,
+    // ne bloque pas ce combat (B2) : chacun s'ouvre garde baissée ; l'élite
+    // à champion la relève aussitôt son état écrit, si bien qu'aucune image
+    // ne laisse le joueur agir avant le premier geste de la sélection. La
+    // séquence Flame la baisse à chacune de ses sorties.
+    final guard = ref.read(championRevealGuardProvider.notifier);
+    guard.lower();
     state = CombatState(
       enemies: PackRules.refresh(activeEnemies),
       pendingEnemies: pendingEnemies,
@@ -201,13 +129,9 @@ class CombatController extends Notifier<CombatState> {
       selectedEnemyId: null,
       isCombatEnded: false,
       isVictory: false,
-      scale: CombatScale(
-        enemyLevel: enemyLevel,
-        act: act,
-        isBoss: isBoss,
-        isElite: isElite,
-      ),
+      scale: CombatScale(act: act, isBoss: isBoss, isElite: isElite),
     );
+    guard.raise();
   }
 
   /// Vrai dès qu'un camp a perdu : le dernier ennemi est mort, ou le héros.
@@ -229,17 +153,21 @@ class CombatController extends Notifier<CombatState> {
       return false;
     }
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
-    final scale = state.scale;
     final pack = PackRules.packOf(summoner.data);
+    // L'invoqué prend le m, le k et la table des familles de son
+    // invocateur, et ne rapporte rien (A16, C13) : il ne compte pas dans le
+    // partage de la récompense. Il porte le drapeau de boss du combat.
     final entrant = rollIntent(
       scaledEnemy(
         pack == null
             ? link.enemy
             : link.enemy.withTraits([...link.enemy.traits, pack]),
-        enemyLevel: scale.enemyLevel,
-        act: scale.act,
-        isBoss: scale.isBoss,
-        isElite: scale.isElite,
+        coefficient: summoner.coefficient,
+        attackRatio: summoner.attackRatio,
+        hpBonusRatio: summoner.hpBonusRatio,
+        openTierSteps: summoner.openTierSteps,
+        isBoss: state.scale.isBoss,
+        families: summoner.families,
       ).copyWith(summonerId: summonerId),
       board: state.enemies,
     );
@@ -267,45 +195,66 @@ class CombatController extends Notifier<CombatState> {
         : (left.isEmpty ? at : left.first);
   }
 
-  /// Un ennemi de [data] aux PV et à la Puissance de son combat : niveau
-  /// d'ennemi, acte et type de nœud. Sans intention : c'est l'entrée sur le
-  /// plateau qui la tire.
+  /// Un ennemi de [data] à son coefficient m (vague 7, lot 2, C4) : PV du
+  /// fichier fois 1 + [hpBonusRatio] × (m − 1) (B228), Puissance de frappe
+  /// fois m × [attackRatio] (B226), arrondis, au moins 1 ; sa marque de
+  /// champion, k, l'XP et l'or posés tels quels. Sans intention : c'est
+  /// l'entrée sur le plateau qui la tire.
   static EnemyInstance scaledEnemy(
     EnemyData data, {
-    required int enemyLevel,
-    required int act,
-    required bool isBoss,
-    required bool isElite,
+    required EffectFamilyTable families,
+    double coefficient = 1,
+    double attackRatio = 1,
+    double hpBonusRatio = 1,
+    int openTierSteps = 0,
+    bool isChampion = false,
+    int xpReward = 0,
+    int goldReward = 0,
+    bool isBoss = false,
   }) {
-    final bool isCustomBoss = data.id.startsWith('boss_');
-    final double hpMultiplier = EncounterSystem.getHpMultiplier(
-      enemyLevel: enemyLevel,
-      act: act,
-      isBoss: isBoss,
-      isElite: isElite,
-      isCustomBoss: isCustomBoss,
-    );
-    final double damageMultiplier = EncounterSystem.getDamageMultiplier(
-      enemyLevel: enemyLevel,
-      act: act,
-      isBoss: isBoss,
-      isElite: isElite,
-      isCustomBoss: isCustomBoss,
-    );
-    final int maxPv = (data.maxHp * hpMultiplier).round();
+    final attack = coefficient * attackRatio;
+    final vitality = EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio);
+    final int maxPv = max(1, (data.maxHp * vitality).round());
     return EnemyInstance(
       data: data,
       stats: EntityStats(
         maxPv: maxPv,
         currentPv: maxPv,
         armure: 0,
-        might: (data.baseDamage * damageMultiplier).round(),
-        level: enemyLevel,
+        might: max(1, (data.baseDamage * attack).round()),
         critChance: data.critChance,
       ),
       isBoss: isBoss,
+      coefficient: coefficient,
+      attackRatio: attackRatio,
+      hpBonusRatio: hpBonusRatio,
+      openTierSteps: openTierSteps,
+      isChampion: isChampion,
+      xpReward: xpReward,
+      goldReward: goldReward,
+      families: families,
     );
   }
+
+  /// Un ennemi tiré, à son échelle : [drawn] porte m, k, la marque de
+  /// champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance.
+  static EnemyInstance scaledShare(
+    EncounterShare drawn, {
+    required EffectFamilyTable families,
+    bool isBoss = false,
+  }) =>
+      scaledEnemy(
+        drawn.data,
+        families: families,
+        coefficient: drawn.coefficient,
+        attackRatio: drawn.attackRatio,
+        hpBonusRatio: drawn.hpBonusRatio,
+        openTierSteps: drawn.openTierSteps,
+        isChampion: drawn.isChampion,
+        xpReward: drawn.xp,
+        goldReward: drawn.gold,
+        isBoss: isBoss,
+      );
 
   /// Sélectionne l'ennemi ciblé par le joueur
   void selectEnemy(String? enemyId) {

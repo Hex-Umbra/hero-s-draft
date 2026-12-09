@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/gargouille_animee/sprite.png",
   "shadowPath": "assets/data/enemies/gargouille_animee/sprite_shadow.png",
   "tier": 3,
-  "xp": 80,
   "critChance": 10,
-  "gold": 21,
   "intents": [
     {
       "effects": [

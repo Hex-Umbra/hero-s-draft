@@ -9,7 +9,7 @@ DifficultyTargets _targets(Map<String, Object?> json) =>
 
 void main() {
   group('DifficultyTargets', () {
-    test('les cibles livrees se lisent et couvrent les six criteres', () {
+    test('les cibles livrees se lisent et couvrent les sept criteres', () {
       final targets = DifficultyTargets.fromJson(
         jsonDecode(File('tool/run_journal/difficulty_targets.json')
             .readAsStringSync()) as Map<String, Object?>,
@@ -22,10 +22,11 @@ void main() {
         Criterion.wear: 'combat',
         Criterion.armorAbsorbed: 'all',
         Criterion.powerRatio: 'last',
+        Criterion.peak: 'combat',
       };
       for (final entry in cellByCriterion.entries) {
         expect(
-          targets.rangeFor(entry.key, entry.value, act: 1),
+          targets.rangeFor(entry.key, entry.value, act: 3),
           isNotNull,
           reason: entry.key.key,
         );
@@ -132,6 +133,142 @@ void main() {
           isA<FormatException>()
               .having((e) => e.message, 'message', contains('speed')),
         ),
+      );
+    });
+
+    test('une cellule alert donne alerte hors plage, jamais hors cible', () {
+      final targets = _targets({
+        'criteria': {
+          'combat_turns': {
+            'combat': {'min': 2, 'max': 4},
+            'elite': {'min': 3, 'max': 6, 'alert': true},
+            'margin': 0.5,
+          },
+        },
+        'acts': {},
+      });
+
+      Verdict? verdict(String cell, double v) =>
+          targets.verdict(Criterion.combatTurns, cell, v, act: 1);
+      expect(verdict('elite', 4), Verdict.inTarget);
+      expect(verdict('elite', 6.2), Verdict.alert);
+      expect(verdict('elite', 20), Verdict.alert);
+      expect(verdict('elite', 1), Verdict.alert);
+      expect(verdict('combat', 20), Verdict.outOfTarget);
+      expect(targets.rangeFor(Criterion.combatTurns, 'elite', act: 1)?.alert,
+          isTrue);
+    });
+
+    test('la classe et l acte, puis la classe, puis l acte, puis la base', () {
+      Map<String, Object?> entry(num max) => {
+            'all': {'max': max},
+            'margin': 0,
+          };
+      final targets = _targets({
+        'criteria': {'never_acted': entry(1)},
+        'acts': {
+          '2': {'never_acted': entry(2)},
+        },
+        'classes': {
+          'paladin': {
+            'criteria': {'never_acted': entry(3)},
+            'acts': {
+              '2': {'never_acted': entry(4)},
+            },
+          },
+        },
+      });
+
+      double? max(int act, String? heroClass) => targets
+          .rangeFor(Criterion.neverActed, 'all',
+              act: act, heroClass: heroClass)
+          ?.max;
+      expect(max(2, 'paladin'), 4);
+      expect(max(1, 'paladin'), 3);
+      expect(max(2, 'mage'), 2);
+      expect(max(1, 'mage'), 1);
+      expect(max(2, null), 2);
+      expect(
+        targets.verdict(Criterion.neverActed, 'all', 3.5,
+            act: 1, heroClass: 'paladin'),
+        Verdict.outOfTarget,
+      );
+    });
+
+    test('une cle inconnue dans le bloc d une classe est refusee et nommee, '
+        'et la faute de frappe ne passe pas pour une cible absente', () {
+      Map<String, Object?> entry() => {
+            'all': {'max': 1},
+            'margin': 0,
+          };
+      expect(
+        () => _targets({
+          'criteria': {'never_acted': entry()},
+          'classes': {
+            'paladin': {
+              'criteria': {'never_acted': entry()},
+              'act': {'2': {'never_acted': entry()}},
+            },
+          },
+        }),
+        throwsA(isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('classes.paladin'), contains('act')),
+        )),
+      );
+      expect(
+        () => _targets({
+          'criteria': {'never_acted': entry()},
+          'crtieria': <String, Object?>{},
+        }),
+        throwsA(isA<FormatException>()
+            .having((e) => e.message, 'message', contains('crtieria'))),
+      );
+    });
+
+    test('aux actes 1 et 2, seule la borne du trop dur juge ; armor_absorbed '
+        'et power_ratio gardent leur cible', () {
+      final targets = DifficultyTargets.fromJson(
+        jsonDecode(File('tool/run_journal/difficulty_targets.json')
+            .readAsStringSync()) as Map<String, Object?>,
+      );
+
+      for (final act in [1, 2]) {
+        TargetRange? range(Criterion c, String cell) =>
+            targets.rangeFor(c, cell, act: act);
+        for (final cell in ['combat', 'elite', 'boss']) {
+          expect(range(Criterion.combatTurns, cell)!.min, isNull);
+          expect(range(Criterion.combatTurns, cell)!.max, isNotNull);
+          expect(range(Criterion.wear, cell)!.min, isNull);
+          expect(range(Criterion.wear, cell)!.max, isNotNull);
+          expect(range(Criterion.peak, cell)!.min, isNull);
+          expect(range(Criterion.peak, cell)!.max, isNotNull);
+        }
+        expect(range(Criterion.killDeathRatio, 'all')!.min, isNotNull);
+        expect(range(Criterion.killDeathRatio, 'all')!.max, isNull);
+        expect(range(Criterion.neverActed, 'all'), isNull);
+        expect(range(Criterion.armorAbsorbed, 'all'),
+            targets.rangeFor(Criterion.armorAbsorbed, 'all', act: 3));
+        expect(range(Criterion.powerRatio, 'last')!.min, 0.9);
+        expect(range(Criterion.powerRatio, 'last')!.max, 1.2);
+        // Un combat trop facile ne juge plus ; un trop dur, toujours.
+        expect(
+          targets.verdict(Criterion.combatTurns, 'combat', 1, act: act),
+          Verdict.inTarget,
+        );
+        expect(
+          targets.verdict(Criterion.combatTurns, 'combat', 9, act: act),
+          Verdict.outOfTarget,
+        );
+        expect(
+          targets.verdict(Criterion.neverActed, 'all', 0.9, act: act),
+          isNull,
+        );
+      }
+      expect(
+        targets.verdict(Criterion.combatTurns, 'combat', 1, act: 3),
+        Verdict.outOfTarget,
       );
     });
   });

@@ -59,7 +59,7 @@ class DamageEffectStrategy implements EffectStrategy {
         final heroStats = runController.currentState.heroStats;
         // La part de Puissance du coup, arrondie vers le bas (A13).
         final might =
-            effect.mightPerHit(heroStats.damageBonusFor(card.data.type));
+            effect.mightShare(heroStats.damageBonusFor(card.data.type));
         final initialDamage = scaledValue + might;
         final struck = _strike(
           runController,

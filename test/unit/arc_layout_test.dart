@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/arc_layout.dart';
 
@@ -30,7 +32,9 @@ void main() {
       for (var i = 0; i < entities.length - 1; i++)
         placement.feet[i + 1].dx -
             placement.feet[i].dx -
-            (entities[i].right + entities[i + 1].left + 24),
+            (entities[i].right * entities[i].scale +
+                entities[i + 1].left * entities[i + 1].scale +
+                24),
     ];
     for (final extra in extras) {
       expect(extra, closeTo(extras.first, 1e-9));
@@ -272,6 +276,60 @@ void main() {
     expect(pack.mode, ArcMode.arc);
     expect(pack.k, 1);
     expectFeet(pack, [295.3, 559.0, 777.8, 969.5, 1160.2, 1371.0, 1624.7]);
+  });
+
+  group('Le champion grandi (P-05 vague 7, B10, B17)', () {
+    test('un ennemi grandi x1,15 : l arc compte sa largeur grandie, ses '
+        'voisins s ecartent, ses pieds restent sur l arc', () {
+      const grownOrc = ArcEntity(
+        left: 136,
+        right: 136,
+        height: 290,
+        stack: 155,
+        scale: 1.15,
+      );
+      final plain = place(List.filled(5, orc));
+      final entities = [orc, orc, grownOrc, orc, orc];
+      final grown = place(entities);
+
+      expect(grown.mode, ArcMode.arc);
+      // L'arc garde ses bords (B184) et son milieu ; les voisins du
+      // champion s'en écartent.
+      expectFeet(grown, [329.9, 634.8, 960, 1285.2, 1590.1]);
+      expect(grown.feet[1].dx, lessThan(plain.feet[1].dx));
+      expect(grown.feet[3].dx, greaterThan(plain.feet[3].dx));
+      expectEqualShare(entities, grown);
+      for (final foot in grown.feet) {
+        final t = (foot.dx - arcCenterX) / arcRadiusX;
+        expect(
+          foot.dy,
+          closeTo(arcCenterY - arcRadiusY * sqrt(1 - t * t), 1e-9),
+          reason: 'le pied ${foot.dx} sur l ellipse',
+        );
+      }
+    });
+
+    test('la pile d un ennemi grandi se cale sur sa couronne grandie, a la '
+        'taille des autres', () {
+      const grownTall = ArcEntity(
+        left: 77,
+        right: 77,
+        height: 400,
+        stack: 147,
+        scale: 1.15,
+      );
+      final alone = place([grownTall]);
+      // Sa couronne monte de sa hauteur grandie ; sa pile garde ses 147 px
+      // réf, sous la garde du haut.
+      expect(alone.k, closeTo((530 - 56 - 147) / (400 * 1.15), 1e-9));
+      expect(alone.feet.single.dy - alone.k * 400 * 1.15 - 147,
+          closeTo(56, 1e-9));
+
+      // Parmi d'autres : c'est lui qui borne le groupe, sa pile à la taille
+      // des leurs.
+      final group = place([slime, grownTall, slime]);
+      expect(group.k, closeTo((530 - 56 - 147) / (400 * 1.15), 1e-9));
+    });
   });
 
   group('L ordre de l arc (P-05 vague 5)', () {

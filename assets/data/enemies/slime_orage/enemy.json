@@ -2,14 +2,12 @@
   "id": "slime_orage",
   "name_en": "Storm Slime",
   "name_fr": "Slime d'orage",
-  "maxHp": 18,
+  "maxHp": 27,
   "baseDamage": 4,
   "spritePath": "assets/data/enemies/slime_orage/sprite.png",
   "shadowPath": "assets/data/enemies/slime_orage/sprite_shadow.png",
   "tier": 1,
-  "xp": 30,
   "critChance": 5,
-  "gold": 11,
   "intents": [
     {
       "effects": [

@@ -59,8 +59,11 @@ poignée « DEBUG » au bord gauche ouvre un panneau.
 
 | Contexte | Insertion | Onglets (`lib/ui/widgets/debug/tabs/`) |
 |:---|:---|:---|
-| Carte | `map_screen.dart` — `DebugDrawer(inCombat: false)` | Héros, Run, Deck, Reliques |
-| Combat | `game_screen.dart` — `DebugDrawer(inCombat: true)`, masqué à la mort ou pendant le draft | Combat **seul**, sans barre d'onglets |
+| Carte | `map_screen.dart` — `DebugDrawer(inCombat: false, debugRun:)` | Héros, Run, Deck, Reliques, puis Journal |
+| Combat | `game_screen.dart` — `DebugDrawer(inCombat: true, debugRun:)`, masqué à la mort ou pendant le draft | Combat, puis Journal |
+| Run normale, build de debug | les deux écrans, `debugRun: false` | **Journal seul**, la poignée dit `JOURNAL` |
+
+L'onglet **Journal** (`DebugJournalTab`, journal de run de la PR #76, fusionnée dans `main` le 2026-12-07, `932081df`) s'ajoute aux deux jeux et reste seul hors d'une run de debug : le point du dernier acte, le combat en cours, le fichier — [`_patterns/18-1`](18-1-journal-de-run.md).
 
 Contenu des onglets : **Héros** — PV/mana max, Puissance **et ses cibles**, chance, critique,
 niveau, XP, « Gagner un niveau », plus l'**identité de la run en lecture seule** (voir 18.3 bis) ;
@@ -77,7 +80,7 @@ un point **par la règle du jeu**, `ChargeRules.pose` — plafond, refus sur un 
 rupture —, sans bonus de Puissance ; `DebugActions.clearCharges` vide statuts et pistes ; tous deux
 gardés par `_allowed`. Sans elle, rien de ce qui touche le héros porteur ne se vérifierait à la
 main : aucun ennemi ne posait de charge avant la vague 4 du bestiaire.
-« Faire apparaître » (`DebugActions.spawnEnemy`, vague 2 du bestiaire) fait entrer un ennemi au choix,
+« Faire apparaître » (`DebugActions.spawnEnemy`, vague 2 du bestiaire) fait entrer un ennemi au choix — depuis la vague 7, sur sa branche ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A16), au m d'un ennemi seul au nœud courant, avec toute sa récompense depuis le lot 2 ([ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) (`EncounterSystem.alone` sur `state.scale`, puis `scaledShare`), et non plus au niveau du héros —,
 jusqu'à `maxEnemiesOnBoard` — **depuis la vague 4** (sur la branche `feat/v0.6.4-bestiaire-tier-1`,
 [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), lu sur `EncounterSystem.boardEnemies`, six,
 qui compte les ennemis et dépasse exprès les cinq places d'un combat pour montrer l'arc plein. Pour

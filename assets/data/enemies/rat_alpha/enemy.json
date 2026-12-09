@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/rat_alpha/sprite.png",
   "shadowPath": "assets/data/enemies/rat_alpha/sprite_shadow.png",
   "tier": 2,
-  "xp": 75,
   "critChance": 10,
-  "gold": 20,
   "traits": [
     {
       "type": "pack",

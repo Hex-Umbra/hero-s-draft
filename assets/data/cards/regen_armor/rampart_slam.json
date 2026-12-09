@@ -16,7 +16,8 @@
       "scaleWith": {
         "source": "armor",
         "ratio": 1
-      }
+      },
+      "mightRatio": 1
     }
   ]
 }

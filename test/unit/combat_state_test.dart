@@ -126,7 +126,7 @@ void main() {
       instance(ratTest.withTraits([const PackTrait(1)]),
           id: 'r', summonerId: 'S'),
     ]);
-    const scale = CombatScale(enemyLevel: 3, act: 6, isElite: true);
+    const scale = CombatScale(act: 6, isElite: true);
     final state = CombatState(
       enemies: board,
       scale: scale,

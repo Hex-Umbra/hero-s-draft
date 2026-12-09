@@ -12,7 +12,8 @@
   "effects": [
     {
       "type": "damage",
-      "value": 6
+      "value": 6,
+      "mightRatio": 1
     }
   ]
 }

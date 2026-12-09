@@ -22,6 +22,8 @@
 | `InspectionVeil` | `RectangleComponent` | Voile noir à 55 % sur toute la scène Flame quand une fiche est ouverte ; le HUD Flutter reste net (B36) | 180 |
 | `FloatingText` | `PositionComponent` | Texte flottant de dégâts/soins : `MoveEffect` ascendant + `OpacityEffect` fade, auto-suppression ~1.5s ; part de `bodyCenter` ou du haut de la pile | 200 |
 | `SlashEffect` | `BaseVisualEffect` | Effet visuel d'entaille à l'impact physique, en `bodyCenter`, à la taille de `silhouetteRect` × 1,5 | — |
+| `ChampionRevealEffect` | `Effect` | *Vague 7 du bestiaire, sur sa branche* ([ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md)) : la sélection du champion d'élite — la roulette de la marque sur les entrants, l'échange de place (`HerosDraftGame.enemySwap`, que l'arc lit), la croissance ×1,15, les valeurs d'escorte jusqu'à elle —, qui joue le plan pur `ChampionRevealPlan` et n'écrit jamais l'état du combat ; chacune de ses sorties rend la main une fois (`onEnd`) | — (un effet du jeu) |
+| `ChampionAura` | `Component` + `ParentIsA<EnemyCard>` | *Même vague* : l'aura dorée au sol du champion, une ellipse dessinée, ses pinceaux en cache ; la couronne 👑 et l'anneau d'or de la barre se peignent dans `EnemyCrest` | −1, sous la créature de sa carte |
 
 > [!IMPORTANT]
 > **Une zone par entité, sur sa silhouette** (P-05 vague 3 bis, A5, A27 — ADR-125 ; elle remplace la zone

@@ -1,0 +1,76 @@
+{
+  "coefficient": {
+    "start": 1,
+    "slope": 0.2,
+    "slopeFactor": 2
+  },
+  "nodeMultipliers": {
+    "normal": 1,
+    "elite": 1.5,
+    "boss": 2
+  },
+  "attackRatios": {
+    "normal": 1,
+    "elite": 0.8,
+    "boss": 1
+  },
+  "damping": {
+    "exponent": 0.5
+  },
+  "hpBonus": {
+    "ratio": 1
+  },
+  "places": {
+    "maxEvery": 2,
+    "minEvery": 3
+  },
+  "champion": {
+    "weight": 2,
+    "reveal": {
+      "startDelay": 0.8,
+      "hops": [0.14, 0.14, 0.15, 0.17, 0.2, 0.24, 0.3, 0.38, 0.5],
+      "stopHold": 0.58,
+      "swapDuration": 1.0,
+      "growDuration": 0.7,
+      "growScale": 1.15,
+      "handDelay": 0.5
+    }
+  },
+  "boss": {
+    "minPlace": 1
+  },
+  "tiers": {
+    "openingActs": [6, 11, 16, 21],
+    "nodeActOffsets": { "normal": 0, "elite": 3, "boss": 3 },
+    "weightCurve": {
+      "floor": 0.25,
+      "fadeActs": 1,
+      "decay": 0.9,
+      "decayAfterActs": 8
+    },
+    "openStep": 1
+  },
+  "reward": {
+    "firstActs": [28, 61, 122, 176, 278],
+    "base": 40,
+    "perAct": 55,
+    "nodeMultipliers": { "normal": 1, "elite": 1.5, "boss": 2 },
+    "xpRate": 1,
+    "goldRate": 0.26
+  },
+  "families": [
+    { "type": "damage", "value": "attack", "hits": "asWritten", "pierce": "asWritten" },
+    { "type": "armor", "value": "hp" },
+    { "type": "break_armor", "value": "hp" },
+    { "type": "apply_status", "statusId": "poison", "value": "damped", "duration": "asWritten" },
+    { "type": "apply_status", "statusId": "weakness", "value": "asWritten", "duration": "soft" },
+    { "type": "apply_status", "statusId": "vulnerable", "value": "asWritten", "duration": "soft" },
+    { "type": "apply_status", "statusId": "burn", "value": "damped" },
+    { "type": "apply_status", "statusId": "freeze", "value": "soft" },
+    { "type": "apply_status", "statusId": "shock", "value": "soft" },
+    { "type": "apply_status", "statusId": "might", "value": "soft" },
+    { "type": "lifesteal", "value": "asWritten" },
+    { "type": "steal_gold", "value": "asWritten" },
+    { "type": "summon", "value": "asWritten" }
+  ]
+}

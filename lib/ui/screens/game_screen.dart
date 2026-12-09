@@ -5,14 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../game/heros_draft_game.dart';
+import '../../game/controllers/champion_reveal_guard_controller.dart';
 import '../../game/controllers/debug_run_controller.dart';
 import '../../game/controllers/run_controller.dart';
 import '../../game/controllers/deck_controller.dart';
 import '../../game/controllers/combat_controller.dart';
-import '../../game/controllers/inventory_controller.dart';
 import '../../game/controllers/reward_controller.dart';
 import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
+import '../../game/systems/player_agency.dart';
 import '../../models/combat_state.dart';
 import '../../models/map_node.dart';
 import '../../models/signature_instance.dart';
@@ -294,11 +295,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       ref.read(combatProvider.notifier).startPlayerCombat();
 
       final runState = ref.read(runProvider);
-      final currentNode = runState.mapNodes.firstWhere(
-        (n) => n.id == runState.currentNodeId,
-        orElse: () => runState.mapNodes.first,
-      );
-      final bossEnemyId = currentNode.bossEnemyId;
       final gameData = ref.read(gameDataLoaderProvider).requireValue;
       ref
           .read(combatProvider.notifier)
@@ -306,14 +302,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             runState.currentLevel,
             runState.currentNodeType,
             gameData.enemies,
-            playerLevel: runState.heroStats.level,
             act: runState.act,
-            playerMaxHp: runState.heroStats.maxPv,
-            playerMight: runState.heroStats.might,
-            playerMaxMana: runState.heroStats.maxMana,
-            playerRelicsCount: ref.read(inventoryProvider).relics.length,
-            deckFusionRanks: ref.read(deckProvider).fusionRankSum,
-            bossEnemyId: bossEnemyId,
           );
     });
 
@@ -430,6 +419,15 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           if (mounted) setState(() => _intentTooltip = request);
         });
       },
+      encounterRules: ref.read(encounterRulesProvider),
+      // La sélection du champion rend la main (B2). Son retrait, l'écran
+      // quitté, tombe pendant le démontage de l'arbre, où aucun provider ne
+      // s'écrit : la garde tombe après. L'écran démonté, elle peut rester
+      // levée : c'est sans effet, seul cet écran la lit, et
+      // `initializeCombat` la baisse à chaque ouverture.
+      onChampionRevealEnd: () => Future.microtask(() {
+        if (mounted) ref.read(championRevealGuardProvider.notifier).lower();
+      }),
       onSignatureTap: _onSignatureTap,
       onSignatureDetail: (request) {
         if (!mounted) return;
@@ -452,6 +450,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         }
       },
     );
+    // Le miroir de la garde part de sa valeur, non de faux : le `ref.listen`
+    // de `build` ne rapporte que ses changements.
+    _game.revealGuarded = ref.read(championRevealGuardProvider);
   }
 
   /// Après un coup qui a payé du mana, carte ou signature : l'avertissement
@@ -549,6 +550,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   /// Le sceau de fin de tour : le premier appui avec du mana restant montre
   /// l'avertissement, le second finit le tour (B126).
   void _onEndTurnTap(RunState runState) {
+    // Le sceau suit la reconstruction ; le jeu, la garde dès qu'elle se lève
+    // (B15).
+    if (!_game.playerCanAct) return;
     final currentMana = runState.heroStats.currentMana;
     if (currentMana > 0 && !_showRemainingManaWarning) {
       setState(() {
@@ -584,8 +588,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   Widget build(BuildContext context) {
     final runState = ref.watch(runProvider);
 
-    // Meme garde que CombatController.initializeCombat et
-    // EncounterSystem.generateEnemiesForLevel (voir combat_controller.dart) :
+    // Meme garde que CombatController.initializeCombat (voir
+    // combat_controller.dart) :
     // le nœud de carte fait foi, le modulo de niveau n'est qu'un repli pour
     // les rencontres sans nœud associé.
     final nodeType = runState.currentNodeType;
@@ -599,7 +603,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
     final deckState = ref.watch(deckProvider);
     final combatState = ref.watch(combatProvider);
+    final revealGuarded = ref.watch(championRevealGuardProvider);
     final gameData = ref.watch(gameDataLoaderProvider).requireValue;
+
+    // La garde de la sélection (B2) passe au jeu dès qu'elle change, sans
+    // attendre la reconstruction : aucune entrée de Flame ne la devance.
+    ref.listen<bool>(championRevealGuardProvider, (_, raised) {
+      _game.revealGuarded = raised;
+    });
 
     ref.listen<CombatState>(combatProvider, (previous, next) {
       final wasEnded = previous?.isCombatEnded ?? false;
@@ -632,18 +643,22 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       isCompleted = currentNode.isCompleted;
     } catch (_) {}
 
-    // Tour du joueur côté état et côté Flame, sans animation de carte : ce
-    // qui permet de finir le tour, et de jouer une signature.
-    final bool isPlayerActionable = combatState.turnPhase == TurnPhase.player &&
-        _game.currentPhase == TurnPhase.player &&
+    // Le joueur peut agir côté état et côté Flame — tour du joueur, combat en
+    // cours, garde de la sélection baissée (B2, B15) —, sans animation de
+    // carte : ce qui permet de finir le tour, et de jouer une signature.
+    final bool isPlayerActionable = canPlayerAct(
+          turnPhase: combatState.turnPhase,
+          combatEnded: combatState.isCombatEnded,
+          revealGuarded: revealGuarded,
+        ) &&
+        _game.playerCanAct &&
         !_game.isCardAnimating;
 
     // La réserve de Mana de Canalisation. Le tour ennemi commence, pour
     // l'écran, avec la bannière : l'état Flame le dit avant l'état de combat.
     // Un combat fini ne reporte rien : le suivant repart au Mana maximal.
     _game.armedSignatureId = _armedSignature?.data.id;
-    _game.signaturesInteractive =
-        isPlayerActionable && !combatState.isCombatEnded;
+    _game.signaturesInteractive = isPlayerActionable;
 
     final reservePreview = combatState.isCombatEnded
         ? null

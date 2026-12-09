@@ -12,7 +12,8 @@
   "effects": [
     {
       "type": "damage",
-      "value": 5
+      "value": 5,
+      "mightRatio": 1
     },
     {
       "type": "draw",
@@ -66,7 +67,8 @@
           "effect": "apply_status",
           "valuePerLevel": 1,
           "statusId": "burn",
-          "durationPerLevel": 2
+          "durationPerLevel": 2,
+          "mightRatio": 1
         }
       ],
       "icon": "local_fire_department_rounded",
@@ -131,7 +133,8 @@
           "effect": "apply_status",
           "valuePerLevel": 2,
           "statusId": "vulnerable",
-          "durationPerLevel": 2
+          "durationPerLevel": 2,
+          "mightRatio": 1
         }
       ],
       "icon": "gps_fixed_rounded",

@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +10,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
@@ -16,10 +21,16 @@ import 'package:roguelike_card_game/models/enemy_instance.dart';
 
 import 'unit/enemy_phase_helper.dart';
 import 'unit/intent_fixtures.dart';
+import 'unit/shipped_data.dart';
 import 'unit/summon_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  final EncounterRulesData rules = shippedEncounterRules();
+
+  ProviderContainer container() =>
+      ProviderContainer(overrides: [shippedEncounterRulesOverride()]);
 
   group('EncounterSystem & Wave Reserve Tests', () {
     final slimeData = EnemyData(
@@ -33,28 +44,6 @@ void main() {
       intents: [attackIntent(4)],
     );
 
-    final goblinData = EnemyData(
-      id: 'goblin',
-      nameEn: 'Goblin',
-      maxHp: 28,
-      baseDamage: 5,
-      spritePath: 'goblin.png',
-      tier: 1,
-      critChance: 10,
-      intents: [attackIntent(5)],
-    );
-
-    final squeletteData = EnemyData(
-      id: 'squelette',
-      nameEn: 'Skeleton',
-      maxHp: 22,
-      baseDamage: 8,
-      spritePath: 'skeleton.png',
-      tier: 2,
-      critChance: 10,
-      intents: [attackIntent(8)],
-    );
-
     final paladinHero = HeroData(
       id: 'paladin',
       nameEn: 'Paladin',
@@ -65,248 +54,36 @@ void main() {
       mastery: 0,
     );
 
-    test('calculateCombatRating computes threat score correctly', () {
-      // Test rating for simple standard slime at level 1, act 1
-      // Enemy Level: playerLevel 1 + (act 1 - 1) * 2 + nodeModifier 0 = 1
-      // hpMultiplier = (1.0 + 0.06 * 0) * (1.0 + 0.20 * 0) * 1.0 = 1.0
-      // damageMultiplier = (1.0 + 0.04 * 0) * (1.0 + 0.15 * 0) * 1.0 = 1.0
-      // hpScale = 18 * 1.0 = 18
-      // damageScale = 4 * 1.0 = 4
-      // Rating = (tier 1 * 15.0) + (18 / 4.0) + 0 + (4 * 2.0) * (1.0 + 5 / 100) = 15 + 4.5 + 8.4 = 27.9
-      final rating = EncounterSystem.calculateCombatRating(
-        data: slimeData,
-        enemyLevel: 1,
-        act: 1,
-        isBoss: false,
-        isElite: false,
-      );
-      expect(rating, closeTo(27.9, 0.01));
-    });
-
-    test('generateEnemiesForLevel respects budget strictly', () {
-      // Given player stats:
-      // PlayerPower = 100 + (0 * 10) + (3 * 15) + (0 * 5) = 145
-      // ExpectedPower = 145 + (0 * 15) + (0 * 20) = 145
-      // BaseBudget = 40 + (0 * 10) + (0 * 25) = 40
-      // PowerRatio = 145 / 145 = 1.0
-      // PowerModifier = 1.0
-      // FinalBudget = 40 * 1.0 * 1.0 = 40
-      
-      final enemies = EncounterSystem.generateEnemiesForLevel(
-        1, // level
-        [slimeData, goblinData, squeletteData],
-        nodeType: MapNodeType.combat,
-        playerLevel: 1,
-        act: 1,
-        playerMaxHp: 100,
-        playerMight: 0,
-        playerMaxMana: 3,
-        playerRelicsCount: 0,
-      );
-
-      // Verify that the sum of ratings of all generated enemies is <= 40
-      double totalRating = 0;
-      for (var enemy in enemies) {
-        totalRating += EncounterSystem.calculateCombatRating(
-          data: enemy,
-          enemyLevel: 1,
-          act: 1,
-          isBoss: false,
-          isElite: false,
-        );
-      }
-      expect(totalRating, lessThanOrEqualTo(40.0));
-      expect(enemies, isNotEmpty);
-    });
-
-    test('generateEnemiesForLevel caps normal-combat enemy count at getMaxEnemiesForNormalCombat(act)', () {
-      // Deliberately huge player stats so the budget alone would fit far more
-      // than 1 Slime (CR ~27.9 unscaled) — only the new cap should stop it at 1.
-      final enemies = EncounterSystem.generateEnemiesForLevel(
-        1,
-        List.generate(20, (index) => slimeData),
-        nodeType: MapNodeType.combat,
-        playerLevel: 1,
-        act: 1,
-        playerMaxHp: 500,
-        playerMight: 20,
-        playerMaxMana: 10,
-        playerRelicsCount: 10,
-        deckFusionRanks: 20,
-      );
-      expect(enemies.length, EncounterSystem.getMaxEnemiesForNormalCombat(1));
-      expect(enemies.length, 1);
-    });
-
-    test('generateEnemiesForLevel caps normal-combat enemy count at act 3 (tracks the per-act formula, not just act 1)', () {
-      final enemies = EncounterSystem.generateEnemiesForLevel(
-        1,
-        List.generate(20, (index) => slimeData),
-        nodeType: MapNodeType.combat,
-        playerLevel: 1,
-        act: 3,
-        playerMaxHp: 500,
-        playerMight: 20,
-        playerMaxMana: 10,
-        playerRelicsCount: 10,
-        deckFusionRanks: 20,
-      );
-      expect(enemies.length, EncounterSystem.getMaxEnemiesForNormalCombat(3));
-      expect(enemies.length, 3);
-    });
-
-    test('generateEnemiesForLevel caps elite enemy count at getMaxEnemiesForElite(act)', () {
-      // Same oversized budget, but at act 3 (elite cap = 2) and node type elite.
-      final enemies = EncounterSystem.generateEnemiesForLevel(
-        1,
-        List.generate(20, (index) => slimeData),
-        nodeType: MapNodeType.elite,
-        playerLevel: 1,
-        act: 3,
-        playerMaxHp: 500,
-        playerMight: 20,
-        playerMaxMana: 10,
-        playerRelicsCount: 10,
-        deckFusionRanks: 20,
-      );
-      expect(enemies.length, EncounterSystem.getMaxEnemiesForElite(3));
-      expect(enemies.length, 2);
-    });
-
-    test('generateEnemiesForLevel caps boss enemy count at getMaxEnemiesForBoss(act)', () {
-      // Same oversized budget, node type boss, act 1 (boss cap = 1).
-      final enemies = EncounterSystem.generateEnemiesForLevel(
-        1,
-        List.generate(20, (index) => slimeData),
-        nodeType: MapNodeType.boss,
-        playerLevel: 1,
-        act: 1,
-        playerMaxHp: 500,
-        playerMight: 20,
-        playerMaxMana: 10,
-        playerRelicsCount: 10,
-        deckFusionRanks: 20,
-      );
-      expect(enemies.length, EncounterSystem.getMaxEnemiesForBoss(1));
-      expect(enemies.length, 1);
-    });
-
-    test('generateEnemiesForLevel excludes tier 2 enemies before act 6', () {
-      final enemies = EncounterSystem.generateEnemiesForLevel(
-        1,
-        [slimeData, goblinData, squeletteData],
-        nodeType: MapNodeType.combat,
-        playerLevel: 5,
-        act: 5,
-        playerMaxHp: 100,
-        playerMight: 0,
-        playerMaxMana: 3,
-        playerRelicsCount: 0,
-      );
-      expect(enemies.any((e) => e.tier > 1), isFalse);
-    });
-
-    test('generateEnemiesForLevel allows tier 2 enemies starting at act 6', () {
-      final enemies = EncounterSystem.generateEnemiesForLevel(
-        1,
-        [squeletteData],
-        nodeType: MapNodeType.combat,
-        playerLevel: 5,
-        act: 6,
-        playerMaxHp: 300,
-        playerMight: 0,
-        playerMaxMana: 10,
-        playerRelicsCount: 10,
-      );
-      expect(enemies, isNotEmpty);
-      expect(enemies.every((e) => e.id == 'squelette'), isTrue);
-    });
-
-    test('generateEnemiesForLevel falls back to the full pool if the tier filter would empty it', () {
-      // Only a tier-2 enemy is available, but act 1 only unlocks tier 1 —
-      // must not crash and must not return an empty list.
-      final enemies = EncounterSystem.generateEnemiesForLevel(
-        1,
-        [squeletteData],
-        nodeType: MapNodeType.combat,
-        playerLevel: 5,
-        act: 1,
-        playerMaxHp: 300,
-        playerMight: 0,
-        playerMaxMana: 10,
-        playerRelicsCount: 10,
-      );
-      expect(enemies, isNotEmpty);
-    });
-
-    test('isBoss calculation logic in generateEnemiesForLevel and CombatController', () {
-      final container = ProviderContainer();
-      final combatController = container.read(combatProvider.notifier);
+    test('isBoss calculation logic in CombatController', () {
+      final combatController = container().read(combatProvider.notifier);
 
       // Case 1: Node type is combat, level is 10 (multiple of 10)
       // Since node type is explicitly MapNodeType.combat, isBoss should be false.
-      combatController.initializeCombat(
-        10,
-        MapNodeType.combat,
-        [slimeData],
-        playerLevel: 1,
-        act: 1,
-        playerMaxHp: 100,
-        playerMight: 0,
-        playerMaxMana: 3,
-        playerRelicsCount: 0,
-      );
+      combatController.initializeCombat(10, MapNodeType.combat, [slimeData]);
       expect(combatController.currentState.enemies.isNotEmpty, isTrue);
       expect(combatController.currentState.enemies.every((e) => e.isBoss), isFalse);
 
       // Case 2: Node type is null, level is 10 (multiple of 10)
       // Since node type is null and level is 10, isBoss should be true.
-      combatController.initializeCombat(
-        10,
-        null,
-        [slimeData],
-        playerLevel: 1,
-        act: 1,
-        playerMaxHp: 100,
-        playerMight: 0,
-        playerMaxMana: 3,
-        playerRelicsCount: 0,
-      );
+      combatController.initializeCombat(10, null, [slimeData]);
       expect(combatController.currentState.enemies.isNotEmpty, isTrue);
       expect(combatController.currentState.enemies.every((e) => e.isBoss), isTrue);
 
       // Case 3: Node type is boss, level is 9 (not multiple of 10)
       // Since node type is MapNodeType.boss, isBoss should be true.
-      combatController.initializeCombat(
-        9,
-        MapNodeType.boss,
-        [slimeData],
-        playerLevel: 1,
-        act: 1,
-        playerMaxHp: 100,
-        playerMight: 0,
-        playerMaxMana: 3,
-        playerRelicsCount: 0,
-      );
+      combatController.initializeCombat(9, MapNodeType.boss, [slimeData]);
       expect(combatController.currentState.enemies.isNotEmpty, isTrue);
       expect(combatController.currentState.enemies.every((e) => e.isBoss), isTrue);
     });
 
-
     test('CombatController splits active and pending reserve enemies (wave reserve)', () {
-      final container = ProviderContainer();
-      final combatController = container.read(combatProvider.notifier);
+      final combatController = container().read(combatProvider.notifier);
 
       combatController.initializeCombat(
         1,
         MapNodeType.combat,
         List.generate(20, (index) => slimeData), // 20 slimes available
-        playerLevel: 1,
         act: 1,
-        playerMaxHp: 200,
-        playerMight: 10,
-        playerMaxMana: 5,
-        playerRelicsCount: 5,
       );
 
       // Active enemies should be max 5
@@ -315,24 +92,16 @@ void main() {
       expect(combatController.currentState.enemies.length + combatController.currentState.pendingEnemies.length, greaterThan(0));
     });
 
-    test('CombatController wave-reserve split still works when the new act-scaled cap allows more than 5 enemies', () {
-      final container = ProviderContainer();
-      final combatController = container.read(combatProvider.notifier);
+    test('CombatController wave-reserve split still works when the drawn places exceed the board', () {
+      final combatController = container().read(combatProvider.notifier);
 
-      // At act 6, normal-combat cap is 6 (getMaxEnemiesForNormalCombat(6) == 6) —
-      // with a big enough budget this should generate more than 5 enemies,
-      // exercising the existing 5-active/reserve split with the new cap logic.
+      // A l acte 30 : quinze places au plus, dix au moins — plus que les
+      // cinq du plateau.
       combatController.initializeCombat(
         1,
         MapNodeType.combat,
         List.generate(20, (index) => slimeData),
-        playerLevel: 1,
-        act: 6,
-        playerMaxHp: 500,
-        playerMight: 20,
-        playerMaxMana: 10,
-        playerRelicsCount: 10,
-        deckFusionRanks: 20,
+        act: 30,
       );
 
       expect(combatController.currentState.enemies.length, lessThanOrEqualTo(5));
@@ -340,6 +109,16 @@ void main() {
     });
 
     test('Wave replenishment pulls from reserve when active enemies are defeated', () {
+      final goblinData = EnemyData(
+        id: 'goblin',
+        nameEn: 'Goblin',
+        maxHp: 28,
+        baseDamage: 5,
+        spritePath: 'goblin.png',
+        tier: 1,
+        critChance: 10,
+        intents: [attackIntent(5)],
+      );
       final container = ProviderContainer();
       final combatController = container.read(combatProvider.notifier);
       final runController = container.read(runProvider.notifier);
@@ -435,464 +214,993 @@ void main() {
     });
   });
 
-  group('Act bracket factor & tier unlock helpers', () {
-    test('getHpMultiplier no longer double-counts act — act only moves through the bracket factor', () {
-      expect(
-        EncounterSystem.getHpMultiplier(enemyLevel: 1, act: 1, isBoss: false, isElite: false),
-        closeTo(1.0, 0.0001),
-      );
-      expect(
-        EncounterSystem.getHpMultiplier(enemyLevel: 1, act: 3, isBoss: false, isElite: false),
-        closeTo(1.35, 0.0001),
-      );
-    });
+  // Le moteur des rencontres (vague 7, lot 2, C1 a C19) : le m d un noeud,
+  // les places, un tier et un ennemi par place, puis la recompense.
+  final ratData = EnemyData(
+    id: 'rat',
+    maxHp: 8,
+    baseDamage: 3,
+    spritePath: '',
+    critChance: 5,
+    place: 0.5,
+    intents: [attackIntent(3)],
+  );
+  final slimeData = EnemyData(
+    id: 'slime',
+    maxHp: 18,
+    baseDamage: 4,
+    spritePath: '',
+    critChance: 5,
+    intents: [attackIntent(4)],
+  );
+  final goblinData = EnemyData(
+    id: 'goblin',
+    maxHp: 28,
+    baseDamage: 5,
+    spritePath: '',
+    critChance: 10,
+    intents: [attackIntent(5)],
+  );
+  final squeletteData = EnemyData(
+    id: 'squelette',
+    maxHp: 22,
+    baseDamage: 8,
+    spritePath: '',
+    tier: 2,
+    critChance: 10,
+    intents: [attackIntent(8)],
+  );
 
-    test('getDamageMultiplier no longer double-counts act — act only moves through the bracket factor', () {
-      expect(
-        EncounterSystem.getDamageMultiplier(enemyLevel: 1, act: 1, isBoss: false, isElite: false),
-        closeTo(1.0, 0.0001),
+  double placesOf(Encounter encounter) => encounter.enemies.fold<double>(
+        0,
+        (sum, e) => sum + EncounterSystem.footprint(e.data).places,
       );
-      expect(
-        EncounterSystem.getDamageMultiplier(enemyLevel: 1, act: 3, isBoss: false, isElite: false),
-        closeTo(1.25, 0.0001),
-      );
-    });
 
-    test('getHpMultiplier combines enemy level, act bracket and elite multiplier correctly', () {
-      final enemyLevel = EncounterSystem.getEnemyLevel(
-        playerLevel: 3,
-        isBoss: false,
+  Encounter compose(
+    List<EnemyData> pool, {
+    int act = 1,
+    MapNodeType type = MapNodeType.combat,
+    Random? random,
+  }) =>
+      EncounterSystem.compose(
+        rules: rules,
+        pool: pool,
+        act: act,
+        isBoss: type == MapNodeType.boss,
+        isElite: type == MapNodeType.elite,
+        random: random,
+      );
+
+  group('Le m et le nombre (C1 a C5)', () {
+    test('le m d un noeud : 1,6 au combat, 2,4 a l elite, 3,2 au boss de l '
+        'acte 4 ; 4,8 au champion', () {
+      expect(EncounterSystem.nodeCoefficient(rules, 4), closeTo(1.6, 1e-9));
+      expect(EncounterSystem.nodeCoefficient(rules, 4, isElite: true),
+          closeTo(2.4, 1e-9));
+      expect(EncounterSystem.nodeCoefficient(rules, 4, isBoss: true),
+          closeTo(3.2, 1e-9));
+      final crowned = EncounterSystem.scale(
+        rules,
+        [slimeData, slimeData],
+        act: 4,
         isElite: true,
+        champion: 1,
       );
-      final result = EncounterSystem.getHpMultiplier(
-        enemyLevel: enemyLevel,
-        act: 11,
-        isBoss: false,
-        isElite: true,
-      );
-      // enemyLevel = 3 + 1 (elite) = 4
-      // (1 + 0.06 * 3) * 4.4840334375 (act 11 bracket factor, 2-act bracket) * 1.5 (elite) = 7.936739184375
-      expect(result, closeTo(7.936739184375, 0.0001));
+      expect(crowned[0].coefficient, closeTo(2.4, 1e-9));
+      expect(crowned[1].coefficient, closeTo(4.8, 1e-9));
+
+      // La composition pose le m de son noeud, et le m de l acte sur la
+      // rencontre (C18).
+      final random = Random(41);
+      for (final (type, m) in [
+        (MapNodeType.combat, 1.6),
+        (MapNodeType.elite, 2.4),
+        (MapNodeType.boss, 3.2),
+      ]) {
+        for (var i = 0; i < 30; i++) {
+          final encounter =
+              compose([slimeData], act: 4, type: type, random: random);
+          expect(encounter.coefficient, closeTo(1.6, 1e-9));
+          expect(encounter.enemies, isNotEmpty);
+          for (final e in encounter.enemies) {
+            expect(
+              e.coefficient,
+              closeTo(e.isChampion ? 4.8 : m, 1e-9),
+              reason: '$type',
+            );
+          }
+        }
+      }
     });
 
-    test('getHpActFactor ramps gently within a 2-act bracket then jumps geometrically', () {
-      expect(EncounterSystem.getHpActFactor(1), closeTo(1.0, 0.0001));
-      expect(EncounterSystem.getHpActFactor(2), closeTo(1.05, 0.0001));
-      expect(EncounterSystem.getHpActFactor(3), closeTo(1.35, 0.0001));
-      expect(EncounterSystem.getHpActFactor(5), closeTo(1.8225, 0.0001));
-      expect(EncounterSystem.getHpActFactor(6), closeTo(1.913625, 0.0001));
-      expect(EncounterSystem.getHpActFactor(10), closeTo(3.4875815625, 0.0001));
-      expect(EncounterSystem.getHpActFactor(11), closeTo(4.4840334375, 0.0001));
-      expect(EncounterSystem.getHpActFactor(15), closeTo(8.1721509398, 0.0001));
+    test('les places tirees restent entre 1 + ⌊(a−1)/3⌋ et 1 + ⌊(a−1)/2⌋, '
+        'acte par acte de 1 a 25', () {
+      const expected = [
+        [1, 1], [1, 1], [1, 2], [2, 2], [2, 3], [2, 3], [3, 4], [3, 4], //
+        [3, 5], [4, 5], [4, 6], [4, 6], [5, 7], [5, 7], [5, 8], [6, 8],
+        [6, 9], [6, 9], [7, 10], [7, 10], [7, 11], [8, 11], [8, 12], [8, 12],
+        [9, 13],
+      ];
+      final random = Random(7);
+      for (var act = 1; act <= expected.length; act++) {
+        final range = EncounterSystem.placeRange(rules, act);
+        expect([range.min, range.max], expected[act - 1], reason: 'acte $act');
+        expect(range.min, 1 + (act - 1) ~/ 3, reason: 'acte $act');
+        expect(range.max, 1 + (act - 1) ~/ 2, reason: 'acte $act');
+
+        final seen = <int>{};
+        for (var i = 0; i < 200; i++) {
+          final encounter = compose(
+            [ratData, slimeData, goblinData],
+            act: act,
+            random: random,
+          );
+          expect(encounter.places, inInclusiveRange(range.min, range.max));
+          expect(placesOf(encounter), encounter.places, reason: 'acte $act');
+          seen.add(encounter.places);
+        }
+        expect(seen, {for (var n = range.min; n <= range.max; n++) n},
+            reason: 'acte $act');
+      }
     });
 
-    test('getDamageActFactor ramps gently within a 2-act bracket then jumps geometrically', () {
-      expect(EncounterSystem.getDamageActFactor(1), closeTo(1.0, 0.0001));
-      expect(EncounterSystem.getDamageActFactor(2), closeTo(1.03, 0.0001));
-      expect(EncounterSystem.getDamageActFactor(3), closeTo(1.25, 0.0001));
-      expect(EncounterSystem.getDamageActFactor(5), closeTo(1.5625, 0.0001));
-      expect(EncounterSystem.getDamageActFactor(6), closeTo(1.609375, 0.0001));
-      expect(EncounterSystem.getDamageActFactor(10), closeTo(2.5146484375, 0.0001));
-      expect(EncounterSystem.getDamageActFactor(11), closeTo(3.0517578125, 0.0001));
-      expect(EncounterSystem.getDamageActFactor(15), closeTo(4.7683715820, 0.0001));
-    });
-
-    test('getUnlockedTier stays at 1 for acts 1-5, unlocks 2 at act 6, unlocks 3 at act 11, then caps', () {
-      expect(EncounterSystem.getUnlockedTier(1), 1);
-      expect(EncounterSystem.getUnlockedTier(5), 1);
-      expect(EncounterSystem.getUnlockedTier(6), 2);
-      expect(EncounterSystem.getUnlockedTier(10), 2);
-      expect(EncounterSystem.getUnlockedTier(11), 3);
-      expect(EncounterSystem.getUnlockedTier(15), 3);
-      expect(EncounterSystem.getUnlockedTier(16), 3);
-      expect(EncounterSystem.getUnlockedTier(100), 3);
-    });
-
-    test('getMaxEnemiesForNormalCombat grows by 1 every act, starting at 1, unbounded', () {
-      expect(EncounterSystem.getMaxEnemiesForNormalCombat(1), 1);
-      expect(EncounterSystem.getMaxEnemiesForNormalCombat(2), 2);
-      expect(EncounterSystem.getMaxEnemiesForNormalCombat(5), 5);
-      expect(EncounterSystem.getMaxEnemiesForNormalCombat(11), 11);
-    });
-
-    test('getMaxEnemiesForElite grows by 1 every 2 acts, starting at 1, unbounded', () {
-      expect(EncounterSystem.getMaxEnemiesForElite(1), 1);
-      expect(EncounterSystem.getMaxEnemiesForElite(2), 1);
-      expect(EncounterSystem.getMaxEnemiesForElite(3), 2);
-      expect(EncounterSystem.getMaxEnemiesForElite(5), 3);
-      expect(EncounterSystem.getMaxEnemiesForElite(6), 3);
-      expect(EncounterSystem.getMaxEnemiesForElite(11), 6);
-    });
-
-    test('getMaxEnemiesForBoss grows by 1 every 5 acts, starting at 1, unbounded', () {
-      expect(EncounterSystem.getMaxEnemiesForBoss(1), 1);
-      expect(EncounterSystem.getMaxEnemiesForBoss(5), 1);
-      expect(EncounterSystem.getMaxEnemiesForBoss(6), 2);
-      expect(EncounterSystem.getMaxEnemiesForBoss(10), 2);
-      expect(EncounterSystem.getMaxEnemiesForBoss(11), 3);
-    });
-
-    test('getEnemyLevel depends only on player level and node type, never on act', () {
-      expect(
-        EncounterSystem.getEnemyLevel(playerLevel: 3, isBoss: false, isElite: false),
-        3,
-      );
-      expect(
-        EncounterSystem.getEnemyLevel(playerLevel: 3, isBoss: false, isElite: true),
-        4,
-      );
-      expect(
-        EncounterSystem.getEnemyLevel(playerLevel: 3, isBoss: true, isElite: false),
-        5,
-      );
-    });
-
-    test('calculateBudget counts 2 x deckFusionRanks in playerPower and the (act-1)*10 bonus in finalBudget', () {
-      final budget = EncounterSystem.calculateBudget(
-        playerLevel: 3,
-        act: 2,
-        playerMaxHp: 100,
-        playerMight: 0,
-        playerMaxMana: 3,
-        playerRelicsCount: 2,
-        deckFusionRanks: 10,
-        isBoss: false,
-        isElite: true,
-      );
-
-      // playerPower = 100 + (0*10) + (3*15) + (2*5) + 2 x 10 rangs = 175 :
-      // dix rangs de fusion pesent 20 (spec P-43 E3, §4.5).
-      expect(budget.playerPower, closeTo(175.0, 0.0001));
-      // expectedPower = 145 + (3-1)*15 + (2-1)*20 = 195
-      expect(budget.expectedPower, closeTo(195.0, 0.0001));
-      // baseBudget = 40 + (3-1)*10 + (2-1)*25 = 85
-      expect(budget.baseBudget, closeTo(85.0, 0.0001));
-      // powerRatio = 175/195, powerModifier = 1 + (powerRatio-1)*0.5
-      expect(budget.powerRatio, closeTo(175.0 / 195.0, 0.0001));
-      expect(budget.powerModifier, closeTo(0.9487179487179488, 0.0001));
-      expect(budget.nodeMultiplier, closeTo(1.5, 0.0001));
-      // finalBudget = 85 * 0.9487179487179488 * 1.5 + (2-1)*10 = 130.9615384615385
-      expect(budget.finalBudget, closeTo(130.9615384615385, 0.001));
-    });
-
-    test('calculateBudget matches the zero-fusion-rank, act-1 baseline used elsewhere', () {
-      // Un deck de communes et de signatures : zero rang, donc zero terme de
-      // deck, quelle que soit sa taille.
-      final budget = EncounterSystem.calculateBudget(
-        playerLevel: 1,
-        act: 1,
-        playerMaxHp: 100,
-        playerMight: 0,
-        playerMaxMana: 3,
-        playerRelicsCount: 0,
-        deckFusionRanks: 0,
-        isBoss: false,
-        isElite: false,
-      );
-      expect(budget.playerPower, closeTo(145.0, 0.0001));
-      expect(budget.expectedPower, closeTo(145.0, 0.0001));
-      expect(budget.baseBudget, closeTo(40.0, 0.0001));
-      expect(budget.nodeMultiplier, closeTo(1.0, 0.0001));
-      expect(budget.finalBudget, closeTo(40.0, 0.0001));
+    test('l elite tire ses places comme le combat de son acte', () {
+      final random = Random(3);
+      for (final (act, places) in [
+        (3, {1, 2}),
+        (5, {2, 3}),
+        (10, {4, 5}),
+      ]) {
+        final seen = <int>{};
+        for (var i = 0; i < 200; i++) {
+          final encounter = compose(
+            [slimeData, goblinData],
+            act: act,
+            type: MapNodeType.elite,
+            random: random,
+          );
+          seen.add(encounter.places);
+        }
+        expect(seen, places, reason: 'acte $act');
+      }
     });
   });
 
-  group('La place, le prix et le plateau (P-05 vague 4)', () {
-    final ratData = EnemyData(
-      id: 'rat',
-      maxHp: 8,
-      baseDamage: 3,
-      spritePath: '',
-      critChance: 5,
-      place: 0.5,
-      intents: [attackIntent(3)],
-    );
-    final slimeData = EnemyData(
-      id: 'slime',
-      maxHp: 18,
-      baseDamage: 4,
-      spritePath: '',
-      critChance: 5,
-      intents: [attackIntent(4)],
-    );
-    final goblinData = EnemyData(
-      id: 'goblin',
-      maxHp: 28,
-      baseDamage: 5,
-      spritePath: '',
-      critChance: 10,
-      intents: [attackIntent(5)],
-    );
+  group('Les tiers (C6 a C10)', () {
+    /// Les parts de tirage des tiers 1 a 5 d un noeud, en pour cent.
+    String draws(int act, {bool isBoss = false, bool isElite = false}) {
+      final weights = [
+        for (var tier = 1; tier <= 5; tier++)
+          EncounterSystem.tierWeight(
+            rules,
+            tier,
+            act,
+            isBoss: isBoss,
+            isElite: isElite,
+          ),
+      ];
+      final total = weights.fold<double>(0, (sum, w) => sum + w);
+      return [for (final w in weights) (100 * w / total).round()].join('/');
+    }
 
-    double price(EnemyData data) => EncounterSystem.calculateCombatRating(
-          data: data,
-          enemyLevel: 1,
-          act: 1,
-          isBoss: false,
-          isElite: false,
-        );
-
-    test('une demi-place coute la moitie du prix : le Rat a 11,65', () {
-      expect(price(ratData), closeTo(11.65, 0.01));
-      final full = EnemyData(
-        id: 'rat',
-        maxHp: 8,
-        baseDamage: 3,
-        spritePath: '',
-        critChance: 5,
-        place: 1,
-        intents: [attackIntent(3)],
-      );
-      expect(price(full), closeTo(23.3, 0.01));
-    });
-
-    test('les quatre ennemis d aujourd hui : leur prix, le Gobelin a 39 avec son larcin, le Squelette a 59,1 avec sa Faiblesse', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      EnemyData shipped(String id) =>
-          registry.enemies.firstWhere((enemy) => enemy.id == id);
-
-      expect(price(shipped('slime')), closeTo(27.9, 0.01));
-      expect(price(shipped('gobelin')), closeTo(39.0, 0.01));
-      expect(price(shipped('squelette')), closeTo(59.1, 0.01));
-      expect(price(shipped('orc')), closeTo(75.9, 0.01));
-    });
-
-    test(
-        'B130 sur les vingt-trois ennemis livres : le prix de la spec 4.7 et de B193, l XP aux 5 du dessous, l or a 5 + XP / 5, l Orc et le Squelette exceptes',
-        () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      expect(registry.enemies, hasLength(23));
-      const prices = {
-        'rat': 11.65,
-        'slime_givre': 31.8,
-        'slime_braise': 31.8,
-        'slime_orage': 33.9,
-        'araignee_venimeuse': 29.2,
-        'corbeau_charognard': 33.4,
-        'kobold_eclaireur': 32.9,
-        'gobelin': 39.0,
-        'slime': 27.9,
-        'squelette': 59.1,
-        'orc': 75.9,
-        'rat_alpha': 78.5,
-        'zombie_enrage': 53.5,
-        'loup_ombres': 48.9,
-        'voleur_cryptes': 54.2,
-        'golem_argile': 63.9,
-        'harpie': 54.2,
-        // Le tier 3 (B193), l Orc compris plus haut a son prix d aujourd hui.
-        'squelette_faucheuse': 82.5,
-        'necromancien_novice': 132.0,
-        'chevalier_dechu': 81.7,
-        'sorciere_marais': 71.2,
-        'ogre_bourrin': 89.0,
-        'gargouille_animee': 81.8,
-      };
-      for (final e in registry.enemies) {
-        expect(price(e), closeTo(prices[e.id]!, 0.01), reason: e.id);
-        if (e.id == 'orc' || e.id == 'squelette') continue;
-        expect(e.xp, (price(e) / 5).floor() * 5, reason: e.id);
-        expect(e.gold, 5 + e.xp ~/ 5, reason: e.id);
+    /// La part du tier 2 parmi [n] ennemis tires a un noeud de l acte [act],
+    /// sur un Slime du tier 1 et un Squelette du tier 2.
+    double tierTwoShare(int act, MapNodeType type, int seed, {int n = 600}) {
+      final random = Random(seed);
+      var tierTwo = 0;
+      var drawn = 0;
+      while (drawn < n) {
+        for (final e in compose(
+          [slimeData, squeletteData],
+          act: act,
+          type: type,
+          random: random,
+        ).enemies) {
+          drawn++;
+          if (e.data.tier == 2) tierTwo++;
+        }
       }
-      final orc = registry.enemies.firstWhere((e) => e.id == 'orc');
-      expect((orc.xp, orc.gold), (100, 25));
-      final squelette = registry.enemies.firstWhere((e) => e.id == 'squelette');
-      expect((squelette.xp, squelette.gold), (50, 15));
+      return tierTwo / drawn;
+    }
+
+    test('un tier pese 0 a l ouverture − 1, la moitie a l ouverture, plein a '
+        'l ouverture + 1', () {
+      double weight(int tier, int act) =>
+          EncounterSystem.tierWeight(rules, tier, act);
+
+      expect(weight(2, 5), 0);
+      expect(weight(2, 6), closeTo(0.5, 1e-9));
+      expect(weight(2, 7), closeTo(1, 1e-9));
+      expect(weight(3, 10), 0);
+      expect(weight(3, 11), closeTo(0.5, 1e-9));
+      expect(weight(3, 12), closeTo(1, 1e-9));
+      // Le tier 1 n'a pas de fondu.
+      expect(weight(1, 1), 1);
     });
 
-    test('le Necromancien livre : deux places, 132 avec son Squelette (B191, '
-        'B193)', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      EnemyData shipped(String id) =>
-          registry.enemies.firstWhere((enemy) => enemy.id == id);
-      final necro = shipped('necromancien_novice');
+    test('la projection a l acte 21 : 9/16/26/33/16 sur cinq tiers', () {
+      final weights = [
+        for (var tier = 1; tier <= 5; tier++)
+          EncounterSystem.tierWeight(rules, tier, 21),
+      ];
+      expect(weights[0], closeTo(0.282, 0.001));
+      expect(weights[1], closeTo(0.478, 0.001));
+      expect(weights[2], closeTo(0.810, 0.001));
+      expect(weights[3], closeTo(1, 1e-9));
+      expect(weights[4], closeTo(0.5, 1e-9));
+      expect(draws(21), '9/16/26/33/16');
+    });
 
-      expect(
-        EncounterSystem.footprint(necro),
-        (places: 2.0, enemies: 2),
+    test('l elite et le boss lisent les tiers trois actes en avance : tier 2 '
+        'a mi-poids a l acte 3', () {
+      expect(EncounterSystem.tierAct(rules, 3), 3);
+      expect(EncounterSystem.tierAct(rules, 3, isElite: true), 6);
+      expect(EncounterSystem.tierAct(rules, 3, isBoss: true), 6);
+      expect(draws(3), '100/0/0/0/0');
+      expect(draws(3, isElite: true), '67/33/0/0/0');
+      expect(draws(3, isBoss: true), '67/33/0/0/0');
+
+      // La composition tire a l acte de tier de son noeud.
+      expect(tierTwoShare(3, MapNodeType.combat, 1), 0);
+      expect(tierTwoShare(3, MapNodeType.elite, 2), closeTo(1 / 3, 0.05));
+      expect(tierTwoShare(3, MapNodeType.boss, 3, n: 400),
+          closeTo(1 / 3, 0.06));
+    });
+
+    test('l elite de l acte 18 tire comme le combat de l acte 21 : '
+        '9/16/26/33/16', () {
+      for (var tier = 1; tier <= 5; tier++) {
+        final combat = EncounterSystem.tierWeight(rules, tier, 21);
+        expect(
+          EncounterSystem.tierWeight(rules, tier, 18, isElite: true),
+          closeTo(combat, 1e-9),
+          reason: 'tier $tier, l age et le fondu',
+        );
+        expect(
+          EncounterSystem.tierWeight(rules, tier, 18, isBoss: true),
+          closeTo(combat, 1e-9),
+          reason: 'tier $tier',
+        );
+      }
+      expect(draws(18, isElite: true), '9/16/26/33/16');
+      expect(draws(18, isBoss: true), '9/16/26/33/16');
+      expect(draws(18), isNot('9/16/26/33/16'));
+    });
+
+    test('k : 0 au combat de l acte 5, 1 a l acte 6 ; 1 a l elite et au boss '
+        'de l acte 3', () {
+      int k(int tier, int act, {bool isBoss = false, bool isElite = false}) =>
+          EncounterSystem.openTierSteps(
+            rules,
+            tier,
+            act,
+            isBoss: isBoss,
+            isElite: isElite,
+          );
+
+      expect(k(1, 5), 0, reason: 'combat, acte 5');
+      expect(k(1, 6), 1, reason: 'combat, acte 6');
+      expect(k(1, 3), 0, reason: 'combat, acte 3');
+      expect(k(1, 3, isElite: true), 1, reason: 'elite, acte 3');
+      expect(k(1, 3, isBoss: true), 1, reason: 'boss, acte 3');
+      expect(k(1, 2, isElite: true), 0, reason: 'elite, acte 2');
+      expect(k(2, 6), 0);
+      expect(k(1, 21), 4);
+      expect(k(3, 21), 2);
+      expect(k(3, 6), 0, reason: 'au moins 0');
+
+      // La composition pose le k de son noeud.
+      final random = Random(43);
+      for (final (act, type, steps) in [
+        (3, MapNodeType.combat, 0),
+        (3, MapNodeType.elite, 1),
+        (3, MapNodeType.boss, 1),
+        (5, MapNodeType.combat, 0),
+        (6, MapNodeType.combat, 1),
+      ]) {
+        final encounter =
+            compose([slimeData], act: act, type: type, random: random);
+        expect(encounter.enemies, isNotEmpty);
+        for (final e in encounter.enemies) {
+          expect(e.openTierSteps, steps, reason: '$type acte $act');
+        }
+      }
+    });
+
+    test('un tier sans ennemi qui tienne ne se tire pas', () {
+      // Le seul ennemi du tier 2 prend sept places, deux de plus que le
+      // maximum de l acte 10 : il ne tient jamais, et son tier ne fait perdre
+      // aucune place.
+      final giant = EnemyData(
+        id: 'geant',
+        maxHp: 40,
+        baseDamage: 6,
+        spritePath: '',
+        tier: 2,
+        intents: [summonIntent(), attackIntent(6)],
+      ).withSummon(SummonLink(slimeData, 6));
+      expect(EncounterSystem.footprint(giant).places, 7);
+
+      final random = Random(11);
+      for (var i = 0; i < 100; i++) {
+        final encounter = compose([slimeData, giant], act: 10, random: random);
+        expect(encounter.enemies.map((e) => e.data.id).toSet(), {'slime'});
+        expect(placesOf(encounter), encounter.places);
+      }
+      // Sans ennemi qui tienne dans aucun tier, rien ne se tire.
+      expect(compose([giant], act: 10).enemies, isEmpty);
+    });
+  });
+
+  group('L echelle et la recompense (C3, C4, C11 a C13, C17)', () {
+    test('un Slime au combat de l acte 4 a 29 PV ; champion d elite de l acte '
+        '4 a 86 PV', () {
+      final random = Random(47);
+      for (var i = 0; i < 20; i++) {
+        for (final drawn in compose([slimeData], act: 4, random: random)
+            .enemies) {
+          expect(
+            CombatController.scaledShare(drawn, families: rules.families)
+                .stats
+                .maxPv,
+            29,
+          );
+        }
+        final elite = compose(
+          [slimeData],
+          act: 4,
+          type: MapNodeType.elite,
+          random: random,
+        );
+        final champion =
+            elite.enemies.singleWhere((e) => e.isChampion);
+        expect(
+          CombatController.scaledShare(champion, families: rules.families)
+              .stats
+              .maxPv,
+          86,
+        );
+      }
+    });
+
+    test('l XP d une composition vaut la recompense du noeud, a un pres par '
+        'ennemi, plateau et reserve compris', () {
+      final random = Random(5);
+      var sawReserve = false;
+      for (final type in [
+        MapNodeType.combat,
+        MapNodeType.elite,
+        MapNodeType.boss,
+      ]) {
+        final isBoss = type == MapNodeType.boss;
+        final isElite = type == MapNodeType.elite;
+        for (final act in [1, 4, 6, 12, 21, 30]) {
+          final encounter = compose(
+            [ratData, slimeData, goblinData, squeletteData, summonerTest],
+            act: act,
+            type: type,
+            random: random,
+          );
+          final reward = EncounterSystem.nodeReward(
+            rules,
+            act,
+            isBoss: isBoss,
+            isElite: isElite,
+          );
+          expect(encounter.reward, reward);
+          final enemies = encounter.enemies;
+          expect(enemies, isNotEmpty);
+          final entrants = EncounterSystem.boardEntrants(const [], [
+            for (final e in enemies)
+              CombatController.scaledShare(e, families: rules.families),
+          ]);
+          sawReserve |= entrants < enemies.length;
+
+          final xp = enemies.fold<int>(0, (sum, e) => sum + e.xp);
+          final gold = enemies.fold<int>(0, (sum, e) => sum + e.gold);
+          expect((xp - reward).abs(), lessThanOrEqualTo(0.5 * enemies.length),
+              reason: '$type acte $act');
+          expect((gold - reward * 0.26).abs(),
+              lessThanOrEqualTo(0.5 * enemies.length),
+              reason: '$type acte $act');
+          final total =
+              enemies.fold<double>(0, (sum, e) => sum + e.coefficient);
+          for (final e in enemies) {
+            expect(e.xp, (reward * e.coefficient / total).round());
+            expect(e.gold, (reward * 0.26 * e.coefficient / total).round());
+          }
+        }
+      }
+      expect(sawReserve, isTrue);
+    });
+
+    test('l elite de l acte 4 : 176 et 88 XP, 46 et 23 or', () {
+      final scaled = EncounterSystem.scale(
+        rules,
+        [slimeData, slimeData],
+        act: 4,
+        isElite: true,
+        champion: 1,
       );
-      // 72,9 propre (66,9 + 6 pour l invocation), plus un Squelette a 59,1.
-      expect(price(necro), closeTo(132.0, 0.01));
-      expect(price(necro) - price(shipped('squelette')), closeTo(72.9, 0.01));
-      expect((necro.xp, necro.gold), (130, 31));
+      expect([for (final e in scaled) e.xp], [88, 176]);
+      expect([for (final e in scaled) e.gold], [23, 46]);
+
+      // La composition : deux places a l acte 4, un champion et une escorte.
+      final random = Random(53);
+      for (var i = 0; i < 20; i++) {
+        final encounter = compose(
+          [slimeData],
+          act: 4,
+          type: MapNodeType.elite,
+          random: random,
+        );
+        expect(encounter.reward, 264);
+        final champion = encounter.enemies.singleWhere((e) => e.isChampion);
+        final escort = encounter.enemies.singleWhere((e) => !e.isChampion);
+        expect((champion.xp, escort.xp), (176, 88));
+        expect((champion.gold, escort.gold), (46, 23));
+      }
     });
 
-    EnemyIntent stealIntent() => EnemyIntent([
+    test('la recompense a son propre noeud : un m de boss a 3 laisse 556 XP au '
+        'boss de l acte 5', () {
+      final json = jsonDecode(
+        File('assets/data/encounters.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      (json['nodeMultipliers'] as Map<String, dynamic>)['boss'] = 3;
+      final heavy = EncounterRulesData.fromJson(json);
+
+      for (final (custom, m) in [(rules, 3.6), (heavy, 5.4)]) {
+        final boss = EncounterSystem.compose(
+          rules: custom,
+          pool: [slimeData],
+          act: 5,
+          isBoss: true,
+        );
+        expect(boss.reward, 556);
+        expect(boss.enemies.single.coefficient, closeTo(m, 1e-9));
+        expect(boss.enemies.single.xp, 556);
+        expect(boss.enemies.single.gold, 145);
+      }
+    });
+
+    test('un ennemi seul prend le m de son noeud et toute sa recompense : 28 '
+        'XP pour le Gobelin de l acte 1', () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      final gobelin =
+          registry.enemies.firstWhere((enemy) => enemy.id == 'gobelin');
+
+      final alone = EncounterSystem.alone(rules, gobelin, act: 1);
+      expect(alone.coefficient, closeTo(1, 1e-9));
+      expect(alone.xp, 28);
+      expect(alone.gold, 7);
+      expect(alone.isChampion, isFalse);
+
+      // L elite de l acte 4 : m 2,4, sans champion, 264 XP.
+      final elite =
+          EncounterSystem.alone(rules, slimeData, act: 4, isElite: true);
+      expect(elite.coefficient, closeTo(2.4, 1e-9));
+      expect(elite.openTierSteps, 1);
+      expect(elite.isChampion, isFalse);
+      expect(elite.xp, 264);
+      expect(elite.gold, 69);
+      expect(
+        EncounterSystem.alone(rules, slimeData, act: 5, isBoss: true)
+            .coefficient,
+        closeTo(3.6, 1e-9),
+      );
+    });
+
+    test('un invoque prend le m de son invocateur : 6,6 au champion d elite '
+        'de l acte 6, 2,6 au combat de l acte 7, 3,2 au boss de l acte 4', () {
+      // L invocateur de test est du tier 2 : ouvert au combat de l acte 7,
+      // et des l acte 3 a l elite et au boss.
+      for (final (type, act, m) in [
+        (MapNodeType.elite, 6, 6.6),
+        (MapNodeType.combat, 7, 2.6),
+        (MapNodeType.boss, 4, 3.2),
+      ]) {
+        final combat = container().read(combatProvider.notifier);
+        combat.initializeCombat(1, type, [summonerTest], act: act);
+        final summoner = combat.currentState.enemies.first;
+        expect(summoner.coefficient, closeTo(m, 1e-9), reason: '$type');
+        expect(combat.summon(summoner.id), isTrue);
+        final summoned = combat.currentState.enemies
+            .firstWhere((e) => e.summonerId == summoner.id);
+        expect(summoned.coefficient, closeTo(m, 1e-9), reason: '$type');
+        expect(summoned.xpReward, 0);
+      }
+    });
+  });
+
+  group('Le champion (A12, A13)', () {
+    test('le champion est un entrant, assis a l indice ⌊n/2⌋ des entrants '
+        '(B11)', () {
+      final random = Random(13);
+      final seats = <int>{};
+      for (var i = 0; i < 300; i++) {
+        // A l acte 30, six places au moins : la reserve se remplit.
+        final encounter = compose(
+          [slimeData, ratData, goblinData],
+          act: 30,
+          type: MapNodeType.elite,
+          random: random,
+        );
+        final champions = [
+          for (var j = 0; j < encounter.enemies.length; j++)
+            if (encounter.enemies[j].isChampion) j,
+        ];
+        final entrants = EncounterSystem.boardEntrants(const [], [
+          for (final e in encounter.enemies)
+            CombatController.scaledShare(e, families: rules.families),
+        ]);
+        expect(champions, hasLength(1));
+        expect(champions.single, entrants ~/ 2);
+        seats.add(entrants);
+      }
+      expect(seats.length, greaterThan(1));
+    });
+
+    test('le reste de l ordre et la reserve ne bougent pas : l ordre de l elite '
+        'est celui du combat normal, a l echange pres (B11)', () {
+      // Le meme tirage, sans le champion : un seul tier, donc l acte de tier
+      // n'y change rien ; le champion se tire apres les ennemis.
+      for (var seed = 0; seed < 200; seed++) {
+        final act = [2, 3, 30][seed % 3];
+        final pool = [ratData, slimeData, goblinData];
+        final plain = compose(pool, act: act, random: Random(seed));
+        final elite = compose(
+          pool,
+          act: act,
+          type: MapNodeType.elite,
+          random: Random(seed),
+        );
+        final ids = [for (final e in plain.enemies) e.data.id];
+        final eliteIds = [for (final e in elite.enemies) e.data.id];
+        final entrants = EncounterSystem.boardEntrants(const [], [
+          for (final e in elite.enemies)
+            CombatController.scaledShare(e, families: rules.families),
+        ]);
+        final middle = entrants ~/ 2;
+
+        // L'ancre : les deux tirages ont les memes ennemis et le meme nombre
+        // d'entrants ; un ecart ici est un tirage qui diverge, pas l'echange.
+        expect(eliteIds, hasLength(ids.length), reason: 'seed $seed');
+        expect(
+          EncounterSystem.boardEntrants(const [], [
+            for (final e in plain.enemies)
+              CombatController.scaledShare(e, families: rules.families),
+          ]),
+          entrants,
+          reason: 'seed $seed : le meme nombre d entrants',
+        );
+        expect(elite.enemies[middle].isChampion, isTrue, reason: 'seed $seed');
+        // La reserve : intacte.
+        expect(eliteIds.skip(entrants), ids.skip(entrants), reason: 'seed $seed');
+        // Les entrants : au plus deux places changent, le milieu et celle du
+        // champion tire, qui echangent leur ennemi.
+        final moved = [
+          for (var i = 0; i < entrants; i++)
+            if (eliteIds[i] != ids[i]) i,
+        ];
+        expect(moved.length, anyOf(0, 2), reason: 'seed $seed');
+        if (moved.isNotEmpty) {
+          expect(moved, contains(middle), reason: 'seed $seed');
+          final other = moved.firstWhere((i) => i != middle);
+          expect(eliteIds[middle], ids[other], reason: 'seed $seed');
+          expect(eliteIds[other], ids[middle], reason: 'seed $seed');
+        }
+      }
+    });
+
+    test('le champion est un entrant, et chacun peut l etre (B217)', () {
+      // L'indice tire avant l'echange : l'autre place de l'echange, ou le
+      // milieu quand rien n'a bouge (ambigu si un autre entrant porte le meme
+      // ennemi que le milieu : alors on ne compte pas).
+      final drawn = <int, Map<int, int>>{};
+      final pool = [ratData, slimeData, goblinData];
+      for (var seed = 0; seed < 1500; seed++) {
+        final plain = compose(pool, act: 30, random: Random(seed));
+        final elite = compose(
+          pool,
+          act: 30,
+          type: MapNodeType.elite,
+          random: Random(seed),
+        );
+        final ids = [for (final e in plain.enemies) e.data.id];
+        final eliteIds = [for (final e in elite.enemies) e.data.id];
+        final entrants = EncounterSystem.boardEntrants(const [], [
+          for (final e in elite.enemies)
+            CombatController.scaledShare(e, families: rules.families),
+        ]);
+        final middle = entrants ~/ 2;
+        final moved = [
+          for (var i = 0; i < entrants; i++)
+            if (eliteIds[i] != ids[i]) i,
+        ];
+        int? before;
+        if (moved.isNotEmpty) {
+          before = moved.firstWhere((i) => i != middle);
+        } else if (!{
+          for (var i = 0; i < entrants; i++)
+            if (i != middle) ids[i],
+        }.contains(ids[middle])) {
+          before = middle;
+        }
+        if (before == null) continue;
+        final counts = drawn.putIfAbsent(entrants, () => {});
+        counts[before] = (counts[before] ?? 0) + 1;
+      }
+      expect(drawn.keys.any((n) => n >= 3), isTrue);
+      for (final MapEntry(key: entrants, value: counts) in drawn.entries) {
+        if (entrants < 2) continue;
+        expect(counts.keys.toSet(), {for (var i = 0; i < entrants; i++) i},
+            reason: '$entrants entrants : $counts');
+      }
+    });
+
+    test('pas de champion hors de l elite', () {
+      final random = Random(17);
+      for (final type in [MapNodeType.combat, MapNodeType.boss]) {
+        for (var i = 0; i < 50; i++) {
+          final encounter = compose(
+            [ratData, slimeData, goblinData],
+            act: 8,
+            type: type,
+            random: random,
+          );
+          expect(encounter.enemies.any((e) => e.isChampion), isFalse);
+        }
+      }
+    });
+  });
+
+  group('Le boss (A14, A15, B233)', () {
+    test('un seul ennemi, le m du boss et toute la recompense du noeud', () {
+      final random = Random(19);
+      for (final (act, m) in [(1, 2.0), (4, 3.2), (10, 7.6)]) {
+        final encounter = compose(
+          [slimeData, goblinData, squeletteData],
+          act: act,
+          type: MapNodeType.boss,
+          random: random,
+        );
+        final boss = encounter.enemies.single;
+        expect(encounter.places, 1);
+        expect(encounter.reward, rules.rewardAt(act) * 2);
+        expect(boss.coefficient, closeTo(m, 1e-9), reason: 'acte $act');
+        expect(boss.xp, encounter.reward.round());
+      }
+    });
+
+    test('le boss ne tire jamais un ennemi de moins d une place', () {
+      final random = Random(23);
+      for (var i = 0; i < 100; i++) {
+        final encounter = compose(
+          [ratData, slimeData],
+          type: MapNodeType.boss,
+          random: random,
+        );
+        expect(encounter.enemies.single.data.id, 'slime');
+      }
+    });
+
+    test('un boss_ garde ses stats ecrites', () {
+      final custom = EnemyData(
+        id: 'boss_liche',
+        maxHp: 300,
+        baseDamage: 20,
+        spritePath: '',
+        intents: [attackIntent(20)],
+      );
+      final encounter = compose([custom], act: 6, type: MapNodeType.boss);
+      expect(encounter.enemies.single.coefficient, 1);
+      expect(encounter.enemies.single.xp, 630);
+      // Le boss de l acte 6 lit les tiers a l acte 9, ou le tier 2 est
+      // ouvert : la regle generale donnerait k = 1 a un tier 1. Ses stats
+      // ecrites couvrent ses effets (A14, B233).
+      expect(EncounterSystem.openTierSteps(rules, 1, 6, isBoss: true), 1);
+      expect(encounter.enemies.single.openTierSteps, 0);
+
+      final combat = container().read(combatProvider.notifier);
+      combat.initializeCombat(1, MapNodeType.boss, [custom], act: 6);
+      final boss = combat.currentState.enemies.single;
+      expect(boss.stats.maxPv, 300);
+      expect(boss.stats.might, 20);
+      expect(boss.openTierSteps, 0);
+      expect(boss.isBoss, isTrue);
+    });
+  });
+
+  group('L instance (A12, A19, C3, C13)', () {
+    test('m, k, le champion, l XP et l or survivent a copyWith et a '
+        'l aller-retour JSON', () {
+      final enemy = CombatController.scaledEnemy(
+        slimeTest,
+        families: rules.families,
+        coefficient: 2.5,
+        openTierSteps: 2,
+        isChampion: true,
+        xpReward: 101,
+        goldReward: 26,
+      );
+      expect(enemy.stats.maxPv, 45); // 18 x 2,5
+      expect(enemy.stats.might, 10); // 4 x 2,5
+
+      void expectKept(EnemyInstance e) {
+        expect(e.coefficient, 2.5);
+        expect(e.openTierSteps, 2);
+        expect(e.isChampion, isTrue);
+        expect(e.xpReward, 101);
+        expect(e.goldReward, 26);
+      }
+
+      expectKept(enemy.copyWith(loot: 3));
+      expectKept(EnemyInstance.fromJson(enemy.toJson()));
+
+      final plain = EnemyInstance.fromJson(
+        CombatController.scaledEnemy(slimeTest, families: rules.families).toJson(),
+      );
+      expect(plain.coefficient, 1);
+      expect(plain.openTierSteps, 0);
+      expect(plain.isChampion, isFalse);
+      expect(enemy.toJson().containsKey('share'), isFalse);
+      expect(plain.xpReward, 0);
+      expect(plain.goldReward, 0);
+    });
+
+    test('l ouverture pose sur chaque instance son m, k, son XP et son or', () {
+      final combat = container().read(combatProvider.notifier);
+      combat.initializeCombat(1, MapNodeType.elite, [goblinData], act: 6);
+      final state = combat.currentState;
+      final all = [...state.enemies, ...state.pendingEnemies];
+      expect(all.where((e) => e.isChampion), hasLength(1));
+      final total = all.fold<double>(0, (sum, e) => sum + e.coefficient);
+      for (final e in all) {
+        // L elite de l acte 6 : m 3,3, 6,6 au champion ; 472,5 de
+        // recompense.
+        expect(e.coefficient, closeTo(e.isChampion ? 6.6 : 3.3, 1e-9));
+        expect(e.stats.maxPv, (28 * e.hpCoefficient).round());
+        expect(e.openTierSteps, 1);
+        expect(e.xpReward, (472.5 * e.coefficient / total).round());
+        expect(e.goldReward, (472.5 * 0.26 * e.coefficient / total).round());
+        expect(e.stats.level, 1, reason: 'plus de niveau d ennemi');
+      }
+      expect(
+        state.scale,
+        const CombatScale(act: 6, isElite: true),
+      );
+    });
+  });
+
+  group('Le ratio de PV bonus (B228, B235)', () {
+    final brute = EnemyData(
+      id: 'brute_test',
+      maxHp: 30,
+      baseDamage: 5,
+      spritePath: 'brute.png',
+      shadowPath: 'brute_shadow.png',
+      intents: [
+        EnemyIntent([
           EnemyEffect(
             CardEffect(type: 'damage', value: 5),
             EnemyEffectTarget.hero,
           ),
-          EnemyEffect(
-            CardEffect(type: 'steal_gold', value: 5),
-            EnemyEffectTarget.hero,
-          ),
-        ]);
-
-    EnemyIntent poisonIntent() => EnemyIntent([
-          EnemyEffect(
-            CardEffect(type: 'damage', value: 1),
-            EnemyEffectTarget.hero,
-          ),
-          EnemyEffect(
-            CardEffect(
-              type: 'apply_status',
-              value: 1,
-              statusId: 'poison',
-              duration: 3,
-            ),
-            EnemyEffectTarget.hero,
-          ),
-        ]);
-
-    EnemyData withIntents(
-      List<EnemyIntent> intents, {
-      String id = 'goblin',
-      double place = 1.0,
-    }) =>
-        EnemyData(
-          id: id,
-          maxHp: 28,
-          baseDamage: 5,
-          spritePath: '',
-          critChance: 10,
-          place: place,
-          intents: intents,
-        );
-
-    test('le Voleur et la Harpie de test coutent 54,2', () {
-      EnemyData tier2(String id, List<EnemyIntent> intents) => EnemyData(
-            id: id,
-            maxHp: 20,
-            baseDamage: 6,
-            spritePath: '',
-            critChance: 10,
-            tier: 2,
-            intents: intents,
-          );
-      final voleur = tier2('voleur', [
-        EnemyIntent([
-          EnemyEffect(
-            CardEffect(type: 'break_armor', value: 8),
-            EnemyEffectTarget.hero,
-          ),
         ]),
-        attackIntent(6),
-      ]);
-      final harpie = tier2('harpie', [
-        EnemyIntent([
-          EnemyEffect(
-            CardEffect(type: 'damage', value: 6),
-            EnemyEffectTarget.hero,
-          ),
-          EnemyEffect(
-            CardEffect(
-              type: 'apply_status',
-              value: 1,
-              statusId: 'vulnerable',
-              duration: 2,
-            ),
-            EnemyEffectTarget.hero,
-          ),
-        ]),
-        attackIntent(7),
-      ]);
-      expect(voleur.carriesEffect, isTrue);
-      expect(harpie.carriesEffect, isTrue);
-      expect(price(voleur), closeTo(54.2, 0.01));
-      expect(price(harpie), closeTo(54.2, 0.01));
+      ],
+    );
+
+    test('le ratio livre vaut 1 : les PV suivent m entier (B235) ; a 0,7, ils '
+        'ne prendraient que 0,7 du bonus de m', () {
+      expect(rules.hpBonusRatio, 1);
+      expect(EnemyInstance.hpCoefficientOf(1, 0.7), 1);
+      expect(EnemyInstance.hpCoefficientOf(7, 0.7), closeTo(5.2, 1e-9));
+      expect(EnemyInstance.hpCoefficientOf(7, 1), 7,
+          reason: 'a 1, les PV suivent m entier');
+
+      final drawn = EncounterSystem.alone(rules, brute, act: 4);
+      final m = drawn.coefficient;
+      expect(drawn.hpCoefficient, closeTo(m, 1e-9));
+      final enemy =
+          CombatController.scaledShare(drawn, families: rules.families);
+      expect(enemy.stats.maxPv, (30 * m).round());
+      expect(enemy.stats.might, (5 * m).round());
+      expect(EnemyInstance.fromJson(enemy.toJson()).hpBonusRatio, 1);
+      expect(enemy.copyWith(coefficient: 3).hpCoefficient, closeTo(3, 1e-9),
+          reason: 'le ratio suit un m reecrit');
     });
 
-    test('un coup percant paie un effet : un Chevalier de test a 81,7', () {
-      // B193 : 40 PV · 9 dégâts · 15 % ; Taille 9, Armure +12, Frappe
-      // perçante 11 ; 75,7 sans effet, l'Armure ne payant rien.
-      EnemyData knight({required bool pierces}) => EnemyData(
-            id: 'chevalier',
-            maxHp: 40,
-            baseDamage: 9,
-            spritePath: '',
-            critChance: 15,
-            tier: 3,
-            intents: [
-              attackIntent(9),
-              guardIntent(12),
-              EnemyIntent([
-                EnemyEffect(
-                  CardEffect(type: 'damage', value: 11),
-                  EnemyEffectTarget.hero,
-                  pierce: pierces ? 100 : null,
-                ),
-              ]),
-            ],
+    test('un ennemi boss_ garde ses PV ecrits', () {
+      final custom = EnemyData(
+        id: 'boss_liche',
+        maxHp: 300,
+        baseDamage: 20,
+        spritePath: '',
+        intents: [attackIntent(20)],
+      );
+      final drawn =
+          EncounterSystem.alone(rules, custom, act: 6, isBoss: true);
+      expect(drawn.hpCoefficient, 1);
+      expect(
+        CombatController.scaledShare(drawn, families: rules.families)
+            .stats
+            .maxPv,
+        300,
+      );
+    });
+  });
+
+  group('Le ratio d attaque (B226)', () {
+    test('a l elite, chaque ennemi prend 0,8 x m en attaque ; au combat et au '
+        'boss, m entier ; un boss_ garde 1', () {
+      final random = Random(31);
+      for (final (type, ratio) in [
+        (MapNodeType.combat, 1.0),
+        (MapNodeType.elite, 0.8),
+        (MapNodeType.boss, 1.0),
+      ]) {
+        for (final act in [1, 4, 6, 12]) {
+          final encounter = compose(
+            [ratData, slimeData, goblinData, squeletteData],
+            act: act,
+            type: type,
+            random: random,
           );
-      expect(knight(pierces: true).carriesEffect, isTrue);
-      expect(price(knight(pierces: true)), closeTo(81.7, 0.01));
-      expect(knight(pierces: false).carriesEffect, isFalse);
-      expect(price(knight(pierces: false)), closeTo(75.7, 0.01));
-    });
-
-    test('un ennemi qui porte un effet paie 6, une fois', () {
-      expect(
-        price(withIntents([attackIntent(5), stealIntent()])),
-        closeTo(39.0, 0.01),
-      );
-      expect(
-        price(withIntents([attackIntent(5), stealIntent(), poisonIntent()])),
-        closeTo(39.0, 0.01),
-      );
-    });
-
-    test('la Puissance et l Armure ne paient rien', () {
-      final plain = withIntents([attackIntent(5)], id: 'orc');
-      final buffed = withIntents(
-        [attackIntent(5), guardIntent(5), mightIntent(1)],
-        id: 'orc',
-      );
-      expect(buffed.carriesEffect, isFalse);
-      expect(price(buffed), closeTo(price(plain), 0.001));
-    });
-
-    test('le prix d un effet ne suit pas l acte, la place le divise', () {
-      double gap(double place) {
-        double at(List<EnemyIntent> intents) =>
-            EncounterSystem.calculateCombatRating(
-              data: withIntents(intents, place: place),
-              enemyLevel: 1,
-              act: 7,
-              isBoss: false,
-              isElite: true,
+          for (final e in encounter.enemies) {
+            expect(
+              e.attackCoefficient,
+              closeTo(e.coefficient * ratio, 1e-9),
+              reason: '$type acte $act',
             );
-        return at([attackIntent(5), stealIntent()]) - at([attackIntent(5)]);
+          }
+        }
       }
-
-      expect(gap(1.0), closeTo(6.0, 0.001));
-      expect(gap(0.5), closeTo(3.0, 0.001));
+      final custom = EnemyData(
+        id: 'boss_liche',
+        maxHp: 300,
+        baseDamage: 20,
+        spritePath: '',
+        intents: [attackIntent(20)],
+      );
+      expect(
+        compose([custom], act: 6, type: MapNodeType.boss)
+            .enemies
+            .single
+            .attackCoefficient,
+        1,
+      );
     });
 
-    test('carriesEffect : une ligne priced ; des quatre ennemis d aujourd hui, le Gobelin et le Squelette', () async {
-      expect(withIntents([attackIntent(1), poisonIntent()]).carriesEffect, isTrue);
-      expect(withIntents([attackIntent(5)]).carriesEffect, isFalse);
+    test('l elite seule de l acte 4 : PV a m, degats et Puissance de frappe a '
+        '0,8 x m, le Feu et le Poison a racine de m (B227)', () {
+      // Les PV au ratio de PV bonus (B228).
+      final burner = EnemyData(
+        id: 'braise_test',
+        maxHp: 18,
+        baseDamage: 3,
+        spritePath: 'braise.png',
+        shadowPath: 'braise_shadow.png',
+        intents: [
+          EnemyIntent([
+            EnemyEffect(
+              CardEffect(type: 'damage', value: 3),
+              EnemyEffectTarget.hero,
+            ),
+            EnemyEffect(
+              CardEffect(type: 'apply_status', value: 1, statusId: 'burn'),
+              EnemyEffectTarget.hero,
+            ),
+          ]),
+          EnemyIntent([
+            EnemyEffect(
+              CardEffect(type: 'damage', value: 3),
+              EnemyEffectTarget.hero,
+            ),
+            EnemyEffect(
+              CardEffect(
+                type: 'apply_status',
+                value: 2,
+                statusId: 'poison',
+                duration: 3,
+              ),
+              EnemyEffectTarget.hero,
+            ),
+          ]),
+        ],
+      );
+      final drawn = EncounterSystem.alone(rules, burner, act: 4, isElite: true);
+      final m = drawn.coefficient;
+      expect(drawn.attackCoefficient, closeTo(0.8 * m, 1e-9));
 
-      final registry = await loadGameDataRegistry(rootBundle);
-      for (final id in ['slime', 'gobelin', 'squelette', 'orc']) {
-        expect(
-          registry.enemies.firstWhere((enemy) => enemy.id == id).carriesEffect,
-          id == 'gobelin' || id == 'squelette' ? isTrue : isFalse,
-          reason: id,
-        );
+      final enemy =
+          CombatController.scaledShare(drawn, families: rules.families);
+      expect(enemy.stats.maxPv, (18 * drawn.hpCoefficient).round());
+      expect(enemy.stats.might, (3 * 0.8 * m).round());
+      List<int> shown(EnemyIntent intent) => [
+            for (final e in enemy.copyWith(currentIntent: intent)
+                .effectiveIntent!
+                .effects)
+              e.effect.value,
+          ];
+      expect(shown(burner.intents[0]),
+          [(3 * 0.8 * m).round(), (1 * sqrt(m)).round()]);
+      expect(shown(burner.intents[1]),
+          [(3 * 0.8 * m).round(), (2 * sqrt(m)).round()]);
+      expect(EnemyInstance.fromJson(enemy.toJson()).attackCoefficient,
+          closeTo(0.8 * m, 1e-9));
+      expect(enemy.copyWith(coefficient: 2).attackCoefficient, closeTo(1.6, 1e-9),
+          reason: 'le ratio suit un m reecrit');
+    });
+
+    test('l ouverture d une elite pose le coefficient d attaque ; un combat '
+        'normal garde m', () {
+      for (final (type, ratio) in [
+        (MapNodeType.elite, 0.8),
+        (MapNodeType.combat, 1.0),
+      ]) {
+        final combat = container().read(combatProvider.notifier);
+        combat.initializeCombat(1, type, [goblinData], act: 6);
+        final state = combat.currentState;
+        for (final e in [...state.enemies, ...state.pendingEnemies]) {
+          expect(e.attackCoefficient, closeTo(e.coefficient * ratio, 1e-9));
+          expect(e.stats.might, (5 * e.attackCoefficient).round());
+          expect(e.stats.maxPv, (28 * e.hpCoefficient).round());
+        }
       }
+    });
+
+    test('un invoque prend le coefficient d attaque de son invocateur', () {
+      final combat = container().read(combatProvider.notifier);
+      combat.initializeCombat(1, MapNodeType.elite, [summonerTest], act: 6);
+      final summoner = combat.currentState.enemies
+          .firstWhere((e) => e.data.summon != null);
+      expect(combat.summon(summoner.id), isTrue);
+      final summoned = combat.currentState.enemies
+          .firstWhere((e) => e.summonerId == summoner.id);
+      expect(summoned.attackCoefficient, summoner.attackCoefficient);
+      expect(summoned.coefficient, summoner.coefficient);
+    });
+  });
+
+  group('La place et le plateau (P-05 vague 4)', () {
+    // Le Rat tient une place entiere depuis le playtest du 08/12 : il ne vient
+    // plus en paire, et le Rat alpha reserve une place par Rat qu il appelle.
+    test('le Rat livre vient seul ; le Rat alpha livre tient trois places avec '
+        'ses deux Rats et sort toujours a l acte 6', () async {
+      final registry = await loadGameDataRegistry(rootBundle);
+      final pool = registry.enemies;
+      final alpha = pool.firstWhere((enemy) => enemy.id == 'rat_alpha');
+
+      expect(EncounterSystem.footprint(alpha), (places: 3.0, enemies: 3));
+
+      for (var seed = 0; seed < 300; seed++) {
+        final encounter = compose(pool, act: 1, random: Random(seed));
+        final rats = encounter.enemies.where((e) => e.data.id == 'rat');
+        if (rats.isNotEmpty) {
+          expect(encounter.enemies, hasLength(1), reason: 'graine $seed');
+        }
+      }
+
+      var withAlpha = 0;
+      for (var seed = 0; seed < 1000; seed++) {
+        final encounter = compose(pool, act: 6, random: Random(seed));
+        expect(placesOf(encounter), lessThanOrEqualTo(encounter.places),
+            reason: 'graine $seed');
+        if (encounter.enemies.any((e) => e.data.id == 'rat_alpha')) {
+          withAlpha++;
+          expect(encounter.places, greaterThanOrEqualTo(3),
+              reason: 'graine $seed');
+        }
+      }
+      expect(withAlpha, greaterThan(0));
     });
 
     test('a l acte 1, un Rat tire ne laisse tirer qu un Rat', () {
       final seen = <String>{};
       for (var i = 0; i < 200; i++) {
         final ids = [
-          for (final enemy in EncounterSystem.generateEnemiesForLevel(
-            1,
-            [ratData, slimeData],
-            nodeType: MapNodeType.combat,
-            act: 1,
-          ))
-            enemy.id,
+          for (final enemy in compose([ratData, slimeData]).enemies)
+            enemy.data.id,
         ];
         expect(ids, anyOf(equals(['slime']), equals(['rat', 'rat'])));
         seen.add(ids.join(','));
@@ -907,21 +1215,17 @@ void main() {
           MapNodeType.elite,
           MapNodeType.boss,
         ]) {
-          final cap = switch (type) {
-            MapNodeType.boss => EncounterSystem.getMaxEnemiesForBoss(act),
-            MapNodeType.elite => EncounterSystem.getMaxEnemiesForElite(act),
-            _ => EncounterSystem.getMaxEnemiesForNormalCombat(act),
-          };
+          final cap = type == MapNodeType.boss
+              ? 1
+              : EncounterSystem.placeRange(rules, act).max;
           for (var i = 0; i < 30; i++) {
-            final drawn = EncounterSystem.generateEnemiesForLevel(
-              1,
+            final drawn = compose(
               [ratData, slimeData, goblinData],
-              nodeType: type,
               act: act,
-              playerMaxHp: 500,
+              type: type,
             );
-            final places = drawn.fold<double>(0, (sum, e) => sum + e.place);
-            expect(places, lessThanOrEqualTo(cap), reason: '$type acte $act');
+            expect(placesOf(drawn), lessThanOrEqualTo(cap),
+                reason: '$type acte $act');
           }
         }
       }
@@ -1023,38 +1327,14 @@ void main() {
       expect(EncounterSystem.fitsOnBoard(slimes(3), s), isTrue);
     });
 
-    test('prix : 55,2 propre, 78,5 avec ses deux invoques ; 55,2 sans '
-        'invocation resolue', () {
-      double price(EnemyData data) => EncounterSystem.calculateCombatRating(
-            data: data,
-            enemyLevel: 1,
-            act: 1,
-            isBoss: false,
-            isElite: false,
-          );
-
-      expect(price(summonerTest), closeTo(78.5, 0.01));
-      expect(price(summonerSansLien), closeTo(55.2, 0.01));
-    });
-
     test('composition : un invocateur decompte place + max x place de l '
         'invoque', () {
-      final cap = EncounterSystem.getMaxEnemiesForNormalCombat(6);
+      final cap = EncounterSystem.placeRange(rules, 6).max;
       var sawSummoner = false;
       for (var i = 0; i < 200; i++) {
-        final drawn = EncounterSystem.generateEnemiesForLevel(
-          1,
-          [summonerTest, slimeTest],
-          nodeType: MapNodeType.combat,
-          act: 6,
-          playerMaxHp: 500,
-        );
-        final places = drawn.fold<double>(
-          0,
-          (sum, e) => sum + EncounterSystem.footprint(e).places,
-        );
-        expect(places, lessThanOrEqualTo(cap));
-        sawSummoner |= drawn.any((e) => e.id == summonerTest.id);
+        final drawn = compose([summonerTest, slimeTest], act: 6);
+        expect(placesOf(drawn), lessThanOrEqualTo(cap));
+        sawSummoner |= drawn.enemies.any((e) => e.data.id == summonerTest.id);
       }
       expect(sawSummoner, isTrue);
     });

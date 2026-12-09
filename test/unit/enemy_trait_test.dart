@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
@@ -183,48 +182,6 @@ void main() {
           ),
         ),
       );
-    });
-
-    test('carriesEffect : un trait suffit, et le +6 ne se compte qu une fois',
-        () {
-      double price(EnemyData data) => EncounterSystem.calculateCombatRating(
-            data: data,
-            enemyLevel: 1,
-            act: 1,
-            isBoss: false,
-            isElite: false,
-          );
-
-      final plain = EnemyData.fromJson(enemy(null));
-      final dodging = EnemyData.fromJson(enemy([
-        {'type': 'dodge', 'chance': 20},
-      ]));
-      expect(plain.carriesEffect, isFalse);
-      expect(dodging.carriesEffect, isTrue);
-      expect(price(dodging), closeTo(price(plain) + 6, 0.001));
-
-      final freezeHit = {
-        'effects': [
-          {'type': 'damage', 'value': 3, 'target': 'hero'},
-          {
-            'type': 'apply_status',
-            'value': 2,
-            'statusId': 'freeze',
-            'target': 'hero',
-          },
-        ],
-      };
-      final bare = EnemyData.fromJson(enemy(null, intents: [
-        {
-          'effects': [
-            {'type': 'damage', 'value': 3, 'target': 'hero'},
-          ],
-        },
-      ]));
-      final both = EnemyData.fromJson(enemy([freezeRiposte()], intents: [
-        freezeHit,
-      ]));
-      expect(price(both), closeTo(price(bare) + 6, 0.001));
     });
 
     test('withChance garde le genre et les effets ; le constructeur admet 0',

@@ -16,7 +16,8 @@
       "scaleWith": {
         "source": "cardsPlayedThisTurn",
         "ratio": 2
-      }
+      },
+      "mightRatio": 1
     }
   ]
 }

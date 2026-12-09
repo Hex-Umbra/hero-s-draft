@@ -254,9 +254,10 @@ class DebugActions {
   /// plein.
   static const int maxEnemiesOnBoard = EncounterSystem.boardEnemies;
 
-  /// Fait entrer un ennemi de [data] sur le plateau, aux PV et a la Puissance
-  /// d'un combat normal de l'acte et du niveau courants, intention tiree.
-  /// Rien hors d'un combat en cours, ni au-dela de [maxEnemiesOnBoard].
+  /// Fait entrer un ennemi de [data] sur le plateau, intention tiree, a
+  /// l'echelle d'un ennemi seul au noeud courant : son m, sans champion, et
+  /// toute sa recompense (vague 7, lot 2, C17). Rien hors d'un combat en
+  /// cours, ni au-dela de [maxEnemiesOnBoard].
   static void spawnEnemy(RefReader read, EnemyData data) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
@@ -264,17 +265,18 @@ class DebugActions {
     if (state.isCombatEnded || state.enemies.length >= maxEnemiesOnBoard) {
       return;
     }
-    final run = read(runProvider);
-    final enemy = CombatController.scaledEnemy(
+    final node = state.scale;
+    final rules = read(encounterRulesProvider);
+    final alone = EncounterSystem.alone(
+      rules,
       data,
-      enemyLevel: EncounterSystem.getEnemyLevel(
-        playerLevel: run.heroStats.level,
-        isBoss: false,
-        isElite: false,
-      ),
-      act: run.act,
-      isBoss: false,
-      isElite: false,
+      act: node.act,
+      isBoss: node.isBoss,
+      isElite: node.isElite,
+    );
+    final enemy = CombatController.scaledShare(
+      alone,
+      families: rules.families,
     );
     // Il tire sur le plateau où il arrive, lui compris (A27).
     final arrival = [...state.enemies, enemy];

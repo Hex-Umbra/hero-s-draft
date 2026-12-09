@@ -15,8 +15,8 @@
 | # | Mécanisme | Ce qu'il fait | Ennemis qui s'en servent | Côté héros | Vague | Décisions |
 |:---:|:---|:---|:---|:---:|:---:|:---|
 | 1 | **Le langage des intentions** | Une intention est une liste d'effets, celle des cartes ; un effet part d'un lanceur, héros ou ennemi, vers sa cible | tous | ✅ les cartes | **3** | B1, B6, B62 |
-| 2 | **Le prix d'un effet** | Ce qu'un effet ajoute au coût d'un ennemi dans le budget d'un combat ; sans lui, un ennemi qui empoisonne « ne coûte rien » | tous les ennemis neufs | — | **4**, revu en **7** | B58 (+6), B64 |
-| 3 | **La demi-place** | Un ennemi prend une part de place à la composition d'un combat : deux rats pour une place ; le plateau porte six cartes au plus | Rat | — | **4** | B3, B28, B7, B17, B30 |
+| 2 | ~~**Le prix d'un effet**~~ — **retiré par B229** | Ce qu'un effet ajoutait au coût d'un ennemi dans le budget d'un combat. Le budget sorti à la vague 7 (lot 2, C15, C16), la force d'un ennemi vient de l'acte et du nœud : plus aucun prix ne se compte | — | — | **4**, retiré en **7** | B58 (+6), B64, B229 |
+| 3 | **La demi-place** | Un ennemi prend une part de place à la composition d'un combat : deux rats pour une place ; le plateau porte six cartes au plus. Le format l'admet toujours, mais plus aucun ennemi ne la porte : le Rat tient une place entière depuis le 08/12 (B225) | — (le Rat jusqu'au 08/12) | — | **4** | B3, B28, B7, B17, B30 |
 | 4 | **Plusieurs coups** | Une attaque en N coups, chacun résolu à part ; se lit « 3×2 », l'icône suit le total | Loup des ombres | ✅ `hits` | **5** | B54, B170 |
 | 5 | **Poser un statut ou une charge** | Poison, Faiblesse, Vulnérable, Gel, Feu, Foudre, sur le héros | Araignée, slimes de givre, de braise et d'orage ; puis Squelette, Zombie, Harpie, Faucheuse, Sorcière ; Élémentaires, Aberration, Chimère | ✅ | **4** | B5, B53, B167 |
 | 6 | **Vol de vie** | L'ennemi se soigne d'une part des dégâts qu'il inflige | Corbeau | ✅ statut et rune | **4** | B53 |
@@ -34,6 +34,8 @@
 | 18 | **Les dégâts différés** | Une marque posée sur le héros, qui frappe plus tard | Cavalier de la mort | ~ le Feu, qui se résout au tour du héros | **9** | B59 |
 | 19 | **Le tier boss** | Une réserve de boss à part, hors de l'échelle 1 à 5, sans les multiplicateurs des boss d'aujourd'hui (×3 en PV et en dégâts) | boss | — | **10** | B47 |
 | 20 | **La riposte** | Un trait, comme l'esquive : quand le héros attaque son porteur, celui-ci a une chance de résoudre une liste d'effets sur lui — lui poser un statut ou une charge, ou contre-attaquer. Un jet par coup ; tout coup du héros qui inflige des dégâts, ni Poison ni Feu ; s'ajoute à ce que le porteur pose en attaquant ; un porteur tué par le coup ou un coup esquivé ne la déclenche pas ; un héros gelé en plein tour suit la règle du Gel (B132 à B135, B137) | slimes de givre, de braise et d'orage (50 %, 1 charge) ; la contre-attaque en dégâts avec son premier ennemi, à désigner | ~ les épines dues au lot Rempart en seraient le cas à 100 % | **4** | B71, B132 à B137 |
+
+**La famille d'une valeur** (PV, douce, telle qu'écrite : comment elle suit la difficulté) se lit par type d'effet dans la section `families` de [`assets/data/encounters.json`](../../assets/data/encounters.json), seule source (vague 7, A17) ; elle n'est copiée nulle part ici.
 
 Le code porte déjà deux coutures dormantes pour le #19 : un identifiant de boss sur le nœud de carte, toujours vide, et le préfixe `boss_`, qu'aucun fichier n'emploie et qui dispense des multiplicateurs.
 

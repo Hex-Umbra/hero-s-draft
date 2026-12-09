@@ -91,6 +91,40 @@ void main() {
       expect(withStatus.toJson(), status);
     });
 
+    test(
+        'addEffect lit mightRatio, 0 par defaut, le transmet a l effet et le '
+        'reecrit ; hors de [0, 1] ou hors damage et apply_status, refuse '
+        '(B236)', () {
+      final bare = {
+        'type': 'addEffect',
+        'effect': 'apply_status',
+        'valuePerLevel': 1,
+        'statusId': 'burn',
+        'durationPerLevel': 1,
+      };
+      final plain = CardDelta.fromJson(bare) as AddEffectDelta;
+      expect(plain.mightRatio, 0);
+      expect(plain.effectAt(1).mightRatio, 0);
+      expect(plain.toJson().containsKey('mightRatio'), isFalse);
+
+      final linked = {...bare, 'mightRatio': 0.5};
+      final delta = CardDelta.fromJson(linked) as AddEffectDelta;
+      expect(delta.mightRatio, 0.5);
+      expect(delta.effectAt(2).mightRatio, 0.5);
+      expect(delta.toJson(), linked);
+
+      expect(() => CardDelta.fromJson({...bare, 'mightRatio': 1.5}),
+          _refused('mightRatio'));
+      expect(
+          () => CardDelta.fromJson({
+                'type': 'addEffect',
+                'effect': 'draw',
+                'valuePerLevel': 1,
+                'mightRatio': 1,
+              }),
+          _refused('mightRatio'));
+    });
+
     test('flatBonus sans effect, a valuePerLevel 0, ou a statusId hors '
         'apply_status est refuse', () {
       expect(() => CardDelta.fromJson({'type': 'flatBonus', 'valuePerLevel': 2}),
@@ -636,6 +670,33 @@ void main() {
       expect(text('shocking', 2), 'Applique 2 Foudre');
       expect(text('quick', 1), 'Pioche +1 carte(s)');
       expect(text('eco', 1), "Gagne +1 Mana à l'utilisation");
+    });
+
+    // Le moteur donne la Puissance de statut au premier statut pose, rune
+    // comprise (Q11, A15) : la ligne de cette rune-la la compte, les autres
+    // non.
+    test('les runes de statut livrees ne recoivent pas la Puissance (B236)',
+        () {
+      shippedRuneRegistry(const ['sharp', 'freezing', 'burning']);
+      final card = shippedCard('strike_basic');
+      expect(
+        ForgeUpgradeData.tooltipLines(
+            const ['sharp:1', 'freezing:1', 'burning:2'],
+            'fr',
+            card,
+            CardRarity.common,
+            statusBonus: 5),
+        [
+          'Tranchant 1 : ${shippedRune('sharp').getDescription(1, 'fr', card, CardRarity.common)}',
+          'Congelant 1 : Applique 1 Gel',
+          'Brûlant 2 : Applique 2 Feu',
+        ],
+      );
+      expect(
+        ForgeUpgradeData.tooltipLines(
+            const ['freezing:1'], 'fr', card, CardRarity.common),
+        ['Congelant 1 : Applique 1 Gel'],
+      );
     });
   });
 

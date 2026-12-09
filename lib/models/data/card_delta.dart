@@ -124,20 +124,28 @@ final class PercentBonusDelta extends CardDelta {
 /// Ajoute à la carte un effet de valeur `valuePerLevel × L` — et, pour un
 /// `apply_status`, de durée `durationPerLevel × L` —, résolu avant ceux de la
 /// carte, jamais multiplié par la rareté ni visé par un pourcentage : `quick`,
-/// `eco`, les trois runes élémentaires.
+/// `eco`, les trois runes élémentaires. Il reçoit la Puissance selon son
+/// [mightRatio], 0 s'il ne le déclare pas (B236).
 final class AddEffectDelta extends CardDelta {
   const AddEffectDelta({
     required this.effect,
     required this.valuePerLevel,
     this.statusId,
     this.durationPerLevel,
+    this.mightRatio = 0,
   });
 
   /// `statusId` et `durationPerLevel` sont exigés pour un `apply_status`, et
-  /// refusés pour tout autre type d'effet.
+  /// refusés pour tout autre type d'effet ; `mightRatio` suit la règle de
+  /// l'effet d'une carte (`CardEffect.readMightRatio`).
   factory AddEffectDelta._fromJson(Map<String, dynamic> json) {
     final effect = CardDelta._text(json, 'effect');
     final valuePerLevel = CardDelta._positive(json, 'valuePerLevel');
+    final mightRatio = CardEffect.readMightRatio(
+      json,
+      effect,
+      (key, why) => FormatException('deltas.$key ($effect) : $why'),
+    );
     if (effect != 'apply_status') {
       if (json.containsKey('statusId') || json.containsKey('durationPerLevel')) {
         throw FormatException(
@@ -145,13 +153,18 @@ final class AddEffectDelta extends CardDelta {
           'apply_status — reçus pour "$effect"',
         );
       }
-      return AddEffectDelta(effect: effect, valuePerLevel: valuePerLevel);
+      return AddEffectDelta(
+        effect: effect,
+        valuePerLevel: valuePerLevel,
+        mightRatio: mightRatio,
+      );
     }
     return AddEffectDelta(
       effect: effect,
       valuePerLevel: valuePerLevel,
       statusId: CardDelta._text(json, 'statusId'),
       durationPerLevel: CardDelta._positive(json, 'durationPerLevel'),
+      mightRatio: mightRatio,
     );
   }
 
@@ -159,6 +172,7 @@ final class AddEffectDelta extends CardDelta {
   final int valuePerLevel;
   final String? statusId;
   final int? durationPerLevel;
+  final double mightRatio;
 
   /// L'effet ajouté au niveau [level].
   CardEffect effectAt(int level) {
@@ -168,6 +182,7 @@ final class AddEffectDelta extends CardDelta {
       value: valuePerLevel * level,
       statusId: statusId,
       duration: duration == null ? null : duration * level,
+      mightRatio: mightRatio,
     );
   }
 
@@ -178,6 +193,7 @@ final class AddEffectDelta extends CardDelta {
         'valuePerLevel': valuePerLevel,
         if (statusId != null) 'statusId': statusId,
         if (durationPerLevel != null) 'durationPerLevel': durationPerLevel,
+        if (mightRatio != 0) 'mightRatio': mightRatio,
       };
 }
 

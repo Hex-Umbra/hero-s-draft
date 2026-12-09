@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
+import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/forge_upgrade_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
@@ -41,6 +42,19 @@ ChargeCatalog shippedChargeCatalog() => ChargeCatalog.of([
 /// ne se pose (spec P-53, A4).
 Override shippedChargeOverride() =>
     chargeCatalogProvider.overrideWithValue(shippedChargeCatalog());
+
+/// Les règles des rencontres telles que le jeu les livre
+/// (`assets/data/encounters.json`, spec P-05 vague 7, A1).
+EncounterRulesData shippedEncounterRules() => EncounterRulesData.fromJson(
+      jsonDecode(File('assets/data/encounters.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+
+/// La surcharge qui donne les règles livrées à un test qui ouvre un combat :
+/// sans elle, `encounterRulesProvider` lit un registre qu'un conteneur nu ne
+/// charge pas.
+Override shippedEncounterRulesOverride() =>
+    encounterRulesProvider.overrideWithValue(shippedEncounterRules());
 
 /// Les ids des fichiers d'un dossier livré, triés.
 List<String> _idsIn(String directory) => [

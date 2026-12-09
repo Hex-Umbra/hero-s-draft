@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vague 7, les questions du fichier de lot</title>
+<meta name="claude:search" content="Une page de questions de conception pour un jeu de cartes roguelike : neuf choix à trancher sur la difficulté des combats, chacun avec ses options, des maquettes d'arène, des graphiques et une recommandation. Sombre, en français, avec un récapitulatif en tête.">
+<style>
+/* Mise en page : celle des questions du fichier de lot de la vague 6 (2026-12-05_vague_6_questions_lot), sans police
+   externe — une colonne de lecture, une section par question, les options lettrées, la recommandation en encadré ambre. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a; --warn: #a3261a; --warn-soft: #fbe3df;
+  --font-display: "Bahnschrift", "Segoe UI Semibold", "Arial Narrow", sans-serif;
+  --font-body: "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; --warn: #ff8a7a; --warn-soft: #3a1d1a;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  margin: 0; padding: 0 max(16px, env(safe-area-inset-left, 0px)) 64px; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 80ch; display: grid; gap: 10px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+h3 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 36px 24px; display: grid; gap: 16px; border-bottom: 1px solid var(--line); }
+ol.intro { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; max-width: 92ch; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.q, section.block { padding-block: 32px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 16px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.05rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.2rem; max-width: 80ch; }
+.context { color: var(--muted); max-width: 92ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 100ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 12px 18px; display: grid; gap: 4px; max-width: 100ch; }
+.reco .lab, .ecart .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.92rem; }
+.ecart { background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 8px; padding: 12px 18px; display: grid; gap: 4px; max-width: 100ch; }
+.ecart .lab { color: var(--warn); }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 96ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure.chart .frame { background: #fff; }
+figure img { display: block; width: 100%; height: auto; }
+figure a { display: block; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+figure.wide { flex-basis: 100%; }
+figure.half { flex: 1 1 480px; }
+figure.zoom { flex: 1 1 320px; max-width: 600px; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 7px 11px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.04em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.champ td { background: var(--accent-soft); font-weight: 600; }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.05rem; white-space: nowrap; }
+.cards { display: flex; flex-wrap: wrap; gap: 16px; }
+.card { flex: 1 1 340px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+.card.full { flex-basis: 100%; }
+.card h4 { margin: 0; font-family: var(--font-display); font-size: 1.1rem; }
+.card table { font-size: 0.9rem; }
+footer { padding-block: 28px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 100ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · bestiaire · vague 7 · la difficulté · 0.6.7</p>
+  <h1>Le fichier de lot : les neuf questions à trancher</h1>
+  <ol class="intro">
+    <li><b>Ce qui change pour le joueur</b> : un combat ne lit plus le héros ; sa force ne dépend que de l'acte et du nœud (combat ×1, élite ×1,5, boss ×2). Le jeu tire un nombre de places, un tier par place, un ennemi par tier, puis partage ce budget entre eux : chacun garde son caractère, un Rat reste plus faible qu'un Squelette.</li>
+    <li>Les actes 1 et 2 ne durcissent pas, l'acte 6 cesse d'empiler trois marches, la fin de run s'adoucit ; l'élite menace par son <b>champion</b>, couronné à l'écran ; l'XP et l'or suivent le budget ; le journal juge le pic et l'usure brute.</li>
+    <li><b>Déjà acquis</b> : les décisions B199 à B215 du cadrage (§1.21) et les 35 choix tranchés du fichier de lot (A1 à A34 et B1 à B10, hors des neuf questions). Aucune option ci-dessous n'en amende une.</li>
+    <li><b>Ces neuf questions sont les seules ouvertes.</b> Chaque recommandation est déjà appliquée dans le fichier de lot, marquée « (provisoire) » : « recommandé » ne change rien au lot, une autre lettre le fait reprendre. Seule exception : Q2, dont le calcul a renversé la recommandation du lot ; le lot porte encore a, et sera repris selon votre réponse.</li>
+    <li>Pour répondre : le numéro et la lettre (par exemple « Q2 a, Q7 b »), ou « tout recommandé ». Toutes les valeurs sont des valeurs de départ, calibrées ensuite en jeu avec le journal (B215).</li>
+  </ol>
+  <p class="assume"><b>Les chiffres</b> sont ceux du moteur de la vague 7, calculés par un script sur le vrai registre des ennemis (les 23 fichiers <code>assets/data/enemies/*/enemy.json</code>) : le prix de base de B205, puis le partage d'A11. Ils ne viennent pas de l'ancienne échelle par niveau. <b>Les images sont des maquettes, pas le jeu</b> : décor de la forêt, vrais sprites, la marque du champion retenue (option c), un Paladin dont les PV et le niveau sont des valeurs d'exemple. Cliquer une image l'ouvre à sa vraie taille.</p>
+</header>
+
+<nav class="toc" aria-label="Questions">
+  <a href="#synthese">Récapitulatif</a><a href="#q1">Q1 le plancher</a><a href="#q2">Q2 quel champion</a><a href="#q3">Q3 le Rat au boss</a><a href="#q4">Q4 le Brise-armure</a><a href="#q5">Q5 l'or</a><a href="#q6">Q6 les actes 1 et 2</a><a href="#q7">Q7 pendant la sélection</a><a href="#q8">Q8 durées et taille</a><a href="#q9">Q9 l'élite d'un seul</a><a href="#ecarts">Écarts</a>
+</nav>
+
+<section class="block" id="synthese">
+  <h2>Récapitulatif</h2>
+  <div class="tablewrap">
+  <table class="summary">
+    <thead><tr><th>Q</th><th>La question</th><th>Les options</th><th>Recommandé</th></tr></thead>
+    <tbody>
+      <tr><td>Q1</td><td>Jusqu'où un vieux tier devient-il rare ? (A8)</td><td>a plancher 0,25 · b plancher 0,10</td><td>a</td></tr>
+      <tr><td>Q2</td><td>Quel ennemi de l'élite devient champion, avec quelle part ? (A13, A11)</td><td>a au hasard, 2,5 fois sa part · b le plus haut tier · c le plus gros prix de base · d au hasard, 2,5 fois la part moyenne de l'escorte</td><td>c</td></tr>
+      <tr><td>Q3</td><td>Un Rat seul peut-il être le boss ? (A15)</td><td>a non, le boss tire un ennemi d'une place ou plus · b oui</td><td>a</td></tr>
+      <tr><td>Q4</td><td>Le Brise-armure grandit-il avec la part du Voleur ? (A18)</td><td>a oui, comme les PV (8 × m) · b non, 8 tel qu'écrit</td><td>a</td></tr>
+      <tr><td>Q5</td><td>Combien d'or par point de budget ? (A26)</td><td>a 0,26 · b 0,40</td><td>a</td></tr>
+      <tr><td>Q6</td><td>Comment le journal juge-t-il les actes 1 et 2 ? (A32)</td><td>a seule la borne du « trop dur » · b des plages décalées (ratio 5 à 7, 1 à 1,4 tour)</td><td>a</td></tr>
+      <tr><td>Q7</td><td>Que voit-on du champion pendant la sélection ? (B3)</td><td>a ses valeurs d'escorte, le renfort à la croissance · b tout caché · c les vraies valeurs dès l'ouverture</td><td>a</td></tr>
+      <tr><td>Q8</td><td>Les durées et la taille de la sélection (B6)</td><td>a celles de la vidéo, en donnée · b d'autres valeurs, à dire</td><td>a</td></tr>
+      <tr><td>Q9</td><td>L'élite d'un seul ennemi (B7)</td><td>a la couronne se pose, sans roulette · b une roulette sur un seul</td><td>a</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- Q1 ------------------------------------------------------------------------------------------------------------>
+<section class="q" id="q1">
+  <div class="qhead">
+    <p class="qnum">Q1 · A8 · B203</p>
+    <h3>Le plancher d'un vieux tier</h3>
+    <p class="ask">Quand un tier vieillit, son poids dans le tirage baisse de 10 % par acte : jusqu'à quel plancher ?</p>
+    <p class="context">B203 : un tier s'ouvre quand le budget franchit son seuil (actes 6, 11, 16, 21), entre en fondu, reste plein huit actes, puis perd 10 % de poids par acte, « jusqu'à un plancher : un vieux tier devient rare sans disparaître ». La projection de B203 à l'acte 21 (9 / 16 / 26 / 33 / 16 %) tient avec tout plancher jusqu'à 0,28 ; à 0,30 elle passe à 9,7 / 15,5 % et serait amendée. Le plancher ne mord qu'à partir de l'acte 23, quand le tier 1 passe sous 0,25. Avant l'acte 23, les deux options ne changent rien.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>0,25</b> <span class="pill">recommandé</span> Le joueur croise encore des ennemis du tier 1 dans environ un tirage sur dix à douze en fin de run : leur part ne descend pas sous 8,2 % (son minimum, à l'acte 23), et remonte à 11 % à l'acte 30, quand les tiers plus récents vieillissent à leur tour.</span></li>
+    <li><span class="letter">b</span><span><b>0,10</b> Le tier 1 ne descend pas sous 5,4 % des tirages (son minimum, aux actes 29 à 31) : environ un ennemi sur vingt.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>0,25 est le niveau que la projection de B203 appelle « rare » (9 % à l'acte 21) : le vieux tier y reste, sans disparaître, et le plancher le garde autour de ce niveau jusqu'à l'acte 30 (8,2 à 11 %). 0,10 le fait descendre jusqu'à 5,4 %, nettement sous ce « rare ».</p></div>
+  <div class="grid">
+    <figure class="chart wide"><div class="frame"><a href="q1_tiers.svg"><img src="q1_tiers.svg" alt="Part de chaque tier par acte, aux deux planchers" width="1180" height="424"></a></div>
+      <figcaption><b>La part de chaque tier dans le tirage d'un combat normal, actes 1 à 30</b>, par la règle d'A7, avec cinq tiers comme la projection de B203. Les tiers 4 et 5 n'ont pas encore d'ennemi : aujourd'hui, leur part revient aux tiers 1 à 3. Les deux courbes sont identiques jusqu'à l'acte 22.</figcaption></figure>
+  </div>
+</section>
+
+<!-- Q2 ------------------------------------------------------------------------------------------------------------>
+<section class="q" id="q2">
+  <div class="qhead">
+    <p class="qnum">Q2 · A13 · A11 · B206</p>
+    <h3>Quel ennemi devient champion, et quelle part il reçoit</h3>
+    <p class="ask">À l'élite, un ennemi est couronné champion et reçoit une plus grosse part du budget : lequel, et combien ?</p>
+    <p class="context">B206 : « un ennemi de l'élite reçoit une part 2,5 fois plus grosse ; […] c'est lui qui fait la menace ». Le champion est pris parmi ceux qui entrent sur le plateau (A12). Dans le partage d'A11, une part est proportionnelle au prix de base de l'ennemi (Rat 8,875, Loup 58,5, Squelette 66,5) : en a, b et c, le champion reçoit 2,5 fois <i>sa propre</i> part, donc un champion bon marché reste petit. L'option d, ajoutée après le calcul, mesure la part du champion à son escorte.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Au hasard parmi les entrants</b>, 2,5 fois sa propre part. La roulette est un vrai tirage. <b>Tient B206 ? Non</b> : un Rat couronné (50 PV, coup de 19) est plus faible que le Squelette de son escorte (69 PV, 25 puis 32).</span></li>
+    <li><span class="letter">b</span><span><b>Le plus haut tier</b>, 2,5 fois sa propre part (à égalité de tier, un départage reste à écrire : ici le Squelette et le Loup). <b>Tient B206 ? Oui dans ces scènes</b> ; mais la roulette ne tire plus qu'entre les ennemis du plus haut tier.</span></li>
+    <li><span class="letter">c</span><span><b>Le plus gros prix de base</b> <span class="pill">recommandé</span> 2,5 fois sa propre part : ici toujours le Squelette. <b>Tient B206 ? Oui, toujours</b> : la plus grosse part de départ, ×2,5. La roulette reste la mise en scène que B207 décrit (elle passe d'un ennemi à l'autre et s'arrête sur un seul), mais son issue se devine : le plus fort est couronné.</span></li>
+    <li><span class="letter">d</span><span><b>La couronne au hasard parmi les entrants, mais sa part se mesure à l'escorte</b>. Le champion reçoit 2,5 fois la part moyenne d'un ennemi de son escorte, quel qu'il soit : avec E ennemis d'escorte et un budget B, sa part vaut C = 2,5 × B / (E + 2,5) ; le reste, B − C, se partage dans l'escorte selon A11 (prix de base × poids du tier) ; m = part / prix de base. <b>Tient B206 ? Presque toujours</b> : tout champion porte 2,5 fois la part moyenne de l'escorte ; mais un ennemi cher de l'escorte peut l'égaler quand les autres sont des Rats (ci-dessous, le Loup couronné).</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : c (provisoire)</span><p>c est la seule option qui tient B206 dans tous les cas (« c'est lui qui fait la menace ») sans toucher au partage d'A11 : l'ennemi le plus cher reçoit sa part ×2,5. B207 décrit une mise en scène — la couronne passe d'un ennemi à l'autre, ralentit, s'arrête sur un seul — qu'elle garde ; le joueur apprend vite que le plus fort est couronné, ce qui se lit sans règle cachée. a ne tient pas B206 (un Rat couronné reste plus faible que le Squelette de son escorte). d garde une roulette vraiment au hasard, au prix d'un Rat couronné qui frappe 73 à l'acte 6, soit 61 % d'un héros de 120 PV, au-dessus du pic de 20 à 40 % que B212 vise pour l'élite, et d'un ennemi d'escorte qui peut égaler le champion (Loup couronné 66 PV, Squelette d'escorte 70 PV). b tient B206 dans ces scènes, mais demande un départage à égalité de tier.</p></div>
+  <div class="ecart"><span class="lab">Écart avec le fichier de lot, qui a fait ajouter d et renverser la recommandation</span><p>Le lot écrit qu'avec a, « un Rat champion porte alors la menace de toute une élite ». Le calcul dit l'inverse : en a, sa part est 2,5 fois celle d'un Rat, soit 56 sur 472,5 (12 %), et il reste plus faible que le Squelette de son escorte. C'est d qui donne au Rat couronné la menace de l'élite : 214,8 sur 472,5 (45 %).</p></div>
+
+  <h3>Avec a, b ou c : 2,5 fois sa propre part</h3>
+  <div class="cards">
+    <div class="card"><h4>La couronne sur un Rat (a)</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi</th><th class="num">m</th><th class="num">PV</th><th>Coups</th></tr></thead><tbody>
+        <tr class="champ"><td>👑 Rat</td><td class="num">6,31</td><td class="num">50</td><td>19</td></tr>
+        <tr><td>Rat (sa place)</td><td class="num">2,52</td><td class="num">20</td><td>8</td></tr>
+        <tr><td>Squelette</td><td class="num">3,15</td><td class="num">69</td><td>25 + Faiblesse 1, puis 32</td></tr>
+        <tr><td>Loup des ombres</td><td class="num">3,15</td><td class="num">57</td><td>9×2, puis 28</td></tr>
+      </tbody></table></div></div>
+    <div class="card"><h4>Sur le Squelette (a, b par départage, c)</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi</th><th class="num">m</th><th class="num">PV</th><th>Coups</th></tr></thead><tbody>
+        <tr><td>Rat</td><td class="num">1,58</td><td class="num">13</td><td>5</td></tr>
+        <tr><td>Rat</td><td class="num">1,58</td><td class="num">13</td><td>5</td></tr>
+        <tr class="champ"><td>👑 Squelette</td><td class="num">4,94</td><td class="num">109</td><td>40 + Faiblesse 1, puis 49</td></tr>
+        <tr><td>Loup des ombres</td><td class="num">1,98</td><td class="num">36</td><td>6×2, puis 18</td></tr>
+      </tbody></table></div></div>
+    <div class="card"><h4>Sur le Loup (a, ou b par départage)</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi</th><th class="num">m</th><th class="num">PV</th><th>Coups</th></tr></thead><tbody>
+        <tr><td>Rat</td><td class="num">1,67</td><td class="num">13</td><td>5</td></tr>
+        <tr><td>Rat</td><td class="num">1,67</td><td class="num">13</td><td>5</td></tr>
+        <tr><td>Squelette</td><td class="num">2,08</td><td class="num">46</td><td>17 + Faiblesse 1, puis 21</td></tr>
+        <tr class="champ"><td>👑 Loup des ombres</td><td class="num">5,20</td><td class="num">94</td><td>16×2, puis 47</td></tr>
+      </tbody></table></div></div>
+  </div>
+
+  <h3>Avec d : 2,5 fois la part moyenne de l'escorte (C = 214,8)</h3>
+  <div class="cards">
+    <div class="card"><h4>La couronne sur un Rat (d)</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi</th><th class="num">m</th><th class="num">PV</th><th>Coups</th></tr></thead><tbody>
+        <tr class="champ"><td>👑 Rat</td><td class="num">24,20</td><td class="num">194</td><td>73</td></tr>
+        <tr><td>Rat (sa place)</td><td class="num">1,56</td><td class="num">12</td><td>5</td></tr>
+        <tr><td>Squelette</td><td class="num">1,95</td><td class="num">43</td><td>16 + Faiblesse 1, puis 20</td></tr>
+        <tr><td>Loup des ombres</td><td class="num">1,95</td><td class="num">35</td><td>6×2, puis 18</td></tr>
+      </tbody></table></div></div>
+    <div class="card"><h4>Sur le Squelette (d)</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi</th><th class="num">m</th><th class="num">PV</th><th>Coups</th></tr></thead><tbody>
+        <tr><td>Rat</td><td class="num">2,84</td><td class="num">23</td><td>9</td></tr>
+        <tr><td>Rat</td><td class="num">2,84</td><td class="num">23</td><td>9</td></tr>
+        <tr class="champ"><td>👑 Squelette</td><td class="num">3,23</td><td class="num">71</td><td>26 + Faiblesse 1, puis 32</td></tr>
+        <tr><td>Loup des ombres</td><td class="num">3,55</td><td class="num">64</td><td>11×2, puis 32</td></tr>
+      </tbody></table></div></div>
+    <div class="card"><h4>Sur le Loup (d)</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi</th><th class="num">m</th><th class="num">PV</th><th>Coups</th></tr></thead><tbody>
+        <tr><td>Rat</td><td class="num">2,56</td><td class="num">20</td><td>8</td></tr>
+        <tr><td>Rat</td><td class="num">2,56</td><td class="num">20</td><td>8</td></tr>
+        <tr><td>Squelette</td><td class="num">3,19</td><td class="num">70</td><td>26 + Faiblesse 1, puis 32</td></tr>
+        <tr class="champ"><td>👑 Loup des ombres</td><td class="num">3,67</td><td class="num">66</td><td>11×2, puis 33</td></tr>
+      </tbody></table></div></div>
+  </div>
+  <p class="context">Une élite de l'acte 6 : budget 315 × 1,5 = 472,5 ; trois places, quatre ennemis (deux Rats en une place, un Squelette, un Loup), donc E = 3 en d. PV et coups = arrondi(valeur du fichier × m). La Faiblesse est de la famille douce : + k, k = 0 ici pour le tier 2. En d, le Squelette couronné reste à peine au-dessus de son Loup d'escorte, et le Loup couronné a moins de PV que son Squelette d'escorte : 2,5 fois la <i>moyenne</i> de l'escorte, tirée vers le bas par les Rats, ne dépasse pas toujours sa part la plus grosse.</p>
+
+  <h3>Le pire cas : une élite de l'acte 8 à cinq places (budget 637,5)</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Couronné</th><th>Option</th><th>Le champion</th><th>Son escorte</th></tr></thead>
+    <tbody>
+      <tr><td>Le Rat de gauche</td><td>a</td><td class="num">37 PV, 14</td><td>Rat 15 PV ; Squelette 51 PV, 19 + Faiblesse 2 ; Zombie 60 PV ; Loup 42 PV ; Golem 70 PV, +23</td></tr>
+      <tr class="champ"><td>Le Rat de gauche</td><td>d (C = 212,5, E = 5)</td><td class="num">192 PV, 72</td><td>Rat 11 PV, 4 ; Squelette 36 PV, 13 + Faiblesse 2 ; Zombie 43 PV, 8 + Poison 3 ; Loup 30 PV, 5×2 ; Golem 50 PV, +17, 20</td></tr>
+      <tr><td>Le Golem</td><td>a (b, c par départage)</td><td class="num">128 PV, +43, 51</td><td>Rats 11 PV ; Squelette 38 PV, 14 ; Zombie 44 PV ; Loup 31 PV</td></tr>
+      <tr class="champ"><td>Le Golem</td><td>d</td><td class="num">87 PV, +29, 35</td><td>Rats 14 PV, 5 ; Squelette 49 PV, 18 + Faiblesse 2 ; Zombie 58 PV, 11 + Poison 4 ; Loup 40 PV, 7×2</td></tr>
+    </tbody></table></div>
+  <p class="context">En d, le Rat couronné de l'acte 8 frappe 72, 58 % d'un héros de 124 PV. Le Golem couronné, lui, est moins fort qu'en a (87 PV contre 128) : d donne la même part à tout champion, petit ou gros.</p>
+
+  <div class="grid">
+    <figure class="half"><div class="frame"><a href="q2d_rat.png"><img src="q2d_rat.png" alt="Option d : le Rat couronné au milieu, 194 PV" width="1920" height="780" loading="lazy"></a></div><figcaption><b>d, la couronne sur un Rat</b> : 194 PV et une Attaque Dévastatrice de 73, sous le plus petit sprite du plateau.</figcaption></figure>
+    <figure class="half"><div class="frame"><a href="q2_rat.png"><img src="q2_rat.png" alt="Option a : le Rat couronné au milieu, 50 PV" width="1920" height="780" loading="lazy"></a></div><figcaption><b>a, la couronne sur un Rat</b> : 50 PV et 19, moins que le Squelette d'escorte (69 PV).</figcaption></figure>
+    <figure class="half"><div class="frame"><a href="q2d_rat_zoom.png"><img src="q2d_rat_zoom.png" alt="Option d, les barres autour du Rat couronné" width="1040" height="155" loading="lazy"></a></div><figcaption><b>d</b> : le Rat couronné (194 PV) entre son Rat (12 PV) et le Loup (35 PV), vraie taille.</figcaption></figure>
+    <figure class="half"><div class="frame"><a href="q2_rat_zoom.png"><img src="q2_rat_zoom.png" alt="Option a, les barres autour du Rat couronné" width="1040" height="155" loading="lazy"></a></div><figcaption><b>a</b> : le Rat couronné (50 PV) entre son Rat (20 PV) et le Loup (57 PV), vraie taille.</figcaption></figure>
+    <figure class="half"><div class="frame"><a href="q2_sq.png"><img src="q2_sq.png" alt="Options a, b ou c : le Squelette couronné" width="1920" height="780" loading="lazy"></a></div><figcaption><b>a, b ou c, la couronne sur le Squelette</b>, déjà au milieu : 109 PV, 40.</figcaption></figure>
+    <figure class="half"><div class="frame"><a href="q2_sq_zoom.png"><img src="q2_sq_zoom.png" alt="Les barres autour du Squelette couronné" width="1040" height="155" loading="lazy"></a></div><figcaption>Le Squelette couronné en a, b ou c, vraie taille.</figcaption></figure>
+  </div>
+</section>
+
+<!-- Q3 ------------------------------------------------------------------------------------------------------------>
+<section class="q" id="q3">
+  <div class="qhead">
+    <p class="qnum">Q3 · A15 · B208 · B3/B28</p>
+    <h3>Le Rat seul au boss</h3>
+    <p class="ask">Jusqu'à <code>0.7.0</code>, le boss est un seul ennemi qui prend tout le budget du boss : peut-il être un Rat seul ?</p>
+    <p class="context">Le Rat n'occupe qu'une demi-place : son prix de base est petit (8,875), et seul il porterait tout le budget sur une demi-place, ×6,3 à l'acte 1. Aujourd'hui, deux Rats tiennent dans la place du boss (B3/B28 : une place se remplit de deux Rats) ; B208 dit « un seul ennemi ».</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Le boss ne tire que des ennemis d'une place ou plus</b> <span class="pill">recommandé</span> Le joueur ne rencontre jamais de Rat en boss : à l'acte 1, un Slime, une Araignée, un Gobelin…, de 26 à 44 PV, qui frappent de 5 à 9.</span></li>
+    <li><span class="letter">b</span><span><b>Le Rat seul admis</b> : un Rat de 50 PV qui frappe 19 à l'acte 1 ; à l'acte 6, 568 PV et un coup de 213, qui tue d'un seul coup un héros de 120 PV.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Un boss est « un seul ennemi » (B208) et une place se remplit de deux Rats (B3/B28) : le Rat seul n'est ni l'un ni l'autre. Admis, il fait le boss le plus brutal du jeu parce que son prix de base, celui d'une demi-place, est le plus petit du registre (son coup vaut 2 à 4 fois celui des autres boss du même acte), sous le sprite le plus petit.</p></div>
+  <div class="cards">
+    <div class="card"><h4>Boss de l'acte 1 — budget 28 × 2 = 56</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi seul</th><th class="num">m</th><th class="num">PV</th><th>Coup</th></tr></thead><tbody>
+        <tr class="champ"><td>Rat (b seulement)</td><td class="num">6,31</td><td class="num">50</td><td>19</td></tr>
+        <tr><td>Araignée venimeuse</td><td class="num">2,73</td><td class="num">44</td><td>5 + Poison 3</td></tr>
+        <tr><td>Slime</td><td class="num">2,20</td><td class="num">40</td><td>9</td></tr>
+        <tr><td>Slime de givre / de braise</td><td class="num">2,13</td><td class="num">38</td><td>6 + Gel 2 / Brûlure 2</td></tr>
+        <tr><td>Gobelin</td><td class="num">1,38</td><td class="num">39</td><td>7 + larcin 5 or</td></tr>
+        <tr><td>Kobold, Corbeau, Slime d'orage</td><td class="num">1,78–1,84</td><td class="num">26–32</td><td>7</td></tr>
+      </tbody></table></div></div>
+    <div class="card"><h4>Boss de l'acte 6 — budget 315 × 2 = 630 (pire cas)</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi seul</th><th class="num">m</th><th class="num">PV</th><th>Plus gros coup</th></tr></thead><tbody>
+        <tr class="champ"><td>Rat (b seulement)</td><td class="num">71,0</td><td class="num">568</td><td>213</td></tr>
+        <tr><td>Slime</td><td class="num">24,7</td><td class="num">445</td><td>99</td></tr>
+        <tr><td>Golem d'argile</td><td class="num">8,57</td><td class="num">257</td><td>103 (+86 d'Armure)</td></tr>
+        <tr><td>Squelette</td><td class="num">9,47</td><td class="num">208</td><td>76 puis 95</td></tr>
+        <tr><td>Rat alpha</td><td class="num">10,0</td><td class="num">241</td><td>60</td></tr>
+      </tbody></table></div></div>
+  </div>
+  <p class="context">À l'acte 1, seul le tier 1 a du poids au budget du boss. À l'acte 6, les tiers 1 et 2 ; un ennemi d'une place frappe de 60 à 103. La Brûlure et le Poison sont de la famille PV (× m), le Gel de la famille douce (+ k, k = 0 ici).</p>
+  <div class="grid">
+    <figure class="zoom"><div class="frame"><a href="q3_rat.png"><img src="q3_rat.png" alt="Le Rat seul en boss à l'acte 1" width="1040" height="860" loading="lazy"></a></div><figcaption><b>b, acte 1</b> : le Rat seul, 50 PV, 19.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q3_slime.png"><img src="q3_slime.png" alt="Un Slime seul en boss à l'acte 1" width="1040" height="860" loading="lazy"></a></div><figcaption><b>a, acte 1</b> : un Slime, 40 PV, 9.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q3_rat6.png"><img src="q3_rat6.png" alt="Le Rat seul en boss à l'acte 6" width="1040" height="860" loading="lazy"></a></div><figcaption><b>b, acte 6, le pire</b> : 568 PV et une Attaque Dévastatrice de 213 sous un sprite de Rat.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q3_sq6.png"><img src="q3_sq6.png" alt="Un Squelette seul en boss à l'acte 6" width="1040" height="860" loading="lazy"></a></div><figcaption><b>a, acte 6</b> : un Squelette, 208 PV, 76 puis 95.</figcaption></figure>
+  </div>
+</section>
+
+<!-- Q4 ------------------------------------------------------------------------------------------------------------>
+<section class="q" id="q4">
+  <div class="qhead">
+    <p class="qnum">Q4 · A18 · B210 · B169</p>
+    <h3>Le Brise-armure du Voleur des cryptes</h3>
+    <p class="ask">Le Voleur retire 8 d'Armure au héros (B169) : ce 8 grandit-il avec sa part, comme ses PV et ses coups ?</p>
+    <p class="context">B210 range les effets en deux familles : ce qui se compte en PV suit la part (× m), ce qui compte des tours ou un seuil grandit en douceur (+ k). Le Brise-armure retire une quantité d'Armure, qui se compte comme l'Armure. Les PV et le coup du Voleur, eux, suivent sa part dans tous les cas.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Famille PV, 8 × m</b> <span class="pill">recommandé</span> Le joueur voit un Brise-armure de 16 à l'acte 6, de 22 à l'acte 21, de 79 sur un Voleur couronné : il tient le rythme de l'Armure que le héros pose, comme l'Armure du Golem ou du Chevalier grandit.</span></li>
+    <li><span class="letter">b</span><span><b>Tel qu'écrit, 8</b> : le joueur voit 8 à tous les actes, à côté de coups de 16 à 59 du même Voleur.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Retirer de l'Armure se mesure dans la même unité que l'Armure, qui est de la famille PV ; écrit, le Brise-armure s'efface en fin de run, où il ne retire qu'une fraction de ce que pose une seule carte d'Armure, et le Voleur perd son caractère.</p></div>
+  <div class="cards">
+    <div class="card full"><h4>Acte 6, combat normal — budget 315</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi</th><th class="num">PV</th><th>Coups</th><th class="num">Brise-armure a / b</th></tr></thead><tbody>
+        <tr class="champ"><td>Voleur des cryptes (m 1,95)</td><td class="num">39</td><td>12</td><td class="num">16 / 8</td></tr>
+        <tr><td>Squelette</td><td class="num">43</td><td>16 + Faiblesse 1, puis 20</td><td class="num">—</td></tr>
+        <tr><td>Zombie enragé</td><td class="num">51</td><td>10 + Poison 4, puis 14</td><td class="num">—</td></tr>
+      </tbody></table></div></div>
+    <div class="card full"><h4>Acte 21, combat normal — budget 1 140, cinq places</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi</th><th class="num">PV</th><th>Coups</th><th class="num">Brise-armure a / b</th></tr></thead><tbody>
+        <tr class="champ"><td>Voleur des cryptes (m 2,69)</td><td class="num">54</td><td>16</td><td class="num">22 / 8</td></tr>
+        <tr><td>Squelette</td><td class="num">59</td><td>22 + Faiblesse 4, puis 27</td><td class="num">—</td></tr>
+        <tr><td>Ogre bourrin</td><td class="num">194</td><td>32, 32, 52</td><td class="num">—</td></tr>
+        <tr><td>Chevalier déchu</td><td class="num">129</td><td>29, Armure +39, 35</td><td class="num">—</td></tr>
+        <tr><td>Sorcière des marais</td><td class="num">90</td><td>19 + Poison 10</td><td class="num">—</td></tr>
+      </tbody></table></div></div>
+    <div class="card full"><h4>Acte 21, élite, le Voleur couronné (pire cas) — budget 1 710</h4>
+      <div class="tablewrap"><table><thead><tr><th>Ennemi</th><th class="num">PV</th><th>Coups</th><th class="num">Brise-armure a / b</th></tr></thead><tbody>
+        <tr class="champ"><td>👑 Voleur des cryptes (m 9,83)</td><td class="num">197</td><td>59</td><td class="num">79 / 8</td></tr>
+        <tr><td>Squelette</td><td class="num">87</td><td>31 + Faiblesse 4, puis 39</td><td class="num">—</td></tr>
+        <tr><td>Ogre bourrin</td><td class="num">283</td><td>47, 47, 76</td><td class="num">—</td></tr>
+        <tr><td>Chevalier déchu</td><td class="num">189</td><td>42, Armure +57, 52</td><td class="num">—</td></tr>
+      </tbody></table></div></div>
+  </div>
+  <p class="context">À l'acte 21 la Faiblesse du Squelette vaut 1 + k = 4 (k = 3 : le budget atteint les cinq seuils, le Squelette est du tier 2) ; les tableaux donnent la première intention de chaque ennemi et son coup le plus fort.</p>
+</section>
+
+<!-- Q5 ------------------------------------------------------------------------------------------------------------>
+<section class="q" id="q5">
+  <div class="qhead">
+    <p class="qnum">Q5 · A26 · B211</p>
+    <h3>L'or par point de budget</h3>
+    <p class="ask">Chaque ennemi rapporte sa part du budget en or, multipliée par un taux : lequel ?</p>
+    <p class="context">B211 : l'or d'un combat suit son budget, l'élite rapporte 1,5 fois un combat normal. Les prix des boutiques restent fixes par rareté. Or gagné par acte sur des chemins tirés au hasard (le calcul du fichier de lot, repris tel quel) :</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>0,26 or par point</b> <span class="pill">recommandé</span> Le joueur gagne à peu près l'or d'aujourd'hui des actes 3 à 10 (à 14 % près), un peu moins à l'acte 1 ; ensuite, de plus en plus : 1,7 fois l'or d'aujourd'hui à l'acte 15, 3 fois à l'acte 21.</span></li>
+    <li><span class="letter">b</span><span><b>0,40 or par point</b> : le joueur est plus riche de 50 % dès l'acte 3, et de 4,7 fois à l'acte 21.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>0,26 garde à peu près l'économie que le joueur connaît jusqu'à l'acte 10 et rend la fin de run plus abordable, comme le veut B199 ; 0,40 enrichit tout le run face à des prix qui ne bougent pas, et dévaluerait l'or dès l'acte 3.</p></div>
+  <div class="grid">
+    <figure class="chart" style="flex: 1 1 640px; max-width: 860px"><div class="frame"><a href="q5_or.svg"><img src="q5_or.svg" alt="Or gagné par acte, aujourd'hui, à 0,26 et à 0,40" width="860" height="380"></a></div><figcaption><b>L'or gagné par acte</b>, les points de la table du lot.</figcaption></figure>
+    <div class="card" style="flex: 1 1 360px">
+      <div class="tablewrap"><table><thead><tr><th>Acte</th><th class="num">Aujourd'hui</th><th class="num">a · 0,26</th><th class="num">b · 0,40</th></tr></thead><tbody>
+        <tr><td>1</td><td class="num">80</td><td class="num">63</td><td class="num">98</td></tr>
+        <tr><td>3</td><td class="num">271</td><td class="num">276</td><td class="num">425</td></tr>
+        <tr><td>5</td><td class="num">554</td><td class="num">630</td><td class="num">969</td></tr>
+        <tr><td>6</td><td class="num">708</td><td class="num">714</td><td class="num">1 098</td></tr>
+        <tr><td>10</td><td class="num">1 121</td><td class="num">1 212</td><td class="num">1 865</td></tr>
+        <tr><td>15</td><td class="num">1 074</td><td class="num">1 836</td><td class="num">2 824</td></tr>
+        <tr><td>21</td><td class="num">850</td><td class="num">2 583</td><td class="num">3 975</td></tr>
+      </tbody></table></div>
+      <p class="context" style="font-size:0.9rem">À l'acte 1, 0,26 donne un peu moins qu'aujourd'hui (63 contre 80).</p>
+    </div>
+  </div>
+</section>
+
+<!-- Q6 ------------------------------------------------------------------------------------------------------------>
+<section class="q" id="q6">
+  <div class="qhead">
+    <p class="qnum">Q6 · A32 · B199</p>
+    <h3>Comment le journal juge les actes 1 et 2</h3>
+    <p class="ask">Les actes 1 et 2 restent un échauffement facile : comment le journal de run doit-il les juger, pour ne pas les marquer « hors cible » à chaque run ?</p>
+    <p class="context">B199 : on ne durcit pas les actes 1 et 2, « la cible du journal s'y assouplit ». Le joueur ne voit rien de cette question : elle ne change que la lecture du journal de difficulté, l'outil du propriétaire pour calibrer. Aujourd'hui, le rapport des trois runs du 06/12 marque ces actes en rouge presque partout (ratio 5 à 7 pour une cible de 2 à 4, combats de 1 à 1,4 tour pour 2 à 4). L'option « rien » est exclue : B199 demande l'assouplissement.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Seule la borne du « trop dur » juge</b> <span class="pill">recommandé</span> Aux actes 1 et 2, le journal ne garde que le haut de l'usure, des tours et du pic, et le bas du ratio tours pour mourir / tours pour tuer ; « jamais agi » n'a plus de cible. Un acte trop facile reste vert ; un acte qui devient dur passe au rouge.</span></li>
+    <li><span class="letter">b</span><span><b>Des plages décalées tirées du rapport</b> : ratio de 5 à 7, combats de 1 à 1,4 tour. Le journal attend un échauffement précis, et marque rouge un acte 2 un peu plus disputé.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>L'échauffement facile est voulu, sans mesure précise de « combien facile » : a ne signale que ce qui contredirait B199, un début de run trop dur. Les plages de b, tirées de trois runs de l'ancien moteur, marqueraient rouges 5 des 12 cellules de ces mêmes runs — dont l'acte 2 du Mage, le seul qui s'approchait des cibles.</p></div>
+  <div class="grid">
+    <figure class="chart wide"><div class="frame"><a href="q6_actes.svg"><img src="q6_actes.svg" alt="Les six cellules des actes 1 et 2 jugées par a et par b" width="1270" height="370"></a></div><figcaption><b>Les actes 1 et 2 des trois runs</b> (rapport du 06/12, §3), jugés par chaque option : a met les 12 cellules dans la cible, b en met 7 sur 12. Le rapport n'a mesuré le pic à aucun acte ; l'usure des actes 1 et 2 va de −4 à 12,5 %, sous le haut de toutes les cibles.</figcaption></figure>
+  </div>
+</section>
+
+<!-- Q7 ------------------------------------------------------------------------------------------------------------>
+<section class="q" id="q7">
+  <div class="qhead">
+    <p class="qnum">Q7 · B3 · B207 · B2</p>
+    <h3>Ce que l'on voit du champion pendant la sélection</h3>
+    <p class="ask">Pendant les quelques secondes où la couronne passe d'un ennemi à l'autre, que montrent la barre de PV et les pastilles du futur champion ?</p>
+    <p class="context">B207 : le combat s'ouvre sans champion, la couronne et l'aura passent d'un ennemi à l'autre, s'arrêtent sur un seul, qui rejoint le milieu et grandit. Le moteur a déjà choisi le champion et ses valeurs avant l'ouverture (partie 1 du lot) : la question ne porte que sur l'affichage. Le joueur ne peut pas agir tant que la sélection dure (B2).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Ses valeurs à hauteur d'escorte, le renfort pris à la croissance</b> <span class="pill">recommandé</span> Comme la vidéo : pendant la roulette, le Loup affiche 32 PV et 5×2, comme s'il était de l'escorte ; quand il grandit, sa barre monte à 81 et sa pastille à 13×2.</span></li>
+    <li><span class="letter">b</span><span><b>Tout caché</b> : pendant la sélection, aucun ennemi n'a de barre ni de pastille ; tout apparaît d'un coup à la croissance.</span></li>
+    <li><span class="letter">c</span><span><b>Les vraies valeurs dès l'ouverture</b> : le Loup affiche 81 PV et 13×2 avant même que la couronne bouge ; le joueur sait qui sera champion avant la roulette.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le renfort se voit au moment où il arrive, et la roulette garde son suspense ; c dévoile l'issue dès la première image, b cache les intentions alors que le joueur ne perd rien à les lire (il ne peut pas agir avant la fin). Pour une élite d'un seul ennemi, la barre ne change pas à la croissance : il prend tout le budget, champion ou non (Q9).</p></div>
+
+  <h3>Le cas réaliste : une élite de l'acte 6, trois ennemis du tier 2</h3>
+  <p class="context">Squelette, Zombie, Loup ; le Loup est champion, à droite. Les escortes : Squelette 39 PV, 14 + Faiblesse 1 ; Zombie 47 PV, 9 + Poison 4. Le Loup : 32 PV et 5×2 à hauteur d'escorte (m 1,79), 81 PV et 13×2 en champion (m 4,48). Images à 2,0 s, la couronne de passage sur le Squelette. Ces valeurs sont celles de Q2 a ; avec d, elles sont les mêmes à un PV près (le Zombie à 46). Avec c, la recommandation de Q2, la couronne s'arrêterait sur le Squelette, le plus cher : l'image montre le déroulé, pas le choix.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><a href="q7_trio_a_roulette.png"><img src="q7_trio_a_roulette.png" alt="Q7 a pendant la roulette" width="1920" height="780" loading="lazy"></a></div><figcaption><b>a, à 2,0 s</b> : le Loup affiche 32/32 et 5×2, comme son escorte.</figcaption></figure>
+    <figure class="wide"><div class="frame"><a href="q7_trio_b_roulette.png"><img src="q7_trio_b_roulette.png" alt="Q7 b pendant la roulette" width="1920" height="780" loading="lazy"></a></div><figcaption><b>b, à 2,0 s</b> : aucune barre, aucune pastille ; seules la couronne et l'aura passent.</figcaption></figure>
+    <figure class="wide"><div class="frame"><a href="q7_trio_c_ouverture.png"><img src="q7_trio_c_ouverture.png" alt="Q7 c à l'ouverture" width="1920" height="780" loading="lazy"></a></div><figcaption><b>c, à 0 s, avant toute couronne</b> : le Loup affiche déjà 81/81 et 13×2 — deux fois et demie ses voisins.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q7_trio_a_roulette_zoom.png"><img src="q7_trio_a_roulette_zoom.png" alt="Zoom a" width="750" height="232" loading="lazy"></a></div><figcaption><b>a</b>, le Loup pendant la roulette, zoom ×1,5.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q7_trio_c_roulette_zoom.png"><img src="q7_trio_c_roulette_zoom.png" alt="Zoom c" width="750" height="232" loading="lazy"></a></div><figcaption><b>c</b>, le Loup pendant la roulette, zoom ×1,5.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q7_trio_b_roulette_zoom.png"><img src="q7_trio_b_roulette_zoom.png" alt="Zoom b" width="750" height="232" loading="lazy"></a></div><figcaption><b>b</b>, le Loup pendant la roulette, zoom ×1,5 : rien au-dessus de lui.</figcaption></figure>
+    <figure class="half"><div class="frame"><a href="q7_trio_c_roulette.png"><img src="q7_trio_c_roulette.png" alt="Q7 c pendant la roulette" width="1920" height="780" loading="lazy"></a></div><figcaption><b>c, à 2,0 s</b> : la couronne passe sur le Squelette, mais la barre du Loup a déjà tout dit.</figcaption></figure>
+    <figure class="wide"><div class="frame"><a href="q7_trio_fin.png"><img src="q7_trio_fin.png" alt="Après la sélection" width="1920" height="780" loading="lazy"></a></div><figcaption><b>a, b et c, à 6 s</b> : la même image finale — le Loup au milieu, grandi de ×1,15, 81/81 et 13×2, la barre cerclée d'or, la couronne et l'aura.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q7_trio_fin_zoom.png"><img src="q7_trio_fin_zoom.png" alt="Zoom final" width="750" height="232" loading="lazy"></a></div><figcaption>À 6 s, le Loup couronné, zoom ×1,5.</figcaption></figure>
+  </div>
+
+  <h3>Le pire cas : une élite de l'acte 8 à cinq places, avec des Rats</h3>
+  <p class="context">Six ennemis : deux Rats (une place), Squelette, Zombie, Loup, Golem. Le Rat de gauche est champion (Q2 a) et traverse trois places jusqu'au milieu de droite. Rat couronné : 15 PV et 6 à hauteur d'escorte, 37 PV et 14 en champion (valeurs de Q2 a ; avec d, il finirait à 192 PV et 72, et ses voisins plus bas, voir Q2). Avec c, la couronne s'arrêterait sur le Golem, le plus cher : ce pire cas montre la traversée la plus longue, pas le choix.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><a href="q7_cinq_a_roulette.png"><img src="q7_cinq_a_roulette.png" alt="Pire cas, a" width="1920" height="780" loading="lazy"></a></div><figcaption><b>a, à 2,0 s</b> : les deux Rats ont la même barre, 15/15 et 6.</figcaption></figure>
+    <figure class="wide"><div class="frame"><a href="q7_cinq_b_roulette.png"><img src="q7_cinq_b_roulette.png" alt="Pire cas, b" width="1920" height="780" loading="lazy"></a></div><figcaption><b>b, à 2,0 s</b> : six sprites nus, la couronne au-dessus du Loup.</figcaption></figure>
+    <figure class="wide"><div class="frame"><a href="q7_cinq_c_ouverture.png"><img src="q7_cinq_c_ouverture.png" alt="Pire cas, c à l'ouverture" width="1920" height="780" loading="lazy"></a></div><figcaption><b>c, à 0 s</b> : le Rat de gauche affiche 37/37 et 14, son voisin 15/15 et 6.</figcaption></figure>
+    <figure class="half"><div class="frame"><a href="q7_cinq_c_roulette.png"><img src="q7_cinq_c_roulette.png" alt="Pire cas, c pendant la roulette" width="1920" height="780" loading="lazy"></a></div><figcaption><b>c, à 2,0 s</b> : la couronne sur le Loup, la barre de 37 sur le Rat.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q7_cinq_a_roulette_zoom.png"><img src="q7_cinq_a_roulette_zoom.png" alt="Zoom a, pire cas" width="750" height="232" loading="lazy"></a></div><figcaption><b>a</b>, le Rat de gauche pendant la roulette, zoom ×1,5.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q7_cinq_b_roulette_zoom.png"><img src="q7_cinq_b_roulette_zoom.png" alt="Zoom b, pire cas" width="750" height="232" loading="lazy"></a></div><figcaption><b>b</b>, le Rat de gauche pendant la roulette, zoom ×1,5.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q7_cinq_c_roulette_zoom.png"><img src="q7_cinq_c_roulette_zoom.png" alt="Zoom c, pire cas" width="750" height="232" loading="lazy"></a></div><figcaption><b>c</b>, le Rat de gauche pendant la roulette, zoom ×1,5.</figcaption></figure>
+    <figure class="wide"><div class="frame"><a href="q7_cinq_fin.png"><img src="q7_cinq_fin.png" alt="Pire cas, après la sélection" width="1920" height="780" loading="lazy"></a></div><figcaption><b>À 6 s, les trois options</b> : le Rat couronné au milieu de droite, entre le Squelette et le Loup ; l'aura fait sa largeur, la barre d'or reste celle d'un ennemi entier.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><a href="q7_cinq_fin_zoom.png"><img src="q7_cinq_fin_zoom.png" alt="Zoom final, pire cas" width="750" height="232" loading="lazy"></a></div><figcaption>À 6 s, le Rat couronné, zoom ×1,5.</figcaption></figure>
+  </div>
+</section>
+
+<!-- Q8 ------------------------------------------------------------------------------------------------------------>
+<section class="q" id="q8">
+  <div class="qhead">
+    <p class="qnum">Q8 · B6 · B207</p>
+    <h3>Les durées et la taille de la sélection</h3>
+    <p class="ask">La sélection garde-t-elle les durées et la taille de la vidéo du 06/12 ?</p>
+    <p class="context">B207 laisse à la vague « la durée de la sélection, la vitesse du déplacement et la taille finale ». La vidéo les a fixées en exemple (<code>images_selection.py</code>, lignes 25 à 30, 75 et 78 ; relues, identiques). Quelles que soient les valeurs, elles iront dans le bloc <code>champion</code> d'<code>encounters.json</code> : elles se règlent ensuite sans recompiler.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Celles de la vidéo, en donnée</b> <span class="pill">recommandé</span> Le joueur attend environ 5,3 s avant de jouer, à chaque élite : 0,8 s de pause, 2,2 s de roulette, 0,6 s d'arrêt, 1,0 s de déplacement, 0,7 s de croissance jusqu'à ×1,15.</span></li>
+    <li><span class="letter">b</span><span><b>D'autres valeurs</b> (le lot ne propose que a ; cette ligne est là pour répondre autrement), à donner (par exemple une roulette plus courte, ou une taille finale plus grande).</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Ce sont les valeurs que le propriétaire a vues et dont il a validé la séquence ; elles deviennent des valeurs de départ, à calibrer en jeu comme les autres (B215).</p></div>
+  <div class="grid">
+    <figure class="chart wide"><div class="frame">
+      <svg viewBox="0 0 1200 230" width="100%" role="img" aria-label="Frise des instants de la sélection" font-family="Segoe UI, system-ui, sans-serif">
+        <rect width="1200" height="230" fill="#fff"/>
+        <g transform="translate(60,0)">
+          <line x1="0" x2="1080" y1="120" y2="120" stroke="#1d1c24" stroke-width="2"/>
+          <!-- 180 px par seconde, de 0 a 6 s -->
+          <g font-size="12" fill="#5d5a66" text-anchor="middle">
+            <text x="0" y="214">0 s</text><text x="180" y="214">1 s</text><text x="360" y="214">2 s</text><text x="540" y="214">3 s</text><text x="720" y="214">4 s</text><text x="900" y="214">5 s</text><text x="1080" y="214">6 s</text>
+          </g>
+          <g stroke="#d4cfc3"><line x1="0" x2="0" y1="196" y2="200"/><line x1="180" x2="180" y1="196" y2="200"/><line x1="360" x2="360" y1="196" y2="200"/><line x1="540" x2="540" y1="196" y2="200"/><line x1="720" x2="720" y1="196" y2="200"/><line x1="900" x2="900" y1="196" y2="200"/><line x1="1080" x2="1080" y1="196" y2="200"/></g>
+          <rect x="0" y="104" width="144" height="32" fill="#e7e4dc"/>
+          <text x="72" y="96" font-size="13" text-anchor="middle" fill="#1d1c24">ouverture</text>
+          <rect x="144" y="104" width="399.6" height="32" fill="#ffe7b0"/>
+          <g stroke="#8a5a00" stroke-width="2">
+            <line x1="144" x2="144" y1="100" y2="140"/><line x1="169.2" x2="169.2" y1="104" y2="136"/><line x1="194.4" x2="194.4" y1="104" y2="136"/><line x1="221.4" x2="221.4" y1="104" y2="136"/><line x1="252" x2="252" y1="104" y2="136"/><line x1="288" x2="288" y1="104" y2="136"/><line x1="331.2" x2="331.2" y1="104" y2="136"/><line x1="385.2" x2="385.2" y1="104" y2="136"/><line x1="453.6" x2="453.6" y1="104" y2="136"/><line x1="543.6" x2="543.6" y1="100" y2="140"/>
+          </g>
+          <text x="343" y="96" font-size="13" text-anchor="middle" fill="#1d1c24" font-weight="bold">roulette : 9 sauts, 2,22 s</text>
+          <g font-size="10.5" fill="#8a5a00" text-anchor="middle">
+            <text x="156.6" y="154">0,14</text><text x="181.8" y="168">0,14</text><text x="207.9" y="154">0,15</text><text x="236.7" y="168">0,17</text><text x="270" y="154">0,20</text><text x="309.6" y="168">0,24</text><text x="358.2" y="154">0,30</text><text x="419.4" y="168">0,38</text><text x="498.6" y="154">0,50</text>
+          </g>
+          <rect x="543.6" y="104" width="104.4" height="32" fill="#ffcf5c"/>
+          <text x="596" y="96" font-size="13" text-anchor="middle" fill="#1d1c24">arrêt, pulsation</text>
+          <rect x="648" y="104" width="180" height="32" fill="#b9cfe8"/>
+          <text x="738" y="96" font-size="13" text-anchor="middle" fill="#1d1c24" font-weight="bold">échange : 3,6 s, en 1,0 s</text>
+          <rect x="828" y="104" width="126" height="32" fill="#b4d6b9"/>
+          <text x="891" y="72" font-size="13" text-anchor="middle" fill="#1d1c24" font-weight="bold">croissance : 4,6 s,</text>
+          <text x="891" y="88" font-size="13" text-anchor="middle" fill="#1d1c24" font-weight="bold">en 0,7 s, jusqu'à ×1,15</text>
+          <rect x="954" y="104" width="126" height="32" fill="#e7e4dc"/>
+          <text x="1017" y="96" font-size="13" text-anchor="middle" fill="#1d1c24">le joueur joue</text>
+          <g font-size="12" fill="#1d1c24" text-anchor="middle">
+            <text x="144" y="186">0,8 s</text><text x="543.6" y="186">3,02 s</text><text x="648" y="186">3,6 s</text><text x="828" y="186">4,6 s</text><text x="954" y="186">5,3 s</text>
+          </g>
+        </g>
+      </svg>
+    </div><figcaption><b>La frise de la sélection</b>, à l'échelle (une seconde = un sixième de la largeur), valeurs de la vidéo. Entre 3,02 et 3,6 s, la couronne pulse 0,6 s sur le champion.</figcaption></figure>
+  </div>
+  <div class="grid">
+    <figure><div class="frame"><a href="q8_0.png"><img src="q8_0.png" alt="0 s" width="960" height="390" loading="lazy"></a></div><figcaption>0 s · l'ouverture, sans champion.</figcaption></figure>
+    <figure><div class="frame"><a href="q8_1.png"><img src="q8_1.png" alt="1,5 s" width="960" height="390" loading="lazy"></a></div><figcaption>1,5 s · la couronne de passage.</figcaption></figure>
+    <figure><div class="frame"><a href="q8_2.png"><img src="q8_2.png" alt="3,1 s" width="960" height="390" loading="lazy"></a></div><figcaption>3,1 s · l'arrêt sur le Loup.</figcaption></figure>
+    <figure><div class="frame"><a href="q8_3.png"><img src="q8_3.png" alt="4,1 s" width="960" height="390" loading="lazy"></a></div><figcaption>4,1 s · l'échange avec le Zombie, à mi-course.</figcaption></figure>
+    <figure><div class="frame"><a href="q8_4.png"><img src="q8_4.png" alt="5,0 s" width="960" height="390" loading="lazy"></a></div><figcaption>5,0 s · la croissance et le renfort.</figcaption></figure>
+    <figure><div class="frame"><a href="q8_5.png"><img src="q8_5.png" alt="5,6 s" width="960" height="390" loading="lazy"></a></div><figcaption>5,6 s · le combat commence.</figcaption></figure>
+  </div>
+  <p class="context">Les six instants du cas réaliste de Q7 (option a), réduits de moitié ; la vraie taille est dans Q7. La séquence animée : <a href="../2026-12-06_selection_champion_elite/selection_champion_elite.mp4">la vidéo de la sélection du 06/12</a> (acte 11, ancienne échelle, mêmes durées).</p>
+</section>
+
+<!-- Q9 ------------------------------------------------------------------------------------------------------------>
+<section class="q" id="q9">
+  <div class="qhead">
+    <p class="qnum">Q9 · B7 · B206 · B207</p>
+    <h3>L'élite d'un seul ennemi</h3>
+    <p class="ask">Quand l'élite n'a qu'un ennemi, comment reçoit-il la couronne ?</p>
+    <p class="context">Une élite tire son nombre comme le combat normal de son acte : aux actes 1 et 2, une seule place (un ennemi, ou deux Rats) ; aux actes 3 à 5, une à trois places. Un ennemi seul prend tout le budget : la couronne ne change ni ses PV ni ses coups, seulement sa taille. « Pas de champion » est exclu : il amenderait B207. Cas montré : une élite de l'acte 2 (budget 91,5), un Slime de givre, 63 PV, 10 + Gel 2.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La couronne se pose, sans roulette</b> <span class="pill">recommandé</span> À 0,8 s, la couronne et l'aura apparaissent sur lui et pulsent, puis il grandit ; dans la maquette, le joueur joue après 2,3 s au lieu de 5,3 (ce raccourci serait une valeur de plus du bloc <code>champion</code>).</span></li>
+    <li><span class="letter">b</span><span><b>Une roulette sur un seul</b> : la couronne s'allume et s'éteint au rythme des neuf sauts, sur le même ennemi, puis s'arrête ; le joueur attend les 5,3 s complètes.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Une roulette sans choix est une attente sans suspense ; la couronne posée garde la marque de l'élite (B207) et rend la main plus vite.</p></div>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><a href="q9_a.png"><img src="q9_a.png" alt="Q9 a : la couronne se pose" width="2036" height="806" loading="lazy"></a></div><figcaption><b>a</b> : l'ouverture, la couronne posée (pulsation), il a grandi.</figcaption></figure>
+    <figure class="wide"><div class="frame"><a href="q9_b_1.png"><img src="q9_b_1.png" alt="Q9 b : la roulette, 1" width="2036" height="806" loading="lazy"></a></div><figcaption><b>b</b>, 1 : l'ouverture, puis la couronne allumée au premier saut, éteinte au second.</figcaption></figure>
+    <figure class="wide"><div class="frame"><a href="q9_b_2.png"><img src="q9_b_2.png" alt="Q9 b : la roulette, 2" width="2036" height="806" loading="lazy"></a></div><figcaption><b>b</b>, 2 : allumée au septième saut, l'arrêt à 3,1 s, puis la croissance.</figcaption></figure>
+  </div>
+</section>
+
+<section class="block" id="ecarts">
+  <h2>Écarts trouvés entre le calcul et le fichier de lot</h2>
+  <div class="prose">
+    <p>Vérifiés et justes : les sept prix de base d'A10 (Rat 8,875, Araignée 20,5, Gobelin 40,5, Squelette 66,5, alpha 62,75, Nécromancien 117,5, Ogre 136), le ×6,3 du Rat seul au boss de l'acte 1 (6,31), la projection de B203 à l'acte 21 (9,2 / 15,6 / 26,4 / 32,6 / 16,3 %), son décalage à 0,30 (9,7 / 15,5 %), le plancher qui mord à l'acte 23, les durées de la vidéo.</p>
+    <p><b>Q2</b> : « un Rat champion porte alors la menace de toute une élite » — non avec a ; il reçoit 12 % du budget de l'élite et reste moins fort que le Squelette de son escorte. L'option d, ajoutée pour cela, lui en donne 45 % (voir Q2).</p>
+    <p><b>Q1</b> : « 0,10 — il tombe vers 3 % » — à 0,10, le tier 1 ne descend pas sous 5,4 % (actes 29 à 31) ; à 0,25, son minimum est 8,2 % (acte 23). 3 % serait le plancher rapporté au mélange de l'acte 21 (0,10 / 3,07), qui ne dure pas : les tiers 2 à 5 vieillissent à leur tour.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Sources : le fichier de lot <code>docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md</code> (§2.4) ; le cadrage <code>docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md</code> (§1.21, B199 à B215) ; le rapport <code>docs/possible_upgrades/06-12-2026_rapport_journal_de_run_trois_runs_Opus5.md</code> (§3).</p>
+  <p>Fabrication : <code>maquettes_lot7.py</code> (les images de l'arène ; reprend <code>images_selection.py</code> et <code>maquettes_champion.py</code> de la vidéo du 06/12) et <code>graphiques_lot7.py</code> (les graphiques Q1, Q5, Q6). Les valeurs de Q2 à Q4 et des maquettes sont calculées hors du dépôt sur le vrai registre des ennemis, par la formule de B205 et le partage d'A11.</p>
+</footer>
+</div>
+</body>
+</html>

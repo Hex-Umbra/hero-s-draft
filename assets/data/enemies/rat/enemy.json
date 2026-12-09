@@ -4,15 +4,12 @@
   "name_fr": "Rat",
   "name_plural_en": "rats",
   "name_plural_fr": "rats",
-  "maxHp": 8,
+  "maxHp": 12,
   "baseDamage": 3,
   "spritePath": "assets/data/enemies/rat/sprite.png",
   "shadowPath": "assets/data/enemies/rat/sprite_shadow.png",
   "tier": 1,
-  "xp": 10,
   "critChance": 5,
-  "gold": 7,
-  "place": 0.5,
   "intents": [
     {
       "effects": [

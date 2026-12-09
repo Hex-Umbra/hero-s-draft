@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
@@ -329,30 +328,6 @@ void main() {
         '`slime_test`, invoqué par `ogre_test` sous `can_summon`, exige '
             '`name_plural_fr` et `name_plural_en`',
       ],
-    );
-  });
-
-  test('une phase paie le prix d un effet, une fois : un Ogre de test a 89',
-      () {
-    double price(EnemyData data) => EncounterSystem.calculateCombatRating(
-          data: data,
-          enemyLevel: 1,
-          act: 1,
-          isBoss: false,
-          isElite: false,
-        );
-    final plain = EnemyData.fromJson(ogre());
-    final enraged = EnemyData.fromJson(ogre(phases: [rage()]));
-    final twice = EnemyData.fromJson(
-        ogre(phases: [rage(), rage(below: 25)]));
-    expect(plain.carriesEffect, isFalse);
-    expect(enraged.carriesEffect, isTrue);
-    expect(price(plain), closeTo(83.0, 0.01));
-    expect(price(enraged), closeTo(89.0, 0.01));
-    expect(price(twice), closeTo(89.0, 0.01));
-    expect(
-      price(enraged.withTraits(const [DodgeTrait(20)])),
-      closeTo(89.0, 0.01),
     );
   });
 

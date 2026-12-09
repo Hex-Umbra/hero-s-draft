@@ -11,7 +11,6 @@ class MapNode {
   final List<String> connections;
   final Vector2 position;
   bool isCompleted;
-  final String? bossEnemyId;
   final BossRewardType? bossRewardType;
   MapNodeType? originalType;
 
@@ -22,7 +21,6 @@ class MapNode {
     required this.connections,
     required this.position,
     this.isCompleted = false,
-    this.bossEnemyId,
     this.bossRewardType,
     this.originalType,
   });
@@ -35,7 +33,6 @@ class MapNode {
       'connections': connections,
       'position': [position.x, position.y],
       'isCompleted': isCompleted,
-      'bossEnemyId': bossEnemyId,
       'bossRewardType': bossRewardType?.name,
       'originalType': originalType?.name,
     };
@@ -52,7 +49,6 @@ class MapNode {
         (json['position'] as List)[1] as double,
       ),
       isCompleted: json['isCompleted'] as bool? ?? false,
-      bossEnemyId: json['bossEnemyId'] as String?,
       bossRewardType: json['bossRewardType'] == null
           ? null
           : BossRewardType.values.firstWhere((e) => e.name == json['bossRewardType']),

@@ -5,7 +5,6 @@ import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/reward_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart';
-import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
@@ -17,6 +16,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import '../intent_fixtures.dart';
 import 'journal_test_support.dart';
+import '../xp_curve_fixtures.dart';
 
 void main() {
   final goblin = EnemyData(
@@ -71,7 +71,7 @@ void main() {
       container = journalContainer(
         sink: sink,
         overrides: [
-          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200])),
+          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], rewardAt: flatReward)),
         ],
       );
       run = container.read(runProvider.notifier);
@@ -125,47 +125,33 @@ void main() {
       run.completeCurrentNode();
     }
 
-    test('la rencontre porte le budget et le prix de chaque ennemi', () {
+    test('la rencontre porte le m de l acte, les places, et m, k, XP et or de '
+        'chaque ennemi', () {
       combat.initializeCombat(1, MapNodeType.combat, [goblin]);
 
       final e = ofType('encounter').single;
       expect(e['nodeType'], 'combat');
-      final budget = e['budget'] as Map;
-      expect(
-        budget['finalBudget'],
-        EncounterSystem.calculateBudget(
-          playerLevel: 1,
-          act: 1,
-          playerMaxHp: 100,
-          playerMight: 0,
-          playerMaxMana: 3,
-          playerRelicsCount: 0,
-          deckFusionRanks: 0,
-          isBoss: false,
-          isElite: false,
-        ).finalBudget,
-      );
-      expect(budget, hasLength(7));
+      // Le m de l acte 1, avant le noeud, et la recompense du noeud (C18).
+      expect(e['m'], 1.0);
+      expect(e['reward'], 28);
+      expect(e['places'], 1);
+      expect(e.containsKey('budget'), isFalse);
+      expect(e.containsKey('enemyLevel'), isFalse);
+      expect(e.containsKey('price'), isFalse);
       final enemies = (e['enemies'] as List).cast<Map<String, Object?>>();
-      final rating = EncounterSystem.calculateCombatRating(
-        data: goblin,
-        enemyLevel: 1,
-        act: 1,
-        isBoss: false,
-        isElite: false,
-      );
-      expect(enemies.first['id'], 'goblin');
-      expect(enemies.first['tier'], 1);
-      expect(enemies.first['hp'], 20);
-      expect(enemies.first['damage'], 5);
-      expect(enemies.first['rating'], rating);
-      expect(
-        e['price'],
-        closeTo(
-          enemies.fold<double>(0, (sum, x) => sum + (x['rating'] as num)),
-          1e-9,
-        ),
-      );
+      expect(enemies, hasLength(1));
+      // Seul au combat de l acte 1 : m = 1, toute la recompense.
+      expect(enemies.single, {
+        'id': 'goblin',
+        'tier': 1,
+        'hp': 20,
+        'damage': 5,
+        'm': closeTo(1, 1e-9),
+        'k': 0,
+        'champion': false,
+        'xp': 28,
+        'gold': 7,
+      });
     });
 
     test('la fin du tour du heros porte ses degats et ceux de l ennemi', () {
@@ -263,9 +249,86 @@ void main() {
       );
     });
 
+    test('le pic : le plus gros tour, avant l Armure, sur les PV max', () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      final enemy = combat.currentState.enemies.first;
+
+      // Premiere phase ennemie : 10 + 8 bruts, dont 12 arretes par l Armure.
+      combat.startEnemyTurn();
+      run.updateHeroStats((s) => s.copyWith(armure: 12));
+      journal.enemyActs(enemy.id);
+      run.takeDamage(10);
+      run.takeDamage(8);
+      combat.endEnemyTurn();
+      // Seconde phase, plus douce : 5 bruts.
+      combat.startEnemyTurn();
+      journal.enemyActs(enemy.id);
+      run.takeDamage(5);
+      combat.endEnemyTurn();
+      winAndLeave();
+
+      final record = journal.actCombats.single;
+      expect(record.peakRaw, 18);
+      expect(record.heroMaxHp, 100);
+    });
+
+    test('le Poison et le Feu tombes au tour du heros restent hors du pic',
+        () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      final enemy = combat.currentState.enemies.first;
+      combat.startEnemyTurn();
+      journal.enemyActs(enemy.id);
+      run.takeDamage(7);
+      combat.endEnemyTurn();
+
+      // Le tour du heros s ouvre : le Poison tombe, hors de la phase ennemie.
+      run.updateHeroStats(
+        (s) => s.copyWith(
+          statuses: const [
+            StatusEffect(
+              id: 'poison',
+              name: 'Poison',
+              type: StatusType.debuff,
+              value: 9,
+              duration: 3,
+            ),
+          ],
+        ),
+      );
+      run.startTurn();
+      winAndLeave();
+
+      final record = journal.actCombats.single;
+      expect(record.peakRaw, 7);
+      // Le Poison use pourtant le heros : il compte dans l usure.
+      expect(record.hpLost, 16);
+    });
+
+    test('les PV payes pour une carte se notent a part', () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+
+      expect(run.consumeResource(hp: 6), isTrue);
+      run.takeDamage(4);
+      winAndLeave();
+
+      final record = journal.actCombats.single;
+      expect(record.hpPaid, 6);
+      expect(record.hpLost, 10);
+      expect(ofType('combat_end').single['hpPaid'], 6);
+      expect(ofType('combat_end').single['peakRaw'], 0);
+    });
+
+    test('la classe du run est gardee a l ouverture du journal', () {
+      expect(container.read(runJournalProvider).heroClass, 'paladin');
+    });
+
     test('les PV de depart comptent la reserve, pas les invoques', () {
       enterCombatNode();
-      combat.initializeCombat(1, MapNodeType.combat, [pion], act: 6);
+      // A l acte 30, six places au moins : la reserve se remplit (A5).
+      combat.initializeCombat(1, MapNodeType.combat, [pion], act: 30);
       final state = combat.currentState;
       expect(state.pendingEnemies, isNotEmpty);
       final expected = [...state.enemies, ...state.pendingEnemies]

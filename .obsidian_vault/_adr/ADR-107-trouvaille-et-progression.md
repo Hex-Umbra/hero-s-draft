@@ -36,6 +36,10 @@ arbitrages et décisions d'exécution au
 [compte rendu de la vague](../../docs/superpowers/reports/2026-10-04-economie-et-catalogue-vague-3-compte-rendu.md),
 §2.
 
+**Amendé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la table d'XP est recalculée sur le budget (115 à 3 325) et se prolonge au-delà de l'acte 15 au lieu d'en répéter la dernière valeur ; le terme de deck de la difficulté (A12, D47, D59) sort du moteur avec le rapport de puissance.
+
+**Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, même branche, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le budget sort du moteur ; la table d'XP garde ses nombres et se prolonge au-delà de l'acte 15 sur la table de récompense par acte, qui en reprend les valeurs (B232).
+
 ### Contexte
 
 Jusqu'à E2 ([ADR-106](ADR-106-fusion-egale-forge.md)), la fusion donnait la rune mais restait rare :

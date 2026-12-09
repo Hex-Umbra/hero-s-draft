@@ -35,7 +35,7 @@ _Fx _fx(
   String? status,
   int? duration,
   int hits = 1,
-  double mightRatio = 1,
+  double mightRatio = 0,
   String? scale,
   double? ratio,
   String? scaleStatus,
@@ -61,25 +61,25 @@ final _lots = <String, (String, int, int, int, String, String, List<_Fx>)>{
   ),
   'rampart_slam': (
     'regen_armor', 1, 0, 0, 'attack', 'singleEnemy',
-    [_fx('damage', 2, scale: 'armor', ratio: 1)],
+    [_fx('damage', 2, scale: 'armor', ratio: 1, mightRatio: 1)],
   ),
   'fortify': (
     'regen_armor', 1, 0, 0, 'skill', 'self',
     [_fx('armor', 6, scale: 'armor', ratio: 0.2)],
   ),
   'breach': (
-    'regen_armor', 0, 0, 4, 'attack', 'singleEnemy', [_fx('damage', 10)],
+    'regen_armor', 0, 0, 4, 'attack', 'singleEnemy', [_fx('damage', 10, mightRatio: 1)],
   ),
   'shield_burst': (
-    'regen_armor', 1, 0, 6, 'attack', 'allEnemies', [_fx('damage', 8)],
+    'regen_armor', 1, 0, 6, 'attack', 'allEnemies', [_fx('damage', 8, mightRatio: 1)],
   ),
   'bloodletting': (
-    'rage', 0, 4, 0, 'attack', 'singleEnemy', [_fx('damage', 8)],
+    'rage', 0, 4, 0, 'attack', 'singleEnemy', [_fx('damage', 8, mightRatio: 1)],
   ),
   'blood_pact': ('rage', 1, 3, 0, 'skill', 'self', [_fx('draw', 2)]),
   'last_breath': (
     'rage', 2, 0, 0, 'attack', 'singleEnemy',
-    [_fx('damage', 4, scale: 'missingHp', ratio: 0.2)],
+    [_fx('damage', 4, scale: 'missingHp', ratio: 0.2, mightRatio: 1)],
   ),
   'blood_fury': (
     'rage', 1, 0, 0, 'skill', 'self',
@@ -97,40 +97,40 @@ final _lots = <String, (String, int, int, int, String, String, List<_Fx>)>{
     [_fx('apply_status', 2, status: 'might', duration: 4)],
   ),
   'arcane_shard': (
-    'mana_flux', 1, 0, 0, 'skill', 'singleEnemy', [_fx('damage', 5)],
+    'mana_flux', 1, 0, 0, 'skill', 'singleEnemy', [_fx('damage', 5, mightRatio: 1)],
   ),
   'arcane_wave': (
-    'mana_flux', 2, 0, 0, 'skill', 'allEnemies', [_fx('damage', 4)],
+    'mana_flux', 2, 0, 0, 'skill', 'allEnemies', [_fx('damage', 4, mightRatio: 1)],
   ),
   'kindle': (
     'mana_flux', 1, 0, 0, 'skill', 'singleEnemy',
-    [_fx('apply_status', 3, status: 'burn', duration: 3)],
+    [_fx('apply_status', 3, status: 'burn', duration: 3, mightRatio: 1)],
   ),
   'spark_barrage': (
     'mana_flux', 2, 0, 0, 'skill', 'singleEnemy',
     [
-      _fx('apply_status', 1, status: 'shock', duration: 1),
+      _fx('apply_status', 1, status: 'shock', duration: 1, mightRatio: 1),
       _fx('damage', 3, hits: 3, mightRatio: 0.5),
     ],
   ),
   'frost_nova': (
     'mana_flux', 2, 0, 0, 'skill', 'allEnemies',
-    [_fx('apply_status', 2, status: 'freeze', duration: 1)],
+    [_fx('apply_status', 2, status: 'freeze', duration: 1, mightRatio: 1)],
   ),
   'discharge': (
     'mana_flux', 3, 0, 0, 'skill', 'singleEnemy',
     [
-      _fx('damage', 12),
-      _fx('apply_status', 2, status: 'vulnerable', duration: 2),
+      _fx('damage', 12, mightRatio: 1),
+      _fx('apply_status', 2, status: 'vulnerable', duration: 2, mightRatio: 1),
     ],
   ),
   'riposte': (
     'fervor', 1, 0, 0, 'attack', 'singleEnemy',
-    [_fx('damage', 3), _fx('armor', 5)],
+    [_fx('damage', 3, mightRatio: 1), _fx('armor', 5)],
   ),
   'judgment': (
     'fervor', 3, 0, 0, 'attack', 'allEnemies',
-    [_fx('damage', 5), _fx('armor', 6)],
+    [_fx('damage', 5, mightRatio: 1), _fx('armor', 6)],
   ),
   'holy_hammer': (
     'fervor', 2, 0, 0, 'attack', 'singleEnemy',
@@ -142,26 +142,26 @@ final _lots = <String, (String, int, int, int, String, String, List<_Fx>)>{
   ),
   'crusader_charge': (
     'fervor', 2, 0, 0, 'attack', 'singleEnemy',
-    [_fx('damage', 7), _fx('armor', 7)],
+    [_fx('damage', 7, mightRatio: 1), _fx('armor', 7)],
   ),
   'bite': (
     'bloodthirst', 1, 0, 0, 'attack', 'singleEnemy',
-    [_fx('damage', 4), _fx('draw', 1)],
+    [_fx('damage', 4, mightRatio: 1), _fx('draw', 1)],
   ),
   'laceration': (
-    'bloodthirst', 0, 0, 0, 'attack', 'singleEnemy', [_fx('damage', 4)],
+    'bloodthirst', 0, 0, 0, 'attack', 'singleEnemy', [_fx('damage', 4, mightRatio: 1)],
   ),
   'feast': (
     'bloodthirst', 2, 0, 0, 'attack', 'singleEnemy',
-    [_fx('damage', 8), _fx('draw', 1)],
+    [_fx('damage', 8, mightRatio: 1), _fx('draw', 1)],
   ),
   'blood_frenzy': (
     'bloodthirst', 1, 0, 0, 'attack', 'singleEnemy',
-    [_fx('damage', 3, scale: 'cardsPlayedThisTurn', ratio: 2)],
+    [_fx('damage', 3, scale: 'cardsPlayedThisTurn', ratio: 2, mightRatio: 1)],
   ),
   'stalk': (
     'bloodthirst', 1, 0, 0, 'attack', 'singleEnemy',
-    [_fx('damage', 2), _fx('draw', 2)],
+    [_fx('damage', 2, mightRatio: 1), _fx('draw', 2)],
   ),
   'barrier': (
     'channeling', 2, 0, 0, 'power', 'self',
@@ -176,7 +176,7 @@ final _lots = <String, (String, int, int, int, String, String, List<_Fx>)>{
     [_fx('apply_status', 1, status: 'might_regen', duration: 4)],
   ),
   'cataclysm': (
-    'channeling', 3, 0, 0, 'skill', 'allEnemies', [_fx('damage', 8)],
+    'channeling', 3, 0, 0, 'skill', 'allEnemies', [_fx('damage', 8, mightRatio: 1)],
   ),
   'ether_shield': (
     'channeling', 3, 0, 0, 'skill', 'self', [_fx('armor', 18)],
@@ -184,36 +184,39 @@ final _lots = <String, (String, int, int, int, String, String, List<_Fx>)>{
   'fireball': (
     'mage_mark', 2, 0, 0, 'attack', 'singleEnemy',
     [
-      _fx('damage', 6),
-      _fx('apply_status', 2, status: 'burn', duration: 2),
+      _fx('damage', 6, mightRatio: 1),
+      _fx('apply_status', 2, status: 'burn', duration: 2, mightRatio: 1),
     ],
   ),
   'ice_bolt': (
     'mage_mark', 1, 0, 0, 'attack', 'singleEnemy',
     [
-      _fx('damage', 4),
-      _fx('apply_status', 2, status: 'freeze', duration: 1),
+      _fx('damage', 4, mightRatio: 1),
+      _fx('apply_status', 2, status: 'freeze', duration: 1, mightRatio: 1),
     ],
   ),
   'thunder_clap': (
     'mage_mark', 1, 0, 0, 'attack', 'singleEnemy',
     [
-      _fx('damage', 4),
-      _fx('apply_status', 1, status: 'shock', duration: 1),
+      _fx('damage', 4, mightRatio: 1),
+      _fx('apply_status', 1, status: 'shock', duration: 1, mightRatio: 1),
     ],
   ),
   'poison_stab': (
     'mage_mark', 1, 0, 0, 'attack', 'singleEnemy',
     [
-      _fx('damage', 3),
-      _fx('apply_status', 1, status: 'poison', duration: 2),
+      _fx('damage', 3, mightRatio: 1),
+      _fx('apply_status', 1, status: 'poison', duration: 2, mightRatio: 1),
     ],
   ),
   'exploit': (
     'mage_mark', 2, 0, 0, 'skill', 'singleEnemy',
     [
       _fx('damage', 4,
-          scale: 'targetStatus', ratio: 1, scaleStatus: 'vulnerable'),
+          scale: 'targetStatus',
+          ratio: 1,
+          scaleStatus: 'vulnerable',
+          mightRatio: 1),
     ],
   ),
   'volley': (
@@ -226,17 +229,17 @@ final _lots = <String, (String, int, int, int, String, String, List<_Fx>)>{
   ),
   'summons': (
     'blessing', 1, 0, 0, 'skill', 'singleEnemy',
-    [_fx('apply_status', 1, status: 'weakness', duration: 3)],
+    [_fx('apply_status', 1, status: 'weakness', duration: 3, mightRatio: 1)],
   ),
   'edict': (
     'blessing', 2, 0, 0, 'skill', 'allEnemies',
-    [_fx('apply_status', 2, status: 'weakness', duration: 2)],
+    [_fx('apply_status', 2, status: 'weakness', duration: 2, mightRatio: 1)],
   ),
   'rebuke': (
     'blessing', 1, 0, 0, 'skill', 'singleEnemy',
     [
       _fx('armor', 4),
-      _fx('apply_status', 1, status: 'weakness', duration: 2),
+      _fx('apply_status', 1, status: 'weakness', duration: 2, mightRatio: 1),
     ],
   ),
   'prayer': (
@@ -245,21 +248,21 @@ final _lots = <String, (String, int, int, int, String, String, List<_Fx>)>{
   ),
   'warcry': (
     'frenzy', 2, 0, 0, 'attack', 'allEnemies',
-    [_fx('damage', 4), _fx('armor', 4)],
+    [_fx('damage', 4, mightRatio: 1), _fx('armor', 4)],
   ),
   'windmill': (
-    'frenzy', 2, 0, 0, 'attack', 'allEnemies', [_fx('damage', 7)],
+    'frenzy', 2, 0, 0, 'attack', 'allEnemies', [_fx('damage', 7, mightRatio: 1)],
   ),
   'whirlwind': (
     'frenzy', 1, 0, 0, 'attack', 'allEnemies',
-    [_fx('damage', 2), _fx('draw', 1)],
+    [_fx('damage', 2, mightRatio: 1), _fx('draw', 1)],
   ),
   'coup_de_grace': (
-    'frenzy', 3, 0, 0, 'attack', 'allEnemies', [_fx('damage', 10)],
+    'frenzy', 3, 0, 0, 'attack', 'allEnemies', [_fx('damage', 10, mightRatio: 1)],
   ),
   'execution': (
     'frenzy', 1, 0, 0, 'attack', 'singleEnemy',
-    [_fx('damage', 4, scale: 'targetMissingHp', ratio: 0.2)],
+    [_fx('damage', 4, scale: 'targetMissingHp', ratio: 0.2, mightRatio: 1)],
   ),
 };
 

@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/sorciere_marais/sprite.png",
   "shadowPath": "assets/data/enemies/sorciere_marais/sprite_shadow.png",
   "tier": 3,
-  "xp": 70,
   "critChance": 10,
-  "gold": 19,
   "intents": [
     {
       "effects": [

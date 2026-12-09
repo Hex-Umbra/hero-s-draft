@@ -1,6 +1,7 @@
 import '../../models/card_instance.dart';
 import '../../models/combat_state.dart';
 import '../../models/data/card_data.dart';
+import '../../models/data/forge_upgrade_data.dart';
 import '../../models/effective_card.dart';
 import '../../models/entity_stats.dart';
 import '../../models/signature_instance.dart';
@@ -14,7 +15,7 @@ import 'effect_resolver.dart';
 abstract final class DisplayedEffectValue {
   /// La valeur de [effect] : sa valeur plus le terme de croissance
   /// [scaleTerm], plus la part de Puissance par coup de [damageBonus] pour un
-  /// `damage`, ou [statusBonus] pour un `apply_status`.
+  /// `damage`, ou la part de [statusBonus] pour un `apply_status` (B236).
   static int of(
     CardEffect effect, {
     int damageBonus = 0,
@@ -24,8 +25,8 @@ abstract final class DisplayedEffectValue {
       effect.value +
       scaleTerm +
       switch (effect.type) {
-        'damage' => effect.mightPerHit(damageBonus),
-        'apply_status' => statusBonus,
+        'damage' => effect.mightShare(damageBonus),
+        'apply_status' => effect.mightShare(statusBonus),
         _ => 0,
       };
 
@@ -86,6 +87,28 @@ abstract final class DisplayedEffectValue {
       target: card.data.target,
       hero: hero,
       combat: combat,
+    );
+  }
+
+  /// Les lignes des runes de [card] dans son infobulle, lues sur [hero] comme
+  /// le moteur les jouerait : la rune qui pose le premier statut de ratio non
+  /// nul de la carte y compte sa part de la Puissance de statut (Q11, A15,
+  /// B236). Sans héros, aucune.
+  static List<String> runeLines(
+    CardInstance card,
+    String locale, {
+    required EntityStats? hero,
+  }) {
+    final effective = card.effective;
+    final index = EffectResolver.statusBonusIndex(effective);
+    final runeTakesBonus = index >= 0 && index < effective.addedEffects.length;
+    return ForgeUpgradeData.tooltipLines(
+      card.forgeUpgrades,
+      locale,
+      card.data,
+      card.rarity,
+      statusBonus:
+          runeTakesBonus ? hero?.statusBonusFor(card.data.target) ?? 0 : 0,
     );
   }
 

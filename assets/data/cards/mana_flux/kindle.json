@@ -14,7 +14,8 @@
       "type": "apply_status",
       "statusId": "burn",
       "value": 3,
-      "duration": 3
+      "duration": 3,
+      "mightRatio": 1
     }
   ]
 }

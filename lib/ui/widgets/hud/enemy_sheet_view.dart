@@ -32,7 +32,6 @@ class SheetEntry {
 /// qu'à le dessiner.
 class EnemySheetView {
   final String title;
-  final String level;
   final int currentPv;
   final int maxPv;
   final String armor;
@@ -59,7 +58,6 @@ class EnemySheetView {
 
   const EnemySheetView({
     required this.title,
-    required this.level,
     required this.currentPv,
     required this.maxPv,
     required this.armor,
@@ -88,7 +86,6 @@ class EnemySheetView {
 
     return EnemySheetView(
       title: enemy.data.getName(locale).toUpperCase(),
-      level: l10n.levelLabel(stats.level),
       currentPv: stats.currentPv,
       maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),

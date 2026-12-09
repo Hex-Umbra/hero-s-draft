@@ -37,10 +37,10 @@ CardData _card(List<CardEffect> effects, {CardRarity rarity = CardRarity.common}
 
 void main() {
   group('chargement', () {
-    test('hits et mightRatio absents valent 1', () {
+    test('hits absent vaut 1, mightRatio absent vaut 0 (B236)', () {
       final effect = CardEffect.fromJson({'type': 'damage', 'value': 3});
       expect(effect.hits, 1);
-      expect(effect.mightRatio, 1.0);
+      expect(effect.mightRatio, 0.0);
       expect(effect.scaleWith, isNull);
     });
 
@@ -54,15 +54,15 @@ void main() {
       }
     });
 
-    test('mightRatio hors de ]0, 1] est refuse, nomme', () {
-      for (final ratio in [0, -0.5, 1.5]) {
+    test('mightRatio hors de [0, 1] est refuse, nomme (B236)', () {
+      for (final ratio in [-0.5, 1.5, '1']) {
         expect(
           () => CardEffect.fromJson(
               {'type': 'damage', 'value': 3, 'mightRatio': ratio}),
           _refuses('mightRatio'),
         );
       }
-      for (final ratio in [1, 0.5]) {
+      for (final ratio in [0, 1, 0.5]) {
         expect(
           CardEffect.fromJson(
               {'type': 'damage', 'value': 3, 'mightRatio': ratio}).mightRatio,
@@ -71,7 +71,9 @@ void main() {
       }
     });
 
-    test('hits et mightRatio sur un effet autre que damage sont refuses', () {
+    test(
+        'hits n est permis que sur damage, mightRatio sur damage et '
+        'apply_status (B236)', () {
       expect(
         () => CardEffect.fromJson({'type': 'armor', 'value': 2, 'hits': 2}),
         _refuses('hits'),
@@ -81,6 +83,25 @@ void main() {
             {'type': 'heal', 'value': 2, 'mightRatio': 0.5}),
         _refuses('mightRatio'),
       );
+      expect(
+        () => CardEffect.fromJson({
+          'type': 'apply_status',
+          'statusId': 'burn',
+          'value': 1,
+          'duration': 1,
+          'hits': 2,
+        }),
+        _refuses('hits'),
+      );
+      final status = CardEffect.fromJson({
+        'type': 'apply_status',
+        'statusId': 'burn',
+        'value': 1,
+        'duration': 1,
+        'mightRatio': 0.5,
+      });
+      expect(status.mightRatio, 0.5);
+      expect(status.mightShare(7), 3);
     });
 
     test(

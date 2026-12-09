@@ -139,11 +139,6 @@ class EnemySheetPanel extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            view.level,
-            style: const TextStyle(color: Color(0xFF7C7C8A), fontSize: 12),
-          ),
         ],
       );
 

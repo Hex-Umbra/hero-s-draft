@@ -51,6 +51,10 @@ livrée sur la même branche le 2026-12-02 ; la PR, la fusion et le tag attenden
 sans chance (`pack`) ; l'empreinte d'un invocateur et un seul chef de meute sur le plateau ; le prix des
 invoqués ajouté à celui de l'invocateur ; plusieurs coups sur un seul `damage`.
 
+**Amendé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : **B211 remplace B130** — l'XP et l'or d'un ennemi suivent sa part du budget, `xp` et `gold` quittent les fichiers d'ennemis et le chargement les refuse ; le prix d'un effet (+6, une fois, × la place) reste, dans le prix de base. Le plafond de l'acte en places cède au nombre tiré.
+
+**Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, même branche, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le prix de base et le prix d'un effet (+6, B58) sortent du moteur avec le budget (B229) — `EnemyData.carriesEffect` et la colonne `priced` de `EnemyEffect.castable` sont retirés ; l'XP et l'or d'un ennemi viennent de la table de récompense, au prorata de son m (B232). La place compte toujours au plateau et au tirage.
+
 ### Contexte
 
 Le tier 1 du catalogue demande des mécanismes que le langage des intentions avait prévus sans les

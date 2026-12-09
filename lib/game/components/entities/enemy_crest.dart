@@ -43,6 +43,18 @@ class EnemyCrest extends PositionComponent {
   /// La pastille sous la souris, qui prend le liseré de l'infobulle (§6.4).
   int? hoveredPip;
 
+  /// La couronne du champion, l'émoji des icônes de phase (B18).
+  static const String championCrownEmoji = '👑';
+
+  /// La marque du champion (B5) : nulle, aucune ; sinon l'impulsion de
+  /// l'arrêt de la roulette, de 0 à 1, qui gonfle la couronne.
+  double? championPulse;
+  Glyph? _crownGlyph;
+  double _crownGlyphSize = 0;
+  final Paint _ring = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = championRingWidth;
+
   /// Les pastilles d'une intention, ou celle d'attente ; [hoverColor] est le
   /// liseré de l'infobulle.
   void setIntent(List<IntentPip> pips, {required Color hoverColor}) {
@@ -79,7 +91,7 @@ class EnemyCrest extends PositionComponent {
       _mark.paint.filterQuality = quality;
 
   /// Ce que la zone de l'ennemi prend de sa pile (A5) : la barre, la marque,
-  /// les pastilles, les statuts montrés et le « +N ».
+  /// les pastilles, les statuts montrés, le « +N » et la couronne.
   List<Rect> get zoneRects => [
         layout.bar,
         layout.mark,
@@ -87,10 +99,13 @@ class EnemyCrest extends PositionComponent {
         for (final center in layout.iconCenters(_statuses.length))
           Rect.fromCenter(center: center, width: statusPitch, height: statusPitch),
         if (_more != null) layout.morePill,
+        if (championPulse != null) layout.championCrown(),
       ];
 
   @override
   void render(Canvas canvas) {
+    final pulse = championPulse;
+    if (pulse != null) _paintChampionMark(canvas, pulse);
     for (var i = 0; i < _pips.length; i++) {
       _pips[i].paint(canvas, _pipRects[i], hover: hoveredPip == i ? _hoverColor : null);
     }
@@ -99,6 +114,22 @@ class EnemyCrest extends PositionComponent {
       _statuses[i].paint(canvas, centers[i]);
     }
     _more?.paint(canvas, layout.morePill);
+  }
+
+  /// L'anneau d'or autour de la barre, dessiné sous elle, et la couronne à
+  /// sa gauche (`maquettes_champion.py:50-56`).
+  void _paintChampionMark(Canvas canvas, double pulse) {
+    canvas.drawRect(layout.championRingDark, _ring..color = championGoldDark);
+    canvas.drawRect(layout.championRingGold, _ring..color = championGold);
+    final crown = layout.championCrown(pulse: pulse);
+    // Au demi-pixel près : l'impulsion ne recompose l'émoji qu'à chaque
+    // demi-pixel gagné ou perdu.
+    final size = (crown.width * 2).round() / 2;
+    if (_crownGlyph == null || _crownGlyphSize != size) {
+      _crownGlyphSize = size;
+      _crownGlyph = Glyph.emoji(championCrownEmoji, size);
+    }
+    _crownGlyph!.paintCentered(canvas, crown.center);
   }
 }
 

@@ -11,11 +11,13 @@ import '../../../models/enemy_instance.dart';
 import '../../game_constants.dart';
 import '../../systems/armor_veil.dart';
 import '../../systems/board_unit.dart';
+import '../../systems/champion_reveal.dart';
 import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/phase_rules.dart';
 import '../../systems/status_readout.dart';
+import '../visual_effects/champion_aura.dart';
 import '../visual_effects/frost_shell.dart';
 import '../visual_effects/silhouette_fx.dart';
 import '../effect_icon.dart';
@@ -94,8 +96,58 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   ({List<StatusReadout> shown, List<StatusReadout> hidden}) _statuses =
       (shown: const [], hidden: const []);
 
+  /// La marque du champion que la sélection promène (spec P-05 vague 7,
+  /// B13) : nulle hors d'elle, où la marque suit l'état (`isChampion`).
+  bool? _revealMark;
+  double _markPulse = 0;
+
+  /// Les valeurs d'escorte que le champion montre jusqu'à sa croissance
+  /// (B14, B222) : nulles, les siennes.
+  EscortView? _escort;
+
+  /// La taille de la créature : ×1, sauf le champion, que la sélection
+  /// grandit (B17) ; l'arc compte son emprise, la pile garde sa taille.
+  double get growth => _growth;
+  double _growth = 1;
+  set growth(double value) {
+    if (value == _growth) return;
+    _growth = value;
+    if (isLoaded) refreshRestScale();
+  }
+
+  /// La marque du champion (B5) — anneau, couronne, aura — portée par cet
+  /// ennemi vivant : nulle s'il n'en porte pas, sinon l'impulsion de l'arrêt
+  /// de la roulette, de 0 à 1. Elle part avec lui (B8).
+  double? get championMarkPulse =>
+      !isDead && (_revealMark ?? instance.isChampion) ? _markPulse : null;
+
+  /// Pose ou retire la marque que la sélection promène, [pulse] à l'arrêt.
+  void showRevealMark({required bool marked, double pulse = 0}) {
+    _revealMark = marked;
+    _markPulse = pulse;
+    _refreshChampionMark();
+  }
+
+  /// Montre les valeurs de [escort], ou, nulles, les siennes : la croissance
+  /// les remplace par son renfort (B14).
+  void showEscort(EscortView? escort) {
+    _escort = escort;
+    _refreshHealthBar();
+    _refreshIntent();
+  }
+
+  /// La sélection finie : la marque suit l'état, les valeurs sont les siennes.
+  void endReveal() {
+    _revealMark = null;
+    _markPulse = 0;
+    _refreshChampionMark();
+    showEscort(null);
+  }
+
+  void _refreshChampionMark() => _crest?.championPulse = championMarkPulse;
+
   @override
-  double get restScale => game.boardUnit.s * game.boardK;
+  double get restScale => game.boardUnit.s * game.boardK * _growth;
 
   @override
   double get pileHeight => stackLayout.stack;
@@ -191,6 +243,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     );
     _crest = crest;
     ornaments.add(crest);
+    add(ChampionAura());
+    _refreshChampionMark();
     refreshRestScale();
     refreshFiltering();
     _refreshHealthBar();
@@ -212,12 +266,14 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   }
 
   void _refreshHealthBar() {
+    final currentPv = _escort?.currentPv ?? stats.currentPv;
+    final maxPv = _escort?.maxPv ?? stats.maxPv;
     _crest?.bar.setValues(
-      currentPv: stats.currentPv,
-      maxPv: stats.maxPv,
+      currentPv: currentPv,
+      maxPv: maxPv,
       armor: stats.armure,
       veil: ArmorVeil.fraction(armor: stats.armure, peak: _armorPeak),
-      text: '${stats.currentPv}/${stats.maxPv}',
+      text: '$currentPv/$maxPv',
       notches: PhaseRules.notchFractions(_shown),
     );
   }
@@ -225,7 +281,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   void _refreshIntent() {
     final crest = _crest;
     if (crest == null) return;
-    final intent = instance.effectiveIntent;
+    final escort = _escort;
+    final intent =
+        escort == null ? instance.effectiveIntent : escort.effectiveIntent;
     final skipped = intent != null && instance.skippingCharge != null;
     final pips = IntentPips.of(intent, skipped: skipped, l10n: l10n);
     crest.setIntent(
@@ -476,6 +534,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   void playDeath() {
     isDead = true;
     isPendingDeath = true;
+    _refreshChampionMark();
     ornaments.isVisible = false;
     game.statusDrawer.hideFor(this);
     if (isLoaded) {

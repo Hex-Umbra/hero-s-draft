@@ -1038,4 +1038,132 @@ void main() {
     expect(signatureTaps, [id]);
     expect(details.last, isNull);
   });
+
+  group('Sous la garde de la selection (B2, B15)', () {
+    test('le jeu lit le point unique : tour du joueur, combat en cours, garde '
+        'baissee', () {
+      expect(game.playerCanAct, isTrue);
+
+      game.revealGuarded = true;
+      expect(game.playerCanAct, isFalse);
+
+      game.revealGuarded = false;
+      game.stateSyncSystem!.currentCombatState =
+          CombatState(isCombatEnded: true);
+      expect(game.playerCanAct, isFalse);
+
+      game.stateSyncSystem!.currentCombatState = CombatState();
+      game.currentPhase = TurnPhase.enemy;
+      expect(game.playerCanAct, isFalse);
+    });
+
+    test('la main ne remonte pas, et redescend quand la garde se leve', () {
+      game.revealGuarded = true;
+      game.raiseHand();
+      expect(game.handRaised, isFalse);
+
+      game.revealGuarded = false;
+      game.raiseHand();
+      expect(game.handRaised, isTrue);
+      game.revealGuarded = true;
+      expect(game.handRaised, isFalse);
+      // Baissee, elle ne remonte qu'a la demande.
+      game.revealGuarded = false;
+      expect(game.handRaised, isFalse);
+    });
+
+    test('la visee : ni cible rapportee, ni carte jouee, ni fiche ouverte', () {
+      game.revealGuarded = true;
+
+      game.awaitingEnemyTarget = true;
+      game.handlePlayerTargeting(e1, 1);
+      expect(selectedIds, isEmpty);
+
+      game.awaitingEnemyTarget = false;
+      game.focusedCard = CardComponent(CardInstance(data: _strike));
+      game.handlePlayerTargeting(e1, 2);
+      expect(playedCards, isEmpty);
+
+      game.focusedCard = null;
+      game.handlePlayerTargeting(e1, 3);
+      expect(game.inspected, isNull);
+      expect(inspections, isEmpty);
+    });
+
+    test('une carte lachee ou touchee ne se joue pas', () {
+      game.revealGuarded = true;
+      final card = CardComponent(CardInstance(data: _strike));
+
+      expect(game.tryPlayCard(card, e1), isFalse);
+
+      final self = CardComponent(CardInstance(data: _guard));
+      game.focusedCard = self;
+      game.handleHeroTap(1);
+      expect(playedCards, isEmpty);
+    });
+
+    test('un medaillon touche ne rapporte rien, meme interactif pour l ecran',
+        () {
+      giveSignatures();
+      game.signaturesInteractive = true;
+      game.revealGuarded = true;
+
+      game.tapSignature(game.medallions.first.signature.data.id);
+
+      expect(signatureTaps, isEmpty);
+    });
+
+    test('la fiche du heros ne s ouvre pas', () {
+      game.revealGuarded = true;
+
+      game.handleHeroTap(1);
+
+      expect(game.inspected, isNull);
+      expect(inspections, isEmpty);
+    });
+
+    test('l appui long sur les pastilles n annonce aucune infobulle', () {
+      game.revealGuarded = true;
+
+      game.longPressIntentPips(e1);
+
+      expect(tooltips, isEmpty);
+    });
+
+    test('le survol ne designe aucun ennemi ; garde baissee, il le designe',
+        () async {
+      final image = await createTestImage(width: 2, height: 2);
+      final mounted = _game(tierMarks: testTierMarks())
+        ..onGameResize(Vector2(1280, 800));
+      mounted.images.add(_slime.spritePath, image);
+      mounted.images.add(_slime.shadowPath, image);
+      mounted.images.add(testMarkPath(1), image);
+      // ignore: invalid_use_of_internal_member
+      await mounted.load();
+      // ignore: invalid_use_of_internal_member
+      mounted.mount();
+      final enemy = EnemyCard(
+        instance: _instance('e'),
+        metrics: testMetrics(),
+        markPath: testMarkPath(1),
+        markPixels: testMarkPixels(1),
+        onTapEnemy: (_, _) {},
+      );
+      await mounted.add(enemy);
+      mounted.enemyCards.add(enemy);
+      mounted.update(0);
+      await mounted.ready();
+      enemy.place(Vector2(640, 400), depth: 0);
+      final pointer = enemy.bodyCenter;
+      expect(enemy.zoneContains(pointer), isTrue);
+
+      mounted.revealGuarded = true;
+      mounted.hoverAt(pointer);
+      expect(mounted.hoveredEntity, isNull);
+
+      mounted.revealGuarded = false;
+      mounted.hoverAt(pointer);
+      expect(mounted.hoveredEntity, enemy);
+    });
+  });
 }

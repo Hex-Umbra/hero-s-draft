@@ -82,6 +82,28 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 > Ces deux-là sont restés listés ici pendant dix-neuf jours, et le total annoncé
 > était donc resté à 16 — un décompte qui décrivait le tableau, non le code.
 
+### 4.2 bis. La Garde de la Sélection du Champion — un Miroir, un Seul Point
+
+*Vague 7 du bestiaire, partie 2, livrée sur la branche `feat/v0.6.7-difficulte`, en attente du test, de
+la PR, de la fusion et du tag du propriétaire —
+[ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md).*
+
+- **Riverpod tient la garde** : `championRevealGuardProvider`, levé par `initializeCombat` à l'ouverture
+  d'une élite à champion ([`_patterns/02-2`](02-2-combatcontroller-pilote-de-combat.md)).
+- **Flame en tient un miroir** : `GameScreen` pose `HerosDraftGame.revealGuarded` à la création du jeu,
+  depuis la valeur du provider, puis à chaque changement (`ref.listen`) ; le jeu ne l'écrit jamais
+  lui-même vers Riverpod.
+- **La descente lance la séquence** : `StateSyncSystem`, quand le champion naît avec les autres entrants
+  du plateau, appelle `HerosDraftGame.beginChampionReveal`, qui ajoute un `ChampionRevealEffect` — un
+  `Effect`, rien ne bloque la boucle ; un état de combat fini l'arrête (`endChampionReveal`).
+- **La remontée baisse la garde** : chaque sortie de la séquence (fin, arrêt, retrait du composant) appelle
+  une fois le callback `onChampionRevealEnd`, que `GameScreen` traduit, dans une microtâche, en
+  `championRevealGuardProvider.notifier.lower()`. Une séquence remplacée par une neuve ne rend pas la main.
+- **Un seul point lit les deux** : `canPlayerAct` (`lib/game/systems/player_agency.dart`) — l'écran sur
+  l'état du combat et le provider (`isPlayerActionable`), le jeu sur sa phase et son miroir
+  (`playerCanAct`) ; la main, la visée, le glisser, la fin du tour, la fiche et l'infobulle de survol s'y
+  plient.
+
 ### 4.3. Phase Ennemie (`_playEnemyPhase`)
 
 **Le contrôleur ordonne, le rendu anime** — vague 3 du bestiaire, fusionnée dans `main` le 2026-11-30 par la PR #64 ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) ; la méthode s'appelait

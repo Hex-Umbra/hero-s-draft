@@ -23,6 +23,7 @@ import 'package:roguelike_card_game/models/reward_rarity.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 import '../intent_fixtures.dart';
 import 'journal_test_support.dart';
+import '../xp_curve_fixtures.dart';
 
 void main() {
   final goblin = EnemyData(
@@ -112,7 +113,7 @@ void main() {
       container = journalContainer(
         sink: sink,
         overrides: [
-          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200])),
+          xpCurveProvider.overrideWithValue(const XpCurveData([115, 200], rewardAt: flatReward)),
         ],
       );
       run = container.read(runProvider.notifier);
@@ -315,7 +316,7 @@ void main() {
       final end = ofType('act_end').single;
       expect(end['act'], 1);
       expect(end['combats'], 1);
-      expect(end['criteria'], hasLength(7));
+      expect(end['criteria'], hasLength(8));
       expect(end['partial'], false);
       expect(container.read(runJournalProvider).reports, hasLength(1));
       expect(journal.actCombats, isEmpty);

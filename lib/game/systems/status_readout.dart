@@ -196,7 +196,8 @@ class StatusReadout {
   }
 
   /// Les entrées des traits de [enemy], dans l'ordre : une icône, sa chance
-  /// en vert, et pour la riposte le statut qu'elle pose, nommé au catalogue ;
+  /// en vert, et pour la riposte la dose qu'elle pose, à la valeur effective
+  /// de l'instance (spec P-05 vague 7, A20), et son statut, nommé au catalogue ;
   /// pour la meute, la Puissance qu'elle lui donne et la phrase de son rôle,
   /// lues sur l'instance (spec P-05 vague 5, §6.3, §6.4, A23).
   static List<StatusReadout> ofTraits(
@@ -224,7 +225,7 @@ class StatusReadout {
                 title: l10n.traitRiposteTitle(trait.chance),
                 hint: l10n.traitRiposteHint(
                   trait.chance,
-                  effects.single.effect.value,
+                  enemy.effectiveEffect(effects.single).effect.value,
                   statusOrChargeName(
                     effects.single.effect.statusId!,
                     charges,

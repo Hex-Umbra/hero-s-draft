@@ -31,9 +31,7 @@ class EnemyData implements AudioSource {
   /// sert qu'aux constructions écrites en code.
   final String shadowPath;
   final int tier;
-  final int xp;
   final int critChance;
-  final int gold;
 
   /// La place qu'il prend sur le plateau : une entière, ou une demie (spec
   /// P-05 vague 4, A1). La composition et le plateau la comptent.
@@ -77,9 +75,7 @@ class EnemyData implements AudioSource {
     required this.spritePath,
     this.shadowPath = '',
     this.tier = 1,
-    this.xp = 20,
     this.critChance = 0,
-    this.gold = 10,
     this.place = 1.0,
     this.intents = const [],
     this.phases = const [],
@@ -103,9 +99,7 @@ class EnemyData implements AudioSource {
         spritePath = source.spritePath,
         shadowPath = source.shadowPath,
         tier = source.tier,
-        xp = source.xp,
         critChance = source.critChance,
-        gold = source.gold,
         place = source.place,
         intents = source.intents,
         phases = source.phases,
@@ -185,27 +179,15 @@ class EnemyData implements AudioSource {
     return IntentMode.cycle;
   }
 
-  /// Vrai s'il porte un trait ou une phase, ou si un effet d'une intention
-  /// de l'une de ses listes a une ligne `priced` ou perce l'armure : il paie
-  /// alors le prix d'un effet, une fois (spec P-05 vague 4, §4.5 ; une phase
-  /// et un coup perçant, B193). La seule déclaration de la règle.
-  bool get carriesEffect =>
-      traits.isNotEmpty ||
-      phases.isNotEmpty ||
-      allIntents.any(
-        (intent) => intent.effects.any(
-          (effect) => (effect.line?.priced ?? false) || effect.pierce != null,
-        ),
-      );
-
   String getName(String locale) => locale == 'fr' ? nameFr : nameEn;
 
   /// Son pluriel dans [locale] ; nul sans pluriel.
   String? pluralName(String locale) =>
       locale == 'fr' ? namePluralFr : namePluralEn;
 
-  /// Refuse un ennemi sans intention (A10) ; une faute d'intention remonte
-  /// nommée par l'ennemi et l'indice de l'intention, compté depuis 0 comme le
+  /// Refuse `xp` et `gold`, que la table de récompense remplace (C13), un
+  /// ennemi sans intention (A10) ; une faute d'intention remonte nommée par
+  /// l'ennemi et l'indice de l'intention, compté depuis 0 comme le
   /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
   /// résolu au registre (A15), un mélange des modes de choix d'intention
   /// (A26), des phases fautives (`_readPhases`), deux `summon` qui ne
@@ -213,6 +195,14 @@ class EnemyData implements AudioSource {
   /// (A10), et un seul des deux pluriels, ou un pluriel vide.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
+    for (final field in const ['xp', 'gold']) {
+      if (json.containsKey(field)) {
+        throw FormatException(
+          '`$id` : `$field` vient de la table de récompense de la '
+          'rencontre, jamais écrit',
+        );
+      }
+    }
     if (json.containsKey('summon')) {
       throw FormatException(
         '`$id` : `summon` est résolu au registre, jamais écrit',
@@ -310,9 +300,7 @@ class EnemyData implements AudioSource {
       spritePath: json['spritePath'] as String,
       shadowPath: shadowPath,
       tier: json['tier'] as int? ?? 1,
-      xp: json['xp'] as int? ?? 20,
       critChance: json['critChance'] as int? ?? 0,
-      gold: json['gold'] as int? ?? 10,
       place: rawPlace.toDouble(),
       intents: intents,
       phases: phases,

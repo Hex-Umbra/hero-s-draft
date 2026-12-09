@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
@@ -270,11 +271,18 @@ void main() {
     });
 
     test('valeur effective a un acte haut : chaque coup prend la Puissance '
-        'gagnee', () {
-      final base = instance(wolfTest);
+        'gagnee', () async {
+      // Un acte haut : m = 2, la table des familles posee comme a la
+      // composition (spec P-05 vague 7, A11, A22).
+      final rules = (await loadGameDataRegistry(rootBundle)).encounterRules!;
+      final base = CombatController.scaledEnemy(
+        wolfTest,
+        coefficient: 2,
+        families: rules.families,
+      );
+      expect(base.stats.might, 12);
       final wolf = base.copyWith(
         stats: base.stats
-            .copyWith(might: 12)
             .addStatus(const StatusEffect(
               id: 'might',
               name: 'Puissance',
@@ -506,7 +514,7 @@ void main() {
       Map<String, dynamic> strike(int value) =>
           {'type': 'damage', 'value': value, 'target': 'hero'};
 
-      // id : (nameFr, nameEn, maxHp, baseDamage, place, xp, gold, intentions,
+      // id : (nameFr, nameEn, maxHp, baseDamage, place, intentions,
       // traits) ; critChance 5 et tier 1 pour tous.
       final expected = <String, (
         String,
@@ -514,31 +522,29 @@ void main() {
         int,
         int,
         double,
-        int,
-        int,
         List<Object?>,
         List<Object?>,
       )>{
-        'rat': ('Rat', 'Rat', 8, 3, 0.5, 10, 7, [
+        'rat': ('Rat', 'Rat', 12, 3, 1.0, [
           {
             'effects': [strike(3)],
           },
         ], []),
-        'slime_givre': ('Slime de givre', 'Frost Slime', 18, 3, 1.0, 30, 11, [
+        'slime_givre': ('Slime de givre', 'Frost Slime', 27, 3, 1.0, [
           {
             'effects': [strike(3), status('freeze', 2)],
           },
         ], [
           riposte('freeze'),
         ]),
-        'slime_braise': ('Slime de braise', 'Ember Slime', 18, 3, 1.0, 30, 11, [
+        'slime_braise': ('Slime de braise', 'Ember Slime', 27, 3, 1.0, [
           {
             'effects': [strike(3), status('burn', 1)],
           },
         ], [
           riposte('burn'),
         ]),
-        'slime_orage': ("Slime d'orage", 'Storm Slime', 18, 4, 1.0, 30, 11, [
+        'slime_orage': ("Slime d'orage", 'Storm Slime', 27, 4, 1.0, [
           {
             'effects': [strike(4), status('shock', 1)],
           },
@@ -548,11 +554,9 @@ void main() {
         'araignee_venimeuse': (
           'Araignée venimeuse',
           'Venomous Spider',
-          16,
+          24,
           2,
           1.0,
-          25,
-          10,
           [
             {
               'effects': [strike(2), status('poison', 1, duration: 3)],
@@ -563,11 +567,9 @@ void main() {
         'corbeau_charognard': (
           'Corbeau charognard',
           'Carrion Crow',
-          16,
+          24,
           4,
           1.0,
-          30,
-          11,
           [
             {
               'effects': [
@@ -581,11 +583,9 @@ void main() {
         'kobold_eclaireur': (
           'Kobold éclaireur',
           'Kobold Scout',
-          14,
+          21,
           4,
           1.0,
-          30,
-          11,
           [
             {
               'effects': [strike(4)],
@@ -602,13 +602,13 @@ void main() {
         final row = entry.value;
         expect(
           (e.nameFr, e.nameEn, e.maxHp, e.baseDamage, e.critChance, e.tier,
-              e.place, e.xp, e.gold),
-          (row.$1, row.$2, row.$3, row.$4, 5, 1, row.$5, row.$6, row.$7),
+              e.place),
+          (row.$1, row.$2, row.$3, row.$4, 5, 1, row.$5),
           reason: e.id,
         );
-        expect([for (final i in e.intents) i.toJson()], row.$8,
+        expect([for (final i in e.intents) i.toJson()], row.$6,
             reason: e.id);
-        expect([for (final t in e.traits) t.toJson()], row.$9, reason: e.id);
+        expect([for (final t in e.traits) t.toJson()], row.$7, reason: e.id);
       }
     });
 
@@ -630,7 +630,7 @@ void main() {
             'target': 'hero',
           };
 
-      // id : (nameFr, nameEn, maxHp, baseDamage, critChance, xp, gold,
+      // id : (nameFr, nameEn, maxHp, baseDamage, critChance,
       // intentions, traits) ; tier 2 et place 1.0 pour tous.
       final expected = <String, (
         String,
@@ -638,12 +638,10 @@ void main() {
         int,
         int,
         int,
-        int,
-        int,
         List<Object?>,
         List<Object?>,
       )>{
-        'rat_alpha': ('Rat alpha', 'Alpha Rat', 24, 6, 10, 75, 20, [
+        'rat_alpha': ('Rat alpha', 'Alpha Rat', 24, 6, 10, [
           {
             'when': 'can_summon',
             'effects': [
@@ -670,8 +668,6 @@ void main() {
           26,
           5,
           10,
-          50,
-          15,
           [
             {
               'effects': [hit(5), status('poison', 2, 3)],
@@ -682,7 +678,7 @@ void main() {
           ],
           [],
         ),
-        'loup_ombres': ('Loup des ombres', 'Shadow Wolf', 18, 6, 20, 45, 14, [
+        'loup_ombres': ('Loup des ombres', 'Shadow Wolf', 18, 6, 20, [
           {
             'weight': 2,
             'name_fr': 'Morsures',
@@ -702,8 +698,6 @@ void main() {
           20,
           6,
           10,
-          50,
-          15,
           [
             {
               'effects': [
@@ -716,7 +710,7 @@ void main() {
           ],
           [],
         ),
-        'golem_argile': ("Golem d'argile", 'Clay Golem', 30, 12, 10, 60, 17, [
+        'golem_argile': ("Golem d'argile", 'Clay Golem', 30, 12, 10, [
           {
             'effects': [
               {'type': 'armor', 'value': 10, 'target': 'self'},
@@ -726,7 +720,7 @@ void main() {
             'effects': [hit(12)],
           },
         ], []),
-        'harpie': ('Harpie', 'Harpy', 20, 6, 10, 50, 15, [
+        'harpie': ('Harpie', 'Harpy', 20, 6, 10, [
           {
             'effects': [hit(6), status('vulnerable', 1, 2)],
           },
@@ -741,13 +735,13 @@ void main() {
         final row = entry.value;
         expect(
           (e.nameFr, e.nameEn, e.maxHp, e.baseDamage, e.critChance, e.tier,
-              e.place, e.xp, e.gold),
-          (row.$1, row.$2, row.$3, row.$4, row.$5, 2, 1.0, row.$6, row.$7),
+              e.place),
+          (row.$1, row.$2, row.$3, row.$4, row.$5, 2, 1.0),
           reason: e.id,
         );
-        expect([for (final i in e.intents) i.toJson()], row.$8,
+        expect([for (final i in e.intents) i.toJson()], row.$6,
             reason: e.id);
-        expect([for (final t in e.traits) t.toJson()], row.$9, reason: e.id);
+        expect([for (final t in e.traits) t.toJson()], row.$7, reason: e.id);
       }
 
       final alpha = registry.enemies.firstWhere((e) => e.id == 'rat_alpha');
@@ -787,13 +781,11 @@ void main() {
       ) =>
           {'name_fr': fr, 'name_en': en, 'effects': effects};
 
-      // id : (nameFr, nameEn, maxHp, baseDamage, critChance, xp, gold,
+      // id : (nameFr, nameEn, maxHp, baseDamage, critChance,
       // intentions, phases) ; tier 3, place 1.0 et aucun trait pour tous.
       final expected = <String, (
         String,
         String,
-        int,
-        int,
         int,
         int,
         int,
@@ -806,8 +798,6 @@ void main() {
           34,
           10,
           15,
-          80,
-          21,
           [
             {
               'effects': [hit(10), status('weakness', 1, 2)],
@@ -824,8 +814,6 @@ void main() {
           26,
           7,
           10,
-          130,
-          31,
           [
             {
               'when': 'can_summon',
@@ -849,8 +837,6 @@ void main() {
           40,
           9,
           15,
-          80,
-          21,
           [
             {
               'effects': [hit(9)],
@@ -870,8 +856,6 @@ void main() {
           28,
           6,
           10,
-          70,
-          19,
           [
             {
               'effects': [hit(6), status('poison', 3, 3)],
@@ -896,8 +880,6 @@ void main() {
           60,
           10,
           15,
-          85,
-          22,
           [
             {
               'effects': [hit(10)],
@@ -932,8 +914,6 @@ void main() {
           44,
           9,
           10,
-          80,
-          21,
           [
             {
               'effects': [armor(12)],
@@ -969,8 +949,8 @@ void main() {
         final row = entry.value;
         expect(
           (e.nameFr, e.nameEn, e.maxHp, e.baseDamage, e.critChance, e.tier,
-              e.place, e.xp, e.gold),
-          (row.$1, row.$2, row.$3, row.$4, row.$5, 3, 1.0, row.$6, row.$7),
+              e.place),
+          (row.$1, row.$2, row.$3, row.$4, row.$5, 3, 1.0),
           reason: e.id,
         );
         expect(
@@ -981,9 +961,9 @@ void main() {
           ),
           reason: e.id,
         );
-        expect([for (final i in e.intents) i.toJson()], row.$8,
+        expect([for (final i in e.intents) i.toJson()], row.$6,
             reason: e.id);
-        expect([for (final p in e.phases) p.toJson()], row.$9, reason: e.id);
+        expect([for (final p in e.phases) p.toJson()], row.$7, reason: e.id);
         expect(e.traits, isEmpty, reason: e.id);
       }
 
@@ -1114,8 +1094,6 @@ void main() {
         CastableRole.lead,
         CastableRole.lead,
       ]);
-      expect([for (final l in table) l.priced],
-          [false, false, false, true, true, true, true, true, true]);
       expect([for (final l in table) l.needsDuration],
           [null, null, null, true, false, null, null, null, null]);
     });
@@ -1141,24 +1119,10 @@ void main() {
       }
     });
 
-    test('break_armor : admis vers le heros, tete payante', () {
+    test('break_armor : admis vers le heros, en tete', () {
       final json = {'type': 'break_armor', 'value': 8, 'target': 'hero'};
       final line = EnemyEffect.fromJson(json).line!;
       expect(line.role, CastableRole.lead);
-      expect(line.priced, isTrue);
-      final data = EnemyData.fromJson({
-        'id': 'voleur',
-        'maxHp': 20,
-        'baseDamage': 6,
-        'spritePath': 'voleur.png',
-        'shadowPath': 'voleur_shadow.png',
-        'intents': [
-          {
-            'effects': [json],
-          },
-        ],
-      });
-      expect(data.carriesEffect, isTrue);
     });
 
     test('break_armor : refuse vers soi, et sous 1', () {
@@ -1172,6 +1136,45 @@ void main() {
             {'type': 'break_armor', 'value': 0, 'target': 'hero'}),
         refusal("`break_armor` : `value` est l'Armure retirée, au moins 1 — "
             'reçu 0'),
+      );
+    });
+
+    test('une valeur sous 1 est refusee, nommee, sur les champs des familles '
+        'PV et douce (damage, armor, apply_status) et sur la duree de la '
+        'Faiblesse et de la Vulnerabilite', () {
+      for (final bad in [0, -3]) {
+        expect(
+          () => EnemyEffect.fromJson(
+              {'type': 'damage', 'value': bad, 'target': 'hero'}),
+          refusal('`damage` : `value` est lue par les familles, au moins 1 — '
+              'reçu $bad'),
+        );
+        expect(
+          () => EnemyEffect.fromJson(
+              {'type': 'armor', 'value': bad, 'target': 'self'}),
+          refusal('`armor` : `value` est lue par les familles, au moins 1 — '
+              'reçu $bad'),
+        );
+        expect(
+          () => EnemyEffect.fromJson(status('freeze', bad)),
+          refusal('`apply_status` (`freeze`) : `value` est lue par les '
+              'familles, au moins 1 — reçu $bad'),
+        );
+        expect(
+          () => EnemyEffect.fromJson(status('weakness', 1, duration: bad)),
+          refusal('`apply_status` (`weakness`) : `duration` est lue par les '
+              'familles, au moins 1 — reçu $bad'),
+        );
+        expect(
+          () => EnemyEffect.fromJson(status('vulnerable', 1, duration: bad)),
+          refusal('`apply_status` (`vulnerable`) : `duration` est lue par les '
+              'familles, au moins 1 — reçu $bad'),
+        );
+      }
+      expect(EnemyEffect.fromJson(status('freeze', 1)).line, isNotNull);
+      expect(
+        EnemyEffect.fromJson(status('weakness', 1, duration: 1)).line,
+        isNotNull,
       );
     });
 
@@ -1255,12 +1258,11 @@ void main() {
     Matcher refusal(String text) => throwsA(isA<FormatException>()
         .having((e) => e.message, 'message', contains(text)));
 
-    test('summon : admis vers soi, avec enemyId et max, tete payante', () {
+    test('summon : admis vers soi, avec enemyId et max, en tete', () {
       final effect = summonIntent().lead;
       expect(effect.enemyId, 'rat_test');
       expect(effect.max, 2);
       expect(effect.line!.role, CastableRole.lead);
-      expect(effect.line!.priced, isTrue);
       expect(effect.toJson(), summon());
       expect(effect.withValue(2).enemyId, 'rat_test');
       expect(effect.withValue(2).max, 2);
@@ -1570,9 +1572,12 @@ void main() {
       expect(intent.toJson()['effects'], [strike(), isA<Map>()]);
     });
 
-    test('withValue et la valeur effective gardent la part ignoree', () {
+    test('withValue et la valeur effective gardent la part ignoree', () async {
+      final rules = (await loadGameDataRegistry(rootBundle)).encounterRules!;
       final effect = EnemyEffect.fromJson(strike(pierce: 60));
       expect(effect.withValue(14).pierce, 60);
+      // m = 2 : la Puissance de frappe 9 x 2, la table posee comme a la
+      // composition (spec P-05 vague 7, A11, A22).
       final knight = EnemyInstance(
         data: const EnemyData(
           id: 'chevalier',
@@ -1582,6 +1587,8 @@ void main() {
         ),
         stats: EntityStats(maxPv: 40, currentPv: 40, armure: 0, might: 18),
         currentIntent: EnemyIntent([effect]),
+        coefficient: 2,
+        families: rules.families,
       );
       expect(knight.effectiveIntent!.lead.pierce, 60);
       expect(knight.effectiveIntent!.lead.effect.value, 22);
@@ -1599,23 +1606,6 @@ void main() {
       }
       expect(IntentKind.of(EnemyEffect.fromJson(attackJson())),
           IntentKind.attack);
-    });
-
-    test('un ennemi qui perce porte un effet (B193) : sans ligne priced', () {
-      EnemyData knight(Map<String, dynamic> hit) => EnemyData.fromJson({
-            'id': 'chevalier',
-            'maxHp': 40,
-            'baseDamage': 9,
-            'spritePath': 'chevalier.png',
-            'shadowPath': 'chevalier_shadow.png',
-            'intents': [
-              {
-                'effects': [hit],
-              },
-            ],
-          });
-      expect(knight(strike()).carriesEffect, isTrue);
-      expect(knight(attackJson()).carriesEffect, isFalse);
     });
   });
 

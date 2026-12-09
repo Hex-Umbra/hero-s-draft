@@ -49,7 +49,9 @@ void main() {
   late CombatController combat;
 
   setUp(() {
-    container = ProviderContainer(overrides: [shippedChargeOverride()]);
+    container = ProviderContainer(
+      overrides: [shippedChargeOverride(), shippedEncounterRulesOverride()],
+    );
     run = container.read(runProvider.notifier);
     combat = container.read(combatProvider.notifier);
     run.startNewRun(berserker);
@@ -398,38 +400,55 @@ void main() {
   });
 
   group('L echelle, la strategie et les acteurs de la phase', () {
-    test('A16 : en elite, l invoque prend les multiplicateurs du combat', () {
-      const scale = CombatScale(enemyLevel: 3, act: 6, isElite: true);
-      pose([leader()], scale: scale);
+    test('l invoque prend le m de son invocateur', () {
+      // Le Meneur a m = 2,5 et k = 1 : son Rat aussi, et il ne rapporte rien
+      // (A16, C13).
+      pose([
+        leader().copyWith(
+          coefficient: 2.5,
+          openTierSteps: 1,
+          xpReward: 157,
+          goldReward: 41,
+        ),
+      ]);
 
       expect(combat.summon('S'), isTrue);
 
       final summoned = byId(ids()[1]);
-      final expected = CombatController.scaledEnemy(
-        ratTest,
-        enemyLevel: 3,
-        act: 6,
-        isBoss: false,
-        isElite: true,
-      );
-      expect(summoned.stats.maxPv, expected.stats.maxPv);
-      expect(summoned.stats.might, expected.stats.might);
-      expect(summoned.stats.maxPv, isNot(instance(ratTest).stats.maxPv));
-      expect(summoned.stats.might, isNot(instance(ratTest).stats.might));
+      expect(summoned.coefficient, 2.5);
+      expect(summoned.openTierSteps, 1);
+      expect(summoned.stats.maxPv, 20); // 8 x 2,5
+      expect(summoned.stats.might, 8); // 3 x 2,5, arrondi
+      expect(summoned.xpReward, 0);
+      expect(summoned.goldReward, 0);
+      expect(summoned.isChampion, isFalse);
 
+      // A l ouverture, le Meneur et ses Rats partagent son m.
       combat.initializeCombat(1, MapNodeType.elite, [summonerTest], act: 6);
+      final opened = combat.currentState.enemies.first;
+      expect(opened.coefficient, isNot(1));
+      expect(combat.summon(opened.id), isTrue);
+      final rat = combat.currentState.enemies
+          .singleWhere((e) => e.summonerId == opened.id);
+      expect(rat.coefficient, opened.coefficient);
+      expect(rat.hpBonusRatio, opened.hpBonusRatio);
+      expect(rat.stats.maxPv, (8 * opened.hpCoefficient).round());
       expect(
         combat.currentState.scale,
-        CombatScale(
-          enemyLevel: EncounterSystem.getEnemyLevel(
-            playerLevel: 1,
-            isBoss: false,
-            isElite: true,
-          ),
-          act: 6,
-          isElite: true,
-        ),
+        const CombatScale(act: 6, isElite: true),
       );
+    });
+
+    test('en combat de boss, l invoque porte le drapeau de boss du combat', () {
+      // Le drapeau suit le combat, pas l invocateur : la charge le lit
+      // (charge_rules, porteur boss).
+      pose([leader()], scale: const CombatScale(act: 10, isBoss: true));
+      expect(combat.summon('S'), isTrue);
+      expect(byId(ids()[1]).isBoss, isTrue);
+
+      pose([leader()]);
+      expect(combat.summon('S'), isTrue);
+      expect(byId(ids()[1]).isBoss, isFalse);
     });
 
     test('SummonStrategy : value invocations, bornees par la garde', () {

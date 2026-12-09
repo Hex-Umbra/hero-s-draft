@@ -201,7 +201,7 @@ void main() {
       run.addStatus(_temporaryMight);
 
       play(card(CardType.skill, CardTarget.singleEnemy, const [
-        CardEffect(type: 'damage', value: 5),
+        CardEffect(type: 'damage', value: 5, mightRatio: 1),
       ]));
 
       expect(enemy().stats.currentPv, 100 - (5 + 3 + 5));
@@ -209,7 +209,7 @@ void main() {
 
     test('une carte Attaque ne recoit rien quand la classe ne l oriente pas', () {
       play(card(CardType.attack, CardTarget.singleEnemy, const [
-        CardEffect(type: 'damage', value: 5),
+        CardEffect(type: 'damage', value: 5, mightRatio: 1),
       ]));
 
       expect(enemy().stats.currentPv, 100 - 5);
@@ -217,7 +217,12 @@ void main() {
 
     test('un statut pose sur l ennemi gagne la Puissance en intensite, pas en duree', () {
       play(card(CardType.attack, CardTarget.singleEnemy, const [
-        CardEffect(type: 'apply_status', value: 4, statusId: 'poison', duration: 3),
+        CardEffect(
+            type: 'apply_status',
+            value: 4,
+            statusId: 'poison',
+            duration: 3,
+            mightRatio: 1),
       ]));
 
       final poison = enemy().stats.statuses.singleWhere((s) => s.id == 'poison');
@@ -237,7 +242,7 @@ void main() {
       expect(applied.sourceId, 'card:test_card');
     });
 
-    test('une rune d alteration gagne la Puissance en intensite', () {
+    test('une rune d alteration ne recoit plus la Puissance (B236)', () {
       play(card(
         CardType.attack,
         CardTarget.singleEnemy,
@@ -246,8 +251,45 @@ void main() {
       ));
 
       final burn = enemy().stats.statuses.singleWhere((s) => s.id == 'burn');
-      expect(burn.value, 1 + 3);
+      expect(burn.value, 1);
       expect(burn.duration, 1);
+    });
+
+    test(
+        'une rune a 0 rend la Puissance de statut au statut propre de la '
+        'carte (B236)', () {
+      play(card(
+        CardType.attack,
+        CardTarget.singleEnemy,
+        const [
+          CardEffect(
+              type: 'apply_status',
+              value: 2,
+              statusId: 'poison',
+              duration: 2,
+              mightRatio: 1),
+        ],
+        runes: const ['burning:1'],
+      ));
+
+      final statuses = enemy().stats.statuses;
+      expect(statuses.singleWhere((s) => s.id == 'burn').value, 1);
+      expect(statuses.singleWhere((s) => s.id == 'poison').value, 2 + 3);
+    });
+
+    test('un statut a mightRatio 0,5 recoit la moitie, arrondie vers le bas',
+        () {
+      play(card(CardType.attack, CardTarget.singleEnemy, const [
+        CardEffect(
+            type: 'apply_status',
+            value: 4,
+            statusId: 'poison',
+            duration: 3,
+            mightRatio: 0.5),
+      ]));
+
+      final poison = enemy().stats.statuses.singleWhere((s) => s.id == 'poison');
+      expect(poison.value, 4 + 1);
     });
   });
 }

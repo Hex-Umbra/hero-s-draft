@@ -79,41 +79,39 @@ void main() {
     test(
       'initializeCombat sets state, scales hp/attack for standard/elite/boss nodes, and rolls first intent',
       () {
-        final container = ProviderContainer();
+        final container =
+            ProviderContainer(overrides: [shippedEncounterRulesOverride()]);
         final combatController = container.read(combatProvider.notifier);
 
-        // Standard Node
+        // Standard Node : l acte 1, m = 1 (C1, C3).
         combatController.initializeCombat(1, MapNodeType.combat, [goblinData]);
-        expect(
-          combatController.currentState.enemies.length,
-          greaterThanOrEqualTo(1),
-        );
-        expect(
-          combatController.currentState.enemies.length,
-          lessThanOrEqualTo(2),
-        );
+        expect(combatController.currentState.enemies.length, 1);
 
         final goblinInstance = combatController.currentState.enemies.first;
-        expect(goblinInstance.stats.maxPv, 20); // 20 * 1.0
-        expect(goblinInstance.stats.might, 5); // 5 * 1.0
+        expect(goblinInstance.stats.maxPv, 20);
+        expect(goblinInstance.stats.might, 5);
         expect(goblinInstance.currentIntent?.lead.effect.type, 'damage');
         expect(goblinInstance.intentStep, 1); // incremented step
         expect(combatController.currentState.selectedEnemyId, isNull);
         expect(combatController.currentState.turnPhase, TurnPhase.player);
         expect(combatController.currentState.isCombatEnded, isFalse);
 
-        // Elite Node (Enemy Lvl 2: HP Multiplier = 1.06 * 1.5 = 1.59)
+        // Elite Node : seul, il est le champion, m = 1 x 1,5 x 2 = 3 ;
+        // attaque 0,8 x m (B226)
         combatController.initializeCombat(1, MapNodeType.elite, [goblinData]);
         final eliteGoblin = combatController.currentState.enemies.first;
-        expect(eliteGoblin.stats.maxPv, 32); // 20 * 1.59 = 31.8 -> 32
-        expect(eliteGoblin.stats.might, 8); // 5 * 1.56 = 7.8 -> 8
+        // B235 : les PV suivent m entier.
+        expect(eliteGoblin.stats.maxPv, 60); // 20 * 3
+        // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
+        expect(eliteGoblin.stats.might, 12); // 5 * 3 * 0.8
+        expect(eliteGoblin.isChampion, isTrue);
 
-        // Boss Node (Enemy Lvl 3: HP Multiplier = 1.12 * 3.0 = 3.36)
+        // Boss Node : m = 1 x 2
         combatController.initializeCombat(1, MapNodeType.boss, [goblinData]);
         expect(combatController.currentState.enemies.length, 1);
         final bossGoblin = combatController.currentState.enemies.first;
-        expect(bossGoblin.stats.maxPv, 67); // 20 * 3.36 = 67.2 -> 67
-        expect(bossGoblin.stats.might, 16); // 5 * 3.24 = 16.2 -> 16
+        expect(bossGoblin.stats.maxPv, 40); // 20 * 2
+        expect(bossGoblin.stats.might, 10); // 5 * 2
       },
     );
 
@@ -396,7 +394,7 @@ void main() {
             type: CardType.attack,
             rarity: CardRarity.common,
             target: CardTarget.singleEnemy,
-            effects: [CardEffect(type: 'damage', value: 6)],
+            effects: [CardEffect(type: 'damage', value: 6, mightRatio: 1)],
           ),
         );
 
@@ -603,7 +601,9 @@ void main() {
       late RunController run;
 
       setUp(() {
-        container = ProviderContainer(overrides: [shippedChargeOverride()]);
+        container = ProviderContainer(
+          overrides: [shippedChargeOverride(), shippedEncounterRulesOverride()],
+        );
         combat = container.read(combatProvider.notifier);
         run = container.read(runProvider.notifier);
         run.startNewRun(paladinHero);
@@ -846,7 +846,11 @@ void main() {
             rarity: CardRarity.common,
             target: CardTarget.singleEnemy,
             effects: [
-              CardEffect(type: 'apply_status', value: 3, statusId: 'burn'),
+              CardEffect(
+                  type: 'apply_status',
+                  value: 3,
+                  statusId: 'burn',
+                  mightRatio: 1),
             ],
           ),
         ));
@@ -973,7 +977,9 @@ void main() {
       late DeckNotifier deck;
 
       setUp(() {
-        container = ProviderContainer(overrides: [shippedChargeOverride()]);
+        container = ProviderContainer(
+          overrides: [shippedChargeOverride(), shippedEncounterRulesOverride()],
+        );
         combat = container.read(combatProvider.notifier);
         run = container.read(runProvider.notifier);
         deck = container.read(deckProvider.notifier);
@@ -1310,7 +1316,8 @@ void main() {
     late CombatController combat;
 
     setUp(() {
-      container = ProviderContainer();
+      container =
+          ProviderContainer(overrides: [shippedEncounterRulesOverride()]);
       addTearDown(container.dispose);
       container.read(runProvider.notifier).startNewRun(paladinHero);
       combat = container.read(combatProvider.notifier);
@@ -1341,22 +1348,23 @@ void main() {
 
     List<String> ids(List<EnemyInstance> list) => [for (final e in list) e.id];
 
-    test('l ouverture : cinq ennemis d une place, le sixieme en reserve', () {
-      combat.initializeCombat(1, MapNodeType.combat, [pion], act: 6);
+    test('l ouverture : cinq ennemis d une place, les suivants en reserve', () {
+      // A l acte 30, six places au moins (A5).
+      combat.initializeCombat(1, MapNodeType.combat, [pion], act: 30);
 
       final state = combat.currentState;
       expect(state.enemies.length, 5);
       expect(state.enemies.every((e) => e.currentIntent != null), isTrue);
-      expect(state.pendingEnemies.length, 1);
-      expect(state.pendingEnemies.single.currentIntent, isNull);
+      expect(state.pendingEnemies, isNotEmpty);
+      expect(state.pendingEnemies.every((e) => e.currentIntent == null), isTrue);
     });
 
     test('l ouverture : six rats sur le plateau, les autres en reserve', () {
-      combat.initializeCombat(1, MapNodeType.combat, [ratPion], act: 6);
+      combat.initializeCombat(1, MapNodeType.combat, [ratPion], act: 30);
 
       final state = combat.currentState;
       expect(state.enemies.length, 6);
-      expect(state.pendingEnemies.length, 6);
+      expect(state.pendingEnemies.length, greaterThanOrEqualTo(6));
     });
 
     test('un mort d une place fait entrer deux rats', () {
@@ -1446,6 +1454,7 @@ void main() {
     void start([Random? dice]) {
       container = ProviderContainer(overrides: [
         shippedChargeOverride(),
+        shippedEncounterRulesOverride(),
         intentRandomProvider.overrideWithValue(dice ?? Random(0)),
       ]);
       container.read(runProvider.notifier).startNewRun(berserker);
@@ -1542,7 +1551,8 @@ void main() {
         for (var i = 0; i < 6; i++) instance(slimeTest, id: 'vieux$i'),
       ]);
 
-      combat.initializeCombat(1, MapNodeType.combat, [alphaTest]);
+      // L alpha de test est du tier 2 : il se tire a partir de l acte 6 (A7).
+      combat.initializeCombat(1, MapNodeType.combat, [alphaTest], act: 6);
 
       final opened = combat.currentState.enemies.first;
       expect(opened.data.id, alphaTest.id);
@@ -1715,6 +1725,7 @@ void main() {
     void start({Random? dice, bool debug = false}) {
       container = ProviderContainer(overrides: [
         shippedChargeOverride(),
+        shippedEncounterRulesOverride(),
         intentRandomProvider.overrideWithValue(dice ?? Random(0)),
       ]);
       addTearDown(container.dispose);

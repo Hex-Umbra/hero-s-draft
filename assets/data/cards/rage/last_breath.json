@@ -16,7 +16,8 @@
       "scaleWith": {
         "source": "missingHp",
         "ratio": 0.2
-      }
+      },
+      "mightRatio": 1
     }
   ]
 }

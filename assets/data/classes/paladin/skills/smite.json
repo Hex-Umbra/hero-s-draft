@@ -12,7 +12,8 @@
   "effects": [
     {
       "type": "damage",
-      "value": 6
+      "value": 6,
+      "mightRatio": 1
     },
     {
       "type": "armor",
@@ -94,7 +95,8 @@
           "effect": "apply_status",
           "valuePerLevel": 1,
           "statusId": "weakness",
-          "durationPerLevel": 2
+          "durationPerLevel": 2,
+          "mightRatio": 1
         }
       ],
       "icon": "trending_down_rounded",

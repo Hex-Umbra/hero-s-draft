@@ -408,7 +408,9 @@ class TutorialEngine extends ChangeNotifier {
         final enemy = mockState.enemy;
         if (enemy == null) continue;
         final (dealt, isCrit) = DamagePipeline.calculate(
-          initialDamage: scaled + mockState.heroStats.damageBonusFor(card.data.type),
+          initialDamage: scaled +
+              effect.mightShare(
+                  mockState.heroStats.damageBonusFor(card.data.type)),
           attackerStats: mockState.heroStats,
           defenderStats: enemy.stats,
           charges: data.charges,

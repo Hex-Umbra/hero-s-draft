@@ -7,9 +7,7 @@
   "spritePath": "assets/data/enemies/golem_argile/sprite.png",
   "shadowPath": "assets/data/enemies/golem_argile/sprite_shadow.png",
   "tier": 2,
-  "xp": 60,
   "critChance": 10,
-  "gold": 17,
   "intents": [
     {
       "effects": [
