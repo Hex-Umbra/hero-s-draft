@@ -195,7 +195,7 @@ Les décisions acquises : celles du cadrage (`docs/possible_upgrades/21-11-2026_
 À lire avant d'écrire : <la liste « À lire » de la fiche>. Toute référence `fichier:ligne` que tu écris, tu l'as lue toi-même aujourd'hui, sur la branche courante.
 <Lot lourd : les décisions des deux parties ; les tâches de la partie 1 seulement.>
 
-Chaque question qui naît en écrivant reçoit sa classe (orchestration §5) : une T, tu la tranches par les huit filtres ; une P ou une D, tu ne la tranches pas — tu l'écris avec ses options et ta recommandation, et tu appliques la recommandation marquée « (provisoire) ». **Avant d'écrire une question P, vérifie qu'aucune de ses options n'amende une décision B acquise** — cite la ligne du cadrage : si l'une le fait, la question est D, et elle arrête la vague. Un prix, une XP ou un or que tu écris se calcule par `calculateCombatRating` sur un registre de test, jamais à la main.
+Chaque question qui naît en écrivant reçoit sa classe (orchestration §5) : une T, tu la tranches par les huit filtres ; une P ou une D, tu ne la tranches pas — tu l'écris avec ses options et ta recommandation, et tu appliques la recommandation marquée « (provisoire) ». **Avant d'écrire une question P, vérifie qu'aucune de ses options n'amende une décision B acquise** — cite la ligne du cadrage : si l'une le fait, la question est D, et elle arrête la vague. Un prix, une XP ou un or que tu écris se calcule par `calculateCombatRating` sur un registre de test, jamais à la main. Les tests que tu prescris suivent les trois règles de §6.5 (« Ce qu'un test garde ») : pas d'écran, pas de chiffre livré affirmé, et le filet d'une refonte supprimé par la tâche qui la termine.
 
 Rends : le chemin et la taille du fichier ; les questions P et D ouvertes ; toute prémisse de la fiche trouvée fausse en la re-mesurant.
 ````
@@ -216,7 +216,7 @@ Vérifie, chaque point par une commande ou une citation, jamais de mémoire :
 1. Aucune décision ne contredit une décision B acquise ni une réponse du propriétaire, et aucune option d'une question P n'en amende une sans être classée D — cite la ligne du cadrage.
 2. Chaque item de « La spec doit fixer » de la fiche est fixé ; rien de « Ne pas absorber » n'y est entré.
 3. Aucun invariant évident n'est oublié : ce que le lot touche et que le jeu fait déjà.
-4. Chaque tâche nomme des tests qui gardent vraiment sa règle ; chaque risque a sa tâche ; la tâche à risque de la fiche est couverte.
+4. Chaque tâche nomme des tests qui gardent vraiment sa règle, et aucun n'enfreint les trois règles de §6.5 (« Ce qu'un test garde ») ; chaque risque a sa tâche ; la tâche à risque de la fiche est couverte.
 5. Chaque `fichier:ligne` cité existe et dit ce que le fichier lui fait dire, sur la branche courante.
 
 Gravité : bloquant — contredit une décision acquise, ou rend une tâche impossible telle qu'écrite ; moyen — produirait un comportement faux qu'aucun test du fichier ne verrait ; mineur — imprécis, sans risque ; rédaction — la forme. Une préférence n'est pas un constat.
@@ -233,6 +233,14 @@ L'orchestration §3.5 tient, ses contraintes comprises, à cinq différences pr�
 - **La revue par tâche ne se fait que pour la tâche à risque** que la fiche nomme, et pour une autre que le rédacteur propose et que tu confirmes. Pour les autres, `dart analyze` propre et `flutter test` vert à la fin de la tâche suffisent. **La revue d'ensemble reste**, par un agent neuf, sur le diff du lot, contre le fichier de lot.
 - **Les fiches de tâche** : le script `task-brief` de Superpowers ne trouve que les titres « Task N », pas les « Tâche N » du fichier de lot. Extrais chaque fiche par un petit script, dans le scratchpad : la section de la tâche, précédée de l'en-tête de la section « Les tâches » et suivie de sa phrase de fin.
 - **S'arrêter et demander** : un implémenteur qui rencontre une décision que le fichier ne prend pas ne la prend pas ; il te la rend. Tu la classes : T, tu la tranches, l'ajoutes au fichier et au compte rendu ; P ou D, la vague s'arrête (orchestration §6).
+
+**Ce qu'un test garde — trois règles, adoptées par le propriétaire le 09/12.** D77 tient : les tests gardent les calculs, les données, les contrôleurs et la sauvegarde, jamais l'écran. Le [tri du 09/12](../possible_upgrades/09-12-2026_tri_des_tests_seconde_passe_Opus5.md) en a retiré 361 et fusionné 226 (2 667 → 2 131 tests exécutés), dont 170 tests d'écran écrits après D77. Pour que la suite ne regrossisse pas :
+
+1. **D77 vaut aussi dans `test/unit/`.** Un calcul de position, de taille, d'échelle, d'ordre de dessin, d'icône, de couleur, de durée d'animation ou de texte affiché, ou encore l'ouverture d'une fiche par un geste, c'est de l'écran, même écrit comme une fonction pure. Il devient un point du fichier de tests manuels. Reste un test **un cas rare qu'on ne voit pas en jouant** : une référence à un ennemi parti, un état que la donnée refuserait de relire.
+2. **Pas de valeur d'équilibrage livrée dans un test.** Un test pose sa valeur dans une fixture, ou lit celle du JSON pour vérifier un calcul. Il n'affirme jamais le chiffre livré lui-même (PV, coût, dégâts, récompense, durée), qui rougirait à chaque rééquilibrage sans qu'aucun bug n'existe. Une propriété de structure du contenu livré reste un gardien : chaque ennemi a une intention, aucun id ne se répète.
+3. **Un filet de bascule meurt avec sa vague.** Un test de caractérisation, écrit pour figer un comportement pendant une refonte, est supprimé par la tâche qui termine cette refonte, dans la même vague. Le compte rendu le note.
+
+Le fichier de lot (§6.3) ne prescrit aucun test contraire à ces règles, et la revue d'ensemble les vérifie sur le diff.
 
 ### 6.6. Le filet
 

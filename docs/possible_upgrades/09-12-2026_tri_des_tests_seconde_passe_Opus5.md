@@ -1,6 +1,6 @@
 # Tri des tests, seconde passe
 
-**Statut** : liste proposée le 09/12/2026, **validée telle quelle par le propriétaire le même jour, avec la suppression du code mort (§5), et appliquée** sur la branche `chore/tri-des-tests-seconde-passe`. Les trois règles du §6 restent une proposition. Les tests marqués `?` sont gardés.
+**Statut** : liste proposée le 09/12/2026, **validée telle quelle par le propriétaire le même jour, avec la suppression du code mort (§5), et appliquée** sur la branche `chore/tri-des-tests-seconde-passe`. Les trois règles du §6 sont adoptées le même jour, et inscrites au README du bestiaire §6.5. Les tests marqués `?` sont gardés.
 
 **Mesuré après application** (09/12, sur la branche) :
 
@@ -82,7 +82,7 @@ Un septième, `enemy_trait_test` : 'les traits font l aller-retour par EnemyInst
 
 ## 6. Pour que la suite ne regrossisse pas
 
-Trois règles proposées pour les fichiers de lot des vagues, à valider par le propriétaire avant d'être écrites dans le [README du bestiaire](../chantier_bestiaire/README.md) §6 :
+**Adoptées par le propriétaire le 09/12** et inscrites au [README du bestiaire](../chantier_bestiaire/README.md) §6.5 (« Ce qu'un test garde »), qui fait foi ; le gabarit du rédacteur (§6.3) et le point 4 du vérificateur (§6.4) y renvoient. Telles que proposées :
 
 1. **D77 vaut aussi dans `test/unit/`** : un calcul de position, de taille ou d'ordre de dessin est de l'écran, même écrit comme une fonction pure. Il devient un point du fichier de tests manuels.
 2. **Pas de valeur d'équilibrage dans un test** : un test lit la valeur dans le JSON, ou en pose une dans une fixture. Il n'affirme jamais le chiffre livré.
