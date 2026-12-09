@@ -36,14 +36,14 @@
           "L'expérience et l'or d'un combat dépendent de l'acte et du type de combat, puis se partagent entre ses ennemis selon leur force : le champion rapporte plus que son escorte, et la courbe de niveaux vise environ deux niveaux par acte, au-delà même de l'acte 15.",
           "Le Rat prend désormais une place entière et ne vient plus en paire : deux Rats, surtout couronnés en élite, frappaient deux fois plus fort que leur combat ne le prévoyait. Le Rat alpha appelle toujours ses deux Rats.",
           "Les ennemis des combats d'élite frappent 20 % moins fort qu'avant : leurs PV et les statuts qu'ils posent, comme le Feu et le Poison, ne changent pas.",
-          "Les ennemis gagnent moins de PV que de force au fil des actes, et le Poison et le Feu qu'ils posent grandissent moins vite qu'eux : à l'acte 4, un Slime de combat a 26 PV, et l'Araignée venimeuse championne pose 2 Poison par morsure."
+          "Les PV des ennemis suivent désormais pleinement leur force au fil des actes, et les ennemis des premiers actes (Rat, Gobelin, Kobold éclaireur, Corbeau charognard, Araignée venimeuse et les Slimes) ont 50 % de PV de base en plus ; le Poison et le Feu qu'ils posent grandissent toujours moins vite qu'eux : à l'acte 4, un Slime de combat a 29 PV et un Slime champion d'élite 86 PV."
         ]
       },
       {
         "category": "Corrections",
         "emoji": "🐛",
         "entries": [
-          "En combat, la description d'une rune Congelant, Brûlant ou Surchargé sur une carte affiche désormais le vrai nombre de points qu'elle pose, Puissance comprise : elle annonçait jusqu'ici le chiffre de base de la rune, par exemple « Applique 1 Gel » pour une carte qui en posait 6."
+          "Les runes Congelant, Brûlant et Surchargé ne sont plus renforcées par la Puissance : elles posent exactement ce que leur description annonce, par exemple 1 Gel pour Congelant 1, alors qu'elles posaient jusqu'ici leur chiffre plus votre Puissance sans l'afficher ; sur une carte qui pose elle-même une altération, comme Coup de Tonnerre, c'est cette altération qui profite désormais de la Puissance."
         ]
       }
     ]
