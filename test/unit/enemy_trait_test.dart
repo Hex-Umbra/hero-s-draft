@@ -1,10 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
-import 'package:roguelike_card_game/models/enemy_instance.dart';
-import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
-import 'package:roguelike_card_game/models/entity_stats.dart';
 
 import 'intent_fixtures.dart';
 
@@ -195,35 +191,6 @@ void main() {
       expect(carried.id, 'rat');
       expect(carried.place, 0.5);
       expect(carried.intents, data.intents);
-    });
-
-    test('les traits font l aller-retour par EnemyInstance', () {
-      final data = EnemyData(
-        id: 'kobold_eclaireur',
-        maxHp: 12,
-        baseDamage: 3,
-        spritePath: 'a.png',
-        shadowPath: 'b.png',
-        intents: [attackIntent(3)],
-        traits: [
-          const DodgeTrait(20),
-          RiposteTrait(50, [
-            EnemyEffect(
-              CardEffect(type: 'apply_status', value: 1, statusId: 'freeze'),
-              EnemyEffectTarget.hero,
-            ),
-          ]),
-        ],
-      );
-      final instance = EnemyInstance(
-        data: data,
-        stats: EntityStats(maxPv: 12, currentPv: 12, armure: 0, might: 3),
-      );
-      final back = EnemyInstance.fromJson(instance.toJson());
-      expect(
-        [for (final t in back.data.traits) t.toJson()],
-        [for (final t in data.traits) t.toJson()],
-      );
     });
 
     test('pack : chance ou effects refuses ; value absente, sous 1, ou hors de '

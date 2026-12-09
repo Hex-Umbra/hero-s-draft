@@ -46,8 +46,6 @@ void main() {
           .recordCardPlayed();
 
       expect(state.cardsPlayedThisTurn, 2);
-      final json = state.toJson();
-      expect(json.keys.any((k) => k.contains('layed')), isFalse);
     });
   });
 }

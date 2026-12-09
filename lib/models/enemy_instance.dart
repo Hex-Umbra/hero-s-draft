@@ -84,8 +84,8 @@ class EnemyInstance {
 
   /// La table des familles de `encounters.json`, par référence, posée à la
   /// composition comme m et k (A17, A22) ; un invoqué prend celle de son
-  /// invocateur. Vide par défaut — les fixtures, le tutoriel, une instance
-  /// relue de JSON : aucune ligne, donc chaque valeur telle qu'écrite.
+  /// invocateur. Vide par défaut — les fixtures, le tutoriel : aucune ligne,
+  /// donc chaque valeur telle qu'écrite.
   final EffectFamilyTable families;
 
   /// Sa Puissance effective, meute comprise : ce que la fiche écrit.
@@ -233,90 +233,5 @@ class EnemyInstance {
       goldReward: goldReward ?? this.goldReward,
       families: families,
     );
-  }
-
-  /// Relit une instance ; l'invocation résolue d'un invocateur revient par
-  /// `withSummon`, depuis la clé `summon` de l'instance (spec §8).
-  factory EnemyInstance.fromJson(Map<String, dynamic> json) {
-    final data = EnemyData.fromJson(json['data'] as Map<String, dynamic>);
-    final summon = json['summon'] as Map<String, dynamic>?;
-    return EnemyInstance(
-      id: json['id'] as String,
-      data: summon == null
-          ? data
-          : data.withSummon(SummonLink(
-              EnemyData.fromJson(summon['data'] as Map<String, dynamic>),
-              summon['max'] as int,
-            )),
-      stats: EntityStats.fromJson(json['stats'] as Map<String, dynamic>),
-      currentIntent: json['currentIntent'] != null
-          ? EnemyIntent.fromJson(json['currentIntent'] as Map<String, dynamic>)
-          : null,
-      intentStep: json['intentStep'] as int? ?? 0,
-      phaseIndex: json['phaseIndex'] as int? ?? 0,
-      isBoss: json['isBoss'] as bool? ?? false,
-      loot: json['loot'] as int? ?? 0,
-      summonerId: json['summonerId'] as String?,
-      livingSummons: json['livingSummons'] as int? ?? 0,
-      auraMight: json['auraMight'] as int? ?? 0,
-      packRole: PackRole.values
-          .where((role) => role.name == json['packRole'])
-          .firstOrNull,
-      coefficient: (json['coefficient'] as num?)?.toDouble() ?? 1,
-      attackRatio: (json['attackRatio'] as num?)?.toDouble() ?? 1,
-      hpBonusRatio: (json['hpBonusRatio'] as num?)?.toDouble() ?? 1,
-      openTierSteps: json['openTierSteps'] as int? ?? 0,
-      isChampion: json['isChampion'] as bool? ?? false,
-      xpReward: json['xpReward'] as int? ?? 0,
-      goldReward: json['goldReward'] as int? ?? 0,
-    );
-  }
-
-  /// La donnée telle que `EnemyData.fromJson` la relit : sans son invocation
-  /// résolue, qu'un fichier n'écrit jamais.
-  static Map<String, dynamic> _dataJson(EnemyData data) => {
-    'id': data.id,
-    'name_en': data.nameEn,
-    'name_fr': data.nameFr,
-    'name_plural_fr': ?data.namePluralFr,
-    'name_plural_en': ?data.namePluralEn,
-    'maxHp': data.maxHp,
-    'baseDamage': data.baseDamage,
-    'spritePath': data.spritePath,
-    'shadowPath': data.shadowPath,
-    'tier': data.tier,
-    'critChance': data.critChance,
-    'place': data.place,
-    'intents': data.intents.map((i) => i.toJson()).toList(),
-    if (data.phases.isNotEmpty)
-      'phases': data.phases.map((p) => p.toJson()).toList(),
-    'traits': data.traits.map((t) => t.toJson()).toList(),
-  };
-
-  Map<String, dynamic> toJson() {
-    final link = data.summon;
-    return {
-      'id': id,
-      'data': _dataJson(data),
-      if (link != null)
-        'summon': {'data': _dataJson(link.enemy), 'max': link.max},
-      'stats': stats.toJson(),
-      'currentIntent': currentIntent?.toJson(),
-      'intentStep': intentStep,
-      'phaseIndex': phaseIndex,
-      'isBoss': isBoss,
-      'loot': loot,
-      'summonerId': summonerId,
-      'livingSummons': livingSummons,
-      'auraMight': auraMight,
-      'packRole': packRole?.name,
-      'coefficient': coefficient,
-      'attackRatio': attackRatio,
-      'hpBonusRatio': hpBonusRatio,
-      'openTierSteps': openTierSteps,
-      'isChampion': isChampion,
-      'xpReward': xpReward,
-      'goldReward': goldReward,
-    };
   }
 }

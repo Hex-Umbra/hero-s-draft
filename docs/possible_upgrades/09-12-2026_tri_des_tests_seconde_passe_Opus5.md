@@ -1,6 +1,20 @@
-# Tri des tests, seconde passe — la liste à valider
+# Tri des tests, seconde passe
 
-**Statut** : proposition du 09/12/2026, **rien n'est supprimé**. Le propriétaire valide, corrige ou refuse ; la suppression se fait ensuite, sur sa propre branche, et se mesure par `flutter test` et `dart analyze`.
+**Statut** : liste proposée le 09/12/2026, **validée telle quelle par le propriétaire le même jour, avec la suppression du code mort (§5), et appliquée** sur la branche `chore/tri-des-tests-seconde-passe`. Les trois règles du §6 restent une proposition. Les tests marqués `?` sont gardés.
+
+**Mesuré après application** (09/12, sur la branche) :
+
+| | avant | après |
+|:---|---:|---:|
+| Tests exécutés par `flutter test` (boucles comprises) | 2 667 | **2 131**, tous verts |
+| Déclarations `test(` / `testWidgets(` | 2 495 | **1 986** |
+| Fichiers `_test.dart` | 200 | 184 |
+| Lignes dans `test/` | 56 051 | 48 685 |
+| Lignes dans `lib/` | 76 054 | 75 899 |
+| Durée de `flutter test` | 2 min 07 | 2 min 06 |
+| `dart analyze` | — | `No issues found!` |
+
+La durée ne bouge presque pas : elle tient à la compilation des fichiers, pas au nombre de tests. Le gain est dans ce qu'une vague doit maintenir : 7 400 lignes de tests en moins à relire et à réécrire quand une règle change.
 
 Premier tri : [D77, 04/11](../superpowers/reports/2026-11-04-vague-5-tri-des-tests-d-ecran.md), 1916 → 1524 tests. Cette passe n'en rouvre aucun arbitrage : les tests que le premier tri a gardés ne sortent ici que s'ils sont devenus des doublons.
 
@@ -32,10 +46,12 @@ Sont gardés sans être listés : les gardiens des données (chargement, intégr
 | Avant | 2 495 |
 | Retirés | **361** — [E] 170, [D] 80, [V] 56, [L] 33, [O] 22 |
 | Fusionnés | 226 → 79, soit **147 de moins** |
-| **Après** | **≈ 1 987**, soit **−20 %** |
+| **Après** | **≈ 1 987**, soit **−20 %** (mesuré : 1 986, le test de plus venant du §5) |
 | Gardés malgré un doute (`?`), à trancher par le propriétaire | 57 (comptés dans les gardés) |
 
-Les comptes sont des **déclarations** : un test écrit dans une boucle compte pour un. Le compte exécuté par `flutter test` sera mesuré après la suppression.
+Les comptes sont des **déclarations** : un test écrit dans une boucle compte pour un. Le compte exécuté est en tête du document.
+
+**Comment elle a été appliquée** : quatre agents, un par lot, aux fichiers disjoints. Chaque fusion est un seul `test(` qui parcourt ses cas dans son corps, chaque `expect` portant un `reason:` qui nomme le cas ; aucune assertion des tests fusionnés n'est perdue. Aucun écart à la liste, à une exception près : `debug_actions_test` n'absorbe pas le test de `debug_run_test` que la liste disait « pouvoir absorber », puisque ce fichier était noté « garder tout ». Un test [L] retiré de `effect_icon_table_test` portait aussi trois `expect(EffectKind.isKind(…))` : le refus d'une sorte inconnue reste gardé par le même fichier, l'acceptation des sortes livrées par le chargement réel du contenu. Aucune aide partagée n'est devenue inutile.
 
 **Fichiers supprimés entiers (16)** : `audio/audio_impact_moments`, `audio/audio_remaining_moments`, `audio/audio_source_models`, `audio/audio_sourcing_report` (aucune assertion), `enemy_phase_characterization` (le filet de la bascule de la vague 3, terminée), `health_trail`, `hero_selection_layout`, `hero_sheet_view`, `hud_layout`, `inspection_fit`, `intent_pips`, `intent_tooltip`, `localization`, `notifier_hydrate` (couvert par `save_service_test`), `ornament_layout`, `silhouette_layers` (tous `test/unit/…_test.dart`).
 
@@ -54,7 +70,15 @@ Quatre agents ont lu chacun un quart des fichiers, test par test, avec la même 
 
 ## 5. Hors des tests : du code mort dans le jeu
 
-`CombatState.toJson`/`fromJson` et `EnemyInstance.fromJson` (`lib/models/combat_state.dart`, `lib/models/enemy_instance.dart`) ne servent à rien : la sauvegarde n'est jamais écrite en plein combat. `CLAUDE.md` interdit le code mort. Retirer les 9 tests sans retirer ce code laisserait du code non testé et inutile. **Proposé** : supprimer ce code dans le même lot. C'est une modification de `lib/` : elle est à valider à part.
+`CombatState.toJson`/`fromJson` et `EnemyInstance.fromJson` (`lib/models/combat_state.dart`, `lib/models/enemy_instance.dart`) ne servent à rien : la sauvegarde n'est jamais écrite en plein combat. `CLAUDE.md` interdit le code mort. Retirer les 9 tests sans retirer ce code laisserait du code non testé et inutile.
+
+**Fait** (validé par le propriétaire) : `CombatScale.fromJson`/`toJson`, `CombatState.fromJson`/`toJson`, `EnemyInstance.fromJson`/`toJson` et son aide `_dataJson` sont supprimés. Les commentaires qui disaient « jamais sérialisé » tombent avec eux. Six tests gardés relisaient encore une instance par ce code ; ils perdent cette seule moitié et gardent le reste :
+
+- `combat_state_test` : 'recordCardPlayed compte dans le tour courant' ;
+- `encounter_system_test` : 'm, k, le champion, l XP et l or survivent a copyWith' (renommé : il disait aussi « et a l aller-retour JSON »), le ratio de PV (B235) et le ratio d'attaque, lus désormais sur l'instance même ;
+- `enemy_phase_data_test` : 'une phase se lit et s ecrit…' et 'sans phases, l ennemi d aujourd hui'.
+
+Un septième, `enemy_trait_test` : 'les traits font l aller-retour par EnemyInstance', ne gardait que ce code ; il est supprimé.
 
 ## 6. Pour que la suite ne regrossisse pas
 

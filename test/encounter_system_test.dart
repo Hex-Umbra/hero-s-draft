@@ -881,8 +881,7 @@ void main() {
   });
 
   group('L instance (A12, A19, C3, C13)', () {
-    test('m, k, le champion, l XP et l or survivent a copyWith et a '
-        'l aller-retour JSON', () {
+    test('m, k, le champion, l XP et l or survivent a copyWith', () {
       final enemy = CombatController.scaledEnemy(
         slimeTest,
         families: rules.families,
@@ -904,15 +903,12 @@ void main() {
       }
 
       expectKept(enemy.copyWith(loot: 3));
-      expectKept(EnemyInstance.fromJson(enemy.toJson()));
 
-      final plain = EnemyInstance.fromJson(
-        CombatController.scaledEnemy(slimeTest, families: rules.families).toJson(),
-      );
+      final plain =
+          CombatController.scaledEnemy(slimeTest, families: rules.families);
       expect(plain.coefficient, 1);
       expect(plain.openTierSteps, 0);
       expect(plain.isChampion, isFalse);
-      expect(enemy.toJson().containsKey('share'), isFalse);
       expect(plain.xpReward, 0);
       expect(plain.goldReward, 0);
     });
@@ -973,7 +969,7 @@ void main() {
           CombatController.scaledShare(drawn, families: rules.families);
       expect(enemy.stats.maxPv, (30 * m).round());
       expect(enemy.stats.might, (5 * m).round());
-      expect(EnemyInstance.fromJson(enemy.toJson()).hpBonusRatio, 1);
+      expect(enemy.hpBonusRatio, 1);
       expect(enemy.copyWith(coefficient: 3).hpCoefficient, closeTo(3, 1e-9),
           reason: 'le ratio suit un m reecrit');
     });
@@ -1075,8 +1071,7 @@ void main() {
           [(3 * 0.8 * m).round(), (1 * sqrt(m)).round()]);
       expect(shown(burner.intents[1]),
           [(3 * 0.8 * m).round(), (2 * sqrt(m)).round()]);
-      expect(EnemyInstance.fromJson(enemy.toJson()).attackCoefficient,
-          closeTo(0.8 * m, 1e-9));
+      expect(enemy.attackCoefficient, closeTo(0.8 * m, 1e-9));
       expect(enemy.copyWith(coefficient: 2).attackCoefficient, closeTo(1.6, 1e-9),
           reason: 'le ratio suit un m reecrit');
     });
