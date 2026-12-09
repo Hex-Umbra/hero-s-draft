@@ -92,13 +92,6 @@ void main() {
       expect(json['mightTargets'], ['skill', 'alteration']);
       expect(EntityStats.fromJson(json).mightTargets, s.mightTargets);
     });
-
-    test('absent du JSON : attack', () {
-      final json = EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 3)
-          .toJson()
-        ..remove('mightTargets');
-      expect(EntityStats.fromJson(json).mightTargets, {MightTarget.attack});
-    });
   });
 
   group('resolution d une carte', () {

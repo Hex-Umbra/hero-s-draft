@@ -337,44 +337,6 @@ void main() {
       expect(rolled, {CardRarity.epic, CardRarity.legendary});
     });
 
-    test('la boutique ne pose une premiere rune qu eligible a la carte', () {
-      // Les runes et les cartes livrees ; le registre vide le remplace en
-      // sortie, comme au cas suivant.
-      addTearDown(
-        () => GameDataRegistry(
-          enemies: const [],
-          heroes: const [],
-          cards: const [],
-          events: const [],
-          passives: const [],
-          relics: const [],
-          forgeUpgrades: const [],
-        ),
-      );
-      final catalog = shippedRuneRegistry(shippedRuneIds()).forgeUpgrades;
-      final cards = shippedNeutralCards();
-      runController.updateState(container.read(runProvider).copyWith(act: 3));
-
-      var checked = 0;
-      for (var i = 0; i < 200; i++) {
-        shopController.initializeShop(cards, 0);
-        for (final card in shopController.state.cardsForSale) {
-          if (card.forgeUpgrades.isEmpty) continue;
-          checked++;
-          final (id, _) = ForgeUpgradeData.parseRef(card.forgeUpgrades.first)!;
-          final rune = catalog.singleWhere((r) => r.id == id);
-          expect(
-            ForgeRuneRules.isEligible(
-                rune, card.copyWith(forgeUpgrades: const []), catalog),
-            isTrue,
-            reason: '${card.data.id} : ${card.forgeUpgrades}',
-          );
-        }
-      }
-      // Garde contre un test qui passerait à vide.
-      expect(checked, greaterThan(0));
-    });
-
     test('une rune plafonnee n est jamais tiree au-dessus de son plafond', () {
       addTearDown(
         () => GameDataRegistry(

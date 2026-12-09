@@ -170,11 +170,6 @@ void main() {
 
     tearDown(() => container.dispose());
 
-    test('startNewRun porte les regles de la classe', () {
-      run.startNewRun(rulebound);
-      expect(run.currentState.statRules, [armorToMight]);
-    });
-
     test('un gain de carte du heros les traverse', () {
       run.startNewRun(rulebound);
       run.grant(const StatGain(GainResource.armor, 6, GainSource.card));

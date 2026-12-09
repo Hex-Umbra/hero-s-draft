@@ -74,19 +74,23 @@ void main() {
       );
     });
 
-    test('garde une rune de plafond 1 une seule fois, au niveau 1', () {
-      expect(
-        ForgeRuneRules.consolidate(['enduring:1', 'sharp:1', 'enduring:1']),
-        ['enduring:1', 'sharp:1'],
-      );
-    });
-
-    test('ramene au niveau 1 une rune de plafond 1 deja montee', () {
-      expect(ForgeRuneRules.consolidate(['enduring:3']), ['enduring:1']);
-    });
-
     test('borne la somme au plafond de la rune : le surplus se perd', () {
-      expect(ForgeRuneRules.consolidate(['capped:1', 'capped:2']), ['capped:2']);
+      final cases = <(String, List<String>, List<String>)>[
+        (
+          'une rune de plafond 1, gardee une seule fois, au niveau 1',
+          ['enduring:1', 'sharp:1', 'enduring:1'],
+          ['enduring:1', 'sharp:1'],
+        ),
+        (
+          'une rune de plafond 1 deja montee, ramenee au niveau 1',
+          ['enduring:3'],
+          ['enduring:1'],
+        ),
+        ('une rune de plafond 2', ['capped:1', 'capped:2'], ['capped:2']),
+      ];
+      for (final (label, runes, expected) in cases) {
+        expect(ForgeRuneRules.consolidate(runes), expected, reason: label);
+      }
     });
 
     test('une rune absente du registre n a pas de plafond', () {
@@ -406,19 +410,21 @@ void main() {
       );
     });
 
-    test('wellLevel : borne par le plafond de la rune recue — Tranchant 9 '
-        'contre Econome 1', () {
-      expect(ForgeRuneRules.wellLevel(_rune('eco', maxLevel: 1), 9), 1);
-    });
-
-    test('wellLevel : borne par le plafond effectif — Tranchant 3 contre '
-        'Econome, 2 sous un bonus de 1', () {
-      expect(ForgeRuneRules.wellLevel(_rune('eco', maxLevel: 1), 3), 1);
-      expect(
-        ForgeRuneRules.wellLevel(_rune('eco', maxLevel: 1), 3,
-            capBonus: {'eco': 1}),
-        2,
-      );
+    test('wellLevel : borne par le plafond effectif de la rune recue', () {
+      // (cas, niveau donne, bonus de plafond, niveau recu) sur Econome 1.
+      final cases = <(String, int, Map<String, int>?, int)>[
+        ('Tranchant 9 contre Econome 1', 9, null, 1),
+        ('Tranchant 3 contre Econome 1', 3, null, 1),
+        ('Tranchant 3 contre Econome, 2 sous un bonus de 1', 3, {'eco': 1}, 2),
+      ];
+      for (final (label, level, capBonus, expected) in cases) {
+        expect(
+          ForgeRuneRules.wellLevel(_rune('eco', maxLevel: 1), level,
+              capBonus: capBonus ?? const {}),
+          expected,
+          reason: label,
+        );
+      }
     });
 
     // Les runes livrees, par une liste fixe : le cas ne bouge pas quand une

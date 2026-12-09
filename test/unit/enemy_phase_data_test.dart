@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
-import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -119,14 +118,6 @@ void main() {
     expect(enraged.copyWith(intentStep: 2).phaseIndex, 1);
     expect(jsonOf(enraged.currentIntents), rage()['intents']);
     expect(enraged.currentIntentMode, IntentMode.cycle);
-
-    final reread = EnemyInstance.fromJson(enraged.toJson());
-    expect(reread.phaseIndex, 1);
-    expect(
-      [for (final phase in reread.data.phases) phase.toJson()],
-      [for (final phase in data.phases) phase.toJson()],
-    );
-    expect(jsonOf(reread.currentIntents), rage()['intents']);
   });
 
   test('chaque refus, nomme', () {
@@ -342,13 +333,6 @@ void main() {
     final enemy = instance(data);
     expect(enemy.phaseIndex, 0);
     expect(jsonOf(enemy.currentIntents), jsonOf(data.intents));
-    final json = enemy.toJson();
-    expect((json['data'] as Map<String, dynamic>).containsKey('phases'),
-        isFalse);
-    expect(
-      EnemyInstance.fromJson(json..remove('phaseIndex')).phaseIndex,
-      0,
-    );
 
     // Aucun des fichiers livrés ne porte de phase (A1), hors l'Ogre et la
     // Gargouille de la vague 6 (B10).

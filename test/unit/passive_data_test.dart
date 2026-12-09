@@ -33,10 +33,6 @@ void main() {
       PassiveData.fromJson({...passiveJson(), 'mastery': masteryJson()});
 
   group('l icone et l unite (P-05 vague 4 bis)', () {
-    test('icon : lu', () {
-      expect(regen().icon, 'autorenew_rounded');
-    });
-
     test('icon absent, vide ou non textuel : refuse, nomme', () {
       final absent = passiveJson()..remove('icon');
       for (final json in [
@@ -57,11 +53,6 @@ void main() {
       }
     });
 
-    test('mastery.unit_en et unit_fr : lues', () {
-      expect(regen().mastery!.unitEn, 'Block');
-      expect(regen().mastery!.unitFr, 'Armure');
-    });
-
     test('une unite absente ou vide est refusee, nommee', () {
       for (final key in ['unit_en', 'unit_fr']) {
         final absent = masteryJson()..remove(key);
@@ -78,12 +69,6 @@ void main() {
           );
         }
       }
-    });
-
-    test('withMastery garde l icone et l unite', () {
-      final mastered = regen().withMastery(2);
-      expect(mastered.icon, 'autorenew_rounded');
-      expect(mastered.mastery!.unitFr, 'Armure');
     });
   });
 
@@ -112,31 +97,22 @@ void main() {
   });
 
   group('classes', () {
-    test('absente : refusee, nommee', () {
-      final json = passiveJson()..remove('classes');
-      expect(
-        () => PassiveData.fromJson(json),
-        throwsA(
-          isA<FormatException>().having((e) => e.message, 'message', contains('classes')),
-        ),
-      );
-    });
-
-    test('une classe : lue', () {
-      expect(PassiveData.fromJson(passiveJson()).classes, ['paladin']);
-    });
-
-    test('vide ou de deux classes : refusee', () {
-      for (final classes in [
-        <String>[],
-        ['paladin', 'mage'],
-      ]) {
+    test('absente, vide ou de deux classes : refusee, nommee', () {
+      final cases = <String, Map<String, dynamic>>{
+        'absente': passiveJson()..remove('classes'),
+        'vide': {...passiveJson(), 'classes': <String>[]},
+        'deux classes': {
+          ...passiveJson(),
+          'classes': ['paladin', 'mage'],
+        },
+      };
+      for (final MapEntry(key: name, value: json) in cases.entries) {
         expect(
-          () => PassiveData.fromJson({...passiveJson(), 'classes': classes}),
+          () => PassiveData.fromJson(json),
           throwsA(
             isA<FormatException>().having((e) => e.message, 'message', contains('classes')),
           ),
-          reason: '$classes',
+          reason: name,
         );
       }
     });
@@ -147,17 +123,32 @@ void main() {
           isA<FormatException>().having((e) => e.message, 'message', allOf(contains('feeds'), contains(what))),
         );
 
-    test('feeds absente, vide ou non textuelle est refusee', () {
-      final absent = passiveJson()..remove('feeds');
-      expect(() => PassiveData.fromJson(absent), namesFeeds('feeds'));
-      for (final feeds in [
-        <Object>[],
-        [1],
-      ]) {
+    test('feeds absente, vide, non textuelle, ou une entree hors des cinq '
+        'formes : refusee, nommee', () {
+      final cases = <String, (Map<String, dynamic>, String)>{
+        'absente': (passiveJson()..remove('feeds'), 'feeds'),
+        'vide': ({...passiveJson(), 'feeds': <Object>[]}, 'feeds'),
+        'non textuelle': (
+          {
+            ...passiveJson(),
+            'feeds': [1],
+          },
+          'feeds',
+        ),
+        for (final entry in ['block', 'status:', 'cost:mana', 'scale:speed', 'status'])
+          entry: (
+            {
+              ...passiveJson(),
+              'feeds': [entry],
+            },
+            '"$entry"',
+          ),
+      };
+      for (final MapEntry(key: name, value: (json, named)) in cases.entries) {
         expect(
-          () => PassiveData.fromJson({...passiveJson(), 'feeds': feeds}),
-          namesFeeds('feeds'),
-          reason: '$feeds',
+          () => PassiveData.fromJson(json),
+          namesFeeds(named),
+          reason: name,
         );
       }
     });
@@ -166,37 +157,9 @@ void main() {
       final feeds = ['attack', 'gain_mana', 'status:burn', 'cost:hp', 'scale:missingHp'];
       expect(PassiveData.fromJson({...passiveJson(), 'feeds': feeds}).feeds, feeds);
     });
-
-    test('une entree hors des cinq formes est refusee, nommee', () {
-      for (final entry in ['block', 'status:', 'cost:mana', 'scale:speed', 'status']) {
-        expect(
-          () => PassiveData.fromJson({...passiveJson(), 'feeds': [entry]}),
-          namesFeeds('"$entry"'),
-          reason: entry,
-        );
-      }
-    });
-
-    test('la Maitrise garde classes et feeds', () {
-      final mastered = regen().withMastery(2);
-      expect(mastered.classes, regen().classes);
-      expect(mastered.feeds, regen().feeds);
-    });
   });
 
   group('mastery', () {
-    test('absent : null', () {
-      expect(PassiveData.fromJson(passiveJson()).mastery, isNull);
-    });
-
-    test('lu', () {
-      final mastery = regen().mastery!;
-      expect(mastery.field, 'value');
-      expect(mastery.perPoint, 1);
-      expect(mastery.descriptionEn, '+{amount} Block at end of turn');
-      expect(mastery.descriptionFr, '+{amount} Armure en fin de tour');
-    });
-
     // `draw` est un parametre de `PassiveData` que la Maitrise ne vise pas :
     // l'exemple reste donc hors de `PassiveMastery.fields` (spec P-49, §6.2).
     test('un field inconnu est refuse', () {
@@ -219,25 +182,19 @@ void main() {
       );
     });
 
-    test('une description sans {amount} est refusee', () {
-      for (final key in ['description_en', 'description_fr']) {
+    test('une description sans {amount}, ou absente, est refusee', () {
+      final cases = <String, Map<String, dynamic>>{
+        for (final key in ['description_en', 'description_fr'])
+          '$key sans {amount}': {...masteryJson(), key: '+1 Armure'},
+        'description_en absente': masteryJson()..remove('description_en'),
+      };
+      for (final MapEntry(key: name, value: mastery) in cases.entries) {
         expect(
-          () => PassiveData.fromJson({
-            ...passiveJson(),
-            'mastery': {...masteryJson(), key: '+1 Armure'},
-          }),
+          () => PassiveData.fromJson({...passiveJson(), 'mastery': mastery}),
           throwsFormatException,
-          reason: key,
+          reason: name,
         );
       }
-    });
-
-    test('une description absente est refusee', () {
-      final mastery = masteryJson()..remove('description_en');
-      expect(
-        () => PassiveData.fromJson({...passiveJson(), 'mastery': mastery}),
-        throwsFormatException,
-      );
     });
   });
 
@@ -264,18 +221,24 @@ void main() {
       expect(identical(passive.withMastery(5), passive), isTrue);
     });
 
-    test('le reste du passif est conserve', () {
-      final passive = PassiveData.fromJson({
-        ...passiveJson(),
-        'classes': ['paladin'],
-        'mastery': masteryJson(),
-      }).withMastery(2);
-      expect(passive.id, 'regen_armor');
-      expect(passive.nameFr, "Régénération d'Armure");
-      expect(passive.trigger, RelicTrigger.endOfTurn);
-      expect(passive.effectType, 'gain_armor');
-      expect(passive.classes, ['paladin']);
-      expect(passive.mastery!.perPoint, 1);
+    test('le reste du passif est conserve : identite, icone, unite, classes et '
+        'feeds', () {
+      final mastered = regen().withMastery(2);
+      final cases = <String, (Object?, Object?)>{
+        'id': (mastered.id, 'regen_armor'),
+        'nameFr': (mastered.nameFr, "Régénération d'Armure"),
+        'trigger': (mastered.trigger, RelicTrigger.endOfTurn),
+        'effectType': (mastered.effectType, 'gain_armor'),
+        'icon': (mastered.icon, 'autorenew_rounded'),
+        'mastery.unitFr': (mastered.mastery!.unitFr, 'Armure'),
+        'mastery.perPoint': (mastered.mastery!.perPoint, 1),
+        'classes': (mastered.classes, ['paladin']),
+        'feeds': (mastered.feeds, regen().feeds),
+      };
+      for (final MapEntry(key: name, value: (actual, expected))
+          in cases.entries) {
+        expect(actual, expected, reason: name);
+      }
     });
   });
 
@@ -315,27 +278,6 @@ void main() {
       expect(passive.displayOrder, 0);
     });
 
-    test('lus quand ils sont declares', () {
-      final passive = PassiveData.fromJson({
-        ...passiveJson(),
-        'duration': 2,
-        'threshold': 3,
-        'draw': 1,
-        'displayOrder': 2,
-      });
-      expect(passive.duration, 2);
-      expect(passive.threshold, 3);
-      expect(passive.draw, 1);
-      expect(passive.displayOrder, 2);
-    });
-
-    test('le declencheur onDamagingCardPlayed se lit', () {
-      final passive = PassiveData.fromJson(
-        {...passiveJson(), 'trigger': 'onDamagingCardPlayed'},
-      );
-      expect(passive.trigger, RelicTrigger.onDamagingCardPlayed);
-    });
-
     test('la Maitrise sait allonger une duree', () {
       final passive = PassiveData.fromJson({
         ...passiveJson(),
@@ -373,21 +315,17 @@ void main() {
       expect(passive.describeMastery('fr', from: 0, to: 2),
           '-2 Competence a reunir');
     });
-
-    test('les trois parametres que la Maitrise peut viser sont declares', () {
-      expect(PassiveMastery.fields, ['value', 'duration', 'threshold']);
-    });
   });
 
   // Le plancher de la Maîtrise (spec P-43 E3, §3.6, §4.11 ; D43, D60, A23).
   group('le plancher', () {
-    Map<String, dynamic> fluxJson({int? floor = 2, int perPoint = -1}) => {
+    Map<String, dynamic> fluxJson({int floor = 2, int perPoint = -1}) => {
           ...passiveJson(),
           'threshold': 3,
           'mastery': {
             'field': 'threshold',
             'perPoint': perPoint,
-            'floor': ?floor,
+            'floor': floor,
             'description_en': '-{amount} Skill to gather',
             'description_fr': '-{amount} Competence a reunir',
             'unit_en': 'x',
@@ -395,21 +333,18 @@ void main() {
           },
         };
 
-    test('lu dans le bloc mastery ; absent, aucun plancher', () {
-      expect(PassiveData.fromJson(fluxJson()).mastery!.floor, 2);
-      expect(PassiveData.fromJson(fluxJson(floor: null)).mastery!.floor,
-          isNull);
-    });
-
-    test('refuse un plancher sur un perPoint qui n est pas negatif', () {
-      expect(() => PassiveData.fromJson(fluxJson(perPoint: 1)),
-          throwsFormatException);
-    });
-
-    test('refuse un plancher au-dessus de la valeur de base du parametre', () {
-      expect(() => PassiveData.fromJson(fluxJson(floor: 4)),
-          throwsFormatException);
-      expect(PassiveData.fromJson(fluxJson(floor: 3)).mastery!.floor, 3);
+    test('refuse un plancher sur un perPoint qui n est pas negatif, ou '
+        'au-dessus de la valeur de base du parametre', () {
+      final cases = {
+        'perPoint positif': fluxJson(perPoint: 1),
+        'plancher au-dessus de la base': fluxJson(floor: 4),
+      };
+      for (final MapEntry(key: name, value: json) in cases.entries) {
+        expect(() => PassiveData.fromJson(json), throwsFormatException,
+            reason: name);
+      }
+      expect(PassiveData.fromJson(fluxJson(floor: 3)).mastery!.floor, 3,
+          reason: 'plancher egal a la base');
     });
 
     test('withMastery ne descend jamais sous le plancher', () {

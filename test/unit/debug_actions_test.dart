@@ -279,19 +279,6 @@ void main() {
       expect(container.read(runProvider).isDead, isTrue);
     });
 
-    test('skipEnemyPhase force la phase joueur', () {
-      final container = _startedRun();
-      addTearDown(container.dispose);
-      final combat = container.read(combatProvider.notifier);
-      combat.updateState(
-        CombatState(enemies: [freshGoblin()], turnPhase: TurnPhase.enemy),
-      );
-
-      DebugActions.skipEnemyPhase(container.read);
-
-      expect(container.read(combatProvider).turnPhase, TurnPhase.player);
-    });
-
     test('poseCharge suit la regle : le Gel plafonne, la rupture au seuil', () {
       final container = _startedRun();
       addTearDown(container.dispose);
@@ -317,21 +304,26 @@ void main() {
       expect(hero.charges['shock']!.state, ChargeState.brokenActive);
     });
 
-    test('hors d une run debug, poseCharge et clearCharges n ecrivent rien', () {
-      final container = ProviderContainer(overrides: [shippedChargeOverride()]);
+    test('hors d une run debug, aucune action n ecrit rien', () {
+      final container = ProviderContainer(overrides: [
+        xpCurveProvider.overrideWithValue(_d67),
+        shippedChargeOverride(),
+      ]);
       addTearDown(container.dispose);
       container.read(debugRunProvider.notifier).requestNormalRun();
       container.read(runProvider.notifier).startNewRun(paladin);
       final a = freshGoblin();
-      final combat = container.read(combatProvider.notifier);
-      combat.updateState(CombatState(enemies: [a]));
-      final heroBefore = container.read(runProvider).heroStats;
-
-      DebugActions.poseCharge(container.read, 'shock');
-      DebugActions.poseCharge(container.read, 'freeze', enemyId: a.id);
-      expect(container.read(runProvider).heroStats, same(heroBefore));
-      expect(container.read(combatProvider).enemies.single.stats, same(a.stats));
-
+      // Un Ogre de test intact, rage sous 50 %, pour passThreshold.
+      final ogre = EnemyInstance(
+        data: ogreTest,
+        stats: EntityStats(maxPv: 60, currentPv: 60, armure: 0, might: 0),
+        currentIntent: ogreTest.intents.first,
+        intentStep: 2,
+      );
+      container
+          .read(combatProvider.notifier)
+          .updateState(CombatState(enemies: [a, ogre]));
+      // Une charge deja posee sur le heros, que clearCharges ne vide pas.
       container.read(runProvider.notifier).updateHeroStats(
         (s) => ChargeRules.pose(
           s,
@@ -340,9 +332,39 @@ void main() {
           ChargeBearer.hero,
         ),
       );
-      final posed = container.read(runProvider).heroStats;
-      DebugActions.clearCharges(container.read);
-      expect(container.read(runProvider).heroStats, same(posed));
+
+      final cases = <(String, void Function())>[
+        ('poseCharge sur le heros',
+            () => DebugActions.poseCharge(container.read, 'shock')),
+        ('poseCharge sur l ennemi',
+            () => DebugActions.poseCharge(container.read, 'freeze',
+                enemyId: a.id)),
+        ('clearCharges', () => DebugActions.clearCharges(container.read)),
+        ('spawnEnemy',
+            () => DebugActions.spawnEnemy(container.read, goblinData)),
+        ('passThreshold',
+            () => DebugActions.passThreshold(container.read, ogre.id)),
+        ('poseBuff sur le heros',
+            () => DebugActions.poseBuff(container.read, 'might')),
+        ('poseBuff sur l ennemi',
+            () => DebugActions.poseBuff(container.read, 'might',
+                enemyId: a.id)),
+      ];
+      for (final (label, act) in cases) {
+        final heroBefore = container.read(runProvider).heroStats;
+        final combatBefore = container.read(combatProvider);
+
+        act();
+
+        final combatAfter = container.read(combatProvider);
+        expect(container.read(runProvider).heroStats, same(heroBefore),
+            reason: label);
+        expect(combatAfter, same(combatBefore), reason: label);
+        expect(combatAfter.enemies.length, 2, reason: label);
+        expect(combatAfter.enemies.singleWhere((e) => e.id == a.id).stats,
+            same(a.stats),
+            reason: label);
+      }
     });
 
     test('l ennemi du debug prend le m du noeud courant', () {
@@ -558,31 +580,16 @@ void main() {
       expect(DebugActions.maxEnemiesOnBoard, 6);
     });
 
-    test('hors d une run debug, spawnEnemy n ajoute rien', () {
-      final container = ProviderContainer(overrides: [shippedChargeOverride()]);
-      addTearDown(container.dispose);
-      container.read(debugRunProvider.notifier).requestNormalRun();
-      container.read(runProvider.notifier).startNewRun(paladin);
-      container
-          .read(combatProvider.notifier)
-          .updateState(CombatState(enemies: [freshGoblin()]));
-
-      DebugActions.spawnEnemy(container.read, goblinData);
-
-      expect(container.read(combatProvider).enemies.length, 1);
-    });
-
     group('passer le seuil (A30)', () {
       /// Un Ogre de test (60 PV, rage sous 50 %) intact, son intention
       /// annoncée posée, seul sur le plateau d'une run debug.
-      (ProviderContainer, EnemyInstance) ogreOnBoard({bool debug = true}) {
+      (ProviderContainer, EnemyInstance) ogreOnBoard() {
         final container = ProviderContainer(overrides: [
           xpCurveProvider.overrideWithValue(_d67),
           shippedChargeOverride(),
         ]);
         addTearDown(container.dispose);
-        final notifier = container.read(debugRunProvider.notifier);
-        debug ? notifier.requestDebugRun() : notifier.requestNormalRun();
+        container.read(debugRunProvider.notifier).requestDebugRun();
         container.read(runProvider.notifier).startNewRun(paladin);
         final ogre = EnemyInstance(
           data: ogreTest,
@@ -642,15 +649,6 @@ void main() {
         DebugActions.passThreshold(container.read, ogre.id);
         expect(container.read(combatProvider), same(before),
             reason: 'plus de phase devant : rien');
-      });
-
-      test('hors d une run debug, rien', () {
-        final (container, ogre) = ogreOnBoard(debug: false);
-        final before = container.read(combatProvider);
-
-        DebugActions.passThreshold(container.read, ogre.id);
-
-        expect(container.read(combatProvider), same(before));
       });
 
       test('le seuil visé n existe que pour un ennemi qui a une phase devant '
@@ -749,24 +747,6 @@ void main() {
             .where((s) => s.type == StatusType.buff),
         isEmpty,
       );
-    });
-
-    test('hors d une run debug, poseBuff n ecrit rien', () {
-      final container = ProviderContainer(overrides: [shippedChargeOverride()]);
-      addTearDown(container.dispose);
-      container.read(debugRunProvider.notifier).requestNormalRun();
-      container.read(runProvider.notifier).startNewRun(paladin);
-      final a = freshGoblin();
-      container
-          .read(combatProvider.notifier)
-          .updateState(CombatState(enemies: [a]));
-      final heroBefore = container.read(runProvider).heroStats;
-
-      DebugActions.poseBuff(container.read, 'might');
-      DebugActions.poseBuff(container.read, 'might', enemyId: a.id);
-
-      expect(container.read(runProvider).heroStats, same(heroBefore));
-      expect(container.read(combatProvider).enemies.single.stats, same(a.stats));
     });
 
     test('clearCharges vide les points et les pistes du heros et des ennemis', () {

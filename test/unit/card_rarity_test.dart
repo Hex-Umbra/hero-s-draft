@@ -13,15 +13,18 @@ const _ladder = [
 
 void main() {
   group('CardRarity.next', () {
-    test('chaque rarete de l echelle mene a la suivante', () {
-      expect(CardRarity.common.next, CardRarity.uncommon);
-      expect(CardRarity.uncommon.next, CardRarity.rare);
-      expect(CardRarity.rare.next, CardRarity.epic);
-      expect(CardRarity.epic.next, CardRarity.legendary);
-    });
-
-    test('legendaire est le sommet de l echelle', () {
-      expect(CardRarity.legendary.next, isNull);
+    test('chaque rarete de l echelle mene a la suivante, legendaire en est le '
+        'sommet', () {
+      final cas = <(CardRarity, CardRarity?)>[
+        (CardRarity.common, CardRarity.uncommon),
+        (CardRarity.uncommon, CardRarity.rare),
+        (CardRarity.rare, CardRarity.epic),
+        (CardRarity.epic, CardRarity.legendary),
+        (CardRarity.legendary, null),
+      ];
+      for (final (rarete, suivante) in cas) {
+        expect(rarete.next, suivante, reason: rarete.name);
+      }
     });
   });
 

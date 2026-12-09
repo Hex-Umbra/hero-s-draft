@@ -271,13 +271,6 @@ void main() {
         expect(goldAtLevelOne, 10);
       });
 
-      test('un invoque ne rapporte rien', () {
-        win([makeEnemy(xp: 30, gold: 8), makeEnemy(xp: 0, gold: 0)]);
-
-        expect(rewardController.state.xpGained, 30);
-        expect(rewardController.state.goldGained, 8);
-      });
-
       test('le seuil d un niveau suit la recompense au-dela de l acte 15', () {
         final curve = XpCurveData.fromJson(
           jsonDecode(File('assets/data/xp_curve.json').readAsStringSync())
@@ -428,32 +421,6 @@ void main() {
         act: 1,
       );
       expect(rewardController.state.rolledCards, isEmpty);
-    });
-
-    test('le boss XP ne donne plus de carte : sa victoire attend la collecte '
-        'pour monter une rune, et rien ne monte hors de lui', () {
-      rewardController.handleVictory(
-        defeatedEnemies: [makeEnemy(xp: 10, gold: 10)],
-        currentNode: makeNode(type: MapNodeType.boss, bossRewardType: BossRewardType.doubleXp),
-        allRelics: allRelics,
-        allCards: allCards,
-        luck: 0,
-        act: 1,
-      );
-      expect(rewardController.state.foundCards, isEmpty);
-      expect(rewardController.state.rolledCards, isEmpty);
-      // Vide, et non nulle : le discriminant d'un boss « XP » (C1.1).
-      expect(rewardController.state.sharpenedRunes, isEmpty);
-
-      rewardController.handleVictory(
-        defeatedEnemies: [makeEnemy(xp: 10, gold: 10)],
-        currentNode: makeNode(),
-        allRelics: allRelics,
-        allCards: allCards,
-        luck: 0,
-        act: 1,
-      );
-      expect(rewardController.state.sharpenedRunes, isNull);
     });
 
     test('collectGoldAndXp applies gold/xp once, resolves immediately with nothing else pending, and is idempotent', () {

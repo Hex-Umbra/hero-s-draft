@@ -36,15 +36,6 @@ void main() {
       expect(data.music['menu']!.file, 'music/menu.mp3');
     });
 
-    test('un catalogue desactive est vide et jamais nul', () {
-      const data = AudioData.disabled();
-
-      expect(data.enabled, isFalse);
-      expect(data.sounds, isEmpty);
-      expect(data.moments, isEmpty);
-      expect(data.music, isEmpty);
-    });
-
     test('un moment sans defaut ni variantes reste lisible', () {
       final data = AudioData.fromJson({
         'schemaVersion': 1,

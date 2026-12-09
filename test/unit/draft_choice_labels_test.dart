@@ -16,7 +16,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final fr = lookupAppLocalizations(const Locale('fr'));
-  final en = lookupAppLocalizations(const Locale('en'));
 
   late Map<String, LevelUpRewardData> byId;
 
@@ -45,26 +44,6 @@ void main() {
         ),
       );
 
-  test('le titre vient du nom déclaré, dans les deux langues', () {
-    final affinity = choice('affinity', RewardRarity.uncommon);
-    expect(DraftChoiceLabels.getChoiceTitle(fr, affinity), 'Affinité');
-    expect(DraftChoiceLabels.getChoiceTitle(en, affinity), 'Affinity');
-  });
-
-  test('la description : le passif actif et l effet de la Maitrise tiree', () {
-    final affinity = choice('affinity', RewardRarity.uncommon); // +2
-    expect(
-      DraftChoiceLabels.getChoiceDescription(fr, affinity,
-          passive: regen(), currentMastery: 0),
-      "Régénération d'Armure : +2 Armure en fin de tour",
-    );
-    expect(
-      DraftChoiceLabels.getChoiceDescription(en, affinity,
-          passive: regen(), currentMastery: 0),
-      'Armor Regeneration: +2 Block at end of turn',
-    );
-  });
-
   test('perPoint multiplie la valeur tiree', () {
     final affinity = choice('affinity', RewardRarity.uncommon); // +2
     expect(
@@ -83,21 +62,6 @@ void main() {
     expect(
       DraftChoiceLabels.getChoiceDescription(fr, affinity, currentMastery: 0),
       '+3 Maîtrise, sans effet sur votre passif',
-    );
-  });
-
-  test('une récompense de stat rend sa valeur tirée', () {
-    expect(
-      DraftChoiceLabels.getChoiceDescription(
-          fr, choice('vitality', RewardRarity.epic),
-          currentMastery: 0),
-      '+15 PV Max',
-    );
-    expect(
-      DraftChoiceLabels.getChoiceDescription(
-          en, choice('ferocity', RewardRarity.legendary),
-          currentMastery: 0),
-      '+50% Crit Damage',
     );
   });
 

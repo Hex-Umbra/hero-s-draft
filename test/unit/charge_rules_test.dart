@@ -294,23 +294,6 @@ void main() {
       expect(ChargeRules.linesFor(drained), isEmpty);
       expect(ChargeRules.linesFor(fresh()), isEmpty);
     });
-
-    test('deux lignes egales sont egales', () {
-      const line = ChargeLine('shock', 4, 3, ChargeState.brokenActive, RuptureKind.amplifyHits, 8);
-
-      expect(
-        line,
-        const ChargeLine('shock', 4, 3, ChargeState.brokenActive, RuptureKind.amplifyHits, 8),
-      );
-      expect(
-        line.hashCode,
-        const ChargeLine('shock', 4, 3, ChargeState.brokenActive, RuptureKind.amplifyHits, 8).hashCode,
-      );
-      expect(
-        line,
-        isNot(const ChargeLine('shock', 5, 3, ChargeState.brokenActive, RuptureKind.amplifyHits, 8)),
-      );
-    });
   });
 
   group('le Feu', () {

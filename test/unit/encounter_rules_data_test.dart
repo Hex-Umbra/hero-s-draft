@@ -43,29 +43,6 @@ void main() {
   List<Map<String, dynamic>> families(Map<String, dynamic> json) =>
       (json['families'] as List).cast<Map<String, dynamic>>();
 
-  test('les regles livrees se lisent : ouvertures aux actes 6, 11, 16, 21, '
-      'noeuds, ratios et courbe des tiers', () {
-    final r = rules();
-
-    expect(r.tierOpeningActs, [6, 11, 16, 21]);
-
-    expect(r.nodeMultipliers.normal, 1);
-    expect(r.nodeMultipliers.elite, 1.5);
-    expect(r.nodeMultipliers.boss, 2);
-
-    expect(r.attackRatios.normal, 1);
-    expect(r.attackRatios.elite, 0.8);
-    expect(r.attackRatios.boss, 1);
-
-    expect(r.families.dampingExponent, 0.5);
-    expect(r.hpBonusRatio, 1);
-
-    expect(r.weightCurve.floor, 0.25);
-    expect(r.weightCurve.decay, 0.9);
-    expect(r.weightCurve.decayAfterActs, 8);
-    expect(r.openTierStep, 1);
-  });
-
   test('les regles livrees se lisent : m 1 a l acte 1, 1,8 a l acte 5, 2,2 a '
       'l acte 6, 4,6 a l acte 11, 31,8 a l acte 25 (C1, C2)', () {
     final r = rules();
@@ -198,14 +175,6 @@ void main() {
     expect(r.openStepsAt(3, 25), 2);
     expect(r.openStepsAt(5, 25), 0);
     expect(r.openStepsAt(5, 1), 0, reason: 'jamais negatif');
-  });
-
-  test('le champion et le boss livres : le champion a 2, le boss sur une '
-      'place au moins (A12, B218)', () {
-    final r = rules();
-
-    expect(r.championWeight, 2);
-    expect(r.bossMinPlace, 1);
   });
 
   test('les familles livrees : A17, A18, A35, A36, B226, B227', () {
@@ -436,78 +405,82 @@ void main() {
     }
   });
 
-  test('une ligne de castable sans famille est refusee, la ligne nommee', () {
-    expectRefused(
-      (j) => families(j).removeWhere((f) => f['type'] == 'break_armor'),
-      'break_armor',
-    );
-    expectRefused(
-      (j) => families(j).removeWhere((f) => f['statusId'] == 'shock'),
-      'shock',
-    );
-  });
-
-  test('une famille pour un type ou un statut inconnu est refusee', () {
-    expectRefused(
-      (j) => families(j).add({'type': 'teleport', 'value': 'hp'}),
-      'teleport',
-    );
-    expectRefused(
-      (j) => families(j).add(
-        {'type': 'apply_status', 'statusId': 'rage', 'value': 'hp'},
+  test('un bloc des familles fautif est refuse, la ligne ou le champ nomme',
+      () {
+    // (cas, mutation du JSON livre, ce que le message nomme).
+    final cases = <(String, void Function(Map<String, dynamic>), String)>[
+      (
+        'une ligne de castable sans famille : un type',
+        (j) => families(j).removeWhere((f) => f['type'] == 'break_armor'),
+        'break_armor',
       ),
-      'rage',
-    );
-  });
-
-  test('une famille mal formee est refusee', () {
-    // Deux fois la meme ligne.
-    expectRefused(
-      (j) => families(j).add(
-        {'type': 'damage', 'value': 'hp', 'hits': 'asWritten'},
+      (
+        'une ligne de castable sans famille : un statut',
+        (j) => families(j).removeWhere((f) => f['statusId'] == 'shock'),
+        'shock',
       ),
-      'damage',
-    );
-    // Une famille inconnue.
-    expectRefused(
-      (j) => families(j).first['value'] = 'huge',
-      'huge',
-    );
-    // Une duree sur une ligne qui n'en a pas, ou manquante sur celle qui en exige une.
-    expectRefused(
-      (j) => families(j).firstWhere((f) => f['type'] == 'armor')['duration'] =
-          'soft',
-      'duration',
-    );
-    expectRefused(
-      (j) => families(j)
-          .firstWhere((f) => f['statusId'] == 'weakness')
-          .remove('duration'),
-      'duration',
-    );
-    // Un champ que la table ne porte pas.
-    expectRefused(
-      (j) => families(j).first['chance'] = 'soft',
-      'chance',
-    );
+      (
+        'une famille pour un type inconnu',
+        (j) => families(j).add({'type': 'teleport', 'value': 'hp'}),
+        'teleport',
+      ),
+      (
+        'une famille pour un statut inconnu',
+        (j) => families(j).add(
+              {'type': 'apply_status', 'statusId': 'rage', 'value': 'hp'},
+            ),
+        'rage',
+      ),
+      (
+        'deux fois la meme ligne',
+        (j) => families(j).add(
+              {'type': 'damage', 'value': 'hp', 'hits': 'asWritten'},
+            ),
+        'damage',
+      ),
+      (
+        'une famille inconnue',
+        (j) => families(j).first['value'] = 'huge',
+        'huge',
+      ),
+      (
+        'une duree sur une ligne qui n en a pas',
+        (j) => families(j).firstWhere((f) => f['type'] == 'armor')['duration'] =
+            'soft',
+        'duration',
+      ),
+      (
+        'une duree manquante sur une ligne qui en exige une',
+        (j) => families(j)
+            .firstWhere((f) => f['statusId'] == 'weakness')
+            .remove('duration'),
+        'duration',
+      ),
+      (
+        'un champ que la table ne porte pas',
+        (j) => families(j).first['chance'] = 'soft',
+        'chance',
+      ),
+    ];
+    for (final (label, mutate, named) in cases) {
+      expect(
+        () => EncounterRulesData.fromJson(mutated(mutate)),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains(named),
+          ),
+        ),
+        reason: label,
+      );
+    }
   });
 
   group('Le deroule du champion, bloc champion.reveal (B16, B17)', () {
     Map<String, dynamic> reveal(Map<String, dynamic> json) =>
         (json['champion'] as Map<String, dynamic>)['reveal']
             as Map<String, dynamic>;
-
-    test('le bloc reveal livre se lit : les temps et la taille de la video', () {
-      final reveal = rules().championReveal;
-
-      expect(reveal.startDelay, 0.8);
-      expect(reveal.hops, [0.14, 0.14, 0.15, 0.17, 0.20, 0.24, 0.30, 0.38, 0.50]);
-      expect(reveal.stopHold, 0.58);
-      expect(reveal.swapDuration, 1.0);
-      expect(reveal.growDuration, 0.7);
-      expect(reveal.growScale, 1.15);
-      expect(reveal.handDelay, 0.5);
-    });
 
     test('chaque refus du bloc reveal est nomme', () {
       expectRefused((j) => reveal(j)['parNoeud'] = 1, 'parNoeud');

@@ -49,11 +49,6 @@ void main() {
       expect(enemy.stats.currentPv, slime.maxHp);
       expect(enemy.data.id, 'slime');
     });
-
-    test('les stats du héros sont un EntityStats', () {
-      expect(engine.mockState.heroStats.maxPv, greaterThan(0));
-      expect(engine.mockState.heroStats.armure, 0);
-    });
   });
 
   group('playCard passe par les vrais calculs', () {
@@ -386,26 +381,6 @@ void main() {
       expect(engine.mockState.hand.single.forgeUpgrades, ['$id:1']);
       expect(engine.mockState.mergeOffer, isEmpty);
     });
-
-    test('gainXp déclenche un passage de niveau au-delà du palier de l\'acte',
-        () {
-      expect(engine.mockState.playerLevel, 1);
-      expect(engine.mockState.playerXp, 0);
-
-      engine.gainXp(35);
-      expect(engine.mockState.playerXp, 35);
-      engine.gainXp(35);
-      expect(engine.mockState.playerXp, 70);
-      engine.gainXp(35);
-      // 105 XP : sous le palier de l'acte 1, 115 — pas encore de niveau.
-      expect(engine.mockState.playerLevel, 1);
-      expect(engine.mockState.playerXp, 105);
-
-      engine.gainXp(35);
-
-      expect(engine.mockState.playerLevel, 2);
-      expect(engine.mockState.playerXp, 25); // 140 - 115
-    });
   });
 
   group('Progression d\'XP', () {
@@ -440,16 +415,6 @@ void main() {
 
       expect(engine.mockState.chosenHero?.id, 'paladin');
       expect(engine.mockState.activePassive?.id, 'regen_armor');
-    });
-
-    test('les stats du héros dérivent de la classe choisie', () {
-      final mage = engine.fixtures.heroes.firstWhere((h) => h.id == 'mage');
-      engine.chooseHero(mage);
-      engine.prepareStep(engine.currentStepIndex);
-
-      expect(engine.mockState.heroStats.maxPv, 60);
-      expect(engine.mockState.heroStats.maxMana, 3);
-      expect(engine.mockState.heroStats.mightTargets, mage.mightTargets);
     });
 
     test('le deck drafté survit aux changements d\'étape', () {

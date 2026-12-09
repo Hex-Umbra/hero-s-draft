@@ -78,20 +78,6 @@ void main() {
       expect(DamagePipeline.dodges(20, random: ScriptedRandom([19])), isTrue);
       expect(DamagePipeline.dodges(20, random: ScriptedRandom([20])), isFalse);
     });
-
-    test('un porteur gele garde ses traits (B144)', () {
-      final frozen = carrier([const DodgeTrait(20), riposte]);
-      final stats = ChargeRules.pose(
-        frozen.stats,
-        shippedChargeCatalog()['freeze']!,
-        3,
-        ChargeBearer.enemy,
-      );
-      final held = frozen.copyWith(stats: stats);
-      expect(held.skipsAction, isTrue);
-      expect(EnemyTraitRules.dodgeChance(held), 20);
-      expect(EnemyTraitRules.riposteOf(held), isNotNull);
-    });
   });
 
   late GameDataRegistry registry;

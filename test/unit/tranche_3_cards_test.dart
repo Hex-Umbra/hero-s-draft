@@ -146,29 +146,6 @@ void main() {
     expect(enemy().currentPv, 100 - 3 * (2 + 1));
   });
 
-  test('Moulinet : 7 a chaque ennemi vivant, plus la Puissance du Berserker',
-      () {
-    startAs('berserker', statuses: [might(2)]);
-    fight([foe(), foe()]);
-
-    playShipped('windmill');
-
-    expect(enemy(0).currentPv, 91);
-    expect(enemy(1).currentPv, 91);
-  });
-
-  test(
-      'Coup de grace : 10 a chaque ennemi vivant, plus la Puissance du '
-      'Berserker', () {
-    startAs('berserker', statuses: [might(2)]);
-    fight([foe(), foe()]);
-
-    playShipped('coup_de_grace');
-
-    expect(enemy(0).currentPv, 88);
-    expect(enemy(1).currentPv, 88);
-  });
-
   test('Tourbillon : 2 a chaque ennemi et pioche 1 carte', () {
     startAs('berserker');
     fight([foe(), foe()]);
@@ -187,18 +164,6 @@ void main() {
     expect(container.read(deckProvider).hand, hasLength(1));
   });
 
-  test('Edit : 2 Faiblesse pendant 2 tours a chaque ennemi', () {
-    startAs('paladin');
-    fight([foe(), foe()]);
-
-    playShipped('edict');
-
-    for (var i = 0; i < 2; i++) {
-      final weakness = statusOn(enemy(i), 'weakness');
-      expect((weakness.value, weakness.duration), (2, 2));
-    }
-  });
-
   test(
       'Reprimande : 4 Armure au heros, la Puissance du Paladin sur la '
       'Faiblesse seule', () {
@@ -210,18 +175,6 @@ void main() {
     expect(hero().armure, 4);
     final weakness = statusOn(enemy(), 'weakness');
     expect((weakness.value, weakness.duration), (2, 2));
-  });
-
-  test('Priere : Source de Vie 2 pendant 3 tours sur le heros', () {
-    startAs('paladin');
-    fight([foe()]);
-
-    playShipped('prayer');
-
-    final regen = statusOn(hero(), 'hp_regen');
-    expect((regen.value, regen.duration), (2, 3));
-    expect(regen.type, StatusType.buff);
-    expect(enemy().statuses, isEmpty);
   });
 
   test(

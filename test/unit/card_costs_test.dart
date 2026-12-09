@@ -38,52 +38,51 @@ void main() {
       .having((e) => e.message, 'message', contains(key)));
 
   group('la forme (A9)', () {
-    test('cost et costs ensemble sont refuses', () {
-      expect(
-        () => CardData.fromJson({...costed({'mana': 0, 'hp': 3}), 'cost': 1}),
-        refused('"cost" et "costs"'),
-      );
-    });
-
-    test('A8 : un cout en PV ou en Armure sur une neutre est refuse', () {
-      expect(
-        () => CardData.fromJson(costed({'mana': 0, 'hp': 3})..remove('passive')),
-        refused('passive'),
-      );
-      expect(
-        () => CardData.fromJson(costed({'mana': 0, 'armor': 3})..remove('passive')),
-        refused('passive'),
-      );
-    });
-
-    test('ni cost ni costs : refuse, nomme', () {
-      expect(
-        () => CardData.fromJson(costed(null)..remove('costs')),
-        refused('"cost" ou "costs"'),
-      );
-    });
-
-    test('costs.mana absent ou negatif est refuse', () {
-      expect(() => CardData.fromJson(costed({'hp': 3})), refused('costs.mana'));
-      expect(() => CardData.fromJson(costed({'mana': -1, 'hp': 3})),
-          refused('costs.mana'));
-    });
-
-    test('costs sans hp ni armor est refuse', () {
-      expect(() => CardData.fromJson(costed({'mana': 1})),
-          refused('sans "hp" ni "armor"'));
-    });
-
-    test('costs.discard est refusee, nommee', () {
-      expect(() => CardData.fromJson(costed({'mana': 0, 'hp': 2, 'discard': 1})),
-          refused('costs.discard'));
-    });
-
-    test('costs.hp ou costs.armor a 0 est refuse', () {
-      expect(() => CardData.fromJson(costed({'mana': 0, 'hp': 0, 'armor': 2})),
-          refused('costs.hp'));
-      expect(() => CardData.fromJson(costed({'mana': 0, 'hp': 2, 'armor': 0})),
-          refused('costs.armor'));
+    test('une forme de cout mal ecrite est refusee, et la cle fautive nommee',
+        () {
+      final cas = <(String, Map<String, dynamic>, String)>[
+        (
+          'cost et costs ensemble',
+          {...costed({'mana': 0, 'hp': 3}), 'cost': 1},
+          '"cost" et "costs"',
+        ),
+        (
+          'A8 : un cout en PV sur une neutre',
+          costed({'mana': 0, 'hp': 3})..remove('passive'),
+          'passive',
+        ),
+        (
+          'A8 : un cout en Armure sur une neutre',
+          costed({'mana': 0, 'armor': 3})..remove('passive'),
+          'passive',
+        ),
+        (
+          'ni cost ni costs',
+          costed(null)..remove('costs'),
+          '"cost" ou "costs"',
+        ),
+        ('costs.mana absent', costed({'hp': 3}), 'costs.mana'),
+        ('costs.mana negatif', costed({'mana': -1, 'hp': 3}), 'costs.mana'),
+        (
+          'costs sans hp ni armor',
+          costed({'mana': 1}),
+          'sans "hp" ni "armor"',
+        ),
+        (
+          'costs.discard',
+          costed({'mana': 0, 'hp': 2, 'discard': 1}),
+          'costs.discard',
+        ),
+        ('costs.hp a 0', costed({'mana': 0, 'hp': 0, 'armor': 2}), 'costs.hp'),
+        (
+          'costs.armor a 0',
+          costed({'mana': 0, 'hp': 2, 'armor': 0}),
+          'costs.armor',
+        ),
+      ];
+      for (final (nom, json, cle) in cas) {
+        expect(() => CardData.fromJson(json), refused(cle), reason: nom);
+      }
     });
 
     test('toJson ecrit costs ou cost, et l aller-retour garde les trois', () {

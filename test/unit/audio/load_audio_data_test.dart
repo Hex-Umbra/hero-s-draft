@@ -31,41 +31,38 @@ void main() {
           .setMockMessageHandler('flutter/assets', null);
     });
 
-    test('fichier absent : catalogue desactive et trace en debug, sans lever', () async {
-      // Chemin propre a ce test : chaque test installe son propre handler
+    test('fichier absent ou JSON malforme : catalogue desactive et trace en '
+        'debug, sans lever', () async {
+      // Un chemin propre a chaque cas : chacun installe son propre handler
       // `flutter/assets` (`setMockMessageHandler`) ; un chemin partage entre
-      // plusieurs tests les ferait interferer.
-      const path = 'assets/data/audio_test_absent.json';
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMessageHandler('flutter/assets', (message) async => null);
+      // plusieurs cas les ferait interferer.
+      final cas = <(String, String, ByteData?)>[
+        ('fichier absent', 'assets/data/audio_test_absent.json', null),
+        (
+          'JSON malforme (syntaxe invalide)',
+          'assets/data/audio_test_malformed.json',
+          _asset('{ ceci n est pas du json'),
+        ),
+      ];
+      for (final (nom, path, contenu) in cas) {
+        debugMessages.clear();
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMessageHandler('flutter/assets', (message) async => contenu);
 
-      final result = await loadAudioData(path);
+        final result = await loadAudioData(path);
 
-      expect(result.enabled, isFalse);
-      expect(result.sounds, isEmpty);
-      expect(result.moments, isEmpty);
-      expect(result.music, isEmpty);
-      // Prouve que c'est bien la branche `catch` (fichier introuvable) qui a
-      // parle, pas seulement que le resultat final est desactive : un
-      // catalogue "JSON valide mais pas un objet" (test plus bas) retombe
-      // sur `enabled: false` par une tout autre branche.
-      expect(debugMessages, hasLength(1));
-      expect(debugMessages.single, contains('echec de chargement de "$path"'));
-    });
-
-    test('JSON malforme (syntaxe invalide) : catalogue desactive et trace en debug, sans lever', () async {
-      const path = 'assets/data/audio_test_malformed.json';
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMessageHandler('flutter/assets', (message) async => _asset('{ ceci n est pas du json'));
-
-      final result = await loadAudioData(path);
-
-      expect(result.enabled, isFalse);
-      expect(result.sounds, isEmpty);
-      expect(result.moments, isEmpty);
-      expect(result.music, isEmpty);
-      expect(debugMessages, hasLength(1));
-      expect(debugMessages.single, contains('echec de chargement de "$path"'));
+        expect(result.enabled, isFalse, reason: nom);
+        expect(result.sounds, isEmpty, reason: nom);
+        expect(result.moments, isEmpty, reason: nom);
+        expect(result.music, isEmpty, reason: nom);
+        // Prouve que c'est bien la branche `catch` qui a parle, pas seulement
+        // que le resultat final est desactive : un catalogue "JSON valide
+        // mais pas un objet" (test plus bas) retombe sur `enabled: false`
+        // par une tout autre branche.
+        expect(debugMessages, hasLength(1), reason: nom);
+        expect(debugMessages.single, contains('echec de chargement de "$path"'),
+            reason: nom);
+      }
     });
 
     test('JSON valide mais pas un objet : catalogue desactive et trace en debug, sans lever', () async {

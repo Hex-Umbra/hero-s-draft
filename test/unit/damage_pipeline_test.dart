@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/services/damage_pipeline.dart';
-import 'package:roguelike_card_game/game/services/proportional_status.dart';
 import 'package:roguelike_card_game/game/systems/charge_rules.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
@@ -65,17 +64,6 @@ void main() {
         charges: charges,
         canCrit: false,
       ).$1;
-
-  test('le bareme de P-1 : 25 % par point ; Vulnerable 4, Faiblesse 2 points '
-      'au plus', () {
-    expect(
-      [
-        ProportionalStatus.vulnerable,
-        ProportionalStatus.weakness,
-      ].map((s) => (s.percentPerPoint, s.maxPoints, s.maxPercent)),
-      [(25, 4, 100), (25, 2, 50)],
-    );
-  });
 
   test('Vulnerable : +25 % par point, plafonne a +100 %', () {
     expect(

@@ -21,18 +21,6 @@ class CombatScale {
     this.isElite = false,
   });
 
-  factory CombatScale.fromJson(Map<String, dynamic> json) => CombatScale(
-        act: json['act'] as int? ?? 1,
-        isBoss: json['isBoss'] as bool? ?? false,
-        isElite: json['isElite'] as bool? ?? false,
-      );
-
-  Map<String, dynamic> toJson() => {
-        'act': act,
-        'isBoss': isBoss,
-        'isElite': isElite,
-      };
-
   @override
   bool operator ==(Object other) =>
       other is CombatScale &&
@@ -59,18 +47,17 @@ class CombatState {
   /// E4, §4.2 ; A7). Absente : disponible. Écrite une fois, au jeu ; lue par
   /// soustraction ; jamais décomptée. Un `CombatState` neuf la porte vide —
   /// toutes les signatures sont prêtes au premier tour de chaque combat
-  /// (D41). **Jamais sérialisée** : ni `toJson` ni `fromJson` ne la lisent.
+  /// (D41).
   final Map<String, int> signaturesReadyOn;
 
   /// Le dernier tour où une carte (ou une signature) a été jouée, et combien
   /// l'ont été ce tour-là (spec P-44 lot 1, A12). Le compte du tour se lit par
   /// [cardsPlayedThisTurn] : aucune remise à zéro au changement de tour.
-  /// **Jamais sérialisés**, comme [signaturesReadyOn].
   final int lastPlayedTurn;
   final int playedOnLastPlayedTurn;
 
   /// Le compte rendu de la dernière vague du Feu jouée, `null` hors de la
-  /// chaîne (spec P-53, A12). **Jamais sérialisé**, comme [signaturesReadyOn].
+  /// chaîne (spec P-53, A12).
   final FireWaveReport? fireWaveReport;
 
   /// Le nœud du combat, d'où se lisent son m et sa récompense (C17).
@@ -166,61 +153,4 @@ class CombatState {
   }
 
   bool isSignatureReady(String id) => signatureTurnsLeft(id) == 0;
-
-  factory CombatState.fromJson(Map<String, dynamic> json) {
-    var enemiesJson = json['enemies'] as List?;
-    List<EnemyInstance> parsedEnemies = [];
-    if (enemiesJson != null) {
-      parsedEnemies = enemiesJson
-          .map((e) => EnemyInstance.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    var pendingEnemiesJson = json['pendingEnemies'] as List?;
-    List<EnemyInstance> parsedPendingEnemies = [];
-    if (pendingEnemiesJson != null) {
-      parsedPendingEnemies = pendingEnemiesJson
-          .map((e) => EnemyInstance.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    var defeatedEnemiesJson = json['defeatedEnemies'] as List?;
-    List<EnemyInstance> parsedDefeatedEnemies = [];
-    if (defeatedEnemiesJson != null) {
-      parsedDefeatedEnemies = defeatedEnemiesJson
-          .map((e) => EnemyInstance.fromJson(e as Map<String, dynamic>))
-          .toList();
-    }
-
-    return CombatState(
-      enemies: parsedEnemies,
-      pendingEnemies: parsedPendingEnemies,
-      defeatedEnemies: parsedDefeatedEnemies,
-      turnPhase: TurnPhase.values.firstWhere(
-        (e) => e.toString().split('.').last == json['turnPhase'],
-        orElse: () => TurnPhase.player,
-      ),
-      turnCount: json['turnCount'] as int? ?? 1,
-      selectedEnemyId: json['selectedEnemyId'] as String?,
-      isCombatEnded: json['isCombatEnded'] as bool? ?? false,
-      isVictory: json['isVictory'] as bool? ?? false,
-      scale: json['scale'] == null
-          ? const CombatScale()
-          : CombatScale.fromJson(json['scale'] as Map<String, dynamic>),
-      phaseActorIds: (json['phaseActorIds'] as List?)?.cast<String>(),
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    'enemies': enemies.map((e) => e.toJson()).toList(),
-    'pendingEnemies': pendingEnemies.map((e) => e.toJson()).toList(),
-    'defeatedEnemies': defeatedEnemies.map((e) => e.toJson()).toList(),
-    'turnPhase': turnPhase.toString().split('.').last,
-    'turnCount': turnCount,
-    'selectedEnemyId': selectedEnemyId,
-    'isCombatEnded': isCombatEnded,
-    'isVictory': isVictory,
-    'scale': scale.toJson(),
-    'phaseActorIds': phaseActorIds,
-  };
 }

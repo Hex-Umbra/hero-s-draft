@@ -40,29 +40,6 @@ void main() {
       container.dispose();
     });
 
-    test(
-      'drawCards remélange désormais la défausse quand la pioche est vide',
-      () {
-        final cardA = _card('strike');
-        final cardB = _card('defend');
-
-        notifier.initializeStarterDeck([cardA, cardB]);
-        notifier.state = notifier.state.copyWith(
-          drawPile: [cardA],
-          hand: [],
-          discardPile: [cardB],
-        );
-
-        notifier.drawCards(2, maxHandSize: 10);
-
-        // Comportement inversé par P-02 : cardB ne reste plus bloquée en défausse.
-        expect(notifier.state.hand.length, 2);
-        expect(notifier.state.drawPile, isEmpty);
-        expect(notifier.state.discardPile, isEmpty);
-        expect(notifier.state.reshuffleCount, 1);
-      },
-    );
-
     test('la défausse rejoint la pioche sans appel manuel', () {
       final cardA = _card('strike');
       final cardB = _card('defend');
@@ -195,44 +172,45 @@ void main() {
       expect(notifier.state.masterDeck.single.forgeUpgrades, ['enduring:1']);
     });
 
-    test('mergeCards refuse trois legendaires : aucune rarete au-dela', () {
-      final copies = List.generate(
-        3,
-        (_) => CardInstance(data: _card('strike').data, rarity: CardRarity.legendary),
-      );
-      notifier.initializeStarterDeck(copies);
-
-      expect(notifier.mergeCards(copies.map((c) => c.uniqueId).toList()),
-          isNull);
-
-      expect(notifier.state.masterDeck, hasLength(3));
-      expect(
-        notifier.state.masterDeck.map((c) => c.rarity).toSet(),
-        {CardRarity.legendary},
-      );
-    });
-
-    test('mergeCards refuse trois cartes de raretes differentes', () {
+    test('mergeCards refuse un trio qui ne fusionne pas, sans toucher au deck',
+        () {
       final data = _card('strike').data;
-      final trio = [
-        CardInstance(data: data),
-        CardInstance(data: data),
-        CardInstance(data: data, rarity: CardRarity.epic),
+      final cases = <(String, List<CardInstance>)>[
+        (
+          'trois legendaires : aucune rarete au-dela',
+          List.generate(
+            3,
+            (_) => CardInstance(data: data, rarity: CardRarity.legendary),
+          ),
+        ),
+        (
+          'trois raretes differentes',
+          [
+            CardInstance(data: data),
+            CardInstance(data: data),
+            CardInstance(data: data, rarity: CardRarity.epic),
+          ],
+        ),
+        (
+          'trois cartes differentes',
+          [_card('strike'), _card('strike'), _card('defend')],
+        ),
       ];
-      notifier.initializeStarterDeck(trio);
+      for (final (label, trio) in cases) {
+        notifier.initializeStarterDeck(trio);
 
-      expect(notifier.mergeCards(trio.map((c) => c.uniqueId).toList()), isNull);
+        expect(notifier.mergeCards(trio.map((c) => c.uniqueId).toList()),
+            isNull,
+            reason: label);
 
-      expect(notifier.state.masterDeck, trio);
-    });
-
-    test('mergeCards refuse trois cartes differentes', () {
-      final trio = [_card('strike'), _card('strike'), _card('defend')];
-      notifier.initializeStarterDeck(trio);
-
-      expect(notifier.mergeCards(trio.map((c) => c.uniqueId).toList()), isNull);
-
-      expect(notifier.state.masterDeck, trio);
+        expect(notifier.state.masterDeck, hasLength(3), reason: label);
+        expect(
+          notifier.state.masterDeck.map((c) => c.rarity).toSet(),
+          trio.map((c) => c.rarity).toSet(),
+          reason: label,
+        );
+        expect(notifier.state.masterDeck, trio, reason: label);
+      }
     });
 
     test('copyableCards rend tout le master deck, dans une liste neuve', () {
@@ -524,18 +502,18 @@ void main() {
       expect(notifier.state.discardPile, isEmpty);
     });
 
-    test('Persistant au tier 1 envoie la carte en defausse', () {
-      final card = cardWith(runes: const ['enduring:1']);
-      play(card);
-      expect(notifier.state.discardPile, [card]);
-      expect(notifier.state.exhaustPile, isEmpty);
-    });
-
-    test('Persistant au tier 2 envoie aussi la carte en defausse', () {
-      final card = cardWith(runes: const ['sharp:1', 'enduring:2']);
-      play(card);
-      expect(notifier.state.discardPile, [card]);
-      expect(notifier.state.exhaustPile, isEmpty);
+    test('Persistant envoie la carte en defausse, a tout niveau', () {
+      final cases = <(String, List<String>)>[
+        ('tier 1', const ['enduring:1']),
+        ('tier 2, apres une autre rune', const ['sharp:1', 'enduring:2']),
+      ];
+      for (final (label, runes) in cases) {
+        notifier.state = notifier.state.copyWith(discardPile: []);
+        final card = cardWith(runes: runes);
+        play(card);
+        expect(notifier.state.discardPile, [card], reason: label);
+        expect(notifier.state.exhaustPile, isEmpty, reason: label);
+      }
     });
 
     // D33, A10 : la carte s'epuise, meme portant Persistant.

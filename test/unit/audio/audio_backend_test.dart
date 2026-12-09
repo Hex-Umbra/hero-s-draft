@@ -14,19 +14,38 @@ void main() {
       expect(backend, isA<SilentAudioBackend>());
     });
 
-    test('le backend silencieux ne leve jamais et precharge avec succes', () async {
+    test('le backend silencieux ne leve jamais, precharge avec succes et '
+        'honore setVolume', () async {
       const backend = SilentAudioBackend();
 
-      await expectLater(backend.preload('sfx/absent.mp3'), completion(isTrue));
-      expect(() => backend.playOnce('sfx/absent.mp3'), returnsNormally);
-      await expectLater(backend.playLoop('music/absent.mp3'), completes);
-      await expectLater(backend.stopLoop(), completes);
-    });
-
-    test('le backend silencieux honore setVolume sans lever', () async {
-      const backend = SilentAudioBackend();
-
-      await expectLater(backend.setVolume(0.5), completes);
+      final cas = <(String, Future<void> Function(String))>[
+        (
+          'preload',
+          (nom) => expectLater(backend.preload('sfx/absent.mp3'),
+              completion(isTrue), reason: nom),
+        ),
+        (
+          'playOnce',
+          (nom) async => expect(() => backend.playOnce('sfx/absent.mp3'),
+              returnsNormally, reason: nom),
+        ),
+        (
+          'playLoop',
+          (nom) => expectLater(backend.playLoop('music/absent.mp3'), completes,
+              reason: nom),
+        ),
+        (
+          'stopLoop',
+          (nom) => expectLater(backend.stopLoop(), completes, reason: nom),
+        ),
+        (
+          'setVolume',
+          (nom) => expectLater(backend.setVolume(0.5), completes, reason: nom),
+        ),
+      ];
+      for (final (nom, verifie) in cas) {
+        await verifie(nom);
+      }
     });
   });
 }

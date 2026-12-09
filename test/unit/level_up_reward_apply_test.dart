@@ -5,6 +5,7 @@ import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/services/level_up_reward_service.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/level_up_reward_data.dart';
+import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/reward_rarity.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
@@ -48,86 +49,77 @@ void main() {
     return container;
   }
 
-  test('Vitalité monte les PV max et les PV courants', () {
-    final container = freshRun();
-    final avant = container.read(runProvider).heroStats;
+  test('chaque récompense de stat monte sa stat de son montant, la Férocité en '
+      'points de pourcentage divisés par 100', () {
+    final cases = <({
+      String id,
+      RewardRarity rarity,
+      double scale,
+      Map<String, num Function(EntityStats)> stats,
+    })>[
+      (
+        id: 'vitality',
+        rarity: RewardRarity.epic,
+        scale: 1,
+        stats: {
+          'PV max': (s) => s.maxPv,
+          'PV courants': (s) => s.currentPv,
+        },
+      ),
+      (
+        id: 'sharpening',
+        rarity: RewardRarity.rare,
+        scale: 1,
+        stats: {'Puissance': (s) => s.might},
+      ),
+      (
+        id: 'affinity',
+        rarity: RewardRarity.legendary,
+        scale: 1,
+        stats: {'Maîtrise': (s) => s.mastery},
+      ),
+      (
+        id: 'wisdom',
+        rarity: RewardRarity.mythic,
+        scale: 1,
+        stats: {'mana max': (s) => s.maxMana},
+      ),
+      (
+        id: 'precision',
+        rarity: RewardRarity.epic,
+        scale: 1,
+        stats: {'chance de critique': (s) => s.critChance},
+      ),
+      (
+        id: 'ferocity',
+        rarity: RewardRarity.rare,
+        scale: 0.01,
+        stats: {'multiplicateur de critique': (s) => s.critMultiplier},
+      ),
+      (
+        id: 'lucky_clover',
+        rarity: RewardRarity.mythic,
+        scale: 1,
+        stats: {'Chance': (s) => s.luck},
+      ),
+    ];
+    for (final c in cases) {
+      final container = freshRun();
+      final picked = choice(c.id, c.rarity);
+      final avant = container.read(runProvider).heroStats;
 
-    container
-        .read(runProvider.notifier)
-        .applyLevelUpReward(choice('vitality', RewardRarity.epic)); // +15
+      container.read(runProvider.notifier).applyLevelUpReward(picked);
 
-    final apres = container.read(runProvider).heroStats;
-    expect(apres.maxPv, avant.maxPv + 15);
-    expect(apres.currentPv, avant.currentPv + 15);
-  });
-
-  test('Aiguisage monte la Puissance', () {
-    final container = freshRun();
-    final avant = container.read(runProvider).heroStats.might;
-
-    container
-        .read(runProvider.notifier)
-        .applyLevelUpReward(choice('sharpening', RewardRarity.rare)); // +4
-
-    expect(container.read(runProvider).heroStats.might, avant + 4);
-  });
-
-  test('Affinité monte la Maîtrise', () {
-    final container = freshRun();
-    final avant = container.read(runProvider).heroStats.mastery;
-
-    container
-        .read(runProvider.notifier)
-        .applyLevelUpReward(choice('affinity', RewardRarity.legendary)); // +7
-
-    expect(container.read(runProvider).heroStats.mastery, avant + 7);
-  });
-
-  test('Sagesse, mythique, monte le mana max de 1', () {
-    final container = freshRun();
-    final avant = container.read(runProvider).heroStats.maxMana;
-
-    container
-        .read(runProvider.notifier)
-        .applyLevelUpReward(choice('wisdom', RewardRarity.mythic)); // +1
-
-    expect(container.read(runProvider).heroStats.maxMana, avant + 1);
-  });
-
-  test('Précision monte la chance de critique', () {
-    final container = freshRun();
-    final avant = container.read(runProvider).heroStats.critChance;
-
-    container
-        .read(runProvider.notifier)
-        .applyLevelUpReward(choice('precision', RewardRarity.epic)); // +4
-
-    expect(container.read(runProvider).heroStats.critChance, avant + 4);
-  });
-
-  test('Férocité est en points de pourcentage, divisés par 100', () {
-    final container = freshRun();
-    final avant = container.read(runProvider).heroStats.critMultiplier;
-
-    container
-        .read(runProvider.notifier)
-        .applyLevelUpReward(choice('ferocity', RewardRarity.rare)); // 30 -> +0,30
-
-    expect(
-      container.read(runProvider).heroStats.critMultiplier,
-      closeTo(avant + 0.30, 0.0001),
-    );
-  });
-
-  test('le Trèfle monte la Chance', () {
-    final container = freshRun();
-    final avant = container.read(runProvider).heroStats.luck;
-
-    container
-        .read(runProvider.notifier)
-        .applyLevelUpReward(choice('lucky_clover', RewardRarity.mythic)); // +1
-
-    expect(container.read(runProvider).heroStats.luck, avant + 1);
+      final apres = container.read(runProvider).heroStats;
+      expect(picked.amount, greaterThan(0), reason: c.id);
+      for (final MapEntry(key: name, value: read) in c.stats.entries) {
+        expect(
+          read(apres),
+          closeTo(read(avant) + picked.amount * c.scale, 0.0001),
+          reason: '${c.id} : $name',
+        );
+      }
+    }
   });
 
   test('le Miroir ne touche aucune stat', () {

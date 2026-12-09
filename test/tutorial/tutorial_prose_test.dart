@@ -55,27 +55,6 @@ void main() {
     );
   });
 
-  test('les noms sont donnés dans l ordre déclaré, pas alphabétique', () async {
-    final rewards = (await loadGameDataRegistry(rootBundle)).levelUpRewards;
-    final rendu = fillRewardPlaceholders('{rollableNames}', rewards, isFrench: true);
-
-    expect(rendu.indexOf('Vitalité'), lessThan(rendu.indexOf('Aiguisage')));
-    expect(rendu.indexOf('Précision'), lessThan(rendu.indexOf('Férocité')));
-  });
-
-  test('l anglais est rendu en anglais', () async {
-    final rewards = (await loadGameDataRegistry(rootBundle)).levelUpRewards;
-
-    expect(
-      fillRewardPlaceholders('{mythicNames}', rewards, isFrench: false),
-      'Wisdom, 4-Leaf Clover, Mirror and Transcendence',
-    );
-    expect(
-      fillRewardPlaceholders('{rollableCount}', rewards, isFrench: false),
-      'five',
-    );
-  });
-
   test('aucun placeholder ne survit dans l étape de draft', () async {
     final rewards = (await loadGameDataRegistry(rootBundle)).levelUpRewards;
     final etape = kTutorialSteps

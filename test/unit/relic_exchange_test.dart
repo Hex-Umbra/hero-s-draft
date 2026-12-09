@@ -150,11 +150,12 @@ void main() {
       );
     });
 
-    // Les deux reliques de la trouvaille (spec P-43 E3, §4.2) : une règle de
-    // run posée à l'acquisition, rendue à l'échange, deux exemplaires
-    // additionnés.
-    test('increase_combat_card_drops s applique, s additionne et se retire',
-        () {
+    // Les deux reliques de la trouvaille et la *Meule* (spec P-43 E3, §4.2) :
+    // une règle de run posée à l'acquisition, rendue à l'échange, deux
+    // exemplaires additionnés.
+    test(
+        'les règles de run des reliques s appliquent, s additionnent et se '
+        'retirent', () {
       const gained = RelicData(
         id: 'gained',
         nameEn: 'Gained',
@@ -164,61 +165,51 @@ void main() {
         rarity: RelicRarity.common,
         emoji: '⬜',
       );
-      final pouch = shippedRelic('gleaners_pouch');
-      expect(runController.state.extraCombatCards, 0);
+      final cases = [
+        (
+          relic: 'gleaners_pouch',
+          effect: 'increase_combat_card_drops',
+          read: (RunController run) => run.state.extraCombatCards,
+          two: 2,
+          one: 1,
+          rarity: null as RelicRarity?,
+        ),
+        (
+          relic: 'bounty_ledger',
+          effect: 'increase_elite_card_chance',
+          read: (RunController run) => run.state.eliteCardChanceBonus,
+          two: 50,
+          one: 25,
+          rarity: null as RelicRarity?,
+        ),
+        (
+          relic: 'grindstone',
+          effect: 'increase_boss_rune_sharpens',
+          read: (RunController run) => run.state.extraBossRuneSharpens,
+          two: 2,
+          one: 1,
+          rarity: RelicRarity.legendary as RelicRarity?,
+        ),
+      ];
+      for (final c in cases) {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        final inventory = container.read(inventoryProvider.notifier);
+        final run = container.read(runProvider.notifier)
+          ..startNewRun(dummyHero);
+        final relic = shippedRelic(c.relic);
+        if (c.rarity != null) {
+          expect(relic.rarity, c.rarity, reason: c.effect);
+        }
+        expect(c.read(run), 0, reason: c.effect);
 
-      inventoryController.addRelic(pouch);
-      inventoryController.addRelic(pouch);
-      expect(runController.state.extraCombatCards, 2);
+        inventory.addRelic(relic);
+        inventory.addRelic(relic);
+        expect(c.read(run), c.two, reason: c.effect);
 
-      runController.exchangeRelics([pouch], gained);
-      expect(runController.state.extraCombatCards, 1);
-    });
-
-    test('increase_elite_card_chance s applique, s additionne et se retire',
-        () {
-      const gained = RelicData(
-        id: 'gained',
-        nameEn: 'Gained',
-        trigger: RelicTrigger.startOfCombat,
-        effectType: 'gain_armor',
-        value: 1,
-        rarity: RelicRarity.common,
-        emoji: '⬜',
-      );
-      final ledger = shippedRelic('bounty_ledger');
-      expect(runController.state.eliteCardChanceBonus, 0);
-
-      inventoryController.addRelic(ledger);
-      inventoryController.addRelic(ledger);
-      expect(runController.state.eliteCardChanceBonus, 50);
-
-      runController.exchangeRelics([ledger], gained);
-      expect(runController.state.eliteCardChanceBonus, 25);
-    });
-
-    // La *Meule* (spec P-43 E3, §4.2) : la même symétrie.
-    test('increase_boss_rune_sharpens s applique, s additionne et se retire',
-        () {
-      const gained = RelicData(
-        id: 'gained',
-        nameEn: 'Gained',
-        trigger: RelicTrigger.startOfCombat,
-        effectType: 'gain_armor',
-        value: 1,
-        rarity: RelicRarity.common,
-        emoji: '⬜',
-      );
-      final grindstone = shippedRelic('grindstone');
-      expect(grindstone.rarity, RelicRarity.legendary);
-      expect(runController.state.extraBossRuneSharpens, 0);
-
-      inventoryController.addRelic(grindstone);
-      inventoryController.addRelic(grindstone);
-      expect(runController.state.extraBossRuneSharpens, 2);
-
-      runController.exchangeRelics([grindstone], gained);
-      expect(runController.state.extraBossRuneSharpens, 1);
+        run.exchangeRelics([relic], gained);
+        expect(c.read(run), c.one, reason: c.effect);
+      }
     });
   });
 }

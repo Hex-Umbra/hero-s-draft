@@ -80,26 +80,6 @@ void main() {
   );
 
   group('lecture', () {
-    // Transcendance (spec P-43 E3, §3.5, §3.8 ; D42(c), A15).
-    test('une récompense qui relève un plafond de rune se lit, avec son '
-        'exigence', () {
-      final transcendence = LevelUpRewardData.fromJson({
-        'id': 'transcendence',
-        'name_fr': 'Transcendance',
-        'name_en': 'Transcendence',
-        'description_fr': 'Plafond de rune +1',
-        'description_en': 'Rune cap +1',
-        'effect': 'raiseRuneCap',
-        'requires': 'raisableRune',
-        'pool': 'mythic',
-        'values': <String, dynamic>{},
-      });
-
-      expect(transcendence.effect, RewardEffect.raiseRuneCap);
-      expect(transcendence.stat, isNull);
-      expect(transcendence.requires, RewardRequirement.raisableRune);
-    });
-
     test('une récompense de stat porte sa table par rareté', () {
       final vitality = LevelUpRewardData.fromJson(vitalityJson());
 
@@ -112,73 +92,60 @@ void main() {
       // plutôt que de lever en plein tirage.
       expect(vitality.amountFor(RewardRarity.mythic), 0);
     });
-
-    test('une récompense sans stat déclare son effet propre', () {
-      final mirror = LevelUpRewardData.fromJson(mirrorJson());
-
-      expect(mirror.effect, RewardEffect.cloneCard);
-      expect(mirror.stat, isNull);
-      expect(mirror.pool, RewardPool.mythic);
-    });
   });
 
   group('lectures refusées', () {
-    void refuse(Map<String, dynamic> json, String fragment) {
+    void refuse(Map<String, dynamic> json, String fragment, String reason) {
       expect(
         () => LevelUpRewardData.fromJson(json),
         throwsA(
           isA<FormatException>().having((e) => e.message, 'message', contains(fragment)),
         ),
+        reason: reason,
       );
     }
 
-    test('un effet inconnu', () {
-      refuse(vitalityJson()..['effect'] = 'gain_gold', 'effect');
+    test('une valeur d énumération inconnue : effet, stat, groupe de tirage', () {
+      final cases = [
+        (name: 'effet', key: 'effect', value: 'gain_gold'),
+        (name: 'stat', key: 'stat', value: 'charisma'),
+        (name: 'groupe de tirage', key: 'pool', value: 'shop'),
+      ];
+      for (final c in cases) {
+        refuse(vitalityJson()..[c.key] = c.value, c.key, c.name);
+      }
     });
 
-    test('une stat inconnue', () {
-      refuse(vitalityJson()..['stat'] = 'charisma', 'stat');
+    test('la stat suit l effet : exigée pour une récompense de stat, refusée '
+        'sans', () {
+      refuse(vitalityJson()..remove('stat'), 'stat',
+          'une récompense de stat sans stat');
+      refuse(mirrorJson()..['stat'] = 'luck', 'stat',
+          'une récompense sans stat qui en déclare une');
     });
 
-    test('un groupe de tirage inconnu', () {
-      refuse(vitalityJson()..['pool'] = 'shop', 'pool');
+    test('la table des paliers : ni palier manquant dans une récompense '
+        'tirable, ni palier inconnu', () {
+      final missing = vitalityJson();
+      (missing['values'] as Map<String, dynamic>).remove('epic');
+      refuse(missing, 'epic', 'un palier manquant');
+
+      final unknown = vitalityJson();
+      (unknown['values'] as Map<String, dynamic>)['fabuleux'] = 99;
+      refuse(unknown, 'fabuleux', 'un palier inconnu');
     });
 
-    test('une récompense de stat sans stat', () {
-      refuse(vitalityJson()..remove('stat'), 'stat');
-    });
-
-    test('une récompense sans stat qui en déclare une', () {
-      refuse(mirrorJson()..['stat'] = 'luck', 'stat');
-    });
-
-    test('un palier manquant dans une récompense tirable', () {
-      final json = vitalityJson();
-      (json['values'] as Map<String, dynamic>).remove('epic');
-      refuse(json, 'epic');
-    });
-
-    test('un palier inconnu dans la table', () {
-      final json = vitalityJson();
-      (json['values'] as Map<String, dynamic>)['fabuleux'] = 99;
-      refuse(json, 'fabuleux');
-    });
-
-    // Les trois suivants rendent vérifiable la règle de `CLAUDE.md` : tout
-    // texte joueur porte ses deux langues. Une traduction perdue au passage en
-    // donnée doit faire échouer le chargement, pas s'afficher en anglais dans
-    // un jeu en français.
-
-    test('un nom sans sa variante anglaise', () {
-      refuse(vitalityJson()..remove('name_en'), 'name_en');
-    });
-
-    test('une description sans sa variante française', () {
-      refuse(vitalityJson()..remove('description_fr'), 'description_fr');
-    });
-
-    test('un texte optionnel traduit à moitié', () {
-      refuse(affinityJson()..remove('shortDescription_en'), 'shortDescription');
+    // La règle de `CLAUDE.md` : tout texte joueur porte ses deux langues. Une
+    // traduction perdue au passage en donnée doit faire échouer le
+    // chargement, pas s'afficher en anglais dans un jeu en français.
+    test('chaque texte porte ses deux langues : nom, description, texte '
+        'optionnel', () {
+      refuse(vitalityJson()..remove('name_en'), 'name_en',
+          'un nom sans sa variante anglaise');
+      refuse(vitalityJson()..remove('description_fr'), 'description_fr',
+          'une description sans sa variante française');
+      refuse(affinityJson()..remove('shortDescription_en'), 'shortDescription',
+          'un texte optionnel traduit à moitié');
     });
   });
 

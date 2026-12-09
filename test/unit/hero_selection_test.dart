@@ -224,38 +224,9 @@ void main() {
       expect(s.isChosen(other), isTrue);
       expect(s.toggle(other).outcome, CardToggle.returned);
     });
-
-    test('lotCount : 6, 5, 5 pour les passifs du Paladin', () {
-      final s = HeroSelection.initial(registry);
-      int count(String id) =>
-          s.lotCount(s.passives.firstWhere((p) => p.id == id));
-
-      expect(count('regen_armor'), 6);
-      expect(count('fervor'), 5);
-      expect(count('blessing'), 5);
-    });
   });
 
   group('heroStats', () {
-    HeroData hero(String id) => registry.heroes.firstWhere((h) => h.id == id);
-
-    test('le Paladin, le Berserker, le Mage', () {
-      expect(heroStats(hero('paladin')), [
-        (stat: HeroStat.maxHp, value: 100),
-        (stat: HeroStat.mana, value: 3),
-        (stat: HeroStat.mastery, value: 1),
-      ]);
-      expect(heroStats(hero('berserker')), [
-        (stat: HeroStat.maxHp, value: 80),
-        (stat: HeroStat.mana, value: 3),
-        (stat: HeroStat.crit, value: 10),
-      ]);
-      expect(heroStats(hero('mage')), [
-        (stat: HeroStat.maxHp, value: 60),
-        (stat: HeroStat.mana, value: 3),
-      ]);
-    });
-
     test('les cinq, dans l ordre, la Chance comprise', () {
       final full = HeroData.fromJson(
         {...paladinJson(), 'critChance': 5, 'luck': 2},

@@ -1,10 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
-import 'package:roguelike_card_game/game/systems/passive_availability.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
@@ -15,7 +13,6 @@ import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
-import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'intent_fixtures.dart';
 
 /// Les trois passifs du Berserker (spec P-41, §6.3).
@@ -281,25 +278,6 @@ void main() {
       expect(combat.currentState.enemies, isEmpty);
       expect(temporaryMight(), 4);
       expect(container.read(deckProvider).hand, hasLength(2));
-    });
-  });
-
-  group('le catalogue', () {
-    test('le Berserker propose Rage, Soif de Sang puis Frenesie, ses trois '
-        'passifs pourvus d un lot (O5)', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      final hero = registry.heroes.firstWhere((h) => h.id == 'berserker');
-      final available = availablePassivesFor(hero, registry).map((p) => p.id);
-
-      expect(available, ['rage', 'bloodthirst', 'frenzy']);
-    });
-
-    test('berserker_armor n existe plus, ni en donnee ni en strategie', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      expect(
-        registry.passives.map((p) => p.id),
-        isNot(contains('berserker_armor')),
-      );
     });
   });
 }

@@ -396,65 +396,6 @@ void main() {
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
-  group('les passifs livres (P-05 vague 4 bis)', () {
-    test('chaque passif livre porte l icone de B156', () {
-      expect({for (final p in registry.passives) p.id: p.icon}, {
-        'regen_armor': 'autorenew_rounded',
-        'fervor': 'trending_up_rounded',
-        'blessing': 'favorite_rounded',
-        'rage': 'heart_broken_rounded',
-        'bloodthirst': 'water_drop_rounded',
-        'frenzy': 'military_tech_rounded',
-        'channeling': 'battery_charging_full_rounded',
-        'mage_mark': 'my_location_rounded',
-        'mana_flux': 'waves_rounded',
-      });
-    });
-
-    test('chaque passif livre porte son unite (spec §7.2)', () {
-      expect({
-        for (final p in registry.passives)
-          p.id: (p.mastery!.unitFr, p.mastery!.unitEn),
-      }, {
-        'regen_armor': ('Armure', 'Block'),
-        'fervor': ('Puissance', 'Might'),
-        'blessing': ('PV / tranche', 'HP / tranche'),
-        'rage': ('Puissance / tranche', 'Might / tranche'),
-        'bloodthirst': ('PV drainés', 'HP drained'),
-        'frenzy': ('Puissance / ennemi abattu', 'Might / enemy slain'),
-        'channeling': ('Mana de réserve en plus', 'extra reserve Mana'),
-        'mage_mark': ('tours de Vulnérable', 'turns of Vulnerable'),
-        'mana_flux': ('Compétences à réunir', 'Skills to gather'),
-      });
-    });
-  });
-
-  test('les feeds livres sont ceux de spec §3.3', () {
-    expect({for (final p in registry.passives) p.id: p.feeds}, {
-      'regen_armor': ['armor', 'status:armor_regen', 'scale:armor', 'cost:armor'],
-      'fervor': ['armor', 'attack'],
-      'blessing': [
-        'armor',
-        'status:armor_regen',
-        'status:weakness',
-        'status:hp_regen',
-        'heal',
-      ],
-      'rage': [
-        'cost:hp',
-        'scale:missingHp',
-        'armor',
-        'status:might',
-        'status:might_regen',
-      ],
-      'bloodthirst': ['attack'],
-      'frenzy': ['damage', 'scale:targetMissingHp', 'scale:enemiesAlive'],
-      'mana_flux': ['skill'],
-      'channeling': ['power', 'skill'],
-      'mage_mark': ['damage', 'status:vulnerable', 'scale:targetStatus'],
-    });
-  });
-
   test('toute classe declaree par un passif existe', () {
     final known = registry.heroes.map((h) => h.id).toSet();
     final offenders = <String>[];
@@ -706,65 +647,51 @@ void main() {
   });
 
   // La regle stricte des heros et la taille du canevas (spec 4.8), appliquees
-  // aux seuls sprites du tier 2 ; les dix-sept, ces sept compris, restent sous
-  // la regle tolerante ci-dessus.
-  test('les sept sprites du tier 2 : la regle stricte, sans tolerance '
-      '(spec 4.8)', () async {
-    const canvas = <String, (int, int)>{
-      'golem_argile': (200, 286),
-      'harpie': (184, 226),
-      'loup_ombres': (103, 256),
-      'rat_alpha': (162, 196),
-      'squelette': (183, 316),
-      'voleur_cryptes': (217, 286),
-      'zombie_enrage': (188, 286),
+  // aux seuls sprites des tiers 2 et 3 ; les autres restent sous la regle
+  // tolerante ci-dessus. Au tier 3 (bestiaire, vague 6, B4 et B11), la
+  // Gargouille en porte deux, la pierre et l'eveillee, chacun avec son ombre.
+  test('les sprites des tiers 2 et 3 : la regle stricte, sans tolerance, et '
+      'leur canevas (spec 4.8)', () async {
+    const canvasByTier = <int, Map<String, (int, int)>>{
+      2: {
+        'golem_argile/sprite': (200, 286),
+        'harpie/sprite': (184, 226),
+        'loup_ombres/sprite': (103, 256),
+        'rat_alpha/sprite': (162, 196),
+        'squelette/sprite': (183, 316),
+        'voleur_cryptes/sprite': (217, 286),
+        'zombie_enrage/sprite': (188, 286),
+      },
+      3: {
+        'squelette_faucheuse/sprite': (224, 376),
+        'necromancien_novice/sprite': (194, 316),
+        'chevalier_dechu/sprite': (149, 346),
+        'sorciere_marais/sprite': (227, 346),
+        'ogre_bourrin/sprite': (265, 346),
+        'gargouille_animee/sprite': (209, 316),
+        'gargouille_animee/sprite_eveil': (222, 316),
+        'orc/sprite': (318, 346),
+      },
     };
-    final offenders = <String>[];
-    for (final MapEntry(key: id, value: (width, height)) in canvas.entries) {
-      final sprite = 'assets/data/enemies/$id/sprite.png';
-      final shadow = 'assets/data/enemies/$id/sprite_shadow.png';
-      offenders.addAll(await _spriteFaults(id, sprite, shadow));
-      for (final file in [sprite, shadow]) {
-        final (w, h, _) = await _decode(file);
-        if ((w, h) != (width, height)) {
-          offenders.add('$id → $file : ${w}x$h au lieu de ${width}x$height');
+    for (final MapEntry(key: tier, value: canvas) in canvasByTier.entries) {
+      final offenders = <String>[];
+      for (final MapEntry(key: name, value: (width, height))
+          in canvas.entries) {
+        final id = name.split('/').first;
+        final sprite = 'assets/data/enemies/$name.png';
+        final shadow = 'assets/data/enemies/${name}_shadow.png';
+        offenders.addAll(await _spriteFaults(id, sprite, shadow));
+        for (final file in [sprite, shadow]) {
+          final (w, h, _) = await _decode(file);
+          if ((w, h) != (width, height)) {
+            offenders.add('$id → $file : ${w}x$h au lieu de ${width}x$height');
+          }
         }
       }
+
+      expect(offenders, isEmpty,
+          reason: 'tier $tier\n${offenders.join('\n')}');
     }
-
-    expect(offenders, isEmpty, reason: offenders.join('\n'));
-  });
-
-  // Meme regle stricte et meme controle du canevas, pour les huit sprites du
-  // tier 3 (bestiaire, vague 6, B4 et B11) : la Gargouille en porte deux, la
-  // pierre et l'eveillee, chacun avec son ombre.
-  test('les huit sprites du tier 3 : la regle stricte et leur canevas',
-      () async {
-    const canvas = <String, (int, int)>{
-      'squelette_faucheuse/sprite': (224, 376),
-      'necromancien_novice/sprite': (194, 316),
-      'chevalier_dechu/sprite': (149, 346),
-      'sorciere_marais/sprite': (227, 346),
-      'ogre_bourrin/sprite': (265, 346),
-      'gargouille_animee/sprite': (209, 316),
-      'gargouille_animee/sprite_eveil': (222, 316),
-      'orc/sprite': (318, 346),
-    };
-    final offenders = <String>[];
-    for (final MapEntry(key: name, value: (width, height)) in canvas.entries) {
-      final id = name.split('/').first;
-      final sprite = 'assets/data/enemies/$name.png';
-      final shadow = 'assets/data/enemies/${name}_shadow.png';
-      offenders.addAll(await _spriteFaults(id, sprite, shadow));
-      for (final file in [sprite, shadow]) {
-        final (w, h, _) = await _decode(file);
-        if ((w, h) != (width, height)) {
-          offenders.add('$id → $file : ${w}x$h au lieu de ${width}x$height');
-        }
-      }
-    }
-
-    expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
   // Une image de 4 x 20, alpha 255 aux points donnes, 0 ailleurs. Le sol

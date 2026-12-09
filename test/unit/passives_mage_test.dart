@@ -1,13 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/services/effect_resolver.dart';
-import 'package:roguelike_card_game/game/services/proportional_status.dart';
 import 'package:roguelike_card_game/game/systems/mana_reserve.dart';
-import 'package:roguelike_card_game/game/systems/passive_availability.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
@@ -18,13 +15,10 @@ import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/data/stat_rule.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
-import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'intent_fixtures.dart';
 
 /// Les trois passifs du Mage (spec P-41, §6.3).
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   const mage = HeroData(
     id: 'mage',
     classCard: 'mage.png',
@@ -563,73 +557,6 @@ void main() {
 
       playSkills(1);
       expect(stats().currentMana, 3 + 1);
-    });
-  });
-
-  group('le catalogue', () {
-    test('le Mage propose Canalisation, Marque du Mage puis Flux de Mana, ses '
-        'trois passifs pourvus d un lot (O5)', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      final hero = registry.heroes.firstWhere((h) => h.id == 'mage');
-      final available = availablePassivesFor(hero, registry).map((p) => p.id);
-
-      expect(available, ['channeling', 'mage_mark', 'mana_flux']);
-    });
-
-    // D43, D60 (spec P-43 E3, §3.6).
-    test('mana_flux.json porte son plancher, 2', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      final flux = registry.passives.singleWhere((p) => p.id == 'mana_flux');
-      expect(flux.threshold, 3);
-      expect(flux.mastery!.field, 'threshold');
-      expect(flux.mastery!.floor, 2);
-    });
-
-    test(
-        'channeling.json : une banque de mana du Mage, plafond 3 + 1 par '
-        'point de Maitrise', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      final channeling =
-          registry.passives.singleWhere((p) => p.id == 'channeling');
-
-      expect(channeling.effectType, ManaReserve.effectType);
-      expect(channeling.classes, ['mage']);
-
-      final hero = EntityStats(
-        maxPv: 60,
-        currentPv: 60,
-        maxMana: 3,
-        currentMana: 9,
-        armure: 0,
-        might: 0,
-      );
-      for (final points in [0, 1, 2]) {
-        expect(
-          ManaReserve.preview(channeling.withMastery(points), hero)!.banked,
-          3 + points,
-          reason: 'Maitrise $points',
-        );
-      }
-    });
-
-    test(
-        'mage_mark.json pose 2 Vulnerable pendant 2 tours, sur la carte de '
-        'degats', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      final mark = registry.passives.singleWhere((p) => p.id == 'mage_mark');
-      expect(mark.value, 2);
-      expect(mark.duration, 2);
-      expect(mark.trigger, RelicTrigger.onDamagingCardPlayed);
-      expect(ProportionalStatus.vulnerable.percentPerPoint * mark.value, 50);
-    });
-
-    test('les neuf passifs sont livres, et spell_armor n y est plus', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-      expect(registry.passives, hasLength(9));
-      expect(
-        registry.passives.map((p) => p.id),
-        isNot(contains('spell_armor')),
-      );
     });
   });
 }

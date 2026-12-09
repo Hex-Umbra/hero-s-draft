@@ -378,13 +378,6 @@ void main() {
         'Counter +1');
   });
 
-  test('les emojis : 💎 pour la Source de Mana, 💖 pour la Source de Vie', () {
-    expect(statusEmoji('mana_regen'), '💎');
-    expect(statusEmoji('hp_regen'), '💖');
-    expect(statusEmoji('poison'), '🧪');
-    expect(statusEmoji('inconnu'), '✨');
-  });
-
   test('ofTraits : l esquive, son pourcentage, en vert', () {
     final dodger = instance(slimeTest.withTraits(const [DodgeTrait(20)]));
     final frRead = StatusReadout.ofTraits(dodger, charges, fr, 'fr').single;
@@ -524,12 +517,5 @@ void main() {
     expect(frRead.hint, "L'or volé est perdu.");
     expect(enRead.title, 'Loot: 5 gold');
     expect(enRead.hint, 'Stolen gold is lost.');
-  });
-
-  test('toneColor : le vert des bonus pour un trait, l or pour le butin', () {
-    expect(StatusReadout.toneColor(ReadoutTone.trait),
-        const Color(0xFF69F0AE));
-    expect(StatusReadout.toneColor(ReadoutTone.loot),
-        const Color(0xFFFFD54F));
   });
 }

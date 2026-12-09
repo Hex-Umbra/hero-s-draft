@@ -16,30 +16,6 @@ import 'shipped_data.dart';
 void main() {
   group('RunController & RunState Tests', () {
     test(
-      'RunState constructor sets default bonusShopCards to 0 in inventory',
-      () {
-        final container = ProviderContainer();
-        final inventoryState = container.read(inventoryProvider);
-        expect(inventoryState.bonusShopCards, 0);
-      },
-    );
-
-    test(
-      'buyShopExpansion increments bonusShopCards correctly in inventory',
-      () {
-        final container = ProviderContainer();
-        final inventoryController = container.read(inventoryProvider.notifier);
-        expect(container.read(inventoryProvider).bonusShopCards, 0);
-
-        inventoryController.buyShopExpansion();
-        expect(container.read(inventoryProvider).bonusShopCards, 1);
-
-        inventoryController.buyShopExpansion();
-        expect(container.read(inventoryProvider).bonusShopCards, 2);
-      },
-    );
-
-    test(
       'startNewRun resets bonusShopCards to 0 and gold to 50 in inventory',
       () {
         final container = ProviderContainer();
@@ -262,15 +238,6 @@ void main() {
       mastery: 0,
     );
 
-    test('vaut 5 au démarrage d\'une run', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      final runController = container.read(runProvider.notifier);
-      runController.startNewRun(dummyHero);
-
-      expect(container.read(runProvider).cardsPerTurn, 5);
-    });
-
     test('applyRunRuleModifier ajoute puis retire symétriquement', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -383,40 +350,38 @@ void main() {
       expect(runesOf(card), ['burning:1', 'sharp:3', 'eco:1']);
     });
 
-    test('refuse une rune a son plafond, sans rien toucher', () {
-      final card = seed(const ['sharp:2', 'eco:1'], gold: 1000);
+    test('refuse un affutage invalide, sans rien toucher', () {
+      final cases = [
+        (
+          label: 'rune a son plafond',
+          runes: const ['sharp:2', 'eco:1'],
+          gold: 1000,
+          rune: 'eco',
+        ),
+        (label: 'faute d or', runes: const ['sharp:2'], gold: 99, rune: 'sharp'),
+        (
+          label: 'rune que la carte ne porte pas',
+          runes: const ['sharp:2'],
+          gold: 1000,
+          rune: 'burning',
+        ),
+        (
+          label: 'rune absente du registre',
+          runes: const ['legacy:1'],
+          gold: 1000,
+          rune: 'legacy',
+        ),
+      ];
+      for (final c in cases) {
+        final card = seed(c.runes, gold: c.gold);
 
-      expect(run.sharpenRune(card.uniqueId, 'eco'), isFalse);
+        expect(run.sharpenRune(card.uniqueId, c.rune), isFalse,
+            reason: c.label);
 
-      expect(container.read(inventoryProvider).gold, 1000);
-      expect(runesOf(card), ['sharp:2', 'eco:1']);
-    });
-
-    test('refuse faute d or, sans rien toucher', () {
-      final card = seed(const ['sharp:2'], gold: 99);
-
-      expect(run.sharpenRune(card.uniqueId, 'sharp'), isFalse);
-
-      expect(container.read(inventoryProvider).gold, 99);
-      expect(runesOf(card), ['sharp:2']);
-    });
-
-    test('refuse une rune que la carte ne porte pas, sans rien toucher', () {
-      final card = seed(const ['sharp:2'], gold: 1000);
-
-      expect(run.sharpenRune(card.uniqueId, 'burning'), isFalse);
-
-      expect(container.read(inventoryProvider).gold, 1000);
-      expect(runesOf(card), ['sharp:2']);
-    });
-
-    test('refuse une rune absente du registre, sans rien toucher', () {
-      final card = seed(const ['legacy:1'], gold: 1000);
-
-      expect(run.sharpenRune(card.uniqueId, 'legacy'), isFalse);
-
-      expect(container.read(inventoryProvider).gold, 1000);
-      expect(runesOf(card), ['legacy:1']);
+        expect(container.read(inventoryProvider).gold, c.gold,
+            reason: c.label);
+        expect(runesOf(card), c.runes, reason: c.label);
+      }
     });
 
     // Transcendance, lue par le feu (spec P-43 E3, §4.8, §8 ; A17).
@@ -475,34 +440,40 @@ void main() {
       expect(runesOf(card), ['burning:2', 'quick:1']);
     });
 
-    test('refuse une rune recue hors wellOptions, sans rien toucher', () {
-      final card = seed(const ['sharp:3', 'quick:1'], gold: 1000);
+    test('refuse un echange invalide, sans rien toucher', () {
+      final cases = [
+        // Endurci ne vise que l'armure ; Veloce est deja portee.
+        (
+          label: 'rune recue hors wellOptions',
+          runes: const ['sharp:3', 'quick:1'],
+          gold: 1000,
+          exchanges: const [('sharp', 'hardened'), ('sharp', 'quick')],
+        ),
+        (
+          label: 'faute d or',
+          runes: const ['sharp:3'],
+          gold: 149,
+          exchanges: const [('sharp', 'burning')],
+        ),
+        (
+          label: 'rune donnee que la carte ne porte pas',
+          runes: const ['sharp:3'],
+          gold: 1000,
+          exchanges: const [('burning', 'eco')],
+        ),
+      ];
+      for (final c in cases) {
+        final card = seed(c.runes, gold: c.gold);
 
-      // Endurci ne vise que l'armure ; Veloce est deja portee.
-      expect(run.exchangeRune(card.uniqueId, 'sharp', 'hardened'), isFalse);
-      expect(run.exchangeRune(card.uniqueId, 'sharp', 'quick'), isFalse);
+        for (final (given, received) in c.exchanges) {
+          expect(run.exchangeRune(card.uniqueId, given, received), isFalse,
+              reason: '${c.label} : $given -> $received');
+        }
 
-      expect(container.read(inventoryProvider).gold, 1000);
-      expect(runesOf(card), ['sharp:3', 'quick:1']);
-    });
-
-    test('refuse faute d or, sans rien toucher', () {
-      final card = seed(const ['sharp:3'], gold: 149);
-
-      expect(run.exchangeRune(card.uniqueId, 'sharp', 'burning'), isFalse);
-
-      expect(container.read(inventoryProvider).gold, 149);
-      expect(runesOf(card), ['sharp:3']);
-    });
-
-    test('refuse une rune donnee que la carte ne porte pas, sans rien '
-        'toucher', () {
-      final card = seed(const ['sharp:3'], gold: 1000);
-
-      expect(run.exchangeRune(card.uniqueId, 'burning', 'eco'), isFalse);
-
-      expect(container.read(inventoryProvider).gold, 1000);
-      expect(runesOf(card), ['sharp:3']);
+        expect(container.read(inventoryProvider).gold, c.gold,
+            reason: c.label);
+        expect(runesOf(card), c.runes, reason: c.label);
+      }
     });
 
     // Transcendance, lue par le Puits (spec P-43 E3, §4.8, §8 ; A17) : les

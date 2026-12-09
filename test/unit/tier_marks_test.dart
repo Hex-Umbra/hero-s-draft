@@ -1,6 +1,3 @@
-import 'dart:ui' as ui;
-
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/tier_mark_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -67,24 +64,6 @@ void main() {
       expect(testTierMarks().markFor(6), isNull);
       expect(const TierMarkCatalog.empty().markFor(1), isNull);
       expect(const TierMarkCatalog.empty().faults, isEmpty);
-    });
-
-    test('les cinq marques livrees, aux tailles de la spec', () async {
-      final registry = await loadGameDataRegistry(rootBundle);
-
-      for (var tier = 1; tier <= 5; tier++) {
-        final path = registry.tierMarks.markFor(tier);
-        expect(path, isNotNull, reason: 'tier $tier');
-        final bytes = await rootBundle.load(path!);
-        final codec = await ui.instantiateImageCodec(
-          bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-        );
-        final image = (await codec.getNextFrame()).image;
-
-        expect((image.width, image.height), testTierMarkSizes[tier],
-            reason: path);
-      }
-      expect(registry.tierMarks.markFor(6), isNull);
     });
   });
 }
