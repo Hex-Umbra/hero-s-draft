@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le crachat du Slime : sa planche, puis la goutte du moteur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idée du propriétaire, montrée en maquette animée
+   IDEA    les mêmes codes que les maquettes des Frappes du 04/12
+   PICTURE le combat rejoué en boucle, sur le vrai décor, avec la planche de l'essai et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une idée, une maquette</p>
+  <h1>Le crachat du Slime : sa planche, puis la goutte du moteur</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Le Slime se tasse, les yeux fermés, pour se préparer. Il pousse une bosse au sommet, l'étire en boule et la lâche. Le jeu prend le relais : la boule devient une goutte, une particule qui vole jusqu'au héros et s'écrase sur lui.</p></div>
+  <div class="prose">
+    <p>La maquette rejoue l'attaque en boucle, en 1080p, sur le décor de la forêt. Le Slime y joue la planche de l'essai du 07/12 (<code>art_src/docs/exemples/essai_animation_slime.md</code>) : l'hybride, le corps par le code, la boule repeinte par Z-Image. Ce qui existe déjà vient du code : l'élan d'un ennemi aujourd'hui, la secousse et la teinte d'un coup reçu, le nombre flottant. Ce qui est nouveau est une proposition, et ce que le moteur dessine est en cyan. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#crachat">Le crachat</a><a href="#comparer">Aujourd'hui</a><a href="#planche">La planche</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="crachat">
+  <h2>Le crachat proposé</h2>
+  <p class="context">Le Slime, à la première place de l'arc, frappe le mage : 4 dégâts. Il joue sa planche à la place de son sprite. Pendant la fin de l'image de la boule, une goutte part de son centre : la boule et la goutte se chevauchent 0,03 s, puis la planche passe à l'image lâchée. La goutte monte d'abord, lancée vers le haut, puis retombe en cloche sur la poitrine du héros, en semant des gouttelettes. Elle s'y écrase : une lueur verte, des gouttelettes projetées qui retombent, une flaque qui glisse et laisse pendre trois gouttes. Le héros encaisse comme aujourd'hui.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="Le crachat proposé, écran entier : le Slime se tasse, pousse une boule au sommet et la lâche ; une goutte verte vole en cloche jusqu'au mage et s'écrase sur lui."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="path" aria-label="Le trajet de la goutte, du sommet du Slime à la poitrine du mage."></canvas></div><figcaption><b>Le trajet de la goutte</b>, du Slime au héros.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="zoom" aria-label="Zoom ×2 sur le Slime : la planche image par image et le départ de la goutte."></canvas></div><figcaption><b>Le Slime, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> L'impact à 0,90 s et le vol en cloche, qui monte jusqu'à environ y = 340 avant de retomber. La goutte : redessinée au pixel d'art à chaque image, aux couleurs de la boule, étirée jusqu'à 1,45 fois sa longueur selon sa vitesse. Les gouttelettes du vol, l'éclaboussure, la flaque et ses gouttes, leur nombre et leur durée. Les barres au-dessus du Slime sont celles du Kobold : le décor repris les porte déjà.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Aujourd'hui, et proposé</h2>
+  <p class="context">Aujourd'hui, un ennemi qui frappe fait un élan de 50 px vers le bas en 0,1 s, revient en 0,15 s, et le tour ennemi attend 200 ms avant de résoudre l'intention : le héros encaisse.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="actuel" data-view="crop" aria-label="Aujourd'hui : le Slime fait un élan vers le bas, le mage encaisse."></canvas></div><figcaption><span class="big">0,20 s</span><br><b>Aujourd'hui</b> : du départ de l'attaque à l'impact.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="Proposé : la planche, puis la goutte qui s'écrase sur le mage."></canvas></div><figcaption><span class="big">0,90 s</span><br><b>Proposé</b> : du départ de l'attaque à l'impact, soit 0,70 s de plus par frappe du Slime.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="planche">
+  <h2>La planche</h2>
+  <p class="context">Six images de 148 × 172 sur une ligne, le sol à 12 px du bas : les pieds restent posés, l'image grandit vers le haut. L'image 0 est le repos, que le jeu affiche entre deux attaques ; l'attaque joue les cinq suivantes. Le moteur lance la goutte du centre de la boule de l'image « La boule » (x 74,5, y 13,5), 0,03 s avant la fin de cette image : la goutte quitte la boule encore visible, et l'image « Lâchée », au creux vide, suit aussitôt.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img class="px" src="sprites/slime_attaque_planche.png" alt="La planche d'attaque du Slime : repos, tassé les yeux fermés, la bosse, la boule sur son col, lâchée avec un creux, le rebond."></div><figcaption><b>La planche</b> (<code>slime_attaque_hybride_planche.png</code> de l'essai), ×1.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><img class="px" src="sprites/goutte.png" alt="La boule de la pose étirée, découpée : la référence de la goutte." style="max-width:120px;margin:24px auto"></div><figcaption><b>La boule</b>, découpée dans l'image « La boule » (<code>goutte.py</code>) : la référence des couleurs de la goutte.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment le réaliser</h2>
+  <p class="context">L'idée entre dans le système de séquences du document de conception (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>, §4). Une intention ennemie y porte déjà un champ <code>vfx</code>, et l'ennemi lui-même aussi, comme effet par défaut de ses frappes. <code>projectile</code>, <code>particles</code> et <code>impact</code> y sont déjà. Il manque deux choses : <b>la primitive <code>actor_sheet</code></b>, qui joue la planche de l'acteur à la place de son sprite, et <b>l'ancrage <code>sheet_point</code></b>, un point d'une image de la planche, d'où part le projectile.</p>
+  <pre><code>art_src/sprites/slimes/tier_1/essai_attaque/   la planche, faite par les outils de l'essai
+assets/data/enemies/slime/attack.png           la planche exportée : 6 images de 148 × 172
+assets/data/vfx/slime_spit.json                la séquence
+assets/data/enemies/slime/enemy.json           "vfx": "slime_spit"</code></pre>
+  <pre><code>{
+  "id": "slime_spit",
+  "steps": [
+    { "at": 0.00, "do": "actor_sheet", "sheet": "attack", "durations": [0.24, 0.09, 0.11, 0.09, 0.13] },
+    { "at": 0.41, "do": "projectile", "from": { "sheet_point": [74.5, 13.5] }, "to": "target",
+      "path": "arc", "lift": 280, "shape": "blob", "colors": "sprite", "trail": "drops", "duration": 0.49 },
+    { "at": 0.90, "do": "impact" },
+    { "at": 0.90, "do": "particles", "on": "target", "count": 18, "gravity": 900, "shape": "pixel", "colors": "sprite" },
+    { "at": 0.90, "do": "effect", "name": "goo_splat", "on": "target" }
+  ]
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>La planche</td><td>Lue au manifeste, comme les marques de tier : <code>attack.png</code> dans le dossier de l'ennemi, découpée en images de la hauteur de la planche et de la largeur que donne le nombre d'images, soit celui des durées plus le repos. Elle suit la règle de netteté des sprites (<code>FilterQuality.none</code> à échelle entière).</td></tr>
+        <tr><td><code>actor_sheet</code></td><td>Pas de nouveau composant d'ennemi : <code>SilhouetteFx</code> est déjà un <code>SpriteComponent</code>. La primitive change son <code>sprite</code> à chaque image, puis rend celui du repos. Le halo de cible, la teinte d'un coup et le voile de gel suivent l'image sans rien changer. L'ancre reste aux pieds, puisque chaque image a son sol à 12 px du bas.</td></tr>
+        <tr><td>La goutte</td><td>Un composant du lecteur de séquences : une courbe de Bézier, un dessin en pixels aux couleurs de la boule, étiré selon la vitesse, et des gouttelettes semées. À l'impact, l'éclaboussure est un <code>ParticleSystemComponent</code>, que <code>combat_entity.dart</code> utilise déjà ; la flaque est un effet Dart nommé (<code>goo_splat</code>), la porte de sortie du document.</td></tr>
+        <tr><td>Le tour ennemi</td><td><code>_playEnemyPhase</code> attend aujourd'hui <code>combatDelayEnemyDashMs</code> (200 ms) après l'élan. Il attendra l'impact de la séquence, puis sa fin : c'est déjà prévu par le document (§4.5).</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la séquence, ses fautes (une planche absente, un <code>sheet_point</code> hors de l'image), sa ligne de temps (l'impact à 0,90 s). Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms <code>actor_sheet</code>, <code>sheet_point</code> et <code>goo_splat</code>, et leurs champs, sont à écrire avec le reste du document. Le coût est de 0,70 s par frappe du Slime ; trois Slimes dans un combat, c'est 2,10 s de plus par tour ennemi.</p>
+</section>
+
+<footer>
+  <p>Le décor, le héros, ses barres et la main viennent de la maquette de la Frappe du mage du 04/12 (<code>../2026-12-04_frappe_baton_mage/</code>), recopiés ici. La planche est celle de l'essai du 07/12. La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_slime_crachat.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : l'élan d'un ennemi (<code>dashAnimation</code>, <code>combat_entity.dart</code>), le délai du tour ennemi (<code>combatDelayEnemyDashMs</code>, <code>game_constants.dart</code>), la secousse et la teinte d'un coup reçu (<code>combat_entity.dart</code>), le nombre flottant (<code>floating_text.dart</code>), les dégâts du Slime (<code>enemies/slime/enemy.json</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.CrachatRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [360, 280, 880, 495, 1], path: [380, 130, 800, 720, 1], zoom: [473, 290, 168, 296, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+
+const LABELS = { f1_tasse: ["Il se tasse", "Les yeux fermés, à 120 % de sa largeur et 72 % de sa hauteur."],
+  f2_bosse: ["La bosse", "Une petite boule pousse au sommet."], f3_etire: ["La boule", "Il monte à 124 % de sa hauteur, 82 % de sa largeur ; la boule au bout d'un col."],
+  f4_lache: ["Lâchée", "La boule a quitté la planche ; un creux au sommet."], f5_rebond: ["Le rebond", "Il revient au repos."] };
+const rows = T.frames.map(([n, a, d]) => "<tr><td>" + LABELS[n][0] + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(a + d) + " s</td><td>" + LABELS[n][1] + "</td></tr>");
+rows.splice(3, 0, "<tr class=\"engine\"><td>La goutte vole</td><td class=\"num\">" + fr(T.release) + " s</td><td class=\"num\">" + fr(T.impact) + " s</td><td>Le moteur : du centre de la boule, 0,03 s avant la fin de son image, à la poitrine du héros, en cloche, en semant des gouttelettes.</td></tr>");
+rows.push("<tr class=\"hit\"><td>L'impact</td><td class=\"num\">" + fr(T.impact) + " s</td><td class=\"num\">" + fr(T.impact + 0.9) + " s</td><td>La lueur, 18 gouttelettes, la flaque et ses trois gouttes ; le héros encaisse (secousse, teinte, nombre flottant).</td></tr>");
+document.getElementById("steps").innerHTML = rows.join("");
+
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + 0.6; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "attaque + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

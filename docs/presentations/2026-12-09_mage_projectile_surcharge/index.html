@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Projectile magique + Surcharge : l'orbe instable</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : trois traits violets fusionnent devant un mage en un orbe instable qui crépite, puis il frappe un ennemi avec un arrêt sur l'impact, une onde au sol et une secousse. Une couche d'évolution posée sur un sort de base, rejouée en boucle, au ralenti ou en pause, comparée à la base, avec ses données. Fiche d'effet spécial, storyboard de sort.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idée du propriétaire, montrée en maquette animée
+   IDEA    les mêmes codes que les traits arcaniques (09/12) et les couches du Paladin et du Berserker (07/12)
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Mage livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une couche, une maquette</p>
+  <h1>Le Projectile magique + Surcharge : l'orbe instable</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Surcharge est une majeure du Projectile magique : +8 dégâts, recharge allongée d'un tour. Sa couche <code>amplify</code> se pose sur les traits arcaniques. Tout commence comme la base : le sceau et le cristal s'allument, le cristal se charge, trois traits en jaillissent. Mais ils ne filent plus vers la cible : ils se tressent en spirale jusque devant le Mage et s'y fondent en un orbe instable, qui tremble, pulse et crépite, relié au cristal par un arc. Il se contracte, puis part, plus lourd, sur une trajectoire tendue, une traînée épaisse derrière lui. L'impact est plus large : un arrêt de 0,06 s, un éclair, trois anneaux, plus d'éclats, une onde et une marque brûlée au sol, de la terre soulevée, des arcs qui se déchargent sur la cible, une secousse de 9 px, le « -13 ».</p><p><b>La base est validée par le propriétaire le 09/12</b>, avec la demande des couches de ses majeures. L'idée de cette couche est celle proposée et retenue avec la base : les traits fusionnent en un orbe instable qui crépite. <b>Validée par le propriétaire le 09/12.</b></p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature évoluée en boucle, en 1080p, sur le décor de la forêt, à côté de la base validée. Le Mage est son sprite livré, sans retouche ; le cristal et le sceau sont les masques de la base, lus dans <code>combat.png</code>. La scène « base » est la maquette du 09/12, à l'image près. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#orbe">L'orbe</a><a href="#temps">Les temps</a><a href="#comparer">La base</a><a href="#donnees">Les données</a></nav>
+</div>
+
+<section class="s" id="orbe">
+  <h2>L'orbe instable proposé</h2>
+  <p class="context">Le joueur touche le Projectile magique, puis le Kobold : comme dans la base, le sceau et le cristal s'allument, le cristal se charge, et trois traits en jaillissent dans un éclair. Ils se tressent, à 120 degrés l'un de l'autre, sur une courbe qui mène à gauche de la barre de vie du Mage, et s'y fondent : un éclair blanc, un anneau. L'orbe qui naît grossit, pulse, tremble de plus en plus fort ; des arcs crépitent autour de lui, un arc le relie au cristal qui le nourrit. Il se contracte, puis part dans un éclair : le Mage recule de 8 px vers le haut, l'orbe file, étiré dans le sens du vol, une traînée épaisse et des étincelles lourdes derrière lui. Il touche le Kobold : tout se fige 0,06 s au plus fort du choc, l'écran tremble de 9 px ; puis l'éclair, trois anneaux, 34 éclats en losange, une onde au sol et une marque brûlée sous le Kobold, de la terre soulevée, des arcs qui se déchargent sur lui, les 13 dégâts et le « -13 ». La carte piochée vole jusqu'à la main. Joué, le médaillon passe en recharge : « 3 ».</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="Écran entier : trois traits violets fusionnent devant le Mage en un orbe instable, qui part frapper le Kobold."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="La cible, l'orbe et le Mage."></canvas></div><figcaption><b>La cible, l'orbe et le Mage.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="orb" aria-label="Zoom ×2 sur le point de fusion : l'orbe instable qui crépite."></canvas></div><figcaption><b>L'orbe, ×2</b>, sans lissage.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="zoom" aria-label="Zoom ×2 sur le Kobold : l'impact de l'orbe."></canvas></div><figcaption><b>Le Kobold, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="temps">
+  <h2>Les temps</h2>
+  <p class="context">En secondes depuis le toucher de la cible, l'instant où la signature est jouée, en temps réel : après l'arrêt de l'impact, tout reprend avec 0,025 s de retard. L'appui sur le médaillon le précède de 0,50 s. Les lignes en ambre sont celles que la couche ajoute ou change.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Le point de fusion, 234 px à gauche et 102 px au-dessus du cristal : devant le Mage, sur la route de la cible, à gauche de sa barre de vie, qu'il ne couvre pas. La tresse (trois traits à 120 degrés, 1,4 tour, un rayon de 30 à 42 px qui s'ouvre puis se referme). L'orbe : 8 puis 21 px de rayon, une pulsation, un tremblement de 1 à 4 px redessiné 30 fois par seconde, quatre arcs autour de lui, un bord bosselé, la contraction à 70 % en 0,06 s. Le vol : 0,18 s, une courbe bombée de 36 px, une accélération, un étirement de 1,25 à 1,6. L'impact : l'arrêt de 0,06 s figé au plus fort du choc (0,035 s), l'éclair et la lueur 1,5 fois plus grands, trois anneaux, 34 éclats, 28 étincelles, l'onde au sol (deux ellipses jusqu'à 250 px), la marque brûlée, 16 mottes de terre, la décharge (trois arcs, 0,32 s), la secousse de 9 px pendant 0,22 s, le « -13 » en 36 px.</p>
+  <p class="assume"><b>Ce qui est simplifié.</b> Comme dans la base : la carte piochée est un dos de carte qui vole jusqu'au bout de la main, qui ne se réarrange pas ; la jauge de mana et la barre de vie du Kobold ne bougent pas après le « -13 » (13 dégâts lui laisseraient 1 PV). Le médaillon en recharge « 3 » est redessiné par <code>hud_medaillons.py</code>, au trait des maquettes.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>La base validée, et avec Surcharge</h2>
+  <p class="context">Les deux partent ensemble et restent identiques jusqu'au départ des traits, à 0,22 s. Dans la base, les traits touchent le Kobold à 0,52 s. Avec Surcharge, ils fusionnent, l'orbe attend, et frappe à 0,88 s : la couche retarde les dégâts de 0,36 s, le prix d'un coup qui se voit venir.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="crop" aria-label="La base validée : trois traits touchent le Kobold ensemble."></canvas></div><figcaption><span class="big">0,52 s</span><br><b>La base</b> : trois traits, « -5 ».</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="Avec Surcharge : l'orbe instable frappe le Kobold."></canvas></div><figcaption><span class="big">0,88 s</span><br><b>Avec Surcharge</b> : l'orbe instable, « -13 ».</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="donnees">
+  <h2>Les données</h2>
+  <p class="context">La couche se déclare dans la majeure, sous <code>vfx</code>, comme Dévastation pour la Frappe téméraire : la séquence de la base, <code>arcane_darts</code>, ne change pas, la couche la modifie. La plupart de ses champs sont des paramètres : la taille, la traînée, l'arrêt, l'impact, la secousse. Un seul ne l'est pas : <code>merge</code> ajoute une étape entre le départ des trois copies du <code>volley</code> et leur vol. Les copies ne vont plus à la cible mais au point de fusion ; le moteur les remplace par une seule, l'orbe, qui attend <code>hold</code> secondes, puis vole vers la cible. C'est une nouveauté du moteur, pas seulement un réglage.</p>
+  <pre><code>{
+  "id": "overload",
+  "tier": "major",
+  "name_fr": "Surcharge",
+  "deltas": [{ "type": "flatBonus", "effect": "damage", "valuePerLevel": 8 }],
+  "cooldown": 1,
+  "vfx": {
+    "amplify": {
+      "merge": { "into": "orb", "at": [-234, -102], "braid": 1.4, "join": 0.16, "hold": 0.32,
+                 "crackle": true, "link": "crystal", "wind": 0.06 },
+      "scale": 1.6,
+      "flight": { "dur": 0.18, "bow": 36, "trail": 2 },
+      "hitStop": 0.06,
+      "impact": 1.5,
+      "groundHit": { "scorch": true, "wave": 250, "debris": 16 },
+      "discharge": 0.32,
+      "shake": { "amp": 9, "dur": 0.22 }
+    }
+  }
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Champ</th><th>Ce qu'il amplifie</th></tr></thead>
+      <tbody>
+        <tr><td><code>merge</code></td><td>La nouvelle étape. <code>at</code> : le point de fusion, depuis le masque du cristal ; <code>braid</code> : les tours de la tresse ; <code>join</code> : le temps pour s'y fondre ; <code>hold</code> : l'attente de l'orbe, qui tremble et pulse ; <code>crackle</code> : ses arcs ; <code>link</code> : l'arc vers le cristal, dessiné sous la barre de vie du Mage ; <code>wind</code> : la contraction avant le départ. Elle décale tout ce qui suit de <code>join + hold</code>.</td></tr>
+        <tr><td><code>scale</code></td><td>La taille de l'orbe, relativement à un trait ; la forme est dessinée par le moteur, comme le trait.</td></tr>
+        <tr><td><code>flight</code></td><td>Le vol de l'orbe : sa durée, plus courte que celle des traits (0,18 s contre 0,30 s), une courbe presque droite, une traînée deux fois plus épaisse.</td></tr>
+        <tr><td><code>hitStop</code></td><td>L'arrêt de l'impact, en secondes, comme Dévastation : tout se fige au plus fort du choc, puis reprend en retard. La secousse de l'écran, elle, court pendant l'arrêt ; le « -13 » attend la fin de l'arrêt.</td></tr>
+        <tr><td><code>impact</code>, <code>groundHit</code>, <code>discharge</code></td><td>L'<code>arcaneBurst</code> de la base, plus fort : l'éclair et la lueur 1,5 fois plus grands, un troisième anneau, plus d'éclats et plus loin. <code>groundHit</code> lui ajoute la marque brûlée, l'onde et la terre de Dévastation, en violet ; <code>discharge</code>, des arcs qui crépitent sur la cible.</td></tr>
+        <tr><td><code>shake</code></td><td>La secousse de l'écran de l'impact, remplacée : 9 px pendant 0,22 s, au lieu de 5 px pendant 0,14 s.</td></tr>
+        <tr><td>Le « -13 »</td><td>Rien à écrire : le nombre flottant affiche les dégâts évolués. Sa taille plus grande est une proposition, à lier aux dégâts plutôt qu'à la couche. La recharge « 3 » vient du <code>cooldown</code> de la majeure.</td></tr>
+        <tr><td>Les cumuls</td><td><i>Surcharge</i> exclut <i>Célérité</i>. Avec <i>Nova</i>, c'est permis : <code>repeat</code> rejouerait toute la séquence amplifiée, un orbe par ennemi, chacun né de ses trois traits. <code>amplify</code> s'applique à tout ce que <code>repeat</code> rejoue. Avec <i>Mise à nu</i>, le cercle de runes se pose après l'impact de l'orbe.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la fusion d'une couche <code>amplify</code> avec la séquence (les champs connus, l'étape <code>merge</code> insérée et le décalage qu'elle impose, une couche sans séquence refusée), le décalage de la ligne de temps par <code>hitStop</code>, les dégâts à 0,88 s. Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms <code>merge</code>, <code>braid</code>, <code>join</code>, <code>hold</code>, <code>link</code>, <code>wind</code>, <code>flight</code>, <code>groundHit</code> et <code>discharge</code> sont à écrire avec le reste du document des effets pilotés par les données. Le coût : les dégâts s'affichent 0,88 s après le toucher, 0,36 s plus tard que dans la base.</p>
+</section>
+
+<footer>
+  <p>La base est la maquette des traits arcaniques du 09/12 (<code>../2026-12-09_mage_projectile_traits/</code>), recopiée ici sans retouche : le moteur <code>rendu.js</code> rejoue sa scène à l'identique, image par image, sous le nom « base ». Le décor, les ennemis, le Mage et son HUD viennent de la maquette de la Frappe du mage du 04/12 (<code>../2026-12-04_frappe_baton_mage/</code>) ; les médaillons sont redessinés par <code>hud_medaillons.py</code>, qui ajoute ici le Projectile en recharge « 3 ». Le verbe <code>amplify</code> et l'arrêt de l'impact suivent la maquette de Dévastation (<code>../2026-12-07_berserker_frappe_temeraire_devastation/</code>). La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_mage_projectile_surcharge.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature et sa majeure (<code>classes/mage/skills/magic_missile.json</code> : 5 dégâts et 1 carte piochée, recharge de 2 tours ; Surcharge, <code>overload</code> : +8 dégâts, <code>"cooldown": 1</code>, exclut Célérité), la couleur de la classe (<code>classes/mage/class.json</code> : #9C27B0), le sprite (<code>classes/mage/combat.png</code>, lu sans être modifié), la secousse et l'éclat rouge de la cible (<code>shakeAndFlashAnimation</code>, <code>combat_entity.dart</code>), ses particules, le contour ambre de la cible (<code>silhouette_fx.dart</code>), les nombres flottants (<code>floating_text.dart</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.SurchargeRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [380, 220, 820, 760, 1], zoom: [400, 260, 320, 380, 2], orb: [660, 440, 260, 240, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const late = (x) => x + T.lag;     // apres l'arret de l'impact, le temps reel
+const ROWS = [
+  ["", "L'éveil", T.press - T.attack, 0, "Le joueur touche le Projectile magique : le sceau du dos et le cristal du bâton s'éveillent, à demi. Le contour ambre marque la cible sous le doigt."],
+  ["engine", "L'allumage", 0, T.ignite, "Il touche le Kobold : le sceau et le cristal s'allument en violet. Le médaillon passe en recharge, « 3 »."],
+  ["engine", "La charge", T.ignite, T.launch, "La lueur du cristal enfle, des éclats sont aspirés vers son cœur blanc."],
+  ["hit", "La tresse", T.launch, T.fused, "Un éclair sur le cristal ; trois traits en jaillissent et se tressent jusqu'au point de fusion, devant le Mage. Il recule de 5 px vers le haut."],
+  ["hit", "La fusion", T.fused, T.fused + 0.16, "Un éclair blanc et un anneau : les trois traits se fondent en un orbe."],
+  ["hit", "L'orbe instable", T.fused, T.wind0, "Il grossit, pulse, tremble de plus en plus fort ; des arcs crépitent autour de lui ; un arc le relie au cristal, qui reste allumé."],
+  ["hit", "La contraction", T.wind0, T.release, "Il se contracte à 70 % et blanchit."],
+  ["hit", "Le départ et le vol", T.release, T.impact2, "Un éclair au point de fusion ; le Mage recule de 8 px. L'orbe file, étiré, sur une courbe presque droite, une traînée épaisse et des étincelles lourdes derrière lui."],
+  ["hit", "L'impact et l'arrêt", T.impact2, T.impact2 + T.stop, "Il touche le Kobold : tout se fige au plus fort du choc ; l'écran tremble de " + T.shakeAmp2 + " px pendant " + fr(T.shake2) + " s."],
+  ["hit", "L'impact, la suite", T.impact2 + T.stop, late(T.impact2 + 0.5), "L'éclair, trois anneaux, 34 éclats en losange, l'onde et la marque brûlée au sol, la terre soulevée, la décharge sur le Kobold ; les 13 dégâts, le « -13 »."],
+  ["engine", "La pioche", late(T.card2), late(T.card2 + T.cardFly), "La carte piochée vole de la pioche au bout de la main."],
+  ["engine", "L'extinction", late(T.dim02), late(T.dim02 + T.dim), "Le cristal et le sceau s'éteignent."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(b) + " s</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.wind0 - 0.05; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "toucher + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

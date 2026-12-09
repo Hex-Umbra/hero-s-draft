@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Surtension de mana + Glyphe de garde : le cercle du Mage</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : la couche Glyphe de garde de la Surtension de mana du Mage, dans un jeu de cartes roguelike. Après l'éclair vers l'orbe, le sigil de son dos se détache et se plaque au sol en cercle de runes violet bleuté, qui pulse au début des deux tours suivants avec +3 Armure puis se referme. Ralenti, pause, ligne de temps, comparaison avec la base et esquisse des données. Fond de forêt sombre, accents pervenche et ambre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idee retenue par le proprietaire, montree en maquette animee
+   IDEA    les memes codes que la base validee et que l'Egide durable du Paladin (la couche persist au sol)
+   PICTURE le combat rejoue en boucle, sur le vrai decor, le Mage livre, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idee, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idee, des grilles de figures animees */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une couche, une maquette</p>
+  <h1>La Surtension de mana + Glyphe de garde : le cercle du Mage</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>La Surtension de mana validée ne change pas : le cristal crépite, l'éclair frappe l'orbe, la carte arrive. Quand le Mage a pris <b>Glyphe de garde</b>, la majeure ajoute sa couche juste après l'éclair : le sigil de son dos flamboie, s'en détache, plonge et <b>se plaque au sol</b> sous ses pieds, avec un éclair, une onde, des éclats et une petite secousse. Il devient un cercle de runes, le même élément que Consécration et l'Égide durable du Paladin, avec les réglages du Mage et le motif de son sigil. Le cercle reste tant que dure le statut ; au début de chacun des deux tours suivants, il pulse et donne « +3 » Armure, et un losange de son pendentif s'éteint. Après le second, il se referme.</p><p>Les deux bases du Mage ont été <b>validées par le propriétaire le 09/12</b>, qui a demandé ensuite leurs couches : celle-ci est la couche <code>persist</code> de la Surtension, telle qu'elle était proposée avec la base. <b>Validée par le propriétaire le 09/12.</b></p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt. Le Mage y est son sprite livré, sans aucune retouche : le moteur dessine autour et par-dessus, en cyan dans les tableaux. La séquence de base est recopiée telle quelle de la maquette validée. Le ralenti divise la vitesse par quatre.</p>
+    <p><b>La teinte</b> : un violet bleuté, pervenche (<code>#968CFF</code>), entre l'arcane du Mage et le bleu de l'Armure. Il est plus calme que le violet de l'arcane, qui reste à l'éclair, et que le cercle de Mise à nu, qui marque un ennemi : celui-ci protège. Il tourne lentement, un tour en 36 s, et respire en 3 s.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#couche">La couche</a><a href="#tours">Tour après tour</a><a href="#comparer">Base et couche</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="couche">
+  <h2>La pose du cercle</h2>
+  <p class="context">Tout ce qui précède est la base validée : l'éclair frappe l'orbe à 0,42 s, sa secousse finit à 0,58 s, et la carte piochée vole de 0,52 s à 0,94 s. <b>À 0,44 s, le sigil flamboie</b> sur le dos du Mage et enfle. <b>À 0,50 s, il s'en détache</b> et plonge vers le sol en accélérant, en s'élargissant et en s'aplatissant, avec une traîne. <b>À 0,62 s, il se plaque au sol</b> : un éclair pâle sous ses pieds, deux ondes qui s'ouvrent, de la poussière, 30 éclats qui jaillissent de l'anneau et retombent, une secousse de 3 px pendant 0,12 s, moitié moins que celle de l'orbe. La languette 🛡️ 3 apparaît sur son flanc. Le cercle s'ouvre en 0,35 s, ses runes s'allument une à une, puis il s'apaise : au repos, il respire et tourne.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="La Surtension de mana avec Glyphe de garde, écran entier : après l'éclair vers l'orbe, le sigil du Mage se détache de son dos et se plaque au sol en cercle de runes."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="Le Mage et son cercle : la chute du sigil, le plaquage, le cercle."></canvas></div><figcaption><b>Le Mage et son cercle.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="drop" aria-label="Le dos du Mage, grossi deux fois : le sigil flamboie et se détache."></canvas></div><figcaption><b>Le dos du Mage, ×2</b>, sans lissage : le sigil se détache.</figcaption></figure>
+    <figure class="wide"><div class="frame"><canvas class="px" data-key="propose" data-view="glyph" aria-label="Le cercle au sol, grossi trois fois : le double anneau, les runes, les deux cornes et le pendentif à deux losanges."></canvas></div><figcaption><b>Le cercle, ×3</b>, sans lissage : le double anneau du sigil, ses runes d'entrelacs qui tournent, ses deux cornes sur les côtés du fond, et à l'avant son pendentif, deux losanges pour les deux tours qui restent.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="s" id="tours">
+  <h2>Tour après tour</h2>
+  <p class="context"><code>armor_regen</code> agit au début du tour du héros (<code>status_effect_processor.dart</code>) : il donne son Armure, puis perd un tour. Posé pour 2 tours, il agit donc au début des deux tours suivants, puis s'en va. Les temps sont ceux de l'Égide durable, repris tels quels, depuis le début de la scène. <b>À 0,50 s, le tour commence. À 0,70 s, les runes flamboient</b>, une petite onde part de l'anneau, des grains montent des runes jusqu'au dos du Mage et son sigil s'éclaire en écho. <b>À 0,82 s, l'Armure arrive</b> : « +3 », le chiffre du HUD passe de 0 à 3, la languette brille, et <b>un losange du pendentif s'éteint</b> dans un éclat. Au second tour, le dernier losange s'éteint, et <b>à 1,35 s le cercle se referme</b> en 0,6 s, avec un dernier éclat ; la languette s'en va.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="tour1" data-view="crop" aria-label="Le début du tour suivant : le cercle pulse, +3 Armure, un losange s'éteint."></canvas></div><figcaption><b>Le premier tour suivant</b> : +3, il reste un losange. La Surtension se recharge, « 1 ».</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="tour2" data-view="crop" aria-label="Le second tour : le cercle pulse, +3 Armure, le dernier losange s'éteint, puis le cercle se referme."></canvas></div><figcaption><b>Le second</b> : +3, le dernier losange s'éteint, le cercle se referme. La Surtension est prête.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="tour1" data-view="pips" aria-label="Le pendentif, grossi trois fois, au premier tour : le second losange s'éteint."></canvas></div><figcaption><b>Le pendentif, ×3</b>, au premier tour.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="tour2" data-view="pips" aria-label="Le pendentif, grossi trois fois, au second tour : le premier losange s'éteint, puis tout se referme."></canvas></div><figcaption><b>Le pendentif, ×3</b>, au second tour.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="turnsteps"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="s" id="comparer">
+  <h2>La base, et avec la couche</h2>
+  <p class="context">La même signature, sans et avec Glyphe de garde. Jusqu'à 0,44 s, rien ne change ; avec la majeure, le sigil quitte le dos du Mage et reste au sol, sous lui.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="cmp" aria-label="La base validée : l'éclair vers l'orbe, la carte piochée."></canvas></div><figcaption><b>La base</b>, validée le 09/12.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="cmp" aria-label="Avec Glyphe de garde : le sigil se plaque au sol en cercle de runes."></canvas></div><figcaption><b>Avec Glyphe de garde</b> : le cercle reste.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment le réaliser</h2>
+  <p class="context">La séquence de base ne change pas. La majeure déclare sa couche dans son propre fichier, sous <code>"vfx"</code>, et le moteur l'ajoute quand l'évolution est prise. Elle pose <b>le même élément</b> que les deux majeures durables du Bouclier sacré, <code>runeCircle</code>, et sur <b>le même statut</b> que l'Égide durable, <code>armor_regen</code>. Elle y ajoute deux choses : <b>un motif</b> tiré du sigil du Mage, et <b>une entrée</b>, le sigil qui tombe de son dos.</p>
+  <pre><code>assets/data/classes/mage/skills/mana_surge.json, l'évolution glyph
+
+"vfx": { "persist": { "draw": "runeCircle", "color": "ward", "spin": 1, "turn": 36,
+                      "motif": { "from": "actor.sigil", "rings": 2, "horns": 2, "pendant": "turnsLeft" },
+                      "enter": { "from": "actor.sigil", "at": 0.44, "drop": 0.12, "debris": 30, "screenShake": [3, 0.12] },
+                      "on": "actor", "at": "ground", "while": "armor_regen", "pulse": "statusTick" } }</code></pre>
+  <pre><code>Les mêmes champs, chez le Paladin (holy_shield.json)
+lasting_aegis  "vfx": { "persist": { "draw": "runeCircle", "ring": "outer", "spin": -1, "color": "armor",
+                                     "on": "actor", "at": "ground", "while": "armor_regen", "pulse": "statusTick" } }</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Paramètre</th><th>Égide durable</th><th>Glyphe de garde</th><th>Ce qu'il règle</th></tr></thead>
+      <tbody>
+        <tr><td><code>ring</code></td><td>outer, 196 px</td><td>inner (par défaut), 132 px</td><td>Le Mage n'a pas d'autre couche au sol : il prend la place intérieure, à la taille de sa silhouette (132 px au lieu de 118).</td></tr>
+        <tr><td><code>color</code></td><td>armor (<code>#40C4FF</code>)</td><td>ward (<code>#968CFF</code>)</td><td>Une teinte de plus dans la table du moteur : le violet bleuté du Mage qui protège. Les grains et la lueur la suivent ; le « +3 » garde le bleu de l'Armure.</td></tr>
+        <tr><td><code>spin</code>, <code>turn</code></td><td>-1, 24 s</td><td>1, 36 s</td><td>Le sens, et la durée d'un tour : plus lent, plus calme.</td></tr>
+        <tr class="engine"><td><code>motif</code></td><td>—</td><td>le sigil</td><td>Nouveau : un double anneau, deux cornes, et un pendentif dont chaque losange est un tour qui reste. Les tours restants sont déjà dans le statut (<code>turnsLeft</code> de <code>status_readout.dart</code>, que seule la fiche écrit) : le cercle les montre sans ouvrir la fiche. Le dessin des cornes et des losanges est fixé par le moteur ; le fichier ne fait que le demander.</td></tr>
+        <tr class="engine"><td><code>enter</code></td><td>—</td><td>le sigil tombe</td><td>Nouveau : au lieu de s'ouvrir à l'impact de la base, le cercle arrive par une copie lumineuse du masque du sigil (<code>glowParts.sigil</code>, déjà proposé avec la base), qui se plaque au sol. <code>screenShake</code> est déjà proposé avec le cri de guerre et la Sentence.</td></tr>
+        <tr><td><code>pulse</code></td><td>statusTick</td><td>statusTick</td><td>Le même signal : l'anneau flamboie quand le statut agit, et le « +3 » et le HUD attendent l'éclat. Un losange s'éteint à ce moment.</td></tr>
+        <tr><td><code>while</code></td><td>armor_regen</td><td>armor_regen</td><td>Le même statut. Si le Mage avait aussi <code>armor_regen</code> d'une autre source (la carte Métallisation), le cercle durerait tant qu'il en a : à trancher, comme pour l'Égide.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>Le héros</td><td>Rien : son sprite livré reste tel quel. Le sigil qui tombe est une copie de son masque, éclaircie par le moteur ; celui du dos reste en place.</td></tr>
+        <tr><td><code>runeCircle</code></td><td>Le même composant Flame d'état que Consécration et l'Égide, avec deux options de plus, <code>motif</code> et <code>enter</code>. Sans elles, il se dessine comme aujourd'hui dans les maquettes du Paladin.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la couche et ses fautes (une <code>color</code> inconnue, un <code>motif</code> dont la partie <code>from</code> n'existe pas dans les <code>glowParts</code> de la classe, un <code>"while"</code> sans statut connu), le nombre de losanges allumés tiré des tours restants, la présence du composant tant que le statut tient. Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Les temps de l'entrée (0,44 s, 0,50 s, 0,62 s), la copie du sigil qui s'élargit à 3,4 et s'aplatit, sa traîne, le plaquage (l'éclair pâle, les deux ondes, la poussière, les 30 éclats et leur gravité, la secousse de 3 px). La teinte pervenche, le rayon de 132 px, les 12 runes d'entrelacs dessinées dans l'esprit du sigil, les cornes et le pendentif. Les temps des débuts de tour et de la fermeture sont ceux de l'Égide durable. Le tour des ennemis est sauté : la maquette garde 45 / 60 PV et 0 d'Armure d'un tour à l'autre. Le HUD à 3 d'Armure est une retouche (<code>hud_glyphe.py</code>) ; la languette est redessinée d'après <code>status_tabs.dart</code>, avec un émoji du navigateur, et elle montre la valeur, 3, comme dans le jeu, pas les tours.</p>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms et les champs (<code>persist</code>, <code>draw</code>, <code>color</code>, <code>turn</code>, <code>motif</code>, <code>enter</code>, <code>while</code>, <code>pulse</code>) sont à écrire avec le reste du document des effets pilotés par les données (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>). Proposition, à valider par le propriétaire.</p>
+</section>
+
+<footer>
+  <p>La base est recopiée de la maquette validée de la Surtension de mana (<code>../2026-12-09_mage_surtension/</code>) : le décor, les ennemis, le Mage, son HUD, ses deux médaillons, l'orbe, la main, et toute sa séquence. L'élément du cercle et les temps des débuts de tour viennent des maquettes de Consécration et de l'Égide durable du Paladin (<code>../2026-12-07_paladin_bouclier_consecration/</code>, <code>../2026-12-07_paladin_bouclier_egide_runes/</code>). La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_mage_surtension_glyphe.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la majeure (<code>classes/mage/skills/mana_surge.json</code>, <code>glyph</code> : <code>armor_regen</code>, 3 par tour, 2 tours), le tic du statut (<code>status_effect_processor.dart</code>), son émoji et sa languette (<code>status_readout.dart</code>, <code>status_tabs.dart</code>), le sprite (<code>classes/mage/combat.png</code>) et son sigil. C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.GlypheRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [560, 480, 800, 560, 1], cmp: [560, 480, 800, 560, 1],
+  drop: [850, 620, 220, 330, 2], glyph: [790, 860, 340, 170, 3], pips: [898, 940, 100, 90, 3] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["", "La base validée", 0, T.impact, "L'appui, le cristal qui crépite, les arcs, le sigil, l'éclair qui frappe l'orbe à 0,42 s : telle quelle. La carte piochée vole ensuite de 0,52 s à 0,94 s."],
+  ["engine", "Le sigil flamboie", T.flare, T.drop, "Sur le dos du Mage, une copie lumineuse de son sigil s'allume et enfle de 14 %, dans un halo pervenche."],
+  ["engine", "Il se détache et plonge", T.drop, T.slam, "Il descend vers ses pieds en accélérant, s'élargit à 3,4 et s'aplatit, trois copies en retard pour traîne."],
+  ["hit", "Il se plaque au sol", T.slam, T.slam + 0.42, "Un éclair pâle sous ses pieds, deux ondes, de la poussière, 30 éclats qui jaillissent et retombent, une secousse de 3 px pendant 0,12 s. La languette 🛡️ 3 apparaît."],
+  ["engine", "Le cercle s'ouvre", T.slam, T.slam + T.open, "De 30 px à 132 px ; les runes s'allument une à une quand le trait passe ; les cornes poussent, le pendentif se pose."],
+  ["engine", "Il s'apaise", T.slam + 0.15, T.slam + 0.15 + T.gSettle, "Son éclat retombe au repos : il respire en 3 s, tourne en 36 s, quelques braises montent des runes."],
+];
+const TURNS = [
+  ["", "Le tour commence", T.turn, T.turn, "Le cercle est posé depuis le tour d'avant ; ses deux losanges sont allumés (un au second tour)."],
+  ["engine", "Les runes flamboient", T.pulse, T.gain, "Une petite onde part de l'anneau ; des grains montent des runes jusqu'au dos du Mage, son sigil s'éclaire en écho."],
+  ["hit", "+3 Armure", T.gain, T.gain + 0.3, "Le « +3 » monte, le chiffre du HUD passe de 0 à 3, la languette brille ; un losange du pendentif s'éteint dans un éclat."],
+  ["engine", "Au second tour, il se referme", T.brk, T.brk + T.close, "Le dernier losange éteint, le cercle se resserre jusqu'à 30 px, ses runes s'éteignent, un dernier éclat ; la languette s'en va."],
+];
+const tr = ([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(b) + " s</td><td>" + d + "</td></tr>";
+document.getElementById("steps").innerHTML = ROWS.map(tr).join("");
+document.getElementById("turnsteps").innerHTML = TURNS.map(tr).join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.slam + 0.6; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function draw(cv, t) {
+  const key = cv.dataset.key, sctx = sceneCtx(key);
+  const tt = FROZEN !== null ? FROZEN : t % R.CYCLES[key];
+  if (sctx.t !== tt) { R.render(sctx, key, tt); sctx.t = tt; }
+  const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+  cctx.imageSmoothingEnabled = v[4] === 1;
+  cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  for (const cv of (FROZEN !== null ? canvases : visible)) draw(cv, clock);
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLES.propose, rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "appui + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Surtension de mana + Exaltation : la flamme du cristal</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : après la Surtension de mana, le cristal du bâton du Mage s'embrase et brûle d'une grande flamme violette tant qu'il a de la Puissance, puis s'éteint quand elle expire. La page rejoue la scène et les fins de tour en boucle, avec ralenti, pause, lignes de temps, comparaison avec la base et une esquisse des données. Fond de forêt sombre, accents violets et ambre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idee retenue par le proprietaire, montree en maquette animee
+   IDEA    les memes codes que les couches du Paladin et du Berserker du 07/12 (la Demence, Consecration)
+   PICTURE le combat rejoue en boucle, sur le vrai decor, le Mage livre, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idee, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idee, des grilles de figures animees */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une idée, une maquette</p>
+  <h1>La Surtension de mana + Exaltation : la flamme du cristal</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Exaltation, une majeure de la Surtension de mana, donne <b>2 Puissance pendant 2 tours</b>. Sa couche est un état du Mage lié à cette Puissance, le verbe <code>persist</code> : <b>tant qu'il l'a, le cristal de son bâton brûle d'une grande flamme violette</b> et des grains d'arcane montent autour de lui. Juste après l'éclair vers l'orbe, le cristal reprend son souffle, puis s'embrase : un éclair blanc, une onde, des éclats, une petite secousse, et la flamme jaillit. La languette ⚡ 2 sort, le blason passe à 2. À la fin du premier tour, la flamme flambe puis baisse d'un cran : il reste un tour. À la fin du second, la Puissance expire : la flamme retombe en crachotant et s'éteint dans une fumée.</p><p><b>Décidée par le propriétaire le 09/12</b> : la base de la Surtension (l'éclair vers l'orbe) est validée, et il demande ses couches. C'est l'équivalent du « Paladin brillant » et de l'aura du Berserker, avec le cristal du Mage. <b>Mise de côté le 09/12</b> : la flamme sort légèrement du thème ; remplacée par les éclairs autour du bâton (dossier <code>2026-12-09_mage_surtension_exaltation_eclairs</code>).</p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt. La base y est la Surtension validée le 09/12, sans un changement : la couche s'ajoute après elle. Le Mage est son sprite livré, sans retouche ; le moteur dessine la flamme par-dessus le cristal, que le masque de la base repère déjà. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#flamme">La flamme</a><a href="#tours">Les tours</a><a href="#comparer">Base et couche</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="flamme">
+  <h2>L'embrasement, après l'éclair</h2>
+  <p class="context">Jusqu'à l'impact sur l'orbe, à 0,42 s, tout se passe comme dans la base. <b>De 0,50 s à 0,62 s, le cristal reprend son souffle</b> : 14 grains filent vers lui et s'y fondent, il remonte jusqu'à son pic. <b>À 0,62 s, il s'embrase</b> : un éclair blanc, une onde lilas, 26 éclats projetés vers le haut et sur les côtés qui retombent, une secousse de 4 px pendant 0,12 s, plus petite que celle de l'orbe. La flamme jaillit à 1,3 fois sa taille en 0,07 s, puis retombe à sa taille en 0,3 s. À 0,64 s, la languette ⚡ 2 sort contre le flanc gauche du Mage et le « 0 » ambre du blason passe à 2, dans un bref éclat. À 0,66 s, les grains d'arcane commencent à monter. La flamme vit ensuite tant que dure la Puissance.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="La Surtension avec Exaltation, écran entier : l'éclair frappe l'orbe, puis le cristal du Mage s'embrase et une grande flamme violette y reste."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas class="px" data-key="propose" data-view="mage" aria-label="Le haut du Mage, grossi deux fois : le cristal s'embrase, la flamme jaillit, la languette de la Puissance sort, le blason passe à 2."></canvas></div><figcaption><b>Le Mage, ×2</b>, sans lissage : le cristal, la languette, le blason.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Toute la couche : la reprise de souffle, l'embrasement et ses temps, la secousse (4 px, 0,12 s), la forme de la flamme (trois langues réunies, la grande au milieu, en pixels de 2 px, quatre tons, redessinée 24 fois par seconde), ses flammèches, sa lueur, les 30 grains qui montent, la faible aura violette derrière le Mage. La languette et le blason viennent du jeu (<code>status_tabs.dart</code>, <code>hero_crest.dart</code>) ; le « 2 » du blason est une retouche de la capture (<code>hud_exaltation.py</code>). La flamme passe sous la barre de vie du HUD, qui reste lisible : sa pointe s'arrête juste dessous.</p>
+</section>
+
+<section class="s" id="tours">
+  <h2>Les deux tours de la Puissance</h2>
+  <p class="context">La Puissance est un statut durable : sa durée baisse <b>à la fin du tour du héros</b> (<code>turn_phase_manager.dart</code>, <code>_closePhase</code>). Joué au tour 1, Exaltation dure donc ce tour et le suivant. La languette porte la valeur du statut, « 2 », pas sa durée : le jeu ne l'affiche pas sur la languette. La couche la montre par la taille de la flamme : <b>pleine tant qu'il reste deux tours, un cran plus bas au dernier</b>. C'est le pulse <code>statusTick</code>, comme le battement de la Démence et la pulsation de Consécration. Dans ces deux scènes et leur tableau, les temps comptent depuis le début de la scène.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="fin1" data-view="cmp" aria-label="Fin du tour 1 : le joueur touche Fin de tour, la flamme flambe, une onde part du cristal, puis la flamme baisse d'un cran ; « 1 tour » monte de la languette."></canvas></div><figcaption><span class="big">Fin du tour 1</span><br>La durée passe de 2 à 1 : la flamme flambe, puis baisse d'un cran.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="fin2" data-view="cmp" aria-label="Fin du tour 2 : la flamme a un dernier sursaut, retombe en crachotant et s'éteint dans une fumée ; la languette part, le blason revient à 0."></canvas></div><figcaption><span class="big">Fin du tour 2</span><br>La Puissance expire : la flamme s'éteint.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="turns"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Les temps de la fin de tour (l'appui à 0,60 s, le pulse à 0,75 s), le cran de la flamme (0,7 de sa taille), le texte « 1 tour » qui monte de la languette, comme un <code>FloatingText</code> (le jeu ne l'a pas, c'est une proposition), l'extinction (0,55 s, la flamme qui crachote une image sur trois) et la fumée. La phase des ennemis, entre les deux fins de tour, n'est pas montrée. Le médaillon reste en recharge « 2 » et l'orbe à 3/3 dans ces deux scènes : leur état réel à ces moments n'est pas maquetté.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>La base, et la base avec sa couche</h2>
+  <p class="context">À gauche, la Surtension validée le 09/12 : après l'impact sur l'orbe, le cristal et le sigil se reposent, et le Mage redevient son sprite. À droite, avec Exaltation : à l'impact, rien ne change ; 0,2 s plus tard, le cristal s'embrase et la flamme reste. La couche ne touche à aucun temps de la base.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="cmp" aria-label="La base : l'éclair frappe l'orbe, le cristal se repose."></canvas></div><figcaption><span class="big">Base</span><br>Le cristal se repose après l'éclair.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="cmp" aria-label="Avec Exaltation : l'éclair frappe l'orbe, puis le cristal s'embrase et la flamme reste."></canvas></div><figcaption><span class="big">+ Exaltation</span><br>Le cristal s'embrase à 0,62 s, la flamme reste.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment le réaliser</h2>
+  <p class="context">Aucune image à produire. La couche se déclare dans l'évolution elle-même, sous <code>vfx</code>, comme celles du Paladin et du Berserker : le verbe <code>persist</code>, un dessin (<code>arcaneFlame</code>), la partie du Mage où il se pose (<code>actor.crystal</code>, le masque <code>glowParts</code> de la base), et le statut qui le tient en vie. Elle reprend le schéma de la Démence (<code>might_regen</code>, le battement de cœur) et de Consécration : <code>in</code> pour l'entrée, <code>keep</code> pour l'état, <code>pulse</code> pour le rythme du statut, <code>out</code> pour la sortie.</p>
+  <pre><code>assets/data/classes/mage/skills/mana_surge.json, l'évolution majeure "empower"
+{
+  "id": "empower",
+  "tier": "major",
+  "deltas": [ { "type": "addEffect", "effect": "apply_status", "valuePerLevel": 2, "statusId": "might", "durationPerLevel": 2 } ],
+  "vfx": {
+    "persist": {
+      "draw": "arcaneFlame",
+      "on": "actor.crystal",
+      "while": { "status": "might", "source": "self" },
+      "in":   { "after": "impact", "delay": 0.08, "gather": 0.12,
+                "ignite": { "flash": true, "shockwave": 1, "particles": 26, "screenShake": { "amplitude": 4, "duration": 0.12 } },
+                "jet": 1.3 },
+      "keep": { "size": "turnsLeft", "sizes": [0.7, 1.0], "motes": { "count": 30, "around": "actor", "rise": 290 }, "aura": 0.2 },
+      "pulse": "statusTick",
+      "out":  { "duration": 0.55, "sputter": true, "smoke": true }
+    }
+  }
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>La base</td><td>Rien : la séquence de la Surtension (<code>mana_surge</code>) reste telle quelle. La couche démarre après son impact sur l'orbe (<code>"after": "impact"</code>), 0,08 s plus tard pour la reprise de souffle.</td></tr>
+        <tr><td>La flamme</td><td>Un dessin du moteur, <code>arcaneFlame</code> : trois langues en pixels de 2 px, un bruit qui défile vers le haut, quatre tons pris dans la couleur arcane (<code>#7A1FCF</code>, <code>#AA5AFF</code>, <code>#D7AAFF</code>, <code>#F5E8FF</code>), redessinée 24 fois par seconde. Il se pose sur une partie du héros repérée par <code>glowParts</code> : la base a déjà le masque du cristal (517 pixels). Le cristal allumé est reposé à demi par-dessus, pour rester lisible.</td></tr>
+        <tr><td>Le statut qui la tient</td><td><code>while</code> lit les statuts du héros à chaque image. <b>À trancher</b> : la flamme suit-elle toute Puissance du Mage, ou seulement celle qu'a posée cette signature ? Harmonie, une mineure de la même signature, donne aussi de la Puissance (1, pendant 1 tour), comme des reliques. La maquette propose <code>"source": "self"</code> : le statut garde déjà sa source (<code>StatusEffect.sourceId</code>), et seule l'Exaltation allume la flamme.</td></tr>
+        <tr><td>La durée</td><td><code>"size": "turnsLeft"</code> lit la durée restante du statut (<code>StatusReadout.turnsLeft</code>) et choisit la taille dans <code>sizes</code> : 1 à deux tours, 0,7 au dernier. Le pulse <code>statusTick</code> part quand la durée baisse, à la fin du tour du héros.</td></tr>
+        <tr><td>La sortie</td><td>Quand le statut disparaît, <code>out</code> : la flamme retombe en 0,55 s en crachotant, une fumée monte. Le blason et la languette, eux, changent à l'expiration, comme aujourd'hui.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture du bloc <code>persist</code> (le dessin, la partie, le statut et sa source, les tailles), la taille choisie selon la durée restante, la fin de la couche quand le statut expire. Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms <code>arcaneFlame</code>, <code>in</code>, <code>keep</code>, <code>out</code>, <code>sizes</code>, <code>"source": "self"</code> et leurs champs sont à écrire avec le reste du document des effets (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>) et avec les couches du Paladin et du Berserker.</p>
+</section>
+
+<footer>
+  <p>La base est la maquette de la Surtension de mana validée le 09/12 (<code>../2026-12-09_mage_surtension/</code>), recopiée ici sans changement : son moteur, le décor, les ennemis, le Mage, son HUD et ses retouches (<code>hud_surtension.py</code>). Le « 2 » du blason est une retouche de plus (<code>hud_exaltation.py</code>), comme <code>hud_puissance.py</code> pour le Berserker. La couche suit la Démence du Berserker (<code>../2026-12-07_berserker_posture_demence/</code>) pour la mécanique <code>persist</code> liée à un statut et la languette de la Puissance. La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_mage_surtension_exaltation.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la majeure (<code>classes/mage/skills/mana_surge.json</code>, <code>empower</code> : <code>might</code> 2, durée 2), la languette (<code>status_tabs.dart</code>, <code>ornament_layout.dart</code> : 36 × 46 px, le flanc gauche moins 44 px, 70 px sous la couronne ; l'emoji ⚡ de <code>status_readout.dart</code>), le blason (<code>hero_crest.dart</code>), le vieillissement des statuts durables (<code>turn_phase_manager.dart</code>, <code>entity_stats.dart</code> : <code>tickStatuses</code>), le sprite (<code>classes/mage/combat.png</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.ExaltationRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], cmp: [480, 420, 960, 620, 1], mage: [800, 520, 330, 240, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["", "La base", 0, T.impact, "La Surtension validée : le cristal crépite, les arcs, le sigil, l'éclair vers l'orbe ; l'orbe passe à 3/3."],
+  ["engine", "La reprise de souffle", T.gather[0], T.gather[1], "14 grains filent vers le cristal et s'y fondent ; il remonte à son pic."],
+  ["hit", "L'embrasement", T.ignite, T.ignite + 0.32, "Un éclair blanc sur le cristal, une onde lilas, 26 éclats qui retombent, une secousse de 4 px pendant 0,12 s."],
+  ["engine", "La flamme jaillit", T.ignite, T.settleFlame[0] + T.settleFlame[1], "À 1,3 fois sa taille en 0,07 s, puis à sa taille en 0,3 s ; trois langues, des flammèches."],
+  ["engine", "La Puissance s'affiche", T.tabIn, T.tabIn + 0.3, "La languette ⚡ 2 sort contre le flanc gauche ; le blason passe de 0 à 2 dans un éclat ambre."],
+  ["engine", "Les grains d'arcane", T.motesIn, T.motesIn + 1.9, "30 grains montent autour du Mage, en ondulant et en scintillant, tant que dure la Puissance."],
+];
+const TURNS = [
+  ["", "Fin du tour 1 : l'appui", T.endPress, T.endPress, "Le joueur touche Fin de tour."],
+  ["hit", "Le pulse", T.tick, T.tick + 0.22, "La durée passe de 2 à 1 : la flamme flambe, une onde part du cristal, la languette s'éclaire, « 1 tour » en monte."],
+  ["engine", "Un cran plus bas", T.lower[0], T.lower[0] + T.lower[1], "La flamme descend à 0,7 de sa taille ; moins de grains montent. Elle reste ainsi pendant le tour 2."],
+  ["", "Fin du tour 2 : l'appui", T.endPress, T.endPress, "Le joueur touche Fin de tour."],
+  ["hit", "Le dernier pulse", T.tick, T.tick + 0.22, "Un dernier sursaut, plus faible."],
+  ["engine", "L'extinction", T.out[0], T.out[0] + T.out[1], "La Puissance expire : la languette part, le blason revient à 0 ; la flamme retombe en crachotant, une fumée monte, quelques braises tombent."],
+];
+const rows = (list) => list.map(([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(b) + " s</td><td>" + d + "</td></tr>").join("");
+document.getElementById("steps").innerHTML = rows(ROWS);
+document.getElementById("turns").innerHTML = rows(TURNS);
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.ignite + 0.3; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function draw(cv, t) {
+  const key = cv.dataset.key, sctx = sceneCtx(key);
+  const tt = FROZEN !== null ? FROZEN : t % R.CYCLES[key];
+  if (sctx.t !== tt) { R.render(sctx, key, tt); sctx.t = tt; }
+  const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+  cctx.imageSmoothingEnabled = v[4] === 1;
+  cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  for (const cv of (FROZEN !== null ? canvases : visible)) draw(cv, clock);
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLES.propose, rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "appui + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

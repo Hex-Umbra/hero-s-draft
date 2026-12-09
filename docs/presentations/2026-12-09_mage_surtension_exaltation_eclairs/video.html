@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage de la démo de la Surtension de mana + Exaltation : les éclairs du bâton</title>
+<style>
+/* La table de montage de la video de l'Exaltation : elle compose chaque image en 1920 x 1080 avec rendu.js et l'encode
+   en H.264 avec WebCodecs, image par image, a son horodatage exact. Les images encodees partent en POST vers
+   montage_video.py, qui les range dans un MP4. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.ExaltationRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const VIOLET = "#c38bff";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, A0 = T.attack, CY = R.CYCLES;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene de cycle c : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au
+   ralenti ×4. */
+function clockOf(c, s, loops, w0, w1) {
+  const real = loops * c;
+  if (s < real) return { t: s % c, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (c, loops, w0, w1) => loops * c + (w1 - w0) * 4 + 0.5;
+
+/* La frise de la couche : la base jusqu'a l'impact, puis la reprise de souffle, l'allumage, les eclairs du baton, le
+   sceau qui bat, la Puissance affichee et les grains, avec le curseur. */
+const PHASES = [
+  ["La base : l'éclair vers l'orbe", 0, T.impact, "#8f74c9"],
+  ["La reprise de souffle", T.gather[0], T.gather[1] - T.gather[0], "#c38bff"],
+  ["Les éclairs s'allument, puis tournent", T.ignite, T.settleArcs[0] + T.settleArcs[1] - T.ignite, "#f0dcff"],
+  ["Le sceau bat (toutes les " + fr(T.beat, 1) + " s)", T.ignite, T.beat, "#d9b8ff"],
+  ["La languette ⚡ 2, le blason à 2", T.tabIn, 0.3, "#69f0ae"],
+  ["Les grains d'arcane montent", T.motesIn, 0.65, "#b77bff"],
+];
+function timeline(rel, y) {
+  const x0 = 120, x1 = 1860, a = -0.05, b = 1.35;
+  const X = (r) => x0 + (r - a) / (b - a) * (x1 - x0);
+  ctx.fillStyle = "#25232e"; ctx.fillRect(x0, y, x1 - x0, 30);
+  PHASES.forEach(([label, s, d, color], i) => {
+    ctx.fillStyle = color; ctx.globalAlpha = rel >= s ? 1 : 0.35;
+    ctx.fillRect(X(s) + 1, y + 4 + (i % 2) * 12, Math.max(4, Math.min(X(s + d), x1) - X(s) - 2), 10);
+    ctx.globalAlpha = 1;
+    text(label, i === 0 ? X(s) + 4 : X(s) + 4, y + 62 + 28 * i, 20, rel >= s ? CYAN : MUTED, "600");
+  });
+  [[T.impact, "l'orbe : 3/3  " + fr(T.impact) + " s", MUTED], [T.ignite, "l'allumage, secousse de " + T.blastPx + " px  " + fr(T.ignite) + " s", VIOLET]]
+    .forEach(([at, label, color]) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(X(at), y - 4); ctx.lineTo(X(at), y + 34); ctx.stroke();
+      text(label, X(at) + 8, y - 12, 22, rel >= at ? color : "#6d6878", "700");
+    });
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(X(Math.max(a, Math.min(b, rel))) - 2, y - 6, 4, 42);
+  text("appui + " + fr(Math.max(0, rel)) + " s", x1, y - 44, 22, rel >= 0 ? INK : MUTED, "600", "right");
+}
+
+/* Les trois etats des eclairs, de gauche a droite, l'etat courant eclaire. */
+function lifecycle(step, y) {
+  const items = [["2 tours restants", "quatre éclairs, vite, ⚡ 2"], ["1 tour restant", "trois éclairs, plus lents, ⚡ 2"], ["Expirée", "les éclairs se dissipent, plus de ⚡"]];
+  items.forEach(([a, b], i) => {
+    const x = 60 + i * 610, on = i === step;
+    ctx.fillStyle = on ? "#2e2716" : "#1d1c25"; ctx.fillRect(x, y, 580, 96);
+    ctx.strokeStyle = on ? ACCENT : LINE; ctx.lineWidth = 2; ctx.strokeRect(x, y, 580, 96);
+    text(a, x + 22, y + 40, 28, on ? ACCENT : MUTED, "700");
+    text(b, x + 22, y + 76, 24, on ? INK : MUTED, "600");
+  });
+}
+
+const MAGE = [560, 430, 820, 540];     // le Mage, sa languette, son blason, la barre de vie
+const ZOOM = [950, 570, 150, 126];     // le haut du baton et ses eclairs
+const SEGMENTS = [
+  { dur: 4.5, draw: () => card([
+    ["Hero's Draft · effets visuels · une couche, une maquette · version 2", 140, 330, 32, ACCENT, "600"],
+    ["La Surtension de mana + Exaltation :", 140, 440, 78, INK, "700"],
+    ["les éclairs du bâton", 140, 535, 78, INK, "700"],
+    ["Une couche sur la base validée le 09/12. Décor de la forêt, le Mage tel qu'il est livré, en 1080p.", 140, 640, 30, INK],
+    ["Ce qui est nouveau est une proposition. C'est une maquette, pas une capture du jeu.", 140, 700, 26, MUTED],
+  ]) },
+  { dur: 8.5, draw: () => card([
+    ["L'idée", 140, 220, 40, ACCENT, "700"],
+    ["Exaltation donne 2 Puissance pendant 2 tours. Tant que le Mage l'a, de petits", 140, 310, 42, INK, "700"],
+    ["éclairs tournent autour du haut de son bâton, le sceau de son dos bat et", 140, 372, 42, INK, "700"],
+    ["des grains d'arcane montent. La flamme de la version 1 est mise de côté.", 140, 434, 42, INK, "700"],
+    ["La reprise de souffle  " + fr(T.gather[0]) + " s ; l'allumage, secousse de " + T.blastPx + " px  " + fr(T.ignite) + " s", 140, 530, 32, CYAN, "600"],
+    ["La languette ⚡ 2 sort, le blason passe à 2  " + fr(T.tabIn) + " s", 140, 575, 32, CYAN, "600"],
+    ["À la fin du tour 1, il ne reste que trois éclairs, plus lents : il reste un tour.", 140, 620, 32, CYAN, "600"],
+    ["À la fin du tour 2, la Puissance expire : les éclairs se dissipent, le sceau s'éteint.", 140, 665, 32, CYAN, "600"],
+    ["Le verbe persist, lié au statut might, comme la Démence du Berserker et Consécration.", 140, 755, 28, INK, "600"],
+    ["Correction du propriétaire, 09/12 : « la flamme sort légèrement du thème ».", 140, 830, 26, ACCENT, "600"],
+    ["La base reste telle qu'elle a été validée. Le Mage est son sprite livré, sans retouche.", 140, 875, 26, MUTED],
+  ]) },
+  { dur: 2 * CY.propose + 0.3, draw: (s) => {
+    header("La Surtension de mana avec Exaltation", false);
+    panel("propose", s % CY.propose, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("Après l'éclair vers l'orbe, les éclairs s'allument autour du bâton et tournent tant que dure la Puissance.", 200, 1030, 28, MUTED);
+  } },
+  { dur: lengthOf(CY.propose, 1, A0 + 0.35, A0 + 1.3), draw: (s) => {
+    const c = clockOf(CY.propose, s, 1, A0 + 0.35, A0 + 1.3);
+    header("L'allumage, de près", c.slow);
+    panel("propose", c.t, MAGE, [60, 110, 1020, 672]);
+    panel("propose", c.t, ZOOM, [1120, 110, 570, 480]);
+    text("Le haut du bâton, ×3,8 sans lissage", 1120, 630, 26, MUTED, "600");
+    text("Quatre éclairs en pixels, redessinés tous les 1/24 s,", 1120, 670, 24, MUTED);
+    text("un tour en " + fr(T.orbit.period, 1) + " s, devant puis derrière le bâton.", 1120, 702, 24, MUTED);
+    timeline(c.t - A0, 850);
+  } },
+  { dur: lengthOf(CY.fin1, 1, 0.55, 1.3), draw: (s) => {
+    const c = clockOf(CY.fin1, s, 1, 0.55, 1.3);
+    header("Fin du tour 1 : la durée passe de 2 à 1", c.slow);
+    panel("fin1", c.t, MAGE, [60, 110, 1020, 672]);
+    panel("fin1", c.t, ZOOM, [1120, 110, 570, 480]);
+    text("Le joueur touche Fin de tour.", 1120, 640, 26, INK, "600");
+    text("Le pulse statusTick : les éclairs flambent,", 1120, 680, 24, MUTED);
+    text("puis il en reste " + T.arcsLow + ", à " + fr(T.spinLow, 1) + " de leur vitesse.", 1120, 712, 24, MUTED);
+    text(c.t < T.tick ? "Durée : 2 tours" : "Durée : 1 tour", 1120, 770, 36, c.t < T.tick ? MUTED : ACCENT, "700");
+    lifecycle(c.t < T.tick ? 0 : 1, 840);
+    text("début de la scène + " + fr(c.t) + " s", 1860, 1010, 24, MUTED, "600", "right");
+  } },
+  { dur: lengthOf(CY.fin2, 1, 0.65, 1.6), draw: (s) => {
+    const c = clockOf(CY.fin2, s, 1, 0.65, 1.6);
+    header("Fin du tour 2 : la Puissance expire", c.slow);
+    panel("fin2", c.t, MAGE, [60, 110, 1020, 672]);
+    panel("fin2", c.t, ZOOM, [1120, 110, 570, 480]);
+    text("Un dernier sursaut, puis les éclairs", 1120, 640, 26, INK, "600");
+    text("clignotent et se dissipent en étincelles", 1120, 680, 24, MUTED);
+    text("en " + fr(T.out[1]) + " s ; le sceau s'éteint.", 1120, 712, 24, MUTED);
+    text(c.t < T.out[0] ? "Puissance : 2" : "Puissance : 0", 1120, 770, 36, c.t < T.out[0] ? ACCENT : MUTED, "700");
+    lifecycle(c.t < T.out[0] ? 1 : 2, 840);
+    text("début de la scène + " + fr(c.t) + " s", 1860, 1010, 24, MUTED, "600", "right");
+  } },
+  { dur: lengthOf(CY.propose, 1, A0 + 0.3, A0 + 1.1), draw: (s) => {
+    const c = clockOf(CY.propose, s, 1, A0 + 0.3, A0 + 1.1);
+    header("La base, et la base avec sa couche", c.slow);
+    text("Base (validée le 09/12)", 60, 170, 34, INK, "700");
+    text("+ Exaltation", 980, 170, 34, ACCENT, "700");
+    panel("base", c.t, [480, 420, 960, 620], [60, 200, 880, 568]);
+    panel("propose", c.t, [480, 420, 960, 620], [980, 200, 880, 568]);
+    text("le cristal se repose après l'éclair", 60, 830, 28, MUTED);
+    text("les éclairs s'allument à " + fr(T.ignite) + " s, le sceau bat", 980, 830, 28, MUTED);
+    text("La couche ne change aucun temps de la base.", 960, 920, 30, INK, "600", "center");
+    text("appui + " + fr(Math.max(0, c.t - A0)) + " s", 960, 990, 30, INK, "600", "center");
+  } },
+  { dur: 12, draw: () => card([
+    ["Comment le réaliser · les données", 140, 120, 40, ACCENT, "700"],
+    ["Aucune image à produire : la couche se déclare dans l'évolution, sous vfx.", 140, 182, 32, INK, "700"],
+    ["assets/data/classes/mage/skills/mana_surge.json, l'évolution majeure \"empower\"", 180, 236, 26, CYAN],
+    ["\"vfx\": { \"persist\": {", 180, 290, 24, CYAN],
+    ["  \"draw\": [ { \"kind\": \"staffArcs\", \"on\": \"actor.crystal\", \"arcs\": \"turnsLeft\", \"counts\": [3, 4], \"spins\": [0.7, 1.0] },", 180, 326, 24, CYAN],
+    ["            { \"kind\": \"partPulse\", \"on\": \"actor.sigil\", \"every\": 1.1, \"ring\": true } ],", 180, 362, 24, CYAN],
+    ["  \"while\": { \"status\": \"might\", \"source\": \"self\" },", 180, 398, 24, CYAN],
+    ["  \"in\":   { \"after\": \"impact\", \"delay\": 0.08, \"gather\": 0.12,", 180, 434, 24, CYAN],
+    ["            \"ignite\": { \"flash\": true, \"forks\": 6, \"particles\": 26, \"screenShake\": { 4 px, 0.12 s } }, \"jet\": 1.3 },", 180, 470, 24, CYAN],
+    ["  \"keep\": { \"motes\": { \"count\": 30, \"around\": \"actor\" }, \"aura\": 0.2 }, \"pulse\": \"statusTick\",", 180, 506, 24, CYAN],
+    ["  \"out\":  { \"duration\": 0.5, \"flicker\": true, \"sparks\": 28 } } }", 180, 542, 24, CYAN],
+    ["Les éclairs et le sceau se posent par les masques glowParts de la base (cristal, sceau).", 140, 620, 28, INK],
+    ["\"arcs\": \"turnsLeft\" lit la durée restante : quatre éclairs à deux tours, trois au dernier.", 140, 664, 28, INK],
+    ["Le pulse part quand la durée baisse, à la fin du tour du héros (turn_phase_manager.dart).", 140, 708, 28, INK],
+    ["À trancher : les éclairs suivent-ils toute Puissance du Mage, ou seulement celle", 140, 790, 30, ACCENT, "700"],
+    ["de l'Exaltation ? Harmonie, une mineure, en donne aussi. La maquette propose \"source\": \"self\".", 140, 832, 30, ACCENT, "700"],
+    ["Une esquisse : les noms et les champs restent à écrire avec le document des effets.", 140, 920, 26, MUTED],
+  ]) },
+  { dur: 7, draw: () => card([
+    ["Ce que la maquette montre", 140, 250, 40, ACCENT, "700"],
+    ["Après l'éclair vers l'orbe, le cristal reprend son souffle ; à " + fr(T.ignite) + " s, les éclairs s'allument d'un coup :", 140, 340, 32, INK],
+    ["éclair blanc, fourches, onde, éclats, une secousse de " + T.blastPx + " px ; ils tournent autour du bâton, le sceau bat.", 140, 400, 32, INK],
+    ["La languette ⚡ 2 sort, le blason passe à 2, des grains d'arcane montent autour du Mage.", 140, 460, 32, INK],
+    ["Fin du tour 1 : trois éclairs, plus lents. Fin du tour 2 : ils se dissipent, le sceau s'éteint.", 140, 520, 32, INK],
+    ["Proposition, à valider par le propriétaire.", 140, 620, 44, ACCENT, "700"],
+    ["La page interactive, avec le ralenti et la pause :", 140, 700, 28, MUTED],
+    ["docs/presentations/2026-12-09_mage_surtension_exaltation_eclairs/", 140, 745, 28, CYAN],
+  ]) },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+R.load().then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  window.SEGMENTS = SEGMENTS;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>

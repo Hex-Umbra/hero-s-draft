@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Châtiment + Sentence : l'épée qui reste plantée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une majeure en couche sur une animation validée, montrée en maquette animée
+   IDEA    les mêmes codes que les maquettes des Frappes du 04/12 et du crachat du Slime
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Paladin livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+tr.layer td { color: var(--accent); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une majeure, une couche</p>
+  <h1>Le Châtiment + Sentence : l'épée qui reste plantée</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Les majeures ajoutent une animation quand c'est cohérent, et seulement les majeures. Elles le font par <b>couches</b> : une majeure déclare, dans son fichier d'évolution, une couche qui s'ajoute à la séquence de base sans la remplacer, pour que les majeures se cumulent. Trois verbes, un par sorte de majeure : <code>repeat</code> (qui est touché), <code>amplify</code> (avec quelle force), <code>persist</code> (ce qui reste, lié à un statut).</p><p><b>Sentence</b> (« Applique 1 Faiblesse pendant 2 tours ») est une couche <code>persist</code> : des trois épées d'éther, celle du centre ne se défait pas. Elle tremble, se recule, et se plante d'un coup sec dans le sol devant la cible, avec ses effets d'impact : c'est là que la Faiblesse tombe. Elle y reste tant que la cible a la Faiblesse.</p></div>
+  <div class="prose">
+    <p>La maquette rejoue le Châtiment en boucle, en 1080p, sur le décor de la forêt, avec et sans Sentence. Tout ce qui précède la couche est l'animation validée le 07/12 (<a href="https://claude.ai/artifact/XhKDgowYUk2UkjMeU4dn7L">les épées d'éther</a>), inchangée. Le Paladin et les ennemis sont leurs sprites livrés. Le ralenti divise la vitesse par quatre.</p>
+    <p><b>Version 2, après le retour du propriétaire le 07/12 ; validée par le propriétaire le 07/12, avec la secousse de l'écran.</b> Il aimait l'épée qui reste plantée, mais il manquait une sensation d'impact : dans la première version, l'épée du centre s'enfonçait doucement de 80 px en 0,30 s, à travers le bas du corps du Kobold, et la Faiblesse s'affichait avec les dégâts. Maintenant, après les trois épées, celle du centre tremble de plus en plus fort, se recule de 28 px, puis se plante en 0,06 s dans le sol, devant les pieds de la cible, avec un éclair, deux ondes au sol, des éclats de terre, des étincelles, de la poussière, une secousse de l'écran et de la cible ; la Faiblesse tombe à cet instant-là. Pour Rayonnement, le cumul est inchangé, validé tel quel.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#couche">La couche</a><a href="#temps">Les temps</a><a href="#tours">Deux tours plus tard</a><a href="#cumul">Le cumul</a><a href="#comparer">Sans, avec</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="couche">
+  <h2>Sentence sur le Châtiment</h2>
+  <p class="context">Le joueur touche le Châtiment, puis le Kobold. Les trois épées d'éther naissent, prennent leur élan et s'abattent ensemble, comme dans la base : les 6 dégâts et le « -6 » à 0,54 s, puis les deux épées des côtés se défont en grains qui rapportent l'Armure au Paladin (« +4 » à 1,17 s). Celle du centre, elle, tremble de plus en plus fort (0,80 → 1,10 s), son halo s'éclaire ; elle se recule de 28 px pour armer le coup (→ 1,20 s), puis se plante d'un coup sec dans le sol devant les pieds du Kobold (1,26 s). L'impact : un éclair blanc-or, une onde d'or puis une violette au sol, des éclats de terre et de pierre qui sautent et retombent, des étincelles d'or, de la poussière, une secousse de l'écran (quelques px, 0,16 s) et du Kobold, sous un voile violet. La Faiblesse tombe là : 🥀 1 sous sa barre de vie, à droite de son esquive. Puis la lame vibre comme fichée en terre, s'assombrit et respire lentement, le sol fendu à son pied, un peu de violet (la couleur de la Faiblesse).</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="majeure" data-view="full" aria-label="Écran entier : les trois épées d'éther tombent sur le Kobold ; deux se défont, celle du centre tremble puis se plante dans le sol devant lui, la Faiblesse s'affiche sous sa barre de vie."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="crop" aria-label="La cible et le Paladin, avec Sentence."></canvas></div><figcaption><b>La cible et le Paladin.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="majeure" data-view="zoom" aria-label="Zoom ×2 sur le Kobold : l'épée du centre plantée devant lui, la Faiblesse sous sa barre de vie."></canvas></div><figcaption><b>Le Kobold, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="temps">
+  <h2>Les temps</h2>
+  <p class="context">En secondes depuis le toucher de la cible, l'instant où la signature est jouée. En cyan, la base, inchangée ; en ambre, ce que la couche ajoute.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Le geste de la couche : un tremblement de 0,30 s qui monte jusqu'à 5 px et 2°, un recul de 28 px en 0,10 s, le plant en 0,06 s, la pointe 56 px sous le sol ; le point d'entrée, 42 px devant les pieds du Kobold (36 pour le Rat, 8 pour le Gobelin, dont les pieds touchent le HUD du Paladin) ; la vibration de la lame après le coup ; plantée, elle est translucide à 70 %, son halo réduit à 42 %, elle respire sur 1,8 s. Les effets d'impact, tous dessinés par le moteur : aucune image nouvelle. Le moment où la Faiblesse s'affiche : au plant, et non plus avec les dégâts (voir « À trancher »). La place de l'icône : le jeu recentre la ligne de statuts (46 px entre deux icônes) ; la maquette ne peut pas déplacer l'esquive, dessinée dans la capture, et pose la Faiblesse 46 px à sa droite.</p>
+</section>
+
+<section class="s" id="tours">
+  <h2>Deux tours plus tard : la Faiblesse s'en va</h2>
+  <p class="context">L'épée reste plantée tant que dure la Faiblesse. Quand le statut s'en va, l'icône 🥀 se retire, l'épée blanchit un instant, puis se défait en grains qui montent et s'éteignent. Ils ne vont pas au Paladin : rien ne lui revient. Dans la scène, la Faiblesse s'en va à 1,00 s.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="expire" data-view="crop" aria-label="Deux tours plus tard : l'épée plantée devant le Kobold se défait en grains qui montent."></canvas></div><figcaption><b>La cible et le Paladin.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="expire" data-view="zoom" aria-label="Zoom ×2 sur le Kobold : l'icône de Faiblesse se retire, l'épée s'efface."></canvas></div><figcaption><b>Le Kobold, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="cumul">
+  <h2>Les couches se cumulent : Sentence et Rayonnement</h2>
+  <p class="context">Une signature gagne une majeure aux niveaux 10, 20, 30 et 40 du héros : elles s'additionnent. Avec Rayonnement (tous les ennemis, la couche <code>repeat</code>) et Sentence, la salve validée se répète au-dessus de chaque ennemi, neuf épées ensemble ; « -6 » sur chacun ; les six épées des côtés se défont, 8 grains chacune, et rapportent l'Armure une seule fois, « +4 ». L'épée du centre de chaque salve tremble et se plante devant son ennemi, ensemble, avec ses effets d'impact (une seule secousse de l'écran), et chaque ennemi reçoit sa Faiblesse.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="cumul" data-view="full" aria-label="Écran entier : l'éventail de trois épées au-dessus de chacun des trois ennemis ; une épée reste plantée devant chacun."></canvas></div><figcaption><b>L'écran entier</b>, Sentence et Rayonnement.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Sans majeure, et avec Sentence</h2>
+  <p class="context">À gauche, le Châtiment validé le 07/12 : les trois épées se défont à 0,80 s. À droite, avec Sentence : jusqu'à 0,80 s, rien ne change ; ensuite, celle du centre tremble et se plante à 1,26 s.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="crop" aria-label="Sans majeure : les trois épées se défont en grains."></canvas></div><figcaption><b>Sans majeure</b> : les trois épées se défont.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="crop" aria-label="Avec Sentence : l'épée du centre reste plantée."></canvas></div><figcaption><b>Avec Sentence</b> : celle du centre se plante.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment le réaliser</h2>
+  <p class="context">La couche s'écrit dans l'évolution, sous <code>vfx</code> ; la séquence de base (<code>ether_blades</code>, dans la maquette des épées) ne change pas. Le moteur lit la séquence de la signature, puis les couches de ses majeures prises, dans l'ordre de leur prise.</p>
+  <pre><code>// classes/paladin/skills/smite.json, évolution "sentence"
+"vfx": { "persist": {
+  "keep": "volley", "pick": "center", "on": "target", "while": "weakness",
+  "at": "plant",                                 // quand la lame gardée quitte la séquence
+  "tremble": 0.3,                                // elle tremble, de plus en plus fort
+  "cock": { "time": 0.1, "lift": 28 },           // elle se recule pour armer le coup
+  "slam": { "time": 0.06, "into": "ground" },    // elle se plante devant la cible
+  "impact": { "effects": ["apply_status"], "fx": "groundHit", "shake": 6 }
+} }
+
+// classes/paladin/skills/smite.json, évolution "radiance" (pour le cumul)
+"vfx": { "repeat": "perTarget" }</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Le verbe</th><th>Ce qu'il fait</th><th>Ici</th></tr></thead>
+      <tbody>
+        <tr><td><code>repeat</code></td><td>Qui est touché : les étapes liées à la cible se jouent pour chaque cible, ensemble ; celles qui vont à l'acteur (l'Armure) une seule fois.</td><td>Rayonnement, dans le cumul.</td></tr>
+        <tr><td><code>amplify</code></td><td>Avec quelle force : la même séquence, plus lourde.</td><td>Dévastation, Surcharge ; pas dans ce lot.</td></tr>
+        <tr class="hit"><td><code>persist</code></td><td>Ce qui reste : un élément de la séquence ne se défait pas, il devient un composant d'état posé sur une entité (<code>on</code> : la cible ou l'acteur), retiré quand son statut s'en va (<code>while</code>). <code>keep</code> dit quoi garder (ici la salve), <code>pick</code> laquelle (<code>center</code>, la lame du milieu, ou <code>all</code>). <code>tremble</code>, <code>cock</code> et <code>slam</code> disent le geste qui l'y pose ; <code>impact</code>, ce qui arrive quand elle s'y pose. Valable côté héros comme côté ennemi.</td><td>Sentence.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>L'épée gardée</td><td>La lame du milieu de la salve, rendue au composant d'état au lieu de se défaire : elle tremble, se recule, se plante, vibre, s'assombrit, respire. Coupée au sol devant la cible, pour qu'elle paraisse plantée. Aucune image nouvelle.</td></tr>
+        <tr><td>L'impact du plant</td><td>Un effet nommé <code>groundHit</code> : l'éclair, deux ondes au sol, les éclats de terre (une petite physique : une vitesse, la pesanteur, le sol), les étincelles, la poussière, les fentes du sol qui restent. La secousse de l'écran et celle de la cible existent déjà dans le jeu (<code>shakeAndFlashAnimation</code>), ici sans rouge : pas de dégâts, un voile violet.</td></tr>
+        <tr><td>Le lien au statut</td><td>Le composant écoute les statuts de son entité ; quand <code>weakness</code> s'en va, il se défait en grains qui montent. Le même composant servirait à tout statut : la colonne d'un bouclier qui dure, un cercle sous un héros.</td></tr>
+        <tr><td>Le cumul</td><td><code>repeat</code> d'abord (la salve sur chaque cible), puis <code>persist</code> sur chaque salve : une épée par ennemi, chacune liée à la Faiblesse de son ennemi.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la couche et ses fautes (un <code>pick</code> inconnu, un statut absent du catalogue, une couche sur une signature sans salve), l'ordre des couches. Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>À trancher : la couche porte son propre impact.</b> La Faiblesse tombe au plant, à 1,26 s, et non plus avec les dégâts à 0,54 s : c'est l'instant où la sentence tombe. La couche déclare donc un impact pour <code>apply_status</code>. Le document de conception (§4.5) prévoit un impact par séquence ; les épées d'éther en ont déjà deux (les dégâts, puis l'Armure). En permettre un par effet, et un par couche, est une décision de construction.</p>
+  <p class="assume"><b>À trancher : <code>while</code> lie l'épée au statut, quelle que soit sa source.</b> Une Faiblesse posée ensuite par une carte prolongerait l'épée ; un effet qui lève la Faiblesse l'enlèverait ; un second Châtiment avec Sentence sur la même cible ne planterait qu'une épée, ou deux. C'est une décision de construction. <b>Une esquisse</b> : les noms et les champs restent à écrire avec le reste du document de conception (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>).</p>
+</section>
+
+<footer>
+  <p>Le décor, les ennemis, le Paladin, son HUD et l'épée viennent de la maquette des épées d'éther du 07/12 (<code>../2026-12-07_paladin_epees_ether/</code>, validée par le propriétaire, <a href="https://claude.ai/artifact/XhKDgowYUk2UkjMeU4dn7L">sa page</a>), recopiés ici, sans retouche. La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_paladin_chatiment_sentence.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la majeure (<code>classes/paladin/skills/smite.json</code>, évolution <code>sentence</code> : 1 Faiblesse pendant 2 tours) et Rayonnement (<code>radiance</code>, tous les ennemis) ; l'emoji de la Faiblesse, 🥀 (<code>statusEmoji</code>, <code>status_readout.dart</code>), sa valeur en rouge d'altération (<code>toneColor</code>) ; sa couleur d'icône, <code>purpleAccent</code> (<code>effect_icons.json</code>) ; l'écart de la ligne de statuts, 46 px (<code>statusPitch</code>, <code>ornament_layout.dart</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.SentenceRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [380, 100, 760, 850, 1], zoom: [400, 200, 320, 440, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["engine", "Elles naissent, l'élan", 0, T.launch, "Comme dans la base : trois épées d'éther en éventail au-dessus de la cible, puis leur élan."],
+  ["engine", "Elles s'abattent", T.launch, T.impact, "Ensemble, en accélérant, à travers la cible."],
+  ["hit", "L'impact", T.impact, T.impact + 0.4, "Les 6 dégâts, le « -6 »."],
+  ["engine", "Plantées", T.impact, T.plant, "Les trois, un instant, comme dans la base."],
+  ["engine", "Deux se défont", T.plant, T.plant + T.dissolve, "Les épées des côtés s'effacent ; leurs grains volent au Paladin."],
+  ["hit", "L'Armure", T.armor, T.armor + 0.4, "Les grains l'atteignent : 4 d'Armure, le « +4 »."],
+  ["layer", "Celle du centre tremble", T.plant, T.cockAt, "Couche Sentence : elle ne se défait pas ; elle tremble de plus en plus fort, son halo s'éclaire."],
+  ["layer", "Elle se recule", T.cockAt, T.slamAt, "De " + T.lift + " px, pour armer le coup."],
+  ["layer", "Elle se plante", T.slamAt, T.sentence, "D'un coup sec, dans le sol devant les pieds de la cible."],
+  ["layer", "L'impact du plant", T.sentence, T.sentence + 0.6, "Éclair, deux ondes au sol, éclats de terre, étincelles, poussière, secousse de l'écran et de la cible ; la Faiblesse tombe : 🥀 1 sous sa barre de vie."],
+  ["layer", "Elle reste", T.sentence + T.settle, null, "Tant que la cible a la Faiblesse : plantée, plus sombre, elle respire ; le sol fendu à son pied."],
+  ["layer", "La Faiblesse s'en va", null, null, "Deux tours plus tard : l'icône se retire, l'épée blanchit, puis monte en grains et s'éteint en " + fr(T.rise) + " s."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr class=\"" + c + "\"><td>" + n + "</td><td class=\"num\">" + (a === null ? "—" : fr(a) + " s") + "</td><td class=\"num\">" + (b === null ? "—" : fr(b) + " s") + "</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.sentence + 0.8; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "toucher + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

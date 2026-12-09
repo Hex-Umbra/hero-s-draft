@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Frappe téméraire + Dévastation : la hache embrasée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une majeure, une couche, montrée en maquette animée
+   IDEA    les mêmes codes que la maquette du lancer validé, et que les couches des majeures du Paladin
+   PICTURE le combat rejoué en boucle, sur le vrai décor, avec et sans la couche, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine, orange pour la couche
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --layer: #b34700; --layer-soft: #fde3cf; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --layer: #ff9a4d; --layer-soft: #33200f; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --layer: #ff9a4d; --layer-soft: #33200f; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 6px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.layer { color: var(--layer); font-weight: 700; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.big.l { color: var(--layer); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.layer td { color: var(--layer); }
+tr.hit td { background: var(--layer-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une majeure, une couche</p>
+  <h1>La Frappe téméraire + Dévastation : la hache embrasée</h1>
+  <div class="idea"><span class="lab">L'idée</span>
+    <p><i>Dévastation</i> est une majeure de la Frappe téméraire : <b>+10 dégâts</b>, la recharge allongée d'un tour. Elle ne remplace pas le lancer validé le 07/12 : elle y ajoute une <b>couche</b>, déclarée dans son évolution, qui garde la même séquence et en <span class="layer">grossit les valeurs</span>. C'est le verbe <code>amplify</code>.</p>
+    <p>La hache s'embrase dès l'élan, part 1,4 fois plus grosse, en feu, et tourne comme la hache du lancer : deux tours, son fer ne touchant le Kobold qu'à l'impact. À l'impact, tout se fige 0,05 s pour qu'on sente son poids ; puis un cratère s'ouvre, l'onde va plus loin, les éclats montent plus haut, l'écran secoue plus fort, et le « -25 » tombe. Plantée, elle brûle, puis s'éteint en braises et en flammes ; le cratère rougeoie, puis s'éteint.</p>
+    <p>Idée retenue par le propriétaire le 07/12 (« la hache s'embrase et grossit, cratère et secousse plus forts »). <b>Validée par le propriétaire le 08/12</b>, dans sa version corrigée (la rotation et le contact).</p>
+    <p><b>Ce qui a changé et pourquoi (retour du 07/12).</b> Le propriétaire a vu deux défauts dans le vol de la hache embrasée : « la hache ne fait pas un autre tour », et d'une image à l'autre « la partie tranchante » atteint l'ennemi « alors que l'animation n'y est pas encore ». Les deux venaient de la couche. La rotation ralentie (540° au lieu de 720°) finissait le vol à 330° pour une hache plantée à 150° : la hache se retournait d'un demi-tour entre la dernière image du vol et la première plantée. Et la copie grossissait autour du pivot du manche : son fer, poussé plus loin, mordait l'aile et le pied du Kobold dès 0,50 s, avant l'impact de 0,54 s. Désormais la hache embrasée tourne exactement comme celle du lancer validé (les mêmes deux tours, de 4° à 150°), sa trajectoire est portée par le fer, et son vol s'écarte un peu vers la droite aux trois quarts du parcours (au plus 120 px, rien au départ ni à l'impact) : le fer ne touche le Kobold que dans la dernière image avant l'impact, et la hache garde la même orientation de la fin du vol à la plantée. La base avait une version légère du second défaut (le fer et le manche frôlaient l'aile environ 0,05 s avant l'impact) : dans cette maquette seulement, son vol s'écarte de 50 px au plus ; la maquette du lancer validé n'est pas touchée.</p>
+  </div>
+  <div class="prose">
+    <p>La maquette rejoue la Frappe téméraire en boucle, en 1080p, sur le décor de la forêt, avec et sans Dévastation. Sans, c'est <a href="https://claude.ai/artifact/GixujQWZdShevtSjzvHQjW">le lancer validé</a>, à un écart près : son vol passe jusqu'à 50 px plus à droite, pour que son fer ne frôle plus l'aile du Kobold avant l'impact. Le Berserker y est son sprite livré, sans retouche ; la grande hache est celle que dessine <code>hache_double.py</code>, et le moteur en tire deux copies : la rouge de la base, et l'embrasée de la couche (un halo orange plus large, un corps plus clair et plus jaune). Le feu, le cratère et l'arrêt sont dessinés par le moteur : <span class="layer">en orange dans les tableaux, ce que la couche ajoute</span>. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <button id="layer" type="button" aria-pressed="true">Avec Dévastation</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#couche">La couche</a><a href="#temps">Les temps</a><a href="#comparer">Sans, avec</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="couche">
+  <h2>La hache embrasée</h2>
+  <p class="context">Le joueur touche la Frappe téméraire, à droite du Berserker, puis le Kobold. Le Berserker se penche en arrière : la hache de son épaule rougit, puis prend feu, des langues de flamme en pixels la lèchent. Il la lance : la copie s'arrache de son épaule dans un éclair et grandit en un instant jusqu'à 1,4 fois sa taille. Elle monte en arc, en feu, une traînée de flammes et de braises derrière elle, et tourne comme la base, deux tours entre l'épaule et le sol ; son vol s'écarte un peu plus à droite, pour que son fer, plus gros, ne touche le Kobold qu'à l'impact. Elle s'abat devant le Kobold : tout se fige 0,05 s sous un voile blanc, le Kobold blanchit ; puis le cratère s'ouvre, l'éclair et trois ondes au sol, des fentes plus longues qui rougeoient en orange, des éclats de terre plus nombreux et plus hauts, des étincelles, de la poussière, une secousse de 10 px, et le « -25 », plus gros. Elle reste plantée en brûlant, puis se défait en braises ; le cratère rougeoie, puis s'éteint.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="live" data-view="full" aria-label="Écran entier : le Berserker lance sa hache embrasée, qui s'abat devant le Kobold et ouvre un cratère."></canvas></div><figcaption><b>L'écran entier.</b> Le bouton « Avec Dévastation » bascule entre la couche et la base.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="live" data-view="crop" aria-label="La cible et le Berserker."></canvas></div><figcaption><b>La cible et le Berserker.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="live" data-view="zoom" aria-label="Zoom ×2 sur le Kobold : le cratère et la hache plantée en feu."></canvas></div><figcaption><b>Le Kobold, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="temps">
+  <h2>Les temps</h2>
+  <p class="context">En secondes depuis le toucher de la cible. La couche garde les temps de la base jusqu'à l'impact ; l'arrêt de 0,05 s retarde d'autant tout ce qui suit.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Base</th><th>Avec Dévastation</th><th>Ce que la couche change</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Toutes les valeurs de la couche : l'échelle 1,4 (atteinte au premier tiers du vol ; sur l'épaule, la copie garde la taille de la vraie hache), le feu (54 flammes en pixels, du blanc-jaune au rouge sombre, surtout sur le fer), l'écart du vol (au plus 120 px vers la droite aux trois quarts du parcours, rien au départ ni à l'impact ; 50 px pour la base de cette maquette), l'arrêt de 0,05 s avec un voile blanc à 16 %, le cratère (74 × 18 px, son fond qui rougeoie 2 s, son bourrelet de terre, 18 mottes), une troisième onde, l'onde à 280 px au lieu de 190, 48 éclats au lieu de 28 et 45 % plus vifs, 38 étincelles au lieu de 22, des fentes 45 % plus longues, la secousse à 10 px et 0,22 s au lieu de 6 px et 0,16 s, le « -25 » en 38 px au lieu de 26.</p>
+  <p class="assume"><b>Ce que la capture fige.</b> Le décor et le HUD sont une capture du jeu : la barre de vie du Kobold reste à 14/14 après le « -25 », la mana à 2/3, et le médaillon ne montre pas la recharge allongée.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Sans, et avec Dévastation</h2>
+  <p class="context">La même boucle, au même instant : à gauche, le lancer validé ; à droite, la couche. Les dégâts tombent au même moment, à 0,54 s.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="crop" aria-label="Sans Dévastation : le lancer validé."></canvas></div><figcaption><span class="big">-15</span><br><b>Sans</b> : le lancer validé le 07/12.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="crop" aria-label="Avec Dévastation : la hache embrasée, le cratère."></canvas></div><figcaption><span class="big l">-25</span><br><b>Avec Dévastation</b> : la même séquence, amplifiée.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment la réaliser</h2>
+  <p class="context">La couche vit dans l'évolution <code>devastation</code> de <code>reckless_strike.json</code>, à côté de ses deltas. Elle n'écrit pas une nouvelle séquence : elle ne porte que des paramètres d'amplification, que le moteur applique à la séquence du lancer (<code>rage_axe_throw</code>) quand la majeure est prise. C'est ce qui permet aux couches de se cumuler.</p>
+  <pre><code>{
+  "id": "devastation",
+  "tier": "major",
+  "deltas": [ { "type": "flatBonus", "effect": "damage", "valuePerLevel": 10 } ],
+  "cooldown": 1,
+  "excludes": ["haste"],
+  "vfx": {
+    "amplify": {
+      "scale": 1.4,
+      "ignite": true,
+      "hitStop": 0.05,
+      "crater": true,
+      "wave": 1.5,
+      "debris": 1.7,
+      "shake": { "amp": 10, "dur": 0.22 }
+    }
+  }
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Champ</th><th>Ce qu'il amplifie</th></tr></thead>
+      <tbody>
+        <tr><td><code>scale</code></td><td>La taille de la copie de l'arme du <code>volley</code>, atteinte au premier tiers du vol : sur l'arme du héros, la copie garde la taille de l'arme.</td></tr>
+        <tr><td><code>ignite</code></td><td>Le feu : la teinte <code>rage</code> devient une teinte embrasée, et des flammes en pixels lèchent la copie de l'élan jusqu'à son extinction ; la traînée de braises reçoit une traînée de flammes.</td></tr>
+        <tr><td>La rotation et le vol</td><td>Rien à écrire : la copie tourne comme celle du <code>volley</code>, et l'angle de la fin du vol est celui de la hache plantée. Quand <code>scale</code> la grossit, le moteur porte sa trajectoire par le fer, pas par le pivot du manche, et écarte la fin du vol de la silhouette de la cible (un écart nul au départ et à l'impact) : le fer ne touche la cible que dans la dernière image avant l'impact.</td></tr>
+        <tr><td><code>hitStop</code></td><td>Un arrêt de l'impact, en secondes : tout se fige juste après le choc, puis reprend en retard d'autant. La secousse de l'écran, elle, court pendant l'arrêt.</td></tr>
+        <tr><td><code>crater</code>, <code>wave</code>, <code>debris</code></td><td>Le <code>groundHit</code> de l'impact, plus fort : un cratère sous les fentes, des ondes plus larges et une troisième, plus d'éclats et plus haut.</td></tr>
+        <tr><td><code>shake</code></td><td>La secousse de l'écran de l'impact, remplacée : 10 px pendant 0,22 s.</td></tr>
+        <tr><td>Le « -25 »</td><td>Rien à écrire : le nombre flottant affiche les dégâts évolués. Sa taille plus grande est une proposition, à lier aux dégâts plutôt qu'à la couche.</td></tr>
+        <tr><td>Les cumuls</td><td><i>Dévastation</i> exclut <i>Célérité</i> (les deux se lisent dans les deux sens). Avec <i>Fauchage</i>, c'est permis : la hache embrasée traverse chaque ennemi en chaîne, et chaque passage frappe plus fort, avec son arrêt, son cratère et sa secousse. <code>amplify</code> s'applique à tout ce que <code>repeat</code> rejoue.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la fusion d'une couche <code>amplify</code> avec la séquence (les champs connus, les facteurs appliqués, une couche sans séquence refusée), le décalage de la ligne de temps par <code>hitStop</code>. Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms des champs sont à écrire avec le reste du document des effets pilotés par les données. <b>À trancher à la construction :</b> si <code>hitStop</code> fige aussi le HUD et la main, ou seulement le plateau.</p>
+</section>
+
+<footer>
+  <p>Le décor, les ennemis, le Berserker, son HUD et la grande hache (<code>hache_double.py</code>) viennent de la maquette du lancer validé (<code>../2026-12-07_berserker_frappe_temeraire_lancer/</code>, <a href="https://claude.ai/artifact/GixujQWZdShevtSjzvHQjW">sa page</a>), recopiés ici sans retouche. La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo ; <code>montage_video.py</code> range les images encodées dans <a href="demo_berserker_frappe_temeraire_devastation.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la majeure (<code>classes/berserker/skills/reckless_strike.json</code> : <code>devastation</code>, +10 dégâts par niveau, recharge +1, exclut <code>haste</code>), la signature (15 dégâts, 2 mana, une cible), la secousse et l'éclat de la cible (<code>combat_entity.dart</code>), le contour ambre (<code>silhouette_fx.dart</code>), les nombres flottants (<code>floating_text.dart</code>). Les autres couches : celles du Paladin (Rayonnement, Sentence, Consécration, Égide durable), validées le 07/12. C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.DevastationRendu;
+const T = R.TIMES, ST = T.stop;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [380, 220, 820, 760, 1], zoom: [400, 300, 320, 380, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["layer", "L'élan", 0, T.wind, 0, T.wind, "La hache de son épaule rougit, puis prend feu : les flammes montent avec la lueur."],
+  ["layer", "Le lancer", T.throw, T.throw + 0.08, T.throw, T.throw + 0.08, "La copie embrasée s'arrache de son épaule et grandit jusqu'à ×1,4 dans le premier tiers du vol."],
+  ["layer", "Le vol", T.throw, T.impact, T.throw, T.impact, "En feu, une traînée de flammes en plus des braises ; les deux mêmes tours que la base, un vol un peu plus large pour que le fer ne touche le Kobold qu'à l'impact."],
+  ["hit", "L'arrêt", null, null, T.impact, T.impact + ST, "Tout se fige 0,05 s juste après le choc, sous un voile blanc ; le Kobold blanchit. La secousse commence."],
+  ["hit", "L'impact", T.impact, T.impact + 0.4, T.impact, T.impact + ST + 0.4, "Le cratère, trois ondes (la grande à 280 px), des fentes plus longues, 48 éclats, 38 étincelles, la secousse de 10 px en 0,22 s, le « -25 »."],
+  ["layer", "Plantée", T.impact, T.hold, T.impact + ST, T.hold + ST, "Elle brûle, de moins en moins ; le fond du cratère rougeoie."],
+  ["layer", "L'extinction", T.hold, T.hold + T.dissolve, T.hold + ST, T.hold + ST + T.dissolve, "Elle se défait en braises et en flammes ; le cratère s'éteint et s'efface avec les fentes."],
+];
+const cell = (x) => x === null ? "—" : fr(x) + " s";
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, a2, b2, d]) => "<tr class=\"" + c + "\"><td>" + n + "</td><td class=\"num\">" + (a === null ? "—" : cell(a) + " → " + cell(b)) + "</td><td class=\"num\">" + cell(a2) + " → " + cell(b2) + "</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), layerBtn = document.getElementById("layer"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, withLayer = true, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.impact + 0.12; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+  layerBtn.setAttribute("aria-pressed", String(withLayer));
+  layerBtn.textContent = withLayer ? "Avec Dévastation" : "Sans Dévastation";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+layerBtn.addEventListener("click", () => { withLayer = !withLayer; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key === "live" ? (withLayer ? "majeure" : "base") : cv.dataset.key;
+    const slot = cv.dataset.key === "live" ? "live" : key, sctx = sceneCtx(slot);
+    if (!done.has(slot)) { R.render(sctx, key, t); done.add(slot); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "toucher + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

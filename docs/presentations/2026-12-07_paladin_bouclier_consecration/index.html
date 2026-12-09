@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Bouclier sacré + Consécration : le sol consacré</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idée du propriétaire, montrée en maquette animée
+   IDEA    les mêmes codes que la maquette de la colonne divine, dont celle-ci est une couche
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Paladin livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a; --might: #b45309;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; --might: #ffab40; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; --might: #ffab40; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+tr.layer td { color: var(--might); }
+.might { color: var(--might); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une majeure, une couche</p>
+  <h1>Le Bouclier sacré + Consécration : le sol consacré</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Une majeure ne remplace pas l'animation de sa signature : elle y ajoute une couche, déclarée dans son fichier d'évolution, pour que les majeures se cumulent. <b>Consécration</b> (« Gagne 2 Puissance pendant 2 tours ») garde la colonne divine validée le 07/12 telle quelle. Quand la colonne touche le sol, un cercle de runes consacré s'ouvre sous les pieds du Paladin, puis reste, faible, ses runes tournant lentement, tant qu'il a la Puissance. Quand elle expire, il se referme et s'éteint. Au sol, chaud : jamais un dôme.</p><p><b>Validée par le propriétaire le 07/12.</b> L'Égide durable reprendra ces runes, en bleu, sur un cercle extérieur à celui-ci, qui tourne en sens inverse.</p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt, avec le Paladin livré. Tout ce qui vient de la base (la colonne, l'éclair, les grains, le brillant) est repris tel quel de <a href="https://claude.ai/artifact/LLX7D9qMAPFxkdGtatVN8b">la maquette de la colonne divine</a>. <span class="might">En orange dans les tableaux : la couche</span>, ce que cette maquette propose. Le blason et la languette de la Puissance existent déjà dans le jeu. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#couche">La couche</a><a href="#fin">Deux tours plus tard</a><a href="#comparer">La base</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="couche">
+  <h2>La couche : le cercle de runes</h2>
+  <p class="context">Le joueur appuie sur le Bouclier sacré. Tout se passe comme dans la base : le ciel s'éclaire, la colonne s'abat et touche le sol à 0,16 s, le HUD passe à 8 d'Armure et 54 / 70 PV. <b>À cet impact, le Paladin gagne aussi 2 Puissance</b> : le chiffre ambre du blason passe de 0 à 2, et une languette ⚡ 2 apparaît sur son flanc gauche, celui des bonus. Au même instant, sous ses pieds, <b>le cercle s'ouvre</b> en 0,35 s : un trait orange, la couleur de la Puissance, et un trait d'or plus petit ; entre les deux, douze runes de pixels, posées à plat sur le sol, s'allument une à une quand le trait passe, et une onde orange s'en échappe. Il brille fort sous la colonne, puis <b>se pose à 1,06 s</b> : faible, il respire en 2,2 s, ses runes tournent d'un tour en 24 s, quelques braises montent. Il reste tant que la Puissance tient.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="majeure" data-view="full" aria-label="Le Bouclier sacré avec Consécration, écran entier : la colonne s'abat sur le Paladin, un cercle de runes orange s'ouvre au sol sous lui et reste."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas class="px" data-key="majeure" data-view="ground" aria-label="Le sol sous les pieds du Paladin, ×3 : le cercle de runes qui s'ouvre puis tourne lentement."></canvas></div><figcaption><b>Le sol sous ses pieds, ×3</b>, sans lissage.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas data-key="majeure" data-view="zoom" aria-label="Le Paladin, son HUD et sa languette : le blason passe à 2 de Puissance, la languette ⚡ 2 apparaît sur son flanc gauche."></canvas></div><figcaption><b>Le Paladin, son blason et sa languette.</b></figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Tout le cercle : son rayon (118 px, plus petit que le cercle d'impact de la base, qui s'ouvre jusqu'à 150 px et s'efface), son aplatissement (celui de l'ellipse de la base), ses deux traits, ses douze runes (six dessins de 5 × 5, un pixel de rune fait 3 × 2 px, pour qu'elles paraissent posées au sol), leur rotation d'un tour en 24 s, la respiration en 2,2 s, les braises, l'onde d'ouverture, les 0,35 s pour s'ouvrir et les 0,60 s pour se refermer. Il est dessiné sous le sprite du Paladin : ses pieds et son HUD restent entiers. Le blason à 2 de Puissance est une retouche du HUD d'après la base (<code>hud_puissance.py</code>) ; la languette suit les mesures de <code>status_tabs.dart</code> et de <code>ornament_layout.dart</code>, à l'œil pour l'émoji.</p>
+</section>
+
+<section class="s" id="fin">
+  <h2>Deux tours plus tard : la Puissance expire</h2>
+  <p class="context">Le cercle tient depuis deux tours, faible, ses runes tournant. Quand la Puissance expire, la languette s'efface vers la gauche et le blason repasse à 0. Le cercle <b>se referme sur lui-même</b> en 0,60 s : il rétrécit vers les pieds du Paladin, ses runes s'éteignent une à une, un dernier éclat au centre, puis plus rien. Le reste du HUD et le brillant de la base ne bougent pas ici : seule la Puissance est montrée.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas class="px" data-key="fin" data-view="ground" aria-label="Le sol sous le Paladin, ×3 : le cercle se referme et s'éteint quand la Puissance expire."></canvas></div><figcaption><b>Le sol, ×3.</b> La Puissance expire à 1,20 s de la boucle.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas data-key="fin" data-view="zoom" aria-label="Le Paladin : la languette de la Puissance s'efface, le blason repasse à 0."></canvas></div><figcaption><b>La languette s'efface, le blason repasse à 0.</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="comparer">
+  <h2>La base validée, et avec Consécration</h2>
+  <p class="context">À gauche, le Bouclier sacré validé le 07/12 ; à droite, le même avec Consécration. La séquence est la même, image pour image : la couche ne fait qu'ajouter le cercle et la Puissance, à l'impact de la base.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="crop" aria-label="La base : la colonne divine s'abat sur le Paladin, son Armure passe à 8."></canvas></div><figcaption><b>La base</b> : la colonne divine.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="crop" aria-label="Avec Consécration : la même colonne, plus le cercle de runes au sol et la Puissance à 2."></canvas></div><figcaption><b class="might">Avec Consécration</b> : la même, plus le cercle et ⚡ 2.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment le réaliser</h2>
+  <p class="context">La séquence de base (<code>holy_light</code>, dans la maquette de la colonne divine) ne bouge pas. L'évolution <code>consecration</code> de <code>holy_shield.json</code> déclare sa couche sous <code>"vfx"</code>. Le lecteur joue la séquence de base, puis applique les couches des majeures prises, dans l'ordre où elles ont été prises.</p>
+  <pre><code>{
+  "id": "consecration",
+  "tier": "major",
+  …
+  "vfx": { "persist": { "draw": "runeCircle", "on": "actor", "at": "ground", "while": "might" } }
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Verbe</th><th>Ce qu'il change</th><th>Les majeures</th></tr></thead>
+      <tbody>
+        <tr><td><code>repeat</code></td><td>Qui est touché : la séquence de base rejouée sur chaque cible.</td><td>Rayonnement, Fauchage, Nova</td></tr>
+        <tr><td><code>amplify</code></td><td>Avec quelle force : la même séquence, plus lourde.</td><td>Dévastation, Surcharge</td></tr>
+        <tr class="layer"><td><code>persist</code></td><td>Ce qui reste, lié à un statut : un élément posé à l'impact, qui dure tant que le statut tient.</td><td>Consécration (ici), Sentence, Égide durable, et les autres majeures qui posent un statut</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>Les champs</td><td><code>draw</code> : un effet Dart nommé, <code>runeCircle</code>, par la porte de sortie du document des effets (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>, §4). <code>on</code> : sur qui, l'acteur. <code>at</code> : au sol, sous le sprite. <code>while</code> : le statut qui le tient en vie. Il s'ouvre à l'impact de la séquence de base (0,16 s) : c'est le moment par défaut d'une couche <code>persist</code>.</td></tr>
+        <tr><td>Le cercle</td><td>Un composant Flame d'état, posé sur l'entité du héros, avec une priorité plus basse que son sprite. Il lit l'état Riverpod : ouvert tant que le statut <code>while</code> est là, refermé quand il tombe. Des traits, des pixels et une lueur, sans shader ni image. Il ne possède aucune règle : il rend un état. Relancer Consécration quand le cercle est déjà là : pas de deuxième cercle, il brille de nouveau.</td></tr>
+        <tr class="hit"><td>À trancher</td><td><code>"while": "might"</code> lie le cercle au statut, <b>quelle que soit sa source</b>. Une carte qui donne de la Puissance garderait donc le cercle ouvert plus longtemps ; elle ne l'ouvrirait pas, puisqu'il ne s'ouvre qu'à l'impact du Bouclier sacré. Le lier à la seule Puissance posée par Consécration demanderait que le statut retienne sa source. Décision de construction.</td></tr>
+        <tr><td>La Puissance</td><td>Rien à écrire : le blason (<code>hero_crest.dart</code>) affiche déjà la Puissance effective, la languette (<code>status_tabs.dart</code>) existe déjà. Comme l'Armure de la base, leur affichage attend l'impact : la même décision de construction.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la couche et ses fautes (un verbe, un effet nommé ou un statut inconnus), la séquence de base inchangée sous la couche, et la condition du cercle (ouvert avec le statut, refermé après). Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms <code>persist</code>, <code>runeCircle</code> et leurs champs sont à écrire avec le reste du document. Le cercle reste au sol et chaud, pour ne pas se confondre avec Égide durable : depuis le 07/12, celle-ci reprend ces runes en bleu, sur un cercle extérieur qui tourne en sens inverse, et les deux peuvent tenir en même temps sans se chevaucher.</p>
+</section>
+
+<footer>
+  <p>Le décor, les ennemis, le Paladin, son HUD et la main viennent de la maquette de la colonne divine (<code>../2026-12-07_paladin_lueur_divine/</code>, publiée en privé : <a href="https://claude.ai/artifact/LLX7D9qMAPFxkdGtatVN8b">https://claude.ai/artifact/LLX7D9qMAPFxkdGtatVN8b</a>), recopiés ici avec son HUD d'après (<code>hud_apres.py</code>) ; le blason à 2 de Puissance en est une retouche (<code>hud_puissance.py</code>). La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_paladin_bouclier_consecration.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature et la majeure (<code>classes/paladin/skills/holy_shield.json</code> : 8 d'Armure, 2 PV ; <code>consecration</code>, 2 Puissance pendant 2 tours), la couleur de la Puissance (<code>effect_icons.json</code>, <code>status:might</code>, orangeAccent), l'émoji ⚡ et le ton vert des bonus (<code>status_readout.dart</code>), la languette et sa place (<code>status_tabs.dart</code>, <code>ornament_layout.dart</code>, <code>ornament_paint.dart</code>), le blason (<code>hero_crest.dart</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.ConsecrationRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [520, 230, 880, 680, 1], zoom: [790, 520, 340, 470, 1], ground: [820, 880, 280, 100, 3] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["", "La colonne s'abat", T.drop, T.impact, "Comme dans la base : le ciel s'éclaire, la colonne tombe et touche le sol."],
+  ["hit", "L'impact", T.impact, T.impact + 0.35, "8 d'Armure, 2 PV, le « +8 » ; avec la couche, le blason passe à ⚡ 2 et la languette ⚡ 2 apparaît sur le flanc gauche."],
+  ["layer", "Le cercle s'ouvre", T.impact, T.impact + T.open, "Sous ses pieds, les deux traits s'ouvrent, les runes s'allument une à une, une onde orange s'en échappe."],
+  ["layer", "Il brille, puis se pose", T.impact + T.open, T.impact + T.settle, "Il brille fort sous la colonne, puis baisse avec elle."],
+  ["", "La colonne s'efface ; il brille", T.impact + T.hold, T.end, "Comme dans la base : la colonne s'amincit et s'efface ; le Paladin brille, tant que le bonus tient."],
+  ["layer", "Il reste", T.impact + T.settle, "tant que la Puissance tient", "Faible, il respire en 2,2 s ; ses runes tournent d'un tour en 24 s ; quelques braises montent. Un état du héros, pas une étape de la séquence."],
+  ["layer", "Il se referme", "à l'expiration", "+ " + fr(T.close) + " s", "La languette s'efface, le blason repasse à 0 ; le cercle rétrécit, ses runes s'éteignent, un dernier éclat au centre."],
+];
+const cell = (v) => typeof v === "string" ? v : fr(v) + " s";
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + cell(a) + "</td><td class=\"num\">" + cell(b) + "</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.impact + 1.2; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "appui + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage de la démo de la Démence</title>
+<style>
+/* La table de montage de la video de la Demence : elle compose chaque image en 1920 x 1080 avec rendu.js et
+   l'encode en H.264 avec WebCodecs, image par image, a son horodatage exact. Les images encodees partent en POST vers
+   montage_video.py, qui les range dans un MP4. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.DemenceRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const BEAT = "#d84a4a";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, A0 = T.attack;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au ralenti ×4. */
+function clockOf(s, loops, w0, w1, cyc) {
+  const c = cyc || R.CYCLE, real = loops * c;
+  if (s < real) return { t: s % c, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (loops, w0, w1, cyc) => loops * (cyc || R.CYCLE) + (w1 - w0) * 4 + 0.5;
+
+/* Les deux coups d'un battement, sur une frise : deux traits rouges, le second plus court. */
+function beatMarks(X, at, y, h, strength, lit) {
+  ctx.fillStyle = BEAT; ctx.globalAlpha = lit ? 1 : 0.35;
+  ctx.fillRect(X(at) - 2, y + h * (1 - strength), 5, h * strength);
+  ctx.fillRect(X(at + T.gap) - 2, y + h * (1 - 0.75 * strength), 5, h * 0.75 * strength);
+  ctx.globalAlpha = 1;
+}
+
+/* La frise du cri : le moteur de la base, puis la couche de Demence, avec le curseur du temps. */
+function timeline(rel, y) {
+  const x0 = 330, x1 = 1860, a = -0.05, b = 1.35;
+  const X = (r) => x0 + (r - a) / (b - a) * (x1 - x0);
+  text("La base", x0 - 16, y + 23, 22, CYAN, "600", "right");
+  text("Démence", x0 - 16, y + 93, 22, ACCENT, "600", "right");
+  ctx.fillStyle = "#25232e"; ctx.fillRect(x0, y, x1 - x0, 30); ctx.fillRect(x0, y + 70, x1 - x0, 30);
+  ctx.fillStyle = "#ff5252"; ctx.globalAlpha = rel >= T.cry ? 1 : 0.35;
+  ctx.fillRect(X(T.cry) + 1, y + 6, X(T.cry + 0.6) - X(T.cry) - 2, 18);
+  ctx.fillStyle = "#c9a24a"; ctx.globalAlpha = rel >= T.card ? 1 : 0.35;
+  ctx.fillRect(X(T.card) + 1, y + 24, X(T.card + T.cardFly) - X(T.card) - 2, 6);
+  ctx.fillStyle = "#ff8a50"; ctx.globalAlpha = rel >= T.aura ? 0.6 : 0.2;
+  ctx.fillRect(X(T.cry + 0.6), y + 10, x1 - X(T.cry + 0.6) - 2, 10);
+  ctx.globalAlpha = 1;
+  text("le cri, la carte, puis l'aura de la Puissance →", X(T.cry) + 4, y + 52, 18, rel >= T.cry ? CYAN : MUTED, "600");
+  ctx.fillStyle = "rgba(255,191,64,0.25)";
+  ctx.fillRect(X(T.beat1), y + 74, x1 - X(T.beat1) - 2, 22);
+  beatMarks(X, T.beat1, y + 72, 26, 1, rel >= T.beat1);
+  text("le premier battement, ✊ 1  " + fr(T.beat1) + " s", X(T.beat1) + 4, y + 126, 20, rel >= T.beat1 ? ACCENT : MUTED, "600");
+  text("puis la braise ; battement sourd à " + fr(T.beat1 + T.slow) + " s →", X(T.beat1) + 4, y + 154, 20, MUTED, "600");
+  ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(X(T.cry), y - 4); ctx.lineTo(X(T.cry), y + 104); ctx.stroke();
+  text("le cri : +2 Puissance, le statut posé  " + fr(T.cry) + " s", X(T.cry) + 8, y - 12, 22, rel >= T.cry ? "#ff8a8a" : MUTED, "700");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(X(Math.max(a, Math.min(b, rel))) - 2, y - 6, 4, 112);
+  text("appui + " + fr(Math.max(0, rel)) + " s", x1, y - 12, 22, rel >= 0 ? INK : MUTED, "600", "right");
+}
+
+/* La frise d'un debut de tour, sur toute la boucle de la scene. */
+function turnline(t, y, last) {
+  const x0 = 330, x1 = 1860, a = 0, b = R.CYCLES[last ? "tour3" : "tour1"];
+  const X = (r) => x0 + (r - a) / (b - a) * (x1 - x0);
+  text("Démence", x0 - 16, y + 23, 22, ACCENT, "600", "right");
+  text("Puissance", x0 - 16, y + 93, 22, CYAN, "600", "right");
+  ctx.fillStyle = "#25232e"; ctx.fillRect(x0, y, x1 - x0, 30); ctx.fillRect(x0, y + 70, x1 - x0, 30);
+  ctx.fillStyle = "rgba(255,191,64,0.25)";
+  ctx.fillRect(x0, y + 4, (last ? X(T.leave + T.out) : x1) - x0, 22);
+  beatMarks(X, 0.2, y + 2, 26, 0.45, t >= 0.2);
+  beatMarks(X, T.pulse, y + 2, 26, 1, t >= T.pulse);
+  beatMarks(X, last ? T.last : T.pulse + T.slow, y + 2, 26, 0.45, t >= (last ? T.last : T.pulse + T.slow));
+  ctx.fillStyle = "#ff8a50"; ctx.globalAlpha = t >= T.gain ? 1 : 0.35;
+  ctx.fillRect(X(T.gain), y + 76, x1 - X(T.gain) - 2, 18);
+  ctx.globalAlpha = 1;
+  text("+1 ⚡, l'aura de la base revient pour ce tour →", X(T.gain) + 8, y + 92, 18, BG, "700");
+  ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(X(T.turn), y - 4); ctx.lineTo(X(T.turn), y + 104); ctx.stroke();
+  text("début du tour  " + fr(T.turn) + " s", X(T.turn) - 8, y - 12, 22, t >= T.turn ? "#ff8a8a" : MUTED, "700", "right");
+  text("la braise, ✊ 1 seule", x0 + 6, y + 52, 18, MUTED, "600");
+  text("le battement fort  " + fr(T.pulse) + " s", X(T.pulse) + 6, y + 52, 18, t >= T.pulse ? ACCENT : MUTED, "600");
+  if (last) text("le dernier, la braise s'éteint, ✊ part  " + fr(T.last) + " s", X(T.last) + 6, y + 126, 20, t >= T.last ? ACCENT : MUTED, "600");
+  else text("puis un battement sourd toutes les 1,5 s", X(T.pulse + T.slow) - 200, y + 126, 20, MUTED, "600");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(X(Math.max(a, Math.min(b, t))) - 2, y - 6, 4, 112);
+}
+
+const T1 = R.CYCLES.tour1, T3 = R.CYCLES.tour3;
+const SEGMENTS = [
+  { dur: 4.5, draw: () => card([
+    ["Hero's Draft · effets visuels · une majeure, une couche", 140, 330, 32, ACCENT, "600"],
+    ["La Posture de rage + Démence :", 140, 440, 78, INK, "700"],
+    ["le cœur qui bat", 140, 535, 78, INK, "700"],
+    ["Décor de la forêt, vrais sprites, le Berserker tel qu'il est livré, en 1080p.", 140, 640, 30, INK],
+    ["Ce qui est nouveau est une proposition. C'est une maquette, pas une capture du jeu.", 140, 700, 26, MUTED],
+  ]) },
+  { dur: 8, draw: () => card([
+    ["L'idée", 140, 220, 40, ACCENT, "700"],
+    ["Démence : pendant 3 tours, le Berserker gagne 1 Puissance au début du tour.", 140, 310, 42, INK, "700"],
+    ["Elle ne remplace pas le cri de guerre validé : elle y ajoute une couche,", 140, 372, 42, INK, "700"],
+    ["un état du héros lié au statut, qui bat comme un cœur.", 140, 434, 42, INK, "700"],
+    ["Au cri : le premier battement, double ; l'aura et les griffures pulsent, les bords palpitent ; ✊ 1  " + fr(T.beat1) + " s", 140, 530, 30, ACCENT, "600"],
+    ["Entre les tours : une braise sourde sur les griffures, un battement lent toutes les 1,5 s", 140, 575, 30, ACCENT, "600"],
+    ["Au début de chaque tour : le battement fort, +1 Puissance, l'aura de la base revient", 140, 620, 30, ACCENT, "600"],
+    ["Après le troisième : un dernier battement, faible ; la braise s'éteint, ✊ part", 140, 665, 30, ACCENT, "600"],
+    ["Idée retenue par le propriétaire le 07/12, construite sur le cri de guerre validé (version 2).", 140, 760, 28, INK, "600"],
+    ["En cyan : ce que la base dessine déjà. En orange : ce que la couche ajoute.", 140, 850, 26, MUTED],
+  ]) },
+  { dur: 2 * R.CYCLE + 0.3, draw: (s) => {
+    header("Le cri de guerre avec Démence", false);
+    panel("majeure", s % R.CYCLE, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("Le cri de la base, puis, à " + fr(T.beat1) + " s, le premier battement : boum-boum.", 200, 1030, 28, MUTED);
+  } },
+  { dur: lengthOf(1, A0 - 0.1, A0 + 1.3), draw: (s) => {
+    const c = clockOf(s, 1, A0 - 0.1, A0 + 1.3);
+    header("Le premier battement, de près", c.slow);
+    panel("majeure", c.t, [460, 380, 1000, 700], [60, 110, 1000, 700]);
+    panel("majeure", c.t, [880, 660, 160, 140], [1120, 110, 480, 420]);
+    text("Le dos, ×3 sans lissage", 1120, 570, 26, MUTED, "600");
+    text("Deux coups, " + fr(T.gap) + " s d'écart, le second", 1120, 615, 24, MUTED);
+    text("à 75 % : l'aura gonfle, les griffures", 1120, 647, 24, MUTED);
+    text("reflambent, l'écran descend de 2 px.", 1120, 679, 24, MUTED);
+    timeline(c.t - A0, 858);
+  } },
+  { dur: lengthOf(1, T.turn - 0.1, T.gain + 0.9, T1), draw: (s) => {
+    const c = clockOf(s, 1, T.turn - 0.1, T.gain + 0.9, T1);
+    header("Un début de tour : le battement fort", c.slow);
+    panel("tour1", c.t, [460, 380, 1000, 700], [60, 110, 1000, 700]);
+    text("Entre les tours, la Puissance du cri a expiré :", 1120, 190, 28, INK);
+    text("pas d'aura. Les griffures gardent une braise", 1120, 230, 28, INK);
+    text("sourde, qui bat lentement. ✊ 1 est seule.", 1120, 270, 28, INK);
+    text("Le tour commence : le battement fort.", 1120, 350, 28, INK);
+    text("L'aura gonfle, les griffures flambent, l'écran", 1120, 390, 28, INK);
+    text("descend de 3 puis 2 px, les bords palpitent.", 1120, 430, 28, INK);
+    text("+1 Puissance : le blason passe à 1, ⚡ 1 sort.", 1120, 510, 28, INK);
+    text("L'aura de la base revient pour ce tour :", 1120, 590, 26, ACCENT, "600");
+    text("elle est liée à la Puissance, la couche", 1120, 626, 26, ACCENT, "600");
+    text("n'a rien à dessiner pour elle.", 1120, 662, 26, ACCENT, "600");
+    text(c.t >= T.gain ? "Puissance : 1" : "Puissance : 0", 1120, 760, 40, c.t >= T.gain ? ACCENT : MUTED, "700");
+    turnline(c.t, 880, false);
+  } },
+  { dur: lengthOf(1, T.last - 0.2, T.leave + T.out + 0.3, T3), draw: (s) => {
+    const c = clockOf(s, 1, T.last - 0.2, T.leave + T.out + 0.3, T3);
+    header("Le troisième tour : la fin de la Démence", c.slow);
+    panel("tour3", c.t, [460, 380, 1000, 700], [60, 110, 1000, 700]);
+    text("Le troisième début de tour joue le battement", 1120, 190, 28, INK);
+    text("fort et donne sa dernière Puissance.", 1120, 230, 28, INK);
+    text("À " + fr(T.last) + " s, un dernier battement, faible.", 1120, 310, 28, INK);
+    text("Puis la braise s'éteint en " + fr(T.out, 1) + " s, une volute", 1120, 350, 28, INK);
+    text("de fumée monte du dos, la languette ✊ part", 1120, 390, 28, INK);
+    text("et ⚡ remonte à sa place.", 1120, 430, 28, INK);
+    text("L'aura de la Puissance reste jusqu'à la fin", 1120, 510, 26, MUTED);
+    text("de ce tour, comme dans la base.", 1120, 546, 26, MUTED);
+    text(c.t >= T.leave ? "Démence finie" : "Démence : dernier tour", 1120, 660, 40, c.t >= T.leave ? MUTED : ACCENT, "700");
+    turnline(c.t, 880, true);
+  } },
+  { dur: lengthOf(1, A0 - 0.1, A0 + 1.2), draw: (s) => {
+    const c = clockOf(s, 1, A0 - 0.1, A0 + 1.2);
+    header("Sans Démence, et avec : le même cri", c.slow);
+    text("Sans Démence", 60, 170, 34, INK, "700");
+    text("Avec Démence", 980, 170, 34, ACCENT, "700");
+    panel("base", c.t, [520, 400, 880, 680], [60, 200, 880, 680]);
+    panel("majeure", c.t, [520, 400, 880, 680], [980, 200, 880, 680]);
+    const rel = c.t - A0;
+    text(rel >= T.cry ? fr(T.cry) + " s" : "…", 60, 960, 60, INK, "700");
+    text(rel >= T.beat1 ? fr(T.beat1) + " s" : "…", 980, 960, 60, ACCENT, "700");
+    text("le cri validé, puis l'aura", 260, 955, 26, MUTED);
+    text("le premier battement s'ajoute ; ✊ 1 sort", 1180, 955, 26, MUTED);
+    text("appui + " + fr(Math.max(0, rel)) + " s", 960, 1040, 30, rel >= 0 ? INK : MUTED, "600", "center");
+  } },
+  { dur: 10, draw: () => card([
+    ["Comment le réaliser · les données", 140, 150, 40, ACCENT, "700"],
+    ["Aucune image à produire : une ligne dans l'évolution berserk de la signature.", 140, 222, 32, INK, "700"],
+    ["classes/berserker/skills/rage_form.json", 180, 290, 26, CYAN], ["l'évolution berserk, la majeure Démence", 1000, 290, 26, CYAN],
+    ["\"vfx\": { \"persist\": { \"draw\": \"heartbeat\", \"on\": \"actor\", \"while\": \"might_regen\", \"pulse\": \"statusTick\" } }", 180, 345, 26, CYAN],
+    ["persist : le même verbe que Sentence, Consécration et l'Égide durable ; heartbeat est nouveau.", 180, 410, 26, INK],
+    ["while: \"might_regen\" : la braise vit tant que dure le statut, quelle que soit sa source.", 180, 450, 26, INK],
+    ["pulse: \"statusTick\" : le battement fort, chaque fois que le statut agit, au début du tour.", 180, 490, 26, INK],
+    ["Le cri : rien, la séquence war_cry validée est jouée telle quelle.", 180, 560, 26, INK],
+    ["L'aura aux débuts de tour : rien, elle est liée à la Puissance (might) et revient d'elle-même.", 180, 600, 26, INK],
+    ["Le coup sourd : la secousse de la base, réglée autrement (verticale, 3 px, 0,11 s), une pulsation.", 180, 640, 26, INK],
+    ["La vignette et l'onde au sol : celles du cri, en rouge sombre.", 180, 680, 26, INK],
+    ["À trancher : comment le composant apprend que le statut a agi (un signal, ou le gain de Puissance lu).", 140, 760, 26, INK, "600"],
+    ["Les languettes : ✊ (might_regen) et ⚡ (might), status_readout.dart ; leur ordre est approché.", 140, 810, 26, INK],
+    ["Tests (D77) : la lecture de la couche, sa condition, le battement à chaque action du statut.", 140, 860, 26, MUTED],
+    ["Une esquisse : les noms et les réglages restent à écrire avec le reste du document des effets.", 140, 940, 26, MUTED],
+  ]) },
+  { dur: 6, draw: () => card([
+    ["Ce que la maquette montre", 140, 250, 40, ACCENT, "700"],
+    ["Le cri de guerre validé, tel quel ; puis à " + fr(T.beat1) + " s, un battement de cœur double :", 140, 340, 32, INK],
+    ["l'aura et les griffures pulsent, l'écran descend de 2 px, les bords palpitent en rouge sombre ; ✊ 1 sort.", 140, 400, 32, INK],
+    ["Entre les tours, une braise sourde qui bat lentement ; au début de chaque tour, le battement fort,", 140, 460, 32, INK],
+    ["+1 Puissance et l'aura qui revient. Après le troisième, la braise s'éteint.", 140, 520, 32, INK],
+    ["Validée par le propriétaire le 08/12.", 140, 620, 40, ACCENT, "700"],
+    ["La page interactive, avec le ralenti, la pause et la bascule :", 140, 690, 28, MUTED],
+    ["docs/presentations/2026-12-07_berserker_posture_demence/", 140, 735, 28, CYAN],
+  ]) },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+R.load().then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  window.SEGMENTS = SEGMENTS;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>

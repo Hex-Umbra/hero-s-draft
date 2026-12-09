@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Projectile magique + Nova : trois traits par ennemi</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : un mage de dos lance neuf traits violets en spirale depuis le cristal de son bâton, trois vers chacun des trois ennemis, qui sont touchés ensemble. On la rejoue en boucle, au ralenti ou en pause, avec la ligne de temps, la comparaison avec la signature sans sa majeure et une esquisse des données. Fiche d'effet spécial, storyboard de sort.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idée du propriétaire, montrée en maquette animée
+   IDEA    les mêmes codes que la base validée du 09/12 et les couches du Paladin et du Berserker (07/12)
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Mage livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une couche de majeure, une maquette</p>
+  <h1>Le Projectile magique + Nova : trois traits par ennemi</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Nova, une majeure du Projectile magique, fait toucher tous les ennemis. La couche ne dessine rien de neuf : elle <b>répète la volée par ennemi touché</b>. Le sceau du dos et le cristal du bâton s'allument comme dans la base, le cristal se charge, puis neuf traits en jaillissent ensemble, trois par ennemi. Chaque trio suit ses courbes jusqu'au centre de <b>son</b> ennemi, et les trois trios touchent en même temps : un éclat par ennemi, une seule secousse de l'écran, un « -5 » sur chacun. C'est le verbe de Rayonnement, pour le Châtiment du Paladin, et de Fauchage, pour la Frappe téméraire du Berserker.</p><p>La base, les traits arcaniques, a été <b>validée par le propriétaire le 09/12</b>, qui a demandé ensuite les couches de ses majeures. <b>Validée par le propriétaire le 09/12.</b></p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt, avec la base validée en regard. Le Mage est son sprite livré, sans retouche ; le cristal et le sceau sont lus dans son image, comme dans la base. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#nova">Nova</a><a href="#temps">Les temps</a><a href="#comparer">Sans Nova</a><a href="#donnees">Les données</a></nav>
+</div>
+
+<section class="s" id="nova">
+  <h2>Neuf traits, trois cibles</h2>
+  <p class="context">Le joueur touche le Projectile magique, puis le Kobold : avec Nova, la signature vise tous les ennemis, et les trois s'entourent du contour ambre. Le sceau et le cristal s'allument, le cristal se charge. Neuf traits en jaillissent dans un éclair et tournent un instant autour de lui. Chaque trio part dans son secteur, pour que les neuf courbes ne s'emmêlent pas :</p>
+  <ul class="context">
+    <li><b>Le Kobold</b>, à gauche : par en dessous, par le haut, et par sa droite, entre lui et le Gobelin.</li>
+    <li><b>Le Gobelin</b>, au-dessus du Mage : par sa gauche, par en dessous, par sa droite.</li>
+    <li><b>Le Rat</b>, à droite : par en dessous, par sa droite basse, et par le haut, entre le Gobelin et lui.</li>
+  </ul>
+  <p class="context">Chaque trait finit au centre de son ennemi, à moins de 10 px du point visé. Les neuf touchent ensemble, à 0,52 s comme dans la base : un éclat violet par ennemi (plus petit sur le Rat, à sa taille), la réaction de chacun, un « -5 » sur chacun, et une seule secousse de l'écran, un peu plus forte que celle de la base (7 px pendant 0,18 s, contre 5 px pendant 0,14 s). La carte piochée arrive ; le cristal et le sceau s'éteignent.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="Écran entier : neuf traits violets jaillissent du cristal du bâton du Mage, trois vers chaque ennemi, et les touchent ensemble."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="line" aria-label="Les trois ennemis et le Mage."></canvas></div><figcaption><b>Les trois ennemis et le Mage.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="kobold" aria-label="Zoom ×2 sur le Kobold."></canvas></div><figcaption><b>Le Kobold, ×2</b>, sans lissage.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="gobelin" aria-label="Zoom ×2 sur le Gobelin."></canvas></div><figcaption><b>Le Gobelin, ×2</b>.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="rat" aria-label="Zoom ×2 sur le Rat."></canvas></div><figcaption><b>Le Rat, ×2</b>.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="temps">
+  <h2>Les temps</h2>
+  <p class="context">En secondes depuis le toucher de la cible. Ce sont ceux de la base : la couche ne retarde rien, elle multiplie les traits et les impacts.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Les six nouvelles courbes : le trio du Kobold garde deux courbes de la base et en prend une nouvelle, entre lui et le Gobelin, car la troisième courbe de la base passait au-dessus du Gobelin. Le point visé de chaque ennemi, 16 px au-dessus de son centre, 8 px pour le Rat. L'éclat du Rat, réduit aux trois quarts. La secousse unique, de 7 px. Les impacts sont simultanés : décalés, ils auraient brouillé l'idée d'une seule nova.</p>
+  <p class="assume"><b>Ce qui est simplifié</b>, comme dans la base : la carte piochée est un dos de carte qui vole jusqu'au bout de la main, sans la réarranger ; les barres de vie restent pleines après les « -5 » ; les médaillons gardent les épées croisées des maquettes.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Sans Nova, et avec</h2>
+  <p class="context">À gauche, la base validée : trois traits sur le Kobold. À droite, la couche : la même volée, une fois par ennemi.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="line" aria-label="La base : trois traits sur le Kobold."></canvas></div><figcaption><span class="big">3 traits</span><br><b>La base</b> : une cible.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="line" aria-label="Avec Nova : neuf traits sur trois ennemis."></canvas></div><figcaption><span class="big">9 traits</span><br><b>Avec Nova</b> : trois par ennemi.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="donnees">
+  <h2>Les données</h2>
+  <p class="context">La majeure ne déclare qu'un verbe. Elle change déjà la cible de la signature (<code>"target": "allEnemies"</code>) ; son bloc <code>vfx</code> dit au moteur de rejouer la volée et l'impact pour chaque ennemi touché, au lieu d'une fois. Le reste de la séquence, l'allumage, la charge, la pioche et l'extinction, ne se joue qu'une fois.</p>
+  <pre><code>{
+  "id": "nova",
+  "tier": "major",
+  "name_fr": "Nova",
+  "description_fr": "Touche tous les ennemis",
+  "target": "allEnemies",
+  "vfx": { "repeat": "perTarget", "steps": ["volley", "impact"], "shake": "once", "shakeScale": 1.4 }
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Champ</th><th>Ce qu'il dit</th></tr></thead>
+      <tbody>
+        <tr><td><code>repeat</code></td><td><code>"perTarget"</code> : les étapes nommées se jouent une fois par ennemi touché, en même temps. Le même verbe que Rayonnement et Fauchage.</td></tr>
+        <tr><td><code>steps</code></td><td>Les étapes répétées : la volée des trois traits (<code>volley</code>) et l'impact (<code>arcaneBurst</code>). Les courbes de chaque copie se choisissent dans le secteur de son ennemi.</td></tr>
+        <tr><td><code>shake</code></td><td><code>"once"</code> : une seule secousse pour tous les impacts, plus forte d'un facteur <code>shakeScale</code>, au lieu d'une par ennemi.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture du bloc et ses fautes (une étape répétée qui n'existe pas), le nombre de copies (trois ennemis, neuf traits), l'arrivée de chaque copie sur son ennemi, l'impact à 0,52 s pour tous. Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms <code>steps</code>, <code>shake</code> et <code>shakeScale</code> sont à écrire avec le reste du document (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>). Aucune majeure n'exclut Nova : si elle se cumule avec Surcharge, les deux couches se combineraient (un orbe par ennemi), ce que cette maquette ne montre pas.</p>
+</section>
+
+<footer>
+  <p>La base, ses sprites, son décor, ses médaillons et son moteur viennent de la maquette validée des traits arcaniques (<code>../2026-12-09_mage_projectile_traits/</code>), recopiés ici sans retouche. <code>rendu.js</code> y ajoute les six courbes et la répétition par ennemi ; la scène <code>base</code> rejoue la base à l'identique. <code>video.html</code>, la table de montage, encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_mage_projectile_nova.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature (<code>classes/mage/skills/magic_missile.json</code> : 5 dégâts et 1 carte piochée, 1 mana, recharge de 2 tours) et sa majeure Nova (« Touche tous les ennemis », <code>"target": "allEnemies"</code>), la couleur de la classe (<code>classes/mage/class.json</code> : #9C27B0), le sprite (<code>classes/mage/combat.png</code>, lu sans être modifié), la secousse et l'éclat rouge des cibles (<code>shakeAndFlashAnimation</code>, <code>combat_entity.dart</code>), le contour ambre (<code>silhouette_fx.dart</code>), les nombres flottants (<code>floating_text.dart</code>). Les autres couches du verbe : <code>../2026-12-07_paladin_chatiment_rayonnement/</code>, <code>../2026-12-07_berserker_frappe_temeraire_fauchage_haches/</code>. C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.NovaRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], line: [330, 150, 1300, 640, 1], kobold: [400, 260, 320, 380, 2],
+  gobelin: [830, 250, 260, 300, 2], rat: [1230, 380, 260, 260, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["", "L'éveil", T.press - T.attack, 0, "Le joueur touche le Projectile magique : le sceau et le cristal s'éveillent. Avec Nova, les trois ennemis s'entourent du contour ambre quand il touche le Kobold."],
+  ["engine", "L'allumage", 0, T.ignite, "Le sceau et le cristal s'allument en violet. Le médaillon passe en recharge, « 2 »."],
+  ["engine", "La charge", T.ignite, T.launch, "La lueur du cristal enfle, des éclats sont aspirés vers son cœur blanc."],
+  ["engine", "Le départ", T.launch, T.launch + 0.06, "Un éclair sur le cristal ; neuf traits en jaillissent et tournent autour de lui. Le Mage recule de 5 px vers le haut."],
+  ["engine", "Le vol", T.launch, T.impact, "Trois trios, chacun dans le secteur de son ennemi, chaque trait sur sa courbe, une traînée qui scintille."],
+  ["hit", "Les impacts", T.impact, T.impact + 0.45, "Les neuf traits touchent ensemble, trois sur chaque ennemi : un éclat par ennemi, la réaction de chacun, un « -5 » sur chacun ; une seule secousse de l'écran (" + T.shakeNovaAmp + " px, " + fr(T.shakeNova) + " s)."],
+  ["engine", "La pioche", T.card, T.card + T.cardFly, "La carte piochée vole de la pioche au bout de la main."],
+  ["engine", "L'extinction", T.dim0, T.dim0 + T.dim, "Le cristal et le sceau s'éteignent."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(b) + " s</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.impact + 0.05; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "toucher + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

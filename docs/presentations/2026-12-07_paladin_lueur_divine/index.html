@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Bouclier sacré : une colonne divine s'abat du ciel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idée du propriétaire, montrée en maquette animée
+   IDEA    les mêmes codes que les maquettes des Frappes du 04/12 et du crachat du Slime
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Paladin livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une idée, une maquette</p>
+  <h1>Le Bouclier sacré : une colonne divine s'abat du ciel</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Plutôt qu'une planche où le Paladin lève son écu, une animation faite par le jeu. Le joueur lance la signature, le Paladin ne bouge pas : c'est le ciel qui répond. Une colonne de lumière droite s'abat d'un coup du haut de l'écran sur lui, jusqu'au sol, et il reçoit son Armure et ses PV. Ensuite, tant que le bonus tient, le Paladin brille.</p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt. Le Paladin y est son sprite livré, sans aucune retouche : tout ce qui bouge est dessiné par le moteur, en cyan dans les tableaux. Ce qui existe déjà vient du code : l'icône d'écu qui monte de la pile aujourd'hui, le nombre flottant, les valeurs de la signature. Le reste est une proposition. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#colonne">La colonne</a><a href="#comparer">Aujourd'hui</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="colonne">
+  <h2>La colonne divine proposée</h2>
+  <p class="context">Le joueur appuie sur le bouton de la signature, à gauche du héros. Au bord haut de l'écran, au-dessus du Paladin, le ciel s'éclaire. À 0,06 s, une colonne de lumière droite, de largeur constante, s'abat du haut de l'écran : son front blanc descend en accélérant et touche le sol sous le Paladin à 0,16 s, en 0,10 s. Des grains tombent dedans, plus vite qu'elle. À l'impact, un éclat sur son dos, un éclair doré sur lui, la colonne qui s'élargit un instant, un cercle qui s'ouvre sous ses pieds, une bande de lumière qui descend de son casque à ses pieds. Le HUD passe à 8 d'Armure et 54 / 70 PV, avec le « +8 » d'aujourd'hui. La colonne tient 0,14 s, puis s'amincit vers son axe et s'efface ; des grains verts montent de lui, pour le soin. La lumière est finie vers 1,1 s. <b>Le Paladin, lui, se met à briller à 0,30 s et brille tant que le bonus tient</b> : un halo doré qui respire autour de sa silhouette, un liseré clair au bord, un reflet qui passe sur lui toutes les 1,8 s, des étincelles qui s'allument une à une sur le métal de son armure.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="La colonne divine proposée, écran entier : une colonne de lumière droite s'abat du ciel sur le Paladin et son Armure passe à 8."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="light" aria-label="Du ciel au Paladin : la colonne qui s'abat, tient puis s'efface."></canvas></div><figcaption><b>Du ciel au Paladin.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="zoom" aria-label="Zoom ×2 sur le Paladin : l'éclair, la bande qui descend sur lui, le cercle au sol, puis son brillant."></canvas></div><figcaption><b>Le Paladin, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Toute la ligne de temps : la colonne qui s'abat en 0,10 s, l'impact quand elle touche le sol, ses 0,14 s pleine et ses 0,45 s pour s'effacer. Sa largeur, 132 px (110 px, élargie de 20 % à la demande du propriétaire), et son front blanc. Elle est plus faible en haut qu'en bas : le Gobelin se tient juste au-dessus du Paladin, et elle le traverse forcément ; il reste lisible. L'éclair, la bande et le voile restent légers, pour que la cape blanche ne vire pas au blanc pur. Le nombre et la durée des grains. Tout le brillant : la teinte et le flou du halo, sa respiration en 1,5 s, le liseré de 2 px, le reflet toutes les 1,8 s, sept étincelles au plus, choisies sur le métal clair, hors de la cape. Le HUD d'après (8 d'Armure, 54 / 70 PV) est une retouche de la capture du jeu (<code>hud_apres.py</code>).</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Aujourd'hui, et proposé</h2>
+  <p class="context">Aujourd'hui, une signature qui n'attaque pas fait monter une icône du haut de la pile du héros : pour une signature qui donne de l'Armure, un écu bleu de 40 px qui monte de 65 px en 1,1 s, grossit à 1,4 puis revient, et s'efface. L'Armure, le soin et le « +8 » arrivent à l'appui ; le soin n'a pas de texte.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="actuel" data-view="crop" aria-label="Aujourd'hui : un écu bleu monte de la pile du Paladin, l'Armure passe à 8 à l'appui."></canvas></div><figcaption><span class="big">0,00 s</span><br><b>Aujourd'hui</b> : de l'appui à l'Armure.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="Proposé : une colonne de lumière s'abat du ciel sur le Paladin, l'Armure passe à 8 à l'impact."></canvas></div><figcaption><span class="big">0,16 s</span><br><b>Proposé</b> : de l'appui à l'Armure affichée ; la lumière s'efface vers 1,1 s.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment le réaliser</h2>
+  <p class="context">Aucune image à produire : le Paladin garde son sprite, et la séquence suffit. Elle entre dans le système du document de conception (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>, §4). <code>flash</code>, <code>particles</code> et <code>effect</code> y sont déjà. Il ne manque qu'<b>un effet Dart nommé</b>, par la porte de sortie du document : <code>holy_column</code>, le ciel qui s'éclaire, la colonne qui s'abat, tient et s'efface, le cercle au sol et la bande qui descend sur l'acteur. La signature porte déjà un champ <code>"animation": "buff"</code> ; un champ <code>vfx</code> le remplacerait. <b>Le brillant n'est pas dans la séquence</b> : c'est un état du héros, qui dure tant que le bonus tient.</p>
+  <pre><code>assets/data/vfx/holy_light.json                      la séquence
+assets/data/classes/paladin/skills/holy_shield.json  "vfx": "holy_light"</code></pre>
+  <pre><code>{
+  "id": "holy_light",
+  "steps": [
+    { "at": 0.00, "do": "effect", "name": "holy_column", "on": "actor",
+      "drop": [0.06, 0.16], "hold": 0.14, "fade": 0.45, "width": 132, "color": "gold" },
+    { "at": 0.16, "do": "impact" },
+    { "at": 0.16, "do": "flash", "on": "actor", "color": "gold", "duration": 0.14 },
+    { "at": 0.24, "do": "particles", "on": "actor", "count": 14, "gravity": -200, "shape": "pixel", "colors": "heal" }
+  ]
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>Le héros</td><td>Rien : son sprite livré reste tel quel, ni planche ni découpe. La même séquence servirait à toute signature sacrée, quel que soit le héros qui la lance, et aux ennemis qui se protègent.</td></tr>
+        <tr><td>La lumière</td><td>Des dessins additifs, sans shader ni image : <code>holy_column</code> est un effet Dart (des bandes droites superposées, un front blanc qui descend, une ellipse au sol, une bande aux bords fondus sur la silhouette) ; l'éclair est un <code>flash</code>, les grains des <code>particles</code>. L'impact de la séquence est l'instant où le front touche le sol. L'icône d'écu de <code>buffAnimation</code> n'est plus jouée quand la signature a une séquence.</td></tr>
+        <tr><td>Le brillant</td><td>Un composant Flame d'état, posé sur l'entité du héros : il lit l'état Riverpod et s'allume tant que le bonus tient. La condition est une décision de construction : l'Armure au-dessus de zéro, ou un statut posé par la signature, qui se retirerait avec elle. Le halo (la silhouette floutée), le liseré (la silhouette décalée de 2 px, moins le sprite) et les points des étincelles sont calculés une fois depuis le sprite livré, au chargement ; le reflet est un dégradé gardé dans la silhouette. Sans shader, et sans aucune règle : il rend un état.</td></tr>
+        <tr><td>L'affichage de l'Armure</td><td>L'état est déjà appliqué quand la séquence part (§4.5 du document). Le « +8 » attend l'impact, comme les coups en attente ; faire attendre aussi le chiffre du HUD, qui lit l'état, est une décision de construction.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la séquence, ses fautes (un effet nommé absent, un impact avant la fin de la chute), sa ligne de temps (l'impact à 0,16 s), et la condition du brillant (allumé tant que le bonus tient, éteint après). Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Le nom <code>holy_column</code> et ses champs sont à écrire avec le reste du document. Le coût : l'Armure s'affiche 0,16 s après l'appui.</p>
+</section>
+
+<footer>
+  <p>Le décor, les ennemis, le Paladin, son HUD et la main viennent de la maquette de la Frappe à l'épée du Paladin du 04/12 (<code>../2026-12-04_frappe_epee_paladin/</code>), recopiés ici ; le HUD d'après en est une retouche (<code>hud_apres.py</code>). Cette idée remplace celle de la planche où le Paladin levait son écu, mise de côté le 07/12. La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_paladin_lueur_divine.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature (<code>classes/paladin/skills/holy_shield.json</code> : 8 d'Armure, 2 PV), l'icône d'écu (<code>effect_icon.dart</code>), le départ des textes flottants au haut de la pile (<code>combat_entity.dart</code>), le nombre flottant (<code>floating_text.dart</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.LueurRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [520, 230, 880, 680, 1], light: [560, 0, 800, 980, 1], zoom: [850, 540, 220, 405, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["engine", "Le ciel s'éclaire", 0, T.drop, "Au bord haut de l'écran, au-dessus du Paladin, une lueur dorée s'ouvre."],
+  ["engine", "La colonne s'abat", T.drop, T.impact, "Droite, de largeur constante, son front blanc descend en accélérant jusqu'au sol ; des grains tombent dedans."],
+  ["hit", "L'impact", T.impact, T.impact + 0.35, "Un éclat sur son dos, un éclair doré, le cercle au sol, la bande qui descend de son casque à ses pieds ; 8 d'Armure, 2 PV, le « +8 »."],
+  ["engine", "Elle tient, puis s'efface", T.impact, T.impact + T.hold + T.fade, "Pleine pendant " + fr(T.hold) + " s, puis elle s'amincit vers son axe et disparaît."],
+  ["engine", "Les grains du soin", T.impact + 0.08, T.end, "Des grains verts montent du Paladin, des grains dorés du sol."],
+  ["hit", "Il brille", T.shine, "tant que le bonus tient", "Un halo doré qui respire autour du Paladin, un liseré clair, un reflet toutes les 1,8 s, des étincelles sur le métal. Un état du héros, pas une étape de la séquence."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + (typeof b === "string" ? b : fr(b) + " s") + "</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.impact + 0.06; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "appui + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

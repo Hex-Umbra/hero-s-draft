@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Bouclier sacré + Égide durable : le dôme qui recharge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une majeure en couche sur une signature validée, montrée en maquette animée
+   IDEA    les mêmes codes que la maquette de la colonne divine, dont la séquence est reprise telle quelle
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Paladin livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une majeure, une couche</p>
+  <h1>Le Bouclier sacré + Égide durable : le dôme qui recharge</h1>
+  <div class="idea"><span class="lab">L'idée</span><p><i>Égide durable</i> est une majeure du Bouclier sacré : pendant 2 tours, le Paladin gagne 3 Armure au début du tour. Plutôt qu'une autre animation, une <b>couche</b> sur la colonne divine validée, qui ne change pas : quand la colonne s'efface, une part de sa lumière coule de part et d'autre du Paladin et reste en un dôme translucide autour de son corps. Le dôme dure tant que le statut tient : il pulse à chaque +3 Armure, et se fend au dernier.</p></div>
+  <div class="prose">
+    <p>Le propriétaire a validé l'idée des couches : une majeure déclare dans son propre fichier ce qu'elle ajoute à la séquence de base, sans la remplacer, pour que les majeures se cumulent. La maquette rejoue la signature avec sa couche en boucle, en 1080p, sur le décor de la forêt, puis les deux débuts de tour où le statut agit. Le Paladin y est son sprite livré, sans aucune retouche. La séquence de base, en cyan dans les tableaux, est recopiée telle quelle de <a href="https://claude.ai/artifact/LLX7D9qMAPFxkdGtatVN8b">la maquette de la colonne divine</a> ; la couche, en bleu, est une proposition. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#couche">La couche</a><a href="#tours">Les tours suivants</a><a href="#comparer">La base</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="couche">
+  <h2>La signature avec sa couche</h2>
+  <p class="context">Tout ce que fait la colonne divine validée reste là : le ciel qui s'éclaire, la colonne de 132 px qui s'abat et touche le sol à 0,16 s, l'éclair, le cercle au sol, les grains du soin, +8 Armure et 2 PV, puis le Paladin qui brille. La majeure pose aussi son statut : <b>la languette 🛡️ 3</b> apparaît à l'impact sur le flanc gauche du héros, là où le jeu range les bonus. Puis la couche : à 0,34 s, quand la colonne commence à s'effacer, sa lumière coule du sommet, juste au-dessus du casque, de part et d'autre du Paladin, en deux fronts dorés qui descendent. À 0,70 s le dôme est fermé, dans un bref éclat : une demi-ellipse autour du corps, un liseré bleu clair de 2 px, un fil d'or en haut, un voile presque transparent, un reflet qui court le long du bord et quelques scintillements. <b>Il est ouvert en bas</b> : son bord s'efface avant le sol, pour ne jamais se confondre avec un cercle au sol.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="majeure" data-view="full" aria-label="Le Bouclier sacré avec Égide durable, écran entier : la colonne divine s'abat sur le Paladin, puis sa lumière reste en un dôme bleu autour de lui."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="light" aria-label="Du ciel au Paladin : la colonne, puis la lumière qui coule en dôme."></canvas></div><figcaption><b>Du ciel au Paladin.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="majeure" data-view="zoom" aria-label="Zoom ×2 sur le Paladin : le dôme qui se forme autour de lui, et la languette du statut sur son flanc gauche."></canvas></div><figcaption><b>Le Paladin et son dôme, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="s" id="tours">
+  <h2>Les deux tours suivants</h2>
+  <p class="context">Au début de chaque tour du héros, le jeu remet son Armure à 0, sans animation, puis fait agir ses statuts (<code>status_effect_processor.dart</code>) : <code>armor_regen</code> donne 3 Armure et perd un tour. La couche suit ce tic. <b>Au premier début de tour</b>, le dôme s'éclaire et se resserre un instant, des grains bleus courent de son bord à la poitrine du Paladin, et 0,32 s après le début du tour l'Armure passe à 3 avec le « +3 » ; une onde s'ouvre, la languette s'éclaire, le dôme revient en oscillant. <b>Au second</b>, le même pulse donne le dernier +3, puis le statut s'en va : le dôme se fend depuis le sommet et retombe en grains bleus et or qui s'éteignent avant le sol ; la languette part avec lui.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="tour1" data-view="turn" aria-label="Le premier début de tour : l'Armure retombe à 0, le dôme pulse et l'Armure passe à 3."></canvas></div><figcaption><b>Au début du tour suivant</b> : le dôme recharge l'Armure.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="tour2" data-view="turn" aria-label="Le second début de tour : le dernier +3, puis le dôme se fend et retombe en grains, la languette disparaît."></canvas></div><figcaption><b>Au second début de tour</b> : le dernier +3, puis la fin de l'Égide.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="turnsteps"></tbody>
+    </table>
+  </div>
+  <p class="context">Dans le tableau ci-dessus, les temps comptent depuis le début du tour du héros.</p>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Toute la couche : la lumière qui coule en 0,36 s, la forme du dôme (264 × 350 px autour du Paladin, ouvert en bas sur ses 90 derniers pixels), son bleu (celui de l'Armure, <code>#40C4FF</code>) et son fil d'or, la vitesse du reflet (2,4 s), les scintillements, le pulse (le dôme se resserre de 5 %), l'onde, les grains qui courent jusqu'à la poitrine, la fêlure et les grains qui retombent. Le tour des ennemis est sauté : la maquette garde 54 / 70 PV d'un tour à l'autre. Le Paladin ne brille plus aux débuts de tour : la condition du brillant de la base (l'Armure, ou un statut) reste une décision de construction. Les HUD des débuts de tour (0 puis 3 d'Armure) sont des retouches (<code>hud_egide.py</code>) ; la languette est redessinée d'après <code>status_tabs.dart</code>.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>La signature validée, et avec la majeure</h2>
+  <p class="context">La même colonne, le même impact à 0,16 s, le même brillant. La couche n'ajoute que ce qui reste après : le dôme, et la languette du statut. Sans la majeure, rien ne change.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="crop" aria-label="Le Bouclier sacré validé : la colonne divine s'abat sur le Paladin, puis il brille."></canvas></div><figcaption><b>Le Bouclier sacré, validé</b> : la colonne, puis le Paladin brille.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="crop" aria-label="Avec Égide durable : la même colonne, puis le dôme reste autour du Paladin."></canvas></div><figcaption><b>Avec Égide durable</b> : la même colonne, puis le dôme reste autour de lui.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment le réaliser</h2>
+  <p class="context">La séquence de base, <code>holy_light</code>, ne change pas. La majeure déclare sa couche dans son propre fichier, sous <code>"vfx"</code>, et le moteur l'ajoute à la séquence quand l'évolution est prise. Les couches se cumulent : une signature qui prend deux majeures reçoit les deux couches. Trois verbes, un par sorte de majeure ; celle-ci est un <code>persist</code>.</p>
+  <pre><code>assets/data/classes/paladin/skills/holy_shield.json   l'évolution lasting_aegis
+
+"vfx": { "persist": { "draw": "dome", "on": "actor", "while": "armor_regen", "pulse": "statusTick" } }</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Verbe</th><th>Ce qu'il ajoute</th><th>Les majeures</th></tr></thead>
+      <tbody>
+        <tr><td><code>repeat</code></td><td>Qui est touché : la séquence liée à la cible se rejoue sur chaque cible.</td><td><i>Rayonnement</i>, <i>Fauchage</i>, <i>Nova</i></td></tr>
+        <tr><td><code>amplify</code></td><td>Avec quelle force : la même séquence, plus lourde.</td><td><i>Dévastation</i>, <i>Surcharge</i></td></tr>
+        <tr class="hit"><td><code>persist</code></td><td>Ce qui reste : un élément lié à un statut, qui naît et s'en va avec lui.</td><td><i>Égide durable</i>, <i>Sentence</i>, <i>Consécration</i>…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>Le héros</td><td>Rien : son sprite livré reste tel quel. Le dôme se pose sur l'acteur (<code>"on": "actor"</code>) : la même couche servirait à un ennemi qui recevrait <code>armor_regen</code>.</td></tr>
+        <tr><td><code>persist</code></td><td>Un composant Flame d'état, posé sur l'entité, comme le brillant de la base : il lit les statuts dans l'état Riverpod, naît quand <code>armor_regen</code> apparaît et part quand il s'en va (<code>"while"</code>). Il ne possède aucune règle : il rend un état. Sa naissance attend la fin de la colonne, pour que la lumière y coule.</td></tr>
+        <tr><td><code>"draw": "dome"</code></td><td>Un dessin du moteur, sans image ni shader : une demi-ellipse aux dimensions du sprite, une lueur et un liseré, un voile, un fil d'or, un reflet, des scintillements, et un dégradé qui l'ouvre en bas. Le même nom pourrait servir à toute protection durable.</td></tr>
+        <tr><td><code>"pulse": "statusTick"</code></td><td>Le composant pulse quand le statut agit. Le tic de début de tour calcule déjà ce gain d'Armure (<code>status_effect_processor.dart</code>) ; l'annoncer par un signal, ou laisser le composant lire l'écart, est une décision de construction. Le « +3 » et le chiffre du HUD attendent le pulse, comme le « +8 » attend l'impact.</td></tr>
+        <tr><td>Avec les autres couches</td><td><i>Consécration</i> pose son cercle de runes au sol ; le dôme reste autour du corps, en bleu, jamais au sol. Les deux tiennent ensemble sans se confondre.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la couche et ses fautes (un verbe inconnu, un <code>"while"</code> sans statut connu), sa fusion avec la séquence de base, la condition du composant (présent tant que le statut tient, retiré après). Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms et les champs (<code>persist</code>, <code>draw</code>, <code>while</code>, <code>pulse</code>) sont à écrire avec le reste du document des effets pilotés par les données (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>). Proposition, à valider par le propriétaire.</p>
+</section>
+
+<footer>
+  <p>La séquence de base, le décor, les ennemis, le Paladin, son HUD et la main viennent de la maquette de la colonne divine du 07/12 (<code>../2026-12-07_paladin_lueur_divine/</code>, publiée : <a href="https://claude.ai/artifact/LLX7D9qMAPFxkdGtatVN8b">https://claude.ai/artifact/LLX7D9qMAPFxkdGtatVN8b</a>), recopiés ici sans changement ; les HUD des débuts de tour en sont des retouches (<code>hud_egide.py</code>). La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_paladin_bouclier_egide_durable.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature et sa majeure (<code>classes/paladin/skills/holy_shield.json</code> : 8 d'Armure, 2 PV ; <code>lasting_aegis</code> : <code>armor_regen</code> 3 pendant 2 tours), l'icône du statut (<code>effect_icons.json</code> : <code>autorenew_rounded</code>, <code>blueAccent</code>), l'émoji et la valeur de la languette (<code>status_readout.dart</code> : 🛡️, la valeur en vert des bonus), la languette elle-même (<code>status_tabs.dart</code>, <code>ornament_layout.dart</code> : 36 × 46 px, 44 px avant la silhouette, 70 px sous le casque), le tic de début de tour (<code>status_effect_processor.dart</code>) et la remise à 0 de l'Armure (règle 03-2). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EgideRendu;
+const T = R.TIMES, C = R.CYCLES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [520, 230, 880, 680, 1], light: [560, 0, 800, 980, 1],
+  zoom: [790, 560, 340, 400, 2], turn: [690, 470, 540, 520, 1] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const row = ([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + (typeof b === "string" ? b : fr(b) + " s") + "</td><td>" + d + "</td></tr>";
+document.getElementById("steps").innerHTML = [
+  ["engine", "La colonne s'abat (base)", T.drop, T.impact, "Le ciel s'éclaire, la colonne de 132 px descend en accélérant jusqu'au sol."],
+  ["hit", "L'impact (base)", T.impact, T.impact + 0.35, "L'éclair, le cercle au sol, la bande sur le Paladin ; 8 d'Armure, 2 PV, le « +8 ». La languette 🛡️ 3 apparaît sur son flanc gauche."],
+  ["engine", "Elle tient, puis s'efface (base)", T.impact, T.impact + T.hold + T.fade, "Pleine " + fr(T.hold) + " s, puis elle s'amincit ; le Paladin se met à briller à " + fr(T.shine) + " s."],
+  ["", "La lumière coule en dôme", T.form, T.formed, "Du sommet, au-dessus du casque, deux fronts dorés descendent de part et d'autre du Paladin et tracent le bord."],
+  ["hit", "Le dôme se ferme", T.formed, T.formed + 0.35, "Un bref éclat ; puis le voile, le liseré, le fil d'or, le reflet qui court, les scintillements."],
+  ["", "Le dôme reste", T.formed, "tant que le statut tient", "Un état du héros, lié à armor_regen : il ne fait pas partie de la séquence."],
+].map(row).join("");
+document.getElementById("turnsteps").innerHTML = [
+  ["engine", "Le tour commence", 0, 0, "L'Armure retombe à 0, sans animation, comme dans le jeu."],
+  ["", "Le pulse", T.pulse - T.turn, T.gain - T.turn, "Le dôme s'éclaire et se resserre ; des grains bleus courent de son bord jusqu'au Paladin."],
+  ["hit", "+3 Armure", T.gain - T.turn, T.gain - T.turn + 0.5, "Le « +3 » et le HUD à 3 ; la languette s'éclaire, une onde s'ouvre, le dôme revient en oscillant."],
+  ["hit", "Au second tour : la fin", T.brk - T.turn, T.brk - T.turn + 0.9, "Après le même pulse : le dôme se fend depuis le sommet, retombe en grains qui s'éteignent avant le sol ; la languette part."],
+].map(row).join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.formed + 0.3; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const base = FROZEN !== null ? FROZEN : clock;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, base % C[key]); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = base % C.majeure - T.attack;
+  clockEl.textContent = (rel >= 0 ? "appui + " + rel.toFixed(2) : "t = " + (base % C.majeure).toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

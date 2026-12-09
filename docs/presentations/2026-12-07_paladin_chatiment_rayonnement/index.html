@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Châtiment + Rayonnement : la salve sur chaque ennemi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idée du propriétaire, montrée en maquette animée
+   IDEA    les mêmes codes que les maquettes des Frappes du 04/12 et du crachat du Slime
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Paladin livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une majeure, une couche</p>
+  <h1>Le Châtiment + Rayonnement : la salve sur chaque ennemi</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Une majeure ne remplace pas l'animation de sa signature : elle déclare dans son fichier une <b>couche</b> qui s'y ajoute, pour que les majeures se cumulent (idée retenue par le propriétaire le 07/12). <b>Rayonnement</b> fait toucher tous les ennemis au Châtiment. Sa couche reprend la salve validée des épées d'éther et la pose au-dessus de chaque cible : neuf épées, trois par ennemi, qui s'abattent ensemble. Les grains de toutes les lames reviennent au Paladin, et ne lui donnent qu'une Armure.</p><p><b>Validée par le propriétaire le 07/12</b>, avec l'éventail tel quel (135 px, 14°).</p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt, avec et sans la majeure. Le Paladin y est son sprite livré, sans retouche. Les épées, leur éventail (135 px, 14°) et tous les temps sont ceux du Châtiment validé (<a href="https://claude.ai/artifact/XhKDgowYUk2UkjMeU4dn7L">la maquette des épées d'éther</a>) : la couche n'en change aucun. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <button id="layer" type="button" aria-pressed="true">Avec Rayonnement</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#salve">La salve</a><a href="#temps">Les temps</a><a href="#comparer">Avec et sans</a><a href="#realiser">La réaliser</a></nav>
+</div>
+
+<section class="s" id="salve">
+  <h2>La salve sur chaque ennemi</h2>
+  <p class="context">Le joueur touche le Châtiment, à droite du Paladin, puis le Kobold : la signature vise tous les ennemis, les trois s'allument de l'ambre de la cible. Au-dessus de chacun, des grains d'or se rassemblent en un éventail de trois épées, pointes vers lui ; les neuf remontent un peu et vibrent, puis s'abattent ensemble. Un éclat à chaque pointe, un cercle d'or au sol sous chaque ennemi, chacun rougit puis se dore, perd 6 PV et montre son « -6 ». Elles restent plantées un instant, puis se défont en grains, qui volent tous jusqu'au Paladin : 4 d'Armure, une seule fois. Le bouton « Avec Rayonnement » bascule la scène sur le Châtiment validé, sans la majeure.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="toggle" data-view="full" aria-label="Écran entier : trois éventails de trois épées d'éther naissent au-dessus des trois ennemis et s'abattent ensemble, puis leurs grains rejoignent le Paladin."></canvas></div><figcaption><b>L'écran entier</b>, avec ou sans la majeure selon le bouton.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="toggle" data-view="pair" aria-label="Le Kobold et le Gobelin : deux éventails côte à côte."></canvas></div><figcaption><b>Le Kobold et le Gobelin</b> : deux éventails côte à côte : entre eux, les gardes des lames voisines passent à 5 px l'une de l'autre.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="toggle" data-view="zoom" aria-label="Zoom ×2 entre deux éventails, là où ils sont le plus proches."></canvas></div><figcaption><b>Entre deux éventails, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="temps">
+  <h2>Les temps</h2>
+  <p class="context">En secondes depuis le toucher de la cible, l'instant où la signature est jouée. Ce sont ceux du Châtiment validé : la couche rejoue les étapes, elle ne les décale pas.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Les neuf épées tombent toutes au même instant, comme les trois du Châtiment : aucun décalage d'un ennemi à l'autre. Les éventails sont posés à la même hauteur au-dessus des trois ennemis, une ligne de lames dans le ciel, et chaque chute s'arrête aux pieds de son ennemi. Les grains passent de 18 à 8 par épée, 72 en tout contre 54 avec une cible, pour que le retour ne noie pas le Paladin. Les trois ennemis perdent leurs PV sans que leur barre de vie bouge : le décor est une capture figée.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Sans majeure, et avec Rayonnement</h2>
+  <p class="context">À gauche, le Châtiment validé : une salve, sur le Kobold. À droite, avec Rayonnement : la même salve, une fois par ennemi, aux mêmes temps. L'Armure arrive au même instant, une seule fois.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="full" aria-label="Le Châtiment validé : trois épées sur le Kobold."></canvas></div><figcaption><span class="big">1 cible</span><br><b>Le Châtiment validé</b> : le « -6 » à 0,54 s, l'Armure à 1,17 s.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="majeure" data-view="full" aria-label="Avec Rayonnement : trois épées sur chaque ennemi."></canvas></div><figcaption><span class="big">3 cibles</span><br><b>Avec Rayonnement</b> : trois « -6 » à 0,54 s, une Armure à 1,17 s.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment la réaliser</h2>
+  <p class="context">Aucune image ni primitive nouvelle : la séquence du Châtiment (<code>ether_blades</code>, avec sa primitive <code>volley</code>) reste telle quelle. La majeure, dans son évolution, déclare sa couche sous <code>"vfx"</code>. La couche s'ajoute à la séquence de base au lieu de la remplacer : les majeures prises se cumulent, sans une animation par combinaison.</p>
+  <pre><code>assets/data/classes/paladin/skills/smite.json   l'évolution "radiance"</code></pre>
+  <pre><code>{
+  "id": "radiance",
+  "tier": "major",
+  "target": "allEnemies",
+  …
+  "vfx": { "repeat": "perTarget" }
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>Les trois verbes</td><td>Une couche n'a qu'un verbe, selon la sorte de majeure. <code>repeat</code>, <b>qui est touché</b> : Rayonnement, Fauchage, Nova. <code>amplify</code>, <b>avec quelle force</b> : Dévastation, Surcharge. <code>persist</code>, <b>ce qui reste</b>, lié à un statut : Sentence, Consécration, Égide durable, et les autres majeures qui posent un statut.</td></tr>
+        <tr><td><code>repeat</code></td><td>Les étapes liées à la cible — ici la salve (<code>"from": "above_target"</code>), l'impact des dégâts, la secousse, le « -6 » — se rejouent sur chaque cible, toutes au même instant. Ce qui va vers le héros (<code>"to": "actor"</code> : les grains, l'impact de l'Armure) ne se joue qu'une fois, nourri de toutes les salves. La règle vient de la donnée : une étape est liée à la cible si elle part d'elle, vise elle ou porte un effet sur elle.</td></tr>
+        <tr><td>La cible touchée</td><td>Le joueur touche toujours un ennemi pour jouer le Châtiment ; avec Rayonnement, tous s'allument de l'ambre de la cible, comme une carte qui vise tous les ennemis.</td></tr>
+        <tr><td>Un seul ennemi</td><td><b>Décision de construction</b> : avec un seul ennemi en vie, Rayonnement ressemble au Châtiment de base. C'est voulu : la couche rejoue la salve par cible, elle n'ajoute pas d'épée.</td></tr>
+        <tr><td>Le cumul</td><td>Avec Sentence, une autre majeure du Châtiment, sa couche <code>persist</code> s'appliquerait à chaque salve : une épée resterait plantée devant chaque ennemi affaibli.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la couche et ses fautes (un verbe inconnu, <code>repeat</code> sur une signature à cible unique), sa ligne de temps (trois impacts de dégâts à 0,54 s, un seul impact d'Armure à 1,17 s). Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Le nom <code>repeat</code>, sa valeur <code>perTarget</code> et la règle qui dit quelles étapes sont liées à la cible sont à écrire avec le reste du document de conception (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>). <b>Les éventails voisins, gardés tels quels.</b> Ils gardent l'écart validé (135 px, 14°) et ne se croisent pas, mais de justesse : entre le Kobold et le Gobelin, comme entre le Gobelin et le Rat, les gardes des lames voisines passent à 5 px l'une de l'autre et leurs halos se touchent ; pendant l'élan, chaque paire dessine un « A ». Le propriétaire les a gardés ainsi le 07/12 : la variante qui redressait les lames des éventails répétés (8° au lieu de 14°) est écartée. Avec des ennemis plus serrés, la question de les resserrer reste ouverte.</p>
+</section>
+
+<footer>
+  <p>Le décor, les ennemis, le Paladin, son HUD et l'épée viennent de la maquette des épées d'éther du 07/12 (<code>../2026-12-07_paladin_epees_ether/</code>, <a href="https://claude.ai/artifact/XhKDgowYUk2UkjMeU4dn7L">sa page</a>), elle-même tirée de la maquette de la Frappe à l'épée du Paladin du 04/12 ; ils sont recopiés ici sans retouche. La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_paladin_chatiment_rayonnement.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature et sa majeure (<code>classes/paladin/skills/smite.json</code> : 6 dégâts, 4 d'Armure ; <code>radiance</code>, <code>"target": "allEnemies"</code>), son lancement (<code>game_screen.dart</code> : on la touche, puis on touche l'ennemi), la secousse et l'éclat rouge des cibles, leurs particules, le contour ambre (<code>silhouette_fx.dart</code>), les nombres flottants (<code>floating_text.dart</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EtherRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], pair: [360, 150, 760, 600, 1], zoom: [640, 120, 260, 380, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["engine", "Neuf épées naissent", 0, T.appear, "Au-dessus de chaque ennemi, des grains d'or se rassemblent en trois épées, en éventail, pointes vers lui ; un éclair blanc, puis l'éther."],
+  ["engine", "L'élan", T.appear, T.launch, "Les neuf remontent un peu et vibrent ; leur halo monte."],
+  ["engine", "Elles s'abattent", T.launch, T.impact, "Toutes ensemble, en accélérant, avec une traînée, à travers chaque ennemi."],
+  ["hit", "Trois impacts", T.impact, T.impact + 0.4, "Sur chaque ennemi : un éclat à chaque pointe, plus grand au centre, un cercle d'or au sol, il rougit puis se dore ; 6 dégâts, un « -6 »."],
+  ["engine", "Plantées, puis défaites", T.impact, T.plant + T.dissolve, "Elles restent plantées jusqu'à " + fr(T.plant) + " s, puis s'effacent en " + fr(T.dissolve) + " s."],
+  ["engine", "Les grains reviennent", T.plant, T.armor, "Des grains d'or volent des neuf lames jusqu'au Paladin, 8 par lame."],
+  ["hit", "L'Armure, une fois", T.armor, T.armor + 0.4, "Les grains l'atteignent : un léger éclat d'or sur lui, 4 d'Armure au HUD, un seul « +4 »."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(b) + " s</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), layerBtn = document.getElementById("layer");
+const clockEl = document.getElementById("clock");
+let speed = 1, paused = false, withLayer = params.get("couche") !== "0", clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.impact + 0.06; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+  layerBtn.setAttribute("aria-pressed", String(withLayer));
+  layerBtn.textContent = withLayer ? "Avec Rayonnement" : "Sans majeure";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+layerBtn.addEventListener("click", () => { withLayer = !withLayer; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key === "toggle" ? (withLayer ? "majeure" : "base") : cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "toucher + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

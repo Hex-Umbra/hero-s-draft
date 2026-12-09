@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage de la démo de Fauchage</title>
+<style>
+/* La table de montage de la video de Fauchage : elle compose chaque image en 1920 x 1080 avec rendu.js et l'encode en
+   H.264 avec WebCodecs, image par image, a son horodatage exact. Les images encodees partent en POST vers
+   montage_video.py, qui les range dans un MP4. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.FauchageRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0", HIT = "#ff8a8a";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, A0 = T.attack, HT = T.hits;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au ralenti ×4. */
+function clockOf(s, loops, w0, w1) {
+  const real = loops * R.CYCLE;
+  if (s < real) return { t: s % R.CYCLE, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (loops, w0, w1) => loops * R.CYCLE + (w1 - w0) * 4 + 0.5;
+
+/* La frise : le joueur, puis le moteur, phase par phase, les trois passages et le curseur du temps. */
+const PHASES = [
+  ["L'élan", 0, T.wind, "#8a3a2a"],
+  ["La boucle", T.throw, HT[0] - T.throw, "#e0553a"],
+  ["Les trois passages", HT[0], HT[2] - HT[0], "#ffb08a"],
+  ["Les braises, en vol", T.fade0, T.fade, "#a8402e"],
+];
+function timeline(rel, y) {
+  const x0 = 330, x1 = 1860, a = -0.6, b = 1.45;
+  const X = (r) => x0 + (r - a) / (b - a) * (x1 - x0);
+  text("Le joueur", x0 - 16, y + 23, 22, MUTED, "600", "right");
+  text("Le moteur", x0 - 16, y + 93, 22, CYAN, "600", "right");
+  ctx.fillStyle = "#25232e"; ctx.fillRect(x0, y, x1 - x0, 30); ctx.fillRect(x0, y + 70, x1 - x0, 30);
+  ctx.fillStyle = "#7d7f86";
+  ctx.fillRect(X(T.press - T.attack) - 3, y + 4, 6, 22); ctx.fillRect(X(0) - 3, y + 4, 6, 22);
+  text("appui sur la Frappe téméraire", X(T.press - T.attack) + 10, y + 22, 18, MUTED, "600");
+  text("toucher du Kobold", X(0) + 10, y + 22, 18, MUTED, "600");
+  PHASES.forEach(([label, s, d, color], i) => {
+    ctx.fillStyle = color; ctx.globalAlpha = rel >= s ? 1 : 0.35;
+    ctx.fillRect(X(s) + 1, y + 74, X(s + d) - X(s) - 2, 16);
+    ctx.globalAlpha = 1;
+    text(label, X(s) + 4, i % 2 === 0 ? y + 126 : y + 154, 20, rel >= s ? CYAN : MUTED, "600");
+  });
+  ctx.lineWidth = 3;
+  for (const h of HT) {
+    ctx.strokeStyle = rel >= h ? HIT : "#6b5a5a";
+    ctx.beginPath(); ctx.moveTo(X(h), y + 62); ctx.lineTo(X(h), y + 104); ctx.stroke();
+  }
+  text("-15 ×3  " + HT.map((h) => fr(h)).join(" · ") + " s", X(HT[0]) + 8, y + 56, 22, rel >= HT[0] ? HIT : MUTED, "700");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(X(Math.max(a, Math.min(b, rel))) - 2, y - 6, 4, 112);
+  text("toucher + " + fr(Math.max(0, rel)) + " s", x1, y - 12, 22, rel >= 0 ? INK : MUTED, "600", "right");
+}
+
+const LIGNE = [360, 200, 1440, 560];
+const ZOOMS = [["Le Kobold", [407, 281, 300, 320], 0], ["Le Gobelin", [810, 280, 300, 320], 1], ["Le Rat", [1213, 356, 300, 320], 2]];
+const SEGMENTS = [
+  { dur: 4.5, draw: () => card([
+    ["Hero's Draft · effets visuels · une majeure, une couche", 140, 330, 32, ACCENT, "600"],
+    ["La Frappe téméraire + Fauchage :", 140, 440, 78, INK, "700"],
+    ["la hache qui traverse", 140, 535, 78, INK, "700"],
+    ["Même lancer ; la hache fauche la ligne des ennemis, l'un après l'autre, et ne revient pas.", 140, 640, 30, INK],
+    ["Décor de la forêt, vrais sprites, le Berserker tel qu'il est livré. C'est une maquette, pas une capture du jeu.", 140, 700, 26, MUTED],
+  ]) },
+  { dur: 9.5, draw: () => card([
+    ["L'idée", 140, 200, 40, ACCENT, "700"],
+    ["Fauchage touche tous les ennemis. C'est une couche sur le lancer validé :", 140, 290, 44, INK, "700"],
+    ["même élan, même départ ; mais la hache ne se plante pas. Elle fait une boucle", 140, 355, 44, INK, "700"],
+    ["à gauche du Kobold et fauche la ligne, de gauche à droite, puis elle", 140, 420, 44, INK, "700"],
+    ["s'éteint en braises, en vol.", 140, 485, 44, INK, "700"],
+    ["L'élan et le départ  0,00 → " + fr(T.throw) + " s : ceux de la base, inchangés", 140, 595, 32, CYAN, "600"],
+    ["La boucle  " + fr(T.throw) + " → " + fr(HT[0]) + " s : au-dessus du Kobold, puis à sa gauche", 140, 640, 32, CYAN, "600"],
+    ["Les passages : le Kobold " + fr(HT[0]) + " s, le Gobelin " + fr(HT[1]) + " s, le Rat " + fr(HT[2]) + " s, un « -15 » chacun", 140, 685, 32, ACCENT, "600"],
+    ["Les braises : elle s'éteint en vol, de " + fr(T.fade0) + " à " + fr(T.fade0 + T.fade) + " s. Rien ne revient au Berserker.", 140, 730, 32, CYAN, "600"],
+    ['La couche : "vfx": { "repeat": "perTarget", "path": "chain", "end": "embers" }', 140, 850, 28, CYAN],
+    ["Retenue comme idée par le propriétaire le 07/12, avec la base.", 140, 900, 26, MUTED],
+  ]) },
+  { dur: 2 * R.CYCLE + 0.3, draw: (s) => {
+    header("Avec Fauchage : la hache traverse les trois", false);
+    panel("majeure", s % R.CYCLE, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("Le joueur touche la Frappe téméraire, puis le Kobold : la signature vise tous les ennemis.", 200, 1030, 28, MUTED);
+  } },
+  { dur: lengthOf(1, A0 - 0.1, A0 + 1.15), draw: (s) => {
+    const c = clockOf(s, 1, A0 - 0.1, A0 + 1.15);
+    header("La ligne des ennemis, de près", c.slow);
+    panel("majeure", c.t, LIGNE, [60, 110, 1310, 509]);
+    text("La boucle, puis", 1420, 170, 28, INK);
+    text("trois passages,", 1420, 208, 28, INK);
+    text("un toutes les 0,12 s :", 1420, 246, 28, INK);
+    text("l'entaille, l'éclair,", 1420, 284, 28, INK);
+    text("les étincelles, les éclats,", 1420, 322, 28, INK);
+    text("la secousse, le « -15 ».", 1420, 360, 28, INK);
+    text("L'écran secoue un peu,", 1420, 436, 28, INK, "600");
+    text("puis comme la base", 1420, 474, 28, INK, "600");
+    text("au dernier passage.", 1420, 512, 28, INK, "600");
+    timeline(c.t - A0, 760);
+  } },
+  { dur: lengthOf(1, A0 + 0.45, A0 + 0.95), draw: (s) => {
+    const c = clockOf(s, 1, A0 + 0.45, A0 + 0.95);
+    header("Les trois passages, de près", c.slow);
+    ZOOMS.forEach(([name, src, i], k) => {
+      const x = 45 + k * 625;
+      panel("majeure", c.t, src, [x, 130, 580, 619]);
+      const on = c.t - A0 >= HT[i];
+      text(name + " · " + fr(HT[i]) + " s", x, 800, 30, on ? HIT : MUTED, "700");
+    });
+    text("L'entaille suit le sens de la hache, un peu relevée ; sa longueur suit la taille de l'ennemi : 230, 190, 130 px.", 45, 880, 28, INK);
+    text("Ensuite, la hache file au-delà du Rat et s'éteint en braises, en vol.", 45, 925, 28, INK);
+    text("toucher + " + fr(Math.max(0, c.t - A0)) + " s", 1860, 1010, 28, c.t >= A0 ? INK : MUTED, "600", "right");
+  } },
+  { dur: lengthOf(1, A0 - 0.1, A0 + 1.1), draw: (s) => {
+    const c = clockOf(s, 1, A0 - 0.1, A0 + 1.1);
+    header("Sans la majeure, et avec", c.slow);
+    text("Sans Fauchage : la base validée", 60, 170, 34, INK, "700");
+    text("Avec Fauchage", 980, 170, 34, ACCENT, "700");
+    panel("base", c.t, LIGNE, [60, 200, 880, 342]);
+    panel("majeure", c.t, LIGNE, [980, 200, 880, 342]);
+    const rel = c.t - A0;
+    text(rel >= HT[0] ? "1 coup : -15 à " + fr(HT[0]) + " s" : "…", 60, 620, 34, INK, "700");
+    const n = HT.filter((h) => rel >= h).length;
+    text(n ? n + (n > 1 ? " coups" : " coup") + " : -15 à " + HT.slice(0, n).map((h) => fr(h)).join(", ") + " s" : "…", 980, 620, 34, ACCENT, "700");
+    text("Le même élan, le même départ, le premier « -15 » au même instant.", 60, 720, 30, INK);
+    text("La base se plante devant le Kobold ; Fauchage passe à travers et continue.", 60, 765, 30, INK);
+    text("toucher + " + fr(Math.max(0, rel)) + " s", 1860, 1010, 28, rel >= 0 ? INK : MUTED, "600", "right");
+  } },
+  { dur: 11, draw: () => card([
+    ["Comment la réaliser · les données", 140, 150, 40, ACCENT, "700"],
+    ["Aucune image à produire : la hache est celle de la base. La couche est dans l'évolution.", 140, 220, 30, INK, "700"],
+    ["classes/berserker/skills/reckless_strike.json", 180, 280, 28, CYAN], ['évolution cleave, "vfx"', 1000, 280, 28, CYAN],
+    ["vfx/rage_axe_throw.json", 180, 322, 28, CYAN], ["la séquence de la base, inchangée", 1000, 322, 28, CYAN],
+    ['{ "id": "cleave", "tier": "major", "target": "allEnemies",', 180, 400, 28, CYAN],
+    ['  "vfx": { "repeat": "perTarget", "path": "chain", "end": "embers" } }', 180, 442, 28, CYAN],
+    ["Avec chain, la hache ne se plante pas : le moteur trace une courbe par le centre de chaque cible.", 140, 530, 28, INK],
+    ["L'impact de la base se rejoue à chaque passage : dégâts, secousse, « -15 » ; une entaille au lieu du coup au sol.", 140, 575, 28, INK],
+    ['"end": "embers" : au-delà de la dernière cible, elle s\'éteint en braises, en vol. Rien ne revient au héros.', 140, 620, 28, INK],
+    ["À trancher : l'ordre des passages (celui de l'écran ici), et un ennemi mort avant son passage (sauté ici).", 140, 710, 28, ACCENT],
+    ["Une esquisse : path, end et slash restent à écrire avec le reste du document.", 140, 800, 26, MUTED],
+  ]) },
+  { dur: 9, draw: () => card([
+    ["Deux façons de répéter", 140, 150, 40, ACCENT, "700"],
+    ["Le même verbe, repeat, étend une séquence à toutes les cibles ; path dit comment.", 140, 220, 30, INK, "700"],
+    ["Rayonnement, sur le Châtiment · path « together », par défaut", 140, 310, 32, INK, "700"],
+    ["La salve se rejoue sur chaque cible, ensemble : neuf épées tombent en même temps.", 180, 357, 26, INK],
+    ['"vfx": { "repeat": "perTarget" }', 180, 400, 26, CYAN],
+    ["Fauchage, sur la Frappe téméraire · path « chain »", 140, 490, 32, INK, "700"],
+    ["Une seule copie visite les cibles l'une après l'autre, dans l'ordre de l'écran.", 180, 537, 26, INK],
+    ['"vfx": { "repeat": "perTarget", "path": "chain", "end": "embers" }', 180, 580, 26, CYAN],
+    ["Avec Dévastation (amplify), la hache embrasée et plus grosse fait le même trajet :", 140, 680, 28, INK],
+    ["amplify change la copie et ses impacts, repeat change le trajet ; elles ne se touchent pas.", 140, 722, 28, INK],
+  ]) },
+  { dur: 7, draw: () => card([
+    ["Ce que la maquette propose", 140, 250, 40, ACCENT, "700"],
+    ["Fauchage, une couche sur le lancer validé : même élan, même départ.", 140, 340, 30, INK],
+    ["La hache fait une boucle à gauche du Kobold, puis fauche la ligne : le Kobold à " + fr(HT[0]) + " s,", 140, 395, 30, INK],
+    ["le Gobelin à " + fr(HT[1]) + " s, le Rat à " + fr(HT[2]) + " s, une entaille et un « -15 » chacun.", 140, 450, 30, INK],
+    ["Au-delà du dernier, elle s'éteint en braises, en vol. Elle ne revient pas.", 140, 505, 30, INK],
+    ["Proposition, à valider par le propriétaire.", 140, 560, 30, ACCENT, "600"],
+    ["La page interactive, avec le ralenti, la pause et la bascule sans, avec :", 140, 680, 28, MUTED],
+    ["docs/presentations/2026-12-07_berserker_frappe_temeraire_fauchage/", 140, 725, 28, CYAN],
+  ]) },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+R.load().then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  window.SEGS = SEGMENTS.map((g) => g.dur);
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>

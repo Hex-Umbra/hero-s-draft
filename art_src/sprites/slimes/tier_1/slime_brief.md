@@ -143,6 +143,10 @@ Le propriétaire adopte la grille fine ×1 pour tout le bestiaire (27/11/2026, [
 - **Le contrôle (étape 7) :** dans l'arc, avec le Slime, le Gobelin et le Kobold aux places 0, 1 et 2 et le paladin détouré, sur les trois décors de combat. Validé tel quel par le propriétaire le 27/11/2026.
 - **Aux archives** (`archives/sprites/slimes/tier_1/2026-11-27_grille_128x192/`) : le sprite 128 × 192 à 8 couleurs, son aperçu, sa recette de calques, ses 5 retouches, et les figures réduites à 70 %.
 
+## Un essai d'animation d'attaque (06 et 07/12/2026)
+
+Le sprite livré n'a pas été touché. Un essai a tiré de sa figure une planche d'attaque en six images : il se tasse les yeux fermés, pousse une bosse au sommet, l'étire en boule et la lâche (le moteur prendra le relais par une particule), puis rebondit. Les poses sont faites par le code ; Z-Image n'en a repeint que la boule. Rien n'est décidé. Récit, mesures et commandes : [l'exemple de l'essai](../../../docs/exemples/essai_animation_slime.md) ; fichiers : [`essai_attaque/`](essai_attaque/).
+
 ## Sur les index des tailles (30/11/2026)
 
 Le 30/11/2026, à l'ouverture des sprites de la vague 4, le propriétaire repasse tous les ennemis à « non livré » : ils sont antérieurs aux index des tailles. Le Rat, livré le même jour à `H1` (120 pixels), a fixé l'échelle du tier 1 : le propriétaire l'a gardé à `H1` et a jugé ses voisins trop grands. **Le Slime est remis sur la grille à `L1`**, depuis la même figure et le même masque, sans régénérer :

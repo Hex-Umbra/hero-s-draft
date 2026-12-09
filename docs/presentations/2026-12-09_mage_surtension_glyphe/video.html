@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage de la démo du Glyphe de garde</title>
+<style>
+/* La table de montage de la video du Glyphe de garde : elle compose chaque image en 1920 x 1080 avec rendu.js
+   et l'encode en H.264 avec WebCodecs, image par image, a son horodatage exact. Les images encodees partent en POST
+   vers montage_video.py, qui les range dans un MP4. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.GlypheRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const VIOLET = "#c38bff";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, A0 = T.attack;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au ralenti ×4. */
+function clockOf(key, s, loops, w0, w1) {
+  const C = R.CYCLES[key], real = loops * C;
+  if (s < real) return { t: s % C, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (key, loops, w0, w1) => loops * R.CYCLES[key] + (w1 - w0) * 4 + 0.5;
+
+/* La frise de la pose : le Mage (son sigil) et le moteur, phase par phase, avec le curseur. */
+const PHASES = [
+  ["L'éclair vers l'orbe (la base)", T.bolt, T.boltFly, "#f0dcff"],
+  ["Le sigil se détache et plonge", T.drop, T.slam - T.drop, "#968cff"],
+  ["L'onde, les éclats, la secousse", T.slam, 0.42, "#eeecff"],
+  ["Le cercle s'ouvre", T.slam, T.open, "#cdc6ff"],
+];
+function timeline(rel, y) {
+  const x0 = 330, x1 = 1860, a = 0.2, b = 1.4;
+  const X = (r) => x0 + (r - a) / (b - a) * (x1 - x0);
+  text("Le Mage", x0 - 16, y + 23, 22, MUTED, "600", "right");
+  text("Le moteur", x0 - 16, y + 93, 22, CYAN, "600", "right");
+  ctx.fillStyle = "#25232e"; ctx.fillRect(x0, y, x1 - x0, 30); ctx.fillRect(x0, y + 70, x1 - x0, 30);
+  ctx.fillStyle = "#968cff"; ctx.globalAlpha = rel >= T.flare ? 1 : 0.35;
+  ctx.fillRect(X(T.flare) + 1, y + 8, X(T.drop) - X(T.flare) - 2, 14);
+  ctx.globalAlpha = 1;
+  text("le sigil flamboie sur son dos", X(T.flare) + 4, y + 52, 17, MUTED, "600");
+  PHASES.forEach(([label, s, d, color], i) => {
+    ctx.fillStyle = color; ctx.globalAlpha = rel >= s ? 1 : 0.35;
+    const low = i === 3;
+    ctx.fillRect(X(s) + 1, low ? y + 92 : y + 74, Math.max(4, Math.min(X(s + d), x1) - X(s) - 2), low ? 6 : 16);
+    ctx.globalAlpha = 1;
+    text(label, X(s) + 4, y + 126 + 28 * i, 20, rel >= s ? CYAN : MUTED, "600");
+  });
+  ctx.strokeStyle = VIOLET; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(X(T.slam), y - 4); ctx.lineTo(X(T.slam), y + 104); ctx.stroke();
+  text("le sigil se plaque au sol  " + fr(T.slam) + " s", X(T.slam) + 8, y - 12, 22, rel >= T.slam ? VIOLET : MUTED, "700");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(X(Math.max(a, Math.min(b, rel))) - 2, y - 6, 4, 112);
+  text("appui + " + fr(Math.max(0, rel)) + " s", x1, y - 12, 22, rel >= 0 ? INK : MUTED, "600", "right");
+}
+
+/* Un debut de tour : la scene, le pendentif, et ce qui se passe. */
+function turnSegment(key, title, lines) {
+  return { dur: lengthOf(key, 1, T.pulse - 0.15, key === "tour2" ? T.brk + T.close + 0.1 : T.gain + 0.45), draw: (s) => {
+    const c = clockOf(key, s, 1, T.pulse - 0.15, key === "tour2" ? T.brk + T.close + 0.1 : T.gain + 0.45);
+    header(title, c.slow);
+    panel(key, c.t, [560, 480, 800, 560], [60, 110, 1000, 700]);
+    panel(key, c.t, [898, 940, 100, 90], [1120, 110, 600, 540]);
+    text("Le pendentif, ×6 sans lissage", 1120, 690, 26, MUTED, "600");
+    lines.forEach((l, i) => text(l, 60, 880 + 40 * i, 28, INK));
+    const lit = key === "tour2" ? (c.t >= T.gain ? 0 : 1) : (c.t >= T.gain ? 1 : 2);
+    text("Tours qui restent : " + lit, 1120, 760, 40, lit ? ACCENT : MUTED, "700");
+    text(c.t >= T.gain ? "Armure : 3" : "Armure : 0", 1120, 820, 40, c.t >= T.gain ? "#40C4FF" : MUTED, "700");
+    text("début du tour + " + fr(Math.max(0, c.t - T.turn)) + " s", 1860, 1040, 26, c.t >= T.turn ? INK : MUTED, "600", "right");
+  } };
+}
+
+const SEGMENTS = [
+  { dur: 4.5, draw: () => card([
+    ["Hero's Draft · effets visuels · une couche, une maquette", 140, 330, 32, ACCENT, "600"],
+    ["La Surtension de mana + Glyphe de garde :", 140, 440, 72, INK, "700"],
+    ["le cercle du Mage", 140, 530, 72, INK, "700"],
+    ["Décor de la forêt, vrais sprites, le Mage tel qu'il est livré, en 1080p.", 140, 640, 30, INK],
+    ["La base est celle validée le 09/12. La couche est une proposition. C'est une maquette, pas une capture du jeu.", 140, 700, 26, MUTED],
+  ]) },
+  { dur: 9.5, draw: () => card([
+    ["L'idée", 140, 200, 40, ACCENT, "700"],
+    ["Les deux bases du Mage sont validées (09/12) ; voici la couche de Glyphe de garde.", 140, 290, 40, INK, "700"],
+    ["Après l'éclair vers l'orbe, le sigil de son dos flamboie, s'en détache et se plaque", 140, 350, 40, INK, "700"],
+    ["au sol sous ses pieds : un cercle de runes, le même élément que Consécration et", 140, 410, 40, INK, "700"],
+    ["l'Égide durable du Paladin, avec les réglages du Mage et le motif de son sigil.", 140, 470, 40, INK, "700"],
+    ["Le sigil flamboie  " + fr(T.flare) + " s ; il se détache  " + fr(T.drop) + " s", 140, 565, 32, CYAN, "600"],
+    ["Il se plaque au sol : onde, éclats, secousse de " + T.gShakePx + " px, le cercle s'ouvre  " + fr(T.slam) + " s", 140, 610, 32, ACCENT, "600"],
+    ["Il reste tant que dure armor_regen : 2 tours, +3 Armure au début de chacun ;", 140, 655, 32, CYAN, "600"],
+    ["un losange de son pendentif s'éteint à chaque tour ; après le second, il se referme.", 140, 700, 32, CYAN, "600"],
+    ["La teinte : un violet bleuté, pervenche, entre l'arcane du Mage et le bleu de l'Armure.", 140, 790, 28, INK, "600"],
+    ["Plus calme que le violet de l'arcane : ce cercle protège. Un tour en 36 s.", 140, 830, 28, INK, "600"],
+    ["En cyan : ce que le moteur dessine. Le Mage est son sprite livré, sans retouche.", 140, 905, 26, MUTED],
+  ]) },
+  { dur: 2 * R.CYCLES.propose + 0.3, draw: (s) => {
+    header("La Surtension de mana, avec Glyphe de garde", false);
+    panel("propose", s % R.CYCLES.propose, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("La base validée, puis le sigil du Mage se plaque au sol et y reste.", 200, 1030, 28, MUTED);
+  } },
+  { dur: lengthOf("propose", 1, A0 + 0.36, A0 + 1.3), draw: (s) => {
+    const c = clockOf("propose", s, 1, A0 + 0.36, A0 + 1.3);
+    header("La pose du cercle, de près", c.slow);
+    panel("propose", c.t, [560, 480, 800, 560], [60, 110, 900, 630]);
+    panel("propose", c.t, [790, 860, 340, 170], [1000, 110, 860, 430]);
+    text("Le cercle, ×2,5", 1000, 585, 26, MUTED, "600");
+    text("Le double anneau du sigil, ses runes d'entrelacs,", 1000, 625, 24, MUTED);
+    text("ses deux cornes, son pendentif à deux losanges.", 1000, 657, 24, MUTED);
+    timeline(c.t - A0, 800);
+  } },
+  turnSegment("tour1", "Le premier tour suivant : le cercle pulse", [
+    "Les runes flamboient, une petite onde ; des grains montent au Mage, son sigil s'éclaire en écho.",
+    "+3 Armure : le chiffre du HUD passe de 0 à 3. Le second losange s'éteint : il reste un tour.",
+  ]),
+  turnSegment("tour2", "Le second tour : le dernier pulse, puis il se referme", [
+    "+3 Armure une dernière fois ; le premier losange s'éteint : il ne reste plus de tour.",
+    "Le cercle se resserre, ses runes s'éteignent, un dernier éclat ; la languette s'en va.",
+  ]),
+  { dur: lengthOf("propose", 1, A0 + 0.3, A0 + 1.3), draw: (s) => {
+    const c = clockOf("propose", s, 1, A0 + 0.3, A0 + 1.3);
+    header("La base, et avec Glyphe de garde", c.slow);
+    text("La base validée", 60, 170, 34, INK, "700");
+    text("Avec Glyphe de garde", 980, 170, 34, ACCENT, "700");
+    panel("base", Math.min(c.t, R.CYCLES.base - 0.001), [560, 480, 800, 560], [60, 200, 880, 616]);
+    panel("propose", c.t, [560, 480, 800, 560], [980, 200, 880, 616]);
+    const rel = c.t - A0;
+    text("le sigil reste sur son dos", 60, 880, 30, MUTED);
+    text("le sigil se plaque au sol et reste, 2 tours", 980, 880, 30, MUTED);
+    text("appui + " + fr(Math.max(0, rel)) + " s", 960, 1000, 30, rel >= 0 ? INK : MUTED, "600", "center");
+  } },
+  { dur: 13, draw: () => card([
+    ["Comment le réaliser · les données", 140, 120, 40, ACCENT, "700"],
+    ["La base ne change pas : la majeure déclare sa couche dans son propre fichier.", 140, 186, 32, INK, "700"],
+    ["classes/mage/skills/mana_surge.json, l'évolution glyph", 180, 240, 26, CYAN],
+    ["\"vfx\": { \"persist\": { \"draw\": \"runeCircle\", \"color\": \"ward\", \"spin\": 1, \"turn\": 36,", 180, 290, 24, CYAN],
+    ["   \"motif\": { \"from\": \"actor.sigil\", \"rings\": 2, \"horns\": 2, \"pendant\": \"turnsLeft\" },", 180, 326, 24, CYAN],
+    ["   \"enter\": { \"from\": \"actor.sigil\", \"at\": 0.44, \"drop\": 0.12, \"debris\": 30, \"screenShake\": [3, 0.12] },", 180, 362, 24, CYAN],
+    ["   \"on\": \"actor\", \"at\": \"ground\", \"while\": \"armor_regen\", \"pulse\": \"statusTick\" } }", 180, 398, 24, CYAN],
+    ["Le même élément et le même statut que l'Égide durable du Paladin :", 140, 470, 28, INK, "700"],
+    ["lasting_aegis  { \"draw\": \"runeCircle\", \"ring\": \"outer\", \"spin\": -1, \"color\": \"armor\", \"while\": \"armor_regen\", … }", 180, 512, 22, CYAN],
+    ["Ce qui est nouveau :", 140, 584, 28, INK, "700"],
+    ["motif : le sigil du Mage, un double anneau, deux cornes, et un pendentif dont chaque losange", 180, 626, 24, INK],
+    ["est un tour qui reste : les tours restants du statut, que seule la fiche montrait.", 180, 660, 24, INK],
+    ["enter : le cercle arrive par une copie lumineuse du masque du sigil (glowParts.sigil),", 180, 702, 24, INK],
+    ["qui tombe de son dos et se plaque au sol, au lieu de s'ouvrir à l'impact.", 180, 736, 24, INK],
+    ["color \"ward\" : une teinte de plus dans la table du moteur, le pervenche #968CFF.", 180, 778, 24, INK],
+    ["Le Mage, lui, ne change pas : son sprite livré reste tel quel.", 140, 850, 28, INK, "600"],
+    ["Les tests suivent la règle D77 : la lecture de la couche et ses fautes, les losanges tirés des tours restants.", 140, 912, 24, MUTED],
+    ["Une esquisse : les noms et les champs restent à écrire avec le reste du document des effets.", 140, 958, 24, MUTED],
+  ]) },
+  { dur: 7, draw: () => card([
+    ["Ce que la maquette montre", 140, 250, 40, ACCENT, "700"],
+    ["Après l'éclair vers l'orbe, le sigil du Mage flamboie, se détache de son dos et se plaque au sol :", 140, 340, 30, INK],
+    ["un éclair pâle, deux ondes, 30 éclats, une secousse de " + T.gShakePx + " px ; un cercle de runes pervenche s'ouvre.", 140, 395, 30, INK],
+    ["Au début des deux tours suivants, il pulse : +3 Armure, un losange de son pendentif s'éteint.", 140, 450, 30, INK],
+    ["Après le second, il se referme.", 140, 505, 30, INK],
+    ["Proposition, à valider par le propriétaire.", 140, 620, 44, ACCENT, "700"],
+    ["La page interactive, avec le ralenti et la pause :", 140, 700, 28, MUTED],
+    ["docs/presentations/2026-12-09_mage_surtension_glyphe/", 140, 745, 28, CYAN],
+  ]) },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+R.load().then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  window.SEGMENTS = SEGMENTS;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>
