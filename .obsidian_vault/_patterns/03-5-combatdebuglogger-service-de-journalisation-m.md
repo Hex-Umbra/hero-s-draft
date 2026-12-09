@@ -7,8 +7,7 @@
 - **Journalisation Conditionnelle** : Encapsuler les appels de log dans un wrapper `kDebugMode` (de `package:flutter/foundation.dart`) pour garantir qu'aucun traitement de journalisation ni de surcharge de StringBuffer ne s'exécute ou ne consomme de ressources en production (mode release).
 - **Stylisation ANSI et Structure Visuelle** : Structurer les sorties de log sous forme d'un tableau délimité par des bordures en boîte ANSI (`┌`, `│`, `└`) avec des codes de couleurs ANSI (vert pour les calculs réussis, jaune pour les en-têtes de sections, magenta pour les ennemis scalés, rouge pour le titre de combat, cyan pour les bordures) pour une lisibilité maximale dans les consoles de débogage.
 
-**Structure de Log d'Initialisation** — depuis la vague 7 du bestiaire, sur la branche
-`feat/v0.6.7-difficulte` ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A34 ;
+**Structure de Log d'Initialisation** — depuis la vague 7 du bestiaire, dans `main` depuis le 2026-12-09 ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A34 ;
 [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), C18) :
 `logCombatInitialization(act:, nodeType:, encounter:)` écrit **la rencontre composée**, plus rien du héros.
 1. **📊 Scale** : l'acte, le type de nœud, puis « m · recompense · places » — le m de l'acte

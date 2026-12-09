@@ -3,8 +3,7 @@
 **Type** : classe statique pure, sans état (`lib/game/systems/encounter_system.dart`), appelée par
 `CombatController.initializeCombat`, l'invocation et le menu de debug. **Elle ne lit jamais le héros.**
 
-*Réécrite par la vague 7 du bestiaire, livrée sur la branche `feat/v0.6.7-difficulte`, en attente du
-test, de la PR, de la fusion et du tag du propriétaire —
+*Réécrite par la vague 7 du bestiaire, dans `main` depuis le 2026-12-09 —
 [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), puis, sans budget, par son lot 2 —
 [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md). Règles :
 [`_rules/02-6`](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Elle remplace

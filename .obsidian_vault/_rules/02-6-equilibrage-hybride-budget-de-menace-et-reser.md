@@ -1,7 +1,6 @@
 ### 2.6. Le m d'un Ennemi par Acte, les Places, les Tiers, la Récompense et la Réserve de Vagues
 
-*Vague 7 du bestiaire, livrée sur la branche `feat/v0.6.7-difficulte`, en attente du test, de la PR, de
-la fusion et du tag du propriétaire — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) (lot 1),
+*Vague 7 du bestiaire, dans `main` depuis le 2026-12-09 — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) (lot 1),
 remplacé pour son moteur par [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) (lot 2, B229 à
 B233). Elle remplace la difficulté dynamique d'[ADR-028](../_adr/ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md),
 le `CombatRating`, l'escalier d'acte et les plafonds par acte (ADR-066, ADR-070 à ADR-072). Décisions :

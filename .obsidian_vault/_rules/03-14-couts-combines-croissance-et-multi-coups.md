@@ -67,8 +67,7 @@ Un effet grandit d'un terme **`floor(ratio × quantité)`**, lu au moment de l'e
 #### 3.14.3. Multi-coups et `mightRatio`
 
 `hits` (entier ≥ 1, 1 par défaut), sur un effet de dégâts seulement, et `mightRatio`, la part de
-Puissance que reçoit l'effet. **Depuis B236** (vague 7 du bestiaire, 2026-12-09, sur la branche
-`feat/v0.6.7-difficulte`) : `mightRatio` est dans **[0, 1], 0 s'il est absent, partout** — sur un
+Puissance que reçoit l'effet. **Depuis B236** (vague 7 du bestiaire, 2026-12-09, dans `main` et taguée `v0.6.7`) : `mightRatio` est dans **[0, 1], 0 s'il est absent, partout** — sur un
 `damage` ou un `apply_status`, d'une carte, d'une signature ou d'un `addEffect` de rune ou
 d'évolution (`CardEffect.readMightRatio`) ; refusé sur tout autre type. Avant, ]0, 1] et 1 par
 défaut, sur un `damage` seul. La bascule a écrit `"mightRatio": 1` partout où la Puissance

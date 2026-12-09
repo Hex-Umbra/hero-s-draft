@@ -23,7 +23,7 @@ mêmes commits. Leurs motifs ne se recopient pas ici.
 plateau d'un invocateur sans meute) **et [ADR-130](ADR-130-le-choix-d-intention.md)** (la règle à `max`
 1). Tous trois ne changent que de Statut.
 
-**Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, sur la branche `feat/v0.6.7-difficulte`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le +6 que le coup perçant payait au prix de base sort avec lui (B229).
+**Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, fusionné dans `main` le 2026-12-09 et tagué `v0.6.7`) : le +6 que le coup perçant payait au prix de base sort avec lui (B229).
 
 ### Contexte
 

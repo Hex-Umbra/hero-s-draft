@@ -10,8 +10,7 @@ description: The difficulty engine (P-05 wave 7) — an encounter no longer read
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.21, closes les 06
 et 07/12, et **B216 à B221**, §1.22, tranchées le 08/12 sur maquettes ; avec B3/B28, B54, B57, B58,
 B71, B175, B176, B178 acquises). **Vague 7 du [chantier du bestiaire](../../docs/chantier_bestiaire/README.md),
-la difficulté, livrée sur la branche `feat/v0.6.7-difficulte` le 2026-12-08, en attente du test, de la PR,
-de la fusion et du tag du propriétaire.** Partie 1 de la vague ; méthode allégée
+la difficulté, livrée sur la branche `feat/v0.6.7-difficulte` le 2026-12-08 ; testée et validée par le propriétaire du 2026-12-08 au 2026-12-09 (29 sur 29 ; deux défauts hors cahier corrigés), fusionnée dans `main` le 2026-12-09 par la PR #77 (commit de fusion `0654c655`), taguée `v0.6.7` sur ce commit, CI de `main` et release vertes — close, constatée le 2026-12-09 dans la session de clôture.** Partie 1 de la vague ; méthode allégée
 ([ADR-133](ADR-133-la-methode-allegee-par-vagues.md)) : un seul
 [fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md), lourd (décisions
 A1 à A38, §2.1 et §2.2 ; options écartées, §6) ;
@@ -52,8 +51,7 @@ d'ennemis uniformément entre ⌈max/3⌉ et max, reste ouverte.
 `hpBonus.ratio` vaut 1, les PV suivent m entier.
 
 ⚠️ **Remplacé en partie le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de
-la vague, B229 à B233, livré sur la même branche, en attente du test, de la PR, de la fusion et du tag du
-propriétaire), pour son moteur : le budget (point 2) ; les trois temps (point 3) — les places suivent
+la vague, B229 à B233, livré sur la même branche, fusionné et tagué avec elle), pour son moteur : le budget (point 2) ; les trois temps (point 3) — les places suivent
 l'acte, les tiers se lisent à l'acte de tier du nœud au lieu de l'acte équivalent, le partage cède au m
 posé, m(acte) × nœud × 2,5 pour le champion ; le boss sur m × 2 (point 5) ; l'ennemi seul et le debug
 (point 6) ; la définition de k, lue à l'acte de tier (point 7) ; le revenu, sur la table de récompense au

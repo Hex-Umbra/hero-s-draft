@@ -5,7 +5,7 @@
 [le plan](../../docs/superpowers/plans/2026-12-05-journal-de-run.md), [tests
 manuels](../../docs/superpowers/reports/2026-12-05-journal-de-run-tests-manuels.md) ; mode d'emploi :
 [`tool/run_journal/README.md`](../../tool/run_journal/README.md). Complété par la vague 7 du bestiaire,
-sur la branche `feat/v0.6.7-difficulte` — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md),
+dans `main` depuis le 2026-12-09 — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md),
 point 10.*
 
 > [!IMPORTANT]

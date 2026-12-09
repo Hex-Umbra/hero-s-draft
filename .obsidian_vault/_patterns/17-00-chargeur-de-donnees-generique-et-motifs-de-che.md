@@ -119,8 +119,7 @@ démarrage** (`game_data_loader_test.dart` le garde). Le registre la porte en `x
 `loadGameDataRegistry` la renseigne toujours, et tout lecteur du palier lève sans elle —
 `xpCurveProvider` par une `StateError` explicite.
 
-**Depuis la vague 7 du bestiaire**, sur la branche `feat/v0.6.7-difficulte`
-([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A1), un troisième document passe par
+**Depuis la vague 7 du bestiaire**, dans `main` depuis le 2026-12-09 ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A1), un troisième document passe par
 `loadDocument` : **`assets/data/encounters.json`**, lu par `EncounterRulesData.fromJson`, **avant** la
 courbe d'XP, dont `XpCurveData.fromJson` exige désormais la récompense (`rewardAt`, depuis le lot 2 —
 [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) ; le budget au lot 1) pour prolonger sa table

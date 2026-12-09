@@ -49,7 +49,7 @@ hors Vulnérable. **Le Gel n'y entre pas** depuis la vague 7 : un ennemi gelé n
 sont barrées.
 
 > [!IMPORTANT]
-> **Depuis la vague 7 du bestiaire, sur la branche `feat/v0.6.7-difficulte`**
+> **Depuis la vague 7 du bestiaire, dans `main` depuis le 2026-12-09**
 > ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A17 à A22), **chaque effet suit sa famille**,
 > lue dans la table `families` de `assets/data/encounters.json`, seule source, par type de `castable`
 > (et `statusId`) et par champ. `M / baseDamage` cède au **m** posé sur l'instance — celui de l'acte, × le

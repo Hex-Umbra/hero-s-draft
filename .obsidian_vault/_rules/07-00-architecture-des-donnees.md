@@ -55,8 +55,7 @@ d'entiers d'au moins 1, refusée sinon. Comme `audio.json`, elle n'a ni id ni do
 de l'éditeur de contenu ; **à sa différence, son absence ou sa faute fait échouer le démarrage**,
 avec les fautes des entités.
 
-**`encounters.json`** (vague 7 du bestiaire, livrée sur la branche `feat/v0.6.7-difficulte`, en attente
-du test, de la PR, de la fusion et du tag du propriétaire —
+**`encounters.json`** (vague 7 du bestiaire, dans `main` depuis le 2026-12-09 —
 [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), schéma refait au lot 2 —
 [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) porte **les règles des rencontres** : la courbe
 du m par acte (`coefficient`), les multiplicateurs de nœud du m (`nodeMultipliers`), les ratios d'attaque

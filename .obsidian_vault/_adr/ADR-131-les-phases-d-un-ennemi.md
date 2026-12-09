@@ -24,9 +24,9 @@ Leurs motifs ne se recopient pas ici.
 d'intentions) **et [ADR-130](ADR-130-le-choix-d-intention.md)** (le mode se déduit par liste). L'un et
 l'autre ne changent que de Statut.
 
-**Complété le 2026-12-08 par [ADR-135](ADR-135-la-selection-du-champion-d-elite.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la taille grandie du champion suit le chemin des métriques du sprite de phase.
+**Complété le 2026-12-08 par [ADR-135](ADR-135-la-selection-du-champion-d-elite.md)** (vague 7 du chantier du bestiaire, fusionnée dans `main` le 2026-12-09 et taguée `v0.6.7`) : la taille grandie du champion suit le chemin des métriques du sprite de phase.
 
-**Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, même branche, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le +6 qu'une phase payait au prix de base sort avec lui (B229).
+**Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, fusionné dans `main` le 2026-12-09 et tagué `v0.6.7`) : le +6 qu'une phase payait au prix de base sort avec lui (B229).
 
 ### Contexte
 

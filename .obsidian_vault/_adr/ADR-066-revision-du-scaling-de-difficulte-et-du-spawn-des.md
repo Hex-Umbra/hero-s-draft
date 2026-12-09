@@ -3,7 +3,7 @@
 ### Statut
 ✅ Accepté & Implémenté (v0.2.7)
 
-⚠️ **Remplacé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (livré sur la branche `feat/v0.6.7-difficulte`, vague 7 du chantier du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le `CombatRating` mis à l'échelle cède au prix de base calculé une fois sur le fichier, le bonus de +10 par acte et les multiplicateurs de PV et de dégâts sortent du moteur.
+⚠️ **Remplacé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (vague 7 du chantier du bestiaire, fusionnée dans `main` le 2026-12-09 et taguée `v0.6.7`) : le `CombatRating` mis à l'échelle cède au prix de base calculé une fois sur le fichier, le bonus de +10 par acte et les multiplicateurs de PV et de dégâts sortent du moteur.
 
 ### Contexte
 La génération des combats dans `EncounterSystem` limitait trop souvent les rencontres à un ou deux ennemis maximum car le coût de combat (`CombatRating`) d'un ennemi était disproportionnellement élevé par rapport au budget de combat. En effet, la formule de `CombatRating` additionnait les PV bruts de l'ennemi (1 PV = 1 budget de menace), ce qui épuisait instantanément le budget final.
