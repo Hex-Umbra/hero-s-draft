@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Projectile magique : les traits arcaniques</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : un mage de dos lance trois traits violets en spirale depuis le cristal de son bâton vers un ennemi. On la rejoue en boucle, au ralenti ou en pause, avec la ligne de temps, la comparaison avec l'animation actuelle et une esquisse des données. Fiche d'effet spécial, storyboard de sort.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idée du propriétaire, montrée en maquette animée
+   IDEA    les mêmes codes que les maquettes des signatures du Paladin et du Berserker (07/12)
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Mage livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une idée, une maquette</p>
+  <h1>Le Projectile magique : les traits arcaniques</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Le Paladin a le divin, le Berserker la rage ; le Mage lance des sorts, il ne frappe jamais au corps à corps. Le joueur touche le Projectile magique, puis un ennemi : le sceau peint sur le dos du Mage et le cristal de son bâton s'allument en violet. Trois petits traits jaillissent du cristal en spirale, chacun sur sa courbe, à gauche, en haut, à droite, avec une traînée qui scintille. Ils touchent la cible ensemble : éclair violet, éclats en losange, une courte secousse, le « -5 ». La carte piochée arrive dans la main, puis le cristal et le sceau s'éteignent.</p><p><b>Retenue par le propriétaire le 09/12</b>, l'option A parmi les pistes proposées pour le Projectile magique. Ce n'est pas la Frappe du mage, une carte : là, un bâton flottant apparaît et tire un seul projectile. Ici, c'est <b>son</b> bâton, celui du sprite, et trois traits courbes. Les couches de ses majeures sont citées plus bas, pas construites. <b>Validée par le propriétaire le 09/12.</b></p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt. Le Mage y est son sprite livré, sans retouche : le moteur le soulève seulement de 5 px au départ des traits. Le cristal et le sceau ne sont pas des images à part : au chargement, le moteur trouve leurs pixels dans <code>combat.png</code>, par leurs couleurs et dans une boîte chacun, et les rallume par-dessus le sprite, comme les griffures du Berserker. Ce qui existe déjà vient du code : la façon de lancer une signature (on la touche, puis on touche l'ennemi), ce que la signature joue aujourd'hui, la secousse de la cible, les nombres flottants. Le reste est une proposition. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#traits">Les traits</a><a href="#temps">Les temps</a><a href="#comparer">Aujourd'hui</a><a href="#donnees">Les données</a></nav>
+</div>
+
+<section class="s" id="traits">
+  <h2>Les traits arcaniques proposés</h2>
+  <p class="context">Le joueur touche le Projectile magique, à gauche du Mage : le sceau de son dos et le cristal de son bâton s'éveillent, à demi. Il touche le Kobold : ils s'allument en violet, et le cristal se charge, des éclats aspirés vers son cœur blanc. Trois traits violets en jaillissent dans un éclair, tournent encore un instant autour du cristal, puis partent chacun sur sa courbe : le premier à gauche, qui revient par en dessous ; le deuxième en haut ; le troisième à droite, qui passe par-dessus le Gobelin. Derrière chacun, un ruban qui pâlit et des scintillements qui clignotent et retombent. Ils touchent le Kobold ensemble : un éclair blanc et violet, deux anneaux, des éclats en losange qui tournent et retombent, des étincelles, une courte secousse de l'écran et du Kobold, les 5 dégâts et le « -5 ». La carte piochée vole jusqu'à la main ; le cristal et le sceau s'éteignent. Joué, le médaillon passe en recharge : « 2 ».</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="Écran entier : trois traits violets jaillissent du cristal du bâton du Mage et touchent le Kobold ensemble."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="La cible et le Mage."></canvas></div><figcaption><b>La cible et le Mage.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="mage" aria-label="Zoom ×2 sur le dos du Mage : le sceau et le cristal allumés."></canvas></div><figcaption><b>Le dos du Mage, ×2</b>, sans lissage : le sceau et le cristal.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="zoom" aria-label="Zoom ×2 sur le Kobold : l'impact des trois traits."></canvas></div><figcaption><b>Le Kobold, ×2</b>, sans lissage.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="temps">
+  <h2>Les temps</h2>
+  <p class="context">En secondes depuis le toucher de la cible, l'instant où la signature est jouée. L'appui sur le médaillon le précède de 0,50 s.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Toute la ligne de temps : l'allumage en 0,06 s, la charge jusqu'à 0,22 s, le vol en 0,30 s, l'impact à 0,52 s (le Châtiment et la Frappe téméraire frappent à 0,54 s), l'extinction en 0,55 s. Les trois courbes (des courbes de Bézier du cristal à la cible), la spirale (un rayon de 34 px autour du cristal qui se referme en 1,2 tour), les traits (un losange de 29 × 10 px, trois teintes et un cœur blanc), la traînée et ses scintillements, les 20 éclats et la secousse de l'écran (5 px, 0,14 s). Le recul du Mage : 5 px vers le haut, retour en 0,22 s.</p>
+  <p class="assume"><b>Ce qui est simplifié.</b> La carte piochée est le dos de carte de la maquette du cri de guerre : elle vole de la pioche au bout de la main, qui ne se réarrange pas ; le compteur de la pioche ne bouge pas. La jauge de mana reste à son chiffre et la barre de vie du Kobold pleine après le « -5 ». Les deux médaillons sont redessinés par <code>hud_medaillons.py</code> au trait des maquettes (prêts, puis le Projectile en recharge « 2 ») : leur pictogramme, des épées croisées, n'est pas l'icône du jeu.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Aujourd'hui, et proposé</h2>
+  <p class="context">Le Projectile magique est une compétence, pas une attaque. Aujourd'hui, le joueur le touche, puis l'ennemi : <code>_playSignature</code> joue donc l'animation d'un bonus, deux épées croisées sur une lueur orange qui montent du haut de la pile du Mage et s'effacent en 1,1 s. Les dégâts, la secousse de la cible, le « -5 » et la carte piochée arrivent au toucher. Le champ <code>"animation": "magic"</code> de la signature n'est lu que pour les cartes.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="actuel" data-view="crop" aria-label="Aujourd'hui : deux épées croisées montent au-dessus du Mage, le Kobold est touché au toucher."></canvas></div><figcaption><span class="big">0,00 s</span><br><b>Aujourd'hui</b> : les dégâts au toucher, l'icône d'un bonus.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="Proposé : les trois traits arcaniques, à côté d'aujourd'hui."></canvas></div><figcaption><span class="big">0,52 s</span><br><b>Proposé</b> : les dégâts quand les trois traits touchent.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="donnees">
+  <h2>Les données</h2>
+  <p class="context">Aucune image à produire. Les deux zones du sprite se déclarent avec la classe, une boîte et des couleurs chacune ; le moteur en tire les masques au chargement, comme il le ferait pour les griffures du Berserker. La séquence entre dans le système du document de conception (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>, §4). Elle réutilise <b><code>volley</code></b>, la primitive des épées d'éther, avec trois copies d'une forme dessinée (un trait), une courbe chacune et un départ en spirale. La signature porte déjà un champ <code>"animation": "magic"</code> ; un champ <code>vfx</code> le remplacerait.</p>
+  <pre><code>assets/data/vfx/arcane_darts.json                       la séquence
+assets/data/classes/mage/class.json                     "spriteMasks" : le cristal et le sceau
+assets/data/classes/mage/skills/magic_missile.json      "vfx": "arcane_darts"</code></pre>
+  <pre><code>"spriteMasks": {
+  "crystal": { "box": [130, 0, 167, 72], "colors": ["#9649DB", "#A268D3", "#7A1FCF", "#CBA3E9", "#3A1D58", "#E1C4D1", "#8C76A6"] },
+  "sigil":   { "box": [44, 88, 86, 150], "colors": ["#8C76A6", "#735F7E", "#CBA3E9"] }
+}</code></pre>
+  <pre><code>{
+  "id": "arcane_darts",
+  "steps": [
+    { "at": "armed", "do": "glow", "masks": ["sigil", "crystal"], "level": 0.3 },
+    { "at": 0.00, "do": "glow", "masks": ["sigil", "crystal"], "level": 1, "rise": 0.06, "hold": 0.64, "fade": 0.55 },
+    { "at": 0.06, "do": "charge", "point": "crystal", "dur": 0.16 },
+    { "at": 0.22, "do": "volley", "shape": "dart", "tint": "arcane", "count": 3, "from": "crystal", "to": "target",
+      "paths": ["left", "top", "right"], "spiral": 34, "fly": 0.30, "trail": "sparkle" },
+    { "at": 0.22, "do": "actor_move", "offset": [0, -5], "back": 0.22 },
+    { "at": 0.52, "do": "impact", "effects": ["damage"], "fx": "arcaneBurst", "shards": "diamond", "shake": 5 },
+    { "at": 0.62, "do": "draw_card" }
+  ]
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>Les masques</td><td>Un champ <code>spriteMasks</code> dans la classe : pour chaque zone, une boîte et des couleurs. Les couleurs seules ne suffisent pas : celles du sceau se retrouvent sur le ruban du chapeau et dans le cristal. Le moteur garde les pixels de ces couleurs dans la boîte, sans toucher l'image : ici 551 pixels pour le cristal, 434 pour le sceau.</td></tr>
+        <tr><td>L'allumage</td><td><code>glow</code> sur des masques : un éveil à l'appui sur le médaillon (<code>"at": "armed"</code>), l'allumage au toucher, l'extinction. Les pixels repeints gardent leur modelé (les plus clairs deviennent les plus blancs), un halo violet flou les déborde.</td></tr>
+        <tr><td>Les traits</td><td><code>volley</code> avec <code>"count": 3</code> et une forme dessinée par le moteur (<code>"shape": "dart"</code>) plutôt qu'une image ; <code>paths</code> donne une courbe à chaque copie, <code>spiral</code> le rayon du départ, <code>trail</code> la traînée.</td></tr>
+        <tr><td>L'impact</td><td>Un nouvel effet, <code>arcaneBurst</code> : l'éclair violet, les deux anneaux, les éclats en losange, les étincelles ; <code>shake</code> en pixels. La secousse de la cible, le « -5 » et la pioche existent déjà ; ils attendent l'impact.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la séquence et des masques, leurs fautes (une zone vide, une boîte hors du sprite, un impact avant l'arrivée des traits), sa ligne de temps (les dégâts à 0,52 s). Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h2>Les couches à venir · trois majeures</h2>
+  <p class="context">Citées ici, pas construites : elles se maquetteront une fois cette base validée.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Majeure</th><th>Verbe</th><th>Ce qui change à l'écran</th></tr></thead>
+      <tbody>
+        <tr><td>Surcharge</td><td><code>amplify</code></td><td>+8 dégâts, recharge allongée d'un tour : les trois traits fusionnent en vol en un orbe instable qui crépite.</td></tr>
+        <tr><td>Nova</td><td><code>repeat</code> par cible</td><td>Touche tous les ennemis : trois traits par ennemi.</td></tr>
+        <tr><td>Mise à nu</td><td><code>persist</code>, lié à Vulnérable</td><td>2 Vulnérable pendant 2 tours : le sceau du dos se marque sous la cible, un cercle de runes violet, tant que dure Vulnérable.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <pre><code>Surcharge   "vfx": { "amplify": { "merge": "orb", "crackle": true, "scale": 1.6, "shake": 9 } }
+Nova        "vfx": { "repeat": "perTarget" }
+Mise à nu   "vfx": { "persist": { "while": "vulnerable", "fx": "runeCircle", "motif": "sigil", "under": "target" } }</code></pre>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms <code>spriteMasks</code>, <code>"at": "armed"</code>, <code>shape</code>, <code>paths</code>, <code>spiral</code>, <code>trail</code>, <code>arcaneBurst</code>, <code>draw_card</code> et les champs des trois couches sont à écrire avec le reste du document. Célérité ne change rien à l'écran : pas de couche. Le coût : les dégâts s'affichent 0,52 s après le toucher.</p>
+</section>
+
+<footer>
+  <p>Le décor, les ennemis, le Mage et son HUD viennent de la maquette de la Frappe du mage du 04/12 (<code>../2026-12-04_frappe_baton_mage/</code>), recopiés ici sans retouche, sauf les deux médaillons, redessinés par <code>hud_medaillons.py</code> sur le décor de <code>locations/forest/combat.png</code>. La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_mage_projectile_traits.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature (<code>classes/mage/skills/magic_missile.json</code> : 5 dégâts et 1 carte piochée, 1 mana, recharge de 2 tours, une cible, type compétence, <code>"animation": "magic"</code>, et ses majeures Célérité, Surcharge, Nova, Mise à nu), la couleur de la classe (<code>classes/mage/class.json</code> : #9C27B0), le sprite (<code>classes/mage/combat.png</code>, lu sans être modifié), son lancement et ce qu'elle joue aujourd'hui (<code>game_screen.dart</code>, <code>_playSignature</code> : une compétence reçoit <code>buffAnimation('buff')</code>, <code>hero_card.dart</code>, l'icône <code>EffectIcon</code> d'<code>effect_icon.dart</code>), la secousse et l'éclat rouge de la cible (<code>shakeAndFlashAnimation</code>, <code>combat_entity.dart</code>), ses particules, le contour ambre de la cible (<code>silhouette_fx.dart</code>), les nombres flottants (<code>floating_text.dart</code>). La Frappe du mage, à ne pas confondre : <code>../2026-12-04_frappe_baton_mage/</code>. C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.TraitsRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [380, 220, 820, 760, 1], zoom: [400, 260, 320, 380, 2], mage: [860, 590, 200, 240, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["", "L'éveil", T.press - T.attack, 0, "Le joueur touche le Projectile magique : le sceau du dos et le cristal du bâton s'éveillent, à demi. Le contour ambre marque la cible sous le doigt."],
+  ["engine", "L'allumage", 0, T.ignite, "Il touche le Kobold : le sceau et le cristal s'allument en violet. Le médaillon passe en recharge, « 2 »."],
+  ["engine", "La charge", T.ignite, T.launch, "La lueur du cristal enfle, des éclats sont aspirés vers son cœur blanc."],
+  ["engine", "Le départ", T.launch, T.launch + 0.06, "Un éclair sur le cristal ; trois traits en jaillissent et tournent encore autour de lui. Le Mage recule de 5 px vers le haut."],
+  ["engine", "Le vol", T.launch, T.impact, "Chacun sur sa courbe, à gauche, en haut, à droite, la spirale se refermant ; une traînée qui scintille derrière eux."],
+  ["hit", "L'impact", T.impact, T.impact + 0.45, "Les trois traits touchent le Kobold ensemble : éclair blanc et violet, deux anneaux, éclats en losange, étincelles ; la secousse de l'écran (" + fr(T.shake) + " s) et du Kobold ; les 5 dégâts, le « -5 »."],
+  ["engine", "La pioche", T.card, T.card + T.cardFly, "La carte piochée vole de la pioche au bout de la main."],
+  ["engine", "L'extinction", T.dim0, T.dim0 + T.dim, "Le cristal et le sceau s'éteignent."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(b) + " s</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.impact + 0.05; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE;
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, t); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "toucher + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Surtension de mana : l'éclair vers l'orbe</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : le Mage d'un jeu de cartes roguelike lance la Surtension de mana, son cristal crépite, des arcs électriques violets l'entourent et un éclair frappe l'orbe du mana de l'interface. La page rejoue la scène en boucle, avec ralenti, pause, ligne de temps, comparaison avec l'animation actuelle et une esquisse des données. Fond de forêt sombre, accents violets et ambre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idee retenue par le proprietaire, montree en maquette animee
+   IDEA    les memes codes que les maquettes du Paladin et du Berserker du 07/12 (le cri de guerre, la Sentence)
+   PICTURE le combat rejoue en boucle, sur le vrai decor, le Mage livre, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idee, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idee, des grilles de figures animees */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une idée, une maquette</p>
+  <h1>La Surtension de mana : l'éclair vers l'orbe</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Le joueur touche le médaillon : le cristal du bâton du Mage crépite, des arcs électriques violets courent autour de lui et le sigil peint sur son dos s'allume. Puis un éclair de mana part du cristal et frappe l'orbe du mana, en bas à gauche de l'écran : l'orbe s'illumine et passe à 3/3. La carte piochée arrive dans la main dans une traîne d'étincelles violettes. L'énergie va du Mage à <b>son interface</b> ; le Projectile magique, lui, la lance sur l'ennemi.</p><p><b>Retenue par le propriétaire le 09/12</b>, parmi les pistes proposées pour les signatures du Mage : « les deux options A » (pour la Surtension, la surtension ; pour le Projectile magique, les traits arcaniques, dans leur propre maquette).</p><p><b>Validée par le propriétaire le 09/12.</b></p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt. Le Mage y est son sprite livré, sans aucune retouche : le moteur dessine autour et par-dessus, en cyan dans les tableaux. Ce qui existe déjà vient du code : l'icône des épées croisées qui monte de la pile aujourd'hui, l'orbe du mana, les médaillons, les valeurs de la signature. Le reste est une proposition. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#surtension">La surtension</a><a href="#comparer">Aujourd'hui</a><a href="#realiser">Le réaliser</a></nav>
+</div>
+
+<section class="s" id="surtension">
+  <h2>La surtension proposée</h2>
+  <p class="context">Le joueur touche le médaillon de la Surtension de mana, à droite du Mage ; il passe en recharge, « 2 ». <b>À 0,03 s, le cristal crépite</b> : il s'allume en 0,05 s et scintille, de petites fourches d'éclair en jaillissent. À 0,06 s, deux arcs violets courent autour du Mage et sautent tous les 1/24 s ; à 0,08 s, le sigil peint sur son dos s'allume, et à 0,16 s un arc le relie au cristal : l'énergie monte dans le bâton, où une boule de lumière grossit. <b>À 0,34 s, l'éclair part du cristal</b>, passe au-dessus du chapeau et <b>frappe l'orbe du mana à 0,42 s</b> : un éclair blanc sur l'orbe, deux ondes, 30 éclats, une secousse de 6 px pendant 0,16 s. L'orbe passe à 3/3 et reste illuminée 1,5 s ; le texte éclate puis se pose, le troisième cristal brille. À 0,52 s, la carte piochée part de la pioche et arrive dans la main 0,42 s plus tard, dans une traîne d'étincelles violettes. Le cristal et le sigil se reposent en 0,85 s.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="La Surtension de mana proposée, écran entier : le cristal du Mage crépite, des arcs violets l'entourent, puis un éclair part du cristal et frappe l'orbe du mana, qui passe à 3/3."></canvas></div><figcaption><b>L'écran entier.</b></figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="Du Mage à l'orbe : l'éclair, l'impact sur l'orbe, la carte piochée."></canvas></div><figcaption><b>Du Mage à l'orbe.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="mage" aria-label="Le haut du Mage, grossi trois fois : le cristal et le sigil s'allument."></canvas></div><figcaption><b>Le Mage, ×3</b>, sans lissage : le cristal et le sigil.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="orb" aria-label="L'orbe du mana, grossie deux fois : l'impact, puis 3/3."></canvas></div><figcaption><b>L'orbe, ×2</b> : l'impact, puis 3/3.</figcaption></figure>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Toute la ligne de temps : le crépitement à 0,03 s, les arcs, le sigil, l'arc du sigil au cristal, le départ de l'éclair à 0,34 s et l'impact à 0,42 s. La forme de l'éclair (une courbe qui passe au-dessus du chapeau, brisée en 22 segments redessinés tous les 1/30 s, deux fourches), ses trois passes de pixels, les couleurs claires du cristal et du sigil. L'impact : l'éclair blanc, les deux ondes, les 30 éclats et leur gravité, la secousse (6 px, 0,16 s), la lueur de l'orbe pendant 1,5 s. La traîne de la carte. La carte piochée est simplifiée : un dos de carte qui vole de la pioche au bout de la main ; la main ne se réarrange pas et le compteur de la pioche ne bouge pas. Le médaillon prêt, le médaillon en recharge « 2 » et l'orbe à 3/3 sont des retouches de la capture du jeu (<code>hud_surtension.py</code>) : dans la capture, la Surtension était en recharge et l'orbe à 2/3.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>Aujourd'hui, et proposé</h2>
+  <p class="context">Aujourd'hui, la Surtension porte <code>"animation": "buff"</code> : une icône monte du haut de la pile du héros, deux épées croisées blanches sur une lueur orange, de 40 px, qui montent de 65 px en 1,1 s, grossissent à 1,4 puis reviennent, et s'effacent. Le mana passe à 3/3 à l'appui, et la carte piochée arrive aussitôt. Rien ne relie le Mage à son orbe.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="actuel" data-view="cmp" aria-label="Aujourd'hui : deux épées croisées montent de la pile du Mage, l'orbe passe à 3/3 à l'appui."></canvas></div><figcaption><span class="big">0,00 s</span><br><b>Aujourd'hui</b> : de l'appui au mana.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="cmp" aria-label="Proposé : le cristal crépite, puis un éclair part du cristal et frappe l'orbe, qui passe à 3/3."></canvas></div><figcaption><span class="big">0,42 s</span><br><b>Proposé</b> : de l'appui au mana, à l'impact de l'éclair sur l'orbe.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="realiser">
+  <h2>Comment le réaliser</h2>
+  <p class="context">Aucune image à produire : le Mage garde son sprite, et la séquence suffit. Elle entre dans le système du document de conception (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>, §4). <code>flash</code>, <code>particles</code> et <code>effect</code> y sont déjà ; <code>screenShake</code> et <code>shockwave</code> sont proposées avec le cri de guerre du Berserker et la Sentence du Paladin. <b>Deux choses sont nouvelles</b> : la primitive <code>lightning</code> (une ligne brisée en pixels, entre deux points ou autour d'une entité) et <b>une cible dans l'interface</b>, <code>hud.manaOrb</code> : jusqu'ici, une séquence ne visait que des entités. La signature porte déjà un champ <code>"animation": "buff"</code> ; un champ <code>vfx</code> le remplacerait.</p>
+  <pre><code>assets/data/vfx/mana_surge.json                     la séquence
+assets/data/classes/mage/skills/mana_surge.json     "vfx": "mana_surge"
+assets/data/classes/mage/class.json                 "glowParts": { "crystal": …, "sigil": … }</code></pre>
+  <pre><code>{
+  "id": "mana_surge",
+  "steps": [
+    { "at": 0.03, "do": "effect", "name": "part_glow", "on": "actor.crystal", "ignite": 0.05, "peak": 1.5, "settle": 0.85 },
+    { "at": 0.03, "do": "lightning", "from": "actor.crystal", "crackle": true, "until": 0.40 },
+    { "at": 0.06, "do": "lightning", "around": "actor", "arcs": 2, "every": 0.042, "until": 0.42 },
+    { "at": 0.08, "do": "effect", "name": "part_glow", "on": "actor.sigil", "ignite": 0.10, "peak": 1.2, "settle": 0.85 },
+    { "at": 0.16, "do": "lightning", "from": "actor.sigil", "to": "actor.crystal", "until": 0.34 },
+    { "at": 0.34, "do": "bolt", "from": "actor.crystal", "to": "hud.manaOrb", "duration": 0.08, "lift": 260, "forks": 2 },
+    { "at": 0.42, "do": "impact", "on": "hud.manaOrb" },
+    { "at": 0.42, "do": "flash", "on": "hud.manaOrb", "color": "arcane", "duration": 0.16 },
+    { "at": 0.42, "do": "shockwave", "on": "hud.manaOrb", "rings": 2, "screen": true },
+    { "at": 0.42, "do": "particles", "on": "hud.manaOrb", "count": 30, "gravity": 600, "shape": "pixel", "colors": "arcane" },
+    { "at": 0.42, "do": "screenShake", "amplitude": 6, "duration": 0.16 },
+    { "at": 0.52, "do": "particles", "follow": "drawnCard", "trail": 40, "colors": "arcane" }
+  ]
+}</code></pre>
+  <pre><code>assets/data/classes/mage/class.json
+"glowParts": {
+  "crystal": { "box": [134, 0, 167, 62],  "colors": ["#9649DB", "#7A1FCF", "#A268D3", "#CBA3E9", "#E1C4D1", "#8C76A6", "#735F7E"] },
+  "sigil":   { "box": [48, 94, 94, 146],  "colors": ["#8C76A6", "#735F7E", "#CBA3E9", "#A268D3", "#E1C4D1"] }
+}</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Où</th><th>Ce qu'il faut écrire</th></tr></thead>
+      <tbody>
+        <tr><td>Le héros</td><td>Rien : son sprite livré reste tel quel, ni planche ni découpe, et il ne bouge pas : ce sont le cristal et le sigil qui travaillent.</td></tr>
+        <tr><td>Le cristal et le sigil</td><td>Le sprite (25 couleurs) n'a pas de couleur réservée au cristal ni au sigil, comme les griffures du Berserker : ses violets se retrouvent un peu ailleurs (le ruban du chapeau, trois pixels d'épaule). Chaque partie se déclare donc par <b>une boîte du sprite et ses couleurs</b> (<code>glowParts</code>) ; au chargement, le moteur garde les pixels de ces couleurs dans la boîte, et eux seuls : 517 pixels pour le cristal, 438 pour le sigil. Il en fait trois calques : la partie plus claire, un cœur presque blanc pour le pic, un halo flou. L'effet <code>part_glow</code> en règle l'intensité. Aucune image en plus.</td></tr>
+        <tr><td>Les arcs et l'éclair</td><td>Une primitive, <code>lightning</code> : une ligne brisée posée en carrés de pixels, en trois passes (une lueur violette, un corps lilas, un cœur presque blanc), redessinée tous les 1/30 s. <code>bolt</code> en est le trait qui voyage, d'un point à un autre, avec sa tête lumineuse. Elle servira au Projectile magique et à d'autres coups électriques.</td></tr>
+        <tr><td>L'orbe, une cible</td><td>Les points d'ancrage de la séquence s'étendent à l'interface : <code>hud.manaOrb</code> donne le centre de l'orbe, lu dans <code>hud_layout.dart</code> (<code>orbCenter</code>, <code>orbRadius</code>). L'éclair, l'éclat et les éclats y sont dessinés par-dessus l'interface ; la lueur de l'orbe reste 1,5 s.</td></tr>
+        <tr><td>Le mana affiché</td><td>L'état est déjà appliqué quand la séquence part (§4.5 du document). L'orbe affiche le nouveau mana à l'impact, à 0,42 s, et non à l'appui : la seule valeur retenue de 0,42 s. La recharge du médaillon s'affiche à l'appui.</td></tr>
+        <tr><td>Les évolutions</td><td>Deux majeures auront une couche, à maquetter après la validation de cette base. <b>Glyphe de garde</b> (3 Armure au début du tour pendant 2 tours) : le même élément que Consécration et l'Égide durable du Paladin, <code>runeCircle</code>, en violet avec le motif du sigil du Mage, qui pulse au début du tour avec « +3 ». <b>Exaltation</b> (2 Puissance pendant 2 tours) : tant qu'il a de la Puissance, le cristal brûle d'une grande flamme violette et des particules arcaniques montent. <b>Prescience</b> pioche une carte de plus, de la même façon, et <b>Sérénité</b> soigne : elles n'ont pas de couche.</td></tr>
+        <tr><td>Les tests</td><td>Règle D77 : la lecture de la séquence et de ses nouvelles primitives, sa ligne de temps (l'impact à 0,42 s), les masques (les couleurs de <code>glowParts</code> doivent exister dans le sprite, dans leur boîte), la cible <code>hud.manaOrb</code>. Le rendu va au cahier de test manuel.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <pre><code>assets/data/classes/mage/skills/mana_surge.json, les deux couches à venir
+
+glyph (Glyphe de garde)
+"vfx": { "persist": { "draw": "runeCircle", "color": "arcane", "motif": "mage_sigil",
+                      "on": "actor", "at": "ground", "while": "armor_regen", "pulse": "statusTick" } }
+
+empower (Exaltation)
+"vfx": { "persist": { "draw": "arcaneFlame", "on": "actor.crystal", "while": "might", "motes": true } }</code></pre>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms <code>mana_surge</code>, <code>part_glow</code>, <code>glowParts</code>, <code>lightning</code>, <code>bolt</code>, <code>hud.manaOrb</code>, <code>arcaneFlame</code> et leurs champs sont à écrire avec le reste du document. Les deux couches ne sont pas maquettées ici. Le mana s'affiche 0,42 s après l'appui au lieu de tout de suite : c'est le prix de l'éclair.</p>
+</section>
+
+<footer>
+  <p>Le décor, les ennemis, le Mage, son HUD, ses deux médaillons, l'orbe et la main viennent de la maquette de la Frappe du mage du 04/12 (<code>../2026-12-04_frappe_baton_mage/</code>), recopiés ici ; le médaillon prêt, le médaillon en recharge et l'orbe à 3/3 en sont des retouches (<code>hud_surtension.py</code>). La structure suit la maquette du cri de guerre du Berserker (<code>../2026-12-07_berserker_posture_cri_de_guerre/</code>). La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_mage_surtension.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la signature (<code>classes/mage/skills/mana_surge.json</code> : +1 mana, pioche 1, coût 0, recharge 2, <code>"animation": "buff"</code>, ses évolutions), la classe (<code>classes/mage/class.json</code> : couleur #9C27B0), le sprite (<code>classes/mage/combat.png</code>), l'orbe (<code>mana_orb.dart</code> : un disque de rayon 70, « 2/3 », les cristaux), le médaillon (<code>signature_medallion.dart</code>), l'icône des épées croisées (<code>effect_icon.dart</code>). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.SurtensionRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [300, 480, 1000, 600, 1], cmp: [300, 480, 1000, 600, 1],
+  mage: [880, 600, 170, 160, 3], orb: [355, 890, 220, 180, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["", "L'appui", 0, 0, "Le joueur touche le médaillon de la Surtension de mana ; il passe en recharge, « 2 », à 0,05 s."],
+  ["engine", "Le cristal crépite", T.crackle, T.bolt, "Il s'allume en 0,05 s et scintille ; de petites fourches d'éclair et des étincelles en jaillissent, et changent tous les 1/30 s."],
+  ["engine", "Les arcs autour du Mage", T.arcs[0], T.arcs[1], "Deux arcs violets sur une ellipse autour de sa silhouette, qui sautent tous les 1/24 s ; une lueur violette derrière lui."],
+  ["engine", "Le sigil s'allume", T.sigil, T.sigil + 0.1, "Le sigil peint sur son dos passe au violet clair, un cœur presque blanc au pic."],
+  ["engine", "L'arc du sigil au cristal", T.link[0], T.link[1], "L'énergie monte dans le bâton ; une boule de lumière grossit dans le cristal, de 0,18 s à 0,34 s."],
+  ["engine", "L'éclair", T.bolt, T.impact, "Il part du cristal dans un éclat blanc, passe au-dessus du chapeau et file vers l'orbe, deux fourches en route."],
+  ["hit", "L'impact sur l'orbe", T.impact, T.impact + 0.36, "Un éclair blanc sur l'orbe, deux ondes, 30 éclats, une secousse de 6 px pendant 0,16 s. +1 mana : l'orbe passe à 3/3, le texte éclate puis se pose, le troisième cristal brille ; l'orbe reste illuminée 1,5 s."],
+  ["engine", "La carte piochée", T.card, T.card + T.cardFly, "Un dos de carte vole de la pioche au bout de la main dans une traîne d'étincelles violettes ; un petit éclat violet à l'arrivée."],
+  ["engine", "Cristal et sigil se reposent", T.settle[0], T.settle[0] + T.settle[1], "Ils redescendent jusqu'au sprite tel quel."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(b) + " s</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.impact + 0.05; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function draw(cv, t) {
+  const key = cv.dataset.key, sctx = sceneCtx(key);
+  const tt = FROZEN !== null ? FROZEN : t % R.CYCLES[key];
+  if (sctx.t !== tt) { R.render(sctx, key, tt); sctx.t = tt; }
+  const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+  cctx.imageSmoothingEnabled = v[4] === 1;
+  cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  for (const cv of (FROZEN !== null ? canvases : visible)) draw(cv, clock);
+  const t = FROZEN !== null ? FROZEN : clock % R.CYCLE, rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "appui + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

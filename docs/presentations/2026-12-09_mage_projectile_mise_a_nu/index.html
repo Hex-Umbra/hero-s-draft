@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Projectile magique + Mise à nu : le sceau marqué</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : après le sort d'un mage, son sceau tombe sous l'ennemi touché et s'y marque en cercle de runes, qui dure tant que l'ennemi est vulnérable. On la rejoue en boucle, au ralenti ou en pause, avec la ligne de temps, la vie du statut, la comparaison avec la base et une esquisse des données. Fiche d'effet spécial, storyboard de sort, altération persistante.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   travail : une idée du propriétaire, montrée en maquette animée
+   IDEA    les mêmes codes que les maquettes des signatures du Paladin et du Berserker (07/12)
+   PICTURE le combat rejoué en boucle, sur le vrai décor, le Mage livré, et les valeurs du code
+   COLOUR  papier, encre, ambre pour l'idée, cyan pour ce que le moteur dessine et ce que la maquette invente
+   TYPE    Barlow Condensed pour les titres, Source Sans 3 pour le texte
+   LAYOUT  une colonne de lecture, une section par regard sur l'idée, des grilles de figures animées */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+tr.layer td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · effets visuels · une idée, une maquette</p>
+  <h1>Le Projectile magique + Mise à nu : le sceau marqué</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Mise à nu, une majeure du Projectile magique, applique 2 Vulnérable pendant 2 tours. Sa couche se pose sur les traits arcaniques validés : rien ne change jusqu'à l'impact. Puis, quand l'éclat retombe, le sceau du dos du Mage bat, et son double naît sur le Kobold, debout. Il tombe à ses pieds en se couchant et s'y marque d'un coup sec : éclair, onde au sol, éclats de terre et de lumière, une petite secousse. C'est là que la Vulnérabilité tombe, 🎯 2 sous sa barre de vie. Un cercle de runes rouge-violet s'ouvre autour du sceau et reste tant que dure le statut. À chaque tic, il bat et la moitié de ses runes s'éteint : un tour de moins. Au tic suivant, le statut s'en va et le cercle se referme.</p><p><b>Décidé par le propriétaire le 09/12</b> : les deux bases du Mage sont validées, on passe aux couches. Mise à nu est la couche <code>persist</code> annoncée avec les traits, de la même famille que Sentence et Consécration. <b>Validée par le propriétaire le 09/12.</b></p></div>
+  <div class="prose">
+    <p>La maquette rejoue la signature en boucle, en 1080p, sur le décor de la forêt, puis deux moments plus tardifs : le tic du tour suivant, et l'expiration. Le Mage et les ennemis sont leurs sprites livrés, sans retouche. Le sceau marqué au sol n'est pas une image nouvelle : ce sont les pixels du sceau que le moteur lit déjà dans <code>combat.png</code> pour l'allumer, recadrés, teints en rouge-violet et couchés au sol (des pixels de 3 × 1, sans lissage). Le cercle de runes est la primitive de Consécration et de l'Égide durable, <code>runeCircle</code>, avec les réglages du Mage. Le ralenti divise la vitesse par quatre.</p>
+  </div>
+</header>
+
+<div class="bar" role="group" aria-label="Lecture des maquettes">
+  <button id="speed" type="button" aria-pressed="false">Ralenti ×4</button>
+  <button id="pause" type="button" aria-pressed="false">Pause</button>
+  <span class="clock" id="clock">t = 0,00 s</span>
+  <nav aria-label="Sections"><a href="#marque">La marque</a><a href="#vie">La vie du statut</a><a href="#temps">Les temps</a><a href="#comparer">La base</a><a href="#donnees">Les données</a></nav>
+</div>
+
+<section class="s" id="marque">
+  <h2>Le sceau marqué</h2>
+  <p class="context">Tout est la base jusqu'à l'impact des trois traits, à 0,52 s : l'éclair, les anneaux, les éclats en losange, la secousse, le « -5 ». Quand l'éclat retombe, à 0,72 s, le sceau du dos du Mage bat, et son double naît sur le Kobold, debout, à sa taille ×2, et monte un peu en s'éclairant. À 0,82 s, il tombe à ses pieds en se couchant, de plus en plus vite. À 0,94 s, il se marque au sol d'un coup sec : un éclair aplati, deux anneaux qui s'ouvrent au sol, des éclats de terre et de lumière qui sautent et retombent, de la poussière, une petite secousse de l'écran (4 px, 0,12 s). La Vulnérabilité tombe en même temps : 🎯 2 apparaît avec un rebond dans la ligne de statuts, à droite de l'esquive. Le cercle de runes s'ouvre autour du sceau en 0,35 s, les douze runes s'allumant une à une, puis son éclat retombe au repos. Il tourne lentement, à l'envers des aiguilles, respire, et laisse monter quelques grains.</p>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="propose" data-view="full" aria-label="Écran entier : les trois traits touchent le Kobold, puis le sceau du Mage tombe à ses pieds et s'y marque en cercle de runes rouge-violet."></canvas></div><figcaption><b>L'écran entier</b>, avec Mise à nu.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="La cible et le Mage."></canvas></div><figcaption><b>La cible et le Mage.</b></figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="zoom" aria-label="Zoom ×2 sur le Kobold : le sceau naît sur lui, tombe et se marque au sol."></canvas></div><figcaption><b>Le Kobold, ×2</b>, sans lissage : le sceau tombe et se marque.</figcaption></figure>
+    <figure class="narrow"><div class="frame"><canvas class="px" data-key="propose" data-view="mage" aria-label="Zoom ×2 sur le dos du Mage : son sceau bat quand son double naît sur la cible."></canvas></div><figcaption><b>Le dos du Mage, ×2</b> : son sceau bat quand son double naît sur la cible.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Le rouge-violet, un choix.</b> La couche Glyphe de garde, de la Surtension de mana, pose aussi un cercle de runes violet, sous le Mage. Celui-ci est sur l'ennemi, et c'est une altération : il prend un rouge-violet (<code>#EC48B0</code>), entre le violet du Mage et le rouge des altérations. Ses runes reprennent le sceau : le cercle barré, le losange de sa pointe, le cercle à cornes ; et il tourne à l'envers.</p>
+</section>
+
+<section class="s" id="vie">
+  <h2>La vie du statut</h2>
+  <p class="context">Mise à nu applique 2 Vulnérable pendant 2 tours. Le cercle porte les tours : douze runes allumées pour deux tours, six pour le dernier. Les statuts d'un ennemi s'usent au début de son tour (<code>status_effect_processor.dart</code>). Au premier tic, le cercle bat, une onde en part, 🎯 bat aussi, et les six dernières runes s'éteignent une à une, chacune avec une étincelle ; elles restent dessinées, sombres. Au tic suivant, le statut s'en va : le cercle flamboie un instant, ses runes s'éteignent, il se referme sur le sceau, qui s'efface en grains qui montent ; 🎯 rétrécit et disparaît. La ligne de statuts ne montre que la valeur, « 2 », jamais les tours : c'est le cercle qui les montre.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas class="px" data-key="tour" data-view="zoom" aria-label="Le premier tic : le cercle bat et six runes s'éteignent."></canvas></div><figcaption><b>Le premier tic</b>, au début du tour du Kobold, à 1,00 s : 2 tours → 1.</figcaption></figure>
+    <figure><div class="frame"><canvas class="px" data-key="expire" data-view="zoom" aria-label="Le tic suivant : la Vulnérabilité s'en va, le cercle se referme."></canvas></div><figcaption><b>Le tic suivant</b>, à 1,00 s : la Vulnérabilité s'en va, le cercle se referme.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Les deux scènes plus tardives.</b> Elles ont leur propre boucle de 2,80 s, le tic à 1,00 s. Le médaillon du Projectile y est encore à « 2 » au premier tic, à « 1 » au second : les recharges tombent au début du tour du joueur. La barre de vie du Kobold reste pleine, comme dans la base.</p>
+</section>
+
+<section class="s" id="temps">
+  <h2>Les temps</h2>
+  <p class="context">En secondes depuis le toucher de la cible, l'instant où la signature est jouée. Les lignes de la base sont reprises telles quelles ; celles de la couche sont surlignées.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Étape</th><th>Début</th><th>Fin</th><th>Ce qui se passe</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Ce que la maquette a dû inventer.</b> Les temps de la couche : le sceau naît 0,20 s après l'impact, quand l'éclat des traits retombe (plus tôt, il s'y perdait), monte de 14 px en 0,10 s, tombe en 0,12 s ; le coup au sol à 0,94 s ; le cercle s'ouvre en 0,35 s, son éclat retombe en 0,90 s. Ses mesures : 112 px de rayon, aplati à 0,32, douze runes de 5 × 5 points ; le sceau couché, 129 × 63 px. Les 34 éclats, la poussière, la secousse de 4 px. Au tic, l'onde (0,50 s) et les six runes qui s'éteignent de 0,08 à 0,26 s ; à l'expiration, la fermeture en 0,60 s.</p>
+  <p class="assume"><b>Ce qui est simplifié.</b> Comme dans la base : la carte piochée est un dos de carte de maquette, la main ne se réarrange pas, la vie du Kobold reste pleine, les médaillons sont redessinés par <code>hud_medaillons.py</code> (qui écrit ici aussi le Projectile à « 1 »). L'icône 🎯 et sa valeur sont dessinées comme la Faiblesse dans la maquette de Sentence, l'emoji de <code>statusEmoji</code> et le rouge des altérations, pas par le composant du jeu.</p>
+</section>
+
+<section class="s" id="comparer">
+  <h2>La base, et avec Mise à nu</h2>
+  <p class="context">À gauche, les traits arcaniques validés le 09/12, tels quels. À droite, la même séquence avec la couche : la base ne bouge pas, la couche commence quand elle finit son impact.</p>
+  <div class="grid">
+    <figure><div class="frame"><canvas data-key="base" data-view="crop" aria-label="La base : les trois traits touchent le Kobold, rien ne reste."></canvas></div><figcaption><span class="big">0,52 s</span><br><b>La base</b> : les dégâts, puis rien ne reste.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="propose" data-view="crop" aria-label="Avec Mise à nu : le sceau tombe et se marque sous le Kobold."></canvas></div><figcaption><span class="big">0,94 s</span><br><b>Avec Mise à nu</b> : la Vulnérabilité tombe avec le sceau.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="donnees">
+  <h2>Les données</h2>
+  <p class="context">Aucune image à produire. La couche s'écrit dans l'évolution <code>exposure</code> de <code>classes/mage/skills/magic_missile.json</code>, avec le verbe <code>persist</code> et la primitive <code>runeCircle</code> déjà écrits pour Consécration et l'Égide durable. Trois paramètres sont nouveaux : <code>motif</code>, <code>spend</code> et <code>enter</code>.</p>
+  <pre><code>assets/data/classes/mage/skills/magic_missile.json, évolution "exposure"
+
+"vfx": { "persist": {
+  "draw": "runeCircle", "motif": "sigil", "color": "#EC48B0", "spin": -1,
+  "on": "target", "at": "ground", "while": "vulnerable", "pulse": "statusTick", "spend": "turns",
+  "enter": { "mask": "sigil", "after": 0.2, "rise": 0.1, "fall": 0.12,
+             "impact": { "effects": ["apply_status"], "fx": "groundSlam", "shake": 4 } }
+} }</code></pre>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Paramètre</th><th>Consécration</th><th>Égide durable</th><th>Mise à nu</th><th>Ce qu'il règle</th></tr></thead>
+      <tbody>
+        <tr><td><code>on</code></td><td>actor</td><td>actor</td><td>target</td><td>Sous qui : le lanceur, ou la cible du statut.</td></tr>
+        <tr><td><code>color</code></td><td>might (orange)</td><td>armor (<code>#40C4FF</code>)</td><td><code>#EC48B0</code></td><td>Ici une couleur donnée, pas celle du statut : Vulnérable n'en a pas d'autre que l'orange de son icône (<code>deepOrangeAccent</code>), trop proche de Consécration.</td></tr>
+        <tr><td><code>spin</code></td><td>1</td><td>-1</td><td>-1</td><td>Le sens ; un tour en 30 s ici.</td></tr>
+        <tr class="layer"><td><code>motif</code></td><td>—</td><td>—</td><td>sigil</td><td><b>Nouveau.</b> Le centre du cercle : le masque <code>sigil</code> de la classe, couché au sol. Les runes prennent le dessin du sceau.</td></tr>
+        <tr><td><code>pulse</code></td><td>—</td><td>statusTick</td><td>statusTick</td><td>Le cercle bat quand le statut s'use, au début du tour de l'ennemi.</td></tr>
+        <tr class="layer"><td><code>spend</code></td><td>—</td><td>—</td><td>turns</td><td><b>Nouveau.</b> Les runes comptent les tours restants : à chaque tic, une part s'éteint. Il faut lire la durée du statut, pas seulement sa présence.</td></tr>
+        <tr class="layer"><td><code>enter</code></td><td>l'impact de la colonne</td><td>l'impact de la colonne</td><td>le coup du sceau</td><td><b>Nouveau.</b> Comment l'élément arrive : le masque naît sur la cible 0,20 s après l'impact, monte, tombe et frappe le sol (<code>groundSlam</code>, comme le plant de Sentence). Le statut est appliqué à ce coup, pas à l'impact des traits.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Verbe</th><th>Ce qu'il ajoute</th><th>Les majeures</th></tr></thead>
+      <tbody>
+        <tr><td><code>repeat</code></td><td>Qui est touché : la séquence liée à la cible se rejoue sur chaque cible.</td><td><i>Rayonnement</i>, <i>Fauchage</i>, <i>Nova</i></td></tr>
+        <tr><td><code>amplify</code></td><td>Avec quelle force : la même séquence, plus lourde.</td><td><i>Dévastation</i>, <i>Surcharge</i></td></tr>
+        <tr class="hit"><td><code>persist</code></td><td>Ce qui reste : un élément lié à un statut, qui naît et s'en va avec lui.</td><td><i>Mise à nu</i> (ici), <i>Sentence</i>, <i>Consécration</i>, <i>Égide durable</i>, <i>Démence</i>…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="assume"><b>Une esquisse, pas un schéma arrêté.</b> Les noms <code>motif</code>, <code>spend</code>, <code>enter</code>, <code>after</code>, <code>groundSlam</code> sont à écrire avec le reste du document (<code>docs/possible_upgrades/04-12-2026_effets_visuels_pilotes_par_les_donnees_Opus5.md</code>). Deux questions de construction : <code>spend</code> doit lire la durée restante du statut ; et appliquer le statut au coup du sceau, 0,42 s après les dégâts, décale son affichage, comme Sentence. Avec Nova, la marque se poserait sous chaque ennemi (<code>repeat</code> puis <code>persist</code>) : à maquetter si le cumul compte. Les tests (D77) : la lecture du bloc, ses fautes (un <code>motif</code> sans masque dans la classe), sa ligne de temps ; le rendu va au cahier de test manuel.</p>
+</section>
+
+<footer>
+  <p>La base est la maquette validée des traits arcaniques (<code>../2026-12-09_mage_projectile_traits/</code>), recopiée ici sans retouche, sprites, décor et HUD compris ; <code>hud_medaillons.py</code> y écrit en plus le médaillon à « 1 ». La couche reprend la primitive du cercle de runes de Consécration (<code>../2026-12-07_paladin_bouclier_consecration/</code>) et de l'Égide durable (<code>../2026-12-07_paladin_bouclier_egide_runes/</code>), et le coup au sol et l'icône de statut de Sentence (<code>../2026-12-07_paladin_chatiment_sentence/</code>). La page anime le tout avec <code>rendu.js</code>, que partage <code>video.html</code>, la table de montage de la vidéo : elle encode chaque image en H.264 dans le navigateur, et <code>montage_video.py</code> les range dans <a href="demo_mage_projectile_mise_a_nu.mp4">la vidéo de démonstration</a>. Les valeurs reprises du code : la majeure (<code>classes/mage/skills/magic_missile.json</code>, <code>exposure</code> : 2 Vulnérable pendant 2 tours, <code>statusId</code> <code>vulnerable</code>), l'emoji du statut (<code>statusEmoji</code>, <code>status_readout.dart</code> : 🎯) et la couleur d'une altération (<code>#FF5252</code>), le tic des statuts d'un ennemi au début de son tour (<code>status_effect_processor.dart</code>), la recharge des signatures au début du tour du joueur (<code>turn_phase_manager.dart</code>), le sceau du Mage (<code>classes/mage/combat.png</code>, lu sans être modifié). C'est une maquette, pas une capture du jeu.</p>
+</footer>
+</div>
+
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.MiseANuRendu;
+const T = R.TIMES;
+const params = new URLSearchParams(location.search);
+const FROZEN = params.has("t") ? parseFloat(params.get("t")) : null;
+const VIEWS = { full: [0, 0, 1920, 1080, 1], crop: [380, 220, 820, 760, 1], zoom: [407, 250, 300, 400, 2], mage: [860, 590, 200, 240, 2] };
+const fr = (x) => x.toFixed(2).replace(".", ",");
+const ROWS = [
+  ["", "L'éveil", T.press - T.attack, 0, "Le joueur touche le Projectile magique : le sceau du dos et le cristal du bâton s'éveillent, à demi."],
+  ["engine", "L'allumage et la charge", 0, T.launch, "Il touche le Kobold : le sceau et le cristal s'allument en violet, le cristal se charge."],
+  ["engine", "Le vol", T.launch, T.impact, "Trois traits, trois courbes, à gauche, en haut, à droite."],
+  ["engine", "L'impact", T.impact, T.impact + 0.45, "Les trois traits touchent ensemble : éclair, anneaux, éclats en losange, la secousse (" + fr(T.shake) + " s), les 5 dégâts, le « -5 »."],
+  ["engine", "La pioche", T.card, T.card + T.cardFly, "La carte piochée vole jusqu'à la main."],
+  ["layer", "Le sceau naît", T.fallAt - T.rise, T.fallAt, "L'éclat retombe : le sceau du dos du Mage bat, son double naît sur le Kobold, debout, et monte en s'éclairant."],
+  ["layer", "La chute", T.fallAt, T.stamp, "Il tombe à ses pieds en se couchant, de plus en plus vite."],
+  ["layer", "Le coup au sol", T.stamp, T.stamp + 0.4, "Il se marque d'un coup sec : éclair aplati, deux anneaux, éclats de terre et de lumière, poussière, secousse (" + T.stampShakeAmp + " px, " + fr(T.stampShake) + " s). 🎯 2 apparaît : la Vulnérabilité tombe."],
+  ["layer", "Le cercle s'ouvre", T.stamp, T.stamp + T.open, "Les douze runes s'allument une à une autour du sceau, puis l'éclat retombe en " + fr(T.settle) + " s."],
+  ["engine", "L'extinction", T.dim0, T.dim0 + T.dim, "Le cristal et le sceau du dos s'éteignent ; le cercle reste."],
+];
+document.getElementById("steps").innerHTML = ROWS.map(([c, n, a, b, d]) => "<tr" + (c ? " class=\"" + c + "\"" : "") + "><td>" + n + "</td><td class=\"num\">" + fr(a) + " s</td><td class=\"num\">" + fr(b) + " s</td><td>" + d + "</td></tr>").join("");
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) {
+    const cv = document.createElement("canvas");
+    cv.width = 1920; cv.height = 1080;
+    ctxs.set(key, cv.getContext("2d"));
+  }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) {
+  const v = VIEWS[cv.dataset.view];
+  cv.width = v[2] * v[4]; cv.height = v[3] * v[4];
+}
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause"), clockEl = document.getElementById("clock");
+let speed = 1, paused = false, clock = 0, last = null;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { paused = true; clock = T.attack + T.stamp + 0.5; }
+const syncButtons = () => {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1));
+  speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  pauseBtn.textContent = paused ? "Lecture" : "Pause";
+};
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; syncButtons(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; syncButtons(); });
+syncButtons();
+
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (!paused && FROZEN === null) clock += dt * speed;
+  const timeOf = (key) => (FROZEN !== null ? FROZEN : clock % R.CYCLES[key]);
+  const done = new Set();
+  for (const cv of (FROZEN !== null ? canvases : visible)) {
+    const key = cv.dataset.key, sctx = sceneCtx(key);
+    if (!done.has(key)) { R.render(sctx, key, timeOf(key)); done.add(key); }
+    const v = VIEWS[cv.dataset.view], cctx = cv.getContext("2d");
+    cctx.imageSmoothingEnabled = v[4] === 1;
+    cctx.drawImage(sctx.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+  }
+  const t = timeOf("propose"), rel = t - T.attack;
+  clockEl.textContent = (rel >= 0 ? "toucher + " + rel.toFixed(2) : "t = " + t.toFixed(2)).replace(".", ",") + " s";
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+}
+</script>
+</body>
+</html>
