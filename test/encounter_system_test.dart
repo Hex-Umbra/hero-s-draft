@@ -273,7 +273,7 @@ void main() {
 
   group('Le m et le nombre (C1 a C5)', () {
     test('le m d un noeud : 1,6 au combat, 2,4 a l elite, 3,2 au boss de l '
-        'acte 4 ; 6,0 au champion', () {
+        'acte 4 ; 4,8 au champion', () {
       expect(EncounterSystem.nodeCoefficient(rules, 4), closeTo(1.6, 1e-9));
       expect(EncounterSystem.nodeCoefficient(rules, 4, isElite: true),
           closeTo(2.4, 1e-9));
@@ -287,7 +287,7 @@ void main() {
         champion: 1,
       );
       expect(crowned[0].coefficient, closeTo(2.4, 1e-9));
-      expect(crowned[1].coefficient, closeTo(6.0, 1e-9));
+      expect(crowned[1].coefficient, closeTo(4.8, 1e-9));
 
       // La composition pose le m de son noeud, et le m de l acte sur la
       // rencontre (C18).
@@ -305,7 +305,7 @@ void main() {
           for (final e in encounter.enemies) {
             expect(
               e.coefficient,
-              closeTo(e.isChampion ? 6.0 : m, 1e-9),
+              closeTo(e.isChampion ? 4.8 : m, 1e-9),
               reason: '$type',
             );
           }
@@ -534,7 +534,7 @@ void main() {
 
   group('L echelle et la recompense (C3, C4, C11 a C13, C17)', () {
     test('un Slime au combat de l acte 4 a 26 PV ; champion d elite de l acte '
-        '4 a 81 PV', () {
+        '4 a 66 PV', () {
       final random = Random(47);
       for (var i = 0; i < 20; i++) {
         for (final drawn in compose([slimeData], act: 4, random: random)
@@ -558,7 +558,7 @@ void main() {
           CombatController.scaledShare(champion, families: rules.families)
               .stats
               .maxPv,
-          81,
+          66,
         );
       }
     });
@@ -614,7 +614,7 @@ void main() {
       expect(sawReserve, isTrue);
     });
 
-    test('l elite de l acte 4 : 189 et 75 XP, 49 et 20 or', () {
+    test('l elite de l acte 4 : 176 et 88 XP, 46 et 23 or', () {
       final scaled = EncounterSystem.scale(
         rules,
         [slimeData, slimeData],
@@ -622,8 +622,8 @@ void main() {
         isElite: true,
         champion: 1,
       );
-      expect([for (final e in scaled) e.xp], [75, 189]);
-      expect([for (final e in scaled) e.gold], [20, 49]);
+      expect([for (final e in scaled) e.xp], [88, 176]);
+      expect([for (final e in scaled) e.gold], [23, 46]);
 
       // La composition : deux places a l acte 4, un champion et une escorte.
       final random = Random(53);
@@ -637,8 +637,8 @@ void main() {
         expect(encounter.reward, 264);
         final champion = encounter.enemies.singleWhere((e) => e.isChampion);
         final escort = encounter.enemies.singleWhere((e) => !e.isChampion);
-        expect((champion.xp, escort.xp), (189, 75));
-        expect((champion.gold, escort.gold), (49, 20));
+        expect((champion.xp, escort.xp), (176, 88));
+        expect((champion.gold, escort.gold), (46, 23));
       }
     });
 
@@ -691,12 +691,12 @@ void main() {
       );
     });
 
-    test('un invoque prend le m de son invocateur : 8,25 au champion d elite '
+    test('un invoque prend le m de son invocateur : 6,6 au champion d elite '
         'de l acte 6, 2,6 au combat de l acte 7, 3,2 au boss de l acte 4', () {
       // L invocateur de test est du tier 2 : ouvert au combat de l acte 7,
       // et des l acte 3 a l elite et au boss.
       for (final (type, act, m) in [
-        (MapNodeType.elite, 6, 8.25),
+        (MapNodeType.elite, 6, 6.6),
         (MapNodeType.combat, 7, 2.6),
         (MapNodeType.boss, 4, 3.2),
       ]) {
@@ -957,9 +957,9 @@ void main() {
       expect(all.where((e) => e.isChampion), hasLength(1));
       final total = all.fold<double>(0, (sum, e) => sum + e.coefficient);
       for (final e in all) {
-        // L elite de l acte 6 : m 3,3, 8,25 au champion ; 472,5 de
+        // L elite de l acte 6 : m 3,3, 6,6 au champion ; 472,5 de
         // recompense.
-        expect(e.coefficient, closeTo(e.isChampion ? 8.25 : 3.3, 1e-9));
+        expect(e.coefficient, closeTo(e.isChampion ? 6.6 : 3.3, 1e-9));
         expect(e.stats.maxPv, (28 * e.hpCoefficient).round());
         expect(e.openTierSteps, 1);
         expect(e.xpReward, (472.5 * e.coefficient / total).round());

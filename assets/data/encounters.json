@@ -25,7 +25,7 @@
     "minEvery": 3
   },
   "champion": {
-    "weight": 2.5,
+    "weight": 2,
     "reveal": {
       "startDelay": 0.8,
       "hops": [0.14, 0.14, 0.15, 0.17, 0.2, 0.24, 0.3, 0.38, 0.5],

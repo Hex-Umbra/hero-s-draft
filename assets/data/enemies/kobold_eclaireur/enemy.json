@@ -2,7 +2,7 @@
   "id": "kobold_eclaireur",
   "name_en": "Kobold Scout",
   "name_fr": "Kobold éclaireur",
-  "maxHp": 14,
+  "maxHp": 21,
   "baseDamage": 4,
   "spritePath": "assets/data/enemies/kobold_eclaireur/sprite.png",
   "shadowPath": "assets/data/enemies/kobold_eclaireur/sprite_shadow.png",

@@ -200,11 +200,11 @@ void main() {
     expect(r.openStepsAt(5, 1), 0, reason: 'jamais negatif');
   });
 
-  test('le champion et le boss livres : le champion a 2,5, le boss sur une '
+  test('le champion et le boss livres : le champion a 2, le boss sur une '
       'place au moins (A12, B218)', () {
     final r = rules();
 
-    expect(r.championWeight, 2.5);
+    expect(r.championWeight, 2);
     expect(r.bossMinPlace, 1);
   });
 

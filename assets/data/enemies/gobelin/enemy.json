@@ -2,7 +2,7 @@
   "id": "gobelin",
   "name_en": "Goblin",
   "name_fr": "Gobelin",
-  "maxHp": 28,
+  "maxHp": 42,
   "baseDamage": 5,
   "spritePath": "assets/data/enemies/gobelin/sprite.png",
   "shadowPath": "assets/data/enemies/gobelin/sprite_shadow.png",

@@ -525,26 +525,26 @@ void main() {
         List<Object?>,
         List<Object?>,
       )>{
-        'rat': ('Rat', 'Rat', 8, 3, 1.0, [
+        'rat': ('Rat', 'Rat', 12, 3, 1.0, [
           {
             'effects': [strike(3)],
           },
         ], []),
-        'slime_givre': ('Slime de givre', 'Frost Slime', 18, 3, 1.0, [
+        'slime_givre': ('Slime de givre', 'Frost Slime', 27, 3, 1.0, [
           {
             'effects': [strike(3), status('freeze', 2)],
           },
         ], [
           riposte('freeze'),
         ]),
-        'slime_braise': ('Slime de braise', 'Ember Slime', 18, 3, 1.0, [
+        'slime_braise': ('Slime de braise', 'Ember Slime', 27, 3, 1.0, [
           {
             'effects': [strike(3), status('burn', 1)],
           },
         ], [
           riposte('burn'),
         ]),
-        'slime_orage': ("Slime d'orage", 'Storm Slime', 18, 4, 1.0, [
+        'slime_orage': ("Slime d'orage", 'Storm Slime', 27, 4, 1.0, [
           {
             'effects': [strike(4), status('shock', 1)],
           },
@@ -554,7 +554,7 @@ void main() {
         'araignee_venimeuse': (
           'Araignée venimeuse',
           'Venomous Spider',
-          16,
+          24,
           2,
           1.0,
           [
@@ -567,7 +567,7 @@ void main() {
         'corbeau_charognard': (
           'Corbeau charognard',
           'Carrion Crow',
-          16,
+          24,
           4,
           1.0,
           [
@@ -583,7 +583,7 @@ void main() {
         'kobold_eclaireur': (
           'Kobold éclaireur',
           'Kobold Scout',
-          14,
+          21,
           4,
           1.0,
           [
