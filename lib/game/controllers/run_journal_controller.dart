@@ -543,10 +543,13 @@ class RunJournalController extends Notifier<RunJournalState> {
 
   /// Une écriture de la run : la photo d'un nœud où l'on entre ; pendant un
   /// combat ouvert, PV du héros perdus ou rendus, Mana dépensé pendant son
-  /// tour ; puis la mort du héros.
+  /// tour ; hors combat, un mouvement de PV ou de PV max ; puis la mort du
+  /// héros.
   void _onRunWrite(RunState? prev, RunState next) {
     if (!state.active || prev == null) return;
     if (prev.currentNodeId != next.currentNodeId) _node = _snapshot();
+    final pending = _combat;
+    if (pending == null || pending.finished) _hpOutsideCombat(prev, next);
     final tally = _openCombat;
     if (tally != null) {
       final hpDelta = next.heroStats.currentPv - prev.heroStats.currentPv;
@@ -561,6 +564,23 @@ class RunJournalController extends Notifier<RunJournalState> {
       }
     }
     if (!prev.isDead && next.isDead) _onDeath();
+  }
+
+  /// Des PV ou des PV max qui bougent hors d'un combat ouvert : repos,
+  /// boutique, événement, niveau, récompense. Ceux du combat vont dans son
+  /// bilan.
+  void _hpOutsideCombat(RunState prev, RunState next) {
+    final delta = next.heroStats.currentPv - prev.heroStats.currentPv;
+    final maxDelta = next.heroStats.maxPv - prev.heroStats.maxPv;
+    if (delta == 0 && maxDelta == 0) return;
+    _emit('economy', {
+      'source': _source(),
+      'resource': 'hp',
+      'delta': delta,
+      'balance': next.heroStats.currentPv,
+      'maxDelta': maxDelta,
+      'maxHp': next.heroStats.maxPv,
+    });
   }
 
   /// Un mouvement d'or.

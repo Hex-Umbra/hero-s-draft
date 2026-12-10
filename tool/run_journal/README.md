@@ -37,7 +37,8 @@ La page contient :
   Les autres colonnes suivent le format du journal :
   - **avant la `0.6.7`** : niveau d'ennemi, multiplicateurs, places, prix et budget, rapport de puissance ;
   - **depuis la `0.6.7`** : m, k, XP et or de chaque ennemi, champion marqué ★, places, m de l'acte, récompense ;
-- **sous chaque tableau, les critères de la fin d'acte et l'économie de l'acte**. Les pastilles viennent du journal. Quand le journal n'en a pas (release, build web), elles sont recalculées avec `difficulty_targets.json`, par la même règle que le jeu.
+- **sous chaque tableau, les critères de la fin d'acte et l'économie de l'acte**. Les pastilles viennent du journal. Quand le journal n'en a pas (release, build web), elles sont recalculées avec `difficulty_targets.json`, par la même règle que le jeu ;
+- **puis les PV hors combat de l'acte**, par source (repos, boutique, événement, après combat, carte) : PV rendus, PV perdus, écart de PV max. Les journaux d'avant la `0.6.8` n'ont pas ces lignes.
 
 Les calculs sont testés : `python -m unittest discover tool/run_journal`.
 
@@ -52,6 +53,8 @@ Chaque événement est aussi écrit dans la console de debug, `[journal] ` suivi
 ## Les types d'événements
 
 `run_start`, `encounter`, `turn_end`, `combat_end`, `choice`, `economy`, `act_end`, `run_end`. Leurs champs sont dans la table du plan (« Le format des événements ») et dans la spec, §5. Chaque ligne porte aussi un socle commun : numéro d'ordre, horodatage, identifiant de run, acte, niveau, nœud, type.
+
+Depuis la `0.6.8`, `economy` a une quatrième ressource, `hp` : chaque mouvement des PV ou des PV max du héros **hors d'un combat ouvert** (repos, boutique, événement, montée de niveau, récompense d'après combat). Ses champs : `source`, `delta` (PV gagnés ou perdus), `balance` (PV après), `maxDelta` (écart de PV max) et `maxHp` (PV max après). Les PV d'un combat restent dans son `combat_end` ; ceux qui bougent pendant la récompense, avant la fin du nœud, ont la source `reward` et sont aussi dans le `hpEnd` de ce `combat_end`.
 
 Si le jeu est tué en cours d'écriture, la dernière ligne peut être tronquée : **l'ignorer à la lecture**.
 

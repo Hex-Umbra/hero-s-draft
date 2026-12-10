@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -148,6 +149,31 @@ class StatsParActe(unittest.TestCase):
         self.assertEqual((s[1]["combat"]["min"], s[1]["combat"]["max"]), (1, 2))
         self.assertEqual(s[2]["elite"]["combats"], 1)
         self.assertNotIn("boss", s[1])
+
+
+class PvHorsCombat(unittest.TestCase):
+    def pv(self, seq, act, source, delta, max_delta=0):
+        return json.loads(ligne(seq, "economy", act=act, source=source, resource="hp",
+                                delta=delta, balance=50, maxDelta=max_delta, maxHp=100))
+
+    def test_cumule_par_acte_et_par_source(self):
+        evenements = [self.pv(1, 1, "rest", 30), self.pv(2, 1, "event", -10),
+                      self.pv(3, 1, "event", 15, max_delta=-12), self.pv(4, 2, "map", 0, max_delta=10),
+                      json.loads(ligne(5, "economy", source="shop", resource="gold", delta=-30))]
+        bilan = aj.pv_hors_combat(evenements)
+        self.assertEqual(bilan[1]["rest"], {"rendus": 30, "perdus": 0, "max": 0})
+        self.assertEqual(bilan[1]["event"], {"rendus": 15, "perdus": 10, "max": -12})
+        self.assertEqual(bilan[2], {"map": {"rendus": 0, "perdus": 0, "max": 10}})
+
+    def test_une_run_sans_ligne_de_pv_ne_donne_rien(self):
+        self.assertEqual(aj.pv_hors_combat([json.loads(ligne(1, "run_start"))]), {})
+
+    def test_la_ligne_de_l_acte_nomme_les_sources(self):
+        page = aj.ligne_pv_hors_combat({"rest": {"rendus": 30, "perdus": 0, "max": 0},
+                                        "event": {"rendus": 0, "perdus": 10, "max": -12}})
+        texte = re.sub(r"<[^>]+>", "", page)
+        self.assertIn("repos : +30 PV", texte)
+        self.assertIn("événement : −10 PV, −12 PV max", texte)
 
 
 class Verdicts(unittest.TestCase):

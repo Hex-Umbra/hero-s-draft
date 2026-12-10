@@ -237,6 +237,21 @@ def stats_par_acte(combats: list[Combat]) -> dict[int, dict[str, dict]]:
     return stats
 
 
+def pv_hors_combat(evenements: list[dict]) -> dict[int, dict[str, dict]]:
+    """Par acte puis par source, les PV rendus et perdus et l'écart de PV max hors combat
+    (lignes `economy` de ressource `hp`, écrites par le journal depuis la 0.6.8)."""
+    bilan: dict[int, dict[str, dict]] = {}
+    for ev in evenements:
+        if ev["type"] != "economy" or ev.get("resource") != "hp":
+            continue
+        cumul = bilan.setdefault(ev.get("act"), {}).setdefault(
+            ev.get("source"), {"rendus": 0, "perdus": 0, "max": 0})
+        delta = ev.get("delta") or 0
+        cumul["rendus" if delta > 0 else "perdus"] += abs(delta)
+        cumul["max"] += ev.get("maxDelta") or 0
+    return bilan
+
+
 def verdict(cibles: dict | None, critere: str, cellule: str, valeur, acte: int,
             classe: str | None) -> str | None:
     """La règle de `DifficultyTargets.verdict` : cible de la classe et de
@@ -320,6 +335,8 @@ ECONOMIE = {"goldGained": "or gagné", "goldSpent": "or dépensé", "cardsAdded"
             "cardsRemoved": "cartes retirées", "deckSize": "taille du deck"}
 RARETES = {"common": "commune", "uncommon": "peu commune", "rare": "rare", "epic": "épique",
            "legendary": "légendaire", "mythic": "mythique"}
+SOURCES_PV = {"rest": "repos", "shop": "boutique", "event": "événement", "reward": "après combat",
+              "map": "carte", "relicExchange": "autel", "forgeFusion": "forge"}
 
 SERIE = {"combat": "var(--serie-1)", "elite": "var(--serie-2)", "boss": "var(--serie-3)"}
 
@@ -551,6 +568,25 @@ def tableau_criteres(fin_acte: dict, cibles: dict | None, classe: str | None) ->
     return f'<table class="criteres"><tbody>{"".join(lignes)}</tbody></table>{eco}'
 
 
+def _signe(n: int) -> str:
+    return f"+{nombre(n, 0)}" if n > 0 else f"−{nombre(-n, 0)}"
+
+
+def ligne_pv_hors_combat(sources: dict[str, dict]) -> str:
+    morceaux = []
+    for source, cumul in sources.items():
+        details = [f"{_signe(cumul['rendus'])} PV"] if cumul["rendus"] else []
+        if cumul["perdus"]:
+            details.append(f"{_signe(-cumul['perdus'])} PV")
+        if cumul["max"]:
+            details.append(f"{_signe(cumul['max'])} PV max")
+        if details:
+            morceaux.append(f"{e(SOURCES_PV.get(source, source))} : <b>{', '.join(details)}</b>")
+    if not morceaux:
+        return ""
+    return f'<p class="economie">PV hors combat : {" · ".join(morceaux)}</p>'
+
+
 def _trous(evenements: list[dict]) -> str:
     seqs = [ev["seq"] for ev in evenements]
     manquants = sorted(set(range(1, max(seqs) + 1)) - set(seqs)) if seqs else []
@@ -583,6 +619,7 @@ def section_run(run: str, evenements: list[dict], cibles: dict | None, noms: dic
     combats = combats_de(evenements)
     stats = stats_par_acte(combats)
     fins = {ev["act"]: ev for ev in evenements if ev["type"] == "act_end"}
+    pv = pv_hors_combat(evenements)
     actes = sorted({c.act for c in combats} | set(fins))
     morceaux = [
         f'<section class="run" id="{e(run)}"><h2>{e(r["heros"])} — {e(r["date"])}</h2>',
@@ -603,6 +640,7 @@ def section_run(run: str, evenements: list[dict], cibles: dict | None, noms: dic
             morceaux.append(tableau_combats(du_acte, noms))
         if fin_acte:
             morceaux.append(tableau_criteres(fin_acte, cibles, r["classe"]))
+        morceaux.append(ligne_pv_hors_combat(pv.get(acte, {})))
     morceaux.append("</section>")
     return "".join(morceaux)
 

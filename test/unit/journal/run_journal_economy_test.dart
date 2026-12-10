@@ -306,6 +306,47 @@ void main() {
       expect(choice['taken'], ['heal']);
     });
 
+    test('des PV perdus puis rendus hors combat ecrivent leur source et le '
+        'solde', () {
+      enterNode(MapNodeType.rest);
+
+      run.takeDamage(30);
+      run.heal(20);
+
+      final hp =
+          ofType('economy').where((e) => e['resource'] == 'hp').toList();
+      expect(hp, hasLength(2));
+      expect(hp[0]['delta'], -30);
+      expect(hp[0]['balance'], 70);
+      expect(hp[1]['delta'], 20);
+      expect(hp[1]['balance'], 90);
+      expect(hp.every((e) => e['source'] == 'rest'), isTrue);
+      expect(hp.every((e) => e['maxDelta'] == 0 && e['maxHp'] == 100), isTrue);
+    });
+
+    test('des PV max gagnes hors combat ecrivent leur ecart', () {
+      run.updateHeroStats((s) => s.copyWith(maxPv: s.maxPv + 10));
+
+      final hp = economy('hp');
+      expect(hp['delta'], 0);
+      expect(hp['maxDelta'], 10);
+      expect(hp['maxHp'], 110);
+      expect(hp['source'], 'map');
+    });
+
+    test('les PV du combat restent dans son bilan, pas dans l economie', () {
+      enterNode(MapNodeType.combat);
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+
+      run.takeDamage(10);
+      run.heal(5);
+
+      expect(
+        ofType('economy').where((e) => e['resource'] == 'hp'),
+        isEmpty,
+      );
+    });
+
     test('passer l acte ecrit le point d acte et le remet a zero', () {
       enterNode(MapNodeType.combat);
       combat.initializeCombat(1, MapNodeType.combat, [goblin]);
