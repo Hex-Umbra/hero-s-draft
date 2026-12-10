@@ -269,6 +269,7 @@ Chaque sujet suit la même chaîne. Tous les documents n'en parcourent pas tous 
 | 📐🔨 | [P-04 — CI/CD GitHub Actions](superpowers/specs/2026-08-17-p04-ci-cd-github-actions-design.md) · [plan](superpowers/plans/2026-08-17-p04-ci-cd-github-actions.md) — **livré, en production depuis le 18/08** | 17/08/2026 |
 | 📐🔨 | [P-04 lot 2 — Site vitrine & finalisation du CI/CD](superpowers/specs/2026-08-19-site-vitrine-et-finalisation-ci-cd-design.md) · [plan](superpowers/plans/2026-08-19-site-vitrine-et-finalisation-ci-cd.md) — smoke test, notification Discord, répertoire `site/` piloté par `versions.json` | 19/08/2026 |
 | 🗄️ | [Tests manuels — phase 3](tests/phase_3_manual_tests.md) | — |
+| 🔍 | [Passer de Flutter 3.41.6 à 3.50.2 — ce que ça coûte, ce que ça apporte](possible_upgrades/10-12-2026_mise_a_jour_flutter_3_50_Opus5.md) | 10/12/2026 |
 
 ## 11. Dette technique & refactoring
 
