@@ -1,5 +1,44 @@
 [
   {
+    "version": "0.6.8",
+    "date": "2026-12-10",
+    "title": "Le Carnet des Testeurs",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "Nouvelle section « Journal de partie » dans les Réglages : vos parties sont enregistrées pour aider à équilibrer le jeu.",
+          "Un bouton exporte vos journaux de partie en un seul fichier zip, à envoyer au développeur.",
+          "Un interrupteur coupe l'enregistrement si vous préférez ne pas y participer."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "Le champion d'élite grandit désormais nettement plus, pour mieux se distinguer de son escorte."
+        ]
+      },
+      {
+        "category": "Équilibrage",
+        "emoji": "⚖️",
+        "entries": [
+          "Les Slimes de givre, de braise et d'orage ripostent moins souvent : 10 % en combat, 20 % en élite, 33 % en champion, au lieu de 50 %.",
+          "Tous les Slimes ont environ 15 % de points de vie en moins.",
+          "Les champions d'élite sont moins forts."
+        ]
+      },
+      {
+        "category": "Technique",
+        "emoji": "🔧",
+        "entries": [
+          "Le jeu passe à une version plus récente de Flutter, son moteur d'interface."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.7",
     "date": "2026-12-08",
     "title": "La Difficulté Réinventée",
