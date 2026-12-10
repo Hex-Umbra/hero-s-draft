@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../game/controllers/journal_recording_controller.dart';
+import '../../game/services/journal/journal_export.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/audio/audio_providers.dart';
 
-/// Ecran de reglages, accessible depuis l'accueil. Seule section pour
-/// l'instant : l'audio (volumes + coupure globale), qui s'applique aussi
-/// bien en dehors qu'au sein d'un combat.
+/// Ecran de reglages, accessible depuis l'accueil. Deux sections : l'audio
+/// (volumes + coupure globale), qui s'applique aussi bien en dehors qu'au sein
+/// d'un combat, et le journal de partie (absent sans dossier de journal).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -60,8 +62,71 @@ class SettingsScreen extends ConsumerWidget {
               conductor.refreshVolume();
             },
           ),
+          const _JournalSection(),
         ],
       ),
+    );
+  }
+}
+
+/// L'enregistrement du journal de partie et son export. Absente quand il n'y a
+/// pas de dossier de journal (web). Seul l'etat « export en cours » est local.
+class _JournalSection extends ConsumerStatefulWidget {
+  const _JournalSection();
+
+  @override
+  ConsumerState<_JournalSection> createState() => _JournalSectionState();
+}
+
+class _JournalSectionState extends ConsumerState<_JournalSection> {
+  bool _exporting = false;
+
+  Future<void> _export(JournalExporter exporter) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _exporting = true);
+    final outcome = await exporter.export();
+    if (!mounted) return;
+    setState(() => _exporting = false);
+    ref.invalidate(journalExporterProvider);
+    final message = switch (outcome) {
+      JournalExportOutcome.exported => l10n.journalExportDone,
+      JournalExportOutcome.cancelled => l10n.journalExportCancelled,
+      JournalExportOutcome.empty => l10n.journalExportEmpty,
+      JournalExportOutcome.failed => l10n.journalExportFailed,
+    };
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final exporter = ref.watch(journalExporterProvider);
+    if (exporter == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    final isEmpty = exporter.fileCount == 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 24),
+        Text(
+          l10n.journalSection,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        SwitchListTile(
+          title: Text(l10n.journalRecordToggle),
+          value: ref.watch(journalRecordingProvider),
+          onChanged: ref.read(journalRecordingProvider.notifier).setEnabled,
+        ),
+        ListTile(
+          leading: const Icon(Icons.archive_outlined),
+          title: Text(l10n.journalExportButton),
+          subtitle: isEmpty ? Text(l10n.journalExportEmpty) : null,
+          enabled: !isEmpty && !_exporting,
+          onTap: () => _export(exporter),
+        ),
+      ],
     );
   }
 }

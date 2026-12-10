@@ -1843,6 +1843,48 @@ abstract class AppLocalizations {
   /// **'Mute all'**
   String get muteAll;
 
+  /// No description provided for @journalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Run log'**
+  String get journalSection;
+
+  /// No description provided for @journalRecordToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record my runs to help balance the game'**
+  String get journalRecordToggle;
+
+  /// No description provided for @journalExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my run logs'**
+  String get journalExportButton;
+
+  /// No description provided for @journalExportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No run recorded yet'**
+  String get journalExportEmpty;
+
+  /// No description provided for @journalExportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Run logs exported'**
+  String get journalExportDone;
+
+  /// No description provided for @journalExportCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Export cancelled'**
+  String get journalExportCancelled;
+
+  /// No description provided for @journalExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The export failed'**
+  String get journalExportFailed;
+
   /// Cost and cooldown line of a class signature.
   ///
   /// In en, this message translates to:

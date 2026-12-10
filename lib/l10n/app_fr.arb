@@ -301,6 +301,13 @@
   "volumeSfx": "Bruitages",
   "volumeMusic": "Musique",
   "muteAll": "Couper le son",
+  "journalSection": "Journal de partie",
+  "journalRecordToggle": "Enregistrer mes parties pour aider à équilibrer le jeu",
+  "journalExportButton": "Exporter mes journaux de partie",
+  "journalExportEmpty": "Aucune partie enregistrée",
+  "journalExportDone": "Journaux exportés",
+  "journalExportCancelled": "Export annulé",
+  "journalExportFailed": "L'export a échoué",
 
   "signatureCostAndCooldown": "Coût : {cost} Mana · Recharge : {cooldown, plural, =1{1 tour} other{{cooldown} tours}}",
   "signatureNextMinor": "Prochaine évolution mineure au niveau {level}",

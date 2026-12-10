@@ -1143,6 +1143,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get muteAll => 'Mute all';
 
   @override
+  String get journalSection => 'Run log';
+
+  @override
+  String get journalRecordToggle => 'Record my runs to help balance the game';
+
+  @override
+  String get journalExportButton => 'Export my run logs';
+
+  @override
+  String get journalExportEmpty => 'No run recorded yet';
+
+  @override
+  String get journalExportDone => 'Run logs exported';
+
+  @override
+  String get journalExportCancelled => 'Export cancelled';
+
+  @override
+  String get journalExportFailed => 'The export failed';
+
+  @override
   String signatureCostAndCooldown(int cost, int cooldown) {
     String _temp0 = intl.Intl.pluralLogic(
       cooldown,

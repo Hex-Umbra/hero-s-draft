@@ -1192,6 +1192,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get muteAll => 'Couper le son';
 
   @override
+  String get journalSection => 'Journal de partie';
+
+  @override
+  String get journalRecordToggle =>
+      'Enregistrer mes parties pour aider à équilibrer le jeu';
+
+  @override
+  String get journalExportButton => 'Exporter mes journaux de partie';
+
+  @override
+  String get journalExportEmpty => 'Aucune partie enregistrée';
+
+  @override
+  String get journalExportDone => 'Journaux exportés';
+
+  @override
+  String get journalExportCancelled => 'Export annulé';
+
+  @override
+  String get journalExportFailed => 'L\'export a échoué';
+
+  @override
   String signatureCostAndCooldown(int cost, int cooldown) {
     String _temp0 = intl.Intl.pluralLogic(
       cooldown,
