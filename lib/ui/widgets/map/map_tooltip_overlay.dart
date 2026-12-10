@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bulle d'information affichée au survol/tap d'un noeud de la carte du monde.
 class MapTooltipOverlay extends StatelessWidget {

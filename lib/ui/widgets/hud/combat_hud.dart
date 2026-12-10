@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../game/systems/hud_layout.dart';
 import '../../../game/systems/mana_reserve.dart';
 import 'combat_top_bar.dart';

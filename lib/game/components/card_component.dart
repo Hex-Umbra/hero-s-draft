@@ -1,7 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/effects.dart';
-import 'package:flutter/material.dart' hide Image;
+import 'package:material_ui/material_ui.dart' hide Image;
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../models/card_instance.dart';
 import '../../models/data/card_data.dart';

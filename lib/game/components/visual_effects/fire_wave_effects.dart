@@ -1,6 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// L'eclair radial d'un porteur de Feu qui explose (spec P-53, §5.2, F-a) : un
 /// disque orange qui s'ouvre jusqu'a [radius] et s'efface, un seul par

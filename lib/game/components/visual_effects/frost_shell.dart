@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flame/components.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Les constantes du gel d'une silhouette (spec P-53, §5.2, G-a ; P-05 vague
 /// 3 bis, A17) : sa couleur, son opacité sur un ennemi et sur le héros, la

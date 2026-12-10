@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../game/systems/hero_selection_layout.dart';
 import '../../../models/data/hero_data.dart';

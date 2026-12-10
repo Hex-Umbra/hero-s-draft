@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Un texte cerné de sombre, comme les maquettes l'écrivent : le trait, puis
 /// le remplissage par-dessus.

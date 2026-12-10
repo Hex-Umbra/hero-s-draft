@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Les icônes que nomme le champ `icon` d'une rune (spec P-43 E2, A19). Un
 /// nom absent retombe sur `Icons.help_outline` ; le test d'intégrité exige

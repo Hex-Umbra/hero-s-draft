@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'ui_card_helpers.dart';
 
 /// Une prise par rune portée, garnie de son emoji ; aucune vide — la

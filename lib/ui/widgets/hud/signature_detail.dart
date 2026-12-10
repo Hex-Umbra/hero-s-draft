@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../game/services/displayed_effect_value.dart';
 import '../../../game/services/effect_line_texts.dart';

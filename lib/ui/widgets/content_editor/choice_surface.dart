@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// La coque commune du contrat de choix (spec D9), partagee par `ChoiceButton`,
 /// `EditorSegmented`, l'onglet de type et l'entite de l'explorateur : un fond

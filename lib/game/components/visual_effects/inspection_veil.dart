@@ -1,6 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../game_constants.dart';
 
 /// Le voile noir qui estompe la scène Flame pendant la fiche d'un ennemi

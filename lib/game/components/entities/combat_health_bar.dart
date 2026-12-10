@@ -1,5 +1,5 @@
 import 'package:flame/components.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../game_constants.dart';
 import '../../systems/health_trail.dart';
 import '../../systems/ornament_layout.dart';

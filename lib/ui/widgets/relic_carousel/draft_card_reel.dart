@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../draft/draft_choice_card.dart';
 
 /// Une entrée du décor qui défile pendant que le rouleau tourne : un titre et

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../../game/systems/hud_layout.dart';
 import '../../../game/systems/mana_reserve.dart';

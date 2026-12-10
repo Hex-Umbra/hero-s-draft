@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../game/systems/hud_layout.dart';
 
 /// L'infobulle de description d'une carte en combat (spec P-05 vague 3 bis,

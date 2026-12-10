@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../services/content_editor/editor_document.dart';
 import '../../../services/content_editor/entity_descriptor.dart';

@@ -1,5 +1,5 @@
 import 'package:flame/components.dart';
-import 'package:flutter/material.dart' hide Image;
+import 'package:material_ui/material_ui.dart' hide Image;
 import '../components/entities/enemy_card.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';

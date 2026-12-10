@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../game/systems/cost_rules.dart';
 
 /// Le médaillon d'un coût de carte : le mana (cyan), les PV (goutte rouge) ou
