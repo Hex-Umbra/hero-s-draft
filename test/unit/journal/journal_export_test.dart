@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/services/journal/journal_export.dart';
+import 'package:roguelike_card_game/services/content_editor/content_file_system.dart';
 import 'package:roguelike_card_game/services/content_editor/content_file_system_io.dart';
 
 class _FakeDialog implements JournalSaveDialog {
@@ -31,6 +32,32 @@ class _UnreadableFileSystem extends IoContentFileSystem {
 
   @override
   Uint8List readBytes(String path) => throw const FileSystemException('refus');
+}
+
+class _UnlistableFileSystem extends IoContentFileSystem {
+  const _UnlistableFileSystem();
+
+  @override
+  List<String> listDirectory(String path) =>
+      throw const FileSystemException('dossier illisible');
+}
+
+class _RunRecordingFileSystem extends IoContentFileSystem {
+  _RunRecordingFileSystem({this.runFails = false});
+
+  final bool runFails;
+  final List<List<String>> runs = [];
+
+  @override
+  Future<ProcessOutcome> run(
+    String executable,
+    List<String> arguments, {
+    required String workingDirectory,
+  }) async {
+    runs.add([executable, ...arguments]);
+    if (runFails) throw const FileSystemException('explorer absent');
+    return const ProcessOutcome(1, '');
+  }
 }
 
 void main() {
@@ -115,5 +142,46 @@ void main() {
       await exporter(dialog, folder: '${dir.path.replaceAll('\\', '/')}/absent').export(),
       JournalExportOutcome.empty,
     );
+  });
+
+  test('un dossier illisible : fileCount vaut 0 et export rend failed', () async {
+    final dialog = _FakeDialog('C:/out/z.zip');
+    final export = exporter(dialog, fs: const _UnlistableFileSystem());
+
+    expect(export.fileCount, 0);
+    expect(await export.export(), JournalExportOutcome.failed);
+    expect(dialog.calls, 0);
+  });
+
+  test('l Explorateur recoit deux arguments, le chemin en antislashs', () async {
+    File('${dir.path}/run_2026-12-06_14-08-15_paladin.jsonl')
+        .writeAsStringSync('{}');
+    final fs = _RunRecordingFileSystem();
+    final export = JournalExporter(
+      fs: fs,
+      folder: dir.path.replaceAll('\\', '/'),
+      dialog: _FakeDialog('C:/mes docs/z.zip'),
+      clock: () => DateTime(2026, 12, 10),
+      revealInExplorer: true,
+    );
+
+    expect(await export.export(), JournalExportOutcome.exported);
+    expect(fs.runs, [
+      ['explorer.exe', '/select,', 'C:\\mes docs\\z.zip'],
+    ]);
+  });
+
+  test('l Explorateur en echec : le zip est enregistre, exported', () async {
+    File('${dir.path}/run_2026-12-06_14-08-15_paladin.jsonl')
+        .writeAsStringSync('{}');
+    final export = JournalExporter(
+      fs: _RunRecordingFileSystem(runFails: true),
+      folder: dir.path.replaceAll('\\', '/'),
+      dialog: _FakeDialog('C:/out/z.zip'),
+      clock: () => DateTime(2026, 12, 10),
+      revealInExplorer: true,
+    );
+
+    expect(await export.export(), JournalExportOutcome.exported);
   });
 }

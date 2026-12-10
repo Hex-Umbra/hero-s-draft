@@ -73,7 +73,31 @@ class JournalExporter {
 
   List<String> get _names => journalRunFiles(fs.listDirectory(folder));
 
-  int get fileCount => _names.length;
+  /// Le nombre de journaux ; 0 si le dossier est illisible (jamais une
+  /// exception : la section des Réglages l'appelle à chaque build).
+  int get fileCount {
+    try {
+      return _names.length;
+    } catch (error) {
+      debugPrint('[journal] dossier illisible : $error');
+      return 0;
+    }
+  }
+
+  /// Le zip est déjà écrit : un échec de l'Explorateur est tracé, pas rendu.
+  /// Deux arguments (`/select,` puis le chemin) : le chemin à espaces est alors
+  /// entouré de guillemets seul, la forme que l'Explorateur comprend.
+  Future<void> _reveal(String path) async {
+    try {
+      // L'Explorateur rend 1 même quand il réussit : le code est ignoré.
+      await fs.run('explorer.exe', [
+        '/select,',
+        path.replaceAll('/', '\\'),
+      ], workingDirectory: folder);
+    } catch (error) {
+      debugPrint('[journal] Explorateur indisponible : $error');
+    }
+  }
 
   Future<JournalExportOutcome> export() async {
     try {
@@ -87,12 +111,7 @@ class JournalExporter {
         bytes: bytes,
       );
       if (path == null) return JournalExportOutcome.cancelled;
-      if (revealInExplorer) {
-        // L'Explorateur rend 1 même quand il réussit : le code est ignoré.
-        await fs.run('explorer.exe', [
-          '/select,${path.replaceAll('/', '\\')}',
-        ], workingDirectory: folder);
-      }
+      if (revealInExplorer) await _reveal(path);
       return JournalExportOutcome.exported;
     } catch (error) {
       debugPrint('[journal] export impossible : $error');

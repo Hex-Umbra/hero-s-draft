@@ -96,7 +96,7 @@ Au plus les **100 fichiers les plus récents** (par nom de fichier, qui porte la
 ## 5. Contraintes
 
 - Les règles du dépôt : `dart analyze` propre ; pas de logique dans les widgets (l'export et l'élagage vivent dans un service ou un contrôleur, l'écran ne fait qu'appeler) ; textes FR et EN.
-- Tests (règle D77 et bestiaire README §6.5) : on teste les calculs, pas l'écran — l'élagage aux 20 plus récentes, la lecture de la version dans les notes de patch, la liste des entrées du zip (noms nus), la décision d'enregistrer (build × plateforme × interrupteur). Aucun test d'écran.
+- Tests (règle D77 et bestiaire README §6.5) : on teste les calculs, pas l'écran — l'élagage aux 100 fichiers les plus récents, la lecture de la version dans les notes de patch, la liste des entrées du zip (noms nus), la décision d'enregistrer (build × plateforme × interrupteur). Aucun test d'écran.
 - La vérification de bout en bout demande un **build release Windows** (`flutter run --release` ou le zip de la CI) : en debug l'interrupteur est ignoré et le dossier est celui du dépôt, et le build web n'a ni fichier ni bouton. Si Smart App Control bloque l'exécutable local, le zip produit par la CI sur la branche sert au test. Le plan le prévoit dans les tests manuels.
 - Le README `tool/run_journal/README.md` est mis à jour : il dit aujourd'hui « absent du release ».
 - Une note de patch joueur, par le skill `patch-notes-writer`, annonce l'interrupteur et le bouton.

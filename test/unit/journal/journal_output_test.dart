@@ -210,4 +210,12 @@ void main() {
       expect(versionFromPatchNotes(raw), isNull);
     }
   });
+
+  test('JournalFolder : l egalite porte sur le chemin et la nature', () {
+    const a = JournalFolder('x/run_journal', prunable: true);
+    expect(a, const JournalFolder('x/run_journal', prunable: true));
+    expect(a.hashCode, const JournalFolder('x/run_journal', prunable: true).hashCode);
+    expect(a, isNot(const JournalFolder('x/run_journal', prunable: false)));
+    expect(a, isNot(const JournalFolder('y/run_journal', prunable: true)));
+  });
 }

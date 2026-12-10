@@ -44,6 +44,13 @@ class JournalFolder {
 
   final String path;
   final bool prunable;
+
+  @override
+  bool operator ==(Object other) =>
+      other is JournalFolder && other.path == path && other.prunable == prunable;
+
+  @override
+  int get hashCode => Object.hash(path, prunable);
 }
 
 /// Le dossier du journal selon la build. En debug : [journalDirectory], jamais
