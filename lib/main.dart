@@ -5,6 +5,7 @@ import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'ui/screens/splash_screen.dart';
 import 'ui/widgets/notification_overlay.dart';
 import 'game/controllers/checkpoint_controller.dart';
+import 'game/controllers/journal_recording_controller.dart';
 import 'services/audio/audio_providers.dart';
 import 'services/audio/flame_audio_backend.dart';
 
@@ -29,6 +30,8 @@ class HerosDraftApp extends ConsumerWidget {
     ref.watch(autosaveOrchestratorProvider);
     // Hydrate les reglages audio persistes (volumes, coupure) une seule fois.
     ref.watch(audioSettingsHydrationProvider);
+    // Hydrate l'interrupteur d'enregistrement du journal de run.
+    ref.watch(journalRecordingHydrationProvider);
     // Reveille le systeme audio des le lancement. Les deux providers sont
     // paresseux : sans cela, ils n'existaient qu'au premier son demande, et
     // ce son-la arrivait donc avant la fin de son propre prechargement — il

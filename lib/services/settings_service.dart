@@ -17,6 +17,7 @@ import 'audio/audio_settings.dart';
 class SettingsService {
   static const String _settingsKey = 'settings_v1';
   static const int _schemaVersion = 1;
+  static const String _journalRecordingKey = 'journal_recording_v1';
 
   static Future<void> save(AudioSettings settings) async {
     try {
@@ -46,6 +47,27 @@ class SettingsService {
       return AudioSettings.fromJson(decoded);
     } catch (_) {
       return const AudioSettings();
+    }
+  }
+
+  /// Lit l'interrupteur d'enregistrement du journal de run. Absent, illisible
+  /// ou en erreur : active (c'est le defaut voulu chez les testeurs).
+  static Future<bool> loadJournalRecording() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final value = prefs.get(_journalRecordingKey);
+      return value is bool ? value : true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> saveJournalRecording(bool enabled) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_journalRecordingKey, enabled);
+    } catch (e) {
+      debugPrint('[settings] echec de l ecriture de l interrupteur du journal : $e');
     }
   }
 }
