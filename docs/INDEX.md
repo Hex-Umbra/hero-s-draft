@@ -333,6 +333,7 @@ Notes de maîtrise, indépendantes de tout chantier.
 | 📐🔨 | [Éditeur de contenu — création guidée](superpowers/specs/2026-09-08-editeur-de-contenu-creation-guidee-design.md) · [plan](superpowers/plans/2026-09-08-editeur-de-contenu-creation-guidee.md) | 08/09/2026 |
 | 📐🔨 | [Éditeur de contenu — formulaire inféré et ressources liées](superpowers/specs/2026-09-14-editeur-de-contenu-formulaire-infere-et-ressources-design.md) · [plan](superpowers/plans/2026-09-14-editeur-de-contenu-formulaire-infere-et-ressources.md) | 14/09/2026 |
 | 📐🔨 | [Éditeur de contenu — habillage « éditeur »](superpowers/specs/2026-09-15-editeur-de-contenu-habillage-editeur-design.md) · [plan](superpowers/plans/2026-09-15-editeur-de-contenu-habillage-editeur.md) | 15/09/2026 |
+| 📐🔨 | [Le journal de run chez les testeurs — l'enregistrement en release et l'export en zip](superpowers/specs/2026-12-10-export-journal-de-run-design.md) · [plan](superpowers/plans/2026-12-10-export-journal-de-run.md) | 10/12/2026 |
 
 ---
 

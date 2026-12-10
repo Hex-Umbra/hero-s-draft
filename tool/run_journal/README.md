@@ -1,12 +1,22 @@
 # Le journal de run
 
-Un outil de développement, présent seulement dans un build de debug (`kDebugMode`) : il est absent du release. Il écrit, pour chaque run, ce qui s'est passé (rencontres, tours, récompenses, économie, choix) et mesure sept critères de difficulté, plus l'économie, à chaque fin d'acte. Conception : [la spec](../../docs/superpowers/specs/2026-12-05-journal-de-run-design.md) ; plan : [le plan](../../docs/superpowers/plans/2026-12-05-journal-de-run.md).
+Un outil de développement qui sert aussi les testeurs : en debug il écrit dans le dépôt et la console ; dans le release Windows il écrit un fichier, sous l'interrupteur des Réglages (activé par défaut), et les Réglages exportent les journaux en un zip. Il écrit, pour chaque run, ce qui s'est passé (rencontres, tours, récompenses, économie, choix) et mesure sept critères de difficulté, plus l'économie, à chaque fin d'acte. Conception : [la spec](../../docs/superpowers/specs/2026-12-05-journal-de-run-design.md) ; plan : [le plan](../../docs/superpowers/plans/2026-12-05-journal-de-run.md). Le release et l'export : [la spec](../../docs/superpowers/specs/2026-12-10-export-journal-de-run-design.md) ; [le plan](../../docs/superpowers/plans/2026-12-10-export-journal-de-run.md).
 
 ## Où est le fichier
 
 `<racine du dépôt>/run_journal/run_<aaaa-mm-jj_hh-mm-ss>_<héros>.jsonl`, un fichier par run, une ligne JSON par événement, vidée sur le disque dès qu'elle est écrite. Le dossier est trouvé **depuis l'exécutable**, pas depuis le dossier courant. Pour le placer ailleurs : `--dart-define=RUN_JOURNAL_DIR=<chemin absolu>`.
 
-Dans le build web, il n'y a pas de fichier : seule la console reçoit le journal.
+Dans le build web, il n'y a pas de fichier : seule la console reçoit le journal (en debug seulement ; en release web, rien).
+
+**En release** (Windows en pratique) : `<dossier de données de l'application>/run_journal/` (`getApplicationSupportDirectory()`), fichier seul, sans console. L'interrupteur « journal de partie » des Réglages, activé par défaut, est lu à l'ouverture de chaque run : coupé, aucun fichier ne s'écrit. Seuls les 100 journaux `run_*.jsonl` les plus récents (par nom) sont gardés, à l'ouverture d'une run.
+
+## L'export
+
+Réglages → « Exporter mes journaux de partie » : une boîte d'enregistrement propose `herosdraft_journaux_<aaaa-mm-jj>.zip`, qui contient les journaux sous leur nom nu ; l'Explorateur s'ouvre ensuite sur le fichier. L'export marche aussi quand l'interrupteur est coupé.
+
+## Ce qui reste réservé au debug
+
+La console, l'onglet Journal du tiroir de debug et les cibles de difficulté : `difficulty_targets.json` n'est pas dans le build, donc en release `act_end` porte les valeurs mesurées sans verdict. La version écrite dans `run_start` est celle de la première entrée de `assets/data/patch_notes.json`.
 
 ## La console
 

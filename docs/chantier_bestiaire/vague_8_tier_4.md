@@ -1,4 +1,4 @@
-# Vague 8 — `0.6.8` — le tier 4
+# Vague 8 — `0.6.9` — le tier 4
 
 > Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11 ; placée le 23/11 après la refonte de la difficulté (B69) : **le tier 4 se construit sur la formule que la vague 7 aura revue**. Écrite avant les vagues 2 à 7 : relis leurs specs, et revérifie chaque chemin.
 

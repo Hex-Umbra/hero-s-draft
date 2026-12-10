@@ -27,8 +27,8 @@ Les quatre ennemis d'aujourd'hui ont un sprite en jeu, une peinture de 1696 × 2
 | 1 | 4 | `0.6.4` | 1 | 9 | fixée (B49, B53) | 9 / 9 |
 | 2 | 5 | `0.6.5` | 6 | 7 | confirmée (B164) | 7 / 7 |
 | 3 | 6 | `0.6.6` | 11 | 7 | confirmée (B185) | 7 / 7 |
-| 4 | 8 | `0.6.8` | 16 (B60) | 5 | à confirmer | 0 / 5 |
-| 5 | 9 | `0.6.9` | 21 (B60) | 5 | à confirmer | 0 / 5 |
+| 4 | 8 | `0.6.9` | 16 (B60) | 5 | à confirmer | 0 / 5 |
+| 5 | 9 | `0.6.10` | 21 (B60) | 5 | à confirmer | 0 / 5 |
 | Boss | 10 | `0.7.0` | hors de l'échelle (B47) | aucun concept | — | — |
 | **Total** | | | | **33**, hors boss | | **23 / 33** |
 
