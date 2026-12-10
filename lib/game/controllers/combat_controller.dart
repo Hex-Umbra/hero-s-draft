@@ -1,6 +1,5 @@
 import 'dart:math' show Random, max;
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart' show protected, visibleForTesting;
 import '../../../models/entity_stats.dart';
@@ -91,7 +90,7 @@ class CombatController extends Notifier<CombatState> {
         scaledShare(drawn, families: rules.families, isBoss: isBoss),
     ];
 
-    if (kDebugMode) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).encounter(
             EncounterRecord.of(
               nodeType: nodeType,
@@ -294,7 +293,7 @@ class CombatController extends Notifier<CombatState> {
 
     // 2. Transmettre au deck que la carte est jouée
     deckController.playCard(card);
-    if (kDebugMode) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).cardPlayed(card.data.id, signature: false);
     }
 
@@ -359,7 +358,7 @@ class CombatController extends Notifier<CombatState> {
         id: state.turnCount + signature.cooldown,
       },
     );
-    if (kDebugMode) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).cardPlayed(id, signature: true);
     }
 

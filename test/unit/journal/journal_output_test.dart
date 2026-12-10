@@ -132,4 +132,82 @@ void main() {
 
     expect(File(path).readAsStringSync(), 'a\nb\n');
   });
+
+  test('le dossier : debug suit le depot, release le dossier de donnees', () {
+    final debug = journalFolder(
+      debug: true,
+      override: '',
+      projectRoot: 'C:/r',
+      supportDirectory: 'C:/s',
+    );
+    expect(debug?.path, 'C:/r/run_journal');
+    expect(debug?.prunable, isFalse);
+
+    final release = journalFolder(
+      debug: false,
+      override: '',
+      projectRoot: 'C:/r',
+      supportDirectory: 'C:/s',
+    );
+    expect(release?.path, 'C:/s/run_journal');
+    expect(release?.prunable, isTrue);
+
+    expect(
+      journalFolder(
+        debug: false,
+        override: '',
+        projectRoot: 'C:/r',
+        supportDirectory: null,
+      ),
+      isNull,
+    );
+    expect(
+      journalFolder(
+        debug: false,
+        override: '',
+        projectRoot: 'C:/r',
+        supportDirectory: r'C:\s',
+      )?.path,
+      'C:/s/run_journal',
+    );
+    expect(
+      journalFolder(
+        debug: false,
+        override: 'D:/x',
+        projectRoot: 'C:/r',
+        supportDirectory: 'C:/s',
+      )?.path,
+      'C:/s/run_journal',
+    );
+  });
+
+  test('la porte : debug toujours, release selon l interrupteur et le dossier',
+      () {
+    for (final enabled in [false, true]) {
+      for (final hasFolder in [false, true]) {
+        expect(
+          shouldRecordJournal(
+            debug: false,
+            enabled: enabled,
+            hasFolder: hasFolder,
+          ),
+          enabled && hasFolder,
+        );
+      }
+    }
+    expect(
+      shouldRecordJournal(debug: true, enabled: false, hasFolder: false),
+      isTrue,
+    );
+  });
+
+  test('la version vient de la premiere note de patch', () {
+    expect(
+      versionFromPatchNotes('[{"version":"0.6.8"},{"version":"0.6.7"}]'),
+      '0.6.8',
+    );
+    for (final raw in ['[]', '{}', 'pas du json', '[{"titre":"x"}]']) {
+      expect(versionFromPatchNotes(raw), isNull);
+    }
+  });
 }

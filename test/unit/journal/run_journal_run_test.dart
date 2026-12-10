@@ -6,6 +6,7 @@ import 'package:roguelike_card_game/game/controllers/hero_selection_controller.d
 import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart';
+import 'package:roguelike_card_game/game/services/journal/journal_providers.dart';
 import 'package:roguelike_card_game/game/systems/hero_selection.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
@@ -66,6 +67,22 @@ void main() {
   }
 
   group('RunJournal, la run', () {
+    test('porte fermee : openRun n ecrit rien et laisse le journal ferme', () {
+      final sink = MemoryJournalSink();
+      final container = journalContainer(
+        sink: sink,
+        overrides: [journalRecordingGateProvider.overrideWithValue(false)],
+      );
+      poseRun(container);
+
+      final journal = container.read(runJournalProvider.notifier);
+      journal.openRun();
+      journal.heroHit(raw: 5, absorbed: 0, hpLost: 5);
+
+      expect(container.read(runJournalProvider).active, isFalse);
+      expect(sink.events, isEmpty);
+    });
+
     test('openRun ecrit run_start avec le heros, le passif, le deck et les '
         'signatures', () {
       final sink = MemoryJournalSink();

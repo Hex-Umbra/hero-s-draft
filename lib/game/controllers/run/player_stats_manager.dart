@@ -1,6 +1,5 @@
 import 'dart:math' show min;
 
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/status_effect.dart';
 import '../../../models/data/relic_data.dart';
@@ -82,7 +81,7 @@ class PlayerStatsManager {
     DraftChoice choice, {
     List<DraftChoice> offered = const [],
   }) {
-    if (kDebugMode) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).levelUpChosen(choice, offered);
     }
     final stat = choice.data.stat;
@@ -163,7 +162,7 @@ class PlayerStatsManager {
         pendingDrafts: run.pendingDrafts + levelsGained,
       ),
     );
-    if (kDebugMode) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).xpGained(amount, levelsGained);
     }
 

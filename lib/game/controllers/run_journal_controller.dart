@@ -131,6 +131,11 @@ class RunJournalController extends Notifier<RunJournalState> {
   /// Les combats finis de l'acte courant, dans l'ordre où ils ont fini.
   List<CombatRecord> get actCombats => List.unmodifiable(_actCombats);
 
+  /// Le journal est-il ouvert ? Lu par les points d'appel lourds, qui ne
+  /// calculent rien tant qu'il est fermé. Passer par le notifier évite la
+  /// dépendance circulaire avec les contrôleurs que le journal écoute.
+  bool get isActive => state.active;
+
   /// L'économie de l'acte courant.
   EconomyTally _economy = const EconomyTally();
 
@@ -158,6 +163,11 @@ class RunJournalController extends Notifier<RunJournalState> {
   /// et y écrit `run_start`. Une run illisible laisse le journal fermé : rien
   /// ne remonte à l'appelant, `SaveService.load` compris.
   void openRun({bool resumed = false}) {
+    if (!ref.read(journalRecordingGateProvider)) {
+      _combat = null;
+      state = const RunJournalState();
+      return;
+    }
     final String runId;
     final String fileName;
     final String heroClass;

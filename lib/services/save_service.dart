@@ -130,13 +130,11 @@ class SaveService {
         json['run'] as Map<String, dynamic>,
       );
 
-      if (kDebugMode) {
-        read(runJournalProvider.notifier).closeRun(RunEndCause.reloaded);
-      }
+      read(runJournalProvider.notifier).closeRun(RunEndCause.reloaded);
       read(inventoryProvider.notifier).hydrate(inventory);
       read(deckProvider.notifier).hydrate(deck);
       read(runProvider.notifier).hydrate(run);
-      if (kDebugMode) read(runJournalProvider.notifier).openRun(resumed: true);
+      read(runJournalProvider.notifier).openRun(resumed: true);
 
       return SaveLoadResult(
         success: true,
