@@ -5,14 +5,15 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 > [!IMPORTANT]
 > **Index, jamais contenu.** Une ligne : numéro, titre court lié au fichier, statut, version, relations (remplace, amende, complète). Plafonds et contrôle : `.claude/skills/memory-bank-sync/check.mjs`. Un nouvel ADR prend le numéro `max(index) + 1` lu ici.
 
-**Vérifié le 2026-12-09** — 136 décisions, `ADR-001` à `ADR-136`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
+**Vérifié le 2026-12-10** — 137 décisions, `ADR-001` à `ADR-137`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
 
 | N° | Décision | Statut | Version | Relations |
 |:---|:---|:---:|:---:|:---|
+| ADR-137 | [Ce qu'un Test Garde : D77 Étendue aux Fonctions Pures, sans Valeur Livrée](../_adr/ADR-137-ce-qu-un-test-garde.md) | ✅ | — | amende ADR-113 ; complète ADR-133 |
 | ADR-136 | [La Difficulté sans Budget](../_adr/ADR-136-la-difficulte-sans-budget.md) | ✅ | — | remplace en partie ADR-134 ; amende ADR-107, ADR-127, ADR-129, ADR-131 et ADR-132 |
 | ADR-135 | [La Sélection du Champion d'Élite](../_adr/ADR-135-la-selection-du-champion-d-elite.md) | ✅ | — | complète ADR-134 et ADR-131 |
 | ADR-134 | [Le Moteur de la Difficulté](../_adr/ADR-134-le-moteur-de-la-difficulte.md) | ⚠️ | — | remplace ADR-028, ADR-066, ADR-070, ADR-071 et ADR-072 ; amende ADR-107, ADR-124, ADR-127 et ADR-129 ; remplacé en partie par ADR-136 |
-| ADR-133 | [La Méthode Allégée par Vagues : un Fichier de Lot Trié selon son Poids, à la Place de la Spec, des Plans et de leurs Boucles de Vérification](../_adr/ADR-133-la-methode-allegee-par-vagues.md) | ✅ | — | amende ADR-108 ; complète ADR-120 |
+| ADR-133 | [La Méthode Allégée par Vagues : un Fichier de Lot Trié selon son Poids, à la Place de la Spec, des Plans et de leurs Boucles de Vérification](../_adr/ADR-133-la-methode-allegee-par-vagues.md) | ✅ | — | amende ADR-108 ; complète ADR-120 ; complété par ADR-137 |
 | ADR-132 | [Le Coup Perçant et les Ennemis du Tier 3](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md) | ✅ | — | complète ADR-124, ADR-129 et ADR-130 ; amendé par ADR-136 |
 | ADR-131 | [Les Phases d'un Ennemi](../_adr/ADR-131-les-phases-d-un-ennemi.md) | ✅ | — | complète ADR-124 et ADR-130 ; amendé par ADR-136 |
 | ADR-130 | [Le Choix d'Intention](../_adr/ADR-130-le-choix-d-intention.md) | ✅ | — | complète ADR-124 |
@@ -32,7 +33,7 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 | ADR-116 | [*Canalisation*, une Banque de Mana](../_adr/ADR-116-canalisation-une-banque-de-mana.md) | ✅ | — | complète ADR-105 |
 | ADR-115 | [Le Choix Libre des Évolutions, les Deux Signatures sur un Écran, les Rideaux de la Carte](../_adr/ADR-115-le-choix-libre-des-evolutions-et-les-rideaux-de-la-carte.md) | ✅ | — | amende ADR-114 D3 et D4 |
 | ADR-114 | [Les Évolutions de Signature : un Pool par Signature, un Tirage Pur, un Écran à Trois Rouleaux, une Tuile en Icônes](../_adr/ADR-114-les-evolutions-de-signature.md) | ✅ | — | complète ADR-109 ; amendés par ADR-115 |
-| ADR-113 | [Les Tests Gardent les Calculs et les Données, Plus Aucun Test d'Écran](../_adr/ADR-113-les-tests-gardent-les-calculs-et-les-donnees.md) | ✅ | — | amende ADR-108 |
+| ADR-113 | [Les Tests Gardent les Calculs et les Données, Plus Aucun Test d'Écran](../_adr/ADR-113-les-tests-gardent-les-calculs-et-les-donnees.md) | ✅ | — | amende ADR-108 ; amendé par ADR-137 |
 | ADR-112 | [La Forme C : un Lot de Cartes par Passif, le Passif Injecté par le Répertoire, et le Masquage d'un Passif sans Lot](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md) | ✅ | — | amende ADR-109 ; complète ADR-086, ADR-096 et ADR-100 |
 | ADR-111 | [La Profondeur, Lot 1 : Coûts Combinés, Croissance, Multi-coups, Statuts Proportionnels et Cinq Runes de Mécanisme](../_adr/ADR-111-profondeur-lot-1-couts-croissance-multi-coups-statuts-proportionnels.md) | ✅ | — | complète ADR-105 et ADR-097 ; D4 amendée par ADR-117 |
 | ADR-110 | [Une Vague de Plus : les Charges Élémentaires en Vague 7, la Tranche 3 en Vague 8](../_adr/ADR-110-une-vague-de-plus-pour-les-charges-elementaires.md) | ✅ | — | amende ADR-102 |

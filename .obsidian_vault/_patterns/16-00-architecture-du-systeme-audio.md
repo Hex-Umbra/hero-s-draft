@@ -81,11 +81,11 @@ pour que l'ajout futur soit un changement d'implémentation, jamais un changemen
 
 `SoundData.expectedFiles` (`lib/models/data/audio_data.dart`) est le seul endroit du code qui
 calcule les noms de fichiers numérotés d'un son à variantes (`impact_normal.wav` +
-`variants: 3` → `_1`/`_2`/`_3`, suffixe inséré avant l'extension). Deux consommateurs l'appellent
-plutôt que de recalculer la règle : `AudioDirector` (`preloadAll()` pour le préchargement,
-`_pickFile()` pour le tirage aléatoire à la lecture) et
-`test/unit/audio/audio_sourcing_report_test.dart` (calcul de ce qui doit exister sur le disque
-pour le rapport de sourcing). **Une première version du rapport avait dupliqué cette
+`variants: 3` → `_1`/`_2`/`_3`, suffixe inséré avant l'extension). `AudioDirector` l'appelle
+plutôt que de recalculer la règle (`preloadAll()` pour le préchargement, `_pickFile()` pour le
+tirage aléatoire à la lecture) ; `test/unit/audio/audio_data_test.dart` garde la dérivation. Le
+rapport de sourcing, qui l'appelait aussi, est parti au tri du 2026-12-09
+([ADR-137](../_adr/ADR-137-ce-qu-un-test-garde.md)) : il n'avait aucune assertion. **Une première version du rapport avait dupliqué cette
 dérivation avant d'être recentrée sur `expectedFiles`** — toute évolution future du contrat de
 nommage (`_rules/09-00` §9.3) ne doit donc toucher qu'un seul endroit ; en ajouter un second
 reproduirait exactement la divergence déjà corrigée une fois.

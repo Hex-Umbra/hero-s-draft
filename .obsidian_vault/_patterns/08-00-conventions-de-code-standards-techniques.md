@@ -125,5 +125,9 @@ Pour l'UI Flutter (notamment le système de tutoriel), quatre patrons majeurs de
   (`signatureTileStateOf`, `signatureBandPlacement`, `StarterDraft`) ; à défaut, le test d'écran qui
   la garde reste — le soin du repos, le retour système de trois écrans, le plafond de rune relevé
   ([rapport du tri](../../docs/superpowers/reports/2026-11-04-vague-5-tri-des-tests-d-ecran.md)).
+- **Trois règles de plus depuis le 2026-12-09** ([ADR-137](../_adr/ADR-137-ce-qu-un-test-garde.md),
+  texte au [README du bestiaire](../../docs/chantier_bestiaire/README.md) §6.5) : une fonction pure
+  de position, de taille, d'ordre de dessin ou de texte affiché est de l'écran ; aucun test
+  n'affirme une valeur d'équilibrage livrée ; le filet d'une refonte meurt avec sa vague.
 - **Preuve rouge avant le code** pour un test de calcul : un test écrit après son code et jamais vu
   rouge ne prouve pas qu'il garde quelque chose (S15, vague 5).

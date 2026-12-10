@@ -28,6 +28,9 @@ const FROZEN_PATHS = new Set([
   'cards.json', 'hero_cards.json', 'enemies.json', 'relics.json', 'events.json', 'forge_upgrades.json',
   'skills.json', 'skill_data.dart', 'skill_state.dart', 'skill_controller.dart',
   'tutorial_progress_service.dart',
+  // Deleted in Nov.–Dec. 2026; the sheets cite them only to say they moved or left.
+  'lib/ui/widgets/hud/intent_pips.dart', 'lib/ui/widgets/hud/signature_bar.dart',
+  'test/widget/signature_bar_test.dart', 'assets/data/tier_frames.json',
 ]);
 
 const problems = [];

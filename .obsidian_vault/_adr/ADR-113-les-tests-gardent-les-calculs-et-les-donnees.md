@@ -17,7 +17,9 @@ en attente du test, de la PR, de la fusion et du tag du propriétaire — par tr
 (`9c1a02a3`, `d125d597`). Le code de jeu (`lib/`, `assets/`) n'est pas touché par le tri.
 **Fusionné dans `main` le 2026-11-09 par la PR #51** (commit de fusion `fbfa839a`), tagué
 `v0.5.7` sur ce commit, `release.yml` run `42538736623` vert — constaté par la porte d'entrée de
-la vague 6 (`b8e0641b`) et re-vérifié par `gh` le 2026-11-15.
+la vague 6 (`b8e0641b`) et re-vérifié par `gh` le 2026-11-15. **Amendé par
+[ADR-137](ADR-137-ce-qu-un-test-garde.md)** le 2026-12-09 : D77 vaut aussi pour les fonctions pures
+d'affichage, aucune valeur livrée, le filet d'une refonte supprimé avec elle.
 
 ### Contexte
 

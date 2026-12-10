@@ -17,7 +17,7 @@ Suite à l'audit du refactoring de la dette technique globale, quatre axes d'am�
 4. **Attribut floor Explicite sur MapNode** : Ajouter un champ `floor` de type `int` à `MapNode`. Configurer son constructeur `fromJson` pour qu'il extrait le floor avec `json['floor'] ?? int.parse(id.split('_')[1])` (rétrocompatibilité). Remplacer les expressions `id.split('_')[1]` par un appel direct à `node.floor` dans l'ensemble de la base de code.
 
 ### Preuves dans le code
-- [class_selection_screen.dart](../../lib/ui/screens/class_selection_screen.dart) : Migration sous `ScreenScaffold` et `PageHeader`.
+- `lib/ui/screens/class_selection_screen.dart` : Migration sous `ScreenScaffold` et `PageHeader`.
 - [combat_entity.dart](../../lib/game/components/entities/combat_entity.dart) : Centralisation d' `updateStats` via `triggerHitReactions`.
 - [hero_card.dart](../../lib/game/components/entities/hero_card.dart) & [enemy_card.dart](../../lib/game/components/entities/enemy_card.dart) : Appels d'update délégués à `triggerHitReactions`.
 - [effect_strategy.dart](../../lib/game/services/effects/effect_strategy.dart) : Fournit `effectRegistryProvider`.

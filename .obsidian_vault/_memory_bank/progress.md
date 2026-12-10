@@ -5,15 +5,15 @@
 
 ## Métriques
 
-**Vérifié le 2026-12-09**
+**Vérifié le 2026-12-10**
 
 | Métrique | Valeur | Commande |
 |:---|:---|:---|
-| Tests automatisés (jeu) | 2667 au vert | `flutter test` |
-| Fichiers de test | 216 | `find test -name "*.dart" \| wc -l` |
+| Tests automatisés (jeu) | 2131 au vert | `flutter test` |
+| Fichiers de test | 200 | `find test -name "*.dart" \| wc -l` |
 | Analyse statique | 0 erreur (`No issues found!`) | `dart analyze` |
 | Fichiers Dart (`lib/`) | 353 | `find lib -name "*.dart" \| wc -l` |
-| Lignes de code (`lib/`) | 76 054 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
+| Lignes de code (`lib/`) | 75 899 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
 | Fichiers de données | 167 | `find assets/data -name '*.json' \| wc -l` |
 | Ennemis livrés | 23 | `ls assets/data/enemies/*/enemy.json \| wc -l` |
 | Tests de la logique du site | 20 au vert | `cd site && node --test` |
@@ -21,7 +21,7 @@
 | Fichiers suivis sous `site/` | 16 | `git ls-files site/ \| wc -l` |
 
 > [!NOTE]
-> **Métriques re-mesurées le 2026-12-09 sur `main` à `0654c655`**, après la fusion de la vague 7.
+> **Métriques re-mesurées le 2026-12-10 sur `main` à `55bcbe91`**, après le tri des tests (PR #80).
 > Une métrique n'a qu'une valeur, la dernière mesurée : ses valeurs intermédiaires ne s'écrivent pas ici.
 > L'état de chaque livraison (fusion, tag, CI, validation) est au §4.
 
@@ -209,7 +209,7 @@ Structure détaillée — [fiche §15](../_patterns/15-00-chaine-de-release-et-s
 | Backend silencieux par défaut | `SilentAudioBackend` (défaut), `FlameAudioBackend` (`main.dart` seul à le surcharger) | Les 295 tests antérieurs au chantier n'ont subi aucune modification |
 | Musique par scène | `MusicConductor`, `MusicScene` (menu/map/combat/boss) | `onScene` idempotent, déverrouillage autoplay web au premier geste pointeur ; garde de disponibilité à cache négatif — une piste absente est silencieuse, pas bruyante |
 | Réglages persistés | `AudioSettingsNotifier`, `SettingsService` | Clé `shared_preferences` dédiée, indépendante de `SaveService` ; écran `SettingsScreen` + coupure au HUD de combat |
-| Bruitages complets, musique absente | `test/unit/audio/audio_sourcing_report_test.dart` | 31 bruitages WAV sur 31 ; les 4 musiques MP3 manquent — rapport non bloquant, ne rougit jamais la CI ; état courant : `docs/ROADMAP.md` (P-46) |
+| Bruitages complets, musique absente | `assets/audio/sfx/`, `assets/audio/music/` | 31 bruitages WAV, aucune musique MP3 (vérifié le 2026-12-10, `find assets -name "*.wav"`) ; état courant : `docs/ROADMAP.md` (P-46) |
 
 Design complet — [ADR-082](../_adr/ADR-082-directeur-audio-central-et-mapping-par-donnees.md),
 remplace [ADR-012](../_adr/ADR-012-absence-de-systeme-audio.md). Latence, disponibilité et
@@ -275,10 +275,14 @@ dépourvu de sérialisation.
 avec son système ([ADR-084](../_adr/ADR-084-suppression-de-la-chaine-de-competences-heroiques.md)).
 Les 12 lignes restantes n'ont pas été re-vérifiées à cette date.
 
+**2026-12-10** — `CombatState` et `EnemyInstance` re-vérifiés (`grep -n "fromJson\|toJson"`) : leur
+sérialisation, qu'aucun code n'appelait, est retirée ([ADR-137](../_adr/ADR-137-ce-qu-un-test-garde.md)) ;
+un combat n'est jamais sauvegardé.
+
 | Modèle | `fromJson` | `toJson` | `copyWith` | `==`/`hashCode` |
 |:---|:---:|:---:|:---:|:---:|
-| `CombatState` | ✅ | ✅ | ✅ | ❌ |
-| `EnemyInstance` | ✅ | ✅ | ✅ | ❌ |
+| `CombatState` | ❌ | ❌ | ✅ | ❌ |
+| `EnemyInstance` | ❌ | ❌ | ✅ | ❌ |
 | `EnemyIntent` | ✅ | ✅ | — | ❌ |
 | `EntityStats` | ✅ | ✅ | ✅ | ❌ |
 | `StatusEffect` | ✅ | ✅ | ✅ | ❌ |
