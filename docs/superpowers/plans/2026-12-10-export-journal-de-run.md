@@ -21,7 +21,7 @@
 - Textes visibles en français et en anglais (ARB `lib/l10n/app_fr.arb`, `app_en.arb`).
 - Tests : des calculs, pas d'écran (D77, README du bestiaire §6.5). Aucun test de widget.
 - Pas de code mort, pas d'import inutilisé, pas de bloc commenté.
-- Version livrée : `0.6.8`. Le bestiaire passe à tier 4 = `0.6.9`, tier 5 = `0.6.10`, boss = `0.7.0`.
+- Version livrée : `0.6.8`, avec la vague 8 du bestiaire. Le bestiaire garde ses numéros : tier 4 = `0.6.8`, tier 5 = `0.6.9`, boss = `0.7.0` (corrigé le 10/12 ; le décalage d'un cran de la Task 6 est annulé).
 
 ## Review Focus
 
@@ -189,7 +189,7 @@ Textes (FR / EN) :
 
 **Files :**
 - Modify : `tool/run_journal/README.md` — « absent du release » remplacé : le release Windows enregistre sous l'interrupteur, dans `<dossier de données>/run_journal/`, 100 fichiers gardés, export par les Réglages ; ce qui reste debug (console, tiroir, cibles).
-- Modify : `docs/chantier_bestiaire/README.md` — lignes des vagues 8 et 9 : `0.6.9` / `feat/v0.6.9-bestiaire-tier-4`, `0.6.10` / `feat/v0.6.10-bestiaire-tier-5` ; les plages qui finissent en `0.6.9` finissent en `0.6.10` ; une ligne dit que `0.6.8` est l'export du journal, hors bestiaire.
+- Modify : `docs/chantier_bestiaire/README.md` — *annulé le 10/12 par le propriétaire : le bestiaire garde ses numéros, et le README dit seulement que `0.6.8` porte aussi l'export.* Lignes des vagues 8 et 9 : `0.6.9` / `feat/v0.6.9-bestiaire-tier-4`, `0.6.10` / `feat/v0.6.10-bestiaire-tier-5` ; les plages qui finissent en `0.6.9` finissent en `0.6.10` ; une ligne dit que `0.6.8` est l'export du journal, hors bestiaire.
 - Modify : `docs/INDEX.md` — le design et ce plan, à leur thème.
 
 - [ ] **Step 1 :** les trois modifications ; `grep -n "0\.6\.8" docs/chantier_bestiaire/README.md` ne montre plus le tier 4.

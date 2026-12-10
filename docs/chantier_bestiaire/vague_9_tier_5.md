@@ -1,4 +1,4 @@
-# Vague 9 — `0.6.10` — le tier 5
+# Vague 9 — `0.6.9` — le tier 5
 
 > Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11 ; placée le 23/11 après la refonte de la difficulté et le tier 4 (B69). Écrite avant les vagues 2 à 8 : relis leurs specs, et revérifie chaque chemin.
 
@@ -32,7 +32,7 @@
 
 ## Porte d'entrée
 
-Celle de l'orchestration §3.1, sur la vague 8 : fusionnée, `v0.6.9` posé sur un commit de `main`, CI et release vertes ; la vague 8 passe à « close ».
+Celle de l'orchestration §3.1, sur la vague 8 : fusionnée, `v0.6.8` posé sur un commit de `main`, CI et release vertes ; la vague 8 passe à « close ».
 
 ## Fichiers
 

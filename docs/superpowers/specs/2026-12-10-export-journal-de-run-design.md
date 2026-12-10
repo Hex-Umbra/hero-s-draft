@@ -12,9 +12,8 @@ Succès : le propriétaire reçoit des fichiers qu'il lit avec les mêmes outils
 
 ### Version et livraison (décision du propriétaire, 10/12)
 
-- Construit tout de suite, sur sa propre branche `feat/v0.6.8-export-journal`, et livré comme **`0.6.8`**, une release à part.
-- Le bestiaire est décalé d'un cran : tier 4 en `0.6.9` (`feat/v0.6.9-bestiaire-tier-4`), tier 5 en `0.6.10` (`feat/v0.6.10-bestiaire-tier-5`). Les boss restent en `0.7.0`.
-- Le renumérotage des tableaux de `docs/chantier_bestiaire/README.md` (lignes des vagues 8 et 9, et les plages de versions qui citent `0.6.9`) fait partie de cette livraison.
+- Construit tout de suite, sur sa propre branche `feat/v0.6.8-export-journal`, et livré dans **`0.6.8`**, avec la vague 8 du bestiaire (le tier 4) : la note de patch `0.6.8`, écrite le 10/12, se complète à la livraison de la vague.
+- Le bestiaire garde ses numéros : tier 4 en `0.6.8`, tier 5 en `0.6.9`, boss en `0.7.0` (le propriétaire, 10/12). Un décalage d'un cran (tier 4 en `0.6.9`, tier 5 en `0.6.10`), écrit ici par erreur, a été appliqué puis annulé le même jour.
 
 ## 2. Objectifs, non-objectifs, anti-objectifs
 
