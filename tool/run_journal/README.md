@@ -14,6 +14,33 @@ Dans le build web, il n'y a pas de fichier : seule la console reçoit le journal
 
 Réglages → « Exporter mes journaux de partie » : une boîte d'enregistrement propose `herosdraft_journaux_<aaaa-mm-jj>.zip`, qui contient les journaux sous leur nom nu ; l'Explorateur s'ouvre ensuite sur le fichier. L'export marche aussi quand l'interrupteur est coupé.
 
+## Lire les journaux : `analyse_journal.py`
+
+```
+python tool/run_journal/analyse_journal.py [chemins...] [-o page.html] [--ouvrir]
+```
+
+Il produit une page HTML autonome, qui s'ouvre dans n'importe quel navigateur. Il demande Python 3.10 ou plus récent, et rien d'autre que sa bibliothèque standard. Sans chemin, il lit `run_journal/` du dépôt et le dossier du release Windows (`%APPDATA%\com.example\roguelike_card_game\run_journal`). Un chemin peut être un `.jsonl`, un export de la console (`.log`), le zip d'un testeur ou un dossier. Les événements sont fusionnés par run et dédoublonnés par numéro d'ordre. Sans `-o`, la page est écrite dans `run_journal/rapports/`, que git ignore.
+
+La page contient :
+
+- **un sommaire des runs** : héros, passif, version, date, actes atteints et fin de la run ;
+- **pour chaque run, deux graphiques** :
+  - les PV et les dégâts moyens par ennemi, acte par acte, avec une ligne par type de combat (combat, élite, boss) ;
+  - le nombre moyen d'ennemis par combat, acte par acte et par type.
+
+  Le survol d'un point ou d'une colonne donne son détail. Quand la page contient plusieurs runs, les mêmes graphiques sont aussi tracés une fois pour toutes les runs réunies ;
+- **pour chaque acte, le tableau de ses combats**. Chaque ligne donne :
+  - les ennemis, leur tier, leurs PV et leurs dégâts ;
+  - l'issue, les tours, les PV du héros, les PV perdus et soignés, et le pic.
+
+  Les autres colonnes suivent le format du journal :
+  - **avant la `0.6.7`** : niveau d'ennemi, multiplicateurs, places, prix et budget, rapport de puissance ;
+  - **depuis la `0.6.7`** : m, k, XP et or de chaque ennemi, champion marqué ★, places, m de l'acte, récompense ;
+- **sous chaque tableau, les critères de la fin d'acte et l'économie de l'acte**. Les pastilles viennent du journal. Quand le journal n'en a pas (release, build web), elles sont recalculées avec `difficulty_targets.json`, par la même règle que le jeu.
+
+Les calculs sont testés : `python -m unittest discover tool/run_journal`.
+
 ## Ce qui reste réservé au debug
 
 La console, l'onglet Journal du tiroir de debug et les cibles de difficulté : `difficulty_targets.json` n'est pas dans le build, donc en release `act_end` porte les valeurs mesurées sans verdict. La version écrite dans `run_start` est celle de la première entrée de `assets/data/patch_notes.json`.
