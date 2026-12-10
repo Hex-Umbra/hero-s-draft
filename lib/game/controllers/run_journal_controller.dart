@@ -9,6 +9,8 @@ import '../../models/journal/combat_record.dart';
 import '../../models/journal/journal_event.dart';
 import '../../models/map_node.dart';
 import '../../models/shop_state.dart';
+import '../../services/content_editor/content_editor_providers.dart';
+import '../services/journal/journal_files.dart';
 import '../services/journal/journal_providers.dart';
 import '../services/level_up_reward_service.dart';
 import '../systems/journal/act_report_rules.dart';
@@ -167,6 +169,13 @@ class RunJournalController extends Notifier<RunJournalState> {
       _combat = null;
       state = const RunJournalState();
       return;
+    }
+    try {
+      final folder = ref.read(journalFolderProvider);
+      final fs = ref.read(contentFileSystemProvider);
+      if (folder != null && fs != null) pruneJournalFolder(fs, folder);
+    } catch (error) {
+      debugPrint('[journal] elagage impossible : $error');
     }
     final String runId;
     final String fileName;
