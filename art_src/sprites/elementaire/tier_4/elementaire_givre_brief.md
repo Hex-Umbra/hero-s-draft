@@ -1,0 +1,64 @@
+# Brief — Élémentaire de givre (elementaire, tier 4)
+
+**État :** livré le 07/12/2026 — le yéti de givre, la v3 du tour 4 (graine 681476), design validé par le propriétaire, à `H8` (239 × 330). Une silhouette à lui, différente du feu (le propriétaire) : la famille se lit par l'entrave, la tête lisse et la couleur de la charge.
+
+## 1. Identité
+
+Proposé par l'agent le 07/12/2026, d'après le catalogue des ennemis (§5) et la fiche de la vague 8 :
+
+- **Nom de la forme :** `elementaire_givre` (fichiers `elementaire_givre_*`) ; en jeu, « Élémentaire de givre ».
+- **Ce qu'il fait en combat** (catalogue, pour mémoire) : Chaque coup pose du Gel. Ce brief ne décrit que le sprite.
+- **Sa place dans le trio :** le deuxième : il reprend la base de l'[Élémentaire de feu](elementaire_feu_brief.md), sa graine comprise.
+- **Famille :** `elementaire`, une famille à part (le propriétaire, 07/12/2026), pas les formes hautes des slimes : `art_src/sprites/elementaire/tier_4/`.
+- **Tier :** 4, le vocabulaire du tier 4 du workflow, trouvé sur le Chevalier spectral.
+- **Les couleurs des charges, reprises des slimes :** le joueur lit la même charge à la même couleur, du tier 1 au tier 4 (feu : la braise et le charbon du Slime de braise ; givre : le bleu glacier et l'indigo du Slime de givre ; foudre : le violet-indigo et le jaune de la Foudre, B32, du Slime d'orage).
+- **Biome :** la forêt, le seul lieu du jeu ; le contrôle se fait sur les trois décors de combat (étape 7).
+- **Une créature neuve,** qui ne repart d'aucune image ; **un seul sprite**, sans phase.
+- **Une base commune aux trois Élémentaires** (le propriétaire, 07/12/2026) : le corps et la pose se trouvent sur l'Élémentaire de feu ; le givre et la foudre gardent sa graine, et seul l'élément change dans le prompt. Trois frères à la même silhouette, qui se lisent comme une famille.
+- **Les effets animés vont au moteur** (décision du propriétaire du 07/12/2026, sur le Chevalier spectral) : ce qui doit bouger ne se peint pas ; le brief donne le point d'ancrage de chaque effet, en pixels du sprite.
+
+**Résumé validé (07/12/2026) :** un élémentaire de tier 4, de la famille neuve `elementaire` (`elementaire/tier_4/`, fichiers `elementaire_givre_*`), dans la forêt ; une créature neuve, un seul sprite ; les couleurs de sa charge, reprises des slimes ; la base commune des trois Élémentaires, trouvée sur le feu ; les effets animés au moteur.
+
+## 2 à 4. Corps, équipement, tenue
+
+Repris de l'[Élémentaire de feu](elementaire_feu_brief.md), livré le 07/12/2026 ; seuls l'élément et ses couleurs changent (bloc 4 du feu) : un cœur de glace bleu glacier pâle et terne, qui blanchit vers le haut, des ombres bleu profond, indigo au pied de la colonne ; des éclats et du givre blanc bleuté ; deux fentes d'yeux blanc bleuté ; le fer noir givré ; fond ocre pâle.
+
+## Le prompt en cours
+
+**Proposé le 07/12/2026, à valider.** Le prompt de la v3 du tour 3 du feu, où sept phrases changent : l'élément, la tête, la matière du corps, la colonne, le fer, la matière en mots, le fond.
+
+**Le prompt :**
+
+> dark fantasy pixel art of a grim, menacing frost elemental, a hulking legless giant made of ice, the upper body of a giant with broad massive shoulders, a heavy chest and two huge long arms ending in heavy clenched fists, his head a smooth egg-shaped dome of cracked pale glacier blue ice with a blank face and no mouth, only two narrow solid bluish white eye slits, his body a core of dull pale glacier blue ice whitening toward the top, with deep blue shading and indigo shadows, split by sharp cracks, solid hard-edged shards of ice and frost crystals bursting from his shoulders, back, head and arms in crisp opaque shapes, deep blue at the base, pale blue then bluish white toward the tips, below the waist his body narrows into a twisting column of solid jagged ice shards that touches the ground, indigo at its foot, no legs, his arms held out and down at his sides away from his body, his fists clenched, ready to strike, broken iron shackles on both wrists, short lengths of broken chain hanging from them, a wide heavy iron ring collar engraved with runes resting on his shoulders around the base of his head, a broken chain hanging from its front ring, blackened cracked iron rimed with white frost, with steel grey edges, clean readable silhouette, highly detailed, intricate details, rich shading, cracked ice texture, sharp jagged ice shards, frost-rimed forged iron, seen from the front, facing the viewer, full body, isolated on a solid flat uniform pale ochre background, no texture, 16-bit, crisp pixels
+
+**Les exclusions** (pour la trace) :
+
+> halloween, cute, scenery, landscape, ground details, parchment, paper texture, grunge, textured background, vignette, gradient background, stains, chibi, cartoon, mobile game, glossy, flat shading, simple shapes, halo, genie, djinn, golem, rock, stone, teal, transparent, glass, snow, snowflakes, fire, flames, aura, glow, glowing, smoke, mist, spirit, ghost, legs, armor, weapon
+
+**Le premier tour, trois images,** pour garder la silhouette du feu :
+- la graine 838016 en génération libre ;
+- la figure corrigée du feu en img2img, à 0.75 puis à 0.85 : sous Z-Image, l'img2img garde la pose et la silhouette et change la matière (« l'img2img change les détails, pas la pose ni la silhouette », sur la Mage et le Berserker) ; l'image de départ a le fond gris pâle du feu, qui peut rester, et changer la phrase du corps entier sur une graine gardée rend les jambes (le tour 4 du feu).
+
+## Le journal des tours
+| Tour | Variantes | Ce qui change | Graine retenue | Pourquoi |
+|:---|:---|:---|:---|:---|
+| 1 | 3 images : la graine 838016 en génération libre (`elementaire_givre_t1`) ; la figure corrigée du feu en img2img à 0.75 et 0.85, graine 838016 (`elementaire_givre_t1_i2i`) | Premier tour : le prompt du feu, ses sept phrases d'élément changées ; deux façons de garder la silhouette du feu | | **En génération libre, un vrai élémentaire de glace,** bleu glacier pâle, des pointes de glace pleines et nettes, le dôme lisse aux fentes d'yeux blanc bleuté, le collier à runes, les fers, sur fond ocre uni ; **mais deux jambes et un pagne :** le changement du corps entier a rendu les jambes, comme au tour 4 du feu. **En img2img, la silhouette du feu tient** (la colonne sans jambes, le collier, les chaînes) **et ses couleurs aussi :** à 0.75, les flammes orange restent, seule la tête bleuit ; à 0.85, la colonne devient des éclats dentelés, mais beige et bronze, le corps bleu-gris sombre. **L'img2img change la forme de la matière avant sa couleur :** l'image de départ garde sa palette |
+| 2 | 12 graines neuves, 3 par silhouette : A, le colosse de glacier, 868909, 757544, 142270 (`elementaire_givre_t2a`) ; B, le gardien cristallin, 11197, 109643, 952428 (`t2b`) ; C, le cœur gelé, 40751, 1440, 179364 (`t2c`) ; D, la bête de givre, 501121, 702435, 794903 (`t2d`) | **Le propriétaire veut un givre différent du feu (07/12/2026) :** la base commune se réduit à l'entrave (le collier à runes, les fers, les chaînes) et à la tête lisse. Quatre silhouettes, chacune sa phrase de corps et de geste ; la tête, la palette de glace, l'entrave, le vocabulaire et le fond ocre communs | **La silhouette D** (le propriétaire, « un yéti de givre »), le corps à refaire plus glace | **La glace et l'entrave sortent sur les douze :** bleu glacier pâle, craquelures blanches, pics de glace pleins au sol, le collier à runes, les fers, les chaînes ; fond ocre uni. **A :** des jambes sur les trois, pas de bloc de glacier ; les masses de glace sont devenues des marteaux tenus à deux mains, levés au-dessus de la tête (868909, 142270), des haches de glace (757544). **B :** la couronne de pics du dos et des épaules sur les trois, mais la lame d'avant-bras sort en épée tenue ; 952428 le plus taillé à facettes. **C :** le cœur de cristal sort en cœur de carte à jouer ; des jambes qui se perdent dans une gerbe d'éclats au sol ; des griffes de glaçons ; un visage sur 1440. **D :** la silhouette la plus éloignée du feu, bossue, appuyée sur les poings, une crête de pics sur le dos ; mais **une tête de gorille sur les trois**, nez et bouche, la tête lisse perdue |
+| 3 | 9 graines neuves : 973021, 964939, 586344, 93973, 677407 (`elementaire_givre_t3a`), 128066, 681476, 252436, 690453 (`t3b`) | **La silhouette D retenue par le propriétaire** (« un yéti de givre »), le corps à rendre plus glace et plus givre : « a hulking hunchbacked yeti of ice and frost », et la matière du corps : « his whole body made of jagged blue glacier ice in sharp faceted plates and crystals, a shaggy coat of long white hoarfrost spikes like frozen fur covering his shoulders, back, forearms and shins, icicles hanging from his arms, chest and belly » ; la matière en mots : faceted ice texture, sharp ice crystals, shaggy white hoarfrost, hanging icicles | **681476** (le propriétaire), avec la tête lisse à retrouver | **Le givre sort sur les neuf :** une toison de givre blanc en pointes aux épaules, aux avant-bras et aux tibias, des plaques de glace à facettes sur le corps, des glaçons pendus au ventre sur 677407 et 128066 ; la crête de pics bleus sur le dos sur six. **681476 le plus glace :** le corps en plaques de glace bleue à facettes, la toison de givre, les pics. 586344 et 128066 ensuite. **Le yéti emporte le visage :** une face de gorille sur les neuf, la tête lisse perdue. **Il se tient debout sur ses jambes** sur les neuf, les poings le long du corps : l'appui sur les poings du tour 2 est perdu. L'entrave sur les neuf |
+| 4 | 3 variantes sur la graine 681476 (`elementaire_givre_t4_v1` à `v3`) | La tête seule : v1, la tête remontée dans le sujet, « a hulking hunchbacked yeti of ice and frost with a smooth egg-shaped head of ice and a blank face » ; v2, le visage en masque, « his head a smooth egg-shaped dome of cracked pale glacier blue ice, his face a flat polished mask of ice, only two narrow solid bluish white eye slits » ; v3, les deux | **v3** (le propriétaire) | **Le corps de 681476 tient sur les trois :** les plaques de glace à facettes, la toison de givre, la crête de pics, l'entrave, la pose. **La face de gorille recule, sans partir tout à fait :** v1 une face d'ice brute, la bouche et la mâchoire encore là ; v2 une barbe de givre, l'arête du nez, un pli de bouche ; **v3 la plus proche du masque :** un œuf de glace à facettes, les fentes d'yeux, une arête de nez à peine, une barbe de givre au bas du visage, aucune bouche visible. « yeti » tire toujours le visage vers le singe, même la tête écrite dans le sujet |
+
+## Après la génération
+
+**Étape 4, la figure :** `elementaire_givre_figure_brute.png` est la v3 du tour 4 sur la graine 681476, telle que générée ; `elementaire_givre_figure.png` en est la copie, sans retouche. L'anatomie est juste : une tête, deux bras aux poings serrés, deux jambes aux griffes de glace ; le collier à runes, deux fers en chaînes enroulées, trois chaînes rompues.
+
+**Étape 5, le masque :** `python comfy_masque.py ../sprites/elementaire/tier_4/elementaire_givre_figure.png ../sprites/elementaire/tier_4/elementaire_givre_masque.png` (BiRefNet), propre au premier passage : les pointes de givre, la crête et les chaînes gardées, l'ombre peinte au sol retirée.
+
+**Étape 6, la grille :** la silhouette D proposait une boîte `H6 × L8` ; le yéti debout est plus haut que la bête appuyée sur ses poings du tour 2. Trois hauteurs pour la comparaison, `--taille-l 8`, dans `tools/.work/` : `H6`, la créature en 196 × 270 ; `H7`, 217 × 300 ; `H8`, 239 × 330. La hauteur a décidé aux trois ; 24 couleurs.
+
+**Étape 7, l'arc :** `python creature_arc.py .work/elementaire_givre_arc 0=../sprites/orc/tier_4/chaman_orc.aseprite 1=../sprites/elementaire/tier_4/elementaire_feu.aseprite 2=.work/elementaire_givre_h7.aseprite 3=../sprites/chevalier/tier_4/chevalier_spectral.aseprite 4=../sprites/orc/tier_3/orc.aseprite --heros .work/heros_paladin.png` : la tête à 139 pixels sous la barre, à la place 2, en `H7`. La comparaison des tailles : `.work/elementaire_givre_tailles` avec l'Orc, les trois hauteurs et l'Élémentaire de feu.
+
+**Livré à `H8`** (le propriétaire, 07/12/2026) : `python creature_grille.py ../sprites/elementaire/tier_4/elementaire_givre_figure.png ../sprites/elementaire/tier_4/elementaire_givre_masque.png ../sprites/elementaire/tier_4/elementaire_givre.aseprite --taille-h 8 --taille-l 8`, un canevas de 247 × 346, la créature en 239 × 330, 67 traits d'un pixel ; la hauteur a décidé. Le plus massif du tier 4.
+
+**Les ancres du moteur,** en pixels du sprite à `H8` : la tête, entre les yeux, **(130, 82)** ; les épaules, **(64, 99)** et **(196, 99)** ; les poings, la charge du coup, **(42, 231)** à gauche de l'écran et **(216, 231)** à droite ; les pieds, au sol, **(130, 334)**.
+
+**À retoucher à la main,** au choix du propriétaire : l'arête du nez et la barbe de givre du masque, s'il veut la tête parfaitement lisse du feu.

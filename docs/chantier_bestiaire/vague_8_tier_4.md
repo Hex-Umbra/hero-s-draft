@@ -9,15 +9,16 @@
 - **L'ouverture du tier 4** ([catalogue](catalogue_mecanismes.md), #17) : `maxTierAuthored` passe de 3 à 4. Avec la cadence d'aujourd'hui (B60), un tier tous les cinq actes (`EncounterSystem.getUnlockedTier`), le tier 4 se débloque à l'acte 16 ; la refonte de la difficulté (vague 7) aura dit si cette cadence tient.
 - **La marque du tier 4** : l'écusson et les gemmes de son cadre, dessiné le 24/11 (B81), passent sur la barre de PV (B102) ; elle s'affiche dès que le tier s'ouvre. Le cadre lui-même ne s'affiche plus (B101).
 - **Le soutien** : le Chaman soigne ou renforce un autre ennemi. **Viser un allié** (#13) se construit ici, avec lui, son premier ennemi (B46, B68).
-- **Les ennemis de tier 4**, proposés le 27/07 — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §5. Elle en compte cinq, quand le tier 1 en a neuf et les tiers 2 et 3 sept :
+- **Les ennemis de tier 4**, proposés le 27/07 — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §5. Elle en compte six depuis l'ajout de l'Élémentaire de foudre par le propriétaire (07/12), quand le tier 1 en a neuf et les tiers 2 et 3 sept :
 
 | Ennemi | Mécanisme | Source |
 |:---|:---|:---|
 | Élémentaire de feu | pose du Feu à chaque coup | 27/07 |
 | Élémentaire de givre | pose du Gel à chaque coup | 27/07 |
+| Élémentaire de foudre | pose de la Foudre à chaque coup | le propriétaire, 07/12 |
 | Chevalier spectral | une attaque qui perce toujours l'armure | 27/07 |
 | Chaman orc | soigne ou renforce les autres ennemis : le premier soutien | 27/07 |
-| Aberration difforme | un coup qui pose à la fois Vulnérable et Faiblesse | 27/07 |
+| Docteur de la peste | un coup qui pose à la fois Vulnérable et Faiblesse | le propriétaire, 07/12, à la place de l'Aberration difforme (27/07) |
 
 ## Prérequis — avant l'ouverture
 
@@ -27,7 +28,7 @@
    - **les familles** (B2) : les Élémentaires sont-ils les formes hautes des slimes du tier 1, qui posent les mêmes charges, ou une famille à part ; le Chaman est-il de la famille de l'Orc ;
    - **le soutien à l'écran** : quel allié le Chaman vise, et comment le joueur le lit avant qu'il agisse ;
    - les valeurs des ennemis, et les doses de charge par coup (au tier 1, une charge par coup ne fait presque rien sur le héros : voir B53 et le deck du tier 1) ;
-   - **le « +1 » de B6** (B56) : l'Aberration pose deux statuts en plus de ses dégâts, soit une intention à trois effets.
+   - **le « +1 » de B6** (B56) : le Docteur de la peste pose deux statuts en plus de ses dégâts, soit une intention à trois effets.
 
 ## Porte d'entrée
 
@@ -78,4 +79,4 @@ Un ADR pour l'ouverture d'un tier et le soutien ; les fiches `_rules` du bestiai
 
 ## Ce que le joueur voit
 
-Des élémentaires qui brûlent ou gèlent à chaque coup, un chevalier spectral que l'armure n'arrête pas, un chaman qui soigne ses alliés, une aberration qui affaiblit et rend vulnérable d'un seul coup.
+Des élémentaires qui brûlent ou gèlent à chaque coup, un chevalier spectral que l'armure n'arrête pas, un chaman qui soigne ses alliés, un docteur de la peste qui affaiblit et rend vulnérable d'un seul coup.
