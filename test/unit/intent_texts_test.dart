@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart' show Icons;
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 import 'package:roguelike_card_game/game/systems/pack_rules.dart';

@@ -2,7 +2,7 @@
   "id": "slime_orage",
   "name_en": "Storm Slime",
   "name_fr": "Slime d'orage",
-  "maxHp": 27,
+  "maxHp": 23,
   "baseDamage": 4,
   "spritePath": "assets/data/enemies/slime_orage/sprite.png",
   "shadowPath": "assets/data/enemies/slime_orage/sprite_shadow.png",
@@ -28,7 +28,7 @@
   "traits": [
     {
       "type": "riposte",
-      "chance": 50,
+      "chance": { "normal": 10, "elite": 20, "champion": 33 },
       "effects": [
         {
           "type": "apply_status",

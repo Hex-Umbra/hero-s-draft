@@ -241,7 +241,7 @@ void main() {
 
   group('Le m et le nombre (C1 a C5)', () {
     test('le m d un noeud : 1,6 au combat, 2,4 a l elite, 3,2 au boss de l '
-        'acte 4 ; 4,8 au champion', () {
+        'acte 4 ; au champion, 2,4 fois son poids', () {
       expect(EncounterSystem.nodeCoefficient(rules, 4), closeTo(1.6, 1e-9));
       expect(EncounterSystem.nodeCoefficient(rules, 4, isElite: true),
           closeTo(2.4, 1e-9));
@@ -255,7 +255,8 @@ void main() {
         champion: 1,
       );
       expect(crowned[0].coefficient, closeTo(2.4, 1e-9));
-      expect(crowned[1].coefficient, closeTo(4.8, 1e-9));
+      expect(crowned[1].coefficient,
+          closeTo(2.4 * rules.championWeight, 1e-9));
 
       // La composition pose le m de son noeud, et le m de l acte sur la
       // rencontre (C18).
@@ -273,7 +274,7 @@ void main() {
           for (final e in encounter.enemies) {
             expect(
               e.coefficient,
-              closeTo(e.isChampion ? 4.8 : m, 1e-9),
+              closeTo(e.isChampion ? m * rules.championWeight : m, 1e-9),
               reason: '$type',
             );
           }
@@ -502,7 +503,7 @@ void main() {
 
   group('L echelle et la recompense (C3, C4, C11 a C13, C17)', () {
     test('un Slime au combat de l acte 4 a 29 PV ; champion d elite de l acte '
-        '4 a 86 PV', () {
+        '4, ses PV fois 2,4 fois le poids du champion', () {
       final random = Random(47);
       for (var i = 0; i < 20; i++) {
         for (final drawn in compose([slimeData], act: 4, random: random)
@@ -526,7 +527,12 @@ void main() {
           CombatController.scaledShare(champion, families: rules.families)
               .stats
               .maxPv,
-          86,
+          (slimeData.maxHp *
+                  EnemyInstance.hpCoefficientOf(
+                    2.4 * rules.championWeight,
+                    rules.hpBonusRatio,
+                  ))
+              .round(),
         );
       }
     });
@@ -573,16 +579,30 @@ void main() {
               reason: '$type acte $act');
           final total =
               enemies.fold<double>(0, (sum, e) => sum + e.coefficient);
+          // A un demi pres : l ordre de la somme des m, que l assise du
+          // champion change, peut faire tomber une demie d un cote ou de
+          // l autre.
           for (final e in enemies) {
-            expect(e.xp, (reward * e.coefficient / total).round());
-            expect(e.gold, (reward * 0.26 * e.coefficient / total).round());
+            expect(e.xp, closeTo(reward * e.coefficient / total, 0.5 + 1e-9));
+            expect(e.gold,
+                closeTo(reward * 0.26 * e.coefficient / total, 0.5 + 1e-9));
           }
         }
       }
       expect(sawReserve, isTrue);
     });
 
-    test('l elite de l acte 4 : 176 et 88 XP, 46 et 23 or', () {
+    test('l elite de l acte 4 : 264 XP et 68,64 or partages au prorata des m, '
+        'le champion a son poids', () {
+      final w = rules.championWeight;
+      final xp = (
+        escort: (264 / (1 + w)).round(),
+        champion: (264 * w / (1 + w)).round(),
+      );
+      final gold = (
+        escort: (264 * 0.26 / (1 + w)).round(),
+        champion: (264 * 0.26 * w / (1 + w)).round(),
+      );
       final scaled = EncounterSystem.scale(
         rules,
         [slimeData, slimeData],
@@ -590,8 +610,8 @@ void main() {
         isElite: true,
         champion: 1,
       );
-      expect([for (final e in scaled) e.xp], [88, 176]);
-      expect([for (final e in scaled) e.gold], [23, 46]);
+      expect([for (final e in scaled) e.xp], [xp.escort, xp.champion]);
+      expect([for (final e in scaled) e.gold], [gold.escort, gold.champion]);
 
       // La composition : deux places a l acte 4, un champion et une escorte.
       final random = Random(53);
@@ -605,8 +625,8 @@ void main() {
         expect(encounter.reward, 264);
         final champion = encounter.enemies.singleWhere((e) => e.isChampion);
         final escort = encounter.enemies.singleWhere((e) => !e.isChampion);
-        expect((champion.xp, escort.xp), (176, 88));
-        expect((champion.gold, escort.gold), (46, 23));
+        expect((champion.xp, escort.xp), (xp.champion, xp.escort));
+        expect((champion.gold, escort.gold), (gold.champion, gold.escort));
       }
     });
 
@@ -659,12 +679,13 @@ void main() {
       );
     });
 
-    test('un invoque prend le m de son invocateur : 6,6 au champion d elite '
-        'de l acte 6, 2,6 au combat de l acte 7, 3,2 au boss de l acte 4', () {
+    test('un invoque prend le m de son invocateur : 3,3 fois le poids au '
+        'champion d elite de l acte 6, 2,6 au combat de l acte 7, 3,2 au boss '
+        'de l acte 4', () {
       // L invocateur de test est du tier 2 : ouvert au combat de l acte 7,
       // et des l acte 3 a l elite et au boss.
       for (final (type, act, m) in [
-        (MapNodeType.elite, 6, 6.6),
+        (MapNodeType.elite, 6, 3.3 * rules.championWeight),
         (MapNodeType.combat, 7, 2.6),
         (MapNodeType.boss, 4, 3.2),
       ]) {
@@ -921,9 +942,12 @@ void main() {
       expect(all.where((e) => e.isChampion), hasLength(1));
       final total = all.fold<double>(0, (sum, e) => sum + e.coefficient);
       for (final e in all) {
-        // L elite de l acte 6 : m 3,3, 6,6 au champion ; 472,5 de
+        // L elite de l acte 6 : m 3,3, fois le poids au champion ; 472,5 de
         // recompense.
-        expect(e.coefficient, closeTo(e.isChampion ? 6.6 : 3.3, 1e-9));
+        expect(
+          e.coefficient,
+          closeTo(e.isChampion ? 3.3 * rules.championWeight : 3.3, 1e-9),
+        );
         expect(e.stats.maxPv, (28 * e.hpCoefficient).round());
         expect(e.openTierSteps, 1);
         expect(e.xpReward, (472.5 * e.coefficient / total).round());

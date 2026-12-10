@@ -1,7 +1,7 @@
 name: roguelike_card_game
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.6.7+1
+version: 0.6.8+1
 
 environment:
   sdk: ^3.11.4
@@ -20,6 +20,9 @@ dependencies:
   meta: ^1.11.0
   flutter_colorpicker: ^1.1.0
   file_picker: ^13.0.0
+  path_provider: ^2.1.6
+  archive: ^4.7.1
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:

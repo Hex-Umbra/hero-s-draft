@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Un cadre en pointilles : ce qui reste a remplir — un emplacement d'image
 /// vide, le geste « Ajouter ».

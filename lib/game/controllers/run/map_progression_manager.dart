@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/map_node.dart';
 import '../../../services/map_generator_service.dart';
@@ -40,7 +39,7 @@ class MapProgressionManager {
       ),
     );
 
-    if (kDebugMode) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
       if (completedNode != null) ref.read(runJournalProvider.notifier).nodeCompleted(completedNode!);
     }
 
@@ -52,7 +51,7 @@ class MapProgressionManager {
   }
 
   void advanceToNextWorld() {
-    if (kDebugMode) ref.read(runJournalProvider.notifier).actEnded();
+    if (ref.read(runJournalProvider.notifier).isActive) ref.read(runJournalProvider.notifier).actEnded();
     final nextAct = controller.currentState.act + 1;
     final newMap = MapGeneratorService.generateMap(act: nextAct);
     controller.updateState(

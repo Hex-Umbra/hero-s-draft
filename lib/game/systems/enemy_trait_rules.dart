@@ -6,10 +6,10 @@ import '../../models/enemy_trait.dart';
 /// Les règles des traits d'un ennemi (spec P-05 vague 4, §4.3, §4.4). Un trait
 /// est permanent : un porteur gelé garde les siens (B144).
 abstract final class EnemyTraitRules {
-  /// La chance d'esquive de [enemy] ; 0 sans esquive.
+  /// La chance d'esquive de [enemy], à son rang ; 0 sans esquive.
   static int dodgeChance(EnemyInstance enemy) {
     for (final trait in enemy.data.traits) {
-      if (trait is DodgeTrait) return trait.chance;
+      if (trait is DodgeTrait) return trait.chanceAt(enemy.rank);
     }
     return 0;
   }

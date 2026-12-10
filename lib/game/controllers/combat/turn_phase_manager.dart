@@ -212,7 +212,7 @@ class TurnPhaseManager {
 
     final intent = enemy.effectiveIntent;
     if (intent == null) return;
-    if (kDebugMode) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).enemyActs(enemyId);
     }
 

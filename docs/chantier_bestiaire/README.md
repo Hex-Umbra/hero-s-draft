@@ -55,6 +55,8 @@ La session de correction garde le prompt de l'orchestration §3.10, en remplaça
 | **9** | **`0.6.9`** | **Le tier 5** : les dégâts différés, le soin de soi | Des quasi-boss : une marque qui frappe plus tard, un dragon qui enrage | `feat/v0.6.9-bestiaire-tier-5` | [vague 9](vague_9_tier_5.md) |
 | **10** | **`0.7.0`** | **Le tier boss** (B47) | De vrais boss | à fixer | **à écrire** |
 
+**`0.6.8` porte aussi l'export du journal de run** (le release Windows l'enregistre, les Réglages l'exportent) et de petits équilibrages (les PV des slimes, leur riposte selon le rang, le champion), faits avant la vague 8 sur `feat/v0.6.8-export-journal` ; la vague 8 complète leur note de patch au lieu d'en ouvrir une. Les numéros des vagues ne bougent pas (le propriétaire, 10/12).
+
 **Après `0.7.0`** : les lieux (biomes, P-12 — B69), dont la couture est posée en vague 2 et dont le système attend un cadrage propre ; et ce que le catalogue garde sans vague.
 
 **Dans une vague, tout se déroule en série** : la spec ou le plan suivant s'écrit sur le code que le précédent a laissé sur la branche (orchestration §1).

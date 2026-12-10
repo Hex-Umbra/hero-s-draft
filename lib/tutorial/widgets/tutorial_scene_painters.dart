@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Les pièces communes des quatre schémas de la scène neuve du tutoriel (spec
 // P-05 vague 3 bis, §8, B123) : le fond, le sol et les deux silhouettes.

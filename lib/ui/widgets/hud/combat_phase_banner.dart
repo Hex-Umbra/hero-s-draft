@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bandeau central "Tour du Joueur" / "Tour de l'Ennemi" affiché en transition de phase.
 class CombatPhaseBanner extends StatelessWidget {

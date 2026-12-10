@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/services/content_editor/editor_document.dart';
 import 'package:roguelike_card_game/services/content_editor/entity_descriptor.dart';

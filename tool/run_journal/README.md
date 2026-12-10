@@ -1,12 +1,50 @@
 # Le journal de run
 
-Un outil de développement, présent seulement dans un build de debug (`kDebugMode`) : il est absent du release. Il écrit, pour chaque run, ce qui s'est passé (rencontres, tours, récompenses, économie, choix) et mesure sept critères de difficulté, plus l'économie, à chaque fin d'acte. Conception : [la spec](../../docs/superpowers/specs/2026-12-05-journal-de-run-design.md) ; plan : [le plan](../../docs/superpowers/plans/2026-12-05-journal-de-run.md).
+Un outil de développement qui sert aussi les testeurs : en debug il écrit dans le dépôt et la console ; dans le release Windows il écrit un fichier, sous l'interrupteur des Réglages (activé par défaut), et les Réglages exportent les journaux en un zip. Il écrit, pour chaque run, ce qui s'est passé (rencontres, tours, récompenses, économie, choix) et mesure sept critères de difficulté, plus l'économie, à chaque fin d'acte. Conception : [la spec](../../docs/superpowers/specs/2026-12-05-journal-de-run-design.md) ; plan : [le plan](../../docs/superpowers/plans/2026-12-05-journal-de-run.md). Le release et l'export : [la spec](../../docs/superpowers/specs/2026-12-10-export-journal-de-run-design.md) ; [le plan](../../docs/superpowers/plans/2026-12-10-export-journal-de-run.md).
 
 ## Où est le fichier
 
 `<racine du dépôt>/run_journal/run_<aaaa-mm-jj_hh-mm-ss>_<héros>.jsonl`, un fichier par run, une ligne JSON par événement, vidée sur le disque dès qu'elle est écrite. Le dossier est trouvé **depuis l'exécutable**, pas depuis le dossier courant. Pour le placer ailleurs : `--dart-define=RUN_JOURNAL_DIR=<chemin absolu>`.
 
-Dans le build web, il n'y a pas de fichier : seule la console reçoit le journal.
+Dans le build web, il n'y a pas de fichier : seule la console reçoit le journal (en debug seulement ; en release web, rien).
+
+**En release** (Windows en pratique) : `<dossier de données de l'application>/run_journal/` (`getApplicationSupportDirectory()`), fichier seul, sans console. L'interrupteur « journal de partie » des Réglages, activé par défaut, est lu à l'ouverture de chaque run : coupé, aucun fichier ne s'écrit. Seuls les 100 journaux `run_*.jsonl` les plus récents (par nom) sont gardés, à l'ouverture d'une run.
+
+## L'export
+
+Réglages → « Exporter mes journaux de partie » : une boîte d'enregistrement propose `herosdraft_journaux_<aaaa-mm-jj>.zip`, qui contient les journaux sous leur nom nu ; l'Explorateur s'ouvre ensuite sur le fichier. L'export marche aussi quand l'interrupteur est coupé.
+
+## Lire les journaux : `analyse_journal.py`
+
+```
+python tool/run_journal/analyse_journal.py [chemins...] [-o page.html] [--ouvrir]
+```
+
+Il produit une page HTML autonome, qui s'ouvre dans n'importe quel navigateur. Il demande Python 3.10 ou plus récent, et rien d'autre que sa bibliothèque standard. Sans chemin, il lit `run_journal/` du dépôt et le dossier du release Windows (`%APPDATA%\com.example\roguelike_card_game\run_journal`). Un chemin peut être un `.jsonl`, un export de la console (`.log`), le zip d'un testeur ou un dossier. Les événements sont fusionnés par run et dédoublonnés par numéro d'ordre. Sans `-o`, la page est écrite dans `run_journal/rapports/`, que git ignore.
+
+La page contient :
+
+- **un sommaire des runs** : héros, passif, version, date, actes atteints et fin de la run ;
+- **pour chaque run, deux graphiques** :
+  - les PV et les dégâts moyens par ennemi, acte par acte, avec une ligne par type de combat (combat, élite, boss) ;
+  - le nombre moyen d'ennemis par combat, acte par acte et par type.
+
+  Le survol d'un point ou d'une colonne donne son détail. Quand la page contient plusieurs runs, les mêmes graphiques sont aussi tracés une fois pour toutes les runs réunies ;
+- **pour chaque acte, le tableau de ses combats**. Chaque ligne donne :
+  - les ennemis, leur tier, leurs PV et leurs dégâts ;
+  - l'issue, les tours, les PV du héros, les PV perdus et soignés, et le pic.
+
+  Les autres colonnes suivent le format du journal :
+  - **avant la `0.6.7`** : niveau d'ennemi, multiplicateurs, places, prix et budget, rapport de puissance ;
+  - **depuis la `0.6.7`** : m, k, XP et or de chaque ennemi, champion marqué ★, places, m de l'acte, récompense ;
+- **sous chaque tableau, les critères de la fin d'acte et l'économie de l'acte**. Les pastilles viennent du journal. Quand le journal n'en a pas (release, build web), elles sont recalculées avec `difficulty_targets.json`, par la même règle que le jeu ;
+- **puis les PV hors combat de l'acte**, par source (repos, boutique, événement, après combat, carte) : PV rendus, PV perdus, écart de PV max. Les journaux d'avant la `0.6.8` n'ont pas ces lignes.
+
+Les calculs sont testés : `python -m unittest discover tool/run_journal`.
+
+## Ce qui reste réservé au debug
+
+La console, l'onglet Journal du tiroir de debug et les cibles de difficulté : `difficulty_targets.json` n'est pas dans le build, donc en release `act_end` porte les valeurs mesurées sans verdict. La version écrite dans `run_start` est celle de la première entrée de `assets/data/patch_notes.json`.
 
 ## La console
 
@@ -15,6 +53,8 @@ Chaque événement est aussi écrit dans la console de debug, `[journal] ` suivi
 ## Les types d'événements
 
 `run_start`, `encounter`, `turn_end`, `combat_end`, `choice`, `economy`, `act_end`, `run_end`. Leurs champs sont dans la table du plan (« Le format des événements ») et dans la spec, §5. Chaque ligne porte aussi un socle commun : numéro d'ordre, horodatage, identifiant de run, acte, niveau, nœud, type.
+
+Depuis la `0.6.8`, `economy` a une quatrième ressource, `hp` : chaque mouvement des PV ou des PV max du héros **hors d'un combat ouvert** (repos, boutique, événement, montée de niveau, récompense d'après combat). Ses champs : `source`, `delta` (PV gagnés ou perdus), `balance` (PV après), `maxDelta` (écart de PV max) et `maxHp` (PV max après). Les PV d'un combat restent dans son `combat_end` ; ceux qui bougent pendant la récompense, avant la fin du nœud, ont la source `reward` et sont aussi dans le `hpEnd` de ce `combat_end`.
 
 Si le jeu est tué en cours d'écriture, la dernière ligne peut être tronquée : **l'ignorer à la lecture**.
 

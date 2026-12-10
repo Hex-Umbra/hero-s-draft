@@ -169,13 +169,66 @@ void main() {
       );
     });
 
+    test('une chance par rang : un entier vaut a tout rang, une table nomme '
+        'les trois, et chacune se relit telle qu ecrite', () {
+      expect(TraitChance.fromJson(20), const TraitChance.flat(20));
+      expect(const TraitChance.flat(20).toJson(), 20);
+
+      final table = {'normal': 10, 'elite': 20, 'champion': 33};
+      final chance = TraitChance.fromJson(table);
+      expect(chance.at(EnemyRank.normal), 10);
+      expect(chance.at(EnemyRank.elite), 20);
+      expect(chance.at(EnemyRank.champion), 33);
+      expect(chance.toJson(), table);
+
+      final riposte =
+          EnemyTrait.fromJson({...freezeRiposte(), 'chance': table})
+              as RiposteTrait;
+      expect(riposte.chanceAt(EnemyRank.elite), 20);
+      expect(riposte.toJson()['chance'], table);
+      final dodge = EnemyTrait.fromJson({'type': 'dodge', 'chance': table})
+          as DodgeTrait;
+      expect(dodge.chanceAt(EnemyRank.champion), 33);
+    });
+
+    test('une table de chance mal formee est refusee, nommee : rang absent, '
+        'inconnu ou hors de 1 a 100', () {
+      // (cas, chance, message attendu).
+      final cases = <(String, Map<String, Object?>, String)>[
+        (
+          'un rang absent',
+          {'normal': 10, 'elite': 20},
+          'chance `null` au rang `champion` — admise : de 1 à 100',
+        ),
+        (
+          'un rang inconnu',
+          {'normal': 10, 'elite': 20, 'champion': 33, 'boss': 50},
+          'rang `boss` refusé dans une chance — admis : '
+              '`normal`, `elite`, `champion`',
+        ),
+        (
+          'une chance hors de 1 a 100',
+          {'normal': 10, 'elite': 0, 'champion': 33},
+          'chance `0` au rang `elite` — admise : de 1 à 100',
+        ),
+      ];
+      for (final (label, chance, message) in cases) {
+        expect(
+          () => EnemyTrait.fromJson({...freezeRiposte(), 'chance': chance}),
+          refusing(message),
+          reason: label,
+        );
+      }
+    });
+
     test('withChance garde le genre et les effets ; le constructeur admet 0',
         () {
-      expect(const DodgeTrait(20).withChance(0).chance, 0);
+      expect(const DodgeTrait(20).withChance(0).chances,
+          const TraitChance.flat(0));
       final riposte = EnemyTrait.fromJson(freezeRiposte()) as RiposteTrait;
       final forced = riposte.withChance(100);
       expect(forced, isA<RiposteTrait>());
-      expect(forced.chance, 100);
+      expect(forced.chances, const TraitChance.flat(100));
       expect(forced.effects, riposte.effects);
 
       final data = EnemyData(
@@ -187,7 +240,8 @@ void main() {
         intents: [attackIntent(1)],
       );
       final carried = data.withTraits(const [DodgeTrait(10)]);
-      expect((carried.traits.single as ChanceTrait).chance, 10);
+      expect((carried.traits.single as ChanceTrait).chances,
+          const TraitChance.flat(10));
       expect(carried.id, 'rat');
       expect(carried.place, 0.5);
       expect(carried.intents, data.intents);

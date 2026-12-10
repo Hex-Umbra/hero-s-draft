@@ -9,6 +9,8 @@ import '../../models/journal/combat_record.dart';
 import '../../models/journal/journal_event.dart';
 import '../../models/map_node.dart';
 import '../../models/shop_state.dart';
+import '../../services/content_editor/content_editor_providers.dart';
+import '../services/journal/journal_files.dart';
 import '../services/journal/journal_providers.dart';
 import '../services/level_up_reward_service.dart';
 import '../systems/journal/act_report_rules.dart';
@@ -131,6 +133,11 @@ class RunJournalController extends Notifier<RunJournalState> {
   /// Les combats finis de l'acte courant, dans l'ordre où ils ont fini.
   List<CombatRecord> get actCombats => List.unmodifiable(_actCombats);
 
+  /// Le journal est-il ouvert ? Lu par les points d'appel lourds, qui ne
+  /// calculent rien tant qu'il est fermé. Passer par le notifier évite la
+  /// dépendance circulaire avec les contrôleurs que le journal écoute.
+  bool get isActive => state.active;
+
   /// L'économie de l'acte courant.
   EconomyTally _economy = const EconomyTally();
 
@@ -158,6 +165,18 @@ class RunJournalController extends Notifier<RunJournalState> {
   /// et y écrit `run_start`. Une run illisible laisse le journal fermé : rien
   /// ne remonte à l'appelant, `SaveService.load` compris.
   void openRun({bool resumed = false}) {
+    if (!ref.read(journalRecordingGateProvider)) {
+      _combat = null;
+      state = const RunJournalState();
+      return;
+    }
+    try {
+      final folder = ref.read(journalFolderProvider);
+      final fs = ref.read(contentFileSystemProvider);
+      if (folder != null && fs != null) pruneJournalFolder(fs, folder);
+    } catch (error) {
+      debugPrint('[journal] elagage impossible : $error');
+    }
     final String runId;
     final String fileName;
     final String heroClass;
@@ -524,10 +543,13 @@ class RunJournalController extends Notifier<RunJournalState> {
 
   /// Une écriture de la run : la photo d'un nœud où l'on entre ; pendant un
   /// combat ouvert, PV du héros perdus ou rendus, Mana dépensé pendant son
-  /// tour ; puis la mort du héros.
+  /// tour ; hors combat, un mouvement de PV ou de PV max ; puis la mort du
+  /// héros.
   void _onRunWrite(RunState? prev, RunState next) {
     if (!state.active || prev == null) return;
     if (prev.currentNodeId != next.currentNodeId) _node = _snapshot();
+    final pending = _combat;
+    if (pending == null || pending.finished) _hpOutsideCombat(prev, next);
     final tally = _openCombat;
     if (tally != null) {
       final hpDelta = next.heroStats.currentPv - prev.heroStats.currentPv;
@@ -542,6 +564,23 @@ class RunJournalController extends Notifier<RunJournalState> {
       }
     }
     if (!prev.isDead && next.isDead) _onDeath();
+  }
+
+  /// Des PV ou des PV max qui bougent hors d'un combat ouvert : repos,
+  /// boutique, événement, niveau, récompense. Ceux du combat vont dans son
+  /// bilan.
+  void _hpOutsideCombat(RunState prev, RunState next) {
+    final delta = next.heroStats.currentPv - prev.heroStats.currentPv;
+    final maxDelta = next.heroStats.maxPv - prev.heroStats.maxPv;
+    if (delta == 0 && maxDelta == 0) return;
+    _emit('economy', {
+      'source': _source(),
+      'resource': 'hp',
+      'delta': delta,
+      'balance': next.heroStats.currentPv,
+      'maxDelta': maxDelta,
+      'maxHp': next.heroStats.maxPv,
+    });
   }
 
   /// Un mouvement d'or.

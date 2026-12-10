@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
@@ -209,11 +209,10 @@ void main() {
       }
     }
 
-    // Les chances d'esquive et de riposte restent celles du fichier.
+    // La chance d'esquive reste celle du fichier, à son rang.
     final kobold = at('kobold_eclaireur');
     final dodge = kobold.data.traits.whereType<DodgeTrait>().single;
-    expect(EnemyTraitRules.dodgeChance(kobold), dodge.chance);
-    expect(EnemyTraitRules.riposteOf(at('slime_givre'))!.chance, 50);
+    expect(EnemyTraitRules.dodgeChance(kobold), dodge.chanceAt(kobold.rank));
   });
 
   test('le Brise-armure suit la famille PV (B219)', () {
@@ -236,18 +235,21 @@ void main() {
     expect(played.single.effect.statusId, 'freeze');
     expect(played.single.effect.value, 3);
 
-    // La fiche écrit la dose jouée.
+    // La fiche écrit la dose jouée, et la chance au rang du porteur.
     final fr = lookupAppLocalizations(const Locale('fr'));
-    final readout = StatusReadout.ofTraits(givre, registry.charges, fr, 'fr')
-        .singleWhere((r) => r.key == 'trait:riposte');
-    expect(
-      readout.hint,
-      fr.traitRiposteHint(
-        50,
-        3,
-        statusOrChargeName('freeze', registry.charges, fr, 'fr'),
-      ),
-    );
+    for (final carrier in [givre, givre.copyWith(isChampion: true)]) {
+      final readout =
+          StatusReadout.ofTraits(carrier, registry.charges, fr, 'fr')
+              .singleWhere((r) => r.key == 'trait:riposte');
+      expect(
+        readout.hint,
+        fr.traitRiposteHint(
+          riposte.chanceAt(carrier.rank),
+          3,
+          statusOrChargeName('freeze', registry.charges, fr, 'fr'),
+        ),
+      );
+    }
   });
 
   test('la riposte du Slime de braise pose son Feu x racine de m', () {

@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/particles.dart';
-import 'package:flutter/material.dart' show Colors, Curves, Localizations;
+import 'package:material_ui/material_ui.dart' show Colors, Curves, Localizations;
 import '../../heros_draft_game.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/enemy_trait.dart';

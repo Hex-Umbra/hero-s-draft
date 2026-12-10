@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Le bandeau de lumière en travers de l'écran, à la couleur de la classe : il
 /// s'ouvre du centre vers les bords selon [open]. En fondu court sur les deux

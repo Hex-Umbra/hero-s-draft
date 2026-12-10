@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../game/services/proportional_status.dart';
 import '../../game/systems/charge_rules.dart';
 import '../../game/systems/status_readout.dart';

@@ -1,5 +1,5 @@
 import 'package:flame/components.dart';
-import 'package:flutter/material.dart' hide Image;
+import 'package:material_ui/material_ui.dart' hide Image;
 
 /// Un composant qui dessine une traînée fluide en forme de ruban derrière un objet.
 class RibbonTrail extends Component {

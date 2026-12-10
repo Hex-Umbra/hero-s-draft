@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/data/hero_data.dart';
 
 /// L'identite visuelle d'une classe, lue dans sa donnee — jamais deduite de

@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'ui/screens/splash_screen.dart';
 import 'ui/widgets/notification_overlay.dart';
 import 'game/controllers/checkpoint_controller.dart';
+import 'game/controllers/journal_recording_controller.dart';
+import 'game/services/journal/journal_providers.dart';
 import 'services/audio/audio_providers.dart';
 import 'services/audio/flame_audio_backend.dart';
 
@@ -29,6 +30,11 @@ class HerosDraftApp extends ConsumerWidget {
     ref.watch(autosaveOrchestratorProvider);
     // Hydrate les reglages audio persistes (volumes, coupure) une seule fois.
     ref.watch(audioSettingsHydrationProvider);
+    // Hydrate l'interrupteur d'enregistrement du journal de run.
+    ref.watch(journalRecordingHydrationProvider);
+    // Resout le dossier et la version du journal des le lancement.
+    ref.watch(journalSupportDirectoryProvider);
+    ref.watch(journalVersionLoaderProvider);
     // Reveille le systeme audio des le lancement. Les deux providers sont
     // paresseux : sans cela, ils n'existaient qu'au premier son demande, et
     // ce son-la arrivait donc avant la fin de son propre prechargement — il
@@ -42,12 +48,7 @@ class HerosDraftApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       theme: AppTheme.darkNeonTheme,
       debugShowCheckedModeBanner: false,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('en', ''), Locale('fr', '')],
       home: const SplashScreen(),
       builder: (context, child) {

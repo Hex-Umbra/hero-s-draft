@@ -156,9 +156,26 @@ void main() {
           .singleWhere((e) => e.summonerId == 'A');
       expect(summoned.data.traits, hasLength(2));
       expect(summoned.data.traits.first, isA<DodgeTrait>());
-      expect((summoned.data.traits.first as DodgeTrait).chance, 20);
+      expect((summoned.data.traits.first as DodgeTrait).chances,
+          const TraitChance.flat(20));
       expect(summoned.data.traits.last, isA<PackTrait>());
       expect((summoned.data.traits.last as PackTrait).value, 1);
+    });
+
+    test('l invoque d un champion prend son rang d elite, jamais celui de '
+        'champion', () {
+      final a = combat.rollIntent(instance(
+        alphaTest.withSummon(SummonLink(ratTest, 2)),
+        id: 'A',
+      ).copyWith(isElite: true, isChampion: true));
+      pose([a]);
+
+      expect(combat.summon('A'), isTrue);
+
+      final summoned = combat.currentState.enemies
+          .singleWhere((e) => e.summonerId == 'A');
+      expect(summoned.isChampion, isFalse);
+      expect(summoned.rank, EnemyRank.elite);
     });
   });
 

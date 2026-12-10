@@ -69,6 +69,25 @@ void main() {
       expect(EnemyTraitRules.dodgeChance(carrier([riposte])), 0);
     });
 
+    test('le rang : champion, puis elite a un noeud d elite ou de boss, '
+        'sinon normal ; l esquive se lit a ce rang', () {
+      const table = TraitChance(normal: 10, elite: 20, champion: 33);
+      final base = carrier(const [DodgeTrait.ranked(table)]);
+      final elite = base.copyWith(isElite: true);
+      final boss = base.copyWith(isBoss: true);
+      final champion = elite.copyWith(isChampion: true);
+
+      expect(base.rank, EnemyRank.normal);
+      expect(elite.rank, EnemyRank.elite);
+      expect(boss.rank, EnemyRank.elite);
+      expect(champion.rank, EnemyRank.champion);
+
+      expect(EnemyTraitRules.dodgeChance(base), 10);
+      expect(EnemyTraitRules.dodgeChance(elite), 20);
+      expect(EnemyTraitRules.dodgeChance(boss), 20);
+      expect(EnemyTraitRules.dodgeChance(champion), 33);
+    });
+
     test('dodges : rien sous 1 % sans tirer, le jet compare sa chance', () {
       expect(
         DamagePipeline.dodges(0, random: ScriptedRandom(const [])),
@@ -534,6 +553,30 @@ void main() {
       // Riposte, echo, pas de riposte.
       play(strike(runes: ['echo:7']), random: ScriptedRandom([0, 0, 99]));
       expect(freezeOnHero(), 1);
+    });
+
+    test('le jet de la riposte lit la chance du rang de son porteur', () {
+      const table = TraitChance(normal: 10, elite: 20, champion: 33);
+      final normal = foe('p', traits: [
+        RiposteTrait.ranked(table, [posed('freeze', 1)]),
+      ]);
+      // (cas, porteur, sa chance) : le tirage juste sous elle riposte, le
+      // tirage qui l'atteint non.
+      for (final (label, carrier, chance) in [
+        ('normal', normal, 10),
+        ('elite', normal.copyWith(isElite: true), 20),
+        ('champion', normal.copyWith(isElite: true, isChampion: true), 33),
+      ]) {
+        clearHero();
+        fight([carrier]);
+        play(strike(), random: ScriptedRandom([chance - 1]));
+        expect(freezeOnHero(), 1, reason: label);
+
+        clearHero();
+        fight([carrier]);
+        play(strike(), random: ScriptedRandom([chance]));
+        expect(freezeOnHero(), 0, reason: label);
+      }
     });
 
     test('a 0 %, rien, aucun jet', () {

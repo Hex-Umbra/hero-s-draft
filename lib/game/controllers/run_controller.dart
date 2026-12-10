@@ -488,7 +488,7 @@ class RunController extends Notifier<RunState> {
     // Le journal reçoit le coup avant son écriture, comme les dégâts des
     // statuts dans `startTurn` : un coup mortel compte ainsi dans le combat
     // que la mort referme.
-    if (kDebugMode) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
       final after = state.heroStats.takeDamage(amount, isCrit: isCrit, armorPiercePercent: armorPiercePercent);
       ref.read(runJournalProvider.notifier).heroHit(raw: amount, absorbed: max(0, armorBefore - after.armure), hpLost: state.heroStats.currentPv - after.currentPv);
     }
@@ -632,7 +632,7 @@ class RunController extends Notifier<RunState> {
     applyRelics(RelicTrigger.startOfTurn);
 
     // 3. Appliquer les effets de début de tour (ex: Poison, Regen) et décrémenter les statuts via le StatusEffectProcessor
-    if (kDebugMode) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
       final raw = StatusEffectProcessor.playerStatusDamage(state.heroStats, ref.read(chargeCatalogProvider));
       final absorbed = min(raw, state.heroStats.armure);
       if (raw > 0) ref.read(runJournalProvider.notifier).heroHit(raw: raw, absorbed: absorbed, hpLost: min(raw - absorbed, state.heroStats.currentPv));
@@ -669,7 +669,7 @@ class RunController extends Notifier<RunState> {
   bool consumeResource({int mana = 0, int hp = 0, int armor = 0}) {
     final paid =
         _playerStatsManager.consumeResource(mana: mana, hp: hp, armor: armor);
-    if (paid && hp > 0 && kDebugMode) {
+    if (paid && hp > 0 && ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).hpPaid(hp);
     }
     return paid;

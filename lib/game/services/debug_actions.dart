@@ -277,6 +277,7 @@ class DebugActions {
     final enemy = CombatController.scaledShare(
       alone,
       families: rules.families,
+      isElite: node.isElite,
     );
     // Il tire sur le plateau où il arrive, lui compris (A27).
     final arrival = [...state.enemies, enemy];

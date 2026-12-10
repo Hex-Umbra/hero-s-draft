@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../models/data/card_data.dart';
 import '../../models/card_instance.dart';

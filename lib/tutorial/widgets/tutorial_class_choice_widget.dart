@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/data/hero_data.dart';
 import '../../ui/widgets/class_identity.dart';

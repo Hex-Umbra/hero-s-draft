@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/charge_track.dart';
@@ -196,8 +196,9 @@ class StatusReadout {
   }
 
   /// Les entrées des traits de [enemy], dans l'ordre : une icône, sa chance
-  /// en vert, et pour la riposte la dose qu'elle pose, à la valeur effective
-  /// de l'instance (spec P-05 vague 7, A20), et son statut, nommé au catalogue ;
+  /// à son rang ([EnemyInstance.rank]) en vert, et pour la riposte la dose
+  /// qu'elle pose, à la valeur effective de l'instance (spec P-05 vague 7,
+  /// A20), et son statut, nommé au catalogue ;
   /// pour la meute, la Puissance qu'elle lui donne et la phrase de son rôle,
   /// lues sur l'instance (spec P-05 vague 5, §6.3, §6.4, A23).
   static List<StatusReadout> ofTraits(
@@ -212,19 +213,19 @@ class StatusReadout {
             DodgeTrait() => StatusReadout(
                 key: 'trait:${trait.kind.name}',
                 emoji: '💨',
-                restValue: l10n.intentPercent(trait.chance),
+                restValue: l10n.intentPercent(trait.chanceAt(enemy.rank)),
                 tone: ReadoutTone.trait,
-                title: l10n.traitDodgeTitle(trait.chance),
-                hint: l10n.traitDodgeHint(trait.chance),
+                title: l10n.traitDodgeTitle(trait.chanceAt(enemy.rank)),
+                hint: l10n.traitDodgeHint(trait.chanceAt(enemy.rank)),
               ),
             RiposteTrait(:final effects) => StatusReadout(
                 key: 'trait:${trait.kind.name}',
                 emoji: '↩️',
-                restValue: l10n.intentPercent(trait.chance),
+                restValue: l10n.intentPercent(trait.chanceAt(enemy.rank)),
                 tone: ReadoutTone.trait,
-                title: l10n.traitRiposteTitle(trait.chance),
+                title: l10n.traitRiposteTitle(trait.chanceAt(enemy.rank)),
                 hint: l10n.traitRiposteHint(
-                  trait.chance,
+                  trait.chanceAt(enemy.rank),
                   enemy.effectiveEffect(effects.single).effect.value,
                   statusOrChargeName(
                     effects.single.effect.statusId!,

@@ -179,7 +179,10 @@ class DamageEffectStrategy implements EffectStrategy {
     if (carrier == null || carrier.stats.currentPv <= 0) return;
     final riposte = EnemyTraitRules.riposteOf(carrier);
     if (riposte == null ||
-        !EnemyTraitRules.rolls(riposte.chance, random: ledger.random)) {
+        !EnemyTraitRules.rolls(
+          riposte.chanceAt(carrier.rank),
+          random: ledger.random,
+        )) {
       return;
     }
     combatController.updateEnemyStats(

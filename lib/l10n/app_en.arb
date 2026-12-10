@@ -850,6 +850,13 @@
   "volumeSfx": "Sound effects",
   "volumeMusic": "Music",
   "muteAll": "Mute all",
+  "journalSection": "Run log",
+  "journalRecordToggle": "Record my runs to help balance the game",
+  "journalExportButton": "Export my run logs",
+  "journalExportEmpty": "No run recorded yet",
+  "journalExportDone": "Run logs exported",
+  "journalExportCancelled": "Export cancelled",
+  "journalExportFailed": "The export failed",
 
   "signatureCostAndCooldown": "Cost: {cost} Mana · Cooldown: {cooldown, plural, =1{1 turn} other{{cooldown} turns}}",
   "@signatureCostAndCooldown": {
