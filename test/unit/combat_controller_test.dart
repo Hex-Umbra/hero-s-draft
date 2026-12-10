@@ -28,6 +28,7 @@ import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/game/controllers/debug_run_controller.dart';
 import 'package:roguelike_card_game/game/services/debug_actions.dart';
+import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'enemy_phase_helper.dart';
 import 'scripted_random.dart';
@@ -96,14 +97,16 @@ void main() {
         expect(combatController.currentState.turnPhase, TurnPhase.player);
         expect(combatController.currentState.isCombatEnded, isFalse);
 
-        // Elite Node : seul, il est le champion, m = 1 x 1,5 x 2 = 3 ;
-        // attaque 0,8 x m (B226)
+        // Elite Node : seul, il est le champion, m = 1 x 1,5 x le poids du
+        // champion ; attaque 0,8 x m (B226)
         combatController.initializeCombat(1, MapNodeType.elite, [goblinData]);
         final eliteGoblin = combatController.currentState.enemies.first;
+        final crowned =
+            1.5 * container.read(encounterRulesProvider).championWeight;
         // B235 : les PV suivent m entier.
-        expect(eliteGoblin.stats.maxPv, 60); // 20 * 3
+        expect(eliteGoblin.stats.maxPv, (20 * crowned).round());
         // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
-        expect(eliteGoblin.stats.might, 12); // 5 * 3 * 0.8
+        expect(eliteGoblin.stats.might, (5 * crowned * 0.8).round());
         expect(eliteGoblin.isChampion, isTrue);
 
         // Boss Node : m = 1 x 2

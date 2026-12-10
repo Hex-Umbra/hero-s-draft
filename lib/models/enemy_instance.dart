@@ -77,6 +77,19 @@ class EnemyInstance {
   /// Le champion d'une élite (A12) : la marque que la partie 2 affiche.
   final bool isChampion;
 
+  /// Vrai s'il combat à un nœud d'élite, champion compris ; un invoqué prend
+  /// celui de son invocateur.
+  final bool isElite;
+
+  /// Son rang, d'où se lit la chance de ses traits : champion, puis élite à
+  /// un nœud d'élite ou de boss (jusqu'aux ennemis de boss de 0.7.0), sinon
+  /// normal.
+  EnemyRank get rank => isChampion
+      ? EnemyRank.champion
+      : isElite || isBoss
+          ? EnemyRank.elite
+          : EnemyRank.normal;
+
   /// L'XP et l'or qu'il rapporte à sa mort, sa part de la récompense du nœud
   /// au prorata de m (C13) ; 0 pour un invoqué.
   final int xpReward;
@@ -183,6 +196,7 @@ class EnemyInstance {
     this.hpBonusRatio = 1,
     this.openTierSteps = 0,
     this.isChampion = false,
+    this.isElite = false,
     this.xpReward = 0,
     this.goldReward = 0,
     this.families = const EffectFamilyTable([]),
@@ -206,6 +220,7 @@ class EnemyInstance {
     double? hpBonusRatio,
     int? openTierSteps,
     bool? isChampion,
+    bool? isElite,
     int? xpReward,
     int? goldReward,
     bool clearIntent = false,
@@ -229,6 +244,7 @@ class EnemyInstance {
       hpBonusRatio: hpBonusRatio ?? this.hpBonusRatio,
       openTierSteps: openTierSteps ?? this.openTierSteps,
       isChampion: isChampion ?? this.isChampion,
+      isElite: isElite ?? this.isElite,
       xpReward: xpReward ?? this.xpReward,
       goldReward: goldReward ?? this.goldReward,
       families: families,

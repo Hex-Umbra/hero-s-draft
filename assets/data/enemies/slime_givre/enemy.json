@@ -28,7 +28,7 @@
   "traits": [
     {
       "type": "riposte",
-      "chance": 50,
+      "chance": { "normal": 10, "elite": 20, "champion": 33 },
       "effects": [
         {
           "type": "apply_status",

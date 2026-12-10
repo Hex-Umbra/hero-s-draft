@@ -87,7 +87,12 @@ class CombatController extends Notifier<CombatState> {
 
     final List<EnemyInstance> allEnemyInstances = [
       for (final drawn in encounter.enemies)
-        scaledShare(drawn, families: rules.families, isBoss: isBoss),
+        scaledShare(
+          drawn,
+          families: rules.families,
+          isBoss: isBoss,
+          isElite: isElite,
+        ),
     ];
 
     if (ref.read(runJournalProvider.notifier).isActive) {
@@ -155,7 +160,8 @@ class CombatController extends Notifier<CombatState> {
     final pack = PackRules.packOf(summoner.data);
     // L'invoqué prend le m, le k et la table des familles de son
     // invocateur, et ne rapporte rien (A16, C13) : il ne compte pas dans le
-    // partage de la récompense. Il porte le drapeau de boss du combat.
+    // partage de la récompense. Il porte le drapeau de boss du combat, et
+    // le rang d'élite de son invocateur, jamais celui de champion.
     final entrant = rollIntent(
       scaledEnemy(
         pack == null
@@ -166,6 +172,7 @@ class CombatController extends Notifier<CombatState> {
         hpBonusRatio: summoner.hpBonusRatio,
         openTierSteps: summoner.openTierSteps,
         isBoss: state.scale.isBoss,
+        isElite: summoner.isElite,
         families: summoner.families,
       ).copyWith(summonerId: summonerId),
       board: state.enemies,
@@ -197,8 +204,8 @@ class CombatController extends Notifier<CombatState> {
   /// Un ennemi de [data] à son coefficient m (vague 7, lot 2, C4) : PV du
   /// fichier fois 1 + [hpBonusRatio] × (m − 1) (B228), Puissance de frappe
   /// fois m × [attackRatio] (B226), arrondis, au moins 1 ; sa marque de
-  /// champion, k, l'XP et l'or posés tels quels. Sans intention : c'est
-  /// l'entrée sur le plateau qui la tire.
+  /// champion, son nœud d'élite, k, l'XP et l'or posés tels quels. Sans
+  /// intention : c'est l'entrée sur le plateau qui la tire.
   static EnemyInstance scaledEnemy(
     EnemyData data, {
     required EffectFamilyTable families,
@@ -210,6 +217,7 @@ class CombatController extends Notifier<CombatState> {
     int xpReward = 0,
     int goldReward = 0,
     bool isBoss = false,
+    bool isElite = false,
   }) {
     final attack = coefficient * attackRatio;
     final vitality = EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio);
@@ -229,6 +237,7 @@ class CombatController extends Notifier<CombatState> {
       hpBonusRatio: hpBonusRatio,
       openTierSteps: openTierSteps,
       isChampion: isChampion,
+      isElite: isElite,
       xpReward: xpReward,
       goldReward: goldReward,
       families: families,
@@ -241,6 +250,7 @@ class CombatController extends Notifier<CombatState> {
     EncounterShare drawn, {
     required EffectFamilyTable families,
     bool isBoss = false,
+    bool isElite = false,
   }) =>
       scaledEnemy(
         drawn.data,
@@ -253,6 +263,7 @@ class CombatController extends Notifier<CombatState> {
         xpReward: drawn.xp,
         goldReward: drawn.gold,
         isBoss: isBoss,
+        isElite: isElite,
       );
 
   /// Sélectionne l'ennemi ciblé par le joueur
