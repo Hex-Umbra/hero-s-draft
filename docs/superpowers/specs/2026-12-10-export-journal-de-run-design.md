@@ -41,7 +41,7 @@ Dans **Paramètres**, une nouvelle section sous l'audio, intitulée par exemple 
 
 1. Un interrupteur : « Enregistrer mes parties pour aider à équilibrer le jeu » — activé par défaut.
 2. Un bouton : « Exporter mes journaux de partie ».
-   - Il ouvre une boîte « Enregistrer sous » (Bureau proposé par défaut) avec le nom `herosdraft_journaux_<aaaa-mm-jj>.zip`.
+   - Il ouvre une boîte « Enregistrer sous » (dans le dossier que Windows propose de lui-même) avec le nom `herosdraft_journaux_<aaaa-mm-jj>.zip`.
    - Après l'enregistrement, l'Explorateur s'ouvre avec le fichier sélectionné, et un message confirme l'export.
    - S'il n'y a aucun journal, le bouton est grisé avec la mention « Aucune partie enregistrée ».
 
