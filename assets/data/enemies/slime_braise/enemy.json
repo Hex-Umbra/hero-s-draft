@@ -2,7 +2,7 @@
   "id": "slime_braise",
   "name_en": "Ember Slime",
   "name_fr": "Slime de braise",
-  "maxHp": 27,
+  "maxHp": 23,
   "baseDamage": 3,
   "spritePath": "assets/data/enemies/slime_braise/sprite.png",
   "shadowPath": "assets/data/enemies/slime_braise/sprite_shadow.png",
