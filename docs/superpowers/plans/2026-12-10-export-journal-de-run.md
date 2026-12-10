@@ -198,10 +198,12 @@ Textes (FR / EN) :
 ### Tests manuels du propriétaire (avant la fusion)
 
 Sur un **build release Windows** (`flutter run --release -d windows`, ou le zip produit par la CI ; si Smart App Control bloque l'exécutable local, le zip de la CI) :
-1. Première ouverture : l'interrupteur est activé. Une run de quelques combats crée `run_….jsonl` dans `%APPDATA%\…\run_journal\`, avec `"version":"0.6.8"` (après la note de patch) dans `run_start`.
-2. Exporter : la boîte s'ouvre, le zip s'enregistre, l'Explorateur s'ouvre dessus ; le zip contient les journaux sous leur nom nu.
-3. Couper l'interrupteur, relancer, jouer : aucun nouveau fichier ; l'export marche toujours.
-4. Glisser le zip dans Discord : il passe.
+- [x] **Validé.** 1. Première ouverture : l'interrupteur est activé. Une run de quelques combats crée `run_….jsonl` dans `%APPDATA%\…\run_journal\`, avec `"version":"0.6.8"` (après la note de patch) dans `run_start`.
+- [x] **Validé.** 2. Exporter : la boîte s'ouvre, le zip s'enregistre, l'Explorateur s'ouvre dessus ; le zip contient les journaux sous leur nom nu.
+- [x] **Validé.** 3. Couper l'interrupteur, relancer, jouer : aucun nouveau fichier ; l'export marche toujours.
+- [x] **Validé.** 4. Glisser le zip dans Discord : il passe.
+
+Résultats : **4 ✅ · 0 ❌ · 0 non testé**, validés par le propriétaire le 10/12.
 
 ### Après les tâches
 
