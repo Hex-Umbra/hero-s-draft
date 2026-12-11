@@ -6,10 +6,11 @@
 
 ## Ce qu'elle livre
 
-- **L'ouverture du tier 4** ([catalogue](catalogue_mecanismes.md), #17) : `maxTierAuthored` passe de 3 à 4. Avec la cadence d'aujourd'hui (B60), un tier tous les cinq actes (`EncounterSystem.getUnlockedTier`), le tier 4 se débloque à l'acte 16 ; la refonte de la difficulté (vague 7) aura dit si cette cadence tient.
+- **L'ouverture du tier 4** ([catalogue](catalogue_mecanismes.md), #17), **déjà écrite en donnée par la vague 7** (relevé le 10/12) : `openingActs`, dans `assets/data/encounters.json`, l'ouvre à l'acte 16 (B60), et le tirage saute un tier sans ennemi. Il reste à livrer les ennemis : le tier 4 pèse alors 18 % des tirages d'un combat à l'acte 16, 32 % à l'acte 17, et l'élite le voit dès l'acte 13 (B231). `maxTierAuthored` et `EncounterSystem.getUnlockedTier`, que cette fiche citait, n'existent plus.
 - **La marque du tier 4** : l'écusson et les gemmes de son cadre, dessiné le 24/11 (B81), passent sur la barre de PV (B102) ; elle s'affiche dès que le tier s'ouvre. Le cadre lui-même ne s'affiche plus (B101).
-- **Le soutien** : le Chaman soigne ou renforce un autre ennemi. **Viser un allié** (#13) se construit ici, avec lui, son premier ennemi (B46, B68).
-- **Les ennemis de tier 4**, proposés le 27/07 — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §5. Elle en compte six depuis l'ajout de l'Élémentaire de foudre par le propriétaire (07/12), quand le tier 1 en a neuf et les tiers 2 et 3 sept :
+- **Le soutien** : le Chaman soigne ou renforce un autre ennemi. **Viser un allié** (#13) se construit ici, avec lui, son premier ennemi (B46, B68) : qui il vise (B239), comment le joueur le lit (B240), ce que donne le renfort (B241).
+- **Deux effets animés, et leurs ancres en donnée** (B245) : la lueur du soutien et la flamme du col. Chacun a sa page et sa vidéo, montrées au propriétaire pendant la vague, avec son fichier de lot.
+- **Les ennemis de tier 4**, proposés le 27/07 et **confirmés le 11/12** (B237), leurs familles avec eux (B238) ; leurs valeurs sont en B243, leurs lignes complètes au [catalogue des ennemis](catalogue_ennemis.md), §5. La liste en compte six depuis l'ajout de l'Élémentaire de foudre par le propriétaire (07/12), quand le tier 1 en a neuf et les tiers 2 et 3 sept :
 
 | Ennemi | Mécanisme | Source |
 |:---|:---|:---|
@@ -22,13 +23,16 @@
 
 ## Prérequis — avant l'ouverture
 
-1. **La liste des ennemis**, confirmée, réduite ou complétée par le propriétaire.
-2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 4 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. Aucun n'existe. Les sprites se valident dans l'arc, sur les décors de leur lieu (B97) ; l'écusson et les gemmes du tier 4 sont dans `art_src/cadres/tier_4.aseprite` (B81, B102).
-3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient :
-   - **les familles** (B2) : les Élémentaires sont-ils les formes hautes des slimes du tier 1, qui posent les mêmes charges, ou une famille à part ; le Chaman est-il de la famille de l'Orc ;
-   - **le soutien à l'écran** : quel allié le Chaman vise, et comment le joueur le lit avant qu'il agisse ;
-   - les valeurs des ennemis, et les doses de charge par coup (au tier 1, une charge par coup ne fait presque rien sur le héros : voir B53 et le deck du tier 1) ;
-   - **le « +1 » de B6** (B56) : le Docteur de la peste pose deux statuts en plus de ses dégâts, soit une intention à trois effets.
+**Tous remplis le 11/12.**
+
+1. **La liste des ennemis**, confirmée, réduite ou complétée par le propriétaire — **fait le 11/12** : les six (B237) et leurs familles (B238).
+2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 4 du [catalogue des ennemis](catalogue_ennemis.md) à ✅ — **fait le 10/12** : les six, sous `art_src/sprites/` (PR #82), validés le 07/12. L'écusson et les gemmes du tier 4 sont dans `art_src/cadres/tier_4.aseprite` (B81, B102).
+3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient — **faites le 11/12** (B238 à B245, cadrage §1.25), sur la [page des questions](../presentations/2026-12-10_vague_8_prerequis/index.html) :
+   - **les familles** : les Élémentaires à part, le Chaman de la famille de l'Orc (B238) ;
+   - **le soutien à l'écran** : quel allié le Chaman vise (B239), comment le joueur le lit (B240), ce que donne le renfort (B241) ;
+   - **les valeurs des ennemis** (B243), **et les doses de charge par coup** (B242) ;
+   - **le « +1 » de B6** (B244) ;
+   - **les effets animés** que les sprites attendent du moteur (B245).
 
 ## Porte d'entrée
 
@@ -40,7 +44,7 @@ Celle de l'orchestration §3.1, sur la vague 7 : fusionnée, `v0.6.7` posé sur 
 
 ## À lire
 
-Le format des intentions (vague 3) ; le perce-armure, l'invocation et le choix d'intention (vague 5) ; les phases (vague 6) — leurs specs, leurs ADR ; ce que la refonte de la difficulté (vague 7) a changé ; `lib/game/systems/encounter_system.dart` (`getUnlockedTier`, `maxTierAuthored`, la note d'un ennemi, 15 par tier, et le budget d'un combat) ; `lib/game/systems/charge_rules.dart` ; la ligne P-15 de `docs/ROADMAP.md` ; le cadrage §1.
+Le format des intentions (vague 3) ; le perce-armure, l'invocation et le choix d'intention (vague 5) ; les phases (vague 6) — leurs specs, leurs ADR ; ce que la refonte de la difficulté (vague 7) a changé ; `lib/game/systems/encounter_system.dart` et `assets/data/encounters.json` (`openingActs`, le m, les familles d'effets : ni note ni budget depuis B229) ; `lib/models/enemy_instance.dart` (`effectiveEffect`) ; `lib/game/systems/charge_rules.dart` ; la ligne P-15 de `docs/ROADMAP.md` ; le cadrage §1.
 
 ## La spec doit fixer
 
@@ -53,7 +57,7 @@ Le format des intentions (vague 3) ; le perce-armure, l'invocation et le choix d
 
 ## Pièges relevés à l'audit du 23/11
 
-Calculés sur les formules du code, sous hypothèses : à revérifier.
+Calculés sur les formules du code, sous hypothèses : à revérifier. **Relevé le 10/12** : les deux premiers sont tombés avec le budget (B229) et le poids des tiers (B231).
 
 - **Le budget croît linéairement, les prix géométriquement** : les PV et les dégâts d'un ennemi suivent `1,35` et `1,25` puissance le palier d'actes, le budget d'un combat une droite. Aux actes 16 et suivants, un ennemi à gros PV peut dépasser le budget et n'être jamais tiré ; le tirage se rabat alors sur le moins cher.
 - **Le tirage est uniforme** parmi les candidats que le budget permet : cinq ennemis de tier 4 se diluent parmi tous ceux des tiers 1 à 3.

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tier 4, la liste et les questions</title>
+<meta name="claude:search" content="Une page de questions de conception pour le tier 4 du bestiaire d'un jeu de cartes roguelike : la liste de six ennemis, le soutien d'un chaman, les doses de charge, les valeurs, la lecture des pastilles et les effets animés. Chaque question porte ses options lettrées, une recommandation et des maquettes en pixel art du combat dans une forêt. On y répond par lettre.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : celle des questions de la vague 6, et avant elle des prérequis de la vague 5, elle-même celle des questions de la vague 3 bis — une colonne de lecture, une section par question,
+   les options lettrées, la recommandation en encadré ambre, la table de synthèse en fin de page. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.part-title { padding-block: 40px 0; display: grid; gap: 8px; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num, th.num { text-align: right; }
+tr.known td { color: var(--muted); }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+figure.wide { flex-basis: 100%; }
+figure.zoom { flex: 1 1 240px; max-width: 520px; }
+figure.zoom2 { flex: 1 1 560px; max-width: 860px; }
+section.q > h3 { margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 8 · le tier 4 · 0.6.8</p>
+  <h1>Le tier 4 : la liste et les questions à trancher</h1>
+  <div class="prose">
+    <p>La vague 8 fait entrer le tier 4 : trois Élémentaires, le Chevalier spectral, le Chaman orc et le premier soutien, le Docteur de la peste. Ses six sprites sont livrés (PR #82) et la vague 7 est close. Restent deux prérequis de sa fiche (<code>docs/chantier_bestiaire/vague_8_tier_4.md</code>) : <b>la liste</b>, que vous avez fixée le 07/12 sans numéro de décision, et <b>vos réponses</b> aux questions qui se voient ou qui fixent une valeur.</p>
+    <p>Chaque question part du code de <code>main</code> au 10/12. Toutes les valeurs sont calculées sur les formules de la vague 7 (<code>encounters.json</code>, <code>EncounterSystem</code>, <code>EnemyInstance</code>) par <code>valeurs_tier4.py</code>, à côté de cette page. Les maquettes sont à l'<b>acte 16, combat normal</b> : m = 9,4, l'acte où le tier 4 s'ouvre. Le héros (180 PV, niveau 31) est un exemple : aucun run n'a encore mesuré la fin de partie.</p>
+    <p>Pour répondre, donnez le numéro et la lettre de l'option (par exemple « Q2b a, Q6 b »), ou « tout recommandé », ou proposez-en une autre.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Questions">
+  <a href="#q1">Q1 la liste et les familles</a><a href="#q2">Q2 le soutien : sa cible et sa lecture</a><a href="#q3">Q3 ce que donne le renfort</a><a href="#q4">Q4 les doses de charge</a><a href="#q5">Q5 les valeurs</a><a href="#q6">Q6 le « +1 »</a><a href="#q7">Q7 les effets animés</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<section class="q" id="q1">
+  <div class="qhead">
+    <p class="qnum">Q1 · prérequis 1</p>
+    <h3>La liste et les familles</h3>
+    <p class="ask">Le tier 4 compte-t-il les six ennemis du 07/12, dans les familles que vous leur avez données ?</p>
+    <p class="context">Le 07/12, vous avez ajouté l'Élémentaire de foudre et remplacé l'Aberration difforme par le Docteur de la peste ; vous avez donné leurs familles aux six. Rien de cela n'a encore de numéro au cadrage. <b>La liste</b> : l'Élémentaire de feu, l'Élémentaire de givre, l'Élémentaire de foudre, le Chevalier spectral, le Chaman orc, le Docteur de la peste. <b>Les familles</b> (B2, B131, B165) : les trois Élémentaires, une famille à part, et non les formes hautes des slimes ; leur signature, la charge à chaque coup. Le Chevalier spectral, la famille Chevalier, ignorer l'armure (B186) ; c'est le Chevalier déchu mort et revenu. Le Chaman orc, la famille de l'Orc, la Puissance. Le Docteur de la peste, une famille neuve, la Peste ; sa signature, le Vulnérable et la Faiblesse d'un même coup.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Confirmée telle quelle</b>, avec ses familles. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Réduite ou complétée</b> : dites quel ennemi sort ou entre.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Les six sprites sont livrés sur cette liste, et chaque ennemi apporte un effet que le tier 3 n'a pas : la charge forte, la perce à chaque coup, le soutien, la double altération. Six, c'est un de moins que les tiers 2 et 3 : le tirage n'en souffre pas (ci-dessous).</p></div>
+  <p class="assume"><b>Ce que le code fait déjà, sans question</b> : l'ouverture d'un tier ne passe plus par <code>maxTierAuthored</code>, que la fiche cite et qui n'existe plus. Depuis la vague 7, <code>encounters.json</code> ouvre le tier 4 à l'acte 16 (<code>openingActs</code>), et un tier sans ennemi est simplement sauté au tirage : il suffira d'ajouter les six. Au combat normal, le tier 4 pèse 18 % des tirages à l'acte 16 (le fondu), 32 % à l'acte 17 ; l'élite, qui tire ses tiers trois actes en avance (B231), le voit <b>dès l'acte 13</b>.</p>
+  <h3>Les six, à l'acte 16</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q1_cinq.png" alt="Les Élémentaires de feu, de givre et de foudre, le Chevalier spectral et le Docteur de la peste en arc autour du Paladin, dans la forêt." width="1920" height="780" loading="lazy"></div><figcaption><b>Cinq du tier 4 sur le plateau</b>, à leurs valeurs recommandées (Q4, Q5) : de gauche à droite, le feu, le givre, la foudre, le Chevalier spectral (son coup perçant, B197) et le Docteur (ses pastilles selon Q6 a). Les sprites ne déclenchent pas la réduction de l'arc.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q1_chaman.png" alt="L&#x27;Orc Furieux blessé, le Chaman orc qui annonce un soin, le Chevalier spectral." width="1920" height="780" loading="lazy"></div><figcaption><b>Le Chaman orc près de l'Orc Furieux</b>, de la même race : un vieil ancien voûté, l'Orc un guerrier massif. Sa pastille, un soin, est la proposition de Q2.</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="q2">
+  <div class="qhead">
+    <p class="qnum">Q2 · prérequis 3</p>
+    <h3>Le soutien : quel allié le Chaman vise, et comment le joueur le lit</h3>
+    <p class="context">Viser un allié est le mécanisme neuf de la vague (#13, B46, B68) : un effet d'ennemi qui porte sur un autre ennemi. Rien n'en existe. Le Chaman est son premier porteur ; une condition se lit au tirage, à la fin de la phase ennemie, sur l'état des ennemis (B166), et une intention annoncée ne change plus (B171). Ce qui arrête deux soigneurs qui se soignent l'un l'autre reste une question technique de la spec.</p>
+  </div>
+  <h3>Q2a · Quel allié</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Une règle par effet, en donnée, lue à l'annonce.</b> Le Chaman <b>soigne l'allié le plus blessé</b>, en part de ses PV, s'il en a un qui a perdu au moins un quart de ses PV ; <b>sinon il renforce l'allié qui frappe le plus fort</b> (son plus gros coup effectif) ; <b>seul, il frappe</b> (Coup de bâton). Si la cible meurt avant qu'il agisse, la même règle en désigne une autre ; sans allié, l'effet se perd. La règle est un sélecteur écrit sur l'effet (le plus blessé, le plus fort, au hasard…) : un autre soutien, ou un jour le héros, la reprend. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Au hasard parmi les alliés</b>, tiré à l'annonce : le soin peut tomber sur un allié intact.</span></li>
+    <li><span class="letter">c</span><span><b>Son voisin le plus proche sur l'arc</b> : simple, mais le joueur peut l'exploiter en tuant ses voisins d'abord.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le Chaman fait ce qu'un soigneur sensé ferait, et le joueur peut le prévoir : il sait qui sera soigné avant de choisir sa cible. Le seuil d'un quart lui évite de gaspiller un tour sur une égratignure ; c'est une valeur de départ, dans la donnée.</p></div>
+  <h3>Q2b · Comment le joueur le lit</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La pastille seule</b>, sur le Chaman (un cœur rose, « +113 »). La cible ne se lit qu'à l'infobulle et à la fiche : « Soignera l'Ogre bourrin de 113 PV ».</span></li>
+    <li><span class="letter">b</span><span><b>La pastille, et une marque sur la cible</b> : un médaillon à droite de sa barre de PV, à l'icône et à la couleur de la pastille du Chaman (le cœur du soin, la flèche montante du renfort). L'infobulle et la fiche nomment la cible. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">c</span><span><b>b, plus un fil</b> en pointillés de la pastille du Chaman à la marque, toujours affiché.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : b</span><p>La cible se lit d'un coup d'œil, sans survol, et la marque reste à sa place même sur un plateau de cinq. Le fil de c dit la même chose, mais traverse les pastilles des autres ennemis dès que la cible est loin (le pire cas, plus bas). La marque est à droite de la barre : la gauche est prise par la couronne du champion (B207).</p></div>
+  <div class="grid">
+    <figure class="zoom2"><div class="frame"><img src="q2_a_zoom.png" alt="Option a : le Chaman annonce +113, l&#x27;infobulle dit Soignera l&#x27;Ogre bourrin de 113 PV." width="796" height="293" loading="lazy"></div><figcaption><b>a</b> : la cible n'apparaît qu'au survol de la pastille.</figcaption></figure>
+    <figure class="zoom2"><div class="frame"><img src="q2_b_zoom.png" alt="Option b : un médaillon au cœur rose à droite de la barre de l&#x27;Ogre." width="796" height="288" loading="lazy"></div><figcaption><b>b</b> : le médaillon sur la barre de l'Ogre, blessé à 45 %.</figcaption></figure>
+    <figure class="zoom2"><div class="frame"><img src="q2_c_zoom.png" alt="Option c : un fil rose en pointillés relie la pastille du Chaman au médaillon de l&#x27;Ogre." width="796" height="293" loading="lazy"></div><figcaption><b>c</b> : le fil, entre voisins.</figcaption></figure>
+    <figure class="zoom2"><div class="frame"><img src="q2_b_puissance_zoom.png" alt="Le Chaman annonce +19 en violet, le médaillon violet à flèche montante sur la barre de l&#x27;Ogre." width="796" height="201" loading="lazy"></div><figcaption><b>b, le renfort</b> : la marque prend l'icône et la couleur de la Puissance (Q3 b).</figcaption></figure>
+  </div>
+  <h3>Le cas réaliste et le pire cas</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q2_b_reel.png" alt="Option b sur le plateau entier : l&#x27;Ogre blessé, le Chaman, le Chevalier spectral, la Sorcière." width="1920" height="780" loading="lazy"></div><figcaption><b>b, cas réaliste</b> : quatre ennemis, la cible voisine du Chaman.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_b_pire.png" alt="Option b, cinq ennemis : le Chaman à gauche, sa cible, l&#x27;Ogre, à l&#x27;autre bout de l&#x27;arc." width="1920" height="780" loading="lazy"></div><figcaption><b>b, pire cas</b> : cinq ennemis, la cible à l'autre bout de l'arc ; le médaillon suffit.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q2_c_pire.png" alt="Option c, cinq ennemis : le fil traverse tout l&#x27;arc, au ras des pastilles." width="1920" height="780" loading="lazy"></div><figcaption><b>c, pire cas</b> : le fil barre tout le haut de l'écran.</figcaption></figure>
+  </div>
+  <h3>La fiche du Chaman, sous a et b</h3>
+  <div class="grid">
+    <figure class="zoom"><div class="frame"><img src="q2_fiche.png" alt="La fiche du Chaman orc : Soin +113, Soignera l&#x27;Ogre bourrin de 113 PV, et sa règle." width="700" height="588" loading="lazy"></div><figcaption>La phrase nomme la cible ; la règle, sous elle, dit le choix (B180, B190).</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="q3">
+  <div class="qhead">
+    <p class="qnum">Q3 · prérequis 3</p>
+    <h3>Ce que donne le renfort du Chaman</h3>
+    <p class="ask">Quand il ne soigne pas, le Chaman renforce un allié : avec quoi, et à quelle échelle ?</p>
+    <p class="context">Le calcul qui pose la question : sous la vague 7, la Puissance est de la famille douce (B210) — elle vaut sa valeur écrite plus un cran par tier ouvert au-dessus de celui de l'ennemi, et <b>s'ajoute telle quelle à chaque coup</b> (<code>EnemyInstance.effectiveEffect</code>). Les coups, eux, suivent le m. À l'acte 16, l'Orc Furieux frappe 113 : une Puissance +2 le porte à 115, +2 %. C'est déjà le cas de sa propre Puissance, que cette vague ne touche pas. Le soin, lui, est un effet en PV : il suit le m comme l'Armure (B210), 12 deviennent 113, sans question.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Une Puissance douce, comme l'Orc</b> : +2 à l'acte 16 (+2 % sur un coup de 113), +3 à l'acte 21. Le renfort ne se voit pas.</span></li>
+    <li><span class="letter">b</span><span><b>Une Puissance qui suit l'attaque, quand un ennemi la donne à un allié</b> : +2 × le m d'attaque, soit <b>+19 à l'acte 16</b> (+17 % sur le même coup), pour le reste du combat, cumulable comme celle de l'Orc. Après trois renforts, +57. <b>Amende B210</b> pour ce seul cas : la Puissance qu'un ennemi se donne reste douce. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">c</span><span><b>De l'Armure, pas de la Puissance</b> : Armure 12 à l'allié, de la famille des PV, soit 113 à l'acte 16, retombée au début de son tour (B168). Le renfort compte, mais le Chaman perd la signature de sa famille (B131 : une forme plus haute reprend le mécanisme, plus fort).</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : b</span><p>C'est la seule option qui garde la Puissance de la famille de l'Orc et qui se voit. Elle fait du Chaman la cible à abattre d'abord, ce qu'un soutien doit être ; le cumul ne court que les tours où personne n'est blessé d'un quart, et le Chaman a peu de PV (Q5). La Puissance que l'Orc se donne garde sa règle : son équilibrage n'est pas de cette vague.</p></div>
+  <p class="assume"><b>Le même constat, hors de cette vague</b> : la Puissance de l'Orc Furieux, +2 sur un coup de 113 à l'acte 16, ne se voit plus en fin de partie. À rouvrir avec le calibrage de la fin de partie (B235), si vous le voulez.</p>
+</section>
+
+<section class="q" id="q4">
+  <div class="qhead">
+    <p class="qnum">Q4 · prérequis 3</p>
+    <h3>Les doses de charge des Élémentaires</h3>
+    <p class="ask">Combien de Feu, de Gel et de Foudre un Élémentaire pose-t-il par coup ?</p>
+    <p class="context">B53 et B71 relevaient qu'au tier 1 une charge par coup ne fait presque rien au héros. La vague 7 a donné une famille à chaque charge (B210, B227) : <b>le Feu est amorti</b>, il suit la racine du m (une pose de 1 vaut 3 à l'acte 16) ; <b>le Gel et la Foudre sont doux</b>, la valeur écrite plus un cran par tier ouvert au-dessus de celui de l'ennemi. D'où un piège : à l'acte 16, un Slime de givre du tier 1 a trois crans, il pose 2 + 3 = <b>5 Gel</b> ; un Élémentaire du tier 4, qui vient d'ouvrir, n'en a aucun. Écrit à 2 comme le slime, il poserait <b>2 Gel</b> : moins que le slime, dans le même combat.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Les doses des slimes</b> : Feu 1, Gel 2, Foudre 1. À l'acte 16 : Feu 3, Gel 2, Foudre 1 — le Gel et la Foudre en dessous des slimes.</span></li>
+    <li><span class="letter">b</span><span><b>Jamais moins qu'un slime de son élément au même acte</b> : la dose écrite est celle du slime plus les trois crans qui séparent le tier 1 du tier 4 — <b>Gel 5, Foudre 4</b> — et, pour le Feu, qui n'a pas de cran, le double — <b>Feu 2</b>. La règle vaudra pour toute forme haute d'une charge douce : la dose du tier 1, plus (tier − 1). <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">c</span><span><b>D'autres doses</b>, que vous donnez.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : b</span><p>L'Élémentaire reste, à chaque acte, au moins aussi fort que le slime de son élément, ce que dit B131 d'une forme plus haute, sans toucher aux familles de la vague 7. Ce que chaque dose fait au héros, à l'acte 16 : 6 Feu explosent deux fois à son tour, 24 dégâts ; 5 Gel le gèlent d'un coup (−50 % à ses dégâts du tour suivant ; son seuil monte ensuite de 1 à chaque gel) ; 4 Foudre le chargent d'un coup, et chaque coup ennemi qui suit dans la phase fait +8.</p></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Cas</th><th class="num">m</th><th class="num">Slime de braise<br>(Feu 1)</th><th class="num">Élém. de feu<br>a : Feu 1</th><th class="num">Élém. de feu<br>b : Feu 2</th><th class="num">Slime de givre<br>(Gel 2)</th><th class="num">Élém. de givre<br>a : Gel 2</th><th class="num">Élém. de givre<br>b : Gel 5</th><th class="num">Slime d'orage<br>(Foudre 1)</th><th class="num">Élém. de foudre<br>a : Foudre 1</th><th class="num">Élém. de foudre<br>b : Foudre 4</th></tr></thead>
+    <tbody>
+<tr><td>Combat, acte 16</td><td class="num">9,4</td><td class="num">3</td><td class="num">3</td><td class="num"><b>6</b></td><td class="num">5</td><td class="num">2</td><td class="num"><b>5</b></td><td class="num">4</td><td class="num">1</td><td class="num"><b>4</b></td></tr>
+<tr><td>Élite, acte 16</td><td class="num">14,1</td><td class="num">4</td><td class="num">4</td><td class="num"><b>8</b></td><td class="num">5</td><td class="num">2</td><td class="num"><b>5</b></td><td class="num">4</td><td class="num">1</td><td class="num"><b>4</b></td></tr>
+<tr><td>Champion, acte 16</td><td class="num">21,2</td><td class="num">5</td><td class="num">5</td><td class="num"><b>9</b></td><td class="num">5</td><td class="num">2</td><td class="num"><b>5</b></td><td class="num">4</td><td class="num">1</td><td class="num"><b>4</b></td></tr>
+<tr><td>Combat, acte 21</td><td class="num">19,0</td><td class="num">4</td><td class="num">4</td><td class="num"><b>9</b></td><td class="num">6</td><td class="num">3</td><td class="num"><b>6</b></td><td class="num">5</td><td class="num">2</td><td class="num"><b>5</b></td></tr>
+    </tbody></table></div>
+  <p class="assume"><b>À l'échelle de la fin de partie</b> : à l'acte 16, un coup d'ennemi vaut 94 à 150. Le Feu et la Foudre, qui comptent en points fixes, y pèsent peu sous toutes les options ; le Gel, qui retire la moitié des dégâts du héros, reste fort. C'est la forme voulue par la vague 7 (B210, B227), que la fin de partie calibrera au journal (B215, B235).</p>
+</section>
+
+<section class="q" id="q5">
+  <div class="qhead">
+    <p class="qnum">Q5 · prérequis 3</p>
+    <h3>Les valeurs des six</h3>
+    <p class="ask">Les stats de base du tier 4 sont-elles celles du tableau ?</p>
+    <p class="context">Depuis la vague 7, un ennemi n'a plus de prix ni de part : ses stats de base (à m = 1) sont multipliées par le m de l'acte et du nœud (B229), et un tier pèse par les stats de base de ses ennemis. L'XP et l'or viennent de la table de récompense, partagée au prorata du m (B232) : rien à fixer par ennemi. Les valeurs proposées gardent l'écart d'un tier à l'autre que l'audit du 23/11 relevait dans l'ancienne formule : <b>en moyenne ×1,33 en PV et ×1,28 au plus gros coup sur le tier 3</b> (53,7 PV et 13,7 contre 40,3 et 10,7). Les doses sont celles de Q4 b, le renfort celui de Q3 b.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Les valeurs du tableau.</b> <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>D'autres</b>, ligne par ligne.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Chaque ennemi a un rôle lisible à sa masse : le givre est le plus solide, la foudre et le Chaman les plus fragiles (un canon de verre, un soutien à abattre), le Chevalier spectral frappe fort et à travers l'armure à chaque coup, le Docteur frappe moins mais affaiblit. Le critique suit B193 : 15 % pour les frappeurs, 10 % pour les autres. Ce sont des valeurs de départ (B215).</p></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Ennemi</th><th class="num">PV</th><th class="num">Critique</th><th>Intentions, à m = 1</th><th class="num">PV, acte 16</th><th>Intentions, combat de l'acte 16</th></tr></thead>
+    <tbody>
+<tr><td><b>Élémentaire de feu</b></td><td class="num">56</td><td class="num">10 %</td><td>Poing ardent 12 + Feu 2, puis Brasier 16 + Feu 2</td><td class="num">526</td><td>Poing ardent 113 + Feu 6, puis Brasier 150 + Feu 6</td></tr>
+<tr><td><b>Élémentaire de givre</b></td><td class="num">70</td><td class="num">10 %</td><td>Poing de givre 10 + Gel 5, puis Avalanche 14 + Gel 5</td><td class="num">658</td><td>Poing de givre 94 + Gel 5, puis Avalanche 132 + Gel 5</td></tr>
+<tr><td><b>Élémentaire de foudre</b></td><td class="num">48</td><td class="num">15 %</td><td>Éclair 14 + Foudre 4, puis Décharge 10 + Foudre 4</td><td class="num">451</td><td>Éclair 132 + Foudre 4, puis Décharge 94 + Foudre 4</td></tr>
+<tr><td><b>Chevalier spectral</b></td><td class="num">60</td><td class="num">15 %</td><td>Frappe spectrale 12, puis Fauche spectrale 16 ; toutes deux ignorent l'armure</td><td class="num">564</td><td>Frappe spectrale 113, puis Fauche spectrale 150, perçantes</td></tr>
+<tr><td><b>Chaman orc</b></td><td class="num">42</td><td class="num">10 %</td><td>Soin 12 à l'allié le plus blessé ; sinon Puissance +2 à l'allié qui frappe le plus fort ; seul, Coup de bâton 9 (Q2a)</td><td class="num">395</td><td>Soin 113 ; sinon Puissance +19 ; seul, Coup de bâton 85</td></tr>
+<tr><td><b>Docteur de la peste</b></td><td class="num">46</td><td class="num">10 %</td><td>Miasme 10 + Vulnérable 1 (2 tours) + Faiblesse 1 (2 tours), puis Canne 13</td><td class="num">432</td><td>Miasme 94 + Vulnérable 1 + Faiblesse 1, 2 tours chacun (3 à l'acte 21), puis Canne 122</td></tr>
+<tr class="known"><td>Tier 3, pour comparer</td><td class="num">26 à 60</td><td class="num">10 à 15 %</td><td>plus gros coup de 6 (Sorcière) à 16 (Ogre)</td><td class="num">244 à 564</td><td>56 à 150</td></tr>
+    </tbody></table></div>
+  <p class="assume"><b>Les noms des intentions</b> (Poing ardent, Brasier…) ne s'affichent que si une règle de fiche les cite (B180) : ici, seul le Chaman en a une. Les textes anglais se fixent à la spec, comme au tier 3 (B198).</p>
+</section>
+
+<section class="q" id="q6">
+  <div class="qhead">
+    <p class="qnum">Q6 · prérequis 3</p>
+    <h3>Le « +1 » de B6</h3>
+    <p class="ask">Le Miasme du Docteur porte trois effets : comment ses pastilles se lisent-elles ?</p>
+    <p class="context">B6 : au-delà de deux pastilles, la dernière devient « +1 ». B56 l'a reporté à la première intention à trois effets : c'est celle-ci, des dégâts, un Vulnérable et une Faiblesse. Le cadrage (§2) laissait ouvert ce que « la dernière devient +1 » veut dire. L'infobulle et la fiche disent toujours les trois effets, sous toutes les options. La pastille « +N », grise et sans icône, est une proposition.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Deux pastilles, puis « +1 »</b> : les dégâts, le Vulnérable, « +1 » pour la Faiblesse. B6 à la lettre. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Une pastille, puis « +2 »</b> : les dégâts, puis un compteur pour tout le reste.</span></li>
+    <li><span class="letter">c</span><span><b>Les trois pastilles</b>, sans compteur. <b>Amende B6.</b></span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>C'est ce que B6 a décidé, et la règle tient encore pour une intention à quatre effets ou plus. Le joueur lit d'emblée le coup et le premier effet ; le « +1 » lui dit qu'il y a autre chose à survoler. Le calcul ne vous y oblige pas : à trois effets, la ligne de c ne mesure que 21 pixels de plus que celle de a (235 contre 214), et même dans le pire cas, à cinq ennemis, ses trois pastilles ne touchent pas leurs voisins. L'option c est donc possible, si vous préférez tout voir ; elle amende B6.</p></div>
+  <div class="grid">
+    <figure class="zoom"><div class="frame"><img src="q6_a_reel_zoom.png" alt="Option a : 94, Vulnérable 1, +1." width="520" height="221" loading="lazy"></div><figcaption><b>a</b> : deux pastilles, puis « +1 ».</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q6_b_reel_zoom.png" alt="Option b : 94, +2." width="520" height="221" loading="lazy"></div><figcaption><b>b</b> : une pastille, puis « +2 ».</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q6_c_reel_zoom.png" alt="Option c : 94, Vulnérable 1, Faiblesse 1." width="520" height="221" loading="lazy"></div><figcaption><b>c</b> : les trois.</figcaption></figure>
+  </div>
+  <h3>Le pire cas : cinq ennemis, le Docteur au milieu de voisins larges</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q6_a_pire.png" alt="Option a, cinq ennemis : l&#x27;Élémentaire de givre, celui de foudre, le Docteur, l&#x27;Ogre, l&#x27;Orc." width="1920" height="780" loading="lazy"></div><figcaption><b>a, pire cas.</b></figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q6_c_pire.png" alt="Option c, le même plateau : trois pastilles sur le Docteur." width="1920" height="780" loading="lazy"></div><figcaption><b>c, pire cas</b> : trois pastilles, sans chevauchement.</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="q7">
+  <div class="qhead">
+    <p class="qnum">Q7 · question neuve</p>
+    <h3>Les effets animés que les sprites attendent du moteur</h3>
+    <p class="ask">Les effets animés ancrés aux sprites du tier 4 entrent-ils dans la vague 8, ou plus tard ?</p>
+    <p class="context">Le 07/12, vous avez décidé que ce qui bouge ne se peint pas : les six sprites sont livrés sans leurs effets, et chaque brief donne leurs points d'ancrage. Le Chevalier spectral est livré <b>sans la flamme du col</b> ; la lueur du soutien du Chaman part de sa paume ; le Docteur attend son miasme ; les Élémentaires, leurs braises, leur brume, leurs étincelles et l'anneau de foudre. Le jeu n'a aujourd'hui aucun effet ancré à un sprite d'ennemi.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Tous dans la vague 8</b> : les vingt-trois ancres et leurs effets. La vague double de taille, et chaque effet est une idée visuelle à valider.</span></li>
+    <li><span class="letter">b</span><span><b>Ceux qui portent un sens, dans la vague 8</b> : <b>la lueur du soutien</b> (le moment où le Chaman agit, de sa paume à la marque de Q2) et <b>la flamme du col</b> (sans elle, le dullahan a un col vide). La vague construit les ancres en donnée — un point nommé par sprite, un effet par point —, et l'ambiance (les Élémentaires, le miasme) vient ensuite, dans un lot d'effets des ennemis, sur ce même socle. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">c</span><span><b>Tous plus tard</b>, dans ce lot d'effets : en <code>0.6.8</code>, les six sont statiques, le Chevalier sans flamme, le soin sans lueur.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : b</span><p>Les deux effets de b sont de la lecture, et la vague en a besoin ; les autres sont de l'ambiance, que la vague peut laisser sans perdre de sens. Chacun des deux aura, avant la spec, sa page et sa vidéo, comme les frappes des héros. Le socle des ancres, construit une fois, servira aussi aux autres sprites du bestiaire.</p></div>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q7_ancres.png" alt="Les six sprites du tier 4 côte à côte, leurs points d&#x27;ancrage marqués en cyan." width="1536" height="486" loading="lazy"></div><figcaption><b>Les vingt-trois ancres des effets</b> (le brief du Docteur relève aussi ses mains, sa canne, sa sacoche et ses pieds), relevées dans les briefs (<code>art_src/sprites/*/tier_4/*_brief.md</code>), en pixels du sprite livré. Le cercle jaune est l'anneau de foudre, que le masque a retiré. Sous b, la vague 8 ne fait que la flamme du col (96, 16) et la lueur de la paume (202, 111).</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="synthese">
+  <div class="qhead"><p class="qnum">Synthèse</p><h3>Les recommandations</h3></div>
+  <div class="tablewrap"><table class="summary">
+    <thead><tr><th>Question</th><th>Sujet</th><th>Recommandation</th></tr></thead>
+    <tbody>
+<tr><td><a href="#q1">Q1</a></td><td>La liste et les familles</td><td>a, les six du 07/12 et leurs familles</td></tr>
+<tr><td><a href="#q2">Q2a</a></td><td>Quel allié le Chaman vise</td><td>a, le plus blessé pour le soin, le plus fort pour le renfort, seul il frappe</td></tr>
+<tr><td><a href="#q2">Q2b</a></td><td>Comment le joueur le lit</td><td>b, une marque sur la cible</td></tr>
+<tr><td><a href="#q3">Q3</a></td><td>Ce que donne le renfort</td><td>b, une Puissance qui suit l'attaque, donnée à un allié</td></tr>
+<tr><td><a href="#q4">Q4</a></td><td>Les doses de charge</td><td>b, jamais moins qu'un slime : Feu 2, Gel 5, Foudre 4</td></tr>
+<tr><td><a href="#q5">Q5</a></td><td>Les valeurs</td><td>a, celles du tableau</td></tr>
+<tr><td><a href="#q6">Q6</a></td><td>Le « +1 »</td><td>a, deux pastilles puis « +1 »</td></tr>
+<tr><td><a href="#q7">Q7</a></td><td>Les effets animés</td><td>b, la lueur du soutien et la flamme du col en vague 8, le reste plus tard</td></tr>
+    </tbody></table></div>
+</section>
+
+<footer>
+  <p>Les maquettes sont dessinées par <code>maquettes_tier4.py</code>, à côté de cette page, qui reprend la scène des vagues 6 et 7 (l'arc de B184, la pile d'un ennemi, les pastilles, la fiche) et l'icône du coup perçant (B197). Ce qui n'existe pas encore dans le jeu est une proposition : la pastille du soin, la marque de la cible, le fil, la pastille « +N ». Les valeurs viennent de <code>valeurs_tier4.py</code>, qui refait hors du jeu le m de l'acte, les familles, le ratio d'attaque de l'élite et le poids du champion, lus dans <code>assets/data/encounters.json</code>. Les sources : le décor de combat de la forêt, les vingt-trois ennemis du jeu, les six sprites du tier 4 exportés de leurs <code>.aseprite</code>, le Paladin de dos. Ce sont des maquettes, pas des captures du jeu.</p>
+  <p>Les questions viennent des prérequis 1 et 3 de la fiche de la vague 8, plus une (Q7) née de la livraison des sprites. Les décisions citées sont celles du cadrage du bestiaire, §1 (B2, B6, B46, B53, B56, B68, B71, B131, B165, B166, B168, B171, B180, B186, B190, B193, B197, B198, B207, B210, B215, B227, B229, B231, B232, B235).</p>
+</footer>
+</div>
+</body>
+</html>
