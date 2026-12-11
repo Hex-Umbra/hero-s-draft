@@ -2,11 +2,11 @@
 
 > Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11 ; placée le 23/11 après la refonte de la difficulté et le tier 4 (B69). Écrite avant les vagues 2 à 8 : relis leurs specs, et revérifie chaque chemin.
 
-**Poids** : lourd — une spec, deux parties (les mécanismes, puis les ennemis).
+**Poids** : lourd, à confirmer au triage (README §6.1) — un fichier de lot, deux parties (les mécanismes, puis les ennemis).
 
 ## Ce qu'elle livre
 
-- **L'ouverture du tier 5** ([catalogue](catalogue_mecanismes.md), #17) : `maxTierAuthored` passe à 5, sur le format que la [vague 8](vague_8_tier_4.md) aura posé. Avec la cadence d'aujourd'hui (B60), le tier 5 se débloque à l'acte 21 ; la refonte de la difficulté (vague 7) aura dit si cette cadence tient.
+- **L'ouverture du tier 5** ([catalogue](catalogue_mecanismes.md), #17) : **déjà écrite en donnée par la vague 7** : `openingActs`, dans `assets/data/encounters.json`, l'ouvre à l'acte 21 (B60), et le tirage saute un tier sans ennemi. Il reste à livrer les ennemis.
 - **La marque du tier 5** : l'écusson et les gemmes de son cadre, dessiné le 24/11 (B81), passent sur la barre de PV (B102) ; elle s'affiche dès que le tier s'ouvre. Le cadre lui-même ne s'affiche plus (B101).
 - **Les dégâts différés** (#18) : une marque posée sur le héros, qui frappe plus tard.
 - **Le soin de soi** (#10) : il se construit ici, avec la Liche, son premier ennemi (B46, B68).
@@ -36,7 +36,7 @@ Celle de l'orchestration §3.1, sur la vague 8 : fusionnée, `v0.6.8` posé sur 
 
 ## Fichiers
 
-`p05-bestiaire-tier-5` pour la spec et le plan ; `bestiaire-vague-9` pour le compte rendu et les tests manuels.
+`spec/vague_9_tier_5_lourd_spec.md` pour le fichier de lot (README §6.3), le poids suivant le triage ; `bestiaire-vague-9` pour le compte rendu et les tests manuels.
 
 ## À lire
 
@@ -44,7 +44,7 @@ Le format des intentions (vague 3), l'esquive (vague 4), les phases (vague 6), l
 
 ## La spec doit fixer
 
-1. **L'ouverture du tier 5** : le plafond, et ce que la note et le budget donnent à l'acte où il s'ouvre.
+1. **L'ouverture du tier 5** : déjà en donnée ; vérifier qu'un combat se remplit et se tire bien aux actes où il entre.
 2. **Les dégâts différés** : l'effet qui pose la marque, son délai, le moment où elle frappe, ce qui l'efface ; ce qui arrive en fin de combat.
 3. **Le soin de soi** : l'effet, et ce qui l'empêche d'allonger un combat sans fin.
 4. **Les ennemis** : leurs fichiers, leurs sprites, leurs valeurs, leurs textes en français et en anglais ; la rage du Dragon, écrite comme une phase.
