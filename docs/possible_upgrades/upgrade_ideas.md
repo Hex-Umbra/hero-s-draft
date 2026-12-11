@@ -184,4 +184,7 @@
 	- [ ] Et probablement faire la même chose pour les runes a ajouter sur une carte lorsque le joueur les fusionne. Même idée que les récompenses, ce qui serait tiré au sort ici se serait le niveau de la rune, le joueur aurait une chance très infime de gagner +1 niveau sur chaque rune (+1 ou +2 ou +3 etc... on vas dresser un tableau pour voir d'abord et donner les 1ere probabilités puis probablement penser à rajouter des reliques qui du coup augmentes ces probabilités.)
 - [ ] Pour l'évolution des signatures, on vas également rajouter les évolutions mineures réellement tout les 5 niveaux, cela veux dire que même au niveau 10, le joueur pourra choisir des évolutions mineures EN PLUS des évolutions majeures
 - [ ] Dans la map, quand le joueur clique sur le deck pour voir quels carte peuvent être fusionnée, dans ce menu pour voir toutes les cartes, les cartes en attente d'être fusionné seront dans les premieres positions de la liste.
+- [ ] Deux cartes peuvent être supprimés car elles n'ont pas vraiment beaucoup d'intérêt, "Attaque rapide" et "Éveil" 
+	- [ ] Par la même occasion on vas simplifier les cartes a jouer neutres, tout en revoyant les cartes de chaque passifs
+- [ ] Réduire la riposte des slimes a 10%, ce pourcentage augmente si le slime est un élite (20%) ou un champion (33%). Le mettre en donnée
 
