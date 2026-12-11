@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les trois derniers ennemis du tier 3</title>
+<meta name="claude:search" content="Maquette animée d'effets visuels de jeu vidéo en pixel art : un nécromancien, un ogre et une gargouille, au repos et à l'attaque.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · tier 3</p>
+  <h1>Les trois derniers ennemis du tier 3</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Comme pour les autres, <b>le moteur fait tout à partir du sprite livré</b>, et chaque ennemi a <b>un geste par action</b>. Ici, deux d'entre eux <b>changent sous la moitié de leur vie</b> : l'Ogre rougit et prend son tronc, la Gargouille quitte la pierre.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#repos">Au repos</a><a href="#necro">Nécromancien novice</a><a href="#ogre">Ogre bourrin</a><a href="#gargouille">Gargouille animée</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+<section class="s" id="repos"><h2>Au repos</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="repos" data-view="rest"></canvas></div><figcaption><b>Avec l'effet</b> : la flamme verte du Nécromancien danse et les yeux de son crâne luisent ; l'Ogre respire et sa chaîne se balance ; la Gargouille ne bouge pas : c'est de la pierre, un peu de poussière en tombe.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="vide" data-view="rest"></canvas></div><figcaption><b>Aujourd'hui</b> : immobiles.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="repos_phase" data-view="rest"></canvas></div><figcaption><b>Avec l'effet, sous la moitié de leur vie</b> : l'Ogre reste rouge et souffle de la vapeur ; la Gargouille éveillée respire, ses yeux brûlent.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="vide_phase" data-view="rest"></canvas></div><figcaption><b>Aujourd'hui, sous la moitié de leur vie</b>.</figcaption></figure></div></section>
+<section class="s" id="necro"><h2>Nécromancien novice</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="invocation" data-view="scene"></canvas></div><figcaption><b>Invocation.</b> Il lève son crâne, dont les yeux s'enflamment. Le sol s'ouvre en vert, et un Squelette en sort.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_invocation" data-view="invocation"></canvas></div><figcaption><b>Aujourd'hui</b> : le Squelette apparaît d'un coup, et les autres se poussent (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="invocation" data-view="invocation"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="trait" data-view="scene"></canvas></div><figcaption><b>Trait d'ombre (7).</b> Un crâne d'ombre aux yeux verts se forme, puis file tout droit sur le héros.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_trait" data-view="trait"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="trait" data-view="trait"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="ogre"><h2>Ogre bourrin</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="poing" data-view="scene"></canvas></div><figcaption><b>Attaque (10).</b> Il laisse son tronc, bondit, et frappe d'un coup de poing.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_poing" data-view="poing"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="poing" data-view="poing"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="ecrase" data-view="scene"></canvas></div><figcaption><b>Attaque (16).</b> Il saute très haut et retombe à pieds joints sur le héros, qui s'écrase sous lui.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_ecrase" data-view="ecrase"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="ecrase" data-view="ecrase"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="rage" data-view="scene"></canvas></div><figcaption><b>La rage.</b> Le coup l'a fait passer sous la moitié de sa vie. Sa peau rougit, il hurle, et les cailloux sautent. Il reste rouge, l'œil en feu.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_rage" data-view="rage"></canvas></div><figcaption><b>Aujourd'hui</b> : le mot s'affiche, rien d'autre ne change (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="rage" data-view="rage"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="massue" data-view="scene"></canvas></div><figcaption><b>Enragé : Attaque (13).</b> Il arrache son tronc du sol, l'arme derrière lui, et balaie le héros.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_massue" data-view="massue"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="massue" data-view="massue"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="enorme" data-view="scene"></canvas></div><figcaption><b>Enragé : Frappe énorme (20).</b> Le tronc à deux mains, au-dessus de la tête, puis tout droit. C'est le plus gros choc du jeu.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_enorme" data-view="enorme"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="enorme" data-view="enorme"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="gargouille"><h2>Gargouille animée</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="carapace" data-view="scene"></canvas></div><figcaption><b>Armure (+12).</b> Ses ailes de pierre se referment sur elle.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_carapace" data-view="carapace"></canvas></div><figcaption><b>Aujourd'hui</b> : une icône monte, et l'Armure arrive à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="carapace" data-view="carapace"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="chute" data-view="scene"></canvas></div><figcaption><b>Attaque (9).</b> Elle quitte son socle et sort de l'écran. Une ombre grandit sous le héros, puis elle tombe comme une pierre.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_chute" data-view="chute"></canvas></div><figcaption><b>Aujourd'hui</b> : elle plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="chute" data-view="chute"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="eveil" data-view="scene"></canvas></div><figcaption><b>L'éveil.</b> Le coup l'a fait passer sous la moitié de sa vie. La pierre se fend, l'or perce, et tout éclate : elle est éveillée.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_eveil" data-view="eveil"></canvas></div><figcaption><b>Aujourd'hui</b> : le sprite change d'un coup, et le mot s'affiche (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="eveil" data-view="eveil"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="griffes" data-view="scene"></canvas></div><figcaption><b>Éveillée : Griffes (6 × 2).</b> Elle traverse le héros en vol, griffes dehors, puis revient par l'autre côté.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_griffes" data-view="griffes"></canvas></div><figcaption><b>Aujourd'hui</b> : elle plonge de 50 px, les deux coups tombent à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="griffes" data-view="griffes"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_trois_derniers.mp4#t=78.1" controls loop muted playsinline preload="metadata"></video></section>
+<section class="s" id="comment"><h2>Comment le réaliser</h2><div class="tablewrap"><table><thead><tr><th>L'action</th><th>Quand</th><th>Tremblement</th><th>Ce qui frappe</th></tr></thead><tbody><tr><td>Nécromancien : invocation</td><td class="num">Le sol à 0,54 s, le Squelette debout à 1,16 s</td><td class="num">2 px, pendant qu'il sort</td><td>—</td></tr><tr><td>Nécromancien : trait d'ombre (7)</td><td class="num">0,66 s</td><td class="num">7 px</td><td>Le crâne d'ombre</td></tr><tr><td>Ogre : attaque (10)</td><td class="num">0,62 s</td><td class="num">9 px</td><td>Son poing</td></tr><tr><td>Ogre : attaque (16)</td><td class="num">0,76 s</td><td class="num">12 px</td><td>Ses deux pieds</td></tr><tr><td>Ogre : la rage</td><td class="num">Le cri à 0,62 s</td><td class="num">5 px, qui retombe</td><td>—</td></tr><tr><td>Ogre : enragé, attaque (13)</td><td class="num">0,94 s</td><td class="num">4 px, puis 12 px</td><td>Le tronc</td></tr><tr><td>Ogre : enragé, frappe énorme (20)</td><td class="num">1,10 s</td><td class="num">4 px, puis 17 px</td><td>Le tronc</td></tr><tr><td>Gargouille : armure (+12)</td><td class="num">Les ailes à 0,45 s, l'Armure à 0,95 s</td><td class="num">4 px</td><td>—</td></tr><tr><td>Gargouille : attaque (9)</td><td class="num">0,74 s</td><td class="num">12 px</td><td>Son poids</td></tr><tr><td>Gargouille : l'éveil</td><td class="num">0,95 s</td><td class="num">1 px qui monte, puis 10 px</td><td>—</td></tr><tr><td>Gargouille : éveillée, griffes (6 × 2)</td><td class="num">0,56 s et 0,94 s</td><td class="num">7 px, deux fois</td><td>Ses griffes</td></tr></tbody></table></div><div class="prose"><p><b>Ce qui bouge beaucoup est découpé</b> au montage : le crâne et la flamme du Nécromancien, les bras, la chaîne et le tronc de l'Ogre, les ailes et le socle de la Gargouille. Ce que ces pièces cachaient est repeint. Les sprites livrés ne changent pas.</p>
+<p><b>La peau rouge de l'Ogre</b> est une teinte posée sur les gris de son sprite : le bois, la barbe et les crocs gardent leurs couleurs.</p>
+<p><b>Les éclats de l'éveil</b> sont des morceaux du sprite de pierre. Le sprite éveillé est celui déjà livré.</p>
+<p><b>Les petits mouvements</b> (souffle, manches, pagne) : le moteur déplace de quelques pixels une zone du sprite.</p></div>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : tout le mouvement. Les trois ennemis ensemble ne sont pas un combat du jeu ; les valeurs affichées sont celles de l'acte 6, celles des titres sont de l'acte 1. Pendant le Trait d'ombre, le Squelette est là : le Nécromancien ne tire que si son Squelette est en vie. Les ailes de la Gargouille devraient rester fermées tant qu'elle a son Armure : ici elles se rouvrent pour que la boucle recommence.</p>
+  <div class="todo"><b>Validé par le propriétaire le 11/12</b>, tel qu'il est ici.</div></section>
+<footer><p>Sources : <code>enemy.json</code> des trois ennemis, P-56 de la feuille de route. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EnnemisRendu, VIEWS = { scene: [150,20,1620,940,0.7], rest: [220,10,1480,670,0.75], invocation: [260,90,760,620,0.8], trait: [260,200,860,760,0.7], poing: [560,130,800,830,0.7], ecrase: [520,20,880,940,0.65], rage: [600,20,720,640,0.85], massue: [480,20,900,950,0.65], enorme: [480,0,900,960,0.65], carapace: [1130,90,460,560,0.9], chute: [700,0,860,960,0.65], eveil: [1090,60,540,620,0.85], griffes: [520,60,1040,900,0.65] };
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(key, c.getContext("2d")); }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.6 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, s = sceneCtx(key), tt = t % R.CYCLES[key];
+  if (s.t !== tt) { R.render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>
