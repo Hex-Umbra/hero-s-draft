@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le miasme du Docteur de la peste</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : un docteur de la peste balance son encensoir, son miasme enveloppe le héros, et sa canne frappe tout droit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · 11/12</p>
+  <h1>Le miasme du Docteur de la peste</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Son encensoir balance et fume, et <b>ce qui bouge annonce le prochain coup</b> : la fumée épaisse pour le Miasme, la canne qui toque au sol pour la Canne. Le Miasme <b>enveloppe le héros et l'affaiblit</b> ; la Canne <b>le frappe tout droit, de sa pointe</b>.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#repos">Au repos</a><a href="#miasme">Miasme</a><a href="#canne">Canne</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+<section class="s" id="repos"><h2>Au repos</h2><div class="grid"><figure style="flex:1 1 260px"><div class="frame"><canvas data-key="vide" data-view="r"></canvas></div><figcaption><b>Aujourd'hui</b> : le sprite, immobile.</figcaption></figure><figure style="flex:1 1 260px"><div class="frame"><canvas data-key="repos_miasme" data-view="r"></canvas></div><figcaption><b>Le Miasme s'annonce</b> : l'encensoir fume fort, un filet monte jusqu'au bec, ses verres luisent.</figcaption></figure><figure style="flex:1 1 260px"><div class="frame"><canvas data-key="repos_canne" data-view="r"></canvas></div><figcaption><b>La Canne s'annonce</b> : la fumée retombe, il toque au sol avec sa canne.</figcaption></figure></div></section>
+<section class="s" id="miasme"><h2>Miasme</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="miasme" data-view="scene"></canvas></div><figcaption>L'encensoir part en arrière, puis fouette l'air ; son nuage roule sur le héros et se referme. Les flèches qui descendent sont les deux affaiblissements : orange pour le Vulnérable, violet pour la Faiblesse.</figcaption></figure><figure><div class="frame"><canvas data-key="auj_miasme" data-view="a"></canvas></div><figcaption><b>Aujourd'hui</b> : l'ennemi plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure><div class="frame"><canvas data-key="miasme" data-view="a"></canvas></div><figcaption><b>Avec l'effet</b>.</figcaption></figure></div></section>
+<section class="s" id="canne"><h2>Canne</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="canne" data-view="scene"></canvas></div><figcaption>Il ramène sa canne, puis la projette tout droit sur le héros : c'est le bas de la canne qui frappe.</figcaption></figure><figure><div class="frame"><canvas data-key="auj_canne" data-view="a"></canvas></div><figcaption><b>Aujourd'hui</b> : l'ennemi plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure><div class="frame"><canvas data-key="canne" data-view="a"></canvas></div><figcaption><b>Avec l'effet</b>.</figcaption></figure></div></section>
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_docteur.mp4#t=12" controls loop muted playsinline preload="metadata"></video></section>
+<section class="s" id="comment"><h2>Comment le réaliser</h2><div class="tablewrap"><table><thead><tr><th>Miasme</th><th>De</th><th>À</th><th>Ce qu'on voit</th></tr></thead><tbody><tr class="engine"><td>L'élan</td><td class="num">0,00 s</td><td class="num">0,36 s</td><td>L'encensoir part en arrière, jusqu'à 72°.</td></tr><tr class="engine"><td>Le lancer</td><td class="num">0,36 s</td><td class="num">0,52 s</td><td>Il fouette l'air jusqu'à 88° de l'autre côté ; la fumée le suit.</td></tr><tr class="engine"><td>Le nuage</td><td class="num">0,42 s</td><td class="num">0,95 s</td><td>Il roule sur le héros et l'entoure.</td></tr><tr class="hit"><td>Le coup</td><td class="num">0,95 s</td><td class="num"></td><td>Le nuage se resserre d'un coup ; les dégâts tombent, l'écran tremble de 9 px.</td></tr><tr class="engine"><td>Les deux affaiblissements</td><td class="num">1,07 s</td><td class="num">2,50 s</td><td>Des flèches orange et violettes descendent de sa tête à ses pieds.</td></tr><tr class="engine"><td>La fin</td><td class="num">1,37 s</td><td class="num">2,40 s</td><td>Le nuage se défait ; l'encensoir s'arrête de balancer.</td></tr></tbody></table></div><div class="tablewrap"><table><thead><tr><th>Canne</th><th>De</th><th>À</th><th>Ce qu'on voit</th></tr></thead><tbody><tr class="engine"><td>L'élan</td><td class="num">0,02 s</td><td class="num">0,36 s</td><td>La canne recule vers sa main et vise le héros ; elle tremble.</td></tr><tr class="engine"><td>L'attaque</td><td class="num">0,45 s</td><td class="num">0,58 s</td><td>Elle file en ligne droite, le bas en avant, et grossit vers le joueur.</td></tr><tr class="hit"><td>Le coup</td><td class="num">0,58 s</td><td class="num"></td><td>Le bas de la canne frappe le héros ; les dégâts tombent, l'écran tremble de 12 px, le héros recule de 22 px.</td></tr><tr class="engine"><td>Le retour</td><td class="num">0,74 s</td><td class="num">1,12 s</td><td>Elle revient dans sa main par le même chemin.</td></tr></tbody></table></div><div class="tablewrap"><table><thead><tr><th>L'ancre, en pixels du sprite</th><th>Point</th><th>Ce qui s'y accroche</th></tr></thead><tbody><tr><td>La main de l'encensoir</td><td class="num">134, 184</td><td class="num">Le pivot de la chaîne.</td></tr><tr><td>Le globe</td><td class="num">137, 251</td><td class="num">La source de la fumée.</td></tr><tr><td>Le bec</td><td class="num">91, 77</td><td class="num">La fin du filet de fumée.</td></tr><tr><td>Les verres</td><td class="num">73, 42 · 89, 42</td><td class="num">La lueur.</td></tr><tr><td>La canne</td><td class="num">18, 168 · 22, 302</td><td class="num">Sa tête, et le bas qui frappe.</td></tr></tbody></table></div><div class="prose"><p><b>Les teintes de la fumée</b> : <code>262b12 · 4c5525 · 7b8538 · a9ae58 · d8d695</code>, un jaune-vert malade. Le vert vif reste au poison. <b>Les flèches</b> prennent les couleurs des deux icônes : <code>ff6e40</code> et <code>e040fb</code>.</p><p><b>Le sprite</b> : l'encensoir et la canne se découpent au montage ; le sprite livré ne change pas.</p><p><b>Les flèches qui descendent</b> répondent à celles qui montent sur l'allié renforcé par le Chaman (B247) : le même signe peut servir à tout ennemi qui affaiblit.</p></div>
+<pre><code>// assets/data/enemies/docteur_peste/enemy.json, esquisse
+"anchors": { "censer_hand": [134, 184], "censer": [137, 251], "beak": [91, 77], "cane": [18, 168] },
+"effects": [ { "kind": "smoke", "at": "censer", "palette": "miasma", "announces": "miasma" } ],
+"strike": { "miasma": "cloud", "cane": "thrust" }</code></pre>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : tout le mouvement. Les dégâts sont ceux de l'acte 16, arrondis, et les icônes du Vulnérable et de la Faiblesse, sous le héros, ne sont pas montrées. Les noms des champs restent à la version qui construira ces effets (P-56).</p>
+  <div class="todo"><b>Validé par le propriétaire le 11/12</b>, tel qu'il est ici.</div></section>
+<footer><p>Sources : B238, B243, B244 et B248 du cadrage du bestiaire, P-56 de la feuille de route ; <code>combat_entity.dart</code> et <code>game_constants.dart</code> pour les temps d'aujourd'hui ; le sprite livré. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EnnemisRendu, VIEWS = { r: [790, 70, 340, 490, 1.1], a: [620, 180, 680, 780, 0.75], scene: [250, 150, 1422, 800, 0.75] };
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(key, c.getContext("2d")); }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.6 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, s = sceneCtx(key), tt = t % R.CYCLES[key];
+  if (s.t !== tt) { R.render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>
