@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Élémentaire de feu</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : un élémentaire de feu abat deux poings géants ou lance une file de flammes au sol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · 11/12</p>
+  <h1>L'Élémentaire de feu</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Le feu peint sur lui <b>se met à brûler</b>. Ses deux attaques ont chacune leur geste : <b>deux poings qui s'abattent</b>, ou <b>une file de flammes</b> qui jaillit sous le héros.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#repos">Au repos</a><a href="#poing">Le Poing ardent</a><a href="#brasier">Le Brasier</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+<section class="s" id="repos"><h2>Au repos</h2><div class="grid"><figure style="flex:1 1 260px"><div class="frame"><canvas data-key="vide_e" data-view="r"></canvas></div><figcaption><b>Aujourd'hui</b> : le sprite, immobile.</figcaption></figure><figure style="flex:1 1 260px"><div class="frame"><canvas data-key="repos_e" data-view="r"></canvas></div><figcaption><b>Au repos</b> : sa colonne et sa couronne ondulent, ses fentes respirent, ses poings brûlent.</figcaption></figure></div></section>
+<section class="s" id="poing"><h2>Le Poing ardent</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="feu_poing" data-view="scene"></canvas></div><figcaption>Deux poings de feu géants quittent ses bras, s'élèvent et s'abattent ensemble.</figcaption></figure><figure><div class="frame"><canvas data-key="auj_feu_poing" data-view="a"></canvas></div><figcaption><b>Aujourd'hui</b> : l'ennemi plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure><div class="frame"><canvas data-key="feu_poing" data-view="a"></canvas></div><figcaption><b>Avec l'effet</b>.</figcaption></figure></div></section>
+<section class="s" id="brasier"><h2>Le Brasier</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="feu_brasier" data-view="scene"></canvas></div><figcaption>Il s'embrase tout entier ; une file de flammes court au sol et jaillit sous le héros.</figcaption></figure><figure><div class="frame"><canvas data-key="auj_feu_brasier" data-view="a"></canvas></div><figcaption><b>Aujourd'hui</b> : l'ennemi plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure><div class="frame"><canvas data-key="feu_brasier" data-view="a"></canvas></div><figcaption><b>Avec l'effet</b>.</figcaption></figure></div></section>
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_elementaire_feu.mp4#t=12" controls loop muted playsinline preload="metadata"></video></section>
+<section class="s" id="comment"><h2>Comment le réaliser</h2><div class="tablewrap"><table><thead><tr><th>Le Poing ardent</th><th>De</th><th>À</th><th>Ce qu'on voit</th></tr></thead><tbody><tr class="engine"><td>L'élan</td><td class="num">0,00 s</td><td class="num">0,20 s</td><td>Ses poings s'embrasent.</td></tr><tr class="engine"><td>La montée</td><td class="num">0,20 s</td><td class="num">0,62 s</td><td>Leurs copies de feu grandissent et s'élèvent au-dessus du héros.</td></tr><tr class="hit"><td>Le coup</td><td class="num">0,65 s</td><td class="num">0,78 s</td><td>Elles s'abattent ; les dégâts tombent à 0,78 s, l'écran tremble de 10 px.</td></tr><tr class="engine"><td>La fin</td><td class="num">0,78 s</td><td class="num">2,18 s</td><td>Le sol fendu rougeoie, des flammes s'éteignent au pied du héros.</td></tr></tbody></table></div><div class="tablewrap"><table><thead><tr><th>Le Brasier</th><th>De</th><th>À</th><th>Ce qu'on voit</th></tr></thead><tbody><tr class="engine"><td>L'élan</td><td class="num">0,00 s</td><td class="num">0,38 s</td><td>Tout son corps s'embrase.</td></tr><tr class="engine"><td>La course</td><td class="num">0,38 s</td><td class="num">0,92 s</td><td>Neuf flammes s'allument l'une après l'autre, jusqu'au héros ; l'écran gronde.</td></tr><tr class="hit"><td>Le coup</td><td class="num">0,92 s</td><td class="num">1,02 s</td><td>Le brasier jaillit ; les dégâts tombent à 0,92 s, l'écran tremble de 9 px.</td></tr><tr class="engine"><td>La fin</td><td class="num">1,32 s</td><td class="num">1,82 s</td><td>Les flammes retombent.</td></tr></tbody></table></div><div class="tablewrap"><table><thead><tr><th>L'ancre, en pixels du sprite</th><th>Point</th><th>Ce qui s'y accroche</th></tr></thead><tbody><tr><td>Les poings</td><td class="num">28, 222 · 174, 222</td><td class="num">Les flammes du repos, et le départ du Poing ardent.</td></tr><tr><td>La base</td><td class="num">102, 333</td><td class="num">Le départ du Brasier, et ses deux flammes basses.</td></tr><tr><td>La couronne</td><td class="num">100, 84</td><td class="num">La grande flamme, derrière la tête.</td></tr></tbody></table></div><div class="prose"><p><b>Le sprite se sépare en trois</b>, sans qu'un pixel livré change : la roche, les flammes, qui ondulent, et les fentes de braise, qui respirent. Un script les tire du sprite, comme <code>baton.py</code> pour le Chaman.</p><p><b>Le poing</b> : celui du sprite, recoloré en feu, grossi 2,5 fois ; l'autre est son reflet.</p><p><b>Les teintes</b> : <code>8e1f0e · d9480f · f98b1d · ffd84a · fff6c9</code>.</p></div>
+<pre><code>// assets/data/enemies/elementaire_feu/enemy.json, esquisse
+"anchors": { "fists": [[28, 222], [174, 222]], "base": [102, 333] },
+"effects": [ { "kind": "burning_body" } ],
+// un geste par intention
+"strike": { "kind": "fists", "palette": "fire", "path": "slam" }     // Poing ardent
+"strike": { "kind": "fire_trail", "from": "base" }                   // Brasier</code></pre>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : tout le mouvement. Les dégâts sont ceux de l'acte 16, arrondis, et les charges posées sur le héros ne sont pas montrées. Les noms des champs restent à la version qui construira ces effets (P-56).</p>
+  <div class="todo"><b>Validé par le propriétaire le 11/12</b>, tel qu'il est ici.</div></section>
+<footer><p>Sources : B243 et B248 du cadrage du bestiaire, P-56 de la feuille de route ; <code>combat_entity.dart</code> et <code>game_constants.dart</code> pour les temps d'aujourd'hui ; le sprite livré. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EnnemisRendu, VIEWS = { r: [398, 90, 320, 505, 1], a: [380, 160, 860, 800, 0.75], scene: [180, 150, 1422, 800, 0.75] };
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(key, c.getContext("2d")); }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.6 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, s = sceneCtx(key), tt = t % R.CYCLES[key];
+  if (s.t !== tt) { R.render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

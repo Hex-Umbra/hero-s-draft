@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les flammes de la Sorcière</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : la flamme d'une sorcière s'évanouit vers le haut et un feu de poison ou de givre monte sur le héros.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · 11/12</p>
+  <h1>Les flammes de la Sorcière</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Ses deux flammes sont vivantes, et <b>la plus haute annonce le maléfice qui vient</b>. À l'attaque, la flamme <b>s'évanouit vers le haut</b> dans sa main, puis <b>un feu monte le long du héros</b>, des pieds à la tête.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#repos">Au repos</a><a href="#poison">Le maléfice de poison</a><a href="#givre">Le maléfice de givre</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+<section class="s" id="repos"><h2>Au repos</h2><div class="grid"><figure style="flex:1 1 260px"><div class="frame"><canvas data-key="vide_s" data-view="r"></canvas></div><figcaption><b>Aujourd'hui</b> : le sprite, immobile.</figcaption></figure><figure style="flex:1 1 260px"><div class="frame"><canvas data-key="repos_poison" data-view="r"></canvas></div><figcaption><b>Le poison s'annonce</b> : la flamme verte, à accents violets, brûle haut.</figcaption></figure><figure style="flex:1 1 260px"><div class="frame"><canvas data-key="repos_gel" data-view="r"></canvas></div><figcaption><b>Le givre s'annonce</b> : la flamme bleue grandit, ses cristaux tombent.</figcaption></figure></div></section>
+<section class="s" id="poison"><h2>Le maléfice de poison</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="sorc_poison" data-view="scene"></canvas></div><figcaption>La flamme disparaît de sa main ; le sol s'allume, puis un feu vert et violet monte sur le héros.</figcaption></figure><figure><div class="frame"><canvas data-key="auj_sorc_poison" data-view="a"></canvas></div><figcaption><b>Aujourd'hui</b> : l'ennemi plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure><div class="frame"><canvas data-key="sorc_poison" data-view="a"></canvas></div><figcaption><b>Avec l'effet</b>.</figcaption></figure></div></section>
+<section class="s" id="givre"><h2>Le maléfice de givre</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="sorc_gel" data-view="scene"></canvas></div><figcaption>Le même geste, en feu glacé. Il reste bleu, sans violet.</figcaption></figure><figure><div class="frame"><canvas data-key="auj_sorc_gel" data-view="a"></canvas></div><figcaption><b>Aujourd'hui</b> : l'ennemi plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure><div class="frame"><canvas data-key="sorc_gel" data-view="a"></canvas></div><figcaption><b>Avec l'effet</b>.</figcaption></figure></div></section>
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_flammes_sorciere.mp4#t=12" controls loop muted playsinline preload="metadata"></video></section>
+<section class="s" id="comment"><h2>Comment le réaliser</h2><div class="tablewrap"><table><thead><tr><th>Le maléfice de poison</th><th>De</th><th>À</th><th>Ce qu'on voit</th></tr></thead><tbody><tr class="engine"><td>L'élan</td><td class="num">0,00 s</td><td class="num">0,14 s</td><td>La flamme enfle dans sa main.</td></tr><tr class="engine"><td>La disparition</td><td class="num">0,14 s</td><td class="num">0,50 s</td><td>Elle s'allonge, s'amincit, monte et se défait en flammèches.</td></tr><tr class="engine"><td>Le sol</td><td class="num">0,36 s</td><td class="num">0,60 s</td><td>Un cercle s'allume sous le héros.</td></tr><tr class="hit"><td>Le coup</td><td class="num">0,60 s</td><td class="num">0,70 s</td><td>Le feu vert et violet jaillit à ses pieds ; les dégâts tombent à 0,70 s, l'écran tremble de 8 px.</td></tr><tr class="engine"><td>La montée</td><td class="num">0,60 s</td><td class="num">0,94 s</td><td>Le feu et sa teinte gagnent le corps, des pieds à la tête.</td></tr><tr class="engine"><td>La fin</td><td class="num">1,10 s</td><td class="num">1,70 s</td><td>Les flammes quittent le sol et disparaissent par le haut.</td></tr><tr class="engine"><td>Le retour</td><td class="num">1,70 s</td><td class="num">2,30 s</td><td>La flamme se rallume dans sa main.</td></tr></tbody></table></div><div class="tablewrap"><table><thead><tr><th>Le maléfice de givre</th><th>De</th><th>À</th><th>Ce qu'on voit</th></tr></thead><tbody><tr class="engine"><td>L'élan</td><td class="num">0,00 s</td><td class="num">0,14 s</td><td>La flamme enfle dans sa main.</td></tr><tr class="engine"><td>La disparition</td><td class="num">0,14 s</td><td class="num">0,50 s</td><td>Elle s'allonge, s'amincit, monte et se défait en flammèches.</td></tr><tr class="engine"><td>Le sol</td><td class="num">0,36 s</td><td class="num">0,60 s</td><td>Un cercle s'allume sous le héros.</td></tr><tr class="hit"><td>Le coup</td><td class="num">0,60 s</td><td class="num">0,70 s</td><td>Le feu glacé jaillit à ses pieds ; les dégâts tombent à 0,70 s, l'écran tremble de 8 px.</td></tr><tr class="engine"><td>La montée</td><td class="num">0,60 s</td><td class="num">0,94 s</td><td>Le feu et sa teinte gagnent le corps, des pieds à la tête.</td></tr><tr class="engine"><td>La fin</td><td class="num">1,10 s</td><td class="num">1,70 s</td><td>Les flammes disparaissent par le haut ; le héros reste givré jusqu'à 1,70 s.</td></tr><tr class="engine"><td>Le retour</td><td class="num">1,70 s</td><td class="num">2,30 s</td><td>La flamme se rallume dans sa main.</td></tr></tbody></table></div><div class="tablewrap"><table><thead><tr><th>L'ancre, en pixels du sprite</th><th>Point</th><th>Ce qui s'y accroche</th></tr></thead><tbody><tr><td>La main du poison</td><td class="num">37, 139</td><td class="num">La flamme verte et violette.</td></tr><tr><td>La main du givre</td><td class="num">190, 146</td><td class="num">La flamme bleue.</td></tr><tr><td>Les fioles</td><td class="num">134, 188 · 123, 190</td><td class="num">Celle du maléfice annoncé bat à la ceinture.</td></tr></tbody></table></div><div class="prose"><p><b>Les teintes</b> : poison <code>0d5a34 · 1f9a45 · 5fd04a · b9f27a · f6ffd9</code>, accents <code>3b1363 · 6d28d9 · a855f7 · d8b4fe</code> ; givre <code>2d6fa3 · 4fa6da · 8fdcf5 · d2f6ff · ffffff</code>.</p><p><b>Le sprite</b> : ses deux flammes peintes se découpent au montage ; le sprite livré ne change pas.</p><p><b>Les flammes avancent à douze images par seconde</b> : une boucle calculée au chargement suffit. Le même feu, teinté autrement, sert au sol et dans la main.</p></div>
+<pre><code>// assets/data/enemies/sorciere_marais/enemy.json, esquisse
+"anchors": { "poison": [37, 139], "freeze": [190, 146] },
+"effects": [ { "kind": "flame", "at": "poison", "palette": "venom", "announces": "poison" },
+             { "kind": "flame", "at": "freeze", "palette": "frost", "announces": "freeze" } ],
+"strike": { "kind": "rising_flame", "from": "status" }</code></pre>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : tout le mouvement. Les dégâts sont ceux de l'acte 16, arrondis, et les charges posées sur le héros ne sont pas montrées. Les noms des champs restent à la version qui construira ces effets (P-56).</p>
+  <div class="todo"><b>Validé par le propriétaire le 11/12</b>, tel qu'il est ici.</div></section>
+<footer><p>Sources : B243 et B248 du cadrage du bestiaire, P-56 de la feuille de route ; <code>combat_entity.dart</code> et <code>game_constants.dart</code> pour les temps d'aujourd'hui ; le sprite livré. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EnnemisRendu, VIEWS = { r: [800, 100, 330, 450, 1.1], a: [530, 160, 860, 800, 0.75], scene: [250, 150, 1422, 800, 0.75] };
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(key, c.getContext("2d")); }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.6 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, s = sceneCtx(key), tt = t % R.CYCLES[key];
+  if (s.t !== tt) { R.render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>
