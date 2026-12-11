@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les quatre autres ennemis du tier 2</title>
+<meta name="claude:search" content="Maquette animée d'effets visuels de jeu vidéo en pixel art : un squelette, un voleur, un golem et un zombie au repos et à l'attaque.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · tier 2</p>
+  <h1>Les quatre autres du tier 2</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Comme pour les trois bêtes, <b>le moteur fait tout à partir du sprite livré</b>, et chaque ennemi a <b>un geste par action</b>. Avec eux, le tier 2 est complet.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#repos">Au repos</a><a href="#squelette">Squelette</a><a href="#voleur">Voleur</a><a href="#golem">Golem</a><a href="#zombie">Zombie</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+<section class="s" id="repos"><h2>Au repos</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="repos" data-view="rest"></canvas></div><figcaption><b>Avec l'effet</b> : la mâchoire du Squelette claque ; la cape du Voleur bouge et sa lame brille ; le Golem respire et le signe de son front luit ; le Zombie vacille et bave.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="vide" data-view="rest"></canvas></div><figcaption><b>Aujourd'hui</b> : immobiles.</figcaption></figure></div></section>
+<section class="s" id="squelette"><h2>Squelette</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="bouclier" data-view="scene"></canvas></div><figcaption><b>Coup de bouclier (8) et Faiblesse.</b> Il recule son bouclier, bondit sur le héros et le frappe en plein. Les flèches violettes de la Faiblesse descendent.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_bouclier" data-view="bouclier"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="bouclier" data-view="bouclier"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="epee" data-view="scene"></canvas></div><figcaption><b>Épée (10).</b> Il lève son épée, bondit, et l'abat tout droit, de haut en bas.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_epee" data-view="epee"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="epee" data-view="epee"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="voleur"><h2>Voleur des cryptes</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="brise" data-view="scene"></canvas></div><figcaption><b>Brise-armure (8).</b> L'Armure du héros apparaît, en bouclier bleu. Le Voleur la traverse d'un trait : elle vole en éclats. Le héros ne perd pas de PV.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_brise" data-view="brise"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, l'Armure part à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="brise" data-view="brise"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="ombre" data-view="scene"></canvas></div><figcaption><b>Lame (6).</b> Il disparaît dans la fumée, surgit à côté du héros, tranche, et repart en fumée.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_ombre" data-view="ombre"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="ombre" data-view="ombre"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="golem"><h2>Golem d'argile</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="pierres" data-view="scene"></canvas></div><figcaption><b>Armure (+10).</b> Les pierres sortent de terre et se collent à lui, une par une. Un éclat bleu remonte : l'Armure est là, et les pierres restent.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_pierres" data-view="pierres"></canvas></div><figcaption><b>Aujourd'hui</b> : une icône monte, et l'Armure arrive à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="pierres" data-view="pierres"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="poings" data-view="scene"></canvas></div><figcaption><b>Poings (12).</b> Il lève les deux poings et les abat au sol. Une fissure court jusqu'au héros, et des rochers jaillissent sous lui.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_poings" data-view="poings"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="poings" data-view="poings"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="zombie"><h2>Zombie enragé</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="bile" data-view="scene"></canvas></div><figcaption><b>Bile (5) et Poison.</b> Il se penche en arrière, puis crache un jet de bile tout droit. Elle nappe le héros et coule.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_bile" data-view="bile"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="bile" data-view="bile"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="griffes" data-view="scene"></canvas></div><figcaption><b>Griffes (7) et Poison.</b> Il ouvre les bras, se jette sur le héros, et ses deux mains griffent en croix.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_griffes" data-view="griffes"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="griffes" data-view="griffes"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_quatre_autres.mp4#t=81.5" controls loop muted playsinline preload="metadata"></video></section>
+<section class="s" id="comment"><h2>Comment le réaliser</h2><div class="tablewrap"><table><thead><tr><th>L'action</th><th>Quand</th><th>Tremblement</th><th>Ce qui frappe</th></tr></thead><tbody><tr><td>Squelette : Coup de bouclier</td><td class="num">0,60 s</td><td class="num">8 px</td><td>Son bouclier</td></tr><tr><td>Squelette : Épée</td><td class="num">0,66 s</td><td class="num">7 px</td><td>Son épée</td></tr><tr><td>Voleur : Brise-armure</td><td class="num">0,48 s</td><td class="num">6 px</td><td>Sa lame, sur l'Armure seulement</td></tr><tr><td>Voleur : Lame</td><td class="num">0,64 s</td><td class="num">6 px</td><td>Sa lame</td></tr><tr><td>Golem : Armure</td><td class="num">Les pierres de 0,34 à 0,97 s</td><td class="num">2 px</td><td>—</td></tr><tr><td>Golem : Poings</td><td class="num">Le sol à 0,56 s, le héros à 0,76 s</td><td class="num">5 px, puis 9 px</td><td>La fissure et les rochers</td></tr><tr><td>Zombie : Bile</td><td class="num">0,58 s</td><td class="num">5 px</td><td>La bile</td></tr><tr><td>Zombie : Griffes</td><td class="num">0,62 s, puis 0,70 s</td><td class="num">8 px, deux fois</td><td>Ses deux mains</td></tr></tbody></table></div><div class="prose"><p><b>Les petits mouvements</b> : le moteur déplace de quelques pixels une zone du sprite (une cape, une tête), comme on tord un dessin. Les sprites livrés ne changent pas.</p>
+<p><b>Des pièces sont découpées</b> au montage, parce qu'elles bougent trop pour être tordues : l'épée, le bouclier et la mâchoire du Squelette, la lame du Voleur, les bras du Golem et du Zombie.</p>
+<p><b>La fumée, la bile, les pierres, la fissure et les éclats</b> sont dessinés par le moteur. <b>Les flèches violettes</b> sont celles du Docteur de la peste, déjà validées.</p></div>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : tout le mouvement, et le bouclier bleu qui montre l'Armure du héros avant qu'elle casse. Les quatre ennemis ensemble ne sont pas un combat du jeu ; les valeurs sont celles de l'acte 6. Les charges de Faiblesse et de Poison sous le héros ne sont pas montrées. Les pierres du Golem devraient tomber quand il perd son Armure : ce n'est pas montré non plus.</p>
+  <div class="todo"><b>Validé par le propriétaire le 11/12</b>, tel qu'il est ici.</div></section>
+<footer><p>Sources : <code>enemy.json</code> des quatre ennemis, P-56 de la feuille de route. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EnnemisRendu, VIEWS = { scene: [150,60,1620,900,0.7], rest: [220,90,1480,600,0.75], bouclier: [520,300,860,680,0.7], epee: [520,300,860,680,0.7], brise: [560,260,860,720,0.7], ombre: [560,260,860,720,0.7], pierres: [860,80,620,520,0.9], poings: [760,200,860,780,0.7], bile: [780,280,860,700,0.7], griffes: [640,280,860,700,0.7] };
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(key, c.getContext("2d")); }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.6 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, s = sceneCtx(key), tt = t % R.CYCLES[key];
+  if (s.t !== tt) { R.render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

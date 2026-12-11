@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage : Les quatre autres ennemis du tier 2</title>
+<style>
+/* La table de montage : chaque image en 1920 x 1080 avec rendu.js, encodee en H.264 par WebCodecs, envoyee a
+   montage_video.py. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EnnemisRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, CY = R.CYCLES;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene de cycle c : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au
+   ralenti ×4. */
+function clockOf(c, s, loops, w0, w1) {
+  const real = loops * c;
+  if (s < real) return { t: s % c, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (c, loops, w0, w1) => loops * c + (w1 - w0) * 4 + 0.5;
+
+
+const SEGMENTS = [
+  { dur: 3, draw: () => card([["Hero's Draft · les effets animés des ennemis · tier 2", 140, 400, 32, ACCENT, "600"], ["Les quatre autres du tier 2", 140, 510, 88, INK, "700"], ["Tout est fait par le moteur, à partir des sprites livrés. Maquette, pas une capture du jeu.", 140, 600, 30, MUTED]]) },
+  { dur: 6, draw: (s) => { header("Au repos", false); panel("repos", s, [150,95,1620,911], [204, 110, 1512, 850]); } },
+  { dur: CY.bouclier, draw: (s) => { header("Squelette : Coup de bouclier (8) et Faiblesse", false); panel("bouclier", s, [150, 60, 1620, 900], [249, 110, 1422, 790]); text("Il bondit, frappe le héros en plein bouclier, et les flèches de la Faiblesse descendent.", 249, 965, 28, MUTED); } },
+  { dur: 1.7 * 4 + 0.6, draw: (s) => { const t = Math.min(T.A0 + 1.7, T.A0 + s / 4); header("Squelette : Coup de bouclier (8) et Faiblesse, de près", true); panel("bouclier", t, [290, 290, 1120, 630], [160, 110, 1600, 900]); text("action + " + fr(t - T.A0) + " s", 1760, 1060, 26, INK, "600", "right"); } },
+  { dur: CY.bouclier, draw: (s) => { header("Squelette : Coup de bouclier (8) et Faiblesse : aujourd'hui, et avec l'effet", false); text("Aujourd'hui (approché)", 60, 175, 30, INK, "700"); panel("auj_bouclier", s, [300, 250, 900, 807], [60, 195, 880, 789]); text("Avec l'effet", 980, 175, 30, ACCENT, "700"); panel("bouclier", s, [300, 250, 900, 807], [980, 195, 880, 789]); } },
+  { dur: CY.epee, draw: (s) => { header("Squelette : Épée (10)", false); panel("epee", s, [150, 60, 1620, 900], [249, 110, 1422, 790]); text("Il lève son épée, bondit, et l'abat tout droit, de haut en bas.", 249, 965, 28, MUTED); } },
+  { dur: 1.4 * 4 + 0.6, draw: (s) => { const t = Math.min(T.A0 + 1.4, T.A0 + s / 4); header("Squelette : Épée (10), de près", true); panel("epee", t, [290, 290, 1120, 630], [160, 110, 1600, 900]); text("action + " + fr(t - T.A0) + " s", 1760, 1060, 26, INK, "600", "right"); } },
+  { dur: CY.epee, draw: (s) => { header("Squelette : Épée (10) : aujourd'hui, et avec l'effet", false); text("Aujourd'hui (approché)", 60, 175, 30, INK, "700"); panel("auj_epee", s, [300, 250, 900, 807], [60, 195, 880, 789]); text("Avec l'effet", 980, 175, 30, ACCENT, "700"); panel("epee", s, [300, 250, 900, 807], [980, 195, 880, 789]); } },
+  { dur: CY.brise, draw: (s) => { header("Voleur des cryptes : Brise-armure (8)", false); panel("brise", s, [150, 60, 1620, 900], [249, 110, 1422, 790]); text("Il traverse le héros d'un trait : son Armure vole en éclats bleus.", 249, 965, 28, MUTED); } },
+  { dur: 1.4 * 4 + 0.6, draw: (s) => { const t = Math.min(T.A0 + 1.4, T.A0 + s / 4); header("Voleur des cryptes : Brise-armure (8), de près", true); panel("brise", t, [520, 250, 1280, 720], [160, 110, 1600, 900]); text("action + " + fr(t - T.A0) + " s", 1760, 1060, 26, INK, "600", "right"); } },
+  { dur: CY.brise, draw: (s) => { header("Voleur des cryptes : Brise-armure (8) : aujourd'hui, et avec l'effet", false); text("Aujourd'hui (approché)", 60, 175, 30, INK, "700"); panel("auj_brise", s, [560, 240, 820, 735], [60, 195, 880, 789]); text("Avec l'effet", 980, 175, 30, ACCENT, "700"); panel("brise", s, [560, 240, 820, 735], [980, 195, 880, 789]); } },
+  { dur: CY.ombre, draw: (s) => { header("Voleur des cryptes : Lame (6)", false); panel("ombre", s, [150, 60, 1620, 900], [249, 110, 1422, 790]); text("Il disparaît en fumée, surgit à côté du héros, tranche et repart.", 249, 965, 28, MUTED); } },
+  { dur: 1.3 * 4 + 0.6, draw: (s) => { const t = Math.min(T.A0 + 1.3, T.A0 + s / 4); header("Voleur des cryptes : Lame (6), de près", true); panel("ombre", t, [520, 250, 1280, 720], [160, 110, 1600, 900]); text("action + " + fr(t - T.A0) + " s", 1760, 1060, 26, INK, "600", "right"); } },
+  { dur: CY.ombre, draw: (s) => { header("Voleur des cryptes : Lame (6) : aujourd'hui, et avec l'effet", false); text("Aujourd'hui (approché)", 60, 175, 30, INK, "700"); panel("auj_ombre", s, [560, 240, 820, 735], [60, 195, 880, 789]); text("Avec l'effet", 980, 175, 30, ACCENT, "700"); panel("ombre", s, [560, 240, 820, 735], [980, 195, 880, 789]); } },
+  { dur: CY.pierres, draw: (s) => { header("Golem d'argile : Armure (+10)", false); panel("pierres", s, [150, 60, 1620, 900], [249, 110, 1422, 790]); text("Les pierres sortent de terre et se collent à lui.", 249, 965, 28, MUTED); } },
+  { dur: 1.8 * 4 + 0.6, draw: (s) => { const t = Math.min(T.A0 + 1.8, T.A0 + s / 4); header("Golem d'argile : Armure (+10), de près", true); panel("pierres", t, [689, 60, 960, 540], [160, 110, 1600, 900]); text("action + " + fr(t - T.A0) + " s", 1760, 1060, 26, INK, "600", "right"); } },
+  { dur: CY.pierres, draw: (s) => { header("Golem d'argile : Armure (+10) : aujourd'hui, et avec l'effet", false); text("Aujourd'hui (approché)", 60, 187, 30, INK, "700"); panel("auj_pierres", s, [860, 60, 620, 540], [60, 207, 880, 766]); text("Avec l'effet", 980, 187, 30, ACCENT, "700"); panel("pierres", s, [860, 60, 620, 540], [980, 207, 880, 766]); } },
+  { dur: CY.poings, draw: (s) => { header("Golem d'argile : Poings (12)", false); panel("poings", s, [150, 60, 1620, 900], [249, 110, 1422, 790]); text("Il frappe le sol : la fissure court jusqu'au héros, des rochers jaillissent.", 249, 965, 28, MUTED); } },
+  { dur: 1.5 * 4 + 0.6, draw: (s) => { const t = Math.min(T.A0 + 1.5, T.A0 + s / 4); header("Golem d'argile : Poings (12), de près", true); panel("poings", t, [640, 240, 1200, 675], [160, 110, 1600, 900]); text("action + " + fr(t - T.A0) + " s", 1760, 1060, 26, INK, "600", "right"); } },
+  { dur: CY.poings, draw: (s) => { header("Golem d'argile : Poings (12) : aujourd'hui, et avec l'effet", false); text("Aujourd'hui (approché)", 60, 175, 30, INK, "700"); panel("auj_poings", s, [760, 210, 820, 735], [60, 195, 880, 789]); text("Avec l'effet", 980, 175, 30, ACCENT, "700"); panel("poings", s, [760, 210, 820, 735], [980, 195, 880, 789]); } },
+  { dur: CY.bile, draw: (s) => { header("Zombie enragé : Bile (5) et Poison", false); panel("bile", s, [150, 60, 1620, 900], [249, 110, 1422, 790]); text("Il crache un jet de bile tout droit, qui coule sur le héros.", 249, 965, 28, MUTED); } },
+  { dur: 1.6 * 4 + 0.6, draw: (s) => { const t = Math.min(T.A0 + 1.6, T.A0 + s / 4); header("Zombie enragé : Bile (5) et Poison, de près", true); panel("bile", t, [660, 270, 1120, 630], [160, 110, 1600, 900]); text("action + " + fr(t - T.A0) + " s", 1760, 1060, 26, INK, "600", "right"); } },
+  { dur: CY.bile, draw: (s) => { header("Zombie enragé : Bile (5) et Poison : aujourd'hui, et avec l'effet", false); text("Aujourd'hui (approché)", 60, 175, 30, INK, "700"); panel("auj_bile", s, [850, 270, 820, 735], [60, 195, 880, 789]); text("Avec l'effet", 980, 175, 30, ACCENT, "700"); panel("bile", s, [850, 270, 820, 735], [980, 195, 880, 789]); } },
+  { dur: CY.griffes, draw: (s) => { header("Zombie enragé : Griffes (7) et Poison", false); panel("griffes", s, [150, 60, 1620, 900], [249, 110, 1422, 790]); text("Il se jette sur le héros et griffe à deux mains, en croix.", 249, 965, 28, MUTED); } },
+  { dur: 1.4 * 4 + 0.6, draw: (s) => { const t = Math.min(T.A0 + 1.4, T.A0 + s / 4); header("Zombie enragé : Griffes (7) et Poison, de près", true); panel("griffes", t, [660, 270, 1120, 630], [160, 110, 1600, 900]); text("action + " + fr(t - T.A0) + " s", 1760, 1060, 26, INK, "600", "right"); } },
+  { dur: CY.griffes, draw: (s) => { header("Zombie enragé : Griffes (7) et Poison : aujourd'hui, et avec l'effet", false); text("Aujourd'hui (approché)", 60, 175, 30, INK, "700"); panel("auj_griffes", s, [820, 270, 840, 753], [60, 195, 880, 789]); text("Avec l'effet", 980, 175, 30, ACCENT, "700"); panel("griffes", s, [820, 270, 840, 753], [980, 195, 880, 789]); } },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+R.load().then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  window.SEGMENTS = SEGMENTS;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>
