@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trois ennemis armés du tier 3</title>
+<meta name="claude:search" content="Maquette animée d'effets visuels de jeu vidéo en pixel art : un chevalier, un orc et un squelette à la faux, au repos et à l'attaque.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · tier 3</p>
+  <h1>Trois ennemis armés du tier 3</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Comme pour le tier 2, <b>le moteur fait tout à partir du sprite livré</b>, et chaque ennemi a <b>un geste par action</b>. Ici, <b>l'arme passe devant le héros</b> et le corps reste derrière lui : on voit la lame traverser.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#repos">Au repos</a><a href="#chevalier">Chevalier déchu</a><a href="#orc">Orc furieux</a><a href="#faucheuse">Squelette faucheuse</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+<section class="s" id="repos"><h2>Au repos</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="repos" data-view="rest"></canvas></div><figcaption><b>Avec l'effet</b> : la cape du Chevalier bouge, une matière violette coule de son armure et sa visière luit ; l'Orc souffle fort, ses bras et ses haches bougent ; la robe de la Faucheuse flotte et sa lame brille.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="vide" data-view="rest"></canvas></div><figcaption><b>Aujourd'hui</b> : immobiles.</figcaption></figure></div></section>
+<section class="s" id="chevalier"><h2>Chevalier déchu</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="taille" data-view="scene"></canvas></div><figcaption><b>Attaque (9).</b> Il arrache son épée du sol, bondit, et fauche le héros de côté.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_taille" data-view="taille"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="taille" data-view="taille"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="plaques" data-view="scene"></canvas></div><figcaption><b>Armure (+12).</b> Il soulève son épée et la replante. Des plaques noires et violettes se referment sur lui, et restent en transparence.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_plaques" data-view="plaques"></canvas></div><figcaption><b>Aujourd'hui</b> : une icône monte, et l'Armure arrive à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="plaques" data-view="plaques"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="estoc" data-view="scene"></canvas></div><figcaption><b>Coup perçant (11).</b> L'Armure du héros apparaît, en bouclier bleu. L'estoc part tout droit et la troue : elle reste debout, le coup passe au travers.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_estoc" data-view="estoc"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="estoc" data-view="estoc"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="orc"><h2>Orc furieux</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="hache" data-view="scene"></canvas></div><figcaption><b>Attaque (8).</b> Il lève une hache, bondit, et l'abat de côté.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_hache" data-view="hache"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="hache" data-view="hache"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="puissance" data-view="scene"></canvas></div><figcaption><b>Puissance (+2).</b> Il cogne ses haches l'une contre l'autre, deux fois, en gerbes d'étincelles. Puis il rugit, et une rage rouge monte autour de lui.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_puissance" data-view="puissance"></canvas></div><figcaption><b>Aujourd'hui</b> : une icône d'épées croisées monte (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="puissance" data-view="puissance"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="haches" data-view="scene"></canvas></div><figcaption><b>Attaque (12).</b> Il bondit très haut, les deux haches levées, et les abat ensemble. Le sol se fend.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_haches" data-view="haches"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="haches" data-view="haches"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="faucheuse"><h2>Squelette faucheuse</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="fauche" data-view="scene"></canvas></div><figcaption><b>Fauche (10) et Faiblesse.</b> Elle bondit à côté du héros et décrit un grand arc de faux. Les flèches violettes de la Faiblesse descendent.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_fauche" data-view="fauche"></canvas></div><figcaption><b>Aujourd'hui</b> : elle plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="fauche" data-view="fauche"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="crochet" data-view="scene"></canvas></div><figcaption><b>Fauche (14).</b> La lame passe par-dessus et se pose dans le dos du héros. Un éclat, puis elle tire d'un coup sec.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_crochet" data-view="crochet"></canvas></div><figcaption><b>Aujourd'hui</b> : elle plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="crochet" data-view="crochet"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_trois_armes.mp4#t=84.95" controls loop muted playsinline preload="metadata"></video></section>
+<section class="s" id="comment"><h2>Comment le réaliser</h2><div class="tablewrap"><table><thead><tr><th>L'action</th><th>Quand</th><th>Tremblement</th><th>Ce qui frappe</th></tr></thead><tbody><tr><td>Chevalier : attaque (9)</td><td class="num">0,64 s</td><td class="num">8 px</td><td>La lame de son épée</td></tr><tr><td>Chevalier : armure (+12)</td><td class="num">Le sol à 0,42 s, l'Armure à 1,06 s</td><td class="num">5 px, puis 3 px</td><td>—</td></tr><tr><td>Chevalier : coup perçant (11)</td><td class="num">0,54 s</td><td class="num">8 px</td><td>La pointe de son épée</td></tr><tr><td>Orc : attaque (8)</td><td class="num">0,62 s</td><td class="num">9 px</td><td>Une hache</td></tr><tr><td>Orc : puissance (+2)</td><td class="num">Les haches à 0,42 et 0,68 s, le cri à 0,90 s</td><td class="num">5 px, deux fois, puis 4 px</td><td>—</td></tr><tr><td>Orc : attaque (12)</td><td class="num">0,68 s</td><td class="num">10 px</td><td>Les deux haches</td></tr><tr><td>Faucheuse : fauche (10) et Faiblesse</td><td class="num">0,66 s</td><td class="num">7 px</td><td>La lame de sa faux</td></tr><tr><td>Faucheuse : fauche (14)</td><td class="num">0,88 s</td><td class="num">9 px</td><td>La lame, par derrière</td></tr></tbody></table></div><div class="prose"><p><b>Les armes sont découpées</b> au montage, parce qu'elles bougent trop pour être tordues : l'épée du Chevalier, les deux bras de l'Orc, la faux de la Faucheuse. Ce qu'elles cachaient est repeint. Les sprites livrés ne changent pas.</p>
+<p><b>Les petits mouvements</b> (cape, souffle, robe) : le moteur déplace de quelques pixels une zone du sprite.</p>
+<p><b>Les traînées, les plaques, la rage, les étincelles et le trou dans l'Armure</b> sont dessinés par le moteur. <b>Les flèches violettes</b> sont celles du Docteur de la peste, et le bouclier bleu celui du Voleur des cryptes, déjà validés.</p></div>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : tout le mouvement. Les trois ennemis ensemble ne sont pas un combat du jeu ; les valeurs affichées sont celles de l'acte 6, celles des titres sont de l'acte 1. Les charges de Faiblesse sous le héros ne sont pas montrées. Les plaques du Chevalier devraient tomber quand il perd son Armure, et la rage de l'Orc rester tant qu'il a sa Puissance : ce n'est pas montré.</p>
+  <div class="todo"><b>Validé par le propriétaire le 11/12</b>, tel qu'il est ici.</div></section>
+<footer><p>Sources : <code>enemy.json</code> des trois ennemis, P-56 de la feuille de route. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EnnemisRendu, VIEWS = { scene: [150,36,1620,912,0.7], rest: [220,36,1480,644,0.75], taille: [430,280,860,680,0.7], estoc: [430,250,860,720,0.7], plaques: [300,60,520,560,0.9], hache: [560,190,800,770,0.7], puissance: [640,30,640,560,0.9], haches: [560,140,800,820,0.7], fauche: [600,180,900,780,0.7], crochet: [600,180,900,780,0.7] };
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(key, c.getContext("2d")); }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.6 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, s = sceneCtx(key), tt = t % R.CYCLES[key];
+  if (s.t !== tt) { R.render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

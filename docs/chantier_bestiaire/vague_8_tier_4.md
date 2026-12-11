@@ -71,7 +71,7 @@ Les questions P ont leur réponse dans les prérequis. Le reste est de classe T.
 
 ## Ne pas absorber
 
-Le tier 5 et les dégâts différés (vague 9) ; les boss (`0.7.0`) ; aucune reprise de la formule de difficulté (vague 7) ; P-14, P-19, P-44 lot 2 ; aucun ennemi hors de la table ; **aucun effet animé**, ni ses ancres, sur aucun sprite — B245 à B247 et B249 à B257 attendent une version à part (B248, P-56 de la [feuille de route](../ROADMAP.md)) : le Chaman donne son soutien avec l'icône et les temps que le jeu a déjà, et le Chevalier spectral entre avec son col vide ; aucun équilibrage des ennemis des vagues précédentes.
+Le tier 5 et les dégâts différés (vague 9) ; les boss (`0.7.0`) ; aucune reprise de la formule de difficulté (vague 7) ; P-14, P-19, P-44 lot 2 ; aucun ennemi hors de la table ; **aucun effet animé**, ni ses ancres, sur aucun sprite — B245 à B247 et B249 à B258 attendent une version à part (B248, P-56 de la [feuille de route](../ROADMAP.md)) : le Chaman donne son soutien avec l'icône et les temps que le jeu a déjà, et le Chevalier spectral entre avec son col vide ; aucun équilibrage des ennemis des vagues précédentes.
 
 ## Tâche à risque
 
