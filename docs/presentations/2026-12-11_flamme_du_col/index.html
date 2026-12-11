@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La flamme du col du Chevalier spectral</title>
+<meta name="claude:search" content="Maquette animée d'un effet visuel de jeu vidéo en pixel art : une flamme violette brûle dans le col vide d'un chevalier sans tête, suit ses mouvements, gèle avec lui et s'éteint à sa mort. La page rejoue chaque scène en boucle, avec ralenti, pause, vidéo, temps et esquisse des données. Fond de forêt sombre, accents violets et ambre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · 11/12</p>
+  <h1>La flamme du col du Chevalier spectral</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Le sprite du Chevalier spectral est livré sans tête et sans flamme : le jeu l'ajoute. <b>Une flamme violette brûle dans son col vide</b>, en pixels, aux couleurs de sa figure d'origine, et ses yeux luisent dans le heaume qu'il porte. Elle traîne un peu derrière lui quand il bouge, faiblit quand il prend un coup, gèle avec lui, et s'éteint quand il meurt.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#repos">Au repos</a><a href="#vit">Elle vit avec lui</a><a href="#statuts">Les états</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+
+<section class="s" id="repos"><h2>Au repos</h2>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><canvas data-key="repos" data-view="scene"></canvas></div><figcaption><b>En combat</b>, à l'acte 16, entre un Orc Furieux et un Élémentaire de feu.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="vide" data-view="duo"></canvas></div><figcaption><b>Sans l'effet</b> : le sprite livré, le col vide.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="repos" data-view="duo"></canvas></div><figcaption><b>Avec la flamme</b> : sa lumière prend sur l'acier du col et des épaules, ses yeux s'allument.</figcaption></figure>
+    <figure><div class="frame"><canvas class="px" data-key="repos" data-view="zoom"></canvas></div><figcaption><b>De près, ×4</b> : quatre violets francs sur la grille du sprite, redessinés 12 fois par seconde.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="vit"><h2>Elle vit avec lui</h2>
+  <p class="context">Une seule règle la fait réagir à tout : sa pointe reste là où le Chevalier était un dixième de seconde plus tôt. Les mouvements du Chevalier sont ceux du jeu d'aujourd'hui.</p>
+  <div class="grid four">
+    <figure><div class="frame"><canvas data-key="attaque" data-view="foe"></canvas></div><figcaption><b>Il attaque</b> : elle se couche derrière l'élan, flambe, les yeux blanchissent.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="coup" data-view="foe"></canvas></div><figcaption><b>Il prend un coup</b> : elle est soufflée, crache des étincelles, puis reprend en 0,6 s.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="gel" data-view="foe"></canvas></div><figcaption><b>Il gèle</b> : elle se fige, bleue, jusqu'au dégel, où elle se rallume.</figcaption></figure>
+    <figure><div class="frame"><canvas data-key="mort" data-view="foe"></canvas></div><figcaption><b>Il meurt</b> : soufflée par le coup, elle s'échappe en volutes quand le corps tombe.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="statuts"><h2>Avec des états</h2>
+  <div class="grid">
+    <figure class="narrow" style="flex-basis:480px"><div class="frame"><canvas data-key="statuts" data-view="rang"></canvas></div></figure>
+    <div class="prose" style="flex:1 1 340px">
+      <p>La flamme tient entre le col et la barre de vie, là où le jeu range les icônes d'états. <b>Les icônes passent devant elle</b> et restent lisibles ; dès qu'il y en a, elles en couvrent le milieu.</p>
+      <p>Trois états, ici : Poison, Faiblesse, Vulnérable.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_flamme_du_col.mp4#t=14" controls loop muted playsinline preload="metadata"></video></section>
+
+<section class="s" id="comment"><h2>Comment le réaliser</h2>
+  <div class="tablewrap"><table><thead><tr><th>Ce qui est en jeu</th><th>Valeur</th><th>Détail</th></tr></thead><tbody>
+    <tr><td>L'ancre</td><td class="num">96, 16</td><td>Le centre du col, en pixels du sprite (193 × 346). Le premier des points nommés de B245.</td></tr>
+    <tr><td>La taille</td><td class="num">36 × 56 px</td><td>Elle déborde parfois de quelques pixels vers le haut, sous la barre de vie.</td></tr>
+    <tr><td>Les teintes</td><td class="num">6f3fc4 · 9560ee · bd92f6 · fffaff</td><td>Relevées sur la figure d'origine ; gelée : 3f86b8 · 63b4e0 · a9e0f7 · f4fdff.</td></tr>
+    <tr><td>Le rythme</td><td class="num">12 images/s</td><td>Une boucle d'images calculée une fois au chargement suffit : rien à recalculer à chaque image du jeu.</td></tr>
+    <tr><td>La place</td><td class="num">—</td><td>Un composant enfant de l'ennemi, comme l'aura du champion (<code>champion_aura.dart</code>) : il suit seul l'élan, le sursaut, la mort et la fiche. Devant la créature, derrière les icônes.</td></tr>
+  </tbody></table></div>
+<pre><code>// assets/data/enemies/chevalier_spectral/enemy.json, esquisse
+"anchors": { "collar": [96, 16] },
+"effects": [ { "kind": "flame", "at": "collar", "palette": "violet" } ]</code></pre>
+  <p class="assume"><b>Ce que la maquette a dû inventer</b> : la forme de la flamme, ses réactions, les yeux qui luisent, la secousse d'écran de 5 px à l'impact, qui n'existe pas dans le jeu et n'est là que pour faire sentir les coups. Les noms des champs restent au fichier de lot. L'Orc et l'Élémentaire ne sont pas animés ici.</p>
+  <div class="todo"><b>Validée par le propriétaire le 11/12</b>, telle qu'elle est ici (B246).</div>
+</section>
+<footer><p>Sources : B245 du cadrage ; <code>combat_entity.dart</code>, <code>enemy_card.dart</code> et <code>game_constants.dart</code> pour les mouvements et les temps ; les sprites livrés. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.FlammeRendu, VIEWS = { scene: [320, 0, 1280, 720, 0.75], duo: [740, 30, 440, 520, 1], foe: [780, 40, 360, 420, 1], zoom: [900, 140, 120, 100, 4], rang: [800, 40, 320, 300, 1.5] };
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(key, c.getContext("2d")); }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "200px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.2 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, s = sceneCtx(key), tt = t % R.CYCLES[key];
+  if (s.t !== tt) { R.render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

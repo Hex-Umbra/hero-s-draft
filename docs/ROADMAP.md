@@ -386,6 +386,7 @@ Sur les 14 blocs `catch` de `lib/`, **un seul est totalement muet** : `lib/ui/sc
 | ID | Chantier | Effort | Difficulté | Apport |
 |:---|:---|:---:|:---:|:---:|
 | **P-29** | **Lot P2 animations** : signature VFX des 6 cartes de classe + différenciation réelle feu/glace/foudre/poison | **4-6 j** | ★★★☆☆ | 🔥🔥 |
+| **P-56** | **Les effets animés des ennemis** — le jeu les pose et les anime sur le sprite, par des points d'ancrage en donnée. **Validés, à construire** : [la flamme du col](presentations/2026-12-11_flamme_du_col/index.html) du Chevalier spectral, [le soin et le renfort](presentations/2026-12-11_lueur_du_soutien/index.html) du Chaman orc. **À concevoir** : les flammes de givre et de poison de la Sorcière des marais, les trois Élémentaires ; le miasme du Docteur de la peste. Version à fixer · cadrage du bestiaire, [B245 à B248](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) | *à chiffrer en spec* | ★★★☆☆ | 🔥🔥 |
 | ~~**P-30**~~ | ~~Menu de **debug** (`add_gold`, `spawn_relic`, `jump_to_floor`…)~~ ✅ **Livré le 2026-09-09**, fusionné dans `main` le 2026-09-15 (PR #36) — manipulateur de run *et* éditeur de contenu, voir ci-dessous | — | — | — |
 | **P-31** | **Nœuds Trésor 💎 & Mystère ❓** sur la carte — ⚠️ **prérequis de rendu**, voir ci-dessous | **1-2 j** *(hors prérequis)* | ★★☆☆☆ | 🔥 |
 | **P-32** | **Historique de notifications** (panneau consultable, type chat) | **1-2 j** | ★★☆☆☆ | 🔥 |

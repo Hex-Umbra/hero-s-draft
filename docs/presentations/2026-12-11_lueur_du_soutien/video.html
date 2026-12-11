@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage : La lueur du soutien du Chaman orc</title>
+<style>
+/* La table de montage : chaque image en 1920 x 1080 avec rendu.js, encodee en H.264 par WebCodecs, envoyee a
+   montage_video.py. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.LueurRendu;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, CY = R.CYCLES;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+const scenes = new Map();
+function scene(key, t) {
+  let s = scenes.get(key);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(key, s);
+  }
+  if (s.t !== t) { R.render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Le temps d'une scene de cycle c : n boucles a vitesse reelle, puis la fenetre [w0, w1] (en temps de scene) au
+   ralenti ×4. */
+function clockOf(c, s, loops, w0, w1) {
+  const real = loops * c;
+  if (s < real) return { t: s % c, slow: false };
+  return { t: Math.min(w1, w0 + (s - real) / 4), slow: true };
+}
+const lengthOf = (c, loops, w0, w1) => loops * c + (w1 - w0) * 4 + 0.5;
+
+
+const SEGMENTS = [
+  { dur: 3.5, draw: () => card([
+    ["Hero's Draft · vague 8 · les effets animés (B245)", 140, 400, 32, ACCENT, "600"],
+    ["La lueur du soutien", 140, 510, 88, INK, "700"],
+    ["Le Chaman orc, sprite livré. Maquette, pas une capture du jeu.", 140, 600, 30, MUTED],
+  ]) },
+  { dur: 2 * CY.attente, draw: (s) => {
+    header("L'attente : rouge dans la main, un soin s'annonce ; violet au bâton, un renfort", false);
+    panel("attente", s % CY.attente, [630, 100, 400, 480], [60, 120, 760, 912]);
+    panel("attente", s % CY.attente, [780, 260, 120, 92], [840, 120, 500, 383]);
+    panel("attente_renfort", s % CY.attente_renfort, [630, 100, 250, 480], [1360, 120, 500, 912]);
+    panel("attente_renfort", s % CY.attente_renfort, [614, 190, 120, 92], [840, 520, 500, 383]);
+  } },
+  { dur: 2 * CY.soin, draw: (s) => {
+    header("Le soin : l'Ogre regagne 113 PV", false);
+    panel("soin", s % CY.soin, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("La lueur part de la main, passe sous les barres de vie et frappe l'Ogre.", 200, 1030, 28, MUTED);
+  } },
+  { dur: (T.HIT + 0.7 - T.A0) * 4 + 0.6, draw: (s) => {
+    const t = Math.min(T.HIT + 0.7, T.A0 + s / 4);
+    header("Le soin, de près", true);
+    panel("soin", t, [250, 60, 720, 405], [60, 120, 1600, 900]);
+    text("action + " + fr(t - T.A0) + " s", 1860, 1060, 26, INK, "600", "right");
+  } },
+  { dur: CY.sans * 2, draw: (s) => {
+    header("Sans la lueur, et avec", false);
+    text("Aujourd'hui : une icône monte du Chaman (dessin approché)", 60, 170, 30, INK, "700"); panel("sans", s % CY.sans, [250, 60, 720, 600], [60, 200, 880, 733]);
+    text("Avec la lueur", 980, 170, 30, ACCENT, "700"); panel("soin", s % CY.soin, [250, 60, 720, 600], [980, 200, 880, 733]);
+  } },
+  { dur: 2 * CY.renfort, draw: (s) => {
+    header("Le renfort : l'Élémentaire de feu gagne 19 de Puissance", false);
+    panel("renfort", s % CY.renfort, [0, 0, 1920, 1080], [200, 120, 1520, 855]);
+    text("Le pied du bâton frappe le sol, l'onde court jusqu'à l'allié, qui pulse en grandissant.", 200, 1030, 28, MUTED);
+  } },
+  { dur: (T.REST + 0.4 - T.A0) * 4 + 0.6, draw: (s) => {
+    const t = Math.min(T.REST + 0.4, T.A0 + s / 4);
+    header("Le renfort, de près", true);
+    panel("renfort", t, [540, 60, 896, 504], [60, 120, 1600, 900]);
+    text("action + " + fr(t - T.A0) + " s", 1860, 1060, 26, INK, "600", "right");
+  } },
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+R.load().then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  window.SEGMENTS = SEGMENTS;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>
