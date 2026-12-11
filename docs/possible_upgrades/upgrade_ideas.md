@@ -186,5 +186,10 @@
 - [ ] Dans la map, quand le joueur clique sur le deck pour voir quels carte peuvent être fusionnée, dans ce menu pour voir toutes les cartes, les cartes en attente d'être fusionné seront dans les premieres positions de la liste.
 - [ ] Deux cartes peuvent être supprimés car elles n'ont pas vraiment beaucoup d'intérêt, "Attaque rapide" et "Éveil" 
 	- [ ] Par la même occasion on vas simplifier les cartes a jouer neutres, tout en revoyant les cartes de chaque passifs
-- [ ] Réduire la riposte des slimes a 10%, ce pourcentage augmente si le slime est un élite (20%) ou un champion (33%). Le mettre en donnée
+- [x] Réduire la riposte des slimes a 10%, ce pourcentage augmente si le slime est un élite (20%) ou un champion (33%). Le mettre en donnée
+- [ ] Rajouter une fonctionnalité d'esquive de la mort
+	- [ ] Pour cela plusieurs manières ont été conceptualisé
+		- [ ] Soit une chance globale comme une stat qui permettrait au joueur de survivre a un coup qui aurait pu le tuer, le laissant a 1 hp par exemple ou en esquivant 100% des dégâts
+		- [ ] Soit un item achetable dans le shop pour 1000g par exemple, qui sauverait a coup sûr le joueur (c'est le joueur qui choisit en combat de l'utilsier ou non)
+		- [ ] Soit un QTE qui s'active une fois par acte qui permettrait au joueur de tester ces réflexes et d'esquiver la mort. Voir ce qui pourrait être fait, soit un bouton qui apparait quelque part au hasard, soit un symbole parmi plusieurs que l'on défini et le joueur devra le dessiner le plus rapidement possible et le symbole sera tiré au hasard dans une grande liste avec d'autres symboles.
 
