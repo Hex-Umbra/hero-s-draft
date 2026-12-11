@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les trois bêtes du tier 2</title>
+<meta name="claude:search" content="Maquette animée d'effets visuels de jeu vidéo en pixel art : un loup d'ombre, un rat alpha et une harpie au repos et à l'attaque.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · tier 2</p>
+  <h1>Les trois bêtes du tier 2</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Comme au tier 1, <b>le moteur fait tout à partir du sprite livré</b>. Chaque bête a <b>deux actions, et un geste pour chacune</b> : on sait ce qui arrive rien qu'à la voir bouger.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#repos">Au repos</a><a href="#loup">Loup des ombres</a><a href="#alpha">Rat alpha</a><a href="#harpie">Harpie</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+<section class="s" id="repos"><h2>Au repos</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="repos" data-view="rest"></canvas></div><figcaption><b>Avec l'effet</b> : l'ombre monte du Loup et ses yeux luisent ; les poils du Rat alpha ondulent et il flaire ; les ailes et les cheveux de la Harpie bougent, une plume tombe.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="vide" data-view="rest"></canvas></div><figcaption><b>Aujourd'hui</b> : immobiles.</figcaption></figure></div></section>
+<section class="s" id="loup"><h2>Loup des ombres</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="morsures" data-view="scene"></canvas></div><figcaption><b>Morsures (3 × 2).</b> Il fond dans l'ombre, et sa flaque court au sol. Il surgit à gauche du héros, mord, replonge ; il surgit à droite, mord encore, puis rentre chez lui.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_morsures" data-view="morsures"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge une fois de 50 px, les deux coups tombent ensemble à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="morsures" data-view="morsures"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="croc" data-view="scene"></canvas></div><figcaption><b>Croc (9).</b> L'ombre se ramasse sur lui, ses yeux s'allument. Il bondit tout droit, et de grands crocs d'ombre se referment sur le héros.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_croc" data-view="croc"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="croc" data-view="croc"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="alpha"><h2>Rat alpha</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="invocation" data-view="scene"></canvas></div><figcaption><b>Invocation.</b> Il se ramasse, se dresse et pousse un cri : ses poils se hérissent, le sol tremble. Les autres s'écartent, un Rat file de derrière lui jusqu'à sa place, et une lueur verte les relie : c'est la meute.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_invocation" data-view="scene"></canvas></div><figcaption><b>Aujourd'hui</b> : le Rat apparaît d'un coup, et chacun saute à sa nouvelle place (approché).</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="charge" data-view="scene"></canvas></div><figcaption><b>Morsure (6).</b> Il gratte le sol, charge tout droit et percute le héros. Ses quatre incisives se referment.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_charge" data-view="charge"></canvas></div><figcaption><b>Aujourd'hui</b> : il plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="charge" data-view="charge"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="harpie"><h2>Harpie</h2><div class="grid"><figure class="wide"><div class="frame"><canvas data-key="serres" data-view="scene"></canvas></div><figcaption><b>Coup (6) et Vulnérable.</b> Elle s'élève, puis fond sur le héros, les serres en avant : trois griffures. Les flèches orange du Vulnérable descendent.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_serres" data-view="serres"></canvas></div><figcaption><b>Aujourd'hui</b> : elle plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="serres" data-view="serres"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure><figure class="wide"><div class="frame"><canvas data-key="plumes" data-view="scene"></canvas></div><figcaption><b>Coup (7).</b> Elle ramène ses ailes et les abat d'un seul coup. Onze plumes filent tout droit, se plantent dans le héros, puis tombent.</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="auj_plumes" data-view="plumes"></canvas></div><figcaption><b>Aujourd'hui</b> : elle plonge de 50 px, le coup tombe à 0,20 s (approché).</figcaption></figure><figure style="flex:1 1 380px"><div class="frame"><canvas data-key="plumes" data-view="plumes"></canvas></div><figcaption><b>Avec l'effet</b>, de près.</figcaption></figure></div></section>
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_trois_betes.mp4#t=10.5" controls loop muted playsinline preload="metadata"></video></section>
+<section class="s" id="comment"><h2>Comment le réaliser</h2><div class="tablewrap"><table><thead><tr><th>L'action</th><th>Quand</th><th>Tremblement</th><th>Ce qui frappe</th></tr></thead><tbody><tr><td>Loup : Morsures</td><td class="num">0,56 s et 0,94 s</td><td class="num">5 px</td><td>Ses crocs d'ombre, deux fois</td></tr><tr><td>Loup : Croc</td><td class="num">0,58 s</td><td class="num">8 px</td><td>Ses grands crocs d'ombre</td></tr><tr><td>Rat alpha : Invocation</td><td class="num">Le Rat est en place à 1,08 s</td><td class="num">3 px, pendant le cri</td><td>—</td></tr><tr><td>Rat alpha : Morsure</td><td class="num">0,60 s</td><td class="num">8 px</td><td>Tout son poids, et ses incisives</td></tr><tr><td>Harpie : Coup et Vulnérable</td><td class="num">0,56 s</td><td class="num">6 px</td><td>Ses serres</td></tr><tr><td>Harpie : Coup</td><td class="num">0,60 s</td><td class="num">5 px</td><td>Ses plumes</td></tr></tbody></table></div><div class="prose"><p><b>Les petits mouvements</b> : le moteur déplace de quelques pixels une zone du sprite (une oreille, une aile, des poils), comme on tord un dessin. Aucune image nouvelle n'est peinte, et les sprites livrés ne changent pas.</p>
+<p><b>Les ailes de la Harpie</b> sont découpées au montage et bougent seules, derrière son corps : ses griffes ne sont jamais tordues.</p>
+<p><b>Les crocs, les griffures, les plumes et l'ombre</b> sont dessinés par le moteur. <b>Les flèches orange</b> sont celles du Docteur de la peste, déjà validées.</p></div>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : tout le mouvement, et le glissement des autres ennemis quand le Rat arrive. Les trois bêtes ensemble ne sont pas un combat du jeu ; les dégâts sont ceux de l'acte 6. Dans le jeu, l'alpha ne mord que s'il a déjà ses deux Rats ; ici, on le voit mordre seul. La charge de Vulnérable sous le héros n'est pas montrée.</p>
+  <div class="todo"><b>Validé par le propriétaire le 11/12</b>, tel qu'il est ici.</div></section>
+<footer><p>Sources : <code>enemy.json</code> des trois bêtes, P-56 de la feuille de route. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EnnemisRendu, VIEWS = { scene: [150,60,1620,900,0.7], rest: [330,60,1260,600,0.8], morsures: [480,280,820,680,0.7], croc: [480,280,820,680,0.7], charge: [550,280,820,680,0.7], serres: [740,240,820,720,0.7], plumes: [740,240,820,720,0.7] };
+const ctxs = new Map();
+function sceneCtx(key) {
+  if (!ctxs.has(key)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(key, c.getContext("2d")); }
+  return ctxs.get(key);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.6 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, s = sceneCtx(key), tt = t % R.CYCLES[key];
+  if (s.t !== tt) { R.render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+R.load().then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>
