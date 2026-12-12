@@ -304,6 +304,13 @@
       "value": { "type": "int" }
     }
   },
+  "intentHeal": "Heal: +{value}",
+  "@intentHeal": {
+    "description": "Label of an enemy's heal intent, given to an ally, with the hit points it restores.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
   "cardDescDamage": "Deals {amount} damage.",
   "@cardDescDamage": {
     "placeholders": {
@@ -685,6 +692,43 @@
       "current": { "type": "int" },
       "max": { "type": "int" },
       "value": { "type": "int" }
+    }
+  },
+  "intentNoAllyExplanation": "On its turn, {enemy} will have no ally left to support.",
+  "@intentNoAllyExplanation": {
+    "description": "Sentence of the tooltip on an enemy's support intent (a heal or Might given to an ally) when no ally is targeted.",
+    "placeholders": {
+      "enemy": { "type": "String" }
+    }
+  },
+  "intentHealExplanation": "On its turn, {enemy} will heal {target} for {value} HP.",
+  "@intentHealExplanation": {
+    "description": "Sentence of the tooltip on an enemy's heal intent; {target} is the bare name of the ally it will heal.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "target": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentGiveMightExplanation": "On its turn, {enemy} will give {target} {value} Might.",
+  "@intentGiveMightExplanation": {
+    "description": "Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "target": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentAttackAfflictTwiceExplanation": "On its turn, {enemy} will attack the hero for {value} damage and apply {amount} {status} and {otherAmount} {otherStatus}.",
+  "@intentAttackAfflictTwiceExplanation": {
+    "description": "Sentence of the tooltip on an attack that also applies two different statuses to the hero.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "amount": { "type": "int" },
+      "status": { "type": "String" },
+      "otherAmount": { "type": "int" },
+      "otherStatus": { "type": "String" }
     }
   },
   "intentLabelHits": "{name}: {value}×{hits}",
@@ -1247,6 +1291,7 @@
   "intentNameBuff": "Buff Might",
   "intentNameBreakArmor": "Armor Break",
   "intentNameSummon": "Summon",
+  "intentNameHeal": "Heal",
   "intentNamePiercingAttack": "Piercing Attack",
   "intentIgnoringArmor": "{sentence}, ignoring their armor.",
   "@intentIgnoringArmor": {
@@ -1292,6 +1337,34 @@
       "summoned": { "type": "String" },
       "current": { "type": "int" },
       "max": { "type": "int" }
+    }
+  },
+  "sheetIntentNoAlly": "Will have no ally left to support.",
+  "sheetIntentHeal": "Will heal {target} for {value} HP.",
+  "@sheetIntentHeal": {
+    "description": "Sheet sentence of an enemy's heal intent; {target} is the bare name of the ally.",
+    "placeholders": {
+      "target": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "sheetIntentGiveMight": "Will give {target} {value} Might.",
+  "@sheetIntentGiveMight": {
+    "description": "Sheet sentence of an enemy's Might given to an ally.",
+    "placeholders": {
+      "target": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "sheetIntentAttackAfflictTwice": "Will attack the hero for {value} damage and apply {amount} {status} and {otherAmount} {otherStatus}.",
+  "@sheetIntentAttackAfflictTwice": {
+    "description": "Sheet sentence of an attack that also applies two different statuses to the hero.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "amount": { "type": "int" },
+      "status": { "type": "String" },
+      "otherAmount": { "type": "int" },
+      "otherStatus": { "type": "String" }
     }
   },
   "sheetIntentAttackAfflict": "Will attack the hero for {value} damage and apply {amount} {status}.",
@@ -1352,6 +1425,46 @@
   "@sheetIntentRuleConditionalOne": {
     "placeholders": {
       "summoned": { "type": "String" },
+      "label": { "type": "String" }
+    }
+  },
+  "sheetRuleHeal": "Heals {target}",
+  "@sheetRuleHeal": {
+    "description": "A clause of the sheet rule of a support: its heal and who it targets.",
+    "placeholders": {
+      "target": { "type": "String" }
+    }
+  },
+  "sheetRuleMight": "Might +{value} to {target}",
+  "@sheetRuleMight": {
+    "description": "A clause of the sheet rule of a support: the Might it gives and who it targets.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "target": { "type": "String" }
+    }
+  },
+  "sheetRuleTargetMostWounded": "the most wounded ally",
+  "sheetRuleTargetStrongest": "the ally that hits hardest",
+  "sheetRuleTargetMostWoundedMin": "the most wounded ally, if it has lost at least {minLost}% of its HP",
+  "@sheetRuleTargetMostWoundedMin": {
+    "description": "The most wounded ally, when the rule has a threshold in percent of HP lost.",
+    "placeholders": {
+      "minLost": { "type": "int" }
+    }
+  },
+  "sheetIntentRuleTargetNext": "{first}; otherwise, {next}",
+  "@sheetIntentRuleTargetNext": {
+    "description": "Joins the clauses of a support's rule, in order.",
+    "placeholders": {
+      "first": { "type": "String" },
+      "next": { "type": "String" }
+    }
+  },
+  "sheetIntentRuleTarget": "{clauses}; with no ally, {label}.",
+  "@sheetIntentRuleTarget": {
+    "description": "Sheet rule of a support: its clauses, then what it does with no ally to target.",
+    "placeholders": {
+      "clauses": { "type": "String" },
       "label": { "type": "String" }
     }
   },

@@ -81,7 +81,7 @@ if (isStackable) {
 > ([ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md), qui complète ADR-104). À
 > gauche les bonus (`buff`), à droite les altérations puis les charges. L'invariant « une entrée par
 > `id` » qu'imposait l'ancien `StatusIndicator` est levé : deux Puissances de sources différentes
-> font deux entrées. Un effet qui dure tout le combat (durée 99) n'affiche pas de durée (B34).
+> font deux entrées. Un effet qui dure tout le combat (durée 99) n'affiche pas de durée (B34) — mais `tickStatuses` ne l'épargne pas : une Puissance de 99 tours (l'Orc, le renfort du Chaman) passe à 98 et l'affiche ; défaut connu, à la file de `docs/ROADMAP.md`.
 > Sous chaque entrée, la fiche écrit une **ligne d'aide** : la phrase du statut (Poison, Puissance,
 > Faiblesse, Vulnérable, les quatre régénérations), ou la **phrase courte de la charge**, le
 > `summary` de son fichier, à jetons ; aucune pour un compteur de passif ou de relique, ni pour une

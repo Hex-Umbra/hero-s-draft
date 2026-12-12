@@ -914,6 +914,53 @@ void main() {
       }
     });
 
+    test('un soutien fautif est refuse, nomme', () {
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      List<ValidationFault> judge(String effect, {String? when}) =>
+          validatorWith().validate(EntityDraft(
+            descriptor: enemy,
+            id: 'shaman',
+            bilingual: const {'name_fr': 'Chaman', 'name_en': 'Shaman'},
+            mechanics: '{"maxHp": 30, "baseDamage": 5, "intents": '
+                '[{${when == null ? '' : '"when": "$when", '}"effects": '
+                '[$effect]}, {"effects": [{"type": "damage", "value": 5, '
+                '"target": "hero"}]}]}',
+          ));
+      String heal(String select) => '{"type": "heal", "value": 12, '
+          '"target": "ally"$select}';
+
+      final sound = judge(
+          heal(', "select": {"rule": "most_wounded", "minLost": 25}'),
+          when: 'has_target');
+      expect(sound, isEmpty, reason: sound.join(' ; '));
+
+      final unknownRule =
+          judge(heal(', "select": {"rule": "weakest"}'), when: 'has_target');
+      expect(unknownRule.single.field,
+          'intents[0].effects[0].select.rule');
+
+      final noSelect = judge(heal(''), when: 'has_target');
+      expect(noSelect.single.message, contains('le modèle refuse ce document'));
+      expect(noSelect.single.message, contains('`shaman`'));
+
+      final strongestMinLost = judge(
+          heal(', "select": {"rule": "strongest", "minLost": 25}'),
+          when: 'has_target');
+      expect(strongestMinLost.single.message,
+          contains('`minLost` ne se lit que sur `most_wounded`'));
+
+      final unknownTarget = judge(
+          '{"type": "heal", "value": 12, "target": "allies", '
+          '"select": {"rule": "strongest"}}',
+          when: 'has_target');
+      expect(unknownTarget.single.field, 'intents[0].effects[0].target');
+
+      final unknownWhen = judge(
+          heal(', "select": {"rule": "strongest"}'),
+          when: 'hp_low');
+      expect(unknownWhen.single.field, 'intents[0].when');
+    });
+
     test('une Puissance posee sur le heros est refusee par le modele', () {
       final enemy = kEntityDescriptors[EntityCategory.enemy]!;
       final faults = validatorWith().validate(EntityDraft(

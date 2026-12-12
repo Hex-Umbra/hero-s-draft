@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flame/components.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
@@ -39,6 +40,8 @@ class EnemyCrest extends PositionComponent {
   Color? _hoverColor;
   List<StatusIconPainter> _statuses = const [];
   MorePillPainter? _more;
+  List<SupportMark> _shownMarks = const [];
+  List<SupportMarkPainter> _supportMarks = const [];
 
   /// La pastille sous la souris, qui prend le liseré de l'infobulle (§6.4).
   int? hoveredPip;
@@ -61,6 +64,10 @@ class EnemyCrest extends PositionComponent {
     _pips = [for (final pip in pips) _PipPainter(pip)];
     _pipRects = ornament.pipRects(
       valueWidths: [for (final pip in _pips) pip.valueWidth],
+      countPips: {
+        for (final (i, pip) in _pips.indexed)
+          if (pip.pip.isCount) i,
+      },
       bottom: layout.pipsBottom,
     );
     _hoverColor = hoverColor;
@@ -87,11 +94,21 @@ class EnemyCrest extends PositionComponent {
     _more = hiddenCount > 0 ? MorePillPainter(hiddenCount) : null;
   }
 
+  /// Les marques des soutiens qui visent l'ennemi, dans l'ordre du plateau
+  /// (A19) : leurs icônes et leurs couleurs ; vide, aucune. Les mêmes marques
+  /// ne recomposent pas leurs icônes à chaque état.
+  void setSupportMarks(List<SupportMark> marks) {
+    if (listEquals(marks, _shownMarks)) return;
+    _shownMarks = marks;
+    _supportMarks = [for (final mark in marks) SupportMarkPainter(mark)];
+  }
+
   void setMarkFiltering(FilterQuality quality) =>
       _mark.paint.filterQuality = quality;
 
   /// Ce que la zone de l'ennemi prend de sa pile (A5) : la barre, la marque,
-  /// les pastilles, les statuts montrés, le « +N » et la couronne.
+  /// les pastilles, les statuts montrés, le « +N », la couronne et les
+  /// marques des soutiens.
   List<Rect> get zoneRects => [
         layout.bar,
         layout.mark,
@@ -100,12 +117,16 @@ class EnemyCrest extends PositionComponent {
           Rect.fromCenter(center: center, width: statusPitch, height: statusPitch),
         if (_more != null) layout.morePill,
         if (championPulse != null) layout.championCrown(),
+        for (var i = 0; i < _supportMarks.length; i++) layout.supportMark(i),
       ];
 
   @override
   void render(Canvas canvas) {
     final pulse = championPulse;
     if (pulse != null) _paintChampionMark(canvas, pulse);
+    for (var i = 0; i < _supportMarks.length; i++) {
+      _supportMarks[i].paint(canvas, layout.supportMark(i));
+    }
     for (var i = 0; i < _pips.length; i++) {
       _pips[i].paint(canvas, _pipRects[i], hover: hoveredPip == i ? _hoverColor : null);
     }
@@ -136,9 +157,11 @@ class EnemyCrest extends PositionComponent {
 /// Une pastille d'intention dessinée (D17).
 class _PipPainter {
   _PipPainter(this.pip)
-      : _icon = pip.pierce
-            ? Glyph.pierce(pipIconSize, pip.color)
-            : Glyph.icon(pip.icon, pipIconSize, pip.color),
+      : _icon = switch (pip.icon) {
+          _ when pip.pierce => Glyph.pierce(pipIconSize, pip.color),
+          final icon? => Glyph.icon(icon, pipIconSize, pip.color),
+          null => null,
+        },
         _value = OutlinedLabel(
           pip.value,
           fontSize: pipFontSize,
@@ -149,14 +172,14 @@ class _PipPainter {
         );
 
   final IntentPip pip;
-  final Glyph _icon;
+  final Glyph? _icon;
   final OutlinedLabel _value;
 
   double get valueWidth => _value.size.width;
 
   void paint(Canvas canvas, Rect rect, {Color? hover}) {
     final frame = RRect.fromRectAndRadius(rect, const Radius.circular(pipRadius));
-    canvas.drawRRect(frame, Paint()..color = const Color(0xEB0C0A10));
+    canvas.drawRRect(frame, Paint()..color = OrnamentColors.pipFill);
     canvas.drawRRect(
       frame.deflate(1),
       Paint()
@@ -164,7 +187,12 @@ class _PipPainter {
         ..strokeWidth = hover == null ? 2 : 3
         ..color = hover ?? pip.color,
     );
-    _icon.paintCentered(canvas, Offset(rect.left + pipIconX, rect.center.dy));
+    final icon = _icon;
+    if (icon == null) {
+      _value.paintLeft(canvas, Offset(rect.left + pipCountPadX, rect.center.dy));
+      return;
+    }
+    icon.paintCentered(canvas, Offset(rect.left + pipIconX, rect.center.dy));
     _value.paintLeft(canvas, Offset(rect.left + pipValueX, rect.center.dy));
   }
 }

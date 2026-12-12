@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
 import 'champion_reveal.dart';
+import 'intent_texts.dart';
 import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
@@ -99,6 +100,37 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
 
     if (cardsToRemove.isNotEmpty || cardsToAdd.isNotEmpty) {
       game.layoutHand();
+    }
+  }
+
+  /// Vrai pendant la sélection du champion, jusqu'à l'arrêt de la couronne :
+  /// aucune marque de soutien ne se montre (A21).
+  bool _supportMarksHidden = false;
+
+  /// Cache ou montre les marques des soutiens ; chaque changement les
+  /// redessine.
+  void hideSupportMarks(bool hidden) {
+    if (hidden == _supportMarksHidden) return;
+    _supportMarksHidden = hidden;
+    refreshSupportMarks();
+  }
+
+  /// Pose sur chaque ennemi les marques des soutiens qui le visent (A19),
+  /// lues sur l'état que chaque ennemi montre : une cible absente de ce
+  /// rendu, ou morte, n'en porte pas. Chaque ennemi l'appelle quand il
+  /// applique un état, se charge ou meurt.
+  void refreshSupportMarks() {
+    final shown = [
+      for (final card in game.enemyCards)
+        if (!card.isDead) card,
+    ];
+    final board = [for (final card in shown) card.instance];
+    for (final card in shown) {
+      card.showSupportMarks(
+        _supportMarksHidden
+            ? const []
+            : IntentPips.supportMarks(card.instance, board),
+      );
     }
   }
 

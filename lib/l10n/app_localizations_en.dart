@@ -487,6 +487,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentHeal(int value) {
+    return 'Heal: +$value';
+  }
+
+  @override
   String cardDescDamage(int amount) {
     return 'Deals $amount damage.';
   }
@@ -991,6 +996,33 @@ class AppLocalizationsEn extends AppLocalizations {
     int value,
   ) {
     return 'On its turn, $enemy will summon a $summoned at its side (it has $current of $max).';
+  }
+
+  @override
+  String intentNoAllyExplanation(String enemy) {
+    return 'On its turn, $enemy will have no ally left to support.';
+  }
+
+  @override
+  String intentHealExplanation(String enemy, String target, int value) {
+    return 'On its turn, $enemy will heal $target for $value HP.';
+  }
+
+  @override
+  String intentGiveMightExplanation(String enemy, String target, int value) {
+    return 'On its turn, $enemy will give $target $value Might.';
+  }
+
+  @override
+  String intentAttackAfflictTwiceExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+    int otherAmount,
+    String otherStatus,
+  ) {
+    return 'On its turn, $enemy will attack the hero for $value damage and apply $amount $status and $otherAmount $otherStatus.';
   }
 
   @override
@@ -1534,6 +1566,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameSummon => 'Summon';
 
   @override
+  String get intentNameHeal => 'Heal';
+
+  @override
   String get intentNamePiercingAttack => 'Piercing Attack';
 
   @override
@@ -1569,6 +1604,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentSummon(String summoned, int current, int max) {
     return 'Will summon a $summoned at its side (it has $current of $max).';
+  }
+
+  @override
+  String get sheetIntentNoAlly => 'Will have no ally left to support.';
+
+  @override
+  String sheetIntentHeal(String target, int value) {
+    return 'Will heal $target for $value HP.';
+  }
+
+  @override
+  String sheetIntentGiveMight(String target, int value) {
+    return 'Will give $target $value Might.';
+  }
+
+  @override
+  String sheetIntentAttackAfflictTwice(
+    int value,
+    int amount,
+    String status,
+    int otherAmount,
+    String otherStatus,
+  ) {
+    return 'Will attack the hero for $value damage and apply $amount $status and $otherAmount $otherStatus.';
   }
 
   @override
@@ -1625,6 +1684,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentRuleConditionalOne(String summoned, String label) {
     return 'Summons if it has no $summoned; otherwise, $label.';
+  }
+
+  @override
+  String sheetRuleHeal(String target) {
+    return 'Heals $target';
+  }
+
+  @override
+  String sheetRuleMight(int value, String target) {
+    return 'Might +$value to $target';
+  }
+
+  @override
+  String get sheetRuleTargetMostWounded => 'the most wounded ally';
+
+  @override
+  String get sheetRuleTargetStrongest => 'the ally that hits hardest';
+
+  @override
+  String sheetRuleTargetMostWoundedMin(int minLost) {
+    return 'the most wounded ally, if it has lost at least $minLost% of its HP';
+  }
+
+  @override
+  String sheetIntentRuleTargetNext(String first, String next) {
+    return '$first; otherwise, $next';
+  }
+
+  @override
+  String sheetIntentRuleTarget(String clauses, String label) {
+    return '$clauses; with no ally, $label.';
   }
 
   @override

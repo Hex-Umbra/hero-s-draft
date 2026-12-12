@@ -1,7 +1,7 @@
 [
   {
     "version": "0.6.8",
-    "date": "2026-12-10",
+    "date": "2026-12-12",
     "title": "Le Carnet des Testeurs",
     "sections": [
       {
@@ -10,7 +10,11 @@
         "entries": [
           "Nouvelle section « Journal de partie » dans les Réglages : vos parties sont enregistrées pour aider à équilibrer le jeu.",
           "Un bouton exporte vos journaux de partie en un seul fichier zip, à envoyer au développeur.",
-          "Un interrupteur coupe l'enregistrement si vous préférez ne pas y participer."
+          "Un interrupteur coupe l'enregistrement si vous préférez ne pas y participer.",
+    "Six nouveaux ennemis rejoignent le bestiaire vers l'acte 16, dès l'acte 13 chez les élites et les boss : l'Élémentaire de feu, l'Élémentaire de givre, l'Élémentaire de foudre, le Chevalier spectral, le Chaman orc et le Docteur de la peste.",
+    "Chaque coup d'un Élémentaire brûle, gèle ou électrise ; les coups du Chevalier spectral traversent l'Armure ; le Docteur de la peste rend Vulnérable et affaiblit d'un seul coup.",
+    "Le Chaman orc soigne l'allié le plus blessé ou donne de la Puissance au plus fort ; seul, il frappe de son bâton. Une marque près de la barre de vie désigne l'ennemi qu'il va soutenir.",
+    "Une intention de plus de deux actions montre deux icônes puis un « +1 », et la fiche d'un ennemi dit qui il va soutenir."
         ]
       },
       {

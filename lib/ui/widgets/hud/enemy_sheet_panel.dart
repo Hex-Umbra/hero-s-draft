@@ -35,17 +35,15 @@ class EnemySheetPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final enemy = ref
-        .watch(combatProvider)
-        .enemies
-        .where((e) => e.id == enemyId)
-        .firstOrNull;
+    final board = ref.watch(combatProvider).enemies;
+    final enemy = board.where((e) => e.id == enemyId).firstOrNull;
     // Le reflet est différé : l'ennemi parti peut y rester une ou deux images.
     if (enemy == null) return const SizedBox.shrink();
 
     final l10n = AppLocalizations.of(context)!;
     final view = EnemySheetView.of(
       enemy,
+      board: board,
       charges: ref.watch(chargeCatalogProvider),
       l10n: l10n,
       locale: Localizations.localeOf(context).languageCode,

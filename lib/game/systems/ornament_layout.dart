@@ -32,15 +32,24 @@ const double pipValueX = 40.5;
 const double pipFontSize = 22;
 const double pipIconSize = 22;
 
+/// La marge de chaque côté du texte de la pastille de compte « +N », qui n'a
+/// pas d'icône (B267).
+const double pipCountPadX = 10;
+
 /// Les pastilles d'une intention, côte à côte à [pipGap], centrées sur
 /// [centerX], leur bas en [bottom] : une par largeur de texte de
-/// [valueWidths].
+/// [valueWidths]. Les pastilles de [countPips], sans icône, ne prennent que
+/// leur texte et sa marge ([pipCountPadX]).
 List<Rect> pipRects({
   required List<double> valueWidths,
   required double bottom,
   double centerX = 0,
+  Set<int> countPips = const {},
 }) {
-  final widths = [for (final width in valueWidths) pipBaseWidth + width];
+  final widths = [
+    for (final (i, width) in valueWidths.indexed)
+      countPips.contains(i) ? 2 * pipCountPadX + width : pipBaseWidth + width,
+  ];
   if (widths.isEmpty) return const [];
   final total =
       widths.reduce((a, b) => a + b) + pipGap * (widths.length - 1);
@@ -83,6 +92,16 @@ const double championCrownSize = 26;
 const double championCrownGap = 22;
 const double championCrownPulse = 0.4;
 const double championRingWidth = 2;
+
+/// La marque du soutien sur sa cible (spec P-05 vague 8, A19, B240 ;
+/// `maquettes_lot8.py:99-113`) : le rayon du médaillon, la largeur de son
+/// anneau, la taille de son icône, le cerne d'encre autour de lui, et l'écart
+/// entre deux médaillons qui se suivent vers la droite.
+const double supportMarkRadius = 15;
+const double supportMarkRing = 3;
+const double supportMarkIconSize = 20;
+const double supportMarkInk = 2;
+const double supportMarkGap = 2;
 
 /// L'or de la marque — anneau et aura — et le liseré sombre de l'anneau
 /// (`maquettes_champion.py:19-20`).
@@ -157,6 +176,21 @@ class EnemyStackLayout {
       center: Offset(bar.left - championCrownGap, bar.center.dy),
       width: side,
       height: side,
+    );
+  }
+
+  /// La marque [index] d'un soutien qui vise l'ennemi, cerne compris : le
+  /// symétrique de la couronne, à droite de la barre, à sa hauteur, la
+  /// première à [championCrownGap] de son bord droit, les suivantes vers la
+  /// droite (A19).
+  Rect supportMark(int index) {
+    const outer = supportMarkRadius + supportMarkInk;
+    return Rect.fromCircle(
+      center: Offset(
+        bar.right + championCrownGap + index * (2 * outer + supportMarkGap),
+        bar.center.dy,
+      ),
+      radius: outer,
     );
   }
 

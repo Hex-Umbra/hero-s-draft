@@ -25,6 +25,7 @@ class IntentTooltip extends StatelessWidget {
   const IntentTooltip({
     super.key,
     required this.enemy,
+    required this.board,
     required this.pips,
     required this.topClearance,
     required this.charges,
@@ -32,6 +33,9 @@ class IntentTooltip extends StatelessWidget {
   });
 
   final EnemyInstance enemy;
+
+  /// Le plateau du rendu, où le nom de la cible d'un soutien se lit.
+  final List<EnemyInstance> board;
   final Rect pips;
   final double topClearance;
   final ChargeCatalog charges;
@@ -90,6 +94,8 @@ class IntentTooltip extends StatelessWidget {
                     statusName: (id) =>
                         statusOrChargeName(id, charges, l10n, locale),
                     summon: IntentTexts.summonOf(enemy, locale),
+                    targetName:
+                        IntentTexts.targetNameOf(enemy, board, locale),
                   ),
                   style: skipped
                       ? const TextStyle(

@@ -75,11 +75,14 @@ class ChampionRevealEffect extends Effect {
 
   /// Pose le départ, avant la première image : aucune marque — le combat
   /// s'ouvre sans champion —, le champion à sa place X et à ses valeurs
-  /// d'escorte.
+  /// d'escorte. Les marques des soutiens se cachent jusqu'à l'arrêt de la
+  /// couronne : le champion, souvent le plus fort, serait désigné avant
+  /// (A21).
   void stage() {
     for (final card in _order) {
       card.showRevealMark(marked: false);
     }
+    _game.stateSyncSystem?.hideSupportMarks(true);
     champion.showEscort(_escort);
     if (plan.hasSwap) _game.enemySwap = _swap;
   }
@@ -101,6 +104,7 @@ class ChampionRevealEffect extends Effect {
         pulse: marked ? plan.stopPulseAt(t) : 0,
       );
     }
+    if (t >= plan.stopAt) _game.stateSyncSystem?.hideSupportMarks(false);
 
     var moved = false;
     if (plan.hasSwap) {
@@ -150,6 +154,7 @@ class ChampionRevealEffect extends Effect {
     if (_ended) return;
     _ended = true;
     if (identical(_game.enemySwap, _swap)) _game.enemySwap = null;
+    _game.stateSyncSystem?.hideSupportMarks(false);
     if (settle) {
       for (final card in _order) {
         card.endReveal();

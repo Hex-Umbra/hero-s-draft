@@ -31,6 +31,8 @@ phrase, « Invoque s'il n'a pas de Squelette ; sinon, … », et le Squelette se
 test qui fige « fewer than one rats » reste, sur la clé générale, qu'un invocateur à `max` 1 ne lit
 plus.
 
+**Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, livrée sur la branche `feat/v0.6.8-bestiaire-tier-4`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : une seconde condition, `has_target`, tient si le sélecteur de l'effet `ally` trouve une cible.
+
 ### Contexte
 
 Deux ennemis du tier 2 ne jouent pas un cycle fixe (B166) : le Rat alpha invoque tant qu'il a moins de

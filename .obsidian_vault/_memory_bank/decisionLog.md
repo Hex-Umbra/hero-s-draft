@@ -5,24 +5,25 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 > [!IMPORTANT]
 > **Index, jamais contenu.** Une ligne : numéro, titre court lié au fichier, statut, version, relations (remplace, amende, complète). Plafonds et contrôle : `.claude/skills/memory-bank-sync/check.mjs`. Un nouvel ADR prend le numéro `max(index) + 1` lu ici.
 
-**Vérifié le 2026-12-10** — 137 décisions, `ADR-001` à `ADR-137`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
+**Vérifié le 2026-12-12** — 138 décisions, `ADR-001` à `ADR-138`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
 
 | N° | Décision | Statut | Version | Relations |
 |:---|:---|:---:|:---:|:---|
+| ADR-138 | [Le Soutien et les Ennemis du Tier 4](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md) | ✅ | — | complète ADR-124, ADR-127, ADR-130 et ADR-136 |
 | ADR-137 | [Ce qu'un Test Garde : D77 Étendue aux Fonctions Pures, sans Valeur Livrée](../_adr/ADR-137-ce-qu-un-test-garde.md) | ✅ | — | amende ADR-113 ; complète ADR-133 |
-| ADR-136 | [La Difficulté sans Budget](../_adr/ADR-136-la-difficulte-sans-budget.md) | ✅ | — | remplace en partie ADR-134 ; amende ADR-107, ADR-127, ADR-129, ADR-131 et ADR-132 |
+| ADR-136 | [La Difficulté sans Budget](../_adr/ADR-136-la-difficulte-sans-budget.md) | ✅ | — | remplace en partie ADR-134 ; amende ADR-107, ADR-127, ADR-129, ADR-131 et ADR-132 ; complété par ADR-138 |
 | ADR-135 | [La Sélection du Champion d'Élite](../_adr/ADR-135-la-selection-du-champion-d-elite.md) | ✅ | — | complète ADR-134 et ADR-131 |
 | ADR-134 | [Le Moteur de la Difficulté](../_adr/ADR-134-le-moteur-de-la-difficulte.md) | ⚠️ | — | remplace ADR-028, ADR-066, ADR-070, ADR-071 et ADR-072 ; amende ADR-107, ADR-124, ADR-127 et ADR-129 ; remplacé en partie par ADR-136 |
 | ADR-133 | [La Méthode Allégée par Vagues : un Fichier de Lot Trié selon son Poids, à la Place de la Spec, des Plans et de leurs Boucles de Vérification](../_adr/ADR-133-la-methode-allegee-par-vagues.md) | ✅ | — | amende ADR-108 ; complète ADR-120 ; complété par ADR-137 |
 | ADR-132 | [Le Coup Perçant et les Ennemis du Tier 3](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md) | ✅ | — | complète ADR-124, ADR-129 et ADR-130 ; amendé par ADR-136 |
 | ADR-131 | [Les Phases d'un Ennemi](../_adr/ADR-131-les-phases-d-un-ennemi.md) | ✅ | — | complète ADR-124 et ADR-130 ; amendé par ADR-136 |
-| ADR-130 | [Le Choix d'Intention](../_adr/ADR-130-le-choix-d-intention.md) | ✅ | — | complète ADR-124 |
+| ADR-130 | [Le Choix d'Intention](../_adr/ADR-130-le-choix-d-intention.md) | ✅ | — | complète ADR-124 ; complété par ADR-138 |
 | ADR-129 | [Les Mécanismes du Tier 2](../_adr/ADR-129-les-mecanismes-du-tier-2.md) | ✅ | — | complète ADR-127, ADR-122 et ADR-124 ; amende ADR-125 ; amendé par ADR-134 |
 | ADR-128 | [L'Écran de Sélection du Héros](../_adr/ADR-128-l-ecran-de-selection-du-heros.md) | ✅ | — | amende ADR-099 ; complète ADR-090 et ADR-125 |
-| ADR-127 | [Les Mécanismes du Tier 1](../_adr/ADR-127-les-mecanismes-du-tier-1.md) | ✅ | — | complète ADR-124, ADR-125 et ADR-118 ; amende ADR-028 et ADR-071 ; amendé par ADR-134 |
+| ADR-127 | [Les Mécanismes du Tier 1](../_adr/ADR-127-les-mecanismes-du-tier-1.md) | ✅ | — | complète ADR-124, ADR-125 et ADR-118 ; amende ADR-028 et ADR-071 ; amendé par ADR-134 ; complété par ADR-138 |
 | ADR-126 | [Les Retouches des Tests de la Mise en Scène](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md) | ✅ | — | amende ADR-125 |
 | ADR-125 | [La Mise en Scène : le Plateau sans Fond ni Cadre](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) | ✅ | — | amende ADR-123 ; complète ADR-119, ADR-109 et ADR-114 ; points 6 et 10 amendés par ADR-126 ; point 5 amendé par ADR-129 |
-| ADR-124 | [Le Langage des Intentions](../_adr/ADR-124-le-langage-des-intentions.md) | ✅ | — | complète ADR-061 ; ; ; amendé par ADR-134 |
+| ADR-124 | [Le Langage des Intentions](../_adr/ADR-124-le-langage-des-intentions.md) | ✅ | — | complète ADR-061 ; amendé par ADR-134 ; complété par ADR-138 |
 | ADR-123 | [Le Cadre de Tier et la Carte d'Ennemi Composée](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md) | ✅ | — | amende ADR-121 et ADR-002 ; compositing et placement amendés par ADR-125 |
 | ADR-122 | [Un Combat Fini ne Rouvre Aucun Tour (S9)](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md) | ✅ | — |  |
 | ADR-121 | [L'Interface des Ennemis en Combat](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md) | ✅ | — | amende ADR-119 ; complète ADR-104, ADR-117 et ADR-013 ; amendé par ADR-123 ; amendé par ADR-125 |

@@ -167,6 +167,62 @@ void main() {
     }
   });
 
+  test('la Puissance donnee a un allie suit le m d attaque, celle qu on se '
+      'donne reste douce (B241)', () {
+    Map<String, dynamic> might(String target) => {
+          'type': 'apply_status',
+          'statusId': 'might',
+          'value': 3,
+          'duration': 99,
+          'target': target,
+          if (target == 'ally') 'select': {'rule': 'strongest'},
+        };
+    EnemyInstance slimeAt(double ratio) => CombatController.scaledEnemy(
+          shipped('slime'),
+          coefficient: 2.5,
+          attackRatio: ratio,
+          openTierSteps: 2,
+          families: registry.encounterRules!.families,
+        );
+
+    // 3 x 2,5 = 7,5, arrondi ; 3 x 2,5 x 0,8 = 6 ; soi : 3 + k.
+    expect(valueOf(slimeAt(1), might('ally')), 8);
+    expect(valueOf(slimeAt(0.8), might('ally')), 6);
+    expect(valueOf(slimeAt(1), might('self')), 5);
+    expect(valueOf(slimeAt(0.8), might('self')), 5);
+
+    // L'effet effectif garde sa cible, son sélecteur et sa durée.
+    final boosted = effective(slimeAt(1), might('ally'));
+    expect(boosted.target, EnemyEffectTarget.ally);
+    expect(boosted.select!.rule.key, 'strongest');
+    expect(boosted.effect.duration, 99);
+  });
+
+  test('le soin suit m comme l Armure', () {
+    final heal = {
+      'type': 'heal',
+      'value': 5,
+      'target': 'ally',
+      'select': {'rule': 'most_wounded', 'minLost': 25},
+    };
+    final armor = {'type': 'armor', 'value': 5, 'target': 'self'};
+    final slime = at('slime');
+
+    expect(valueOf(slime, heal), valueOf(slime, armor));
+    expect(valueOf(slime, heal), 13);
+    // Le ratio d'attaque du nœud n'y entre pas.
+    final elite = CombatController.scaledEnemy(
+      shipped('slime'),
+      coefficient: 2.5,
+      attackRatio: 0.8,
+      families: registry.encounterRules!.families,
+    );
+    expect(valueOf(elite, heal), 13);
+    // Au moins 1.
+    expect(valueOf(at('slime', m: 0.2), {...heal, 'value': 1}), 1);
+    expect(effective(slime, heal).select!.minLost, 25);
+  });
+
   test('telles qu ecrites : vol de vie en %, larcin 5, nombre de coups, '
       'chances', () {
     final slime = at('slime');

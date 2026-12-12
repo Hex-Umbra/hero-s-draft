@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/pierce_glyph.dart';
 import '../../systems/status_readout.dart';
@@ -12,6 +13,45 @@ abstract final class OrnamentColors {
   static const Color amber = Color(0xFFFFBF40);
   static const Color cyan = Color(0xFF00E5FF);
   static const Color ink = Color(0xFF0A080E);
+
+  /// Le fond sombre des pastilles d'intention et des marques du soutien.
+  static const Color pipFill = Color(0xEB0C0A10);
+}
+
+/// La marque d'un soutien sur sa cible (A19, B240) : un disque sombre cerné
+/// d'encre, son anneau et son icône à la couleur de la pastille du soutien
+/// (`maquettes_lot8.py:99-113`).
+class SupportMarkPainter {
+  SupportMarkPainter(SupportMark mark)
+      : _color = mark.color,
+        _icon = Glyph.icon(mark.icon, supportMarkIconSize, mark.color);
+
+  final Color _color;
+  final Glyph _icon;
+
+  /// [rect] est celui de `EnemyStackLayout.supportMark`, cerne compris.
+  void paint(Canvas canvas, Rect rect) {
+    final center = rect.center;
+    canvas.drawCircle(
+      center,
+      supportMarkRadius + supportMarkInk,
+      Paint()..color = OrnamentColors.ink,
+    );
+    canvas.drawCircle(
+      center,
+      supportMarkRadius,
+      Paint()..color = OrnamentColors.pipFill,
+    );
+    canvas.drawCircle(
+      center,
+      supportMarkRadius - supportMarkRing / 2,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = supportMarkRing
+        ..color = _color,
+    );
+    _icon.paintCentered(canvas, center);
+  }
 }
 
 /// Un texte cerné de sombre, comme les maquettes l'écrivent (`outlined`).

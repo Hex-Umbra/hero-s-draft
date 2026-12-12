@@ -647,10 +647,10 @@ void main() {
   });
 
   // La regle stricte des heros et la taille du canevas (spec 4.8), appliquees
-  // aux seuls sprites des tiers 2 et 3 ; les autres restent sous la regle
+  // aux seuls sprites des tiers 2 a 4 ; les autres restent sous la regle
   // tolerante ci-dessus. Au tier 3 (bestiaire, vague 6, B4 et B11), la
   // Gargouille en porte deux, la pierre et l'eveillee, chacun avec son ombre.
-  test('les sprites des tiers 2 et 3 : la regle stricte, sans tolerance, et '
+  test('les sprites des tiers 2 a 4 : la regle stricte, sans tolerance, et '
       'leur canevas (spec 4.8)', () async {
     const canvasByTier = <int, Map<String, (int, int)>>{
       2: {
@@ -672,6 +672,14 @@ void main() {
         'gargouille_animee/sprite_eveil': (222, 316),
         'orc/sprite': (318, 346),
       },
+      4: {
+        'elementaire_feu/sprite': (206, 346),
+        'elementaire_givre/sprite': (247, 346),
+        'elementaire_foudre/sprite': (236, 346),
+        'chevalier_spectral/sprite': (193, 346),
+        'chaman_orc/sprite': (222, 346),
+        'docteur_peste/sprite': (152, 316),
+      },
     };
     for (final MapEntry(key: tier, value: canvas) in canvasByTier.entries) {
       final offenders = <String>[];
@@ -680,7 +688,9 @@ void main() {
         final id = name.split('/').first;
         final sprite = 'assets/data/enemies/$name.png';
         final shadow = 'assets/data/enemies/${name}_shadow.png';
-        offenders.addAll(await _spriteFaults(id, sprite, shadow));
+        // L'Elementaire de foudre flotte : pas d'ombre, comme le Corbeau.
+        offenders.addAll(await _spriteFaults(id, sprite, shadow,
+            allowEmptyShadow: id == 'elementaire_foudre'));
         for (final file in [sprite, shadow]) {
           final (w, h, _) = await _decode(file);
           if ((w, h) != (width, height)) {
