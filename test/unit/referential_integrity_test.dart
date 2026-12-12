@@ -647,10 +647,10 @@ void main() {
   });
 
   // La regle stricte des heros et la taille du canevas (spec 4.8), appliquees
-  // aux seuls sprites des tiers 2 et 3 ; les autres restent sous la regle
+  // aux seuls sprites des tiers 2 a 4 ; les autres restent sous la regle
   // tolerante ci-dessus. Au tier 3 (bestiaire, vague 6, B4 et B11), la
   // Gargouille en porte deux, la pierre et l'eveillee, chacun avec son ombre.
-  test('les sprites des tiers 2 et 3 : la regle stricte, sans tolerance, et '
+  test('les sprites des tiers 2 a 4 : la regle stricte, sans tolerance, et '
       'leur canevas (spec 4.8)', () async {
     const canvasByTier = <int, Map<String, (int, int)>>{
       2: {
@@ -671,6 +671,14 @@ void main() {
         'gargouille_animee/sprite': (209, 316),
         'gargouille_animee/sprite_eveil': (222, 316),
         'orc/sprite': (318, 346),
+      },
+      4: {
+        'elementaire_feu/sprite': (206, 346),
+        'elementaire_givre/sprite': (247, 346),
+        'elementaire_foudre/sprite': (236, 346),
+        'chevalier_spectral/sprite': (193, 346),
+        'chaman_orc/sprite': (222, 346),
+        'docteur_peste/sprite': (152, 316),
       },
     };
     for (final MapEntry(key: tier, value: canvas) in canvasByTier.entries) {

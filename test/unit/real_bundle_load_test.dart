@@ -90,7 +90,13 @@ void main() {
     }
     for (final id in [
       'araignee_venimeuse',
+      'chaman_orc',
       'chevalier_dechu',
+      'chevalier_spectral',
+      'docteur_peste',
+      'elementaire_feu',
+      'elementaire_foudre',
+      'elementaire_givre',
       'corbeau_charognard',
       'gargouille_animee',
       'gobelin',
