@@ -10,7 +10,7 @@
 - **La marque du tier 5** : l'écusson et les gemmes de son cadre, dessiné le 24/11 (B81), passent sur la barre de PV (B102) ; elle s'affiche dès que le tier s'ouvre. Le cadre lui-même ne s'affiche plus (B101).
 - **Les dégâts différés** (#18) : une marque posée sur le héros, qui frappe plus tard.
 - **Le soin de soi** (#10) : il se construit ici, avec la Liche, son premier ennemi (B46, B68).
-- **Les ennemis de tier 5**, proposés le 27/07 comme des « quasi-boss » — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §6 :
+- **Les ennemis de tier 5**, proposés le 27/07 comme des « quasi-boss » ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §6 ; **la liste est confirmée le 12/12 (B266)** :
 
 | Ennemi | Mécanisme | Source |
 |:---|:---|:---|
@@ -22,7 +22,7 @@
 
 ## Prérequis — avant l'ouverture
 
-1. **La liste des ennemis**, confirmée, réduite ou complétée par le propriétaire.
+1. **La liste des ennemis**, confirmée, réduite ou complétée par le propriétaire — **fait le 12/12** : les cinq (B266) ; leurs familles restent à nommer.
 2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 5 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. Aucun n'existe. Les sprites se valident dans l'arc, sur les décors de leur lieu (B97) ; l'écusson et les gemmes du tier 5 sont dans `art_src/cadres/tier_5.aseprite` (B81, B102).
 3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient :
    - **un tier 5 ou un boss** : ce qui sépare un ennemi de tier 5, que le 27/07 appelait un « quasi-boss », d'un boss du tier à part (B47) ;

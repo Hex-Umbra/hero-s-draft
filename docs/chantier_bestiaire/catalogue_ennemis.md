@@ -28,7 +28,7 @@ Les quatre ennemis d'aujourd'hui ont un sprite en jeu, une peinture de 1696 × 2
 | 2 | 5 | `0.6.5` | 6 | 7 | confirmée (B164) | 7 / 7 |
 | 3 | 6 | `0.6.6` | 11 | 7 | confirmée (B185) | 7 / 7 |
 | 4 | 8 | `0.6.8` | 16 (B60) | 6 | confirmée (B237) | 6 / 6 |
-| 5 | 9 | `0.6.9` | 21 (B60) | 5 | à confirmer | 0 / 5 |
+| 5 | 9 | `0.6.9` | 21 (B60) | 5 | confirmée (B266) | 0 / 5 |
 | Boss | 10 | `0.7.0` | hors de l'échelle (B47) | aucun concept | — | — |
 | **Total** | | | | **34**, hors boss | | **29 / 34** |
 
@@ -103,7 +103,7 @@ Liste fixée. **Les neuf sont livrés en `0.6.4`** (vague 4, sur la branche `fea
 
 ## 6. Tier 5 — dès l'acte 21 — vague 9
 
-**Liste à confirmer** : [fiche de la vague 9](vague_9_tier_5.md). Concepts : le 27/07, qui les appelait des « quasi-boss ». Ses valeurs se fixent après la refonte de la difficulté (B69).
+**Liste confirmée le 12/12 (B266)**, ses familles encore à nommer ; [fiche de la vague 9](vague_9_tier_5.md). Concepts : le 27/07, qui les appelait des « quasi-boss ». Ses valeurs se fixent après la refonte de la difficulté (B69).
 
 | Ennemi | Famille (B2) | État | PV · dégâts · critique | XP · or | Intentions | Mécanismes | Sprite livré |
 |:---|:---|:---|:---|:---|:---|:---|:---|
