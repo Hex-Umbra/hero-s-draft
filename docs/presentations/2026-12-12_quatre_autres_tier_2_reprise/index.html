@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les quatre autres du tier 2 : la reprise</title>
+<meta name="claude:search" content="Maquette animée d'effets visuels de jeu vidéo en pixel art : les coups de cinq ennemis (rat, araignée, kobold, corbeau, gobelin) redessinés en gros pixels, avant et après.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · tier 2 · reprise des quatre autres</p>
+  <h1>Les quatre autres du tier 2 : un coup plus lourd, une matière par ennemi</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Une reprise de la maquette validée le 11/12 (B257), avec l'identité du tier 2 validée pour les trois bêtes (B262). <b>Les gestes ne changent pas</b> : le bond du Squelette, le trait et la fumée du Voleur, les pierres et la fissure du Golem, le jet et la croix du Zombie. <b>Ce qui change, c'est le coup</b> : une marque en gros pixels par action, un arrêt sur image, un héros qui recule dans l'axe du coup, la matière de l'ennemi pour débris, et l'icône de l'état à côté de la Puissance et de l'Armure. Tout reste fait par le moteur, sans planche d'images.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#change">Ce qui change</a><a href="#squelette">Squelette</a><a href="#voleur">Voleur</a><a href="#golem">Golem</a><a href="#zombie">Zombie</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+
+<section class="s" id="change"><h2>Ce qui change</h2>
+<div class="tablewrap"><table><thead><tr><th>Le point</th><th>Validé le 11/12 (B257)</th><th>Proposé</th></tr></thead><tbody>
+<tr><td>1. Le dessin du choc</td><td>Des formes lisses : une étoile, un anneau, des traits de lame en fuseau, un bouclier et des éclats tracés à la courbe.</td><td>Des gros pixels, comme les sprites, comme au tier 1 et comme les trois bêtes.</td></tr>
+<tr><td>2. Une marque par action</td><td>La même étoile sur les sept coups.</td><td>Le rond du bouclier, l'entaille de l'épée, l'armure qui se fend, l'entaille de la lame, les pointes de roche, l'éclaboussure, les griffures.</td></tr>
+<tr class="hit"><td>3. Le héros encaisse</td><td>Il descend de quelques pixels ; les pointes du Golem le soulèvent.</td><td>Un arrêt sur image de 0,10 à 0,14 s, puis il recule de 18 px dans l'axe du coup ; les pointes le soulèvent toujours de 30 px.</td></tr>
+<tr class="hit"><td>4. Les coups en deux temps</td><td>Les Poings du Golem et les Griffes du Zombie s'enchaînent sans pause.</td><td>Un arrêt par temps, le premier plus court : les poings au sol puis les pointes ; une main puis l'autre.</td></tr>
+<tr><td>5. La matière de l'ennemi</td><td>Des étincelles claires ou rouges pour presque tous.</td><td>Des esquilles d'os pour le Squelette, la fumée pour le Voleur, la pierre pour le Golem, la bile pour le Zombie. Un peu de cette matière tombe de lui avant le coup.</td></tr>
+<tr class="hit"><td>6. Rien ne reste sur le héros</td><td>La bile le nappe et coule près de deux secondes ; des bulles vertes montent.</td><td>La bile éclabousse, tombe au sol et s'y efface. Les plaies s'effacent en 0,3 s.</td></tr>
+<tr><td>7. Les états</td><td>Onze flèches violettes pour la Faiblesse, des bulles pour le Poison.</td><td>L'icône de la Faiblesse ou du Poison s'affiche à côté de la Puissance et de l'Armure ; cinq flèches, plus brèves, pour la Faiblesse.</td></tr>
+<tr><td>8. La lumière</td><td>Un halo bleu sur l'armure brisée et sur celle du Golem.</td><td>Aucun halo sur un coup : l'armure est un bouclier bleu en pixels, pour le héros comme pour le Golem.</td></tr>
+</tbody></table></div></section>
+
+<section class="s" id="squelette"><h2>Squelette</h2><div class="grid">
+<figure class="wide"><div class="frame"><canvas data-key="bouclier" data-view="scene"></canvas></div><figcaption><b>Coup de bouclier, proposé.</b> Quelques éclats d'os tombent de lui, il bondit et frappe en plein bouclier. Le rond du bouclier claque, blanc un instant ; l'image s'arrête, le héros recule vers le bas. L'icône de la Faiblesse s'affiche à côté de sa Puissance et de son Armure. Puis des esquilles d'os volent et cinq flèches violettes descendent.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b257" data-key="bouclier" data-view="choc"></canvas></div><figcaption><b>Validé le 11/12 (B257)</b>, à la taille du jeu : l'étoile, l'anneau, onze flèches.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="bouclier" data-view="choc"></canvas></div><figcaption><b>Proposé</b>, à la taille du jeu : le rond en pixels, les os, l'icône.</figcaption></figure>
+<figure class="wide"><div class="frame"><canvas data-key="epee" data-view="scene"></canvas></div><figcaption><b>Épée, proposé.</b> Il bondit, l'épée levée, et l'abat de haut en bas. L'entaille est tracée avec la lame, blanche tout l'arrêt (0,13 s), puis c'est une plaie rouge qui s'efface en 0,3 s.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b257" data-key="epee" data-view="haut"></canvas></div><figcaption><b>Validé le 11/12 (B257)</b> : un fuseau blanc lisse, l'étoile, une plaie qui reste 0,65 s.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="epee" data-view="haut"></canvas></div><figcaption><b>Proposé</b> : la même entaille, en pixels.</figcaption></figure>
+</div></section>
+
+<section class="s" id="voleur"><h2>Voleur des cryptes</h2><div class="grid">
+<figure class="wide"><div class="frame"><canvas data-key="brise" data-view="scene"></canvas></div><figcaption><b>Brise-armure, proposé.</b> L'armure du héros paraît : un bouclier bleu en pixels. Le Voleur s'élance et la traverse d'un trait. Au coup, il s'arrête sur le héros : l'armure se fend, blanche un instant. Puis elle vole en carrés bleus et il achève son trait.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b257" data-key="brise" data-view="choc"></canvas></div><figcaption><b>Validé le 11/12 (B257)</b> : un bouclier lisse, un halo bleu, l'étoile, l'anneau, des éclats en triangle.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="brise" data-view="choc"></canvas></div><figcaption><b>Proposé</b> : le bouclier et ses morceaux en pixels, sans halo.</figcaption></figure>
+<figure class="wide"><div class="frame"><canvas data-key="ombre" data-view="scene"></canvas></div><figcaption><b>Lame, proposé.</b> Il part en fumée, surgit à côté du héros et tranche. L'entaille est blanche tout l'arrêt ; le héros recule vers la gauche. Puis la fumée éclate sur la plaie, et il repart comme il est venu.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b257" data-key="ombre" data-view="choc"></canvas></div><figcaption><b>Validé le 11/12 (B257)</b> : un fuseau courbe, l'étoile, des étincelles rouges.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="ombre" data-view="choc"></canvas></div><figcaption><b>Proposé</b> : l'entaille en pixels, la fumée du Voleur pour débris.</figcaption></figure>
+</div></section>
+
+<section class="s" id="golem"><h2>Golem d'argile</h2><div class="grid">
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b257" data-key="pierres" data-view="golem"></canvas></div><figcaption><b>Armure, validé le 11/12 (B257)</b> : les pierres se collent à lui, puis un halo bleu remonte le long du corps.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="pierres" data-view="golem"></canvas></div><figcaption><b>Armure, proposé.</b> Les pierres ne changent pas. À la fin, le bouclier bleu de l'armure claque sur lui, blanc un instant : le même signe que l'armure du héros.</figcaption></figure>
+<figure class="wide"><div class="frame"><canvas data-key="poings" data-view="scene"></canvas></div><figcaption><b>Poings, proposé.</b> Un coup en deux temps. Il se dresse, de l'argile tombe de ses poings, et il s'écrase : un premier arrêt, court, quand les poings touchent le sol. La fissure court jusqu'au héros, les pointes de roche jaillissent : second arrêt, le plus long (0,14 s), les pointes blanches un instant, le héros soulevé.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b257" data-key="poings" data-view="sol"></canvas></div><figcaption><b>Validé le 11/12 (B257)</b> : des pointes lisses, l'étoile, des fentes tracées à la courbe.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="poings" data-view="sol"></canvas></div><figcaption><b>Proposé</b> : les mêmes pointes et la même fissure, en pixels.</figcaption></figure>
+</div></section>
+
+<section class="s" id="zombie"><h2>Zombie enragé</h2><div class="grid">
+<figure class="wide"><div class="frame"><canvas data-key="bile" data-view="scene"></canvas></div><figcaption><b>Bile, proposé.</b> Le jet ne change pas. Au coup, la bile éclabousse, blanche un instant ; l'image s'arrête, le héros recule vers la gauche, l'icône du Poison s'affiche. Puis la bile gicle, tombe au sol tant que le jet dure, et laisse à ses pieds une flaque qui s'efface.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b257" data-key="bile" data-view="choc"></canvas></div><figcaption><b>Validé le 11/12 (B257)</b> : la bile nappe le héros et coule près de deux secondes, des bulles montent.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="bile" data-view="choc"></canvas></div><figcaption><b>Proposé</b> : une éclaboussure, puis plus rien sur le héros.</figcaption></figure>
+<figure class="wide"><div class="frame"><canvas data-key="griffes" data-view="scene"></canvas></div><figcaption><b>Griffes, proposé.</b> Un coup en deux temps. Il se jette sur le héros, les bras levés. La première main griffe : un arrêt court, le héros recule vers la droite. La seconde s'abat en croix : l'arrêt est plus long, le héros recule vers la gauche, l'icône du Poison s'affiche. Les plaies s'effacent, la bile de ses mains tombe au sol.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b257" data-key="griffes" data-view="choc"></canvas></div><figcaption><b>Validé le 11/12 (B257)</b> : huit fuseaux, deux étoiles, des bulles vertes.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="griffes" data-view="choc"></canvas></div><figcaption><b>Proposé</b> : les huit griffures en pixels, blanches puis rouges.</figcaption></figure>
+</div></section>
+
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_quatre_autres_reprise.mp4#t=4" controls loop muted playsinline preload="metadata"></video></section>
+
+<section class="s" id="comment"><h2>Comment le réaliser</h2>
+<div class="tablewrap"><table><thead><tr><th>Le coup</th><th>Quand</th><th>L'arrêt</th><th>Tremblement</th><th>La marque</th><th>La matière</th></tr></thead><tbody>
+<tr class="hit"><td>Squelette, Coup de bouclier</td><td class="num">0,60 s</td><td class="num">0,12 s</td><td class="num">8 px</td><td>Le rond du bouclier, huit traits qui s'écartent</td><td>L'os</td></tr>
+<tr class="hit"><td>Squelette, Épée</td><td class="num">0,66 s</td><td class="num">0,13 s</td><td class="num">8 px</td><td>Une entaille, de la tête aux pieds</td><td>L'os</td></tr>
+<tr class="hit"><td>Voleur, Brise-armure</td><td class="num">0,48 s</td><td class="num">0,10 s</td><td class="num">6 px</td><td>Le bouclier bleu, fendu</td><td>Les morceaux de l'armure</td></tr>
+<tr class="hit"><td>Voleur, Lame</td><td class="num">0,64 s</td><td class="num">0,12 s</td><td class="num">6 px</td><td>Une entaille courbe, de l'épaule à la hanche</td><td>La fumée</td></tr>
+<tr><td>Golem, Armure</td><td class="num">1,06 s</td><td class="num">aucun</td><td class="num">2 px</td><td>Le bouclier bleu, sur lui</td><td>La pierre</td></tr>
+<tr class="hit"><td>Golem, Poings : au sol</td><td class="num">0,56 s</td><td class="num">0,05 s</td><td class="num">5 px</td><td>Un losange sous chaque poing</td><td>L'argile</td></tr>
+<tr class="hit"><td>Golem, Poings : les pointes</td><td class="num">0,81 s</td><td class="num">0,14 s</td><td class="num">9 px</td><td>Neuf pointes de roche, blanches un instant</td><td>La pierre</td></tr>
+<tr class="hit"><td>Zombie, Bile</td><td class="num">0,58 s</td><td class="num">0,10 s</td><td class="num">5 px</td><td>Une éclaboussure</td><td>La bile</td></tr>
+<tr class="hit"><td>Zombie, Griffes : la première main</td><td class="num">0,62 s</td><td class="num">0,06 s</td><td class="num">8 px</td><td>Quatre griffures, vers la droite</td><td>Le sang</td></tr>
+<tr class="hit"><td>Zombie, Griffes : la seconde main</td><td class="num">0,76 s</td><td class="num">0,11 s</td><td class="num">8 px</td><td>Quatre griffures, en croix</td><td>La bile</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Le héros</th><th>De</th><th>À</th><th>Ce qu'on voit</th></tr></thead><tbody>
+<tr class="engine"><td>L'arrêt sur image</td><td class="num">le coup</td><td class="num">+ 0,05 à 0,14 s</td><td>L'ennemi tient sa pose et tremble d'un pixel. La marque claque, blanche un instant. La matière ne s'envole qu'après.</td></tr>
+<tr class="engine"><td>Le recul</td><td class="num">le coup</td><td class="num">la fin de l'arrêt + 0,33 s</td><td>18 px dans l'axe du coup (13 px pour la première main du Zombie, 30 px vers le haut pour les pointes du Golem), tenu pendant l'arrêt, puis il revient. Sa barre de vie et ses boutons ne bougent pas.</td></tr>
+<tr class="engine"><td>La couleur du coup</td><td class="num">le coup</td><td class="num">la fin de l'arrêt + 0,29 s</td><td>Claire pour le bouclier et la pierre, rouge pour les lames et les griffes, bleue pour l'armure, verte pour la bile.</td></tr>
+<tr class="engine"><td>L'icône de l'état</td><td class="num">le dernier coup</td><td class="num">+ 1,7 s</td><td>La Faiblesse ou le Poison : elle claque en gros, puis reste à côté de la Puissance et de l'Armure.</td></tr>
+</tbody></table></div>
+<div class="prose"><p><b>L'arrêt sur image</b> est un simple retard : au coup, le temps de l'action s'arrête, puis reprend. Tout ce qui suit le coup arrive donc plus tard qu'en B257 : les pointes du Golem touchent à 0,81 s au lieu de 0,76 s, la seconde main du Zombie à 0,76 s au lieu de 0,70 s.</p>
+<p><b>Les marques sont tracées par le moteur</b>, sur une grille de 4 pixels : des traits, des losanges, des polygones remplis ligne à ligne. Le bouclier de l'armure, les pointes de roche et la fissure du Golem gardent le dessin de B257, repassé sur cette grille. Aucune image nouvelle n'est peinte.</p>
+<p><b>La fissure du Golem court plus vite</b> : elle atteint le héros en 0,12 s au lieu de 0,20 s, pour que les pointes soient toutes sorties à l'instant du coup, où l'image s'arrête.</p>
+<p><b>Ce qui ne change pas</b> : le repos des quatre, tous leurs gestes et leurs pièces découpées, la fumée du Voleur, les pierres du Golem, le jet du Zombie. Au repos, le signe du front du Golem et l'éclat de la lame du Voleur luisent toujours, comme en B257.</p></div>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : les mêmes choses qu'en B257 (les quatre ensemble ne sont pas un combat du jeu, les valeurs sont celles de l'acte 2). Les icônes de la Faiblesse et du Poison sont redessinées en pixels d'après celles du jeu, une courbe violette qui descend et une fiole verte ; leur place est approchée. Les dégâts des Griffes s'affichent à la seconde main.</p>
+  <div class="todo"><b>Validé par le propriétaire le 12/12</b> (B263), tel qu'il est ici. Remplace, dans B257, le coup de chaque action des quatre ennemis ; le repos et les gestes de B257 tiennent.</div></section>
+<footer><p>Sources : la maquette des quatre autres du 11/12 (B257), dont le moteur est gardé ici tel quel pour la comparaison ; la reprise des trois bêtes (B262) et celles du tier 1 (B260, B261) pour l'arrêt, le recul, l'icône et les outils en pixels ; <code>enemy.json</code> des quatre ennemis ; <code>effect_icons.json</code> ; P-56 de la feuille de route. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu_b257.js"></script>
+<script src="rendu.js"></script>
+<script>
+{
+const E = { neuf: window.EnnemisRendu, b257: window.EnnemisRenduB257 };
+const VIEWS = { scene: [150,60,1620,900,0.7], choc: [716,520,480,400,1], haut: [716,480,480,440,1], sol: [716,600,480,400,1], golem: [929,190,480,420,1] };
+/* La meme boucle des deux cotes d'une comparaison : la plus longue des deux. */
+const period = (key) => Math.max(E.neuf.CYCLES[key] || 0, E.b257.CYCLES[key] || 0);
+const ctxs = new Map();
+function sceneCtx(id) {
+  if (!ctxs.has(id)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(id, c.getContext("2d")); }
+  return ctxs.get(id);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.45 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, eng = cv.dataset.engine || "neuf", s = sceneCtx(eng + ":" + key), tt = t % period(key);
+  if (s.t !== tt) { E[eng].render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+Promise.all([E.neuf.load(), E.b257.load()]).then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>
