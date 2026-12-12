@@ -77,7 +77,7 @@ void main() {
       );
 
   EnemySheetView sheet(EnemyInstance e, AppLocalizations l10n) =>
-      EnemySheetView.of(e,
+      EnemySheetView.of(e, board: const [],
           charges: charges, l10n: l10n, locale: l10n.localeName);
 
   test('sans intention', () {

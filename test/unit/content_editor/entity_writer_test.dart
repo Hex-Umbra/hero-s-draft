@@ -462,7 +462,7 @@ void main() {
       // phase, cles dans un ordre que le gabarit ne dicte pas.
       const shipped = '{"id": "shaman", "name_fr": "Chaman", '
           '"name_en": "Shaman", "tier": 4, "maxHp": 60, "baseDamage": 10, '
-          '"critChance": 0, "xp": 80, "gold": 30, '
+          '"critChance": 0, '
           '"spritePath": "assets/data/enemies/shaman/sprite.png", '
           '"shadowPath": "assets/data/enemies/shaman/sprite_shadow.png", '
           '"intents": [{"name_fr": "Soin", "name_en": "Heal", '

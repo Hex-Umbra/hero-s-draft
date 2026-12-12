@@ -78,7 +78,7 @@ class EnemySheetView {
   /// de la cible d'un soutien se cherche (A23).
   static EnemySheetView of(
     EnemyInstance enemy, {
-    Iterable<EnemyInstance> board = const [],
+    required Iterable<EnemyInstance> board,
     required ChargeCatalog charges,
     required AppLocalizations l10n,
     required String locale,

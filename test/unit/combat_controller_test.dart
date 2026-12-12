@@ -2298,7 +2298,7 @@ void main() {
     test('la cible tuee par le Feu du debut de phase : le soin va a la '
         'nouvelle', () {
       start();
-      final x = brute('X', pv: 10);
+      final x = brute('X', pv: 1);
       pose([
         shaman('S', announced: shamanHeal, target: 'X'),
         brute('Y', pv: 60),

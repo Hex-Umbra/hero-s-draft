@@ -1677,6 +1677,7 @@ void main() {
           );
           final sheet = EnemySheetView.of(
             carrier,
+            board: const [],
             charges: registry.charges,
             l10n: l10n,
             locale: l10n.localeName,

@@ -20,7 +20,7 @@ abstract final class OrnamentColors {
 
 /// La marque d'un soutien sur sa cible (A19, B240) : un disque sombre cerné
 /// d'encre, son anneau et son icône à la couleur de la pastille du soutien
-/// (`maquettes_tier4.py:146-155`).
+/// (`maquettes_lot8.py:99-113`).
 class SupportMarkPainter {
   SupportMarkPainter(SupportMark mark)
       : _color = mark.color,
