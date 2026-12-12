@@ -18,6 +18,12 @@ class EnemyInstance {
   final EnemyIntent? currentIntent;
   final int intentStep;
 
+  /// L'id de l'allié que vise son intention annoncée, quand elle porte un
+  /// effet vers un allié (bestiaire, vague 8, A7) ; nul sinon, ou sans cible.
+  /// Le soin et le renfort se résolvent sur lui (A11). Jamais sauvegardé : un
+  /// combat ne l'est pas (A16).
+  final String? intentTargetId;
+
   /// L'indice de sa phase (bestiaire, vague 6, A4) : 0 pour la racine
   /// `intents`, `i` pour `data.phases[i - 1]`.
   final int phaseIndex;
@@ -143,7 +149,8 @@ class EnemyInstance {
     return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
   }
 
-  /// [effect], chaque champ à sa famille (A17) : la famille PV vaut
+  /// [effect], chaque champ à la famille de sa ligne — type, statut et cible
+  /// (A17 ; vague 8, A6) : la famille PV vaut
   /// arrondi(valeur × m), au moins 1 ; l'attaque, arrondi(valeur × m × ratio)
   /// (B226) ; l'amortie, arrondi(valeur × m^exposant) (B227) ; la douce,
   /// valeur + k ; telle qu'écrite, ou sans famille, ou sans table, la valeur
@@ -152,8 +159,10 @@ class EnemyInstance {
     final table = families;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;
+    final ally = effect.target == EnemyEffectTarget.ally;
     return effect.withScaledFields(
-      (field, value) => switch (table.familyOf(type, statusId, field)) {
+      (field, value) =>
+          switch (table.familyOf(type, statusId, field, ally: ally)) {
         EffectFamily.hp => max(1, (value * coefficient).round()),
         EffectFamily.attack => max(1, (value * attackCoefficient).round()),
         EffectFamily.damped =>
@@ -184,6 +193,7 @@ class EnemyInstance {
     required this.stats,
     this.currentIntent,
     this.intentStep = 0,
+    this.intentTargetId,
     this.phaseIndex = 0,
     this.isBoss = false,
     this.loot = 0,
@@ -208,6 +218,7 @@ class EnemyInstance {
     EntityStats? stats,
     EnemyIntent? currentIntent,
     int? intentStep,
+    String? intentTargetId,
     int? phaseIndex,
     bool? isBoss,
     int? loot,
@@ -224,6 +235,7 @@ class EnemyInstance {
     int? xpReward,
     int? goldReward,
     bool clearIntent = false,
+    bool clearIntentTarget = false,
     bool clearPackRole = false,
   }) {
     return EnemyInstance(
@@ -232,6 +244,10 @@ class EnemyInstance {
       stats: stats ?? this.stats,
       currentIntent: clearIntent ? null : (currentIntent ?? this.currentIntent),
       intentStep: intentStep ?? this.intentStep,
+      // Une intention effacée emporte sa cible.
+      intentTargetId: clearIntent || clearIntentTarget
+          ? null
+          : (intentTargetId ?? this.intentTargetId),
       phaseIndex: phaseIndex ?? this.phaseIndex,
       isBoss: isBoss ?? this.isBoss,
       loot: loot ?? this.loot,

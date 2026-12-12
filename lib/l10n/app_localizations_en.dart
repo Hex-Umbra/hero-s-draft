@@ -487,6 +487,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentHeal(int value) {
+    return 'Heal: +$value';
+  }
+
+  @override
   String cardDescDamage(int amount) {
     return 'Deals $amount damage.';
   }
@@ -991,6 +996,11 @@ class AppLocalizationsEn extends AppLocalizations {
     int value,
   ) {
     return 'On its turn, $enemy will summon a $summoned at its side (it has $current of $max).';
+  }
+
+  @override
+  String intentNoAllyExplanation(String enemy) {
+    return 'On its turn, $enemy will have no ally left to support.';
   }
 
   @override
@@ -1534,6 +1544,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameSummon => 'Summon';
 
   @override
+  String get intentNameHeal => 'Heal';
+
+  @override
   String get intentNamePiercingAttack => 'Piercing Attack';
 
   @override
@@ -1570,6 +1583,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String sheetIntentSummon(String summoned, int current, int max) {
     return 'Will summon a $summoned at its side (it has $current of $max).';
   }
+
+  @override
+  String get sheetIntentNoAlly => 'Will have no ally left to support.';
 
   @override
   String sheetIntentAttackAfflict(int value, int amount, String status) {

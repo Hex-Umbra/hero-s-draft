@@ -299,6 +299,8 @@ class EnemySheetView {
       IntentKind.breakArmor => l10n.sheetIntentBreakArmor(value),
       IntentKind.summon =>
         l10n.sheetIntentSummon(summon!.name, summon.current, summon.max),
+      // La phrase sans cible (B268).
+      IntentKind.heal => l10n.sheetIntentNoAlly,
     };
   }
 }

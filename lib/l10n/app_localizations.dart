@@ -887,6 +887,12 @@ abstract class AppLocalizations {
   /// **'Summon: +{value}'**
   String intentSummon(int value);
 
+  /// Label of an enemy's heal intent, given to an ally, with the hit points it restores.
+  ///
+  /// In en, this message translates to:
+  /// **'Heal: +{value}'**
+  String intentHeal(int value);
+
   /// No description provided for @cardDescDamage.
   ///
   /// In en, this message translates to:
@@ -1631,6 +1637,12 @@ abstract class AppLocalizations {
     int value,
   );
 
+  /// Sentence of the tooltip on an enemy's support intent (a heal or Might given to an ally) when no ally is targeted.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will have no ally left to support.'**
+  String intentNoAllyExplanation(String enemy);
+
   /// Tooltip label of a multi-hit attack intent: the kind name, then damage per hit times the number of hits.
   ///
   /// In en, this message translates to:
@@ -2350,6 +2362,12 @@ abstract class AppLocalizations {
   /// **'Summon'**
   String get intentNameSummon;
 
+  /// No description provided for @intentNameHeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Heal'**
+  String get intentNameHeal;
+
   /// No description provided for @intentNamePiercingAttack.
   ///
   /// In en, this message translates to:
@@ -2397,6 +2415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will summon a {summoned} at its side (it has {current} of {max}).'**
   String sheetIntentSummon(String summoned, int current, int max);
+
+  /// No description provided for @sheetIntentNoAlly.
+  ///
+  /// In en, this message translates to:
+  /// **'Will have no ally left to support.'**
+  String get sheetIntentNoAlly;
 
   /// No description provided for @sheetIntentAttackAfflict.
   ///

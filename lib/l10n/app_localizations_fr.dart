@@ -489,6 +489,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentHeal(int value) {
+    return 'Soin : +$value';
+  }
+
+  @override
   String cardDescDamage(int amount) {
     return 'Inflige $amount dégâts.';
   }
@@ -1010,6 +1015,11 @@ class AppLocalizationsFr extends AppLocalizations {
       one: 'un $summoned',
     );
     return 'À son tour, $enemy invoquera $_temp0 à ses côtés (il en a $current sur $max).';
+  }
+
+  @override
+  String intentNoAllyExplanation(String enemy) {
+    return 'À son tour, $enemy n\'aura plus d\'allié à soutenir.';
   }
 
   @override
@@ -1584,6 +1594,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameSummon => 'Invocation';
 
   @override
+  String get intentNameHeal => 'Soin';
+
+  @override
   String get intentNamePiercingAttack => 'Attaque perçante';
 
   @override
@@ -1632,6 +1645,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String sheetIntentSummon(String summoned, int current, int max) {
     return 'Invoquera un $summoned à ses côtés (il en a $current sur $max).';
   }
+
+  @override
+  String get sheetIntentNoAlly => 'N\'aura plus d\'allié à soutenir.';
 
   @override
   String sheetIntentAttackAfflict(int value, int amount, String status) {

@@ -38,6 +38,18 @@ class EnemyCast {
     }
     return null;
   }
+
+  /// L'allié que vise l'intention annoncée du lanceur, lu sur son instance et
+  /// relu dans l'état du combat (bestiaire, vague 8, A11) ; `null` sans
+  /// cible, si elle n'y est plus, ou à 0 PV : l'effet se perd (A13).
+  EnemyInstance? get allyTarget {
+    final id = caster?.intentTargetId;
+    if (id == null) return null;
+    for (final enemy in combat.currentState.enemies) {
+      if (enemy.id == id) return enemy.stats.currentPv > 0 ? enemy : null;
+    }
+    return null;
+  }
 }
 
 /// L'interprète côté ennemi : lance des effets déjà effectifs, un à un.

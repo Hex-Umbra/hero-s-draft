@@ -66,7 +66,9 @@ class GainArmorStrategy extends EnemyEffectStrategy {
   }
 }
 
-/// `apply_status` sur soi.
+/// `apply_status` sur soi, vers le héros, ou vers l'allié que vise
+/// l'intention : la Puissance donnée porte le nom du lanceur, comme celle
+/// qu'il se donne (bestiaire, vague 8, A11).
 class ApplyStatusStrategy extends EnemyEffectStrategy {
   const ApplyStatusStrategy();
 
@@ -84,6 +86,18 @@ class ApplyStatusStrategy extends EnemyEffectStrategy {
         )!;
         cast.combat.updateEnemy(
           caster.copyWith(stats: caster.stats.addStatus(status)),
+        );
+      case EnemyEffectTarget.ally:
+        final target = cast.allyTarget;
+        if (target == null) return;
+        final status = EffectResolver.createStatus(
+          statusId,
+          effect.effect.value,
+          effect.effect.duration ?? 1,
+          sourceId: StatusSource.enemy(cast.caster!.data.id),
+        )!;
+        cast.combat.updateEnemy(
+          target.copyWith(stats: target.stats.addStatus(status)),
         );
       case EnemyEffectTarget.hero:
         final charge = cast.charges[statusId];
@@ -125,6 +139,28 @@ class DrainStrategy extends EnemyEffectStrategy {
       caster.copyWith(
         stats: stats.copyWith(
           currentPv: math.min(stats.maxPv, stats.currentPv + healed),
+        ),
+      ),
+    );
+  }
+}
+
+/// `heal` vers l'allié que vise l'intention (bestiaire, vague 8, A11) : ses
+/// PV plus la valeur, bornés à ses PV max comme le vol de vie ; rien sans
+/// cible ni sur une cible à 0 PV (A13). Un soin ne fait reculer aucune phase.
+class HealAllyStrategy extends EnemyEffectStrategy {
+  const HealAllyStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.target == EnemyEffectTarget.ally);
+    final target = cast.allyTarget;
+    if (target == null) return;
+    final stats = target.stats;
+    cast.combat.updateEnemy(
+      target.copyWith(
+        stats: stats.copyWith(
+          currentPv: math.min(stats.maxPv, stats.currentPv + effect.effect.value),
         ),
       ),
     );
@@ -185,4 +221,5 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'steal_gold': StealGoldStrategy(),
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),
+  'heal': HealAllyStrategy(),
 };

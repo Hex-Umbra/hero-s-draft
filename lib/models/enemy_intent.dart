@@ -1,14 +1,16 @@
 import 'package:meta/meta.dart';
 
 import 'data/card_data.dart';
+import 'data/target_selector.dart';
 
 /// Une intention : ses effets, dans l'ordre où ils se résolvent (spec P-05
 /// vague 3, §4.2). Le cycle d'un ennemi est sa liste `intents` (A2).
 @immutable
 class EnemyIntent {
   /// Le nombre d'effets qu'une intention porte au plus : un coup et son
-  /// complément (spec P-05 vague 4, §4.2).
-  static const int maxEffects = 2;
+  /// complément (spec P-05 vague 4, §4.2), ou un coup et deux altérations à
+  /// durée distinctes (bestiaire, vague 8, A15).
+  static const int maxEffects = 3;
 
   final List<EnemyEffect> effects;
 
@@ -46,8 +48,10 @@ class EnemyIntent {
 
   /// Refuse l'ancien format — `type` ou `value` à la racine (A15) —, toute
   /// autre clé que [_admittedKeys], et `effects` absente, vide ou de plus de
-  /// [maxEffects] effets (A5), puis un complément en tête, un second effet qui
-  /// n'en est pas un, ou un complément qui ne suit pas un coup ; enfin un
+  /// [maxEffects] effets (A5), puis un complément en tête, un effet suivant
+  /// qui n'en est pas un, ou un complément qui ne suit pas un coup ; à trois
+  /// effets, un deuxième ou un troisième qui n'est pas une altération à durée
+  /// vers le héros, ou deux fois le même statut (vague 8, A15) ; enfin un
   /// `weight` qui n'est pas un entier d'au moins 1, une condition inconnue, et
   /// `can_summon` sur une intention qui n'invoque pas, et un seul des deux
   /// noms, ou un nom vide.
@@ -84,14 +88,15 @@ class EnemyIntent {
         'jamais seul ni en tête',
       );
     }
-    if (effects.length == 2) {
+    if (effects.length > 1) {
       final first = effects[0];
-      final second = effects[1];
-      if (second.line!.role == CastableRole.lead) {
-        throw FormatException(
-          "un second effet est un complément d'un coup — "
-          "`${second.effect.type}` n'en est pas un",
-        );
+      for (final follow in effects.skip(1)) {
+        if (follow.line!.role == CastableRole.lead) {
+          throw FormatException(
+            "un second effet est un complément d'un coup — "
+            "`${follow.effect.type}` n'en est pas un",
+          );
+        }
       }
       if (first.effect.type != 'damage' ||
           first.target != EnemyEffectTarget.hero) {
@@ -106,6 +111,7 @@ class EnemyIntent {
         );
       }
     }
+    if (effects.length == 3) _checkTwoAfflictions(effects[1], effects[2]);
     final weight = json['weight'];
     if (weight != null && (weight is! int || weight < 1)) {
       throw const FormatException('`weight` est un entier, au moins 1');
@@ -145,6 +151,28 @@ class EnemyIntent {
     );
   }
 
+  /// À trois effets (vague 8, A15) : le deuxième et le troisième sont des
+  /// altérations à durée vers le héros — la ligne de [EnemyEffect.castable]
+  /// qui exige une durée —, de statuts distincts.
+  static void _checkTwoAfflictions(EnemyEffect second, EnemyEffect third) {
+    for (final follow in [second, third]) {
+      if (follow.line!.needsDuration != true) {
+        final status = follow.effect.statusId;
+        throw FormatException(
+          'à trois effets, le deuxième et le troisième sont des altérations à '
+          'durée vers le héros — `${follow.effect.type}`'
+          "${status == null ? '' : ' (`$status`)'} n'en est pas une",
+        );
+      }
+    }
+    if (second.effect.statusId == third.effect.statusId) {
+      throw FormatException(
+        'à trois effets, deux altérations distinctes — '
+        '`${second.effect.statusId}` deux fois',
+      );
+    }
+  }
+
   Map<String, dynamic> toJson() => {
         'name_fr': ?nameFr,
         'name_en': ?nameEn,
@@ -178,8 +206,9 @@ enum IntentCondition {
 /// première dont la condition `when` tient.
 enum IntentMode { cycle, weighted, conditional }
 
-/// Qui un effet d'ennemi vise : le héros, ou le lanceur lui-même.
-enum EnemyEffectTarget { hero, self }
+/// Qui un effet d'ennemi vise : le héros, le lanceur lui-même, ou un allié,
+/// que le sélecteur `select` de l'effet désigne (bestiaire, vague 8, A1).
+enum EnemyEffectTarget { hero, self, ally }
 
 /// Le rôle d'une ligne dans une intention : un effet de tête, ou le complément
 /// qui suit un coup.
@@ -218,7 +247,8 @@ class CastableEffect {
 
 /// Un effet de carte, plus la cible qu'il vise. Un `damage` peut porter `hits`
 /// coups, et, vers le héros, `pierce` ; un `summon` nomme l'ennemi qu'il
-/// invoque et le plus d'invoqués vivants (spec P-05 vague 5, A14) ; les autres
+/// invoque et le plus d'invoqués vivants (spec P-05 vague 5, A14) ; un effet
+/// vers un allié porte son sélecteur (bestiaire, vague 8, A1) ; les autres
 /// clés d'un effet de carte ne se lisent pas ici.
 @immutable
 class EnemyEffect {
@@ -236,12 +266,17 @@ class EnemyEffect {
   /// A27) ; nulle sur un coup ordinaire et sur tout autre effet.
   final int? pierce;
 
+  /// Le sélecteur d'un effet vers `ally` (vague 8, A1), exigé sur lui seul ;
+  /// nul sur tout autre effet.
+  final TargetSelector? select;
+
   const EnemyEffect(
     this.effect,
     this.target, {
     this.enemyId,
     this.max,
     this.pierce,
+    this.select,
   });
 
   /// La table des effets qu'un ennemi sait lancer : l'unique déclaration, lue
@@ -294,6 +329,15 @@ class EnemyEffect {
       EnemyEffectTarget.self,
       role: CastableRole.lead,
     ),
+    // Le soutien (vague 8, A4) : seul dans son intention, une cible par
+    // intention ; ni soin de soi, ni Armure à un allié.
+    CastableEffect('heal', EnemyEffectTarget.ally, role: CastableRole.lead),
+    CastableEffect(
+      'apply_status',
+      EnemyEffectTarget.ally,
+      statusIds: {'might'},
+      role: CastableRole.lead,
+    ),
   ];
 
   /// La ligne de [castable] qui admet cet effet ; nulle hors de la table.
@@ -310,13 +354,16 @@ class EnemyEffect {
     'enemyId',
     'max',
     'pierce',
+    'select',
   ];
 
   /// Lit un effet d'ennemi. Refuse, dans l'ordre : une clé hors des clés
-  /// admises, `target` absente ou inconnue, `statusId` ou `duration` sur un
-  /// effet qui n'est pas `apply_status`, `enemyId` ou `max` hors d'un
-  /// `summon`, un `summon` sans l'un ou l'autre, `pierce` hors d'un `damage`
-  /// vers le héros ou hors de 1 à 100, puis tout effet absent de [castable].
+  /// admises, `target` absente ou inconnue, `ally` sans `select`, `select`
+  /// hors d'un effet vers `ally` ou fautif (`TargetSelector.fromJson`),
+  /// `statusId` ou `duration` sur un effet qui n'est pas `apply_status`,
+  /// `enemyId` ou `max` hors d'un `summon`, un `summon` sans l'un ou l'autre,
+  /// `pierce` hors d'un `damage` vers le héros ou hors de 1 à 100, puis tout
+  /// effet absent de [castable].
   factory EnemyEffect.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -329,7 +376,7 @@ class EnemyEffect {
     final rawTarget = json['target'];
     if (rawTarget == null) {
       throw const FormatException(
-        "`target` est exigée sur un effet d'ennemi : `hero` ou `self`",
+        "`target` est exigée sur un effet d'ennemi : `hero`, `self` ou `ally`",
       );
     }
     final target = EnemyEffectTarget.values
@@ -337,9 +384,21 @@ class EnemyEffect {
         .firstOrNull;
     if (target == null) {
       throw FormatException(
-        'cible `$rawTarget` inconnue : `hero` ou `self`',
+        'cible `$rawTarget` inconnue : `hero`, `self` ou `ally`',
       );
     }
+    final isAlly = target == EnemyEffectTarget.ally;
+    if (isAlly && !json.containsKey('select')) {
+      throw const FormatException(
+        '`ally` exige `select` : le sélecteur qui désigne l\'allié',
+      );
+    }
+    if (!isAlly && json.containsKey('select')) {
+      throw const FormatException(
+        '`select` ne se lit que sur un effet vers `ally`',
+      );
+    }
+    final select = isAlly ? TargetSelector.fromJson(json['select']) : null;
     if (json['type'] != 'apply_status') {
       for (final key in const ['statusId', 'duration']) {
         if (json.containsKey(key)) {
@@ -380,6 +439,7 @@ class EnemyEffect {
       enemyId: enemyId as String?,
       max: max as int?,
       pierce: pierce as int?,
+      select: select,
     );
     final line = effect.line;
     if (line == null) {
@@ -421,7 +481,7 @@ class EnemyEffect {
     }
     final status = effect.effect.statusId;
     final label = status == null ? '`${line.type}`' : '`${line.type}` (`$status`)';
-    if ((line.type == 'damage' || line.type == 'armor' || line.type == 'apply_status') &&
+    if (const ['damage', 'armor', 'apply_status', 'heal'].contains(line.type) &&
         value < 1) {
       throw FormatException(
         '$label : `value` est lue par les familles, au moins 1 — reçu $value',
@@ -463,6 +523,7 @@ class EnemyEffect {
         'max': ?max,
         'pierce': ?pierce,
         'target': target.name,
+        'select': ?select?.toJson(),
       };
 
   EnemyEffect withValue(int value) => EnemyEffect(
@@ -471,6 +532,7 @@ class EnemyEffect {
         enemyId: enemyId,
         max: max,
         pierce: pierce,
+        select: select,
       );
 
   /// Cet effet, chacun de ses champs chiffrés — `value`, `duration`, `hits`,
@@ -494,6 +556,7 @@ class EnemyEffect {
       enemyId: enemyId,
       max: max,
       pierce: pierce == null ? null : scale('pierce', pierce),
+      select: select,
     );
   }
 }
@@ -511,7 +574,10 @@ enum IntentKind {
   defend,
   buff,
   breakArmor,
-  summon;
+  summon,
+
+  /// Un soin rendu à un allié (vague 8, A17) : le cœur rose.
+  heal;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
   /// ici et nulle part ailleurs.
@@ -542,6 +608,8 @@ enum IntentKind {
         return breakArmor;
       case 'summon':
         return summon;
+      case 'heal':
+        return heal;
       case 'apply_status' when effect.effect.statusId == 'might':
         return buff;
     }

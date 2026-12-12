@@ -99,6 +99,7 @@ extension IntentKindLabels on IntentKind {
         IntentKind.buff => l10n.intentBuff(value),
         IntentKind.breakArmor => l10n.intentBreakArmor(value),
         IntentKind.summon => l10n.intentSummon(value),
+        IntentKind.heal => l10n.intentHeal(value),
       };
 
   /// Le nom sans valeur, celui de la fiche.
@@ -112,6 +113,7 @@ extension IntentKindLabels on IntentKind {
         IntentKind.buff => l10n.intentNameBuff,
         IntentKind.breakArmor => l10n.intentNameBreakArmor,
         IntentKind.summon => l10n.intentNameSummon,
+        IntentKind.heal => l10n.intentNameHeal,
       };
 }
 

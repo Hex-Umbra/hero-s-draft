@@ -148,6 +148,14 @@ class EnemyData implements AudioSource {
             (spritePath: phase.spritePath!, shadowPath: phase.shadowPath!),
       ];
 
+  /// Vrai s'il est un soutien (bestiaire, vague 8, A3) : une de ses listes,
+  /// phases comprises, porte un effet vers un allié. Un soutien n'est jamais
+  /// l'allié d'un autre.
+  bool get isSupport => allIntents.any(
+        (intent) => intent.effects
+            .any((effect) => effect.target == EnemyEffectTarget.ally),
+      );
+
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
   /// aucun.

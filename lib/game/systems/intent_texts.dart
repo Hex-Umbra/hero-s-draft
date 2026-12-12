@@ -104,6 +104,9 @@ abstract final class IntentPips {
         IntentKind.breakArmor =>
           (Icons.remove_moderator, const Color(0xFFFF6E40)),
         IntentKind.summon => (Icons.group_add, const Color(0xFFE040FB)),
+        // Le cœur rose du soin des cartes, distinct du cœur vert du vol de
+        // vie (B266).
+        IntentKind.heal => (Icons.favorite_rounded, Colors.pinkAccent),
       };
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
@@ -238,6 +241,8 @@ abstract final class IntentTexts {
           summon.max,
           value,
         ),
+      // La phrase sans cible (B268).
+      IntentKind.heal => l10n.intentNoAllyExplanation(enemyName),
     };
   }
 
