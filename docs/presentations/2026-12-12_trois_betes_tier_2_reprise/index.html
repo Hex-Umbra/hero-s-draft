@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les trois bêtes du tier 2 : la reprise</title>
+<meta name="claude:search" content="Maquette animée d'effets visuels de jeu vidéo en pixel art : les coups de cinq ennemis (rat, araignée, kobold, corbeau, gobelin) redessinés en gros pixels, avant et après.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · tier 2 · reprise des trois bêtes</p>
+  <h1>Les trois bêtes du tier 2 : un coup plus lourd, une matière par bête</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Une reprise de la maquette validée le 11/12 (B256), à la lumière de celles du tier 1 (B260, B261). <b>Les gestes ne changent pas</b> : le Loup qui fond dans l'ombre, le cri et la charge du Rat alpha, le piqué et la volée de la Harpie. <b>Ce qui change, c'est le coup</b> : une marque en gros pixels par action, un arrêt sur image plus long qu'au tier 1, un héros qui recule plus loin, et la matière de la bête pour débris. Tout reste fait par le moteur, sans planche d'images.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#change">Ce qui change</a><a href="#identite">Tier 1, tier 2</a><a href="#loup">Loup</a><a href="#alpha">Rat alpha</a><a href="#harpie">Harpie</a><a href="#video">La vidéo</a><a href="#comment">Comment</a></nav></div>
+
+<section class="s" id="change"><h2>Ce qui change</h2>
+<div class="tablewrap"><table><thead><tr><th>Le point</th><th>Validé le 11/12 (B256)</th><th>Proposé</th></tr></thead><tbody>
+<tr><td>1. Le dessin du choc</td><td>Des formes lisses : une étoile, un anneau, des crocs et des incisives tracés à la courbe, des griffures en fuseau.</td><td>Des gros pixels, comme les sprites et comme au tier 1.</td></tr>
+<tr><td>2. Une marque par action</td><td>La même étoile et le même anneau sur les cinq coups.</td><td>La gueule d'ombre du Loup, les incisives du Rat alpha, les trois griffures de la Harpie, ses plumes plantées.</td></tr>
+<tr class="hit"><td>3. Le héros encaisse</td><td>Il descend de quelques pixels.</td><td>Un arrêt sur image de 0,10 à 0,14 s, puis il recule de 18 px dans le sens du coup.</td></tr>
+<tr><td>4. La matière de la bête</td><td>Des étincelles claires ou rouges pour les trois.</td><td>L'ombre du Loup éclate en bouffées, la poussière du Rat alpha se lève, les plumes de la Harpie tombent au sol.</td></tr>
+<tr><td>5. Le Vulnérable</td><td>Onze flèches orange descendent pendant plus d'une seconde.</td><td>L'icône du Vulnérable s'affiche à côté de la Puissance et de l'Armure ; cinq flèches, plus brèves.</td></tr>
+<tr><td>6. La lumière</td><td>Un halo vert sur la meute, des anneaux clairs sur le cri.</td><td>Aucun halo : des traits et des points en pixels. Les yeux du Loup restent sa seule lueur.</td></tr>
+</tbody></table></div></section>
+
+<section class="s" id="identite"><h2>Tier 1, tier 2</h2>
+<div class="tablewrap"><table><thead><tr><th></th><th>Tier 1 (B260, B261)</th><th>Tier 2, proposé</th></tr></thead><tbody>
+<tr><td>Le coup</td><td>En un temps : il bondit et frappe.</td><td>En deux temps : une mise en place, puis le coup.</td></tr>
+<tr><td>La marque</td><td>Petite : des trous, un losange, une entaille.</td><td>Grande : une gueule, quatre incisives, trois griffures.</td></tr>
+<tr><td>Les débris</td><td>Des éclats clairs, du sang.</td><td>La matière de la bête : l'ombre, la poussière, les plumes.</td></tr>
+<tr class="hit"><td>L'arrêt sur image</td><td class="num">0,07 à 0,10 s</td><td class="num">0,10 à 0,14 s</td></tr>
+<tr class="hit"><td>Le recul du héros</td><td class="num">13 px</td><td class="num">18 px</td></tr>
+<tr><td>La lumière</td><td>Aucune sur un coup.</td><td>Aucune sur un coup.</td></tr>
+</tbody></table></div></section>
+
+<section class="s" id="loup"><h2>Loup des ombres</h2><div class="grid">
+<figure class="wide"><div class="frame"><canvas data-key="morsures" data-view="scene"></canvas></div><figcaption><b>Morsures, proposé.</b> Il fond dans l'ombre et surgit à gauche du héros : sa gueule d'ombre se referme, en pixels. Un arrêt court, le héros recule vers la droite. Il replonge, surgit à droite : la seconde morsure s'arrête plus longtemps et repousse le héros vers la gauche. Chaque gueule éclate en bouffées d'ombre.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b256" data-key="morsures" data-view="choc"></canvas></div><figcaption><b>Validé le 11/12 (B256)</b>, à la taille du jeu : des crocs lisses, une étoile, des étincelles.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="morsures" data-view="choc"></canvas></div><figcaption><b>Proposé</b>, à la taille du jeu : les mêmes crocs, en pixels ; six petits trous vite effacés.</figcaption></figure>
+<figure class="wide"><div class="frame"><canvas data-key="croc" data-view="scene"></canvas></div><figcaption><b>Croc, proposé.</b> L'ombre se ramasse sur lui, il bondit tout droit, et la grande gueule se referme sur le héros. C'est le coup le plus lourd des trois bêtes : l'arrêt le plus long (0,14 s), les crocs blancs un instant, puis l'ombre éclate et le héros recule vers le bas.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b256" data-key="croc" data-view="croc"></canvas></div><figcaption><b>Validé le 11/12 (B256)</b> : la grande gueule lisse, l'étoile, l'anneau violet, les fentes au sol.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="croc" data-view="croc"></canvas></div><figcaption><b>Proposé</b> : la même gueule, de la même taille, en pixels plus gros que ceux des Morsures.</figcaption></figure>
+</div></section>
+
+<section class="s" id="alpha"><h2>Rat alpha</h2><div class="grid">
+<figure class="wide"><div class="frame"><canvas data-key="charge" data-view="scene"></canvas></div><figcaption><b>Morsure, proposé.</b> Il se ramasse, charge tout droit dans sa poussière, et montre ses incisives devant son museau : celles du Rat du tier 1, plus longues et plus jaunes. Elles se referment au coup, l'image s'arrête, le héros recule vers le bas et la poussière se lève à ses pieds.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b256" data-key="charge" data-view="charge"></canvas></div><figcaption><b>Validé le 11/12 (B256)</b> : quatre incisives lisses, plus hautes que la tête du héros, l'étoile, l'anneau.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="charge" data-view="charge"></canvas></div><figcaption><b>Proposé</b> : ses dents, en pixels, à sa taille ; des éclats clairs et de la poussière.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas data-engine="b256" data-key="invocation" data-view="cri"></canvas></div><figcaption><b>Invocation, validé le 11/12 (B256)</b> : des anneaux clairs, puis un halo vert sur la meute.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas data-key="invocation" data-view="cri"></canvas></div><figcaption><b>Invocation, proposé.</b> Le cri part en vagues de petits traits, à plat sur le sol. Le Rat arrive comme avant. La meute : des points verts passent de l'un à l'autre, sans halo.</figcaption></figure>
+</div></section>
+
+<section class="s" id="harpie"><h2>Harpie</h2><div class="grid">
+<figure class="wide"><div class="frame"><canvas data-key="serres" data-view="scene"></canvas></div><figcaption><b>Serres, proposé.</b> Elle s'élève, quelques plumes tombent, puis elle fond sur le héros : trois griffures tracées d'un coup, blanches pendant l'arrêt, puis rouges et vite effacées. Le héros recule vers la gauche. L'icône du Vulnérable claque à côté de sa Puissance et de son Armure, et cinq flèches orange descendent.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b256" data-key="serres" data-view="choc"></canvas></div><figcaption><b>Validé le 11/12 (B256)</b> : trois fuseaux rouges qui restent une demi-seconde, l'étoile, onze flèches.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="serres" data-view="choc"></canvas></div><figcaption><b>Proposé</b> : les griffures en pixels, et l'icône.</figcaption></figure>
+<figure class="wide"><div class="frame"><canvas data-key="plumes" data-view="scene"></canvas></div><figcaption><b>Plumes, proposé.</b> Elle s'élève, ramène ses ailes et les abat : les plumes partent en une volée serrée et se plantent presque ensemble, la dernière au coup. L'image s'arrête, puis les plumes tombent au sol et s'y effacent : rien ne reste sur le héros.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-engine="b256" data-key="plumes" data-view="choc"></canvas></div><figcaption><b>Validé le 11/12 (B256)</b> : les plumes arrivent une à une pendant 0,2 s, une étoile chacune, puis un anneau.</figcaption></figure>
+<figure style="flex:1 1 300px"><div class="frame"><canvas class="px" data-key="plumes" data-view="choc"></canvas></div><figcaption><b>Proposé</b> : la volée serrée, des plumes en pixels.</figcaption></figure>
+</div></section>
+
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_trois_betes_reprise.mp4#t=4" controls loop muted playsinline preload="metadata"></video></section>
+
+<section class="s" id="comment"><h2>Comment le réaliser</h2>
+<div class="tablewrap"><table><thead><tr><th>Le coup</th><th>Quand</th><th>L'arrêt</th><th>Tremblement</th><th>La marque</th><th>La matière</th></tr></thead><tbody>
+<tr class="hit"><td>Loup, Morsures : la première</td><td class="num">0,56 s</td><td class="num">0,06 s</td><td class="num">5 px</td><td>La gueule d'ombre, à gauche, puis six petits trous</td><td>L'ombre</td></tr>
+<tr class="hit"><td>Loup, Morsures : la seconde</td><td class="num">1,00 s</td><td class="num">0,10 s</td><td class="num">5 px</td><td>La gueule d'ombre, à droite, puis six petits trous</td><td>L'ombre</td></tr>
+<tr class="hit"><td>Loup, Croc</td><td class="num">0,58 s</td><td class="num">0,14 s</td><td class="num">8 px</td><td>La grande gueule, blanche un instant, huit traits qui s'écartent</td><td>L'ombre</td></tr>
+<tr class="hit"><td>Rat alpha, Morsure</td><td class="num">0,60 s</td><td class="num">0,12 s</td><td class="num">8 px</td><td>Quatre incisives, devant son museau, six traits qui s'écartent</td><td>La poussière</td></tr>
+<tr class="hit"><td>Harpie, Serres</td><td class="num">0,56 s</td><td class="num">0,11 s</td><td class="num">6 px</td><td>Trois griffures, de l'épaule à la cuisse</td><td>Les plumes</td></tr>
+<tr class="hit"><td>Harpie, Plumes</td><td class="num">0,60 s</td><td class="num">0,10 s</td><td class="num">5 px</td><td>Onze plumes plantées, un petit losange chacune</td><td>Les plumes</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Le héros</th><th>De</th><th>À</th><th>Ce qu'on voit</th></tr></thead><tbody>
+<tr class="engine"><td>L'arrêt sur image</td><td class="num">le coup</td><td class="num">+ 0,06 à 0,14 s</td><td>La bête tient sa pose et tremble d'un pixel. La marque claque, blanche un instant. La matière ne s'envole qu'après.</td></tr>
+<tr class="engine"><td>Le recul</td><td class="num">le coup</td><td class="num">la fin de l'arrêt + 0,33 s</td><td>18 px dans le sens du coup (13 px pour la première Morsure), tenu pendant l'arrêt, puis il revient. Sa barre de vie et ses boutons ne bougent pas.</td></tr>
+<tr class="engine"><td>La couleur du coup</td><td class="num">le coup</td><td class="num">la fin de l'arrêt + 0,29 s</td><td>Violette pour le Loup, claire pour le Rat alpha, rouge pour la Harpie.</td></tr>
+<tr class="engine"><td>L'icône du Vulnérable</td><td class="num">le coup</td><td class="num">+ 1,7 s</td><td>Elle claque en gros, puis reste à côté de la Puissance et de l'Armure.</td></tr>
+</tbody></table></div>
+<div class="prose"><p><b>L'arrêt sur image</b> est un simple retard : au coup, le temps de l'action s'arrête, puis reprend. Tout ce qui suit le coup arrive donc 0,06 à 0,14 s plus tard qu'en B256 ; la seconde Morsure du Loup tombe à 1,00 s au lieu de 0,94 s.</p>
+<p><b>Les marques sont tracées par le moteur</b>, sur une grille de 3 ou 4 pixels : des traits, des losanges, des crocs en marches d'escalier. La gueule du Croc est le même dessin que celle des Morsures, sur une grille de 4 pixels au lieu de 3. Aucune image nouvelle n'est peinte.</p>
+<p><b>La volée de plumes est resserrée</b> : en B256 les onze plumes se plantaient l'une après l'autre pendant 0,2 s ; ici elles arrivent en 0,05 s, la dernière au coup, pour que l'arrêt tombe sur un seul choc.</p>
+<p><b>Ce qui ne change pas</b> : le repos des trois, tous leurs gestes, les flaques et les bouffées d'ombre du Loup, le Rat qui rejoint la meute et les ennemis qui lui font de la place, les ailes découpées de la Harpie. Les yeux du Loup luisent toujours : c'est la seule lumière gardée.</p></div>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : les mêmes choses qu'en B256 (les trois ensemble ne sont pas un combat du jeu, les valeurs sont celles de l'acte 2). L'icône du Vulnérable est redessinée en pixels d'après celle du jeu, une cible orange ; sa place est approchée.</p>
+  <div class="todo"><b>Validé par le propriétaire le 12/12</b> (B262), tel qu'il est ici. Remplace, dans B256, le coup de chaque action des trois bêtes ; le repos et les gestes de B256 tiennent.</div></section>
+<footer><p>Sources : la maquette des trois bêtes du 11/12 (B256), dont le moteur est gardé ici tel quel pour la comparaison ; les reprises du tier 1 (B260, B261) pour l'arrêt, le recul, l'icône et les outils en pixels ; <code>enemy.json</code> des trois bêtes ; <code>effect_icons.json</code> ; P-56 de la feuille de route. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu_b256.js"></script>
+<script src="rendu.js"></script>
+<script>
+{
+const E = { neuf: window.EnnemisRendu, b256: window.EnnemisRenduB256 };
+const VIEWS = { scene: [150,60,1620,900,0.7], choc: [716,520,480,400,1], croc: [716,500,480,440,1], charge: [717,540,480,400,1], cri: [560,300,800,420,0.75] };
+/* La meme boucle des deux cotes d'une comparaison : la plus longue des deux. */
+const period = (key) => Math.max(E.neuf.CYCLES[key] || 0, E.b256.CYCLES[key] || 0);
+const ctxs = new Map();
+function sceneCtx(id) {
+  if (!ctxs.has(id)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(id, c.getContext("2d")); }
+  return ctxs.get(id);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.45 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, eng = cv.dataset.engine || "neuf", s = sceneCtx(eng + ":" + key), tt = t % period(key);
+  if (s.t !== tt) { E[eng].render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+Promise.all([E.neuf.load(), E.b256.load()]).then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

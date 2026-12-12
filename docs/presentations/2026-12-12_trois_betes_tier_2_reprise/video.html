@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montage : Les trois bêtes du tier 2, la reprise</title>
+<style>
+/* La table de montage : chaque image en 1920 x 1080 avec rendu.js, encodee en H.264 par WebCodecs, envoyee a
+   montage_video.py. ?t=<secondes> montre une seule image ; ?go=1 lance l'encodage. */
+body { margin: 0; background: #111; color: #eee; font: 16px "Segoe UI", system-ui, sans-serif; padding: 16px; }
+canvas { width: 100%; max-width: 960px; height: auto; display: block; border: 1px solid #333; }
+#st { margin: 0 0 8px; font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+<p id="st">Chargement…</p>
+<canvas id="cv" width="1920" height="1080"></canvas>
+<script src="rendu_b256.js"></script>
+<script src="rendu.js"></script>
+<script>
+{
+const R = window.EnnemisRendu, OLD = window.EnnemisRenduB256;
+const W = 1920, H = 1080, FPS = 30;
+const BG = "#14131a", INK = "#ece6d8", MUTED = "#a9a3b4", ACCENT = "#ffbf40", LINE = "#353240", CYAN = "#4fe3f0";
+const FONT = "'Segoe UI', system-ui, sans-serif";
+const T = R.TIMES, CY = R.CYCLES;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), st = document.getElementById("st");
+const fr = (x, d) => x.toFixed(d === undefined ? 2 : d).replace(".", ",");
+const scenes = new Map();
+function scene(key, t, old) {
+  const id = (old ? "b256:" : "") + key;
+  let s = scenes.get(id);
+  if (!s) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    s = { ctx: c.getContext("2d"), t: null };
+    scenes.set(id, s);
+  }
+  if (s.t !== t) { (old ? OLD : R).render(s.ctx, key, t); s.t = t; }
+  return s.ctx.canvas;
+}
+
+function text(s, x, y, size, color, weight, align) {
+  ctx.font = (weight || "600") + " " + size + "px " + FONT;
+  ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(s, x, y);
+}
+
+/* Une vue d'une scene : [sx, sy, sw, sh] de la scene, posee dans [dx, dy, dw, dh], sans lissage (pixel art). */
+function panel(key, t, src, dst, old) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = !Number.isInteger(dst[2] / src[2]);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(scene(key, t, old), src[0], src[1], src[2], src[3], dst[0], dst[1], dst[2], dst[3]);
+  ctx.restore();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 2;
+  ctx.strokeRect(dst[0] - 1, dst[1] - 1, dst[2] + 2, dst[3] + 2);
+}
+
+function header(title, slow) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  text(title, 45, 72, 40, INK, "700");
+  const badge = slow ? "Ralenti ×4" : "Vitesse réelle";
+  ctx.font = "700 26px " + FONT;
+  const bw = ctx.measureText(badge).width + 36;
+  ctx.fillStyle = slow ? ACCENT : "#25232e";
+  ctx.fillRect(W - 45 - bw, 36, bw, 48);
+  text(badge, W - 45 - bw / 2, 70, 26, slow ? BG : INK, "700", "center");
+}
+
+function card(lines) {
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [s, x, y, size, color, weight] of lines) text(s, x, y, size, color, weight || "400");
+}
+
+/* Deux vues cote a cote, a vitesse reelle : la version validee le 11/12 (B256) et la proposition, sur la meme boucle,
+   la plus longue des deux. */
+const loop = (key) => Math.max(CY[key], OLD.CYCLES[key]);
+function duel(title, key, view, s) {
+  const t = s % loop(key);
+  header(title, false);
+  text("Validé le 11/12 (B256)", 60, 140, 30, INK, "700"); panel(key, t, view, [60, 160, 880, 837], "b256");
+  text("Proposé", 980, 140, 30, ACCENT, "700"); panel(key, t, view, [980, 160, 880, 837]);
+}
+/* La proposition seule, au ralenti ×4, de [u0] a [u1] (en secondes depuis le debut de l'action) ; [zero] : l'instant
+   du coup ; [steps] : la legende, par temps. */
+function slow(title, key, view, u0, u1, zero, steps, s) {
+  const u = Math.min(u1, u0 + s / 4), d = u - zero;
+  header(title, true); panel(key, T.A0 + u, view, [160, 110, 1600, 900]);
+  let label = ""; for (const [from, name] of steps) if (u >= from) label = name;
+  text(label, 160, 1060, 30, ACCENT, "700");
+  text((d < 0 ? "coup − " : "coup + ") + fr(Math.abs(d)) + " s", 1760, 1060, 26, INK, "600", "right");
+}
+const AT = T.ATTACKS, slowLen = (u0, u1) => (u1 - u0) * 4 + 0.8;
+/* Les trois temps d'un coup : avant, l'arret, apres. */
+const beats = (at, before, stop, after) => [[-9, before], [at.hit, stop], [at.hit + at.stop, after]];
+const hitSlow = (title, key, view, after, texts, lead) => {
+  const at = AT[key], u0 = at.hit - (lead || 0.16), u1 = at.hit + at.stop + after;
+  return { dur: slowLen(u0, u1), draw: (s) => slow(title, key, view, u0, u1, at.hit, beats(at, ...texts), s) };
+};
+
+const two = (title, key, view) => ({ dur: 2 * loop(key), draw: (s) => duel(title, key, view, s) });
+const SEGMENTS = [
+  { dur: 3, draw: () => card([["Hero's Draft · les effets animés des ennemis · tier 2 · reprise des trois bêtes", 140, 400, 32, ACCENT, "600"], ["Les trois bêtes du tier 2 : un coup plus lourd", 140, 510, 76, INK, "700"], ["Une marque par action, un arrêt plus long qu'au tier 1, la matière de la bête pour débris. Maquette, pas une capture du jeu.", 140, 600, 30, MUTED]]) },
+  two("Loup des ombres : les Morsures", "morsures", [330, 120, 920, 875]),
+  { dur: slowLen(0.42, 1.5), draw: (s) => slow("Loup des ombres : deux morsures, deux arrêts", "morsures", [528, 470, 854, 480], 0.42, 1.5, AT.morsures.hit, [[-9, "Il surgit de l'ombre, à gauche du héros"], [0.56, "Première morsure : un arrêt court, le héros recule vers la droite"], [0.62, "Il replonge, et surgit à droite"], [1.0, "Seconde morsure : l'arrêt est plus long, le héros recule vers la gauche"], [1.1, "L'ombre éclate en bouffées"]], s) },
+  two("Loup des ombres : le Croc", "croc", [330, 120, 920, 875]),
+  hitSlow("Loup des ombres : la grande gueule, en pixels", "croc", [528, 470, 854, 480], 0.7, ["Il bondit, la gueule d'ombre s'ouvre autour du héros", "Le coup : les crocs blancs, l'arrêt le plus long", "L'ombre éclate, le héros revient"]),
+  two("Rat alpha : l'Invocation", "invocation", [500, 80, 920, 875]),
+  two("Rat alpha : la Morsure", "charge", [500, 120, 920, 875]),
+  hitSlow("Rat alpha : ses incisives, en pixels", "charge", [455, 400, 1000, 562], 0.6, ["Il charge, les incisives en avant", "Le coup : tout s'arrête un instant", "Le héros recule, la poussière se lève"]),
+  two("Harpie : les Serres", "serres", [760, 120, 920, 875]),
+  hitSlow("Harpie : trois griffures, puis le Vulnérable", "serres", [528, 440, 854, 480], 1.2, ["Elle fond sur le héros", "Le coup : trois griffures blanches, l'icône du Vulnérable claque", "Les plaies s'effacent, cinq flèches descendent"]),
+  two("Harpie : les Plumes", "plumes", [760, 120, 920, 875]),
+  hitSlow("Harpie : la volée, puis les plumes tombent", "plumes", [600, 420, 1000, 562], 0.9, ["Elle abat ses ailes : les plumes partent ensemble", "Le coup : la dernière plume se plante, tout s'arrête", "Les plumes tombent au sol ; plus rien ne reste sur le héros"], 0.22),
+];
+const TOTAL = SEGMENTS.reduce((s, g) => s + g.dur, 0);
+
+function drawFrame(time) {
+  let s = time;
+  for (const g of SEGMENTS) {
+    if (s < g.dur || g === SEGMENTS[SEGMENTS.length - 1]) {
+      const local = Math.min(s, g.dur);
+      g.draw(local);
+      const fade = Math.min(1, local / 0.35, (g.dur - local) / 0.35);
+      if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, fade)) + ")"; ctx.fillRect(0, 0, W, H); }
+      return;
+    }
+    s -= g.dur;
+  }
+}
+
+async function record() {
+  const frames = Math.round(TOTAL * FPS);
+  const sizes = [], keys = [], times = [], parts = [];
+  let description = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      parts.push(buf);
+      sizes.push(chunk.byteLength);
+      keys.push(chunk.type === "key");
+      times.push(chunk.timestamp);
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        description = new Uint8Array(meta.decoderConfig.description);
+      }
+    },
+    error: (e) => { st.textContent = "Erreur : " + e.message; },
+  });
+  enc.configure({ codec: "avc1.640028", width: W, height: H, bitrateMode: "quantizer", framerate: FPS,
+                  latencyMode: "quality", avc: { format: "avc" } });
+  for (let i = 0; i < frames; i++) {
+    drawFrame(i / FPS);
+    const frame = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    enc.encode(frame, { keyFrame: i % (10 * FPS) === 0, avc: { quantizer: 28 } });
+    frame.close();
+    while (enc.encodeQueueSize > 4) await new Promise((res) => setTimeout(res, 2));
+    if (i % FPS === 0) {
+      st.textContent = "Encodage : " + (i / FPS).toFixed(0) + " / " + TOTAL.toFixed(1) + " s";
+      await new Promise((res) => setTimeout(res, 0));
+    }
+  }
+  await enc.flush();
+  enc.close();
+  const blob = new Blob(parts);
+  let b64 = "";
+  for (const v of description) b64 += String.fromCharCode(v);
+  const index = { width: W, height: H, fps: FPS, sizes, keys, times, avcC: btoa(b64) };
+  st.textContent = "Envoi de " + (blob.size / 1e6).toFixed(1) + " Mo…";
+  const r1 = await fetch("/upload/chunks.bin", { method: "POST", body: blob });
+  const r2 = await fetch("/upload/index.json", { method: "POST", body: JSON.stringify(index) });
+  st.textContent = "Fini : " + (blob.size / 1e6).toFixed(1) + " Mo, " + sizes.length + " images, envoi " + r1.status + "/" + r2.status;
+  window.recordResult = { size: blob.size, frames: sizes.length, expected: frames, status: [r1.status, r2.status] };
+}
+
+const params = new URLSearchParams(location.search);
+Promise.all([R.load(), OLD.load()]).then(() => {
+  st.textContent = "Prêt : " + TOTAL.toFixed(1) + " s.";
+  drawFrame(params.has("t") ? parseFloat(params.get("t")) : 0);
+  window.drawFrame = drawFrame;
+  window.scene = scene;
+  window.TOTAL = TOTAL;
+  window.SEGMENTS = SEGMENTS;
+  if (params.get("go") === "1") record();
+});
+}
+</script>
+</body>
+</html>
