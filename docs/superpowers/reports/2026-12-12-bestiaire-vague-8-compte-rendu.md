@@ -2,11 +2,28 @@
 
 **Branche** : `feat/v0.6.8-bestiaire-tier-4` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B237 à B244, B248, §1.25 et §1.26 ; B266 à B268, §1.31) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md) · **Fiche** : [vague 8](../../chantier_bestiaire/vague_8_tier_4.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantier_bestiaire/README.md), §6)
 
-*Ouvert le 12/12 à la fin de la partie 1 (viser un allié et le soutien), complété le même jour à la fin de la partie 2 (les six ennemis). La clôture le finit.*
+*Ouvert le 12/12 à la fin de la partie 1 (viser un allié et le soutien), complété le même jour à la fin de la partie 2 (les six ennemis), fermé à la fin de la vague.*
 
 ## 0. Pour le propriétaire
 
-*À écrire à la fin de la vague.*
+**À tester d'abord, par risque** ([tests manuels](2026-12-12-bestiaire-vague-8-tests-manuels.md), 18 tests) :
+1. **La cible du Chaman (T1 à T3).** Il soigne l'allié le plus blessé passé 25 % de PV perdus, sinon renforce le plus fort, et ne frappe que seul ; sa cible meurt avant qu'il agisse : il en prend une autre, sa pastille ne change pas. Aucune marque pendant la roulette du champion. Une erreur ici se joue sans rien lever : aucun test ne voit l'écran.
+2. **La marque et le « +N » à l'écran (T4 à T7, T12).** **Rien de l'écran n'a été vu dans le jeu lancé** : aucun ennemi livré avant la vague n'était un soutien ni n'avait trois effets. Le médaillon (gris sous le Gel, deux Chamans sur un allié, à côté d'une couronne de champion à cinq ennemis) et le « +1 » gris sont faits d'après les maquettes que tu as retenues.
+3. **Les six en combat (T8 à T11, T14).** Repères à l'acte 16 : le Chaman 395 PV, soin 113, +19 de Puissance, Coup de bâton 85 ; la Décharge de l'Élémentaire de foudre 94, et non 132. Deux ombres à juger : celle du Chaman sous un seul pied, celle de l'Élémentaire de foudre décalée parce qu'il flotte.
+4. **Le tirage (T13)** : le tier 4 dès l'élite et le boss de l'acte 13, au combat normal dès l'acte 16.
+
+**Les arbitrages que le joueur verra** : ceux que tu as tranchés — le soin en cœur rose, le renfort à la pastille de Puissance (B266), le « +N » gris (B267), les textes « 25 % » et « sans allié » (B268) ; la cible nommée par son nom nu (A27) ; toutes les marques cachées pendant la roulette, pas seulement celles du champion ; la note de patch « dès l'acte 13 chez les élites et les boss ».
+
+**Faits sans toi** : autonomie `strict`. Hors B266 à B268, tous les arbitrages sont de classe T ; aucune décision absente, aucun n'amende une décision B.
+
+**Risques connus** : l'écran jamais vu ; une Puissance de 99 tours passe à 98 au tour suivant (`tickStatuses`, antérieur à la vague, l'Orc l'a déjà : T17, à observer ; à la file de la ROADMAP) ; le Windows non vu.
+
+**Rejouer l'essentiel** :
+```powershell
+flutter test test/unit/support_rules_test.dart test/unit/combat_controller_test.dart test/encounter_system_test.dart
+dart analyze
+flutter run -d windows
+```
 
 ## 1. La branche et ses chiffres
 
@@ -75,7 +92,7 @@ Aucune décision absente ; aucune question P ni D.
 
 ## 3. Les tests manuels
 
-*À écrire à la fin de la vague.*
+[18 tests](2026-12-12-bestiaire-vague-8-tests-manuels.md), du plus risqué au moins risqué, écrits sur les rapports des tâches et corrigés par la revue d'ensemble de la partie 2 (le point des valeurs de l'acte 13, faux, repris). Résultat : à remplir après ton test.
 
 ## 4. Trouvé périmé, et pour la file
 
@@ -86,8 +103,23 @@ Aucune décision absente ; aucune question P ni D.
 
 ## 5. Les leçons
 
-*À écrire à la fin de la vague.*
+1. **Un fichier de lot lourd plein dès la partie 1 (34,9 Ko sur 35) n'a laissé la place à la partie 2 qu'en condensant la partie faite**, comme à la vague 7. Amendement proposé au README §6.3 : écrire que les tâches faites d'une partie se condensent en un paragraphe à l'écriture de la suivante, le plafond s'appliquant au fichier final.
+2. **Le rédacteur d'une partie 2 doit lire la règle 2 avant le modèle d'une vague passée** : les tâches 8 et 9 de la vague 6 affirmaient des valeurs livrées. Amendement : au gabarit du rédacteur (§6.3), « un modèle antérieur à ADR-137 ne se reprend pas pour ses tests ».
+3. **Un cahier manuel écrit sur le rapport d'une tâche porte des chiffres à recalculer** : le point de l'élite de l'acte 13 avait les valeurs de l'acte 16. La revue d'ensemble l'a vu parce qu'on lui a demandé de vérifier les points ; à garder dans sa consigne. Rien d'autre.
+4. **Écrire tout le soutien avant tout ennemi soutien** a laissé l'écran invisible jusqu'au test du propriétaire. Rien : c'est l'ordre de la fiche (le mécanisme d'abord), et le cahier le signale en tête.
 
 ## 6. Les statistiques de la session
 
-*Mesurées juste avant le commit de l'étape 3.8.*
+**Mesuré le 12/12/2026 à 21:47**, avant le commit de §3.8 — sessions : 1 · arrêts : 1 (la relecture du propriétaire, 18:58 → 19:32, 34 min) · durée : 3 h 23 de bout en bout (18:25 → 21:47), dont 2 h 49 hors arrêt et 1 h 56 de travail de l'orchestrateur · tours de spec : 1 · tours de plan : 0
+Prix lus le 12/12 sur https://platform.claude.com/docs/en/about-claude/pricing · Opus 5.5 : 4 / 5 / 8 / 0,20 / 20 $ ; Sonnet 5.5 : 2 / 2,50 / 4 / 0,10 / 10 $ par MTok (entrée, écriture 5 min, écriture 1 h, lecture, sortie) · 1 € = 1,0820 $ (BCE, 11/12/2026) · suppléments : aucun (`server_tool_use`, `speed`, `inference_geo` vérifiés)
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | 0 h 57 | — | 1 h 24 | 0 h 13 | 1 h 56 | 4 h 30 |
+| Agents — Opus / Sonnet | 4 / 0 | — | 9 / 6 | 1 / 3 | Opus 5.5 | 14 / 9 |
+| Appels au modèle | 292 | — | 448 | 95 | 163 | 998 |
+| Jetons traités, dont hors cache | 57,30 M, dont 1,81 M | — | 67,61 M, dont 2,13 M | 17,44 M, dont 0,45 M | 39,55 M, dont 0,58 M | 181,90 M, dont 4,96 M |
+| Sortie (minimum) | 287 904 | — | 366 123 | 77 684 | 118 672 | 850 383 |
+| Coût API — $ / € | 25,86 / 23,90 | — | 28,10 / 25,97 | 6,16 / 5,70 | 14,75 / 13,63 | **74,87 / 69,20** |
+
+Les colonnes : *Spec*, le fichier de lot, la page de maquettes, le vérificateur et le rédacteur des tâches de la partie 2 ; *Implémentation*, les huit implémenteurs (tâches 3, 5, 6 et 8 sur Sonnet), les revues par tâche, les deux revues d'ensemble, le correcteur et la re-revue (Sonnet) ; *Fin de vague*, la note de patch, `memory-bank-sync` et les tests manuels, plus l'agent de mesure (lui-même exclu : la mesure s'arrête à son lancement, 21:47:42). Le temps actif des étapes est cumulé et dépasse la durée réelle ; *hors cache* compte l'entrée hors cache et les écritures en cache.
