@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Bouclier du Squelette : l'essai des poses repeintes</title>
+<meta name="claude:search" content="Maquette animée d'un essai d'animation en pixel art : le coup de bouclier d'un squelette, en poses clés repeintes par un générateur d'images, le bouclier vu de face et grossi par le code, comparé à un bouclier découpé dans le sprite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · essai · des poses repeintes</p>
+  <h1>Le Bouclier du Squelette : deux poses repeintes, le bouclier de face</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Dans la maquette validée (B263), le code découpe le bouclier dans le sprite, le pousse devant le Squelette et le grossit ; un os tracé par le code le relie à l'épaule. Le bouclier y reste vu de trois quarts, comme au repos. <b>L'essai le remplace par deux poses</b>, l'élan et le coup : le code les monte depuis la figure du Squelette, ComfyUI les repeint avec Z-Image et elusarca, puis elles reviennent sur la grille et la palette du sprite. <b>Dans le coup, le bouclier se montre de face</b>, et le code le grossit au moment où il frappe : c'est la demande du propriétaire (12/12). Le bond, l'arrêt sur image, les esquilles d'os et la Faiblesse sont ceux de B263.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#poses">Les poses</a><a href="#jeu">En jeu</a><a href="#video">La vidéo</a><a href="#chaine">La chaîne</a><a href="#bilan">Ce que l'essai montre</a></nav></div>
+
+<section class="s" id="poses"><h2>Les trois poses</h2>
+<div class="grid">
+<figure class="wide"><div class="frame"><img class="px" src="planche_bouclier.png" width="750" height="332" alt="La planche : le Squelette au repos, le bouclier ramené contre sa poitrine, puis le bras tendu sur le côté, le bouclier rond vu de face"></div><figcaption><b>La planche</b>, trois images sur la grille du sprite (287 × 332 chacune avec leurs marges, recadrées ici) : le repos, l'élan, le coup. Le repos est le sprite livré, pixel pour pixel. Dans l'élan et le coup, seuls le bras gauche et le bouclier sont repeints : 76 % des pixels de l'élan et 70 % de ceux du coup sont ceux du sprite livré, à la même place.</figcaption></figure>
+</div>
+<div class="tablewrap"><table><thead><tr><th>La pose</th><th>Ce qu'elle montre</th><th>Quand le moteur l'affiche</th></tr></thead><tbody>
+<tr><td>Le repos</td><td>Le sprite livré : le bouclier le long du corps, de trois quarts.</td><td>Avant 0,08 s, puis de nouveau à mi-chemin du retour.</td></tr>
+<tr class="hit"><td>L'élan</td><td>Le coude replié, le bouclier ramené contre la poitrine.</td><td>De 0,08 s à 0,54 s : pendant qu'il se ramasse, puis pendant son bond.</td></tr>
+<tr class="hit"><td>Le coup</td><td>Le bras tendu sur le côté, le bouclier rond vu de face, avec son bord et ses rivets.</td><td>De 0,54 s, quand il atterrit, jusqu'à mi-chemin du retour.</td></tr>
+<tr class="engine"><td>Le grossissement</td><td>Le bouclier de face est sur son propre calque. Le code le grossit autour de son centre : de 1 à 1,5 fois sa taille.</td><td>Il grossit de 0,54 s à 0,60 s, l'instant du coup, reste grand pendant l'arrêt sur image, puis revient à sa taille pendant que le Squelette repart.</td></tr>
+</tbody></table></div>
+<p class="context">Le moteur passe de l'élan au coup d'un seul trait, sans image intermédiaire : c'est le grossissement du bouclier qui porte le mouvement vers le héros.</p>
+</section>
+
+<section class="s" id="jeu"><h2>En jeu</h2><div class="grid">
+<figure class="wide"><div class="frame"><canvas data-key="bouclier" data-view="scene"></canvas></div><figcaption><b>Le Bouclier, avec les poses repeintes.</b> Il ramène son bouclier contre lui et se ramasse, bondit, atterrit à gauche du héros, puis pousse son bouclier de face sur lui. La marque ronde, l'arrêt sur image, les esquilles d'os et les flèches de Faiblesse sont ceux de B263.</figcaption></figure>
+</div><div class="grid">
+<figure style="flex:0 1 420px"><div class="frame"><canvas class="px" data-engine="b263" data-key="bouclier" data-view="place"></canvas></div><figcaption><b>Validé le 12/12 (B263)</b>, à la taille du jeu, à sa place : le bouclier découpé recule de quelques pixels.</figcaption></figure>
+<figure style="flex:0 1 420px"><div class="frame"><canvas class="px" data-key="bouclier" data-view="place"></canvas></div><figcaption><b>L'essai</b>, à la taille du jeu : il replie le bras, le bouclier passe devant sa poitrine.</figcaption></figure>
+</div><div class="grid">
+<figure style="flex:0 1 420px"><div class="frame"><canvas class="px" data-engine="b263" data-key="bouclier" data-view="coup"></canvas></div><figcaption><b>Validé le 12/12 (B263)</b>, sur le héros : le bouclier découpé part en avant et grossit, de trois quarts ; un os tracé par le code le relie à l'épaule.</figcaption></figure>
+<figure style="flex:0 1 420px"><div class="frame"><canvas class="px" data-key="bouclier" data-view="coup"></canvas></div><figcaption><b>L'essai</b>, sur le héros : le Squelette atterrit à gauche du héros, le bras tendu ; le bouclier de face grossit sur sa poitrine.</figcaption></figure>
+</div></section>
+
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_squelette_bouclier_poses.mp4#t=4" controls loop muted playsinline preload="metadata"></video></section>
+
+<section class="s" id="chaine"><h2>La chaîne</h2>
+<div class="grid">
+<figure class="wide"><div class="frame"><img src="chaine_elan.png" width="1464" height="480" alt="L'élan en trois étapes : la pose montée par le code, la pose repeinte, la pose sur la grille du sprite"></div><figcaption><b>L'élan</b>, de gauche à droite : la pose montée par le code (le bouclier du sprite déplacé et penché d'un bloc, le haut du bras tourné) ; la même, repeinte par Z-Image et elusarca ; puis sur la grille et la palette du sprite, où seuls le bras et le bouclier sont gardés.</figcaption></figure>
+<figure class="wide"><div class="frame"><img src="chaine_coup.png" width="1464" height="480" alt="Le coup en trois étapes : la pose montée par le code, la pose repeinte, la pose sur la grille du sprite"></div><figcaption><b>Le coup</b>, de même. Dans la pose du code, le bouclier de face n'est que celui du sprite, élargi de 45 % : un ovale aux pixels étirés. La repeinte en fait un bouclier rond, avec son bord et ses rivets, et redessine le bras.</figcaption></figure>
+</div>
+<div class="tablewrap"><table><thead><tr><th>L'étape</th><th>Qui</th><th>Ce qui se passe</th><th>Durée</th></tr></thead><tbody>
+<tr><td>1. Les poses</td><td>Le code</td><td>Dans la figure d'origine du Squelette (1024 × 1536), le bras gauche est découpé en deux pièces : le haut du bras, qui tourne autour de l'épaule, et le bouclier, déplacé d'un bloc. L'avant-bras, que le bouclier cache au repos, est esquissé d'un trait d'os.</td><td class="num">1 s</td></tr>
+<tr class="hit"><td>2. La repeinte</td><td>ComfyUI</td><td>Z-Image Turbo et elusarca à 0,8 repeignent chaque pose, au débruitage 0,55, sur la graine du Squelette, avec son prompt d'origine et une phrase pour la pose.</td><td class="num">72 s et 70 s</td></tr>
+<tr><td>3. Le masque</td><td>ComfyUI</td><td>Le détourage de chaque pose repeinte (BiRefNet).</td><td class="num">4 s et 2 s</td></tr>
+<tr><td>4. L'hybride</td><td>Le code</td><td>De la repeinte, seule la zone du bras et du bouclier est gardée, élargie de 8 pixels : là où ils étaient et là où ils sont. Le reste du corps ne passe jamais par le générateur.</td><td class="num">1 s</td></tr>
+<tr><td>5. La grille</td><td>Le code</td><td>La zone est remise sur la grille du sprite (une case vaut 4,6 pixels de la figure) et sur ses 24 couleurs. Hors de la zone, l'image reprend le sprite livré, pixel pour pixel.</td><td class="num">2 s</td></tr>
+<tr><td>6. Les calques</td><td>Le code</td><td>Pour la maquette, le bouclier de face est retiré de la pose du coup et mis sur son propre calque : c'est lui que le moteur grossit.</td><td class="num">1 s</td></tr>
+</tbody></table></div>
+<div class="prose"><p><b>Même graine, même réglage que pour l'Épée</b> (B264). Les deux poses sont sorties à la première génération. Le propriétaire a vu les poses du code avant leur envoi à ComfyUI ; la première version du coup, le bouclier poussé de trois quarts, a été refusée à cette étape et n'a rien coûté d'autre qu'un réglage.</p>
+<p><b>Le script des poses est propre au Squelette et à cette action</b> (<code>art_src/tools/creature_squelette_bouclier_poses.py</code>) : il sait où sont son épaule et son bouclier.</p></div>
+</section>
+
+<section class="s" id="bilan"><h2>Ce que l'essai montre</h2>
+<div class="tablewrap"><table><thead><tr><th>Le point</th><th>Ce qu'on voit</th></tr></thead><tbody>
+<tr class="hit"><td>Le bouclier se montre de face</td><td>Au coup, on voit son disque entier, son bord et ses rivets. En B263, il restait de trois quarts : le code ne peut que déplacer et grossir ce que le sprite montre déjà.</td></tr>
+<tr class="hit"><td>Le code le grossit toujours</td><td>Le bouclier de face est un calque à part : le moteur le grossit de moitié au moment du coup, comme il grossissait le bouclier découpé. La repeinte donne la matière, le code donne le mouvement.</td></tr>
+<tr><td>Le personnage ne change pas</td><td>Le corps est le sprite livré dans les trois images. Le crâne, la mâchoire et les haillons vivent comme en B263. Le bras de l'épée ne bouge pas.</td></tr>
+<tr><td>Ce que le bouclier cachait</td><td>Au repos, le bouclier cache le bord des haillons et le haut de la cuisse, que le sprite ne dessine pas. La repeinte les a inventés dans les deux poses, sans raccord visible.</td></tr>
+<tr><td>Le Squelette atterrit à gauche du héros</td><td>150 px plus à gauche et 84 px plus bas qu'en B263 : son bouclier est sur son bras gauche, à droite de l'image, et tombe ainsi sur la poitrine du héros. Pour l'Épée (B264), il atterrit à droite.</td></tr>
+<tr><td>Le héros recule vers la droite</td><td>Dans l'axe du coup, de 18 px comme avant. En B263, il reculait vers la gauche.</td></tr>
+<tr><td>Le bouclier grossi cache le héros</td><td>Au plus fort du coup, le bouclier couvre le héros de la tête à la taille pendant l'arrêt sur image. C'est l'effet voulu du grossissement ; sa taille se règle d'un seul nombre.</td></tr>
+<tr><td>Les pixels du bouclier grossi</td><td>Grossi de moitié, le bouclier a des pixels plus gros que ceux du reste du sprite, comme le bouclier découpé de B263.</td></tr>
+<tr><td>Le passage d'une pose à l'autre</td><td>Il est sec, sans image intermédiaire. À vitesse réelle, le bond et le grossissement le couvrent ; au ralenti, il se voit.</td></tr>
+</tbody></table></div>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : les mêmes choses qu'en B263 (les quatre ensemble ne sont pas un combat du jeu, les valeurs sont celles de l'acte 2). La maquette affiche le corps, le bras de la pose et le bouclier de face en trois calques, pour garder le corps vivant et grossir le bouclier ; assemblés à leur taille, ils redonnent chaque image de la planche au pixel près.</p>
+<div class="todo"><b>Validé par le propriétaire le 12/12</b> (B265), tel qu'il est ici. Remplace, dans B263, le geste du Bouclier du Squelette ; sa marque ronde, son arrêt sur image, ses esquilles d'os et sa Faiblesse tiennent. Les autres gestes à pièces découpées ne changent pas.</div></section>
+<footer><p>Sources : la reprise des quatre autres du tier 2 (B263), dont le moteur est gardé ici tel quel pour la comparaison ; l'Épée du Squelette en poses repeintes (B264), dont cette maquette reprend la méthode et le moteur ; la figure, le masque et le brief du Squelette (<code>art_src/sprites/squelette/tier_2/</code>) ; P-56 de la feuille de route. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu_b263.js"></script>
+<script src="rendu.js"></script>
+<script>
+{
+const E = { neuf: window.EnnemisRendu, b263: window.EnnemisRenduB263 };
+const VIEWS = { scene: [150,60,1620,900,0.7], place: [185,250,420,400,1], coup: [700,470,420,460,1] };
+/* La meme boucle des deux cotes d'une comparaison : la plus longue des deux. */
+const period = (key) => Math.max(E.neuf.CYCLES[key] || 0, E.b263.CYCLES[key] || 0);
+const ctxs = new Map();
+function sceneCtx(id) {
+  if (!ctxs.has(id)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(id, c.getContext("2d")); }
+  return ctxs.get(id);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.45 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, eng = cv.dataset.engine || "neuf", s = sceneCtx(eng + ":" + key), tt = t % period(key);
+  if (s.t !== tt) { E[eng].render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+Promise.all([E.neuf.load(), E.b263.load()]).then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>

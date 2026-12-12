@@ -87,7 +87,7 @@ Dans [`sprites/squelette/tier_2/essai_epee/`](../../sprites/squelette/tier_2/ess
 
 ## Ce qui reste ouvert
 
-- **Les autres gestes :** les poses repeintes sont retenues pour l'Épée du Squelette (B264). Les autres gestes à pièces découpées de B257 à B259 tiennent tant que le propriétaire ne demande pas de les reprendre.
+- **Les autres gestes :** les poses repeintes sont retenues pour l'Épée du Squelette (B264), puis pour son Bouclier (B265, [récit](essai_animation_squelette_bouclier.md)). Les autres gestes à pièces découpées de B257 à B259 tiennent tant que le propriétaire ne demande pas de les reprendre.
 - **L'entaille sur le héros reste verticale** (B263), alors que la lame finit en biais.
 - **Le passage d'une pose à l'autre est sec,** sans image intermédiaire. À vitesse réelle, l'entaille du coup le couvre ; au ralenti, il se voit.
 - **Le jeu ne lit pas encore de pose,** ni de pièce découpée. Lire une liste de poses et l'instant de chacune, c'est une demande à part.
