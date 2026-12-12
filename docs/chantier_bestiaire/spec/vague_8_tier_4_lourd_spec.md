@@ -1,6 +1,6 @@
 # Vague 8 — `0.6.8` — le tier 4 : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 8](../vague_8_tier_4.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 12/12 sur `feat/v0.6.8-bestiaire-tier-4` (`f1d9333a`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B237 à B244 et B248 ; maquettes sur la [page des prérequis](../../presentations/2026-12-10_vague_8_prerequis/index.html). Hors du lot : la liste « Ne pas absorber » de la fiche, B245 à B247, B249 et suivantes ; les porteurs de version, déjà à `0.6.8` (exception de la fiche).
+> Fichier de lot de la [fiche de la vague 8](../vague_8_tier_4.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 12/12 sur `feat/v0.6.8-bestiaire-tier-4` (`f1d9333a`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B237 à B244, B248 et B266 à B268 ; maquettes sur la [page des prérequis](../../presentations/2026-12-10_vague_8_prerequis/index.html). Hors du lot : la liste « Ne pas absorber » de la fiche, B245 à B247, B249 à B265 ; les porteurs de version, déjà à `0.6.8` (exception de la fiche).
 >
 > **Deux parties.** Partie 1, viser un allié et le soutien : le mécanisme, sa lecture à l'écran, la pastille « +N », les outils. Partie 2, les six ennemis : fichiers, sprites, textes, et le contrôle des tirages aux actes 13 (élite), 16 et 17. **Ce fichier porte les décisions des deux parties et les tâches de la partie 1** ; celles de la partie 2 s'écrivent en §5 bis après l'implémentation de la partie 1 (README §6.2).
 >
@@ -14,14 +14,14 @@
 
 ## 2. Les décisions
 
-T : tranchée par les huit filtres (orchestration §5, « D1 à D76 » lu « B1 à B265 »). P : la décision B reprise, ou une question ouverte de §2.4. Les valeurs d'exemple sont calculées le 12/12 par `EncounterSystem.scale` et `EnemyInstance.effectiveEffect` sur `assets/data/encounters.json` (combat de l'acte 16 : m 9,4 ; élite : m 14,1, ratio d'attaque 0,8 ; champion : poids 1,5 lu dans le fichier).
+T : tranchée par les huit filtres (orchestration §5, « D1 à D76 » lu « B1 à B268 »). P : la décision B reprise. Les valeurs d'exemple sont calculées le 12/12 par `EncounterSystem.scale` et `EnemyInstance.effectiveEffect` sur `assets/data/encounters.json` (combat de l'acte 16 : m 9,4 ; élite : m 14,1, ratio d'attaque 0,8 ; champion : poids 1,5 lu dans le fichier).
 
 ### 2.1. Partie 1 — viser un allié
 
 | # | Question | Cl. | Choix — raison | Filtre / B |
 |:---:|:---|:---:|:---|:---|
 | A1 | Où s'écrit la cible | T | Une troisième cible, `"target": "ally"` (`EnemyEffectTarget`, `enemy_intent.dart:182`), qui exige une clé `select` sur l'effet, refusée partout ailleurs : `{"rule": …, "minLost": n}`. Le sélecteur est un modèle neutre (`lib/models/data/target_selector.dart`, neuf) qui classe des candidats `EnemyInstance` : les alliés d'un soutien aujourd'hui, les ennemis du héros un jour | 4, 7 (**B239**) |
-| A2 | Les règles du sélecteur | T | `most_wounded` : la plus grande part de PV perdue ; `minLost`, facultatif, de 1 à 99, en % des PV max perdus au moins. `strongest` : le plus gros total effectif (valeur × coups, par `effectiveEffect`, Puissance comprise) des `damage` de sa liste courante. À égalité, le plus à gauche. `minLost` refusé sur `strongest` ; `random` n'est pas construit | 1 (B239, B46) |
+| A2 | Les règles du sélecteur | T | `most_wounded` : la plus grande part de PV perdue ; `minLost`, facultatif, de 1 à 99, en % des PV max perdus au moins. `strongest` : parmi les effets `damage` de la liste courante de chaque candidat, le plus grand valeur effective × coups (`effectiveEffect`, Puissance comprise) — son plus gros coup, non une somme sur la liste. À égalité, le plus à gauche. `minLost` refusé sur `strongest` ; `random` n'est pas construit | 1 (B239, B46) |
 | A3 | Qui est un allié | T | Un autre ennemi du plateau (`state.enemies`, jamais la réserve), à PV > 0, qui n'est pas un soutien — un ennemi dont une liste, phases comprises, porte un effet `ally` | 1 (B239), 4 |
 | A4 | Ce qu'un effet vers un allié peut être | T | Deux lignes de `castable` (`enemy_intent.dart:254-297`), `lead` : `heal` → `ally` et `apply_status` (`might`) → `ally`. Un complément ne suivant qu'un `damage` → `hero` (`:96-102`), elles sont seules dans leur intention : une cible par intention. Ni soin de soi (la Liche, vague 9, B68), ni Armure à un allié | 1 (B46, B68) |
 | A5 | Les familles | P | Le soin, famille `hp` (12 → 113 à l'acte 16) ; la Puissance donnée à un allié, famille `attack` (2 → +19 ; élite +23 ; champion +34) ; celle qu'un ennemi se donne reste `soft` (2) | **B241**, B210 |
@@ -41,16 +41,17 @@ T : tranchée par les huit filtres (orchestration §5, « D1 à D76 » lu « B1 
 
 | # | Question | Cl. | Choix — raison | Filtre / B |
 |:---:|:---|:---:|:---|:---|
-| A17 | La pastille du soin | P | Un genre neuf, `IntentKind.heal` : le cœur, la couleur de P1, la valeur « +113 », le libellé « Soin : +113 » | **B240**, P1 |
-| A18 | La pastille du renfort | P | Le genre `buff` d'aujourd'hui (`intent_texts.dart:103`), « +19 », la couleur de P1 | **B240**, P1 |
+| A17 | La pastille du soin | P | Un genre neuf, `IntentKind.heal` : le cœur rose, la valeur « +113 », le libellé « Soin : +113 » | **B240**, **B266** |
+| A18 | La pastille du renfort | P | Le genre `buff` d'aujourd'hui (`intent_texts.dart:103`), `trending_up`, `#E040FB`, « +19 » | **B240**, **B266** |
 | A19 | La marque | P | Un médaillon à droite de la barre de la cible, symétrique de la couronne du champion (`ornament_layout.dart:154-161`, écart `championCrownGap`, `:83`), à mi-hauteur de la barre : disque sombre, anneau et icône à la couleur de la pastille (maquette : rayon 15, anneau 3, icône 20). Il compte dans `zoneRects` (`enemy_crest.dart:95-103`). Un médaillon par soutien qui la vise, vers la droite, dans l'ordre du plateau. Pas de fil | **B240** |
 | A20 | La marque d'un soutien qui ne jouera pas | T | Gelé, sa pastille est barrée et grise (`intent_texts.dart:79`) : la marque prend ce gris. Sans cible, pas de marque | 1 (B240 : « à l'icône et à la couleur de cette pastille ») |
 | A21 | La marque pendant la sélection du champion | T | Cachée jusqu'à l'arrêt de la couronne : le champion, souvent le plus fort, serait désigné avant la fin de la roulette | 1 (B217, B222) |
-| A22 | Le « +N » | P | `IntentPips.of` (`intent_texts.dart:40-57`) rend les deux premières pastilles, puis une pastille de compte, « +N » (N = effets − 2), sans icône, à l'aspect de P2 ; même constructeur pour le plateau et la fiche ; son survol ouvre l'infobulle de l'intention | **B244**, B6, P2 |
-| A23 | L'infobulle et la fiche | P | Elles nomment la cible, lue sur l'état courant (« Soignera l'Ogre bourrin de 113 PV. ») ; à trois effets, une phrase dit les deux statuts ; sans cible, ou une cible partie que le rendu retient encore, la phrase sans cible de P3, jamais une erreur | **B240**, B244, P3 |
-| A24 | La règle du Chaman dans la fiche | P | Une clause par intention sous `has_target`, tirée de son sélecteur, valeur effective et seuil de la donnée, jointes par « ; sinon, », puis le repli nommé (Coup de bâton, B180) ; la règle de `can_summon` (`enemy_sheet_view.dart:174-190`) ne change pas | **B240**, B180, P3 |
+| A22 | Le « +N » | P | `IntentPips.of` (`intent_texts.dart:40-57`) rend les deux premières pastilles, puis une pastille de compte, « +N » (N = effets − 2), sans icône, à l'aspect de B267 ; même constructeur pour le plateau et la fiche ; son survol ouvre l'infobulle de l'intention | **B244**, **B267**, B6 |
+| A23 | L'infobulle et la fiche | P | Elles nomment la cible, lue sur l'état courant (« Soignera Ogre bourrin de 113 PV. », A27) ; à trois effets, une phrase dit les deux statuts ; sans cible, ou une cible partie que le rendu retient encore, la phrase sans cible de B268, jamais une erreur | **B240**, **B268**, B244 |
+| A24 | La règle du Chaman dans la fiche | P | Une clause par intention sous `has_target`, tirée de son sélecteur, valeur effective et seuil de la donnée, jointes par « ; sinon, », puis le repli nommé (Coup de bâton, B180) ; la règle de `can_summon` (`enemy_sheet_view.dart:174-190`) ne change pas | **B240**, **B268**, B180 |
 | A25 | L'éditeur de contenu | T | `enumKeys` (`entity_descriptor.dart:706-721`) gagne `intents[].effects[].select.rule`, sous la racine et sous `phases[]` ; `target` et `when` suivent déjà leurs énumérations ; le reste, `fromJson` le refuse | 5 |
 | A26 | Le menu de debug | T | Rien de neuf : le champ « Acte » de l'onglet Run (`debug_run_tab.dart:29-33`) pose l'acte, le combat suivant se compose à cet acte ; `spawnEnemy` (`debug_actions.dart:261-291`) ajoute un ennemi, cible tirée ; `setEnemyHp` blesse un allié sous le seuil | 7 |
+| A27 | Le nom de la cible dans une phrase | T | Le nom nu, `getName(locale)`, comme le `{enemy}` des phrases d'intention d'aujourd'hui (`intent_tooltip.dart:88` ; « À son tour, Orc Furieux attaquera le héros… ») : « Soignera Ogre bourrin de 113 PV. » ; aucun système d'articles | 5, 8 |
 
 ### 2.3. Partie 2 — les six ennemis
 
@@ -64,24 +65,18 @@ T : tranchée par les huit filtres (orchestration §5, « D1 à D76 » lu « B1 
 | B6 | Le Chaman | P | Liste sous condition : Soin 12 → allié, `most_wounded`, `minLost` 25, `has_target` ; Puissance 2 (99 tours, comme l'Orc) → allié, `strongest`, `has_target` ; Coup de bâton 9 → héros, le repli. À l'acte 16 : 395 PV, Soin 113, +19, Coup de bâton 85 | **B239**, B241, B243 |
 | B7 | Les noms d'intention | P | Coup de bâton seul, que la règle cite ; les autres au libellé de leur genre | **B180** |
 | B8 | Les sprites | T | `art_src/tools/export_jeu.py` depuis les six `.aseprite` de `tier_4/`, calques `Créature` et `Ombre`, aux canevas du catalogue (198 × 330, 239 × 330, 228 × 330, 185 × 330, 214 × 330, 144 × 300), sans retouche ; le Chevalier sans flamme du col (B248) ; puis `dart run tool/sync_assets.dart` — la recette des vagues 5 et 6 | 5, 8 |
-| B9 | Les textes | P | Ceux de P3 | P3 (B198) |
+| B9 | Les textes | P | Ceux de B268 | **B268**, B198 |
 | B10 | Le contrôle des tirages | T | Sur le pool et les règles livrés : à l'élite de l'acte 13 et aux combats des actes 16 et 17, le tier 4 a un poids non nul et des candidats, chaque place tirée est remplie ; au combat de l'acte 15, jamais. Une propriété de structure, sans pourcentage livré (§6.5, règle 2). Mesuré le 12/12 : 17,9 % des tirages à l'acte 16, 31,7 % à l'acte 17, 17,9 % à l'élite de l'acte 13 | 7 |
 
-### 2.4. Les questions P ouvertes
+### 2.4. Les questions P, tranchées
 
-Aucune option ci-dessous n'amende une décision B : B240 et B244 laissent les icônes, les couleurs et l'aspect « à la spec » (« une proposition, que la spec fixe »), B243 laisse les anglais « à la spec (B198) ». Les recommandations sont appliquées, marquées « (provisoire) ».
+Tranchées le 12/12 par le propriétaire, « Tout recommandé » : P1 a, P2 a, P3 a, écrites au cadrage en B266, B267 et B268 (§1.31). Aucune option n'amendait une décision B (B240, B243, B244 laissaient ces choix à la spec). Les options b sont en §6.
 
-**P1 — Les couleurs du soutien.** B240 fixe les icônes : le cœur du soin, la flèche montante du renfort. La maquette du renfort (`q2_b_puissance_zoom.png`) montre un « ⊖ », un défaut de police de la maquette et non la flèche : le texte de B240 prévaut.
-- **a** (recommandée, **provisoire**) — Soin : `favorite_rounded`, `pinkAccent`, le soin des cartes (`effect_icons.json:4`) et la maquette, distinct du cœur vert du vol de vie. Renfort : la pastille de Puissance d'aujourd'hui, `trending_up`, `#E040FB` : la Puissance de l'Orc et le renfort du Chaman se lisent pareil, la marque seule dit l'allié.
-- **b** — Le même soin ; le renfort en `orangeAccent`, la couleur du statut Puissance (`effect_icons.json:6`) : il se distingue de la Puissance qu'un ennemi se donne et du violet de la Faiblesse (`intent_texts.dart:121`), au prix d'un second aspect pour un même genre.
+**B266 — Les couleurs du soutien (P1 a).** B240 fixe les icônes : le cœur du soin, la flèche montante du renfort ; le « ⊖ » de la maquette du renfort (`q2_b_puissance_zoom.png`) est un défaut de police, le texte de B240 prévaut. Soin : `favorite_rounded`, `pinkAccent`, le soin des cartes (`effect_icons.json:4`), distinct du cœur vert du vol de vie. Renfort : la pastille de Puissance d'aujourd'hui, `trending_up`, `#E040FB` : la Puissance de l'Orc et le renfort du Chaman se lisent pareil, la marque seule dit l'allié.
 
-**P2 — La pastille « +N ».**
-- **a** (recommandée, **provisoire**) — La maquette : le fond sombre des pastilles, liseré et texte gris `#BDBDBD`, sans icône, de leur hauteur ; elle ne rivalise avec aucune couleur d'effet.
-- **b** — L'aspect du « +N » des statuts (`ornament_paint.dart:129-142`) : texte ambre, liseré d'or — un seul « +N » dans le jeu, mais il se confond avec la ligne des statuts.
+**B267 — La pastille « +N » (P2 a).** Le fond sombre des pastilles, liseré et texte gris `#BDBDBD`, sans icône, de leur hauteur.
 
-**P3 — Les textes neufs.** Ceux que les maquettes ne montrent pas, et tous les anglais.
-- **a** (recommandés, **provisoires**) — Noms : *Fire Elemental*, *Frost Elemental*, *Lightning Elemental*, *Spectral Knight*, *Orc Shaman*, *Plague Doctor* ; Coup de bâton · *Staff Strike* ; Soin · *Heal*, « Soin : +113 » · *Heal: +113*. Infobulle : « À son tour, {ennemi} soignera {cible} de 113 PV. » · *On its turn, {enemy} will heal {target} for 113 HP.* ; « À son tour, {ennemi} donnera 19 de Puissance à {cible}. » · *…will give {target} 19 Might.* ; sans cible : « À son tour, {ennemi} n'aura plus d'allié à soutenir. » · *…will have no ally left to support.* ; trois effets : « …et lui posera 1 Vulnérable et 1 Faiblesse. » · *…and apply 1 Vulnerable and 1 Weakness.* La fiche, de même sans « À son tour » (« Soignera l'Ogre bourrin de 113 PV. », maquette). Règle : « Soigne l'allié le plus blessé, s'il a perdu au moins 25 % de ses PV ; sinon, Puissance +19 à l'allié qui frappe le plus fort ; sans allié, Coup de bâton 85. » · *Heals the most wounded ally, if it has lost at least 25% of its HP; otherwise, Might +19 to the ally that hits hardest; with no ally, Staff Strike 85.*
-- **b** — La règle de la maquette, « un quart » et « seul » : mais le seuil est une donnée (B239, il se recalibre) et « seul » est faux quand l'allié restant est un soutien (A9).
+**B268 — Les textes neufs (P3 a).** Noms : *Fire Elemental*, *Frost Elemental*, *Lightning Elemental*, *Spectral Knight*, *Orc Shaman*, *Plague Doctor* ; Coup de bâton · *Staff Strike* ; Soin · *Heal*, « Soin : +113 » · *Heal: +113*. Infobulle : « À son tour, {ennemi} soignera {cible} de 113 PV. » · *On its turn, {enemy} will heal {target} for 113 HP.* ; « À son tour, {ennemi} donnera 19 de Puissance à {cible}. » · *…will give {target} 19 Might.* ; sans cible : « À son tour, {ennemi} n'aura plus d'allié à soutenir. » · *…will have no ally left to support.* ; trois effets : « …et lui posera 1 Vulnérable et 1 Faiblesse. » · *…and apply 1 Vulnerable and 1 Weakness.* La fiche, de même sans « À son tour » (« Soignera Ogre bourrin de 113 PV. », le nom nu, A27). Règle : « Soigne l'allié le plus blessé, s'il a perdu au moins 25 % de ses PV ; sinon, Puissance +19 à l'allié qui frappe le plus fort ; sans allié, Coup de bâton 85. » · *Heals the most wounded ally, if it has lost at least 25% of its HP; otherwise, Might +19 to the ally that hits hardest; with no ally, Staff Strike 85.*
 
 ## 3. Ce qui ne doit pas changer
 
@@ -131,14 +126,14 @@ Tests écrits avant le code ; chaque tâche finit sur `dart analyze` sans aucun 
 ### Tâche 3 — Ce que le joueur lit, en calculs
 
 - **Fichiers** : `lib/game/systems/intent_texts.dart` (le genre `heal` dans `visuals`, la pastille de compte, les phrases avec la cible, à trois effets, sans cible), `lib/models/data/model_extensions.dart` (titre et libellé de `heal`), `lib/ui/widgets/hud/enemy_sheet_view.dart` (`_sentence`, `_rule` sous `has_target`), `lib/ui/widgets/hud/intent_tooltip.dart` et `enemy_sheet_panel.dart` (le nom de la cible, lu sur l'état), les ARB FR et EN.
-- **Comportement** : A17, A18, A22 à A24 ; les textes de P3.
+- **Comportement** : A17, A18, A22 à A24, A27 ; les textes de B268.
 - **Tests** : seulement les cas rares qu'on ne voit pas en jouant (§6.5, règle 1) — `enemy_intent_test.dart` : `:1137` étendu aux deux lignes `ally` et à une intention de trois effets ; `enemy_sheet_view_test.dart` — « la fiche et l infobulle d un soutien dont la cible est partie, ou sans cible, ne levent pas ». Les phrases, la règle, les pastilles et le « +N » vont au cahier des tests manuels, FR et EN.
 - **Vérification** : `flutter test test/unit/enemy_intent_test.dart test/unit/enemy_sheet_view_test.dart test/unit/intent_texts_test.dart`.
 
 ### Tâche 4 — L'affichage : la marque, le « +N » (revue)
 
 - **Fichiers** : `lib/game/systems/ornament_layout.dart` (le rectangle de la marque, symétrique de `championCrown`), `lib/game/components/widgets/ornament_paint.dart` (le médaillon, la pastille de compte), `lib/game/components/entities/enemy_crest.dart` (dessin, `zoneRects`), `lib/game/components/entities/enemy_card.dart` et le système qui pousse l'état aux cartes (les marques d'un ennemi, d'après les soutiens qui le visent ; cachées pendant la sélection du champion), `lib/ui/widgets/hud/intent_pip_chip.dart` (le « +N » de la fiche).
-- **Comportement** : A19 à A22, l'aspect de P1 et P2. La marque se lit sur l'état appliqué au plateau ; une cible absente de ce rendu n'a pas de marque.
+- **Comportement** : A19 à A22, l'aspect de B266 et B267. La marque se lit sur l'état appliqué au plateau ; une cible absente de ce rendu n'a pas de marque.
 - **Tests** : aucun neuf (§6.5, règle 1). Au cahier des tests manuels : le soin et le renfort, pastille et marque, aux actes 16 et 21 (champ « Acte » puis combat, ou `spawnEnemy`) ; la marque d'un champion après l'arrêt de la couronne, jamais avant ; la marque qui passe à une autre cible quand la sienne meurt ; grise sous le Gel ; à cinq ennemis, la marque à côté d'un voisin large ; deux Chamans sur un même allié ; le Miasme, deux pastilles puis « +1 », au plateau et à la fiche.
 - **Vérification** : `flutter test test/unit` ; `dart analyze`.
 
@@ -170,5 +165,9 @@ Tests écrits avant le code ; chaque tâche finit sur `dart analyze` sans aucun 
 - **A21** : la marque sur la valeur d'escorte — la cible elle-même trahit la couronne.
 - **A26** : un bouton « aller à l'acte 16 » — le champ « Acte » le fait déjà.
 - **B5** : `baseDamage` au premier coup, comme le catalogue — la Décharge de la foudre jouerait 14.
+- **B266** (P1 b) : le renfort en `orangeAccent`, la couleur du statut Puissance — un second aspect pour un même genre.
+- **B267** (P2 b) : l'aspect ambre et or du « +N » des statuts (`ornament_paint.dart:129-142`) — il se confond avec la ligne des statuts.
+- **B268** (P3 b) : la règle de la maquette, « un quart » et « seul » — le seuil est une donnée (B239), « seul » est faux quand l'allié restant est un soutien (A9).
+- **A27** : un article devant le nom (« l'Ogre bourrin ») — aucune phrase d'intention n'en met, il faudrait un système d'articles.
 
-**Questions P** : P1 à P3 (§2.4), à trancher par le propriétaire à la relecture (README §6.4), sur la page des prérequis et ses maquettes.
+**Questions P** : P1 à P3, tranchées le 12/12 par B266 à B268 (cadrage §1.31).
