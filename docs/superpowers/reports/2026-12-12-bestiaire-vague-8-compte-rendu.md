@@ -123,3 +123,20 @@ Prix lus le 12/12 sur https://platform.claude.com/docs/en/about-claude/pricing �
 | Coût API — $ / € | 25,86 / 23,90 | — | 28,10 / 25,97 | 6,16 / 5,70 | 14,75 / 13,63 | **74,87 / 69,20** |
 
 Les colonnes : *Spec*, le fichier de lot, la page de maquettes, le vérificateur et le rédacteur des tâches de la partie 2 ; *Implémentation*, les huit implémenteurs (tâches 3, 5, 6 et 8 sur Sonnet), les revues par tâche, les deux revues d'ensemble, le correcteur et la re-revue (Sonnet) ; *Fin de vague*, la note de patch, `memory-bank-sync` et les tests manuels, plus l'agent de mesure (lui-même exclu : la mesure s'arrête à son lancement, 21:47:42). Le temps actif des étapes est cumulé et dépasse la durée réelle ; *hors cache* compte l'entrée hors cache et les écritures en cache.
+
+## Corrections du 12/12/2026
+
+**Le test du propriétaire, le soir même** : les médaillons se voient, et les effets du Chaman vont bien à l'ennemi que son médaillon désigne. Deux défauts d'image, à T14 ([tests manuels](2026-12-12-bestiaire-vague-8-tests-manuels.md), défauts 1 et 2), corrigés en `543de063` : l'ombre du Chaman, posée sous le seul pied d'appui parce que l'autre est levé, est redessinée sur l'empreinte des deux pieds, centrée sous le corps ; l'Élémentaire de foudre flotte, son calque Ombre est vidé, comme celui du Corbeau. Les deux sources `.aseprite` sont corrigées puis réexportées, les créatures restent identiques octet pour octet ; le test strict des tiers 2 à 4 admet l'ombre vide de l'Élémentaire de foudre, nommé comme un contenu livré. Revue : l'orchestrateur a vu les deux images de contrôle. 2188 tests verts, `dart analyze` propre.
+
+**Mesuré le 12/12/2026 à 22:17**, de 21:47:42 à 22:17:23 — sessions : 1 · arrêts : 0 (le propriétaire a testé de 21:47 à 22:10, hors mesure) · durée : 7 min de bout en bout (22:10 → 22:17, depuis son message « Tout est okay… »), dont 14 min de temps actif cumulé · prix et taux de la mesure du même jour (non relus)
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | — | — | 3 min | 2 min | 9 min | 14 min |
+| Agents — Opus / Sonnet | — | — | 0 / 1 | 0 / 1 | Opus 5.5 | 0 / 2 |
+| Appels au modèle | — | — | 15 | 11 | 28 | 54 |
+| Jetons traités, dont hors cache | — | — | 1,26 M, dont 0,09 M | 1,10 M, dont 0,12 M | 8,17 M, dont 0,04 M | 10,53 M, dont 0,25 M |
+| Sortie (minimum) | — | — | 7 209 | 11 201 | 21 011 | 39 421 |
+| Coût API — $ / € | — | — | 0,42 / 0,39 | 0,50 / 0,47 | 2,39 / 2,21 | **3,31 / 3,06** |
+
+*Implémentation* : « Corriger deux ombres du tier 4 » (`543de063`). *Fin de vague* : l'agent de mesure, sa première mesure comprise (elle tombait après la coupure de 21:47:42) ; sa seconde mesure, en cours, est exclue.

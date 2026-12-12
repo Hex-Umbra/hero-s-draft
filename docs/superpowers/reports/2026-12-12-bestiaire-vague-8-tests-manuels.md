@@ -220,3 +220,5 @@
 ## Défauts trouvés
 | # | Test | Ce qui a été vu | Gravité ressentie | Corrigé par |
 |:---:|:---|:---|:---|:---|
+| 1 | T14 | L'ombre du Chaman orc est sous son pied gauche, celui d'appui, plutôt qu'au milieu du sprite | mineure | `543de063` : l'ellipse posée sur l'empreinte des deux pieds, centrée sous le corps |
+| 2 | T14 | L'Élémentaire de foudre flotte : il n'a pas besoin d'ombre | mineure | `543de063` : son calque Ombre vidé, comme le Corbeau |
