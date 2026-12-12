@@ -547,6 +547,14 @@ void main() {
     expect(enumKeys.containsKey('intents[].type'), isFalse);
   });
 
+  test('select.rule est enumere sous la racine et sous phases[]', () {
+    final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
+    expect(enumKeys['intents[].effects[].select.rule'],
+        ['most_wounded', 'strongest']);
+    expect(enumKeys['phases[].intents[].effects[].select.rule'],
+        enumKeys['intents[].effects[].select.rule']);
+  });
+
   test('les cles enumerees des intentions valent sous phases[]', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
     for (final suffix in const [

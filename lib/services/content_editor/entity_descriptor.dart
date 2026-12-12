@@ -15,6 +15,7 @@ import '../../models/data/relic_data.dart';
 import '../../models/data/signature_data.dart';
 import '../../models/data/signature_evolution_data.dart';
 import '../../models/data/stat_rule.dart';
+import '../../models/data/target_selector.dart';
 import '../../models/enemy_intent.dart';
 import '../../models/enemy_trait.dart';
 import '../../models/might_target.dart';
@@ -713,6 +714,10 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
         '${prefix}intents[].effects[].target': _names(EnemyEffectTarget.values),
         '${prefix}intents[].effects[].statusId': [
           ...{for (final row in EnemyEffect.castable) ...?row.statusIds},
+        ],
+        // La règle du sélecteur d'un effet vers un allié (A25).
+        '${prefix}intents[].effects[].select.rule': [
+          for (final rule in TargetRule.values) rule.key,
         ],
         // La condition d'une intention choisie, écrite par sa clé.
         '${prefix}intents[].when': [
