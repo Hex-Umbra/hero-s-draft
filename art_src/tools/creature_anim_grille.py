@@ -33,7 +33,7 @@ from PIL import Image, ImageChops
 from creature_grille import MARGE
 from creature_layers import _lab
 
-PAD = 300  # la boite de la grille peut deborder de la figure : on l'entoure de fond
+PAD = 600  # la boite de la grille peut deborder de la figure : on l'entoure de fond
 
 
 def palette_of(sprite):

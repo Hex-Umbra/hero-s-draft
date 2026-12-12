@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Épée du Squelette : l'essai des poses repeintes</title>
+<meta name="claude:search" content="Maquette animée d'un essai d'animation en pixel art : l'attaque à l'épée d'un squelette, en poses clés repeintes par un générateur d'images, comparée à des pièces découpées et tournées par le code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Le style des maquettes du 09/12. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f; --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; overflow-x: clip; }
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 0.9rem; line-height: 1.45; max-width: 100%; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+.idea { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 80ch; }
+.idea .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
+@media (min-width: 900px) { .bar { position: sticky; top: 0; } }
+.bar button { font: 600 1.05rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; }
+.bar button:hover, .bar button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.bar button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.bar .clock { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.bar nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
+.bar nav a:hover, .bar nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.s { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 80px; }
+.context { color: var(--muted); max-width: 78ch; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure canvas, figure img { display: block; width: 100%; height: auto; }
+.px { image-rendering: pixelated; }
+figure.wide { flex-basis: 100%; }
+figure.narrow { flex: 0 1 300px; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2rem; color: var(--accent); line-height: 1; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+tr.engine td { color: var(--cyan); }
+tr.hit td { background: var(--accent-soft); }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+video { display: block; width: 100%; height: auto; background: var(--shot); border: 1px solid var(--line); border-radius: 6px; }
+.todo { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 8px; max-width: 88ch; }
+.todo ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+@media (prefers-color-scheme: dark) { .big { color: var(--accent); } }
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+figure.small { flex: 1 1 220px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · les effets animés des ennemis · essai · des poses repeintes</p>
+  <h1>L'Épée du Squelette : deux poses repeintes à la place de l'épée découpée</h1>
+  <div class="idea"><span class="lab">L'idée</span><p>Dans la maquette validée (B263), le code découpe l'épée dans le sprite, la lève, puis la retourne pour l'abattre ; un os tracé par le code relie le coude à la main. C'est ce geste qui se lit mal. <b>L'essai le remplace par deux poses</b>, l'élan et le coup : le code les monte depuis la figure du Squelette, ComfyUI les repeint avec Z-Image et elusarca, puis elles reviennent sur la grille et la palette du sprite. <b>Tout le reste est celui de B263</b> : le bond, l'arrêt sur image, l'entaille, le recul du héros, les esquilles d'os.</p></div>
+</header>
+<div class="bar"><button id="speed" type="button">Ralenti ×4</button><button id="pause" type="button">Pause</button>
+  <nav><a href="#poses">Les poses</a><a href="#jeu">En jeu</a><a href="#video">La vidéo</a><a href="#chaine">La chaîne</a><a href="#bilan">Ce que l'essai montre</a></nav></div>
+
+<section class="s" id="poses"><h2>Les trois poses</h2>
+<div class="grid">
+<figure class="wide"><div class="frame"><img class="px" src="planche_epee.png" width="673" height="332" alt="La planche : le Squelette au repos, l'épée levée au-dessus du crâne, puis le bras tendu vers le bas, l'épée pointée devant lui, presque à l'horizontale"></div><figcaption><b>La planche</b>, trois images sur la grille du sprite (363 × 332 chacune avec leurs marges, recadrées ici) : le repos, l'élan, le coup. Le repos est le sprite livré, pixel pour pixel. Dans l'élan et le coup, seuls le bras droit et l'épée sont repeints : 84 % des pixels de chaque pose sont ceux du sprite livré, à la même place.</figcaption></figure>
+</div>
+<div class="tablewrap"><table><thead><tr><th>La pose</th><th>Ce qu'elle montre</th><th>Quand le moteur l'affiche</th></tr></thead><tbody>
+<tr><td>Le repos</td><td>Le sprite livré : l'épée droite, en garde.</td><td>Avant 0,08 s, puis de nouveau à mi-chemin du retour.</td></tr>
+<tr class="hit"><td>L'élan</td><td>Le bras levé, le coude plié, l'épée en travers au-dessus du crâne.</td><td>De 0,08 s à 0,62 s : pendant qu'il se ramasse, puis pendant son bond.</td></tr>
+<tr class="hit"><td>Le coup</td><td>Le bras tendu vers le bas, l'épée pointée devant lui, un peu sous l'horizontale, tenue comme dans l'élan : le second croquis du propriétaire.</td><td>De 0,62 s, juste avant le coup (0,66 s), jusqu'à mi-chemin du retour : il la tient pendant tout l'arrêt sur image.</td></tr>
+</tbody></table></div>
+<p class="context">Le moteur passe d'une pose à l'autre d'un coup, sans image intermédiaire : c'est l'entaille tracée sur le héros qui porte le mouvement de la lame, comme en B263.</p>
+</section>
+
+<section class="s" id="jeu"><h2>En jeu</h2><div class="grid">
+<figure class="wide"><div class="frame"><canvas data-key="epee" data-view="scene"></canvas></div><figcaption><b>L'Épée, avec les poses repeintes.</b> Il lève son épée et se ramasse, bondit l'épée haute, puis l'abat sur le héros. L'entaille, l'arrêt sur image, le recul du héros et les esquilles d'os sont ceux de B263.</figcaption></figure>
+</div><div class="grid">
+<figure style="flex:0 1 420px"><div class="frame"><canvas class="px" data-engine="b263" data-key="epee" data-view="place"></canvas></div><figcaption><b>Validé le 12/12 (B263)</b>, à la taille du jeu, à sa place : l'épée découpée monte de 30 px et penche un peu.</figcaption></figure>
+<figure style="flex:0 1 420px"><div class="frame"><canvas class="px" data-key="epee" data-view="place"></canvas></div><figcaption><b>L'essai</b>, à la taille du jeu : il lève le bras, l'épée passe au-dessus de son crâne.</figcaption></figure>
+</div><div class="grid">
+<figure style="flex:0 1 420px"><div class="frame"><canvas class="px" data-engine="b263" data-key="epee" data-view="coup"></canvas></div><figcaption><b>Validé le 12/12 (B263)</b>, sur le héros : l'épée est retournée par le code, la pointe en bas ; un os tracé par le code relie le coude à la main.</figcaption></figure>
+<figure style="flex:0 1 420px"><div class="frame"><canvas class="px" data-key="epee" data-view="coup"></canvas></div><figcaption><b>L'essai</b>, sur le héros : le Squelette atterrit à droite du héros, le bras tendu ; la pointe de sa lame tombe sur le héros, sous l'entaille.</figcaption></figure>
+</div></section>
+
+<section class="s" id="video"><h2>La vidéo</h2><video src="demo_squelette_epee_poses.mp4#t=4" controls loop muted playsinline preload="metadata"></video></section>
+
+<section class="s" id="chaine"><h2>La chaîne</h2>
+<div class="grid">
+<figure class="wide"><div class="frame"><img src="chaine_elan.png" width="1464" height="480" alt="L'élan en trois étapes : la pose montée par le code, la pose repeinte, la pose sur la grille du sprite"></div><figcaption><b>L'élan</b>, de gauche à droite : la pose montée par le code (le bras tourné en deux pièces, aux pixels de travers) ; la même, repeinte par Z-Image et elusarca ; puis sur la grille et la palette du sprite, où seuls le bras et l'épée sont gardés.</figcaption></figure>
+<figure class="wide"><div class="frame"><img src="chaine_coup.png" width="1464" height="480" alt="Le coup en trois étapes : la pose montée par le code, la pose repeinte, la pose sur la grille du sprite"></div><figcaption><b>Le coup</b>, de même. Dans la pose du code, le poing du repos est simplement tourné, l'avant-bras passé devant la poignée ; la repeinte redessine la main, le poignet et le coude.</figcaption></figure>
+</div>
+<div class="tablewrap"><table><thead><tr><th>L'étape</th><th>Qui</th><th>Ce qui se passe</th><th>Durée</th></tr></thead><tbody>
+<tr><td>1. Les poses</td><td>Le code</td><td>Dans la figure d'origine du Squelette (1024 × 1536), le bras droit est découpé en trois pièces : le haut du bras, l'avant-bras, puis la main et l'épée. Chaque pose les tourne autour de l'épaule, du coude, puis du poignet ou de la main.</td><td class="num">1 s</td></tr>
+<tr class="hit"><td>2. La repeinte</td><td>ComfyUI</td><td>Z-Image Turbo et elusarca à 0,8 repeignent chaque pose, au débruitage 0,55, sur la graine du Squelette, avec son prompt d'origine et une phrase pour la pose.</td><td class="num">61 s et 86 s</td></tr>
+<tr><td>3. Le masque</td><td>ComfyUI</td><td>Le détourage de chaque pose repeinte (BiRefNet).</td><td class="num">4 s et 4 s</td></tr>
+<tr><td>4. L'hybride</td><td>Le code</td><td>De la repeinte, seule la zone du bras et de l'épée est gardée, élargie de 8 pixels. Le corps ne passe jamais par le générateur.</td><td class="num">1 s</td></tr>
+<tr><td>5. La grille</td><td>Le code</td><td>La zone est remise sur la grille du sprite (une case vaut 4,6 pixels de la figure) et sur ses 24 couleurs. Hors de la zone, l'image reprend le sprite livré, pixel pour pixel.</td><td class="num">2 s</td></tr>
+</tbody></table></div>
+<div class="prose"><p><b>Même graine, même réglage pour les deux poses.</b> L'élan est sorti du premier coup. Le coup a été remonté trois fois à la demande du propriétaire (12/12), les deux dernières d'après ses croquis ; sa pose retenue est sortie à la première génération. C'est la méthode des essais du Slime et du Paladin (07/12), avec les mêmes outils.</p>
+<p><b>Le script des poses est propre au Squelette</b> (<code>art_src/tools/creature_squelette_epee_poses.py</code>) : il sait où sont son épaule, son coude et son poignet. Chaque ennemi demande le sien, comme pour les guides de pose.</p></div>
+</section>
+
+<section class="s" id="bilan"><h2>Ce que l'essai montre</h2>
+<div class="tablewrap"><table><thead><tr><th>Le point</th><th>Ce qu'on voit</th></tr></thead><tbody>
+<tr class="hit"><td>Le personnage ne change pas</td><td>Le corps est le sprite livré dans les trois images. Le crâne, la mâchoire et les haillons vivent comme en B263.</td></tr>
+<tr class="hit"><td>Le geste se lit</td><td>Un vrai bras levé, puis un vrai bras abattu : le coude plie, la main tient l'épée. Plus de lame retournée ni d'os tracé par le code.</td></tr>
+<tr><td>Le bras reste sur la grille</td><td>Les pixels du bras et de l'épée ont la taille et les couleurs de ceux du sprite. Une pièce tournée par le code sort de la grille.</td></tr>
+<tr><td>La rouille de la lame</td><td>Elle sort plus rouge et plus étalée que sur le sprite livré, où le code l'avait ternie avant la grille. À ternir de même, ou à retoucher à la main.</td></tr>
+<tr><td>La tenue de l'épée suit l'élan</td><td>Le bras est tendu vers le bas, la lame part de la main, le pommeau derrière le poignet : la pose des croquis du propriétaire (12/12). Deux poses ont été refusées avant : dans les deux, l'épée était retournée dans la main, la lame sous le poing. Une troisième, la lame plus raide, a été couchée à sa demande.</td>
+<tr><td>Le Squelette atterrit à droite du héros</td><td>136 px plus à droite qu'en B263, à la demande du propriétaire : la pointe de la lame tombe sur la poitrine du héros au moment du coup. Dans la version validée, il atterrit presque sur lui.</td></tr></tr>
+<tr><td>La pose est montrée avant d'être repeinte</td><td>Le propriétaire a validé la pose montée par le code avant son envoi à ComfyUI : une pose refusée ne coûte alors qu'un réglage d'angles.</td></tr>
+<tr><td>L'entaille sur le héros</td><td>Elle reste verticale, comme en B263, alors que la lame finit en biais. Je ne l'ai pas changée : l'essai ne porte que sur le bras.</td></tr>
+<tr><td>Le coup dépasse du sprite</td><td>La lame sort du cadre du sprite livré, à gauche : les images de la planche sont deux fois plus larges que lui (363 px contre 183).</td></tr>
+<tr><td>Le passage d'une pose à l'autre</td><td>Il est sec, sans image intermédiaire. À vitesse réelle, l'entaille le couvre ; au ralenti, il se voit.</td></tr>
+</tbody></table></div>
+<div class="prose"><p><b>Ce que cela coûterait pour le tier 2.</b> Six actions y utilisent des pièces découpées : les deux du Squelette, les deux du Voleur, les Poings du Golem, les Griffes du Zombie. À deux poses par action, cela fait une douzaine de poses : pour chacune, un réglage d'angles par le code, une à deux minutes de ComfyUI, puis ta retouche si tu en veux une.</p>
+<p><b>Ce que cela changerait dans le jeu.</b> Une action donnerait la liste de ses poses et l'instant de chacune, au lieu de pièces à découper et à tourner. Le jeu ne lit encore ni l'un ni l'autre.</p></div>
+<p class="assume"><b>Ce que la maquette a dû inventer</b> : les mêmes choses qu'en B263 (les quatre ensemble ne sont pas un combat du jeu, les valeurs sont celles de l'acte 2). La maquette affiche le corps et le bras de la pose en deux calques, pour garder le corps vivant ; assemblés, ils redonnent chaque image de la planche au pixel près.</p>
+<div class="todo"><b>Validé par le propriétaire le 12/12</b> (B264), tel qu'il est ici. Remplace, dans B263, le geste de l'Épée du Squelette ; son entaille, son arrêt sur image, le recul du héros et ses esquilles d'os tiennent. Les autres gestes à pièces découpées ne changent pas.</div></section>
+<footer><p>Sources : la reprise des quatre autres du tier 2 (B263), dont le moteur est gardé ici tel quel pour la comparaison ; la figure, le masque et le brief du Squelette (<code>art_src/sprites/squelette/tier_2/</code>) ; les essais d'animation du Slime et du Paladin du 07/12 (<code>art_src/docs/exemples/</code>) ; P-56 de la feuille de route. Maquette, pas une capture du jeu.</p></footer>
+</div>
+<script src="rendu_b263.js"></script>
+<script src="rendu.js"></script>
+<script>
+{
+const E = { neuf: window.EnnemisRendu, b263: window.EnnemisRenduB263 };
+const VIEWS = { scene: [150,60,1620,900,0.7], place: [185,250,420,400,1], coup: [845,440,420,460,1] };
+/* La meme boucle des deux cotes d'une comparaison : la plus longue des deux. */
+const period = (key) => Math.max(E.neuf.CYCLES[key] || 0, E.b263.CYCLES[key] || 0);
+const ctxs = new Map();
+function sceneCtx(id) {
+  if (!ctxs.has(id)) { const c = document.createElement("canvas"); c.width = 1920; c.height = 1080; ctxs.set(id, c.getContext("2d")); }
+  return ctxs.get(id);
+}
+const canvases = [...document.querySelectorAll("canvas[data-key]")];
+for (const cv of canvases) { const v = VIEWS[cv.dataset.view]; cv.width = v[2] * v[4]; cv.height = v[3] * v[4]; }
+const visible = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const en of entries) { if (en.isIntersecting) visible.add(en.target); else visible.delete(en.target); }
+}, { rootMargin: "0px" });
+canvases.forEach((cv) => watcher.observe(cv));
+const speedBtn = document.getElementById("speed"), pauseBtn = document.getElementById("pause");
+let speed = 1, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, clock = paused ? 1.45 : 0, last = null;
+function sync() {
+  speedBtn.setAttribute("aria-pressed", String(speed < 1)); speedBtn.textContent = speed < 1 ? "Vitesse réelle" : "Ralenti ×4";
+  pauseBtn.setAttribute("aria-pressed", String(paused)); pauseBtn.textContent = paused ? "Lecture" : "Pause";
+}
+speedBtn.addEventListener("click", () => { speed = speed < 1 ? 1 : 0.25; sync(); });
+pauseBtn.addEventListener("click", () => { paused = !paused; sync(); });
+sync();
+function draw(cv, t) {
+  const key = cv.dataset.key, eng = cv.dataset.engine || "neuf", s = sceneCtx(eng + ":" + key), tt = t % period(key);
+  if (s.t !== tt) { E[eng].render(s, key, tt); s.t = tt; }
+  const v = VIEWS[cv.dataset.view], c = cv.getContext("2d");
+  c.imageSmoothingEnabled = v[4] % 1 !== 0;
+  c.drawImage(s.canvas, v[0], v[1], v[2], v[3], 0, 0, v[2] * v[4], v[3] * v[4]);
+}
+function frame(now) {
+  if (last === null) last = now;
+  if (now !== last && now - last < 28) { requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) clock += dt * speed;
+  for (const cv of visible) draw(cv, clock);
+  requestAnimationFrame(frame);
+}
+Promise.all([E.neuf.load(), E.b263.load()]).then(() => requestAnimationFrame(frame));
+window.drawAll = (t) => canvases.forEach((cv) => draw(cv, t));
+}
+</script>
+</body>
+</html>
