@@ -543,7 +543,7 @@ void main() {
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally']);
     expect(enumKeys['intents[].effects[].statusId'],
         ['might', 'poison', 'weakness', 'vulnerable', 'freeze', 'burn', 'shock']);
-    expect(enumKeys['intents[].when'], ['can_summon']);
+    expect(enumKeys['intents[].when'], ['can_summon', 'has_target']);
     expect(enumKeys.containsKey('intents[].type'), isFalse);
   });
 

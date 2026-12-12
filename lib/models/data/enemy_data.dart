@@ -359,8 +359,9 @@ class EnemyData implements AudioSource {
 
   /// Refuse un mélange des modes dans une liste d'intentions (spec P-05
   /// vague 5, §4.5 ; par liste, A9) : `weight` et `when` ensemble, `weight`
-  /// sur une partie seulement des intentions, `when` sur la dernière, ou
-  /// absente d'une autre. [where] nomme l'ennemi, et la phase s'il y a lieu.
+  /// sur une partie seulement des intentions, deux conditions différentes
+  /// (bestiaire, vague 8, A8), `when` sur la dernière, ou absente d'une
+  /// autre. [where] nomme l'ennemi, et la phase s'il y a lieu.
   static void _checkIntentMode(String where, List<EnemyIntent> intents) {
     final weighted = intents.where((intent) => intent.weight != null).length;
     final conditional = intents.where((intent) => intent.when != null).length;
@@ -368,6 +369,19 @@ class EnemyData implements AudioSource {
       throw FormatException(
         '$where : `weight` et `when` ne vont pas sur un même ennemi, dans une '
         "même liste d'intentions",
+      );
+    }
+    final conditions = {
+      for (final intent in intents)
+        if (intent.when != null) intent.when!,
+    };
+    if (conditions.length > 1) {
+      final named = IntentCondition.values
+          .where(conditions.contains)
+          .map((condition) => '`${condition.key}`')
+          .join(' et ');
+      throw FormatException(
+        "$where : $named ne vont pas dans une même liste d'intentions",
       );
     }
     if (weighted > 0 && weighted < intents.length) {

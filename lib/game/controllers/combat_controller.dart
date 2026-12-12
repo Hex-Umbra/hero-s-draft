@@ -20,6 +20,7 @@ import '../systems/encounter_system.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
 import '../systems/phase_rules.dart';
+import '../systems/support_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
@@ -42,13 +43,14 @@ class CombatController extends Notifier<CombatState> {
   CombatState get currentState => state;
 
   /// Le seul point où le passage de phase se décide (bestiaire, vague 6,
-  /// A5) : toute écriture de l'état, d'ici, des managers, des effets ou du
-  /// debug, passe par le réglage des phases du plateau.
+  /// A5), et où la cible d'un soutien se redésigne (vague 8, A10) : toute
+  /// écriture de l'état, d'ici, des managers, des effets ou du debug, passe
+  /// par le réglage des phases du plateau, puis par celui des cibles.
   @override
   @protected
   @visibleForTesting
   set state(CombatState value) {
-    final enemies = PhaseRules.settle(value.enemies);
+    final enemies = SupportRules.settle(PhaseRules.settle(value.enemies));
     super.state = identical(enemies, value.enemies)
         ? value
         : value.copyWith(enemies: enemies);
@@ -560,30 +562,37 @@ class CombatController extends Notifier<CombatState> {
   /// longueur ; pondéré, un tirage du dé, le pas inchangé ; sous condition, la
   /// première dont la condition tient sur [board] (le plateau courant par
   /// défaut), sinon la dernière. Sans intention, il n'en a pas, et ne fait
-  /// rien (A10).
+  /// rien (A10). L'annonce écrit aussi la cible d'une intention qui vise un
+  /// allié, lue sur [board], seuil compris, nulle sinon (vague 8, A7).
   EnemyInstance rollIntent(
     EnemyInstance enemy, {
     Iterable<EnemyInstance>? board,
   }) {
     final intents = enemy.currentIntents;
     if (intents.isEmpty) return enemy.copyWith(clearIntent: true);
-    switch (enemy.currentIntentMode) {
-      case IntentMode.cycle:
-        return enemy.copyWith(
-          currentIntent: intents[enemy.intentStep],
-          intentStep: (enemy.intentStep + 1) % intents.length,
-        );
-      case IntentMode.weighted:
-        return enemy.copyWith(currentIntent: _drawn(intents));
-      case IntentMode.conditional:
-        final onBoard = board ?? state.enemies;
-        return enemy.copyWith(
-          currentIntent: intents.firstWhere(
+    final onBoard = board ?? state.enemies;
+    final (intent, step) = switch (enemy.currentIntentMode) {
+      IntentMode.cycle => (
+          intents[enemy.intentStep],
+          (enemy.intentStep + 1) % intents.length,
+        ),
+      IntentMode.weighted => (_drawn(intents), enemy.intentStep),
+      IntentMode.conditional => (
+          intents.firstWhere(
             (intent) =>
-                intent.when == null || _holds(intent.when!, enemy, onBoard),
+                intent.when == null ||
+                _holds(intent.when!, intent, enemy, onBoard),
           ),
-        );
-    }
+          enemy.intentStep,
+        ),
+    };
+    final target = SupportRules.targetOf(enemy, intent, onBoard);
+    return enemy.copyWith(
+      currentIntent: intent,
+      intentStep: step,
+      intentTargetId: target,
+      clearIntentTarget: target == null,
+    );
   }
 
   /// Un seul jet du dé sous la somme des poids : l'intention dont
@@ -598,15 +607,18 @@ class CombatController extends Notifier<CombatState> {
     return intents.last;
   }
 
-  /// Vrai si [condition] tient pour [enemy] sur [board] : l'état des seuls
-  /// ennemis, jamais celui du héros (B166).
+  /// Vrai si [condition], écrite sur [intent], tient pour [enemy] sur
+  /// [board] : l'état des seuls ennemis, jamais celui du héros (B166).
   static bool _holds(
     IntentCondition condition,
+    EnemyIntent intent,
     EnemyInstance enemy,
     Iterable<EnemyInstance> board,
   ) =>
       switch (condition) {
         IntentCondition.canSummon => PackRules.canSummon(enemy, board),
+        IntentCondition.hasTarget =>
+          SupportRules.targetOf(enemy, intent, board) != null,
       };
 }
 

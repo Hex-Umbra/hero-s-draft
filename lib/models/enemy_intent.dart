@@ -53,7 +53,8 @@ class EnemyIntent {
   /// effets, un deuxième ou un troisième qui n'est pas une altération à durée
   /// vers le héros, ou deux fois le même statut (vague 8, A15) ; enfin un
   /// `weight` qui n'est pas un entier d'au moins 1, une condition inconnue, et
-  /// `can_summon` sur une intention qui n'invoque pas, et un seul des deux
+  /// `can_summon` sur une intention qui n'invoque pas, `has_target` sur une
+  /// intention sans effet vers un allié (vague 8, A8), et un seul des deux
   /// noms, ou un nom vide.
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
@@ -120,7 +121,7 @@ class EnemyIntent {
     final when = rawWhen == null ? null : IntentCondition.ofKey(rawWhen);
     if (rawWhen != null && when == null) {
       throw FormatException(
-        'condition `$rawWhen` inconnue — admise : '
+        'condition `$rawWhen` inconnue — admises : '
         '${IntentCondition.values.map((c) => '`${c.key}`').join(', ')}',
       );
     }
@@ -128,6 +129,12 @@ class EnemyIntent {
         !effects.any((effect) => effect.effect.type == 'summon')) {
       throw const FormatException(
         '`can_summon` ne se lit que sur une intention qui invoque',
+      );
+    }
+    if (when == IntentCondition.hasTarget &&
+        !effects.any((effect) => effect.target == EnemyEffectTarget.ally)) {
+      throw const FormatException(
+        '`has_target` ne se lit que sur une intention qui vise un allié',
       );
     }
     final nameFr = json['name_fr'];
@@ -190,7 +197,11 @@ class EnemyIntent {
 enum IntentCondition {
   /// L'intention invoque, et l'ennemi en a la place : moins de `max` invoqués
   /// vivants, moins de six ennemis sur le plateau.
-  canSummon('can_summon');
+  canSummon('can_summon'),
+
+  /// L'intention vise un allié, et le sélecteur de cet effet, seuil compris,
+  /// trouve une cible sur le plateau du tirage (bestiaire, vague 8, A8).
+  hasTarget('has_target');
 
   final String key;
 

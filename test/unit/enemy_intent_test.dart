@@ -1144,11 +1144,12 @@ void main() {
       expect(read.toJson(), intent(damage(3), weight: 2));
     });
 
-    test('when : can_summon seule, jamais sur la derniere, seulement avec un '
-        'summon', () {
+    test('when : une condition connue, jamais sur la derniere, can_summon '
+        'seulement avec un summon', () {
       expect(
         () => EnemyIntent.fromJson(intent(summon(), when: 'hp_low')),
-        refusal('condition `hp_low` inconnue — admise : `can_summon`'),
+        refusal('condition `hp_low` inconnue — admises : `can_summon`, '
+            '`has_target`'),
       );
       expect(
         () => EnemyData.fromJson(enemy([
@@ -1173,6 +1174,58 @@ void main() {
       final read = EnemyIntent.fromJson(intent(summon(), when: 'can_summon'));
       expect(read.when, IntentCondition.canSummon);
       expect(read.toJson(), intent(summon(), when: 'can_summon'));
+    });
+
+    test('has_target : seulement avec un effet ally ; mele a can_summon, '
+        'refuse', () {
+      final heal = {
+        'type': 'heal',
+        'value': 12,
+        'target': 'ally',
+        'select': {'rule': 'most_wounded', 'minLost': 25},
+      };
+      for (final effect in [damage(6), summon()]) {
+        expect(
+          () => EnemyIntent.fromJson(intent(effect, when: 'has_target')),
+          refusal('`has_target` ne se lit que sur une intention qui vise un '
+              'allié'),
+          reason: '${effect['type']}',
+        );
+      }
+      final read = EnemyIntent.fromJson(intent(heal, when: 'has_target'));
+      expect(read.when, IntentCondition.hasTarget);
+      expect(read.toJson(), intent(heal, when: 'has_target'));
+
+      final shaman = EnemyData.fromJson(enemy([
+        intent(heal, when: 'has_target'),
+        intent(damage(5)),
+      ]));
+      expect(shaman.intentModeAt(0), IntentMode.conditional);
+      expect(shaman.isSupport, isTrue);
+
+      expect(
+        () => EnemyData.fromJson(enemy([
+          intent(summon(), when: 'can_summon'),
+          intent(heal, when: 'has_target'),
+          intent(damage(5)),
+        ])),
+        refusal('`can_summon` et `has_target` ne vont pas dans une même liste '
+            "d'intentions"),
+      );
+      // Sous une phase aussi : chaque liste se lit à part.
+      final mixed = phaseTest(below: 50, intents: [
+        EnemyIntent.fromJson(intent(heal, when: 'has_target')),
+        EnemyIntent.fromJson(intent(summon(), when: 'can_summon')),
+        EnemyIntent.fromJson(intent(damage(5))),
+      ]);
+      expect(
+        () => EnemyData.fromJson({
+          ...enemy([intent(damage(5))]),
+          'phases': [mixed.toJson()],
+        }),
+        refusal('`loup`, `phases[0]` : `can_summon` et `has_target` ne vont '
+            "pas dans une même liste d'intentions"),
+      );
     });
 
     test('weight et when sur un meme ennemi : refuses', () {
