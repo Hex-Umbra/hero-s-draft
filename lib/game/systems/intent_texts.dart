@@ -36,6 +36,10 @@ class IntentPip {
   bool get isCount => icon == null;
 }
 
+/// La marque d'un soutien sur sa cible (A19) : l'icône et la couleur de la
+/// pastille du soutien.
+typedef SupportMark = ({IconData icon, Color color});
+
 /// Les pastilles d'une intention, que le panneau et la fiche dessinent sans
 /// rien savoir de plus.
 abstract final class IntentPips {
@@ -79,15 +83,55 @@ abstract final class IntentPips {
     ];
   }
 
+  /// Les marques que porte [target] sur le plateau [board] du rendu (A19,
+  /// A20) : une par soutien vivant qui le vise, dans l'ordre du plateau, à
+  /// l'icône et à la couleur de la pastille de son effet vers un allié — grise
+  /// si ce soutien ne jouera pas. Aucune sur une cible à 0 PV.
+  static List<SupportMark> supportMarks(
+    EnemyInstance target,
+    Iterable<EnemyInstance> board,
+  ) {
+    if (target.stats.currentPv <= 0) return const [];
+    return [
+      for (final support in board)
+        if (support.id != target.id &&
+            support.intentTargetId == target.id &&
+            support.stats.currentPv > 0)
+          if (support.effectiveIntent?.effects
+                  .where((e) => e.target == EnemyEffectTarget.ally)
+                  .firstOrNull
+              case final effect?)
+            _look(effect, support.skipsAction),
+    ];
+  }
+
   static IntentPip _pip(
     EnemyEffect effect,
     bool skipped,
     AppLocalizations l10n,
   ) {
-    final kind = effect.line!.role == CastableRole.follow
-        ? null
-        : IntentKind.of(effect);
-    final pierce = kind == IntentKind.piercingAttack;
+    final (:icon, :color) = _look(effect, skipped);
+    return IntentPip(
+      icon: icon,
+      color: color,
+      value: IntentTexts.compactValue(effect, l10n),
+      struck: skipped,
+      waiting: false,
+      pierce: _kindOf(effect) == IntentKind.piercingAttack,
+    );
+  }
+
+  /// Le genre de [effect] ; nul pour un complément.
+  static IntentKind? _kindOf(EnemyEffect effect) =>
+      effect.line!.role == CastableRole.follow ? null : IntentKind.of(effect);
+
+  /// L'icône et la couleur de la pastille de [effect], grise si l'ennemi ne
+  /// jouera pas ([skipped]).
+  static ({IconData icon, Color color}) _look(
+    EnemyEffect effect,
+    bool skipped,
+  ) {
+    final kind = _kindOf(effect);
     // Un coup perçant prend l'icône et la couleur du palier de son total ;
     // son icône propre remplace la première au dessin (A29).
     final (icon, color) = switch (kind) {
@@ -97,14 +141,7 @@ abstract final class IntentPips {
         ),
       _ => visuals(kind),
     };
-    return IntentPip(
-      icon: icon,
-      color: skipped ? Colors.white38 : color,
-      value: IntentTexts.compactValue(effect, l10n),
-      struck: skipped,
-      waiting: false,
-      pierce: pierce,
-    );
+    return (icon: icon, color: skipped ? Colors.white38 : color);
   }
 
   /// L'icône et la couleur d'un genre d'intention ; les quatre paliers

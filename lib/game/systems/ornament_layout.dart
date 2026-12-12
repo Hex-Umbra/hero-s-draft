@@ -93,6 +93,16 @@ const double championCrownGap = 22;
 const double championCrownPulse = 0.4;
 const double championRingWidth = 2;
 
+/// La marque du soutien sur sa cible (spec P-05 vague 8, A19, B240 ;
+/// `maquettes_tier4.py:146-155`) : le rayon du médaillon, la largeur de son
+/// anneau, la taille de son icône, le cerne d'encre autour de lui, et l'écart
+/// entre deux médaillons qui se suivent vers la droite.
+const double supportMarkRadius = 15;
+const double supportMarkRing = 3;
+const double supportMarkIconSize = 20;
+const double supportMarkInk = 2;
+const double supportMarkGap = 4;
+
 /// L'or de la marque — anneau et aura — et le liseré sombre de l'anneau
 /// (`maquettes_champion.py:19-20`).
 const Color championGold = Color(0xFFFFC440);
@@ -166,6 +176,21 @@ class EnemyStackLayout {
       center: Offset(bar.left - championCrownGap, bar.center.dy),
       width: side,
       height: side,
+    );
+  }
+
+  /// La marque [index] d'un soutien qui vise l'ennemi, cerne compris : le
+  /// symétrique de la couronne, à droite de la barre, à sa hauteur, la
+  /// première à [championCrownGap] de son bord droit, les suivantes vers la
+  /// droite (A19).
+  Rect supportMark(int index) {
+    const outer = supportMarkRadius + supportMarkInk;
+    return Rect.fromCircle(
+      center: Offset(
+        bar.right + championCrownGap + index * (2 * outer + supportMarkGap),
+        bar.center.dy,
+      ),
+      radius: outer,
     );
   }
 

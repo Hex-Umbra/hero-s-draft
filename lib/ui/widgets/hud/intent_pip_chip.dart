@@ -17,6 +17,9 @@ class IntentPipChip extends StatelessWidget {
   /// qui la suit.
   static const double marginX = 6;
 
+  /// La taille des icônes de la pastille.
+  static const double _iconSize = 14;
+
   @override
   Widget build(BuildContext context) {
     final hover = hoverColor;
@@ -35,11 +38,15 @@ class IntentPipChip extends StatelessWidget {
         children: [
           if (pip.pierce)
             CustomPaint(
-              size: const Size.square(14),
+              size: const Size.square(_iconSize),
               painter: _PiercePainter(pip.color),
             )
           else if (pip.icon case final icon?)
-            Icon(icon, color: pip.color, size: 14),
+            Icon(icon, color: pip.color, size: _iconSize)
+          else
+            // Sans icône, la pastille de compte garde la hauteur des autres
+            // (B267).
+            const SizedBox(height: _iconSize),
           if (!pip.isCount) const SizedBox(width: 4),
           Text(
             pip.value,
