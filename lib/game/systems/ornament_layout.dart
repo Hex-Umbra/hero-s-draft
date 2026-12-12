@@ -32,15 +32,24 @@ const double pipValueX = 40.5;
 const double pipFontSize = 22;
 const double pipIconSize = 22;
 
+/// La marge de chaque côté du texte de la pastille de compte « +N », qui n'a
+/// pas d'icône (B267).
+const double pipCountPadX = 16;
+
 /// Les pastilles d'une intention, côte à côte à [pipGap], centrées sur
 /// [centerX], leur bas en [bottom] : une par largeur de texte de
-/// [valueWidths].
+/// [valueWidths]. Les pastilles de [countPips], sans icône, ne prennent que
+/// leur texte et sa marge ([pipCountPadX]).
 List<Rect> pipRects({
   required List<double> valueWidths,
   required double bottom,
   double centerX = 0,
+  Set<int> countPips = const {},
 }) {
-  final widths = [for (final width in valueWidths) pipBaseWidth + width];
+  final widths = [
+    for (final (i, width) in valueWidths.indexed)
+      countPips.contains(i) ? 2 * pipCountPadX + width : pipBaseWidth + width,
+  ];
   if (widths.isEmpty) return const [];
   final total =
       widths.reduce((a, b) => a + b) + pipGap * (widths.length - 1);

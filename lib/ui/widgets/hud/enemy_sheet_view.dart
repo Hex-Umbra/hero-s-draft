@@ -7,6 +7,7 @@ import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
 import '../../../models/data/model_extensions.dart';
+import '../../../models/data/target_selector.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
 
@@ -73,8 +74,11 @@ class EnemySheetView {
     required this.alterations,
   });
 
+  /// La fiche de [enemy] ; [board] est le plateau que le rendu lit, où le nom
+  /// de la cible d'un soutien se cherche (A23).
   static EnemySheetView of(
     EnemyInstance enemy, {
+    Iterable<EnemyInstance> board = const [],
     required ChargeCatalog charges,
     required AppLocalizations l10n,
     required String locale,
@@ -104,6 +108,7 @@ class EnemySheetView {
               l10n,
               (id) => statusOrChargeName(id, charges, l10n, locale),
               IntentTexts.summonOf(enemy, locale),
+              IntentTexts.targetNameOf(enemy, board, locale),
             ),
           ),
       },
@@ -172,6 +177,9 @@ class EnemySheetView {
           options.join(' ${l10n.intentRuleOr} '),
         );
       case IntentMode.conditional:
+        if (intents.any((i) => i.when == IntentCondition.hasTarget)) {
+          return _targetRule(enemy, intents, l10n, locale);
+        }
         final summoned = data.summon?.enemy;
         final spec = data.summonSpec;
         if (summoned == null || spec == null) return null;
@@ -186,6 +194,51 @@ class EnemySheetView {
         if (plural == null) return null;
         return l10n.sheetIntentRuleConditional('${spec.max}', plural, fallback);
     }
+  }
+
+  /// La règle d'un soutien (A24) : une clause par intention sous `has_target`,
+  /// tirée de son sélecteur, valeur effective et seuil de la donnée, jointes
+  /// par « ; sinon, », puis le repli nommé (B180).
+  static String _targetRule(
+    EnemyInstance enemy,
+    List<EnemyIntent> intents,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final clauses = [
+      for (final intent in intents)
+        if (intent.when == IntentCondition.hasTarget)
+          _clause(enemy, intent, l10n),
+    ];
+    return l10n.sheetIntentRuleTarget(
+      clauses.reduce(
+        (first, next) => l10n.sheetIntentRuleTargetNext(first, next),
+      ),
+      _label(enemy, intents.last, l10n, locale),
+    );
+  }
+
+  /// La clause d'une intention vers un allié : ce qu'elle donne, à la valeur
+  /// effective de [enemy], et qui elle vise d'après son sélecteur.
+  static String _clause(
+    EnemyInstance enemy,
+    EnemyIntent intent,
+    AppLocalizations l10n,
+  ) {
+    final effect = intent.effects.firstWhere(
+      (e) => e.target == EnemyEffectTarget.ally,
+    );
+    final select = effect.select!;
+    final target = switch (select.rule) {
+      TargetRule.mostWounded => select.minLost == null
+          ? l10n.sheetRuleTargetMostWounded
+          : l10n.sheetRuleTargetMostWoundedMin(select.minLost!),
+      TargetRule.strongest => l10n.sheetRuleTargetStrongest,
+    };
+    final value = enemy.effectiveEffect(effect).effect.value;
+    return IntentKind.of(effect) == IntentKind.heal
+        ? l10n.sheetRuleHeal(target)
+        : l10n.sheetRuleMight(value, target);
   }
 
   /// Une option, à la valeur effective de [enemy] : son nom et sa valeur
@@ -262,15 +315,28 @@ class EnemySheetView {
 
   /// La phrase de la fiche, sur le genre du premier effet (B13), ou, avec un
   /// complément, sur le genre de celui-ci ; une invocation dit son compte,
-  /// [summon], lu sur l'instance. Un coup perçant la finit par
+  /// [summon], lu sur l'instance ; un soutien nomme sa cible, [targetName],
+  /// ou dit la phrase sans cible. Un coup perçant la finit par
   /// `IntentTexts.pierced`.
   static String _sentence(
     EnemyIntent intent,
     AppLocalizations l10n,
     String Function(String id) statusName,
     ({String name, int current, int max})? summon,
+    String? targetName,
   ) {
     final value = intent.lead.effect.value;
+    if (intent.effects.length == 3) {
+      final second = intent.effects[1].effect;
+      final third = intent.effects[2].effect;
+      return l10n.sheetIntentAttackAfflictTwice(
+        value,
+        second.value,
+        statusName(second.statusId!),
+        third.value,
+        statusName(third.statusId!),
+      );
+    }
     if (intent.effects.length == 2) {
       final follow = intent.effects[1];
       final amount = follow.effect.value;
@@ -295,12 +361,18 @@ class EnemySheetView {
             ? l10n.sheetIntentMultiAttack(value, hits)
             : l10n.sheetIntentAttack(value),
       IntentKind.defend => l10n.sheetIntentDefend(value),
+      IntentKind.buff when intent.lead.target == EnemyEffectTarget.ally =>
+        targetName == null
+            ? l10n.sheetIntentNoAlly
+            : l10n.sheetIntentGiveMight(targetName, value),
       IntentKind.buff => l10n.sheetIntentBuff(value),
       IntentKind.breakArmor => l10n.sheetIntentBreakArmor(value),
       IntentKind.summon =>
         l10n.sheetIntentSummon(summon!.name, summon.current, summon.max),
-      // La phrase sans cible (B268).
-      IntentKind.heal => l10n.sheetIntentNoAlly,
+      // Sans cible, la phrase de B268.
+      IntentKind.heal => targetName == null
+          ? l10n.sheetIntentNoAlly
+          : l10n.sheetIntentHeal(targetName, value),
     };
   }
 }

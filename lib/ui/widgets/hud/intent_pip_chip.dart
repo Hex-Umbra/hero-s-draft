@@ -38,9 +38,9 @@ class IntentPipChip extends StatelessWidget {
               size: const Size.square(14),
               painter: _PiercePainter(pip.color),
             )
-          else
-            Icon(pip.icon, color: pip.color, size: 14),
-          const SizedBox(width: 4),
+          else if (pip.icon case final icon?)
+            Icon(icon, color: pip.color, size: 14),
+          if (!pip.isCount) const SizedBox(width: 4),
           Text(
             pip.value,
             style: TextStyle(

@@ -1023,6 +1023,36 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentHealExplanation(String enemy, String target, int value) {
+    return 'À son tour, $enemy soignera $target de $value PV.';
+  }
+
+  @override
+  String intentGiveMightExplanation(String enemy, String target, int value) {
+    return 'À son tour, $enemy donnera $value de Puissance à $target.';
+  }
+
+  @override
+  String intentAttackAfflictTwiceExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+    int otherAmount,
+    String otherStatus,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'À son tour, $enemy attaquera le héros pour $value dégâts et lui posera $amount $status et $otherAmount $otherStatus.',
+      one:
+          'À son tour, $enemy attaquera le héros pour 1 dégât et lui posera $amount $status et $otherAmount $otherStatus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String intentLabelHits(String name, int value, int hits) {
     return '$name : $value×$hits';
   }
@@ -1650,6 +1680,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sheetIntentNoAlly => 'N\'aura plus d\'allié à soutenir.';
 
   @override
+  String sheetIntentHeal(String target, int value) {
+    return 'Soignera $target de $value PV.';
+  }
+
+  @override
+  String sheetIntentGiveMight(String target, int value) {
+    return 'Donnera $value de Puissance à $target.';
+  }
+
+  @override
+  String sheetIntentAttackAfflictTwice(
+    int value,
+    int amount,
+    String status,
+    int otherAmount,
+    String otherStatus,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'Attaquera le héros pour $value dégâts et lui posera $amount $status et $otherAmount $otherStatus.',
+      one:
+          'Attaquera le héros pour 1 dégât et lui posera $amount $status et $otherAmount $otherStatus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String sheetIntentAttackAfflict(int value, int amount, String status) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1730,6 +1789,37 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetIntentRuleConditionalOne(String summoned, String label) {
     return 'Invoque s\'il n\'a pas de $summoned ; sinon, $label.';
+  }
+
+  @override
+  String sheetRuleHeal(String target) {
+    return 'Soigne $target';
+  }
+
+  @override
+  String sheetRuleMight(int value, String target) {
+    return 'Puissance +$value à $target';
+  }
+
+  @override
+  String get sheetRuleTargetMostWounded => 'l\'allié le plus blessé';
+
+  @override
+  String get sheetRuleTargetStrongest => 'l\'allié qui frappe le plus fort';
+
+  @override
+  String sheetRuleTargetMostWoundedMin(int minLost) {
+    return 'l\'allié le plus blessé, s\'il a perdu au moins $minLost % de ses PV';
+  }
+
+  @override
+  String sheetIntentRuleTargetNext(String first, String next) {
+    return '$first ; sinon, $next';
+  }
+
+  @override
+  String sheetIntentRuleTarget(String clauses, String label) {
+    return '$clauses ; sans allié, $label.';
   }
 
   @override

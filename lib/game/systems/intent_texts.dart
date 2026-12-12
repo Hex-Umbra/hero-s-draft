@@ -8,7 +8,8 @@ import '../../models/enemy_intent.dart';
 /// Une pastille d'intention : son icône, sa couleur et sa valeur (spec P-05,
 /// §4.2).
 class IntentPip {
-  final IconData icon;
+  /// Nulle sur la pastille de compte « +N » : elle n'a pas d'icône (B267).
+  final IconData? icon;
   final Color color;
   final String value;
 
@@ -23,20 +24,31 @@ class IntentPip {
   final bool pierce;
 
   const IntentPip({
-    required this.icon,
+    this.icon,
     required this.color,
     required this.value,
     required this.struck,
     required this.waiting,
     this.pierce = false,
   });
+
+  /// La pastille de compte des effets que le plateau ne détaille pas (B244).
+  bool get isCount => icon == null;
 }
 
 /// Les pastilles d'une intention, que le panneau et la fiche dessinent sans
 /// rien savoir de plus.
 abstract final class IntentPips {
-  /// Une pastille par effet, dans l'ordre des effets (B6) ; sans intention,
-  /// la pastille d'attente. Le « +1 » n'est pas construit (B56).
+  /// Le gris du fond sombre, du liseré et du texte de la pastille de compte
+  /// (B267).
+  static const Color countColor = Color(0xFFBDBDBD);
+
+  /// Le nombre de pastilles d'effet montrées avant la pastille de compte.
+  static const int shownEffects = 2;
+
+  /// Une pastille par effet, dans l'ordre des effets (B6), les deux premières
+  /// seulement ; au-delà, une pastille de compte « +N », N = effets − 2
+  /// (A22). Sans intention, la pastille d'attente.
   static List<IntentPip> of(
     EnemyIntent? intent, {
     required bool skipped,
@@ -53,7 +65,18 @@ abstract final class IntentPips {
         ),
       ];
     }
-    return [for (final effect in intent.effects) _pip(effect, skipped, l10n)];
+    final extra = intent.effects.length - shownEffects;
+    return [
+      for (final effect in intent.effects.take(shownEffects))
+        _pip(effect, skipped, l10n),
+      if (extra > 0)
+        IntentPip(
+          color: skipped ? Colors.white38 : countColor,
+          value: '+$extra',
+          struck: false,
+          waiting: false,
+        ),
+    ];
   }
 
   static IntentPip _pip(
@@ -171,13 +194,31 @@ abstract final class IntentTexts {
     );
   }
 
+  /// Le nom de la cible que [enemy] a annoncée, lu sur le plateau [board] du
+  /// rendu (A23, A27) : le nom nu de l'allié, dans [locale]. Nul sans cible,
+  /// ou si elle est absente du plateau ou à 0 PV — la phrase est alors celle
+  /// sans cible.
+  static String? targetNameOf(
+    EnemyInstance enemy,
+    Iterable<EnemyInstance> board,
+    String locale,
+  ) {
+    final id = enemy.intentTargetId;
+    if (id == null) return null;
+    final target = board.where((e) => e.id == id).firstOrNull;
+    if (target == null || target.stats.currentPv <= 0) return null;
+    return target.data.getName(locale);
+  }
+
   /// La phrase de l'infobulle d'une intention, sous son libellé complet,
   /// choisie sur le genre de son premier effet (B10), ou, avec un complément,
   /// sur le genre de celui-ci. [skippedState] est le nom de l'état rompu d'un
   /// ennemi qui ne fera rien ce tour : sa phrase remplace l'explication de
   /// l'intention. [statusName] nomme le statut ou la charge d'un complément ;
   /// `l10n.statusName` par défaut. [summon], lu par [summonOf], est exigé
-  /// pour une invocation. Un coup perçant finit sa phrase par [pierced].
+  /// pour une invocation. [targetName], lu par [targetNameOf], nomme la cible
+  /// d'un soutien ; nul, la phrase est celle sans cible. Un coup perçant finit
+  /// sa phrase par [pierced].
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -185,13 +226,14 @@ abstract final class IntentTexts {
     String? skippedState,
     String Function(String id)? statusName,
     ({String name, int current, int max})? summon,
+    String? targetName,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     if (skippedState != null) return l10n.intentSkipped(skippedState);
     return pierced(
       l10n,
       intent.lead,
-      _explanation(l10n, intent, enemyName, statusName, summon),
+      _explanation(l10n, intent, enemyName, statusName, summon, targetName),
     );
   }
 
@@ -202,8 +244,22 @@ abstract final class IntentTexts {
     String enemyName,
     String Function(String id)? statusName,
     ({String name, int current, int max})? summon,
+    String? targetName,
   ) {
     final value = intent.lead.effect.value;
+    if (intent.effects.length == 3) {
+      final second = intent.effects[1].effect;
+      final third = intent.effects[2].effect;
+      final name = statusName ?? l10n.statusName;
+      return l10n.intentAttackAfflictTwiceExplanation(
+        enemyName,
+        value,
+        second.value,
+        name(second.statusId!),
+        third.value,
+        name(third.statusId!),
+      );
+    }
     if (intent.effects.length == 2) {
       final follow = intent.effects[1];
       final amount = follow.effect.value;
@@ -231,6 +287,10 @@ abstract final class IntentTexts {
             ? l10n.intentMultiAttackExplanation(enemyName, value, hits)
             : l10n.intentAttackExplanation(enemyName, value),
       IntentKind.defend => l10n.intentDefendExplanation(enemyName, value),
+      IntentKind.buff when intent.lead.target == EnemyEffectTarget.ally =>
+        targetName == null
+            ? l10n.intentNoAllyExplanation(enemyName)
+            : l10n.intentGiveMightExplanation(enemyName, targetName, value),
       IntentKind.buff => l10n.intentBuffExplanation(enemyName, value),
       IntentKind.breakArmor =>
         l10n.intentBreakArmorExplanation(enemyName, value),
@@ -241,8 +301,10 @@ abstract final class IntentTexts {
           summon.max,
           value,
         ),
-      // La phrase sans cible (B268).
-      IntentKind.heal => l10n.intentNoAllyExplanation(enemyName),
+      // Sans cible, la phrase de B268.
+      IntentKind.heal => targetName == null
+          ? l10n.intentNoAllyExplanation(enemyName)
+          : l10n.intentHealExplanation(enemyName, targetName, value),
     };
   }
 

@@ -61,6 +61,10 @@ class EnemyCrest extends PositionComponent {
     _pips = [for (final pip in pips) _PipPainter(pip)];
     _pipRects = ornament.pipRects(
       valueWidths: [for (final pip in _pips) pip.valueWidth],
+      countPips: {
+        for (final (i, pip) in _pips.indexed)
+          if (pip.pip.isCount) i,
+      },
       bottom: layout.pipsBottom,
     );
     _hoverColor = hoverColor;
@@ -136,9 +140,11 @@ class EnemyCrest extends PositionComponent {
 /// Une pastille d'intention dessinée (D17).
 class _PipPainter {
   _PipPainter(this.pip)
-      : _icon = pip.pierce
-            ? Glyph.pierce(pipIconSize, pip.color)
-            : Glyph.icon(pip.icon, pipIconSize, pip.color),
+      : _icon = switch (pip.icon) {
+          _ when pip.pierce => Glyph.pierce(pipIconSize, pip.color),
+          final icon? => Glyph.icon(icon, pipIconSize, pip.color),
+          null => null,
+        },
         _value = OutlinedLabel(
           pip.value,
           fontSize: pipFontSize,
@@ -149,7 +155,7 @@ class _PipPainter {
         );
 
   final IntentPip pip;
-  final Glyph _icon;
+  final Glyph? _icon;
   final OutlinedLabel _value;
 
   double get valueWidth => _value.size.width;
@@ -164,7 +170,12 @@ class _PipPainter {
         ..strokeWidth = hover == null ? 2 : 3
         ..color = hover ?? pip.color,
     );
-    _icon.paintCentered(canvas, Offset(rect.left + pipIconX, rect.center.dy));
+    final icon = _icon;
+    if (icon == null) {
+      _value.paintLeft(canvas, Offset(rect.left + pipCountPadX, rect.center.dy));
+      return;
+    }
+    icon.paintCentered(canvas, Offset(rect.left + pipIconX, rect.center.dy));
     _value.paintLeft(canvas, Offset(rect.left + pipValueX, rect.center.dy));
   }
 }

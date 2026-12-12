@@ -1004,6 +1004,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentHealExplanation(String enemy, String target, int value) {
+    return 'On its turn, $enemy will heal $target for $value HP.';
+  }
+
+  @override
+  String intentGiveMightExplanation(String enemy, String target, int value) {
+    return 'On its turn, $enemy will give $target $value Might.';
+  }
+
+  @override
+  String intentAttackAfflictTwiceExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+    int otherAmount,
+    String otherStatus,
+  ) {
+    return 'On its turn, $enemy will attack the hero for $value damage and apply $amount $status and $otherAmount $otherStatus.';
+  }
+
+  @override
   String intentLabelHits(String name, int value, int hits) {
     return '$name: $value×$hits';
   }
@@ -1588,6 +1610,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sheetIntentNoAlly => 'Will have no ally left to support.';
 
   @override
+  String sheetIntentHeal(String target, int value) {
+    return 'Will heal $target for $value HP.';
+  }
+
+  @override
+  String sheetIntentGiveMight(String target, int value) {
+    return 'Will give $target $value Might.';
+  }
+
+  @override
+  String sheetIntentAttackAfflictTwice(
+    int value,
+    int amount,
+    String status,
+    int otherAmount,
+    String otherStatus,
+  ) {
+    return 'Will attack the hero for $value damage and apply $amount $status and $otherAmount $otherStatus.';
+  }
+
+  @override
   String sheetIntentAttackAfflict(int value, int amount, String status) {
     return 'Will attack the hero for $value damage and apply $amount $status.';
   }
@@ -1641,6 +1684,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentRuleConditionalOne(String summoned, String label) {
     return 'Summons if it has no $summoned; otherwise, $label.';
+  }
+
+  @override
+  String sheetRuleHeal(String target) {
+    return 'Heals $target';
+  }
+
+  @override
+  String sheetRuleMight(int value, String target) {
+    return 'Might +$value to $target';
+  }
+
+  @override
+  String get sheetRuleTargetMostWounded => 'the most wounded ally';
+
+  @override
+  String get sheetRuleTargetStrongest => 'the ally that hits hardest';
+
+  @override
+  String sheetRuleTargetMostWoundedMin(int minLost) {
+    return 'the most wounded ally, if it has lost at least $minLost% of its HP';
+  }
+
+  @override
+  String sheetIntentRuleTargetNext(String first, String next) {
+    return '$first; otherwise, $next';
+  }
+
+  @override
+  String sheetIntentRuleTarget(String clauses, String label) {
+    return '$clauses; with no ally, $label.';
   }
 
   @override

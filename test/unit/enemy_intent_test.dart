@@ -1450,6 +1450,7 @@ void main() {
       EnemyIntent intent,
       ChargeCatalog charges, {
       EnemyInstance? caster,
+      List<EnemyInstance> board = const [],
     }) {
       final enemy = (caster ??
               EnemyInstance(
@@ -1473,9 +1474,12 @@ void main() {
           intent: intent,
           enemyName: 'X',
           summon: IntentTexts.summonOf(enemy, l10n.localeName),
+          targetName:
+              IntentTexts.targetNameOf(enemy, board, l10n.localeName),
         );
         EnemySheetView.of(
           enemy,
+          board: board,
           charges: charges,
           l10n: l10n,
           locale: l10n.localeName,
@@ -1528,6 +1532,27 @@ void main() {
             returnsNormally,
             reason: line.label,
           );
+          if (line.target == EnemyEffectTarget.ally) {
+            // La cible est posée : l'infobulle et la fiche la nomment.
+            final ally = EnemyInstance(
+              data: data,
+              stats: EntityStats(maxPv: 10, currentPv: 4, armure: 0, might: 0),
+            ).copyWith(id: 'allie');
+            final support = EnemyInstance(
+              data: data,
+              stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
+            ).copyWith(id: 'soutien', intentTargetId: 'allie');
+            expect(
+              () => readEverywhere(
+                intent,
+                charges,
+                caster: support,
+                board: [ally, support],
+              ),
+              returnsNormally,
+              reason: line.label,
+            );
+          }
           if (!isSummon) continue;
           for (final l10n in locales) {
             expect(
