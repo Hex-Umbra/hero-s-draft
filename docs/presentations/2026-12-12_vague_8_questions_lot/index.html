@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vague 8, le lot : trois questions à trancher</title>
+<meta name="claude:search" content="Une page de questions sur un lot de développement d'un jeu de cartes roguelike : trois choix à trancher sur les couleurs du soutien d'un ennemi, la pastille d'un compteur d'effets et les textes neufs. Chaque option est montrée en maquette sur le vrai décor de combat en pixel art, avec un cas réaliste, un pire cas et un zoom.">
+<style>
+/* Mise en page : celle de la page des prérequis de la vague 8 (2026-12-10), sans police téléchargée — une colonne de
+   lecture, une section par question, la recommandation en encadré ambre en tête, les options lettrées et leur coût. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px; margin: 0;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); letter-spacing: 0.01em; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 72ch; }
+.context { color: var(--muted); max-width: 80ch; }
+.options { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; max-width: 94ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.cost { display: block; color: var(--muted); font-size: 0.95rem; margin-top: 2px; }
+.cost b { color: var(--ink); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 94ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 90ch; }
+.assume b { color: var(--ink); }
+ul.settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 94ch; }
+ul.settled li { display: grid; grid-template-columns: 4.2rem 1fr; gap: 12px; align-items: baseline; }
+ul.settled .ref { font-family: var(--font-mono); font-weight: 600; color: var(--accent); font-size: 0.9rem; }
+.swatch { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; vertical-align: -0.1em; border: 1px solid rgba(0,0,0,0.35); margin-right: 3px; }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+figure.wide { flex-basis: 100%; }
+figure.half { flex: 1 1 520px; }
+figure.zoom { flex: 1 1 300px; max-width: 520px; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.where { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+td.same { color: var(--muted); font-style: italic; }
+tr.known td { color: var(--muted); }
+table.summary { min-width: 560px; }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+.allreco { display: inline-grid; gap: 4px; padding: 14px 22px; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent-soft); max-width: 94ch; }
+.allreco .big { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--accent); letter-spacing: 0.02em; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 94ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+section.q > h3 { margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 8 · le tier 4 · 0.6.8 · fichier de lot</p>
+  <h1>Le lot de la vague 8 : trois questions à trancher</h1>
+  <div class="prose">
+    <p>Le fichier de lot de la vague 8 (<code>docs/chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md</code>, §2.4) laisse trois questions au propriétaire : <b>les couleurs du soutien</b> (P1), <b>l'aspect de la pastille « +N »</b> (P2) et <b>les textes neufs</b> en français et en anglais (P3). Aucune ne rouvre une décision du cadrage : B240 et B244 laissent icônes, couleurs et aspect « à la spec », B243 y laisse les textes anglais.</p>
+    <p>Les recommandations du fichier sont déjà appliquées, marquées « provisoires » : si vous les gardez, rien ne bouge. Les maquettes sont à l'<b>acte 16, combat normal</b>, aux valeurs du fichier de lot (Soin 113, renfort +19, Coup de bâton 85) ; elles reprennent la scène, les sprites et le décor de la page des prérequis, et chaque pièce est relue dans le code (pastilles, « +N » des statuts, couronne du champion, couleurs de <code>effect_icons.json</code>). Le héros (180 PV) est un exemple.</p>
+    <p>Pour répondre : « P1 a, P2 b, P3 a », ou « tout recommandé », ou une autre proposition.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#relu">Ce que vous relisez</a><a href="#p1">P1 les couleurs du soutien</a><a href="#p2">P2 la pastille « +N »</a><a href="#p3">P3 les textes neufs</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<section class="q" id="relu">
+  <div class="qhead">
+    <p class="qnum">Avant les questions</p>
+    <h3>Ce que vous relisez</h3>
+  </div>
+  <div class="prose">
+    <p><b>L'intention du lot.</b> À partir de l'acte 16 (13 en élite), six ennemis de tier 4. Le Chaman orc soigne l'allié le plus blessé ou renforce celui qui frappe le plus fort : sa pastille le dit, un médaillon à droite de la barre de sa cible la désigne, la fiche nomme la cible et dit la règle. Si la cible meurt avant qu'il agisse, le médaillon passe aussitôt à une autre. Le Docteur de la peste montre deux pastilles puis « +1 ». Aucun effet animé : le soutien se joue avec le geste, le son et les icônes d'aujourd'hui (B248). Rien ne change chez les vingt-trois ennemis d'aujourd'hui.</p>
+    <p><b>Ce que le joueur verra, déjà tranché</b> par le cadrage ou par le fichier de lot — rien à décider ici :</p>
+  </div>
+  <ul class="settled">
+    <li><span class="ref">A13</span><span><b>Le Chaman resté seul.</b> S'il a annoncé un soin ou un renfort et qu'il n'a plus d'allié quand vient son tour, son tour est perdu : sa pastille reste affichée jusque-là, rien d'autre ne se passe.</span></li>
+    <li><span class="ref">A14</span><span><b>Le geste du soutien.</b> Pas d'animation neuve : le geste de renfort et le son de soin d'aujourd'hui ; l'allié renforcé voit l'icône de Puissance apparaître dans sa ligne de statuts, à part de la sienne ; aucun « +113 » ne s'affiche au-dessus de l'allié soigné.</span></li>
+    <li><span class="ref">A19</span><span><b>La marque.</b> Un médaillon à droite de la barre de PV de la cible, en face de la couronne du champion, à mi-hauteur de la barre ; deux Chamans sur la même cible font deux médaillons côte à côte ; aucun fil entre le Chaman et sa cible.</span></li>
+    <li><span class="ref">A21</span><span><b>La roulette du champion.</b> La marque reste cachée tant que la couronne tourne : elle désignerait le champion, souvent le plus fort, avant la fin de la roulette.</span></li>
+    <li><span class="ref">A23</span><span><b>L'infobulle et la fiche.</b> Elles nomment la cible du moment ; si la cible n'est plus là, une phrase sans cible, jamais une erreur ; le Miasme dit ses deux altérations dans une seule phrase.</span></li>
+    <li><span class="ref">B5</span><span><b>Les dégâts de base.</b> Chaque ennemi du tier 4 a pour dégâts de base son plus petit coup, comme les vingt-trois d'aujourd'hui : feu 12, givre 10, foudre 10, Chevalier spectral 12, Chaman 9, Docteur 10.</span></li>
+    <li><span class="ref">B5</span><span><b>L'Élémentaire de foudre, corrigé.</b> 10 et non 14, que le catalogue écrivait : à 14, sa Décharge frapperait aussi fort que son Éclair, 132 au lieu de 94 à l'acte 16.</span></li>
+  </ul>
+</section>
+
+<section class="q" id="p1">
+  <div class="qhead">
+    <p class="qnum">P1 · B240</p>
+    <h3>Les couleurs du soutien : la pastille et la marque du soin et du renfort</h3>
+  </div>
+  <div class="reco"><span class="lab">Recommandation du fichier de lot : a</span><p>Le soin en cœur rose, le renfort avec la pastille violette de Puissance d'aujourd'hui : rien de neuf à peindre, et la marque seule dit que la Puissance va à un allié.</p></div>
+  <p class="context">B240 fixe les icônes : <b>le cœur du soin, la flèche montante du renfort</b>, sur la pastille du Chaman comme sur la marque de sa cible. Reste la couleur. <b>Le soin est le même sous les deux options</b> : <code>favorite_rounded</code> en <span class="swatch" style="background:#FF4081"></span>rose (<code>pinkAccent</code>, la couleur du soin des cartes), distinct du cœur vert du vol de vie. La question porte sur le renfort. La maquette des prérequis montrait un « ⊖ » à sa place : un code d'icône absent de la police ; la flèche est ici corrigée.</p>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Le renfort en <span class="swatch" style="background:#E040FB"></span>violet, la pastille de Puissance d'aujourd'hui</b> (genre <code>buff</code>, <code>#E040FB</code>) : la Puissance que l'Orc se donne et celle que le Chaman donne se lisent pareil ; la marque seule dit l'allié. <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : rien à coder pour la couleur. Mais au pire cas, l'Orc qui annonce sa propre Puissance (+3) et le Chaman qui renforce (+19) portent la même pastille, et ce violet est exactement celui de la Faiblesse (<code>purpleAccent</code>, la même teinte) : seule la flèche, montante ou descendante, les sépare.</span></span></li>
+    <li><span class="letter">b</span><span><b>Le renfort en <span class="swatch" style="background:#FFAB40"></span>orange</b> (<code>orangeAccent</code>), la couleur du statut Puissance dans <code>effect_icons.json</code> : il se distingue de la Puissance qu'un ennemi se donne et du violet de la Faiblesse.
+      <span class="cost"><b>Ce qu'elle coûte</b> : un même genre d'intention prend deux couleurs selon sa cible, une règle de plus à coder et à relire. Et cet orange est déjà celui du Feu : au pire cas, sur l'Élémentaire de feu, la marque orange du renfort touche presque sa propre pastille de Feu, orange elle aussi.</span></span></li>
+  </ul>
+
+  <h3>Le soin, commun aux deux options : cas réaliste</h3>
+  <div class="grid">
+    <figure class="half"><div class="frame"><img src="p1_soin_reel_zoom.png" alt="Zoom ×2 : le Chaman annonce +113 en rose, l'infobulle dit « À son tour, Chaman orc soignera l'Ogre bourrin de 113 PV. », un médaillon au cœur rose à droite de la barre de l'Ogre, à 254 sur 564 PV." width="1406" height="552" loading="lazy"></div><figcaption><b>Zoom ×2.</b> L'Ogre a perdu 55 % de ses PV : c'est le plus blessé. Le médaillon rose est à droite de sa barre ; l'infobulle, ouverte au survol, est le texte de P3 a.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_soin_reel.png" alt="Le plateau entier : l'Ogre blessé et sa marque, le Chaman, le Chevalier spectral, la Sorcière des marais." width="1920" height="780" loading="lazy"></div><figcaption><b>Le plateau entier</b>, quatre ennemis, la cible voisine du Chaman.</figcaption></figure>
+  </div>
+
+  <h3>Le renfort : cas réaliste</h3>
+  <div class="grid">
+    <figure class="half"><div class="frame"><img src="p1_a_renfort_reel_zoom.png" alt="Option a : la pastille +19 violette du Chaman, l'infobulle violette, le médaillon violet à flèche montante sur l'Ogre ; à droite, la Faucheuse et sa Faiblesse violette." width="1110" height="344" loading="lazy"></div><figcaption><b>a</b> : la pastille et la marque violettes ; la Faiblesse de la Faucheuse, à droite, a le même violet.</figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p1_b_renfort_reel_zoom.png" alt="Option b : la pastille +19 orange du Chaman, l'infobulle orange, le médaillon orange sur l'Ogre ; à droite, la Faiblesse violette de la Faucheuse." width="1110" height="344" loading="lazy"></div><figcaption><b>b</b> : la pastille et la marque orange.</figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p1_a_renfort_reel.png" alt="Option a, le plateau entier : l'Ogre, le Chaman, la Squelette faucheuse, la Sorcière." width="1920" height="780" loading="lazy"></div><figcaption><b>a, le plateau entier.</b> Personne n'a perdu un quart de ses PV : le Chaman renforce l'Ogre, qui frappe le plus fort (Frappe énorme, 150).</figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p1_b_renfort_reel.png" alt="Option b, le même plateau." width="1920" height="780" loading="lazy"></div><figcaption><b>b, le plateau entier.</b></figcaption></figure>
+  </div>
+
+  <h3>Le pire cas : cinq ennemis, la marque contre un voisin</h3>
+  <p class="context">L'Orc Furieux annonce sa propre Puissance (+3, la Puissance qu'un ennemi se donne reste douce) ; le Chaman renforce l'Élémentaire de feu, le plus fort (Brasier, 150), au sommet de l'arc ; sa marque est à quelques dizaines de pixels de la Squelette faucheuse et de sa Faiblesse.</p>
+  <div class="grid">
+    <figure class="half"><div class="frame"><img src="p1_a_pire_zoom.png" alt="Option a : l'Orc +3 violet, le Chaman +19 violet, l'Élémentaire de feu et son médaillon violet, la Faucheuse et sa Faiblesse violette." width="1154" height="357" loading="lazy"></div><figcaption><b>a</b> : trois violets identiques côte à côte — la Puissance de l'Orc, le renfort du Chaman, la Faiblesse de la Faucheuse ; la marque violette sur l'Élémentaire.</figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p1_b_pire_zoom.png" alt="Option b : l'Orc +3 violet, le Chaman +19 orange, le médaillon orange sur l'Élémentaire de feu, à côté de sa pastille de Feu orange." width="1154" height="357" loading="lazy"></div><figcaption><b>b</b> : le renfort se détache des violets, mais sa marque orange voisine la pastille de Feu de l'Élémentaire.</figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p1_a_pire.png" alt="Option a, le plateau de cinq : l'Orc, le Chaman, l'Élémentaire de feu, la Faucheuse, l'Élémentaire de givre." width="1920" height="780" loading="lazy"></div><figcaption><b>a, le plateau entier.</b></figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p1_b_pire.png" alt="Option b, le même plateau de cinq." width="1920" height="780" loading="lazy"></div><figcaption><b>b, le plateau entier.</b></figcaption></figure>
+  </div>
+
+  <h3>Le Chaman gelé, commun aux deux options (A20)</h3>
+  <div class="grid">
+    <figure class="half"><div class="frame"><img src="p1_gel_zoom.png" alt="Zoom ×2 : le Chaman gelé, sa pastille +113 barrée et grise ; le médaillon de l'Ogre, gris lui aussi." width="1384" height="532" loading="lazy"></div><figcaption><b>Zoom ×2.</b> Gelé, le Chaman ne jouera pas ce tour : sa pastille est barrée, du gris d'une pastille sautée (blanc à 38 %), et la marque prend ce gris. Sa cible reste ; il soignera au tour suivant.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_gel.png" alt="Le plateau entier : le Chaman voilé de givre, « Gelé » sous sa barre, l'Ogre blessé et son médaillon gris." width="1920" height="780" loading="lazy"></div><figcaption><b>Le plateau entier.</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="p2">
+  <div class="qhead">
+    <p class="qnum">P2 · B244</p>
+    <h3>La pastille « +N » d'une intention à trois effets</h3>
+  </div>
+  <div class="reco"><span class="lab">Recommandation du fichier de lot : a</span><p>Une pastille sombre au liseré et au texte gris, sans icône : elle dit « il y a plus » sans rivaliser avec aucune couleur d'effet.</p></div>
+  <p class="context">B244 : le Miasme du Docteur de la peste se lit « les dégâts, le Vulnérable, +1 » ; l'infobulle et la fiche disent toujours les trois effets, et le survol du « +1 » ouvre l'infobulle de l'intention. Le même « +1 » se montre au plateau et dans la fiche. La question ne porte que sur son aspect. Il existe déjà un « +N » dans le jeu : celui de la ligne des statuts, sous la barre, quand un ennemi en porte plus de trois.</p>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Grise</b> : le fond sombre des pastilles, liseré et texte <span class="swatch" style="background:#BDBDBD"></span><code>#BDBDBD</code>, sans icône, de leur hauteur. <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : deux aspects de « +N » dans le jeu, celui des pastilles et celui des statuts. Son gris clair voisine aussi le gris d'une pastille sautée (un ennemi gelé, P1), plus sombre et barré.</span></span></li>
+    <li><span class="letter">b</span><span><b>L'aspect du « +N » des statuts</b> : texte <span class="swatch" style="background:#FFBF40"></span>ambre, liseré <span class="swatch" style="background:#766734"></span>d'or, à la hauteur des pastilles.
+      <span class="cost"><b>Ce qu'elle coûte</b> : un seul aspect de « +N » dans le jeu, mais deux sens. Le « +1 » des statuts ouvre le tiroir des statuts cachés ; celui-ci ouvre l'infobulle de l'intention. Au pire cas, les deux « +1 » ambrés sont à un ennemi d'écart.</span></span></li>
+  </ul>
+
+  <h3>Cas réaliste : le Docteur seul</h3>
+  <div class="grid">
+    <figure class="zoom"><div class="frame"><img src="p2_a_seul_zoom.png" alt="Option a, zoom ×2 : 94, Vulnérable 1, puis +1 gris." width="680" height="262" loading="lazy"></div><figcaption><b>a, zoom ×2</b> : le « +1 » gris.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="p2_b_seul_zoom.png" alt="Option b, zoom ×2 : 94, Vulnérable 1, puis +1 ambre au liseré d'or." width="680" height="262" loading="lazy"></div><figcaption><b>b, zoom ×2</b> : le « +1 » ambre.</figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p2_a_seul.png" alt="Option a, le plateau entier : le Docteur de la peste seul face au Paladin." width="1920" height="780" loading="lazy"></div><figcaption><b>a, le plateau entier</b>, à taille réelle.</figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p2_b_seul.png" alt="Option b, le même plateau." width="1920" height="780" loading="lazy"></div><figcaption><b>b, le plateau entier.</b></figcaption></figure>
+  </div>
+
+  <h3>Le pire cas : à côté d'un ennemi qui porte déjà un « +N » de statuts</h3>
+  <p class="context">L'Ogre porte quatre statuts posés par le héros (Poison 5, Vulnérable 2, Faiblesse 1, Feu 6) : la ligne en montre trois, puis son « +1 ». Le Docteur est son voisin.</p>
+  <div class="grid">
+    <figure class="half"><div class="frame"><img src="p2_a_pire_zoom.png" alt="Option a, zoom ×2 : sous la barre de l'Ogre, trois statuts et un +1 ambre ; sur le Docteur, 94, Vulnérable 1 et un +1 gris." width="1348" height="438" loading="lazy"></div><figcaption><b>a, zoom ×2</b> : le « +1 » ambre des statuts de l'Ogre, le « +1 » gris de l'intention du Docteur.</figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p2_b_pire_zoom.png" alt="Option b, zoom ×2 : les deux +1 sont ambrés, au liseré d'or." width="1348" height="438" loading="lazy"></div><figcaption><b>b, zoom ×2</b> : deux « +1 » du même aspect, à deux hauteurs.</figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p2_a_pire.png" alt="Option a, le plateau : le Chevalier spectral, l'Ogre et ses statuts, le Docteur, l'Élémentaire de foudre." width="1920" height="780" loading="lazy"></div><figcaption><b>a, le plateau entier.</b></figcaption></figure>
+    <figure class="half"><div class="frame"><img src="p2_b_pire.png" alt="Option b, le même plateau." width="1920" height="780" loading="lazy"></div><figcaption><b>b, le plateau entier.</b></figcaption></figure>
+  </div>
+
+  <h3>La fiche du Docteur</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p2_fiches.png" alt="Deux fiches du Docteur de la peste : 94, Vulnérable 1, puis +1 gris (a) ou ambre au liseré d'or (b), « Attaque Dévastatrice », et la phrase qui dit les trois effets." width="1360" height="514" loading="lazy"></div><figcaption><b>La fiche, à ×2.</b> Les deux pastilles, puis « +1 », dans le style des pastilles de fiche (fond et liseré pâles) ; la phrase dit les deux altérations (A23, texte de P3 a).</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="p3">
+  <div class="qhead">
+    <p class="qnum">P3 · B198, B243</p>
+    <h3>Les textes neufs, en français et en anglais</h3>
+  </div>
+  <div class="reco"><span class="lab">Recommandation du fichier de lot : a</span><p>Une règle qui écrit son seuil en nombre et dit « sans allié » : elle reste vraie quand le seuil se recalibre et quand l'allié restant est un autre soutien.</p></div>
+  <p class="context">Les noms français des six sont acquis (B237) ; restent leurs noms anglais, le coup du Chaman, le soin, les phrases de l'infobulle et de la fiche, et la règle du Chaman. Les deux options ne diffèrent que par <b>la règle</b>. Les phrases de la fiche reprennent celles de l'infobulle sans « À son tour » ; le fichier de lot en donne un exemple, le soin, et les autres en sont déduites de la même façon.</p>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La règle dit « 25 % » et « sans allié »</b> : « Soigne l'allié le plus blessé, s'il a perdu au moins 25&nbsp;% de ses PV ; sinon, Puissance +19 à l'allié qui frappe le plus fort ; sans allié, Coup de bâton 85. » <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : « 25 % » se lit un peu moins vite que « un quart ». En échange, le nombre vient de la donnée : il suit tout recalibrage du seuil.</span></span></li>
+    <li><span class="letter">b</span><span><b>La règle de la maquette des prérequis, « un quart » et « seul »</b> : « … s'il a perdu au moins un quart de ses PV ; … ; seul, Coup de bâton 85. »
+      <span class="cost"><b>Ce qu'elle coûte</b> : le texte fige un seuil qui est une donnée (B239) : le recalibrer ferait mentir la fiche, ou demanderait une table de fractions écrites. Et « seul » est faux quand le Chaman a encore un allié, mais que cet allié est un autre soutien, qu'il ne vise jamais (A9).</span></span></li>
+  </ul>
+
+  <h3>Tous les textes de l'option a</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Où</th><th>Français (a)</th><th>English (a)</th><th>Option b, là où elle diffère</th></tr></thead>
+    <tbody>
+<tr><td class="where">Noms</td><td>Élémentaire de feu<br>Élémentaire de givre<br>Élémentaire de foudre<br>Chevalier spectral<br>Chaman orc<br>Docteur de la peste</td><td>Fire Elemental<br>Frost Elemental<br>Lightning Elemental<br>Spectral Knight<br>Orc Shaman<br>Plague Doctor</td><td class="same">identique</td></tr>
+<tr><td class="where">Coup du Chaman</td><td>Coup de bâton</td><td>Staff Strike</td><td class="same">identique</td></tr>
+<tr><td class="where">Genre « soin »</td><td>Soin</td><td>Heal</td><td class="same">identique</td></tr>
+<tr><td class="where">Libellé de l'infobulle</td><td>Soin : +113</td><td>Heal: +113</td><td class="same">identique</td></tr>
+<tr><td class="where">Infobulle, soin</td><td>À son tour, {ennemi} soignera {cible} de 113 PV.</td><td>On its turn, {enemy} will heal {target} for 113 HP.</td><td class="same">identique</td></tr>
+<tr><td class="where">Infobulle, renfort</td><td>À son tour, {ennemi} donnera 19 de Puissance à {cible}.</td><td>On its turn, {enemy} will give {target} 19 Might.</td><td class="same">identique</td></tr>
+<tr><td class="where">Infobulle, sans cible</td><td>À son tour, {ennemi} n'aura plus d'allié à soutenir.</td><td>On its turn, {enemy} will have no ally left to support.</td><td class="same">identique</td></tr>
+<tr><td class="where">Infobulle, trois effets</td><td>À son tour, {ennemi} attaquera le héros pour 94 dégâts <b>et lui posera 1 Vulnérable et 1 Faiblesse.</b></td><td>On its turn, {enemy} will attack the hero for 94 damage <b>and apply 1 Vulnerable and 1 Weakness.</b></td><td class="same">identique</td></tr>
+<tr><td class="where">Fiche, soin</td><td>Soignera {cible} de 113 PV.</td><td>Will heal {target} for 113 HP.</td><td class="same">identique</td></tr>
+<tr><td class="where">Fiche, renfort</td><td>Donnera 19 de Puissance à {cible}.</td><td>Will give {target} 19 Might.</td><td class="same">identique</td></tr>
+<tr><td class="where">Fiche, sans cible</td><td>N'aura plus d'allié à soutenir.</td><td>Will have no ally left to support.</td><td class="same">identique</td></tr>
+<tr><td class="where">Fiche, trois effets</td><td>Attaquera le héros pour 94 dégâts et lui posera 1 Vulnérable et 1 Faiblesse.</td><td>Will attack the hero for 94 damage and apply 1 Vulnerable and 1 Weakness.</td><td class="same">identique</td></tr>
+<tr><td class="where">Règle du Chaman</td><td>Soigne l'allié le plus blessé, s'il a perdu au moins <b>25&nbsp;%</b> de ses PV ; sinon, Puissance +19 à l'allié qui frappe le plus fort ; <b>sans allié</b>, Coup de bâton 85.</td><td>Heals the most wounded ally, if it has lost at least <b>25%</b> of its HP; otherwise, Might +19 to the ally that hits hardest; <b>with no ally</b>, Staff Strike 85.</td><td>Soigne l'allié le plus blessé, s'il a perdu au moins <b>un quart</b> de ses PV ; sinon, Puissance +19 à l'allié qui frappe le plus fort ; <b>seul</b>, Coup de bâton 85.<br><i>EN, traduit ici, le fichier de lot n'en donne pas : …at least <b>a quarter</b> of its HP; …; <b>alone</b>, Staff Strike 85.</i></td></tr>
+<tr class="known"><td class="where">Déjà dans le jeu</td><td>Libellé du renfort : Buff Puissance : +19</td><td>Buff Might: +19</td><td class="same">inchangé</td></tr>
+    </tbody></table></div>
+  <p class="assume"><b>Les valeurs sont celles de l'acte 16</b> : le jeu écrit la valeur effective de l'instance. <b>{cible} reçoit le nom nu de l'ennemi</b>, comme {ennemi} aujourd'hui (« À son tour, Ogre bourrin attaquera… ») : le jeu écrira donc « soignera Ogre bourrin », là où l'exemple du fichier de lot, et la maquette ci-dessous, écrivent « l'Ogre bourrin ».</p>
+
+  <h3>La fiche du Chaman, option a</h3>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="p3_fiches.png" alt="La fiche du Chaman orc en français et en anglais : Soin +113, « Soignera l'Ogre bourrin de 113 PV. », puis la règle ; « ORC SHAMAN », Heal +113, « Will heal Brute Ogre for 113 HP. », puis la règle anglaise." width="1360" height="588" loading="lazy"></div><figcaption><b>La fiche à ×2</b>, en français et en anglais : la phrase nomme la cible, la règle dit le choix et cite le Coup de bâton (B180). L'Ogre bourrin s'appelle <i>Brute Ogre</i> en anglais.</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="synthese">
+  <div class="qhead"><p class="qnum">Synthèse</p><h3>Les recommandations</h3></div>
+  <div class="tablewrap"><table class="summary">
+    <thead><tr><th>Question</th><th>Sujet</th><th>Recommandation</th></tr></thead>
+    <tbody>
+<tr><td><a href="#p1">P1</a></td><td>Les couleurs du soutien</td><td>a : le soin en cœur rose, le renfort avec la pastille violette de Puissance d'aujourd'hui</td></tr>
+<tr><td><a href="#p2">P2</a></td><td>La pastille « +N »</td><td>a : grise, sans icône, de la hauteur des pastilles</td></tr>
+<tr><td><a href="#p3">P3</a></td><td>Les textes neufs</td><td>a : les textes du tableau, la règle en « 25 % » et « sans allié »</td></tr>
+    </tbody></table></div>
+  <div class="allreco" role="note" aria-label="Réponse récapitulative">
+    <span class="big">Tout recommandé</span>
+    <span>P1 a · P2 a · P3 a — à recopier tel quel dans votre réponse.</span>
+  </div>
+</section>
+
+<footer>
+  <p>Les maquettes sont dessinées par <code>maquettes_lot8.py</code>, à côté de cette page, qui reprend <code>maquettes_tier4.py</code> de la page des prérequis (2026-12-10) et sa scène : l'arc de B184, la pile d'un ennemi, les pastilles, la ligne des statuts, l'infobulle, la fiche, le décor de combat de la forêt, les sprites du jeu et les six du tier 4 exportés de leurs <code>.aseprite</code>, le Paladin de dos. Relu dans le code le 12/12 : les couleurs et icônes des pastilles (<code>intent_texts.dart</code>), le « +N » des statuts (<code>ornament_paint.dart</code>), la couronne du champion et son écart de 22 (<code>ornament_layout.dart</code>), les couleurs d'<code>effect_icons.json</code>, la pastille de fiche (<code>intent_pip_chip.dart</code>). Ce qui n'existe pas encore est dessiné selon le fichier de lot : la pastille du soin, la marque (rayon 15, anneau 3, icône 20), la pastille « +N ». Ce sont des maquettes, pas des captures du jeu.</p>
+  <p>Les décisions citées sont celles du cadrage du bestiaire, §1 (B180, B198, B237, B239, B240, B243, B244, B248), et les lignes A et B du fichier de lot de la vague 8, §2.</p>
+</footer>
+</div>
+</body>
+</html>
