@@ -1,0 +1,43 @@
+{
+  "id": "elementaire_feu",
+  "name_en": "Fire Elemental",
+  "name_fr": "Élémentaire de feu",
+  "maxHp": 56,
+  "baseDamage": 12,
+  "spritePath": "assets/data/enemies/elementaire_feu/sprite.png",
+  "shadowPath": "assets/data/enemies/elementaire_feu/sprite_shadow.png",
+  "tier": 4,
+  "critChance": 10,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 12,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "burn",
+          "value": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 16,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "burn",
+          "value": 2,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

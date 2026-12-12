@@ -1,0 +1,45 @@
+{
+  "id": "docteur_peste",
+  "name_en": "Plague Doctor",
+  "name_fr": "Docteur de la peste",
+  "maxHp": 46,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/docteur_peste/sprite.png",
+  "shadowPath": "assets/data/enemies/docteur_peste/sprite_shadow.png",
+  "tier": 4,
+  "critChance": 10,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "vulnerable",
+          "value": 1,
+          "duration": 2,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "weakness",
+          "value": 1,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 13,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

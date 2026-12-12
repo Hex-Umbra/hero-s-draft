@@ -1,0 +1,33 @@
+{
+  "id": "chevalier_spectral",
+  "name_en": "Spectral Knight",
+  "name_fr": "Chevalier spectral",
+  "maxHp": 60,
+  "baseDamage": 12,
+  "spritePath": "assets/data/enemies/chevalier_spectral/sprite.png",
+  "shadowPath": "assets/data/enemies/chevalier_spectral/sprite_shadow.png",
+  "tier": 4,
+  "critChance": 15,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 12,
+          "pierce": 100,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 16,
+          "pierce": 100,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "elementaire_givre",
+  "name_en": "Frost Elemental",
+  "name_fr": "Élémentaire de givre",
+  "maxHp": 70,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/elementaire_givre/sprite.png",
+  "shadowPath": "assets/data/enemies/elementaire_givre/sprite_shadow.png",
+  "tier": 4,
+  "critChance": 10,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "freeze",
+          "value": 5,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "freeze",
+          "value": 5,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

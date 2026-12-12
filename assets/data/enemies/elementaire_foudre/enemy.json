@@ -1,0 +1,43 @@
+{
+  "id": "elementaire_foudre",
+  "name_en": "Lightning Elemental",
+  "name_fr": "Élémentaire de foudre",
+  "maxHp": 48,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/elementaire_foudre/sprite.png",
+  "shadowPath": "assets/data/enemies/elementaire_foudre/sprite_shadow.png",
+  "tier": 4,
+  "critChance": 15,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "shock",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "shock",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

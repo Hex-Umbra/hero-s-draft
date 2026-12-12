@@ -1718,6 +1718,9 @@ void main() {
         {
           'araignee_venimeuse',
           'corbeau_charognard',
+          'elementaire_feu',
+          'elementaire_foudre',
+          'elementaire_givre',
           'gobelin',
           'harpie',
           'slime_braise',
