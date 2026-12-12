@@ -688,7 +688,9 @@ void main() {
         final id = name.split('/').first;
         final sprite = 'assets/data/enemies/$name.png';
         final shadow = 'assets/data/enemies/${name}_shadow.png';
-        offenders.addAll(await _spriteFaults(id, sprite, shadow));
+        // L'Elementaire de foudre flotte : pas d'ombre, comme le Corbeau.
+        offenders.addAll(await _spriteFaults(id, sprite, shadow,
+            allowEmptyShadow: id == 'elementaire_foudre'));
         for (final file in [sprite, shadow]) {
           final (w, h, _) = await _decode(file);
           if ((w, h) != (width, height)) {
