@@ -19,8 +19,8 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    jamais arrondi (bloc `coefficient`).
 
 2. **Le m d'un ennemi** (B229, B233 ; C3) = m de l'acte × le **nœud** (**×1** combat, **×1,5** élite,
-   **×2** boss ; `nodeMultipliers`) × **2** pour le champion d'élite (`champion.weight`, B234 ; 2,5
-   avant). Un ennemi `boss_` garde ses stats
+   **×2** boss ; `nodeMultipliers`) × **1,5** pour le champion d'élite (`champion.weight`, depuis le 2026-12-10, `735518c5` ;
+   2 depuis B234, 2,5 avant). Un ennemi `boss_` garde ses stats
    écrites (m = 1, k = 0).
    - PV = arrondi(valeur du fichier × m), au moins 1 — `hpBonus.ratio` vaut **1** depuis B235 (le
      coefficient reste 1 + ratio × (m − 1) ; à 0,7, B228, les PV ne prenaient que 0,7 du bonus de m) ;
@@ -32,7 +32,7 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
    | m (combat) | 1,0 | 1,2 | 1,4 | 1,6 | 1,8 | 2,2 | 2,6 | 3,8 | 4,6 | 9,4 | 19,0 | 31,8 |
    | élite | 1,5 | 1,8 | 2,1 | 2,4 | 2,7 | 3,3 | 3,9 | 5,7 | 6,9 | 14,1 | 28,5 | 47,7 |
-   | champion | 3,0 | 3,6 | 4,2 | 4,8 | 5,4 | 6,6 | 7,8 | 11,4 | 13,8 | 28,2 | 57,0 | 95,4 |
+   | champion | 2,25 | 2,7 | 3,15 | 3,6 | 4,05 | 4,95 | 5,85 | 8,55 | 10,35 | 21,15 | 42,75 | 71,55 |
    | boss | 2,0 | 2,4 | 2,8 | 3,2 | 3,6 | 4,4 | 5,2 | 7,6 | 9,2 | 18,8 | 38,0 | 63,6 |
 
 3. **Le nombre, en places** (B230 ; C5). Un entier uniforme entre le minimum
@@ -85,7 +85,7 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
      Σm sur tous les tirés, plateau et réserve, sans les invoqués. Le champion porte donc davantage.
      Chacun s'arrondit seul.
    - Exemples : un Gobelin seul à l'acte 1, **28 XP et 7 or** ; à l'élite de l'acte 4, un champion
-     (m 6,0) et une escorte (m 2,4) se partagent 264 : 189 et 75 XP. Le reste — le ×3 du boss « XP »,
+     (m 3,6) et une escorte (m 2,4) se partagent 264 : 158 et 106 XP. Le reste — le ×3 du boss « XP »,
      la table d'XP — : [`_rules/06-00`](06-00-economie-de-jeu.md) §6.5 et §6.6.
 
 9. **Le plateau et la réserve (`pendingEnemies`)** — inchangés par la vague 7 :

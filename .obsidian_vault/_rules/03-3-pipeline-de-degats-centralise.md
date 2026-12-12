@@ -53,19 +53,20 @@ sont barrées.
 > ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A17 à A22), **chaque effet suit sa famille**,
 > lue dans la table `families` de `assets/data/encounters.json`, seule source, par type de `castable`
 > (et `statusId`) et par champ. `M / baseDamage` cède au **m** posé sur l'instance — celui de l'acte, × le
-> nœud, × 2 pour le champion (B234), depuis le lot 2 ([ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) — ;
+> nœud, × 1,5 pour le champion (`champion.weight`), depuis le lot 2 ([ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) — ;
 > **k** compte les crans de tier ouvert au-dessus du sien, à l'acte de tier du nœud
 > ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §2 et §4).
 > - **Famille attaque** — arrondi(valeur × m × ratio d'attaque du nœud), au moins 1 : la valeur de
 >   `damage` (B226, le playtest du 08/12). Le ratio se lit dans `attackRatios` : **1 au combat et au
->   boss, 0,8 à l'élite** ; ce produit est le **coefficient d'attaque** de l'instance.
-> - **Famille PV** — arrondi(valeur × m), au moins 1 : la valeur de `armor` et de `break_armor`.
+>   boss, 0,8 à l'élite** ; ce produit est le **coefficient d'attaque** de l'instance. Depuis la vague 8
+>   ([ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)), aussi la Puissance donnée à un allié.
+> - **Famille PV** — arrondi(valeur × m), au moins 1 : la valeur de `armor`, de `break_armor` et, depuis la vague 8, du soin vers un allié (`heal` → `ally`). Une ligne de `families` porte la cible : la valeur est celle du lanceur, jamais de la cible.
 > - **Famille amortie** (`damped`) — arrondi(valeur × m^exposant), au moins 1 : la valeur du Poison et du
 >   Feu, riposte du Slime de braise comprise (B227, le troisième playtest du 08/12). L'exposant se lit dans
 >   `damping.exponent` : **0,5**, soit √m ; à 1, la famille vaut la famille PV. Le ratio d'attaque ne s'y
 >   applique pas. Une Araignée à m ≈ 8,5 (la championne de l'acte 4 du playtest, sous le budget) pose 3 Poison par
 >   morsure, et non 9.
-> - **Famille douce** — valeur + k : la valeur du Gel, de la Foudre et de la Puissance ; la durée de la
+> - **Famille douce** — valeur + k : la valeur du Gel, de la Foudre et de la Puissance qu'un ennemi se donne ; la durée de la
 >   Faiblesse et de la Vulnérabilité.
 > - **Telle qu'écrite** : le vol de vie (un %), `steal_gold`, `summon`, la valeur de la Faiblesse et de la
 >   Vulnérabilité, la durée du Poison, `hits`, `pierce`, les chances de trait.

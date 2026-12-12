@@ -58,7 +58,7 @@ d'acte d'ouverture.
    ennemi uniforme de ce tier ; boucle tant qu'il reste des places. Pas de repli (A38) : le tier 1 pèse
    toujours et porte des ennemis d'une place.
 3. **L'échelle** : `scale`. **À l'élite**, le champion est tiré uniformément parmi les **entrants du
-   plateau** (`_entrantsOf`, la même règle que `boardEntrants`), prend le m × `champion.weight` (2 depuis B234), puis **échange sa
+   plateau** (`_entrantsOf`, la même règle que `boardEntrants`), prend le m × `champion.weight` (1,5 depuis `735518c5`, 2 depuis B234), puis **échange sa
    place avec l'entrant d'indice ⌊n/2⌋** (B11) — le reste de l'ordre et la réserve ne bougent pas.
 
 `EncounterShare` (un tiré à son échelle ; le nom est resté) porte `data`, `coefficient` (m),

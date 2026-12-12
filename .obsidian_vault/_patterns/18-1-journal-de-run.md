@@ -9,9 +9,12 @@ dans `main` depuis le 2026-12-09 — [ADR-134](../_adr/ADR-134-le-moteur-de-la-d
 point 10.*
 
 > [!IMPORTANT]
-> **Un outil de développement, absent du release.** Tout passe sous `kDebugMode` : hors d'un build de
-> debug, ses sorties sont vides et ses cibles absentes (`journalSinksProvider`, `journalVersionProvider`,
-> `difficultyTargetsProvider`), et ses écrivains ne l'appellent que sous cette constante de compilation. **Le journal mesure, il ne corrige pas** : il lit les contrôleurs,
+> **Écrit aussi en release depuis la PR #81** (`ebc938fd`, dans `main`, hors des vagues ; [spec](../../docs/superpowers/specs/2026-12-10-export-journal-de-run-design.md)) : une seule porte,
+> `journalRecordingGateProvider` — toujours ouverte en debug ; en release, si l'interrupteur des Paramètres
+> (`journalRecordingProvider`, activé par défaut) est actif et qu'un dossier existe (`journalFolderProvider` :
+> `run_journal` du dépôt en debug, celui des données de l'application en release, élagué aux 100 plus
+> récents, `journal_files.dart`). Les Paramètres exportent les journaux en un zip (`journal_export.dart`), sans
+> donnée personnelle ; rien sur le web. La console et les cibles (`difficultyTargetsProvider`) restent au debug. **Le journal mesure, il ne corrige pas** : il lit les contrôleurs,
 > n'écrit jamais l'état du jeu, et aucun réglage de difficulté ne s'en déduit automatiquement.
 
 **Le contrôleur** — `RunJournalController` (`lib/game/controllers/run_journal_controller.dart`,
