@@ -2,7 +2,7 @@
 
 **Branche** : `feat/v0.6.8-bestiaire-tier-4` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B237 à B244, B248, §1.25 et §1.26 ; B266 à B268, §1.31) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md) · **Fiche** : [vague 8](../../chantier_bestiaire/vague_8_tier_4.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantier_bestiaire/README.md), §6)
 
-*Ouvert le 12/12 à la fin de la partie 1 (viser un allié et le soutien), à compléter à la fin de la partie 2 (les six ennemis).*
+*Ouvert le 12/12 à la fin de la partie 1 (viser un allié et le soutien), complété le même jour à la fin de la partie 2 (les six ennemis). La clôture le finit.*
 
 ## 0. Pour le propriétaire
 
@@ -13,6 +13,7 @@
 | Partie | Commits de code | Tests | `dart analyze` |
 |:---|:---|:---|:---|
 | Partie 1 — la cible `ally` et son sélecteur en donnée, le soin `heal`, les familles, la cible choisie à l'annonce et redésignée à chaque écriture de l'état, `has_target`, les intentions à trois effets, les phrases avec la cible, la marque du soutien, le « +N », l'éditeur | 5 commits (`43fbf39e..c1d64839`) et la correction de la revue d'ensemble ; revue par tâche pour les tâches 2 (la cible, à risque) et 4 (l'affichage), approuvées sans important ; revue d'ensemble « prête avec corrections », sans critique ni important | 2161 → **2187** | propre |
+| Partie 2 — les six sprites et leurs ombres, les six `enemy.json` (trois Élémentaires, le Chevalier spectral, le Chaman orc, le Docteur de la peste), le test des tirages du tier 4 | 3 commits (`9bb2d6df..4476e52e`), après les tâches écrites au fichier `5dcb3641` ; revue par tâche pour la tâche 7 (les six ennemis, à risque), conforme valeur par valeur ; revue d'ensemble « prête avec corrections », aucun constat dans le code, les corrections portant sur le cahier manuel | 2187 → **2188** | propre |
 
 Version `0.6.8` (déjà portée par `pubspec.yaml`, la note et le site : l'export du journal, fiche de la vague, « Porte d'entrée »), base `1da18517` (`main`, `v0.6.7`). Les outils : Superpowers 7.0.0 (`bb92a77`), Claude Code 2.1.340.
 
@@ -57,6 +58,21 @@ Aucune décision absente au sens du README §6.5 : les choix ci-dessous sont de 
 | revue | Le pas des médaillons (36) et la marge du « +N » (10) ramenés à la maquette retenue (B266, B267) | deux constantes |
 | revue | Laissés : le Gel posé à 3 dans un test (convention existante), le test d'ouverture non reproductible (risque ≈ 4⁻⁵⁰), le seuil `minLost` sans effet hors `has_target` (fidèle à A10 ; à décider pour un futur soutien non conditionnel), le chevauchement possible à cinq ennemis (au cahier manuel) | — |
 
+### 2.3. À l'écriture et à l'implémentation de la partie 2
+
+Aucune décision absente ; aucune question P ni D.
+
+| Question | Cl. | Choix | Coût s'il est faux |
+|:---|:---:|:---|:---|
+| La place des tâches faites (fichier à 34,9 Ko, plafond 35) | T | La partie 1 condensée en un paragraphe, comme la vague 7 (`102d71c1`) ; le fichier à 33,0 Ko | aucun |
+| Les canevas de B8 | T | Re-mesurés sur les `.aseprite` (8 × 16 de plus que le catalogue, qui donne la boîte de la figure) : une mesure, pas une décision | un export refusé |
+| B11 | T | Le test des tirages lit les actes dans `tierOpeningActs` et `nodeActOffsets` (règle 2) | un test qui suit mal un réglage |
+| B12 | T | Aucun test n'affirme les valeurs des six : la revue de la tâche 7 les garde, et les calcule à l'acte 16 | une valeur fausse vue au test |
+| B13 | T | L'ordre du Miasme : coup, Vulnérable, Faiblesse (B243, B244) | l'ordre des pastilles |
+| 7 | T | La garde nominative du test des intentions (les ennemis à deux effets) reçoit les trois Élémentaires, comme un compte | un nom de trop |
+| revue | T | Pas de vague de correction : tous les constats portent sur la liste du cahier, écrit à la clôture ; l'ordre non alphabétique d'une liste d'ids laissé | aucun |
+| revue | T | Une Puissance de 99 tours vieillit à 98 (`tickStatuses`), défaut antérieur (l'Orc) : laissé hors de la vague, au cahier et à la file | un renfort qui affiche « 98 tours » |
+
 ## 3. Les tests manuels
 
 *À écrire à la fin de la vague.*
@@ -65,6 +81,7 @@ Aucune décision absente au sens du README §6.5 : les choix ci-dessous sont de 
 
 - La fiche ne relevait pas que le Miasme, à trois effets, était refusé (`maxEffects` 2), ni que le `baseDamage` 14 du catalogue fausserait la Décharge ; « sauter à l'acte d'ouverture » existait déjà au debug ; le poids du champion est 1,5 dans `encounters.json` (`735518c5`), pas le 2 de B234.
 - La maquette des prérequis montrait un « ⊖ » pour le renfort : un mauvais code d'icône ; la flèche montante de B240 est bien celle du jeu.
+- `tickStatuses` (`lib/models/entity_stats.dart`) n'épargne pas la durée 99 : une Puissance « permanente » (le renfort du Chaman, la Puissance que l'Orc se donne) passe à 98 et la fiche afficherait « 98 tours ». Antérieur à la vague ; à corriger dans le code, pas dans la donnée.
 - Pour un futur soutien qui ne serait pas sous `has_target`, le seuil `minLost` ne déciderait jamais : la donnée devrait le refuser hors `has_target`, à trancher le jour venu.
 
 ## 5. Les leçons
