@@ -10,7 +10,7 @@ produits vivent dans [ADR-079](../_adr/ADR-079-chaine-de-release-declenchee-par-
 | Workflow | Déclencheur | Rôle |
 |:---|:---|:---|
 | `ci.yml` | push, pull request | `dart analyze`, `flutter test`, tests JS du site, harnais des scripts |
-| `release.yml` | tag `v*.*.*`, `workflow_dispatch` | Neuf jobs : vérification, qualité, builds web et Windows, déploiements, smoke test, pré-release GitHub, annonce Discord |
+| `release.yml` | tag `v*.*.*`, `workflow_dispatch` | Neuf jobs : vérification, qualité, builds web et Windows, déploiements, smoke test, pré-release GitHub, annonce Discord ; le job Windows installe `unzip` (choco) avant `flutter-action`, absent de l'image du 2026-12-07 (PR #84) |
 | `site.yml` | `workflow_dispatch`, `workflow_call` | rsync de `site/` vers la racine du VPS. Appelé par `release.yml`, ou lancé seul pour une modification de contenu du site |
 
 > [!IMPORTANT]

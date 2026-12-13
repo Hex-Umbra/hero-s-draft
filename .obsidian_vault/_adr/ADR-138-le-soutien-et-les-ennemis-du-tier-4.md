@@ -9,9 +9,8 @@ description: Enemy support and the tier-4 enemies (P-05 wave 8) — a third inte
 ✅ Accepté — 2026-12-12 (P-05, le bestiaire ; décisions du propriétaire **B237 à B244** et **B248**
 au [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.25 et §1.26,
 **B266 à B268**, §1.31, « Tout recommandé »). **Vague 8 du
-[chantier du bestiaire](../../docs/chantier_bestiaire/README.md), le tier 4, livrée sur la branche
-`feat/v0.6.8-bestiaire-tier-4` — en attente du test, de la PR, de la fusion et du tag du
-propriétaire** ; sa clôture sera à l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières).
+[chantier du bestiaire](../../docs/chantier_bestiaire/README.md), le tier 4, dans `main`
+depuis le 2026-12-13, fusionnée et taguée `v0.6.8`** ; sa clôture est à l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières).
 [Fichier de lot](../../docs/chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md) (A1 à A27, §2.1 et
 §2.2 ; B1 à B13, §2.3 ; options écartées, §6) ;
 [compte rendu](../../docs/superpowers/reports/2026-12-12-bestiaire-vague-8-compte-rendu.md) (§2.2,

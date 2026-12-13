@@ -92,7 +92,7 @@ Aucune décision absente ; aucune question P ni D.
 
 ## 3. Les tests manuels
 
-[18 tests](2026-12-12-bestiaire-vague-8-tests-manuels.md), du plus risqué au moins risqué, écrits sur les rapports des tâches et corrigés par la revue d'ensemble de la partie 2 (le point des valeurs de l'acte 13, faux, repris). Résultat : à remplir après ton test.
+[18 tests](2026-12-12-bestiaire-vague-8-tests-manuels.md), du plus risqué au moins risqué, écrits sur les rapports des tâches et corrigés par la revue d'ensemble de la partie 2 (le point des valeurs de l'acte 13, faux, repris). Résultat : **18 ✅ · 0 ❌**, validés par le propriétaire le 13/12 ; deux défauts mineurs à T14, les ombres, corrigés en `543de063` (« Corrections du 12/12 »).
 
 ## 4. Trouvé périmé, et pour la file
 

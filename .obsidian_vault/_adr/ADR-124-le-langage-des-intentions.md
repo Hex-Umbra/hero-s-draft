@@ -36,7 +36,7 @@ une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR n
 
 **Amendé le 2026-12-08 par [ADR-134](ADR-134-le-moteur-de-la-difficulte.md)** (vague 7 du chantier du bestiaire, fusionnée dans `main` le 2026-12-09 et taguée `v0.6.7`) : le point 6 — seuls les dégâts suivaient l'échelle d'apparition, par `M / baseDamage` — cède aux deux familles d'effets, lues par `effectiveEffect` sur m et k posés sur l'instance.
 
-**Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, livrée sur la branche `feat/v0.6.8-bestiaire-tier-4`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : une troisième cible, `ally`, qui exige un sélecteur en donnée (`select`).
+**Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, dans `main` depuis le 2026-12-13, fusionnée et taguée `v0.6.8`) : une troisième cible, `ally`, qui exige un sélecteur en donnée (`select`).
 
 ### Contexte
 

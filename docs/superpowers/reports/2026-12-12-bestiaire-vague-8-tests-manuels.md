@@ -1,8 +1,8 @@
 # Vague 8 — `0.6.8` — le tier 4 — tests manuels
 
 **Branche** : `feat/v0.6.8-bestiaire-tier-4` · **Compte rendu** : [2026-12-12-bestiaire-vague-8-compte-rendu.md](2026-12-12-bestiaire-vague-8-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md), §4 (les risques)
-**Testé le** : _à remplir par le propriétaire (date, `sha`, plateforme)_
-**Résultat** : _à remplir par le propriétaire : K ✅ · L ❌ · M non testés (T1 à T18)_
+**Testé le** : le 12/12/2026, sur `3ac3e9fc`, dans le jeu, par le propriétaire ; les deux défauts de T14 corrigés en `543de063`
+**Résultat** : 18 ✅ · 0 ❌ · 0 non testés (T1 à T18), validés par le propriétaire le 13/12. T14 l'est après la correction de ses deux défauts (les ombres, ci-dessous)
 
 ## À tester d'abord
 <!-- du plus risqué au moins risqué -->
@@ -60,7 +60,7 @@
 - **Faire** : **(c)** d'abord, seul : « 0 PV » sur les deux alliés (ne pas tuer le Chaman), relire la pastille. **Puis** (rétablir deux alliés) : **(b)** tous les alliés à plein (« Soin complet » ne les soigne pas : champ de PV de chaque ligne), lire la pastille du Chaman. **(a)** régler le champ de PV d'**un allié** à moins de 75 % de son max ; **lire la pastille aussitôt** (elle ne change pas : `setEnemyHp` ne réannonce pas, B171), **puis finir le tour** : à la phase suivante, l'annonce est refaite. **Seuil** : sur un autre allié, PV à 76 % du max, finir le tour ; à 75 %, finir le tour. **Égalité** : deux alliés qui frappent pareil (deux Gobelins), aucun blessé : le renfort va à celui de gauche. **Fiche** : ouvrir la fiche du Chaman, FR puis EN.
 - **Attendu** : **(b)** pastille flèche montante violette « **+19** » ; un médaillon violet sur l'allié qui frappe le plus fort (l'Ogre, avant le Slime) ; le Chaman le renforce. **(a)** à l'annonce suivante : pastille cœur rose « **+113** » ; le médaillon rose est sur **l'allié le plus blessé** ; à la phase ennemie il est soigné de 113 (borné à ses PV max, T5). **Seuil** : 76 % → pas de soin (renfort) ; 75 % → soin. **(c)** seul : pastille Coup de bâton « **85** » (attaque), **aucun médaillon**, le coup tombe sur le héros. **Fiche FR** : « Soigne l'allié le plus blessé, s'il a perdu au moins 25 % de ses PV ; sinon, Puissance +19 à l'allié qui frappe le plus fort ; sans allié, Coup de bâton 85. » **Fiche EN** : « Heals the most wounded ally, if it has lost at least 25% of its HP; otherwise, Might +19 to the ally that hits hardest; with no ally, Staff Strike 85. »
 - **Ne doit pas changer** : une intention annoncée ne se réécrit pas quand on règle un champ de PV (B171) ; l'ordre de la phase ennemie (de gauche à droite).
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T2 — La cible meurt avant que le Chaman agisse
 *(A11 à A14, B171, B239 ; risque 1 : la tâche à risque de la partie 1)*
@@ -68,7 +68,7 @@
 - **Faire** : (a) tuer X **au tour du héros** (une carte de dégâts, ou « 0 PV » sur sa ligne) ; lire la pastille et le médaillon aussitôt ; finir le tour. (b) Refaire par le **Feu** ou le **Poison** du début de phase : poser une charge de Feu sur X (« Charges », « +1 » sur la ligne de X) avec peu de PV, finir le tour. (c) Tuer **le dernier allié** : lire le médaillon, l'infobulle de la pastille du Chaman (FR et EN), finir le tour. (d) Avec un Chaman **sans cible** (tous les alliés partis, un seul Coup de bâton annoncé ou aucun), faire entrer un ennemi : « + Slime » au debug, ou la réserve ; lire. (e) Un allié **invoqué** (un Nécromancien dans la rangée) avant l'action du Chaman.
 - **Attendu** : (a) **le médaillon passe aussitôt à l'autre allié** ; **la pastille ne change pas** (B171 : même icône, même valeur) ; le Chaman **joue l'intention annoncée sur la nouvelle cible**, même si le seuil de 25 % n'est plus atteint pour elle. (b) idem. (c) **le médaillon disparaît** ; l'infobulle FR « À son tour, Chaman orc n'aura plus d'allié à soutenir. » / EN « On its turn, Orc Shaman will have no ally left to support. » ; **le tour du Chaman est perdu** (aucun effet, aucun coup sur le héros, aucun texte flottant). (d) l'allié entré (réserve, debug ou invoqué) **devient la cible** à l'écriture de l'état suivante : le médaillon se pose sur lui. (e) idem. Jamais d'erreur, jamais un Chaman qui soigne un cadavre ni un allié à 0 PV.
 - **Ne doit pas changer** : la mort d'un ennemi ordinaire ; la mort différée d'un invoqué ; les récompenses de sa part.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T3 — Élite et boss de l'acte 13 : aucune marque de soutien pendant la roulette du champion
 *(A21, B240 ; risque 4 : « la roulette du champion se trahit »)*
@@ -76,7 +76,7 @@
 - **Faire** : sans toucher, regarder la roulette (0,8 s à 3,02 s) et l'arrêt. Ensuite, observer la composition. Pendant la roulette, ouvrir le tiroir « Combat » : les lignes disent les ennemis (le Chaman y est nommé).
 - **Attendu** : **pendant toute la roulette, aucun médaillon de soutien sur personne** (ni sur le champion, ni sur un autre) : une marque sur un ennemi se lirait comme un indice du champion. **Les marques paraissent à l'instant où la couronne s'arrête** sur le champion (3,02 s), avant l'échange et la croissance ; **jamais avant**. Si le champion est la cible d'un Chaman, **sa couronne et le médaillon restent lisibles côte à côte**. Pendant la sélection, la pastille du Chaman et la barre sont celles de l'escorte (soin **112**, renfort **+15** à l'acte 13) ; à la croissance, **les vraies** : soin **167**, renfort **+22** pour un Chaman champion. L'élite de l'acte 16 : escorte **169** / **+23**, champion **254** / **+34**.
 - **Ne doit pas changer** : la roulette, l'échange, la croissance, la garde de la main (T1 de la vague 7) ; le boss et le combat normal : aucune sélection.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T4 — Chaman gelé ; une carte en vol ou une boule de feu qui retient l'état
 *(A20, B240 ; risque 4)*
@@ -84,7 +84,7 @@
 - **Faire** : (a) geler le Chaman ; lire sa pastille et le médaillon de la cible. Dégeler (finir le tour). (b) Sans geler : jouer **une carte vers l'allié** ou lancer **une boule de feu** (une carte à animation longue), et regarder la pastille du Chaman et le médaillon **pendant l'animation**. (c) Chaman sans cible : lire.
 - **Attendu** : (a) pastille **barrée grise** et médaillon **gris** (anneau et icône) ; dégelé, **la couleur revient** (rose ou violet). (b) **le médaillon ne saute pas avant la pastille** : il suit l'état appliqué à l'écran, pas celui du contrôleur (une pastille encore montrée garde son médaillon d'avant, jusqu'à la fin de l'animation). (c) sans cible, aucune marque.
 - **Ne doit pas changer** : la pastille barrée d'un autre ennemi gelé ; les infobulles.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T5 — Le soin : plafond, phases, rendu
 *(A11, A12, B240, B248 ; risque 1)*
@@ -92,7 +92,7 @@
 - **Faire** : (a) l'allié à 80 % de ses PV max, le Chaman annonce un soin : finir le tour ; lire ses PV. (b) Allié à phases sous 50 % (phase deux déjà jouée, « Passer le seuil ») : laisser le Chaman le soigner **au-dessus du seuil** ; regarder la phase. (c) L'allié soigné : son, icône, texte flottant.
 - **Attendu** : (a) **le soin ne dépasse jamais les PV max** de la cible (113 ou moins). (b) **la phase de l'allié ne recule pas** (pas d'encoche, pas d'icône de phase qui s'inverse) ; ses PV remontent seulement. (c) le **son de soin** sur l'allié ; **aucune animation ni « +113 » au-dessus de l'allié** (B248) ; seule la barre se remplit.
 - **Ne doit pas changer** : le vol de vie de l'Orc ou d'un Vampire : toujours « tel qu'écrit » ; les phases d'un ennemi non soigné.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T6 — Le renfort : Puissance +19, fusion, une entrée par Chaman
 *(A15, B210, B240 ; risque 2 : le renfort lu doux, +2 au lieu de +19)*
@@ -100,7 +100,7 @@
 - **Faire** : (a) finir le tour ; lire la ligne de statuts de l'allié et sa pastille d'attaque. (b) Un second tour : le Chaman renforce de nouveau ; relire. (c) **Deux Chamans** sur le même allié (la rangée : deux Chamans et lui) : un tour, lire ses statuts. (d) Inspecter la fiche de l'allié.
 - **Attendu** : (a) **+19 de Puissance** : l'allié montre **une icône de Puissance** dans sa ligne de statuts, **à part de la sienne** s'il en a une ; **les coups de l'allié montent de 19** (la pastille d'attaque passe de N à N + 19, ou N + 19 × son multiplicateur). (b) **deux renforts du même Chaman fusionnent en une entrée** (+38). (c) **deux Chamans donnent deux entrées, une par source**. (d) la Puissance du renfort est **permanente** (durée 99, rien à l'écran) : voir T17 pour le défaut connu.
 - **Ne doit pas changer** : la Puissance que l'Orc se donne (+2 doux : « Orc » à l'acte 16 se lit comme avant) ; la Puissance de la meute du Rat alpha (fixe).
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T7 — L'agencement du médaillon : voisin large, couronne d'un champion, deux Chamans, fiche ouverte
 *(A19, B266 ; risque 4 : « à cinq ennemis, le médaillon touche le voisin »)*
@@ -108,7 +108,7 @@
 - **Faire** : (a) **voisin large** : regarder le médaillon, à droite de la barre de PV de la cible, à mi-hauteur, collé au voisin. (b) **la couronne d'un champion voisin à sa droite** (chevauchement à regarder) : le cas sort d'une élite de l'acte 13 : à saisir. (c) **deux Chamans sur un même allié** : lire les deux médaillons. (d) **Fiche ouverte** sur la cible (clic) : regarder les médaillons. (e) **Survol et toucher** : amener le pointeur sur le médaillon, cliquer dessus.
 - **Attendu** : (a) le médaillon est lisible ; s'il chevauche un coin du voisin, le noter (à juger). (b) **il ne recouvre ni la couronne, ni la barre, ni les pastilles du champion voisin** ; sinon le noter (chevauchement connu, au compte rendu). (c) **deux médaillons côte à côte vers la droite, dans l'ordre du plateau**, l'écart de **2 px de référence** (un pas de 36). (d) **les médaillons suivent l'agrandissement de la cible** (fiche ouverte : la pile d'ornements est retirée de la cible, les médaillons suivent la forme grandie, ou se retirent avec elle). (e) **le médaillon prolonge la zone de la cible** : survol et clic dessus agissent sur la cible (contour, fiche), **pas sur le voisin**.
 - **Ne doit pas changer** : la pile d'ornements d'un ennemi sans soutien ; la couronne d'un champion sans médaillon.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T8 — Le Docteur de la peste : trois effets, « +1 » gris, infobulle et fiche
 *(A15, A22, B243, B244, B267, B268 ; risque 3 : « la phrase perd ses deux altérations »)*
@@ -116,7 +116,7 @@
 - **Faire** : (a) lire les pastilles du **Miasme** au plateau ; (b) **survoler** « +1 » ; (c) lire l'infobulle (FR, puis EN) ; (d) ouvrir la **fiche** (FR, puis EN) ; (e) finir le tour ; lire les statuts du héros, sur deux tours ; (f) **geler** le Docteur (T4), relire la pastille « +1 » ; (g) lire la Canne (l'autre intention).
 - **Attendu** : (a) **deux pastilles puis « +1 » gris**, sans icône, **de la hauteur des autres**, fond sombre, liseré et texte gris `#BDBDBD` : l'attaque **94** puis Vulnérable **1**, puis « +1 » (la Faiblesse 1). (b) le survol de « +1 » **ouvre l'infobulle de l'intention**. (c) **FR** : « À son tour, Docteur de la peste attaquera le héros pour 94 dégâts et lui posera 1 Vulnérable et 1 Faiblesse. » **EN** : « On its turn, Plague Doctor will attack the hero for 94 damage and apply 1 Vulnerable and 1 Weakness. » (d) fiche : deux pastilles puis « +1 » **de la même hauteur**, et la phrase sans « À son tour » : FR « Attaquera le héros pour 94 dégâts et lui posera 1 Vulnérable et 1 Faiblesse. » EN « Will attack the hero for 94 damage and apply 1 Vulnerable and 1 Weakness. » (e) le héros reçoit **94 de dégâts** (moins l'Armure), puis **Vulnérable 1 et Faiblesse 1, deux tours chacun**, **le coup d'abord**. (f) gelé : « +1 » **grisé** comme les autres pastilles barrées. (g) **Canne 122**.
 - **Ne doit pas changer** : les ennemis à deux effets (un Squelette, une Araignée) gardent leurs pastilles et leur phrase.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T9 — Les trois Élémentaires : la charge posée à chaque coup
 *(B5, B242, B243 ; la dose de la charge est celle de la pastille)*
@@ -124,7 +124,7 @@
 - **Faire** : lire les PV et les pastilles de chaque ; finir le tour ; lire **le coup reçu** et **la charge posée sur le héros** (valeur, icône) ; refaire pour l'autre intention.
 - **Attendu** (à 1 près) : **Feu** 526 PV : Poing ardent **113** + Brûlure **6**, Brasier **150** + Brûlure **6** (2 × √9,4 ≈ 6,13, famille amortie). **Givre** 658 PV : **94** / **132** + Gel **5**. **Foudre** 451 PV : Éclair **132**, Décharge **94** + Foudre **4** — **la Décharge se joue à 94, non à 132**. **Chaque coup applique sa charge au héros** ; l'icône et la valeur de la pastille sont ceux du statut posé. Ni Chaman ni médaillon.
 - **Ne doit pas changer** : les Slimes de givre et de braise (leur riposte et leurs charges) ; l'explosion de Feu (tranches) comme avant.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T10 — Le Chevalier spectral : le coup perçant passe l'Armure en entier
 *(B5, B248 ; perçant 100)*
@@ -132,7 +132,7 @@
 - **Faire** : lire les pastilles et l'infobulle de la Fauche ; finir le tour ; lire l'Armure et les PV du héros ; regarder le col du Chevalier.
 - **Attendu** : Frappe **113**, Fauche **150** ; **le coup perçant ignore l'Armure** : l'Armure de 100 **ne baisse pas**, les PV perdent **le total** (150) ; une **infobulle de coup perçant** s'affiche sur la pastille ; **le col est vide, sans flamme** (B248). Les deux intentions s'enchaînent comme dans la fiche.
 - **Ne doit pas changer** : l'Attaque perçante du Chevalier déchu (« −33 » rouge, aucun bleu) ; la rune *Perforant* du héros ; l'Armure encaisse un coup ordinaire.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T11 — Le Chaman seul, deux Chamans seuls, le Chaman au boss
 *(A9, A10 ; B180 : le repli nommé)*
@@ -140,7 +140,7 @@
 - **Faire** : lire les pastilles ; finir deux tours ; regarder le plateau.
 - **Attendu** : (a) **Coup de bâton, à chaque tour**, aucun médaillon, le coup tombe sur le héros ; sa valeur est celle de **tout le budget** du nœud. (b) **deux Chamans seuls n'ont pas de cible** (A9 : un soutien ne vise jamais un soutien) : **chacun joue son Coup de bâton**, **aucune marque**, **un Chaman ne soigne jamais un autre soutien**. (c) **boss** : **un Chaman seul**, **Coup de bâton à chaque tour**, **aucune marque**, aucune sélection, la main revient tout de suite ; le boss paie deux fois (T8 de la vague 7).
 - **Ne doit pas changer** : le boss reste seul ; la récompense de boss ; le tier du boss à l'acte 1 (tier 1 seul).
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T12 — Les phrases de l'infobulle et de la fiche, FR et EN ; la pastille « +N » gelée ; sa marge (à juger)
 *(A23, A24, A27, B267, B268)*
@@ -148,7 +148,7 @@
 - **Faire** : à chaque état, lire **l'infobulle** (survol de la pastille) puis **la fiche**, en FR puis en EN ; **changer la cible** (la tuer, ou la blesser puis finir le tour) et relire la phrase sans rouvrir ; geler le Chaman (T4), regarder la pastille de soin et un Docteur gelé (T8 f).
 - **Attendu** : **Infobulle**, soin avec cible : FR « À son tour, Chaman orc soignera Ogre bourrin de 113 PV. » · EN « On its turn, Orc Shaman will heal Ogre bourrin for 113 HP. » ; renfort : FR « À son tour, Chaman orc donnera 19 de Puissance à Ogre bourrin. » · EN « On its turn, Orc Shaman will give Ogre bourrin 19 Might. » ; sans cible : FR « À son tour, Chaman orc n'aura plus d'allié à soutenir. » · EN « On its turn, Orc Shaman will have no ally left to support. » **Fiche** : FR « Soignera Ogre bourrin de 113 PV. » / « Donnera 19 de Puissance à Ogre bourrin. » / « N'aura plus d'allié à soutenir. » · EN « Will heal Ogre bourrin for 113 HP. » / « Will give Ogre bourrin 19 Might. » / « Will have no ally left to support. ». **La cible est nommée par son nom nu** ; **la phrase suit la cible quand elle change**. Le « +N » **gelé** est en gris `white38` comme les pastilles barrées. **À juger (le propriétaire)** : la **marge** du « +N » (`pipCountPadX` à 10, comme la maquette) : trop serré, trop large ? la couleur du « +N » gelé.
 - **Ne doit pas changer** : les phrases d'un ennemi à un ou deux effets (attaque, bouclier, invocation, vol de vie).
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T13 — Le tirage : jamais de tier 4 au combat normal de l'acte 15, ils sortent à l'acte 16 et à l'élite de l'acte 13
 *(B11 ; un tier ne s'ouvre pas avant son acte)*
@@ -156,7 +156,7 @@
 - **Faire** : à chaque ouverture, noter les noms des ennemis (la liste du tiroir « Combat », réserve comprise : « Gagner le combat » libère la réserve).
 - **Attendu** : (a) **jamais un ennemi du tier 4** au combat normal de l'acte 15 (l'élite et le boss de l'acte 15, qui lisent l'acte 18, peuvent en tirer). (b) à l'acte 16 **ils sortent** (au fil des combats, un tier qui s'ouvre est d'abord rare) ; une composition se remplit **toujours ses places** (un plateau n'est jamais à moitié vide). (c) à l'acte 13, **l'élite et le boss** lisent le tier 4 en avance : ils en tirent ; le **combat normal** de l'acte 13 n'en tire jamais.
 - **Ne doit pas changer** : les tiers 1 à 3 aux actes 1 à 15 (T23 de la vague 7).
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T14 — Les six dans l'arc, aux actes 16 et 21 : sprites, ombres, noms, marque de tier
 *(B8, B198 ; les ombres à juger)*
@@ -164,7 +164,7 @@
 - **Faire** : regarder chaque sprite de près (plein écran 1080p), l'ombre, les pieds, la marque du tier ; lire les noms **en FR puis en EN** ; lire l'ordre des intentions de chacun dans la fiche ; lire les noms des intentions.
 - **Attendu** : **sprite net**, sans bordure parasite, **ombre alignée sous les pieds** ; la **marque du tier 4** (un cran de plus que le tier 3) sur la carte et sur la fiche. **Noms FR** : Élémentaire de feu, Élémentaire de givre, Élémentaire de foudre, Chevalier spectral, Chaman orc, Docteur de la peste. **EN** : Fire Elemental, Frost Elemental, Lightning Elemental, Spectral Knight, Orc Shaman, Plague Doctor. **L'ordre des intentions est celui de la fiche** ; **seul le Coup de bâton porte un nom** (Staff Strike en EN) : les autres intentions portent le libellé de leur genre (« Attaque », « Soin »…). **À juger (le propriétaire)** : **l'ombre du Chaman** n'a **qu'un pied** (comme le Zombie et la Faucheuse) : lisible ? **l'ombre de l'Élémentaire de foudre est décalée** parce qu'il flotte : acceptable ?
 - **Ne doit pas changer** : les sprites, ombres et tailles des vingt-trois ennemis d'avant ; la marque des tiers 1 à 3.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T15 — L'acte 21 : les valeurs à k = 1
 *(B203, B210 ; les statuts « doux » gagnent +k au tier ouvert)*
@@ -172,7 +172,7 @@
 - **Faire** : lire les pastilles et les statuts posés sur le héros, valeur et durée ; relire le Chaman (soin, Puissance, Coup de bâton).
 - **Attendu** : **Gel 6** (Givre), **Foudre 5** (Foudre), **Vulnérable et Faiblesse 3 tours** (Docteur : la valeur reste 1, la durée gagne k) ; les dégâts, les PV, le soin et la Puissance du Chaman **suivent m** (plus que ceux de l'acte 16 : lire un Chaman, noter ses PV). **La durée de la Brûlure ne grandit pas.**
 - **Ne doit pas changer** : les valeurs de l'acte 16 (relire une fois après) ; un ennemi du tier le plus ouvert garde k = 0 à son acte d'ouverture.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T16 — Le journal d'un combat avec un Chaman : aucun soin n'est compté
 *(le journal ne compte que les PV perdus, comme le vol de vie)*
@@ -180,7 +180,7 @@
 - **Faire** : lire la ligne du combat dans le tableau de l'acte 16 (usure, pic, PV perdus), et, dans le journal écrit (build Windows : `run_journal/run_<date>_<héros>.jsonl`, ou la console web), l'événement du combat.
 - **Attendu** : **aucun soin n'est compté** : aucune ligne n'a de « PV soignés » ou de PV regagnés ; les PV perdus des ennemis ne reculent pas parce qu'un Chaman les a soignés ; le journal ressemble à celui d'un combat sans soin.
 - **Ne doit pas changer** : les cellules du journal d'avant (pic, usure brute, PV payés, durée) et l'alerte des tours d'élite.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T17 — À observer : une Puissance de 99 tours passe à 98
 *(défaut **connu, antérieur à la vague** : `tickStatuses` n'épargne pas la durée 99 ; ce n'est pas un défaut de la vague)*
@@ -188,7 +188,7 @@
 - **Faire** : après un renfort, lire la durée de la Puissance dans la fiche de l'allié (ou sur l'infobulle de l'icône), puis finir un tour et relire.
 - **Attendu** : la Puissance est **permanente** (99) ; **au tour suivant elle indique 98**, puis 97 : un bug ancien (la durée 99 n'est pas protégée) que la vague laisse, au compte rendu et à la file. **À noter seulement** : l'effet (la Puissance reste active, tant que la durée n'est pas à 0) ; ne pas l'inscrire en défaut de la vague.
 - **Ne doit pas changer** : le montant de la Puissance (+19 ne baisse pas).
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T18 — Les vingt-trois ennemis d'avant : rien ne change
 *(la non-régression de l'écran : pastilles, fiches, tirages des actes 1 à 15)*
@@ -196,7 +196,7 @@
 - **Faire** : lire les pastilles (attaque, bouclier, Poison, Gel, Feu, invocation, vol de vie), une ou deux fiches, la phase ennemie ; faire une élite à champion (E) : la sélection se joue comme à la vague 7.
 - **Attendu** : **rien ne change** : mêmes pastilles, mêmes valeurs qu'à `0.6.7`, mêmes fiches (aucun « +N » sur un ennemi à deux effets, aucun médaillon sans Chaman), mêmes tirages ; **aucun tier 4** avant l'acte 16 (T13).
 - **Ne doit pas changer** : tout ce qui suit.
-- **Résultat** :
+- **Résultat** : ✅
 
 ---
 
