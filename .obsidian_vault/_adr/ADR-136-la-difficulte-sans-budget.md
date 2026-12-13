@@ -33,7 +33,7 @@ leur fichier (le Rat 8 → 12) et le poids du champion d'élite (`champion.weigh
 **B235** (`3e01c868`) met `hpBonus.ratio` à **1** : PV = fichier × m, B228 remplacé. Le point 2 de
 la décision ci-dessous et sa formule des PV, 1 + 0,7 × (m − 1), se lisent avec ces valeurs.
 
-**Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, livrée sur la branche `feat/v0.6.8-bestiaire-tier-4`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : deux lignes de familles, le soin vers un allié en famille PV, la Puissance donnée à un allié en famille attaque. Le poids du champion (`champion.weight`) vaut **1,5** depuis le 2026-12-10 (`735518c5`, PR #81, hors des vagues).
+**Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, dans `main` depuis le 2026-12-13, fusionnée et taguée `v0.6.8`) : deux lignes de familles, le soin vers un allié en famille PV, la Puissance donnée à un allié en famille attaque. Le poids du champion (`champion.weight`) vaut **1,5** depuis le 2026-12-10 (`735518c5`, PR #81, hors des vagues).
 
 ### Contexte
 

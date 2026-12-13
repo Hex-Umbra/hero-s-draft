@@ -55,7 +55,7 @@ invoqués ajouté à celui de l'invocateur ; plusieurs coups sur un seul `damage
 
 **Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, fusionné dans `main` le 2026-12-09 et tagué `v0.6.7`) : le prix de base et le prix d'un effet (+6, B58) sortent du moteur avec le budget (B229) — `EnemyData.carriesEffect` et la colonne `priced` de `EnemyEffect.castable` sont retirés ; l'XP et l'or d'un ennemi viennent de la table de récompense, au prorata de son m (B232). La place compte toujours au plateau et au tirage.
 
-**Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, livrée sur la branche `feat/v0.6.8-bestiaire-tier-4`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : une intention porte trois effets au plus — le deuxième et le troisième, deux altérations à durée sur le héros, distinctes.
+**Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, dans `main` depuis le 2026-12-13, fusionnée et taguée `v0.6.8`) : une intention porte trois effets au plus — le deuxième et le troisième, deux altérations à durée sur le héros, distinctes.
 
 ### Contexte
 

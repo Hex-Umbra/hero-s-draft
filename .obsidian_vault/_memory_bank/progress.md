@@ -5,7 +5,7 @@
 
 ## Métriques
 
-**Vérifié le 2026-12-12**
+**Vérifié le 2026-12-13**
 
 | Métrique | Valeur | Commande |
 |:---|:---|:---|
@@ -21,7 +21,7 @@
 | Fichiers suivis sous `site/` | 16 | `git ls-files site/ \| wc -l` |
 
 > [!NOTE]
-> **Métriques re-mesurées le 2026-12-12 sur la branche `feat/v0.6.8-bestiaire-tier-4` à `efd0378d`**, à la fin de la vague 8 du bestiaire.
+> **Métriques re-mesurées le 2026-12-13 sur la branche `docs/cloture-vague-8` à `e0de976f`**, à la clôture de la vague 8 du bestiaire.
 > Une métrique n'a qu'une valeur, la dernière mesurée : ses valeurs intermédiaires ne s'écrivent pas ici.
 > L'état de chaque livraison (fusion, tag, CI, validation) est au §4.
 
@@ -115,7 +115,7 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Interface des ennemis en combat | `EnemyIntentsPanel`, `IntentPips`, `EnemyHealthBar`, `ArmorVeil`, `StatusTabs`, `StatusReadout`, `EnemySheetPanel`, `EnemySheetView`, `InspectionVeil`, `HerosDraftGame.inspectEnemy` | Le panneau des intentions en trois colonnes (niveau, nom, pastilles), sans PV, une infobulle par rangée — [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md), [_patterns/05-3](../_patterns/05-3-composants-flame.md), [_patterns/04-00](../_patterns/04-00-synchronisation-bidirectionnelle-flame-riverp.md), [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) |
 | Cadre de tier et carte d'ennemi composée | `TierFrame`, `boardScaleFor`, `placeRow`, `creatureFitOf`, `EnemyCard`, `TargetOutline` | Chaque ennemi dans le cadre de son tier — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md), [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) |
 | Mise en scène du plateau | `SpriteMetrics`, `EntityZone`, `placeOnArc`, `BoardUnit`, `SilhouetteFx`, `EnemyCrest`, `HeroCrest`, `StatusDrawer`, `HerosDraftGame.inspect`, `CombatHud`, `SignatureMedallion`, `HandFrame` | **le bestiaire entre en scène** : les ennemis nus sur le décor, sans fond ni cadre (B101), la marque du tier sur leur barre — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), [_patterns/05-3](../_patterns/05-3-composants-flame.md) |
-| Soutien d'un ennemi | `TargetSelector`, `SupportRules` (`lib/game/systems/support_rules.dart`), `EnemyInstance.intentTargetId`, `HealAllyStrategy`, `IntentKind.heal`, `IntentPips.supportMarks`, `SupportMarkPainter` | *Bestiaire, vague 8*, sur la branche `feat/v0.6.8-bestiaire-tier-4` : un effet vise un allié par un sélecteur en donnée (`most_wounded`, `strongest`), la cible choisie à l'annonce et redésignée à chaque écriture de l'état, soin et Puissance donnée, trois effets par intention, le médaillon et le « +N » — [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md), [_rules/02-5](../_rules/02-5-bestiaire.md) |
+| Soutien d'un ennemi | `TargetSelector`, `SupportRules` (`lib/game/systems/support_rules.dart`), `EnemyInstance.intentTargetId`, `HealAllyStrategy`, `IntentKind.heal`, `IntentPips.supportMarks`, `SupportMarkPainter` | *Bestiaire, vague 8*, dans `main` depuis le 2026-12-13 : un effet vise un allié par un sélecteur en donnée (`most_wounded`, `strongest`), la cible choisie à l'annonce et redésignée à chaque écriture de l'état, soin et Puissance donnée, trois effets par intention, le médaillon et le « +N » — [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md), [_rules/02-5](../_rules/02-5-bestiaire.md) |
 | Statuts et nettoyage des morts | `EntityStats.addStatus()`/`.tickStatuses()`, `CombatController._cleanDeadEnemies()` | Stacking, tick de durée, auto-sélection du prochain ennemi, trigger `onEnemyKilled` — [_rules/04-00](../_rules/04-00-alterations-d-etat-statuts.md), [ADR-104](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md), [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md) |
 | Le m par acte, les places, la récompense et la réserve d'ennemis | `EncounterSystem` (`nodeCoefficient`, `nodeReward`, `placeRange`, `scale`, `compose`, `alone`), `EncounterRulesData` (`coefficientAt`, `rewardAt`), `encounterRulesProvider`, `CombatController.scaledShare`, `CombatState` | vague 7, dans `main` : **un combat ne lit plus le héros, et n'a plus de budget** (lot 2) — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), [_rules/02-6](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) |
 | Courbe de vie des tiers | `EncounterSystem.tierAct`/`.tierWeight`/`.openTierSteps`, `TierWeightCurve` | un tier s'ouvre aux actes 6, 11, 16, 21, fond de 0 un acte avant son ouverture à plein un acte après, garde son plein poids huit actes puis perd 10 % par acte jusqu'au plancher 0,25 — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) |
@@ -309,7 +309,7 @@ ici au 2026-08-20 le doublait : chacun de ses dix chemins y figure (vérifié le
 
 | Version | Date | Titre | Clôture | Liens |
 |:---|:---|:---|:---|:---|
-| **0.6.8** | 2026-12-12 | Le Carnet des Testeurs | Première partie dans `main` (PR #81, `ebc938fd` : le journal chez les testeurs, la riposte des slimes par rang, Flutter 3.50 ; PR #82, `fe977a3c` : les sprites du tier 4). **Vague 8 livrée sur la branche `feat/v0.6.8-bestiaire-tier-4` — vague 8 du bestiaire, en attente du test, de la PR, de la fusion et du tag du propriétaire** | Bestiaire, vague 8 ; [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md) |
+| **0.6.8** | 2026-12-12 | Le Carnet des Testeurs | Première partie dans `main` (PR #81, `ebc938fd` : le journal chez les testeurs, la riposte des slimes par rang, Flutter 3.50 ; PR #82, `fe977a3c` : les sprites du tier 4). Vague 8 : PR #83, fusion `65374015` (2026-12-13), tag `v0.6.8`, CI verte ; validée 18 sur 18. Release : le build Windows du tag a échoué (l'image `windows-2025-vs2026` n'a plus `unzip`), réparé par la PR #84 (`46245e28`), release relancée à la main, neuf jobs verts | Bestiaire, vague 8 ; [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md) |
 | **0.6.7** | 2026-12-08 | La Difficulté Réinventée | PR #77, fusion `0654c655`, tag `v0.6.7`, CI et release vertes (2026-12-09) ; validée 29 sur 29 | Bestiaire, vague 7 ; [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md), [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) |
 | **0.6.6** | 2026-12-05 | La Rage et l'Éveil | PR #73, fusion `1ccc4791`, tag `v0.6.6`, CI et release vertes ; validée 11 sur 11 | Bestiaire, vague 6 ; [ADR-131](../_adr/ADR-131-les-phases-d-un-ennemi.md), [ADR-132](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md), [ADR-133](../_adr/ADR-133-la-methode-allegee-par-vagues.md) |
 | **0.6.5** | 2026-12-04 | La Meute Sort des Ombres | PR #67, fusion `68ab6834`, tag `v0.6.5`, CI et release vertes ; validée 12 sur 12 | Bestiaire, vague 5 ; [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), [ADR-130](../_adr/ADR-130-le-choix-d-intention.md) |
