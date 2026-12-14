@@ -1,0 +1,53 @@
+{
+  "id": "chaman_orc",
+  "name_en": "Orc Shaman",
+  "name_fr": "Chaman orc",
+  "maxHp": 42,
+  "baseDamage": 9,
+  "spritePath": "assets/data/enemies/chaman_orc/sprite.png",
+  "shadowPath": "assets/data/enemies/chaman_orc/sprite_shadow.png",
+  "tier": 4,
+  "critChance": 10,
+  "intents": [
+    {
+      "when": "has_target",
+      "effects": [
+        {
+          "type": "heal",
+          "value": 12,
+          "target": "ally",
+          "select": {
+            "rule": "most_wounded",
+            "minLost": 25
+          }
+        }
+      ]
+    },
+    {
+      "when": "has_target",
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "might",
+          "value": 2,
+          "duration": 99,
+          "target": "ally",
+          "select": {
+            "rule": "strongest"
+          }
+        }
+      ]
+    },
+    {
+      "name_fr": "Coup de bâton",
+      "name_en": "Staff Strike",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 9,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

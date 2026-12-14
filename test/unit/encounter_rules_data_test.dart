@@ -379,15 +379,17 @@ void main() {
     final r = rules();
 
     for (final line in EnemyEffect.castable) {
+      final ally = line.target == EnemyEffectTarget.ally;
       for (final status in line.statusIds ?? <String?>{null}) {
-        final label = '${line.type}/$status';
+        final label = '${line.type}/$status${ally ? ' → ally' : ''}';
         expect(
-          r.families.familyOf(line.type, status, 'value'),
+          r.families.familyOf(line.type, status, 'value', ally: ally),
           isNotNull,
           reason: label,
         );
         expect(
-          r.families.familyOf(line.type, status, 'duration') != null,
+          r.families.familyOf(line.type, status, 'duration', ally: ally) !=
+              null,
           line.needsDuration == true,
           reason: label,
         );
@@ -397,11 +399,77 @@ void main() {
       final admitted = EnemyEffect.castable.any(
         (line) =>
             line.type == family.type &&
+            (line.target == EnemyEffectTarget.ally) == family.ally &&
             (family.statusId == null
                 ? line.statusIds == null
                 : line.statusIds?.contains(family.statusId) ?? false),
       );
-      expect(admitted, isTrue, reason: '${family.type}/${family.statusId}');
+      expect(admitted, isTrue, reason: family.label);
+    }
+    // La cible compte dans la clé : la Puissance qu'on se donne et celle
+    // qu'on donne à un allié sont deux lignes (A6).
+    expect(
+      r.families.lines.where((line) => line.statusId == 'might'),
+      hasLength(2),
+    );
+  });
+
+  test('une ligne ally sans ligne de castable, ou deux fois, refusee', () {
+    // (cas, mutation du JSON livre, ce que le message nomme).
+    final cases = <(String, void Function(Map<String, dynamic>), String)>[
+      (
+        'une Armure vers un allie',
+        (j) => families(j).add({'type': 'armor', 'target': 'ally', 'value': 'hp'}),
+        '`armor → ally`, un effet que `EnemyEffect.castable` ne connait pas',
+      ),
+      (
+        'un Poison vers un allie',
+        (j) => families(j).add({
+              'type': 'apply_status',
+              'statusId': 'poison',
+              'target': 'ally',
+              'value': 'hp',
+            }),
+        '`apply_status/poison → ally`, un effet que',
+      ),
+      (
+        'deux fois le soin',
+        (j) => families(j).add({'type': 'heal', 'target': 'ally', 'value': 'hp'}),
+        '"families" porte `heal → ally` deux fois',
+      ),
+      (
+        'le soin sans sa cible',
+        (j) => families(j)
+            .firstWhere((f) => f['type'] == 'heal')
+            .remove('target'),
+        '`heal`, un effet que',
+      ),
+      (
+        'une cible autre qu ally',
+        (j) => families(j)
+            .firstWhere((f) => f['type'] == 'armor')['target'] = 'self',
+        '"target" porte "self" ; seule `ally` s ecrit',
+      ),
+      (
+        'la Puissance vers un allie absente',
+        (j) => families(j).removeWhere(
+              (f) => f['statusId'] == 'might' && f['target'] == 'ally',
+            ),
+        'pas de ligne pour `apply_status/might → ally`',
+      ),
+    ];
+    for (final (label, mutate, named) in cases) {
+      expect(
+        () => EncounterRulesData.fromJson(mutated(mutate)),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains(named),
+          ),
+        ),
+        reason: label,
+      );
     }
   });
 

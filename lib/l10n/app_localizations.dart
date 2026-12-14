@@ -887,6 +887,12 @@ abstract class AppLocalizations {
   /// **'Summon: +{value}'**
   String intentSummon(int value);
 
+  /// Label of an enemy's heal intent, given to an ally, with the hit points it restores.
+  ///
+  /// In en, this message translates to:
+  /// **'Heal: +{value}'**
+  String intentHeal(int value);
+
   /// No description provided for @cardDescDamage.
   ///
   /// In en, this message translates to:
@@ -1631,6 +1637,37 @@ abstract class AppLocalizations {
     int value,
   );
 
+  /// Sentence of the tooltip on an enemy's support intent (a heal or Might given to an ally) when no ally is targeted.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will have no ally left to support.'**
+  String intentNoAllyExplanation(String enemy);
+
+  /// Sentence of the tooltip on an enemy's heal intent; {target} is the bare name of the ally it will heal.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will heal {target} for {value} HP.'**
+  String intentHealExplanation(String enemy, String target, int value);
+
+  /// Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will give {target} {value} Might.'**
+  String intentGiveMightExplanation(String enemy, String target, int value);
+
+  /// Sentence of the tooltip on an attack that also applies two different statuses to the hero.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero for {value} damage and apply {amount} {status} and {otherAmount} {otherStatus}.'**
+  String intentAttackAfflictTwiceExplanation(
+    String enemy,
+    int value,
+    int amount,
+    String status,
+    int otherAmount,
+    String otherStatus,
+  );
+
   /// Tooltip label of a multi-hit attack intent: the kind name, then damage per hit times the number of hits.
   ///
   /// In en, this message translates to:
@@ -2350,6 +2387,12 @@ abstract class AppLocalizations {
   /// **'Summon'**
   String get intentNameSummon;
 
+  /// No description provided for @intentNameHeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Heal'**
+  String get intentNameHeal;
+
   /// No description provided for @intentNamePiercingAttack.
   ///
   /// In en, this message translates to:
@@ -2397,6 +2440,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will summon a {summoned} at its side (it has {current} of {max}).'**
   String sheetIntentSummon(String summoned, int current, int max);
+
+  /// No description provided for @sheetIntentNoAlly.
+  ///
+  /// In en, this message translates to:
+  /// **'Will have no ally left to support.'**
+  String get sheetIntentNoAlly;
+
+  /// Sheet sentence of an enemy's heal intent; {target} is the bare name of the ally.
+  ///
+  /// In en, this message translates to:
+  /// **'Will heal {target} for {value} HP.'**
+  String sheetIntentHeal(String target, int value);
+
+  /// Sheet sentence of an enemy's Might given to an ally.
+  ///
+  /// In en, this message translates to:
+  /// **'Will give {target} {value} Might.'**
+  String sheetIntentGiveMight(String target, int value);
+
+  /// Sheet sentence of an attack that also applies two different statuses to the hero.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero for {value} damage and apply {amount} {status} and {otherAmount} {otherStatus}.'**
+  String sheetIntentAttackAfflictTwice(
+    int value,
+    int amount,
+    String status,
+    int otherAmount,
+    String otherStatus,
+  );
 
   /// No description provided for @sheetIntentAttackAfflict.
   ///
@@ -2461,6 +2534,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Summons if it has no {summoned}; otherwise, {label}.'**
   String sheetIntentRuleConditionalOne(String summoned, String label);
+
+  /// A clause of the sheet rule of a support: its heal and who it targets.
+  ///
+  /// In en, this message translates to:
+  /// **'Heals {target}'**
+  String sheetRuleHeal(String target);
+
+  /// A clause of the sheet rule of a support: the Might it gives and who it targets.
+  ///
+  /// In en, this message translates to:
+  /// **'Might +{value} to {target}'**
+  String sheetRuleMight(int value, String target);
+
+  /// No description provided for @sheetRuleTargetMostWounded.
+  ///
+  /// In en, this message translates to:
+  /// **'the most wounded ally'**
+  String get sheetRuleTargetMostWounded;
+
+  /// No description provided for @sheetRuleTargetStrongest.
+  ///
+  /// In en, this message translates to:
+  /// **'the ally that hits hardest'**
+  String get sheetRuleTargetStrongest;
+
+  /// The most wounded ally, when the rule has a threshold in percent of HP lost.
+  ///
+  /// In en, this message translates to:
+  /// **'the most wounded ally, if it has lost at least {minLost}% of its HP'**
+  String sheetRuleTargetMostWoundedMin(int minLost);
+
+  /// Joins the clauses of a support's rule, in order.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}; otherwise, {next}'**
+  String sheetIntentRuleTargetNext(String first, String next);
+
+  /// Sheet rule of a support: its clauses, then what it does with no ally to target.
+  ///
+  /// In en, this message translates to:
+  /// **'{clauses}; with no ally, {label}.'**
+  String sheetIntentRuleTarget(String clauses, String label);
 
   /// No description provided for @sheetPhaseNext.
   ///

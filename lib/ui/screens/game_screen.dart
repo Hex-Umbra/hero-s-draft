@@ -762,6 +762,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   Positioned.fill(
                     child: IntentTooltip(
                       enemy: enemy,
+                      board: combatState.enemies,
                       pips: request.rect,
                       topClearance: boardTopClearance * _game.hudUnit,
                       charges: ref.watch(chargeCatalogProvider),

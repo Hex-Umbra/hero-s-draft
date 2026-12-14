@@ -146,6 +146,11 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 
   void _refreshChampionMark() => _crest?.championPulse = championMarkPulse;
 
+  /// Les marques des soutiens qui visent cet ennemi (A19), que
+  /// `StateSyncSystem.refreshSupportMarks` lit sur le plateau.
+  void showSupportMarks(List<SupportMark> marks) =>
+      _crest?.setSupportMarks(marks);
+
   @override
   double get restScale => game.boardUnit.s * game.boardK * _growth;
 
@@ -251,6 +256,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _refreshIntent();
     _refreshStatuses();
     _refreshBorderVisuals();
+    game.stateSyncSystem?.refreshSupportMarks();
   }
 
   /// La marque se filtre à son échelle physique, `2·s·dpr` (§5.1).
@@ -435,6 +441,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _refreshHealthBar();
     _refreshIntent();
     _refreshStatuses();
+    // Les marques se lisent sur l'état d'un autre ennemi que celui qui les
+    // porte : chaque état appliqué les relit toutes.
+    game.stateSyncSystem?.refreshSupportMarks();
   }
 
   /// La créature de la phase montrée prend la place de l'autre, sur les mêmes
@@ -535,6 +544,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     isDead = true;
     isPendingDeath = true;
     _refreshChampionMark();
+    game.stateSyncSystem?.refreshSupportMarks();
     ornaments.isVisible = false;
     game.statusDrawer.hideFor(this);
     if (isLoaded) {

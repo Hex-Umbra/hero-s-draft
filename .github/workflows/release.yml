@@ -137,6 +137,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
+      # L'image windows-2025-vs2026 du 07/12/2026 n'a plus `unzip`, que
+      # flutter-action appelle pour extraire le SDK : la release v0.6.8 a echoue
+      # la-dessus. Chocolatey est preinstalle sur l'image.
+      - name: Installer unzip
+        shell: pwsh
+        run: choco install unzip --no-progress -y
+
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: 3.50.2

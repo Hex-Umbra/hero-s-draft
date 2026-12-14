@@ -10,16 +10,20 @@ import 'package:roguelike_card_game/models/charge_track.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
+import 'package:roguelike_card_game/models/data/target_selector.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/inventory_state.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 
+import 'intent_fixtures.dart';
+import 'phase_fixtures.dart';
 import 'shipped_data.dart';
 
 void main() {
@@ -502,6 +506,136 @@ void main() {
         cast(), [pierced(2, 100), posed('poison', 1, duration: 3)]);
     expect(heroPv(), 88);
     expect(heroStats().statuses.single.id, 'poison');
+  });
+
+  // Un soutien et ses alliés (vague 8, A11, A12) : la cible est posée à la
+  // main sur le lanceur, comme l'annonce l'écrira (tâche 2).
+  const shaman = EnemyData(id: 'chaman', maxHp: 40, baseDamage: 4, spritePath: '');
+  EnemyEffect heal(int value) => EnemyEffect(
+        CardEffect(type: 'heal', value: value),
+        EnemyEffectTarget.ally,
+        select: const TargetSelector(TargetRule.mostWounded, minLost: 25),
+      );
+  EnemyEffect boost(int value) => EnemyEffect(
+        CardEffect(
+            type: 'apply_status', value: value, statusId: 'might', duration: 99),
+        EnemyEffectTarget.ally,
+        select: const TargetSelector(TargetRule.strongest),
+      );
+  EnemyInstance support({String? target, double coefficient = 1}) =>
+      EnemyInstance(
+        id: 's',
+        data: shaman,
+        stats: EntityStats(maxPv: 40, currentPv: 40, armure: 0, might: 4),
+        intentTargetId: target,
+        coefficient: coefficient,
+      );
+  EnemyInstance ally(String id, {int pv = 30, EnemyData data = orc}) =>
+      EnemyInstance(
+        id: id,
+        data: data,
+        stats: EntityStats(maxPv: 50, currentPv: pv, armure: 0, might: 0),
+      );
+  void board(List<EnemyInstance> enemies) =>
+      combat.updateState(CombatState(enemies: enemies));
+  EnemyInstance byId(String id) =>
+      combat.currentState.enemies.singleWhere((enemy) => enemy.id == id);
+
+  test('le soin borne aux PV max ; rien sans cible ni sur un ennemi a 0 PV ; '
+      'la phase ne recule pas', () {
+    board([support(target: 'o1'), ally('o1'), ally('o2', pv: 10)]);
+    EnemyEffectResolver.resolve(cast('s'), [heal(12)]);
+    expect(byId('o1').stats.currentPv, 42);
+    expect(byId('o2').stats.currentPv, 10, reason: 'seule la cible lue');
+    expect(byId('s').stats.currentPv, 40);
+    EnemyEffectResolver.resolve(cast('s'), [heal(12)]);
+    expect(byId('o1').stats.currentPv, 50, reason: 'borne aux PV max');
+
+    // Sans cible, une cible partie ou à 0 PV : l'action se perd, rien ne
+    // lève (A13).
+    for (final (label, enemies) in <(String, List<EnemyInstance>)>[
+      ('sans cible', [support(), ally('o1')]),
+      ('une cible partie', [support(target: 'fantome'), ally('o1')]),
+      ('une cible a 0 PV', [support(target: 'o1'), ally('o1', pv: 0)]),
+    ]) {
+      board(enemies);
+      final before = combat.currentState;
+      expect(() => EnemyEffectResolver.resolve(cast('s'), [heal(12)]),
+          returnsNormally,
+          reason: label);
+      expect(identical(combat.currentState, before), isTrue, reason: label);
+    }
+
+    // Un allié passé en phase 1 sous 50 % y reste, soigné au-dessus.
+    final ogre = EnemyData(
+      id: 'ogre',
+      maxHp: 50,
+      baseDamage: 6,
+      spritePath: '',
+      intents: [attackIntent(6)],
+      phases: [phaseTest(below: 50, intents: [attackIntent(13)])],
+    );
+    board([support(target: 'g'), ally('g', pv: 20, data: ogre)]);
+    expect(byId('g').phaseIndex, 1);
+    EnemyEffectResolver.resolve(cast('s'), [heal(40)]);
+    expect(byId('g').stats.currentPv, 50);
+    expect(byId('g').phaseIndex, 1);
+  });
+
+  test('le renfort : une Puissance au nom du lanceur, a sa valeur effective, '
+      'cumulable', () {
+    // Le lanceur à m = 2,5, la famille `attack` posée sur la ligne vers un
+    // allié ; l'allié à m = 1 : la valeur est celle du lanceur (A12).
+    const families = EffectFamilyTable([
+      EffectFamilyLine(
+        'apply_status',
+        'might',
+        {'value': EffectFamily.attack},
+        ally: true,
+      ),
+    ]);
+    final caster = CombatController.scaledEnemy(
+      shaman,
+      families: families,
+      coefficient: 2.5,
+    );
+    final effective = caster.effectiveEffect(boost(2));
+    expect(effective.effect.value, 5);
+    board([
+      caster.copyWith(id: 's', intentTargetId: 'o1'),
+      ally('o1').copyWith(
+        stats: ally('o1').stats.addStatus(const StatusEffect(
+              id: 'might',
+              name: 'Puissance',
+              type: StatusType.buff,
+              value: 2,
+              duration: 99,
+              sourceId: 'enemy:orc',
+            )),
+      ),
+    ]);
+
+    EnemyEffectResolver.resolve(cast('s'), [effective]);
+    EnemyEffectResolver.resolve(cast('s'), [effective]);
+
+    final statuses = byId('o1').stats.statuses;
+    final given = statuses.singleWhere((s) => s.sourceId == 'enemy:chaman');
+    expect(given.id, 'might');
+    expect(given.value, 10, reason: 'deux renforts cumules');
+    expect(given.duration, 99);
+    expect(
+      statuses.singleWhere((s) => s.sourceId == 'enemy:orc').value,
+      2,
+      reason: 'une entree a part de la sienne',
+    );
+    expect(byId('s').stats.statuses, isEmpty);
+
+    // Sa cible effacée, ou avec son intention : rien.
+    expect(byId('s').copyWith(clearIntent: true).intentTargetId, isNull);
+    board([byId('s').copyWith(clearIntentTarget: true), ally('o1')]);
+    final before = combat.currentState;
+    EnemyEffectResolver.resolve(cast('s'), [effective]);
+    expect(identical(combat.currentState, before), isTrue);
   });
 
   test('chaque ligne de castable a sa strategie, et chaque strategie sa ligne',

@@ -457,6 +457,59 @@ void main() {
       );
     });
 
+    test('un soutien se reecrit a l identique', () async {
+      // Un effet vers un allie et sa cle `select`, sous la racine et sous une
+      // phase, cles dans un ordre que le gabarit ne dicte pas.
+      const shipped = '{"id": "shaman", "name_fr": "Chaman", '
+          '"name_en": "Shaman", "tier": 4, "maxHp": 60, "baseDamage": 10, '
+          '"critChance": 0, '
+          '"spritePath": "assets/data/enemies/shaman/sprite.png", '
+          '"shadowPath": "assets/data/enemies/shaman/sprite_shadow.png", '
+          '"intents": [{"name_fr": "Soin", "name_en": "Heal", '
+          '"when": "has_target", "effects": [{"type": "heal", "value": 12, '
+          '"target": "ally", "select": {"rule": "most_wounded", '
+          '"minLost": 25}}]}, {"name_fr": "Renfort", "name_en": "Boost", '
+          '"when": "has_target", "effects": [{"type": "apply_status", '
+          '"statusId": "might", "value": 2, "duration": 99, '
+          '"target": "ally", "select": {"rule": "strongest"}}]}, '
+          '{"effects": [{"type": "damage", "value": 10, "target": "hero"}]}], '
+          '"phases": [{"below": 50, "icon": "💢", "name_fr": "la rage", '
+          '"name_en": "rage", "state_fr": "En rage", "state_en": "Enraged", '
+          '"shout_fr": "Rage !", "shout_en": "Rage!", '
+          '"spritePath": "assets/data/enemies/shaman/rage.png", '
+          '"shadowPath": "assets/data/enemies/shaman/rage_shadow.png", '
+          '"intents": [{"when": "has_target", "effects": [{"type": "heal", '
+          '"value": 20, "target": "ally", "select": {"rule": "most_wounded"}}'
+          ']}, {"effects": [{"type": "damage", "value": 13, '
+          '"target": "hero"}]}]}]}';
+      final file = File('$root/assets/data/enemies/shaman/enemy.json');
+      file.createSync(recursive: true);
+      file.writeAsStringSync(shipped);
+
+      final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+      final document = jsonDecode(shipped) as Map<String, dynamic>;
+      await writerHere().write(
+        EntityDraft(
+          descriptor: enemy,
+          id: 'shaman',
+          isModification: true,
+          bilingual: const {'name_fr': 'Chaman', 'name_en': 'Shaman'},
+          mechanics: jsonEncode({
+            for (final entry in document.entries)
+              if (!{'id', 'name_fr', 'name_en', 'spritePath', 'shadowPath'}
+                  .contains(entry.key))
+                entry.key: entry.value,
+          }),
+        ),
+      );
+
+      final written = jsonDecode(file.readAsStringSync());
+      expect(written, document);
+      expect(jsonEncode(written['intents']), jsonEncode(document['intents']),
+          reason: 'l ordre des cles d une intention est garde');
+      expect(jsonEncode(written['phases']), jsonEncode(document['phases']));
+    });
+
     test('l image de remplacement est deposee sous le nom attendu', () async {
       // Le bac a sable doit porter une copie du placeholder, comme le depot.
       Directory('$root/assets/placeholders/images').createSync(recursive: true);

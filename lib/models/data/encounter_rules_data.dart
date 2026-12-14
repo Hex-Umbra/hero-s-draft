@@ -27,15 +27,27 @@ enum EffectFamily {
 }
 
 /// Une ligne de la table des familles : un type d'effet (et son `statusId`
-/// pour un `apply_status`), et la famille de chacun de ses champs.
+/// pour un `apply_status`), sa cible quand il vise un allié, et la famille de
+/// chacun de ses champs. Type, statut et cible font sa clé (bestiaire, vague
+/// 8, A6) : la Puissance qu'un ennemi se donne et celle qu'il donne à un
+/// allié sont deux lignes.
 class EffectFamilyLine {
   final String type;
   final String? statusId;
+
+  /// Vrai pour un effet vers un allié, écrit `"target": "ally"` ; faux pour
+  /// tout autre, qui n'écrit pas de cible.
+  final bool ally;
   final Map<String, EffectFamily> fields;
 
-  const EffectFamilyLine(this.type, this.statusId, this.fields);
+  const EffectFamilyLine(
+    this.type,
+    this.statusId,
+    this.fields, {
+    this.ally = false,
+  });
 
-  String get label => statusId == null ? type : '$type/$statusId';
+  String get label => EncounterRulesData._key(type, statusId, ally: ally);
 }
 
 /// La table des familles de `encounters.json` (A17), la seule : l'instance
@@ -52,10 +64,18 @@ class EffectFamilyTable {
   const EffectFamilyTable(this.lines, {this.dampingExponent = 1});
 
   /// La famille du champ [field] de l'effet [type] (et de [statusId] pour un
-  /// `apply_status`) ; nulle si la table n'en porte aucune.
-  EffectFamily? familyOf(String type, String? statusId, String field) {
+  /// `apply_status`), vers un allié si [ally] ; nulle si la table n'en porte
+  /// aucune.
+  EffectFamily? familyOf(
+    String type,
+    String? statusId,
+    String field, {
+    bool ally = false,
+  }) {
     for (final line in lines) {
-      if (line.type == type && line.statusId == statusId) {
+      if (line.type == type &&
+          line.statusId == statusId &&
+          line.ally == ally) {
         return line.fields[field];
       }
     }
@@ -569,7 +589,8 @@ class EncounterRulesData {
 
   /// La table des familles, confrontée à [EnemyEffect.castable] : une ligne de
   /// la table des effets sans famille, ou une famille sans ligne, est une
-  /// faute.
+  /// faute. La cible compte dans la clé : une ligne écrit `"target": "ally"`
+  /// pour un effet vers un allié, et rien sinon (vague 8, A6).
   static List<EffectFamilyLine> _families(Object? raw) {
     if (raw is! List) {
       throw const FormatException('encounters : "families" doit etre une liste');
@@ -578,7 +599,11 @@ class EncounterRulesData {
     final lineFor = <String, CastableEffect>{
       for (final line in EnemyEffect.castable)
         for (final status in line.statusIds ?? <String?>{null})
-          _key(line.type, status): line,
+          _key(
+            line.type,
+            status,
+            ally: line.target == EnemyEffectTarget.ally,
+          ): line,
     };
 
     for (final entry in raw) {
@@ -589,12 +614,20 @@ class EncounterRulesData {
       }
       _checkKeys(
         entry,
-        ['type', 'statusId', ..._familyFieldKeys],
+        ['type', 'statusId', 'target', ..._familyFieldKeys],
         'encounters.families',
       );
       final type = entry['type'];
       final statusId = entry['statusId'];
-      final key = _key('$type', statusId as String?);
+      final target = entry['target'];
+      if (target != null && target != EnemyEffectTarget.ally.name) {
+        throw FormatException(
+          'encounters.families : "target" porte "$target" ; seule `ally` s '
+          'ecrit, une ligne sans cible vaut pour les autres',
+        );
+      }
+      final ally = target != null;
+      final key = _key('$type', statusId as String?, ally: ally);
       final castable = lineFor[key];
       if (castable == null) {
         throw FormatException(
@@ -634,7 +667,7 @@ class EncounterRulesData {
           );
         }
       }
-      lines.add(EffectFamilyLine(type as String, statusId, fields));
+      lines.add(EffectFamilyLine(type as String, statusId, fields, ally: ally));
     }
 
     for (final key in lineFor.keys) {
@@ -648,8 +681,8 @@ class EncounterRulesData {
     return lines;
   }
 
-  static String _key(String type, String? statusId) =>
-      statusId == null ? type : '$type/$statusId';
+  static String _key(String type, String? statusId, {required bool ally}) =>
+      '${statusId == null ? type : '$type/$statusId'}${ally ? ' → ally' : ''}';
 
   static void _checkKeys(
     Map<String, dynamic> json,

@@ -9,6 +9,7 @@ import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/target_selector.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
@@ -18,6 +19,7 @@ import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 
+import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
 
 void main() {
@@ -50,8 +52,8 @@ void main() {
         ),
         (
           'une cible inconnue',
-          {'type': 'damage', 'value': 8, 'target': 'ally'},
-          'cible `ally` inconnue',
+          {'type': 'damage', 'value': 8, 'target': 'allies'},
+          'cible `allies` inconnue',
         ),
         (
           'une cle mal ecrite',
@@ -77,6 +79,93 @@ void main() {
       for (final (label, json, message) in cases) {
         expect(() => EnemyEffect.fromJson(json), refusing(message),
             reason: label);
+      }
+    });
+
+    test('ally exige select ; select refuse ailleurs ; chaque faute du '
+        'selecteur, nommee', () {
+      Map<String, dynamic> heal(Object? select) => {
+            'type': 'heal',
+            'value': 12,
+            'target': 'ally',
+            'select': ?select,
+          };
+      // (cas, effet, ce que le message nomme).
+      final cases = <(String, Map<String, dynamic>, String)>[
+        ('ally sans select', heal(null), '`ally` exige `select`'),
+        (
+          'select vers le heros',
+          {
+            'type': 'damage',
+            'value': 8,
+            'target': 'hero',
+            'select': {'rule': 'strongest'},
+          },
+          '`select` ne se lit que sur un effet vers `ally`',
+        ),
+        (
+          'select vers soi',
+          {
+            'type': 'armor',
+            'value': 5,
+            'target': 'self',
+            'select': {'rule': 'most_wounded'},
+          },
+          '`select` ne se lit que sur un effet vers `ally`',
+        ),
+        (
+          'select qui n est pas un objet',
+          heal('strongest'),
+          '`select` est un objet',
+        ),
+        ('select sans regle', heal(<String, dynamic>{}), '`select` exige `rule`'),
+        (
+          'une regle inconnue',
+          heal({'rule': 'random'}),
+          'règle `random` inconnue — admises : `most_wounded`, `strongest`',
+        ),
+        (
+          'une cle inconnue',
+          heal({'rule': 'most_wounded', 'seuil': 25}),
+          'clé `seuil` refusée sur `select`',
+        ),
+        for (final bad in <Object>[0, 100, -5, 25.5, '25'])
+          (
+            'minLost $bad',
+            heal({'rule': 'most_wounded', 'minLost': bad}),
+            '`minLost` est un entier de 1 à 99',
+          ),
+        (
+          'minLost sur strongest',
+          {
+            'type': 'apply_status',
+            'statusId': 'might',
+            'value': 2,
+            'target': 'ally',
+            'select': {'rule': 'strongest', 'minLost': 25},
+          },
+          '`minLost` ne se lit que sur `most_wounded`',
+        ),
+      ];
+      for (final (label, json, message) in cases) {
+        expect(() => EnemyEffect.fromJson(json), refusing(message),
+            reason: label);
+      }
+
+      // (selecteur ecrit, regle lue, seuil lu).
+      final admitted = <(Map<String, dynamic>, TargetRule, int?)>[
+        ({'rule': 'most_wounded'}, TargetRule.mostWounded, null),
+        ({'rule': 'most_wounded', 'minLost': 1}, TargetRule.mostWounded, 1),
+        ({'rule': 'most_wounded', 'minLost': 99}, TargetRule.mostWounded, 99),
+        ({'rule': 'strongest'}, TargetRule.strongest, null),
+      ];
+      for (final (select, rule, minLost) in admitted) {
+        final effect = EnemyEffect.fromJson(heal(select));
+        expect(effect.target, EnemyEffectTarget.ally, reason: '$select');
+        expect(effect.select!.rule, rule, reason: '$select');
+        expect(effect.select!.minLost, minLost, reason: '$select');
+        expect(effect.toJson(), heal(select), reason: '$select');
+        expect(effect.withValue(30).select, same(effect.select));
       }
     });
 
@@ -115,7 +204,8 @@ void main() {
               '`apply_status` (`poison`, `weakness`, `vulnerable`) → `hero`, '
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
               '`lifesteal` → `self`, `steal_gold` → `hero`, '
-              '`break_armor` → `hero`, `summon` → `self`',
+              '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
+              '`apply_status` (`might`) → `ally`',
         ),
         (
           'gain_mana',
@@ -319,28 +409,233 @@ void main() {
       }
     });
 
-    test('trois effets sont refuses ; maxEffects vaut 2', () {
-      expect(EnemyIntent.maxEffects, 2);
-      expect(
-        () => EnemyIntent.fromJson({
-          'effects': [
+    test('un coup et deux alterations distinctes a duree : admis ; quatre '
+        'effets, un vol de vie, un larcin ou une charge en deuxieme suivi d une '
+        'alteration, une charge en troisieme, deux fois le meme statut : '
+        'refuses', () {
+      Map<String, dynamic> afflict(String id) => {
+            'type': 'apply_status',
+            'statusId': id,
+            'value': 1,
+            'duration': 2,
+            'target': 'hero',
+          };
+      Map<String, dynamic> charge(String id) => {
+            'type': 'apply_status',
+            'statusId': id,
+            'value': 2,
+            'target': 'hero',
+          };
+      final drain = {'type': 'lifesteal', 'value': 50, 'target': 'self'};
+      final steal = {'type': 'steal_gold', 'value': 5, 'target': 'hero'};
+
+      expect(EnemyIntent.maxEffects, 3);
+      final json = {
+        'effects': [damage(8), afflict('vulnerable'), afflict('weakness')],
+      };
+      final intent = EnemyIntent.fromJson(json);
+      expect(intent.effects, hasLength(3));
+      expect(intent.toJson(), json);
+
+      // (cas, effets, ce que le message dit).
+      final cases = <(String, List<Map<String, dynamic>>, String)>[
+        (
+          'quatre effets',
+          [
             damage(8),
+            afflict('poison'),
+            afflict('weakness'),
+            afflict('vulnerable'),
+          ],
+          '4 effets : une intention en porte 3 au plus',
+        ),
+        (
+          'un vol de vie en deuxieme',
+          [damage(8), drain, afflict('poison')],
+          'à trois effets, le deuxième et le troisième sont des altérations '
+              'à durée vers le héros — `lifesteal` n\'en est pas une',
+        ),
+        (
+          'un larcin en deuxieme',
+          [damage(8), steal, afflict('poison')],
+          '`steal_gold` n\'en est pas une',
+        ),
+        (
+          'une charge en deuxieme',
+          [damage(8), charge('freeze'), afflict('poison')],
+          '`apply_status` (`freeze`) n\'en est pas une',
+        ),
+        (
+          'une charge en troisieme',
+          [damage(8), afflict('poison'), charge('burn')],
+          '`apply_status` (`burn`) n\'en est pas une',
+        ),
+        (
+          'deux fois le meme statut',
+          [damage(8), afflict('poison'), afflict('poison')],
+          'à trois effets, deux altérations distinctes — `poison` deux fois',
+        ),
+        (
+          'un coup de plusieurs coups en tete',
+          [
+            {'type': 'damage', 'value': 3, 'hits': 2, 'target': 'hero'},
+            afflict('poison'),
+            afflict('weakness'),
+          ],
+          'un complément ne suit pas un coup de plusieurs coups',
+        ),
+      ];
+      for (final (label, effects, message) in cases) {
+        expect(() => EnemyIntent.fromJson({'effects': effects}),
+            refusal(message),
+            reason: label);
+      }
+    });
+
+    test('heal et la Puissance vers un allie : en tete, seuls', () {
+      final heal = {
+        'type': 'heal',
+        'value': 12,
+        'target': 'ally',
+        'select': {'rule': 'most_wounded', 'minLost': 25},
+      };
+      final boost = {
+        'type': 'apply_status',
+        'statusId': 'might',
+        'value': 2,
+        'duration': 99,
+        'target': 'ally',
+        'select': {'rule': 'strongest'},
+      };
+      final poison = {
+        'type': 'apply_status',
+        'statusId': 'poison',
+        'value': 1,
+        'duration': 3,
+        'target': 'hero',
+      };
+
+      final healing = EnemyIntent.fromJson({
+        'effects': [heal],
+      });
+      expect(healing.lead.line!.role, CastableRole.lead);
+      expect(IntentKind.of(healing.lead), IntentKind.heal);
+      final boosting = EnemyIntent.fromJson({
+        'effects': [boost],
+      });
+      expect(boosting.lead.line!.role, CastableRole.lead);
+      expect(IntentKind.of(boosting.lead), IntentKind.buff);
+
+      // (cas, effets, ce que le message dit).
+      final cases = <(String, List<Map<String, dynamic>>, String)>[
+        (
+          'un soin suivi d une alteration',
+          [heal, poison],
+          "un complément ne suit qu'un `damage` → `hero` — reçu après `heal`",
+        ),
+        (
+          'un renfort suivi d une alteration',
+          [boost, poison],
+          'reçu après `apply_status`',
+        ),
+        ('un coup puis un soin', [damage(8), heal], "`heal` n'en est pas un"),
+        (
+          'un soin puis un renfort',
+          [heal, boost],
+          "`apply_status` n'en est pas un",
+        ),
+        (
+          'un soin vers le heros',
+          [
+            {'type': 'heal', 'value': 12, 'target': 'hero'},
+          ],
+          "`heal` vers `hero` n'est pas un effet d'ennemi",
+        ),
+        (
+          'un soin vers soi',
+          [
+            {'type': 'heal', 'value': 12, 'target': 'self'},
+          ],
+          "`heal` vers `self` n'est pas un effet d'ennemi",
+        ),
+        (
+          'un soin sous 1',
+          [
+            {...heal, 'value': 0},
+          ],
+          '`heal` : `value` est lue par les familles, au moins 1 — reçu 0',
+        ),
+        (
+          'une Armure vers un allie',
+          [
             {
-              'type': 'apply_status',
-              'statusId': 'freeze',
-              'value': 2,
-              'target': 'hero',
-            },
-            {
-              'type': 'apply_status',
-              'statusId': 'burn',
-              'value': 1,
-              'target': 'hero',
+              'type': 'armor',
+              'value': 5,
+              'target': 'ally',
+              'select': {'rule': 'most_wounded'},
             },
           ],
-        }),
-        refusal('3 effets'),
+          "`armor` vers `ally` n'est pas un effet d'ennemi",
+        ),
+      ];
+      for (final (label, effects, message) in cases) {
+        expect(() => EnemyIntent.fromJson({'effects': effects}),
+            refusal(message),
+            reason: label);
+      }
+    });
+
+    test('un soutien se lit et s ecrit : aller-retour toJson', () {
+      final intents = [
+        {
+          'effects': [
+            {
+              'type': 'heal',
+              'value': 12,
+              'target': 'ally',
+              'select': {'rule': 'most_wounded', 'minLost': 25},
+            },
+          ],
+        },
+        {
+          'effects': [
+            {
+              'type': 'apply_status',
+              'statusId': 'might',
+              'value': 2,
+              'duration': 99,
+              'target': 'ally',
+              'select': {'rule': 'strongest'},
+            },
+          ],
+        },
+        {
+          'effects': [damage(8)],
+        },
+      ];
+      final shaman = EnemyData.fromJson(enemy(intents));
+      expect(shaman.isSupport, isTrue);
+      for (var i = 0; i < intents.length; i++) {
+        expect(shaman.intents[i].toJson(), intents[i], reason: 'intention $i');
+      }
+
+      // Un ennemi sans effet `ally` n'est pas un soutien ; un effet `ally`
+      // dans la liste d'une phase seule suffit.
+      final orc = EnemyData.fromJson(enemy([
+        {
+          'effects': [damage(8)],
+        },
+      ]));
+      expect(orc.isSupport, isFalse);
+      final phased = EnemyData(
+        id: 'tardif',
+        maxHp: 10,
+        baseDamage: 1,
+        spritePath: '',
+        intents: orc.intents,
+        phases: [phaseTest(below: 50, intents: [shaman.intents.first])],
       );
+      expect(phased.isSupport, isTrue);
     });
 
     test('un ennemi sans intention ou sans shadowPath est refuse, nomme', () {
@@ -422,7 +717,8 @@ void main() {
               '`apply_status` (`poison`, `weakness`, `vulnerable`) → `hero`, '
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
               '`lifesteal` → `self`, `steal_gold` → `hero`, '
-              '`break_armor` → `hero`, `summon` → `self`'),
+              '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
+              '`apply_status` (`might`) → `ally`'),
         ),
         (
           'un complement en tete',
@@ -848,11 +1144,12 @@ void main() {
       expect(read.toJson(), intent(damage(3), weight: 2));
     });
 
-    test('when : can_summon seule, jamais sur la derniere, seulement avec un '
-        'summon', () {
+    test('when : une condition connue, jamais sur la derniere, can_summon '
+        'seulement avec un summon', () {
       expect(
         () => EnemyIntent.fromJson(intent(summon(), when: 'hp_low')),
-        refusal('condition `hp_low` inconnue — admise : `can_summon`'),
+        refusal('condition `hp_low` inconnue — admises : `can_summon`, '
+            '`has_target`'),
       );
       expect(
         () => EnemyData.fromJson(enemy([
@@ -877,6 +1174,58 @@ void main() {
       final read = EnemyIntent.fromJson(intent(summon(), when: 'can_summon'));
       expect(read.when, IntentCondition.canSummon);
       expect(read.toJson(), intent(summon(), when: 'can_summon'));
+    });
+
+    test('has_target : seulement avec un effet ally ; mele a can_summon, '
+        'refuse', () {
+      final heal = {
+        'type': 'heal',
+        'value': 12,
+        'target': 'ally',
+        'select': {'rule': 'most_wounded', 'minLost': 25},
+      };
+      for (final effect in [damage(6), summon()]) {
+        expect(
+          () => EnemyIntent.fromJson(intent(effect, when: 'has_target')),
+          refusal('`has_target` ne se lit que sur une intention qui vise un '
+              'allié'),
+          reason: '${effect['type']}',
+        );
+      }
+      final read = EnemyIntent.fromJson(intent(heal, when: 'has_target'));
+      expect(read.when, IntentCondition.hasTarget);
+      expect(read.toJson(), intent(heal, when: 'has_target'));
+
+      final shaman = EnemyData.fromJson(enemy([
+        intent(heal, when: 'has_target'),
+        intent(damage(5)),
+      ]));
+      expect(shaman.intentModeAt(0), IntentMode.conditional);
+      expect(shaman.isSupport, isTrue);
+
+      expect(
+        () => EnemyData.fromJson(enemy([
+          intent(summon(), when: 'can_summon'),
+          intent(heal, when: 'has_target'),
+          intent(damage(5)),
+        ])),
+        refusal('`can_summon` et `has_target` ne vont pas dans une même liste '
+            "d'intentions"),
+      );
+      // Sous une phase aussi : chaque liste se lit à part.
+      final mixed = phaseTest(below: 50, intents: [
+        EnemyIntent.fromJson(intent(heal, when: 'has_target')),
+        EnemyIntent.fromJson(intent(summon(), when: 'can_summon')),
+        EnemyIntent.fromJson(intent(damage(5))),
+      ]);
+      expect(
+        () => EnemyData.fromJson({
+          ...enemy([intent(damage(5))]),
+          'phases': [mixed.toJson()],
+        }),
+        refusal('`loup`, `phases[0]` : `can_summon` et `has_target` ne vont '
+            "pas dans une même liste d'intentions"),
+      );
     });
 
     test('weight et when sur un meme ennemi : refuses', () {
@@ -1101,6 +1450,7 @@ void main() {
       EnemyIntent intent,
       ChargeCatalog charges, {
       EnemyInstance? caster,
+      List<EnemyInstance> board = const [],
     }) {
       final enemy = (caster ??
               EnemyInstance(
@@ -1124,9 +1474,12 @@ void main() {
           intent: intent,
           enemyName: 'X',
           summon: IntentTexts.summonOf(enemy, l10n.localeName),
+          targetName:
+              IntentTexts.targetNameOf(enemy, board, l10n.localeName),
         );
         EnemySheetView.of(
           enemy,
+          board: board,
           charges: charges,
           l10n: l10n,
           locale: l10n.localeName,
@@ -1160,6 +1513,11 @@ void main() {
             line.target,
             enemyId: isSummon ? 'rat_test' : null,
             max: isSummon ? 2 : null,
+            // Un effet vers un allié porte son sélecteur ; sa cible n'est
+            // pas posée : les phrases sans cible sont lues.
+            select: line.target == EnemyEffectTarget.ally
+                ? const TargetSelector(TargetRule.mostWounded, minLost: 25)
+                : null,
           );
           expect(line.admits(effect), isTrue, reason: line.label);
           final intent = line.role == CastableRole.follow
@@ -1174,6 +1532,27 @@ void main() {
             returnsNormally,
             reason: line.label,
           );
+          if (line.target == EnemyEffectTarget.ally) {
+            // La cible est posée : l'infobulle et la fiche la nomment.
+            final ally = EnemyInstance(
+              data: data,
+              stats: EntityStats(maxPv: 10, currentPv: 4, armure: 0, might: 0),
+            ).copyWith(id: 'allie');
+            final support = EnemyInstance(
+              data: data,
+              stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
+            ).copyWith(id: 'soutien', intentTargetId: 'allie');
+            expect(
+              () => readEverywhere(
+                intent,
+                charges,
+                caster: support,
+                board: [ally, support],
+              ),
+              returnsNormally,
+              reason: line.label,
+            );
+          }
           if (!isSummon) continue;
           for (final l10n in locales) {
             expect(
@@ -1188,6 +1567,26 @@ void main() {
           }
         }
       }
+      // Les deux lignes vers un allié sont parcourues.
+      expect(
+        [
+          for (final line in EnemyEffect.castable)
+            if (line.target == EnemyEffectTarget.ally) line.label,
+        ],
+        hasLength(2),
+      );
+      // Un coup et deux altérations à durée (A15) : aucun lecteur ne lève.
+      EnemyEffect afflict(String id) => EnemyEffect(
+            CardEffect(type: 'apply_status', value: 1, statusId: id, duration: 2),
+            EnemyEffectTarget.hero,
+          );
+      expect(
+        () => readEverywhere(
+          EnemyIntent([strike, afflict('vulnerable'), afflict('weakness')]),
+          charges,
+        ),
+        returnsNormally,
+      );
       final multi = multiHitIntent(3, 2);
       expect(() => readEverywhere(multi, charges), returnsNormally);
       for (final l10n in locales) {
@@ -1278,6 +1677,7 @@ void main() {
           );
           final sheet = EnemySheetView.of(
             carrier,
+            board: const [],
             charges: registry.charges,
             l10n: l10n,
             locale: l10n.localeName,
@@ -1318,6 +1718,9 @@ void main() {
         {
           'araignee_venimeuse',
           'corbeau_charognard',
+          'elementaire_feu',
+          'elementaire_foudre',
+          'elementaire_givre',
           'gobelin',
           'harpie',
           'slime_braise',

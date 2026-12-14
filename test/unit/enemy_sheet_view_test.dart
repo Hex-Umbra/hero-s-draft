@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
+import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
@@ -19,6 +20,7 @@ import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 import 'intent_fixtures.dart';
 import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
+import 'support_fixtures.dart';
 
 /// Ce que la fiche d'un ennemi écrit, et où son cadre se pose (spec P-05,
 /// §4.4 et §4.6).
@@ -75,7 +77,7 @@ void main() {
       );
 
   EnemySheetView sheet(EnemyInstance e, AppLocalizations l10n) =>
-      EnemySheetView.of(e,
+      EnemySheetView.of(e, board: const [],
           charges: charges, l10n: l10n, locale: l10n.localeName);
 
   test('sans intention', () {
@@ -310,5 +312,42 @@ void main() {
     expect(StatusReadout.ofSummoned(rat, fr), hasLength(1));
     expect(sheet(rat, fr).traits, hasLength(rat.data.traits.length + 1));
     expect(StatusReadout.ofSummoned(instance(alphaTest, id: 'A'), fr), isEmpty);
+  });
+  group('un soutien sans cible, ou dont la cible est partie', () {
+    /// Le Chaman de test qui annonce [intent] sur [target] ; le plateau
+    /// [board] est celui que le rendu lit.
+    void readAll(EnemyIntent intent, String? target, List<EnemyInstance> board) {
+      final shaman = instance(shamanTest, id: 'chaman')
+          .copyWith(currentIntent: intent, intentTargetId: target);
+      for (final l10n in [fr, en]) {
+        EnemySheetView.of(shaman,
+            board: board,
+            charges: charges,
+            l10n: l10n,
+            locale: l10n.localeName);
+        IntentTexts.explanation(
+          l10n,
+          intent: intent,
+          enemyName: 'Chaman',
+          targetName:
+              IntentTexts.targetNameOf(shaman, board, l10n.localeName),
+        );
+      }
+    }
+
+    test('la fiche et l infobulle ne levent pas', () {
+      final brute = instance(bruteTest, id: 'brute');
+      final dead = wounded(brute, 0);
+      for (final intent in [shamanHeal, shamanBoost, shamanStrike]) {
+        // Sans cible ; une cible nulle sur un plateau ; une cible absente du
+        // plateau ; une cible tombée à 0 PV que le rendu retient encore ; une
+        // cible présente.
+        readAll(intent, null, const []);
+        readAll(intent, null, [brute]);
+        readAll(intent, 'parti', [brute]);
+        readAll(intent, 'brute', [dead]);
+        readAll(intent, 'brute', [brute]);
+      }
+    });
   });
 }

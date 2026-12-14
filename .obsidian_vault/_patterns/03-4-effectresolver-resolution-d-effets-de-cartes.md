@@ -67,6 +67,8 @@ jets des traits, celui de l'écho.
 > | `lifesteal` → soi *(vague 4)* | `DrainStrategy` | `(valeur × strike.hpLost + 50) ~/ 100`, borné aux PV max, `CombatController.updateEnemy` |
 > | `steal_gold` → héros *(vague 4)* | `StealGoldStrategy` | `InventoryController.loseGold`, puis le `loot` du lanceur |
 > | `break_armor` → héros *(vague 5)* | `BreakArmorStrategy` | `RunController.updateHeroStats` : l'armure moins `min(N, armure)`, rien d'autre |
+> | `heal` → allié *(vague 8)* | `HealAllyStrategy` | la cible `intentTargetId` du lanceur ; PV + valeur, bornés aux PV max, rien sans cible ni à 0 PV, `CombatController.updateEnemy` ([ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)) |
+> | `apply_status` (`might`) → allié *(vague 8)* | `ApplyStatusStrategy`, branche `ally` | `addStatus` sur la cible, source = le lanceur |
 > | `summon` → soi *(vague 5)* | `SummonStrategy` | `CombatController.summon(casterId)`, une fois par invoqué de `value` — le seul écrivain d'un invoqué ([ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)) |
 >
 > Les types admis sont ceux de `EnemyEffect.castable`, la table de ce qu'un ennemi porte ; un test
@@ -83,7 +85,7 @@ jets des traits, celui de l'écho.
 > l'**inventaire** (`TurnPhaseManager.resolveEnemyIntent`, et la riposte par `runController.ref`). La
 > riposte passe par le même `resolve`, le porteur pour lanceur, pendant le tour du héros. Une ligne
 > neuve exige son genre (`IntentKind` pour une tête, `IntentFollow` pour un complément), ses lecteurs
-> et sa stratégie : trois tests de parcours la lisent.
+> et sa stratégie : trois tests de parcours la lisent. **Vague 8** : trois effets au plus (`EnemyIntent.maxEffects`), le deuxième et le troisième deux altérations à durée sur le héros ; `resolve` les enchaîne sans code neuf.
 
 #### `DamagePipeline.calculate`
 Le calcul des dégâts physiques, magiques et des intentions d'attaques ennemies est entièrement délégué à la méthode statique unifiée `DamagePipeline.calculate(initialDamage:, attackerStats:, defenderStats:, charges:)` dans `lib/game/services/damage_pipeline.dart` — le catalogue des charges est requis depuis la vague 7. 

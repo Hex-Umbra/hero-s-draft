@@ -36,6 +36,7 @@ import 'shipped_data.dart';
 import 'intent_fixtures.dart';
 import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
+import 'support_fixtures.dart';
 
 void main() {
   group('CombatController Tests', () {
@@ -1993,6 +1994,419 @@ void main() {
         expect(passed.currentIntent, same(entered.currentIntent),
             reason: writer);
       }
+    });
+  });
+
+  // Bestiaire, vague 8, A2 à A13 : l'annonce écrit la cible d'un soutien sur
+  // le plateau du tirage ; toute écriture de l'état redésigne, sans seuil, la
+  // cible d'un soutien qui vise un allié parti ou qui n'en a pas.
+  group('Le soutien (bestiaire, vague 8)', () {
+    const berserker = HeroData(
+      id: 'berserker',
+      classCard: 'berserker.png',
+      maxHp: 80,
+      maxMana: 3,
+    );
+
+    late ProviderContainer container;
+    late CombatController combat;
+    late RunController run;
+
+    void start({bool debug = false}) {
+      container = ProviderContainer(overrides: [
+        shippedChargeOverride(),
+        shippedEncounterRulesOverride(),
+        intentRandomProvider.overrideWithValue(Random(0)),
+      ]);
+      addTearDown(container.dispose);
+      if (debug) container.read(debugRunProvider.notifier).requestDebugRun();
+      run = container.read(runProvider.notifier);
+      run.startNewRun(berserker);
+      combat = container.read(combatProvider.notifier);
+    }
+
+    void pose(
+      List<EnemyInstance> enemies, {
+      List<EnemyInstance> pending = const [],
+    }) {
+      combat.state = CombatState(
+        enemies: PackRules.refresh(enemies),
+        pendingEnemies: pending,
+        selectedEnemyId: enemies.first.id,
+        turnPhase: TurnPhase.player,
+      );
+    }
+
+    EnemyInstance byId(String id) =>
+        combat.currentState.enemies.singleWhere((e) => e.id == id);
+
+    int heroPv() => run.currentState.heroStats.currentPv;
+
+    /// Le Chaman [id], son intention [announced] et sa cible [target] posées
+    /// telles quelles.
+    EnemyInstance shaman(
+      String id, {
+      EnemyIntent? announced,
+      String? target,
+    }) =>
+        instance(shamanTest, id: id)
+            .copyWith(currentIntent: announced, intentTargetId: target);
+
+    /// Une brute [id] à [pv] PV sur 100, son attaque de 6 annoncée.
+    EnemyInstance brute(String id, {int pv = 100}) =>
+        wounded(combat.rollIntent(instance(bruteTest, id: id)), pv);
+
+    void kill(String id) {
+      combat.updateEnemyStats(id, byId(id).stats.copyWith(currentPv: 0));
+      combat.cleanDeadEnemies();
+    }
+
+    test('deux Chamans seuls annoncent leur Coup de baton', () {
+      start();
+      pose([
+        wounded(shaman('S1', announced: shamanHeal), 10),
+        wounded(shaman('S2', announced: shamanHeal), 10),
+      ]);
+      expect(byId('S1').intentTargetId, isNull);
+
+      combat.endEnemyTurn();
+
+      for (final id in ['S1', 'S2']) {
+        expect(byId(id).currentIntent, same(shamanStrike), reason: id);
+        expect(byId(id).intentTargetId, isNull, reason: id);
+      }
+      final before = heroPv();
+      runEnemyPhase(combat);
+      expect(before - heroPv(), 10);
+      expect([byId('S1').stats.currentPv, byId('S2').stats.currentPv],
+          [10, 10]);
+    });
+
+    test('deux soigneurs et un allie : seul l allie est soigne, les PV des '
+        'soigneurs ne remontent jamais', () {
+      start();
+      pose([
+        wounded(shaman('S1', announced: shamanStrike), 10),
+        brute('B', pv: 50),
+        wounded(shaman('S2', announced: shamanStrike), 10),
+      ]);
+      combat.endEnemyTurn();
+
+      final announced = <EnemyIntent?>[];
+      final brutePv = <int>[];
+      for (var turn = 0; turn < 3; turn++) {
+        for (final id in ['S1', 'S2']) {
+          expect(byId(id).intentTargetId, 'B', reason: '$id, tour $turn');
+        }
+        announced.add(byId('S1').currentIntent);
+        runEnemyPhase(combat);
+        brutePv.add(byId('B').stats.currentPv);
+        expect([byId('S1').stats.currentPv, byId('S2').stats.currentPv],
+            [10, 10], reason: 'tour $turn');
+        combat.endEnemyTurn();
+      }
+
+      // 50 + 2 × 12 ; 74 a perdu 26 % : soigné encore, 98 ; puis à 2 %
+      // perdus, le renfort.
+      expect(brutePv, [74, 98, 98]);
+      expect(announced[0], same(shamanHeal));
+      expect(announced[1], same(shamanHeal));
+      expect(announced[2], same(shamanBoost));
+      expect(byId('S2').currentIntent, same(shamanBoost));
+    });
+
+    test('l annonce ecrit la cible a l ouverture, en fin de phase, a '
+        'l invocation, a l entree de la reserve et par le debug', () {
+      start();
+      final s = shaman('S');
+      final rolled = combat.rollIntent(s, board: [s, brute('B', pv: 50)]);
+      expect(rolled.currentIntent, same(shamanHeal));
+      expect(rolled.intentTargetId, 'B');
+      final striking = combat.rollIntent(
+        s.copyWith(intentTargetId: 'ancienne'),
+        board: [s],
+      );
+      expect(striking.currentIntent, same(shamanStrike));
+      expect(striking.intentTargetId, isNull,
+          reason: 'une intention sans effet vers un allie efface la cible');
+
+      // L'ouverture, à l'acte 10, où trois places au moins se tirent : à PV
+      // pleins, le renfort va à la brute la plus à gauche ; sans brute, le
+      // Coup de bâton.
+      var opened = 0;
+      for (var i = 0; i < 50; i++) {
+        combat.initializeCombat(
+          1,
+          MapNodeType.combat,
+          [shamanTest, bruteTest],
+          act: 10,
+        );
+        final board = combat.currentState.enemies;
+        final allies = board.where((e) => e.data.id == bruteTest.id);
+        for (final support in board.where((e) => e.data.isSupport)) {
+          if (allies.isEmpty) {
+            expect(support.currentIntent, same(shamanStrike));
+            expect(support.intentTargetId, isNull);
+          } else {
+            expect(support.currentIntent, same(shamanBoost));
+            expect(support.intentTargetId, allies.first.id);
+            opened++;
+          }
+        }
+      }
+      expect(opened, greaterThan(0));
+
+      // La fin de phase.
+      pose([shaman('S', announced: shamanStrike), brute('B', pv: 50)]);
+      combat.endEnemyTurn();
+      expect(byId('S').currentIntent, same(shamanHeal));
+      expect(byId('S').intentTargetId, 'B');
+
+      // L'invocation : le Chaman invoqué tire sur le plateau où il entre.
+      final caller = summonerSansLien.withSummon(SummonLink(shamanTest, 1));
+      pose([combat.rollIntent(instance(caller, id: 'M'))]);
+      expect(combat.summon('M'), isTrue);
+      final summoned =
+          combat.currentState.enemies.singleWhere((e) => e.summonerId == 'M');
+      expect(summoned.currentIntent, same(shamanBoost));
+      expect(summoned.intentTargetId, 'M');
+
+      // L'entrée de la réserve.
+      pose(
+        [brute('B', pv: 50), brute('K')],
+        pending: [instance(shamanTest, id: 'S')],
+      );
+      kill('K');
+      expect(byId('S').currentIntent, same(shamanHeal));
+      expect(byId('S').intentTargetId, 'B');
+
+      // Le debug.
+      start(debug: true);
+      pose([brute('B', pv: 50)]);
+      DebugActions.spawnEnemy(container.read, shamanTest);
+      final spawned = combat.currentState.enemies.last;
+      expect(spawned.data.id, shamanTest.id);
+      expect(spawned.currentIntent, same(shamanHeal));
+      expect(spawned.intentTargetId, 'B');
+    });
+
+    test('has_target lit le plateau du tirage, jamais le heros', () {
+      start();
+      final s = shaman('S');
+      final hurt = brute('B', pv: 50);
+
+      pose([s, hurt]);
+      final alone = combat.rollIntent(s, board: [s]);
+      expect(alone.currentIntent, same(shamanStrike));
+      expect(alone.intentTargetId, isNull);
+
+      pose([s]);
+      final healing = combat.rollIntent(s, board: [s, hurt]);
+      expect(healing.currentIntent, same(shamanHeal));
+      expect(healing.intentTargetId, 'B');
+
+      for (final pv in [80, 1]) {
+        for (final armor in [0, 30]) {
+          run.updateHeroStats(
+            (stats) => stats.copyWith(currentPv: pv, armure: armor),
+          );
+          final rolled = combat.rollIntent(s, board: [s, brute('B', pv: 80)]);
+          expect(rolled.currentIntent, same(shamanBoost),
+              reason: 'heros a $pv PV, armure $armor');
+          expect(rolled.intentTargetId, 'B');
+        }
+      }
+    });
+
+    test('la cible tuee au tour du heros : une autre, par la meme regle sans '
+        'seuil, dans la meme ecriture ; l intention annoncee ne change pas '
+        '(B171)', () {
+      start();
+      pose([
+        shaman('S', announced: shamanHeal, target: 'X'),
+        brute('X', pv: 40),
+        brute('Y', pv: 80),
+        brute('Z', pv: 95),
+      ]);
+      expect(byId('S').intentTargetId, 'X');
+
+      combat.updateEnemyStats('X', byId('X').stats.copyWith(currentPv: 0));
+
+      // Y a perdu 20 %, sous le seuil de 25 : la redésignation ne le lit pas.
+      expect(byId('S').intentTargetId, 'Y');
+      expect(byId('S').currentIntent, same(shamanHeal));
+
+      combat.cleanDeadEnemies();
+      expect(byId('S').intentTargetId, 'Y');
+      runEnemyPhase(combat);
+      expect(byId('Y').stats.currentPv, 92);
+
+      // Par une carte, depuis la main.
+      start();
+      pose([
+        brute('X', pv: 40),
+        shaman('S', announced: shamanHeal, target: 'X'),
+        brute('Y', pv: 90),
+      ]);
+      final card = CardInstance(
+        data: CardData(
+          id: 'coup_test',
+          nameEn: 'Hit',
+          nameFr: 'Coup',
+          descriptionEn: '',
+          descriptionFr: '',
+          cost: 0,
+          type: CardType.attack,
+          rarity: CardRarity.common,
+          target: CardTarget.singleEnemy,
+          effects: [CardEffect(type: 'damage', value: 100)],
+        ),
+      );
+      final deck = container.read(deckProvider.notifier);
+      deck.initializeStarterDeck([card]);
+      deck.startCombat(
+          handSize: 0, maxHandSize: GameConstants.startingMaxHandSize);
+      deck.state = deck.state.copyWith(hand: [card]);
+      combat.applyPlayerCardPlay(card);
+
+      expect(combat.currentState.enemies.map((e) => e.id), ['S', 'Y']);
+      expect(byId('S').intentTargetId, 'Y');
+      expect(byId('S').currentIntent, same(shamanHeal));
+    });
+
+    test('la cible tuee, le seul allie restant a PV pleins recoit le soin',
+        () {
+      start();
+      pose([
+        shaman('S', announced: shamanHeal, target: 'X'),
+        brute('X', pv: 40),
+        brute('Y'),
+      ]);
+
+      kill('X');
+      expect(byId('S').intentTargetId, 'Y');
+
+      final before = heroPv();
+      runEnemyPhase(combat);
+
+      // Le soin s'est joué sur Y, borné à ses PV max ; le héros ne prend que
+      // l'attaque de Y, non le Coup de bâton.
+      expect(byId('Y').stats.currentPv, 100);
+      expect(before - heroPv(), 6);
+    });
+
+    test('la cible tuee par le Feu du debut de phase : le soin va a la '
+        'nouvelle', () {
+      start();
+      final x = brute('X', pv: 1);
+      pose([
+        shaman('S', announced: shamanHeal, target: 'X'),
+        brute('Y', pv: 60),
+        x.copyWith(
+          stats: ChargeRules.pose(
+            x.stats,
+            shippedChargeCatalog()['burn']!,
+            3,
+            ChargeRules.bearerOf(x),
+          ),
+        ),
+      ]);
+
+      combat.startEnemyTurn();
+
+      expect(byId('X').stats.currentPv, 0);
+      expect(byId('S').intentTargetId, 'Y');
+      while (combat.resolveNextFireWave()) {}
+      combat.resolveEnemyStatuses();
+      final burnt = byId('Y').stats.currentPv;
+      for (final action in combat.enemyActions()) {
+        combat.resolveEnemyIntent(action.enemyId);
+      }
+      expect(byId('Y').stats.currentPv, burnt + 12);
+    });
+
+    test('le Chaman reste seul : l action est depensee, rien ne leve ; un '
+        'allie entre de la reserve ou invoque avant qu il agisse devient sa '
+        'cible', () {
+      start();
+      pose([
+        shaman('S', announced: shamanHeal, target: 'X'),
+        brute('X', pv: 40),
+      ]);
+      kill('X');
+      expect(byId('S').intentTargetId, isNull);
+      expect(byId('S').currentIntent, same(shamanHeal));
+
+      final before = heroPv();
+      expect(() => runEnemyPhase(combat), returnsNormally);
+      expect(heroPv(), before);
+      expect(byId('S').stats.currentPv, 40);
+      expect(byId('S').currentIntent, same(shamanHeal));
+
+      // Un allié entré de la réserve, dans l'écriture même du nettoyage.
+      start();
+      pose(
+        [shaman('S', announced: shamanHeal, target: 'X'), brute('X', pv: 40)],
+        pending: [brute('P')],
+      );
+      combat.updateEnemyStats('X', byId('X').stats.copyWith(currentPv: 0));
+      expect(byId('S').intentTargetId, isNull);
+      combat.cleanDeadEnemies();
+      expect(byId('S').intentTargetId, 'P');
+
+      // Un allié invoqué par un soutien qui joue avant lui.
+      start();
+      pose([
+        instance(invokingSupportTest, id: 'I')
+            .copyWith(currentIntent: invokingSupportTest.intents.first),
+        shaman('S', announced: shamanHeal, target: 'X'),
+        brute('X', pv: 40),
+      ]);
+      kill('X');
+      expect(byId('S').intentTargetId, isNull, reason: 'un soutien ne vise '
+          'pas un soutien');
+
+      runEnemyPhase(combat);
+
+      final raised =
+          combat.currentState.enemies.singleWhere((e) => e.summonerId == 'I');
+      expect(byId('S').intentTargetId, raised.id);
+    });
+
+    test('un Chaman gele depense son gel, sa cible reste, il retire au tour '
+        'suivant', () {
+      start();
+      final s = shaman('S');
+      // Un soin annoncé, autre objet que celui du fichier : le tirage de fin
+      // de phase se voit à l'identité.
+      final announced =
+          EnemyIntent(shamanHeal.effects, when: IntentCondition.hasTarget);
+      pose([
+        s.copyWith(
+          stats: ChargeRules.pose(
+            s.stats,
+            shippedChargeCatalog()['freeze']!,
+            3,
+            ChargeRules.bearerOf(s),
+          ),
+          currentIntent: announced,
+          intentTargetId: 'X',
+        ),
+        brute('X', pv: 50),
+      ]);
+      expect(byId('S').skipsAction, isTrue);
+
+      runEnemyPhase(combat);
+
+      expect(byId('S').skipsAction, isFalse);
+      expect(byId('X').stats.currentPv, 50);
+      expect(byId('S').intentTargetId, 'X');
+      expect(byId('S').currentIntent, same(announced));
+
+      combat.endEnemyTurn();
+
+      expect(byId('S').currentIntent, same(shamanHeal));
+      expect(byId('S').intentTargetId, 'X');
     });
   });
 }
