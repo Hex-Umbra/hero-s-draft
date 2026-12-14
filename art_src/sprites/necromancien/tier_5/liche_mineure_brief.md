@@ -4,7 +4,7 @@
 
 ## 1. Identité
 
-Proposé par l'agent le 12/12/2026, d'après le catalogue des ennemis (§6), la fiche de la vague 9, B186, B266 et le brief du [Nécromancien novice](../tier_3/necromancien_brief.md) :
+Proposé par l'agent le 12/12/2026, d'après le catalogue des ennemis (§6), la fiche de la vague 9, B186, B269 et le brief du [Nécromancien novice](../tier_3/necromancien_brief.md) :
 
 - **Famille :** `necromancien` : `art_src/sprites/necromancien/tier_5/`. **La forme haute du Nécromancien novice** (le propriétaire, 12/12/2026, option A ; B186 le proposait). Ce choix ne vaut que pour le sprite : la famille de jeu (B2) reste une question P de la vague 9, la signature du Nécromancien (relever les morts) n'étant pas dans le cycle de la Liche.
 - **Nom de la forme :** `liche_mineure` (fichiers `liche_mineure_*`) ; en jeu, « Liche mineure ».

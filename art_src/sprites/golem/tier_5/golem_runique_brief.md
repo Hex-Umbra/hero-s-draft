@@ -6,7 +6,7 @@
 
 Proposé par l'agent le 13/12/2026, validé le 14/12/2026 ; **repris le 14/12/2026 avec le golem moine** :
 
-- **La créature :** **le Golem runique**, qui remplace la Chimère trifrons au tier 5 (B268) : la chimère du mythe faisait boss. Brief précédent : [`archives/sprites/chimere/tier_5/2026-12-13_chimere_du_mythe/`](../../../archives/sprites/chimere/tier_5/2026-12-13_chimere_du_mythe/chimere_trifrons_brief.md).
+- **La créature :** **le Golem runique**, qui remplace la Chimère trifrons au tier 5 (B271) : la chimère du mythe faisait boss. Brief précédent : [`archives/sprites/chimere/tier_5/2026-12-13_chimere_du_mythe/`](../../../archives/sprites/chimere/tier_5/2026-12-13_chimere_du_mythe/chimere_trifrons_brief.md).
 - **Famille :** `golem` : `art_src/sprites/golem/tier_5/`. **La forme de tier 5 de la famille Golem,** au-dessus du Golem d'argile (tier 2) et de la Gargouille animée (tier 3). La famille de jeu (B2) reste une question P de la vague 9.
 - **Nom de la forme :** `golem_runique` (fichiers `golem_runique_*`) ; en jeu, « Golem runique », son nom restant une question P.
 - **Tier :** 5 ; le vocabulaire du tier 5 est trouvé (la Liche mineure, 12/12/2026).
@@ -14,7 +14,7 @@ Proposé par l'agent le 13/12/2026, validé le 14/12/2026 ; **repris le 14/12/20
 - **Le rôle se lit dans le sprite :** **deux trios de boules de pierre polie, un au-dessus de chaque paume** (le propriétaire, après le tour 6), auparavant **trois boules de pierre polie qui flottent autour de lui,** comme les boules d'un moine shaolin, chacune lumineuse de son élément, rouge-orangé, bleu glacé, jaune-blanc (le propriétaire, après le tour 5 : on sort de l'aspect runique ; les tablettes runiques des tours 4 et 5 sont remplacées). Le nom « Golem runique » reste une question P. Le sprite les montre toutes trois allumées ; laquelle brille à chaque tour est l'affaire du moteur.
 - **Lignée :** **la terre cuite** (le propriétaire, 14/12/2026) le rattache au Golem d'argile du tier 2, raffinée pour le tier 5 ; il garde **le glyphe gravé au front**, le trait qui lie le Golem d'argile et la Gargouille. Il se distingue des deux par sa silhouette : fin et assis, là où le tier 2 est une masse trapue et le tier 3 un démon ailé.
 - **Distinct des Élémentaires du tier 4 :** eux sont faits de leur élément ; lui est de terre cuite, et l'élément ne se lit qu'aux boules, de pierre éclairée de l'intérieur, et non faites de feu, de glace ou d'orage.
-- **Le risque de B268, faire boss, s'efface :** une silhouette fine et assise est l'inverse d'un colosse.
+- **Le risque de B271, faire boss, s'efface :** une silhouette fine et assise est l'inverse d'un colosse.
 - **Biome :** forêt, le seul lieu du jeu ; le contrôle se fait sur les trois décors de combat (étape 7).
 - **Une créature neuve, un seul sprite.**
 
@@ -122,9 +122,9 @@ Proposé par l'agent le 13/12/2026, validé le 14/12/2026 ; **repris le 14/12/20
 
 #### 1. Identité
 
-Proposé par l'agent le 13/12/2026, d'après B268, le catalogue des ennemis (§6) et la fiche de la vague 9 :
+Proposé par l'agent le 13/12/2026, d'après B271, le catalogue des ennemis (§6) et la fiche de la vague 9 :
 
-- **La créature :** **le Golem runique**, qui remplace la Chimère trifrons au tier 5 (B268) : la chimère du mythe faisait boss. Brief précédent : [`archives/sprites/chimere/tier_5/2026-12-13_chimere_du_mythe/`](../../../archives/sprites/chimere/tier_5/2026-12-13_chimere_du_mythe/chimere_trifrons_brief.md).
+- **La créature :** **le Golem runique**, qui remplace la Chimère trifrons au tier 5 (B271) : la chimère du mythe faisait boss. Brief précédent : [`archives/sprites/chimere/tier_5/2026-12-13_chimere_du_mythe/`](../../../archives/sprites/chimere/tier_5/2026-12-13_chimere_du_mythe/chimere_trifrons_brief.md).
 - **Famille :** `golem` : `art_src/sprites/golem/tier_5/`. **La forme de tier 5 de la famille Golem,** au-dessus du Golem d'argile (tier 2) et de la Gargouille animée (tier 3). La famille de jeu (B2) reste une question P de la vague 9.
 - **Nom de la forme :** `golem_runique` (fichiers `golem_runique_*`) ; en jeu, « Golem runique », son nom restant une question P.
 - **Tier :** 5 ; le vocabulaire du tier 5 est trouvé (la Liche mineure, 12/12/2026).
@@ -132,7 +132,7 @@ Proposé par l'agent le 13/12/2026, d'après B268, le catalogue des ennemis (§6
 - **Le rôle se lit dans le sprite :** **trois runes gravées dans le torse, une par élément,** rouge-orangé, bleu glacé, jaune-blanc. Le sprite les montre toutes trois allumées ; laquelle brille à chaque tour est l'affaire du moteur, pas du sprite.
 - **Lignée :** il garde **le glyphe gravé au front**, le trait qui lie le Golem d'argile et la Gargouille (le propriétaire, 04/12/2026). Il doit se distinguer des deux : ni l'argile pétrie du tier 2, ni le démon de pierre ailé et cornu du tier 3. **Proposé : de la pierre taillée en blocs assemblés,** une construction de maçon plutôt qu'une statue, sans ailes, sans cornes, sans visage de bête.
 - **Distinct des Élémentaires du tier 4 :** eux sont faits de leur élément ; lui est de pierre, et l'élément ne se lit qu'aux runes.
-- **Le risque de B268 : la taille.** Un colosse de pierre lit vite comme un boss. **Proposé : la carrure d'un grand homme, pas d'un géant,** à la hauteur du Bourreau et du Cavalier ; la taille se fixe au bloc 2 et se juge dans l'arc (étape 7).
+- **Le risque de B271 : la taille.** Un colosse de pierre lit vite comme un boss. **Proposé : la carrure d'un grand homme, pas d'un géant,** à la hauteur du Bourreau et du Cavalier ; la taille se fixe au bloc 2 et se juge dans l'arc (étape 7).
 - **Biome :** forêt, le seul lieu du jeu ; le contrôle se fait sur les trois décors de combat (étape 7).
 - **Une créature neuve,** qui ne repart d'aucune image ; **un seul sprite.**
 
@@ -146,7 +146,7 @@ Proposé par l'agent le 14/12/2026, validé tel que proposé par le propriétair
 - **Orientation :** de face, tourné vers le joueur.
 - **Morphologie :** **une construction de blocs de pierre taillée, ajustés comme une maçonnerie,** pas un corps de chair sculpté. Les épaules et le torse en blocs carrés, le torse **une large dalle plate et nue**, où les trois runes se lisent ; des bras faits de blocs empilés, des poings comme des pierres d'angle ; des jambes en piliers courts. **La tête : un seul bloc taillé**, sans cou, le glyphe au front, deux fentes pour les yeux, sans nez ni bouche. **Le piège connu :** « golem » donne un lutteur ventru au visage humain sous Z-Image (le Golem d'argile). Le prompt dit donc la maçonnerie, « fitted carved stone blocks », « masonry », « a single block for a head », et aucun mot d'anatomie humaine.
 - **Le geste : planté, les bras écartés du torse,** les poings le long du corps, un peu en avant : les bras ne doivent jamais couvrir la dalle des runes. Un geste immobile, qui sort en génération libre.
-- **Taille :** une boîte **`H8 × L7`**, soit 330 × 300 au plus. C'est la hauteur du corps du Bourreau sans sa hache, au-dessus de la Gargouille (`H7`), sous `colosse` (`H10 × L9`, les boss). Contre le risque de B268, il ne dépasse pas les deux humains du tier 5. Il se juge dans l'arc, à l'étape 7.
+- **Taille :** une boîte **`H8 × L7`**, soit 330 × 300 au plus. C'est la hauteur du corps du Bourreau sans sa hache, au-dessus de la Gargouille (`H7`), sous `colosse` (`H10 × L9`, les boss). Contre le risque de B271, il ne dépasse pas les deux humains du tier 5. Il se juge dans l'arc, à l'étape 7.
 - **Le premier tour :** l'étalonnage, en génération libre sous Z-Image et elusarca, le golem de face, debout, dans le geste, avec les trois runes.
 
 **Révisé le 14/12/2026, d'après une référence du propriétaire** ([épingle Pinterest](https://fr.pinterest.com/pin/131659989085789628/), un golem « Custodian » de pierre), qui reprend « le reste et surtout la pose ». Ce qu'elle montre : pas de jambes, il flotte au-dessus d'une sphère sombre aux fissures lumineuses ; le torse un anneau de pierre épais, un masque sculpté presque en crâne au centre ; des bras détachés du corps qui flottent, chacun en trois blocs (le bras gravé, l'avant-bras, un énorme poing), une épaulière courbe flottant au-dessus ; une pierre usée en gros blocs bruts ; plus large que haut. La référence donne l'allure ; elle n'entre pas dans la génération. Réponses du propriétaire, le même jour :

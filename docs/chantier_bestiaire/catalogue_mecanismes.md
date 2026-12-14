@@ -49,7 +49,7 @@ Le code porte déjà deux coutures dormantes pour le #19 : un identifiant de bos
 | **Les affixes d'élite** | Une liste d'effets ajoutée aux intentions d'un ennemi tiré en élite | tout ennemi | P-14 — ils réutiliseront les traits (#9) |
 | **Les intentions cachées** | En fin de partie, une intention ne se lit plus | tous | P-19 |
 | **La fuite** | Un ennemi quitte le combat, avec ce qu'il a volé | le Gobelin, ou une forme plus haute de sa famille | écartée pour le tier 1 (B57) |
-| **L'annonce à deux tours** | Une attaque annoncée deux tours avant, au lieu d'un | le Bourreau, à la place du Béhémoth de guerre (B267) | une question de la [fiche du tier 5](vague_9_tier_5.md) |
+| **L'annonce à deux tours** | Une attaque annoncée deux tours avant, au lieu d'un | le Bourreau, à la place du Béhémoth de guerre (B270) | une question de la [fiche du tier 5](vague_9_tier_5.md) |
 | **Les lieux** (biomes, P-12) | Un décor, des fonds de fenêtre et peut-être des ennemis propres à un lieu | — | après `0.7.0` (B69) ; la couture est posée en vague 2 (B66) |
 
 ---

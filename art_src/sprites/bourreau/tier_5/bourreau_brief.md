@@ -4,9 +4,9 @@
 
 ## 1. Identité
 
-Proposé par l'agent le 13/12/2026, d'après le catalogue des ennemis (§6), la fiche de la vague 9 et B267, validé tel que proposé par le propriétaire le même jour :
+Proposé par l'agent le 13/12/2026, d'après le catalogue des ennemis (§6), la fiche de la vague 9 et B270, validé tel que proposé par le propriétaire le même jour :
 
-- **La créature :** **le Bourreau** (le propriétaire, 13/12/2026, B267), à la place du Béhémoth de guerre, dont le design appelait un boss. Un géant cagoulé à la hache d'exécution.
+- **La créature :** **le Bourreau** (le propriétaire, 13/12/2026, B270), à la place du Béhémoth de guerre, dont le design appelait un boss. Un géant cagoulé à la hache d'exécution.
 - **Famille :** `bourreau` : `art_src/sprites/bourreau/tier_5/`. Une famille neuve, qui n'a que cette forme. La famille de jeu (B2) reste une question P de la vague 9.
 - **Nom de la forme :** `bourreau` (fichiers `bourreau_*`) ; en jeu, « Bourreau », son nom restant une question P.
 - **Tier :** 5 ; le vocabulaire du tier 5 est trouvé (la Liche mineure, 12/12/2026).

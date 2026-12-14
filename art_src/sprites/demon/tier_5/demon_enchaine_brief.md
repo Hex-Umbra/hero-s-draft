@@ -4,9 +4,9 @@
 
 ## 1. Identité
 
-Proposé par l'agent le 14/12/2026, d'après le catalogue des ennemis (§6), la fiche de la vague 9 et B269, validé tel que proposé par le propriétaire le même jour :
+Proposé par l'agent le 14/12/2026, d'après le catalogue des ennemis (§6), la fiche de la vague 9 et B272, validé tel que proposé par le propriétaire le même jour :
 
-- **La créature :** **le Démon enchaîné** (le propriétaire, 14/12/2026, B269), à la place du Dragon juvénile. Un démon de taille humaine, entravé de chaînes et de fers.
+- **La créature :** **le Démon enchaîné** (le propriétaire, 14/12/2026, B272), à la place du Dragon juvénile. Un démon de taille humaine, entravé de chaînes et de fers.
 - **Famille :** `demon` : `art_src/sprites/demon/tier_5/`. Une famille neuve, qui n'a que cette forme. La famille de jeu (B2) reste une question P de la vague 9.
 - **Nom de la forme :** `demon_enchaine` (fichiers `demon_enchaine_*`) ; en jeu, « Démon enchaîné », son nom restant une question P.
 - **Tier :** 5 ; le vocabulaire du tier 5 est trouvé (la Liche mineure, 12/12/2026).
@@ -35,7 +35,7 @@ Proposé par l'agent le 14/12/2026, validé tel que proposé par le propriétair
 
 - **Humanoïde :** oui, généré d'abord sans guide.
 - **Orientation :** de face, tourné vers le joueur.
-- **Morphologie, écrite au brief :** « demon » a une forme arrêtée chez les générateurs (un colosse ailé aux cornes de bélier, comme « gargoyle » chez Z-Image), et B269 le veut de taille humaine. **Un démon sec et nerveux,** un peu plus grand qu'un homme, mais rien d'une masse : épaules anguleuses, torse maigre aux côtes et aux tendons marqués, bras longs, **mains à longues griffes** ; **jambes de bête, coudées vers l'arrière, finies en sabots fendus** ; **une longue queue fine** ; **deux longues cornes droites et effilées, couchées vers l'arrière**, ni bélier ni spirale ; **aucune aile**. Le visage : maigre, des pommettes saillantes, une gueule aux dents pointues, les yeux luisants écrits dans la matière (bloc 4).
+- **Morphologie, écrite au brief :** « demon » a une forme arrêtée chez les générateurs (un colosse ailé aux cornes de bélier, comme « gargoyle » chez Z-Image), et B272 le veut de taille humaine. **Un démon sec et nerveux,** un peu plus grand qu'un homme, mais rien d'une masse : épaules anguleuses, torse maigre aux côtes et aux tendons marqués, bras longs, **mains à longues griffes** ; **jambes de bête, coudées vers l'arrière, finies en sabots fendus** ; **une longue queue fine** ; **deux longues cornes droites et effilées, couchées vers l'arrière**, ni bélier ni spirale ; **aucune aile**. Le visage : maigre, des pommettes saillantes, une gueule aux dents pointues, les yeux luisants écrits dans la matière (bloc 4).
 - **Le geste, enchaîné :** debout, voûté vers le joueur, **les bras ramenés contre le torse et liés par les chaînes qui l'enroulent** (bloc 3), les poings serrés ; la tête un peu baissée, le regard levé vers le joueur, qui dit la rage contenue. Un geste immobile, qui devrait sortir en génération libre.
 - **Le geste, déchaîné :** la même stature, sur la même graine ; **les bras ouverts, griffes en avant**, des tronçons de chaîne rompue qui pendent des bras et du torse. Si la même graine ne donne pas ce geste, il se cherche alors, au plus près.
 - **Taille :** une boîte **`H7 × L6`** (300 × 270 au plus), cornes comprises : un peu sous le héros (`heros`, `H8`), comme la Gargouille et le Nécromancien novice ; loin du Bourreau et du Cavalier (`H10`). Le déchaîné, bras ouverts, pourrait demander plus de largeur : elle se juge dans l'arc (étape 7).

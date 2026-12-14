@@ -4,9 +4,9 @@
 
 ## 1. Identité
 
-Proposé par l'agent le 13/12/2026, d'après le catalogue des ennemis (§6), la fiche de la vague 9 et B266, validé par le propriétaire le même jour (« Oui, monté ») :
+Proposé par l'agent le 13/12/2026, d'après le catalogue des ennemis (§6), la fiche de la vague 9 et B269, validé par le propriétaire le même jour (« Oui, monté ») :
 
-- **La créature :** **le Cavalier de la mort**, l'un des cinq du 27/07 (B266). Un mort monté sur une monture morte : le seul ennemi monté du bestiaire.
+- **La créature :** **le Cavalier de la mort**, l'un des cinq du 27/07 (B269). Un mort monté sur une monture morte : le seul ennemi monté du bestiaire.
 - **Famille :** `cavalier` : `art_src/sprites/cavalier/tier_5/`. Une famille neuve, qui n'a que cette forme. La famille de jeu (B2) reste une question P de la vague 9.
 - **Nom de la forme :** `cavalier_mort` (fichiers `cavalier_mort_*`) ; en jeu, « Cavalier de la mort », son nom restant une question P.
 - **Tier :** 5 ; le vocabulaire du tier 5 est trouvé (la Liche mineure, 12/12/2026).
