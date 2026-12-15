@@ -18,7 +18,7 @@
 | 2 | ~~**Le prix d'un effet**~~ — **retiré par B229** | Ce qu'un effet ajoutait au coût d'un ennemi dans le budget d'un combat. Le budget sorti à la vague 7 (lot 2, C15, C16), la force d'un ennemi vient de l'acte et du nœud : plus aucun prix ne se compte | — | — | **4**, retiré en **7** | B58 (+6), B64, B229 |
 | 3 | **La demi-place** | Un ennemi prend une part de place à la composition d'un combat : deux rats pour une place ; le plateau porte six cartes au plus. Le format l'admet toujours, mais plus aucun ennemi ne la porte : le Rat tient une place entière depuis le 08/12 (B225) | — (le Rat jusqu'au 08/12) | — | **4** | B3, B28, B7, B17, B30 |
 | 4 | **Plusieurs coups** | Une attaque en N coups, chacun résolu à part ; se lit « 3×2 », l'icône suit le total | Loup des ombres | ✅ `hits` | **5** | B54, B170 |
-| 5 | **Poser un statut ou une charge** | Poison, Faiblesse, Vulnérable, Gel, Feu, Foudre, sur le héros | Araignée, slimes de givre, de braise et d'orage ; puis Squelette, Zombie, Harpie, Faucheuse, Sorcière ; Élémentaires, Docteur de la peste, Chimère | ✅ | **4** | B5, B53, B167 |
+| 5 | **Poser un statut ou une charge** | Poison, Faiblesse, Vulnérable, Gel, Feu, Foudre, sur le héros | Araignée, slimes de givre, de braise et d'orage ; puis Squelette, Zombie, Harpie, Faucheuse, Sorcière ; Élémentaires, Docteur de la peste, Golem runique | ✅ | **4** | B5, B53, B167 |
 | 6 | **Vol de vie** | L'ennemi se soigne d'une part des dégâts qu'il inflige | Corbeau | ✅ statut et rune | **4** | B53 |
 | 7 | **Larcin** | L'ennemi vole de l'or au héros | Gobelin | — | **4** | B2, B49, B57 |
 | 8 | **Esquive** | Un jet par coup avant le calcul des dégâts ; un coup esquivé ne pose ni charge ni statut ; le Poison et le Feu déjà posés ne s'esquivent pas | Kobold ; plus tard le Cavalier de la mort | — | **4** | B4, B55 |
@@ -28,7 +28,7 @@
 | 12 | **L'aura** | Un bonus qui dépend des alliés vivants ; le lien de meute en est un cas : +1 Puissance par rat invoqué vivant pour l'alpha, +1 au rat ; lu par le trait « Meute » 🐾 | Rat alpha et ses rats ; plus tard les soutiens | — | **5** | B22, B24, B29, B176, B177 |
 | 13 | **Viser un allié** | Un effet d'ennemi qui vise un autre ennemi : armure, Puissance, soin. Livré par la vague 8, sur sa branche : le soin et la Puissance, la cible par un sélecteur en donnée (`select`, `most_wounded` ou `strongest`), lue à l'annonce ; l'armure à un allié n'est pas construite (fichier de lot, A4) | le Chaman orc, premier soutien | — | **8** | B68, B239 à B241 |
 | 14 | **Le perce-armure** | Le coup ignore l'armure, ou la détruit au lieu de toucher les PV. Le Voleur la détruit, jusqu'à N, sans toucher les PV (B169) ; les chevaliers l'ignoreront | Voleur des cryptes, puis Chevalier déchu, Chevalier spectral, Liche | ✅ rune `piercing` | **5** | B169 |
-| 15 | **Les phases** | Sous un seuil de PV, l'ennemi change de liste d'intentions | Ogre (la rage) et Gargouille (l'éveil), B185 ; le seuil se voit avant de tomber, B188 ; le Dragon juvénile ; puis les boss | — | **6** | P-09 |
+| 15 | **Les phases** | Sous un seuil de PV, l'ennemi change de liste d'intentions | Ogre (la rage) et Gargouille (l'éveil), B185 ; le seuil se voit avant de tomber, B188 ; le Démon enchaîné ; puis les boss | — | **6** | P-09 |
 | 16 | **Le choix d'intention** | À côté du cycle fixe d'aujourd'hui : un tirage pondéré, ou une intention sous condition (« s'il a moins de deux rats… ») ; une condition ne lit que l'état des ennemis, au tirage, et une intention annoncée ne change plus | Rat alpha (la condition) et Loup des ombres (le tirage), B166 ; au tier 3, le Nécromancien (la condition), B190 ; puis les boss | — | **5** | B68, B70, B166, B171 |
 | 17 | **L'ouverture d'un tier** | Fixer l'acte où le tier se débloque, un tier tous les cinq actes : `openingActs`, dans `encounters.json`, depuis la vague 7 ; un tier sans ennemi est sauté au tirage | tout le tier 4, puis le tier 5 | — | **8**, puis **9** | B59, B60, B69, P-15 |
 | 18 | **Les dégâts différés** | Une marque posée sur le héros, qui frappe plus tard | Cavalier de la mort | ~ le Feu, qui se résout au tour du héros | **9** | B59 |
@@ -49,7 +49,7 @@ Le code porte déjà deux coutures dormantes pour le #19 : un identifiant de bos
 | **Les affixes d'élite** | Une liste d'effets ajoutée aux intentions d'un ennemi tiré en élite | tout ennemi | P-14 — ils réutiliseront les traits (#9) |
 | **Les intentions cachées** | En fin de partie, une intention ne se lit plus | tous | P-19 |
 | **La fuite** | Un ennemi quitte le combat, avec ce qu'il a volé | le Gobelin, ou une forme plus haute de sa famille | écartée pour le tier 1 (B57) |
-| **L'annonce à deux tours** | Une attaque annoncée deux tours avant, au lieu d'un | le Béhémoth de guerre | une question de la [fiche du tier 5](vague_9_tier_5.md) |
+| **L'annonce à deux tours** | Une attaque annoncée deux tours avant, au lieu d'un | le Bourreau, à la place du Béhémoth de guerre (B270) | une question de la [fiche du tier 5](vague_9_tier_5.md) |
 | **Les lieux** (biomes, P-12) | Un décor, des fonds de fenêtre et peut-être des ennemis propres à un lieu | — | après `0.7.0` (B69) ; la couture est posée en vague 2 (B66) |
 
 ---

@@ -10,24 +10,24 @@
 - **La marque du tier 5** : l'écusson et les gemmes de son cadre, dessiné le 24/11 (B81), passent sur la barre de PV (B102) ; elle s'affiche dès que le tier s'ouvre. Le cadre lui-même ne s'affiche plus (B101).
 - **Les dégâts différés** (#18) : une marque posée sur le héros, qui frappe plus tard.
 - **Le soin de soi** (#10) : il se construit ici, avec la Liche, son premier ennemi (B46, B68).
-- **Les ennemis de tier 5**, proposés le 27/07 comme des « quasi-boss » — **la liste est à confirmer** (prérequis 1) ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §6 :
+- **Les ennemis de tier 5**, proposés le 27/07 comme des « quasi-boss » ; leurs lignes complètes sont au [catalogue des ennemis](catalogue_ennemis.md), §6 ; **la liste est confirmée le 12/12 (B269)**, le Bourreau à la place du Béhémoth de guerre (B270) et le Golem runique à la place de la Chimère trifrons (B271) le 13/12, le Démon enchaîné à la place du Dragon juvénile (B272) le 14/12 :
 
 | Ennemi | Mécanisme | Source |
 |:---|:---|:---|
 | Liche mineure | un cycle de quatre intentions : se renforcer, une attaque lourde, se soigner, une attaque qui perce l'armure | 27/07 — son « attaque de zone » ne veut rien dire contre un héros seul |
-| Béhémoth de guerre | des PV énormes, une attaque massive tous les deux tours, que le panneau annonce | 27/07 |
+| Bourreau | des PV énormes, une attaque massive tous les deux tours, que le panneau annonce : la hache levée, puis abattue | 13/12 (B270), le rôle du Béhémoth de guerre du 27/07, une figure de boss |
 | Cavalier de la mort | la marque à dégâts différés, et une esquive occasionnelle | 27/07 |
-| Chimère trifrons | trois intentions en alternance : Feu, Gel, Foudre | 27/07 |
-| Dragon juvénile | la rage sous 50 % de ses PV, avec les phases du tier 3 | 27/07, P-09 |
+| Golem runique | trois intentions en alternance : Feu, Gel, Foudre, un trio de boules au-dessus de chaque paume, animé par le moteur | 13/12 (B271), le rôle de la Chimère trifrons du 27/07, une figure de boss |
+| Démon enchaîné | deux seuils, avec les phases du tier 3 : à genoux et enchaîné, debout après 1/3 de ses PV perdus, déchaîné après 2/3 ; un sprite par phase | 14/12 (B272), le rôle du Dragon juvénile du 27/07, P-09 |
 
 ## Prérequis — avant l'ouverture
 
-1. **La liste des ennemis**, confirmée, réduite ou complétée par le propriétaire.
-2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 5 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. Aucun n'existe. Les sprites se valident dans l'arc, sur les décors de leur lieu (B97) ; l'écusson et les gemmes du tier 5 sont dans `art_src/cadres/tier_5.aseprite` (B81, B102).
+1. **La liste des ennemis**, confirmée, réduite ou complétée par le propriétaire — **fait le 12/12** : les cinq (B269) ; leurs familles restent à nommer.
+2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 5 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. **Cinq sur cinq le 15/12 :** la Liche mineure, à `H9`, le Bourreau, à `H10`, et le Cavalier de la mort, à `H10`, le 13/12 ; le Golem runique, à `H5`, le 14/12 ; le Démon enchaîné, trois sprites à `H5`, `H6` et `H8`, un par phase, le 15/12. Les sprites se valident dans l'arc, sur les décors de leur lieu (B97) ; l'écusson et les gemmes du tier 5 sont dans `art_src/cadres/tier_5.aseprite` (B81, B102).
 3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient :
    - **un tier 5 ou un boss** : ce qui sépare un ennemi de tier 5, que le 27/07 appelait un « quasi-boss », d'un boss du tier à part (B47) ;
    - **la marque** : un statut à elle, ou une forme du Feu, qui se résout déjà au tour du héros ; combien de tours avant qu'elle frappe, et comment le compte à rebours se lit ; si elle survit à la mort du Cavalier, comme le Poison ;
-   - **le Béhémoth** : l'attaque massive annoncée un tour avant, comme toute intention (vague 1), ou deux — une annonce à deux tours serait un mécanisme de plus, absent du catalogue ;
+   - **le Bourreau** : l'attaque massive annoncée un tour avant, comme toute intention (vague 1), ou deux — une annonce à deux tours serait un mécanisme de plus, absent du catalogue ;
    - les valeurs des ennemis.
 
 ## Porte d'entrée
@@ -47,7 +47,7 @@ Le format des intentions (vague 3), l'esquive (vague 4), les phases (vague 6), l
 1. **L'ouverture du tier 5** : déjà en donnée ; vérifier qu'un combat se remplit et se tire bien aux actes où il entre.
 2. **Les dégâts différés** : l'effet qui pose la marque, son délai, le moment où elle frappe, ce qui l'efface ; ce qui arrive en fin de combat.
 3. **Le soin de soi** : l'effet, et ce qui l'empêche d'allonger un combat sans fin.
-4. **Les ennemis** : leurs fichiers, leurs sprites, leurs valeurs, leurs textes en français et en anglais ; la rage du Dragon, écrite comme une phase.
+4. **Les ennemis** : leurs fichiers, leurs sprites, leurs valeurs, leurs textes en français et en anglais ; les trois phases du Démon enchaîné, chacune avec son sprite.
 5. **Ce que le joueur lit** : la marque et son compte à rebours, la rage, l'attaque massive annoncée.
 6. **Les outils** : l'éditeur de contenu, le menu de debug (sauter à l'acte d'ouverture, poser une marque).
 7. **Les tests** (ADR-113).
@@ -70,4 +70,4 @@ Un ADR pour les dégâts différés ; les fiches `_rules` du bestiaire et du com
 
 ## Ce que le joueur voit
 
-Un cavalier dont la marque frappe plus tard, un dragon qui enrage quand il faiblit, une chimère qui change d'élément à chaque tour, un béhémoth dont on voit venir le coup, une liche qui fait tout à la fois.
+Un cavalier dont la marque frappe plus tard, un démon qui brise ses chaînes quand il faiblit, un golem moine dont les boules changent d'élément à chaque tour, un bourreau dont on voit venir le coup, une liche qui fait tout à la fois.
