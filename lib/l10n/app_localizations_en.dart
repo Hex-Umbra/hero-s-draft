@@ -1036,6 +1036,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentLabelValue(String name, int value) {
+    return '$name: $value';
+  }
+
+  @override
+  String intentWindUpExplanation(String enemy, int value) {
+    return 'On its turn, $enemy winds up: it will strike for $value damage the turn after.';
+  }
+
+  @override
+  String intentMultiWindUpExplanation(String enemy, int value, int hits) {
+    return 'On its turn, $enemy winds up: it will strike for $value×$hits damage the turn after.';
+  }
+
+  @override
   String intentMultiAttackExplanation(String enemy, int value, int hits) {
     return 'On its turn, $enemy will attack the hero $hits times, for $value damage per hit.';
   }
@@ -1574,6 +1589,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameHeal => 'Heal';
 
   @override
+  String get intentNameWindUp => 'Wind-up';
+
+  @override
   String get intentNamePiercingAttack => 'Piercing Attack';
 
   @override
@@ -1622,6 +1640,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentHealSelf(int value) {
     return 'Will heal itself for $value HP.';
+  }
+
+  @override
+  String sheetIntentWindUp(int value) {
+    return 'Winds up: it will strike for $value damage the turn after.';
+  }
+
+  @override
+  String sheetIntentMultiWindUp(int value, int hits) {
+    return 'Winds up: it will strike for $value×$hits damage the turn after.';
   }
 
   @override

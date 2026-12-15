@@ -6,7 +6,6 @@ import '../../../game/systems/phase_rules.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
-import '../../../models/data/model_extensions.dart';
 import '../../../models/data/target_selector.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
@@ -95,7 +94,7 @@ class EnemySheetView {
       armor: l10n.sheetArmor(stats.armure),
       might: l10n.sheetMight(enemy.effectiveMight),
       pips: IntentPips.of(intent, skipped: skippingCharge != null, l10n: l10n),
-      intentName: intent == null ? '' : IntentKind.of(intent.lead).title(l10n),
+      intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
       intentSentence: switch (intent) {
         null => l10n.sheetIntentWaiting,
         _ when skippingCharge != null => l10n.intentSkipped(
@@ -243,15 +242,16 @@ class EnemySheetView {
 
   /// Une option, à la valeur effective de [enemy] : son nom et sa valeur
   /// compacte si elle en porte un, sinon le libellé de son genre (B180).
+  /// [next] est l'intention qui la suit dans sa liste, que lit un élan (vague
+  /// 9, A5).
   static String _label(
     EnemyInstance enemy,
     EnemyIntent intent,
     AppLocalizations l10n,
-    String locale,
-  ) {
-    final effective = EnemyIntent(
-      [for (final effect in intent.effects) enemy.effectiveEffect(effect)],
-    );
+    String locale, {
+    EnemyIntent? next,
+  }) {
+    final effective = enemy.effectiveIntentOf(intent, next: next);
     final name = intent.nameOf(locale);
     return name == null
         ? IntentTexts.label(l10n, effective)
@@ -304,7 +304,14 @@ class EnemySheetView {
     );
     if (rule != null) return rule;
     final labels = [
-      for (final intent in intents) _label(enemy, intent, l10n, locale),
+      for (final (index, intent) in intents.indexed)
+        _label(
+          enemy,
+          intent,
+          l10n,
+          locale,
+          next: intents.elementAtOrNull(index + 1),
+        ),
     ];
     return labels.length == 1
         ? l10n.sheetPhaseEveryTurn(labels.single)
@@ -375,6 +382,9 @@ class EnemySheetView {
       IntentKind.heal => targetName == null
           ? l10n.sheetIntentNoAlly
           : l10n.sheetIntentHeal(targetName, value),
+      IntentKind.windUp => hits > 1
+          ? l10n.sheetIntentMultiWindUp(value, hits)
+          : l10n.sheetIntentWindUp(value),
     };
   }
 }

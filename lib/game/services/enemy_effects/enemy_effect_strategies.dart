@@ -217,6 +217,15 @@ class SummonStrategy extends EnemyEffectStrategy {
   }
 }
 
+/// `wind_up` sur soi : l'élan n'écrit rien, son coup vient au tour d'après
+/// (bestiaire, vague 9, A9).
+class WindUpStrategy extends EnemyEffectStrategy {
+  const WindUpStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {}
+}
+
 const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'damage': StrikeHeroStrategy(),
   'armor': GainArmorStrategy(),
@@ -226,4 +235,5 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),
   'heal': HealStrategy(),
+  'wind_up': WindUpStrategy(),
 };

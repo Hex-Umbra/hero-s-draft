@@ -1680,6 +1680,24 @@ abstract class AppLocalizations {
   /// **'{name}: {value}×{hits}'**
   String intentLabelHits(String name, int value, int hits);
 
+  /// Tooltip label of a wind-up intent: its own name, or the kind name, then the damage of the blow that follows.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value}'**
+  String intentLabelValue(String name, int value);
+
+  /// Sentence of the tooltip on an enemy's wind-up intent: it does nothing this turn, {value} is the damage of the blow that follows.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} winds up: it will strike for {value} damage the turn after.'**
+  String intentWindUpExplanation(String enemy, int value);
+
+  /// Sentence of the tooltip on an enemy's wind-up intent when the blow that follows has several hits.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} winds up: it will strike for {value}×{hits} damage the turn after.'**
+  String intentMultiWindUpExplanation(String enemy, int value, int hits);
+
   /// Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.
   ///
   /// In en, this message translates to:
@@ -2399,6 +2417,12 @@ abstract class AppLocalizations {
   /// **'Heal'**
   String get intentNameHeal;
 
+  /// No description provided for @intentNameWindUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind-up'**
+  String get intentNameWindUp;
+
   /// No description provided for @intentNamePiercingAttack.
   ///
   /// In en, this message translates to:
@@ -2464,6 +2488,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will heal itself for {value} HP.'**
   String sheetIntentHealSelf(int value);
+
+  /// Sheet sentence of an enemy's wind-up intent: {value} is the damage of the blow that follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Winds up: it will strike for {value} damage the turn after.'**
+  String sheetIntentWindUp(int value);
+
+  /// Sheet sentence of an enemy's wind-up intent when the blow that follows has several hits.
+  ///
+  /// In en, this message translates to:
+  /// **'Winds up: it will strike for {value}×{hits} damage the turn after.'**
+  String sheetIntentMultiWindUp(int value, int hits);
 
   /// Sheet sentence of an enemy's Might given to an ally.
   ///

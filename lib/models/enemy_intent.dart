@@ -352,7 +352,14 @@ class EnemyEffect {
     // Le soin de soi (vague 9, A1) : seul dans son intention, sans sélecteur ;
     // il ne fait pas de son lanceur un soutien.
     CastableEffect('heal', EnemyEffectTarget.self, role: CastableRole.lead),
+    // L'élan (vague 9, A4) : seul dans son intention, sans montant écrit.
+    CastableEffect('wind_up', EnemyEffectTarget.self, role: CastableRole.lead),
   ];
+
+  /// Vrai pour un élan (bestiaire, vague 9, A4) : le tour où l'ennemi ne
+  /// frappe pas et montre déjà le coup qui suit. Lu d'un fichier, il vaut 0 ;
+  /// `EnemyInstance.effectiveIntentOf` lui donne le montant du coup.
+  bool get isWindUp => effect.type == 'wind_up';
 
   /// La ligne de [castable] qui admet cet effet ; nulle hors de la table.
   CastableEffect? get line =>
@@ -372,7 +379,8 @@ class EnemyEffect {
   ];
 
   /// Lit un effet d'ennemi. Refuse, dans l'ordre : une clé hors des clés
-  /// admises, `target` absente ou inconnue, `ally` sans `select`, `select`
+  /// admises, `target` absente ou inconnue, toute clé d'un élan autre que
+  /// `type` et `target` (vague 9, A4), `ally` sans `select`, `select`
   /// hors d'un effet vers `ally` ou fautif (`TargetSelector.fromJson`),
   /// `statusId` ou `duration` sur un effet qui n'est pas `apply_status`,
   /// `enemyId` ou `max` hors d'un `summon`, un `summon` sans l'un ou l'autre,
@@ -400,6 +408,16 @@ class EnemyEffect {
       throw FormatException(
         'cible `$rawTarget` inconnue : `hero`, `self` ou `ally`',
       );
+    }
+    final isWindUp = json['type'] == 'wind_up';
+    if (isWindUp) {
+      for (final key in json.keys) {
+        if (key == 'type' || key == 'target') continue;
+        throw FormatException(
+          'clé `$key` refusée sur `wind_up` — admises : `type`, `target` ; '
+          'son montant est celui du coup qui le suit',
+        );
+      }
     }
     final isAlly = target == EnemyEffectTarget.ally;
     if (isAlly && !json.containsKey('select')) {
@@ -448,7 +466,9 @@ class EnemyEffect {
       }
     }
     final effect = EnemyEffect(
-      CardEffect.fromJson(json),
+      isWindUp
+          ? const CardEffect(type: 'wind_up', value: 0)
+          : CardEffect.fromJson(json),
       target,
       enemyId: enemyId as String?,
       max: max as int?,
@@ -532,13 +552,25 @@ class EnemyEffect {
   }
 
   Map<String, dynamic> toJson() => {
-        ...effect.toJson(),
+        // Un élan n'écrit pas de montant.
+        if (isWindUp) 'type': effect.type else ...effect.toJson(),
         'enemyId': ?enemyId,
         'max': ?max,
         'pierce': ?pierce,
         'target': target.name,
         'select': ?select?.toJson(),
       };
+
+  /// Cet élan, à la valeur et aux coups de [blow], le coup qui le suit
+  /// (vague 9, A5).
+  EnemyEffect announcing(EnemyEffect blow) => EnemyEffect(
+        CardEffect(
+          type: effect.type,
+          value: blow.effect.value,
+          hits: blow.effect.hits,
+        ),
+        target,
+      );
 
   EnemyEffect withValue(int value) => EnemyEffect(
         effect.copyWithValue(value),
@@ -592,7 +624,10 @@ enum IntentKind {
 
   /// Un soin rendu à un allié (vague 8, A17) ou à soi (vague 9, A25) : le cœur
   /// rose.
-  heal;
+  heal,
+
+  /// L'élan (vague 9, A27) : le sablier ambre, au montant du coup qui suit.
+  windUp;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
   /// ici et nulle part ailleurs.
@@ -625,6 +660,8 @@ enum IntentKind {
         return summon;
       case 'heal':
         return heal;
+      case 'wind_up':
+        return windUp;
       case 'apply_status' when effect.effect.statusId == 'might':
         return buff;
     }

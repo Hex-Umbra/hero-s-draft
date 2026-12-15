@@ -1063,6 +1063,27 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentLabelValue(String name, int value) {
+    return '$name : $value';
+  }
+
+  @override
+  String intentWindUpExplanation(String enemy, int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return 'À son tour, $enemy prépare son coup : il frappera pour $_temp0 au tour d\'après.';
+  }
+
+  @override
+  String intentMultiWindUpExplanation(String enemy, int value, int hits) {
+    return 'À son tour, $enemy prépare son coup : il frappera pour $value×$hits dégâts au tour d\'après.';
+  }
+
+  @override
   String intentMultiAttackExplanation(String enemy, int value, int hits) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1632,6 +1653,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameHeal => 'Soin';
 
   @override
+  String get intentNameWindUp => 'Élan';
+
+  @override
   String get intentNamePiercingAttack => 'Attaque perçante';
 
   @override
@@ -1692,6 +1716,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetIntentHealSelf(int value) {
     return 'Se soignera de $value PV.';
+  }
+
+  @override
+  String sheetIntentWindUp(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return 'Prépare son coup : il frappera pour $_temp0 au tour d\'après.';
+  }
+
+  @override
+  String sheetIntentMultiWindUp(int value, int hits) {
+    return 'Prépare son coup : il frappera pour $value×$hits dégâts au tour d\'après.';
   }
 
   @override

@@ -1997,6 +1997,161 @@ void main() {
     });
   });
 
+  // Bestiaire, vague 9, A5 à A9 : l'élan montre le coup qui le suit dans la
+  // liste de sa phase, recalculé à chaque lecture, et n'écrit rien.
+  group('L elan (bestiaire, vague 9)', () {
+    const berserker = HeroData(
+      id: 'berserker',
+      classCard: 'berserker.png',
+      maxHp: 80,
+      maxMana: 3,
+    );
+
+    /// Élan, 19, élan, 3×2 ; puis, sous 50 %, 25 et 6 ; sous 25 %, 40.
+    final bourreau = EnemyData(
+      id: 'bourreau_test',
+      maxHp: 60,
+      baseDamage: 1,
+      spritePath: 'bourreau_test.png',
+      intents: [
+        windUpIntent(),
+        attackIntent(19),
+        windUpIntent(),
+        multiHitIntent(3, 2),
+      ],
+      phases: [
+        phaseTest(below: 50, intents: [attackIntent(25), attackIntent(6)]),
+        phaseTest(below: 25, intents: [attackIntent(40)]),
+      ],
+    );
+
+    late CombatController combat;
+    late RunController run;
+
+    setUp(() {
+      final container = ProviderContainer(overrides: [
+        shippedChargeOverride(),
+        shippedEncounterRulesOverride(),
+      ]);
+      addTearDown(container.dispose);
+      run = container.read(runProvider.notifier);
+      run.startNewRun(berserker);
+      combat = container.read(combatProvider.notifier);
+      combat.state = CombatState(
+        enemies: [combat.rollIntent(instance(bourreau, id: 'B'))],
+      );
+    });
+
+    EnemyInstance foe() => combat.currentState.enemies.single;
+    int heroPv() => run.currentState.heroStats.currentPv;
+
+    /// Le premier effet de l'intention effective : type, montant, coups.
+    (String, int, int) shown() {
+      final effect = foe().effectiveIntent!.lead.effect;
+      return (effect.type, effect.value, effect.hits);
+    }
+
+    /// Lui donne [points] de Puissance, comme un renfort.
+    void empower(int points) => combat.updateEnemyStats(
+          'B',
+          foe().stats.addStatus(
+                StatusEffect(
+                  id: 'might',
+                  name: 'Puissance',
+                  type: StatusType.buff,
+                  value: points,
+                  duration: 99,
+                ),
+              ),
+        );
+
+    /// Une phase ennemie entière, puis l'annonce du tour d'après.
+    void playTurn() {
+      runEnemyPhase(combat);
+      combat.endEnemyTurn();
+    }
+
+    test('l elan montre le coup qui le suit, Puissance recue entre-temps '
+        'comprise, et n ecrit rien', () {
+      expect(foe().currentIntent, same(bourreau.intents[0]));
+      expect(shown(), ('wind_up', 19, 1));
+
+      final before = combat.currentState;
+      final pv = heroPv();
+      combat.resolveEnemyIntent('B');
+      expect(identical(combat.currentState, before), isTrue);
+      expect(heroPv(), pv);
+
+      // Le même nombre à chaque lecture, celui du coup qui viendra.
+      empower(4);
+      expect(shown(), ('wind_up', 23, 1));
+
+      playTurn();
+      expect(heroPv(), pv);
+      expect(shown(), ('damage', 23, 1));
+      playTurn();
+      expect(pv - heroPv(), 23);
+      // À plusieurs coups, il les montre aussi.
+      expect(shown(), ('wind_up', 7, 2));
+    });
+
+    test('gele au tour de l elan, le coup vient ; gele au tour du coup, il est '
+        'perdu et l elan revient', () {
+      void freeze() => combat.updateEnemyStats(
+            'B',
+            ChargeRules.pose(
+              foe().stats,
+              shippedChargeCatalog()['freeze']!,
+              3,
+              ChargeRules.bearerOf(foe()),
+            ),
+          );
+      final pv = heroPv();
+
+      freeze();
+      expect(foe().skipsAction, isTrue);
+      expect(shown(), ('wind_up', 19, 1));
+      playTurn();
+      expect(foe().skipsAction, isFalse);
+      expect(foe().currentIntent, same(bourreau.intents[1]));
+      playTurn();
+      expect(pv - heroPv(), 19);
+
+      // L'élan du second coup se joue ; gelé ensuite, 3×2 ne vient pas.
+      playTurn();
+      expect(foe().currentIntent, same(bourreau.intents[3]));
+      // Rompre relève le seuil : la piste repart neuve.
+      combat.updateEnemyStats('B', foe().stats.copyWith(charges: const {}));
+      freeze();
+      expect(foe().skipsAction, isTrue);
+      playTurn();
+      expect(pv - heroPv(), 19);
+      expect(shown(), ('wind_up', 19, 1));
+    });
+
+    test('un passage de phase sous l elan : il montre le premier coup de la '
+        'liste neuve', () {
+      final pv = heroPv();
+      combat.updateEnemyStats('B', foe().stats.copyWith(currentPv: 29));
+      expect(foe().phaseIndex, 1);
+      expect(foe().currentIntent, same(bourreau.intents[0]));
+      expect(shown(), ('wind_up', 25, 1));
+
+      playTurn();
+      expect(heroPv(), pv);
+      expect(shown(), ('damage', 25, 1));
+
+      // Au second passage, la liste est encore la neuve.
+      combat.state = CombatState(
+        enemies: [combat.rollIntent(instance(bourreau, id: 'B'))],
+      );
+      expect(shown(), ('wind_up', 19, 1));
+      combat.updateEnemyStats('B', foe().stats.copyWith(currentPv: 14));
+      expect(foe().phaseIndex, 2);
+      expect(shown(), ('wind_up', 40, 1));
+    });
+  });
+
   // Bestiaire, vague 8, A2 à A13 : l'annonce écrit la cible d'un soutien sur
   // le plateau du tirage ; toute écriture de l'état redésigne, sans seuil, la
   // cible d'un soutien qui vise un allié parti ou qui n'en a pas.

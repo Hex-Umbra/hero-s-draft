@@ -748,6 +748,31 @@
       "hits": { "type": "int" }
     }
   },
+  "intentLabelValue": "{name}: {value}",
+  "@intentLabelValue": {
+    "description": "Tooltip label of a wind-up intent: its own name, or the kind name, then the damage of the blow that follows.",
+    "placeholders": {
+      "name": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentWindUpExplanation": "On its turn, {enemy} winds up: it will strike for {value} damage the turn after.",
+  "@intentWindUpExplanation": {
+    "description": "Sentence of the tooltip on an enemy's wind-up intent: it does nothing this turn, {value} is the damage of the blow that follows.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentMultiWindUpExplanation": "On its turn, {enemy} winds up: it will strike for {value}×{hits} damage the turn after.",
+  "@intentMultiWindUpExplanation": {
+    "description": "Sentence of the tooltip on an enemy's wind-up intent when the blow that follows has several hits.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "hits": { "type": "int" }
+    }
+  },
   "intentMultiAttackExplanation": "On its turn, {enemy} will attack the hero {hits} times, for {value} damage per hit.",
   "@intentMultiAttackExplanation": {
     "description": "Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.",
@@ -1300,6 +1325,7 @@
   "intentNameBreakArmor": "Armor Break",
   "intentNameSummon": "Summon",
   "intentNameHeal": "Heal",
+  "intentNameWindUp": "Wind-up",
   "intentNamePiercingAttack": "Piercing Attack",
   "intentIgnoringArmor": "{sentence}, ignoring their armor.",
   "@intentIgnoringArmor": {
@@ -1361,6 +1387,21 @@
     "description": "Sheet sentence of an enemy's heal intent aimed at itself.",
     "placeholders": {
       "value": { "type": "int" }
+    }
+  },
+  "sheetIntentWindUp": "Winds up: it will strike for {value} damage the turn after.",
+  "@sheetIntentWindUp": {
+    "description": "Sheet sentence of an enemy's wind-up intent: {value} is the damage of the blow that follows.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "sheetIntentMultiWindUp": "Winds up: it will strike for {value}×{hits} damage the turn after.",
+  "@sheetIntentMultiWindUp": {
+    "description": "Sheet sentence of an enemy's wind-up intent when the blow that follows has several hits.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "hits": { "type": "int" }
     }
   },
   "sheetIntentGiveMight": "Will give {target} {value} Might.",

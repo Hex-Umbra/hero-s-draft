@@ -167,6 +167,10 @@ abstract final class IntentPips {
         // Le cœur rose du soin des cartes, distinct du cœur vert du vol de
         // vie (B266).
         IntentKind.heal => (Icons.favorite_rounded, Colors.pinkAccent),
+        // Plein et ambre, quand le sablier de l'attente est blanc à 30 %
+        // (B278).
+        IntentKind.windUp =>
+          (Icons.hourglass_top_rounded, const Color(0xFFFFBF40)),
       };
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
@@ -199,18 +203,19 @@ abstract final class IntentPips {
 abstract final class IntentTexts {
   /// La valeur affichée dans la pastille d'un effet : la valeur nue d'un
   /// complément (un pourcentage pour le vol de vie), les dégâts nus d'un
-  /// `damage` (« 3×2 » à plusieurs coups), l'Armure nue d'un `break_armor`, un gain signé pour tout autre
-  /// effet.
+  /// `damage` ou du coup qu'un élan montre (« 3×2 » à plusieurs coups),
+  /// l'Armure nue d'un `break_armor`, un gain signé pour tout autre effet.
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
     final hits = effect.effect.hits;
-    if (effect.effect.type == 'damage' && hits > 1) return '$value×$hits';
+    if (hits > 1) return '$value×$hits';
     if (effect.line?.role == CastableRole.follow) {
       return effect.effect.type == 'lifesteal'
           ? l10n.intentPercent(value)
           : '$value';
     }
-    return const ['damage', 'break_armor'].contains(effect.effect.type)
+    return const ['damage', 'break_armor', 'wind_up']
+            .contains(effect.effect.type)
         ? '$value'
         : '+$value';
   }
@@ -344,6 +349,9 @@ abstract final class IntentTexts {
       IntentKind.heal => targetName == null
           ? l10n.intentNoAllyExplanation(enemyName)
           : l10n.intentHealExplanation(enemyName, targetName, value),
+      IntentKind.windUp => hits > 1
+          ? l10n.intentMultiWindUpExplanation(enemyName, value, hits)
+          : l10n.intentWindUpExplanation(enemyName, value),
     };
   }
 
@@ -364,16 +372,26 @@ abstract final class IntentTexts {
     );
   }
 
-  /// Le libellé de l'infobulle : celui du premier effet, avec sa valeur, et ses
-  /// coups quand il en porte plusieurs.
+  /// Le nom de l'intention, sans valeur, titre de la fiche : celui du genre de
+  /// son premier effet (B180). L'élan, et lui seul, prend le nom propre de
+  /// l'intention, s'il y en a un (B286).
+  static String title(AppLocalizations l10n, EnemyIntent intent) =>
+      _windUpName(l10n, intent) ?? IntentKind.of(intent.lead).title(l10n);
+
+  static String? _windUpName(AppLocalizations l10n, EnemyIntent intent) =>
+      intent.lead.isWindUp ? intent.nameOf(l10n.localeName) : null;
+
+  /// Le libellé de l'infobulle : le nom de l'intention ([title]), avec la
+  /// valeur de son premier effet, et ses coups quand il en porte plusieurs.
   static String label(AppLocalizations l10n, EnemyIntent? intent) {
     if (intent == null) return l10n.waitingIntents;
     final lead = intent.lead;
-    final kind = IntentKind.of(lead);
     final value = lead.effect.value;
     final hits = lead.effect.hits;
-    return hits > 1
-        ? l10n.intentLabelHits(kind.title(l10n), value, hits)
-        : kind.label(l10n, value);
+    if (hits > 1) return l10n.intentLabelHits(title(l10n, intent), value, hits);
+    final name = _windUpName(l10n, intent);
+    return name == null
+        ? IntentKind.of(lead).label(l10n, value)
+        : l10n.intentLabelValue(name, value);
   }
 }
