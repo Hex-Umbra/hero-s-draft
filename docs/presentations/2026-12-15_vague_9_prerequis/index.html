@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tier 5, les questions à trancher</title>
+<meta name="claude:search" content="Une page de questions de conception pour le tier 5 du bestiaire d'un jeu de cartes roguelike : ce qui sépare un tier 5 d'un boss, les familles et les noms, la marque à dégâts différés, le coup du Bourreau annoncé deux tours avant, la Liche, les phases du Démon, les valeurs et les effets animés. Chaque question porte ses options lettrées, une recommandation et des maquettes en pixel art. On y répond par lettre.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Mise en page : celle des questions de la vague 8 — une colonne de lecture, une section par question,
+   les options lettrées, la recommandation en encadré ambre, la table de synthèse en fin de page. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 70ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.part-title { padding-block: 40px 0; display: grid; gap: 8px; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 70ch; }
+.context { color: var(--muted); max-width: 78ch; }
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 92ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 88ch; }
+.assume b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.95rem; background: var(--surface); font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.num, th.num { text-align: right; }
+tr.known td { color: var(--muted); }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 92ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+figure.wide { flex-basis: 100%; }
+figure.zoom { flex: 1 1 240px; max-width: 520px; }
+figure.zoom2 { flex: 1 1 560px; max-width: 860px; }
+section.q > h3 { margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 9 · le tier 5 · 0.6.9</p>
+  <h1>Le tier 5 : les questions à trancher</h1>
+  <div class="prose">
+    <p>La vague 9 fait entrer les cinq ennemis du tier 5 : la Liche mineure, le Bourreau, le Cavalier de la mort, le Golem runique et le Démon enchaîné. La liste est fixée (B269 à B272) et les sept sprites sont livrés (PR #86). Il reste vos réponses aux huit questions ci-dessous.</p>
+    <p>Les maquettes sont à l'<b>acte 21, combat normal</b>, l'acte où le tier 5 s'ouvre : les stats de base y sont multipliées par 19. Le héros (220 PV, niveau 41) est un exemple, car aucun run n'a encore été joué aussi loin.</p>
+    <p>Pour répondre, donnez le numéro et la lettre (par exemple « Q3b a, Q5 c »), ou « tout recommandé », ou proposez autre chose.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Questions">
+  <a href="#q1">Q1 tier 5 ou boss</a><a href="#q2">Q2 familles et noms</a><a href="#q3">Q3 la marque</a><a href="#q4">Q4 le Bourreau</a><a href="#q5">Q5 la Liche</a><a href="#q6">Q6 le Démon</a><a href="#q7">Q7 les valeurs</a><a href="#q8">Q8 les effets animés</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<section class="q" id="q1">
+  <div class="qhead">
+    <p class="qnum">Q1</p>
+    <h3>Un tier 5 ou un boss</h3>
+    <p class="ask">Qu'est-ce qui sépare un ennemi du tier 5 d'un boss ?</p>
+    <p class="context">Le 27/07, ces ennemis étaient des « quasi-boss ». Depuis, les boss forment un tier à part (B47) et arrivent en <code>0.7.0</code>. Au combat normal, un ennemi tiré est du tier 5 dans 16 % des cas à l'acte 21 et dans 29 % à l'acte 22. Comme un combat compte 7 à 11 ennemis à l'acte 21 (cinq au plus à l'écran), il y en a en moyenne 1,5 par combat, puis 2,8 à l'acte 22. L'élite, qui tire ses tiers trois actes en avance, peut en montrer dès l'acte 18.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Un ennemi ordinaire, le plus haut de l'échelle.</b> Il prend une place, se tire en nombre et sans limite, et suit les mêmes règles que les autres. Le boss est l'inverse : seul de son espèce, dans sa propre réserve, avec ses stats écrites à la main. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Un seul tier 5 par combat</b> : une rencontre marquante, au prix d'une règle de tirage en plus.</span></li>
+    <li><span class="letter">c</span><span><b>Il prend deux places</b> dans le combat : plus rare, et entouré de moins de monde.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Rien à construire, et la frontière reste nette pour <code>0.7.0</code> : ce qui fait un boss, c'est d'être unique, pas d'être grand. Vous avez d'ailleurs écarté le Béhémoth et la Chimère parce qu'ils ressemblaient à des boss.</p></div>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q1_type.png" alt="Un Ogre, un Élémentaire de feu, le Bourreau, un Chevalier spectral et un Docteur de la peste face au Paladin." width="1920" height="780" loading="lazy"></div><figcaption><b>Le cas courant à l'acte 21</b> : un tier 5, le Bourreau, parmi des tiers 3 et 4.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q1_cinq.png" alt="Le Golem, le Cavalier, le Bourreau, la Liche et le Démon à genoux face au Paladin." width="1920" height="780" loading="lazy"></div><figcaption><b>Les cinq ensemble</b>, possible mais rare sous a. Le Bourreau et le Cavalier sont si hauts que l'arc entier se réduit à 84 %, dans cette image comme dans la précédente.</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="q2">
+  <div class="qhead">
+    <p class="qnum">Q2</p>
+    <h3>Les familles et les noms</h3>
+    <p class="context">Une famille a une signature, son mécanisme du plus bas tier, et une forme plus haute le reprend en plus fort (B131, B165). La famille n'est pas écrite dans les données du jeu : c'est une règle de conception, qui guide les formes futures. Trois familles neuves ne posent pas de difficulté : <b>le Bourreau</b> (le coup annoncé deux tours avant, Q4), <b>le Cavalier</b> (la marque, Q3) et <b>le Démon</b> (les chaînes qui cèdent, Q6).</p>
+  </div>
+  <h3>Q2a · La Liche</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Une famille à elle</b>, signée par le soin de soi. Elle garde le dessin hérité du Nécromancien. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>La famille du Nécromancien</b>, et elle invoque donc : son premier temps relève un Squelette (voir Q5 d).</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Son cycle de quatre intentions, décidé le 27/07, ne contient aucune invocation. La ranger chez le Nécromancien obligerait à l'y ajouter.</p></div>
+  <h3>Q2b · Le Golem</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La famille du Golem d'argile, avec un quatrième temps</b> : après Feu, Gel et Foudre, une Méditation qui lui donne de l'Armure, la signature de la famille. Amende les trois intentions de B271. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Trois temps seulement</b>, comme B271 : toujours un Golem, mais sans l'Armure, en exception à B131.</span></li>
+    <li><span class="letter">c</span><span><b>Une famille à lui</b>, signée par les trois charges.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Un moine en lotus qui médite, cela va avec son dessin, et le joueur y gagne un tour sans coup sur quatre.</p></div>
+  <div class="grid"><figure class="wide"><div class="frame"><img src="q2_golem.png" alt="Le Golem à ses quatre temps : 266 et Feu 9, 266 et Gel 6, 266 et Foudre 5, Armure +304." width="1430" height="497" loading="lazy"></div><figcaption><b>a</b> : le cycle du Golem, Méditation comprise.</figcaption></figure></div>
+  <h3>Q2c · Les noms en jeu</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Un seul change : « Golem runique » devient « Golem moine » (Monk Golem)</b>, puisqu'il n'a plus ses runes. Les autres restent : Liche mineure (Lesser Lich), Bourreau (Executioner), Cavalier de la mort (Death Rider), Démon enchaîné (Chained Demon). <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Tous restent</b>, « Golem runique » (Runic Golem) compris : il garde un glyphe au front.</span></li>
+    <li><span class="letter">c</span><span><b>D'autres noms</b>, que vous donnez.</span></li>
+  </ul>
+</section>
+
+<section class="q" id="q3">
+  <div class="qhead">
+    <p class="qnum">Q3</p>
+    <h3>La marque du Cavalier</h3>
+    <p class="context">Le Cavalier pose une marque sur le héros, et elle frappe plus tard. Je propose un <b>statut à part entière</b>, pas une forme du Feu : le Feu explose par doses au début du tour, alors que la marque est un coup unique à date fixe. Son montant et son délai sont écrits en donnée, et une carte du héros pourra un jour la poser sur un ennemi.</p>
+  </div>
+  <h3>Q3a · Quand elle frappe</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>À la fin du deuxième tour du héros</b>, avant que les ennemis agissent. L'Armure gagnée pendant ce tour l'absorbe. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Au début d'un tour du héros</b>, comme le Feu. L'Armure vient de retomber à zéro : elle ne peut pas être bloquée.</span></li>
+    <li><span class="letter">c</span><span><b>À la fin de la phase ennemie</b>, avec ce qui reste d'Armure après les coups des autres.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Le joueur a deux tours pour tuer, piocher et garder son Armure pour le bon moment, mais cette Armure manquera contre les coups qui suivent. C'est le seul moment où la marque pose un choix. Il règle aussi le risque de fin de combat : si le dernier ennemi meurt pendant le tour, le combat est fini avant qu'elle frappe.</p></div>
+  <div class="grid"><figure class="wide"><div class="frame"><img src="q3_deroule.png" alt="Quatre vignettes : le Cavalier annonce 342 ; la marque est posée, médaillon 2 ; dernier tour, 260 d'Armure, médaillon 1 rouge ; elle frappe, l'Armure prend 260 et le héros perd 82." width="2150" height="966" loading="lazy"></div><figcaption><b>a, le déroulé</b>, avec la lecture de Q3c b : une marque de 342 contre 260 d'Armure coûte 82 PV.</figcaption></figure></div>
+  <h3>Q3b · Ce qui l'efface</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Rien que la fin du combat.</b> Elle survit à la mort du Cavalier, comme le Poison survit à celle de l'Araignée. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>La mort du Cavalier l'efface</b> : le tuer à temps est la réponse.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Une seule règle pour tous les statuts posés. L'option b est plus généreuse, et donne au Cavalier une vraie priorité ; elle se défend si vous voulez que la marque pousse à l'attaque plutôt qu'à l'Armure.</p></div>
+  <h3>Q3c · Comment le compte à rebours se lit</h3>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>La languette seule</b>, avec le montant. Le délai se lit au survol.</span></li>
+    <li><span class="letter">b</span><span><b>La languette, et un médaillon</b> à droite de la barre de PV : les tours restants, ambre puis rouge au dernier. C'est la place de la marque d'un soutien sur un ennemi (B240). <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">c</span><span><b>La languette seule, avec les tours</b>. Le montant se lit au survol.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : b</span><p>Pour décider, le joueur a besoin des deux chiffres à la fois : combien, et quand.</p></div>
+  <div class="grid">
+    <figure><div class="frame"><img src="q3_a.png" alt="Option a : la languette au crâne dit 342, identique aux deux tours." width="802" height="346" loading="lazy"></div><figcaption><b>a</b> : rien ne change entre les deux tours.</figcaption></figure>
+    <figure><div class="frame"><img src="q3_b.png" alt="Option b : la languette dit 342, le médaillon 2 puis 1 en rouge." width="802" height="346" loading="lazy"></div><figcaption><b>b</b> : le montant et les tours.</figcaption></figure>
+    <figure><div class="frame"><img src="q3_c.png" alt="Option c : la languette dit 2 t. puis 1 t." width="802" height="346" loading="lazy"></div><figcaption><b>c</b> : les tours, sans le montant.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q3_infobulle.png" alt="L'infobulle de la pastille : Marquera le héros, 342 dégâts à la fin de son deuxième tour." width="520" height="267" loading="lazy"></div><figcaption>Sur le Cavalier, la pastille et son infobulle, sous toutes les options.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Sauf avis contraire</b> : le montant est fixé à la pose, sans critique ni Vulnérable ; deux marques de deux Cavaliers ne s'additionnent pas, chacune garde sa languette et sa date ; le médaillon montre la plus proche.</p>
+</section>
+
+<section class="q" id="q4">
+  <div class="qhead">
+    <p class="qnum">Q4</p>
+    <h3>Le coup du Bourreau</h3>
+    <p class="ask">Combien de temps à l'avance l'attaque massive s'annonce-t-elle, et que fait-il entre deux ?</p>
+    <p class="context">Il frappe un tour sur deux (B270). Aujourd'hui, une intention s'annonce un tour avant.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Deux tours avant.</b> Au premier tour, « Hache levée » : il ne frappe pas, et sa pastille ambre, un sablier, montre déjà le montant du coup. Au second, le coup. Un mécanisme de plus, que les boss pourront reprendre. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Un tour avant</b>, et un coup léger entre deux (190 à l'acte 21).</span></li>
+    <li><span class="letter">c</span><span><b>Un tour avant</b>, et de l'Armure entre deux : le cycle du Golem d'argile, en plus gros.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>La hache levée dit le coup qui vient, c'est la raison pour laquelle vous l'avez choisi. Son tour vide est une vraie fenêtre, qu'il paie par ses PV énormes. Le geler au tour du coup l'annule, comme pour tout ennemi.</p></div>
+  <div class="grid">
+    <figure><div class="frame"><img src="q4_a.png" alt="Option a : sablier ambre 570, puis attaque 570." width="842" height="584" loading="lazy"></div><figcaption><b>a</b> : le sablier, puis le coup.</figcaption></figure>
+    <figure><div class="frame"><img src="q4_b.png" alt="Option b : attaque 190, puis attaque 570." width="842" height="584" loading="lazy"></div><figcaption><b>b</b> : un coup léger, puis le massif.</figcaption></figure>
+    <figure><div class="frame"><img src="q4_c.png" alt="Option c : Armure +304, puis attaque 570." width="842" height="584" loading="lazy"></div><figcaption><b>c</b> : l'Armure, puis le massif.</figcaption></figure>
+    <figure class="zoom"><div class="frame"><img src="q4_infobulle.png" alt="L'infobulle : Lève sa hache, il frappera pour 570 dégâts au tour d'après." width="500" height="207" loading="lazy"></div><figcaption><b>a</b>, l'infobulle de la hache levée.</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="q5">
+  <div class="qhead">
+    <p class="qnum">Q5</p>
+    <h3>La Liche : « se renforcer »</h3>
+    <p class="ask">Son cycle est fixé : se renforcer, une attaque lourde, se soigner, une attaque perçante. Que veut dire « se renforcer » ?</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>De l'Armure</b> : 16, soit 304 à l'acte 21. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>De la Puissance, à la règle de l'Orc</b> : +2 sur un coup de 418. Le joueur ne le verra pas.</span></li>
+    <li><span class="letter">c</span><span><b>De la Puissance qui suit l'attaque</b>, comme celle que donne le Chaman (B241) : +38 par cycle, cumulable. Il faut étendre B241 à ce qu'un ennemi se donne.</span></li>
+    <li><span class="letter">d</span><span><b>Elle relève un Squelette</b> : elle rejoint alors la famille du Nécromancien (Q2a b).</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>L'Armure existe, se voit et se comprend. Avec le soin, elle fait de la Liche l'ennemi qui dure. L'option c est la plus menaçante : elle presse le joueur de la tuer, mais s'ajoute à un combat déjà dur.</p></div>
+  <div class="grid"><figure class="wide"><div class="frame"><img src="q5_a.png" alt="La Liche à ses quatre temps : Armure +304, attaque 418, soin +228, attaque perçante 304." width="1430" height="584" loading="lazy"></div><figcaption><b>a</b> : ses quatre temps.</figcaption></figure></div>
+  <p class="assume"><b>Ce qui empêche un combat sans fin</b> : elle ne se soigne qu'un tour sur quatre, d'environ un cinquième de ses PV, et un soin à pleine vie est perdu.</p>
+</section>
+
+<section class="q" id="q6">
+  <div class="qhead">
+    <p class="qnum">Q6</p>
+    <h3>Les trois phases du Démon</h3>
+    <p class="ask">Les phases ci-dessous vous vont-elles ?</p>
+    <p class="context">Vous avez fixé les deux seuils et les trois sprites (B272). Les phases du tier 3 savent déjà faire le reste : plusieurs seuils, un sprite par phase, pas de retour en arrière, et un gros coup qui franchit les deux seuils mène droit à la dernière.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>À genoux</b>, un Coup de chaîne de 190 par tour ; <b>debout</b>, sous 67 % de ses PV, un Coup de cornes de 285 ; <b>déchaîné</b>, sous 34 %, des Griffes 209×2, puis une Ruée de 456. Deux cris au passage : « Il se relève ! », « Déchaîné ! ». <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Autrement</b> : dites quelle phase, quel coup ou quel cri change.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Faible d'abord, il devient l'ennemi le plus violent du tier : plus du double de dégâts par tour entre la première et la dernière phase. Le joueur choisit donc son moment pour le blesser.</p></div>
+  <div class="grid">
+    <figure class="wide"><div class="frame"><img src="q6_phases.png" alt="Le Démon à genoux, deux encoches sur sa barre ; debout, une encoche ; déchaîné, aucune." width="1196" height="584" loading="lazy"></div><figcaption><b>Au plateau</b> : une encoche par seuil encore devant lui (B194).</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q6_arc.png" alt="Le Démon déchaîné entre un Ogre et la Liche, avec le cri Déchaîné !" width="1920" height="780" loading="lazy"></div><figcaption><b>Le passage</b>, en combat.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="q6_fiches.png" alt="Les trois fiches du Démon, chacune annonçant la phase suivante." width="2020" height="556" loading="lazy"></div><figcaption><b>Les fiches</b> : chacune annonce la phase suivante, et elle seule (B188).</figcaption></figure>
+  </div>
+</section>
+
+<section class="q" id="q7">
+  <div class="qhead">
+    <p class="qnum">Q7</p>
+    <h3>Les valeurs des cinq</h3>
+    <p class="ask">Les stats de départ sont-elles celles du tableau ?</p>
+    <p class="context">Elles gardent l'écart habituel d'un tier au suivant : 72 PV en moyenne contre 53,7 au tier 4, soit ×1,34. Les dégâts par tour montent peu (13,5 contre 12,7), parce que le tier 5 passe plus de tours sans frapper. Les charges du Golem suivent la règle des Élémentaires (B242). Le tableau suppose les recommandations des autres questions.</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Celles du tableau.</b> <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>D'autres</b>, ligne par ligne.</span></li>
+  </ul>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Ennemi</th><th class="num">PV</th><th class="num">Critique</th><th>Intentions, stats de base</th><th class="num">PV, acte 21</th><th>Intentions, combat de l'acte 21</th></tr></thead>
+    <tbody>
+<tr><td><b>Liche mineure</b></td><td class="num">62</td><td class="num">10 %</td><td>Égide d'os, Armure 16 ; Trait funèbre 22 ; Soin 12 ; Lance d'âme 16, perçante</td><td class="num">1178</td><td>Armure 304 ; 418 ; soin 228 ; 304 perçants</td></tr>
+<tr><td><b>Bourreau</b></td><td class="num">100</td><td class="num">10 %</td><td>Hache levée ; Exécution 30</td><td class="num">1900</td><td>rien ; 570</td></tr>
+<tr><td><b>Cavalier de la mort</b></td><td class="num">60</td><td class="num">15 %</td><td>Marque 18, dans 2 tours ; Charge 15. Esquive 15 %</td><td class="num">1140</td><td>marque 342 ; 285</td></tr>
+<tr><td><b>Golem</b></td><td class="num">66</td><td class="num">10 %</td><td>Paume de feu 14 + Feu 2 ; de givre 14 + Gel 6 ; d'orage 14 + Foudre 5 ; Méditation, Armure 16</td><td class="num">1254</td><td>266 + Feu 9 ; 266 + Gel 6 ; 266 + Foudre 5 ; Armure 304</td></tr>
+<tr><td><b>Démon enchaîné</b></td><td class="num">72</td><td class="num">15 %</td><td>Coup de chaîne 10 ; puis Coup de cornes 15 ; puis Griffes 11×2 et Ruée 24</td><td class="num">1368</td><td>190 ; puis 285 ; puis 209×2 et 456</td></tr>
+<tr class="known"><td>Tier 4, pour comparer</td><td class="num">42 à 70</td><td class="num">10 à 15 %</td><td>plus gros coup de 9 (Chaman) à 16</td><td class="num">798 à 1330</td><td>171 à 304</td></tr>
+    </tbody></table></div>
+  <p class="assume"><b>À savoir, hors de cette vague</b> : à l'acte 21, un seul coup ordinaire dépasse déjà les 220 PV de ce héros d'exemple, avec cinq ennemis en face. Cela vient de la courbe de la vague 7, pas du tier 5, et personne n'a encore joué plus loin que l'acte 7 environ. Ces valeurs sont donc justes par rapport au tier 4, mais l'équilibre de la fin de partie reste à régler sur de vrais runs (B215, B235).</p>
+</section>
+
+<section class="q" id="q8">
+  <div class="qhead">
+    <p class="qnum">Q8</p>
+    <h3>Les effets animés</h3>
+    <p class="ask">Les effets que les sprites attendent entrent-ils dans la vague 9 ?</p>
+    <p class="context">Trois sprites attendent des effets : les trios de boules au-dessus des paumes du Golem, la lueur dans la paume de la Liche, les chaînes du Démon qui cèdent. En vague 8, vous avez renvoyé tous les effets de ce genre à une version à part (B248, P-56 à la feuille de route).</p>
+  </div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Tous à P-56</b>, comme en vague 8. Le Golem entre les paumes vides ; sa pastille dit l'élément, et le Démon change de sprite avec son cri. <span class="pill">recommandé</span></span></li>
+    <li><span class="letter">b</span><span><b>Les boules du Golem dans la vague 9</b>, le reste à P-56. Il faut construire le système d'ancrage et valider l'effet d'abord.</span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : a</span><p>Rien ne manque pour comprendre le combat, et P-56 construira le système une seule fois pour tous. Sans ses boules, le Golem perd toutefois une partie de son idée : c'est l'argument de b.</p></div>
+  <div class="grid"><figure class="zoom"><div class="frame"><img src="q8_golem.png" alt="Le Golem en lotus, les paumes vides, sous sa pastille de Gel." width="920" height="842" loading="lazy"></div><figcaption><b>a</b> : le Golem tel qu'il entrerait, agrandi deux fois.</figcaption></figure></div>
+</section>
+
+<section class="q" id="synthese">
+  <div class="qhead"><p class="qnum">Synthèse</p><h3>Les recommandations</h3></div>
+  <div class="tablewrap"><table class="summary">
+    <thead><tr><th>Question</th><th>Sujet</th><th>Recommandation</th></tr></thead>
+    <tbody>
+<tr><td><a href="#q1">Q1</a></td><td>Tier 5 ou boss</td><td>a, un ennemi ordinaire ; le boss est unique</td></tr>
+<tr><td><a href="#q2">Q2a</a></td><td>La famille de la Liche</td><td>a, la sienne, signée par le soin de soi</td></tr>
+<tr><td><a href="#q2">Q2b</a></td><td>La famille du Golem</td><td>a, celle du Golem d'argile, avec la Méditation</td></tr>
+<tr><td><a href="#q2">Q2c</a></td><td>Les noms</td><td>a, « Golem moine », les autres inchangés</td></tr>
+<tr><td><a href="#q3">Q3a</a></td><td>Quand la marque frappe</td><td>a, à la fin du deuxième tour du héros</td></tr>
+<tr><td><a href="#q3">Q3b</a></td><td>Ce qui l'efface</td><td>a, la fin du combat seulement</td></tr>
+<tr><td><a href="#q3">Q3c</a></td><td>Son compte à rebours</td><td>b, la languette et un médaillon</td></tr>
+<tr><td><a href="#q4">Q4</a></td><td>Le coup du Bourreau</td><td>a, annoncé deux tours avant</td></tr>
+<tr><td><a href="#q5">Q5</a></td><td>La Liche se renforce</td><td>a, de l'Armure</td></tr>
+<tr><td><a href="#q6">Q6</a></td><td>Les phases du Démon</td><td>a, telles que proposées</td></tr>
+<tr><td><a href="#q7">Q7</a></td><td>Les valeurs</td><td>a, celles du tableau</td></tr>
+<tr><td><a href="#q8">Q8</a></td><td>Les effets animés</td><td>a, tous à P-56</td></tr>
+    </tbody></table></div>
+</section>
+
+<footer>
+  <p>Ce sont des maquettes, pas des captures du jeu. Elles sont dessinées par <code>maquettes_tier5.py</code> à partir des sprites livrés, et les valeurs viennent de <code>valeurs_tier5.py</code>, qui refait les calculs du jeu depuis <code>assets/data/encounters.json</code>. Sont des propositions : la pastille, la languette et le médaillon de la marque, la pastille de la hache levée, les icônes et les cris du Démon.</p>
+  <p>Les questions viennent de la fiche <code>docs/chantier_bestiaire/vague_9_tier_5.md</code> ; les décisions citées sont au cadrage du bestiaire, §1.</p>
+</footer>
+</div>
+</body>
+</html>

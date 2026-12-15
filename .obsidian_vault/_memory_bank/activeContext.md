@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-13 | commit: e0de976f -->
+<!-- last-sync: 2026-12-15 | commit: fe7229b3 -->
 
 # 🧠 Contexte Actuel
 
@@ -42,4 +42,4 @@
 
 ## Prochaine étape
 
-**La vague 9, le tier 5** ([fiche](../../docs/chantier_bestiaire/vague_9_tier_5.md)), qui s'ouvre quand ses prérequis sont remplis : la liste des ennemis confirmée, leurs sprites tous livrés (aucun n'existe), les réponses du propriétaire (tier 5 ou boss, la marque, le Béhémoth) ; son acte d'ouverture (21) est déjà en donnée. Puis le cadrage des boss avant la vague 10. **Le calibrage** des valeurs de départ (B215) attend les journaux des testeurs. **P-07 doit lire [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher aux animations.**
+**La vague 9, le tier 5** ([fiche](../../docs/chantier_bestiaire/vague_9_tier_5.md)), dont les prérequis sont remplis depuis le 15/12 (liste, sprites, réponses B273 à B282) : elle s'ouvre par sa porte d'entrée, puis son fichier de lot. Puis le cadrage des boss avant la vague 10. **Le calibrage** des valeurs de départ (B215) attend les journaux des testeurs. **P-07 doit lire [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher aux animations.**
