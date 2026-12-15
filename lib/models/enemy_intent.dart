@@ -341,7 +341,7 @@ class EnemyEffect {
       role: CastableRole.lead,
     ),
     // Le soutien (vague 8, A4) : seul dans son intention, une cible par
-    // intention ; ni soin de soi, ni Armure à un allié.
+    // intention ; pas d'Armure à un allié.
     CastableEffect('heal', EnemyEffectTarget.ally, role: CastableRole.lead),
     CastableEffect(
       'apply_status',
@@ -349,6 +349,9 @@ class EnemyEffect {
       statusIds: {'might'},
       role: CastableRole.lead,
     ),
+    // Le soin de soi (vague 9, A1) : seul dans son intention, sans sélecteur ;
+    // il ne fait pas de son lanceur un soutien.
+    CastableEffect('heal', EnemyEffectTarget.self, role: CastableRole.lead),
   ];
 
   /// La ligne de [castable] qui admet cet effet ; nulle hors de la table.
@@ -587,7 +590,8 @@ enum IntentKind {
   breakArmor,
   summon,
 
-  /// Un soin rendu à un allié (vague 8, A17) : le cœur rose.
+  /// Un soin rendu à un allié (vague 8, A17) ou à soi (vague 9, A25) : le cœur
+  /// rose.
   heal;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits

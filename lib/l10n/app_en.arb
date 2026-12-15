@@ -710,6 +710,14 @@
       "value": { "type": "int" }
     }
   },
+  "intentHealSelfExplanation": "On its turn, {enemy} will heal itself for {value} HP.",
+  "@intentHealSelfExplanation": {
+    "description": "Sentence of the tooltip on an enemy's heal intent aimed at itself.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
   "intentGiveMightExplanation": "On its turn, {enemy} will give {target} {value} Might.",
   "@intentGiveMightExplanation": {
     "description": "Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.",
@@ -1345,6 +1353,13 @@
     "description": "Sheet sentence of an enemy's heal intent; {target} is the bare name of the ally.",
     "placeholders": {
       "target": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "sheetIntentHealSelf": "Will heal itself for {value} HP.",
+  "@sheetIntentHealSelf": {
+    "description": "Sheet sentence of an enemy's heal intent aimed at itself.",
+    "placeholders": {
       "value": { "type": "int" }
     }
   },

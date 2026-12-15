@@ -223,6 +223,27 @@ void main() {
     expect(effective(slime, heal).select!.minLost, 25);
   });
 
+  test('le soin de soi suit m comme l Armure', () {
+    final heal = {'type': 'heal', 'value': 5, 'target': 'self'};
+    final armor = {'type': 'armor', 'value': 5, 'target': 'self'};
+    final slime = at('slime');
+
+    expect(valueOf(slime, heal), valueOf(slime, armor));
+    expect(valueOf(slime, heal), 13);
+    // Le ratio d'attaque du nœud n'y entre pas.
+    final elite = CombatController.scaledEnemy(
+      shipped('slime'),
+      coefficient: 2.5,
+      attackRatio: 0.8,
+      families: registry.encounterRules!.families,
+    );
+    expect(valueOf(elite, heal), 13);
+    // Au moins 1.
+    expect(valueOf(at('slime', m: 0.2), {...heal, 'value': 1}), 1);
+    expect(effective(slime, heal).target, EnemyEffectTarget.self);
+    expect(effective(slime, heal).select, isNull);
+  });
+
   test('telles qu ecrites : vol de vie en %, larcin 5, nombre de coups, '
       'chances', () {
     final slime = at('slime');

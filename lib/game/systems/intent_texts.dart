@@ -338,6 +338,8 @@ abstract final class IntentTexts {
           summon.max,
           value,
         ),
+      IntentKind.heal when intent.lead.target == EnemyEffectTarget.self =>
+        l10n.intentHealSelfExplanation(enemyName, value),
       // Sans cible, la phrase de B268.
       IntentKind.heal => targetName == null
           ? l10n.intentNoAllyExplanation(enemyName)

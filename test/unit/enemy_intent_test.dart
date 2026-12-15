@@ -205,7 +205,7 @@ void main() {
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
               '`lifesteal` → `self`, `steal_gold` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
-              '`apply_status` (`might`) → `ally`',
+              '`apply_status` (`might`) → `ally`, `heal` → `self`',
         ),
         (
           'gain_mana',
@@ -213,7 +213,6 @@ void main() {
           '`gain_mana` vers `self`',
         ),
         for (final (label, json) in <(String, Map<String, dynamic>)>[
-          ('un soin', {'type': 'heal', 'value': 5, 'target': 'self'}),
           (
             'une Puissance vers le heros',
             {
@@ -552,13 +551,6 @@ void main() {
           "`heal` vers `hero` n'est pas un effet d'ennemi",
         ),
         (
-          'un soin vers soi',
-          [
-            {'type': 'heal', 'value': 12, 'target': 'self'},
-          ],
-          "`heal` vers `self` n'est pas un effet d'ennemi",
-        ),
-        (
           'un soin sous 1',
           [
             {...heal, 'value': 0},
@@ -576,6 +568,59 @@ void main() {
             },
           ],
           "`armor` vers `ally` n'est pas un effet d'ennemi",
+        ),
+      ];
+      for (final (label, effects, message) in cases) {
+        expect(() => EnemyIntent.fromJson({'effects': effects}),
+            refusal(message),
+            reason: label);
+      }
+    });
+
+    test('heal vers soi : admis, seul, sans select', () {
+      final heal = {'type': 'heal', 'value': 12, 'target': 'self'};
+      final healing = EnemyIntent.fromJson({
+        'effects': [heal],
+      });
+      expect(healing.lead.line!.role, CastableRole.lead);
+      expect(healing.lead.target, EnemyEffectTarget.self);
+      expect(healing.lead.select, isNull);
+      expect(IntentKind.of(healing.lead), IntentKind.heal);
+      expect(healing.toJson()['effects'], [heal]);
+
+      // (cas, effets, ce que le message dit).
+      final cases = <(String, List<Map<String, dynamic>>, String)>[
+        (
+          'un select',
+          [
+            {
+              ...heal,
+              'select': {'rule': 'most_wounded'},
+            },
+          ],
+          '`select` ne se lit que sur un effet vers `ally`',
+        ),
+        (
+          'suivi d une alteration',
+          [
+            heal,
+            {
+              'type': 'apply_status',
+              'statusId': 'poison',
+              'value': 1,
+              'duration': 3,
+              'target': 'hero',
+            },
+          ],
+          "un complément ne suit qu'un `damage` → `hero` — reçu après `heal`",
+        ),
+        ('apres un coup', [damage(8), heal], "`heal` n'en est pas un"),
+        (
+          'sous 1',
+          [
+            {...heal, 'value': 0},
+          ],
+          '`heal` : `value` est lue par les familles, au moins 1 — reçu 0',
         ),
       ];
       for (final (label, effects, message) in cases) {
@@ -718,7 +763,7 @@ void main() {
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
               '`lifesteal` → `self`, `steal_gold` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
-              '`apply_status` (`might`) → `ally`'),
+              '`apply_status` (`might`) → `ally`, `heal` → `self`'),
         ),
         (
           'un complement en tete',

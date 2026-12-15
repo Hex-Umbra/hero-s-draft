@@ -145,16 +145,20 @@ class DrainStrategy extends EnemyEffectStrategy {
   }
 }
 
-/// `heal` vers l'allié que vise l'intention (bestiaire, vague 8, A11) : ses
-/// PV plus la valeur, bornés à ses PV max comme le vol de vie ; rien sans
-/// cible ni sur une cible à 0 PV (A13). Un soin ne fait reculer aucune phase.
-class HealAllyStrategy extends EnemyEffectStrategy {
-  const HealAllyStrategy();
+/// `heal` vers le lanceur ou vers l'allié que vise l'intention (bestiaire,
+/// vague 8, A11 ; vague 9, A1) : les PV de la cible plus la valeur, bornés à
+/// ses PV max comme le vol de vie ; à pleine vie, le soin est perdu. Vers un
+/// allié, rien sans cible ni sur une cible à 0 PV (A13). Un soin ne fait
+/// reculer aucune phase.
+class HealStrategy extends EnemyEffectStrategy {
+  const HealStrategy();
 
   @override
   void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
-    assert(effect.target == EnemyEffectTarget.ally);
-    final target = cast.allyTarget;
+    assert(effect.target != EnemyEffectTarget.hero);
+    final target = effect.target == EnemyEffectTarget.self
+        ? cast.caster
+        : cast.allyTarget;
     if (target == null) return;
     final stats = target.stats;
     cast.combat.updateEnemy(
@@ -221,5 +225,5 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'steal_gold': StealGoldStrategy(),
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),
-  'heal': HealAllyStrategy(),
+  'heal': HealStrategy(),
 };

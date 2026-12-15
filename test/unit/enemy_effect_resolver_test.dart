@@ -582,6 +582,65 @@ void main() {
     expect(byId('g').phaseIndex, 1);
   });
 
+  EnemyEffect healSelf(int value) => EnemyEffect(
+        CardEffect(type: 'heal', value: value),
+        EnemyEffectTarget.self,
+      );
+
+  test('le soin de soi : borne aux PV max, perdu a pleine vie, aucune phase ne '
+      'recule', () {
+    EnemyInstance healer({required int pv, String? target}) => EnemyInstance(
+          id: 's',
+          data: shaman,
+          stats: EntityStats(maxPv: 40, currentPv: pv, armure: 3, might: 4),
+          intentTargetId: target,
+        );
+
+    // Le lanceur seul, ses PV plus la valeur ; l'Armure reste.
+    board([healer(pv: 10), ally('o1', pv: 20)]);
+    EnemyEffectResolver.resolve(cast('s'), [healSelf(12)]);
+    expect(byId('s').stats.currentPv, 22);
+    expect(byId('s').stats.armure, 3);
+    expect(byId('o1').stats.currentPv, 20, reason: 'aucun allie soigne');
+
+    // Borne aux PV max.
+    EnemyEffectResolver.resolve(cast('s'), [healSelf(100)]);
+    expect(byId('s').stats.currentPv, 40);
+
+    // A pleine vie, le soin est perdu : l'état ne bouge pas.
+    board([healer(pv: 40)]);
+    EnemyEffectResolver.resolve(cast('s'), [healSelf(12)]);
+    expect(byId('s').stats.currentPv, 40);
+
+    // Il ne lit pas la cible d'un allié : il se soigne même avec une cible
+    // posée sur l'instance.
+    board([healer(pv: 10, target: 'o1'), ally('o1', pv: 20)]);
+    EnemyEffectResolver.resolve(cast('s'), [healSelf(5)]);
+    expect(byId('s').stats.currentPv, 15);
+    expect(byId('o1').stats.currentPv, 20);
+
+    // Un lanceur passé en phase 1 sous 50 % y reste, soigné au-dessus.
+    final lich = EnemyData(
+      id: 'lich',
+      maxHp: 50,
+      baseDamage: 6,
+      spritePath: '',
+      intents: [attackIntent(6)],
+      phases: [phaseTest(below: 50, intents: [attackIntent(13)])],
+    );
+    board([
+      EnemyInstance(
+        id: 's',
+        data: lich,
+        stats: EntityStats(maxPv: 50, currentPv: 20, armure: 0, might: 0),
+      ),
+    ]);
+    expect(byId('s').phaseIndex, 1);
+    EnemyEffectResolver.resolve(cast('s'), [healSelf(40)]);
+    expect(byId('s').stats.currentPv, 50);
+    expect(byId('s').phaseIndex, 1);
+  });
+
   test('le renfort : une Puissance au nom du lanceur, a sa valeur effective, '
       'cumulable', () {
     // Le lanceur à m = 2,5, la famille `attack` posée sur la ligne vers un

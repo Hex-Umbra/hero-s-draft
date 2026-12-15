@@ -1028,6 +1028,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentHealSelfExplanation(String enemy, int value) {
+    return 'À son tour, $enemy se soignera de $value PV.';
+  }
+
+  @override
   String intentGiveMightExplanation(String enemy, String target, int value) {
     return 'À son tour, $enemy donnera $value de Puissance à $target.';
   }
@@ -1682,6 +1687,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetIntentHeal(String target, int value) {
     return 'Soignera $target de $value PV.';
+  }
+
+  @override
+  String sheetIntentHealSelf(int value) {
+    return 'Se soignera de $value PV.';
   }
 
   @override

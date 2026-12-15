@@ -1009,6 +1009,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentHealSelfExplanation(String enemy, int value) {
+    return 'On its turn, $enemy will heal itself for $value HP.';
+  }
+
+  @override
   String intentGiveMightExplanation(String enemy, String target, int value) {
     return 'On its turn, $enemy will give $target $value Might.';
   }
@@ -1612,6 +1617,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentHeal(String target, int value) {
     return 'Will heal $target for $value HP.';
+  }
+
+  @override
+  String sheetIntentHealSelf(int value) {
+    return 'Will heal itself for $value HP.';
   }
 
   @override

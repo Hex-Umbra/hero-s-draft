@@ -71,6 +71,7 @@
     { "type": "apply_status", "statusId": "might", "value": "soft" },
     { "type": "apply_status", "statusId": "might", "target": "ally", "value": "attack" },
     { "type": "heal", "target": "ally", "value": "hp" },
+    { "type": "heal", "value": "hp" },
     { "type": "lifesteal", "value": "asWritten" },
     { "type": "steal_gold", "value": "asWritten" },
     { "type": "summon", "value": "asWritten" }

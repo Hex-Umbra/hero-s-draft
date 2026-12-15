@@ -369,6 +369,8 @@ class EnemySheetView {
       IntentKind.breakArmor => l10n.sheetIntentBreakArmor(value),
       IntentKind.summon =>
         l10n.sheetIntentSummon(summon!.name, summon.current, summon.max),
+      IntentKind.heal when intent.lead.target == EnemyEffectTarget.self =>
+        l10n.sheetIntentHealSelf(value),
       // Sans cible, la phrase de B268.
       IntentKind.heal => targetName == null
           ? l10n.sheetIntentNoAlly

@@ -1649,6 +1649,12 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will heal {target} for {value} HP.'**
   String intentHealExplanation(String enemy, String target, int value);
 
+  /// Sentence of the tooltip on an enemy's heal intent aimed at itself.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will heal itself for {value} HP.'**
+  String intentHealSelfExplanation(String enemy, int value);
+
   /// Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.
   ///
   /// In en, this message translates to:
@@ -2452,6 +2458,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will heal {target} for {value} HP.'**
   String sheetIntentHeal(String target, int value);
+
+  /// Sheet sentence of an enemy's heal intent aimed at itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Will heal itself for {value} HP.'**
+  String sheetIntentHealSelf(int value);
 
   /// Sheet sentence of an enemy's Might given to an ally.
   ///
