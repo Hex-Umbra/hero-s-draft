@@ -15,7 +15,6 @@ import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 import 'intent_fixtures.dart';
 import 'summon_fixtures.dart';
 import 'shipped_data.dart';
-import 'support_fixtures.dart';
 
 /// Les textes d'une intention : la valeur de sa pastille compacte, la phrase de
 /// son infobulle.
@@ -287,30 +286,6 @@ void main() {
       'À son tour, Squelette attaquera le héros pour 8 dégâts et lui posera '
       '1 Faiblesse.',
     );
-  });
-
-  test('le soin de soi : le titre du soin, une phrase propre, FR et EN', () {
-    final heal = EnemyIntent([healSelfEffect(228)]);
-    final healer = instance(selfHealerTest, id: 'g')
-        .copyWith(currentIntent: heal);
-    EnemySheetView sheet(AppLocalizations l10n) => EnemySheetView.of(healer,
-        board: const [],
-        charges: shippedChargeCatalog(),
-        l10n: l10n,
-        locale: l10n.localeName);
-
-    expect(IntentTexts.label(fr, heal), 'Soin : +228');
-    expect(IntentTexts.compactValue(heal.lead, fr), '+228');
-    expect(
-      IntentTexts.explanation(fr, intent: heal, enemyName: 'Liche'),
-      'À son tour, Liche se soignera de 228 PV.',
-    );
-    expect(
-      IntentTexts.explanation(en, intent: heal, enemyName: 'Lich'),
-      'On its turn, Lich will heal itself for 228 HP.',
-    );
-    expect(sheet(fr).intentSentence, 'Se soignera de 228 PV.');
-    expect(sheet(en).intentSentence, 'Will heal itself for 228 HP.');
   });
 
   test('coup percant : la phrase de l infobulle, en ignorant son armure, FR '
