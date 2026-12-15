@@ -401,7 +401,8 @@ def layer(size, colour):
 
 def write(name, layers, out_aseprite, surfaces, palette):
     """Assemble le .aseprite sur sa palette, verifie apres aller-retour dans Aseprite. Les couleurs
-    des calques qui n'y sont pas (celles du decor d'un apercu) s'ajoutent a sa suite."""
+    des calques qui n'y sont pas (celles du decor d'un apercu) s'ajoutent a sa suite, une couleur
+    transparente (l'ombre large d'un boss) avec son alpha."""
     check_independent(layers, surfaces)
     flat = Image.new("RGBA", layers[0][1].size, (0, 0, 0, 0))
     entries = []
@@ -414,7 +415,7 @@ def write(name, layers, out_aseprite, surfaces, palette):
     flat.save(ref)
     colours = list(palette)
     for _, im in layers:
-        colours += sorted({c[:3] for c in im.get_flattened_data() if c[3]} - set(colours))
+        colours += sorted({c[:3] if c[3] == 255 else c for c in im.get_flattened_data() if c[3]} - set(colours))
     assert len(colours) <= 255, f"{len(colours)} couleurs : un .aseprite indexe n'en tient que 255"
     build(write_manifest(name, [dict(out=out_aseprite, ref=ref, w=flat.width, h=flat.height,
                                      palette=[list(c) for c in colours], layers=entries)]))

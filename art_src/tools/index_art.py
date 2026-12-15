@@ -9,6 +9,7 @@ une image, on relance l'outil et l'index suit.
 Une image se reconnait a son dossier et a son nom :
 - un sprite : sprites/<famille>/tier_<n>/<nom>.aseprite, avec son apercu <nom>_<lieu>.aseprite ;
   une forme qui a son brief (<nom>_<forme>_brief.md, comme slime_givre) est un sprite, pas un apercu ;
+- un boss : sprites/<famille>/boss/<nom>.aseprite, rendu comme un sprite ;
 - un heros : sprites/heros/<classe>/<nom>.aseprite, sans tier ;
 - un fond de fenetre : fonds/<lieu>/<nom>.aseprite ;
 - un decor d'ecran : decors/<lieu>/<ecran>/<nom>_detail.aseprite ;
@@ -70,7 +71,7 @@ def cell(path, kind):
 def sprites():
     rows = []
     tiers = [(f, "{} · {}".format(*f.replace(os.sep, "/").split("/")[-2:]).replace("_", " "))
-             for f in sorted(glob.glob(os.path.join(ART, "sprites", "*", "tier_*")))]
+             for f in sorted(p for rank in ("tier_*", "boss") for p in glob.glob(os.path.join(ART, "sprites", "*", rank)))]
     heroes = [(f, f"héros · {os.path.basename(f)}") for f in sorted(glob.glob(os.path.join(ART, "sprites", "heros", "*")))
               if os.path.isdir(f)]
     for folder, label in tiers + heroes:
@@ -150,7 +151,7 @@ def main():
         "",
         "| Catégorie | Dossier | Ce que c'est | Images |",
         "|:---|:---|:---|:---|",
-        f"| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/`, `sprites/heros/<classe>/` | Une créature ou un héros détouré, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | {len(s)} |",
+        f"| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/`, `sprites/<famille>/boss/`, `sprites/heros/<classe>/` | Une créature ou un héros détouré, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | {len(s)} |",
         f"| [Fonds de fenêtre](#fonds-de-fenêtre) | `fonds/<lieu>/` | L'image derrière une créature, dans la fenêtre de son cadre, en 128 × 192 | {len(w)} |",
         f"| [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | {len(b)} |",
         f"| [Décors de la première méthode](#décors-de-la-première-méthode) | `decors/{OLD}/<thème>/` | Trois décors en 320 × 180, gardés à part : aucun n'est repris tel quel | {len(o)} |",

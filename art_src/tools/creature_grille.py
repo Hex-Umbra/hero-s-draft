@@ -1,7 +1,7 @@
 """La grille fine x1 : une figure generee, detouree par son masque, ramenee a sa taille de sprite.
 
     python creature_grille.py <figure.png> <masque.png> <sprite.aseprite> (--gabarit CODE | [--taille-h N | --hauteur H] [--taille-l N | --largeur L])
-                              [--couleurs 24] [--pieds R] [--sans-ombre]
+                              [--couleurs 24] [--pieds R] [--sans-ombre | --ombre-corps]
 
 Un pixel d'art vaut un pixel d'ecran en 1080p (decision du proprietaire du 27/11/2026). La figure est
 rognee sur son masque (comfy_masque.py, BiRefNet), puis reduite jusqu'a tenir dans sa boite : une hauteur et une
@@ -19,6 +19,10 @@ le sol a MARGE pixels du bas du canevas, le centre au milieu de sa largeur.
 Les pieds sont la rangee la plus basse de la silhouette ; --pieds R les donne, en rangee du sprite, quand
 une arme ou une queue descend plus bas qu'eux. Ecrit aussi .work/<nom>_grille.png, le sprite a plat, et
 affiche sa taille, ses couleurs et ses traits d'un pixel de large.
+
+--ombre-corps pose l'ombre sous tout le corps, large et transparente, plus dense au milieu (decision du proprietaire
+du 15/12/2026, la Mere des araignees) : pour une grande bete dont les pattes se posent a des hauteurs differentes, que
+l'ombre ordinaire, calculee sur les seules pattes les plus basses, fait flotter.
 """
 import argparse
 import math
@@ -121,6 +125,15 @@ def shadow_cells(alpha, feet_row):
     return cx, cy, rx, ry
 
 
+
+def body_shadow(alpha, feet_row):
+    """L'ombre sous tout le corps : deux ellipses, (cx, cy, rx, ry, alpha), a la mesure de la largeur ; la plus dense d'abord."""
+    cx, _, _, _ = shadow_cells(alpha, feet_row)
+    rx, ry = 0.42 * alpha.width, 0.064 * alpha.width
+    cy = feet_row + 5 - ry  # elle finit 5 pixels sous la ligne de sol, dans la marge
+    return [(cx, cy + 0.1 * ry, 0.74 * rx, 0.66 * ry, 155), (cx, cy, rx, ry, 80)]
+
+
 def thin_pixels(alpha):
     """Les pixels opaques sans voisin opaque a gauche et a droite, ou en haut et en bas : un trait d'un pixel."""
     al = alpha.load()
@@ -146,7 +159,9 @@ def main():
     wide.add_argument("--largeur", type=int, help="une largeur maximale hors de l'echelle, en pixels d'art")
     ap.add_argument("--couleurs", type=int, default=24, help="la palette propre, apres la fusion des plus proches (24 par defaut)")
     ap.add_argument("--pieds", type=int, help="la rangee des pieds dans la creature, si une arme ou une queue descend plus bas")
-    ap.add_argument("--sans-ombre", action="store_true", help="un calque Ombre vide : pour une creature qui ne touche pas le sol")
+    under = ap.add_mutually_exclusive_group()
+    under.add_argument("--sans-ombre", action="store_true", help="un calque Ombre vide : pour une creature qui ne touche pas le sol")
+    under.add_argument("--ombre-corps", action="store_true", help="une ombre large et transparente sous tout le corps : pour une grande bete")
     a = ap.parse_args()
     given = [v is not None for v in (a.taille_h, a.hauteur, a.taille_l, a.largeur)]
     if a.gabarit:
@@ -174,12 +189,15 @@ def main():
     dark = min(palette, key=lambda v: _lab(v)[0])
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sp = shadow.load()
-    if not a.sans_ombre:
+    ellipses = body_shadow(alpha, feet_row) if a.ombre_corps else [] if a.sans_ombre else [(cx, cy, rx, ry, 255)]
+    if ellipses:
         for gy in range(H):
             for gx in range(W):
                 x, y = gx - ox, gy - oy
-                if math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry) < 1:
-                    sp[gx, gy] = dark + (255,)
+                for ex, ey, erx, ery, opacity in ellipses:
+                    if math.hypot((x + 0.5 - ex) / erx, (y + 0.5 - ey) / ery) < 1:
+                        sp[gx, gy] = dark + (opacity,)
+                        break
     body = small.convert("RGBA")
     body.putalpha(alpha)
     creature = Image.new("RGBA", (W, H), (0, 0, 0, 0))
