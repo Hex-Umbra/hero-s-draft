@@ -69,7 +69,7 @@ T : tranchée par les huit filtres (orchestration §5), confirmée par l'orchest
 |:---:|:---|:---:|:---|:---|
 | C1 | La liste, les noms, les familles | P | Ceux de B274 et B275 ; tier 5, une place ; la famille ne s'écrit pas en donnée | **B273** à **B275** |
 | C2 | Les dossiers | T | `liche_mineure`, `bourreau`, `cavalier_mort`, `golem_moine`, `demon_enchaine` ; l'id suit le nom en jeu, seul `art_src/` garde `golem_runique` | 5, 1 (B275) |
-| C3 | Les valeurs | P | Celles de B281 à m = 1 ; ni `xp` ni `gold` ; `pierce` 100 pour la Lance d'âme ; `duration` 2 pour la marque ; l'esquive 15, comme le trait du Kobold éclaireur | **B281**, B276 |
+| C3 | Les valeurs | P | Celles de B281 à m = 1 ; ni `xp` ni `gold` ; `pierce` 100 pour la Lance d'âme ; `duration` 2 pour la marque ; l'esquive 15, à la forme du trait du Kobold éclaireur (une chance, à tout rang) | **B281**, B276 |
 | C4 | `baseDamage` | T | Le plus petit coup unique de toutes ses listes, sinon ce coup se jouerait à la Puissance de frappe (`enemy_instance.dart:150`, `combat_controller.dart:233`) : **Liche 16**, Bourreau 30, **Cavalier 15**, Golem 14, **Démon 10**. Le catalogue écrit 22, 18 et 24 : à l'acte 21, la Lance d'âme jouerait 418 au lieu de 304, la Charge 342 au lieu de 285, le Coup de chaîne 456 au lieu de 190. Ni la marque, ni les Griffes, à deux coups, n'ont ce plancher | 1 (B281) |
 | C5 | Le Bourreau | P | Un cycle de deux : l'élan, puis 30. Acte 21 : 1 900 PV, 570 | **B278**, B281 |
 | C6 | Le Cavalier | P | Un cycle de deux : la marque, puis la Charge ; seul, sa marque frappe avant qu'il pose la suivante. Acte 21 : 1 140 PV, 342, 285 | **B276**, B281 |
