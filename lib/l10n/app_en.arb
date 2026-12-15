@@ -750,7 +750,7 @@
   },
   "intentLabelValue": "{name}: {value}",
   "@intentLabelValue": {
-    "description": "Tooltip label of a wind-up intent: its own name, or the kind name, then the damage of the blow that follows.",
+    "description": "Tooltip label of a wind-up or a mark intent: its own name, or the kind name, then the damage of the blow that follows.",
     "placeholders": {
       "name": { "type": "String" },
       "value": { "type": "int" }

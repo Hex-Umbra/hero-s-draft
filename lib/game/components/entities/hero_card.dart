@@ -220,7 +220,7 @@ class HeroCard extends CombatEntity with TapCallbacks {
 
   /// Une marque a frappé dans la transition (bestiaire, vague 9, A31) : elle
   /// part dans l'écriture de son coup. La fin du combat en retire aussi, sans
-  /// coup : aucune perte de PV, rien ne se montre.
+  /// coup : aucune perte de PV, donc aucun crane.
   static bool _markStruck(EntityStats oldStats, EntityStats newStats) =>
       newStats.statuses.where(MarkRules.isMark).length <
       oldStats.statuses.where(MarkRules.isMark).length;

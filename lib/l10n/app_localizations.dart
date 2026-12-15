@@ -1680,7 +1680,7 @@ abstract class AppLocalizations {
   /// **'{name}: {value}×{hits}'**
   String intentLabelHits(String name, int value, int hits);
 
-  /// Tooltip label of a wind-up intent: its own name, or the kind name, then the damage of the blow that follows.
+  /// Tooltip label of a wind-up or a mark intent: its own name, or the kind name, then the damage of the blow that follows.
   ///
   /// In en, this message translates to:
   /// **'{name}: {value}'**

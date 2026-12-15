@@ -244,6 +244,30 @@ void main() {
     expect(effective(slime, heal).select, isNull);
   });
 
+  test('la marque suit l attaque, sa duree telle qu ecrite', () {
+    final mark = {
+      'type': 'apply_status',
+      'statusId': 'mark',
+      'value': 5,
+      'duration': 3,
+      'target': 'hero',
+    };
+    // Un coup a deux frappes : il n'a pas le plancher de la Puissance de
+    // frappe, la marque non plus.
+    final blow = {'type': 'damage', 'value': 5, 'hits': 2, 'target': 'hero'};
+    final elite = CombatController.scaledEnemy(
+      shipped('slime'),
+      coefficient: 2.5,
+      attackRatio: 0.8,
+      openTierSteps: 2,
+      families: registry.encounterRules!.families,
+    );
+
+    expect(valueOf(elite, mark), valueOf(elite, blow));
+    expect(valueOf(elite, mark), isNot(valueOf(at('slime'), mark)));
+    expect(effective(elite, mark).effect.duration, 3);
+  });
+
   test('telles qu ecrites : vol de vie en %, larcin 5, nombre de coups, '
       'chances', () {
     final slime = at('slime');
