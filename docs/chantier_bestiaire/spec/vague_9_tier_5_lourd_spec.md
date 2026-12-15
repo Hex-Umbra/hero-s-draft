@@ -82,7 +82,7 @@ T : tranchée par les huit filtres (orchestration §5), confirmée par l'orchest
 | C13 | Le contrôle des tirages | T | Le test du tier 4 (`test/encounter_system_test.dart:1166`) s'étend au tier 5, les actes lus dans `tierOpeningActs` et `nodeActOffsets` ; aucun chiffre livré. `openingActs` porte déjà 21 ; mesuré, le tier 5 fait 16,3 % des tirages à l'acte 21 | 1 (B273, B60) |
 | C14 | Ce qui garde les valeurs | T | Aucun test neuf (§6.5, règle 2) : « a m = 1 et k = 0, chaque valeur est celle du fichier » rougit sur un `baseDamage` trop haut ; la revue lit les cinq fichiers contre C1 à C10 | 1 |
 | C15 | Les textes | P | Ceux du §2.4 | **B284**, B275, B280 |
-| C16 | Les épées d'un renfort au-dessus d'un très grand ennemi | T | Elles sortent par le haut de l'écran en une demi-seconde (le Bourreau qui lève sa hache, un Cavalier renforcé) : un point du cahier des tests manuels de la partie 2, constat à regarder, sans correction prévue | 1 (B282, B285), 7 |
+| C16 | Les épées d'un renfort au-dessus d'un très grand ennemi | T | Vu au jeu (tâche 9) : elles sortent par le haut en une demi-seconde pour un grand ennemi **au sommet de l'arc** (le Bourreau, la Liche), jamais au bord ; un Cavalier renforcé n'est pas concerné, elles montent au-dessus du Chaman qui lance. Un point du cahier des tests manuels, sans correction prévue | 1 (B282, B285), 7 |
 
 ### 2.4. Les textes retenus
 

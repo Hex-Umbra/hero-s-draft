@@ -9,6 +9,7 @@
 | Partie | Commits de code | Tests | `dart analyze` |
 |:---|:---|:---|:---|
 | Partie 1 — le soin de soi, l'élan (un coup annoncé un tour plus tôt), la marque (un statut à échéance qui frappe avant la phase ennemie), sa languette, son médaillon et son coup, les gardes d'un combat fini, le bouton de debug | 8 commits (`8339836b..4fb00f3f`), correction de la revue d'ensemble comprise ; revue par tâche pour la tâche 4 (la marque et la fin du combat, à risque) et la tâche 5 (l'écran), approuvées sans critique ni important ; revue d'ensemble « prête après corrections », sans critique ni important | 2188 → **2216** | propre |
+| Partie 2 — les quatorze images, les cinq `enemy.json` (Liche mineure, Bourreau, Cavalier de la mort, Golem moine, Démon enchaîné), le test des tirages étendu au tier 5 | 2 commits (`02c7cb98..5bdc6982`) ; une seule revue neuve pour la tâche 8, à risque, et l'ensemble de la partie : « prête », aucun constat dans la donnée ; les cinq joués dans l'application Windows, un cycle entier chacun, actes 21 et 18 | 2216 → **2216** | propre |
 
 Version visée `0.6.9`, base `ada74adc` (`main`). Les outils : Superpowers 7.0.0 (`bb92a77`), Claude Code 2.1.340.
 
@@ -48,3 +49,15 @@ Aucune décision absente au sens du README §6.5.
 | 5 | La bannière couvre la barre du héros quand la marque frappe : laissé au propriétaire, au test | la perte se lit aux nombres flottants |
 | 6 | Le rouge du test n'a pas été vu avant le code | un test qui ne garderait rien ; relu en revue d'ensemble |
 | revue | Corrigés : la famille livrée de la marque n'avait aucun test, une description d'ARB, un commentaire. Laissés : un crâne qui peut passer sur le bouclier précédent à trois marques du même soir ; un élan devant un coup perçant ou à complément, qui ne dirait que le montant ; un élan qui ne s'écrit pas par le seul formulaire de l'éditeur | des gênes brèves, ou sans ennemi livré |
+
+### 2.3. À l'écriture et à l'implémentation de la partie 2
+
+Aucune décision absente ; aucune question P ni D.
+
+| Question | Cl. | Choix | Coût s'il est faux |
+|:---|:---:|:---|:---|
+| La revue de la tâche 8 et celle de la partie | T | Une seule, par un agent neuf : deux tâches de code, 34 Ko de diff, la tâche 9 n'écrit rien | un regard neuf au lieu de deux |
+| L'esquive du Cavalier | T | 15 (B281) ; « comme le Kobold éclaireur », qui est à 20, ne valait que pour la forme du trait ; C3 reformulée | 5 points d'esquive |
+| C16, les épées d'un renfort | T | Rectifiée sur le constat du jeu : un grand ennemi au sommet de l'arc seulement | aucun |
+| Deux ombres mal posées : le Démon à genoux, une quinzaine de pixels trop basse ; le Cavalier, sous ses seuls sabots avant | T | Laissées : sprites validés par le propriétaire, `art_src` hors de la vague ; au cahier manuel | une retouche après le test, comme à la vague 8 |
+| Un soin de soi n'affiche aucun nombre ; la pastille d'un ennemi gelé redevient rouge une demi-seconde | T | Laissés : antérieurs à la vague ; au cahier et à la file | deux gênes d'écran |
