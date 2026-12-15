@@ -335,7 +335,7 @@ void main() {
     expect(jsonOf(enemy.currentIntents), jsonOf(data.intents));
 
     // Aucun des fichiers livrés ne porte de phase (A1), hors l'Ogre et la
-    // Gargouille de la vague 6 (B10).
+    // Gargouille de la vague 6 (B10), et le Démon de la vague 9 (B280).
     final registry = await loadGameDataRegistry(rootBundle);
     expect(registry.enemies, isNotEmpty);
     expect(
@@ -343,7 +343,7 @@ void main() {
         for (final shipped in registry.enemies)
           if (shipped.phases.isNotEmpty) shipped.id,
       },
-      {'ogre_bourrin', 'gargouille_animee'},
+      {'ogre_bourrin', 'gargouille_animee', 'demon_enchaine'},
     );
     for (final shipped in registry.enemies) {
       expect(

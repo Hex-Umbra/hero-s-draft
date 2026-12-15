@@ -2012,6 +2012,7 @@ void main() {
             if (e.traits.isNotEmpty) e.id,
         },
         {
+          'cavalier_mort',
           'kobold_eclaireur',
           'rat_alpha',
           'slime_braise',
@@ -2031,6 +2032,7 @@ void main() {
           'elementaire_foudre',
           'elementaire_givre',
           'gobelin',
+          'golem_moine',
           'harpie',
           'slime_braise',
           'slime_givre',
