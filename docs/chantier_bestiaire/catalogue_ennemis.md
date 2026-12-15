@@ -119,7 +119,7 @@ Liste fixée. **Les neuf sont livrés en `0.6.4`** (vague 4, sur la branche `fea
 
 - **Le Bandit de grand chemin** : son larcin est passé au Gobelin (B49) ; il pourrait revenir comme une forme plus haute de la famille Gobelin.
 - **Les boss** forment un tier à part (B47), et leur fiche est à écrire. **Les trois de la forêt**, choisis par le propriétaire le 15/12 ([cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §2), dans l'ordre de leur liste :
-  - **la Mère des araignées** — sprite ✅ 15/12, 639 × 384, une vieille araignée géante vue de face, à l'abdomen en plaques, [brief](../../art_src/sprites/araignee/boss/mere_araignees_brief.md) ; un seul sprite pour l'instant, la phase 2 se tranche avec ses mécaniques ; **ses œufs**, des ennemis que le joueur peut attaquer — sprite ❌ ;
+  - **la Mère des araignées** — sprite ✅ 15/12, 639 × 384, une vieille araignée géante vue de face, à l'abdomen en plaques, [brief](../../art_src/sprites/araignee/boss/mere_araignees_brief.md) ; un seul sprite pour l'instant, la phase 2 se tranche avec ses mécaniques ; **ses œufs**, la Couvée, des ennemis que le joueur peut attaquer — sprites ✅ 16/12, trois versions de 3, 4 et 5 œufs (126 × 77, 149 × 91, 174 × 94), des sacs de soie ronds dans une toile, [brief](../../art_src/sprites/araignee/boss/couvee_brief.md) ; ce qui choisit la version se tranche avec les mécaniques ;
   - **le Roi des slimes** — sprite ❌ ;
   - **le Seigneur cornu** — sprite ❌.
 
