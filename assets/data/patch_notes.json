@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.6.9",
+    "date": "2026-12-15",
+    "title": "Les Lourds Sortent de l'Ombre",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "Cinq nouveaux ennemis rejoignent le bestiaire dès l'acte 21, dès l'acte 18 chez les élites et les boss : la Liche mineure, le Bourreau, le Cavalier de la mort, le Golem moine et le Démon enchaîné.",
+          "La Marque : des dégâts annoncés qui tombent à la fin d'un tour donné. L'Armure les absorbe, et ils tombent même si celui qui l'a posée est mort.",
+          "Le Bourreau lève sa hache : un très gros coup, montré un tour avant qu'il ne tombe.",
+          "La Liche mineure se soigne, et l'un de ses coups traverse l'Armure.",
+          "Le Golem moine pose Feu, Gel et Foudre tour à tour.",
+          "Le Démon enchaîné change deux fois de forme au fil du combat."
+        ]
+      },
+      {
+        "category": "Corrections",
+        "emoji": "🐛",
+        "entries": [
+          "Mourir pendant le tour des ennemis ne peut plus donner la victoire."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.8",
     "date": "2026-12-12",
     "title": "Le Carnet des Testeurs",
