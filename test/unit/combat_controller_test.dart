@@ -18,6 +18,7 @@ import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/game/game_constants.dart';
 import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
+import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/game/systems/charge_rules.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
@@ -28,6 +29,7 @@ import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/game/controllers/debug_run_controller.dart';
 import 'package:roguelike_card_game/game/services/debug_actions.dart';
+import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'enemy_phase_helper.dart';
@@ -1153,6 +1155,352 @@ void main() {
         expect(combat.currentState.turnCount, turn + 1);
         expect(run.currentState.heroStats.currentPv, 52);
         expect(deck.state.hand, hasLength(5));
+      });
+
+      StatusEffect mark(int value, int duration) =>
+          EffectResolver.createStatus('mark', value, duration)!;
+
+      /// [stats], 3 points de Feu poses : 12 degats a la premiere vague.
+      EntityStats burning(EntityStats stats) => ChargeRules.pose(
+            stats,
+            shippedChargeCatalog()['burn']!,
+            3,
+            ChargeBearer.enemy,
+          );
+
+      void oneFoe(EntityStats stats, {EnemyIntent? intent}) =>
+          combat.state = CombatState(
+            enemies: [
+              EnemyInstance(
+                id: 'A',
+                data: goblinData,
+                stats: stats,
+                currentIntent: intent,
+              ),
+            ],
+            turnPhase: TurnPhase.player,
+          );
+
+      test(
+          'le heros tue par la marque : ni Feu, ni Poison, ni nettoyage, ni '
+          'action, ni tour ; le dernier ennemi en feu ne donne pas la victoire',
+          () {
+        run.updateHeroStats((s) => s.copyWith(currentPv: 10, currentMana: 0));
+        run.addStatus(mark(40, 1));
+        oneFoe(
+          burning(EntityStats(maxPv: 5, currentPv: 5, armure: 0, might: 5)
+              .addStatus(status('poison', 3))),
+          intent: attackIntent(5),
+        );
+
+        expect(combat.strikeNextMark(), isTrue);
+        expect(run.currentState.isDead, isTrue);
+        final combatThen = combat.currentState;
+        final runThen = run.currentState;
+
+        expect(combat.strikeNextMark(), isFalse);
+        expect(combat.startEnemyTurn(), isFalse);
+        expect(combat.resolveNextFireWave(), isFalse);
+        combat.resolveEnemyStatuses();
+        expect(combat.enemyActions(), isEmpty);
+        endEnemyPhase();
+
+        // Plus aucun pas n ecrit, ni chez les ennemis ni chez le heros.
+        expect(combat.currentState, same(combatThen));
+        expect(run.currentState, same(runThen));
+        expect(combat.currentState.enemies.single.stats.currentPv, 5);
+        expect(combat.currentState.isCombatEnded, isFalse);
+        expect(combat.currentState.isVictory, isFalse);
+        expect(deck.state.hand, isEmpty);
+      });
+
+      test('le dernier ennemi mort au tour du heros, la marque ne frappe pas',
+          () {
+        run.addStatus(mark(40, 1));
+        oneFoe(EntityStats(maxPv: 20, currentPv: 0, armure: 0, might: 0));
+        combat.cleanDeadEnemies();
+        expect(combat.currentState.isVictory, isTrue);
+        final combatThen = combat.currentState;
+        final runThen = run.currentState;
+
+        runEnemyPhase(combat);
+        endEnemyPhase();
+
+        expect(combat.currentState, same(combatThen));
+        expect(run.currentState, same(runThen));
+        expect(run.currentState.heroStats.currentPv, 100);
+      });
+
+      test('la marque frappe, puis le Feu tue le dernier ennemi : victoire',
+          () {
+        run.addStatus(mark(40, 1));
+        oneFoe(burning(
+            EntityStats(maxPv: 12, currentPv: 12, armure: 0, might: 0)));
+
+        runEnemyPhaseStart(combat);
+
+        expect(run.currentState.heroStats.currentPv, 60);
+        expect(combat.currentState.isCombatEnded, isTrue);
+        expect(combat.currentState.isVictory, isTrue);
+      });
+
+      test(
+          'sur un ennemi, la meme regle a la fin de sa phase ; le dernier '
+          'mort, ni tirage, ni tour', () {
+        final announced = guardIntent(10);
+        oneFoe(
+          EntityStats(maxPv: 50, currentPv: 50, armure: 0, might: 0)
+              .addStatus(mark(30, 2))
+              .addStatus(mark(60, 3)),
+          intent: announced,
+        );
+        EnemyInstance a() => combat.currentState.enemies.single;
+        void phase({EnemyIntent? intent}) {
+          if (intent != null) {
+            combat.updateEnemy(a().copyWith(currentIntent: intent));
+          }
+          runEnemyPhase(combat);
+          expect(a().stats.statuses.map((s) => s.value).last, 60);
+          endEnemyPhase();
+        }
+
+        phase();
+        expect(a().stats.currentPv, 50);
+
+        // Son Armure, gagnee dans la phase, en absorbe 10.
+        phase(intent: guardIntent(10));
+        expect(a().stats.currentPv, 30);
+        expect(a().stats.armure, 0);
+        expect(a().stats.statuses.single.duration, 1);
+
+        final turn = combat.currentState.turnCount;
+        final hand = deck.state.hand;
+        phase(intent: guardIntent(10));
+        expect(combat.currentState.enemies, isEmpty);
+        expect(combat.currentState.isVictory, isTrue);
+        expect(combat.currentState.turnCount, turn);
+        expect(deck.state.hand, same(hand));
+      });
+
+      test('une marque tue un ennemi : il part avant le tirage des autres',
+          () {
+        final announced = attackIntent(5);
+        combat.state = CombatState(
+          enemies: [
+            for (final id in ['A', 'B'])
+              EnemyInstance(
+                id: id,
+                data: goblinData,
+                stats:
+                    EntityStats(maxPv: 20, currentPv: 20, armure: 0, might: 5),
+                currentIntent: announced,
+              ),
+          ],
+          turnPhase: TurnPhase.player,
+        );
+        combat.updateEnemyStats(
+          'A',
+          combat.currentState.enemies.first.stats.addStatus(mark(20, 1)),
+        );
+        final turn = combat.currentState.turnCount;
+
+        runEnemyPhase(combat);
+        endEnemyPhase();
+
+        expect(combat.currentState.enemies.single.id, 'B');
+        expect(combat.currentState.defeatedEnemies.single.id, 'A');
+        expect(
+          combat.currentState.enemies.single.currentIntent,
+          same(goblinData.intents.first),
+        );
+        expect(combat.currentState.turnCount, turn + 1);
+      });
+    });
+
+    group('La marque', () {
+      late ProviderContainer container;
+      late CombatController combat;
+      late RunController run;
+
+      setUp(() {
+        container = ProviderContainer(
+          overrides: [shippedChargeOverride(), shippedEncounterRulesOverride()],
+        );
+        combat = container.read(combatProvider.notifier);
+        run = container.read(runProvider.notifier);
+        run.startNewRun(paladinHero);
+      });
+
+      tearDown(() => container.dispose());
+
+      EnemyIntent markIntent(int value, int duration) => EnemyIntent([
+            EnemyEffect(
+              CardEffect(
+                type: 'apply_status',
+                value: value,
+                statusId: 'mark',
+                duration: duration,
+              ),
+              EnemyEffectTarget.hero,
+            ),
+          ]);
+
+      EnemyInstance foe(String id, {EnemyIntent? intent, int armor = 0}) =>
+          EnemyInstance(
+            id: id,
+            data: goblinData,
+            stats:
+                EntityStats(maxPv: 20, currentPv: 20, armure: armor, might: 0),
+            currentIntent: intent,
+          );
+
+      void fight(List<EnemyInstance> row) => combat.state =
+          CombatState(enemies: row, turnPhase: TurnPhase.player);
+
+      void markHero(int value, int duration) =>
+          run.addStatus(EffectResolver.createStatus('mark', value, duration)!);
+
+      EntityStats hero() => run.currentState.heroStats;
+      List<(int, int)> marks() => [
+            for (final s in hero().statuses)
+              if (s.id == 'mark') (s.value, s.duration),
+          ];
+
+      for (final stepped in [true, false]) {
+        test(
+            'posee en phase ennemie pour deux tours, elle frappe a la fin du '
+            'deuxieme tour du heros, pas avant, que le pas soit appele avant '
+            'startEnemyTurn ou par lui (${stepped ? 'avant' : 'par lui'})', () {
+          /// La fin du tour du heros ; rend le nombre de coups vus par le pas.
+          int endHeroTurn() {
+            var struck = 0;
+            if (stepped) {
+              while (combat.strikeNextMark()) {
+                struck++;
+              }
+              // Un pas de plus, la phase ouverte, ne decompte plus.
+              expect(combat.strikeNextMark(), isFalse);
+            }
+            combat.startEnemyTurn();
+            return struck;
+          }
+
+          void nextTurn() {
+            combat.endEnemyTurn();
+            combat.startPlayerTurn();
+          }
+
+          fight([foe('A', intent: markIntent(40, 2))]);
+          endHeroTurn();
+          combat.resolveEnemyIntent('A');
+          expect(marks(), [(40, 2)]);
+          nextTurn();
+          expect(marks(), [(40, 2)]);
+
+          expect(endHeroTurn(), 0);
+          expect(marks(), [(40, 1)]);
+          expect(hero().currentPv, 100);
+          nextTurn();
+
+          expect(endHeroTurn(), stepped ? 1 : 0);
+          expect(marks(), isEmpty);
+          expect(hero().currentPv, 60);
+        });
+      }
+
+      // Le pas court a chaque fin de tour : sans marque, il laisse a
+      // `startEnemyTurn` l ouverture d aujourd hui.
+      test('sans marque, le pas n ecrit rien', () {
+        fight([foe('A', armor: 5)]);
+        final combatThen = combat.currentState;
+        final runThen = run.currentState;
+
+        expect(combat.strikeNextMark(), isFalse);
+
+        expect(combat.currentState, same(combatThen));
+        expect(run.currentState, same(runThen));
+      });
+
+      test(
+          'l Armure du tour l absorbe ; ni critique, ni Vulnerable, ni '
+          'Foudre, ni Ferveur', () {
+        run.startNewRun(
+          paladinHero,
+          PassiveData(
+            id: 'fervor',
+            trigger: RelicTrigger.onDamageTaken,
+            effectType: 'fervor',
+            value: 1,
+            duration: 2,
+          ),
+        );
+        run.updateHeroStats(
+          (s) => ChargeRules.pose(
+            s.copyWith(armure: 26, critChance: 100),
+            shippedChargeCatalog()['shock']!,
+            3,
+            ChargeBearer.hero,
+          ),
+        );
+        run.addStatus(EffectResolver.createStatus('vulnerable', 2, 3)!);
+        markHero(40, 1);
+        fight([foe('A')]);
+
+        expect(combat.strikeNextMark(), isTrue);
+
+        expect(hero().armure, 0);
+        expect(hero().currentPv, 100 - (40 - 26));
+        expect(hero().lastActionWasCrit, isFalse);
+        expect(hero().chargeHits, isEmpty);
+        expect(hero().statuses.where((s) => s.id == 'might'), isEmpty);
+      });
+
+      test(
+          'deux marques du meme soir frappent en deux pas, dans l ordre de '
+          'pose ; la seconde ne frappe pas un mort', () {
+        markHero(10, 1);
+        markHero(5, 2);
+        markHero(20, 1);
+        fight([foe('A')]);
+
+        expect(combat.strikeNextMark(), isTrue);
+        expect(hero().currentPv, 90);
+        expect(marks(), [(5, 1), (20, 0)]);
+        expect(combat.strikeNextMark(), isTrue);
+        expect(hero().currentPv, 70);
+        expect(marks(), [(5, 1)]);
+        expect(combat.strikeNextMark(), isFalse);
+
+        run.updateHeroStats(
+          (s) => s.copyWith(statuses: const [], currentPv: 10, armure: 0),
+        );
+        markHero(10, 1);
+        markHero(20, 1);
+        fight([foe('A')]);
+
+        expect(combat.strikeNextMark(), isTrue);
+        expect(run.currentState.isDead, isTrue);
+        final dead = run.currentState;
+        expect(combat.strikeNextMark(), isFalse);
+        expect(combat.startEnemyTurn(), isFalse);
+        expect(run.currentState, same(dead));
+      });
+
+      test('elle frappe apres la mort de celui qui l a posee', () {
+        fight([foe('A', intent: markIntent(40, 1)), foe('B')]);
+        combat.startEnemyTurn();
+        combat.resolveEnemyIntent('A');
+        combat.endEnemyTurn();
+        combat.updateEnemyStats(
+          'A',
+          combat.currentState.enemies.first.stats.copyWith(currentPv: 0),
+        );
+        combat.cleanDeadEnemies();
+        expect(combat.currentState.enemies.single.id, 'B');
+
+        combat.startEnemyTurn();
+
+        expect(hero().currentPv, 60);
       });
     });
   });

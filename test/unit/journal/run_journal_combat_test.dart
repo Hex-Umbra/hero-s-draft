@@ -5,6 +5,7 @@ import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/reward_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart';
+import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
@@ -14,6 +15,7 @@ import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
+import '../enemy_phase_helper.dart';
 import '../intent_fixtures.dart';
 import 'journal_test_support.dart';
 import '../xp_curve_fixtures.dart';
@@ -304,6 +306,64 @@ void main() {
       expect(record.peakRaw, 7);
       // Le Poison use pourtant le heros : il compte dans l usure.
       expect(record.hpLost, 16);
+    });
+
+    void markHero(int value) =>
+        run.addStatus(EffectResolver.createStatus('mark', value, 1)!);
+
+    test(
+        'la marque compte au pic et a l usure, dans other ; l Armure ennemie '
+        'qui retombe le meme soir n est pas absorbee', () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      final enemy = combat.currentState.enemies.first;
+      combat.updateEnemyStats(enemy.id, enemy.stats.copyWith(armure: 7));
+      run.updateHeroStats((s) => s.copyWith(armure: 30));
+      markHero(40);
+
+      runEnemyPhaseStart(combat);
+      expect(combat.currentState.enemies.single.stats.armure, 0);
+      combat.endEnemyTurn();
+
+      final ends = ofType('turn_end');
+      expect(ends.map((e) => e['side']), ['hero', 'enemies']);
+      expect((ends.first['other'] as Map)['raw'], 0);
+      expect(ends.last['other'], {'raw': 40, 'dealt': 10, 'absorbed': 30});
+      for (final end in ends) {
+        expect(actor(end, enemy.id)['absorbed'], 0);
+        expect(actor(end, enemy.id)['dealt'], 0);
+      }
+
+      winAndLeave();
+      final record = journal.actCombats.single;
+      expect(record.peakRaw, 40);
+      expect(record.hpLost, 10);
+    });
+
+    test('mortelle, elle est dans le combat que la mort clot, une seule fois',
+        () {
+      enterCombatNode();
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      run.updateHeroStats((s) => s.copyWith(currentPv: 10));
+      final turn = combat.currentState.turnCount;
+      markHero(40);
+      markHero(40);
+
+      runEnemyPhase(combat);
+      combat.endEnemyTurn();
+      combat.startPlayerTurn();
+
+      final ends = ofType('turn_end');
+      expect(ends.map((e) => e['side']), ['hero', 'enemies']);
+      expect(ends.last['other'], {'raw': 40, 'dealt': 10, 'absorbed': 0});
+      final end = ofType('combat_end').single;
+      expect(end['outcome'], 'defeat');
+      expect(end['turns'], turn);
+      expect(end['peakRaw'], 40);
+      expect(end['enemyRaw'], 40);
+      expect(end['hpEnd'], 0);
+      expect(end['enemyActed'], false);
+      expect(ofType('run_end').single['cause'], 'death');
     });
 
     test('les PV payes pour une carte se notent a part', () {

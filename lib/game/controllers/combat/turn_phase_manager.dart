@@ -11,6 +11,7 @@ import '../inventory_controller.dart';
 import '../run_journal_controller.dart';
 import 'status_effect_processor.dart';
 import '../../systems/charge_rules.dart';
+import '../../systems/mark_rules.dart';
 import '../../services/enemy_effects/enemy_effect_resolver.dart';
 import '../../../services/audio/audio_providers.dart';
 import '../../../services/game_data_service.dart';
@@ -108,12 +109,10 @@ class TurnPhaseManager {
     return report != null;
   }
 
-  /// Début de la phase ennemie (spec P-53, A12) : l'armure des ennemis
-  /// retombe, dans l'écriture même qui ouvre la phase (spec P-05 vague 5,
-  /// A12, B168) ; puis la fermeture du tour du joueur et la première vague du
-  /// Feu. Rend vrai si elle s'est jouée ; les suivantes passent par
-  /// [resolveNextFireWave], le reste des statuts par [resolveEnemyStatuses].
-  bool startEnemyTurn() {
+  /// Ouvre la phase ennemie : l'armure des ennemis retombe, dans l'écriture
+  /// même qui change la phase (spec P-05 vague 5, A12, B168) — séparée, elle
+  /// passerait au journal pour de l'Armure absorbée (bestiaire, vague 9, A24).
+  void _openEnemyPhase() {
     controller.updateState(
       controller.currentState.copyWith(
         turnPhase: TurnPhase.enemy,
@@ -125,13 +124,47 @@ class TurnPhaseManager {
         ],
       ),
     );
+  }
+
+  bool get _isEnemyPhaseOpen =>
+      controller.currentState.turnPhase == TurnPhase.enemy;
+
+  /// Frappe la prochaine marque due du héros et dit s'il y en avait une
+  /// (bestiaire, vague 9, A14) : la scène rejoue ce pas, une pause entre deux
+  /// coups. Le premier pas d'un héros marqué ouvre la phase et fait tomber le
+  /// décompte ; la phase ouverte, il ne décompte plus. Sans marque, ou sur un
+  /// combat fini, il n'écrit rien.
+  bool strikeNextMark() {
+    if (controller.isCombatOver) return false;
+    final run = ref.read(runProvider.notifier);
+    if (!MarkRules.isMarked(run.currentState.heroStats)) return false;
+    if (!_isEnemyPhaseOpen) {
+      _openEnemyPhase();
+      run.updateHeroStats(MarkRules.countDown);
+    }
+    return run.strikeNextMark();
+  }
+
+  /// Début de la phase ennemie (spec P-53, A12) : les marques dues du héros
+  /// qu'aucun pas n'a jouées, l'ouverture de la phase si [strikeNextMark] ne
+  /// l'a pas faite, la fermeture du tour du joueur et la première vague du
+  /// Feu. Rend vrai si elle s'est jouée ; les suivantes passent par
+  /// [resolveNextFireWave], le reste des statuts par [resolveEnemyStatuses].
+  /// Sans effet sur un combat fini, la marque qui vient de tuer le héros
+  /// comprise (A20).
+  bool startEnemyTurn() {
+    while (strikeNextMark()) {}
+    if (controller.isCombatOver) return false;
+    if (!_isEnemyPhaseOpen) _openEnemyPhase();
     _closePhase(endsPlayerTurn: true);
     return _playFireWave(bearerIds: null, wave: 1);
   }
 
   /// La vague suivante de la chaîne du Feu, sur les porteurs que la précédente
-  /// a nommés ; faux, compte rendu effacé, quand la chaîne est finie.
+  /// a nommés ; faux, compte rendu effacé, quand la chaîne est finie. Sans
+  /// effet sur un combat fini.
   bool resolveNextFireWave() {
+    if (controller.isCombatOver) return false;
     final report = controller.currentState.fireWaveReport;
     if (report == null || report.nextBearerIds.isEmpty) {
       controller.updateState(
@@ -147,8 +180,10 @@ class TurnPhaseManager {
 
   /// Les autres statuts de chaque ennemi, après la chaîne du Feu, puis le
   /// nettoyage des morts, une seule fois — ceux de la chaîne compris (spec
-  /// P-53, A10).
+  /// P-53, A10). Sans effet sur un combat fini : le nettoyage donnerait la
+  /// victoire à un héros mort.
   void resolveEnemyStatuses() {
+    if (controller.isCombatOver) return;
     final charges = ref.read(chargeCatalogProvider);
     controller.updateState(
       controller.currentState.copyWith(
@@ -168,12 +203,34 @@ class TurnPhaseManager {
     controller.cleanDeadEnemies();
   }
 
-  /// Fin de la phase ennemie : sa fermeture (spec P-53, A9), puis le tirage
-  /// des seuls acteurs de la phase — un invoqué ou un entrant venu après le
-  /// premier pas garde le pas que son entrée lui a donné (A21, B173) ; sans
-  /// phase jouée (`phaseActorIds` nul), tous tirent. Sans effet sur un combat
-  /// fini.
+  /// La fin du tour des ennemis marqués (bestiaire, vague 9, A23) : la même
+  /// règle que le héros, leurs marques en une écriture, puis le nettoyage des
+  /// morts. Sans marque, rien ne s'écrit.
+  void _strikeEnemyMarks() {
+    final enemies = controller.currentState.enemies;
+    if (!enemies.any((enemy) => MarkRules.isMarked(enemy.stats))) return;
+    controller.updateState(
+      controller.currentState.copyWith(
+        enemies: [
+          for (final enemy in enemies)
+            MarkRules.isMarked(enemy.stats)
+                ? enemy.copyWith(stats: MarkRules.endTurn(enemy.stats))
+                : enemy,
+        ],
+      ),
+    );
+    controller.cleanDeadEnemies();
+  }
+
+  /// Fin de la phase ennemie : les marques des ennemis, sa fermeture (spec
+  /// P-53, A9), puis le tirage des seuls acteurs de la phase — un invoqué ou
+  /// un entrant venu après le premier pas garde le pas que son entrée lui a
+  /// donné (A21, B173) ; sans phase jouée (`phaseActorIds` nul), tous tirent.
+  /// Sans effet sur un combat fini ; si une marque le finit, ni fermeture, ni
+  /// tirage, ni tour.
   void endEnemyTurn() {
+    if (controller.isCombatOver) return;
+    _strikeEnemyMarks();
     if (controller.isCombatOver) return;
     _closePhase(endsPlayerTurn: false);
     final current = controller.currentState;
@@ -237,8 +294,9 @@ class TurnPhaseManager {
   /// `moveNext`, et un appel sans itération n'écrit rien. Un ennemi entré
   /// pendant la passe n'entre pas dans cette liste, même la passe finie. Le
   /// consommateur résout chaque action par [resolveEnemyIntent] avant de
-  /// demander la suivante.
+  /// demander la suivante. Sans effet sur un combat fini.
   Iterable<EnemyAction> enemyActions() sync* {
+    if (controller.isCombatOver) return;
     final ids = [for (final enemy in controller.currentState.enemies) enemy.id];
     controller.updateState(
       controller.currentState.copyWith(phaseActorIds: ids),

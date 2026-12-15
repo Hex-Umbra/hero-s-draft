@@ -374,6 +374,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             .resolveEnemyIntent(enemyId);
       },
       onEnemyActions: () => ref.read(combatProvider.notifier).enemyActions(),
+      onStrikeNextMark: () =>
+          ref.read(combatProvider.notifier).strikeNextMark(),
       onStartEnemyTurn: () =>
           ref.read(combatProvider.notifier).startEnemyTurn(),
       onResolveFireWave: () =>

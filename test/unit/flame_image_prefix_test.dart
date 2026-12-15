@@ -25,6 +25,7 @@ HerosDraftGame _buildGame({List<String> imagesToPreload = const []}) =>
       onPlayCard: (_, _) => false,
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],
+      onStrikeNextMark: () => false,
       onStartEnemyTurn: () => false,
       onResolveFireWave: () => false,
       onResolveEnemyStatuses: () {},
