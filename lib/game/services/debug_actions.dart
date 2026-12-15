@@ -394,6 +394,32 @@ class DebugActions {
     combat.updateEnemyStats(enemyId, enemy.stats.addStatus(buff));
   }
 
+  /// Le montant de la marque que le menu pose.
+  static const int markValue = 20;
+
+  /// Les tours du porteur au bout desquels elle frappe.
+  static const int markTurns = 2;
+
+  /// Pose une marque de [markValue] a [markTurns] tours, par
+  /// `EffectResolver.createStatus` : une entree par appel, deux marques ne
+  /// fusionnent jamais. [enemyId] nul : le heros ; un ennemi absent du combat :
+  /// rien.
+  static void poseMark(RefReader read, {String? enemyId}) {
+    if (!_allowed(read)) return;
+    final mark = EffectResolver.createStatus('mark', markValue, markTurns);
+    if (mark == null) return;
+    if (enemyId == null) {
+      read(runProvider.notifier).updateHeroStats((s) => s.addStatus(mark));
+      return;
+    }
+    final combat = read(combatProvider.notifier);
+    final enemy = combat.currentState.enemies
+        .where((e) => e.id == enemyId)
+        .firstOrNull;
+    if (enemy == null) return;
+    combat.updateEnemyStats(enemyId, enemy.stats.addStatus(mark));
+  }
+
   /// Retire tous les bonus du heros et de chaque ennemi, quelle que soit leur
   /// source ; les alterations et les charges restent.
   static void clearBuffs(RefReader read) {
@@ -434,7 +460,9 @@ class DebugActions {
   /// chaine du Feu ni les fermetures de phase des charges — une charge
   /// rompue le reste (decision du plan P-53). Il saute aussi le
   /// vieillissement de fin de tour du heros (B167) et la retombee de
-  /// l'armure ennemie (B168), qui vivent dans `startEnemyTurn`.
+  /// l'armure ennemie (B168), qui vivent dans `startEnemyTurn`. Il ne frappe
+  /// pas les marques dues (A14) : appele pendant la pause entre deux marques,
+  /// il rouvre la phase et la scene decompte les marques une seconde fois.
   static void skipEnemyPhase(RefReader read) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
