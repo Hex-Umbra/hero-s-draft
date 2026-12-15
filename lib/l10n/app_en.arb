@@ -639,7 +639,7 @@
   "fusionRuneSubtitle": "The card keeps its three copies' runes and gains one more, at level 1.",
   "fusionRuneChoose": "Choose",
   "tooltipRunes": "Runes:",
-  "statusName": "{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} other{{id}}}",
+  "statusName": "{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} mark{Mark} other{{id}}}",
   "@statusName": {
     "placeholders": {
       "id": { "type": "String" }
@@ -771,6 +771,15 @@
       "enemy": { "type": "String" },
       "value": { "type": "int" },
       "hits": { "type": "int" }
+    }
+  },
+  "intentMarkExplanation": "On its turn, {enemy} will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.",
+  "@intentMarkExplanation": {
+    "description": "Sentence of the tooltip on an enemy's mark intent: {value} is the damage the mark will deal, {turns} the number of hero turns at the end of which it strikes.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "turns": { "type": "String" }
     }
   },
   "intentMultiAttackExplanation": "On its turn, {enemy} will attack the hero {hits} times, for {value} damage per hit.",
@@ -1326,6 +1335,7 @@
   "intentNameSummon": "Summon",
   "intentNameHeal": "Heal",
   "intentNameWindUp": "Wind-up",
+  "intentNameMark": "Mark",
   "intentNamePiercingAttack": "Piercing Attack",
   "intentIgnoringArmor": "{sentence}, ignoring their armor.",
   "@intentIgnoringArmor": {
@@ -1402,6 +1412,14 @@
     "placeholders": {
       "value": { "type": "int" },
       "hits": { "type": "int" }
+    }
+  },
+  "sheetIntentMark": "Will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.",
+  "@sheetIntentMark": {
+    "description": "Sheet sentence of an enemy's mark intent: {value} is the damage the mark will deal, {turns} the number of hero turns at the end of which it strikes.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "turns": { "type": "String" }
     }
   },
   "sheetIntentGiveMight": "Will give {target} {value} Might.",

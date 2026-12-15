@@ -964,6 +964,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'shuriken_charge': 'Charge Shuriken',
       'pen_nib_charge': 'Charge Plume',
       'incense_charge': 'Charge Encensoir',
+      'mark': 'Marque',
       'other': '$id',
     });
     return '$_temp0';
@@ -1081,6 +1082,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String intentMultiWindUpExplanation(String enemy, int value, int hits) {
     return 'À son tour, $enemy prépare son coup : il frappera pour $value×$hits dégâts au tour d\'après.';
+  }
+
+  @override
+  String intentMarkExplanation(String enemy, int value, String turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    String _temp1 = intl.Intl.selectLogic(turns, {
+      '1': 'du prochain tour',
+      '2': 'du deuxième tour',
+      'other': 'du ${turns}e tour',
+    });
+    return 'À son tour, $enemy marquera le héros : $_temp0 à la fin $_temp1 du héros.';
   }
 
   @override
@@ -1656,6 +1673,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameWindUp => 'Élan';
 
   @override
+  String get intentNameMark => 'Marque';
+
+  @override
   String get intentNamePiercingAttack => 'Attaque perçante';
 
   @override
@@ -1732,6 +1752,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetIntentMultiWindUp(int value, int hits) {
     return 'Prépare son coup : il frappera pour $value×$hits dégâts au tour d\'après.';
+  }
+
+  @override
+  String sheetIntentMark(int value, String turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    String _temp1 = intl.Intl.selectLogic(turns, {
+      '1': 'du prochain tour',
+      '2': 'du deuxième tour',
+      'other': 'du ${turns}e tour',
+    });
+    return 'Marquera le héros : $_temp0 à la fin $_temp1 du héros.';
   }
 
   @override

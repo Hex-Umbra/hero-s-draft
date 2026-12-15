@@ -171,6 +171,8 @@ abstract final class IntentPips {
         // (B278).
         IntentKind.windUp =>
           (Icons.hourglass_top_rounded, const Color(0xFFFFBF40)),
+        IntentKind.mark =>
+          (Icons.crisis_alert_rounded, const Color(0xFFFF5252)),
       };
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
@@ -204,7 +206,8 @@ abstract final class IntentTexts {
   /// La valeur affichée dans la pastille d'un effet : la valeur nue d'un
   /// complément (un pourcentage pour le vol de vie), les dégâts nus d'un
   /// `damage` ou du coup qu'un élan montre (« 3×2 » à plusieurs coups),
-  /// l'Armure nue d'un `break_armor`, un gain signé pour tout autre effet.
+  /// l'Armure nue d'un `break_armor`, le montant nu d'une marque, un gain signé
+  /// pour tout autre effet.
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
     final hits = effect.effect.hits;
@@ -214,8 +217,9 @@ abstract final class IntentTexts {
           ? l10n.intentPercent(value)
           : '$value';
     }
-    return const ['damage', 'break_armor', 'wind_up']
-            .contains(effect.effect.type)
+    return effect.isMark ||
+            const ['damage', 'break_armor', 'wind_up']
+                .contains(effect.effect.type)
         ? '$value'
         : '+$value';
   }
@@ -352,6 +356,11 @@ abstract final class IntentTexts {
       IntentKind.windUp => hits > 1
           ? l10n.intentMultiWindUpExplanation(enemyName, value, hits)
           : l10n.intentWindUpExplanation(enemyName, value),
+      IntentKind.mark => l10n.intentMarkExplanation(
+          enemyName,
+          value,
+          '${intent.lead.effect.duration!}',
+        ),
     };
   }
 

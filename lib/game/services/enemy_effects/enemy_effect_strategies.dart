@@ -68,7 +68,9 @@ class GainArmorStrategy extends EnemyEffectStrategy {
 
 /// `apply_status` sur soi, vers le héros, ou vers l'allié que vise
 /// l'intention : la Puissance donnée porte le nom du lanceur, comme celle
-/// qu'il se donne (bestiaire, vague 8, A11).
+/// qu'il se donne (bestiaire, vague 8, A11). Le montant d'une marque se fige
+/// ici : sa valeur effective, que la Faiblesse du lanceur réduit comme un coup
+/// (vague 9, A17, A36).
 class ApplyStatusStrategy extends EnemyEffectStrategy {
   const ApplyStatusStrategy();
 
@@ -115,7 +117,12 @@ class ApplyStatusStrategy extends EnemyEffectStrategy {
         cast.run.addStatus(
           EffectResolver.createStatus(
             statusId,
-            effect.effect.value,
+            effect.isMark
+                ? DamagePipeline.weakened(
+                    effect.effect.value,
+                    cast.caster!.stats,
+                  )
+                : effect.effect.value,
             effect.effect.duration ?? 1,
           )!,
         );

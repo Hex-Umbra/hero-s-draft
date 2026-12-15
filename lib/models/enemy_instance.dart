@@ -139,13 +139,14 @@ class EnemyInstance {
   /// comptée deux fois. Chaque coup d'un coup multiple vaut sa valeur plus la
   /// Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
   /// Puissance effective. L'aura tient dans les deux termes (A2) et ne suit
-  /// aucune famille (A21).
+  /// aucune famille (A21). Une marque prend la Puissance gagnée comme un coup,
+  /// sans plancher (bestiaire, vague 9, A17).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     final scaled = _byFamily(effect);
-    if (effect.effect.type != 'damage') return scaled;
+    if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
     final int inBattleBonus = effectiveMight - stats.might;
     final int perHit = scaled.effect.value + inBattleBonus;
-    if (scaled.effect.hits > 1) return scaled.withValue(perHit);
+    if (effect.isMark || scaled.effect.hits > 1) return scaled.withValue(perHit);
     return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
   }
 

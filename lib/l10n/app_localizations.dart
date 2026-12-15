@@ -1592,7 +1592,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusName.
   ///
   /// In en, this message translates to:
-  /// **'{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} other{{id}}}'**
+  /// **'{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} mark{Mark} other{{id}}}'**
   String statusName(String id);
 
   /// No description provided for @intentSkipped.
@@ -1697,6 +1697,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On its turn, {enemy} winds up: it will strike for {value}×{hits} damage the turn after.'**
   String intentMultiWindUpExplanation(String enemy, int value, int hits);
+
+  /// Sentence of the tooltip on an enemy's mark intent: {value} is the damage the mark will deal, {turns} the number of hero turns at the end of which it strikes.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
+  String intentMarkExplanation(String enemy, int value, String turns);
 
   /// Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.
   ///
@@ -2423,6 +2429,12 @@ abstract class AppLocalizations {
   /// **'Wind-up'**
   String get intentNameWindUp;
 
+  /// No description provided for @intentNameMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get intentNameMark;
+
   /// No description provided for @intentNamePiercingAttack.
   ///
   /// In en, this message translates to:
@@ -2500,6 +2512,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Winds up: it will strike for {value}×{hits} damage the turn after.'**
   String sheetIntentMultiWindUp(int value, int hits);
+
+  /// Sheet sentence of an enemy's mark intent: {value} is the damage the mark will deal, {turns} the number of hero turns at the end of which it strikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
+  String sheetIntentMark(int value, String turns);
 
   /// Sheet sentence of an enemy's Might given to an ally.
   ///

@@ -354,12 +354,26 @@ class EnemyEffect {
     CastableEffect('heal', EnemyEffectTarget.self, role: CastableRole.lead),
     // L'élan (vague 9, A4) : seul dans son intention, sans montant écrit.
     CastableEffect('wind_up', EnemyEffectTarget.self, role: CastableRole.lead),
+    // La marque (vague 9, A10) : seule dans son intention ; sa durée, les
+    // tours du héros au bout desquels elle frappe.
+    CastableEffect(
+      'apply_status',
+      EnemyEffectTarget.hero,
+      statusIds: {'mark'},
+      role: CastableRole.lead,
+      needsDuration: true,
+    ),
   ];
 
   /// Vrai pour un élan (bestiaire, vague 9, A4) : le tour où l'ennemi ne
   /// frappe pas et montre déjà le coup qui suit. Lu d'un fichier, il vaut 0 ;
   /// `EnemyInstance.effectiveIntentOf` lui donne le montant du coup.
   bool get isWindUp => effect.type == 'wind_up';
+
+  /// Vrai pour une marque (bestiaire, vague 9, A10) : un statut à échéance posé
+  /// sur le héros, qui frappe au bout de `duration` de ses tours.
+  bool get isMark =>
+      effect.type == 'apply_status' && effect.statusId == 'mark';
 
   /// La ligne de [castable] qui admet cet effet ; nulle hors de la table.
   CastableEffect? get line =>
@@ -490,7 +504,7 @@ class EnemyEffect {
 
   /// Les refus que [line] ajoute à son admission : la durée d'un statut posé
   /// sur le héros, la borne de la valeur d'un vol de vie ou d'or, de l'Armure
-  /// brisée, du nombre d'invoqués et d'invocations.
+  /// brisée, du délai d'une marque, du nombre d'invoqués et d'invocations.
   static void _checkLine(EnemyEffect effect, CastableEffect line) {
     final duration = effect.effect.duration;
     final prefix = '`apply_status` (`${effect.effect.statusId}`) vers `hero`';
@@ -526,6 +540,12 @@ class EnemyEffect {
         duration < 1) {
       throw FormatException(
         '$label : `duration` est lue par les familles, au moins 1 — '
+        'reçu $duration',
+      );
+    }
+    if (effect.isMark && duration! < 1) {
+      throw FormatException(
+        '$label : `duration` compte les tours du porteur, au moins 1 — '
         'reçu $duration',
       );
     }
@@ -627,7 +647,10 @@ enum IntentKind {
   heal,
 
   /// L'élan (vague 9, A27) : le sablier ambre, au montant du coup qui suit.
-  windUp;
+  windUp,
+
+  /// La marque posée sur le héros (vague 9, A26) : son montant nu, en rouge.
+  mark;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
   /// ici et nulle part ailleurs.
@@ -664,6 +687,8 @@ enum IntentKind {
         return windUp;
       case 'apply_status' when effect.effect.statusId == 'might':
         return buff;
+      case 'apply_status' when effect.isMark:
+        return mark;
     }
     throw ArgumentError.value(
       effect.effect.type,
@@ -683,7 +708,8 @@ enum IntentFollow {
   /// effet : toute ligne `follow` de [EnemyEffect.castable] en exige un.
   static IntentFollow of(EnemyEffect effect) {
     switch (effect.effect.type) {
-      case 'apply_status' when effect.target == EnemyEffectTarget.hero:
+      case 'apply_status'
+          when effect.target == EnemyEffectTarget.hero && !effect.isMark:
         return afflict;
       case 'lifesteal':
         return drain;

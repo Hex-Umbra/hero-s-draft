@@ -81,6 +81,29 @@ void main() {
       expect(stats.statuses.single.sourceId, isNull);
     });
 
+    // A11 : un statut à échéance ne rejoint jamais une autre entrée.
+    test('deux marques ne s additionnent jamais, meme de meme montant, de meme '
+        'date et de meme source', () {
+      for (final sourceId in [null, StatusSource.enemy('cavalier')]) {
+        final mark = StatusEffect(
+          id: 'mark',
+          name: 'Marque',
+          type: StatusType.debuff,
+          value: 20,
+          duration: 2,
+          sourceId: sourceId,
+        );
+        final stats = hero().addStatus(mark).addStatus(mark);
+
+        expect(
+          stats.statuses.map((s) => (s.value, s.duration)),
+          [(20, 2), (20, 2)],
+          reason: '$sourceId',
+        );
+        expect(mark.combine(mark).value, 20, reason: '$sourceId');
+      }
+    });
+
     test('un statut sans source ne rejoint pas une entree qui en a une', () {
       final stats = hero()
           .addStatus(might(2, 4, sourceId: demonForm))

@@ -957,6 +957,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'shuriken_charge': 'Shuriken Charge',
       'pen_nib_charge': 'Pen Nib Charge',
       'incense_charge': 'Incense Burner Charge',
+      'mark': 'Mark',
       'other': '$id',
     });
     return '$_temp0';
@@ -1048,6 +1049,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String intentMultiWindUpExplanation(String enemy, int value, int hits) {
     return 'On its turn, $enemy winds up: it will strike for $value×$hits damage the turn after.';
+  }
+
+  @override
+  String intentMarkExplanation(String enemy, int value, String turns) {
+    String _temp0 = intl.Intl.selectLogic(turns, {
+      '1': 'next',
+      '2': 'second',
+      '3': 'third',
+      'other': '${turns}th',
+    });
+    return 'On its turn, $enemy will mark the hero: $value damage at the end of their $_temp0 turn.';
   }
 
   @override
@@ -1592,6 +1604,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameWindUp => 'Wind-up';
 
   @override
+  String get intentNameMark => 'Mark';
+
+  @override
   String get intentNamePiercingAttack => 'Piercing Attack';
 
   @override
@@ -1650,6 +1665,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentMultiWindUp(int value, int hits) {
     return 'Winds up: it will strike for $value×$hits damage the turn after.';
+  }
+
+  @override
+  String sheetIntentMark(int value, String turns) {
+    String _temp0 = intl.Intl.selectLogic(turns, {
+      '1': 'next',
+      '2': 'second',
+      '3': 'third',
+      'other': '${turns}th',
+    });
+    return 'Will mark the hero: $value damage at the end of their $_temp0 turn.';
   }
 
   @override

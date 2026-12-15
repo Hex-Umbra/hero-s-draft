@@ -1,11 +1,14 @@
 enum StatusType { buff, debuff }
 
-/// Les deux familles d'un statut (spec P-05 vague 5, A11, B167) : un
-/// périodique agit au début du tour de son porteur et y vieillit ; un durable
-/// vieillit à la fin du tour de son porteur. Les charges ne vieillissent pas.
+/// Les familles d'un statut (spec P-05 vague 5, A11, B167) : un périodique
+/// agit au début du tour de son porteur et y vieillit ; un durable vieillit à
+/// la fin du tour de son porteur ; un statut à échéance (bestiaire, vague 9,
+/// A11) compte les tours de son porteur au bout desquels il frappe, et chaque
+/// pose garde son montant et sa date. Les charges ne vieillissent pas.
 enum StatusFamily {
   periodic,
-  lasting;
+  lasting,
+  deadline;
 
   static const Set<String> periodicIds = {
     'poison',
@@ -15,8 +18,13 @@ enum StatusFamily {
     'hp_regen',
   };
 
-  static StatusFamily of(String id) =>
-      periodicIds.contains(id) ? periodic : lasting;
+  static const Set<String> deadlineIds = {'mark'};
+
+  static StatusFamily of(String id) => periodicIds.contains(id)
+      ? periodic
+      : deadlineIds.contains(id)
+          ? deadline
+          : lasting;
 }
 
 /// L'identité de ce qui pose un statut, `<nature>:<id>` (spec P-43 E0, §4.2).
@@ -119,10 +127,13 @@ class StatusEffect {
   };
 
   /// Vrai si [other] rejoint cet effet plutôt que d'ouvrir une autre entrée :
-  /// même statut **et** même source, `null` compris (spec P-43 E0, §4.1). La
-  /// seule règle de fusion, que lisent [combine] et `EntityStats.addStatus`.
+  /// même statut **et** même source, `null` compris (spec P-43 E0, §4.1) ;
+  /// jamais pour un statut à échéance (bestiaire, vague 9, A11). La seule
+  /// règle de fusion, que lisent [combine] et `EntityStats.addStatus`.
   bool mergesWith(StatusEffect other) =>
-      id == other.id && sourceId == other.sourceId;
+      id == other.id &&
+      sourceId == other.sourceId &&
+      StatusFamily.of(id) != StatusFamily.deadline;
 
   /// Retourne un nouvel effet combiné si stackable, sinon rafraîchit la durée.
   /// Rendu tel quel si [other] ne le rejoint pas ([mergesWith]).

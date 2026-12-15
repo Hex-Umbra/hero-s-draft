@@ -206,7 +206,7 @@ void main() {
               '`lifesteal` → `self`, `steal_gold` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
               '`apply_status` (`might`) → `ally`, `heal` → `self`, '
-              '`wind_up` → `self`',
+              '`wind_up` → `self`, `apply_status` (`mark`) → `hero`',
         ),
         (
           'gain_mana',
@@ -685,6 +685,89 @@ void main() {
               '`wind_up`',
         ),
         ('apres un coup', [damage(8), windUp], "`wind_up` n'en est pas un"),
+      ];
+      for (final (label, effects, message) in cases) {
+        expect(() => EnemyIntent.fromJson({'effects': effects}),
+            refusal(message),
+            reason: label);
+      }
+    });
+
+    test('la marque : vers le heros, seule, sa duree exigee et au moins 1', () {
+      final mark = {
+        'type': 'apply_status',
+        'statusId': 'mark',
+        'value': 18,
+        'duration': 2,
+        'target': 'hero',
+      };
+      final marking = EnemyIntent.fromJson({
+        'effects': [mark],
+      });
+      expect(marking.lead.line!.role, CastableRole.lead);
+      expect(marking.lead.target, EnemyEffectTarget.hero);
+      expect(IntentKind.of(marking.lead), IntentKind.mark);
+      expect(() => IntentFollow.of(marking.lead), throwsArgumentError);
+      expect(marking.toJson()['effects'], [mark]);
+      expect(
+        EnemyEffect.fromJson({...mark, 'duration': 1}).effect.duration,
+        1,
+      );
+
+      final poison = {...mark, 'statusId': 'poison', 'value': 1};
+      // (cas, effets, ce que le message dit).
+      final cases = <(String, List<Map<String, dynamic>>, String)>[
+        (
+          'sans duree',
+          [{...mark}..remove('duration')],
+          '`apply_status` (`mark`) vers `hero` exige `duration`',
+        ),
+        for (final bad in [0, -1])
+          (
+            'duree $bad',
+            [
+              {...mark, 'duration': bad},
+            ],
+            '`apply_status` (`mark`) : `duration` compte les tours du '
+                'porteur, au moins 1 — reçu $bad',
+          ),
+        (
+          'montant 0',
+          [
+            {...mark, 'value': 0},
+          ],
+          '`apply_status` (`mark`) : `value` est lue par les familles, au '
+              'moins 1 — reçu 0',
+        ),
+        (
+          'vers soi',
+          [
+            {...mark, 'target': 'self'},
+          ],
+          "`apply_status` (`mark`) vers `self` n'est pas un effet d'ennemi",
+        ),
+        (
+          'vers un allie',
+          [
+            {
+              ...mark,
+              'target': 'ally',
+              'select': {'rule': 'strongest'},
+            },
+          ],
+          "`apply_status` (`mark`) vers `ally` n'est pas un effet d'ennemi",
+        ),
+        (
+          'suivie d une alteration',
+          [mark, poison],
+          "un complément ne suit qu'un `damage` → `hero` — reçu après "
+              '`apply_status`',
+        ),
+        (
+          'apres un coup',
+          [damage(8), mark],
+          "`apply_status` n'en est pas un",
+        ),
       ];
       for (final (label, effects, message) in cases) {
         expect(() => EnemyIntent.fromJson({'effects': effects}),

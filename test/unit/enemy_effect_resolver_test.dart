@@ -697,6 +697,73 @@ void main() {
     expect(identical(combat.currentState, before), isTrue);
   });
 
+  test('la marque se fige a la pose : le m d attaque, la Puissance recue et la '
+      'Faiblesse du lanceur, ni critique, ni Vulnerable, ni Foudre du heros', () {
+    // Un lanceur d'élite à m = 10 et au ratio d'attaque 0,8 : 18 devient 144.
+    // Sa Puissance de frappe, 240, n'est pas un plancher (spec, C4).
+    const families = EffectFamilyTable([
+      EffectFamilyLine('apply_status', 'mark', {
+        'value': EffectFamily.attack,
+        'duration': EffectFamily.asWritten,
+      }),
+    ]);
+    final rider = CombatController.scaledEnemy(
+      const EnemyData(
+        id: 'cavalier',
+        maxHp: 60,
+        baseDamage: 30,
+        spritePath: '',
+        critChance: 100,
+      ),
+      families: families,
+      coefficient: 10,
+      attackRatio: 0.8,
+    );
+    final mark = posed('mark', 18, duration: 2);
+    expect(rider.effectiveEffect(mark).effect.value, 144);
+
+    const given = StatusEffect(
+      id: 'might',
+      name: 'Puissance',
+      type: StatusType.buff,
+      value: 6,
+      duration: 99,
+      sourceId: 'enemy:chaman',
+    );
+    final weakened = rider.copyWith(
+      id: 's',
+      stats: rider.stats.addStatus(given).addStatus(debuff('weakness', 1)),
+    );
+    // Le nombre annoncé : la Puissance y est, la Faiblesse non (A36).
+    final announced = weakened.effectiveEffect(mark);
+    expect(announced.effect.value, 150);
+    expect(announced.effect.duration, 2);
+
+    board([weakened]);
+    run.updateHeroStats((s) => ChargeRules.pose(
+          s.addStatus(debuff('vulnerable', 4)),
+          charges['shock']!,
+          3,
+          ChargeBearer.hero,
+        ));
+    EnemyEffectResolver.resolve(cast('s'), [announced]);
+
+    // Le nombre posé : 150 moins 25 %, arrondi comme un coup.
+    final hero = run.currentState.heroStats;
+    StatusEffect posedMark() => run.currentState.heroStats.statuses
+        .singleWhere((s) => s.id == 'mark');
+    expect((posedMark().value, posedMark().duration), (113, 2));
+    expect(posedMark().type, StatusType.debuff);
+    expect(posedMark().sourceId, isNull);
+    expect(hero.currentPv, 100, reason: 'posee, elle ne frappe pas');
+    expect(hero.chargeHits, isEmpty);
+    expect(hero.lastActionWasCrit, isFalse);
+
+    // Figé : ce que le lanceur gagne ensuite n'y change rien.
+    board([byId('s').copyWith(stats: byId('s').stats.addStatus(given))]);
+    expect(posedMark().value, 113);
+  });
+
   test('chaque ligne de castable a sa strategie, et chaque strategie sa ligne',
       () {
     expect(

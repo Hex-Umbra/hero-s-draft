@@ -134,6 +134,25 @@ void main() {
             "`${effect['type']}` vers `${effect['target']}` "
                 "n'est pas un effet de riposte — admis : ",
           ),
+        (
+          'une riposte de marque',
+          {
+            'type': 'riposte',
+            'chance': 20,
+            'effects': [
+              {
+                'type': 'apply_status',
+                'statusId': 'mark',
+                'value': 18,
+                'duration': 2,
+                'target': 'hero',
+              },
+            ],
+          },
+          "`apply_status` (`mark`) vers `hero` n'est pas un effet de riposte — "
+              'admis : `apply_status` (`poison`, `weakness`, `vulnerable`) → '
+              '`hero`, `apply_status` (`freeze`, `burn`, `shock`) → `hero`',
+        ),
       ];
       for (final (label, json, message) in cases) {
         expect(() => EnemyTrait.fromJson(json), refusing(message),

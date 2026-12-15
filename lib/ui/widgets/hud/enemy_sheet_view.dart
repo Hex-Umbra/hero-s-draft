@@ -385,6 +385,8 @@ class EnemySheetView {
       IntentKind.windUp => hits > 1
           ? l10n.sheetIntentMultiWindUp(value, hits)
           : l10n.sheetIntentWindUp(value),
+      IntentKind.mark =>
+        l10n.sheetIntentMark(value, '${intent.lead.effect.duration!}'),
     };
   }
 }
