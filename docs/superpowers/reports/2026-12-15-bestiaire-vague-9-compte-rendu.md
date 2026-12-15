@@ -4,6 +4,31 @@
 
 *Ouvert le 15/12 à la fin de la partie 1 (le soin de soi, l'élan, la marque), complété à la fin de la partie 2 (les cinq ennemis), fermé à la fin de la vague.*
 
+## 0. Pour le propriétaire
+
+**À tester d'abord, par risque** ([tests manuels](2026-12-15-bestiaire-vague-9-tests-manuels.md), 17 tests) :
+1. **La marque et la mort sous elle (T1 à T5).** Elle frappe à la fin du deuxième tour du héros, avant le Feu et les ennemis. Un héros qu'elle tue ne doit jamais voir de récompense, même si le dernier ennemi brûle.
+2. **Le Bourreau (T6, T7).** 570 annoncés un tour avant ; le Gel au tour du coup l'annule. Un renfort monte le nombre ; une Faiblesse ne change pas la pastille, seulement le coup, comme pour tout ennemi.
+3. **Le Démon (T8 à T10).** Ses deux seuils par de vraies cartes : seuls des PV baissés au menu de debug les ont franchis.
+4. **Ce que personne n'a vu ni entendu (T13 à T16).** Un Bourreau tiré sans aide, l'esquive du Cavalier, le son à l'oreille.
+
+**À juger (T17)** :
+- la bannière « TOUR ENNEMI » couvre la barre du héros quand la marque frappe ; les nombres flottants restent lisibles ;
+- l'ombre du Démon à genoux est une quinzaine de pixels trop basse, il paraît flotter ;
+- l'ombre du Cavalier ne couvre que ses sabots avant ;
+- le Démon champion déchaîné rapetisse ses voisins d'un cinquième.
+
+**Les arbitrages que le joueur verra** : ceux que tu as tranchés, B283 à B286. Aucun autre : tous les choix faits sans toi sont de classe T, aucune décision absente, aucune décision B amendée hors de B286.
+
+**Risques connus** : un coup de 570 à l'acte 21 n'a été joué que par un héros à 99 999 PV ; la difficulté réelle du tier 5 ne se lira qu'en partie. Le web et le mobile n'ont pas été lancés.
+
+**Rejouer l'essentiel** :
+```powershell
+flutter test test/unit/combat_controller_test.dart test/unit/enemy_effect_resolver_test.dart test/encounter_system_test.dart
+dart analyze
+flutter run -d windows
+```
+
 ## 1. La branche et ses chiffres
 
 | Partie | Commits de code | Tests | `dart analyze` |
@@ -61,3 +86,37 @@ Aucune décision absente ; aucune question P ni D.
 | C16, les épées d'un renfort | T | Rectifiée sur le constat du jeu : un grand ennemi au sommet de l'arc seulement | aucun |
 | Deux ombres mal posées : le Démon à genoux, une quinzaine de pixels trop basse ; le Cavalier, sous ses seuls sabots avant | T | Laissées : sprites validés par le propriétaire, `art_src` hors de la vague ; au cahier manuel | une retouche après le test, comme à la vague 8 |
 | Un soin de soi n'affiche aucun nombre ; la pastille d'un ennemi gelé redevient rouge une demi-seconde | T | Laissés : antérieurs à la vague ; au cahier et à la file | deux gênes d'écran |
+| La note de version | T | Une ligne « Corrections » (mourir pendant le tour ennemi ne donne plus la victoire) écrite puis retirée : en `0.6.8` le héros ne perd aucun PV entre la fin de son tour et le Feu ennemi, seule la marque crée le cas | une ligne à remettre |
+
+## 3. Les tests manuels
+
+[17 tests](2026-12-15-bestiaire-vague-9-tests-manuels.md), du plus risqué au moins risqué, écrits sur les rapports des tâches ; quatre attendus corrigés contre le code avant le commit. Résultat : à remplir par le propriétaire.
+
+## 4. Trouvé périmé, et pour la file
+
+- Le catalogue des ennemis donnait un `baseDamage` de 22, 18 et 24 à la Liche, au Cavalier et au Démon : il aurait gonflé leurs petits coups (C4) ; corrigé.
+- C3 citait le Kobold éclaireur pour une esquive de 15 alors qu'il est à 20 ; C16 plaçait mal les épées du Cavalier renforcé ; corrigées.
+- **Pour la file** (antérieurs à la vague) : un soin de soi n'affiche aucun nombre ; la pastille d'un ennemi gelé redevient rouge une demi-seconde après son tour perdu ; l'écran de combat quitté pendant la phase ennemie lit `ref` après sa destruction (`game_screen.dart`), sans dommage d'état, sur une fenêtre que la marque élargit de 0,7 à 1,1 s.
+- Pour la `0.7.0` : un élan devant un coup perçant ou à complément ne dirait que son montant ; aucun ennemi livré n'est dans ce cas.
+
+## 5. Les leçons
+
+1. **L'essai à blanc des données pendant l'écriture des tâches** (les cinq fiches et les quatorze images, dans une copie jetable) a donné la liste exacte des six tests à mettre à jour : la partie 2 n'a connu aucune correction de code. Amendement proposé au README §6.3 : l'essai à blanc devient une étape du rédacteur quand la partie ne livre que des données.
+2. **Une décision reclassée par l'orchestrateur** : le rédacteur tenait « Hache levée » pour une reprise de B278, alors qu'elle s'écartait de B180. Amendement : au gabarit du rédacteur, toute exception à une décision B se pose en D, même si une autre décision B la suggère.
+3. **Un cahier manuel écrit sur les rapports portait quatre attendus faux**, dont la Faiblesse lue dans la pastille. C'est la deuxième vague de suite. Amendement : au gabarit du cahier, chaque attendu chiffré qu'aucun rapport n'a vu se vérifie dans le code avant d'être écrit.
+
+## 6. Les statistiques de la session
+
+**Mesuré le 16/12/2026 à 00:16**, avant le commit de §3.8 — sessions : 1 · arrêts : 2 (la réponse au push de `main`, 19:36 → 20:12, 36 min ; la relecture, 20:51 → 20:56, 5 min 31 s) · durée : 4 h 43 de bout en bout (19:33 → 00:16), dont 4 h 02 hors arrêt et 2 h 20 de travail de l'orchestrateur · tours de spec : 1 · tours de plan : 0
+Prix lus le 16/12 sur https://platform.claude.com/docs/en/about-claude/pricing · Opus 5.5 : 4 / 5 / 8 / 0,20 / 20 $ ; Sonnet 5.5 : 2 / 2,50 / 4 / 0,10 / 10 $ par MTok (entrée, écriture 5 min, écriture 1 h, lecture, sortie) · 1 € = 1,0733 $ (BCE, 15/12/2026) · suppléments : aucun (`server_tool_use`, `speed`, `inference_geo` vérifiés)
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | 1 h 02 | — | 2 h 48 | 0 h 24 | 2 h 20 | 6 h 33 |
+| Agents — Opus / Sonnet | 3 / 0 | — | 10 / 4 | 1 / 3 | Opus 5.5 | 14 / 7 |
+| Appels au modèle | 103 | — | 273 | 77 | 103 | 556 |
+| Jetons traités, dont hors cache | 23,46 M, dont 2,87 M | — | 49,33 M, dont 3,01 M | 11,86 M, dont 0,95 M | 26,29 M, dont 0,83 M | 110,93 M, dont 7,66 M |
+| Sortie (minimum) | 238 866 | — | 340 340 | 95 035 | 105 347 | 779 588 |
+| Coût API — $ / € | 23,21 / 21,62 | — | 28,72 / 26,75 | 7,04 / 6,56 | 13,79 / 12,85 | **72,76 / 67,79** |
+
+Les colonnes : *Spec*, le rédacteur du fichier de lot (tâches de la partie 2 comprises), la page de maquettes et le vérificateur ; *Implémentation*, les tâches 1 à 9, les revues des tâches 4 et 5, les deux revues d'ensemble et le correcteur ; *Fin de vague*, la note de version, la mémoire et le cahier des tests manuels. L'agent de mesure est exclu. Le total est un minimum : 22 compactions et 4 questions annexes n'ont pas laissé leur consommation dans les transcriptions.
