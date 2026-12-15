@@ -63,7 +63,7 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    - Un ennemi dont le tier n'a pas d'acte d'ouverture est refusé au chargement.
 
 5. **Le champion d'élite** (B206, B217). Un ennemi tiré au hasard **parmi ceux qui entrent sur le
-   plateau** prend le m ×2 (B234) et se place au milieu des entrants ; un Rat couronné peut rester plus faible
+   plateau** prend le m × 1,5 (`champion.weight`) et se place au milieu des entrants ; un Rat couronné peut rester plus faible
    qu'un Squelette d'escorte — le pari est voulu. Aux actes 1 et 2, l'élite d'un seul ennemi est un
    champion seul. Sa sélection à l'écran : [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md).
 

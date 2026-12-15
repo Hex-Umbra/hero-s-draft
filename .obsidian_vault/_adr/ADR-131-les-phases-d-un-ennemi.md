@@ -28,6 +28,8 @@ l'autre ne changent que de Statut.
 
 **Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, fusionné dans `main` le 2026-12-09 et tagué `v0.6.7`) : le +6 qu'une phase payait au prix de base sort avec lui (B229).
 
+**Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : un élan dans une liste exige que toute phase ultérieure soit un cycle ouvrant par un coup sur le héros, sans quoi le chargement le refuse.
+
 ### Contexte
 
 Deux ennemis du tier 3 changent quand ils faiblissent (B185) : l'Ogre bourrin enrage, la Gargouille

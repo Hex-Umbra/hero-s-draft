@@ -49,7 +49,7 @@ Le format des intentions (vague 3), l'esquive (vague 4), les phases (vague 6), l
 
 1. **L'ouverture du tier 5** : déjà en donnée ; vérifier qu'un combat se remplit et se tire bien aux actes où il entre.
 2. **Les dégâts différés** (B276) : la forme de l'effet et du statut, plusieurs marques à la fois ; sa place dans la fin du tour du héros, avant ou après le vieillissement des statuts (`TurnPhaseManager`, B167) ; ce qui arrive en fin de combat.
-3. **Le soin de soi** (B279) : l'effet `heal` sur soi. `HealAllyStrategy` n'accepte qu'un allié, et la section `families` d'`encounters.json` ne connaît `heal` que pour la cible `ally`.
+3. **Le soin de soi** (B279) : l'effet `heal` sur soi. Avant la vague, la stratégie du soin n'acceptait qu'un allié, et la section `families` d'`encounters.json` ne connaissait `heal` que pour la cible `ally` ; c'est fait (A1 à A3 du fichier de lot) : elle s'appelle `HealStrategy` et lit la cible sur l'effet.
 4. **L'annonce à deux tours** (B278) : le type d'effet de l'élan, car une intention exige au moins un effet ; comment il lit le montant du coup qui suit ; ce que devient le coup si le Bourreau est gelé (il perd son action, et son cycle avance).
 5. **Les ennemis** : leurs fichiers, leurs sprites, leurs valeurs, leurs textes en français et en anglais ; les trois phases du Démon enchaîné, chacune avec son sprite. Le Golem est livré sans ombre, alors que `shadowPath` est obligatoire : à résoudre.
 6. **Ce que le joueur lit** : les icônes et les couleurs de la marque, de son médaillon et de l'élan, que les maquettes proposent ; les phases du Démon et leurs cris.
