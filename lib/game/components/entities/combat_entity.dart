@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
+import 'package:flame/extensions.dart';
 import 'package:flame/particles.dart';
 import 'package:material_ui/material_ui.dart' show Colors, Curves, Localizations;
 import '../../heros_draft_game.dart';
@@ -57,6 +58,12 @@ abstract class CombatEntity extends PositionComponent
   /// traits).
   static const double traitTextSideX = 70;
   static const Color _traitColor = Color(0xFF69F0AE);
+
+  /// D'où montent les deux nombres d'une marque que l'Armure n'arrête qu'en
+  /// partie, depuis le milieu du corps : l'Armure à gauche, les PV plus haut
+  /// à droite, pour qu'ils ne se couvrent pas (`maquettes_tier5.py:203`).
+  static const Offset _markArmorText = Offset(-70, 30);
+  static const Offset _markHpText = Offset(40, -10);
 
   /// Les mesures de la créature montrée : tout ce qui se cale sur elle —
   /// couronne, pile, boîte, masque, contour — les relit à chaque usage, si
@@ -570,6 +577,7 @@ abstract class CombatEntity extends PositionComponent
     bool isCritical = false,
     bool isPoison = false,
     bool isShield = false,
+    bool isMark = false,
   }) {
     final ft = FloatingText(
       text: text,
@@ -579,6 +587,7 @@ abstract class CombatEntity extends PositionComponent
       isCritical: isCritical,
       isPoison: isPoison,
       isShield: isShield,
+      isMark: isMark,
     );
     ft.priority = GameConstants.priorityFloatingText;
     game.add(ft);
@@ -699,19 +708,27 @@ abstract class CombatEntity extends PositionComponent
       );
 
   /// [fireDamage] vrai : les degats viennent du Feu, et ne prennent jamais la
-  /// teinte ni le texte du Poison. Rend vrai si un sursaut d'échelle part —
-  /// armure perdue ou PV perdus — : il mène l'entité à son échelle de base.
+  /// teinte ni le texte du Poison ; [markDamage] vrai, d'une marque : son
+  /// texte porte le crâne (bestiaire, vague 9, A31). Rend vrai si un sursaut
+  /// d'échelle part — armure perdue ou PV perdus — : il mène l'entité à son
+  /// échelle de base.
   bool triggerHitReactions(
     EntityStats oldStats,
     EntityStats newStats, {
     bool suppressArmorChange = false,
     bool fireDamage = false,
+    bool markDamage = false,
   }) {
     final isTurnPhaseForPoison = isPlayer
         ? game.currentPhase == TurnPhase.player
         : game.currentPhase == TurnPhase.enemy;
     final hadPoison = oldStats.statuses.any((s) => s.id == 'poison');
-    final isPoisonDamage = !fireDamage && isTurnPhaseForPoison && hadPoison;
+    final isPoisonDamage =
+        !fireDamage && !markDamage && isTurnPhaseForPoison && hadPoison;
+    final splitsMark = markDamage &&
+        !suppressArmorChange &&
+        newStats.armure < oldStats.armure &&
+        newStats.currentPv < oldStats.currentPv;
     var bumped = false;
 
     if (!suppressArmorChange) {
@@ -720,7 +737,7 @@ abstract class CombatEntity extends PositionComponent
         spawnFloatingText(
           '-$lostArmor',
           const Color(0xFF3B82F6), // Technical premium blue
-          bodyCenter,
+          splitsMark ? bodyCenter + _markArmorText.toVector2() : bodyCenter,
           isShield: true,
         );
         game.audio.onMoment(GameMoment.armorHit);
@@ -756,9 +773,10 @@ abstract class CombatEntity extends PositionComponent
       spawnFloatingText(
         '-$lostHp',
         damageColor,
-        bodyCenter,
+        splitsMark ? bodyCenter + _markHpText.toVector2() : bodyCenter,
         isCritical: isCritical,
         isPoison: isPoisonDamage,
+        isMark: markDamage,
       );
 
       // Visual animations feedback

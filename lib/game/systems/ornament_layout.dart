@@ -93,15 +93,24 @@ const double championCrownGap = 22;
 const double championCrownPulse = 0.4;
 const double championRingWidth = 2;
 
+/// Un médaillon posé à droite d'une barre, à mi-hauteur : la largeur de son
+/// anneau et celle du cerne d'encre autour de lui.
+const double barMedallionRing = 3;
+const double barMedallionInk = 2;
+
 /// La marque du soutien sur sa cible (spec P-05 vague 8, A19, B240 ;
-/// `maquettes_lot8.py:99-113`) : le rayon du médaillon, la largeur de son
-/// anneau, la taille de son icône, le cerne d'encre autour de lui, et l'écart
-/// entre deux médaillons qui se suivent vers la droite.
+/// `maquettes_lot8.py:99-113`) : le rayon du médaillon, la taille de son
+/// icône, et l'écart entre deux médaillons qui se suivent vers la droite.
 const double supportMarkRadius = 15;
-const double supportMarkRing = 3;
 const double supportMarkIconSize = 20;
-const double supportMarkInk = 2;
 const double supportMarkGap = 2;
+
+/// Le compte à rebours de la marque du héros (bestiaire, vague 9, A30, B277 ;
+/// `maquettes_tier5.py:163-170`) : le rayon du médaillon, la distance de son
+/// centre au bord droit de la barre, la taille de son nombre.
+const double countdownRadius = 18;
+const double countdownGap = 24;
+const double countdownFontSize = 20;
 
 /// L'or de la marque — anneau et aura — et le liseré sombre de l'anneau
 /// (`maquettes_champion.py:19-20`).
@@ -184,7 +193,7 @@ class EnemyStackLayout {
   /// première à [championCrownGap] de son bord droit, les suivantes vers la
   /// droite (A19).
   Rect supportMark(int index) {
-    const outer = supportMarkRadius + supportMarkInk;
+    const outer = supportMarkRadius + barMedallionInk;
     return Rect.fromCircle(
       center: Offset(
         bar.right + championCrownGap + index * (2 * outer + supportMarkGap),
@@ -323,6 +332,13 @@ class HeroOrnamentLayout {
       silhouette: silhouette,
     );
   }
+
+  /// Le compte à rebours de la marque la plus proche, cerne compris : à
+  /// droite de la barre, à sa hauteur (A30).
+  Rect get countdown => Rect.fromCircle(
+        center: Offset(bar.right + countdownGap, bar.center.dy),
+        radius: countdownRadius + barMedallionInk,
+      );
 
   /// La languette [index] d'un côté, contre le flanc de la silhouette.
   Rect tabSlot(StatusSide side, int index) {

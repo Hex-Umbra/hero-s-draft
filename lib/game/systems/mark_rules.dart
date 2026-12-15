@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../models/entity_stats.dart';
 import '../../models/status_effect.dart';
 
@@ -6,17 +8,32 @@ import '../../models/status_effect.dart';
 /// puis le frappe. Des fonctions pures : le contrôleur dit quand un tour
 /// finit, et écrit.
 abstract final class MarkRules {
-  static bool _isMark(StatusEffect status) =>
+  static bool isMark(StatusEffect status) =>
       StatusFamily.of(status.id) == StatusFamily.deadline;
 
-  static bool isMarked(EntityStats stats) => stats.statuses.any(_isMark);
+  static bool isMarked(EntityStats stats) => stats.statuses.any(isMark);
+
+  /// Les marques de [stats], la plus proche d'abord (A29) ; à la même date,
+  /// dans l'ordre de la pose, celui où elles frappent.
+  static List<StatusEffect> byDeadline(EntityStats stats) {
+    final marks = stats.statuses.where(isMark).indexed.toList()
+      ..sort((a, b) {
+        final byTurns = a.$2.duration.compareTo(b.$2.duration);
+        return byTurns != 0 ? byTurns : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, mark) in marks) mark];
+  }
+
+  /// Les tours restants que l'écran écrit, celui en cours compris : une
+  /// marque due qui attend son coup se lit encore 1 (A30).
+  static int shownTurns(StatusEffect mark) => math.max(1, mark.duration);
 
   /// La fin d'un tour du porteur : un tour de moins à chaque marque. Une
   /// marque à 0 est due ; elle reste jusqu'à [strike].
   static EntityStats countDown(EntityStats stats) => stats.copyWith(
         statuses: [
           for (final status in stats.statuses)
-            _isMark(status)
+            isMark(status)
                 ? status.copyWith(duration: status.duration - 1)
                 : status,
         ],
@@ -27,7 +44,7 @@ abstract final class MarkRules {
   static StatusEffect? nextDue(EntityStats stats) => stats.currentPv <= 0
       ? null
       : stats.statuses
-          .where((status) => _isMark(status) && status.duration <= 0)
+          .where((status) => isMark(status) && status.duration <= 0)
           .firstOrNull;
 
   /// [mark] sort et frappe, d'un seul tenant : l'Armure, puis les PV. Ni

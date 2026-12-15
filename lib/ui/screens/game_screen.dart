@@ -726,8 +726,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
                     if (!_showDraft && runState.isDead) const DeathOverlay(),
 
-                    // Phase Banner Overlay (Centre)
-                    if (_showPhaseBanner)
+                    // Phase Banner Overlay (Centre). Une marque peut tuer sous
+                    // elle (bestiaire, vague 9) : elle cède à l'écran de mort.
+                    if (_showPhaseBanner && !runState.isDead)
                       CombatPhaseBanner(text: _phaseBannerText ?? ''),
 
                     // Tiroir de debug, ancre au bord gauche et pose en dernier

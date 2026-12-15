@@ -2273,6 +2273,12 @@ abstract class AppLocalizations {
   /// **'Recovers {value} HP at the start of its turn'**
   String statusHpRegenHint(int value);
 
+  /// Help line of a mark on its bearer's sheet: {value} is the damage it will deal, {turns} the number of the bearer's turns at the end of which it strikes, the current one included.
+  ///
+  /// In en, this message translates to:
+  /// **'Will strike for {value} damage at the end of {turns, select, 1{this turn} 2{their 2nd turn, this one included} 3{their 3rd turn, this one included} other{their {turns}th turn, this one included}}; Armor absorbs it.'**
+  String statusMarkHint(int value, String turns);
+
   /// No description provided for @traitDodgeTitle.
   ///
   /// In en, this message translates to:

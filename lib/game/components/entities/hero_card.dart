@@ -10,6 +10,7 @@ import '../../game_constants.dart';
 import '../../systems/board_unit.dart';
 import '../../systems/charge_rules.dart';
 import '../../systems/inspection_fit.dart';
+import '../../systems/mark_rules.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/passives/passive_counters.dart';
 import '../../systems/status_readout.dart';
@@ -130,7 +131,8 @@ class HeroCard extends CombatEntity with TapCallbacks {
     _refreshBorderVisuals();
   }
 
-  /// La barre, la paire et les languettes, relues sur [stats].
+  /// La barre, la paire, le compte à rebours et les languettes, relus sur
+  /// [stats].
   void _refreshOrnaments() {
     _crest?.bar.setValues(
       currentPv: stats.currentPv,
@@ -140,6 +142,10 @@ class HeroCard extends CombatEntity with TapCallbacks {
       text: l10n.heroHpBar(stats.currentPv, stats.maxPv),
     );
     _crest?.setStats(might: stats.effectiveMight, armor: stats.armure);
+    final nextMark = MarkRules.byDeadline(stats).firstOrNull;
+    _crest?.setCountdown(
+      nextMark == null ? null : MarkRules.shownTurns(nextMark),
+    );
     final readout = StatusReadout.of(
       stats,
       game.chargeCatalog,
@@ -212,6 +218,13 @@ class HeroCard extends CombatEntity with TapCallbacks {
     return (burst: burst, ember: ember);
   }
 
+  /// Une marque a frappé dans la transition (bestiaire, vague 9, A31) : elle
+  /// part dans l'écriture de son coup. La fin du combat en retire aussi, sans
+  /// coup : aucune perte de PV, rien ne se montre.
+  static bool _markStruck(EntityStats oldStats, EntityStats newStats) =>
+      newStats.statuses.where(MarkRules.isMark).length <
+      oldStats.statuses.where(MarkRules.isMark).length;
+
   void _applyStats(EntityStats newStats, bool suppressArmorChange) {
     final ownFire = _ownFire(stats, newStats);
     triggerHitReactions(
@@ -219,6 +232,7 @@ class HeroCard extends CombatEntity with TapCallbacks {
       newStats,
       suppressArmorChange: suppressArmorChange,
       fireDamage: ownFire.burst || ownFire.ember,
+      markDamage: _markStruck(stats, newStats),
     );
     // Apres les reactions : le rougeoiement remplace la teinte des degats.
     if (ownFire.burst) {

@@ -373,6 +373,7 @@
   "statusArmorRegenHint": "Gagne {value} Armure au début de son tour",
   "statusManaRegenHint": "Gagne {value} Mana au début de son tour",
   "statusHpRegenHint": "Récupère {value} PV au début de son tour",
+  "statusMarkHint": "Frappera pour {value, plural, =1{1 dégât} other{{value} dégâts}} à la fin {turns, select, 1{de ce tour} other{de son {turns}e tour, celui-ci compris}}\u00a0; l'Armure l'absorbe.",
   "traitDodgeTitle": "Esquive {percent} %",
   "traitDodgeHint": "Esquive {percent} % des coups du héros : un coup esquivé n'inflige rien, et ne pose rien de ce que la carte pose ensuite sur lui.",
   "traitRiposteTitle": "Riposte {percent} %",

@@ -1575,6 +1575,21 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String statusMarkHint(int value, String turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    String _temp1 = intl.Intl.selectLogic(turns, {
+      '1': 'de ce tour',
+      'other': 'de son ${turns}e tour, celui-ci compris',
+    });
+    return 'Frappera pour $_temp0 à la fin $_temp1 ; l\'Armure l\'absorbe.';
+  }
+
+  @override
   String traitDodgeTitle(int percent) {
     return 'Esquive $percent %';
   }

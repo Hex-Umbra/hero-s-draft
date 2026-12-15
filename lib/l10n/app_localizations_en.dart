@@ -1506,6 +1506,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String statusMarkHint(int value, String turns) {
+    String _temp0 = intl.Intl.selectLogic(turns, {
+      '1': 'this turn',
+      '2': 'their 2nd turn, this one included',
+      '3': 'their 3rd turn, this one included',
+      'other': 'their ${turns}th turn, this one included',
+    });
+    return 'Will strike for $value damage at the end of $_temp0; Armor absorbs it.';
+  }
+
+  @override
   String traitDodgeTitle(int percent) {
     return 'Dodge $percent%';
   }
