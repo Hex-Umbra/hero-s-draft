@@ -90,6 +90,8 @@ void main() {
     }
     for (final id in [
       'araignee_venimeuse',
+      'bourreau',
+      'cavalier_mort',
       'chaman_orc',
       'chevalier_dechu',
       'chevalier_spectral',
@@ -99,10 +101,13 @@ void main() {
       'elementaire_givre',
       'corbeau_charognard',
       'gargouille_animee',
+      'demon_enchaine',
       'gobelin',
       'golem_argile',
+      'golem_moine',
       'harpie',
       'kobold_eclaireur',
+      'liche_mineure',
       'loup_ombres',
       'necromancien_novice',
       'ogre_bourrin',
@@ -131,6 +136,14 @@ void main() {
       assets,
       contains('assets/data/enemies/gargouille_animee/sprite_eveil_shadow.png'),
     );
+    // Les images de phase du Demon : debout et dechaine (tier 5).
+    for (final phase in ['sprite_debout', 'sprite_dechaine']) {
+      expect(assets, contains('assets/data/enemies/demon_enchaine/$phase.png'));
+      expect(
+        assets,
+        contains('assets/data/enemies/demon_enchaine/${phase}_shadow.png'),
+      );
+    }
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }

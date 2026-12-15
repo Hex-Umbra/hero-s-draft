@@ -647,10 +647,11 @@ void main() {
   });
 
   // La regle stricte des heros et la taille du canevas (spec 4.8), appliquees
-  // aux seuls sprites des tiers 2 a 4 ; les autres restent sous la regle
+  // aux seuls sprites des tiers 2 a 5 ; les autres restent sous la regle
   // tolerante ci-dessus. Au tier 3 (bestiaire, vague 6, B4 et B11), la
-  // Gargouille en porte deux, la pierre et l'eveillee, chacun avec son ombre.
-  test('les sprites des tiers 2 a 4 : la regle stricte, sans tolerance, et '
+  // Gargouille en porte deux, la pierre et l'eveillee, chacun avec son ombre ;
+  // au tier 5, le Demon en porte trois, a genoux, debout et dechaine.
+  test('les sprites des tiers 2 a 5 : la regle stricte, sans tolerance, et '
       'leur canevas (spec 4.8)', () async {
     const canvasByTier = <int, Map<String, (int, int)>>{
       2: {
@@ -680,6 +681,15 @@ void main() {
         'chaman_orc/sprite': (222, 346),
         'docteur_peste/sprite': (152, 316),
       },
+      5: {
+        'liche_mineure/sprite': (263, 376),
+        'bourreau/sprite': (251, 406),
+        'cavalier_mort/sprite': (239, 406),
+        'golem_moine/sprite': (199, 256),
+        'demon_enchaine/sprite': (161, 256),
+        'demon_enchaine/sprite_debout': (110, 286),
+        'demon_enchaine/sprite_dechaine': (222, 346),
+      },
     };
     for (final MapEntry(key: tier, value: canvas) in canvasByTier.entries) {
       final offenders = <String>[];
@@ -688,9 +698,11 @@ void main() {
         final id = name.split('/').first;
         final sprite = 'assets/data/enemies/$name.png';
         final shadow = 'assets/data/enemies/${name}_shadow.png';
-        // L'Elementaire de foudre flotte : pas d'ombre, comme le Corbeau.
+        // L'Elementaire de foudre flotte : pas d'ombre, comme le Corbeau ; le
+        // Golem moine est sans ombre lui aussi.
         offenders.addAll(await _spriteFaults(id, sprite, shadow,
-            allowEmptyShadow: id == 'elementaire_foudre'));
+            allowEmptyShadow:
+                id == 'elementaire_foudre' || id == 'golem_moine'));
         for (final file in [sprite, shadow]) {
           final (w, h, _) = await _decode(file);
           if ((w, h) != (width, height)) {
