@@ -22,7 +22,7 @@ depuis le 2026-12-13, fusionnée et taguée `v0.6.8`** ; sa clôture est à l'[h
 [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (deux lignes de familles). Tous quatre ne changent
 que de Statut.
 
-**Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le soin vise aussi son lanceur (B279), et sa stratégie s'appelle désormais `HealStrategy` ; se soigner ne fait pas d'un ennemi un soutien.
+**Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : le soin vise aussi son lanceur (B279), et sa stratégie s'appelle désormais `HealStrategy` ; se soigner ne fait pas d'un ennemi un soutien.
 
 ### Contexte
 
