@@ -556,6 +556,17 @@ Tranchés par le propriétaire avant la fiche de la vague 10, une question à la
 | **B310** | *Complète B303 à B305 ; amende la condition de B303.* **La Ramure du Seigneur cornu ne part que s'il lui reste de l'Armure à la fin du tour du joueur.** Gelé au tour de l'Écorce, il n'a pas d'Armure : la Ramure annoncée ensuite est donc annulée. *La raison, lue dans le code :* un ennemi gelé perd son action mais son cycle avance ; avec la condition « si le joueur brise l'Armure », le geler aurait privé le joueur de quoi annuler le gros coup. *La conséquence :* un Gel au tour de l'Écorce coûte au Seigneur deux actions, l'Écorce et la Ramure. | 16/12 |
 | **B311** | *Complète B297 et B298 ; applique la règle de B278.* **Gelée au tour du Festin, la Mère le perd et reprend son cycle par la Ponte, sans colère.** Elle ne le reporte pas : le passage sous 50 % n'a lieu qu'une fois par combat. C'est la règle du Bourreau, dont le Gel annule le coup. | 16/12 |
 
+### 1.37. Les réponses du 16/12, sur le fichier de lot des boss
+
+Tranchées le 16/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/683qZTan3j55UQ58kkLnZZ> (privée ; copie dans [`docs/presentations/2026-12-16_vague_10_questions_lot/`](../presentations/2026-12-16_vague_10_questions_lot/index.html)) : les quatre questions nées du [fichier de lot de la vague 10](../chantier_bestiaire/spec/vague_10_boss_lourd_spec.md) (§2.5), qui en garde les options. Toutes suivent la recommandation.
+
+| N° | Décision | Date |
+|:---|:---|:---|
+| **B312** | *Tranche D1 ; confirme B311 face à B298.* **La Mère gelée au tour du Festin alors que ses derniers petits meurent ce même tour : le Gel l'emporte.** Ni repas ni colère, son cycle reprend par la Ponte. | 16/12 |
+| **B313** | *Tranche P2 ; complète B300 et B309.* **L'icône du Roi à 75 et à 50 % est 💧, avec le cri « Il se divise ! »**, et les textes neufs des boss sont ceux du fichier de lot (§2.6), en français et en anglais : les noms, les phases, l'éclosion, le Festin, le coup annulé, les noms des coups, la légende et le tutoriel. La Mère reste « Vorace », avant comme après son repas. Le « +N » d'un boss se place sous le bout gauche de sa barre, et l'Armure ne s'y cache jamais. | 16/12 |
+| **B314** | *Tranche P3 ; complète B306.* **Les têtes des boss font 84 pixels sur la carte, à pleine opacité dès le début de l'acte** (102 au survol) ; l'anneau seul dit si le boss est atteignable. Le nom s'ouvre aussi au survol de la souris, sur ces nœuds seulement. La tête de la Mère est éclaircie dans sa seule image de carte. | 16/12 |
+| **B315** | *Tranche P4 ; complète B303 et B310.* **Quand l'écorce casse, « L'écorce cède ! » flotte, et la pastille de la Ramure garde son montant, gris et barré.** Annoncée sans Armure, après un Gel, la Ramure naît barrée, sans texte. Le texte est rangé avec l'ennemi, non dans la règle du coup annulé. | 16/12 |
+
 ### 1.8. L'histoire de l'ordre des vagues
 
 Pour mémoire : seule la dernière ligne vaut, et le [README du chantier](../chantier_bestiaire/README.md) en tient les numéros.

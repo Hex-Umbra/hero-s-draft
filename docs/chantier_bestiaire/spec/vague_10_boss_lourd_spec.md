@@ -1,6 +1,6 @@
 # Vague 10 — `0.7.0` — les boss : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 10](../vague_10_boss.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S4, S5, S7.** Écrit le 16/12 sur `feat/v0.7.0-boss` (`ab5ed805`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B288 à B311 ; maquettes dans [`2026-12-16_vague_10_boss/`](../../presentations/2026-12-16_vague_10_boss/).
+> Fichier de lot de la [fiche de la vague 10](../vague_10_boss.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S4, S5, S7.** Écrit le 16/12 sur `feat/v0.7.0-boss` (`ab5ed805`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B288 à B315 ; maquettes dans [`2026-12-16_vague_10_boss/`](../../presentations/2026-12-16_vague_10_boss/).
 >
 > **Deux parties.** Partie 1 : réserve et tirage, courbe, mécanismes, barre, carte, outils, éprouvés sur des registres de test (§5). Partie 2 : les trois boss et la Couvée ; ses tâches s'écrivent après la partie 1 (README §6.2).
 >
@@ -64,7 +64,7 @@ Une dose de 1 de Poison ou de Feu : 1 · 1 · 1 · 2. À l'acte 8, Gel 3, Foudre
 | A24 | Ce qu'il rend | P | Les PV courants de la proie au moment du repas, réels, hors de toute famille, bornés aux PV max, en une écriture avec sa mort. La pastille suit ce nombre | **B297** |
 | A25 | Festin ou colère, au passage | T | Le choix lit les petits à PV > 0 dans l'écriture qui franchit le seuil ; l'action annoncée se joue d'abord. **À l'annonce de l'ouverture, une phase `has_minion` dont les petits sont tous morts cède à sa sœur** (`mere_seuil.png`). L'inverse n'existe pas : une Ponte déjà annoncée se joue, la colère reste (une phase ne recule pas) | 1 (**B297**, B189, B195) |
 | A26 | Le Festin annoncé, plus de petit | P | Lu **quand elle agit**, morts par le Feu et le Poison de la phase compris : tour perdu, passage à la phase sœur (cri, icône), la Morsure furieuse s'annonce en fin de phase | **B298** |
-| A27 | Gelée au tour du Festin | P | Elle le perd ; l'ouverture est consommée, le cycle reprend par la Ponte. Avec ses derniers petits morts ce même tour : **D1** (§2.5) | **B311** |
+| A27 | Gelée au tour du Festin | P | Elle le perd ; l'ouverture est consommée, le cycle reprend par la Ponte. Même si ses derniers petits meurent ce même tour | **B311**, **B312** |
 | A28 | Le coup annulé | P | `needs: armor` sur une intention : elle ne part que s'il reste de l'Armure à la fin du tour du joueur. « Annulé » se recalcule à chaque écriture du tour du joueur, se fige dès la phase ennemie, s'efface au tirage : `_openEnemyPhase` (`turn_phase_manager.dart:115`), appelé aussi par `strikeNextMark` (`:137`), met l'Armure à 0 sans y toucher | **B303**, **B310** |
 | A29 | La perforation, le Brise-armure | T | Une carte perçante traverse l'écorce sans la consommer (`entity_stats.dart:235`) : l'Armure reste, la Ramure part. Le Brise-armure ne vise que le héros : aucune carte ne le porte. Feu et Poison passent après la lecture | 1 (**B310**), 2 |
 | A30 | Le coup qui couvre | T | `armor` → `self` devient aussi un complément admis derrière un coup unique ; aujourd'hui refusé (`enemy_intent.dart:92-108`). Il garde sa famille `hp` | 1 (**B305**), 4 |
@@ -82,7 +82,7 @@ Une dose de 1 de Poison ou de Feu : 1 · 1 · 1 · 2. À l'acte 8, Gel 3, Foudre
 | A37 | Une phase muette | T | Icône, nom, état et cri facultatifs ensemble, pour la Couvée (`couvee_oeufs.png`) ; exigés sur un boss | 1 (B295, **B309**) |
 | A38 | Les pastilles et le geste | P | Éclosion : sablier ambre `#FFBF40`, les tours restants. Festin : cœur rose, « +48 » ; sans proie, gris, « 0 ». Coup annulé : sa pastille grise et barrée, comme celle d'un gelé. Geste de renfort pour l'œuf et le Festin, d'attaque pour un coup ; un coup annulé ne fonce pas | `couvee_scene`, `mere_festin`, `mere_colere`, B291 |
 | A39 | La fiche | T | Deux phases sœurs, une ligne : « Sous 50 % de ses PV : Festin s'il lui reste un petit, sinon Morsure furieuse » ; l'ouverture se cite avant le cycle | 5 (B197) |
-| A40 | Les têtes | P | Une image par boss, `head.png` dans son dossier, découpée dans le sprite ; `headPath`, exigée sur un boss. Cadrage, taille, opacité : **P3** | **B306** |
+| A40 | Les têtes | P | Une image par boss, `head.png` dans son dossier, découpée dans le sprite ; `headPath`, exigée sur un boss. Cadrage, taille, opacité : §2.5 | **B306**, **B314** |
 | A41 | L'infobulle, la légende, le tutoriel | P | Titre : le nom du boss tel qu'en donnée, la récompense entre parenthèses ; texte d'aujourd'hui (`map_node_widget.dart:56-65`). La légende (`map_legend.dart:120-136`) et le tutoriel (`tutorial_node_types_widget.dart:90-114`, `tutorial_data.dart:93-112`) disent : la tête, l'adversaire ; la pastille, la récompense | **B306** |
 | A42 | L'ombre, le décor, la musique, l'éditeur | T | Ombre : le calque `Ombre` des sources. Décor et musique de boss : déjà choisis (`game_screen.dart:598-604`). L'éditeur (`entity_descriptor.dart:707-739`) gagne les clés neuves | 5, 7 |
 | A43 | Le menu de debug | T | Onglet Run : choisir un boss l'écrit sur les nœuds de fin d'acte et pose la position au repos d'avant. Onglet Combat : le bouton de seuil (`debug_actions.dart:199-219`) vise le prochain seuil strictement plus bas ; « Éclore » pour une Couvée. L'ajout propose la Couvée, pas les boss | 7, 8 |
@@ -101,17 +101,16 @@ Une dose de 1 de Poison ou de Feu : 1 · 1 · 1 · 2. À l'acte 8, Gel 3, Foudre
 | C7 | Les images | T | `export_jeu.py` aux canevas livrés : Mère 639 × 384, Roi 619 × 387, Seigneur 451 × 464, Couvée 174 × 94, 149 × 91, 126 × 77 ; trois têtes ; `sync_assets.dart` | 5 |
 | C8 | L'équilibre | P | Aucun réglage avant le jeu ; les points faibles connus vont au cahier des tests manuels | **B308** |
 
-### 2.5. Les questions ouvertes
+### 2.5. Les quatre réponses du propriétaire
 
-**D1 — La Mère gelée au tour du Festin, ses derniers petits morts ce même tour.** (a) Le Gel l'emporte : ni repas ni colère, le cycle reprend par la Ponte. (b) La colère de B298 l'emporte. (b) amende B311 (cadrage, ligne 557 : « sans colère ») : la question est **D**. Recommandation : (a), la lettre de B311, que A26 donne d'elle-même. **(provisoire)**
+Posées sur [maquettes](../../presentations/2026-12-16_vague_10_questions_lot/index.html), tranchées le 16/12, toutes selon la recommandation ; les options écartées sont au §6.
 
-**P2 — Les icônes, les états et les cris des phases.** Sur maquettes : 🍖, 💢, 👑, 🌲. Manque le Roi à 75 et 50 %, où B309 veut une icône. (a) 💧 pour les deux, cri « Il se divise ! » (`roi_a.png`) ; (b) l'élément parti, ⚡ puis ❄️, qui se lirait comme une charge posée sur lui. Recommandation : (a), et les textes du §2.6. L'icône et l'état d'une phase restent après le repas : l'état de 🍖 est « Vorace », juste avant comme après, et non « Affamée ». **(provisoire)**
+- **B312** (D1) — La Mère gelée au tour du Festin, ses derniers petits morts ce même tour : le Gel l'emporte, ni repas ni colère, le cycle reprend par la Ponte. A26 le donne de lui-même.
+- **B313** (P2) — 💧 au Roi à 75 et 50 %, cri « Il se divise ! » ; 🍖, 💢, 👑, 🌲 comme sur les maquettes ; les textes du §2.6. L'icône et l'état d'une phase restent après le repas : l'état de 🍖 est « Vorace ».
+- **B314** (P3) — Les têtes à 84 px (102 au survol, la proportion d'aujourd'hui : 70 et 85), opacité pleine dès le début de l'acte, là où un nœud hors d'atteinte est à 20 % (`map_node_widget.dart:146-152`) ; l'anneau seul dit l'accès. Cadrages de `maquettes_carte.py:25-27`, la tête de la Mère éclaircie dans sa seule image. Sur les seuls nœuds de boss, l'infobulle s'ouvre aussi au survol de la souris.
+- **B315** (P4) — L'écorce casse : un texte flottant « L'écorce cède ! », vert mousse, un cran sous le cri de phase, qu'un même coup peut lancer ; la pastille de la Ramure garde « 28 », gris et barré. Une Ramure annoncée sans Armure naît grise et barrée, sans texte. Le texte s'écrit sur l'intention, à côté de `needs`, jamais dans la règle.
 
-**P3 — Les têtes dans les nœuds.** Aujourd'hui un nœud fait 70 px (85 au survol) et s'affiche à **20 %** tant qu'il n'est pas atteignable (`map_node_widget.dart:146-152`) : les têtes ne se verraient pas de l'acte. (a) 84 px comme `tirage.png`, opacité pleine dès le début de l'acte, l'anneau seul disant l'accès ; (b) 70 px et 20 %, comme tout nœud ; (c) 84 px, 50 % puis pleine. Recommandation : (a), aux cadrages de `maquettes_carte.py:25-27`, la tête de la Mère éclaircie dans sa seule image ; 102 px au survol, la proportion d'aujourd'hui ; et, sur les seuls nœuds de boss, l'infobulle s'ouvre aussi au survol de la souris : l'appui long cacherait le nom (B306). **(provisoire)**
-
-**P4 — Le moment où l'écorce casse.** (a) Un texte flottant « L'écorce cède ! », vert mousse, et la pastille de la Ramure garde son « 28 », gris et barré ; (b) le même texte, la pastille grise à « 0 » (`seigneur_a.png`) ; (c) la pastille seule. Recommandation : (a), qui dit ce que le joueur a évité. Une Ramure annoncée sans Armure, après un Gel, naît grise et barrée, sans texte flottant. Le texte naît un cran sous le cri de phase, qu'un même coup peut lancer ; il s'écrit sur l'intention, à côté de `needs`, jamais dans la règle. **(provisoire)**
-
-### 2.6. Les textes (provisoires avec P2 à P4)
+### 2.6. Les textes (B313 à B315)
 
 Mêmes règles d'écriture que la vague 9 (son §2.4).
 
@@ -127,7 +126,7 @@ Mêmes règles d'écriture que la vague 9 (son §2.4).
 | Festin, sans article à déduire | Festin : +48 PV — Dévorera un petit (Araignée venimeuse) et regagnera ses PV restants. Sans petit, Morsure furieuse : 24 dégâts. | *Feast: +48 HP — Will devour one of its young (Venomous Spider) and regain its remaining HP. With no young left, Furious Bite: 24 damage.* |
 | Invocation, pour tous | … invoquera une Couvée à ses côtés (1 sur 2). Un champ facultatif `feminine_fr` choisit « un » ou « une » | *… will summon a Brood at its side (1 of 2).* |
 | Coup annulé, ajouté à sa phrase | Annulé s'il ne lui reste plus d'Armure à la fin de votre tour. | *Cancelled if it has no Armor left at the end of your turn.* |
-| — annulé ; l'écorce brisée (P4) | Sans Armure, ce coup ne partira pas. L'écorce cède ! | *Without Armor, this blow will not land. The bark gives way!* |
+| — annulé ; l'écorce brisée (B315) | Sans Armure, ce coup ne partira pas. L'écorce cède ! | *Without Armor, this blow will not land. The bark gives way!* |
 | Légende de la carte | La tête : le boss à affronter ; Récompense : Cartes, XP & Or x3, Relique | *The head: the boss to face ; Reward: Cards, XP & Gold x3, Relic* |
 | Tutoriel, la ligne du boss | trois au sommet ; la tête montre l'adversaire, la pastille sa récompense : (texte d'aujourd'hui). Choisir le Boss, c'est choisir les deux. | *three at the summit; the head shows the foe, the badge its reward: (today's text). Choosing the Boss is choosing both.* |
 
@@ -193,7 +192,7 @@ Chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` ve
 ### Tâche 5 — La Ponte sautée, le Festin, la colère (à risque, revue)
 
 - **Fichiers** : ceux de la tâche 4, sauf `enemy_card.dart` ; `support_rules.dart`, `pack_rules.dart`.
-- **Comportement** : A16, A17, A22 à A27, D1 (a).
+- **Comportement** : A16, A17, A22 à A27.
 - **Tests**, une table de cas écrite d'abord, jouée par le contrôleur :
   1. un petit vivant : l'annoncée se joue, Festin, puis Ponte ; aucun : l'annoncée, Morsure furieuse, puis Ponte ;
   2. le dernier petit meurt entre le passage et l'annonce : colère ; la Ponte annoncée au passage pond en pleine colère : la colère reste ;
@@ -208,7 +207,7 @@ Chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` ve
 ### Tâche 6 — Le coup annulé, le coup qui couvre, leur lecture
 
 - **Fichiers** : `enemy_intent.dart`, `enemy_instance.dart`, `combat_controller.dart`, `turn_phase_manager.dart`, `enemy_action.dart`, `intent_texts.dart`, `model_extensions.dart`, `status_readout.dart`, `enemy_sheet_view.dart`, `entity_descriptor.dart`, les deux ARB.
-- **Comportement** : A28 à A30, A38, A39, A42 (l'éditeur) ; P4 (a) ; les textes du §2.6 pour les mécanismes des tâches 3 à 6.
+- **Comportement** : A28 à A30, A38, A39, A42 (l'éditeur) ; B315 ; les textes du §2.6 pour les mécanismes des tâches 3 à 6.
 - **Tests** : Armure entamée, il part ; à 0, non, et le pas avance ; héros marqué, même résultat ; le Feu et le Poison de la phase n'annulent rien ; perforation totale, il part ; gelé au tour de l'Armure, annulé ; gelé au tour du coup, perdu une fois ; un coup et son Armure se résolvent dans l'ordre et à leur famille ; l'éditeur relit chaque clé neuve.
 - **Vérification** : `enemy_intent`, `combat_controller`, `enemy_phase_sequence`, `enemy_effect_resolver`, et `test/unit/content_editor`.
 
@@ -222,7 +221,7 @@ Chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` ve
 ### Tâche 8 — La carte et les outils
 
 - **Fichiers** : `map_node_widget.dart`, `map_legend.dart`, `tutorial_node_types_widget.dart`, `tutorial_data.dart`, les deux ARB, `enemy_data.dart` (`headPath`), `entity_descriptor.dart`, `debug_actions.dart`, `debug_run_tab.dart`, `debug_combat_tab.dart`, `encounter_record.dart`.
-- **Comportement** : A40, A41, A43, A44 ; P3 (a). Sans `bossId`, le nœud garde son icône d'aujourd'hui.
+- **Comportement** : A40, A41, A43, A44 ; B314. Sans `bossId`, le nœud garde son icône d'aujourd'hui.
 - **Tests** : choisir un boss l'écrit sur les trois nœuds, rien hors d'une run debug ; le bouton de seuil saute la sœur ; un boss sans `headPath` refusé ; l'événement `encounter` d'un boss, sans tier.
 - **Vérification** : `debug_actions`, `enemy_phase_data`, `test/unit/journal`, `test/unit/content_editor` ; `python -m unittest discover tool/run_journal`.
 
@@ -233,5 +232,9 @@ Chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` ve
 - **A7** : garder le décalage de 3 actes pour k : + 1 Gel dès l'acte 3, que B307 ne compte pas.
 - **A19** : faire entrer le slime au nettoyage des morts : une encoche sans mort n'y passe pas.
 - **A25** : choisir à l'annonce seulement : ni cri ni icône au passage (`mere_seuil.png`).
-- **A26** : la colère dès la mort du dernier petit : elle l'emporterait sur le Gel, contre D1 (a).
+- **A26** : la colère dès la mort du dernier petit : elle l'emporterait sur le Gel, contre B312.
 - **A28** : lire l'Armure quand il agit : elle est toujours à 0 en phase ennemie (B168).
+- **B312** : la colère l'emporte ; elle amendait B311.
+- **B313** : ⚡ puis ❄️, l'élément parti ; il se lirait comme une charge posée sur le Roi.
+- **B314** : 70 px et 20 %, comme tout nœud ; 84 px, 50 % puis pleine.
+- **B315** : le même texte et « 0 » ; la pastille seule.
