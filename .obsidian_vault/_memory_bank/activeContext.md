@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-16 | commit: 412d195d -->
+<!-- last-sync: 2026-12-16 | commit: a18fc4a9 -->
 
 # 🧠 Contexte Actuel
 
@@ -41,4 +41,4 @@
 
 ## Prochaine étape
 
-**La vague 10, le tier boss** (`0.7.0`), dont la fiche est à écrire. Avant elle, le cadrage des boss, ouvert le 2026-12-15 (B288 à B292, cadrage §1.35 ; ce qui reste à trancher, §2) ; les sprites des trois boss de la forêt sont livrés. **Le calibrage** des valeurs de départ (B215) attend les journaux des testeurs. **P-07 doit lire [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher aux animations.**
+**La vague 10, le tier boss** (`0.7.0`), que le propriétaire ouvre : sa [fiche](../../docs/chantier_bestiaire/vague_10_boss.md) est écrite, ses prérequis remplis (B288 à B311, sprites compris). **Le calibrage** des valeurs de départ (B215) attend les journaux des testeurs. **P-07 doit lire [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher aux animations.**

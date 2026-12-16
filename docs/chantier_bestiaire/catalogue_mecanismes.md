@@ -39,11 +39,11 @@
 | 23 | **La phase qui agit quand elle commence** | Le passage d'un seuil fait entrer un ennemi, en plus de changer la liste d'intentions | Roi des slimes, un slime détaché à 75, 50 et 25 % | — | **10** | B300 |
 | 24 | **La phase selon les compagnons** | Au passage d'un seuil, la suite dépend des alliés encore vivants | Mère des araignées : le Festin ou la colère | — | **10** | B297, B298 |
 | 25 | **Dévorer un allié** | L'ennemi annonce qu'il va manger un de ses petits : il le retire du combat et regagne les PV qui restaient à celui-ci. S'il n'en reste aucun, il perd son tour | Mère des araignées | — | **10** | B297, B298 |
-| 26 | **Le coup annulé si l'Armure est brisée** | Un coup annoncé ne part pas si le joueur détruit toute l'Armure de l'ennemi pendant son tour | Seigneur cornu | — | **10** | B303 |
+| 26 | **Le coup annulé si l'Armure est brisée** | Un coup annoncé ne part que s'il reste de l'Armure à l'ennemi à la fin du tour du joueur | Seigneur cornu | — | **10** | B303, B310 |
 
 **La famille d'une valeur** (PV, douce, telle qu'écrite : comment elle suit la difficulté) se lit par type d'effet dans la section `families` de [`assets/data/encounters.json`](../../assets/data/encounters.json), seule source (vague 7, A17) ; elle n'est copiée nulle part ici.
 
-Le code porte déjà deux coutures dormantes pour le #19 : un identifiant de boss sur le nœud de carte, toujours vide, et le préfixe `boss_`, qu'aucun fichier n'emploie et qui dispense des multiplicateurs.
+Le code porte déjà une couture dormante pour le #19 : le préfixe `boss_`, qu'aucun fichier n'emploie et qui dispense des multiplicateurs (B233). L'identifiant de boss sur le nœud de carte, toujours vide, est parti avec la vague 7.
 
 ---
 
