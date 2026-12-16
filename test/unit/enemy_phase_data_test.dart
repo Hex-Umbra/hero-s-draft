@@ -6,7 +6,7 @@ import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
-import 'phase_fixtures.dart' show oeufJson;
+import 'phase_fixtures.dart' show mereJson, mereTest, oeufJson;
 import 'summon_fixtures.dart';
 
 /// Le format des phases (bestiaire, vague 6, tâche 1 ; A1 à A3, A9 à A12) :
@@ -297,6 +297,195 @@ void main() {
           )),
           reason: label,
         );
+      }
+    });
+  });
+
+  group('les deux phases soeurs et l ouverture (A16, A17)', () {
+    test('elles se lisent au meme seuil, dans l ordre, l ouverture a part du '
+        'cycle ; aller-retour toJson', () {
+      final mother = EnemyData.fromJson(mereJson());
+      expect([for (final phase in mother.phases) phase.below], [50, 50]);
+      expect(
+        [for (final phase in mother.phases) phase.when],
+        [PhaseCondition.hasMinion, PhaseCondition.noMinion],
+      );
+      expect(mother.openingAt(0), isEmpty);
+      expect(mother.openingAt(1).single.lead.isDevour, isTrue);
+      expect(mother.intentsAt(1), hasLength(3));
+      expect(mother.allIntents, hasLength(3 + 4 + 4));
+      // Un ennemi qui devore n est pas un soutien (A23).
+      expect(mother.isSupport, isFalse);
+      expect(mother.summonSpec, (enemyId: 'oeuf_test', max: 2));
+      expect(
+        [for (final phase in mother.phases) phase.toJson()],
+        mereJson()['phases'],
+      );
+    });
+
+    test('withTraits et withSummon gardent chaque cle neuve', () {
+      for (final copy in [
+        mereTest.withTraits(const [DodgeTrait(20)]),
+        mereTest.withSummon(mereTest.summon!),
+      ]) {
+        expect(copy.phases, mereTest.phases);
+        expect(copy.openingAt(1), same(mereTest.openingAt(1)));
+        expect(copy.intents.first.skipUnless, IntentCondition.canSummon);
+      }
+    });
+
+    test('refus, nommes', () {
+      final [hungry, angry] =
+          (mereJson()['phases'] as List).cast<Map<String, dynamic>>();
+      Map<String, dynamic> mother(List<Object?> phases) =>
+          {...mereJson(), 'phases': phases};
+      Map<String, dynamic> windUp() => {
+            'effects': [
+              {'type': 'wind_up', 'target': 'self'},
+            ],
+          };
+      final blow = {
+        'effects': [damage(8)],
+      };
+      const pair = 'deux phases sœurs vont ensemble';
+
+      final cases = <(String, Map<String, dynamic>, String)>[
+        ('has_minion seule', mother([hungry]), '`phases[0]` : $pair'),
+        ('no_minion seule', mother([angry]), '`phases[0]` : $pair'),
+        ('a l envers', mother([angry, hungry]), '`phases[0]` : $pair'),
+        (
+          'a deux seuils',
+          mother([hungry, {...angry, 'below': 40}]),
+          '`phases[1]` : $pair',
+        ),
+        (
+          'une soeur sans condition',
+          mother([hungry, {...angry}..remove('when')]),
+          '`phases[1]` : $pair',
+        ),
+        (
+          'une troisieme phase au meme seuil',
+          mother([hungry, angry, {...angry}..remove('when')]),
+          '`phases[2]` : `below` 50 ne descend pas sous 50',
+        ),
+        (
+          'une condition inconnue',
+          mother([{...hungry, 'when': 'can_summon'}, angry]),
+          '`phases[0]` : condition `can_summon` inconnue — admises : '
+              '`has_minion`, `no_minion`',
+        ),
+        (
+          'une entree sur une soeur',
+          mother([
+            {
+              ...hungry,
+              'onEnter': [
+                {'enemyId': 'rat_test', 'maxHp': 4, 'attack': 2},
+              ],
+            },
+            angry,
+          ]),
+          '`phases[0]` : `onEnter` ne va pas avec `when`',
+        ),
+        for (final opening in <Object?>[<Object?>[], 'festin', null])
+          (
+            'ouverture $opening',
+            mother([{...hungry, 'opening': opening}, angry]),
+            '`phases[0]` : `opening` est une liste, non vide',
+          ),
+        (
+          'une intention fautive',
+          mother([
+            {
+              ...hungry,
+              'opening': [
+                blow,
+                {
+                  'effects': [
+                    {'type': 'draw', 'value': 1, 'target': 'hero'},
+                  ],
+                },
+              ],
+            },
+            angry,
+          ]),
+          "`phases[0]` : `opening[1]` : `draw` vers `hero` n'est pas un effet",
+        ),
+        for (final over in <Map<String, dynamic>>[
+          {'weight': 1},
+          {
+            'when': 'can_summon',
+            'effects': [summon()],
+          },
+          {
+            'skipUnless': 'can_summon',
+            'effects': [summon()],
+          },
+        ])
+          (
+            'ouverture sous ${over.keys.first}',
+            mother([
+              {
+                ...hungry,
+                'opening': [
+                  {...blow, ...over},
+                ],
+              },
+              angry,
+            ]),
+            '`phases[0]` : `opening[0]` : une ouverture se joue toujours, sans '
+                '`weight`, ni `when`, ni `skipUnless`',
+          ),
+        (
+          'un elan ferme l ouverture, le cycle n ouvre pas par un coup',
+          mother([
+            {
+              ...hungry,
+              'opening': [windUp()],
+            },
+            angry,
+          ]),
+          '`phases[0]` : `opening[0]` : un élan (`wind_up`) montre le coup qui '
+              "le suit — l'intention 0 n'ouvre pas",
+        ),
+        (
+          'apres un elan, une ouverture sans coup',
+          {
+            ...mother([hungry, angry]),
+            'intents': [windUp(), blow],
+          },
+          "`phases[0]` : après l'élan (`wind_up`) d'une liste précédente",
+        ),
+      ];
+      for (final (label, json, message) in cases) {
+        expect(
+          () => EnemyData.fromJson(json),
+          throwsA(isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('`mere_test`'), contains(message)),
+          )),
+          reason: label,
+        );
+      }
+
+      // Un elan peut fermer l ouverture quand un coup ouvre le cycle ; une
+      // phase plus profonde peut suivre une paire.
+      for (final json in [
+        mother([
+          {
+            ...hungry,
+            'opening': [windUp()],
+            'intents': [blow],
+          },
+          {
+            ...angry,
+            'intents': [blow],
+          },
+        ]),
+        mother([hungry, angry, rage(below: 20)]),
+      ]) {
+        expect(() => EnemyData.fromJson(json), returnsNormally);
       }
     });
   });

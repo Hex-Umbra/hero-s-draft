@@ -101,6 +101,23 @@ void main() {
     expect(PhaseRules.notchFractions(instance(slimeTest, id: 's')), isEmpty);
   });
 
+  test('deux phases soeurs : le seuil ne compte qu une fois, et celle quittee '
+      'n est plus devant', () {
+    EnemyInstance mother(int phaseIndex) => at(
+          mereTest,
+          phaseIndex == 0 ? 200 : 90,
+          maxPv: 200,
+          phaseIndex: phaseIndex,
+        );
+    expect(PhaseRules.ahead(mother(0)), [1]);
+    expect(PhaseRules.notchFractions(mother(0)), [0.5]);
+    for (final phase in [1, 2]) {
+      expect(PhaseRules.ahead(mother(phase)), isEmpty);
+      expect(PhaseRules.notchFractions(mother(phase)), isEmpty);
+    }
+    expect(PhaseRules.ahead(at(ogreDeuxSeuils, 60)), [1, 2]);
+  });
+
   test('un passage ne se montre que sur un etat vivant : indice avance a 0 PV, '
       'rien ; a 1 PV, le passage', () {
     // Une carte a deux coups : le premier fait passer, le second tue ;

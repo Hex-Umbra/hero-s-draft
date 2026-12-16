@@ -3,6 +3,7 @@ import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_values.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
+import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'intent_fixtures.dart';
 import 'summon_fixtures.dart';
@@ -197,6 +198,83 @@ Map<String, dynamic> oeufJson({
 /// L'œuf de test, son espèce résolue.
 final EnemyData oeufTest = EnemyData.fromJson(oeufJson())
     .withEntrants({ecloseTest.id: ecloseTest});
+
+/// Le fichier de la Mère de test : 200 PV ; son cycle pond un œuf s'il lui
+/// reste une place parmi deux petits, puis frappe de 3, puis de 5 ; sous 50 %,
+/// deux phases sœurs du même cycle : la faim, qui s'ouvre par un Festin, ou la
+/// colère, qui s'ouvre par un coup de 24.
+Map<String, dynamic> mereJson() {
+  Map<String, dynamic> strike(String name, int value) => {
+        'name_fr': name,
+        'name_en': name,
+        'effects': [
+          {'type': 'damage', 'value': value, 'target': 'hero'},
+        ],
+      };
+  List<Object?> cycle() => [
+        {
+          'name_fr': 'Ponte',
+          'name_en': 'Laying',
+          'skipUnless': 'can_summon',
+          'effects': [
+            {
+              'type': 'summon',
+              'value': 1,
+              'enemyId': 'oeuf_test',
+              'max': 2,
+              'target': 'self',
+            },
+          ],
+        },
+        strike('Toile', 3),
+        strike('Morsure', 5),
+      ];
+  Map<String, dynamic> phase(String when, Map<String, dynamic> opening) => {
+        'below': 50,
+        'when': when,
+        'icon': '🍖',
+        'name_fr': 'la faim',
+        'name_en': 'hunger',
+        'state_fr': 'Vorace',
+        'state_en': 'Ravenous',
+        'shout_fr': 'Affamée !',
+        'shout_en': 'Starving!',
+        'opening': [opening],
+        'intents': cycle(),
+      };
+  return {
+    'id': 'mere_test',
+    'name_fr': 'Mère test',
+    'name_en': 'Test Mother',
+    'boss': 'foret',
+    'maxHp': 200,
+    'baseDamage': 3,
+    'spritePath': 'mere_test.png',
+    'shadowPath': 'mere_test_shadow.png',
+    'intents': cycle(),
+    'phases': [
+      phase('has_minion', {
+        'name_fr': 'Festin',
+        'name_en': 'Feast',
+        'effects': [
+          {
+            'type': 'devour',
+            'target': 'ally',
+            'select': {'rule': 'strongest'},
+          },
+        ],
+      }),
+      phase('no_minion', strike('Morsure furieuse', 24)),
+    ],
+  };
+}
+
+/// La Mère de test, ses œufs et leur éclose résolus comme au registre.
+final EnemyData mereTest = resolveSummons([
+  EnemyData.fromJson(mereJson()),
+  EnemyData.fromJson(oeufJson()),
+  ecloseTest,
+]).enemies.first;
 
 /// Le Roi tel que son fichier le dirait, ses entrants pas encore résolus au
 /// registre.

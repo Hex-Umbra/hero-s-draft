@@ -1710,6 +1710,18 @@ abstract class AppLocalizations {
   /// **'{enemy} will hatch in {value, plural, =1{1 turn} other{{value} turns}}.'**
   String intentCountdownExplanation(String enemy, int value);
 
+  /// Sentence of the tooltip on an enemy's feast intent: it eats {target}, one of its young, and regains its remaining HP, {value}.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will devour {target} and regain {value} HP.'**
+  String intentDevourExplanation(String enemy, String target, int value);
+
+  /// Sentence of the tooltip on an enemy's feast intent when none of its young is left.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will have no young left to devour.'**
+  String intentNoPreyExplanation(String enemy);
+
   /// Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.
   ///
   /// In en, this message translates to:
@@ -2453,6 +2465,12 @@ abstract class AppLocalizations {
   /// **'Hatching'**
   String get intentNameCountdown;
 
+  /// No description provided for @intentNameDevour.
+  ///
+  /// In en, this message translates to:
+  /// **'Feast'**
+  String get intentNameDevour;
+
   /// No description provided for @intentNamePiercingAttack.
   ///
   /// In en, this message translates to:
@@ -2536,6 +2554,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
   String sheetIntentMark(int value, String turns);
+
+  /// Sheet sentence of an enemy's feast intent; {target} is the bare name of the young it eats.
+  ///
+  /// In en, this message translates to:
+  /// **'Will devour {target} and regain {value} HP.'**
+  String sheetIntentDevour(String target, int value);
+
+  /// No description provided for @sheetIntentNoPrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Will have no young left to devour.'**
+  String get sheetIntentNoPrey;
 
   /// Sheet sentence of an egg's countdown intent: {value} is the number of its turns left before it hatches.
   ///

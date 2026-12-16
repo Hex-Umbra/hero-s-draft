@@ -207,7 +207,7 @@ void main() {
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
               '`apply_status` (`might`) → `ally`, `heal` → `self`, '
               '`wind_up` → `self`, `apply_status` (`mark`) → `hero`, '
-              '`countdown` → `self`',
+              '`countdown` → `self`, `devour` → `ally`',
         ),
         (
           'gain_mana',
@@ -732,6 +732,60 @@ void main() {
             refusal(message),
             reason: label);
       }
+    });
+
+    test('un Festin : vers un allie, au selecteur, seul, sans montant, jamais '
+        'sous has_target', () {
+      final devour = {
+        'type': 'devour',
+        'target': 'ally',
+        'select': {'rule': 'strongest'},
+      };
+      final json = {
+        'effects': [devour],
+      };
+      final intent = EnemyIntent.fromJson(json);
+      expect(intent.lead.isDevour, isTrue);
+      expect(intent.lead.line!.role, CastableRole.lead);
+      expect(IntentKind.of(intent.lead), IntentKind.devour);
+      expect(intent.toJson(), json);
+
+      // (cas, effets, ce que le message dit).
+      final cases = <(String, List<Map<String, dynamic>>, String)>[
+        (
+          'un montant',
+          [
+            {...devour, 'value': 12},
+          ],
+          'clé `value` refusée sur `devour` — admises : `type`, `target`, '
+              '`select`',
+        ),
+        (
+          'sans selecteur',
+          [
+            {...devour}..remove('select'),
+          ],
+          '`ally` exige `select`',
+        ),
+        (
+          'vers soi',
+          [
+            {'type': 'devour', 'target': 'self'},
+          ],
+          "`devour` vers `self` n'est pas un effet d'ennemi",
+        ),
+        ('apres un coup', [damage(8), devour], "`devour` n'en est pas un"),
+      ];
+      for (final (label, effects, message) in cases) {
+        expect(() => EnemyIntent.fromJson({'effects': effects}),
+            refusal(message),
+            reason: label);
+      }
+      expect(
+        () => EnemyIntent.fromJson({...json, 'when': 'has_target'}),
+        refusal('`has_target` ne se lit que sur une intention qui vise un '
+            'allié'),
+      );
     });
 
     test('la marque : vers le heros, seule, sa duree exigee et au moins 1', () {
@@ -1526,6 +1580,52 @@ void main() {
       expect(read.toJson(), intent(summon(), when: 'can_summon'));
     });
 
+    test('skipUnless : can_summon seul, sur une invocation d un cycle ; une '
+        'intention sans condition au moins ; gardee par la valeur effective',
+        () {
+      Map<String, dynamic> skipped([Object? condition = 'can_summon']) =>
+          {...intent(summon()), 'skipUnless': condition};
+      final read = EnemyIntent.fromJson(skipped());
+      expect(read.skipUnless, IntentCondition.canSummon);
+      expect(read.when, isNull);
+      expect(read.toJson(), skipped());
+      final leader = EnemyData.fromJson(enemy([skipped(), intent(damage(6))]));
+      expect(leader.intentModeAt(0), IntentMode.cycle);
+      expect(
+        instance(leader).effectiveIntentOf(leader.intents.first).skipUnless,
+        IntentCondition.canSummon,
+      );
+
+      for (final condition in ['has_target', 'has_minion', 3]) {
+        expect(
+          () => EnemyIntent.fromJson(skipped(condition)),
+          refusal('`skipUnless` ne lit que `can_summon`'),
+          reason: '$condition',
+        );
+      }
+      expect(
+        () => EnemyIntent.fromJson(
+            {...intent(damage(6)), 'skipUnless': 'can_summon'}),
+        refusal('`can_summon` ne se lit que sur une intention qui invoque'),
+      );
+      expect(
+        () => EnemyData.fromJson(enemy([skipped(), skipped()])),
+        refusal('une intention sans `skipUnless` au moins'),
+      );
+      for (final mixed in [
+        [
+          {...skipped(), 'weight': 1},
+          intent(damage(6), weight: 1),
+        ],
+        [intent(summon(), when: 'can_summon'), {...skipped()}, intent(damage(6))],
+      ]) {
+        expect(
+          () => EnemyData.fromJson(enemy(mixed)),
+          refusal('`skipUnless` ne va que dans un cycle'),
+        );
+      }
+    });
+
     test('has_target : seulement avec un effet ally ; mele a can_summon, '
         'refuse', () {
       final heal = {
@@ -1917,13 +2017,13 @@ void main() {
           }
         }
       }
-      // Les deux lignes vers un allié sont parcourues.
+      // Les trois lignes vers un allié sont parcourues, le Festin compris.
       expect(
         [
           for (final line in EnemyEffect.castable)
             if (line.target == EnemyEffectTarget.ally) line.label,
         ],
-        hasLength(2),
+        hasLength(3),
       );
       // Un coup et deux altérations à durée (A15) : aucun lecteur ne lève.
       EnemyEffect afflict(String id) => EnemyEffect(

@@ -541,6 +541,7 @@ void main() {
       'heal',
       'wind_up',
       'countdown',
+      'devour',
     ]);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally']);
     expect(enumKeys['intents[].effects[].statusId'], [

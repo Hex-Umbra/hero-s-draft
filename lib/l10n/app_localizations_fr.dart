@@ -1112,6 +1112,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentDevourExplanation(String enemy, String target, int value) {
+    return 'À son tour, $enemy dévorera $target et regagnera $value PV.';
+  }
+
+  @override
+  String intentNoPreyExplanation(String enemy) {
+    return 'À son tour, $enemy n\'aura plus de petit à dévorer.';
+  }
+
+  @override
   String intentMultiAttackExplanation(String enemy, int value, int hits) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1705,6 +1715,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameCountdown => 'Éclosion';
 
   @override
+  String get intentNameDevour => 'Festin';
+
+  @override
   String get intentNamePiercingAttack => 'Attaque perçante';
 
   @override
@@ -1798,6 +1811,14 @@ class AppLocalizationsFr extends AppLocalizations {
     });
     return 'Marquera le héros : $_temp0 à la fin $_temp1 du héros.';
   }
+
+  @override
+  String sheetIntentDevour(String target, int value) {
+    return 'Dévorera $target et regagnera $value PV.';
+  }
+
+  @override
+  String get sheetIntentNoPrey => 'N\'aura plus de petit à dévorer.';
 
   @override
   String sheetIntentCountdown(int value) {

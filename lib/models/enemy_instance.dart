@@ -24,6 +24,11 @@ class EnemyInstance {
   /// combat ne l'est pas (A16).
   final String? intentTargetId;
 
+  /// Les PV de la proie que vise son Festin annoncé, ce que montre sa pastille
+  /// (bestiaire, vague 10, A24) : un champ calculé, écrit par
+  /// `SupportRules.settle` ; 0 hors d'un Festin, ou sans proie.
+  final int preyPv;
+
   /// L'indice de sa phase (bestiaire, vague 6, A4) : 0 pour la racine
   /// `intents`, `i` pour `data.phases[i - 1]`.
   final int phaseIndex;
@@ -167,7 +172,8 @@ class EnemyInstance {
     return hatching == null ? null : max(0, hatching.afterTurns - turnsPlayed);
   }
 
-  /// La liste d'intentions de sa phase, que le tirage lit (A9).
+  /// La liste d'intentions de sa phase, que le tirage lit une fois l'ouverture
+  /// jouée (A9) : [intentStep] compte l'ouverture d'abord, puis cette liste.
   List<EnemyIntent> get currentIntents => data.intentsAt(phaseIndex);
 
   /// Comment il choisit son intention dans sa phase (A9).
@@ -183,9 +189,11 @@ class EnemyInstance {
   /// Puissance effective. L'aura tient dans les deux termes (A2) et ne suit
   /// aucune famille (A21). Une marque prend la Puissance gagnée comme un coup,
   /// sans plancher (bestiaire, vague 9, A17). Un compte à rebours vaut les
-  /// tours qui restent, [turnsToHatch] (vague 10, A15).
+  /// tours qui restent, [turnsToHatch] (vague 10, A15) ; un Festin, les PV de sa
+  /// proie, [preyPv], hors de toute famille (A24).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
+    if (effect.isDevour) return effect.withValue(preyPv);
     final scaled = _byFamily(effect);
     if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
     final int inBattleBonus = effectiveMight - stats.might;
@@ -230,11 +238,12 @@ class EnemyInstance {
     if (intent == null) return null;
     return effectiveIntentOf(
       intent,
-      next: currentIntents.elementAtOrNull(intentStep),
+      next: [...data.openingAt(phaseIndex), ...currentIntents]
+          .elementAtOrNull(intentStep),
     );
   }
 
-  /// [intent], chaque effet à sa valeur effective, son poids, sa condition et
+  /// [intent], chaque effet à sa valeur effective, son poids, ses conditions et
   /// son nom gardés. Un élan prend la valeur effective et les coups du premier
   /// effet de [next], l'intention qui le suit dans sa liste (vague 9, A5) :
   /// recalculé à chaque lecture, jamais figé. Le chargement garantit à tout
@@ -249,6 +258,7 @@ class EnemyInstance {
         ],
         weight: intent.weight,
         when: intent.when,
+        skipUnless: intent.skipUnless,
         nameFr: intent.nameFr,
         nameEn: intent.nameEn,
       );
@@ -260,6 +270,7 @@ class EnemyInstance {
     this.currentIntent,
     this.intentStep = 0,
     this.intentTargetId,
+    this.preyPv = 0,
     this.phaseIndex = 0,
     this.turnsPlayed = 0,
     this.isBoss = false,
@@ -289,6 +300,7 @@ class EnemyInstance {
     EnemyIntent? currentIntent,
     int? intentStep,
     String? intentTargetId,
+    int? preyPv,
     int? phaseIndex,
     int? turnsPlayed,
     bool? isBoss,
@@ -322,6 +334,7 @@ class EnemyInstance {
       intentTargetId: clearIntent || clearIntentTarget
           ? null
           : (intentTargetId ?? this.intentTargetId),
+      preyPv: preyPv ?? this.preyPv,
       phaseIndex: phaseIndex ?? this.phaseIndex,
       turnsPlayed: turnsPlayed ?? this.turnsPlayed,
       isBoss: isBoss ?? this.isBoss,

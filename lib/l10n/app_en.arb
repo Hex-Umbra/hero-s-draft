@@ -790,6 +790,22 @@
       "value": { "type": "int" }
     }
   },
+  "intentDevourExplanation": "On its turn, {enemy} will devour {target} and regain {value} HP.",
+  "@intentDevourExplanation": {
+    "description": "Sentence of the tooltip on an enemy's feast intent: it eats {target}, one of its young, and regains its remaining HP, {value}.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "target": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentNoPreyExplanation": "On its turn, {enemy} will have no young left to devour.",
+  "@intentNoPreyExplanation": {
+    "description": "Sentence of the tooltip on an enemy's feast intent when none of its young is left.",
+    "placeholders": {
+      "enemy": { "type": "String" }
+    }
+  },
   "intentMultiAttackExplanation": "On its turn, {enemy} will attack the hero {hits} times, for {value} damage per hit.",
   "@intentMultiAttackExplanation": {
     "description": "Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.",
@@ -1353,6 +1369,7 @@
   "intentNameWindUp": "Wind-up",
   "intentNameMark": "Mark",
   "intentNameCountdown": "Hatching",
+  "intentNameDevour": "Feast",
   "intentNamePiercingAttack": "Piercing Attack",
   "intentIgnoringArmor": "{sentence}, ignoring their armor.",
   "@intentIgnoringArmor": {
@@ -1439,6 +1456,15 @@
       "turns": { "type": "String" }
     }
   },
+  "sheetIntentDevour": "Will devour {target} and regain {value} HP.",
+  "@sheetIntentDevour": {
+    "description": "Sheet sentence of an enemy's feast intent; {target} is the bare name of the young it eats.",
+    "placeholders": {
+      "target": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "sheetIntentNoPrey": "Will have no young left to devour.",
   "sheetIntentCountdown": "Will hatch in {value, plural, =1{1 turn} other{{value} turns}}.",
   "@sheetIntentCountdown": {
     "description": "Sheet sentence of an egg's countdown intent: {value} is the number of its turns left before it hatches.",

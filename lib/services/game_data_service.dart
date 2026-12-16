@@ -350,7 +350,9 @@ List<String> bossLocationFaults({
       resolved.add(enemy);
     } else {
       if (summoned.namePluralFr == null &&
-          enemy.allIntents.any((i) => i.when == IntentCondition.canSummon)) {
+          enemy.allIntents.any(
+            (i) => (i.when ?? i.skipUnless) == IntentCondition.canSummon,
+          )) {
         faults.add(
           '`${spec.enemyId}`, invoqué par `${enemy.id}` sous `can_summon`, '
           'exige `name_plural_fr` et `name_plural_en`',

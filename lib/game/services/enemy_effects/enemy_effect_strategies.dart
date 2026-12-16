@@ -4,6 +4,7 @@ import '../../../models/data/charge_data.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/status_effect.dart';
 import '../../systems/charge_rules.dart';
+import '../../systems/phase_rules.dart';
 import '../../systems/stat_gains.dart';
 import '../damage_pipeline.dart';
 import '../effect_resolver.dart';
@@ -178,6 +179,25 @@ class HealStrategy extends EnemyEffectStrategy {
   }
 }
 
+/// `devour` vers un petit du lanceur, celui que vise l'intention (bestiaire,
+/// vague 10, A23, A24) : mangé, il rend ses PV au lanceur. Sans proie, le tour
+/// est perdu, et une phase qui en voulait une cède à sa sœur (A26, B298) : lu
+/// quand il agit, donc jamais sur un lanceur gelé (B312).
+class DevourStrategy extends EnemyEffectStrategy {
+  const DevourStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.isDevour);
+    final prey = cast.allyTarget;
+    if (prey != null) {
+      cast.combat.devour(cast.casterId, prey.id);
+    } else {
+      cast.combat.updateEnemy(PhaseRules.withoutPrey(cast.caster!));
+    }
+  }
+}
+
 /// `steal_gold` vers le héros : l'or pris, plafonné à celui du héros, passe au
 /// butin du lanceur.
 class StealGoldStrategy extends EnemyEffectStrategy {
@@ -243,6 +263,7 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),
   'heal': HealStrategy(),
+  'devour': DevourStrategy(),
   'wind_up': AnnounceStrategy(),
   'countdown': AnnounceStrategy(),
 };

@@ -1,4 +1,4 @@
-import 'dart:math' show Random, max;
+import 'dart:math' show Random, max, min;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart' show protected, visibleForTesting;
@@ -264,6 +264,35 @@ class CombatController extends Notifier<CombatState> {
     );
     state = state.copyWith(enemies: PackRules.refresh(enemies));
     return true;
+  }
+
+  /// [eaterId] dévore [preyId], un de ses petits (bestiaire, vague 10, A24) :
+  /// il regagne les PV qui restent à la proie, bornés à ses PV max, et elle
+  /// quitte le plateau dans la même écriture, la meute recomptée. Ce n'est pas
+  /// une mort : ni récompense, ni passif, et sa place se libère aussitôt. Le
+  /// Festin joué ne se montre plus : il viserait le petit suivant, qu'il ne
+  /// mangera pas.
+  void devour(String eaterId, String preyId) {
+    final enemies = state.enemies;
+    final prey = enemies.firstWhere((e) => e.id == preyId);
+    state = state.copyWith(
+      enemies: PackRules.refresh([
+        for (final enemy in enemies)
+          if (enemy.id == eaterId)
+            enemy.copyWith(
+              stats: enemy.stats.copyWith(
+                currentPv: min(
+                  enemy.stats.maxPv,
+                  enemy.stats.currentPv + prey.stats.currentPv,
+                ),
+              ),
+              clearIntent: true,
+            )
+          else if (enemy.id != preyId)
+            enemy,
+      ]),
+      clearSelectedEnemy: state.selectedEnemyId == preyId,
+    );
   }
 
   /// L'index où entre un invoqué (B182) : à droite si ses invoqués vivants à
@@ -743,9 +772,10 @@ class CombatController extends Notifier<CombatState> {
 
   /// L'intention suivante d'un ennemi, tirée dans la liste de sa phase et
   /// selon le mode de cette liste (bestiaire, vague 6, A9 ; spec P-05 vague
-  /// 5, §4.3) : en cycle, celle de son pas, puis le pas suivant modulo la
-  /// longueur ; pondéré, un tirage du dé, le pas inchangé ; sous condition, la
-  /// première dont la condition tient sur [board] (le plateau courant par
+  /// 5, §4.3) : l'ouverture de la phase d'abord, une fois (vague 10, A17) ; puis,
+  /// en cycle, celle de son pas, ou la première après elle que `skipUnless` ne
+  /// fait pas sauter (A22), et le pas suivant modulo la longueur ; pondéré, un
+  /// tirage du dé, le pas inchangé ; sous condition, la première dont la condition tient sur [board] (le plateau courant par
   /// défaut), sinon la dernière. Sans intention, il n'en a pas, et ne fait
   /// rien (A10). L'annonce écrit aussi la cible d'une intention qui vise un
   /// allié, lue sur [board], seuil compris, nulle sinon (vague 8, A7).
@@ -756,21 +786,21 @@ class CombatController extends Notifier<CombatState> {
     final intents = enemy.currentIntents;
     if (intents.isEmpty) return enemy.copyWith(clearIntent: true);
     final onBoard = board ?? state.enemies;
-    final (intent, step) = switch (enemy.currentIntentMode) {
-      IntentMode.cycle => (
-          intents[enemy.intentStep],
-          (enemy.intentStep + 1) % intents.length,
-        ),
-      IntentMode.weighted => (_drawn(intents), enemy.intentStep),
-      IntentMode.conditional => (
-          intents.firstWhere(
-            (intent) =>
-                intent.when == null ||
-                _holds(intent.when!, intent, enemy, onBoard),
-          ),
-          enemy.intentStep,
-        ),
-    };
+    final opening = enemy.data.openingAt(enemy.phaseIndex);
+    final (intent, step) = enemy.intentStep < opening.length
+        ? (opening[enemy.intentStep], enemy.intentStep + 1)
+        : switch (enemy.currentIntentMode) {
+            IntentMode.cycle => _nextInCycle(enemy, opening.length, onBoard),
+            IntentMode.weighted => (_drawn(intents), enemy.intentStep),
+            IntentMode.conditional => (
+                intents.firstWhere(
+                  (intent) =>
+                      intent.when == null ||
+                      _holds(intent.when!, intent, enemy, onBoard),
+                ),
+                enemy.intentStep,
+              ),
+          };
     final target = SupportRules.targetOf(enemy, intent, onBoard);
     return enemy.copyWith(
       currentIntent: intent,
@@ -778,6 +808,26 @@ class CombatController extends Notifier<CombatState> {
       intentTargetId: target,
       clearIntentTarget: target == null,
     );
+  }
+
+  /// L'intention que le cycle de [enemy], ses [opening] pas d'ouverture passés,
+  /// annonce sur [board], et le pas qui la suit. Le chargement garantit une
+  /// intention qui ne se saute pas.
+  static (EnemyIntent, int) _nextInCycle(
+    EnemyInstance enemy,
+    int opening,
+    Iterable<EnemyInstance> board,
+  ) {
+    final intents = enemy.currentIntents;
+    final from = enemy.intentStep - opening;
+    final at = Iterable.generate(
+      intents.length,
+      (i) => (from + i) % intents.length,
+    ).firstWhere((i) {
+      final needed = intents[i].skipUnless;
+      return needed == null || _holds(needed, intents[i], enemy, board);
+    });
+    return (intents[at], opening + (at + 1) % intents.length);
   }
 
   /// Un seul jet du dé sous la somme des poids : l'intention dont

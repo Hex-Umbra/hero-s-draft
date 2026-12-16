@@ -17,6 +17,7 @@ import '../../services/save_service.dart' show RefReader;
 import '../systems/charge_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/pack_rules.dart';
+import '../systems/phase_rules.dart';
 import '../systems/signature_evolution_rules.dart';
 import 'effect_resolver.dart';
 import '../controllers/combat_controller.dart';
@@ -197,8 +198,9 @@ class DebugActions {
   /// le seuil (`below × PV max ≤ 100` : le plus haut entier vaudrait 0, une
   /// mort) — le bouton du menu n'apparaît alors pas.
   static int? thresholdHp(EnemyInstance enemy) {
-    if (enemy.phaseIndex >= enemy.data.phases.length) return null;
-    final below = enemy.data.phases[enemy.phaseIndex].below;
+    final next = PhaseRules.ahead(enemy).firstOrNull;
+    if (next == null) return null;
+    final below = enemy.data.phases[next - 1].below;
     final hp = (below * enemy.stats.maxPv - 1) ~/ 100;
     return hp >= 1 ? hp : null;
   }

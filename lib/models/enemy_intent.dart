@@ -22,6 +22,12 @@ class EnemyIntent {
   /// A27) ; nulle hors de ce mode, et sur sa dernière intention, le repli.
   final IntentCondition? when;
 
+  /// La condition sans laquelle un cycle la saute à l'annonce, et passe à la
+  /// suivante (bestiaire, vague 10, A22) : distincte de [when], qui fait
+  /// choisir. Annoncée, elle se joue même si la condition tombe (B171). Nulle
+  /// si elle ne se saute jamais.
+  final IntentCondition? skipUnless;
+
   /// Son nom, lu par la seule ligne de règle de la fiche (spec P-05 vague 5,
   /// B180) ; nuls ensemble, ou écrits ensemble.
   final String? nameFr;
@@ -31,6 +37,7 @@ class EnemyIntent {
     this.effects, {
     this.weight,
     this.when,
+    this.skipUnless,
     this.nameFr,
     this.nameEn,
   });
@@ -42,6 +49,7 @@ class EnemyIntent {
     'effects',
     'weight',
     'when',
+    'skipUnless',
     'name_fr',
     'name_en',
   ];
@@ -54,7 +62,8 @@ class EnemyIntent {
   /// vers le héros, ou deux fois le même statut (vague 8, A15) ; enfin un
   /// `weight` qui n'est pas un entier d'au moins 1, une condition inconnue, et
   /// `can_summon` sur une intention qui n'invoque pas, `has_target` sur une
-  /// intention sans effet vers un allié (vague 8, A8), et un seul des deux
+  /// intention sans effet vers un allié (vague 8, A8) ou sur un Festin, un
+  /// `skipUnless` autre que `can_summon` (vague 10, A22), et un seul des deux
   /// noms, ou un nom vide.
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
@@ -125,16 +134,25 @@ class EnemyIntent {
         '${IntentCondition.values.map((c) => '`${c.key}`').join(', ')}',
       );
     }
-    if (when == IntentCondition.canSummon &&
+    final rawSkip = json['skipUnless'];
+    if (rawSkip != null && rawSkip != IntentCondition.canSummon.key) {
+      throw FormatException(
+        '`skipUnless` ne lit que `can_summon` — reçu `$rawSkip`',
+      );
+    }
+    final skipUnless = rawSkip == null ? null : IntentCondition.canSummon;
+    if ((when ?? skipUnless) == IntentCondition.canSummon &&
         !effects.any((effect) => effect.effect.type == 'summon')) {
       throw const FormatException(
         '`can_summon` ne se lit que sur une intention qui invoque',
       );
     }
     if (when == IntentCondition.hasTarget &&
-        !effects.any((effect) => effect.target == EnemyEffectTarget.ally)) {
+        !effects.any((effect) =>
+            effect.target == EnemyEffectTarget.ally && !effect.isDevour)) {
       throw const FormatException(
-        '`has_target` ne se lit que sur une intention qui vise un allié',
+        '`has_target` ne se lit que sur une intention qui vise un allié à '
+        'soutenir',
       );
     }
     final nameFr = json['name_fr'];
@@ -153,6 +171,7 @@ class EnemyIntent {
       effects,
       weight: weight as int?,
       when: when,
+      skipUnless: skipUnless,
       nameFr: nameFr as String?,
       nameEn: nameEn as String?,
     );
@@ -185,6 +204,7 @@ class EnemyIntent {
         'name_en': ?nameEn,
         'weight': ?weight,
         'when': ?when?.key,
+        'skipUnless': ?skipUnless?.key,
         'effects': [for (final effect in effects) effect.toJson()],
       };
 
@@ -193,7 +213,8 @@ class EnemyIntent {
 }
 
 /// Une condition qu'une intention écrit sous `when` (spec P-05 vague 5,
-/// A27) ; [key] est son écriture dans un fichier.
+/// A27) ou sous `skipUnless` (bestiaire, vague 10, A22) ; [key] est son
+/// écriture dans un fichier.
 enum IntentCondition {
   /// L'intention invoque, et l'ennemi en a la place : moins de `max` invoqués
   /// vivants, moins de six ennemis sur le plateau.
@@ -218,7 +239,8 @@ enum IntentCondition {
 enum IntentMode { cycle, weighted, conditional }
 
 /// Qui un effet d'ennemi vise : le héros, le lanceur lui-même, ou un allié,
-/// que le sélecteur `select` de l'effet désigne (bestiaire, vague 8, A1).
+/// que le sélecteur `select` de l'effet désigne (bestiaire, vague 8, A1) ;
+/// parmi ses propres petits pour un Festin (vague 10, A23).
 enum EnemyEffectTarget { hero, self, ally }
 
 /// Le rôle d'une ligne dans une intention : un effet de tête, ou le complément
@@ -370,13 +392,16 @@ class EnemyEffect {
       EnemyEffectTarget.self,
       role: CastableRole.lead,
     ),
+    // Le Festin (vague 10, A23) : seul dans son intention, sans montant écrit ;
+    // il ne fait pas de son lanceur un soutien.
+    CastableEffect('devour', EnemyEffectTarget.ally, role: CastableRole.lead),
   ];
 
-  /// Les effets qui n'écrivent rien, donc sans montant, chacun avec ce que
-  /// montre sa pastille.
-  static const Map<String, String> _announcements = {
+  /// Les effets sans montant écrit, chacun avec ce que montre sa pastille.
+  static const Map<String, String> _unvalued = {
     'wind_up': 'celui du coup qui le suit',
     'countdown': 'celui des tours qui restent',
+    'devour': 'celui des PV de sa proie',
   };
 
   /// Vrai pour un élan (bestiaire, vague 9, A4) : le tour où l'ennemi ne
@@ -388,6 +413,11 @@ class EnemyEffect {
   /// tours qui restent avant l'éclosion. Lu d'un fichier, il vaut 0 ;
   /// `EnemyInstance.effectiveEffect` lui donne ce nombre.
   bool get isCountdown => effect.type == 'countdown';
+
+  /// Vrai pour un Festin (bestiaire, vague 10, A23) : le lanceur dévore un de
+  /// ses petits. Lu d'un fichier, il vaut 0 ; `EnemyInstance.effectiveEffect`
+  /// lui donne les PV de la proie visée.
+  bool get isDevour => effect.type == 'devour';
 
   /// Vrai pour une marque (bestiaire, vague 9, A10) : un statut à échéance posé
   /// sur le héros, qui frappe au bout de `duration` de ses tours.
@@ -412,9 +442,9 @@ class EnemyEffect {
   ];
 
   /// Lit un effet d'ennemi. Refuse, dans l'ordre : une clé hors des clés
-  /// admises, `target` absente ou inconnue, toute clé d'un élan ou
-  /// d'un compte à rebours autre que `type` et `target` (vague 9, A4 ; vague 10,
-  /// A15), `ally` sans `select`, `select`
+  /// admises, `target` absente ou inconnue, toute clé d'un élan, d'un compte à
+  /// rebours ou d'un Festin autre que `type`, `target` et, pour ce dernier,
+  /// `select` (vague 9, A4 ; vague 10, A15, A23), `ally` sans `select`, `select`
   /// hors d'un effet vers `ally` ou fautif (`TargetSelector.fromJson`),
   /// `statusId` ou `duration` sur un effet qui n'est pas `apply_status`,
   /// `enemyId` ou `max` hors d'un `summon`, un `summon` sans l'un ou l'autre,
@@ -444,13 +474,14 @@ class EnemyEffect {
       );
     }
     final type = json['type'];
-    final shown = _announcements[type];
+    final shown = _unvalued[type];
     if (shown != null) {
+      final admitted = ['type', 'target', if (type == 'devour') 'select'];
       for (final key in json.keys) {
-        if (key == 'type' || key == 'target') continue;
+        if (admitted.contains(key)) continue;
         throw FormatException(
-          'clé `$key` refusée sur `$type` — admises : `type`, `target` ; '
-          'son montant est $shown',
+          'clé `$key` refusée sur `$type` — admises : '
+          '${admitted.map((k) => '`$k`').join(', ')} ; son montant est $shown',
         );
       }
     }
@@ -593,8 +624,7 @@ class EnemyEffect {
   }
 
   Map<String, dynamic> toJson() => {
-        // Un élan, un compte à rebours n'écrivent pas de montant.
-        if (_announcements.containsKey(effect.type))
+        if (_unvalued.containsKey(effect.type))
           'type': effect.type
         else
           ...effect.toJson(),
@@ -678,7 +708,10 @@ enum IntentKind {
 
   /// Le compte à rebours d'une éclosion (vague 10, A38) : le sablier ambre, aux
   /// tours qui restent.
-  countdown;
+  countdown,
+
+  /// Le Festin (vague 10, A38) : le cœur rose, aux PV de la proie.
+  devour;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
   /// ici et nulle part ailleurs.
@@ -715,6 +748,8 @@ enum IntentKind {
         return windUp;
       case 'countdown':
         return countdown;
+      case 'devour':
+        return devour;
       case 'apply_status' when effect.effect.statusId == 'might':
         return buff;
       case 'apply_status' when effect.isMark:

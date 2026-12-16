@@ -55,7 +55,8 @@ class EnemyData implements AudioSource {
 
   /// Ses phases après la première, dans l'ordre de leurs seuils décroissants
   /// (bestiaire, vague 6, A1) : la phase 0 est la racine [intents], la phase
-  /// `i` est `phases[i - 1]`. Vide pour l'ennemi d'aujourd'hui.
+  /// `i` est `phases[i - 1]`. Vide pour l'ennemi d'aujourd'hui. Deux phases
+  /// sœurs partagent un seuil, celle qui veut un petit d'abord (vague 10, A16).
   final List<EnemyPhaseData> phases;
 
   /// Son éclosion (bestiaire, vague 10, A11) : la dernière entrée de `phases`
@@ -148,16 +149,28 @@ class EnemyData implements AudioSource {
   EnemyData withEntrants(Map<String, EnemyData> entrants) =>
       EnemyData._copy(this, entrants: entrants);
 
-  /// Les intentions de toutes ses listes, la racine puis chaque phase (A10) :
-  /// ce que lisent l'invocation, le prix et les parcours des lecteurs.
-  Iterable<EnemyIntent> get allIntents => [
+  /// Les intentions de toutes ses listes, la racine puis chaque phase, son
+  /// ouverture d'abord (A10) : ce que lisent l'invocation, le prix et les
+  /// parcours des lecteurs.
+  Iterable<EnemyIntent> get allIntents => _everyIntent(intents, phases);
+
+  static List<EnemyIntent> _everyIntent(
+    List<EnemyIntent> intents,
+    List<EnemyPhaseData> phases,
+  ) =>
+      [
         ...intents,
-        for (final phase in phases) ...phase.intents,
+        for (final phase in phases) ...[...phase.opening, ...phase.intents],
       ];
 
   /// La liste de la phase [phase] : la racine à 0, `phases[phase - 1]` après.
   List<EnemyIntent> intentsAt(int phase) =>
       phase == 0 ? intents : phases[phase - 1].intents;
+
+  /// L'ouverture de la phase [phase], jouée une fois avant [intentsAt] (vague
+  /// 10, A17) ; la racine n'en a pas.
+  List<EnemyIntent> openingAt(int phase) =>
+      phase == 0 ? const [] : phases[phase - 1].opening;
 
   /// Le sprite et l'ombre de la phase [phase] : ceux de la plus proche phase,
   /// elle comprise, qui en écrit, la racine au bout (A12).
@@ -182,11 +195,11 @@ class EnemyData implements AudioSource {
       ];
 
   /// Vrai s'il est un soutien (bestiaire, vague 8, A3) : une de ses listes,
-  /// phases comprises, porte un effet vers un allié. Un soutien n'est jamais
-  /// l'allié d'un autre.
+  /// phases comprises, porte un effet vers un allié, hors d'un Festin, qui n'en
+  /// aide aucun (vague 10, A23). Un soutien n'est jamais l'allié d'un autre.
   bool get isSupport => allIntents.any(
-        (intent) => intent.effects
-            .any((effect) => effect.target == EnemyEffectTarget.ally),
+        (intent) => intent.effects.any((effect) =>
+            effect.target == EnemyEffectTarget.ally && !effect.isDevour),
       );
 
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
@@ -299,10 +312,7 @@ class EnemyData implements AudioSource {
     _checkIntentMode('`$id`', intents);
     final (:phases, :hatching) = _readPhases(id, json, isBoss: boss != null);
     _checkWindUps(id, intents, phases);
-    final allIntents = [
-      ...intents,
-      for (final phase in phases) ...phase.intents,
-    ];
+    final allIntents = _everyIntent(intents, phases);
     if (hatching == null &&
         allIntents.any((intent) => intent.lead.isCountdown)) {
       throw FormatException(
@@ -395,11 +405,12 @@ class EnemyData implements AudioSource {
   /// Les phases de [json] (bestiaire, vague 6, A1 à A3, A9) : aucune sans la
   /// clé `phases` ; sinon une liste non vide d'objets, dont chaque faute
   /// remonte nommée par l'ennemi et le chemin `phases[i]` de l'éditeur, compté
-  /// depuis 0. Refuse aussi des seuils qui ne décroissent pas strictement, un
-  /// mélange des modes dans la liste d'une phase, et, sur un boss, une phase
-  /// muette (vague 10, A37). La dernière peut porter `afterTurns` au lieu de
-  /// `below` (A11) : c'est l'éclosion, rendue à part, une part écrite par phase
-  /// à quitter ; muette, elle est refusée sur un boss.
+  /// depuis 0. Refuse aussi des seuils qui ne décroissent pas strictement, hors
+  /// de deux phases sœurs, `has_minion` puis `no_minion`, au même seuil (vague
+  /// 10, A16), une sœur seule, un mélange des modes dans la liste d'une phase,
+  /// et, sur un boss, une phase muette (A37). La dernière peut porter
+  /// `afterTurns` au lieu de `below` (A11) : c'est l'éclosion, rendue à part,
+  /// une part écrite par phase à quitter ; muette, elle est refusée sur un boss.
   static ({List<EnemyPhaseData> phases, EnemyHatching? hatching}) _readPhases(
     String id,
     Map<String, dynamic> json, {
@@ -451,10 +462,16 @@ class EnemyData implements AudioSource {
       } on FormatException catch (e) {
         throw FormatException('$where : ${e.message}');
       }
-      if (phases.isNotEmpty && phase.below >= phases.last.below) {
+      final previous = phases.lastOrNull;
+      final isSister = previous?.when == PhaseCondition.hasMinion;
+      if (isSister != (phase.when == PhaseCondition.noMinion) ||
+          (isSister && phase.below != previous!.below)) {
+        throw FormatException('$where : $_sisters');
+      }
+      if (!isSister && previous != null && phase.below >= previous.below) {
         throw FormatException(
           '$where : `below` ${phase.below} ne descend pas sous '
-          '${phases.last.below}, le seuil de la phase d\'avant — les seuils '
+          '${previous.below}, le seuil de la phase d\'avant — les seuils '
           'décroissent strictement',
         );
       }
@@ -467,26 +484,40 @@ class EnemyData implements AudioSource {
       _checkIntentMode(where, phase.intents);
       phases.add(phase);
     }
+    if (phases.lastOrNull?.when == PhaseCondition.hasMinion) {
+      throw FormatException(
+        '`$id`, `phases[${phases.length - 1}]` : $_sisters',
+      );
+    }
     return (phases: phases, hatching: hatching);
   }
+
+  static const String _sisters =
+      'deux phases sœurs vont ensemble : `has_minion`, puis `no_minion` au '
+      'même `below`';
 
   /// Refuse un élan dont le coup ne se connaît pas d'avance (bestiaire, vague
   /// 9, A6) : hors d'un cycle, en dernière position de sa liste, ou devant une
   /// intention qui n'ouvre pas par un coup ; puis, après une liste qui porte
   /// un élan, toute phase ultérieure qui n'est pas un cycle ouvrant par un
-  /// coup — l'élan annoncé y montre la première intention de la liste neuve.
+  /// coup — l'élan annoncé y montre la première intention de la liste neuve. La
+  /// liste d'une phase commence par son ouverture (vague 10, A17).
   static void _checkWindUps(
     String id,
     List<EnemyIntent> intents,
     List<EnemyPhaseData> phases,
   ) {
     var carried = false;
-    for (final (index, list) in [
-      intents,
-      for (final phase in phases) phase.intents,
+    for (final (index, (opening, cycle)) in [
+      (const <EnemyIntent>[], intents),
+      for (final phase in phases) (phase.opening, phase.intents),
     ].indexed) {
       final where = index == 0 ? '`$id`' : '`$id`, `phases[${index - 1}]`';
-      final isCycle = _modeOf(list) == IntentMode.cycle;
+      final list = [...opening, ...cycle];
+      String nameAt(int i) => i < opening.length
+          ? '`opening[$i]`'
+          : 'intention ${i - opening.length}';
+      final isCycle = _modeOf(cycle) == IntentMode.cycle;
       if (carried && !(isCycle && _opensWithBlow(list.first))) {
         throw FormatException(
           "$where : après l'élan (`wind_up`) d'une liste précédente, un cycle "
@@ -497,7 +528,7 @@ class EnemyData implements AudioSource {
         if (!intent.lead.isWindUp) continue;
         carried = true;
         final named =
-            index == 0 ? '$where, intention $i' : '$where : intention $i';
+            index == 0 ? '$where, ${nameAt(i)}' : '$where : ${nameAt(i)}';
         if (!isCycle) {
           throw FormatException(
             '$named : un élan (`wind_up`) ne va que dans un cycle, sans '
@@ -513,7 +544,7 @@ class EnemyData implements AudioSource {
         if (!_opensWithBlow(list[i + 1])) {
           throw FormatException(
             '$named : un élan (`wind_up`) montre le coup qui le suit — '
-            "l'intention ${i + 1} n'ouvre pas par un `damage` → `hero`",
+            "l'${nameAt(i + 1)} n'ouvre pas par un `damage` → `hero`",
           );
         }
       }
@@ -529,10 +560,24 @@ class EnemyData implements AudioSource {
   /// vague 5, §4.5 ; par liste, A9) : `weight` et `when` ensemble, `weight`
   /// sur une partie seulement des intentions, deux conditions différentes
   /// (bestiaire, vague 8, A8), `when` sur la dernière, ou absente d'une
-  /// autre. [where] nomme l'ennemi, et la phase s'il y a lieu.
+  /// autre ; `skipUnless` hors d'un cycle, ou sur toutes ses intentions (vague
+  /// 10, A22). [where] nomme l'ennemi, et la phase s'il y a lieu.
   static void _checkIntentMode(String where, List<EnemyIntent> intents) {
     final weighted = intents.where((intent) => intent.weight != null).length;
     final conditional = intents.where((intent) => intent.when != null).length;
+    final skippable = intents.where((intent) => intent.skipUnless != null).length;
+    if (skippable > 0 && weighted + conditional > 0) {
+      throw FormatException(
+        '$where : `skipUnless` ne va que dans un cycle, sans `weight` ni '
+        '`when`',
+      );
+    }
+    if (skippable == intents.length) {
+      throw FormatException(
+        '$where : une intention sans `skipUnless` au moins est exigée : le '
+        "cycle n'aurait rien à annoncer",
+      );
+    }
     if (weighted > 0 && conditional > 0) {
       throw FormatException(
         '$where : `weight` et `when` ne vont pas sur un même ennemi, dans une '

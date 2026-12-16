@@ -1074,6 +1074,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentDevourExplanation(String enemy, String target, int value) {
+    return 'On its turn, $enemy will devour $target and regain $value HP.';
+  }
+
+  @override
+  String intentNoPreyExplanation(String enemy) {
+    return 'On its turn, $enemy will have no young left to devour.';
+  }
+
+  @override
   String intentMultiAttackExplanation(String enemy, int value, int hits) {
     return 'On its turn, $enemy will attack the hero $hits times, for $value damage per hit.';
   }
@@ -1632,6 +1642,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameCountdown => 'Hatching';
 
   @override
+  String get intentNameDevour => 'Feast';
+
+  @override
   String get intentNamePiercingAttack => 'Piercing Attack';
 
   @override
@@ -1702,6 +1715,14 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return 'Will mark the hero: $value damage at the end of their $_temp0 turn.';
   }
+
+  @override
+  String sheetIntentDevour(String target, int value) {
+    return 'Will devour $target and regain $value HP.';
+  }
+
+  @override
+  String get sheetIntentNoPrey => 'Will have no young left to devour.';
 
   @override
   String sheetIntentCountdown(int value) {

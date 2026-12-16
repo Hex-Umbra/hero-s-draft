@@ -260,8 +260,8 @@ class EnemySheetView {
 
   /// Les lignes de phase de [enemy] (B188, A19 à A21) : dans une phase, « 💢
   /// En rage : … » ; puis, s'il en a une devant lui, la suivante seule,
-  /// « Sous 50 % de ses PV, la rage : … ». Une phase muette n'en écrit pas
-  /// (vague 10, A37).
+  /// « Sous 50 % de ses PV, la rage : … » — une ligne par seuil, de deux phases
+  /// sœurs la première (vague 10, A16). Une phase muette n'en écrit pas (A37).
   static List<String> _phaseLines(
     EnemyInstance enemy,
     AppLocalizations l10n,
@@ -269,6 +269,7 @@ class EnemySheetView {
   ) {
     final phases = enemy.data.phases;
     final index = enemy.phaseIndex;
+    final next = PhaseRules.ahead(enemy).firstOrNull;
     return [
       if (index > 0 && !phases[index - 1].isMute)
         l10n.sheetPhaseCurrent(
@@ -276,11 +277,11 @@ class EnemySheetView {
           phases[index - 1].stateOf(locale),
           _phaseIntents(enemy, index, l10n, locale),
         ),
-      if (index < phases.length && !phases[index].isMute)
+      if (next != null && !phases[next - 1].isMute)
         l10n.sheetPhaseNext(
-          phases[index].below,
-          phases[index].nameOf(locale),
-          _phaseIntents(enemy, index + 1, l10n, locale),
+          phases[next - 1].below,
+          phases[next - 1].nameOf(locale),
+          _phaseIntents(enemy, next, l10n, locale),
         ),
     ];
   }
@@ -389,6 +390,9 @@ class EnemySheetView {
       IntentKind.mark =>
         l10n.sheetIntentMark(value, '${intent.lead.effect.duration!}'),
       IntentKind.countdown => l10n.sheetIntentCountdown(value),
+      IntentKind.devour => targetName == null
+          ? l10n.sheetIntentNoPrey
+          : l10n.sheetIntentDevour(targetName, value),
     };
   }
 }

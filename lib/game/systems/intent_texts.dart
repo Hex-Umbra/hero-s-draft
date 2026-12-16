@@ -165,8 +165,10 @@ abstract final class IntentPips {
           (Icons.remove_moderator, const Color(0xFFFF6E40)),
         IntentKind.summon => (Icons.group_add, const Color(0xFFE040FB)),
         // Le cœur rose du soin des cartes, distinct du cœur vert du vol de
-        // vie (B266).
-        IntentKind.heal => (Icons.favorite_rounded, Colors.pinkAccent),
+        // vie (B266) ; celui du Festin aussi (vague 10, A38).
+        IntentKind.heal ||
+        IntentKind.devour =>
+          (Icons.favorite_rounded, Colors.pinkAccent),
         // Plein et ambre, quand le sablier de l'attente est blanc à 30 %
         // (B278) ; celui de l'éclosion aussi (vague 10, A38).
         IntentKind.windUp || IntentKind.countdown =>
@@ -363,6 +365,9 @@ abstract final class IntentTexts {
         ),
       IntentKind.countdown =>
         l10n.intentCountdownExplanation(enemyName, value),
+      IntentKind.devour => targetName == null
+          ? l10n.intentNoPreyExplanation(enemyName)
+          : l10n.intentDevourExplanation(enemyName, targetName, value),
     };
   }
 

@@ -102,7 +102,8 @@ extension IntentKindLabels on IntentKind {
         IntentKind.heal => l10n.intentHeal(value),
         IntentKind.windUp ||
         IntentKind.mark ||
-        IntentKind.countdown =>
+        IntentKind.countdown ||
+        IntentKind.devour =>
           l10n.intentLabelValue(title(l10n), value),
       };
 
@@ -121,6 +122,7 @@ extension IntentKindLabels on IntentKind {
         IntentKind.windUp => l10n.intentNameWindUp,
         IntentKind.mark => l10n.intentNameMark,
         IntentKind.countdown => l10n.intentNameCountdown,
+        IntentKind.devour => l10n.intentNameDevour,
       };
 }
 
