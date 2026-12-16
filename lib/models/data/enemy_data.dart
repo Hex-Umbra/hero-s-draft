@@ -33,6 +33,13 @@ class EnemyData implements AudioSource {
   final int tier;
   final int critChance;
 
+  /// Le lieu dont il est le boss, nul pour un ennemi ordinaire : un boss ne se
+  /// tire jamais au hasard, le nœud de boss le nomme. Il n'a ni tier ni place.
+  final String? boss;
+
+  /// Vrai s'il n'entre qu'invoqué : jamais tiré à la composition.
+  final bool summonedOnly;
+
   /// La place qu'il prend sur le plateau : une entière, ou une demie (spec
   /// P-05 vague 4, A1). La composition et le plateau la comptent.
   final double place;
@@ -76,6 +83,8 @@ class EnemyData implements AudioSource {
     this.shadowPath = '',
     this.tier = 1,
     this.critChance = 0,
+    this.boss,
+    this.summonedOnly = false,
     this.place = 1.0,
     this.intents = const [],
     this.phases = const [],
@@ -100,6 +109,8 @@ class EnemyData implements AudioSource {
         shadowPath = source.shadowPath,
         tier = source.tier,
         critChance = source.critChance,
+        boss = source.boss,
+        summonedOnly = source.summonedOnly,
         place = source.place,
         intents = source.intents,
         phases = source.phases,
@@ -193,8 +204,9 @@ class EnemyData implements AudioSource {
   String? pluralName(String locale) =>
       locale == 'fr' ? namePluralFr : namePluralEn;
 
-  /// Refuse `xp` et `gold`, que la table de récompense remplace (C13), un
-  /// ennemi sans intention (A10) ; une faute d'intention remonte nommée par
+  /// Refuse `boss` qui n'est pas un lieu, `tier` et `place` sur un boss,
+  /// `summonedOnly` qui n'est pas un booléen, `xp` et `gold`, que la table de
+  /// récompense remplace (C13), un ennemi sans intention (A10) ; une faute d'intention remonte nommée par
   /// l'ennemi et l'indice de l'intention, compté depuis 0 comme le
   /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
   /// résolu au registre (A15), un mélange des modes de choix d'intention
@@ -215,6 +227,28 @@ class EnemyData implements AudioSource {
     if (json.containsKey('summon')) {
       throw FormatException(
         '`$id` : `summon` est résolu au registre, jamais écrit',
+      );
+    }
+    final boss = json['boss'];
+    if (json.containsKey('boss') && (boss is! String || boss.isEmpty)) {
+      throw FormatException(
+        '`$id` : `boss` est le lieu du boss, un texte non vide',
+      );
+    }
+    if (boss != null) {
+      for (final field in const ['tier', 'place']) {
+        if (json.containsKey(field)) {
+          throw FormatException(
+            '`$id` : `$field` n\'a pas de sens sur un boss, que le nœud de '
+            'son lieu nomme',
+          );
+        }
+      }
+    }
+    final summonedOnly = json['summonedOnly'];
+    if (json.containsKey('summonedOnly') && summonedOnly is! bool) {
+      throw FormatException(
+        '`$id` : `summonedOnly` est un booléen',
       );
     }
     final rawIntents = json['intents'];
@@ -311,6 +345,8 @@ class EnemyData implements AudioSource {
       shadowPath: shadowPath,
       tier: json['tier'] as int? ?? 1,
       critChance: json['critChance'] as int? ?? 0,
+      boss: boss as String?,
+      summonedOnly: summonedOnly as bool? ?? false,
       place: rawPlace.toDouble(),
       intents: intents,
       phases: phases,

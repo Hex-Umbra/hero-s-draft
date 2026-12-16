@@ -2,6 +2,27 @@ import 'dart:math';
 import '../../models/map_node.dart';
 
 class MapContentPlacer {
+  /// Pose un boss de [bossIds] sur chaque nœud de boss : les boss mélangés, un
+  /// par nœud ; moins de boss que de nœuds, chacun passe une fois avant tout
+  /// doublon. Sans boss, `bossId` reste nul.
+  static void placeBosses({
+    required List<MapNode> allNodes,
+    required List<String> bossIds,
+    required Random random,
+  }) {
+    final bossNodes =
+        allNodes.where((node) => node.type == MapNodeType.boss).toList();
+    if (bossIds.isEmpty) return;
+    final drawn = <String>[];
+    while (drawn.length < bossNodes.length) {
+      drawn.addAll([...bossIds]..shuffle(random));
+    }
+    final chosen = drawn.take(bossNodes.length).toList()..shuffle(random);
+    for (final (index, node) in bossNodes.indexed) {
+      node.bossId = chosen[index];
+    }
+  }
+
   static void placeSpecialEvents({
     required List<MapNode> allNodes,
     required int act,

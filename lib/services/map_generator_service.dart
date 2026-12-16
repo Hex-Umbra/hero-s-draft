@@ -11,7 +11,13 @@ class MapGeneratorService {
   /// Generates a procedural map as a Directed Acyclic Graph.
   /// [floors] is the height of the map.
   /// [maxWidth] is the maximum number of nodes per floor.
-  static List<MapNode> generateMap({int floors = 10, int maxWidth = 5, int act = 1}) {
+  /// [bossIds] is the reserve the boss nodes draw from; none, no boss named.
+  static List<MapNode> generateMap({
+    int floors = 10,
+    int maxWidth = 5,
+    int act = 1,
+    List<String> bossIds = const [],
+  }) {
     final middleFloor = floors ~/ 2;
 
     // 1. Create nodes for each floor
@@ -46,6 +52,13 @@ class MapGeneratorService {
     MapContentPlacer.placeSpecialEvents(
       allNodes: allNodes,
       act: act,
+      random: _random,
+    );
+
+    // 5. Draw the boss of each boss node
+    MapContentPlacer.placeBosses(
+      allNodes: allNodes,
+      bossIds: bossIds,
       random: _random,
     );
 

@@ -62,12 +62,14 @@ class CombatController extends Notifier<CombatState> {
   }
 
   /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C13) et ouvre le
-  /// combat : le m ne lit que l'acte et le nœud, jamais le héros.
+  /// combat : le m ne lit que l'acte et le nœud, jamais le héros. [bossId] est
+  /// le boss que le nœud de boss nomme ; nul ou inconnu, le boss se tire.
   void initializeCombat(
     int level,
     MapNodeType? nodeType,
     List<EnemyData> availableEnemies, {
     int act = 1,
+    String? bossId,
   }) {
     final bool isBoss = nodeType == MapNodeType.boss || (nodeType == null && level > 0 && level % 10 == 0);
     final bool isElite = nodeType == MapNodeType.elite;
@@ -79,6 +81,7 @@ class CombatController extends Notifier<CombatState> {
       act: act,
       isBoss: isBoss,
       isElite: isElite,
+      bossId: bossId,
     );
 
     CombatDebugLogger.logCombatInitialization(

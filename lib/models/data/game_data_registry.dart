@@ -93,6 +93,16 @@ class GameDataRegistry {
     _instance = this;
   }
 
+  /// Les ids des boss du lieu courant : la réserve dont chaque acte tire ses
+  /// nœuds de boss. Vide sans lieu.
+  List<String> get currentBossIds {
+    final location = locations.current?.id;
+    return [
+      for (final enemy in enemies)
+        if (location != null && enemy.boss == location) enemy.id,
+    ];
+  }
+
   /// Les chemins d'images référencés par les entités chargées.
   ///
   /// Unique source de la liste de préchargement de Flame : avant, la couche

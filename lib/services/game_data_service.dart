@@ -212,6 +212,8 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
       asset.key,
   ]);
   locations.faults.forEach(loader.fault);
+  bossLocationFaults(enemies: enemies, locations: locations)
+      .forEach(loader.fault);
 
   // Les marques des tiers se lisent aussi dans le manifeste : un tier d'ennemi
   // sans marque est une faute.
@@ -253,7 +255,7 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
 
 /// Les fautes des tiers sans acte d'ouverture (spec P-05 vague 7, C10) : un
 /// ennemi dont le tier dépasse le nombre d'actes d'ouverture de [rules] plus
-/// un ne serait jamais tiré.
+/// un ne serait jamais tiré. Un boss n'a pas de tier : il y échappe.
 List<String> tierWeightFaults({
   required List<EnemyData> enemies,
   required EncounterRulesData rules,
@@ -261,23 +263,38 @@ List<String> tierWeightFaults({
   final tiers = rules.tierOpeningActs.length + 1;
   return [
     for (final enemy in enemies)
-      if (enemy.tier > tiers)
+      if (enemy.boss == null && enemy.tier > tiers)
         'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
             'sans acte d ouverture dans assets/data/encounters.json',
   ];
 }
 
 /// Les fautes des marques de tier (spec P-05, mise en scène, §4.2) : un tier
-/// d'ennemi sans marque dans [marks].
+/// d'ennemi sans marque dans [marks]. Un boss n'a pas de tier : il y échappe.
 List<String> tierMarkFaults({
   required List<EnemyData> enemies,
   required TierMarkCatalog marks,
 }) {
   return [
     for (final enemy in enemies)
-      if (marks.markFor(enemy.tier) == null)
+      if (enemy.boss == null && marks.markFor(enemy.tier) == null)
         'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
             'sans marque dans assets/data/tier_marks/',
+  ];
+}
+
+/// Les fautes des lieux de boss : un boss dont le lieu n'est pas dans
+/// [locations].
+List<String> bossLocationFaults({
+  required List<EnemyData> enemies,
+  required LocationCatalog locations,
+}) {
+  final known = {for (final location in locations.locations) location.id};
+  return [
+    for (final enemy in enemies)
+      if (enemy.boss != null && !known.contains(enemy.boss))
+        'assets/data/enemies/${enemy.id}/enemy.json : boss de `${enemy.boss}`, '
+            'un lieu absent de assets/data/locations/',
   ];
 }
 
@@ -393,4 +410,12 @@ final chargeCatalogProvider = Provider<ChargeCatalog>(
 /// écrans gardent alors leur fond d'origine (spec P-05, vague 2, B76).
 final currentLocationProvider = Provider<LocationAssets?>(
   (ref) => ref.watch(gameDataLoaderProvider).valueOrNull?.locations.current,
+);
+
+/// Les boss du lieu courant, dont chaque carte d'acte tire ses nœuds de boss ;
+/// vide tant que le registre n'est pas chargé : aucun nœud ne nomme alors de
+/// boss.
+final currentBossIdsProvider = Provider<List<String>>(
+  (ref) =>
+      ref.watch(gameDataLoaderProvider).valueOrNull?.currentBossIds ?? const [],
 );

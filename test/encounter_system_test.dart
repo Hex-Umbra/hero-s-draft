@@ -874,30 +874,23 @@ void main() {
       }
     });
 
-    test('un boss_ garde ses stats ecrites', () {
-      final custom = EnemyData(
+    test('un id en boss_ n est plus un boss : il se tire et prend le m du '
+        'noeud', () {
+      final named = EnemyData(
         id: 'boss_liche',
         maxHp: 300,
         baseDamage: 20,
         spritePath: '',
         intents: [attackIntent(20)],
       );
-      final encounter = compose([custom], act: 6, type: MapNodeType.boss);
-      expect(encounter.enemies.single.coefficient, 1);
-      expect(encounter.enemies.single.xp, 630);
-      // Le boss de l acte 6 lit les tiers a l acte 9, ou le tier 2 est
-      // ouvert : la regle generale donnerait k = 1 a un tier 1. Ses stats
-      // ecrites couvrent ses effets (A14, B233).
-      expect(EncounterSystem.openTierSteps(rules, 1, 6, isBoss: true), 1);
-      expect(encounter.enemies.single.openTierSteps, 0);
-
-      final combat = container().read(combatProvider.notifier);
-      combat.initializeCombat(1, MapNodeType.boss, [custom], act: 6);
-      final boss = combat.currentState.enemies.single;
-      expect(boss.stats.maxPv, 300);
-      expect(boss.stats.might, 20);
-      expect(boss.openTierSteps, 0);
-      expect(boss.isBoss, isTrue);
+      final encounter = compose([named], act: 6, type: MapNodeType.boss);
+      final m = EncounterSystem.nodeCoefficient(rules, 6, isBoss: true);
+      expect(encounter.enemies.single.data.id, 'boss_liche');
+      expect(encounter.enemies.single.coefficient, closeTo(m, 1e-9));
+      expect(encounter.enemies.single.xp,
+          (encounter.reward * rules.reward.xpRate).round());
+      expect(encounter.enemies.single.openTierSteps,
+          EncounterSystem.openTierSteps(rules, 1, 6, isBoss: true));
     });
   });
 
@@ -1024,20 +1017,6 @@ void main() {
           }
         }
       }
-      final custom = EnemyData(
-        id: 'boss_liche',
-        maxHp: 300,
-        baseDamage: 20,
-        spritePath: '',
-        intents: [attackIntent(20)],
-      );
-      expect(
-        compose([custom], act: 6, type: MapNodeType.boss)
-            .enemies
-            .single
-            .attackCoefficient,
-        1,
-      );
     });
 
     test('l elite seule de l acte 4 : PV a m, degats et Puissance de frappe a '

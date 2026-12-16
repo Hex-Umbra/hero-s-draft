@@ -303,6 +303,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             runState.currentNodeType,
             gameData.enemies,
             act: runState.act,
+            bossId: runState.currentNodeBossId,
           );
     });
 
