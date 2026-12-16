@@ -1,6 +1,6 @@
 # Le Seigneur cornu — brief
 
-**État :** **livré sur la grille fine ×1, design, taille et ombre validés par le propriétaire le 16/12/2026** (étape 7, dans l'arc, entre le Loup et l'Ogre). 477 × 490, 24 couleurs, l'ombre sous tout le corps (`--ombre-corps`). **En combat, il se tient 60 pixels plus bas que la place 2 de l'arc** : le jeu ne le fait pas encore. Pas encore exporté dans le jeu.
+**État :** **livré sur la grille fine ×1, design, taille et ombre validés par le propriétaire le 16/12/2026** (étape 7, dans l'arc, puis avec les règles de placement du jeu). 451 × 464, 24 couleurs, l'ombre sous tout le corps (`--ombre-corps`), à la place ordinaire de l'arc, la barre du boss en haut de l'écran. Pas encore exporté dans le jeu.
 
 Le troisième et dernier des boss de la forêt pour la `0.7.0`, sur une idée du propriétaire (15/12/2026), qui n'en a donné que le nom.
 
@@ -24,7 +24,7 @@ Le troisième et dernier des boss de la forêt pour la `0.7.0`, sur une idée du
 - **La tête :** un crâne de cerf allongé, nu, les yeux comme deux braises au fond des orbites. Ni peau, ni bouche ouverte.
 - **La ramure :** très large, plus que les épaules et les bras, en coupe ; des andouillers irréguliers, de la mousse qui pend.
 - **La posture, choisie par le propriétaire le 16/12/2026 : voûté** (A de la planche `.work/sc_poses.png`). La tête basse, devant le torse, les bras pendants, les griffes presque au sol, les jambes fléchies. Écartés : dressé, les bras ouverts ; enraciné, un tronc à la place des jambes.
-- **La taille, choisie par le propriétaire le 16/12/2026 : 477 × 490,** le boss posé 60 pixels plus bas (C de la planche `.work/sc_presence.png`). Les 430 de haut du brief laissaient un corps petit à côté des deux autres boss, un quart de la hauteur allant à la ramure. Écartés : 418 × 430 ; la ramure raccourcie (463 × 430).
+- **La taille, choisie par le propriétaire le 16/12/2026 : 464 de haut,** à la place ordinaire de l'arc. Les 430 du brief laissaient un corps petit à côté des deux autres boss, un quart de la hauteur allant à la ramure. Une première version, 477 × 490 posée 60 pixels plus bas, a été validée puis remplacée le même jour : la barre de vie du héros lui couvrait les pieds. Elle est aux archives (`2026-12-16_490_de_haut/`). Écartée aussi : la ramure raccourcie (463 × 430).
 
 ## 3. Équipement
 
@@ -59,7 +59,7 @@ Le troisième et dernier des boss de la forêt pour la `0.7.0`, sur une idée du
   `python creature_seigneur_cornu_pose.py .work/seigneur`
   `python comfy_gen.py .work/seigneur "<prompt>" --creature --guide base --pose 0 --edges 0 --depth 0 --denoise 0.5 --size 1280x1280 --modele zimage --lora-z elusarca-pixel-art.safetensors --lora 0.8 --graines 3 --nom seigneur_t1_a --exclure "<exclusions>"`
   puis la même à `--denoise 0.6 --nom seigneur_t1_b`. Six images : seule la force change, comme au tour retenu du Roi.
-- **À la grille :** `--hauteur 490 --largeur 490 --ombre-corps`.
+- **À la grille :** `--hauteur 464 --ombre-corps`.
 
 ## Le journal des tours
 
@@ -74,7 +74,7 @@ Le troisième et dernier des boss de la forêt pour la `0.7.0`, sur une idée du
   2. **le regard :** les orbites anguleuses de la C (263662), l'os rebouché autour.
 - **L'anatomie, comptée :** une tête, deux bras, quatre doigts par main, deux jambes, trois orteils par pied, une ramure d'une seule pièce. Rien à corriger.
 - **Le masque :** BiRefNet, propre du premier coup, les cordelettes et les mèches de mousse entières.
-- **La grille :** `python creature_grille.py ../sprites/seigneur_cornu/boss/seigneur_cornu_figure.png ../sprites/seigneur_cornu/boss/seigneur_cornu_masque.png ../sprites/seigneur_cornu/boss/seigneur_cornu.aseprite --hauteur 490 --largeur 490 --ombre-corps`. La créature fait 477 × 490, 24 couleurs ; 36 essayées, sans gain visible. Posée 60 pixels plus bas que la place 2, il lui reste 9 pixels sous la barre du haut, la barre de PV posée, selon `creature_arc.py`. **Le jeu réserve plus de place que l'outil et réduirait aujourd'hui ce sprite** (le cadrage du bestiaire, §2, « la taille des boss à l'écran »). **Si le jeu ne peut pas la descendre,** la même commande à 430 donne 418 × 430, à la place ordinaire.
+- **La grille :** `python creature_grille.py ../sprites/seigneur_cornu/boss/seigneur_cornu_figure.png ../sprites/seigneur_cornu/boss/seigneur_cornu_masque.png ../sprites/seigneur_cornu/boss/seigneur_cornu.aseprite --hauteur 464 --ombre-corps`. La créature fait 451 × 464, 24 couleurs ; 36 essayées, sans gain visible. **464 est la hauteur la plus grande que le jeu affichera à taille réelle** au centre de l'arc, une fois la barre du boss en haut de l'écran (cadrage du bestiaire, §2).
 - **L'ombre, validée par le propriétaire le 16/12/2026 :** `--ombre-corps`, celle de la Mère. L'ordinaire, posée sous les seules griffes les plus basses, laissait un pied en l'air.
 - **Ce qui reste à retoucher à la main, dans Aseprite, si on le veut :** rien d'obligatoire ; les champignons ont des cernes de bois coupé, de près seulement.
 - **Les corrections de la figure** se sont faites par un script jetable : `seigneur_cornu_figure.png` et son masque sont la source, d'où la grille se rejoue.
