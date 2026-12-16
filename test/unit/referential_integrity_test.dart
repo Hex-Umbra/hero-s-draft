@@ -688,8 +688,8 @@ void main() {
         'cavalier_mort/sprite': (239, 406),
         'golem_moine/sprite': (199, 256),
         'demon_enchaine/sprite': (161, 256),
-        'demon_enchaine/sprite_debout': (110, 286),
-        'demon_enchaine/sprite_dechaine': (222, 346),
+        'demon_enchaine/sprite_debout': (155, 316),
+        'demon_enchaine/sprite_dechaine': (243, 376),
       },
     };
     for (final MapEntry(key: tier, value: canvas) in canvasByTier.entries) {
