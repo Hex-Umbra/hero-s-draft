@@ -234,8 +234,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   Vector2 _headingTo = Vector2.zero();
   int _depth = 0;
 
-  /// L'échelle de repos du dernier placement : un placement qui ne la change
-  /// pas ne coupe pas un sursaut.
+  /// L'échelle de repos du dernier placement : un glissement qui ne la change
+  /// pas laisse l'échelle au sursaut en cours, qu'une écriture fausserait.
   double? _placedScale;
 
   /// Les glissements en cours vers [restPosition].
@@ -271,12 +271,12 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     }
     _depth = depth;
     priority = layerPriority;
-    if (glides && _placedScale != restScale) {
+    if (!glides) {
+      refreshRestScale();
+    } else if (_placedScale != restScale) {
       ornaments.scale = Vector2.all(game.boardUnit.s / restScale);
       glideToBaseScale();
       refreshFiltering();
-    } else {
-      refreshRestScale();
     }
     _placedScale = restScale;
     if (isHovered && isLoaded) _openDrawer();
