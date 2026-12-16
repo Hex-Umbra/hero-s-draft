@@ -10,7 +10,7 @@ for _, card in ipairs(cards) do
   local pal = Palette(#card.palette + 1)
   pal:setColor(0, Color{ r = 0, g = 0, b = 0, a = 0 })
   for i, c in ipairs(card.palette) do
-    pal:setColor(i, Color{ r = c[1], g = c[2], b = c[3], a = 255 })
+    pal:setColor(i, Color{ r = c[1], g = c[2], b = c[3], a = c[4] or 255 })
   end
   spr:setPalette(pal)
   for i, L in ipairs(card.layers) do

@@ -58,6 +58,10 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Golem d'argile (`golem/tier_2/`), livré le 01/12/2026 sur les index | H6 | L3 | 270 × 192, dans une boîte `H6 × L6` | — |
 | Voleur des cryptes (`voleur/tier_2/`), livré le 02/12/2026 sur les index | H6 | L4 | 270 × 209, dans une boîte `H6 × L6` | — |
 | Harpie (`harpie/tier_2/`), livrée le 02/12/2026 sur les index | H4 | L3 | 210 × 176, dans une boîte `H4 × L5` | — |
+| Mère des araignées (`araignee/boss/`), livrée le 15/12/2026, hors de l'échelle : 640 pixels de large | — | — | 384 × 639 | — |
+| Couvée (`araignee/boss/`), les œufs de la Mère, trois sprites livrés le 16/12/2026, hors de l'échelle : la même réduction pour les trois | — | — | 77 × 126, 91 × 149 et 94 × 174, à 3, 4 et 5 œufs | — |
+| Roi des slimes (`slimes/boss/`), livré le 16/12/2026, hors de l'échelle : 620 pixels de large | — | — | 387 × 619 | — |
+| Seigneur cornu (`seigneur_cornu/boss/`), livré le 16/12/2026, hors de l'échelle : 464 pixels de haut | — | — | 464 × 451 | — |
 | Paladin (`heros/paladin/`) | H8 | L5 | 330 × 230 | `heros` |
 | Mage (`heros/mage/`) | H8 | L5 | 330 × 221 | `heros` |
 | Berserker (`heros/berserker/`) | H8 | L5 | 330 × 225 | `heros` |
