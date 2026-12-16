@@ -532,7 +532,8 @@ Chaque point est repris, sous « Prérequis », par la fiche de la vague qui en 
 - **Les lieux** (biomes, P-12), après `0.7.0` (B69) : leur modèle — un lieu par acte, ou par créature —, leur nombre, leur lien avec les familles et les boss. Un cadrage propre.
 - **Les boss** : leur cadrage est ouvert le 15/12 avec le propriétaire, avant la fiche de leur vague. *Ce qu'il a décidé, à numéroter en décisions B à la fusion (la vague 9 prend ses numéros en même temps) :*
   - **Les boss vont par biome.** La forêt, le seul biome de la `0.7.0`, en a **trois**, tirés **au hasard**, sans lien avec la récompense du nœud. Les autres biomes, et leurs boss, se font entre la `0.7.0` et la `0.8.0` ; le nombre de boss de chacun reste ouvert.
-  - **Les trois de la forêt** : la **Mère des araignées** (la première produite), le **Roi des slimes** et le **Seigneur cornu**.
+  - **Les trois de la forêt** : la **Mère des araignées** (la première produite), le **Roi des slimes** et le **Seigneur cornu**. Leurs sprites sont livrés les 15 et 16/12.
+  - **Le Seigneur cornu se tient 60 pixels plus bas que les autres ennemis** (16/12) : sa ramure toucherait la barre du haut. Le placement de l'arc doit donc pouvoir se régler par ennemi.
   - **Les œufs de la Mère des araignées sont des ennemis** : ils apparaissent en combat et le joueur peut les attaquer. Elle ne les porte pas sur elle, et ils ont leur propre sprite.
   - **Aucun sprite intermédiaire d'animation pour la `0.7.0`.** Ils se feront avec les animations, là où un mouvement en aura besoin pour être fluide.
   - Restent ouverts : leurs mécanismes et leurs phases, leurs valeurs, leur tirage sur les trois nœuds de fin d'acte, et leur force selon l'acte (un ennemi `boss_` garde aujourd'hui les mêmes stats à tous les actes, B233).
