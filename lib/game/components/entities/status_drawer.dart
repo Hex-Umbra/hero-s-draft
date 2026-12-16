@@ -19,9 +19,9 @@ class StatusDrawer extends PositionComponent with TapCallbacks {
   Rect _panel = Rect.zero;
   List<(StatusIconPainter, Offset)> _icons = const [];
 
-  /// Ouvre le panneau de [owner] : [origin] est sa couronne à l'écran,
-  /// [scale] les pixels logiques d'un px réf ; [panel] et [iconCenters] sont
-  /// en px réf depuis la couronne.
+  /// Ouvre le panneau de [owner] : [origin] est le repère de ses ornements à
+  /// l'écran, [scale] les pixels logiques d'un px réf ; [panel] et
+  /// [iconCenters] sont en px réf depuis ce repère.
   void show({
     required Object owner,
     required Vector2 origin,
@@ -38,6 +38,13 @@ class StatusDrawer extends PositionComponent with TapCallbacks {
       for (var i = 0; i < entries.length; i++)
         (StatusIconPainter(entries[i]), iconCenters[i]),
     ];
+    position = origin;
+    this.scale = Vector2.all(scale);
+  }
+
+  /// Déplace le panneau de [owner] avec son repère, sans le recomposer.
+  void follow(Object owner, {required Vector2 origin, required double scale}) {
+    if (_owner != owner) return;
     position = origin;
     this.scale = Vector2.all(scale);
   }

@@ -100,7 +100,7 @@ abstract class Crest extends PositionComponent {
     }
     final centers = layout.iconCenters(_statuses.length);
     for (var i = 0; i < _statuses.length; i++) {
-      _statuses[i].paint(canvas, centers[i]);
+      _statuses[i].paint(canvas, centers[i], valueRight: layout.statusValueRight);
     }
     _more?.paint(canvas, layout.morePill);
   }

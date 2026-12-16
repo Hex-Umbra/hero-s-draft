@@ -129,6 +129,10 @@ abstract interface class CrestLayout {
   /// Les centres de [count] icônes de statut.
   List<Offset> iconCenters(int count);
 
+  /// Le bord droit que le texte d'un statut ne passe pas, nul si rien ne le
+  /// borne.
+  double? get statusValueRight;
+
   /// La pastille « +N » des statuts cachés.
   Rect get morePill;
 
@@ -246,6 +250,9 @@ class EnemyStackLayout implements CrestLayout {
   /// Les centres de [count] icônes de statut, au pas de [statusPitch], centrés.
   @override
   List<Offset> iconCenters(int count) => _centered(count, statusRowY);
+
+  @override
+  double? get statusValueRight => null;
 
   /// La pastille « +N » : à droite de la troisième icône, plus bas que la ligne.
   @override

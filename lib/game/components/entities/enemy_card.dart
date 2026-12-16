@@ -36,8 +36,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     required this.instance,
     required super.metrics,
     required this.onTapEnemy,
-    this.markPath,
-    this.markPixels = Size.zero,
+    required this.markPath,
+    required this.markPixels,
   })  : _armorPeak = instance.stats.armure,
         _shownPhase = instance.phaseIndex;
 
@@ -285,8 +285,11 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   void update(double dt) {
     super.update(dt);
-    // Le tiroir ouvert suit l'ennemi qui glisse.
-    if (_glides > 0 && isHovered) _openDrawer();
+    // Le tiroir ouvert suit l'ennemi qui glisse, sans se recomposer.
+    if (_glides > 0 && isHovered) {
+      final (:origin, :scale, layout: _) = drawerFrame;
+      game.statusDrawer.follow(this, origin: origin, scale: scale);
+    }
   }
 
   @override

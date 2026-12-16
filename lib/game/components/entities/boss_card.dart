@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/components.dart';
+import 'package:material_ui/material_ui.dart' show MediaQuery, TextScaler;
 
 import '../../systems/boss_bar_layout.dart';
 import '../../systems/hud_layout.dart';
@@ -20,7 +21,7 @@ class BossCard extends EnemyCard {
     required super.instance,
     required super.metrics,
     required super.onTapEnemy,
-  });
+  }) : super(markPath: null, markPixels: Size.zero);
 
   late final BossCrest _bossCrest = BossCrest(
     isShown: () => ornaments.isVisible,
@@ -45,6 +46,10 @@ class BossCard extends EnemyCard {
   void _layOutBar() {
     final run = game.currentRunState;
     final label = run == null ? '' : l10n.actLevel(run.act, run.currentLevel);
+    final context = game.buildContext;
+    final textScaler = context == null
+        ? TextScaler.noScaling
+        : MediaQuery.textScalerOf(context);
     _bossCrest
       ..bossName = data.getName(activeLocale)
       ..layOut(
@@ -54,7 +59,7 @@ class BossCard extends EnemyCard {
           Size(game.size.x, game.size.y),
           labelWidth: OutlinedLabel(
             label,
-            fontSize: hudActLevelFontSize,
+            fontSize: textScaler.scale(hudActLevelFontSize),
             color: OrnamentColors.amber,
           ).size.width,
         ),

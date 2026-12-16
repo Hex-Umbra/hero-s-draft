@@ -106,6 +106,9 @@ class BossBarLayout implements CrestLayout {
       ];
 
   @override
+  double? get statusValueRight => bar.left;
+
+  @override
   Rect get morePill => (bar.bottomLeft + bossMorePillOffset) & morePillSize;
 
   /// Les marques des soutiens, à la suite des pastilles.

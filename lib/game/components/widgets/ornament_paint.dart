@@ -191,9 +191,16 @@ class StatusIconPainter {
   final Glyph _emoji;
   final OutlinedLabel _value;
 
-  void paint(Canvas canvas, Offset center) {
+  /// [valueRight] borne le bord droit du texte : celui d'une icône contre la
+  /// barre d'un boss ne passe pas dessous ; l'icône ne bouge pas.
+  void paint(Canvas canvas, Offset center, {double? valueRight}) {
     _emoji.paintCentered(canvas, center);
-    _value.paintCentered(canvas, center + const Offset(13, 13));
+    var valueCenter = center + const Offset(13, 13);
+    if (valueRight != null) {
+      final overflow = valueCenter.dx + _value.size.width / 2 - valueRight;
+      if (overflow > 0) valueCenter -= Offset(overflow, 0);
+    }
+    _value.paintCentered(canvas, valueCenter);
   }
 }
 
