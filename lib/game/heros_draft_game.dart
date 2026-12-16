@@ -808,7 +808,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     heroCard?.position = heroFeet;
     _reemitInspection();
     if (enemyCards.isNotEmpty) {
-      repositionEnemies();
+      repositionEnemies(resized: true);
     }
     layoutHand();
     refreshMedallions();
@@ -938,8 +938,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   /// Replace les ennemis ; une fiche ouverte réémet son rectangle s'il a
   /// changé, pour que le panneau suive l'entité (A12, D16).
-  void repositionEnemies() {
-    layoutSystem?.repositionEnemies();
+  void repositionEnemies({bool resized = false}) {
+    layoutSystem?.repositionEnemies(resized: resized);
     _reemitInspection();
   }
 

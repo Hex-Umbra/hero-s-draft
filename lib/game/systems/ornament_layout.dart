@@ -117,9 +117,35 @@ const double countdownFontSize = 20;
 const Color championGold = Color(0xFFFFC440);
 const Color championGoldDark = Color(0xFF7A4E10);
 
+/// Les places des ornements d'un ennemi, en px réf du calque qui les porte :
+/// sa pile, ou la barre d'un boss en haut de l'écran (`BossBarLayout`).
+abstract interface class CrestLayout {
+  Rect get bar;
+
+  /// Les pastilles d'une intention, une par largeur de texte de
+  /// [valueWidths] ; celles de [countPips] n'ont pas d'icône.
+  List<Rect> pips(List<double> valueWidths, Set<int> countPips);
+
+  /// Les centres de [count] icônes de statut.
+  List<Offset> iconCenters(int count);
+
+  /// La pastille « +N » des statuts cachés.
+  Rect get morePill;
+
+  /// La marque [index] d'un soutien qui vise l'ennemi, cerne compris.
+  Rect supportMark(int index);
+
+  /// Le panneau des [hiddenCount] statuts cachés.
+  Rect drawer(int hiddenCount);
+
+  /// Les centres des icônes du panneau.
+  List<Offset> drawerIconCenters(int hiddenCount);
+}
+
 /// La pile au-dessus d'un ennemi, de bas en haut : la ligne des statuts, la
 /// barre, la marque du tier, les pastilles (§5.6).
-class EnemyStackLayout {
+class EnemyStackLayout implements CrestLayout {
+  @override
   final Rect bar;
   final Rect mark;
   final double pipsBottom;
@@ -168,6 +194,14 @@ class EnemyStackLayout {
     );
   }
 
+  @override
+  List<Rect> pips(List<double> valueWidths, Set<int> countPips) => pipRects(
+        valueWidths: valueWidths,
+        countPips: countPips,
+        bottom: pipsBottom,
+        centerX: _centerX,
+      );
+
   /// La hauteur de la pile, de la couronne au haut des pastilles : ce que lit
   /// l'arc.
   double get stack => _crownY - pipsTop;
@@ -192,6 +226,7 @@ class EnemyStackLayout {
   /// symétrique de la couronne, à droite de la barre, à sa hauteur, la
   /// première à [championCrownGap] de son bord droit, les suivantes vers la
   /// droite (A19).
+  @override
   Rect supportMark(int index) {
     const outer = supportMarkRadius + barMedallionInk;
     return Rect.fromCircle(
@@ -209,9 +244,11 @@ class EnemyStackLayout {
   Rect get championRingDark => bar.inflate(championRingWidth * 1.5);
 
   /// Les centres de [count] icônes de statut, au pas de [statusPitch], centrés.
+  @override
   List<Offset> iconCenters(int count) => _centered(count, statusRowY);
 
   /// La pastille « +N » : à droite de la troisième icône, plus bas que la ligne.
+  @override
   Rect get morePill {
     final third = iconCenters(shownStatusCount).last;
     return Rect.fromLTWH(
@@ -223,6 +260,7 @@ class EnemyStackLayout {
   }
 
   /// Le panneau des [hiddenCount] statuts cachés, centré sur les pieds (D6).
+  @override
   Rect drawer(int hiddenCount) {
     final width = statusPitch * hiddenCount + drawerPadding;
     return Rect.fromLTWH(
@@ -235,6 +273,7 @@ class EnemyStackLayout {
 
   /// Les centres des icônes du panneau, au pas de [statusPitch], centrés,
   /// [drawerIconBelowTop] sous son haut.
+  @override
   List<Offset> drawerIconCenters(int hiddenCount) =>
       _centered(hiddenCount, drawer(hiddenCount).top + drawerIconBelowTop);
 
@@ -247,18 +286,24 @@ class EnemyStackLayout {
 /// Les statuts à montrer : les [traits] en tête, tous montrés et jamais sous
 /// « +N » (B103, B136), puis l'icône de [phase], de même (B196) ; puis les
 /// altérations (`right`) et les bonus (`left`), pour les places qu'ils
-/// laissent sur [shownStatusCount] ; le reste est caché. Les entrées passent
-/// telles quelles (§5.7).
+/// laissent sur [places] ; le reste est caché. [armor], que seul un boss
+/// porte, prend la dernière place et n'est jamais cachée (bestiaire, vague 10,
+/// A33). Les entrées passent telles quelles (§5.7).
 ({List<StatusReadout> shown, List<StatusReadout> hidden}) statusIcons(
   ({List<StatusReadout> left, List<StatusReadout> right}) readout, {
   List<StatusReadout> traits = const [],
   StatusReadout? phase,
+  StatusReadout? armor,
+  int places = shownStatusCount,
 }) {
   final always = [...traits, ?phase];
   final all = [...readout.right, ...readout.left];
-  final room = math.max(0, shownStatusCount - always.length);
+  final room = math.max(
+    0,
+    places - always.length - (armor == null ? 0 : 1),
+  );
   return (
-    shown: [...always, ...all.take(room)],
+    shown: [...always, ...all.take(room), ?armor],
     hidden: all.skip(room).toList(),
   );
 }

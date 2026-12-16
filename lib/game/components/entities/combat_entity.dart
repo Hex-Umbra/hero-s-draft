@@ -175,27 +175,36 @@ abstract class CombatEntity extends PositionComponent
   Iterable<Rect> get _shownOrnamentRects =>
       ornaments.isVisible ? ornamentRects : const <Rect>[];
 
-  /// La zone de l'entité à l'écran (A5) : son masque élargi, à l'échelle
-  /// affichée, et les rectangles de sa pile.
-  EntityZone get zone {
-    final origin = absolutePositionOf(Vector2.zero());
-    final c = crown;
-    final k = absoluteScale.x * ornaments.scale.x;
-    return EntityZone(
-      mask: metrics.hitMask,
-      origin: origin.toOffset(),
-      scale: absoluteScale.x,
-      rects: [
-        for (final r in _shownOrnamentRects)
-          Rect.fromLTRB(
-            c.x + r.left * k,
-            c.y + r.top * k,
-            c.x + r.right * k,
-            c.y + r.bottom * k,
-          ),
-      ],
+  /// Le repère de [ornamentRects] à l'écran : la couronne, et les pixels
+  /// logiques d'un px réf.
+  ({Vector2 origin, double scale}) get ornamentFrame =>
+      (origin: crown, scale: absoluteScale.x * ornaments.scale.x);
+
+  /// [rect], en px réf de [ornamentFrame], à l'écran.
+  Rect ornamentToScreen(Rect rect) {
+    final (:origin, scale: k) = ornamentFrame;
+    return Rect.fromLTRB(
+      origin.x + rect.left * k,
+      origin.y + rect.top * k,
+      origin.x + rect.right * k,
+      origin.y + rect.bottom * k,
     );
   }
+
+  /// [screen] dans [ornamentFrame], en px réf.
+  Offset ornamentFromScreen(Offset screen) {
+    final (:origin, scale: k) = ornamentFrame;
+    return (screen - origin.toOffset()) / k;
+  }
+
+  /// La zone de l'entité à l'écran (A5) : son masque élargi, à l'échelle
+  /// affichée, et les rectangles de sa pile.
+  EntityZone get zone => EntityZone(
+        mask: metrics.hitMask,
+        origin: absolutePositionOf(Vector2.zero()).toOffset(),
+        scale: absoluteScale.x,
+        rects: [for (final r in _shownOrnamentRects) ornamentToScreen(r)],
+      );
 
   bool zoneContains(Vector2 point) => zone.contains(point.toOffset());
 
@@ -203,10 +212,7 @@ abstract class CombatEntity extends PositionComponent
   @override
   bool containsLocalPoint(Vector2 point) {
     if (metrics.hitMask.at(point.x.floor(), point.y.floor())) return true;
-    final local = Offset(
-      (point.x - ornaments.position.x) / ornaments.scale.x,
-      (point.y - ornaments.position.y) / ornaments.scale.y,
-    );
+    final local = ornamentFromScreen(absolutePositionOf(point).toOffset());
     return _shownOrnamentRects.any((rect) => rect.contains(local));
   }
 

@@ -9,7 +9,9 @@ import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
 import '../../models/combat_state.dart';
+import '../../models/enemy_instance.dart';
 import '../../models/fire_wave_report.dart';
+import '../components/entities/boss_card.dart';
 import '../components/entities/hero_card.dart';
 import '../components/entities/enemy_card.dart';
 import '../components/card_component.dart';
@@ -249,30 +251,42 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     for (final enemy in state.enemies) {
       if (cards.containsKey(enemy.id)) continue;
       if (cards[enemy.summonerId]?.awaitsImpact ?? false) continue;
-      final tier = enemy.data.tier;
-      final markPath = game.tierMarks.markFor(tier);
-      if (markPath == null) {
-        throw StateError(
-          "L'ennemi ${enemy.id} est du tier $tier, "
-          "dont aucune marque n'est declaree",
-        );
-      }
-      final mark = game.images.fromCache(markPath);
-      final card = EnemyCard(
-        instance: enemy,
-        // La créature de sa phase (A12), que l'ennemi montre en naissant.
-        metrics: game.metricsOf(
-          enemy.data.spriteAt(enemy.phaseIndex).spritePath,
-        ),
-        markPath: markPath,
-        markPixels: Size(mark.width.toDouble(), mark.height.toDouble()),
-        onTapEnemy: game.handlePlayerTargeting,
-      );
+      final card = _cardFor(enemy);
       game.enemyCards.add(card);
       game.add(card);
       born.add(card);
     }
     return born;
+  }
+
+  /// La carte de [enemy] : un boss n'a pas de tier ; pour tout autre, une
+  /// marque absente est un bug de données.
+  EnemyCard _cardFor(EnemyInstance enemy) {
+    // La créature de sa phase (A12), que l'ennemi montre en naissant.
+    final spritePath = enemy.data.spriteAt(enemy.phaseIndex).spritePath;
+    if (enemy.data.boss != null) {
+      return BossCard(
+        instance: enemy,
+        metrics: game.metricsOf(spritePath),
+        onTapEnemy: game.handlePlayerTargeting,
+      );
+    }
+    final tier = enemy.data.tier;
+    final markPath = game.tierMarks.markFor(tier);
+    if (markPath == null) {
+      throw StateError(
+        "L'ennemi ${enemy.id} est du tier $tier, "
+        "dont aucune marque n'est declaree",
+      );
+    }
+    final mark = game.images.fromCache(markPath);
+    return EnemyCard(
+      instance: enemy,
+      metrics: game.metricsOf(spritePath),
+      markPath: markPath,
+      markPixels: Size(mark.width.toDouble(), mark.height.toDouble()),
+      onTapEnemy: game.handlePlayerTargeting,
+    );
   }
 
   /// Range les cartes dans l'ordre de [state] : un invoqué apparaît à sa place

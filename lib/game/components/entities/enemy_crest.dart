@@ -5,35 +5,20 @@ import 'package:flutter/foundation.dart' show listEquals;
 
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
-// Le getter `pipRects` de la crête masque la fonction de même nom.
-import '../../systems/ornament_layout.dart' as ornament show pipRects;
 import '../../systems/status_readout.dart';
 import '../widgets/ornament_paint.dart';
 import 'combat_health_bar.dart';
 
-/// La pile au-dessus d'un ennemi (spec P-05 vague 3 bis, §5.6, §6.2, §6.4) :
-/// de bas en haut, la ligne des statuts, la barre, la marque du tier, les
-/// pastilles d'intention. En px réf, la couronne en (0, 0) ; elle ne décide
-/// rien et ne reçoit aucun appui (ADR-123, point 8).
-class EnemyCrest extends PositionComponent {
-  EnemyCrest({
-    required this.layout,
-    required Sprite mark,
-    required Size markPixels,
-  }) : super(priority: 1) {
-    bar.position = Vector2(layout.bar.left, layout.bar.top);
-    _mark = SpriteComponent(
-      sprite: mark,
-      size: Vector2(markPixels.width, markPixels.height),
-      position: Vector2(layout.mark.left, layout.mark.top),
-      scale: Vector2.all(markPixelScale),
-    );
-    addAll([bar, _mark]);
+/// Ce qu'un ennemi montre de son état — sa barre, ses pastilles d'intention,
+/// ses statuts, les marques de ses soutiens — aux places de [layout], en px
+/// réf. Ne décide rien et ne reçoit aucun appui (ADR-123, point 8).
+abstract class Crest extends PositionComponent {
+  Crest(this.bar, {required super.priority}) {
+    add(bar);
   }
 
-  final EnemyStackLayout layout;
-  final CombatHealthBar bar = CombatHealthBar.enemy();
-  late final SpriteComponent _mark;
+  CrestLayout get layout;
+  final CombatHealthBar bar;
 
   List<_PipPainter> _pips = const [];
   List<Rect> _pipRects = const [];
@@ -46,35 +31,24 @@ class EnemyCrest extends PositionComponent {
   /// La pastille sous la souris, qui prend le liseré de l'infobulle (§6.4).
   int? hoveredPip;
 
-  /// La couronne du champion, l'émoji des icônes de phase (B18).
-  static const String championCrownEmoji = '👑';
-
-  /// La marque du champion (B5) : nulle, aucune ; sinon l'impulsion de
-  /// l'arrêt de la roulette, de 0 à 1, qui gonfle la couronne.
-  double? championPulse;
-  Glyph? _crownGlyph;
-  double _crownGlyphSize = 0;
-  final Paint _ring = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = championRingWidth;
-
   /// Les pastilles d'une intention, ou celle d'attente ; [hoverColor] est le
   /// liseré de l'infobulle.
   void setIntent(List<IntentPip> pips, {required Color hoverColor}) {
     _pips = [for (final pip in pips) _PipPainter(pip)];
-    _pipRects = ornament.pipRects(
-      valueWidths: [for (final pip in _pips) pip.valueWidth],
-      countPips: {
-        for (final (i, pip) in _pips.indexed)
-          if (pip.pip.isCount) i,
-      },
-      bottom: layout.pipsBottom,
-    );
+    placePips();
     _hoverColor = hoverColor;
     if (hoveredPip != null && hoveredPip! >= _pips.length) hoveredPip = null;
   }
 
-  List<Rect> get pipRects => _pipRects;
+  /// Les largeurs des textes des pastilles, et celles qui n'ont pas d'icône.
+  List<double> get pipWidths => [for (final pip in _pips) pip.valueWidth];
+  Set<int> get countPips => {
+        for (final (i, pip) in _pips.indexed)
+          if (pip.pip.isCount) i,
+      };
+
+  /// Pose les pastilles à leurs places de [layout].
+  void placePips() => _pipRects = layout.pips(pipWidths, countPips);
 
   Rect? get pipsBounds => _pipRects.isEmpty
       ? null
@@ -88,7 +62,7 @@ class EnemyCrest extends PositionComponent {
     return null;
   }
 
-  /// Les trois statuts montrés et le nombre des cachés (§5.7).
+  /// Les statuts montrés et le nombre des cachés (§5.7).
   void setStatuses(List<StatusReadout> shown, int hiddenCount) {
     _statuses = [for (final entry in shown) StatusIconPainter(entry)];
     _more = hiddenCount > 0 ? MorePillPainter(hiddenCount) : null;
@@ -105,27 +79,19 @@ class EnemyCrest extends PositionComponent {
     ];
   }
 
-  void setMarkFiltering(FilterQuality quality) =>
-      _mark.paint.filterQuality = quality;
-
-  /// Ce que la zone de l'ennemi prend de sa pile (A5) : la barre, la marque,
-  /// les pastilles, les statuts montrés, le « +N », la couronne et les
-  /// marques des soutiens.
+  /// Ce que la zone de l'ennemi en prend (A5) : la barre, les pastilles, les
+  /// statuts montrés, le « +N » et les marques des soutiens.
   List<Rect> get zoneRects => [
         layout.bar,
-        layout.mark,
         ?pipsBounds,
         for (final center in layout.iconCenters(_statuses.length))
           Rect.fromCenter(center: center, width: statusPitch, height: statusPitch),
         if (_more != null) layout.morePill,
-        if (championPulse != null) layout.championCrown(),
         for (var i = 0; i < _supportMarks.length; i++) layout.supportMark(i),
       ];
 
   @override
   void render(Canvas canvas) {
-    final pulse = championPulse;
-    if (pulse != null) _paintChampionMark(canvas, pulse);
     for (var i = 0; i < _supportMarks.length; i++) {
       _supportMarks[i].paint(canvas, layout.supportMark(i));
     }
@@ -137,6 +103,61 @@ class EnemyCrest extends PositionComponent {
       _statuses[i].paint(canvas, centers[i]);
     }
     _more?.paint(canvas, layout.morePill);
+  }
+}
+
+/// La pile au-dessus d'un ennemi (spec P-05 vague 3 bis, §5.6, §6.2, §6.4) :
+/// de bas en haut, la ligne des statuts, la barre, la marque du tier, les
+/// pastilles d'intention. La couronne est en (0, 0).
+class EnemyCrest extends Crest {
+  EnemyCrest({
+    required this.layout,
+    required Sprite mark,
+    required Size markPixels,
+  }) : super(CombatHealthBar.enemy(), priority: 1) {
+    bar.position = Vector2(layout.bar.left, layout.bar.top);
+    add(
+      _mark = SpriteComponent(
+        sprite: mark,
+        size: Vector2(markPixels.width, markPixels.height),
+        position: Vector2(layout.mark.left, layout.mark.top),
+        scale: Vector2.all(markPixelScale),
+      ),
+    );
+  }
+
+  @override
+  final EnemyStackLayout layout;
+  late final SpriteComponent _mark;
+
+  /// La couronne du champion, l'émoji des icônes de phase (B18).
+  static const String championCrownEmoji = '👑';
+
+  /// La marque du champion (B5) : nulle, aucune ; sinon l'impulsion de
+  /// l'arrêt de la roulette, de 0 à 1, qui gonfle la couronne.
+  double? championPulse;
+  Glyph? _crownGlyph;
+  double _crownGlyphSize = 0;
+  final Paint _ring = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = championRingWidth;
+
+  void setMarkFiltering(FilterQuality quality) =>
+      _mark.paint.filterQuality = quality;
+
+  /// Avec la marque du tier et la couronne.
+  @override
+  List<Rect> get zoneRects => [
+        ...super.zoneRects,
+        layout.mark,
+        if (championPulse != null) layout.championCrown(),
+      ];
+
+  @override
+  void render(Canvas canvas) {
+    final pulse = championPulse;
+    if (pulse != null) _paintChampionMark(canvas, pulse);
+    super.render(canvas);
   }
 
   /// L'anneau d'or autour de la barre, dessiné sous elle, et la couronne à

@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../game_constants.dart';
+import '../../systems/boss_bar_layout.dart';
 import '../../systems/health_trail.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/phase_notch.dart';
@@ -13,6 +14,8 @@ import '../widgets/linear_progress_bar.dart';
 /// héros, le dégradé vert et la baisse animée de la barre d'aujourd'hui,
 /// « 52 / 70 PV », sans armure à côté : l'armure est dans sa paire. Celle d'un
 /// ennemi à phases porte l'encoche de chaque seuil devant lui (B188, B194).
+/// Celle d'un boss, en haut de l'écran, change de largeur, range l'armure
+/// parmi ses statuts et efface l'encoche sous son texte (B309).
 /// Elle ne décide rien et ne reçoit aucun appui : la zone de son entité le
 /// prend.
 class CombatHealthBar extends PositionComponent {
@@ -21,6 +24,16 @@ class CombatHealthBar extends PositionComponent {
           hero: false,
           width: enemyBarSize.width / markPixelScale,
           height: GameConstants.enemyHealthBarHeight,
+          showsArmor: true,
+        );
+
+  CombatHealthBar.boss()
+      : this._(
+          hero: false,
+          width: bossBarSize.width / markPixelScale,
+          height: bossBarSize.height / markPixelScale,
+          fontSize: _bossFontSize,
+          clearsText: true,
         );
 
   CombatHealthBar.hero()
@@ -28,13 +41,19 @@ class CombatHealthBar extends PositionComponent {
           hero: true,
           width: heroBarSize.width / markPixelScale,
           height: heroBarSize.height / markPixelScale,
+          fontSize: _heroFontSize,
         );
 
   CombatHealthBar._({
     required bool hero,
     required double width,
     required double height,
+    double fontSize = GameConstants.enemyHealthBarFontSize,
+    bool showsArmor = false,
+    bool clearsText = false,
   })  : _hero = hero,
+        _showsArmor = showsArmor,
+        _clearsText = clearsText,
         super(
           size: Vector2(width, height),
           scale: Vector2.all(markPixelScale),
@@ -51,10 +70,7 @@ class CombatHealthBar extends PositionComponent {
     _hpText = TextComponent(
       anchor: Anchor.centerLeft,
       position: Vector2(0, centerY),
-      textRenderer: _renderer(
-        Colors.white,
-        hero ? _heroFontSize : GameConstants.enemyHealthBarFontSize,
-      ),
+      textRenderer: _renderer(Colors.white, fontSize),
     );
     _armorText = TextComponent(
       anchor: Anchor.centerLeft,
@@ -97,7 +113,14 @@ class CombatHealthBar extends PositionComponent {
   /// 15 px réf (`maquette_interfaces.py:412`), en pixels de cadre.
   static const double _heroFontSize = 7.5;
 
+  /// 19 px réf (`maquettes_boss.py:150`), et la marge de chaque côté du texte
+  /// où une encoche perd ses traits (`maquettes_lot10.py:91-94`).
+  static const double _bossFontSize = 9.5;
+  static const double _textMargin = 2;
+
   final bool _hero;
+  final bool _showsArmor;
+  final bool _clearsText;
   late final LinearProgressBarComponent _bar;
   late final TextComponent _hpText;
   late final PositionComponent _armorGroup;
@@ -122,7 +145,18 @@ class CombatHealthBar extends PositionComponent {
   Future<void> onLoad() async {
     _notches.size = size;
     // Sur la barre, sous le texte des PV, que ses traits laissent lire.
-    addAll([_bar, _notches, _hpText, if (!_hero) _armorGroup]);
+    addAll([_bar, _notches, _hpText, if (_showsArmor) _armorGroup]);
+    _layout();
+  }
+
+  /// Change la longueur de la barre, en px réf ; son remplissage, ses
+  /// encoches et son texte suivent.
+  set length(double value) {
+    final width = value / markPixelScale;
+    if (width == size.x) return;
+    size.x = width;
+    _bar.size.x = width;
+    _notches.size.x = width;
     _layout();
   }
 
@@ -150,7 +184,7 @@ class CombatHealthBar extends PositionComponent {
     _bar.armorPercentage = veil;
     _hpText.text = text;
     _armorText.text = '$armor';
-    _hasArmor = !_hero && armor > 0;
+    _hasArmor = _showsArmor && armor > 0;
     _layout();
   }
 
@@ -183,6 +217,7 @@ class CombatHealthBar extends PositionComponent {
     _hpText.position.x = start;
     _armorGroup.position.x =
         start + _hpText.size.x + GameConstants.enemyHealthBarShieldGap;
+    if (_clearsText) _notches.clearHalfWidth = total / 2 + _textMargin;
   }
 }
 
@@ -190,6 +225,7 @@ class CombatHealthBar extends PositionComponent {
 /// la maquette y vaut `1 / markPixelScale`.
 class _NotchMarks extends PositionComponent {
   List<double> fractions = const [];
+  double clearHalfWidth = 0;
 
   @override
   void render(Canvas canvas) => PhaseNotch.paint(
@@ -197,5 +233,6 @@ class _NotchMarks extends PositionComponent {
         size.toRect(),
         fractions,
         1 / markPixelScale,
+        clearHalfWidth: clearHalfWidth,
       );
 }

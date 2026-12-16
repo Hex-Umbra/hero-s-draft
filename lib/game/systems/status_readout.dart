@@ -18,8 +18,8 @@ enum StatusSide { left, right }
 
 /// Le ton d'une entrée : vert d'un bonus, rouge d'une altération, jaune de la
 /// seule Foudre chargée (spec P-05, B14, B32) ; vert d'un trait, or du butin
-/// (vague 4, B103).
-enum ReadoutTone { buff, debuff, charged, trait, loot }
+/// (vague 4, B103) ; bleu de l'Armure d'un boss (vague 10, B309).
+enum ReadoutTone { buff, debuff, charged, trait, loot, armor }
 
 /// Une entrée de languette, écrite : ce que la languette montre au repos, ce
 /// qu'elle déroule et ce que la fiche en dit (spec P-05, §4.3). Le côté n'est
@@ -312,11 +312,24 @@ class StatusReadout {
           ),
       ];
 
+  /// L'Armure d'un boss, que sa barre range parmi ses statuts (vague 10, A33,
+  /// B309) ; nulle à 0.
+  static StatusReadout? ofArmor(int armor, AppLocalizations l10n) => armor <= 0
+      ? null
+      : StatusReadout(
+          key: 'armor',
+          emoji: '🛡️',
+          restValue: '$armor',
+          tone: ReadoutTone.armor,
+          title: l10n.sheetArmor(armor),
+        );
+
   static Color toneColor(ReadoutTone tone) => switch (tone) {
         ReadoutTone.buff || ReadoutTone.trait => const Color(0xFF69F0AE),
         ReadoutTone.debuff => const Color(0xFFFF5252),
         ReadoutTone.charged => Colors.yellowAccent,
         ReadoutTone.loot => const Color(0xFFFFD54F),
+        ReadoutTone.armor => Colors.lightBlueAccent,
       };
 }
 

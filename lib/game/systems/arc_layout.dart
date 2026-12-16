@@ -138,6 +138,96 @@ ArcPlacement placeOnArc(
   return ArcPlacement(List.unmodifiable(placed), k, mode);
 }
 
+/// Les places d'un combat de boss (bestiaire, vague 10, A31, B292, B299) :
+/// [entities]`[boss]` au sommet de l'ellipse, sous sa barre, les autres de
+/// part et d'autre, au pas de l'arc. Un voisin s'écarte du boss tant que leurs
+/// silhouettes et [arcGap] l'exigent, et revient vers lui quand son bord
+/// sortirait de la bande, ou que sa pile, à demi large de [stackHalfWidth],
+/// viendrait à moins d'[arcGap] du bord de l'écran, large de deux
+/// [screenHalfWidth] ; le groupe ne se réduit que si ses silhouettes ou ses
+/// hauteurs ne tiennent pas.
+ArcPlacement placeAroundBoss(
+  List<ArcEntity> entities, {
+  required int boss,
+  required double bandHalfWidth,
+  required double screenHalfWidth,
+  required double stackHalfWidth,
+  required double guard,
+}) {
+  final left = [for (var i = boss - 1; i >= 0; i--) i];
+  final right = [for (var i = boss + 1; i < entities.length; i++) i];
+  final ranks = max(left.length, right.length);
+  final step = (ranks <= 2 ? 32.0 : 64 / ranks) * pi / 180;
+  final stackEdge = screenHalfWidth - stackHalfWidth - arcGap;
+
+  // Les étendues d'une entité vers le boss et vers le bord.
+  double inner(int i) =>
+      i < boss ? entities[i].shownRight : entities[i].shownLeft;
+  double outer(int i) =>
+      i < boss ? entities[i].shownLeft : entities[i].shownRight;
+
+  // L'échelle où un côté tient dans la bande et à l'écran.
+  var k = 1.0;
+  for (final side in [left, right]) {
+    if (side.isEmpty) continue;
+    var width = side == left
+        ? entities[boss].shownLeft
+        : entities[boss].shownRight;
+    for (final i in side) {
+      width += inner(i) + outer(i);
+    }
+    final gaps = arcGap * side.length;
+    k = min(k, (bandHalfWidth - gaps) / width);
+    k = min(k, (stackEdge - gaps) / (width - outer(side.last)));
+  }
+
+  // Les distances au boss d'un côté, à l'échelle [k], du plus proche au plus
+  // loin.
+  List<double> distances(List<int> side, double bossEdge) {
+    final places = <double>[];
+    var edge = bossEdge;
+    for (final (rank, i) in side.indexed) {
+      places.add(max(
+        arcRadiusX * sin(step * (rank + 1)),
+        edge + arcGap + inner(i) * k,
+      ));
+      edge = places.last + outer(i) * k;
+    }
+    var limit = double.infinity;
+    for (var rank = side.length - 1; rank >= 0; rank--) {
+      final i = side[rank];
+      places[rank] = [
+        places[rank],
+        limit - outer(i) * k,
+        bandHalfWidth - outer(i) * k,
+        stackEdge,
+      ].reduce(min);
+      limit = places[rank] - inner(i) * k - arcGap;
+    }
+    return places;
+  }
+
+  List<Offset> place() => [
+        for (final d
+            in distances(left, entities[boss].shownLeft * k).reversed)
+          _footOnEllipse(arcCenterX - d),
+        _footOnEllipse(arcCenterX),
+        for (final d in distances(right, entities[boss].shownRight * k))
+          _footOnEllipse(arcCenterX + d),
+      ];
+
+  // Réduit, un voisin se rapproche du boss et monte : la hauteur se relit sur
+  // les places neuves, comme en côte à côte.
+  var placed = place();
+  for (var pass = 0; pass < _arcMaxHeightPasses; pass++) {
+    final heightK = _heightFactor(entities, placed, guard);
+    if (heightK >= k - 1e-9) break;
+    k = heightK;
+    placed = place();
+  }
+  return ArcPlacement(List.unmodifiable(placed), k, ArcMode.arc);
+}
+
 /// k_v : le plus petit, sur les entités de hauteur non nulle, de
 /// (y − garde − pile) / hauteur à sa taille ; 1 au plus. La pile garde la
 /// sienne (B17).
