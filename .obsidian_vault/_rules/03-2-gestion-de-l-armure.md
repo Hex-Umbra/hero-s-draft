@@ -60,8 +60,8 @@ Chaque coup d'un coup multiple perce. **_Ferveur_ ne reçoit que l'armure réell
 moins après) : rien à 100. Le Chevalier déchu frappe à 100 : 11 dégâts contre 12 d'armure, 11 PV perdus,
 les 12 d'armure gardés.
 
-**La marque** (vague 9, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR,
-de la fusion et du tag du propriétaire — [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md))
+**La marque** (vague 9 du bestiaire, dans `main` depuis le 2026-12-16, `v0.6.9` —
+[ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md))
 frappe l'armure puis les PV, par la même `EntityStats.takeDamage`. Elle tombe avant que l'armure du héros
 ne retombe : se couvrir au dernier tour du compte à rebours l'absorbe. Elle ne passe pas par
 `RunController.takeDamage` : *Ferveur* n'en reçoit rien.

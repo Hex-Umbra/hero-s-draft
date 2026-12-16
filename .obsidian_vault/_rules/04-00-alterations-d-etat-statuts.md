@@ -16,8 +16,7 @@ Les combattants accumulent des altérations d'état. Le décompte (`tickStatuses
 > en phase ennemie sert au tour du héros ; **celle de *Ferveur* (« pendant 2 tours ») sert deux tours au
 > lieu d'un** (O2) ; la Puissance que crée `might_regen` naît à 2 tours et garde sa durée d'avant. Avant
 > la vague 5, tout statut vieillissait au début du tour de son porteur. **L'échéance** (`deadline`,
-> vague 9, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la
-> fusion et du tag du propriétaire) ne compte que `mark` : sa durée est une date, que `tickStatuses` ne
+> vague 9 du bestiaire, dans `main` depuis le 2026-12-16, `v0.6.9`) ne compte que `mark` : sa durée est une date, que `tickStatuses` ne
 > touche jamais et que `MarkRules` (`lib/game/systems/mark_rules.dart`) décompte, un tour du porteur à la fois.
 
 ### 4.1. Statuts Implémentés

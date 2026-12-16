@@ -111,8 +111,8 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 asynchrone séquentiel :
 1. `onPhaseChanged(TurnPhase.enemy)` + délai `combatDelayEnemyTurnStartMs`
 2. Tant que `onStrikeNextMark()` rend vrai, le délai `combatDelayAfterTicksMs` : **une marque à la fois**,
-   parce que `StateSyncSystem` ne montre que le dernier état d'une image (vague 9, livrée sur la branche
-   `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la fusion et du tag du propriétaire —
+   parce que `StateSyncSystem` ne montre que le dernier état d'une image (vague 9 du
+   bestiaire, dans `main` depuis le 2026-12-16, `v0.6.9` —
    [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) ; puis `onStartEnemyTurn()`, puis tant qu'il rend vrai `onResolveFireWave()` (la chaîne du Feu, vague par
    vague), puis `onResolveEnemyStatuses()`
 3. Délai `combatDelayAfterTicksMs`

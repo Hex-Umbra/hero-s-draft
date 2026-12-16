@@ -140,8 +140,7 @@ les mécanismes que chaque tier a apportés. Qui porte quoi, et à quelles valeu
 >   effet animé (B248).
 
 > [!IMPORTANT]
-> **Les dégâts différés et le tier 5** (vague 9, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`,
-> en attente du test, de la PR, de la fusion et du tag du propriétaire —
+> **Les dégâts différés et le tier 5** (vague 9, dans `main` depuis le 2026-12-16, `v0.6.9` —
 > [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)). Trois lignes neuves, toutes en
 > tête et seules dans leur intention :
 >
