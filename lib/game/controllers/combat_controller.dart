@@ -775,10 +775,11 @@ class CombatController extends Notifier<CombatState> {
   /// 5, §4.3) : l'ouverture de la phase d'abord, une fois (vague 10, A17) ; puis,
   /// en cycle, celle de son pas, ou la première après elle que `skipUnless` ne
   /// fait pas sauter (A22), et le pas suivant modulo la longueur ; pondéré, un
-  /// tirage du dé, le pas inchangé ; sous condition, la première dont la condition tient sur [board] (le plateau courant par
-  /// défaut), sinon la dernière. Sans intention, il n'en a pas, et ne fait
-  /// rien (A10). L'annonce écrit aussi la cible d'une intention qui vise un
-  /// allié, lue sur [board], seuil compris, nulle sinon (vague 8, A7).
+  /// tirage du dé, le pas inchangé ; sous condition, la première dont la
+  /// condition tient sur [board] (le plateau courant par défaut), sinon la
+  /// dernière. Sans intention, il n'en a pas, et ne fait rien (A10). L'annonce
+  /// écrit aussi la cible d'une intention qui vise un allié, lue sur [board],
+  /// seuil compris, nulle sinon (vague 8, A7).
   EnemyInstance rollIntent(
     EnemyInstance enemy, {
     Iterable<EnemyInstance>? board,

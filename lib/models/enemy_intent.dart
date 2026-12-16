@@ -445,7 +445,8 @@ class EnemyEffect {
   /// admises, `target` absente ou inconnue, toute clé d'un élan, d'un compte à
   /// rebours ou d'un Festin autre que `type`, `target` et, pour ce dernier,
   /// `select` (vague 9, A4 ; vague 10, A15, A23), `ally` sans `select`, `select`
-  /// hors d'un effet vers `ally` ou fautif (`TargetSelector.fromJson`),
+  /// hors d'un effet vers `ally` ou fautif (`TargetSelector.fromJson`), un
+  /// Festin réglé sur autre chose que `strongest` (vague 10, A23),
   /// `statusId` ou `duration` sur un effet qui n'est pas `apply_status`,
   /// `enemyId` ou `max` hors d'un `summon`, un `summon` sans l'un ou l'autre,
   /// `pierce` hors d'un `damage` vers le héros ou hors de 1 à 100, puis tout
@@ -497,6 +498,13 @@ class EnemyEffect {
       );
     }
     final select = isAlly ? TargetSelector.fromJson(json['select']) : null;
+    if (type == 'devour' &&
+        select != null &&
+        select.rule != TargetRule.strongest) {
+      throw FormatException(
+        '`devour` ne se règle que sur `strongest` — reçu `${select.rule.key}`',
+      );
+    }
     if (json['type'] != 'apply_status') {
       for (final key in const ['statusId', 'duration']) {
         if (json.containsKey(key)) {

@@ -387,6 +387,11 @@ void main() {
           ]),
           '`phases[0]` : `onEnter` ne va pas avec `when`',
         ),
+        (
+          'has_minion sans ouverture',
+          mother([{...hungry}..remove('opening'), angry]),
+          '`phases[0]` : `when: has_minion` exige `opening`',
+        ),
         for (final opening in <Object?>[<Object?>[], 'festin', null])
           (
             'ouverture $opening',

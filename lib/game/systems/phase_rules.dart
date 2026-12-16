@@ -14,10 +14,7 @@ abstract final class PhaseRules {
   /// petits vivants sur [board] en choisissent une ; tant que l'ouverture de
   /// `has_minion` n'est pas annoncée, elle cède à sa sœur dès qu'ils sont tous
   /// morts, jamais l'inverse (vague 10, A16, A25).
-  static int reached(
-    EnemyInstance enemy, [
-    Iterable<EnemyInstance> board = const [],
-  ]) {
+  static int reached(EnemyInstance enemy, Iterable<EnemyInstance> board) {
     final stats = enemy.stats;
     var phase = enemy.phaseIndex;
     if (stats.currentPv <= 0) return phase;

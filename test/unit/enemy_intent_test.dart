@@ -774,6 +774,16 @@ void main() {
           ],
           "`devour` vers `self` n'est pas un effet d'ennemi",
         ),
+        (
+          'un autre selecteur',
+          [
+            {
+              ...devour,
+              'select': {'rule': 'most_wounded'},
+            },
+          ],
+          '`devour` ne se règle que sur `strongest` — reçu `most_wounded`',
+        ),
         ('apres un coup', [damage(8), devour], "`devour` n'en est pas un"),
       ];
       for (final (label, effects, message) in cases) {

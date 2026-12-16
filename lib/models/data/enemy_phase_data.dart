@@ -114,8 +114,8 @@ class EnemyPhaseData {
   /// Refuse toute autre clé que [_admittedKeys], un `below` qui n'est pas un
   /// entier de 1 à 99, un `when` inconnu, `intents` absente, vide ou aux
   /// intentions refusées (nommées par leur indice, compté depuis 0), `opening`
-  /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, `onEnter`
-  /// vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
+  /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, ou absente à
+  /// côté d'un `when: has_minion`, `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
   /// `shadowPath`, ou l'un d'eux vide, et, hors d'une phase muette, sans aucune
   /// des [_voiceKeys], `icon` absente ou vide, ou une paire de textes incomplète
   /// ou vide.
@@ -143,6 +143,12 @@ class EnemyPhaseData {
       );
     }
     final opening = _readOpening(json);
+    if (when == PhaseCondition.hasMinion && opening.isEmpty) {
+      throw const FormatException(
+        "`when: has_minion` exige `opening` : c'est jusqu'à son annonce "
+        'que la phase cède à sa sœur',
+      );
+    }
     final rawIntents = json['intents'];
     if (rawIntents is! List || rawIntents.isEmpty) {
       throw const FormatException('`intents` est exigée, et non vide');

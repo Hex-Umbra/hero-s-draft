@@ -347,6 +347,16 @@ void main() {
       playTurn();
       expect(ids(), ['M', 'b']);
     });
+
+    test('3f la Mere meurt avant son repas : la proie vit, et agit', () {
+      feastAnnounced([minion('a')]);
+      kill('M');
+      expect(ids(), ['a']);
+      expect(combat.currentState.isCombatEnded, isFalse);
+
+      expect(playTurn(), ['a']);
+      expect(ids(), ['a']);
+    });
   });
 
   group('4. Gelee au tour du Festin', () {
@@ -553,6 +563,14 @@ void main() {
       playTurn();
       expect(m().stats.currentPv, 200);
       expect(m().phaseIndex, 1);
+      expect(announced(), 'Ponte');
+
+      // Retombee sous le seuil, elle ne repasse rien : le cycle continue.
+      setPv('M', 90);
+      expect(m().phaseIndex, 1);
+      expect(announced(), 'Ponte');
+      playTurn();
+      expect(announced(), 'Toile');
     });
 
     test('7b la proie ne rapporte rien, et la meute se recompte', () {

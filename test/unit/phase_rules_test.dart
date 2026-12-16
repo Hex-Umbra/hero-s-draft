@@ -29,11 +29,11 @@ void main() {
       );
 
   test('a 50 % pile rien ne passe, un PV de moins la phase passe', () {
-    expect(PhaseRules.reached(at(ogreTest, 30)), 0);
-    expect(PhaseRules.reached(at(ogreTest, 29)), 1);
+    expect(PhaseRules.reached(at(ogreTest, 30), const []), 0);
+    expect(PhaseRules.reached(at(ogreTest, 29), const []), 1);
     // 50 % de 61 PV, c'est 30,5 : 31 ne passe pas, 30 passe.
-    expect(PhaseRules.reached(at(ogreTest, 31, maxPv: 61)), 0);
-    expect(PhaseRules.reached(at(ogreTest, 30, maxPv: 61)), 1);
+    expect(PhaseRules.reached(at(ogreTest, 31, maxPv: 61), const []), 0);
+    expect(PhaseRules.reached(at(ogreTest, 30, maxPv: 61), const []), 1);
 
     final held = at(ogreTest, 30);
     expect(PhaseRules.settle([held]).single, same(held));
@@ -48,8 +48,8 @@ void main() {
   });
 
   test('deux seuils d un coup menent a la plus profonde', () {
-    expect(PhaseRules.reached(at(ogreDeuxSeuils, 15)), 1);
-    expect(PhaseRules.reached(at(ogreDeuxSeuils, 14)), 2);
+    expect(PhaseRules.reached(at(ogreDeuxSeuils, 15), const []), 1);
+    expect(PhaseRules.reached(at(ogreDeuxSeuils, 14), const []), 2);
 
     final passed = PhaseRules.settle([at(ogreDeuxSeuils, 14)]).single;
     expect(passed.phaseIndex, 2);
@@ -59,18 +59,18 @@ void main() {
 
   test('un coup mortel ne fait pas passer', () {
     final dead = at(ogreTest, 0);
-    expect(PhaseRules.reached(dead), 0);
+    expect(PhaseRules.reached(dead, const []), 0);
     expect(PhaseRules.settle([dead]).single, same(dead));
 
     final deadInRage = at(ogreDeuxSeuils, 0, phaseIndex: 1);
-    expect(PhaseRules.reached(deadInRage), 1);
+    expect(PhaseRules.reached(deadInRage, const []), 1);
     expect(PhaseRules.settle([deadInRage]).single, same(deadInRage));
   });
 
   test('rien ne recule, et le reglage rend la liste telle quelle quand rien '
       'ne passe', () {
     final healed = at(ogreDeuxSeuils, 60, phaseIndex: 1);
-    expect(PhaseRules.reached(healed), 1);
+    expect(PhaseRules.reached(healed, const []), 1);
 
     final slime = instance(slimeTest, id: 's');
     final row = [healed, at(ogreTest, 45), slime];
