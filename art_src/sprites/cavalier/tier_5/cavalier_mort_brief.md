@@ -104,4 +104,4 @@ Après le tour 1, le propriétaire a donné **une image de référence** : une i
 - **Le contrôle livré :** `python creature_arc.py .work/cavalier_livre 0=../sprites/chevalier/tier_4/chevalier_spectral.aseprite 1=../sprites/necromancien/tier_5/liche_mineure.aseprite 2=../sprites/cavalier/tier_5/cavalier_mort.aseprite 3=../sprites/bourreau/tier_5/bourreau.aseprite 4=../sprites/chevalier/tier_3/chevalier_dechu.aseprite --heros .work/heros_paladin.png` : la pointe de l'arme à 49 pixels sous la barre du haut, au centre.
 - **À retoucher à la main :** le sigle du chanfrein, d'or, à faire luire de bleu froid comme la gemme du poitrail ; les traits blancs d'un pixel sur le bord de la cape et de la queue, à droite. Le chanfrein en tête de dragon, s'il est voulu, se peint à la main.
 - **Les fichiers :** `cavalier_mort_figure_brute.png` et `cavalier_mort_figure.png` (226481 du tour 3, sans correction), `cavalier_mort_masque.png` (BiRefNet), `cavalier_mort.aseprite`.
-
+- **L'ombre reprise le 16/12/2026,** au test du propriétaire dans le jeu : l'ellipse, sous les seuls sabots avant, est redessinée sous les quatre : centre (107, 388), rayons 82 × 9, en pixels du canevas.

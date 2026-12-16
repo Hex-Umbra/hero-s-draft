@@ -14,8 +14,7 @@
 
 **À juger (T17)** :
 - la bannière « TOUR ENNEMI » couvre la barre du héros quand la marque frappe ; les nombres flottants restent lisibles ;
-- l'ombre du Démon à genoux est une quinzaine de pixels trop basse, il paraît flotter ;
-- l'ombre du Cavalier ne couvre que ses sabots avant ;
+- les ombres du Démon, du Cavalier et de la Liche, reprises le 16/12 (« Corrections du 16/12/2026 ») ;
 - le Démon champion déchaîné rapetisse ses voisins d'un cinquième.
 
 **Les arbitrages que le joueur verra** : ceux que tu as tranchés, B283 à B286. Aucun autre : tous les choix faits sans toi sont de classe T, aucune décision absente, aucune décision B amendée hors de B286.
@@ -120,3 +119,9 @@ Prix lus le 16/12 sur https://platform.claude.com/docs/en/about-claude/pricing �
 | Coût API — $ / € | 23,21 / 21,62 | — | 28,72 / 26,75 | 7,04 / 6,56 | 13,79 / 12,85 | **72,76 / 67,79** |
 
 Les colonnes : *Spec*, le rédacteur du fichier de lot (tâches de la partie 2 comprises), la page de maquettes et le vérificateur ; *Implémentation*, les tâches 1 à 9, les revues des tâches 4 et 5, les deux revues d'ensemble et le correcteur ; *Fin de vague*, la note de version, la mémoire et le cahier des tests manuels. L'agent de mesure est exclu. Le total est un minimum : 22 compactions et 4 questions annexes n'ont pas laissé leur consommation dans les transcriptions.
+
+## Corrections du 16/12/2026
+
+**Le test du propriétaire** : les ombres du tier 5. Corrigées en `ec42c669`, dans les quatre sources `.aseprite` puis réexportées ; les créatures restent identiques au pixel près. Le Démon à genoux : l'ellipse sous les genoux, et non à la hauteur des anneaux plantés devant lui. Le Démon déchaîné, décalé à gauche : sous les pieds et les boulets. Le Cavalier : sous les quatre sabots. La Liche : aucune ombre. Le test strict des sprites admet la Liche sans ombre, et une ombre plus haute que le sol pour le seul Démon à genoux ; un test garde cette tolérance. Vus en combat dans l'application Windows, à l'acte 21, les trois formes du Démon ensemble. 2217 tests verts, `dart analyze` propre.
+
+**Mesuré le 16/12/2026 à 01:14** — sessions : 1 (la même) · arrêts : 0 · durée : 10 min (01:05 → 01:14), sans agent · 17 appels au modèle · 5,54 M de jetons traités, dont 0,07 M hors cache · sortie 17 235 · **1,98 $ / 1,85 €**, tout à l'orchestrateur (prix et taux de la mesure du même jour) ; l'écriture de cette section n'est pas comptée.

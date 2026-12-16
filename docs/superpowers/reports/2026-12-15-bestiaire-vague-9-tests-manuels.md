@@ -198,8 +198,8 @@ Ce ne sont pas des défauts cachés : la vague les a **vus** et laissés tels qu
 - **Atteindre la situation** : **C21** pour chaque ; la bannière avec un Cavalier posé (T3) ; les ombres avec le Démon, puis le Cavalier ; les épées avec le Bourreau et le Chaman ; les voisins avec cinq ennemis.
 - **Faire** :
   - **(a) La bannière « TOUR ENNEMI » couvre la barre du héros** au moment où la marque frappe : regarder si les nombres flottants suffisent à lire la perte. Elle s'efface devant l'écran de mort (T1).
-  - **(b) L'ombre du Démon à genoux** est une quinzaine de pixels trop basse : il **paraît flotter** (l'herbe se voit entre ses pieds et son ombre), surtout **champion** (une fois et demie plus grand).
-  - **(c) L'ombre du Cavalier** ne couvre que ses **sabots avant** : ni sabots arrière, ni queue.
+  - **(b) Corrigé en `ec42c669`, à revoir.** L'ombre du Démon à genoux était une quinzaine de pixels trop basse : il **paraissait flotter** (l'herbe se voyait entre ses pieds et son ombre), surtout **champion** (une fois et demie plus grand).
+  - **(c) Corrigé en `ec42c669`, à revoir.** L'ombre du Cavalier ne couvrait que ses **sabots avant** : ni sabots arrière, ni queue.
   - **(d) Les épées d'un renfort** : un grand ennemi **au sommet de l'arc** (le Bourreau seul au centre, la Liche) reçoit un renfort du Chaman : les épées **sortent par le haut de l'écran** en une demi-seconde. Au bord de l'arc, ou sur le Cavalier, elles restent entières.
   - **(e) Le Démon champion déchaîné rapetisse ses voisins d'un cinquième** : l'échelle de l'arc passe de 0,84 à 0,66, un Cavalier voisin perd un cinquième de sa hauteur. Aussi : un Bourreau ajouté rapetisse tous les ennemis (le Bourreau et le Cavalier seuls sont à 81 % de leur taille, la Liche à 88 %, le Démon déchaîné à 96 %).
 - **Attendu** : rien à corriger **sauf avis du propriétaire**.
@@ -230,3 +230,6 @@ Ce ne sont pas des défauts cachés : la vague les a **vus** et laissés tels qu
 ## Défauts trouvés
 | # | Test | Ce qui a été vu | Gravité ressentie | Corrigé par |
 |:---:|:---|:---|:---|:---|
+| 1 | T17 (b) | L'ombre du Démon n'est pas au bon endroit | — | `ec42c669` : à genoux, l'ellipse remonte sous ses genoux ; déchaîné, elle était décalée à gauche et s'étend maintenant sous ses pieds et ses boulets ; debout, rien ne change |
+| 2 | — | La Liche mineure n'a pas besoin d'ombre | — | `ec42c669` : son calque Ombre vidé, comme celui du Golem moine |
+| 3 | T17 (c) | L'ombre du Cavalier n'est ni de la bonne taille ni au bon endroit | — | `ec42c669` : une ellipse sous ses quatre sabots |
