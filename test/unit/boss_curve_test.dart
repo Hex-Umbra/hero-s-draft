@@ -43,7 +43,7 @@ void main() {
       ..['hpExponent'] = hp
       ..['attackExponent'] = attack;
     (json['hpBonus'] as Map<String, dynamic>)['ratio'] = 0.5;
-    (json['attackRatios'] as Map<String, dynamic>)['boss'] = 0.5;
+    (json['attackRatios'] as Map<String, dynamic>)['normal'] = 0.5;
     return EncounterRulesData.fromJson(json);
   }
 
@@ -201,31 +201,6 @@ void main() {
       );
       expect(rules.openStepsAt(1, opening), greaterThan(0));
     });
-
-    test('le repli : un ennemi ordinaire, m double, ratio du noeud, exposants 1',
-        () {
-      final encounter = EncounterSystem.compose(
-        rules: rules,
-        pool: [species('rat')],
-        act: act,
-        isBoss: true,
-        random: Random(3),
-      );
-      final share = encounter.enemies.single;
-
-      expect(
-        share.coefficient,
-        rules.coefficientAt(act) * rules.nodeMultipliers.boss,
-      );
-      expect(share.attackRatio, rules.attackRatios.boss);
-      expect(share.hpBonusRatio, rules.hpBonusRatio);
-      expect(share.hpExponent, 1);
-      expect(share.attackExponent, 1);
-      expect(
-        share.openTierSteps,
-        rules.openStepsAt(1, EncounterSystem.tierAct(rules, act, isBoss: true)),
-      );
-    });
   });
 
   group('en combat', () {
@@ -290,14 +265,6 @@ void main() {
       expect(bossThreshold, freeze.bossThreshold);
       expect(petitThreshold, freeze.threshold);
       expect(bossThreshold, isNot(petitThreshold));
-    });
-
-    test('un ennemi ordinaire tire par le repli garde son rang de boss', () {
-      combat.initializeCombat(1, MapNodeType.boss, [slimeTest], act: 5);
-      final drawn = combat.currentState.enemies.single;
-      expect(drawn.isBoss, isTrue);
-      expect(drawn.hpExponent, 1);
-      expect(drawn.attackExponent, 1);
     });
   });
 }

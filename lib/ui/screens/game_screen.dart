@@ -304,6 +304,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             gameData.enemies,
             act: runState.act,
             bossId: runState.currentNodeBossId,
+            location: gameData.locations.current?.id,
           );
     });
 

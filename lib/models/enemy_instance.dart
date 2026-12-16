@@ -134,8 +134,7 @@ class EnemyInstance {
   final bool isElite;
 
   /// Son rang, d'où se lit la chance de ses traits : champion, puis élite à
-  /// un nœud d'élite ou de boss (jusqu'aux ennemis de boss de 0.7.0), sinon
-  /// normal.
+  /// un nœud d'élite ou s'il est un boss, sinon normal.
   EnemyRank get rank => isChampion
       ? EnemyRank.champion
       : isElite || isBoss

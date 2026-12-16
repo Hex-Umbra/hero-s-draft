@@ -34,8 +34,8 @@ class EnemyData implements AudioSource {
   final int tier;
   final int critChance;
 
-  /// Le lieu dont il est le boss, nul pour un ennemi ordinaire : un boss ne se
-  /// tire jamais au hasard, le nœud de boss le nomme. Il n'a ni tier ni place.
+  /// Le lieu dont il est le boss, nul pour un ennemi ordinaire : un boss
+  /// n'ouvre qu'un nœud de boss, qui le nomme. Il n'a ni tier ni place.
   final String? boss;
 
   /// La tête d'un boss, l'image `head.png` de son dossier, que la carte montre

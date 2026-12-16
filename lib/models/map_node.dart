@@ -14,8 +14,8 @@ class MapNode {
   final BossRewardType? bossRewardType;
   MapNodeType? originalType;
 
-  /// Le boss de ce nœud de boss, tiré avec la carte de l'acte ; nul sans
-  /// réserve de boss, ou hors d'un nœud de boss.
+  /// Le boss de ce nœud de boss, tiré avec la carte de l'acte ; nul hors d'un
+  /// nœud de boss, et sur une carte d'avant les boss : le combat le tire alors.
   String? bossId;
 
   MapNode({

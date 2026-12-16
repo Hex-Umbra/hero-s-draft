@@ -1,22 +1,23 @@
 import 'dart:math';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/map_node.dart';
 
 import 'intent_fixtures.dart';
 import 'shipped_data.dart';
 
 /// La reserve des boss et le tirage du combat : un boss et un invoque
-/// seulement ne se tirent jamais au hasard, et le boss du noeud ouvre seul le
-/// combat. Tout sur des fixtures : la reserve livree reste vide.
+/// seulement ne se tirent jamais au combat ni a l elite, et le boss du noeud,
+/// ou a defaut un boss du lieu, ouvre seul le sien. Tout sur des fixtures.
 void main() {
   final rules = shippedEncounterRules();
 
   EnemyData enemy(
     String id, {
-    int tier = 1,
-    double place = 1.0,
     String? boss,
     bool summonedOnly = false,
   }) =>
@@ -25,8 +26,6 @@ void main() {
         maxHp: 20,
         baseDamage: 4,
         spritePath: '$id.png',
-        tier: tier,
-        place: place,
         boss: boss,
         summonedOnly: summonedOnly,
         intents: [attackIntent(4)],
@@ -36,8 +35,9 @@ void main() {
   final slime = enemy('slime');
   final mere = enemy('mere_araignee', boss: 'foret');
   final roi = enemy('roi_slime', boss: 'foret');
+  final golem = enemy('golem', boss: 'mine');
   final couvee = enemy('couvee', summonedOnly: true);
-  final pool = [rat, slime, mere, roi, couvee];
+  final pool = [rat, slime, golem, mere, roi, couvee];
 
   Encounter compose(
     List<EnemyData> from, {
@@ -54,6 +54,7 @@ void main() {
         isBoss: isBoss,
         isElite: isElite,
         bossId: bossId,
+        location: 'foret',
         random: random ?? Random(7),
       );
 
@@ -64,10 +65,9 @@ void main() {
   });
 
   group('ni boss ni invoque seulement au tirage', () {
-    for (final (label, isBoss, isElite) in [
-      ('au combat', false, false),
-      ('a l elite', false, true),
-      ('au repli du noeud de boss', true, false),
+    for (final (label, isElite) in [
+      ('au combat', false),
+      ('a l elite', true),
     ]) {
       test(label, () {
         final random = Random(11);
@@ -76,7 +76,6 @@ void main() {
           for (var i = 0; i < 40; i++) {
             final encounter = compose(
               pool,
-              isBoss: isBoss,
               isElite: isElite,
               act: act,
               random: random,
@@ -91,7 +90,6 @@ void main() {
 
     test('un pool de boss seulement ne tire rien', () {
       expect(compose([mere, couvee]).enemies, isEmpty);
-      expect(compose([mere, couvee], isBoss: true).enemies, isEmpty);
     });
   });
 
@@ -116,26 +114,46 @@ void main() {
       expect(share.coefficient, rules.coefficientAt(4));
     });
 
-    test('un boss d une demie place ouvre quand meme le combat', () {
-      final half = enemy('petit_boss', boss: 'foret', place: 0.5);
-      final share = compose([rat, half], isBoss: true, bossId: 'petit_boss')
-          .enemies
-          .single;
-
-      expect(share.data.id, 'petit_boss');
+    test('un bossId nul, inconnu, d un autre lieu ou qui n est pas un boss se '
+        'tire parmi ceux du lieu', () {
+      for (final bossId in [null, 'inconnu', 'golem', 'rat', 'couvee']) {
+        final random = Random(5);
+        final seen = <String>{
+          for (var i = 0; i < 30; i++)
+            compose(pool, isBoss: true, bossId: bossId, random: random)
+                .enemies
+                .single
+                .data
+                .id,
+        };
+        expect(seen, {'mere_araignee', 'roi_slime'}, reason: '$bossId');
+      }
     });
 
-    test('un bossId nul, inconnu ou qui n est pas un boss joue le repli', () {
-      for (final bossId in [null, 'inconnu', 'rat', 'couvee']) {
-        final random = Random(5);
-        for (var i = 0; i < 30; i++) {
-          final share =
-              compose(pool, isBoss: true, bossId: bossId, random: random)
-                  .enemies
-                  .single;
-          expect(share.data.id, isIn(['rat', 'slime']), reason: '$bossId');
-        }
+    test('a l entree du combat, le boss manquant se tire a la source de hasard '
+        'du controleur', () {
+      String openedWith(int seed) {
+        final container = ProviderContainer(
+          overrides: [
+            shippedEncounterRulesOverride(),
+            intentRandomProvider.overrideWithValue(Random(seed)),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.read(combatProvider.notifier).initializeCombat(
+              1,
+              MapNodeType.boss,
+              pool,
+              location: 'foret',
+            );
+        final boss = container.read(combatProvider).enemies.single;
+        expect(boss.isBoss, isTrue);
+        return boss.data.id;
       }
+
+      final drawn = [for (var seed = 0; seed < 20; seed++) openedWith(seed)];
+      expect(drawn.toSet(), {'mere_araignee', 'roi_slime'});
+      expect([for (var seed = 0; seed < 20; seed++) openedWith(seed)], drawn);
     });
 
     test('hors d un noeud de boss, bossId ne change rien', () {

@@ -46,13 +46,10 @@ class LegendItem extends StatelessWidget {
   }
 }
 
+/// La légende de la carte ; au nœud de boss, la tête dit l'adversaire et la
+/// pastille, la récompense (bestiaire, vague 10, A41).
 class MapLegend extends StatelessWidget {
-  /// Vrai quand la carte montre la tête de ses boss : la légende dit alors
-  /// que la tête est l'adversaire et la pastille, la récompense (bestiaire,
-  /// vague 10, A41).
-  final bool heads;
-
-  const MapLegend({super.key, this.heads = false});
+  const MapLegend({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -122,25 +119,21 @@ class MapLegend extends StatelessWidget {
             label: l10n.wellName,
           ),
           const Divider(color: Colors.white24, height: 12),
-          if (heads) LegendItem(emoji: '💀', label: l10n.legendBossHead),
+          LegendItem(emoji: '💀', label: l10n.legendBossHead),
           LegendItem(
             icon: Icons.style,
             color: Colors.orangeAccent,
-            label: heads ? l10n.legendRewardCards : l10n.legendBossCards,
+            label: l10n.legendRewardCards,
           ),
           LegendItem(
             icon: Icons.auto_awesome,
             color: Colors.cyanAccent,
-            label: heads
-                ? l10n.legendRewardXp
-                : (Localizations.localeOf(context).languageCode == 'fr'
-                      ? "Boss (XP & Or x3)"
-                      : "Boss (3x XP & Gold)"),
+            label: l10n.legendRewardXp,
           ),
           LegendItem(
             icon: Icons.diamond,
             color: Colors.deepPurpleAccent,
-            label: heads ? l10n.legendRewardRelic : l10n.legendBossRelic,
+            label: l10n.legendRewardRelic,
           ),
         ],
       ),

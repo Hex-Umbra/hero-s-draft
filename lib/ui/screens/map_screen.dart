@@ -307,7 +307,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           Positioned(
             left: 20,
             bottom: 20,
-            child: MapLegend(heads: nodes.any((n) => bossOf(n) != null)),
+            child: const MapLegend(),
           ),
           // Tooltip Overlay
           if (_showTooltip)

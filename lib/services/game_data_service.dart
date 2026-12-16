@@ -285,7 +285,7 @@ List<String> tierMarkFaults({
 }
 
 /// Les fautes des lieux de boss : un boss dont le lieu n'est pas dans
-/// [locations].
+/// [locations], un lieu dont aucun ennemi n'est le boss.
 List<String> bossLocationFaults({
   required List<EnemyData> enemies,
   required LocationCatalog locations,
@@ -296,6 +296,9 @@ List<String> bossLocationFaults({
       if (enemy.boss != null && !known.contains(enemy.boss))
         'assets/data/enemies/${enemy.id}/enemy.json : boss de `${enemy.boss}`, '
             'un lieu absent de assets/data/locations/',
+    for (final id in known)
+      if (!enemies.any((enemy) => enemy.boss == id))
+        'assets/data/locations/$id : aucun boss, il en faut un au moins',
   ];
 }
 

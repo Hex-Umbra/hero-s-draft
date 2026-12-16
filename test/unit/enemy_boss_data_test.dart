@@ -246,9 +246,21 @@ void main() {
 
     test('un ennemi ordinaire n a pas de lieu a verifier', () {
       expect(
-        bossLocationFaults(enemies: [load({})], locations: locations),
+        bossLocationFaults(
+          enemies: [load({}), boss('mere_araignee', 'foret')],
+          locations: locations,
+        ),
         isEmpty,
       );
+    });
+
+    test('un lieu sans boss est refuse, le lieu nomme', () {
+      final faults =
+          bossLocationFaults(enemies: [load({})], locations: locations);
+
+      expect(faults, hasLength(1));
+      expect(faults.single, contains('assets/data/locations/foret'));
+      expect(faults.single, contains('aucun boss'));
     });
   });
 

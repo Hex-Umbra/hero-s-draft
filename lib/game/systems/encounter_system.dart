@@ -85,7 +85,7 @@ class Encounter {
   /// (C11, C12).
   final double reward;
 
-  /// Les places tirées (C5) ; 1 au boss, qui tire un seul ennemi (A14).
+  /// Les places tirées (C5) ; 1 au boss, seul ennemi de son nœud (A14).
   final int places;
   final List<EncounterShare> enemies;
 }
@@ -101,33 +101,25 @@ class EncounterSystem {
   /// Le multiplicateur de nœud du m (C3).
   static double nodeMultiplier(
     EncounterRulesData rules, {
-    bool isBoss = false,
     bool isElite = false,
-  }) {
-    final nodes = rules.nodeMultipliers;
-    return isBoss ? nodes.boss : (isElite ? nodes.elite : nodes.normal);
-  }
+  }) =>
+      isElite ? rules.nodeMultipliers.elite : rules.nodeMultipliers.normal;
 
   /// Le ratio d'attaque du nœud (B226).
   static double attackRatio(
     EncounterRulesData rules, {
-    bool isBoss = false,
     bool isElite = false,
-  }) {
-    final ratios = rules.attackRatios;
-    return isBoss ? ratios.boss : (isElite ? ratios.elite : ratios.normal);
-  }
+  }) =>
+      isElite ? rules.attackRatios.elite : rules.attackRatios.normal;
 
   /// Le m d'un nœud de l'acte [act] : le m de l'acte fois le multiplicateur
   /// du nœud (C3), avant le poids du champion.
   static double nodeCoefficient(
     EncounterRulesData rules,
     int act, {
-    bool isBoss = false,
     bool isElite = false,
   }) =>
-      rules.coefficientAt(act) *
-      nodeMultiplier(rules, isBoss: isBoss, isElite: isElite);
+      rules.coefficientAt(act) * nodeMultiplier(rules, isElite: isElite);
 
   /// La récompense d'un nœud de l'acte [act] : R de l'acte fois le
   /// multiplicateur de nœud de la récompense, distinct de celui du m (C11,
@@ -153,13 +145,9 @@ class EncounterSystem {
   static int tierAct(
     EncounterRulesData rules,
     int act, {
-    bool isBoss = false,
     bool isElite = false,
-  }) {
-    final offsets = rules.nodeActOffsets;
-    return act +
-        (isBoss ? offsets.boss : (isElite ? offsets.elite : offsets.normal));
-  }
+  }) =>
+      act + (isElite ? rules.nodeActOffsets.elite : rules.nodeActOffsets.normal);
 
   /// Le poids de tirage du tier [tier] à un nœud de l'acte [act] : le fondu
   /// et le vieillissement, à l'acte de tier du nœud (C7, C8).
@@ -167,13 +155,9 @@ class EncounterSystem {
     EncounterRulesData rules,
     int tier,
     int act, {
-    bool isBoss = false,
     bool isElite = false,
   }) =>
-      rules.tierWeightAt(
-        tier,
-        tierAct(rules, act, isBoss: isBoss, isElite: isElite),
-      );
+      rules.tierWeightAt(tier, tierAct(rules, act, isElite: isElite));
 
   /// k d'un ennemi du tier [tier] à un nœud de l'acte [act] : les crans de
   /// tier ouvert à l'acte de tier du nœud (C9).
@@ -181,20 +165,16 @@ class EncounterSystem {
     EncounterRulesData rules,
     int tier,
     int act, {
-    bool isBoss = false,
     bool isElite = false,
   }) =>
-      rules.openStepsAt(
-        tier,
-        tierAct(rules, act, isBoss: isBoss, isElite: isElite),
-      );
+      rules.openStepsAt(tier, tierAct(rules, act, isElite: isElite));
 
   /// Les tirés [drawn] d'un nœud de l'acte [act], à leur échelle, dans leur
   /// ordre : à chacun le m du nœud, fois le poids du champion pour le
   /// [champion] (un indice dans [drawn]), son k et le ratio d'attaque du
-  /// nœud (C3, C9). Un boss nommé prend le m de l'acte, sans multiplicateur de
-  /// nœud ni ratio d'attaque ni bonus de PV, ses exposants et k à l'acte
-  /// même, sans le décalage du nœud (A6, A7). La récompense du nœud se
+  /// nœud (C3, C9). Un boss prend le m de l'acte, sans ratio d'attaque ni
+  /// bonus de PV, ses exposants et k à l'acte même (A6, A7) ; [isBoss], le
+  /// nœud de boss, ne pèse que sur la récompense. La récompense du nœud se
   /// partage au prorata des m, tous les tirés comptés, plateau et réserve ;
   /// chacun s'arrondit seul (C13).
   static List<EncounterShare> scale(
@@ -205,8 +185,8 @@ class EncounterSystem {
     bool isElite = false,
     int? champion,
   }) {
-    final m = nodeCoefficient(rules, act, isBoss: isBoss, isElite: isElite);
-    final ratio = attackRatio(rules, isBoss: isBoss, isElite: isElite);
+    final m = nodeCoefficient(rules, act, isElite: isElite);
+    final ratio = attackRatio(rules, isElite: isElite);
     final coefficients = [
       for (var i = 0; i < drawn.length; i++)
         drawn[i].boss != null
@@ -238,13 +218,8 @@ class EncounterSystem {
             coefficient: coefficients[i],
             attackRatio: ratio,
             hpBonusRatio: rules.hpBonusRatio,
-            openTierSteps: openTierSteps(
-              rules,
-              drawn[i].tier,
-              act,
-              isBoss: isBoss,
-              isElite: isElite,
-            ),
+            openTierSteps:
+                openTierSteps(rules, drawn[i].tier, act, isElite: isElite),
             isChampion: i == champion,
             xp: (xp * coefficients[i] / total).round(),
             gold: (gold * coefficients[i] / total).round(),
@@ -264,19 +239,19 @@ class EncounterSystem {
   }) =>
       scale(rules, [data], act: act, isBoss: isBoss, isElite: isElite).single;
 
-  /// Vrai si [data] se tire au hasard : ni un boss, que le nœud de boss nomme,
-  /// ni un ennemi qui n'entre qu'invoqué. La seule règle de la composition,
-  /// du repli du boss comme du combat et de l'élite.
+  /// Vrai si [data] se tire au combat et à l'élite : ni un boss, que son nœud
+  /// nomme, ni un ennemi qui n'entre qu'invoqué.
   static bool isDrawable(EnemyData data) =>
       data.boss == null && !data.summonedOnly;
 
   /// Compose la rencontre d'un nœud de l'acte [act] parmi [pool] (C3 à C9,
   /// C13) : au boss, le boss [bossId] du nœud, seul, avec toute la récompense
-  /// du nœud ; sans lui, ou s'il n'est pas un boss du [pool], un seul ennemi
-  /// tiré d'une place au moins (le repli) ; ailleurs, un
-  /// nombre de places, puis un tier et un ennemi par place, tirés à l'acte de
-  /// tier du nœud, et à l'élite un champion parmi ceux qui entrent sur le
-  /// plateau, assis à l'indice ⌊n/2⌋ des n entrants (B11).
+  /// du nœud — un boss tiré parmi ceux de [location] s'il n'en est pas un (A5) ;
+  /// sans [location], tous les boss du [pool] y sont, et le chargement refuse
+  /// un lieu sans boss ; ailleurs, un nombre de places, puis un tier et un
+  /// ennemi par place, tirés à l'acte de tier du nœud, et à l'élite un champion
+  /// parmi ceux qui entrent sur le plateau, assis à l'indice ⌊n/2⌋ des n
+  /// entrants (B11).
   static Encounter compose({
     required EncounterRulesData rules,
     required List<EnemyData> pool,
@@ -284,35 +259,32 @@ class EncounterSystem {
     bool isBoss = false,
     bool isElite = false,
     String? bossId,
+    String? location,
     Random? random,
   }) {
     final rng = random ?? _rng;
-    final named = isBoss
-        ? pool.where((e) => e.id == bossId && e.boss != null).firstOrNull
-        : null;
-    final drawable = pool.where(isDrawable).toList();
-    double weightOf(int tier) =>
-        tierWeight(rules, tier, act, isBoss: isBoss, isElite: isElite);
     final coefficient = rules.coefficientAt(act);
     final reward = nodeReward(rules, act, isBoss: isBoss, isElite: isElite);
 
     if (isBoss) {
-      final boss = named ??
-          _drawOne(
-            drawable.where((enemy) => enemy.place >= rules.bossMinPlace),
-            weightOf,
-            rng,
-          );
+      final bosses = [
+        for (final enemy in pool)
+          if (enemy.boss != null &&
+              (location == null || enemy.boss == location))
+            enemy,
+      ];
+      final boss = bosses.where((enemy) => enemy.id == bossId).firstOrNull ??
+          bosses[rng.nextInt(bosses.length)];
       return Encounter(
         coefficient: coefficient,
         reward: reward,
         places: 1,
-        enemies: boss == null
-            ? const []
-            : scale(rules, [boss], act: act, isBoss: true),
+        enemies: scale(rules, [boss], act: act, isBoss: true),
       );
     }
 
+    final drawable = pool.where(isDrawable).toList();
+    double weightOf(int tier) => tierWeight(rules, tier, act, isElite: isElite);
     final range = placeRange(rules, act);
     final places = range.min + rng.nextInt(range.max - range.min + 1);
     final drawn = <EnemyData>[];

@@ -146,13 +146,15 @@ class CombatController extends Notifier<CombatState> {
 
   /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C13) et ouvre le
   /// combat : le m ne lit que l'acte et le nœud, jamais le héros. [bossId] est
-  /// le boss que le nœud de boss nomme ; nul ou inconnu, le boss se tire.
+  /// le boss que le nœud de boss nomme ; nul, inconnu ou d'un autre lieu que
+  /// [location], il se tire parmi ceux du lieu.
   void initializeCombat(
     int level,
     MapNodeType? nodeType,
     List<EnemyData> availableEnemies, {
     int act = 1,
     String? bossId,
+    String? location,
   }) {
     final bool isBoss = nodeType == MapNodeType.boss || (nodeType == null && level > 0 && level % 10 == 0);
     final bool isElite = nodeType == MapNodeType.elite;
@@ -165,6 +167,8 @@ class CombatController extends Notifier<CombatState> {
       isBoss: isBoss,
       isElite: isElite,
       bossId: bossId,
+      location: location,
+      random: ref.read(intentRandomProvider),
     );
 
     CombatDebugLogger.logCombatInitialization(
@@ -175,12 +179,7 @@ class CombatController extends Notifier<CombatState> {
 
     final List<EnemyInstance> allEnemyInstances = [
       for (final drawn in encounter.enemies)
-        scaledShare(
-          drawn,
-          families: rules.families,
-          isBoss: isBoss,
-          isElite: isElite,
-        ),
+        scaledShare(drawn, families: rules.families, isElite: isElite),
     ];
 
     if (ref.read(runJournalProvider.notifier).isActive) {
@@ -460,11 +459,11 @@ class CombatController extends Notifier<CombatState> {
   }
 
   /// Un ennemi tiré, à son échelle : [drawn] porte m, k, la marque de
-  /// champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance.
+  /// champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance ; son
+  /// drapeau de boss suit sa donnée (A10).
   static EnemyInstance scaledShare(
     EncounterShare drawn, {
     required EffectFamilyTable families,
-    bool isBoss = false,
     bool isElite = false,
   }) =>
       scaledEnemy(
@@ -479,7 +478,7 @@ class CombatController extends Notifier<CombatState> {
         isChampion: drawn.isChampion,
         xpReward: drawn.xp,
         goldReward: drawn.gold,
-        isBoss: isBoss,
+        isBoss: drawn.data.boss != null,
         isElite: isElite,
       );
 

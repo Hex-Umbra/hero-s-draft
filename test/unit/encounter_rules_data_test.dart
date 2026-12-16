@@ -125,7 +125,6 @@ void main() {
 
     expect(r.nodeActOffsets.normal, 0);
     expect(r.nodeActOffsets.elite, 3);
-    expect(r.nodeActOffsets.boss, 3);
     expect(r.weightCurve.fadeActs, 1);
 
     // Le fondu : 0 a l ouverture - 1, 0,5 a l ouverture, 1 a l ouverture + 1.
@@ -249,8 +248,8 @@ void main() {
       'attackRatios.elite',
     );
     expectRefused(
-      (j) => (j['attackRatios'] as Map<String, dynamic>).remove('boss'),
-      'boss',
+      (j) => (j['attackRatios'] as Map<String, dynamic>).remove('normal'),
+      'attackRatios.normal',
     );
     expectRefused((j) => j.remove('damping'), 'damping');
     expectRefused((j) => j.remove('hpBonus'), 'hpBonus');
@@ -287,9 +286,22 @@ void main() {
       (j) => (j['champion'] as Map<String, dynamic>)['weight'] = -2.5,
       'weight',
     );
+    // Un boss ne prend ni multiplicateur, ni ratio, ni decalage de noeud :
+    // seule la recompense a une part `boss` (A5).
     expectRefused(
-      (j) => (j['boss'] as Map<String, dynamic>)['minPlace'] = 0,
-      'minPlace',
+      (j) => (j['boss'] as Map<String, dynamic>)['minPlace'] = 1,
+      'encounters.boss : cle "minPlace" refusee',
+    );
+    for (final removed in ['nodeMultipliers', 'attackRatios']) {
+      expectRefused(
+        (j) => (j[removed] as Map<String, dynamic>)['boss'] = 1,
+        'encounters.$removed : cle "boss" refusee',
+      );
+    }
+    expectRefused(
+      (j) => ((j['tiers'] as Map<String, dynamic>)['nodeActOffsets']
+          as Map<String, dynamic>)['boss'] = 3,
+      'encounters.tiers.nodeActOffsets : cle "boss" refusee',
     );
     expectRefused(
       (j) => (j['champion'] as Map<String, dynamic>).remove('reveal'),
@@ -313,7 +325,7 @@ void main() {
     expectRefused((j) => block(j, 'places').remove('minEvery'), 'minEvery');
     expectRefused((j) => tiers(j).remove('nodeActOffsets'), 'nodeActOffsets');
     expectRefused((j) => block(tiers(j), 'nodeActOffsets')['elite'] = -1, 'elite');
-    expectRefused((j) => block(tiers(j), 'nodeActOffsets')['boss'] = 1.5, 'boss');
+    expectRefused((j) => block(tiers(j), 'nodeActOffsets')['elite'] = 1.5, 'elite');
     expectRefused((j) => block(tiers(j), 'nodeActOffsets').remove('normal'), 'normal');
     expectRefused((j) => block(tiers(j), 'nodeActOffsets')['parNoeud'] = 1, 'parNoeud');
     expectRefused((j) => block(tiers(j), 'weightCurve').remove('fadeActs'), 'fadeActs');

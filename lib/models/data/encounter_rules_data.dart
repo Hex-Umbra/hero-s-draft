@@ -83,14 +83,23 @@ class EffectFamilyTable {
   }
 }
 
-/// Une valeur par type de nœud : les multiplicateurs du m (C3) et de la
-/// récompense (C12), les ratios d'attaque (B226).
+/// Ce qu'un nœud fait à ses ennemis : les multiplicateurs du m (C3), les
+/// ratios d'attaque (B226). Le nœud de boss n'y est pas : un boss suit sa
+/// propre courbe, [BossCurve].
 class NodeMultipliers {
+  final double normal;
+  final double elite;
+
+  const NodeMultipliers(this.normal, this.elite);
+}
+
+/// Le multiplicateur de la récompense de chaque type de nœud (C12).
+class RewardMultipliers {
   final double normal;
   final double elite;
   final double boss;
 
-  const NodeMultipliers(this.normal, this.elite, this.boss);
+  const RewardMultipliers(this.normal, this.elite, this.boss);
 }
 
 /// La courbe d'un boss (bestiaire, vague 10, A6, B307) : ses PV et son Armure
@@ -121,13 +130,13 @@ class CoefficientCurve {
 }
 
 /// Un décalage d'acte par type de nœud (C6) : l'acte de tier d'un nœud est son
-/// acte plus ce décalage.
+/// acte plus ce décalage. Un boss n'a pas de tier à tirer : son nœud n'en a
+/// pas.
 class NodeActOffsets {
   final int normal;
   final int elite;
-  final int boss;
 
-  const NodeActOffsets(this.normal, this.elite, this.boss);
+  const NodeActOffsets(this.normal, this.elite);
 }
 
 /// La table de récompense (C11 à C13) : la récompense R d'un acte, le
@@ -141,7 +150,7 @@ class RewardRules {
   final double perAct;
 
   /// Le multiplicateur de nœud de la récompense, distinct de celui du m (C12).
-  final NodeMultipliers nodeMultipliers;
+  final RewardMultipliers nodeMultipliers;
 
   final double xpRate;
   final double goldRate;
@@ -273,11 +282,8 @@ class EncounterRulesData {
   /// Le déroulé de sa sélection à l'écran (B16).
   final ChampionRevealRules championReveal;
 
-  /// La plus petite place d'un ennemi que le boss tire (B218).
-  final double bossMinPlace;
-
-  /// La courbe d'un boss nommé (B307) : m de l'acte sans multiplicateur de
-  /// nœud, élevé à ces exposants.
+  /// La courbe d'un boss (B307) : m de l'acte sans multiplicateur de nœud,
+  /// élevé à ces exposants.
   final BossCurve boss;
 
   /// Les actes où s'ouvrent les tiers 2, 3, … (A7) : le premier est celui du
@@ -306,7 +312,6 @@ class EncounterRulesData {
     required this.places,
     required this.championWeight,
     required this.championReveal,
-    required this.bossMinPlace,
     required this.boss,
     required this.tierOpeningActs,
     required this.nodeActOffsets,
@@ -399,7 +404,8 @@ class EncounterRulesData {
     'xpRate',
     'goldRate',
   ];
-  static const _nodeKeys = ['normal', 'elite', 'boss'];
+  static const _nodeKeys = ['normal', 'elite'];
+  static const _rewardNodeKeys = ['normal', 'elite', 'boss'];
   static const _dampingKeys = ['exponent'];
   static const _hpBonusKeys = ['ratio'];
   static const _placesKeys = ['maxEvery', 'minEvery'];
@@ -413,7 +419,7 @@ class EncounterRulesData {
     'growScale',
     'handDelay',
   ];
-  static const _bossKeys = ['minPlace', 'hpExponent', 'attackExponent'];
+  static const _bossKeys = ['hpExponent', 'attackExponent'];
   static const _tiersKeys = [
     'openingActs',
     'nodeActOffsets',
@@ -443,7 +449,8 @@ class EncounterRulesData {
     final tiers = _section(json, 'tiers', _tiersKeys);
     final curve = _section(tiers, 'weightCurve', _curveKeys, 'tiers.');
     final reward = _section(json, 'reward', _rewardKeys);
-    final rewardNodes = _section(reward, 'nodeMultipliers', _nodeKeys, 'reward.');
+    final rewardNodes =
+        _section(reward, 'nodeMultipliers', _rewardNodeKeys, 'reward.');
     final actOffsets = _section(tiers, 'nodeActOffsets', _nodeKeys, 'tiers.');
 
     final openingActs = _list(tiers, 'openingActs', 'tiers.openingActs');
@@ -493,12 +500,10 @@ class EncounterRulesData {
       nodeMultipliers: NodeMultipliers(
         _positive(nodes['normal'], 'normal'),
         _positive(nodes['elite'], 'elite'),
-        _positive(nodes['boss'], 'boss'),
       ),
       attackRatios: NodeMultipliers(
         _positive(attack['normal'], 'attackRatios.normal'),
         _positive(attack['elite'], 'attackRatios.elite'),
-        _positive(attack['boss'], 'attackRatios.boss'),
       ),
       hpBonusRatio: _positive(hpBonus['ratio'], 'hpBonus.ratio'),
       places: PlaceRules(
@@ -507,7 +512,6 @@ class EncounterRulesData {
       ),
       championWeight: _positive(champion['weight'], 'weight'),
       championReveal: _reveal(reveal),
-      bossMinPlace: _positive(bossSection['minPlace'], 'minPlace'),
       boss: BossCurve(
         hpExponent: _positive(bossSection['hpExponent'], 'boss.hpExponent'),
         attackExponent:
@@ -517,7 +521,6 @@ class EncounterRulesData {
       nodeActOffsets: NodeActOffsets(
         _offset(actOffsets['normal'], 'nodeActOffsets.normal'),
         _offset(actOffsets['elite'], 'nodeActOffsets.elite'),
-        _offset(actOffsets['boss'], 'nodeActOffsets.boss'),
       ),
       weightCurve: TierWeightCurve(
         floor: floor,
@@ -530,7 +533,7 @@ class EncounterRulesData {
         firstActs: List.unmodifiable(rewardActs),
         base: rewardBase,
         perAct: rewardPerAct,
-        nodeMultipliers: NodeMultipliers(
+        nodeMultipliers: RewardMultipliers(
           _positive(rewardNodes['normal'], 'reward.normal'),
           _positive(rewardNodes['elite'], 'reward.elite'),
           _positive(rewardNodes['boss'], 'reward.boss'),
