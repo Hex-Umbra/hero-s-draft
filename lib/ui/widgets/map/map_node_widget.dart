@@ -131,10 +131,12 @@ class _MapNodeWidgetState extends State<MapNodeWidget> {
                     ]
                   : [],
             ),
-            child: Image.asset(
-              boss.headPath!,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.medium,
+            child: ClipOval(
+              child: Image.asset(
+                boss.headPath!,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
+              ),
             ),
           ),
           AnimatedPositioned(

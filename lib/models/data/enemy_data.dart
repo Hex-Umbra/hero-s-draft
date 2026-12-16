@@ -257,7 +257,8 @@ class EnemyData implements AudioSource {
   String? pluralName(String locale) =>
       locale == 'fr' ? namePluralFr : namePluralEn;
 
-  /// Refuse `boss` qui n'est pas un lieu, `tier` et `place` sur un boss, un boss
+  /// Refuse `boss` qui n'est pas un lieu, `tier`, `place` et `summonedOnly: true`
+  /// sur un boss, un boss
   /// sans `headPath`, `headPath` sur un ennemi ordinaire,
   /// `summonedOnly` ou `feminine_fr` qui n'est pas un booléen, `xp` et `gold`,
   /// que la table de récompense remplace (C13), un ennemi sans intention (A10) ;
@@ -299,6 +300,12 @@ class EnemyData implements AudioSource {
           );
         }
       }
+    }
+    if (boss != null && json['summonedOnly'] == true) {
+      throw FormatException(
+        '`$id` : `summonedOnly` n\'a pas de sens sur un boss, que le nœud de '
+        'son lieu nomme',
+      );
     }
     final head = json['headPath'];
     if (boss != null

@@ -68,6 +68,19 @@ void main() {
       }
     });
 
+    test('un boss qui n entre qu invoque est refuse, l ennemi nomme', () {
+      expect(
+        () => load({'boss': 'foret', 'summonedOnly': true}),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('mere_araignee'), contains('summonedOnly')),
+          ),
+        ),
+      );
+    });
+
     test('un lieu vide ou qui n est pas un texte est refuse, l ennemi nomme',
         () {
       for (final bad in ['', 3, true, null, const <String>[]]) {
