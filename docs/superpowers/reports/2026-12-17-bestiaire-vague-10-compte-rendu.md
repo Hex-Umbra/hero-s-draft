@@ -30,7 +30,7 @@ Une ligne par arbitrage. Les décisions A1 à A44 et C1 à C8 sont au fichier de
 
 ### 2.2. À l'implémentation de la partie 1 (SDD)
 
-Deux décisions absentes du fichier, de classe T, rendues par les implémenteurs (tâches 3 et 6) ; une troisième, un texte, trouvée par la revue d'ensemble. Le filet du README §6.6 compte celles que l'implémentation rend : il n'est pas atteint.
+Deux décisions absentes du fichier, de classe T, rendues par les implémenteurs (tâches 3 et 6) ; une autre, un texte, trouvée par la revue d'ensemble.
 
 | Tâche | Choix | Coût s'il est faux |
 |:---|:---|:---|
@@ -48,6 +48,14 @@ Deux décisions absentes du fichier, de classe T, rendues par les implémenteurs
 | revue | L'alpha partiel admis sur une ombre seule : celles de la Mère et de la Couvée, translucides, ont été validées par le propriétaire | une règle de test |
 | revue | **Absente** : la tuile du tutoriel, « Le boss à affronter. La pastille est sa récompense. » | un texte |
 | revue | Corrigés : un boss `summonedOnly` refusé, « boss » au journal de console, l'anneau entier autour des têtes. Laissés : un coup qui exige une Armure que sa liste ne donne jamais se charge ; la fiche ne dit ni les 24 d'Armure de l'Écorce de la phase 2, ni le slime qui entre à un seuil (A39 ne le demande pas), au cahier manuel | un Seigneur mal écrit serait muet ; une fiche plus courte que le combat |
+
+### 2.3. À l'écriture et à l'implémentation de la partie 2
+
+**Le filet (README §6.6) a joué le 17/12** : à la tâche 9, l'implémentation rendait sa troisième décision absente. La vague s'est arrêtée ; **le propriétaire a poursuivi à la méthode allégée**.
+
+| Question | Cl. | Choix | Coût s'il est faux |
+|:---|:---:|:---|:---|
+| **Absente** : de combien éclaircir la tête de la Mère (tâche 9 ; B314 ne le disait pas) | P | × 1,6, **vu et gardé par le propriétaire** sur planche, contre × 1 et × 2 | une image à réexporter |
 
 ## 3. Les tests manuels
 

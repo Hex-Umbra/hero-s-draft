@@ -107,7 +107,7 @@ Posées sur [maquettes](../../presentations/2026-12-16_vague_10_questions_lot/in
 
 - **B312** (D1) — La Mère gelée au tour du Festin, ses derniers petits morts ce même tour : le Gel l'emporte, ni repas ni colère, le cycle reprend par la Ponte. A26 le donne de lui-même.
 - **B313** (P2) — 💧 au Roi à 75 et 50 %, cri « Il se divise ! » ; 🍖, 💢, 👑, 🌲 comme sur les maquettes ; les textes du §2.6. L'icône et l'état d'une phase restent après le repas : l'état de 🍖 est « Vorace ».
-- **B314** (P3) — Les têtes à 84 px (102 au survol, la proportion d'aujourd'hui : 70 et 85), opacité pleine dès le début de l'acte, là où un nœud hors d'atteinte est à 20 % (`map_node_widget.dart:146-152`) ; l'anneau seul dit l'accès. Cadrages de `maquettes_carte.py:25-27`, la tête de la Mère éclaircie dans sa seule image. Sur les seuls nœuds de boss, l'infobulle s'ouvre aussi au survol de la souris.
+- **B314** (P3) — Les têtes à 84 px (102 au survol, la proportion d'aujourd'hui : 70 et 85), opacité pleine dès le début de l'acte, là où un nœud hors d'atteinte est à 20 % (`map_node_widget.dart:146-152`) ; l'anneau seul dit l'accès. Cadrages de `maquettes_carte.py:25-27`, la tête de la Mère éclaircie dans sa seule image, × 1,6 (gardé par le propriétaire le 17/12). Sur les seuls nœuds de boss, l'infobulle s'ouvre aussi au survol de la souris.
 - **B315** (P4) — L'écorce casse : un texte flottant « L'écorce cède ! », vert mousse, un cran sous le cri de phase, qu'un même coup peut lancer ; la pastille de la Ramure garde « 28 », gris et barré. Une Ramure annoncée sans Armure naît grise et barrée, sans texte. Le texte s'écrit sur l'intention, à côté de `needs`, jamais dans la règle.
 
 ### 2.6. Les textes (B313 à B315)
