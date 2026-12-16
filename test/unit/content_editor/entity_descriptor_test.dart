@@ -573,6 +573,8 @@ void main() {
       'effects[].target',
       'effects[].statusId',
       'when',
+      'skipUnless',
+      'needs',
     ]) {
       expect(enumKeys['phases[].intents[].$suffix'],
           enumKeys['intents[].$suffix'],
@@ -581,6 +583,31 @@ void main() {
           reason: suffix);
     }
     expect(enumKeys.containsKey('phases[].intents[].type'), isFalse);
+  });
+
+  test('les cles d un boss : le saut d un pas, le besoin d un coup, les phases '
+      'soeurs et l ouverture, qui ne se tire ni ne se saute', () {
+    final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
+    expect(enumKeys['intents[].skipUnless'], ['can_summon']);
+    expect(enumKeys['intents[].needs'], ['armor']);
+    expect(enumKeys['phases[].when'], ['has_minion', 'no_minion']);
+    for (final suffix in const [
+      'effects[].type',
+      'effects[].target',
+      'effects[].statusId',
+      'effects[].select.rule',
+      'needs',
+    ]) {
+      expect(enumKeys['phases[].opening[].$suffix'],
+          enumKeys['intents[].$suffix'],
+          reason: suffix);
+      expect(enumKeys['phases[].opening[].$suffix'], isNotEmpty,
+          reason: suffix);
+    }
+    for (final suffix in const ['when', 'skipUnless']) {
+      expect(enumKeys.containsKey('phases[].opening[].$suffix'), isFalse,
+          reason: suffix);
+    }
   });
 
   test('les types, cibles et statuts d un trait et de sa riposte sont des '

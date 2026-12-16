@@ -1008,14 +1008,19 @@ class AppLocalizationsFr extends AppLocalizations {
     int current,
     int max,
     int value,
+    String gender,
   ) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'feminine': 'une',
+      'other': 'un',
+    });
+    String _temp1 = intl.Intl.pluralLogic(
       value,
       locale: localeName,
       other: '$value $summoned',
-      one: 'un $summoned',
+      one: '$_temp0 $summoned',
     );
-    return 'À son tour, $enemy invoquera $_temp0 à ses côtés (il en a $current sur $max).';
+    return 'À son tour, $enemy invoquera $_temp1 à ses côtés ($current sur $max).';
   }
 
   @override
@@ -1101,25 +1106,75 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String intentCountdownExplanation(String enemy, int value) {
+  String intentCountdown(int value) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
       locale: localeName,
       other: '$value tours',
       one: '1 tour',
+      zero: '0 tour',
     );
-    return '$enemy éclora dans $_temp0.';
+    return 'Éclosion : $_temp0';
   }
 
   @override
-  String intentDevourExplanation(String enemy, String target, int value) {
-    return 'À son tour, $enemy dévorera $target et regagnera $value PV.';
+  String intentHatchSentence(
+    int value,
+    String gender,
+    String hatchling,
+    int hp,
+    int attack,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value tours',
+      one: '1 tour',
+      zero: '0 tour',
+    );
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'feminine': 'une',
+      'other': 'un',
+    });
+    return 'Dans $_temp0, $_temp1 $hatchling en sortira : $hp PV, attaque $attack. Chaque œuf détruit l\'affaiblit.';
   }
 
   @override
-  String intentNoPreyExplanation(String enemy) {
-    return 'À son tour, $enemy n\'aura plus de petit à dévorer.';
+  String intentDevour(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '+$value PV',
+      zero: '0 PV',
+    );
+    return 'Festin : $_temp0';
   }
+
+  @override
+  String intentDevourSentence(String target) {
+    return 'Dévorera un petit ($target) et regagnera ses PV restants.';
+  }
+
+  @override
+  String intentNoPreyBlow(String name, String damage, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Sans petit, $name : $damage dégâts.',
+      one: 'Sans petit, $name : 1 dégât.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get intentNoPreySentence => 'N\'aura plus de petit à dévorer.';
+
+  @override
+  String get intentNeedsArmor =>
+      'Annulé s\'il ne lui reste plus d\'Armure à la fin de votre tour.';
+
+  @override
+  String get intentCancelled => 'Sans Armure, ce coup ne partira pas.';
 
   @override
   String intentMultiAttackExplanation(String enemy, int value, int hits) {
@@ -1169,6 +1224,19 @@ class AppLocalizationsFr extends AppLocalizations {
           'À son tour, $enemy attaquera le héros pour $value dégâts et se soignera de $percent % des PV qu\'il lui fera perdre.',
       one:
           'À son tour, $enemy attaquera le héros pour 1 dégât et se soignera de $percent % des PV qu\'il lui fera perdre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intentAttackCoverExplanation(String enemy, int value, int amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'À son tour, $enemy attaquera le héros pour $value dégâts et gagnera $amount d\'Armure.',
+      one:
+          'À son tour, $enemy attaquera le héros pour 1 dégât et gagnera $amount d\'Armure.',
     );
     return '$_temp0';
   }
@@ -1763,8 +1831,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String sheetIntentSummon(String summoned, int current, int max) {
-    return 'Invoquera un $summoned à ses côtés (il en a $current sur $max).';
+  String sheetIntentSummon(
+    String summoned,
+    int current,
+    int max,
+    String gender,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'feminine': 'une',
+      'other': 'un',
+    });
+    return 'Invoquera $_temp0 $summoned à ses côtés ($current sur $max).';
   }
 
   @override
@@ -1813,25 +1890,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String sheetIntentDevour(String target, int value) {
-    return 'Dévorera $target et regagnera $value PV.';
-  }
-
-  @override
-  String get sheetIntentNoPrey => 'N\'aura plus de petit à dévorer.';
-
-  @override
-  String sheetIntentCountdown(int value) {
-    String _temp0 = intl.Intl.pluralLogic(
-      value,
-      locale: localeName,
-      other: '$value tours',
-      one: '1 tour',
-    );
-    return 'Éclora dans $_temp0.';
-  }
-
-  @override
   String sheetIntentGiveMight(String target, int value) {
     return 'Donnera $value de Puissance à $target.';
   }
@@ -1876,6 +1934,18 @@ class AppLocalizationsFr extends AppLocalizations {
           'Attaquera le héros pour $value dégâts et se soignera de $percent % des PV qu\'il lui fera perdre.',
       one:
           'Attaquera le héros pour 1 dégât et se soignera de $percent % des PV qu\'il lui fera perdre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sheetIntentAttackCover(int value, int amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'Attaquera le héros pour $value dégâts et gagnera $amount d\'Armure.',
+      one: 'Attaquera le héros pour 1 dégât et gagnera $amount d\'Armure.',
     );
     return '$_temp0';
   }
@@ -1972,6 +2042,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetPhaseNext(int below, String name, String intents) {
     return 'Sous $below % de ses PV, $name : $intents';
+  }
+
+  @override
+  String sheetPhaseSisters(int below, String withMinion, String without) {
+    return 'Sous $below % de ses PV : $withMinion s\'il lui reste un petit, sinon $without.';
   }
 
   @override

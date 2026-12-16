@@ -1382,7 +1382,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         // consomme le gel même sans intention (spec P-53, A13).
         enemy?.frozenTurnAnimation();
         await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayFrozenShakeMs));
-      } else {
+      } else if (action.cue != EnemyActionCue.cancelled) {
+        // Un coup annulé ne montre rien : ni élan, ni son (bestiaire, vague 10,
+        // A38).
         if (action.cue == EnemyActionCue.strike) {
           if (enemy != null) {
             audio.onMoment(GameMoment.enemyAttack, source: enemy.data);

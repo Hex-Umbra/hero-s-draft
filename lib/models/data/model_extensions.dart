@@ -100,10 +100,9 @@ extension IntentKindLabels on IntentKind {
         IntentKind.breakArmor => l10n.intentBreakArmor(value),
         IntentKind.summon => l10n.intentSummon(value),
         IntentKind.heal => l10n.intentHeal(value),
-        IntentKind.windUp ||
-        IntentKind.mark ||
-        IntentKind.countdown ||
-        IntentKind.devour =>
+        IntentKind.countdown => l10n.intentCountdown(value),
+        IntentKind.devour => l10n.intentDevour(value),
+        IntentKind.windUp || IntentKind.mark =>
           l10n.intentLabelValue(title(l10n), value),
       };
 

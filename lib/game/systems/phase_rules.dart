@@ -1,5 +1,6 @@
 import '../../models/data/enemy_phase_data.dart';
 import '../../models/enemy_instance.dart';
+import '../../models/enemy_intent.dart';
 import 'pack_rules.dart';
 
 /// Les règles pures des phases d'un ennemi (bestiaire, vague 6, A3 à A8,
@@ -55,6 +56,20 @@ abstract final class PhaseRules {
   static EnemyInstance withoutPrey(EnemyInstance enemy) => _isBeforeSister(enemy)
       ? enemy.copyWith(phaseIndex: enemy.phaseIndex + 1, intentStep: 0)
       : enemy;
+
+  /// Le coup que [enemy] jouera au lieu de son Festin, s'il ne lui reste plus de
+  /// petit : la première intention de la phase sœur, à ses valeurs effectives.
+  /// Nul hors d'une phase `has_minion`, ou si ce n'est pas un coup.
+  static EnemyIntent? blowWithoutPrey(EnemyInstance enemy) {
+    if (!_isBeforeSister(enemy)) return null;
+    final sister = enemy.phaseIndex + 1;
+    final first =
+        enemy.data.openingAt(sister).firstOrNull ??
+            enemy.data.intentsAt(sister).first;
+    return first.lead.effect.type == 'damage'
+        ? enemy.effectiveIntentOf(first)
+        : null;
+  }
 
   /// [enemies] réglés : chaque ennemi qui atteint une phase plus profonde y
   /// passe, son pas à 0 sur la liste neuve, son intention annoncée intacte —

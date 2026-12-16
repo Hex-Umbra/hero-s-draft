@@ -293,3 +293,61 @@ final EnemyData roiSansLien = EnemyData(
     phaseTest(below: 50, intents: [massue(15)], onEnter: const [ratDetache]),
   ],
 );
+
+/// Le fichier du Seigneur de test : 100 PV ; trois Griffes de 4, une Écorce de
+/// 24 d'Armure, une Ramure de 28 qui ne part pas sans Armure ; sous 50 %, un
+/// coup de 10 qui le couvre de 24, puis la Ramure.
+Map<String, dynamic> seigneurJson() {
+  Map<String, dynamic> blow(int value, {int? hits}) => {
+        'type': 'damage',
+        'value': value,
+        'hits': ?hits,
+        'target': 'hero',
+      };
+  final bark = {'type': 'armor', 'value': 24, 'target': 'self'};
+  Map<String, dynamic> intent(
+    String name,
+    List<Map<String, dynamic>> effects,
+  ) =>
+      {'name_fr': name, 'name_en': name, 'effects': effects};
+  Map<String, dynamic> antlers() => {
+        ...intent('Ramure', [blow(28)]),
+        'needs': 'armor',
+        'broken_fr': "L'écorce cède !",
+        'broken_en': 'The bark gives way!',
+      };
+  return {
+    'id': 'seigneur_test',
+    'name_fr': 'Seigneur test',
+    'name_en': 'Test Lord',
+    'boss': 'foret',
+    'maxHp': 100,
+    'baseDamage': 4,
+    'spritePath': 'seigneur_test.png',
+    'shadowPath': 'seigneur_test_shadow.png',
+    'intents': [
+      intent('Griffes', [blow(4, hits: 3)]),
+      intent('Écorce', [bark]),
+      antlers(),
+    ],
+    'phases': [
+      {
+        'below': 50,
+        'icon': '🌲',
+        'name_fr': "l'éveil",
+        'name_en': 'awakening',
+        'state_fr': 'Éveillé',
+        'state_en': 'Awake',
+        'shout_fr': 'Éveil !',
+        'shout_en': 'Awake!',
+        'intents': [
+          intent('Écorce', [blow(10), bark]),
+          antlers(),
+        ],
+      },
+    ],
+  };
+}
+
+/// Le Seigneur de test.
+final EnemyData seigneurTest = EnemyData.fromJson(seigneurJson());

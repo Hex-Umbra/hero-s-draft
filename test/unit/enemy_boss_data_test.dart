@@ -122,6 +122,36 @@ void main() {
     });
   });
 
+  group('feminine_fr', () {
+    test('absent, le nom est masculin ; ecrit, il dit le genre', () {
+      expect(load({}).feminineFr, isFalse);
+      expect(load({'feminine_fr': true}).feminineFr, isTrue);
+    });
+
+    test('autre chose qu un booleen est refuse, l ennemi nomme', () {
+      for (final bad in ['true', 1, null]) {
+        expect(
+          () => load({'feminine_fr': bad}),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('mere_araignee'), contains('feminine_fr')),
+            ),
+          ),
+          reason: '$bad',
+        );
+      }
+    });
+
+    test('withTraits et withSummon le gardent', () {
+      final couvee = load({'feminine_fr': true});
+
+      expect(couvee.withTraits(const [PackTrait(1)]).feminineFr, isTrue);
+      expect(couvee.withSummon(SummonLink(load({}), 1)).feminineFr, isTrue);
+    });
+  });
+
   group('le lieu d un boss', () {
     final locations = LocationCatalog.fromAssetKeys(
       const ['assets/data/locations/foret/combat.png'],

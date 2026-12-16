@@ -41,6 +41,10 @@ class EnemyData implements AudioSource {
   /// Vrai s'il n'entre qu'invoqué : jamais tiré à la composition.
   final bool summonedOnly;
 
+  /// Vrai si son nom français est féminin, la clé `feminine_fr` : « une » devant
+  /// lui dans une phrase, « un » sinon (bestiaire, vague 10).
+  final bool feminineFr;
+
   /// La place qu'il prend sur le plateau : une entière, ou une demie (spec
   /// P-05 vague 4, A1). La composition et le plateau la comptent.
   final double place;
@@ -98,6 +102,7 @@ class EnemyData implements AudioSource {
     this.critChance = 0,
     this.boss,
     this.summonedOnly = false,
+    this.feminineFr = false,
     this.place = 1.0,
     this.intents = const [],
     this.phases = const [],
@@ -128,6 +133,7 @@ class EnemyData implements AudioSource {
         critChance = source.critChance,
         boss = source.boss,
         summonedOnly = source.summonedOnly,
+        feminineFr = source.feminineFr,
         place = source.place,
         intents = source.intents,
         phases = source.phases,
@@ -245,13 +251,13 @@ class EnemyData implements AudioSource {
       locale == 'fr' ? namePluralFr : namePluralEn;
 
   /// Refuse `boss` qui n'est pas un lieu, `tier` et `place` sur un boss,
-  /// `summonedOnly` qui n'est pas un booléen, `xp` et `gold`, que la table de
-  /// récompense remplace (C13), un ennemi sans intention (A10) ; une faute d'intention remonte nommée par
-  /// l'ennemi et l'indice de l'intention, compté depuis 0 comme le
-  /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
-  /// résolu au registre (A15), un mélange des modes de choix d'intention
-  /// (A26), des phases fautives (`_readPhases`), un élan sans coup derrière
-  /// lui (`_checkWindUps`), un compte à rebours sans phase `afterTurns`
+  /// `summonedOnly` ou `feminine_fr` qui n'est pas un booléen, `xp` et `gold`,
+  /// que la table de récompense remplace (C13), un ennemi sans intention (A10) ;
+  /// une faute d'intention remonte nommée par l'ennemi et l'indice de
+  /// l'intention, compté depuis 0 comme le chemin `intents[0]` de l'éditeur.
+  /// Refuse aussi `summon` à la racine, résolu au registre (A15), un mélange des
+  /// modes de choix d'intention (A26), des phases fautives (`_readPhases`), un
+  /// élan sans coup derrière lui (`_checkWindUps`), un compte à rebours sans phase `afterTurns`
   /// (bestiaire, vague 10, A15), deux `summon` qui ne nomment pas le même invoqué
   /// et le même `max`, toutes listes comprises (A10) — les entrants d'une phase
   /// n'y comptent pas —, et un seul des deux pluriels, ou un pluriel vide.
@@ -286,11 +292,10 @@ class EnemyData implements AudioSource {
         }
       }
     }
-    final summonedOnly = json['summonedOnly'];
-    if (json.containsKey('summonedOnly') && summonedOnly is! bool) {
-      throw FormatException(
-        '`$id` : `summonedOnly` est un booléen',
-      );
+    for (final field in const ['summonedOnly', 'feminine_fr']) {
+      if (json.containsKey(field) && json[field] is! bool) {
+        throw FormatException('`$id` : `$field` est un booléen');
+      }
     }
     final rawIntents = json['intents'];
     if (rawIntents is! List || rawIntents.isEmpty) {
@@ -392,7 +397,8 @@ class EnemyData implements AudioSource {
       tier: json['tier'] as int? ?? 1,
       critChance: json['critChance'] as int? ?? 0,
       boss: boss as String?,
-      summonedOnly: summonedOnly as bool? ?? false,
+      summonedOnly: json['summonedOnly'] as bool? ?? false,
+      feminineFr: json['feminine_fr'] as bool? ?? false,
       place: rawPlace.toDouble(),
       intents: intents,
       phases: phases,

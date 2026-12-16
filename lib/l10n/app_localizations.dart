@@ -1625,16 +1625,17 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will break up to {value} of the hero\'s Armor, without touching their HP.'**
   String intentBreakArmorExplanation(String enemy, int value);
 
-  /// Sentence of the tooltip on an enemy's summon intent, in the combat intents panel: the summoned enemy's name, then how many of its summons are alive out of the most it may have. The French text says the count of summons when it is more than one.
+  /// Sentence of the tooltip on an enemy's summon intent, in the combat intents panel: the summoned enemy's name, then how many of its summons are alive out of the most it may have. The French text says the count of summons when it is more than one, and reads {gender}, feminine or other, for its article.
   ///
   /// In en, this message translates to:
-  /// **'On its turn, {enemy} will summon a {summoned} at its side (it has {current} of {max}).'**
+  /// **'On its turn, {enemy} will summon a {summoned} at its side ({current} of {max}).'**
   String intentSummonExplanation(
     String enemy,
     String summoned,
     int current,
     int max,
     int value,
+    String gender,
   );
 
   /// Sentence of the tooltip on an enemy's support intent (a heal or Might given to an ally) when no ally is targeted.
@@ -1704,23 +1705,59 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
   String intentMarkExplanation(String enemy, int value, String turns);
 
-  /// Sentence of the tooltip on an egg's countdown intent: {value} is the number of its turns left before it hatches.
+  /// Label of an egg's countdown intent, with the number of its turns left before it hatches.
   ///
   /// In en, this message translates to:
-  /// **'{enemy} will hatch in {value, plural, =1{1 turn} other{{value} turns}}.'**
-  String intentCountdownExplanation(String enemy, int value);
+  /// **'Hatching: {value, plural, =1{1 turn} other{{value} turns}}'**
+  String intentCountdown(int value);
 
-  /// Sentence of the tooltip on an enemy's feast intent: it eats {target}, one of its young, and regains its remaining HP, {value}.
+  /// Sentence of an egg's countdown intent, in its tooltip and in the enemy sheet: the enemy that would come out of it as it stands; {gender}, feminine or other, is read by the French article.
   ///
   /// In en, this message translates to:
-  /// **'On its turn, {enemy} will devour {target} and regain {value} HP.'**
-  String intentDevourExplanation(String enemy, String target, int value);
+  /// **'In {value, plural, =1{1 turn} other{{value} turns}}, a {hatchling} will hatch: {hp} HP, attack {attack}. Each egg destroyed weakens it.'**
+  String intentHatchSentence(
+    int value,
+    String gender,
+    String hatchling,
+    int hp,
+    int attack,
+  );
 
-  /// Sentence of the tooltip on an enemy's feast intent when none of its young is left.
+  /// Label of an enemy's feast intent, with the hit points it would regain.
   ///
   /// In en, this message translates to:
-  /// **'On its turn, {enemy} will have no young left to devour.'**
-  String intentNoPreyExplanation(String enemy);
+  /// **'Feast: {value, plural, =0{0 HP} other{+{value} HP}}'**
+  String intentDevour(int value);
+
+  /// Sentence of an enemy's feast intent, in its tooltip and in the enemy sheet; {target} is the bare name of the young it eats.
+  ///
+  /// In en, this message translates to:
+  /// **'Will devour one of its young ({target}) and regain its remaining HP.'**
+  String intentDevourSentence(String target);
+
+  /// Follows the feast sentence, or stands alone when none of its young is left: the blow the enemy plays instead. {damage} is its value, times its hits when there are several, {total} its whole damage, read by the French plural.
+  ///
+  /// In en, this message translates to:
+  /// **'With no young left, {name}: {damage} damage.'**
+  String intentNoPreyBlow(String name, String damage, int total);
+
+  /// Sentence of a feast intent when none of its young is left and no blow replaces it.
+  ///
+  /// In en, this message translates to:
+  /// **'Will have no young left to devour.'**
+  String get intentNoPreySentence;
+
+  /// Follows the sentence of an enemy's blow that only lands while the enemy has Armor, in its tooltip and in the enemy sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled if it has no Armor left at the end of your turn.'**
+  String get intentNeedsArmor;
+
+  /// Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Without Armor, this blow will not land.'**
+  String get intentCancelled;
 
   /// Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.
   ///
@@ -1756,6 +1793,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On its turn, {enemy} will attack the hero for {value} damage and heal for {percent}% of the HP it takes.'**
   String intentAttackDrainExplanation(String enemy, int value, int percent);
+
+  /// Sentence of the tooltip on an enemy's attack that also gives it Armor.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will attack the hero for {value} damage and gain {amount} Armor.'**
+  String intentAttackCoverExplanation(String enemy, int value, int amount);
 
   /// Sentence of the tooltip on an enemy's attack that also steals gold from the hero.
   ///
@@ -2513,11 +2556,16 @@ abstract class AppLocalizations {
   /// **'Will break up to {value} of the hero\'s Armor, without touching their HP.'**
   String sheetIntentBreakArmor(int value);
 
-  /// No description provided for @sheetIntentSummon.
+  /// Sheet sentence of an enemy's summon intent; {gender}, feminine or other, is read by the French article.
   ///
   /// In en, this message translates to:
-  /// **'Will summon a {summoned} at its side (it has {current} of {max}).'**
-  String sheetIntentSummon(String summoned, int current, int max);
+  /// **'Will summon a {summoned} at its side ({current} of {max}).'**
+  String sheetIntentSummon(
+    String summoned,
+    int current,
+    int max,
+    String gender,
+  );
 
   /// No description provided for @sheetIntentNoAlly.
   ///
@@ -2555,24 +2603,6 @@ abstract class AppLocalizations {
   /// **'Will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
   String sheetIntentMark(int value, String turns);
 
-  /// Sheet sentence of an enemy's feast intent; {target} is the bare name of the young it eats.
-  ///
-  /// In en, this message translates to:
-  /// **'Will devour {target} and regain {value} HP.'**
-  String sheetIntentDevour(String target, int value);
-
-  /// No description provided for @sheetIntentNoPrey.
-  ///
-  /// In en, this message translates to:
-  /// **'Will have no young left to devour.'**
-  String get sheetIntentNoPrey;
-
-  /// Sheet sentence of an egg's countdown intent: {value} is the number of its turns left before it hatches.
-  ///
-  /// In en, this message translates to:
-  /// **'Will hatch in {value, plural, =1{1 turn} other{{value} turns}}.'**
-  String sheetIntentCountdown(int value);
-
   /// Sheet sentence of an enemy's Might given to an ally.
   ///
   /// In en, this message translates to:
@@ -2602,6 +2632,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will attack the hero for {value} damage and heal for {percent}% of the HP it takes.'**
   String sheetIntentAttackDrain(int value, int percent);
+
+  /// Sheet sentence of an enemy's attack that also gives it Armor.
+  ///
+  /// In en, this message translates to:
+  /// **'Will attack the hero for {value} damage and gain {amount} Armor.'**
+  String sheetIntentAttackCover(int value, int amount);
 
   /// No description provided for @sheetIntentAttackSteal.
   ///
@@ -2702,6 +2738,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Below {below}% of its HP, {name}: {intents}'**
   String sheetPhaseNext(int below, String name, String intents);
+
+  /// Sheet line of two phases at the same threshold: the bare names of what each one opens with.
+  ///
+  /// In en, this message translates to:
+  /// **'Below {below}% of its HP: {withMinion} if it has young left, otherwise {without}.'**
+  String sheetPhaseSisters(int below, String withMinion, String without);
 
   /// No description provided for @sheetPhaseCurrent.
   ///

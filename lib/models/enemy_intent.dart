@@ -28,6 +28,16 @@ class EnemyIntent {
   /// si elle ne se saute jamais.
   final IntentCondition? skipUnless;
 
+  /// Ce qu'il doit rester à l'ennemi à la fin du tour du joueur pour que son
+  /// coup parte (bestiaire, vague 10, A28) ; nul pour un coup qui part
+  /// toujours. Annoncé, le coup reste annoncé : c'est lui qui se perd.
+  final IntentNeed? needs;
+
+  /// Ce qui flotte au moment où [needs] lui manque (B315), propre à
+  /// l'ennemi ; nuls sans [needs], écrits avec lui.
+  final String? brokenFr;
+  final String? brokenEn;
+
   /// Son nom, lu par la seule ligne de règle de la fiche (spec P-05 vague 5,
   /// B180) ; nuls ensemble, ou écrits ensemble.
   final String? nameFr;
@@ -38,6 +48,9 @@ class EnemyIntent {
     this.weight,
     this.when,
     this.skipUnless,
+    this.needs,
+    this.brokenFr,
+    this.brokenEn,
     this.nameFr,
     this.nameEn,
   });
@@ -45,11 +58,17 @@ class EnemyIntent {
   /// Son nom dans [locale] (`fr`, sinon l'anglais) ; nul sans nom.
   String? nameOf(String locale) => locale == 'fr' ? nameFr : nameEn;
 
+  /// Son texte de rupture dans [locale] ; nul sans [needs].
+  String? brokenOf(String locale) => locale == 'fr' ? brokenFr : brokenEn;
+
   static const List<String> _admittedKeys = [
     'effects',
     'weight',
     'when',
     'skipUnless',
+    'needs',
+    'broken_fr',
+    'broken_en',
     'name_fr',
     'name_en',
   ];
@@ -63,8 +82,9 @@ class EnemyIntent {
   /// `weight` qui n'est pas un entier d'au moins 1, une condition inconnue, et
   /// `can_summon` sur une intention qui n'invoque pas, `has_target` sur une
   /// intention sans effet vers un allié (vague 8, A8) ou sur un Festin, un
-  /// `skipUnless` autre que `can_summon` (vague 10, A22), et un seul des deux
-  /// noms, ou un nom vide.
+  /// `skipUnless` autre que `can_summon` (vague 10, A22), un `needs` inconnu,
+  /// sans ses deux textes, ou hors d'une intention qui ouvre par un coup vers le
+  /// héros (A28, B315), et un seul des deux noms, ou un nom vide.
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
       throw const FormatException(
@@ -101,7 +121,8 @@ class EnemyIntent {
     if (effects.length > 1) {
       final first = effects[0];
       for (final follow in effects.skip(1)) {
-        if (follow.line!.role == CastableRole.lead) {
+        if (follow.line!.role == CastableRole.lead &&
+            !follow.line!.alsoFollows) {
           throw FormatException(
             "un second effet est un complément d'un coup — "
             "`${follow.effect.type}` n'en est pas un",
@@ -155,6 +176,7 @@ class EnemyIntent {
         'soutenir',
       );
     }
+    final needs = _readNeed(json, effects.first);
     final nameFr = json['name_fr'];
     final nameEn = json['name_en'];
     if ((nameFr == null) != (nameEn == null) ||
@@ -172,9 +194,42 @@ class EnemyIntent {
       weight: weight as int?,
       when: when,
       skipUnless: skipUnless,
+      needs: needs,
+      brokenFr: json['broken_fr'] as String?,
+      brokenEn: json['broken_en'] as String?,
       nameFr: nameFr as String?,
       nameEn: nameEn as String?,
     );
+  }
+
+  /// Le besoin de [json], dont [lead] est le premier effet ; nul sans la clé
+  /// `needs` ni ses textes.
+  static IntentNeed? _readNeed(Map<String, dynamic> json, EnemyEffect lead) {
+    const keys = ['needs', 'broken_fr', 'broken_en'];
+    if (!keys.any(json.containsKey)) return null;
+    final raw = json['needs'];
+    final needs = IntentNeed.ofKey(raw);
+    if (raw != null && needs == null) {
+      throw FormatException(
+        'besoin `$raw` inconnu — admis : '
+        '${IntentNeed.values.map((n) => '`${n.key}`').join(', ')}',
+      );
+    }
+    if (keys.any((key) {
+      final text = json[key];
+      return text is! String || text.isEmpty;
+    })) {
+      throw const FormatException(
+        '`needs`, `broken_fr` et `broken_en` vont ensemble, non vides',
+      );
+    }
+    if (lead.effect.type != 'damage' || lead.target != EnemyEffectTarget.hero) {
+      throw const FormatException(
+        '`needs` ne se lit que sur une intention qui ouvre par un `damage` '
+        '→ `hero`',
+      );
+    }
+    return needs;
   }
 
   /// À trois effets (vague 8, A15) : le deuxième et le troisième sont des
@@ -205,6 +260,9 @@ class EnemyIntent {
         'weight': ?weight,
         'when': ?when?.key,
         'skipUnless': ?skipUnless?.key,
+        'needs': ?needs?.key,
+        'broken_fr': ?brokenFr,
+        'broken_en': ?brokenEn,
         'effects': [for (final effect in effects) effect.toJson()],
       };
 
@@ -233,6 +291,21 @@ enum IntentCondition {
       values.where((condition) => condition.key == key).firstOrNull;
 }
 
+/// Ce dont un coup a besoin pour partir (bestiaire, vague 10, A28) ; [key] est
+/// son écriture dans un fichier, sous `needs`.
+enum IntentNeed {
+  /// Qu'il reste de l'Armure à l'ennemi à la fin du tour du joueur.
+  armor('armor');
+
+  final String key;
+
+  const IntentNeed(this.key);
+
+  /// Le besoin écrit [key] ; nul si aucun ne l'est.
+  static IntentNeed? ofKey(Object? key) =>
+      values.where((need) => need.key == key).firstOrNull;
+}
+
 /// Comment un ennemi choisit son intention, déduit de ses intentions (spec
 /// P-05 vague 5, A26) : son cycle, un tirage pondéré par `weight`, ou la
 /// première dont la condition `when` tient.
@@ -259,12 +332,17 @@ class CastableEffect {
   /// pose par sa règle) ; nul : elle n'est pas contrôlée.
   final bool? needsDuration;
 
+  /// Vrai pour un effet de tête qui suit aussi un coup : l'Armure sur soi, que
+  /// le coup gagne en frappant (bestiaire, vague 10, A30).
+  final bool alsoFollows;
+
   const CastableEffect(
     this.type,
     this.target, {
     this.statusIds,
     required this.role,
     this.needsDuration,
+    this.alsoFollows = false,
   });
 
   bool admits(EnemyEffect effect) =>
@@ -315,13 +393,19 @@ class EnemyEffect {
   /// La table des effets qu'un ennemi sait lancer : l'unique déclaration, lue
   /// par le chargement, l'éditeur de contenu et les tests. Une ligne de plus
   /// demande aussi : pour une ligne `lead`, son genre dans [IntentKind.of] et
-  /// ses lecteurs ; pour une ligne `follow`, [IntentFollow.of], ses visuels dans
-  /// `IntentPips.followVisuals` et une stratégie dans l'interpréteur ennemi.
-  /// Un coup perçant n'y a pas de ligne : il reste un `damage` (A27), de son
-  /// genre propre.
+  /// ses lecteurs, et [IntentFollow.of] si elle suit aussi un coup
+  /// ([CastableEffect.alsoFollows]) ; pour une ligne `follow`,
+  /// [IntentFollow.of], ses visuels dans `IntentPips.followVisuals` et une
+  /// stratégie dans l'interpréteur ennemi. Un coup perçant n'y a pas de
+  /// ligne : il reste un `damage` (A27), de son genre propre.
   static const List<CastableEffect> castable = [
     CastableEffect('damage', EnemyEffectTarget.hero, role: CastableRole.lead),
-    CastableEffect('armor', EnemyEffectTarget.self, role: CastableRole.lead),
+    CastableEffect(
+      'armor',
+      EnemyEffectTarget.self,
+      role: CastableRole.lead,
+      alsoFollows: true,
+    ),
     CastableEffect(
       'apply_status',
       EnemyEffectTarget.self,
@@ -775,10 +859,12 @@ enum IntentKind {
 enum IntentFollow {
   afflict,
   drain,
-  steal;
+  steal,
+  cover;
 
   /// Le genre d'un complément ; lève une [ArgumentError] pour tout autre
-  /// effet : toute ligne `follow` de [EnemyEffect.castable] en exige un.
+  /// effet : toute ligne `follow` de [EnemyEffect.castable], et toute ligne
+  /// [CastableEffect.alsoFollows], en exige un.
   static IntentFollow of(EnemyEffect effect) {
     switch (effect.effect.type) {
       case 'apply_status'
@@ -788,6 +874,8 @@ enum IntentFollow {
         return drain;
       case 'steal_gold':
         return steal;
+      case 'armor' when effect.target == EnemyEffectTarget.self:
+        return cover;
     }
     throw ArgumentError.value(
       effect.effect.type,

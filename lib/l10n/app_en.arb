@@ -683,15 +683,16 @@
       "value": { "type": "int" }
     }
   },
-  "intentSummonExplanation": "On its turn, {enemy} will summon a {summoned} at its side (it has {current} of {max}).",
+  "intentSummonExplanation": "On its turn, {enemy} will summon a {summoned} at its side ({current} of {max}).",
   "@intentSummonExplanation": {
-    "description": "Sentence of the tooltip on an enemy's summon intent, in the combat intents panel: the summoned enemy's name, then how many of its summons are alive out of the most it may have. The French text says the count of summons when it is more than one.",
+    "description": "Sentence of the tooltip on an enemy's summon intent, in the combat intents panel: the summoned enemy's name, then how many of its summons are alive out of the most it may have. The French text says the count of summons when it is more than one, and reads {gender}, feminine or other, for its article.",
     "placeholders": {
       "enemy": { "type": "String" },
       "summoned": { "type": "String" },
       "current": { "type": "int" },
       "max": { "type": "int" },
-      "value": { "type": "int" }
+      "value": { "type": "int" },
+      "gender": { "type": "String" }
     }
   },
   "intentNoAllyExplanation": "On its turn, {enemy} will have no ally left to support.",
@@ -782,29 +783,58 @@
       "turns": { "type": "String" }
     }
   },
-  "intentCountdownExplanation": "{enemy} will hatch in {value, plural, =1{1 turn} other{{value} turns}}.",
-  "@intentCountdownExplanation": {
-    "description": "Sentence of the tooltip on an egg's countdown intent: {value} is the number of its turns left before it hatches.",
+  "intentCountdown": "Hatching: {value, plural, =1{1 turn} other{{value} turns}}",
+  "@intentCountdown": {
+    "description": "Label of an egg's countdown intent, with the number of its turns left before it hatches.",
     "placeholders": {
-      "enemy": { "type": "String" },
       "value": { "type": "int" }
     }
   },
-  "intentDevourExplanation": "On its turn, {enemy} will devour {target} and regain {value} HP.",
-  "@intentDevourExplanation": {
-    "description": "Sentence of the tooltip on an enemy's feast intent: it eats {target}, one of its young, and regains its remaining HP, {value}.",
+  "intentHatchSentence": "In {value, plural, =1{1 turn} other{{value} turns}}, a {hatchling} will hatch: {hp} HP, attack {attack}. Each egg destroyed weakens it.",
+  "@intentHatchSentence": {
+    "description": "Sentence of an egg's countdown intent, in its tooltip and in the enemy sheet: the enemy that would come out of it as it stands; {gender}, feminine or other, is read by the French article.",
     "placeholders": {
-      "enemy": { "type": "String" },
-      "target": { "type": "String" },
+      "value": { "type": "int" },
+      "gender": { "type": "String" },
+      "hatchling": { "type": "String" },
+      "hp": { "type": "int" },
+      "attack": { "type": "int" }
+    }
+  },
+  "intentDevour": "Feast: {value, plural, =0{0 HP} other{+{value} HP}}",
+  "@intentDevour": {
+    "description": "Label of an enemy's feast intent, with the hit points it would regain.",
+    "placeholders": {
       "value": { "type": "int" }
     }
   },
-  "intentNoPreyExplanation": "On its turn, {enemy} will have no young left to devour.",
-  "@intentNoPreyExplanation": {
-    "description": "Sentence of the tooltip on an enemy's feast intent when none of its young is left.",
+  "intentDevourSentence": "Will devour one of its young ({target}) and regain its remaining HP.",
+  "@intentDevourSentence": {
+    "description": "Sentence of an enemy's feast intent, in its tooltip and in the enemy sheet; {target} is the bare name of the young it eats.",
     "placeholders": {
-      "enemy": { "type": "String" }
+      "target": { "type": "String" }
     }
+  },
+  "intentNoPreyBlow": "With no young left, {name}: {damage} damage.",
+  "@intentNoPreyBlow": {
+    "description": "Follows the feast sentence, or stands alone when none of its young is left: the blow the enemy plays instead. {damage} is its value, times its hits when there are several, {total} its whole damage, read by the French plural.",
+    "placeholders": {
+      "name": { "type": "String" },
+      "damage": { "type": "String" },
+      "total": { "type": "int" }
+    }
+  },
+  "intentNoPreySentence": "Will have no young left to devour.",
+  "@intentNoPreySentence": {
+    "description": "Sentence of a feast intent when none of its young is left and no blow replaces it."
+  },
+  "intentNeedsArmor": "Cancelled if it has no Armor left at the end of your turn.",
+  "@intentNeedsArmor": {
+    "description": "Follows the sentence of an enemy's blow that only lands while the enemy has Armor, in its tooltip and in the enemy sheet."
+  },
+  "intentCancelled": "Without Armor, this blow will not land.",
+  "@intentCancelled": {
+    "description": "Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone."
   },
   "intentMultiAttackExplanation": "On its turn, {enemy} will attack the hero {hits} times, for {value} damage per hit.",
   "@intentMultiAttackExplanation": {
@@ -846,6 +876,15 @@
       "enemy": { "type": "String" },
       "value": { "type": "int" },
       "percent": { "type": "int" }
+    }
+  },
+  "intentAttackCoverExplanation": "On its turn, {enemy} will attack the hero for {value} damage and gain {amount} Armor.",
+  "@intentAttackCoverExplanation": {
+    "description": "Sentence of the tooltip on an enemy's attack that also gives it Armor.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "amount": { "type": "int" }
     }
   },
   "intentAttackStealExplanation": "On its turn, {enemy} will attack the hero for {value} damage and steal {gold} gold.",
@@ -1409,12 +1448,14 @@
       "value": { "type": "int" }
     }
   },
-  "sheetIntentSummon": "Will summon a {summoned} at its side (it has {current} of {max}).",
+  "sheetIntentSummon": "Will summon a {summoned} at its side ({current} of {max}).",
   "@sheetIntentSummon": {
+    "description": "Sheet sentence of an enemy's summon intent; {gender}, feminine or other, is read by the French article.",
     "placeholders": {
       "summoned": { "type": "String" },
       "current": { "type": "int" },
-      "max": { "type": "int" }
+      "max": { "type": "int" },
+      "gender": { "type": "String" }
     }
   },
   "sheetIntentNoAlly": "Will have no ally left to support.",
@@ -1456,22 +1497,6 @@
       "turns": { "type": "String" }
     }
   },
-  "sheetIntentDevour": "Will devour {target} and regain {value} HP.",
-  "@sheetIntentDevour": {
-    "description": "Sheet sentence of an enemy's feast intent; {target} is the bare name of the young it eats.",
-    "placeholders": {
-      "target": { "type": "String" },
-      "value": { "type": "int" }
-    }
-  },
-  "sheetIntentNoPrey": "Will have no young left to devour.",
-  "sheetIntentCountdown": "Will hatch in {value, plural, =1{1 turn} other{{value} turns}}.",
-  "@sheetIntentCountdown": {
-    "description": "Sheet sentence of an egg's countdown intent: {value} is the number of its turns left before it hatches.",
-    "placeholders": {
-      "value": { "type": "int" }
-    }
-  },
   "sheetIntentGiveMight": "Will give {target} {value} Might.",
   "@sheetIntentGiveMight": {
     "description": "Sheet sentence of an enemy's Might given to an ally.",
@@ -1504,6 +1529,14 @@
     "placeholders": {
       "value": { "type": "int" },
       "percent": { "type": "int" }
+    }
+  },
+  "sheetIntentAttackCover": "Will attack the hero for {value} damage and gain {amount} Armor.",
+  "@sheetIntentAttackCover": {
+    "description": "Sheet sentence of an enemy's attack that also gives it Armor.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "amount": { "type": "int" }
     }
   },
   "sheetIntentAttackSteal": "Will attack the hero for {value} damage and steal {gold} gold.",
@@ -1598,6 +1631,15 @@
       "below": { "type": "int" },
       "name": { "type": "String" },
       "intents": { "type": "String" }
+    }
+  },
+  "sheetPhaseSisters": "Below {below}% of its HP: {withMinion} if it has young left, otherwise {without}.",
+  "@sheetPhaseSisters": {
+    "description": "Sheet line of two phases at the same threshold: the bare names of what each one opens with.",
+    "placeholders": {
+      "below": { "type": "int" },
+      "withMinion": { "type": "String" },
+      "without": { "type": "String" }
     }
   },
   "sheetPhaseCurrent": "{icon} {state}: {intents}",

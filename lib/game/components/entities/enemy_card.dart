@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
-import 'package:material_ui/material_ui.dart' show Colors;
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/enemy_action.dart';
@@ -11,6 +10,7 @@ import '../../../models/enemy_instance.dart';
 import '../../game_constants.dart';
 import '../../systems/armor_veil.dart';
 import '../../systems/board_unit.dart';
+import '../../systems/cancel_rules.dart';
 import '../../systems/champion_reveal.dart';
 import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
@@ -45,6 +45,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 
   /// La couleur du cri d'un passage, celle du Brise-armure (A17).
   static const Color _shoutColor = Color(0xFFFF6E40);
+
+  /// Le vert mousse du texte d'une Armure brisée (bestiaire, vague 10, B315).
+  static const Color _brokenColor = Color(0xFF81C784);
 
   /// La marque du tier et sa taille en pixels de cadre, lues à la naissance
   /// (D6) : l'arc lit la pile avant le chargement.
@@ -296,11 +299,14 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     final escort = _escort;
     final intent =
         escort == null ? instance.effectiveIntent : escort.effectiveIntent;
-    final skipped = intent != null && instance.skippingCharge != null;
-    final pips = IntentPips.of(intent, skipped: skipped, l10n: l10n);
+    final pips = IntentPips.of(
+      intent,
+      skipped: intent != null && instance.losesAction,
+      l10n: l10n,
+    );
     crest.setIntent(
       pips,
-      hoverColor: skipped ? Colors.lightBlueAccent : pips.first.color,
+      hoverColor: IntentPips.frameColorOf(instance, pips),
     );
   }
 
@@ -405,9 +411,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// de suite ou que `resolvePendingVisualStats` la rejoue apres l'impact.
   /// Le passage de phase s'y montre, avec l'impact, par la différence entre
   /// la phase montrée et celle de l'état, vivant seulement (A14) : le sprite
-  /// d'abord, pour que le coup se joue sur la créature neuve, puis le cri ;
-  /// l'icône et l'encoche suivent la phase montrée. Une éclosion change
-  /// d'abord la créature ([_hatchInto]).
+  /// d'abord, pour que le coup se joue sur la créature neuve, puis le cri, et
+  /// dessous ce que dit l'Armure qui casse ; l'icône et l'encoche suivent la
+  /// phase montrée. Une éclosion change d'abord la créature ([_hatchInto]).
   void _applyInstance(
     EnemyInstance next, {
     bool fireDamage = false,
@@ -430,6 +436,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     // glisse.
     if (swapped && !bumped) glideToBaseScale();
     if (passage) _shout();
+    if (CancelRules.gaveWay(instance, next)) _sayBroken(next);
     refreshChargeVisuals(stats, next.stats);
     _armorPeak = ArmorVeil.nextPeak(
       peak: _armorPeak,
@@ -496,6 +503,17 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       '${phase.icon} ${phase.shoutOf(activeLocale)}',
       _shoutColor,
       (crown + bodyCenter) / 2,
+    );
+  }
+
+  /// Ce que dit l'intention de [next], son Armure brisée (vague 10, B315) : un
+  /// cran sous le cri d'une phase, qu'un même coup peut pousser.
+  void _sayBroken(EnemyInstance next) {
+    spawnFloatingText(
+      next.currentIntent!.brokenOf(activeLocale)!,
+      _brokenColor,
+      (crown + bodyCenter) / 2 +
+          Vector2(0, GameConstants.floatingTextFontSizeStandard * 1.5),
     );
   }
 

@@ -112,8 +112,9 @@ class TurnPhaseManager {
   /// Ouvre la phase ennemie : l'armure des ennemis retombe, dans l'écriture
   /// même qui change la phase (spec P-05 vague 5, A12, B168) — séparée, elle
   /// passerait au journal pour de l'Armure absorbée (bestiaire, vague 9, A24).
-  /// Les entrants de la phase ennemie précédente y deviennent des ennemis comme
-  /// les autres.
+  /// Un coup annulé l'est déjà : l'Armure qui tombe ici n'en annule aucun
+  /// (vague 10, A28). Les entrants de la phase ennemie précédente y deviennent
+  /// des ennemis comme les autres.
   void _openEnemyPhase() {
     controller.updateState(
       controller.currentState.copyWith(
@@ -262,8 +263,10 @@ class TurnPhaseManager {
 
   /// Applique l'intention d'un ennemi par l'interprète côté ennemi (spec P-05
   /// vague 3, A1) ; un ennemi gelé ne résout rien et dépense son gel, qu'il
-  /// ait une intention ou non (spec P-53, A13). Un ennemi qui éclôt compte ici
-  /// le tour qu'il joue : gelé, aucun (bestiaire, vague 10, A12).
+  /// ait une intention ou non (spec P-53, A13). Un coup annulé ne résout rien
+  /// non plus : le pas, avancé à l'annonce, ne revient pas (bestiaire, vague
+  /// 10, A28). Un ennemi qui éclôt compte ici le tour qu'il joue : gelé ou
+  /// annulé, aucun (A12).
   void resolveEnemyIntent(String enemyId) {
     final index =
         controller.currentState.enemies.indexWhere((e) => e.id == enemyId);
@@ -278,7 +281,7 @@ class TurnPhaseManager {
     }
 
     final intent = enemy.effectiveIntent;
-    if (intent == null) return;
+    if (intent == null || enemy.isCancelled) return;
     if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).enemyActs(enemyId);
     }

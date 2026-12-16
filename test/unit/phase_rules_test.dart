@@ -151,4 +151,29 @@ void main() {
       1,
     );
   });
+
+  test('sans petit, le coup qui remplace le Festin est celui qui ouvre la '
+      'phase soeur, a sa valeur du moment', () {
+    final hungry = at(mereTest, 90, maxPv: 200, phaseIndex: 1);
+    expect(PhaseRules.blowWithoutPrey(hungry)!.nameFr, 'Morsure furieuse');
+    expect(PhaseRules.blowWithoutPrey(hungry)!.lead.effect.value, 24);
+    expect(
+      PhaseRules.blowWithoutPrey(hungry.copyWith(auraMight: 3))!
+          .lead
+          .effect
+          .value,
+      27,
+    );
+
+    for (final phase in [0, 2]) {
+      expect(
+        PhaseRules.blowWithoutPrey(
+          at(mereTest, 90, maxPv: 200, phaseIndex: phase),
+        ),
+        isNull,
+        reason: '$phase',
+      );
+    }
+    expect(PhaseRules.blowWithoutPrey(at(ogreTest, 20, phaseIndex: 1)), isNull);
+  });
 }

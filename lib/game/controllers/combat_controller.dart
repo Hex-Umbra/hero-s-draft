@@ -17,6 +17,7 @@ import '../../../models/map_node.dart';
 import '../../../models/signature_instance.dart';
 import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
+import '../systems/cancel_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
@@ -45,9 +46,11 @@ class CombatController extends Notifier<CombatState> {
 
   /// Le seul point où le passage de phase se décide (bestiaire, vague 6,
   /// A5), où il fait entrer ses ennemis (vague 10, A19), et où la cible d'un
-  /// soutien se redésigne (vague 8, A10) : toute écriture de l'état, d'ici, des
-  /// managers, des effets ou du debug, passe par le réglage des phases du
-  /// plateau, puis par l'entrée, puis par le réglage des cibles.
+  /// soutien se redésigne (vague 8, A10), où un coup s'annule (vague 10, A28) :
+  /// toute écriture de l'état, d'ici, des managers, des effets ou du debug,
+  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par le
+  /// réglage des cibles, et enfin, au tour du joueur seul, par celui des coups
+  /// annulés.
   @override
   @protected
   @visibleForTesting
@@ -56,7 +59,10 @@ class CombatController extends Notifier<CombatState> {
     final entered = identical(passed, value.enemies)
         ? value
         : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);
-    final enemies = SupportRules.settle(entered.enemies);
+    final aimed = SupportRules.settle(entered.enemies);
+    final enemies = entered.turnPhase == TurnPhase.player
+        ? CancelRules.settle(aimed)
+        : aimed;
     super.state = identical(enemies, entered.enemies)
         ? entered
         : entered.copyWith(enemies: enemies);
@@ -779,7 +785,8 @@ class CombatController extends Notifier<CombatState> {
   /// condition tient sur [board] (le plateau courant par défaut), sinon la
   /// dernière. Sans intention, il n'en a pas, et ne fait rien (A10). L'annonce
   /// écrit aussi la cible d'une intention qui vise un allié, lue sur [board],
-  /// seuil compris, nulle sinon (vague 8, A7).
+  /// seuil compris, nulle sinon (vague 8, A7), et efface l'annulation du coup
+  /// d'avant (vague 10, A28).
   EnemyInstance rollIntent(
     EnemyInstance enemy, {
     Iterable<EnemyInstance>? board,
@@ -808,6 +815,7 @@ class CombatController extends Notifier<CombatState> {
       intentStep: step,
       intentTargetId: target,
       clearIntentTarget: target == null,
+      isCancelled: false,
     );
   }
 

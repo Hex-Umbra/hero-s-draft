@@ -6,6 +6,7 @@ import '../../models/data/card_data.dart';
 import '../../models/data/card_delta.dart';
 import '../../models/data/charge_data.dart';
 import '../../models/data/enemy_data.dart';
+import '../../models/data/enemy_phase_data.dart';
 import '../../models/data/event_data.dart';
 import '../../models/data/forge_upgrade_data.dart';
 import '../../models/data/hero_data.dart';
@@ -705,25 +706,40 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     },
     // Ce qu'un ennemi porte : la table du modele, lue une fois (A14).
     enumKeys: {
-      // Les listes d'intentions valent sous la racine et sous chaque phase
-      // (`phases[].intents[]`, A31) : une même table, deux préfixes.
-      for (final prefix in const ['', 'phases[].']) ...{
-        '${prefix}intents[].effects[].type': [
+      // Les listes d'intentions valent sous la racine, sous chaque phase
+      // (`phases[].intents[]`, A31) et dans son ouverture (bestiaire, vague 10,
+      // A17) : une même table, trois chemins.
+      for (final list in const [
+        'intents[]',
+        'phases[].intents[]',
+        'phases[].opening[]',
+      ]) ...{
+        '$list.effects[].type': [
           ...{for (final row in EnemyEffect.castable) row.type},
         ],
-        '${prefix}intents[].effects[].target': _names(EnemyEffectTarget.values),
-        '${prefix}intents[].effects[].statusId': [
+        '$list.effects[].target': _names(EnemyEffectTarget.values),
+        '$list.effects[].statusId': [
           ...{for (final row in EnemyEffect.castable) ...?row.statusIds},
         ],
         // La règle du sélecteur d'un effet vers un allié (A25).
-        '${prefix}intents[].effects[].select.rule': [
+        '$list.effects[].select.rule': [
           for (final rule in TargetRule.values) rule.key,
         ],
-        // La condition d'une intention choisie, écrite par sa clé.
+        // Ce dont un coup a besoin pour partir (A28).
+        '$list.needs': [for (final need in IntentNeed.values) need.key],
+      },
+      // La condition d'une intention choisie, écrite par sa clé, et celle du
+      // pas qu'un cycle saute (A22) ; une ouverture n'en porte pas.
+      for (final prefix in const ['', 'phases[].']) ...{
         '${prefix}intents[].when': [
           for (final condition in IntentCondition.values) condition.key,
         ],
+        '${prefix}intents[].skipUnless': [IntentCondition.canSummon.key],
       },
+      // Ce qui choisit entre deux phases soeurs (A16).
+      'phases[].when': [
+        for (final condition in PhaseCondition.values) condition.key,
+      ],
       // Les traits : leurs genres, et pour la riposte les lignes de sa propre
       // table, un statut posé sur le heros.
       'traits[].type': _names(TraitKind.values),

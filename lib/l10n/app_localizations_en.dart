@@ -995,8 +995,9 @@ class AppLocalizationsEn extends AppLocalizations {
     int current,
     int max,
     int value,
+    String gender,
   ) {
-    return 'On its turn, $enemy will summon a $summoned at its side (it has $current of $max).';
+    return 'On its turn, $enemy will summon a $summoned at its side ($current of $max).';
   }
 
   @override
@@ -1063,25 +1064,63 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String intentCountdownExplanation(String enemy, int value) {
+  String intentCountdown(int value) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
       locale: localeName,
       other: '$value turns',
       one: '1 turn',
     );
-    return '$enemy will hatch in $_temp0.';
+    return 'Hatching: $_temp0';
   }
 
   @override
-  String intentDevourExplanation(String enemy, String target, int value) {
-    return 'On its turn, $enemy will devour $target and regain $value HP.';
+  String intentHatchSentence(
+    int value,
+    String gender,
+    String hatchling,
+    int hp,
+    int attack,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value turns',
+      one: '1 turn',
+    );
+    return 'In $_temp0, a $hatchling will hatch: $hp HP, attack $attack. Each egg destroyed weakens it.';
   }
 
   @override
-  String intentNoPreyExplanation(String enemy) {
-    return 'On its turn, $enemy will have no young left to devour.';
+  String intentDevour(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '+$value HP',
+      zero: '0 HP',
+    );
+    return 'Feast: $_temp0';
   }
+
+  @override
+  String intentDevourSentence(String target) {
+    return 'Will devour one of its young ($target) and regain its remaining HP.';
+  }
+
+  @override
+  String intentNoPreyBlow(String name, String damage, int total) {
+    return 'With no young left, $name: $damage damage.';
+  }
+
+  @override
+  String get intentNoPreySentence => 'Will have no young left to devour.';
+
+  @override
+  String get intentNeedsArmor =>
+      'Cancelled if it has no Armor left at the end of your turn.';
+
+  @override
+  String get intentCancelled => 'Without Armor, this blow will not land.';
 
   @override
   String intentMultiAttackExplanation(String enemy, int value, int hits) {
@@ -1111,6 +1150,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String intentAttackDrainExplanation(String enemy, int value, int percent) {
     return 'On its turn, $enemy will attack the hero for $value damage and heal for $percent% of the HP it takes.';
+  }
+
+  @override
+  String intentAttackCoverExplanation(String enemy, int value, int amount) {
+    return 'On its turn, $enemy will attack the hero for $value damage and gain $amount Armor.';
   }
 
   @override
@@ -1678,8 +1722,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String sheetIntentSummon(String summoned, int current, int max) {
-    return 'Will summon a $summoned at its side (it has $current of $max).';
+  String sheetIntentSummon(
+    String summoned,
+    int current,
+    int max,
+    String gender,
+  ) {
+    return 'Will summon a $summoned at its side ($current of $max).';
   }
 
   @override
@@ -1717,25 +1766,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String sheetIntentDevour(String target, int value) {
-    return 'Will devour $target and regain $value HP.';
-  }
-
-  @override
-  String get sheetIntentNoPrey => 'Will have no young left to devour.';
-
-  @override
-  String sheetIntentCountdown(int value) {
-    String _temp0 = intl.Intl.pluralLogic(
-      value,
-      locale: localeName,
-      other: '$value turns',
-      one: '1 turn',
-    );
-    return 'Will hatch in $_temp0.';
-  }
-
-  @override
   String sheetIntentGiveMight(String target, int value) {
     return 'Will give $target $value Might.';
   }
@@ -1759,6 +1789,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentAttackDrain(int value, int percent) {
     return 'Will attack the hero for $value damage and heal for $percent% of the HP it takes.';
+  }
+
+  @override
+  String sheetIntentAttackCover(int value, int amount) {
+    return 'Will attack the hero for $value damage and gain $amount Armor.';
   }
 
   @override
@@ -1841,6 +1876,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetPhaseNext(int below, String name, String intents) {
     return 'Below $below% of its HP, $name: $intents';
+  }
+
+  @override
+  String sheetPhaseSisters(int below, String withMinion, String without) {
+    return 'Below $below% of its HP: $withMinion if it has young left, otherwise $without.';
   }
 
   @override

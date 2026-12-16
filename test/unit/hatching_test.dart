@@ -225,6 +225,32 @@ void main() {
       }
     });
 
+    test('l eclose annoncee est celle qui sort, a chaque part', () {
+      for (final pv in [100, 66, 33]) {
+        final egg = CombatController.scaledEnemy(
+          oeufTest,
+          families: shippedEncounterRules().families,
+          coefficient: 1.8,
+          hpExponent: 1.2,
+          attackExponent: 0.5,
+        ).copyWith(id: 'E');
+        pose([combat.rollIntent(egg)]);
+        setPv('E', (byId('E').stats.maxPv * pv / 100).floor());
+        final announced = byId('E').hatchling!;
+        playTurn();
+        playTurn();
+        final born = byId('E');
+        expect(born.data.id, announced.species.id, reason: '$pv');
+        expect(born.stats.maxPv, announced.maxPv, reason: '$pv');
+        expect(
+          born.effectiveIntent!.lead.effect.value,
+          announced.attack,
+          reason: '$pv',
+        );
+        expect(born.hatchling, isNull, reason: '$pv');
+      }
+    });
+
     test('a l echelle de l oeuf', () {
       final egg = CombatController.scaledEnemy(
         oeufTest,

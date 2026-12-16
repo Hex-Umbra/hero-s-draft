@@ -29,6 +29,12 @@ class EnemyInstance {
   /// `SupportRules.settle` ; 0 hors d'un Festin, ou sans proie.
   final int preyPv;
 
+  /// Vrai si le coup qu'il annonce ne partira pas, faute de ce que son intention
+  /// exige (bestiaire, vague 10, A28) : un champ calculé, que
+  /// `CancelRules.settle` écrit à chaque écriture du tour du joueur, figé dès
+  /// que la phase ennemie s'ouvre ; faux à chaque tirage.
+  final bool isCancelled;
+
   /// L'indice de sa phase (bestiaire, vague 6, A4) : 0 pour la racine
   /// `intents`, `i` pour `data.phases[i - 1]`.
   final int phaseIndex;
@@ -165,11 +171,30 @@ class EnemyInstance {
 
   bool get skipsAction => skippingCharge != null;
 
+  /// Vrai s'il ne fera rien ce tour, quelle qu'en soit la raison : gelé, ou son
+  /// coup annulé. Sa pastille en prend le gris et la barre.
+  bool get losesAction => skipsAction || isCancelled;
+
   /// Les tours qu'il lui reste à jouer avant d'éclore (A12), 0 quand il éclôt à
   /// la fin de la phase ; nul s'il n'éclôt pas.
   int? get turnsToHatch {
     final hatching = data.hatching;
     return hatching == null ? null : max(0, hatching.afterTurns - turnsPlayed);
+  }
+
+  /// Celui qui sortirait de lui dans l'état où il est (A14) : son espèce, ses
+  /// PV et son coup, à la part de sa phase et à son échelle ; nul s'il n'éclôt
+  /// pas, ou sans espèce résolue.
+  ({EnemyData species, int maxPv, int attack})? get hatchling {
+    final hatching = data.hatching;
+    final species = data.entrants[hatching?.values.enemyId];
+    if (hatching == null || species == null) return null;
+    final share = hatching.shares[phaseIndex] / 100;
+    return (
+      species: species,
+      maxPv: hatching.values.hpAt(share, hpCoefficient),
+      attack: hatching.values.attackAt(share, attackCoefficient),
+    );
   }
 
   /// La liste d'intentions de sa phase, que le tirage lit une fois l'ouverture
@@ -243,11 +268,11 @@ class EnemyInstance {
     );
   }
 
-  /// [intent], chaque effet à sa valeur effective, son poids, ses conditions et
-  /// son nom gardés. Un élan prend la valeur effective et les coups du premier
-  /// effet de [next], l'intention qui le suit dans sa liste (vague 9, A5) :
-  /// recalculé à chaque lecture, jamais figé. Le chargement garantit à tout
-  /// élan un coup derrière lui ; sans [next], il reste tel quel.
+  /// [intent], chaque effet à sa valeur effective, son poids, ses conditions,
+  /// son besoin et ses textes gardés. Un élan prend la valeur effective et les
+  /// coups du premier effet de [next], l'intention qui le suit dans sa liste
+  /// (vague 9, A5) : recalculé à chaque lecture, jamais figé. Le chargement
+  /// garantit à tout élan un coup derrière lui ; sans [next], il reste tel quel.
   EnemyIntent effectiveIntentOf(EnemyIntent intent, {EnemyIntent? next}) =>
       EnemyIntent(
         [
@@ -259,6 +284,9 @@ class EnemyInstance {
         weight: intent.weight,
         when: intent.when,
         skipUnless: intent.skipUnless,
+        needs: intent.needs,
+        brokenFr: intent.brokenFr,
+        brokenEn: intent.brokenEn,
         nameFr: intent.nameFr,
         nameEn: intent.nameEn,
       );
@@ -271,6 +299,7 @@ class EnemyInstance {
     this.intentStep = 0,
     this.intentTargetId,
     this.preyPv = 0,
+    this.isCancelled = false,
     this.phaseIndex = 0,
     this.turnsPlayed = 0,
     this.isBoss = false,
@@ -301,6 +330,7 @@ class EnemyInstance {
     int? intentStep,
     String? intentTargetId,
     int? preyPv,
+    bool? isCancelled,
     int? phaseIndex,
     int? turnsPlayed,
     bool? isBoss,
@@ -335,6 +365,7 @@ class EnemyInstance {
           ? null
           : (intentTargetId ?? this.intentTargetId),
       preyPv: preyPv ?? this.preyPv,
+      isCancelled: isCancelled ?? this.isCancelled,
       phaseIndex: phaseIndex ?? this.phaseIndex,
       turnsPlayed: turnsPlayed ?? this.turnsPlayed,
       isBoss: isBoss ?? this.isBoss,

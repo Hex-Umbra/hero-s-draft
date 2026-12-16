@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/data/enemy_data.dart';
 import '../../models/data/model_extensions.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
+import 'phase_rules.dart';
 
 /// Une pastille d'intention : son icône, sa couleur et sa valeur (spec P-05,
 /// §4.2).
@@ -13,7 +15,8 @@ class IntentPip {
   final Color color;
   final String value;
 
-  /// La valeur est barrée : l'ennemi ne fait rien ce tour.
+  /// La valeur est barrée : l'ennemi ne fait rien ce tour, gelé ou son coup
+  /// annulé (bestiaire, vague 10, A38).
   final bool struck;
 
   /// La pastille d'attente d'une intention pas encore connue.
@@ -101,9 +104,20 @@ abstract final class IntentPips {
                   .where((e) => e.target == EnemyEffectTarget.ally)
                   .firstOrNull
               case final effect?)
-            _look(effect, support.skipsAction),
+            _look(effect, support.losesAction),
     ];
   }
+
+  /// La couleur du cadre de l'infobulle et du survol des pastilles [pips] de
+  /// [enemy] : celle du Gel s'il est gelé, un gris clair si son coup est annulé,
+  /// sinon celle de la première pastille.
+  static Color frameColorOf(EnemyInstance enemy, List<IntentPip> pips) =>
+      switch (enemy) {
+        _ when pips.first.waiting => pips.first.color,
+        _ when enemy.skipsAction => Colors.lightBlueAccent,
+        _ when enemy.isCancelled => countColor,
+        _ => pips.first.color,
+      };
 
   static IntentPip _pip(
     EnemyEffect effect,
@@ -126,7 +140,8 @@ abstract final class IntentPips {
       effect.line!.role == CastableRole.follow ? null : IntentKind.of(effect);
 
   /// L'icône et la couleur de la pastille de [effect], grise si l'ennemi ne
-  /// jouera pas ([skipped]).
+  /// jouera pas ([skipped]), ou pour un Festin sans proie, qui vaut 0 (vague
+  /// 10, A38).
   static ({IconData icon, Color color}) _look(
     EnemyEffect effect,
     bool skipped,
@@ -141,7 +156,8 @@ abstract final class IntentPips {
         ),
       _ => visuals(kind),
     };
-    return (icon: icon, color: skipped ? Colors.white38 : color);
+    final grey = skipped || (effect.isDevour && effect.effect.value == 0);
+    return (icon: icon, color: grey ? Colors.white38 : color);
   }
 
   /// L'icône et la couleur d'un genre d'intention ; les quatre paliers
@@ -202,6 +218,14 @@ abstract final class IntentPips {
   }
 }
 
+/// Ce qu'une phrase dit d'une invocation : le nom de l'invoqué, le genre qu'un
+/// article français en lit, ses vivants et leur plus grand nombre.
+typedef SummonLine = ({String name, String gender, int current, int max});
+
+/// Ce qu'une phrase dit de celui qui sortira d'un œuf (bestiaire, vague 10) : à
+/// la part et à l'échelle du moment.
+typedef HatchlingLine = ({String name, String gender, int hp, int attack});
+
 /// Les trois textes d'une intention : la valeur de sa pastille, la phrase et le
 /// libellé de son infobulle.
 abstract final class IntentTexts {
@@ -209,7 +233,8 @@ abstract final class IntentTexts {
   /// complément (un pourcentage pour le vol de vie), les dégâts nus d'un
   /// `damage` ou du coup qu'un élan montre (« 3×2 » à plusieurs coups),
   /// l'Armure nue d'un `break_armor`, le montant nu d'une marque, les tours d'un
-  /// compte à rebours, un gain signé pour tout autre effet.
+  /// compte à rebours, un gain signé pour tout autre effet, l'Armure d'un coup
+  /// qui couvre comprise ; le 0 d'un Festin sans proie n'en est pas un.
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
     final hits = effect.effect.hits;
@@ -220,25 +245,54 @@ abstract final class IntentTexts {
           : '$value';
     }
     return effect.isMark ||
+            (effect.isDevour && value == 0) ||
             const ['damage', 'break_armor', 'wind_up', 'countdown']
                 .contains(effect.effect.type)
         ? '$value'
         : '+$value';
   }
 
-  /// L'invocation de [enemy], lue sur l'instance (spec P-05 vague 5, A23) :
-  /// le nom de l'invoqué, ses invoqués vivants et leur plus grand nombre ;
+  /// Le genre que lit l'article français devant le nom de [data].
+  static String _genderOf(EnemyData data) =>
+      data.feminineFr ? 'feminine' : 'other';
+
+  /// L'invocation de [enemy], lue sur l'instance (spec P-05 vague 5, A23) ;
   /// nulle s'il n'invoque pas.
-  static ({String name, int current, int max})? summonOf(
-    EnemyInstance enemy,
-    String locale,
-  ) {
+  static SummonLine? summonOf(EnemyInstance enemy, String locale) {
     final link = enemy.data.summon;
     if (link == null) return null;
     return (
       name: link.enemy.getName(locale),
+      gender: _genderOf(link.enemy),
       current: enemy.livingSummons,
       max: link.max,
+    );
+  }
+
+  /// Celui qui sortirait de [enemy] dans l'état où il est ; nul s'il n'éclôt
+  /// pas.
+  static HatchlingLine? hatchlingOf(EnemyInstance enemy, String locale) {
+    final hatchling = enemy.hatchling;
+    if (hatchling == null) return null;
+    return (
+      name: hatchling.species.getName(locale),
+      gender: _genderOf(hatchling.species),
+      hp: hatchling.maxPv,
+      attack: hatchling.attack,
+    );
+  }
+
+  /// Ce que [enemy] jouera si son Festin ne trouve plus de petit : « Sans petit,
+  /// Morsure furieuse : 24 dégâts. », à sa valeur du moment ; nul hors d'une
+  /// phase à sœur, ou si elle ne s'ouvre pas par un coup.
+  static String? noPreyBlowOf(EnemyInstance enemy, AppLocalizations l10n) {
+    final blow = PhaseRules.blowWithoutPrey(enemy);
+    if (blow == null) return null;
+    final effect = blow.lead.effect;
+    return l10n.intentNoPreyBlow(
+      bareName(l10n, blow),
+      compactValue(blow.lead, l10n),
+      effect.value * effect.hits,
     );
   }
 
@@ -264,34 +318,70 @@ abstract final class IntentTexts {
   /// ennemi qui ne fera rien ce tour : sa phrase remplace l'explication de
   /// l'intention. [statusName] nomme le statut ou la charge d'un complément ;
   /// `l10n.statusName` par défaut. [summon], lu par [summonOf], est exigé
-  /// pour une invocation. [targetName], lu par [targetNameOf], nomme la cible
-  /// d'un soutien ; nul, la phrase est celle sans cible. Un coup perçant finit
-  /// sa phrase par [pierced].
+  /// pour une invocation, [hatchling], lu par [hatchlingOf], pour un compte à
+  /// rebours. [targetName], lu par [targetNameOf], nomme la cible d'un soutien ou
+  /// d'un Festin ; nul, la phrase est celle sans cible, et [noPreyBlow], lu par
+  /// [noPreyBlowOf], suit le Festin. [cancelled] : le coup ne partira pas, sa
+  /// phrase remplacée. Toute autre phrase finit par [finished].
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
     required String enemyName,
     String? skippedState,
+    bool cancelled = false,
     String Function(String id)? statusName,
-    ({String name, int current, int max})? summon,
+    SummonLine? summon,
+    HatchlingLine? hatchling,
     String? targetName,
+    String? noPreyBlow,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     if (skippedState != null) return l10n.intentSkipped(skippedState);
-    return pierced(
+    if (cancelled) return l10n.intentCancelled;
+    final lead = intent.lead;
+    if (lead.isCountdown) return hatchSentence(l10n, lead, hatchling!);
+    if (lead.isDevour) return devourSentence(l10n, targetName, noPreyBlow);
+    return finished(
       l10n,
-      intent.lead,
+      intent,
       _explanation(l10n, intent, enemyName, statusName, summon, targetName),
     );
   }
 
-  /// La phrase d'une intention connue, d'un ennemi qui agit, avant [pierced].
+  /// La phrase d'un compte à rebours, la même dans l'infobulle et la fiche :
+  /// les tours qui restent et celui qui sortira.
+  static String hatchSentence(
+    AppLocalizations l10n,
+    EnemyEffect lead,
+    HatchlingLine hatchling,
+  ) =>
+      l10n.intentHatchSentence(
+        lead.effect.value,
+        hatchling.gender,
+        hatchling.name,
+        hatchling.hp,
+        hatchling.attack,
+      );
+
+  /// La phrase d'un Festin, la même dans l'infobulle et la fiche : qui il
+  /// dévorera, puis [noPreyBlow], le coup joué sans petit ; sans proie, ce coup
+  /// seul.
+  static String devourSentence(
+    AppLocalizations l10n,
+    String? targetName,
+    String? noPreyBlow,
+  ) =>
+      targetName == null
+          ? noPreyBlow ?? l10n.intentNoPreySentence
+          : [l10n.intentDevourSentence(targetName), ?noPreyBlow].join(' ');
+
+  /// La phrase d'une intention connue, d'un ennemi qui agit, avant [finished].
   static String _explanation(
     AppLocalizations l10n,
     EnemyIntent intent,
     String enemyName,
     String Function(String id)? statusName,
-    ({String name, int current, int max})? summon,
+    SummonLine? summon,
     String? targetName,
   ) {
     final value = intent.lead.effect.value;
@@ -322,6 +412,8 @@ abstract final class IntentTexts {
           l10n.intentAttackDrainExplanation(enemyName, value, amount),
         IntentFollow.steal =>
           l10n.intentAttackStealExplanation(enemyName, value, amount),
+        IntentFollow.cover =>
+          l10n.intentAttackCoverExplanation(enemyName, value, amount),
       };
     }
     final hits = intent.lead.effect.hits;
@@ -348,6 +440,7 @@ abstract final class IntentTexts {
           summon.current,
           summon.max,
           value,
+          summon.gender,
         ),
       IntentKind.heal when intent.lead.target == EnemyEffectTarget.self =>
         l10n.intentHealSelfExplanation(enemyName, value),
@@ -363,19 +456,34 @@ abstract final class IntentTexts {
           value,
           '${intent.lead.effect.duration!}',
         ),
-      IntentKind.countdown =>
-        l10n.intentCountdownExplanation(enemyName, value),
-      IntentKind.devour => targetName == null
-          ? l10n.intentNoPreyExplanation(enemyName)
-          : l10n.intentDevourExplanation(enemyName, targetName, value),
+      IntentKind.countdown || IntentKind.devour => throw ArgumentError.value(
+          intent,
+          'intent',
+          'sa phrase est `hatchSentence` ou `devourSentence`',
+        ),
     };
   }
+
+  /// La phrase [sentence] de [intent], finie : ce qu'ignore un coup perçant
+  /// ([pierced]), puis, sur un coup qui en a besoin, ce qui l'annulerait
+  /// (bestiaire, vague 10, A28). Lue par l'infobulle et la fiche.
+  static String finished(
+    AppLocalizations l10n,
+    EnemyIntent intent,
+    String sentence,
+  ) =>
+      [
+        pierced(l10n, intent.lead, sentence),
+        ?switch (intent.needs) {
+          null => null,
+          IntentNeed.armor => l10n.intentNeedsArmor,
+        },
+      ].join(' ');
 
   /// La phrase [sentence] d'une intention dont [lead] est le premier effet :
   /// celle d'un coup perçant dit « …, en ignorant son armure. » (B197) — son
   /// point final ôté, la suite ajoutée, que le coup soit multiple ou suivi
-  /// d'un complément ; toute autre, inchangée. Lue par l'infobulle et la
-  /// fiche.
+  /// d'un complément ; toute autre, inchangée.
   static String pierced(
     AppLocalizations l10n,
     EnemyEffect lead,
@@ -393,6 +501,11 @@ abstract final class IntentTexts {
   /// l'intention, s'il y en a un (B286).
   static String title(AppLocalizations l10n, EnemyIntent intent) =>
       _windUpName(l10n, intent) ?? IntentKind.of(intent.lead).title(l10n);
+
+  /// Le nom propre de l'intention, ou celui de son genre : ce que cite une
+  /// phrase qui n'en dit pas la valeur.
+  static String bareName(AppLocalizations l10n, EnemyIntent intent) =>
+      intent.nameOf(l10n.localeName) ?? title(l10n, intent);
 
   static String? _windUpName(AppLocalizations l10n, EnemyIntent intent) =>
       intent.lead.isWindUp ? intent.nameOf(l10n.localeName) : null;

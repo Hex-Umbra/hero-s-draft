@@ -1196,6 +1196,73 @@ void main() {
       expect(intent.toJson(), json);
     });
 
+    test('un coup peut aussi couvrir : l Armure sur soi derriere lui (vague '
+        '10, A30), seule ou non', () {
+      final json = {
+        'effects': [damage(10), follow('armor', 24, target: 'self')],
+      };
+      final intent = EnemyIntent.fromJson(json);
+      expect(IntentFollow.of(intent.effects[1]), IntentFollow.cover);
+      expect(intent.toJson(), json);
+      expect(
+        () => EnemyIntent.fromJson({
+          'effects': [
+            {...damage(10), 'hits': 2},
+            follow('armor', 24, target: 'self'),
+          ],
+        }),
+        refusal('un complément ne suit pas un coup de plusieurs coups'),
+      );
+      // Seule, elle reste une intention de tete.
+      expect(
+        EnemyIntent.fromJson({
+          'effects': [follow('armor', 24, target: 'self')],
+        }).lead.effect.type,
+        'armor',
+      );
+    });
+
+    test('needs : un coup et ses deux textes, ensemble ; aller-retour (vague '
+        '10, A28, B315)', () {
+      final antlers = {
+        'needs': 'armor',
+        'broken_fr': "L'écorce cède !",
+        'broken_en': 'The bark gives way!',
+        'effects': [damage(28)],
+      };
+      final intent = EnemyIntent.fromJson(antlers);
+      expect(intent.needs, IntentNeed.armor);
+      expect(intent.brokenOf('fr'), "L'écorce cède !");
+      expect(intent.brokenOf('en'), 'The bark gives way!');
+      expect(intent.toJson(), antlers);
+
+      // (cas, intention, ce que le message dit).
+      const together = '`needs`, `broken_fr` et `broken_en` vont ensemble';
+      final cases = <(String, Map<String, dynamic>, String)>[
+        (
+          'un besoin inconnu',
+          {...antlers, 'needs': 'might'},
+          'besoin `might` inconnu — admis : `armor`',
+        ),
+        ('sans texte', {...antlers}..remove('broken_en'), together),
+        ('un texte vide', {...antlers, 'broken_fr': ''}, together),
+        ('un texte sans besoin', {...antlers}..remove('needs'), together),
+        (
+          'hors d un coup',
+          {
+            ...antlers,
+            'effects': [follow('armor', 5, target: 'self')],
+          },
+          '`needs` ne se lit que sur une intention qui ouvre par un `damage` '
+              '→ `hero`',
+        ),
+      ];
+      for (final (label, json, message) in cases) {
+        expect(() => EnemyIntent.fromJson(json), refusal(message),
+            reason: label);
+      }
+    });
+
     test('A4 : une composition fautive est refusee, nommee', () {
       // (cas, effets de l intention, ce que le message dit).
       final cases = <(String, List<Map<String, dynamic>>, String)>[
@@ -1237,7 +1304,16 @@ void main() {
             },
             {'type': 'armor', 'value': 5, 'target': 'self'},
           ],
-          "`armor` n'en est pas un",
+          'reçu après `apply_status`',
+        ),
+        (
+          'l Armure entre deux alterations',
+          [
+            damage(3),
+            follow('armor', 5, target: 'self'),
+            status('poison', 1, duration: 2),
+          ],
+          "`armor` n'en est pas une",
         ),
       ];
       for (final (label, effects, message) in cases) {
@@ -1905,7 +1981,7 @@ void main() {
 
     /// Passe l'intention par tous les lecteurs que le HUD appelle au build,
     /// portée par [caster] (la Sonde par défaut) : l'infobulle reçoit le
-    /// compte de son invocation.
+    /// compte de son invocation et celui qui sortira de son œuf.
     void readEverywhere(
       EnemyIntent intent,
       ChargeCatalog charges, {
@@ -1934,8 +2010,10 @@ void main() {
           intent: intent,
           enemyName: 'X',
           summon: IntentTexts.summonOf(enemy, l10n.localeName),
+          hatchling: IntentTexts.hatchlingOf(enemy, l10n.localeName),
           targetName:
               IntentTexts.targetNameOf(enemy, board, l10n.localeName),
+          noPreyBlow: IntentTexts.noPreyBlowOf(enemy, l10n),
         );
         EnemySheetView.of(
           enemy,
@@ -1960,6 +2038,8 @@ void main() {
         leader,
         instance(ratTest, summonerId: 'meneur'),
       ]).first;
+      // Un compte à rebours se lit sur un œuf, dont l'espèce est résolue.
+      final egg = instance(oeufTest, id: 'oeuf');
       for (final line in EnemyEffect.castable) {
         final isSummon = line.type == 'summon';
         for (final statusId in line.statusIds ?? <String?>{null}) {
@@ -1987,11 +2067,22 @@ void main() {
             () => readEverywhere(
               intent,
               charges,
-              caster: isSummon ? summoner : null,
+              caster: switch (line.type) {
+                'summon' => summoner,
+                'countdown' => egg,
+                _ => null,
+              },
             ),
             returnsNormally,
             reason: line.label,
           );
+          if (line.alsoFollows) {
+            expect(
+              () => readEverywhere(EnemyIntent([strike, effect]), charges),
+              returnsNormally,
+              reason: line.label,
+            );
+          }
           if (line.target == EnemyEffectTarget.ally) {
             // La cible est posée : l'infobulle et la fiche la nomment.
             final ally = EnemyInstance(

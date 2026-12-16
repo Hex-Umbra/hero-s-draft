@@ -10,6 +10,8 @@ import 'package:roguelike_card_game/services/content_editor/entity_draft.dart';
 import 'package:roguelike_card_game/services/content_editor/entity_validator.dart';
 import 'package:roguelike_card_game/services/content_editor/placeholder_filler.dart';
 
+import '../phase_fixtures.dart';
+
 /// **Chaque entite livree se modifie sans rien toucher.**
 ///
 /// Charger un fichier de `assets/data/` en mode Modifier, puis Ecrire sans
@@ -66,6 +68,64 @@ void main() {
       ).toMechanics(),
     ));
   }
+
+  // Aucun ennemi livre ne porte encore les cles des boss (bestiaire, vague
+  // 10) : des fixtures les portent toutes.
+  test('Ennemi : chaque cle des boss se relit et se reecrit', () {
+    final descriptor = kEntityDescriptors[EntityCategory.enemy]!;
+    final king = {
+      ...seigneurJson(),
+      'phases': [
+        {
+          ...(seigneurJson()['phases'] as List).single as Map<String, dynamic>,
+          'onEnter': [
+            {'enemyId': 'slime', 'maxHp': 14, 'attack': 6},
+          ],
+        },
+      ],
+    };
+    final egg = {...oeufJson(), 'summonedOnly': true, 'feminine_fr': true};
+    final files = [king, egg, mereJson()];
+
+    final written = jsonEncode(files);
+    for (final key in const [
+      'boss',
+      'summonedOnly',
+      'feminine_fr',
+      'needs',
+      'broken_fr',
+      'broken_en',
+      'skipUnless',
+      'opening',
+      'onEnter',
+      'afterTurns',
+      'becomes',
+      'shares',
+    ]) {
+      expect(written, contains('"$key"'), reason: key);
+    }
+    expect(written, contains('"when":"has_minion"'));
+
+    for (final file in files) {
+      final id = file['id'] as String;
+      final composed = modifierDraft(
+        descriptor,
+        'assets/data/enemies/$id/enemy.json',
+        file,
+      ).compose();
+      // L'ecrivain calcule les images.
+      Map<String, dynamic> withoutImages(Map<String, dynamic> json) => {
+            for (final entry in json.entries)
+              if (!descriptor.isComputedImage(entry.key)) entry.key: entry.value,
+          };
+      expect(withoutImages(composed), withoutImages(file), reason: id);
+      expect(
+        () => descriptor.construct({...file, ...composed}),
+        returnsNormally,
+        reason: id,
+      );
+    }
+  });
 
   for (final descriptor in kEntityDescriptors.values) {
     test('${descriptor.label} : chaque fichier livre se modifie a l identique',
