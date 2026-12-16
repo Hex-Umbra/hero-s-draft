@@ -1,10 +1,12 @@
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 
 /// Le début de phase ennemie complet, tel que l'application l'enchaîne (spec
-/// P-53, A12) : la fermeture du tour du joueur et la première vague du Feu,
-/// les vagues suivantes jusqu'à la dernière, puis les autres statuts des
-/// ennemis et le nettoyage des morts.
+/// P-53, A12) : les marques dues du héros, une à une (bestiaire, vague 9,
+/// A14), la fermeture du tour du joueur et la première vague du Feu, les
+/// vagues suivantes jusqu'à la dernière, puis les autres statuts des ennemis
+/// et le nettoyage des morts.
 void runEnemyPhaseStart(CombatController combat) {
+  while (combat.strikeNextMark()) {}
   combat.startEnemyTurn();
   while (combat.resolveNextFireWave()) {}
   combat.resolveEnemyStatuses();

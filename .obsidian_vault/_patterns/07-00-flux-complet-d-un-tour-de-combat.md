@@ -72,11 +72,14 @@
            └→ HerosDraftGame.executeTurn()
                └→ _playEnemyPhase()   (_enemyRipostePhase avant la vague 3 du bestiaire)
 
-4. PHASE ENNEMIE
+4. PHASE ENNEMIE   [vague 9 — ADR-139 : chaque pas ci-dessous ne fait rien sur un combat fini (isCombatOver)]
+   ├→ tant que CombatController.strikeNextMark() est vrai : délai combatDelayAfterTicksMs   [vague 9 : les
+   │   marques du héros, une à une ; le premier pas ouvre la phase et décompte, l'Armure puis les PV]
    ├→ CombatController.startEnemyTurn() → bool   [vague 7 : la phase ennemie s'ouvre en trois temps]
+   │   ├→ [vague 9] les marques dues qu'aucun pas n'a jouées, puis l'ouverture si elle n'est pas faite
    │   ├→ [vague 5 — ADR-129] l'armure des ennemis à 0, dans l'écriture qui ouvre la phase (B168) ;
    │   │   muette : _playEnemyPhase arme suppressArmorChangeAnimation sur chaque EnemyCard qui en a,
-   │   │   avant onStartEnemyTurn (B183)
+   │   │   avant la première écriture de la phase (B183)
    │   ├→ fermeture du tour du joueur : toute Foudre chargée à 0, le gel actif du héros prend fin ;
    │   │   [vague 5] les statuts durables du héros vieillissent (B167 — tickStatuses, family: lasting)
    │   └→ vague 1 de la chaîne du Feu : tous les porteurs vivants se résolvent ensemble,
@@ -103,8 +106,10 @@
    │       vague 5 — ADR-129 : damage à hits N, N coups un à un tant que le héros vit
    │       (pipeline, noteHit, takeDamage par coup) ; break_armor → l'armure du héros, rien d'autre ;
    │       summon → CombatController.summon(lanceur), l'invoqué contre son invocateur, PackRules.refresh ;
-   │       Faiblesse et Vulnérable → héros comme le Poison
+   │       Faiblesse et Vulnérable → héros comme le Poison ;
+   │       vague 9 — ADR-139 : heal → soi ; apply_status mark → héros, montant figé ; wind_up → soi, rien
    └→ CombatController.endEnemyTurn()
+       ├→ [vague 9] les marques des ennemis (MarkRules.endTurn), puis leurs morts — aucun contenu n'en pose encore
        ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste) ;
        │   [vague 5] les statuts durables des ennemis vieillissent (B167)
        ├→ Re-roll des intentions (l'intention perdue d'un gelé est consommée) — [vague 5, ADR-130] des seuls

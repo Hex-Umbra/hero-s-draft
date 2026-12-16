@@ -198,9 +198,10 @@ class EnemyData implements AudioSource {
   /// l'ennemi et l'indice de l'intention, compté depuis 0 comme le
   /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
   /// résolu au registre (A15), un mélange des modes de choix d'intention
-  /// (A26), des phases fautives (`_readPhases`), deux `summon` qui ne
-  /// nomment pas le même invoqué et le même `max`, toutes listes comprises
-  /// (A10), et un seul des deux pluriels, ou un pluriel vide.
+  /// (A26), des phases fautives (`_readPhases`), un élan sans coup derrière
+  /// lui (`_checkWindUps`), deux `summon` qui ne nomment pas le même invoqué
+  /// et le même `max`, toutes listes comprises (A10), et un seul des deux
+  /// pluriels, ou un pluriel vide.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     for (final field in const ['xp', 'gold']) {
@@ -235,6 +236,7 @@ class EnemyData implements AudioSource {
     }
     _checkIntentMode('`$id`', intents);
     final phases = _readPhases(id, json);
+    _checkWindUps(id, intents, phases);
     final summons = {
       for (final intent in [
         ...intents,
@@ -356,6 +358,61 @@ class EnemyData implements AudioSource {
     }
     return phases;
   }
+
+  /// Refuse un élan dont le coup ne se connaît pas d'avance (bestiaire, vague
+  /// 9, A6) : hors d'un cycle, en dernière position de sa liste, ou devant une
+  /// intention qui n'ouvre pas par un coup ; puis, après une liste qui porte
+  /// un élan, toute phase ultérieure qui n'est pas un cycle ouvrant par un
+  /// coup — l'élan annoncé y montre la première intention de la liste neuve.
+  static void _checkWindUps(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyPhaseData> phases,
+  ) {
+    var carried = false;
+    for (final (index, list) in [
+      intents,
+      for (final phase in phases) phase.intents,
+    ].indexed) {
+      final where = index == 0 ? '`$id`' : '`$id`, `phases[${index - 1}]`';
+      final isCycle = _modeOf(list) == IntentMode.cycle;
+      if (carried && !(isCycle && _opensWithBlow(list.first))) {
+        throw FormatException(
+          "$where : après l'élan (`wind_up`) d'une liste précédente, un cycle "
+          'qui ouvre par un `damage` → `hero` est exigé',
+        );
+      }
+      for (final (i, intent) in list.indexed) {
+        if (!intent.lead.isWindUp) continue;
+        carried = true;
+        final named =
+            index == 0 ? '$where, intention $i' : '$where : intention $i';
+        if (!isCycle) {
+          throw FormatException(
+            '$named : un élan (`wind_up`) ne va que dans un cycle, sans '
+            '`weight` ni `when`',
+          );
+        }
+        if (i == list.length - 1) {
+          throw FormatException(
+            '$named : un élan (`wind_up`) ne ferme pas sa liste : le coup '
+            "qu'il montre le suit",
+          );
+        }
+        if (!_opensWithBlow(list[i + 1])) {
+          throw FormatException(
+            '$named : un élan (`wind_up`) montre le coup qui le suit — '
+            "l'intention ${i + 1} n'ouvre pas par un `damage` → `hero`",
+          );
+        }
+      }
+    }
+  }
+
+  /// Vrai si le premier effet de [intent] est un coup vers le héros.
+  static bool _opensWithBlow(EnemyIntent intent) =>
+      intent.lead.effect.type == 'damage' &&
+      intent.lead.target == EnemyEffectTarget.hero;
 
   /// Refuse un mélange des modes dans une liste d'intentions (spec P-05
   /// vague 5, §4.5 ; par liste, A9) : `weight` et `when` ensemble, `weight`

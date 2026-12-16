@@ -1592,7 +1592,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusName.
   ///
   /// In en, this message translates to:
-  /// **'{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} other{{id}}}'**
+  /// **'{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} mark{Mark} other{{id}}}'**
   String statusName(String id);
 
   /// No description provided for @intentSkipped.
@@ -1649,6 +1649,12 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will heal {target} for {value} HP.'**
   String intentHealExplanation(String enemy, String target, int value);
 
+  /// Sentence of the tooltip on an enemy's heal intent aimed at itself.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will heal itself for {value} HP.'**
+  String intentHealSelfExplanation(String enemy, int value);
+
   /// Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.
   ///
   /// In en, this message translates to:
@@ -1673,6 +1679,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}: {value}×{hits}'**
   String intentLabelHits(String name, int value, int hits);
+
+  /// Tooltip label of a wind-up or a mark intent: its own name, or the kind name, then the damage of the blow that follows.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value}'**
+  String intentLabelValue(String name, int value);
+
+  /// Sentence of the tooltip on an enemy's wind-up intent: it does nothing this turn, {value} is the damage of the blow that follows.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} winds up: it will strike for {value} damage the turn after.'**
+  String intentWindUpExplanation(String enemy, int value);
+
+  /// Sentence of the tooltip on an enemy's wind-up intent when the blow that follows has several hits.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} winds up: it will strike for {value}×{hits} damage the turn after.'**
+  String intentMultiWindUpExplanation(String enemy, int value, int hits);
+
+  /// Sentence of the tooltip on an enemy's mark intent: {value} is the damage the mark will deal, {turns} the number of hero turns at the end of which it strikes.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
+  String intentMarkExplanation(String enemy, int value, String turns);
 
   /// Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.
   ///
@@ -2243,6 +2273,12 @@ abstract class AppLocalizations {
   /// **'Recovers {value} HP at the start of its turn'**
   String statusHpRegenHint(int value);
 
+  /// Help line of a mark on its bearer's sheet: {value} is the damage it will deal, {turns} the number of the bearer's turns at the end of which it strikes, the current one included.
+  ///
+  /// In en, this message translates to:
+  /// **'Will strike for {value} damage at the end of {turns, select, 1{this turn} 2{their 2nd turn, this one included} 3{their 3rd turn, this one included} other{their {turns}th turn, this one included}}; Armor absorbs it.'**
+  String statusMarkHint(int value, String turns);
+
   /// No description provided for @traitDodgeTitle.
   ///
   /// In en, this message translates to:
@@ -2393,6 +2429,18 @@ abstract class AppLocalizations {
   /// **'Heal'**
   String get intentNameHeal;
 
+  /// No description provided for @intentNameWindUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind-up'**
+  String get intentNameWindUp;
+
+  /// No description provided for @intentNameMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get intentNameMark;
+
   /// No description provided for @intentNamePiercingAttack.
   ///
   /// In en, this message translates to:
@@ -2452,6 +2500,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will heal {target} for {value} HP.'**
   String sheetIntentHeal(String target, int value);
+
+  /// Sheet sentence of an enemy's heal intent aimed at itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Will heal itself for {value} HP.'**
+  String sheetIntentHealSelf(int value);
+
+  /// Sheet sentence of an enemy's wind-up intent: {value} is the damage of the blow that follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Winds up: it will strike for {value} damage the turn after.'**
+  String sheetIntentWindUp(int value);
+
+  /// Sheet sentence of an enemy's wind-up intent when the blow that follows has several hits.
+  ///
+  /// In en, this message translates to:
+  /// **'Winds up: it will strike for {value}×{hits} damage the turn after.'**
+  String sheetIntentMultiWindUp(int value, int hits);
+
+  /// Sheet sentence of an enemy's mark intent: {value} is the damage the mark will deal, {turns} the number of hero turns at the end of which it strikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
+  String sheetIntentMark(int value, String turns);
 
   /// Sheet sentence of an enemy's Might given to an ally.
   ///

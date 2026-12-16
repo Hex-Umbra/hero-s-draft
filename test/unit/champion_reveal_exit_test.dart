@@ -89,6 +89,7 @@ void main() {
       onPlayCard: (_, _) => false,
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],
+      onStrikeNextMark: () => false,
       onStartEnemyTurn: () => false,
       onResolveFireWave: () => false,
       onResolveEnemyStatuses: () {},

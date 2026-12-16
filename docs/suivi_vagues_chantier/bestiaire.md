@@ -3,7 +3,7 @@
 **Chantier** : donner au jeu des ennemis qui se lisent mieux et qui se servent enfin de ses systèmes — P-05 dans `docs/ROADMAP.md`
 **Versions** : de `0.6.1` à `0.7.0`
 **Ouvert le** : 21/11/2026
-**Avancement** : 8 vagues livrées sur 10, la troisième et la quatrième en deux parties — dernière : vague 8, le quatrième rang des ennemis, le 12/12/2026
+**Avancement** : 9 vagues livrées sur 10, la troisième et la quatrième en deux parties — dernière : vague 9, le cinquième rang des ennemis, le 16/12/2026
 **Ce qui fait foi techniquement** : le [chantier du bestiaire](../chantier_bestiaire/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
@@ -108,3 +108,11 @@ Le chantier commence par l'écran : une première vague refait ce que le joueur 
 **Pourquoi cette vague.** Depuis la vague précédente, le quatrième rang d'ennemis s'ouvrait vers l'acte 16, mais il était vide : passé ce cap, le joueur ne retrouvait que des créatures déjà vues, de plus en plus fortes. Et aucun ennemi ne s'occupait d'un autre — chacun frappait le héros pour son compte, si bien qu'un groupe n'était jamais qu'une somme. Les sprites des six créatures prévues étaient prêts, et la difficulté retravaillée donnait enfin à un ennemi de fin de partie une force qui tient : c'était le moment de les faire entrer.
 
 **Ce qu'elle apporte au jeu.** Six ennemis nouveaux paraissent vers l'acte 16, plus tôt chez les élites et les boss. Trois Élémentaires laissent à chaque coup une charge sur le héros — le feu brûle, le givre gèle, la foudre électrise ; le Chevalier spectral frappe à travers l'Armure ; le Docteur de la peste, d'un même geste, frappe, rend Vulnérable et affaiblit. Le Chaman orc est le premier ennemi qui en aide un autre : il soigne l'allié le plus blessé, ou donne de la Puissance au plus fort, et ne lève son bâton contre le héros que s'il est seul. Un médaillon à côté de la barre de vie montre qui il va soutenir, sa fiche le nomme, et tuer cet allié le force à choisir quelqu'un d'autre. Une intention qui fait plus de deux choses montre ses deux premières icônes puis un « +1 ». Les six n'ont pas encore d'effet animé propre : leur coup reste celui de tous les ennemis, en attendant la passe des effets.
+
+## Vague 9 — version `0.6.9` — Le cinquième rang des ennemis
+
+*Livrée le 16/12/2026.*
+
+**Pourquoi cette vague.** Le cinquième rang, le dernier avant les boss, s'ouvrait à l'acte 21 sans personne dedans : une longue partie finissait sur les créatures de l'acte 16. Et tous les ennemis frappaient au même rythme, l'annonce pendant le tour du joueur, le coup aussitôt après. Le joueur n'avait jamais à prévoir plus loin que le tour en cours. Les ennemis du dernier rang avaient besoin de menaces qui se voient venir de loin, et qui obligent à choisir entre se défendre maintenant et garder de quoi se défendre plus tard.
+
+**Ce qu'elle apporte au jeu.** Cinq ennemis nouveaux paraissent à l'acte 21, dès l'acte 18 chez les élites et les boss. Le Bourreau lève d'abord sa hache, sans frapper : un sablier montre le coup énorme qui tombera au tour d'après, et le geler à ce moment-là l'annule. Le Cavalier de la mort marque le héros : une languette dit combien de dégâts tomberont, un médaillon près de la barre de vie dit dans combien de tours, l'Armure de ce tour-là les absorbe, et tuer le Cavalier ne les efface pas. La Liche mineure se soigne elle-même, et un de ses coups traverse l'Armure. Le Golem moine pose tour à tour du Feu, du Gel et de la Foudre, puis se protège. Le Démon enchaîné change deux fois de corps en perdant ses PV : à genoux, debout, puis déchaîné, où il frappe deux fois ou se rue. Les cinq gardent les coups animés de tous les ennemis, en attendant la passe des effets.

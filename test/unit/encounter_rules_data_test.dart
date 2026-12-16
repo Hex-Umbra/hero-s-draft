@@ -442,7 +442,7 @@ void main() {
         (j) => families(j)
             .firstWhere((f) => f['type'] == 'heal')
             .remove('target'),
-        '`heal`, un effet que',
+        '"families" porte `heal` deux fois',
       ),
       (
         'une cible autre qu ally',

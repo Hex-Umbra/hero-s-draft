@@ -335,6 +335,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// [onResolveEnemyIntent] avant de demander la suivante.
   final Iterable<EnemyAction> Function() onEnemyActions;
 
+  /// Frappe la prochaine marque due du héros ; faux quand il n'y en a plus.
+  final bool Function() onStrikeNextMark;
+
   /// Ouvre la phase ennemie ; vrai si une première vague du Feu s'est jouée.
   final bool Function() onStartEnemyTurn;
 
@@ -496,6 +499,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     required this.onPlayCard,
     required this.onResolveEnemyIntent,
     required this.onEnemyActions,
+    required this.onStrikeNextMark,
     required this.onStartEnemyTurn,
     required this.onResolveFireWave,
     required this.onResolveEnemyStatuses,
@@ -1344,6 +1348,13 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     // B183) : la première mise à jour de la phase la porte (D3).
     for (final card in enemyCards) {
       if (card.stats.armure > 0) card.suppressArmorChangeAnimation = true;
+    }
+
+    // Les marques du héros, une à la fois : `StateSyncSystem` ne montre que
+    // le dernier état d'une image, la pause donne à chaque coup le sien
+    // (bestiaire, vague 9, A14).
+    while (onStrikeNextMark()) {
+      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
     }
 
     // La chaîne du Feu, une vague à la fois : chacune laisse son compte rendu

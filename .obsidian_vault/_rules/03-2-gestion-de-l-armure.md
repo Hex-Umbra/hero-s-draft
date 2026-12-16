@@ -35,15 +35,14 @@ part : elle augmente l'effet d'armure de la carte, et ne s'offre qu'à une carte
 **L'armure d'un ennemi** — à 0 à son apparition, gagnée pendant sa seule phase (intention Défense,
 statut `armor_regen`). **Depuis la vague 5 du bestiaire** (dans `main` depuis le
 2026-12-04, B168 — [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), **elle
-retombe à 0 au début de sa phase**, comme celle du héros au début de son tour : dans l'écriture même de
-`TurnPhaseManager.startEnemyTurn` qui ouvre la phase, avant la fermeture du tour du héros et la première
-vague du Feu — le Feu et le Poison trouvent l'ennemi découvert. Elle le protège donc pendant le tour du
+retombe à 0 au début de sa phase**, comme celle du héros au début de son tour : dans l'écriture même
+qui ouvre la phase (`TurnPhaseManager._openEnemyPhase`), avant la fermeture du tour du héros, les marques et la
+première vague du Feu — le Feu et le Poison trouvent l'ennemi découvert. Elle le protège donc pendant le tour du
 héros qui suit son gain, et seulement lui. **La retombée est muette** (B183) : `_playEnemyPhase` arme
 `suppressArmorChangeAnimation` sur chaque `EnemyCard` qui en porte, ni « −N », ni son, ni secousse ; le
-voile disparaît à zéro. Avant la vague 5, aucun tour ne la remettait à 0. Seul le Golem d'argile en
-gagnait à la vague 5 (Armure +10, un tour sur deux) ; depuis la vague 6, sur sa branche, le Chevalier
-déchu (Armure +12, un tour sur trois) et la Gargouille animée en pierre (Armure +12, un tour sur deux)
-aussi — vérifié le 2026-12-05 (`grep -l '"armor"' assets/data/enemies/*/enemy.json`).
+voile disparaît à zéro. Cinq ennemis
+en gagnent — le Golem d'argile, le Chevalier déchu, la Gargouille animée en pierre, la Liche mineure et
+le Golem moine — vérifié le 2026-12-16 (`grep -l '"armor"' assets/data/enemies/*/enemy.json`).
 
 **Le Brise-armure** (B169, B181 — même vague) : `break_armor` N retire `min(N, armure)` à l'armure du
 héros par `updateHeroStats`, **et rien d'autre** — ni PV, ni critique, ni Faiblesse, ni Vulnérable, ni
@@ -61,6 +60,12 @@ Chaque coup d'un coup multiple perce. **_Ferveur_ ne reçoit que l'armure réell
 moins après) : rien à 100. Le Chevalier déchu frappe à 100 : 11 dégâts contre 12 d'armure, 11 PV perdus,
 les 12 d'armure gardés.
 
+**La marque** (vague 9, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR,
+de la fusion et du tag du propriétaire — [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md))
+frappe l'armure puis les PV, par la même `EntityStats.takeDamage`. Elle tombe avant que l'armure du héros
+ne retombe : se couvrir au dernier tour du compte à rebours l'absorbe. Elle ne passe pas par
+`RunController.takeDamage` : *Ferveur* n'en reçoit rien.
+
 > [!NOTE]
 > **Son voile est la jauge de l'armure seule, pas des PV** (B15, B16 — vague 1 du bestiaire, sur la
 > branche `feat/v0.6.1-interface-des-ennemis`, [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md)).
@@ -68,6 +73,5 @@ les 12 d'armure gardés.
 > montant atteint depuis que l'armure est tombée à 0 (`ArmorVeil`, `lib/game/systems/armor_veil.dart`) :
 > tout gain devient le nouveau plein, un coup qui entame le laisse, zéro l'efface. 6 d'armure
 > couvrent la barre d'un petit ennemi comme 40 celle d'un boss. Le plein est un état d'affichage de
-> `EnemyCard`, hors de toute règle et de toute sauvegarde. **Dormant jusqu'à la vague 5** : le Golem
-> d'argile, sur sa branche, est le premier ennemi qui gagne de l'armure. Le montant s'écrit en cyan à côté des PV, dans la barre, et dans la fiche
+> `EnemyCard`, hors de toute règle et de toute sauvegarde. Le montant s'écrit en cyan à côté des PV, dans la barre, et dans la fiche
 > de l'ennemi (« Armure 4 », même à 0).

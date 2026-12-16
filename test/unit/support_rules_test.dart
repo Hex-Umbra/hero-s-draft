@@ -135,6 +135,25 @@ void main() {
     expect(rolled.intentTargetId, isNull);
   });
 
+  test('un ennemi qui se soigne lui-meme n est pas un soutien : un soutien '
+      'peut le viser', () {
+    final healer = instance(selfHealerTest, id: 'g');
+    expect(selfHealerTest.isSupport, isFalse);
+
+    final s = shaman();
+    final hurt = wounded(healer, 10);
+    expect(SupportRules.alliesOf(s, [s, hurt]).single.id, 'g');
+    expect(SupportRules.targetOf(s, shamanHeal, [s, hurt]), 'g');
+    expect(SupportRules.targetOf(s, shamanBoost, [s, hurt]), 'g');
+
+    // Lui-même, il ne cherche aucune cible : son soin n'a pas de sélecteur.
+    final selfHeal = hurt.copyWith(currentIntent: selfHealerTest.intents[1]);
+    final board = [selfHeal, brute('a', pv: 10)];
+    expect(identical(SupportRules.settle(board), board), isTrue);
+    expect(SupportRules.targetOf(selfHeal, selfHealerTest.intents[1], board),
+        isNull);
+  });
+
   test('settle : une cible vivante reste ; partie ou nulle, la meme regle '
       'sans seuil ; rend la liste meme sans changement', () {
     final s = shaman().copyWith(currentIntent: shamanHeal, intentTargetId: 'a');

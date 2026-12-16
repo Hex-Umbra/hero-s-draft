@@ -41,7 +41,7 @@ class EnemyCrest extends PositionComponent {
   List<StatusIconPainter> _statuses = const [];
   MorePillPainter? _more;
   List<SupportMark> _shownMarks = const [];
-  List<SupportMarkPainter> _supportMarks = const [];
+  List<BarMedallionPainter> _supportMarks = const [];
 
   /// La pastille sous la souris, qui prend le liseré de l'infobulle (§6.4).
   int? hoveredPip;
@@ -100,7 +100,9 @@ class EnemyCrest extends PositionComponent {
   void setSupportMarks(List<SupportMark> marks) {
     if (listEquals(marks, _shownMarks)) return;
     _shownMarks = marks;
-    _supportMarks = [for (final mark in marks) SupportMarkPainter(mark)];
+    _supportMarks = [
+      for (final mark in marks) BarMedallionPainter.support(mark),
+    ];
   }
 
   void setMarkFiltering(FilterQuality quality) =>

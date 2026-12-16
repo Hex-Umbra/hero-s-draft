@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vague 9, le lot : quatre questions à trancher</title>
+<meta name="claude:search" content="Page de questions illustrée de maquettes pour le jeu Hero's Draft : la marque du Cavalier de la mort, les textes neufs, les gestes et le titre de la hache levée du Bourreau. Chaque question a ses options, leurs coûts et une recommandation, puis une synthèse.">
+<style>
+/* Mise en page : celle de la page de questions de la vague 8 (2026-12-12), sans police téléchargée. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px; margin: 0;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); letter-spacing: 0.01em; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 72ch; }
+.context { color: var(--muted); max-width: 80ch; }
+.options { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; max-width: 94ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.cost { display: block; color: var(--muted); font-size: 0.95rem; margin-top: 2px; }
+.cost b { color: var(--ink); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 94ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 90ch; }
+.assume b { color: var(--ink); }
+ul.settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 94ch; }
+ul.settled li { display: grid; grid-template-columns: 4.2rem 1fr; gap: 12px; align-items: baseline; }
+ul.settled .ref { font-family: var(--font-mono); font-weight: 600; color: var(--accent); font-size: 0.9rem; }
+.swatch { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; vertical-align: -0.1em; border: 1px solid rgba(0,0,0,0.35); margin-right: 3px; }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+figure.wide { flex-basis: 100%; }
+figure.half { flex: 1 1 520px; }
+figure.zoom { flex: 1 1 300px; max-width: 520px; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.where { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+td.same { color: var(--muted); font-style: italic; }
+tr.known td { color: var(--muted); }
+table.summary { min-width: 560px; }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+.allreco { display: inline-grid; gap: 4px; padding: 14px 22px; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent-soft); max-width: 94ch; }
+.allreco .big { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--accent); letter-spacing: 0.02em; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 94ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+section.q > h3 { margin-top: 8px; }
+figure.third { flex: 1 1 300px; max-width: 577px; }
+figure.bulle { flex: 1 1 300px; max-width: 560px; }
+figure.fiche { flex: 1 1 300px; max-width: 400px; }
+figure.fiche.large { max-width: 520px; }
+.frames { display: grid; grid-template-columns: repeat(4, minmax(0, 260px)); gap: 14px; }
+@media (max-width: 720px) { .frames { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+table.nums, table.summary { min-width: 0; }
+table.nums td:not(:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { th, td { padding: 8px 7px; } table.nums { font-size: 0.82rem; } }
+td.where { white-space: normal; min-width: 8.5rem; }
+td i { color: var(--muted); }
+.found { border: 1px solid var(--line); border-left: 3px solid var(--cyan); background: var(--surface); border-radius: 0 8px 8px 0; padding: 14px 18px; max-width: 94ch; display: grid; gap: 8px; }
+.found .lab { font-family: var(--font-display); font-weight: 700; color: var(--cyan); font-size: 1.05rem; }
+.found ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 8px; }
+.frames figure { align-content: start; }
+.low { text-transform: none; }
+@media (max-width: 720px) {
+  table.texts { min-width: 0; display: block; }
+  table.texts thead { display: none; }
+  table.texts tbody, table.texts tr, table.texts td { display: block; border: 0; padding: 0; }
+  table.texts tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  table.texts td + td { margin-top: 4px; }
+  table.texts td:nth-child(3) { color: var(--muted); }
+}
+section.q, footer { grid-template-columns: minmax(0, 1fr); }
+footer code { overflow-wrap: anywhere; }
+table.summary a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 9 · le tier 5 · 0.6.9 · fichier de lot</p>
+  <h1>Le lot de la vague 9 : quatre questions à trancher</h1>
+  <div class="prose">
+    <p>Le fichier de lot laisse quatre questions ouvertes : la marque du Cavalier de la mort, les textes neufs, les gestes, et le titre du tour où le Bourreau lève sa hache. Les recommandations y sont déjà appliquées : si vous les gardez, seules changent les petites corrections de texte signalées en P2.</p>
+    <p>Les nombres sont ceux d'un <b>combat normal de l'acte 21</b>, calculés sur les règles du jeu. Le Paladin et ses 220 PV sont un exemple.</p>
+    <p><b>Pour répondre</b> : « tout recommandé », ou la question et la lettre, par exemple « P1 b, Q4 a ».</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#p1">P1 l'état du Cavalier</a><a href="#p2">P2 les textes</a><a href="#p3">P3 les gestes</a><a href="#q4">Q4 le titre de l'élan</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<section class="q" id="p1">
+  <div class="qhead">
+    <p class="qnum">P1</p>
+    <h3>Ce que l'état du Cavalier change à sa marque, quand il la pose</h3>
+  </div>
+  <p class="context">Rappel de ce qui est acquis : la marque vaut 342, elle frappe à la fin du deuxième tour du héros, et son montant ne bouge plus une fois posée (B276, B281). Reste à dire ce qui compte <b>au moment de la pose</b> : la Puissance qu'un Chaman a donnée au Cavalier, et la Faiblesse que le héros lui a mise.</p>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Les deux comptent</b>, comme pour un coup. Affaiblir le Cavalier le tour où il marque réduit la marque. <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : la pastille du Cavalier ne montre pas la Faiblesse, exactement comme celle d'un coup aujourd'hui. Il annonce 342, le héros reçoit 171. Pour un coup, l'écart passe en un instant ; ici, la languette le laisse sous les yeux deux tours.</span></span></li>
+    <li><span class="letter">b</span><span><b>La Puissance seule.</b> La Faiblesse n'y change rien.
+      <span class="cost"><b>Ce qu'elle coûte</b> : deux règles pour un même ennemi. La Faiblesse réduit sa Charge, pas sa marque, et le joueur qui l'a affaibli pour rien ne le découvre qu'après.</span></span></li>
+    <li><span class="letter">c</span><span><b>Ni l'une ni l'autre</b> : 342, quoi qu'il arrive.
+      <span class="cost"><b>Ce qu'elle coûte</b> : le renfort d'un Chaman monte sa Charge, pas sa marque. Et B281 dit que la marque « suit l'attaque, comme un coup » : c s'en écarte le plus.</span></span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : <span class="low">a</span></span><p>Une seule règle à retenir : ce qui change un coup change la marque. Elle donne aussi au joueur une réponse de plus que l'Armure.</p></div>
+
+  <h3>Rien de spécial</h3>
+  <div class="grid">
+    <figure class="third"><div class="frame"><img src="p1_rien.png" alt="Le Cavalier annonce 342 ; le héros porte une languette au crâne à 342 et un médaillon ambre, 2." width="577" height="281" loading="lazy"></div><figcaption><b>a, b et c</b> : 342 annoncé, 342 porté. La languette dit combien, le médaillon dit dans combien de tours.</figcaption></figure>
+  </div>
+
+  <h3>Le Cavalier affaibli : 2 points de Faiblesse, −50 %</h3>
+  <div class="grid">
+    <figure class="third"><div class="frame"><img src="p1_a_faible.png" alt="Option a : il annonce 342, la fleur fanée 2 sous sa barre ; le héros porte 171." width="577" height="281" loading="lazy"></div><figcaption><b>a</b> : 342 annoncé, <b>171</b> porté. Seule la fleur fanée, sous sa barre, explique l'écart.</figcaption></figure>
+    <figure class="third"><div class="frame"><img src="p1_b_faible.png" alt="Option b : il annonce 342, le héros porte 342." width="577" height="281" loading="lazy"></div><figcaption><b>b</b> : 342 annoncé, 342 porté.</figcaption></figure>
+    <figure class="third"><div class="frame"><img src="p1_c_faible.png" alt="Option c : il annonce 342, le héros porte 342." width="577" height="281" loading="lazy"></div><figcaption><b>c</b> : 342 annoncé, 342 porté.</figcaption></figure>
+  </div>
+
+  <h3>Le Cavalier renforcé par un Chaman : Puissance +38</h3>
+  <div class="grid">
+    <figure class="third"><div class="frame"><img src="p1_a_chaman.png" alt="Option a : il annonce 380, l'éclair 38 sous sa barre ; le héros porte 380." width="577" height="281" loading="lazy"></div><figcaption><b>a</b> : 380 annoncé, 380 porté.</figcaption></figure>
+    <figure class="third"><div class="frame"><img src="p1_b_chaman.png" alt="Option b : il annonce 380, le héros porte 380." width="577" height="281" loading="lazy"></div><figcaption><b>b</b> : 380 annoncé, 380 porté.</figcaption></figure>
+    <figure class="third"><div class="frame"><img src="p1_c_chaman.png" alt="Option c : il annonce 342 malgré l'éclair 38 ; le héros porte 342." width="577" height="281" loading="lazy"></div><figcaption><b>c</b> : 342 annoncé, 342 porté, malgré le +38 sous sa barre.</figcaption></figure>
+  </div>
+
+  <h3>Le pire cas : renforcé et affaibli</h3>
+  <div class="grid">
+    <figure class="third"><div class="frame"><img src="p1_a_deux.png" alt="Option a : il annonce 380, le héros porte 190." width="577" height="281" loading="lazy"></div><figcaption><b>a</b> : 380 annoncé, <b>190</b> porté. L'écart le plus grand.</figcaption></figure>
+    <figure class="third"><div class="frame"><img src="p1_b_deux.png" alt="Option b : il annonce 380, le héros porte 380." width="577" height="281" loading="lazy"></div><figcaption><b>b</b> : 380 annoncé, 380 porté.</figcaption></figure>
+    <figure class="third"><div class="frame"><img src="p1_c_deux.png" alt="Option c : il annonce 342, le héros porte 342." width="577" height="281" loading="lazy"></div><figcaption><b>c</b> : 342 annoncé, 342 porté.</figcaption></figure>
+    <figure class="wide"><div class="frame"><img src="p1_a_pire_plateau.png" alt="Cinq ennemis. Au centre, le Cavalier annonce 380 ; le héros porte une languette à 190, deux autres altérations, « +1 », et un médaillon rouge à 1." width="1920" height="1080" loading="lazy"></div><figcaption><b>Le même, en plein combat, sous a.</b> La marque de 190 tombe ce soir (médaillon rouge) ; le Cavalier annonce déjà la suivante, à 380. La marque passe en tête des languettes : la quatrième altération du héros, ici 9 de Feu, se range sous le « +1 ».</figcaption></figure>
+  </div>
+
+  <h3>Tous les nombres</h3>
+  <div class="tablewrap"><table class="nums">
+    <thead><tr><th>Le Cavalier est…</th><th class="low">a : annoncé → porté</th><th class="low">b</th><th class="low">c</th></tr></thead>
+    <tbody>
+<tr><td>comme d'habitude</td><td>342 → 342</td><td>342 → 342</td><td>342 → 342</td></tr>
+<tr><td>affaibli, 1 point (−25 %)</td><td>342 → <b>257</b></td><td>342 → 342</td><td>342 → 342</td></tr>
+<tr><td>affaibli, 2 points (−50 %, le plafond)</td><td>342 → <b>171</b></td><td>342 → 342</td><td>342 → 342</td></tr>
+<tr><td>renforcé par un Chaman (+38)</td><td>380 → 380</td><td>380 → 380</td><td>342 → 342</td></tr>
+<tr><td>renforcé, et 1 point de Faiblesse</td><td>380 → <b>285</b></td><td>380 → 380</td><td>342 → 342</td></tr>
+<tr><td>renforcé, et 2 points de Faiblesse</td><td>380 → <b>190</b></td><td>380 → 380</td><td>342 → 342</td></tr>
+    </tbody></table></div>
+
+  <div class="found"><span class="lab">Ce que la maquette révèle, et que le fichier de lot ne dit pas</span>
+    <ul>
+      <li><b>Sous a et b, un renfort de dernière minute ne se voit pas.</b> Un Chaman placé à gauche du Cavalier agit avant lui : la pastille disait 342 pendant votre tour, la languette dira 380. Un coup fait déjà pareil. Le fichier de lot écrit que, sous b, les deux nombres sont « toujours » égaux : ce n'est donc pas tout à fait vrai.</li>
+      <li><b>Les renforts s'additionnent.</b> Ils durent tout le combat : après trois renforts, la marque vaut 456 sous a et b. Elle reste à 342 sous c.</li>
+      <li><b>Seul le Paladin peut affaiblir aujourd'hui</b> : Édit, Réprimande et Sommation, et l'amélioration Sentence de Châtiment. Pour le Mage et le Berserker, a et b sont la même chose.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="q" id="p2">
+  <div class="qhead">
+    <p class="qnum">P2</p>
+    <h3>Les textes neufs, en français et en anglais</h3>
+  </div>
+  <p class="context">Les noms des cinq ennemis sont acquis (B275). Restent les mots de la marque, de l'élan, du soin de soi et des phases du Démon.</p>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Tels quels</b> : « Marque » · <i>Mark</i>, et les phrases du tableau. <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : le Mage a déjà un passif, « Marque du Mage », qui rend Vulnérable. Deux « marques » sans rapport vivent dans le jeu, l'une au héros, l'autre à un ennemi.</span></span></li>
+    <li><span class="letter">b</span><span><b>Les mêmes, mais « Marque de mort »</b> · <i>Death Mark</i>.
+      <span class="cost"><b>Ce qu'elle coûte</b> : le nom annonce une mort, alors que l'Armure suffit à l'arrêter. Seul le titre change : la phrase dit toujours « marquera le héros ».</span></span></li>
+    <li><span class="letter">c</span><span><b>Vos mots.</b>
+      <span class="cost"><b>Ce qu'elle coûte</b> : il les faut dans les deux langues, ou le français seul, à traduire ensuite.</span></span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : <span class="low">a</span></span><p>Le mot est court, et les deux marques ne se croisent pas : celle du Mage se lit dans son passif, celle du Cavalier a son icône, sa languette et son médaillon.</p></div>
+
+  <h3>L'infobulle de la marque</h3>
+  <div class="grid">
+    <figure class="bulle"><div class="frame"><img src="p2_bulle_marque_a.png" alt="Marque : 342. À son tour, Cavalier de la mort marquera le héros : 342 dégâts à la fin de son deuxième tour." width="660" height="286" loading="lazy"></div><figcaption><b>a</b> : « Marque ».</figcaption></figure>
+    <figure class="bulle"><div class="frame"><img src="p2_bulle_marque_b.png" alt="Marque de mort : 342, la même phrase." width="660" height="286" loading="lazy"></div><figcaption><b>b</b> : « Marque de mort ».</figcaption></figure>
+  </div>
+
+  <h3>Les autres infobulles</h3>
+  <div class="grid">
+    <figure class="bulle"><div class="frame"><img src="p2_bulle_soin.png" alt="Soin : +228. À son tour, Liche mineure se soignera de 228 PV." width="660" height="286" loading="lazy"></div><figcaption>La Liche se soigne. L'infobulle du Bourreau est en Q4.</figcaption></figure>
+    <figure class="bulle"><div class="frame"><img src="p2_bulle_pire.png" alt="La marque d'un Cavalier champion, au bord gauche d'un plateau de cinq : 616 dégâts, la phrase tient sur deux lignes." width="660" height="286" loading="lazy"></div><figcaption><b>Le pire cas</b> : la plus longue phrase, sur un Cavalier champion (616), au bord d'un plateau de cinq. Elle tient sur deux lignes.</figcaption></figure>
+  </div>
+
+  <h3>Les fiches</h3>
+  <div class="grid">
+    <figure class="fiche"><div class="frame"><img src="p2_fiche_cavalier_a.png" alt="La fiche du Cavalier : 342, Marque, « Marquera le héros : 342 dégâts à la fin de son deuxième tour. », puis son Esquive." width="668" height="608" loading="lazy"></div><figcaption><b>a</b>, la fiche du Cavalier.</figcaption></figure>
+    <figure class="fiche"><div class="frame"><img src="p2_fiche_cavalier_b.png" alt="La même fiche, titrée Marque de mort." width="668" height="608" loading="lazy"></div><figcaption><b>b</b>, la même.</figcaption></figure>
+    <figure class="fiche"><div class="frame"><img src="p2_fiche_liche.png" alt="La fiche de la Liche : +228, Soin, « Se soignera de 228 PV. »" width="668" height="396" loading="lazy"></div><figcaption>La Liche.</figcaption></figure>
+    <figure class="fiche"><div class="frame"><img src="p2_fiche_demon.png" alt="La fiche du Démon debout : sa phase en cours, puis « Sous 34 % de ses PV, il se déchaîne : Griffes 209×2, puis Ruée 456. »" width="668" height="512" loading="lazy"></div><figcaption><b>Le pire cas d'un ennemi</b> : le Démon debout, sa phase en cours et la suivante.</figcaption></figure>
+  </div>
+
+  <h3>La fiche du héros, sous deux marques</h3>
+  <div class="grid">
+    <figure class="fiche large"><div class="frame"><img src="p2_fiche_heros_a.png" alt="Altérations du héros : Marque 342, encore 1 tour ; Marque 380, encore 2 tours ; chacune avec sa phrase." width="808" height="550" loading="lazy"></div><figcaption><b>a</b> : deux marques de dates différentes, l'une renforcée.</figcaption></figure>
+    <figure class="fiche large"><div class="frame"><img src="p2_fiche_heros_b.png" alt="Les mêmes, nommées Marque de mort." width="808" height="550" loading="lazy"></div><figcaption><b>b</b> : les mêmes. La ligne du titre tient encore.</figcaption></figure>
+  </div>
+
+  <h3>Tous les textes</h3>
+  <div class="tablewrap"><table class="texts">
+    <thead><tr><th>Où</th><th>Français</th><th>English</th></tr></thead>
+    <tbody>
+<tr><td class="where">La marque, son nom</td><td>Marque<br><i>b : Marque de mort</i></td><td>Mark<br><i>b: Death Mark</i></td></tr>
+<tr><td class="where">Titre de l'infobulle</td><td>Marque : 342</td><td>Mark: 342</td></tr>
+<tr><td class="where">Infobulle</td><td>À son tour, {ennemi} marquera le héros : 342 dégâts à la fin de son deuxième tour.</td><td>On its turn, {enemy} will mark the hero: 342 damage at the end of their second turn.</td></tr>
+<tr><td class="where">Infobulle, délai d'un tour</td><td>… 342 dégâts à la fin de son prochain tour.</td><td class="same">absent du fichier de lot ; proposé : … at the end of their next turn.</td></tr>
+<tr><td class="where">Sur le héros</td><td>Frappera pour 342 dégâts à la fin de son 2e tour, celui-ci compris ; l'Armure l'absorbe.</td><td>Will strike for 342 damage at the end of their 2nd turn, this one included; Armor absorbs it.</td></tr>
+<tr><td class="where">Sur le héros, dernier tour</td><td>Frappera pour 342 dégâts à la fin de ce tour ; l'Armure l'absorbe.</td><td>Will strike for 342 damage at the end of this turn; Armor absorbs it.</td></tr>
+<tr><td class="where">L'élan, son nom</td><td>Élan<br>Au Bourreau : Hache levée</td><td>Wind-up<br>Executioner: Raised Axe</td></tr>
+<tr><td class="where">Infobulle de l'élan</td><td>À son tour, {ennemi} prépare son coup : il frappera pour 570 dégâts au tour d'après.<br>À plusieurs coups : « 3×2 dégâts ».</td><td>On its turn, {enemy} winds up: it will strike for 570 damage the turn after.</td></tr>
+<tr><td class="where">Le soin de soi</td><td>À son tour, {ennemi} se soignera de 228 PV.</td><td>On its turn, {enemy} will heal itself for 228 HP.</td></tr>
+<tr><td class="where">Démon, sous 67 %</td><td>il se relève<br>État : Debout<br>Cri : Il se relève !</td><td>it rises<br>State: Standing<br>Shout: It rises!</td></tr>
+<tr><td class="where">Démon, sous 34 %</td><td>il se déchaîne<br>État : Déchaîné<br>Cri : Déchaîné !</td><td>it breaks loose<br>State: Unchained<br>Shout: Unchained!</td></tr>
+<tr><td class="where">Ses coups nommés</td><td>Coup de cornes<br>Griffes<br>Ruée</td><td>Horn Strike<br>Claws<br>Rush</td></tr>
+    </tbody></table></div>
+  <p class="assume"><b>Les phrases des fiches</b> ne sont pas écrites dans le fichier de lot. Elles sont ici déduites de l'infobulle, sans « À son tour », comme le jeu le fait partout : « Marquera le héros… », « Prépare son coup… », « Se soignera… ».</p>
+
+  <div class="found"><span class="lab">Ce que la maquette révèle, et que le fichier de lot ne dit pas</span>
+    <ul>
+      <li><b>« Son deuxième tour » est ambigu.</b> La phrase commence par « À son tour », celui du Cavalier, et finit par « son deuxième tour », celui du héros. L'anglais n'a pas ce défaut. <b>Sous a comme sous b, la phrase du jeu sera donc « … 342 dégâts à la fin du deuxième tour du héros »</b> (ou « du prochain tour du héros »), et non celle des images.</li>
+      <li><b>L'explication ne se lit que dans la fiche du héros.</b> Au plateau, la languette montre un crâne et un nombre, comme le Poison montre sa fiole : il faut ouvrir la fiche pour apprendre que l'Armure l'arrête.</li>
+      <li><b>Au-delà de deux tours, il n'y a pas de texte.</b> Aucun ennemi n'en a besoin aujourd'hui ; un boss à trois tours demanderait une phrase de plus.</li>
+      <li><b>Un point-virgule seul en début de ligne</b>, dans la fiche du héros, quand la marque a deux tours devant elle : à corriger au moment d'écrire le texte, quelle que soit l'option.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="q" id="p3">
+  <div class="qhead">
+    <p class="qnum">P3</p>
+    <h3>Le geste de la marque et celui de la hache levée</h3>
+  </div>
+  <p class="context">Aucun effet animé neuf dans cette vague (B282) : il faut choisir parmi les gestes d'aujourd'hui. Le jeu en a deux qui conviennent. <b>L'attaque</b> : l'ennemi fonce vers le héros et revient, en un quart de seconde, avec le son d'une attaque. <b>Le renfort</b> : il ne bouge pas, deux épées croisées montent au-dessus de lui et s'effacent, sans aucun son.</p>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Le Cavalier joue l'attaque, le Bourreau joue le renfort.</b> <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : le Cavalier fonce, on entend un coup, mais le héros ne perd rien et ne tremble pas. La première fois, cela peut passer pour un coup raté ; seuls la languette et le médaillon disent le contraire.</span></span></li>
+    <li><span class="letter">b</span><span><b>Les deux jouent le renfort.</b>
+      <span class="cost"><b>Ce qu'elle coûte</b> : les épées d'un renfort annoncent alors un effet hostile. Et la marque se pose en silence, sans que rien n'aille vers le héros : 342 dégâts à venir peuvent passer inaperçus.</span></span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : <span class="low">a</span></span><p>Le geste dit qui est visé. Le Cavalier va vers le héros, qui reçoit quelque chose ; le Bourreau reste à sa place, il se prépare.</p></div>
+
+  <h3>Le Cavalier sous a : l'attaque</h3>
+  <div class="frames">
+    <figure><div class="frame"><img src="p3_a_cavalier_1.png" alt="Le Cavalier annonce 342." width="320" height="744" loading="lazy"></div><figcaption><b>1.</b> Il annonce la marque.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_a_cavalier_2.png" alt="Le Cavalier a avancé de 50 pixels vers le héros." width="320" height="744" loading="lazy"></div><figcaption><b>2.</b> À 0,1 s, il fonce, avec le son d'une attaque.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_a_cavalier_3.png" alt="Il revient ; la languette 342 et le médaillon 2 paraissent sur le héros." width="320" height="744" loading="lazy"></div><figcaption><b>3.</b> À 0,2 s, il revient ; la languette et le médaillon paraissent.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_a_cavalier_4.png" alt="Au tour suivant, il annonce une attaque de 285." width="320" height="744" loading="lazy"></div><figcaption><b>4.</b> À votre tour, il annonce sa Charge, 285.</figcaption></figure>
+  </div>
+
+  <h3>Le Cavalier sous b : le renfort</h3>
+  <div class="frames">
+    <figure><div class="frame"><img src="p3_b_cavalier_1.png" alt="Le Cavalier annonce 342." width="320" height="744" loading="lazy"></div><figcaption><b>1.</b> Il annonce la marque.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_b_cavalier_2.png" alt="Deux épées croisées paraissent au-dessus de sa pastille ; il ne bouge pas." width="320" height="744" loading="lazy"></div><figcaption><b>2.</b> À 0,1 s, les épées paraissent, sans son.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_b_cavalier_3.png" alt="Les épées touchent le haut de l'écran ; la languette et le médaillon sont sur le héros." width="320" height="744" loading="lazy"></div><figcaption><b>3.</b> À 0,3 s, elles montent ; la languette et le médaillon sont là.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_b_cavalier_4.png" alt="Au tour suivant, il annonce une attaque de 285." width="320" height="744" loading="lazy"></div><figcaption><b>4.</b> À votre tour, il annonce sa Charge, 285.</figcaption></figure>
+  </div>
+
+  <h3>Le Bourreau, sous a comme sous b : le renfort</h3>
+  <div class="frames">
+    <figure><div class="frame"><img src="p3_bourreau_1.png" alt="Le Bourreau annonce 570 par un sablier ambre." width="320" height="744" loading="lazy"></div><figcaption><b>1.</b> Le sablier annonce 570.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_bourreau_2.png" alt="Deux épées croisées paraissent au-dessus de sa pastille." width="320" height="744" loading="lazy"></div><figcaption><b>2.</b> À 0,1 s, les épées paraissent, sans son.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_bourreau_3.png" alt="Les épées touchent le haut de l'écran ; rien ne change sur le héros." width="320" height="744" loading="lazy"></div><figcaption><b>3.</b> À 0,3 s, elles montent ; rien d'autre ne change.</figcaption></figure>
+    <figure><div class="frame"><img src="p3_bourreau_4.png" alt="Au tour suivant, il annonce une attaque de 570." width="320" height="744" loading="lazy"></div><figcaption><b>4.</b> À votre tour, le coup de 570 est annoncé.</figcaption></figure>
+  </div>
+
+  <div class="found"><span class="lab">Ce que la maquette révèle, et que le fichier de lot ne dit pas</span>
+    <ul>
+      <li><b>Les épées sortent par le haut de l'écran.</b> Ces deux ennemis sont si grands que leur pastille touche presque le bord : les épées disparaissent en une demi-seconde, au lieu d'une seconde. C'est vrai du Bourreau sous les deux options, du Cavalier sous b.</li>
+      <li><b>Les épées disent « Puissance gagnée ».</b> Le Bourreau n'en gagne pas : aucune icône de Puissance ne suit sous sa barre. Sa pastille, elle, dit juste.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="q" id="q4">
+  <div class="qhead">
+    <p class="qnum">Q4</p>
+    <h3>Le titre du tour où le Bourreau lève sa hache</h3>
+  </div>
+  <p class="context">La pastille est la même sous les deux options : un sablier ambre et 570 (B278). La question ne porte que sur le titre, dans l'infobulle et dans la fiche. <b>Attention : a ajoute une exception à une règle que vous avez acceptée</b>, B180, où l'infobulle garde le nom générique du type d'intention.</p>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>« Hache levée »</b>, le nom propre de ce tour, en titre de l'infobulle et de la fiche. <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : l'exception à B180, pour l'élan seul. Au tour suivant, le coup reprend le titre générique, « Attaque Dévastatrice » : le nom « Exécution » ne se lit nulle part. Et le dessin ne change pas d'un tour à l'autre : il porte sa hache à l'épaule les deux fois.</span></span></li>
+    <li><span class="letter">b</span><span><b>« Élan : 570 »</b>, le nom générique, que tout ennemi à élan partagera.
+      <span class="cost"><b>Ce qu'elle coûte</b> : « Hache levée » ne se lit nulle part dans le jeu. Et « élan » évoque une course plus qu'une menace ; c'est la phrase, dessous, qui explique.</span></span></li>
+  </ul>
+  <div class="reco"><span class="lab">Recommandation : <span class="low">a</span></span><p>C'est le titre de la maquette que vous avez acceptée avec B278, et il dit ce que l'ennemi fait. Un boss qui reprendra ce mécanisme aura son propre nom, ou « Élan » s'il n'en a pas.</p></div>
+
+  <h3>L'infobulle</h3>
+  <div class="grid">
+    <figure class="bulle"><div class="frame"><img src="q4_bulle_a.png" alt="Hache levée : 570. À son tour, Bourreau prépare son coup : il frappera pour 570 dégâts au tour d'après." width="660" height="286" loading="lazy"></div><figcaption><b>a</b> : « Hache levée : 570 ».</figcaption></figure>
+    <figure class="bulle"><div class="frame"><img src="q4_bulle_b.png" alt="Élan : 570, la même phrase." width="660" height="286" loading="lazy"></div><figcaption><b>b</b> : « Élan : 570 ».</figcaption></figure>
+  </div>
+  <h3>La fiche</h3>
+  <div class="grid">
+    <figure class="fiche"><div class="frame"><img src="q4_fiche_a.png" alt="La fiche du Bourreau : 570, Hache levée, « Prépare son coup : il frappera pour 570 dégâts au tour d'après. »" width="668" height="428" loading="lazy"></div><figcaption><b>a</b> : « Hache levée ».</figcaption></figure>
+    <figure class="fiche"><div class="frame"><img src="q4_fiche_b.png" alt="La même fiche, titrée Élan." width="668" height="428" loading="lazy"></div><figcaption><b>b</b> : « Élan ».</figcaption></figure>
+    <figure class="fiche"><div class="frame"><img src="q4_fiche_coup.png" alt="La fiche au tour du coup : 570, Attaque Dévastatrice, « Attaquera le héros pour 570 dégâts. »" width="668" height="396" loading="lazy"></div><figcaption><b>Au tour suivant, a comme b</b> : le coup, sous son titre générique.</figcaption></figure>
+  </div>
+  <p class="assume"><b>Un mot a changé depuis la maquette acceptée.</b> Elle écrivait « Lève sa hache : il frappera… » ; le fichier de lot écrit « prépare son coup : il frappera… », pour que la phrase serve à tout ennemi. Sous b, plus aucun mot ne parle donc de la hache.</p>
+</section>
+
+<section class="q" id="synthese">
+  <div class="qhead"><p class="qnum">Synthèse</p><h3>Les recommandations</h3></div>
+  <div class="tablewrap"><table class="summary">
+    <thead><tr><th>Question</th><th>Recommandation</th></tr></thead>
+    <tbody>
+<tr><td><a href="#p1">P1</a></td><td><b>a</b> : la Puissance reçue et la Faiblesse du Cavalier comptent dans sa marque, comme dans un coup.</td></tr>
+<tr><td><a href="#p2">P2</a></td><td><b>a</b> : « Marque » · <i>Mark</i>, et les textes du tableau.</td></tr>
+<tr><td><a href="#p3">P3</a></td><td><b>a</b> : le Cavalier joue le geste d'attaque, le Bourreau celui d'un renfort.</td></tr>
+<tr><td><a href="#q4">Q4</a></td><td><b>a</b> : « Hache levée » en titre, une exception à B180 pour l'élan seul.</td></tr>
+    </tbody></table></div>
+  <div class="allreco" role="note" aria-label="Comment répondre">
+    <span class="big">Tout recommandé</span>
+    <span>ou seulement ce qui change, par exemple « P1 b, Q4 a » : le reste suit la recommandation.</span>
+  </div>
+</section>
+
+<footer>
+  <p><b>Ce sont des maquettes, pas des captures du jeu.</b> La marque, l'élan et le soin de soi n'existent pas encore : ils sont dessinés d'après le fichier de lot, dans la scène, les couleurs et les tailles du jeu actuel. Les gestes de P3 sont des images arrêtées, d'après les durées du jeu.</p>
+  <p>Les images viennent de <code>maquettes_lot9.py</code>, à côté de cette page. Les questions sont celles du fichier de lot de la vague 9 (<code>docs/chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md</code>, §2.4) ; les décisions citées, celles du cadrage du bestiaire, §1.</p>
+</footer>
+</div>
+</body>
+</html>

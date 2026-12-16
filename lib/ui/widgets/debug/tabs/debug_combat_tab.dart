@@ -208,6 +208,32 @@ class DebugCombatTab extends ConsumerWidget {
           child: const Text('Retirer les bonus'),
         ),
         const Divider(),
+        Text(
+          'Marque (${DebugActions.markValue} a ${DebugActions.markTurns} tours)',
+        ),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('Heros :'),
+            TextButton(
+              onPressed: () => DebugActions.poseMark(ref.read),
+              child: const Text('+ Marque'),
+            ),
+          ],
+        ),
+        for (var i = 0; i < enemies.length; i++)
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('${i + 1}. ${enemies[i].data.nameFr} :'),
+              TextButton(
+                onPressed: () =>
+                    DebugActions.poseMark(ref.read, enemyId: enemies[i].id),
+                child: const Text('+ Marque'),
+              ),
+            ],
+          ),
+        const Divider(),
         const Text('Charges'),
         _PoseButtons(
           label: 'Heros',

@@ -143,6 +143,35 @@ void main() {
       ]) {
         expect(StatusFamily.of(id), StatusFamily.lasting, reason: id);
       }
+      expect(StatusFamily.of('mark'), StatusFamily.deadline);
+    });
+
+    test('une marque ne vieillit avec aucune des deux familles, et une marque '
+        'a 0 y survit', () {
+      final stats = EntityStats(
+        maxPv: 50,
+        currentPv: 50,
+        armure: 0,
+        might: 0,
+        statuses: [
+          status('mark', 20, 2),
+          status('mark', 30, 0),
+          status('poison', 3, 1),
+          status('weakness', 1, 1),
+        ],
+      );
+      // (famille demandee, l autre entree qui reste).
+      for (final (family, other) in [
+        (StatusFamily.periodic, 'weakness'),
+        (StatusFamily.lasting, 'poison'),
+      ]) {
+        final ticked = stats.tickStatuses(const {}, family: family);
+        expect(
+          ticked.statuses.map((s) => (s.id, s.duration)),
+          [('mark', 2), ('mark', 0), (other, 1)],
+          reason: family.name,
+        );
+      }
     });
 
     test('tickStatuses ne vieillit que la famille demandee, les charges jamais',

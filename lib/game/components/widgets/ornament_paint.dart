@@ -14,43 +14,75 @@ abstract final class OrnamentColors {
   static const Color cyan = Color(0xFF00E5FF);
   static const Color ink = Color(0xFF0A080E);
 
-  /// Le fond sombre des pastilles d'intention et des marques du soutien.
+  /// Le fond sombre des pastilles d'intention et des médaillons des barres.
   static const Color pipFill = Color(0xEB0C0A10);
+
+  /// Le compte à rebours de la marque à son dernier tour : son rouge et son
+  /// fond (`maquettes_tier5.py:42`, `:170`).
+  static const Color lastTurn = Color(0xFFFF5252);
+  static const Color lastTurnFill = Color(0xF53C080C);
 }
 
-/// La marque d'un soutien sur sa cible (A19, B240) : un disque sombre cerné
-/// d'encre, son anneau et son icône à la couleur de la pastille du soutien
-/// (`maquettes_lot8.py:99-113`).
-class SupportMarkPainter {
-  SupportMarkPainter(SupportMark mark)
-      : _color = mark.color,
-        _icon = Glyph.icon(mark.icon, supportMarkIconSize, mark.color);
+/// Un médaillon à droite d'une barre : un disque cerné d'encre, son anneau,
+/// et au centre une icône ou un nombre, à la couleur de l'anneau.
+class BarMedallionPainter {
+  BarMedallionPainter._({
+    required Color color,
+    required Color fill,
+    required void Function(Canvas canvas, Offset center) paintCenter,
+  })  : _color = color,
+        _fill = fill,
+        _paintCenter = paintCenter;
+
+  /// La marque d'un soutien sur sa cible (A19, B240), à l'icône et à la
+  /// couleur de la pastille du soutien (`maquettes_lot8.py:99-113`).
+  BarMedallionPainter.support(SupportMark mark)
+      : this._(
+          color: mark.color,
+          fill: OrnamentColors.pipFill,
+          paintCenter: Glyph.icon(mark.icon, supportMarkIconSize, mark.color)
+              .paintCentered,
+        );
+
+  /// Le compte à rebours de la marque (bestiaire, vague 9, A30, B277) : les
+  /// tours restants, en ambre, puis en rouge au dernier.
+  factory BarMedallionPainter.countdown(int turns) {
+    final last = turns <= 1;
+    final color = last ? OrnamentColors.lastTurn : OrnamentColors.amber;
+    return BarMedallionPainter._(
+      color: color,
+      fill: last ? OrnamentColors.lastTurnFill : OrnamentColors.pipFill,
+      paintCenter: OutlinedLabel(
+        '$turns',
+        fontSize: countdownFontSize,
+        color: color,
+      ).paintCentered,
+    );
+  }
 
   final Color _color;
-  final Glyph _icon;
+  final Color _fill;
+  final void Function(Canvas canvas, Offset center) _paintCenter;
 
-  /// [rect] est celui de `EnemyStackLayout.supportMark`, cerne compris.
+  /// [rect] est celui de la mise en page, cerne compris.
   void paint(Canvas canvas, Rect rect) {
     final center = rect.center;
+    final radius = rect.width / 2 - barMedallionInk;
     canvas.drawCircle(
       center,
-      supportMarkRadius + supportMarkInk,
+      radius + barMedallionInk,
       Paint()..color = OrnamentColors.ink,
     );
+    canvas.drawCircle(center, radius, Paint()..color = _fill);
     canvas.drawCircle(
       center,
-      supportMarkRadius,
-      Paint()..color = OrnamentColors.pipFill,
-    );
-    canvas.drawCircle(
-      center,
-      supportMarkRadius - supportMarkRing / 2,
+      radius - barMedallionRing / 2,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = supportMarkRing
+        ..strokeWidth = barMedallionRing
         ..color = _color,
     );
-    _icon.paintCentered(canvas, center);
+    _paintCenter(canvas, center);
   }
 }
 

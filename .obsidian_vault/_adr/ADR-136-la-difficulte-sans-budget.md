@@ -35,6 +35,8 @@ la décision ci-dessous et sa formule des PV, 1 + 0,7 × (m − 1), se lisent av
 
 **Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, dans `main` depuis le 2026-12-13, fusionnée et taguée `v0.6.8`) : deux lignes de familles, le soin vers un allié en famille PV, la Puissance donnée à un allié en famille attaque. Le poids du champion (`champion.weight`) vaut **1,5** depuis le 2026-12-10 (`735518c5`, PR #81, hors des vagues).
 
+**Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : trois lignes de familles — la marque suit l'attaque, sa durée telle qu'écrite ; le soin de soi suit les PV ; l'élan reste tel qu'écrit.
+
 ### Contexte
 
 Quatre playtests du 08/12 sur la partie 1 de la vague ont amendé ADR-134 trois fois (B226 à B228) sans

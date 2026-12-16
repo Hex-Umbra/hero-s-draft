@@ -49,7 +49,7 @@ héros à un nœud, `EncounterRecord` la rencontre composée.
 | `kill_death_ratio` | tours pour mourir sur tours pour tuer, d'un combat |
 | `combat_turns` | les tours d'un combat — **en alerte** à l'élite et au boss depuis la vague 7 (B209) |
 | `never_acted` | la part des combats gagnés avant toute action ennemie |
-| `wear` | l'usure, **brute** depuis la vague 7 : les PV perdus sous les coups, après l'Armure, sans soins déduits, ticks de Poison et de Feu ennemis compris (B213) ; les PV payés pour une carte en cellule `paid`, l'usure nette en cellule `net`, sans cible |
+| `wear` | l'usure, **brute** depuis la vague 7 : les PV perdus sous les coups, après l'Armure, sans soins déduits, ticks de Poison et de Feu ennemis et marques compris (B213) ; les PV payés pour une carte en cellule `paid`, l'usure nette en cellule `net`, sans cible |
 | `peak` | *vague 7* : le plus gros total de dégâts bruts, avant l'Armure, subi sur une phase ennemie, sur les PV max — jugé sur la moyenne des pics de l'acte ; une cellule « pic max », sans cible (B212, S13) |
 | `armor_absorbed` | la part des dégâts bruts arrêtés par l'Armure |
 | `power_ratio` | le rapport de puissance du héros — **sa formule vit ici depuis la vague 7** (`ActReportRules.playerPower`, `expectedPower`), le moteur n'en ayant plus besoin ; `priceToBudget` est parti |

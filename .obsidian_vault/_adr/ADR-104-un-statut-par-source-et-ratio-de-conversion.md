@@ -31,6 +31,8 @@ livré sur la branche `feat/v0.6.1-interface-des-ennemis`, test du propriétaire
 et du tag du propriétaire) : les languettes d'un ennemi et du héros montrent une entrée par statut
 porté, clé `id` + source ; l'affichage ne suppose plus une entrée par `id`.
 
+**Amendé le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : sa règle de fusion (D1) a une exception, la marque — deux marques ne fusionnent jamais, même égales, chacune gardant sa date.
+
 ### Contexte
 
 Deux défauts de la Puissance, que le brainstorm v3 réunit dans un même lot (D66) :

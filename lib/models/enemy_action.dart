@@ -8,16 +8,21 @@ enum EnemyActionCue {
   frozen;
 
   /// `frozen` pour un ennemi gelé, avec ou sans intention ; sinon `strike` si
-  /// l'intention courante porte un `damage` ou un `break_armor`, `guard` si elle
-  /// porte de l'Armure, `empower` sinon ; `null` sans intention ni gel : l'ennemi
-  /// n'agit pas. Elle lit l'intention courante, non l'effective : les types
-  /// ne dépendent pas de l'échelle.
+  /// l'intention courante porte un `damage`, un `break_armor` ou une marque
+  /// (bestiaire, vague 9, A33), `guard` si elle porte de l'Armure, `empower`
+  /// sinon ; `null` sans intention ni gel : l'ennemi n'agit pas. Elle lit
+  /// l'intention courante, non l'effective : les types ne dépendent pas de
+  /// l'échelle.
   static EnemyActionCue? of(EnemyInstance enemy) {
     if (enemy.skipsAction) return frozen;
     final intent = enemy.currentIntent;
     if (intent == null) return null;
     final types = [for (final effect in intent.effects) effect.effect.type];
-    if (types.contains('damage') || types.contains('break_armor')) return strike;
+    if (types.contains('damage') ||
+        types.contains('break_armor') ||
+        intent.effects.any((effect) => effect.isMark)) {
+      return strike;
+    }
     if (types.contains('armor')) return guard;
     return empower;
   }

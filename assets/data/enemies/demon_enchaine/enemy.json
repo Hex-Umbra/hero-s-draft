@@ -1,0 +1,86 @@
+{
+  "id": "demon_enchaine",
+  "name_en": "Chained Demon",
+  "name_fr": "Démon enchaîné",
+  "maxHp": 72,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/demon_enchaine/sprite.png",
+  "shadowPath": "assets/data/enemies/demon_enchaine/sprite_shadow.png",
+  "tier": 5,
+  "critChance": 15,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 67,
+      "icon": "⛓️",
+      "name_fr": "il se relève",
+      "name_en": "it rises",
+      "state_fr": "Debout",
+      "state_en": "Standing",
+      "shout_fr": "Il se relève !",
+      "shout_en": "It rises!",
+      "spritePath": "assets/data/enemies/demon_enchaine/sprite_debout.png",
+      "shadowPath": "assets/data/enemies/demon_enchaine/sprite_debout_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Coup de cornes",
+          "name_en": "Horn Strike",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 34,
+      "icon": "💥",
+      "name_fr": "il se déchaîne",
+      "name_en": "it breaks loose",
+      "state_fr": "Déchaîné",
+      "state_en": "Unchained",
+      "shout_fr": "Déchaîné !",
+      "shout_en": "Unchained!",
+      "spritePath": "assets/data/enemies/demon_enchaine/sprite_dechaine.png",
+      "shadowPath": "assets/data/enemies/demon_enchaine/sprite_dechaine_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Griffes",
+          "name_en": "Claws",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 11,
+              "hits": 2,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Ruée",
+          "name_en": "Rush",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 24,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

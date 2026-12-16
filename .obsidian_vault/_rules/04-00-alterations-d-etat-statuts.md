@@ -3,8 +3,9 @@
 Les combattants accumulent des altérations d'état. Le décompte (`tickStatuses(chargeIds, family:)`) suit la famille du statut — **les charges élémentaires en sont exemptes** (§4.5).
 
 > [!IMPORTANT]
-> **Un statut vieillit en deux familles** (B167 — vague 5 du bestiaire, dans `main` depuis
-> le 2026-12-04, [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)), déclarées une
+> **Un statut vieillit selon sa famille** (B167 — vague 5 du bestiaire, dans `main` depuis
+> le 2026-12-04, [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md) ; la troisième par
+> [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)), déclarées une
 > fois par `StatusFamily` (`lib/models/status_effect.dart`). **Les périodiques** — `poison`,
 > `might_regen`, `armor_regen`, `mana_regen`, `hp_regen` — agissent et vieillissent **au début** du tour
 > de leur porteur, comme avant. **Tous les autres, les durables**, vieillissent **à la fin** de son
@@ -14,7 +15,10 @@ Les combattants accumulent des altérations d'état. Le décompte (`tickStatuses
 > Faiblesse 2 (2 tours) sur un ennemi affaiblit deux de ses actions ; la Puissance de *Frénésie* gagnée
 > en phase ennemie sert au tour du héros ; **celle de *Ferveur* (« pendant 2 tours ») sert deux tours au
 > lieu d'un** (O2) ; la Puissance que crée `might_regen` naît à 2 tours et garde sa durée d'avant. Avant
-> la vague 5, tout statut vieillissait au début du tour de son porteur.
+> la vague 5, tout statut vieillissait au début du tour de son porteur. **L'échéance** (`deadline`,
+> vague 9, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la
+> fusion et du tag du propriétaire) ne compte que `mark` : sa durée est une date, que `tickStatuses` ne
+> touche jamais et que `MarkRules` (`lib/game/systems/mark_rules.dart`) décompte, un tour du porteur à la fois.
 
 ### 4.1. Statuts Implémentés
 
@@ -31,6 +35,7 @@ Les combattants accumulent des altérations d'état. Le décompte (`tickStatuses
 | `freeze` — **le Gel** | Charge | Points | Une **charge** (§4.5) : au seuil, l'ennemi perd sa prochaine action ; le héros frappe moitié moins à son tour suivant | Aucun ; déclin −1 sans gel |
 | `shock` — **la Foudre** | Charge | Points | Une **charge** (§4.5) : chaque coup reçu fait plus, deux fois plus une fois chargé | Aucun ; déclin −1 sous le seuil |
 | `vulnerable` | Debuff | Oui | **+25 % de dégâts reçus par point, 4 points au plus** (+100 %), arrondi — §4.4. Affecte autant le Héros que les Ennemis. | **Fin** du tour du porteur, −1 (durable) |
+| `mark` — **la marque** | Debuff | **Jamais** (§4.3) | Frappe **une fois**, au bout de `duration` tours du porteur, de sa valeur figée à la pose : l'Armure puis les PV, sans critique, Vulnérable ni Foudre. Posée par le Cavalier de la mort, à qui elle survit ([`_rules/02-5-1`](02-5-1-mecanismes-des-ennemis.md)) | Fin du tour du héros, avant la phase ennemie ; fin de la phase ennemie pour un ennemi (échéance) |
 
 ### 4.2. Statuts Partiellement Implémentés
 Aucun. Tous les statuts décrits ci-dessus sont 100% implémentés et opérationnels dans le calcul des dégâts.
@@ -39,6 +44,7 @@ Aucun. Tous les statuts décrits ci-dessus sont 100% implémentés et opération
 
 **Deux statuts fusionnent s'ils ont le même `id` et la même source** (`StatusEffect.mergesWith`,
 `sourceId` nul compris) : c'est la seule règle, que lisent `combine` et `EntityStats.addStatus`.
+**La marque seule n'y entre pas** : deux marques ne fusionnent jamais, même égales, chacune garde sa date.
 Au sein d'une même entrée :
 
 ```dart
@@ -90,9 +96,9 @@ if (isStackable) {
 > *Depuis la mise en scène* ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **plus de languettes sur les ennemis**. Au-dessus de chacun, une ligne de
 > **trois icônes**, les altérations et les charges d'abord, puis les bonus, et « +N » pour le reste,
 > que le survol de la souris ouvre et que le toucher montre dans la fiche (B103) — devant elles, les
-> traits depuis la vague 4 (B136), puis, depuis la vague 6 sur sa branche, l'icône de la phase atteinte,
-> sans valeur, jamais sous « +N » (B196, [`_rules/02-5`](02-5-bestiaire.md)) ; le héros garde ses
-> languettes au repos contre ses flancs, trois puis « +N » (B118). **Rien ne se déroule plus** (B39
+> traits depuis la vague 4 (B136), puis, depuis la vague 6, l'icône de la phase atteinte,
+> sans valeur, jamais sous « +N » (B196, [`_rules/02-5-1`](02-5-1-mecanismes-des-ennemis.md)) ; le héros garde ses
+> languettes au repos contre ses flancs, trois puis « +N » (B118), une marque 💀 en tête des altérations, la plus proche d'abord (vague 9). **Rien ne se déroule plus** (B39
 > caduque) : la phrase d'effet d'une charge du héros part avec le déroulé (D23 du plan).
 
 ### 4.4. Les statuts proportionnels

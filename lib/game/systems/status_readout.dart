@@ -9,6 +9,7 @@ import '../../models/entity_stats.dart';
 import '../../models/status_effect.dart';
 import '../services/proportional_status.dart';
 import 'charge_rules.dart';
+import 'mark_rules.dart';
 import 'pack_rules.dart';
 
 /// Le côté d'une carte où se tient une languette : les bonus à gauche, les
@@ -24,7 +25,8 @@ enum ReadoutTone { buff, debuff, charged, trait, loot }
 /// qu'elle déroule et ce que la fiche en dit (spec P-05, §4.3). Le côté n'est
 /// pas un champ : [of] le dit par la liste qui porte l'entrée.
 class StatusReadout {
-  /// L'identité de l'entrée : le statut et sa source, ou la charge.
+  /// L'identité de l'entrée : le statut et sa source, ou la charge. Deux
+  /// marques, qui ne fusionnent pas, portent la même.
   final String key;
   final String emoji;
 
@@ -59,7 +61,8 @@ class StatusReadout {
   static const int _permanent = 99;
 
   /// Les entrées de [stats], rangées par côté : à gauche les statuts `buff` ;
-  /// à droite les statuts `debuff` qui ne sont pas des charges, puis les lignes
+  /// à droite les marques, la plus proche d'abord (bestiaire, vague 9, A29),
+  /// les autres statuts `debuff` qui ne sont pas des charges, puis les lignes
   /// de charge. [counterId] est l'id du compteur du passif actif, nul pour un
   /// ennemi.
   static ({List<StatusReadout> left, List<StatusReadout> right}) of(
@@ -72,7 +75,9 @@ class StatusReadout {
     StatusReadout ofStatus(StatusEffect status) {
       final isBuff = status.type == StatusType.buff;
       final name = _nameOf(status, l10n, counterId);
-      final duration = status.duration;
+      final turnsLeft = MarkRules.isMark(status)
+          ? MarkRules.shownTurns(status)
+          : status.duration;
       return StatusReadout(
         key: '${status.id}:${status.sourceId ?? ''}',
         emoji: statusEmoji(status.id),
@@ -81,7 +86,7 @@ class StatusReadout {
         title: isBuff
             ? l10n.tabBuff(name, status.value)
             : l10n.tabDebuff(name, status.value),
-        turnsLeft: duration < _permanent ? duration : null,
+        turnsLeft: turnsLeft < _permanent ? turnsLeft : null,
         hint: switch (status.id) {
           'weakness' => l10n.statusWeaknessHint(
               ProportionalStatus.weakness.percentPerPoint,
@@ -97,6 +102,7 @@ class StatusReadout {
           'armor_regen' => l10n.statusArmorRegenHint(status.value),
           'mana_regen' => l10n.statusManaRegenHint(status.value),
           'hp_regen' => l10n.statusHpRegenHint(status.value),
+          'mark' => l10n.statusMarkHint(status.value, '$turnsLeft'),
           _ => null,
         },
       );
@@ -108,8 +114,11 @@ class StatusReadout {
           if (status.type == StatusType.buff) ofStatus(status),
       ],
       right: [
+        for (final mark in MarkRules.byDeadline(stats)) ofStatus(mark),
         for (final status in stats.statuses)
-          if (status.type == StatusType.debuff && !charges.isCharge(status.id))
+          if (status.type == StatusType.debuff &&
+              !MarkRules.isMark(status) &&
+              !charges.isCharge(status.id))
             ofStatus(status),
         for (final line in ChargeRules.linesFor(stats))
           _ofCharge(line, stats.charges[line.chargeId], charges, l10n, locale),
@@ -339,6 +348,8 @@ String statusEmoji(String id) {
       return '💖';
     case 'lifesteal':
       return '🧛';
+    case 'mark':
+      return '💀';
     case 'burn':
       return '🔥';
     case 'freeze':

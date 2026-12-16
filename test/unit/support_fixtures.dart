@@ -17,6 +17,28 @@ EnemyEffect healEffect(int value, {int? minLost = 25}) => EnemyEffect(
       select: TargetSelector(TargetRule.mostWounded, minLost: minLost),
     );
 
+/// Un soin de [value] vers le lanceur lui-même : ni cible, ni sélecteur.
+EnemyEffect healSelfEffect(int value) => EnemyEffect(
+      CardEffect(type: 'heal', value: value),
+      EnemyEffectTarget.self,
+    );
+
+/// Un lanceur qui se soigne, de test : un cycle, un coup de 5 puis un soin de
+/// soi de 12. Aucun effet vers un allié : il n'est pas un soutien.
+final EnemyData selfHealerTest = EnemyData(
+  id: 'guerisseur_test',
+  nameFr: 'Guérisseur test',
+  nameEn: 'Test Self-Healer',
+  maxHp: 40,
+  baseDamage: 5,
+  spritePath: 'guerisseur_test.png',
+  shadowPath: 'guerisseur_test_shadow.png',
+  intents: [
+    attackIntent(5),
+    EnemyIntent([healSelfEffect(12)]),
+  ],
+);
+
 /// [value] de Puissance pour le combat vers l'allié qui frappe le plus fort.
 EnemyEffect boostEffect(int value) => EnemyEffect(
       CardEffect(

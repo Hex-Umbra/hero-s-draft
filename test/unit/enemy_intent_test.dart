@@ -205,7 +205,8 @@ void main() {
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
               '`lifesteal` → `self`, `steal_gold` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
-              '`apply_status` (`might`) → `ally`',
+              '`apply_status` (`might`) → `ally`, `heal` → `self`, '
+              '`wind_up` → `self`, `apply_status` (`mark`) → `hero`',
         ),
         (
           'gain_mana',
@@ -213,7 +214,6 @@ void main() {
           '`gain_mana` vers `self`',
         ),
         for (final (label, json) in <(String, Map<String, dynamic>)>[
-          ('un soin', {'type': 'heal', 'value': 5, 'target': 'self'}),
           (
             'une Puissance vers le heros',
             {
@@ -552,13 +552,6 @@ void main() {
           "`heal` vers `hero` n'est pas un effet d'ennemi",
         ),
         (
-          'un soin vers soi',
-          [
-            {'type': 'heal', 'value': 12, 'target': 'self'},
-          ],
-          "`heal` vers `self` n'est pas un effet d'ennemi",
-        ),
-        (
           'un soin sous 1',
           [
             {...heal, 'value': 0},
@@ -582,6 +575,321 @@ void main() {
         expect(() => EnemyIntent.fromJson({'effects': effects}),
             refusal(message),
             reason: label);
+      }
+    });
+
+    test('heal vers soi : admis, seul, sans select', () {
+      final heal = {'type': 'heal', 'value': 12, 'target': 'self'};
+      final healing = EnemyIntent.fromJson({
+        'effects': [heal],
+      });
+      expect(healing.lead.line!.role, CastableRole.lead);
+      expect(healing.lead.target, EnemyEffectTarget.self);
+      expect(healing.lead.select, isNull);
+      expect(IntentKind.of(healing.lead), IntentKind.heal);
+      expect(healing.toJson()['effects'], [heal]);
+
+      // (cas, effets, ce que le message dit).
+      final cases = <(String, List<Map<String, dynamic>>, String)>[
+        (
+          'un select',
+          [
+            {
+              ...heal,
+              'select': {'rule': 'most_wounded'},
+            },
+          ],
+          '`select` ne se lit que sur un effet vers `ally`',
+        ),
+        (
+          'suivi d une alteration',
+          [
+            heal,
+            {
+              'type': 'apply_status',
+              'statusId': 'poison',
+              'value': 1,
+              'duration': 3,
+              'target': 'hero',
+            },
+          ],
+          "un complément ne suit qu'un `damage` → `hero` — reçu après `heal`",
+        ),
+        ('apres un coup', [damage(8), heal], "`heal` n'en est pas un"),
+        (
+          'sous 1',
+          [
+            {...heal, 'value': 0},
+          ],
+          '`heal` : `value` est lue par les familles, au moins 1 — reçu 0',
+        ),
+      ];
+      for (final (label, effects, message) in cases) {
+        expect(() => EnemyIntent.fromJson({'effects': effects}),
+            refusal(message),
+            reason: label);
+      }
+    });
+
+    test('un elan : vers soi, seul ; value et tout autre champ refuses ; '
+        'aller-retour toJson', () {
+      final windUp = {'type': 'wind_up', 'target': 'self'};
+      final json = {
+        'name_fr': 'Hache levée',
+        'name_en': 'Raised Axe',
+        'effects': [windUp],
+      };
+      final intent = EnemyIntent.fromJson(json);
+      expect(intent.lead.line!.role, CastableRole.lead);
+      expect(intent.lead.target, EnemyEffectTarget.self);
+      expect(IntentKind.of(intent.lead), IntentKind.windUp);
+      expect(intent.toJson(), json);
+
+      final poison = {
+        'type': 'apply_status',
+        'statusId': 'poison',
+        'value': 1,
+        'duration': 3,
+        'target': 'hero',
+      };
+      // (cas, effets, ce que le message dit).
+      final cases = <(String, List<Map<String, dynamic>>, String)>[
+        for (final (key, value) in <(String, Object)>[
+          ('value', 19),
+          ('hits', 2),
+          ('statusId', 'might'),
+          ('duration', 2),
+          ('enemyId', 'rat_test'),
+          ('max', 2),
+          ('pierce', 50),
+          ('select', {'rule': 'strongest'}),
+        ])
+          (
+            key,
+            [
+              {...windUp, key: value},
+            ],
+            'clé `$key` refusée sur `wind_up`',
+          ),
+        (
+          'vers le heros',
+          [
+            {'type': 'wind_up', 'target': 'hero'},
+          ],
+          "`wind_up` vers `hero` n'est pas un effet d'ennemi",
+        ),
+        (
+          'suivi d une alteration',
+          [windUp, poison],
+          "un complément ne suit qu'un `damage` → `hero` — reçu après "
+              '`wind_up`',
+        ),
+        ('apres un coup', [damage(8), windUp], "`wind_up` n'en est pas un"),
+      ];
+      for (final (label, effects, message) in cases) {
+        expect(() => EnemyIntent.fromJson({'effects': effects}),
+            refusal(message),
+            reason: label);
+      }
+    });
+
+    test('la marque : vers le heros, seule, sa duree exigee et au moins 1', () {
+      final mark = {
+        'type': 'apply_status',
+        'statusId': 'mark',
+        'value': 18,
+        'duration': 2,
+        'target': 'hero',
+      };
+      final marking = EnemyIntent.fromJson({
+        'effects': [mark],
+      });
+      expect(marking.lead.line!.role, CastableRole.lead);
+      expect(marking.lead.target, EnemyEffectTarget.hero);
+      expect(IntentKind.of(marking.lead), IntentKind.mark);
+      expect(() => IntentFollow.of(marking.lead), throwsArgumentError);
+      expect(marking.toJson()['effects'], [mark]);
+      expect(
+        EnemyEffect.fromJson({...mark, 'duration': 1}).effect.duration,
+        1,
+      );
+
+      final poison = {...mark, 'statusId': 'poison', 'value': 1};
+      // (cas, effets, ce que le message dit).
+      final cases = <(String, List<Map<String, dynamic>>, String)>[
+        (
+          'sans duree',
+          [{...mark}..remove('duration')],
+          '`apply_status` (`mark`) vers `hero` exige `duration`',
+        ),
+        for (final bad in [0, -1])
+          (
+            'duree $bad',
+            [
+              {...mark, 'duration': bad},
+            ],
+            '`apply_status` (`mark`) : `duration` compte les tours du '
+                'porteur, au moins 1 — reçu $bad',
+          ),
+        (
+          'montant 0',
+          [
+            {...mark, 'value': 0},
+          ],
+          '`apply_status` (`mark`) : `value` est lue par les familles, au '
+              'moins 1 — reçu 0',
+        ),
+        (
+          'vers soi',
+          [
+            {...mark, 'target': 'self'},
+          ],
+          "`apply_status` (`mark`) vers `self` n'est pas un effet d'ennemi",
+        ),
+        (
+          'vers un allie',
+          [
+            {
+              ...mark,
+              'target': 'ally',
+              'select': {'rule': 'strongest'},
+            },
+          ],
+          "`apply_status` (`mark`) vers `ally` n'est pas un effet d'ennemi",
+        ),
+        (
+          'suivie d une alteration',
+          [mark, poison],
+          "un complément ne suit qu'un `damage` → `hero` — reçu après "
+              '`apply_status`',
+        ),
+        (
+          'apres un coup',
+          [damage(8), mark],
+          "`apply_status` n'en est pas un",
+        ),
+      ];
+      for (final (label, effects, message) in cases) {
+        expect(() => EnemyIntent.fromJson({'effects': effects}),
+            refusal(message),
+            reason: label);
+      }
+    });
+
+    test('un elan sans coup derriere lui est refuse, nomme : en fin de liste, '
+        'sous weight ou when, devant autre chose qu un coup, ou avec une phase '
+        'ulterieure qui n ouvre pas par un coup, ou ponderee, ou sous '
+        'condition, meme si sa premiere intention est un coup', () {
+      Map<String, dynamic> intent(
+        Map<String, dynamic> effect, {
+        int? weight,
+        String? when,
+      }) =>
+          {
+            'weight': ?weight,
+            'when': ?when,
+            'effects': [effect],
+          };
+      final windUp = intent({'type': 'wind_up', 'target': 'self'});
+      final blow = intent(damage(19));
+      final guard = intent({'type': 'armor', 'value': 5, 'target': 'self'});
+      final summon = {
+        'type': 'summon',
+        'value': 1,
+        'enemyId': 'rat_test',
+        'max': 2,
+        'target': 'self',
+      };
+      Map<String, dynamic> phase(int below, List<Object?> intents) => {
+            ...phaseTest(below: below, intents: const []).toJson(),
+            'intents': intents,
+          };
+      Map<String, dynamic> phased(
+        List<Object?> root,
+        List<Map<String, dynamic>> phases,
+      ) =>
+          {...enemy(root), 'phases': phases};
+
+      // Admis : un coup derrière chaque élan, la phase d'après ouvre par un
+      // coup ; une phase d'avant l'élan choisit comme elle veut.
+      for (final (label, json) in [
+        ('un cycle', enemy([windUp, blow])),
+        ('deux elans', enemy([guard, windUp, blow, windUp, blow])),
+        (
+          'une phase ulterieure en cycle qui ouvre par un coup',
+          phased([windUp, blow], [
+            phase(50, [blow, windUp, blow]),
+          ]),
+        ),
+        (
+          'une phase d avant l elan, ponderee',
+          phased([
+            intent(damage(5), weight: 1),
+          ], [
+            phase(50, [windUp, blow]),
+          ]),
+        ),
+      ]) {
+        expect(() => EnemyData.fromJson(json), returnsNormally, reason: label);
+      }
+
+      const last = 'un élan (`wind_up`) ne ferme pas sa liste : le coup '
+          "qu'il montre le suit";
+      const notCycle = 'un élan (`wind_up`) ne va que dans un cycle, sans '
+          '`weight` ni `when`';
+      const opening = "`orc`, `phases[1]` : après l'élan (`wind_up`) d'une "
+          'liste précédente, un cycle qui ouvre par un `damage` → `hero` est '
+          'exigé';
+      // (cas, ennemi, ce que le message dit).
+      final cases = <(String, Map<String, dynamic>, String)>[
+        ('en fin de liste', enemy([blow, windUp]), '`orc`, intention 1 : $last'),
+        (
+          'en fin de la liste d une phase',
+          phased([blow], [
+            phase(50, [blow, windUp]),
+          ]),
+          '`orc`, `phases[0]` : intention 1 : $last',
+        ),
+        (
+          'sous weight',
+          enemy([
+            intent({'type': 'wind_up', 'target': 'self'}, weight: 1),
+            intent(damage(19), weight: 1),
+          ]),
+          '`orc`, intention 0 : $notCycle',
+        ),
+        (
+          'sous when, en repli',
+          enemy([intent(summon, when: 'can_summon'), windUp]),
+          '`orc`, intention 1 : $notCycle',
+        ),
+        for (final (label, next) in [
+          ('une Armure', guard),
+          ('un autre elan', windUp),
+        ])
+          (
+            'devant $label',
+            enemy([windUp, next, blow]),
+            '`orc`, intention 0 : un élan (`wind_up`) montre le coup qui le '
+                "suit — l'intention 1 n'ouvre pas par un `damage` → `hero`",
+          ),
+        for (final (label, intents) in [
+          ('n ouvre pas par un coup', [guard, blow]),
+          // Son premier effet est un coup, mais le dé choisit l'annonce.
+          ('ponderee, un coup en tete', [intent(damage(19), weight: 1)]),
+          ('sous condition', [intent(summon, when: 'can_summon'), blow]),
+        ])
+          (
+            'une phase ulterieure $label',
+            phased([windUp, blow], [
+              phase(60, [blow]),
+              phase(30, intents),
+            ]),
+            opening,
+          ),
+      ];
+      for (final (label, json, message) in cases) {
+        expect(() => EnemyData.fromJson(json), refusal(message), reason: label);
       }
     });
 
@@ -718,7 +1026,8 @@ void main() {
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
               '`lifesteal` → `self`, `steal_gold` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
-              '`apply_status` (`might`) → `ally`'),
+              '`apply_status` (`might`) → `ally`, `heal` → `self`, '
+              '`wind_up` → `self`'),
         ),
         (
           'un complement en tete',
@@ -1703,6 +2012,7 @@ void main() {
             if (e.traits.isNotEmpty) e.id,
         },
         {
+          'cavalier_mort',
           'kobold_eclaireur',
           'rat_alpha',
           'slime_braise',
@@ -1722,6 +2032,7 @@ void main() {
           'elementaire_foudre',
           'elementaire_givre',
           'gobelin',
+          'golem_moine',
           'harpie',
           'slime_braise',
           'slime_givre',
