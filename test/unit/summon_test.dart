@@ -439,16 +439,34 @@ void main() {
       );
     });
 
-    test('en combat de boss, l invoque porte le drapeau de boss du combat', () {
-      // Le drapeau suit le combat, pas l invocateur : la charge le lit
-      // (charge_rules, porteur boss).
+    test('le drapeau de boss de l invoque suit sa donnee, non le combat (A10)',
+        () {
+      // Un petit invoque dans un combat de boss a le rang ordinaire : la
+      // charge le lit (charge_rules, porteur ennemi).
       pose([leader()], scale: const CombatScale(act: 10, isBoss: true));
       expect(combat.summon('S'), isTrue);
-      expect(byId(ids()[1]).isBoss, isTrue);
+      expect(byId(ids()[1]).isBoss, isFalse);
 
       pose([leader()]);
       expect(combat.summon('S'), isTrue);
       expect(byId(ids()[1]).isBoss, isFalse);
+
+      // Une donnee de boss invoquee porte le drapeau.
+      final bossRat = EnemyData(
+        id: 'rat_boss',
+        maxHp: 8,
+        baseDamage: 3,
+        spritePath: 'rat_boss.png',
+        boss: 'foret',
+        intents: ratTest.intents,
+      );
+      pose([
+        combat.rollIntent(
+          instance(summonerSansLien.withSummon(SummonLink(bossRat, 2)), id: 'S'),
+        ),
+      ]);
+      expect(combat.summon('S'), isTrue);
+      expect(byId(ids()[1]).isBoss, isTrue);
     });
 
     test('SummonStrategy : value invocations, bornees par la garde', () {

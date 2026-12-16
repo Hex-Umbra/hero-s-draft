@@ -37,7 +37,9 @@
     }
   },
   "boss": {
-    "minPlace": 1
+    "minPlace": 1,
+    "hpExponent": 2,
+    "attackExponent": 0.5
   },
   "tiers": {
     "openingActs": [6, 11, 16, 21],

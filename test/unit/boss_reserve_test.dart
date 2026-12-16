@@ -108,15 +108,12 @@ void main() {
       }
     });
 
-    test('prend le m du noeud tel qu il est, comme tout ennemi', () {
+    test('prend le m de l acte, sans le multiplicateur du noeud (A6)', () {
       final share = compose(pool, isBoss: true, bossId: 'mere_araignee', act: 4)
           .enemies
           .single;
 
-      expect(
-        share.coefficient,
-        closeTo(EncounterSystem.nodeCoefficient(rules, 4, isBoss: true), 1e-9),
-      );
+      expect(share.coefficient, rules.coefficientAt(4));
     });
 
     test('un boss d une demie place ouvre quand meme le combat', () {

@@ -20,6 +20,8 @@ class EncounterShare {
     required this.isChampion,
     required this.xp,
     required this.gold,
+    this.hpExponent = 1,
+    this.attackExponent = 1,
   });
 
   final EnemyData data;
@@ -31,16 +33,26 @@ class EncounterShare {
   /// Le ratio d'attaque de son nœud (B226).
   final double attackRatio;
 
-  /// m fois [attackRatio] : ce que prennent ses dégâts et sa Puissance de
-  /// frappe.
-  double get attackCoefficient => coefficient * attackRatio;
+  /// L'exposant de m sur ses PV et son Armure (B307) : 1, sauf un boss.
+  final double hpExponent;
+
+  /// L'exposant de m sur sa frappe (B307) : 1, sauf un boss.
+  final double attackExponent;
+
+  /// m^[attackExponent] fois [attackRatio] : ce que prennent ses dégâts et sa
+  /// Puissance de frappe.
+  double get attackCoefficient => EnemyInstance.attackCoefficientOf(
+        coefficient,
+        attackRatio,
+        attackExponent,
+      );
 
   /// La part du bonus de PV qu'il prend de m (B228), celle des règles.
   final double hpBonusRatio;
 
-  /// 1 + [hpBonusRatio] × (m − 1) : ce que prennent ses PV.
+  /// (1 + [hpBonusRatio] × (m − 1))^[hpExponent] : ce que prennent ses PV.
   double get hpCoefficient =>
-      EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio);
+      EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio, hpExponent);
 
   /// k : les crans de tier ouvert au-dessus du sien, à l'acte de tier de son
   /// nœud (C9).
@@ -180,8 +192,11 @@ class EncounterSystem {
   /// Les tirés [drawn] d'un nœud de l'acte [act], à leur échelle, dans leur
   /// ordre : à chacun le m du nœud, fois le poids du champion pour le
   /// [champion] (un indice dans [drawn]), son k et le ratio d'attaque du
-  /// nœud (C3, C9). La récompense du nœud se partage au prorata des m, tous les tirés comptés, plateau et
-  /// réserve ; chacun s'arrondit seul (C13).
+  /// nœud (C3, C9). Un boss nommé prend le m de l'acte, sans multiplicateur de
+  /// nœud ni ratio d'attaque ni bonus de PV, ses exposants et k à l'acte
+  /// même, sans le décalage du nœud (A6, A7). La récompense du nœud se
+  /// partage au prorata des m, tous les tirés comptés, plateau et réserve ;
+  /// chacun s'arrondit seul (C13).
   static List<EncounterShare> scale(
     EncounterRulesData rules,
     List<EnemyData> drawn, {
@@ -194,7 +209,9 @@ class EncounterSystem {
     final ratio = attackRatio(rules, isBoss: isBoss, isElite: isElite);
     final coefficients = [
       for (var i = 0; i < drawn.length; i++)
-        m * (i == champion ? rules.championWeight : 1),
+        drawn[i].boss != null
+            ? rules.coefficientAt(act)
+            : m * (i == champion ? rules.championWeight : 1),
     ];
     final total = coefficients.fold<double>(0, (sum, c) => sum + c);
     final reward = nodeReward(rules, act, isBoss: isBoss, isElite: isElite);
@@ -202,22 +219,36 @@ class EncounterSystem {
     final gold = reward * rules.reward.goldRate;
     return [
       for (var i = 0; i < drawn.length; i++)
-        EncounterShare(
-          data: drawn[i],
-          coefficient: coefficients[i],
-          attackRatio: ratio,
-          hpBonusRatio: rules.hpBonusRatio,
-          openTierSteps: openTierSteps(
-            rules,
-            drawn[i].tier,
-            act,
-            isBoss: isBoss,
-            isElite: isElite,
+        if (drawn[i].boss != null)
+          EncounterShare(
+            data: drawn[i],
+            coefficient: coefficients[i],
+            attackRatio: 1,
+            hpBonusRatio: 1,
+            hpExponent: rules.boss.hpExponent,
+            attackExponent: rules.boss.attackExponent,
+            openTierSteps: rules.openStepsAt(drawn[i].tier, act),
+            isChampion: false,
+            xp: (xp * coefficients[i] / total).round(),
+            gold: (gold * coefficients[i] / total).round(),
+          )
+        else
+          EncounterShare(
+            data: drawn[i],
+            coefficient: coefficients[i],
+            attackRatio: ratio,
+            hpBonusRatio: rules.hpBonusRatio,
+            openTierSteps: openTierSteps(
+              rules,
+              drawn[i].tier,
+              act,
+              isBoss: isBoss,
+              isElite: isElite,
+            ),
+            isChampion: i == champion,
+            xp: (xp * coefficients[i] / total).round(),
+            gold: (gold * coefficients[i] / total).round(),
           ),
-          isChampion: i == champion,
-          xp: (xp * coefficients[i] / total).round(),
-          gold: (gold * coefficients[i] / total).round(),
-        ),
     ];
   }
 

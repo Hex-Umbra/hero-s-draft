@@ -93,6 +93,16 @@ class NodeMultipliers {
   const NodeMultipliers(this.normal, this.elite, this.boss);
 }
 
+/// La courbe d'un boss (bestiaire, vague 10, A6, B307) : ses PV et son Armure
+/// suivent le m de l'acte élevé à [hpExponent], ses coups à [attackExponent] ;
+/// un ennemi ordinaire a 1 aux deux.
+class BossCurve {
+  final double hpExponent;
+  final double attackExponent;
+
+  const BossCurve({required this.hpExponent, required this.attackExponent});
+}
+
 /// La courbe du m de l'acte (C1, C2) : m(1) = [start], puis m(a) = m(a - 1)
 /// + [slope] × [slopeFactor] élevé au nombre d'actes d'ouverture atteints.
 class CoefficientCurve {
@@ -266,6 +276,10 @@ class EncounterRulesData {
   /// La plus petite place d'un ennemi que le boss tire (B218).
   final double bossMinPlace;
 
+  /// La courbe d'un boss nommé (B307) : m de l'acte sans multiplicateur de
+  /// nœud, élevé à ces exposants.
+  final BossCurve boss;
+
   /// Les actes où s'ouvrent les tiers 2, 3, … (A7) : le premier est celui du
   /// tier 2.
   final List<int> tierOpeningActs;
@@ -293,6 +307,7 @@ class EncounterRulesData {
     required this.championWeight,
     required this.championReveal,
     required this.bossMinPlace,
+    required this.boss,
     required this.tierOpeningActs,
     required this.nodeActOffsets,
     required this.weightCurve,
@@ -398,7 +413,7 @@ class EncounterRulesData {
     'growScale',
     'handDelay',
   ];
-  static const _bossKeys = ['minPlace'];
+  static const _bossKeys = ['minPlace', 'hpExponent', 'attackExponent'];
   static const _tiersKeys = [
     'openingActs',
     'nodeActOffsets',
@@ -424,7 +439,7 @@ class EncounterRulesData {
     final places = _section(json, 'places', _placesKeys);
     final champion = _section(json, 'champion', _championKeys);
     final reveal = _section(champion, 'reveal', _revealKeys, 'champion.');
-    final boss = _section(json, 'boss', _bossKeys);
+    final bossSection = _section(json, 'boss', _bossKeys);
     final tiers = _section(json, 'tiers', _tiersKeys);
     final curve = _section(tiers, 'weightCurve', _curveKeys, 'tiers.');
     final reward = _section(json, 'reward', _rewardKeys);
@@ -492,7 +507,12 @@ class EncounterRulesData {
       ),
       championWeight: _positive(champion['weight'], 'weight'),
       championReveal: _reveal(reveal),
-      bossMinPlace: _positive(boss['minPlace'], 'minPlace'),
+      bossMinPlace: _positive(bossSection['minPlace'], 'minPlace'),
+      boss: BossCurve(
+        hpExponent: _positive(bossSection['hpExponent'], 'boss.hpExponent'),
+        attackExponent:
+            _positive(bossSection['attackExponent'], 'boss.attackExponent'),
+      ),
       tierOpeningActs: List.unmodifiable(ints),
       nodeActOffsets: NodeActOffsets(
         _offset(actOffsets['normal'], 'nodeActOffsets.normal'),

@@ -60,21 +60,52 @@ class EnemyInstance {
   /// celui de son invocateur.
   final double attackRatio;
 
-  /// m fois [attackRatio] : sa Puissance de frappe est celle du fichier fois
-  /// ce coefficient, et la famille `attack` le lit.
-  double get attackCoefficient => coefficient * attackRatio;
+  /// L'exposant de m sur ses PV et la famille `hp` (B307) : 1, sauf un boss et
+  /// ses petits ; un invoqué prend celui de son invocateur.
+  final double hpExponent;
+
+  /// L'exposant de m sur sa frappe et la famille `attack` (B307) : 1, sauf un
+  /// boss et ses petits ; un invoqué prend celui de son invocateur.
+  final double attackExponent;
+
+  /// Son coup propre (bestiaire, vague 10, A8), déjà à l'échelle : il remplace
+  /// la valeur d'un `damage` du fichier, que le debug réécrit sans l'effacer.
+  /// Nul pour un ennemi qui joue ses coups tels qu'écrits.
+  final int? ownAttack;
+
+  /// m^[attackExponent] fois [attackRatio] : sa Puissance de frappe est celle
+  /// du fichier fois ce coefficient, et la famille `attack` le lit.
+  double get attackCoefficient => attackCoefficientOf(
+        coefficient,
+        attackRatio,
+        attackExponent,
+      );
+
+  /// Le coefficient d'attaque d'un m, d'un ratio et d'un exposant.
+  static double attackCoefficientOf(
+    double coefficient,
+    double attackRatio,
+    double attackExponent,
+  ) =>
+      pow(coefficient, attackExponent) * attackRatio;
 
   /// La part du bonus de PV qu'il prend de m (B228), 1 par défaut ; un invoqué prend celle de son invocateur.
   final double hpBonusRatio;
 
-  /// 1 + [hpBonusRatio] × (m − 1) : ses PV sont ceux du fichier fois ce
-  /// coefficient.
-  double get hpCoefficient => hpCoefficientOf(coefficient, hpBonusRatio);
+  /// (1 + [hpBonusRatio] × (m − 1))^[hpExponent] : ses PV sont ceux du
+  /// fichier fois ce coefficient.
+  double get hpCoefficient =>
+      hpCoefficientOf(coefficient, hpBonusRatio, hpExponent);
 
-  /// Le coefficient de PV d'un m et d'un ratio de PV bonus (B228) : le
-  /// fichier, plus [hpBonusRatio] du bonus que m lui donne.
-  static double hpCoefficientOf(double coefficient, double hpBonusRatio) =>
-      1 + hpBonusRatio * (coefficient - 1);
+  /// Le coefficient de PV d'un m, d'un ratio de PV bonus (B228) et d'un
+  /// exposant : le fichier, plus [hpBonusRatio] du bonus que m lui donne, le
+  /// tout élevé à [hpExponent].
+  static double hpCoefficientOf(
+    double coefficient,
+    double hpBonusRatio, [
+    double hpExponent = 1,
+  ]) =>
+      pow(1 + hpBonusRatio * (coefficient - 1), hpExponent).toDouble();
 
   /// k : les crans de tier ouvert au-dessus du sien, à l'acte de tier de son
   /// nœud (C9) ; ce qu'ajoute une valeur douce.
@@ -152,26 +183,29 @@ class EnemyInstance {
 
   /// [effect], chaque champ à la famille de sa ligne — type, statut et cible
   /// (A17 ; vague 8, A6) : la famille PV vaut
-  /// arrondi(valeur × m), au moins 1 ; l'attaque, arrondi(valeur × m × ratio)
-  /// (B226) ; l'amortie, arrondi(valeur × m^exposant) (B227) ; la douce,
-  /// valeur + k ; telle qu'écrite, ou sans famille, ou sans table, la valeur
-  /// du fichier.
+  /// arrondi(valeur × m^[hpExponent]), au moins 1 ; l'attaque,
+  /// arrondi(valeur × m^[attackExponent] × ratio) (B226) ; l'amortie,
+  /// arrondi(valeur × m^exposant) (B227) ; la douce, valeur + k ; telle
+  /// qu'écrite, ou sans famille, ou sans table, la valeur du fichier. Un coup
+  /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`.
   EnemyEffect _byFamily(EnemyEffect effect) {
     final table = families;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;
     final ally = effect.target == EnemyEffectTarget.ally;
-    return effect.withScaledFields(
-      (field, value) =>
-          switch (table.familyOf(type, statusId, field, ally: ally)) {
-        EffectFamily.hp => max(1, (value * coefficient).round()),
+    final own = ownAttack;
+    return effect.withScaledFields((field, value) {
+      if (own != null && type == 'damage' && field == 'value') return own;
+      return switch (table.familyOf(type, statusId, field, ally: ally)) {
+        EffectFamily.hp =>
+          max(1, (value * pow(coefficient, hpExponent)).round()),
         EffectFamily.attack => max(1, (value * attackCoefficient).round()),
         EffectFamily.damped =>
           max(1, (value * pow(coefficient, table.dampingExponent)).round()),
         EffectFamily.soft => value + openTierSteps,
         EffectFamily.asWritten || null => value,
-      },
-    );
+      };
+    });
   }
 
   /// L'intention courante à ses valeurs effectives. L'annonce a déjà avancé
@@ -223,6 +257,9 @@ class EnemyInstance {
     this.coefficient = 1,
     this.attackRatio = 1,
     this.hpBonusRatio = 1,
+    this.hpExponent = 1,
+    this.attackExponent = 1,
+    this.ownAttack,
     this.openTierSteps = 0,
     this.isChampion = false,
     this.isElite = false,
@@ -248,6 +285,9 @@ class EnemyInstance {
     double? coefficient,
     double? attackRatio,
     double? hpBonusRatio,
+    double? hpExponent,
+    double? attackExponent,
+    int? ownAttack,
     int? openTierSteps,
     bool? isChampion,
     bool? isElite,
@@ -277,6 +317,9 @@ class EnemyInstance {
       coefficient: coefficient ?? this.coefficient,
       attackRatio: attackRatio ?? this.attackRatio,
       hpBonusRatio: hpBonusRatio ?? this.hpBonusRatio,
+      hpExponent: hpExponent ?? this.hpExponent,
+      attackExponent: attackExponent ?? this.attackExponent,
+      ownAttack: ownAttack ?? this.ownAttack,
       openTierSteps: openTierSteps ?? this.openTierSteps,
       isChampion: isChampion ?? this.isChampion,
       isElite: isElite ?? this.isElite,
