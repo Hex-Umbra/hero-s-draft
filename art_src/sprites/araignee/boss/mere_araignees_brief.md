@@ -4,7 +4,7 @@
 
 ## 1. Identité
 
-**Proposé par l'agent et validé tel quel par le propriétaire le 15/12/2026**, d'après la demande du propriétaire (« commencer avec la mère des araignées ») et le cadrage des boss (cadrage du bestiaire, §2) :
+**Proposé par l'agent et validé tel quel par le propriétaire le 15/12/2026**, d'après la demande du propriétaire (« commencer avec la mère des araignées ») et le cadrage des boss (cadrage du bestiaire, §1.35, B288 à B292) :
 
 - **Famille :** `araignee`, la forme haute de l'Araignée venimeuse (tier 1).
 - **Dossier :** `art_src/sprites/araignee/boss/`. Les boss sont hors de l'échelle 1 à 5 (B47) : le workflow ne prévoit que `tier_<n>/`.
