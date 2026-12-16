@@ -689,7 +689,7 @@ void main() {
         'golem_moine/sprite': (199, 256),
         'demon_enchaine/sprite': (161, 256),
         'demon_enchaine/sprite_debout': (155, 316),
-        'demon_enchaine/sprite_dechaine': (243, 376),
+        'demon_enchaine/sprite_dechaine': (224, 346),
       },
     };
     for (final MapEntry(key: tier, value: canvas) in canvasByTier.entries) {
