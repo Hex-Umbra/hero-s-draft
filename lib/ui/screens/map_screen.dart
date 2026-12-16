@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../game/controllers/run_controller.dart';
 import '../../game/controllers/inventory_controller.dart';
+import '../../models/data/enemy_data.dart';
 import '../../models/map_node.dart';
 import 'game_screen.dart';
 import 'shop_screen.dart';
@@ -172,6 +173,17 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
     final l10n = AppLocalizations.of(context)!;
 
+    // Le boss que nomme un nœud, connu du registre : un `bossId` inconnu garde
+    // l'icône d'aujourd'hui (bestiaire, vague 10, A40).
+    final bosses = {
+      for (final enemy
+          in ref.watch(gameDataLoaderProvider).valueOrNull?.enemies ??
+              const <EnemyData>[])
+        if (enemy.boss != null) enemy.id: enemy,
+    };
+    EnemyData? bossOf(MapNode node) =>
+        node.type == MapNodeType.boss ? bosses[node.bossId] : null;
+
     return ScreenScaffold(
       backgroundType: ScreenBackgroundType.parchment,
       canPop: false,
@@ -263,6 +275,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     ...nodes.map(
                       (node) => MapNodeWidget(
                         node: node,
+                        boss: bossOf(node),
                         isAvailable: _isNodeAvailable(
                           node,
                           nodes,
@@ -291,7 +304,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
             ),
           ),
           // Légende
-          const Positioned(left: 20, bottom: 20, child: MapLegend()),
+          Positioned(
+            left: 20,
+            bottom: 20,
+            child: MapLegend(heads: nodes.any((n) => bossOf(n) != null)),
+          ),
           // Tooltip Overlay
           if (_showTooltip)
             MapTooltipOverlay(

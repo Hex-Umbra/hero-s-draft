@@ -702,6 +702,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     assetKeys: const {
       'spritePath': AssetSlot.image('sprite.png'),
       'shadowPath': AssetSlot.image('sprite_shadow.png'),
+      // Exigée sur un boss, refusée sur tout autre : l'écrivain ne la calcule
+      // pas, `EnemyData.fromJson` la juge.
+      'headPath': AssetSlot.image('head.png', isRequired: false),
       'sfx': AssetSlot.sound(),
     },
     // Ce qu'un ennemi porte : la table du modele, lue une fois (A14).

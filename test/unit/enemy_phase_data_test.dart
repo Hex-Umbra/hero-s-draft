@@ -186,7 +186,8 @@ void main() {
       () => EnemyData.fromJson(
         ogre(phases: [mute])
           ..remove('tier')
-          ..['boss'] = 'foret',
+          ..['boss'] = 'foret'
+          ..['headPath'] = 'ogre_test_head.png',
       ),
       refusal('`ogre_test`, `phases[0]` : `icon`, son nom, son état et son cri '
           'sont exigés sur un boss'),
@@ -283,7 +284,12 @@ void main() {
         ),
         (
           'sur un boss',
-          {...oeufJson(), 'boss': 'foret', 'phases': [hatching()]},
+          {
+            ...oeufJson(),
+            'boss': 'foret',
+            'headPath': 'oeuf_test_head.png',
+            'phases': [hatching()],
+          },
           '`phases[0]` : une phase `afterTurns` ne va pas sur un boss',
         ),
       ];

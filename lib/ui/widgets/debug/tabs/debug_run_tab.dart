@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../game/controllers/inventory_controller.dart';
 import '../../../../game/controllers/run_controller.dart';
 import '../../../../game/services/debug_actions.dart';
+import '../../../../services/game_data_service.dart';
 import '../../notification_overlay.dart';
 import '../debug_number_field.dart';
 
@@ -18,6 +19,12 @@ class DebugRunTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final run = ref.watch(runProvider);
     final gold = ref.watch(inventoryProvider).gold;
+    final bosses = [
+      for (final id in ref.watch(currentBossIdsProvider))
+        ?ref.watch(gameDataLoaderProvider).valueOrNull?.enemies
+            .where((e) => e.id == id)
+            .firstOrNull,
+    ];
 
     return ListView(
       children: [
@@ -74,6 +81,26 @@ class DebugRunTab extends ConsumerWidget {
           },
           child: const Text('Acte suivant (regenere la carte)'),
         ),
+        if (bosses.isNotEmpty) ...[
+          const Divider(),
+          const Text('Boss de fin d\'acte (sur les trois noeuds)'),
+          Wrap(
+            spacing: 4,
+            children: [
+              for (final boss in bosses)
+                TextButton(
+                  onPressed: () {
+                    DebugActions.chooseBoss(ref.read, boss.id);
+                    context.showNotification(
+                      '${boss.nameFr} — position au repos d\'avant',
+                      type: NotificationType.success,
+                    );
+                  },
+                  child: Text(boss.nameFr),
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }

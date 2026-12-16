@@ -249,6 +249,7 @@ Map<String, dynamic> mereJson() {
     'boss': 'foret',
     'maxHp': 200,
     'baseDamage': 3,
+    'headPath': 'mere_test_head.png',
     'spritePath': 'mere_test.png',
     'shadowPath': 'mere_test_shadow.png',
     'intents': cycle(),
@@ -283,6 +284,7 @@ final EnemyData roiSansLien = EnemyData(
   nameFr: 'Roi test',
   nameEn: 'Test King',
   boss: 'foret',
+  headPath: 'roi_test_head.png',
   maxHp: 100,
   baseDamage: 10,
   spritePath: 'roi_test.png',
@@ -323,6 +325,7 @@ Map<String, dynamic> seigneurJson() {
     'boss': 'foret',
     'maxHp': 100,
     'baseDamage': 4,
+    'headPath': 'seigneur_test_head.png',
     'spritePath': 'seigneur_test.png',
     'shadowPath': 'seigneur_test_shadow.png',
     'intents': [

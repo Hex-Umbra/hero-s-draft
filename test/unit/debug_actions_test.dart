@@ -18,6 +18,7 @@ import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/data/xp_curve_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -827,6 +828,143 @@ void main() {
       final foe = container.read(combatProvider).enemies.single.stats;
       expect(foe.charges['shock']!.state, ChargeState.brokenActive);
       expect(container.read(combatProvider).turnPhase, TurnPhase.player);
+    });
+  });
+
+  group('DebugActions — les boss (A43)', () {
+    final goblinData = EnemyData(
+      id: 'goblin',
+      maxHp: 20,
+      baseDamage: 5,
+      spritePath: 'goblin.png',
+      intents: [attackIntent(5)],
+    );
+    EnemyInstance freshGoblin() => EnemyInstance(
+          data: goblinData,
+          stats: EntityStats(maxPv: 20, currentPv: 20, armure: 0, might: 5),
+        );
+
+    List<MapNode> bossNodes(ProviderContainer c) => [
+          for (final n in c.read(runProvider).mapNodes)
+            if (n.type == MapNodeType.boss) n,
+        ];
+
+    test('choisir un boss l ecrit sur les trois noeuds de boss, et pose la '
+        'position au repos d avant, fait, que le boss rend atteignable', () {
+      final container = _startedRun();
+      addTearDown(container.dispose);
+
+      DebugActions.chooseBoss(container.read, 'mere_araignees');
+
+      final run = container.read(runProvider);
+      expect(bossNodes(container), hasLength(3));
+      expect(bossNodes(container).map((n) => n.bossId),
+          everyElement('mere_araignees'));
+      expect(
+        [
+          for (final n in run.mapNodes)
+            if (n.type != MapNodeType.boss) n.bossId,
+        ],
+        everyElement(isNull),
+      );
+      final rest = run.mapNodes.singleWhere((n) => n.id == run.currentNodeId);
+      expect(rest.type, MapNodeType.rest);
+      expect(rest.isCompleted, isTrue);
+      expect(
+        rest.connections.any(
+          (id) => run.mapNodes.singleWhere((n) => n.id == id).type ==
+              MapNodeType.boss,
+        ),
+        isTrue,
+      );
+    });
+
+    test('hors d une run debug, choisir un boss n ecrit rien', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.read(debugRunProvider.notifier).requestNormalRun();
+      container.read(runProvider.notifier).startNewRun(paladin);
+      final before = container.read(runProvider);
+
+      DebugActions.chooseBoss(container.read, 'mere_araignees');
+
+      expect(container.read(runProvider), same(before));
+      expect(bossNodes(container).map((n) => n.bossId), everyElement(isNull));
+    });
+
+    test('le bouton de seuil saute la soeur et vise le seuil plus bas', () {
+      final json = mereJson();
+      (json['phases'] as List).add({
+        ...(json['phases'] as List).first as Map<String, dynamic>,
+        'below': 25,
+      }..remove('when')..remove('opening'));
+      final mere = EnemyData.fromJson(json);
+      EnemyInstance at(int phase) => EnemyInstance(
+            data: mere,
+            stats: EntityStats(maxPv: 200, currentPv: 200, armure: 0, might: 0),
+            phaseIndex: phase,
+          );
+
+      // Avant tout seuil : le premier, 50 %.
+      expect(DebugActions.thresholdHp(at(0)), 99);
+      // Dans la phase has_minion, sa soeur no_minion est au meme seuil : elle
+      // se saute, le seuil vise est celui de 25 %.
+      expect(DebugActions.thresholdHp(at(1)), 49);
+      expect(DebugActions.thresholdHp(at(2)), 49);
+      expect(DebugActions.thresholdHp(at(3)), isNull);
+    });
+
+    test('eclore fait eclore l oeuf, sans attendre son compte', () {
+      final container = _startedRun();
+      addTearDown(container.dispose);
+      final egg = instance(oeufTest, id: 'oeuf');
+      final other = freshGoblin();
+      container
+          .read(combatProvider.notifier)
+          .updateState(CombatState(enemies: [egg, other]));
+      expect(egg.turnsToHatch, greaterThan(0));
+
+      DebugActions.hatch(container.read, 'oeuf');
+
+      final board = container.read(combatProvider).enemies;
+      expect(board.map((e) => e.id), ['oeuf', other.id]);
+      expect(board.first.data.id, ecloseTest.id);
+      expect(board.last, same(other));
+    });
+
+    test('eclore ne fait rien d un ennemi qui n eclot pas, ni hors d une run '
+        'debug', () {
+      final container = _startedRun();
+      addTearDown(container.dispose);
+      final goblin = freshGoblin();
+      container
+          .read(combatProvider.notifier)
+          .updateState(CombatState(enemies: [goblin]));
+      final before = container.read(combatProvider);
+
+      DebugActions.hatch(container.read, goblin.id);
+      expect(container.read(combatProvider), same(before));
+
+      final normal = ProviderContainer();
+      addTearDown(normal.dispose);
+      normal.read(debugRunProvider.notifier).requestNormalRun();
+      normal.read(runProvider.notifier).startNewRun(paladin);
+      final egg = instance(oeufTest, id: 'oeuf');
+      normal
+          .read(combatProvider.notifier)
+          .updateState(CombatState(enemies: [egg]));
+      final eggBefore = normal.read(combatProvider);
+      DebugActions.hatch(normal.read, 'oeuf');
+      expect(normal.read(combatProvider), same(eggBefore));
+    });
+
+    test('l ajout propose la Couvee, pas les boss', () {
+      final boss = EnemyData.fromJson(mereJson());
+
+      expect(
+        DebugActions.spawnable([goblinData, oeufTest, boss]).map((e) => e.id),
+        [goblinData.id, oeufTest.id],
+      );
     });
   });
 

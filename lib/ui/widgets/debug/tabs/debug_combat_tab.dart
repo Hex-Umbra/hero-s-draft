@@ -29,14 +29,10 @@ class DebugCombatTab extends ConsumerWidget {
       for (final id in DebugActions.buffIds)
         if (DebugActions.buffOf(id) case final buff?) (id, buff.name),
     ];
-    // Tout le bestiaire, par tier puis par nom.
-    final catalogue = [
+    // Tout le bestiaire sauf les boss, par tier puis par nom.
+    final catalogue = DebugActions.spawnable([
       ...?ref.watch(gameDataLoaderProvider).valueOrNull?.enemies,
-    ]..sort(
-        (a, b) => a.tier != b.tier
-            ? a.tier.compareTo(b.tier)
-            : a.nameFr.compareTo(b.nameFr),
-      );
+    ]);
 
     return ListView(
       children: [
@@ -116,6 +112,12 @@ class DebugCombatTab extends ConsumerWidget {
                     onPressed: () =>
                         DebugActions.passThreshold(ref.read, enemies[i].id),
                     child: Text('Passer le seuil ($hp PV)'),
+                  ),
+                if (enemies[i].data.hatching != null)
+                  TextButton(
+                    onPressed: () =>
+                        DebugActions.hatch(ref.read, enemies[i].id),
+                    child: const Text('Eclore'),
                   ),
               ],
             ),

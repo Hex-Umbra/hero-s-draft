@@ -85,7 +85,17 @@ void main() {
       ],
     };
     final egg = {...oeufJson(), 'summonedOnly': true, 'feminine_fr': true};
-    final files = [king, egg, mereJson()];
+    // La tete d'un boss est un emplacement optionnel : l'ecrivain la derive de
+    // l'id quand elle est la, comme `iconPath`.
+    final files = [
+      for (final file in [king, egg, mereJson()])
+        {
+          for (final entry in file.entries)
+            entry.key: entry.key == 'headPath'
+                ? 'assets/data/enemies/${file['id']}/head.png'
+                : entry.value,
+        },
+    ];
 
     final written = jsonEncode(files);
     for (final key in const [

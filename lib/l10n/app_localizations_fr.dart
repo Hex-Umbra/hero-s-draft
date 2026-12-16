@@ -226,6 +226,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get legendBossRelic => 'Boss (Récompense Relique)';
 
   @override
+  String get legendBossHead => 'La tête : le boss à affronter';
+
+  @override
+  String get legendRewardCards => 'Récompense : Cartes';
+
+  @override
+  String get legendRewardXp => 'Récompense : XP & Or x3';
+
+  @override
+  String get legendRewardRelic => 'Récompense : Relique';
+
+  @override
+  String get bossRewardCards => 'Récompense Cartes';
+
+  @override
+  String get bossRewardXp => 'XP x3';
+
+  @override
+  String get bossRewardRelic => 'Récompense Relique';
+
+  @override
+  String tooltipBossNamed(String name, String reward) {
+    return '$name ($reward)';
+  }
+
+  @override
   String get tooltipCombatTitle => 'Combat Normal';
 
   @override

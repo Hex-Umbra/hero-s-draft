@@ -90,9 +90,10 @@ const List<TutorialStep> kTutorialSteps = [
         '• 🔄 Relic Shrine: sacrifice relics for a better one.\n'
         '• 🧩 Exchange Well: swap one of a card\'s runes for another, for '
         'gold — every third act.\n'
-        '• 💀 Boss: three at the summit, one reward each — cards, triple XP '
-        'and gold with one rune raised a level if any still can, or an '
-        'improved relic. Choosing the Boss is choosing the reward.',
+        '• 💀 Boss: three at the summit; the head shows the foe, the badge its '
+        'reward: one reward each — cards, triple XP and gold with one rune '
+        'raised a level if any still can, or an improved relic. Choosing the '
+        'Boss is choosing both.',
     bodyFr:
         'Huit types de nœuds se partagent la carte :\n'
         '• ⚔️ Combat : affrontement standard, pour l\'or, l\'XP et une carte.\n'
@@ -107,10 +108,10 @@ const List<TutorialStep> kTutorialSteps = [
         '• 🔄 Autel des Reliques : sacrifier des reliques pour une meilleure.\n'
         '• 🧩 Puits d\'échange : échanger une rune d\'une carte contre une '
         'autre, contre de l\'or — tous les trois actes.\n'
-        '• 💀 Boss : trois au sommet, une récompense chacun — des cartes, le '
-        'triple d\'XP et d\'or avec une rune montée d\'un niveau si l\'une '
-        'peut encore monter, ou une relique améliorée. Choisir le Boss, '
-        'c\'est choisir la récompense.',
+        '• 💀 Boss : trois au sommet ; la tête montre l\'adversaire, la pastille '
+        'sa récompense : une récompense chacun — des cartes, le triple d\'XP et '
+        'd\'or avec une rune montée d\'un niveau si l\'une peut encore monter, '
+        'ou une relique améliorée. Choisir le Boss, c\'est choisir les deux.',
     type: TutorialStepType.nodeTypes,
   ),
   TutorialStep(

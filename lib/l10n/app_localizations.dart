@@ -479,6 +479,54 @@ abstract class AppLocalizations {
   /// **'Boss (Relic Reward)'**
   String get legendBossRelic;
 
+  /// No description provided for @legendBossHead.
+  ///
+  /// In en, this message translates to:
+  /// **'The head: the boss to face'**
+  String get legendBossHead;
+
+  /// No description provided for @legendRewardCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward: Cards'**
+  String get legendRewardCards;
+
+  /// No description provided for @legendRewardXp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward: XP & Gold x3'**
+  String get legendRewardXp;
+
+  /// No description provided for @legendRewardRelic.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward: Relic'**
+  String get legendRewardRelic;
+
+  /// No description provided for @bossRewardCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards Reward'**
+  String get bossRewardCards;
+
+  /// No description provided for @bossRewardXp.
+  ///
+  /// In en, this message translates to:
+  /// **'3x XP'**
+  String get bossRewardXp;
+
+  /// No description provided for @bossRewardRelic.
+  ///
+  /// In en, this message translates to:
+  /// **'Relic Reward'**
+  String get bossRewardRelic;
+
+  /// No description provided for @tooltipBossNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({reward})'**
+  String tooltipBossNamed(String name, String reward);
+
   /// No description provided for @tooltipCombatTitle.
   ///
   /// In en, this message translates to:

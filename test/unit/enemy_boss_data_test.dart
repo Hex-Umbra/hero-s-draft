@@ -28,8 +28,14 @@ void main() {
         ...extra,
       };
 
-  EnemyData load(Map<String, dynamic> extra) =>
-      EnemyData.fromJson(file(extra));
+  /// Un boss porte sa tête, exigée ; un ennemi ordinaire n'en a pas.
+  EnemyData load(Map<String, dynamic> extra) => EnemyData.fromJson(
+        file({
+          if (extra['boss'] case final String place when place.isNotEmpty)
+            'headPath': 'assets/data/enemies/mere_araignee/head.png',
+          ...extra,
+        }),
+      );
 
   group('boss', () {
     test('un ennemi sans boss n en est pas un', () {
@@ -85,6 +91,51 @@ void main() {
 
       expect(boss.withTraits(const [PackTrait(1)]).boss, 'foret');
       expect(boss.withSummon(SummonLink(oeuf, 3)).boss, 'foret');
+    });
+  });
+
+  group('headPath', () {
+    test('la tete d un boss se lit, et withTraits et withSummon la gardent',
+        () {
+      final boss = load({'boss': 'foret'});
+
+      expect(boss.headPath, 'assets/data/enemies/mere_araignee/head.png');
+      expect(boss.withTraits(const [PackTrait(1)]).headPath, boss.headPath);
+      expect(boss.withSummon(SummonLink(load({}), 1)).headPath, boss.headPath);
+      expect(load({}).headPath, isNull);
+    });
+
+    test('un boss sans tete, ou a la tete vide, est refuse, l ennemi nomme',
+        () {
+      for (final head in [null, '', 3]) {
+        final json = file({'boss': 'foret', 'headPath': head});
+        if (head == null) json.remove('headPath');
+        expect(
+          () => EnemyData.fromJson(json),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('mere_araignee'), contains('headPath')),
+            ),
+          ),
+          reason: '$head',
+        );
+      }
+    });
+
+    test('un ennemi ordinaire n a pas de tete : la refuser, l ennemi nomme',
+        () {
+      expect(
+        () => EnemyData.fromJson(file({'headPath': 'head.png'})),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('mere_araignee'), contains('headPath')),
+          ),
+        ),
+      );
     });
   });
 

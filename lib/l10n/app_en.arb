@@ -115,6 +115,20 @@
   "legendBossCards": "Boss (Cards Reward)",
   "legendBossXp": "Boss (3x XP)",
   "legendBossRelic": "Boss (Relic Reward)",
+  "legendBossHead": "The head: the boss to face",
+  "legendRewardCards": "Reward: Cards",
+  "legendRewardXp": "Reward: XP & Gold x3",
+  "legendRewardRelic": "Reward: Relic",
+  "bossRewardCards": "Cards Reward",
+  "bossRewardXp": "3x XP",
+  "bossRewardRelic": "Relic Reward",
+  "tooltipBossNamed": "{name} ({reward})",
+  "@tooltipBossNamed": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "reward": { "type": "String" }
+    }
+  },
 
   "tooltipCombatTitle": "Normal Combat",
   "tooltipCombatDesc": "Face a standard monster to earn cards and gold.",

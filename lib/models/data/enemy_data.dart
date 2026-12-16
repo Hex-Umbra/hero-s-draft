@@ -38,6 +38,11 @@ class EnemyData implements AudioSource {
   /// tire jamais au hasard, le nœud de boss le nomme. Il n'a ni tier ni place.
   final String? boss;
 
+  /// La tête d'un boss, l'image `head.png` de son dossier, que la carte montre
+  /// sur son nœud (bestiaire, vague 10, A40) : exigée sur un boss, refusée
+  /// sur tout autre.
+  final String? headPath;
+
   /// Vrai s'il n'entre qu'invoqué : jamais tiré à la composition.
   final bool summonedOnly;
 
@@ -101,6 +106,7 @@ class EnemyData implements AudioSource {
     this.tier = 1,
     this.critChance = 0,
     this.boss,
+    this.headPath,
     this.summonedOnly = false,
     this.feminineFr = false,
     this.place = 1.0,
@@ -132,6 +138,7 @@ class EnemyData implements AudioSource {
         tier = source.tier,
         critChance = source.critChance,
         boss = source.boss,
+        headPath = source.headPath,
         summonedOnly = source.summonedOnly,
         feminineFr = source.feminineFr,
         place = source.place,
@@ -250,7 +257,8 @@ class EnemyData implements AudioSource {
   String? pluralName(String locale) =>
       locale == 'fr' ? namePluralFr : namePluralEn;
 
-  /// Refuse `boss` qui n'est pas un lieu, `tier` et `place` sur un boss,
+  /// Refuse `boss` qui n'est pas un lieu, `tier` et `place` sur un boss, un boss
+  /// sans `headPath`, `headPath` sur un ennemi ordinaire,
   /// `summonedOnly` ou `feminine_fr` qui n'est pas un booléen, `xp` et `gold`,
   /// que la table de récompense remplace (C13), un ennemi sans intention (A10) ;
   /// une faute d'intention remonte nommée par l'ennemi et l'indice de
@@ -291,6 +299,17 @@ class EnemyData implements AudioSource {
           );
         }
       }
+    }
+    final head = json['headPath'];
+    if (boss != null
+        ? head is! String || head.isEmpty
+        : json.containsKey('headPath')) {
+      throw FormatException(
+        boss != null
+            ? '`$id` : `headPath` est exigé sur un boss : sa tête, l\'image '
+                '`head.png` de son dossier'
+            : '`$id` : `headPath` n\'a de sens que sur un boss',
+      );
     }
     for (final field in const ['summonedOnly', 'feminine_fr']) {
       if (json.containsKey(field) && json[field] is! bool) {
@@ -397,6 +416,7 @@ class EnemyData implements AudioSource {
       tier: json['tier'] as int? ?? 1,
       critChance: json['critChance'] as int? ?? 0,
       boss: boss as String?,
+      headPath: head as String?,
       summonedOnly: json['summonedOnly'] as bool? ?? false,
       feminineFr: json['feminine_fr'] as bool? ?? false,
       place: rawPlace.toDouble(),
