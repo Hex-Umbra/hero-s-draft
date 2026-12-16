@@ -14,7 +14,7 @@ Le calcul s'exécute de façon déterministe selon les étapes successives suiva
 4. **Foudre (Défenseur)** : depuis la vague 7, la charge de Foudre du défenseur ajoute son bonus à chaque coup (`ChargeRules.hitBonus`) — **+1 par point** sous le seuil, **+2 par point** une fois chargé ([`_rules/04-00`](04-00-alterations-d-etat-statuts.md) §4.5) ; elle remplace l'Électrocution, qui ajoutait sa valeur brute. Chaque coup note son bonus sur le défenseur, pour que l'écran l'affiche coup par coup.
 5. **Vulnérabilité (Défenseur)** : Si le défenseur possède l'altération `vulnerable`, tous les dégâts reçus sont amplifiés de **25 % par point, 4 points au plus**, puis arrondis (§4.4 de la même fiche) — le bonus de Foudre compris.
 
-Le pipeline reçoit le catalogue des charges (`charges:`). **Les dégâts du Feu n'y passent pas** : comme le Poison, ils se résolvent au tour du porteur, l'Armure absorbe, sans Vulnérable, critique ni Faiblesse. **La marque non plus** (vague 9, sur la branche `feat/v0.6.9-bestiaire-tier-5`, [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) : son montant, figé à la pose, a déjà compté l'acte, la Puissance et la Faiblesse du lanceur ; à l'échéance, l'Armure puis les PV, et rien d'autre ([`_rules/02-5-1`](02-5-1-mecanismes-des-ennemis.md)).
+Le pipeline reçoit le catalogue des charges (`charges:`). **Les dégâts du Feu n'y passent pas** : comme le Poison, ils se résolvent au tour du porteur, l'Armure absorbe, sans Vulnérable, critique ni Faiblesse. **La marque non plus** (vague 9 du bestiaire, [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) : son montant, figé à la pose, a déjà compté l'acte, la Puissance et la Faiblesse du lanceur ; à l'échéance, l'Armure puis les PV, et rien d'autre ([`_rules/02-5-1`](02-5-1-mecanismes-des-ennemis.md)).
 
 Depuis le lot 1 de P-44 (vague 5), une carte à plusieurs coups passe chaque coup par ce pipeline, et l'absorption qui suit lit la rune *Perforant* (`takeDamage(armorPiercePercent:)`) — [`_rules/03-14`](03-14-couts-combines-croissance-et-multi-coups.md) §3.14.3.
 
@@ -59,7 +59,7 @@ sont barrées.
 > - **Famille attaque** — arrondi(valeur × m × ratio d'attaque du nœud), au moins 1 : la valeur de
 >   `damage` (B226, le playtest du 08/12). Le ratio se lit dans `attackRatios` : **1 au combat et au
 >   boss, 0,8 à l'élite** ; ce produit est le **coefficient d'attaque** de l'instance. Depuis la vague 8
->   ([ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)), aussi la Puissance donnée à un allié ; depuis la vague 9, sur sa branche, la valeur de la marque.
+>   ([ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)), aussi la Puissance donnée à un allié ; depuis la vague 9, la valeur de la marque.
 > - **Famille PV** — arrondi(valeur × m), au moins 1 : la valeur de `armor`, de `break_armor` et, depuis la vague 8, du soin vers un allié (`heal` → `ally`), puis, depuis la vague 9, du soin de soi (`heal` → `self`). Une ligne de `families` porte la cible : la valeur est celle du lanceur, jamais de la cible.
 > - **Famille amortie** (`damped`) — arrondi(valeur × m^exposant), au moins 1 : la valeur du Poison et du
 >   Feu, riposte du Slime de braise comprise (B227, le troisième playtest du 08/12). L'exposant se lit dans

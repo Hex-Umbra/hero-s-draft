@@ -51,7 +51,7 @@ plateau d'un invocateur sans meute (le Nécromancien, admis sans règle neuve).
 
 **Amendé le 2026-12-09 par [ADR-136](ADR-136-la-difficulte-sans-budget.md)** (lot 2 de la vague 7, fusionné dans `main` le 2026-12-09 et tagué `v0.6.7`) : le prix de l'invocateur avec ses invoqués (B175) sort avec le prix de base (B229) — un invoqué prend le m de son invocateur sans qu'aucun prix ne le paie ; il ne rapporte toujours rien.
 
-**Amendé le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : trois familles de statuts au lieu de deux (B167) — la marque ouvre celle des échéances, que `tickStatuses` ne décompte pas.
+**Amendé le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : trois familles de statuts au lieu de deux (B167) — la marque ouvre celle des échéances, que `tickStatuses` ne décompte pas.
 
 ### Contexte
 

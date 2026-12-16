@@ -33,7 +33,7 @@ plus.
 
 **Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, dans `main` depuis le 2026-12-13, fusionnée et taguée `v0.6.8`) : une seconde condition, `has_target`, tient si le sélecteur de l'effet `ally` trouve une cible.
 
-**Amendé le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le nom d'une intention est le titre de son infobulle quand elle n'est qu'un élan (B286), par exception à B180 ; partout ailleurs, il reste à la fiche.
+**Amendé le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : le nom d'une intention est le titre de son infobulle quand elle n'est qu'un élan (B286), par exception à B180 ; partout ailleurs, il reste à la fiche.
 
 ### Contexte
 

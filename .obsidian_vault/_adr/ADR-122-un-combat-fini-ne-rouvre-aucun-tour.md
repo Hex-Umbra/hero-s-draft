@@ -23,7 +23,7 @@ couvre l'invocation — aucune invocation, aucun tirage ni aucune entrée de la 
 combat, la victoire attendant le dernier invoqué ; `endEnemyTurn` ne tire plus que pour les acteurs de
 la phase (`phaseActorIds`).
 
-**Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, livrée sur la branche `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la garde couvre la phase ennemie entière — marque, Feu, autres statuts, actions, clôture —, et non plus la seule ouverture d'un tour : un combat fini n'écrit plus.
+**Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : la garde couvre la phase ennemie entière — marque, Feu, autres statuts, actions, clôture —, et non plus la seule ouverture d'un tour : un combat fini n'écrit plus.
 
 ### Contexte
 
