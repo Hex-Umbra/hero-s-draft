@@ -206,7 +206,8 @@ void main() {
               '`lifesteal` → `self`, `steal_gold` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
               '`apply_status` (`might`) → `ally`, `heal` → `self`, '
-              '`wind_up` → `self`, `apply_status` (`mark`) → `hero`',
+              '`wind_up` → `self`, `apply_status` (`mark`) → `hero`, '
+              '`countdown` → `self`',
         ),
         (
           'gain_mana',
@@ -685,6 +686,46 @@ void main() {
               '`wind_up`',
         ),
         ('apres un coup', [damage(8), windUp], "`wind_up` n'en est pas un"),
+      ];
+      for (final (label, effects, message) in cases) {
+        expect(() => EnemyIntent.fromJson({'effects': effects}),
+            refusal(message),
+            reason: label);
+      }
+    });
+
+    test('un compte a rebours : vers soi, seul, sans montant', () {
+      final countdown = {'type': 'countdown', 'target': 'self'};
+      final json = {
+        'effects': [countdown],
+      };
+      final intent = EnemyIntent.fromJson(json);
+      expect(intent.lead.isCountdown, isTrue);
+      expect(intent.lead.line!.role, CastableRole.lead);
+      expect(IntentKind.of(intent.lead), IntentKind.countdown);
+      expect(intent.toJson(), json);
+
+      // (cas, effets, ce que le message dit).
+      final cases = <(String, List<Map<String, dynamic>>, String)>[
+        (
+          'un montant',
+          [
+            {...countdown, 'value': 2},
+          ],
+          'clé `value` refusée sur `countdown`',
+        ),
+        (
+          'vers le heros',
+          [
+            {'type': 'countdown', 'target': 'hero'},
+          ],
+          "`countdown` vers `hero` n'est pas un effet d'ennemi",
+        ),
+        (
+          'apres un coup',
+          [damage(8), countdown],
+          "`countdown` n'en est pas un",
+        ),
       ];
       for (final (label, effects, message) in cases) {
         expect(() => EnemyIntent.fromJson({'effects': effects}),

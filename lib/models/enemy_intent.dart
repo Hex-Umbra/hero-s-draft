@@ -363,12 +363,31 @@ class EnemyEffect {
       role: CastableRole.lead,
       needsDuration: true,
     ),
+    // Le compte à rebours (vague 10, A15) : seul dans son intention, sans
+    // montant écrit.
+    CastableEffect(
+      'countdown',
+      EnemyEffectTarget.self,
+      role: CastableRole.lead,
+    ),
   ];
+
+  /// Les effets qui n'écrivent rien, donc sans montant, chacun avec ce que
+  /// montre sa pastille.
+  static const Map<String, String> _announcements = {
+    'wind_up': 'celui du coup qui le suit',
+    'countdown': 'celui des tours qui restent',
+  };
 
   /// Vrai pour un élan (bestiaire, vague 9, A4) : le tour où l'ennemi ne
   /// frappe pas et montre déjà le coup qui suit. Lu d'un fichier, il vaut 0 ;
   /// `EnemyInstance.effectiveIntentOf` lui donne le montant du coup.
   bool get isWindUp => effect.type == 'wind_up';
+
+  /// Vrai pour un compte à rebours (bestiaire, vague 10, A15) : il montre les
+  /// tours qui restent avant l'éclosion. Lu d'un fichier, il vaut 0 ;
+  /// `EnemyInstance.effectiveEffect` lui donne ce nombre.
+  bool get isCountdown => effect.type == 'countdown';
 
   /// Vrai pour une marque (bestiaire, vague 9, A10) : un statut à échéance posé
   /// sur le héros, qui frappe au bout de `duration` de ses tours.
@@ -393,8 +412,9 @@ class EnemyEffect {
   ];
 
   /// Lit un effet d'ennemi. Refuse, dans l'ordre : une clé hors des clés
-  /// admises, `target` absente ou inconnue, toute clé d'un élan autre que
-  /// `type` et `target` (vague 9, A4), `ally` sans `select`, `select`
+  /// admises, `target` absente ou inconnue, toute clé d'un élan ou
+  /// d'un compte à rebours autre que `type` et `target` (vague 9, A4 ; vague 10,
+  /// A15), `ally` sans `select`, `select`
   /// hors d'un effet vers `ally` ou fautif (`TargetSelector.fromJson`),
   /// `statusId` ou `duration` sur un effet qui n'est pas `apply_status`,
   /// `enemyId` ou `max` hors d'un `summon`, un `summon` sans l'un ou l'autre,
@@ -423,13 +443,14 @@ class EnemyEffect {
         'cible `$rawTarget` inconnue : `hero`, `self` ou `ally`',
       );
     }
-    final isWindUp = json['type'] == 'wind_up';
-    if (isWindUp) {
+    final type = json['type'];
+    final shown = _announcements[type];
+    if (shown != null) {
       for (final key in json.keys) {
         if (key == 'type' || key == 'target') continue;
         throw FormatException(
-          'clé `$key` refusée sur `wind_up` — admises : `type`, `target` ; '
-          'son montant est celui du coup qui le suit',
+          'clé `$key` refusée sur `$type` — admises : `type`, `target` ; '
+          'son montant est $shown',
         );
       }
     }
@@ -480,8 +501,8 @@ class EnemyEffect {
       }
     }
     final effect = EnemyEffect(
-      isWindUp
-          ? const CardEffect(type: 'wind_up', value: 0)
+      shown != null
+          ? CardEffect(type: type as String, value: 0)
           : CardEffect.fromJson(json),
       target,
       enemyId: enemyId as String?,
@@ -572,8 +593,11 @@ class EnemyEffect {
   }
 
   Map<String, dynamic> toJson() => {
-        // Un élan n'écrit pas de montant.
-        if (isWindUp) 'type': effect.type else ...effect.toJson(),
+        // Un élan, un compte à rebours n'écrivent pas de montant.
+        if (_announcements.containsKey(effect.type))
+          'type': effect.type
+        else
+          ...effect.toJson(),
         'enemyId': ?enemyId,
         'max': ?max,
         'pierce': ?pierce,
@@ -650,7 +674,11 @@ enum IntentKind {
   windUp,
 
   /// La marque posée sur le héros (vague 9, A26) : son montant nu, en rouge.
-  mark;
+  mark,
+
+  /// Le compte à rebours d'une éclosion (vague 10, A38) : le sablier ambre, aux
+  /// tours qui restent.
+  countdown;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
   /// ici et nulle part ailleurs.
@@ -685,6 +713,8 @@ enum IntentKind {
         return heal;
       case 'wind_up':
         return windUp;
+      case 'countdown':
+        return countdown;
       case 'apply_status' when effect.effect.statusId == 'might':
         return buff;
       case 'apply_status' when effect.isMark:

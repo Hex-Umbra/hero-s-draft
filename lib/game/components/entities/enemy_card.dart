@@ -406,12 +406,14 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// Le passage de phase s'y montre, avec l'impact, par la différence entre
   /// la phase montrée et celle de l'état, vivant seulement (A14) : le sprite
   /// d'abord, pour que le coup se joue sur la créature neuve, puis le cri ;
-  /// l'icône et l'encoche suivent la phase montrée.
+  /// l'icône et l'encoche suivent la phase montrée. Une éclosion change
+  /// d'abord la créature ([_hatchInto]).
   void _applyInstance(
     EnemyInstance next, {
     bool fireDamage = false,
     bool suppressArmorChange = false,
   }) {
+    if (next.data.id != data.id) _hatchInto(next);
     final phase = PhaseRules.shownPhase(shown: _shownPhase, applied: next);
     final passage = phase > _shownPhase;
     final worn = spritePath;
@@ -450,6 +452,25 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     // Les marques se lisent sur l'état d'un autre ennemi que celui qui les
     // porte : chaque état appliqué les relit toutes.
     game.stateSyncSystem?.refreshSupportMarks();
+  }
+
+  /// L'éclosion (bestiaire, vague 10, A36) : l'espèce de [next] à sa première
+  /// phase, ses PV pris tels quels, pour que le reste de l'état se montre sans
+  /// « + PV » ni cri. L'ennemi glisse à son échelle neuve.
+  void _hatchInto(EnemyInstance next) {
+    final worn = spritePath;
+    _shownPhase = 0;
+    instance = instance.copyWith(
+      data: next.data,
+      phaseIndex: 0,
+      stats: stats.copyWith(
+        maxPv: next.stats.maxPv,
+        currentPv: next.stats.currentPv,
+      ),
+    );
+    if (spritePath == worn) return;
+    _wearPhaseSprite();
+    glideToBaseScale();
   }
 
   /// La créature de la phase montrée prend la place de l'autre, sur les mêmes

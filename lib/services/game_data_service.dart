@@ -7,6 +7,7 @@ import '../models/data/effect_icon_table.dart';
 import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
 import '../models/data/enemy_data.dart';
+import '../models/data/enemy_values.dart';
 import '../models/data/hero_data.dart';
 import '../models/data/card_data.dart';
 import '../models/data/event_data.dart';
@@ -304,20 +305,27 @@ List<String> bossLocationFaults({
 /// intention `can_summon` sans pluriel (B180), de quelque liste qu elle soit
 /// (A10), un porteur de `pack` qui n invoque pas et un invoque qui porte
 /// `pack`, sont levees toutes ensemble ; l invocateur fautif reste sans lien.
-/// Relie aussi les entrants de ses phases (bestiaire, vague 10, A18) : rendu
-/// `withEntrants` ; un entrant inconnu, qui en fait venir d autres, ou dont les
-/// coups n ont pas tous la meme valeur, est une faute, et ne se relie pas.
+/// Relie aussi les entrants de ses phases (bestiaire, vague 10, A18) et
+/// l espece en laquelle il eclot (A14) : rendu `withEntrants` ; une espece
+/// inconnue, qui en fait venir d autres, ou dont les coups n ont pas tous la
+/// meme valeur, est une faute, et ne se relie pas ; de meme celle d une
+/// eclosion qui eclot a son tour. Les oeufs se relient d abord : un oeuf invoque
+/// ou entrant arrive relie.
 ({List<EnemyData> enemies, List<String> faults}) resolveSummons(
   List<EnemyData> enemies,
 ) {
-  final byId = {for (final enemy in enemies) enemy.id: enemy};
+  final faults = <String>[];
+  final writtenById = {for (final enemy in enemies) enemy.id: enemy};
+  final hatchable = [
+    for (final enemy in enemies) _withHatchling(enemy, writtenById, faults),
+  ];
+  final byId = {for (final enemy in hatchable) enemy.id: enemy};
   final summonedIds = {
     for (final enemy in enemies)
       if (enemy.summonSpec != null) enemy.summonSpec!.enemyId,
   };
-  final faults = <String>[];
   final resolved = <EnemyData>[];
-  for (final written in enemies) {
+  for (final written in hatchable) {
     final enemy = _withEntrants(written, byId, faults);
     final spec = enemy.summonSpec;
     final summoned = spec == null ? null : byId[spec.enemyId];
@@ -365,25 +373,59 @@ EnemyData _withEntrants(
   for (final (i, phase) in enemy.phases.indexed) {
     for (final values in phase.onEnter) {
       final where = '`${enemy.id}`, `phases[$i]` : `onEnter`';
-      final species = byId[values.enemyId];
-      if (species == null) {
-        faults.add('$where nomme `${values.enemyId}`, inconnu au registre');
-        continue;
-      }
-      if (species.callsEnemies) {
-        faults.add('$where nomme `${values.enemyId}`, qui invoque à son tour');
-        continue;
-      }
-      try {
-        values.checkSpecies(species);
-      } on FormatException catch (e) {
-        faults.add('$where : ${e.message}');
-        continue;
-      }
-      entrants[species.id] = species;
+      final species = _speciesOf(values, byId, where, faults);
+      if (species != null) entrants[species.id] = species;
     }
   }
-  return entrants.isEmpty ? enemy : enemy.withEntrants(entrants);
+  return entrants.isEmpty
+      ? enemy
+      : enemy.withEntrants({...enemy.entrants, ...entrants});
+}
+
+/// [enemy], l espece en laquelle il eclot lue dans [byId] ; fautive, elle
+/// s ajoute a [faults].
+EnemyData _withHatchling(
+  EnemyData enemy,
+  Map<String, EnemyData> byId,
+  List<String> faults,
+) {
+  final hatching = enemy.hatching;
+  if (hatching == null) return enemy;
+  final where = '`${enemy.id}`, `phases[${enemy.phases.length}]` : `becomes`';
+  final species = _speciesOf(hatching.values, byId, where, faults);
+  if (species == null) return enemy;
+  if (species.hatching != null) {
+    faults.add('$where nomme `${species.id}`, qui éclôt à son tour');
+    return enemy;
+  }
+  return enemy.withEntrants({species.id: species});
+}
+
+/// L espece de [values] dans [byId] ; nulle, sa faute nommee par [where]
+/// ajoutee a [faults], si elle est inconnue, en fait venir d autres, ou a des
+/// coups de valeurs differentes.
+EnemyData? _speciesOf(
+  EnemyValues values,
+  Map<String, EnemyData> byId,
+  String where,
+  List<String> faults,
+) {
+  final species = byId[values.enemyId];
+  if (species == null) {
+    faults.add('$where nomme `${values.enemyId}`, inconnu au registre');
+    return null;
+  }
+  if (species.callsEnemies) {
+    faults.add('$where nomme `${values.enemyId}`, qui invoque à son tour');
+    return null;
+  }
+  try {
+    values.checkSpecies(species);
+  } on FormatException catch (e) {
+    faults.add('$where : ${e.message}');
+    return null;
+  }
+  return species;
 }
 
 /// Charge et met en cache toutes les donnees du jeu au demarrage.

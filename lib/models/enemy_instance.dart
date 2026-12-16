@@ -27,6 +27,10 @@ class EnemyInstance {
   /// L'indice de sa phase (bestiaire, vague 6, A4) : 0 pour la racine
   /// `intents`, `i` pour `data.phases[i - 1]`.
   final int phaseIndex;
+
+  /// Les tours qu'il a joués, que compte le seul ennemi qui éclôt (bestiaire,
+  /// vague 10, A12) : gelé, il n'en joue pas.
+  final int turnsPlayed;
   final bool isBoss;
 
   /// L'or que cet ennemi a volé au héros : il est perdu, il ne revient pas à
@@ -156,6 +160,13 @@ class EnemyInstance {
 
   bool get skipsAction => skippingCharge != null;
 
+  /// Les tours qu'il lui reste à jouer avant d'éclore (A12), 0 quand il éclôt à
+  /// la fin de la phase ; nul s'il n'éclôt pas.
+  int? get turnsToHatch {
+    final hatching = data.hatching;
+    return hatching == null ? null : max(0, hatching.afterTurns - turnsPlayed);
+  }
+
   /// La liste d'intentions de sa phase, que le tirage lit (A9).
   List<EnemyIntent> get currentIntents => data.intentsAt(phaseIndex);
 
@@ -171,8 +182,10 @@ class EnemyInstance {
   /// Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
   /// Puissance effective. L'aura tient dans les deux termes (A2) et ne suit
   /// aucune famille (A21). Une marque prend la Puissance gagnée comme un coup,
-  /// sans plancher (bestiaire, vague 9, A17).
+  /// sans plancher (bestiaire, vague 9, A17). Un compte à rebours vaut les
+  /// tours qui restent, [turnsToHatch] (vague 10, A15).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
+    if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     final scaled = _byFamily(effect);
     if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
     final int inBattleBonus = effectiveMight - stats.might;
@@ -248,6 +261,7 @@ class EnemyInstance {
     this.intentStep = 0,
     this.intentTargetId,
     this.phaseIndex = 0,
+    this.turnsPlayed = 0,
     this.isBoss = false,
     this.loot = 0,
     this.summonerId,
@@ -276,6 +290,7 @@ class EnemyInstance {
     int? intentStep,
     String? intentTargetId,
     int? phaseIndex,
+    int? turnsPlayed,
     bool? isBoss,
     int? loot,
     String? summonerId,
@@ -308,6 +323,7 @@ class EnemyInstance {
           ? null
           : (intentTargetId ?? this.intentTargetId),
       phaseIndex: phaseIndex ?? this.phaseIndex,
+      turnsPlayed: turnsPlayed ?? this.turnsPlayed,
       isBoss: isBoss ?? this.isBoss,
       loot: loot ?? this.loot,
       summonerId: summonerId ?? this.summonerId,

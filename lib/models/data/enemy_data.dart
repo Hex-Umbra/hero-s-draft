@@ -1,6 +1,7 @@
 import '../../services/audio/audio_source.dart';
 import '../enemy_intent.dart';
 import '../enemy_trait.dart';
+import 'enemy_hatching.dart';
 import 'enemy_phase_data.dart';
 
 /// L'invocation résolue d'un invocateur (spec P-05 vague 5, A15) : l'ennemi
@@ -57,6 +58,11 @@ class EnemyData implements AudioSource {
   /// `i` est `phases[i - 1]`. Vide pour l'ennemi d'aujourd'hui.
   final List<EnemyPhaseData> phases;
 
+  /// Son éclosion (bestiaire, vague 10, A11) : la dernière entrée de `phases`
+  /// de son fichier quand elle porte `afterTurns`, lue à part, hors de
+  /// [phases], qui n'a que des seuils de PV ; nulle s'il n'éclôt pas.
+  final EnemyHatching? hatching;
+
   /// Ses traits : des effets permanents qu'il porte dès le début du combat, au
   /// plus un par genre (spec P-05 vague 4, §4.3).
   final List<EnemyTrait> traits;
@@ -66,9 +72,10 @@ class EnemyData implements AudioSource {
   /// composition, le prix et l'empreinte la lisent sans registre.
   final SummonLink? summon;
 
-  /// Les espèces que ses phases font entrer (bestiaire, vague 10, A18), par id,
-  /// résolues au registre par `resolveSummons` : jamais lues d'un fichier ;
-  /// vides sans `onEnter`, ou avant la résolution.
+  /// Les espèces que ses phases font entrer (bestiaire, vague 10, A18) et celle
+  /// qu'il devient en éclosant (A14), par id, résolues au registre par
+  /// `resolveSummons` : jamais lues d'un fichier ; vides sans `onEnter` ni
+  /// éclosion, ou avant la résolution.
   final Map<String, EnemyData> entrants;
   @override
   final String? sfx; // Identifiant de son propre a l'ennemi (voir audio.json)
@@ -93,6 +100,7 @@ class EnemyData implements AudioSource {
     this.place = 1.0,
     this.intents = const [],
     this.phases = const [],
+    this.hatching,
     this.traits = const [],
     this.sfx,
   })  : summon = null,
@@ -122,6 +130,7 @@ class EnemyData implements AudioSource {
         place = source.place,
         intents = source.intents,
         phases = source.phases,
+        hatching = source.hatching,
         traits = traits ?? source.traits,
         summon = summon ?? source.summon,
         entrants = entrants ?? source.entrants,
@@ -229,7 +238,8 @@ class EnemyData implements AudioSource {
   /// chemin `intents[0]` de l'éditeur. Refuse aussi `summon` à la racine,
   /// résolu au registre (A15), un mélange des modes de choix d'intention
   /// (A26), des phases fautives (`_readPhases`), un élan sans coup derrière
-  /// lui (`_checkWindUps`), deux `summon` qui ne nomment pas le même invoqué
+  /// lui (`_checkWindUps`), un compte à rebours sans phase `afterTurns`
+  /// (bestiaire, vague 10, A15), deux `summon` qui ne nomment pas le même invoqué
   /// et le même `max`, toutes listes comprises (A10) — les entrants d'une phase
   /// n'y comptent pas —, et un seul des deux pluriels, ou un pluriel vide.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
@@ -287,13 +297,21 @@ class EnemyData implements AudioSource {
       }
     }
     _checkIntentMode('`$id`', intents);
-    final phases = _readPhases(id, json, isBoss: boss != null);
+    final (:phases, :hatching) = _readPhases(id, json, isBoss: boss != null);
     _checkWindUps(id, intents, phases);
+    final allIntents = [
+      ...intents,
+      for (final phase in phases) ...phase.intents,
+    ];
+    if (hatching == null &&
+        allIntents.any((intent) => intent.lead.isCountdown)) {
+      throw FormatException(
+        '`$id` : un `countdown` exige une phase `afterTurns`, dont il montre '
+        'les tours restants',
+      );
+    }
     final summons = {
-      for (final intent in [
-        ...intents,
-        for (final phase in phases) ...phase.intents,
-      ])
+      for (final intent in allIntents)
         for (final effect in intent.effects)
           if (effect.effect.type == 'summon') (effect.enemyId, effect.max),
     };
@@ -368,6 +386,7 @@ class EnemyData implements AudioSource {
       place: rawPlace.toDouble(),
       intents: intents,
       phases: phases,
+      hatching: hatching,
       traits: traits,
       sfx: json['sfx'] as String?,
     );
@@ -378,26 +397,56 @@ class EnemyData implements AudioSource {
   /// remonte nommée par l'ennemi et le chemin `phases[i]` de l'éditeur, compté
   /// depuis 0. Refuse aussi des seuils qui ne décroissent pas strictement, un
   /// mélange des modes dans la liste d'une phase, et, sur un boss, une phase
-  /// muette (vague 10, A37).
-  static List<EnemyPhaseData> _readPhases(
+  /// muette (vague 10, A37). La dernière peut porter `afterTurns` au lieu de
+  /// `below` (A11) : c'est l'éclosion, rendue à part, une part écrite par phase
+  /// à quitter ; muette, elle est refusée sur un boss.
+  static ({List<EnemyPhaseData> phases, EnemyHatching? hatching}) _readPhases(
     String id,
     Map<String, dynamic> json, {
     required bool isBoss,
   }) {
-    if (!json.containsKey('phases')) return const [];
+    if (!json.containsKey('phases')) {
+      return (phases: const [], hatching: null);
+    }
     final raw = json['phases'];
     if (raw is! List || raw.isEmpty) {
       throw FormatException('`$id` : `phases` est une liste, non vide');
     }
     final phases = <EnemyPhaseData>[];
+    EnemyHatching? hatching;
     for (var i = 0; i < raw.length; i++) {
       final where = '`$id`, `phases[$i]`';
       final entry = raw[i];
       if (entry is! Map<String, dynamic>) {
         throw FormatException('$where : une phase est un objet');
       }
+      if (entry.containsKey('below') == entry.containsKey('afterTurns')) {
+        throw FormatException(
+          '$where : exactement un de `below` ou `afterTurns` est exigé',
+        );
+      }
       final EnemyPhaseData phase;
       try {
+        if (entry.containsKey('afterTurns')) {
+          if (i < raw.length - 1) {
+            throw const FormatException(
+              'une phase `afterTurns` est la dernière, et la seule',
+            );
+          }
+          if (isBoss) {
+            throw const FormatException(
+              'une phase `afterTurns` ne va pas sur un boss : elle est muette',
+            );
+          }
+          hatching = EnemyHatching.fromJson(entry);
+          if (hatching.shares.length != phases.length + 1) {
+            throw FormatException(
+              '${hatching.shares.length} `shares` pour ${phases.length + 1} '
+              'phases à quitter, la racine comprise',
+            );
+          }
+          continue;
+        }
         phase = EnemyPhaseData.fromJson(entry);
       } on FormatException catch (e) {
         throw FormatException('$where : ${e.message}');
@@ -418,7 +467,7 @@ class EnemyData implements AudioSource {
       _checkIntentMode(where, phase.intents);
       phases.add(phase);
     }
-    return phases;
+    return (phases: phases, hatching: hatching);
   }
 
   /// Refuse un élan dont le coup ne se connaît pas d'avance (bestiaire, vague

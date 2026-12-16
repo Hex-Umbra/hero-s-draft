@@ -782,6 +782,14 @@
       "turns": { "type": "String" }
     }
   },
+  "intentCountdownExplanation": "{enemy} will hatch in {value, plural, =1{1 turn} other{{value} turns}}.",
+  "@intentCountdownExplanation": {
+    "description": "Sentence of the tooltip on an egg's countdown intent: {value} is the number of its turns left before it hatches.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
   "intentMultiAttackExplanation": "On its turn, {enemy} will attack the hero {hits} times, for {value} damage per hit.",
   "@intentMultiAttackExplanation": {
     "description": "Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.",
@@ -1344,6 +1352,7 @@
   "intentNameHeal": "Heal",
   "intentNameWindUp": "Wind-up",
   "intentNameMark": "Mark",
+  "intentNameCountdown": "Hatching",
   "intentNamePiercingAttack": "Piercing Attack",
   "intentIgnoringArmor": "{sentence}, ignoring their armor.",
   "@intentIgnoringArmor": {
@@ -1428,6 +1437,13 @@
     "placeholders": {
       "value": { "type": "int" },
       "turns": { "type": "String" }
+    }
+  },
+  "sheetIntentCountdown": "Will hatch in {value, plural, =1{1 turn} other{{value} turns}}.",
+  "@sheetIntentCountdown": {
+    "description": "Sheet sentence of an egg's countdown intent: {value} is the number of its turns left before it hatches.",
+    "placeholders": {
+      "value": { "type": "int" }
     }
   },
   "sheetIntentGiveMight": "Will give {target} {value} Might.",

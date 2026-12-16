@@ -1704,6 +1704,12 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
   String intentMarkExplanation(String enemy, int value, String turns);
 
+  /// Sentence of the tooltip on an egg's countdown intent: {value} is the number of its turns left before it hatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{enemy} will hatch in {value, plural, =1{1 turn} other{{value} turns}}.'**
+  String intentCountdownExplanation(String enemy, int value);
+
   /// Sentence of the tooltip on an enemy's multi-hit attack intent, in the combat intents panel.
   ///
   /// In en, this message translates to:
@@ -2441,6 +2447,12 @@ abstract class AppLocalizations {
   /// **'Mark'**
   String get intentNameMark;
 
+  /// No description provided for @intentNameCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Hatching'**
+  String get intentNameCountdown;
+
   /// No description provided for @intentNamePiercingAttack.
   ///
   /// In en, this message translates to:
@@ -2524,6 +2536,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
   String sheetIntentMark(int value, String turns);
+
+  /// Sheet sentence of an egg's countdown intent: {value} is the number of its turns left before it hatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Will hatch in {value, plural, =1{1 turn} other{{value} turns}}.'**
+  String sheetIntentCountdown(int value);
 
   /// Sheet sentence of an enemy's Might given to an ally.
   ///

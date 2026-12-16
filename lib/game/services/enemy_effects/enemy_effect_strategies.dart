@@ -224,10 +224,11 @@ class SummonStrategy extends EnemyEffectStrategy {
   }
 }
 
-/// `wind_up` sur soi : l'élan n'écrit rien, son coup vient au tour d'après
-/// (bestiaire, vague 9, A9).
-class WindUpStrategy extends EnemyEffectStrategy {
-  const WindUpStrategy();
+/// `wind_up` et `countdown` sur soi : ils annoncent, et n'écrivent rien. Le
+/// coup d'un élan vient au tour d'après (bestiaire, vague 9, A9) ; l'éclosion,
+/// à la fin de la phase (vague 10, A13).
+class AnnounceStrategy extends EnemyEffectStrategy {
+  const AnnounceStrategy();
 
   @override
   void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {}
@@ -242,5 +243,6 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),
   'heal': HealStrategy(),
-  'wind_up': WindUpStrategy(),
+  'wind_up': AnnounceStrategy(),
+  'countdown': AnnounceStrategy(),
 };

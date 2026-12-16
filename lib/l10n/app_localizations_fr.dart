@@ -1101,6 +1101,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentCountdownExplanation(String enemy, int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value tours',
+      one: '1 tour',
+    );
+    return '$enemy éclora dans $_temp0.';
+  }
+
+  @override
   String intentMultiAttackExplanation(String enemy, int value, int hits) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1691,6 +1702,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameMark => 'Marque';
 
   @override
+  String get intentNameCountdown => 'Éclosion';
+
+  @override
   String get intentNamePiercingAttack => 'Attaque perçante';
 
   @override
@@ -1783,6 +1797,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'other': 'du ${turns}e tour',
     });
     return 'Marquera le héros : $_temp0 à la fin $_temp1 du héros.';
+  }
+
+  @override
+  String sheetIntentCountdown(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value tours',
+      one: '1 tour',
+    );
+    return 'Éclora dans $_temp0.';
   }
 
   @override

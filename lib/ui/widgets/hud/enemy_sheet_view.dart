@@ -388,6 +388,7 @@ class EnemySheetView {
           : l10n.sheetIntentWindUp(value),
       IntentKind.mark =>
         l10n.sheetIntentMark(value, '${intent.lead.effect.duration!}'),
+      IntentKind.countdown => l10n.sheetIntentCountdown(value),
     };
   }
 }

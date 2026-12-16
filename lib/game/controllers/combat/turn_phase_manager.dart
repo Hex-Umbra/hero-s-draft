@@ -226,11 +226,12 @@ class TurnPhaseManager {
   }
 
   /// Fin de la phase ennemie : les marques des ennemis, sa fermeture (spec
-  /// P-53, A9), puis le tirage des seuls acteurs de la phase — un invoqué ou
-  /// un entrant venu après le premier pas garde le pas que son entrée lui a
-  /// donné (A21, B173) ; sans phase jouée (`phaseActorIds` nul), tous tirent,
-  /// hors les entrants de la phase (`phaseEntrantIds`).
-  /// Sans effet sur un combat fini ; si une marque le finit, ni fermeture, ni
+  /// P-53, A9), l'éclosion des œufs au bout de leur compte (bestiaire, vague
+  /// 10, A13), après toutes les actions, puis le tirage des seuls acteurs de la
+  /// phase — un invoqué ou un entrant venu après le premier pas garde le pas
+  /// que son entrée lui a donné (A21, B173) ; sans phase jouée (`phaseActorIds`
+  /// nul), tous tirent, hors les entrants de la phase (`phaseEntrantIds`). Sans
+  /// effet sur un combat fini ; si une marque le finit, ni fermeture, ni
   /// tirage, ni tour.
   void endEnemyTurn() {
     if (controller.isCombatOver) return;
@@ -239,13 +240,16 @@ class TurnPhaseManager {
     _closePhase(endsPlayerTurn: false);
     final current = controller.currentState;
     final actors = current.phaseActorIds?.toSet();
+    final board = [
+      for (final enemy in current.enemies) CombatController.hatched(enemy),
+    ];
     controller.updateState(
       current.copyWith(
         enemies: [
-          for (final enemy in current.enemies)
+          for (final enemy in board)
             if (!current.phaseEntrantIds.contains(enemy.id) &&
                 (actors == null || actors.contains(enemy.id)))
-              controller.rollIntent(enemy, board: current.enemies)
+              controller.rollIntent(enemy, board: board)
             else
               enemy,
         ],
@@ -258,7 +262,8 @@ class TurnPhaseManager {
 
   /// Applique l'intention d'un ennemi par l'interprète côté ennemi (spec P-05
   /// vague 3, A1) ; un ennemi gelé ne résout rien et dépense son gel, qu'il
-  /// ait une intention ou non (spec P-53, A13).
+  /// ait une intention ou non (spec P-53, A13). Un ennemi qui éclôt compte ici
+  /// le tour qu'il joue : gelé, aucun (bestiaire, vague 10, A12).
   void resolveEnemyIntent(String enemyId) {
     final index =
         controller.currentState.enemies.indexWhere((e) => e.id == enemyId);
@@ -276,6 +281,11 @@ class TurnPhaseManager {
     if (intent == null) return;
     if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).enemyActs(enemyId);
+    }
+    if (enemy.data.hatching != null) {
+      controller.updateEnemy(
+        enemy.copyWith(turnsPlayed: enemy.turnsPlayed + 1),
+      );
     }
 
     EnemyEffectResolver.resolve(

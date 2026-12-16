@@ -2,6 +2,7 @@ import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_values.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
 
 import 'intent_fixtures.dart';
 import 'summon_fixtures.dart';
@@ -128,6 +129,74 @@ final EnemyData roiTest = roiSansLien.withEntrants({
   slimeTest.id: slimeTest,
   ratTest.id: ratTest,
 });
+
+/// Les valeurs propres de l'éclose de test, loin de celles de son fichier.
+const EnemyValues eclosion =
+    EnemyValues(enemyId: 'eclose_test', maxHp: 50, attack: 10);
+
+/// L'éclose de test : un coup, puis une garde ; un trait et un critique que
+/// l'œuf n'a pas.
+final EnemyData ecloseTest = EnemyData(
+  id: 'eclose_test',
+  nameFr: 'Éclose test',
+  nameEn: 'Test Hatchling',
+  maxHp: 24,
+  baseDamage: 2,
+  critChance: 5,
+  spritePath: 'eclose_test.png',
+  shadowPath: 'eclose_test_shadow.png',
+  intents: [attackIntent(2), guardIntent(1)],
+  traits: const [DodgeTrait(0)],
+);
+
+/// Le fichier de l'œuf de test : 100 PV, un compte à rebours, deux phases
+/// muettes sous 67 et 34 %, et l'éclosion en [becomes] après [afterTurns]
+/// tours.
+Map<String, dynamic> oeufJson({
+  String becomes = 'eclose_test',
+  Object? afterTurns = 2,
+}) {
+  Map<String, dynamic> countdown() => {
+        'effects': [
+          {'type': 'countdown', 'target': 'self'},
+        ],
+      };
+  return {
+    'id': 'oeuf_test',
+    'name_fr': 'Œuf test',
+    'name_en': 'Test Egg',
+    'name_plural_fr': 'œufs',
+    'name_plural_en': 'eggs',
+    'maxHp': 100,
+    'baseDamage': 1,
+    'spritePath': 'oeuf_test.png',
+    'shadowPath': 'oeuf_test_shadow.png',
+    'intents': [countdown()],
+    'phases': [
+      {
+        'below': 67,
+        'intents': [countdown()],
+      },
+      {
+        'below': 34,
+        'intents': [countdown()],
+      },
+      {
+        'afterTurns': afterTurns,
+        'becomes': {
+          'enemyId': becomes,
+          'maxHp': eclosion.maxHp,
+          'attack': eclosion.attack,
+          'shares': [100, 80, 60],
+        },
+      },
+    ],
+  };
+}
+
+/// L'œuf de test, son espèce résolue.
+final EnemyData oeufTest = EnemyData.fromJson(oeufJson())
+    .withEntrants({ecloseTest.id: ecloseTest});
 
 /// Le Roi tel que son fichier le dirait, ses entrants pas encore résolus au
 /// registre.

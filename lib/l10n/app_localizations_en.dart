@@ -1063,6 +1063,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentCountdownExplanation(String enemy, int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value turns',
+      one: '1 turn',
+    );
+    return '$enemy will hatch in $_temp0.';
+  }
+
+  @override
   String intentMultiAttackExplanation(String enemy, int value, int hits) {
     return 'On its turn, $enemy will attack the hero $hits times, for $value damage per hit.';
   }
@@ -1618,6 +1629,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameMark => 'Mark';
 
   @override
+  String get intentNameCountdown => 'Hatching';
+
+  @override
   String get intentNamePiercingAttack => 'Piercing Attack';
 
   @override
@@ -1687,6 +1701,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '${turns}th',
     });
     return 'Will mark the hero: $value damage at the end of their $_temp0 turn.';
+  }
+
+  @override
+  String sheetIntentCountdown(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value turns',
+      one: '1 turn',
+    );
+    return 'Will hatch in $_temp0.';
   }
 
   @override

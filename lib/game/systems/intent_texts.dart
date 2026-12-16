@@ -168,8 +168,8 @@ abstract final class IntentPips {
         // vie (B266).
         IntentKind.heal => (Icons.favorite_rounded, Colors.pinkAccent),
         // Plein et ambre, quand le sablier de l'attente est blanc à 30 %
-        // (B278).
-        IntentKind.windUp =>
+        // (B278) ; celui de l'éclosion aussi (vague 10, A38).
+        IntentKind.windUp || IntentKind.countdown =>
           (Icons.hourglass_top_rounded, const Color(0xFFFFBF40)),
         IntentKind.mark =>
           (Icons.crisis_alert_rounded, const Color(0xFFFF5252)),
@@ -206,8 +206,8 @@ abstract final class IntentTexts {
   /// La valeur affichée dans la pastille d'un effet : la valeur nue d'un
   /// complément (un pourcentage pour le vol de vie), les dégâts nus d'un
   /// `damage` ou du coup qu'un élan montre (« 3×2 » à plusieurs coups),
-  /// l'Armure nue d'un `break_armor`, le montant nu d'une marque, un gain signé
-  /// pour tout autre effet.
+  /// l'Armure nue d'un `break_armor`, le montant nu d'une marque, les tours d'un
+  /// compte à rebours, un gain signé pour tout autre effet.
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
     final hits = effect.effect.hits;
@@ -218,7 +218,7 @@ abstract final class IntentTexts {
           : '$value';
     }
     return effect.isMark ||
-            const ['damage', 'break_armor', 'wind_up']
+            const ['damage', 'break_armor', 'wind_up', 'countdown']
                 .contains(effect.effect.type)
         ? '$value'
         : '+$value';
@@ -361,6 +361,8 @@ abstract final class IntentTexts {
           value,
           '${intent.lead.effect.duration!}',
         ),
+      IntentKind.countdown =>
+        l10n.intentCountdownExplanation(enemyName, value),
     };
   }
 

@@ -383,6 +383,47 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
+  /// [enemy] éclos, si son compte à rebours est fini et qu'il vit (bestiaire,
+  /// vague 10, A14) ; sinon lui-même. L'espèce neuve prend ses valeurs propres,
+  /// à la part de la phase qu'il quitte et à l'échelle de l'œuf, à pleins PV,
+  /// et repart de sa première intention. Tout le reste est gardé : id,
+  /// invocateur, rang, récompense, statuts et charges (B318), et le trait de
+  /// meute reçu de l'invocateur.
+  static EnemyInstance hatched(EnemyInstance enemy) {
+    final hatching = enemy.data.hatching;
+    if (hatching == null ||
+        enemy.turnsToHatch != 0 ||
+        enemy.stats.currentPv <= 0) {
+      return enemy;
+    }
+    final species = enemy.data.entrants[hatching.values.enemyId];
+    if (species == null) return enemy;
+    final born = scaledValues(
+      hatching.values,
+      _underPackOf(enemy, species),
+      families: enemy.families,
+      share: hatching.shares[enemy.phaseIndex] / 100,
+      coefficient: enemy.coefficient,
+      attackRatio: enemy.attackRatio,
+      hpBonusRatio: enemy.hpBonusRatio,
+      hpExponent: enemy.hpExponent,
+      attackExponent: enemy.attackExponent,
+    );
+    return enemy.copyWith(
+      data: born.data,
+      stats: enemy.stats.copyWith(
+        maxPv: born.stats.maxPv,
+        currentPv: born.stats.currentPv,
+        might: born.stats.might,
+        critChance: born.stats.critChance,
+      ),
+      ownAttack: born.ownAttack,
+      phaseIndex: 0,
+      intentStep: 0,
+      turnsPlayed: 0,
+    );
+  }
+
   /// Un ennemi tiré, à son échelle : [drawn] porte m, k, la marque de
   /// champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance.
   static EnemyInstance scaledShare(

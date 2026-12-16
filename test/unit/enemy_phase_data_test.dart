@@ -6,6 +6,7 @@ import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
+import 'phase_fixtures.dart' show oeufJson;
 import 'summon_fixtures.dart';
 
 /// Le format des phases (bestiaire, vague 6, tâche 1 ; A1 à A3, A9 à A12) :
@@ -190,6 +191,114 @@ void main() {
       refusal('`ogre_test`, `phases[0]` : `icon`, son nom, son état et son cri '
           'sont exigés sur un boss'),
     );
+  });
+
+  group('la phase au bout d un nombre de tours (A11, A14, A15)', () {
+    test('elle se lit hors des seuils : ni phase, ni intentions', () {
+      final egg = EnemyData.fromJson(oeufJson());
+      expect([for (final phase in egg.phases) phase.below], [67, 34]);
+      expect(egg.allIntents, hasLength(3));
+      expect(egg.hatching!.afterTurns, 2);
+      expect(egg.hatching!.values.enemyId, 'eclose_test');
+      expect(egg.hatching!.shares, [100, 80, 60]);
+      expect(egg.summonSpec, isNull);
+      expect(egg.callsEnemies, isFalse);
+      expect(EnemyData.fromJson(ogre(phases: [rage()])).hatching, isNull);
+    });
+
+    test('refus, nommes', () {
+      Map<String, dynamic> hatching([Map<String, dynamic> over = const {}]) =>
+          {...(oeufJson()['phases'] as List).last as Map<String, dynamic>, ...over};
+      Map<String, dynamic> becoming(Map<String, dynamic> over) => hatching({
+            'becomes': {...hatching()['becomes'] as Map<String, dynamic>, ...over},
+          });
+      Map<String, dynamic> egg(List<Object?> phases) =>
+          {...oeufJson(), 'phases': phases};
+      final below = (oeufJson()['phases'] as List).sublist(0, 2);
+
+      final cases = <(String, Map<String, dynamic>, String)>[
+        (
+          'avec below',
+          egg([...below, hatching({'below': 10})]),
+          '`phases[2]` : exactement un de `below` ou `afterTurns`',
+        ),
+        (
+          'ni l un ni l autre',
+          egg([...below, hatching()..remove('afterTurns')]),
+          '`phases[2]` : exactement un de `below` ou `afterTurns`',
+        ),
+        (
+          'pas la derniere',
+          egg([below.first, hatching(), below.last]),
+          '`phases[1]` : une phase `afterTurns` est la dernière',
+        ),
+        (
+          'deux',
+          egg([...below, hatching(), hatching()]),
+          '`phases[2]` : une phase `afterTurns` est la dernière',
+        ),
+        for (final turns in <Object?>[0, 1.5, '2', null])
+          (
+            'afterTurns $turns',
+            {...oeufJson(afterTurns: turns)},
+            '`phases[2]` : `afterTurns` est un entier, au moins 1',
+          ),
+        (
+          'sans becomes',
+          egg([...below, hatching()..remove('becomes')]),
+          '`phases[2]` : `becomes` est exigé',
+        ),
+        (
+          'des intentions',
+          egg([...below, hatching({'intents': oeufJson()['intents']})]),
+          '`phases[2]` : clé `intents` refusée',
+        ),
+        (
+          'becomes : une cle de trop',
+          egg([...below, becoming({'max': 1})]),
+          '`phases[2]` : `becomes` : ',
+        ),
+        for (final shares in <Object?>[
+          null,
+          [],
+          80,
+          [100, 80, 0],
+          [100, 80, 101],
+          [100, 80, 60.5],
+        ])
+          (
+            'shares $shares',
+            egg([...below, becoming({'shares': shares})]),
+            '`phases[2]` : `becomes` : `shares` est une liste',
+          ),
+        (
+          'une part par phase quittee',
+          egg([below.first, hatching()]),
+          '`phases[1]` : 3 `shares` pour 2 phases à quitter',
+        ),
+        (
+          'un compte a rebours sans eclosion',
+          egg(below),
+          '`oeuf_test` : un `countdown` exige une phase `afterTurns`',
+        ),
+        (
+          'sur un boss',
+          {...oeufJson(), 'boss': 'foret', 'phases': [hatching()]},
+          '`phases[0]` : une phase `afterTurns` ne va pas sur un boss',
+        ),
+      ];
+      for (final (label, json, message) in cases) {
+        expect(
+          () => EnemyData.fromJson(json),
+          throwsA(isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('`oeuf_test`'), contains(message)),
+          )),
+          reason: label,
+        );
+      }
+    });
   });
 
   test('chaque refus, nomme', () {

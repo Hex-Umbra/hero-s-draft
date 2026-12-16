@@ -78,6 +78,7 @@
     { "type": "lifesteal", "value": "asWritten" },
     { "type": "steal_gold", "value": "asWritten" },
     { "type": "wind_up", "value": "asWritten" },
+    { "type": "countdown", "value": "asWritten" },
     { "type": "summon", "value": "asWritten" }
   ]
 }
