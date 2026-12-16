@@ -44,17 +44,93 @@ class CombatController extends Notifier<CombatState> {
   CombatState get currentState => state;
 
   /// Le seul point où le passage de phase se décide (bestiaire, vague 6,
-  /// A5), et où la cible d'un soutien se redésigne (vague 8, A10) : toute
-  /// écriture de l'état, d'ici, des managers, des effets ou du debug, passe
-  /// par le réglage des phases du plateau, puis par celui des cibles.
+  /// A5), où il fait entrer ses ennemis (vague 10, A19), et où la cible d'un
+  /// soutien se redésigne (vague 8, A10) : toute écriture de l'état, d'ici, des
+  /// managers, des effets ou du debug, passe par le réglage des phases du
+  /// plateau, puis par l'entrée, puis par le réglage des cibles.
   @override
   @protected
   @visibleForTesting
   set state(CombatState value) {
-    final enemies = SupportRules.settle(PhaseRules.settle(value.enemies));
-    super.state = identical(enemies, value.enemies)
+    final passed = PhaseRules.settle(value.enemies);
+    final entered = identical(passed, value.enemies)
         ? value
-        : value.copyWith(enemies: enemies);
+        : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);
+    final enemies = SupportRules.settle(entered.enemies);
+    super.state = identical(enemies, entered.enemies)
+        ? entered
+        : entered.copyWith(enemies: enemies);
+  }
+
+  /// [passed], l'état dont les phases viennent d'être réglées, plus les ennemis
+  /// que chaque seuil franchi depuis [before], le plateau d'avant ce réglage,
+  /// fait entrer (bestiaire, vague 10, A18 à A20) : dans l'ordre du plateau,
+  /// puis des seuils, puis de `onEnter`. Un seuil franchi l'est pour de bon :
+  /// il n'en fait entrer qu'une fois, même refusé — combat fini, héros mort, ou
+  /// six ennemis sur le plateau. La meute se recompte une fois tous entrés.
+  CombatState _withPhaseEntrants(
+    CombatState passed,
+    List<EnemyInstance> before,
+  ) {
+    final calls = [
+      for (final (i, caller) in passed.enemies.indexed)
+        for (final phase in PhaseRules.crossed(before[i], caller))
+          for (final values in phase.onEnter) (caller: caller, values: values),
+    ];
+    if (calls.isEmpty) return passed;
+    if (passed.isCombatEnded || ref.read(runProvider).isDead) return passed;
+    final board = [...passed.enemies];
+    final entered = <String>[];
+    for (final (:caller, :values) in calls) {
+      final species = caller.data.entrants[values.enemyId];
+      if (species == null || !PackRules.hasSeat(board)) continue;
+      final entrant = _seatBeside(
+        board,
+        caller,
+        scaledValues(
+          values,
+          _underPackOf(caller, species),
+          families: caller.families,
+          coefficient: caller.coefficient,
+          attackRatio: caller.attackRatio,
+          hpBonusRatio: caller.hpBonusRatio,
+          hpExponent: caller.hpExponent,
+          attackExponent: caller.attackExponent,
+          openTierSteps: caller.openTierSteps,
+          isElite: caller.isElite,
+        ),
+      );
+      entered.add(entrant.id);
+    }
+    if (entered.isEmpty) return passed;
+    return passed.copyWith(
+      enemies: PackRules.refresh(board),
+      phaseEntrantIds: passed.turnPhase == TurnPhase.enemy
+          ? {...passed.phaseEntrantIds, ...entered}
+          : null,
+    );
+  }
+
+  /// [species], le trait de meute de [summoner] en plus des siens.
+  static EnemyData _underPackOf(EnemyInstance summoner, EnemyData species) {
+    final pack = PackRules.packOf(summoner.data);
+    return pack == null
+        ? species
+        : species.withTraits([...species.traits, pack]);
+  }
+
+  /// Fait entrer [entrant] sur [board], à la place que [besideSummoner] donne à
+  /// un invoqué de [summoner], marqué de son id, son intention tirée sur le
+  /// plateau d'avant son entrée ; rend l'instance entrée.
+  EnemyInstance _seatBeside(
+    List<EnemyInstance> board,
+    EnemyInstance summoner,
+    EnemyInstance entrant,
+  ) {
+    final seated =
+        rollIntent(entrant.copyWith(summonerId: summoner.id), board: board);
+    board.insert(besideSummoner(board, summoner.id), seated);
+    return seated;
   }
 
   /// Permet aux managers de mettre à jour l'état du combat
@@ -153,7 +229,8 @@ class CombatController extends Notifier<CombatState> {
   /// de l'invocateur en plus des siens ; faux si la garde le refuse : combat
   /// fini, invocateur absent, mort ou sans invocation, `max` invoqués
   /// vivants, six ennemis sur le plateau (A22, invariants 1 et 3). Le seul
-  /// écrivain d'un invoqué.
+  /// écrivain d'un invoqué d'intention ; ceux d'un passage de phase entrent au
+  /// réglage de l'état ([_withPhaseEntrants]).
   bool summon(String summonerId) {
     if (isCombatOver) return false;
     final summoner =
@@ -163,17 +240,17 @@ class CombatController extends Notifier<CombatState> {
       return false;
     }
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
-    final pack = PackRules.packOf(summoner.data);
     // L'invoqué prend le m, le k et la table des familles de son
     // invocateur, ses exposants de boss, et ne rapporte rien (A16, C13) : il ne
     // compte pas dans le partage de la récompense. Son drapeau de boss suit sa
     // donnée (A10), et il prend le rang d'élite de son invocateur, jamais celui
     // de champion.
-    final entrant = rollIntent(
+    final enemies = [...state.enemies];
+    _seatBeside(
+      enemies,
+      summoner,
       scaledEnemy(
-        pack == null
-            ? link.enemy
-            : link.enemy.withTraits([...link.enemy.traits, pack]),
+        _underPackOf(summoner, link.enemy),
         coefficient: summoner.coefficient,
         attackRatio: summoner.attackRatio,
         hpBonusRatio: summoner.hpBonusRatio,
@@ -183,11 +260,8 @@ class CombatController extends Notifier<CombatState> {
         isBoss: link.enemy.boss != null,
         isElite: summoner.isElite,
         families: summoner.families,
-      ).copyWith(summonerId: summonerId),
-      board: state.enemies,
+      ),
     );
-    final enemies = [...state.enemies];
-    enemies.insert(besideSummoner(enemies, summonerId), entrant);
     state = state.copyWith(enemies: PackRules.refresh(enemies));
     return true;
   }

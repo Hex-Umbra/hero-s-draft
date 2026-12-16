@@ -260,7 +260,8 @@ class EnemySheetView {
 
   /// Les lignes de phase de [enemy] (B188, A19 à A21) : dans une phase, « 💢
   /// En rage : … » ; puis, s'il en a une devant lui, la suivante seule,
-  /// « Sous 50 % de ses PV, la rage : … ».
+  /// « Sous 50 % de ses PV, la rage : … ». Une phase muette n'en écrit pas
+  /// (vague 10, A37).
   static List<String> _phaseLines(
     EnemyInstance enemy,
     AppLocalizations l10n,
@@ -269,13 +270,13 @@ class EnemySheetView {
     final phases = enemy.data.phases;
     final index = enemy.phaseIndex;
     return [
-      if (index > 0)
+      if (index > 0 && !phases[index - 1].isMute)
         l10n.sheetPhaseCurrent(
-          phases[index - 1].icon,
+          phases[index - 1].icon!,
           phases[index - 1].stateOf(locale),
           _phaseIntents(enemy, index, l10n, locale),
         ),
-      if (index < phases.length)
+      if (index < phases.length && !phases[index].isMute)
         l10n.sheetPhaseNext(
           phases[index].below,
           phases[index].nameOf(locale),

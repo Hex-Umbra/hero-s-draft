@@ -50,6 +50,9 @@ class EnemyValues {
     );
   }
 
+  Map<String, dynamic> toJson() =>
+      {'enemyId': enemyId, 'maxHp': maxHp, 'attack': attack};
+
   /// Ses PV à l'acte de [hpCoefficient] : la valeur de l'acte 1 fois la part
   /// [share] fois le coefficient, arrondie une seule fois, au moins 1.
   int hpAt(double share, double hpCoefficient) =>

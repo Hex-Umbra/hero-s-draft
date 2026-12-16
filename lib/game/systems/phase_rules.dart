@@ -1,3 +1,4 @@
+import '../../models/data/enemy_phase_data.dart';
 import '../../models/enemy_instance.dart';
 
 /// Les règles pures des phases d'un ennemi (bestiaire, vague 6, A3 à A8,
@@ -35,6 +36,15 @@ abstract final class PhaseRules {
     }
     return settled ?? enemies;
   }
+
+  /// Les phases que [after] vient de passer depuis [before], la même instance
+  /// avant le réglage, dans l'ordre de leurs seuils : toutes celles qu'un seul
+  /// coup franchit (bestiaire, vague 10, A19).
+  static List<EnemyPhaseData> crossed(
+    EnemyInstance before,
+    EnemyInstance after,
+  ) =>
+      after.data.phases.sublist(before.phaseIndex, after.phaseIndex);
 
   /// La phase que l'écran montre après l'état [applied], quand il montrait
   /// [shown] : celle de l'état s'il est vivant, sinon [shown]. Un état aux PV

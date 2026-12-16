@@ -65,6 +65,11 @@ class EnemyData implements AudioSource {
   /// lue d'un fichier ; nulle s'il n'invoque pas, ou avant la résolution. La
   /// composition, le prix et l'empreinte la lisent sans registre.
   final SummonLink? summon;
+
+  /// Les espèces que ses phases font entrer (bestiaire, vague 10, A18), par id,
+  /// résolues au registre par `resolveSummons` : jamais lues d'un fichier ;
+  /// vides sans `onEnter`, ou avant la résolution.
+  final Map<String, EnemyData> entrants;
   @override
   final String? sfx; // Identifiant de son propre a l'ennemi (voir audio.json)
 
@@ -90,14 +95,17 @@ class EnemyData implements AudioSource {
     this.phases = const [],
     this.traits = const [],
     this.sfx,
-  }) : summon = null;
+  })  : summon = null,
+        entrants = const {};
 
   /// Le seul constructeur de copie : toute copie garde chaque champ de
-  /// [source] qu'elle ne remplace pas, l'invocation résolue comprise.
+  /// [source] qu'elle ne remplace pas, l'invocation et les entrants résolus
+  /// compris.
   EnemyData._copy(
     EnemyData source, {
     List<EnemyTrait>? traits,
     SummonLink? summon,
+    Map<String, EnemyData>? entrants,
   })  : id = source.id,
         nameEn = source.nameEn,
         nameFr = source.nameFr,
@@ -116,6 +124,7 @@ class EnemyData implements AudioSource {
         phases = source.phases,
         traits = traits ?? source.traits,
         summon = summon ?? source.summon,
+        entrants = entrants ?? source.entrants,
         sfx = source.sfx;
 
   /// Le même ennemi, d'autres traits.
@@ -125,6 +134,10 @@ class EnemyData implements AudioSource {
   /// Le même ennemi, son invocation résolue.
   EnemyData withSummon(SummonLink summon) =>
       EnemyData._copy(this, summon: summon);
+
+  /// Le même ennemi, les entrants de ses phases résolus.
+  EnemyData withEntrants(Map<String, EnemyData> entrants) =>
+      EnemyData._copy(this, entrants: entrants);
 
   /// Les intentions de toutes ses listes, la racine puis chaque phase (A10) :
   /// ce que lisent l'invocation, le prix et les parcours des lecteurs.
@@ -181,6 +194,11 @@ class EnemyData implements AudioSource {
     return null;
   }
 
+  /// Vrai s'il en fait venir d'autres, par une intention ou par le passage
+  /// d'une phase : un tel ennemi n'est jamais invoqué lui-même.
+  bool get callsEnemies =>
+      summonSpec != null || phases.any((phase) => phase.onEnter.isNotEmpty);
+
   /// Comment il choisit son intention dans la phase [phase] : le mode se
   /// déduit de cette seule liste (A9).
   IntentMode intentModeAt(int phase) => _modeOf(intentsAt(phase));
@@ -212,8 +230,8 @@ class EnemyData implements AudioSource {
   /// résolu au registre (A15), un mélange des modes de choix d'intention
   /// (A26), des phases fautives (`_readPhases`), un élan sans coup derrière
   /// lui (`_checkWindUps`), deux `summon` qui ne nomment pas le même invoqué
-  /// et le même `max`, toutes listes comprises (A10), et un seul des deux
-  /// pluriels, ou un pluriel vide.
+  /// et le même `max`, toutes listes comprises (A10) — les entrants d'une phase
+  /// n'y comptent pas —, et un seul des deux pluriels, ou un pluriel vide.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     for (final field in const ['xp', 'gold']) {
@@ -269,7 +287,7 @@ class EnemyData implements AudioSource {
       }
     }
     _checkIntentMode('`$id`', intents);
-    final phases = _readPhases(id, json);
+    final phases = _readPhases(id, json, isBoss: boss != null);
     _checkWindUps(id, intents, phases);
     final summons = {
       for (final intent in [
@@ -358,12 +376,14 @@ class EnemyData implements AudioSource {
   /// Les phases de [json] (bestiaire, vague 6, A1 à A3, A9) : aucune sans la
   /// clé `phases` ; sinon une liste non vide d'objets, dont chaque faute
   /// remonte nommée par l'ennemi et le chemin `phases[i]` de l'éditeur, compté
-  /// depuis 0. Refuse aussi des seuils qui ne décroissent pas strictement, et
-  /// un mélange des modes dans la liste d'une phase.
+  /// depuis 0. Refuse aussi des seuils qui ne décroissent pas strictement, un
+  /// mélange des modes dans la liste d'une phase, et, sur un boss, une phase
+  /// muette (vague 10, A37).
   static List<EnemyPhaseData> _readPhases(
     String id,
-    Map<String, dynamic> json,
-  ) {
+    Map<String, dynamic> json, {
+    required bool isBoss,
+  }) {
     if (!json.containsKey('phases')) return const [];
     final raw = json['phases'];
     if (raw is! List || raw.isEmpty) {
@@ -387,6 +407,12 @@ class EnemyData implements AudioSource {
           '$where : `below` ${phase.below} ne descend pas sous '
           '${phases.last.below}, le seuil de la phase d\'avant — les seuils '
           'décroissent strictement',
+        );
+      }
+      if (isBoss && phase.isMute) {
+        throw FormatException(
+          '$where : `icon`, son nom, son état et son cri sont exigés sur un '
+          'boss',
         );
       }
       _checkIntentMode(where, phase.intents);

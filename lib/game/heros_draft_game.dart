@@ -869,13 +869,15 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   }
 
   /// Rend visibles et audibles les coups mis en attente pendant l'animation,
-  /// heros compris. Idempotent : les entites sans etat en attente ne font
-  /// rien, ce qui permet a [resolvePendingDeaths] de le rappeler en filet.
+  /// heros compris, puis les ennemis qu'un passage de phase a fait entrer.
+  /// Idempotent : les entites sans etat en attente ne font rien, ce qui permet
+  /// a [resolvePendingDeaths] de le rappeler en filet.
   void resolvePendingHits() {
     heroCard?.resolvePendingVisualStats();
     for (var card in enemyCards) {
       card.resolvePendingVisualStats();
     }
+    stateSyncSystem?.showEntrants();
   }
 
   void resolvePendingDeaths() {

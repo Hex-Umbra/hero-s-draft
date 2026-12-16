@@ -83,6 +83,12 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   bool _pendingFireDamage = false;
   bool _holdingVisualStats = false;
 
+  /// Vrai tant que l'état reçu attend l'impact — d'une carte, d'une boule de
+  /// feu — pour se montrer : ceux que son passage fait entrer attendent avec
+  /// lui (bestiaire, vague 10, A19).
+  bool get awaitsImpact =>
+      _holdingVisualStats || _pendingVisualInstance != null;
+
   /// Vrai : la prochaine mise à jour de l'état ne montre pas la variation de
   /// l'armure — la retombée du début de phase est muette (spec P-05 vague 5,
   /// A13, B183). `updateStats` le lit puis le remet à faux.
@@ -460,9 +466,11 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   }
 
   /// Le cri du passage, l'icône de la phase devant (A17), sur la créature,
-  /// entre sa couronne et son centre : au-dessus des dégâts du coup.
+  /// entre sa couronne et son centre : au-dessus des dégâts du coup. Une phase
+  /// muette n'en pousse pas (vague 10, A37).
   void _shout() {
     final phase = data.phases[_shownPhase - 1];
+    if (phase.isMute) return;
     spawnFloatingText(
       '${phase.icon} ${phase.shoutOf(activeLocale)}',
       _shoutColor,

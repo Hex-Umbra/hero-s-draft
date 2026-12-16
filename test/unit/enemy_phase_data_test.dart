@@ -120,6 +120,78 @@ void main() {
     expect(enraged.currentIntentMode, IntentMode.cycle);
   });
 
+  group('la phase qui fait entrer (A18)', () {
+    Map<String, dynamic> entrant({int attack = 3}) =>
+        {'enemyId': 'rat_test', 'maxHp': 8, 'attack': attack};
+
+    test('onEnter se lit et s ecrit ; hors de allIntents', () {
+      final json = {
+        ...rage(),
+        'onEnter': [entrant(), entrant(attack: 5)],
+      };
+      final phase = EnemyPhaseData.fromJson(json);
+      expect([for (final values in phase.onEnter) values.attack], [3, 5]);
+      expect(phase.toJson(), json);
+      expect(EnemyPhaseData.fromJson(rage()).onEnter, isEmpty);
+
+      // Deux entrants n'engagent pas la règle de l'invocation unique.
+      final data = EnemyData.fromJson(ogre(
+        intents: [
+          {
+            'effects': [summon()],
+          },
+        ],
+        phases: [json],
+      ));
+      expect(data.summonSpec, (enemyId: 'rat_test', max: 2));
+    });
+
+    test('refus, nommes', () {
+      for (final (onEnter, message) in <(Object?, String)>[
+        (null, '`onEnter` est une liste, non vide'),
+        ([], '`onEnter` est une liste, non vide'),
+        (entrant(), '`onEnter` est une liste, non vide'),
+        (['rat_test'], '`onEnter[0]`'),
+        ([entrant(), entrant(attack: 0)], '`onEnter[1]`'),
+        ([{...entrant(), 'max': 1}], '`onEnter[0]`'),
+      ]) {
+        expect(
+          () => EnemyData.fromJson(ogre(phases: [
+            {...rage(), 'onEnter': onEnter},
+          ])),
+          refusal(message),
+          reason: '$onEnter',
+        );
+        expect(
+          () => EnemyData.fromJson(ogre(phases: [
+            {...rage(), 'onEnter': onEnter},
+          ])),
+          refusal('`ogre_test`, `phases[0]`'),
+        );
+      }
+    });
+  });
+
+  test('une phase muette : icone, nom, etat et cri absents ensemble, sauf sur '
+      'un boss (A37)', () {
+    final mute = {'below': 50, 'intents': rage()['intents']};
+    final phase = EnemyPhaseData.fromJson(mute);
+    expect(phase.isMute, isTrue);
+    expect(phase.toJson(), mute);
+    expect(EnemyPhaseData.fromJson(rage()).isMute, isFalse);
+    expect(EnemyData.fromJson(ogre(phases: [mute])).phases.single.isMute, isTrue);
+
+    expect(
+      () => EnemyData.fromJson(
+        ogre(phases: [mute])
+          ..remove('tier')
+          ..['boss'] = 'foret',
+      ),
+      refusal('`ogre_test`, `phases[0]` : `icon`, son nom, son état et son cri '
+          'sont exigés sur un boss'),
+    );
+  });
+
   test('chaque refus, nomme', () {
     final cases = <(Map<String, dynamic>, String)>[
       (ogre(phases: []), '`ogre_test` : `phases` est une liste, non vide'),

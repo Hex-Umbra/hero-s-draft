@@ -283,13 +283,16 @@ class StatusReadout {
 
   /// L'icône de la phase où [enemy] est passé (bestiaire, vague 6, B188,
   /// B196) : son émoji, sans valeur, titré de son état (« En rage ») ; nulle
-  /// dans sa première phase. `statusIcons` la range après les traits.
+  /// dans sa première phase, ou dans une phase muette (vague 10, A37).
+  /// `statusIcons` la range après les traits.
   static StatusReadout? ofPhase(EnemyInstance enemy, String locale) {
     if (enemy.phaseIndex == 0) return null;
     final phase = enemy.data.phases[enemy.phaseIndex - 1];
+    final icon = phase.icon;
+    if (icon == null) return null;
     return StatusReadout(
       key: 'phase',
-      emoji: phase.icon,
+      emoji: icon,
       restValue: '',
       tone: ReadoutTone.trait,
       title: phase.stateOf(locale),

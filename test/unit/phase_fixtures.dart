@@ -1,16 +1,20 @@
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_values.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 
 import 'intent_fixtures.dart';
+import 'summon_fixtures.dart';
 
 /// Les ennemis à phases de test (bestiaire, vague 6) : aucun ennemi livré
 /// n'en a dans cette partie, ils n'existent qu'ici.
 
-/// Une phase de test sous [below] % de ses PV max, aux textes de la rage.
+/// Une phase de test sous [below] % de ses PV max, aux textes de la rage, qui
+/// fait entrer [onEnter] à son passage.
 EnemyPhaseData phaseTest({
   required int below,
   required List<EnemyIntent> intents,
+  List<EnemyValues> onEnter = const [],
 }) =>
     EnemyPhaseData(
       below: below,
@@ -22,6 +26,7 @@ EnemyPhaseData phaseTest({
       stateEn: 'Enraged',
       shoutFr: 'Rage !',
       shoutEn: 'Rage!',
+      onEnter: onEnter,
     );
 
 /// Une phase de test qui écrit son sprite et son ombre (A12), comme l'éveil
@@ -38,6 +43,7 @@ extension PhaseSpriteTest on EnemyPhaseData {
         stateEn: stateEn,
         shoutFr: shoutFr,
         shoutEn: shoutEn,
+        onEnter: onEnter,
         spritePath: spritePath,
         shadowPath: shadowPath,
       );
@@ -102,5 +108,41 @@ final EnemyData ogreDeuxSeuils = EnemyData(
       shoutFr: 'Fureur !',
       shoutEn: 'Fury!',
     ),
+  ],
+);
+
+/// Les valeurs propres des deux entrants du Roi de test, loin de celles de
+/// leur fichier.
+const EnemyValues slimeDetache =
+    EnemyValues(enemyId: 'slime_test', maxHp: 14, attack: 6);
+const EnemyValues ratDetache =
+    EnemyValues(enemyId: 'rat_test', maxHp: 9, attack: 5);
+
+/// Des valeurs propres quelconques pour l'espèce [enemyId].
+EnemyValues valuesOf(String enemyId) =>
+    EnemyValues(enemyId: enemyId, maxHp: 10, attack: 3);
+
+/// Le Roi de test : 100 PV ; sous 75 %, un Slime de test entre, sous 50 %, un
+/// Rat de test, chacun à ses valeurs propres. Ses entrants sont résolus.
+final EnemyData roiTest = roiSansLien.withEntrants({
+  slimeTest.id: slimeTest,
+  ratTest.id: ratTest,
+});
+
+/// Le Roi tel que son fichier le dirait, ses entrants pas encore résolus au
+/// registre.
+final EnemyData roiSansLien = EnemyData(
+  id: 'roi_test',
+  nameFr: 'Roi test',
+  nameEn: 'Test King',
+  boss: 'foret',
+  maxHp: 100,
+  baseDamage: 10,
+  spritePath: 'roi_test.png',
+  shadowPath: 'roi_test_shadow.png',
+  intents: [massue(10), massue(11)],
+  phases: [
+    phaseTest(below: 75, intents: [massue(13)], onEnter: const [slimeDetache]),
+    phaseTest(below: 50, intents: [massue(15)], onEnter: const [ratDetache]),
   ],
 );

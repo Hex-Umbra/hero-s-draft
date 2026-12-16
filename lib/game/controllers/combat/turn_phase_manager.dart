@@ -112,6 +112,8 @@ class TurnPhaseManager {
   /// Ouvre la phase ennemie : l'armure des ennemis retombe, dans l'écriture
   /// même qui change la phase (spec P-05 vague 5, A12, B168) — séparée, elle
   /// passerait au journal pour de l'Armure absorbée (bestiaire, vague 9, A24).
+  /// Les entrants de la phase ennemie précédente y deviennent des ennemis comme
+  /// les autres.
   void _openEnemyPhase() {
     controller.updateState(
       controller.currentState.copyWith(
@@ -122,6 +124,7 @@ class TurnPhaseManager {
                 ? enemy
                 : enemy.copyWith(stats: enemy.stats.copyWith(armure: 0)),
         ],
+        phaseEntrantIds: const {},
       ),
     );
   }
@@ -225,7 +228,8 @@ class TurnPhaseManager {
   /// Fin de la phase ennemie : les marques des ennemis, sa fermeture (spec
   /// P-53, A9), puis le tirage des seuls acteurs de la phase — un invoqué ou
   /// un entrant venu après le premier pas garde le pas que son entrée lui a
-  /// donné (A21, B173) ; sans phase jouée (`phaseActorIds` nul), tous tirent.
+  /// donné (A21, B173) ; sans phase jouée (`phaseActorIds` nul), tous tirent,
+  /// hors les entrants de la phase (`phaseEntrantIds`).
   /// Sans effet sur un combat fini ; si une marque le finit, ni fermeture, ni
   /// tirage, ni tour.
   void endEnemyTurn() {
@@ -239,7 +243,8 @@ class TurnPhaseManager {
       current.copyWith(
         enemies: [
           for (final enemy in current.enemies)
-            if (actors == null || actors.contains(enemy.id))
+            if (!current.phaseEntrantIds.contains(enemy.id) &&
+                (actors == null || actors.contains(enemy.id)))
               controller.rollIntent(enemy, board: current.enemies)
             else
               enemy,
@@ -288,7 +293,9 @@ class TurnPhaseManager {
   /// Les actions de la phase, dans l'ordre du plateau au premier pas ;
   /// chaque pas relit l'état : rien après la fin du combat ou la mort du
   /// héros, rien pour un ennemi parti, ni pour un ennemi entré après le
-  /// premier pas (une invocation, un ajout du menu de debug). Les acteurs
+  /// premier pas (une invocation, un ajout du menu de debug), ni pour celui
+  /// que le passage d'un autre a fait entrer dans cette phase, avant même ce
+  /// pas (le Feu, le Poison ; bestiaire, vague 10, A20). Les acteurs
   /// figés s'écrivent dans l'état, que [endEnemyTurn] lit (A21), au premier
   /// pas et non à l'appel : le corps d'un `sync*` ne court qu'au premier
   /// `moveNext`, et un appel sans itération n'écrit rien. Un ennemi entré
@@ -297,7 +304,11 @@ class TurnPhaseManager {
   /// demander la suivante. Sans effet sur un combat fini.
   Iterable<EnemyAction> enemyActions() sync* {
     if (controller.isCombatOver) return;
-    final ids = [for (final enemy in controller.currentState.enemies) enemy.id];
+    final opened = controller.currentState;
+    final ids = [
+      for (final enemy in opened.enemies)
+        if (!opened.phaseEntrantIds.contains(enemy.id)) enemy.id,
+    ];
     controller.updateState(
       controller.currentState.copyWith(phaseActorIds: ids),
     );

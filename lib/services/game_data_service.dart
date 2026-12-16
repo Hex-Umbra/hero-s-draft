@@ -166,7 +166,7 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   ]);
 
   // Chaque invocation se relie a l ennemi qu elle nomme (spec P-05 vague 5,
-  // A15) ; les fautes croisees que `resolveSummons` nomme sont des fautes du
+  // A15), comme chaque entrant d une phase (bestiaire, vague 10, A18) ; les fautes croisees que `resolveSummons` nomme sont des fautes du
   // registre.
   final summons = resolveSummons(loadedEnemies);
   summons.faults.forEach(loader.fault);
@@ -304,6 +304,9 @@ List<String> bossLocationFaults({
 /// intention `can_summon` sans pluriel (B180), de quelque liste qu elle soit
 /// (A10), un porteur de `pack` qui n invoque pas et un invoque qui porte
 /// `pack`, sont levees toutes ensemble ; l invocateur fautif reste sans lien.
+/// Relie aussi les entrants de ses phases (bestiaire, vague 10, A18) : rendu
+/// `withEntrants` ; un entrant inconnu, qui en fait venir d autres, ou dont les
+/// coups n ont pas tous la meme valeur, est une faute, et ne se relie pas.
 ({List<EnemyData> enemies, List<String> faults}) resolveSummons(
   List<EnemyData> enemies,
 ) {
@@ -314,7 +317,8 @@ List<String> bossLocationFaults({
   };
   final faults = <String>[];
   final resolved = <EnemyData>[];
-  for (final enemy in enemies) {
+  for (final written in enemies) {
+    final enemy = _withEntrants(written, byId, faults);
     final spec = enemy.summonSpec;
     final summoned = spec == null ? null : byId[spec.enemyId];
     if (spec == null) {
@@ -328,7 +332,7 @@ List<String> bossLocationFaults({
         '`${enemy.id}` invoque `${spec.enemyId}`, inconnu au registre',
       );
       resolved.add(enemy);
-    } else if (summoned.summonSpec != null) {
+    } else if (summoned.callsEnemies) {
       faults.add(
         '`${spec.enemyId}`, invoqué par `${enemy.id}`, invoque à son tour',
       );
@@ -348,6 +352,38 @@ List<String> bossLocationFaults({
     }
   }
   return (enemies: resolved, faults: faults);
+}
+
+/// [enemy], les especes que ses phases font entrer lues dans [byId] ; chaque
+/// entree fautive s ajoute a [faults].
+EnemyData _withEntrants(
+  EnemyData enemy,
+  Map<String, EnemyData> byId,
+  List<String> faults,
+) {
+  final entrants = <String, EnemyData>{};
+  for (final (i, phase) in enemy.phases.indexed) {
+    for (final values in phase.onEnter) {
+      final where = '`${enemy.id}`, `phases[$i]` : `onEnter`';
+      final species = byId[values.enemyId];
+      if (species == null) {
+        faults.add('$where nomme `${values.enemyId}`, inconnu au registre');
+        continue;
+      }
+      if (species.callsEnemies) {
+        faults.add('$where nomme `${values.enemyId}`, qui invoque à son tour');
+        continue;
+      }
+      try {
+        values.checkSpecies(species);
+      } on FormatException catch (e) {
+        faults.add('$where : ${e.message}');
+        continue;
+      }
+      entrants[species.id] = species;
+    }
+  }
+  return entrants.isEmpty ? enemy : enemy.withEntrants(entrants);
 }
 
 /// Charge et met en cache toutes les donnees du jeu au demarrage.

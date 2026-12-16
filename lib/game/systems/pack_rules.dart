@@ -22,6 +22,10 @@ abstract final class PackRules {
     Iterable<EnemyInstance> board,
   ) =>
       livingSummonsOf(summoner.id, board) < summoner.data.summon!.max &&
+      hasSeat(board);
+
+  /// Vrai si un ennemi de plus tient sur [board] : moins de six.
+  static bool hasSeat(Iterable<EnemyInstance> board) =>
       board.length < EncounterSystem.boardEnemies;
 
   /// La condition `can_summon` (spec P-05 vague 5, A27) : [enemy] invoque, et

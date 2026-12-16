@@ -63,6 +63,7 @@ class CombatVisualSystem extends Component with HasGameReference<HerosDraftGame>
                   onArrive: () {
                     if (!neighbour.isMounted) return;
                     neighbour.resolvePendingVisualStats();
+                    game.stateSyncSystem?.showEntrants();
                     neighbour.emberFlash();
                     if (!reached.add(neighbour.id)) return;
                     final charge = received[neighbour.id] ?? 0;
