@@ -404,7 +404,8 @@ void main() {
         for (final trait in data.traits)
           if (trait is RiposteTrait) ...trait.effects,
       ];
-      for (final effect in effects) {
+      // Un compte à rebours vaut les tours qui lui restent, jamais écrits.
+      for (final effect in effects.where((effect) => !effect.isCountdown)) {
         final played = enemy.effectiveEffect(effect);
         final reason = '${data.id} ${effect.effect.type}';
         expect(played.effect.value, effect.effect.value, reason: reason);

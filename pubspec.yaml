@@ -60,6 +60,7 @@ flutter:
     - assets/data/enemies/chevalier_dechu/
     - assets/data/enemies/chevalier_spectral/
     - assets/data/enemies/corbeau_charognard/
+    - assets/data/enemies/couvee/
     - assets/data/enemies/demon_enchaine/
     - assets/data/enemies/docteur_peste/
     - assets/data/enemies/elementaire_feu/
@@ -73,11 +74,14 @@ flutter:
     - assets/data/enemies/kobold_eclaireur/
     - assets/data/enemies/liche_mineure/
     - assets/data/enemies/loup_ombres/
+    - assets/data/enemies/mere_araignees/
     - assets/data/enemies/necromancien_novice/
     - assets/data/enemies/ogre_bourrin/
     - assets/data/enemies/orc/
     - assets/data/enemies/rat/
     - assets/data/enemies/rat_alpha/
+    - assets/data/enemies/roi_slimes/
+    - assets/data/enemies/seigneur_cornu/
     - assets/data/enemies/slime/
     - assets/data/enemies/slime_braise/
     - assets/data/enemies/slime_givre/

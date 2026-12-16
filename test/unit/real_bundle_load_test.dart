@@ -22,7 +22,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 173 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 177 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -61,7 +61,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      34,
+      38,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -100,6 +100,7 @@ void main() {
       'elementaire_foudre',
       'elementaire_givre',
       'corbeau_charognard',
+      'couvee',
       'gargouille_animee',
       'demon_enchaine',
       'gobelin',
@@ -109,11 +110,14 @@ void main() {
       'kobold_eclaireur',
       'liche_mineure',
       'loup_ombres',
+      'mere_araignees',
       'necromancien_novice',
       'ogre_bourrin',
       'orc',
       'rat',
       'rat_alpha',
+      'roi_slimes',
+      'seigneur_cornu',
       'slime',
       'slime_braise',
       'slime_givre',
@@ -144,6 +148,15 @@ void main() {
         contains('assets/data/enemies/demon_enchaine/${phase}_shadow.png'),
       );
     }
+    // Les images de phase de la Couvee, a quatre puis trois oeufs (C6).
+    for (final phase in ['sprite_4', 'sprite_3']) {
+      expect(assets, contains('assets/data/enemies/couvee/$phase.png'));
+      expect(assets, contains('assets/data/enemies/couvee/${phase}_shadow.png'));
+    }
+    // Les tetes des boss, que la carte montre (A40).
+    for (final id in ['mere_araignees', 'roi_slimes', 'seigneur_cornu']) {
+      expect(assets, contains('assets/data/enemies/$id/head.png'));
+    }
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
@@ -166,7 +179,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(34));
+    expect(registry.enemies, hasLength(38));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.
@@ -191,6 +204,17 @@ void main() {
     // d ordre.
     final ids = registry.relics.map((r) => r.id).toList();
     expect(ids, orderedEquals(List<String>.of(ids)..sort()));
+  });
+
+  test('chaque boss livre nomme un lieu qui existe, chaque lieu livre a un '
+      'boss', () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+
+    expect(registry.locations.locations, isNotEmpty);
+    expect(
+      {for (final enemy in registry.enemies) ?enemy.boss},
+      {for (final location in registry.locations.locations) location.id},
+    );
   });
 
   test('les regles des rencontres se chargent, un acte d ouverture par tier '

@@ -2,6 +2,7 @@
   "id": "araignee_venimeuse",
   "name_en": "Venomous Spider",
   "name_fr": "Araignée venimeuse",
+  "feminine_fr": true,
   "maxHp": 24,
   "baseDamage": 2,
   "spritePath": "assets/data/enemies/araignee_venimeuse/sprite.png",

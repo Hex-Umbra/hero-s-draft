@@ -1,0 +1,193 @@
+{
+  "id": "roi_slimes",
+  "name_en": "Slime King",
+  "name_fr": "Roi des slimes",
+  "boss": "forest",
+  "maxHp": 100,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/roi_slimes/sprite.png",
+  "shadowPath": "assets/data/enemies/roi_slimes/sprite_shadow.png",
+  "headPath": "assets/data/enemies/roi_slimes/head.png",
+  "intents": [
+    {
+      "name_fr": "Orage",
+      "name_en": "Storm",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "shock",
+          "value": 1,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Givre",
+      "name_en": "Frost",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "freeze",
+          "value": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Braise",
+      "name_en": "Ember",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "burn",
+          "value": 1,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 75,
+      "icon": "💧",
+      "name_fr": "la division",
+      "name_en": "splitting",
+      "state_fr": "Divisé",
+      "state_en": "Split",
+      "shout_fr": "Il se divise !",
+      "shout_en": "It splits!",
+      "onEnter": [
+        {
+          "enemyId": "slime_orage",
+          "maxHp": 14,
+          "attack": 6
+        }
+      ],
+      "intents": [
+        {
+          "name_fr": "Givre",
+          "name_en": "Frost",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 10,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "freeze",
+              "value": 2,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Braise",
+          "name_en": "Ember",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 10,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "burn",
+              "value": 1,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 50,
+      "icon": "💧",
+      "name_fr": "la division",
+      "name_en": "splitting",
+      "state_fr": "Divisé",
+      "state_en": "Split",
+      "shout_fr": "Il se divise !",
+      "shout_en": "It splits!",
+      "onEnter": [
+        {
+          "enemyId": "slime_givre",
+          "maxHp": 14,
+          "attack": 5
+        }
+      ],
+      "intents": [
+        {
+          "name_fr": "Braise",
+          "name_en": "Ember",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 10,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "burn",
+              "value": 1,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 25,
+      "icon": "👑",
+      "name_fr": "il se dresse",
+      "name_en": "it rises",
+      "state_fr": "Dressé",
+      "state_en": "Risen",
+      "shout_fr": "Le Roi se dresse !",
+      "shout_en": "The King rises!",
+      "onEnter": [
+        {
+          "enemyId": "slime_braise",
+          "maxHp": 14,
+          "attack": 5
+        }
+      ],
+      "intents": [
+        {
+          "effects": [
+            {
+              "type": "wind_up",
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name_fr": "Écrasement royal",
+          "name_en": "Royal Crush",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 26,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
