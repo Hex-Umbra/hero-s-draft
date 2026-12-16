@@ -2,7 +2,7 @@
 
 > Fichier de lot de la [fiche de la vague 10](../vague_10_boss.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S4, S5, S7.** Écrit le 16/12 sur `feat/v0.7.0-boss` (`ab5ed805`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B288 à B318 ; maquettes dans [`2026-12-16_vague_10_boss/`](../../presentations/2026-12-16_vague_10_boss/).
 >
-> **Deux parties.** Partie 1 : réserve et tirage, courbe, mécanismes, barre, carte, outils, éprouvés sur des registres de test (§5). Partie 2 : les trois boss et la Couvée ; ses tâches s'écrivent après la partie 1 (README §6.2).
+> **Deux parties.** Partie 1 : réserve et tirage, courbe, mécanismes, barre, carte, outils, éprouvés sur des registres de test (§5). Partie 2 : les trois boss et la Couvée (§5 bis).
 >
 > **L'invariant qui fixe l'ordre** : *la partie 2 n'écrit que des données, des images, leurs textes et des comptes de tests*, plus un seul changement de code, la fin du repli (A5). **Le jeu reste jouable à chaque tâche** : tant que la réserve est vide, un nœud de boss tire un ennemi ordinaire au m doublé, comme en `0.6.9`.
 
@@ -98,7 +98,7 @@ Une dose de 1 de Poison ou de Feu : 1 · 1 · 1 · 2. À l'acte 8, Gel 3, Foudre
 | C4 | Le Roi | P | Coup et Foudre 1, coup et Gel 2, coup et Feu 1. Sous 75, 50 et 25 : un slime d'orage, de givre, de braise entre, son coup part ; sous 25, A21 | **B300** à **B302** |
 | C5 | Le Seigneur | P | Griffes 4 × 3, Écorce, Ramure (`needs: armor`). Sous 50 : coup de 10 et Écorce, puis Ramure | **B304**, **B305** |
 | C6 | La Couvée | P | Compte à rebours de 2 ; sous 67 puis 34, phases muettes à 4 puis 3 œufs ; `becomes` l'Araignée venimeuse | **B294**, **B295** |
-| C7 | Les images | T | `export_jeu.py` aux canevas livrés : Mère 639 × 384, Roi 619 × 387, Seigneur 451 × 464, Couvée 174 × 94, 149 × 91, 126 × 77 ; trois têtes ; `sync_assets.dart` | 5 |
+| C7 | Les images | T | `export_jeu.py`, marges comprises : Mère 647 × 400, Roi 627 × 403, Seigneur 459 × 480, Couvée 182 × 110, 157 × 107, 134 × 93. L'ombre de la Mère et de la Couvée, validée translucide, le reste : un alpha partiel n'est admis que sur une ombre. Les têtes, par une option du même outil, aux cadrages de `maquettes_carte.py:25-27` : une tête se refait avec son sprite | 5 |
 | C8 | L'équilibre | P | Aucun réglage avant le jeu ; les points faibles connus vont au cahier des tests manuels | **B308** |
 
 ### 2.5. Les quatre réponses du propriétaire
@@ -128,7 +128,9 @@ Mêmes règles d'écriture que la vague 9 (son §2.4).
 | Coup annulé, ajouté à sa phrase | Annulé s'il ne lui reste plus d'Armure à la fin de votre tour. | *Cancelled if it has no Armor left at the end of your turn.* |
 | — annulé ; l'écorce brisée (B315) | Sans Armure, ce coup ne partira pas. L'écorce cède ! | *Without Armor, this blow will not land. The bark gives way!* |
 | Légende de la carte | La tête : le boss à affronter ; Récompense : Cartes, XP & Or x3, Relique | *The head: the boss to face ; Reward: Cards, XP & Gold x3, Relic* |
-| Tutoriel, la ligne du boss | trois au sommet ; la tête montre l'adversaire, la pastille sa récompense : (texte d'aujourd'hui). Choisir le Boss, c'est choisir les deux. | *three at the summit; the head shows the foe, the badge its reward: (today's text). Choosing the Boss is choosing both.* |
+| Tutoriel, la ligne du boss | trois au sommet ; la tête montre l'adversaire, la pastille sa récompense : (texte d'aujourd'hui, sans « une récompense chacun »). Choisir le Boss, c'est choisir les deux. | *three at the summit; the head shows the foe, the badge its reward: (today's text). Choosing the Boss is choosing both.* |
+
+Deux textes nés en écrivant, à relire par le propriétaire : le coup qui couvre, « … attaquera le héros pour 10 dégâts et gagnera 24 d'Armure. » · *… will attack the hero for 10 damage and gain 24 Armor.* ; la tuile du tutoriel, « La tête : Le boss à affronter. La pastille est sa récompense. »
 
 Les coups nommés, lus par la règle de la fiche (B180, B286), des mots de B293, B297, B301, B302 et B304 : Ponte, Toile, Morsure venimeuse, Festin, Morsure furieuse ; Orage, Givre, Braise, Écrasement royal ; Griffes, Écorce, Ramure · *Laying, Web, Venomous Bite, Feast, Furious Bite ; Storm, Frost, Ember, Royal Crush ; Claws, Bark, Antlers*.
 
@@ -161,69 +163,33 @@ Les coups nommés, lus par la règle de la fiche (B180, B286), des mots de B293,
 
 Chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` vert, après `rm -rf build/unit_test_assets` ; jamais `dart format`. Tests avant le code, sur des fixtures : aucun boss dans `assets/data/`, aucun chiffre livré affirmé. Chaque clé neuve est refusée hors format, l'ennemi nommé, et gardée par `withTraits` et `withSummon`. **Dans toute la partie 1, un nœud de boss joue le repli** (A5). Revue propre : **tâches 5 et 7**. « Vérification » : `flutter test` sur les fichiers nommés, `test/unit/<nom>_test.dart`, avant la suite entière.
 
-### Tâche 1 — La réserve, le tirage, la carte sauvegardée
+Les huit tâches sont faites, `31f4e45b..6b771d91`, corrections de la revue d'ensemble comprises (compte rendu, §2.2) : 1 la réserve, le tirage, la carte sauvegardée ; 2 la courbe et les valeurs des petits ; 3 la phase qui fait entrer un ennemi ; 4 l'éclosion ; 5 la Ponte sautée, le Festin, la colère ; 6 le coup annulé, le coup qui couvre, leur lecture ; 7 le boss au centre et sa barre ; 8 la carte et les outils.
 
-- **Fichiers** : `enemy_data.dart`, `map_node.dart`, `encounter_system.dart`, `game_data_service.dart`, `map_generator_service.dart`, `map_content_placer.dart`, `run_controller.dart`, `map_progression_manager.dart`, `combat_controller.dart`, `game_screen.dart`.
-- **Comportement** : A1 à A5. Le boss du nœud ouvre seul le combat, avec toute la récompense ; sans registre chargé, `bossId` reste nul.
-- **Tests** : lieu inconnu, `tier` sur un boss : refusés ; ni boss ni `summonedOnly` tiré au combat, à l'élite ou au repli ; trois boss, trois nœuds, trois ids ; deux boss, aucun oublié ; un nouvel acte retire ; `bossId` fait l'aller-retour de la sauvegarde, nul et inconnu compris.
-- **Vérification** : `map_generator`, `map_content_placer`, `save_service`, `run_state_persistence`, `real_bundle_load`, et `test/encounter_system_test.dart`.
+## 5 bis. Les tâches — partie 2
 
-### Tâche 2 — La courbe et les valeurs des petits
+Mêmes règles que la partie 1. Les quatre fichiers ont été essayés à blanc par la revue d'ensemble : ils se chargent, et 600 combats au hasard n'ont ni blocage ni exception.
 
-- **Fichiers** : `encounters.json`, `encounter_rules_data.dart`, `enemy_instance.dart`, `encounter_system.dart`, `combat_controller.dart`, et le modèle neuf des valeurs propres (A8).
-- **Comportement** : A6 à A10. L'invocation d'intention reste aux valeurs de la fiche.
-- **Tests**, exposants et m posés en fixture : PV et Armure à m^e₁, coup à m^e₂, Poison amorti, Gel + k sans décalage d'acte ; la part et le coefficient en un seul arrondi (un cas où deux divergent) ; deux coups de valeurs différentes refusés ; dans un combat de boss, le boss rompt à 6 et son petit à 3, au rang ordinaire.
-- **Vérification** : `enemy_effect_family`, `encounter_rules_data`, `summon`, `charge_rules`, `combat_controller`, et `test/encounter_system_test.dart`.
+### Tâche 9 — Les trois boss, la Couvée et leurs images (à risque, revue)
 
-### Tâche 3 — La phase qui fait entrer un ennemi
+- **Fichiers** : `assets/data/enemies/{mere_araignees,couvee,roi_slimes,seigneur_cornu}/` ; `araignee_venimeuse/enemy.json` ; `art_src/tools/export_jeu.py` et son README ; `pubspec.yaml` par `sync_assets.dart` ; les tests ci-dessous.
+- **Comportement** : C1 à C7, les textes du §2.6 au mot près. Aucun `tier` ni `place` sur un boss, `xp` ni `gold` nulle part. `feminine_fr` sur la Couvée et sur l'Araignée venimeuse, seules invoquées ou écloses au féminin. Le Festin écrit `select: strongest` ; les deux Ramures, `needs`, `broken_fr`, `broken_en` ; l'élan du Roi, sans nom (B286).
+- **Tests** : aucun neuf de valeur (C8). Les comptes et les listes exacts, mis à jour d'abord : `audio_catalogue`, `real_bundle_load` (deux tests), `flame_image_prefix`, `enemy_phase_data:727`, la fin d'`enemy_intent` ; dans `enemy_effect_family`, « chaque valeur est celle du fichier » exempte `countdown`, qui vaut les tours restants. Un neuf : chaque boss livré nomme un lieu qui existe, chaque lieu livré a un boss.
+- **Vérification** : ces fichiers, `referential_integrity`, `entity_id_convention`, `test/unit/content_editor`, puis la suite. **La revue** lit les quatre fichiers contre C1 à C7, B293 à B305, B308 et le §2.6, clé par clé.
 
-- **Fichiers** : `enemy_phase_data.dart`, `enemy_data.dart`, `game_data_service.dart` (`resolveSummons`), `phase_rules.dart`, `combat_controller.dart`, `combat_state.dart`, `turn_phase_manager.dart`, `strategies.dart`, `effect_resolver.dart`, `state_sync_system.dart` ; pour A37, `status_readout.dart`, `enemy_sheet_view.dart`, `enemy_card.dart`.
-- **Comportement** : A18 à A21, A37. Une seule écriture : meute et cibles se recomptent après l'entrant.
-- **Tests** : une encoche, un entrant, sa place B182, son `summonerId` ; deux encoches, deux entrants dans l'ordre, d'espèces différentes ; coup mortel, aucun ; deux coups, franchir puis tuer, l'entrant reste et la victoire attend ; la même écriture rejouée n'en ajoute pas ; six ennemis, aucun ; passé par le Feu, l'entrant n'agit pas et garde son annonce ; entré au tour du joueur, il agit ; héros mort, rien ; né d'une éclaboussure, d'un coup de zone, d'une carte à écho : pleins PV, aucun statut ; un `onEnter` inconnu, ou qui invoque : refusé.
-- **Vérification** : `enemy_phase_data`, `phase_rules`, `summon`, `enemy_phase_sequence`, `combat_controller`.
+### Tâche 10 — La fin du repli
 
-### Tâche 4 — L'éclosion
+- **Fichiers** : `encounters.json`, `encounter_rules_data.dart`, `encounter_system.dart`, `game_data_service.dart`, `combat_controller.dart`, `map_legend.dart`, les deux ARB si un texte n'a plus de lecteur.
+- **Comportement** : A5. `minPlace`, `nodeMultipliers.boss`, `attackRatios.boss`, `nodeActOffsets.boss` partent avec leurs lecteurs ; un lieu sans boss est une faute de chargement ; un `bossId` nul, inconnu ou d'un autre lieu se tire dans la réserve du lieu à l'entrée du combat. La légende n'a plus que sa forme à têtes. Un nœud dont le boss est inconnu garde son icône et son infobulle. La récompense du nœud ne bouge pas.
+- **Tests** : le lieu sans boss, refusé ; le `bossId` manquant, un boss du lieu ; les moitiés « boss » annoncées au §3, réécrites.
+- **Vérification** : `test/encounter_system_test.dart`, `encounter_rules_data`, `boss_reserve`, `boss_curve`, `real_bundle_load`, puis la suite.
 
-- **Fichiers** : ceux de la tâche 3, `enemy_instance.dart`, `enemy_intent.dart`, `encounters.json` (une famille par effet neuf), `enemy_effect_strategies.dart`, `enemy_card.dart`, `debug_actions.dart`, et les lecteurs exhaustifs d'un effet neuf : `intent_texts.dart`, `enemy_sheet_view.dart`, un texte minimal que la tâche 6 reprend.
-- **Comportement** : A11 à A15, A36.
-- **Tests** : posée en phase ennemie, elle éclôt à la fin de la deuxième suivante, et l'éclose agit à la phase d'après ; un Gel, un tour de plus ; la part suit la phase quittée ; id, statuts, charges et `summonerId` gardés, PV pleins ; l'orpheline éclôt ; tuée, ou combat fini, rien ; `afterTurns` avec `below`, non dernière, sans `becomes`, ou `becomes` inconnu ou qui invoque : refusés.
-- **Vérification** : les mêmes, `enemy_intent`, `encounter_rules_data`.
+### Tâche 11 — Les trois boss au jeu lancé
 
-### Tâche 5 — La Ponte sautée, le Festin, la colère (à risque, revue)
+- **Fichiers** : aucun ; constats et captures à l'orchestrateur, qui en fait le cahier des tests manuels.
+- **Comportement** : une run de debug, par le vrai écran, sans pilote d'essai. Actes 1 et 8, chaque boss du premier tour à la mort, FR, une fiche en EN. **Mère** : Ponte, éclosion, Ponte sautée à deux petits ; Festin exécuté, proie à gauche puis à droite ; colère ; gelée au Festin. **Roi** : les trois seuils un par un, puis deux d'un coup ; un seuil par le Feu ; tué par la carte qui franchit. **Seigneur** : écorce brisée, entamée, percée ; gelé à l'Écorce ; sous 50 %. Puis : la carte, les trois têtes, la récompense de chaque nœud, la sauvegarde quittée et reprise, un nouvel acte ; un combat ordinaire et un d'élite, sans boss ni Couvée.
+- **Vérification** : chaque ligne vue, capture ou écart nommé ; `git status --short` vide.
 
-- **Fichiers** : ceux de la tâche 4, sauf `enemy_card.dart` ; `support_rules.dart`, `pack_rules.dart`, `combat_tally.dart`. `resolveSummons` exige aussi le pluriel d'un invoqué sous `skipUnless` (`game_data_service.dart:323-324`).
-- **Comportement** : A16, A17, A22 à A27.
-- **Tests**, une table de cas écrite d'abord, jouée par le contrôleur :
-  1. un petit vivant : l'annoncée se joue, Festin, puis Ponte ; aucun : l'annoncée, Morsure furieuse, puis Ponte ;
-  2. le dernier petit meurt entre le passage et l'annonce : colère ; la Ponte annoncée au passage pond en pleine colère : la colère reste ;
-  3. Festin annoncé, la proie meurt, un autre vit : il est mangé, aux PV qu'il a ; tous meurent, par une carte ou par le Feu : tour perdu, colère ;
-  4. gelée au Festin, petits vivants ou morts : ni repas ni colère, Ponte ;
-  5. une carte de zone qui franchit le seuil et tue le dernier petit : même annonce dans les deux ordres du plateau ;
-  6. l'œuf au dernier tour est mangé avant d'éclore, gelé ou non ; un petit gelé se mange ; une proie orpheline ou d'un autre lanceur n'est jamais visée ;
-  7. le soin borné aux PV max ne ramène pas la phase ; la proie ne rapporte rien, n'agit pas si elle suit la Mère, et n'est pas un dégât du héros au journal ; une seule fois par combat ;
-  8. deux petits : la Ponte est sautée ; un seul : elle part, après un Festin compris ; liste toute conditionnelle : refusée.
-- **Vérification** : les mêmes, `support_rules`, `pack_rules`, `enemy_effect_resolver`.
-
-### Tâche 6 — Le coup annulé, le coup qui couvre, leur lecture
-
-- **Fichiers** : `enemy_intent.dart`, `enemy_instance.dart`, `combat_controller.dart`, `turn_phase_manager.dart`, `enemy_action.dart`, `intent_texts.dart`, `model_extensions.dart`, `status_readout.dart`, `enemy_sheet_view.dart`, `entity_descriptor.dart`, les deux ARB.
-- **Comportement** : A28 à A30, A38, A39, A42 (l'éditeur) ; B315 ; les textes du §2.6 pour les mécanismes des tâches 3 à 6.
-- **Tests** : Armure entamée, il part ; à 0, non, et le pas avance ; héros marqué, même résultat ; le Feu et le Poison de la phase n'annulent rien ; perforation totale, il part ; gelé au tour de l'Armure, annulé ; gelé au tour du coup, perdu une fois ; Armure brisée et seuil franchi du même coup, annulé puis la liste neuve ; seuil franchi par le Feu de la phase, il part ; un coup et son Armure se résolvent dans l'ordre et à leur famille ; l'éditeur relit chaque clé neuve.
-- **Vérification** : `enemy_intent`, `combat_controller`, `enemy_phase_sequence`, `enemy_effect_resolver`, et `test/unit/content_editor`.
-
-### Tâche 7 — Le boss au centre et sa barre (revue)
-
-- **Fichiers** : `arc_layout.dart`, `layout_system.dart`, `ornament_layout.dart`, `hud_layout.dart`, `enemy_card.dart`, `enemy_crest.dart`, `combat_health_bar.dart`, `status_drawer.dart`, `state_sync_system.dart` (la marque exigée, `:199-206`), `heros_draft_game.dart`.
-- **Comportement** : A31 à A35. Une encoche sous le texte des PV ne garde que sa pointe (B309). La barre passe sous la fiche et les bannières, et suit le gel, la mort et l'inspection du boss.
-- **Tests** : aucun neuf (§6.5) ; l'arc sans boss reste vert. Au cahier manuel : chaque boss en 16:9, 4:3 et 21:9, avec quatre statuts.
-- **Vérification** : la suite entière ; une capture du jeu par ratio, sur un boss de fixture, hors du commit.
-
-### Tâche 8 — La carte et les outils
-
-- **Fichiers** : `map_node_widget.dart`, `map_legend.dart`, `tutorial_node_types_widget.dart`, `tutorial_data.dart`, les deux ARB, `enemy_data.dart` (`headPath`), `entity_descriptor.dart`, `debug_actions.dart`, `debug_run_tab.dart`, `debug_combat_tab.dart`, `encounter_record.dart`.
-- **Comportement** : A40, A41, A43, A44 ; B314. Sans `bossId`, le nœud garde son icône d'aujourd'hui.
-- **Tests** : choisir un boss l'écrit sur les trois nœuds, rien hors d'une run debug ; le bouton de seuil saute la sœur ; un boss sans `headPath` refusé ; l'événement `encounter` d'un boss, sans tier.
-- **Vérification** : `debug_actions`, `enemy_phase_data`, `test/unit/journal`, `test/unit/content_editor` ; `python -m unittest discover tool/run_journal`.
+**Fin de la partie 2** : `dart analyze` propre, `flutter test` vert, `dart run tool/sync_assets.dart --check` à 0.
 
 ## 6. Les options écartées
 
