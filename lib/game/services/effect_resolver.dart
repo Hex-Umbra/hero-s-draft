@@ -93,6 +93,14 @@ class EffectResolver {
           value: value,
           duration: duration,
         );
+      case 'mark':
+        return StatusEffect(
+          id: 'mark',
+          name: 'Marque',
+          type: StatusType.debuff,
+          value: value,
+          duration: duration,
+        );
       default:
         return null;
     }

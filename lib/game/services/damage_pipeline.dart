@@ -11,6 +11,14 @@ class DamagePipeline {
   static bool dodges(int chance, {Random? random}) =>
       EnemyTraitRules.rolls(chance, random: random);
 
+  /// L'étape 1 du calcul, partagée avec la pose d'une marque (bestiaire, vague
+  /// 9, A17) : [amount] réduit par la Faiblesse de [attacker] selon ses
+  /// points, au barème de [ProportionalStatus.weakness] (arrondi).
+  static int weakened(int amount, EntityStats attacker) {
+    final percent = ProportionalStatus.weakness.percentOn(attacker);
+    return percent > 0 ? (amount * (100 - percent) / 100).round() : amount;
+  }
+
   /// [critChanceBonus] : les points de pourcentage de critique que la carte
   /// jouée ajoute à ceux de l'attaquant — ses runes (`critBonus`, spec P-43
   /// E2, §4.2) ; 0 pour un ennemi.
@@ -22,14 +30,8 @@ class DamagePipeline {
     bool canCrit = true,
     int critChanceBonus = 0,
   }) {
-    int totalDamage = initialDamage;
-
-    // 1. Weakness (faiblesse) de l'attaquant : réduit les dégâts selon ses
-    // points, au barème de [ProportionalStatus.weakness] (arrondi)
-    final weaknessPercent = ProportionalStatus.weakness.percentOn(attackerStats);
-    if (weaknessPercent > 0) {
-      totalDamage = (totalDamage * (100 - weaknessPercent) / 100).round();
-    }
+    // 1. Weakness (faiblesse) de l'attaquant
+    int totalDamage = weakened(initialDamage, attackerStats);
 
     // 1 bis. Héros gelé (piste `weakenDealt` active) : réduit les dégâts de
     // son pourcentage, au même arrondi

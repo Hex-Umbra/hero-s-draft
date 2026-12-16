@@ -25,6 +25,7 @@ HerosDraftGame _buildGame({List<String> imagesToPreload = const []}) =>
       onPlayCard: (_, _) => false,
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],
+      onStrikeNextMark: () => false,
       onStartEnemyTurn: () => false,
       onResolveFireWave: () => false,
       onResolveEnemyStatuses: () {},
@@ -53,7 +54,7 @@ void main() {
     expect(identical(game.images, _buildGame().images), isFalse);
   });
 
-  test('les 72 images se chargent sous des cles distinctes egales a leur chemin', () async {
+  test('les 86 images se chargent sous des cles distinctes egales a leur chemin', () async {
     final registry = await loadGameDataRegistry(rootBundle);
     final game = _buildGame(imagesToPreload: registry.imagesToPreload);
     final paths = <String>{...registry.imagesToPreload};
@@ -61,12 +62,12 @@ void main() {
     await game.images.loadAll(paths.toList());
 
     // Le prefixe ne fait PAS partie des cles (`flame/.../images.dart:29-32`) :
-    // avec un prefixe par dossier, les trois `combat.png` s ecraseraient. 72
+    // avec un prefixe par dossier, les trois `combat.png` s ecraseraient. 86
     // cles distinctes egales aux chemins complets, c est la preuve du
-    // contraire. Trente-trois sprites, trente-trois ombres (l eveil de la Gargouille
-    // compris), cinq marques, le decor.
+    // contraire. Quarante sprites, quarante ombres (ceux des phases de la
+    // Gargouille et du Demon compris), cinq marques, le decor.
     expect(game.images.keys.toSet(), paths);
-    expect(game.images.keys, hasLength(72));
+    expect(game.images.keys, hasLength(86));
 
     // Exactement l appel de `CombatEntity.mountSilhouette`. `fromCache` leve
     // si la cle est absente.

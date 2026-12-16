@@ -70,9 +70,12 @@
     { "type": "apply_status", "statusId": "shock", "value": "soft" },
     { "type": "apply_status", "statusId": "might", "value": "soft" },
     { "type": "apply_status", "statusId": "might", "target": "ally", "value": "attack" },
+    { "type": "apply_status", "statusId": "mark", "value": "attack", "duration": "asWritten" },
     { "type": "heal", "target": "ally", "value": "hp" },
+    { "type": "heal", "value": "hp" },
     { "type": "lifesteal", "value": "asWritten" },
     { "type": "steal_gold", "value": "asWritten" },
+    { "type": "wind_up", "value": "asWritten" },
     { "type": "summon", "value": "asWritten" }
   ]
 }

@@ -25,6 +25,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 | `onEnemyTargetCancelled` | *Branche de la vague 4.* Le jeu abandonne l'attente d'une cible — carte focalisée ou saisie, toucher du décor —, jamais quand l'écran la lève |
 | `onPhaseChanged` | Changement de phase |
 | `onStartEnemyTurn` / `onEndEnemyTurn` | Début/fin de phase ennemie |
+| `onStrikeNextMark` | *Vague 9 du bestiaire.* La prochaine marque due du héros, avant `onStartEnemyTurn` ; rend vrai s'il y en avait une — `bool Function()` (§4.3) |
 | `onResolveFireWave` / `onResolveEnemyStatuses` | Vague 7 : la vague suivante de la chaîne du Feu, puis les autres statuts des ennemis |
 | `onEnemyActions` | *Vague 3 du bestiaire.* Les actions de la phase ennemie, une à une, tirées de `CombatController.enemyActions()` — `Iterable<EnemyAction> Function()` (§4.3) |
 | `onResolveEnemyIntent` | Résolution d'une action de la phase ennemie |
@@ -109,8 +110,11 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 `_enemyRipostePhase`, la riposte désignant désormais un mécanisme du héros attaqué (B71). Flux
 asynchrone séquentiel :
 1. `onPhaseChanged(TurnPhase.enemy)` + délai `combatDelayEnemyTurnStartMs`
-2. `onStartEnemyTurn()`, puis tant qu'il rend vrai `onResolveFireWave()` (la chaîne du Feu, vague par
-   vague), puis `onResolveEnemyStatuses()` — inchangés
+2. Tant que `onStrikeNextMark()` rend vrai, le délai `combatDelayAfterTicksMs` : **une marque à la fois**,
+   parce que `StateSyncSystem` ne montre que le dernier état d'une image (vague 9, livrée sur la branche
+   `feat/v0.6.9-bestiaire-tier-5`, en attente du test, de la PR, de la fusion et du tag du propriétaire —
+   [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) ; puis `onStartEnemyTurn()`, puis tant qu'il rend vrai `onResolveFireWave()` (la chaîne du Feu, vague par
+   vague), puis `onResolveEnemyStatuses()`
 3. Délai `combatDelayAfterTicksMs`
 4. **Pour chaque action de `onEnemyActions()`** : la carte de l'ennemi est cherchée par son id ; selon
    l'indice — `frozen` : `frozenTurnAnimation()` et le délai des secousses ; `strike` : le moment
@@ -120,10 +124,11 @@ asynchrone séquentiel :
 5. `onEndEnemyTurn()` → re-roll intentions, retour phase joueur
 
 **Le rendu ne décide plus rien** : ni l'ordre, ni l'arrêt, ni l'animation. L'itérable relit l'état à
-chaque pas et s'arrête de lui-même sur un combat fini ou un héros mort (`_isCombatOver`) — le
+chaque pas et s'arrête de lui-même sur un combat fini ou un héros mort (`isCombatOver`) — le
 `currentRunState.isDead` que la boucle testait part avec elle ; l'indice se lit sur les effets de
-l'intention par `EnemyActionCue.of`, une fonction pure du modèle. Sur un combat fini, `endEnemyTurn`
-et `startPlayerTurn` ne font toujours rien (S9, [ADR-122](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md)).
+l'intention par `EnemyActionCue.of`, une fonction pure du modèle. Sur un combat fini, aucun
+pas de la phase n'écrit plus, ni `startPlayerTurn` ([ADR-122](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md), complété par
+ADR-139).
 Un ennemi tué par le menu de debug pendant la phase ne s'élance plus (S7 du compte rendu de la vague).
 
 ### 4.4. Système de Mort et de Stats Différé Z-Sync (Delayed Entity Destruction & Visual Stats Synchronization)

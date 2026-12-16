@@ -639,7 +639,7 @@
   "fusionRuneSubtitle": "The card keeps its three copies' runes and gains one more, at level 1.",
   "fusionRuneChoose": "Choose",
   "tooltipRunes": "Runes:",
-  "statusName": "{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} other{{id}}}",
+  "statusName": "{id, select, poison{Poison} might{Might} weakness{Weakness} vulnerable{Vulnerable} might_regen{Might Awakening} mana_regen{Mana Spring} armor_regen{Plated Armor} hp_regen{Life Spring} lifesteal{Lifesteal} crit_chance{Critical (Relic)} mastery{Mastery (Relic)} kunai_charge{Kunai Charge} shuriken_charge{Shuriken Charge} pen_nib_charge{Pen Nib Charge} incense_charge{Incense Burner Charge} mark{Mark} other{{id}}}",
   "@statusName": {
     "placeholders": {
       "id": { "type": "String" }
@@ -710,6 +710,14 @@
       "value": { "type": "int" }
     }
   },
+  "intentHealSelfExplanation": "On its turn, {enemy} will heal itself for {value} HP.",
+  "@intentHealSelfExplanation": {
+    "description": "Sentence of the tooltip on an enemy's heal intent aimed at itself.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
   "intentGiveMightExplanation": "On its turn, {enemy} will give {target} {value} Might.",
   "@intentGiveMightExplanation": {
     "description": "Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.",
@@ -738,6 +746,40 @@
       "name": { "type": "String" },
       "value": { "type": "int" },
       "hits": { "type": "int" }
+    }
+  },
+  "intentLabelValue": "{name}: {value}",
+  "@intentLabelValue": {
+    "description": "Tooltip label of a wind-up or a mark intent: its own name, or the kind name, then the damage of the blow that follows.",
+    "placeholders": {
+      "name": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentWindUpExplanation": "On its turn, {enemy} winds up: it will strike for {value} damage the turn after.",
+  "@intentWindUpExplanation": {
+    "description": "Sentence of the tooltip on an enemy's wind-up intent: it does nothing this turn, {value} is the damage of the blow that follows.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentMultiWindUpExplanation": "On its turn, {enemy} winds up: it will strike for {value}×{hits} damage the turn after.",
+  "@intentMultiWindUpExplanation": {
+    "description": "Sentence of the tooltip on an enemy's wind-up intent when the blow that follows has several hits.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "hits": { "type": "int" }
+    }
+  },
+  "intentMarkExplanation": "On its turn, {enemy} will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.",
+  "@intentMarkExplanation": {
+    "description": "Sentence of the tooltip on an enemy's mark intent: {value} is the damage the mark will deal, {turns} the number of hero turns at the end of which it strikes.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "value": { "type": "int" },
+      "turns": { "type": "String" }
     }
   },
   "intentMultiAttackExplanation": "On its turn, {enemy} will attack the hero {hits} times, for {value} damage per hit.",
@@ -1218,6 +1260,14 @@
       "value": { "type": "int" }
     }
   },
+  "statusMarkHint": "Will strike for {value} damage at the end of {turns, select, 1{this turn} 2{their 2nd turn, this one included} 3{their 3rd turn, this one included} other{their {turns}th turn, this one included}}; Armor absorbs it.",
+  "@statusMarkHint": {
+    "description": "Help line of a mark on its bearer's sheet: {value} is the damage it will deal, {turns} the number of the bearer's turns at the end of which it strikes, the current one included.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "turns": { "type": "String" }
+    }
+  },
   "traitDodgeTitle": "Dodge {percent}%",
   "@traitDodgeTitle": {
     "placeholders": {
@@ -1292,6 +1342,8 @@
   "intentNameBreakArmor": "Armor Break",
   "intentNameSummon": "Summon",
   "intentNameHeal": "Heal",
+  "intentNameWindUp": "Wind-up",
+  "intentNameMark": "Mark",
   "intentNamePiercingAttack": "Piercing Attack",
   "intentIgnoringArmor": "{sentence}, ignoring their armor.",
   "@intentIgnoringArmor": {
@@ -1346,6 +1398,36 @@
     "placeholders": {
       "target": { "type": "String" },
       "value": { "type": "int" }
+    }
+  },
+  "sheetIntentHealSelf": "Will heal itself for {value} HP.",
+  "@sheetIntentHealSelf": {
+    "description": "Sheet sentence of an enemy's heal intent aimed at itself.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "sheetIntentWindUp": "Winds up: it will strike for {value} damage the turn after.",
+  "@sheetIntentWindUp": {
+    "description": "Sheet sentence of an enemy's wind-up intent: {value} is the damage of the blow that follows.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "sheetIntentMultiWindUp": "Winds up: it will strike for {value}×{hits} damage the turn after.",
+  "@sheetIntentMultiWindUp": {
+    "description": "Sheet sentence of an enemy's wind-up intent when the blow that follows has several hits.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "hits": { "type": "int" }
+    }
+  },
+  "sheetIntentMark": "Will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.",
+  "@sheetIntentMark": {
+    "description": "Sheet sentence of an enemy's mark intent: {value} is the damage the mark will deal, {turns} the number of hero turns at the end of which it strikes.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "turns": { "type": "String" }
     }
   },
   "sheetIntentGiveMight": "Will give {target} {value} Might.",

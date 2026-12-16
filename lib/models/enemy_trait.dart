@@ -172,9 +172,11 @@ sealed class EnemyTrait {
         }
         final effect = EnemyEffect.fromJson(raw.first as Map<String, dynamic>);
         if (!RiposteTrait.castable.any((line) => line.admits(effect))) {
+          final status = effect.effect.statusId;
           throw FormatException(
-            "`${effect.effect.type}` vers `${effect.target.name}` n'est pas "
-            'un effet de riposte — admis : '
+            "`${effect.effect.type}`${status == null ? '' : ' (`$status`)'} "
+            "vers `${effect.target.name}` n'est pas un effet de riposte — "
+            'admis : '
             '${RiposteTrait.castable.map((line) => line.label).join(', ')}',
           );
         }
@@ -254,10 +256,13 @@ final class RiposteTrait extends ChanceTrait {
   const RiposteTrait.ranked(super.chances, this.effects) : super.ranked();
 
   /// Les lignes de [EnemyEffect.castable] qu'une riposte admet : un statut
-  /// posé sur le héros.
+  /// posé sur le héros, de ceux qui suivent un coup — la marque, seule dans
+  /// son intention, n'en est pas (bestiaire, vague 9, A37).
   static Iterable<CastableEffect> get castable => EnemyEffect.castable.where(
         (line) =>
-            line.type == 'apply_status' && line.target == EnemyEffectTarget.hero,
+            line.type == 'apply_status' &&
+            line.target == EnemyEffectTarget.hero &&
+            line.role == CastableRole.follow,
       );
 
   @override

@@ -18,6 +18,7 @@ import '../../services/game_data_service.dart';
 import '../../services/map_generator_service.dart';
 import '../game_constants.dart';
 import '../services/level_up_reward_service.dart';
+import '../systems/mark_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/signature_evolution_rules.dart';
 import '../systems/trait_system.dart';
@@ -510,6 +511,26 @@ class RunController extends Notifier<RunState> {
         PassiveEvent(RelicTrigger.onDamageTaken, absorbedDamage: absorbed),
       );
     }
+  }
+
+  /// La prochaine marque due du héros sort et le frappe, en une seule
+  /// écriture ; faux s'il n'y en a pas (bestiaire, vague 9, A14, A15). Hors
+  /// de [takeDamage], comme ses autres statuts : ni *Ferveur*, ni relique. Le
+  /// journal reçoit le coup avant l'écriture, qui peut clore le combat (A24).
+  bool strikeNextMark() {
+    final before = state.heroStats;
+    final mark = MarkRules.nextDue(before);
+    if (mark == null) return false;
+    final after = MarkRules.strike(before, mark);
+    if (ref.read(runJournalProvider.notifier).isActive) {
+      ref.read(runJournalProvider.notifier).heroHit(
+            raw: mark.value,
+            absorbed: before.armure - after.armure,
+            hpLost: before.currentPv - after.currentPv,
+          );
+    }
+    state = state.copyWith(heroStats: after);
+    return true;
   }
 
   /// Applique un effet de statut

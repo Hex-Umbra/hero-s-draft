@@ -22,7 +22,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 168 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 173 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -61,7 +61,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      29,
+      34,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -90,6 +90,8 @@ void main() {
     }
     for (final id in [
       'araignee_venimeuse',
+      'bourreau',
+      'cavalier_mort',
       'chaman_orc',
       'chevalier_dechu',
       'chevalier_spectral',
@@ -99,10 +101,13 @@ void main() {
       'elementaire_givre',
       'corbeau_charognard',
       'gargouille_animee',
+      'demon_enchaine',
       'gobelin',
       'golem_argile',
+      'golem_moine',
       'harpie',
       'kobold_eclaireur',
+      'liche_mineure',
       'loup_ombres',
       'necromancien_novice',
       'ogre_bourrin',
@@ -131,6 +136,14 @@ void main() {
       assets,
       contains('assets/data/enemies/gargouille_animee/sprite_eveil_shadow.png'),
     );
+    // Les images de phase du Demon : debout et dechaine (tier 5).
+    for (final phase in ['sprite_debout', 'sprite_dechaine']) {
+      expect(assets, contains('assets/data/enemies/demon_enchaine/$phase.png'));
+      expect(
+        assets,
+        contains('assets/data/enemies/demon_enchaine/${phase}_shadow.png'),
+      );
+    }
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
@@ -153,7 +166,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(29));
+    expect(registry.enemies, hasLength(34));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.

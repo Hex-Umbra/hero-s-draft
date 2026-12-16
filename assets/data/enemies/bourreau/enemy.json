@@ -1,0 +1,32 @@
+{
+  "id": "bourreau",
+  "name_en": "Executioner",
+  "name_fr": "Bourreau",
+  "maxHp": 100,
+  "baseDamage": 30,
+  "spritePath": "assets/data/enemies/bourreau/sprite.png",
+  "shadowPath": "assets/data/enemies/bourreau/sprite_shadow.png",
+  "tier": 5,
+  "critChance": 10,
+  "intents": [
+    {
+      "name_fr": "Hache levée",
+      "name_en": "Raised Axe",
+      "effects": [
+        {
+          "type": "wind_up",
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 30,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

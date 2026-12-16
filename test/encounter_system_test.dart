@@ -1163,51 +1163,56 @@ void main() {
       expect(withAlpha, greaterThan(0));
     });
 
-    test('le tier 4 livre se tire des son ouverture : au combat de l acte '
-        'd ouverture et du suivant, et a l elite qui la lit en avance, un '
-        'ennemi de tier 4 sort et chaque composition remplit ses places ; au '
+    test('les tiers 4 et 5 livres se tirent des leur ouverture : au combat de '
+        'l acte d ouverture et du suivant, et a l elite qui la lit en avance, '
+        'un ennemi du tier sort et chaque composition remplit ses places ; au '
         'combat de l acte d avant, jamais', () async {
       final registry = await loadGameDataRegistry(rootBundle);
       final pool = registry.enemies;
-      const tier = 4;
-      final opening = rules.tierOpeningActs[tier - 2];
       final offsets = rules.nodeActOffsets;
 
-      // Les actes se lisent dans les regles livrees : l ouverture, et l acte
-      // dont l elite lit l ouverture en avance (B11).
-      final openingCombat = opening - offsets.normal;
-      final openingElite = opening - offsets.elite;
-      final cases = [
-        (act: openingCombat, type: MapNodeType.combat),
-        (act: openingCombat + 1, type: MapNodeType.combat),
-        (act: openingElite, type: MapNodeType.elite),
-      ];
+      for (final tier in const [4, 5]) {
+        final opening = rules.tierOpeningActs[tier - 2];
 
-      expect(pool.where((e) => e.tier == tier), isNotEmpty);
+        // Les actes se lisent dans les regles livrees : l ouverture, et l acte
+        // dont l elite lit l ouverture en avance (B11).
+        final openingCombat = opening - offsets.normal;
+        final openingElite = opening - offsets.elite;
+        final cases = [
+          (act: openingCombat, type: MapNodeType.combat),
+          (act: openingCombat + 1, type: MapNodeType.combat),
+          (act: openingElite, type: MapNodeType.elite),
+        ];
 
-      for (final c in cases) {
-        final isElite = c.type == MapNodeType.elite;
-        expect(
-            EncounterSystem.tierWeight(rules, tier, c.act, isElite: isElite),
-            greaterThan(0),
-            reason: 'acte ${c.act} ${c.type}');
-        var withTier = 0;
-        for (var seed = 0; seed < 300; seed++) {
-          final encounter =
-              compose(pool, act: c.act, type: c.type, random: Random(seed));
-          expect(placesOf(encounter), encounter.places,
-              reason: 'acte ${c.act} graine $seed');
-          if (encounter.enemies.any((e) => e.data.tier == tier)) withTier++;
+        expect(pool.where((e) => e.tier == tier), isNotEmpty,
+            reason: 'tier $tier');
+
+        for (final c in cases) {
+          final isElite = c.type == MapNodeType.elite;
+          expect(
+              EncounterSystem.tierWeight(rules, tier, c.act, isElite: isElite),
+              greaterThan(0),
+              reason: 'tier $tier acte ${c.act} ${c.type}');
+          var withTier = 0;
+          for (var seed = 0; seed < 300; seed++) {
+            final encounter =
+                compose(pool, act: c.act, type: c.type, random: Random(seed));
+            expect(placesOf(encounter), encounter.places,
+                reason: 'tier $tier acte ${c.act} graine $seed');
+            if (encounter.enemies.any((e) => e.data.tier == tier)) withTier++;
+          }
+          expect(withTier, greaterThan(0),
+              reason: 'tier $tier acte ${c.act} ${c.type}');
         }
-        expect(withTier, greaterThan(0), reason: 'acte ${c.act} ${c.type}');
-      }
 
-      final before = openingCombat - 1;
-      expect(EncounterSystem.tierWeight(rules, tier, before), 0);
-      for (var seed = 0; seed < 300; seed++) {
-        final encounter = compose(pool, act: before, random: Random(seed));
-        expect(encounter.enemies.where((e) => e.data.tier == tier), isEmpty,
-            reason: 'acte $before graine $seed');
+        final before = openingCombat - 1;
+        expect(EncounterSystem.tierWeight(rules, tier, before), 0,
+            reason: 'tier $tier acte $before');
+        for (var seed = 0; seed < 300; seed++) {
+          final encounter = compose(pool, act: before, random: Random(seed));
+          expect(encounter.enemies.where((e) => e.data.tier == tier), isEmpty,
+              reason: 'tier $tier acte $before graine $seed');
+        }
       }
     });
 

@@ -349,6 +349,10 @@ void main() {
         ('poseBuff sur l ennemi',
             () => DebugActions.poseBuff(container.read, 'might',
                 enemyId: a.id)),
+        ('poseMark sur le heros',
+            () => DebugActions.poseMark(container.read)),
+        ('poseMark sur l ennemi',
+            () => DebugActions.poseMark(container.read, enemyId: a.id)),
       ];
       for (final (label, act) in cases) {
         final heroBefore = container.read(runProvider).heroStats;
@@ -709,6 +713,30 @@ void main() {
       expect((might.id, might.type, might.value), ('might', StatusType.buff, 2));
       final hero = container.read(runProvider).heroStats.statuses;
       expect(hero.map((s) => s.id), contains('armor_regen'));
+    });
+
+    test('poseMark pose une marque au heros ou a l ennemi vise, une entree par appui', () {
+      final container = _startedRun();
+      addTearDown(container.dispose);
+      final a = freshGoblin();
+      final b = freshGoblin();
+      container
+          .read(combatProvider.notifier)
+          .updateState(CombatState(enemies: [a, b]));
+
+      DebugActions.poseMark(container.read);
+      DebugActions.poseMark(container.read);
+      DebugActions.poseMark(container.read, enemyId: b.id);
+      DebugActions.poseMark(container.read, enemyId: 'absent');
+
+      final hero = container.read(runProvider).heroStats.statuses;
+      expect(hero.where((s) => s.id == 'mark').length, 2);
+      final mark = hero.firstWhere((s) => s.id == 'mark');
+      expect((mark.type, mark.value, mark.duration),
+          (StatusType.debuff, DebugActions.markValue, DebugActions.markTurns));
+      final enemies = container.read(combatProvider).enemies;
+      expect(enemies.first.stats.statuses, isEmpty);
+      expect(enemies.last.stats.statuses.where((s) => s.id == 'mark').length, 1);
     });
 
     test('clearBuffs retire les bonus et laisse les alterations', () {

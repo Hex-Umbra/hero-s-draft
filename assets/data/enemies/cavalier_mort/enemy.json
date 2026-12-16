@@ -1,0 +1,39 @@
+{
+  "id": "cavalier_mort",
+  "name_en": "Death Rider",
+  "name_fr": "Cavalier de la mort",
+  "maxHp": 60,
+  "baseDamage": 15,
+  "spritePath": "assets/data/enemies/cavalier_mort/sprite.png",
+  "shadowPath": "assets/data/enemies/cavalier_mort/sprite_shadow.png",
+  "tier": 5,
+  "critChance": 15,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "mark",
+          "value": 18,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 15,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "dodge",
+      "chance": 15
+    }
+  ]
+}

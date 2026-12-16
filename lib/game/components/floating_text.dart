@@ -23,6 +23,7 @@ class FloatingText extends TextComponent {
     this.isUpward = true,
     this.isPoison = false,
     this.isShield = false,
+    bool isMark = false,
   }) : baseColor = color,
        baseShadows = [
          Shadow(
@@ -68,7 +69,7 @@ class FloatingText extends TextComponent {
          ],
        ],
        super(
-         text: '${isCritical ? "💥 CRIT " : (isPoison ? "🧪 " : (isShield ? "🛡️ " : ""))}$text',
+         text: '${isCritical ? "💥 CRIT " : (isPoison ? "🧪 " : (isShield ? "🛡️ " : (isMark ? "💀 " : "")))}$text',
          position: position,
          anchor: Anchor.center,
          textRenderer: TextPaint(

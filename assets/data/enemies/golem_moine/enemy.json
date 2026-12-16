@@ -1,0 +1,67 @@
+{
+  "id": "golem_moine",
+  "name_en": "Monk Golem",
+  "name_fr": "Golem moine",
+  "maxHp": 66,
+  "baseDamage": 14,
+  "spritePath": "assets/data/enemies/golem_moine/sprite.png",
+  "shadowPath": "assets/data/enemies/golem_moine/sprite_shadow.png",
+  "tier": 5,
+  "critChance": 10,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "burn",
+          "value": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "freeze",
+          "value": 6,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "shock",
+          "value": 5,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "armor",
+          "value": 16,
+          "target": "self"
+        }
+      ]
+    }
+  ]
+}

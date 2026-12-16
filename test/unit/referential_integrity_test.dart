@@ -638,6 +638,7 @@ void main() {
           sprite.shadowPath,
           allowEmptyShadow: true,
           maxBelowFloor: 11,
+          maxShadowAboveFloor: _shadowAboveFloor(sprite.spritePath),
         ));
       }
     }
@@ -647,10 +648,11 @@ void main() {
   });
 
   // La regle stricte des heros et la taille du canevas (spec 4.8), appliquees
-  // aux seuls sprites des tiers 2 a 4 ; les autres restent sous la regle
+  // aux seuls sprites des tiers 2 a 5 ; les autres restent sous la regle
   // tolerante ci-dessus. Au tier 3 (bestiaire, vague 6, B4 et B11), la
-  // Gargouille en porte deux, la pierre et l'eveillee, chacun avec son ombre.
-  test('les sprites des tiers 2 a 4 : la regle stricte, sans tolerance, et '
+  // Gargouille en porte deux, la pierre et l'eveillee, chacun avec son ombre ;
+  // au tier 5, le Demon en porte trois, a genoux, debout et dechaine.
+  test('les sprites des tiers 2 a 5 : la regle stricte, sans tolerance, et '
       'leur canevas (spec 4.8)', () async {
     const canvasByTier = <int, Map<String, (int, int)>>{
       2: {
@@ -680,6 +682,15 @@ void main() {
         'chaman_orc/sprite': (222, 346),
         'docteur_peste/sprite': (152, 316),
       },
+      5: {
+        'liche_mineure/sprite': (263, 376),
+        'bourreau/sprite': (251, 406),
+        'cavalier_mort/sprite': (239, 406),
+        'golem_moine/sprite': (199, 256),
+        'demon_enchaine/sprite': (161, 256),
+        'demon_enchaine/sprite_debout': (155, 316),
+        'demon_enchaine/sprite_dechaine': (224, 346),
+      },
     };
     for (final MapEntry(key: tier, value: canvas) in canvasByTier.entries) {
       final offenders = <String>[];
@@ -688,9 +699,16 @@ void main() {
         final id = name.split('/').first;
         final sprite = 'assets/data/enemies/$name.png';
         final shadow = 'assets/data/enemies/${name}_shadow.png';
-        // L'Elementaire de foudre flotte : pas d'ombre, comme le Corbeau.
+        // L'Elementaire de foudre flotte : pas d'ombre, comme le Corbeau ; le
+        // Golem moine est sans ombre lui aussi, et la robe de la Liche mineure
+        // traine au sol.
         offenders.addAll(await _spriteFaults(id, sprite, shadow,
-            allowEmptyShadow: id == 'elementaire_foudre'));
+            allowEmptyShadow: const {
+              'elementaire_foudre',
+              'golem_moine',
+              'liche_mineure',
+            }.contains(id),
+            maxShadowAboveFloor: _shadowAboveFloor(sprite)));
         for (final file in [sprite, shadow]) {
           final (w, h, _) = await _decode(file);
           if ((w, h) != (width, height)) {
@@ -737,6 +755,18 @@ void main() {
         ['t → aucune ombre dans les 12 dernieres rangees']);
   });
 
+  test('_spriteFaultsOf : une ombre jusqu a maxShadowAboveFloor pixels '
+      'au-dessus du sol, pas un de plus', () {
+    final creature = image([(1, 2)]);
+
+    expect(
+        _spriteFaultsOf('t', creature, image([(1, 5)]), maxShadowAboveFloor: 3),
+        isEmpty);
+    expect(
+        _spriteFaultsOf('t', creature, image([(1, 4)]), maxShadowAboveFloor: 3),
+        ['t → aucune ombre dans les 12 dernieres rangees']);
+  });
+
   test('_spriteFaultsOf : la creature jusqu a maxBelowFloor pixels sous son '
       'sol, pas un de plus', () {
     final shadow = image([(1, 15)]);
@@ -763,15 +793,17 @@ Future<(int, int, ByteData)> _decode(String path) async {
 /// D12 : l'ombre est une image a part, et la creature ne descend jamais sous
 /// son sol. Les fautes du sprite [sprite] et de son ombre [shadow] : tailles
 /// differentes, alpha ni 0 ni 255, creature opaque dans les 12 dernieres
-/// rangees, aucune ombre sous le sol. Deux tolerances, strictes par defaut :
+/// rangees, aucune ombre sous le sol. Trois tolerances, strictes par defaut :
 /// [allowEmptyShadow] (faux) admet une ombre sans aucun pixel, [maxBelowFloor]
-/// (0) laisse la creature descendre de ce nombre de pixels sous son sol.
+/// (0) laisse la creature descendre de ce nombre de pixels sous son sol, et
+/// [maxShadowAboveFloor] (0) laisse l'ombre finir d'autant au-dessus de lui.
 Future<List<String>> _spriteFaults(
   String id,
   String sprite,
   String shadow, {
   bool allowEmptyShadow = false,
   int maxBelowFloor = 0,
+  int maxShadowAboveFloor = 0,
 }) async {
   return _spriteFaultsOf(
     id,
@@ -779,8 +811,14 @@ Future<List<String>> _spriteFaults(
     await _decode(shadow),
     allowEmptyShadow: allowEmptyShadow,
     maxBelowFloor: maxBelowFloor,
+    maxShadowAboveFloor: maxShadowAboveFloor,
   );
 }
+
+/// Le Demon a genoux : ses anneaux, plantes devant lui, font le bas de
+/// l'image ; l'ombre est sous ses genoux, plus haut que son sol.
+int _shadowAboveFloor(String spritePath) =>
+    spritePath == 'assets/data/enemies/demon_enchaine/sprite.png' ? 12 : 0;
 
 /// Le calcul de [_spriteFaults], sur deux images deja decodees.
 List<String> _spriteFaultsOf(
@@ -789,6 +827,7 @@ List<String> _spriteFaultsOf(
   (int, int, ByteData) shadowImage, {
   bool allowEmptyShadow = false,
   int maxBelowFloor = 0,
+  int maxShadowAboveFloor = 0,
 }) {
   final (w, h, creature) = creatureImage;
   final (shadowW, shadowH, shadowData) = shadowImage;
@@ -813,7 +852,8 @@ List<String> _spriteFaultsOf(
           creature.getUint8((y * w + x) * 4 + 3) != 0) {
         offenders.add('$id → creature opaque sous son sol en ($x, $y)');
       }
-      if (y >= h - 12 && shadowData.getUint8((y * w + x) * 4 + 3) != 0) {
+      if (y >= h - 12 - maxShadowAboveFloor &&
+          shadowData.getUint8((y * w + x) * 4 + 3) != 0) {
         shadowBelowFloor = true;
       }
     }

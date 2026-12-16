@@ -957,6 +957,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'shuriken_charge': 'Shuriken Charge',
       'pen_nib_charge': 'Pen Nib Charge',
       'incense_charge': 'Incense Burner Charge',
+      'mark': 'Mark',
       'other': '$id',
     });
     return '$_temp0';
@@ -1009,6 +1010,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentHealSelfExplanation(String enemy, int value) {
+    return 'On its turn, $enemy will heal itself for $value HP.';
+  }
+
+  @override
   String intentGiveMightExplanation(String enemy, String target, int value) {
     return 'On its turn, $enemy will give $target $value Might.';
   }
@@ -1028,6 +1034,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String intentLabelHits(String name, int value, int hits) {
     return '$name: $value×$hits';
+  }
+
+  @override
+  String intentLabelValue(String name, int value) {
+    return '$name: $value';
+  }
+
+  @override
+  String intentWindUpExplanation(String enemy, int value) {
+    return 'On its turn, $enemy winds up: it will strike for $value damage the turn after.';
+  }
+
+  @override
+  String intentMultiWindUpExplanation(String enemy, int value, int hits) {
+    return 'On its turn, $enemy winds up: it will strike for $value×$hits damage the turn after.';
+  }
+
+  @override
+  String intentMarkExplanation(String enemy, int value, String turns) {
+    String _temp0 = intl.Intl.selectLogic(turns, {
+      '1': 'next',
+      '2': 'second',
+      '3': 'third',
+      'other': '${turns}th',
+    });
+    return 'On its turn, $enemy will mark the hero: $value damage at the end of their $_temp0 turn.';
   }
 
   @override
@@ -1474,6 +1506,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String statusMarkHint(int value, String turns) {
+    String _temp0 = intl.Intl.selectLogic(turns, {
+      '1': 'this turn',
+      '2': 'their 2nd turn, this one included',
+      '3': 'their 3rd turn, this one included',
+      'other': 'their ${turns}th turn, this one included',
+    });
+    return 'Will strike for $value damage at the end of $_temp0; Armor absorbs it.';
+  }
+
+  @override
   String traitDodgeTitle(int percent) {
     return 'Dodge $percent%';
   }
@@ -1569,6 +1612,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNameHeal => 'Heal';
 
   @override
+  String get intentNameWindUp => 'Wind-up';
+
+  @override
+  String get intentNameMark => 'Mark';
+
+  @override
   String get intentNamePiercingAttack => 'Piercing Attack';
 
   @override
@@ -1612,6 +1661,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetIntentHeal(String target, int value) {
     return 'Will heal $target for $value HP.';
+  }
+
+  @override
+  String sheetIntentHealSelf(int value) {
+    return 'Will heal itself for $value HP.';
+  }
+
+  @override
+  String sheetIntentWindUp(int value) {
+    return 'Winds up: it will strike for $value damage the turn after.';
+  }
+
+  @override
+  String sheetIntentMultiWindUp(int value, int hits) {
+    return 'Winds up: it will strike for $value×$hits damage the turn after.';
+  }
+
+  @override
+  String sheetIntentMark(int value, String turns) {
+    String _temp0 = intl.Intl.selectLogic(turns, {
+      '1': 'next',
+      '2': 'second',
+      '3': 'third',
+      'other': '${turns}th',
+    });
+    return 'Will mark the hero: $value damage at the end of their $_temp0 turn.';
   }
 
   @override

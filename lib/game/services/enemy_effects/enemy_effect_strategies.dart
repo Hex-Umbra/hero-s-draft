@@ -68,7 +68,9 @@ class GainArmorStrategy extends EnemyEffectStrategy {
 
 /// `apply_status` sur soi, vers le héros, ou vers l'allié que vise
 /// l'intention : la Puissance donnée porte le nom du lanceur, comme celle
-/// qu'il se donne (bestiaire, vague 8, A11).
+/// qu'il se donne (bestiaire, vague 8, A11). Le montant d'une marque se fige
+/// ici : sa valeur effective, que la Faiblesse du lanceur réduit comme un coup
+/// (vague 9, A17, A36).
 class ApplyStatusStrategy extends EnemyEffectStrategy {
   const ApplyStatusStrategy();
 
@@ -115,7 +117,12 @@ class ApplyStatusStrategy extends EnemyEffectStrategy {
         cast.run.addStatus(
           EffectResolver.createStatus(
             statusId,
-            effect.effect.value,
+            effect.isMark
+                ? DamagePipeline.weakened(
+                    effect.effect.value,
+                    cast.caster!.stats,
+                  )
+                : effect.effect.value,
             effect.effect.duration ?? 1,
           )!,
         );
@@ -145,16 +152,20 @@ class DrainStrategy extends EnemyEffectStrategy {
   }
 }
 
-/// `heal` vers l'allié que vise l'intention (bestiaire, vague 8, A11) : ses
-/// PV plus la valeur, bornés à ses PV max comme le vol de vie ; rien sans
-/// cible ni sur une cible à 0 PV (A13). Un soin ne fait reculer aucune phase.
-class HealAllyStrategy extends EnemyEffectStrategy {
-  const HealAllyStrategy();
+/// `heal` vers le lanceur ou vers l'allié que vise l'intention (bestiaire,
+/// vague 8, A11 ; vague 9, A1) : les PV de la cible plus la valeur, bornés à
+/// ses PV max comme le vol de vie ; à pleine vie, le soin est perdu. Vers un
+/// allié, rien sans cible ni sur une cible à 0 PV (A13). Un soin ne fait
+/// reculer aucune phase.
+class HealStrategy extends EnemyEffectStrategy {
+  const HealStrategy();
 
   @override
   void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
-    assert(effect.target == EnemyEffectTarget.ally);
-    final target = cast.allyTarget;
+    assert(effect.target != EnemyEffectTarget.hero);
+    final target = effect.target == EnemyEffectTarget.self
+        ? cast.caster
+        : cast.allyTarget;
     if (target == null) return;
     final stats = target.stats;
     cast.combat.updateEnemy(
@@ -213,6 +224,15 @@ class SummonStrategy extends EnemyEffectStrategy {
   }
 }
 
+/// `wind_up` sur soi : l'élan n'écrit rien, son coup vient au tour d'après
+/// (bestiaire, vague 9, A9).
+class WindUpStrategy extends EnemyEffectStrategy {
+  const WindUpStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {}
+}
+
 const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'damage': StrikeHeroStrategy(),
   'armor': GainArmorStrategy(),
@@ -221,5 +241,6 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'steal_gold': StealGoldStrategy(),
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),
-  'heal': HealAllyStrategy(),
+  'heal': HealStrategy(),
+  'wind_up': WindUpStrategy(),
 };

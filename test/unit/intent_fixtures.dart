@@ -22,6 +22,15 @@ EnemyIntent pierceIntent(int value, {int hits = 1, int pierce = 100}) =>
       ),
     ]);
 
+/// Un élan (bestiaire, vague 9, A4) : sans montant, celui du coup qui le suit
+/// se lit sur l'instance.
+EnemyIntent windUpIntent() => const EnemyIntent([
+      EnemyEffect(
+        CardEffect(type: 'wind_up', value: 0),
+        EnemyEffectTarget.self,
+      ),
+    ]);
+
 EnemyIntent guardIntent(int value) => EnemyIntent([
       EnemyEffect(
         CardEffect(type: 'armor', value: value),

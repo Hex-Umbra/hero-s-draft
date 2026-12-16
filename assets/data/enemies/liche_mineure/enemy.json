@@ -1,0 +1,50 @@
+{
+  "id": "liche_mineure",
+  "name_en": "Lesser Lich",
+  "name_fr": "Liche mineure",
+  "maxHp": 62,
+  "baseDamage": 16,
+  "spritePath": "assets/data/enemies/liche_mineure/sprite.png",
+  "shadowPath": "assets/data/enemies/liche_mineure/sprite_shadow.png",
+  "tier": 5,
+  "critChance": 10,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "armor",
+          "value": 16,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 22,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "heal",
+          "value": 12,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 16,
+          "pierce": 100,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

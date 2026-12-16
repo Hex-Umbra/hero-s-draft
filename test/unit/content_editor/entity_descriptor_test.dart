@@ -539,10 +539,19 @@ void main() {
       'break_armor',
       'summon',
       'heal',
+      'wind_up',
     ]);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally']);
-    expect(enumKeys['intents[].effects[].statusId'],
-        ['might', 'poison', 'weakness', 'vulnerable', 'freeze', 'burn', 'shock']);
+    expect(enumKeys['intents[].effects[].statusId'], [
+      'might',
+      'poison',
+      'weakness',
+      'vulnerable',
+      'freeze',
+      'burn',
+      'shock',
+      'mark',
+    ]);
     expect(enumKeys['intents[].when'], ['can_summon', 'has_target']);
     expect(enumKeys.containsKey('intents[].type'), isFalse);
   });
