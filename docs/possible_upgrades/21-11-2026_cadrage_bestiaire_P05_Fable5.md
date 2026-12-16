@@ -558,7 +558,7 @@ Tranchés par le propriétaire avant la fiche de la vague 10, une question à la
 
 ### 1.37. Les réponses du 16/12, sur le fichier de lot des boss
 
-Tranchées le 16/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/683qZTan3j55UQ58kkLnZZ> (privée ; copie dans [`docs/presentations/2026-12-16_vague_10_questions_lot/`](../presentations/2026-12-16_vague_10_questions_lot/index.html)) : les quatre questions nées du [fichier de lot de la vague 10](../chantier_bestiaire/spec/vague_10_boss_lourd_spec.md) (§2.5), qui en garde les options. Toutes suivent la recommandation.
+Tranchées le 16/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/683qZTan3j55UQ58kkLnZZ> (privée ; copie dans [`docs/presentations/2026-12-16_vague_10_questions_lot/`](../presentations/2026-12-16_vague_10_questions_lot/index.html)) : les quatre questions nées du [fichier de lot de la vague 10](../chantier_bestiaire/spec/vague_10_boss_lourd_spec.md) (§2.5), qui en garde les options. B316 à B318 répondent, le même jour, à trois questions que la vérification de ce fichier a soulevées. Toutes suivent la recommandation.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -566,6 +566,9 @@ Tranchées le 16/12 par le propriétaire (« Tout recommandé »), sur la page <
 | **B313** | *Tranche P2 ; complète B300 et B309.* **L'icône du Roi à 75 et à 50 % est 💧, avec le cri « Il se divise ! »**, et les textes neufs des boss sont ceux du fichier de lot (§2.6), en français et en anglais : les noms, les phases, l'éclosion, le Festin, le coup annulé, les noms des coups, la légende et le tutoriel. La Mère reste « Vorace », avant comme après son repas. Le « +N » d'un boss se place sous le bout gauche de sa barre, et l'Armure ne s'y cache jamais. | 16/12 |
 | **B314** | *Tranche P3 ; complète B306.* **Les têtes des boss font 84 pixels sur la carte, à pleine opacité dès le début de l'acte** (102 au survol) ; l'anneau seul dit si le boss est atteignable. Le nom s'ouvre aussi au survol de la souris, sur ces nœuds seulement. La tête de la Mère est éclaircie dans sa seule image de carte. | 16/12 |
 | **B315** | *Tranche P4 ; complète B303 et B310.* **Quand l'écorce casse, « L'écorce cède ! » flotte, et la pastille de la Ramure garde son montant, gris et barré.** Annoncée sans Armure, après un Gel, la Ramure naît barrée, sans texte. Le texte est rangé avec l'ennemi, non dans la règle du coup annulé. | 16/12 |
+| **B316** | *Complète B300.* **Un slime qui se détache du Roi ne subit pas la suite de la carte qui l'a détaché** : ni coup suivant, ni éclaboussure, ni statut, ni écho. | 16/12 |
+| **B317** | *Complète B296.* **Les petits d'un boss ont le rang d'un ennemi ordinaire**, et non celui d'élite que donnait un nœud de boss : un slime détaché riposte une fois sur dix. | 16/12 |
+| **B318** | *Complète B294.* **L'araignée éclose garde les statuts et les charges posés sur sa Couvée**, comme au passage d'une phase. | 16/12 |
 
 ### 1.8. L'histoire de l'ordre des vagues
 
