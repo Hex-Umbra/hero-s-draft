@@ -40,7 +40,7 @@ une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR n
 
 **Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : la table `castable` gagne `wind_up` (l'élan, sans effet ni valeur), le statut `mark` posé sur le héros et `heal` vers son lanceur, tous trois en tête et seuls.
 
-**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, livrée sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : la table `castable` gagne `countdown` (le compte à rebours d'une éclosion) et `devour` → `ally` ; `armor` → `self` s'admet aussi en complément d'un coup unique ; une intention porte `needs: armor` et `skipUnless`.
+**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : la table `castable` gagne `countdown` (le compte à rebours d'une éclosion) et `devour` → `ally` ; `armor` → `self` s'admet aussi en complément d'un coup unique ; une intention porte `needs: armor` et `skipUnless`.
 
 ### Contexte
 

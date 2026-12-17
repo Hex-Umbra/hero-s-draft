@@ -1,7 +1,6 @@
 ### 2.5.2. Les Boss
 
-*Vague 10 du bestiaire, sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la fusion et
-du tag du propriétaire — [ADR-140](../_adr/ADR-140-les-boss.md), B288 à B318 au
+*Vague 10 du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0` — [ADR-140](../_adr/ADR-140-les-boss.md), B288 à B318 au
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.35 à §1.37.* Qui
 porte quoi, et à quelles valeurs : la table de [`_rules/02-5`](02-5-bestiaire.md). Le langage des
 intentions et les phases d'un ennemi ordinaire : [`_rules/02-5-1`](02-5-1-mecanismes-des-ennemis.md).

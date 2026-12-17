@@ -37,7 +37,7 @@ la décision ci-dessous et sa formule des PV, 1 + 0,7 × (m − 1), se lisent av
 
 **Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : trois lignes de familles — la marque suit l'attaque, sa durée telle qu'écrite ; le soin de soi suit les PV ; l'élan reste tel qu'écrit.
 
-**Amendé le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, livrée sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le boss — `nodeMultipliers.boss`, `attackRatios.boss`, `tiers.nodeActOffsets.boss` et `boss.minPlace` sont retirés ; un nœud de boss n'ouvre que sur un boss, au m de l'acte, PV × m² et coups × √m (B307). Sa récompense, × 2, reste.
+**Amendé le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : le boss — `nodeMultipliers.boss`, `attackRatios.boss`, `tiers.nodeActOffsets.boss` et `boss.minPlace` sont retirés ; un nœud de boss n'ouvre que sur un boss, au m de l'acte, PV × m² et coups × √m (B307). Sa récompense, × 2, reste.
 
 ### Contexte
 

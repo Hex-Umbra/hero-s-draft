@@ -68,7 +68,7 @@ sont barrées.
 >   morsure, et non 9.
 > - **Famille douce** — valeur + k : la valeur du Gel, de la Foudre et de la Puissance qu'un ennemi se donne ; la durée de la
 >   Faiblesse et de la Vulnérabilité.
-> - **Chez un boss et ses petits** (vague 10, sur sa branche — [ADR-140](../_adr/ADR-140-les-boss.md)), m est
+> - **Chez un boss et ses petits** (vague 10 — [ADR-140](../_adr/ADR-140-les-boss.md)), m est
 >   celui de l'acte, sans nœud : la famille attaque vaut × m^0,5, la famille PV × m^2 ; les autres ne changent
 >   pas. Un petit aux valeurs écrites chez le boss frappe de son `attack` au lieu de la valeur de sa fiche,
 >   en un seul arrondi.

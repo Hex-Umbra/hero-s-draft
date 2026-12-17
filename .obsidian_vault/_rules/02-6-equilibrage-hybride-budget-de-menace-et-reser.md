@@ -6,8 +6,7 @@ B233). Elle remplace la difficulté dynamique d'[ADR-028](../_adr/ADR-028-equili
 le `CombatRating`, l'escalier d'acte et les plafonds par acte (ADR-066, ADR-070 à ADR-072). Décisions :
 les fichiers de lot [1](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md) (A1 à A38)
 et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md) (C1 à C19). **Le boss
-a sa courbe depuis la vague 10**, sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la
-fusion et du tag du propriétaire ([ADR-140](../_adr/ADR-140-les-boss.md)).*
+a sa courbe depuis la vague 10** ([ADR-140](../_adr/ADR-140-les-boss.md)).*
 
 > [!IMPORTANT]
 > **Un combat ne lit plus le héros, et il n'a plus de budget.** La force d'un ennemi — son **m** — vient

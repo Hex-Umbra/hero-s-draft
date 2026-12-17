@@ -4,7 +4,7 @@ Le service statique `MapGeneratorService.generateMap({floors = 10, maxWidth = 5}
 - **`MapNodeGenerator`** (Phase 1) : Instancie les nœuds et définit leurs types par défaut selon l'étage.
 - **`MapConnectionBuilder`** (Phase 2) : Établit les liaisons (Directed Acyclic Graph) entre les étages successifs.
 - **`MapValidator`** (Phase 3) : Valide et ajuste les quotas minimum/maximum de nœuds par type, et applique la règle anti-répétition de chemin (maximum 2 nœuds Repos ou Élite consécutifs).
-- **`MapContentPlacer`** (Phase 4) : Gère le placement conditionnel d'événements ou de nœuds spéciaux (comme l'échange de reliques ou le **Puits d'échange**), puis pose les boss du lieu sur les trois nœuds du sommet (`placeBosses`, vague 10 du bestiaire, sur sa branche — [ADR-140](../_adr/ADR-140-les-boss.md)).
+- **`MapContentPlacer`** (Phase 4) : Gère le placement conditionnel d'événements ou de nœuds spéciaux (comme l'échange de reliques ou le **Puits d'échange**), puis pose les boss du lieu sur les trois nœuds du sommet (`placeBosses`, vague 10 du bestiaire — [ADR-140](../_adr/ADR-140-les-boss.md)).
 
 **Phase 1 — Création des nœuds** :
 - Itère de l'étage 0 à `floors-1` (0 à 9).

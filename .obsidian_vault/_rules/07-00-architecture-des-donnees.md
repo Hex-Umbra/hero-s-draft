@@ -38,7 +38,7 @@ Depuis la vague 6 du bestiaire, sur sa branche, un dossier d'ennemi peut porter 
 ombre pour une phase (`gargouille_animee/sprite_eveil.png`, `sprite_eveil_shadow.png`), nommés par les
 chemins `spritePath`/`shadowPath` de la phase — [`_rules/02-5`](02-5-bestiaire.md),
 [ADR-131](../_adr/ADR-131-les-phases-d-un-ennemi.md).
-**Depuis la vague 10**, sur sa branche ([ADR-140](../_adr/ADR-140-les-boss.md)), un boss nomme son lieu
+**Depuis la vague 10** ([ADR-140](../_adr/ADR-140-les-boss.md)), un boss nomme son lieu
 (`"boss": "forest"`), sans `tier` ni `place`, et porte `head.png` (`headPath`, refusé ailleurs) ; un lieu
 sans boss fait échouer le chargement. Un ennemi peut dire `summonedOnly` et `feminine_fr`, l'accord de son
 nom dans les phrases françaises.

@@ -12,7 +12,7 @@ ennemi à `priorityEnemyDepthBase` + son rang de profondeur (`EnemyCard.restPrio
 | `priorityFrostVignette` | -50 | Givre aux coins de l'écran (héros gelé) : au-dessus du décor, sous les entités |
 | `priorityEnemyDepthBase` | -40 | Les ennemis, -40 + rang (`depthRanks`, A6) : le plus haut sur l'arc, le plus loin, dessous ; tous sous le héros |
 | *(aucune constante)* | 0 | `HeroCard` au repos |
-| `priorityBossBar` | 4 | La barre d'un boss, en haut de l'écran (vague 10, sur sa branche — [ADR-140](../_adr/ADR-140-les-boss.md)) : au-dessus du plateau, sous le tiroir des statuts |
+| `priorityBossBar` | 4 | La barre d'un boss, en haut de l'écran (vague 10 — [ADR-140](../_adr/ADR-140-les-boss.md)) : au-dessus du plateau, sous le tiroir des statuts |
 | `priorityStatusDrawer` | 5 | Les statuts cachés de l'ennemi survolé (A20) : au-dessus des entités, sous la main |
 | `priorityMedallion` | 9 | Les médaillons des signatures, sous la main remontée |
 | `priorityCardBase` | 10 | Cartes en main (+ index) |

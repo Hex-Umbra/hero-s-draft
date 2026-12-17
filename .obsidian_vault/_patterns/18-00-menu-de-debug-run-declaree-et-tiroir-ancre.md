@@ -97,7 +97,7 @@ pour chaque ennemi qui a une phase devant lui, « Passer le seuil (N PV) » : `D
 met ses PV au plus haut entier sous le seuil (`thresholdHp`, `PV × 100 < below × PV max`) par
 `setEnemyHp`, donc par le réglage des phases du contrôleur, l'intention annoncée gardée ; le bouton
 n'apparaît pas si aucun PV ne tient sous le seuil, et rien ne se fait hors d'une run debug (`_allowed`).
-**Depuis la vague 10, sur sa branche** ([ADR-140](../_adr/ADR-140-les-boss.md)) : l'onglet Run choisit le boss de la carte
+**Depuis la vague 10** ([ADR-140](../_adr/ADR-140-les-boss.md)) : l'onglet Run choisit le boss de la carte
 (`DebugActions.chooseBoss` l'écrit sur les trois nœuds et pose le héros au repos d'avant) ; l'onglet Combat
 propose « Éclore » pour un œuf (`DebugActions.hatch`), et sa liste d'ajout (`spawnable`) montre tout le
 bestiaire, la Couvée comprise, sauf les boss.

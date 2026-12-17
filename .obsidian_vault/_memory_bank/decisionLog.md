@@ -5,10 +5,11 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 > [!IMPORTANT]
 > **Index, jamais contenu.** Une ligne : numéro, titre court lié au fichier, statut, version, relations (remplace, amende, complète). Plafonds et contrôle : `.claude/skills/memory-bank-sync/check.mjs`. Un nouvel ADR prend le numéro `max(index) + 1` lu ici.
 
-**Vérifié le 2026-12-17** — 140 décisions, `ADR-001` à `ADR-140`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
+**Vérifié le 2026-12-17** — 141 décisions, `ADR-001` à `ADR-141`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
 
 | N° | Décision | Statut | Version | Relations |
 |:---|:---|:---:|:---:|:---|
+| ADR-141 | [Ce que le Chantier du Bestiaire Lègue à la Méthode par Vagues](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md) | ✅ | — | complète ADR-133 |
 | ADR-140 | [Les Boss : une Réserve par Lieu, une Courbe à Eux, des Phases qui Agissent](../_adr/ADR-140-les-boss.md) | ✅ | — | amende ADR-117, ADR-134 et ADR-136 ; complète ADR-124, ADR-125, ADR-129, ADR-130, ADR-131, ADR-138 et ADR-139 |
 | ADR-139 | [Les Dégâts Différés : l'Élan, la Marque, et un Combat Fini qui n'Écrit Plus](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md) | ✅ | — | amende ADR-104, ADR-129 et ADR-130 ; complète ADR-122, ADR-124, ADR-131, ADR-136 et ADR-138 ; complété par ADR-140 |
 | ADR-138 | [Le Soutien et les Ennemis du Tier 4](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md) | ✅ | — | complète ADR-124, ADR-127, ADR-130 et ADR-136 ; complété par ADR-139 et ADR-140 |
@@ -16,7 +17,7 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 | ADR-136 | [La Difficulté sans Budget](../_adr/ADR-136-la-difficulte-sans-budget.md) | ✅ | — | remplace en partie ADR-134 ; amende ADR-107, ADR-127, ADR-129, ADR-131 et ADR-132 ; complété par ADR-138 et ADR-139 ; amendé par ADR-140 |
 | ADR-135 | [La Sélection du Champion d'Élite](../_adr/ADR-135-la-selection-du-champion-d-elite.md) | ✅ | — | complète ADR-134 et ADR-131 |
 | ADR-134 | [Le Moteur de la Difficulté](../_adr/ADR-134-le-moteur-de-la-difficulte.md) | ⚠️ | — | remplace ADR-028, ADR-066, ADR-070, ADR-071 et ADR-072 ; amende ADR-107, ADR-124, ADR-127 et ADR-129 ; remplacé en partie par ADR-136 ; amendé par ADR-140 |
-| ADR-133 | [La Méthode Allégée par Vagues : un Fichier de Lot Trié selon son Poids, à la Place de la Spec, des Plans et de leurs Boucles de Vérification](../_adr/ADR-133-la-methode-allegee-par-vagues.md) | ✅ | — | amende ADR-108 ; complète ADR-120 ; complété par ADR-137 |
+| ADR-133 | [La Méthode Allégée par Vagues : un Fichier de Lot Trié selon son Poids, à la Place de la Spec, des Plans et de leurs Boucles de Vérification](../_adr/ADR-133-la-methode-allegee-par-vagues.md) | ✅ | — | amende ADR-108 ; complète ADR-120 ; complété par ADR-137 et ADR-141 |
 | ADR-132 | [Le Coup Perçant et les Ennemis du Tier 3](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md) | ✅ | — | complète ADR-124, ADR-129 et ADR-130 ; amendé par ADR-136 |
 | ADR-131 | [Les Phases d'un Ennemi](../_adr/ADR-131-les-phases-d-un-ennemi.md) | ✅ | — | complète ADR-124 et ADR-130 ; amendé par ADR-136 ; complété par ADR-139 et ADR-140 |
 | ADR-130 | [Le Choix d'Intention](../_adr/ADR-130-le-choix-d-intention.md) | ✅ | — | complète ADR-124 ; complété par ADR-138 ; amendé par ADR-139 ; complété par ADR-140 |
