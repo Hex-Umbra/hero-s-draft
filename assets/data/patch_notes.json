@@ -13,14 +13,14 @@
           "Le boss se tient au centre de l'arène, sous une longue barre de vie en haut de l'écran.",
           "La Mère des araignées pond des Couvées : cassez les œufs avant qu'ils éclosent, car elle dévore ses petits pour se soigner.",
           "Le Roi des slimes se défait en slimes à mesure qu'on l'entame, puis s'écrase de tout son poids.",
-          "Le Seigneur cornu se couvre d'écorce : lui retirer toute son Armure arrête son coup. Une icône et une infobulle l'indiquent, et sa fiche le détaille."
+          "Le Seigneur cornu se couvre d'écorce avant son gros coup : lui retirer toute son Armure l'annule, et sa pastille se barre."
         ]
       },
       {
         "category": "Améliorations",
         "emoji": "⚡",
         "entries": [
-          "Les boss remplacent les ennemis ordinaires aux fins d'acte, et ne se croisent plus ailleurs."
+          "Les boss remplacent les ennemis ordinaires aux fins d'acte, et ne se croisent nulle part ailleurs."
         ]
       }
     ]
