@@ -290,6 +290,7 @@
   "intentDevour": "Festin : {value, plural, =0{0 PV} other{+{value} PV}}",
   "intentDevourSentence": "Dévorera un petit ({target}) et regagnera ses PV restants.",
   "intentNoPreyBlow": "{total, plural, =1{Sans petit, {name} : 1 dégât.} other{Sans petit, {name} : {damage} dégâts.}}",
+  "intentPreyLostBlow": "{total, plural, =1{Perd son tour. Au suivant, {name} : 1 dégât.} other{Perd son tour. Au suivant, {name} : {damage} dégâts.}}",
   "intentNoPreySentence": "N'aura plus de petit à dévorer.",
   "intentNeedsArmor": "Annulé s'il ne lui reste plus d'Armure à la fin de votre tour.",
   "intentCancelled": "Sans Armure, ce coup ne partira pas.",

@@ -1783,11 +1783,17 @@ abstract class AppLocalizations {
   /// **'Will devour one of its young ({target}) and regain its remaining HP.'**
   String intentDevourSentence(String target);
 
-  /// Follows the feast sentence, or stands alone when none of its young is left: the blow the enemy plays instead. {damage} is its value, times its hits when there are several, {total} its whole damage, read by the French plural.
+  /// Follows the feast sentence: the blow the enemy plays instead once none of its young is left. {damage} is its value, times its hits when there are several, {total} its whole damage, read by the French plural.
   ///
   /// In en, this message translates to:
   /// **'With no young left, {name}: {damage} damage.'**
   String intentNoPreyBlow(String name, String damage, int total);
+
+  /// Replaces the feast sentence when none of its young is left: the enemy does nothing this turn, then plays this blow on the next one. {damage} is its value, times its hits when there are several, {total} its whole damage, read by the French plural.
+  ///
+  /// In en, this message translates to:
+  /// **'Loses its turn. Next turn, {name}: {damage} damage.'**
+  String intentPreyLostBlow(String name, String damage, int total);
 
   /// Sentence of a feast intent when none of its young is left and no blow replaces it.
   ///

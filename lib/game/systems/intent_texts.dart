@@ -226,6 +226,10 @@ typedef SummonLine = ({String name, String gender, int current, int max});
 /// la part et à l'échelle du moment.
 typedef HatchlingLine = ({String name, String gender, int hp, int attack});
 
+/// Ce qu'une phrase dit du coup joué faute de proie (bestiaire, vague 10) : son
+/// nom, sa valeur telle qu'elle s'écrit et ses dégâts entiers.
+typedef NoPreyBlow = ({String name, String damage, int total});
+
 /// Les trois textes d'une intention : la valeur de sa pastille, la phrase et le
 /// libellé de son infobulle.
 abstract final class IntentTexts {
@@ -282,17 +286,17 @@ abstract final class IntentTexts {
     );
   }
 
-  /// Ce que [enemy] jouera si son Festin ne trouve plus de petit : « Sans petit,
-  /// Morsure furieuse : 24 dégâts. », à sa valeur du moment ; nul hors d'une
-  /// phase à sœur, ou si elle ne s'ouvre pas par un coup.
-  static String? noPreyBlowOf(EnemyInstance enemy, AppLocalizations l10n) {
+  /// Le coup que [enemy] jouera si son Festin ne trouve plus de petit, à sa
+  /// valeur du moment ; nul hors d'une phase à sœur, ou si elle ne s'ouvre pas
+  /// par un coup.
+  static NoPreyBlow? noPreyBlowOf(EnemyInstance enemy, AppLocalizations l10n) {
     final blow = PhaseRules.blowWithoutPrey(enemy);
     if (blow == null) return null;
     final effect = blow.lead.effect;
-    return l10n.intentNoPreyBlow(
-      bareName(l10n, blow),
-      compactValue(blow.lead, l10n),
-      effect.value * effect.hits,
+    return (
+      name: bareName(l10n, blow),
+      damage: compactValue(blow.lead, l10n),
+      total: effect.value * effect.hits,
     );
   }
 
@@ -333,7 +337,7 @@ abstract final class IntentTexts {
     SummonLine? summon,
     HatchlingLine? hatchling,
     String? targetName,
-    String? noPreyBlow,
+    NoPreyBlow? noPreyBlow,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     if (skippedState != null) return l10n.intentSkipped(skippedState);
@@ -364,16 +368,28 @@ abstract final class IntentTexts {
       );
 
   /// La phrase d'un Festin, la même dans l'infobulle et la fiche : qui il
-  /// dévorera, puis [noPreyBlow], le coup joué sans petit ; sans proie, ce coup
-  /// seul.
+  /// dévorera, puis [noPreyBlow], le coup joué sans petit ; sans proie, le tour
+  /// perdu, puis ce coup au suivant.
   static String devourSentence(
     AppLocalizations l10n,
     String? targetName,
-    String? noPreyBlow,
-  ) =>
-      targetName == null
-          ? noPreyBlow ?? l10n.intentNoPreySentence
-          : [l10n.intentDevourSentence(targetName), ?noPreyBlow].join(' ');
+    NoPreyBlow? noPreyBlow,
+  ) {
+    if (targetName != null) {
+      return [
+        l10n.intentDevourSentence(targetName),
+        if (noPreyBlow case (:final name, :final damage, :final total))
+          l10n.intentNoPreyBlow(name, damage, total),
+      ].join(' ');
+    }
+    return noPreyBlow == null
+        ? l10n.intentNoPreySentence
+        : l10n.intentPreyLostBlow(
+            noPreyBlow.name,
+            noPreyBlow.damage,
+            noPreyBlow.total,
+          );
+  }
 
   /// La phrase d'une intention connue, d'un ennemi qui agit, avant [finished].
   static String _explanation(

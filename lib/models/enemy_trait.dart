@@ -7,8 +7,8 @@ import 'enemy_intent.dart';
 enum TraitKind { dodge, riposte, pack }
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
-/// le champion d'une élite, un ennemi d'un nœud d'élite (ou de boss, jusqu'aux
-/// ennemis de boss de 0.7.0), ou tout autre ennemi.
+/// le champion d'une élite, un ennemi d'un nœud d'élite ou un boss, ou tout
+/// autre ennemi.
 enum EnemyRank { normal, elite, champion }
 
 /// La chance d'un trait, en pourcentage, par rang : écrite en JSON par un

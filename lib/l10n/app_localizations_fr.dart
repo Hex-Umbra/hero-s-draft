@@ -1193,6 +1193,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentPreyLostBlow(String name, String damage, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Perd son tour. Au suivant, $name : $damage dégâts.',
+      one: 'Perd son tour. Au suivant, $name : 1 dégât.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get intentNoPreySentence => 'N\'aura plus de petit à dévorer.';
 
   @override

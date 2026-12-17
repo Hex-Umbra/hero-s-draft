@@ -831,7 +831,16 @@
   },
   "intentNoPreyBlow": "With no young left, {name}: {damage} damage.",
   "@intentNoPreyBlow": {
-    "description": "Follows the feast sentence, or stands alone when none of its young is left: the blow the enemy plays instead. {damage} is its value, times its hits when there are several, {total} its whole damage, read by the French plural.",
+    "description": "Follows the feast sentence: the blow the enemy plays instead once none of its young is left. {damage} is its value, times its hits when there are several, {total} its whole damage, read by the French plural.",
+    "placeholders": {
+      "name": { "type": "String" },
+      "damage": { "type": "String" },
+      "total": { "type": "int" }
+    }
+  },
+  "intentPreyLostBlow": "Loses its turn. Next turn, {name}: {damage} damage.",
+  "@intentPreyLostBlow": {
+    "description": "Replaces the feast sentence when none of its young is left: the enemy does nothing this turn, then plays this blow on the next one. {damage} is its value, times its hits when there are several, {total} its whole damage, read by the French plural.",
     "placeholders": {
       "name": { "type": "String" },
       "damage": { "type": "String" },

@@ -1139,6 +1139,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentPreyLostBlow(String name, String damage, int total) {
+    return 'Loses its turn. Next turn, $name: $damage damage.';
+  }
+
+  @override
   String get intentNoPreySentence => 'Will have no young left to devour.';
 
   @override

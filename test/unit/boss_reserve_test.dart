@@ -130,30 +130,42 @@ void main() {
       }
     });
 
+    /// Les boss ouverts par le controleur, un par graine de sa source de hasard.
+    List<String> openedOver20Seeds({String? bossId}) => [
+          for (var seed = 0; seed < 20; seed++)
+            () {
+              final container = ProviderContainer(
+                overrides: [
+                  shippedEncounterRulesOverride(),
+                  intentRandomProvider.overrideWithValue(Random(seed)),
+                ],
+              );
+              addTearDown(container.dispose);
+              container.read(combatProvider.notifier).initializeCombat(
+                    1,
+                    MapNodeType.boss,
+                    pool,
+                    location: 'foret',
+                    bossId: bossId,
+                  );
+              final boss = container.read(combatProvider).enemies.single;
+              expect(boss.isBoss, isTrue);
+              return boss.data.id;
+            }(),
+        ];
+
     test('a l entree du combat, le boss manquant se tire a la source de hasard '
         'du controleur', () {
-      String openedWith(int seed) {
-        final container = ProviderContainer(
-          overrides: [
-            shippedEncounterRulesOverride(),
-            intentRandomProvider.overrideWithValue(Random(seed)),
-          ],
-        );
-        addTearDown(container.dispose);
-        container.read(combatProvider.notifier).initializeCombat(
-              1,
-              MapNodeType.boss,
-              pool,
-              location: 'foret',
-            );
-        final boss = container.read(combatProvider).enemies.single;
-        expect(boss.isBoss, isTrue);
-        return boss.data.id;
-      }
-
-      final drawn = [for (var seed = 0; seed < 20; seed++) openedWith(seed)];
+      final drawn = openedOver20Seeds();
       expect(drawn.toSet(), {'mere_araignee', 'roi_slime'});
-      expect([for (var seed = 0; seed < 20; seed++) openedWith(seed)], drawn);
+      expect(openedOver20Seeds(), drawn);
+    });
+
+    test('a l entree du combat, le boss nomme par le noeud ouvre toujours', () {
+      expect(
+        openedOver20Seeds(bossId: 'roi_slime'),
+        everyElement('roi_slime'),
+      );
     });
 
     test('hors d un noeud de boss, bossId ne change rien', () {
