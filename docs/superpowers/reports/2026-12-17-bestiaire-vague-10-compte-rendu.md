@@ -4,12 +4,36 @@
 
 *Ouvert le 17/12 à la fin de la partie 1 (la réserve, la courbe, les mécanismes, la barre, la carte), complété à la fin de la partie 2 (les trois boss et la Couvée), fermé à la fin de la vague.*
 
+## 0. Pour le propriétaire
+
+**À tester d'abord, par risque** ([tests manuels](2026-12-17-bestiaire-vague-10-tests-manuels.md), 19 tests) :
+1. **La Mère sous 50 % (T1 à T3).** Le Festin, la colère, le Gel : tout dépend des petits encore en vie, tués avant ou après l'annonce.
+2. **Le Roi (T4, T5).** Deux seuils d'un coup par une vraie carte n'ont jamais été vus ; tué par la carte qui franchit un seuil, il ne laisse entrer aucun slime.
+3. **Le Seigneur (T6, T7).** L'écorce entièrement brisée annule le coup ; entamée, non.
+4. **Ce que personne n'a vu ni entendu (T12, T15 à T18).** Une rune qui monte, une défaite contre un boss, le Berserker et le Mage, Windows, le son, les fiches anglaises du Seigneur et de la Couvée.
+
+**À juger (T19)**, onze points ; les plus visibles :
+- le Festin soigne la Mère sans nombre flottant ; Ponte, Festin et Couvée montrent les épées croisées d'une attaque ;
+- la fiche du Seigneur ne dit pas les 24 d'Armure de sa seconde Écorce, celle du Roi ne dit pas qu'un slime sort à un seuil ;
+- « L'écorce cède ! » est traversé par le nombre d'Armure perdue, et les cris passent sur les yeux des créatures.
+
+**Les arbitrages que le joueur verra** : les tiens, B312 à B318, et la tête de la Mère éclaircie. **Trois textes faits sans toi**, à relire : la phrase du coup qui couvre (« … attaquera le héros pour 10 dégâts et gagnera 24 d'Armure. »), la tuile du tutoriel (« Le boss à affronter. La pastille est sa récompense. ») et l'infobulle du Festin sans proie (« Perd son tour. Au suivant, Morsure furieuse : 24 dégâts. »).
+
+**Risques connus** : l'équilibrage est calculé, jamais joué (T16). L'acte 1 est dur pour un héros faible, les boss usent trop peu à l'acte 8, et un héros fort perd moins à foncer sur la Mère qu'à nettoyer ses petits, contre la règle de B298. Le jeu n'a été vu que dans Edge, en build de debug.
+
+**Rejouer l'essentiel** :
+```powershell
+flutter test test/unit/boss_reserve_test.dart test/unit/enemy_phase_data_test.dart test/unit/summon_test.dart
+dart analyze
+flutter run -d windows
+```
+
 ## 1. La branche et ses chiffres
 
 | Partie | Commits de code | Tests | `dart analyze` |
 |:---|:---|:---|:---|
 | Partie 1 — la réserve de boss et leur tirage, leur courbe de force, la phase qui fait entrer un ennemi, l'éclosion, la Ponte sautée, le Festin et la colère, le coup annulé, le boss au centre et sa barre, les têtes sur la carte et les outils | 12 commits (`0f639ff7..6b771d91`), correction de la revue d'ensemble comprise ; revue par tâche pour la 5 (le passage de la Mère, à risque) et la 7 (l'écran), approuvées sans critique ni important ; revue d'ensemble « prête après corrections », un important, 600 combats au hasard sans blocage | 2217 → **2407** | propre |
-| Partie 2 — les trois boss et la Couvée (quatre `enemy.json`, treize images), la fin du repli : un nœud de boss n'ouvre plus que sur un boss, un lieu sans boss est refusé au chargement | 4 commits (`46ebcaf4`, `aa2d6aa2`, `56ae1491`, `00c80bcf`) ; revue de la tâche 9, conforme ; revue d'ensemble « prête », deux mineurs ; 3 600 combats d'élite et ordinaires identiques à la `0.6.9`, 45 parties simulées de quatre actes sans blocage ; les trois boss joués au jeu lancé, actes 1 et 8, sans défaut de règle | 2407 → **2408** | propre |
+| Partie 2 — les trois boss et la Couvée (quatre `enemy.json`, quinze images), la fin du repli : un nœud de boss n'ouvre plus que sur un boss, un lieu sans boss est refusé au chargement | 4 commits (`46ebcaf4`, `aa2d6aa2`, `56ae1491`, `00c80bcf`) ; revue de la tâche 9, conforme ; revue d'ensemble « prête », deux mineurs ; 3 600 combats d'élite et ordinaires identiques à la `0.6.9`, 45 parties simulées de quatre actes sans blocage ; les trois boss joués au jeu lancé, actes 1 et 8, sans défaut de règle | 2407 → **2408** | propre |
 
 Version visée `0.7.0`, base `447fc616` (`main`). Les outils : Superpowers 7.0.0 (`bb92a77`), Claude Code 2.1.340.
 
@@ -67,8 +91,33 @@ Deux décisions absentes du fichier, de classe T, rendues par les implémenteurs
 
 ## 3. Les tests manuels
 
-À écrire à la fin de la vague.
+[19 tests](2026-12-17-bestiaire-vague-10-tests-manuels.md), du plus risqué au moins risqué, chaque attendu que personne n'a vu vérifié dans le code. Résultat : à remplir par le propriétaire.
 
 ## 4. Trouvé périmé, et pour la file
 
 - **Pour la file** (antérieur à la vague) : sur l'arc ordinaire, les voisins sautent à leur place au lieu de glisser quand un ennemi entre, contre B174. Le glissement écrit pour les boss se généralise en une ligne de `layout_system.dart`.
+- **Pour la file** (antérieurs à la vague, vus au jeu lancé) : en anglais, l'accueil garde « JOUER », « TUTORIEL », « DICTIONNAIRE », et la carte titre « World Map - Acte 1 » ; Foudre et Puissance ont la même icône ; « Niveau » en haut du combat compte les nœuds passés ; à 720 pixels de large, le mana et le bouton de fin de tour sortent de l'écran ; à six ennemis, les barres de droite se touchent.
+
+## 5. Les leçons
+
+1. **Le filet a joué sur un détail.** La troisième décision absente était la clarté d'une image ; les deux premières, un texte et un cas qu'aucune carte livrée n'atteint. L'arrêt n'a rien appris sur la méthode. Amendement proposé au README §6.6 : le filet ne compte que les décisions absentes de classe P ou D ; une T se consigne.
+2. **« Éclaircie », sans valeur.** B314 décidait d'une image sans dire de combien. Amendement : au fichier de lot, une décision visuelle porte sa valeur, celle de la maquette validée.
+3. **Deux décisions justes, un texte faux.** La règle de B298 et la phrase du Festin étaient chacune conformes ; ensemble, elles annonçaient un coup qui ne part pas. Ni les tests ni les revues ne l'ont vu, le jeu lancé si. Amendement : au gabarit du rédacteur, un texte d'annonce s'écrit aussi pour le cas où l'action échoue.
+4. **Comparer à la version d'avant, sur des milliers de combats**, a prouvé que la fin du repli ne touchait ni l'élite ni l'ordinaire. À garder pour toute suppression d'un ancien chemin ; le banc reste jetable.
+5. **Vérifier dans le code chaque attendu du cahier** (leçon 3 de la vague 9) a corrigé cinq précisions avant l'écriture. Rien à changer.
+
+## 6. Les statistiques de la session
+
+**Mesuré le 17/12/2026 à 03:00**, avant le commit de §3.8 — sessions : 1 · arrêts : 3 (la relecture du fichier de lot et ses questions, 19:05 → 20:00, 56 min ; la question du Roi des slimes, 20:09 → 20:10 ; le filet, 00:38 → 00:39) · durée : 8 h 39 de bout en bout (18:20 → 02:59), dont 7 h 42 hors arrêt et 3 h 05 de travail de l'orchestrateur · tours de spec : 1 · tours de plan : 0
+Prix lus le 17/12 sur https://platform.claude.com/docs/en/about-claude/pricing · Opus 5.5 : 4 / 5 / 8 / 0,20 / 20 $ ; Sonnet 5.5 : 2 / 2,50 / 4 / 0,10 / 10 $ par MTok (entrée, écriture 5 min, écriture 1 h, lecture, sortie) · 1 € = 1,0704 $ (BCE, 16/12/2026) · suppléments : aucun (`server_tool_use`, `speed`, `inference_geo` vérifiés)
+
+| | Spec | Plans | Implémentation | Fin de vague | Orchestrateur(s) | **Total** |
+|:---|---:|---:|---:|---:|---:|---:|
+| Temps actif | 0 h 49 | — | 8 h 39 | 0 h 31 | 3 h 05 | 13 h 05 |
+| Agents — Opus / Sonnet | 3 / 0 | — | 14 / 5 | 2 / 1 | Opus 5.5 | 19 / 6 |
+| Appels au modèle | 81 | — | 813 | 73 | 122 | 1 089 |
+| Jetons traités, dont hors cache | 18,06 M, dont 1,64 M | — | 170,13 M, dont 6,50 M | 13,93 M, dont 1,39 M | 29,54 M, dont 1,01 M | 231,66 M, dont 10,54 M |
+| Sortie (minimum) | 231 457 | — | 908 100 | 114 794 | 140 792 | 1 395 143 |
+| Coût API — $ / € | 16,08 / 15,03 | — | 73,76 / 68,91 | 11,25 / 10,51 | 16,59 / 15,50 | **117,66 / 109,92** |
+
+Les colonnes : *Spec*, le rédacteur du fichier de lot (tâches de la partie 2 comprises), la page de maquettes et le vérificateur ; *Implémentation*, les tâches 1 à 11, les revues des tâches 5, 7 et 9, les deux revues d'ensemble, les trois correcteurs et les trois boss joués au jeu lancé ; *Fin de vague*, la note de version, la mémoire et le cahier des tests manuels. L'agent de mesure est exclu. Le total est un minimum : 17 compactions n'ont pas laissé toute leur consommation dans les transcriptions.
