@@ -354,7 +354,7 @@ class CombatController extends Notifier<CombatState> {
         maxPv: maxPv,
         currentPv: maxPv,
         armure: 0,
-        might: max(1, (data.baseDamage * attack).round()),
+        might: EnemyInstance.mightOf(data.baseDamage, attack),
         critChance: data.critChance,
       ),
       isBoss: isBoss,

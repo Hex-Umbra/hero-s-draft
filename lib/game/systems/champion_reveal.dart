@@ -220,7 +220,7 @@ class ChampionReveal {
         stats: champion.stats.copyWith(
           maxPv: maxPv,
           currentPv: maxPv,
-          might: max(1, (champion.data.baseDamage * attack).round()),
+          might: EnemyInstance.mightOf(champion.data.baseDamage, attack),
         ),
       ),
     );

@@ -266,7 +266,8 @@ class EnemySheetView {
   }) {
     if (intent.lead.isDevour) return IntentTexts.bareName(l10n, intent);
     final effective = enemy.effectiveIntentOf(intent, next: next);
-    final name = intent.nameOf(locale);
+    final name = intent.nameOf(locale) ??
+        (intent.lead.isWindUp ? IntentTexts.title(l10n, intent) : null);
     return name == null
         ? IntentTexts.label(l10n, effective)
         : '$name ${IntentTexts.compactValue(effective.lead, l10n)}';

@@ -399,13 +399,14 @@ void main() {
     for (final data in registry.enemies) {
       final enemy = at(data.id, m: 1, k: 0);
       final effects = [
-        for (var phase = 0; phase <= data.phases.length; phase++)
-          for (final intent in data.intentsAt(phase)) ...intent.effects,
+        for (final intent in data.allIntents) ...intent.effects,
         for (final trait in data.traits)
           if (trait is RiposteTrait) ...trait.effects,
       ];
-      // Un compte à rebours vaut les tours qui lui restent, jamais écrits.
-      for (final effect in effects.where((effect) => !effect.isCountdown)) {
+      // Un compte à rebours vaut les tours qui lui restent, un Festin les PV
+      // de sa proie : jamais écrits.
+      for (final effect in effects
+          .where((effect) => !effect.isCountdown && !effect.isDevour)) {
         final played = enemy.effectiveEffect(effect);
         final reason = '${data.id} ${effect.effect.type}';
         expect(played.effect.value, effect.effect.value, reason: reason);
@@ -452,5 +453,26 @@ void main() {
     expect(valueOf(plain, {'type': 'armor', 'value': 5, 'target': 'self'}), 5);
     // Au-dessus de la Puissance de frappe (4 x 2,5 = 10), un coup reste le sien.
     expect(valueOf(plain, {'type': 'damage', 'value': 12, 'target': 'hero'}), 12);
+  });
+
+  test('une Puissance de base nulle reste 0, le plancher de 1 tient ailleurs',
+      () {
+    EnemyData zero(int baseDamage) => EnemyData(
+          id: 'inoffensif_test',
+          nameFr: 'Inoffensif',
+          nameEn: 'Harmless',
+          maxHp: 10,
+          baseDamage: baseDamage,
+          spritePath: 'harmless_test.png',
+        );
+    EnemyInstance scaled(EnemyData data, double m) => CombatController.scaledEnemy(
+          data,
+          coefficient: m,
+          families: registry.encounterRules!.families,
+        );
+
+    expect(scaled(zero(0), 2.5).stats.might, 0);
+    expect(scaled(zero(1), 0.2).stats.might, 1);
+    expect(scaled(zero(4), 2.5).stats.might, 10);
   });
 }

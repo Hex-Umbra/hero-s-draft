@@ -104,6 +104,12 @@ class EnemyInstance {
   ) =>
       pow(coefficient, attackExponent) * attackRatio;
 
+  /// La Puissance de frappe d'une espèce de [baseDamage] au coefficient
+  /// d'attaque [attack] : au moins 1, sauf une espèce qui ne frappe jamais
+  /// (`baseDamage` 0), dont la Puissance reste 0.
+  static int mightOf(int baseDamage, double attack) =>
+      baseDamage <= 0 ? 0 : max(1, (baseDamage * attack).round());
+
   /// La part du bonus de PV qu'il prend de m (B228), 1 par défaut ; un invoqué prend celle de son invocateur.
   final double hpBonusRatio;
 
