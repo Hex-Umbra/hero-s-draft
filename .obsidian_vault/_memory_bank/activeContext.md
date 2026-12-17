@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-17 | commit: 2aeb6b8e -->
+<!-- last-sync: 2026-12-17 | commit: 426a9398 -->
 
 # 🧠 Contexte Actuel
 
@@ -15,7 +15,6 @@
 
 ## Réserves
 
-- **Trois retouches de méthode** proposées par le [compte rendu de la vague 10](../../docs/superpowers/reports/2026-12-17-bestiaire-vague-10-compte-rendu.md), §5, leçons 1 à 3 — le filet qui ne compte que les décisions P et D, la valeur portée par une décision visuelle, le texte d'annonce écrit aussi pour l'échec : **posées au propriétaire le 2026-12-17, en attente de sa réponse**, ni adoptées ni écartées ([ADR-141](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md) D4).
 - **Ce que la vague 7 laisse ouvert** — détail aux Conséquences d'[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md), [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) et au compte rendu §2.2-2.3 :
   - **toutes les valeurs de `encounters.json` sont de départ** (B215), à calibrer avec le journal : invocations gratuites pour leur invocateur, élite des actes 1 et 2 en champion seul (m 3,75 puis 4,5), menace de fin de run en nombre d'ennemis × m (B229) ;
   - **décisions absentes** : la composition vide sans repli (S5, A38) ;

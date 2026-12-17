@@ -1,5 +1,5 @@
 ---
-description: Closing record of the bestiary programme (P-05, waves 1 to 10, 0.6.1 to 0.7.0) — records that the light wave method of ADR-133 held from wave 6 to wave 10 and that its safety net fired once, in wave 10; separates by proof the method amendments the owner adopted (the three of ADR-133 D5, written in the bestiary README §5 and §6, and the three test rules of ADR-137) from those the wave reports of waves 7 to 9 only proposed, which live nowhere but in their §5; records the three amendments of the wave-10 report as put to the owner on 2026-12-17, unanswered; decides nothing new; completes ADR-133
+description: Closing record of the bestiary programme (P-05, waves 1 to 10, 0.6.1 to 0.7.0) — records that the light wave method of ADR-133 held from wave 6 to wave 10 and that its safety net fired once, in wave 10; separates by proof the method amendments the owner adopted (the three of ADR-133 D5, written in the bestiary README §5 and §6, and the three test rules of ADR-137) from those the wave reports of waves 7 to 9 only proposed, which live nowhere but in their §5; records the three amendments of the wave-10 report, adopted by the owner on 2026-12-17 and written in the bestiary README §6.3 and §6.6; decides nothing new; completes ADR-133
 ---
 
 # ADR-141 — Ce que le Chantier du Bestiaire Lègue à la Méthode par Vagues
@@ -28,8 +28,10 @@ fait foi au README du chantier, §6. Cet ADR part de la vague 6.
 Chaque compte rendu finit par ses leçons, chacune avec l'amendement qu'elle propose, ou « rien ».
 **Un amendement est tenu pour adopté s'il est écrit au README du chantier (§0, §5, §6 et ses
 gabarits) ou dans un ADR accepté.** Recherche par `grep` le 2026-12-17 sur ces textes : seuls les
-amendements de la vague 6 y sont, et les règles des tests d'ADR-137 ; aucun de ceux des vagues 7 à 10.
-Ceux-là ne vivent que dans les §5 des comptes rendus, comme ceux du chantier précédent avant ADR-120.
+amendements de la vague 6 y sont, et les règles des tests d'ADR-137 ; aucun de ceux des vagues 7 à 9,
+qui ne vivent que dans les §5 des comptes rendus, comme ceux du chantier précédent avant ADR-120.
+Les trois de la vague 10, posés au propriétaire le même jour, sont adoptés et écrits au README
+pendant la session de clôture (D4).
 
 ### Décision
 
@@ -77,11 +79,15 @@ de son compte rendu, sur un détail qui n'a rien appris de la méthode.
 | P10 | Au gabarit du cahier manuel, chaque attendu chiffré se vérifie dans le code — appliqué en vague 10 (leçon 5 : cinq précisions corrigées), jamais écrit | vague 9, leçon 3 |
 | P11 | Comparer à la version d'avant, sur des milliers de combats, toute suppression d'un ancien chemin, le banc restant jetable | vague 10, leçon 4 |
 
-**D4 — Trois retouches de la vague 10 sont posées au propriétaire le 2026-12-17, sans réponse** —
-ni adoptées, ni écartées : (R1) le filet de §6.6 ne compte que les décisions absentes de classe P ou
-D, une T se consigne ; (R2) au fichier de lot, une décision visuelle porte sa valeur, celle de la
-maquette validée ; (R3) au gabarit du rédacteur, un texte d'annonce s'écrit aussi pour le cas où
-l'action échoue (leçons 1 à 3 de son compte rendu).
+**D4 — Les trois retouches de la vague 10 sont adoptées par le propriétaire le 2026-12-17** (« Les
+trois », dans la session de clôture), sur les leçons 1 à 3 de son compte rendu, et écrites au README
+du chantier (commit `426a9398`) :
+
+| | Amendement adopté | Écrit à |
+|:---|:---|:---|
+| R1 | Le filet ne compte que les décisions absentes de classe P ou D ; une T se tranche et se consigne | §6.6, l. 261 : « trois décisions absentes de classe P ou D, ou plus, sur un même lot » |
+| R2 | Au fichier de lot, une décision visuelle porte sa valeur, celle de la maquette validée | §6.3, l. 195 : « une décision visuelle porte sa valeur », jamais « éclaircie » seul |
+| R3 | Au gabarit du rédacteur, un texte d'annonce s'écrit aussi pour le cas où l'action échoue | §6.3, l. 208 : « s'écrit aussi pour le cas où l'action annoncée échoue ou ne part pas » |
 
 ### Preuves dans le code
 
@@ -90,13 +96,13 @@ Aucun code : la décision porte sur la manière de travailler.
 | Élément | Emplacement |
 |:---|:---|
 | Les leçons et leurs amendements | §5 de `docs/superpowers/reports/2026-12-05-bestiaire-vague-6-compte-rendu.md`, `docs/superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md`, `docs/superpowers/reports/2026-12-12-bestiaire-vague-8-compte-rendu.md`, `docs/superpowers/reports/2026-12-15-bestiaire-vague-9-compte-rendu.md`, `docs/superpowers/reports/2026-12-17-bestiaire-vague-10-compte-rendu.md` ; coûts à leur §6 |
-| Le texte qui porte l'adopté | [README du chantier](../../docs/chantier_bestiaire/README.md), §5 et §6 |
+| Le texte qui porte l'adopté | [README du chantier](../../docs/chantier_bestiaire/README.md), §5 et §6 ; R1 à R3, commit `426a9398` |
 | Le triage, les tours, les décisions absentes, le filet | même README, §4 : le journal et la ligne « Arrêts » |
 
 ### Conséquences
 
 - **Le prochain chantier, s'il se livre par vagues, part d'ADR-102, 103, 108, 113 (amendé par
-  ADR-137), d'ADR-120 D1, d'ADR-133 et de D2** ; D3 et D4 sont à trancher par le propriétaire, au
+  ADR-137), d'ADR-120 D1, d'ADR-133, de D2 et de D4** ; D3 est à trancher par le propriétaire, au
   plus tard à son ouverture. Choisir ce chantier et sa méthode lui revient (`docs/ROADMAP.md`).
 - **Les seuils du triage n'ont jamais été recalés** (ADR-133, Conséquences) : toutes les vagues 6 à
   10 sont sorties lourdes, seul le lot 2 de la vague 7 moyen, et le §6.1 est inchangé.
