@@ -9,6 +9,7 @@
 | Partie | Commits de code | Tests | `dart analyze` |
 |:---|:---|:---|:---|
 | Partie 1 — la réserve de boss et leur tirage, leur courbe de force, la phase qui fait entrer un ennemi, l'éclosion, la Ponte sautée, le Festin et la colère, le coup annulé, le boss au centre et sa barre, les têtes sur la carte et les outils | 12 commits (`0f639ff7..6b771d91`), correction de la revue d'ensemble comprise ; revue par tâche pour la 5 (le passage de la Mère, à risque) et la 7 (l'écran), approuvées sans critique ni important ; revue d'ensemble « prête après corrections », un important, 600 combats au hasard sans blocage | 2217 → **2407** | propre |
+| Partie 2 — les trois boss et la Couvée (quatre `enemy.json`, treize images), la fin du repli : un nœud de boss n'ouvre plus que sur un boss, un lieu sans boss est refusé au chargement | 4 commits (`46ebcaf4`, `aa2d6aa2`, `56ae1491`, `00c80bcf`) ; revue de la tâche 9, conforme ; revue d'ensemble « prête », deux mineurs ; 3 600 combats d'élite et ordinaires identiques à la `0.6.9`, 45 parties simulées de quatre actes sans blocage ; les trois boss joués au jeu lancé, actes 1 et 8, sans défaut de règle | 2407 → **2408** | propre |
 
 Version visée `0.7.0`, base `447fc616` (`main`). Les outils : Superpowers 7.0.0 (`bb92a77`), Claude Code 2.1.340.
 
@@ -56,6 +57,13 @@ Deux décisions absentes du fichier, de classe T, rendues par les implémenteurs
 | Question | Cl. | Choix | Coût s'il est faux |
 |:---|:---:|:---|:---|
 | **Absente** : de combien éclaircir la tête de la Mère (tâche 9 ; B314 ne le disait pas) | P | × 1,6, **vu et gardé par le propriétaire** sur planche, contre × 1 et × 2 | une image à réexporter |
+| **Absente** (10) : un ennemi ordinaire ajouté au menu de debug sur un nœud de boss | T | Les valeurs du combat ordinaire de l'acte | aucun, debug seul |
+| **Absente** (10) : le boss tiré à l'entrée, faute de nom sur le nœud | T | Il n'est pas écrit sur le nœud : seules les sauvegardes d'avant la `0.7.0` y passent, et elles sont jetables | un autre boss à la reprise |
+| **Absente** (11) : l'infobulle du Festin sans proie annonçait la Morsure furieuse pour ce tour, alors que la Mère le perd (B298) | T | « Perd son tour. Au suivant, Morsure furieuse : 24 dégâts. » ; la phrase avec proie ne change pas | un texte |
+| Le tirage d'un combat entier (10) | T | Par la source de hasard du contrôleur, une seule | aucun |
+| La fiche (revue 9) | T | Une Couvée n'a plus « Puissance 1 » mais 0 ; l'élan sans nom du Roi s'écrit « Élan 26, puis Écrasement royal 26 » | un texte |
+| Revue d'ensemble | T | Corrigés : un test garde que le boss nommé par le nœud est celui du combat, un commentaire périmé | aucun |
+| Jeu lancé (11) | T | Corrigé : le tiroir de debug débordait sur la ligne d'une Couvée. Les seize gênes relevées vont au cahier manuel, à juger par le propriétaire | un affichage |
 
 ## 3. Les tests manuels
 
