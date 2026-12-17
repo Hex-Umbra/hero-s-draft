@@ -99,7 +99,9 @@ sur l'étape 01.
    trois actes ([ADR-106](../_adr/ADR-106-fusion-egale-forge.md)). Depuis le lot E3 (vague 3, fusionnée dans `main` le 2026-10-04 — [ADR-107](../_adr/ADR-107-trouvaille-et-progression.md)),
    le Combat rapporte « l'or, l'XP et une carte », l'Élite « une Relique et une carte — parfois
    deux », et le Boss d'XP « le triple d'XP et d'or, et monte une rune si l'une peut encore
-   monter » — dans la tuile comme dans la prose de l'étape des nœuds, qui le répète.
+   monter » — dans la tuile comme dans la prose de l'étape des nœuds, qui le répète. *Vague 10 du
+   bestiaire* ([ADR-140](../_adr/ADR-140-les-boss.md)) : une tuile de plus, « La tête » —
+   le boss à affronter, la pastille étant sa récompense —, et la prose le dit aussi.
 6. **Combat — Vue d'ensemble** : maquette annotée de la disposition de l'écran (Héros/Ennemi
    au centre, main/mana/PV en bas, effets joueur + pioche à gauche, Fin de Tour/intentions/
    défausse à droite, boutons Deck/Pause en haut à droite). **Ne montre pas de

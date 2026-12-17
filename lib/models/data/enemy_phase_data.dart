@@ -1,4 +1,23 @@
 import '../enemy_intent.dart';
+import 'enemy_values.dart';
+
+/// Ce qui choisit entre deux phases sœurs, au même seuil (bestiaire, vague 10,
+/// A16) ; [key] est son écriture dans un fichier.
+enum PhaseCondition {
+  /// Un petit au moins de l'ennemi vit, à plus de 0 PV.
+  hasMinion('has_minion'),
+
+  /// Aucun petit de l'ennemi ne vit.
+  noMinion('no_minion');
+
+  final String key;
+
+  const PhaseCondition(this.key);
+
+  /// La condition écrite [key] ; nulle si aucune ne l'est.
+  static PhaseCondition? ofKey(Object? key) =>
+      values.where((condition) => condition.key == key).firstOrNull;
+}
 
 /// Une phase d'ennemi après la première (bestiaire, vague 6, A1 à A3, A12) :
 /// sous [below] % de ses PV max, l'ennemi passe à [intents]. La première
@@ -10,22 +29,35 @@ class EnemyPhaseData {
   /// quand `PV × 100 < below × PV max` (A3).
   final int below;
 
+  /// Ce qui la choisit contre sa sœur, la phase voisine au même seuil (vague
+  /// 10, A16) ; nulle hors d'une paire.
+  final PhaseCondition? when;
+
+  /// Les intentions jouées une seule fois, en tête de la phase, avant
+  /// [intents] (vague 10, A17) ; vide sans la clé `opening`.
+  final List<EnemyIntent> opening;
+
   /// Ses intentions, au format de la racine : leur mode se déduit de cette
   /// seule liste (A9).
   final List<EnemyIntent> intents;
 
-  /// Son émoji, montré au passage et dans la ligne des statuts.
-  final String icon;
+  /// Les ennemis que son passage fait entrer, dans l'ordre, chacun à ses
+  /// valeurs propres (bestiaire, vague 10, A18) ; vide sans la clé `onEnter`.
+  final List<EnemyValues> onEnter;
+
+  /// Son émoji, montré au passage et dans la ligne des statuts. Nul, avec ses
+  /// trois textes, sur une phase muette (vague 10, A37).
+  final String? icon;
 
   /// Son nom, avant le passage (« la rage »), son état, après (« En rage »),
   /// et son cri, le texte flottant du passage (« Rage ! ») : l'article et
   /// l'accord ne se déduisent pas (A2).
-  final String nameFr;
-  final String nameEn;
-  final String stateFr;
-  final String stateEn;
-  final String shoutFr;
-  final String shoutEn;
+  final String? nameFr;
+  final String? nameEn;
+  final String? stateFr;
+  final String? stateEn;
+  final String? shoutFr;
+  final String? shoutEn;
 
   /// Son sprite et son ombre, nuls ensemble : sans eux, ceux de la phase
   /// d'avant (A12).
@@ -34,24 +66,31 @@ class EnemyPhaseData {
 
   const EnemyPhaseData({
     required this.below,
+    this.when,
+    this.opening = const [],
     required this.intents,
-    required this.icon,
-    required this.nameFr,
-    required this.nameEn,
-    required this.stateFr,
-    required this.stateEn,
-    required this.shoutFr,
-    required this.shoutEn,
+    this.onEnter = const [],
+    this.icon,
+    this.nameFr,
+    this.nameEn,
+    this.stateFr,
+    this.stateEn,
+    this.shoutFr,
+    this.shoutEn,
     this.spritePath,
     this.shadowPath,
   });
 
-  String nameOf(String locale) => locale == 'fr' ? nameFr : nameEn;
-  String stateOf(String locale) => locale == 'fr' ? stateFr : stateEn;
-  String shoutOf(String locale) => locale == 'fr' ? shoutFr : shoutEn;
+  /// Vrai pour une phase sans icône, ni nom, ni état, ni cri (A37) : elle
+  /// passe sans rien montrer. Ses trois textes ne se lisent pas.
+  bool get isMute => icon == null;
 
-  static const List<String> _admittedKeys = [
-    'below',
+  String nameOf(String locale) => (locale == 'fr' ? nameFr : nameEn)!;
+  String stateOf(String locale) => (locale == 'fr' ? stateFr : stateEn)!;
+  String shoutOf(String locale) => (locale == 'fr' ? shoutFr : shoutEn)!;
+
+  /// Les clés qu'une phase porte ensemble, ou pas du tout (A37).
+  static const List<String> _voiceKeys = [
     'icon',
     'name_fr',
     'name_en',
@@ -59,16 +98,27 @@ class EnemyPhaseData {
     'state_en',
     'shout_fr',
     'shout_en',
+  ];
+
+  static const List<String> _admittedKeys = [
+    'below',
+    'when',
+    ..._voiceKeys,
     'spritePath',
     'shadowPath',
+    'onEnter',
+    'opening',
     'intents',
   ];
 
   /// Refuse toute autre clé que [_admittedKeys], un `below` qui n'est pas un
-  /// entier de 1 à 99, `intents` absente, vide ou aux intentions refusées
-  /// (nommées par leur indice, compté depuis 0), `icon` absente ou vide, une
-  /// paire de textes incomplète ou vide, et un seul de `spritePath` et
-  /// `shadowPath`, ou l'un d'eux vide.
+  /// entier de 1 à 99, un `when` inconnu, `intents` absente, vide ou aux
+  /// intentions refusées (nommées par leur indice, compté depuis 0), `opening`
+  /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, ou absente à
+  /// côté d'un `when: has_minion`, `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
+  /// `shadowPath`, ou l'un d'eux vide, et, hors d'une phase muette, sans aucune
+  /// des [_voiceKeys], `icon` absente ou vide, ou une paire de textes incomplète
+  /// ou vide.
   factory EnemyPhaseData.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -82,6 +132,21 @@ class EnemyPhaseData {
     if (below is! int || below < 1 || below > 99) {
       throw FormatException(
         '`below` est un entier de 1 à 99, en % des PV max — reçu `$below`',
+      );
+    }
+    final rawWhen = json['when'];
+    final when = PhaseCondition.ofKey(rawWhen);
+    if (rawWhen != null && when == null) {
+      throw FormatException(
+        'condition `$rawWhen` inconnue — admises : '
+        '${PhaseCondition.values.map((c) => '`${c.key}`').join(', ')}',
+      );
+    }
+    final opening = _readOpening(json);
+    if (when == PhaseCondition.hasMinion && opening.isEmpty) {
+      throw const FormatException(
+        "`when: has_minion` exige `opening` : c'est jusqu'à son annonce "
+        'que la phase cède à sa sœur',
       );
     }
     final rawIntents = json['intents'];
@@ -98,13 +163,21 @@ class EnemyPhaseData {
         throw FormatException('intention $i : ${e.message}');
       }
     }
+    final onEnter = _readEntrants(json);
+    if (when != null && onEnter.isNotEmpty) {
+      throw const FormatException(
+        '`onEnter` ne va pas avec `when` : une phase sœur se quitte sans '
+        'franchir de seuil',
+      );
+    }
+    final mute = !_voiceKeys.any(json.containsKey);
     final icon = json['icon'];
-    if (icon is! String || icon.isEmpty) {
+    if (!mute && (icon is! String || icon.isEmpty)) {
       throw const FormatException('`icon` est exigée, un émoji non vide');
     }
-    final (nameFr, nameEn) = _pair(json, 'name');
-    final (stateFr, stateEn) = _pair(json, 'state');
-    final (shoutFr, shoutEn) = _pair(json, 'shout');
+    final (nameFr, nameEn) = mute ? (null, null) : _pair(json, 'name');
+    final (stateFr, stateEn) = mute ? (null, null) : _pair(json, 'state');
+    final (shoutFr, shoutEn) = mute ? (null, null) : _pair(json, 'shout');
     final spritePath = json['spritePath'];
     final shadowPath = json['shadowPath'];
     if ((spritePath == null) != (shadowPath == null) ||
@@ -119,8 +192,11 @@ class EnemyPhaseData {
     }
     return EnemyPhaseData(
       below: below,
+      when: when,
+      opening: opening,
       intents: intents,
-      icon: icon,
+      onEnter: onEnter,
+      icon: icon as String?,
       nameFr: nameFr,
       nameEn: nameEn,
       stateFr: stateFr,
@@ -130,6 +206,57 @@ class EnemyPhaseData {
       spritePath: spritePath as String?,
       shadowPath: shadowPath as String?,
     );
+  }
+
+  /// L'ouverture de [json] : aucune sans la clé `opening` ; sinon une liste non
+  /// vide, dont chaque faute remonte nommée `opening[i]`, compté depuis 0. Une
+  /// ouverture se joue toujours : ni tirée, ni sous condition.
+  static List<EnemyIntent> _readOpening(Map<String, dynamic> json) {
+    if (!json.containsKey('opening')) return const [];
+    final raw = json['opening'];
+    if (raw is! List || raw.isEmpty) {
+      throw const FormatException('`opening` est une liste, non vide');
+    }
+    final opening = <EnemyIntent>[];
+    for (final (i, entry) in raw.indexed) {
+      try {
+        final intent = EnemyIntent.fromJson(entry as Map<String, dynamic>);
+        if (intent.weight != null ||
+            intent.when != null ||
+            intent.skipUnless != null) {
+          throw const FormatException(
+            'une ouverture se joue toujours, sans `weight`, ni `when`, ni '
+            '`skipUnless`',
+          );
+        }
+        opening.add(intent);
+      } on FormatException catch (e) {
+        throw FormatException('`opening[$i]` : ${e.message}');
+      }
+    }
+    return opening;
+  }
+
+  /// Les entrants de [json] : aucun sans la clé `onEnter` ; sinon une liste non
+  /// vide, dont chaque faute remonte nommée `onEnter[i]`, compté depuis 0.
+  static List<EnemyValues> _readEntrants(Map<String, dynamic> json) {
+    if (!json.containsKey('onEnter')) return const [];
+    final raw = json['onEnter'];
+    if (raw is! List || raw.isEmpty) {
+      throw const FormatException('`onEnter` est une liste, non vide');
+    }
+    final entrants = <EnemyValues>[];
+    for (final (i, entry) in raw.indexed) {
+      if (entry is! Map<String, dynamic>) {
+        throw FormatException('`onEnter[$i]` : un entrant est un objet');
+      }
+      try {
+        entrants.add(EnemyValues.fromJson(entry));
+      } on FormatException catch (e) {
+        throw FormatException('`onEnter[$i]` : ${e.message}');
+      }
+    }
+    return entrants;
   }
 
   /// La paire `<prefix>_fr`, `<prefix>_en` : exigée, deux textes non vides.
@@ -146,15 +273,20 @@ class EnemyPhaseData {
 
   Map<String, dynamic> toJson() => {
         'below': below,
-        'icon': icon,
-        'name_fr': nameFr,
-        'name_en': nameEn,
-        'state_fr': stateFr,
-        'state_en': stateEn,
-        'shout_fr': shoutFr,
-        'shout_en': shoutEn,
+        'when': ?when?.key,
+        'icon': ?icon,
+        'name_fr': ?nameFr,
+        'name_en': ?nameEn,
+        'state_fr': ?stateFr,
+        'state_en': ?stateEn,
+        'shout_fr': ?shoutFr,
+        'shout_en': ?shoutEn,
         'spritePath': ?spritePath,
         'shadowPath': ?shadowPath,
+        if (onEnter.isNotEmpty)
+          'onEnter': [for (final values in onEnter) values.toJson()],
+        if (opening.isNotEmpty)
+          'opening': [for (final intent in opening) intent.toJson()],
         'intents': [for (final intent in intents) intent.toJson()],
       };
 }

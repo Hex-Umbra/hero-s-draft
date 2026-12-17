@@ -24,9 +24,24 @@ class EnemyInstance {
   /// combat ne l'est pas (A16).
   final String? intentTargetId;
 
+  /// Les PV de la proie que vise son Festin annoncé, ce que montre sa pastille
+  /// (bestiaire, vague 10, A24) : un champ calculé, écrit par
+  /// `SupportRules.settle` ; 0 hors d'un Festin, ou sans proie.
+  final int preyPv;
+
+  /// Vrai si le coup qu'il annonce ne partira pas, faute de ce que son intention
+  /// exige (bestiaire, vague 10, A28) : un champ calculé, que
+  /// `CancelRules.settle` écrit à chaque écriture du tour du joueur, figé dès
+  /// que la phase ennemie s'ouvre ; faux à chaque tirage.
+  final bool isCancelled;
+
   /// L'indice de sa phase (bestiaire, vague 6, A4) : 0 pour la racine
   /// `intents`, `i` pour `data.phases[i - 1]`.
   final int phaseIndex;
+
+  /// Les tours qu'il a joués, que compte le seul ennemi qui éclôt (bestiaire,
+  /// vague 10, A12) : gelé, il n'en joue pas.
+  final int turnsPlayed;
   final bool isBoss;
 
   /// L'or que cet ennemi a volé au héros : il est perdu, il ne revient pas à
@@ -60,21 +75,58 @@ class EnemyInstance {
   /// celui de son invocateur.
   final double attackRatio;
 
-  /// m fois [attackRatio] : sa Puissance de frappe est celle du fichier fois
-  /// ce coefficient, et la famille `attack` le lit.
-  double get attackCoefficient => coefficient * attackRatio;
+  /// L'exposant de m sur ses PV et la famille `hp` (B307) : 1, sauf un boss et
+  /// ses petits ; un invoqué prend celui de son invocateur.
+  final double hpExponent;
+
+  /// L'exposant de m sur sa frappe et la famille `attack` (B307) : 1, sauf un
+  /// boss et ses petits ; un invoqué prend celui de son invocateur.
+  final double attackExponent;
+
+  /// Son coup propre (bestiaire, vague 10, A8), déjà à l'échelle : il remplace
+  /// la valeur d'un `damage` du fichier, que le debug réécrit sans l'effacer.
+  /// Nul pour un ennemi qui joue ses coups tels qu'écrits.
+  final int? ownAttack;
+
+  /// m^[attackExponent] fois [attackRatio] : sa Puissance de frappe est celle
+  /// du fichier fois ce coefficient, et la famille `attack` le lit.
+  double get attackCoefficient => attackCoefficientOf(
+        coefficient,
+        attackRatio,
+        attackExponent,
+      );
+
+  /// Le coefficient d'attaque d'un m, d'un ratio et d'un exposant.
+  static double attackCoefficientOf(
+    double coefficient,
+    double attackRatio,
+    double attackExponent,
+  ) =>
+      pow(coefficient, attackExponent) * attackRatio;
+
+  /// La Puissance de frappe d'une espèce de [baseDamage] au coefficient
+  /// d'attaque [attack] : au moins 1, sauf une espèce qui ne frappe jamais
+  /// (`baseDamage` 0), dont la Puissance reste 0.
+  static int mightOf(int baseDamage, double attack) =>
+      baseDamage <= 0 ? 0 : max(1, (baseDamage * attack).round());
 
   /// La part du bonus de PV qu'il prend de m (B228), 1 par défaut ; un invoqué prend celle de son invocateur.
   final double hpBonusRatio;
 
-  /// 1 + [hpBonusRatio] × (m − 1) : ses PV sont ceux du fichier fois ce
-  /// coefficient.
-  double get hpCoefficient => hpCoefficientOf(coefficient, hpBonusRatio);
+  /// (1 + [hpBonusRatio] × (m − 1))^[hpExponent] : ses PV sont ceux du
+  /// fichier fois ce coefficient.
+  double get hpCoefficient =>
+      hpCoefficientOf(coefficient, hpBonusRatio, hpExponent);
 
-  /// Le coefficient de PV d'un m et d'un ratio de PV bonus (B228) : le
-  /// fichier, plus [hpBonusRatio] du bonus que m lui donne.
-  static double hpCoefficientOf(double coefficient, double hpBonusRatio) =>
-      1 + hpBonusRatio * (coefficient - 1);
+  /// Le coefficient de PV d'un m, d'un ratio de PV bonus (B228) et d'un
+  /// exposant : le fichier, plus [hpBonusRatio] du bonus que m lui donne, le
+  /// tout élevé à [hpExponent].
+  static double hpCoefficientOf(
+    double coefficient,
+    double hpBonusRatio, [
+    double hpExponent = 1,
+  ]) =>
+      pow(1 + hpBonusRatio * (coefficient - 1), hpExponent).toDouble();
 
   /// k : les crans de tier ouvert au-dessus du sien, à l'acte de tier de son
   /// nœud (C9) ; ce qu'ajoute une valeur douce.
@@ -88,8 +140,7 @@ class EnemyInstance {
   final bool isElite;
 
   /// Son rang, d'où se lit la chance de ses traits : champion, puis élite à
-  /// un nœud d'élite ou de boss (jusqu'aux ennemis de boss de 0.7.0), sinon
-  /// normal.
+  /// un nœud d'élite ou s'il est un boss, sinon normal.
   EnemyRank get rank => isChampion
       ? EnemyRank.champion
       : isElite || isBoss
@@ -125,7 +176,34 @@ class EnemyInstance {
 
   bool get skipsAction => skippingCharge != null;
 
-  /// La liste d'intentions de sa phase, que le tirage lit (A9).
+  /// Vrai s'il ne fera rien ce tour, quelle qu'en soit la raison : gelé, ou son
+  /// coup annulé. Sa pastille en prend le gris et la barre.
+  bool get losesAction => skipsAction || isCancelled;
+
+  /// Les tours qu'il lui reste à jouer avant d'éclore (A12), 0 quand il éclôt à
+  /// la fin de la phase ; nul s'il n'éclôt pas.
+  int? get turnsToHatch {
+    final hatching = data.hatching;
+    return hatching == null ? null : max(0, hatching.afterTurns - turnsPlayed);
+  }
+
+  /// Celui qui sortirait de lui dans l'état où il est (A14) : son espèce, ses
+  /// PV et son coup, à la part de sa phase et à son échelle ; nul s'il n'éclôt
+  /// pas, ou sans espèce résolue.
+  ({EnemyData species, int maxPv, int attack})? get hatchling {
+    final hatching = data.hatching;
+    final species = data.entrants[hatching?.values.enemyId];
+    if (hatching == null || species == null) return null;
+    final share = hatching.shares[phaseIndex] / 100;
+    return (
+      species: species,
+      maxPv: hatching.values.hpAt(share, hpCoefficient),
+      attack: hatching.values.attackAt(share, attackCoefficient),
+    );
+  }
+
+  /// La liste d'intentions de sa phase, que le tirage lit une fois l'ouverture
+  /// jouée (A9) : [intentStep] compte l'ouverture d'abord, puis cette liste.
   List<EnemyIntent> get currentIntents => data.intentsAt(phaseIndex);
 
   /// Comment il choisit son intention dans sa phase (A9).
@@ -140,8 +218,12 @@ class EnemyInstance {
   /// Puissance gagnée, sans plancher ; un coup unique ne tombe pas sous la
   /// Puissance effective. L'aura tient dans les deux termes (A2) et ne suit
   /// aucune famille (A21). Une marque prend la Puissance gagnée comme un coup,
-  /// sans plancher (bestiaire, vague 9, A17).
+  /// sans plancher (bestiaire, vague 9, A17). Un compte à rebours vaut les
+  /// tours qui restent, [turnsToHatch] (vague 10, A15) ; un Festin, les PV de sa
+  /// proie, [preyPv], hors de toute famille (A24).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
+    if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
+    if (effect.isDevour) return effect.withValue(preyPv);
     final scaled = _byFamily(effect);
     if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
     final int inBattleBonus = effectiveMight - stats.might;
@@ -152,26 +234,29 @@ class EnemyInstance {
 
   /// [effect], chaque champ à la famille de sa ligne — type, statut et cible
   /// (A17 ; vague 8, A6) : la famille PV vaut
-  /// arrondi(valeur × m), au moins 1 ; l'attaque, arrondi(valeur × m × ratio)
-  /// (B226) ; l'amortie, arrondi(valeur × m^exposant) (B227) ; la douce,
-  /// valeur + k ; telle qu'écrite, ou sans famille, ou sans table, la valeur
-  /// du fichier.
+  /// arrondi(valeur × m^[hpExponent]), au moins 1 ; l'attaque,
+  /// arrondi(valeur × m^[attackExponent] × ratio) (B226) ; l'amortie,
+  /// arrondi(valeur × m^exposant) (B227) ; la douce, valeur + k ; telle
+  /// qu'écrite, ou sans famille, ou sans table, la valeur du fichier. Un coup
+  /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`.
   EnemyEffect _byFamily(EnemyEffect effect) {
     final table = families;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;
     final ally = effect.target == EnemyEffectTarget.ally;
-    return effect.withScaledFields(
-      (field, value) =>
-          switch (table.familyOf(type, statusId, field, ally: ally)) {
-        EffectFamily.hp => max(1, (value * coefficient).round()),
+    final own = ownAttack;
+    return effect.withScaledFields((field, value) {
+      if (own != null && type == 'damage' && field == 'value') return own;
+      return switch (table.familyOf(type, statusId, field, ally: ally)) {
+        EffectFamily.hp =>
+          max(1, (value * pow(coefficient, hpExponent)).round()),
         EffectFamily.attack => max(1, (value * attackCoefficient).round()),
         EffectFamily.damped =>
           max(1, (value * pow(coefficient, table.dampingExponent)).round()),
         EffectFamily.soft => value + openTierSteps,
         EffectFamily.asWritten || null => value,
-      },
-    );
+      };
+    });
   }
 
   /// L'intention courante à ses valeurs effectives. L'annonce a déjà avancé
@@ -183,15 +268,16 @@ class EnemyInstance {
     if (intent == null) return null;
     return effectiveIntentOf(
       intent,
-      next: currentIntents.elementAtOrNull(intentStep),
+      next: [...data.openingAt(phaseIndex), ...currentIntents]
+          .elementAtOrNull(intentStep),
     );
   }
 
-  /// [intent], chaque effet à sa valeur effective, son poids, sa condition et
-  /// son nom gardés. Un élan prend la valeur effective et les coups du premier
-  /// effet de [next], l'intention qui le suit dans sa liste (vague 9, A5) :
-  /// recalculé à chaque lecture, jamais figé. Le chargement garantit à tout
-  /// élan un coup derrière lui ; sans [next], il reste tel quel.
+  /// [intent], chaque effet à sa valeur effective, son poids, ses conditions,
+  /// son besoin et ses textes gardés. Un élan prend la valeur effective et les
+  /// coups du premier effet de [next], l'intention qui le suit dans sa liste
+  /// (vague 9, A5) : recalculé à chaque lecture, jamais figé. Le chargement
+  /// garantit à tout élan un coup derrière lui ; sans [next], il reste tel quel.
   EnemyIntent effectiveIntentOf(EnemyIntent intent, {EnemyIntent? next}) =>
       EnemyIntent(
         [
@@ -202,6 +288,10 @@ class EnemyInstance {
         ],
         weight: intent.weight,
         when: intent.when,
+        skipUnless: intent.skipUnless,
+        needs: intent.needs,
+        brokenFr: intent.brokenFr,
+        brokenEn: intent.brokenEn,
         nameFr: intent.nameFr,
         nameEn: intent.nameEn,
       );
@@ -213,7 +303,10 @@ class EnemyInstance {
     this.currentIntent,
     this.intentStep = 0,
     this.intentTargetId,
+    this.preyPv = 0,
+    this.isCancelled = false,
     this.phaseIndex = 0,
+    this.turnsPlayed = 0,
     this.isBoss = false,
     this.loot = 0,
     this.summonerId,
@@ -223,6 +316,9 @@ class EnemyInstance {
     this.coefficient = 1,
     this.attackRatio = 1,
     this.hpBonusRatio = 1,
+    this.hpExponent = 1,
+    this.attackExponent = 1,
+    this.ownAttack,
     this.openTierSteps = 0,
     this.isChampion = false,
     this.isElite = false,
@@ -238,7 +334,10 @@ class EnemyInstance {
     EnemyIntent? currentIntent,
     int? intentStep,
     String? intentTargetId,
+    int? preyPv,
+    bool? isCancelled,
     int? phaseIndex,
+    int? turnsPlayed,
     bool? isBoss,
     int? loot,
     String? summonerId,
@@ -248,6 +347,9 @@ class EnemyInstance {
     double? coefficient,
     double? attackRatio,
     double? hpBonusRatio,
+    double? hpExponent,
+    double? attackExponent,
+    int? ownAttack,
     int? openTierSteps,
     bool? isChampion,
     bool? isElite,
@@ -267,7 +369,10 @@ class EnemyInstance {
       intentTargetId: clearIntent || clearIntentTarget
           ? null
           : (intentTargetId ?? this.intentTargetId),
+      preyPv: preyPv ?? this.preyPv,
+      isCancelled: isCancelled ?? this.isCancelled,
       phaseIndex: phaseIndex ?? this.phaseIndex,
+      turnsPlayed: turnsPlayed ?? this.turnsPlayed,
       isBoss: isBoss ?? this.isBoss,
       loot: loot ?? this.loot,
       summonerId: summonerId ?? this.summonerId,
@@ -277,6 +382,9 @@ class EnemyInstance {
       coefficient: coefficient ?? this.coefficient,
       attackRatio: attackRatio ?? this.attackRatio,
       hpBonusRatio: hpBonusRatio ?? this.hpBonusRatio,
+      hpExponent: hpExponent ?? this.hpExponent,
+      attackExponent: attackExponent ?? this.attackExponent,
+      ownAttack: ownAttack ?? this.ownAttack,
       openTierSteps: openTierSteps ?? this.openTierSteps,
       isChampion: isChampion ?? this.isChampion,
       isElite: isElite ?? this.isElite,

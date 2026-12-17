@@ -1,6 +1,6 @@
 # Brief — Mère des araignées (araignee, boss)
 
-**État :** **livré sur la grille fine ×1, design, taille et ombre validés par le propriétaire le 15/12/2026** (étape 7, dans l'arc, entre deux Araignées venimeuses, sur la forêt, le donjon et le cimetière), à 640 de large : la créature fait 639 × 384, l'ombre sous tout le corps (`--ombre-corps`). Figure : la graine 646412 du tour 2, l'abdomen de 458081 et les marques de 304157 greffés. Pas encore exportée dans le jeu. **Un seul sprite pour l'instant :** la phase 2 se tranchera avec ses mécaniques (le propriétaire, 15/12/2026). Reste à faire : le sprite de ses œufs, des ennemis à part.
+**État :** **livré sur la grille fine ×1, design, taille et ombre validés par le propriétaire le 15/12/2026** (étape 7, dans l'arc, entre deux Araignées venimeuses, sur la forêt, le donjon et le cimetière), à 640 de large : la créature fait 639 × 384, l'ombre sous tout le corps (`--ombre-corps`). Figure : la graine 646412 du tour 2, l'abdomen de 458081 et les marques de 304157 greffés. Exportée dans le jeu le 17/12/2026 (`assets/data/enemies/mere_araignees/`). **Un seul sprite pour l'instant :** la phase 2 se tranchera avec ses mécaniques (le propriétaire, 15/12/2026). Reste à faire : le sprite de ses œufs, des ennemis à part.
 
 ## 1. Identité
 

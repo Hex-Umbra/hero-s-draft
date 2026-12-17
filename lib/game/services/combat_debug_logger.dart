@@ -53,7 +53,7 @@ class CombatDebugLogger {
     for (final enemy in encounter.enemies) {
       final data = enemy.data;
       final champion = enemy.isChampion ? ' champion' : '';
-      final enemyLine = '  - ${data.nameEn} (Tier ${data.tier})$champion,'
+      final enemyLine = '  - ${data.nameEn} (${data.boss != null ? 'boss' : 'Tier ${data.tier}'})$champion,'
           ' m ${enemy.coefficient.toStringAsFixed(3)},'
           ' attaque ${enemy.attackCoefficient.toStringAsFixed(3)},'
           ' pv ${enemy.hpCoefficient.toStringAsFixed(3)},'

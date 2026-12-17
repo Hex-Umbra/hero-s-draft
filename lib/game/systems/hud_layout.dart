@@ -37,6 +37,12 @@ const double hudTopIconY = 28;
 const double hudTopIconRight = 48;
 const double hudTopIconPitch = 56;
 const Offset hudActLevelAnchor = Offset(20, 22);
+const double hudActLevelFontSize = 20;
+
+/// La demi-cible d'une icône du haut, en pixels logiques, et l'écart qu'un
+/// élément posé entre le libellé de l'acte et ces icônes garde avec eux.
+const double hudTopIconHalfTarget = 24;
+const double hudTopCenterGap = 8;
 
 /// La demi-largeur de l'éventail de la main : l'orbe, son rayon et 16 de marge.
 const double handHalfWidth = hudOrbOffsetX - hudOrbRadius - 16;
@@ -95,6 +101,24 @@ class HudLayout {
       actLevelAnchor: hudActLevelAnchor * u,
     );
   }
+}
+
+/// La place libre en haut de l'écran de part et d'autre de son milieu, en px
+/// réf de HUD, entre le libellé de l'acte, long de [labelWidth], et les icônes
+/// (bestiaire, vague 10, A34).
+({double left, double right}) hudTopCenterRoom(
+  Size screen, {
+  required double labelWidth,
+}) {
+  final layout = HudLayout.of(screen);
+  final middle = screen.width / 2;
+  final icons = layout.topIconCenters.last.dx - hudTopIconHalfTarget;
+  return (
+    left: (middle - layout.actLevelAnchor.dx) / layout.u -
+        labelWidth -
+        hudTopCenterGap,
+    right: (icons - middle) / layout.u - hudTopCenterGap,
+  );
 }
 
 /// Où se pose l'infobulle d'une carte (B125) : du côté opposé à la carte, et

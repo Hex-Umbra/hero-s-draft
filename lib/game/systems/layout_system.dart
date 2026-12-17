@@ -57,10 +57,16 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     game.refreshHover();
   }
 
+  /// Vrai dès qu'un boss a pris place : les ennemis glissent vers leurs places
+  /// neuves jusqu'à la fin du combat, boss mort compris.
+  bool _bossFight = false;
+
   /// Pose les ennemis sur l'arc (spec P-05 vague 3 bis, §5.3) : leurs pieds,
-  /// le facteur commun `k`, le rang de profondeur de chacun (A6). Le seul
-  /// écrivain de la place d'un ennemi.
-  void repositionEnemies() {
+  /// le facteur commun `k`, le rang de profondeur de chacun (A6). Tant qu'un
+  /// boss vit, il tient le centre et les autres se rangent autour de lui
+  /// (bestiaire, vague 10, A31) ; [resized] vrai, l'écran a changé : chacun
+  /// saute à sa place. Le seul écrivain de la place d'un ennemi.
+  void repositionEnemies({bool resized = false}) {
     final enemyCards = game.enemyCards;
     if (enemyCards.isEmpty) {
       // Le dernier ennemi vient de partir : il ne reste pas survolé.
@@ -69,21 +75,37 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     }
 
     final unit = game.boardUnit;
-    ArcPlacement placeAll(List<EnemyCard> cards) => placeOnArc(
-          [
-            for (final enemy in cards)
-              ArcEntity(
-                left: enemy.metrics.left.toDouble(),
-                right: enemy.metrics.right.toDouble(),
-                height: enemy.metrics.height.toDouble(),
-                stack: EnemyStackLayout.stackFor(enemy.markPixels),
-                scale: enemy.growth,
-              ),
-          ],
-          bandHalfWidth: arcBandHalfWidth(game.size.x, unit.s),
-          guard: game.boardGuard,
-        );
+    ArcPlacement placeAll(List<EnemyCard> cards) {
+      final entities = [
+        for (final enemy in cards)
+          ArcEntity(
+            left: enemy.metrics.left.toDouble(),
+            right: enemy.metrics.right.toDouble(),
+            height: enemy.metrics.height.toDouble(),
+            stack: enemy.arcStack,
+            scale: enemy.growth,
+          ),
+      ];
+      final bandHalfWidth = arcBandHalfWidth(game.size.x, unit.s);
+      final boss = cards.indexWhere((enemy) => enemy.holdsCenter);
+      return boss < 0
+          ? placeOnArc(
+              entities,
+              bandHalfWidth: bandHalfWidth,
+              guard: game.boardGuard,
+            )
+          : placeAroundBoss(
+              entities,
+              boss: boss,
+              bandHalfWidth: bandHalfWidth,
+              screenHalfWidth: game.size.x / (2 * unit.s),
+              stackHalfWidth: enemyBarSize.width / 2,
+              guard: game.boardGuard,
+            );
+    }
+
     final placement = placeAll(enemyCards);
+    if (enemyCards.any((enemy) => enemy.holdsCenter)) _bossFight = true;
     var places = placement.feet;
     var k = placement.k;
 
@@ -111,7 +133,11 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     final ranks = depthRanks([for (final feet in places) feet.dy]);
     for (var i = 0; i < enemyCards.length; i++) {
       final feet = unit.toScreen(places[i], screenWidth: game.size.x);
-      enemyCards[i].place(Vector2(feet.dx, feet.dy), depth: ranks[i]);
+      enemyCards[i].place(
+        Vector2(feet.dx, feet.dy),
+        depth: ranks[i],
+        glide: _bossFight && !resized,
+      );
     }
 
     // Le plateau vient de changer sous un pointeur peut-être immobile :

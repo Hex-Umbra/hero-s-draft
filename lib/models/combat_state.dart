@@ -68,6 +68,12 @@ class CombatState {
   /// tous tirent.
   final List<String>? phaseActorIds;
 
+  /// Les ennemis que le passage d'un autre a fait entrer pendant la phase
+  /// ennemie ouverte (bestiaire, vague 10, A20) : ils n'y agissent pas, et
+  /// gardent l'intention qu'ils ont tirée en entrant. Vide à l'ouverture de
+  /// chaque phase ennemie.
+  final Set<String> phaseEntrantIds;
+
   CombatState({
     List<EnemyInstance> enemies = const [],
     List<EnemyInstance> pendingEnemies = const [],
@@ -83,12 +89,14 @@ class CombatState {
     this.fireWaveReport,
     this.scale = const CombatScale(),
     List<String>? phaseActorIds,
+    Set<String> phaseEntrantIds = const {},
   })  : enemies = List.unmodifiable(enemies),
         pendingEnemies = List.unmodifiable(pendingEnemies),
         defeatedEnemies = List.unmodifiable(defeatedEnemies),
         signaturesReadyOn = Map.unmodifiable(signaturesReadyOn),
         phaseActorIds =
-            phaseActorIds == null ? null : List.unmodifiable(phaseActorIds);
+            phaseActorIds == null ? null : List.unmodifiable(phaseActorIds),
+        phaseEntrantIds = Set.unmodifiable(phaseEntrantIds);
 
   CombatState copyWith({
     List<EnemyInstance>? enemies,
@@ -105,6 +113,7 @@ class CombatState {
     FireWaveReport? fireWaveReport,
     CombatScale? scale,
     List<String>? phaseActorIds,
+    Set<String>? phaseEntrantIds,
     bool clearSelectedEnemy = false,
     bool clearFireWaveReport = false,
     bool clearPhaseActorIds = false,
@@ -131,6 +140,7 @@ class CombatState {
       phaseActorIds: clearPhaseActorIds
           ? null
           : (phaseActorIds ?? this.phaseActorIds),
+      phaseEntrantIds: phaseEntrantIds ?? this.phaseEntrantIds,
     );
   }
 

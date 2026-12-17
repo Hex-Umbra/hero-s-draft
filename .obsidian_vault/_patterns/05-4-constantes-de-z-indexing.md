@@ -1,6 +1,6 @@
 ### 5.4. Constantes de Z-Indexing (`GameConstants`)
 
-**Vérifié le 2026-11-30** sur la branche `feat/v0.6.3-langage-des-intentions`
+**Vérifié le 2026-12-17** sur la branche `feat/v0.7.0-boss`, une constante de plus ; avant elle, le 2026-11-30 sur la branche `feat/v0.6.3-langage-des-intentions`
 (`lib/game/game_constants.dart`), où la mise en scène était livrée, fusionnée depuis dans `main` le
 2026-11-30 par la PR #64 ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)).
 Il n'existe ni `priorityHero` ni `priorityEnemy` : le héros est à 0 (`CombatEntity.restPriority`), un
@@ -12,6 +12,7 @@ ennemi à `priorityEnemyDepthBase` + son rang de profondeur (`EnemyCard.restPrio
 | `priorityFrostVignette` | -50 | Givre aux coins de l'écran (héros gelé) : au-dessus du décor, sous les entités |
 | `priorityEnemyDepthBase` | -40 | Les ennemis, -40 + rang (`depthRanks`, A6) : le plus haut sur l'arc, le plus loin, dessous ; tous sous le héros |
 | *(aucune constante)* | 0 | `HeroCard` au repos |
+| `priorityBossBar` | 4 | La barre d'un boss, en haut de l'écran (vague 10 — [ADR-140](../_adr/ADR-140-les-boss.md)) : au-dessus du plateau, sous le tiroir des statuts |
 | `priorityStatusDrawer` | 5 | Les statuts cachés de l'ennemi survolé (A20) : au-dessus des entités, sous la main |
 | `priorityMedallion` | 9 | Les médaillons des signatures, sous la main remontée |
 | `priorityCardBase` | 10 | Cartes en main (+ index) |

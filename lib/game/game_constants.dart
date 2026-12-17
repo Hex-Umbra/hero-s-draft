@@ -38,6 +38,12 @@ class GameConstants {
   /// Agrandissement et fondu du voile, à l'aller comme au retour.
   static const double inspectionSeconds = 0.15;
 
+  // --- PLATEAU D'UN COMBAT DE BOSS ---
+  /// La barre du boss, au-dessus du plateau, sous le tiroir des statuts.
+  static const int priorityBossBar = 4;
+  /// Le glissement d'un ennemi vers sa place neuve sur l'arc.
+  static const double arcGlideSeconds = 0.3;
+
   // --- CARD DIMENSIONS ---
   static const double cardWidth = handCardWidth;
   static const double cardHeight = handCardHeight;

@@ -119,7 +119,7 @@ asynchrone séquentiel :
 4. **Pour chaque action de `onEnemyActions()`** : la carte de l'ennemi est cherchée par son id ; selon
    l'indice — `frozen` : `frozenTurnAnimation()` et le délai des secousses ; `strike` : le moment
    `enemyAttack` et `dashAnimation()` ; `guard` ou `empower` : `buffAnimation(cue)` (icône `defend` ou
-   `buff`) —, puis `onResolveEnemyIntent(enemyId)` et le délai d'après résolution. **Une carte
+   `buff`) ; `cancelled` (vague 10) : rien ne s'anime —, puis `onResolveEnemyIntent(enemyId)` et le délai d'après résolution. **Une carte
    introuvable n'anime rien, et l'action se résout quand même** (D10 du plan).
 5. `onEndEnemyTurn()` → re-roll intentions, retour phase joueur
 

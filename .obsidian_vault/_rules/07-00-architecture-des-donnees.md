@@ -38,6 +38,10 @@ Depuis la vague 6 du bestiaire, sur sa branche, un dossier d'ennemi peut porter 
 ombre pour une phase (`gargouille_animee/sprite_eveil.png`, `sprite_eveil_shadow.png`), nommés par les
 chemins `spritePath`/`shadowPath` de la phase — [`_rules/02-5`](02-5-bestiaire.md),
 [ADR-131](../_adr/ADR-131-les-phases-d-un-ennemi.md).
+**Depuis la vague 10** ([ADR-140](../_adr/ADR-140-les-boss.md)), un boss nomme son lieu
+(`"boss": "forest"`), sans `tier` ni `place`, et porte `head.png` (`headPath`, refusé ailleurs) ; un lieu
+sans boss fait échouer le chargement. Un ennemi peut dire `summonedOnly` et `feminine_fr`, l'accord de son
+nom dans les phrases françaises.
 
 > [!NOTE]
 > **Les cadres de tier et les lieux** (vague 2 du bestiaire, fusionnée dans `main` par la PR #62 — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)) : `tier_frames.json` est un document plat obligatoire (cinq tiers ; un tier d'ennemi sans cadre fait échouer le démarrage), `locations/<id>/` un dossier d'images lu dans le manifeste, sans JSON, avec un seul lieu admis. Mécanisme : [`_patterns/17-00`](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8.
@@ -60,7 +64,7 @@ avec les fautes des entités.
 [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) porte **les règles des rencontres** : la courbe
 du m par acte (`coefficient`), les multiplicateurs de nœud du m (`nodeMultipliers`), les ratios d'attaque
 (`attackRatios`), l'amortissement (`damping`), le bonus de PV (`hpBonus`), le nombre de places
-(`places`), le champion et le déroulé de sa sélection (`champion`, `champion.reveal`), le boss (`boss`),
+(`places`), le champion et le déroulé de sa sélection (`champion`, `champion.reveal`), les deux exposants des boss (`boss`),
 les actes d'ouverture, les décalages de nœud et la courbe de vie des tiers (`tiers`), la table de
 récompense, ses multiplicateurs de nœud et ses taux (`reward`), et la table des familles d'effets
 (`families`) — règles : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Lu par

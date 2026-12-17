@@ -124,6 +124,13 @@ class Combats(unittest.TestCase):
         self.assertTrue(c.vague_7)
         self.assertEqual((c.m_acte, c.recompense, c.places), (1.4, 60.0, 2))
 
+    def test_un_boss_sans_tier_ecrit_un_tiret(self):
+        ev = self.evenements(rencontre(
+            1, 1, "n1", "boss", [{"id": "mere", "tier": None, "hp": 100, "damage": 8}]))
+        (c,) = aj.combats_de(ev)
+        colonnes = aj._cellule_ennemis(c, {"mere": "Mère"})
+        self.assertEqual((colonnes[0], colonnes[1]), ("Mère", "—"))
+
     def test_l_ancien_format_n_est_pas_celui_de_la_vague_7(self):
         ev = self.evenements(
             rencontre(1, 1, "n1", "combat", [{"id": "rat", "tier": 1, "hp": 10, "damage": 3}]))

@@ -5,7 +5,8 @@ remplacé pour son moteur par [ADR-136](../_adr/ADR-136-la-difficulte-sans-budge
 B233). Elle remplace la difficulté dynamique d'[ADR-028](../_adr/ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md),
 le `CombatRating`, l'escalier d'acte et les plafonds par acte (ADR-066, ADR-070 à ADR-072). Décisions :
 les fichiers de lot [1](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md) (A1 à A38)
-et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md) (C1 à C19).*
+et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md) (C1 à C19). **Le boss
+a sa courbe depuis la vague 10** ([ADR-140](../_adr/ADR-140-les-boss.md)).*
 
 > [!IMPORTANT]
 > **Un combat ne lit plus le héros, et il n'a plus de budget.** La force d'un ennemi — son **m** — vient
@@ -18,14 +19,13 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    seule liste, celle des tiers. Au-delà du dernier acte d'ouverture, la pente reste la dernière ; m n'est
    jamais arrondi (bloc `coefficient`).
 
-2. **Le m d'un ennemi** (B229, B233 ; C3) = m de l'acte × le **nœud** (**×1** combat, **×1,5** élite,
-   **×2** boss ; `nodeMultipliers`) × **1,5** pour le champion d'élite (`champion.weight`, depuis le 2026-12-10, `735518c5` ;
-   2 depuis B234, 2,5 avant). Un ennemi `boss_` garde ses stats
-   écrites (m = 1, k = 0).
+2. **Le m d'un ennemi** (B229, B233 ; C3) = m de l'acte × le **nœud** (**×1** combat, **×1,5** élite ;
+   `nodeMultipliers`) × **1,5** pour le champion d'élite (`champion.weight`, depuis le 2026-12-10, `735518c5` ;
+   2 depuis B234, 2,5 avant). Un boss et ses petits prennent le m de l'acte, sans nœud (point 6).
    - PV = arrondi(valeur du fichier × m), au moins 1 — `hpBonus.ratio` vaut **1** depuis B235 (le
      coefficient reste 1 + ratio × (m − 1) ; à 0,7, B228, les PV ne prenaient que 0,7 du bonus de m) ;
      les PV de base du tier 1 sont à +50 % (B234) ; Puissance de frappe = arrondi(valeur du fichier × m ×
-     **ratio d'attaque du nœud**), au moins 1 — 1 au combat et au boss, **0,8 à l'élite** (B226,
+     **ratio d'attaque du nœud**), au moins 1 — 1 au combat, **0,8 à l'élite** (B226,
      `attackRatios`) ; ses effets suivent leur famille ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)).
 
    | Acte | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 10 | 11 | 16 | 21 | 25 |
@@ -33,12 +33,11 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    | m (combat) | 1,0 | 1,2 | 1,4 | 1,6 | 1,8 | 2,2 | 2,6 | 3,8 | 4,6 | 9,4 | 19,0 | 31,8 |
    | élite | 1,5 | 1,8 | 2,1 | 2,4 | 2,7 | 3,3 | 3,9 | 5,7 | 6,9 | 14,1 | 28,5 | 47,7 |
    | champion | 2,25 | 2,7 | 3,15 | 3,6 | 4,05 | 4,95 | 5,85 | 8,55 | 10,35 | 21,15 | 42,75 | 71,55 |
-   | boss | 2,0 | 2,4 | 2,8 | 3,2 | 3,6 | 4,4 | 5,2 | 7,6 | 9,2 | 18,8 | 38,0 | 63,6 |
 
 3. **Le nombre, en places** (B230 ; C5). Un entier uniforme entre le minimum
    **1 + ⌊(acte − 1) / 3⌋** et le maximum **1 + ⌊(acte − 1) / 2⌋**, le minimum borné au maximum
    (`places.minEvery`, `maxEvery`) : actes 1 et 2, un ennemi ; acte 3, 1 ou 2 ; acte 4, 2 ; acte 7, 3 ou
-   4 ; acte 10, 4 ou 5. **L'élite tire ses places comme le combat** ; le boss reste seul. Aucun ennemi
+   4 ; acte 10, 4 ou 5. **L'élite tire ses places comme le combat** ; un nœud de boss n'en tire aucune. Aucun ennemi
    livré ne porte de demi-place depuis que le Rat tient une place entière (B225) ; un ennemi de deux places
    (un invocateur et ses invoqués réservés, son **empreinte**) ne sort que s'il en reste deux. Au-delà de
    cinq places, le surplus va en réserve (point 8).
@@ -47,8 +46,8 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    B208, B210, B216 ; C6 à C9). Pour chaque place, un tier est tiré selon son poids, parmi les tiers qui
    ont un ennemi qui tient dans les places restantes, puis un ennemi de ce tier, uniforme. Pas de repli :
    le tier 1 pèse toujours.
-   - **L'acte de tier** d'un nœud = son acte + **0** au combat, **+3** à l'élite, **+3** au boss
-     (`tiers.nodeActOffsets`) : l'élite et le boss voient leurs tiers trois actes en avance. Le fondu,
+   - **L'acte de tier** d'un nœud = son acte + **0** au combat, **+3** à l'élite
+     (`tiers.nodeActOffsets`) : l'élite voit ses tiers trois actes en avance. Le fondu,
      l'âge et k s'y lisent tous trois.
    - **Les ouvertures** : un tier s'ouvre à l'acte **6, 11, 16, 21** (tiers 2 à 5).
    - **Le poids** = fondu × max(plancher, 0,9^max(0, âge − 8)) ; le **fondu** vaut 0 un acte avant
@@ -59,7 +58,7 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
      places aux tiers 1 à 5. L'élite de l'acte 3 tire déjà le tier 2 à mi-poids.
    - **k**, les crans de tier ouvert = (le nombre de tiers ouverts à l'acte de tier − le tier de
      l'ennemi), au moins 0, × `openStep` (1) : le premier +1 d'un ennemi du tier 1 vient à l'acte 6 au
-     combat, à l'acte 3 à l'élite et au boss.
+     combat, à l'acte 3 à l'élite.
    - Un ennemi dont le tier n'a pas d'acte d'ouverture est refusé au chargement.
 
 5. **Le champion d'élite** (B206, B217). Un ennemi tiré au hasard **parmi ceux qui entrent sur le
@@ -67,12 +66,14 @@ et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md
    qu'un Squelette d'escorte — le pari est voulu. Aux actes 1 et 2, l'élite d'un seul ennemi est un
    champion seul. Sa sélection à l'écran : [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md).
 
-6. **Le boss** (B208, B218). Un seul ennemi, à m × 2, ses tiers à son acte de tier, d'une place au
-   moins ; d'une place, le Rat entre à son tirage (B225) jusqu'aux boss écrits de la `0.7.0`, dont les
-   ennemis de tier boss remplaceront ses ratios, provisoires.
+6. **Le boss** (B288, B306, B307). Un seul ennemi : celui que nomme le nœud, sinon un boss du lieu tiré
+   au hasard. Son m est celui de l'acte, sans nœud ; ses PV et son Armure prennent **m^2**, ses coups
+   **m^0,5** (`boss.hpExponent`, `boss.attackExponent`), sans bonus de PV ni ratio d'attaque ; k compte
+   les tiers ouverts au-delà du premier, à l'acte même. Ses petits suivent les mêmes m, exposants et k —
+   [`_rules/02-5-2`](02-5-2-les-boss.md).
 
 7. **Un invoqué, l'ennemi seul** (B175, B178 ; C17). Un invoqué prend le m, le k et la table de son
-   invocateur et ne rapporte rien ; personne ne le paie. Un ennemi seul — celui qu'ajoute le menu de debug,
+   invocateur — les exposants aussi, chez un boss — et ne rapporte rien ; personne ne le paie. Un ennemi seul — celui qu'ajoute le menu de debug,
    le Gobelin du tutoriel — prend le m de son nœud, sans champion, et **toute la récompense du nœud**.
 
 8. **L'XP et l'or : la récompense, partagée au prorata du m** (B232, qui remplace l'XP sur le budget ;

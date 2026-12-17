@@ -5,9 +5,11 @@ enum EnemyActionCue {
   strike,
   guard,
   empower,
-  frozen;
+  frozen,
+  cancelled;
 
-  /// `frozen` pour un ennemi gelé, avec ou sans intention ; sinon `strike` si
+  /// `frozen` pour un ennemi gelé, avec ou sans intention ; `cancelled` si son
+  /// coup ne part pas (bestiaire, vague 10, A28) ; sinon `strike` si
   /// l'intention courante porte un `damage`, un `break_armor` ou une marque
   /// (bestiaire, vague 9, A33), `guard` si elle porte de l'Armure, `empower`
   /// sinon ; `null` sans intention ni gel : l'ennemi n'agit pas. Elle lit
@@ -17,6 +19,7 @@ enum EnemyActionCue {
     if (enemy.skipsAction) return frozen;
     final intent = enemy.currentIntent;
     if (intent == null) return null;
+    if (enemy.isCancelled) return cancelled;
     final types = [for (final effect in intent.effects) effect.effect.type];
     if (types.contains('damage') ||
         types.contains('break_armor') ||

@@ -13,22 +13,28 @@ abstract final class PhaseNotch {
 
   /// Peint l'encoche de chaque fraction de [fractions] sur la barre [bar].
   /// [px] est la taille d'un pixel de la maquette dans le repère du canevas ;
-  /// la longueur des traits suit la hauteur de la barre.
+  /// la longueur des traits suit la hauteur de la barre. À moins de
+  /// [clearHalfWidth] du milieu, l'encoche tombe sur le texte des PV et ne
+  /// garde que sa pointe (vague 10, B309).
   static void paint(
     Canvas canvas,
     Rect bar,
     List<double> fractions,
-    double px,
-  ) {
+    double px, {
+    double clearHalfWidth = 0,
+  }) {
     if (fractions.isEmpty) return;
     final ink = Paint()..color = _ink;
     final cream = Paint()..color = _cream;
     final segment = max(4 * px, 0.22 * bar.height);
     for (final fraction in fractions) {
       final x = bar.left + bar.width * fraction;
+      final bare = (x - bar.center.dx).abs() < clearHalfWidth;
       for (final (top, bottom) in [
-        (bar.top - px, bar.top + segment),
-        (bar.bottom - segment, bar.bottom + px),
+        if (!bare) ...[
+          (bar.top - px, bar.top + segment),
+          (bar.bottom - segment, bar.bottom + px),
+        ],
       ]) {
         canvas
           ..drawRect(Rect.fromLTRB(x - 2 * px, top, x + 2 * px, bottom), ink)

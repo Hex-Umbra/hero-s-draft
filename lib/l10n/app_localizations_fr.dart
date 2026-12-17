@@ -226,6 +226,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get legendBossRelic => 'Boss (Récompense Relique)';
 
   @override
+  String get legendBossHead => 'La tête : le boss à affronter';
+
+  @override
+  String get legendRewardCards => 'Récompense : Cartes';
+
+  @override
+  String get legendRewardXp => 'Récompense : XP & Or x3';
+
+  @override
+  String get legendRewardRelic => 'Récompense : Relique';
+
+  @override
+  String get bossRewardCards => 'Récompense Cartes';
+
+  @override
+  String get bossRewardXp => 'XP x3';
+
+  @override
+  String get bossRewardRelic => 'Récompense Relique';
+
+  @override
+  String tooltipBossNamed(String name, String reward) {
+    return '$name ($reward)';
+  }
+
+  @override
   String get tooltipCombatTitle => 'Combat Normal';
 
   @override
@@ -1008,14 +1034,19 @@ class AppLocalizationsFr extends AppLocalizations {
     int current,
     int max,
     int value,
+    String gender,
   ) {
-    String _temp0 = intl.Intl.pluralLogic(
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'feminine': 'une',
+      'other': 'un',
+    });
+    String _temp1 = intl.Intl.pluralLogic(
       value,
       locale: localeName,
       other: '$value $summoned',
-      one: 'un $summoned',
+      one: '$_temp0 $summoned',
     );
-    return 'À son tour, $enemy invoquera $_temp0 à ses côtés (il en a $current sur $max).';
+    return 'À son tour, $enemy invoquera $_temp1 à ses côtés ($current sur $max).';
   }
 
   @override
@@ -1101,6 +1132,88 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentCountdown(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value tours',
+      one: '1 tour',
+      zero: '0 tour',
+    );
+    return 'Éclosion : $_temp0';
+  }
+
+  @override
+  String intentHatchSentence(
+    int value,
+    String gender,
+    String hatchling,
+    int hp,
+    int attack,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value tours',
+      one: '1 tour',
+      zero: '0 tour',
+    );
+    String _temp1 = intl.Intl.selectLogic(gender, {
+      'feminine': 'une',
+      'other': 'un',
+    });
+    return 'Dans $_temp0, $_temp1 $hatchling en sortira : $hp PV, attaque $attack. Chaque œuf détruit l\'affaiblit.';
+  }
+
+  @override
+  String intentDevour(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '+$value PV',
+      zero: '0 PV',
+    );
+    return 'Festin : $_temp0';
+  }
+
+  @override
+  String intentDevourSentence(String target) {
+    return 'Dévorera un petit ($target) et regagnera ses PV restants.';
+  }
+
+  @override
+  String intentNoPreyBlow(String name, String damage, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Sans petit, $name : $damage dégâts.',
+      one: 'Sans petit, $name : 1 dégât.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intentPreyLostBlow(String name, String damage, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Perd son tour. Au suivant, $name : $damage dégâts.',
+      one: 'Perd son tour. Au suivant, $name : 1 dégât.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get intentNoPreySentence => 'N\'aura plus de petit à dévorer.';
+
+  @override
+  String get intentNeedsArmor =>
+      'Annulé s\'il ne lui reste plus d\'Armure à la fin de votre tour.';
+
+  @override
+  String get intentCancelled => 'Sans Armure, ce coup ne partira pas.';
+
+  @override
   String intentMultiAttackExplanation(String enemy, int value, int hits) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1148,6 +1261,19 @@ class AppLocalizationsFr extends AppLocalizations {
           'À son tour, $enemy attaquera le héros pour $value dégâts et se soignera de $percent % des PV qu\'il lui fera perdre.',
       one:
           'À son tour, $enemy attaquera le héros pour 1 dégât et se soignera de $percent % des PV qu\'il lui fera perdre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String intentAttackCoverExplanation(String enemy, int value, int amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'À son tour, $enemy attaquera le héros pour $value dégâts et gagnera $amount d\'Armure.',
+      one:
+          'À son tour, $enemy attaquera le héros pour 1 dégât et gagnera $amount d\'Armure.',
     );
     return '$_temp0';
   }
@@ -1691,6 +1817,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNameMark => 'Marque';
 
   @override
+  String get intentNameCountdown => 'Éclosion';
+
+  @override
+  String get intentNameDevour => 'Festin';
+
+  @override
   String get intentNamePiercingAttack => 'Attaque perçante';
 
   @override
@@ -1736,8 +1868,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String sheetIntentSummon(String summoned, int current, int max) {
-    return 'Invoquera un $summoned à ses côtés (il en a $current sur $max).';
+  String sheetIntentSummon(
+    String summoned,
+    int current,
+    int max,
+    String gender,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'feminine': 'une',
+      'other': 'un',
+    });
+    return 'Invoquera $_temp0 $summoned à ses côtés ($current sur $max).';
   }
 
   @override
@@ -1835,6 +1976,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String sheetIntentAttackCover(int value, int amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other:
+          'Attaquera le héros pour $value dégâts et gagnera $amount d\'Armure.',
+      one: 'Attaquera le héros pour 1 dégât et gagnera $amount d\'Armure.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String sheetIntentAttackSteal(int value, int gold) {
     String _temp0 = intl.Intl.pluralLogic(
       value,
@@ -1926,6 +2079,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetPhaseNext(int below, String name, String intents) {
     return 'Sous $below % de ses PV, $name : $intents';
+  }
+
+  @override
+  String sheetPhaseSisters(int below, String withMinion, String without) {
+    return 'Sous $below % de ses PV : $withMinion s\'il lui reste un petit, sinon $without.';
   }
 
   @override

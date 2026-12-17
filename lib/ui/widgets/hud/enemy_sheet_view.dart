@@ -6,6 +6,7 @@ import '../../../game/systems/phase_rules.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
+import '../../../models/data/enemy_phase_data.dart';
 import '../../../models/data/target_selector.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
@@ -93,15 +94,26 @@ class EnemySheetView {
       maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
       might: l10n.sheetMight(enemy.effectiveMight),
-      pips: IntentPips.of(intent, skipped: skippingCharge != null, l10n: l10n),
+      pips: IntentPips.of(intent, skipped: enemy.losesAction, l10n: l10n),
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
       intentSentence: switch (intent) {
         null => l10n.sheetIntentWaiting,
         _ when skippingCharge != null => l10n.intentSkipped(
             charges[skippingCharge]?.brokenName(locale) ?? ''),
-        _ => IntentTexts.pierced(
+        _ when enemy.isCancelled => l10n.intentCancelled,
+        _ when intent.lead.isCountdown => IntentTexts.hatchSentence(
             l10n,
             intent.lead,
+            IntentTexts.hatchlingOf(enemy, locale)!,
+          ),
+        _ when intent.lead.isDevour => IntentTexts.devourSentence(
+            l10n,
+            IntentTexts.targetNameOf(enemy, board, locale),
+            IntentTexts.noPreyBlowOf(enemy, l10n),
+          ),
+        _ => IntentTexts.finished(
+            l10n,
+            intent,
             _sentence(
               intent,
               l10n,
@@ -241,7 +253,8 @@ class EnemySheetView {
   }
 
   /// Une option, à la valeur effective de [enemy] : son nom et sa valeur
-  /// compacte si elle en porte un, sinon le libellé de son genre (B180).
+  /// compacte si elle en porte un, sinon le libellé de son genre (B180) ; un
+  /// Festin, dont le montant est celui de sa proie, se cite par son seul nom.
   /// [next] est l'intention qui la suit dans sa liste, que lit un élan (vague
   /// 9, A5).
   static String _label(
@@ -251,8 +264,10 @@ class EnemySheetView {
     String locale, {
     EnemyIntent? next,
   }) {
+    if (intent.lead.isDevour) return IntentTexts.bareName(l10n, intent);
     final effective = enemy.effectiveIntentOf(intent, next: next);
-    final name = intent.nameOf(locale);
+    final name = intent.nameOf(locale) ??
+        (intent.lead.isWindUp ? IntentTexts.title(l10n, intent) : null);
     return name == null
         ? IntentTexts.label(l10n, effective)
         : '$name ${IntentTexts.compactValue(effective.lead, l10n)}';
@@ -260,7 +275,10 @@ class EnemySheetView {
 
   /// Les lignes de phase de [enemy] (B188, A19 à A21) : dans une phase, « 💢
   /// En rage : … » ; puis, s'il en a une devant lui, la suivante seule,
-  /// « Sous 50 % de ses PV, la rage : … ».
+  /// « Sous 50 % de ses PV, la rage : … » — une ligne par seuil : de deux phases
+  /// sœurs, ce qui ouvre chacune, « Sous 50 % de ses PV : Festin s'il lui reste un
+  /// petit, sinon Morsure furieuse. » (vague 10, A16, A39). Une phase muette n'en
+  /// écrit pas (A37).
   static List<String> _phaseLines(
     EnemyInstance enemy,
     AppLocalizations l10n,
@@ -268,32 +286,56 @@ class EnemySheetView {
   ) {
     final phases = enemy.data.phases;
     final index = enemy.phaseIndex;
+    final next = PhaseRules.ahead(enemy).firstOrNull;
     return [
-      if (index > 0)
+      if (index > 0 && !phases[index - 1].isMute)
         l10n.sheetPhaseCurrent(
-          phases[index - 1].icon,
+          phases[index - 1].icon!,
           phases[index - 1].stateOf(locale),
           _phaseIntents(enemy, index, l10n, locale),
         ),
-      if (index < phases.length)
-        l10n.sheetPhaseNext(
-          phases[index].below,
-          phases[index].nameOf(locale),
-          _phaseIntents(enemy, index + 1, l10n, locale),
-        ),
+      if (next != null && !phases[next - 1].isMute)
+        phases[next - 1].when == PhaseCondition.hasMinion
+            ? l10n.sheetPhaseSisters(
+                phases[next - 1].below,
+                _openingName(enemy, next, l10n),
+                _openingName(enemy, next + 1, l10n),
+              )
+            : l10n.sheetPhaseNext(
+                phases[next - 1].below,
+                phases[next - 1].nameOf(locale),
+                _phaseIntents(enemy, next, l10n, locale),
+              ),
     ];
   }
 
-  /// La liste de la phase [phase] de [enemy], à la valeur effective : un
-  /// cycle s'énumère, joint par « , puis », et une seule intention finit par
-  /// « , à chaque tour » (A19) ; une liste tirée ou sous condition se lit par
-  /// sa règle (A20), énumérée si elle n'en a pas.
+  /// Le nom de ce que [enemy] joue en entrant dans la phase [phase].
+  static String _openingName(
+    EnemyInstance enemy,
+    int phase,
+    AppLocalizations l10n,
+  ) =>
+      IntentTexts.bareName(
+        l10n,
+        [...enemy.data.openingAt(phase), ...enemy.data.intentsAt(phase)].first,
+      );
+
+  /// La liste de la phase [phase] de [enemy], à la valeur effective : son
+  /// ouverture d'abord, tant qu'elle n'est pas jouée (vague 10, A39), puis le
+  /// cycle, joint par « , puis », où une seule intention finit par « , à chaque
+  /// tour » (A19) ; une liste tirée ou sous condition se lit par sa règle (A20),
+  /// énumérée si elle n'en a pas, l'ouverture en phrase à part.
   static String _phaseIntents(
     EnemyInstance enemy,
     int phase,
     AppLocalizations l10n,
     String locale,
   ) {
+    final written = enemy.data.openingAt(phase);
+    final isPlayed = phase == enemy.phaseIndex &&
+        enemy.intentStep >= written.length &&
+        !written.contains(enemy.currentIntent);
+    final opening = isPlayed ? const <EnemyIntent>[] : written;
     final intents = enemy.data.intentsAt(phase);
     final rule = _rule(
       enemy,
@@ -302,34 +344,40 @@ class EnemySheetView {
       l10n,
       locale,
     );
-    if (rule != null) return rule;
+    final inOrder = [...opening, ...intents];
     final labels = [
-      for (final (index, intent) in intents.indexed)
+      for (final (index, intent) in inOrder.indexed)
         _label(
           enemy,
           intent,
           l10n,
           locale,
-          next: intents.elementAtOrNull(index + 1),
+          next: inOrder.elementAtOrNull(index + 1),
         ),
     ];
-    return labels.length == 1
-        ? l10n.sheetPhaseEveryTurn(labels.single)
-        : l10n.sheetPhaseSequence(
-            labels.join(', ${l10n.sheetPhaseThen} '),
-          );
+    String joined(Iterable<String> labels) =>
+        labels.join(', ${l10n.sheetPhaseThen} ');
+    if (rule != null) {
+      return [
+        if (opening.isNotEmpty)
+          l10n.sheetPhaseSequence(joined(labels.take(opening.length))),
+        rule,
+      ].join(' ');
+    }
+    return intents.length == 1
+        ? l10n.sheetPhaseEveryTurn(joined(labels))
+        : l10n.sheetPhaseSequence(joined(labels));
   }
 
   /// La phrase de la fiche, sur le genre du premier effet (B13), ou, avec un
   /// complément, sur le genre de celui-ci ; une invocation dit son compte,
   /// [summon], lu sur l'instance ; un soutien nomme sa cible, [targetName],
-  /// ou dit la phrase sans cible. Un coup perçant la finit par
-  /// `IntentTexts.pierced`.
+  /// ou dit la phrase sans cible. `IntentTexts.finished` la finit.
   static String _sentence(
     EnemyIntent intent,
     AppLocalizations l10n,
     String Function(String id) statusName,
-    ({String name, int current, int max})? summon,
+    SummonLine? summon,
     String? targetName,
   ) {
     final value = intent.lead.effect.value;
@@ -355,6 +403,7 @@ class EnemySheetView {
           ),
         IntentFollow.drain => l10n.sheetIntentAttackDrain(value, amount),
         IntentFollow.steal => l10n.sheetIntentAttackSteal(value, amount),
+        IntentFollow.cover => l10n.sheetIntentAttackCover(value, amount),
       };
     }
     final hits = intent.lead.effect.hits;
@@ -375,7 +424,12 @@ class EnemySheetView {
       IntentKind.buff => l10n.sheetIntentBuff(value),
       IntentKind.breakArmor => l10n.sheetIntentBreakArmor(value),
       IntentKind.summon =>
-        l10n.sheetIntentSummon(summon!.name, summon.current, summon.max),
+        l10n.sheetIntentSummon(
+          summon!.name,
+          summon.current,
+          summon.max,
+          summon.gender,
+        ),
       IntentKind.heal when intent.lead.target == EnemyEffectTarget.self =>
         l10n.sheetIntentHealSelf(value),
       // Sans cible, la phrase de B268.
@@ -387,6 +441,11 @@ class EnemySheetView {
           : l10n.sheetIntentWindUp(value),
       IntentKind.mark =>
         l10n.sheetIntentMark(value, '${intent.lead.effect.duration!}'),
+      IntentKind.countdown || IntentKind.devour => throw ArgumentError.value(
+          intent,
+          'intent',
+          'sa phrase est celle de `IntentTexts`',
+        ),
     };
   }
 }

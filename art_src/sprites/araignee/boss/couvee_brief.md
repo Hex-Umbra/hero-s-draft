@@ -1,6 +1,6 @@
 # La Couvée — brief
 
-**État :** **livrée sur la grille fine ×1, design, tailles et ombre validés par le propriétaire le 16/12/2026** (étape 7, dans l'arc, autour de la Mère). Trois sprites, l'ombre large et transparente (`--ombre-corps`) : `couvee_3`, 126 × 77 ; `couvee_4`, 149 × 91 ; `couvee_5`, 174 × 94. Pas encore exportés dans le jeu. **Reste à trancher, avec les mécanismes de la Mère :** ce qui choisit la version.
+**État :** **livrée sur la grille fine ×1, design, tailles et ombre validés par le propriétaire le 16/12/2026** (étape 7, dans l'arc, autour de la Mère). Trois sprites, l'ombre large et transparente (`--ombre-corps`) : `couvee_3`, 126 × 77 ; `couvee_4`, 149 × 91 ; `couvee_5`, 174 × 94. Exportés dans le jeu le 17/12/2026 (`assets/data/enemies/couvee/`). **Reste à trancher, avec les mécanismes de la Mère :** ce qui choisit la version.
 
 Les œufs de la [Mère des araignées](mere_araignees_brief.md), des ennemis à part que le joueur peut attaquer (le propriétaire, 15/12/2026).
 

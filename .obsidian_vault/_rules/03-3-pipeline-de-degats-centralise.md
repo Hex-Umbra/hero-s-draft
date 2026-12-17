@@ -57,8 +57,8 @@ sont barrées.
 > **k** compte les crans de tier ouvert au-dessus du sien, à l'acte de tier du nœud
 > ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §2 et §4).
 > - **Famille attaque** — arrondi(valeur × m × ratio d'attaque du nœud), au moins 1 : la valeur de
->   `damage` (B226, le playtest du 08/12). Le ratio se lit dans `attackRatios` : **1 au combat et au
->   boss, 0,8 à l'élite** ; ce produit est le **coefficient d'attaque** de l'instance. Depuis la vague 8
+>   `damage` (B226, le playtest du 08/12). Le ratio se lit dans `attackRatios` : **1 au combat,
+>   0,8 à l'élite** ; ce produit est le **coefficient d'attaque** de l'instance. Depuis la vague 8
 >   ([ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)), aussi la Puissance donnée à un allié ; depuis la vague 9, la valeur de la marque.
 > - **Famille PV** — arrondi(valeur × m), au moins 1 : la valeur de `armor`, de `break_armor` et, depuis la vague 8, du soin vers un allié (`heal` → `ally`), puis, depuis la vague 9, du soin de soi (`heal` → `self`). Une ligne de `families` porte la cible : la valeur est celle du lanceur, jamais de la cible.
 > - **Famille amortie** (`damped`) — arrondi(valeur × m^exposant), au moins 1 : la valeur du Poison et du
@@ -68,6 +68,10 @@ sont barrées.
 >   morsure, et non 9.
 > - **Famille douce** — valeur + k : la valeur du Gel, de la Foudre et de la Puissance qu'un ennemi se donne ; la durée de la
 >   Faiblesse et de la Vulnérabilité.
+> - **Chez un boss et ses petits** (vague 10 — [ADR-140](../_adr/ADR-140-les-boss.md)), m est
+>   celui de l'acte, sans nœud : la famille attaque vaut × m^0,5, la famille PV × m^2 ; les autres ne changent
+>   pas. Un petit aux valeurs écrites chez le boss frappe de son `attack` au lieu de la valeur de sa fiche,
+>   en un seul arrondi.
 > - **Telle qu'écrite** : le vol de vie (un %), `steal_gold`, `summon`, la valeur de la Faiblesse et de la
 >   Vulnérabilité, la durée du Poison et celle de la marque, `hits`, `pierce`, les chances de trait.
 >

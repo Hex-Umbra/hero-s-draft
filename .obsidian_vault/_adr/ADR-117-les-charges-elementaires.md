@@ -39,6 +39,8 @@ tag du propriétaire. **Puis par la correction C1 d'ADR-121** : chaque charge d�
 une phrase courte, `summary_fr` / `summary_en`, obligatoire, que la fiche d'un ennemi écrit sous
 elle ; la description reste celle des infobulles des cartes.
 
+**Amendé le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : le seuil de Gel de 6 (`isBoss`) suit la donnée de l'ennemi, et non plus le combat : les petits d'un boss gèlent à 3 (B296).
+
 ### Contexte
 
 Sous le barème de P-1 (vague 5, ADR-111 D4), le Gel réduisait ce que l'ennemi inflige, comme la

@@ -9,6 +9,7 @@ import '../../models/data/enemy_data.dart';
 import '../../models/data/relic_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_trait.dart';
+import '../../models/map_node.dart';
 import '../../models/entity_stats.dart';
 import '../../models/signature_instance.dart';
 import '../../models/status_effect.dart';
@@ -17,6 +18,7 @@ import '../../services/save_service.dart' show RefReader;
 import '../systems/charge_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/pack_rules.dart';
+import '../systems/phase_rules.dart';
 import '../systems/signature_evolution_rules.dart';
 import 'effect_resolver.dart';
 import '../controllers/combat_controller.dart';
@@ -72,6 +74,30 @@ class DebugActions {
   static void advanceToNextAct(RefReader read) {
     if (!_allowed(read)) return;
     read(runProvider.notifier).advanceToNextWorld();
+  }
+
+  /// Choisit le boss [bossId] pour les nœuds de boss de la carte : il s'écrit
+  /// sur chacun, et la position se pose au repos d'avant, fait, d'où un boss
+  /// se tente aussitôt (A43). Rien sur une carte sans nœud de boss.
+  static void chooseBoss(RefReader read, String bossId) {
+    updateRun(read, (run) {
+      final bosses = {
+        for (final node in run.mapNodes)
+          if (node.type == MapNodeType.boss) node.id,
+      };
+      final leading = run.mapNodes
+          .where((node) => node.connections.any(bosses.contains))
+          .toList();
+      final before =
+          leading.where((node) => node.type == MapNodeType.rest).firstOrNull ??
+              leading.firstOrNull;
+      if (before == null) return run;
+      for (final node in run.mapNodes) {
+        if (bosses.contains(node.id)) node.bossId = bossId;
+      }
+      before.isCompleted = true;
+      return run.copyWith(currentNodeId: before.id);
+    });
   }
 
   /// Fait gagner exactement un niveau, par le **vrai** chemin.
@@ -197,8 +223,9 @@ class DebugActions {
   /// le seuil (`below × PV max ≤ 100` : le plus haut entier vaudrait 0, une
   /// mort) — le bouton du menu n'apparaît alors pas.
   static int? thresholdHp(EnemyInstance enemy) {
-    if (enemy.phaseIndex >= enemy.data.phases.length) return null;
-    final below = enemy.data.phases[enemy.phaseIndex].below;
+    final next = PhaseRules.ahead(enemy).firstOrNull;
+    if (next == null) return null;
+    final below = enemy.data.phases[next - 1].below;
     final hp = (below * enemy.stats.maxPv - 1) ~/ 100;
     return hp >= 1 ? hp : null;
   }
@@ -217,6 +244,42 @@ class DebugActions {
     if (hp == null) return;
     setEnemyHp(read, enemyId, hp);
   }
+
+  /// Fait éclore l'œuf [enemyId] sans attendre son compte, par la règle de
+  /// l'éclosion (A14) : l'espèce neuve, à pleins PV, une intention tirée. Rien
+  /// pour un ennemi qui n'éclôt pas, qui est absent ou mort.
+  static void hatch(RefReader read, String enemyId) {
+    if (!_allowed(read)) return;
+    final combat = read(combatProvider.notifier);
+    final state = combat.currentState;
+    final enemy = state.enemies.where((e) => e.id == enemyId).firstOrNull;
+    final hatching = enemy?.data.hatching;
+    if (enemy == null || hatching == null) return;
+    final born = CombatController.hatched(
+      enemy.copyWith(turnsPlayed: hatching.afterTurns),
+    );
+    if (born.data == enemy.data) return;
+    final board = [for (final e in state.enemies) e.id == enemyId ? born : e];
+    combat.updateState(
+      state.copyWith(
+        enemies: [
+          for (final e in board)
+            e.id == enemyId ? combat.rollIntent(e, board: board) : e,
+        ],
+      ),
+    );
+  }
+
+  /// Les ennemis que le menu propose d'ajouter : tout le bestiaire, la Couvée
+  /// comprise, sauf les boss, par tier puis par nom.
+  static List<EnemyData> spawnable(Iterable<EnemyData> catalogue) => [
+        for (final data in catalogue)
+          if (data.boss == null) data,
+      ]..sort(
+          (a, b) => a.tier != b.tier
+              ? a.tier.compareTo(b.tier)
+              : a.nameFr.compareTo(b.nameFr),
+        );
 
   static void killAllEnemies(RefReader read) {
     if (!_allowed(read)) return;

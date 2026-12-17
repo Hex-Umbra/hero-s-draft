@@ -21,7 +21,9 @@ class EncounterEnemy {
   });
 
   final String id;
-  final int tier;
+
+  /// Nul pour un boss, qui n'a pas de tier : le rapport écrit « — ».
+  final int? tier;
   final int hp;
   final int damage;
 
@@ -88,7 +90,7 @@ class EncounterRecord {
         for (final enemy in enemies)
           EncounterEnemy(
             id: enemy.data.id,
-            tier: enemy.data.tier,
+            tier: enemy.data.boss == null ? enemy.data.tier : null,
             hp: enemy.stats.maxPv,
             damage: enemy.stats.might,
             coefficient: enemy.coefficient,

@@ -350,19 +350,17 @@ void main() {
 
     expect(
       tooltip(fr, [leader]),
-      'À son tour, Meneur invoquera un Rat test à ses côtés (il en a 0 sur '
-      '2).',
+      'À son tour, Meneur invoquera un Rat test à ses côtés (0 sur 2).',
     );
     expect(
       tooltip(en, [leader]),
-      'On its turn, Leader will summon a Test Rat at its side (it has 0 of '
-      '2).',
+      'On its turn, Leader will summon a Test Rat at its side (0 of 2).',
     );
-    expect(tooltip(fr, [leader, r1]), contains('(il en a 1 sur 2)'));
-    expect(tooltip(en, [leader, r1]), contains('(it has 1 of 2)'));
-    expect(tooltip(fr, [leader, r1, r2]), contains('(il en a 2 sur 2)'));
-    expect(tooltip(fr, [leader, r2]), contains('(il en a 1 sur 2)'));
-    expect(tooltip(en, [leader, r2]), contains('(it has 1 of 2)'));
+    expect(tooltip(fr, [leader, r1]), contains('(1 sur 2)'));
+    expect(tooltip(en, [leader, r1]), contains('(1 of 2)'));
+    expect(tooltip(fr, [leader, r1, r2]), contains('(2 sur 2)'));
+    expect(tooltip(fr, [leader, r2]), contains('(1 sur 2)'));
+    expect(tooltip(en, [leader, r2]), contains('(1 of 2)'));
     expect(IntentTexts.summonOf(r1, 'fr'), isNull);
     expect(
       IntentTexts.explanation(
@@ -371,7 +369,7 @@ void main() {
         enemyName: 'Meneur',
         summon: IntentTexts.summonOf(leader, 'fr'),
       ),
-      'À son tour, Meneur invoquera 2 Rat test à ses côtés (il en a 0 sur 2).',
+      'À son tour, Meneur invoquera 2 Rat test à ses côtés (0 sur 2).',
     );
   });
 

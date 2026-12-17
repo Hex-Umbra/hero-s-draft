@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vague 10, le lot : quatre questions à trancher</title>
+<meta name="claude:search" content="Page de questions illustrée de maquettes pour le jeu Hero's Draft : la Mère des araignées gelée au tour du Festin, les icônes et les cris des phases des boss, les têtes des boss sur la carte, et l'écorce du Seigneur cornu qui casse. Chaque question a ses options, leurs coûts et une recommandation, puis une synthèse.">
+<style>
+/* Mise en page : celle de la page de questions de la vague 9 (2026-12-15), sans police téléchargée. */
+:root {
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --sunk: #e7e4dc;
+  --ink: #1d1c24;
+  --muted: #5d5a66;
+  --line: #d4cfc3;
+  --accent: #8a5a00;
+  --accent-soft: #fbefd5;
+  --cyan: #00727f;
+  --shot: #14131a;
+  --font-display: "Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; --shot: #0c0b10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px; margin: 0;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); letter-spacing: 0.01em; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-size: 0.95rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 4px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.q { padding-block: 36px 8px; border-bottom: 1px solid var(--line); display: grid; gap: 18px; scroll-margin-top: 12px; }
+.qhead { display: grid; gap: 8px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; letter-spacing: 0.08em; }
+.ask { font-size: 1.22rem; max-width: 72ch; }
+.context { color: var(--muted); max-width: 80ch; }
+.options { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; max-width: 94ch; }
+.options li { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+.letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.cost { display: block; color: var(--muted); font-size: 0.95rem; margin-top: 2px; }
+.cost b { color: var(--ink); }
+.pill { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; vertical-align: 2px; }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 14px 18px; display: grid; gap: 4px; max-width: 94ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-size: 0.95rem; }
+.assume { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 90ch; }
+.assume b { color: var(--ink); }
+ul.settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 94ch; }
+ul.settled li { display: grid; grid-template-columns: 4.2rem 1fr; gap: 12px; align-items: baseline; }
+ul.settled .ref { font-family: var(--font-mono); font-weight: 600; color: var(--accent); font-size: 0.9rem; }
+.swatch { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; vertical-align: -0.1em; border: 1px solid rgba(0,0,0,0.35); margin-right: 3px; }
+.grid { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; max-width: 100%; flex: 1 1 340px; }
+figure .frame { background: var(--shot); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.92rem; color: var(--muted); }
+figcaption b { color: var(--ink); }
+figure.wide { flex-basis: 100%; }
+figure.half { flex: 1 1 520px; }
+figure.zoom { flex: 1 1 300px; max-width: 520px; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.95rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.92rem; color: var(--muted); background: var(--sunk); }
+td.where { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+td.same { color: var(--muted); font-style: italic; }
+tr.known td { color: var(--muted); }
+table.summary { min-width: 560px; }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; white-space: nowrap; }
+.allreco { display: inline-grid; gap: 4px; padding: 14px 22px; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent-soft); max-width: 94ch; }
+.allreco .big { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--accent); letter-spacing: 0.02em; }
+footer { padding-block: 32px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 94ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+section.q > h3 { margin-top: 8px; }
+figure.third { flex: 1 1 300px; max-width: 577px; }
+figure.bulle { flex: 1 1 300px; max-width: 560px; }
+figure.fiche { flex: 1 1 300px; max-width: 400px; }
+figure.fiche.large { max-width: 520px; }
+.frames { display: grid; grid-template-columns: repeat(4, minmax(0, 260px)); gap: 14px; }
+@media (max-width: 720px) { .frames { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+table.nums, table.summary { min-width: 0; }
+table.nums td:not(:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { th, td { padding: 8px 7px; } table.nums { font-size: 0.82rem; } }
+td.where { white-space: normal; min-width: 8.5rem; }
+td i { color: var(--muted); }
+.found { border: 1px solid var(--line); border-left: 3px solid var(--cyan); background: var(--surface); border-radius: 0 8px 8px 0; padding: 14px 18px; max-width: 94ch; display: grid; gap: 8px; }
+.found .lab { font-family: var(--font-display); font-weight: 700; color: var(--cyan); font-size: 1.05rem; }
+.found ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 8px; }
+.frames figure { align-content: start; }
+.low { text-transform: none; }
+@media (max-width: 720px) {
+  table.texts { min-width: 0; display: block; }
+  table.texts thead { display: none; }
+  table.texts tbody, table.texts tr, table.texts td { display: block; border: 0; padding: 0; }
+  table.texts tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  table.texts td + td { margin-top: 4px; }
+  table.texts td:nth-child(3) { color: var(--muted); }
+}
+section.q, footer { grid-template-columns: minmax(0, 1fr); }
+footer code { overflow-wrap: anywhere; }
+table.summary a { color: var(--accent); }
+/* Les images a leur taille reelle, jamais agrandies. */
+figure img { width: auto; max-width: 100%; }
+figure .frame { width: fit-content; max-width: 100%; }
+figure.half, figure.zoom, figure.fiche { flex: 0 1 auto; }
+figure a { display: block; }
+.turns { display: grid; gap: 6px; max-width: 94ch; }
+.turns .thead, .turns .trow { display: grid; grid-template-columns: 7.5rem 1fr 1fr; gap: 6px; }
+.turns .thead span { font-family: var(--font-display); font-weight: 600; color: var(--muted); padding: 0 12px; }
+.turns .tn { font-family: var(--font-display); font-weight: 600; color: var(--accent); padding: 8px 12px; }
+.turns .cell, .turns .both { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+.turns .both { grid-column: 2 / 4; }
+.turns small { display: block; color: var(--muted); font-size: 0.9rem; }
+.turns .ice { border-color: var(--cyan); }
+.turns .rage { border: 2px solid #d0453a; }
+.turns .egg { border-style: dashed; }
+.turns .sum .cell { background: var(--sunk); }
+@media (max-width: 720px) { .turns .thead, .turns .trow { grid-template-columns: 1fr 1fr; } .turns .thead span:first-child { display: none; }
+  .turns .tn { grid-column: 1 / 3; padding: 6px 0 0; } .turns .both { grid-column: 1 / 3; } }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <p class="eyebrow">Hero's Draft · vague 10 · les boss · 0.7.0 · fichier de lot</p>
+  <h1>Le lot de la vague 10 : quatre questions à trancher</h1>
+  <div class="prose">
+    <p>Le fichier de lot des boss laisse quatre questions ouvertes : la Mère gelée le tour de son Festin, les icônes et les cris des phases, les têtes sur la carte, et le moment où l'écorce du Seigneur cornu casse. Il applique déjà les recommandations, à titre provisoire.</p>
+    <p>Les valeurs sont celles de <b>l'acte 1</b>. Les images du jeu sont à leur <b>taille réelle en 1080p</b> si votre fenêtre fait au moins 1 280 pixels de large ; un clic ouvre l'image seule. Les agrandissements sont signalés.</p>
+    <p><b>Pour répondre</b> : « tout recommandé », ou la question et la lettre, par exemple « D1 a, P3 c ».</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#d1">D1 la Mère gelée</a><a href="#p2">P2 les phases</a><a href="#p3">P3 les têtes sur la carte</a><a href="#p4">P4 l'écorce casse</a><a href="#synthese">Synthèse</a>
+</nav>
+
+<section class="q" id="d1">
+  <div class="qhead">
+    <p class="qnum">D1</p>
+    <h3>La Mère est gelée le tour de son Festin, et ses derniers petits meurent ce même tour : se met-elle en colère ?</h3>
+  </div>
+  <p class="context">Deux règles acquises se croisent. B298 : si tous ses petits meurent après l'annonce du Festin, elle perd son tour, puis se met en colère. B311 : gelée au tour du Festin, elle le perd et reprend par la Ponte, « sans colère ». B311 ne parle pas du cas où les petits meurent aussi.</p>
+  <div class="reco"><span class="lab">Recommandation : <span class="low">a</span></span><p>C'est la lettre de B311, et le Gel sert à quelque chose. Sous b, geler la Mère en plus de tuer ses petits ne change rien : le résultat est le même que sans la geler.</p></div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>Le Gel l'emporte</b> : ni repas ni colère, elle reprend par la Ponte. <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : son passage sous 50 % n'a lieu qu'une fois par combat. Il s'efface donc sans effet, et le joueur ne verra ni Festin ni Morsure furieuse de tout ce combat.</span></span></li>
+    <li><span class="letter">b</span><span><b>La colère l'emporte</b> : elle perd son tour, puis annonce la Morsure furieuse.
+      <span class="cost"><b>Ce qu'elle coûte</b> : elle amende B311, et demande une exception dans le code. Le joueur qui a réussi les deux, geler et nettoyer, reçoit 24 dégâts que le joueur qui n'a fait que geler ne reçoit pas.</span></span></li>
+  </ul>
+
+  <h3>Tour par tour</h3>
+  <div class="turns" role="table" aria-label="Déroulement tour par tour, option a et option b">
+    <div class="thead" role="row"><span role="columnheader">Tour</span><span role="columnheader">a : le Gel l'emporte</span><span role="columnheader">b : la colère l'emporte</span></div>
+    <div class="trow" role="row"><span class="tn" role="cell">1 · vous</span><span class="both" role="cell"><b>Elle annonce le Festin.</b> Vous la gelez, et vous tuez son dernier petit.</span></div>
+    <div class="trow" role="row"><span class="tn" role="cell">1 · elle</span><span class="both ice" role="cell">❄️ <b>Gelée : elle perd son tour.</b> Pas de repas.</span></div>
+    <div class="trow" role="row"><span class="tn" role="cell">2 · elle</span><span class="cell egg" role="cell"><b>Ponte</b> : une Couvée<small>0 dégât</small></span><span class="cell rage" role="cell">💢 <b>Morsure furieuse</b><small>24 dégâts et 1 Poison</small></span></div>
+    <div class="trow" role="row"><span class="tn" role="cell">3 · elle</span><span class="cell" role="cell"><b>Toile</b><small>6 dégâts et 1 Faiblesse</small></span><span class="cell egg" role="cell"><b>Ponte</b> : une Couvée<small>0 dégât</small></span></div>
+    <div class="trow" role="row"><span class="tn" role="cell">4 · elle</span><span class="cell" role="cell"><b>Morsure</b><small>12 dégâts et 1 Poison</small></span><span class="cell" role="cell"><b>Toile</b><small>6 dégâts et 1 Faiblesse</small></span></div>
+    <div class="trow sum" role="row"><span class="tn" role="cell">Ses coups, en 4 tours</span><span class="cell" role="cell"><b>18 dégâts</b>, la Couvée arrive au tour 2</span><span class="cell" role="cell"><b>30 dégâts</b>, la Couvée arrive au tour 3</span></div>
+  </div>
+
+  <h3>Ce que chaque geste du joueur rapporte</h3>
+  <div class="tablewrap"><table class="nums">
+    <thead><tr><th>Au tour du Festin, vous…</th><th class="low">a</th><th class="low">b</th></tr></thead>
+    <tbody>
+<tr><td>ne faites rien</td><td>elle mange, puis Ponte</td><td>elle mange, puis Ponte</td></tr>
+<tr><td>la gelez</td><td>tour perdu, puis Ponte</td><td>tour perdu, puis Ponte</td></tr>
+<tr><td>tuez ses petits</td><td>tour perdu, puis furieuse (24)</td><td>tour perdu, puis furieuse (24)</td></tr>
+<tr><td><b>la gelez et tuez ses petits</b></td><td><b>tour perdu, puis Ponte</b></td><td><b>tour perdu, puis furieuse (24)</b></td></tr>
+    </tbody></table></div>
+
+  <div class="found"><span class="lab">Ce que le schéma révèle, et que le fichier de lot ne dit pas</span>
+    <ul>
+      <li><b>L'icône 🍖 resterait après un Festin manqué.</b> Sous a, la Mère garde l'état « Vorace » jusqu'à la fin du combat alors qu'elle n'a rien mangé et ne mangera plus.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="q" id="p2">
+  <div class="qhead">
+    <p class="qnum">P2</p>
+    <h3>Quelle icône quand le Roi se divise, et quels mots pour les phases ?</h3>
+  </div>
+  <p class="context">À 75 puis à 50 % de ses PV, le Roi perd un slime. B309 veut une icône de phase à gauche de sa barre ; elle y reste ensuite, à côté des états que vous lui posez. Les quatre autres icônes sont déjà sur les maquettes validées : 🍖, 💢, 👑 et 🌲.</p>
+  <div class="reco"><span class="lab">Recommandation : <span class="low">a, et les textes du tableau</span></span><p>La goutte ne sert à rien d'autre dans le jeu. L'éclair et le flocon y sont déjà les icônes de la Foudre et du Gel : sous b, la barre du Roi montre deux flocons, et un seul compte.</p></div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>💧 « Il se divise ! »</b>, aux deux seuils. <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : l'icône ne dit pas quel slime est parti, ni si c'est la première ou la deuxième division. Le slime debout à côté du Roi et les encoches de la barre le disent.</span></span></li>
+    <li><span class="letter">b</span><span><b>⚡ puis ❄️</b>, l'élément qui vient de partir, avec le même cri.
+      <span class="cost"><b>Ce qu'elle coûte</b> : l'icône se lit comme une charge posée sur le Roi. ⚡ est aussi l'icône de la Puissance.</span></span></li>
+  </ul>
+
+  <h3>Cas courant : il vient de passer sous 75 %, avec un peu de Gel</h3>
+  <figure class="wide" style="max-width:min(100%, 1202px)"><div class="frame"><a href="p2_a_reel.png"><img src="p2_a_reel.png" alt="Le Roi à 71 sur 100. À gauche de sa barre, une goutte bleue puis un flocon 2/6. Le cri « Il se divise ! » flotte sur lui, le slime d'orage est à sa droite." width="1200" height="640" loading="lazy"></a></div><figcaption><b>a</b> : la goutte, puis le Gel du joueur, 2 sur 6.</figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 1202px)"><div class="frame"><a href="p2_b_reel.png"><img src="p2_b_reel.png" alt="La même scène avec un éclair orange à la place de la goutte." width="1200" height="640" loading="lazy"></a></div><figcaption><b>b</b> : l'éclair, puis le Gel du joueur.</figcaption></figure>
+  <div class="grid">
+    <figure class="half" style="max-width:min(100%, 1042px)"><div class="frame"><a href="p2_a_reel_zoom.png"><img src="p2_a_reel_zoom.png" alt="La goutte et le flocon 2/6 agrandis." width="1040" height="184" loading="lazy"></a></div><figcaption><b>a</b>, agrandi deux fois.</figcaption></figure>
+    <figure class="half" style="max-width:min(100%, 1042px)"><div class="frame"><a href="p2_b_reel_zoom.png"><img src="p2_b_reel_zoom.png" alt="L'éclair et le flocon 2/6 agrandis." width="1040" height="184" loading="lazy"></a></div><figcaption><b>b</b>, agrandi deux fois.</figcaption></figure>
+    <figure class="half" style="max-width:min(100%, 1042px)"><div class="frame"><a href="p2_b_foudre_zoom.png"><img src="p2_b_foudre_zoom.png" alt="Deux éclairs identiques côte à côte, un seul porte 2/3." width="1040" height="184" loading="lazy"></a></div><figcaption><b>b</b>, agrandi, si le joueur lui a posé de la <b>Foudre</b> : deux éclairs identiques, le premier est la phase.</figcaption></figure>
+  </div>
+
+  <h3>Pire cas : il passe sous 50 % chargé d'états</h3>
+  <figure class="wide" style="max-width:min(100%, 1202px)"><div class="frame"><a href="p2_a_pire.png"><img src="p2_a_pire.png" alt="Le Roi à 46 sur 100, la goutte, la fleur fanée 2, l'éclair 2/3, le flocon 4/6, et « +1 » sous le bout de la barre ; deux slimes l'entourent." width="1200" height="640" loading="lazy"></a></div><figcaption><b>a</b> : la phase, Faiblesse 2, Foudre 2/3, Gel 4/6. Le Feu est dans le « +1 ».</figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 1202px)"><div class="frame"><a href="p2_b_pire.png"><img src="p2_b_pire.png" alt="La même scène, avec un flocon en tête à la place de la goutte." width="1200" height="640" loading="lazy"></a></div><figcaption><b>b</b> : deux flocons dans les quatre icônes.</figcaption></figure>
+  <div class="grid">
+    <figure class="half" style="max-width:min(100%, 1042px)"><div class="frame"><a href="p2_a_pire_zoom.png"><img src="p2_a_pire_zoom.png" alt="Goutte, fleur fanée, éclair, flocon et « +1 » agrandis." width="1040" height="184" loading="lazy"></a></div><figcaption><b>a</b>, agrandi deux fois.</figcaption></figure>
+    <figure class="half" style="max-width:min(100%, 1042px)"><div class="frame"><a href="p2_b_pire_zoom.png"><img src="p2_b_pire_zoom.png" alt="Flocon, fleur fanée, éclair, flocon et « +1 » agrandis." width="1040" height="184" loading="lazy"></a></div><figcaption><b>b</b>, agrandi deux fois : le premier flocon est la phase, le second le Gel.</figcaption></figure>
+    <figure class="half" style="max-width:min(100%, 1042px)"><div class="frame"><a href="p2_cache_zoom.png"><img src="p2_cache_zoom.png" alt="Goutte, fleur fanée, cible, éclair et « +2 » ; aucun flocon visible." width="1040" height="184" loading="lazy"></a></div><figcaption><b>a</b>, agrandi, si le Roi est aussi <b>Vulnérable</b> : le Gel, à 4 sur 6, passe dans le « +2 ».</figcaption></figure>
+  </div>
+
+  <h3>La Mère, avant et après le repas</h3>
+  <figure class="wide" style="max-width:min(100%, 1202px)"><div class="frame"><a href="p2_mere_1.png"><img src="p2_mere_1.png" alt="La Mère à 58 sur 120, une araignée à gauche, une Couvée à droite ; le cri « Affamée ! »." width="1200" height="640" loading="lazy"></a></div><figcaption><b>Elle passe sous 50 %</b> : « 🍖 Affamée ! ». La Morsure déjà annoncée se joue d'abord.</figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 1202px)"><div class="frame"><a href="p2_mere_2.png"><img src="p2_mere_2.png" alt="La Mère annonce un cœur rose +48 ; l'infobulle du Festin ; un cœur marque l'araignée visée." width="1200" height="640" loading="lazy"></a></div><figcaption><b>Elle annonce le Festin.</b> Le cœur, à droite de la barre de l'araignée, montre qui sera mangé.</figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 1202px)"><div class="frame"><a href="p2_mere_3.png"><img src="p2_mere_3.png" alt="La Mère à 106 sur 120, l'os toujours à gauche de sa barre, annonce une Ponte." width="1200" height="640" loading="lazy"></a></div><figcaption><b>Après le repas</b> : 106 PV sur 120, et 🍖 reste. D'où l'état « Vorace », qui reste vrai, plutôt qu'« Affamée ».</figcaption></figure>
+
+  <h3>Les trois autres cris</h3>
+  <figure class="wide" style="max-width:min(100%, 982px)"><div class="frame"><a href="p2_cri_mere.png"><img src="p2_cri_mere.png" alt="« En colère ! » sur la Mère à 55 sur 120, qui annonce 24." width="980" height="400" loading="lazy"></a></div><figcaption><b>💢 La Mère sans petit.</b></figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 982px)"><div class="frame"><a href="p2_cri_roi.png"><img src="p2_cri_roi.png" alt="« Le Roi se dresse ! » sur le Roi à 22 sur 100." width="980" height="400" loading="lazy"></a></div><figcaption><b>👑 Le Roi sous 25 %.</b></figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 982px)"><div class="frame"><a href="p2_cri_seigneur.png"><img src="p2_cri_seigneur.png" alt="« La forêt s'éveille ! » sur le Seigneur cornu à 52 sur 110." width="980" height="400" loading="lazy"></a></div><figcaption><b>🌲 Le Seigneur sous 50 %.</b></figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 1202px)"><div class="frame"><a href="p2_icones_zoom.png"><img src="p2_icones_zoom.png" alt="Les cinq icônes de phase agrandies contre le bout de la barre : os, colère, goutte, couronne, sapin." width="1200" height="168" loading="lazy"></a></div><figcaption>Les cinq icônes, agrandies trois fois, sur le fond de la forêt. Le sapin vert et l'os brun sont les plus discrets.</figcaption></figure>
+
+  <h3>Où se lit l'état : la fiche de l'ennemi</h3>
+  <div class="grid">
+    <figure class="fiche" style="max-width:min(100%, 336px)"><div class="frame"><a href="p2_fiche_mere.png"><img src="p2_fiche_mere.png" alt="Fiche de la Mère : « Vorace : Invocation : +1, puis Attaque : 6, puis Attaque Lourde : 12. »" width="334" height="251" loading="lazy"></a></div><figcaption>La Mère après le repas.</figcaption></figure>
+    <figure class="fiche" style="max-width:min(100%, 336px)"><div class="frame"><a href="p2_fiche_roi.png"><img src="p2_fiche_roi.png" alt="Fiche du Roi : « Divisé : Attaque : 10, puis Attaque : 10. »" width="334" height="272" loading="lazy"></a></div><figcaption>Le Roi après sa première division.</figcaption></figure>
+  </div>
+
+  <h3>Les textes, en français et en anglais</h3>
+  <div class="tablewrap"><table class="texts">
+    <thead><tr><th>Où</th><th>Français</th><th>English</th></tr></thead>
+    <tbody>
+<tr><td class="where">Les noms</td><td>Mère des araignées ; Roi des slimes ; Seigneur cornu ; Couvée (Couvées)</td><td>Spider Mother ; Slime King ; Horned Lord ; Brood (Broods)</td></tr>
+<tr><td class="where">🍖 Mère, avec un petit</td><td>Nom : la faim<br>État : Vorace<br>Cri : <b>Affamée !</b></td><td>hunger<br>Ravenous<br><b>Starving!</b></td></tr>
+<tr><td class="where">💢 Mère, sans petit</td><td>Nom : la colère<br>État : En colère<br>Cri : <b>En colère !</b></td><td>anger<br>Angry<br><b>Angry!</b></td></tr>
+<tr><td class="where">💧 Roi, 75 et 50 %</td><td>Nom : la division<br>État : Divisé<br>Cri : <b>Il se divise !</b></td><td>splitting<br>Split<br><b>It splits!</b></td></tr>
+<tr><td class="where">👑 Roi, 25 %</td><td>Nom : il se dresse<br>État : Dressé<br>Cri : <b>Le Roi se dresse !</b></td><td>it rises<br>Risen<br><b>The King rises!</b></td></tr>
+<tr><td class="where">🌲 Seigneur, 50 %</td><td>Nom : l'éveil de la forêt<br>État : Forêt éveillée<br>Cri : <b>La forêt s'éveille !</b></td><td>the waking forest<br>Forest awake<br><b>The forest awakens!</b></td></tr>
+<tr><td class="where">L'éclosion</td><td><b>Éclosion : 2 tours</b><br>Dans 2 tours, une Araignée venimeuse en sortira : 48 PV, attaque 6. Chaque œuf détruit l'affaiblit.</td><td><b>Hatching: 2 turns</b><br>In 2 turns, a Venomous Spider will hatch: 48 HP, attack 6. Each egg destroyed weakens it.</td></tr>
+<tr><td class="where">Le Festin</td><td><b>Festin : +48 PV</b><br>Dévorera un petit (Araignée venimeuse) et regagnera ses PV restants. Sans petit, Morsure furieuse : 24 dégâts.</td><td><b>Feast: +48 HP</b><br>Will devour one of its young (Venomous Spider) and regain its remaining HP. With no young left, Furious Bite: 24 damage.</td></tr>
+<tr><td class="where">Un coup annulable, ajouté à sa phrase</td><td>Annulé s'il ne lui reste plus d'Armure à la fin de votre tour.</td><td>Cancelled if it has no Armor left at the end of your turn.</td></tr>
+<tr><td class="where">Le coup annulé</td><td>Sans Armure, ce coup ne partira pas.</td><td>Without Armor, this blow will not land.</td></tr>
+<tr><td class="where">L'écorce brisée (P4)</td><td>L'écorce cède !</td><td>The bark gives way!</td></tr>
+<tr><td class="where">Les coups nommés</td><td>Mère : Ponte ; Toile ; Morsure venimeuse ; Festin ; Morsure furieuse<br>Roi : Orage ; Givre ; Braise ; Écrasement royal<br>Seigneur : Griffes ; Écorce ; Ramure</td><td>Laying ; Web ; Venomous Bite ; Feast ; Furious Bite<br>Storm ; Frost ; Ember ; Royal Crush<br>Claws ; Bark ; Antlers</td></tr>
+<tr><td class="where">La Ponte</td><td>Mère des araignées invoquera une Couvée à ses côtés (1 sur 2).</td><td>Spider Mother will summon a Brood at its side (1 of 2).</td></tr>
+<tr><td class="where">La légende de la carte (P3)</td><td>La tête : le boss à affronter<br>Récompense : Cartes<br>Récompense : XP &amp; Or x3<br>Récompense : Relique</td><td>The head: the boss to face<br>Reward: Cards<br>Reward: XP &amp; Gold x3<br>Reward: Relic</td></tr>
+<tr><td class="where">Le tutoriel, la ligne du boss (P3)</td><td>Trois au sommet ; la tête montre l'adversaire, la pastille sa récompense : (texte d'aujourd'hui). Choisir le Boss, c'est choisir les deux.</td><td>Three at the summit; the head shows the foe, the badge its reward: (today's text). Choosing the Boss is choosing both.</td></tr>
+    </tbody></table></div>
+
+  <div class="found"><span class="lab">Ce que la maquette a montré, et ce que la recommandation en fait</span>
+    <ul>
+      <li><b>La fiche du Roi disait deux fois la même chose</b> : « Attaque : 10, puis Attaque : 10 ». Les coups des boss prennent donc un nom, celui de vos décisions (Orage, Givre, Braise…) ; ils sont au tableau. Les images des deux fiches datent d'avant.</li>
+      <li><b>« Un Couvée », « il en a 1 »</b> : la phrase d'invocation du jeu est au masculin. Elle devient « une Couvée à ses côtés (1 sur 2) », et le Festin dit « un petit (Araignée venimeuse) ».</li>
+      <li><b>La place du « +N »</b> : sous le bout gauche de la barre, comme sur l'image. À sa place ordinaire, il mordrait sur la barre.</li>
+      <li><b>Les états qui comptent peuvent passer dans le « +N ».</b> Dans l'ordre du jeu, la Faiblesse et le Vulnérable passent avant les charges : avec les deux, le Gel disparaît du premier regard.</li>
+      <li><b>Tous les cris sont du même orange</b>, celui du jeu d'aujourd'hui. Les maquettes précédentes leur donnaient une couleur chacun.</li>
+      <li><b>Un seul cri par coup.</b> Un gros coup qui franchit deux seuils n'en montre qu'un, alors que deux slimes sortent.</li>
+      <li><b>👑 marque déjà les champions</b>, à gauche de leur barre. Un boss n'est jamais champion : pas de confusion sur le même ennemi, mais l'image sert deux fois.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="q" id="p3">
+  <div class="qhead">
+    <p class="qnum">P3</p>
+    <h3>Sur la carte, quelle taille et quelle opacité pour les têtes des boss ?</h3>
+  </div>
+  <p class="context">La tête dit l'adversaire, la pastille et l'anneau disent la récompense (B306). Aujourd'hui, un nœud qu'on ne peut pas encore atteindre s'affiche à 20 % d'opacité. La carte entière est réduite à 80 % : un nœud de 84 fait <b>67 pixels</b> à l'écran, un nœud de 70 en fait <b>56</b>.</p>
+  <div class="reco"><span class="lab">Recommandation : <span class="low">a</span></span><p>C'est là que les trois boss se reconnaissent le mieux pendant tout l'acte, quand le choix de la route compte. Sous b, la tête n'est qu'une tache jusqu'au dernier repos. c est la seconde meilleure : les têtes y restent reconnaissables, en plus pâle, et l'accès s'y lit mieux que sous a.</p></div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>84, pleine opacité dès le début de l'acte.</b> L'anneau seul dit si le boss est atteignable ; le nom s'ouvre aussi au survol de la souris. <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : l'anneau, terne ou vif, se remarque peu, et l'orange se voit moins que le cyan. Un boss hors de votre route a presque l'air d'être disponible.</span></span></li>
+    <li><span class="letter">b</span><span><b>70 et 20 %</b>, comme tout nœud aujourd'hui.
+      <span class="cost"><b>Ce qu'elle coûte</b> : les têtes ne se voient pas de l'acte, et le boss hors de votre route ne se voit jamais. Aucune règle neuve, en revanche.</span></span></li>
+    <li><span class="letter">c</span><span><b>84, à 50 %, puis pleine</b> quand le boss devient atteignable.
+      <span class="cost"><b>Ce qu'elle coûte</b> : des têtes délavées tout l'acte, et les traits du chemin passent au travers. Mais l'accès se lit au premier regard.</span></span></li>
+  </ul>
+
+  <h3>Le haut de la carte, au début de l'acte</h3>
+  <figure class="map" style="max-width:min(100%, 842px)"><div class="frame"><a href="p3_a_debut.png"><img src="p3_a_debut.png" alt="Trois têtes nettes : le cerf, l'araignée, le slime, chacune avec sa pastille." width="840" height="380" loading="lazy"></a></div><figcaption><b>a</b> : 84, pleine opacité.</figcaption></figure>
+  <figure class="map" style="max-width:min(100%, 842px)"><div class="frame"><a href="p3_b_debut.png"><img src="p3_b_debut.png" alt="Trois têtes presque effacées, traversées par les traits." width="840" height="380" loading="lazy"></a></div><figcaption><b>b</b> : 70, 20 %.</figcaption></figure>
+  <figure class="map" style="max-width:min(100%, 842px)"><div class="frame"><a href="p3_c_debut.png"><img src="p3_c_debut.png" alt="Trois têtes pâles, traversées par les traits." width="840" height="380" loading="lazy"></a></div><figcaption><b>c</b> : 84, 50 %.</figcaption></figure>
+  <div class="grid">
+    <figure class="zoom" style="max-width:min(100%, 542px)"><div class="frame"><a href="p3_a_zoom.png"><img src="p3_a_zoom.png" alt="Les trois têtes de l'option a agrandies." width="540" height="180" loading="lazy"></a></div><figcaption><b>a</b>, agrandi deux fois.</figcaption></figure>
+    <figure class="zoom" style="max-width:min(100%, 542px)"><div class="frame"><a href="p3_b_zoom.png"><img src="p3_b_zoom.png" alt="Les trois têtes de l'option b agrandies." width="540" height="180" loading="lazy"></a></div><figcaption><b>b</b>, agrandi deux fois.</figcaption></figure>
+    <figure class="zoom" style="max-width:min(100%, 542px)"><div class="frame"><a href="p3_c_zoom.png"><img src="p3_c_zoom.png" alt="Les trois têtes de l'option c agrandies." width="540" height="180" loading="lazy"></a></div><figcaption><b>c</b>, agrandi deux fois.</figcaption></figure>
+  </div>
+
+  <h3>Au dernier repos, quand deux des trois boss sont atteignables</h3>
+  <p class="context">Le joueur est au repos de droite : la Mère et le Roi s'ouvrent à lui. Le Seigneur, à gauche, n'est pas relié.</p>
+  <figure class="map" style="max-width:min(100%, 842px)"><div class="frame"><a href="p3_a_atteignable.png"><img src="p3_a_atteignable.png" alt="Les trois têtes sont nettes ; les anneaux de la Mère et du Roi sont plus vifs que celui du Seigneur." width="840" height="380" loading="lazy"></a></div><figcaption><b>a</b> : rien que l'anneau ne distingue le Seigneur, hors d'atteinte.</figcaption></figure>
+  <figure class="map" style="max-width:min(100%, 842px)"><div class="frame"><a href="p3_b_atteignable.png"><img src="p3_b_atteignable.png" alt="La Mère et le Roi sont nets, le Seigneur reste effacé." width="840" height="380" loading="lazy"></a></div><figcaption><b>b</b> : l'accès saute aux yeux.</figcaption></figure>
+  <figure class="map" style="max-width:min(100%, 842px)"><div class="frame"><a href="p3_c_atteignable.png"><img src="p3_c_atteignable.png" alt="La Mère et le Roi sont nets, le Seigneur reste pâle." width="840" height="380" loading="lazy"></a></div><figcaption><b>c</b> : l'accès se lit, et le Seigneur reste reconnaissable.</figcaption></figure>
+  <div class="grid">
+    <figure class="half" style="max-width:min(100%, 782px)"><div class="frame"><a href="p3_anneau.png"><img src="p3_anneau.png" alt="Trois états de la Mère : anneau terne, anneau vif, puis nœud agrandi à anneau blanc et halo." width="780" height="260" loading="lazy"></a></div><figcaption><b>a</b>, agrandi deux fois : hors d'atteinte, atteignable, survolé. Le nœud survolé passe à 102, dans la proportion d'aujourd'hui.</figcaption></figure>
+  </div>
+
+  <h3>L'écran entier, sous a</h3>
+  <figure class="wide" style="max-width:min(100%, 1922px)"><div class="frame"><a href="p3_a_ecran.png"><img src="p3_a_ecran.png" alt="La carte complète avec les trois boss, l'infobulle de la Mère en haut, la légende à gauche et les statistiques à droite." width="1920" height="1080" loading="lazy"></a></div><figcaption>Ici réduit : cliquez pour la taille réelle. L'infobulle porte le nom du boss et sa récompense ; la légende est la version proposée.</figcaption></figure>
+
+  <h3>La légende</h3>
+  <div class="grid">
+    <figure class="half" style="max-width:min(100%, 454px)"><div class="frame"><a href="p3_legende.png"><img src="p3_legende.png" alt="La légende d'aujourd'hui à gauche, la légende proposée à droite avec une ligne pour la tête et trois lignes de récompense." width="452" height="416" loading="lazy"></a></div><figcaption>À gauche, celle d'aujourd'hui ; à droite, une <b>proposition</b> : « La tête : le boss à affronter », puis « Récompense : Cartes », « XP &amp; Or x3 », « Relique ».</figcaption></figure>
+  </div>
+
+  <div class="found"><span class="lab">Ce que la maquette a montré, et ce que la recommandation en fait</span>
+    <ul>
+      <li><b>Au début de l'acte, les boss sont hors de l'écran.</b> La carte s'ouvre sur le premier étage ; les boss sont neuf étages plus haut. Même sous a, le joueur doit faire défiler la carte pour voir les têtes.</li>
+      <li><b>Le nom du boss serait presque caché</b> : l'infobulle de la carte ne s'ouvre aujourd'hui que par un appui long. Elle s'ouvrira aussi au survol de la souris, sur les nœuds de boss seulement.</li>
+      <li><b>Les mots de la légende et du tutoriel</b> sont au tableau des textes, en P2.</li>
+      <li><b>La tête de la Mère est la moins lisible</b> : ses yeux se perdent à 67 pixels. Sa petite image de carte sera éclaircie ; son sprite de combat ne change pas.</li>
+      <li><b>L'anneau violet de la relique est sombre</b> sur le slime : hors d'atteinte, il tourne au bleu nuit.</li>
+      <li><b>Le nœud survolé passe à 102</b>, dans la proportion d'aujourd'hui. Laissé à 85, il ne grossirait plus.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="q" id="p4">
+  <div class="qhead">
+    <p class="qnum">P4</p>
+    <h3>Quand l'écorce du Seigneur cornu casse, qu'est-ce qui dit que la Ramure est annulée ?</h3>
+  </div>
+  <p class="context">Le Seigneur se couvre de 24 d'Armure, puis annonce la Ramure, 28 dégâts. S'il n'a plus d'Armure à la fin de votre tour, le coup ne part pas.</p>
+  <div class="reco"><span class="lab">Recommandation : <span class="low">a</span></span><p>Le texte fête le geste au moment où il réussit ; le « 28 » barré dit ensuite, tout le tour, ce que vous avez évité. C'est aussi le dessin d'un coup perdu par le Gel, que le joueur connaît déjà.</p></div>
+  <ul class="options">
+    <li><span class="letter">a</span><span><b>« L'écorce cède ! » et le « 28 » gris, barré.</b> <span class="pill">recommandé</span>
+      <span class="cost"><b>Ce qu'elle coûte</b> : un texte de plus sur le corps, au moment où s'affichent aussi l'Armure et les PV perdus.</span></span></li>
+    <li><span class="letter">b</span><span><b>Le même texte, et un « 0 » gris.</b>
+      <span class="cost"><b>Ce qu'elle coûte</b> : « 0 » se lit comme un coup qui part et ne fait rien, et l'on ne sait plus combien on a évité.</span></span></li>
+    <li><span class="letter">c</span><span><b>La pastille seule</b>, « 28 » gris et barré, sans texte.
+      <span class="cost"><b>Ce qu'elle coûte</b> : le moment passe inaperçu. Le regard est sur le corps ou sur la main, pas sur la pastille en haut à droite.</span></span></li>
+  </ul>
+
+  <h3>Avant : l'écorce tient</h3>
+  <figure class="wide" style="max-width:min(100%, 1022px)"><div class="frame"><a href="p4_avant.png"><img src="p4_avant.png" alt="Le Seigneur à 85 sur 110, 24 d'Armure, un voile bleu sur toute sa barre ; la pastille rouge 28 et son infobulle." width="1020" height="560" loading="lazy"></a></div><figcaption>24 d'Armure : le voile bleu couvre toute la barre. L'infobulle dit comment annuler le coup.</figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 1022px)"><div class="frame"><a href="p4_entame.png"><img src="p4_entame.png" alt="Le Seigneur à 85 sur 110, 9 d'Armure, le voile bleu au tiers de la barre." width="1020" height="560" loading="lazy"></a></div><figcaption>Il en reste 9 : le voile recule, la Ramure tient toujours.</figcaption></figure>
+
+  <h3>Au moment où elle casse</h3>
+  <figure class="wide" style="max-width:min(100%, 1022px)"><div class="frame"><a href="p4_a.png"><img src="p4_a.png" alt="« L'écorce cède ! » en vert sur le Seigneur ; la pastille est grise, 28 barré." width="1020" height="560" loading="lazy"></a></div><figcaption><b>a</b> : le texte vert mousse, « 28 » barré.</figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 1022px)"><div class="frame"><a href="p4_b.png"><img src="p4_b.png" alt="« L'écorce cède ! » en vert ; la pastille est grise, à 0." width="1020" height="560" loading="lazy"></a></div><figcaption><b>b</b> : le même texte, « 0 ».</figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 1022px)"><div class="frame"><a href="p4_c.png"><img src="p4_c.png" alt="Aucun texte sur le Seigneur ; la pastille est grise, 28 barré." width="1020" height="560" loading="lazy"></a></div><figcaption><b>c</b> : la pastille seule.</figcaption></figure>
+  <div class="grid">
+    <figure class="zoom" style="max-width:min(100%, 482px)"><div class="frame"><a href="p4_a_zoom.png"><img src="p4_a_zoom.png" alt="Pastille grise, marteau et 28 barré." width="480" height="120" loading="lazy"></a></div><figcaption><b>a et c</b>, agrandi deux fois.</figcaption></figure>
+    <figure class="zoom" style="max-width:min(100%, 482px)"><div class="frame"><a href="p4_b_zoom.png"><img src="p4_b_zoom.png" alt="Pastille grise, marteau et 0." width="480" height="120" loading="lazy"></a></div><figcaption><b>b</b>, agrandi deux fois.</figcaption></figure>
+    <figure class="half" style="max-width:min(100%, 602px)"><div class="frame"><a href="p4_bulle.png"><img src="p4_bulle.png" alt="Infobulle : « Attaque Dévastatrice : 28 » barré, « Sans Armure, ce coup ne partira pas. »" width="600" height="170" loading="lazy"></a></div><figcaption><b>a et c</b>, taille réelle : l'infobulle du coup annulé.</figcaption></figure>
+  </div>
+
+  <h3>Après un Gel : la Ramure naît annulée</h3>
+  <p class="context">Gelé au tour où il devait se couvrir, le Seigneur n'a pas d'écorce. Son cycle continue : il annonce la Ramure sans Armure.</p>
+  <figure class="wide" style="max-width:min(100%, 1022px)"><div class="frame"><a href="p4_gel_1.png"><img src="p4_gel_1.png" alt="Le Seigneur gelé, bleu ; sa pastille +24 est grise et barrée." width="1020" height="560" loading="lazy"></a></div><figcaption><b>Ce tour-ci</b> : gelé, il perd son Écorce.</figcaption></figure>
+  <figure class="wide" style="max-width:min(100%, 1022px)"><div class="frame"><a href="p4_gel_2.png"><img src="p4_gel_2.png" alt="Le Seigneur dégelé, sans Armure ; la pastille 28 est grise et barrée." width="1020" height="560" loading="lazy"></a></div><figcaption><b>Le tour d'après</b> : la Ramure est déjà barrée, sans texte flottant, puisque rien n'a cassé.</figcaption></figure>
+
+  <h3>Pire cas : le même coup casse l'écorce et passe les 50 %</h3>
+  <figure class="wide" style="max-width:min(100%, 1022px)"><div class="frame"><a href="p4_double.png"><img src="p4_double.png" alt="« La forêt s'éveille ! » en orange recouvre « L'écorce cède ! » en vert ; les deux sont illisibles ou presque." width="1020" height="560" loading="lazy"></a></div><figcaption><b>a et b</b> : les deux textes naissent au même endroit si rien ne les sépare. L'orange couvre le vert.</figcaption></figure>
+
+  <div class="found"><span class="lab">Ce que la maquette a montré, et ce que la recommandation en fait</span>
+    <ul>
+      <li><b>Les deux textes se recouvraient.</b> « L'écorce cède ! » naîtra un cran plus bas que le cri de phase.</li>
+      <li><b>Le vert mousse se fond dans la mousse des bois</b> du Seigneur. Il reste lisible grâce à son contour, mais il attire moins l'œil que l'orange des cris.</li>
+      <li><b>Geler le Seigneur à l'Écorce lui coûte deux tours</b> : l'Écorce, puis la Ramure. C'est la suite logique des règles, pas une erreur, mais un seul Gel bien placé efface son plus gros coup.</li>
+      <li><b>« L'écorce cède ! » ne vaut que pour lui</b> : le texte est rangé avec l'ennemi, la règle du coup annulé pourra resservir.</li>
+      <li><b>L'Armure compte dans les quatre états montrés</b>, et ne passe jamais dans le « +N » : toute la Ramure en dépend.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="q" id="synthese">
+  <div class="qhead"><p class="qnum">Synthèse</p><h3>Vos quatre réponses</h3></div>
+  <div class="tablewrap"><table class="summary">
+    <thead><tr><th>Question</th><th>Recommandé</th><th>Les autres</th></tr></thead>
+    <tbody>
+<tr><td><a href="#d1">D1</a></td><td><b>a</b> : le Gel l'emporte, elle reprend par la Ponte, sans colère</td><td>b : la colère l'emporte (change la décision B311)</td></tr>
+<tr><td><a href="#p2">P2</a></td><td><b>a</b> : 💧 « Il se divise ! » aux deux seuils, et les textes du tableau</td><td>b : ⚡ puis ❄️</td></tr>
+<tr><td><a href="#p3">P3</a></td><td><b>a</b> : 84, pleine opacité dès le début de l'acte</td><td>b : 70 et 20 % ; c : 84, 50 % puis pleine</td></tr>
+<tr><td><a href="#p4">P4</a></td><td><b>a</b> : « L'écorce cède ! » et le « 28 » gris, barré</td><td>b : le texte et « 0 » ; c : la pastille seule</td></tr>
+    </tbody></table></div>
+  <div class="allreco"><span class="big">« Tout recommandé »</span><span>= D1 a, P2 a, P3 a, P4 a. Seul D1 b changerait une décision déjà prise.</span></div>
+</section>
+
+<footer>
+  <p>Ce sont des maquettes, pas des captures du jeu. Elles reprennent les tailles, les couleurs et les textes lus dans le code de la branche de la vague, et les sprites livrés. Trois éléments sont des propositions : la place du « +N », le nœud survolé à 102, et les lignes neuves de la légende.</p>
+  <p>Script : <code>maquettes_lot10.py</code>, dans ce dossier. Fichier de lot : <code>docs/chantier_bestiaire/spec/vague_10_boss_lourd_spec.md</code>, §2.5 et §2.6.</p>
+</footer>
+</div>
+</body>
+</html>

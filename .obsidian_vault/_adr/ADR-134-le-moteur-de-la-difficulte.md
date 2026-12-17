@@ -73,6 +73,8 @@ B60** (la cadence de déblocage des tiers). **Amende** [ADR-127](ADR-127-les-mec
 [ADR-107](ADR-107-trouvaille-et-progression.md) (la table d'XP, le terme de deck de la difficulté).
 Chacun ne change que de Statut.
 
+**Amendé le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : l'ennemi au préfixe `boss_`, à ses stats écrites, quitte le moteur ; un boss se dit par `boss: "<lieu>"` et suit sa propre courbe.
+
 ### Contexte
 
 Le budget d'un combat lisait le héros — sa puissance mesurée contre une puissance attendue, son niveau,

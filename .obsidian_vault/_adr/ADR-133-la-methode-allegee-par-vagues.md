@@ -23,6 +23,10 @@ R31, sans verdict à sa D5, en reçoit un. Les trois ne changent que de Statut. 
 [fichier d'orchestration](../../docs/possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md)
 reste figé : l'amendement vit au README, comme la proposition le prévoyait (§2).
 
+**Complété le 2026-12-17 par [ADR-141](ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md)**,
+à la clôture du chantier : la méthode tenue de la vague 6 à la vague 10, et ce que leurs leçons ont
+adopté ou seulement proposé.
+
 ### Contexte
 
 ADR-108 a réduit les plans à des décisions et fait converger la vérification ; le coût restait dans

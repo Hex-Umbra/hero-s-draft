@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/card_instance.dart';
 import '../../../models/data/card_data.dart';
+import '../../../models/enemy_instance.dart';
 import '../../controllers/run_controller.dart';
 import '../../controllers/deck_controller.dart';
 import '../../controllers/combat_controller.dart';
@@ -12,7 +13,18 @@ import 'strategies.dart';
 /// pour chaque ennemi qu'un effet de dégâts a visé, si un de ses coups au
 /// moins l'a touché. L'écho est une seconde résolution, avec un registre neuf.
 class StrikeLedger {
-  StrikeLedger({Random? random}) : random = random ?? Random();
+  StrikeLedger({required this.reach, Random? random})
+      : random = random ?? Random();
+
+  /// Les ids des ennemis que la carte peut viser, figés à son lancement et
+  /// communs à toutes ses résolutions (bestiaire, vague 10, B316) : un ennemi
+  /// entré pendant la carte n'en reçoit rien.
+  final Set<String> reach;
+
+  /// Ceux de [board] que la carte peut viser : le seul plateau qu'une stratégie
+  /// parcourt.
+  Iterable<EnemyInstance> reachable(Iterable<EnemyInstance> board) =>
+      board.where((enemy) => reach.contains(enemy.id));
 
   /// La source des jets des traits — esquive et riposte — de la résolution.
   final Random random;

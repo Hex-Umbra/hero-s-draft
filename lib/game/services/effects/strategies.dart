@@ -44,7 +44,8 @@ class DamageEffectStrategy implements EffectStrategy {
 
     for (var hit = 0; hit < effect.hits; hit++) {
       // Les ennemis sont relus à chaque coup : un mort ne reçoit plus rien.
-      final living = combatController.currentState.enemies
+      final living = ledger
+          .reachable(combatController.currentState.enemies)
           .where((e) => e.stats.currentPv > 0);
       final targets = switch (card.data.target) {
         CardTarget.singleEnemy =>
@@ -83,7 +84,8 @@ class DamageEffectStrategy implements EffectStrategy {
             1,
             (effective.splashPercent * initialDamage + 50) ~/ 100,
           );
-          final others = combatController.currentState.enemies
+          final others = ledger
+              .reachable(combatController.currentState.enemies)
               .where((e) => e.id != enemy.id && e.stats.currentPv > 0)
               .toList();
           for (final other in others) {
@@ -361,7 +363,8 @@ class ApplyStatusEffectStrategy implements EffectStrategy {
         );
       }
     } else if (card.data.target == CardTarget.allEnemies) {
-      for (var enemy in combatController.currentState.enemies) {
+      for (var enemy
+          in ledger.reachable(combatController.currentState.enemies)) {
         if (ledger.missedByLastDamage(enemy.id)) continue;
         combatController.updateEnemyStats(
           enemy.id,
@@ -398,7 +401,9 @@ class ApplyStatusEffectStrategy implements EffectStrategy {
             .firstOrNull;
         if (target != null) poseOn(target);
       case CardTarget.allEnemies:
-        combatController.currentState.enemies.forEach(poseOn);
+        ledger
+            .reachable(combatController.currentState.enemies)
+            .forEach(poseOn);
       case CardTarget.self:
         runController.updateHeroStats(
           (s) => ChargeRules.pose(s, charge, points, ChargeBearer.hero),

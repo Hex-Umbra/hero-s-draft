@@ -48,6 +48,8 @@ Là où le point 5 ci-dessous dit « puis côte à côte », ADR-129 fait foi.
 
 **Complété le 2026-12-02 par [ADR-128](ADR-128-l-ecran-de-selection-du-heros.md)** (même branche, même attente) : la règle de netteté de B105 sert au portrait de la sélection du héros (B158), par une fonction partagée, `nearestCrispScale`, que `BoardUnit.of` lit aussi — le combat inchangé.
 
+**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : un boss se tient au centre de l'arc, sa barre, ses statuts et son intention en haut de l'écran (B292, B299, B309, qui amendent B102 et B103 pour lui) ; dans son combat, l'arc glisse.
+
 ### Contexte
 
 La vague 2 posait chaque ennemi dans une carte composée — fond, créature recadrée, cadre de ronce —,

@@ -29,14 +29,10 @@ class DebugCombatTab extends ConsumerWidget {
       for (final id in DebugActions.buffIds)
         if (DebugActions.buffOf(id) case final buff?) (id, buff.name),
     ];
-    // Tout le bestiaire, par tier puis par nom.
-    final catalogue = [
+    // Tout le bestiaire sauf les boss, par tier puis par nom.
+    final catalogue = DebugActions.spawnable([
       ...?ref.watch(gameDataLoaderProvider).valueOrNull?.enemies,
-    ]..sort(
-        (a, b) => a.tier != b.tier
-            ? a.tier.compareTo(b.tier)
-            : a.nameFr.compareTo(b.nameFr),
-      );
+    ]);
 
     return ListView(
       children: [
@@ -92,31 +88,40 @@ class DebugCombatTab extends ConsumerWidget {
         for (var i = 0; i < enemies.length; i++)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: DebugNumberField(
-                    // Le rang distingue deux ennemis du meme type.
-                    label:
-                        '${i + 1}. ${enemies[i].data.nameFr}'
-                        '  (${enemies[i].stats.currentPv}'
-                        '/${enemies[i].stats.maxPv})',
-                    value: enemies[i].stats.currentPv,
-                    onSubmitted: (v) =>
-                        DebugActions.setEnemyHp(ref.read, enemies[i].id, v),
-                  ),
+                DebugNumberField(
+                  // Le rang distingue deux ennemis du meme type.
+                  label:
+                      '${i + 1}. ${enemies[i].data.nameFr}'
+                      '  (${enemies[i].stats.currentPv}'
+                      '/${enemies[i].stats.maxPv})',
+                  value: enemies[i].stats.currentPv,
+                  onSubmitted: (v) =>
+                      DebugActions.setEnemyHp(ref.read, enemies[i].id, v),
                 ),
-                TextButton(
-                  onPressed: () =>
-                      DebugActions.setEnemyHp(ref.read, enemies[i].id, 0),
-                  child: const Text('0 PV'),
+                Wrap(
+                  children: [
+                    TextButton(
+                      onPressed: () =>
+                          DebugActions.setEnemyHp(ref.read, enemies[i].id, 0),
+                      child: const Text('0 PV'),
+                    ),
+                    if (DebugActions.thresholdHp(enemies[i]) case final hp?)
+                      TextButton(
+                        onPressed: () =>
+                            DebugActions.passThreshold(ref.read, enemies[i].id),
+                        child: Text('Passer le seuil ($hp PV)'),
+                      ),
+                    if (enemies[i].data.hatching != null)
+                      TextButton(
+                        onPressed: () =>
+                            DebugActions.hatch(ref.read, enemies[i].id),
+                        child: const Text('Eclore'),
+                      ),
+                  ],
                 ),
-                if (DebugActions.thresholdHp(enemies[i]) case final hp?)
-                  TextButton(
-                    onPressed: () =>
-                        DebugActions.passThreshold(ref.read, enemies[i].id),
-                    child: Text('Passer le seuil ($hp PV)'),
-                  ),
               ],
             ),
           ),

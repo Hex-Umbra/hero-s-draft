@@ -10,6 +10,7 @@ import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 
+import 'boss_fixtures.dart';
 import 'intent_fixtures.dart';
 import 'shipped_data.dart';
 
@@ -113,13 +114,13 @@ void main() {
 
       for (final act in [1, 6]) {
         for (final node in [MapNodeType.combat, MapNodeType.boss]) {
-          combat.initializeCombat(1, node, [rat], act: act);
+          combat.initializeCombat(1, node, [rat, bossTest], act: act);
           expect(c.read(championRevealGuardProvider), isFalse,
               reason: '$node a l acte $act');
           // Meme apres une elite, dont la garde etait levee.
           combat.initializeCombat(1, MapNodeType.elite, [rat], act: act);
           expect(c.read(championRevealGuardProvider), isTrue);
-          combat.initializeCombat(1, node, [rat], act: act);
+          combat.initializeCombat(1, node, [rat, bossTest], act: act);
           expect(c.read(championRevealGuardProvider), isFalse,
               reason: '$node apres une elite, a l acte $act');
         }

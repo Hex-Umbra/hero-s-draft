@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
-import 'package:material_ui/material_ui.dart' show Colors;
+import 'package:flutter/animation.dart' show Curves;
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/enemy_action.dart';
@@ -11,6 +11,7 @@ import '../../../models/enemy_instance.dart';
 import '../../game_constants.dart';
 import '../../systems/armor_veil.dart';
 import '../../systems/board_unit.dart';
+import '../../systems/cancel_rules.dart';
 import '../../systems/champion_reveal.dart';
 import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
@@ -24,16 +25,19 @@ import '../effect_icon.dart';
 import 'combat_entity.dart';
 import 'enemy_crest.dart';
 
+/// Les statuts d'un ennemi, montrés et cachés sous « +N ».
+typedef StatusSplit = ({List<StatusReadout> shown, List<StatusReadout> hidden});
+
 /// Un ennemi sur le plateau, nu sur le sol (spec P-05 vague 3 bis, §6.1) : sa
 /// créature, et au-dessus de sa tête sa pile — intention, marque du tier,
-/// barre, statuts.
+/// barre, statuts. Celle d'un boss est en haut de l'écran (`BossCard`).
 class EnemyCard extends CombatEntity with TapCallbacks {
   EnemyCard({
     required this.instance,
     required super.metrics,
+    required this.onTapEnemy,
     required this.markPath,
     required this.markPixels,
-    required this.onTapEnemy,
   })  : _armorPeak = instance.stats.armure,
         _shownPhase = instance.phaseIndex;
 
@@ -46,9 +50,13 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// La couleur du cri d'un passage, celle du Brise-armure (A17).
   static const Color _shoutColor = Color(0xFFFF6E40);
 
+  /// Le vert mousse du texte d'une Armure brisée (bestiaire, vague 10, B315).
+  static const Color _brokenColor = Color(0xFF81C784);
+
   /// La marque du tier et sa taille en pixels de cadre, lues à la naissance
-  /// (D6) : l'arc lit la pile avant le chargement.
-  final String markPath;
+  /// (D6) : l'arc lit la pile avant le chargement. Nulle pour un boss, qui
+  /// n'a pas de tier.
+  final String? markPath;
   final Size markPixels;
 
   /// Le toucher de l'ennemi, n'importe où dans sa zone, avec le pointeur de
@@ -57,7 +65,13 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 
   late final EnemyStackLayout stackLayout =
       EnemyStackLayout.of(crown: Offset.zero, markPixels: markPixels);
-  EnemyCrest? _crest;
+  Crest? _crest;
+
+  /// Ce que l'arc garde au-dessus de sa couronne, en px réf.
+  double get arcStack => EnemyStackLayout.stackFor(markPixels);
+
+  /// Vrai pour un boss, que l'arc garde au centre.
+  bool get holdsCenter => false;
 
   @override
   bool get isPlayer => false;
@@ -83,6 +97,12 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   bool _pendingFireDamage = false;
   bool _holdingVisualStats = false;
 
+  /// Vrai tant que l'état reçu attend l'impact — d'une carte, d'une boule de
+  /// feu — pour se montrer : ceux que son passage fait entrer attendent avec
+  /// lui (bestiaire, vague 10, A19).
+  bool get awaitsImpact =>
+      _holdingVisualStats || _pendingVisualInstance != null;
+
   /// Vrai : la prochaine mise à jour de l'état ne montre pas la variation de
   /// l'armure — la retombée du début de phase est muette (spec P-05 vague 5,
   /// A13, B183). `updateStats` le lit puis le remet à faux.
@@ -93,8 +113,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// plein du voile de la barre de PV (`ArmorVeil`).
   int _armorPeak;
 
-  ({List<StatusReadout> shown, List<StatusReadout> hidden}) _statuses =
-      (shown: const [], hidden: const []);
+  StatusSplit _statuses = (shown: const [], hidden: const []);
 
   /// La marque du champion que la sélection promène (spec P-05 vague 7,
   /// B13) : nulle hors d'elle, où la marque suit l'état (`isChampion`).
@@ -133,7 +152,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   void showEscort(EscortView? escort) {
     _escort = escort;
     _refreshHealthBar();
-    _refreshIntent();
+    refreshIntent();
   }
 
   /// La sélection finie : la marque suit l'état, les valeurs sont les siennes.
@@ -144,7 +163,11 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     showEscort(null);
   }
 
-  void _refreshChampionMark() => _crest?.championPulse = championMarkPulse;
+  void _refreshChampionMark() {
+    if (_crest case final EnemyCrest crest) {
+      crest.championPulse = championMarkPulse;
+    }
+  }
 
   /// Les marques des soutiens qui visent cet ennemi (A19), que
   /// `StateSyncSystem.refreshSupportMarks` lit sur le plateau.
@@ -184,28 +207,16 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 
   /// Les pastilles d'intention à l'écran ; leur bande sous la marque tant
   /// qu'elles ne sont pas dessinées.
-  Rect get pipsScreenRect {
-    final local = _crest?.pipsBounds ??
-        Rect.fromLTRB(0, stackLayout.pipsTop, 0, stackLayout.pipsBottom);
-    final c = crown;
-    final k = absoluteScale.x * ornaments.scale.x;
-    return Rect.fromLTRB(
-      c.x + local.left * k,
-      c.y + local.top * k,
-      c.x + local.right * k,
-      c.y + local.bottom * k,
-    );
-  }
+  Rect get pipsScreenRect => ornamentToScreen(
+        _crest?.pipsBounds ??
+            Rect.fromLTRB(0, stackLayout.pipsTop, 0, stackLayout.pipsBottom),
+      );
 
   /// La pastille sous [screen], ou nulle — ses ornements masqués, aucune.
   int? pipAtScreen(Offset screen) {
     final crest = _crest;
     if (crest == null || !ornaments.isVisible) return null;
-    final local = absoluteToLocal(Vector2(screen.dx, screen.dy));
-    return crest.pipAt(Offset(
-      (local.x - ornaments.position.x) / ornaments.scale.x,
-      (local.y - ornaments.position.y) / ornaments.scale.y,
-    ));
+    return crest.pipAt(ornamentFromScreen(screen));
   }
 
   /// La pastille survolée prend le liseré de l'infobulle (§6.4).
@@ -223,16 +234,62 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   Vector2 _headingTo = Vector2.zero();
   int _depth = 0;
 
-  /// Pose les pieds et le rang de profondeur que l'arc donne à l'ennemi.
-  /// `LayoutSystem.repositionEnemies` est le seul à l'appeler.
-  void place(Vector2 feet, {required int depth}) {
+  /// L'échelle de repos du dernier placement : un glissement qui ne la change
+  /// pas laisse l'échelle au sursaut en cours, qu'une écriture fausserait.
+  double? _placedScale;
+
+  /// Les glissements en cours vers [restPosition].
+  int _glides = 0;
+
+  /// Pose les pieds et le rang de profondeur que l'arc donne à l'ennemi ;
+  /// [glide] vrai, il y glisse, et à son échelle si elle change, au lieu d'y
+  /// sauter — sauf à sa première place. `LayoutSystem.repositionEnemies` est
+  /// le seul à l'appeler.
+  void place(Vector2 feet, {required int depth, bool glide = false}) {
+    final glides = glide && isLoaded;
+    final delta = feet - _headingTo;
     restPosition = feet.clone();
-    position += feet - _headingTo;
     _headingTo = feet.clone();
+    if (glides && !delta.isZero()) {
+      _glides++;
+      add(
+        MoveEffect.by(
+          delta,
+          EffectController(
+            duration: GameConstants.arcGlideSeconds,
+            curve: Curves.easeOutCubic,
+          ),
+          onComplete: () {
+            _glides--;
+            // Les voisins ont bougé sous un pointeur peut-être immobile.
+            game.refreshEntityHover();
+          },
+        ),
+      );
+    } else {
+      position += delta;
+    }
     _depth = depth;
     priority = layerPriority;
-    refreshRestScale();
+    if (!glides) {
+      refreshRestScale();
+    } else if (_placedScale != restScale) {
+      ornaments.scale = Vector2.all(game.boardUnit.s / restScale);
+      glideToBaseScale();
+      refreshFiltering();
+    }
+    _placedScale = restScale;
     if (isHovered && isLoaded) _openDrawer();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    // Le tiroir ouvert suit l'ennemi qui glisse, sans se recomposer.
+    if (_glides > 0 && isHovered) {
+      final (:origin, :scale, layout: _) = drawerFrame;
+      game.statusDrawer.follow(this, origin: origin, scale: scale);
+    }
   }
 
   @override
@@ -241,22 +298,28 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   Future<void> onLoad() async {
     mountSilhouette();
-    final crest = EnemyCrest(
-      layout: stackLayout,
-      mark: Sprite(game.images.fromCache(markPath)),
-      markPixels: markPixels,
-    );
-    _crest = crest;
-    ornaments.add(crest);
+    _crest = mountCrest();
     add(ChampionAura());
     _refreshChampionMark();
     refreshRestScale();
     refreshFiltering();
     _refreshHealthBar();
-    _refreshIntent();
+    refreshIntent();
     _refreshStatuses();
     _refreshBorderVisuals();
     game.stateSyncSystem?.refreshSupportMarks();
+  }
+
+  /// Crée ce que l'ennemi montre de son état et le pose à sa place : ici, sa
+  /// pile, sur sa couronne.
+  Crest mountCrest() {
+    final crest = EnemyCrest(
+      layout: stackLayout,
+      mark: Sprite(game.images.fromCache(markPath!)),
+      markPixels: markPixels,
+    );
+    ornaments.add(crest);
+    return crest;
   }
 
   /// La marque se filtre à son échelle physique, `2·s·dpr` (§5.1).
@@ -264,11 +327,13 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   void refreshFiltering() {
     super.refreshFiltering();
     final unit = game.boardUnit;
-    _crest?.setMarkFiltering(
-      BoardUnit.crispAt(markPixelScale * unit.s * unit.devicePixelRatio)
-          ? FilterQuality.none
-          : FilterQuality.medium,
-    );
+    if (_crest case final EnemyCrest crest) {
+      crest.setMarkFiltering(
+        BoardUnit.crispAt(markPixelScale * unit.s * unit.devicePixelRatio)
+            ? FilterQuality.none
+            : FilterQuality.medium,
+      );
+    }
   }
 
   void _refreshHealthBar() {
@@ -284,24 +349,28 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     );
   }
 
-  void _refreshIntent() {
+  /// Relit les pastilles de l'intention montrée.
+  void refreshIntent() {
     final crest = _crest;
     if (crest == null) return;
     final escort = _escort;
     final intent =
         escort == null ? instance.effectiveIntent : escort.effectiveIntent;
-    final skipped = intent != null && instance.skippingCharge != null;
-    final pips = IntentPips.of(intent, skipped: skipped, l10n: l10n);
+    final pips = IntentPips.of(
+      intent,
+      skipped: intent != null && instance.losesAction,
+      l10n: l10n,
+    );
     crest.setIntent(
       pips,
-      hoverColor: skipped ? Colors.lightBlueAccent : pips.first.color,
+      hoverColor: IntentPips.frameColorOf(instance, pips),
     );
   }
 
   void _refreshStatuses() {
     final readout =
         StatusReadout.of(stats, game.chargeCatalog, l10n, activeLocale);
-    _statuses = statusIcons(
+    _statuses = splitStatuses(
       (
         left: [...readout.left, ...StatusReadout.ofLoot(instance.loot, l10n)],
         right: readout.right,
@@ -317,6 +386,14 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _crest?.setStatuses(_statuses.shown, _statuses.hidden.length);
     if (isHovered) _openDrawer();
   }
+
+  /// Les statuts à montrer sous la barre et ceux que le tiroir garde.
+  StatusSplit splitStatuses(
+    ({List<StatusReadout> left, List<StatusReadout> right}) readout, {
+    required List<StatusReadout> traits,
+    required StatusReadout? phase,
+  }) =>
+      statusIcons(readout, traits: traits, phase: phase);
 
   /// Survolé, l'ennemi ouvre ses statuts cachés (A20).
   @override
@@ -335,16 +412,21 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       game.statusDrawer.hideFor(this);
       return;
     }
+    final (:layout, :origin, :scale) = drawerFrame;
     game.statusDrawer.show(
       owner: this,
-      origin: crown,
-      scale: game.boardUnit.s,
-      panel: stackLayout.drawer(hidden.length),
-      iconCenters: stackLayout.drawerIconCenters(hidden.length),
+      origin: origin,
+      scale: scale,
+      panel: layout.drawer(hidden.length),
+      iconCenters: layout.drawerIconCenters(hidden.length),
       entries: hidden,
       onTap: (pointerId) => onTapEnemy(this, pointerId),
     );
   }
+
+  /// La mise en page du tiroir des statuts cachés et son repère à l'écran.
+  ({CrestLayout layout, Vector2 origin, double scale}) get drawerFrame =>
+      (layout: stackLayout, origin: crown, scale: game.boardUnit.s);
 
   String _brokenNameOf(String chargeId) =>
       game.chargeCatalog[chargeId]?.brokenName(activeLocale) ?? '';
@@ -399,13 +481,15 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// de suite ou que `resolvePendingVisualStats` la rejoue apres l'impact.
   /// Le passage de phase s'y montre, avec l'impact, par la différence entre
   /// la phase montrée et celle de l'état, vivant seulement (A14) : le sprite
-  /// d'abord, pour que le coup se joue sur la créature neuve, puis le cri ;
-  /// l'icône et l'encoche suivent la phase montrée.
+  /// d'abord, pour que le coup se joue sur la créature neuve, puis le cri, et
+  /// dessous ce que dit l'Armure qui casse ; l'icône et l'encoche suivent la
+  /// phase montrée. Une éclosion change d'abord la créature ([_hatchInto]).
   void _applyInstance(
     EnemyInstance next, {
     bool fireDamage = false,
     bool suppressArmorChange = false,
   }) {
+    if (next.data.id != data.id) _hatchInto(next);
     final phase = PhaseRules.shownPhase(shown: _shownPhase, applied: next);
     final passage = phase > _shownPhase;
     final worn = spritePath;
@@ -422,6 +506,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     // glisse.
     if (swapped && !bumped) glideToBaseScale();
     if (passage) _shout();
+    if (CancelRules.gaveWay(instance, next)) _sayBroken(next);
     refreshChargeVisuals(stats, next.stats);
     _armorPeak = ArmorVeil.nextPeak(
       peak: _armorPeak,
@@ -439,11 +524,30 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     }
     instance = next;
     _refreshHealthBar();
-    _refreshIntent();
+    refreshIntent();
     _refreshStatuses();
     // Les marques se lisent sur l'état d'un autre ennemi que celui qui les
     // porte : chaque état appliqué les relit toutes.
     game.stateSyncSystem?.refreshSupportMarks();
+  }
+
+  /// L'éclosion (bestiaire, vague 10, A36) : l'espèce de [next] à sa première
+  /// phase, ses PV pris tels quels, pour que le reste de l'état se montre sans
+  /// « + PV » ni cri. L'ennemi glisse à son échelle neuve.
+  void _hatchInto(EnemyInstance next) {
+    final worn = spritePath;
+    _shownPhase = 0;
+    instance = instance.copyWith(
+      data: next.data,
+      phaseIndex: 0,
+      stats: stats.copyWith(
+        maxPv: next.stats.maxPv,
+        currentPv: next.stats.currentPv,
+      ),
+    );
+    if (spritePath == worn) return;
+    _wearPhaseSprite();
+    glideToBaseScale();
   }
 
   /// La créature de la phase montrée prend la place de l'autre, sur les mêmes
@@ -460,13 +564,26 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   }
 
   /// Le cri du passage, l'icône de la phase devant (A17), sur la créature,
-  /// entre sa couronne et son centre : au-dessus des dégâts du coup.
+  /// entre sa couronne et son centre : au-dessus des dégâts du coup. Une phase
+  /// muette n'en pousse pas (vague 10, A37).
   void _shout() {
     final phase = data.phases[_shownPhase - 1];
+    if (phase.isMute) return;
     spawnFloatingText(
       '${phase.icon} ${phase.shoutOf(activeLocale)}',
       _shoutColor,
       (crown + bodyCenter) / 2,
+    );
+  }
+
+  /// Ce que dit l'intention de [next], son Armure brisée (vague 10, B315) : un
+  /// cran sous le cri d'une phase, qu'un même coup peut pousser.
+  void _sayBroken(EnemyInstance next) {
+    spawnFloatingText(
+      next.currentIntent!.brokenOf(activeLocale)!,
+      _brokenColor,
+      (crown + bodyCenter) / 2 +
+          Vector2(0, GameConstants.floatingTextFontSizeStandard * 1.5),
     );
   }
 

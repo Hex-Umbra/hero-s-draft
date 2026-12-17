@@ -6,13 +6,11 @@
   },
   "nodeMultipliers": {
     "normal": 1,
-    "elite": 1.5,
-    "boss": 2
+    "elite": 1.5
   },
   "attackRatios": {
     "normal": 1,
-    "elite": 0.8,
-    "boss": 1
+    "elite": 0.8
   },
   "damping": {
     "exponent": 0.5
@@ -37,11 +35,12 @@
     }
   },
   "boss": {
-    "minPlace": 1
+    "hpExponent": 2,
+    "attackExponent": 0.5
   },
   "tiers": {
     "openingActs": [6, 11, 16, 21],
-    "nodeActOffsets": { "normal": 0, "elite": 3, "boss": 3 },
+    "nodeActOffsets": { "normal": 0, "elite": 3 },
     "weightCurve": {
       "floor": 0.25,
       "fadeActs": 1,
@@ -76,6 +75,8 @@
     { "type": "lifesteal", "value": "asWritten" },
     { "type": "steal_gold", "value": "asWritten" },
     { "type": "wind_up", "value": "asWritten" },
+    { "type": "countdown", "value": "asWritten" },
+    { "type": "devour", "target": "ally", "value": "asWritten" },
     { "type": "summon", "value": "asWritten" }
   ]
 }

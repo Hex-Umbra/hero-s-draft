@@ -1,21 +1,30 @@
 import '../../models/data/target_selector.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
+import 'pack_rules.dart';
 
 /// Les règles pures du soutien (bestiaire, vague 8, A2, A3, A7 à A10) : les
 /// alliés d'un soutien, le classement d'un sélecteur et son seuil, et le
 /// réglage des cibles d'une liste d'ennemis, que `CombatController` pose sur
-/// chaque écriture de son état.
+/// chaque écriture de son état. Le Festin les reprend, sur les petits de son
+/// lanceur (vague 10, A23).
 abstract final class SupportRules {
-  /// Le sélecteur de l'effet vers un allié de [intent] ; nul sans intention
-  /// ou sans un tel effet.
-  static TargetSelector? selectorOf(EnemyIntent? intent) {
-    if (intent == null) return null;
-    for (final effect in intent.effects) {
-      if (effect.target == EnemyEffectTarget.ally) return effect.select;
-    }
-    return null;
-  }
+  /// L'effet vers un allié de [intent] ; nul sans intention ou sans un tel
+  /// effet.
+  static EnemyEffect? _allyEffectOf(EnemyIntent? intent) => intent?.effects
+      .where((effect) => effect.target == EnemyEffectTarget.ally)
+      .firstOrNull;
+
+  /// Ceux que [effect], vers un allié, peut viser pour [caster] sur [board] :
+  /// les petits vivants du lanceur pour un Festin, ses alliés sinon.
+  static Iterable<EnemyInstance> _candidatesOf(
+    EnemyInstance caster,
+    EnemyEffect effect,
+    Iterable<EnemyInstance> board,
+  ) =>
+      effect.isDevour
+          ? PackRules.minionsOf(caster, board)
+          : alliesOf(caster, board);
 
   /// Les alliés de [support] sur [board], dans l'ordre du plateau (A3) : les
   /// autres ennemis, à PV > 0, qui ne sont pas des soutiens. Un soutien ne
@@ -95,38 +104,57 @@ abstract final class SupportRules {
     Iterable<EnemyInstance> board, {
     bool threshold = true,
   }) {
-    final selector = selectorOf(intent);
-    if (selector == null) return null;
-    return pick(selector, alliesOf(support, board), threshold: threshold)?.id;
+    final effect = _allyEffectOf(intent);
+    if (effect == null) return null;
+    return pick(
+      effect.select!,
+      _candidatesOf(support, effect, board),
+      threshold: threshold,
+    )?.id;
   }
 
   /// [enemies] réglés (A10) : chaque soutien dont l'intention annoncée vise un
   /// allié, et dont la cible est absente, à 0 PV ou nulle, en reçoit une
   /// autre par la même règle sans son seuil — l'intention annoncée se joue
   /// même si son motif a disparu (B171) —, ou n'en a plus. Une cible vivante
-  /// reste. Rend [enemies] même, sans copie, quand aucune cible ne change.
+  /// reste. Un Festin y prend aussi les PV de sa proie, relus à chaque écriture
+  /// (vague 10, A24). Rend [enemies] même, sans copie, quand rien ne change.
   static List<EnemyInstance> settle(List<EnemyInstance> enemies) {
     List<EnemyInstance>? settled;
     for (var i = 0; i < enemies.length; i++) {
       final support = enemies[i];
-      final selector = selectorOf(support.currentIntent);
-      if (selector == null) continue;
-      final current = support.intentTargetId;
-      if (current != null &&
-          enemies.any((e) => e.id == current && e.stats.currentPv > 0)) {
-        continue;
-      }
-      final target = pick(
-        selector,
-        alliesOf(support, enemies),
-        threshold: false,
-      )?.id;
-      if (target == current) continue;
+      final effect = _allyEffectOf(support.currentIntent);
+      final target =
+          effect == null ? null : _settledTarget(support, effect, enemies);
+      final id = effect == null ? support.intentTargetId : target?.id;
+      final preyPv = effect != null && effect.isDevour && target != null
+          ? target.stats.currentPv
+          : 0;
+      if (id == support.intentTargetId && preyPv == support.preyPv) continue;
       settled ??= List.of(enemies);
-      settled[i] = target == null
-          ? support.copyWith(clearIntentTarget: true)
-          : support.copyWith(intentTargetId: target);
+      settled[i] = support.copyWith(
+        intentTargetId: id,
+        clearIntentTarget: id == null,
+        preyPv: preyPv,
+      );
     }
     return settled ?? enemies;
   }
+
+  /// La cible de [effect], que [support] a annoncé, sur [enemies] : la sienne
+  /// si elle vit, sinon une autre, sans seuil ; nulle sans candidat.
+  static EnemyInstance? _settledTarget(
+    EnemyInstance support,
+    EnemyEffect effect,
+    List<EnemyInstance> enemies,
+  ) =>
+      enemies
+          .where((e) =>
+              e.id == support.intentTargetId && e.stats.currentPv > 0)
+          .firstOrNull ??
+      pick(
+        effect.select!,
+        _candidatesOf(support, effect, enemies),
+        threshold: false,
+      );
 }

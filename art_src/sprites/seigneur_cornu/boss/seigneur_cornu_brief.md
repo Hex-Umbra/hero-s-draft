@@ -1,6 +1,6 @@
 # Le Seigneur cornu — brief
 
-**État :** **livré sur la grille fine ×1, design, taille et ombre validés par le propriétaire le 16/12/2026** (étape 7, dans l'arc, puis avec les règles de placement du jeu). 451 × 464, 24 couleurs, l'ombre sous tout le corps (`--ombre-corps`), à la place ordinaire de l'arc, la barre du boss en haut de l'écran. Pas encore exporté dans le jeu.
+**État :** **livré sur la grille fine ×1, design, taille et ombre validés par le propriétaire le 16/12/2026** (étape 7, dans l'arc, puis avec les règles de placement du jeu). 451 × 464, 24 couleurs, l'ombre sous tout le corps (`--ombre-corps`), à la place ordinaire de l'arc, la barre du boss en haut de l'écran. Exporté dans le jeu le 17/12/2026 (`assets/data/enemies/seigneur_cornu/`).
 
 Le troisième et dernier des boss de la forêt pour la `0.7.0`, sur une idée du propriétaire (15/12/2026), qui n'en a donné que le nom.
 

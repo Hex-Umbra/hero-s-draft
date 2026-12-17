@@ -156,6 +156,25 @@ void main() {
       });
     });
 
+    test('la rencontre d un boss ne porte pas de tier : un boss n en a pas', () {
+      final mere = EnemyData(
+        id: 'mere',
+        maxHp: 100,
+        baseDamage: 8,
+        spritePath: 'mere.png',
+        boss: 'foret',
+        headPath: 'mere_head.png',
+        intents: [attackIntent(8)],
+      );
+
+      combat.initializeCombat(1, MapNodeType.boss, [goblin, mere], bossId: 'mere');
+
+      final enemies = (ofType('encounter').single['enemies'] as List)
+          .cast<Map<String, Object?>>();
+      expect(enemies.single['id'], 'mere');
+      expect(enemies.single['tier'], isNull);
+    });
+
     test('la fin du tour du heros porte ses degats et ceux de l ennemi', () {
       combat.initializeCombat(1, MapNodeType.combat, [goblin]);
       final enemy = combat.currentState.enemies.first;

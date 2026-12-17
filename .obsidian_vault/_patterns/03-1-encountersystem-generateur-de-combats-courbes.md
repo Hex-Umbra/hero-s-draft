@@ -9,7 +9,8 @@
 [`_rules/02-6`](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Elle remplace
 `generateEnemiesForLevel`, `calculateBudget`, `calculateCombatRating`, `getEnemyLevel`, les facteurs
 d'acte, les multiplicateurs de PV et de dégâts, `getUnlockedTier`, `getMaxEnemiesFor…` et
-`bossEnemyId` (ADR-028, ADR-066, ADR-070 à ADR-072, remplacés).*
+`bossEnemyId` (ADR-028, ADR-066, ADR-070 à ADR-072, remplacés). Le boss y suit [ADR-140](../_adr/ADR-140-les-boss.md) depuis la
+vague 10 : réserve par lieu, courbe propre, plus de préfixe `boss_`.*
 
 > [!IMPORTANT]
 > **Ses valeurs sont une donnée.** Toutes les constantes vivent dans `assets/data/encounters.json`, lu
@@ -18,11 +19,11 @@ d'acte, les multiplicateurs de PV et de dégâts, `getUnlockedTier`, `getMaxEnem
 > moteur reçoit ces règles en paramètre (`rules`). Aucune constante d'équilibrage en Dart.
 
 **`EncounterRulesData`** — un bloc, une classe : `CoefficientCurve` (`coefficient`), deux
-`NodeMultipliers` (`nodeMultipliers` pour le m, `attackRatios`), `PlaceRules` (`maxEvery`, `minEvery`),
+`NodeMultipliers`, combat et élite (`nodeMultipliers` pour le m, `attackRatios`), `PlaceRules` (`maxEvery`, `minEvery`),
 le poids du champion et `ChampionRevealRules` (`champion.reveal`, lu par l'écran seul —
-[ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md)), `boss.minPlace`, les tiers
+[ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md)), `BossCurve` (`boss` : `hpExponent`, `attackExponent`), les tiers
 (`tierOpeningActs`, `NodeActOffsets`, `TierWeightCurve`, `openTierStep`), `RewardRules` (`reward` : la
-table `firstActs`, puis `base + perAct × (acte − 1)`, ses propres `NodeMultipliers`, `xpRate`,
+table `firstActs`, puis `base + perAct × (acte − 1)`, ses `RewardMultipliers`, le boss compris, `xpRate`,
 `goldRate`), et `EffectFamilyTable` (`families`), la table des familles qu'une instance porte par
 référence, avec l'exposant de la famille amortie (`dampingExponent`, lu dans `damping.exponent`, B227) ;
 `hpBonusRatio`, lu dans `hpBonus.ratio` (B228 ; 1 depuis B235, les PV suivent m entier), le ratio du bonus de PV que
@@ -38,21 +39,21 @@ d'acte d'ouverture.
 
 | Fonction | Ce qu'elle rend |
 |:---|:---|
-| `nodeMultiplier`, `attackRatio(rules, isBoss:, isElite:)` | le multiplicateur de nœud du m (1 / 1,5 / 2) ; le ratio d'attaque du nœud (B226) |
-| `nodeCoefficient(rules, act, isBoss:, isElite:)` | le m du nœud : `coefficientAt(act)` × `nodeMultiplier`, avant le champion |
+| `nodeMultiplier`, `attackRatio(rules, isElite:)` | le multiplicateur de nœud du m (1 / 1,5) ; le ratio d'attaque du nœud (B226) |
+| `nodeCoefficient(rules, act, isElite:)` | le m du nœud : `coefficientAt(act)` × `nodeMultiplier`, avant le champion |
 | `nodeReward(rules, act, isBoss:, isElite:)` | la récompense du nœud : `rewardAt(act)` × `reward.nodeMultipliers` |
 | `placeRange(rules, act)` | `(min: minPlacesAt(act), max: maxPlacesAt(act))`, l'élite comprise |
-| `tierAct(rules, act, isBoss:, isElite:)` | l'acte de tier du nœud : l'acte + `nodeActOffsets` (0 / 3 / 3) |
+| `tierAct(rules, act, isElite:)` | l'acte de tier du nœud : l'acte + `nodeActOffsets` (0 / 3) |
 | `tierWeight(rules, tier, act, …)` | `tierWeightAt(tier, tierAct)` : fondu × max(plancher, decay^max(0, âge − decayAfterActs)) ; 0 pour un tier sans acte d'ouverture |
 | `openTierSteps(rules, tier, act, …)` | k : `openStepsAt(tier, tierAct)`, les tiers ouverts moins le tier de l'ennemi, au moins 0, × `openStep` |
-| `scale(rules, drawn, act:, isBoss:, isElite:, champion:)` | la liste des `EncounterShare`, dans l'ordre : m du nœud (× poids du champion pour l'indice `champion` ; 1 pour un `boss_`), ratio d'attaque, k, XP et or = arrondi(récompense × taux × m / Σm), Σm sur tous les tirés |
+| `scale(rules, drawn, act:, isBoss:, isElite:, champion:)` | la liste des `EncounterShare`, dans l'ordre : m du nœud (× poids du champion pour l'indice `champion`), ratio d'attaque, k — **un boss** : m de l'acte, ratio et bonus de PV à 1, les exposants de `BossCurve`, k à l'acte même —, XP et or = arrondi(récompense × taux × m / Σm), Σm sur tous les tirés |
 | `alone(rules, data, act:, isBoss:, isElite:)` | un ennemi seul : le m du nœud, sans champion, toute la récompense du nœud (le debug, le tutoriel) |
-| `isCustomBoss(data)` | un `boss_` : m = 1, k = 0, ses stats écrites |
-| `compose(rules:, pool:, act:, isBoss:, isElite:, random:)` | l'`Encounter` : le m de l'acte, la récompense du nœud, les places tirées, la liste ordonnée des `EncounterShare` |
+| `isDrawable(data)` | vrai si un combat ordinaire ou d'élite peut le tirer : ni boss, ni `summonedOnly` |
+| `compose(rules:, pool:, act:, isBoss:, isElite:, bossId:, location:, random:)` | l'`Encounter` : le m de l'acte, la récompense du nœud, les places tirées, la liste ordonnée des `EncounterShare` |
 
-**`compose`, en trois temps** :
-1. **Le nombre** : un entier uniforme dans `placeRange`, l'élite comme le combat ; le boss, un seul
-   ennemi, tiré parmi ceux d'au moins `boss.minPlace` place, à son acte de tier.
+**`compose`** — au nœud de boss, un seul ennemi : celui de `bossId`, sinon un boss de `location` tiré
+uniforme. Ailleurs, sur les seuls ennemis `isDrawable`, en trois temps :
+1. **Le nombre** : un entier uniforme dans `placeRange`, l'élite comme le combat.
 2. **Le tier puis l'ennemi, place par place** (`_drawOne`) : parmi les tiers qui ont un ennemi tenant
    dans les places restantes (sa `footprint`), un tier tiré sur `tierWeight` à l'acte de tier du nœud, puis un
    ennemi uniforme de ce tier ; boucle tant qu'il reste des places. Pas de repli (A38) : le tier 1 pèse
@@ -62,8 +63,8 @@ d'acte d'ouverture.
    place avec l'entrant d'indice ⌊n/2⌋** (B11) — le reste de l'ordre et la réserve ne bougent pas.
 
 `EncounterShare` (un tiré à son échelle ; le nom est resté) porte `data`, `coefficient` (m),
-`attackRatio` (`attackCoefficient` = m × ce ratio), `hpBonusRatio` (`hpCoefficient`), `openTierSteps`
-(k), `isChampion`, `xp`, `gold` ; `Encounter` porte `coefficient` (le m de l'acte, avant le nœud),
+`attackRatio` (`attackCoefficient` = m^`attackExponent` × ce ratio), `hpBonusRatio` (`hpCoefficient` =
+(1 + ratio × (m − 1))^`hpExponent`), les deux exposants — 1, sauf chez un boss —, `openTierSteps` (k), `isChampion`, `xp`, `gold` ; `Encounter` porte `coefficient` (le m de l'acte, avant le nœud),
 `reward` (celle du nœud) et `places`, que lisent `CombatDebugLogger` et `EncounterRecord`.
 `CombatController.scaledShare` en fait une `EnemyInstance` par `scaledEnemy` — PV = arrondi(fichier ×
 `hpCoefficient`), Puissance de frappe = arrondi(fichier × `attackCoefficient`), au moins 1 —, m, k, la
@@ -78,10 +79,10 @@ seule règle**, lue par l'ouverture et par la réserve de `CombatController`
 ([`_patterns/02-2`](02-2-combatcontroller-pilote-de-combat.md)). Le menu de debug lit `boardEnemies`
 pour son plafond de six, hors des places.
 
-La classification de boss reste celle de `initializeCombat` :
+Le combat est de boss selon `initializeCombat` ; l'ennemi l'est selon sa donnée (`EnemyData.boss`) :
 ```dart
 final bool isBoss = nodeType == MapNodeType.boss || (nodeType == null && level > 0 && level % 10 == 0);
 ```
 
-Tests : `test/encounter_system_test.dart`, `test/unit/encounter_rules_data_test.dart`,
+Tests : `test/encounter_system_test.dart`, `test/unit/boss_reserve_test.dart`, `test/unit/boss_curve_test.dart`, `test/unit/encounter_rules_data_test.dart`,
 `test/unit/enemy_effect_family_test.dart`.

@@ -125,6 +125,11 @@ class RunState {
     }
   }
 
+  /// Le boss que nomme le nœud courant ; nul hors d'un nœud de boss, ou sans
+  /// boss tiré.
+  String? get currentNodeBossId =>
+      mapNodes.where((n) => n.id == currentNodeId).firstOrNull?.bossId;
+
   const RunState({
     required this.currentLevel,
     this.act = 1,
@@ -355,7 +360,10 @@ class RunController extends Notifier<RunState> {
     PassiveData? activePassive,
     List<SignatureData> signatures = const [],
   ]) {
-    final generatedMap = MapGeneratorService.generateMap(act: 1);
+    final generatedMap = MapGeneratorService.generateMap(
+      act: 1,
+      bossIds: ref.read(currentBossIdsProvider),
+    );
     state = RunState(
       currentLevel: 1,
       act: 1,

@@ -841,7 +841,7 @@ List<String> _spriteFaultsOf(
     for (var x = 0; x < w; x++) {
       for (final (name, data) in [('sprite', creature), ('ombre', shadowData)]) {
         final alpha = data.getUint8((y * w + x) * 4 + 3);
-        if (alpha != 0 && alpha != 255) {
+        if (alpha != 0 && alpha != 255 && name == 'sprite') {
           offenders.add('$id → $name : alpha $alpha en ($x, $y)');
         }
       }

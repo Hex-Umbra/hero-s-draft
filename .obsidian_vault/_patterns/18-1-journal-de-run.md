@@ -67,7 +67,7 @@ d'avertissement (A30, S14).
 **La trace d'une rencontre** (vague 7, A34 ; lot 2, C18 — [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) :
 `EncounterRecord` et l'événement `encounter` écrivent `m` (celui de l'acte, avant le nœud), `reward` (la
 récompense du nœud), `places` et, par ennemi, `id`, `tier`, `hp`, `damage`, `m`, `k`, `champion`, `xp`,
-`gold` ; l'onglet Journal du tiroir lit « m 1.60 » au lieu du budget — la même rencontre que
+`gold` (`tier` nul pour un boss, que le rapport écrit « — », depuis la vague 10) ; l'onglet Journal du tiroir lit « m 1.60 » au lieu du budget — la même rencontre que
 `CombatDebugLogger` imprime ([`_patterns/03-5`](03-5-combatdebuglogger-service-de-journalisation-m.md)).
 
 Tests : `test/unit/journal/` (`difficulty_targets_test.dart`, `act_report_rules_test.dart`,

@@ -1,10 +1,10 @@
 ### 2.1. Génération Procédurale de Carte (`MapGeneratorService`)
 
-Le service statique `MapGeneratorService.generateMap({floors = 10, maxWidth = 5})` orchestre la génération d'un **Graphe Acyclique Dirigé (DAG)** en déléguant ses étapes à 4 sous-services spécifiques situés sous `lib/services/map/` :
+Le service statique `MapGeneratorService.generateMap({floors = 10, maxWidth = 5})` orchestre la génération d'un **Graphe Acyclique Dirigé (DAG)** en déléguant ses étapes à quatre sous-services spécifiques situés sous `lib/services/map/` :
 - **`MapNodeGenerator`** (Phase 1) : Instancie les nœuds et définit leurs types par défaut selon l'étage.
 - **`MapConnectionBuilder`** (Phase 2) : Établit les liaisons (Directed Acyclic Graph) entre les étages successifs.
 - **`MapValidator`** (Phase 3) : Valide et ajuste les quotas minimum/maximum de nœuds par type, et applique la règle anti-répétition de chemin (maximum 2 nœuds Repos ou Élite consécutifs).
-- **`MapContentPlacer`** (Phase 4) : Gère le placement conditionnel d'événements ou de nœuds spéciaux (comme l'échange de reliques ou le **Puits d'échange**).
+- **`MapContentPlacer`** (Phase 4) : Gère le placement conditionnel d'événements ou de nœuds spéciaux (comme l'échange de reliques ou le **Puits d'échange**), puis pose les boss du lieu sur les trois nœuds du sommet (`placeBosses`, vague 10 du bestiaire — [ADR-140](../_adr/ADR-140-les-boss.md)).
 
 **Phase 1 — Création des nœuds** :
 - Itère de l'étage 0 à `floors-1` (0 à 9).
@@ -17,7 +17,7 @@ Le service statique `MapGeneratorService.generateMap({floors = 10, maxWidth = 5}
 | 0 | 100% Combat (entrée obligatoire) |
 | `floors ~/ 2` (ex: 5) | **Chokepoint** : exactement 1 nœud de type `elite` (étage central dynamique) |
 | 8 (`floors-2`) | 100% `rest` (tous les nœuds de l'étage 8 sont de type repos) |
-| 9 (`floors-1`) | 3 nœuds de type `boss` distincts (permettant un choix de Boss par récompense selon la position x) |
+| 9 (`floors-1`) | 3 nœuds de type `boss`, la récompense selon la position x ; chacun nomme un boss différent du lieu, mélangés à chaque acte, sans lien avec la récompense ([`_rules/02-5-2`](02-5-2-les-boss.md)) |
 
 **Distribution probabiliste initiale** (pour les étages 1-4, 6-7) :
 | Type de Nœud | Probabilité |
@@ -42,7 +42,7 @@ Le service statique `MapGeneratorService.generateMap({floors = 10, maxWidth = 5}
   - Événement (Event) : 4 à 9 nœuds
 - **Algorithme Anti-Répétition de Chemin** (`_hasThreeConsecutive`) : Parcourt tous les chemins du graphe de l'entrée aux boss. Garantit qu'aucun chemin ne comporte 3 nœuds consécutifs du type Élite ou du type Repos. Si une violation est détectée, le troisième nœud est converti en un type alternatif (Combat, Boutique ou Événement).
 
-**Mécanique de Récompenses Spécifiques des Boss (Étage 9) selon la position** :
+**Mécanique de Récompenses Spécifiques des Boss (Étage 9) selon la position** — depuis la vague 10, l'icône de la récompense est une pastille à côté de la tête du boss :
 - **Position gauche (x = 0)** : Permet au joueur de sélectionner 5 cartes aléatoires de son propre deck actuel et d'en choisir 2 pour les cloner (icône Cartes).
 - **Position centrale (x = 1)** : Triple (x3) l'or et l'expérience globale (XP) accumulés lors de la victoire (icône Magie/XP). **Depuis le lot E3 de P-43** (D42(a) — vague 3, fusionnée dans `main` le 2026-10-04, [ADR-107](../_adr/ADR-107-trouvaille-et-progression.md)), **il n'octroie plus de carte : une rune du deck monte d'un niveau**, sans or. `GameConstants.bossXpRuneSharpens` (1) tirages, plus un par *Meule* portée (relique légendaire, `RunState.extraBossRuneSharpens`) ; chacun prend une paire (carte, rune) au hasard parmi celles dont la rune est sous son plafond effectif (`ForgeRuneRules.sharpenablePairs`, le bonus de *Transcendance* compris) et la monte par `DeckNotifier.raiseRuneLevel`, chaque tirage voyant le précédent. Une notification par rune montée nomme la carte, la rune et le niveau atteint ; **sans paire, rien ne monte**, et « Aucune rune de votre deck ne peut gagner de niveau. » le dit — fréquent en début de run. L'infobulle du nœud dit « le triple », plus « x2 » (`legendBossXp`, `tooltipBossXpDesc`).
 - **Position droite (x = 2)** : Garantit l'obtention d'une relique de rareté supérieure (minimum Uncommon, excluant totalement les communes, icône Diamant). Les chances de rareté sont : Legendary 15%, Epic 30%, Rare 35%, Uncommon 20%.
@@ -52,4 +52,4 @@ Le service statique `MapGeneratorService.generateMap({floors = 10, maxWidth = 5}
 - Il remplace un nœud **de combat ou d'événement des étages 3 à 7**, tiré au hasard, qui garde son `originalType`. Cela évite les premiers étages d'apprentissage (0 à 2), le nœud de repos obligatoire (étage 8) et les boss (étage 9). L'Autel des reliques est placé avant lui : un nœud devenu Autel n'est plus candidat.
 - Il garde son icône `Icons.layers_rounded` fuchsia ; l'infobulle et la légende de la carte (`MapLegend`) l'appellent « Puits d'échange ». Ses règles : [`_rules/03-8`](03-8-systeme-de-forge-forge-de-fusion.md) §3.8.6.
 
-**Modèle `MapNode`** : `id` (ex: "node_0_0"), `type` (MapNodeType), `connections` (List\<String\>), `position` (Vector2 Flame), `isCompleted` (bool mutable).
+**Modèle `MapNode`** : `id` (ex: "node_0_0"), `type` (MapNodeType), `connections` (List\<String\>), `position` (Vector2 Flame), `isCompleted` (bool mutable), `bossId` (String?, le boss du nœud, écrit et relu avec la carte).

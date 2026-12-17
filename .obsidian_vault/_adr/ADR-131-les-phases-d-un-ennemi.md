@@ -30,6 +30,8 @@ l'autre ne changent que de Statut.
 
 **Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : un élan dans une liste exige que toute phase ultérieure soit un cycle ouvrant par un coup sur le héros, sans quoi le chargement le refuse.
 
+**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : une phase agit quand elle commence (`onEnter`, `opening`), se compte en tours (`afterTurns`, l'éclosion) ou partage son seuil avec une sœur (`when: has_minion` / `no_minion`) ; hors d'un boss, elle peut être muette, sans icône ni textes.
+
 ### Contexte
 
 Deux ennemis du tier 3 changent quand ils faiblissent (B185) : l'Ogre bourrin enrage, la Gargouille

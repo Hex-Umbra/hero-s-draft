@@ -46,6 +46,8 @@ class LegendItem extends StatelessWidget {
   }
 }
 
+/// La légende de la carte ; au nœud de boss, la tête dit l'adversaire et la
+/// pastille, la récompense (bestiaire, vague 10, A41).
 class MapLegend extends StatelessWidget {
   const MapLegend({super.key});
 
@@ -117,22 +119,21 @@ class MapLegend extends StatelessWidget {
             label: l10n.wellName,
           ),
           const Divider(color: Colors.white24, height: 12),
+          LegendItem(emoji: '💀', label: l10n.legendBossHead),
           LegendItem(
             icon: Icons.style,
             color: Colors.orangeAccent,
-            label: l10n.legendBossCards,
+            label: l10n.legendRewardCards,
           ),
           LegendItem(
             icon: Icons.auto_awesome,
             color: Colors.cyanAccent,
-            label: Localizations.localeOf(context).languageCode == 'fr'
-                ? "Boss (XP & Or x3)"
-                : "Boss (3x XP & Gold)",
+            label: l10n.legendRewardXp,
           ),
           LegendItem(
             icon: Icons.diamond,
             color: Colors.deepPurpleAccent,
-            label: l10n.legendBossRelic,
+            label: l10n.legendRewardRelic,
           ),
         ],
       ),

@@ -1,0 +1,94 @@
+{
+  "id": "seigneur_cornu",
+  "name_en": "Horned Lord",
+  "name_fr": "Seigneur cornu",
+  "boss": "forest",
+  "maxHp": 110,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/seigneur_cornu/sprite.png",
+  "shadowPath": "assets/data/enemies/seigneur_cornu/sprite_shadow.png",
+  "headPath": "assets/data/enemies/seigneur_cornu/head.png",
+  "intents": [
+    {
+      "name_fr": "Griffes",
+      "name_en": "Claws",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "hits": 3,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Écorce",
+      "name_en": "Bark",
+      "effects": [
+        {
+          "type": "armor",
+          "value": 24,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Ramure",
+      "name_en": "Antlers",
+      "needs": "armor",
+      "broken_fr": "L'écorce cède !",
+      "broken_en": "The bark gives way!",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 28,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 50,
+      "icon": "🌲",
+      "name_fr": "l'éveil de la forêt",
+      "name_en": "the waking forest",
+      "state_fr": "Forêt éveillée",
+      "state_en": "Forest awake",
+      "shout_fr": "La forêt s'éveille !",
+      "shout_en": "The forest awakens!",
+      "intents": [
+        {
+          "name_fr": "Écorce",
+          "name_en": "Bark",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 10,
+              "target": "hero"
+            },
+            {
+              "type": "armor",
+              "value": 24,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name_fr": "Ramure",
+          "name_en": "Antlers",
+          "needs": "armor",
+          "broken_fr": "L'écorce cède !",
+          "broken_en": "The bark gives way!",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 28,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
