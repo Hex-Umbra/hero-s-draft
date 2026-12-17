@@ -91,7 +91,7 @@ Deux décisions absentes du fichier, de classe T, rendues par les implémenteurs
 
 ## 3. Les tests manuels
 
-[19 tests](2026-12-17-bestiaire-vague-10-tests-manuels.md), du plus risqué au moins risqué, chaque attendu que personne n'a vu vérifié dans le code. Résultat : à remplir par le propriétaire.
+[19 tests](2026-12-17-bestiaire-vague-10-tests-manuels.md), du plus risqué au moins risqué, chaque attendu que personne n'a vu vérifié dans le code. **19 ✅ · 0 ❌ · 0 non testés**, le 17/12, par le propriétaire ; les onze points à juger de T19 sont gardés tels quels, les trois textes faits sans lui compris.
 
 ## 4. Trouvé périmé, et pour la file
 

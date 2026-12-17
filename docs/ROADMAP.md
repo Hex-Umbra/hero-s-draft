@@ -143,7 +143,7 @@ Hit-stop et screenshake pilotés par la magnitude `dégâts / PV max`, le héros
 
 ### P-09 — Boss multi-phases
 
-✅ **Livré le 2026-12-17** par la vague 10 du [chantier du bestiaire](chantier_bestiaire/README.md), sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la fusion et du tag du propriétaire : trois boss de forêt, choisis sur la carte, à phases — [ADR-140](../.obsidian_vault/_adr/ADR-140-les-boss.md), sur les phases d'[ADR-131](../.obsidian_vault/_adr/ADR-131-les-phases-d-un-ennemi.md). **Reste ouvert** : le calibrage des valeurs de départ (B308) ; un boss par lieu à venir (P-12) ; le format sert au Boss de Cycle de P-10.
+✅ **Livré le 2026-12-17** par la vague 10 du [chantier du bestiaire](chantier_bestiaire/README.md), sur la branche `feat/v0.7.0-boss`, testée et validée par le propriétaire, en attente de la PR, de la fusion et du tag : trois boss de forêt, choisis sur la carte, à phases — [ADR-140](../.obsidian_vault/_adr/ADR-140-les-boss.md), sur les phases d'[ADR-131](../.obsidian_vault/_adr/ADR-131-les-phases-d-un-ennemi.md). **Reste ouvert** : le calibrage des valeurs de départ (B308) ; un boss par lieu à venir (P-12) ; le format sert au Boss de Cycle de P-10.
 
 ### P-46 — Sourcing des musiques
 **Aucun code à écrire.** `MusicConductor` est livré, testé et branché : chaque écran déclare déjà sa `MusicScene` (`menu`, `map`, `combat`, `boss`) et le déverrouillage autoplay web est en place. Il manque quatre fichiers, et rien d'autre — c'est le reliquat de **P-03**, sorti dans son propre chantier le 2026-08-28 pour ne pas retenir la publication des bruitages.

@@ -1,8 +1,8 @@
 # Vague 10 — `0.7.0` — les boss — tests manuels
 
 **Branche** : `feat/v0.7.0-boss` · **Compte rendu** : [2026-12-17-bestiaire-vague-10-compte-rendu.md](2026-12-17-bestiaire-vague-10-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S4, S5, S7](../../chantier_bestiaire/spec/vague_10_boss_lourd_spec.md), §4 (les risques)
-**Testé le** : <JJ/MM/AAAA>, sur `<sha>`, sur Windows (`flutter run -d windows`)
-**Résultat** : <K> ✅ · <L> ❌ · <M> non testés (T1 à T19)
+**Testé le** : 17/12/2026, sur `0db526d1`, par le propriétaire
+**Résultat** : 19 ✅ · 0 ❌ · 0 non testés (T1 à T19) — tous validés par le propriétaire, les onze points de T19 gardés tels quels
 
 ## À tester d'abord
 <!-- du plus risqué au moins risqué -->
@@ -78,7 +78,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) au tour 4, « Passer le seuil (59 PV) ». Lire le cri, l'icône à gauche de la barre, la pastille. (b) Finir le tour. Au tour 5, lire la pastille, l'infobulle, la proie, la fiche. (c) Sans rien blesser, finir le tour. (d) Refaire jusqu'au tour 5 et jouer une Frappe sur la proie avant de finir.
 - **Attendu** : (a) **« Affamée ! »** et l'icône **🍖** ; la Ponte déjà annoncée reste et **se joue**. (b) Pastille rose au cœur **+48** ; infobulle « Festin : +48 PV » : « Dévorera un petit (Araignée venimeuse) et regagnera ses PV restants. Sans petit, Morsure furieuse : 24 dégâts. » ; un **cœur rose** à côté de la barre de l'araignée, la proie étant le petit qui a le **plus gros coup** (une Couvée n'en a pas) ; à égalité, le plus à gauche. (c) L'araignée disparaît, la Mère passe de **59 à 107 PV**. Une proie à droite est mangée avant d'agir ; à gauche, elle agit puis est mangée. (d) La pastille suit : **+42**, et la Mère regagne 42. Au tour suivant, dans les deux cas, elle annonce la **Ponte**.
 - **Ne doit pas changer** : un seul Festin par combat, même si elle repasse au-dessus de 60 PV puis dessous.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T2 — Plus de petit : la colère et la Morsure furieuse
 *(A25, A26 ; B297, B298 ; risque n° 1 ; texte corrigé après la tâche 11)*
@@ -86,7 +86,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) **aucun petit** : au tour 1, « Passer le seuil (59 PV) », finir le tour. (b) **Petit tué avant l'annonce** : finir le tour 1 ; au tour 2, « Passer le seuil (59 PV) », puis tuer la Couvée (10 PV), finir le tour. (c) **Petit tué après l'annonce** : finir le tour 1 ; au tour 2, « Passer le seuil (59 PV) », finir ; au tour 3, le Festin est annoncé (**+10**, sur la Couvée) ; tuer la Couvée ; lire la pastille et l'infobulle ; finir le tour. (d) Dans chaque cas, encaisser la Morsure furieuse et lire le tour d'après.
 - **Attendu** : (a) **« En colère ! »** et **💢** aussitôt ; la Ponte annoncée se joue ; au tour 2, **24** et 1 Poison, même si une Couvée est là. (b) « Affamée ! » au seuil ; la Toile annoncée se joue, puis **« En colère ! »** et **24** au tour 3, sans Festin. (c) Pastille grise **0** ; infobulle **« Festin : 0 PV »** : **« Perd son tour. Au suivant, Morsure furieuse : 24 dégâts. »** ; la Mère **ne fait rien**, « En colère ! » ; **24** au tour 4. (d) −21 PV et −3 d'Armure ; **une seule** Morsure furieuse, puis la Ponte.
 - **Ne doit pas changer** : tuer un petit alors qu'il en reste un autre ne la met pas en colère : le Festin passe sur l'autre, la pastille prend ses PV.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T3 — Gelée au tour du Festin
 *(A27 ; B311, B312)*
@@ -94,7 +94,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) « +1 Gel » **six fois** sur la Mère ; lire l'infobulle ; finir le tour. (b) Refaire, et tuer **aussi** la Couvée ce même tour, avant de finir.
 - **Attendu** : (a) et (b) pastille grise et barrée, « Gelé : ne fait rien ce tour » ; **ni repas, ni cri « En colère ! », ni Morsure furieuse** ; au tour suivant elle annonce la **Ponte**. En (a), la Couvée vit toujours.
 - **Ne doit pas changer** : gelée à un autre tour, elle perd simplement ce tour.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T4 — Deux seuils d'un coup ; tué par la carte qui franchit
 *(B300, B313 ; risque n° 2 ; jamais vu par une carte)*
@@ -102,7 +102,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) champ de PV du Roi à **80** (aucun seuil franchi) ; une **Frappe** sur lui. (b) Autre combat : champ de PV à **30** (les slimes d'orage et de givre sortent) ; une **Frappe** sur le Roi. (c) Autre combat, si possible : « Puissance » à 100, une Frappe sur le Roi à 100 PV.
 - **Attendu** : (a) le Roi tombe à **44** ; **deux** slimes entrent, **orage à droite, givre à gauche**, à **14/14** ; **un seul** cri « Il se divise ! » ; 💧 ; le Roi reste au centre ; pas de slime de braise ; son coup annoncé se joue, puis il n'annonce plus que la Braise. (b) Le Roi meurt : **ni slime de braise, ni « Le Roi se dresse ! »** ; les deux slimes glissent vers le centre et **le combat continue**. (c) Combat gagné aussitôt, aucun slime.
 - **Ne doit pas changer** : la victoire n'arrive qu'à la mort du dernier ennemi.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T5 — Les seuils un par un, le slime né pendant une carte, l'Écrasement royal
 *(B300 à B302, B313, B316)*
@@ -110,7 +110,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) champ de PV du Roi à **76** ; jouer un **Balayage** (3 à tous) ; puis un second. (b) Champ de PV à **51** ; « +1 Feu » sur le Roi ; finir le tour. (c) Champ de PV à **26** ; une **Frappe** sur le Roi ; lire la fiche ; finir le tour. (d) Lire la pastille du tour d'élan et son infobulle, finir ; encaisser le coup ; continuer un tour. (e) Si une carte porte la rune Ricochant ou Résonant, franchir un seuil avec elle.
 - **Attendu** : (a) Roi à **73**, « Il se divise ! », le Slime d'orage entre à **14/14** : le Balayage qui l'a détaché **ne le touche pas** ; le second le met à 11. (b) Le Feu fait 2 : **49** pendant la phase ennemie, le Slime de givre entre à gauche et **n'agit pas** ce tour-là. (c) **« Le Roi se dresse ! »**, **👑**, Slime de braise tout à droite ; fiche « 👑 Dressé : Élan 26, puis Écrasement royal 26. » ; le coup déjà annoncé se joue encore. (d) Tour d'élan sans dégât du Roi, « À son tour, Roi des slimes prépare son coup : il frappera pour 26 dégâts au tour d'après. » ; puis **26** ; puis de nouveau l'élan. (e) Ni éclaboussure ni écho sur le slime qui vient d'entrer.
 - **Ne doit pas changer** : la **Foudre** posée sur le héros peut ajouter 1 aux coups suivants de la même phase : un 10 lu « 11 » n'est pas un défaut.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T6 — L'écorce brisée, percée, entamée
 *(A28 ; B303, B310, B315 ; risque n° 3)*
@@ -118,7 +118,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : lire l'infobulle de la Ramure, puis, au tour de la Ramure : (a) **brisée** : deux **Frappes Lourdes** (24). (b) **Percée** : deux Frappes Lourdes et une **Frappe**. (c) **Entamée** : une seule Frappe Lourde. Chaque fois, relire la pastille et l'infobulle, puis finir le tour.
 - **Attendu** : avant, « À son tour, Seigneur cornu attaquera le héros pour 28 dégâts. Annulé s'il ne lui reste plus d'Armure à la fin de votre tour. » (a) Armure à 0, **PV intacts**, **« L'écorce cède ! »** en vert mousse ; pastille **28 grise et barrée**, « Sans Armure, ce coup ne partira pas. » ; **aucun dégât**. (b) Pareil, et le Seigneur perd **6 PV**. (c) Il reste 12 d'Armure, la pastille reste rouge, **le coup part entier** : −25 PV et −3 d'Armure. Après chaque cas, il reprend par les Griffes.
 - **Ne doit pas changer** : l'Armure ne réduit pas la Ramure en proportion ; c'est tout ou rien. Une **Faiblesse** (carte « Édit ») ne change **pas** le 28 de la pastille, mais le coup est réduit : 14 pour 2 de Faiblesse.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T7 — Gelé au tour de l'Écorce ; sous 50 %
 *(A30 ; B305, B310, B315)*
@@ -126,7 +126,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) au tour 2, Écorce annoncée : « +1 Gel » **six fois** sur lui, finir ; lire la Ramure au tour 3, finir. (b) Ensuite, « Passer le seuil (54 PV) » ; lire le cri, la fiche, puis les tours suivants. (c) Au tour de la nouvelle Écorce, lire ses deux pastilles et l'infobulle. (d) Briser l'écorce au tour de la Ramure qui suit.
 - **Attendu** : (a) pas d'Armure gagnée ; la Ramure naît **déjà grise et barrée**, **sans** « L'écorce cède ! », et ne part pas. (b) **« La forêt s'éveille ! »**, **🌲** ; l'action annoncée se joue ; fiche « 🌲 Forêt éveillée : Écorce 10, puis Ramure 28. » ; **plus jamais de Griffes**. (c) Pastilles **10** et **+24** ; « À son tour, Seigneur cornu attaquera le héros pour 10 dégâts et gagnera 24 d'Armure. » ; −7 PV, et 24 d'Armure sur lui. (d) Comme T6 (a).
 - **Ne doit pas changer** : la Ramure revient un tour sur deux, à 28.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T8 — La Ponte, les œufs, l'éclosion
 *(A22 ; B293 à B296, B318)*
@@ -134,7 +134,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) au tour 1, lire l'infobulle de la Ponte ; finir. (b) Au tour 2, lire la Couvée (pastille, infobulle, fiche) ; lui jouer une **Frappe** (reste 4) ; relire ; au tour 3, la laisser éclore. (c) Autre Couvée : mettre ses PV à **3**. (d) Autre Couvée : « +1 Gel » **trois fois**. (e) Laisser vivre deux petits jusqu'à la Ponte suivante. (f) « Eclore » sur une Couvée.
 - **Attendu** : (a) « À son tour, Mère des araignées invoquera une Couvée à ses côtés (0 sur 2). » (b) Couvée **10/10**, cinq œufs, sablier ambre **2**, « Dans 2 tours, une Araignée venimeuse en sortira : 48 PV, attaque 6. Chaque œuf détruit l'affaiblit. » ; à 4 PV, **quatre œufs** et « 38 PV, attaque 5 » ; après la phase ennemie du tour 3, une araignée à **38/38** annonce 5 et 1 Poison. (c) **Trois œufs**, « 29 PV, attaque 4 ». (d) Elle perd son tour : l'éclosion est **retardée d'un tour**. (e) La Ponte est **sautée**, la Mère annonce la Toile. (f) L'araignée sort, avec les statuts et charges posés sur sa Couvée.
 - **Ne doit pas changer** : la Toile pose 1 Faiblesse pour **un** tour (une Frappe fait 5 au lieu de 6) ; le sablier peut montrer « 0 » un court instant.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T9 — La barre du boss aux trois formats
 *(A34 ; B292, B299, B309 ; risque n° 4)*
@@ -142,7 +142,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) Fenêtre en **16:9**, puis environ **4:3**, puis **21:9** : lire la barre, les statuts, les pastilles. (b) Compter les statuts à quatre, puis à cinq ; survoler le « +1 ». (c) Survoler la pastille, cliquer sur la barre, puis sur le boss. (d) Réduire la fenêtre jusqu'à environ 1 000 px de large, puis à une fenêtre très étroite. (e) Regarder la barre du Seigneur à 24, puis 12 d'Armure.
 - **Attendu** : (a) la barre est en haut au centre, nom au-dessus, statuts à gauche, intention à droite, **rien de coupé ni de recouvert** (ni « Acte », ni les icônes de droite) ; le boss reste au centre, rien sur sa tête. (b) **Quatre statuts visibles**, l'icône de phase en premier ; au cinquième, **« +1 »**, dont le survol ouvre le tiroir. (c) L'infobulle s'ouvre sous la pastille, entière ; la fiche s'ouvre des deux façons. (d) La barre raccourcit, puis tout le bloc rétrécit. (e) Voile bleu sur toute la barre à 24, sur la moitié à 12.
 - **Ne doit pas changer** : les barres des petits et des ennemis ordinaires restent au-dessus de leur tête. Sous environ 720 px de large, le mana et le bouton de fin de tour sortent de l'écran : antérieur à la vague.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T10 — Six ennemis ; un boss mort, ses petits restent
 *(B299)*
@@ -150,7 +150,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) Regarder la rangée aux trois formats de T9 ; finir un tour. (b) Tuer un voisin. (c) Contre la Mère ou le Roi avec ses petits : « 0 PV » sur le boss.
 - **Attendu** : (a) six ennemis à l'écran, boss au centre ; les boutons « Faire apparaitre » s'éteignent à six ; tous agissent. (b) Les voisins **glissent** à leur place, le boss **ne bouge pas**. (c) La barre du haut disparaît, les petits glissent au centre, **le combat continue** et se gagne à leur mort ; une Couvée seule éclôt encore.
 - **Ne doit pas changer** : à six, les barres des voisins de droite se touchent : connu, à juger et non à noter.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T11 — La carte : trois têtes
 *(B306, B314)*
@@ -158,7 +158,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) Remonter au sommet dès le début de l'acte ; survoler chaque tête. (b) Lire la légende, et la page des rencontres du tutoriel. (c) En RUN DEBUG, « Acte suivant (regenere la carte) » plusieurs fois. (d) Gagner un boss pour de bon et regarder la carte d'après.
 - **Attendu** : (a) **trois boss différents**, à pleine opacité, chacun avec une pastille de récompense : **Cartes** à gauche, **XP & Or** au milieu, **Relique** à droite. Infobulles « Mère des araignées (Récompense Cartes) », « … (XP x3) », « … (Récompense Relique) », puis « Battez le gardien de cet étage pour compléter l'acte ! » ; au nœud XP, « Le triple d'XP et d'or, et une rune de votre deck, si l'une peut encore monter, gagne un niveau. » (b) « 💀 La tête : le boss à affronter », puis les trois récompenses. (c) Les places des têtes **changent** d'un acte à l'autre, celles des récompenses non. (d) Le boss rencontré est **celui de la tête touchée** ; l'acte suivant retire trois têtes.
 - **Ne doit pas changer** : les icônes et infobulles des autres nœuds ; l'anneau qui dit un nœud atteignable.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T12 — Les trois récompenses, et la rune qui monte
 *(la montée d'une rune : jamais vue)*
@@ -166,7 +166,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) Entrer au nœud **XP & Or** (milieu), « Gagner le combat ». S'il n'est pas relié au repos, « Acte suivant » et recommencer. (b) Ouvrir le deck, lire la rune. (c) Refaire sans aucune rune au deck. (d) Gagner un nœud **Cartes**. (e) Gagner un nœud **Relique** : marcher jusqu'à un repos de droite, en gagnant chaque combat au debug.
 - **Attendu** : (a) « **Tranchant passe au niveau 2 sur Frappe !** » (le nom de la rune choisie) ; à l'acte 1, **+45 Or** et **+168 XP**. (b) La rune est au **niveau 2**, sur la carte et dans son effet. (c) « Aucune rune de votre deck ne peut gagner de niveau. » (d) « SÉLECTION DE CARTES DE BOSS » : **deux** cartes à prendre, pas une de moins. (e) Une relique.
 - **Ne doit pas changer** : une seule rune monte, d'un seul niveau ; les petits d'un boss ne rapportent ni XP ni or.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T13 — Quitter et reprendre ; une sauvegarde d'avant les boss
 *(B306, A40)*
@@ -179,7 +179,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
   ```
 - **Attendu** : (a) les **mêmes trois têtes, aux mêmes places**, mêmes liens, même or, même XP. (b) La partie s'ouvre ; les trois nœuds montrent **l'icône de leur récompense**, sans tête, pâles tant qu'ils sont hors d'atteinte ; le combat ouvre quand même sur **un des trois boss**, tiré à l'entrée.
 - **Ne doit pas changer** : aucune sauvegarde en plein combat. Les sauvegardes d'avant la 1.0 sont jetables : (b) vérifie que rien ne plante, pas qu'une vieille partie soit belle. La commande a été essayée sur un fichier factice seulement ; la copie permet de revenir en arrière.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T14 — Ni boss ni Couvée dans les autres combats
 *(la fin du repli, tâche 10)*
@@ -187,7 +187,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : ouvrir au moins quatre combats ordinaires et quatre élites, à des actes différents ; regarder aussi les entrants de la réserve. Ouvrir un nœud de boss.
 - **Attendu** : **jamais** la Mère, le Roi, le Seigneur ni une Couvée hors d'un nœud de boss. Un nœud de boss s'ouvre sur **le boss seul**, sans réserve ni champion.
 - **Ne doit pas changer** : l'Araignée venimeuse et les trois slimes existent toujours comme ennemis ordinaires, à **leurs** valeurs, pas à celles des petits d'un boss.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T15 — La défaite contre un boss
 *(jamais vue)*
@@ -195,7 +195,7 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : (a) Finir le tour et mourir d'un coup du boss. (b) Refaire avec des petits en vie. (c) « Menu Principal », puis une nouvelle run.
 - **Attendu** : « VOUS ÊTES MORT », **ni bannière de victoire ni récompense**, aucun ennemi n'agit ensuite. Dans une run normale, « Continuer » **a disparu** de l'accueil. La nouvelle run tire ses propres têtes.
 - **Ne doit pas changer** : l'écran de mort d'un combat ordinaire.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T16 — L'équilibrage, avec les trois classes
 *(C8 du fichier de lot ; B298, B307, B308 ; calculé, jamais joué)*
@@ -203,14 +203,14 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 - **Faire** : noter pour chaque boss : PV avant, PV après, nombre de tours, plus gros coup reçu. Contre la Mère, noter si l'on a **nettoyé** les petits ou **foncé** sur elle.
 - **Attendu** (le calcul, pour un héros moyen) : un boss coûte **29 à 41 %** des PV à l'acte 1, 30 à 40 % à l'acte 3, 16 à 33 % à l'acte 5, 7 à 14 % à l'acte 8. **Deux faiblesses connues** : l'acte 1 est dur pour un héros faible, et **le Mage peut y mourir** ; à l'acte 8, les boss usent trop peu. **La règle voulue** : nettoyer les petits doit coûter moins que laisser manger la Mère. Le calcul la tient aux actes 1 et 3 pour un héros moyen, pas à l'acte 8, ni pour un héros fort, qui perd moins à foncer dès l'acte 1.
 - **Ne doit pas changer** : la difficulté des combats ordinaires et d'élite. Un réglage se fait en donnée (`encounters.json`, `enemy.json`), pas en code.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T17 — Windows, et le son
 - **Atteindre la situation** : `flutter run -d windows` (la fenêtre s'ouvre maximisée). Si Smart App Control bloque l'exécutable, noter « Windows non testé ».
 - **Faire** : (a) Jouer un combat contre chaque boss. Regarder la netteté des sprites, les emojis 🍖 💢 💧 👑 🌲, la fluidité à six ennemis, la console. (b) **À l'oreille** : un coup de boss ; une Ponte ; un Festin ; l'Écorce ; une Ramure annulée ; l'élan du Roi puis son Écrasement.
 - **Attendu** : (a) tout comme dans le navigateur, **aucune exception** ; la ligne de la Couvée dans le tiroir de debug ne montre plus de bande jaune et noire. (b) Un coup porte son son et son élan ; Ponte, sablier d'œuf et élan du Roi ont un geste **sans** son d'attaque ; le Festin fait entendre la mort de la proie et un soin ; l'Écorce, un gain d'Armure ; une Ramure **annulée est muette** et sans élan.
 - **Ne doit pas changer** : les sons des cartes et des ennemis ordinaires. Aucune musique n'est attendue.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T18 — Les fiches anglaises du Seigneur et de la Couvée
 *(B313 ; jamais vues ; celles de la Mère et du Roi l'ont été)*
@@ -221,23 +221,23 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
   - Couvée : « Hatching: 2 turns » ; « In 2 turns, a Venomous Spider will hatch: 48 HP, attack 6. Each egg destroyed weakens it. »
   - Festin sans proie : « Loses its turn. Next turn, Furious Bite: 24 damage. »
 - **Ne doit pas changer** : aucun mot français dans une fiche ou une infobulle d'ennemi.
-- **Résultat** :
+- **Résultat** : ✅
 
 ## T19 — À juger
 *(rien n'est faux ici : le propriétaire tranche, une réponse par ligne)*
 - **Atteindre la situation** : les combats déjà joués, T1 à T11.
-- **Résultat**, point par point :
-  1. La phrase du coup qui couvre : « attaquera le héros pour 10 dégâts et gagnera 24 d'Armure » (T7) :
-  2. La tuile du tutoriel : « Le boss à affronter. La pastille est sa récompense. » (T11) :
-  3. L'infobulle du Festin sans proie : « Perd son tour. Au suivant, Morsure furieuse : 24 dégâts. » (T2) :
-  4. La fiche du Seigneur éveillé dit « Écorce 10 » et **omet les 24 d'Armure** (T7) :
-  5. La fiche du Roi **n'annonce pas qu'un slime sort** à un seuil (T5) :
-  6. Le voile bleu de l'Armure sur toute la barre, face à la maquette [`barre.png`](../../presentations/2026-12-16_vague_10_boss/barre.png) (T9) :
-  7. « L'écorce cède ! », vert mousse, traversé par le « −24 » bleu (T6) :
-  8. Le Festin rend des PV **sans nombre flottant** (T1) :
-  9. Ponte, Festin et tour de la Couvée montrent le signe d'attaque, les **épées croisées** (T1, T8) :
-  10. Les cris passent sur les **yeux** des créatures (T1, T4) :
-  11. « Le Roi se dresse ! » alors que sa silhouette ne change pas (T5) :
+- **Résultat** : ✅ — les onze points gardés tels quels, point par point :
+  1. La phrase du coup qui couvre : « attaquera le héros pour 10 dégâts et gagnera 24 d'Armure » (T7) : gardé
+  2. La tuile du tutoriel : « Le boss à affronter. La pastille est sa récompense. » (T11) : gardé
+  3. L'infobulle du Festin sans proie : « Perd son tour. Au suivant, Morsure furieuse : 24 dégâts. » (T2) : gardé
+  4. La fiche du Seigneur éveillé dit « Écorce 10 » et **omet les 24 d'Armure** (T7) : gardé
+  5. La fiche du Roi **n'annonce pas qu'un slime sort** à un seuil (T5) : gardé
+  6. Le voile bleu de l'Armure sur toute la barre, face à la maquette [`barre.png`](../../presentations/2026-12-16_vague_10_boss/barre.png) (T9) : gardé
+  7. « L'écorce cède ! », vert mousse, traversé par le « −24 » bleu (T6) : gardé
+  8. Le Festin rend des PV **sans nombre flottant** (T1) : gardé
+  9. Ponte, Festin et tour de la Couvée montrent le signe d'attaque, les **épées croisées** (T1, T8) : gardé
+  10. Les cris passent sur les **yeux** des créatures (T1, T4) : gardé
+  11. « Le Roi se dresse ! » alors que sa silhouette ne change pas (T5) : gardé
 
 ---
 
@@ -261,4 +261,4 @@ Aucun boss n'a de coup critique ; les slimes et l'araignée en ont 5 %. Un boss 
 ## Défauts trouvés
 | # | Test | Ce qui a été vu | Gravité ressentie | Corrigé par |
 |:---:|:---|:---|:---|:---|
-| | | | | |
+| — | — | Aucun défaut | — | — |
