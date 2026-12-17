@@ -27,7 +27,7 @@ entière), **[ADR-124](ADR-124-le-langage-des-intentions.md)** (trois lignes neu
 [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (le soin vise aussi son lanceur). Tous huit
 ne changent que de Statut.
 
-**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, livrée sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : l'élan sert au Roi des slimes sans règle neuve ; `WindUpStrategy`, partagée avec `countdown`, s'appelle désormais `AnnounceStrategy`.
+**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : l'élan sert au Roi des slimes sans règle neuve ; `WindUpStrategy`, partagée avec `countdown`, s'appelle désormais `AnnounceStrategy`.
 
 ### Contexte
 

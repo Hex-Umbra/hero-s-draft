@@ -24,7 +24,7 @@ que de Statut.
 
 **Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : le soin vise aussi son lanceur (B279), et sa stratégie s'appelle désormais `HealStrategy` ; se soigner ne fait pas d'un ennemi un soutien.
 
-**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, livrée sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : `devour` vise aussi un allié (`strongest`), mais parmi les seuls petits de son porteur ; il n'en fait pas un soutien.
+**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : `devour` vise aussi un allié (`strongest`), mais parmi les seuls petits de son porteur ; il n'en fait pas un soutien.
 
 ### Contexte
 

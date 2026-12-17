@@ -10,7 +10,7 @@
 `generateEnemiesForLevel`, `calculateBudget`, `calculateCombatRating`, `getEnemyLevel`, les facteurs
 d'acte, les multiplicateurs de PV et de dégâts, `getUnlockedTier`, `getMaxEnemiesFor…` et
 `bossEnemyId` (ADR-028, ADR-066, ADR-070 à ADR-072, remplacés). Le boss y suit [ADR-140](../_adr/ADR-140-les-boss.md) depuis la
-vague 10, sur la branche `feat/v0.7.0-boss` : réserve par lieu, courbe propre, plus de préfixe `boss_`.*
+vague 10 : réserve par lieu, courbe propre, plus de préfixe `boss_`.*
 
 > [!IMPORTANT]
 > **Ses valeurs sont une donnée.** Toutes les constantes vivent dans `assets/data/encounters.json`, lu

@@ -150,7 +150,7 @@ défaut. `LocationCatalog` perd `windowBackgrounds` et la faute « trois fonds e
 laissé dans un lieu est un fichier inconnu. `imagesToPreload` rend les sprites et les ombres des ennemis, les
 sprites de combat des héros et leurs ombres, les marques et les images du lieu — plus `classCard`.
 
-*Depuis la vague 10*, sur sa branche ([ADR-140](../_adr/ADR-140-les-boss.md)) : `bossLocationFaults` refuse un boss d'un lieu absent et **un
+*Depuis la vague 10* ([ADR-140](../_adr/ADR-140-les-boss.md)) : `bossLocationFaults` refuse un boss d'un lieu absent et **un
 lieu sans boss** ; un boss, sans tier, échappe à `tierWeightFaults` et à `tierMarkFaults`. `resolveSummons`
 relie aussi les ennemis qu'une phase fait entrer et l'espèce d'une éclosion, et refuse une espèce inconnue,
 qui en fait venir d'autres, ou dont les coups n'ont pas tous la même valeur.

@@ -100,7 +100,7 @@ sur l'étape 01.
    le Combat rapporte « l'or, l'XP et une carte », l'Élite « une Relique et une carte — parfois
    deux », et le Boss d'XP « le triple d'XP et d'or, et monte une rune si l'une peut encore
    monter » — dans la tuile comme dans la prose de l'étape des nœuds, qui le répète. *Vague 10 du
-   bestiaire, sur sa branche* ([ADR-140](../_adr/ADR-140-les-boss.md)) : une tuile de plus, « La tête » —
+   bestiaire* ([ADR-140](../_adr/ADR-140-les-boss.md)) : une tuile de plus, « La tête » —
    le boss à affronter, la pastille étant sa récompense —, et la prose le dit aussi.
 6. **Combat — Vue d'ensemble** : maquette annotée de la disposition de l'écran (Héros/Ennemi
    au centre, main/mana/PV en bas, effets joueur + pioche à gauche, Fin de Tour/intentions/

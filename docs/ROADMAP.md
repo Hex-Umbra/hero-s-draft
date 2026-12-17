@@ -60,13 +60,13 @@ graph TD
     P02["P-02 Assainissement pioche ✅ livré"] --> B18[Mots-clés de deck]
     P02 --> B19[Effets interactifs]
     P02 --> B20[Malédictions ennemies]
-    P05[P-05 Bestiaire + langage des intentions] --> P14[P-14 Variantes d'Élite]
-    P05 --> P15[P-15 Tiers 2-5]
+    P05["P-05 Bestiaire + langage des intentions ✅ clos"] --> P14[P-14 Variantes d'Élite]
+    P05 --> P15["P-15 Tiers 2-5 ✅ clos"]
     P06[P-06 P0 animations] --> P07[P-07 P1 juice]
     P06 --> P08["P-08 Cadre ennemi ✅ clos"]
     P10[P-10 Finale + VictoryScreen] --> P11[P-11 Historique des runs]
     P11 --> P13[P-13 Méta-progression]
-    P09["P-09 Boss multi-phases ✅ livré"] -.mécanisme de seuil HP réutilisable.-> P10
+    P09["P-09 Boss multi-phases ✅ clos"] -.mécanisme de seuil HP réutilisable.-> P10
     P40["P-40 Nettoyage héros & cartes ✅ clos"] -.annule un tiers de.-> P26[P-26 Lot d'hygiène]
     P41[P-41 Identité de classe] -.son lot A précède.-> P49[P-49 Passifs partagés]
     P49 -.précède le lot B de.-> P41
@@ -117,19 +117,17 @@ graph TD
 
 | ID | Chantier | Effort | Difficulté | Apport |
 |:---|:---|:---:|:---:|:---:|
-| **P-05** | **Le bestiaire** — l'interface des ennemis, le langage des intentions et sa mise en scène, de nouveaux ennemis, la meute · **cadré le 2026-11-21** ([cadrage](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md)), **livré par vagues**, que le propriétaire ouvre une à une ; l'avancement de chaque vague se lit au [journal du chantier](chantier_bestiaire/README.md), pas ici | *par vagues* *(+ sprites)* | ★★☆☆☆ | 🔥🔥🔥 |
+| ~~**P-05**~~ | ~~**Le bestiaire**~~ ✅ **clos le 2026-12-17** — dix vagues, `0.6.1` à `0.7.0` — §3, P-05 | — | — | — |
 | **P-06** | **Lot P0 de l'audit animations** (12 correctifs : tokens VFX, perf, z-order, bugs) | **2-3 j** | ★★☆☆☆ | 🔥🔥 |
 | **P-07** | **Lot P1 « juice »** (hit-stop, screenshake, héros qui attaque, impacts, idle, mort) | **4-6 j** | ★★★☆☆ | 🔥🔥🔥 |
 | ~~**P-08**~~ | ~~**Cadre d'ennemi**~~ ✅ **clos le 2026-11-25** — §3, P-08 | — | — | — |
-| ~~**P-09**~~ | ~~**Boss multi-phases**~~ ✅ **livré le 2026-12-17**, sur la branche — §3, P-09 | — | — | — |
+| ~~**P-09**~~ | ~~**Boss multi-phases**~~ ✅ **clos le 2026-12-17**, avec P-05 — §3, P-09 | — | — | — |
 | **P-46** | **Sourcing des 4 musiques** (menu, carte, combat, boss) — le moteur est livré, seuls les fichiers manquent | **0,5 j** *(+ 4 pistes)* | ★☆☆☆☆ | 🔥🔥 |
 | ~~**P-45**~~ | ~~**Fidélité du tutoriel**~~ ✅ **Livré le 2026-08-23**, publié en `0.4.9` — 50 écarts corrigés entre `lib/tutorial/` et le jeu réel, tutoriel étendu de 13 à 15 étapes — voir [ADR-081](../.obsidian_vault/_adr/ADR-081-amendement-autonomie-tutoriel-zero-provider-etat.md) | — | — | — |
 
 ### P-05 — Le bestiaire
-**Cadré avec le propriétaire les 20 et 21 novembre 2026** : le [cadrage du bestiaire](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) est la source de vérité de ses décisions (§1) et remplace, là où ils divergent, les brainstorms du 27/07 et du 28/07 — notamment : une intention ennemie s'écrira avec la liste `effects` des cartes, et non avec un champ `onHitEffect` (B1). Le lot n'est donc plus « prêt à passer en spec sans travail de design » : il **se livre par vagues**, que le propriétaire ouvre une à une, et **l'avancement vague par vague se lit au [journal du chantier](chantier_bestiaire/README.md)** (§4), pas ici.
-**Reste à faire** — l'ordre, les versions et l'état de chaque vague sont au [README du chantier](chantier_bestiaire/README.md), révisé le 2026-11-23 après un audit, puis les 27 à 29/11 (la mise en scène, B94 à B127, seconde partie de la vague du langage des intentions) : le visuel (cadres de tier, fonds, décor, et une couture de lieu qui prépare P-12), puis le langage des intentions (B1) et sa mise en scène — le plateau sans fond ni cadre —, puis les tiers 1, 2 et 3, un par vague, puis une refonte de la difficulté, les tiers 4 et 5, et les boss. Les lieux (P-12) viennent après. **Tout est construit**, les boss compris, en attente de la fusion de la dernière vague ([ADR-140](../.obsidian_vault/_adr/ADR-140-les-boss.md)) ; la ligne se ferme à la clôture du chantier. Tous les ennemis du programme sont au [catalogue des ennemis](chantier_bestiaire/catalogue_ennemis.md).
-**Double apport** : résout le backlog ADR-070/072 (fenêtre tier-1-only resserrée aux Actes 1-5 avec seulement Slime et Gobelin), **et** investit pour toute la run endless — les tier-1 restent piochés comme remplissage budgétaire bon marché à tous les actes, puisque `getMaxEnemiesForNormalCombat(act)` croît indéfiniment.
-**Chemin critique réel** : les sprites — leur état, ennemi par ennemi, se lit au [catalogue des ennemis](chantier_bestiaire/catalogue_ennemis.md).
+
+✅ **Clos le 2026-12-17** : dix vagues, de `0.6.1` à `0.7.0` — déroulé et journal au [README du chantier](chantier_bestiaire/README.md), décisions au [cadrage](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, méthode léguée : [ADR-141](../.obsidian_vault/_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md). **Reste ouvert** : les lieux (P-12), et les mécanismes que le [catalogue](chantier_bestiaire/catalogue_mecanismes.md) garde sans vague.
 
 ### P-06 — Lot P0 animations
 Douze actions cadrées, dont **3 points chauds de performance** (`TextPaint` reconstruit à chaque frame, particules non throttlées à 60 Hz pendant le drag, ~18 `MaskFilter.blur` par frame pendant le ciblage) et **un bug visible** (échelle absolue dans la zone d'annulation). Crée `vfx_tokens.dart` — palette élémentaire unique (elle existe aujourd'hui en 3 versions divergentes), durées, courbes, priorités z. C'est la fondation de P-07 et P-08 : à faire avant, pas après.
@@ -143,7 +141,7 @@ Hit-stop et screenshake pilotés par la magnitude `dégâts / PV max`, le héros
 
 ### P-09 — Boss multi-phases
 
-✅ **Livré le 2026-12-17** par la vague 10 du [chantier du bestiaire](chantier_bestiaire/README.md), sur la branche `feat/v0.7.0-boss`, testée et validée par le propriétaire, en attente de la PR, de la fusion et du tag : trois boss de forêt, choisis sur la carte, à phases — [ADR-140](../.obsidian_vault/_adr/ADR-140-les-boss.md), sur les phases d'[ADR-131](../.obsidian_vault/_adr/ADR-131-les-phases-d-un-ennemi.md). **Reste ouvert** : le calibrage des valeurs de départ (B308) ; un boss par lieu à venir (P-12) ; le format sert au Boss de Cycle de P-10.
+✅ **Clos le 2026-12-17**, `0.7.0`, par la vague 10 du [chantier du bestiaire](chantier_bestiaire/README.md) : trois boss de forêt, choisis sur la carte, à phases — [ADR-140](../.obsidian_vault/_adr/ADR-140-les-boss.md), sur les phases d'[ADR-131](../.obsidian_vault/_adr/ADR-131-les-phases-d-un-ennemi.md). **Reste ouvert** : le calibrage des valeurs de départ (B308) ; un boss par lieu à venir (P-12) ; le format sert au Boss de Cycle de P-10.
 
 ### P-46 — Sourcing des musiques
 **Aucun code à écrire.** `MusicConductor` est livré, testé et branché : chaque écran déclare déjà sa `MusicScene` (`menu`, `map`, `combat`, `boss`) et le déverrouillage autoplay web est en place. Il manque quatre fichiers, et rien d'autre — c'est le reliquat de **P-03**, sorti dans son propre chantier le 2026-08-28 pour ne pas retenir la publication des bruitages.
@@ -174,12 +172,12 @@ Hit-stop et screenshake pilotés par la magnitude `dégâts / PV max`, le héros
 | **P-12** | **Biomes** (5 séquences × 3 variantes, filtre de pool d'ennemis + fond de carte) | **2-3 j** *(+ 15 illustrations)* | ★★☆☆☆ | 🔥🔥 |
 | **P-13** | **Méta-progression** : monnaie persistante inter-runs + boutique de méta-upgrades | **3-5 j** | ★★★☆☆ | 🔥🔥 |
 | **P-14** | **Variantes d'Élite adaptatives** (5 affixes, triggers côté ennemi) | **5-8 j** | ★★★★★ | 🔥🔥🔥 |
-| **P-15** | **Ennemis tiers 2-5** — tiers 2 à 5 livrés, le dernier par la vague 9 du bestiaire (`0.6.9`) ; rien d'autre à construire ; la ligne se ferme avec P-05, à la clôture du chantier | **3-5 j** *(+ sprites)* | ★★★☆☆ | 🔥🔥 |
+| ~~**P-15**~~ | ~~**Ennemis tiers 2-5**~~ ✅ **clos le 2026-12-17**, avec P-05 — §4, P-15 | — | — | — |
 | ~~**P-41**~~ | ~~**Identité de classe**~~ ✅ **livré le 2026-09-20**, quatre lots — programme P-40 à P-44, plus bas | *à chiffrer par lot* | ★★★★☆ | 🔥🔥🔥 |
 | ~~**P-49**~~ | ~~**Passifs partagés**~~ ✅ **livré le 2026-09-17** ; prépare P-13 — [ADR-096](../.obsidian_vault/_adr/ADR-096-passifs-partages-eligibilite-et-maitrise-hybride.md) | *non chiffré* | ★★★☆☆ | 🔥🔥 |
 | ~~**P-43**~~ | ~~**Économie unifiée**~~ ✅ **clos le 2026-10-16** — programme P-40 à P-44, plus bas | — | — | — |
 | ~~**P-42**~~ | ~~**Catalogue par lots de passif**~~ ✅ **clos le 2026-11-18** — programme P-40 à P-44, plus bas | — | — | — |
-| **P-44** | **Profondeur de cartes** — lot 1 ✅ clos le 2026-11-04 ([ADR-111](../.obsidian_vault/_adr/ADR-111-profondeur-lot-1-couts-croissance-multi-coups-statuts-proportionnels.md)) ; **lots 2 à 4 après P-05** : 2 (malédictions, étourdissement, épines), 3 (mots-clés, production de cartes), 4 (effets interactifs, cible `none`). Trois cartes dues : épines pour **Rempart** (lot 2), `retain` pour **Voile** (lot 3), *Forge de guerre* pour **Carnage** (lot 3) — [brainstorm v3](possible_upgrades/22-09-2026_brainstorm_heros_et_cartes_v3_Fable5.md) §7.1 à §7.3 | *lot 1 : livré ; lots 2-4 : à chiffrer* | ★★★★☆ | 🔥🔥 |
+| **P-44** | **Profondeur de cartes** — lot 1 ✅ clos le 2026-11-04 ([ADR-111](../.obsidian_vault/_adr/ADR-111-profondeur-lot-1-couts-croissance-multi-coups-statuts-proportionnels.md)) ; **lots 2 à 4 après P-05** (clos le 2026-12-17 : la dépendance est levée) : 2 (malédictions, étourdissement, épines), 3 (mots-clés, production de cartes), 4 (effets interactifs, cible `none`). Trois cartes dues : épines pour **Rempart** (lot 2), `retain` pour **Voile** (lot 3), *Forge de guerre* pour **Carnage** (lot 3) — [brainstorm v3](possible_upgrades/22-09-2026_brainstorm_heros_et_cartes_v3_Fable5.md) §7.1 à §7.3 | *lot 1 : livré ; lots 2-4 : à chiffrer* | ★★★★☆ | 🔥🔥 |
 | ~~**P-53**~~ | ~~**Charges élémentaires**~~ ✅ **clos le 2026-11-17** — §4, P-53 | — | — | — |
 | ~~**P-48**~~ | ~~**Réorganisation des données**~~ ✅ **livré le 2026-09-05** — §4, P-48 | — | — | — |
 
@@ -192,7 +190,7 @@ Dépend de P-10 (il lui faut un état de Victoire à enregistrer, en plus de la 
 
 ### P-12 — Biomes
 Côté code, c'est petit : un `biomes.json`, un champ `biomes` sur `EnemyData`, un filtre parallèle à celui du tier dans `generateEnemiesForLevel`, un fond conditionnel sur `MapScreen` avec repli sur le dégradé actuel. **Le goulot est artistique** : 15 illustrations, et ce serait la première image de fond du projet (rupture assumée avec le rendu 100 % procédural actuel). Le scope V1 se limite volontairement à `MapScreen` pour ne pas doubler le besoin à 30 illustrations.
-**Depuis le 2026-11-23** : ce paragraphe décrit le brainstorm du 27/07, que la chaîne d'art a dépassé — elle produit des décors de combat et des fonds de fenêtre par lieu, non des images de carte. La vague 2 du [chantier du bestiaire](chantier_bestiaire/README.md) pose une couture de lieu (un identifiant, à valeur unique) ; le système lui-même attend un cadrage propre, et se place après la fin du chantier du bestiaire.
+**Depuis le 2026-11-23** : ce paragraphe décrit le brainstorm du 27/07, que la chaîne d'art a dépassé — elle produit des décors de combat et des fonds de fenêtre par lieu, non des images de carte. La vague 2 du [chantier du bestiaire](chantier_bestiaire/README.md) pose une couture de lieu (un identifiant, à valeur unique) ; le système lui-même attend un cadrage propre, et se place après la fin du chantier du bestiaire, close le 2026-12-17.
 
 ### P-13 — Méta-progression
 Rien n'existe hors-run aujourd'hui. Gain d'une monnaie à la fin de chaque run proportionnel à la progression, dépensable en améliorations permanentes. Conceptuellement adossé à P-11 (qui produit déjà les données de fin de run). Chantier de **rétention**, pas de contenu : à faire quand la boucle de jeu est jugée bonne, pas avant.
@@ -222,10 +220,11 @@ Rien n'existe hors-run aujourd'hui. Gain d'une monnaie à la fin de chaque run p
 
 ### P-14 — Variantes d'Élite
 **Le chantier le plus ambitieux de tout le backlog.** Cinq affixes (Ardent, Foudroyant, Glacial, Vampirique, Parfait) applicables à n'importe quel ennemi dans n'importe quel combat, s'additionnant aux multiplicateurs de nœud existants. Nécessite un **système de triggers côté ennemi** (`onAttackLanded`/`onDamageTaken`/`onTurnStart`) calqué sur celui des reliques — architecture nouvelle. Chaque affixe « riche » (Foudroyant et sa charge conditionnelle en particulier) est une mini-mécanique à concevoir et tester séparément.
-**À faire après P-05**, qui pose déjà la moitié du socle : le langage des intentions (B1), où un affixe s'écrit comme une liste d'effets d'ennemi ajoutée aux intentions d'une instance, ou comme un trait ([spec du langage des intentions](superpowers/specs/2026-11-27-p05-langage-des-intentions-design.md), §7). Livrer les 4 affixes communs d'abord, Parfait en itération 2.
+**À faire après P-05** — clos le 2026-12-17, la dépendance est levée —, qui pose déjà la moitié du socle : le langage des intentions (B1), où un affixe s'écrit comme une liste d'effets d'ennemi ajoutée aux intentions d'une instance, ou comme un trait ([spec du langage des intentions](superpowers/specs/2026-11-27-p05-langage-des-intentions-design.md), §7). Livrer les 4 affixes communs d'abord, Parfait en itération 2.
 
 ### P-15 — Tiers 2-5
-S'écrit dans le langage des intentions de P-05 (B1 : la liste `effects` des cartes, une cible par effet), sans nouveau format ; l'esquive (B4) prend place dans le calcul partagé des dégâts. Trois concepts demandent chacun une mécanique inédite et sont à isoler : ~~Chaman Orc (première interaction ennemi → ennemi)~~ — **le soutien, livré par la vague 8** ([ADR-138](../.obsidian_vault/_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)) —, ~~Dragon Juvénile (seuil d'enrage — mutualisable avec P-09)~~ — le Démon enchaîné l'a remplacé (B272), ses trois états sont des phases —, ~~Cavalier de la Mort (dégâts différés)~~ — **la marque, livrée par la vague 9** ([ADR-139](../.obsidian_vault/_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)). Les tiers 4 et 5 sont ouverts en donnée depuis la vague 7 (actes 16 et 21, `openingActs` d'`encounters.json`) ; les six du tier 4 sont livrés par la vague 8, les cinq du tier 5 par la vague 9. **Depuis le 23/11**, un tier se livre par vague du [chantier du bestiaire](chantier_bestiaire/README.md) : les tiers 2 et 3 en vagues 5 et 6, les tiers 4 et 5 en vagues 8 et 9, après la refonte de la difficulté.
+
+✅ **Clos le 2026-12-17**, avec P-05 : un tier par vague du [chantier du bestiaire](chantier_bestiaire/README.md) — les tiers 2 et 3 en vagues 5 et 6, les tiers 4 et 5 en vagues 8 et 9 (`0.6.5` à `0.6.9`) —, écrits dans le langage des intentions ; leurs trois mécaniques inédites livrées : le soutien ([ADR-138](../.obsidian_vault/_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)), les phases du Démon enchaîné, qui remplace le Dragon juvénile (B272 ; [ADR-131](../.obsidian_vault/_adr/ADR-131-les-phases-d-un-ennemi.md)), la marque ([ADR-139](../.obsidian_vault/_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)). **Reste ouvert** : leurs valeurs, de départ, au calibrage.
 
 ### P-48 — Réorganisation des données : un fichier par entité
 
@@ -246,7 +245,7 @@ Né du diagnostic du 05/08 ([état des lieux](analysis_reports/05082026_etat_des
 | S2 — Identité de classe | ~~**P-41**~~ | ✅ lots A à D, du 2026-09-16 au 2026-09-20 — [ADR-095](../.obsidian_vault/_adr/ADR-095-passage-unique-des-gains-scission-des-puissances-et.md), [ADR-097](../.obsidian_vault/_adr/ADR-097-puissance-unique-orientee-par-la-classe.md), [ADR-098](../.obsidian_vault/_adr/ADR-098-recompenses-de-niveau-en-donnee-et-gabarits-a-tr.md), [ADR-099](../.obsidian_vault/_adr/ADR-099-choix-du-passif-et-conditionnement-des-recompenses.md), [ADR-100](../.obsidian_vault/_adr/ADR-100-console-de-contenu-vocabulaire-du-moteur-et-ident.md) |
 | S3 — Économie unifiée | ~~**P-43**~~ | ✅ clos le 2026-10-16, lots E0 à E4 — [ADR-105](../.obsidian_vault/_adr/ADR-105-moteur-de-runes-data-driven.md), [ADR-106](../.obsidian_vault/_adr/ADR-106-fusion-egale-forge.md), [ADR-107](../.obsidian_vault/_adr/ADR-107-trouvaille-et-progression.md), [ADR-109](../.obsidian_vault/_adr/ADR-109-signatures-hors-du-deck.md) |
 | S4 — Catalogue par lots de passif | ~~**P-42**~~ | ✅ clos le 2026-11-18, trois tranches, neuf lots — [ADR-118](../.obsidian_vault/_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md) |
-| S5 — Profondeur de cartes | **P-44** | lot 1 ✅ clos le 2026-11-04 ; **lots 2 à 4 après P-05** (§4) |
+| S5 — Profondeur de cartes | **P-44** | lot 1 ✅ clos le 2026-11-04 ; **lots 2 à 4 après P-05** (clos le 2026-12-17 : la dépendance est levée) (§4) |
 | S6 — Charges élémentaires | ~~**P-53**~~ | ✅ clos le 2026-11-17 — [ADR-117](../.obsidian_vault/_adr/ADR-117-les-charges-elementaires.md) |
 
 **Restent ouverts** :
@@ -531,8 +530,8 @@ gantt
     section Jalon 2 — Feel & contenu
     P-06 P0 animations            :j2a, after j1d, 3d
     P-07 P1 juice                 :j2b, after j2a, 6d
-    P-08 Cadre ennemi (proto)     :j2c, after j2a, 1d
-    P-05 Bestiaire par vagues     :j2d, after j2c, 3d
+    P-08 Cadre ennemi (clos)      :done, j2c, after j2a, 1d
+    P-05 Bestiaire (clos)         :done, j2d, after j2c, 3d
     section Jalon 3 — Structure
     P-10 Finale + Victoire        :j3a, after j2b, 5d
     P-11 Historique des runs      :j3b, after j3a, 3d
@@ -543,7 +542,7 @@ gantt
 
 ✅ **Clos le 2026-08-25**, avec P-03 : règles cassées corrigées, audio, distribution automatisée, sans contenu neuf.
 
-### Jalon 2 — Feel & contenu *(≈ 14 j)* → P-06, P-08 (proto), P-07, P-05
+### Jalon 2 — Feel & contenu *(≈ 14 j)* → P-06, ~~P-08~~ ✅, P-07, ~~P-05~~ ✅
 L'ordre compte : P-06 crée `vfx_tokens.dart` dont P-07 dépend ; le prototype de P-08 tranche le pipeline d'assets dont dépendent les sprites de P-05, à lancer en production dès la décision prise. À la sortie de ce jalon, le jeu devrait être nettement plus agréable à jouer sans qu'aucun système n'ait changé de forme.
 
 ### Jalon 3 — Structure *(≈ 11 j)* → P-10, P-11, P-16
@@ -552,7 +551,7 @@ Donne une fin à une run, archive les résultats, puis recalibre l'économie **u
 **Au-delà** : P-14 (Variantes d'Élite) et P-13 (méta-progression) sont les deux gros morceaux suivants ; P-12 (Biomes) est prêt côté code mais attend 15 illustrations — c'est le seul chantier qu'il est rationnel de lancer *maintenant* côté art, en parallèle de tout le reste.
 
 ### Le programme P-43 → P-42 → P-44 lot 1, par vagues *(du 2026-10-01 au 2026-11-19 — clos)*
-✅ **Clos le 2026-11-19** : neuf vagues, de `0.5.2` à `0.6.0` ; méthode léguée : [ADR-120](../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md). **P-16 attend** pour calibrer sur les neuf lots de cartes ; les jalons 2 et 3 restent ouverts, et les lots 2 à 4 de P-44 dépendent de P-05.
+✅ **Clos le 2026-11-19** : neuf vagues, de `0.5.2` à `0.6.0` ; méthode léguée : [ADR-120](../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md). **P-16 attend** pour calibrer sur les neuf lots de cartes ; les jalons 2 et 3 restent ouverts, et les lots 2 à 4 de P-44 dépendaient de P-05, clos le 2026-12-17.
 
 ### Plus tard, avant la `1.0.0` — sans identifiant ni place dans la file
 
