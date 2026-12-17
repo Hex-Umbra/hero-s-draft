@@ -1,0 +1,45 @@
+# La refonte des interfaces — les décisions à appliquer
+
+Date : 2026-12-17
+Statut : **décisions du propriétaire, pas encore appliquées.** La refonte n'en est qu'aux maquettes : aucune ligne de code n'a changé. Ces décisions seront reprises au moment d'écrire la spec qui les appliquera au jeu.
+
+Chaque décision porte un numéro **I** et renvoie à la maquette où elle a été prise. Les maquettes sont dans `docs/presentations/2026-12-17_menu_accueil_*`, indexées dans [`docs/INDEX.md`](../INDEX.md).
+
+## 1. L'écran d'accueil
+
+**I1 — Le style F3 : la scène d'abord** *(17/12, [le feu au milieu](../presentations/2026-12-17_menu_accueil_feu_central/index.html), puis [F3 finalisée](../presentations/2026-12-17_menu_accueil_f3/index.html))*. L'écran est un lieu en plein écran, avec les héros au repos et rien au milieu qui le recouvre. Le titre est en haut, les choix sont sur une bande de page déchirée le long du bas (le départ à gauche, en grand, avec sa destination ; les autres choix à droite, sur une ligne), et la partie en cours est sur une note épinglée dans un coin. Une confirmation est un feuillet épinglé au milieu.
+
+**I2 — La règle vaut pour les autres écrans** *(17/12, [F3 finalisée](../presentations/2026-12-17_menu_accueil_f3/index.html), §« Ce que F3 fixe »)*. Le repos, la boutique et les écrans suivants reprennent la scène d'abord, la bande de page, les notes épinglées. Ce qui se lit longuement, comme le dictionnaire ou les notes de version, ouvre une page entière par-dessus la scène, qui reste visible autour.
+
+**I3 — La scène de nuit** *(17/12, [l'écran retenu](../presentations/2026-12-17_menu_accueil_f3_retenue/index.html))*. Les trois héros sont assis sans armes autour d'un feu de camp allumé :
+- le Paladin, à gauche, est adossé sur les mains, les jambes allongées vers le feu ;
+- la Mage, à droite, est assise en tailleur et lit ;
+- le Berserker est assis de face, derrière le feu.
+
+Le cercle de pierres est vu à hauteur des héros, de côté. Les héros assis, le cercle et les flammes sont des images d'exploration : ils passeront par la chaîne des sprites avant d'entrer dans le jeu.
+
+**I4 — La scène de jour** *(17/12, [le jour avec les sprites de face](../presentations/2026-12-17_menu_accueil_f3_jour_face/index.html))*. Le même camp, le matin : le feu est éteint et fume. Les trois héros sont debout, armés et vus de face. Ce sont les sprites de face existants, `assets/data/classes/<id>/portrait.png`, tels quels.
+
+**I5 — Jour ou nuit, au hasard** *(17/12)*. À chaque lancement du menu, la scène est tirée au hasard : la nuit ou le jour. Elle ne dépend ni de la partie en cours ni de l'heure.
+
+**I6 — Le placement des héros autour du feu** *(17/12, [le camp replacé](../presentations/2026-12-17_menu_accueil_f3_camp/index.html))*. Les héros sont posés sur une ellipse au sol, dans la perspective du cercle de pierres, chacun à son angle :
+- le Paladin à gauche, la Mage à droite, le Berserker derrière le feu ;
+- un héros au fond est plus petit, de 12 % pour le Berserker ;
+- sur les côtés, une figure s'arrête à 8 pixels des pierres.
+
+La même règle vaut pour les deux scènes et pour tout écran autour d'un feu.
+
+## 2. Le choix du héros et du build
+
+**I7 — Le héros se choisit sur l'écran d'accueil** *(17/12, demande du propriétaire)*. Pour une nouvelle partie, le joueur clique directement sur un des héros autour du feu, dans la scène de jour comme dans celle de nuit. Le héros choisi est mis en avant. **Au-dessus du feu de camp apparaît alors le bouton qui mène au choix du build** : les passifs et les cartes.
+
+Ce que la décision change dans le jeu d'aujourd'hui :
+- l'écran de sélection du héros (`HeroSelectionScreen`, [spec du 02/12](../superpowers/specs/2026-12-02-p05-selection-du-heros-design.md)) réunit aujourd'hui la classe, le passif et le deck ; il perd le choix de la classe et ne garde que le build, pour la classe choisie sur l'accueil ;
+- l'écran d'accueil gagne un état de plus : un héros est choisi et le bouton du build est visible.
+
+À trancher quand la spec l'appliquera :
+- le libellé du bouton ;
+- comment le joueur entre dans le choix du héros : en cliquant sur « Nouvelle partie », ou dès qu'il clique sur un héros ;
+- où se place la confirmation d'écrasement quand une partie est en cours ;
+- comment se lit qu'un héros est cliquable (survol, lumière, curseur) ;
+- comment revenir en arrière depuis le build.
