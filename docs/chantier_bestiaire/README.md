@@ -1,5 +1,7 @@
 # Chantier — le bestiaire, de `0.6.1` à `0.7.0`, vague par vague
 
+> **Chantier clos le 17/12/2026** — dix vagues, de la vague 1 à la vague 10, la troisième et la quatrième en deux parties ; `0.7.0` fusionnée par la PR #91 et taguée `v0.7.0`, puis la session de clôture (orchestration §8.9, adaptée). Le journal (§4) donne l'état final de chaque vague ; le bilan en clair est au [suivi](../suivi_vagues_chantier/bestiaire.md). Ce répertoire ne se déplace pas : la ROADMAP, la banque de mémoire et les comptes rendus y renvoient par chemin.
+>
 > **Statut** : programme écrit le 22/11/2026 avec le propriétaire (décisions B45 à B52 et B59 à B61 du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.5), **révisé le 23/11 après l'audit du chantier** (B62 à B79, §1.7 ; B80 le 24/11), **puis les 27 et 28/11 sur l'étude du plateau sans fond ni cadre** (B94 à B113, §1.10, complétées par B114 à B117 le 29/11, puis par B118 à B127 le même jour, §1.11) : la vague 3 reçoit une seconde partie, la mise en scène, sous sa version (B99) ; **le 02/12, la vague 4 reçoit la sienne, la sélection du héros** (B146 à B153, §1.14), sous sa version. Dix vagues, de `0.6.1` à `0.7.0`. Les vagues 2 à 10 ont leur fiche, et les secondes parties des vagues 3 et 4 la leur ; celle de la vague 10, les boss, est écrite le 16/12.
 >
 > **Ce répertoire fait foi pour le déroulé du chantier** : l'ordre des vagues, ce que chacune livre, sa version, son état. **Les décisions de conception n'y sont pas** : leur source de vérité est le cadrage, §1 (B1 à B318). Ce répertoire les cite sans les recopier ; en cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*. Le cadrage nomme les tiers ; **seul ce fichier leur donne un numéro de vague et une version**.
@@ -277,3 +279,7 @@ Le compte rendu de la vague 6 consacre une leçon de son §5 à l'essai, mesuré
 Le verdict est au propriétaire. Gardée, la méthode reçoit son ADR par `memory-bank-sync`.
 
 **Jugé le 05/12 : gardée ([ADR-133](../../.obsidian_vault/_adr/ADR-133-la-methode-allegee-par-vagues.md)).**
+
+---
+
+*Chantier du bestiaire. Ce répertoire fait foi pour le déroulé ; le cadrage pour les décisions. Chantier clos le 17/12/2026 : les vagues 1 à 10 sont closes, la clôture est faite — la suite se lit dans `docs/ROADMAP.md`.*
