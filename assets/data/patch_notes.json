@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.7.0",
+    "date": "2026-12-17",
+    "title": "Les Rois de la Forêt",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "Trois boss habitent la forêt : la Mère des araignées, le Roi des slimes et le Seigneur cornu, chacun avec son propre combat.",
+          "Leurs têtes se voient au sommet de la carte : vous choisissez votre adversaire, la récompense posée à côté.",
+          "Le boss se tient au centre de l'arène, sous une longue barre de vie en haut de l'écran.",
+          "La Mère des araignées pond des Couvées : cassez les œufs avant qu'ils éclosent, car elle dévore ses petits pour se soigner.",
+          "Le Roi des slimes se défait en slimes à mesure qu'on l'entame, puis s'écrase de tout son poids.",
+          "Le Seigneur cornu se couvre d'écorce : lui retirer toute son Armure arrête son coup. Une icône et une infobulle l'indiquent, et sa fiche le détaille."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "Les boss remplacent les ennemis ordinaires aux fins d'acte, et ne se croisent plus ailleurs."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.9",
     "date": "2026-12-15",
     "title": "Les Lourds Sortent de l'Ombre",
