@@ -57,6 +57,20 @@ Sa place se calcule à partir de celle du héros dans le camp (I6) : elle vaut p
 
 **Le Paladin sert d'exemple** *(17/12, décision du propriétaire)*. La maquette ne montre la fumée et le panoramique que pour lui, et cela suffit : il n'y aura pas de maquette pour le Berserker ni pour la Mage. À l'implémentation, la fumée (I8) et le panoramique (I9) du Paladin sont le modèle à reproduire pour les deux autres héros, avec le même calcul à partir de leur place dans le camp.
 
+Le propriétaire l'a confirmé le 18/12, devant [le build avec le nouvel art des cartes](../presentations/2026-12-17_build_cartes/index.html) : le principe est validé sans maquette pour les deux autres héros.
+
+**I10 — Le build en deux pages de papier autour du héros** *(18/12, [le build avec le nouvel art des cartes](../presentations/2026-12-17_build_cartes/index.html))*. À la fin du panoramique (I9), le build s'ouvre autour du héros, sur papier :
+- le passif et les signatures sur une page à gauche, le deck sur une page à droite ;
+- les statistiques du héros épinglées au-dessus de sa tête ;
+- « Retour au camp » et « Partir » sur deux bouts de bande sous les pages.
+
+Le propriétaire a jugé le panoramique et ce cadrage parfaits.
+
+**I11 — Les cartes du build sont les cartes du jeu** *(18/12, la même maquette)*. Le build montre les cartes telles qu'elles sont en combat : le cadre en pixel art de leur rareté et, pour celles qui en ont un, leur art (§17 du [document de direction artistique des cartes](07-11-2026_direction_artistique_evolutive_cartes_Opus5.md)). Les cartes de départ sont communes : la Frappe, la Défense et Concentration montrent leur dessin en commune. Le propriétaire les juge lisibles à cette taille. Une carte survolée s'agrandit environ deux fois et peut déborder de sa page.
+
+Une carte qui n'a pas encore d'art garde le cadre de la commune, et **son texte s'écrit dans la fenêtre**, à la place du dessin. C'est la règle en attendant le reste des arts : chaque carte qui reçoit le sien le montre à la place du texte.
+
+Une carte prise monte légèrement, s'entoure d'or et reçoit un sceau rouge ; quand un groupe est plein, les autres pâlissent.
+
 À trancher quand la spec l'appliquera :
-- la mise en page du build autour du héros. La maquette la propose sur papier : le passif et les signatures sur une page à gauche, le deck sur une page à droite, les statistiques épinglées au-dessus de sa tête, « Retour au camp » et « Partir » sur deux bouts de bande sous les pages ;
 - comment la fumée devient des particules du moteur dans le jeu.
