@@ -107,15 +107,20 @@
    │       (pipeline, noteHit, takeDamage par coup) ; break_armor → l'armure du héros, rien d'autre ;
    │       summon → CombatController.summon(lanceur), l'invoqué contre son invocateur, PackRules.refresh ;
    │       Faiblesse et Vulnérable → héros comme le Poison ;
-   │       vague 9 — ADR-139 : heal → soi ; apply_status mark → héros, montant figé ; wind_up → soi, rien
+   │       vague 9 — ADR-139 : heal → soi ; apply_status mark → héros, montant figé ; wind_up → soi, rien ;
+   │       vague 10 — ADR-140 : devour → la proie rend ses PV et part ; countdown → soi, rien ;
+   │       un coup annulé (isCancelled, figé à l'ouverture de la phase) ne résout rien, l'indice cancelled ;
+   │       un ennemi qui éclôt compte le tour joué (turnsPlayed), pas un tour gelé
    └→ CombatController.endEnemyTurn()
        ├→ [vague 9] les marques des ennemis (MarkRules.endTurn), puis leurs morts — aucun contenu n'en pose encore
        ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste) ;
        │   [vague 5] les statuts durables des ennemis vieillissent (B167)
+       ├→ [vague 10, ADR-140] l'éclosion (CombatController.hatched), après toutes les actions
        ├→ Re-roll des intentions (l'intention perdue d'un gelé est consommée) — [vague 5, ADR-130] des seuls
        │   acteurs de phaseActorIds, puis effacé (nul : tous) ; rollIntent selon le mode : cycle, poids, condition
        │   — [vague 6, ADR-131] dans la liste de la phase courante ; le passage de phase, lui, se règle à
-       │   chaque écriture de l'état (setter de CombatController, PhaseRules.settle), l'intention annoncée gardée
+       │   chaque écriture de l'état (setter de CombatController, PhaseRules.settle), l'intention annoncée gardée ;
+       │   [vague 10, ADR-140] un ennemi entré par une phase pendant la phase ennemie ne tire ni n'agit
        ├→ Phase → player
        └→ turnCount++
 

@@ -2,7 +2,9 @@
 
 Ce qu'un fichier d'ennemi peut écrire, et ce que cela fait en combat : le langage des intentions, puis
 les mécanismes que chaque tier a apportés. Qui porte quoi, et à quelles valeurs : la table de
-[`_rules/02-5`](02-5-bestiaire.md).
+[`_rules/02-5`](02-5-bestiaire.md). **Ce que les boss ont apporté** — la phase qui agit quand elle
+commence, les phases sœurs, l'éclosion (`countdown`), le Festin (`devour`), `skipUnless`, `needs` et
+l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss.md).
 
 > [!IMPORTANT]
 > **Le langage des intentions** (vague 3 du bestiaire, B1 — fusionnée dans `main` le 2026-11-30 par
@@ -62,7 +64,7 @@ les mécanismes que chaque tier a apportés. Qui porte quoi, et à quelles valeu
 >   | `damage` → hero, **`hits` N** | tête | — | N coups, chacun résolu à part, Puissance comprise à chaque coup, sans plancher ([`_rules/03-14`](03-14-couts-combines-croissance-et-multi-coups.md)) ; aucun complément après un coup multiple. Pastille « 3×2 », au palier du total |
 >   | `apply_status` → hero, statut `poison`, **`weakness`**, **`vulnerable`** | complément | +6 | `duration` exigée ; leurs pastilles à l'icône et à la couleur du statut |
 >   | **`break_armor`** → hero | tête | +6 | **Brise-armure N** : retire jusqu'à N d'armure au héros, et rien d'autre — ni PV, ni critique, ni *Ferveur* ; sans armure, rien. Valeur écrite à tout acte (B181) ; ruée, son d'attaque, « −N » bleu au bouclier ([`_rules/03-2`](03-2-gestion-de-l-armure.md)) |
->   | **`summon`** → self, `enemyId`, `max` | tête | +6 | **L'invocation** : `value` invoqués de `enemyId`, `max` vivants au plus ; pastille « Invocation +1 », l'infobulle dit le compte (« il en a 0 sur 2 ») |
+>   | **`summon`** → self, `enemyId`, `max` | tête | +6 | **L'invocation** : `value` invoqués de `enemyId`, `max` vivants au plus ; pastille « Invocation +1 », l'infobulle dit le compte (« 0 sur 2 ») |
 >
 > - **L'invocation** (B23 à B27, B172 à B175, B178, B182). L'invoqué naît à l'échelle du combat, entre
 >   **contre son invocateur** — le premier à droite, le second à gauche, puis du côté le moins garni —,

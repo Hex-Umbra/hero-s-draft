@@ -168,7 +168,7 @@ avant le plafond, une fois par résolution ; une explosion n'est pas une carte e
 
 | | Gel (`freeze`) | Feu (`burn`) | Foudre (`shock`) |
 |:---|:---|:---|:---|
-| Seuil de départ | 3 ; **6 pour tout ennemi d'un combat de boss** (`isBoss`) ; **5 pour le héros** | 3, pour tous | 3, pour tous |
+| Seuil de départ | 3 ; **6 pour un boss** (`isBoss`, la donnée de l'ennemi depuis la vague 10 : ses petits gèlent à 3) ; **5 pour le héros** | 3, pour tous | 3, pour tous |
 | Montée à chaque rupture | +1 | — | — |
 | Surcharge | **Non** : plafonnée au restant, rien sur un porteur gelé | Libre | Libre |
 | Déclin, au tour du porteur | −1 s'il n'a pas gelé | Aucun : tout se résout | −1 sous le seuil |

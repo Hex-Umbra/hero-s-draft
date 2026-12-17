@@ -1,6 +1,6 @@
 # Le Roi des slimes — brief
 
-**État :** **livré sur la grille fine ×1, design, taille et ombre validés par le propriétaire le 16/12/2026** (étape 7, dans l'arc, entouré de ses quatre petits slimes). 619 × 387, 24 couleurs, l'ombre qui suit le bord du pied (`--ombre-pied`). Pas encore exporté dans le jeu.
+**État :** **livré sur la grille fine ×1, design, taille et ombre validés par le propriétaire le 16/12/2026** (étape 7, dans l'arc, entouré de ses quatre petits slimes). 619 × 387, 24 couleurs, l'ombre qui suit le bord du pied (`--ombre-pied`). Exporté dans le jeu le 17/12/2026 (`assets/data/enemies/roi_slimes/`).
 
 Le deuxième des trois boss de la forêt pour la `0.7.0`, sur une idée du propriétaire (15/12/2026).
 

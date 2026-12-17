@@ -1,0 +1,91 @@
+### 2.5.2. Les Boss
+
+*Vague 10 du bestiaire, sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la fusion et
+du tag du propriétaire — [ADR-140](../_adr/ADR-140-les-boss.md), B288 à B318 au
+[cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.35 à §1.37.* Qui
+porte quoi, et à quelles valeurs : la table de [`_rules/02-5`](02-5-bestiaire.md). Le langage des
+intentions et les phases d'un ennemi ordinaire : [`_rules/02-5-1`](02-5-1-mecanismes-des-ennemis.md).
+
+> [!IMPORTANT]
+> **Un boss habite un lieu, et un lieu a ses boss.** `"boss": "forest"` dans `enemy.json` : le lieu doit
+> exister, `head.png` est exigé, `tier` et `place` sont refusés. **Un lieu sans boss fait échouer le
+> chargement.** Un boss ne se croise qu'au bout d'un acte ; un ennemi `"summonedOnly": true` (la Couvée)
+> n'entre qu'invoqué. Les combats ordinaires et d'élite ne tirent ni l'un ni l'autre.
+
+#### Le choix sur la carte
+
+- À la génération de la carte, les boss du lieu sont mélangés et posés **un par nœud** du dernier étage ;
+  s'il y en a moins que de nœuds, chacun paraît une fois avant tout doublon (B306). Le nom se garde avec
+  la carte, sauvegarde comprise. Sans lien avec la récompense du nœud.
+- **La tête du boss tient lieu d'icône** (B314) : 84 px, 102 au survol, à pleine opacité dès le début de
+  l'acte ; l'anneau seul dit si le nœud est atteignable. La récompense est une pastille à côté ;
+  l'infobulle nomme le boss, au survol de la souris aussi.
+- Un nœud sans nom, ou au nom inconnu (une carte d'avant les boss), tire dans la réserve du lieu à
+  l'entrée du combat, et garde son ancienne icône.
+
+#### La force d'un boss
+
+- **m est celui de l'acte, sans multiplicateur de nœud** ; PV et Armure × **m²**, coups × **√m** (B307 ;
+  `encounters.json`, bloc `boss`). Ni bonus de PV, ni ratio d'attaque. Les autres effets suivent leur
+  famille ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)) ; k se lit à l'acte même : 0 aux actes
+  1 à 5, 1 à l'acte 8. Un montant de départ se lit donc à l'acte 1.
+
+  | Acte | 1 | 3 | 5 | 8 |
+  |:---|---:|---:|---:|---:|
+  | PV de la Mère (120 écrits) | 120 | 235 | 389 | 1 080 |
+  | Sa Morsure (12 écrits) | 12 | 14 | 16 | 21 |
+
+- **Ses petits suivent la même courbe**, depuis leurs propres valeurs écrites chez le boss (`maxHp`,
+  `attack`), et non celles de leur fiche. Ils ont le rang d'un ennemi ordinaire : Gel à 3 points, riposte
+  au taux le plus bas (B296, B317). Le boss, lui, gèle à 6.
+- Il porte seul la récompense du nœud ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md)
+  §8) ; un petit ne rapporte rien. Le combat finit quand **tous** sont morts.
+
+#### Ce que ses phases savent faire
+
+Tout ce qui suit est une donnée, ouverte à un ennemi ordinaire sauf mention.
+
+| Clé | Règle |
+|:---|:---|
+| `onEnter` (phase) | Au seuil franchi, l'ennemi nommé entre contre son porteur, aussitôt ; il agit à la phase ennemie suivante. Deux seuils d'un coup : les deux entrent. Rien si le porteur meurt du coup, si le combat est fini, ou à six ennemis. **Il ne subit rien de la carte qui l'a détaché** (B316) |
+| `opening` (phase) | Une ouverture jouée une fois, avant la liste de la phase |
+| `when` (phase) | Deux phases **sœurs** au même seuil : `has_minion`, puis `no_minion`. Choisie au passage ; la première cède à la seconde si ses petits meurent avant que l'ouverture ne soit annoncée |
+| `skipUnless: can_summon` (intention) | L'intention d'un cycle est sautée quand elle ne peut rien : la Mère ne perd pas de tour à pondre une troisième Couvée |
+| `afterTurns`, `becomes` (dernière phase) | **L'éclosion**, refusée sur un boss — ci-dessous |
+| `countdown` → self | Le compte à rebours de l'éclosion, seul dans son intention |
+| `devour` → ally | **Le Festin** — ci-dessous |
+| `needs: armor` (intention) | **Le coup annulé** — ci-dessous |
+
+- **L'éclosion** (B293 à B296, B318). Après `afterTurns` tours joués, l'ennemi devient `enemyId` : même
+  place, mêmes statuts et charges, pleins PV, aux valeurs écrites × la part de sa version — 100, 80 puis
+  60 % pour 5, 4 et 3 œufs. **Un tour gelé ne compte pas.**
+- **Le Festin** (B297, B298, B311, B312). Il vise le plus fort des petits **de son porteur**, lui prend
+  ses PV courants et le retire. Ce n'est pas une mort : ni *Frénésie*, ni relique. Si tous les petits
+  meurent après l'annonce, le tour est perdu et la colère prend la suite ; **gelée à ce tour**, la Mère
+  perd le Festin et reprend par la Ponte, sans colère, même si ses petits meurent ce tour-là.
+- **Le coup annulé** (B303, B310, B315). L'intention ne part que s'il reste de l'Armure à son porteur
+  **à la fin du tour du joueur**. Toute l'Armure brisée : l'action est perdue, « L'écorce cède ! »
+  flotte, la pastille reste, grise et barrée. Entamée ou percée, le coup part. Annoncée sans Armure
+  (l'Écorce gelée), elle naît barrée, sans texte.
+
+#### Les trois boss de la forêt
+
+- **La Mère des araignées** : une course contre l'éclosion. Elle pond des Couvées, deux au plus. Sous
+  50 %, une fois : 🍖 le Festin s'il lui reste un petit, sinon 💢 la Morsure furieuse ; puis son cycle
+  reprend.
+- **Le Roi des slimes** : il se divise. À 75, 50 et 25 %, un slime d'orage, de givre puis de braise se
+  détache, et le Roi perd le coup de cet élément. Sous 25 %, 👑 il se dresse, puis l'Écrasement royal.
+- **Le Seigneur cornu** : seul, autour de son Écorce. Sa Ramure ne part que s'il garde de l'Armure. Sous
+  50 %, 🌲 plus de Griffes, et l'Écorce frappe en le couvrant.
+
+#### À l'écran
+
+- **Le boss ne bouge pas** (B299) : au centre, ses petits de part et d'autre ; l'arc glisse en 0,3 s.
+- **Sa barre est en haut, au milieu** (B292, B309) : son nom au-dessus, les PV et les encoches des seuils
+  encore devant, l'Armure en voile et en tête des statuts, quatre statuts puis « +N » ; l'intention au
+  bout. Pas de marque de tier. À l'étroit, la barre raccourcit, puis passe en bloc réduit.
+- Un petit garde sa pile au-dessus de la tête. Aucun effet animé neuf (B291).
+
+> [!NOTE]
+> **Toutes les valeurs sont de départ** (B308) : calculées, pas encore jouées. Ce que la vague laisse
+> ouvert : Conséquences d'[ADR-140](../_adr/ADR-140-les-boss.md).
