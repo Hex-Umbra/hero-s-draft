@@ -43,3 +43,19 @@ Ce que la décision change dans le jeu d'aujourd'hui :
 - où se place la confirmation d'écrasement quand une partie est en cours ;
 - comment se lit qu'un héros est cliquable (survol, lumière, curseur) ;
 - comment revenir en arrière depuis le build.
+
+**I8 — Le bouton du build est une fumée au-dessus du héros choisi** *(17/12, [la fumée aux contours vivants](../presentations/2026-12-17_fumee_contours/index.html))*. Elle précise I7 : le bouton n'est ni une page ni un nuage dessiné, mais une masse de fumée, faite de particules, bien visible. Quand le joueur choisit un héros :
+- la fumée sort du feu et se pose **au-dessus de la tête du héros choisi**, pas au-dessus du feu, où elle cachait le Berserker ;
+- elle porte le libellé du bouton et le nom du héros ;
+- un filet de bouffées monte sans cesse du feu, se courbe vers elle et la nourrit, pour qu'on voie d'où elle vient.
+
+La masse ne se déplace pas d'un bloc : **ce sont ses contours qui bougent, dans tous les sens**. Ses bords ondulent, des bouffées gonflent et se rétractent sur son pourtour, son cœur respire, le tout lentement. Les petites bouffées du filet font de même, plus vite. Le texte reste immobile. La nuit, la fumée est grise, éclairée en orangé par-dessous ; le jour, au-dessus du feu éteint, elle est presque blanche. Au survol, elle s'éclaire.
+
+Sa place se calcule à partir de celle du héros dans le camp (I6) : elle vaut pour les trois héros. Rejetés en chemin : la fumée pour tout l'écran du build, le nuage dessiné en pixel art, la fumée au-dessus du feu, la masse qui dérive d'un bloc, la fumée aux pieds du héros.
+
+**I9 — Le panoramique vers le héros** *(17/12, demande du propriétaire, [la même maquette](../presentations/2026-12-17_fumee_contours/index.html))*. Un clic sur la fumée ouvre le build par un mouvement de caméra : le titre et la bande s'effacent, puis la caméra glisse et zoome vers le héros choisi, jusqu'à le poser **en bas, au milieu de l'écran du build**. Les autres héros restent dans la scène, dans l'ombre. Le retour au camp refait le chemin à l'envers. Dans la maquette, le zoom est le plus grand qui laisse le héros entre les deux pages du build sans montrer le bord du décor.
+
+À trancher quand la spec l'appliquera :
+- la mise en page du build autour du héros. La maquette la propose sur papier : le passif et les signatures sur une page à gauche, le deck sur une page à droite, les statistiques épinglées au-dessus de sa tête, « Retour au camp » et « Partir » sur deux bouts de bande sous les pages ;
+- le panoramique des deux autres héros, testé avec le Paladin seul ;
+- comment la fumée devient des particules du moteur dans le jeu.
