@@ -54,7 +54,7 @@ class CombatTopBar extends StatelessWidget {
                 translation: const Offset(0, -0.5),
                 child: HudText(
                   l10n.actLevel(act, currentLevel),
-                  size: 20 * u,
+                  size: hudActLevelFontSize * u,
                   color: const Color(0xFFFFBF40),
                   align: TextAlign.left,
                 ),
@@ -63,11 +63,14 @@ class CombatTopBar extends StatelessWidget {
           ),
           for (var k = 0; k < icons.length; k++)
             Positioned(
-              left: layout.topIconCenters[k].dx - 24,
-              top: layout.topIconCenters[k].dy - 24,
+              left: layout.topIconCenters[k].dx - hudTopIconHalfTarget,
+              top: layout.topIconCenters[k].dy - hudTopIconHalfTarget,
               child: IconButton(
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                constraints: const BoxConstraints.tightFor(
+                  width: 2 * hudTopIconHalfTarget,
+                  height: 2 * hudTopIconHalfTarget,
+                ),
                 icon: Icon(icons[k].$1, color: icons[k].$2, size: 26 * u),
                 tooltip: icons[k].$3,
                 onPressed: icons[k].$4,

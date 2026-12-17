@@ -7,6 +7,7 @@ import '../models/data/effect_icon_table.dart';
 import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
 import '../models/data/enemy_data.dart';
+import '../models/data/enemy_values.dart';
 import '../models/data/hero_data.dart';
 import '../models/data/card_data.dart';
 import '../models/data/event_data.dart';
@@ -166,7 +167,7 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   ]);
 
   // Chaque invocation se relie a l ennemi qu elle nomme (spec P-05 vague 5,
-  // A15) ; les fautes croisees que `resolveSummons` nomme sont des fautes du
+  // A15), comme chaque entrant d une phase (bestiaire, vague 10, A18) ; les fautes croisees que `resolveSummons` nomme sont des fautes du
   // registre.
   final summons = resolveSummons(loadedEnemies);
   summons.faults.forEach(loader.fault);
@@ -212,6 +213,8 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
       asset.key,
   ]);
   locations.faults.forEach(loader.fault);
+  bossLocationFaults(enemies: enemies, locations: locations)
+      .forEach(loader.fault);
 
   // Les marques des tiers se lisent aussi dans le manifeste : un tier d'ennemi
   // sans marque est une faute.
@@ -253,7 +256,7 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
 
 /// Les fautes des tiers sans acte d'ouverture (spec P-05 vague 7, C10) : un
 /// ennemi dont le tier dépasse le nombre d'actes d'ouverture de [rules] plus
-/// un ne serait jamais tiré.
+/// un ne serait jamais tiré. Un boss n'a pas de tier : il y échappe.
 List<String> tierWeightFaults({
   required List<EnemyData> enemies,
   required EncounterRulesData rules,
@@ -261,23 +264,41 @@ List<String> tierWeightFaults({
   final tiers = rules.tierOpeningActs.length + 1;
   return [
     for (final enemy in enemies)
-      if (enemy.tier > tiers)
+      if (enemy.boss == null && enemy.tier > tiers)
         'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
             'sans acte d ouverture dans assets/data/encounters.json',
   ];
 }
 
 /// Les fautes des marques de tier (spec P-05, mise en scène, §4.2) : un tier
-/// d'ennemi sans marque dans [marks].
+/// d'ennemi sans marque dans [marks]. Un boss n'a pas de tier : il y échappe.
 List<String> tierMarkFaults({
   required List<EnemyData> enemies,
   required TierMarkCatalog marks,
 }) {
   return [
     for (final enemy in enemies)
-      if (marks.markFor(enemy.tier) == null)
+      if (enemy.boss == null && marks.markFor(enemy.tier) == null)
         'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
             'sans marque dans assets/data/tier_marks/',
+  ];
+}
+
+/// Les fautes des lieux de boss : un boss dont le lieu n'est pas dans
+/// [locations], un lieu dont aucun ennemi n'est le boss.
+List<String> bossLocationFaults({
+  required List<EnemyData> enemies,
+  required LocationCatalog locations,
+}) {
+  final known = {for (final location in locations.locations) location.id};
+  return [
+    for (final enemy in enemies)
+      if (enemy.boss != null && !known.contains(enemy.boss))
+        'assets/data/enemies/${enemy.id}/enemy.json : boss de `${enemy.boss}`, '
+            'un lieu absent de assets/data/locations/',
+    for (final id in known)
+      if (!enemies.any((enemy) => enemy.boss == id))
+        'assets/data/locations/$id : aucun boss, il en faut un au moins',
   ];
 }
 
@@ -287,17 +308,28 @@ List<String> tierMarkFaults({
 /// intention `can_summon` sans pluriel (B180), de quelque liste qu elle soit
 /// (A10), un porteur de `pack` qui n invoque pas et un invoque qui porte
 /// `pack`, sont levees toutes ensemble ; l invocateur fautif reste sans lien.
+/// Relie aussi les entrants de ses phases (bestiaire, vague 10, A18) et
+/// l espece en laquelle il eclot (A14) : rendu `withEntrants` ; une espece
+/// inconnue, qui en fait venir d autres, ou dont les coups n ont pas tous la
+/// meme valeur, est une faute, et ne se relie pas ; de meme celle d une
+/// eclosion qui eclot a son tour. Les oeufs se relient d abord : un oeuf invoque
+/// ou entrant arrive relie.
 ({List<EnemyData> enemies, List<String> faults}) resolveSummons(
   List<EnemyData> enemies,
 ) {
-  final byId = {for (final enemy in enemies) enemy.id: enemy};
+  final faults = <String>[];
+  final writtenById = {for (final enemy in enemies) enemy.id: enemy};
+  final hatchable = [
+    for (final enemy in enemies) _withHatchling(enemy, writtenById, faults),
+  ];
+  final byId = {for (final enemy in hatchable) enemy.id: enemy};
   final summonedIds = {
     for (final enemy in enemies)
       if (enemy.summonSpec != null) enemy.summonSpec!.enemyId,
   };
-  final faults = <String>[];
   final resolved = <EnemyData>[];
-  for (final enemy in enemies) {
+  for (final written in hatchable) {
+    final enemy = _withEntrants(written, byId, faults);
     final spec = enemy.summonSpec;
     final summoned = spec == null ? null : byId[spec.enemyId];
     if (spec == null) {
@@ -311,7 +343,7 @@ List<String> tierMarkFaults({
         '`${enemy.id}` invoque `${spec.enemyId}`, inconnu au registre',
       );
       resolved.add(enemy);
-    } else if (summoned.summonSpec != null) {
+    } else if (summoned.callsEnemies) {
       faults.add(
         '`${spec.enemyId}`, invoqué par `${enemy.id}`, invoque à son tour',
       );
@@ -321,7 +353,9 @@ List<String> tierMarkFaults({
       resolved.add(enemy);
     } else {
       if (summoned.namePluralFr == null &&
-          enemy.allIntents.any((i) => i.when == IntentCondition.canSummon)) {
+          enemy.allIntents.any(
+            (i) => (i.when ?? i.skipUnless) == IntentCondition.canSummon,
+          )) {
         faults.add(
           '`${spec.enemyId}`, invoqué par `${enemy.id}` sous `can_summon`, '
           'exige `name_plural_fr` et `name_plural_en`',
@@ -331,6 +365,72 @@ List<String> tierMarkFaults({
     }
   }
   return (enemies: resolved, faults: faults);
+}
+
+/// [enemy], les especes que ses phases font entrer lues dans [byId] ; chaque
+/// entree fautive s ajoute a [faults].
+EnemyData _withEntrants(
+  EnemyData enemy,
+  Map<String, EnemyData> byId,
+  List<String> faults,
+) {
+  final entrants = <String, EnemyData>{};
+  for (final (i, phase) in enemy.phases.indexed) {
+    for (final values in phase.onEnter) {
+      final where = '`${enemy.id}`, `phases[$i]` : `onEnter`';
+      final species = _speciesOf(values, byId, where, faults);
+      if (species != null) entrants[species.id] = species;
+    }
+  }
+  return entrants.isEmpty
+      ? enemy
+      : enemy.withEntrants({...enemy.entrants, ...entrants});
+}
+
+/// [enemy], l espece en laquelle il eclot lue dans [byId] ; fautive, elle
+/// s ajoute a [faults].
+EnemyData _withHatchling(
+  EnemyData enemy,
+  Map<String, EnemyData> byId,
+  List<String> faults,
+) {
+  final hatching = enemy.hatching;
+  if (hatching == null) return enemy;
+  final where = '`${enemy.id}`, `phases[${enemy.phases.length}]` : `becomes`';
+  final species = _speciesOf(hatching.values, byId, where, faults);
+  if (species == null) return enemy;
+  if (species.hatching != null) {
+    faults.add('$where nomme `${species.id}`, qui éclôt à son tour');
+    return enemy;
+  }
+  return enemy.withEntrants({species.id: species});
+}
+
+/// L espece de [values] dans [byId] ; nulle, sa faute nommee par [where]
+/// ajoutee a [faults], si elle est inconnue, en fait venir d autres, ou a des
+/// coups de valeurs differentes.
+EnemyData? _speciesOf(
+  EnemyValues values,
+  Map<String, EnemyData> byId,
+  String where,
+  List<String> faults,
+) {
+  final species = byId[values.enemyId];
+  if (species == null) {
+    faults.add('$where nomme `${values.enemyId}`, inconnu au registre');
+    return null;
+  }
+  if (species.callsEnemies) {
+    faults.add('$where nomme `${values.enemyId}`, qui invoque à son tour');
+    return null;
+  }
+  try {
+    values.checkSpecies(species);
+  } on FormatException catch (e) {
+    faults.add('$where : ${e.message}');
+    return null;
+  }
+  return species;
 }
 
 /// Charge et met en cache toutes les donnees du jeu au demarrage.
@@ -393,4 +493,12 @@ final chargeCatalogProvider = Provider<ChargeCatalog>(
 /// écrans gardent alors leur fond d'origine (spec P-05, vague 2, B76).
 final currentLocationProvider = Provider<LocationAssets?>(
   (ref) => ref.watch(gameDataLoaderProvider).valueOrNull?.locations.current,
+);
+
+/// Les boss du lieu courant, dont chaque carte d'acte tire ses nœuds de boss ;
+/// vide tant que le registre n'est pas chargé : aucun nœud ne nomme alors de
+/// boss.
+final currentBossIdsProvider = Provider<List<String>>(
+  (ref) =>
+      ref.watch(gameDataLoaderProvider).valueOrNull?.currentBossIds ?? const [],
 );

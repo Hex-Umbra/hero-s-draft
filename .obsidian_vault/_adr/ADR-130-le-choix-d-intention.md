@@ -35,6 +35,8 @@ plus.
 
 **Amendé le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : le nom d'une intention est le titre de son infobulle quand elle n'est qu'un élan (B286), par exception à B180 ; partout ailleurs, il reste à la fiche.
 
+**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, livrée sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : `skipUnless: can_summon` saute une intention d'un cycle quand elle ne peut rien — le cycle et la condition se mêlent dans une même liste.
+
 ### Contexte
 
 Deux ennemis du tier 2 ne jouent pas un cycle fixe (B166) : le Rat alpha invoque tant qu'il a moins de

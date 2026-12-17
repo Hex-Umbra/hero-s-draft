@@ -257,6 +257,40 @@ void main() {
             'Shadow Bolt 7.',
       ]);
     });
+
+    test('un elan sans nom s ecrit comme un coup nomme, sans deux-points', () {
+      final king = EnemyData(
+        id: 'roi_phase_test',
+        nameFr: 'Roi',
+        nameEn: 'King',
+        maxHp: 100,
+        baseDamage: 26,
+        spritePath: 'king_test.png',
+        shadowPath: 'king_test_shadow.png',
+        intents: [attackIntent(10)],
+        phases: [
+          phaseTest(
+            below: 25,
+            intents: [
+              windUpIntent(),
+              EnemyIntent(
+                attackIntent(26).effects,
+                nameFr: 'Écrasement royal',
+                nameEn: 'Royal Crush',
+              ),
+            ],
+          ),
+        ],
+      );
+      final risen = at(king, phaseIndex: 1, pv: 20);
+
+      expect(sheet(risen, fr).phaseLines, [
+        '💢 En rage : Élan 26, puis Écrasement royal 26.',
+      ]);
+      expect(sheet(risen, en).phaseLines, [
+        '💢 Enraged: Wind-up 26, then Royal Crush 26.',
+      ]);
+    });
   });
 
   test('un ecran plus etroit que le cadre ne fait rien lever', () {

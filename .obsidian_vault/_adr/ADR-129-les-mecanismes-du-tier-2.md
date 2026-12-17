@@ -53,6 +53,8 @@ plateau d'un invocateur sans meute (le Nécromancien, admis sans règle neuve).
 
 **Amendé le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : trois familles de statuts au lieu de deux (B167) — la marque ouvre celle des échéances, que `tickStatuses` ne décompte pas.
 
+**Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, livrée sur la branche `feat/v0.7.0-boss`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : un ennemi entre aussi en combat par une phase (`onEnter`), par le même chemin qu'un invoqué — six ennemis au plus, marqué, il agit à la phase suivante ; les petits d'un boss n'héritent plus de son drapeau.
+
 ### Contexte
 
 Le tier 2 du catalogue demande ce que le moteur du tier 1 refusait encore : un ennemi qui frappe

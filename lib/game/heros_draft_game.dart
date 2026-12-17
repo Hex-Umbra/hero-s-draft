@@ -808,7 +808,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     heroCard?.position = heroFeet;
     _reemitInspection();
     if (enemyCards.isNotEmpty) {
-      repositionEnemies();
+      repositionEnemies(resized: true);
     }
     layoutHand();
     refreshMedallions();
@@ -869,13 +869,15 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   }
 
   /// Rend visibles et audibles les coups mis en attente pendant l'animation,
-  /// heros compris. Idempotent : les entites sans etat en attente ne font
-  /// rien, ce qui permet a [resolvePendingDeaths] de le rappeler en filet.
+  /// heros compris, puis les ennemis qu'un passage de phase a fait entrer.
+  /// Idempotent : les entites sans etat en attente ne font rien, ce qui permet
+  /// a [resolvePendingDeaths] de le rappeler en filet.
   void resolvePendingHits() {
     heroCard?.resolvePendingVisualStats();
     for (var card in enemyCards) {
       card.resolvePendingVisualStats();
     }
+    stateSyncSystem?.showEntrants();
   }
 
   void resolvePendingDeaths() {
@@ -936,8 +938,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   /// Replace les ennemis ; une fiche ouverte réémet son rectangle s'il a
   /// changé, pour que le panneau suive l'entité (A12, D16).
-  void repositionEnemies() {
-    layoutSystem?.repositionEnemies();
+  void repositionEnemies({bool resized = false}) {
+    layoutSystem?.repositionEnemies(resized: resized);
     _reemitInspection();
   }
 
@@ -1380,7 +1382,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         // consomme le gel même sans intention (spec P-53, A13).
         enemy?.frozenTurnAnimation();
         await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayFrozenShakeMs));
-      } else {
+      } else if (action.cue != EnemyActionCue.cancelled) {
+        // Un coup annulé ne montre rien : ni élan, ni son (bestiaire, vague 10,
+        // A38).
         if (action.cue == EnemyActionCue.strike) {
           if (enemy != null) {
             audio.onMoment(GameMoment.enemyAttack, source: enemy.data);

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/map_node.dart';
+import '../../../services/game_data_service.dart';
 import '../../../services/map_generator_service.dart';
 import '../run_controller.dart';
 import '../run_journal_controller.dart';
@@ -53,7 +54,10 @@ class MapProgressionManager {
   void advanceToNextWorld() {
     if (ref.read(runJournalProvider.notifier).isActive) ref.read(runJournalProvider.notifier).actEnded();
     final nextAct = controller.currentState.act + 1;
-    final newMap = MapGeneratorService.generateMap(act: nextAct);
+    final newMap = MapGeneratorService.generateMap(
+      act: nextAct,
+      bossIds: ref.read(currentBossIdsProvider),
+    );
     controller.updateState(
       controller.currentState.copyWith(
         mapNodes: newMap,

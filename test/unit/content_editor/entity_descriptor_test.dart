@@ -263,6 +263,15 @@ void main() {
         reason: 'un son n est pas une image');
   });
 
+  test('la tete d un boss est un emplacement image optionnel, head.png', () {
+    final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+    expect(enemy.imagePathOf('mere', 'headPath'),
+        'assets/data/enemies/mere/head.png');
+    expect(enemy.isComputedImage('headPath'), isFalse,
+        reason: 'exigee sur un boss seulement : l ecrivain ne la calcule pas');
+    expect(enemy.assetKeys['headPath']?.isRequired, isFalse);
+  });
+
   // `mastery` est lu par `startNewRun` : c'est la Maitrise de depart de la
   // classe. Absent du gabarit, il etait invisible dans l editeur et
   // valait 0 pour les trois classes sans que personne l ait decide.
@@ -540,6 +549,8 @@ void main() {
       'summon',
       'heal',
       'wind_up',
+      'countdown',
+      'devour',
     ]);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally']);
     expect(enumKeys['intents[].effects[].statusId'], [
@@ -571,6 +582,8 @@ void main() {
       'effects[].target',
       'effects[].statusId',
       'when',
+      'skipUnless',
+      'needs',
     ]) {
       expect(enumKeys['phases[].intents[].$suffix'],
           enumKeys['intents[].$suffix'],
@@ -579,6 +592,31 @@ void main() {
           reason: suffix);
     }
     expect(enumKeys.containsKey('phases[].intents[].type'), isFalse);
+  });
+
+  test('les cles d un boss : le saut d un pas, le besoin d un coup, les phases '
+      'soeurs et l ouverture, qui ne se tire ni ne se saute', () {
+    final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
+    expect(enumKeys['intents[].skipUnless'], ['can_summon']);
+    expect(enumKeys['intents[].needs'], ['armor']);
+    expect(enumKeys['phases[].when'], ['has_minion', 'no_minion']);
+    for (final suffix in const [
+      'effects[].type',
+      'effects[].target',
+      'effects[].statusId',
+      'effects[].select.rule',
+      'needs',
+    ]) {
+      expect(enumKeys['phases[].opening[].$suffix'],
+          enumKeys['intents[].$suffix'],
+          reason: suffix);
+      expect(enumKeys['phases[].opening[].$suffix'], isNotEmpty,
+          reason: suffix);
+    }
+    for (final suffix in const ['when', 'skipUnless']) {
+      expect(enumKeys.containsKey('phases[].opening[].$suffix'), isFalse,
+          reason: suffix);
+    }
   });
 
   test('les types, cibles et statuts d un trait et de sa riposte sont des '

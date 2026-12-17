@@ -9,7 +9,9 @@ import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
 import '../../models/combat_state.dart';
+import '../../models/enemy_instance.dart';
 import '../../models/fire_wave_report.dart';
+import '../components/entities/boss_card.dart';
 import '../components/entities/hero_card.dart';
 import '../components/entities/enemy_card.dart';
 import '../components/card_component.dart';
@@ -152,6 +154,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     for (var card in cardsToRemove) {
       if (game.isCardAnimating) {
         card.isPendingDeath = true;
+        card.holdVisualStats();
       } else {
         game.audio.onMoment(GameMoment.enemyDeath, source: card.data);
         card.playDeath();
@@ -185,59 +188,21 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       }
     }
 
-    EnemyCard? champion;
-    for (var enemyInstance in state.enemies) {
-      final existingIndex = game.enemyCards.indexWhere(
-        (c) => c.id == enemyInstance.id,
-      );
-      if (existingIndex != -1) {
-        game.enemyCards[existingIndex].updateStats(
-          enemyInstance,
-          fireDamage: fireIds.contains(enemyInstance.id),
-        );
-      } else {
-        final tier = enemyInstance.data.tier;
-        final markPath = game.tierMarks.markFor(tier);
-        if (markPath == null) {
-          throw StateError(
-            "L'ennemi ${enemyInstance.id} est du tier $tier, "
-            "dont aucune marque n'est declaree",
+    for (final enemyInstance in state.enemies) {
+      game.enemyCards
+          .where((c) => c.id == enemyInstance.id)
+          .firstOrNull
+          ?.updateStats(
+            enemyInstance,
+            fireDamage: fireIds.contains(enemyInstance.id),
           );
-        }
-        final mark = game.images.fromCache(markPath);
-        final enemyCard = EnemyCard(
-          instance: enemyInstance,
-          // La créature de sa phase (A12), que l'ennemi montre en naissant.
-          metrics: game.metricsOf(
-            enemyInstance.data.spriteAt(enemyInstance.phaseIndex).spritePath,
-          ),
-          markPath: markPath,
-          markPixels: Size(mark.width.toDouble(), mark.height.toDouble()),
-          onTapEnemy: game.handlePlayerTargeting,
-        );
-        game.enemyCards.add(enemyCard);
-        game.add(enemyCard);
-        listChanged = true;
-        if (enemyInstance.isChampion) champion = enemyCard;
-      }
     }
+    final born = _showNewcomers(state);
+    if (born.isNotEmpty) listChanged = true;
+    final champion = born.where((c) => c.instance.isChampion).firstOrNull;
 
-    // 2 bis. L'arc suit l'ordre de l'état : un invoqué apparaît à sa place
-    //        (B18, B182), les voisins glissent (B174).
-    final wanted = arcOrder(
-      [for (final c in game.enemyCards) c.id],
-      [for (final e in state.enemies) e.id],
-      {
-        for (final c in game.enemyCards)
-          if (c.isPendingDeath) c.id,
-      },
-    );
-    final current = [for (final c in game.enemyCards) c.id];
-    if (!listEquals(wanted, current)) {
-      final rank = {for (var i = 0; i < wanted.length; i++) wanted[i]: i};
-      game.enemyCards.sort((a, b) => rank[a.id]!.compareTo(rank[b.id]!));
-      listChanged = true;
-    }
+    // 2 bis. L'arc suit l'ordre de l'état.
+    if (_followStateOrder(state)) listChanged = true;
 
     // 2 ter. Le champion naît avec l'élite : la sélection part de là (B12,
     //        B16), avant que l'arc ne place les entrants.
@@ -275,5 +240,86 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     game.refreshMedallions();
     // Le combat fini, le joueur ne peut plus agir : la main se range.
     if (state.isCombatEnded && !wasEnded) game.layoutHand();
+  }
+
+  /// Fait naître la carte de chaque ennemi de [state] qui n'en a pas encore et
+  /// rend les nées ; l'entrant d'un passage de phase attend que l'ennemi qui
+  /// l'a fait entrer ait montré le sien ([showEntrants]).
+  List<EnemyCard> _showNewcomers(CombatState state) {
+    final cards = {for (final card in game.enemyCards) card.id: card};
+    final born = <EnemyCard>[];
+    for (final enemy in state.enemies) {
+      if (cards.containsKey(enemy.id)) continue;
+      if (cards[enemy.summonerId]?.awaitsImpact ?? false) continue;
+      final card = _cardFor(enemy);
+      game.enemyCards.add(card);
+      game.add(card);
+      born.add(card);
+    }
+    return born;
+  }
+
+  /// La carte de [enemy] : un boss n'a pas de tier ; pour tout autre, une
+  /// marque absente est un bug de données.
+  EnemyCard _cardFor(EnemyInstance enemy) {
+    // La créature de sa phase (A12), que l'ennemi montre en naissant.
+    final spritePath = enemy.data.spriteAt(enemy.phaseIndex).spritePath;
+    if (enemy.data.boss != null) {
+      return BossCard(
+        instance: enemy,
+        metrics: game.metricsOf(spritePath),
+        onTapEnemy: game.handlePlayerTargeting,
+      );
+    }
+    final tier = enemy.data.tier;
+    final markPath = game.tierMarks.markFor(tier);
+    if (markPath == null) {
+      throw StateError(
+        "L'ennemi ${enemy.id} est du tier $tier, "
+        "dont aucune marque n'est declaree",
+      );
+    }
+    final mark = game.images.fromCache(markPath);
+    return EnemyCard(
+      instance: enemy,
+      metrics: game.metricsOf(spritePath),
+      markPath: markPath,
+      markPixels: Size(mark.width.toDouble(), mark.height.toDouble()),
+      onTapEnemy: game.handlePlayerTargeting,
+    );
+  }
+
+  /// Range les cartes dans l'ordre de [state] : un invoqué apparaît à sa place
+  /// (B18, B182), les voisins glissent (B174) ; vrai si l'ordre a changé. Un
+  /// entrant qui attend l'impact n'a pas encore de rang.
+  bool _followStateOrder(CombatState state) {
+    final current = [for (final c in game.enemyCards) c.id];
+    final wanted = arcOrder(
+      current,
+      [
+        for (final e in state.enemies)
+          if (current.contains(e.id)) e.id,
+      ],
+      {
+        for (final c in game.enemyCards)
+          if (c.isPendingDeath) c.id,
+      },
+    );
+    if (listEquals(wanted, current)) return false;
+    final rank = {for (var i = 0; i < wanted.length; i++) wanted[i]: i};
+    game.enemyCards.sort((a, b) => rank[a.id]!.compareTo(rank[b.id]!));
+    return true;
+  }
+
+  /// Montre les entrants qui attendaient l'impact (bestiaire, vague 10, A19) :
+  /// à appeler dès qu'un ennemi vient de montrer son état retenu, pour que
+  /// l'entrée se voie avec le cri de la phase. Sans entrant en attente, ne fait
+  /// rien.
+  void showEntrants() {
+    final state = currentCombatState;
+    if (state == null || _showNewcomers(state).isEmpty) return;
+    _followStateOrder(state);
+    game.repositionEnemies();
+    game.onEnemiesSpawned?.call();
   }
 }

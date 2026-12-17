@@ -1,4 +1,4 @@
-import 'dart:math' show Random, max;
+import 'dart:math' show Random, max, min;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart' show protected, visibleForTesting;
@@ -11,11 +11,13 @@ import '../../../models/enemy_intent.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/encounter_rules_data.dart';
 import '../../../models/data/enemy_data.dart';
+import '../../../models/data/enemy_values.dart';
 import '../../../models/data/relic_data.dart';
 import '../../../models/map_node.dart';
 import '../../../models/signature_instance.dart';
 import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
+import '../systems/cancel_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
@@ -43,17 +45,98 @@ class CombatController extends Notifier<CombatState> {
   CombatState get currentState => state;
 
   /// Le seul point où le passage de phase se décide (bestiaire, vague 6,
-  /// A5), et où la cible d'un soutien se redésigne (vague 8, A10) : toute
-  /// écriture de l'état, d'ici, des managers, des effets ou du debug, passe
-  /// par le réglage des phases du plateau, puis par celui des cibles.
+  /// A5), où il fait entrer ses ennemis (vague 10, A19), et où la cible d'un
+  /// soutien se redésigne (vague 8, A10), où un coup s'annule (vague 10, A28) :
+  /// toute écriture de l'état, d'ici, des managers, des effets ou du debug,
+  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par le
+  /// réglage des cibles, et enfin, au tour du joueur seul, par celui des coups
+  /// annulés.
   @override
   @protected
   @visibleForTesting
   set state(CombatState value) {
-    final enemies = SupportRules.settle(PhaseRules.settle(value.enemies));
-    super.state = identical(enemies, value.enemies)
+    final passed = PhaseRules.settle(value.enemies);
+    final entered = identical(passed, value.enemies)
         ? value
-        : value.copyWith(enemies: enemies);
+        : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);
+    final aimed = SupportRules.settle(entered.enemies);
+    final enemies = entered.turnPhase == TurnPhase.player
+        ? CancelRules.settle(aimed)
+        : aimed;
+    super.state = identical(enemies, entered.enemies)
+        ? entered
+        : entered.copyWith(enemies: enemies);
+  }
+
+  /// [passed], l'état dont les phases viennent d'être réglées, plus les ennemis
+  /// que chaque seuil franchi depuis [before], le plateau d'avant ce réglage,
+  /// fait entrer (bestiaire, vague 10, A18 à A20) : dans l'ordre du plateau,
+  /// puis des seuils, puis de `onEnter`. Un seuil franchi l'est pour de bon :
+  /// il n'en fait entrer qu'une fois, même refusé — combat fini, héros mort, ou
+  /// six ennemis sur le plateau. La meute se recompte une fois tous entrés.
+  CombatState _withPhaseEntrants(
+    CombatState passed,
+    List<EnemyInstance> before,
+  ) {
+    final calls = [
+      for (final (i, caller) in passed.enemies.indexed)
+        for (final phase in PhaseRules.crossed(before[i], caller))
+          for (final values in phase.onEnter) (caller: caller, values: values),
+    ];
+    if (calls.isEmpty) return passed;
+    if (passed.isCombatEnded || ref.read(runProvider).isDead) return passed;
+    final board = [...passed.enemies];
+    final entered = <String>[];
+    for (final (:caller, :values) in calls) {
+      final species = caller.data.entrants[values.enemyId];
+      if (species == null || !PackRules.hasSeat(board)) continue;
+      final entrant = _seatBeside(
+        board,
+        caller,
+        scaledValues(
+          values,
+          _underPackOf(caller, species),
+          families: caller.families,
+          coefficient: caller.coefficient,
+          attackRatio: caller.attackRatio,
+          hpBonusRatio: caller.hpBonusRatio,
+          hpExponent: caller.hpExponent,
+          attackExponent: caller.attackExponent,
+          openTierSteps: caller.openTierSteps,
+          isElite: caller.isElite,
+        ),
+      );
+      entered.add(entrant.id);
+    }
+    if (entered.isEmpty) return passed;
+    return passed.copyWith(
+      enemies: PackRules.refresh(board),
+      phaseEntrantIds: passed.turnPhase == TurnPhase.enemy
+          ? {...passed.phaseEntrantIds, ...entered}
+          : null,
+    );
+  }
+
+  /// [species], le trait de meute de [summoner] en plus des siens.
+  static EnemyData _underPackOf(EnemyInstance summoner, EnemyData species) {
+    final pack = PackRules.packOf(summoner.data);
+    return pack == null
+        ? species
+        : species.withTraits([...species.traits, pack]);
+  }
+
+  /// Fait entrer [entrant] sur [board], à la place que [besideSummoner] donne à
+  /// un invoqué de [summoner], marqué de son id, son intention tirée sur le
+  /// plateau d'avant son entrée ; rend l'instance entrée.
+  EnemyInstance _seatBeside(
+    List<EnemyInstance> board,
+    EnemyInstance summoner,
+    EnemyInstance entrant,
+  ) {
+    final seated =
+        rollIntent(entrant.copyWith(summonerId: summoner.id), board: board);
+    board.insert(besideSummoner(board, summoner.id), seated);
+    return seated;
   }
 
   /// Permet aux managers de mettre à jour l'état du combat
@@ -62,12 +145,16 @@ class CombatController extends Notifier<CombatState> {
   }
 
   /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C13) et ouvre le
-  /// combat : le m ne lit que l'acte et le nœud, jamais le héros.
+  /// combat : le m ne lit que l'acte et le nœud, jamais le héros. [bossId] est
+  /// le boss que le nœud de boss nomme ; nul, inconnu ou d'un autre lieu que
+  /// [location], il se tire parmi ceux du lieu.
   void initializeCombat(
     int level,
     MapNodeType? nodeType,
     List<EnemyData> availableEnemies, {
     int act = 1,
+    String? bossId,
+    String? location,
   }) {
     final bool isBoss = nodeType == MapNodeType.boss || (nodeType == null && level > 0 && level % 10 == 0);
     final bool isElite = nodeType == MapNodeType.elite;
@@ -79,6 +166,9 @@ class CombatController extends Notifier<CombatState> {
       act: act,
       isBoss: isBoss,
       isElite: isElite,
+      bossId: bossId,
+      location: location,
+      random: ref.read(intentRandomProvider),
     );
 
     CombatDebugLogger.logCombatInitialization(
@@ -89,12 +179,7 @@ class CombatController extends Notifier<CombatState> {
 
     final List<EnemyInstance> allEnemyInstances = [
       for (final drawn in encounter.enemies)
-        scaledShare(
-          drawn,
-          families: rules.families,
-          isBoss: isBoss,
-          isElite: isElite,
-        ),
+        scaledShare(drawn, families: rules.families, isElite: isElite),
     ];
 
     if (ref.read(runJournalProvider.notifier).isActive) {
@@ -149,7 +234,8 @@ class CombatController extends Notifier<CombatState> {
   /// de l'invocateur en plus des siens ; faux si la garde le refuse : combat
   /// fini, invocateur absent, mort ou sans invocation, `max` invoqués
   /// vivants, six ennemis sur le plateau (A22, invariants 1 et 3). Le seul
-  /// écrivain d'un invoqué.
+  /// écrivain d'un invoqué d'intention ; ceux d'un passage de phase entrent au
+  /// réglage de l'état ([_withPhaseEntrants]).
   bool summon(String summonerId) {
     if (isCombatOver) return false;
     final summoner =
@@ -159,30 +245,59 @@ class CombatController extends Notifier<CombatState> {
       return false;
     }
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
-    final pack = PackRules.packOf(summoner.data);
     // L'invoqué prend le m, le k et la table des familles de son
-    // invocateur, et ne rapporte rien (A16, C13) : il ne compte pas dans le
-    // partage de la récompense. Il porte le drapeau de boss du combat, et
-    // le rang d'élite de son invocateur, jamais celui de champion.
-    final entrant = rollIntent(
+    // invocateur, ses exposants de boss, et ne rapporte rien (A16, C13) : il ne
+    // compte pas dans le partage de la récompense. Son drapeau de boss suit sa
+    // donnée (A10), et il prend le rang d'élite de son invocateur, jamais celui
+    // de champion.
+    final enemies = [...state.enemies];
+    _seatBeside(
+      enemies,
+      summoner,
       scaledEnemy(
-        pack == null
-            ? link.enemy
-            : link.enemy.withTraits([...link.enemy.traits, pack]),
+        _underPackOf(summoner, link.enemy),
         coefficient: summoner.coefficient,
         attackRatio: summoner.attackRatio,
         hpBonusRatio: summoner.hpBonusRatio,
+        hpExponent: summoner.hpExponent,
+        attackExponent: summoner.attackExponent,
         openTierSteps: summoner.openTierSteps,
-        isBoss: state.scale.isBoss,
+        isBoss: link.enemy.boss != null,
         isElite: summoner.isElite,
         families: summoner.families,
-      ).copyWith(summonerId: summonerId),
-      board: state.enemies,
+      ),
     );
-    final enemies = [...state.enemies];
-    enemies.insert(besideSummoner(enemies, summonerId), entrant);
     state = state.copyWith(enemies: PackRules.refresh(enemies));
     return true;
+  }
+
+  /// [eaterId] dévore [preyId], un de ses petits (bestiaire, vague 10, A24) :
+  /// il regagne les PV qui restent à la proie, bornés à ses PV max, et elle
+  /// quitte le plateau dans la même écriture, la meute recomptée. Ce n'est pas
+  /// une mort : ni récompense, ni passif, et sa place se libère aussitôt. Le
+  /// Festin joué ne se montre plus : il viserait le petit suivant, qu'il ne
+  /// mangera pas.
+  void devour(String eaterId, String preyId) {
+    final enemies = state.enemies;
+    final prey = enemies.firstWhere((e) => e.id == preyId);
+    state = state.copyWith(
+      enemies: PackRules.refresh([
+        for (final enemy in enemies)
+          if (enemy.id == eaterId)
+            enemy.copyWith(
+              stats: enemy.stats.copyWith(
+                currentPv: min(
+                  enemy.stats.maxPv,
+                  enemy.stats.currentPv + prey.stats.currentPv,
+                ),
+              ),
+              clearIntent: true,
+            )
+          else if (enemy.id != preyId)
+            enemy,
+      ]),
+      clearSelectedEnemy: state.selectedEnemyId == preyId,
+    );
   }
 
   /// L'index où entre un invoqué (B182) : à droite si ses invoqués vivants à
@@ -205,15 +320,19 @@ class CombatController extends Notifier<CombatState> {
 
   /// Un ennemi de [data] à son coefficient m (vague 7, lot 2, C4) : PV du
   /// fichier fois 1 + [hpBonusRatio] × (m − 1) (B228), Puissance de frappe
-  /// fois m × [attackRatio] (B226), arrondis, au moins 1 ; sa marque de
-  /// champion, son nœud d'élite, k, l'XP et l'or posés tels quels. Sans
-  /// intention : c'est l'entrée sur le plateau qui la tire.
+  /// fois m × [attackRatio] (B226), arrondis, au moins 1 ; PV et frappe sont
+  /// élevés à [hpExponent] et [attackExponent], 1 hors d'un boss et de ses
+  /// petits (B307) ; sa marque de champion, son nœud d'élite, k, l'XP et l'or
+  /// posés tels quels. Sans intention : c'est l'entrée sur le plateau qui la
+  /// tire.
   static EnemyInstance scaledEnemy(
     EnemyData data, {
     required EffectFamilyTable families,
     double coefficient = 1,
     double attackRatio = 1,
     double hpBonusRatio = 1,
+    double hpExponent = 1,
+    double attackExponent = 1,
     int openTierSteps = 0,
     bool isChampion = false,
     int xpReward = 0,
@@ -221,8 +340,13 @@ class CombatController extends Notifier<CombatState> {
     bool isBoss = false,
     bool isElite = false,
   }) {
-    final attack = coefficient * attackRatio;
-    final vitality = EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio);
+    final attack = EnemyInstance.attackCoefficientOf(
+      coefficient,
+      attackRatio,
+      attackExponent,
+    );
+    final vitality =
+        EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio, hpExponent);
     final int maxPv = max(1, (data.maxHp * vitality).round());
     return EnemyInstance(
       data: data,
@@ -230,13 +354,15 @@ class CombatController extends Notifier<CombatState> {
         maxPv: maxPv,
         currentPv: maxPv,
         armure: 0,
-        might: max(1, (data.baseDamage * attack).round()),
+        might: EnemyInstance.mightOf(data.baseDamage, attack),
         critChance: data.critChance,
       ),
       isBoss: isBoss,
       coefficient: coefficient,
       attackRatio: attackRatio,
       hpBonusRatio: hpBonusRatio,
+      hpExponent: hpExponent,
+      attackExponent: attackExponent,
       openTierSteps: openTierSteps,
       isChampion: isChampion,
       isElite: isElite,
@@ -246,12 +372,98 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
+  /// Un ennemi aux valeurs propres [values] (A8, A9), à l'échelle de son
+  /// invocateur ou de son boss : ses PV et son coup valent la valeur de
+  /// l'acte 1 fois [share] fois leur coefficient, arrondis une seule fois ;
+  /// ses statuts, sa charge, son critique et ses traits restent ceux de
+  /// l'espèce, que la part ne touche pas. Le coup se joue à cette valeur,
+  /// portée par l'instance et non par [data]. Refuse des valeurs d'une autre
+  /// espèce, ou une espèce aux coups de valeurs différentes.
+  static EnemyInstance scaledValues(
+    EnemyValues values,
+    EnemyData data, {
+    required EffectFamilyTable families,
+    double share = 1,
+    double coefficient = 1,
+    double attackRatio = 1,
+    double hpBonusRatio = 1,
+    double hpExponent = 1,
+    double attackExponent = 1,
+    int openTierSteps = 0,
+    bool isBoss = false,
+    bool isElite = false,
+  }) {
+    values.checkSpecies(data);
+    final scaled = scaledEnemy(
+      data,
+      families: families,
+      coefficient: coefficient,
+      attackRatio: attackRatio,
+      hpBonusRatio: hpBonusRatio,
+      hpExponent: hpExponent,
+      attackExponent: attackExponent,
+      openTierSteps: openTierSteps,
+      isBoss: isBoss,
+      isElite: isElite,
+    );
+    final maxPv = values.hpAt(
+      share,
+      EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio, hpExponent),
+    );
+    final attack = values.attackAt(share, scaled.attackCoefficient);
+    return scaled.copyWith(
+      stats: scaled.stats.copyWith(maxPv: maxPv, currentPv: maxPv, might: attack),
+      ownAttack: attack,
+    );
+  }
+
+  /// [enemy] éclos, si son compte à rebours est fini et qu'il vit (bestiaire,
+  /// vague 10, A14) ; sinon lui-même. L'espèce neuve prend ses valeurs propres,
+  /// à la part de la phase qu'il quitte et à l'échelle de l'œuf, à pleins PV,
+  /// et repart de sa première intention. Tout le reste est gardé : id,
+  /// invocateur, rang, récompense, statuts et charges (B318), et le trait de
+  /// meute reçu de l'invocateur.
+  static EnemyInstance hatched(EnemyInstance enemy) {
+    final hatching = enemy.data.hatching;
+    if (hatching == null ||
+        enemy.turnsToHatch != 0 ||
+        enemy.stats.currentPv <= 0) {
+      return enemy;
+    }
+    final species = enemy.data.entrants[hatching.values.enemyId];
+    if (species == null) return enemy;
+    final born = scaledValues(
+      hatching.values,
+      _underPackOf(enemy, species),
+      families: enemy.families,
+      share: hatching.shares[enemy.phaseIndex] / 100,
+      coefficient: enemy.coefficient,
+      attackRatio: enemy.attackRatio,
+      hpBonusRatio: enemy.hpBonusRatio,
+      hpExponent: enemy.hpExponent,
+      attackExponent: enemy.attackExponent,
+    );
+    return enemy.copyWith(
+      data: born.data,
+      stats: enemy.stats.copyWith(
+        maxPv: born.stats.maxPv,
+        currentPv: born.stats.currentPv,
+        might: born.stats.might,
+        critChance: born.stats.critChance,
+      ),
+      ownAttack: born.ownAttack,
+      phaseIndex: 0,
+      intentStep: 0,
+      turnsPlayed: 0,
+    );
+  }
+
   /// Un ennemi tiré, à son échelle : [drawn] porte m, k, la marque de
-  /// champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance.
+  /// champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance ; son
+  /// drapeau de boss suit sa donnée (A10).
   static EnemyInstance scaledShare(
     EncounterShare drawn, {
     required EffectFamilyTable families,
-    bool isBoss = false,
     bool isElite = false,
   }) =>
       scaledEnemy(
@@ -260,11 +472,13 @@ class CombatController extends Notifier<CombatState> {
         coefficient: drawn.coefficient,
         attackRatio: drawn.attackRatio,
         hpBonusRatio: drawn.hpBonusRatio,
+        hpExponent: drawn.hpExponent,
+        attackExponent: drawn.attackExponent,
         openTierSteps: drawn.openTierSteps,
         isChampion: drawn.isChampion,
         xpReward: drawn.xp,
         goldReward: drawn.gold,
-        isBoss: isBoss,
+        isBoss: drawn.data.boss != null,
         isElite: isElite,
       );
 
@@ -563,12 +777,15 @@ class CombatController extends Notifier<CombatState> {
 
   /// L'intention suivante d'un ennemi, tirée dans la liste de sa phase et
   /// selon le mode de cette liste (bestiaire, vague 6, A9 ; spec P-05 vague
-  /// 5, §4.3) : en cycle, celle de son pas, puis le pas suivant modulo la
-  /// longueur ; pondéré, un tirage du dé, le pas inchangé ; sous condition, la
-  /// première dont la condition tient sur [board] (le plateau courant par
-  /// défaut), sinon la dernière. Sans intention, il n'en a pas, et ne fait
-  /// rien (A10). L'annonce écrit aussi la cible d'une intention qui vise un
-  /// allié, lue sur [board], seuil compris, nulle sinon (vague 8, A7).
+  /// 5, §4.3) : l'ouverture de la phase d'abord, une fois (vague 10, A17) ; puis,
+  /// en cycle, celle de son pas, ou la première après elle que `skipUnless` ne
+  /// fait pas sauter (A22), et le pas suivant modulo la longueur ; pondéré, un
+  /// tirage du dé, le pas inchangé ; sous condition, la première dont la
+  /// condition tient sur [board] (le plateau courant par défaut), sinon la
+  /// dernière. Sans intention, il n'en a pas, et ne fait rien (A10). L'annonce
+  /// écrit aussi la cible d'une intention qui vise un allié, lue sur [board],
+  /// seuil compris, nulle sinon (vague 8, A7), et efface l'annulation du coup
+  /// d'avant (vague 10, A28).
   EnemyInstance rollIntent(
     EnemyInstance enemy, {
     Iterable<EnemyInstance>? board,
@@ -576,28 +793,49 @@ class CombatController extends Notifier<CombatState> {
     final intents = enemy.currentIntents;
     if (intents.isEmpty) return enemy.copyWith(clearIntent: true);
     final onBoard = board ?? state.enemies;
-    final (intent, step) = switch (enemy.currentIntentMode) {
-      IntentMode.cycle => (
-          intents[enemy.intentStep],
-          (enemy.intentStep + 1) % intents.length,
-        ),
-      IntentMode.weighted => (_drawn(intents), enemy.intentStep),
-      IntentMode.conditional => (
-          intents.firstWhere(
-            (intent) =>
-                intent.when == null ||
-                _holds(intent.when!, intent, enemy, onBoard),
-          ),
-          enemy.intentStep,
-        ),
-    };
+    final opening = enemy.data.openingAt(enemy.phaseIndex);
+    final (intent, step) = enemy.intentStep < opening.length
+        ? (opening[enemy.intentStep], enemy.intentStep + 1)
+        : switch (enemy.currentIntentMode) {
+            IntentMode.cycle => _nextInCycle(enemy, opening.length, onBoard),
+            IntentMode.weighted => (_drawn(intents), enemy.intentStep),
+            IntentMode.conditional => (
+                intents.firstWhere(
+                  (intent) =>
+                      intent.when == null ||
+                      _holds(intent.when!, intent, enemy, onBoard),
+                ),
+                enemy.intentStep,
+              ),
+          };
     final target = SupportRules.targetOf(enemy, intent, onBoard);
     return enemy.copyWith(
       currentIntent: intent,
       intentStep: step,
       intentTargetId: target,
       clearIntentTarget: target == null,
+      isCancelled: false,
     );
+  }
+
+  /// L'intention que le cycle de [enemy], ses [opening] pas d'ouverture passés,
+  /// annonce sur [board], et le pas qui la suit. Le chargement garantit une
+  /// intention qui ne se saute pas.
+  static (EnemyIntent, int) _nextInCycle(
+    EnemyInstance enemy,
+    int opening,
+    Iterable<EnemyInstance> board,
+  ) {
+    final intents = enemy.currentIntents;
+    final from = enemy.intentStep - opening;
+    final at = Iterable.generate(
+      intents.length,
+      (i) => (from + i) % intents.length,
+    ).firstWhere((i) {
+      final needed = intents[i].skipUnless;
+      return needed == null || _holds(needed, intents[i], enemy, board);
+    });
+    return (intents[at], opening + (at + 1) % intents.length);
   }
 
   /// Un seul jet du dé sous la somme des poids : l'intention dont

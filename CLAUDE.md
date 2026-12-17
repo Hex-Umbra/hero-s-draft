@@ -82,7 +82,7 @@ assets/data/
 ├── locations/<id>/{combat.png}     # one location: its combat backdrop, read from the asset manifest;
 │                                   #   any non-PNG file fails the load
 ├── classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}
-└── enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}
+└── enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}   # a boss ("boss": "<location>") adds head.png
 ```
 
 To add or modify a card, signature (a file under `classes/<id>/skills/`), enemy, hero, relic, passive, event, forge upgrade, level-up reward or elemental charge:

@@ -1,0 +1,65 @@
+{
+  "id": "couvee",
+  "name_en": "Brood",
+  "name_fr": "Couvée",
+  "name_plural_en": "Broods",
+  "name_plural_fr": "Couvées",
+  "feminine_fr": true,
+  "maxHp": 10,
+  "baseDamage": 0,
+  "spritePath": "assets/data/enemies/couvee/sprite.png",
+  "shadowPath": "assets/data/enemies/couvee/sprite_shadow.png",
+  "tier": 1,
+  "summonedOnly": true,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "countdown",
+          "target": "self"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 67,
+      "spritePath": "assets/data/enemies/couvee/sprite_4.png",
+      "shadowPath": "assets/data/enemies/couvee/sprite_4_shadow.png",
+      "intents": [
+        {
+          "effects": [
+            {
+              "type": "countdown",
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 34,
+      "spritePath": "assets/data/enemies/couvee/sprite_3.png",
+      "shadowPath": "assets/data/enemies/couvee/sprite_3_shadow.png",
+      "intents": [
+        {
+          "effects": [
+            {
+              "type": "countdown",
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "afterTurns": 2,
+      "becomes": {
+        "enemyId": "araignee_venimeuse",
+        "maxHp": 48,
+        "attack": 6,
+        "shares": [100, 80, 60]
+      }
+    }
+  ]
+}

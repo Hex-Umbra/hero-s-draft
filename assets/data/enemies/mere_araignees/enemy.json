@@ -1,0 +1,226 @@
+{
+  "id": "mere_araignees",
+  "name_en": "Spider Mother",
+  "name_fr": "Mère des araignées",
+  "boss": "forest",
+  "maxHp": 120,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/mere_araignees/sprite.png",
+  "shadowPath": "assets/data/enemies/mere_araignees/sprite_shadow.png",
+  "headPath": "assets/data/enemies/mere_araignees/head.png",
+  "intents": [
+    {
+      "name_fr": "Ponte",
+      "name_en": "Laying",
+      "skipUnless": "can_summon",
+      "effects": [
+        {
+          "type": "summon",
+          "enemyId": "couvee",
+          "value": 1,
+          "max": 2,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Toile",
+      "name_en": "Web",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "weakness",
+          "value": 1,
+          "duration": 1,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Morsure venimeuse",
+      "name_en": "Venomous Bite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 12,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "poison",
+          "value": 1,
+          "duration": 3,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 50,
+      "when": "has_minion",
+      "icon": "🍖",
+      "name_fr": "la faim",
+      "name_en": "hunger",
+      "state_fr": "Vorace",
+      "state_en": "Ravenous",
+      "shout_fr": "Affamée !",
+      "shout_en": "Starving!",
+      "opening": [
+        {
+          "name_fr": "Festin",
+          "name_en": "Feast",
+          "effects": [
+            {
+              "type": "devour",
+              "target": "ally",
+              "select": {
+                "rule": "strongest"
+              }
+            }
+          ]
+        }
+      ],
+      "intents": [
+        {
+          "name_fr": "Ponte",
+          "name_en": "Laying",
+          "skipUnless": "can_summon",
+          "effects": [
+            {
+              "type": "summon",
+              "enemyId": "couvee",
+              "value": 1,
+              "max": 2,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name_fr": "Toile",
+          "name_en": "Web",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "weakness",
+              "value": 1,
+              "duration": 1,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Morsure venimeuse",
+          "name_en": "Venomous Bite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 12,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "poison",
+              "value": 1,
+              "duration": 3,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 50,
+      "when": "no_minion",
+      "icon": "💢",
+      "name_fr": "la colère",
+      "name_en": "anger",
+      "state_fr": "En colère",
+      "state_en": "Angry",
+      "shout_fr": "En colère !",
+      "shout_en": "Angry!",
+      "opening": [
+        {
+          "name_fr": "Morsure furieuse",
+          "name_en": "Furious Bite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 24,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "poison",
+              "value": 1,
+              "duration": 3,
+              "target": "hero"
+            }
+          ]
+        }
+      ],
+      "intents": [
+        {
+          "name_fr": "Ponte",
+          "name_en": "Laying",
+          "skipUnless": "can_summon",
+          "effects": [
+            {
+              "type": "summon",
+              "enemyId": "couvee",
+              "value": 1,
+              "max": 2,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name_fr": "Toile",
+          "name_en": "Web",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "weakness",
+              "value": 1,
+              "duration": 1,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Morsure venimeuse",
+          "name_en": "Venomous Bite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 12,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "poison",
+              "value": 1,
+              "duration": 3,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

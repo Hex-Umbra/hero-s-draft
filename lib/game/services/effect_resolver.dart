@@ -154,6 +154,11 @@ class EffectResolver {
       return false;
     }
 
+    // Ce que la carte peut viser, figé avant sa première écriture.
+    final reach = {
+      for (final enemy in combatController.currentState.enemies) enemy.id,
+    };
+
     // 2. Une écriture, hors du pipeline. Le contrôle de l'étape 1 porte sur
     // le même état : le débit réussit.
     final hpCost = card.data.hpCost;
@@ -174,7 +179,7 @@ class EffectResolver {
     final ledgers = <StrikeLedger>[];
     void resolveOnce() => ledgers.add(_resolveEffects(card, effective,
         runController, deckController, combatController, selectedEnemyId,
-        registry, rng));
+        registry, rng, reach));
     resolveOnce();
     if (effective.echoChance > 0 && rng.nextInt(100) < effective.echoChance) {
       resolveOnce();
@@ -207,8 +212,9 @@ class EffectResolver {
     String? selectedEnemyId,
     EffectRegistry registry,
     Random random,
+    Set<String> reach,
   ) {
-    final ledger = StrikeLedger(random: random);
+    final ledger = StrikeLedger(reach: reach, random: random);
     final order = [...effective.addedEffects, ...effective.effects];
     final bonusIndex = statusBonusIndex(effective);
     for (var i = 0; i < order.length; i++) {

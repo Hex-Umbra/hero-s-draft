@@ -88,6 +88,13 @@ class TutorialNodeTypesWidget extends StatelessWidget {
       descFr: 'Échangez une rune contre une autre, contre de l\'or.',
     ),
     NodeTypeInfo(
+      emoji: '💀',
+      titleEn: 'The head',
+      titleFr: 'La tête',
+      descEn: 'The boss to face. The badge is its reward.',
+      descFr: 'Le boss à affronter. La pastille est sa récompense.',
+    ),
+    NodeTypeInfo(
       icon: Icons.style,
       color: Colors.orangeAccent,
       titleEn: 'Boss (Cards)',

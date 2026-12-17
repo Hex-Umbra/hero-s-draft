@@ -3,7 +3,7 @@
 **Chantier** : donner au jeu des ennemis qui se lisent mieux et qui se servent enfin de ses systèmes — P-05 dans `docs/ROADMAP.md`
 **Versions** : de `0.6.1` à `0.7.0`
 **Ouvert le** : 21/11/2026
-**Avancement** : 9 vagues livrées sur 10, la troisième et la quatrième en deux parties — dernière : vague 9, le cinquième rang des ennemis, le 16/12/2026
+**Avancement** : 10 vagues livrées sur 10, la troisième et la quatrième en deux parties — dernière : vague 10, les boss, le 17/12/2026
 **Ce qui fait foi techniquement** : le [chantier du bestiaire](../chantier_bestiaire/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
@@ -116,3 +116,11 @@ Le chantier commence par l'écran : une première vague refait ce que le joueur 
 **Pourquoi cette vague.** Le cinquième rang, le dernier avant les boss, s'ouvrait à l'acte 21 sans personne dedans : une longue partie finissait sur les créatures de l'acte 16. Et tous les ennemis frappaient au même rythme, l'annonce pendant le tour du joueur, le coup aussitôt après. Le joueur n'avait jamais à prévoir plus loin que le tour en cours. Les ennemis du dernier rang avaient besoin de menaces qui se voient venir de loin, et qui obligent à choisir entre se défendre maintenant et garder de quoi se défendre plus tard.
 
 **Ce qu'elle apporte au jeu.** Cinq ennemis nouveaux paraissent à l'acte 21, dès l'acte 18 chez les élites et les boss. Le Bourreau lève d'abord sa hache, sans frapper : un sablier montre le coup énorme qui tombera au tour d'après, et le geler à ce moment-là l'annule. Le Cavalier de la mort marque le héros : une languette dit combien de dégâts tomberont, un médaillon près de la barre de vie dit dans combien de tours, l'Armure de ce tour-là les absorbe, et tuer le Cavalier ne les efface pas. La Liche mineure se soigne elle-même, et un de ses coups traverse l'Armure. Le Golem moine pose tour à tour du Feu, du Gel et de la Foudre, puis se protège. Le Démon enchaîné change deux fois de corps en perdant ses PV : à genoux, debout, puis déchaîné, où il frappe deux fois ou se rue. Les cinq gardent les coups animés de tous les ennemis, en attendant la passe des effets.
+
+## Vague 10 — version `0.7.0` — Les boss
+
+*Livrée le 17/12/2026.*
+
+**Pourquoi cette vague.** Au bout de chaque acte, le joueur choisissait entre trois récompenses, mais pas entre trois adversaires : le « boss » n'était qu'un ennemi ordinaire rendu plus fort, sans nom ni combat à lui, et on ne savait qui c'était qu'une fois l'arène ouverte. Les vagues précédentes ont donné aux ennemis de quoi faire mieux : appeler des renforts, se soigner, changer de corps en perdant leurs PV, annoncer un coup deux tours d'avance. Il restait à en faire de vrais combats, ceux qu'un acte entier prépare.
+
+**Ce qu'elle apporte au jeu.** Trois boss habitent la forêt, et la carte montre leur tête au sommet de l'acte : on choisit son adversaire autant que sa récompense, posée en pastille à côté. Chacun se tient au centre de l'arène, sous une longue barre de vie en haut de l'écran. La Mère des araignées pond des Couvées : chaque œuf cassé affaiblit l'araignée qui en sortira, et passé la moitié de ses PV elle dévore un de ses petits pour se soigner ; s'il ne lui en reste aucun, elle enrage. Le Roi des slimes perd un élément à chaque quart de vie, et un slime de cet élément se détache de lui ; presque vaincu, il se dresse, puis s'écrase de tout son poids au tour suivant. Le Seigneur cornu se couvre d'écorce avant de charger : lui enlever toute son Armure arrête le coup. Les ennemis ordinaires ne tiennent plus ce rôle, et aucun boss ne se croise ailleurs qu'au bout d'un acte. Les trois reviennent d'acte en acte, plus forts, tant que la forêt est le seul lieu du jeu ; les autres lieux et leurs boss viendront après ce chantier. Ils n'ont pas encore d'animation propre, et leur difficulté, calculée, n'a pas encore été éprouvée en partie.

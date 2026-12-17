@@ -15,6 +15,16 @@ abstract final class PackRules {
   ) =>
       board.where((e) => e.summonerId == summonerId).length;
 
+  /// Les petits de [parent] sur [board], à PV > 0, lus par `summonerId`
+  /// (bestiaire, vague 10, A23, A25) : ceux qu'un Festin mange et qui
+  /// choisissent entre deux phases sœurs. Un mort pas encore nettoyé n'en est
+  /// plus.
+  static Iterable<EnemyInstance> minionsOf(
+    EnemyInstance parent,
+    Iterable<EnemyInstance> board,
+  ) =>
+      board.where((e) => e.summonerId == parent.id && e.stats.currentPv > 0);
+
   /// Vrai si [summoner], un invocateur, peut invoquer sur [board] : moins de
   /// `max` invoqués vivants, et moins de six ennemis sur le plateau (A22).
   static bool hasRoomToSummon(
@@ -22,6 +32,10 @@ abstract final class PackRules {
     Iterable<EnemyInstance> board,
   ) =>
       livingSummonsOf(summoner.id, board) < summoner.data.summon!.max &&
+      hasSeat(board);
+
+  /// Vrai si un ennemi de plus tient sur [board] : moins de six.
+  static bool hasSeat(Iterable<EnemyInstance> board) =>
       board.length < EncounterSystem.boardEnemies;
 
   /// La condition `can_summon` (spec P-05 vague 5, A27) : [enemy] invoque, et

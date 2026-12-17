@@ -21,6 +21,7 @@ import 'package:roguelike_card_game/models/data/xp_curve_data.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/models/reward_rarity.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
+import '../boss_fixtures.dart';
 import '../intent_fixtures.dart';
 import 'journal_test_support.dart';
 import '../xp_curve_fixtures.dart';
@@ -372,7 +373,7 @@ void main() {
 
     test('le boss ecrit combat_end, ses choix, puis act_end', () {
       enterNode(MapNodeType.boss);
-      combat.initializeCombat(1, MapNodeType.boss, [goblin]);
+      combat.initializeCombat(1, MapNodeType.boss, [goblin, bossTest]);
       killAll();
       final rewards = container.read(rewardProvider.notifier);
       rewards.handleVictory(

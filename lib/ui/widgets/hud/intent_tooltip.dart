@@ -19,8 +19,9 @@ bool intentTooltipFitsAbove({
 
 /// L'infobulle d'une intention (spec P-05 vague 3 bis, A10, §7.4) : le
 /// libellé dans la couleur de la première pastille, barré pour un ennemi
-/// gelé, puis sa phrase ; 280 de large au plus, au-dessus des pastilles s'il y
-/// a la place, sinon dessous. Aucun appui.
+/// gelé ou un coup annulé, qui le grise (bestiaire, vague 10, B315), puis sa
+/// phrase ; 280 de large au plus, au-dessus des pastilles s'il y a la place,
+/// sinon dessous. Aucun appui.
 class IntentTooltip extends StatelessWidget {
   const IntentTooltip({
     super.key,
@@ -50,8 +51,9 @@ class IntentTooltip extends StatelessWidget {
         ? null
         : charges[skippingCharge]?.brokenName(locale);
     final skipped = intent != null && skippedState != null;
-    final pipList = IntentPips.of(intent, skipped: skipped, l10n: l10n);
-    final borderColor = skipped ? Colors.lightBlueAccent : pipList.first.color;
+    final cancelled = enemy.isCancelled && !skipped;
+    final pipList = IntentPips.of(intent, skipped: false, l10n: l10n);
+    final borderColor = IntentPips.frameColorOf(enemy, pipList);
     return IgnorePointer(
       child: CustomSingleChildLayout(
         delegate: _IntentTooltipLayout(pips: pips, topClearance: topClearance),
@@ -79,10 +81,14 @@ class IntentTooltip extends StatelessWidget {
                   style: TextStyle(
                     color: intent == null
                         ? Colors.white70
-                        : IntentPips.of(intent, skipped: false, l10n: l10n).first.color,
+                        : cancelled
+                            ? IntentPips.countColor
+                            : pipList.first.color,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    decoration: skipped ? TextDecoration.lineThrough : null,
+                    decoration: skipped || cancelled
+                        ? TextDecoration.lineThrough
+                        : null,
                   ),
                 ),
                 TextSpan(
@@ -91,11 +97,14 @@ class IntentTooltip extends StatelessWidget {
                     intent: intent,
                     enemyName: enemy.data.getName(locale),
                     skippedState: skippedState,
+                    cancelled: cancelled,
                     statusName: (id) =>
                         statusOrChargeName(id, charges, l10n, locale),
                     summon: IntentTexts.summonOf(enemy, locale),
+                    hatchling: IntentTexts.hatchlingOf(enemy, locale),
                     targetName:
                         IntentTexts.targetNameOf(enemy, board, locale),
+                    noPreyBlow: IntentTexts.noPreyBlowOf(enemy, l10n),
                   ),
                   style: skipped
                       ? const TextStyle(

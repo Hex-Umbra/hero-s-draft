@@ -13,12 +13,14 @@ import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/inventory_state.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'enemy_phase_helper.dart';
+import 'intent_fixtures.dart';
 import 'shipped_data.dart';
 import 'summon_fixtures.dart';
 
@@ -177,6 +179,26 @@ void main() {
     expect(result.faults.single, contains('`name_plural_fr`'));
     expect(resolveSummons([alphaTest, ratTest]).faults, isEmpty);
     expect(resolveSummons([summonerSansLien, ratSansPluriel]).faults, isEmpty);
+
+    // Sous `skipUnless` aussi : la règle de la fiche dit le pluriel.
+    final skipping = EnemyData(
+      id: 'sauteur_test',
+      maxHp: 10,
+      baseDamage: 1,
+      spritePath: '',
+      intents: [
+        EnemyIntent(
+          summonIntent().effects,
+          skipUnless: IntentCondition.canSummon,
+        ),
+        attackIntent(1),
+      ],
+    );
+    expect(
+      resolveSummons([skipping, ratSansPluriel]).faults.single,
+      contains('`name_plural_fr`'),
+    );
+    expect(resolveSummons([skipping, ratTest]).faults, isEmpty);
   });
 
   group('La place a cote de l invocateur (A20)', () {
@@ -439,16 +461,34 @@ void main() {
       );
     });
 
-    test('en combat de boss, l invoque porte le drapeau de boss du combat', () {
-      // Le drapeau suit le combat, pas l invocateur : la charge le lit
-      // (charge_rules, porteur boss).
+    test('le drapeau de boss de l invoque suit sa donnee, non le combat (A10)',
+        () {
+      // Un petit invoque dans un combat de boss a le rang ordinaire : la
+      // charge le lit (charge_rules, porteur ennemi).
       pose([leader()], scale: const CombatScale(act: 10, isBoss: true));
       expect(combat.summon('S'), isTrue);
-      expect(byId(ids()[1]).isBoss, isTrue);
+      expect(byId(ids()[1]).isBoss, isFalse);
 
       pose([leader()]);
       expect(combat.summon('S'), isTrue);
       expect(byId(ids()[1]).isBoss, isFalse);
+
+      // Une donnee de boss invoquee porte le drapeau.
+      final bossRat = EnemyData(
+        id: 'rat_boss',
+        maxHp: 8,
+        baseDamage: 3,
+        spritePath: 'rat_boss.png',
+        boss: 'foret',
+        intents: ratTest.intents,
+      );
+      pose([
+        combat.rollIntent(
+          instance(summonerSansLien.withSummon(SummonLink(bossRat, 2)), id: 'S'),
+        ),
+      ]);
+      expect(combat.summon('S'), isTrue);
+      expect(byId(ids()[1]).isBoss, isTrue);
     });
 
     test('SummonStrategy : value invocations, bornees par la garde', () {

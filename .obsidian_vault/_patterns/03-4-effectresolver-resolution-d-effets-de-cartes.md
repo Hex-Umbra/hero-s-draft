@@ -71,7 +71,8 @@ jets des traits, celui de l'écho.
 > | `apply_status` (`might`) → allié *(vague 8)* | `ApplyStatusStrategy`, branche `ally` | `addStatus` sur la cible, source = le lanceur |
 > | `summon` → soi *(vague 5)* | `SummonStrategy` | `CombatController.summon(casterId)`, une fois par invoqué de `value` — le seul écrivain d'un invoqué ([ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md)) |
 > | `apply_status` (`mark`) → héros *(vague 9)* | `ApplyStatusStrategy`, branche `hero` | `DamagePipeline.weakened` sur la valeur effective, puis `createStatus` et `RunController.addStatus` : le montant est figé ([ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) |
-> | `wind_up` → soi *(vague 9)* | `WindUpStrategy` | aucune : l'élan ne fait qu'annoncer |
+> | `wind_up` → soi *(vague 9)*, `countdown` → soi *(vague 10)* | `AnnounceStrategy` | aucune : l'élan et le compte à rebours ne font qu'annoncer |
+> | `devour` → allié *(vague 10)* | `DevourStrategy` | `CombatController.devour` : les PV courants de la proie, retirée sans mort ([ADR-140](../_adr/ADR-140-les-boss.md)) |
 >
 > Les types admis sont ceux de `EnemyEffect.castable`, la table de ce qu'un ennemi porte ; un test
 > vérifie que chaque ligne a sa stratégie et chaque stratégie sa ligne. Le chemin des cartes n'avait

@@ -5,23 +5,23 @@
 
 ## Métriques
 
-**Vérifié le 2026-12-16**
+**Vérifié le 2026-12-17**
 
 | Métrique | Valeur | Commande |
 |:---|:---|:---|
-| Tests automatisés (jeu) | 2217 au vert | `flutter test` |
-| Fichiers de test | 205 | `find test -name "*.dart" \| wc -l` |
+| Tests automatisés (jeu) | 2408 au vert | `flutter test` |
+| Fichiers de test | 215 | `find test -name "*.dart" \| wc -l` |
 | Analyse statique | 0 erreur (`No issues found!`) | `dart analyze` |
-| Fichiers Dart (`lib/`) | 359 | `find lib -name "*.dart" \| wc -l` |
-| Lignes de code (`lib/`) | 78 440 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
-| Fichiers de données | 178 | `find assets/data -name '*.json' \| wc -l` |
-| Ennemis livrés | 34 | `ls assets/data/enemies/*/enemy.json \| wc -l` |
+| Fichiers Dart (`lib/`) | 365 | `find lib -name "*.dart" \| wc -l` |
+| Lignes de code (`lib/`) | 81 587 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
+| Fichiers de données | 182 | `find assets/data -name '*.json' \| wc -l` |
+| Ennemis livrés | 38, dont trois boss | `ls assets/data/enemies/*/enemy.json \| wc -l` |
 | Tests de la logique du site | 20 au vert | `cd site && node --test` |
 | Assertions du harnais CI | 57 au vert | `bash .github/scripts/test_scripts.sh` |
 | Fichiers suivis sous `site/` | 16 | `git ls-files site/ \| wc -l` |
 
 > [!NOTE]
-> **Métriques re-mesurées le 2026-12-16 sur la branche `docs/cloture-vague-9` à `922b6872`**, à la clôture de la vague 9 du bestiaire.
+> **Métriques re-mesurées le 2026-12-17 sur la branche `feat/v0.7.0-boss`**, à la fin de la vague 10 du bestiaire, avant le test du propriétaire ; les tests, à la tête de code `00c80bcf`.
 > Une métrique n'a qu'une valeur, la dernière mesurée : ses valeurs intermédiaires ne s'écrivent pas ici.
 > L'état de chaque livraison (fusion, tag, CI, validation) est au §4.
 
@@ -56,11 +56,11 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 
 | Fonctionnalité | Fichiers clés | Détails |
 |:---|:---|:---|
-| Graphe Acyclique Dirigé (DAG) | `MapGeneratorService`, `MapNode` | 10 étages, largeur 2-5 nœuds, chokepoint étage central dynamique, repos garanti étage `floors-2`, boss unique étage final |
+| Graphe Acyclique Dirigé (DAG) | `MapGeneratorService`, `MapNode` | 10 étages, largeur 2-5 nœuds, chokepoint étage central dynamique, repos garanti étage `floors-2`, trois nœuds de boss à l'étage final |
 | Distribution et quotas équilibrés | `MapGeneratorService._randomNodeType`, `._balanceQuotas` | Probabilités par type (60% combat, 15% event, 10% shop, 10% rest, 5% elite) puis rééquilibrage par quotas |
 | Anti-répétition et chokepoints forcés | `MapGeneratorService._optimizeMapTypes` | Interdit 3 nœuds Élite/Repos consécutifs ; étage central Élite forcé ; étage `floors-2` Repos forcé |
 | Level Up différé sur la carte | `RunController`, `MapScreen`, `GameScreen` | Gains de niveau → `pendingDrafts` — [ADR-115](../_adr/ADR-115-le-choix-libre-des-evolutions-et-les-rideaux-de-la-carte.md) |
-| Embranchement et récompenses de Boss uniques | `MapGeneratorService`/`EncounterSystem`, `RewardController`, `BossCardDraftScreen` | 3 branches de boss distinctes, récompenses différenciées par position (clonage, or/xp triplés, relique) |
+| Choix du boss et de sa récompense | `MapContentPlacer.placeBosses`, `MapNode.bossId`, `MapNodeWidget`, `RewardController`, `BossCardDraftScreen` | Trois nœuds, un boss nommé et montré par sa tête sur chacun (*vague 10, sur sa branche*), récompenses différenciées par position (clonage, or/xp triplés, relique) — [_rules/02-5-2](../_rules/02-5-2-les-boss.md), [ADR-140](../_adr/ADR-140-les-boss.md) |
 | Rencontre d'Échange de Reliques | `MapGeneratorService`, `InventoryController`, `RelicExchangeScreen` | Nœud `relicExchange` (Acte 5+), offre déterministe par seeded random, échange 3 reliques R-1 → 1 rareté R |
 | Nœud Puits d'échange | `MapContentPlacer`, `MapNodeWidget`, `ForgeFusionScreen` | Nœud `forgeFusion` — il garde le nom de la Forge de Fusion qu'il remplace —, **garanti tous les trois actes** sur un combat ou un événement des étages 3 à 7 ; une rune d'une carte contre une autre,… — [ADR-106](../_adr/ADR-106-fusion-egale-forge.md), [ADR-074](../_adr/ADR-074-introduction-de-la-forge-de-fusion-procedurale-et.md) |
 | Navigation et rendu | `RunController.travelToNode()`, `MapScreen` | Validation d'accessibilité, caméra centrée, widgets dédiés par type, barre d'XP HUD |
@@ -116,7 +116,8 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Cadre de tier et carte d'ennemi composée | `TierFrame`, `boardScaleFor`, `placeRow`, `creatureFitOf`, `EnemyCard`, `TargetOutline` | Chaque ennemi dans le cadre de son tier — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md), [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) |
 | Mise en scène du plateau | `SpriteMetrics`, `EntityZone`, `placeOnArc`, `BoardUnit`, `SilhouetteFx`, `EnemyCrest`, `HeroCrest`, `StatusDrawer`, `HerosDraftGame.inspect`, `CombatHud`, `SignatureMedallion`, `HandFrame` | **le bestiaire entre en scène** : les ennemis nus sur le décor, sans fond ni cadre (B101), la marque du tier sur leur barre — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), [_patterns/05-3](../_patterns/05-3-composants-flame.md) |
 | Soutien d'un ennemi | `TargetSelector`, `SupportRules` (`lib/game/systems/support_rules.dart`), `EnemyInstance.intentTargetId`, `HealStrategy`, `IntentKind.heal`, `IntentPips.supportMarks`, `BarMedallionPainter` | *Bestiaire, vague 8*, dans `main` depuis le 2026-12-13 : un effet vise un allié par un sélecteur en donnée (`most_wounded`, `strongest`), la cible choisie à l'annonce et redésignée à chaque écriture de l'état, soin et Puissance donnée, trois effets par intention, le médaillon et le « +N » — [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md), [_rules/02-5-1](../_rules/02-5-1-mecanismes-des-ennemis.md) |
-| Dégâts différés : l'élan et la marque | `EnemyInstance.effectiveIntent`, `WindUpStrategy`, `EnemyData` (`_checkWindUps`), `MarkRules`, `StatusFamily.deadline`, `TurnPhaseManager.strikeNextMark`, `CombatController.isCombatOver`, `HeroCrest.setCountdown`, `DebugActions.poseMark` | *Bestiaire, vague 9*, dans `main` depuis le 2026-12-16 : un coup annoncé deux tours avant, une marque qui frappe à date fixe, le soin de soi (`HealStrategy`), et un combat fini qui n'écrit plus — [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md), [_rules/02-5-1](../_rules/02-5-1-mecanismes-des-ennemis.md) |
+| Dégâts différés : l'élan et la marque | `EnemyInstance.effectiveIntent`, `AnnounceStrategy`, `EnemyData` (`_checkWindUps`), `MarkRules`, `StatusFamily.deadline`, `TurnPhaseManager.strikeNextMark`, `CombatController.isCombatOver`, `HeroCrest.setCountdown`, `DebugActions.poseMark` | *Bestiaire, vague 9*, dans `main` depuis le 2026-12-16 : un coup annoncé deux tours avant, une marque qui frappe à date fixe, le soin de soi (`HealStrategy`), et un combat fini qui n'écrit plus — [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md), [_rules/02-5-1](../_rules/02-5-1-mecanismes-des-ennemis.md) |
+| Boss | `EnemyData.boss`/`.hatching`, `BossCurve`, `EnemyValues`, `PhaseRules`, `CancelRules`, `DevourStrategy`, `CombatController.hatched`, `BossCard`, `BossCrest`, `BossBarLayout`, `placeAroundBoss` | *Bestiaire, vague 10*, sur la branche `feat/v0.7.0-boss` : une réserve de boss par lieu, une courbe de force à eux, des phases qui agissent quand elles commencent, l'éclosion, le Festin, le coup annulé, la barre en haut de l'écran — [ADR-140](../_adr/ADR-140-les-boss.md), [_rules/02-5-2](../_rules/02-5-2-les-boss.md) |
 | Statuts et nettoyage des morts | `EntityStats.addStatus()`/`.tickStatuses()`, `CombatController._cleanDeadEnemies()` | Stacking, tick de durée, auto-sélection du prochain ennemi, trigger `onEnemyKilled` — [_rules/04-00](../_rules/04-00-alterations-d-etat-statuts.md), [ADR-104](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md), [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md) |
 | Le m par acte, les places, la récompense et la réserve d'ennemis | `EncounterSystem` (`nodeCoefficient`, `nodeReward`, `placeRange`, `scale`, `compose`, `alone`), `EncounterRulesData` (`coefficientAt`, `rewardAt`), `encounterRulesProvider`, `CombatController.scaledShare`, `CombatState` | vague 7, dans `main` : **un combat ne lit plus le héros, et n'a plus de budget** (lot 2) — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), [_rules/02-6](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) |
 | Courbe de vie des tiers | `EncounterSystem.tierAct`/`.tierWeight`/`.openTierSteps`, `TierWeightCurve` | un tier s'ouvre aux actes 6, 11, 16, 21, fond de 0 un acte avant son ouverture à plein un acte après, garde son plein poids huit actes puis perd 10 % par acte jusqu'au plancher 0,25 — [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md) |
@@ -310,7 +311,8 @@ ici au 2026-08-20 le doublait : chacun de ses dix chemins y figure (vérifié le
 
 | Version | Date | Titre | Clôture | Liens |
 |:---|:---|:---|:---|:---|
-| **0.6.9** | 2026-12-15 | Les Lourds Sortent de l'Ombre PR #87, fusion `0d2c3d3d` (2026-12-16), tag `v0.6.9`, CI et release vertes ; cahier des 17 tests manuels non rempli | Bestiaire, vague 9 ; [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md) |
+| **0.7.0** | 2026-12-17 | Les Rois de la Forêt | Sur la branche `feat/v0.7.0-boss`, **testée et validée par le propriétaire le 2026-12-17** ([19 tests manuels sur 19](../../docs/superpowers/reports/2026-12-17-bestiaire-vague-10-tests-manuels.md)) ; **en attente de la PR, de la fusion et du tag du propriétaire** | Bestiaire, vague 10 ; [ADR-140](../_adr/ADR-140-les-boss.md) |
+| **0.6.9** | 2026-12-15 | Les Lourds Sortent de l'Ombre | PR #87, fusion `0d2c3d3d` (2026-12-16), tag `v0.6.9`, CI et release vertes ; cahier des 17 tests manuels non rempli | Bestiaire, vague 9 ; [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md) |
 | **0.6.8** | 2026-12-12 | Le Carnet des Testeurs | Première partie dans `main` (PR #81, `ebc938fd` : le journal chez les testeurs, la riposte des slimes par rang, Flutter 3.50 ; PR #82, `fe977a3c` : les sprites du tier 4). Vague 8 : PR #83, fusion `65374015` (2026-12-13), tag `v0.6.8`, CI verte ; validée 18 sur 18. Release : le build Windows du tag a échoué (l'image `windows-2025-vs2026` n'a plus `unzip`), réparé par la PR #84 (`46245e28`), release relancée à la main, neuf jobs verts | Bestiaire, vague 8 ; [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md) |
 | **0.6.7** | 2026-12-08 | La Difficulté Réinventée | PR #77, fusion `0654c655`, tag `v0.6.7`, CI et release vertes (2026-12-09) ; validée 29 sur 29 | Bestiaire, vague 7 ; [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md), [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) |
 | **0.6.6** | 2026-12-05 | La Rage et l'Éveil | PR #73, fusion `1ccc4791`, tag `v0.6.6`, CI et release vertes ; validée 11 sur 11 | Bestiaire, vague 6 ; [ADR-131](../_adr/ADR-131-les-phases-d-un-ennemi.md), [ADR-132](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md), [ADR-133](../_adr/ADR-133-la-methode-allegee-par-vagues.md) |
@@ -319,6 +321,5 @@ ici au 2026-08-20 le doublait : chacun de ses dix chemins y figure (vérifié le
 | **0.6.3** | 2026-11-30 | Le Bestiaire Entre en Scène | PR #64, fusion `6a4e8ee1`, tag `v0.6.3`, CI et release vertes ; validée 24 sur 24 et 46 sur 46 | Bestiaire, vague 3 et 3 bis ; [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md), [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), [ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md) |
 | **0.6.2** | 2026-11-25 | Les Ennemis Prennent Cadre | PR #62, fusion `d45ae32f`, tag `v0.6.2`, CI et release vertes | Bestiaire, vague 2 ; [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md) |
 | **0.6.1** | 2026-11-22 | L'Ennemi à Découvert | PR #57, tag `v0.6.1`, CI et release vertes ; test du propriétaire passé | Bestiaire, vague 1 ; [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md), [ADR-122](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md) |
-| **0.6.0** | 2026-11-18 | Les Neuf Passifs | PR #56, fusion `84a1ee34`, tag `v0.6.0`, CI et release vertes | Économie et catalogue, vague 8 (P-42 tranche 3) ; [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md), [ADR-119](../_adr/ADR-119-les-corrections-de-fin-de-vague-8.md) |
 
 Les versions longues de ces lignes, avec le récit de chaque livraison, sont à [l'archive du 2026-12-09](../_archive/2026-12-09-progress-avant-remise-au-format.md). Les releases plus anciennes sortent de ce tableau par rotation, verbatim, vers `../_archive/AAAA-MM-JJ-progress-releases.md` (une par rotation depuis le 2026-09-05). Le schéma `v3.x` est gelé, à l'archive du 2026-09-20 ; toute ligne est clée sur la version de `assets/data/patch_notes.json`.

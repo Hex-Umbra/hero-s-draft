@@ -35,6 +35,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'enemy_phase_helper.dart';
 import 'scripted_random.dart';
 import 'shipped_data.dart';
+import 'boss_fixtures.dart';
 import 'intent_fixtures.dart';
 import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
@@ -112,12 +113,17 @@ void main() {
         expect(eliteGoblin.stats.might, (5 * crowned * 0.8).round());
         expect(eliteGoblin.isChampion, isTrue);
 
-        // Boss Node : m = 1 x 2
-        combatController.initializeCombat(1, MapNodeType.boss, [goblinData]);
-        expect(combatController.currentState.enemies.length, 1);
-        final bossGoblin = combatController.currentState.enemies.first;
-        expect(bossGoblin.stats.maxPv, 40); // 20 * 2
-        expect(bossGoblin.stats.might, 10); // 5 * 2
+        // Boss Node : le boss seul, au m de l acte, sans multiplicateur de
+        // noeud (A5, A6).
+        combatController.initializeCombat(
+          1,
+          MapNodeType.boss,
+          [goblinData, bossTest],
+        );
+        final boss = combatController.currentState.enemies.single;
+        expect(boss.data.id, bossTest.id);
+        expect(boss.stats.maxPv, bossTest.maxHp);
+        expect(boss.stats.might, bossTest.baseDamage);
       },
     );
 
@@ -932,7 +938,7 @@ void main() {
 
       test('un combat de boss : chaque ennemi a 6 ; une elite a 3', () {
         List<int> thresholds(MapNodeType type, int act) {
-          combat.initializeCombat(1, type, [goblinData], act: act);
+          combat.initializeCombat(1, type, [goblinData, bossTest], act: act);
           return [
             for (final enemy in combat.currentState.enemies)
               ChargeRules.linesFor(
