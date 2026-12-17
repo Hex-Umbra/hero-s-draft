@@ -55,7 +55,8 @@ Sa place se calcule à partir de celle du héros dans le camp (I6) : elle vaut p
 
 **I9 — Le panoramique vers le héros** *(17/12, demande du propriétaire, [la même maquette](../presentations/2026-12-17_fumee_contours/index.html))*. Un clic sur la fumée ouvre le build par un mouvement de caméra : le titre et la bande s'effacent, puis la caméra glisse et zoome vers le héros choisi, jusqu'à le poser **en bas, au milieu de l'écran du build**. Les autres héros restent dans la scène, dans l'ombre. Le retour au camp refait le chemin à l'envers. Dans la maquette, le zoom est le plus grand qui laisse le héros entre les deux pages du build sans montrer le bord du décor.
 
+**Le Paladin sert d'exemple** *(17/12, décision du propriétaire)*. La maquette ne montre la fumée et le panoramique que pour lui, et cela suffit : il n'y aura pas de maquette pour le Berserker ni pour la Mage. À l'implémentation, la fumée (I8) et le panoramique (I9) du Paladin sont le modèle à reproduire pour les deux autres héros, avec le même calcul à partir de leur place dans le camp.
+
 À trancher quand la spec l'appliquera :
 - la mise en page du build autour du héros. La maquette la propose sur papier : le passif et les signatures sur une page à gauche, le deck sur une page à droite, les statistiques épinglées au-dessus de sa tête, « Retour au camp » et « Partir » sur deux bouts de bande sous les pages ;
-- le panoramique des deux autres héros, testé avec le Paladin seul ;
 - comment la fumée devient des particules du moteur dans le jeu.
