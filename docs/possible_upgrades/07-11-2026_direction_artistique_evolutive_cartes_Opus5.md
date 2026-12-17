@@ -1,9 +1,9 @@
 # Direction artistique évolutive — les cartes à jouer d'abord
 
-**Date** : 07/11/2026 · **Mises à jour** : 08/11/2026 (échelle A retenue, série pilote de six cartes, §14) · 09/11/2026 (méthode pixel art retenue, outils conservés dans le dépôt, §15) · 10/11/2026 (la DA évolutive s'étend aux créatures, par le tier, §16 ; le même jour, le tier renonce à fixer leur taille : seuls la qualité et le détail le marquent)
+**Date** : 07/11/2026 · **Mises à jour** : 08/11/2026 (échelle A retenue, série pilote de six cartes, §14) · 09/11/2026 (méthode pixel art retenue, outils conservés dans le dépôt, §15) · 10/11/2026 (la DA évolutive s'étend aux créatures, par le tier, §16 ; le même jour, le tier renonce à fixer leur taille : seuls la qualité et le détail le marquent) · 17/12/2026 (**l'échelle passe tout en pixel art**, et les sept cartes de base sont dessinées aux cinq raretés, §17)
 **Contexte** : idée du propriétaire : le merging fait déjà progresser les valeurs d'une carte, il doit aussi faire progresser son dessin. Une *Frappe* commune est griffonnée, une *Frappe* légendaire est une illustration achevée. Les cartes à jouer ouvrent la marche parce que c'est le terrain le plus simple ; le concept pourra ensuite s'étendre au reste du jeu.
-**Statut** : Exploration — **rien n'est implémenté, aucun asset n'est intégré au jeu**. Seules les décisions de §2 sont acquises ; tout le reste est une proposition.
-**Maquettes** : [`docs/presentations/2026-11-07_da_evolutive_cartes_maquettes.pptx`](../presentations/2026-11-07_da_evolutive_cartes_maquettes.pptx) — 19 diapositives, citées ci-dessous sous la forme *(diapo 2)*. Elles sont générées par code : les diapos 1 à 13 à partir d'un seul motif d'épée, les diapos 14 à 19 à partir de six autres cartes (§14). Elles servent à juger l'écart entre les styles, pas la qualité que chaque style peut atteindre.
+**Statut** : Exploration — **rien n'est implémenté, aucun asset n'est intégré au jeu**. Seules les décisions de §2 sont acquises ; tout le reste est une proposition. **Pour l'art des cartes, lire §2 et §17 :** les §5 à §9 et le §14 racontent l'exploration de novembre, dont l'échelle a été remplacée.
+**Maquettes** : [`docs/presentations/2026-11-07_da_evolutive_cartes_maquettes.pptx`](../presentations/2026-11-07_da_evolutive_cartes_maquettes.pptx) — 19 diapositives de novembre, citées ci-dessous sous la forme *(diapo 2)*. Elles sont générées par code : les diapos 1 à 13 à partir d'un seul motif d'épée, les diapos 14 à 19 à partir de six autres cartes (§14). Elles servent à juger l'écart entre les styles, pas la qualité que chaque style peut atteindre. Les images retenues sont dans [`docs/presentations/2026-12-17_sept_cartes/`](../presentations/2026-12-17_sept_cartes/planche.png) (§17).
 **Croise** : [Identité visuelle pixel art](18-09-2026_identite_visuelle_pixel_art_Opus5.md) (voir §12, Q5) · [Rareté et fusion](../../.obsidian_vault/_rules/02-4-progression-de-rarete-dynamique-et-fusion-int.md)
 
 ---
@@ -23,16 +23,21 @@ La troisième ligne est la différence qui compte, et c'est aussi le principal r
 
 ## 2. Ce qui est acquis
 
-Décisions du propriétaire (échange du 07/11/2026, du 08/11/2026 pour la sixième, du 09/11/2026 pour la septième, du 10/11/2026 pour la huitième) :
+Décisions du propriétaire (échange du 07/11/2026, du 08/11/2026 pour la sixième, du 09/11/2026 pour la septième, du 10/11/2026 pour la huitième, des 16 et 17/12/2026 pour les suivantes) :
 
 1. **Le style suit la rareté de la carte**, pas le nombre de fusions. Une carte pré-forgée de la boutique arrive directement avec le style de sa rareté.
 2. **Le changement est purement visuel** : aucun effet sur l'équilibrage ni sur les règles.
-3. **Le premier palier est forcément le griffonnage** (*doodle*), volontairement brouillon. Le pixel art 16×16 cité pour le deuxième palier n'est qu'un exemple.
+3. ~~**Le premier palier est forcément le griffonnage** (*doodle*), volontairement brouillon.~~ **Remplacée par les décisions 9 et 11 :** le premier palier est du pixel art 8×8, en bois.
 4. **Le critère de réussite** : on connaît le niveau d'une carte **sans regarder ni son niveau ni sa rareté**.
 5. **On commence par les cartes à jouer.**
-6. **L'échelle A est retenue** : griffonnage → pixel 16×16 → pixel 64×64 → dessin animé → peinture numérique (§8). Le test du tri sur de vrais dessins reste à faire, mais il n'est plus là pour choisir l'échelle : il sert à la valider.
+6. ~~**L'échelle A est retenue** : griffonnage → pixel 16×16 → pixel 64×64 → dessin animé → peinture numérique (§8).~~ **Remplacée par la décision 9 le 16/12/2026 :** les cinq styles étaient trop distincts les uns des autres pour un jeu surtout en pixel art.
 7. **La méthode du pixel art du projet**, cartes et décors : la structure par le code, le détail par ComfyUI en local, le retour sur la grille et la palette Apollo avec un découpage en calques, puis la retouche à la main dans Aseprite (§15). Ni générateur en ligne, ni logiciel tiers payant.
 8. **La DA évolutive s'étend aux créatures, par leur tier.** Comme pour les cartes, le dessin raconte le niveau : plus le tier d'une créature est bas, moins elle a de détail ; plus il est haut, plus elle est riche (§16). **Le tier ne fixe pas la taille de la créature**, seulement sa qualité et surtout son détail. Toutes les créatures portent un liseré de lumière d'un pixel, posé une fois leur design validé.
+9. **L'échelle des cartes est tout en pixel art** (16/12/2026), et c'est la résolution qui monte : 8×8 → 16×16 → 32×32 → 64×64 → 96×96. Plus de dessin animé ni de peinture numérique.
+10. **Seules les cartes qui ne changeront plus reçoivent une illustration** (17/12/2026) : *Frappe* et *Défense*, avec un dessin par classe, et *Concentration*, la même pour les trois classes. Soit sept cartes. Les autres attendent que le catalogue soit stable.
+11. **Le même objet aux cinq raretés, dans une matière de plus en plus noble** (17/12/2026), du bois à la lumière. On doit reconnaître l'objet d'un palier à l'autre.
+12. **Un lieu par matière** (17/12/2026). **La lumière de l'arme, rayons et halo, est réservée à la légendaire.**
+13. **Les sept cartes sont validées** aux cinq raretés (17/12/2026, §17).
 
 ## 3. Le point de départ, mesuré
 
@@ -64,6 +69,8 @@ Quatre critères, dans cet ordre.
 Une règle de dessin rend ces comparaisons possibles : **la composition reste la même d'un palier à l'autre.** La *Frappe* est toujours la même épée, au même angle. C'est ce qui fait voir une évolution plutôt que cinq images sans rapport.
 
 ## 5. Le catalogue complet
+
+> Exploration de novembre. Depuis le 16/12/2026, les cartes n'utilisent plus que du pixel art (§2, décision 9).
 
 74 styles en 5 familles. Le numéro renvoie aux maquettes quand un échantillon existe *(diapos 6 et 7)*.
 
@@ -170,6 +177,8 @@ Une règle de dessin rend ces comparaisons possibles : **la composition reste la
 
 ## 6. Les styles recommandés
 
+> **Remplacé le 16/12/2026** par l'échelle tout en pixel art (§2, décision 9, §17). Gardé pour l'historique.
+
 | Palier | Recommandé | Alternatives à garder | Pourquoi ce choix |
 |:---|:---|:---|:---|
 | **1 · Commune** | **TR1** Griffonnage au stylo bille | TR2 Post-it · TR7 Craie, si le papier éclaire trop la main | Imposé par §2 ; le plus immédiat, et le support raconte le cahier |
@@ -221,11 +230,13 @@ Le saut de style est **la récompense visuelle de la fusion**, et il doit se voi
 
 ## 8. Les échelles complètes
 
+> **Remplacé le 16/12/2026** : aucune de ces quatre échelles n'est retenue (§2, décision 9, §17). Gardé pour l'historique.
+
 *(diapos 4 et 5 ; la diapo 4 mélange les images pour permettre le test du tri)*
 
 | | Échelle | 1 | 2 | 3 | 4 | 5 | Avis |
 |:---:|:---|:---|:---|:---|:---|:---|:---|
-| **A** | **Les âges du dessin de jeu** | TR1 | EC6 | EC9 | EN6 | PE8 | **Retenue le 08/11/2026 (§2, décision 6).** Ordre évident, deux seuils nets (papier → écran, pixels → trait lisse), la plus proche de l'idée d'Evoland et de ton exemple |
+| **A** | **Les âges du dessin de jeu** | TR1 | EC6 | EC9 | EN6 | PE8 | **Retenue le 08/11/2026, remplacée le 16/12/2026.** Ordre évident, deux seuils nets (papier → écran, pixels → trait lisse), la plus proche de l'idée d'Evoland et de ton exemple |
 | B | L'atelier | TR1 | TR10 | EN1 | EN2 | PE7 | La moins chère : chaque palier repart du précédent, comme les étapes d'une vraie illustration. Mais les paliers 2 et 3 sont proches en petit, et le voyage est moins spectaculaire |
 | C | Les matières | TR1 | TR5 | PE4 | PE5 | PE7 | La collection la plus belle. Mais l'ordre est moins évident : aquarelle ou gouache d'abord ? |
 | D | L'histoire de l'art | TR1 | TR15 | AP1 | EN7 | PE7 | **Non recommandée.** Une belle idée, mais rien ne dit qu'une gravure vaut plus qu'une enluminure : elle échoue au premier critère |
@@ -233,6 +244,8 @@ Le saut de style est **la récompense visuelle de la fusion**, et il doit se voi
 Ce classement est mon jugement sur des échantillons générés. Il se refait sur de vrais dessins (§13).
 
 ## 9. La production
+
+> Les volumes et l'ordre ci-dessous valent pour l'échelle de novembre, sur 33 cartes. Le périmètre actuel est de sept cartes (§2, décision 10), déjà dessinées (§17). **La règle de repli reste valable**, et devient même la règle générale : toutes les autres cartes sont sans dessin.
 
 **Le volume, avec l'échelle A :**
 
@@ -259,6 +272,8 @@ Ce classement est mon jugement sur des échantillons générés. Il se refait su
 5. Le palier 5 en dernier : le plus cher et le plus rare. C'est aussi celui dont le joueur se souviendra, donc il ne se sacrifie pas pour autant : il attend seulement que l'échelle soit confirmée.
 
 ## 10. Le mécanisme
+
+> Le principe reste valable. Les paliers de l'exemple sont ceux de novembre, et il manque une clé : la classe du héros (§17.5).
 
 **Une échelle est une donnée, pas du code.** Elle associe une clé (la rareté pour les cartes) à une suite de paliers. Changer de style à un palier, ou comparer deux échelles, ne doit demander aucune modification de Dart.
 
@@ -315,16 +330,18 @@ Ce classement est mon jugement sur des échantillons générés. Il se refait su
 
 | | Question | Ma recommandation |
 |:---:|:---|:---|
-| **Q1** | Quelle échelle ? | **Tranchée le 08/11/2026 : A** (§2, décision 6) |
+| **Q1** | Quelle échelle ? | **Tranchée le 16/12/2026 : tout en pixel art** (§2, décision 9). Remplace l'échelle A du 08/11/2026 |
 | **Q2** | Fenêtre ou plein cadre ? | Fenêtre |
 | **Q3** | Le support évolue-t-il avec le dessin, police du titre comprise ? | Oui pour le fond et le cadre ; la police du titre reste à juger en jeu |
-| **Q4** | **Qui dessine, et avec quel budget ?** Le document du 18/09 prévoit des illustrations à la main sous Aseprite, ce qui couvre bien les paliers 2 et 3. Les paliers 1, 4 et 5 demandent d'autres outils et d'autres compétences. Indication du propriétaire (08/11/2026) : le dessin final sera plus probablement fait à la main | À trancher avant le lot de masse : c'est la décision qui pèse le plus sur la faisabilité. Le 09/11/2026, une méthode est retenue pour le pixel art (§2, décision 7, §15) ; elle couvre les paliers 2 et 3. Les paliers 1, 4 et 5 restent ouverts |
-| **Q5** | **Comment concilier avec l'identité pixel du 18/09 ?** Celle-ci prévoit un fond de carte de 64 × 88 par type, que ce document remplacerait. Le reste du jeu pourrait rester en pixel art, les cartes le traversant : en dessous au palier 1, au même niveau aux paliers 2 et 3, au-delà aux paliers 4 et 5 | Garder le pixel art pour le monde, et ne pas étendre l'échelle aux ennemis tant que les cartes n'ont pas fait leurs preuves. **Tranchée en partie le 10/11/2026 :** l'échelle s'étend aux créatures, mais par la quantité de détail, en restant en pixel art (§2, décision 8, §16) |
+| **Q4** | **Qui dessine, et avec quel budget ?** Le document du 18/09 prévoit des illustrations à la main sous Aseprite, ce qui couvre bien les paliers 2 et 3. Les paliers 1, 4 et 5 demandent d'autres outils et d'autres compétences. Indication du propriétaire (08/11/2026) : le dessin final sera plus probablement fait à la main | À trancher avant le lot de masse : c'est la décision qui pèse le plus sur la faisabilité. Le 09/11/2026, une méthode est retenue pour le pixel art (§2, décision 7, §15) ; elle couvre les paliers 2 et 3. Les paliers 1, 4 et 5 restent ouverts. **Sans objet depuis le 16/12/2026 :** les cinq paliers sont en pixel art, et les sept cartes sont faites (§17) |
+| **Q5** | **Comment concilier avec l'identité pixel du 18/09 ?** Celle-ci prévoit un fond de carte de 64 × 88 par type, que ce document remplacerait. Le reste du jeu pourrait rester en pixel art, les cartes le traversant : en dessous au palier 1, au même niveau aux paliers 2 et 3, au-delà aux paliers 4 et 5 | Garder le pixel art pour le monde, et ne pas étendre l'échelle aux ennemis tant que les cartes n'ont pas fait leurs preuves. **Tranchée en partie le 10/11/2026 :** l'échelle s'étend aux créatures, mais par la quantité de détail, en restant en pixel art (§2, décision 8, §16). **Tranchée le 16/12/2026 pour les cartes :** elles restent elles aussi en pixel art (§2, décision 9) |
 | **Q6** | Y a-t-il une révélation à la fusion, et sous quelle forme ? | Oui, à concevoir après la carte pilote |
 | **Q7** | Le palier 5 a-t-il droit à un traitement à part (animation, reflet) ? | Le reflet d'abord, car il ne coûte presque rien |
 | **Q8** | Garde-t-on le générateur d'images de §14 ? Il vivait hors du dépôt, dans un dossier temporaire, et il est écrit en Python alors que `tool/` ne contient que du Dart | **Tranchée le 09/11/2026 : oui.** Il est rangé dans [`art_src/tools/`](../../art_src/tools/README.md), en Python, à côté des sources d'art et hors de `tool/` (§15) |
 
 ## 13. Les prochaines étapes possibles
+
+> Étapes de novembre. Les prochaines étapes sont maintenant en §17.6.
 
 1. **Le propriétaire regarde les maquettes** et tranche Q2 et Q4, au moins provisoirement. Q1 est tranchée (A).
 2. **Une carte pilote** : *Frappe* aux 5 paliers, dessinée pour de vrai, avec les 15 supports. C'est le seul moyen de confirmer le test du tri et de chronométrer le coût réel de chaque palier ; le tableau de §9 n'est qu'une estimation. La série générée de §14 ne remplace pas cette étape : elle montre que l'échelle tient sur des sujets variés, pas ce qu'elle coûte à la main.
@@ -332,6 +349,8 @@ Ce classement est mon jugement sur des échantillons générés. Il se refait su
 4. **Si l'essai convainc** : une entrée dans `docs/ROADMAP.md`, une spec, puis la production par lots. Rien de tout cela n'est engagé par ce document.
 
 ## 14. La série pilote générée (08/11/2026)
+
+> Série faite à l'échelle de novembre. Ses images ne sont plus des références pour *Frappe*, *Défense* et *Concentration* : voir §17.
 
 *(diapos 14 à 19)*
 
@@ -387,14 +406,14 @@ Les outils, leurs commandes et leurs prérequis sont décrits dans [`art_src/too
 ### 15.1 Ce que les premiers essais ont appris
 
 - **Les paliers pixel des sept cartes** de §14 existent en `.aseprite`, dans [`docs/presentations/2026-11-09_sources_aseprite_serie_pilote/`](../presentations/2026-11-09_sources_aseprite_serie_pilote/). Une fois rouverts dans Aseprite, ils sont identiques aux images de la présentation, au pixel près.
-- **Un fond de combat a fait le trajet complet**, dans [`art_src/backgrounds/dungeon/`](../../art_src/backgrounds/dungeon/) : une salle de donjon de 320 × 180, affichée ×6 en 1080p sans déformation. Ses détails sont sur les côtés et en haut, parce que les ennemis, le héros et la main couvrent le centre. Le générateur de cet essai était Gemini, avant le choix de ComfyUI. Il a tenu la composition : il a suffi d'un décalage de 3 pixels pour la recaler.
+- **Un fond de combat a fait le trajet complet**, dans [`art_src/decors/anciens_320x180/dungeon/`](../../art_src/decors/anciens_320x180/dungeon/) : une salle de donjon de 320 × 180, affichée ×6 en 1080p sans déformation. Ses détails sont sur les côtés et en haut, parce que les ennemis, le héros et la main couvrent le centre. Le générateur de cet essai était Gemini, avant le choix de ComfyUI. Il a tenu la composition : il a suffi d'un décalage de 3 pixels pour la recaler.
 - **Un calque est un objet complet.** Le premier découpage posait la lumière sur des calques à part, qui recopiaient les murs éclairés. Masquer les murs n'enlevait donc que les joints. La règle est maintenant la suivante : chaque objet porte sa propre lumière, et masquer un calque fait disparaître l'objet en entier sur une surface complète. Les outils vérifient cette règle à chaque export.
 - **Une limite du pixel art indexé :** une lumière ne peut pas être un calque qui s'additionne. Masquer une torche retire la flamme, mais pas la lumière peinte sur le mur.
-- **Un second fond a fait le trajet complet avec ComfyUI** : la place de l'horloge, une ville steampunk au crépuscule, dans [`art_src/backgrounds/steampunk/`](../../art_src/backgrounds/steampunk/).
+- **Un second fond a fait le trajet complet avec ComfyUI** : la place de l'horloge, une ville steampunk au crépuscule, dans [`art_src/decors/anciens_320x180/steampunk/`](../../art_src/decors/anciens_320x180/steampunk/).
   - La chaîne s'enchaîne sans copier-coller, pilotée depuis le dépôt. ComfyUI a mis environ 45 secondes par image.
   - Grâce à ControlNet, l'image générée tombe à un pixel près sur la géométrie, et le découpage en calques devient générique : chaque pixel va au calque de l'objet visible à cet endroit.
   - Il reste deux faiblesses. Les éléments fins se perdent (les dents de l'engrenage, les enveloppes des dirigeables). Et le LoRA pixel art peint des « pixels » environ deux fois plus gros que la grille de 320 × 180, ce qui donne un aspect par blocs de 2 × 2.
-- **Un troisième fond, pour l'aire de repos**, a suivi le même trajet : un campement à la lisière d'une forêt, à l'heure bleue, dans [`art_src/backgrounds/camp/`](../../art_src/backgrounds/camp/). Sa composition part de l'écran de repos réel : le centre reste calme sous la colonne des options, et le feu brûle juste dessous. Il confirme ce que montrait la place : un détail ambigu de la géométrie est réinterprété par le générateur, et l'ombilic lumineux du bouclier est devenu une lanterne.
+- **Un troisième fond, pour l'aire de repos**, a suivi le même trajet : un campement à la lisière d'une forêt, à l'heure bleue, dans [`art_src/decors/anciens_320x180/camp/`](../../art_src/decors/anciens_320x180/camp/). Sa composition part de l'écran de repos réel : le centre reste calme sous la colonne des options, et le feu brûle juste dessous. Il confirme ce que montrait la place : un détail ambigu de la géométrie est réinterprété par le générateur, et l'ombilic lumineux du bouclier est devenu une lanterne.
 
 ### 15.2 Ce qui reste à faire
 
@@ -438,3 +457,99 @@ Le tier 3 est le palier du milieu : la matière et la pose, pas encore l'aura. L
 **Les pistes liées** (évoquées le 10/11/2026, non décidées) :
 - **Une lignée :** une créature de tier 2 évolue en une forme de tier 3, comme le Squelette en Faucheuse. C'est une question de game design, à trancher à part.
 - **Des assets séparés :** la créature est un sprite seul, et le jeu la greffe sur un fond de fenêtre choisi selon le biome, parmi trois variations. Le fond de fenêtre ne serait donc plus dessiné dans le cadre, comme le prévoit l'[identité visuelle](18-09-2026_identite_visuelle_pixel_art_Opus5.md) §4.3 : ce point serait à amender. La méthode est décrite dans [`art_src/docs/workflow_creature.md`](../../art_src/docs/workflow_creature.md).
+
+## 17. L'échelle tout en pixel art et les sept cartes de base (17/12/2026)
+
+Toutes les images sont réunies sur une planche : [les sept cartes aux cinq raretés](../presentations/2026-12-17_sept_cartes/planche.png). Ce sont des maquettes validées par le propriétaire ; **rien n'est intégré au jeu.**
+
+### 17.1 La grille
+
+La fenêtre de la carte fait 120 × 96 unités, au format 5:4. L'objet est dessiné sur une grille carrée, et le décor l'élargit au format de la fenêtre.
+
+| Rareté | Grille de l'objet | Image de la carte | Agrandissement dans la fenêtre |
+|:---|:---:|:---:|:---:|
+| Commune | 8×8 | 10 × 8 | ×12 |
+| Peu commune | 16×16 | 20 × 16 | ×6 |
+| Rare | 32×32 | 40 × 32 | ×3 |
+| Épique | 64×64 | 80 × 64 | ×1,5 |
+| Légendaire | 96×96 | 120 × 96 | ×1 |
+
+L'épique est la seule à ne pas tomber sur un nombre entier. La fenêtre de 126 × 96 proposée en §7.1 devient donc 120 × 96. Le 128×128, envisagé pour la légendaire, n'a pas servi.
+
+### 17.2 Les sept cartes
+
+| Carte | L'objet | Le repère commun aux cinq raretés |
+|:---|:---|:---|
+| *Frappe*, Paladin | Une épée | La gemme rouge de la garde |
+| *Défense*, Paladin | Un bouclier | La croix rouge |
+| *Frappe*, Berserker | Deux haches croisées | Le cuir rouge qui les lie |
+| *Défense*, Berserker | Un casque à cornes | Les yeux rouges qui luisent |
+| *Frappe*, Mage | Un bâton | La flamme violette |
+| *Défense*, Mage | Un cercle arcanique | Le cristal blanc au centre |
+| *Concentration* | Une pioche et les deux cartes qui en sortent | Le losange au centre des cartes, qui s'ouvre en œil sur la légendaire |
+
+**Les matières**
+
+| | Commune | Peu commune | Rare | Épique | Légendaire |
+|:---|:---|:---|:---|:---|:---|
+| Paladin | Bois | Fer brut, rouillé | Acier | Argent et or | Lumière |
+| Berserker | Bois | Fer brut, rouillé | Acier | Acier noir et or | Fureur : pierre noire fendue de lave |
+| Mage | Branche | Bois noueux, fer rouillé | Bois sombre et acier | Ébène, or et améthyste | Arcane : or, violet et étoiles |
+| *Concentration* | Planchettes de bois | Cuir et parchemin | Papier et acier | Émail, or et saphir | Lumière cyan |
+
+**Les lieux**, communs à la *Frappe* et à la *Défense* d'une même classe
+
+| | Commune | Peu commune | Rare | Épique | Légendaire |
+|:---|:---|:---|:---|:---|:---|
+| Paladin | Pré d'entraînement | Sous-bois | Forge et son enclume | Chapelle | Ciel |
+| Berserker | Montagne enneigée | Pinède dans la brume | Fjord et drakkar | Grande salle et son foyer | Volcan |
+| Mage | Colline au crépuscule | Marais aux champignons | Bibliothèque | Observatoire | Ciel étoilé |
+| *Concentration* | Campement et son feu | Table de taverne | Jardin et son bassin | Salle aux trésors | Lac sous une aurore |
+
+### 17.3 Les règles de dessin
+
+1. **L'objet seul d'abord**, sur fond transparent, aux cinq raretés. Le décor ne vient qu'une fois l'objet validé.
+2. **Un repère commun** aux cinq raretés, pour que l'objet reste reconnaissable en 8×8.
+3. **La légendaire diffère par sa silhouette**, pas seulement par ses couleurs.
+4. **Une arme utilise toute la diagonale** : un long manche et une petite tête, une longue lame et une petite garde. En 64 et 96, les pixels en plus vont à la partie principale.
+5. **Le décor se place dans les vides de l'objet** et reste en retrait : l'objet doit se lire d'abord.
+6. **Les rayons et le halo n'existent que sur la légendaire.**
+7. **Le bandeau « Usage unique » couvre le bas du dessin**, au centre : rien d'important à cet endroit.
+8. **Dessiner ce que la carte fait** quand elle n'a pas d'objet évident (§14.2). *Concentration* montre toujours exactement deux cartes piochées.
+9. **Toujours vérifier à la taille de la main**, pas seulement en grand.
+
+### 17.4 Les fichiers
+
+Chaque dossier contient ses scripts, ses images et un `.aseprite` à calques nommés par rareté, à retoucher à la main.
+
+| Carte | L'objet seul | La carte et ses lieux |
+|:---|:---|:---|
+| *Frappe*, Paladin | [`epee_paladin_legendaire`](../presentations/2026-12-17_epee_paladin_legendaire/) | [`frappe_paladin_serie`](../presentations/2026-12-17_frappe_paladin_serie/) |
+| *Défense*, Paladin | [`bouclier_paladin`](../presentations/2026-12-17_bouclier_paladin/) | [`defense_paladin_serie`](../presentations/2026-12-17_defense_paladin_serie/) |
+| *Frappe*, Berserker | [`haches_berserker`](../presentations/2026-12-17_haches_berserker/) | [`frappe_berserker_serie`](../presentations/2026-12-17_frappe_berserker_serie/) |
+| *Défense*, Berserker | [`casque_berserker`](../presentations/2026-12-17_casque_berserker/) | [`defense_berserker_serie`](../presentations/2026-12-17_defense_berserker_serie/) |
+| *Frappe*, Mage | [`baton_mage`](../presentations/2026-12-17_baton_mage/) | [`frappe_mage_serie`](../presentations/2026-12-17_frappe_mage_serie/) |
+| *Défense*, Mage | [`cercle_mage`](../presentations/2026-12-17_cercle_mage/) | [`defense_mage_serie`](../presentations/2026-12-17_defense_mage_serie/) |
+| *Concentration* | [`pioche_concentration`](../presentations/2026-12-17_pioche_concentration/) | [`concentration_serie`](../presentations/2026-12-17_concentration_serie/) |
+
+Les essais qui y ont mené sont gardés à côté : [l'échelle tout en pixel art](../presentations/2026-12-16_echelle_pixel_cartes/), [les premières cartes par classe](../presentations/2026-12-17_cartes_de_base_par_classe/) et les étapes de l'épée du Paladin ([résolutions](../presentations/2026-12-17_epee_paladin_resolutions/), [matières](../presentations/2026-12-17_epee_paladin_matieres/), [garde évasée](../presentations/2026-12-17_epee_paladin_garde_evasee/), [décors](../presentations/2026-12-17_epee_paladin_decors/), [forges](../presentations/2026-12-17_frappe_paladin_forges/)).
+
+**Deux écarts avec la méthode de §15 :**
+
+- **Les dessins sont faits entièrement par le code**, sans ComfyUI. À ces tailles, poser chaque pixel tient mieux la forme que repeindre puis réduire.
+- **Ils ne suivent pas la palette Apollo.** Chaque matière a ses propres tons.
+
+### 17.5 Ce qu'il faudra pour les intégrer
+
+- **Une clé de plus.** `strike_basic` et `defend_basic` sont les mêmes cartes pour les trois classes. La fonction de §10 doit donc prendre aussi la classe du héros : `(id de carte, classe, rareté) → chemin du dessin`.
+- **Une fenêtre sur la carte.** La mise en page actuelle n'a pas de place pour un dessin (§3, §7.1).
+- **Les deux rendus de la carte**, celui du combat et `UiCard`, et des pixels nets à une échelle fractionnaire : ces points de §10 restent à prouver.
+
+### 17.6 Ce qui reste ouvert
+
+- **La palette :** ramener ces images à Apollo, ou garder leurs tons.
+- **Les cadres :** les maquettes utilisent cinq cadres en pixel art, un par rareté, qui n'ont pas été validés pour eux-mêmes. Q2 et Q3 (§12) restent donc à confirmer.
+- **Le test du tri** (§4) avec des joueurs.
+- **La lisibilité de *Concentration* commune**, la plus faible de la série à la taille de la main.
+- **L'animation de la *Frappe*** : son dessin montre l'arme de la classe pour accompagner le geste du héros en combat, qui reste à faire.
+- **Les autres cartes :** elles attendent la fin du remaniement du catalogue (§2, décision 10).
