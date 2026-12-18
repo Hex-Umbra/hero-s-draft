@@ -5,7 +5,7 @@ ordre ils ont été écrits. C'est un index de navigation — il ne contient **a
 des liens. Si tu cherches une réponse plutôt qu'un document, la table de `CLAUDE.md` (§Documentation
 Map) t'oriente plus vite.
 
-**Dernière mise à jour** : 2026-10-13
+**Dernière mise à jour** : 2026-12-18
 
 ---
 
@@ -256,6 +256,8 @@ Chaque sujet suit la même chaîne. Tous les documents n'en parcourent pas tous 
 |:---:|:---|:---|
 | 🔍 | [Structure des nœuds & identité visuelle de la carte](possible_upgrades/11-08-2026_systeme_carte_visuel_et_noeuds_Opus5.md) *(→ P-31, croise P-12 et P-26)* | 11/08/2026 |
 | 🔍 | [Cadrage — les biomes et la finale : la forme d'une run](possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) *(→ P-10, P-11, P-12 ; **source de vérité des décisions M**, remplace les §1 et §2 du brainstorm du 27/07 là où ils divergent et part de son §3)* — boucles de cinq biomes dans un ordre fixe (Forêt, Cimetière, Donjon, Enfers, Abysses), puis tirés au hasard sans répétition dans une boucle ; après l'acte 5, continuer ou entrer dans le portail vers le Vide et son boss final unique, et l'écran des scores ; la difficulté portée par le niveau de la place dans la boucle, le Vide à deux niveaux au-dessus (table des tiers, élite d'un tier au-dessus), la force M = (niveau + tier + acte) / 3, la promotion des ennemis sous le plancher, la part tirée dans tous les biomes ; l'historique des runs ; choix de l'agent A1 à A13, questions ouvertes, livraison proposée en sept vagues | 18/12/2026 |
+| 🔍 | [Chantier des biomes et de la finale, de `0.7.1` à `0.7.7`](chantiers/chantier_biomes/README.md) *(→ P-10, P-11, P-12)* — **fait foi pour le déroulé** : les vagues, leurs versions, leurs portes d'ouverture, les états transitoires, l'art à produire, le journal · fiches : [vague 1, le moteur](chantiers/chantier_biomes/vague_1_moteur.md), [vague 2, le Cimetière](chantiers/chantier_biomes/vague_2_cimetiere.md), [vague 3, le Donjon](chantiers/chantier_biomes/vague_3_donjon.md), [vague 4, les Enfers](chantiers/chantier_biomes/vague_4_enfers.md), [vague 5, les Abysses](chantiers/chantier_biomes/vague_5_abysses.md), [vague 6, la finale](chantiers/chantier_biomes/vague_6_finale.md), [vague 7, l'historique des runs](chantiers/chantier_biomes/vague_7_historique.md) | 18/12/2026 |
+| 📖 | [Suivi des vagues — Les biomes et la finale](suivi_vagues_chantier/biomes.md) — ce que chaque vague apporte au jeu, et pourquoi : le récit non technique du chantier | 18/12/2026 |
 | 🔍 | [Biomes, finale de séquence & historique des runs](possible_upgrades/27-07-2026_biomes_finale_sequence_historique_runs_Sonnet5.md) *(→ P-10, P-11, P-12 ; §1 et §2 remplacés par le cadrage du 18/12, §3 repris par lui)* | 27/07/2026 |
 | 📐🔨 | [Menu pause de l'écran carte](superpowers/specs/2026-07-24-map-screen-pause-menu-design.md) · [plan](superpowers/plans/2026-07-24-map-screen-pause-menu.md) | 24/07/2026 |
 | 🗄️ | [Analyse des améliorations de la carte](possible_upgrades/_archives/5_analyse_world_map_improvements.md) · [Système de carte du monde](archives/world_map_system.md) | — |

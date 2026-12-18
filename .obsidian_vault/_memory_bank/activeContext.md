@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-18 | commit: 98c4749c -->
+<!-- last-sync: 2026-12-18 | commit: 92a87bc8 -->
 
 # 🧠 Contexte Actuel
 
@@ -7,11 +7,9 @@
 
 ## Focus courant
 
-**Aucun chantier n'est en cours. Prêt à spécifier : P-57, la face de carte en pixel art** ([`docs/ROADMAP.md`](../../docs/ROADMAP.md)), dont le [cadrage](../../docs/possible_upgrades/17-12-2026_cadrage_illustrations_cartes_Opus5.md) est clos le 2026-12-18.
+**Le chantier des biomes est ouvert depuis le 2026-12-18, aucune vague commencée** : cinq lieux par boucle, la finale et l'historique des runs (P-12, P-10, P-11), en sept vagues, une version chacune. Vagues, portes et journal au [README du chantier](../../docs/chantiers/chantier_biomes/README.md) ; décisions au [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) ; méthode à [ADR-142](../_adr/ADR-142-dix-retouches-et-des-versions-sans-trou.md), qui complète [ADR-141](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md).
 
-**Le chantier du bestiaire (P-05) est clos depuis le 2026-12-17** : dix vagues, de `0.6.1` à `0.7.0`, la dernière fusionnée et taguée (clôture à l'[historique des releases](progress.md#4-historique-des-releases-10-dernières)) ; P-05, P-09 et P-15 se ferment avec lui. Déroulé et journal au [README du chantier](../../docs/chantiers/chantier_bestiaire/README.md), bilan en clair au [suivi](../../docs/suivi_vagues_chantier/bestiaire.md), méthode léguée à [ADR-141](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md).
-
-**La méthode par vagues**, pour qui la reprendrait : ses ADR sont aux Conséquences d'ADR-141.
+**Prêt à spécifier aussi : P-57, la face de carte en pixel art** ([`docs/ROADMAP.md`](../../docs/ROADMAP.md)), [cadrage](../../docs/possible_upgrades/17-12-2026_cadrage_illustrations_cartes_Opus5.md) clos le 2026-12-18.
 
 ## Réserves
 
@@ -40,4 +38,4 @@
 
 ## Prochaine étape
 
-**Écrire la spec et le plan de P-57**, en session neuve. Ailleurs dans la ROADMAP : le calibrage des valeurs de départ des boss (B308), seul reste de P-09, comme celles de la difficulté (B215, réserve ci-dessus), attend les journaux des testeurs ; les lieux et leurs boss (P-12) attendent un cadrage propre, placé après le bestiaire ; les dépendances à P-05 sont levées — les lots 2 à 4 de P-44 et leurs trois cartes dues, P-14 et ses affixes ; P-16 attend pour calibrer sur les neuf lots de cartes. **P-07 doit lire [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher aux animations.**
+**Ouvrir la vague 1 des biomes, le moteur**, en session neuve, par le prompt du [README du chantier](../../docs/chantiers/chantier_biomes/README.md) §0, une fois ce répertoire dans `main`. P-57 attend sa spec et son plan ; l'ordre des deux revient au propriétaire. Ailleurs dans la ROADMAP : le calibrage des valeurs de départ des boss (B308) et de la difficulté (B215) attend les journaux des testeurs ; les dépendances à P-05 sont levées — les lots 2 à 4 de P-44 et leurs trois cartes dues, P-14 et ses affixes ; P-16 attend pour calibrer sur les neuf lots de cartes. **P-07 doit lire [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher aux animations.**
