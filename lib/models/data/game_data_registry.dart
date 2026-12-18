@@ -64,7 +64,7 @@ class GameDataRegistry {
   final TierMarkCatalog tierMarks;
 
   /// Les lieux du jeu (§4.2). Vide par défaut : `loadGameDataRegistry` en
-  /// renseigne un seul, un registre construit à la main n'en porte aucun.
+  /// renseigne au moins un, un registre construit à la main n'en porte aucun.
   final LocationCatalog locations;
 
   final AudioData audio;

@@ -91,7 +91,7 @@ final EntitySource<ChargeData> chargeSource = EntitySource(
 /// Construit le registre complet : les entites et la courbe d XP depuis
 /// [bundle], l audio depuis `rootBundle`.
 ///
-/// **Unique declaration des onze sources du jeu.** Le provider de production
+/// **Unique declaration des douze sources du jeu.** Le provider de production
 /// et le registre des tests du tutoriel passent tous deux par ici : une
 /// seconde declaration serait une seconde verite, et c est exactement ce que
 /// ce chantier supprime.
@@ -206,12 +206,21 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     EffectIconTable.fromJson,
   );
 
-  // Les lieux se lisent dans le manifeste, tout fichier compris : ce qui n est
-  // pas un PNG est refuse par le catalogue, pas ignore.
-  final locations = LocationCatalog.fromAssetKeys([
-    for (final asset in await loader.assetsMatching('assets/data/locations/*/*'))
-      asset.key,
+  // Les lieux : leurs noms dans `location.json`, leurs images dans le
+  // manifeste, tout fichier compris : ce qui n est ni l un ni l autre est
+  // refuse par le catalogue, pas ignore.
+  final locationData = await loader.loadAll<LocationData>([
+    EntitySource('assets/data/locations/*/location.json', LocationData.fromJson,
+        inject: (c) => {'id': c[0]}),
   ]);
+  final locations = LocationCatalog.fromAssetKeys(
+    [
+      for (final asset
+          in await loader.assetsMatching('assets/data/locations/*/*'))
+        asset.key,
+    ],
+    data: locationData,
+  );
   locations.faults.forEach(loader.fault);
   bossLocationFaults(enemies: enemies, locations: locations)
       .forEach(loader.fault);

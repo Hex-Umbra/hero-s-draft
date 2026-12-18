@@ -22,7 +22,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 177 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 178 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -62,6 +62,16 @@ void main() {
           )
           .length,
       38,
+    );
+    expect(
+      json
+          .where(
+            (a) =>
+                a.startsWith('assets/data/locations/') &&
+                a.endsWith('/location.json'),
+          )
+          .length,
+      1,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards

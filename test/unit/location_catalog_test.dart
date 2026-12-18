@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
@@ -8,10 +10,76 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'fake_bundle.dart';
 
 const _forest = 'assets/data/locations/forest';
+const _dungeon = 'assets/data/locations/dungeon';
 
-List<String> _forestKeys() => [
-      '$_forest/combat.png',
+List<String> _keysOf(String folder) => [
+      '$folder/combat.png',
+      '$folder/location.json',
     ];
+
+List<String> _forestKeys() => _keysOf(_forest);
+
+/// Le fichier de la foret, [extra] fusionne par-dessus ; une cle nulle en est
+/// retiree.
+Map<String, dynamic> _forestFile([Map<String, dynamic> extra = const {}]) => {
+      for (final MapEntry(:key, :value) in {
+        'name_fr': 'Forêt',
+        'name_en': 'Forest',
+        ...extra,
+      }.entries)
+        key: ?value,
+    };
+
+/// Un boss du lieu [place].
+String _bossOf(String place) => jsonEncode({
+      'name_fr': 'Boss',
+      'name_en': 'Boss',
+      'boss': place,
+      'maxHp': 10,
+      'baseDamage': 1,
+      'spritePath': 'boss.png',
+      'shadowPath': 'boss_shadow.png',
+      'headPath': 'boss_head.png',
+      'intents': [
+        {
+          'effects': [
+            {'type': 'damage', 'value': 1, 'target': 'hero'},
+          ],
+        },
+      ],
+    });
+
+/// Un jeu reduit a ses lieux : la foret et le donjon, un boss chacun. [extra]
+/// s y ajoute ou le remplace, [without] en retire des fichiers.
+FakeBundle _twoLocations({
+  Map<String, String> extra = const {},
+  Set<String> without = const {},
+}) =>
+    FakeBundle(
+      {
+        'assets/data/xp_curve.json': '{"xpPerLevelByAct":[100]}',
+        'assets/data/effect_icons.json': '{}',
+        'assets/data/encounters.json':
+            File('assets/data/encounters.json').readAsStringSync(),
+        '$_forest/combat.png': '',
+        '$_forest/location.json': jsonEncode(_forestFile()),
+        '$_dungeon/combat.png': '',
+        '$_dungeon/location.json': '{"name_fr":"Donjon","name_en":"Dungeon"}',
+        'assets/data/enemies/cornu/enemy.json': _bossOf('forest'),
+        'assets/data/enemies/geolier/enemy.json': _bossOf('dungeon'),
+        ...extra,
+      }..removeWhere((path, _) => without.contains(path)),
+    );
+
+/// Le message du chargement refuse de [bundle].
+Future<String> _refusalOf(FakeBundle bundle) async {
+  try {
+    await loadGameDataRegistry(bundle);
+  } on Exception catch (e) {
+    return e.toString();
+  }
+  fail('le chargement aurait du etre refuse');
+}
 
 Future<(int, int)> _sizeOf(String path) async {
   final bytes = await rootBundle.load(path);
@@ -30,7 +98,7 @@ void main() {
 
   group('LocationCatalog', () {
     test('la foret : son decor de combat', () {
-      final catalog = LocationCatalog.fromAssetKeys(['$_forest/combat.png']);
+      final catalog = LocationCatalog.fromAssetKeys(_forestKeys());
 
       expect(catalog.faults, isEmpty);
       final forest = catalog.current!;
@@ -47,19 +115,35 @@ void main() {
       expect(catalog.faults.single, contains('aucun lieu'));
     });
 
-    test('deux lieux sont refuses, le message nomme les deux dossiers', () {
-      final catalog = LocationCatalog.fromAssetKeys([
-        ..._forestKeys(),
-        'assets/data/locations/dungeon/combat.png',
-      ]);
+    test('plusieurs lieux sont admis, chacun avec son decor, tries par id', () {
+      final catalog = LocationCatalog.fromAssetKeys(
+        [..._forestKeys(), ..._keysOf(_dungeon)],
+      );
 
-      expect(catalog.faults, hasLength(1));
-      expect(catalog.faults.single, contains('forest'));
-      expect(catalog.faults.single, contains('dungeon'));
+      expect(catalog.faults, isEmpty);
+      expect(
+        [for (final l in catalog.locations) (l.id, l.decorFor(DecorScreen.combat))],
+        [
+          ('dungeon', '$_dungeon/combat.png'),
+          ('forest', '$_forest/combat.png'),
+        ],
+      );
+    });
+
+    test('chaque lieu fautif est nomme, parmi plusieurs', () {
+      final catalog = LocationCatalog.fromAssetKeys(
+        ['$_dungeon/combat.png', '$_forest/location.json'],
+      );
+
+      expect(catalog.faults, hasLength(2));
+      expect(catalog.faults[0], contains('$_dungeon : location.json'));
+      expect(catalog.faults[1], contains('$_forest : combat.png'));
     });
 
     test('un lieu sans combat.png est refuse', () {
-      final catalog = LocationCatalog.fromAssetKeys(['$_forest/rest.png']);
+      final catalog = LocationCatalog.fromAssetKeys(
+        ['$_forest/location.json', '$_forest/rest.png'],
+      );
 
       expect(catalog.faults, hasLength(1));
       expect(catalog.faults.single, contains(_forest));
@@ -67,12 +151,13 @@ void main() {
     });
 
     test('un nom de fichier inconnu est refuse, nomme : window_1.png, sky.png, '
-        'combat.jpg, combat.PNG', () {
+        'combat.jpg, combat.PNG, lieu.json', () {
       const cases = {
         'window_1.png': ['window_1.png', 'nom de fichier inconnu'],
         'sky.png': ['sky.png'],
         'combat.jpg': ['combat.jpg'],
         'combat.PNG': ['combat.PNG'],
+        'lieu.json': ['$_forest/lieu.json'],
       };
       for (final MapEntry(key: file, value: fragments) in cases.entries) {
         final catalog = LocationCatalog.fromAssetKeys(
@@ -87,9 +172,9 @@ void main() {
     });
 
     test('un dossier de lieu hors snake_case est refuse', () {
-      final catalog = LocationCatalog.fromAssetKeys([
-        'assets/data/locations/Forest/combat.png',
-      ]);
+      final catalog = LocationCatalog.fromAssetKeys(
+        _keysOf('assets/data/locations/Forest'),
+      );
 
       expect(catalog.faults, hasLength(1));
       expect(catalog.faults.single, contains('Forest'));
@@ -109,18 +194,84 @@ void main() {
       expect(catalog.current!.decorFor(DecorScreen.rest), '$_forest/rest.png');
     });
 
-    test('le chargement refuse un second lieu et nomme son dossier', () async {
-      final bundle = FakeBundle({
-        'assets/data/xp_curve.json': '{"xpPerLevelByAct":[100]}',
-        'assets/data/effect_icons.json': '{}',
-        for (final key in _forestKeys()) key: '',
-        'assets/data/locations/dungeon/combat.png': '',
-      });
+    test('le chargement admet deux lieux, leurs decors et leurs noms reunis',
+        () async {
+      final registry = await loadGameDataRegistry(_twoLocations());
 
-      await expectLater(
-        loadGameDataRegistry(bundle),
-        throwsA(predicate((e) => e.toString().contains('dungeon'))),
+      expect(
+        [
+          for (final l in registry.locations.locations)
+            (l.id, l.nameFr, l.nameEn, l.decorFor(DecorScreen.combat)),
+        ],
+        [
+          ('dungeon', 'Donjon', 'Dungeon', '$_dungeon/combat.png'),
+          ('forest', 'Forêt', 'Forest', '$_forest/combat.png'),
+        ],
       );
+    });
+
+    test('un id identique au dossier est admis', () async {
+      final registry = await loadGameDataRegistry(_twoLocations(extra: {
+        '$_forest/location.json': jsonEncode(_forestFile({'id': 'forest'})),
+      }));
+
+      expect(registry.locations.locations.last.id, 'forest');
+    });
+
+    test('un lieu sans location.json est refuse, son dossier nomme', () async {
+      final message = await _refusalOf(
+        _twoLocations(without: {'$_forest/location.json'}),
+      );
+
+      expect(message, contains('1 erreur(s)'));
+      expect(message, contains('$_forest : location.json'));
+    });
+
+    test('un location.json fautif est refuse, son chemin et sa cle nommes : un '
+        'nom absent ou vide, une cle inconnue, un id contraire au dossier',
+        () async {
+      for (final (extra, key) in [
+        ({'name_fr': null}, 'name_fr'),
+        ({'name_en': null}, 'name_en'),
+        ({'name_fr': ''}, 'name_fr'),
+        ({'name_en': 3}, 'name_en'),
+        ({'boss': 'cornu'}, 'boss'),
+        ({'id': 'dungeon'}, 'id'),
+      ]) {
+        final message = await _refusalOf(_twoLocations(extra: {
+          '$_forest/location.json': jsonEncode(_forestFile(extra)),
+        }));
+
+        expect(message, contains('1 erreur(s)'), reason: '$extra');
+        expect(message, contains('$_forest/location.json'), reason: '$extra');
+        expect(message, contains('"$key"'), reason: '$extra');
+      }
+    });
+
+    test('un autre fichier non PNG fait echouer le chargement, nomme',
+        () async {
+      final message = await _refusalOf(
+        _twoLocations(extra: {'$_forest/notes.txt': ''}),
+      );
+
+      expect(message, contains('1 erreur(s)'));
+      expect(message, contains('$_forest/notes.txt'));
+    });
+
+    // 🔒 M5 : chaque biome a ses boss.
+    test('un lieu sans boss reste refuse, parmi plusieurs, lui seul nomme',
+        () async {
+      for (final (boss, orphan, other) in [
+        ('geolier', _dungeon, _forest),
+        ('cornu', _forest, _dungeon),
+      ]) {
+        final message = await _refusalOf(
+          _twoLocations(without: {'assets/data/enemies/$boss/enemy.json'}),
+        );
+
+        expect(message, contains('$orphan : aucun boss'));
+        expect(message, isNot(contains(other)));
+      }
     });
 
     test(
@@ -130,6 +281,7 @@ void main() {
       final forest = registry.locations.current!;
 
       expect(forest.id, 'forest');
+      expect((forest.nameFr, forest.nameEn), ('Forêt', 'Forest'));
       expect(
         await _sizeOf(forest.decorFor(DecorScreen.combat)!),
         (640, 360),

@@ -27,7 +27,9 @@ void main() {
     //
     // **Si ce test rougit apres l'ajout d'une `EntitySource` :** ajouter la
     // categorie a `EntityCategory`, son descripteur a `kEntityDescriptors`,
-    // puis relever le compte ci-dessous. Onze sources pour onze categories :
+    // puis relever le compte ci-dessous. Douze sources pour onze categories :
+    // celle des lieux n'a pas de descripteur, l'editeur ne cree pas un lieu,
+    // dont le decor et les boss ne tiennent pas dans un fichier (biomes, L1) ;
     // la carte en a deux (`cardSources`, spec P-42 T1 / P-44 lot 1, A2), la
     // neutre et celle d'un lot, et chacune a son descripteur, `card` et
     // `lotCard`. La signature de classe a sa propre source et son
@@ -36,7 +38,7 @@ void main() {
     // (spec P-53, §3.3).
     final declared = 'EntitySource('
         .allMatches(File('lib/services/game_data_service.dart').readAsStringSync());
-    expect(declared, hasLength(11));
+    expect(declared, hasLength(EntityCategory.values.length + 1));
   });
 
   test('chaque descripteur est indexe sous sa propre categorie', () {
