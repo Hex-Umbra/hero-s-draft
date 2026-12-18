@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/loup_ombres/sprite.png",
   "shadowPath": "assets/data/enemies/loup_ombres/sprite_shadow.png",
   "tier": 2,
+  "locations": ["forest"],
   "critChance": 20,
   "intents": [
     {

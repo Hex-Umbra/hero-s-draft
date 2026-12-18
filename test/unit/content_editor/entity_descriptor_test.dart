@@ -435,6 +435,7 @@ void main() {
         'maxHp',
         'baseDamage',
         'tier',
+        'locations',
         'critChance',
         'intents',
       },

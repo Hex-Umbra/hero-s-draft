@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/cavalier_mort/sprite.png",
   "shadowPath": "assets/data/enemies/cavalier_mort/sprite_shadow.png",
   "tier": 5,
+  "locations": ["forest"],
   "critChance": 15,
   "intents": [
     {

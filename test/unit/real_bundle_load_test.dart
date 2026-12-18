@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/services/content_editor/entity_descriptor.dart';
+import 'package:roguelike_card_game/services/content_editor/entity_draft.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 /// Le SEUL test qui prouve que l application voit reellement les fichiers.
@@ -224,6 +227,45 @@ void main() {
     expect(
       {for (final enemy in registry.enemies) ?enemy.boss},
       {for (final location in registry.locations.locations) location.id},
+    );
+  });
+
+  // 🔒 A9, A10 : chaque ennemi tirable vit dans un biome au moins, un lieu fait.
+  test('chaque ennemi tirable livre a un biome, ni boss ni invoque n en a',
+      () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    final made = {for (final location in registry.locations.locations) location.id};
+
+    for (final enemy in registry.enemies) {
+      if (enemy.boss != null || enemy.summonedOnly) {
+        expect(enemy.locations, isEmpty, reason: enemy.id);
+      } else {
+        expect(enemy.locations, isNotEmpty, reason: enemy.id);
+        expect(made, containsAll(enemy.locations), reason: enemy.id);
+      }
+    }
+  });
+
+  test('l ennemi ne du gabarit de l editeur passe le controle du registre',
+      () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    final descriptor = kEntityDescriptors[EntityCategory.enemy]!;
+    final born = EnemyData.fromJson(
+      EntityDraft(
+        descriptor: descriptor,
+        id: 'troll',
+        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+        mechanics: descriptor.template,
+      ).compose(),
+    );
+
+    expect(
+      enemyLocationFaults(
+        enemies: [born],
+        locations: registry.locations,
+        pending: registry.encounterRules!.loop.pending,
+      ),
+      isEmpty,
     );
   });
 

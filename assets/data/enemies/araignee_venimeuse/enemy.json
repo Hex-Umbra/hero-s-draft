@@ -8,6 +8,7 @@
   "spritePath": "assets/data/enemies/araignee_venimeuse/sprite.png",
   "shadowPath": "assets/data/enemies/araignee_venimeuse/sprite_shadow.png",
   "tier": 1,
+  "locations": ["forest"],
   "critChance": 5,
   "intents": [
     {

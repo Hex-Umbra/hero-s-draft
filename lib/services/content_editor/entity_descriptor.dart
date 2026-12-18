@@ -757,11 +757,14 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
         ...{for (final row in RiposteTrait.castable) ...?row.statusIds},
       ],
     },
+    // `locations` vient du gabarit, pas de `requiredKeys` : un boss n'en a pas,
+    // et un ennemi ordinaire sans elle ferait échouer le chargement suivant.
     template: '''
 {
   "maxHp": 30,
   "baseDamage": 5,
   "tier": 1,
+  "locations": ["forest"],
   "critChance": 0,
   "intents": [
     { "effects": [ { "type": "damage", "value": 5, "target": "hero" } ] }

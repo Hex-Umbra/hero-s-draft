@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/ogre_bourrin/sprite.png",
   "shadowPath": "assets/data/enemies/ogre_bourrin/sprite_shadow.png",
   "tier": 3,
+  "locations": ["forest"],
   "critChance": 15,
   "intents": [
     {

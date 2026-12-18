@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/harpie/sprite.png",
   "shadowPath": "assets/data/enemies/harpie/sprite_shadow.png",
   "tier": 2,
+  "locations": ["forest"],
   "critChance": 10,
   "intents": [
     {

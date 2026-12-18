@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/chevalier_spectral/sprite.png",
   "shadowPath": "assets/data/enemies/chevalier_spectral/sprite_shadow.png",
   "tier": 4,
+  "locations": ["forest"],
   "critChance": 15,
   "intents": [
     {

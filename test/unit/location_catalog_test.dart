@@ -49,6 +49,13 @@ String _bossOf(String place) => jsonEncode({
       ],
     });
 
+/// Un ennemi ordinaire, sans biome.
+final String _homeless = jsonEncode({
+  ...jsonDecode(_bossOf('forest')) as Map<String, dynamic>,
+}
+  ..remove('boss')
+  ..remove('headPath'));
+
 /// Les regles de rencontre livrees, la boucle sur [order], aucun biome en
 /// attente.
 String _rulesWithLoop(List<String> order) => jsonEncode({
@@ -264,6 +271,18 @@ void main() {
 
       expect(message, contains('1 erreur(s)'));
       expect(message, contains('`hell`'));
+    });
+
+    test('un ennemi ordinaire sans biome fait echouer le chargement, nomme',
+        () async {
+      final message = await _refusalOf(_twoLocations(extra: {
+        'assets/data/tier_marks/tier_1.png': '',
+        'assets/data/enemies/rat/enemy.json': _homeless,
+      }));
+
+      expect(message, contains('1 erreur(s)'));
+      expect(message, contains('assets/data/enemies/rat/enemy.json'));
+      expect(message, contains('`locations`'));
     });
 
     test('un autre fichier non PNG fait echouer le chargement, nomme',

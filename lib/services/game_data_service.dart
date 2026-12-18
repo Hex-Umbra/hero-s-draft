@@ -224,6 +224,11 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   locations.faults.forEach(loader.fault);
   bossLocationFaults(enemies: enemies, locations: locations)
       .forEach(loader.fault);
+  enemyLocationFaults(
+    enemies: enemies,
+    locations: locations,
+    pending: encounterRules?.loop.pending ?? const [],
+  ).forEach(loader.fault);
   if (encounterRules != null) {
     biomeLoopFaults(loop: encounterRules.loop, locations: locations)
         .forEach(loader.fault);
@@ -312,6 +317,33 @@ List<String> bossLocationFaults({
     for (final id in known)
       if (!enemies.any((enemy) => enemy.boss == id))
         'assets/data/locations/$id : aucun boss, il en faut un au moins',
+  ];
+}
+
+/// Les fautes des biomes des ennemis (biomes, vague 1, L10) : un ennemi
+/// ordinaire sans biome, un biome en attente dans [pending], que rien ne
+/// jouerait, un biome dont le lieu n'est pas dans [locations]. Un boss et un
+/// ennemi invoqué seulement ne se tirent pas : ils y échappent.
+List<String> enemyLocationFaults({
+  required List<EnemyData> enemies,
+  required LocationCatalog locations,
+  required List<String> pending,
+}) {
+  final known = {for (final location in locations.locations) location.id};
+  return [
+    for (final enemy in enemies)
+      if (enemy.boss == null && !enemy.summonedOnly) ...[
+        if (enemy.locations.isEmpty)
+          'assets/data/enemies/${enemy.id}/enemy.json : `locations` est '
+              'exigée, les biomes où il vit',
+        for (final id in enemy.locations)
+          if (pending.contains(id))
+            'assets/data/enemies/${enemy.id}/enemy.json : vit dans `$id`, un '
+                'biome en attente dans assets/data/encounters.json'
+          else if (!known.contains(id))
+            'assets/data/enemies/${enemy.id}/enemy.json : vit dans `$id`, un '
+                'lieu absent de assets/data/locations/',
+      ],
   ];
 }
 

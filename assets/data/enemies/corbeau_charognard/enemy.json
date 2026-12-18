@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/corbeau_charognard/sprite.png",
   "shadowPath": "assets/data/enemies/corbeau_charognard/sprite_shadow.png",
   "tier": 1,
+  "locations": ["forest"],
   "critChance": 5,
   "intents": [
     {
