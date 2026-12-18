@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
@@ -8,6 +7,7 @@ import 'package:roguelike_card_game/models/data/location_data.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'fake_bundle.dart';
+import 'shipped_data.dart';
 
 const _forest = 'assets/data/locations/forest';
 const _dungeon = 'assets/data/locations/dungeon';
@@ -58,11 +58,11 @@ final String _homeless = jsonEncode({
 
 /// Les regles de rencontre livrees, la boucle sur [order], aucun biome en
 /// attente.
-String _rulesWithLoop(List<String> order) => jsonEncode({
-      ...jsonDecode(File('assets/data/encounters.json').readAsStringSync())
-          as Map<String, dynamic>,
-      'loop': {'order': order, 'pending': <String>[], 'standIn': 'forest'},
-    });
+String _rulesWithLoop(List<String> order) => jsonEncode(
+      shippedEncounterRulesJson(
+        loop: {'order': order, 'pending': <String>[], 'standIn': 'forest'},
+      ),
+    );
 
 /// Un jeu reduit a ses lieux : la foret et le donjon, un boss chacun. [extra]
 /// s y ajoute ou le remplace, [without] en retire des fichiers.

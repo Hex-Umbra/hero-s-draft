@@ -604,6 +604,209 @@ void main() {
     });
   });
 
+  group('la difficulte par niveau (biomes, vague 1, L15)', () {
+    /// Les blocs neufs, chaque valeur posee ici, types comme un JSON lu.
+    Map<String, dynamic> blocks() => jsonDecode(jsonEncode({
+          'levels': {
+            'places': [1, 1, 2, 4, 4],
+            'perLoop': 2,
+          },
+          'tierTable': [
+            {'-1': 0.6, '0': 0.4},
+            {'-1': 0.3, '0': 0.3, '1': 0.4},
+          ],
+          'elite': {'tierOffset': 2},
+          'everywhere': {'start': 0.2, 'perLoop': 0.25},
+          'strength': {'level': 2, 'tier': 1.5, 'act': 0.5, 'divisor': 4},
+          'promotion': {'hp': 1.1, 'attack': 1.2},
+          'softSteps': {
+            'acts': [3, 8],
+            'step': 2,
+          },
+        })) as Map<String, dynamic>;
+
+    /// Les regles, [mutate] passe sur les blocs poses.
+    EncounterRulesData read([void Function(Map<String, dynamic> json)? mutate]) =>
+        EncounterRulesData.fromJson(mutated((j) {
+          j.addAll(blocks());
+          mutate?.call(j);
+        }));
+
+    void refused(void Function(Map<String, dynamic> json) mutate, String named) =>
+        expectRefused(
+          (j) {
+            j.addAll(blocks());
+            mutate(j);
+          },
+          named,
+        );
+
+    Map<String, dynamic> block(Map<String, dynamic> j, String key) =>
+        j[key] as Map<String, dynamic>;
+
+    test('chaque bloc se lit', () {
+      final r = read();
+
+      expect(r.levels.places, [1, 1, 2, 4, 4]);
+      expect(r.levels.perLoop, 2);
+      expect(r.tierTable, [
+        {-1: 0.6, 0: 0.4},
+        {-1: 0.3, 0: 0.3, 1: 0.4},
+      ]);
+      expect(r.eliteTierOffset, 2);
+      expect(r.everywhere.start, 0.2);
+      expect(r.everywhere.perLoop, 0.25);
+      expect(r.strength.levelWeight, 2);
+      expect(r.strength.tierWeight, 1.5);
+      expect(r.strength.actWeight, 0.5);
+      expect(r.strength.divisor, 4);
+      expect(r.promotion.hp, 1.1);
+      expect(r.promotion.attack, 1.2);
+      expect(r.softSteps.acts, [3, 8]);
+      expect(r.softSteps.step, 2);
+    });
+
+    // 🔒 M13 : d autres tiers, d autres niveaux, d autres lignes de boucle
+    // s ajoutent en donnee.
+    test('une ligne, un tier ou une place de plus se lisent', () {
+      final r = read((j) {
+        j['loop'] = {
+          'order': ['bois', 'tombes', 'geole', 'braises', 'fosse', 'grenier'],
+          'pending': <String>[],
+          'standIn': 'bois',
+        };
+        block(j, 'levels')['places'] = [1, 1, 2, 4, 4, 7];
+        (j['tierTable'] as List).add({'-2': 0.1, '0': 0.4, '3': 0.5});
+        block(j, 'softSteps')['acts'] = [3, 8, 9];
+      });
+
+      expect(r.levels.places, [1, 1, 2, 4, 4, 7]);
+      expect(r.tierTable, hasLength(3));
+      expect(r.tierTable.last, {-2: 0.1, 0: 0.4, 3: 0.5});
+      expect(r.softSteps.acts, [3, 8, 9]);
+    });
+
+    // 🔒 A2 : chaque reglage est un bloc de la donnee, sans valeur de repli.
+    test('chaque bloc et chaque cle est exige, toute autre cle refusee', () {
+      for (final MapEntry(key: name, :value) in blocks().entries) {
+        refused((j) => j.remove(name), '"$name"');
+        refused((j) => j[name] = 1, '"$name"');
+        if (value is! Map<String, dynamic>) continue;
+        refused(
+          (j) => block(j, name)['surplus'] = 1,
+          'encounters.$name : cle "surplus" refusee',
+        );
+        for (final key in value.keys) {
+          refused((j) => block(j, name).remove(key), '"$name.$key"');
+          refused((j) => block(j, name)[key] = 'deux', '"$name.$key"');
+        }
+      }
+    });
+
+    test('un niveau par biome de l ordre, un entier d au moins 1 qui ne baisse '
+        'pas', () {
+      for (final places in [
+        <Object>[],
+        [1, 1, 2, 4],
+        [1, 1, 2, 4, 4, 4],
+        [1, 1, 2, 4, 3],
+        [0, 1, 2, 4, 4],
+        [1, 1, 2.5, 4, 4],
+      ]) {
+        refused((j) => block(j, 'levels')['places'] = places, '"levels.places"');
+      }
+      for (final perLoop in [-1, 0.5]) {
+        refused(
+          (j) => block(j, 'levels')['perLoop'] = perLoop,
+          '"levels.perLoop"',
+        );
+      }
+    });
+
+    test('un ordre fautif se dit avant les niveaux', () {
+      refused(
+        (j) => block(j, 'loop')['order'] = ['forest'],
+        '"loop.order" doit porter',
+      );
+    });
+
+    test('la table : au moins une ligne, des decalages entiers, des parts '
+        'positives de somme 1, la ligne nommee', () {
+      refused((j) => j['tierTable'] = <Object>[], '"tierTable"');
+      for (final line in <Object>[
+        3,
+        <String, dynamic>{},
+        {'un': 1},
+        {'0.5': 1},
+        {'+1': 1},
+        {'-1': 0, '0': 1},
+        {'-1': -0.5, '0': 1.5},
+        {'-1': 'moitie', '0': 0.5},
+        {'-1': 0.5, '0': 0.4},
+        {'-1': 0.5, '0': 0.6},
+      ]) {
+        refused((j) => (j['tierTable'] as List)[1] = line, '"tierTable[2]');
+      }
+    });
+
+    test('une erreur de flottant ne refuse pas une ligne de somme 1', () {
+      const parts = {'-1': 0.6, '0': 0.3, '1': 0.1};
+      expect(parts.values.reduce((a, b) => a + b), isNot(1));
+
+      final r = read((j) => (j['tierTable'] as List)[0] = parts);
+
+      expect(r.tierTable.first, {-1: 0.6, 0: 0.3, 1: 0.1});
+    });
+
+    test('la part tiree partout va de 0 a 1, bornes admises', () {
+      for (final key in ['start', 'perLoop']) {
+        for (final value in [-0.1, 1.1]) {
+          refused((j) => block(j, 'everywhere')[key] = value, '"everywhere.$key"');
+        }
+      }
+      final r = read((j) => j['everywhere'] = {'start': 0, 'perLoop': 1});
+      expect(r.everywhere.start, 0);
+      expect(r.everywhere.perLoop, 1);
+    });
+
+    test('des poids et un diviseur positifs, une promotion d au moins 1, un '
+        'decalage d elite d au moins 0', () {
+      for (final key in ['level', 'tier', 'act', 'divisor']) {
+        for (final value in [0, -1]) {
+          refused((j) => block(j, 'strength')[key] = value, '"strength.$key"');
+        }
+      }
+      for (final key in ['hp', 'attack']) {
+        refused((j) => block(j, 'promotion')[key] = 0.9, '"promotion.$key"');
+      }
+      expect(
+        read((j) => j['promotion'] = {'hp': 1, 'attack': 1}).promotion.hp,
+        1,
+      );
+      for (final value in [-1, 0.5]) {
+        refused(
+          (j) => block(j, 'elite')['tierOffset'] = value,
+          '"elite.tierOffset"',
+        );
+      }
+    });
+
+    test('les actes des crans croissent strictement depuis l acte 2, leur pas '
+        'est un entier d au moins 1', () {
+      for (final acts in [
+        [1, 8],
+        [8, 8],
+        [8, 3],
+        [3, 8.5],
+      ]) {
+        refused((j) => block(j, 'softSteps')['acts'] = acts, '"softSteps.acts"');
+      }
+      for (final step in [0, 1.5]) {
+        refused((j) => block(j, 'softSteps')['step'] = step, '"softSteps.step"');
+      }
+    });
+  });
+
   group('la boucle des biomes (biomes, vague 1, L4)', () {
     Map<String, dynamic> loopJson({
       Object? order = const ['bois', 'tombes', 'geole', 'braises', 'fosse'],

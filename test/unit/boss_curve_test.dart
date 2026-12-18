@@ -61,19 +61,40 @@ void main() {
 
   EnemyEffect effect(Map<String, dynamic> json) => EnemyEffect.fromJson(json);
 
-  group('les exposants du bloc boss', () {
-    test('le bloc les lit, et les refuse hors format', () {
-      expect(rules.boss.hpExponent, hpExponent);
-      expect(rules.boss.attackExponent, attackExponent);
-
+  group('le bloc boss', () {
+    test('ses exposants, ses poids et son diviseur se lisent, et se refusent '
+        'hors format (B307, M29)', () {
       final json = jsonDecode(File('assets/data/encounters.json').readAsStringSync())
           as Map<String, dynamic>;
-      for (final key in ['hpExponent', 'attackExponent']) {
+      json['boss'] = {
+        'level': 2,
+        'act': 0.5,
+        'divisor': 4,
+        'hpExponent': hpExponent,
+        'attackExponent': attackExponent,
+      };
+      final read = EncounterRulesData.fromJson(json).boss;
+      expect(read.levelWeight, 2);
+      expect(read.actWeight, 0.5);
+      expect(read.divisor, 4);
+      expect(read.hpExponent, hpExponent);
+      expect(read.attackExponent, attackExponent);
+
+      for (final key in [
+        'level',
+        'act',
+        'divisor',
+        'hpExponent',
+        'attackExponent',
+      ]) {
         final broken = jsonDecode(jsonEncode(json)) as Map<String, dynamic>;
         (broken['boss'] as Map<String, dynamic>).remove(key);
         expect(
           () => EncounterRulesData.fromJson(broken),
-          throwsA(isA<FormatException>()),
+          throwsA(
+            isA<FormatException>()
+                .having((e) => e.message, 'message', contains('boss.$key')),
+          ),
           reason: key,
         );
         final zero = jsonDecode(jsonEncode(json)) as Map<String, dynamic>;
@@ -81,7 +102,8 @@ void main() {
         expect(
           () => EncounterRulesData.fromJson(zero),
           throwsA(
-            isA<FormatException>().having((e) => e.message, 'message', contains(key)),
+            isA<FormatException>()
+                .having((e) => e.message, 'message', contains('boss.$key')),
           ),
           reason: key,
         );

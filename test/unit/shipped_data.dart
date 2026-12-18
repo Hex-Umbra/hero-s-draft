@@ -47,11 +47,21 @@ Override shippedChargeOverride() =>
 /// (`assets/data/encounters.json`, spec P-05 vague 7, A1) ; [loop] y remplace
 /// la boucle des biomes, pour un monde fabriqué.
 EncounterRulesData shippedEncounterRules({Map<String, dynamic>? loop}) =>
-    EncounterRulesData.fromJson({
+    EncounterRulesData.fromJson(shippedEncounterRulesJson(loop: loop));
+
+/// Le JSON de [shippedEncounterRules]. Une boucle fabriquée y vient avec ses
+/// niveaux, 1 à chaque place : le bloc `levels` en veut un par biome.
+Map<String, dynamic> shippedEncounterRulesJson({Map<String, dynamic>? loop}) => {
       ...jsonDecode(File('assets/data/encounters.json').readAsStringSync())
           as Map<String, dynamic>,
-      'loop': ?loop,
-    });
+      if (loop != null) ...{
+        'loop': loop,
+        'levels': {
+          'places': [for (final _ in loop['order'] as List) 1],
+          'perLoop': 1,
+        },
+      },
+    };
 
 /// La surcharge qui donne les règles livrées à un test qui ouvre un combat :
 /// sans elle, `encounterRulesProvider` lit un registre qu'un conteneur nu ne
