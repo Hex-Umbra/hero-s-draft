@@ -97,3 +97,33 @@ Rejetée : une carte dessinée à l'encre sur papier, posée sur la scène.
 - ce que dit la note du héros, à la place du panneau des statistiques d'aujourd'hui ;
 - la carte vue d'en haut des autres lieux (le cimetière, le donjon), la forêt servant d'exemple ;
 - comment la carte est produite : une image peinte par carte tirée, ou une forêt et des clairières assemblées par le jeu.
+
+**I13 — La carte est un livre ouvert** *(18/12, [la carte dans un livre](../presentations/2026-12-18_carte_livre/index.html) puis [le livre et son signet](../presentations/2026-12-18_carte_signet/index.html))*. Ce livre remplace le papier de I12 : le titre, la note du héros, la légende épinglée et la bande de page du bas disparaissent. Le livre est fermé au milieu de la scène, puis s'ouvre : la couverture tourne sur sa tranche et devient la page de gauche.
+
+La page de gauche porte le héros :
+- son niveau, ses PV et son or ;
+- « En route » et la destination du lieu survolé ;
+- les boutons en sommaire : les reliques, les statistiques, les chances et le menu ;
+- le deck entier, tenu à jour en direct : une carte gagnée y tombe sous les yeux du joueur, une ligne dit ce qu'il a gagné, et le sceau rouge du titre dit qu'une fusion est possible.
+
+La page de droite porte la carte de l'acte (I12), dans un cadre, sous le nom de l'acte et du lieu. La légende est écrite sur un signet, un ruban de tissu rouge cousu d'or :
+- il sort de la tranchefile ;
+- il descend le côté gauche de la page de droite, contre la reliure ;
+- il dépasse sous le livre, fourché.
+
+Le feuillet épinglé près du lieu survolé reste.
+
+**I14 — La carte se montre en deux moitiés** *(18/12, [la carte en deux moitiés](../presentations/2026-12-18_carte_moities/index.html))*. La carte ne défile plus, contrairement à I12.
+- Au début de l'acte, la caméra cadre la moitié basse, zoomée pour remplir tout le cadre de la page : la lisière en bas, l'élite du milieu (celle que tous les chemins traversent) tout en haut, et rien au-delà.
+- Quand cette élite est vaincue, sa récompense tombe d'abord dans le deck.
+- Ensuite, la caméra fait un panoramique vers le haut, en un peu moins de deux secondes, et cadre la moitié haute de la même façon : l'élite en bas, les boss en haut. La page de gauche annonce que la route monte vers les boss.
+
+Rejeté : une feuille de papier scellée de cire sur la moitié haute ([la carte scellée](../presentations/2026-12-18_carte_sceau/index.html)).
+
+À trancher quand la spec appliquera I13 et I14 :
+- le deck en direct avec un grand deck : des cartes plus petites ou une page qui défile ;
+- quand le livre s'ouvre : à chaque arrivée sur la carte, ou une seule fois, pour se refermer en entrant dans un lieu ;
+- le survol d'une ligne du signet, qui montre ces lieux sur la carte, ajouté par la maquette ;
+- les boss ne se voient qu'après l'élite, donc le joueur ne connaît leur récompense qu'à mi-acte ;
+- pouvoir revoir la moitié basse une fois en haut, ou non ;
+- le haut des lieux du quatrième étage, visible au bas de la moitié haute, parce que la carte ne monte pas plus haut que les boss.
