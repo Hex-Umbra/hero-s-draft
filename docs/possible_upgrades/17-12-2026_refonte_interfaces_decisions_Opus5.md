@@ -127,3 +127,12 @@ Rejeté : une feuille de papier scellée de cire sur la moitié haute ([la carte
 - les boss ne se voient qu'après l'élite, donc le joueur ne connaît leur récompense qu'à mi-acte ;
 - pouvoir revoir la moitié basse une fois en haut, ou non ;
 - le haut des lieux du quatrième étage, visible au bas de la moitié haute, parce que la carte ne monte pas plus haut que les boss.
+
+**I15 — Les menus de la carte sont les pages suivantes du livre** *(18/12, [les reliques, la page qui tourne](../presentations/2026-12-18_livre_reliques/index.html) ; les statistiques et les chances : [les autres pages du livre](../presentations/2026-12-18_livre_pages/index.html))*. Les fenêtres sombres posées sur la carte disparaissent. Un bouton du sommaire de la page de gauche tourne la page de la carte :
+- elle se soulève sur la reliure, avec son signet, et passe à gauche en un peu plus d'une seconde, avec une ombre sur la feuille qui tourne et une autre sur la page qu'elle découvre ;
+- son dos devient la page de gauche du menu, et la page d'en face en montre le détail ;
+- « revenir à la carte », en bas de la page de gauche, ou la touche Échap, la tourne dans l'autre sens, et la carte revient là où on l'avait laissée.
+
+Les reliques : à gauche, la vitrine des reliques du héros, dans l'ordre où il les a trouvées, chacune sur un socle teinté de sa rareté ; à droite, la relique choisie en grand (la dernière trouvée, ou celle qu'on survole), avec sa rareté, quand elle agit et son effet. Sans relique, la page reprend le texte du jeu. Chaque relique demande un dessin en pixel art : les vingt-huit n'ont aujourd'hui qu'un emoji.
+
+Les statistiques et les chances suivent le même principe.
