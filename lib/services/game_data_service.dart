@@ -224,6 +224,10 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   locations.faults.forEach(loader.fault);
   bossLocationFaults(enemies: enemies, locations: locations)
       .forEach(loader.fault);
+  if (encounterRules != null) {
+    biomeLoopFaults(loop: encounterRules.loop, locations: locations)
+        .forEach(loader.fault);
+  }
 
   // Les marques des tiers se lisent aussi dans le manifeste : un tier d'ennemi
   // sans marque est une faute.
@@ -308,6 +312,35 @@ List<String> bossLocationFaults({
     for (final id in known)
       if (!enemies.any((enemy) => enemy.boss == id))
         'assets/data/locations/$id : aucun boss, il en faut un au moins',
+  ];
+}
+
+/// Les fautes entre la boucle des biomes et les dossiers des lieux (biomes,
+/// vague 1, L4) : un biome de l'ordre sans lieu et hors de l'attente, un biome
+/// en attente qui a son lieu, un lieu que l'ordre ne nomme pas et qui ne se
+/// jouerait jamais, un remplaçant sans lieu.
+List<String> biomeLoopFaults({
+  required BiomeLoop loop,
+  required LocationCatalog locations,
+}) {
+  const file = 'assets/data/encounters.json';
+  const folder = 'assets/data/locations';
+  final known = {for (final location in locations.locations) location.id};
+  return [
+    for (final id in loop.order)
+      if (!known.contains(id) && !loop.pending.contains(id))
+        '$file : `$id`, biome de "loop.order" sans dossier dans $folder/ ni '
+            'ligne dans "loop.pending"',
+    for (final id in loop.pending)
+      if (known.contains(id))
+        '$file : `$id`, en attente dans "loop.pending", a son dossier dans '
+            '$folder/',
+    for (final id in known)
+      if (!loop.order.contains(id))
+        '$folder/$id : lieu absent de "loop.order" dans $file',
+    if (!known.contains(loop.standIn))
+      '$file : `${loop.standIn}`, le remplaçant de "loop.standIn", n\'a pas de '
+          'dossier dans $folder/',
   ];
 }
 

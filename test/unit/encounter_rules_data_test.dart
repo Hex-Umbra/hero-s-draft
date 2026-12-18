@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/location_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
@@ -600,6 +601,125 @@ void main() {
       );
       expect(r.championReveal.growScale, 1);
       expect(r.championReveal.swapDuration, 0);
+    });
+  });
+
+  group('la boucle des biomes (biomes, vague 1, L4)', () {
+    Map<String, dynamic> loopJson({
+      Object? order = const ['bois', 'tombes', 'geole', 'braises', 'fosse'],
+      Object? pending = const ['braises', 'fosse'],
+      Object? standIn = 'bois',
+    }) =>
+        {'order': order, 'pending': pending, 'standIn': standIn};
+
+    BiomeLoop loop({
+      List<String> order = const ['bois', 'tombes', 'geole', 'braises', 'fosse'],
+      List<String> pending = const ['braises', 'fosse'],
+      String standIn = 'bois',
+    }) =>
+        EncounterRulesData.fromJson(
+          mutated((j) => j['loop'] =
+              loopJson(order: order, pending: pending, standIn: standIn)),
+        ).loop;
+
+    LocationCatalog catalog(List<String> ids) => LocationCatalog.fromAssetKeys([
+          for (final id in ids) ...[
+            'assets/data/locations/$id/combat.png',
+            'assets/data/locations/$id/location.json',
+          ],
+        ]);
+
+    test('l ordre, les biomes en attente et le remplacant se lisent', () {
+      final read = loop();
+
+      expect(read.order, ['bois', 'tombes', 'geole', 'braises', 'fosse']);
+      expect(read.pending, ['braises', 'fosse']);
+      expect(read.standIn, 'bois');
+      expect(loop(pending: const []).pending, isEmpty);
+    });
+
+    test('le bloc et ses trois cles sont exiges, toute autre refusee', () {
+      expectRefused((j) => j.remove('loop'), '"loop"');
+      for (final key in ['order', 'pending', 'standIn']) {
+        expectRefused((j) => j['loop'] = loopJson()..remove(key), key);
+      }
+      expectRefused((j) => j['loop'] = {...loopJson(), 'finale': 'x'}, 'finale');
+      expectRefused((j) => j['loop'] = loopJson(order: ['bois', 3]), 'loop.order');
+      expectRefused((j) => j['loop'] = loopJson(pending: ['']), 'loop.pending');
+      expectRefused((j) => j['loop'] = loopJson(standIn: 2), 'loop.standIn');
+    });
+
+    // 🔒 M21 : une boucle d un seul biome le rejouerait deux actes de suite.
+    test('un ordre de moins de deux biomes est refuse', () {
+      for (final order in [<String>[], ['bois']]) {
+        expectRefused(
+          (j) => j['loop'] = loopJson(order: order, pending: <String>[]),
+          'loop.order',
+        );
+      }
+    });
+
+    test('un doublon est refuse, l id nomme', () {
+      expectRefused(
+        (j) => j['loop'] = loopJson(
+          order: ['bois', 'tombes', 'geole', 'braises', 'fosse', 'tombes'],
+        ),
+        '`tombes`',
+      );
+      expectRefused(
+        (j) => j['loop'] = loopJson(pending: ['braises', 'fosse', 'braises']),
+        '`braises`',
+      );
+    });
+
+    test('un biome en attente hors de l ordre est refuse, l id nomme', () {
+      expectRefused(
+        (j) => j['loop'] = loopJson(pending: ['braises', 'fosse', 'grenier']),
+        '`grenier`',
+      );
+    });
+
+    test('un ordre dont chaque biome est fait ou en attente n a pas de faute',
+        () {
+      expect(
+        biomeLoopFaults(
+          loop: loop(),
+          locations: catalog(['bois', 'geole', 'tombes']),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('chaque faute entre l ordre et les dossiers nomme l id', () {
+      for (final (broken, folders, id, message) in [
+        (loop(), ['bois', 'tombes'], 'geole', 'sans dossier'),
+        (
+          loop(),
+          ['bois', 'braises', 'geole', 'tombes'],
+          'braises',
+          'en attente',
+        ),
+        (
+          loop(),
+          ['bois', 'geole', 'grenier', 'tombes'],
+          'grenier',
+          'absent de',
+        ),
+        (
+          loop(standIn: 'braises'),
+          ['bois', 'geole', 'tombes'],
+          'braises',
+          'remplaçant',
+        ),
+      ]) {
+        final faults =
+            biomeLoopFaults(loop: broken, locations: catalog(folders));
+
+        expect(faults, hasLength(1), reason: message);
+        expect(faults.single, contains(id));
+        expect(faults.single, contains(message));
+        expect(faults.single, contains('encounters.json'));
+      }
     });
   });
 }

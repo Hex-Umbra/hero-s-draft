@@ -1,4 +1,9 @@
 {
+  "loop": {
+    "order": ["forest", "graveyard", "dungeon", "hell", "abyss"],
+    "pending": ["graveyard", "dungeon", "hell", "abyss"],
+    "standIn": "forest"
+  },
   "coefficient": {
     "start": 1,
     "slope": 0.2,

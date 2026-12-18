@@ -49,6 +49,14 @@ String _bossOf(String place) => jsonEncode({
       ],
     });
 
+/// Les regles de rencontre livrees, la boucle sur [order], aucun biome en
+/// attente.
+String _rulesWithLoop(List<String> order) => jsonEncode({
+      ...jsonDecode(File('assets/data/encounters.json').readAsStringSync())
+          as Map<String, dynamic>,
+      'loop': {'order': order, 'pending': <String>[], 'standIn': 'forest'},
+    });
+
 /// Un jeu reduit a ses lieux : la foret et le donjon, un boss chacun. [extra]
 /// s y ajoute ou le remplace, [without] en retire des fichiers.
 FakeBundle _twoLocations({
@@ -59,8 +67,7 @@ FakeBundle _twoLocations({
       {
         'assets/data/xp_curve.json': '{"xpPerLevelByAct":[100]}',
         'assets/data/effect_icons.json': '{}',
-        'assets/data/encounters.json':
-            File('assets/data/encounters.json').readAsStringSync(),
+        'assets/data/encounters.json': _rulesWithLoop(['forest', 'dungeon']),
         '$_forest/combat.png': '',
         '$_forest/location.json': jsonEncode(_forestFile()),
         '$_dungeon/combat.png': '',
@@ -246,6 +253,17 @@ void main() {
         expect(message, contains('$_forest/location.json'), reason: '$extra');
         expect(message, contains('"$key"'), reason: '$extra');
       }
+    });
+
+    test('un biome de l ordre sans dossier fait echouer le chargement, nomme',
+        () async {
+      final message = await _refusalOf(_twoLocations(extra: {
+        'assets/data/encounters.json':
+            _rulesWithLoop(['forest', 'dungeon', 'hell']),
+      }));
+
+      expect(message, contains('1 erreur(s)'));
+      expect(message, contains('`hell`'));
     });
 
     test('un autre fichier non PNG fait echouer le chargement, nomme',

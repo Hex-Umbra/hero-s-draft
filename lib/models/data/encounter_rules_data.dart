@@ -195,6 +195,25 @@ class TierWeightCurve {
   });
 }
 
+/// La boucle des biomes (biomes, vague 1, L4) : le bloc `loop`.
+class BiomeLoop {
+  /// Les biomes d'une boucle, un par acte, dans l'ordre de la première (M1) :
+  /// au moins deux, distincts.
+  final List<String> order;
+
+  /// Ceux de [order] dont le lieu n'est pas encore fait.
+  final List<String> pending;
+
+  /// Le biome dont le lieu joue chaque biome absent (A9).
+  final String standIn;
+
+  const BiomeLoop({
+    required this.order,
+    required this.pending,
+    required this.standIn,
+  });
+}
+
 /// Le nombre de places d'un combat (C5).
 class PlaceRules {
   /// Un acte de plus par place au maximum, et par place au minimum (C5) :
@@ -247,8 +266,8 @@ class ChampionRevealRules {
 }
 
 /// Les règles des rencontres (spec P-05 vague 7, A1 ; lot 2, C1 à C19) : la
-/// courbe du m, le nœud, les places, l'ouverture des tiers, la table de
-/// récompense, les familles de valeurs — lues dans
+/// boucle des biomes, la courbe du m, le nœud, les places, l'ouverture des
+/// tiers, la table de récompense, les familles de valeurs — lues dans
 /// `assets/data/encounters.json`.
 ///
 /// Un document de configuration, pas une entité : ni id, ni dossier, comme
@@ -256,6 +275,9 @@ class ChampionRevealRules {
 /// la table est la seule source des familles, le catalogue des mécanismes la
 /// cite par lien.
 class EncounterRulesData {
+  /// La boucle des biomes (biomes, vague 1, L4).
+  final BiomeLoop loop;
+
   /// La courbe du m de l'acte (C1, C2).
   final CoefficientCurve coefficient;
 
@@ -305,6 +327,7 @@ class EncounterRulesData {
   final EffectFamilyTable families;
 
   const EncounterRulesData({
+    required this.loop,
     required this.coefficient,
     required this.nodeMultipliers,
     required this.attackRatios,
@@ -383,6 +406,7 @@ class EncounterRulesData {
       max(0, openTiersAt(tierAct) - tier) * openTierStep;
 
   static const _rootKeys = [
+    'loop',
     'coefficient',
     'nodeMultipliers',
     'attackRatios',
@@ -395,6 +419,7 @@ class EncounterRulesData {
     'reward',
     'families',
   ];
+  static const _loopKeys = ['order', 'pending', 'standIn'];
   static const _coefficientKeys = ['start', 'slope', 'slopeFactor'];
   static const _rewardKeys = [
     'firstActs',
@@ -431,12 +456,14 @@ class EncounterRulesData {
 
   /// Lit les règles. Refuse, en nommant la clé : une clé inconnue ou absente,
   /// un nombre négatif ou nul là où il en faut un positif, un entier attendu
-  /// qui n'en est pas un, une courbe du m qui recule, des actes de seuil non
-  /// croissants, une table de récompense vide, non croissante ou au-dessus de
-  /// sa droite, une ligne de [EnemyEffect.castable] sans famille, une famille
-  /// pour un effet que la table ne connaît pas.
+  /// qui n'en est pas un, un ordre de moins de deux biomes, un biome en double,
+  /// un biome en attente hors de l'ordre, une courbe du m qui recule, des actes
+  /// de seuil non croissants, une table de récompense vide, non croissante ou
+  /// au-dessus de sa droite, une ligne de [EnemyEffect.castable] sans famille,
+  /// une famille pour un effet que la table ne connaît pas.
   factory EncounterRulesData.fromJson(Map<String, dynamic> json) {
     _checkKeys(json, _rootKeys, 'encounters');
+    final loop = _loop(_section(json, 'loop', _loopKeys));
     final coefficient = _section(json, 'coefficient', _coefficientKeys);
     final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
     final attack = _section(json, 'attackRatios', _nodeKeys);
@@ -492,6 +519,7 @@ class EncounterRulesData {
     }
 
     return EncounterRulesData(
+      loop: loop,
       coefficient: CoefficientCurve(
         start: _positive(coefficient['start'], 'start'),
         slope: _positive(coefficient['slope'], 'slope'),
@@ -546,6 +574,57 @@ class EncounterRulesData {
         dampingExponent: _positive(damping['exponent'], 'damping.exponent'),
       ),
     );
+  }
+
+  /// La boucle des biomes. Ce qui la confronte aux dossiers des lieux est au
+  /// registre, `biomeLoopFaults`.
+  static BiomeLoop _loop(Map<String, dynamic> section) {
+    final order = _ids(section, 'order', 'loop.order');
+    if (order.length < 2) {
+      throw FormatException(
+        'encounters : "loop.order" doit porter au moins deux biomes, trouve '
+        '${order.length}',
+      );
+    }
+    final pending = _ids(section, 'pending', 'loop.pending');
+    for (final id in pending) {
+      if (!order.contains(id)) {
+        throw FormatException(
+          'encounters : "loop.pending" porte `$id`, absent de "loop.order"',
+        );
+      }
+    }
+    return BiomeLoop(
+      order: order,
+      pending: pending,
+      standIn: _id(section['standIn'], 'loop.standIn'),
+    );
+  }
+
+  /// Une liste d'ids distincts.
+  static List<String> _ids(
+    Map<String, dynamic> section,
+    String key,
+    String name,
+  ) {
+    final ids = <String>[];
+    for (final value in _list(section, key, name)) {
+      final id = _id(value, name);
+      if (ids.contains(id)) {
+        throw FormatException('encounters : "$name" porte `$id` deux fois');
+      }
+      ids.add(id);
+    }
+    return List.unmodifiable(ids);
+  }
+
+  static String _id(Object? value, String name) {
+    if (value is! String || value.isEmpty) {
+      throw FormatException(
+        'encounters : "$name" porte "$value" ; un id est exige',
+      );
+    }
+    return value;
   }
 
   /// Les premiers actes de la table de récompense ([where]) : au moins un,
