@@ -548,7 +548,7 @@ Les essais qui y ont mené sont gardés à côté : [l'échelle tout en pixel ar
 ### 17.6 Ce qui reste ouvert
 
 - **La palette :** ramener ces images à Apollo, ou garder leurs tons.
-- **Les cadres :** les maquettes utilisent cinq cadres en pixel art, un par rareté. Le propriétaire les a retenus le 18/12, pour toutes les cartes, dans le [cadrage de l'intégration](17-12-2026_cadrage_illustrations_cartes_Opus5.md) (Q8) ; la couleur du type y reste à régler.
+- **Les cadres :** les maquettes utilisent cinq cadres en pixel art, un par rareté. Le propriétaire a retenu le 18/12 des cadres redessinés, pour toutes les cartes, et des icônes en pixel art : [cadrage de l'intégration](17-12-2026_cadrage_illustrations_cartes_Opus5.md), Q8 et Q12.
 - **Le test du tri** (§4) avec des joueurs.
 - **La lisibilité de *Concentration* commune**, la plus faible de la série à la taille de la main.
 - **L'animation de la *Frappe*** : son dessin montre l'arme de la classe pour accompagner le geste du héros en combat, qui reste à faire.

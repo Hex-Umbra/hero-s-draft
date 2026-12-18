@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icônes, runes et cadres</title>
+<meta name="claude:search" content="Une page de travail sur la direction artistique des cartes d'un jeu de cartes en pixel art : cadres de rareté, icônes d'effets, runes et médaillons de coût, avec les pistes et les choix (survol des cartes en halo animé, icônes et runes à redessiner). On zoome sur chaque sprite, on compare les cinq raretés et on suit l'historique des décisions. Planche de sprites, fiche de direction artistique.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17171d;--panel:#212129;--line:#33333f;--ink:#ecebf2;--dim:#a9a8b8;--gold:#ffc85a;--cyan:#3ee6f0}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+h3{font-size:20px;font-weight:500}
+p{margin:6px 0 0;max-width:70ch;color:var(--dim)}
+a{color:var(--cyan)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+img.px{image-rendering:pixelated;display:block}
+header{background:radial-gradient(120% 90% at 80% 10%,#2a2440 0,#17171d 60%)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero .statut{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.puce{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.puce.ok{border-color:#3a8f5a;color:#9fe6b8}.puce.att{border-color:#9a7a2a;color:var(--gold)}
+.eventail{display:flex;justify-content:center;align-items:flex-end}
+.eventail img{width:min(19%,150px);height:auto;margin-inline:-1.2%;filter:drop-shadow(0 8px 14px #0008)}
+.eventail img:nth-child(1){transform:rotate(-8deg) translateY(14px)}.eventail img:nth-child(2){transform:rotate(-4deg) translateY(4px)}
+.eventail img:nth-child(4){transform:rotate(4deg) translateY(4px)}.eventail img:nth-child(5){transform:rotate(8deg) translateY(14px)}
+nav{position:sticky;top:0;z-index:5;background:#17171dee;border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+.scroll{overflow-x:auto}nav .scroll{scrollbar-width:none}html{scroll-padding-top:72px}
+section:nth-of-type(even){background:#1b1b22}
+.outil{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:18px 0}
+label{color:var(--dim);font-size:15px}
+input[type=range]{width:200px;accent-color:var(--gold);height:44px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.case{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;justify-items:center;gap:8px;text-align:center}
+.case .fond{display:grid;place-items:center;min-height:110px;width:100%}
+.case b{font-weight:600;font-size:15px}
+.case small{color:var(--dim);font-size:13px}
+.raretes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
+.raretes figure{margin:0;display:grid;justify-items:center;gap:6px}
+.raretes img{max-width:100%;height:auto}
+figcaption{font-size:14px;color:var(--dim);text-align:center}
+.ligne{margin-top:26px}
+.piste{margin-top:18px}.piste h3{margin-bottom:8px}
+.piste .grille{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.case.auj{opacity:.75}.case i{font-style:normal;color:var(--gold);font-family:"Pixelify Sans",sans-serif;font-size:18px}
+#r-survol img{cursor:pointer}
+.halo{position:relative;width:min(100%,257px)}.halo>*{display:block;width:100%;height:auto}.halo>*+*{position:absolute;inset:0}
+.halo canvas{image-rendering:pixelated}
+.case.choisi{border-color:#3a8f5a}.case.repr{border-color:#9a7a2a}.case.repr b{color:var(--gold)}
+.couts{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+.pire{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
+ol.histo{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+ol.histo li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
+ol.histo time{font-family:"Pixelify Sans",sans-serif;color:var(--gold);font-size:18px}
+.planches{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.planches a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;text-decoration:none;color:var(--ink)}
+.planches img{width:100%;height:auto;border-radius:6px}
+.planches span{display:block;padding:6px 4px 0;font-size:15px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.raretes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>Icônes, runes et cadres des cartes</h1>
+      <p>La deuxième couche de la direction artistique des cartes : le cadre selon la rareté, les icônes des effets, les runes de la forge et les médaillons de coût. Tout est dessiné en pixels, avec une règle d'ombre unique et la lumière en haut à gauche.</p>
+      <div class="statut">
+        <span class="puce ok">Cadres validés le 18/12</span>
+        <span class="puce ok">Icônes validées le 18/12</span>
+        <span class="puce ok">Survol retenu : halo et faisceaux</span>
+        <span class="puce ok">Icônes et runes toutes choisies</span>
+        <span class="puce ok">Tout validé le 18/12</span>
+        <span class="puce att">Affichage des coûts : sa propre page</span>
+      </div>
+    </div>
+    <div class="eventail" id="eventail"></div>
+  </div>
+</header>
+
+<nav><div class="scroll"><a href="#halo">Survol</a><a href="#tour2">Deuxième tour</a><a href="#retenu">Retenu</a><a href="#pistes">Premier tour</a><a href="#cadres">Cadres</a><a href="#icones">Icônes</a><a href="#runes">Runes</a><a href="#couts">Coûts</a><a href="#pire-cas">Pire cas</a><a href="#historique">Historique</a><a href="#planches">Planches</a></div></nav>
+
+<section class="band" id="halo"><div class="wrap">
+  <h2>Au survol, un halo et des faisceaux qui tournent</h2>
+  <p>La piste C retenue, avec trois faisceaux de lumière qui font le tour du cadre en quatre secondes, de pixel de cadre en pixel de cadre. Les cartes sont à leur taille survolée en 1080p (× 1,43) ; le nombre et la vitesse des faisceaux se règlent à l'intégration.</p>
+  <div class="raretes" id="r-halo"></div>
+</div></section>
+
+<section class="band" id="tour2"><div class="wrap">
+  <h2>Deuxième tour : quatre éléments repris</h2>
+  <p>À gauche de chaque ligne, le point de départ ; puis les nouvelles pistes. Allégé garde son diamant, collé au bord gauche, pour laisser la place d'une vraie flèche ; Perforant reprend le bouclier fendu ; Spectral, le crâne. Retenues : Tous les ennemis F, Allégé A3, Perforant C1, Spectral B3.</p>
+  <div class="outil"><label for="z-tour2">Zoom</label><input type="range" id="z-tour2" min="1" max="12" value="6"><span id="v-tour2">× 6</span></div>
+  <div id="g-tour2"></div>
+</div></section>
+
+<section class="band" id="retenu"><div class="wrap">
+  <h2>Le jeu retenu au 18/12</h2>
+  <p>Les dix-sept icônes et les seize runes telles qu'elles sont choisies ; sous chacune qui a changé, la piste retenue.</p>
+  <h3>Icônes</h3>
+  <div class="grille" id="g-ret-icones"></div>
+  <h3 class="ligne">Runes</h3>
+  <div class="grille" id="g-ret-runes"></div>
+</div></section>
+
+<section class="band" id="pistes"><div class="wrap">
+  <h2>Premier tour : le survol des cadres</h2>
+  <p>Les cartes à leur taille survolée en 1080p (× 1,43). Aujourd'hui, la carte survolée épaissit sa bordure aux couleurs de la rareté. Trois façons de garder cette différence avec les cadres en pixels. Passe la souris sur une carte, ou touche-la, pour la voir survolée.</p>
+  <div class="outil" role="group" aria-label="Piste de survol">
+    <button id="s-A" aria-pressed="true">A · Liseré de la rareté</button>
+    <button id="s-B" aria-pressed="false">B · Le cadre s'allume</button>
+    <button id="s-C" aria-pressed="false">C · Halo de la rareté</button>
+  </div>
+  <div class="raretes" id="r-survol"></div>
+  <h2 class="ligne">Premier tour : quatre icônes et six runes</h2>
+  <p>Pour chacune, la version de départ puis les pistes A, B et C. Retenues : Armure par tour A, Puissance C, Critique C, Résonant A, Économe A, Ricochant A.</p>
+  <div class="outil"><label for="z-pistes">Zoom</label><input type="range" id="z-pistes" min="1" max="12" value="6"><span id="v-pistes">× 6</span></div>
+  <div id="g-pistes"></div>
+</div></section>
+
+<section class="band" id="cadres"><div class="wrap">
+  <h2>Le cadre monte dans les matières des dessins</h2>
+  <p>Bois, fer rouillé, acier, argent et or, or et lumière. La gemme porte la couleur de la rareté (aucune sur la commune), le corps garde la couleur du type, la fenêtre et le médaillon de mana sont bordés de la même matière.</p>
+  <div class="outil" role="group" aria-label="Taille des cartes">
+    <button id="t-reelle" aria-pressed="true">Main levée en 1080p</button>
+    <button id="t-double" aria-pressed="false">En grand (× 2)</button>
+  </div>
+  <h3>Frappe, Paladin</h3>
+  <div class="raretes" id="r-frappe"></div>
+  <h3 class="ligne">Défense, Mage</h3>
+  <div class="raretes" id="r-defense"></div>
+</div></section>
+
+<section class="band" id="icones"><div class="wrap">
+  <h2>Dix-sept icônes, une seule règle</h2>
+  <p>12 × 12 pixels contour compris ; sur la carte, un pixel d'icône vaut deux unités, le même pixel que le cadre. Elles servent aussi aux intentions des ennemis et aux statuts des combattants.</p>
+  <div class="outil"><label for="z-icones">Zoom</label><input type="range" id="z-icones" min="1" max="12" value="6"><span id="v-icones">× 6</span></div>
+  <div class="grille" id="g-icones"></div>
+</div></section>
+
+<section class="band" id="runes"><div class="wrap">
+  <h2>Seize runes, une même pierre gravée</h2>
+  <p>Dessinées en 16 × 16 ; le moteur les réduit à 12 unités sur la carte pour que neuf tiennent sur une rangée. Le signe reprend l'icône d'effet quand elle existe, dans la couleur de la rune.</p>
+  <div class="outil"><label for="z-runes">Zoom</label><input type="range" id="z-runes" min="1" max="12" value="6"><span id="v-runes">× 6</span></div>
+  <div class="grille" id="g-runes"></div>
+</div></section>
+
+<section class="band" id="couts"><div class="wrap">
+  <h2>Les coûts se lisent à leur forme</h2>
+  <p>Le mana rond, les PV en goutte, l'Armure en bouclier, cerclés de la matière du cadre ; le chiffre garde sa couleur d'aujourd'hui.</p>
+  <div class="couts" id="l-couts"></div>
+</div></section>
+
+<section class="band" id="pire-cas"><div class="wrap">
+  <h2>Le pire cas tient sur la carte</h2>
+  <p>Neuf runes, Usage unique, trois coûts, deux effets dont une brûlure qui dure deux tours. Rare puis légendaire, en grand.</p>
+  <div class="pire"><img src="sprites/cartes/pire_cas_2.png" alt="Frappe rare, pire cas" width="320" height="432"><img src="sprites/cartes/pire_cas_4.png" alt="Frappe légendaire, pire cas" width="320" height="432"></div>
+</div></section>
+
+<section class="band" id="historique"><div class="wrap">
+  <h2>Historique</h2>
+  <ol class="histo">
+    <li><time>17/12</time><div>Les sept dessins de base validés aux cinq raretés : la <i>Frappe</i> et la <i>Défense</i> de chaque classe, et <i>Concentration</i>. Document de DA, §17.</div></li>
+    <li><time>18/12</time><div>Cadrage de l'intégration : runes en une rangée au bas de la fenêtre (Q3 B), fenêtre vide sur les cartes sans dessin (Q4 B), même dessin dans la carte du deck (Q5 A), cadres en pixel art (Q8 B).</div></li>
+    <li><time>18/12</time><div>Cadres par matière et icônes en pixels validés tels que proposés (Q8, Q12). La Puissance devient un bras : elle avait presque le même éclair que le Choc.</div></li>
+    <li><time>18/12</time><div>Runes et médaillons de coût dessinés ; le propriétaire demande les runes en 16 × 16, réduites ensuite par le moteur.</div></li>
+    <li><time>18/12</time><div>Cadres retenus, avec une demande : garder une différence visible au survol. Trois pistes de survol, et trois pistes pour chacune des quatre icônes (Armure par tour, Puissance, Critique, Tous les ennemis) et des six runes (Allégé, Résonant, Économe, Perforant, Spectral, Ricochant) à reprendre.</div></li>
+    <li><time>18/12</time><div>Choix du premier tour : le halo au survol, avec des faisceaux qui tournent autour du cadre ; Armure par tour A, Puissance C, Critique C, Résonant A, Économe A, Ricochant A. Deuxième tour pour Tous les ennemis (aucune piste retenue), Allégé, Perforant et Spectral.</div></li>
+    <li><time>18/12</time><div>Choix du deuxième tour : Tous les ennemis F, Allégé A3, Perforant C1, Spectral B3. Les dix-sept icônes et les seize runes sont toutes choisies ; restent les médaillons de coût.</div></li>
+    <li><time>18/12</time><div>Le propriétaire valide tout ce qui a été vu : cadres, survol, icônes et runes. L'affichage des coûts (mana, PV, Armure) est repris à part, en cinq variantes, dans <code>../2026-12-18_affichage_couts/</code>.</div></li>
+  </ol>
+</div></section>
+
+<section class="band" id="planches"><div class="wrap">
+  <h2>Les planches</h2>
+  <p>Chacune compare la proposition à la carte d'aujourd'hui, redessinée d'après le code. Elles sont produites par <code>planches.py</code>, <code>variantes.py</code> et <code>retouches.py</code>, dans ce dossier.</p>
+  <div class="planches">
+    <a href="icones.png"><img src="icones.png" alt="Planche des icônes" loading="lazy"><span>Les icônes</span></a>
+    <a href="cadres.png"><img src="cadres.png" alt="Planche des cadres" loading="lazy"><span>Les cadres</span></a>
+    <a href="runes.png"><img src="runes.png" alt="Planche des runes et des coûts" loading="lazy"><span>Les runes et les coûts</span></a>
+    <a href="survol.png"><img src="survol.png" alt="Planche du survol" loading="lazy"><span>Le survol, trois pistes</span></a>
+    <a href="variantes.png"><img src="variantes.png" alt="Planche des pistes" loading="lazy"><span>Quatre icônes et six runes, trois pistes</span></a>
+    <a href="halo.png"><img src="halo.png" alt="Planche du halo" loading="lazy"><span>Le halo et ses faisceaux</span></a>
+    <a href="retouches.png"><img src="retouches.png" alt="Planche du deuxième tour" loading="lazy"><span>Le deuxième tour</span></a>
+    <a href="retenus.png"><img src="retenus.png" alt="Planche du jeu retenu" loading="lazy"><span>Le jeu retenu</span></a>
+  </div>
+</div></section>
+
+<script>
+{
+  const RARETES = ["Commune", "Peu commune", "Rare", "Épique", "Légendaire"];
+  const MATIERES = ["Bois", "Fer rouillé", "Acier", "Argent et or", "Or et lumière"];
+  const ICONES = [["damage","Dégâts"],["armor","Armure"],["heal","Soin"],["draw","Pioche"],["gain_mana","Mana"],["status_might","Puissance"],["status_armor_regen","Armure par tour"],["status_poison","Poison"],["status_weakness","Faiblesse"],["status_vulnerable","Vulnérable"],["status_burn","Brûlure"],["status_freeze","Gel"],["status_shock","Choc"],["crit","Critique"],["target_allEnemies","Tous les ennemis"],["timer","Durée"],["cost_hp","Coût en PV"]];
+  const RUNES = [["burning","Brûlant","Applique du Feu"],["cheap","Allégé","Coûte moins de mana"],["echo","Résonant","Chance de se rejouer"],["eco","Économe","Rend du mana"],["enduring","Persistant","Retire l'Épuisement"],["freezing","Congelant","Applique du Gel"],["hardened","Endurci","Plus d'Armure"],["lifesteal","Vampirique","Soigne d'une part des dégâts"],["piercing","Perforant","Ignore une part de l'Armure"],["precise","Précis","Plus de critique"],["quick","Véloce","Pioche plus"],["sharp","Tranchant","Plus de dégâts"],["shocking","Surchargé","Applique de la Foudre"],["spectral","Spectral","Plus de dégâts, spectraux"],["splash","Ricochant","Touche aussi les autres"],["transfusion","Transfusion","Rend une part du coût en PV"]];
+  const $ = id => document.getElementById(id);
+
+  $("eventail").innerHTML = [0,1,2,3,4].map(r => `<img src="sprites/cartes/frappe_paladin_${r}.png" alt="Frappe ${RARETES[r]}" width="160" height="216">`).join("");
+
+  // une carte rendue fait 160 x 216 unites a 4 pixels par unite ; main levee en 1080p : x 1,188
+  const cartes = double => {
+    const w = Math.round(160 * (double ? 2 : 1.188));
+    for (const [id, nom] of [["r-frappe","frappe_paladin"],["r-defense","defense_mage"]])
+      $(id).innerHTML = [0,1,2,3,4].map(r => `<figure><img src="sprites/cartes/${nom}_${r}.png" alt="${RARETES[r]}" width="${w}" style="width:${w}px"><figcaption>${RARETES[r]} · ${MATIERES[r]}</figcaption></figure>`).join("");
+    $("t-reelle").setAttribute("aria-pressed", !double);
+    $("t-double").setAttribute("aria-pressed", double);
+  };
+  $("t-reelle").addEventListener("click", () => cartes(false));
+  $("t-double").addEventListener("click", () => cartes(true));
+  cartes(false);
+
+  const grille = (id, dossier, liste, taille, zoom) => {
+    $(id).innerHTML = liste.map(([cle, nom, quoi]) => `<div class="case"><div class="fond"><img class="px" src="sprites/${dossier}/${cle}.png" alt="${nom}" width="${taille * zoom}" height="${taille * zoom}"></div><b>${nom}</b>${quoi ? `<small>${quoi}</small>` : ""}</div>`).join("");
+  };
+  for (const [id, dossier, liste, taille] of [["icones","icones",ICONES,12],["runes","runes",RUNES,16]]) {
+    const z = $("z-" + id), v = $("v-" + id);
+    const maj = () => { v.textContent = "× " + z.value; grille("g-" + id, dossier, liste, taille, +z.value); };
+    z.addEventListener("input", maj);
+    maj();
+  }
+
+  // le survol : la carte au repos, survolée sous la souris ou au toucher
+  let piste = "A";
+  const survol = () => {
+    $("r-survol").innerHTML = [0,1,2,3,4].map(r => `<figure><img src="sprites/survol/frappe_${r}_repos.png" data-r="${r}" alt="Frappe ${RARETES[r]}" width="257" style="width:min(100%,257px);height:auto"><figcaption>${RARETES[r]}</figcaption></figure>`).join("");
+    for (const im of $("r-survol").querySelectorAll("img")) {
+      const r = im.dataset.r, on = () => im.src = `sprites/survol/frappe_${r}_${piste}.png`, off = () => im.src = `sprites/survol/frappe_${r}_repos.png`;
+      im.addEventListener("pointerenter", on); im.addEventListener("pointerleave", off);
+      im.addEventListener("click", () => im.src.endsWith("repos.png") ? on() : off());
+    }
+    for (const k of "ABC") $("s-" + k).setAttribute("aria-pressed", k === piste);
+  };
+  for (const k of "ABC") $("s-" + k).addEventListener("click", () => { piste = k; survol(); });
+  survol();
+
+  const PISTES = [
+    ["status_armor_regen","icones","Armure par tour",12,["Deux boucliers","Un bouclier marqué d'une croix","Un bouclier sous une flèche qui tourne"]],
+    ["status_might","icones","Puissance",12,["Un marteau de guerre levé","Une épée dressée et un chevron","Trois chevrons qui montent"]],
+    ["crit","icones","Critique",12,["Un éclat déchiqueté","Un point d'exclamation dans un éclat","Une grande étoile et une petite"]],
+    ["target_allEnemies","icones","Tous les ennemis",12,["Un balayage en croissant","Trois ennemis","Une zone entre quatre coins"]],
+    ["cheap","runes","Allégé",16,["La gemme et une flèche qui descend","Une plume","Une pièce gravée d'une flèche vers le bas"]],
+    ["echo","runes","Résonant",16,["Des ondes","Une flèche qui revient","Une carte et son double"]],
+    ["eco","runes","Économe",16,["La gemme et un plus","Une bourse et sa gemme","La gemme et une flèche qui monte"]],
+    ["piercing","runes","Perforant",16,["Une flèche qui traverse un bouclier","Une pointe de lance","Un bouclier fendu"]],
+    ["spectral","runes","Spectral",16,["Un fantôme qui s'effiloche","Un crâne","Une flamme spectrale"]],
+    ["splash","runes","Ricochant",16,["Un rebond","Une flèche qui se divise","Une gerbe"]],
+  ];
+  const pistes = z => {
+    $("g-pistes").innerHTML = PISTES.map(([cle, dossier, nom, t, q]) => `<div class="piste"><h3>${nom}</h3><div class="grille">`
+      + `<div class="case auj"><div class="fond"><img class="px" src="sprites/${dossier}/${cle}.png" alt="${nom}, 18/12" width="${t * z}" height="${t * z}"></div><i>18/12</i><small>Aujourd'hui</small></div>`
+      + q.map((quoi, i) => `<div class="case"><div class="fond"><img class="px" src="sprites/variantes/${cle}_${"ABC"[i]}.png" alt="${nom} ${"ABC"[i]}" width="${t * z}" height="${t * z}"></div><i>${"ABC"[i]}</i><small>${quoi}</small></div>`).join("")
+      + `</div></div>`).join("");
+  };
+  $("z-pistes").addEventListener("input", e => { $("v-pistes").textContent = "× " + e.target.value; pistes(+e.target.value); });
+  pistes(6);
+
+  // le halo retenu : halo et carte en images, les faisceaux dessines a la meme grille que retouches.py
+  const TEINTE = [[210,210,222],[50,200,110],[60,130,255],[190,80,240],[255,150,40]];
+  const K = 8, NB = 3, TOUR = 4, TRAINE = 10;
+  const pts = [];
+  { const x0 = 9, y0 = 9, x1 = 80, y1 = 108;
+    for (let x = x0; x < x1; x++) pts.push([x, y0, 0, -1]);
+    for (let y = y0; y < y1; y++) pts.push([x1, y, 1, 0]);
+    for (let x = x1; x > x0; x--) pts.push([x, y1, 0, 1]);
+    for (let y = y1; y > y0; y--) pts.push([x0, y, -1, 0]); }
+  $("r-halo").innerHTML = [0,1,2,3,4].map(r => `<figure><div class="halo"><img src="sprites/survol/frappe_${r}_C.png" alt="Frappe ${RARETES[r]}, survolée" width="720" height="944"><canvas width="720" height="944"></canvas><img src="sprites/survol/frappe_${r}_repos.png" alt="" width="720" height="944"></div><figcaption>${RARETES[r]}</figcaption></figure>`).join("");
+  const toiles = [...$("r-halo").querySelectorAll("canvas")].map(c => c.getContext("2d"));
+  const dessiner = t => toiles.forEach((g, r) => {
+    const te = TEINTE[r];
+    g.clearRect(0, 0, 720, 944);
+    for (let i = 0; i < NB; i++) {
+      const tete = Math.floor((t / TOUR + i / NB) * pts.length) % pts.length;
+      for (let j = TRAINE; j >= 0; j--) {
+        const [x, y, nx, ny] = pts[(tete - j + pts.length) % pts.length], a = 1 - j / (TRAINE + 1);
+        g.fillStyle = `rgba(${te.map(c => Math.round(c + (255 - c) * a * a)).join(",")},${a})`;
+        g.fillRect(x * K, y * K, K, K);
+        if (j < TRAINE / 2) { g.fillStyle = `rgba(${te.join(",")},${0.59 * a})`; g.fillRect((x + nx) * K, (y + ny) * K, K, K); }
+      }
+    }
+  });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) dessiner(0.6);
+  else { const boucle = ms => { dessiner(ms / 1000); requestAnimationFrame(boucle); }; requestAnimationFrame(boucle); }
+
+  // le deuxieme tour
+  const TOUR2 = [
+    ["target_allEnemies","icones","Tous les ennemis",12,[["18/12","Le départ"],["D","Trois cibles"],["E","Un coup qui balaie trois diablotins"],["F","Une volée de trois flèches"]]],
+    ["cheap","runes","Allégé",16,[["A","Le premier tour"],["A2","Le diamant à gauche, la flèche à droite"],["A3","Le diamant contre le bord, une flèche plus longue"]]],
+    ["piercing","runes","Perforant",16,[["C","Le premier tour"],["C1","Fendu en zigzag de haut en bas"],["C2","Les deux moitiés écartées, des éclats"],["C3","Fendu, une pointe passe au travers"]]],
+    ["spectral","runes","Spectral",16,[["B","Le premier tour"],["B1","Un crâne de face, la mâchoire dentée"],["B2","Le même crâne, les orbites qui luisent"],["B3","Un crâne qui finit en traîne de fantôme"]]],
+  ];
+  const source = (cle, dossier, l, j) => j > 0 ? `sprites/retouches/${cle}_${l}.png` : l === "18/12" ? `sprites/${dossier}/${cle}.png` : `sprites/variantes/${cle}_${l}.png`;
+  const tour2 = z => {
+    $("g-tour2").innerHTML = TOUR2.map(([cle, dossier, nom, t, q]) => `<div class="piste"><h3>${nom}</h3><div class="grille">`
+      + q.map(([l, quoi], j) => `<div class="case${j ? "" : " auj"}"><div class="fond"><img class="px" src="${source(cle, dossier, l, j)}" alt="${nom} ${l}" width="${t * z}" height="${t * z}"></div><i>${l}</i><small>${quoi}</small></div>`).join("")
+      + `</div></div>`).join("");
+  };
+  $("z-tour2").addEventListener("input", e => { $("v-tour2").textContent = "× " + e.target.value; tour2(+e.target.value); });
+  tour2(6);
+
+  // le jeu retenu
+  const CHOIX = {status_armor_regen:"A", status_might:"C", crit:"C", target_allEnemies:"F", cheap:"A3", echo:"A", eco:"A", piercing:"C1", spectral:"B3", splash:"A"};
+  const retenu = (id, dossier, liste, taille) => {
+    $(id).innerHTML = liste.map(([cle, nom]) => {
+      const c = cle in CHOIX ? (CHOIX[cle] ? " choisi" : " repr") : "";
+      const etat = cle in CHOIX ? (CHOIX[cle] ? `piste ${CHOIX[cle]}` : "deuxième tour") : "";
+      return `<div class="case${c}"><div class="fond"><img class="px" src="sprites/retenus/${dossier}/${cle}.png" alt="${nom}" width="${taille * 5}" height="${taille * 5}"></div><b>${nom}</b>${etat ? `<small>${etat}</small>` : ""}</div>`;
+    }).join("");
+  };
+  retenu("g-ret-icones", "icones", ICONES, 12);
+  retenu("g-ret-runes", "runes", RUNES, 16);
+
+  $("l-couts").innerHTML = [0,1,2,3,4].map(r => `<figure><img src="sprites/cartes/couts_${r}.png" alt="Coûts ${RARETES[r]}" width="139" height="257"><figcaption>${RARETES[r]}</figcaption></figure>`).join("");
+}
+</script>
+</body>
+</html>

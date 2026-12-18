@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haut du cadre et usage unique</title>
+<meta name="claude:search" content="Une maquette de travail pour un jeu de cartes en pixel art : trois façons pour le haut du cadre d'accueillir les icônes de coût, la carte sans le texte de son type, et quatre façons de marquer qu'une carte est à usage unique. On choisit une variante et on compare les cartes en main ou au repos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17171d;--panel:#212129;--line:#33333f;--ink:#ecebf2;--dim:#a9a8b8;--gold:#ffc85a;--cyan:#3ee6f0}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+html{scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+p{margin:6px 0 0;max-width:72ch;color:var(--dim)}
+code{color:var(--ink)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 80% 10%,#2a2440 0,#17171d 60%)}
+section:nth-of-type(even){background:#1b1b22}
+nav{position:sticky;top:0;z-index:5;background:#17171dee;border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+.outil{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.quoi{min-height:3.2em;color:var(--ink)}
+.rang{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;align-items:end}
+.rang figure{margin:0;display:grid;justify-items:center;gap:6px}
+.rang img{max-width:100%;height:auto}
+figcaption{font-size:14px;color:var(--dim);text-align:center}
+figcaption b{display:block;color:var(--ink);font-weight:600}
+ul.lec{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+ul.lec li{padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+ul.lec b{color:var(--gold);font-family:"Pixelify Sans",sans-serif;font-size:18px;margin-right:6px}
+ol.histo{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+ol.histo li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
+ol.histo time{font-family:"Pixelify Sans",sans-serif;color:var(--gold);font-size:18px}
+.defile{overflow-x:auto;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.defile img{display:block;max-width:none}
+.planches{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.planches a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--ink);text-decoration:none}
+.planches img{width:100%;height:auto;border-radius:6px}
+#r-retenu{grid-template-columns:repeat(auto-fit,minmax(229px,1fr))}
+@media(max-width:760px){.rang{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Le haut du cadre, le type, l'usage unique</h1>
+  <p>Trois demandes du 18/12 sur la carte retenue : un haut de cadre qui accueille la rangée d'icônes de coût (G2), la carte sans le texte de son type, et une autre façon de dire qu'elle est à usage unique. Toutes les cartes de cette page sont déjà sans le texte du type.</p>
+</div></header>
+
+<nav><div class="scroll"><a href="#retenu">Retenu</a><a href="#haut">Le haut du cadre</a><a href="#usage">L'usage unique</a><a href="#repos">La main au repos</a><a href="#lecture">Ce que chaque piste change</a><a href="#historique">Historique</a><a href="#planches">Planches</a></div></nav>
+
+<section class="band" id="retenu"><div class="wrap">
+  <h2>Retenu le 18/12 : C et U2</h2>
+  <p>Chaque icône de coût sertie dans son chaton, le coin haut droit brûlé pour l'usage unique, plus de texte de type. Les cartes à leur taille survolée (× 1,43).</p>
+  <div class="rang" id="r-retenu" style="--n:6"></div>
+</div></section>
+
+<section class="band" id="haut"><div class="wrap">
+  <h2>Un haut de cadre qui accueille les coûts</h2>
+  <div class="outil" role="group" aria-label="Haut du cadre" id="b-haut"></div>
+  <p class="quoi" id="q-haut"></p>
+  <div class="outil" role="group" aria-label="Taille des cartes" id="b-taille-haut"></div>
+  <div class="rang" id="r-haut" style="--n:5"></div>
+</div></section>
+
+<section class="band" id="usage"><div class="wrap">
+  <h2>L'usage unique, autrement</h2>
+  <p>Sur le haut de cadre G2, pour comparer les marques entre elles.</p>
+  <div class="outil" role="group" aria-label="Marque d'usage unique" id="b-usage"></div>
+  <p class="quoi" id="q-usage"></p>
+  <div class="outil" role="group" aria-label="Taille des cartes" id="b-taille-usage"></div>
+  <div class="rang" id="r-usage" style="--n:4"></div>
+</div></section>
+
+<section class="band" id="repos"><div class="wrap">
+  <h2>La main au repos</h2>
+  <p>Le bas d'un écran 1080p, à taille réelle : la main rangée ne montre que la moitié haute des cartes, et chaque carte cache la droite de la précédente. Faites défiler l'image vers la droite pour la main de dix cartes.</p>
+  <div class="defile"><img src="repos.png" alt="La main au repos en 1080p, cinq et dix cartes, pour chaque haut de cadre et chaque marque d'usage unique" width="2060" height="1910"></div>
+</div></section>
+
+<section class="band" id="lecture"><div class="wrap">
+  <h2>Ce que chaque piste change</h2>
+  <ul class="lec">
+    <li><b>A</b>La rainure garde la silhouette de la carte et range les icônes dans le cadre ; le titre descend d'un cran pour lui laisser la place.</li>
+    <li><b>B</b>L'onglet change la silhouette : il dépasse au-dessus des voisines dans la main au repos, même à dix cartes. Une carte sans coût n'a pas d'onglet.</li>
+    <li><b>C</b>Les chatons reprennent le langage des gemmes du cadre ; ils prennent plus de largeur : les sept icônes d'Éclat de bouclier vont presque d'un bord à l'autre.</li>
+    <li><b>Type</b>Le texte « Attaque », « Compétence » disparaît ; le fond de la carte garde sa couleur de type, et la rangée d'effets descend un peu.</li>
+    <li><b>U1</b>L'usage unique devient un coût de plus : une carte qui part en braises, au bout de la rangée. Il se lit avec le reste, et reste visible main rangée.</li>
+    <li><b>U2</b>Le coin brûlé se voit sur la carte levée ; main rangée, le coin droit est caché par la voisine dès que la main se serre.</li>
+    <li><b>U3</b>Le sceau est la marque la plus nette en grand, mais il se pose sur l'illustration et se cache comme U2 main rangée.</li>
+    <li><b>U4</b>Le cadre fêlé est le plus discret : il faut le chercher.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="historique"><div class="wrap">
+  <h2>Historique</h2>
+  <ol class="histo">
+    <li><time>18/12</time><div>L'affichage des coûts est retenu : G2, une icône par point de coût, en rangée depuis le coin (<code>../2026-12-18_affichage_couts/</code>). Le propriétaire demande un haut de cadre qui accueille les icônes, d'enlever le texte du type, et une autre façon de marquer l'usage unique : trois hauts de cadre (A, B, C) et quatre marques (U1 à U4).</div></li>
+    <li><time>18/12</time><div>Le propriétaire retient C, les chatons, pour le haut du cadre, et U2, le coin brûlé, pour l'usage unique.</div></li>
+  </ol>
+</div></section>
+
+<section class="band" id="planches"><div class="wrap">
+  <h2>Planches</h2>
+  <p>Le script est <code>cadre_haut.py</code>, dans ce dossier.</p>
+  <div class="planches">
+    <a href="haut.png"><img src="haut.png" alt="Planche des trois hauts de cadre" loading="lazy">Le haut du cadre</a>
+    <a href="usage.png"><img src="usage.png" alt="Planche des quatre marques d'usage unique" loading="lazy">L'usage unique</a>
+    <a href="repos.png"><img src="repos.png" alt="Planche de la main au repos" loading="lazy">La main au repos</a>
+    <a href="retenu.png"><img src="retenu.png" alt="Planche des cartes retenues, chatons et coin brûlé" loading="lazy">Retenu : C et U2</a>
+  </div>
+</div></section>
+
+<script>
+{
+  const HAUTS = [
+    ["G2", "G2 · Aujourd'hui", "La rangée retenue, posée sur le cadre sans rien pour la recevoir."],
+    ["A", "A · Une rainure", "Le haut du cadre se creuse depuis le coin, à la longueur de la rangée ; le titre descend d'un cran."],
+    ["B", "B · Un onglet", "Un onglet de la matière du cadre se lève au-dessus du coin et porte les icônes dans un creux, comme l'onglet d'un classeur."],
+    ["C", "C · Des chatons", "Chaque icône est sertie dans son chaton, comme les gemmes du cadre ; les chatons se suivent à cheval sur le haut."],
+  ];
+  const USAGES = [
+    ["U0", "U0 · Aujourd'hui", "Le bandeau rouge « Usage unique » posé sur l'illustration."],
+    ["U1", "U1 · Dans la rangée des coûts", "Une icône au bout de la rangée : une carte qui part en braises. Jouer la carte coûte aussi la carte."],
+    ["U2", "U2 · Un coin brûlé", "Le coin haut droit de la carte a brûlé : bord charbonneux, braises, suie autour."],
+    ["U3", "U3 · Un sceau de cire", "Un sceau rouge apposé sur le coin de l'illustration, une flamme en relief."],
+    ["U4", "U4 · Un cadre fêlé", "Le cadre se fend et s'ébrèche par endroits : la carte ne tiendra pas."],
+  ];
+  const CARTES_HAUT = [["frappe","Frappe","1 mana"],["pacte","Pacte de sang","1 mana, 3 PV"],["sang","Sang versé","0 mana, 4 PV"],["eclat","Éclat de bouclier","1 mana, 6 Armure"],["pire","Le pire cas","1 mana, 2 PV, 1 Armure"]];
+  const CARTES_USAGE = [["concentration","Concentration","0 mana"],["frappe","Frappe","bois"],["pacte","Pacte de sang","1 mana, 3 PV"],["pire","Le pire cas","runes"]];
+  // une carte exportee fait 160 unites de large a 4 pixels par unite
+  const TAILLES = [["main", "Main levée en 1080p", 1.188], ["survol", "Survolée (× 1,43)", 1.43], ["grand", "En grand (× 2,5)", 2.5]];
+  const $ = id => document.getElementById(id);
+
+  const bloc = (nom, variantes, cartes, defaut) => {
+    let v = defaut, t = 0;
+    $("b-" + nom).innerHTML = variantes.map(([, l], i) => `<button data-i="${i}">${l}</button>`).join("");
+    $("b-taille-" + nom).innerHTML = TAILLES.map(([, l], i) => `<button data-i="${i}">${l}</button>`).join("");
+    const dessine = () => {
+      const [cle, , quoi] = variantes[v], w = Math.round(160 * TAILLES[t][2]);
+      $("q-" + nom).textContent = quoi;
+      $("r-" + nom).innerHTML = cartes.map(([c, titre, cout]) => `<figure><img src="cartes/${nom}_${cle}_${c}.png" alt="${titre}, ${variantes[v][1]}" style="width:${w}px"><figcaption><b>${titre}</b>${cout}</figcaption></figure>`).join("");
+      $("b-" + nom).querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === v));
+      $("b-taille-" + nom).querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === t));
+    };
+    $("b-" + nom).addEventListener("click", e => { const b = e.target.closest("button"); if (b) { v = +b.dataset.i; dessine(); } });
+    $("b-taille-" + nom).addEventListener("click", e => { const b = e.target.closest("button"); if (b) { t = +b.dataset.i; dessine(); } });
+    dessine();
+  };
+  $("r-retenu").innerHTML = [...CARTES_HAUT, ["concentration","Concentration","0 mana, usage unique"]].map(([c, titre, cout]) => `<figure><img src="cartes/retenu_${c}.png" alt="${titre}, chatons et coin brûlé" style="width:229px"><figcaption><b>${titre}</b>${cout}</figcaption></figure>`).join("");
+  bloc("haut", HAUTS, CARTES_HAUT, 3);
+  bloc("usage", USAGES, CARTES_USAGE, 2);
+}
+</script>
+</body>
+</html>
