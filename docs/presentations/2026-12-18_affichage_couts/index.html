@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affichage des coûts</title>
+<meta name="claude:search" content="Une maquette de travail pour un jeu de cartes en pixel art : cinq façons d'afficher ce qu'une carte coûte en mana, en PV et en Armure, et où les placer sur la carte. On choisit une variante, on compare les cartes à leur taille en main ou en grand. Planche de maquettes, comparaison de mises en page de cartes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17171d;--panel:#212129;--line:#33333f;--ink:#ecebf2;--dim:#a9a8b8;--gold:#ffc85a;--cyan:#3ee6f0}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+html{scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+h3{font-size:20px;font-weight:500}
+p{margin:6px 0 0;max-width:70ch;color:var(--dim)}
+a{color:var(--cyan)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 80% 10%,#2a2440 0,#17171d 60%)}
+section:nth-of-type(even){background:#1b1b22}
+nav{position:sticky;top:0;z-index:5;background:#17171dee;border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+.outil{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.quoi{min-height:3.2em;color:var(--ink)}
+.rang{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}
+.rang figure{margin:0;display:grid;justify-items:center;gap:6px}
+.rang img{max-width:100%;height:auto}
+figcaption{font-size:14px;color:var(--dim);text-align:center}
+figcaption b{display:block;color:var(--ink);font-weight:600}
+.six{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}
+.six figure{margin:0;display:grid;justify-items:center;gap:6px}
+.six img{max-width:100%;height:auto}
+.six figcaption i{font-style:normal;font-family:"Pixelify Sans",sans-serif;color:var(--gold);font-size:20px;display:block}
+ul.lec{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+ul.lec li{padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+ul.lec b{color:var(--gold);font-family:"Pixelify Sans",sans-serif;font-size:18px;margin-right:6px}
+ol.histo{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+ol.histo li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
+ol.histo time{font-family:"Pixelify Sans",sans-serif;color:var(--gold);font-size:18px}
+.planche{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;max-width:640px}
+.planche img{width:100%;height:auto;border-radius:6px}
+@media(max-width:760px){.rang{grid-template-columns:repeat(3,minmax(0,1fr))}.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Où et comment afficher le coût d'une carte</h1>
+  <p><span style="color:var(--gold);font-weight:600">Retenu le 18/12 : G2</span>, une icône par point de coût, en rangée depuis le coin haut gauche.</p>
+  <p>Le mana, les PV et l'Armure qu'une carte coûte, sur le cadre et avec les icônes retenus le 18/12. Cinq variantes, comparées à la proposition du 18/12 ; les cartes testées sont celles du jeu qui coûtent des PV ou de l'Armure, plus le pire cas.</p>
+</div></header>
+
+<nav><div class="scroll"><a href="#variantes">Une variante</a><a href="#main">La main au repos</a><a href="#comparer">Comparer</a><a href="#lecture">Ce qu'on y gagne</a><a href="#historique">Historique</a><a href="#planche">Planche</a></div></nav>
+
+<section class="band" id="variantes"><div class="wrap">
+  <h2>Une variante sur cinq cartes</h2>
+  <div class="outil" role="group" aria-label="Variante" id="boutons"></div>
+  <p class="quoi" id="quoi"></p>
+  <div class="outil" role="group" aria-label="Taille des cartes">
+    <button id="t-main" aria-pressed="true">Main levée en 1080p</button>
+    <button id="t-survol" aria-pressed="false">Survolée (× 1,43)</button>
+    <button id="t-grand" aria-pressed="false">En grand (× 2,5)</button>
+  </div>
+  <div class="rang" id="rang"></div>
+</div></section>
+
+<section class="band" id="main"><div class="wrap">
+  <h2>La main au repos</h2>
+  <p>Le bas d'un écran 1080p, à taille réelle, avec l'éventail du jeu (<code>restingHandPoses</code>) : la main rangée ne montre que la moitié haute des cartes, et chaque carte cache la droite de la précédente. Ce qui reste toujours visible, c'est le coin haut gauche.</p>
+  <ul class="lec">
+    <li><b>F</b>Au centre, la rangée passe sous la carte suivante dès que la main se serre : à dix cartes, la plupart des coûts disparaissent.</li>
+    <li><b>G</b>Partie du coin, la rangée reste visible, sauf les longues : à dix cartes, les six points d'Armure d'Éclat de bouclier sont coupés après le quatrième.</li>
+    <li><b>G2</b>Retenu : le placement de G, avec les icônes du jeu à la taille des runes. Les longues rangées se coupent comme pour G quand la main est pleine.</li>
+    <li><b>H</b>En équerre, tout tient dans la bande que rien ne recouvre : le mana en haut, le sacrifice le long du bord gauche, dans la moitié qui dépasse de l'écran.</li>
+  </ul>
+  <a class="planche" style="max-width:none;margin-top:16px;overflow-x:auto" href="mains.png"><img src="mains.png" alt="La main au repos en 1080p, cinq et dix cartes, pour l'affichage du 18/12 et les variantes E, F, G, H et G2" style="width:2060px;max-width:none"></a>
+</div></section>
+
+<section class="band" id="comparer"><div class="wrap">
+  <h2>Une carte, tous les affichages</h2>
+  <div class="outil" role="group" aria-label="Carte" id="cartes"></div>
+  <div class="six" id="six"></div>
+</div></section>
+
+<section class="band" id="lecture"><div class="wrap">
+  <h2>Ce que chaque variante change</h2>
+  <ul class="lec">
+    <li><b>A</b>Le mana garde sa place et sa taille ; PV et Armure deviennent secondaires, plus petits. Le coin reste compact, mais un chiffre de 9 unités se lit moins bien en main.</li>
+    <li><b>B</b>Tous les coûts se lisent d'une traite, à la même taille, sans rien poser hors de la carte. En échange, le titre perd la place de la plaque : « Éclat de bouclier » doit se resserrer.</li>
+    <li><b>C</b>Le joueur voit d'un coup d'œil qu'une carte lui coûte de la vie ou de l'armure : le coin droit ne s'allume que pour elles. Les deux coins du haut sont pris.</li>
+    <li><b>D</b>Le haut de la carte est libre pour le titre ; les coûts se lisent quand la carte est levée. En main au repos, le bas des cartes est caché par le bord de l'écran : à vérifier sur la main.</li>
+    <li><b>E</b>Aucun chiffre : on compte, et c'est rapide jusqu'à trois ou quatre. Six points d'Armure font déjà une longue colonne, et un coût de 0 mana ne montre rien.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="historique"><div class="wrap">
+  <h2>Historique</h2>
+  <ol class="histo">
+    <li><time>18/12</time><div>Les icônes, les runes, les cadres et le survol sont validés (la page des icônes et des cadres, dans <code>../2026-12-18_icones_et_cadres/</code>). Le propriétaire demande de revoir l'affichage des coûts : cinq variantes de forme et de place.</div></li>
+    <li><time>18/12</time><div>Le propriétaire propose de réunir D et E : des pépites, mais en haut de la carte, pour qu'on les voie quand la main est rangée en combat. Trois placements, F, G et H, montrés aussi dans la main au repos à cinq et dix cartes.</div></li>
+    <li><time>18/12</time><div>Le propriétaire retient G, la rangée partie du coin, mais avec les icônes des ressources au lieu des pépites : G2, une icône par point de coût.</div></li>
+  </ol>
+</div></section>
+
+<section class="band" id="planche"><div class="wrap">
+  <h2>La planche</h2>
+  <p>Toutes les variantes sur les cinq cartes ; la main au repos est dans <code>mains.png</code>. Le script est <code>couts.py</code>, dans ce dossier.</p>
+  <a class="planche" href="couts.png"><img src="couts.png" alt="Planche des cinq variantes d'affichage des coûts" loading="lazy"></a>
+</div></section>
+
+<script>
+{
+  const VARIANTES = [
+    ["1812", "18/12", "Aujourd'hui (18/12)", "Les médaillons empilés dans le coin haut gauche, à cheval sur le cadre."],
+    ["A", "A", "En grappe", "Le mana reste dans le coin ; les PV et l'Armure, plus petits, s'accrochent à lui, dessous puis à droite."],
+    ["B", "B", "Une plaque dans le bandeau", "Une plaque de la matière du cadre, à gauche du titre : une pépite et son chiffre par coût."],
+    ["C", "C", "Mana à gauche, sacrifice à droite", "Ce que la carte dépense d'un côté, ce qu'elle coûte au héros de l'autre, en miroir."],
+    ["D", "D", "En rangée, en bas", "Tous les coûts à cheval sur le bas du cadre, centrés sous le type de la carte."],
+    ["E", "E", "Des pépites, sans chiffre", "Une pépite par point de coût, le long du bord gauche : on compte au lieu de lire. Un coût nul ne montre rien."],
+    ["F", "F", "Pépites en haut, au centre", "D et E réunis : les pépites en rangée, à cheval sur le haut du cadre, à la place de la gemme."],
+    ["G", "G", "Pépites en haut, depuis le coin", "D et E réunis : la même rangée, partie du coin gauche, la part de la carte qu'aucune voisine ne recouvre."],
+    ["H", "H", "Pépites en équerre", "Le mana le long du haut depuis le coin ; les PV ou l'Armure le long du bord gauche, juste dessous."],
+    ["G2", "G2", "G, avec les icônes", "Le placement de G, retenu ; une icône de la ressource par point de coût au lieu d'une pépite : le cristal de mana, la goutte de PV, le bouclier d'Armure."],
+  ];
+  const CARTES = [["frappe","Frappe","1 mana"],["pacte","Pacte de sang","1 mana, 3 PV"],["sang","Sang versé","0 mana, 4 PV"],["eclat","Éclat de bouclier","1 mana, 6 Armure"],["pire","Le pire cas","1 mana, 2 PV, 1 Armure"]];
+  const $ = id => document.getElementById(id);
+  // une carte exportee fait 160 unites de large a 4 pixels par unite
+  const TAILLES = {main: 1.188, survol: 1.43, grand: 2.5};
+  let v = 9, taille = "main", c = 3;
+
+  $("boutons").innerHTML = VARIANTES.map(([, l, nom], i) => `<button id="v-${i}">${l} · ${nom}</button>`).join("");
+  $("cartes").innerHTML = CARTES.map(([, nom], i) => `<button id="c-${i}">${nom}</button>`).join("");
+
+  const rang = () => {
+    const [f, , , quoi] = VARIANTES[v], w = Math.round(160 * TAILLES[taille]);
+    $("quoi").textContent = quoi;
+    $("rang").innerHTML = CARTES.map(([cle, nom, cout]) => `<figure><img src="cartes/${f}_${cle}.png" alt="${nom}" width="${w}" style="width:${w}px"><figcaption><b>${nom}</b>${cout}</figcaption></figure>`).join("");
+    VARIANTES.forEach((_, i) => $("v-" + i).setAttribute("aria-pressed", i === v));
+    for (const t in TAILLES) $("t-" + t).setAttribute("aria-pressed", t === taille);
+  };
+  const six = () => {
+    const w = Math.round(160 * 1.43);
+    $("six").innerHTML = VARIANTES.map(([f, l, nom]) => `<figure><img src="cartes/${f}_${CARTES[c][0]}.png" alt="${CARTES[c][1]}, ${nom}" width="${w}" style="width:${w}px"><figcaption><i>${l}</i>${nom}</figcaption></figure>`).join("");
+    CARTES.forEach((_, i) => $("c-" + i).setAttribute("aria-pressed", i === c));
+  };
+  VARIANTES.forEach((_, i) => $("v-" + i).addEventListener("click", () => { v = i; rang(); }));
+  for (const t in TAILLES) $("t-" + t).addEventListener("click", () => { taille = t; rang(); });
+  CARTES.forEach((_, i) => $("c-" + i).addEventListener("click", () => { c = i; six(); }));
+  rang();
+  six();
+}
+</script>
+</body>
+</html>
