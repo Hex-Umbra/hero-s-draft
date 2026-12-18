@@ -2,7 +2,7 @@
 
 > **Statut** : chantier ouvert le 18/12/2026, sur le [cadrage des biomes et de la finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md). Sept vagues, la première en cours. Déroulé, numérotation (§1) et retouches de méthode (§6.3) validés par le propriétaire le 18/12.
 >
-> **Ce répertoire fait foi pour le déroulé** : l'ordre des vagues, ce que chacune livre, sa version, sa porte d'ouverture, son état. **Les décisions de conception n'y sont pas** : leur source est le cadrage, §3 (M1 à M24) et §4 (A1 à A13). Ce répertoire les cite par leur numéro, sans les recopier. En cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*.
+> **Ce répertoire fait foi pour le déroulé** : l'ordre des vagues, ce que chacune livre, sa version, sa porte d'ouverture, son état. **Les décisions de conception n'y sont pas** : leur source est le cadrage, §3 (M1 à M33) et §4 (A1 à A13). Ce répertoire les cite par leur numéro, sans les recopier. En cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*.
 >
 > **Il livre trois lignes de [`ROADMAP.md`](../../ROADMAP.md)** : P-12 (les biomes), P-10 (la finale) et P-11 (l'historique des runs).
 
@@ -94,7 +94,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 
 | Vague | Version | Branche | Fichier de lot | Tests | État |
 |:---|:---|:---|:---|:---|:---|
-| 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | — (**lourd — S2, S4, S5, S6, S7**) | 2 408 → — | en cours — `3.2 · fait`, le 18/12 : porte d'entrée passée sur `f23cc9e5` (CI verte, `v0.7.0` taguée et publiée) |
+| 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | [le lot](spec/vague_1_moteur_lourd_spec.md) (**lourd — S2, S4, S5, S6, S7**) | 2 408 → — | en cours — `3.3 · fait`, le 18/12 : porte d'entrée passée sur `f23cc9e5` (CI verte, `v0.7.0` taguée et publiée) ; le propriétaire a répondu aux neuf questions, toutes les recommandations retenues (M25 à M33) |
 | 2 — le Cimetière | `0.7.2` | `feat/v0.7.2-cimetiere` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 3 — le Donjon | `0.7.3` | `feat/v0.7.3-donjon` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 4 — les Enfers | `0.7.4` | `feat/v0.7.4-enfers` | — | — | à faire — attend son art et ses cadrages (§5) |
@@ -129,7 +129,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 3. **Les sprites** : `/workflow-creature`, une créature à la fois, le propriétaire validant chaque étape. Le skill s'arrête au sprite ; la vague fait l'ennemi.
 4. **Le décor**, pour les Enfers, les Abysses et le Vide : une arène, selon [`workflow_decor.md`](../../../art_src/docs/workflow_decor.md).
 
-**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M25 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
+**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M34 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
 
 **Une valeur proposée au propriétaire** (des PV, un coup, une dose) se calcule sur les formules du jeu, avant d'être posée, jamais à la main (ADR-133, D5). Avant la vague 1, les formules sont celles d'aujourd'hui ; après elle, celles de M22. **Les valeurs d'un boss se calculent donc après la vague 1**, ou se recalculent.
 
