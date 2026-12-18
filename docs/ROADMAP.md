@@ -128,7 +128,7 @@ graph TD
 
 ### P-05 — Le bestiaire
 
-✅ **Clos le 2026-12-17** : dix vagues, de `0.6.1` à `0.7.0` — déroulé et journal au [README du chantier](chantier_bestiaire/README.md), décisions au [cadrage](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, méthode léguée : [ADR-141](../.obsidian_vault/_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md). **Reste ouvert** : les lieux (P-12), et les mécanismes que le [catalogue](chantier_bestiaire/catalogue_mecanismes.md) garde sans vague.
+✅ **Clos le 2026-12-17** : dix vagues, de `0.6.1` à `0.7.0` — déroulé et journal au [README du chantier](chantiers/chantier_bestiaire/README.md), décisions au [cadrage](possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, méthode léguée : [ADR-141](../.obsidian_vault/_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md). **Reste ouvert** : les lieux (P-12), et les mécanismes que le [catalogue](chantiers/chantier_bestiaire/catalogue_mecanismes.md) garde sans vague.
 
 ### P-06 — Lot P0 animations
 Douze actions cadrées, dont **3 points chauds de performance** (`TextPaint` reconstruit à chaque frame, particules non throttlées à 60 Hz pendant le drag, ~18 `MaskFilter.blur` par frame pendant le ciblage) et **un bug visible** (échelle absolue dans la zone d'annulation). Crée `vfx_tokens.dart` — palette élémentaire unique (elle existe aujourd'hui en 3 versions divergentes), durées, courbes, priorités z. C'est la fondation de P-07 et P-08 : à faire avant, pas après.
@@ -142,7 +142,7 @@ Hit-stop et screenshake pilotés par la magnitude `dégâts / PV max`, le héros
 
 ### P-09 — Boss multi-phases
 
-✅ **Clos le 2026-12-17**, `0.7.0`, par la vague 10 du [chantier du bestiaire](chantier_bestiaire/README.md) : trois boss de forêt, choisis sur la carte, à phases — [ADR-140](../.obsidian_vault/_adr/ADR-140-les-boss.md), sur les phases d'[ADR-131](../.obsidian_vault/_adr/ADR-131-les-phases-d-un-ennemi.md). **Reste ouvert** : le calibrage des valeurs de départ (B308) ; un boss par lieu à venir (P-12) ; le format sert au Boss de Cycle de P-10.
+✅ **Clos le 2026-12-17**, `0.7.0`, par la vague 10 du [chantier du bestiaire](chantiers/chantier_bestiaire/README.md) : trois boss de forêt, choisis sur la carte, à phases — [ADR-140](../.obsidian_vault/_adr/ADR-140-les-boss.md), sur les phases d'[ADR-131](../.obsidian_vault/_adr/ADR-131-les-phases-d-un-ennemi.md). **Reste ouvert** : le calibrage des valeurs de départ (B308) ; un boss par lieu à venir (P-12) ; le format sert au Boss de Cycle de P-10.
 
 ### P-46 — Sourcing des musiques
 **Aucun code à écrire.** `MusicConductor` est livré, testé et branché : chaque écran déclare déjà sa `MusicScene` (`menu`, `map`, `combat`, `boss`) et le déverrouillage autoplay web est en place. Il manque quatre fichiers, et rien d'autre — c'est le reliquat de **P-03**, sorti dans son propre chantier le 2026-08-28 pour ne pas retenir la publication des bruitages.
@@ -195,7 +195,7 @@ Dépend de P-10 (il lui faut un état de Victoire à enregistrer, en plus de la 
 
 ### P-12 — Biomes
 Côté code, c'est petit : un `biomes.json`, un champ `biomes` sur `EnemyData`, un filtre parallèle à celui du tier dans `generateEnemiesForLevel`, un fond conditionnel sur `MapScreen` avec repli sur le dégradé actuel. **Le goulot est artistique** : 15 illustrations, et ce serait la première image de fond du projet (rupture assumée avec le rendu 100 % procédural actuel). Le scope V1 se limite volontairement à `MapScreen` pour ne pas doubler le besoin à 30 illustrations.
-**Depuis le 2026-11-23** : ce paragraphe décrit le brainstorm du 27/07, que la chaîne d'art a dépassé — elle produit des décors de combat et des fonds de fenêtre par lieu, non des images de carte. La vague 2 du [chantier du bestiaire](chantier_bestiaire/README.md) pose une couture de lieu (un identifiant, à valeur unique) ; le système lui-même attend un cadrage propre, et se place après la fin du chantier du bestiaire, close le 2026-12-17.
+**Depuis le 2026-11-23** : ce paragraphe décrit le brainstorm du 27/07, que la chaîne d'art a dépassé — elle produit des décors de combat et des fonds de fenêtre par lieu, non des images de carte. La vague 2 du [chantier du bestiaire](chantiers/chantier_bestiaire/README.md) pose une couture de lieu (un identifiant, à valeur unique) ; le système lui-même attend un cadrage propre, et se place après la fin du chantier du bestiaire, close le 2026-12-17.
 
 ### P-13 — Méta-progression
 Rien n'existe hors-run aujourd'hui. Gain d'une monnaie à la fin de chaque run proportionnel à la progression, dépensable en améliorations permanentes. Conceptuellement adossé à P-11 (qui produit déjà les données de fin de run). Chantier de **rétention**, pas de contenu : à faire quand la boucle de jeu est jugée bonne, pas avant.
@@ -229,7 +229,7 @@ Rien n'existe hors-run aujourd'hui. Gain d'une monnaie à la fin de chaque run p
 
 ### P-15 — Tiers 2-5
 
-✅ **Clos le 2026-12-17**, avec P-05 : un tier par vague du [chantier du bestiaire](chantier_bestiaire/README.md) — les tiers 2 et 3 en vagues 5 et 6, les tiers 4 et 5 en vagues 8 et 9 (`0.6.5` à `0.6.9`) —, écrits dans le langage des intentions ; leurs trois mécaniques inédites livrées : le soutien ([ADR-138](../.obsidian_vault/_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)), les phases du Démon enchaîné, qui remplace le Dragon juvénile (B272 ; [ADR-131](../.obsidian_vault/_adr/ADR-131-les-phases-d-un-ennemi.md)), la marque ([ADR-139](../.obsidian_vault/_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)). **Reste ouvert** : leurs valeurs, de départ, au calibrage.
+✅ **Clos le 2026-12-17**, avec P-05 : un tier par vague du [chantier du bestiaire](chantiers/chantier_bestiaire/README.md) — les tiers 2 et 3 en vagues 5 et 6, les tiers 4 et 5 en vagues 8 et 9 (`0.6.5` à `0.6.9`) —, écrits dans le langage des intentions ; leurs trois mécaniques inédites livrées : le soutien ([ADR-138](../.obsidian_vault/_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)), les phases du Démon enchaîné, qui remplace le Dragon juvénile (B272 ; [ADR-131](../.obsidian_vault/_adr/ADR-131-les-phases-d-un-ennemi.md)), la marque ([ADR-139](../.obsidian_vault/_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)). **Reste ouvert** : leurs valeurs, de départ, au calibrage.
 
 ### P-48 — Réorganisation des données : un fichier par entité
 

@@ -4,7 +4,7 @@
 >
 > **Les maquettes** sur lesquelles le propriétaire a tranché sont dans un deck privé, <https://claude.ai/artifact/9LxzmnszyErbptiiJh8LDZ> (59 diapositives). Font foi : 31 (panneau des intentions), 37 à 40 (barre, carte, fiche, plateau), 41 (armure), 54 (rat libre et meute), 58 (la famille du Rat). Ce sont des approximations — polices de remplacement, troncatures estimées : ce document et les specs portent en texte ce qu'elles fixent.
 >
-> **Livraison** : par vagues, un tier par vague (B45). La première, `0.6.1`, a livré l'interface des ennemis. **Depuis le 22/11, le déroulé vit dans [`docs/chantier_bestiaire/`](../chantier_bestiaire/README.md)** — les vagues, le journal, les fiches, le catalogue des mécanismes et celui des ennemis ; ce document garde les décisions. **Les décisions nomment les tiers ; seul le README du chantier leur donne un numéro de vague et une version.**
+> **Livraison** : par vagues, un tier par vague (B45). La première, `0.6.1`, a livré l'interface des ennemis. **Depuis le 22/11, le déroulé vit dans [`docs/chantiers/chantier_bestiaire/`](../chantiers/chantier_bestiaire/README.md)** — les vagues, le journal, les fiches, le catalogue des mécanismes et celui des ennemis ; ce document garde les décisions. **Les décisions nomment les tiers ; seul le README du chantier leur donne un numéro de vague et une version.**
 >
 > **L'audit du 23/11** sur lequel B62 à B79 ont été tranchées : <https://claude.ai/artifact/GqvVVedFnU9ZBSYQL1ME2P> (49 diapositives, privé). Ses diapositives 24 à 31 portent, en maquettes, les trois questions de la vague du visuel que B72 à B74 tranchent ; ses diapositives 34 à 48, celles que B75 à B79 tranchent.
 >
@@ -80,8 +80,8 @@ P-05 prépare, sans les construire, P-09 (une liste d'intentions par phase de bo
 
 | N° | Décision | Date |
 |:---|:---|:---|
-| **B45** | Le bestiaire se livre **un tier par vague** : chaque vague de tier livre ses mécanismes et ses ennemis ; le visuel — le cadre de tier, les fonds de fenêtre, le décor — a sa propre vague, le langage des intentions la sienne (B42), les boss la leur. Le déroulé, les numéros de vague et les versions : [`docs/chantier_bestiaire/`](../chantier_bestiaire/README.md). *Amendée par B99* : la mise en scène, seconde partie du visuel, se livre avec la vague du langage des intentions, sous sa version. *Amendée par B146* : la sélection du héros, qui n'est pas du bestiaire, se livre avec la vague du tier 1, sous sa version. | 22/11 |
-| **B46** | Une vague ne construit que les mécanismes dont ses ennemis se servent, et les branche dans la même vague ; un mécanisme se teste en jeu avec le premier ennemi qui s'en sert. Tous les mécanismes sont tenus dans un [catalogue](../chantier_bestiaire/catalogue_mecanismes.md), qui dit pour chacun sa vague. | 22/11 |
+| **B45** | Le bestiaire se livre **un tier par vague** : chaque vague de tier livre ses mécanismes et ses ennemis ; le visuel — le cadre de tier, les fonds de fenêtre, le décor — a sa propre vague, le langage des intentions la sienne (B42), les boss la leur. Le déroulé, les numéros de vague et les versions : [`docs/chantiers/chantier_bestiaire/`](../chantiers/chantier_bestiaire/README.md). *Amendée par B99* : la mise en scène, seconde partie du visuel, se livre avec la vague du langage des intentions, sous sa version. *Amendée par B146* : la sélection du héros, qui n'est pas du bestiaire, se livre avec la vague du tier 1, sous sa version. | 22/11 |
+| **B46** | Une vague ne construit que les mécanismes dont ses ennemis se servent, et les branche dans la même vague ; un mécanisme se teste en jeu avec le premier ennemi qui s'en sert. Tous les mécanismes sont tenus dans un [catalogue](../chantiers/chantier_bestiaire/catalogue_mecanismes.md), qui dit pour chacun sa vague. | 22/11 |
 | **B47** | Les boss forment **un tier à part**, hors de l'échelle 1 à 5 des ennemis de base. | 22/11 |
 | **B48** | Les quatre ennemis d'aujourd'hui n'ont pas de vague propre : chacun évolue avec sa famille, dans la vague de son tier — le Gobelin au tier 1, le Squelette au tier 2, l'Orc au tier 3. | 22/11 |
 | **B49** | Le larcin du tier 1 est porté par **le Gobelin**, signature de sa famille (B2). Le Bandit de grand chemin n'entre pas au tier 1. | 22/11 |
@@ -114,7 +114,7 @@ Tranchées le 23/11 avec le propriétaire, sur l'audit du chantier (lien en têt
 | **B62** | *Rétablit B42.* **Le langage des intentions (B1) a sa propre vague**, entre le visuel et le tier 1 : le jeu y reste identique, elle n'ajoute aucun ennemi et ne demande aucun sprite. Le tier 1, le tier 2 et le tier 3 suivent, un par vague. *Amendée par B99* : cette vague reçoit une seconde partie, la mise en scène, sous la même version, et demande donc des sprites (B100). | 23/11 |
 | **B63** | *Amende B59.* **Les tiers 4 et 5 se font après la refonte de la difficulté** (B64), et avant les boss : leurs valeurs se fixent sur la formule revue. B69 dit l'ordre. | 23/11 |
 | **B64** | **La difficulté sera retravaillée dans son ensemble** — sa formule et sa mise à l'échelle —, par un cadrage propre, un brainstorm tenu après le tier 3 (B69). Le prix d'un effet (B58) et la cadence des tiers (B60) s'y réexaminent ; ils valent jusque-là. Un fait donné par le propriétaire : ses runs atteignent l'acte 20 et au-delà, mais très difficilement. *Tranchée par B199 à B215 (§1.21), les 06 et 07/12.* | 23/11 |
-| **B65** | *Complète B51.* Tous les ennemis du programme sont tenus dans un [catalogue des ennemis](../chantier_bestiaire/catalogue_ennemis.md), tier par tier : dictionnaire initial du bestiaire, il dit pour chacun sa famille, ses valeurs, ses intentions, ses mécanismes, et **si son sprite est livré**. La porte de B51 se lit dans ce tableau. *Amendée par B97* : un sprite est livré quand il est sur la grille fine et validé dans l'arc. | 23/11 |
+| **B65** | *Complète B51.* Tous les ennemis du programme sont tenus dans un [catalogue des ennemis](../chantiers/chantier_bestiaire/catalogue_ennemis.md), tier par tier : dictionnaire initial du bestiaire, il dit pour chacun sa famille, ses valeurs, ses intentions, ses mécanismes, et **si son sprite est livré**. La porte de B51 se lit dans ce tableau. *Amendée par B97* : un sprite est livré quand il est sur la grille fine et validé dans l'arc. | 23/11 |
 | **B66** | **La couture de lieu** : dans la vague du visuel, le décor de combat et le thème du fond de fenêtre passent par un identifiant de lieu, à valeur unique tant que les biomes (P-12) n'existent pas ; les assets se rangent par lieu. Les biomes eux-mêmes ont leur cadrage, hors vague, et n'entrent pas dans cette vague. *Amendée par B101* : le thème du fond de fenêtre disparaît ; la couture de lieu ne porte plus que le décor. | 23/11 |
 | **B67** | *Caduque par B101 : il n'y a plus de fond de fenêtre.* **Le fond de fenêtre est un asset séparé du cadre**, trois variations par lieu, choisi par le jeu. Amende l'[identité visuelle](18-09-2026_identite_visuelle_pixel_art_Opus5.md) §4.3, qui le dessinait dans le cadre ; la fiche du visuel le posait depuis le 22/11 sans numéro. | 23/11 |
 | **B68** | *Applique B46.* Trois mécanismes n'avaient aucun ennemi dans la vague qui devait les construire ; chacun se construit désormais avec son premier ennemi : **viser un allié** avec le Chaman orc (tier 4) ; **le soin de soi** avec la Liche (tier 5) ; **le choix d'intention** avec un ennemi du tier 2 (B70). | 23/11 |
@@ -202,7 +202,7 @@ Tranchées le 29/11 par le propriétaire, sur les maquettes en 1080p de la page 
 
 ### 1.12. Les réponses du 30/11, sur les prérequis 4 et 5 du tier 1
 
-Tranchées le 30/11 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/9c2tL6tBf79F1rTbX7jE3a> (privée ; copie dans `docs/presentations/2026-11-30_vague_4_prerequis_4_5/`) : les questions Q4a à Q5f, nées des prérequis 4 et 5 de la [fiche de la vague 4](../chantier_bestiaire/vague_4_tier_1.md). Toutes suivent la recommandation.
+Tranchées le 30/11 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/9c2tL6tBf79F1rTbX7jE3a> (privée ; copie dans `docs/presentations/2026-11-30_vague_4_prerequis_4_5/`) : les questions Q4a à Q5f, nées des prérequis 4 et 5 de la [fiche de la vague 4](../chantiers/chantier_bestiaire/vague_4_tier_1.md). Toutes suivent la recommandation.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -265,7 +265,7 @@ Tranchées le 02/12 par le propriétaire dans la session de la vague, « Tout re
 
 ### 1.16. Les réponses du 03/12, sur les prérequis du tier 2
 
-Tranchées le 03/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/5u26LR8MwWGPKkb7c21mM9> (privée ; copie dans [`docs/presentations/2026-12-03_vague_5_prerequis/`](../presentations/2026-12-03_vague_5_prerequis/index.html)) : les prérequis 1 et 3 de la [fiche de la vague 5](../chantier_bestiaire/vague_5_tier_2.md), seize questions posées sur le code de `main` relevé le même jour. Toutes suivent la recommandation. Les icônes et les couleurs des maquettes sont des propositions : la spec les fixe.
+Tranchées le 03/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/5u26LR8MwWGPKkb7c21mM9> (privée ; copie dans [`docs/presentations/2026-12-03_vague_5_prerequis/`](../presentations/2026-12-03_vague_5_prerequis/index.html)) : les prérequis 1 et 3 de la [fiche de la vague 5](../chantiers/chantier_bestiaire/vague_5_tier_2.md), seize questions posées sur le code de `main` relevé le même jour. Toutes suivent la recommandation. Les icônes et les couleurs des maquettes sont des propositions : la spec les fixe.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -300,7 +300,7 @@ Tranchées le 04/12 par le propriétaire (« Tout recommandé »), sur la page <
 
 ### 1.18. Les réponses du 04/12, sur la liste du tier 3
 
-Tranchées le 04/12 par le propriétaire, en conversation et sans maquettes, aucune des deux n'étant visuelle : le prérequis 1 de la [fiche de la vague 6](../chantier_bestiaire/vague_6_tier_3.md), la liste et les familles. La Gargouille à phases est une proposition de la séance, choisie contre une liste de six sans elle.
+Tranchées le 04/12 par le propriétaire, en conversation et sans maquettes, aucune des deux n'étant visuelle : le prérequis 1 de la [fiche de la vague 6](../chantiers/chantier_bestiaire/vague_6_tier_3.md), la liste et les familles. La Gargouille à phases est une proposition de la séance, choisie contre une liste de six sans elle.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -309,7 +309,7 @@ Tranchées le 04/12 par le propriétaire, en conversation et sans maquettes, auc
 
 ### 1.19. Les réponses du 05/12, sur les prérequis du tier 3
 
-Tranchées le 05/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/EqEb1xX3uS3T432zCfG4Sd> (privée ; copie dans [`docs/presentations/2026-12-05_vague_6_questions_p/`](../presentations/2026-12-05_vague_6_questions_p/index.html)), qui garde les options, les raisons et les maquettes : le prérequis 3 de la [fiche de la vague 6](../chantier_bestiaire/vague_6_tier_3.md), plus une question (Q3) tirée de sa tâche à risque. Toutes suivent la recommandation.
+Tranchées le 05/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/EqEb1xX3uS3T432zCfG4Sd> (privée ; copie dans [`docs/presentations/2026-12-05_vague_6_questions_p/`](../presentations/2026-12-05_vague_6_questions_p/index.html)), qui garde les options, les raisons et les maquettes : le prérequis 3 de la [fiche de la vague 6](../chantiers/chantier_bestiaire/vague_6_tier_3.md), plus une question (Q3) tirée de sa tâche à risque. Toutes suivent la recommandation.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -323,7 +323,7 @@ Tranchées le 05/12 par le propriétaire (« Tout recommandé »), sur la page <
 
 ### 1.20. Les réponses du 05/12, sur le fichier de lot du tier 3
 
-Tranchées le 05/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/PvPo21JMD4iPZLaPXNvJru> (privée ; copie dans [`docs/presentations/2026-12-05_vague_6_questions_lot/`](../presentations/2026-12-05_vague_6_questions_lot/index.html)) : les cinq questions P nées du [fichier de lot de la vague 6](../chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md) (§6, P1 à P5), qui en garde les options. Toutes suivent la recommandation.
+Tranchées le 05/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/PvPo21JMD4iPZLaPXNvJru> (privée ; copie dans [`docs/presentations/2026-12-05_vague_6_questions_lot/`](../presentations/2026-12-05_vague_6_questions_lot/index.html)) : les cinq questions P nées du [fichier de lot de la vague 6](../chantiers/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md) (§6, P1 à P5), qui en garde les options. Toutes suivent la recommandation.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -335,7 +335,7 @@ Tranchées le 05/12 par le propriétaire (« Tout recommandé »), sur la page <
 
 ### 1.21. Les réponses des 06 et 07/12, sur le cadrage de la difficulté
 
-Tranchées les 06 et 07/12 par le propriétaire, une question à la fois, sur le [rapport des trois runs du journal](06-12-2026_rapport_journal_de_run_trois_runs_Opus5.md) (ses huit questions du §7 ont toutes une réponse), sur des tirages simulés hors du jeu et sur la présentation de la règle, <https://claude.ai/artifact/PjJdCrzMWn99Kw7BfgofXm> (privée). Elles sont la matière de la [vague 7](../chantier_bestiaire/vague_7_difficulte.md) (B64, B69). La règle discutée d'abord — un prix qui lit les intentions, une marche de +10 % par tier, des multiplicateurs gardés — a été remplacée en cours de séance par le moteur de B200, une idée du propriétaire : seules ses conclusions sont écrites ici. **Toutes les valeurs chiffrées sont des valeurs de départ**, que la vague calibre sur des tests réels, en jeu, avec le journal (B215).
+Tranchées les 06 et 07/12 par le propriétaire, une question à la fois, sur le [rapport des trois runs du journal](06-12-2026_rapport_journal_de_run_trois_runs_Opus5.md) (ses huit questions du §7 ont toutes une réponse), sur des tirages simulés hors du jeu et sur la présentation de la règle, <https://claude.ai/artifact/PjJdCrzMWn99Kw7BfgofXm> (privée). Elles sont la matière de la [vague 7](../chantiers/chantier_bestiaire/vague_7_difficulte.md) (B64, B69). La règle discutée d'abord — un prix qui lit les intentions, une marche de +10 % par tier, des multiplicateurs gardés — a été remplacée en cours de séance par le moteur de B200, une idée du propriétaire : seules ses conclusions sont écrites ici. **Toutes les valeurs chiffrées sont des valeurs de départ**, que la vague calibre sur des tests réels, en jeu, avec le journal (B215).
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -359,7 +359,7 @@ Tranchées les 06 et 07/12 par le propriétaire, une question à la fois, sur le
 
 ### 1.22. Les réponses du 08/12, sur le fichier de lot de la difficulté
 
-Tranchées le 08/12 par le propriétaire, sur la page <https://claude.ai/artifact/NSnsUzuMC6iX5N6JEfps2j> (privée ; copie dans [`docs/presentations/2026-12-07_vague_7_questions_lot/`](../presentations/2026-12-07_vague_7_questions_lot/index.html)) : les neuf questions P nées du [fichier de lot de la vague 7](../chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md) (§2.4, Q1 à Q9), qui en garde les options. Huit suivent la recommandation de la page ; Q2 la renverse et revient au choix du fichier. Toutes les valeurs restent des valeurs de départ (B215).
+Tranchées le 08/12 par le propriétaire, sur la page <https://claude.ai/artifact/NSnsUzuMC6iX5N6JEfps2j> (privée ; copie dans [`docs/presentations/2026-12-07_vague_7_questions_lot/`](../presentations/2026-12-07_vague_7_questions_lot/index.html)) : les neuf questions P nées du [fichier de lot de la vague 7](../chantiers/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md) (§2.4, Q1 à Q9), qui en garde les options. Huit suivent la recommandation de la page ; Q2 la renverse et revient au choix du fichier. Toutes les valeurs restent des valeurs de départ (B215).
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -401,7 +401,7 @@ Tranchée le 08/12 par le propriétaire, au vu du quatrième playtest et des cou
 
 ### 1.25. Les réponses du 11/12, sur les prérequis du tier 4
 
-Tranchées le 11/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/DPbfhgQ1ysyvj3kfB17yjR> (privée ; copie dans [`docs/presentations/2026-12-10_vague_8_prerequis/`](../presentations/2026-12-10_vague_8_prerequis/index.html)), qui garde les options, les raisons et les maquettes : les prérequis 1 et 3 de la [fiche de la vague 8](../chantier_bestiaire/vague_8_tier_4.md), plus une question (Q7) née de la livraison des sprites. Toutes suivent la recommandation. Les valeurs sont des points de départ (B215), calculées sur le moteur de B229 : m = 9,4 au combat normal de l'acte 16.
+Tranchées le 11/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/DPbfhgQ1ysyvj3kfB17yjR> (privée ; copie dans [`docs/presentations/2026-12-10_vague_8_prerequis/`](../presentations/2026-12-10_vague_8_prerequis/index.html)), qui garde les options, les raisons et les maquettes : les prérequis 1 et 3 de la [fiche de la vague 8](../chantiers/chantier_bestiaire/vague_8_tier_4.md), plus une question (Q7) née de la livraison des sprites. Toutes suivent la recommandation. Les valeurs sont des points de départ (B215), calculées sur le moteur de B229 : m = 9,4 au combat normal de l'acte 16.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -472,7 +472,7 @@ Comme en §1.26 à §1.29, **le mouvement, les durées et les couleurs font foi 
 
 ### 1.31. Les réponses du 12/12, sur le fichier de lot du tier 4
 
-Tranchées le 12/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/NDTZvjxqEXy6DY5akxAzGE> (privée ; copie dans [`docs/presentations/2026-12-12_vague_8_questions_lot/`](../presentations/2026-12-12_vague_8_questions_lot/index.html)) : les trois questions P nées du [fichier de lot de la vague 8](../chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md) (§2.4, P1 à P3), qui en garde les options. Toutes suivent la recommandation.
+Tranchées le 12/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/NDTZvjxqEXy6DY5akxAzGE> (privée ; copie dans [`docs/presentations/2026-12-12_vague_8_questions_lot/`](../presentations/2026-12-12_vague_8_questions_lot/index.html)) : les trois questions P nées du [fichier de lot de la vague 8](../chantiers/chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md) (§2.4, P1 à P3), qui en garde les options. Toutes suivent la recommandation.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -484,14 +484,14 @@ Tranchées le 12/12 par le propriétaire (« Tout recommandé »), sur la page <
 
 | N° | Décision | Date |
 |:---|:---|:---|
-| **B269** | *Tranche le prérequis 1 de la vague 9 ; complète B5, B164, B185 et B237.* **Le tier 5 compte cinq ennemis**, ceux proposés le 27/07 : la Liche mineure, le Béhémoth de guerre, le Cavalier de la mort, la Chimère trifrons et le Dragon juvénile. Leurs familles, leurs valeurs et les autres questions P de la [fiche de la vague 9](../chantier_bestiaire/vague_9_tier_5.md) restent ouvertes ; leurs sprites peuvent se produire. | 12/12 |
+| **B269** | *Tranche le prérequis 1 de la vague 9 ; complète B5, B164, B185 et B237.* **Le tier 5 compte cinq ennemis**, ceux proposés le 27/07 : la Liche mineure, le Béhémoth de guerre, le Cavalier de la mort, la Chimère trifrons et le Dragon juvénile. Leurs familles, leurs valeurs et les autres questions P de la [fiche de la vague 9](../chantiers/chantier_bestiaire/vague_9_tier_5.md) restent ouvertes ; leurs sprites peuvent se produire. | 12/12 |
 | **B270** | *Amende B269.* **Le Bourreau remplace le Béhémoth de guerre au tier 5.** Le Béhémoth a la carrure et le design d'un boss, plutôt que d'un ennemi de tier 5 (le propriétaire, sur les inspirations qu'il a regardées) ; parmi cinq figures de dark fantasy proposées (le Bourreau, le Minotaure, le Troll des tourbières, le Gardien des tombes, le Vampire), le propriétaire retient le Bourreau : un géant cagoulé à la hache d'exécution, dont la hache levée dit le coup qui vient. **Il garde le rôle du Béhémoth** : des PV énormes, une attaque massive tous les deux tours, annoncée ; la question de l'annonce à deux tours le suit. Son nom en jeu, sa famille et ses valeurs restent des questions P de la vague 9. | 13/12 |
 | **B271** | *Amende B269.* **Le Golem runique remplace la Chimère trifrons au tier 5.** La chimère du mythe, une bête à trois têtes, a la carrure d'un boss plutôt que d'un ennemi de tier 5, comme le Béhémoth de B270 (le propriétaire, au premier bloc de son brief) ; parmi cinq figures de dark fantasy proposées (le Chasseur de sorcières, l'Alchimiste dément, le Golem runique, le Lieur d'éléments, le Démon enchaîné), le propriétaire retient le Golem runique : un golem de pierre taillée, trois runes gravées dans le torse, une par élément, dont une s'allume à chaque tour. **Il garde le rôle de la Chimère** : trois intentions en alternance, Feu, Gel, Foudre (#5, pose d'une charge). **Sa taille est le risque à tenir** : il ne doit pas lire comme un boss, ce qui se juge dans l'arc. Son nom en jeu, sa famille et ses valeurs restent des questions P de la vague 9. **Son design a changé pendant la production du sprite** (le propriétaire, 14/12) : un golem moine en terre cuite, assis en lotus, les bras ouverts, un trio de boules Feu, Gel, Foudre au-dessus de chaque paume, animé par le moteur, à la place des runes du torse ; [son brief](../../art_src/sprites/golem/tier_5/golem_runique_brief.md). | 13/12 |
 | **B272** | *Amende B269.* **Le Démon enchaîné remplace le Dragon juvénile au tier 5** (le propriétaire, qui ne veut pas du dragon). Parmi cinq figures de dark fantasy proposées pour son rôle (le Wendigo, le Démon enchaîné, l'Abomination recousue, le Loup-garou mi-changé, le Flagellant), le propriétaire retient le Démon enchaîné, déjà proposé le 13/12 (B271) : un démon de taille humaine, entravé de chaînes et de fers. **Il garde le rôle du Dragon** : la rage sous 50 % de ses PV, écrite comme une phase (#15) ; ses chaînes qui cèdent au seuil racontent le passage, que le moteur pourra montrer. **Sa taille est le risque à tenir,** comme pour le Golem runique : un ennemi, pas un boss. Son nom en jeu, sa famille et ses valeurs restent des questions P de la vague 9. **Amendé le même jour par le propriétaire, pendant la production du sprite : deux seuils et trois sprites au lieu d'une rage à 50 %** : à genoux et enchaîné à pleine vie ; debout, encore enchaîné, après 1/3 de ses PV perdus ; déchaîné après 2/3 ; [son brief](../../art_src/sprites/demon/tier_5/demon_enchaine_brief.md). | 14/12 |
 
 ### 1.33. Les réponses du 15/12, sur les prérequis du tier 5
 
-Tranchées le 15/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/7RuTLbg98SaE4zFmamhxVC> (privée ; copie dans [`docs/presentations/2026-12-15_vague_9_prerequis/`](../presentations/2026-12-15_vague_9_prerequis/index.html)), qui garde les options, les raisons et les maquettes : le prérequis 3 de la [fiche de la vague 9](../chantier_bestiaire/vague_9_tier_5.md), les familles et les noms laissés ouverts par B269 à B272, et une question (Q8) née de la livraison des sprites. Les valeurs sont des points de départ (B215), calculées sur le moteur de B229 : m = 19 au combat normal de l'acte 21. Aucun run n'a encore mesuré la fin de partie : elles sont calées sur le tier 4, pas sur un jeu testé à cet acte (B235).
+Tranchées le 15/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/7RuTLbg98SaE4zFmamhxVC> (privée ; copie dans [`docs/presentations/2026-12-15_vague_9_prerequis/`](../presentations/2026-12-15_vague_9_prerequis/index.html)), qui garde les options, les raisons et les maquettes : le prérequis 3 de la [fiche de la vague 9](../chantiers/chantier_bestiaire/vague_9_tier_5.md), les familles et les noms laissés ouverts par B269 à B272, et une question (Q8) née de la livraison des sprites. Les valeurs sont des points de départ (B215), calculées sur le moteur de B229 : m = 19 au combat normal de l'acte 21. Aucun run n'a encore mesuré la fin de partie : elles sont calées sur le tier 4, pas sur un jeu testé à cet acte (B235).
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -508,7 +508,7 @@ Tranchées le 15/12 par le propriétaire (« Tout recommandé »), sur la page <
 
 ### 1.34. Les réponses du 15/12, sur le fichier de lot du tier 5
 
-Tranchées le 15/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/12WQBbMfPGQoYGViuH3m4J> (privée ; copie dans [`docs/presentations/2026-12-15_vague_9_questions_lot/`](../presentations/2026-12-15_vague_9_questions_lot/index.html)) : les quatre questions nées du [fichier de lot de la vague 9](../chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md) (§2.4, P1 à P3 et Q4), qui en garde les options. Toutes suivent la recommandation.
+Tranchées le 15/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/12WQBbMfPGQoYGViuH3m4J> (privée ; copie dans [`docs/presentations/2026-12-15_vague_9_questions_lot/`](../presentations/2026-12-15_vague_9_questions_lot/index.html)) : les quatre questions nées du [fichier de lot de la vague 9](../chantiers/chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md) (§2.4, P1 à P3 et Q4), qui en garde les options. Toutes suivent la recommandation.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -525,7 +525,7 @@ Tranchées par le propriétaire pendant la production des sprites des boss, men�
 | N° | Décision | Date |
 |:---|:---|:---|
 | **B288** | *Complète B47 et B69.* **Les boss vont par biome.** La forêt, le seul biome de la `0.7.0`, en a **trois**, tirés **au hasard**, sans lien avec la récompense du nœud. Les autres biomes, et leurs boss, se font entre la `0.7.0` et la `0.8.0`. | 15/12 |
-| **B289** | *Complète B288.* **Les trois boss de la forêt** : la **Mère des araignées**, le **Roi des slimes** et le **Seigneur cornu**, un esprit des bois. Leurs sprites, livrés les 15 et 16/12, sont au [catalogue des ennemis](../chantier_bestiaire/catalogue_ennemis.md) (§7). | 15/12 |
+| **B289** | *Complète B288.* **Les trois boss de la forêt** : la **Mère des araignées**, le **Roi des slimes** et le **Seigneur cornu**, un esprit des bois. Leurs sprites, livrés les 15 et 16/12, sont au [catalogue des ennemis](../chantiers/chantier_bestiaire/catalogue_ennemis.md) (§7). | 15/12 |
 | **B290** | *Complète B289.* **Les œufs de la Mère des araignées sont des ennemis** : ils apparaissent en combat et le joueur peut les attaquer. Elle ne les porte pas sur elle, et ils ont leur propre sprite, la Couvée, en trois versions de 3, 4 et 5 œufs. | 15/12 |
 | **B291** | *Complète B289.* **Aucun sprite intermédiaire d'animation pour les boss de la `0.7.0`.** Ils se feront avec les animations, là où un mouvement en aura besoin pour être fluide. | 15/12 |
 | **B292** | *Amende B102 et B103 pour les boss.* **La barre d'un boss s'affiche en haut de l'écran**, au centre, où il n'y a rien aujourd'hui : son nom, sa vie, sa marque et son intention quittent le dessus de sa tête. Les ennemis qui l'accompagnent, la Couvée comprise, gardent leur pile ordinaire. *La raison, par le calcul, pas encore vue en jeu :* l'arc (`arc_layout.dart`) réserve 56 pixels en haut et 159 au-dessus de chaque ennemi, et réduit **tout le groupe** quand l'un dépasse, soit 315 pixels de haut au plus au centre, en 1080p ; la Mère (639 × 384) s'afficherait à 82 % et le Roi (619 × 387) à 81 %. Sans cette pile, avec 10 pixels de marge, la borne passe à 464 pixels : les trois boss s'affichent à leur taille, à la place ordinaire, et le Seigneur cornu, d'abord dessiné à 490, est refait à 464. Écarté : descendre les boss sur l'arc, où la barre de vie du héros leur couvre les pieds. | 16/12 |
@@ -558,7 +558,7 @@ Tranchés par le propriétaire avant la fiche de la vague 10, une question à la
 
 ### 1.37. Les réponses du 16/12, sur le fichier de lot des boss
 
-Tranchées le 16/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/683qZTan3j55UQ58kkLnZZ> (privée ; copie dans [`docs/presentations/2026-12-16_vague_10_questions_lot/`](../presentations/2026-12-16_vague_10_questions_lot/index.html)) : les quatre questions nées du [fichier de lot de la vague 10](../chantier_bestiaire/spec/vague_10_boss_lourd_spec.md) (§2.5), qui en garde les options. B316 à B318 répondent, le même jour, à trois questions que la vérification de ce fichier a soulevées. Toutes suivent la recommandation.
+Tranchées le 16/12 par le propriétaire (« Tout recommandé »), sur la page <https://claude.ai/artifact/683qZTan3j55UQ58kkLnZZ> (privée ; copie dans [`docs/presentations/2026-12-16_vague_10_questions_lot/`](../presentations/2026-12-16_vague_10_questions_lot/index.html)) : les quatre questions nées du [fichier de lot de la vague 10](../chantiers/chantier_bestiaire/spec/vague_10_boss_lourd_spec.md) (§2.5), qui en garde les options. B316 à B318 répondent, le même jour, à trois questions que la vérification de ce fichier a soulevées. Toutes suivent la recommandation.
 
 | N° | Décision | Date |
 |:---|:---|:---|
@@ -572,7 +572,7 @@ Tranchées le 16/12 par le propriétaire (« Tout recommandé »), sur la page <
 
 ### 1.8. L'histoire de l'ordre des vagues
 
-Pour mémoire : seule la dernière ligne vaut, et le [README du chantier](../chantier_bestiaire/README.md) en tient les numéros.
+Pour mémoire : seule la dernière ligne vaut, et le [README du chantier](../chantiers/chantier_bestiaire/README.md) en tient les numéros.
 
 | Date | Décision | L'ordre qu'elle posait |
 |:---|:---|:---|
@@ -588,13 +588,13 @@ Pour mémoire : seule la dernière ligne vaut, et le [README du chantier](../cha
 
 ## 2. Ce qui reste à trancher
 
-Chaque point est repris, sous « Prérequis », par la fiche de la vague qui en a besoin ([`docs/chantier_bestiaire/`](../chantier_bestiaire/README.md)) — sauf les lieux, qui n'ont pas encore de fiche.
+Chaque point est repris, sous « Prérequis », par la fiche de la vague qui en a besoin ([`docs/chantiers/chantier_bestiaire/`](../chantiers/chantier_bestiaire/README.md)) — sauf les lieux, qui n'ont pas encore de fiche.
 
 - **La difficulté** (B64, B69) : son cadrage est clos les 06 et 07/12 (B199 à B215, §1.21) ; l'instrument de mesure proposé à l'audit est abandonné (B215). Ne restent que les valeurs — la courbe du budget, les poids des tiers, la courbe de vie, la part du champion, les doses en douceur, la table d'XP —, que la vague 7 calibre sur des tests réels.
 - **La vague du visuel** : toutes ses questions sont tranchées (B72 à B82, puis B83 à B89 sur sa spec, le 25/11). Le décor de forêt est validé depuis le 24/11 (`art_src/decors/forest/combat/`, [workflow des décors](../../art_src/docs/workflow_decor.md)) ; les cinq cadres, produits le même jour (B81) et corrigés le 25/11 (B82, `art_src/cadres/`), sont validés par le propriétaire le 25/11, avec les trois fonds de fenêtre de forêt (`art_src/fonds/forest/`). Rien ne reste ouvert pour cette vague ; hors d'elle, le décor du repos (B76). *Depuis le 28/11, les cadres et les fonds de fenêtre ne s'affichent plus (B101), et les trois décors de combat sont refaits sur le gabarit de perspective (B111, B112) ; la forêt du jeu est l'arène des pins (B116).*
 - **La riposte** (B71) : un jet par coup ou par carte ; ce qui compte comme une attaque du héros ; si elle s'ajoute à ce que le slime pose en attaquant (B53) ou le remplace ; ce que le joueur en lit ; quel ennemi contre-attaquera en dégâts.
 - **Les lieux** (biomes, P-12), après `0.7.0` (B69) : leur modèle — un lieu par acte, ou par créature —, leur nombre, leur lien avec les familles et les boss. Un cadrage propre.
-- **Les boss** : leur cadrage est ouvert le 15/12 avec le propriétaire, avant la fiche de leur vague. Le biome, les trois boss de la forêt, les œufs, les sprites et la barre sont tranchés (B288 à B292, §1.35), comme les mécanismes et les phases des trois boss (B293 à B305, §1.36), leur tirage (B306), leur courbe de force (B307), leurs valeurs de départ (B308), le dessin de leur barre (B309) et ce que leur fait le Gel (B310, B311). Leur [fiche de vague](../chantier_bestiaire/vague_10_boss.md) est écrite. Reste ouvert : le nombre de boss des autres biomes.
+- **Les boss** : leur cadrage est ouvert le 15/12 avec le propriétaire, avant la fiche de leur vague. Le biome, les trois boss de la forêt, les œufs, les sprites et la barre sont tranchés (B288 à B292, §1.35), comme les mécanismes et les phases des trois boss (B293 à B305, §1.36), leur tirage (B306), leur courbe de force (B307), leurs valeurs de départ (B308), le dessin de leur barre (B309) et ce que leur fait le Gel (B310, B311). Leur [fiche de vague](../chantiers/chantier_bestiaire/vague_10_boss.md) est écrite. Reste ouvert : le nombre de boss des autres biomes.
 - **La mise en scène** (B99 à B117) : la copie de sauvegarde du LoRA elusarca, à ranger hors du dossier de ComfyUI, à un endroit que le propriétaire choisira (B98) ; les créatures plus sombres que les autres, sans liseré ni règle de décor pour le moment, à reprendre quand la première sera produite. Les héros sont refaits dans la mise en scène (B115).
 
 - Une proposition du cadrage, sans numéro : l'invocation et le lien s'écrivent en données, pour toute famille, de façon symétrique (le héros pourrait un jour invoquer). Les deux autres sont tranchées (B172, B173), comme les deux places de la meute (B174) et le prix de l'alpha (B175).
@@ -622,13 +622,13 @@ Lu le 21/11 sur `8d544a3d`. À revérifier par commande avant de s'y appuyer.
 
 **La méthode** est celle du chantier précédent — [ADR-102](../../.obsidian_vault/_adr/), ADR-103, [ADR-108](../../.obsidian_vault/_adr/ADR-108-methode-par-vagues-calibree-plans-de-decisions-sans-simulation.md), ADR-113 et les cinq amendements d'[ADR-120](../../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D1 —, avec le cycle et les gabarits du [fichier d'orchestration](01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) §3 à §6, lus pour ce chantier. Les propositions non adoptées d'ADR-120 (D3, D4) ne s'appliquent pas ; R31 non plus : la vague garde sa spec. Autonomie : `strict`.
 
-**Depuis le 22/11, le déroulé vit dans [`docs/chantier_bestiaire/`](../chantier_bestiaire/README.md)** (B45) : le journal, les fiches des vagues et des tiers, le catalogue des mécanismes, celui des ennemis, et la méthode lue pour ce chantier. Ce §4 garde, pour mémoire, les arrêts et la fiche de la vague 1.
+**Depuis le 22/11, le déroulé vit dans [`docs/chantiers/chantier_bestiaire/`](../chantiers/chantier_bestiaire/README.md)** (B45) : le journal, les fiches des vagues et des tiers, le catalogue des mécanismes, celui des ennemis, et la méthode lue pour ce chantier. Ce §4 garde, pour mémoire, les arrêts et la fiche de la vague 1.
 
 **Trois écarts, décidés par le propriétaire le 21/11** : la session de cadrage orchestre elle-même la première vague ; la branche part de `fix/s9-phase-ennemie-apres-victoire` (`8d544a3d`) et non de `main`, si bien que la correction S9 sort avec `0.6.1` ; la porte d'entrée ne contrôle donc ni la fusion d'une vague précédente ni la CI.
 
 ### 4.1. Le journal
 
-Il a déménagé dans le [README du chantier](../chantier_bestiaire/README.md), §4.
+Il a déménagé dans le [README du chantier](../chantiers/chantier_bestiaire/README.md), §4.
 
 **Arrêts** : le 21/11, à la spec, après le troisième tour de vérification — il reste un constat moyen de classe T, et l'autonomie est `strict` ; onze questions visibles du joueur (31 à 41 du deck, [fichier de vérifications](../superpowers/specs/2026-11-21-p05-interface-des-ennemis-design-verifications.md) §2) attendaient aussi le propriétaire. **Levé le même jour** : le propriétaire répond aux onze questions (B31 à B41), accepte les corrections recommandées du troisième tour et accorde un quatrième tour, différentiel. **Second arrêt le même jour** : le quatrième tour rend « à corriger » pour un constat moyen de classe T, né de la correction précédente ; la correction recommandée est appliquée, non revérifiée ; le propriétaire dit si la vague passe au plan ou refait un tour. **Levé** : il choisit le plan ; la fiche, tâche à risque, y est écrite en entier et rejouée par son vérificateur.
 

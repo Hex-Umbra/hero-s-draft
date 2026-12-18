@@ -6,13 +6,13 @@ intentions, B99), branche `feat/v0.6.3-langage-des-intentions`
 
 Chantier ROADMAP : **P-05** « Bestiaire ». Les décisions font foi dans le
 [cadrage du bestiaire](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1 (B94 à B117, §1.10) ;
-la fiche de la vague est [`docs/chantier_bestiaire/vague_3bis_mise_en_scene.md`](../../chantier_bestiaire/vague_3bis_mise_en_scene.md) ;
+la fiche de la vague est [`docs/chantiers/chantier_bestiaire/vague_3bis_mise_en_scene.md`](../../chantiers/chantier_bestiaire/vague_3bis_mise_en_scene.md) ;
 sa matière, l'[étude du plateau sans fond ni cadre](../../possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_etude_plateau_sans_cadre_Opus5.md),
 le [rapport du code](../../possible_upgrades/27-11-2026_plateau_sans_cadre/rapports/rapport_code.md) et les maquettes de la
 [présentation](../../possible_upgrades/27-11-2026_plateau_sans_cadre/27-11-2026_ennemis_sans_fond_ni_cadre_Opus5.html)
 (diapositives 53 à 74), dont les scripts portent les mesures (`…/maquettes/`). La méthode est celle du
 [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md),
-§3 à §6, lu pour ce chantier ([README du chantier](../../chantier_bestiaire/README.md), en tête).
+§3 à §6, lu pour ce chantier ([README du chantier](../../chantiers/chantier_bestiaire/README.md), en tête).
 
 > **Ce que le lot livre, en une phrase.** Rien ne change à ce que les ennemis font ; ils se posent nus sur le décor
 > de forêt — l'arène des pins —, en arc autour du héros, à un pixel d'écran par pixel d'art en 1080p, placés par le

@@ -2,7 +2,7 @@
 
 **Branche** : `feat/v0.6.4-bestiaire-tier-1` (la même que la vague 4) · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B146 à B163, §1.14, §1.15) · **Spec** : [sélection du héros](../specs/2026-12-02-p05-selection-du-heros-design.md) ([vérifications](../specs/2026-12-02-p05-selection-du-heros-design-verifications.md)) · **Plan** : [un seul](../plans/2026-12-02-p05-selection-du-heros.md) ([vérifications](../plans/2026-12-02-p05-selection-du-heros-verifications.md)) · **Questions du propriétaire** : [maquettes](../../presentations/2026-12-02_vague_4bis_questions_p/index.html)
 
-*Ce compte rendu a été ouvert le 02/12, à la fin de l'implémentation du plan. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantier_bestiaire/README.md).*
+*Ce compte rendu a été ouvert le 02/12, à la fin de l'implémentation du plan. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantiers/chantier_bestiaire/README.md).*
 
 ## 0. Pour le propriétaire
 

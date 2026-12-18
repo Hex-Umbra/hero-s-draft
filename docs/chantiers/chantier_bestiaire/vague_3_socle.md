@@ -1,6 +1,6 @@
 # Vague 3 — `0.6.3` — le socle : le langage des intentions
 
-> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Née le 23/11 de la coupe de la fiche du tier 1 (B62) : le langage des intentions se livre seul, avant tout ennemi neuf. Les chemins et les lignes de code sont **à revérifier, pas à croire** : ils datent du 22/11, sur `main` à `59bfb150`.
+> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Née le 23/11 de la coupe de la fiche du tier 1 (B62) : le langage des intentions se livre seul, avant tout ennemi neuf. Les chemins et les lignes de code sont **à revérifier, pas à croire** : ils datent du 22/11, sur `main` à `59bfb150`.
 >
 > **Depuis le 28/11, la vague 3 a une seconde partie**, la mise en scène, sous la même version et sur la même branche (B99) : sa fiche est [`vague_3bis_mise_en_scene.md`](vague_3bis_mise_en_scene.md). Cette fiche-ci reste celle de la première partie, livrée sur branche le 27/11.
 
@@ -32,7 +32,7 @@ Celle de l'orchestration §3.1, sur la vague 2 : fusionnée, `v0.6.2` posé sur 
 - **Le tour ennemi** : `TurnPhaseManager.resolveEnemyIntent` (`lib/game/controllers/combat/turn_phase_manager.dart`), `status_effect_processor.dart`, `lib/game/systems/charge_rules.dart`, `combat_controller.dart` (les `EntityStats` d'un ennemi, semées depuis sa donnée), et la phase ennemie de `lib/game/heros_draft_game.dart`.
 - **Les lecteurs d'une intention** : `intent_pips.dart`, `enemy_sheet_view.dart`, `enemy_intents_panel.dart`, `lib/models/data/model_extensions.dart`, `lib/game/systems/status_readout.dart`, le tutoriel des intentions (`lib/tutorial/widgets/tutorial_enemy_intents_widget.dart`).
 - **Les outils** : l'onglet Ennemi de l'éditeur de contenu (`lib/services/content_editor/entity_descriptor.dart`).
-- **La doc** : le cadrage §1 à §3, le [catalogue des mécanismes](catalogue_mecanismes.md) ; ADR-061 (les stratégies d'effet), ADR-121 ; les fiches [`_rules/02-5`](../../.obsidian_vault/_rules/02-5-bestiaire.md), [`_rules/03-3`](../../.obsidian_vault/_rules/03-3-pipeline-de-degats-centralise.md), [`_patterns/03-4`](../../.obsidian_vault/_patterns/03-4-effectresolver-resolution-d-effets-de-cartes.md).
+- **La doc** : le cadrage §1 à §3, le [catalogue des mécanismes](catalogue_mecanismes.md) ; ADR-061 (les stratégies d'effet), ADR-121 ; les fiches [`_rules/02-5`](../../../.obsidian_vault/_rules/02-5-bestiaire.md), [`_rules/03-3`](../../../.obsidian_vault/_rules/03-3-pipeline-de-degats-centralise.md), [`_patterns/03-4`](../../../.obsidian_vault/_patterns/03-4-effectresolver-resolution-d-effets-de-cartes.md).
 
 ## La spec doit fixer
 

@@ -1,6 +1,6 @@
 # Vague 9 — `0.6.9` — le tier 5 : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 9](../vague_9_tier_5.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 15/12 sur `feat/v0.6.9-bestiaire-tier-5` (`ebc0011b`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B273 à B286 ; maquettes sur la [page des prérequis](../../presentations/2026-12-15_vague_9_prerequis/index.html). Hors du lot : « Ne pas absorber » de la fiche, et le vieillissement d'une Puissance de 99 tours (`entity_stats.dart:174-187`).
+> Fichier de lot de la [fiche de la vague 9](../vague_9_tier_5.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 15/12 sur `feat/v0.6.9-bestiaire-tier-5` (`ebc0011b`). Décisions acquises : le [cadrage](../../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B273 à B286 ; maquettes sur la [page des prérequis](../../../presentations/2026-12-15_vague_9_prerequis/index.html). Hors du lot : « Ne pas absorber » de la fiche, et le vieillissement d'une Puissance de 99 tours (`entity_stats.dart:174-187`).
 >
 > **Deux parties.** Partie 1 : le soin de soi, l'élan, la marque, leur lecture à l'écran, les outils. Partie 2, les cinq ennemis : fichiers, sprites, textes, tirages. La partie 1 est faite (§5) ; les tâches de la partie 2, écrites après elle (README §6.2), sont au §5 bis. Les lignes de code citées en §2.1, §2.2 et §6 sont celles d'`ebc0011b`, avant la partie 1 ; en §2.3, §3 et §5 bis, celles d'aujourd'hui.
 >
@@ -86,7 +86,7 @@ T : tranchée par les huit filtres (orchestration §5), confirmée par l'orchest
 
 ### 2.4. Les textes retenus
 
-Tous les textes neufs (B284 ; [page des questions](../../presentations/2026-12-15_vague_9_questions_lot/index.html)). Trois règles, relevées dans l'ARB :
+Tous les textes neufs (B284 ; [page des questions](../../../presentations/2026-12-15_vague_9_questions_lot/index.html)). Trois règles, relevées dans l'ARB :
 
 - **La fiche dit l'infobulle sans « À son tour, {ennemi} »** · *On its turn, {enemy}*, la majuscule au verbe (`sheetIntentAttack`, `sheetIntentHeal`…).
 - **Les espaces sont ordinaires**, devant « ; », « : » et « PV » : aucun des deux ARB n'a d'insécable. Une exception : le « ; » de la ligne d'aide de la marque, que sa maquette a montré seul en début de ligne, suit une espace insécable (U+00A0).

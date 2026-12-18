@@ -2,7 +2,7 @@
 
 **Branche** : `feat/v0.6.3-langage-des-intentions`, la même que la vague 3 · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B94 à B127, §1.10 et §1.11) · **Spec** : [mise en scène](../specs/2026-11-29-p05-mise-en-scene-design.md) ([vérifications](../specs/2026-11-29-p05-mise-en-scene-design-verifications.md)) · **Plans** : [partie 1](../plans/2026-11-29-p05-mise-en-scene-partie-1.md) ([vérifications](../plans/2026-11-29-p05-mise-en-scene-partie-1-verifications.md)) · partie 2 à écrire · **Questions du propriétaire** : [maquettes](../../presentations/2026-11-29_vague_3bis_questions_p/index.html)
 
-*Ce compte rendu a été ouvert le 29/11, à la fin du plan de la partie 1. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantier_bestiaire/README.md). La première partie de la vague, le langage des intentions, a son propre [compte rendu](2026-11-27-bestiaire-vague-3-compte-rendu.md).*
+*Ce compte rendu a été ouvert le 29/11, à la fin du plan de la partie 1. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantiers/chantier_bestiaire/README.md). La première partie de la vague, le langage des intentions, a son propre [compte rendu](2026-11-27-bestiaire-vague-3-compte-rendu.md).*
 
 ## 0. Pour le propriétaire
 

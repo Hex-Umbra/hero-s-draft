@@ -5,9 +5,9 @@ Statut : **Conception** — vague 2 du chantier du bestiaire (`0.6.2`), branche 
 
 Chantier ROADMAP : **P-05** « Bestiaire », et **P-08** « Cadre d'ennemi », que ce lot clôt. Les décisions font foi
 dans le [cadrage du bestiaire](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1 ; la fiche
-de la vague est [`docs/chantier_bestiaire/vague_2_visuel.md`](../../chantier_bestiaire/vague_2_visuel.md) ; la
+de la vague est [`docs/chantiers/chantier_bestiaire/vague_2_visuel.md`](../../chantiers/chantier_bestiaire/vague_2_visuel.md) ; la
 méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md),
-§3 à §6, lu pour ce chantier ([README du chantier](../../chantier_bestiaire/README.md), en tête).
+§3 à §6, lu pour ce chantier ([README du chantier](../../chantiers/chantier_bestiaire/README.md), en tête).
 
 > **Ce que le lot livre, en une phrase.** Rien ne change à ce que les ennemis font ; chaque ennemi s'affiche dans
 > le cadre de son tier, une gravure épineuse ajourée qui grossit de tier en tier autour d'une fenêtre de 64 × 96
@@ -306,7 +306,7 @@ qui annonçait ce chemin.
 | Frontière | État | Réglé par |
 |:---|:---|:---|
 | `0.6.1` → `0.6.2` | La carte peinte entière, 100 × 140 unités, à l'échelle continue, le boss à × 1,25, la fiche à × 1,25 ; le décor `bg_dungeon.png` étiré | Ce lot |
-| `0.6.2` → `0.6.4` à `0.6.6` | **Les anciens sprites dans les cadres** (B61, B52), recadrés et lissés : le Slime et le Gobelin jusqu'en `0.6.3`, le Squelette jusqu'en `0.6.4`, l'Orc jusqu'en `0.6.5` ([README du chantier](../../chantier_bestiaire/README.md), §3) | La vague de chaque tier, qui remplace le `sprite.png` ; le recadrage part avec le dernier (§5.4) |
+| `0.6.2` → `0.6.4` à `0.6.6` | **Les anciens sprites dans les cadres** (B61, B52), recadrés et lissés : le Slime et le Gobelin jusqu'en `0.6.3`, le Squelette jusqu'en `0.6.4`, l'Orc jusqu'en `0.6.5` ([README du chantier](../../chantiers/chantier_bestiaire/README.md), §3) | La vague de chaque tier, qui remplace le `sprite.png` ; le recadrage part avec le dernier (§5.4) |
 | `0.6.2` → `0.6.4` | **Le fond de fenêtre est dormant** : la peinture recadrée d'un ancien sprite est opaque et le couvre en entier. Il se dessine, il ne se voit pas. Le premier sprite neuf, en vague 4, le montre | Vague 4 |
 | `0.6.2` → `0.6.4` | La rangée est écrite pour six places ; le combat n'en remplit que cinq | Vague 4 |
 | `0.6.2` → après `0.7.0` | Un seul lieu ; la couture des autres écrans sans image (A6) | P-12 ; le décor de chaque écran, hors vague |
@@ -345,9 +345,9 @@ Et les mesures que la fiche demande en plus :
 **Trois prémisses de documents sont fausses**, relevées pour `memory-bank-sync` et l'orchestrateur : la
 [DA évolutive](../../possible_upgrades/07-11-2026_direction_artistique_evolutive_cartes_Opus5.md), §16.2, donne à
 une créature « 3 pixels d'écran en 1080p (×6) », que B72 remplace par un pixel ; le
-[README du chantier](../../chantier_bestiaire/README.md), §1, fait voir au joueur de `0.6.2` chaque ennemi « sur un
+[README du chantier](../../chantiers/chantier_bestiaire/README.md), §1, fait voir au joueur de `0.6.2` chaque ennemi « sur un
 fond de forêt », et la fiche de la vague elle-même, « sa créature sur un fond »
-([`vague_2_visuel.md:91`](../../chantier_bestiaire/vague_2_visuel.md)) : ce fond est dormant en `0.6.2`, les anciens
+([`vague_2_visuel.md:91`](../../chantiers/chantier_bestiaire/vague_2_visuel.md)) : ce fond est dormant en `0.6.2`, les anciens
 sprites le couvrent (§2.1).
 
 ---

@@ -2,7 +2,7 @@
 
 **Branche** : `feat/v0.6.2-cadres-et-decors` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B66 à B89) · **Spec** : [cadres et décors](../specs/2026-11-25-p05-cadres-et-decors-design.md) ([vérifications](../specs/2026-11-25-p05-cadres-et-decors-design-verifications.md)) · **Plan** : [cadres et décors](../plans/2026-11-25-p05-cadres-et-decors.md) ([vérifications](../plans/2026-11-25-p05-cadres-et-decors-verifications.md))
 
-*Ouvert le 25/11, à la fin du plan. Méthode : le [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) §3 à §6, lu pour ce chantier par son [README](../../chantier_bestiaire/README.md).*
+*Ouvert le 25/11, à la fin du plan. Méthode : le [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) §3 à §6, lu pour ce chantier par son [README](../../chantiers/chantier_bestiaire/README.md).*
 
 ## 0. Pour le propriétaire
 

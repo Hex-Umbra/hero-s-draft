@@ -1,6 +1,6 @@
 # Vague 10 — `0.7.0` — les boss
 
-> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 16/12, à la fin du cadrage des boss avec le propriétaire (B288 à B292, §1.35 ; B293 à B311, §1.36). Complétée le même jour, après une relecture du code de `0.6.9`.
+> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 16/12, à la fin du cadrage des boss avec le propriétaire (B288 à B292, §1.35 ; B293 à B311, §1.36). Complétée le même jour, après une relecture du code de `0.6.9`.
 
 **Poids** : lourd, à confirmer au triage (README §6.1) — un fichier de lot, deux parties (les mécanismes, la carte et la barre, puis les trois boss).
 
@@ -27,7 +27,7 @@
 
 1. **La liste des boss** : trois, pour la forêt (B288, B289).
 2. **Les sprites** (B51) : la Mère, le Roi, le Seigneur et les trois versions de la Couvée, livrés les 15 et 16/12 ([catalogue des ennemis](catalogue_ennemis.md), §7). Aucun sprite intermédiaire d'animation (B291). L'araignée et les trois petits slimes ont déjà le leur en jeu.
-3. **Les réponses du propriétaire** (classe P), sur [maquettes](../presentations/2026-12-16_vague_10_boss/) :
+3. **Les réponses du propriétaire** (classe P), sur [maquettes](../../presentations/2026-12-16_vague_10_boss/) :
    - **les mécanismes et les phases** des trois boss (B293 à B305) ;
    - **le tirage et la carte** (B306), maquette `tirage.png` ;
    - **la courbe de force** (B307) et **les valeurs de départ** (B308) ;

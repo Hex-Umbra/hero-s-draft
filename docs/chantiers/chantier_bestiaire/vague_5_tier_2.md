@@ -1,6 +1,6 @@
 # Vague 5 — `0.6.5` — le tier 2
 
-> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11, avant les vagues 2 à 4 : **la spec de la vague 3 aura fixé le format des intentions** sur lequel celle-ci s'écrit, celle de la vague 2 le placement où la meute se pose, celle de la vague 4 la demi-place — relis-les avant tout, et revérifie chaque chemin.
+> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11, avant les vagues 2 à 4 : **la spec de la vague 3 aura fixé le format des intentions** sur lequel celle-ci s'écrit, celle de la vague 2 le placement où la meute se pose, celle de la vague 4 la demi-place — relis-les avant tout, et revérifie chaque chemin.
 
 **Poids** : lourd — une spec, deux parties (les mécanismes, puis les ennemis).
 
@@ -34,7 +34,7 @@
    - **le choix d'intention et la lisibilité** : le panneau annonce l'intention un tour avant (vague 1) — une intention tirée au hasard reste-t-elle annoncée, et une intention sous condition dit-elle sa condition ;
    - le « +1 » de B6, si une intention du tier 2 a trois effets (B56).
 
-**Posés sur maquettes le 03/12**, avec options et recommandations, sur le code de `main` relevé le même jour : [`docs/presentations/2026-12-03_vague_5_prerequis/`](../presentations/2026-12-03_vague_5_prerequis/index.html), publiée en privé, <https://claude.ai/artifact/5u26LR8MwWGPKkb7c21mM9>. Seize questions, Q1a à Q1c (prérequis 1) et Q3a à Q3m (prérequis 3). Deux s'ajoutent à la liste ci-dessus : l'armure d'un ennemi, qui ne retombe jamais aujourd'hui (Q3b, le Golem), et les effets de mort d'un rat invoqué (Q3l, le piège du marqueur). Le « +1 » de B6 reste reporté : aucune intention proposée n'a trois effets. **Tranchés le même jour par le propriétaire, « Tout recommandé » : B164 à B179** ([cadrage, §1.16](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md)). Avec les sept sprites livrés les 01 et 02/12 (prérequis 2), **les trois prérequis sont remplis** ; la liste des ennemis, leurs familles et leurs valeurs sont au [catalogue des ennemis](catalogue_ennemis.md), §3.
+**Posés sur maquettes le 03/12**, avec options et recommandations, sur le code de `main` relevé le même jour : [`docs/presentations/2026-12-03_vague_5_prerequis/`](../../presentations/2026-12-03_vague_5_prerequis/index.html), publiée en privé, <https://claude.ai/artifact/5u26LR8MwWGPKkb7c21mM9>. Seize questions, Q1a à Q1c (prérequis 1) et Q3a à Q3m (prérequis 3). Deux s'ajoutent à la liste ci-dessus : l'armure d'un ennemi, qui ne retombe jamais aujourd'hui (Q3b, le Golem), et les effets de mort d'un rat invoqué (Q3l, le piège du marqueur). Le « +1 » de B6 reste reporté : aucune intention proposée n'a trois effets. **Tranchés le même jour par le propriétaire, « Tout recommandé » : B164 à B179** ([cadrage, §1.16](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md)). Avec les sept sprites livrés les 01 et 02/12 (prérequis 2), **les trois prérequis sont remplis** ; la liste des ennemis, leurs familles et leurs valeurs sont au [catalogue des ennemis](catalogue_ennemis.md), §3.
 
 ## Porte d'entrée
 

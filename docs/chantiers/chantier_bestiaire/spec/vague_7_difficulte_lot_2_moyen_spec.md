@@ -1,6 +1,6 @@
 # Vague 7 — `0.6.7` — la difficulté sans budget : fichier de lot 2
 
-> Second lot de la [fiche de la vague 7](../vague_7_difficulte.md) ([README](../README.md) §6.3), après le [lot 1](vague_7_difficulte_lourd_spec.md), livré sur la même branche. **Poids : moyen — S2, S5, S7** (une règle neuve de mise à l'échelle ; données, modèle, contrôleur, journal et onglet de debug ; le schéma de `encounters.json`, que les vagues 8 et 9 reprendront). S4 absent : l'instance perd un champ sauvegardé, mais les sauvegardes sont jetables avant la `1.0`. Écrit le 08/12 sur `feat/v0.6.7-difficulte` (`d3355927`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.24, **B229 à B233** (l. 393-397), et ce qu'elles gardent : B226 à B228 (l. 383-385), B225 (l. 382), B208 (l. 351), B210 (l. 353), B217, B218 (l. 367-368). Le moteur remplacé : [ADR-134](../../../.obsidian_vault/_adr/ADR-134-le-moteur-de-la-difficulte.md), points 2, 3 et 8.
+> Second lot de la [fiche de la vague 7](../vague_7_difficulte.md) ([README](../README.md) §6.3), après le [lot 1](vague_7_difficulte_lourd_spec.md), livré sur la même branche. **Poids : moyen — S2, S5, S7** (une règle neuve de mise à l'échelle ; données, modèle, contrôleur, journal et onglet de debug ; le schéma de `encounters.json`, que les vagues 8 et 9 reprendront). S4 absent : l'instance perd un champ sauvegardé, mais les sauvegardes sont jetables avant la `1.0`. Écrit le 08/12 sur `feat/v0.6.7-difficulte` (`d3355927`). Décisions acquises : le [cadrage](../../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.24, **B229 à B233** (l. 393-397), et ce qu'elles gardent : B226 à B228 (l. 383-385), B225 (l. 382), B208 (l. 351), B210 (l. 353), B217, B218 (l. 367-368). Le moteur remplacé : [ADR-134](../../../../.obsidian_vault/_adr/ADR-134-le-moteur-de-la-difficulte.md), points 2, 3 et 8.
 >
 > **Hors du lot** : le calibrage des valeurs (B215) ; les boss écrits (vague 10) ; les fiches de règles, l'ADR et la note de version, qui suivent la livraison (§5, « Après le lot »).
 
@@ -152,7 +152,7 @@ Dans l'ordre ; chaque tâche finit sur `dart analyze` propre et `flutter test` v
 
 ### Tâche 3 — Le catalogue et le contrôle
 
-- **Fichiers** : `docs/chantier_bestiaire/catalogue_mecanismes.md`.
+- **Fichiers** : `docs/chantiers/chantier_bestiaire/catalogue_mecanismes.md`.
 - **Comportement** : le mécanisme 2 du catalogue marqué retiré (C16).
 - **Vérification** : `flutter test` (toute la suite), `dart analyze`, puis `grep -rnE "budgetAt|nodeBudget|basePrice\(|equivalentAct|[sS]hareWeights|carriesEffect|priced|xpPerBudget|goldPerBudget|budgetPerPlace" lib test` vide (la boutique garde son `basePrice`, sans parenthèse).
 

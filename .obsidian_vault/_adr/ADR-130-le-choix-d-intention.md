@@ -9,7 +9,7 @@ description: How an enemy chooses its intent (P-05 wave 5) — two optional inte
 ✅ Accepté — 2026-12-04 (P-05, le bestiaire ; décisions du propriétaire **B166**, **B171** et **B180**
 au [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.16 et §1.17 —
 « Tout recommandé » ; avec B68, B70 et B141, qu'elles tranchent ou bornent). **Vague 5 du
-[chantier du bestiaire](../../docs/chantier_bestiaire/README.md), le tier 2, livrée sur la branche
+[chantier du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md), le tier 2, livrée sur la branche
 `feat/v0.6.5-bestiaire-tier-2` le 2026-12-04 ; testée et validée par le propriétaire le 2026-12-04,
 fusionnée dans `main` le 2026-12-04 par la PR #67 (`68ab6834`), taguée `v0.6.5` sur ce commit, CI de
 `main` et release vertes — close, constatée le 2026-12-04.** [Spec](../../docs/superpowers/specs/2026-12-03-p05-bestiaire-tier-2-design.md)

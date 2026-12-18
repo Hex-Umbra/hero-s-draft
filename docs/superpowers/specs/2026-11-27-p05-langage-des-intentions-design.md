@@ -5,9 +5,9 @@ Statut : **Conception** — vague 3 du chantier du bestiaire (`0.6.3`), branche 
 
 Chantier ROADMAP : **P-05** « Bestiaire ». Les décisions font foi dans le
 [cadrage du bestiaire](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1 ; la fiche de la vague
-est [`docs/chantier_bestiaire/vague_3_socle.md`](../../chantier_bestiaire/vague_3_socle.md) ; la méthode est celle du
+est [`docs/chantiers/chantier_bestiaire/vague_3_socle.md`](../../chantiers/chantier_bestiaire/vague_3_socle.md) ; la méthode est celle du
 [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md),
-§3 à §6, lu pour ce chantier ([README du chantier](../../chantier_bestiaire/README.md), en tête).
+§3 à §6, lu pour ce chantier ([README du chantier](../../chantiers/chantier_bestiaire/README.md), en tête).
 
 > **Ce que le lot livre, en une phrase.** Une intention ennemie devient une liste d'effets écrite avec les clés des
 > effets de cartes, chaque effet portant sa cible vue de son lanceur ; un interprète côté ennemi la résout sur les
@@ -680,7 +680,7 @@ Slime, son attaque de 4.
 
 ## 7. Ce que le format suppose des suites
 
-Les mécanismes #2 à #20, hors #3, #17 et #19, du [catalogue](../../chantier_bestiaire/catalogue_mecanismes.md), P-09, P-14 et P-44 lot 2
+Les mécanismes #2 à #20, hors #3, #17 et #19, du [catalogue](../../chantiers/chantier_bestiaire/catalogue_mecanismes.md), P-09, P-14 et P-44 lot 2
 s'écriront dans ce format. **Rien de ce tableau n'est construit.** Ce qu'il attend des vagues suivantes — la
 borne de A5 portée à deux, des lignes de `castable`, une branche d'`ApplyStatusStrategy`, un contexte de résolution
 (#6, #8), une clé de nom — sont des **extensions prévues par le format**, et non une « reprise du format des

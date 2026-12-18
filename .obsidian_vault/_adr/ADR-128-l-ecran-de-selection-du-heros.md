@@ -9,12 +9,12 @@ description: The hero selection screen (P-05 wave 4 bis) — one screen chooses 
 ✅ Accepté — 2026-12-02 (P-05, le bestiaire ; décisions du propriétaire **B146 à B153** au
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.14, données
 les 01 et 02/12 sur les maquettes, et **B154 à B163**, §1.15, tranchées le 02/12 sur maquettes —
-« Tout recommandé »). **Vague 4 bis du [chantier du bestiaire](../../docs/chantier_bestiaire/README.md),
+« Tout recommandé »). **Vague 4 bis du [chantier du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md),
 la sélection du héros, seconde partie de la vague 4 (B146) — livrée sur la branche
 `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du
 propriétaire.** Rien n'en est dans `main`. Ce n'est pas du bestiaire : un écran du jeu, placé dans
 ce chantier pour sortir avec la vague 4.
-[Fiche de vague](../../docs/chantier_bestiaire/vague_4bis_selection_du_heros.md) ;
+[Fiche de vague](../../docs/chantiers/chantier_bestiaire/vague_4bis_selection_du_heros.md) ;
 [spec](../../docs/superpowers/specs/2026-12-02-p05-selection-du-heros-design.md) (arbitrages A1 à
 A23, O1 à O4, quatre tours, un arrêt sur dix questions P et la correction V3-1, levés le 02/12) ;
 [plan](../../docs/superpowers/plans/2026-12-02-p05-selection-du-heros.md) (D1 à D13, PO1 à PO3, deux

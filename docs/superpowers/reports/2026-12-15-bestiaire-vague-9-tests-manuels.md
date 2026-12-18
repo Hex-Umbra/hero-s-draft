@@ -1,6 +1,6 @@
 # Vague 9 — `0.6.9` — le tier 5 — tests manuels
 
-**Branche** : `feat/v0.6.9-bestiaire-tier-5` · **Compte rendu** : [2026-12-15-bestiaire-vague-9-compte-rendu.md](2026-12-15-bestiaire-vague-9-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md), §4 (les risques)
+**Branche** : `feat/v0.6.9-bestiaire-tier-5` · **Compte rendu** : [2026-12-15-bestiaire-vague-9-compte-rendu.md](2026-12-15-bestiaire-vague-9-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantiers/chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md), §4 (les risques)
 **Testé le** : <JJ/MM/AAAA>, sur `<sha>`, sur Windows (`flutter run -d windows`)
 **Résultat** : <K> ✅ · <L> ❌ · <M> non testés (T1 à T17)
 

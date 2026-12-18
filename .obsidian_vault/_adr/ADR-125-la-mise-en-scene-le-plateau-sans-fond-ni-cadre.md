@@ -8,7 +8,7 @@ description: The staging (P-05 bestiary, wave 3 bis, second part of wave 3) — 
 
 ✅ Accepté — 2026-11-30 (P-05, le bestiaire ; décisions du propriétaire B94 à B117 au cadrage, §1.10,
 et B118 à B127 sur la spec, §1.11, tranchées sur maquettes le 29/11). **Vague 3 bis du
-[chantier du bestiaire](../../docs/chantier_bestiaire/README.md), la mise en scène, seconde partie de
+[chantier du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md), la mise en scène, seconde partie de
 la vague 3, sous sa version et sur sa branche (B99) : livrée sur la branche
 `feat/v0.6.3-langage-des-intentions`, en attente du test, de la PR, de la fusion et du tag du
 propriétaire.** Rien n'en est dans `main`. **Testée et validée par le propriétaire le 2026-11-30
@@ -36,7 +36,7 @@ médaillons et aux entités), **[ADR-109](ADR-109-signatures-hors-du-deck.md)** 
 **[ADR-114](ADR-114-les-evolutions-de-signature.md)** (la barre de signatures devient des médaillons et
 un détail). Chacun de ces ADR ne change que de Statut.
 
-**Fusionné dans `main` le 2026-11-30 par la PR #64** (commit de fusion `6a4e8ee1`), avec la vague 3 entière, et tagué sur ce commit le même jour ; CI de `main` verte sur `1eabd370` et release verte — constaté le 2026-12-01 à la porte d'entrée de la vague 4 ([README du chantier](../../docs/chantier_bestiaire/README.md), §4).
+**Fusionné dans `main` le 2026-11-30 par la PR #64** (commit de fusion `6a4e8ee1`), avec la vague 3 entière, et tagué sur ce commit le même jour ; CI de `main` verte sur `1eabd370` et release verte — constaté le 2026-12-01 à la porte d'entrée de la vague 4 ([README du chantier](../../docs/chantiers/chantier_bestiaire/README.md), §4).
 
 **Point 5 amendé par [ADR-129](ADR-129-les-mecanismes-du-tier-2.md)**, son point 11 (B184, qui amende
 B104 ; tranchée le 2026-12-04 aux tests de la vague 5, fusionnée dans `main` le

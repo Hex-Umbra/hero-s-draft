@@ -1,6 +1,6 @@
 # Vague 7 — `0.6.7` — la refonte de la difficulté
 
-> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 23/11 (B64, B69) ; **complétée le 07/12**, quand le cadrage de la difficulté s'est clos (B199 à B215, §1.21), sur le [rapport des trois runs du journal](../possible_upgrades/06-12-2026_rapport_journal_de_run_trois_runs_Opus5.md). Revérifie chaque chemin avant de t'y appuyer.
+> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 23/11 (B64, B69) ; **complétée le 07/12**, quand le cadrage de la difficulté s'est clos (B199 à B215, §1.21), sur le [rapport des trois runs du journal](../../possible_upgrades/06-12-2026_rapport_journal_de_run_trois_runs_Opus5.md). Revérifie chaque chemin avant de t'y appuyer.
 
 **Poids** : lourd — le moteur des rencontres se réécrit, la mise à l'échelle des ennemis change de source, le revenu d'XP et d'or aussi, et le champion d'élite demande une séquence à l'écran. L'orchestrateur le confirme à l'ouverture (README §6.1). Un fichier de lot, deux parties : **le moteur et le journal**, puis **le champion à l'écran**.
 
@@ -52,7 +52,7 @@ La porte d'entrée est celle de l'orchestration §3.1, sur la vague 6 ; la branc
 
 - **Le moteur** : `lib/game/systems/encounter_system.dart` (le budget, le nombre, les tiers, le partage) ; `lib/game/controllers/combat_controller.dart` (`scaledEnemy`) ; `lib/models/enemy_instance.dart` (`effectiveEffect`, les deux familles) ; `lib/models/data/enemy_data.dart` (le prix de base ; `xp` et `gold`, que B211 remplace) ; `lib/game/controllers/reward_controller.dart` (le revenu).
 - **Les données** : `assets/data/xp_curve.json` ; la courbe de vie des tiers et les poids de tier, en donnée ; la famille de chaque effet ; les champs `xp` et `gold` des fichiers d'ennemis.
-- **Le journal** : `tool/run_journal/difficulty_targets.json` et son [README](../../tool/run_journal/README.md) ; `lib/models/journal/` ; `lib/game/systems/journal/act_report_rules.dart` ; `lib/ui/widgets/debug/tabs/debug_journal_tab.dart`.
+- **Le journal** : `tool/run_journal/difficulty_targets.json` et son [README](../../../tool/run_journal/README.md) ; `lib/models/journal/` ; `lib/game/systems/journal/act_report_rules.dart` ; `lib/ui/widgets/debug/tabs/debug_journal_tab.dart`.
 - **Le champion** : `lib/game/components/entities/` (`enemy_card.dart`, `combat_health_bar.dart`) et la mise en place du plateau.
 
 ## Tâches à risque

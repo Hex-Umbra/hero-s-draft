@@ -1,6 +1,6 @@
 # Vague 9 — `0.6.9` — le tier 5
 
-> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11 ; placée le 23/11 après la refonte de la difficulté et le tier 4 (B69). **Mise à jour le 15/12**, sur le code de `main` après la vague 8, avec les réponses du propriétaire (B273 à B282, cadrage §1.33).
+> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11 ; placée le 23/11 après la refonte de la difficulté et le tier 4 (B69). **Mise à jour le 15/12**, sur le code de `main` après la vague 8, avec les réponses du propriétaire (B273 à B282, cadrage §1.33).
 
 **Poids** : lourd, à confirmer au triage (README §6.1) — un fichier de lot, deux parties (les mécanismes, puis les ennemis).
 
@@ -27,7 +27,7 @@
 
 1. **La liste des ennemis**, confirmée, réduite ou complétée par le propriétaire — **fait le 12/12** : les cinq (B269) ; leurs familles et leurs noms le 15/12 (B274, B275).
 2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 5 du [catalogue des ennemis](catalogue_ennemis.md) à ✅. **Cinq sur cinq le 15/12 :** la Liche mineure, à `H9`, le Bourreau, à `H10`, et le Cavalier de la mort, à `H10`, le 13/12 ; le Golem runique, à `H5`, le 14/12 ; le Démon enchaîné, trois sprites à `H5`, `H6` et `H8`, un par phase, le 15/12. Les sprites se valident dans l'arc, sur les décors de leur lieu (B97) ; l'écusson et les gemmes du tier 5 sont dans `art_src/cadres/tier_5.aseprite` (B81, B102).
-3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient — **faites le 15/12** (cadrage §1.33), sur la [page des questions](../presentations/2026-12-15_vague_9_prerequis/index.html) :
+3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient — **faites le 15/12** (cadrage §1.33), sur la [page des questions](../../presentations/2026-12-15_vague_9_prerequis/index.html) :
    - **un tier 5 ou un boss** : un ennemi ordinaire ; le boss est unique (B273) ;
    - **la marque** : ce qu'elle est, quand elle frappe, ce qui l'efface (B276), comment elle se lit (B277) ;
    - **le Bourreau** : annoncé deux tours avant (B278) ; **la Liche** : de l'Armure (B279) ; **le Démon** : ses trois phases (B280) ;

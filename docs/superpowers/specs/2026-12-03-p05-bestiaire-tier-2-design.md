@@ -6,7 +6,7 @@ Statut : **Conception** — vague 5 du chantier du bestiaire (`0.6.5`), branche 
 Chantier ROADMAP : **P-05** « Bestiaire ». Les décisions font foi dans le
 [cadrage du bestiaire](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1 (B1 à B179, dont §1.16,
 B164 à B179, les réponses du 03/12 aux prérequis de cette vague) ; la fiche de la vague est
-[`docs/chantier_bestiaire/vague_5_tier_2.md`](../../chantier_bestiaire/vague_5_tier_2.md) ; les maquettes tranchées sont
+[`docs/chantiers/chantier_bestiaire/vague_5_tier_2.md`](../../chantiers/chantier_bestiaire/vague_5_tier_2.md) ; les maquettes tranchées sont
 la [page des prérequis](../../presentations/2026-12-03_vague_5_prerequis/index.html) (Q1a à Q3m). Le socle est la
 [spec du langage des intentions](2026-11-27-p05-langage-des-intentions-design.md) et
 [ADR-124](../../../.obsidian_vault/_adr/ADR-124-le-langage-des-intentions.md), le plateau celle de la
@@ -16,7 +16,7 @@ la [page des prérequis](../../presentations/2026-12-03_vague_5_prerequis/index.
 [ADR-127](../../../.obsidian_vault/_adr/ADR-127-les-mecanismes-du-tier-1.md) ; la règle d'un combat fini est
 [ADR-122](../../../.obsidian_vault/_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md). La méthode est celle du
 [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md),
-§3 à §6, lu pour ce chantier ([README du chantier](../../chantier_bestiaire/README.md), en tête).
+§3 à §6, lu pour ce chantier ([README du chantier](../../chantiers/chantier_bestiaire/README.md), en tête).
 
 > **Ce que le lot livre, en une phrase.** Une attaque peut porter **plusieurs coups**, résolus un à un ; un ennemi peut
 > **briser l'armure** du héros sans toucher ses PV ; **Faiblesse et Vulnérable** se posent sur le héros comme le Poison ;
@@ -999,7 +999,7 @@ filet se ré-enregistrent avec son fichier repris ; chaque ligne qui bouge s'exp
 | **ADR-129 « les mécanismes du tier 2 »** — plusieurs coups et leur plancher (A1 à A5) ; le Brise-armure (A6 à A8) ; Faiblesse et Vulnérable posés sur le héros (A9, A10) ; la durée des statuts en deux familles (A11, B167) ; l'armure d'un ennemi qui retombe (A12, A13, B168) ; l'invocation — l'effet `summon` et sa résolution, le marqueur, l'empreinte et le prix, la place et l'ordre de l'arc, l'intention de l'invoqué et `phaseActorIds`, les gardes (A14 à A22) ; la meute — le trait `pack`, la Puissance, le compte et le rôle sur l'instance, les traits sans chance (A23 à A25). **Complète ADR-127** (les traits, la place et le plateau) et **ADR-122** (les invariants de l'invocation) ; la table `castable` étendue (`break_armor`, `summon`, la ligne des statuts posés) **complète ADR-124** | `memory-bank-sync` |
 | **ADR-130 « le choix d'intention »** — `weight`, `when`, `can_summon`, le dé, la règle dite par la fiche et les clés de nom de P1 (A26 à A29). **Complète ADR-124** (le format d'une intention) | `memory-bank-sync` |
 | Fiches : [`_rules/02-5`](../../../.obsidian_vault/_rules/02-5-bestiaire.md) (dix-sept ennemis, coups multiples, Brise-armure, invocation, meute, choix d'intention) ; [`_rules/04-00`](../../../.obsidian_vault/_rules/04-00-alterations-d-etat-statuts.md) (le vieillissement en deux familles, B167 ; Faiblesse et Vulnérable posés par un ennemi) ; [`_rules/03-3`](../../../.obsidian_vault/_rules/03-3-pipeline-de-degats-centralise.md) (la valeur d'un coup multiple sans plancher, A2, et la boucle d'un coup par coup dans `StrikeHeroStrategy`, A3, qui périment sa valeur unique passée au pipeline) ; [`_rules/03-2`](../../../.obsidian_vault/_rules/03-2-gestion-de-l-armure.md) (l'armure d'un ennemi qui retombe, le Brise-armure) ; [`_rules/02-6`](../../../.obsidian_vault/_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) (l'empreinte, le prix d'un invocateur, un chef de meute à l'écran) ; [`_rules/03-14`](../../../.obsidian_vault/_rules/03-14-couts-combines-croissance-et-multi-coups.md) (les coups multiples d'un ennemi) ; les motifs du flux d'un tour (`_patterns/07-00`) et de `CombatController` (`_patterns/02-2`), si la re-mesure les trouve périmés | `memory-bank-sync` |
-| [Le catalogue des ennemis](../../chantier_bestiaire/catalogue_ennemis.md) et celui des mécanismes : les lignes du tier 2 renvoient à leurs données | L'orchestrateur, en fin de vague (O3 ; O4 et O5 de la vague 4) ; ce n'est pas une tâche |
+| [Le catalogue des ennemis](../../chantiers/chantier_bestiaire/catalogue_ennemis.md) et celui des mécanismes : les lignes du tier 2 renvoient à leurs données | L'orchestrateur, en fin de vague (O3 ; O4 et O5 de la vague 4) ; ce n'est pas une tâche |
 | `docs/ROADMAP.md` | **Rien** : la ligne P-05 ne se ferme qu'à la clôture du chantier (O3 ; O4 et O5 de la vague 4) |
 | La note de version | Celle de la vague, écrite à la fin par `patch-notes-writer` — hors de cette spec |
 

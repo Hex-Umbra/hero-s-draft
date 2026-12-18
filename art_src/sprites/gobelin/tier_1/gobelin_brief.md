@@ -140,7 +140,7 @@ Tout ce qui suit, jusqu'à « Le Gobelin de Z-Image », décrit le Gobelin du 25
 - **Les pieds tombent-ils sur le sol ?** Oui : la bande d'ombre du code les pose sur le chemin.
 - **Le tier se lit-il ?** Le détail est simple, comme il convient au tier 1. **Mais le Gobelin est bien plus grand que le Squelette (tier 2) et que la Faucheuse (tier 3)** : il remplit 82 % de la hauteur et presque toute la largeur de la fenêtre. Le brief du premier essai voulait 50 % de la hauteur.
 
-**Design validé par le propriétaire le 25/11/2026, tel quel** : il garde sa taille, sans réduction ; la peau claire et la dague peu lisible ne sont pas reprises. La ligne du Gobelin passe à ✅ dans `docs/chantier_bestiaire/catalogue_ennemis.md`.
+**Design validé par le propriétaire le 25/11/2026, tel quel** : il garde sa taille, sans réduction ; la peau claire et la dague peu lisible ne sont pas reprises. La ligne du Gobelin passe à ✅ dans `docs/chantiers/chantier_bestiaire/catalogue_ennemis.md`.
 
 ### Le liseré, posé puis abandonné (25/11/2026)
 
