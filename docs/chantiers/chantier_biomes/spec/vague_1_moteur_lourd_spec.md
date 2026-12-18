@@ -1,6 +1,6 @@
 # Vague 1 — `0.7.1` — le moteur des biomes : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 1](../vague_1_moteur.md) ([README](../README.md) §6). **Poids : lourd — S2, S4, S5, S6, S7.** Écrit le 18/12/2026 sur `feat/v0.7.1-moteur-des-biomes` (`8e2f89f6`). Décisions acquises : M1 à M33 et A1 à A13 du [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Les questions, en images : [`2026-12-18_vague_1_questions_lot/index.html`](../../../presentations/2026-12-18_vague_1_questions_lot/index.html).
+> Fichier de lot de la [fiche de la vague 1](../vague_1_moteur.md) ([README](../README.md) §6). **Poids : lourd — S2, S4, S5, S6, S7.** Écrit le 18/12/2026 sur `feat/v0.7.1-moteur-des-biomes` (`8e2f89f6`). Décisions acquises : M1 à M36 et A1 à A13 du [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Les questions, en images : [`2026-12-18_vague_1_questions_lot/index.html`](../../../presentations/2026-12-18_vague_1_questions_lot/index.html).
 >
 > **Deux parties.** Partie 1 : le biome, donnée de la run. Partie 2 : la difficulté par niveau. Les décisions des deux sont ici ; les tâches, celles de la partie 1 seulement (§5).
 >
@@ -16,7 +16,7 @@ La même forêt, mais une run qui monte autrement : les ennemis du tier 2 arrive
 
 ### 2.1. Les questions au propriétaire, et ses réponses
 
-**Répondu le 18/12 : toutes les recommandations, K1 à K5 compris.** L'option marquée **(retenue)** est la règle ; chaque réponse est une décision du cadrage, citée au titre. Les chiffres sortent de [`valeurs_vague_1.py`](../../../presentations/2026-12-18_vague_1_questions_lot/valeurs_vague_1.py), ou d'un script jetable posé sur ses fonctions ; « PV / coup » est une moyenne par ennemi.
+**Répondu le 18/12 : toutes les recommandations, K1 à K5 compris.** L'option marquée **(retenue)** est la règle ; chaque réponse est une décision du cadrage, citée au titre. La vérification en a fait naître trois autres, répondues le 19/12 : M34 (L18), M35 (L23), M36 (L19). Les chiffres sortent de [`valeurs_vague_1.py`](../../../presentations/2026-12-18_vague_1_questions_lot/valeurs_vague_1.py), ou d'un script jetable posé sur ses fonctions ; « PV / coup » est une moyenne par ennemi.
 
 #### Q1 (D, amende M15) → **M25** — Le plancher de la promotion
 
@@ -38,7 +38,6 @@ Arrondi, M efface la promotion (à l'acte 11, le tier 1 vaut 5 avant comme aprè
 - **(a)** Garder l'arrondi.
 - **(b)** Ne plus arrondir M : les PV et les coups s'arrondissent déjà, une fois, à la fin. Un tier gravi ne vaut alors que 13 % de force à l'acte 4, 6 % à l'acte 10, 3 % à l'acte 20.
 - **(c) (retenue)** : ne plus arrondir M, **et donner à la promotion sa propre hausse** : par tier gravi, PV et Armure × 1,3, coups × 1,45, deux réglages en donnée. L'écart mesuré entre deux tiers, du tier 1 au tier 5, est de × 1,32 et × 1,48. Conforme à M16 et à A3 ; **amende aussi A7**, qui faisait passer la promotion par le seul terme de tier.
-- **(d)** Changer les poids des trois termes.
 
 | PV / coup | acte 2 | 4 | 5 | 10 | 16 | 20 | 21 | 25 |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -55,7 +54,6 @@ Arrondi, M efface la promotion (à l'acte 11, le tier 1 vaut 5 avant comme aprè
 M11 dit « et ainsi de suite ».
 
 - **(a) (retenue)** : la dernière ligne se répète, 40 / 40 / 20 ; le niveau monte déjà d'un cran par boucle. Une ligne s'ajoute en donnée.
-- **(b)** La ligne continue de glisser : 30 / 45 / 25, puis 20 / 50 / 30. Environ + 6 % de PV à l'acte 16, + 10 % à l'acte 25.
 
 #### Q4 (P) → **M28** — L'élite de l'acte 1
 
@@ -85,8 +83,7 @@ Un boss n'a pas de tier. S'il garde sa courbe d'aujourd'hui (PV × m², coups ×
 
 #### Q6 (P, O8) → **M30** — Les cibles du journal de run
 
-- **(a) (retenue)** : le mécanisme par acte reste ; **l'assouplissement de l'acte 2 disparaît**, parce que cet acte devient nettement plus dur (coups × 1,8), et celui de l'acte 1 reste. Le journal enregistre boucle, place, niveau et biome, pour que le calibrage tranche ensuite sur des runs.
-- **(b)** Des cibles par niveau ; **(c)** par boucle.
+- **(a) (retenue)** : le mécanisme par acte reste ; **l'assouplissement de l'acte 2 disparaît**, parce que cet acte devient nettement plus dur (coups × 1,9), et celui de l'acte 1 reste. Le journal enregistre boucle, place, niveau et biome, pour que le calibrage tranche ensuite sur des runs.
 
 #### Q7 (P) → **M31** — Le joueur lit-il le nom du lieu, ou son niveau, dès cette vague ?
 
@@ -101,15 +98,13 @@ M15 le définit sur « un acte **ordinaire** ». L'élite tire un tier plus haut
 | **(a) le plancher de l'acte (retenue)** | 7 | 13 | 20 | 11 | 5 | 11 | 5 |
 | (b) le plancher monte d'un tier avec l'élite | 16 | 29 | 29 | 34 | 34 | 34 | 34 |
 
-- **(a) (retenue)** : la lettre de M15. L'élite garde son sens dans les deux premières boucles : y voir les créatures du rang suivant. Le manque n'apparaît qu'après l'acte 13 ; les biomes y ajouteront les leurs.
-- **(b)** Plus varié, à force presque égale (acte 14 : 1 647 PV contre 1 695), mais l'élite de l'acte 1 sortirait un Gobelin promu à 164 PV.
+- **(a) (retenue)** : la lettre de M15. L'élite garde son sens dans les deux premières boucles : y voir les créatures du rang suivant. Le manque n'apparaît qu'après l'acte 13.
 
 #### Q9 (P, née en écrivant) → **M33** — La marque de tier d'un ennemi promu
 
 Sa marque, au-dessus de sa tête, lit aujourd'hui le tier de son fichier (`state_sync_system.dart:274-275`). Il n'en existe que cinq.
 
 - **(a) (retenue)** : la marque du tier **sous lequel il est tiré**, plafonnée à la plus haute, 5. M15 le veut « aussi fort » que ceux de ce tier : la marque l'annonce.
-- **(b)** La marque de son tier naturel : un Gobelin promu au tier 3 garderait sa marque 1, et le joueur le sous-estimerait.
 
 ### 2.2. Confirmés par le propriétaire le 18/12
 
@@ -137,11 +132,11 @@ T : tranchée par les huit filtres (orchestration §5).
 | L6 | Le tirage d'une boucle | T | Boucle 1 : l'ordre écrit. Les suivantes : à l'ouverture de leur première place, une permutation des cinq ids, équiprobable parmi celles dont le premier n'est pas le dernier de la boucle d'avant. La source de hasard est un paramètre | 1 (M1, M4, M21) |
 | L7 | **Une seule source** | T | **Une fonction de résolution**, un id de biome → le lieu joué, seul endroit du remplacement. `LocationCatalog.current` (`location_data.dart:51`) et `GameDataRegistry.currentBossIds` (`game_data_registry.dart:98`) disparaissent : le registre ne sait plus ce qu'est « le lieu courant ». Les deux providers dérivent du biome de la run et quittent `game_data_service.dart` pour la couche des contrôleurs | 1 (A4), 5 |
 | L8 | Les boss de la carte qui s'ouvre | T | `startNewRun` et `advanceToNextWorld` fixent **d'abord** le biome de l'acte qu'ils ouvrent, puis demandent **ses** boss au registre, sans passer par les providers : ceux-ci décrivent encore l'acte quitté (`map_progression_manager.dart:57-60`) et dépendraient de la run qui les lit. Biome, ordre, acte et carte s'écrivent en une fois | 1 (M5), 5 |
-| L9 | Un biome nul ou inconnu | T | Une `RunState` faite à la main, un id sorti de l'ordre : le lieu est le remplaçant. Sans registre chargé, ou sans lieu : nul, les écrans gardent leur fond d'origine | 1 (B76), 8 |
+| L9 | Un biome nul ou inconnu | T | Une `RunState` faite à la main, un id sorti de l'ordre : le lieu est le remplaçant. Sans registre chargé, sans lieu, **ou sans `encounterRules`** (nullable, `game_data_registry.dart:48`) : ni ordre ni biome, sans lever ; les écrans gardent leur fond d'origine, et la carte n'a pas de boss | 1 (B76), 8 |
 | L10 | Les biomes d'un ennemi | T | `locations` dans `enemy.json`, une liste non vide d'ids distincts — le mot du code, celui que `boss` désigne déjà. Refusée sur un boss et sur un `summonedOnly` (`enemy_data.dart:288-308`). **Son absence sur un ennemi ordinaire, un id sans dossier ou un biome de `pending` sont des fautes du registre**, à côté de `bossLocationFaults`, et non d'`EnemyData.fromJson` : des dizaines de fixtures lisent un ennemi sans registre. Un biome pas encore fait n'est pas admis : rien ne le jouerait | 1 (A1, A10), 5 |
 | L11 | Les 34 ennemis | T | Chacun écrit `["forest"]`. La Couvée et les trois boss n'écrivent rien. **En partie 1, le tirage ne lit pas cette liste** : elle se charge et se contrôle, la partie 2 la branche | 1 (A9), 7 |
 | L12 | Le préchargement | T | **Le risque de la fiche n'existe pas** : `HerosDraftGame` naît à chaque combat (`game_screen.dart:311`, ouvert par `map_screen.dart:462`), avec son propre cache, et `onLoad` attend le décor du lieu qu'on lui donne (`heros_draft_game.dart:780-784`). `imagesToPreload` cesse donc de citer le lieu (`game_data_registry.dart:121`) ; `LocationAssets.images`, sans lecteur, disparaît | 5, 8 |
-| L13 | Le menu de debug | T | Onglet Run : « Acte suivant » et « Acte (sans regenerer la carte) » restent ; le second ne touche pas au biome, qui est celui de la carte. S'ajoutent **« Aller à l'acte »**, qui régénère la carte (une boucle neuve tire son ordre), et **le choix du biome**, parmi les cinq ids : il échange sa place avec celui de l'acte, pour que la boucle reste une permutation, et régénère la carte. Une ligne dit boucle, place, biome et lieu joué | 7, 8 |
+| L13 | Le menu de debug | T | Onglet Run : « Acte suivant » et « Acte (sans regenerer la carte) » restent ; le second ne touche pas au biome, qui est celui de la carte. S'ajoutent **« Aller à l'acte »**, qui régénère la carte (une boucle neuve tire son ordre), et **le choix du biome**, parmi les cinq ids : il échange sa place avec celui de l'acte, pour que la boucle reste une permutation, et régénère la carte. Une ligne dit boucle, place, biome et lieu joué. « Aller à l'acte » clôt l'acte au journal de run comme `advanceToNextWorld` (`map_progression_manager.dart:55`) ; l'échange porte sur **la place de l'acte courant** ; vers une autre boucle, « le dernier de la boucle d'avant » est celui de l'ordre gardé | 7, 8 |
 | L14 | Les vieilles sauvegardes | T | Rien n'est fait pour elles, aucun test n'en parle | 1 (cadrage §5) |
 
 ### 2.4. Partie 2 — la difficulté par niveau
@@ -151,16 +146,16 @@ T : tranchée par les huit filtres (orchestration §5).
 | L15 | Les blocs d'`encounters.json` | T | Un par réglage (A2) : les niveaux des places et la montée par boucle ; la table des tiers, une ligne par boucle, en décalages relatifs au niveau ; le décalage de l'élite ; la part tirée partout, par boucle ; la force (trois poids, un diviseur) ; la promotion (deux facteurs) ; la force du boss (ses poids, son diviseur, ses deux exposants) ; les crans de k et leur pas. Partent : `coefficient` et `tiers`. **Refus** : autant de niveaux que de places dans l'ordre, des niveaux qui ne baissent pas, des parts positives de somme 1, une part tirée partout de 0 à 1 | 1 (A2, M13) |
 | L16 | Le niveau | P | 1, 2, 2, 3, 3 selon la place, + 1 par boucle accomplie | M10 |
 | L17 | Le tier d'un ennemi | P | Le tier **voulu** se tire dans la ligne de la boucle ; la part sous le tier 1 revient au tier 1, puis l'élite monte d'un tier (Q4). Au-delà de la dernière ligne, elle se répète (Q3) | M11, M14 |
-| L18 | Qui répond à un tier voulu | P | **Le tier effectif d'un ennemi = le plus grand de son tier naturel et du plancher de l'acte** (Q1, Q8). Répondent ceux dont le tier effectif est le tier voulu. **Un ennemi sous le plancher n'est jamais promu au-dessus du plancher** ; si personne ne répond, parce que le tier voulu dépasse l'échelle, répondent ceux du tier naturel le plus haut du jeu, promus jusqu'à lui (M17). **Plancher au-dessus de 5** (6 à l'acte 24, pour la première fois) : les 34 y sont promus et répondent au tier du plancher ; les tiers au-dessus ne prennent que les cinq du tier 5 | M15, M17 |
-| L19 | L'ordre du tirage, et une place trop petite | T | Par place, **M19 à la lettre** : le tier voulu, puis la provenance (le biome ou tous), puis l'ennemi, uniforme. L'empreinte filtre les candidats, comme aujourd'hui (`encounter_system.dart:293-297`). Aucun candidat du tier **dans le biome**, ou aucun qui tienne : les autres biomes, même tier. Aucun **nulle part** qui tienne : ce tier sort du tirage et les autres se partagent sa part, la règle d'aujourd'hui (`:341-343`). **Ce dernier cas ne peut pas arriver avec une donnée chargée** : K4 exige une créature d'une place par tier, et il reste toujours au moins une place entière. La loi des tiers n'est donc jamais faussée en silence | 1 (M19), 4 |
+| L18 | Qui répond à un tier voulu | P | **Le tier effectif d'un ennemi = le plus grand de son tier naturel et du plancher de l'acte** (Q1, Q8). Répondent ceux dont le tier effectif est le tier voulu. **Un ennemi sous le plancher n'est jamais promu au-dessus du plancher** ; si personne ne répond, parce que le tier voulu dépasse l'échelle, répondent ceux du tier naturel le plus haut du jeu, promus jusqu'à lui (M17). **Plancher au-dessus de 5** (6 à l'acte 24, pour la première fois) : les 34 y sont promus et répondent au tier du plancher ; les tiers au-dessus ne prennent que les cinq du tier 5 | M25, M17, M34 |
+| L19 | L'ordre du tirage, et une place trop petite | T | Par place, **M19 à la lettre** : le tier voulu, puis la provenance (le biome ou tous), puis l'ennemi, uniforme. L'empreinte filtre les candidats, comme aujourd'hui (`encounter_system.dart:293-297`). Aucun candidat du tier **dans le biome**, ou aucun qui tienne (M36) : les autres biomes, même tier. Aucun **nulle part** qui tienne : ce tier sort du tirage et les autres se partagent sa part, la règle d'aujourd'hui (`:341-343`). **Ce dernier cas n'arrive pas avec la donnée livrée** : K4 exige une créature d'une place par tier, et les empreintes livrées sont entières. Une créature d'une demi-place, que le chargeur admet, le rouvrirait : la vague qui en livre une le reprendra | 1 (M19), 4 |
 | L20 | « Tous les biomes » | P | Ceux de l'ordre qui existent, celui du lieu compris ; 0 % en boucle 1, puis 10 points par boucle, 100 % au plus. Le Vide en est exclu par construction (A11) | M18 |
 | L21 | La force d'un ennemi | P | M = (niveau + tier voulu + acte) / 3, **non arrondi** (Q2), à la place de m. Élite × 1,5, son ratio d'attaque 0,8 et champion × 1,5 inchangés (A8). **Elle dépend du tier : deux ennemis d'un même combat n'ont plus le même M** | M22, A7 |
-| L22 | La hausse de la promotion | P | Facteur ^ (tier voulu − tier naturel), sur les PV et la famille `hp` d'un côté, la frappe et la famille `attack` de l'autre — les deux coefficients d'`EnemyInstance` (`enemy_instance.dart:100-129`), les familles `_byFamily` comprises (`:250-253`). Poison et Feu, amortis, suivent √M sans la hausse ; les doux suivent k (K3) | Q2, M16, A3 |
-| L23 | Invoqués, entrants de phase, éclos | T | La force de leur invocateur, hausse comprise : le facteur se transmet partout où `coefficient` se transmet (`combat_controller.dart:98-106`, `:257-268`, `:435-445`) | 1 (B175, B307) |
+| L22 | La hausse de la promotion | P | Facteur ^ (tier voulu − tier naturel), sur les PV et la famille `hp` d'un côté, la frappe et la famille `attack` de l'autre — les deux coefficients d'`EnemyInstance` (`enemy_instance.dart:100-129`), les familles `_byFamily` comprises (`:250-253`). **La vue d'escorte d'un champion** refait ce calcul à part (`champion_reveal.dart:212-223`) et prend la hausse aussi : un champion promu existe dès l'acte 9 (M17). Poison et Feu, amortis, suivent √M sans la hausse ; les doux suivent k (K3) | Q2, M16, A3 |
+| L23 | Invoqués, entrants de phase, éclos | T | La force de leur invocateur, hausse comprise : le facteur se transmet partout où `coefficient` se transmet, **et avec lui les tiers gravis : leur marque est leur tier naturel, monté d'autant, 5 au plus (M35)** (`combat_controller.dart:98-106`, `:257-268`, `:435-445`) | 1 (B175, B307) |
 | L24 | L'ennemi du debug, le Gobelin du tutoriel | T | Seuls à un nœud : M de l'acte, au tier effectif de L18. Le Gobelin à l'acte 1 vaut 1 et sort identique ; le tutoriel n'en lit d'ailleurs que l'XP (`tutorial_fixtures.dart:64`) | 1 (C17) |
 | L25 | Le boss | P | Son M et sa courbe (Q5) ; k à l'acte même, ses petits à sa force | O4, B307 |
 | L26 | La récompense | T | Sa table et ses nœuds ne bougent pas. Le partage reste au prorata du coefficient, champion compris, **sans la hausse de la promotion** : la somme du nœud ne change pas | 1 (Q5), 8 |
-| L27 | Le journal de run | P | Le format change **une seule fois**, en partie 2. `encounter` porte biome, lieu joué, boucle, place et niveau, à la place du « m de l'acte » qui n'existe plus ; chaque ennemi, son tier naturel et le tier sous lequel il est tiré. `analyse_journal.py` lit l'ancien format et le neuf. Les cibles : Q6 | O8 |
+| L27 | Le journal de run | P | Le format change **une seule fois**, en partie 2. `encounter` porte biome, lieu joué, boucle, place et niveau, à la place du « m de l'acte » qui n'existe plus ; chaque ennemi, son tier naturel et le tier sous lequel il est tiré. `analyse_journal.py` lit l'ancien format et le neuf, **reconnu par sa clé `loop`** : il reconnaît aujourd'hui le format récent à la présence de `m` (`:185`), et lirait le neuf comme l'ancien. Les cibles : Q6 | O8 |
 
 ## 3. Ce qui ne doit pas changer
 
@@ -173,16 +168,17 @@ T : tranchée par les huit filtres (orchestration §5).
 | Le Puits d'échange, tous les trois actes | `map_content_placer_test.dart:8`, `:24` |
 | La courbe d'XP | `xp_curve_data_test.dart:32` ; `reward_controller_test.dart:274` |
 | La boutique, dont les raretés lisent l'acte (`shop_controller.dart:75-122`) | `shop_controller_test.dart`, ses cas à l'acte 3 (dès `:320`) |
-| Le butin, dont les raretés de relique lisent l'acte (`reward_controller.dart:138-146`) | `reward_controller_test.dart:378` |
+| Le butin, dont les raretés de relique lisent l'acte (`reward_controller.dart:138-146`) | Aucun test ne garde la règle (`reward_controller_test.dart:378` n'exige qu'une variété) ; le code n'est pas touché |
 | Un boss de son lieu par nœud, seul, sa récompense entière | `boss_map_test.dart` : `:56`, `:241`, `:255` ; `boss_reserve_test.dart` : `:97`, `:117` |
 | Ni boss ni invoqué au tirage | `boss_reserve_test.dart` : `:61`, `:67` |
 | Le plateau, la réserve, l'empreinte, le champion au milieu | `test/encounter_system_test.dart` : `:1209`, `:1232`, `:1269`, `:686` |
 | Un invoqué prend la force de son invocateur, un petit celle de son boss | `test/encounter_system_test.dart:664` ; `boss_curve_test.dart:236` |
 | La carte : dix étages, repos avant le sommet, quotas | `map_generator_test.dart` : `:6`, `:18`, `:133`, `:156` |
 | La sauvegarde, la carte et ses boss compris | `save_service_test.dart:81` ; `boss_map_test.dart:151` |
+| La vue d'escorte d'un champion : ses valeurs à la force d'une escorte | `champion_reveal_test.dart` |
 | Le Gobelin du tutoriel | `test/tutorial/tutorial_fixtures_test.dart:55` ; `test/encounter_system_test.dart:642` |
 
-**Les tests réécrits, leur règle gardée quand elle tient. En partie 1** : dans `location_catalog_test.dart`, `:50` et `:112` (deux lieux refusés, la règle qui tombe), `:32`, `:43`, `:98`, `:103` et `:126` (`current` et `images` disparaissent), et la fixture des autres, qui gagne `location.json` ; `game_data_registry_preload_test.dart:189` (le décor sort de la liste) ; `boss_map_test.dart:230` et `:234` (`currentBossIds`) ; `real_bundle_load_test.dart:25` (un fichier de plus). **En partie 2**, ceux qui décrivent m et les tiers par acte : `test/encounter_system_test.dart`, les groupes de `:243` et `:336`, et, pour leurs seules valeurs de m ou de tier par acte, `:479`, `:576`, `:664`, `:828`, `:972`, `:997`, `:1090`, `:1120` ; `boss_reserve_test.dart:109` ; `boss_curve_test.dart`, `:174`, `:236` ; `enemy_boss_data_test.dart:268` ; `encounter_rules_data_test.dart`, `:46`, `:65`, `:73`, `:122`, `:366` ; `real_bundle_load_test.dart:220`. Un chiffre livré ne s'y réaffirme pas (bestiaire §6.5, règle 2).
+**Les tests réécrits, leur règle gardée quand elle tient. En partie 1** : dans `location_catalog_test.dart`, `:50` et `:112` (deux lieux refusés, la règle qui tombe), `:32`, `:43`, `:98`, `:103` et `:126` (`current` et `images` disparaissent), et la fixture des autres, qui gagne `location.json` ; `game_data_registry_preload_test.dart:189` (le décor sort de la liste) ; `boss_map_test.dart:230` et `:234` (`currentBossIds`), et sa fixture, qui gagne des règles et un ordre pour que `:241` et `:255` tiennent ; `real_bundle_load_test.dart:25` (un fichier de plus). **En partie 2**, ceux qui décrivent m et les tiers par acte : `test/encounter_system_test.dart`, les groupes de `:243` et `:336`, et, pour leurs seules valeurs de m ou de tier par acte, `:479`, `:576`, `:664`, `:828`, `:972`, `:958`, `:997`, `:1034`, `:1090`, `:1120` ; `boss_reserve_test.dart:109` ; `boss_curve_test.dart`, `:174`, `:236` ; `enemy_boss_data_test.dart:268` ; `champion_reveal_test.dart`, `:141`, `:256` ; `reward_controller_test.dart:198` ; `encounter_rules_data_test.dart`, `:46`, `:65`, `:73`, `:122`, `:366` ; `real_bundle_load_test.dart:220`. Un chiffre livré ne s'y réaffirme pas (bestiaire §6.5, règle 2).
 
 ## 4. Les risques
 
@@ -190,7 +186,7 @@ T : tranchée par les huit filtres (orchestration §5).
 2. **La bascule du tirage et de la force** (la tâche à risque de la partie 2) : un lecteur oublié de l'ancien m, ou un facteur de promotion que l'invoqué perd. → une tâche revue de la partie 2, et le banc.
 3. **Trois règles que personne ne peut voir** (M18, M19, M21) : fausses, elles ne paraîtraient qu'à la vague 2. → **Tâche 4** pour M21 ; la partie 2 pour M18 et M19.
 4. **Un dossier ou un id mal écrit, joué en Forêt sans bruit** (A9). → **Tâche 2** : ses refus sont la seule défense.
-5. **Un acte 4 injouable** : coups × 3,6, deux ennemis d'un coup. Aucun test ne le dit. → les tests manuels, au menu de debug ; le propriétaire calibre en donnée.
+5. **Un acte 4 injouable** : coups × 3,6, deux ennemis d'un coup. Aucun test ne le dit. → §5 bis, point 8, puis les tests manuels ; le propriétaire calibre en donnée.
 
 ## 5. Les tâches — partie 1
 
@@ -198,10 +194,10 @@ Chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` ve
 
 ### Tâche 1 — Le catalogue des lieux et leurs données
 
-- **Fichiers** : `location_data.dart`, `game_data_service.dart`, `assets/data/locations/forest/location.json`.
+- **Fichiers** : `location_data.dart`, `game_data_service.dart`, `assets/data/locations/forest/location.json`, et `_idOf` d'`entity_id_convention_test.dart`, qui lit l'id dans le dossier pour `class.json` et `enemy.json` seulement.
 - **Comportement** : L1, L2. Le catalogue admet plusieurs lieux, réunit les images du manifeste et les noms du fichier, et nomme chaque faute par son chemin. Le jeu ne livre que la Forêt (« Forêt », *Forest*). `current` reste jusqu'à la tâche 4.
 - **Tests** : deux lieux se chargent ; sans `location.json`, sans un des deux noms, avec une clé inconnue, avec un `id` contraire au dossier, avec un autre fichier non PNG : refusé, le chemin nommé ; 🔒 un lieu sans boss reste refusé, parmi plusieurs (M5).
-- **Vérification** : `location_catalog_test`, `enemy_boss_data_test`, `real_bundle_load_test`, `tier_marks_test`.
+- **Vérification** : `location_catalog_test`, `enemy_boss_data_test`, `entity_id_convention_test`, `real_bundle_load_test`, `tier_marks_test`.
 
 ### Tâche 2 — La boucle en donnée
 
@@ -212,16 +208,16 @@ Chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` ve
 
 ### Tâche 3 — Les biomes d'un ennemi
 
-- **Fichiers** : `enemy_data.dart`, `game_data_service.dart`, les 34 `enemy.json` des ennemis ordinaires.
-- **Comportement** : L10, L11. Le champ survit aux copies d'un ennemi (`withTraits`, `withSummon`, `withEntrants`). Aucun autre champ d'un `enemy.json` ne change. L'éditeur de contenu garde la clé à l'enregistrement.
-- **Tests** : une liste vide, un doublon, autre chose qu'une liste, une liste sur un boss ou sur un invoqué seulement : refusés, l'ennemi nommé ; au registre, une liste absente, un lieu sans dossier, un biome en attente ; un ennemi de deux biomes se lit ; chaque ennemi tirable livré a un biome.
+- **Fichiers** : `enemy_data.dart`, `game_data_service.dart`, `lib/services/content_editor/entity_descriptor.dart`, les 34 `enemy.json` des ennemis ordinaires.
+- **Comportement** : L10, L11. Le champ survit aux copies d'un ennemi (`withTraits`, `withSummon`, `withEntrants`). Aucun autre champ d'un `enemy.json` ne change. L'éditeur de contenu garde la clé à l'enregistrement, et **son gabarit d'ennemi porte `["forest"]`** : sans elle, un ennemi créé ferait échouer le chargement suivant. Pas par `requiredKeys`, que les boss partagent.
+- **Tests** : une liste vide, un doublon, autre chose qu'une liste, une liste sur un boss ou sur un invoqué seulement : refusés, l'ennemi nommé ; au registre, une liste absente, un lieu sans dossier, un biome en attente ; un ennemi de deux biomes se lit ; chaque ennemi tirable livré a un biome ; l'ennemi né du gabarit de l'éditeur passe le contrôle du registre.
 - **Vérification** : `enemy_boss_data_test`, `real_bundle_load_test`, `referential_integrity_test`, `test/unit/content_editor`.
 
 ### Tâche 4 — Le biome dans la run (à risque, revue)
 
 - **Fichiers** : `run_controller.dart`, `run/map_progression_manager.dart`, `game_data_registry.dart`, `location_data.dart`, les deux providers déplacés, `game_screen.dart`, `location_backdrop.dart`, `debug_run_tab.dart` (leurs lectures seulement).
 - **Comportement** : L5, L7, L8, L9, L12. Les lecteurs du lieu passent tous par la résolution : les boss de la carte, le boss de secours à l'entrée du combat (`game_screen.dart:307`), le décor du combat (`:319`), celui des autres écrans (`location_backdrop.dart:25`), les boutons de boss du debug (`debug_run_tab.dart:23`).
-- **Avant le code, la table des cas**, une ligne chacun : run neuve ; acte 2 ; acte 5 → 6 ; 10 → 11 ; un biome absent ; un biome présent ; reprise au milieu d'une boucle, puis acte suivant ; reprise à l'acte 5, puis 6 ; registre sans lieu.
+- **Avant le code, la table des cas**, une ligne chacun : run neuve ; acte 2 ; acte 5 → 6 ; 10 → 11 ; un biome absent ; un biome présent ; reprise au milieu d'une boucle, puis acte suivant ; reprise à l'acte 5, puis 6 ; registre sans lieu ; registre sans règles.
 - **Tests**, sur le monde fabriqué : 🔒 à chaque acte de la boucle 1, la carte porte les boss du lieu de sa place, ou ceux du remplaçant (M1, A9) — jamais ceux de l'acte quitté ; l'acte 6 ouvre une boucle neuve, l'acte 7 garde son ordre ; l'ordre et le biome font l'aller-retour de la sauvegarde, et **l'acte suivant d'une run reprise est celui qu'elle aurait eu** ; le provider du lieu suit la run quand l'acte change et quand une partie se charge ; sans registre, ni lieu ni boss.
 - **Vérification** : `boss_map_test`, `save_service_test`, `game_data_registry_preload_test`, `debug_actions_test`, `shop_controller_test`.
 
@@ -244,10 +240,10 @@ Chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` ve
 
 1. **Les règles en donnée** : les blocs de L15 et leurs refus, à côté des anciens, sans lecteur.
 2. **Le tirage** (L16 à L20) : tier, plancher, provenance, repli, sur le petit monde fabriqué ; 🔒 M11, M14, M15, M17, M18, M19 ; le contrôle K4.
-3. **La force** (à risque, revue ; L21 à L26, K2, K3) : M, la hausse, les invoqués, le boss ; tout ennemi bascule d'un coup.
+3. **La force** (à risque, revue ; L21 à L26, K2, K3) : M, la hausse, les invoqués, le boss, et `champion_reveal.dart` ; tout ennemi bascule d'un coup. Un test : la vue d'escorte d'un champion promu vaut l'escorte du même tier tiré.
 4. **Le retrait** : `coefficient`, `tiers`, le décalage d'actes de l'élite, les tests qui les décrivaient et le filet de bascule.
-5. **La marque du tier** d'un promu (Q9).
-6. **Le journal de run** (L27, Q6) : le format, `analyse_journal.py` et ses tests, les cibles, son README.
+5. **La marque du tier** d'un promu (Q9) et de ses invoqués (M35).
+6. **Le journal de run** (L27, Q6) : le format et les lecteurs du « m de l'acte » (`encounter_record.dart:86`, `:109` ; `run_journal_controller.dart:669` ; `combat_debug_logger.dart:44`, `:56` ; `debug_journal_tab.dart:229`), `analyse_journal.py` et ses tests, les cibles, son README.
 7. **Le banc, partie 2** (P11) : sur des milliers de combats par acte, la part de chaque tier voulu et la force de chaque ennemi face à un calcul écrit à part, en Python, depuis les formules ; places et récompenses identiques à `0.7.0`.
 8. **Le jeu lancé** : actes 1, 2, 4, 6 et 11, combat, élite et boss, une reprise ; les constats pour le cahier des tests manuels.
 

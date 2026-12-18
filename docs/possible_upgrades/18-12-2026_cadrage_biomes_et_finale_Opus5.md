@@ -1,6 +1,6 @@
 # Cadrage — les biomes et la finale : la forme d'une run
 
-> **Statut** : cadrage ouvert le 18/12/2026 avec le propriétaire. Les décisions **M1 à M33** (§3) sont les siennes. M1 à M24 ont été redites et confirmées une à une ; **M25 à M33** viennent de sa relecture du [fichier de lot de la vague 1](../chantiers/chantier_biomes/spec/vague_1_moteur_lourd_spec.md), le 18/12, et amendent M15 et M22 ; M21 à M24 et les retouches de M5, M6, M8 et M10 viennent de ses deux relectures du même jour, qui ont aussi tranché quatre des questions ouvertes. Les choix de l'agent sont à part, au §4 (A1 à A13) ; le propriétaire a relu A1 à A12 et n'en a renversé qu'un (A5, devenu M21). Ce qui reste ouvert est au §6. Ce document n'est ni une spec ni un plan : il sera livré par vagues (§7), et chaque vague écrira son fichier de lot.
+> **Statut** : cadrage ouvert le 18/12/2026 avec le propriétaire. Les décisions **M1 à M36** (§3) sont les siennes. M1 à M24 ont été redites et confirmées une à une ; **M25 à M36** viennent de sa relecture du [fichier de lot de la vague 1](../chantiers/chantier_biomes/spec/vague_1_moteur_lourd_spec.md), le 18/12, et amendent M15 et M22 ; M21 à M24 et les retouches de M5, M6, M8 et M10 viennent de ses deux relectures du même jour, qui ont aussi tranché quatre des questions ouvertes. Les choix de l'agent sont à part, au §4 (A1 à A13) ; le propriétaire a relu A1 à A12 et n'en a renversé qu'un (A5, devenu M21). Ce qui reste ouvert est au §6. Ce document n'est ni une spec ni un plan : il sera livré par vagues (§7), et chaque vague écrira son fichier de lot.
 >
 > **Il réunit quatre lignes de [`ROADMAP.md`](../ROADMAP.md)** : P-12 (les biomes), P-10 (la finale de séquence), P-11 (l'historique des runs, M24) et la partie « tiers par acte » du moteur de la difficulté de la vague 7 du bestiaire ([ADR-134](../../.obsidian_vault/_adr/ADR-134-le-moteur-de-la-difficulte.md), [ADR-136](../../.obsidian_vault/_adr/ADR-136-la-difficulte-sans-budget.md)), que la difficulté par biome remplace. **Il remplace**, là où ils divergent, les §1 et §2 du [brainstorm du 27/07](27-07-2026_biomes_finale_sequence_historique_runs_Sonnet5.md), écrit pour un jeu à quatre ennemis et sans boss nommés ; son §3, l'historique des runs, sert de point de départ (A13).
 >
@@ -101,6 +101,8 @@ Toutes prises par le propriétaire le 18/12/2026. **Une décision corrigée par 
 | **M25** | **Le plancher se lit à chaque acte** (amende M15) : le tier le plus bas que *cet acte* tire en combat ordinaire, soit son niveau moins un, au moins 1. La première promotion se voit à l'acte 4. |
 | **M32** | **L'élite garde le plancher de l'acte**, sans le monter d'un tier : elle ne tire pas de promu venu d'en bas. |
 | **M33** | **La marque de tier d'un ennemi promu est celle du tier sous lequel il est tiré**, 5 au plus. |
+| **M34** | **Quand le plancher dépasse l'échelle** (tier 6, dès l'acte 24), **M25 l'emporte sur M17** : toutes les créatures y sont promues et peuvent sortir. Les tiers encore au-dessus du plancher ne prennent que celles du tier le plus haut. |
+| **M35** | **Un invoqué, un éclos ou un entrant porte sa marque de naissance, montée d'autant de tiers que son invocateur a gravis**, 5 au plus : il a reçu sa force. |
 
 ### 3.5. Les ennemis venus d'ailleurs
 
@@ -108,6 +110,7 @@ Toutes prises par le propriétaire le 18/12/2026. **Une décision corrigée par 
 |:---|:---|
 | **M18** | **Une part des ennemis est tirée dans tous les biomes**, celui du lieu compris : 0 % en boucle 1, 10 % en boucle 2, puis 10 points de plus à chaque boucle. **À 100 %, tout le tirage se fait parmi tous les biomes** : le lieu ne décide plus que du décor et des boss. |
 | **M19** | **Le tier est toujours tiré en premier** (M11, M14), puis la provenance (le biome ou tous les biomes), puis l'ennemi dans ce tier. Un ennemi venu d'ailleurs est donc toujours du tier attendu. **Quand le biome n'a aucun ennemi du tier tiré, on prend un ennemi de ce tier dans un autre biome** : aucun biome n'est tenu d'avoir un ennemi de chaque tier. **Les boss restent ceux du biome.** |
+| **M36** | **Le repli de M19 vaut aussi quand les créatures de ce tier, dans le biome, sont trop grosses pour la place restante** : le tier tiré est toujours respecté. |
 
 ### 3.6. Le contenu
 
