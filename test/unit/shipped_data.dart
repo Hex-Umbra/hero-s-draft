@@ -44,11 +44,14 @@ Override shippedChargeOverride() =>
     chargeCatalogProvider.overrideWithValue(shippedChargeCatalog());
 
 /// Les règles des rencontres telles que le jeu les livre
-/// (`assets/data/encounters.json`, spec P-05 vague 7, A1).
-EncounterRulesData shippedEncounterRules() => EncounterRulesData.fromJson(
-      jsonDecode(File('assets/data/encounters.json').readAsStringSync())
+/// (`assets/data/encounters.json`, spec P-05 vague 7, A1) ; [loop] y remplace
+/// la boucle des biomes, pour un monde fabriqué.
+EncounterRulesData shippedEncounterRules({Map<String, dynamic>? loop}) =>
+    EncounterRulesData.fromJson({
+      ...jsonDecode(File('assets/data/encounters.json').readAsStringSync())
           as Map<String, dynamic>,
-    );
+      'loop': ?loop,
+    });
 
 /// La surcharge qui donne les règles livrées à un test qui ouvre un combat :
 /// sans elle, `encounterRulesProvider` lit un registre qu'un conteneur nu ne

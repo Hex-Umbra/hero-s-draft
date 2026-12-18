@@ -68,9 +68,6 @@ class LocationAssets {
   /// Le chemin complet du décor de [screen], ou `null` quand le lieu n'en
   /// porte pas : le repli de B76.
   String? decorFor(DecorScreen screen) => _decors[screen];
-
-  /// Tous les chemins d'images du lieu : ses décors.
-  Iterable<String> get images => _decors.values;
 }
 
 /// Les lieux du jeu, triés par id : les images du manifeste d'assets,
@@ -91,9 +88,6 @@ class LocationCatalog {
   static const String _root = 'assets/data/locations';
   static const String _dataFile = 'location.json';
   static final RegExp _idPattern = RegExp(r'^[a-z0-9_]+$');
-
-  /// Le lieu courant : le premier, ou `null` pour un catalogue sans lieu.
-  LocationAssets? get current => locations.firstOrNull;
 
   /// Réunit les fichiers de [keys], les clés du manifeste, et les noms de
   /// [data]. Un `location.json` présent dans [keys] mais absent de [data] a été

@@ -93,21 +93,19 @@ class GameDataRegistry {
     _instance = this;
   }
 
-  /// Les ids des boss du lieu courant : la réserve dont chaque acte tire ses
-  /// nœuds de boss. Vide sans lieu.
-  List<String> get currentBossIds {
-    final location = locations.current?.id;
-    return [
-      for (final enemy in enemies)
-        if (location != null && enemy.boss == location) enemy.id,
-    ];
-  }
+  /// Les ids des boss du lieu [location] : la réserve dont un acte qui s'y
+  /// joue tire ses nœuds de boss. Vide sans lieu.
+  List<String> bossIdsOf(String? location) => [
+        for (final enemy in enemies)
+          if (location != null && enemy.boss == location) enemy.id,
+      ];
 
   /// Les chemins d'images référencés par les entités chargées.
   ///
   /// Unique source de la liste de préchargement de Flame : avant, la couche
   /// de rendu relisait elle-même les données d'ennemis et de héros pour la
-  /// reconstituer.
+  /// reconstituer. Le décor d'un lieu n'y est pas : `HerosDraftGame` charge
+  /// celui qu'on lui donne (biomes, vague 1, L12).
   /// C'est un getter calculé et non un champ de constructeur, pour ne pas
   /// casser les dizaines de `GameDataRegistry(...)` construits par les tests.
   List<String> get imagesToPreload => <String>{
@@ -118,7 +116,6 @@ class GameDataRegistry {
             sprite.shadowPath,
           ],
         ...tierMarks.paths,
-        ...?locations.current?.images,
       }.where((path) => path.isNotEmpty).toList();
 
   /// Les sprites dont `HerosDraftGame` lit les métriques au chargement (A2) :

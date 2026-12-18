@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../game/controllers/inventory_controller.dart';
 import '../../../../game/controllers/run_controller.dart';
+import '../../../../game/controllers/run_location_providers.dart';
 import '../../../../game/services/debug_actions.dart';
 import '../../../../services/game_data_service.dart';
 import '../../notification_overlay.dart';

@@ -186,7 +186,7 @@ void main() {
       );
     });
 
-    test('ajoute les cinq marques et le decor du lieu courant', () {
+    test('ajoute les cinq marques, jamais le decor d un lieu', () {
       final registry = GameDataRegistry(
         cards: const [],
         relics: const [],
@@ -205,7 +205,6 @@ void main() {
         registry.imagesToPreload,
         unorderedEquals([
           for (var tier = 1; tier <= 5; tier++) testMarkPath(tier),
-          'assets/data/locations/forest/combat.png',
         ]),
       );
     });

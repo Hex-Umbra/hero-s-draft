@@ -39,6 +39,24 @@ abstract final class BiomeRules {
     return [first, ...rest];
   }
 
+  /// L'ordre de la boucle de l'acte [act] qu'une run ouvre, et le biome de cet
+  /// acte (L5, L6). La première place d'une boucle tire l'ordre de celle-ci,
+  /// [order] étant celui de la boucle d'avant ; les autres gardent [order], et
+  /// n'en tirent un que s'il n'a pas une place par acte : une run faite à la
+  /// main.
+  static ({List<String> order, String biome}) openAct(
+    int act,
+    BiomeLoop loop, {
+    required List<String> order,
+    required Random random,
+  }) {
+    final (loop: number, :place) = positionAt(act, loop);
+    final opened = place == 1 || order.length != loop.order.length
+        ? orderOf(number, loop, previousLast: order.lastOrNull, random: random)
+        : order;
+    return (order: opened, biome: opened[place - 1]);
+  }
+
   /// Le lieu de [locations] qui joue [biome] : le sien, ou celui du remplaçant
   /// quand [biome] est nul, inconnu ou sans lieu (A9). Seul endroit de ce
   /// remplacement. Nul sans lieu, ou sans règles de rencontre : [loop] est

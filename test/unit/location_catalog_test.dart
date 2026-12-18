@@ -115,10 +115,9 @@ void main() {
       final catalog = LocationCatalog.fromAssetKeys(_forestKeys());
 
       expect(catalog.faults, isEmpty);
-      final forest = catalog.current!;
+      final forest = catalog.locations.single;
       expect(forest.id, 'forest');
       expect(forest.decorFor(DecorScreen.combat), '$_forest/combat.png');
-      expect(forest.images, ['$_forest/combat.png']);
       expect(forest.decorFor(DecorScreen.rest), isNull);
     });
 
@@ -194,18 +193,16 @@ void main() {
       expect(catalog.faults.single, contains('Forest'));
     });
 
-    test('un catalogue vide rend current nul', () {
-      expect(const LocationCatalog.empty().current, isNull);
-      expect(LocationCatalog.fromAssetKeys(const []).current, isNull);
-    });
-
     test('rest.png depose habille le repos', () {
       final catalog = LocationCatalog.fromAssetKeys(
         [..._forestKeys(), '$_forest/rest.png'],
       );
 
       expect(catalog.faults, isEmpty);
-      expect(catalog.current!.decorFor(DecorScreen.rest), '$_forest/rest.png');
+      expect(
+        catalog.locations.single.decorFor(DecorScreen.rest),
+        '$_forest/rest.png',
+      );
     });
 
     test('le chargement admet deux lieux, leurs decors et leurs noms reunis',
@@ -312,18 +309,17 @@ void main() {
     });
 
     test(
-        'le lieu courant livre est la foret, son decor a la taille de B74',
+        'la foret livree porte ses noms, son decor a la taille de B74',
         () async {
       final registry = await loadGameDataRegistry(rootBundle);
-      final forest = registry.locations.current!;
+      final forest =
+          registry.locations.locations.firstWhere((l) => l.id == 'forest');
 
-      expect(forest.id, 'forest');
       expect((forest.nameFr, forest.nameEn), ('Forêt', 'Forest'));
       expect(
         await _sizeOf(forest.decorFor(DecorScreen.combat)!),
         (640, 360),
       );
-      expect(forest.images, [forest.decorFor(DecorScreen.combat)]);
     });
   });
 }

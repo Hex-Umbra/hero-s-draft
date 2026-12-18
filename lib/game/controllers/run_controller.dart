@@ -1,4 +1,4 @@
-import 'dart:math' show max, min;
+import 'dart:math' show Random, max, min;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +15,6 @@ import '../../models/map_node.dart';
 import '../../models/status_effect.dart';
 import '../../models/missing_save_item.dart';
 import '../../services/game_data_service.dart';
-import '../../services/map_generator_service.dart';
 import '../game_constants.dart';
 import '../services/level_up_reward_service.dart';
 import '../systems/mark_rules.dart';
@@ -35,6 +34,14 @@ import 'combat/status_effect_processor.dart';
 class RunState {
   final int currentLevel;
   final int act;
+
+  /// L'ordre des biomes de la boucle en cours (biomes, vague 1, K1), et le
+  /// biome de l'acte tel que cet ordre le nomme : un biome dont le lieu n'est
+  /// pas encore fait compris (L5), `BiomeRules.locationOf` en donnant le lieu
+  /// joué. Écrits avec l'acte et sa carte, à leur ouverture ; vide et nul pour
+  /// une run ouverte sans lieu.
+  final List<String> biomeOrder;
+  final String? biome;
   final EntityStats heroStats;
   final String heroClassId;
   final List<MapNode> mapNodes;
@@ -133,6 +140,8 @@ class RunState {
   const RunState({
     required this.currentLevel,
     this.act = 1,
+    this.biomeOrder = const [],
+    this.biome,
     required this.heroStats,
     required this.heroClassId,
     this.mapNodes = const [],
@@ -153,6 +162,8 @@ class RunState {
   RunState copyWith({
     int? currentLevel,
     int? act,
+    List<String>? biomeOrder,
+    String? biome,
     EntityStats? heroStats,
     String? heroClassId,
     List<MapNode>? mapNodes,
@@ -173,6 +184,8 @@ class RunState {
     return RunState(
       currentLevel: currentLevel ?? this.currentLevel,
       act: act ?? this.act,
+      biomeOrder: biomeOrder ?? this.biomeOrder,
+      biome: biome ?? this.biome,
       heroStats: heroStats ?? this.heroStats,
       heroClassId: heroClassId ?? this.heroClassId,
       mapNodes: mapNodes ?? this.mapNodes,
@@ -197,6 +210,8 @@ class RunState {
   Map<String, dynamic> toJson() => {
         'currentLevel': currentLevel,
         'act': act,
+        'biomeOrder': biomeOrder,
+        'biome': biome,
         'heroStats': heroStats.toJson(),
         'heroClassId': heroClassId,
         'mapNodes': mapNodes.map((n) => n.toJson()).toList(),
@@ -244,6 +259,11 @@ class RunState {
     final run = RunState(
       currentLevel: json['currentLevel'] as int,
       act: json['act'] as int? ?? 1,
+      biomeOrder: [
+        for (final id in json['biomeOrder'] as List<dynamic>? ?? const [])
+          id as String,
+      ],
+      biome: json['biome'] as String?,
       heroStats: EntityStats.fromJson(json['heroStats'] as Map<String, dynamic>),
       heroClassId: json['heroClassId'] as String,
       mapNodes: (json['mapNodes'] as List<dynamic>? ?? const [])
@@ -360,13 +380,12 @@ class RunController extends Notifier<RunState> {
     PassiveData? activePassive,
     List<SignatureData> signatures = const [],
   ]) {
-    final generatedMap = MapGeneratorService.generateMap(
-      act: 1,
-      bossIds: ref.read(currentBossIdsProvider),
-    );
+    final opened = _mapProgressionManager.openAct(1);
     state = RunState(
       currentLevel: 1,
       act: 1,
+      biomeOrder: opened.order,
+      biome: opened.biome,
       heroClassId: chosenClass.id,
       activePassive: activePassive,
       heroStats: EntityStats(
@@ -381,7 +400,7 @@ class RunController extends Notifier<RunState> {
         critChance: chosenClass.critChance,
         luck: chosenClass.luck,
       ),
-      mapNodes: generatedMap,
+      mapNodes: opened.map,
       currentNodeId: null,
       pendingDrafts: 0,
       statRules: chosenClass.statRules,
@@ -729,5 +748,9 @@ class RunController extends Notifier<RunState> {
         capBonus: state.runeCapBonus,
       );
 }
+
+/// Le dé qui tire l'ordre d'une boucle de biomes (biomes, vague 1, L6) : les
+/// tests le remplacent par une graine.
+final biomeRandomProvider = Provider<Random>((ref) => Random());
 
 final runProvider = NotifierProvider<RunController, RunState>(RunController.new);

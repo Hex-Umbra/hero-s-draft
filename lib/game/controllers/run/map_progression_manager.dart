@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/map_node.dart';
 import '../../../services/game_data_service.dart';
 import '../../../services/map_generator_service.dart';
+import '../../systems/biome_rules.dart';
 import '../run_controller.dart';
 import '../run_journal_controller.dart';
 import '../checkpoint_controller.dart';
@@ -54,15 +55,56 @@ class MapProgressionManager {
   void advanceToNextWorld() {
     if (ref.read(runJournalProvider.notifier).isActive) ref.read(runJournalProvider.notifier).actEnded();
     final nextAct = controller.currentState.act + 1;
-    final newMap = MapGeneratorService.generateMap(
-      act: nextAct,
-      bossIds: ref.read(currentBossIdsProvider),
-    );
+    final opened = openAct(nextAct, order: controller.currentState.biomeOrder);
     controller.updateState(
       controller.currentState.copyWith(
-        mapNodes: newMap,
+        mapNodes: opened.map,
         act: nextAct,
+        biomeOrder: opened.order,
+        biome: opened.biome,
         resetCurrentNode: true, // Reset la position pour le nouveau monde
+      ),
+    );
+  }
+
+  /// Ce qu'ouvre l'acte [act] d'une run dont la boucle en cours suit [order] :
+  /// l'ordre de sa boucle, son biome, et sa carte, dont les boss sont ceux du
+  /// lieu qui joue ce biome (biomes, vague 1, L8). À écrire en une fois.
+  ///
+  /// Les boss se demandent au registre, jamais à `currentBossIdsProvider`, qui
+  /// décrit encore l'acte quitté. Sans registre chargé, sans lieu ou sans
+  /// règles de rencontre, [order] est rendu tel quel, sans biome ni boss (L9).
+  ({List<String> order, String? biome, List<MapNode> map}) openAct(
+    int act, {
+    List<String> order = const [],
+  }) {
+    final registry = ref.read(gameDataLoaderProvider).valueOrNull;
+    final loop = registry?.encounterRules?.loop;
+    if (registry == null || loop == null || registry.locations.locations.isEmpty) {
+      return (
+        order: order,
+        biome: null,
+        map: MapGeneratorService.generateMap(act: act),
+      );
+    }
+
+    final opened = BiomeRules.openAct(
+      act,
+      loop,
+      order: order,
+      random: ref.read(biomeRandomProvider),
+    );
+    final location = BiomeRules.locationOf(
+      opened.biome,
+      loop: loop,
+      locations: registry.locations,
+    );
+    return (
+      order: opened.order,
+      biome: opened.biome,
+      map: MapGeneratorService.generateMap(
+        act: act,
+        bossIds: registry.bossIdsOf(location?.id),
       ),
     );
   }
