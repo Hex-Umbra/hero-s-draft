@@ -16,6 +16,9 @@ que les §5 « Les leçons » des comptes rendus des vagues 6 à 10 établissent
 d'[ADR-120](ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md), qui fit le même
 bilan pour le chantier précédent.
 
+**D3 tranché le 2026-12-18 par [ADR-142](ADR-142-dix-retouches-et-des-versions-sans-trou.md)** : tous
+adoptés, sauf P3.
+
 ### Contexte
 
 Le chantier est clos : dix vagues, de `0.6.1` à `0.7.0`, la dernière fusionnée par la PR #91 et
