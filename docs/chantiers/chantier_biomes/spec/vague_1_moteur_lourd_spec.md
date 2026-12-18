@@ -16,7 +16,7 @@ La même forêt, mais une run qui monte autrement : les ennemis du tier 2 arrive
 
 ### 2.1. Les questions au propriétaire, et ses réponses
 
-**Répondu le 18/12 : toutes les recommandations, K1 à K5 compris.** L'option marquée **(retenue)** est la règle ; chaque réponse est une décision du cadrage, citée au titre. La vérification en a fait naître trois autres, répondues le 19/12 : M34 (L18), M35 (L23), M36 (L19). Les chiffres sortent de [`valeurs_vague_1.py`](../../../presentations/2026-12-18_vague_1_questions_lot/valeurs_vague_1.py), ou d'un script jetable posé sur ses fonctions ; « PV / coup » est une moyenne par ennemi.
+**Répondu le 18/12 : toutes les recommandations, K1 à K5 compris.** L'option marquée **(retenue)** est la règle ; chaque réponse est une décision du cadrage, citée au titre. La vérification en a fait naître trois autres, répondues le même jour : M34 (L18), M35 (L23), M36 (L19). Les chiffres sortent de [`valeurs_vague_1.py`](../../../presentations/2026-12-18_vague_1_questions_lot/valeurs_vague_1.py), ou d'un script jetable posé sur ses fonctions ; « PV / coup » est une moyenne par ennemi.
 
 #### Q1 (D, amende M15) → **M25** — Le plancher de la promotion
 
