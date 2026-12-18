@@ -74,3 +74,26 @@ Une carte prise monte légèrement, s'entoure d'or et reçoit un sceau rouge ; q
 
 À trancher quand la spec l'appliquera :
 - comment la fumée devient des particules du moteur dans le jeu.
+
+## 3. La carte du monde
+
+**I12 — La carte est le lieu de l'acte, vu d'en haut** *(18/12, [la carte du monde](../presentations/2026-12-18_carte_du_monde/index.html))*. La carte du monde applique I1 et I2 : la scène d'abord, le papier par-dessus. La scène est le lieu de l'acte lui-même, peint en pixel art et vu du ciel. Il remplace le parchemin uni d'aujourd'hui et défile de bas en haut : on entre par la lisière, en bas, et les boss attendent au fond, en haut.
+- Chaque nœud est une clairière, reliée aux autres par des sentiers de terre qui suivent les liaisons de la carte.
+- Un petit objet en pixel art, posé dans la clairière, dit le type du lieu.
+- Les boss attendent dans des clairières de rochers, leur tête dans un médaillon, avec la pastille de leur récompense.
+
+Le chemin se lit sur la carte :
+- les lieux à portée s'éclairent ;
+- les sentiers qui en partent s'allument ;
+- le chemin parcouru garde la trace des pas ;
+- les lieux traversés pâlissent.
+
+Le papier reprend celui de l'accueil : le titre (l'acte et le lieu), une note épinglée pour le héros, une légende épinglée qu'on déplie, un feuillet épinglé près du lieu survolé, et la bande de page en bas, avec le départ à gauche et les autres choix à droite (deck, reliques, statistiques, chances, menu).
+
+Rejetée : une carte dessinée à l'encre sur papier, posée sur la scène.
+
+À trancher quand la spec l'appliquera :
+- la lecture des pictogrammes des lieux, dessinés pour la maquette ;
+- ce que dit la note du héros, à la place du panneau des statistiques d'aujourd'hui ;
+- la carte vue d'en haut des autres lieux (le cimetière, le donjon), la forêt servant d'exemple ;
+- comment la carte est produite : une image peinte par carte tirée, ou une forêt et des clairières assemblées par le jeu.
