@@ -1,6 +1,6 @@
 # Vague 8 — `0.6.8` — le tier 4 : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 8](../vague_8_tier_4.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 12/12 sur `feat/v0.6.8-bestiaire-tier-4` (`f1d9333a`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B237 à B244, B248 et B266 à B268 ; maquettes sur la [page des prérequis](../../presentations/2026-12-10_vague_8_prerequis/index.html). Hors du lot : la liste « Ne pas absorber » de la fiche, B245 à B247, B249 à B265 ; les porteurs de version, déjà à `0.6.8` (exception de la fiche).
+> Fichier de lot de la [fiche de la vague 8](../vague_8_tier_4.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 12/12 sur `feat/v0.6.8-bestiaire-tier-4` (`f1d9333a`). Décisions acquises : le [cadrage](../../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B237 à B244, B248 et B266 à B268 ; maquettes sur la [page des prérequis](../../../presentations/2026-12-10_vague_8_prerequis/index.html). Hors du lot : la liste « Ne pas absorber » de la fiche, B245 à B247, B249 à B265 ; les porteurs de version, déjà à `0.6.8` (exception de la fiche).
 >
 > **Deux parties.** Partie 1, viser un allié et le soutien : le mécanisme, sa lecture à l'écran, la pastille « +N », les outils. Partie 2, les six ennemis : fichiers, sprites, textes, et le contrôle des tirages aux actes 13 (élite), 16 et 17. **Ce fichier porte les décisions et les tâches des deux parties** ; celles de la partie 2, au §5 bis, écrites après l'implémentation de la partie 1 (README §6.2).
 >
@@ -117,7 +117,7 @@ Lignes de la table re-mesurées le 12/12 après la partie 1 ; celles de ce parag
 
 ## 5. Les tâches — partie 1, faites
 
-Les tâches 1 à 5 — le format, la résolution et les aiguillages de `ally` et `heal`, la cible et le soutien (à risque, revue), ce que le joueur lit, l'affichage (revue), les outils — sont faites : six commits (`43fbf39e..76310561`), cinq de tâche et la correction de la revue d'ensemble, 2 161 → 2 187 tests, `dart analyze` propre ; revues des tâches 2 et 4 approuvées sans constat important, revue d'ensemble « prête avec corrections », cinq constats mineurs corrigés. Leurs fichiers, leurs tests et les choix de l'implémentation sont au [compte rendu](../../superpowers/reports/2026-12-12-bestiaire-vague-8-compte-rendu.md), §2.2 ; leurs points du cahier des tests manuels, qui demandent le vrai Chaman, passent à la tâche 8.
+Les tâches 1 à 5 — le format, la résolution et les aiguillages de `ally` et `heal`, la cible et le soutien (à risque, revue), ce que le joueur lit, l'affichage (revue), les outils — sont faites : six commits (`43fbf39e..76310561`), cinq de tâche et la correction de la revue d'ensemble, 2 161 → 2 187 tests, `dart analyze` propre ; revues des tâches 2 et 4 approuvées sans constat important, revue d'ensemble « prête avec corrections », cinq constats mineurs corrigés. Leurs fichiers, leurs tests et les choix de l'implémentation sont au [compte rendu](../../../superpowers/reports/2026-12-12-bestiaire-vague-8-compte-rendu.md), §2.2 ; leurs points du cahier des tests manuels, qui demandent le vrai Chaman, passent à la tâche 8.
 
 ## 5 bis. Les tâches — partie 2
 

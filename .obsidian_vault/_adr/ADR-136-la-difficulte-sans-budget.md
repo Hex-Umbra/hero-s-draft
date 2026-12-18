@@ -9,10 +9,10 @@ description: Difficulty without a budget (P-05 wave 7, lot 2; B229 to B233) — 
 ✅ Accepté — 2026-12-09 (P-05, le bestiaire ; décisions du propriétaire **B229 à B233** au
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.24, closes le
 08/12, avec B208, B210, B217, B218, B225 et B226 à B228 acquises). **Lot 2 de la vague 7 du
-[chantier du bestiaire](../../docs/chantier_bestiaire/README.md), la difficulté, livré sur la branche
+[chantier du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md), la difficulté, livré sur la branche
 `feat/v0.6.7-difficulte` le 2026-12-09** (`2aa13aa4`, `615de457`, `526c8667` ; note de version
 complétée au commit `7b9d2cfb`) ; **testé par le propriétaire le 2026-12-09, fusionné dans `main` le 2026-12-09 par la PR #77 (`0654c655`), tagué `v0.6.7` — close, constatée le 2026-12-09.** Méthode allégée ([ADR-133](ADR-133-la-methode-allegee-par-vagues.md)) : un
-[fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md), moyen
+[fichier de lot](../../docs/chantiers/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md), moyen
 (décisions C1 à C19, §2 ; valeurs attendues, §2.5 ; options écartées, §6), relu par le propriétaire le
 08/12 (C6, C9 et C12 confirmés). Leurs motifs ne se recopient pas ici.
 
@@ -117,7 +117,7 @@ la réserve, un `boss_`, le champion compté deux fois).
    `EncounterShare.share`, `EnemyInstance.share` (champ, `copyWith`, JSON), `tierShareWeights`,
    `equivalentAct`, `budgetPerPlace`, `minDivisor`, `EnemyData.carriesEffect` et la colonne `priced` de
    `EnemyEffect.castable`, qui n'avaient d'autre lecteur que le prix de base ; le mécanisme 2 du
-   [catalogue des mécanismes](../../docs/chantier_bestiaire/catalogue_mecanismes.md), « Le prix d'un
+   [catalogue des mécanismes](../../docs/chantiers/chantier_bestiaire/catalogue_mecanismes.md), « Le prix d'un
    effet », est marqué retiré. `EncounterShare` garde son nom (un tiré à son échelle : m, ratio
    d'attaque, ratio de PV, k, champion, XP, or). **`Encounter` porte le m de l'acte (avant le nœud), la
    récompense du nœud et les places** ; `EncounterRecord` et l'événement `encounter` du journal écrivent

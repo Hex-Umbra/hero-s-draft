@@ -1,6 +1,6 @@
 # Vague 6 — `0.6.6` — le tier 3 — compte rendu
 
-**Branche** : `feat/v0.6.6-bestiaire-tier-3` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B185 à B198, §1.18 à §1.20) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md) · **Fiche** : [vague 6](../../chantier_bestiaire/vague_6_tier_3.md) · **Méthode** : la méthode allégée, à l'essai ([README du chantier](../../chantier_bestiaire/README.md) §6)
+**Branche** : `feat/v0.6.6-bestiaire-tier-3` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B185 à B198, §1.18 à §1.20) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantiers/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md) · **Fiche** : [vague 6](../../chantiers/chantier_bestiaire/vague_6_tier_3.md) · **Méthode** : la méthode allégée, à l'essai ([README du chantier](../../chantiers/chantier_bestiaire/README.md) §6)
 
 *Ouvert le 05/12 à la fin de la partie 1 (les mécanismes), clos le même jour, la vague livrée sur branche.*
 

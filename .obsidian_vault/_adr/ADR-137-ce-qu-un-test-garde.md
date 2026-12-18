@@ -9,7 +9,7 @@ description: Amends ADR-113 after a second triage of the test suite (2667 to 213
 ✅ Accepté — 2026-12-09, par le propriétaire, de méthode. **Amende
 [ADR-113](ADR-113-les-tests-gardent-les-calculs-et-les-donnees.md)** (D77), qui ne change que de
 Statut ; **complète [ADR-133](ADR-133-la-methode-allegee-par-vagues.md)** : le texte fait foi au
-[README du bestiaire](../../docs/chantier_bestiaire/README.md) §6.5, « Ce qu'un test garde ». Livré
+[README du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md) §6.5, « Ce qu'un test garde ». Livré
 hors des vagues, sans version, par la PR #80 (clôture : [`activeContext.md`](../_memory_bank/activeContext.md)).
 
 ### Contexte
@@ -46,7 +46,7 @@ d'ensemble (§6.5) les contrôlent.
 
 | Élément | Emplacement |
 |:---|:---|
-| Le texte qui fait foi | [README du bestiaire](../../docs/chantier_bestiaire/README.md) §6.5, « Ce qu'un test garde » |
+| Le texte qui fait foi | [README du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md) §6.5, « Ce qu'un test garde » |
 | La liste, test par test, et les mesures | [tri du 09/12](../../docs/possible_upgrades/09-12-2026_tri_des_tests_seconde_passe_Opus5.md) |
 | Le tri appliqué | `9c1cc3a0` ; la sérialisation morte de `CombatState`, `CombatScale` et `EnemyInstance` retirée, `2cbd557f` ; les règles, `53a16c75` |
 

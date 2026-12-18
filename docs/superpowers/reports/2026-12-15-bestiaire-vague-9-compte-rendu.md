@@ -1,6 +1,6 @@
 # Vague 9 — `0.6.9` — le tier 5 — compte rendu
 
-**Branche** : `feat/v0.6.9-bestiaire-tier-5` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B273 à B282, §1.33 ; B283 à B286, §1.34) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md) · **Fiche** : [vague 9](../../chantier_bestiaire/vague_9_tier_5.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantier_bestiaire/README.md), §6)
+**Branche** : `feat/v0.6.9-bestiaire-tier-5` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B273 à B282, §1.33 ; B283 à B286, §1.34) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantiers/chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md) · **Fiche** : [vague 9](../../chantiers/chantier_bestiaire/vague_9_tier_5.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_bestiaire/README.md), §6)
 
 *Ouvert le 15/12 à la fin de la partie 1 (le soin de soi, l'élan, la marque), complété à la fin de la partie 2 (les cinq ennemis), fermé à la fin de la vague.*
 

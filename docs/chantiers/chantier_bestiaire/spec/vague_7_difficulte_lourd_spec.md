@@ -1,6 +1,6 @@
 # Vague 7 — `0.6.7` — la difficulté : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 7](../vague_7_difficulte.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 07/12 sur `feat/v0.6.7-difficulte` (`9f8b7a8b`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.21, B199 à B215 (l. 342-358), §1.22, B216 à B224 (l. 366-374), et B3/B28, B54, B57, B58, B71, B171, B175, B176, B178, B47 ; mesures : le [rapport des trois runs](../../possible_upgrades/06-12-2026_rapport_journal_de_run_trois_runs_Opus5.md) ; séquence : la [vidéo de la sélection](../../presentations/2026-12-06_selection_champion_elite/). Hors du lot : la liste « Ne pas absorber » de la fiche.
+> Fichier de lot de la [fiche de la vague 7](../vague_7_difficulte.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 07/12 sur `feat/v0.6.7-difficulte` (`9f8b7a8b`). Décisions acquises : le [cadrage](../../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.21, B199 à B215 (l. 342-358), §1.22, B216 à B224 (l. 366-374), et B3/B28, B54, B57, B58, B71, B171, B175, B176, B178, B47 ; mesures : le [rapport des trois runs](../../../possible_upgrades/06-12-2026_rapport_journal_de_run_trois_runs_Opus5.md) ; séquence : la [vidéo de la sélection](../../../presentations/2026-12-06_selection_champion_elite/). Hors du lot : la liste « Ne pas absorber » de la fiche.
 >
 > **Deux parties.** Partie 1, le moteur et le journal : le budget, le nombre, les tiers, le partage, le champion dans l'état, le boss, les deux familles d'effets, l'XP et l'or, la table d'XP, le journal. Partie 2, le champion à l'écran : la sélection, la place au milieu, la marque. **Ce fichier porte les décisions et les tâches des deux parties** ; celles de la partie 2, au §5 bis, écrites après l'implémentation de la partie 1 (README §6.2).
 >
@@ -133,11 +133,11 @@ Ces tests gardent leur nom et leur règle. Ceux marqués † changent d'appel ou
 
 ## 5. Les tâches — partie 1, faites
 
-Les tâches 1 à 5 — les données des rencontres, le moteur (à risque, revue), les familles d'effets (revue), le revenu, le journal — sont faites : onze commits (`9829aa46..88b2acfd`), 2 568 → 2 615 tests, `dart analyze` propre, revue d'ensemble « prête avec corrections » et sa correction. Leurs fichiers, leurs tests et les décisions de l'implémentation (S1 à S16, dont A38) sont au [compte rendu](../../superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md), §2.2.
+Les tâches 1 à 5 — les données des rencontres, le moteur (à risque, revue), les familles d'effets (revue), le revenu, le journal — sont faites : onze commits (`9829aa46..88b2acfd`), 2 568 → 2 615 tests, `dart analyze` propre, revue d'ensemble « prête avec corrections » et sa correction. Leurs fichiers, leurs tests et les décisions de l'implémentation (S1 à S16, dont A38) sont au [compte rendu](../../../superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md), §2.2.
 
 ## 5 bis. Les tâches — partie 2, faites
 
-Les tâches 6 à 8 — la place et le déroulé en calculs, la garde (à risque, revue), la sélection à l'écran (revue) — sont faites : six commits (`48fa5688..335f1b80`) et la correction de la revue d'ensemble (`7ee4db01..dac83c0d`), 2 615 → 2 661 tests, `dart analyze` propre, le filet sans diff, rien de modifié sous `assets/data/enemies/`. Leurs fichiers, leurs tests et les décisions de l'implémentation (S17 à S27) sont au [compte rendu](../../superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md), §2.3 ; le rythme de la séquence, l'échange, la croissance et les marques, au cahier des tests manuels de la vague.
+Les tâches 6 à 8 — la place et le déroulé en calculs, la garde (à risque, revue), la sélection à l'écran (revue) — sont faites : six commits (`48fa5688..335f1b80`) et la correction de la revue d'ensemble (`7ee4db01..dac83c0d`), 2 615 → 2 661 tests, `dart analyze` propre, le filet sans diff, rien de modifié sous `assets/data/enemies/`. Leurs fichiers, leurs tests et les décisions de l'implémentation (S17 à S27) sont au [compte rendu](../../../superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md), §2.3 ; le rythme de la séquence, l'échange, la croissance et les marques, au cahier des tests manuels de la vague.
 
 ## 6. Les options écartées
 

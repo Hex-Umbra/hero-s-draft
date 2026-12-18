@@ -4,7 +4,7 @@
 **Versions** : de `0.6.1` à `0.7.0`
 **Ouvert le** : 21/11/2026
 **Chantier clos le** : 17/12/2026 — 10 vagues, la troisième et la quatrième en deux parties
-**Ce qui fait foi techniquement** : le [chantier du bestiaire](../chantier_bestiaire/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1
+**Ce qui fait foi techniquement** : le [chantier du bestiaire](../chantiers/chantier_bestiaire/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
 ---

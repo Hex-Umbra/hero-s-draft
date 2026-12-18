@@ -1,6 +1,6 @@
 # Vague 6 — `0.6.6` — le tier 3 : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 6](../vague_6_tier_3.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S6, S7.** Écrit le 05/12 sur `feat/v0.6.6-bestiaire-tier-3` (`061f935e`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B185 à B198 ; maquettes sur la [page des questions](../../presentations/2026-12-05_vague_6_questions_p/index.html). Hors du lot : la liste « Ne pas absorber » de la fiche.
+> Fichier de lot de la [fiche de la vague 6](../vague_6_tier_3.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S5, S6, S7.** Écrit le 05/12 sur `feat/v0.6.6-bestiaire-tier-3` (`061f935e`). Décisions acquises : le [cadrage](../../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B185 à B198 ; maquettes sur la [page des questions](../../../presentations/2026-12-05_vague_6_questions_p/index.html). Hors du lot : la liste « Ne pas absorber » de la fiche.
 >
 > **Deux parties.** Partie 1, les mécanismes : les phases et leur lecture, le choix d'intention du Nécromancien, le perce-armure du Chevalier, les outils. Partie 2, les ennemis : les sept du tier 3 en données, leurs sprites exportés de `art_src/sprites/<famille>/tier_3/`, l'Orc repris, leurs textes. **Ce fichier porte les décisions et les tâches des deux parties** ; celles de la partie 2, en §5 bis, écrites après l'implémentation de la partie 1 (README §6.2).
 >

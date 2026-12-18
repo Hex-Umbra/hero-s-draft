@@ -1,6 +1,6 @@
 # Vague 6 — `0.6.6` — le tier 3
 
-> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11, avant les vagues 2 à 5 : relis leurs specs, et revérifie chaque chemin.
+> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11, avant les vagues 2 à 5 : relis leurs specs, et revérifie chaque chemin.
 
 **Poids** : lourd — S1, S2, S3, S5, S6, S7, relevés le 04/12 ; l'orchestrateur le confirme à l'ouverture (README §6.1). **Première vague de la méthode allégée** (README §6) : un fichier de lot, deux parties (les mécanismes, puis les ennemis).
 
@@ -23,8 +23,8 @@
 
 1. **La liste des ennemis**, confirmée ou réduite par le propriétaire — **fait le 04/12** : les sept, la Gargouille à phases (B185), et leurs familles (B186).
 2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 3 du [catalogue des ennemis](catalogue_ennemis.md) à ✅ — **fait le 05/12** : les sept, sous `art_src/sprites/` (PR #71), la Gargouille en deux sprites.
-3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient — **faites le 05/12** (B187 à B193, cadrage §1.19), sur la [page des questions](../presentations/2026-12-05_vague_6_questions_p/index.html) :
-   - **la lignée** : la Faucheuse est-elle une forme qui succède au Squelette (une évolution d'une forme à l'autre, que B2 laissait en attente, et la [DA évolutive](../possible_upgrades/07-11-2026_direction_artistique_evolutive_cartes_Opus5.md) §16.3 aussi), ou un ennemi à part de la même famille ;
+3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient — **faites le 05/12** (B187 à B193, cadrage §1.19), sur la [page des questions](../../presentations/2026-12-05_vague_6_questions_p/index.html) :
+   - **la lignée** : la Faucheuse est-elle une forme qui succède au Squelette (une évolution d'une forme à l'autre, que B2 laissait en attente, et la [DA évolutive](../../possible_upgrades/07-11-2026_direction_artistique_evolutive_cartes_Opus5.md) §16.3 aussi), ou un ennemi à part de la même famille ;
    - **comment une phase se lit** : le seuil visible ou non, un signal au changement, ce que la fiche en dit ;
    - **le choix d'intention** : un ennemi de cette vague le reprend-il, et lequel ? Le mécanisme et sa lisibilité viennent de la vague 5 (B70) ;
    - **le Nécromancien** : combien de Squelettes il invoque, son prix dans le budget, et ce que rapporte un Squelette invoqué — B25 ne parle que des rats ;

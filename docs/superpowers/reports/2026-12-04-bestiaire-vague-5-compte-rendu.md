@@ -2,7 +2,7 @@
 
 **Branche** : `feat/v0.6.5-bestiaire-tier-2` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B164 à B183, §1.16, §1.17) · **Spec** : [tier 2](../specs/2026-12-03-p05-bestiaire-tier-2-design.md) ([vérifications](../specs/2026-12-03-p05-bestiaire-tier-2-design-verifications.md)) · **Plans** : [partie 1](../plans/2026-12-04-p05-bestiaire-tier-2-partie-1.md) ([vérifications](../plans/2026-12-04-p05-bestiaire-tier-2-partie-1-verifications.md)), [partie 2](../plans/2026-12-04-p05-bestiaire-tier-2-partie-2.md) ([vérifications](../plans/2026-12-04-p05-bestiaire-tier-2-partie-2-verifications.md)) · **Questions du propriétaire** : [maquettes](../../presentations/2026-12-04_vague_5_questions_p/index.html)
 
-*Ce compte rendu a été ouvert le 04/12, à la fin du plan de la partie 1, et clos le même jour, la vague livrée sur branche. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantier_bestiaire/README.md).*
+*Ce compte rendu a été ouvert le 04/12, à la fin du plan de la partie 1, et clos le même jour, la vague livrée sur branche. La méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6, lue pour ce chantier par son [README](../../chantiers/chantier_bestiaire/README.md).*
 
 ## 0. Pour le propriétaire
 

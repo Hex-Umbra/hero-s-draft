@@ -1,6 +1,6 @@
 # Vague 6 — `0.6.6` — le tier 3 — tests manuels
 
-**Branche** : `feat/v0.6.6-bestiaire-tier-3` · **Compte rendu** : [2026-12-05-bestiaire-vague-6-compte-rendu.md](2026-12-05-bestiaire-vague-6-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md), §4 (les risques)
+**Branche** : `feat/v0.6.6-bestiaire-tier-3` · **Compte rendu** : [2026-12-05-bestiaire-vague-6-compte-rendu.md](2026-12-05-bestiaire-vague-6-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantiers/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md), §4 (les risques)
 **Testé le** : 05/12/2026, sur la branche (le jeu livré en `67d664f7`, la note de version en `198e97f1` ; les suivants sont des documents), par le propriétaire — écrit sur `198e97f1`
 **Résultat** : 11 ✅ · 0 ❌ · 0 non testé (T1 à T11) — aucun défaut
 

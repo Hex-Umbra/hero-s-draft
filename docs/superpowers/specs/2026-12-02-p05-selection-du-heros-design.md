@@ -5,7 +5,7 @@ Statut : **Conception** — seconde partie de la vague 4 du chantier du bestiair
 
 Chantier ROADMAP : **P-05** « Bestiaire », qui accueille cet écran sans qu'il en soit (B146). Les décisions font foi dans le
 [cadrage du bestiaire](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.14 et §1.15 (B146 à B163) ; la fiche
-de la vague est [`docs/chantier_bestiaire/vague_4bis_selection_du_heros.md`](../../chantier_bestiaire/vague_4bis_selection_du_heros.md) ;
+de la vague est [`docs/chantiers/chantier_bestiaire/vague_4bis_selection_du_heros.md`](../../chantiers/chantier_bestiaire/vague_4bis_selection_du_heros.md) ;
 **la disposition fait foi dans l'[écran retenu](../../presentations/2026-12-01_vague_4bis_selection/retenue.html)**, une scène
 dessinée à 1920 × 1080 dont les mesures se lisent en pixels ; la méthode est celle du
 [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6.

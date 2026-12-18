@@ -9,13 +9,13 @@ description: The difficulty engine (P-05 wave 7) — an encounter no longer read
 ✅ Accepté — 2026-12-08 (P-05, le bestiaire ; décisions du propriétaire **B199 à B215** au
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.21, closes les 06
 et 07/12, et **B216 à B221**, §1.22, tranchées le 08/12 sur maquettes ; avec B3/B28, B54, B57, B58,
-B71, B175, B176, B178 acquises). **Vague 7 du [chantier du bestiaire](../../docs/chantier_bestiaire/README.md),
+B71, B175, B176, B178 acquises). **Vague 7 du [chantier du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md),
 la difficulté, livrée sur la branche `feat/v0.6.7-difficulte` le 2026-12-08 ; testée et validée par le propriétaire du 2026-12-08 au 2026-12-09 (29 sur 29 ; deux défauts hors cahier corrigés), fusionnée dans `main` le 2026-12-09 par la PR #77 (commit de fusion `0654c655`), taguée `v0.6.7` sur ce commit, CI de `main` et release vertes — close, constatée le 2026-12-09 dans la session de clôture.** Partie 1 de la vague ; méthode allégée
 ([ADR-133](ADR-133-la-methode-allegee-par-vagues.md)) : un seul
-[fichier de lot](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md), lourd (décisions
+[fichier de lot](../../docs/chantiers/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md), lourd (décisions
 A1 à A38, §2.1 et §2.2 ; options écartées, §6) ;
 [compte rendu](../../docs/superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md) (§2.1 et
-§2.2, S1 à S16) ; fiche de la [vague](../../docs/chantier_bestiaire/vague_7_difficulte.md). Leurs motifs
+§2.2, S1 à S16) ; fiche de la [vague](../../docs/chantiers/chantier_bestiaire/vague_7_difficulte.md). Leurs motifs
 ne se recopient pas ici. Livré avec [ADR-135](ADR-135-la-selection-du-champion-d-elite.md), sur la même
 branche.
 

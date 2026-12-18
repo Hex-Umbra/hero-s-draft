@@ -82,7 +82,7 @@ Un septième, `enemy_trait_test` : 'les traits font l aller-retour par EnemyInst
 
 ## 6. Pour que la suite ne regrossisse pas
 
-**Adoptées par le propriétaire le 09/12** et inscrites au [README du bestiaire](../chantier_bestiaire/README.md) §6.5 (« Ce qu'un test garde »), qui fait foi ; le gabarit du rédacteur (§6.3) et le point 4 du vérificateur (§6.4) y renvoient. Telles que proposées :
+**Adoptées par le propriétaire le 09/12** et inscrites au [README du bestiaire](../chantiers/chantier_bestiaire/README.md) §6.5 (« Ce qu'un test garde »), qui fait foi ; le gabarit du rédacteur (§6.3) et le point 4 du vérificateur (§6.4) y renvoient. Telles que proposées :
 
 1. **D77 vaut aussi dans `test/unit/`** : un calcul de position, de taille ou d'ordre de dessin est de l'écran, même écrit comme une fonction pure. Il devient un point du fichier de tests manuels.
 2. **Pas de valeur d'équilibrage dans un test** : un test lit la valeur dans le JSON, ou en pose une dans une fixture. Il n'affirme jamais le chiffre livré.

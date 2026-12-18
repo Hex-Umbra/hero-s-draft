@@ -1,6 +1,6 @@
 # Rapport du journal de run — trois runs de debug, 06/12/2026
 
-> **Ce que c'est** : le bilan de trois runs jouées par le propriétaire le 06/12/2026, une par héros, mesurées par le journal de run (branche `feat/journal-de-run`). C'est une matière pour le cadrage de la [vague 7, la difficulté](../chantier_bestiaire/vague_7_difficulte.md) : sa fiche demande, en prérequis, ce que le propriétaire a ressenti acte par acte. **Rien ici n'est décidé.** Les questions de la §7 sont posées au cadrage, et ne sont pas tranchées.
+> **Ce que c'est** : le bilan de trois runs jouées par le propriétaire le 06/12/2026, une par héros, mesurées par le journal de run (branche `feat/journal-de-run`). C'est une matière pour le cadrage de la [vague 7, la difficulté](../chantiers/chantier_bestiaire/vague_7_difficulte.md) : sa fiche demande, en prérequis, ce que le propriétaire a ressenti acte par acte. **Rien ici n'est décidé.** Les questions de la §7 sont posées au cadrage, et ne sont pas tranchées.
 >
 > **Sources** : les fichiers `run_journal/run_2026-12-06_*.jsonl` et la fiche `run_journal/enregistrements.md`, qui décrit chaque enregistrement et ses trous. Ce dossier est ignoré par git : il n'existe que sur le poste du propriétaire. Les runs ont été jouées sur le build web de debug, qui n'écrit le journal que dans la console du navigateur. Les exports de la console ont été fusionnés, et les doublons vérifiés identiques.
 >

@@ -1,6 +1,6 @@
 # Vague 8 — `0.6.8` — le tier 4
 
-> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11 ; placée le 23/11 après la refonte de la difficulté (B69) : **le tier 4 se construit sur la formule que la vague 7 a refaite** (B229 à B235). **Mise à jour le 11/12**, sur le code de `main`, après la vague 7.
+> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1. Écrite le 22/11 ; placée le 23/11 après la refonte de la difficulté (B69) : **le tier 4 se construit sur la formule que la vague 7 a refaite** (B229 à B235). **Mise à jour le 11/12**, sur le code de `main`, après la vague 7.
 
 **Poids** : lourd — S1, S2, S5, S7, relevés le 11/12 ; l'orchestrateur le confirme à l'ouverture (README §6.1). Un fichier de lot, deux parties (les mécanismes, puis les ennemis).
 
@@ -26,7 +26,7 @@
 
 1. **La liste des ennemis**, confirmée, réduite ou complétée par le propriétaire — **fait le 11/12** : les six (B237) et leurs familles (B238).
 2. **Les sprites, tous livrés** (B51, B65) : les lignes du tier 4 du [catalogue des ennemis](catalogue_ennemis.md) à ✅ — **fait le 10/12** : les six, sous `art_src/sprites/` (PR #82), validés le 07/12. L'écusson et les gemmes du tier 4 sont dans `art_src/cadres/tier_4.aseprite` (B81, B102).
-3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient — **faites le 11/12** (B238 à B244, cadrage §1.25), sur la [page des questions](../presentations/2026-12-10_vague_8_prerequis/index.html) :
+3. **Les réponses du propriétaire** (classe P), sur maquettes quand elles se voient — **faites le 11/12** (B238 à B244, cadrage §1.25), sur la [page des questions](../../presentations/2026-12-10_vague_8_prerequis/index.html) :
    - **les familles** : les Élémentaires à part, le Chaman de la famille de l'Orc (B238) ;
    - **le soutien à l'écran** : quel allié le Chaman vise (B239), comment le joueur le lit (B240), ce que donne le renfort (B241) ;
    - **les valeurs des ennemis** (B243), **et les doses de charge par coup** (B242) ;
@@ -71,7 +71,7 @@ Les questions P ont leur réponse dans les prérequis. Le reste est de classe T.
 
 ## Ne pas absorber
 
-Le tier 5 et les dégâts différés (vague 9) ; les boss (`0.7.0`) ; aucune reprise de la formule de difficulté (vague 7) ; P-14, P-19, P-44 lot 2 ; aucun ennemi hors de la table ; **aucun effet animé**, ni ses ancres, sur aucun sprite — B245 à B247 et B249 à B265 attendent une version à part (B248, P-56 de la [feuille de route](../ROADMAP.md)) : le Chaman donne son soutien avec l'icône et les temps que le jeu a déjà, et le Chevalier spectral entre avec son col vide ; aucun équilibrage des ennemis des vagues précédentes.
+Le tier 5 et les dégâts différés (vague 9) ; les boss (`0.7.0`) ; aucune reprise de la formule de difficulté (vague 7) ; P-14, P-19, P-44 lot 2 ; aucun ennemi hors de la table ; **aucun effet animé**, ni ses ancres, sur aucun sprite — B245 à B247 et B249 à B265 attendent une version à part (B248, P-56 de la [feuille de route](../../ROADMAP.md)) : le Chaman donne son soutien avec l'icône et les temps que le jeu a déjà, et le Chevalier spectral entre avec son col vide ; aucun équilibrage des ennemis des vagues précédentes.
 
 ## Tâche à risque
 

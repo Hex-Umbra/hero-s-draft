@@ -1,6 +1,6 @@
 # Vague 10 — `0.7.0` — les boss — tests manuels
 
-**Branche** : `feat/v0.7.0-boss` · **Compte rendu** : [2026-12-17-bestiaire-vague-10-compte-rendu.md](2026-12-17-bestiaire-vague-10-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S4, S5, S7](../../chantier_bestiaire/spec/vague_10_boss_lourd_spec.md), §4 (les risques)
+**Branche** : `feat/v0.7.0-boss` · **Compte rendu** : [2026-12-17-bestiaire-vague-10-compte-rendu.md](2026-12-17-bestiaire-vague-10-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S4, S5, S7](../../chantiers/chantier_bestiaire/spec/vague_10_boss_lourd_spec.md), §4 (les risques)
 **Testé le** : 17/12/2026, sur `0db526d1`, par le propriétaire
 **Résultat** : 19 ✅ · 0 ❌ · 0 non testés (T1 à T19) — tous validés par le propriétaire, les onze points de T19 gardés tels quels
 

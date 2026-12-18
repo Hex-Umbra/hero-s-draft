@@ -189,10 +189,10 @@ Textes (FR / EN) :
 
 **Files :**
 - Modify : `tool/run_journal/README.md` — « absent du release » remplacé : le release Windows enregistre sous l'interrupteur, dans `<dossier de données>/run_journal/`, 100 fichiers gardés, export par les Réglages ; ce qui reste debug (console, tiroir, cibles).
-- Modify : `docs/chantier_bestiaire/README.md` — *annulé le 10/12 par le propriétaire : le bestiaire garde ses numéros, et le README dit seulement que `0.6.8` porte aussi l'export.* Lignes des vagues 8 et 9 : `0.6.9` / `feat/v0.6.9-bestiaire-tier-4`, `0.6.10` / `feat/v0.6.10-bestiaire-tier-5` ; les plages qui finissent en `0.6.9` finissent en `0.6.10` ; une ligne dit que `0.6.8` est l'export du journal, hors bestiaire.
+- Modify : `docs/chantiers/chantier_bestiaire/README.md` — *annulé le 10/12 par le propriétaire : le bestiaire garde ses numéros, et le README dit seulement que `0.6.8` porte aussi l'export.* Lignes des vagues 8 et 9 : `0.6.9` / `feat/v0.6.9-bestiaire-tier-4`, `0.6.10` / `feat/v0.6.10-bestiaire-tier-5` ; les plages qui finissent en `0.6.9` finissent en `0.6.10` ; une ligne dit que `0.6.8` est l'export du journal, hors bestiaire.
 - Modify : `docs/INDEX.md` — le design et ce plan, à leur thème.
 
-- [ ] **Step 1 :** les trois modifications ; `grep -n "0\.6\.8" docs/chantier_bestiaire/README.md` ne montre plus le tier 4.
+- [ ] **Step 1 :** les trois modifications ; `grep -n "0\.6\.8" docs/chantiers/chantier_bestiaire/README.md` ne montre plus le tier 4.
 - [ ] **Step 2 : commit** `docs(journal): le journal chez les testeurs, et le bestiaire decale d'un cran`
 
 ### Tests manuels du propriétaire (avant la fusion)

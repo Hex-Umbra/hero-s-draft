@@ -4,8 +4,8 @@
 remplacé pour son moteur par [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) (lot 2, B229 à
 B233). Elle remplace la difficulté dynamique d'[ADR-028](../_adr/ADR-028-equilibrage-hybride-de-la-difficulte-et-systeme-de.md),
 le `CombatRating`, l'escalier d'acte et les plafonds par acte (ADR-066, ADR-070 à ADR-072). Décisions :
-les fichiers de lot [1](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md) (A1 à A38)
-et [2](../../docs/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md) (C1 à C19). **Le boss
+les fichiers de lot [1](../../docs/chantiers/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md) (A1 à A38)
+et [2](../../docs/chantiers/chantier_bestiaire/spec/vague_7_difficulte_lot_2_moyen_spec.md) (C1 à C19). **Le boss
 a sa courbe depuis la vague 10** ([ADR-140](../_adr/ADR-140-les-boss.md)).*
 
 > [!IMPORTANT]

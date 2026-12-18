@@ -11,7 +11,7 @@ description: The light wave method, trialled on the bestiary's wave 6, is kept b
 (§5, leçon 1 ; §6) : « on valide le nouveau workflow allégé ». **Décision de méthode, sans code** :
 `lib/`, `test/` et `assets/` sont inchangés. **Vaut pour le chantier du bestiaire (P-05), de la
 vague 7 à sa clôture** ; la vague 6 en était l'essai, sous la même règle. Le texte de la méthode fait
-foi au [README du chantier](../../docs/chantier_bestiaire/README.md), §6 ; son pourquoi, à la
+foi au [README du chantier](../../docs/chantiers/chantier_bestiaire/README.md), §6 ; son pourquoi, à la
 [proposition du 04/12](../../docs/possible_upgrades/04-12-2026_workflow_allege_par_vagues.md). Cet ADR
 ne les recopie pas.
 
@@ -38,7 +38,7 @@ fois, sans verdict ([ADR-120](ADR-120-ce-que-le-chantier-economie-et-catalogue-l
 
 Le 04/12, le propriétaire tranche les six questions de la proposition (§10, Q1 à Q6) : l'essai se
 fait en vague 6, en voie lourde ; l'orchestrateur trie la vague ; le fichier de lot vit sous
-`docs/chantier_bestiaire/spec/` ; un vérificateur neuf, un tour, après ses réponses ; la fiche nomme
+`docs/chantiers/chantier_bestiaire/spec/` ; un vérificateur neuf, un tour, après ses réponses ; la fiche nomme
 la tâche à risque ; le filet et les seuils du triage tels quels, ceux-ci « recalés après deux
 vagues ». Le README §6 est écrit et fusionné le même jour (PR #69, `1657e7a5`).
 
@@ -105,10 +105,10 @@ Aucun code : la décision porte sur la manière de travailler.
 
 | Élément | Emplacement |
 |:---|:---|
-| Le texte de la méthode, ses gabarits | [README du chantier](../../docs/chantier_bestiaire/README.md), §6 ; son §0 pour le triage à l'ouverture et le suivi |
+| Le texte de la méthode, ses gabarits | [README du chantier](../../docs/chantiers/chantier_bestiaire/README.md), §6 ; son §0 pour le triage à l'ouverture et le suivi |
 | Le pourquoi, les six questions tranchées | [proposition du 04/12](../../docs/possible_upgrades/04-12-2026_workflow_allege_par_vagues.md), §1, §10 |
 | L'essai et sa mesure ; les trois amendements proposés | [compte rendu de la vague 6](../../docs/superpowers/reports/2026-12-05-bestiaire-vague-6-compte-rendu.md), §5, §6 ; [tests manuels](../../docs/superpowers/reports/2026-12-05-bestiaire-vague-6-tests-manuels.md) |
-| Le premier fichier de lot | [`docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md`](../../docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md) |
+| Le premier fichier de lot | [`docs/chantiers/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md`](../../docs/chantiers/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md) |
 | Le cycle qu'elle amende, figé | [fichier d'orchestration](../../docs/possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3 à §6 |
 | Le calcul que vise P1 | `lib/game/systems/encounter_system.dart`, `EncounterSystem.calculateCombatRating` |
 

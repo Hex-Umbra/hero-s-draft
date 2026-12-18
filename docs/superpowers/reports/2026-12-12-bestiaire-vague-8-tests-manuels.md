@@ -1,6 +1,6 @@
 # Vague 8 — `0.6.8` — le tier 4 — tests manuels
 
-**Branche** : `feat/v0.6.8-bestiaire-tier-4` · **Compte rendu** : [2026-12-12-bestiaire-vague-8-compte-rendu.md](2026-12-12-bestiaire-vague-8-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md), §4 (les risques)
+**Branche** : `feat/v0.6.8-bestiaire-tier-4` · **Compte rendu** : [2026-12-12-bestiaire-vague-8-compte-rendu.md](2026-12-12-bestiaire-vague-8-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantiers/chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md), §4 (les risques)
 **Testé le** : le 12/12/2026, sur `3ac3e9fc`, dans le jeu, par le propriétaire ; les deux défauts de T14 corrigés en `543de063`
 **Résultat** : 18 ✅ · 0 ❌ · 0 non testés (T1 à T18), validés par le propriétaire le 13/12. T14 l'est après la correction de ses deux défauts (les ombres, ci-dessous)
 

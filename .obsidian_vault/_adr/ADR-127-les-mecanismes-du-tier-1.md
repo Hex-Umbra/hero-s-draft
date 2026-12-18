@@ -10,7 +10,7 @@ description: The tier-1 mechanisms of the bestiary (P-05 wave 4) — an enemy ta
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.12, tranchées le
 30/11, et **B138 à B145**, §1.13, tranchées le 01/12 sur maquettes — « Tout recommandé » ; avec B2 à
 B7, B17 à B21, B28, B30, B44, B48, B49, B52 à B58, B71 acquises). **Vague 4 du
-[chantier du bestiaire](../../docs/chantier_bestiaire/README.md), le tier 1, livrée sur la branche
+[chantier du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md), le tier 1, livrée sur la branche
 `feat/v0.6.4-bestiaire-tier-1`, en attente du test, de la PR, de la fusion et du tag du
 propriétaire.** Rien n'en est dans `main`.
 [Spec](../../docs/superpowers/specs/2026-12-01-p05-bestiaire-tier-1-design.md) (arbitrages A1 à A22,
@@ -43,7 +43,7 @@ livrée sur la même branche le 2026-12-02 ; la PR, la fusion et le tag attenden
 
 **Fusionné dans `main` le 2026-12-02 par la PR #66** (`e2ccab96`), avec la vague 4 entière, et
 **tagué `v0.6.4`** sur ce commit ; CI de `main` verte sur `a8d1468c` et release verte — constaté le
-2026-12-03 à la porte d'entrée de la vague 5 ([README du chantier](../../docs/chantier_bestiaire/README.md),
+2026-12-03 à la porte d'entrée de la vague 5 ([README du chantier](../../docs/chantiers/chantier_bestiaire/README.md),
 §4). Clos.
 
 **Complété le 2026-12-04 par [ADR-129](ADR-129-les-mecanismes-du-tier-2.md)** (fusionné dans `main` le

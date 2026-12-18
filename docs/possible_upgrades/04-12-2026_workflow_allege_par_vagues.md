@@ -1,6 +1,6 @@
 # Proposition — le workflow allégé par vagues, à l'essai en vague 6 du bestiaire
 
-> **Statut** : proposition du 04/12/2026, **ses six questions tranchées par le propriétaire le même jour** (§10) : l'essai se fera en vague 6. **La méthode est amendée le même jour** : elle fait foi au [README du bestiaire](../chantier_bestiaire/README.md), §6 ; ce document garde le pourquoi. Le [fichier d'orchestration](01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) reste figé. Elle naît d'une discussion avec le propriétaire sur le temps et les jetons que coûtent la spec et le plan. Elle reprend R31 ([audit du 05/10](05-10-2026_audit_workflow_ia_et_orchestration_par_vagues.md), essayé une fois, sans verdict : [ADR-120](../../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D5) et l'étend à tous les lots, selon leur poids.
+> **Statut** : proposition du 04/12/2026, **ses six questions tranchées par le propriétaire le même jour** (§10) : l'essai se fera en vague 6. **La méthode est amendée le même jour** : elle fait foi au [README du bestiaire](../chantiers/chantier_bestiaire/README.md), §6 ; ce document garde le pourquoi. Le [fichier d'orchestration](01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md) reste figé. Elle naît d'une discussion avec le propriétaire sur le temps et les jetons que coûtent la spec et le plan. Elle reprend R31 ([audit du 05/10](05-10-2026_audit_workflow_ia_et_orchestration_par_vagues.md), essayé une fois, sans verdict : [ADR-120](../../.obsidian_vault/_adr/ADR-120-ce-que-le-chantier-economie-et-catalogue-legue-a-la-methode.md) D5) et l'étend à tous les lots, selon leur poids.
 
 ## 0. Pour le propriétaire
 
@@ -53,7 +53,7 @@ Le poids ne se mesure pas à la taille du code mais au **coût d'une erreur déc
 
 ## 5. Le fichier de lot
 
-**Où** (Q2) : **dans le répertoire du chantier**, sous `spec/`, nommé d'après la fiche de la vague, suivi de son poids et du mot `spec` : `docs/chantier_<chantier>/spec/vague_<n>_<sujet>_<poids>_spec.md` — pour la vague 6, `docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md`, à côté de sa fiche `vague_6_tier_3.md`. Une vague à deux lots ajoute `_lot_<n>` avant le poids. Une ligne dans `docs/INDEX.md`, comme une spec. **Pas de fichier de vérifications** : les options écartées tiennent dans sa dernière section, une ligne par arbitrage.
+**Où** (Q2) : **dans le répertoire du chantier**, sous `spec/`, nommé d'après la fiche de la vague, suivi de son poids et du mot `spec` : `docs/chantier_<chantier>/spec/vague_<n>_<sujet>_<poids>_spec.md` — pour la vague 6, `docs/chantiers/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md`, à côté de sa fiche `vague_6_tier_3.md`. Une vague à deux lots ajoute `_lot_<n>` avant le poids. Une ligne dans `docs/INDEX.md`, comme une spec. **Pas de fichier de vérifications** : les options écartées tiennent dans sa dernière section, une ligne par arbitrage.
 
 **Plafond** : 25 Ko pour un lot moyen, 35 Ko pour un lot lourd. Un fichier qui le dépasse déclenche le filet (§8).
 
@@ -99,9 +99,9 @@ L'orchestrateur ne bascule pas seul : il s'arrête, et **tu choisis**. Le compte
 
 ### 9.1. En vague 6, voie lourde
 
-La [fiche de la vague 6](../chantier_bestiaire/vague_6_tier_3.md) la dit déjà lourde, et le triage le confirme : **S1** (la lecture d'une phase), **S2** (les phases), **S3** (l'intention annoncée doit être celle qui se résout quand un coup franchit un seuil), **S5** (données, modèle, `TurnPhaseManager`, panneau, fiche, éditeur, debug), **S6** (six questions P), **S7** (le format que le Dragon et les boss reprendront) — six signaux, S4 seul absent.
+La [fiche de la vague 6](../chantiers/chantier_bestiaire/vague_6_tier_3.md) la dit déjà lourde, et le triage le confirme : **S1** (la lecture d'une phase), **S2** (les phases), **S3** (l'intention annoncée doit être celle qui se résout quand un coup franchit un seuil), **S5** (données, modèle, `TurnPhaseManager`, panneau, fiche, éditeur, debug), **S6** (six questions P), **S7** (le format que le Dragon et les boss reprendront) — six signaux, S4 seul absent.
 
-- **Son fichier de lot** : `docs/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md`, si le triage de l'orchestrateur confirme le poids.
+- **Son fichier de lot** : `docs/chantiers/chantier_bestiaire/spec/vague_6_tier_3_lourd_spec.md`, si le triage de l'orchestrateur confirme le poids.
 - **Deux parties, comme la fiche les propose** : les mécanismes, puis les ennemis. Le fichier de lot écrit les décisions des deux et les tâches de la première ; les tâches de la seconde s'ajoutent après l'implémentation de la première.
 - **Ses prérequis font déjà une grande part du travail** : la liste des ennemis, les sprites et les réponses P sur maquettes, avant l'ouverture. Le fichier de lot n'a plus qu'à les reprendre.
 - **La tâche à risque** est celle de la fiche : les phases et l'annonce.

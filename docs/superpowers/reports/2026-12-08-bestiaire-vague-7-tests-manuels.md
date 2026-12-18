@@ -1,6 +1,6 @@
 # Vague 7 — `0.6.7` — la difficulté — tests manuels
 
-**Branche** : `feat/v0.6.7-difficulte` · **Compte rendu** : [2026-12-08-bestiaire-vague-7-compte-rendu.md](2026-12-08-bestiaire-vague-7-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md), §4 (les risques)
+**Branche** : `feat/v0.6.7-difficulte` · **Compte rendu** : [2026-12-08-bestiaire-vague-7-compte-rendu.md](2026-12-08-bestiaire-vague-7-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantiers/chantier_bestiaire/spec/vague_7_difficulte_lourd_spec.md), §4 (les risques)
 **Testé le** : du 08/12 au 09/12/2026, jusqu'à `c29abad3`, dans le jeu, par le propriétaire (playtests Paladin, actes 1 à 7) — écrit sur `66a8867a`
 **Résultat** : 29 ✅ · 0 ❌ · 0 non testés (T1 à T29), validés par le propriétaire le 09/12. Les chiffres de T6 à T8, T27 et des repères (budgets, places, prix de base, demi-place du Rat) décrivent le lot 1 : le lot 2 (B229 à B233) et B225 à B236 les ont remplacés, le comportement est validé en jeu
 

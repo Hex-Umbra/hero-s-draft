@@ -7,7 +7,7 @@ description: Closing record of the bestiary programme (P-05, waves 1 to 10, 0.6.
 ### Statut
 
 ✅ Accepté — 2026-12-17, session de clôture du chantier du bestiaire
-([README du chantier](../../docs/chantier_bestiaire/README.md), §4, ligne « la clôture » ;
+([README du chantier](../../docs/chantiers/chantier_bestiaire/README.md), §4, ligne « la clôture » ;
 [fichier d'orchestration](../../docs/possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md)
 §8.9, point 3, adapté). **Décision de méthode, sans code.** Ne décide rien de neuf : il rassemble ce
 que les §5 « Les leçons » des comptes rendus des vagues 6 à 10 établissent, et sépare, par la preuve
@@ -96,7 +96,7 @@ Aucun code : la décision porte sur la manière de travailler.
 | Élément | Emplacement |
 |:---|:---|
 | Les leçons et leurs amendements | §5 de `docs/superpowers/reports/2026-12-05-bestiaire-vague-6-compte-rendu.md`, `docs/superpowers/reports/2026-12-08-bestiaire-vague-7-compte-rendu.md`, `docs/superpowers/reports/2026-12-12-bestiaire-vague-8-compte-rendu.md`, `docs/superpowers/reports/2026-12-15-bestiaire-vague-9-compte-rendu.md`, `docs/superpowers/reports/2026-12-17-bestiaire-vague-10-compte-rendu.md` ; coûts à leur §6 |
-| Le texte qui porte l'adopté | [README du chantier](../../docs/chantier_bestiaire/README.md), §5 et §6 ; R1 à R3, commit `426a9398` |
+| Le texte qui porte l'adopté | [README du chantier](../../docs/chantiers/chantier_bestiaire/README.md), §5 et §6 ; R1 à R3, commit `426a9398` |
 | Le triage, les tours, les décisions absentes, le filet | même README, §4 : le journal et la ligne « Arrêts » |
 
 ### Conséquences

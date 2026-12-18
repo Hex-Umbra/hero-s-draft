@@ -155,7 +155,7 @@ Pris pour que le cadrage tienne. Le propriétaire a relu A1 à A12 le 18/12 et a
 
 ## 7. La livraison
 
-**Un programme par vagues, comme le bestiaire** : une vague, une version, et son fichier de lot (méthode allégée, [README du bestiaire](../chantier_bestiaire/README.md) §6). **Une vague de biome ne s'ouvre qu'avec tout son art** (le décor, les sprites de ses ennemis nouveaux et de ses boss), comme une vague du bestiaire ne s'ouvrait qu'avec ses sprites, **et avec le cadrage de ses trois boss** (M5). L'art et ces cadrages sont donc le chemin critique : leur production doit précéder la vague de loin.
+**Un programme par vagues, comme le bestiaire** : une vague, une version, et son fichier de lot (méthode allégée, [README du bestiaire](../chantiers/chantier_bestiaire/README.md) §6). **Une vague de biome ne s'ouvre qu'avec tout son art** (le décor, les sprites de ses ennemis nouveaux et de ses boss), comme une vague du bestiaire ne s'ouvrait qu'avec ses sprites, **et avec le cadrage de ses trois boss** (M5). L'art et ces cadrages sont donc le chemin critique : leur production doit précéder la vague de loin.
 
 **Ordre proposé**, à fixer dans le README du chantier quand il s'ouvrira :
 

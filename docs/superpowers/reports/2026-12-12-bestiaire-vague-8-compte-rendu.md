@@ -1,6 +1,6 @@
 # Vague 8 — `0.6.8` — le tier 4 — compte rendu
 
-**Branche** : `feat/v0.6.8-bestiaire-tier-4` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B237 à B244, B248, §1.25 et §1.26 ; B266 à B268, §1.31) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md) · **Fiche** : [vague 8](../../chantier_bestiaire/vague_8_tier_4.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantier_bestiaire/README.md), §6)
+**Branche** : `feat/v0.6.8-bestiaire-tier-4` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B237 à B244, B248, §1.25 et §1.26 ; B266 à B268, §1.31) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantiers/chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md) · **Fiche** : [vague 8](../../chantiers/chantier_bestiaire/vague_8_tier_4.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_bestiaire/README.md), §6)
 
 *Ouvert le 12/12 à la fin de la partie 1 (viser un allié et le soutien), complété le même jour à la fin de la partie 2 (les six ennemis), fermé à la fin de la vague.*
 

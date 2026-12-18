@@ -9,9 +9,9 @@ description: Deferred damage and the tier-5 enemies (P-05 wave 9) — the wind-u
 ✅ Accepté — 2026-12-15 (P-05, le bestiaire ; décisions du propriétaire **B273 à B286** au
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.33 et §1.34,
 « Tout recommandé » ; **B287**, la carrure du Démon, le 2026-12-16). **Vague 9 du
-[chantier du bestiaire](../../docs/chantier_bestiaire/README.md), le tier 5, dans `main`
+[chantier du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md), le tier 5, dans `main`
 depuis le 2026-12-16, fusionnée et taguée `v0.6.9`** ; sa clôture est à l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières).
-[Fichier de lot](../../docs/chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md) (A1 à A37, §2 ;
+[Fichier de lot](../../docs/chantiers/chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md) (A1 à A37, §2 ;
 options écartées, §6) ;
 [compte rendu](../../docs/superpowers/reports/2026-12-15-bestiaire-vague-9-compte-rendu.md) (§2.2,
 §2.3). Leurs motifs ne se recopient pas ici.

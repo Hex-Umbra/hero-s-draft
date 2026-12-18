@@ -1,6 +1,6 @@
 # Vague 10 — `0.7.0` — les boss — compte rendu
 
-**Branche** : `feat/v0.7.0-boss` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B288 à B311, §1.35 et §1.36 ; B312 à B318, §1.37) · **Fichier de lot** : [lourd — S1, S2, S3, S4, S5, S7](../../chantier_bestiaire/spec/vague_10_boss_lourd_spec.md) · **Fiche** : [vague 10](../../chantier_bestiaire/vague_10_boss.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantier_bestiaire/README.md), §6)
+**Branche** : `feat/v0.7.0-boss` · **Cadrage** : [bestiaire, P-05](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) (B288 à B311, §1.35 et §1.36 ; B312 à B318, §1.37) · **Fichier de lot** : [lourd — S1, S2, S3, S4, S5, S7](../../chantiers/chantier_bestiaire/spec/vague_10_boss_lourd_spec.md) · **Fiche** : [vague 10](../../chantiers/chantier_bestiaire/vague_10_boss.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_bestiaire/README.md), §6)
 
 *Ouvert le 17/12 à la fin de la partie 1 (la réserve, la courbe, les mécanismes, la barre, la carte), complété à la fin de la partie 2 (les trois boss et la Couvée), fermé à la fin de la vague.*
 

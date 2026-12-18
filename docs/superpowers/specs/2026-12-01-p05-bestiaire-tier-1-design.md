@@ -5,12 +5,12 @@ Statut : **Conception** — vague 4 du chantier du bestiaire (`0.6.4`), branche 
 
 Chantier ROADMAP : **P-05** « Bestiaire ». Les décisions font foi dans le
 [cadrage du bestiaire](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1 (B1 à B137) ; la fiche de
-la vague est [`docs/chantier_bestiaire/vague_4_tier_1.md`](../../chantier_bestiaire/vague_4_tier_1.md) ; le socle est la
+la vague est [`docs/chantiers/chantier_bestiaire/vague_4_tier_1.md`](../../chantiers/chantier_bestiaire/vague_4_tier_1.md) ; le socle est la
 [spec du langage des intentions](2026-11-27-p05-langage-des-intentions-design.md) (§7 surtout) et
 [ADR-124](../../../.obsidian_vault/_adr/ADR-124-le-langage-des-intentions.md), le plateau celle de la
 [mise en scène](2026-11-29-p05-mise-en-scene-design.md) et [ADR-125](../../../.obsidian_vault/_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) ;
 la méthode est celle du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md),
-§3 à §6, lu pour ce chantier ([README du chantier](../../chantier_bestiaire/README.md), en tête).
+§3 à §6, lu pour ce chantier ([README du chantier](../../chantiers/chantier_bestiaire/README.md), en tête).
 
 > **Ce que le lot livre, en une phrase.** Les mécanismes du tier 1 s'écrivent dans le format des intentions comme ses
 > extensions prévues — une intention porte deux effets au plus, un coup puis son complément (un statut ou une charge
@@ -926,8 +926,8 @@ des cartes dont le reste est déjà vert.
 |:---|:---|
 | **ADR-127 « les mécanismes du tier 1 »** — la place et le plateau (A1 à A5), le prix d'un effet (A3, A4), la borne à deux et les compléments (A6 à A9, A14), les traits, l'esquive dans le calcul partagé et la riposte dans le chemin des cartes (A10 à A13). **Complète ADR-124** (la table étendue, le contexte de résolution, `EnemyCast.inventory` : ses « extensions prévues ») et **ADR-125** sur la ligne des statuts (les traits en tête, B136 amendant B103) ; chacun ne change que de Statut | `memory-bank-sync` |
 | Fiches : [`_rules/02-5`](../../../.obsidian_vault/_rules/02-5-bestiaire.md) (onze ennemis, leurs intentions et traits, la place) ; [`_rules/03-3`](../../../.obsidian_vault/_rules/03-3-pipeline-de-degats-centralise.md) (l'étape 0, l'esquive ; le vol de vie d'un ennemi, sur les PV ; la riposte après le coup) ; **[`_rules/02-6`](../../../.obsidian_vault/_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md)**, que la fiche ne nomme pas et que le lot périme (le prix d'un effet et la place dans `CombatRating`, la composition en places, le plateau à cinq places et six ennemis, la réserve en file) ; celle des statuts (`_rules/04-00`, la pose par un ennemi) et le motif du résolveur (`_patterns/03-4`, le registre des coups), si la re-mesure les trouve périmées | `memory-bank-sync` |
-| [Le catalogue des ennemis](../../chantier_bestiaire/catalogue_ennemis.md), §2 : les neuf lignes du tier 1 renvoient à `assets/data/enemies/<id>/enemy.json`, valeurs retirées ; §8 : l'XP et l'or du Rat, les identifiants, tranchés | L'orchestrateur, à l'étape 3.8 — `memory-bank-sync` ne tient pas `docs/chantier_bestiaire/` ; ce n'est pas une tâche de la partie 2 |
-| `docs/ROADMAP.md` | **Rien** : la ligne P-05 ne se ferme qu'à la clôture du chantier ([README du chantier](../../chantier_bestiaire/README.md), §4, ligne « la clôture » ; orchestration §3.7) |
+| [Le catalogue des ennemis](../../chantiers/chantier_bestiaire/catalogue_ennemis.md), §2 : les neuf lignes du tier 1 renvoient à `assets/data/enemies/<id>/enemy.json`, valeurs retirées ; §8 : l'XP et l'or du Rat, les identifiants, tranchés | L'orchestrateur, à l'étape 3.8 — `memory-bank-sync` ne tient pas `docs/chantiers/chantier_bestiaire/` ; ce n'est pas une tâche de la partie 2 |
+| `docs/ROADMAP.md` | **Rien** : la ligne P-05 ne se ferme qu'à la clôture du chantier ([README du chantier](../../chantiers/chantier_bestiaire/README.md), §4, ligne « la clôture » ; orchestration §3.7) |
 | La note de version | Écrite à la fin, par `patch-notes-writer` — hors de cette spec |
 
 **Ce que le joueur voit en `0.6.4`** : sept ennemis neufs dès le premier acte — des rats qui viennent par deux, trois

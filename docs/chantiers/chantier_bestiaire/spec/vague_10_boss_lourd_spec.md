@@ -1,6 +1,6 @@
 # Vague 10 — `0.7.0` — les boss : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 10](../vague_10_boss.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S4, S5, S7.** Écrit le 16/12 sur `feat/v0.7.0-boss` (`ab5ed805`). Décisions acquises : le [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B288 à B318 ; maquettes dans [`2026-12-16_vague_10_boss/`](../../presentations/2026-12-16_vague_10_boss/).
+> Fichier de lot de la [fiche de la vague 10](../vague_10_boss.md) ([README](../README.md) §6.3). **Poids : lourd — S1, S2, S3, S4, S5, S7.** Écrit le 16/12 sur `feat/v0.7.0-boss` (`ab5ed805`). Décisions acquises : le [cadrage](../../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1, B288 à B318 ; maquettes dans [`2026-12-16_vague_10_boss/`](../../../presentations/2026-12-16_vague_10_boss/).
 >
 > **Deux parties.** Partie 1 : réserve et tirage, courbe, mécanismes, barre, carte, outils, éprouvés sur des registres de test (§5). Partie 2 : les trois boss et la Couvée (§5 bis).
 >
@@ -103,7 +103,7 @@ Une dose de 1 de Poison ou de Feu : 1 · 1 · 1 · 2. À l'acte 8, Gel 3, Foudre
 
 ### 2.5. Les quatre réponses du propriétaire
 
-Posées sur [maquettes](../../presentations/2026-12-16_vague_10_questions_lot/index.html), tranchées le 16/12, toutes selon la recommandation ; les options écartées sont au §6. B316 à B318, nées de la vérification, sont en A19, A10 et A14.
+Posées sur [maquettes](../../../presentations/2026-12-16_vague_10_questions_lot/index.html), tranchées le 16/12, toutes selon la recommandation ; les options écartées sont au §6. B316 à B318, nées de la vérification, sont en A19, A10 et A14.
 
 - **B312** (D1) — La Mère gelée au tour du Festin, ses derniers petits morts ce même tour : le Gel l'emporte, ni repas ni colère, le cycle reprend par la Ponte. A26 le donne de lui-même.
 - **B313** (P2) — 💧 au Roi à 75 et 50 %, cri « Il se divise ! » ; 🍖, 💢, 👑, 🌲 comme sur les maquettes ; les textes du §2.6. L'icône et l'état d'une phase restent après le repas : l'état de 🍖 est « Vorace ».

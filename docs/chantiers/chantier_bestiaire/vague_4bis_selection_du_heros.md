@@ -1,6 +1,6 @@
 # Vague 4 bis — `0.6.4` — la sélection du héros : un seul écran pour le héros, son passif et son deck
 
-> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1, et d'abord B146 à B153 (§1.14). Écrite le 02/12, après l'accord du propriétaire sur ces décisions. C'est **la seconde partie de la vague 4** (B146) : même branche, même version, après le test de la [première partie](vague_4_tier_1.md). **Ce n'est pas du bestiaire** : un écran du jeu, que le propriétaire place dans ce chantier pour qu'il sorte avec `0.6.4`. Sa matière est l'[écran retenu](../presentations/2026-12-01_vague_4bis_selection/retenue.html) et les trois pages de maquettes qui y ont mené, dans le même dossier. Les chemins et les lignes de code sont **à revérifier, pas à croire** : ils datent du 02/12, sur la branche de la vague 4 à `b5bdc8cd`.
+> Fiche de vague du [chantier du bestiaire](README.md). Les décisions citées sont celles du [cadrage](../../possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1, et d'abord B146 à B153 (§1.14). Écrite le 02/12, après l'accord du propriétaire sur ces décisions. C'est **la seconde partie de la vague 4** (B146) : même branche, même version, après le test de la [première partie](vague_4_tier_1.md). **Ce n'est pas du bestiaire** : un écran du jeu, que le propriétaire place dans ce chantier pour qu'il sorte avec `0.6.4`. Sa matière est l'[écran retenu](../../presentations/2026-12-01_vague_4bis_selection/retenue.html) et les trois pages de maquettes qui y ont mené, dans le même dossier. Les chemins et les lignes de code sont **à revérifier, pas à croire** : ils datent du 02/12, sur la branche de la vague 4 à `b5bdc8cd`.
 
 **Poids** : moyen — une spec et un plan. Un écran Flutter réécrit, deux écrans retirés (le choix de la classe, la constitution du deck), une donnée peut-être neuve (l'icône d'un passif). Aucun mécanisme de combat, aucun ennemi, aucun sprite à produire : les sprites de combat des trois héros existent depuis la vague 3 bis.
 
@@ -16,7 +16,7 @@
 
 ## Prérequis — avant l'ouverture
 
-1. ✅ **Le test de la première partie par le propriétaire** (B146) : fait le 01/12, ses 28 tests validés ([tests manuels](../superpowers/reports/2026-12-01-bestiaire-vague-4-tests-manuels.md)).
+1. ✅ **Le test de la première partie par le propriétaire** (B146) : fait le 01/12, ses 28 tests validés ([tests manuels](../../superpowers/reports/2026-12-01-bestiaire-vague-4-tests-manuels.md)).
 2. ✅ **Les décisions** : B146 à B153, données les 01 et 02/12 sur les maquettes (§1.14).
 3. ✅ **Les sprites** : ceux des trois héros sont dans le jeu depuis la vague 3 bis (`assets/data/classes/<id>/combat.png`). Aucun autre n'est demandé.
 
@@ -30,7 +30,7 @@ Il n'y a pas de fusion à constater : la branche existe, et c'est une reprise (R
 
 ## À lire
 
-- **Les décisions** : le cadrage §1.14, puis B45 et B115 sous leur forme en vigueur ; l'[écran retenu](../presentations/2026-12-01_vague_4bis_selection/retenue.html), qui fait foi pour la disposition, et les pages qui y ont mené (`index.html`, `variantes_b.html`, `variantes_passifs.html`).
+- **Les décisions** : le cadrage §1.14, puis B45 et B115 sous leur forme en vigueur ; l'[écran retenu](../../presentations/2026-12-01_vague_4bis_selection/retenue.html), qui fait foi pour la disposition, et les pages qui y ont mené (`index.html`, `variantes_b.html`, `variantes_passifs.html`).
 - **Les deux écrans d'aujourd'hui** : `lib/ui/screens/class_selection_screen.dart` (la carte de classe, ses statistiques, ses signatures, le dépliage des passifs, l'inclinaison au survol) et `lib/ui/screens/starter_deck_draft_screen.dart` (le draft, ses quotas, l'infobulle d'une carte, le lancement de la run).
 - **Ce qu'ils lisent** : `lib/game/systems/starter_draft.dart` (la règle du deck de départ) et `lib/game/systems/passive_availability.dart` (`availablePassivesFor`, le point d'accès unique aux passifs d'une classe) ; `lib/ui/widgets/class_passive_list.dart`, `class_identity.dart`, `ui_card.dart`, `signature_tile.dart`, `signature_run_card.dart` ; `lib/ui/widgets/draft/`.
 - **La donnée** : `lib/models/data/hero_data.dart` (`combatSprite`, `classCard`, `mastery`, les statistiques), `passive_data.dart` (`trigger`, `value`, `mastery.perPoint` et sa phrase), `signature_data.dart` ; `assets/data/passives/*.json`, `assets/data/classes/*/class.json`.

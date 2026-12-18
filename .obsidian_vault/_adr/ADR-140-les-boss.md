@@ -8,9 +8,9 @@ description: Bosses (P-05 wave 10) — a boss is an enemy whose file names its p
 
 ✅ Accepté — 2026-12-17 (P-05, le bestiaire, et P-09 ; décisions du propriétaire **B288 à B318** au
 [cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md), §1.35 à §1.37).
-**Vague 10 du [chantier du bestiaire](../../docs/chantier_bestiaire/README.md), la dernière, dans `main`
+**Vague 10 du [chantier du bestiaire](../../docs/chantiers/chantier_bestiaire/README.md), la dernière, dans `main`
 depuis le 2026-12-17, fusionnée et taguée `v0.7.0`** ; sa clôture est à l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières).
-[Fichier de lot](../../docs/chantier_bestiaire/spec/vague_10_boss_lourd_spec.md) (A1 à A44, §2 ;
+[Fichier de lot](../../docs/chantiers/chantier_bestiaire/spec/vague_10_boss_lourd_spec.md) (A1 à A44, §2 ;
 options écartées, §6) ;
 [compte rendu](../../docs/superpowers/reports/2026-12-17-bestiaire-vague-10-compte-rendu.md) (§2, §4).
 Leurs motifs ne se recopient pas ici.
