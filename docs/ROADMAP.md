@@ -123,6 +123,7 @@ graph TD
 | ~~**P-08**~~ | ~~**Cadre d'ennemi**~~ ✅ **clos le 2026-11-25** — §3, P-08 | — | — | — |
 | ~~**P-09**~~ | ~~**Boss multi-phases**~~ ✅ **clos le 2026-12-17**, avec P-05 — §3, P-09 | — | — | — |
 | **P-46** | **Sourcing des 4 musiques** (menu, carte, combat, boss) — le moteur est livré, seuls les fichiers manquent | **0,5 j** *(+ 4 pistes)* | ★☆☆☆☆ | 🔥🔥 |
+| **P-57** | **La face de carte en pixel art** — les sept dessins aux cinq raretés, les cadres de rareté, les icônes et les runes en pixels, la nouvelle mise en page — [cadrage](possible_upgrades/17-12-2026_cadrage_illustrations_cartes_Opus5.md) clos | **3-4 j** *(+ export des assets)* | ★★★☆☆ | 🔥🔥🔥 |
 | ~~**P-45**~~ | ~~**Fidélité du tutoriel**~~ ✅ **Livré le 2026-08-23**, publié en `0.4.9` — 50 écarts corrigés entre `lib/tutorial/` et le jeu réel, tutoriel étendu de 13 à 15 étapes — voir [ADR-081](../.obsidian_vault/_adr/ADR-081-amendement-autonomie-tutoriel-zero-provider-etat.md) | — | — | — |
 
 ### P-05 — Le bestiaire
@@ -154,6 +155,10 @@ Hit-stop et screenshake pilotés par la magnitude `dégâts / PV max`, le héros
 > [`_patterns/16-00`](../.obsidian_vault/_patterns/16-00-architecture-du-systeme-audio.md) §16.4.
 
 **Un effet de bord à trancher dans le même geste** : l'écran de Réglages expose un curseur « Musique » (`lib/ui/screens/settings_screen.dart`) qui ne contrôle rien tant qu'aucune piste n'existe. Le masquer jusqu'à la livraison, ou l'assumer — c'est la seule promesse visible que le jeu ne tient pas depuis `0.5.0`.
+
+### P-57 — La face de carte en pixel art
+
+Ouvert le 2026-12-18, **petit chantier à part, avant le remaniement des cartes** (Q11). Tout est tranché au [cadrage](possible_upgrades/17-12-2026_cadrage_illustrations_cartes_Opus5.md) §4, sur maquettes : les dessins des sept cartes de base dans une fenêtre, un cadre par rareté, les icônes d'effets en 12 × 12 et les runes en 16 × 16, les coûts en icônes sertis dans des chatons en haut à gauche, le nom en bas dans un cartouche, l'usage unique en coin brûlé, plus de texte de type, le survol en halo et faisceaux. **Il absorbe les faces de cartes de P-55**. Spec et plan restent à écrire ; les deux points notés au cadrage pour l'intégration (Q16, Q17) sont à régler dedans.
 
 ### P-45 — Fidélité du tutoriel
 
