@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le nom des cartes</title>
+<meta name="claude:search" content="Une maquette de travail pour un jeu de cartes en pixel art : où afficher le nom d'une carte, en haut comme aujourd'hui, seulement au survol, ou en bas à cheval sur le cadre. On compare les cartes une à une, survolées, et dans la main levée ou au repos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17171d;--panel:#212129;--line:#33333f;--ink:#ecebf2;--dim:#a9a8b8;--gold:#ffc85a;--cyan:#3ee6f0}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+html{scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+p{margin:6px 0 0;max-width:72ch;color:var(--dim)}
+code{color:var(--ink)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:radial-gradient(120% 90% at 80% 10%,#2a2440 0,#17171d 60%)}
+section:nth-of-type(even){background:#1b1b22}
+nav{position:sticky;top:0;z-index:5;background:#17171dee;border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+.outil{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.quoi{min-height:3.2em;color:var(--ink)}
+.rang{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;align-items:end}
+.rang figure{margin:0;display:grid;justify-items:center;gap:6px}
+.rang img{max-width:100%;height:auto}
+figcaption{font-size:14px;color:var(--dim);text-align:center}
+figcaption b{display:block;color:var(--ink);font-weight:600}
+ul.lec{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+ul.lec li{padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+ul.lec b{color:var(--gold);font-family:"Pixelify Sans",sans-serif;font-size:18px;margin-right:6px}
+ol.histo{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:12px}
+ol.histo li{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
+ol.histo time{font-family:"Pixelify Sans",sans-serif;color:var(--gold);font-size:18px}
+.defile{overflow-x:auto;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.defile img{display:block;max-width:none}
+.planches{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.planches a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--ink);text-decoration:none}
+.planches img{width:100%;height:auto;border-radius:6px}
+@media(max-width:760px){.rang{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Le nom de la carte</h1>
+  <p><span style="color:var(--gold);font-weight:600">Retenu le 18/12 : N2</span>, le nom en bas, dans un cartouche de la matière du cadre à cheval sur le bas ; la fenêtre remonte à la place du bandeau.</p>
+  <p>Le nom prend trop de place en haut de la carte. Deux pistes du propriétaire, sur la carte retenue le 18/12 (chatons, coin brûlé, sans type) : ne plus l'afficher sauf au survol, ou le poser en bas, à cheval sur le cadre. Dans les deux cas, la fenêtre de l'illustration remonte à la place du bandeau, à la même taille, et les effets gagnent de la place.</p>
+</div></header>
+
+<nav><div class="scroll"><a href="#noms">Une piste</a><a href="#mains">Dans la main</a><a href="#lecture">Ce que chaque piste change</a><a href="#historique">Historique</a><a href="#planches">Planches</a></div></nav>
+
+<section class="band" id="noms"><div class="wrap">
+  <h2>Une piste sur six cartes</h2>
+  <div class="outil" role="group" aria-label="Piste" id="b-noms"></div>
+  <p class="quoi" id="q-noms"></p>
+  <div class="outil" role="group" aria-label="Taille des cartes" id="b-taille-noms"></div>
+  <div class="rang" id="r-noms" style="--n:6"></div>
+</div></section>
+
+<section class="band" id="mains"><div class="wrap">
+  <h2>Dans la main</h2>
+  <p>Le bas d'un écran 1080p, à taille réelle, avec l'éventail du jeu : la main levée quand le pointeur est dessus, puis la main au repos. Faites défiler l'image vers la droite pour la main de dix cartes.</p>
+  <div class="defile"><img src="mains.png" alt="La main levée et au repos, cinq et dix cartes, pour les trois places du nom" width="2060" height="1810"></div>
+</div></section>
+
+<section class="band" id="lecture"><div class="wrap">
+  <h2>Ce que chaque piste change</h2>
+  <ul class="lec">
+    <li><b>N0</b>Le nom se lit partout, même main rangée, où il aide à reconnaître les cartes ; mais il prend le bandeau du haut.</li>
+    <li><b>N1</b>La carte est la plus nette : rien que les coûts, l'illustration et les effets. En main, on reconnaît une carte à son illustration ; le nom n'arrive qu'au survol, dans un cartouche au-dessus d'elle. Les cartes sans illustration se ressemblent : elles ne se distinguent plus que par leurs effets.</li>
+    <li><b>N2</b>Le nom reste sur la carte, en bas, dans un cartouche de la matière du cadre. Main au repos, il est sous le bord de l'écran ; main levée, il tombe au ras du bas de l'écran : coupé sur les cartes des bords de l'éventail, caché par la voisine quand la main se serre. Il se lit sur la carte survolée.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="historique"><div class="wrap">
+  <h2>Historique</h2>
+  <ol class="histo">
+    <li><time>18/12</time><div>Le propriétaire trouve que le nom prend trop de place : deux pistes, le nom seulement au survol (N1) ou en bas à cheval sur le cadre (N2), comparées au nom en haut (N0), sur la carte retenue (<code>../2026-12-18_haut_du_cadre_usage_unique/</code>).</div></li>
+    <li><time>18/12</time><div>Le propriétaire retient N2 : le nom en bas, à cheval sur le cadre.</div></li>
+  </ol>
+</div></section>
+
+<section class="band" id="planches"><div class="wrap">
+  <h2>Planches</h2>
+  <p>Le script est <code>noms.py</code>, dans ce dossier.</p>
+  <div class="planches">
+    <a href="noms.png"><img src="noms.png" alt="Planche des trois places du nom" loading="lazy">Les trois places du nom</a>
+    <a href="mains.png"><img src="mains.png" alt="Planche du nom dans la main" loading="lazy">Le nom dans la main</a>
+  </div>
+</div></section>
+
+<script>
+{
+  const NOMS = [
+    ["N0", "N0 · En haut (aujourd'hui)", "Le nom dans le bandeau du haut, sous les chatons."],
+    ["N1", "N1 · Seulement au survol", "Pas de nom sur la carte ; la fenêtre remonte à la place du bandeau."],
+    ["N1s", "N1 · la carte survolée", "Au survol, le nom apparaît dans un cartouche de la matière du cadre, au-dessus de la carte."],
+    ["N2", "N2 · En bas, à cheval sur le cadre", "Le nom dans un cartouche de la matière du cadre, à cheval sur le bas ; la fenêtre remonte à la place du bandeau."],
+  ];
+  const CARTES = [["frappe","Frappe","1 mana"],["pacte","Pacte de sang","1 mana, 3 PV"],["sang","Sang versé","0 mana, 4 PV"],["eclat","Éclat de bouclier","1 mana, 6 Armure"],["pire","Le pire cas","1 mana, 2 PV, 1 Armure"],["concentration","Concentration","0 mana, usage unique"]];
+  // une carte exportee fait 160 unites de large a 4 pixels par unite
+  const TAILLES = [["Main levée en 1080p", 1.188], ["Survolée (× 1,43)", 1.43], ["En grand (× 2,5)", 2.5]];
+  const $ = id => document.getElementById(id);
+  let v = 3, t = 1;
+  $("b-noms").innerHTML = NOMS.map(([, l], i) => `<button data-i="${i}">${l}</button>`).join("");
+  $("b-taille-noms").innerHTML = TAILLES.map(([l], i) => `<button data-i="${i}">${l}</button>`).join("");
+  const dessine = () => {
+    const [cle, , quoi] = NOMS[v], w = Math.round(160 * TAILLES[t][1]);
+    $("q-noms").textContent = quoi;
+    $("r-noms").innerHTML = CARTES.map(([c, titre, cout]) => `<figure><img src="cartes/${cle}_${c}.png" alt="${titre}, ${NOMS[v][1]}" style="width:${w}px"><figcaption><b>${titre}</b>${cout}</figcaption></figure>`).join("");
+    $("b-noms").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === v));
+    $("b-taille-noms").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === t));
+  };
+  $("b-noms").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { v = +b.dataset.i; dessine(); } });
+  $("b-taille-noms").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { t = +b.dataset.i; dessine(); } });
+  dessine();
+}
+</script>
+</body>
+</html>
