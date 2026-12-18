@@ -1,6 +1,6 @@
 # Chantier — les biomes et la finale, de `0.7.1` à `0.7.7`, vague par vague
 
-> **Statut** : chantier ouvert le 18/12/2026, sur le [cadrage des biomes et de la finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md). Sept vagues, aucune commencée. Déroulé, numérotation (§1) et retouches de méthode (§6.3) validés par le propriétaire le 18/12.
+> **Statut** : chantier ouvert le 18/12/2026, sur le [cadrage des biomes et de la finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md). Sept vagues, la première en cours. Déroulé, numérotation (§1) et retouches de méthode (§6.3) validés par le propriétaire le 18/12.
 >
 > **Ce répertoire fait foi pour le déroulé** : l'ordre des vagues, ce que chacune livre, sa version, sa porte d'ouverture, son état. **Les décisions de conception n'y sont pas** : leur source est le cadrage, §3 (M1 à M24) et §4 (A1 à A13). Ce répertoire les cite par leur numéro, sans les recopier. En cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*.
 >
@@ -94,7 +94,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 
 | Vague | Version | Branche | Fichier de lot | Tests | État |
 |:---|:---|:---|:---|:---|:---|
-| 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | — | — | à faire |
+| 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | — (**lourd — S2, S4, S5, S6, S7**) | 2 408 → — | en cours — `3.2 · fait`, le 18/12 : porte d'entrée passée sur `f23cc9e5` (CI verte, `v0.7.0` taguée et publiée) |
 | 2 — le Cimetière | `0.7.2` | `feat/v0.7.2-cimetiere` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 3 — le Donjon | `0.7.3` | `feat/v0.7.3-donjon` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 4 — les Enfers | `0.7.4` | `feat/v0.7.4-enfers` | — | — | à faire — attend son art et ses cadrages (§5) |
