@@ -5,14 +5,16 @@ import '../../../../game/controllers/inventory_controller.dart';
 import '../../../../game/controllers/run_controller.dart';
 import '../../../../game/controllers/run_location_providers.dart';
 import '../../../../game/services/debug_actions.dart';
+import '../../../../game/systems/biome_rules.dart';
 import '../../../../services/game_data_service.dart';
 import '../../notification_overlay.dart';
 import '../debug_number_field.dart';
 
 /// Onglet de progression de la run, affiche sur la carte uniquement.
 ///
-/// C'est ce qui rend « acte suivant » sur : l'action regenere la carte et
-/// efface la position, ce qui laisserait une run en combat sans noeud courant.
+/// C'est ce qui rend surs « acte suivant », « aller a l'acte » et le choix du
+/// biome : ils regenerent la carte et effacent la position, ce qui laisserait
+/// une run en combat sans noeud courant.
 class DebugRunTab extends ConsumerWidget {
   const DebugRunTab({super.key});
 
@@ -20,6 +22,9 @@ class DebugRunTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final run = ref.watch(runProvider);
     final gold = ref.watch(inventoryProvider).gold;
+    final loop =
+        ref.watch(gameDataLoaderProvider).valueOrNull?.encounterRules?.loop;
+    final position = loop == null ? null : BiomeRules.positionAt(run.act, loop);
     final bosses = [
       for (final id in ref.watch(currentBossIdsProvider))
         ?ref.watch(gameDataLoaderProvider).valueOrNull?.enemies
@@ -82,6 +87,41 @@ class DebugRunTab extends ConsumerWidget {
           },
           child: const Text('Acte suivant (regenere la carte)'),
         ),
+        DebugNumberField(
+          label: 'Aller a l\'acte (regenere la carte)',
+          value: run.act,
+          onSubmitted: (v) {
+            DebugActions.goToAct(ref.read, v);
+            context.showNotification(
+              'Acte ${ref.read(runProvider).act} — carte regeneree',
+              type: NotificationType.success,
+            );
+          },
+        ),
+        if (position != null && run.biomeOrder.isNotEmpty) ...[
+          const Divider(),
+          Text(
+            'Boucle ${position.loop}, place ${position.place} — biome '
+            '${run.biome}, joue a ${ref.watch(currentLocationProvider)?.id}',
+          ),
+          const Text('Biome de l\'acte (regenere la carte)'),
+          Wrap(
+            spacing: 4,
+            children: [
+              for (final biome in run.biomeOrder)
+                TextButton(
+                  onPressed: () {
+                    DebugActions.chooseBiome(ref.read, biome);
+                    context.showNotification(
+                      'Biome $biome — carte regeneree',
+                      type: NotificationType.success,
+                    );
+                  },
+                  child: Text(biome),
+                ),
+            ],
+          ),
+        ],
         if (bosses.isNotEmpty) ...[
           const Divider(),
           const Text('Boss de fin d\'acte (sur les trois noeuds)'),

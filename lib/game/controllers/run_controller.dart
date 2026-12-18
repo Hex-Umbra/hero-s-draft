@@ -439,6 +439,12 @@ class RunController extends Notifier<RunState> {
     _mapProgressionManager.advanceToNextWorld();
   }
 
+  /// Clôt l'acte en cours et ouvre l'acte [act], quelle que soit sa boucle.
+  void goToAct(int act) => _mapProgressionManager.goToAct(act);
+
+  /// Rouvre l'acte en cours, sa boucle suivant désormais [order].
+  void reopenAct(List<String> order) => _mapProgressionManager.reopenAct(order);
+
   /// Avance d'un niveau (après avoir drafté)
   void nextLevel() {
     _mapProgressionManager.nextLevel();

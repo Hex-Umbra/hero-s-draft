@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +17,7 @@ import '../../models/signature_instance.dart';
 import '../../models/status_effect.dart';
 import '../../services/game_data_service.dart';
 import '../../services/save_service.dart' show RefReader;
+import '../systems/biome_rules.dart';
 import '../systems/charge_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/pack_rules.dart';
@@ -74,6 +77,31 @@ class DebugActions {
   static void advanceToNextAct(RefReader read) {
     if (!_allowed(read)) return;
     read(runProvider.notifier).advanceToNextWorld();
+  }
+
+  /// Ouvre l'acte [act], 1 au moins, comme [advanceToNextAct] ouvre le
+  /// suivant : carte neuve, position perdue, acte quitté clos au journal. Une
+  /// autre boucle que celle en cours tire son ordre (biomes, vague 1, L13). A
+  /// ne proposer que hors combat.
+  static void goToAct(RefReader read, int act) {
+    if (!_allowed(read)) return;
+    read(runProvider.notifier).goToAct(max(act, 1));
+  }
+
+  /// Joue l'acte en cours au biome [biome], qui échange sa place avec celui de
+  /// l'acte dans l'ordre de la boucle, et régénère la carte (biomes, vague 1,
+  /// L13). Rien pour un biome hors de cet ordre. A ne proposer que hors combat.
+  static void chooseBiome(RefReader read, String biome) {
+    if (!_allowed(read)) return;
+    final run = read(runProvider);
+    final order = run.biomeOrder;
+    final loop = read(gameDataLoaderProvider).valueOrNull?.encounterRules?.loop;
+    if (loop == null || !order.contains(biome)) return;
+    final replaced = order[BiomeRules.positionAt(run.act, loop).place - 1];
+    read(runProvider.notifier).reopenAct([
+      for (final id in order)
+        if (id == biome) replaced else if (id == replaced) biome else id,
+    ]);
   }
 
   /// Choisit le boss [bossId] pour les nœuds de boss de la carte : il s'écrit

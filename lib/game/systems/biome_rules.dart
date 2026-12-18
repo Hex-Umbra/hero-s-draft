@@ -39,19 +39,21 @@ abstract final class BiomeRules {
     return [first, ...rest];
   }
 
-  /// L'ordre de la boucle de l'acte [act] qu'une run ouvre, et le biome de cet
-  /// acte (L5, L6). La première place d'une boucle tire l'ordre de celle-ci,
-  /// [order] étant celui de la boucle d'avant ; les autres gardent [order], et
-  /// n'en tirent un que s'il n'a pas une place par acte : une run faite à la
-  /// main.
+  /// L'ordre de la boucle de l'acte [act] qu'une run ouvre en quittant l'acte
+  /// [from], nul pour une run neuve, et le biome de l'acte ouvert (L5, L6).
+  /// Changer de boucle tire l'ordre de la nouvelle, [order] étant celui de la
+  /// boucle quittée ; dans la même, [order] reste, et ne se tire que s'il n'a
+  /// pas une place par acte : une run faite à la main.
   static ({List<String> order, String biome}) openAct(
     int act,
     BiomeLoop loop, {
+    required int? from,
     required List<String> order,
     required Random random,
   }) {
     final (loop: number, :place) = positionAt(act, loop);
-    final opened = place == 1 || order.length != loop.order.length
+    final entered = from == null || positionAt(from, loop).loop != number;
+    final opened = entered || order.length != loop.order.length
         ? orderOf(number, loop, previousLast: order.lastOrNull, random: random)
         : order;
     return (order: opened, biome: opened[place - 1]);

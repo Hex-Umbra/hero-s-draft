@@ -52,14 +52,28 @@ class MapProgressionManager {
     ref.read(checkpointProvider.notifier).bump();
   }
 
-  void advanceToNextWorld() {
+  void advanceToNextWorld() => goToAct(controller.currentState.act + 1);
+
+  /// Clôt l'acte en cours et ouvre l'acte [act], quelle que soit sa boucle.
+  void goToAct(int act) {
     if (ref.read(runJournalProvider.notifier).isActive) ref.read(runJournalProvider.notifier).actEnded();
-    final nextAct = controller.currentState.act + 1;
-    final opened = openAct(nextAct, order: controller.currentState.biomeOrder);
+    _enterAct(act, controller.currentState.biomeOrder);
+  }
+
+  /// Rouvre l'acte en cours, sa boucle suivant désormais [order].
+  void reopenAct(List<String> order) =>
+      _enterAct(controller.currentState.act, order);
+
+  void _enterAct(int act, List<String> order) {
+    final opened = openAct(
+      act,
+      from: controller.currentState.act,
+      order: order,
+    );
     controller.updateState(
       controller.currentState.copyWith(
         mapNodes: opened.map,
-        act: nextAct,
+        act: act,
         biomeOrder: opened.order,
         biome: opened.biome,
         resetCurrentNode: true, // Reset la position pour le nouveau monde
@@ -67,15 +81,17 @@ class MapProgressionManager {
     );
   }
 
-  /// Ce qu'ouvre l'acte [act] d'une run dont la boucle en cours suit [order] :
-  /// l'ordre de sa boucle, son biome, et sa carte, dont les boss sont ceux du
-  /// lieu qui joue ce biome (biomes, vague 1, L8). À écrire en une fois.
+  /// Ce qu'ouvre l'acte [act] d'une run qui quitte l'acte [from], nul pour une
+  /// run neuve, et dont la boucle en cours suit [order] : l'ordre de sa boucle,
+  /// son biome, et sa carte, dont les boss sont ceux du lieu qui joue ce biome
+  /// (biomes, vague 1, L8). À écrire en une fois.
   ///
   /// Les boss se demandent au registre, jamais à `currentBossIdsProvider`, qui
   /// décrit encore l'acte quitté. Sans registre chargé, sans lieu ou sans
   /// règles de rencontre, [order] est rendu tel quel, sans biome ni boss (L9).
   ({List<String> order, String? biome, List<MapNode> map}) openAct(
     int act, {
+    int? from,
     List<String> order = const [],
   }) {
     final registry = ref.read(gameDataLoaderProvider).valueOrNull;
@@ -91,6 +107,7 @@ class MapProgressionManager {
     final opened = BiomeRules.openAct(
       act,
       loop,
+      from: from,
       order: order,
       random: ref.read(biomeRandomProvider),
     );

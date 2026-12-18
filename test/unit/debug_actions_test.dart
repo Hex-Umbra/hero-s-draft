@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,9 +9,11 @@ import 'package:roguelike_card_game/models/data/hero_skills_link.dart';
 import 'package:roguelike_card_game/game/controllers/debug_run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
+import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart';
 import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/services/debug_actions.dart';
+import 'package:roguelike_card_game/game/systems/biome_rules.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/game/systems/enemy_trait_rules.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
@@ -17,6 +21,7 @@ import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
+import 'package:roguelike_card_game/models/data/location_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
@@ -29,6 +34,7 @@ import 'package:roguelike_card_game/models/status_effect.dart';
 
 import 'shipped_data.dart';
 import 'intent_fixtures.dart';
+import 'journal/journal_test_support.dart';
 import 'phase_fixtures.dart';
 import 'summon_fixtures.dart';
 import 'xp_curve_fixtures.dart';
@@ -965,6 +971,230 @@ void main() {
         DebugActions.spawnable([goblinData, oeufTest, boss]).map((e) => e.id),
         [goblinData.id, oeufTest.id],
       );
+    });
+  });
+
+  group('DebugActions — l acte et son biome (biomes, vague 1, L13)', () {
+    // Un petit monde : cinq biomes a l'ordre, trois lieux faits, deux en
+    // attente que le bois joue, et un boss par lieu.
+    const order = ['bois', 'tombes', 'geole', 'braises', 'fosse'];
+    const made = ['bois', 'tombes', 'geole'];
+    final rules = shippedEncounterRules(loop: {
+      'order': order,
+      'pending': ['braises', 'fosse'],
+      'standIn': 'bois',
+    });
+    GameDataRegistry world() => GameDataRegistry(
+          enemies: [
+            for (final id in made)
+              EnemyData(
+                id: 'boss_$id',
+                maxHp: 30,
+                baseDamage: 5,
+                spritePath: '$id.png',
+                boss: id,
+                intents: [attackIntent(5)],
+              ),
+          ],
+          heroes: const [],
+          cards: const [],
+          events: const [],
+          passives: const [],
+          relics: const [],
+          forgeUpgrades: const [],
+          encounterRules: rules,
+          locations: LocationCatalog.fromAssetKeys([
+            for (final id in made) 'assets/data/locations/$id/combat.png',
+          ]),
+        );
+
+    /// Une run neuve du petit monde, posee sur un noeud ; le tirage des
+    /// boucles suit [seed].
+    Future<ProviderContainer> runOf({
+      int seed = 1,
+      bool debug = true,
+      MemoryJournalSink? sink,
+    }) async {
+      final container = journalContainer(sink: sink, overrides: [
+        gameDataLoaderProvider.overrideWith((ref) async => world()),
+        biomeRandomProvider.overrideWithValue(Random(seed)),
+      ]);
+      await container.read(gameDataLoaderProvider.future);
+      final mode = container.read(debugRunProvider.notifier);
+      debug ? mode.requestDebugRun() : mode.requestNormalRun();
+      final run = container.read(runProvider.notifier)..startNewRun(paladin);
+      run.travelToNode(run.currentState.mapNodes.first.id);
+      return container;
+    }
+
+    /// Joue [action], et rend la run qu'elle ecrit, en une seule fois.
+    RunState written(ProviderContainer container, void Function() action) {
+      final states = <RunState>[];
+      final listening = container.listen(runProvider, (_, s) => states.add(s));
+      action();
+      listening.close();
+      return states.single;
+    }
+
+    Set<String?> bossesOf(RunState run) => {
+          for (final node in run.mapNodes)
+            if (node.type == MapNodeType.boss) node.bossId,
+        };
+
+    /// La run est a l'ouverture de [act], au biome [biome] joue par
+    /// [location], sur une carte neuve et sans position.
+    void expectOpened(
+      RunState run, {
+      required int act,
+      required String biome,
+      required String location,
+      required RunState from,
+    }) {
+      expect(run.act, act);
+      expect(run.biome, biome);
+      expect(bossesOf(run), {'boss_$location'});
+      expect(run.mapNodes, isNot(same(from.mapNodes)));
+      expect(run.currentNodeId, isNull);
+    }
+
+    test('aller a un acte de la boucle garde l ordre, et pose le biome, la '
+        'carte et la position', () async {
+      final container = await runOf();
+      for (final (act, biome, location) in [
+        (4, 'braises', 'bois'),
+        (2, 'tombes', 'tombes'),
+        (1, 'bois', 'bois'),
+      ]) {
+        final before = container.read(runProvider);
+
+        final run = written(
+          container,
+          () => DebugActions.goToAct(container.read, act),
+        );
+
+        expect(run.biomeOrder, order, reason: 'acte $act');
+        expectOpened(run,
+            act: act, biome: biome, location: location, from: before);
+      }
+    });
+
+    // 🔒 M1, M4, M21 : chaque boucle a son ordre, qui ne s'ouvre pas sur le
+    // dernier biome de l'ordre garde ; la premiere suit l'ordre ecrit.
+    test('aller a un acte d une autre boucle tire l ordre de celle-ci, meme '
+        'hors de sa premiere place', () async {
+      for (var seed = 0; seed < 10; seed++) {
+        final dice = Random(seed);
+        final second = BiomeRules.orderOf(2, rules.loop,
+            previousLast: order.last, random: dice);
+        final third = BiomeRules.orderOf(3, rules.loop,
+            previousLast: second.last, random: dice);
+        final container = await runOf(seed: seed);
+        RunState goTo(int act) => written(
+              container,
+              () => DebugActions.goToAct(container.read, act),
+            );
+
+        for (final (act, drawn) in [
+          (8, second),
+          // Dans la boucle, sa premiere place comprise, l'ordre reste.
+          (6, second),
+          (10, second),
+          (13, third),
+          // La boucle 1 reprend l'ordre ecrit.
+          (3, order),
+        ]) {
+          final run = goTo(act);
+          expect(run.biomeOrder, drawn, reason: 'graine $seed, acte $act');
+          expect(run.biome, drawn[(act - 1) % 5],
+              reason: 'graine $seed, acte $act');
+        }
+      }
+    });
+
+    test('un acte sous 1 ouvre l acte 1', () async {
+      final container = await runOf();
+
+      DebugActions.goToAct(container.read, 0);
+
+      expect(container.read(runProvider).act, 1);
+      expect(container.read(runProvider).currentNodeId, isNull);
+    });
+
+    test('aller a l acte clot l acte quitte au journal, choisir un biome non',
+        () async {
+      final sink = MemoryJournalSink();
+      final container = await runOf(sink: sink);
+      container.read(runJournalProvider.notifier).openRun();
+      List<Object?> ended() => [
+            for (final event in sink.events)
+              if (event['type'] == 'act_end') event['act'],
+          ];
+
+      DebugActions.chooseBiome(container.read, 'geole');
+      expect(ended(), isEmpty);
+
+      DebugActions.goToAct(container.read, 4);
+      expect(ended(), [1]);
+    });
+
+    test('choisir un biome echange sa place avec celui de l acte : l ordre '
+        'reste une permutation, et la carte prend ses boss', () async {
+      final container = await runOf();
+      DebugActions.goToAct(container.read, 2);
+
+      for (final (biome, location, swapped) in [
+        ('geole', 'geole', ['bois', 'geole', 'tombes', 'braises', 'fosse']),
+        ('fosse', 'bois', ['bois', 'fosse', 'tombes', 'braises', 'geole']),
+      ]) {
+        final before = container.read(runProvider);
+
+        final run = written(
+          container,
+          () => DebugActions.chooseBiome(container.read, biome),
+        );
+
+        expect(run.biomeOrder, swapped);
+        expectOpened(run,
+            act: 2, biome: biome, location: location, from: before);
+      }
+
+      // La suite de la boucle joue l'ordre echange.
+      DebugActions.advanceToNextAct(container.read);
+      expect(container.read(runProvider).biome, 'tombes');
+    });
+
+    test('a la premiere place d une boucle, choisir un biome garde l ordre '
+        'tire', () async {
+      final container = await runOf();
+      DebugActions.goToAct(container.read, 6);
+      final drawn = container.read(runProvider).biomeOrder;
+
+      DebugActions.chooseBiome(container.read, drawn[3]);
+
+      expect(
+        container.read(runProvider).biomeOrder,
+        [drawn[3], drawn[1], drawn[2], drawn[0], drawn[4]],
+      );
+      expect(container.read(runProvider).biome, drawn[3]);
+    });
+
+    test('un biome hors de l ordre ne se choisit pas', () async {
+      final container = await runOf();
+      final before = container.read(runProvider);
+
+      DebugActions.chooseBiome(container.read, 'grenier');
+
+      expect(container.read(runProvider), same(before));
+    });
+
+    test('hors d une run debug, ni l acte ni le biome ne changent', () async {
+      final container = await runOf(debug: false);
+      final before = container.read(runProvider);
+
+      DebugActions.goToAct(container.read, 4);
+      DebugActions.chooseBiome(container.read, 'geole');
+
+      expect(container.read(runProvider), same(before));
     });
   });
 
