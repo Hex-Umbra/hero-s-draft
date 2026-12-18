@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le build du Paladin, avec le nouvel art des cartes</title>
+<meta name="claude:search" content="Maquette interactive du jeu Hero's Draft, roguelike de cartes en pixel art : sur l'écran d'accueil, l'écran du choix du build du Paladin, ses cartes dessinées avec le nouvel art en pixel art et le cadre de leur rareté, autour du héros posé en bas au milieu après un panoramique ; au clic, la caméra fait un panoramique vers le Paladin, posé en bas au milieu, et le build s'ouvre en deux pages de papier autour de lui.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@500;600&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+/* Mise en page : celle des pages de l'écran d'accueil (17/12), puis le bouton en fumée et le panoramique. */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f;
+  --font-display: "Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 12px; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; margin: 0; overflow-x: clip;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.08; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; color: var(--accent); font-size: 1rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.d { padding-block: 36px 28px; border-bottom: 1px solid var(--line); display: grid; gap: 16px; scroll-margin-top: 12px; }
+.dhead { display: grid; gap: 6px; }
+.dnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+.ask { font-size: 1.2rem; max-width: 72ch; }
+.rule { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; color: var(--accent); max-width: 72ch; }
+.sub { font-family: var(--font-display); font-weight: 600; color: var(--muted); font-size: 1rem; margin-top: 6px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px 40px; }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.cols > div { display: grid; gap: 12px; align-content: start; }
+.blk { display: grid; gap: 4px; }
+.blk h3 { color: var(--accent); }
+ul.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.weight { display: inline-block; font-family: var(--font-display); font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 10px; }
+.pc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 28px; }
+@media (max-width: 600px) { .pc { grid-template-columns: minmax(0, 1fr); } }
+.pc b { font-family: var(--font-display); }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 16px 20px; display: grid; gap: 8px; max-width: 94ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1rem; }
+.note { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 90ch; }
+.demo { display: grid; gap: 10px; }
+.states { display: flex; flex-wrap: wrap; gap: 8px; }
+.states button { font: 600 0.98rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+.states button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.states button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ol.qs { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; max-width: 90ch; }
+
+/* ===== Le bâti des écrans : 16/9 ; --p = un pixel d'écran en 1080p, à l'échelle --k ===== */
+.scr { position: relative; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; border-radius: 6px; background: #000;
+  --u: calc(100cqw / 640); box-shadow: 0 10px 30px rgba(0,0,0,.28); isolation: isolate; }
+.scr img { display: block; max-width: none; }
+.scr .px { image-rendering: pixelated; }
+:where(.scr button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+.scr button:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+.ab { position: absolute; }
+.full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scr[data-s="new"] .sv { display: none !important; }
+.scr:not([data-s="new"]) .nw { display: none !important; }
+.dlg { display: none !important; }
+.scr[data-s="dlg"] .dlg { display: grid !important; }
+.veil { position: absolute; inset: 0; background: rgba(5, 4, 8, .62); z-index: 40; place-items: center; }
+.nightbg { filter: brightness(.3) saturate(.6) contrast(1.1); }
+.daybg { filter: brightness(1.04) saturate(.92); }
+.day { position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255,226,170,.30), rgba(255,226,170,0) 42%), linear-gradient(180deg, rgba(215,230,240,.12), rgba(0,0,0,0) 50%, rgba(18,26,16,.38)); }
+.day::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(112deg, rgba(255,240,205,.09) 0 2.2cqw, rgba(255,240,205,0) 2.2cqw 7cqw);
+  -webkit-mask-image: linear-gradient(180deg, #000, rgba(0,0,0,0) 70%); mask-image: linear-gradient(180deg, #000, rgba(0,0,0,0) 70%); }
+.night { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,18,40,.55), rgba(10,10,24,.2) 55%, rgba(0,0,0,.6)); }
+
+/* ===== Le camp : les trois héros assis autour du feu, en pixels de la grille fine ===== */
+.camp { position: absolute; --p: calc(100cqw / 1920 * var(--k, 1)); width: calc(640 * var(--p)); height: calc(370 * var(--p)); transform: translateX(-50%); z-index: 3; }
+.camp > * { position: absolute; }
+.camp .sp { width: calc(var(--w) * var(--p)); left: calc(var(--x) * var(--p)); bottom: calc(var(--y) * var(--p)); transform: translateX(-50%); image-rendering: pixelated; }
+.camp .ring { filter: brightness(.62) saturate(.8); }
+.camp.jour .ring { filter: brightness(.92) saturate(.85); }
+.camp.jour .hero { filter: brightness(.8) saturate(.9); }
+.scr[data-s="save"] .camp.jour .run, .scr[data-s="dlg"] .camp.jour .run { filter: brightness(1.05) saturate(1) drop-shadow(0 0 calc(6 * var(--p)) rgba(255,244,215,.55)); }
+.scr[data-s="new"] .camp.jour .hero { filter: brightness(1) saturate(1); }
+.camp .fum { left: calc(320 * var(--p)); bottom: calc(64 * var(--p)); width: calc(44 * var(--p)); height: calc(44 * var(--p)); border-radius: 50%;
+  background: rgba(236,236,228,.85); filter: blur(calc(6 * var(--p))); z-index: 1; opacity: 0; animation: fume 5s linear infinite; }
+@keyframes fume { 0% { transform: translate(-50%, 0) scale(.5); opacity: 0; } 15% { opacity: .8; } 60% { opacity: .45; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-260 * var(--p))) scale(3); opacity: 0; } }
+.camp .hero { filter: brightness(.62) saturate(.85); transition: filter .4s; }
+.scr[data-s="save"] .camp .run, .scr[data-s="dlg"] .camp .run { filter: brightness(1) saturate(1) drop-shadow(0 0 calc(6 * var(--p)) rgba(255,160,70,.45)); }
+.scr[data-s="new"] .camp .hero { filter: brightness(.85) saturate(.95); }
+.camp .shadow { width: calc(var(--w) * var(--p)); height: calc(var(--h) * var(--p)); left: calc(var(--x) * var(--p)); bottom: calc(var(--y) * var(--p)); transform: translate(-50%, 50%);
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
+.camp .glow { left: calc(320 * var(--p)); bottom: calc(110 * var(--p)); width: calc(900 * var(--p)); height: calc(620 * var(--p)); transform: translate(-50%, 50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,150,50,.42), rgba(255,110,30,.16) 45%, transparent 75%); animation: flick 2.3s steps(6) infinite; z-index: -1; }
+@keyframes flick { 0%,100% { opacity: 1; } 20% { opacity: .8; } 45% { opacity: .95; } 70% { opacity: .75; } }
+.camp .flames { left: calc(320 * var(--p)); bottom: calc(66 * var(--p)); width: calc(140 * var(--p)); height: calc(138 * var(--p)); transform: translateX(-50%); mix-blend-mode: screen; }
+.camp .flames.bas { bottom: calc(52 * var(--p)); width: calc(122 * var(--p)); height: calc(120 * var(--p)); }
+.camp .flames img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; animation: fl .625s steps(1) infinite; }
+.camp .flames img:nth-child(2) { animation-delay: .125s; } .camp .flames img:nth-child(3) { animation-delay: .25s; }
+.camp .flames img:nth-child(4) { animation-delay: .375s; } .camp .flames img:nth-child(5) { animation-delay: .5s; }
+@keyframes fl { 0% { opacity: 1; } 20% { opacity: 0; } 100% { opacity: 0; } }
+.camp .em { left: calc(320 * var(--p)); bottom: calc(200 * var(--p)); width: calc(4 * var(--p)); height: calc(4 * var(--p)); background: #ffb347; opacity: 0; animation: rise 3s linear infinite; }
+@keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--dx), calc(-220 * var(--p))); opacity: 0; } }
+
+/* ===== Le papier : pages, croquis, sommaire, feuillet ===== */
+.title-g { font-family: "Grenze Gotisch", "Old English Text MT", serif; font-weight: 800; line-height: 1; color: #f3d9a4; text-shadow: 0 .35cqw 0 #1a0e06, 0 0 2.4cqw rgba(255,140,50,.35); margin: 0; }
+.toc { display: grid; gap: .45cqw; counter-reset: c; }
+.tl { display: flex; align-items: baseline; gap: .8cqw; font-family: "IM Fell English", Georgia, serif; font-size: 1.85cqw; color: #2d1f14; padding: .1cqw .4cqw; }
+.tl:not(.q):not(.go) { counter-increment: c; }
+.tl .n { width: 2.4cqw; flex: none; color: #8a2a1e; font-family: "IM Fell English SC", serif; }
+.tl:not(.go) .n::before { content: counter(c, upper-roman); }
+.tl .dots { flex: 1; border-bottom: .18cqw dotted #7a6448; transform: translateY(-.3cqw); }
+.tl:hover, .tl:focus-visible { background: rgba(138,42,30,.1); outline: none; text-decoration: underline; text-decoration-color: #8a2a1e; text-underline-offset: .35cqw; }
+.tl.q { margin-top: .4cqw; font-style: italic; font-size: 1.5cqw; color: #6b5238; }
+/* Les départs : en tête du sommaire, plus grands, avec leur destination */
+.tl.go { display: grid; gap: 0; font-family: "IM Fell English SC", serif; font-size: 2.6cqw; line-height: 1; color: #6e1a10; padding: .2cqw .4cqw .5cqw; }
+.tl.go small { font-family: "Caveat", cursive; font-size: 1.7cqw; color: #4a3424; }
+.slip { position: relative; width: 36cqw; padding: 2.4cqw 2.6cqw; background: linear-gradient(170deg, #efe4c8, #dcc9a0); color: #2d1f14; transform: rotate(-2deg);
+  box-shadow: 0 1cqw 2cqw rgba(0,0,0,.5); display: grid; gap: 1.2cqw; font-family: "IM Fell English", serif; font-size: 1.7cqw; }
+.slip b { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 2.6cqw; }
+.slip .pin { position: absolute; top: -.9cqw; left: 50%; width: 2cqw; height: 2cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); }
+.slip .row { display: flex; gap: 3cqw; justify-content: center; font-family: "Caveat", cursive; font-size: 2.6cqw; font-weight: 700; }
+.slip .row button:hover, .slip .row button:focus-visible { text-decoration: underline; outline: none; }
+.slip .row .dang { color: #8a1d12; }
+
+/* La bande de page sous le feu, et la note épinglée */
+.strip { position: absolute; z-index: 6; padding: 1.4cqw 3cqw; background: linear-gradient(180deg, #e9dcbc, #d8c59c);
+  clip-path: polygon(0 8%, 6% 0, 14% 7%, 24% 1%, 35% 6%, 47% 0, 58% 6%, 69% 1%, 80% 7%, 91% 0, 100% 6%, 100% 100%, 0 100%); box-shadow: 0 0 3cqw rgba(0,0,0,.6);
+  display: grid; grid-template-columns: auto 1fr; gap: 1cqw 3cqw; align-items: center; }
+.strip .row { display: flex; flex-wrap: wrap; gap: .3cqw 1.1cqw; justify-content: flex-end; }
+.strip .tl { font-size: 1.6cqw; padding: .1cqw .2cqw; }
+.strip .tl .dots { display: none; }
+.pinned { position: absolute; z-index: 6; padding: 1cqw 1.4cqw; background: linear-gradient(170deg, #efe4c8, #dcc9a0); transform: rotate(3deg); box-shadow: 0 .8cqw 1.6cqw rgba(0,0,0,.5);
+  font-family: "Caveat", cursive; font-size: 1.9cqw; line-height: 1.1; color: #2d1f14; }
+.pinned::before { content: ""; position: absolute; top: -.7cqw; left: 50%; width: 1.5cqw; height: 1.5cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scr *, .scr *::before, .scr *::after { animation: none !important; transition: none !important; }
+  .camp .flames img:first-child { opacity: 1; }
+  .camp .fum { opacity: .3; transform: translate(-50%, 0); }
+}
+code { overflow-wrap: anywhere; }
+.gal { display: grid; gap: 14px; }
+.gal figure { margin: 0; display: grid; gap: 6px; }
+.gal img { width: 100%; height: auto; border-radius: 6px; display: block; }
+.gal figcaption { font-size: .95rem; color: var(--muted); max-width: 90ch; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 18px; }
+@media (max-width: 700px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+.duo figure { margin: 0; display: grid; gap: 6px; }
+.duo figcaption { font-family: var(--font-display); font-weight: 600; color: var(--muted); }
+
+/* ===== La fumée du feu, le panoramique, le build autour du héros ===== */
+.scr[data-scene="nuit"] .sc-jour, .scr[data-scene="jour"] .sc-nuit { display: none; }
+/* Le monde : le décor et le camp, que la caméra déplace. Le titre, la bande et le build restent fixes. */
+.monde { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 1.5s cubic-bezier(.5,0,.2,1); }
+.home-ui { transition: opacity .35s; }
+.scr[data-s="build"] .home-ui { opacity: 0; pointer-events: none; }
+.scr[data-s="pick"] .camp .hero[data-h="paladin"] { cursor: pointer; }
+.scr[data-s="pick"] .camp .hero[data-h="paladin"]:hover { filter: brightness(.95) saturate(.95); }
+.scr[data-s="pick"] .camp .run, .scr[data-s="build"] .camp .run { filter: brightness(1.08) saturate(1) drop-shadow(0 0 calc(7 * var(--p)) rgba(255,190,110,.8)); }
+.scr[data-s="pick"] .camp.jour .run, .scr[data-s="build"] .camp.jour .run { filter: brightness(1.08) saturate(1) drop-shadow(0 0 calc(5 * var(--p)) rgba(255,246,220,.85)); }
+.scr[data-s="build"] .camp .hero:not(.run) { filter: brightness(.45) saturate(.7); }
+
+/* Le bouton : une masse de fumée au-dessus des flammes. Des bouffées floues, tordues par un bruit (le filtre #fumee),
+   respirent pour former la masse ; d'autres montent sans cesse des flammes, la traversent et se perdent au-dessus. */
+.camp.nuit { --sm: 96,88,84; --sm2: 142,128,118; --fg: 255,146,64; }
+.camp.jour { --sm: 206,207,202; --sm2: 250,250,246; --fg: 170,172,170; }
+.camp .feu-btn { left: calc(var(--bx) * var(--p)); bottom: calc(var(--by) * var(--p)); width: calc(330 * var(--p)); height: calc(140 * var(--p)); transform: translateX(-50%); z-index: 5;
+  animation: forme 1.6s cubic-bezier(.3,.7,.3,1) both; }
+.feu-btn .fumee { position: absolute; left: -15%; right: -15%; top: -25%; bottom: -45%; pointer-events: none; transition: filter .25s; }
+.feu-btn .m { position: absolute; inset: 0; filter: url(#fumee); }
+.feu-btn .f { position: absolute; inset: 0; filter: url(#fumee-fine); }
+.feu-btn .fumee i { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--sm),.97) 42%, rgba(var(--sm),0)); animation: respire var(--d) ease-in-out var(--t) infinite alternate; }
+.feu-btn .fumee i.cl { background: radial-gradient(closest-side, rgba(var(--sm2),.75), rgba(var(--sm2),0)); }
+.feu-btn .fumee i.fg { background: radial-gradient(closest-side, rgba(var(--fg),.5), rgba(var(--fg),0)); mix-blend-mode: screen; }
+.camp.jour .feu-btn .fumee i.fg { mix-blend-mode: multiply; }
+.feu-btn .fumee i.pt { left: calc(50% + var(--x0)); top: 97%; width: calc(34 * var(--p)); height: calc(34 * var(--p)); opacity: 0; animation: monte var(--d) linear var(--t) infinite; }
+@keyframes respire { to { transform: translate(calc(-50% + var(--rx)), calc(-50% + var(--ry))) scale(1.08); } }
+/* La couronne : chaque bouffée du pourtour gonfle, se rétracte et s'écarte dans sa propre direction. */
+.feu-btn .fumee i.bd { animation: bouge var(--d) ease-in-out var(--t) infinite; }
+@keyframes bouge { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 33% { transform: translate(calc(-50% + var(--ax)), calc(-50% + var(--ay))) scale(1.22); }
+  66% { transform: translate(calc(-50% + var(--cx)), calc(-50% + var(--cy))) scale(.8); } }
+/* Le filet : chaque bouffée part du feu, monte, se courbe vers la masse, la traverse et se perd au-dessus. */
+@keyframes monte { 0% { transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy))) scale(.4); opacity: 0; } 8% { opacity: .9; }
+  32% { transform: translate(calc(-50% + var(--fx) * .78), calc(-50% + var(--fy) * .3 - 30 * var(--p))) scale(1); }
+  62% { transform: translate(calc(-50% + var(--dx) * .3), calc(-50% - 40 * var(--p))) scale(2.2); opacity: .85; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% - 200 * var(--p))) scale(3.4); opacity: 0; } }
+@keyframes forme { 0% { opacity: 0; transform: translate(calc(-50% + var(--fx)), calc(var(--fy) + 63 * var(--p))) scale(.2); } 25% { opacity: 1; }
+  100% { opacity: 1; transform: translateX(-50%); } }
+.feu-btn .nt { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(4 * var(--p));
+  font: 400 calc(25 * var(--p))/1 "IM Fell English SC", serif; white-space: nowrap; }
+.feu-btn .nt small { font: italic calc(19 * var(--p))/1 "IM Fell English", serif; }
+.camp.nuit .feu-btn .nt { color: #fbeed4; text-shadow: 0 calc(1 * var(--p)) 0 #1c1418, calc(1 * var(--p)) 0 0 #1c1418, calc(-1 * var(--p)) 0 0 #1c1418, 0 calc(-1 * var(--p)) 0 #1c1418, 0 0 calc(6 * var(--p)) rgba(0,0,0,.7); }
+.camp.jour .feu-btn .nt { color: #2e2118; text-shadow: 0 0 calc(4 * var(--p)) rgba(255,255,255,.95); }
+.feu-btn:hover .fumee, .feu-btn:focus-visible .fumee { filter: brightness(1.18); }
+.feu-btn:hover .nt, .feu-btn:focus-visible .nt { text-decoration: underline; text-underline-offset: calc(3 * var(--p)); }
+.camp .feu-btn:focus-visible { outline: none; }
+.scr:not([data-choisi]) .camp .feu-btn, .scr[data-s="build"] .camp .feu-btn { display: none; }
+@media (prefers-reduced-motion: reduce) { .feu-btn .fumee i { animation: none !important; } .feu-btn .fumee i.pt { display: none; } }
+
+/* ===== Le build : deux pages de part et d'autre du héros, sa note au-dessus de sa tête ===== */
+.build { position: absolute; inset: 0; z-index: 7; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.scr[data-s="build"] .build { opacity: 1; pointer-events: auto; transition: opacity .6s 1.15s; }
+.build > * { position: absolute; }
+.pg { top: 1.6cqw; bottom: 8.6cqw; width: 33cqw; display: flex; flex-direction: column; gap: .7cqw; padding: 1.4cqw 1.6cqw 1.6cqw; color: #2d1f14;
+  filter: drop-shadow(0 1cqw 1.3cqw rgba(0,0,0,.5)); transform: translateY(1.5cqw); transition: transform .6s 1.15s; }
+.pg::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(170deg, #efe4c8, #ddcba3); clip-path: var(--dechire); }
+.pg > * { flex: none; }
+.scr[data-s="build"] .pg { transform: none; }
+.pg.pl { left: 1.4cqw; --dechire: polygon(0 1%, 12% 0, 30% .8%, 52% 0, 74% .9%, 100% 0, 99.2% 30%, 100% 62%, 99.3% 100%, 0 100%); }
+.pg.pr { right: 1.4cqw; --dechire: polygon(0 0, 26% .9%, 48% 0, 70% .8%, 88% 0, 100% 1%, 100% 100%, .7% 100%, 0 64%, .8% 32%); }
+.pg h4 { margin: 0; display: flex; align-items: baseline; gap: 1cqw; font: 400 2.1cqw/1 "IM Fell English SC", serif; color: #6e1a10; }
+.pg h4 small { font: 700 1.4cqw/1 "Caveat", cursive; color: #4a3424; }
+.pg h4 .q { margin-left: auto; font: 700 1.7cqw/1 "Caveat", cursive; color: #6e1a10; }
+/* La note du héros, épinglée au-dessus de sa tête */
+.bnote { left: 50%; top: 1.4cqw; width: 18cqw; transform: translateX(-50%) rotate(-2deg); display: grid; gap: .2cqw; text-align: center; font-size: 1.55cqw; }
+.bnote b { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 2.3cqw; color: #6e1a10; }
+.bnote i { font-size: 1.35cqw; color: #5a3a1c; }
+.bnote .st { display: flex; justify-content: center; gap: 1.2cqw; }
+.bnote em { font-style: normal; font-weight: 700; }
+/* Les passifs */
+.pas { display: grid; grid-template-columns: 2.4cqw minmax(0, 1fr) auto; gap: .15cqw .9cqw; padding: .6cqw .7cqw; border: .1cqw solid transparent; border-radius: .3cqw; }
+.pas:hover { background: rgba(110,26,16,.06); }
+.pas.on { background: rgba(110,26,16,.09); border-color: rgba(110,26,16,.35); }
+.pas .seal { grid-row: 1 / span 3; width: 2.1cqw; height: 2.1cqw; border-radius: 50%; border: .2cqw solid #8a2a1e; margin-top: .1cqw; }
+.pas.on .seal { background: radial-gradient(circle at 35% 35%, #d2483a, #7d1a10); border-color: #5e130b; box-shadow: 0 .15cqw .3cqw rgba(0,0,0,.4); }
+.pas b { font: 400 1.55cqw/1.1 "IM Fell English SC", serif; }
+.pas .quand { justify-self: end; font: 700 1.2cqw/1.2 "Caveat", cursive; color: #8a2a1e; white-space: nowrap; }
+.pas .tx { grid-column: 2 / 4; font: 1.15cqw/1.3 "IM Fell English", serif; }
+.pas .m { grid-column: 2 / 4; display: flex; justify-content: space-between; gap: 1cqw; font: 700 1.2cqw/1.15 "Caveat", cursive; color: #5a3a1c; }
+.pas .m span:last-child { white-space: nowrap; }
+.sigs { margin-top: auto; padding-top: .7cqw; border-top: .1cqw solid rgba(80,50,20,.35); display: grid; gap: .5cqw; }
+.sigs h5 { margin: 0; font: 400 1.45cqw/1 "IM Fell English SC", serif; color: #6e1a10; }
+.sig { display: grid; grid-template-columns: auto 1fr; gap: 0 1cqw; align-items: baseline; font: 1.08cqw/1.3 "IM Fell English", serif; }
+.sig b { font: 400 1.28cqw/1.1 "IM Fell English SC", serif; }
+.sig i { font: 700 1.2cqw/1.1 "Caveat", cursive; color: #5a3a1c; }
+.sig span { grid-column: 1 / 3; }
+/* Le deck */
+.slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45cqw; }
+.slot { height: 2.6cqw; display: grid; place-items: center; padding: 0 .3cqw; border: .12cqw dashed rgba(80,50,20,.5); border-radius: .3cqw; text-align: center;
+  font: 700 1.1cqw/1 "Caveat", cursive; color: rgba(74,52,36,.7); overflow: hidden; }
+.slot.pris { border-style: solid; background: #f7eed6; color: #2d1f14; font: 400 .76cqw/1.05 "IM Fell English", serif; box-shadow: 0 .15cqw .3cqw rgba(0,0,0,.2); }
+.slot.lot { border-color: rgba(138,42,30,.6); }
+.grp h5 { margin: 0 0 .4cqw; display: flex; justify-content: space-between; font: 400 1.35cqw/1 "IM Fell English SC", serif; color: #6e1a10; }
+.grp h5 span { font: 700 1.4cqw/1 "Caveat", cursive; }
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45cqw; }
+.cd { position: relative; display: block; padding: 0; border: 0; background: none; transition: transform .15s, opacity .2s, filter .2s; }
+.cd img { display: block; width: 100%; height: auto; }
+/* La fenêtre de la carte : 120 x 96 unités, à (18, 42) dans une carte de 156 x 212 avec sa marge. */
+.cd .tx { position: absolute; left: 12.5%; right: 12.5%; top: 20%; height: 40%; display: grid; place-content: center; padding: 0 3%; text-align: center; overflow: hidden;
+  font: 700 .5cqw/1.16 Arial, sans-serif; color: #24346f; }
+.cd:hover, .cd:focus-visible { transform: scale(2.3); z-index: 5; outline: none; filter: drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.55)); }
+.cards .cd:nth-child(5n+1) { transform-origin: 0 50%; } .cards .cd:nth-child(5n) { transform-origin: 100% 50%; }
+.cd.on { transform: translateY(-.4cqw); filter: drop-shadow(0 0 .15cqw #ffd35a) drop-shadow(0 0 .25cqw #ffb52e); }
+.cd.on:hover, .cd.on:focus-visible { transform: scale(2.3); }
+.cd.on::after { content: ""; position: absolute; bottom: 4%; right: 6%; width: 1cqw; height: 1cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); box-shadow: 0 .1cqw .2cqw rgba(0,0,0,.5); }
+.cards.plein .cd:not(.on) { opacity: .5; }
+.cards.plein .cd:not(.on):hover { opacity: 1; }
+.toast { right: 2cqw; width: 31cqw; bottom: 10cqw; z-index: 9; text-align: center; padding: .4cqw 1cqw; background: #2d1f14; color: #f0e4c6; border-radius: .3cqw;
+  font: 700 1.35cqw/1.2 "Caveat", cursive; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.toast.vu { opacity: 1; }
+/* Partir et revenir : deux bouts de bande sous les pages, le héros entre les deux */
+.coin { bottom: 0; width: 33cqw; height: 7.6cqw; display: grid; align-content: center; padding: .6cqw 2.4cqw 0; background: linear-gradient(180deg, #e9dcbc, #d8c59c);
+  box-shadow: 0 0 2.4cqw rgba(0,0,0,.6); font-family: "IM Fell English SC", serif; color: #6e1a10; }
+.coin.retour { left: 1.4cqw; font-size: 1.8cqw; clip-path: polygon(0 10%, 14% 0, 32% 9%, 50% 1%, 70% 8%, 86% 0, 100% 9%, 100% 100%, 0 100%); }
+.coin.partir { right: 1.4cqw; justify-items: end; font-size: 2.6cqw; line-height: 1; clip-path: polygon(0 8%, 16% 0, 34% 9%, 52% 1%, 72% 9%, 88% 0, 100% 10%, 100% 100%, 0 100%); }
+.coin.partir small { font: 700 1.6cqw/1 "Caveat", cursive; color: #4a3424; }
+.coin.partir[aria-disabled="true"] { color: rgba(110,26,16,.45); cursor: default; }
+.coin:not([aria-disabled="true"]):hover, .coin:focus-visible { text-decoration: underline; text-underline-offset: .3cqw; outline: none; }
+@media (prefers-reduced-motion: reduce) { .monde, .pg { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="fumee" x="-35%" y="-40%" width="170%" height="180%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" data-f=".022 .032" baseFrequency=".022 .032" numOctaves="3" seed="5" result="b1"/>
+    <feOffset in="b1" result="o1"><animate attributeName="dx" data-v="0;38;-12;0" values="0;38;-12;0" dur="13s" repeatCount="indefinite"/>
+      <animate attributeName="dy" data-v="0;-26;20;0" values="0;-26;20;0" dur="9s" repeatCount="indefinite"/></feOffset>
+    <feTurbulence type="fractalNoise" data-f=".026 .03" baseFrequency=".026 .03" numOctaves="3" seed="23" result="b2"/>
+    <feOffset in="b2" result="o2"><animate attributeName="dx" data-v="0;-32;16;0" values="0;-32;16;0" dur="11s" repeatCount="indefinite"/>
+      <animate attributeName="dy" data-v="0;24;-18;0" values="0;24;-18;0" dur="15s" repeatCount="indefinite"/></feOffset>
+    <feComposite in="o1" in2="o2" operator="arithmetic" k1="0" k2=".5" k3=".5" k4="0" result="bruit"/>
+    <feDisplacementMap in="SourceGraphic" in2="bruit" data-s="50" scale="50" xChannelSelector="R" yChannelSelector="G" result="tordu"/>
+    <feGaussianBlur in="tordu" data-b="2.2" stdDeviation="2.2"/>
+  </filter>
+  <filter id="fumee-fine" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" data-f=".05 .07" baseFrequency=".05 .07" numOctaves="2" seed="9" result="b1"/>
+    <feOffset in="b1" result="o1"><animate attributeName="dx" data-v="0;18;-8;0" values="0;18;-8;0" dur="4s" repeatCount="indefinite"/>
+      <animate attributeName="dy" data-v="0;-14;10;0" values="0;-14;10;0" dur="3s" repeatCount="indefinite"/></feOffset>
+    <feTurbulence type="fractalNoise" data-f=".06 .05" baseFrequency=".06 .05" numOctaves="2" seed="31" result="b2"/>
+    <feOffset in="b2" result="o2"><animate attributeName="dx" data-v="0;-16;10;0" values="0;-16;10;0" dur="3.6s" repeatCount="indefinite"/>
+      <animate attributeName="dy" data-v="0;12;-12;0" values="0;12;-12;0" dur="5s" repeatCount="indefinite"/></feOffset>
+    <feComposite in="o1" in2="o2" operator="arithmetic" k1="0" k2=".5" k3=".5" k4="0" result="bruit"/>
+    <feDisplacementMap in="SourceGraphic" in2="bruit" data-s="22" scale="22" xChannelSelector="R" yChannelSelector="G" result="tordu"/>
+    <feGaussianBlur in="tordu" data-b="1.4" stdDeviation="1.4"/>
+  </filter>
+</svg>
+<div class="page">
+
+<header class="top">
+  <p class="eyebrow">Hero's Draft · interfaces · 17/12/2026 · l'écran du build, avec le nouvel art des cartes</p>
+  <h1>Le build du Paladin, avec le nouvel art des cartes</h1>
+  <div class="prose">
+    <p>Le build reprend les cartes telles qu'elles seront dans le jeu : le cadre en pixel art de leur rareté et, pour les trois qui en ont un, le nouvel art validé, celui du Paladin. Au départ, toutes les cartes sont communes : la <b>Frappe</b>, la <b>Défense</b> et <b>Concentration</b> montrent donc leur dessin en 8 × 8. Un groupe de boutons permet de les voir aux autres raretés, en aperçu. Les autres cartes n'ont pas encore d'art : elles ont le même cadre, avec leur texte dans la fenêtre. Survolez une carte pour l'agrandir.</p>
+    <p>Le test se fait avec le Paladin, comme demandé : c'est le seul héros qui se clique dans cette maquette.</p>
+  </div>
+  <p class="note">Les cartes sont dessinées par <code>preparer_images.py</code>, avec la fonction des planches validées (<code>2026-12-17_sept_cartes</code>). La fumée et le panoramique sont ceux de la page précédente (décisions I8 et I9). Les textes, les valeurs et les quotas du build sont ceux du jeu (<code>donnees.py</code>).</p>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#maquette">La maquette</a><a href="#lecture">Ce qu'on y voit</a><a href="#suite">Les points ouverts</a>
+</nav>
+
+<section class="d" id="maquette">
+  <div class="dhead"><p class="dnum">L'accueil, la fumée, le panoramique</p><h2>Du feu au build du Paladin</h2>
+    <p class="rule">Cliquez sur le Paladin, puis sur la fumée au-dessus de lui : la caméra le rejoint, et le build s'ouvre autour de lui.</p></div>
+  <div class="demo">
+    <div class="states" role="group" aria-label="État de l'écran">
+      <button type="button" data-etat="accueil">L'accueil, nouvelle partie</button>
+      <button type="button" data-etat="choisi">Le Paladin choisi, la fumée</button>
+      <button type="button" data-etat="build">Le panoramique, puis le build</button>
+      <button type="button" data-etat="complet">Le build complet</button>
+    </div>
+    <div class="states" role="group" aria-label="La scène">
+      <button type="button" data-scene="nuit">La nuit</button>
+      <button type="button" data-scene="jour">Le jour</button>
+    </div>
+    <div class="states" role="group" aria-label="Les cartes de base, en aperçu">
+      <button type="button" data-palier="0">Cartes de base : commune, au départ</button>
+      <button type="button" data-palier="1">Peu commune</button>
+      <button type="button" data-palier="2">Rare</button>
+      <button type="button" data-palier="3">Épique</button>
+      <button type="button" data-palier="4">Légendaire</button>
+    </div>
+    <div class="scr" id="ecran" data-s="pick" data-scene="nuit">
+      <div class="monde">
+        <img class="full px nightbg sc-nuit" src="img/decor_foret.png" alt="">
+        <div class="night sc-nuit"></div>
+        <img class="full px daybg sc-jour" src="img/decor_foret.png" alt="">
+        <div class="day sc-jour"></div>
+        <div class="camp sc-nuit" data-camp="nuit" style="left:50%;bottom:16%;--k:1.5"></div>
+        <div class="camp sc-jour" data-camp="jour" style="left:50%;bottom:16%;--k:1.35"></div>
+      </div>
+      <div class="home-ui">
+        <p class="ab title-g" style="left:50%;top:2.6cqw;transform:translateX(-50%);font-size:5.6cqw;white-space:nowrap">Hero's Draft</p>
+        <div class="strip" style="left:3%;right:3%;bottom:0;height:17%">
+          <div class="tl go" style="cursor:default">Nouvelle partie<small id="consigne">cliquez sur le Paladin, près du feu</small></div>
+          <div class="row toc">
+            <button class="tl"><span class="n"></span>Tutoriel</button><button class="tl"><span class="n"></span>Dictionnaire</button>
+            <button class="tl"><span class="n"></span>Notes de version</button><button class="tl"><span class="n"></span>Réglages</button><button class="tl q">Quitter</button>
+          </div>
+        </div>
+      </div>
+      <div class="build">
+        <div class="pg pl" id="passifs"></div>
+        <div class="pg pr" id="deck"></div>
+        <div class="pinned bnote" id="note"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <button type="button" class="coin retour" data-act="retour">Retour au camp</button>
+        <button type="button" class="coin partir" data-act="partir" id="partir">Partir<small></small></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="d" id="lecture">
+  <div class="dhead"><p class="dnum">La lecture</p><h2>Ce qu'on y voit</h2></div>
+  <div class="cols">
+    <div>
+      <div class="blk"><h3>Les cartes</h3><p>Chaque carte a le cadre de sa rareté, comme sur la planche des sept cartes : le coût dans la pastille, le nom en lettres de pixels, la fenêtre, puis l'effet et le type. La Frappe, la Défense et Concentration montrent l'art du Paladin ; à la commune, c'est un dessin de 8 × 8 pixels. Les autres cartes gardent le cadre de la commune, et leur texte prend la place du dessin en attendant le leur. Une carte prise monte, s'entoure d'or et reçoit un sceau ; quand un groupe est plein, les autres pâlissent. Au survol, la carte s'agrandit pour se lire.</p></div>
+      <div class="blk"><h3>Le panoramique</h3><p>Au clic, le titre et la bande s'effacent, puis la caméra glisse et zoome en une seconde et demie, jusqu'à poser le Paladin en bas, au milieu de l'écran. Les deux autres héros restent dans la scène, dans l'ombre. « Retour au camp » refait le chemin à l'envers.</p></div>
+    </div>
+    <div>
+      <div class="blk"><h3>Le build autour du héros</h3><p>Les pages arrivent quand la caméra s'arrête. À gauche, le passif (trois sceaux de cire) et les signatures ; à droite, le deck de départ, avec les règles du jeu (deux cartes du lot, trois neutres). La note des statistiques est épinglée au-dessus de la tête du Paladin ; « Retour au camp » et « Partir » sont sur deux bouts de bande sous les pages, de part et d'autre de lui.</p></div>
+      <div class="blk"><h3>Le cadrage</h3><p>Le zoom est calculé pour que le héros tienne entre les deux pages sans laisser voir le bord du décor. La nuit, le Paladin allongé est large : le zoom est d'environ 1,8. Le jour, debout, il pourrait être plus petit, mais le décor l'interdit (il est trop près du bord gauche) : le zoom est d'environ 1,6, et il monte plus haut dans l'écran.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="d" id="suite">
+  <div class="dhead"><p class="dnum">La suite</p><h2>Les points ouverts</h2></div>
+  <ol class="qs">
+    <li><b>Les cartes se lisent-elles assez dans le build ?</b> En commune, la Frappe et la Défense sont des dessins de 8 × 8 ; au survol, la carte s'agrandit.</li>
+    <li><b>Le texte dans la fenêtre</b>, pour les cartes sans art : est-ce la bonne place en attendant leur dessin ?</li>
+    <li><b>Le panoramique et le cadrage vont-ils, avec le build ouvert en deux pages autour du héros ?</b></li>
+    <li>Les deux autres héros n'ont pas encore leur panoramique : le Berserker est derrière le feu, et la Mage à droite. Une fois le principe validé, le cadrage se calcule de la même façon pour eux.</li>
+  </ol>
+</section>
+
+</div>
+
+<script>
+{
+  // Le camp, posé sur le sol vu de la caméra des héros. Le cercle du feu est une ellipse au sol, de centre
+  // (320, 71) en pixels de la grille fine ; les héros s'assoient sur une ellipse plus large, de même rapport,
+  // chacun à son angle (0 à droite, 90 derrière le feu, 180 à gauche), plus petit à mesure qu'il s'éloigne.
+  const SOL = { x: 320, y: 71, rx: 255, ry: 80 };
+  const place = (angle, w) => {
+    const a = angle * Math.PI / 180;
+    const y = SOL.y + SOL.ry * Math.sin(a);
+    const k = 1 - .12 * (y - SOL.y) / SOL.ry;
+    const fw = w * k;
+    let x = SOL.x + SOL.rx * Math.cos(a);
+    // Sur les côtés, la figure s'arrête à 8 pixels des pierres : une jambe tendue ne marche pas dans le feu.
+    if (Math.cos(a) < -.5) x = Math.min(x, SOL.x - 148 - 8 - fw / 2);
+    if (Math.cos(a) > .5) x = Math.max(x, SOL.x + 148 + 8 + fw / 2);
+    return { x: Math.round(x), y: Math.round(y), w: Math.round(fw) };
+  };
+  // Chaque héros est une balise <img> écrite en entier : l'aperçu du bureau ne trouve que les images écrites telles quelles.
+  const hero = (angle, w, img) => {
+    const p = place(angle, w);
+    return '<span class="shadow" style="--w:' + Math.round(p.w * 1.05) + ';--h:' + Math.round(p.w * .17) + ';--x:' + p.x + ';--y:' + (p.y + 4) + '"></span>' +
+      img.replace('>', ' data-x="' + p.x + '" data-y="' + p.y + '" data-w="' + p.w + '" style="--w:' + p.w + ';--x:' + p.x + ';--y:' + p.y + '">');
+  };
+  const RING = '<span class="shadow" style="--w:340;--h:54;--x:320;--y:30"></span>' +
+    '<img class="sp ring" src="img/feu_bas.png" alt="Le feu de camp, son cercle de pierres vu de côté" style="--w:296;--x:320;--y:8">';
+  // Le bouton du feu : une masse de fumée au-dessus des flammes, au nom du héros choisi.
+  // Les bouffées de la masse, en pour cent de la boîte de fumée (x, y, largeur, hauteur), et leur respiration.
+  const MASSE = [[50, 44, 60, 62], [29, 50, 36, 46], [71, 48, 38, 48], [40, 30, 36, 38], [62, 28, 38, 40], [18, 58, 22, 32], [83, 56, 22, 32],
+    [50, 62, 46, 32]];
+  const CLAIRES = [[40, 36, 28, 28], [61, 40, 26, 26], [33, 54, 22, 22], [70, 30, 20, 22]];
+  const bouffee = ([x, y, w, h], i, cls) => '<i' + (cls ? ' class="' + cls + '"' : '') + ' style="--x:' + x + '%;--y:' + y + '%;--w:' + w + '%;--h:' + h + '%;--rx:calc(' +
+    ((i * 7) % 9 - 4) + ' * var(--p));--ry:calc(' + ((i * 5) % 7 - 3) + ' * var(--p));--d:' + (5 + (i * 0.7) % 3).toFixed(1) + 's;--t:-' + (i * .45).toFixed(2) + 's"></i>';
+  // La couronne du pourtour : (x, y, largeur, hauteur) en pour cent de la boîte de fumée, chacune avec sa direction et son rythme.
+  const BORD = [[14, 54, 16, 24], [19, 40, 15, 24], [28, 26, 16, 26], [42, 16, 16, 24], [57, 14, 16, 24], [71, 19, 16, 26], [82, 31, 15, 26], [88, 47, 14, 24],
+    [84, 63, 15, 22], [68, 71, 16, 22], [50, 74, 18, 22], [32, 71, 16, 22], [18, 65, 15, 22]];
+  const couronne = ([x, y, w, h], i) => {
+    const a = i * 2.4, d = 12;
+    return '<i class="bd" style="--x:' + x + '%;--y:' + y + '%;--w:' + w + '%;--h:' + h + '%;--ax:calc(' + (Math.cos(a) * d).toFixed(1) + ' * var(--p));--ay:calc(' +
+      (Math.sin(a) * d).toFixed(1) + ' * var(--p));--cx:calc(' + (Math.cos(a + 2.2) * d * .7).toFixed(1) + ' * var(--p));--cy:calc(' + (Math.sin(a + 2.2) * d * .7).toFixed(1) +
+      ' * var(--p));--d:' + (4 + (i * 0.53) % 2.5).toFixed(2) + 's;--t:-' + (i * .61).toFixed(2) + 's"></i>';
+  };
+  // Les bouffées qui montent du feu : départ dans les flammes, dérive, durée et décalage différents pour chacune.
+  const PARTICULES = [...Array(14)].map((_, i) => '<i class="pt" style="--x0:calc(' + ((i * 11) % 13 - 6) + ' * var(--p));--dx:calc(' + ((i * 17) % 61 - 30) +
+    ' * var(--p));--d:' + (4.6 + (i * 0.37) % 1.4).toFixed(2) + 's;--t:-' + (i * 0.4).toFixed(2) + 's"></i>').join('');
+  const FEU = '<button class="feu-btn" data-act="build"><span class="fumee" aria-hidden="true"><span class="m">' +
+    BORD.map(couronne).join('') + MASSE.map((b, i) => bouffee(b, i)).join('') + CLAIRES.map((b, i) => bouffee(b, i + 3, 'cl')).join('') +
+    bouffee([50, 70, 52, 30], 2, 'fg') + '</span><span class="f">' + PARTICULES + '</span></span><span class="nt">Composer le build<small data-nom></small></span></button>';
+  const CAMPS = {
+    // La nuit : les héros assis autour du feu allumé (l'écran retenu).
+    nuit: [
+      '<div class="glow"></div>',
+      hero(90, 246, '<img class="sp hero" data-h="berserker" src="img/berserker_assis.png" alt="Le Berserker, assis de face derrière le feu">'),
+      RING,
+      '<div class="flames bas"><img src="img/flamme_1.png" alt=""><img src="img/flamme_2.png" alt=""><img src="img/flamme_3.png" alt="">' +
+        '<img src="img/flamme_4.png" alt=""><img src="img/flamme_5.png" alt=""></div>',
+      [-30, 24, -12, 40, 6, -44].map((dx, i) => '<span class="em" style="--dx:calc(' + dx + ' * var(--p));animation-delay:' + (i * .5) + 's"></span>').join(''),
+      hero(180, 246, '<img class="sp hero" data-h="paladin" src="img/paladin_adosse.png" alt="Le Paladin, adossé sur les mains, les jambes allongées vers le feu">'),
+      FEU,
+      hero(0, 233, '<img class="sp hero" data-h="mage" src="img/mage_assise.png" alt="La Mage, assise en tailleur, qui lit">')
+    ],
+    // Le jour : le feu éteint qui fume, les sprites de face des trois héros.
+    jour: [
+      hero(90, 225, '<img class="sp hero" data-h="berserker" src="img/berserker_face.png" alt="Le Berserker de face, derrière le feu, sa grande hache sur l\'épaule">'),
+      RING,
+      [-14, 10, -4, 18, -20, 6, -10].map((dx, i) => '<span class="fum" style="--dx:calc(' + dx + ' * var(--p));animation-delay:' + (i * .7) + 's"></span>').join(''),
+      hero(180, 230, '<img class="sp hero" data-h="paladin" src="img/paladin_face.png" alt="Le Paladin de face, l\'épée et l\'écu en main">'),
+      FEU,
+      hero(0, 220, '<img class="sp hero" data-h="mage" src="img/mage_face.png" alt="La Mage de face, son bâton allumé et son grimoire">')
+    ]
+  };
+  document.querySelectorAll('[data-camp]').forEach(c => { c.classList.add(c.dataset.camp); c.innerHTML = CAMPS[c.dataset.camp].join(''); });
+
+  // Les données du jeu, écrites par donnees.py depuis assets/data/.
+  const D = /*DONNEES*/{
+ "heros": {
+  "berserker": {
+   "nom": "Le Berserker",
+   "role": "Orienté Dégâts",
+   "stats": [
+    [
+     "PV max",
+     80
+    ],
+    [
+     "Mana",
+     3
+    ],
+    [
+     "Critique",
+     "10 %"
+    ]
+   ],
+   "signatures": [
+    {
+     "nom": "Frappe Téméraire",
+     "cout": 2,
+     "recharge": 2,
+     "texte": "Inflige 15 dégâts."
+    },
+    {
+     "nom": "Posture de Rage",
+     "cout": 1,
+     "recharge": 2,
+     "texte": "Applique 2 Puissance ce tour-ci. Pioche 1 carte(s)."
+    }
+   ],
+   "passifs": [
+    {
+     "id": "rage",
+     "nom": "Rage",
+     "quand": "Début du tour",
+     "texte": "Au début du tour, gagne 1 Puissance pour le tour, plus 1 par tranche de 10 PV manquants.",
+     "maitrise": "Maîtrise 0 au départ : +1 Puissance par tranche",
+     "ordre": 1,
+     "lot": [
+      {
+       "id": "last_breath",
+       "nom": "Dernier souffle",
+       "cout": 2,
+       "type": "attack",
+       "texte": "Inflige 4 dégâts, +1 par tranche de 5 PV manquants.",
+       "ordre": 999
+      },
+      {
+       "id": "demon_form",
+       "nom": "Forme Démoniaque",
+       "cout": 2,
+       "type": "power",
+       "texte": "Gagne 2 Puissance pendant 4 tours.",
+       "ordre": 999
+      },
+      {
+       "id": "blood_fury",
+       "nom": "Fureur sanguine",
+       "cout": 1,
+       "type": "skill",
+       "texte": "Gagne 1 Puissance ce tour, +1 par tranche de 10 PV manquants.",
+       "ordre": 999
+      },
+      {
+       "id": "blood_pact",
+       "nom": "Pacte de sang",
+       "cout": null,
+       "type": "skill",
+       "texte": "Coûte 3 PV. Pioche 2 cartes.",
+       "ordre": 999
+      },
+      {
+       "id": "bloodletting",
+       "nom": "Sang versé",
+       "cout": null,
+       "type": "attack",
+       "texte": "Coûte 4 PV. Inflige 8 dégâts.",
+       "ordre": 999
+      },
+      {
+       "id": "trance",
+       "nom": "Transe",
+       "cout": 2,
+       "type": "power",
+       "texte": "Pendant 3 tours, gagne 1 Puissance au début du tour.",
+       "ordre": 999
+      }
+     ]
+    },
+    {
+     "id": "bloodthirst",
+     "nom": "Soif de Sang",
+     "quand": "Quand vous jouez une Attaque",
+     "texte": "Jouer une Attaque arme le Vol de Vie pendant 2 tours : 1 PV par carte de dégâts, plus 1 par quart de PV manquants.",
+     "maitrise": "Maîtrise 0 au départ : +1 PV drainé",
+     "ordre": 2,
+     "lot": [
+      {
+       "id": "feast",
+       "nom": "Curée",
+       "cout": 2,
+       "type": "attack",
+       "texte": "Inflige 8 dégâts et pioche 1 carte.",
+       "ordre": 999
+      },
+      {
+       "id": "blood_frenzy",
+       "nom": "Frénésie sanglante",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 3 dégâts, +2 par carte jouée ce tour.",
+       "ordre": 999
+      },
+      {
+       "id": "laceration",
+       "nom": "Lacération",
+       "cout": 0,
+       "type": "attack",
+       "texte": "Inflige 4 dégâts.",
+       "ordre": 999
+      },
+      {
+       "id": "bite",
+       "nom": "Morsure",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 4 dégâts et pioche 1 carte.",
+       "ordre": 999
+      },
+      {
+       "id": "stalk",
+       "nom": "Traque",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 2 dégâts et pioche 2 cartes.",
+       "ordre": 999
+      }
+     ]
+    },
+    {
+     "id": "frenzy",
+     "nom": "Frénésie",
+     "quand": "Quand un ennemi est abattu",
+     "texte": "Chaque ennemi abattu donne 2 Puissance pour le tour et fait piocher 1 carte.",
+     "maitrise": "Maîtrise 0 au départ : +1 Puissance par ennemi abattu",
+     "ordre": 3,
+     "lot": [
+      {
+       "id": "coup_de_grace",
+       "nom": "Coup de grâce",
+       "cout": 3,
+       "type": "attack",
+       "texte": "Inflige 10 dégâts à tous les ennemis.",
+       "ordre": 999
+      },
+      {
+       "id": "warcry",
+       "nom": "Cri de Guerre",
+       "cout": 2,
+       "type": "attack",
+       "texte": "Inflige 4 dégâts à tous les ennemis et gagne 4 d'Armure.",
+       "ordre": 999
+      },
+      {
+       "id": "execution",
+       "nom": "Exécution",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 4 dégâts, +1 par tranche de 5 PV manquants de la cible.",
+       "ordre": 999
+      },
+      {
+       "id": "windmill",
+       "nom": "Moulinet",
+       "cout": 2,
+       "type": "attack",
+       "texte": "Inflige 7 dégâts à tous les ennemis.",
+       "ordre": 999
+      },
+      {
+       "id": "whirlwind",
+       "nom": "Tourbillon",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 2 dégâts à tous les ennemis et pioche 1 carte.",
+       "ordre": 999
+      }
+     ]
+    }
+   ]
+  },
+  "mage": {
+   "nom": "Le Mage",
+   "role": "Orienté Altération",
+   "stats": [
+    [
+     "PV max",
+     60
+    ],
+    [
+     "Mana",
+     3
+    ]
+   ],
+   "signatures": [
+    {
+     "nom": "Projectile Magique",
+     "cout": 1,
+     "recharge": 2,
+     "texte": "Inflige 5 dégâts et pioche 1 carte(s)."
+    },
+    {
+     "nom": "Surtension de Mana",
+     "cout": 0,
+     "recharge": 2,
+     "texte": "Gagne 1 Mana et pioche 1 carte(s)."
+    }
+   ],
+   "passifs": [
+    {
+     "id": "channeling",
+     "nom": "Canalisation",
+     "quand": "Fin du tour",
+     "texte": "À la fin du tour, le Mana non dépensé est mis en réserve, jusqu'à votre Mana max : le tour suivant commence avec ce Mana en plus. Chaque point de Maîtrise relève ce plafond de 1.",
+     "maitrise": "Maîtrise 0 au départ : +1 au plafond de la réserve de Mana",
+     "ordre": 1,
+     "lot": [
+      {
+       "id": "barrier",
+       "nom": "Barrière",
+       "cout": 2,
+       "type": "power",
+       "texte": "Pendant 3 tours, gagne 3 Armure au début du tour.",
+       "ordre": 999
+      },
+      {
+       "id": "ether_shield",
+       "nom": "Bouclier d'éther",
+       "cout": 3,
+       "type": "skill",
+       "texte": "Gagne 18 d'Armure.",
+       "ordre": 999
+      },
+      {
+       "id": "cataclysm",
+       "nom": "Cataclysme",
+       "cout": 3,
+       "type": "skill",
+       "texte": "Inflige 8 dégâts à tous les ennemis.",
+       "ordre": 999
+      },
+      {
+       "id": "meditation",
+       "nom": "Méditation",
+       "cout": 1,
+       "type": "skill",
+       "texte": "Pendant 2 tours, gagne 1 Mana au début du tour.",
+       "ordre": 999
+      },
+      {
+       "id": "seal",
+       "nom": "Sceau",
+       "cout": 3,
+       "type": "power",
+       "texte": "Pendant 4 tours, gagne 1 Puissance au début du tour.",
+       "ordre": 999
+      }
+     ]
+    },
+    {
+     "id": "mage_mark",
+     "nom": "Marque du Mage",
+     "quand": "Quand vous jouez une carte de dégâts",
+     "texte": "À chaque tour, la première carte de dégâts, Attaque ou Compétence, qui vise un seul ennemi sans le tuer lui applique 2 Vulnérable pendant 2 tours.",
+     "maitrise": "Maîtrise 0 au départ : +1 tour de Vulnérable",
+     "ordre": 2,
+     "lot": [
+      {
+       "id": "fireball",
+       "nom": "Boule de Feu",
+       "cout": 2,
+       "type": "attack",
+       "texte": "Inflige 6 dégâts. Applique 2 Feu.",
+       "ordre": 999
+      },
+      {
+       "id": "poison_stab",
+       "nom": "Coup Empoisonné",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 3 dégâts. Applique 1 Poison.",
+       "ordre": 999
+      },
+      {
+       "id": "thunder_clap",
+       "nom": "Coup de Tonnerre",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 4 dégâts. Applique 1 Foudre.",
+       "ordre": 999
+      },
+      {
+       "id": "exploit",
+       "nom": "Exploitation",
+       "cout": 2,
+       "type": "skill",
+       "texte": "Inflige 4 dégâts, +1 par point de Vulnérable de la cible.",
+       "ordre": 999
+      },
+      {
+       "id": "volley",
+       "nom": "Salve",
+       "cout": 1,
+       "type": "skill",
+       "texte": "Inflige 2 dégâts 3 fois.",
+       "ordre": 999
+      },
+      {
+       "id": "ice_bolt",
+       "nom": "Trait de Glace",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 4 dégâts. Applique 2 Gel.",
+       "ordre": 999
+      }
+     ]
+    },
+    {
+     "id": "mana_flux",
+     "nom": "Flux de Mana",
+     "quand": "Quand vous jouez une Compétence",
+     "texte": "Toutes les 3 Compétences jouées dans un combat, gagne 1 Mana pour le tour en cours. La Maîtrise abaisse ce seuil, jamais sous 2.",
+     "maitrise": "Maîtrise 0 au départ : --1 Compétence à réunir",
+     "ordre": 3,
+     "lot": [
+      {
+       "id": "discharge",
+       "nom": "Décharge",
+       "cout": 3,
+       "type": "skill",
+       "texte": "Inflige 12 dégâts. Applique 2 Vulnérable pendant 2 tours.",
+       "ordre": 999
+      },
+      {
+       "id": "kindle",
+       "nom": "Embrasement",
+       "cout": 1,
+       "type": "skill",
+       "texte": "Applique 3 Feu.",
+       "ordre": 999
+      },
+      {
+       "id": "frost_nova",
+       "nom": "Nova de givre",
+       "cout": 2,
+       "type": "skill",
+       "texte": "Applique 2 Gel à tous les ennemis.",
+       "ordre": 999
+      },
+      {
+       "id": "arcane_wave",
+       "nom": "Onde",
+       "cout": 2,
+       "type": "skill",
+       "texte": "Inflige 4 dégâts à tous les ennemis.",
+       "ordre": 999
+      },
+      {
+       "id": "spark_barrage",
+       "nom": "Rafale d'étincelles",
+       "cout": 2,
+       "type": "skill",
+       "texte": "Applique 1 Foudre, puis inflige 3 dégâts 3 fois.",
+       "ordre": 999
+      },
+      {
+       "id": "arcane_shard",
+       "nom": "Éclat",
+       "cout": 1,
+       "type": "skill",
+       "texte": "Inflige 5 dégâts.",
+       "ordre": 999
+      }
+     ]
+    }
+   ]
+  },
+  "paladin": {
+   "nom": "Le Paladin",
+   "role": "Orienté Survie",
+   "stats": [
+    [
+     "PV max",
+     100
+    ],
+    [
+     "Mana",
+     3
+    ],
+    [
+     "Maîtrise",
+     1
+    ]
+   ],
+   "signatures": [
+    {
+     "nom": "Bouclier Sacré",
+     "cout": 1,
+     "recharge": 2,
+     "texte": "Donne 8 d'Armure et soigne 2 PV."
+    },
+    {
+     "nom": "Châtiment",
+     "cout": 1,
+     "recharge": 2,
+     "texte": "Inflige 6 dégâts et donne 4 d'Armure."
+    }
+   ],
+   "passifs": [
+    {
+     "id": "regen_armor",
+     "nom": "Régénération d'Armure",
+     "quand": "Fin du tour",
+     "texte": "Gagne 2 points d'Armure automatiquement à la fin de chaque tour.",
+     "maitrise": "Maîtrise 1 : +1 Armure en fin de tour",
+     "ordre": 1,
+     "lot": [
+      {
+       "id": "bastion",
+       "nom": "Bastion",
+       "cout": 3,
+       "type": "power",
+       "texte": "Pendant 4 tours, gagne 3 Armure au début du tour.",
+       "ordre": 999,
+       "img": "img/cartes/bastion.png"
+      },
+      {
+       "id": "fortify",
+       "nom": "Fortification",
+       "cout": 1,
+       "type": "skill",
+       "texte": "Gagne 6 d'Armure, +1 par tranche de 5 d'Armure.",
+       "ordre": 999,
+       "img": "img/cartes/fortify.png"
+      },
+      {
+       "id": "bulwark",
+       "nom": "Muraille",
+       "cout": 2,
+       "type": "skill",
+       "texte": "Gagne 12 d'Armure.",
+       "ordre": 999,
+       "img": "img/cartes/bulwark.png"
+      },
+      {
+       "id": "breach",
+       "nom": "Percée",
+       "cout": null,
+       "type": "attack",
+       "texte": "Coûte 4 Armure. Inflige 10 dégâts.",
+       "ordre": 999,
+       "img": "img/cartes/breach.png"
+      },
+      {
+       "id": "rampart_slam",
+       "nom": "Rempart brisé",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 2 dégâts, +1 par point d'Armure.",
+       "ordre": 999,
+       "img": "img/cartes/rampart_slam.png"
+      },
+      {
+       "id": "shield_burst",
+       "nom": "Éclat de bouclier",
+       "cout": null,
+       "type": "attack",
+       "texte": "Coûte 6 Armure. Inflige 8 dégâts à tous les ennemis.",
+       "ordre": 999,
+       "img": "img/cartes/shield_burst.png"
+      }
+     ]
+    },
+    {
+     "id": "fervor",
+     "nom": "Ferveur",
+     "quand": "Quand votre Armure encaisse",
+     "texte": "Quand votre Armure encaisse des dégâts, gagne 1 Puissance pendant 2 tours.",
+     "maitrise": "Maîtrise 1 : +1 Puissance par absorption",
+     "ordre": 2,
+     "lot": [
+      {
+       "id": "crusader_charge",
+       "nom": "Charge du croisé",
+       "cout": 2,
+       "type": "attack",
+       "texte": "Inflige 7 dégâts et gagne 7 d'Armure.",
+       "ordre": 999,
+       "img": "img/cartes/crusader_charge.png"
+      },
+      {
+       "id": "blessed_flail",
+       "nom": "Fléau béni",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 3 dégâts 2 fois.",
+       "ordre": 999,
+       "img": "img/cartes/blessed_flail.png"
+      },
+      {
+       "id": "judgment",
+       "nom": "Jugement",
+       "cout": 3,
+       "type": "attack",
+       "texte": "Inflige 5 dégâts à tous les ennemis et gagne 6 d'Armure.",
+       "ordre": 999,
+       "img": "img/cartes/judgment.png"
+      },
+      {
+       "id": "holy_hammer",
+       "nom": "Marteau sacré",
+       "cout": 2,
+       "type": "attack",
+       "texte": "Inflige 3 dégâts 3 fois.",
+       "ordre": 999,
+       "img": "img/cartes/holy_hammer.png"
+      },
+      {
+       "id": "riposte",
+       "nom": "Riposte",
+       "cout": 1,
+       "type": "attack",
+       "texte": "Inflige 3 dégâts et gagne 5 d'Armure.",
+       "ordre": 999,
+       "img": "img/cartes/riposte.png"
+      }
+     ]
+    },
+    {
+     "id": "blessing",
+     "nom": "Bénédiction",
+     "quand": "Début du tour",
+     "texte": "Au début du tour, chaque tranche de 5 points d'Armure survivante devient 1 PV.",
+     "maitrise": "Maîtrise 1 : +1 PV par tranche",
+     "ordre": 3,
+     "lot": [
+      {
+       "id": "metallicize",
+       "nom": "Métallisation",
+       "cout": 1,
+       "type": "power",
+       "texte": "Pendant 2 tours, gagne 2 Armure au début du tour.",
+       "ordre": 999,
+       "img": "img/cartes/metallicize.png"
+      },
+      {
+       "id": "prayer",
+       "nom": "Prière",
+       "cout": 2,
+       "type": "power",
+       "texte": "Pendant 3 tours, récupère 2 PV au début du tour.",
+       "ordre": 999,
+       "img": "img/cartes/prayer.png"
+      },
+      {
+       "id": "rebuke",
+       "nom": "Réprimande",
+       "cout": 1,
+       "type": "skill",
+       "texte": "Gagne 4 d'Armure. Applique 1 Faiblesse pendant 2 tours.",
+       "ordre": 999,
+       "img": "img/cartes/rebuke.png"
+      },
+      {
+       "id": "summons",
+       "nom": "Sommation",
+       "cout": 1,
+       "type": "skill",
+       "texte": "Applique 1 Faiblesse pendant 3 tours.",
+       "ordre": 999,
+       "img": "img/cartes/summons.png"
+      },
+      {
+       "id": "edict",
+       "nom": "Édit",
+       "cout": 2,
+       "type": "skill",
+       "texte": "Applique 2 Faiblesse à tous les ennemis pendant 2 tours.",
+       "ordre": 999,
+       "img": "img/cartes/edict.png"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "neutres": [
+  {
+   "id": "quick_attack",
+   "nom": "Attaque Rapide",
+   "cout": 1,
+   "type": "attack",
+   "texte": "Inflige 3 dégâts et pioche 1 carte.",
+   "ordre": 999,
+   "img": "img/cartes/quick_attack.png"
+  },
+  {
+   "id": "sweep",
+   "nom": "Balayage",
+   "cout": 1,
+   "type": "attack",
+   "texte": "Inflige 3 dégâts à tous les ennemis.",
+   "ordre": 999,
+   "img": "img/cartes/sweep.png"
+  },
+  {
+   "id": "concentration",
+   "nom": "Concentration",
+   "cout": 0,
+   "type": "skill",
+   "texte": "Pioche 2 cartes.",
+   "ordre": 999,
+   "art": [
+    "img/cartes/concentration_commune.png",
+    "img/cartes/concentration_peu_commune.png",
+    "img/cartes/concentration_rare.png",
+    "img/cartes/concentration_epique.png",
+    "img/cartes/concentration_legendaire.png"
+   ]
+  },
+  {
+   "id": "defend_basic",
+   "nom": "Défense",
+   "cout": 1,
+   "type": "skill",
+   "texte": "Gagne 5 d'Armure.",
+   "ordre": 999,
+   "art": [
+    "img/cartes/defend_basic_commune.png",
+    "img/cartes/defend_basic_peu_commune.png",
+    "img/cartes/defend_basic_rare.png",
+    "img/cartes/defend_basic_epique.png",
+    "img/cartes/defend_basic_legendaire.png"
+   ]
+  },
+  {
+   "id": "strike_basic",
+   "nom": "Frappe",
+   "cout": 1,
+   "type": "attack",
+   "texte": "Inflige 6 dégâts.",
+   "ordre": 999,
+   "art": [
+    "img/cartes/strike_basic_commune.png",
+    "img/cartes/strike_basic_peu_commune.png",
+    "img/cartes/strike_basic_rare.png",
+    "img/cartes/strike_basic_epique.png",
+    "img/cartes/strike_basic_legendaire.png"
+   ]
+  },
+  {
+   "id": "heavy_strike",
+   "nom": "Frappe Lourde",
+   "cout": 2,
+   "type": "attack",
+   "texte": "Inflige 12 dégâts.",
+   "ordre": 999,
+   "img": "img/cartes/heavy_strike.png"
+  },
+  {
+   "id": "iron_wall",
+   "nom": "Mur de Fer",
+   "cout": 2,
+   "type": "skill",
+   "texte": "Gagne 10 d'Armure.",
+   "ordre": 999,
+   "img": "img/cartes/iron_wall.png"
+  },
+  {
+   "id": "heal_potion",
+   "nom": "Potion de Soin",
+   "cout": 1,
+   "type": "skill",
+   "texte": "Soigne 3 PV.",
+   "ordre": 999,
+   "img": "img/cartes/heal_potion.png"
+  },
+  {
+   "id": "awakening",
+   "nom": "Éveil",
+   "cout": 1,
+   "type": "skill",
+   "texte": "Gagne 4 d'Armure et pioche 1 carte.",
+   "ordre": 999,
+   "img": "img/cartes/awakening.png"
+  }
+ ]
+}/*FIN*/;
+  // La règle du deck de départ (StarterDraft) : cinq cartes, au plus deux du lot du passif.
+  const DECK = 5, LOT = 2, NEUTRES = DECK - LOT;
+  const TYPES = { attack: 'Attaque', skill: 'Compétence', power: 'Pouvoir' };
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+  const scr = document.getElementById('ecran');
+  const monde = scr.querySelector('.monde');
+  const $ = id => document.getElementById(id);
+  const st = { heros: null, passif: null, lot: [], neutres: [] };
+
+  // Le cadrage de la caméra, en largeurs d'écran (cqw ; l'écran fait 100 de large et 56,25 de haut).
+  // Le héros est placé dans le camp en pixels de la grille fine (data-x, data-y, data-w) ; le camp est centré,
+  // à 16 % du bas, à l'échelle --k. On zoome pour que le héros tienne entre les deux pages (34 de large, 42 % de la
+  // hauteur au plus), jamais assez peu pour laisser voir le bord du décor, puis on pose ses pieds en bas, au milieu.
+  const cadre = () => {
+    const camp = scr.querySelector('.camp.' + scr.dataset.scene);
+    const h = camp.querySelector('.hero.run');
+    const p = 100 / 1920 * parseFloat(camp.style.getPropertyValue('--k'));
+    const H = 56.25;
+    const cx = 50 + (+h.dataset.x - 320) * p;
+    const pieds = H - (.16 * H + +h.dataset.y * p);
+    const larg = +h.dataset.w * p, haut = larg * h.naturalHeight / h.naturalWidth;
+    const z = Math.max(Math.min(.42 * H / haut, 34 / larg), 50 / cx, 50 / (100 - cx));
+    return 'translate(' + (50 - z * cx).toFixed(2) + 'cqw, ' + (.95 * H - z * pieds).toFixed(2) + 'cqw) scale(' + z.toFixed(3) + ')';
+  };
+  const camera = () => { monde.style.transform = scr.dataset.s === 'build' && st.heros ? cadre() : ''; };
+
+  // La carte : son image (pour la Frappe, la Défense et Concentration, à la rareté de l'aperçu), et son texte dans la fenêtre si elle n'a pas d'art.
+  let palier = 0;
+  // Les balises des images de cartes, écrites en toutes lettres par donnees.py (le panneau de prévisualisation ne charge que celles-là).
+  const IMGS = /*IMAGES*/{
+    'img/cartes/awakening.png': '<img src="img/cartes/awakening.png" alt="">',
+    'img/cartes/bastion.png': '<img src="img/cartes/bastion.png" alt="">',
+    'img/cartes/blessed_flail.png': '<img src="img/cartes/blessed_flail.png" alt="">',
+    'img/cartes/breach.png': '<img src="img/cartes/breach.png" alt="">',
+    'img/cartes/bulwark.png': '<img src="img/cartes/bulwark.png" alt="">',
+    'img/cartes/concentration_commune.png': '<img src="img/cartes/concentration_commune.png" alt="">',
+    'img/cartes/concentration_epique.png': '<img src="img/cartes/concentration_epique.png" alt="">',
+    'img/cartes/concentration_legendaire.png': '<img src="img/cartes/concentration_legendaire.png" alt="">',
+    'img/cartes/concentration_peu_commune.png': '<img src="img/cartes/concentration_peu_commune.png" alt="">',
+    'img/cartes/concentration_rare.png': '<img src="img/cartes/concentration_rare.png" alt="">',
+    'img/cartes/crusader_charge.png': '<img src="img/cartes/crusader_charge.png" alt="">',
+    'img/cartes/defend_basic_commune.png': '<img src="img/cartes/defend_basic_commune.png" alt="">',
+    'img/cartes/defend_basic_epique.png': '<img src="img/cartes/defend_basic_epique.png" alt="">',
+    'img/cartes/defend_basic_legendaire.png': '<img src="img/cartes/defend_basic_legendaire.png" alt="">',
+    'img/cartes/defend_basic_peu_commune.png': '<img src="img/cartes/defend_basic_peu_commune.png" alt="">',
+    'img/cartes/defend_basic_rare.png': '<img src="img/cartes/defend_basic_rare.png" alt="">',
+    'img/cartes/edict.png': '<img src="img/cartes/edict.png" alt="">',
+    'img/cartes/fortify.png': '<img src="img/cartes/fortify.png" alt="">',
+    'img/cartes/heal_potion.png': '<img src="img/cartes/heal_potion.png" alt="">',
+    'img/cartes/heavy_strike.png': '<img src="img/cartes/heavy_strike.png" alt="">',
+    'img/cartes/holy_hammer.png': '<img src="img/cartes/holy_hammer.png" alt="">',
+    'img/cartes/iron_wall.png': '<img src="img/cartes/iron_wall.png" alt="">',
+    'img/cartes/judgment.png': '<img src="img/cartes/judgment.png" alt="">',
+    'img/cartes/metallicize.png': '<img src="img/cartes/metallicize.png" alt="">',
+    'img/cartes/prayer.png': '<img src="img/cartes/prayer.png" alt="">',
+    'img/cartes/quick_attack.png': '<img src="img/cartes/quick_attack.png" alt="">',
+    'img/cartes/rampart_slam.png': '<img src="img/cartes/rampart_slam.png" alt="">',
+    'img/cartes/rebuke.png': '<img src="img/cartes/rebuke.png" alt="">',
+    'img/cartes/riposte.png': '<img src="img/cartes/riposte.png" alt="">',
+    'img/cartes/shield_burst.png': '<img src="img/cartes/shield_burst.png" alt="">',
+    'img/cartes/strike_basic_commune.png': '<img src="img/cartes/strike_basic_commune.png" alt="">',
+    'img/cartes/strike_basic_epique.png': '<img src="img/cartes/strike_basic_epique.png" alt="">',
+    'img/cartes/strike_basic_legendaire.png': '<img src="img/cartes/strike_basic_legendaire.png" alt="">',
+    'img/cartes/strike_basic_peu_commune.png': '<img src="img/cartes/strike_basic_peu_commune.png" alt="">',
+    'img/cartes/strike_basic_rare.png': '<img src="img/cartes/strike_basic_rare.png" alt="">',
+    'img/cartes/summons.png': '<img src="img/cartes/summons.png" alt="">',
+    'img/cartes/sweep.png': '<img src="img/cartes/sweep.png" alt="">'
+  }/*FIN_IMAGES*/;
+  const carte = (c, on, groupe) => '<button type="button" class="cd' + (on ? ' on' : '') + '" data-carte="' + c.id + '" data-g="' + groupe + '" aria-pressed="' + on +
+    '" aria-label="' + esc(c.nom) + ' : ' + esc(c.texte) + '">' + IMGS[c.art ? c.art[palier] : c.img] +
+    (c.art ? '' : '<span class="tx">' + esc(c.texte) + '</span>') + '</button>';
+
+  // La fumée se pose au-dessus du héros choisi : son centre, sa tête (sa place dans le camp, en pixels de la grille fine).
+  // --fx et --fy disent où est le feu par rapport au bas de la fumée (la boîte de fumée descend de 63 sous le bouton).
+  const FEU_X = 320, FEU_Y = 125, ECART = 8;
+  const placerFumee = () => scr.querySelectorAll('.camp').forEach(camp => {
+    const h = camp.querySelector('.hero.run'), btn = camp.querySelector('.feu-btn');
+    if (!h || !h.naturalWidth) return;
+    const x = +h.dataset.x, by = +h.dataset.y + +h.dataset.w * h.naturalHeight / h.naturalWidth + ECART;
+    btn.style.cssText = '--bx:' + x + ';--by:' + Math.round(by) + ';--fx:calc(' + (FEU_X - x) + ' * var(--p));--fy:calc(' + Math.round(by - 63 - FEU_Y) + ' * var(--p))';
+  });
+  window.addEventListener('load', placerFumee);
+  const rendre = () => {
+    if (st.heros) scr.dataset.choisi = st.heros; else delete scr.dataset.choisi;
+    scr.querySelectorAll('.camp .hero').forEach(h => h.classList.toggle('run', h.dataset.h === st.heros));
+    placerFumee();
+    scr.querySelectorAll('[data-nom]').forEach(n => { n.textContent = st.heros ? D.heros[st.heros].nom : ''; });
+    $('consigne').textContent = st.heros ? 'la fumée au-dessus de lui ouvre son build' : 'cliquez sur le Paladin, près du feu';
+    if (!st.heros) return;
+    const h = D.heros[st.heros];
+    const p = h.passifs.find(x => x.id === st.passif);
+    $('note').innerHTML = '<b>' + esc(h.nom) + '</b><i>' + esc(h.role) + '</i><span class="st">' +
+      h.stats.map(([n, v]) => '<span>' + n + ' <em>' + v + '</em></span>').join('') + '</span>';
+    $('passifs').innerHTML = '<h4>Le passif<small>cochez-en un</small></h4>' +
+      h.passifs.map(x => '<button type="button" class="pas' + (x.id === st.passif ? ' on' : '') + '" data-passif="' + x.id + '" aria-pressed="' + (x.id === st.passif) +
+        '"><span class="seal"></span><b>' + esc(x.nom) + '</b><span class="quand">' + esc(x.quand) + '</span><span class="tx">' + esc(x.texte) +
+        '</span><span class="m"><span>' + esc(x.maitrise) + '</span><span>' + x.lot.length + ' cartes</span></span></button>').join('') +
+      '<div class="sigs"><h5>Les signatures</h5>' + h.signatures.map(s => '<div class="sig"><b>' + esc(s.nom) + '</b><i>' + s.cout + ' Mana · recharge ' + s.recharge +
+        ' tours</i><span>' + esc(s.texte) + '</span></div>').join('') + '</div>';
+    const lotPris = p.lot.filter(c => st.lot.includes(c.id)), neutresPris = D.neutres.filter(c => st.neutres.includes(c.id));
+    const n = lotPris.length + neutresPris.length;
+    $('deck').innerHTML = '<h4>Le deck de départ<span class="q">' + n + '/' + DECK + '</span></h4><div class="slots">' + [...Array(DECK)].map((_, i) => {
+      const c = i < LOT ? lotPris[i] : neutresPris[i - LOT];
+      return '<span class="slot' + (i < LOT ? ' lot' : '') + (c ? ' pris' : '') + '">' + (c ? esc(c.nom) : (i < LOT ? 'lot' : 'neutre')) + '</span>';
+    }).join('') + '</div>' +
+      '<div class="grp"><h5>Cartes de ' + esc(p.nom) + '<span>' + st.lot.length + '/' + LOT + '</span></h5><div class="cards' + (st.lot.length >= LOT ? ' plein' : '') + '">' +
+      p.lot.map(c => carte(c, st.lot.includes(c.id), 'lot')).join('') + '</div></div>' +
+      '<div class="grp"><h5>Cartes neutres<span>' + st.neutres.length + '/' + NEUTRES + '</span></h5><div class="cards' + (st.neutres.length >= NEUTRES ? ' plein' : '') + '">' +
+      D.neutres.map(c => carte(c, st.neutres.includes(c.id), 'neutres')).join('') + '</div></div>';
+    const manque = DECK - n;
+    $('partir').setAttribute('aria-disabled', String(manque > 0));
+    $('partir').querySelector('small').textContent = manque > 0 ? 'encore ' + manque + (manque > 1 ? ' cartes à choisir' : ' carte à choisir') : 'la forêt';
+  };
+
+  let minuteur;
+  const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('vu'); clearTimeout(minuteur); minuteur = setTimeout(() => el.classList.remove('vu'), 2200); };
+  const choisir = id => { if (st.heros === id) return; st.heros = id; st.passif = D.heros[id].passifs[0].id; st.lot = []; };
+  const etat = s => {
+    scr.dataset.s = s;
+    camera();
+    document.querySelectorAll('[data-etat]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  };
+
+  scr.addEventListener('click', e => {
+    const h = e.target.closest('.camp .hero');
+    // Le test de cette maquette se fait avec le Paladin : c'est le seul héros qui se choisit.
+    if (h && scr.dataset.s === 'pick') { if (h.dataset.h === 'paladin') { choisir('paladin'); rendre(); } return; }
+    const b = e.target.closest('[data-act],[data-passif],[data-carte]');
+    if (!b) return;
+    if (b.dataset.act === 'build') { etat('build'); return; }
+    if (b.dataset.act === 'retour') { etat('pick'); return; }
+    if (b.dataset.act === 'partir') {
+      const manque = DECK - st.lot.length - st.neutres.length;
+      toast(manque > 0 ? 'Le deck n\'est pas complet : encore ' + manque + (manque > 1 ? ' cartes.' : ' carte.') : 'En route pour la forêt (la maquette s\'arrête là).');
+      return;
+    }
+    if (b.dataset.passif) { if (b.dataset.passif !== st.passif) { st.passif = b.dataset.passif; st.lot = []; } rendre(); return; }
+    const g = b.dataset.g, id = b.dataset.carte, liste = st[g], quota = g === 'lot' ? LOT : NEUTRES;
+    if (liste.includes(id)) liste.splice(liste.indexOf(id), 1);
+    else if (liste.length >= quota) toast(g === 'lot' ? 'Vous avez déjà choisi vos ' + LOT + ' cartes de passif.' : 'Vous avez déjà choisi vos ' + NEUTRES + ' cartes neutres.');
+    else liste.push(id);
+    rendre();
+  });
+  scr.querySelectorAll('.camp .hero[data-h="paladin"]').forEach(h => {
+    h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0');
+    h.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && scr.dataset.s === 'pick') { e.preventDefault(); choisir('paladin'); rendre(); } });
+  });
+
+  // Les étapes de la démonstration. « Le panoramique » repart toujours de l'accueil, pour rejouer le mouvement.
+  const ETATS = {
+    accueil: () => { st.heros = null; st.lot = []; st.neutres = []; etat('pick'); },
+    choisi: () => { choisir('paladin'); etat('pick'); },
+    build: () => { choisir('paladin'); st.passif = 'regen_armor'; st.lot = []; st.neutres = []; etat('pick'); rendre(); setTimeout(() => { etat('build'); marquer('build'); }, 700); },
+    complet: () => { choisir('paladin'); st.passif = 'regen_armor'; st.lot = ['fortify', 'bulwark']; st.neutres = ['strike_basic', 'defend_basic', 'concentration']; etat('build'); }
+  };
+  const marquer = k => document.querySelector('[data-etat="' + k + '"]').setAttribute('aria-pressed', 'true');
+  document.querySelectorAll('[data-etat]').forEach(b => b.addEventListener('click', () => { ETATS[b.dataset.etat](); rendre(); marquer(b.dataset.etat); }));
+  const scene = s => {
+    scr.dataset.scene = s;
+    document.querySelectorAll('button[data-scene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === s)));
+    camera();
+  };
+  document.querySelectorAll('button[data-scene]').forEach(b => b.addEventListener('click', () => scene(b.dataset.scene)));
+  const ajuster = () => {
+    const k = (scr.clientWidth || 1280) / 1280, n = v => (+v * k).toFixed(2);
+    document.querySelectorAll('[data-f]').forEach(t => t.setAttribute('baseFrequency', t.dataset.f.split(' ').map(v => (+v / k).toFixed(4)).join(' ')));
+    document.querySelectorAll('[data-s]').forEach(d => d.setAttribute('scale', n(d.dataset.s)));
+    document.querySelectorAll('[data-b]').forEach(b => b.setAttribute('stdDeviation', n(b.dataset.b)));
+    document.querySelectorAll('animate[data-v]').forEach(a => a.setAttribute('values', a.dataset.v.split(';').map(n).join(';')));
+  };
+  new ResizeObserver(ajuster).observe(scr);
+  scene('nuit');
+  const montrerPalier = r => {
+    palier = r;
+    document.querySelectorAll('button[data-palier]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.palier === r)));
+    rendre();
+  };
+  document.querySelectorAll('button[data-palier]').forEach(b => b.addEventListener('click', () => montrerPalier(+b.dataset.palier)));
+  ETATS.choisi(); rendre(); marquer('choisi');
+  montrerPalier(0);
+}
+</script>
+</body>
+</html>
