@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran d'accueil, F3 finalisée</title>
+<meta name="claude:search" content="Maquette finalisée de l'écran d'accueil du jeu Hero's Draft, un roguelike de cartes en pixel art : la scène en plein écran avec les trois héros assis sans armes autour d'un feu de camp au milieu, une bande de page déchirée en bas pour le menu et une note épinglée pour le journal. Le cercle du feu est refait par ComfyUI à la hauteur de la caméra des héros, avec l'avant et l'après.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@500;600&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+/* Mise en page : celle des pages précédentes de l'écran d'accueil (17/12). */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f;
+  --font-display: "Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 12px; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; margin: 0; overflow-x: clip;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.08; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; color: var(--accent); font-size: 1rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.d { padding-block: 36px 28px; border-bottom: 1px solid var(--line); display: grid; gap: 16px; scroll-margin-top: 12px; }
+.dhead { display: grid; gap: 6px; }
+.dnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+.ask { font-size: 1.2rem; max-width: 72ch; }
+.rule { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; color: var(--accent); max-width: 72ch; }
+.sub { font-family: var(--font-display); font-weight: 600; color: var(--muted); font-size: 1rem; margin-top: 6px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px 40px; }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.cols > div { display: grid; gap: 12px; align-content: start; }
+.blk { display: grid; gap: 4px; }
+.blk h3 { color: var(--accent); }
+ul.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.weight { display: inline-block; font-family: var(--font-display); font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 10px; }
+.pc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 28px; }
+@media (max-width: 600px) { .pc { grid-template-columns: minmax(0, 1fr); } }
+.pc b { font-family: var(--font-display); }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 16px 20px; display: grid; gap: 8px; max-width: 94ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1rem; }
+.note { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 90ch; }
+.demo { display: grid; gap: 10px; }
+.states { display: flex; flex-wrap: wrap; gap: 8px; }
+.states button { font: 600 0.98rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+.states button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.states button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ol.qs { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; max-width: 90ch; }
+
+/* ===== Le bâti des écrans : 16/9 ; --p = un pixel d'écran en 1080p, à l'échelle --k ===== */
+.scr { position: relative; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; border-radius: 6px; background: #000;
+  --u: calc(100cqw / 640); box-shadow: 0 10px 30px rgba(0,0,0,.28); isolation: isolate; }
+.scr img { display: block; max-width: none; }
+.scr .px { image-rendering: pixelated; }
+:where(.scr button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+.scr button:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+.ab { position: absolute; }
+.full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scr[data-s="new"] .sv { display: none !important; }
+.scr:not([data-s="new"]) .nw { display: none !important; }
+.dlg { display: none !important; }
+.scr[data-s="dlg"] .dlg { display: grid !important; }
+.veil { position: absolute; inset: 0; background: rgba(5, 4, 8, .62); z-index: 40; place-items: center; }
+.nightbg { filter: brightness(.3) saturate(.6) contrast(1.1); }
+.night { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,18,40,.55), rgba(10,10,24,.2) 55%, rgba(0,0,0,.6)); }
+
+/* ===== Le camp : les trois héros assis autour du feu, en pixels de la grille fine ===== */
+.camp { position: absolute; --p: calc(100cqw / 1920 * var(--k, 1)); width: calc(640 * var(--p)); height: calc(370 * var(--p)); transform: translateX(-50%); z-index: 3; }
+.camp > * { position: absolute; }
+.camp .sp { width: calc(var(--w) * var(--p)); left: calc(var(--x) * var(--p)); bottom: calc(var(--y) * var(--p)); transform: translateX(-50%); image-rendering: pixelated; }
+.camp .ring { filter: brightness(.62) saturate(.8); }
+.camp .hero { filter: brightness(.62) saturate(.85); transition: filter .4s; }
+.scr[data-s="save"] .camp .run, .scr[data-s="dlg"] .camp .run { filter: brightness(1) saturate(1) drop-shadow(0 0 calc(6 * var(--p)) rgba(255,160,70,.45)); }
+.scr[data-s="new"] .camp .hero { filter: brightness(.85) saturate(.95); }
+.camp .shadow { width: calc(var(--w) * var(--p)); height: calc(var(--h) * var(--p)); left: calc(var(--x) * var(--p)); bottom: calc(var(--y) * var(--p)); transform: translate(-50%, 50%);
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
+.camp .glow { left: calc(320 * var(--p)); bottom: calc(110 * var(--p)); width: calc(900 * var(--p)); height: calc(620 * var(--p)); transform: translate(-50%, 50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,150,50,.42), rgba(255,110,30,.16) 45%, transparent 75%); animation: flick 2.3s steps(6) infinite; z-index: -1; }
+@keyframes flick { 0%,100% { opacity: 1; } 20% { opacity: .8; } 45% { opacity: .95; } 70% { opacity: .75; } }
+.camp .flames { left: calc(320 * var(--p)); bottom: calc(66 * var(--p)); width: calc(140 * var(--p)); height: calc(138 * var(--p)); transform: translateX(-50%); mix-blend-mode: screen; }
+.camp .flames.bas { bottom: calc(52 * var(--p)); width: calc(122 * var(--p)); height: calc(120 * var(--p)); }
+.camp .flames img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; animation: fl .625s steps(1) infinite; }
+.camp .flames img:nth-child(2) { animation-delay: .125s; } .camp .flames img:nth-child(3) { animation-delay: .25s; }
+.camp .flames img:nth-child(4) { animation-delay: .375s; } .camp .flames img:nth-child(5) { animation-delay: .5s; }
+@keyframes fl { 0% { opacity: 1; } 20% { opacity: 0; } 100% { opacity: 0; } }
+.camp .em { left: calc(320 * var(--p)); bottom: calc(200 * var(--p)); width: calc(4 * var(--p)); height: calc(4 * var(--p)); background: #ffb347; opacity: 0; animation: rise 3s linear infinite; }
+@keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--dx), calc(-220 * var(--p))); opacity: 0; } }
+
+/* ===== Le papier : pages, croquis, sommaire, feuillet ===== */
+.title-g { font-family: "Grenze Gotisch", "Old English Text MT", serif; font-weight: 800; line-height: 1; color: #f3d9a4; text-shadow: 0 .35cqw 0 #1a0e06, 0 0 2.4cqw rgba(255,140,50,.35); margin: 0; }
+.toc { display: grid; gap: .45cqw; counter-reset: c; }
+.tl { display: flex; align-items: baseline; gap: .8cqw; font-family: "IM Fell English", Georgia, serif; font-size: 1.85cqw; color: #2d1f14; padding: .1cqw .4cqw; }
+.tl:not(.q):not(.go) { counter-increment: c; }
+.tl .n { width: 2.4cqw; flex: none; color: #8a2a1e; font-family: "IM Fell English SC", serif; }
+.tl:not(.go) .n::before { content: counter(c, upper-roman); }
+.tl .dots { flex: 1; border-bottom: .18cqw dotted #7a6448; transform: translateY(-.3cqw); }
+.tl:hover, .tl:focus-visible { background: rgba(138,42,30,.1); outline: none; text-decoration: underline; text-decoration-color: #8a2a1e; text-underline-offset: .35cqw; }
+.tl.q { margin-top: .4cqw; font-style: italic; font-size: 1.5cqw; color: #6b5238; }
+/* Les départs : en tête du sommaire, plus grands, avec leur destination */
+.tl.go { display: grid; gap: 0; font-family: "IM Fell English SC", serif; font-size: 2.6cqw; line-height: 1; color: #6e1a10; padding: .2cqw .4cqw .5cqw; }
+.tl.go small { font-family: "Caveat", cursive; font-size: 1.7cqw; color: #4a3424; }
+.slip { position: relative; width: 36cqw; padding: 2.4cqw 2.6cqw; background: linear-gradient(170deg, #efe4c8, #dcc9a0); color: #2d1f14; transform: rotate(-2deg);
+  box-shadow: 0 1cqw 2cqw rgba(0,0,0,.5); display: grid; gap: 1.2cqw; font-family: "IM Fell English", serif; font-size: 1.7cqw; }
+.slip b { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 2.6cqw; }
+.slip .pin { position: absolute; top: -.9cqw; left: 50%; width: 2cqw; height: 2cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); }
+.slip .row { display: flex; gap: 3cqw; justify-content: center; font-family: "Caveat", cursive; font-size: 2.6cqw; font-weight: 700; }
+.slip .row button:hover, .slip .row button:focus-visible { text-decoration: underline; outline: none; }
+.slip .row .dang { color: #8a1d12; }
+
+/* La bande de page sous le feu, et la note épinglée */
+.strip { position: absolute; z-index: 6; padding: 1.4cqw 3cqw; background: linear-gradient(180deg, #e9dcbc, #d8c59c);
+  clip-path: polygon(0 8%, 6% 0, 14% 7%, 24% 1%, 35% 6%, 47% 0, 58% 6%, 69% 1%, 80% 7%, 91% 0, 100% 6%, 100% 100%, 0 100%); box-shadow: 0 0 3cqw rgba(0,0,0,.6);
+  display: grid; grid-template-columns: auto 1fr; gap: 1cqw 3cqw; align-items: center; }
+.strip .row { display: flex; flex-wrap: wrap; gap: .3cqw 1.1cqw; justify-content: flex-end; }
+.strip .tl { font-size: 1.6cqw; padding: .1cqw .2cqw; }
+.strip .tl .dots { display: none; }
+.pinned { position: absolute; z-index: 6; padding: 1cqw 1.4cqw; background: linear-gradient(170deg, #efe4c8, #dcc9a0); transform: rotate(3deg); box-shadow: 0 .8cqw 1.6cqw rgba(0,0,0,.5);
+  font-family: "Caveat", cursive; font-size: 1.9cqw; line-height: 1.1; color: #2d1f14; }
+.pinned::before { content: ""; position: absolute; top: -.7cqw; left: 50%; width: 1.5cqw; height: 1.5cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scr *, .scr *::before, .scr *::after { animation: none !important; transition: none !important; }
+  .camp .flames img:first-child { opacity: 1; }
+}
+.gal { display: grid; gap: 14px; }
+.gal figure { margin: 0; display: grid; gap: 6px; }
+.gal img { width: 100%; height: auto; border-radius: 6px; display: block; }
+.gal figcaption { font-size: .95rem; color: var(--muted); max-width: 90ch; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 18px; }
+@media (max-width: 700px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+.duo figure { margin: 0; display: grid; gap: 6px; }
+.duo figcaption { font-family: var(--font-display); font-weight: 600; color: var(--muted); }
+.sketch { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 16px; align-items: center; }
+.sketch img { width: 100%; border-radius: 6px; }
+@media (max-width: 600px) { .sketch { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <p class="eyebrow">Hero's Draft · interfaces · l'écran d'accueil · 17/12/2026 · cinquième tour</p>
+  <h1>F3, finalisée</h1>
+  <div class="prose">
+    <p>Vous avez retenu <b>F3, la bande sous le feu</b> (<a href="https://claude.ai/artifact/C5mwKiMj4pMB38yPdvBZDK">la page du feu au milieu</a>), et validé les trois héros assis. Une seule chose restait fausse : <b>le cercle de pierres était vu presque de dessus</b>, alors que les héros sont vus de côté, et il se posait mal sur leur sol.</p>
+    <p>Le cercle est refait par ComfyUI, <b>vu de la caméra des héros</b> : une ellipse bien plus aplatie, de grosses pierres devant, des petites derrière, les bûches dressées en tipi. Le reste de F3 ne change pas.</p>
+  </div>
+  <p class="note">Intitulés du jeu, partie d'exemple (Paladin, acte 2, 54/70 PV, 128 or). Les héros assis et le feu restent des images d'exploration, pas des sprites livrés. Les prompts et les graines sont dans <code>generation.md</code>, à côté de cette page.</p>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#f3">La maquette</a><a href="#feu">Le feu à hauteur des héros</a><a href="#regles">Ce que F3 fixe</a><a href="#suite">La suite</a>
+</nav>
+
+<!-- ============ La maquette ============ -->
+<section class="d" id="f3">
+  <div class="dhead"><p class="dnum">F3 · la scène d'abord</p><h2>L'écran d'accueil</h2>
+    <p class="rule">La scène prend tout l'écran ; le carnet n'en garde qu'une bande de page en bas, et une note épinglée pour le journal.</p></div>
+  <div class="demo">
+    <div class="states" role="group" aria-label="État de l'écran d'accueil"></div>
+    <div class="scr" data-s="save">
+      <img class="full px nightbg" src="img/decor_foret.png" alt="">
+      <div class="night"></div>
+      <div class="camp" data-camp="bas" style="left:50%;bottom:19%;--k:1.5"></div>
+      <p class="ab title-g" style="left:50%;top:2.6cqw;transform:translateX(-50%);font-size:5.6cqw;white-space:nowrap">Hero's Draft</p>
+      <div class="pinned sv" style="right:4%;top:6%;width:19%">Le Paladin, acte 2, au cimetière. 54/70 PV, 128 or.</div>
+      <div class="strip" style="left:3%;right:3%;bottom:0;height:17%">
+        <div style="display:grid;gap:.2cqw">
+          <button class="tl go sv">Continuer<small>le cimetière, acte 2</small></button>
+          <button class="tl go nw" data-go="new">Nouvelle partie<small>la forêt</small></button>
+        </div>
+        <div class="row toc" data-keys="new:sv,tuto,dico,notes,regl,quit"></div>
+      </div>
+      <div class="veil dlg" data-slip></div>
+    </div>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="blk"><h3>Les trois états</h3><p><b>Partie en cours</b> : la note épinglée résume la run, Continuer mène au cimetière, et le Paladin est éclairé par le feu ; les deux autres restent dans la pénombre. <b>Première partie</b> : plus de note, Nouvelle partie prend la place du départ, et les trois héros sont éclairés pareil. <b>Confirmation</b> : un feuillet épinglé par-dessus la scène, avant d'effacer la run.</p></div>
+      <div class="blk"><h3>Ce qui bouge</h3><p>Les flammes, cinq images générées qui alternent à 8 images par seconde ; la lueur, qui vacille ; les braises qui montent. Les héros ne bougent pas encore : une respiration, une page tournée par la Mage, viendraient avec leurs sprites.</p></div>
+    </div>
+    <div>
+      <div class="blk"><h3>À produire</h3><ul class="plain"><li>Les trois héros assis, passés par la chaîne des sprites.</li><li>Le feu : son cercle et ses flammes.</li><li>La bande de page et la note, en 9 tranches.</li></ul></div>
+      <div class="blk"><h3>Poids</h3><p><span class="weight">léger</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Le feu ============ -->
+<section class="d" id="feu">
+  <div class="dhead"><p class="dnum">Le seul changement</p><h2>Le feu à hauteur des héros</h2>
+    <p class="rule">Le sol des héros est vu de côté : le cercle du feu doit l'être aussi.</p></div>
+  <div class="duo">
+    <figure><div class="scr" data-s="new"><img class="full px nightbg" src="img/decor_foret.png" alt=""><div class="night"></div><div class="camp" data-camp="haut" style="left:50%;bottom:12%;--k:1.9"></div></div>
+      <figcaption>Avant : le cercle vu presque de dessus</figcaption></figure>
+    <figure><div class="scr" data-s="new"><img class="full px nightbg" src="img/decor_foret.png" alt=""><div class="night"></div><div class="camp" data-camp="bas" style="left:50%;bottom:12%;--k:1.9"></div></div>
+      <figcaption>Après : le cercle vu de la caméra des héros</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div>
+      <div class="blk"><h3>Ce qui était faux</h3><p>Le premier cercle était une ellipse presque ronde, de rapport 0,77 entre sa hauteur et sa largeur : la vue d'une caméra placée au-dessus du feu. Les héros, eux, sont vus de profil ou de face, à leur hauteur. Leur sol est une ellipse très aplatie, et le cercle semblait se dresser contre eux au lieu de se coucher entre eux.</p></div>
+      <div class="blk"><h3>Ce qui a été fait</h3><p>Deux essais de quatre graines. Le premier part d'une esquisse en code, à l'ellipse de rapport 0,30, donnée comme image de départ et comme carte des contours : le générateur la recopie trop fidèlement, et les pierres restent des galets lisses, sans le grain du pixel art. Le second décrit seulement la vue dans le prompt, « seen from a low side angle at the eye level of a seated person » : c'est lui qui donne le cercle retenu, la graine 332932, de rapport voisin de 0,37.</p></div>
+    </div>
+    <div>
+      <div class="blk"><h3>Dans la scène</h3><p>Le cercle est plus large (268 pixels de la grille, posés à 296 contre 205 pour l'ancien) et plus bas ; les pierres du fond passent devant les jambes du Berserker, qui se retrouve vraiment de l'autre côté du feu. Les flammes, plus étroites, sortent du tipi.</p></div>
+    </div>
+  </div>
+  <div class="sketch">
+    <img src="img/feu_esquisse.png" alt="L'esquisse en code : un cercle de galets aplati et des bûches en tipi">
+    <p class="note" style="margin:0">L'esquisse du premier essai, écrite par <code>feu_esquisse.py</code> : la perspective visée, que le générateur a recopiée sans la repeindre.</p>
+  </div>
+  <div class="gal">
+    <figure><img src="img/planche_feu_libre.png" alt="Quatre cercles de feu vus de côté, graines 760864, 178427, 332932 et 682239"><figcaption>Le prompt seul. Retenue : 332932. 682239 a peint un personnage assis sur une pierre.</figcaption></figure>
+    <figure><img src="img/planche_feu_guide.png" alt="Quatre cercles de galets lisses, guidés par l'esquisse"><figcaption>Guidés par l'esquisse (départ à 0,8, contours à 0,45) : la perspective juste, mais le dessin de l'esquisse.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ Les règles ============ -->
+<section class="d" id="regles">
+  <div class="dhead"><p class="dnum">Le style</p><h2>Ce que F3 fixe pour les autres écrans</h2></div>
+  <div class="cols">
+    <div>
+      <div class="blk"><h3>La scène d'abord</h3><p>Chaque écran est d'abord un lieu, en plein écran, de nuit ou au crépuscule, avec ses personnages au repos. Rien ne le recouvre au milieu.</p></div>
+      <div class="blk"><h3>La bande de page en bas</h3><p>Les choix de l'écran sont écrits sur une bande de page déchirée, le long du bas : le départ à gauche, en grand, avec sa destination ; les autres choix à droite, sur une ligne. Au repos : se reposer, affûter, oublier. À la boutique : les achats, puis « continuer la route ».</p></div>
+    </div>
+    <div>
+      <div class="blk"><h3>Les notes épinglées</h3><p>Ce qu'il faut savoir sans le choisir (la run en cours, l'or, les PV) tient sur une note épinglée dans un coin. Une confirmation est un feuillet épinglé au milieu.</p></div>
+      <div class="blk"><h3>Les pages entières</h3><p>Ce qui se lit longuement (le dictionnaire, les notes de version) ouvre une page entière par-dessus la scène, qui reste visible autour.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ La suite ============ -->
+<section class="d" id="suite">
+  <div class="dhead"><p class="dnum">La suite</p><h2>Deux questions</h2></div>
+  <div class="blk">
+    <ol class="qs">
+      <li><b>Le cercle du feu vu de côté vous convient-il ?</b></li>
+      <li><b>La prochaine étape : appliquer F3 au repos et à la boutique en maquettes, ou passer d'abord les trois héros assis et le feu par la chaîne des sprites ?</b> Recommandé : les maquettes d'abord ; elles disent quelles poses et quels objets les autres écrans demandent, avant de produire les sprites.</li>
+    </ol>
+  </div>
+</section>
+
+</div>
+
+<script>
+{
+  // Le camp : une seule description, posée dans chaque écran. Coordonnées en pixels de la grille fine,
+  // x au milieu de la figure, y depuis le bas du camp.
+  const CAMP = [
+    '<div class="glow"></div>',
+    '<span class="shadow" style="--w:240;--h:40;--x:320;--y:88"></span>',
+    '<img class="sp hero" src="img/berserker_assis.png" alt="Le Berserker, assis de face derrière le feu" style="--w:246;--x:320;--y:92">',
+    'RING',
+    '<div class="flames FL"><img src="img/flamme_1.png" alt=""><img src="img/flamme_2.png" alt=""><img src="img/flamme_3.png" alt="">' +
+      '<img src="img/flamme_4.png" alt=""><img src="img/flamme_5.png" alt=""></div>',
+    [-30, 24, -12, 40, 6, -44].map((dx, i) => '<span class="em" style="--dx:calc(' + dx + ' * var(--p));animation-delay:' + (i * .5) + 's"></span>').join(''),
+    '<span class="shadow" style="--w:230;--h:40;--x:110;--y:4"></span>',
+    '<img class="sp hero run" src="img/paladin_assis.png" alt="Le Paladin, assis sur une bûche" style="--w:209;--x:110;--y:0">',
+    '<span class="shadow" style="--w:230;--h:36;--x:532;--y:4"></span>',
+    '<img class="sp hero" src="img/mage_assise.png" alt="La Mage, assise en tailleur, qui lit" style="--w:233;--x:532;--y:0">'
+  ].join('');
+  // Le cercle du feu : « bas » (vu de la caméra des héros, retenu) ou « haut » (le premier, vu presque de dessus).
+  const RING = {
+    bas: '<span class="shadow" style="--w:340;--h:54;--x:320;--y:30"></span>' +
+      '<img class="sp ring" src="img/feu_bas.png" alt="Le feu de camp, son cercle de pierres vu de côté" style="--w:296;--x:320;--y:8">',
+    haut: '<span class="shadow" style="--w:260;--h:56;--x:320;--y:38"></span>' +
+      '<img class="sp ring" src="img/feu_cercle.png" alt="Le premier cercle du feu, vu presque de dessus" style="--w:205;--x:320;--y:20">'
+  };
+  document.querySelectorAll('[data-camp]').forEach(c => {
+    const r = c.dataset.camp || 'bas';
+    c.innerHTML = CAMP.replace('RING', RING[r]).replace('flames FL', 'flames ' + r);
+  });
+
+  // Le sommaire. « cont » et « new » sont les départs ; « - » un trait ; « :sv » n'apparaît qu'avec une partie en cours.
+  const L = { new: 'Nouvelle partie', tuto: 'Tutoriel', dico: 'Dictionnaire', notes: 'Notes de version', regl: 'Réglages', quit: 'Quitter' };
+  document.querySelectorAll('[data-keys]').forEach(el => {
+    const goes = el.dataset.keys.includes('cont');
+    el.innerHTML = el.dataset.keys.split(',').map(spec => {
+      const [k, st] = spec.split(':');
+      const vis = st ? ' ' + st : '';
+      if (k === '-') return '<div class="rule2"></div>';
+      if (k === 'cont') return '<button class="tl go' + vis + '">Continuer<small>le cimetière, acte 2</small></button>';
+      if (k === 'new' && goes) return '<button class="tl go alt" data-go="new">Nouvelle partie<small>la forêt</small></button>';
+      if (k === 'quit') return '<button class="tl q' + vis + '">' + L[k] + '</button>';
+      const go = k === 'new' ? ' data-go="new"' : '';
+      return '<button class="tl' + vis + '"' + go + '><span class="n"></span>' + L[k] + '<span class="dots"></span></button>';
+    }).join('');
+  });
+
+  // La confirmation d'écrasement, la même partout.
+  document.querySelectorAll('[data-slip]').forEach(v => {
+    v.innerHTML = '<div class="slip"><span class="pin"></span><b>Une partie est en cours</b><span>Recommencer efface le journal du Paladin, et sa run, pour de bon.</span>' +
+      '<div class="row"><button data-go="save">Annuler</button><button class="dang" data-go="new">Écraser</button></div></div>';
+  });
+
+  const labels = [['save', 'Partie en cours'], ['new', 'Première partie'], ['dlg', 'Confirmation']];
+  document.querySelectorAll('.demo').forEach(demo => {
+    const scr = demo.querySelector('.scr');
+    const bar = demo.querySelector('.states');
+    bar.innerHTML = labels.map(([s, l]) => '<button type="button" data-s="' + s + '">' + l + '</button>').join('');
+    const set = s => {
+      scr.dataset.s = s;
+      bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
+    };
+    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set(b.dataset.s); });
+    scr.addEventListener('click', e => {
+      const b = e.target.closest('[data-go]');
+      if (!b) return;
+      const go = b.dataset.go;
+      if (go === 'new' && scr.dataset.s === 'save') set('dlg');
+      else if (go === 'new' && scr.dataset.s === 'dlg') set('new');
+      else if (go === 'save') set('save');
+    });
+    set(scr.dataset.s);
+  });
+
+}
+</script>
+</body>
+</html>

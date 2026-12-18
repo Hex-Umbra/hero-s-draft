@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La carte scellée : le haut de la forêt après l'élite</title>
+<meta name="claude:search" content="Maquette interactive du jeu Hero's Draft, roguelike de cartes en pixel art : l'écran de la carte du monde présenté comme un livre qui s'ouvre : sur la page de gauche, le héros, ses boutons et son deck en direct ; sur la page de droite, la forêt de l'acte vue d'en haut, peinte en pixel art, et sa légende sur un signet ; la moitié haute de la carte reste scellée sous un papier jusqu'à la victoire sur l'élite du milieu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Grenze+Gotisch:wght@600;800&family=Grenze:wght@500;600&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+/* Mise en page : celle des pages de l'écran d'accueil (17/12). */
+:root {
+  --bg: #f3f1ec; --surface: #ffffff; --sunk: #e7e4dc; --ink: #1d1c24; --muted: #5d5a66; --line: #d4cfc3;
+  --accent: #8a5a00; --accent-soft: #fbefd5; --cyan: #00727f;
+  --font-display: "Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+    --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15141b; --surface: #1d1c25; --sunk: #25232e; --ink: #ece6d8; --muted: #a9a3b4; --line: #353240;
+  --accent: #ffbf40; --accent-soft: #2e2716; --cyan: #4fe3f0; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 12px; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; margin: 0; overflow-x: clip;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; }
+.prose { max-width: 72ch; display: grid; gap: 12px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.08; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; color: var(--accent); font-size: 1rem; }
+header.top { padding-block: 40px 28px; display: grid; gap: 18px; border-bottom: 1px solid var(--line); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 18px; }
+nav.toc a { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 6px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+section.d { padding-block: 36px 28px; border-bottom: 1px solid var(--line); display: grid; gap: 16px; scroll-margin-top: 12px; }
+.dhead { display: grid; gap: 6px; }
+.dnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.1rem; }
+.ask { font-size: 1.2rem; max-width: 72ch; }
+.rule { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; color: var(--accent); max-width: 72ch; }
+.sub { font-family: var(--font-display); font-weight: 600; color: var(--muted); font-size: 1rem; margin-top: 6px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px 40px; }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.cols > div { display: grid; gap: 12px; align-content: start; }
+.blk { display: grid; gap: 4px; }
+.blk h3 { color: var(--accent); }
+ul.plain { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.weight { display: inline-block; font-family: var(--font-display); font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 10px; }
+.pc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 28px; }
+@media (max-width: 600px) { .pc { grid-template-columns: minmax(0, 1fr); } }
+.pc b { font-family: var(--font-display); }
+.reco { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px; padding: 16px 20px; display: grid; gap: 8px; max-width: 94ch; }
+.reco .lab { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1rem; }
+.note { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; color: var(--muted); font-size: 0.95rem; max-width: 90ch; }
+.demo { display: grid; gap: 10px; }
+.states { display: flex; flex-wrap: wrap; gap: 8px; }
+.states button { font: 600 0.98rem var(--font-display); color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+.states button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.states button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ol.qs { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; max-width: 90ch; }
+
+/* ===== Le bâti des écrans : 16/9 ; --p = un pixel d'écran en 1080p, à l'échelle --k ===== */
+.scr { position: relative; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; border-radius: 6px; background: #000;
+  --u: calc(100cqw / 640); box-shadow: 0 10px 30px rgba(0,0,0,.28); isolation: isolate; }
+.scr img { display: block; max-width: none; }
+.scr .px { image-rendering: pixelated; }
+:where(.scr button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+.scr button:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+.ab { position: absolute; }
+.full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== Le papier : pages, croquis, sommaire, feuillet ===== */
+.title-g { font-family: "Grenze Gotisch", "Old English Text MT", serif; font-weight: 800; line-height: 1; color: #f3d9a4; text-shadow: 0 .35cqw 0 #1a0e06, 0 0 2.4cqw rgba(255,140,50,.35); margin: 0; }
+.toc { display: grid; gap: .45cqw; counter-reset: c; }
+.tl { display: flex; align-items: baseline; gap: .8cqw; font-family: "IM Fell English", Georgia, serif; font-size: 1.85cqw; color: #2d1f14; padding: .1cqw .4cqw; }
+.tl:not(.q):not(.go) { counter-increment: c; }
+.tl .n { width: 2.4cqw; flex: none; color: #8a2a1e; font-family: "IM Fell English SC", serif; }
+.tl:not(.go) .n::before { content: counter(c, upper-roman); }
+.tl .dots { flex: 1; border-bottom: .18cqw dotted #7a6448; transform: translateY(-.3cqw); }
+.tl:hover, .tl:focus-visible { background: rgba(138,42,30,.1); outline: none; text-decoration: underline; text-decoration-color: #8a2a1e; text-underline-offset: .35cqw; }
+.tl.q { margin-top: .4cqw; font-style: italic; font-size: 1.5cqw; color: #6b5238; }
+/* Les départs : en tête du sommaire, plus grands, avec leur destination */
+.tl.go { display: grid; gap: 0; font-family: "IM Fell English SC", serif; font-size: 2.6cqw; line-height: 1; color: #6e1a10; padding: .2cqw .4cqw .5cqw; }
+.tl.go small { font-family: "Caveat", cursive; font-size: 1.7cqw; color: #4a3424; }
+.slip { position: relative; width: 36cqw; padding: 2.4cqw 2.6cqw; background: linear-gradient(170deg, #efe4c8, #dcc9a0); color: #2d1f14; transform: rotate(-2deg);
+  box-shadow: 0 1cqw 2cqw rgba(0,0,0,.5); display: grid; gap: 1.2cqw; font-family: "IM Fell English", serif; font-size: 1.7cqw; }
+.slip b { font-family: "IM Fell English SC", serif; font-weight: 400; font-size: 2.6cqw; }
+.slip .pin { position: absolute; top: -.9cqw; left: 50%; width: 2cqw; height: 2cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); }
+.slip .row { display: flex; gap: 3cqw; justify-content: center; font-family: "Caveat", cursive; font-size: 2.6cqw; font-weight: 700; }
+.slip .row button:hover, .slip .row button:focus-visible { text-decoration: underline; outline: none; }
+.slip .row .dang { color: #8a1d12; }
+
+/* La bande de page sous le feu, et la note épinglée */
+.strip { position: absolute; z-index: 6; padding: 1.4cqw 3cqw; background: linear-gradient(180deg, #e9dcbc, #d8c59c);
+  clip-path: polygon(0 8%, 6% 0, 14% 7%, 24% 1%, 35% 6%, 47% 0, 58% 6%, 69% 1%, 80% 7%, 91% 0, 100% 6%, 100% 100%, 0 100%); box-shadow: 0 0 3cqw rgba(0,0,0,.6);
+  display: grid; grid-template-columns: auto 1fr; gap: 1cqw 3cqw; align-items: center; }
+.strip .row { display: flex; flex-wrap: wrap; gap: .3cqw 1.1cqw; justify-content: flex-end; }
+.strip .tl { font-size: 1.6cqw; padding: .1cqw .2cqw; }
+.strip .tl .dots { display: none; }
+.pinned { position: absolute; z-index: 6; padding: 1cqw 1.4cqw; background: linear-gradient(170deg, #efe4c8, #dcc9a0); transform: rotate(3deg); box-shadow: 0 .8cqw 1.6cqw rgba(0,0,0,.5);
+  font-family: "Caveat", cursive; font-size: 1.9cqw; line-height: 1.1; color: #2d1f14; }
+.pinned::before { content: ""; position: absolute; top: -.7cqw; left: 50%; width: 1.5cqw; height: 1.5cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); }
+
+/* ===== Le livre : fermé au milieu de la scène, il s'ouvre sur sa tranche ; la carte remplit son cadre, 32,2cqw de large ===== */
+.scr { --m: calc(32.2cqw / 1280); }
+.scene { position: absolute; inset: 0; }
+.scene img { filter: brightness(.32) saturate(.6) blur(.25cqw); transform: scale(1.04); }
+.scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 35%, rgba(0,0,0,.65)); }
+.livre { position: absolute; left: 3cqw; top: 2.4cqw; width: 94cqw; height: 51.4cqw; perspective: 240cqw; z-index: 2;
+  transform: translateX(-23.5cqw); transition: transform 1s cubic-bezier(.45,0,.2,1) .15s; }
+.livre.ouvert { transform: none; }
+.livre .pd, .couv .face { position: absolute; top: 0; height: 100%; width: 50%; }
+/* la page de droite, et l'épaisseur des pages sous elle */
+.pd { left: 50%; background: linear-gradient(90deg, rgba(60,40,20,.28), rgba(60,40,20,0) 7%), linear-gradient(175deg, #f2e8cf, #e2d1ab);
+  border-radius: 0 .5cqw .5cqw 0; box-shadow: .25cqw .25cqw 0 #d6c39b, .5cqw .5cqw 0 #c7b288, .75cqw .75cqw 0 #3a2216, 1.6cqw 1.8cqw 3cqw rgba(0,0,0,.6); }
+/* la couverture : son dessus en cuir, son dessous est la page de gauche */
+.couv { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d;
+  transition: transform 1.15s cubic-bezier(.5,0,.25,1) .1s; z-index: 3; }
+.livre.ouvert .couv { transform: rotateY(-180deg); }
+.couv .face { left: 0; width: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.dessus { border-radius: 0 .6cqw .6cqw 0; cursor: pointer; display: grid; place-content: center; text-align: center; gap: 1cqw;
+  background: radial-gradient(ellipse at 40% 35%, #6b2a1c, #3e1610 70%, #2a0e0a); color: #e9c983;
+  box-shadow: inset 0 0 0 1.1cqw #2a0e0a, inset 0 0 0 1.3cqw #b98d45, inset 0 0 0 1.7cqw #2a0e0a, inset 0 0 0 1.85cqw #b98d45, inset 2.4cqw 0 2cqw rgba(0,0,0,.45), 1.4cqw 1.6cqw 3cqw rgba(0,0,0,.6); }
+.dessus .title-g { font-size: 5.2cqw; color: #e9c983; text-shadow: 0 .3cqw 0 #1a0805; }
+.dessus .orne { width: 16cqw; height: .3cqw; margin: 0 auto; background: linear-gradient(90deg, transparent, #b98d45, transparent); }
+.dessus .sous { font: 400 2.1cqw/1 "IM Fell English SC", serif; letter-spacing: .1cqw; }
+.dessus .clic { font: 700 1.7cqw/1 "Caveat", cursive; color: #d9b878; margin-top: 2cqw; }
+.dessus:hover .clic, .dessus:focus-visible .clic { text-decoration: underline; }
+.dessous { transform: rotateY(180deg); border-radius: .5cqw 0 0 .5cqw; padding: 2cqw 2.6cqw 1.8cqw 2.4cqw; display: flex; flex-direction: column; gap: .9cqw; color: #2d1f14;
+  background: linear-gradient(270deg, rgba(60,40,20,.28), rgba(60,40,20,0) 7%), linear-gradient(185deg, #f2e8cf, #e2d1ab);
+  box-shadow: -.25cqw .25cqw 0 #d6c39b, -.5cqw .5cqw 0 #c7b288, -.75cqw .75cqw 0 #3a2216, -1cqw 1.8cqw 3cqw rgba(0,0,0,.5); }
+.dessous > * { flex: none; }
+/* la page de gauche : le héros, la route, le sommaire des boutons, puis le deck */
+.hd { display: flex; align-items: baseline; gap: 1cqw; border-bottom: .12cqw solid rgba(80,50,20,.35); padding-bottom: .5cqw; }
+.hd b { font: 400 2.4cqw/1 "IM Fell English SC", serif; color: #6e1a10; }
+.hd span { font: 700 1.75cqw/1 "Caveat", cursive; color: #4a3424; }
+.hd .niv { margin-left: auto; }
+.vie { font: 700 1.75cqw/1 "Caveat", cursive; color: #4a3424; transition: color .3s; }
+.vie.bouge { color: #1f6b2e; }
+.route { display: grid; gap: .1cqw; }
+.route b { font: 400 1.9cqw/1 "IM Fell English SC", serif; color: #6e1a10; }
+.route small { font: 700 1.55cqw/1.1 "Caveat", cursive; color: #4a3424; }
+.dessous .toc { gap: .1cqw; }
+.dessous .tl { font-size: 1.5cqw; padding: .05cqw .3cqw; }
+.dessous .tl .n { width: 2cqw; }
+.dessous .tl small { font: 700 1.35cqw/1 "Caveat", cursive; color: #6b5238; }
+.dessous .tl.q { font-size: 1.35cqw; margin-top: .1cqw; }
+.dk { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: .5cqw; }
+.dk h5 { margin: 0; display: flex; align-items: baseline; gap: .8cqw; font: 400 1.9cqw/1 "IM Fell English SC", serif; color: #6e1a10; }
+.dk h5 small { font: 700 1.5cqw/1 "Caveat", cursive; color: #4a3424; }
+.dk h5 .fus { margin-left: auto; display: flex; align-items: center; gap: .4cqw; font: 700 1.35cqw/1 "Caveat", cursive; color: #8a2a1e; }
+.dk h5 .fus::before { content: ""; width: 1cqw; height: 1cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); }
+.gain { min-height: 1.6cqw; font: 700 1.5cqw/1 "Caveat", cursive; color: #1f6b2e; opacity: 0; transition: opacity .3s; }
+.gain.vu { opacity: 1; }
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6cqw; align-content: start; }
+.cd { position: relative; display: block; transition: transform .15s, filter .2s; }
+.cd img { display: block; width: 100%; height: auto; }
+.cd .tx { position: absolute; left: 12.5%; right: 12.5%; top: 20%; height: 40%; display: grid; place-content: center; padding: 0 3%; text-align: center; overflow: hidden;
+  font: 700 .62cqw/1.16 Arial, sans-serif; color: #24346f; }
+.cd:hover, .cd:focus-visible { transform: scale(2); z-index: 5; outline: none; filter: drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.55)); }
+.cards .cd:nth-child(5n+1) { transform-origin: 0 50%; } .cards .cd:nth-child(5n) { transform-origin: 100% 50%; }
+.cd.neuve { animation: arrive 1.4s cubic-bezier(.2,.8,.3,1); }
+@keyframes arrive { 0% { transform: translateY(-6cqw) scale(1.8) rotate(-8deg); opacity: 0; filter: drop-shadow(0 0 1cqw #ffd35a); }
+  60% { opacity: 1; filter: drop-shadow(0 0 1cqw #ffd35a); } 100% { transform: none; filter: drop-shadow(0 0 0 transparent); } }
+/* la page de droite : l'acte, la carte dans son cadre, la légende en bas à droite */
+.pd .tete-page { position: absolute; left: 12.6cqw; right: 2.2cqw; top: 1.3cqw; text-align: center; font: 400 2cqw/1 "IM Fell English SC", serif; color: #6e1a10; }
+.pd .tete-page small { font: 700 1.6cqw/1 "Caveat", cursive; color: #4a3424; margin-left: .6cqw; }
+.vue { position: absolute; left: 12.6cqw; right: 2.2cqw; top: 4.2cqw; bottom: 2.4cqw; overflow: hidden; background: #1c2620; cursor: grab; touch-action: none;
+  box-shadow: 0 0 0 .14cqw #3a2a1c, 0 0 0 .45cqw #e9dcbc, 0 0 0 .58cqw #3a2a1c, inset 0 0 1.4cqw rgba(0,0,0,.6); }
+.vue.tire { cursor: grabbing; }
+.carte { position: absolute; left: 0; top: 0; width: 100%; height: calc(1904 * var(--m)); transition: transform .9s cubic-bezier(.45,0,.2,1); will-change: transform; }
+.vue.tire .carte { transition: none; }
+.carte .fond { position: absolute; inset: 0; width: 100%; height: 100%; }
+.traces { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.traces .ouvert { fill: none; stroke: #ffe3a3; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 2 18; opacity: .95;
+  filter: drop-shadow(0 0 3px rgba(255,200,110,.9)); animation: marche 1.2s linear infinite; }
+@keyframes marche { to { stroke-dashoffset: -40; } }
+.traces .fait { fill: none; stroke: #2a1a10; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1 16; opacity: .6; }
+.traces .survol { stroke: #fff4d6; stroke-width: 9; opacity: 1; }
+.lieu { position: absolute; width: calc(120 * var(--m)); height: calc(110 * var(--m)); transform: translate(-50%, -58%); display: grid; place-items: end center; z-index: 2; }
+.lieu .pic { width: calc(92 * var(--m)); height: auto; image-rendering: pixelated; filter: brightness(.62) saturate(.55); transition: transform .2s, filter .3s; }
+.lieu .halo { position: absolute; left: 50%; bottom: calc(-6 * var(--m)); width: calc(110 * var(--m)); height: calc(48 * var(--m)); transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,214,130,.75), rgba(255,180,80,.25) 60%, transparent); opacity: 0; transition: opacity .3s; }
+.lieu .sceau { position: absolute; right: calc(14 * var(--m)); bottom: calc(2 * var(--m)); width: calc(26 * var(--m)); height: calc(26 * var(--m)); border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); box-shadow: 0 1px 2px rgba(0,0,0,.6); opacity: 0; }
+.lieu.ouvert { cursor: pointer; z-index: 3; }
+.lieu.ouvert .pic, .lieu.ici .pic { filter: none; }
+.lieu.ouvert .pic { animation: flotte 1.6s ease-in-out infinite; }
+.lieu.ouvert .halo { opacity: 1; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes flotte { 50% { transform: translateY(calc(-6 * var(--m))); } }
+@keyframes pulse { 50% { opacity: .55; } }
+.lieu.ouvert:hover .pic, .lieu.ouvert:focus-visible .pic { transform: scale(1.2) translateY(calc(-5 * var(--m))); animation: none; }
+.lieu.fait .pic { filter: grayscale(1) brightness(.55); }
+.lieu.fait .sceau { opacity: 1; }
+.lieu:focus-visible { outline: none; }
+.lieu:focus-visible .halo { opacity: 1; box-shadow: 0 0 0 2px #ffd27a; }
+.lieu.boss { width: calc(170 * var(--m)); height: calc(170 * var(--m)); transform: translate(-50%, -50%); place-items: center; }
+.lieu.boss .tete { width: calc(140 * var(--m)); height: calc(140 * var(--m)); border-radius: 50%; overflow: hidden; border: calc(6 * var(--m)) solid #3c3a38;
+  box-shadow: 0 0 0 calc(2 * var(--m)) #15100e, 0 calc(8 * var(--m)) calc(14 * var(--m)) rgba(0,0,0,.6); filter: brightness(.55) saturate(.6); transition: transform .2s, filter .3s; }
+.lieu.boss .tete img { width: 100%; height: 100%; object-fit: cover; }
+.lieu.boss .rec { position: absolute; right: 0; bottom: calc(8 * var(--m)); width: calc(52 * var(--m)); height: calc(52 * var(--m)); border-radius: 50%;
+  background: #1d1714; border: calc(4 * var(--m)) solid #c9a35a; display: grid; place-items: center; }
+.lieu.boss .rec img { width: 62%; image-rendering: pixelated; }
+.lieu.boss.ouvert .tete { filter: none; box-shadow: 0 0 0 calc(2 * var(--m)) #15100e, 0 0 calc(30 * var(--m)) rgba(255,170,80,.8); }
+.lieu.boss.ouvert:hover .tete, .lieu.boss.ouvert:focus-visible .tete { transform: scale(1.08); }
+.heros { position: absolute; width: calc(74 * var(--m)); height: auto; transform: translate(-50%, -100%); z-index: 4; pointer-events: none;
+  filter: drop-shadow(0 calc(3 * var(--m)) calc(3 * var(--m)) rgba(0,0,0,.7)); transition: left .9s cubic-bezier(.45,0,.2,1), top .9s cubic-bezier(.45,0,.2,1); }
+.lieu.montre { z-index: 3; }
+.lieu.montre .pic, .lieu.boss.montre .tete { filter: none; transform: scale(1.18); }
+.lieu.montre .halo { opacity: 1; }
+.carte[data-montre] .lieu:not(.montre) { opacity: .45; }
+/* le signet : un ruban de tissu qui sort de la tranchefile, traverse la page sur son côté gauche et dépasse en bas, fourché */
+.signet-ombre { position: absolute; left: 1.4cqw; top: -1.5cqw; bottom: -2.4cqw; width: 10.2cqw; z-index: 2; filter: drop-shadow(.3cqw .4cqw .35cqw rgba(40,20,10,.5)); pointer-events: none; }
+.signet { position: absolute; inset: 0; pointer-events: auto; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 2.6cqw), 0 100%);
+  padding: 3.2cqw .9cqw 4cqw; display: flex; flex-direction: column; gap: .2cqw; color: #f6e6c2;
+  background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0) 2.6cqw),
+    linear-gradient(90deg, rgba(0,0,0,.3), rgba(255,220,200,.09) 28%, rgba(0,0,0,0) 52%, rgba(255,220,200,.05) 70%, rgba(0,0,0,.32)),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 .1cqw, transparent .1cqw .28cqw), #7c1e17; }
+.signet::before { content: ""; position: absolute; top: 0; bottom: 0; left: .42cqw; right: .42cqw; border-left: .14cqw dashed rgba(233,190,110,.7); border-right: .14cqw dashed rgba(233,190,110,.7); pointer-events: none; }
+.signet b { font: 400 1.35cqw/1 "IM Fell English SC", serif; color: #f0cf8a; letter-spacing: .05cqw; margin: .3cqw 0 .3cqw .2cqw; }
+.signet hr { width: 100%; margin: .5cqw 0 .3cqw; border: 0; border-top: .12cqw dashed rgba(240,207,138,.5); }
+.signet button { display: flex; align-items: center; gap: .55cqw; width: 100%; padding: .22cqw .25cqw; border-radius: .3cqw; text-align: left;
+  font: 1.25cqw/1 "IM Fell English", serif; color: #f6e6c2; white-space: nowrap; }
+.signet button img { width: 2cqw; flex: none; image-rendering: pixelated; filter: drop-shadow(0 .12cqw 0 rgba(0,0,0,.45)); }
+.signet button:hover, .signet button:focus-visible { background: rgba(255,220,150,.16); outline: none; }
+.signet .loin { color: #d9b49a; opacity: .75; }
+/* le sceau : la moitié haute de la carte reste sous un papier, scellé au-dessus de l'élite, jusqu'à ce qu'on la batte */
+@property --r { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.voile { position: absolute; left: 0; right: 0; top: 0; z-index: 5; filter: drop-shadow(0 calc(10 * var(--m)) calc(8 * var(--m)) rgba(40,20,10,.6));
+  -webkit-mask-image: linear-gradient(to top, transparent var(--r), #000 calc(var(--r) + 9%)); mask-image: linear-gradient(to top, transparent var(--r), #000 calc(var(--r) + 9%)); }
+.voile.leve { --r: 110%; transition: --r 2.2s cubic-bezier(.4,0,.3,1); pointer-events: none; }
+.voile.parti { display: none; }
+.voile-papier { position: absolute; inset: 0; background:
+    radial-gradient(ellipse at 50% 100%, rgba(255,250,235,.5), rgba(255,250,235,0) 45%),
+    repeating-linear-gradient(118deg, rgba(110,75,40,.06) 0 calc(3 * var(--m)), transparent calc(3 * var(--m)) calc(16 * var(--m))),
+    linear-gradient(180deg, #dccaa0, #eee2c3 80%, #e6d5ae); }
+.voile-texte { position: absolute; left: 0; right: 0; bottom: calc(150 * var(--m)); text-align: center; display: grid; gap: calc(10 * var(--m)); }
+.voile-texte b { font: 400 calc(64 * var(--m))/1 "IM Fell English SC", serif; color: #6e1a10; }
+.voile-texte span { font: 700 calc(44 * var(--m))/1.15 "Caveat", cursive; color: #4a3424; }
+.sceau-elite { position: absolute; z-index: 6; width: calc(150 * var(--m)); height: calc(150 * var(--m)); transform: translate(-50%, -50%) rotate(-8deg); border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+  background: radial-gradient(circle at 38% 34%, #d4473a, #8f1c12 62%, #5e0f09); box-shadow: 0 calc(6 * var(--m)) calc(10 * var(--m)) rgba(0,0,0,.55), inset 0 0 0 calc(12 * var(--m)) rgba(0,0,0,.14);
+  display: grid; place-items: center; pointer-events: none; }
+.sceau-elite img { width: 54%; image-rendering: pixelated; filter: brightness(0) opacity(.38); }
+.sceau-elite.brise { animation: brise .7s cubic-bezier(.3,0,.6,1) forwards; }
+@keyframes brise { 30% { transform: translate(-50%, -50%) rotate(-14deg) scale(1.15); } 100% { transform: translate(-50%, -50%) rotate(25deg) scale(1.5); opacity: 0; } }
+.sceau-elite.parti { display: none; }
+
+/* la bulle : un feuillet épinglé près du lieu survolé */
+.bulle { position: absolute; z-index: 7; width: 20cqw; padding: .9cqw 1.2cqw 1cqw; background: linear-gradient(170deg, #efe4c8, #dcc9a0); color: #2d1f14; box-shadow: 0 .8cqw 1.6cqw rgba(0,0,0,.55);
+  transform: rotate(-1.5deg); pointer-events: none; opacity: 0; transition: opacity .15s; display: grid; gap: .3cqw; }
+.bulle.vue-b { opacity: 1; }
+.bulle::before { content: ""; position: absolute; top: -.6cqw; left: 50%; width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #8a1d12); }
+.bulle b { font: 400 1.65cqw/1.05 "IM Fell English SC", serif; color: #6e1a10; }
+.bulle span { font: 1.3cqw/1.3 "IM Fell English", serif; }
+.bulle i { font: 700 1.4cqw/1.1 "Caveat", cursive; color: #4a3424; font-style: normal; }
+@media (prefers-reduced-motion: reduce) { .livre, .couv, .carte, .heros, .voile.leve { transition: none !important; } .sceau-elite.brise { animation: none; opacity: 0; } }
+code { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <p class="eyebrow">Hero's Draft · interfaces · 18/12/2026 · la carte scellée</p>
+  <h1>La carte scellée : le haut de la forêt après l'élite</h1>
+  <div class="prose">
+    <p>Le livre au <a href="../2026-12-18_carte_signet/index.html">signet</a>, avec une règle d'affichage en plus : au début de l'acte, le joueur ne voit que la <b>moitié basse</b> de la carte, jusqu'à l'élite du milieu. Tout ce qui est au-dessus reste sous une feuille de papier, scellée de cire juste au-dessus de l'élite.</p>
+    <p>Battre l'élite brise le sceau : le papier se retire de bas en haut, la forêt se dévoile jusqu'aux boss, et la carte remonte vers les nouveaux chemins.</p>
+  </div>
+  <p class="note">La limite passe entre l'élite (cinquième étage) et le sixième étage. Tant que le sceau tient, la carte ne défile pas plus haut qu'un tiers de cadre au-dessus de la limite : on voit qu'il y a une suite, pas ce qu'elle contient. Le reste est repris de la page du signet.</p>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#maquette">La maquette</a><a href="#lecture">Ce qu'on y voit</a><a href="#suite">Les points ouverts</a>
+</nav>
+
+<section class="d" id="maquette">
+  <div class="dhead"><p class="dnum">La carte de l'acte, dans un livre</p><h2>Le livre ouvert : le héros à gauche, la carte à droite</h2>
+    <p class="rule">Cliquez sur la couverture pour ouvrir le livre. Sur la carte, cliquez sur un lieu éclairé : après un combat, une carte rejoint le deck. Le haut de la carte reste scellé : choisissez « Devant l'élite », puis battez-la pour le voir se dévoiler.</p></div>
+  <div class="demo">
+    <div class="states" role="group" aria-label="Où en est le héros">
+      <button type="button" data-etat="ferme">Le livre fermé</button>
+      <button type="button" data-etat="debut">Le début de l'acte</button>
+      <button type="button" data-etat="chemin">En chemin, au quatrième étage</button>
+      <button type="button" data-etat="elite">Devant l'élite</button>
+      <button type="button" data-etat="boss">Devant les boss</button>
+    </div>
+    <div class="scr" id="ecran">
+      <div class="scene"><img class="full px" src="img/decor_foret.png" alt=""></div>
+      <div class="livre" id="livre">
+        <div class="pd">
+          <p class="tete-page">Le premier acte<small>la forêt</small></p>
+          <div class="vue" id="vue">
+            <div class="carte" id="carte">
+              <img class="fond px" src="img/carte_foret.png" alt="La forêt vue d'en haut : des cimes, des clairières reliées par des sentiers, et trois clairières rocheuses en haut">
+              <svg class="traces" id="traces" viewBox="0 0 1280 1904" aria-hidden="true"></svg>
+<!--LIEUX-->
+            <button type="button" class="lieu" data-id="node_0_0" style="left:29.375%;top:86.187%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_0_1" style="left:66.562%;top:85.294%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_1_0" style="left:20.547%;top:78.046%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_1_1" style="left:43.047%;top:79.254%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_1_2" style="left:60.703%;top:78.992%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_1_3" style="left:79.609%;top:78.151%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_2_0" style="left:23.438%;top:71.166%" aria-label="La boutique"><span class="halo"></span><img class="pic" src="img/picto_shop.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_2_1" style="left:42.656%;top:71.376%" aria-label="La boutique"><span class="halo"></span><img class="pic" src="img/picto_shop.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_2_2" style="left:61.719%;top:70.431%" aria-label="Un événement"><span class="halo"></span><img class="pic" src="img/picto_event.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_2_3" style="left:77.344%;top:71.429%" aria-label="Un repos"><span class="halo"></span><img class="pic" src="img/picto_rest.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_3_0" style="left:25.234%;top:64.181%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_3_1" style="left:50.859%;top:64.023%" aria-label="Un repos"><span class="halo"></span><img class="pic" src="img/picto_rest.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_3_2" style="left:73.281%;top:63.025%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_4_0" style="left:23.281%;top:56.723%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_4_1" style="left:36.875%;top:56.040%" aria-label="Combat d'élite"><span class="halo"></span><img class="pic" src="img/picto_elite.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_4_2" style="left:49.609%;top:56.670%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_4_3" style="left:65.703%;top:56.460%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_4_4" style="left:79.453%;top:55.515%" aria-label="Un événement"><span class="halo"></span><img class="pic" src="img/picto_event.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_5_0" style="left:49.688%;top:49.055%" aria-label="Combat d'élite"><span class="halo"></span><img class="pic" src="img/picto_elite.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_6_0" style="left:32.500%;top:41.702%" aria-label="Un événement"><span class="halo"></span><img class="pic" src="img/picto_event.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_6_1" style="left:69.922%;top:40.651%" aria-label="Un événement"><span class="halo"></span><img class="pic" src="img/picto_event.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_7_0" style="left:20.000%;top:33.876%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_7_1" style="left:38.516%;top:34.716%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_7_2" style="left:61.406%;top:34.349%" aria-label="La boutique"><span class="halo"></span><img class="pic" src="img/picto_shop.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_7_3" style="left:76.328%;top:34.611%" aria-label="Combat"><span class="halo"></span><img class="pic" src="img/picto_combat.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_8_0" style="left:24.219%;top:26.155%" aria-label="Un repos"><span class="halo"></span><img class="pic" src="img/picto_rest.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_8_1" style="left:49.297%;top:25.998%" aria-label="Un repos"><span class="halo"></span><img class="pic" src="img/picto_rest.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu" data-id="node_8_2" style="left:72.500%;top:25.630%" aria-label="Un repos"><span class="halo"></span><img class="pic" src="img/picto_rest.png" alt=""><span class="sceau"></span></button>
+            <button type="button" class="lieu boss" data-id="node_9_0" style="left:32.266%;top:16.912%" aria-label="La Mère des araignées"><span class="halo"></span><span class="tete"><img src="img/tete_mere_araignees.png" alt=""></span><span class="rec"><img src="img/rec_cartes.png" alt=""></span></button>
+            <button type="button" class="lieu boss" data-id="node_9_1" style="left:50.000%;top:16.912%" aria-label="Le Roi des slimes"><span class="halo"></span><span class="tete"><img src="img/tete_roi_slimes.png" alt=""></span><span class="rec"><img src="img/rec_xp.png" alt=""></span></button>
+            <button type="button" class="lieu boss" data-id="node_9_2" style="left:67.734%;top:16.912%" aria-label="Le Seigneur cornu"><span class="halo"></span><span class="tete"><img src="img/tete_seigneur_cornu.png" alt=""></span><span class="rec"><img src="img/rec_relique.png" alt=""></span></button>
+<!--FIN_LIEUX-->
+              <img class="heros" id="heros" src="img/paladin_face.png" alt="Le Paladin">
+              <div class="voile" id="voile" aria-label="La suite de la forêt, encore cachée"><div class="voile-papier" id="voile-papier"></div>
+                <p class="voile-texte"><b>Au-delà de l'élite</b><span>la forêt se dévoilera quand l'élite sera vaincue</span></p></div>
+              <div class="sceau-elite" id="sceau"><img src="img/picto_elite.png" alt=""></div>
+            </div>
+          </div>
+          <div class="signet-ombre">
+            <div class="signet" role="group" aria-label="Légende : survolez une ligne pour montrer ces lieux sur la carte">
+              <b>Les lieux</b>
+              <button type="button" data-montre="combat"><img src="img/picto_combat.png" alt="">Combat</button>
+              <button type="button" data-montre="elite"><img src="img/picto_elite.png" alt="">Élite</button>
+              <button type="button" data-montre="shop"><img src="img/picto_shop.png" alt="">Boutique</button>
+              <button type="button" data-montre="rest"><img src="img/picto_rest.png" alt="">Repos</button>
+              <button type="button" data-montre="event"><img src="img/picto_event.png" alt="">Événement</button>
+              <button type="button" class="loin" data-montre="forgeFusion"><img src="img/picto_forgeFusion.png" alt="">Puits</button>
+              <button type="button" class="loin" data-montre="relicExchange"><img src="img/picto_relicExchange.png" alt="">Autel</button>
+              <hr><b>Les boss</b>
+              <button type="button" data-montre="cartes"><img src="img/rec_cartes.png" alt="">des cartes</button>
+              <button type="button" data-montre="xp"><img src="img/rec_xp.png" alt="">l'XP triple</button>
+              <button type="button" data-montre="relique"><img src="img/rec_relique.png" alt="">une relique</button>
+            </div>
+          </div>
+        </div>
+        <div class="couv" id="couv">
+          <div class="face dessus" id="dessus" role="button" tabindex="0" aria-label="Ouvrir le livre">
+            <p class="title-g">Hero's Draft</p><div class="orne"></div><p class="sous">Le Paladin</p><p class="clic">ouvrir la carte</p>
+          </div>
+          <div class="face dessous">
+            <div class="hd"><b>Le Paladin</b><span class="niv" id="niv"></span></div>
+            <div class="vie" id="vie"></div>
+            <div class="route"><b>En route</b><small id="consigne"></small></div>
+            <div class="toc">
+              <button type="button" class="tl"><span class="n"></span>Les reliques<span class="dots"></span><small id="nrel"></small></button>
+              <button type="button" class="tl"><span class="n"></span>Les statistiques<span class="dots"></span></button>
+              <button type="button" class="tl"><span class="n"></span>Les chances<span class="dots"></span></button>
+              <button type="button" class="tl q">Le menu</button>
+            </div>
+            <div class="dk">
+              <h5>Le deck <small id="ndeck"></small><span class="fus">une fusion est possible</span></h5>
+              <div class="gain" id="gain" role="status" aria-live="polite"></div>
+              <div class="cards" id="cartes"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bulle" id="bulle" role="status" aria-live="polite"><b></b><span></span><i></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="d" id="lecture">
+  <div class="dhead"><p class="dnum">La lecture</p><h2>Ce qu'on y voit</h2></div>
+  <div class="cols">
+    <div>
+      <div class="blk"><h3>La moitié cachée</h3><p>Au-dessus de l'élite, la carte est recouverte d'une feuille de papier au bord déchiré, qui porte « Au-delà de l'élite » et « la forêt se dévoilera quand l'élite sera vaincue ». On voit les sentiers qui partent de l'élite s'enfoncer sous le papier, pas où ils mènent. Les lieux cachés ne se survolent pas, et le signet ne les montre pas.</p></div>
+      <div class="blk"><h3>Le sceau</h3><p>Un cachet de cire rouge, frappé du crâne de l'élite, ferme le papier juste au-dessus d'elle. Survoler l'élite le dit aussi : « La vaincre brise le sceau ».</p></div>
+    </div>
+    <div>
+      <div class="blk"><h3>La révélation</h3><p>Après le combat contre l'élite (sa carte et sa relique tombent d'abord dans la page de gauche), le sceau se brise, le papier s'efface de bas en haut, et la page de gauche l'annonce. La carte remonte alors vers les deux lieux du sixième étage.</p></div>
+      <div class="blk"><h3>Les autres élites</h3><p>Seule l'élite du milieu, celle du cinquième étage que tous les chemins traversent, tient le sceau. Une autre élite plus bas sur la carte reste un combat d'élite ordinaire.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="d" id="suite">
+  <div class="dhead"><p class="dnum">La suite</p><h2>Les points ouverts</h2></div>
+  <ol class="qs">
+    <li><b>Le papier scellé vous va-t-il</b>, ou préférez-vous une autre façon de cacher le haut : une brume sur la forêt, ou une page encore blanche que l'encre remplit ?</li>
+    <li><b>Faut-il laisser deviner la suite</b> (les sentiers qui partent sous le papier), ou la cacher entièrement ?</li>
+    <li>Les boss sont cachés jusqu'à l'élite : le joueur ne connaît donc pas leur récompense avant la moitié de l'acte. Est-ce voulu, ou faut-il l'écrire sur le papier ?</li>
+  </ol>
+</section>
+
+</div>
+
+<script>
+{
+  const D = /*DONNEES*/{"entree":[640,1790],"noeuds":[{"id":"node_0_0","etage":0,"type":"combat","liens":["node_1_1","node_1_0"],"px":376,"py":1641},{"id":"node_0_1","etage":0,"type":"combat","liens":["node_1_3","node_1_2"],"px":852,"py":1624},{"id":"node_1_0","etage":1,"type":"combat","liens":["node_2_1"],"px":263,"py":1486},{"id":"node_1_1","etage":1,"type":"combat","liens":["node_2_0"],"px":551,"py":1509},{"id":"node_1_2","etage":1,"type":"combat","liens":["node_2_1"],"px":777,"py":1504},{"id":"node_1_3","etage":1,"type":"combat","liens":["node_2_3","node_2_2"],"px":1019,"py":1488},{"id":"node_2_0","etage":2,"type":"shop","liens":["node_3_0"],"px":300,"py":1355},{"id":"node_2_1","etage":2,"type":"shop","liens":["node_3_0"],"px":546,"py":1359},{"id":"node_2_2","etage":2,"type":"event","liens":["node_3_0"],"px":790,"py":1341},{"id":"node_2_3","etage":2,"type":"rest","liens":["node_3_1","node_3_2"],"px":990,"py":1360},{"id":"node_3_0","etage":3,"type":"combat","liens":["node_4_0"],"px":323,"py":1222},{"id":"node_3_1","etage":3,"type":"rest","liens":["node_4_1","node_4_2"],"px":651,"py":1219},{"id":"node_3_2","etage":3,"type":"combat","liens":["node_4_3","node_4_4"],"px":938,"py":1200},{"id":"node_4_0","etage":4,"type":"combat","liens":["node_5_0"],"px":298,"py":1080},{"id":"node_4_1","etage":4,"type":"elite","liens":["node_5_0"],"px":472,"py":1067},{"id":"node_4_2","etage":4,"type":"combat","liens":["node_5_0"],"px":635,"py":1079},{"id":"node_4_3","etage":4,"type":"combat","liens":["node_5_0"],"px":841,"py":1075},{"id":"node_4_4","etage":4,"type":"event","liens":["node_5_0"],"px":1017,"py":1057},{"id":"node_5_0","etage":5,"type":"elite","liens":["node_6_0","node_6_1"],"px":636,"py":934},{"id":"node_6_0","etage":6,"type":"event","liens":["node_7_0"],"px":416,"py":794},{"id":"node_6_1","etage":6,"type":"event","liens":["node_7_1","node_7_3","node_7_2"],"px":895,"py":774},{"id":"node_7_0","etage":7,"type":"combat","liens":["node_8_0","node_8_1"],"px":256,"py":645},{"id":"node_7_1","etage":7,"type":"combat","liens":["node_8_1","node_8_0"],"px":493,"py":661},{"id":"node_7_2","etage":7,"type":"shop","liens":["node_8_2"],"px":786,"py":654},{"id":"node_7_3","etage":7,"type":"combat","liens":["node_8_2"],"px":977,"py":659},{"id":"node_8_0","etage":8,"type":"rest","liens":["node_9_1","node_9_0"],"px":310,"py":498},{"id":"node_8_1","etage":8,"type":"rest","liens":["node_9_2"],"px":631,"py":495},{"id":"node_8_2","etage":8,"type":"rest","liens":["node_9_2"],"px":928,"py":488},{"id":"node_9_0","etage":9,"type":"boss","liens":[],"px":413,"py":322,"boss":"mere_araignees","recompense":"cartes"},{"id":"node_9_1","etage":9,"type":"boss","liens":[],"px":640,"py":322,"boss":"roi_slimes","recompense":"xp"},{"id":"node_9_2","etage":9,"type":"boss","liens":[],"px":867,"py":322,"boss":"seigneur_cornu","recompense":"relique"}],"sentiers":{"entree>node_0_0":[[640,1790],[629,1783],[618,1777],[607,1771],[597,1764],[586,1758],[575,1751],[564,1745],[553,1738],[542,1732],[531,1726],[520,1719],[509,1713],[498,1707],[487,1701],[476,1695],[465,1689],[454,1683],[443,1677],[432,1671],[421,1665],[409,1659],[398,1653],[387,1647],[376,1641]],"entree>node_0_1":[[640,1790],[650,1785],[660,1779],[670,1773],[680,1768],[689,1762],[699,1756],[709,1750],[718,1744],[727,1738],[737,1731],[746,1725],[755,1718],[763,1711],[772,1704],[780,1696],[789,1689],[797,1681],[805,1673],[813,1665],[821,1657],[829,1649],[837,1641],[844,1632],[852,1624]],"node_0_0>node_1_1":[[376,1641],[385,1638],[394,1634],[402,1630],[411,1627],[420,1623],[428,1619],[436,1615],[444,1610],[452,1606],[460,1601],[468,1596],[475,1591],[482,1585],[489,1579],[496,1573],[503,1566],[509,1560],[516,1553],[522,1546],[528,1539],[534,1531],[539,1524],[545,1517],[551,1509]],"node_0_0>node_1_0":[[376,1641],[369,1636],[362,1631],[355,1626],[348,1622],[342,1616],[335,1611],[329,1606],[323,1600],[317,1595],[312,1589],[307,1583],[302,1576],[297,1570],[293,1563],[289,1556],[286,1549],[282,1541],[279,1534],[276,1526],[273,1518],[270,1510],[268,1502],[265,1494],[263,1486]],"node_0_1>node_1_3":[[852,1624],[860,1619],[867,1614],[875,1609],[882,1604],[890,1599],[897,1594],[905,1589],[912,1584],[919,1579],[926,1573],[933,1568],[940,1562],[947,1556],[954,1551],[961,1545],[968,1539],[974,1533],[981,1526],[987,1520],[994,1514],[1000,1507],[1006,1501],[1013,1494],[1019,1488]],"node_0_1>node_1_2":[[852,1624],[847,1620],[842,1616],[837,1612],[832,1608],[828,1604],[823,1600],[819,1596],[815,1592],[811,1587],[807,1583],[804,1578],[800,1573],[797,1568],[795,1563],[792,1557],[790,1552],[788,1546],[786,1540],[784,1534],[782,1528],[781,1522],[780,1516],[778,1510],[777,1504]],"node_1_0>node_2_1":[[263,1486],[275,1482],[288,1478],[300,1473],[312,1469],[324,1465],[336,1460],[349,1456],[361,1451],[373,1446],[385,1441],[397,1436],[408,1431],[420,1426],[432,1420],[443,1415],[455,1409],[467,1403],[478,1397],[489,1391],[501,1384],[512,1378],[523,1372],[535,1365],[546,1359]],"node_1_1>node_2_0":[[551,1509],[540,1503],[530,1497],[519,1491],[508,1485],[498,1479],[487,1473],[476,1467],[466,1460],[455,1454],[445,1448],[434,1441],[424,1435],[413,1429],[403,1422],[392,1416],[382,1409],[372,1402],[361,1396],[351,1389],[341,1382],[331,1375],[320,1369],[310,1362],[300,1355]],"node_1_2>node_2_1":[[777,1504],[766,1500],[755,1496],[744,1492],[733,1488],[722,1484],[712,1480],[701,1475],[691,1470],[681,1465],[671,1460],[661,1454],[651,1448],[641,1442],[632,1436],[623,1429],[614,1422],[605,1415],[596,1407],[588,1399],[579,1392],[571,1384],[563,1375],[554,1367],[546,1359]],"node_1_3>node_2_3":[[1019,1488],[1017,1483],[1015,1478],[1013,1472],[1012,1467],[1010,1462],[1008,1457],[1006,1452],[1005,1446],[1003,1441],[1002,1436],[1000,1431],[999,1425],[998,1420],[997,1414],[996,1409],[995,1404],[994,1398],[994,1393],[993,1387],[992,1382],[992,1376],[991,1371],[991,1365],[990,1360]],"node_1_3>node_2_2":[[1019,1488],[1008,1484],[998,1479],[987,1475],[976,1471],[966,1466],[955,1461],[945,1457],[935,1451],[925,1446],[915,1441],[905,1435],[895,1429],[886,1423],[877,1416],[867,1409],[858,1402],[849,1395],[841,1388],[832,1380],[824,1373],[815,1365],[807,1357],[798,1349],[790,1341]],"node_2_0>node_3_0":[[300,1355],[301,1349],[301,1344],[302,1338],[302,1333],[303,1327],[304,1321],[304,1316],[305,1310],[306,1305],[307,1299],[308,1294],[308,1288],[309,1282],[310,1277],[312,1271],[313,1266],[314,1260],[315,1255],[316,1249],[318,1244],[319,1238],[320,1233],[322,1227],[323,1222]],"node_2_1>node_3_0":[[546,1359],[536,1355],[526,1350],[516,1346],[506,1342],[496,1337],[486,1332],[476,1328],[466,1323],[456,1318],[447,1312],[437,1307],[428,1301],[419,1295],[410,1289],[401,1283],[392,1277],[383,1270],[374,1264],[365,1257],[357,1250],[348,1243],[340,1236],[331,1229],[323,1222]],"node_2_2>node_3_0":[[790,1341],[770,1337],[751,1333],[731,1329],[711,1325],[692,1321],[672,1316],[652,1312],[633,1308],[613,1303],[594,1298],[574,1294],[555,1289],[535,1284],[516,1279],[496,1273],[477,1268],[458,1263],[438,1257],[419,1251],[400,1245],[381,1240],[361,1234],[342,1228],[323,1222]],"node_2_3>node_3_1":[[990,1360],[975,1355],[961,1351],[946,1346],[931,1341],[917,1337],[902,1332],[888,1327],[873,1322],[859,1316],[845,1311],[831,1305],[816,1299],[802,1293],[788,1287],[774,1281],[760,1275],[747,1268],[733,1261],[719,1254],[705,1247],[692,1240],[678,1233],[665,1226],[651,1219]],"node_2_3>node_3_2":[[990,1360],[986,1354],[982,1348],[978,1342],[974,1336],[970,1330],[966,1324],[963,1317],[959,1311],[956,1305],[954,1298],[951,1292],[949,1285],[947,1278],[945,1271],[943,1265],[942,1258],[941,1251],[940,1244],[940,1236],[939,1229],[939,1222],[938,1215],[938,1207],[938,1200]],"node_3_0>node_4_0":[[323,1222],[324,1216],[324,1210],[325,1203],[325,1197],[326,1191],[326,1185],[326,1179],[326,1173],[326,1167],[325,1161],[324,1155],[324,1149],[322,1143],[321,1137],[319,1131],[318,1125],[316,1120],[313,1114],[311,1108],[309,1103],[306,1097],[303,1091],[301,1086],[298,1080]],"node_3_1>node_4_1":[[651,1219],[644,1212],[637,1206],[630,1199],[622,1192],[615,1185],[608,1179],[601,1172],[594,1166],[586,1159],[579,1153],[572,1146],[564,1140],[557,1134],[549,1127],[542,1121],[534,1115],[526,1109],[519,1103],[511,1097],[503,1091],[495,1085],[488,1079],[480,1073],[472,1067]],"node_3_1>node_4_2":[[651,1219],[649,1213],[648,1208],[646,1202],[645,1196],[643,1190],[642,1185],[640,1179],[639,1173],[638,1167],[637,1161],[636,1156],[636,1150],[635,1144],[635,1138],[634,1132],[634,1126],[634,1121],[634,1115],[634,1109],[634,1103],[634,1097],[634,1091],[635,1085],[635,1079]],"node_3_2>node_4_3":[[938,1200],[936,1194],[933,1187],[931,1181],[928,1174],[925,1168],[923,1162],[920,1156],[917,1150],[913,1144],[910,1139],[906,1133],[902,1128],[898,1123],[894,1118],[889,1113],[884,1108],[879,1104],[874,1099],[869,1095],[863,1091],[858,1087],[852,1083],[847,1079],[841,1075]],"node_3_2>node_4_4":[[938,1200],[941,1194],[944,1188],[948,1182],[951,1176],[954,1170],[957,1164],[961,1158],[964,1152],[967,1146],[970,1140],[974,1134],[977,1128],[980,1122],[984,1116],[987,1110],[990,1104],[993,1098],[997,1093],[1000,1087],[1004,1081],[1007,1075],[1010,1069],[1014,1063],[1017,1057]],"node_4_0>node_5_0":[[298,1080],[311,1072],[324,1063],[337,1055],[350,1047],[364,1039],[377,1031],[390,1023],[404,1016],[418,1009],[431,1002],[445,995],[459,989],[473,983],[488,977],[502,972],[517,967],[531,962],[546,958],[561,953],[576,949],[591,945],[606,941],[621,938],[636,934]],"node_4_1>node_5_0":[[472,1067],[479,1062],[486,1056],[493,1051],[500,1045],[507,1040],[514,1034],[520,1029],[527,1024],[534,1018],[541,1013],[548,1007],[555,1001],[562,996],[568,990],[575,985],[582,979],[589,974],[596,968],[602,962],[609,957],[616,951],[623,945],[629,940],[636,934]],"node_4_2>node_5_0":[[635,1079],[634,1073],[633,1067],[633,1061],[632,1055],[631,1049],[631,1043],[630,1037],[630,1031],[629,1025],[629,1019],[629,1012],[629,1006],[629,1000],[629,994],[629,988],[630,982],[630,976],[631,970],[632,964],[632,958],[633,952],[634,946],[635,940],[636,934]],"node_4_3>node_5_0":[[841,1075],[833,1069],[824,1062],[816,1056],[808,1050],[800,1044],[791,1037],[783,1031],[775,1025],[766,1019],[758,1013],[749,1007],[741,1001],[732,995],[724,990],[715,984],[706,978],[698,973],[689,967],[680,961],[671,956],[662,950],[654,945],[645,939],[636,934]],"node_4_4>node_5_0":[[1017,1057],[1001,1053],[984,1049],[968,1045],[952,1041],[936,1037],[920,1033],[904,1028],[887,1024],[871,1019],[855,1015],[839,1010],[824,1005],[808,999],[792,994],[776,989],[760,983],[745,977],[729,971],[714,965],[698,959],[682,953],[667,947],[651,940],[636,934]],"node_5_0>node_6_0":[[636,934],[626,929],[617,924],[607,919],[598,913],[588,908],[579,903],[569,898],[560,892],[550,887],[541,881],[532,875],[523,869],[513,864],[504,858],[495,852],[486,845],[477,839],[469,833],[460,827],[451,820],[442,814],[433,807],[425,801],[416,794]],"node_5_0>node_6_1":[[636,934],[646,927],[657,920],[667,912],[678,905],[688,898],[699,891],[709,884],[720,877],[731,870],[741,863],[752,856],[763,850],[774,843],[785,837],[795,830],[806,824],[817,817],[828,811],[839,805],[851,799],[862,792],[873,786],[884,780],[895,774]],"node_6_0>node_7_0":[[416,794],[408,790],[399,785],[391,781],[383,776],[375,771],[367,767],[359,762],[351,756],[344,751],[337,745],[330,739],[323,733],[317,727],[310,720],[304,714],[298,707],[292,699],[287,692],[281,684],[276,677],[271,669],[266,661],[261,653],[256,645]],"node_6_1>node_7_1":[[895,774],[878,772],[860,769],[843,767],[825,765],[808,762],[791,759],[774,756],[756,753],[739,749],[722,745],[705,741],[689,736],[672,732],[655,726],[639,721],[622,715],[606,709],[590,703],[574,696],[557,689],[541,682],[525,675],[509,668],[493,661]],"node_6_1>node_7_3":[[895,774],[897,768],[898,762],[900,756],[902,750],[903,744],[906,738],[908,732],[910,727],[913,722],[916,716],[919,711],[922,706],[925,702],[929,697],[933,693],[937,689],[942,685],[947,681],[951,677],[956,673],[961,670],[967,666],[972,662],[977,659]],"node_6_1>node_7_2":[[895,774],[892,767],[890,761],[887,754],[884,748],[881,741],[878,735],[874,729],[871,723],[867,717],[863,712],[859,706],[855,701],[850,696],[845,692],[840,687],[834,683],[829,679],[823,675],[817,671],[811,668],[805,664],[799,661],[792,657],[786,654]],"node_7_0>node_8_0":[[256,645],[256,638],[257,631],[257,625],[258,618],[259,611],[260,605],[261,598],[262,592],[263,585],[265,579],[267,573],[269,566],[271,560],[274,554],[277,548],[280,543],[283,537],[287,531],[290,525],[294,520],[298,514],[302,509],[306,503],[310,498]],"node_7_0>node_8_1":[[256,645],[271,636],[285,627],[300,619],[315,610],[329,602],[344,593],[359,586],[374,578],[389,570],[405,563],[420,557],[436,550],[451,544],[467,538],[483,533],[499,528],[515,523],[532,518],[548,514],[565,510],[581,506],[598,502],[614,499],[631,495]],"node_7_1>node_8_1":[[493,661],[499,654],[505,648],[511,641],[517,634],[523,627],[529,621],[535,614],[541,607],[547,600],[553,594],[558,587],[564,580],[570,573],[576,566],[581,559],[587,552],[592,545],[598,538],[604,531],[609,524],[615,516],[620,509],[626,502],[631,495]],"node_7_1>node_8_0":[[493,661],[486,653],[479,646],[472,638],[465,631],[458,623],[451,616],[444,609],[437,602],[429,594],[422,587],[414,580],[407,574],[399,567],[391,560],[383,554],[376,547],[368,541],[359,535],[351,528],[343,522],[335,516],[327,510],[318,504],[310,498]],"node_7_2>node_8_2":[[786,654],[790,646],[794,637],[798,629],[803,620],[807,612],[812,604],[816,596],[821,588],[826,581],[832,573],[837,566],[843,559],[849,552],[855,546],[862,539],[869,533],[876,527],[883,521],[890,515],[897,510],[905,504],[913,499],[920,493],[928,488]],"node_7_3>node_8_2":[[977,659],[973,652],[969,646],[965,639],[961,633],[958,626],[954,619],[951,613],[948,606],[945,599],[942,592],[940,585],[938,578],[936,571],[934,563],[933,556],[931,549],[930,541],[930,534],[929,526],[929,519],[928,511],[928,503],[928,496],[928,488]],"node_8_0>node_9_1":[[310,498],[323,489],[335,479],[348,470],[361,461],[374,452],[387,443],[400,435],[413,426],[426,418],[440,410],[453,402],[467,395],[481,388],[495,381],[509,374],[523,367],[537,361],[552,355],[566,349],[581,344],[596,338],[610,333],[625,327],[640,322]],"node_8_0>node_9_0":[[310,498],[315,491],[319,484],[324,477],[329,470],[334,463],[338,455],[343,448],[347,441],[352,434],[356,427],[361,419],[365,412],[369,405],[373,397],[378,390],[382,382],[386,375],[390,367],[394,360],[398,352],[401,345],[405,337],[409,330],[413,322]],"node_8_1>node_9_2":[[631,495],[641,488],[650,480],[660,473],[670,465],[679,458],[689,450],[699,443],[708,435],[718,428],[728,421],[738,414],[747,406],[757,399],[767,392],[777,385],[787,378],[797,371],[807,364],[817,357],[827,350],[837,343],[847,336],[857,329],[867,322]],"node_8_2>node_9_2":[[928,488],[927,480],[926,473],[925,465],[924,458],[923,451],[922,443],[921,436],[919,429],[917,421],[915,414],[913,407],[911,400],[908,393],[905,387],[902,380],[899,373],[895,367],[891,360],[888,354],[884,347],[880,341],[875,335],[871,328],[867,322]]},"cartes":{"strike_basic":{"id":"strike_basic","nom":"Frappe","texte":"Inflige 6 dégâts.","img":"img/cartes/strike_basic_commune.png","art":true},"defend_basic":{"id":"defend_basic","nom":"Défense","texte":"Gagne 5 d'Armure.","img":"img/cartes/defend_basic_commune.png","art":true},"concentration":{"id":"concentration","nom":"Concentration","texte":"Pioche 2 cartes.","img":"img/cartes/concentration_commune.png","art":true},"fortify":{"id":"fortify","nom":"Fortification","texte":"Gagne 6 d'Armure, +1 par tranche de 5 d'Armure.","img":"img/cartes/fortify.png","art":false},"bulwark":{"id":"bulwark","nom":"Muraille","texte":"Gagne 12 d'Armure.","img":"img/cartes/bulwark.png","art":false},"heavy_strike":{"id":"heavy_strike","nom":"Frappe Lourde","texte":"Inflige 12 dégâts.","img":"img/cartes/heavy_strike.png","art":false},"sweep":{"id":"sweep","nom":"Balayage","texte":"Inflige 3 dégâts à tous les ennemis.","img":"img/cartes/sweep.png","art":false},"shield_burst":{"id":"shield_burst","nom":"Éclat de bouclier","texte":"Coûte 6 Armure. Inflige 8 dégâts à tous les ennemis.","img":"img/cartes/shield_burst.png","art":false},"quick_attack":{"id":"quick_attack","nom":"Attaque Rapide","texte":"Inflige 3 dégâts et pioche 1 carte.","img":"img/cartes/quick_attack.png","art":false},"bastion":{"id":"bastion","nom":"Bastion","texte":"Pendant 4 tours, gagne 3 Armure au début du tour.","img":"img/cartes/bastion.png","art":false},"iron_wall":{"id":"iron_wall","nom":"Mur de Fer","texte":"Gagne 10 d'Armure.","img":"img/cartes/iron_wall.png","art":false}},"deck":["strike_basic","defend_basic","concentration","fortify","bulwark","heavy_strike","sweep","shield_burst"],"gains":["quick_attack","bastion","iron_wall"]}/*FIN*/;
+  // Les balises des images de cartes, écrites en toutes lettres par donnees.py
+  const IMGS = /*IMAGES*/{
+    'img/cartes/strike_basic_commune.png': '<img src="img/cartes/strike_basic_commune.png" alt="">',
+    'img/cartes/defend_basic_commune.png': '<img src="img/cartes/defend_basic_commune.png" alt="">',
+    'img/cartes/concentration_commune.png': '<img src="img/cartes/concentration_commune.png" alt="">',
+    'img/cartes/fortify.png': '<img src="img/cartes/fortify.png" alt="">',
+    'img/cartes/bulwark.png': '<img src="img/cartes/bulwark.png" alt="">',
+    'img/cartes/heavy_strike.png': '<img src="img/cartes/heavy_strike.png" alt="">',
+    'img/cartes/sweep.png': '<img src="img/cartes/sweep.png" alt="">',
+    'img/cartes/shield_burst.png': '<img src="img/cartes/shield_burst.png" alt="">',
+    'img/cartes/quick_attack.png': '<img src="img/cartes/quick_attack.png" alt="">',
+    'img/cartes/bastion.png': '<img src="img/cartes/bastion.png" alt="">',
+    'img/cartes/iron_wall.png': '<img src="img/cartes/iron_wall.png" alt="">'
+  }/*FIN_IMAGES*/;
+  const scr = document.getElementById('ecran'), vue = document.getElementById('vue'), carte = document.getElementById('carte'), livre = document.getElementById('livre');
+  const traces = document.getElementById('traces'), heros = document.getElementById('heros'), bulle = document.getElementById('bulle');
+  const consigne = document.getElementById('consigne');
+  const par = Object.fromEntries(D.noeuds.map(n => [n.id, n]));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const NOMS = {
+    combat: ['Combat', "Affrontez des monstres de la forêt pour gagner des cartes et de l'or."],
+    elite: ["Combat d'élite", 'Un combat bien plus rude : une relique garantie, et une carte, parfois deux.'],
+    shop: ['La boutique', 'Dépensez votre or pour acheter des cartes et des potions.'],
+    rest: ['Un repos', 'Reposez-vous pour récupérer 30 % de vos PV max.'],
+    event: ['Un événement', 'Qui sait quelles surprises ou quels dangers vous attendent ici ?'],
+  };
+  const BOSS = { mere_araignees: 'La Mère des araignées', roi_slimes: 'Le Roi des slimes', seigneur_cornu: 'Le Seigneur cornu' };
+  const REC = {
+    cartes: 'Choisissez 2 cartes de votre deck à copier, parmi 5.',
+    xp: "Le triple d'XP et d'or, et une rune de votre deck gagne un niveau.",
+    relique: "Une relique d'une rareté supérieure, garantie.",
+  };
+  const VERS = { combat: 'vers un combat', elite: "vers un combat d'élite", shop: 'vers la boutique', rest: 'vers un repos', event: 'vers un événement' };
+  const NOMBRE = ['aucune', 'une', 'deux', 'trois', 'quatre', 'cinq'];
+  const etat = { ici: null, faits: [], deck: [], gains: [], niveau: 1, pv: 70, or: 99, reliques: 0, revele: false };
+
+  // ---- la page de gauche : le héros et son deck, mis à jour en direct ----
+  const carteHtml = (id, neuve) => {
+    const c = D.cartes[id];
+    return '<button type="button" class="cd' + (neuve ? ' neuve' : '') + '" aria-label="' + esc(c.nom) + ' : ' + esc(c.texte) + '">' + IMGS[c.img] +
+      (c.art ? '' : '<span class="tx">' + esc(c.texte) + '</span>') + '</button>';
+  };
+  function ecrireHeros() {
+    document.getElementById('niv').textContent = 'niveau ' + etat.niveau;
+    document.getElementById('vie').textContent = etat.pv + '/70 PV · ' + etat.or + ' or';
+    document.getElementById('nrel').textContent = String(etat.reliques);
+    document.getElementById('ndeck').textContent = etat.deck.length + ' cartes';
+  }
+  function ecrireDeck(neuve) {
+    document.getElementById('cartes').innerHTML = etat.deck.map((id, i) => carteHtml(id, neuve && i === etat.deck.length - 1)).join('');
+    ecrireHeros();
+  }
+  let minuteur = 0;
+  function annoncer(t) {
+    const g = document.getElementById('gain');
+    g.textContent = t; g.classList.add('vu');
+    clearTimeout(minuteur); minuteur = setTimeout(() => g.classList.remove('vu'), 2600);
+  }
+  // ce que le lieu rapporte, une fois le héros arrivé : dans le jeu, l'écran du lieu s'ouvre entre les deux
+  function recolter(n) {
+    if (n.type === 'combat' || n.type === 'elite') {
+      etat.or += n.type === 'elite' ? 30 : 14;
+      if (n.type === 'elite') etat.reliques += 1;
+      const id = etat.gains.shift();
+      if (id) { etat.deck.push(id); ecrireDeck(true); annoncer('Nouvelle carte : ' + D.cartes[id].nom + (n.type === 'elite' ? ', et une relique' : '')); }
+      else { ecrireHeros(); annoncer('+' + (n.type === 'elite' ? 30 : 14) + ' or'); }
+      if (n.id === ELITE.id && !etat.revele) setTimeout(lever, 1500);
+    } else if (n.type === 'rest') {
+      const avant = etat.pv; etat.pv = Math.min(70, etat.pv + 21); ecrireHeros();
+      const v = document.getElementById('vie'); v.classList.add('bouge'); setTimeout(() => v.classList.remove('bouge'), 1400);
+      annoncer('+' + (etat.pv - avant) + ' PV');
+    }
+  }
+
+  // ---- le sceau : tout ce qui est au-dessus de l'élite du milieu reste caché tant qu'elle n'est pas battue ----
+  const ELITE = D.noeuds.find(n => n.etage === 5);
+  const LIMITE = ELITE.py - 76;
+  const voile = document.getElementById('voile'), sceau = document.getElementById('sceau');
+  voile.style.height = (LIMITE / 1904 * 100) + '%';
+  sceau.style.left = (ELITE.px / 1280 * 100) + '%';
+  sceau.style.top = (LIMITE / 1904 * 100) + '%';
+  {
+    // un bord de papier déchiré, toujours le même
+    let g = 7; const alea = () => (g = (g * 16807) % 2147483647) / 2147483647;
+    const pts = ['0% 0%', '100% 0%'];
+    for (let x = 100; x >= 0; x -= 2.5) pts.push(x + '% calc(100% - ' + (alea() * 22).toFixed(1) + ' * var(--m))');
+    document.getElementById('voile-papier').style.clipPath = 'polygon(' + pts.join(',') + ')';
+  }
+  const placerVoile = () => {
+    voile.classList.remove('leve'); sceau.classList.remove('brise');
+    voile.classList.toggle('parti', etat.revele); sceau.classList.toggle('parti', etat.revele);
+  };
+  function lever() {
+    etat.revele = true;
+    sceau.classList.add('brise');
+    setTimeout(() => voile.classList.add('leve'), 450);
+    setTimeout(() => { annoncer('Le sceau est brisé : la forêt se dévoile jusqu\u2019aux boss'); }, 600);
+    setTimeout(() => { voile.classList.add('parti'); sceau.classList.add('parti'); viser(); }, 2800);
+  }
+
+  // ---- la page de droite : la carte ----
+  const chemin = (de, vers) => 'M' + D.sentiers[(de || 'entree') + '>' + vers].map(p => p.join(' ')).join(' L');
+  const pos = id => id ? [par[id].px, par[id].py] : D.entree;
+  const ouverts = () => etat.ici ? par[etat.ici].liens : D.noeuds.filter(n => n.etage === 0).map(n => n.id);
+  const consigneDefaut = () => {
+    const o = ouverts();
+    if (o.length && par[o[0]].type === 'boss') return (o.length === 1 ? 'un boss vous attend' : NOMBRE[o.length] + ' boss vous attendent') + ' au bout de la forêt';
+    return (o.length === 1 ? 'une clairière s\u2019ouvre' : NOMBRE[o.length] + ' clairières s\u2019ouvrent') + ' devant vous';
+  };
+  function dessiner() {
+    const o = ouverts();
+    document.querySelectorAll('.lieu').forEach(b => {
+      const id = b.dataset.id;
+      b.classList.toggle('ouvert', o.includes(id));
+      b.classList.toggle('fait', etat.faits.includes(id) && id !== etat.ici);
+      b.classList.toggle('ici', id === etat.ici);
+      b.tabIndex = o.includes(id) ? 0 : -1;
+      b.setAttribute('aria-disabled', String(!o.includes(id)));
+    });
+    let svg = '';
+    const pas = [null, ...etat.faits];
+    for (let i = 1; i < pas.length; i++) svg += '<path class="fait" d="' + chemin(pas[i - 1], pas[i]) + '"/>';
+    o.forEach(id => { svg += '<path class="ouvert" data-vers="' + id + '" d="' + chemin(etat.ici, id) + '"/>'; });
+    traces.innerHTML = svg;
+    const [x, y] = pos(etat.ici);
+    const boss = etat.ici && par[etat.ici].type === 'boss';
+    heros.style.left = ((x + (etat.ici ? (boss ? 96 : 60) : 0)) / 1280 * 100) + '%';
+    heros.style.top = ((y + (etat.ici ? 28 : 34)) / 1904 * 100) + '%';
+    consigne.textContent = consigneDefaut();
+    placerVoile();
+    viser();
+  }
+  // la caméra : le héros et ses chemins au milieu du cadre, sans sortir de la carte
+  let decal = 0;
+  const hauteurs = () => ({ vue: vue.clientHeight, carte: carte.offsetHeight, l: carte.offsetWidth });
+  // tant que le sceau tient, la carte ne remonte pas plus haut qu'un tiers de cadre au-dessus de la limite
+  const borner = d => {
+    const h = hauteurs(), haut = etat.revele ? 0 : Math.min(0, h.vue * .3 - LIMITE * h.l / 1280);
+    const bas = Math.min(0, h.vue - h.carte);
+    return Math.max(bas, Math.min(Math.max(haut, bas), d));
+  };
+  const poser = d => { decal = borner(d); carte.style.transform = 'translateY(' + decal + 'px)'; };
+  function viser() {
+    const h = hauteurs();
+    const ys = [pos(etat.ici)[1], ...ouverts().map(id => par[id].py)];
+    poser(h.vue * .52 - (Math.min(...ys) + Math.max(...ys)) / 2 * h.l / 1280);
+  }
+  vue.addEventListener('wheel', e => { e.preventDefault(); poser(decal - e.deltaY); }, { passive: false });
+  let tir = null;
+  vue.addEventListener('pointerdown', e => { if (e.target.closest('.lieu')) return; tir = { y: e.clientY, d: decal }; vue.classList.add('tire'); vue.setPointerCapture(e.pointerId); });
+  vue.addEventListener('pointermove', e => { if (tir) poser(tir.d + e.clientY - tir.y); });
+  const lacher = () => { tir = null; vue.classList.remove('tire'); };
+  vue.addEventListener('pointerup', lacher); vue.addEventListener('pointercancel', lacher);
+  new ResizeObserver(() => poser(decal)).observe(scr);
+
+  function montrer(b) {
+    const n = par[b.dataset.id];
+    const [t, d] = n.type === 'boss' ? [BOSS[n.boss], REC[n.recompense]] : NOMS[n.type];
+    bulle.querySelector('b').textContent = t;
+    bulle.querySelector('span').textContent = n.type === 'boss' ? 'Le boss de la forêt. ' + d
+      : n.id === ELITE.id && !etat.revele ? d + ' La vaincre brise le sceau : la suite de la forêt se dévoile.' : d;
+    const o = ouverts().includes(n.id);
+    bulle.querySelector('i').textContent = o ? 'cliquez pour y aller' : etat.faits.includes(n.id) ? 'déjà traversé' : 'pas encore à portée';
+    // à gauche du lieu, sur la marge de la page de gauche si besoin ; sous le médaillon pour un boss
+    const r = b.getBoundingClientRect(), s = scr.getBoundingClientRect();
+    const l = s.width * .2;
+    let x = r.left - s.left - l - s.width * .01, y = r.top - s.top;
+    if (n.type === 'boss') { x = (r.left + r.right) / 2 - s.left - l / 2; y = r.bottom - s.top + s.width * .01; }
+    else if (x < s.width * .62) {
+      // pas de place à gauche sans couvrir le signet : à droite du lieu, ou dessous
+      x = r.right - s.left + s.width * .01;
+      if (x + l > s.width * .99) { x = (r.left + r.right) / 2 - s.left - l / 2; y = r.bottom - s.top + s.width * .01; }
+    }
+    bulle.style.left = Math.max(s.width * .01, Math.min(x, s.width * .79)) + 'px';
+    bulle.style.top = Math.max(s.width * .02, Math.min(y, s.height * .7)) + 'px';
+    bulle.classList.add('vue-b');
+    if (o) {
+      consigne.textContent = n.type === 'boss' ? 'vers ' + BOSS[n.boss].replace(/^L[ea] /, m => m.toLowerCase()) : VERS[n.type];
+      traces.querySelectorAll('.ouvert').forEach(p => p.classList.toggle('survol', p.dataset.vers === n.id));
+    }
+  }
+  function cacher() {
+    bulle.classList.remove('vue-b');
+    consigne.textContent = consigneDefaut();
+    traces.querySelectorAll('.survol').forEach(p => p.classList.remove('survol'));
+  }
+  document.querySelectorAll('.lieu').forEach(b => {
+    b.addEventListener('mouseenter', () => montrer(b));
+    b.addEventListener('focus', () => montrer(b));
+    b.addEventListener('mouseleave', cacher);
+    b.addEventListener('blur', cacher);
+    b.addEventListener('click', () => {
+      if (!ouverts().includes(b.dataset.id)) return;
+      cacher();
+      etat.faits.push(b.dataset.id);
+      etat.ici = b.dataset.id;
+      dessiner();
+      setTimeout(() => recolter(par[b.dataset.id]), 950);
+    });
+  });
+
+  // ---- le signet : survoler une ligne de la légende montre ces lieux sur la carte ----
+  const montrerType = t => {
+    if (t) carte.dataset.montre = t; else delete carte.dataset.montre;
+    document.querySelectorAll('.lieu').forEach(b => {
+      const n = par[b.dataset.id];
+      b.classList.toggle('montre', !!t && (n.type === t || n.recompense === t));
+    });
+  };
+  document.querySelectorAll('.signet [data-montre]').forEach(b => {
+    b.addEventListener('mouseenter', () => montrerType(b.dataset.montre));
+    b.addEventListener('focus', () => montrerType(b.dataset.montre));
+    b.addEventListener('mouseleave', () => montrerType(null));
+    b.addEventListener('blur', () => montrerType(null));
+  });
+
+  // ---- le livre : il s'ouvre au clic sur sa couverture ----
+  const dessus = document.getElementById('dessus');
+  const ouvrir = () => { livre.classList.add('ouvert'); marquer(etatCourant === 'ferme' ? 'debut' : etatCourant); };
+  dessus.addEventListener('click', ouvrir);
+  dessus.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(); } });
+
+  // ---- les états de la démonstration ----
+  const DEPART = ['strike_basic', 'defend_basic', 'concentration', 'fortify', 'bulwark'];
+  const ETATS = {
+    ferme: () => Object.assign(etat, { faits: [], ici: null, deck: DEPART.slice(), niveau: 1, pv: 70, or: 99, reliques: 0 }),
+    debut: () => Object.assign(etat, { faits: [], ici: null, deck: DEPART.slice(), niveau: 1, pv: 70, or: 99, reliques: 0 }),
+    chemin: () => Object.assign(etat, { faits: ['node_0_1', 'node_1_3', 'node_2_3', 'node_3_2'], ici: 'node_3_2', deck: D.deck.slice(), niveau: 3, pv: 54, or: 128, reliques: 1 }),
+    elite: () => Object.assign(etat, { faits: ['node_0_1', 'node_1_3', 'node_2_3', 'node_3_2', 'node_4_4'], ici: 'node_4_4', deck: D.deck.slice(), niveau: 4, pv: 47, or: 141, reliques: 1 }),
+    boss: () => Object.assign(etat, { faits: ['node_0_0', 'node_1_1', 'node_2_0', 'node_3_0', 'node_4_0', 'node_5_0', 'node_6_0', 'node_7_0', 'node_8_0'], ici: 'node_8_0',
+      deck: D.deck.concat(D.gains.slice(0, 2)), niveau: 5, pv: 61, or: 212, reliques: 3 }),
+  };
+  let etatCourant = 'ferme';
+  const boutons = document.querySelectorAll('[data-etat]');
+  const marquer = k => { etatCourant = k; boutons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.etat === k))); };
+  function aller(k) {
+    cacher(); ETATS[k]();
+    etat.revele = etat.faits.includes(ELITE.id);
+    etat.gains = D.gains.filter(id => !etat.deck.includes(id));
+    livre.classList.toggle('ouvert', k !== 'ferme');
+    marquer(k); ecrireDeck(false); dessiner();
+  }
+  boutons.forEach(b => b.addEventListener('click', () => aller(b.dataset.etat)));
+  aller('ferme');
+}
+</script>
+</body>
+</html>
