@@ -135,4 +135,13 @@ Rejeté : une feuille de papier scellée de cire sur la moitié haute ([la carte
 
 Les reliques : à gauche, la vitrine des reliques du héros, dans l'ordre où il les a trouvées, chacune sur un socle teinté de sa rareté ; à droite, la relique choisie en grand (la dernière trouvée, ou celle qu'on survole), avec sa rareté, quand elle agit et son effet. Sans relique, la page reprend le texte du jeu. Chaque relique demande un dessin en pixel art : les vingt-huit n'ont aujourd'hui qu'un emoji.
 
-Les statistiques et les chances suivent le même principe.
+Les statistiques : à gauche, un registre tenu à l'encre, une ligne par force du héros (les points de vie, le mana, la Puissance, la Maîtrise, la Chance et le Critique), chacune avec son pictogramme en pixel art, sa valeur et ce qu'elle touche ; le passif ferme le registre, sous un trait. À droite, le passif par défaut, ou la ligne survolée, avec ce qu'elle fait en une phrase.
+
+Les chances : à gauche, les deux tables du jeu, les récompenses de niveau et le butin de reliques ; pour chaque rareté, la chance de départ, une flèche, puis celle du héros. Les options mythiques, tirées à part, sont nommées dessous. À droite, la table choisie en cent cases colorées par rareté, une par chance sur cent ; survoler une rareté n'allume que ses cases, et une ligne en donne le compte.
+
+Chaque menu porte ses numéros de page : 2 et 3 pour les reliques, 4 et 5 pour les statistiques, 6 et 7 pour les chances.
+
+À trancher quand la spec appliquera I15 :
+- la couleur d'une chance qui baisse : rouge comme aujourd'hui, alors que moins de communes est une bonne nouvelle, ou neutre ;
+- « Le menu », la quatrième ligne du sommaire : une page du livre aussi, ou le livre qui se referme ;
+- les vingt-huit reliques et les sept forces à dessiner en pixel art.
