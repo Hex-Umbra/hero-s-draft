@@ -302,9 +302,9 @@ void main() {
         champion: 1,
       );
       final champion = CombatController.scaledShare(shares[1], families: rules.families)
-          .copyWith(openTierSteps: 2);
+          .copyWith(softSteps: 2);
       final escort = CombatController.scaledShare(shares[0], families: rules.families)
-          .copyWith(openTierSteps: 2);
+          .copyWith(softSteps: 2);
 
       final intent = EnemyIntent([freeze]);
       final view = ChampionReveal.escortView(

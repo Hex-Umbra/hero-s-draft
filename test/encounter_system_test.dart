@@ -182,9 +182,9 @@ void main() {
     });
   });
 
-  // Le moteur des rencontres (vague 7, lot 2, C1 a C19 ; biomes, vague 1) : les
-  // places, un tier voulu et un ennemi par place, la force de chacun, puis la
-  // recompense.
+  // Le moteur des rencontres (vague 7, lot 2, C3 a C5, C11 a C19 ; biomes,
+  // vague 1) : les places, un tier voulu et un ennemi par place, la force de
+  // chacun, puis la recompense.
   final ratData = EnemyData(
     id: 'rat',
     maxHp: 8,
@@ -535,7 +535,7 @@ void main() {
             [(enemy: data, tier: tier ?? data.tier)],
             act: act,
             isElite: isElite,
-          ).single.openTierSteps;
+          ).single.softSteps;
 
       // Les crans aux actes 3, 5 et 8, de 2 chacun.
       for (final isElite in [false, true]) {
@@ -562,7 +562,7 @@ void main() {
             random: random,
             custom: posed,
           ).enemies) {
-            expect(e.openTierSteps, k(e.data, act), reason: '$type acte $act');
+            expect(e.softSteps, k(e.data, act), reason: '$type acte $act');
             sawPromoted |= e.promotion.tiers > 0;
           }
         }
@@ -751,7 +751,7 @@ void main() {
       final alone = EncounterSystem.alone(rules, gobelin, act: 1);
       expect(alone.coefficient, closeTo(1, 1e-9));
       expect(alone.promotion.tiers, 0);
-      expect(alone.openTierSteps, 0);
+      expect(alone.softSteps, 0);
       expect(alone.xp, 28);
       expect(alone.gold, 7);
       expect(alone.isChampion, isFalse);
@@ -1024,13 +1024,13 @@ void main() {
     });
   });
 
-  group('L instance (A12, A19, C3, C13)', () {
+  group('L instance (A12, C3, C13, K2)', () {
     test('m, k, le champion, l XP et l or survivent a copyWith', () {
       final enemy = CombatController.scaledEnemy(
         slimeTest,
         families: rules.families,
         coefficient: 2.5,
-        openTierSteps: 2,
+        softSteps: 2,
         isChampion: true,
         xpReward: 101,
         goldReward: 26,
@@ -1040,7 +1040,7 @@ void main() {
 
       void expectKept(EnemyInstance e) {
         expect(e.coefficient, 2.5);
-        expect(e.openTierSteps, 2);
+        expect(e.softSteps, 2);
         expect(e.isChampion, isTrue);
         expect(e.xpReward, 101);
         expect(e.goldReward, 26);
@@ -1051,7 +1051,7 @@ void main() {
       final plain =
           CombatController.scaledEnemy(slimeTest, families: rules.families);
       expect(plain.coefficient, 1);
-      expect(plain.openTierSteps, 0);
+      expect(plain.softSteps, 0);
       expect(plain.isChampion, isFalse);
       expect(plain.xpReward, 0);
       expect(plain.goldReward, 0);
@@ -1083,7 +1083,7 @@ void main() {
           (28 * e.coefficient * e.promotion.hp).round(),
         );
         expect(
-          e.openTierSteps,
+          e.softSteps,
           rules.softSteps.acts.where((act) => act <= 6).length *
               rules.softSteps.step,
         );

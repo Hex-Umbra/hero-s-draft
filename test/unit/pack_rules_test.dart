@@ -181,7 +181,8 @@ void main() {
 
   group('Chaque ecrivain relance la meute (A23)', () {
     test('refresh a l ouverture', () {
-      // L alpha de test est du tier 2 : il se tire a partir de l acte 6 (A7).
+      // L alpha de test est du tier 2 et prend deux places, ses Rats compris :
+      // l acte 6 veut ce tier, et tire deux places au moins.
       combat.initializeCombat(1, MapNodeType.combat, [alphaTest], act: 6);
 
       final opened = combat.currentState.enemies.first;

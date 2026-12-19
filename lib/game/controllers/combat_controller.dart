@@ -102,7 +102,7 @@ class CombatController extends Notifier<CombatState> {
           hpBonusRatio: caller.hpBonusRatio,
           hpExponent: caller.hpExponent,
           attackExponent: caller.attackExponent,
-          openTierSteps: caller.openTierSteps,
+          softSteps: caller.softSteps,
           promotion: caller.promotion,
           isElite: caller.isElite,
         ),
@@ -145,7 +145,7 @@ class CombatController extends Notifier<CombatState> {
     state = newState;
   }
 
-  /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C13) et ouvre le
+  /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C5, C13) et ouvre le
   /// combat : la force d'un ennemi ne lit que l'acte, son tier et le nœud,
   /// jamais le héros. [bossId] est le boss que le nœud de boss nomme ; nul,
   /// inconnu ou d'un autre lieu que [location], il se tire parmi ceux du lieu.
@@ -263,7 +263,7 @@ class CombatController extends Notifier<CombatState> {
         hpBonusRatio: summoner.hpBonusRatio,
         hpExponent: summoner.hpExponent,
         attackExponent: summoner.attackExponent,
-        openTierSteps: summoner.openTierSteps,
+        softSteps: summoner.softSteps,
         promotion: summoner.promotion,
         isBoss: link.enemy.boss != null,
         isElite: summoner.isElite,
@@ -336,7 +336,7 @@ class CombatController extends Notifier<CombatState> {
     double hpBonusRatio = 1,
     double hpExponent = 1,
     double attackExponent = 1,
-    int openTierSteps = 0,
+    int softSteps = 0,
     EnemyPromotion promotion = EnemyPromotion.none,
     bool isChampion = false,
     int xpReward = 0,
@@ -372,7 +372,7 @@ class CombatController extends Notifier<CombatState> {
       hpBonusRatio: hpBonusRatio,
       hpExponent: hpExponent,
       attackExponent: attackExponent,
-      openTierSteps: openTierSteps,
+      softSteps: softSteps,
       promotion: promotion,
       isChampion: isChampion,
       isElite: isElite,
@@ -399,7 +399,7 @@ class CombatController extends Notifier<CombatState> {
     double hpBonusRatio = 1,
     double hpExponent = 1,
     double attackExponent = 1,
-    int openTierSteps = 0,
+    int softSteps = 0,
     EnemyPromotion promotion = EnemyPromotion.none,
     bool isBoss = false,
     bool isElite = false,
@@ -413,7 +413,7 @@ class CombatController extends Notifier<CombatState> {
       hpBonusRatio: hpBonusRatio,
       hpExponent: hpExponent,
       attackExponent: attackExponent,
-      openTierSteps: openTierSteps,
+      softSteps: softSteps,
       promotion: promotion,
       isBoss: isBoss,
       isElite: isElite,
@@ -484,7 +484,7 @@ class CombatController extends Notifier<CombatState> {
         hpBonusRatio: drawn.hpBonusRatio,
         hpExponent: drawn.hpExponent,
         attackExponent: drawn.attackExponent,
-        openTierSteps: drawn.openTierSteps,
+        softSteps: drawn.softSteps,
         promotion: drawn.promotion,
         isChampion: drawn.isChampion,
         xpReward: drawn.xp,

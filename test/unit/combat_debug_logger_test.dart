@@ -13,7 +13,6 @@ void main() {
           act: 1,
           nodeType: null,
           encounter: const Encounter(
-            coefficient: 1,
             reward: 28,
             places: 1,
             enemies: [],

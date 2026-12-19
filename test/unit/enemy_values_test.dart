@@ -143,7 +143,7 @@ void main() {
             families: families,
             share: share,
             coefficient: 3,
-            openTierSteps: 1,
+            softSteps: 1,
           );
       final full = at(1);
       final half = at(0.5);

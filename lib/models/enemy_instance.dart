@@ -163,7 +163,7 @@ class EnemyInstance {
 
   /// k : les crans ouverts au-dessus de son tier naturel, à l'acte même (biomes,
   /// K2, K3) ; ce qu'ajoute une valeur douce.
-  final int openTierSteps;
+  final int softSteps;
 
   /// Le champion d'une élite (A12) : la marque que la partie 2 affiche.
   final bool isChampion;
@@ -290,7 +290,7 @@ class EnemyInstance {
         EffectFamily.attack => max(1, (value * attackCoefficient).round()),
         EffectFamily.damped =>
           max(1, (value * pow(coefficient, table.dampingExponent)).round()),
-        EffectFamily.soft => value + openTierSteps,
+        EffectFamily.soft => value + softSteps,
         EffectFamily.asWritten || null => value,
       };
     });
@@ -357,7 +357,7 @@ class EnemyInstance {
     this.attackExponent = 1,
     this.promotion = EnemyPromotion.none,
     this.ownAttack,
-    this.openTierSteps = 0,
+    this.softSteps = 0,
     this.isChampion = false,
     this.isElite = false,
     this.xpReward = 0,
@@ -388,7 +388,7 @@ class EnemyInstance {
     double? hpExponent,
     double? attackExponent,
     int? ownAttack,
-    int? openTierSteps,
+    int? softSteps,
     bool? isChampion,
     bool? isElite,
     int? xpReward,
@@ -424,7 +424,7 @@ class EnemyInstance {
       attackExponent: attackExponent ?? this.attackExponent,
       promotion: promotion,
       ownAttack: ownAttack ?? this.ownAttack,
-      openTierSteps: openTierSteps ?? this.openTierSteps,
+      softSteps: softSteps ?? this.softSteps,
       isChampion: isChampion ?? this.isChampion,
       isElite: isElite ?? this.isElite,
       xpReward: xpReward ?? this.xpReward,

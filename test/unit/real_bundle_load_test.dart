@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/services/content_editor/entity_descriptor.dart';
@@ -269,16 +270,16 @@ void main() {
     );
   });
 
-  test('les regles des rencontres se chargent, un acte d ouverture par tier '
-      'livre', () async {
+  // K4 : l echelle des tiers, lue sur le contenu livre.
+  test('les regles des rencontres se chargent, et les tiers livres se suivent '
+      'depuis le premier', () async {
     final registry = await loadGameDataRegistry(rootBundle);
-    final rules = registry.encounterRules;
 
-    expect(rules, isNotNull);
-    expect(rules!.rewardAt(1), 28);
-    expect(
-      {for (final enemy in registry.enemies) enemy.tier},
-      everyElement(isIn([for (var t = 1; t <= rules.tierOpeningActs.length + 1; t++) t])),
-    );
+    expect(registry.encounterRules, isNotNull);
+    final tiers = {
+      for (final enemy in registry.enemies)
+        if (EncounterSystem.isDrawable(enemy)) enemy.tier,
+    };
+    expect(tiers, {for (var tier = 1; tier <= tiers.length; tier++) tier});
   });
 }

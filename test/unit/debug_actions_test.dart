@@ -428,7 +428,7 @@ void main() {
       );
       // k a l acte meme, sans l avance de l elite (K2).
       expect(
-        spawned.openTierSteps,
+        spawned.softSteps,
         rules.softSteps.acts.where((act) => act <= 4).length *
             rules.softSteps.step,
       );

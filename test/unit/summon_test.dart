@@ -428,7 +428,7 @@ void main() {
       pose([
         leader().copyWith(
           coefficient: 2.5,
-          openTierSteps: 1,
+          softSteps: 1,
           xpReward: 157,
           goldReward: 41,
         ),
@@ -438,7 +438,7 @@ void main() {
 
       final summoned = byId(ids()[1]);
       expect(summoned.coefficient, 2.5);
-      expect(summoned.openTierSteps, 1);
+      expect(summoned.softSteps, 1);
       expect(summoned.stats.maxPv, 20); // 8 x 2,5
       expect(summoned.stats.might, 8); // 3 x 2,5, arrondi
       expect(summoned.xpReward, 0);

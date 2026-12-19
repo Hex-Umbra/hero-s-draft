@@ -30,11 +30,6 @@
     "hp": 1.3,
     "attack": 1.45
   },
-  "coefficient": {
-    "start": 1,
-    "slope": 0.2,
-    "slopeFactor": 2
-  },
   "nodeMultipliers": {
     "normal": 1,
     "elite": 1.5
@@ -75,17 +70,6 @@
   "softSteps": {
     "acts": [6, 11, 16, 21],
     "step": 1
-  },
-  "tiers": {
-    "openingActs": [6, 11, 16, 21],
-    "nodeActOffsets": { "normal": 0, "elite": 3 },
-    "weightCurve": {
-      "floor": 0.25,
-      "fadeActs": 1,
-      "decay": 0.9,
-      "decayAfterActs": 8
-    },
-    "openStep": 1
   },
   "reward": {
     "firstActs": [28, 61, 122, 176, 278],

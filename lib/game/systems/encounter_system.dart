@@ -17,7 +17,7 @@ class EncounterShare {
     required this.coefficient,
     required this.attackRatio,
     required this.hpBonusRatio,
-    required this.openTierSteps,
+    required this.softSteps,
     required this.promotion,
     required this.isChampion,
     required this.xp,
@@ -64,7 +64,7 @@ class EncounterShare {
 
   /// k : les crans ouverts au-dessus de son tier naturel, à l'acte même (K2,
   /// K3).
-  final int openTierSteps;
+  final int softSteps;
 
   /// Les tiers qu'il a gravis, et leur hausse (biomes, M26). Elle n'entre pas
   /// dans le partage de la récompense.
@@ -84,15 +84,10 @@ class EncounterShare {
 @immutable
 class Encounter {
   const Encounter({
-    required this.coefficient,
     required this.reward,
     required this.places,
     required this.enemies,
   });
-
-  /// Le m de l'acte d'avant les tiers (C1), que le journal note encore : aucune
-  /// force n'en vient, chaque ennemi porte la sienne.
-  final double coefficient;
 
   /// La récompense du nœud : R de l'acte fois le nœud de la récompense
   /// (C11, C12).
@@ -103,11 +98,12 @@ class Encounter {
   final List<EncounterShare> enemies;
 }
 
-/// Le moteur des rencontres (vague 7, lot 2, C1 à C17 ; biomes, vague 1) : la
-/// force d'un ennemi vient du niveau, de son tier, de l'acte et du nœud ; le
-/// moteur tire un nombre de places, puis un tier et un ennemi par place selon
-/// [TierRules], et pose sur chacun sa force, sa promotion, son k et sa part de
-/// la récompense. Toutes ses valeurs viennent de [EncounterRulesData].
+/// Le moteur des rencontres (vague 7, lot 2, C3 à C5, C11 à C17 ; biomes,
+/// vague 1) : la force d'un ennemi vient du niveau, de son tier, de l'acte et
+/// du nœud ; le moteur tire un nombre de places, puis un tier et un ennemi par
+/// place selon [TierRules], et pose sur chacun sa force, sa promotion, son k et
+/// sa part de la récompense. Toutes ses valeurs viennent de
+/// [EncounterRulesData].
 class EncounterSystem {
   static final Random _rng = Random();
 
@@ -228,7 +224,7 @@ class EncounterSystem {
             hpBonusRatio: 1,
             hpExponent: rules.boss.hpExponent,
             attackExponent: rules.boss.attackExponent,
-            openTierSteps: _softStepsAt(rules, enemy.tier, act),
+            softSteps: _softStepsAt(rules, enemy.tier, act),
             promotion: EnemyPromotion.none,
             isChampion: false,
             xp: (xp * coefficients[i] / total).round(),
@@ -240,7 +236,7 @@ class EncounterSystem {
             coefficient: coefficients[i],
             attackRatio: ratio,
             hpBonusRatio: rules.hpBonusRatio,
-            openTierSteps: _softStepsAt(rules, enemy.tier, act),
+            softSteps: _softStepsAt(rules, enemy.tier, act),
             promotion: _promotionOf(rules, enemy.tier, tier),
             isChampion: i == champion,
             xp: (xp * coefficients[i] / total).round(),
@@ -277,7 +273,7 @@ class EncounterSystem {
   static bool isDrawable(EnemyData data) =>
       data.boss == null && !data.summonedOnly;
 
-  /// Compose la rencontre d'un nœud de l'acte [act] parmi [pool] (C3 à C9,
+  /// Compose la rencontre d'un nœud de l'acte [act] parmi [pool] (C3 à C5,
   /// C13) : au boss, le boss [bossId] du nœud, seul, avec toute la récompense
   /// du nœud — un boss tiré parmi ceux de [location] s'il n'en est pas un (A5) ;
   /// sans [location], tous les boss du [pool] y sont, et le chargement refuse
@@ -296,7 +292,6 @@ class EncounterSystem {
     Random? random,
   }) {
     final rng = random ?? _rng;
-    final coefficient = rules.coefficientAt(act);
     final reward = nodeReward(rules, act, isBoss: isBoss, isElite: isElite);
 
     if (isBoss) {
@@ -309,7 +304,6 @@ class EncounterSystem {
       final boss = bosses.where((enemy) => enemy.id == bossId).firstOrNull ??
           bosses[rng.nextInt(bosses.length)];
       return Encounter(
-        coefficient: coefficient,
         reward: reward,
         places: 1,
         enemies: scale(
@@ -360,7 +354,6 @@ class EncounterSystem {
       scaled[middle] = seated;
     }
     return Encounter(
-      coefficient: coefficient,
       reward: reward,
       places: places,
       enemies: scaled,

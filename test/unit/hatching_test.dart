@@ -265,7 +265,7 @@ void main() {
         coefficient: 1.8,
         hpExponent: 2,
         attackExponent: 0.5,
-        openTierSteps: 3,
+        softSteps: 3,
       ).copyWith(id: 'E');
       pose([combat.rollIntent(egg)]);
       playTurn();
@@ -273,7 +273,7 @@ void main() {
       final born = byId('E');
       expect(born.stats.maxPv, eclosion.hpAt(1, egg.hpCoefficient));
       expect(born.stats.might, eclosion.attackAt(1, egg.attackCoefficient));
-      expect(born.openTierSteps, 3);
+      expect(born.softSteps, 3);
       expect(born.coefficient, 1.8);
     });
 

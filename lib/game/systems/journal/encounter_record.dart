@@ -15,7 +15,7 @@ class EncounterEnemy {
     required this.hp,
     required this.damage,
     required this.coefficient,
-    required this.openTierSteps,
+    required this.softSteps,
     required this.isChampion,
     required this.xp,
     required this.gold,
@@ -35,8 +35,8 @@ class EncounterEnemy {
   /// m (C3).
   final double coefficient;
 
-  /// k (C9).
-  final int openTierSteps;
+  /// k (biomes, K2, K3).
+  final int softSteps;
   final bool isChampion;
 
   /// Sa part de la récompense du nœud (C13).
@@ -50,7 +50,7 @@ class EncounterEnemy {
     'hp': hp,
     'damage': damage,
     'm': coefficient,
-    'k': openTierSteps,
+    'k': softSteps,
     'champion': isChampion,
     'xp': xp,
     'gold': gold,
@@ -119,7 +119,7 @@ class EncounterRecord {
             hp: enemy.stats.maxPv,
             damage: enemy.stats.might,
             coefficient: enemy.coefficient,
-            openTierSteps: enemy.openTierSteps,
+            softSteps: enemy.softSteps,
             isChampion: enemy.isChampion,
             xp: enemy.xpReward,
             gold: enemy.goldReward,

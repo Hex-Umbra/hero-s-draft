@@ -185,10 +185,6 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     'assets/data/encounters.json',
     EncounterRulesData.fromJson,
   );
-  if (encounterRules != null) {
-    tierWeightFaults(enemies: enemies, rules: encounterRules)
-        .forEach(loader.fault);
-  }
   tierLadderFaults(enemies: enemies).forEach(loader.fault);
 
   // Sans règles lisibles, la faute est déjà levée et le démarrage échouera :
@@ -273,22 +269,6 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     locations: locations,
     audio: audio,
   );
-}
-
-/// Les fautes des tiers sans acte d'ouverture (spec P-05 vague 7, C10) : un
-/// ennemi dont le tier dépasse le nombre d'actes d'ouverture de [rules] plus
-/// un ne serait jamais tiré. Un boss n'a pas de tier : il y échappe.
-List<String> tierWeightFaults({
-  required List<EnemyData> enemies,
-  required EncounterRulesData rules,
-}) {
-  final tiers = rules.tierOpeningActs.length + 1;
-  return [
-    for (final enemy in enemies)
-      if (enemy.boss == null && enemy.tier > tiers)
-        'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
-            'sans acte d ouverture dans assets/data/encounters.json',
-  ];
 }
 
 /// Les fautes de l'échelle des tiers (biomes, vague 1, K4), lue sur les ennemis

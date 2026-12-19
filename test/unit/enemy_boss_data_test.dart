@@ -6,8 +6,6 @@ import 'package:roguelike_card_game/models/data/tier_mark_data.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
-import 'shipped_data.dart';
-
 /// Ce que dit un boss, ce que dit un ennemi invoque seulement et les biomes d'un
 /// ennemi ordinaire : des clés de `enemy.json`, refusees hors format, et gardees
 /// par les copies.
@@ -469,9 +467,8 @@ void main() {
     });
   });
 
-  group('un boss echappe aux controles de tier et de marque', () {
-    test('ni l acte d ouverture ni la marque d un tier ne lui sont demandes',
-        () {
+  group('un boss echappe au controle des marques', () {
+    test('la marque d un tier ne lui est pas demandee', () {
       final plain = load({'id': 'rat', 'tier': 9});
       const boss = EnemyData(
         id: 'mere_araignee',
@@ -487,10 +484,6 @@ void main() {
 
       expect(faults, hasLength(1));
       expect(faults.single, contains('rat'));
-      expect(
-        tierWeightFaults(enemies: [boss], rules: shippedEncounterRules()),
-        isEmpty,
-      );
     });
   });
 }

@@ -137,7 +137,7 @@ void main() {
           hpBonusRatio: 1,
           hpExponent: hpExponent,
           attackExponent: attackExponent,
-          openTierSteps: k,
+          softSteps: k,
         );
 
     test('PV et Armure suivent m^e1, le coup m^e2', () {
@@ -236,7 +236,7 @@ void main() {
     test('k se lit a l acte meme (K2)', () {
       // Les crans aux actes 4 et 7, de 2 chacun.
       for (final (act, k) in [(3, 0), (4, 2), (6, 2), (7, 4)]) {
-        expect(shareAt(act).openTierSteps, k, reason: 'acte $act');
+        expect(shareAt(act).softSteps, k, reason: 'acte $act');
       }
     });
   });
@@ -292,7 +292,7 @@ void main() {
       expect(petit.coefficient, boss.coefficient);
       expect(petit.hpExponent, hpExponent);
       expect(petit.attackExponent, attackExponent);
-      expect(petit.openTierSteps, boss.openTierSteps);
+      expect(petit.softSteps, boss.softSteps);
       expect(petit.stats.maxPv, (8 * pow(boss.coefficient, hpExponent)).round());
 
       final freeze = shippedChargeCatalog()['freeze']!;

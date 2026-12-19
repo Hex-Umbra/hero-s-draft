@@ -158,7 +158,7 @@ void main() {
         attackRatio: 1.5,
         hpExponent: 2,
         attackExponent: 0.5,
-        openTierSteps: 3,
+        softSteps: 3,
         isBoss: true,
       ).copyWith(id: 'K');
       pose([boss]);
@@ -171,7 +171,7 @@ void main() {
         slime.stats.might,
         slimeDetache.attackAt(1, boss.attackCoefficient),
       );
-      expect(slime.openTierSteps, 3);
+      expect(slime.softSteps, 3);
       expect(slime.isBoss, isFalse);
       expect(slime.rank, EnemyRank.normal);
     });

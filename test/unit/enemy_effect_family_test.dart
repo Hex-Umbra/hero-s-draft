@@ -36,7 +36,7 @@ void main() {
     final enemy = CombatController.scaledEnemy(
       shipped(id),
       coefficient: m,
-      openTierSteps: k,
+      softSteps: k,
       families: registry.encounterRules!.families,
     );
     return summonerId == null ? enemy : enemy.copyWith(summonerId: summonerId);
@@ -116,7 +116,7 @@ void main() {
         dampingExponent: 1,
       ),
       coefficient: 2.5,
-      openTierSteps: 2,
+      softSteps: 2,
     );
     expect(valueOf(linear, poison), 8);
     expect(valueOf(linear, burn), 5);
@@ -181,7 +181,7 @@ void main() {
           shipped('slime'),
           coefficient: 2.5,
           attackRatio: ratio,
-          openTierSteps: 2,
+          softSteps: 2,
           families: registry.encounterRules!.families,
         );
 
@@ -259,7 +259,7 @@ void main() {
       shipped('slime'),
       coefficient: 2.5,
       attackRatio: 0.8,
-      openTierSteps: 2,
+      softSteps: 2,
       families: registry.encounterRules!.families,
     );
 
@@ -378,7 +378,7 @@ void main() {
     final rat = CombatController.scaledEnemy(
       shipped('rat').withTraits([...shipped('rat').traits, const PackTrait(1)]),
       coefficient: 2.5,
-      openTierSteps: 2,
+      softSteps: 2,
       families: registry.encounterRules!.families,
     ).copyWith(summonerId: alpha.id);
 
@@ -448,7 +448,7 @@ void main() {
           attackRatio: attackRatio,
           hpExponent: hpExponent,
           attackExponent: attackExponent,
-          openTierSteps: 2,
+          softSteps: 2,
           promotion: promotion,
           families: registry.encounterRules!.families,
         );
@@ -566,7 +566,7 @@ void main() {
       shipped('slime'),
       families: const EffectFamilyTable([]),
       coefficient: 2.5,
-      openTierSteps: 2,
+      softSteps: 2,
     );
     expect(
       valueOf(plain, {

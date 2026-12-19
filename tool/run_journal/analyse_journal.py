@@ -573,7 +573,7 @@ def tableau_combats(combats: list[Combat], noms: dict) -> str:
     promu = ("1 → 3 : un promu, son tier puis celui sous lequel il est tiré ; m est sans sa hausse · "
              if format_acte == FORMAT_BIOMES else "")
     note = (f'<p class="note">★ champion d\'élite · {promu}m : le coefficient de l\'ennemi · '
-            'k : les crans de tier ouverts · XP et or : sa part de la récompense du nœud.</p>'
+            'k : les crans ajoutés aux effets doux · XP et or : sa part de la récompense du nœud.</p>'
             if format_acte != FORMAT_AVANT else "")
     return (f'<div class="defile"><table class="combats"><thead><tr>{tete}</tr></thead>'
             f'<tbody>{"".join(lignes)}</tbody></table></div>{note}')

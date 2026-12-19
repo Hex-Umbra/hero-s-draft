@@ -1,4 +1,4 @@
-import 'dart:math' show max, min, pow;
+import 'dart:math' show max, min;
 
 import '../enemy_intent.dart';
 
@@ -16,7 +16,7 @@ enum EffectFamily {
   /// table : √m à 0,5 (B227). Le Poison et le Feu d'un ennemi y sont.
   damped,
 
-  /// La valeur grandit d'un cran par tier ouvert (+ k).
+  /// La valeur grandit des crans de l'ennemi (+ k), ceux de [SoftSteps].
   soft,
 
   /// La valeur reste celle du fichier.
@@ -123,33 +123,6 @@ class BossCurve {
   });
 }
 
-/// La courbe du m de l'acte (C1, C2) : m(1) = [start], puis m(a) = m(a - 1)
-/// + [slope] × [slopeFactor] élevé au nombre d'actes d'ouverture atteints.
-class CoefficientCurve {
-  final double start;
-  final double slope;
-
-  /// Le facteur de la pente à chaque acte d'ouverture d'un tier ; au moins 1,
-  /// la courbe ne recule jamais.
-  final double slopeFactor;
-
-  const CoefficientCurve({
-    required this.start,
-    required this.slope,
-    required this.slopeFactor,
-  });
-}
-
-/// Un décalage d'acte par type de nœud (C6) : l'acte de tier d'un nœud est son
-/// acte plus ce décalage. Un boss n'a pas de tier à tirer : son nœud n'en a
-/// pas.
-class NodeActOffsets {
-  final int normal;
-  final int elite;
-
-  const NodeActOffsets(this.normal, this.elite);
-}
-
 /// La table de récompense (C11 à C13) : la récompense R d'un acte, le
 /// multiplicateur de nœud de la récompense (C12) et les taux d'XP et d'or.
 class RewardRules {
@@ -182,28 +155,6 @@ class RewardRules {
         ? firstActs[index - 1]
         : base + perAct * (index - 1);
   }
-}
-
-/// La courbe de poids d'un tier (C7, C8) : le fondu à l'ouverture, puis la
-/// perte de poids des tiers anciens, qui ne descend pas sous [floor].
-class TierWeightCurve {
-  /// Le plus petit poids d'un tier ancien, en part du plein poids (A8).
-  final double floor;
-
-  /// Le fondu va de l'acte d'ouverture moins [fadeActs] à l'acte d'ouverture
-  /// plus [fadeActs] (C7).
-  final int fadeActs;
-
-  /// Le facteur de perte par acte écoulé au-delà de [decayAfterActs].
-  final double decay;
-  final int decayAfterActs;
-
-  const TierWeightCurve({
-    required this.floor,
-    required this.fadeActs,
-    required this.decay,
-    required this.decayAfterActs,
-  });
 }
 
 /// La boucle des biomes (biomes, vague 1, L4) : le bloc `loop`.
@@ -334,10 +285,10 @@ class ChampionRevealRules {
   });
 }
 
-/// Les règles des rencontres (spec P-05 vague 7, A1 ; lot 2, C1 à C19) : la
-/// boucle des biomes, le niveau, le tirage des tiers et la force (biomes,
-/// vague 1, L15), la courbe du m, le nœud, les places, l'ouverture des tiers,
-/// la table de récompense, les familles de valeurs — lues dans
+/// Les règles des rencontres (spec P-05 vague 7, A1 ; lot 2, C3 à C5, C11 à
+/// C19) : la boucle des biomes, le niveau, le tirage des tiers, la force et les
+/// crans des familles douces (biomes, vague 1, L15), le nœud, les places, la
+/// table de récompense, les familles de valeurs — lues dans
 /// `assets/data/encounters.json`.
 ///
 /// Un document de configuration, pas une entité : ni id, ni dossier, comme
@@ -371,9 +322,6 @@ class EncounterRulesData {
   /// Les crans des familles douces (K2).
   final SoftSteps softSteps;
 
-  /// La courbe du m de l'acte (C1, C2).
-  final CoefficientCurve coefficient;
-
   /// Le multiplicateur de nœud du m (C3) ; celui de la récompense est
   /// [RewardRules.nodeMultipliers] (C12).
   final NodeMultipliers nodeMultipliers;
@@ -401,19 +349,6 @@ class EncounterRulesData {
   /// nœud, élevée à ces exposants.
   final BossCurve boss;
 
-  /// Les actes où s'ouvrent les tiers 2, 3, … (A7) : le premier est celui du
-  /// tier 2.
-  final List<int> tierOpeningActs;
-
-  /// Le décalage d'acte de tier de chaque nœud (C6).
-  final NodeActOffsets nodeActOffsets;
-
-  final TierWeightCurve weightCurve;
-
-  /// Le pas de « tier ouvert » : ce que chaque cran ajoute à une valeur douce
-  /// (A19).
-  final int openTierStep;
-
   /// La table de récompense (C11 à C13).
   final RewardRules reward;
 
@@ -428,7 +363,6 @@ class EncounterRulesData {
     required this.strength,
     required this.promotion,
     required this.softSteps,
-    required this.coefficient,
     required this.nodeMultipliers,
     required this.attackRatios,
     required this.hpBonusRatio,
@@ -436,25 +370,9 @@ class EncounterRulesData {
     required this.championWeight,
     required this.championReveal,
     required this.boss,
-    required this.tierOpeningActs,
-    required this.nodeActOffsets,
-    required this.weightCurve,
-    required this.openTierStep,
     required this.reward,
     required this.families,
   });
-
-  /// Le m de l'acte [act], avant le nœud (C1) : m(1) = start, puis chaque acte
-  /// ajoute slope × slopeFactor^n, n le nombre d'actes d'ouverture atteints.
-  /// Un acte sous 1 se lit comme l'acte 1 ; au-delà du dernier acte
-  /// d'ouverture, la pente reste la dernière. Jamais arrondi.
-  double coefficientAt(int act) {
-    var m = coefficient.start;
-    for (var a = 2; a <= act; a++) {
-      m += coefficient.slope * pow(coefficient.slopeFactor, openTiersAt(a) - 1);
-    }
-    return m;
-  }
 
   /// La récompense R de l'acte [act] (C11).
   double rewardAt(int act) => reward.at(act);
@@ -468,43 +386,6 @@ class EncounterRulesData {
         1 + (max(act, 1) - 1) ~/ places.minEvery,
       );
 
-  /// Le nombre de tiers ouverts à l'acte de tier [tierAct] : le tier 1 plus
-  /// un par acte d'ouverture atteint (C9).
-  int openTiersAt(int tierAct) =>
-      1 + tierOpeningActs.where((opening) => opening <= tierAct).length;
-
-  /// Le fondu du tier [tier] à l'acte de tier [tierAct] (C7) : 0 un acte
-  /// avant son ouverture, 0,5 à l'ouverture, 1 un acte après ; le tier 1 est
-  /// sans fondu. 0 pour un tier sans acte d'ouverture.
-  double tierFadeAt(int tier, int tierAct) {
-    if (tier < 1 || tier > tierOpeningActs.length + 1) return 0;
-    if (tier == 1) return 1;
-    final fade = weightCurve.fadeActs;
-    return ((tierAct - tierOpeningActs[tier - 2] + fade) / (2 * fade))
-        .clamp(0.0, 1.0);
-  }
-
-  /// Le poids de tirage du tier [tier] à l'acte de tier [tierAct] (C7, C8) :
-  /// le fondu, fois le vieillissement — max(floor, decay^max(0, âge −
-  /// decayAfterActs)), âge = acte de tier − acte d'ouverture (1 pour le
-  /// tier 1). 0 pour un tier sans acte d'ouverture.
-  double tierWeightAt(int tier, int tierAct) {
-    if (tier < 1 || tier > tierOpeningActs.length + 1) return 0;
-    final openAct = tier == 1 ? 1 : tierOpeningActs[tier - 2];
-    final age = tierAct - openAct;
-    final aged = pow(
-      weightCurve.decay,
-      max(0, age - weightCurve.decayAfterActs),
-    ).toDouble();
-    return tierFadeAt(tier, tierAct) * max(weightCurve.floor, aged);
-  }
-
-  /// k, les crans de tier ouvert (C9), d'un ennemi du tier [tier] à l'acte de
-  /// tier [tierAct] : le nombre de tiers ouverts moins [tier], au moins 0,
-  /// fois le pas.
-  int openStepsAt(int tier, int tierAct) =>
-      max(0, openTiersAt(tierAct) - tier) * openTierStep;
-
   static const _rootKeys = [
     'loop',
     'levels',
@@ -514,7 +395,6 @@ class EncounterRulesData {
     'strength',
     'promotion',
     'softSteps',
-    'coefficient',
     'nodeMultipliers',
     'attackRatios',
     'damping',
@@ -522,7 +402,6 @@ class EncounterRulesData {
     'places',
     'champion',
     'boss',
-    'tiers',
     'reward',
     'families',
   ];
@@ -533,7 +412,6 @@ class EncounterRulesData {
   static const _strengthKeys = ['level', 'tier', 'act', 'divisor'];
   static const _promotionKeys = ['hp', 'attack'];
   static const _softStepsKeys = ['acts', 'step'];
-  static const _coefficientKeys = ['start', 'slope', 'slopeFactor'];
   static const _rewardKeys = [
     'firstActs',
     'base',
@@ -564,13 +442,6 @@ class EncounterRulesData {
     'hpExponent',
     'attackExponent',
   ];
-  static const _tiersKeys = [
-    'openingActs',
-    'nodeActOffsets',
-    'weightCurve',
-    'openStep',
-  ];
-  static const _curveKeys = ['floor', 'fadeActs', 'decay', 'decayAfterActs'];
   static const _familyFieldKeys = ['value', 'duration', 'hits', 'pierce'];
 
   /// L'écart à 1 admis sur la somme des parts d'une ligne de la table des
@@ -583,10 +454,10 @@ class EncounterRulesData {
   /// un biome en attente hors de l'ordre, des niveaux qui baissent ou qui ne
   /// sont pas un par biome, une table des tiers vide ou une ligne dont les
   /// parts ne font pas 1, une part tirée partout hors de 0 à 1, une promotion
-  /// sous 1, une courbe du m qui recule, des actes de seuil non croissants, une
-  /// table de récompense vide, non croissante ou au-dessus de sa droite, une
-  /// ligne de [EnemyEffect.castable] sans famille, une famille pour un effet
-  /// que la table ne connaît pas.
+  /// sous 1, des actes de crans non croissants, une table de récompense vide,
+  /// non croissante ou au-dessus de sa droite, une ligne de
+  /// [EnemyEffect.castable] sans famille, une famille pour un effet que la
+  /// table ne connaît pas.
   factory EncounterRulesData.fromJson(Map<String, dynamic> json) {
     _checkKeys(json, _rootKeys, 'encounters');
     final loop = _loop(_section(json, 'loop', _loopKeys));
@@ -595,8 +466,6 @@ class EncounterRulesData {
     final everywhere = _section(json, 'everywhere', _everywhereKeys);
     final strength = _section(json, 'strength', _strengthKeys);
     final promotion = _section(json, 'promotion', _promotionKeys);
-    final softSteps = _section(json, 'softSteps', _softStepsKeys);
-    final coefficient = _section(json, 'coefficient', _coefficientKeys);
     final nodes = _section(json, 'nodeMultipliers', _nodeKeys);
     final attack = _section(json, 'attackRatios', _nodeKeys);
     final damping = _section(json, 'damping', _dampingKeys);
@@ -605,39 +474,14 @@ class EncounterRulesData {
     final champion = _section(json, 'champion', _championKeys);
     final reveal = _section(champion, 'reveal', _revealKeys, 'champion.');
     final bossSection = _section(json, 'boss', _bossKeys);
-    final tiers = _section(json, 'tiers', _tiersKeys);
-    final curve = _section(tiers, 'weightCurve', _curveKeys, 'tiers.');
     final reward = _section(json, 'reward', _rewardKeys);
     final rewardNodes =
         _section(reward, 'nodeMultipliers', _rewardNodeKeys, 'reward.');
-    final actOffsets = _section(tiers, 'nodeActOffsets', _nodeKeys, 'tiers.');
-
-    final floor = _positive(curve['floor'], 'floor');
-    if (floor > 1) {
-      throw FormatException(
-        'encounters : "floor" est une part du plein poids, au plus 1 ; '
-        'trouve $floor',
-      );
-    }
-    final decay = _positive(curve['decay'], 'decay');
-    if (decay > 1) {
-      throw FormatException(
-        'encounters : "decay" est un facteur de perte, au plus 1 ; '
-        'trouve $decay',
-      );
-    }
 
     final rewardActs = _actsTable(reward, 'reward');
     final rewardBase = _positive(reward['base'], 'base');
     final rewardPerAct = _positive(reward['perAct'], 'perAct');
     _checkLine(rewardActs, rewardBase, rewardPerAct);
-    final slopeFactor = _positive(coefficient['slopeFactor'], 'slopeFactor');
-    if (slopeFactor < 1) {
-      throw FormatException(
-        'encounters : "slopeFactor" porte "$slopeFactor" ; la courbe du m ne '
-        'recule pas, un facteur d au moins 1 est exige',
-      );
-    }
 
     return EncounterRulesData(
       loop: loop,
@@ -658,15 +502,7 @@ class EncounterRulesData {
         hp: _promotionFactor(promotion['hp'], 'promotion.hp'),
         attack: _promotionFactor(promotion['attack'], 'promotion.attack'),
       ),
-      softSteps: SoftSteps(
-        acts: _thresholdActs(softSteps, 'acts', 'softSteps.acts'),
-        step: _positiveInt(softSteps['step'], 'softSteps.step'),
-      ),
-      coefficient: CoefficientCurve(
-        start: _positive(coefficient['start'], 'start'),
-        slope: _positive(coefficient['slope'], 'slope'),
-        slopeFactor: slopeFactor,
-      ),
+      softSteps: _softSteps(_section(json, 'softSteps', _softStepsKeys)),
       nodeMultipliers: NodeMultipliers(
         _positive(nodes['normal'], 'normal'),
         _positive(nodes['elite'], 'elite'),
@@ -690,19 +526,6 @@ class EncounterRulesData {
         attackExponent:
             _positive(bossSection['attackExponent'], 'boss.attackExponent'),
       ),
-      tierOpeningActs:
-          _thresholdActs(tiers, 'openingActs', 'tiers.openingActs'),
-      nodeActOffsets: NodeActOffsets(
-        _offset(actOffsets['normal'], 'nodeActOffsets.normal'),
-        _offset(actOffsets['elite'], 'nodeActOffsets.elite'),
-      ),
-      weightCurve: TierWeightCurve(
-        floor: floor,
-        fadeActs: _positiveInt(curve['fadeActs'], 'fadeActs'),
-        decay: decay,
-        decayAfterActs: _positiveInt(curve['decayAfterActs'], 'decayAfterActs'),
-      ),
-      openTierStep: _positiveInt(tiers['openStep'], 'openStep'),
       reward: RewardRules(
         firstActs: List.unmodifiable(rewardActs),
         base: rewardBase,
@@ -818,24 +641,25 @@ class EncounterRulesData {
     return Map.unmodifiable(shares);
   }
 
-  /// Des actes de seuil : strictement croissants, à partir de l'acte 2.
-  static List<int> _thresholdActs(
-    Map<String, dynamic> section,
-    String key,
-    String name,
-  ) {
+  /// Les crans des familles douces : leurs actes croissent strictement, à
+  /// partir de l'acte 2.
+  static SoftSteps _softSteps(Map<String, dynamic> section) {
     final acts = [
-      for (final act in _list(section, key, name)) _positiveInt(act, name),
+      for (final act in _list(section, 'acts', 'softSteps.acts'))
+        _positiveInt(act, 'softSteps.acts'),
     ];
     for (var i = 0; i < acts.length; i++) {
       if (acts[i] < 2 || (i > 0 && acts[i] <= acts[i - 1])) {
         throw FormatException(
-          'encounters : "$name" doit croitre strictement a partir de '
-          'l acte 2, trouve ${acts[i]} en position ${i + 1}',
+          'encounters : "softSteps.acts" doit croitre strictement a partir '
+          'de l acte 2, trouve ${acts[i]} en position ${i + 1}',
         );
       }
     }
-    return List.unmodifiable(acts);
+    return SoftSteps(
+      acts: List.unmodifiable(acts),
+      step: _positiveInt(section['step'], 'softSteps.step'),
+    );
   }
 
   /// Une liste d'ids distincts.
