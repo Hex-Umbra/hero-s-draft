@@ -1920,8 +1920,8 @@ void main() {
         for (var i = 0; i < 6; i++) instance(slimeTest, id: 'vieux$i'),
       ]);
 
-      // L alpha de test est du tier 2 et prend deux places, ses Rats compris :
-      // l acte 6 veut ce tier, et tire deux places au moins.
+      // L alpha de test prend deux places, ses Rats compris : l acte 6 en tire
+      // deux au moins.
       combat.initializeCombat(1, MapNodeType.combat, [alphaTest], act: 6);
 
       final opened = combat.currentState.enemies.first;

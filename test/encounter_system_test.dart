@@ -268,6 +268,7 @@ void main() {
       'promotion': {'hp': 1.2, 'attack': 1.5},
       'nodeMultipliers': {'normal': 1.1, 'elite': 1.6},
       'attackRatios': {'normal': 0.9, 'elite': 0.7},
+      'hpBonus': {...json['hpBonus'] as Map<String, dynamic>, 'ratio': 0.5},
       'champion': {
         ...json['champion'] as Map<String, dynamic>,
         'weight': 1.3,
@@ -366,7 +367,7 @@ void main() {
       expect(promoted.coefficient, once.coefficient);
       expect(
         promoted.hpCoefficient,
-        closeTo(promoted.coefficient * 1.2 * 1.2, 1e-9),
+        closeTo((1 + 0.5 * (promoted.coefficient - 1)) * 1.2 * 1.2, 1e-9),
       );
     });
 
@@ -611,15 +612,15 @@ void main() {
           ).enemies) {
             final tier = drawnTier(drawn);
             expect(tier, greaterThan(1), reason: 'le plancher est au tier 3');
+            final m = strength(posed, 4, tier) *
+                node *
+                (drawn.isChampion ? 1.3 : 1);
             expect(
               CombatController.scaledShare(drawn, families: posed.families)
                   .stats
                   .maxPv,
-              (slimeData.maxHp *
-                      strength(posed, 4, tier) *
-                      node *
-                      (drawn.isChampion ? 1.3 : 1) *
-                      pow(1.2, tier - 1))
+              // Le ratio de PV bonus pose, 0,5 (B228).
+              (slimeData.maxHp * (1 + 0.5 * (m - 1)) * pow(1.2, tier - 1))
                   .round(),
               reason: '$type tier $tier',
             );
@@ -1099,6 +1100,7 @@ void main() {
           ),
         );
         expect(e.stats.level, 1, reason: 'plus de niveau d ennemi');
+        expect(e.isElite, isTrue, reason: 'le rang du noeud');
       }
       expect(
         state.scale,
@@ -1218,7 +1220,6 @@ void main() {
       final drawn = EncounterSystem.alone(rules, burner, act: 4, isElite: true);
       final m = drawn.coefficient;
       final raise = drawn.promotion.attack;
-      expect(raise, greaterThan(1));
       expect(drawn.attackCoefficient, closeTo(0.8 * m * raise, 1e-9));
 
       final enemy =

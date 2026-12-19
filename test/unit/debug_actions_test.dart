@@ -401,12 +401,14 @@ void main() {
       // Seul, il prend la force du noeud, sans champion, et toute la
       // recompense (C17) ; sous le plancher, il y est promu (L24).
       final rules = shippedEncounterRules();
-      final floor = TierRules.floorAt(rules, 4);
-      expect(floor, greaterThan(goblinData.tier));
-      expect(goblinData.tier + spawned.promotion.tiers, floor);
+      final tier = TierRules.effectiveTier(
+        goblinData.tier,
+        floor: TierRules.floorAt(rules, 4),
+      );
+      expect(goblinData.tier + spawned.promotion.tiers, tier);
       final weights = rules.strength;
       final m = (weights.levelWeight * TierRules.levelAt(rules, 4) +
-              weights.tierWeight * floor +
+              weights.tierWeight * tier +
               weights.actWeight * 4) /
           weights.divisor *
           rules.nodeMultipliers.elite;

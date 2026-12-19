@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/systems/charge_rules.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
+import 'package:roguelike_card_game/game/systems/tier_rules.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
@@ -231,6 +232,20 @@ void main() {
         expect(share.hpCoefficient, closeTo(pow(m, hpExponent), 1e-9));
         expect(share.attackCoefficient, closeTo(pow(m, attackExponent), 1e-9));
       }
+    });
+
+    test('un boss seul hors d un nœud de boss, celui du debug, garde sa courbe '
+        'et aucune promotion, meme sous le plancher de l acte (M29)', () {
+      final share = EncounterSystem.alone(
+        rules,
+        species('mere', boss: 'foret'),
+        act: 5,
+      );
+      expect(TierRules.floorAt(rules, 5), greaterThan(1));
+      expect(share.coefficient, closeTo(4.375, 1e-9));
+      expect(share.promotion.tiers, 0);
+      expect(share.attackRatio, 1);
+      expect(share.hpExponent, hpExponent);
     });
 
     test('k se lit a l acte meme (K2)', () {
