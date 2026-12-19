@@ -383,6 +383,19 @@ void main() {
       });
     }
 
+    test('un acte ouvert sans lieu oublie le biome de l acte quitte (L9)',
+        () async {
+      final container = await _containerOf(_world(withLocations: false));
+      final run = container.read(runProvider.notifier);
+      run.startNewRun(_paladin);
+      run.updateState(run.currentState.copyWith(biome: 'tombes'));
+
+      run.advanceToNextWorld();
+
+      expect(container.read(runProvider).act, 2);
+      expect(container.read(runProvider).biome, isNull);
+    });
+
     test('sans registre charge : ni ordre, ni biome, ni lieu, ni boss', () {
       final container = ProviderContainer(overrides: [
         gameDataLoaderProvider.overrideWith(
