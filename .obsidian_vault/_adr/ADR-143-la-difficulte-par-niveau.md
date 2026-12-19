@@ -8,9 +8,9 @@ description: Difficulty by level (P-12, biomes wave 1; M10 to M19, M22, M25 to M
 
 ✅ Accepté — 2026-12-19 (P-12, les biomes ; décisions du propriétaire **M10 à M19, M22, M25 à M30 et
 M32 à M36** au [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 ;
-choix A2, A3, A7 et A8, §4). **Livrée sur la branche `feat/v0.7.1-moteur-des-biomes` — vague 1 du
-[chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), testée et validée par le
-propriétaire (14 sur 14), en attente de la fusion et du tag du propriétaire.** Partie 2 de la vague ;
+choix A2, A3, A7 et A8, §4). **Vague 1 du
+[chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), dans `main` depuis le
+2026-12-19, fusionnée et taguée `v0.7.1`** ; sa clôture est à l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières). Partie 2 de la vague ;
 [fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_1_moteur_lourd_spec.md), lourd (Q1 à Q9,
 K2 à K5, L15 à L30 au §2 ; options écartées, §6) ;
 [compte rendu](../../docs/superpowers/reports/2026-12-19-biomes-vague-1-compte-rendu.md). Livrée avec

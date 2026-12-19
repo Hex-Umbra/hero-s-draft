@@ -1,6 +1,6 @@
 # Chantier — les biomes et la finale, de `0.7.1` à `0.7.7`, vague par vague
 
-> **Statut** : chantier ouvert le 18/12/2026, sur le [cadrage des biomes et de la finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md). Sept vagues, la première en cours. Déroulé, numérotation (§1) et retouches de méthode (§6.3) validés par le propriétaire le 18/12.
+> **Statut** : chantier ouvert le 18/12/2026, sur le [cadrage des biomes et de la finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md). Sept vagues, la première close le 19/12 (`0.7.1`). Déroulé, numérotation (§1) et retouches de méthode (§6.3) validés par le propriétaire le 18/12.
 >
 > **Ce répertoire fait foi pour le déroulé** : l'ordre des vagues, ce que chacune livre, sa version, sa porte d'ouverture, son état. **Les décisions de conception n'y sont pas** : leur source est le cadrage, §3 (M1 à M36) et §4 (A1 à A13). Ce répertoire les cite par leur numéro, sans les recopier. En cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*.
 >
@@ -58,7 +58,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 
 | Vague | Ce qui doit être prêt |
 |:---:|:---|
-| **1** | Rien d'autre : ni art, ni cadrage. **C'est la seule vague ouvrable aujourd'hui** |
+| **1** | Rien d'autre : ni art, ni cadrage. Close le 19/12 |
 | **2 à 5** | **Tout l'art du biome** (le décor, les sprites de ses créatures nouvelles et de ses trois boss) et **le cadrage de ses trois boss** (M5) ; la répartition de ses créatures, décidée par le propriétaire (O7) |
 | **6** | **Tout l'art du Vide** (le décor, les cinq créatures, le boss final), le cadrage du boss final (M7) et celui des cinq créatures (M8) ; les questions O2 et O3 répondues sur maquettes |
 | **7** | La vague 6 livrée : l'historique garde ce que l'écran des scores montre (A13) |
@@ -94,7 +94,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 
 | Vague | Version | Branche | Fichier de lot | Tests | État |
 |:---|:---|:---|:---|:---|:---|
-| 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | [le lot](spec/vague_1_moteur_lourd_spec.md) (**lourd — S2, S4, S5, S6, S7** ; un tour : 0 bloquant, 3 moyens, 8 mineurs, 3 de rédaction, corrigés) | 2 408 → 2 525 | **livrée sur branche** le 19/12, testée et validée par le propriétaire (14 sur 14), en attente de la fusion et du tag du propriétaire ([compte rendu](../../superpowers/reports/2026-12-19-biomes-vague-1-compte-rendu.md), [tests manuels](../../superpowers/reports/2026-12-19-biomes-vague-1-tests-manuels.md)) — porte d'entrée passée sur `f23cc9e5` (CI verte, `v0.7.0` taguée et publiée) ; le propriétaire a répondu aux neuf questions, toutes les recommandations retenues (M25 à M33), puis à trois nées de la vérification (M34 à M36) |
+| 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | [le lot](spec/vague_1_moteur_lourd_spec.md) (**lourd — S2, S4, S5, S6, S7** ; un tour : 0 bloquant, 3 moyens, 8 mineurs, 3 de rédaction, corrigés) | 2 408 → 2 525 | ✅ **close** le 19/12, validée 14 sur 14 : PR #98, fusion `ac6e7b34`, tag `v0.7.1`, CI et release vertes ([compte rendu](../../superpowers/reports/2026-12-19-biomes-vague-1-compte-rendu.md), [tests manuels](../../superpowers/reports/2026-12-19-biomes-vague-1-tests-manuels.md)) — porte d'entrée passée sur `f23cc9e5` (CI verte, `v0.7.0` taguée et publiée) ; le propriétaire a répondu aux neuf questions, toutes les recommandations retenues (M25 à M33), puis à trois nées de la vérification (M34 à M36) |
 | 2 — le Cimetière | `0.7.2` | `feat/v0.7.2-cimetiere` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 3 — le Donjon | `0.7.3` | `feat/v0.7.3-donjon` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 4 — les Enfers | `0.7.4` | `feat/v0.7.4-enfers` | — | — | à faire — attend son art et ses cadrages (§5) |
