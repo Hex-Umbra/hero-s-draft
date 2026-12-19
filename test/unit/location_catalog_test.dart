@@ -282,6 +282,19 @@ void main() {
       expect(message, contains('`locations`'));
     });
 
+    test('un trou dans l echelle des tiers est refuse, le tier nomme (K4)',
+        () async {
+      final message = await _refusalOf(_twoLocations(extra: {
+        'assets/data/enemies/errant/enemy.json': jsonEncode({
+          ...jsonDecode(_homeless) as Map<String, dynamic>,
+          'locations': ['forest'],
+          'tier': 2,
+        }),
+      }));
+
+      expect(message, contains('tier 1'));
+    });
+
     test('un autre fichier non PNG fait echouer le chargement, nomme',
         () async {
       final message = await _refusalOf(
