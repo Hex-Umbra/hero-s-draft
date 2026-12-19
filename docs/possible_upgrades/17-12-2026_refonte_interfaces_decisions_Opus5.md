@@ -29,6 +29,23 @@ Le cercle de pierres est vu à hauteur des héros, de côté. Les héros assis, 
 
 La même règle vaut pour les deux scènes et pour tout écran autour d'un feu.
 
+**I16 — Les héros de l'écran d'accueil sont vivants** *(19/12, [les héros respirent](../presentations/2026-12-19_menu_sprites_vivants/index.html), en force normale)*. Dans les deux scènes, les trois héros respirent, balancent légèrement, leurs tissus bougent et la lumière varie sur leur corps :
+- le mouvement vient du code seul : les pixels du sprite sont décalés par cases entières, dix fois par seconde, sans image redessinée ;
+- les mains posées, les pieds et les armes plantées au sol ne bougent pas ;
+- chaque héros a son rythme, de 3,8 à 5,4 secondes par souffle, pour qu'ils ne soient jamais synchronisés.
+
+Les petites actions viennent ensuite, une par une (I17).
+
+**I17 — Les petites actions des héros, la nuit** *(19/12)*. De temps en temps, à intervalles irréguliers, un héros fait un petit geste propre à son personnage :
+- la Mage tourne une page de son livre *(validé le 19/12, [la Mage tourne la page](../presentations/2026-12-19_mage_tourne_la_page/index.html))* : neuf images de 0,1 s, toutes les 7 à 19 secondes ;
+- le Berserker éternue, parce qu'il fait nuit, qu'il fait froid et qu'il est torse nu *(l'idée est du propriétaire ; validé le 19/12, [l'éternuement et la garde](../presentations/2026-12-19_eternuement_et_garde/index.html))* : il inspire par à-coups, un nuage de buée rabat les flammes, puis il frissonne ; 4 secondes, toutes les 30 à 46 secondes ;
+- le Paladin s'assoupit pendant sa garde et sursaute, parfois à cause de l'éternuement *(proposition de Claude, validée le 19/12, même maquette)* : son heaume s'incline jusqu'à 20 degrés ; une fois sur deux, l'éternuement le réveille, sinon il se redresse seul.
+
+**I18 — Des yeux dans la forêt, la nuit** *(19/12, idée du propriétaire, [des yeux dans la forêt](../presentations/2026-12-19_yeux_dans_la_foret/index.html), en quantité normale)*. Des paires d'yeux s'ouvrent dans la pénombre des buissons, derrière les héros, clignent, regardent ailleurs, puis se referment :
+- quatre regards (le rôdeur, la bête curieuse, le hibou, les tout petits rouges) et vingt cachettes, environ cinq paires ouvertes en même temps ;
+- elles disparaissent toutes quand le Berserker éternue, et reviennent une par une 5 à 13 secondes plus tard ;
+- quand le Paladin s'assoupit, jusqu'à sept autres s'ouvrent plus près du camp, tournées vers lui, et filent dès qu'il se redresse.
+
 ## 2. Le choix du héros et du build
 
 **I7 — Le héros se choisit sur l'écran d'accueil** *(17/12, demande du propriétaire)*. Pour une nouvelle partie, le joueur clique directement sur un des héros autour du feu, dans la scène de jour comme dans celle de nuit. Le héros choisi est mis en avant. **Au-dessus du feu de camp apparaît alors le bouton qui mène au choix du build** : les passifs et les cartes.
