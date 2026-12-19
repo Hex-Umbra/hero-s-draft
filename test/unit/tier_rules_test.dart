@@ -323,7 +323,6 @@ void main() {
       );
     });
 
-    // 🔒 M18 : à 100 %, le lieu ne décide plus de rien.
     // 🔒 M18 : la part suit la boucle de l'acte, la même au combat et à
     // l'élite.
     test('la part tiree partout est celle de la boucle, a l elite aussi', () {
@@ -340,6 +339,7 @@ void main() {
       );
     });
 
+    // 🔒 M18 : à 100 %, le lieu ne décide plus de rien.
     test('a part entiere, le lieu ne decide plus', () {
       final world = [
         _enemy('rat', 1),
