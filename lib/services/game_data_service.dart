@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../game/systems/encounter_system.dart';
 import '../models/data/charge_data.dart';
 import '../models/data/effect_icon_table.dart';
 import '../models/data/location_data.dart';
@@ -187,6 +189,7 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     tierWeightFaults(enemies: enemies, rules: encounterRules)
         .forEach(loader.fault);
   }
+  tierLadderFaults(enemies: enemies).forEach(loader.fault);
 
   // Sans règles lisibles, la faute est déjà levée et le démarrage échouera :
   // la courbe se lit quand même, pour que ses propres fautes remontent avec
@@ -286,6 +289,31 @@ List<String> tierWeightFaults({
         'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
             'sans acte d ouverture dans assets/data/encounters.json',
   ];
+}
+
+/// Les fautes de l'échelle des tiers (biomes, vague 1, K4), lue sur les ennemis
+/// qui se tirent : du tier 1 au plus haut, un tier sans ennemi, ou dont aucun ne
+/// tient en une place, empreinte comprise. Le tirage qui voudrait ce tier ne
+/// trouverait personne.
+List<String> tierLadderFaults({required List<EnemyData> enemies}) {
+  final drawable = enemies.where(EncounterSystem.isDrawable).toList();
+  final top = drawable.fold(0, (top, enemy) => max(top, enemy.tier));
+  final faults = <String>[];
+  for (var tier = 1; tier <= top; tier++) {
+    final held = drawable.where((enemy) => enemy.tier == tier);
+    if (held.isEmpty) {
+      faults.add(
+        'assets/data/enemies/ : aucun ennemi du tier $tier, les tiers se '
+        'suivent sans trou jusqu au tier $top',
+      );
+    } else if (held.every((e) => EncounterSystem.footprint(e).places > 1)) {
+      faults.add(
+        'assets/data/enemies/ : aucun ennemi du tier $tier ne tient en une '
+        'place, il en faut un au moins',
+      );
+    }
+  }
+  return faults;
 }
 
 /// Les fautes des marques de tier (spec P-05, mise en scène, §4.2) : un tier

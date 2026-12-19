@@ -415,6 +415,57 @@ void main() {
     });
   });
 
+  // K4 : l'échelle des tiers que le tirage monte, lue sur les seuls ennemis
+  // qui se tirent.
+  group('l echelle des tiers au registre (biomes, vague 1, K4)', () {
+    EnemyData wide(int tier) => load({'id': 'meute', 'tier': tier})
+        .withSummon(SummonLink(load({'id': 'oeuf', 'summonedOnly': true}), 1));
+
+    test('des tiers qui se suivent depuis le premier passent', () {
+      expect(
+        tierLadderFaults(enemies: [
+          for (final tier in [3, 1, 2, 2]) load({'tier': tier}),
+          wide(2),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('un tier saute est une faute, le tier nomme', () {
+      final faults = tierLadderFaults(enemies: [
+        for (final tier in [2, 5]) load({'tier': tier}),
+      ]);
+
+      expect(faults, hasLength(3));
+      for (final (i, tier) in [1, 3, 4].indexed) {
+        expect(
+          faults[i],
+          allOf(contains('assets/data/enemies/'), contains('tier $tier')),
+        );
+      }
+    });
+
+    test('un tier dont aucun ennemi ne tient en une place est une faute, le '
+        'tier nomme', () {
+      final faults = tierLadderFaults(enemies: [load({'tier': 1}), wide(2)]);
+
+      expect(faults, hasLength(1));
+      expect(faults.single, allOf(contains('tier 2'), contains('une place')));
+    });
+
+    test('ni un boss ni un invoque seulement ne tiennent un tier', () {
+      expect(
+        tierLadderFaults(enemies: [
+          load({'tier': 1}),
+          load({'id': 'oeuf', 'tier': 2, 'summonedOnly': true}),
+          load({'tier': 3}),
+        ]),
+        hasLength(1),
+      );
+      expect(tierLadderFaults(enemies: [load({'boss': 'bois'})]), isEmpty);
+    });
+  });
+
   group('un boss echappe aux controles de tier et de marque', () {
     test('ni l acte d ouverture ni la marque d un tier ne lui sont demandes',
         () {
