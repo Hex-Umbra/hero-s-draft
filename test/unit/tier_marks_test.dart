@@ -1,8 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
+import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/tier_mark_data.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'fake_bundle.dart';
+import 'shipped_data.dart';
+import 'summon_fixtures.dart';
 import 'tier_mark_fixture.dart';
 
 void main() {
@@ -64,6 +70,64 @@ void main() {
       expect(testTierMarks().markFor(6), isNull);
       expect(const TierMarkCatalog.empty().markFor(1), isNull);
       expect(const TierMarkCatalog.empty().faults, isEmpty);
+    });
+
+    // 🔒 M33 : un promu porte la marque du tier sous lequel il est tire, la plus
+    // haute du catalogue au-dela.
+    test('🔒 un promu a la marque de son tier tire, plafonnee (M33)', () {
+      final marks = testTierMarks();
+      expect(marks.shownFor(1, climbed: 0), testMarkPath(1));
+      expect(marks.shownFor(1, climbed: 2), testMarkPath(3));
+      expect(marks.shownFor(4, climbed: 1), testMarkPath(5));
+      expect(marks.shownFor(5, climbed: 1), testMarkPath(5));
+      expect(marks.shownFor(1, climbed: 9), testMarkPath(5));
+
+      // Le plafond est celui du catalogue.
+      final three = TierMarkCatalog.fromAssetKeys([
+        for (final tier in [1, 2, 3]) testMarkPath(tier),
+      ]);
+      expect(three.shownFor(2, climbed: 4), testMarkPath(3));
+    });
+
+    test('une marque absente sous la plus haute reste nulle', () {
+      final holed = TierMarkCatalog.fromAssetKeys([
+        for (final tier in [1, 3]) testMarkPath(tier),
+      ]);
+      expect(holed.shownFor(1, climbed: 1), isNull);
+      expect(const TierMarkCatalog.empty().shownFor(1, climbed: 0), isNull);
+    });
+
+    // 🔒 M35 : un invoque porte la marque de son propre tier, montee d'autant de
+    // tiers que son invocateur en a gravis.
+    test('🔒 l invoque d un promu a sa marque montee d autant (M35)', () {
+      final container = ProviderContainer(
+        overrides: [shippedChargeOverride(), shippedEncounterRulesOverride()],
+      );
+      addTearDown(container.dispose);
+      final combat = container.read(combatProvider.notifier);
+      final marks = testTierMarks();
+      String? markOf(EnemyInstance enemy) =>
+          marks.shownFor(enemy.data.tier, climbed: enemy.promotion.tiers);
+
+      // Le Meneur du tier 2 et son Rat du tier 1.
+      for (final (climbed, summonerTier, summonedTier) in [
+        (0, 2, 1),
+        (2, 4, 3),
+        (4, 5, 5),
+      ]) {
+        final summoner = CombatController.scaledEnemy(
+          summonerTest,
+          families: shippedEncounterRules().families,
+          promotion: EnemyPromotion(tiers: climbed, hp: 1.7, attack: 2.1),
+        ).copyWith(id: 'S');
+        combat.updateState(CombatState(enemies: [summoner]));
+        expect(combat.summon('S'), isTrue);
+
+        final summoned = combat.currentState.enemies
+            .singleWhere((enemy) => enemy.summonerId == 'S');
+        expect(markOf(summoner), testMarkPath(summonerTier));
+        expect(markOf(summoned), testMarkPath(summonedTier));
+      }
     });
   });
 }
