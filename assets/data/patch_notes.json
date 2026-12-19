@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.7.1",
+    "date": "2026-12-19",
+    "title": "La Forêt Montre les Crocs",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "La difficulté monte désormais par boucles de cinq actes : la deuxième, dès l'acte 6, est plus dure que la première.",
+          "Dès l'acte 4, de petits ennemis reviennent promus : plus de PV, plus d'Armure, des coups plus forts et la marque du tier gagné."
+        ]
+      },
+      {
+        "category": "Équilibrage",
+        "emoji": "⚖️",
+        "entries": [
+          "Le début de run est nettement plus rude, surtout à l'acte 4.",
+          "Les ennemis du tier 2 arrivent dès l'acte 2, ceux du tier 3 dès l'acte 4.",
+          "Les élites sont d'un tier au-dessus des combats ordinaires, dès l'acte 1.",
+          "Les créatures du début ne disparaissent plus au fil des actes.",
+          "Les boss ont bien plus de PV de l'acte 2 à l'acte 10 environ, et bien moins aux actes lointains."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.0",
     "date": "2026-12-17",
     "title": "Les Rois de la Forêt",
