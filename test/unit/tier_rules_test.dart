@@ -324,6 +324,22 @@ void main() {
     });
 
     // 🔒 M18 : à 100 %, le lieu ne décide plus de rien.
+    // 🔒 M18 : la part suit la boucle de l'acte, la même au combat et à
+    // l'élite.
+    test('la part tiree partout est celle de la boucle, a l elite aussi', () {
+      final world = [_enemy('rat', 2), _enemy('spectre', 2, ['tombes'])];
+      final rules = _rules(tierTable: [{'0': 1}]);
+
+      expect(
+        _frequencies(rules, world, act: 4),
+        _near({'rat@2': 0.8, 'spectre@2': 0.2}),
+      );
+      expect(
+        _frequencies(rules, world, act: 4, isElite: true),
+        _near({'rat@3': 0.8, 'spectre@3': 0.2}),
+      );
+    });
+
     test('a part entiere, le lieu ne decide plus', () {
       final world = [
         _enemy('rat', 1),

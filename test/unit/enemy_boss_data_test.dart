@@ -462,7 +462,10 @@ void main() {
         ]),
         hasLength(1),
       );
-      expect(tierLadderFaults(enemies: [load({'boss': 'bois'})]), isEmpty);
+      expect(
+        tierLadderFaults(enemies: [load({'boss': 'bois'}), load({'tier': 2})]),
+        hasLength(1),
+      );
     });
   });
 
