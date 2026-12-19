@@ -1,8 +1,16 @@
 [
   {
+    "id": "v0.7.1",
+    "label": "0.7.1",
+    "channel": "current",
+    "date": "2026-12-19",
+    "notes": "0.7.1",
+    "windows": true
+  },
+  {
     "id": "v0.7.0",
     "label": "0.7.0",
-    "channel": "current",
+    "channel": "stable",
     "date": "2026-12-17",
     "notes": "0.7.0",
     "windows": true

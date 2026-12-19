@@ -10,19 +10,23 @@ import '../../models/journal/journal_event.dart';
 import '../../models/map_node.dart';
 import '../../models/shop_state.dart';
 import '../../services/content_editor/content_editor_providers.dart';
+import '../../services/game_data_service.dart';
 import '../services/journal/journal_files.dart';
 import '../services/journal/journal_providers.dart';
 import '../services/level_up_reward_service.dart';
+import '../systems/biome_rules.dart';
 import '../systems/journal/act_report_rules.dart';
 import '../systems/journal/combat_tally.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/journal/node_snapshot.dart';
+import '../systems/tier_rules.dart';
 import 'combat_controller.dart';
 import 'deck_controller.dart';
 import 'event_controller.dart';
 import 'inventory_controller.dart';
 import 'reward_controller.dart';
 import 'run_controller.dart';
+import 'run_location_providers.dart';
 import 'shop_controller.dart';
 
 /// Pourquoi une run se clot dans le journal.
@@ -52,7 +56,7 @@ class LiveCombatView {
   const LiveCombatView({
     required this.nodeType,
     required this.turn,
-    required this.coefficient,
+    required this.act,
     required this.actors,
     required this.recent,
   });
@@ -60,8 +64,8 @@ class LiveCombatView {
   final String nodeType;
   final int turn;
 
-  /// Le m de l'acte du combat, avant le nœud (C18).
-  final double coefficient;
+  /// L'acte du combat (biomes, L27) ; nul quand il ne se lit pas.
+  final EncounterAct? act;
   final List<ActorLine> actors;
   final List<String> recent;
 }
@@ -261,7 +265,33 @@ class RunJournalController extends Notifier<RunJournalState> {
         act: run.act,
       ),
     );
-    _emit('encounter', record.toJson());
+    final act = _encounterAct();
+    _emit('encounter', {
+      'biome': act?.biome,
+      'location': act?.location,
+      'loop': act?.loop,
+      'loopPlace': act?.loopPlace,
+      'actLevel': act?.level,
+      ...record.toJson(),
+    });
+  }
+
+  /// L'acte de la run, tel que la rencontre le note (biomes, L27) ; nul sans
+  /// registre chargé, sans règles de rencontre ou sans lieu.
+  EncounterAct? _encounterAct() {
+    final rules =
+        ref.read(gameDataLoaderProvider).valueOrNull?.encounterRules;
+    final location = ref.read(currentLocationProvider);
+    if (rules == null || location == null) return null;
+    final run = ref.read(runProvider);
+    final (:loop, :place) = BiomeRules.positionAt(run.act, rules.loop);
+    return EncounterAct(
+      biome: run.biome,
+      location: location.id,
+      loop: loop,
+      loopPlace: place,
+      level: TierRules.levelAt(rules, run.act),
+    );
   }
 
   /// Une carte ou, si [signature], une signature jouée.
@@ -666,7 +696,7 @@ class RunJournalController extends Notifier<RunJournalState> {
       combat: LiveCombatView(
         nodeType: tally.record.nodeType.name,
         turn: combat.turnCount,
-        coefficient: tally.record.coefficient,
+        act: _encounterAct(),
         actors: [
           ActorLine(
             label: 'Héros',

@@ -233,47 +233,70 @@ void main() {
       );
     });
 
-    test('aux actes 1 et 2, seule la borne du trop dur juge ; armor_absorbed '
+    test('a l acte 1, seule la borne du trop dur juge ; armor_absorbed '
         'et power_ratio gardent leur cible', () {
       final targets = DifficultyTargets.fromJson(
         jsonDecode(File('tool/run_journal/difficulty_targets.json')
             .readAsStringSync()) as Map<String, Object?>,
       );
 
-      for (final act in [1, 2]) {
-        TargetRange? range(Criterion c, String cell) =>
-            targets.rangeFor(c, cell, act: act);
-        for (final cell in ['combat', 'elite', 'boss']) {
-          expect(range(Criterion.combatTurns, cell)!.min, isNull);
-          expect(range(Criterion.combatTurns, cell)!.max, isNotNull);
-          expect(range(Criterion.wear, cell)!.min, isNull);
-          expect(range(Criterion.wear, cell)!.max, isNotNull);
-          expect(range(Criterion.peak, cell)!.min, isNull);
-          expect(range(Criterion.peak, cell)!.max, isNotNull);
-        }
-        expect(range(Criterion.killDeathRatio, 'all')!.min, isNotNull);
-        expect(range(Criterion.killDeathRatio, 'all')!.max, isNull);
-        expect(range(Criterion.neverActed, 'all'), isNull);
-        expect(range(Criterion.armorAbsorbed, 'all'),
-            targets.rangeFor(Criterion.armorAbsorbed, 'all', act: 3));
-        expect(range(Criterion.powerRatio, 'last')!.min, 0.9);
-        expect(range(Criterion.powerRatio, 'last')!.max, 1.2);
-        // Un combat trop facile ne juge plus ; un trop dur, toujours.
-        expect(
-          targets.verdict(Criterion.combatTurns, 'combat', 1, act: act),
-          Verdict.inTarget,
-        );
-        expect(
-          targets.verdict(Criterion.combatTurns, 'combat', 9, act: act),
-          Verdict.outOfTarget,
-        );
-        expect(
-          targets.verdict(Criterion.neverActed, 'all', 0.9, act: act),
-          isNull,
-        );
+      TargetRange? range(Criterion c, String cell) =>
+          targets.rangeFor(c, cell, act: 1);
+      for (final cell in ['combat', 'elite', 'boss']) {
+        expect(range(Criterion.combatTurns, cell)!.min, isNull);
+        expect(range(Criterion.combatTurns, cell)!.max, isNotNull);
+        expect(range(Criterion.wear, cell)!.min, isNull);
+        expect(range(Criterion.wear, cell)!.max, isNotNull);
+        expect(range(Criterion.peak, cell)!.min, isNull);
+        expect(range(Criterion.peak, cell)!.max, isNotNull);
       }
+      expect(range(Criterion.killDeathRatio, 'all')!.min, isNotNull);
+      expect(range(Criterion.killDeathRatio, 'all')!.max, isNull);
+      expect(range(Criterion.neverActed, 'all'), isNull);
+      expect(range(Criterion.armorAbsorbed, 'all'),
+          targets.rangeFor(Criterion.armorAbsorbed, 'all', act: 3));
+      expect(range(Criterion.powerRatio, 'last')!.min, 0.9);
+      expect(range(Criterion.powerRatio, 'last')!.max, 1.2);
+      // Un combat trop facile ne juge plus ; un trop dur, toujours.
+      expect(
+        targets.verdict(Criterion.combatTurns, 'combat', 1, act: 1),
+        Verdict.inTarget,
+      );
+      expect(
+        targets.verdict(Criterion.combatTurns, 'combat', 9, act: 1),
+        Verdict.outOfTarget,
+      );
+      expect(
+        targets.verdict(Criterion.neverActed, 'all', 0.9, act: 1),
+        isNull,
+      );
       expect(
         targets.verdict(Criterion.combatTurns, 'combat', 1, act: 3),
+        Verdict.outOfTarget,
+      );
+    });
+
+    // Garde M30 (decision du proprietaire) : seul l acte 1 reste assoupli.
+    test('l acte 2 se juge aux cibles de base, comme tout acte sans surcharge',
+        () {
+      final json = jsonDecode(
+        File('tool/run_journal/difficulty_targets.json').readAsStringSync(),
+      ) as Map<String, Object?>;
+      final targets = DifficultyTargets.fromJson(json);
+
+      expect((json['acts'] as Map).keys, ['1']);
+      for (final criterion in Criterion.values) {
+        for (final cell in ['all', 'combat', 'elite', 'boss', 'last']) {
+          expect(
+            targets.rangeFor(criterion, cell, act: 2),
+            targets.rangeFor(criterion, cell, act: 3),
+            reason: '$criterion $cell',
+          );
+        }
+      }
+      // Un combat trop facile s y juge, ce que l acte 1 ne fait pas.
+      expect(
+        targets.verdict(Criterion.combatTurns, 'combat', 1, act: 2),
         Verdict.outOfTarget,
       );
     });

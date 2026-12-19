@@ -346,7 +346,7 @@ void main() {
         () {
       final combats = [_combat(turns: 1), _combat(turns: 1)];
 
-      // A l acte 3 : les actes 1 et 2 n ont plus de borne du trop facile.
+      // A l acte 3 : l acte 1 n a plus de borne du trop facile.
       final judged =
           _compute(combats, targets: _shipped(), partial: true, act: 3);
       final blind = _compute(combats);

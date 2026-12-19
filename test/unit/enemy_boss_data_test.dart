@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/location_data.dart';
 import 'package:roguelike_card_game/models/data/tier_mark_data.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
-import 'shipped_data.dart';
-
-/// Ce que dit un boss et ce que dit un ennemi invoque seulement : deux clés
-/// de `enemy.json`, refusees hors format, et gardees par les copies.
+/// Ce que dit un boss, ce que dit un ennemi invoque seulement et les biomes d'un
+/// ennemi ordinaire : des clés de `enemy.json`, refusees hors format, et gardees
+/// par les copies.
 void main() {
   Map<String, dynamic> file(Map<String, dynamic> extra) => {
         'id': 'mere_araignee',
@@ -264,9 +264,211 @@ void main() {
     });
   });
 
-  group('un boss echappe aux controles de tier et de marque', () {
-    test('ni l acte d ouverture ni la marque d un tier ne lui sont demandes',
-        () {
+  group('les biomes d un ennemi (biomes, vague 1, L10)', () {
+    void expectRefused(Map<String, dynamic> extra) => expect(
+          () => load(extra),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              allOf(contains('mere_araignee'), contains('locations')),
+            ),
+          ),
+          reason: '$extra',
+        );
+
+    test('absente, la liste est vide ; ecrite, elle garde son ordre', () {
+      expect(load({}).locations, isEmpty);
+      expect(
+        load({
+          'locations': ['bois'],
+        }).locations,
+        ['bois'],
+      );
+      // 🔒 A10 : un ennemi peut vivre dans plusieurs biomes.
+      expect(
+        load({
+          'locations': ['tombes', 'bois'],
+        }).locations,
+        ['tombes', 'bois'],
+      );
+    });
+
+    test('une liste vide, un doublon, autre chose qu une liste d ids sont '
+        'refuses, l ennemi nomme', () {
+      for (final bad in [
+        const <String>[],
+        ['bois', 'tombes', 'bois'],
+        'bois',
+        null,
+        {'bois': true},
+        ['bois', 3],
+        ['bois', ''],
+      ]) {
+        expectRefused({'locations': bad});
+      }
+    });
+
+    test('une liste sur un boss ou sur un invoque seulement est refusee, '
+        'l ennemi nomme', () {
+      expectRefused({
+        'boss': 'bois',
+        'locations': ['bois'],
+      });
+      expectRefused({
+        'summonedOnly': true,
+        'locations': ['bois'],
+      });
+    });
+
+    test('withTraits, withSummon et withEntrants les gardent', () {
+      final wolf = load({
+        'locations': ['bois', 'tombes'],
+      });
+      final egg = load({'id': 'oeuf', 'summonedOnly': true});
+
+      expect(wolf.withTraits(const [PackTrait(1)]).locations, wolf.locations);
+      expect(wolf.withSummon(SummonLink(egg, 1)).locations, wolf.locations);
+      expect(wolf.withEntrants({egg.id: egg}).locations, wolf.locations);
+    });
+  });
+
+  group('les biomes d un ennemi au registre (biomes, vague 1, L10)', () {
+    // Un petit monde : cinq biomes a l'ordre, trois lieux faits, deux en
+    // attente.
+    const loop = BiomeLoop(
+      order: ['bois', 'tombes', 'geole', 'braises', 'fosse'],
+      pending: ['braises', 'fosse'],
+      standIn: 'bois',
+    );
+    final locations = LocationCatalog.fromAssetKeys([
+      for (final id in ['bois', 'tombes', 'geole']) ...[
+        'assets/data/locations/$id/combat.png',
+        'assets/data/locations/$id/location.json',
+      ],
+    ]);
+    List<String> faultsOf(Map<String, dynamic> extra) => enemyLocationFaults(
+          enemies: [load(extra)],
+          locations: locations,
+          pending: loop.pending,
+        );
+
+    test('des biomes faits passent, un seul ou plusieurs', () {
+      for (final ids in [
+        ['bois'],
+        ['geole', 'tombes'],
+      ]) {
+        expect(faultsOf({'locations': ids}), isEmpty, reason: '$ids');
+      }
+    });
+
+    test('une liste absente est une faute, l ennemi nomme', () {
+      final faults = faultsOf({});
+
+      expect(faults, hasLength(1));
+      expect(
+        faults.single,
+        allOf(
+          contains('assets/data/enemies/mere_araignee/enemy.json'),
+          contains('locations'),
+        ),
+      );
+    });
+
+    test('un boss et un invoque seulement n en ont pas a donner', () {
+      expect(faultsOf({'boss': 'bois'}), isEmpty);
+      expect(faultsOf({'summonedOnly': true}), isEmpty);
+    });
+
+    test('un lieu sans dossier est une faute, l ennemi et l id nommes', () {
+      final faults = faultsOf({
+        'locations': ['bois', 'grenier'],
+      });
+
+      expect(faults, hasLength(1));
+      expect(
+        faults.single,
+        allOf(
+          contains('mere_araignee'),
+          contains('`grenier`'),
+          contains('absent de'),
+        ),
+      );
+    });
+
+    test('un biome en attente est une faute, l ennemi et l id nommes', () {
+      final faults = faultsOf({
+        'locations': ['bois', 'braises'],
+      });
+
+      expect(faults, hasLength(1));
+      expect(
+        faults.single,
+        allOf(
+          contains('mere_araignee'),
+          contains('`braises`'),
+          contains('en attente'),
+        ),
+      );
+    });
+  });
+
+  // K4 : l'échelle des tiers que le tirage monte, lue sur les seuls ennemis
+  // qui se tirent.
+  group('l echelle des tiers au registre (biomes, vague 1, K4)', () {
+    EnemyData wide(int tier) => load({'id': 'meute', 'tier': tier})
+        .withSummon(SummonLink(load({'id': 'oeuf', 'summonedOnly': true}), 1));
+
+    test('des tiers qui se suivent depuis le premier passent', () {
+      expect(
+        tierLadderFaults(enemies: [
+          for (final tier in [3, 1, 2, 2]) load({'tier': tier}),
+          wide(2),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('un tier saute est une faute, le tier nomme', () {
+      final faults = tierLadderFaults(enemies: [
+        for (final tier in [2, 5]) load({'tier': tier}),
+      ]);
+
+      expect(faults, hasLength(3));
+      for (final (i, tier) in [1, 3, 4].indexed) {
+        expect(
+          faults[i],
+          allOf(contains('assets/data/enemies/'), contains('tier $tier')),
+        );
+      }
+    });
+
+    test('un tier dont aucun ennemi ne tient en une place est une faute, le '
+        'tier nomme', () {
+      final faults = tierLadderFaults(enemies: [load({'tier': 1}), wide(2)]);
+
+      expect(faults, hasLength(1));
+      expect(faults.single, allOf(contains('tier 2'), contains('une place')));
+    });
+
+    test('ni un boss ni un invoque seulement ne tiennent un tier', () {
+      expect(
+        tierLadderFaults(enemies: [
+          load({'tier': 1}),
+          load({'id': 'oeuf', 'tier': 2, 'summonedOnly': true}),
+          load({'tier': 3}),
+        ]),
+        hasLength(1),
+      );
+      expect(
+        tierLadderFaults(enemies: [load({'boss': 'bois'}), load({'tier': 2})]),
+        hasLength(1),
+      );
+    });
+  });
+
+  group('un boss echappe au controle des marques', () {
+    test('la marque d un tier ne lui est pas demandee', () {
       final plain = load({'id': 'rat', 'tier': 9});
       const boss = EnemyData(
         id: 'mere_araignee',
@@ -282,10 +484,6 @@ void main() {
 
       expect(faults, hasLength(1));
       expect(faults.single, contains('rat'));
-      expect(
-        tierWeightFaults(enemies: [boss], rules: shippedEncounterRules()),
-        isEmpty,
-      );
     });
   });
 }

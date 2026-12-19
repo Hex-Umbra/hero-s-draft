@@ -214,6 +214,7 @@ class _CombatBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final act = combat.act;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -225,10 +226,11 @@ class _CombatBlock extends StatelessWidget {
           '${combat.nodeType} · tour ${combat.turn}',
           style: const TextStyle(fontSize: 11),
         ),
-        Text(
-          'm ${combat.coefficient.toStringAsFixed(2)}',
-          style: const TextStyle(fontSize: 11),
-        ),
+        if (act != null)
+          Text(
+            'niveau ${act.level} · boucle ${act.loop}, place ${act.loopPlace}',
+            style: const TextStyle(fontSize: 11),
+          ),
         for (final actor in combat.actors)
           Text(
             '${actor.label}  ${actor.hp}/${actor.maxHp}'

@@ -21,6 +21,8 @@ qui choisit le champion.
 [ADR-131](ADR-131-les-phases-d-un-ennemi.md)** (les métriques grandies suivent le chemin du sprite de
 phase). L'un et l'autre ne changent que de Statut.
 
+**Complété le 2026-12-19 par [ADR-143](ADR-143-la-difficulte-par-niveau.md)** (vague 1 du chantier des biomes, livrée sur la branche `feat/v0.7.1-moteur-des-biomes`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : avant le sacre, la vue d'escorte ôte le poids du champion et garde sa promotion.
+
 ### Contexte
 
 B207 veut que le joueur voie le champion choisi sous ses yeux : la couronne et l'aura passent d'un

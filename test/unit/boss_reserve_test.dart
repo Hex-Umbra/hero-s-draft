@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
+import 'package:roguelike_card_game/game/systems/tier_rules.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 
@@ -106,12 +107,21 @@ void main() {
       }
     });
 
-    test('prend le m de l acte, sans le multiplicateur du noeud (A6)', () {
+    test('prend sa propre force, sans le multiplicateur du noeud (A6, M29)', () {
       final share = compose(pool, isBoss: true, bossId: 'mere_araignee', act: 4)
           .enemies
           .single;
 
-      expect(share.coefficient, rules.coefficientAt(4));
+      final curve = rules.boss;
+      expect(
+        share.coefficient,
+        closeTo(
+          (curve.levelWeight * TierRules.levelAt(rules, 4) +
+                  curve.actWeight * 4) /
+              curve.divisor,
+          1e-9,
+        ),
+      );
     });
 
     test('un bossId nul, inconnu, d un autre lieu ou qui n est pas un boss se '

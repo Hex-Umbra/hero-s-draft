@@ -44,8 +44,9 @@ neuf sources de chargement, neuf descripteurs. La 10ᵉ, **carte de lot** (vague
 La 11ᵉ, **charge élémentaire** (vague 7, fusionnée dans `main` le 2026-11-18 —
 [ADR-117](../_adr/ADR-117-les-charges-elementaires.md)), `EntityCategory.charge` : chemin
 `charges/<id>.json`, id injecté, `construct` = `ChargeData.fromJson`, qui valide tout ; `breaksOn`,
-`rupture.kind` et `heroRupture.kind` en énumérations lues sur le modèle. Onze sources, onze
-descripteurs ; les descripteurs de carte, de signature et de rune gardent leur vocabulaire de
+`rupture.kind` et `heroRupture.kind` en énumérations lues sur le modèle. **Douze sources, onze
+descripteurs : le lieu ne s'édite pas** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)), et le gabarit d'un ennemi écrit
+`"locations": ["forest"]` ; les descripteurs de carte, de signature et de rune gardent leur vocabulaire de
 `statusId`, lu sur les fichiers. `_construct` passe au `fromJson` le document
 augmenté de `heroClass: draft.heroClass` quand le descripteur porte la propriété de classe — le
 document **écrit** n'a jamais la clé.

@@ -121,7 +121,7 @@ class Combats(unittest.TestCase):
             enemies=[{"id": "orc", "tier": 2, "hp": 90, "damage": 9, "m": 1.2, "k": 1,
                       "champion": True, "xp": 40, "gold": 12}]))
         (c,) = aj.combats_de(ev)
-        self.assertTrue(c.vague_7)
+        self.assertEqual(c.format, aj.FORMAT_VAGUE_7)
         self.assertEqual((c.m_acte, c.recompense, c.places), (1.4, 60.0, 2))
 
     def test_un_boss_sans_tier_ecrit_un_tiret(self):
@@ -131,12 +131,45 @@ class Combats(unittest.TestCase):
         colonnes = aj._cellule_ennemis(c, {"mere": "Mère"})
         self.assertEqual((colonnes[0], colonnes[1]), ("Mère", "—"))
 
-    def test_l_ancien_format_n_est_pas_celui_de_la_vague_7(self):
+    def test_lit_le_format_d_avant_la_vague_7(self):
         ev = self.evenements(
             rencontre(1, 1, "n1", "combat", [{"id": "rat", "tier": 1, "hp": 10, "damage": 3}]))
         (c,) = aj.combats_de(ev)
-        self.assertFalse(c.vague_7)
+        self.assertEqual(c.format, aj.FORMAT_AVANT)
         self.assertEqual(c.places, 1)
+
+    def rencontre_biomes(self, *ennemis, **champs):
+        """Un combat au format des biomes : `level` y reste le niveau du héros."""
+        base = dict(nodeType="combat", biome="graveyard", location="forest", loop=2, loopPlace=3,
+                    actLevel=4, reward=60.0, places=2,
+                    enemies=[{"hp": 90, "damage": 9, "m": 1.2, "k": 1, "champion": False,
+                              "xp": 40, "gold": 12, **en} for en in ennemis])
+        base.update(champs)
+        (c,) = aj.combats_de(self.evenements(ligne(1, "encounter", act=8, node="n1", **base)))
+        return c
+
+    def test_lit_le_format_des_biomes(self):
+        c = self.rencontre_biomes({"id": "orc", "tier": 2, "drawnTier": 3})
+        self.assertEqual(c.format, aj.FORMAT_BIOMES)
+        self.assertEqual((c.level, c.niveau_acte, c.boucle, c.place), (1, 4, 2, 3))
+        self.assertEqual((c.recompense, c.places), (60.0, 2))
+        self.assertIsNone(c.m_acte)
+
+    def test_le_format_des_biomes_se_reconnait_a_une_cle_nulle(self):
+        c = self.rencontre_biomes({"id": "orc", "tier": 2, "drawnTier": 3},
+                                  loop=None, loopPlace=None, actLevel=None)
+        self.assertEqual(c.format, aj.FORMAT_BIOMES)
+        self.assertEqual(aj._acte_de(c), "—")
+
+    def test_un_promu_montre_ses_deux_tiers(self):
+        c = self.rencontre_biomes({"id": "rat", "tier": 1, "drawnTier": 3},
+                                  {"id": "rat", "tier": 1, "drawnTier": 3},
+                                  {"id": "rat", "tier": 1, "drawnTier": 4},
+                                  {"id": "orc", "tier": 3, "drawnTier": 3},
+                                  {"id": "mere", "tier": None, "drawnTier": None})
+        colonnes = aj._cellule_ennemis(c, {"rat": "Rat"})
+        self.assertEqual(colonnes[0], "Rat ×2<br>Rat<br>orc<br>mere")
+        self.assertEqual(colonnes[1], "1 → 3<br>1 → 4<br>3<br>—")
 
 
 class StatsParActe(unittest.TestCase):

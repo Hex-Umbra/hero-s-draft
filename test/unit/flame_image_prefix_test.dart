@@ -54,7 +54,7 @@ void main() {
     expect(identical(game.images, _buildGame().images), isFalse);
   });
 
-  test('les 98 images se chargent sous des cles distinctes egales a leur chemin', () async {
+  test('les 97 images se chargent sous des cles distinctes egales a leur chemin', () async {
     final registry = await loadGameDataRegistry(rootBundle);
     final game = _buildGame(imagesToPreload: registry.imagesToPreload);
     final paths = <String>{...registry.imagesToPreload};
@@ -62,13 +62,13 @@ void main() {
     await game.images.loadAll(paths.toList());
 
     // Le prefixe ne fait PAS partie des cles (`flame/.../images.dart:29-32`) :
-    // avec un prefixe par dossier, les trois `combat.png` s ecraseraient. 98
+    // avec un prefixe par dossier, les trois `combat.png` s ecraseraient. 97
     // cles distinctes egales aux chemins complets, c est la preuve du
     // contraire. Quarante-six sprites, quarante-six ombres (ceux des phases
-    // de la Gargouille, du Demon et de la Couvee compris), cinq marques, le
-    // decor.
+    // de la Gargouille, du Demon et de la Couvee compris), cinq marques. Le
+    // decor n y est pas : le combat charge celui de son lieu.
     expect(game.images.keys.toSet(), paths);
-    expect(game.images.keys, hasLength(98));
+    expect(game.images.keys, hasLength(97));
 
     // Exactement l appel de `CombatEntity.mountSilhouette`. `fromCache` leve
     // si la cle est absente.

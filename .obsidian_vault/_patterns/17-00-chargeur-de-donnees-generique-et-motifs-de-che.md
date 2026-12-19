@@ -17,12 +17,11 @@
 | `GameDataLoader` | Lit le manifeste une fois, apparie, décode, fusionne, trie, déduplique — en **accumulant** les fautes. Depuis la vague 3, il charge aussi les **documents plats** (§17.7) |
 
 `loadGameDataRegistry(bundle)` (`lib/services/game_data_service.dart`) est l'**unique
-déclaration des onze sources du jeu** — la neuvième est celle des signatures depuis la vague 4,
-à la place de celle des cartes de classe ; **la dixième, `cards/*/*.json`, celle des cartes de
-lot, depuis la vague 5** ([ADR-112](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md)) :
-`registry.cards` est la somme de deux sources, `cardSources` ; **la onzième, `charges/*.json`, celle
-des charges élémentaires, depuis la vague 7** (sur la branche — [ADR-117](../_adr/ADR-117-les-charges-elementaires.md)),
-`chargeSource`, que `registry.charges` porte et `chargeCatalogProvider` expose — un catalogue vide
+déclaration des douze sources du jeu** : les cartes neutres et les cartes de lot (`cardSources`, dont
+`registry.cards` est la somme — [ADR-112](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md)), les
+signatures, les classes, les ennemis, les reliques, les événements, les runes, les passifs, les récompenses de
+niveau, les charges ([ADR-117](../_adr/ADR-117-les-charges-elementaires.md)) et les lieux (§17.8).
+`chargeCatalogProvider` expose `registry.charges`, un catalogue vide
 si le registre n'est pas encore chargé. Le provider de production et le registre des tests du
 tutoriel passent tous deux par elle : une seconde déclaration serait une seconde vérité.
 
@@ -41,6 +40,7 @@ capturés alimentent `inject`, dans leur ordre d'apparition.
 | `assets/data/enemies/*/enemy.json` | `[id]` | `id` |
 | `assets/data/relics/*.json` · `events/` · `forge_upgrades/` · `passives/` · `level_up_rewards/` | `[id]` | `id` |
 | `assets/data/charges/*.json` | `[id]` | `id` → `ChargeData`, dans `registry.charges` (vague 7) |
+| `assets/data/locations/*/location.json` | `[id]` | `id` → `LocationData`, unie à ses images (§17.8) |
 
 > [!NOTE]
 > **Le nombre de segments doit correspondre exactement.** C'est ce seul fait qui sépare
@@ -123,37 +123,40 @@ démarrage** (`game_data_loader_test.dart` le garde). Le registre la porte en `x
 `loadDocument` : **`assets/data/encounters.json`**, lu par `EncounterRulesData.fromJson`, **avant** la
 courbe d'XP, dont `XpCurveData.fromJson` exige désormais la récompense (`rewardAt`, depuis le lot 2 —
 [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) ; le budget au lot 1) pour prolonger sa table
-au-delà de l'acte 15. Ses fautes s'accumulent avec les autres ; s'il est lisible, `tierWeightFaults`
-ajoute par `fault` une faute par ennemi dont le tier n'a pas d'acte d'ouverture. Illisible, la courbe se
+au-delà de l'acte 15. Ses fautes s'accumulent avec les autres ; s'il est lisible, `biomeLoopFaults`
+confronte sa boucle aux dossiers des lieux (§17.8). Illisible, la courbe se
 lit quand même sur une récompense plate que personne ne lira, pour que ses propres fautes remontent (S16). Le
 registre le porte en `encounterRules`, optionnel comme `xpCurve`, et `encounterRulesProvider` lève sans
 lui. **Le même lot ferme le schéma d'un ennemi** : `EnemyData.fromJson` refuse un `enemy.json` qui porte
 `xp` ou `gold`, nommés dans la faute.
 
-### 17.8. Les cadres de tier et les lieux (vague 2 du bestiaire)
+### 17.8. Les marques de tier et les lieux
 
-*Fusionné dans `main` par la PR #62 — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md).* Le chargeur gagne deux méthodes **publiques** : `assetsMatching(pattern)` rend les clés du manifeste qu'un motif sélectionne, avec leurs segments capturés, **sans lire aucun fichier** — pour ce que le manifeste suffit à dire, un dossier d'images — ; `fault(message)` ajoute une faute que `throwIfFailed` remontera avec les autres, pour une vérification que le chargeur ne fait pas lui-même. Deux apports passent par elles :
+Deux méthodes **publiques** du chargeur servent les images : `assetsMatching(pattern)` rend les clés du manifeste qu'un motif sélectionne, avec leurs segments capturés, **sans lire aucun fichier** ; `fault(message)` ajoute une faute que `throwIfFailed` remontera avec les autres, pour une vérification que le chargeur ne fait pas lui-même. Deux apports passent par elles ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) :
 
 | Apport | Forme | Faute au chargement |
 |:---|:---|:---|
-| `assets/data/tier_frames.json` (document plat, `loadDocument`) + `assets/data/frames/tier_<n>.png` | `TierFrameTable`, `registry.tierFrames` ; `tierFrameFaults` contrôle la taille paire, la fenêtre de 64 × 96 dans le canevas et centrée, l'image présente | un ennemi livré dont le tier n'a pas de cadre |
-| `assets/data/locations/<id>/` — **aucun JSON** | `LocationCatalog.fromAssetKeys` sur le manifeste, `registry.locations`, `currentLocationProvider` ; `combat.png` obligatoire, `window_1..3.png`, autres écrans optionnels | zéro lieu, deux lieux, un id hors `snake_case`, un fichier inconnu ou sans `.png` |
+| `assets/data/tier_marks/tier_<n>.png` — **aucun JSON** | `TierMarkCatalog.fromAssetKeys`, `registry.tierMarks` | un autre nom, un fichier qui n'est pas un `.png`, un ennemi livré dont le tier n'a pas de marque (`tierMarkFaults`) |
+| `assets/data/locations/<id>/` — `location.json` et ses images | la source `locations/*/location.json` → `LocationData` (`name_fr`, `name_en`), puis `LocationCatalog.fromAssetKeys(keys, data:)`, qui unit noms et images en `LocationAssets` ; `registry.locations` ; `combat.png` obligatoire, autres écrans optionnels | zéro lieu, un id hors `snake_case`, un fichier inconnu, `combat.png` ou `location.json` absent, une clé de trop dans le JSON |
 
-Le registre les porte avec un défaut vide, comme `charges` : un registre construit à la main n'a ni cadre ni lieu, et un écran sans lieu garde son fond d'avant. `entity_id_convention_test.dart` compte `tier_frames.json` parmi les documents de configuration.
+**Plusieurs lieux sont admis.** Le registre les porte avec un défaut vide, comme `charges` : un registre construit à la main n'a ni marque ni lieu, et un écran sans lieu garde son fond d'avant. Il ne connaît **pas** de lieu courant, qui appartient à la run (`currentLocationProvider`, [`_patterns/02-1`](02-1-runcontroller-superviseur-global.md)) ; `registry.bossIdsOf(location)` rend les boss d'un lieu.
 
-*Depuis la mise en scène* (vague 3 bis, [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)) : **les cadres partent** (B101) — `tier_frames.json`, `frames/`, `TierFrameTable` et
-`tierFrameFaults` avec eux. À leur place, `loadGameDataRegistry` lit `assetsMatching('assets/data/tier_marks/*')`
-et le passe à `TierMarkCatalog.fromAssetKeys` (`lib/models/data/tier_mark_data.dart`), **sans JSON** : un nom
-autre que `tier_<n>.png` ou un fichier qui n'est pas un `.png` y sont des fautes, que `fault` remonte, et
-`tierMarkFaults` refuse un ennemi livré dont le tier n'a pas de marque ; le registre porte `tierMarks`, vide par
-défaut. `LocationCatalog` perd `windowBackgrounds` et la faute « trois fonds exactement » : un `window_<n>.png`
-laissé dans un lieu est un fichier inconnu. `imagesToPreload` rend les sprites et les ombres des ennemis, les
-sprites de combat des héros et leurs ombres, les marques et les images du lieu — plus `classCard`.
+**Les fautes croisées**, que `loadGameDataRegistry` ajoute par `fault` une fois tout lu :
 
-*Depuis la vague 10* ([ADR-140](../_adr/ADR-140-les-boss.md)) : `bossLocationFaults` refuse un boss d'un lieu absent et **un
-lieu sans boss** ; un boss, sans tier, échappe à `tierWeightFaults` et à `tierMarkFaults`. `resolveSummons`
-relie aussi les ennemis qu'une phase fait entrer et l'espèce d'une éclosion, et refuse une espèce inconnue,
-qui en fait venir d'autres, ou dont les coups n'ont pas tous la même valeur.
+| Fonction (`lib/services/game_data_service.dart`) | Refuse |
+|:---|:---|
+| `biomeLoopFaults` | un biome de l'ordre sans dossier et hors de `pending` ; un biome en attente qui a son dossier ; un lieu que l'ordre ne nomme pas ; un remplaçant sans dossier |
+| `enemyLocationFaults` | un ennemi ordinaire sans `locations`, ou qui nomme un biome en attente ou inconnu |
+| `bossLocationFaults` | un boss d'un lieu absent, **un lieu sans boss** |
+| `tierLadderFaults` | un trou dans l'échelle des tiers, un tier sans ennemi qui tienne en une place, empreinte comprise |
+
+`resolveSummons` relie un invocateur à son invoqué, un ennemi à ceux qu'une phase fait entrer et à l'espèce de
+son éclosion, et refuse une espèce inconnue, qui en fait venir d'autres, ou dont les coups n'ont pas tous la
+même valeur ([ADR-140](../_adr/ADR-140-les-boss.md)).
+
+**`imagesToPreload`** rend les sprites et les ombres des ennemis, les sprites de combat des héros et leurs
+ombres, et les marques. **Le décor n'y est pas** : `HerosDraftGame`, qui naît à chaque combat, charge celui du
+lieu qu'on lui donne.
 
 ### 17.6. Ce qui garde la structure
 

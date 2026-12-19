@@ -67,7 +67,7 @@ L'onglet **Journal** (`DebugJournalTab`, journal de run de la PR #76, fusionnée
 
 Contenu des onglets : **Héros** — PV/mana max, Puissance **et ses cibles**, chance, critique,
 niveau, XP, « Gagner un niveau », plus l'**identité de la run en lecture seule** (voir 18.3 bis) ;
-**Run** — or, acte (sans régénérer la carte), niveau, drafts en attente, cartes par
+**Run** — or, acte (sans régénérer la carte, ni changer l'ordre et le biome), « Aller a l'acte » (`DebugActions.goToAct`, qui ouvre l'acte, son biome et sa carte, et clôt le précédent au journal), **le biome** (`DebugActions.chooseBiome` l'échange avec celui de l'acte dans l'ordre et régénère la carte ; la ligne « Boucle n, place n — biome X, joue a Y » dit le lieu qui le remplace — [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)), niveau, drafts en attente, cartes par
 tour, « Main max » (`RunState.maxHandSize`, vague 3), « Acte suivant » — la ligne des
 forges bonus est partie avec `bonusForgeSlots`
 ([ADR-106](../_adr/ADR-106-fusion-egale-forge.md)) ; **Deck** — piocher 1, défausser la main, ajouter/retirer
@@ -83,7 +83,7 @@ main : aucun ennemi ne posait de charge avant la vague 4 du bestiaire. **La marq
 bestiaire, [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) a la
 sienne, un bouton par porteur : `DebugActions.poseMark` pose 20 à 2 tours. « Sauter la phase ennemie »
 entre deux marques les décompte deux fois — un défaut de l'outil seul.
-« Faire apparaître » (`DebugActions.spawnEnemy`, vague 2 du bestiaire) fait entrer un ennemi au choix — depuis la vague 7, sur sa branche ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A16), au m d'un ennemi seul au nœud courant, avec toute sa récompense depuis le lot 2 ([ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) (`EncounterSystem.alone` sur `state.scale`, puis `scaledShare`), et non plus au niveau du héros —,
+« Faire apparaître » (`DebugActions.spawnEnemy`, vague 2 du bestiaire) fait entrer un ennemi au choix, à son tier effectif, donc promu s'il est sous le plancher de l'acte, au m d'un ennemi seul au nœud courant et avec toute sa récompense (`EncounterSystem.alone`, puis `scaledShare` — [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md)),
 jusqu'à `maxEnemiesOnBoard` — **depuis la vague 4** (sur la branche `feat/v0.6.4-bestiaire-tier-1`,
 [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), lu sur `EncounterSystem.boardEnemies`, six,
 qui compte les ennemis et dépasse exprès les cinq places d'un combat pour montrer l'arc plein. Pour

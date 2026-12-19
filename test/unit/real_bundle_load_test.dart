@@ -1,6 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/services/content_editor/entity_descriptor.dart';
+import 'package:roguelike_card_game/services/content_editor/entity_draft.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 /// Le SEUL test qui prouve que l application voit reellement les fichiers.
@@ -22,7 +26,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 177 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 178 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -62,6 +66,16 @@ void main() {
           )
           .length,
       38,
+    );
+    expect(
+      json
+          .where(
+            (a) =>
+                a.startsWith('assets/data/locations/') &&
+                a.endsWith('/location.json'),
+          )
+          .length,
+      1,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -217,16 +231,55 @@ void main() {
     );
   });
 
-  test('les regles des rencontres se chargent, un acte d ouverture par tier '
-      'livre', () async {
+  // 🔒 A9, A10 : chaque ennemi tirable vit dans un biome au moins, un lieu fait.
+  test('chaque ennemi tirable livre a un biome, ni boss ni invoque n en a',
+      () async {
     final registry = await loadGameDataRegistry(rootBundle);
-    final rules = registry.encounterRules;
+    final made = {for (final location in registry.locations.locations) location.id};
 
-    expect(rules, isNotNull);
-    expect(rules!.rewardAt(1), 28);
-    expect(
-      {for (final enemy in registry.enemies) enemy.tier},
-      everyElement(isIn([for (var t = 1; t <= rules.tierOpeningActs.length + 1; t++) t])),
+    for (final enemy in registry.enemies) {
+      if (enemy.boss != null || enemy.summonedOnly) {
+        expect(enemy.locations, isEmpty, reason: enemy.id);
+      } else {
+        expect(enemy.locations, isNotEmpty, reason: enemy.id);
+        expect(made, containsAll(enemy.locations), reason: enemy.id);
+      }
+    }
+  });
+
+  test('l ennemi ne du gabarit de l editeur passe le controle du registre',
+      () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    final descriptor = kEntityDescriptors[EntityCategory.enemy]!;
+    final born = EnemyData.fromJson(
+      EntityDraft(
+        descriptor: descriptor,
+        id: 'troll',
+        bilingual: const {'name_fr': 'Troll', 'name_en': 'Troll'},
+        mechanics: descriptor.template,
+      ).compose(),
     );
+
+    expect(
+      enemyLocationFaults(
+        enemies: [born],
+        locations: registry.locations,
+        pending: registry.encounterRules!.loop.pending,
+      ),
+      isEmpty,
+    );
+  });
+
+  // K4 : l echelle des tiers, lue sur le contenu livre.
+  test('les regles des rencontres se chargent, et les tiers livres se suivent '
+      'depuis le premier', () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+
+    expect(registry.encounterRules, isNotNull);
+    final tiers = {
+      for (final enemy in registry.enemies)
+        if (EncounterSystem.isDrawable(enemy)) enemy.tier,
+    };
+    expect(tiers, {for (var tier = 1; tier <= tiers.length; tier++) tier});
   });
 }

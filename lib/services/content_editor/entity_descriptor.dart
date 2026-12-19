@@ -21,8 +21,9 @@ import '../../models/enemy_intent.dart';
 import '../../models/enemy_trait.dart';
 import '../../models/might_target.dart';
 
-/// Les onze categories d'entites editables, en regard exact des onze sources
-/// de `loadGameDataRegistry` : une par categorie, sans ecart. La carte est
+/// Les onze categories d'entites editables, en regard des douze sources de
+/// `loadGameDataRegistry` : une par categorie, sauf le lieu, que l'editeur ne
+/// cree pas, son decor et ses boss ne tenant pas dans un fichier. La carte est
 /// neutre seulement ; la carte d'un lot a la sienne, `lotCard`, et un passif
 /// pour proprietaire (spec P-42 T1 / P-44 lot 1, A31) ; la signature de classe
 /// a sa propre source (spec P-43 E4, §8). L'audio n'en est pas une, c'est un
@@ -263,9 +264,9 @@ const String _cardTemplate = '''
   ]
 }''';
 
-/// **La declaration des categories editables.** A tenir en regard des onze
-/// sources de `loadGameDataRegistry`, une par categorie ; un test verifie
-/// qu'aucune ne manque.
+/// **La declaration des categories editables.** A tenir en regard des sources
+/// de `loadGameDataRegistry`, une par categorie, le lieu excepte ; un test
+/// verifie qu'aucune ne manque.
 final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
   EntityCategory.card: EntityDescriptor(
     category: EntityCategory.card,
@@ -756,11 +757,14 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
         ...{for (final row in RiposteTrait.castable) ...?row.statusIds},
       ],
     },
+    // `locations` vient du gabarit, pas de `requiredKeys` : un boss n'en a pas,
+    // et un ennemi ordinaire sans elle ferait échouer le chargement suivant.
     template: '''
 {
   "maxHp": 30,
   "baseDamage": 5,
   "tier": 1,
+  "locations": ["forest"],
   "critChance": 0,
   "intents": [
     { "effects": [ { "type": "damage", "value": 5, "target": "hero" } ] }

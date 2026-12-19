@@ -81,7 +81,9 @@ sur le modèle de `pickHoveredCard` dans `hand_geometry.dart`).
 
 | Fichier | Ce qu'il calcule | Lu par |
 |:---|:---|:---|
-| `encounter_system.dart` *(réécrit)* | le m du nœud, la récompense du nœud, les places, l'acte de tier, la courbe de vie des tiers, k, `scale`, `alone`, `compose` (sans budget depuis le lot 2, [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) ([`_patterns/03-1`](03-1-encountersystem-generateur-de-combats-courbes.md)) | `CombatController`, le debug, le tutoriel, le journal |
+| `encounter_system.dart` | la force d'un ennemi, la récompense du nœud, les places, k, `scale`, `alone`, `compose` ([`_patterns/03-1`](03-1-encountersystem-generateur-de-combats-courbes.md)) | `CombatController`, le debug, le tutoriel, le journal |
+| `tier_rules.dart` *([ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md))* | le niveau d'un acte, les parts de tiers, le plancher, le tirage d'une place | `EncounterSystem`, le journal, le logger |
+| `biome_rules.dart` *([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md))* | la boucle et la place d'un acte, l'ordre des biomes, le lieu qui joue un biome | `MapProgressionManager`, `currentLocationProvider`, `TierRules`, l'onglet Run |
 | `champion_reveal.dart` *(nouveau)* | `ChampionReveal.applies`, `plan` → `ChampionRevealPlan` (`markAt`, `stopPulseAt`, `swapProgress`, `growProgress`, `scaleAt`), `drawStartIndex`, `startOrder`, `escortView` → `EscortView` : le déroulé de la sélection, sans jamais écrire l'état | `ChampionRevealGuard`, `ChampionRevealEffect`, `EnemyCard` |
 | `player_agency.dart` *(nouveau)* | `canPlayerAct` : le point unique « le joueur peut agir » — tour du joueur, combat en cours, garde baissée | `GameScreen`, `HerosDraftGame.playerCanAct` |
 | `arc_layout.dart`, `layout_system.dart` | `ArcEntity` porte une taille, × `champion.reveal.growScale` (1,5 depuis `735518c5`) pour le champion grandi : sa créature et son emprise sur l'arc, jamais sa pile ; `EnemySwap` (`layout_system.dart`), l'échange de la sélection entre l'ordre affiché au départ et celui de l'état | `LayoutSystem`, `ChampionRevealEffect` |

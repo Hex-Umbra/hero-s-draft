@@ -11,10 +11,11 @@ class EncounterEnemy {
   const EncounterEnemy({
     required this.id,
     required this.tier,
+    required this.drawnTier,
     required this.hp,
     required this.damage,
     required this.coefficient,
-    required this.openTierSteps,
+    required this.softSteps,
     required this.isChampion,
     required this.xp,
     required this.gold,
@@ -24,14 +25,18 @@ class EncounterEnemy {
 
   /// Nul pour un boss, qui n'a pas de tier : le rapport écrit « — ».
   final int? tier;
+
+  /// Le tier sous lequel il est tiré (biomes, L27) : son tier naturel, [tier],
+  /// plus ceux qu'il a gravis, sans plafond. Nul pour un boss.
+  final int? drawnTier;
   final int hp;
   final int damage;
 
   /// m (C3).
   final double coefficient;
 
-  /// k (C9).
-  final int openTierSteps;
+  /// k (biomes, K2, K3).
+  final int softSteps;
   final bool isChampion;
 
   /// Sa part de la récompense du nœud (C13).
@@ -41,33 +46,51 @@ class EncounterEnemy {
   Map<String, Object?> toJson() => {
     'id': id,
     'tier': tier,
+    'drawnTier': drawnTier,
     'hp': hp,
     'damage': damage,
     'm': coefficient,
-    'k': openTierSteps,
+    'k': softSteps,
     'champion': isChampion,
     'xp': xp,
     'gold': gold,
   };
 }
 
+/// L'acte où se joue une rencontre (biomes, L27) : son biome tel que l'ordre de
+/// la run le nomme, absent compris, et nul pour une run faite à la main ; le
+/// lieu qui le joue ; sa boucle et sa place ; son niveau, qui n'est pas celui
+/// du héros.
+@immutable
+class EncounterAct {
+  const EncounterAct({
+    required this.biome,
+    required this.location,
+    required this.loop,
+    required this.loopPlace,
+    required this.level,
+  });
+
+  final String? biome;
+  final String location;
+  final int loop;
+  final int loopPlace;
+  final int level;
+}
+
 /// La rencontre telle que `CombatController.initializeCombat` l'a composée :
-/// le m de l'acte, la récompense du nœud, les places tirées, et l'échelle de
-/// chaque ennemi (A34, C18).
+/// la récompense du nœud, les places tirées, et l'échelle de chaque ennemi
+/// (A34, C18).
 @immutable
 class EncounterRecord {
   const EncounterRecord({
     required this.nodeType,
-    required this.coefficient,
     required this.reward,
     required this.places,
     required this.enemies,
   });
 
   final MapNodeType nodeType;
-
-  /// Le m de l'acte, avant le nœud (C1).
-  final double coefficient;
 
   /// La récompense du nœud (C11, C12).
   final double reward;
@@ -83,7 +106,6 @@ class EncounterRecord {
   }) {
     return EncounterRecord(
       nodeType: nodeType ?? MapNodeType.combat,
-      coefficient: encounter.coefficient,
       reward: encounter.reward,
       places: encounter.places,
       enemies: [
@@ -91,10 +113,13 @@ class EncounterRecord {
           EncounterEnemy(
             id: enemy.data.id,
             tier: enemy.data.boss == null ? enemy.data.tier : null,
+            drawnTier: enemy.data.boss == null
+                ? enemy.data.tier + enemy.promotion.tiers
+                : null,
             hp: enemy.stats.maxPv,
             damage: enemy.stats.might,
             coefficient: enemy.coefficient,
-            openTierSteps: enemy.openTierSteps,
+            softSteps: enemy.softSteps,
             isChampion: enemy.isChampion,
             xp: enemy.xpReward,
             gold: enemy.goldReward,
@@ -103,10 +128,10 @@ class EncounterRecord {
     );
   }
 
-  /// Les champs de l'événement `encounter`.
+  /// Les champs de l'événement `encounter` qui viennent de la rencontre ; le
+  /// journal y joint ceux de l'acte, [EncounterAct].
   Map<String, Object?> toJson() => {
     'nodeType': nodeType.name,
-    'm': coefficient,
     'reward': reward,
     'places': places,
     'enemies': [for (final e in enemies) e.toJson()],

@@ -4,7 +4,16 @@ Le service statique `MapGeneratorService.generateMap({floors = 10, maxWidth = 5}
 - **`MapNodeGenerator`** (Phase 1) : Instancie les nœuds et définit leurs types par défaut selon l'étage.
 - **`MapConnectionBuilder`** (Phase 2) : Établit les liaisons (Directed Acyclic Graph) entre les étages successifs.
 - **`MapValidator`** (Phase 3) : Valide et ajuste les quotas minimum/maximum de nœuds par type, et applique la règle anti-répétition de chemin (maximum 2 nœuds Repos ou Élite consécutifs).
-- **`MapContentPlacer`** (Phase 4) : Gère le placement conditionnel d'événements ou de nœuds spéciaux (comme l'échange de reliques ou le **Puits d'échange**), puis pose les boss du lieu sur les trois nœuds du sommet (`placeBosses`, vague 10 du bestiaire — [ADR-140](../_adr/ADR-140-les-boss.md)).
+- **`MapContentPlacer`** (Phase 4) : Gère le placement conditionnel d'événements ou de nœuds spéciaux (comme l'échange de reliques ou le **Puits d'échange**), puis pose les boss du lieu de l'acte sur les trois nœuds du sommet (`placeBosses` — [ADR-140](../_adr/ADR-140-les-boss.md)).
+
+**Le biome de l'acte s'ouvre avec sa carte** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) : une run
+avance par boucles de cinq biomes, un par acte.
+- **Première boucle** : l'ordre écrit dans `assets/data/encounters.json` (`loop.order`) — Forêt, Cimetière,
+  Donjon, Enfers, Abysses. **Les suivantes** : au hasard, tirées à l'ouverture de leur premier acte, jamais
+  le dernier biome de la boucle d'avant en premier.
+- **Un biome pas encore fait** (`loop.pending`) se joue dans la Forêt (`loop.standIn`), avec son décor et ses
+  boss ; la run garde pourtant le vrai nom. Rien ne l'affiche au joueur avant la vague 2 du chantier.
+- La carte elle-même — étages, nœuds, quotas — ne dépend pas du biome.
 
 **Phase 1 — Création des nœuds** :
 - Itère de l'étage 0 à `floors-1` (0 à 9).
@@ -17,7 +26,7 @@ Le service statique `MapGeneratorService.generateMap({floors = 10, maxWidth = 5}
 | 0 | 100% Combat (entrée obligatoire) |
 | `floors ~/ 2` (ex: 5) | **Chokepoint** : exactement 1 nœud de type `elite` (étage central dynamique) |
 | 8 (`floors-2`) | 100% `rest` (tous les nœuds de l'étage 8 sont de type repos) |
-| 9 (`floors-1`) | 3 nœuds de type `boss`, la récompense selon la position x ; chacun nomme un boss différent du lieu, mélangés à chaque acte, sans lien avec la récompense ([`_rules/02-5-2`](02-5-2-les-boss.md)) |
+| 9 (`floors-1`) | 3 nœuds de type `boss`, la récompense selon la position x ; chacun nomme un boss différent du lieu de l'acte, mélangés à chaque acte, sans lien avec la récompense ([`_rules/02-5-2`](02-5-2-les-boss.md)) |
 
 **Distribution probabiliste initiale** (pour les étages 1-4, 6-7) :
 | Type de Nœud | Probabilité |

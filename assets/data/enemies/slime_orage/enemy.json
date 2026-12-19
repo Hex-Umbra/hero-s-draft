@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/slime_orage/sprite.png",
   "shadowPath": "assets/data/enemies/slime_orage/sprite_shadow.png",
   "tier": 1,
+  "locations": ["forest"],
   "critChance": 5,
   "intents": [
     {

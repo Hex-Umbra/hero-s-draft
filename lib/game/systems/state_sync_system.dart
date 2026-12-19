@@ -259,8 +259,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     return born;
   }
 
-  /// La carte de [enemy] : un boss n'a pas de tier ; pour tout autre, une
-  /// marque absente est un bug de données.
+  /// La carte de [enemy] : un boss n'a pas de tier ; tout autre porte la marque
+  /// de son tier, monté de ceux qu'il a gravis (biomes, M33, M35), et une marque
+  /// absente est un bug de données.
   EnemyCard _cardFor(EnemyInstance enemy) {
     // La créature de sa phase (A12), que l'ennemi montre en naissant.
     final spritePath = enemy.data.spriteAt(enemy.phaseIndex).spritePath;
@@ -272,10 +273,11 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       );
     }
     final tier = enemy.data.tier;
-    final markPath = game.tierMarks.markFor(tier);
+    final climbed = enemy.promotion.tiers;
+    final markPath = game.tierMarks.shownFor(tier, climbed: climbed);
     if (markPath == null) {
       throw StateError(
-        "L'ennemi ${enemy.id} est du tier $tier, "
+        "L'ennemi ${enemy.id} est du tier $tier, monte de $climbed, "
         "dont aucune marque n'est declaree",
       );
     }

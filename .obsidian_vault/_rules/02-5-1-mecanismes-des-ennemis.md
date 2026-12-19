@@ -13,7 +13,7 @@ l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss
 > de cartes ; la liste `intents`, **exigée et non vide**, est le cycle, joué dans l'ordre. Un ennemi
 > ne porte que ce que la table `EnemyEffect.castable` admet ; tout le reste est refusé au chargement,
 > l'ancien format (`type`/`value` à la racine) compris. Chaque effet suit sa
-> famille — × m, × √m (le Poison et le Feu, B227) ou + k, ou tel qu'écrit — depuis la vague 7 ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)) ; la Puissance s'ajoute aux dégâts. Le nom affiché (« Attaque
+> famille — × m (et la hausse d'un ennemi promu), × √m (le Poison et le Feu, B227) ou + k, ou tel qu'écrit ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)) ; la Puissance s'ajoute aux dégâts. Le nom affiché (« Attaque
 > Lourde », « Défense », « Buff Puissance ») se lit sur le premier effet, après l'échelle, aux seuils
 > 6, 12 et 20 (`IntentKind`). Un ennemi sans intention n'existe plus. *Depuis la vague 5* : le cycle reste le défaut, mais une intention peut se tirer au poids ou sous condition
 > (ci-dessous, [ADR-130](../_adr/ADR-130-le-choix-d-intention.md)) ; *depuis la vague 6*, un
@@ -72,7 +72,7 @@ l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss
 >   or, ni *Frénésie*, ni relique « à chaque ennemi abattu » ; il compte parmi les vivants et retient la
 >   victoire ; sa fiche le dit (« 🔗 Invoqué »). Rien ne se lance si l'invocateur a déjà `max` invoqués
 >   vivants ou si le plateau compte six ennemis. Un invocateur mort laisse ses invoqués, orphelins. **Un
->   invoqué n'invoque pas** (refusé au registre). Sa place et son m : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3 et §7.
+>   invoqué n'invoque pas** (refusé au registre). Sa place, son m et sa promotion : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §11 et §13.
 > - **La meute** (`pack`, B176, B177). Un trait sans chance : `{ "type": "pack", "value": 1 }`. L'alpha
 >   gagne +1 Puissance par rat invoqué vivant, chaque rat invoqué +1 tant que son alpha vit, un orphelin
 >   0 ; **un rat libre n'a pas le trait**. 🐾 « +N » en vert en tête des statuts, la Puissance du moment ;

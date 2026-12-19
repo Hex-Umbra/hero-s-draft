@@ -88,7 +88,7 @@ void main() {
             ProviderContainer(overrides: [shippedEncounterRulesOverride()]);
         final combatController = container.read(combatProvider.notifier);
 
-        // Standard Node : l acte 1, m = 1 (C1, C3).
+        // Standard Node : l acte 1, au tier 1, m = 1 (M22).
         combatController.initializeCombat(1, MapNodeType.combat, [goblinData]);
         expect(combatController.currentState.enemies.length, 1);
 
@@ -101,20 +101,31 @@ void main() {
         expect(combatController.currentState.turnPhase, TurnPhase.player);
         expect(combatController.currentState.isCombatEnded, isFalse);
 
-        // Elite Node : seul, il est le champion, m = 1 x 1,5 x le poids du
-        // champion ; attaque 0,8 x m (B226)
+        // Elite Node : seul, il est le champion, et promu au tier 2 (M28) ; sa
+        // force est celle de ce tier, fois l elite et le poids du champion.
         combatController.initializeCombat(1, MapNodeType.elite, [goblinData]);
         final eliteGoblin = combatController.currentState.enemies.first;
+        final rules = container.read(encounterRulesProvider);
+        final weights = rules.strength;
         final crowned =
-            1.5 * container.read(encounterRulesProvider).championWeight;
+            (weights.levelWeight + weights.tierWeight * 2 + weights.actWeight) /
+                weights.divisor *
+                rules.nodeMultipliers.elite *
+                rules.championWeight;
+        final promotion = eliteGoblin.promotion;
+        expect(promotion.tiers, 1);
+        expect(eliteGoblin.coefficient, closeTo(crowned, 1e-9));
         // B235 : les PV suivent m entier.
-        expect(eliteGoblin.stats.maxPv, (20 * crowned).round());
-        // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
-        expect(eliteGoblin.stats.might, (5 * crowned * 0.8).round());
+        expect(eliteGoblin.stats.maxPv, (20 * crowned * promotion.hp).round());
+        // B226 : a l elite, la Puissance de frappe prend sa part de m.
+        expect(
+          eliteGoblin.stats.might,
+          (5 * crowned * rules.attackRatios.elite * promotion.attack).round(),
+        );
         expect(eliteGoblin.isChampion, isTrue);
 
-        // Boss Node : le boss seul, au m de l acte, sans multiplicateur de
-        // noeud (A5, A6).
+        // Boss Node : le boss seul, a sa propre force, 1 a l acte 1 (M29), sans
+        // multiplicateur de noeud (A5, A6).
         combatController.initializeCombat(
           1,
           MapNodeType.boss,
@@ -1909,7 +1920,8 @@ void main() {
         for (var i = 0; i < 6; i++) instance(slimeTest, id: 'vieux$i'),
       ]);
 
-      // L alpha de test est du tier 2 : il se tire a partir de l acte 6 (A7).
+      // L alpha de test prend deux places, ses Rats compris : l acte 6 en tire
+      // deux au moins.
       combat.initializeCombat(1, MapNodeType.combat, [alphaTest], act: 6);
 
       final opened = combat.currentState.enemies.first;
@@ -2640,8 +2652,8 @@ void main() {
           reason: 'une intention sans effet vers un allie efface la cible');
 
       // L'ouverture, à l'acte 10, où trois places au moins se tirent : à PV
-      // pleins, le renfort va à la brute la plus à gauche ; sans brute, le
-      // Coup de bâton.
+      // pleins, le renfort va à la brute qui frappe le plus fort, la plus à
+      // gauche de son tier ; sans brute, le Coup de bâton.
       var opened = 0;
       for (var i = 0; i < 50; i++) {
         combat.initializeCombat(
@@ -2658,7 +2670,11 @@ void main() {
             expect(support.intentTargetId, isNull);
           } else {
             expect(support.currentIntent, same(shamanBoost));
-            expect(support.intentTargetId, allies.first.id);
+            final strongest = [for (final e in allies) e.stats.might].reduce(max);
+            expect(
+              support.intentTargetId,
+              allies.firstWhere((e) => e.stats.might == strongest).id,
+            );
             opened++;
           }
         }

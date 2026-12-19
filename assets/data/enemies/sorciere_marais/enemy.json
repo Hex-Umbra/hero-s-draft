@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/sorciere_marais/sprite.png",
   "shadowPath": "assets/data/enemies/sorciere_marais/sprite_shadow.png",
   "tier": 3,
+  "locations": ["forest"],
   "critChance": 10,
   "intents": [
     {

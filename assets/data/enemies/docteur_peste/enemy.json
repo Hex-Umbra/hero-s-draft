@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/docteur_peste/sprite.png",
   "shadowPath": "assets/data/enemies/docteur_peste/sprite_shadow.png",
   "tier": 4,
+  "locations": ["forest"],
   "critChance": 10,
   "intents": [
     {

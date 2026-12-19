@@ -1,3 +1,5 @@
+import 'dart:math';
+
 /// Les marques de tier : l'écusson et les gemmes de chaque tier, exportés de
 /// `art_src/cadres/tier_<n>.aseprite` vers `assets/data/tier_marks/tier_<n>.png`
 /// (spec P-05, mise en scène, §4.2), lus dans le manifeste d'assets sans aucun
@@ -40,6 +42,12 @@ class TierMarkCatalog {
   /// Le chemin complet de la marque du [tier], ou `null` quand il n'en porte
   /// pas (A31).
   String? markFor(int tier) => _marks[tier];
+
+  /// Le chemin de la marque que montre un ennemi du tier naturel [tier] monté de
+  /// [climbed] tiers (biomes, M33, M35) : celle de leur somme, la plus haute du
+  /// catalogue au-delà ; `null` si elle manque.
+  String? shownFor(int tier, {required int climbed}) =>
+      markFor(min(tier + climbed, _marks.keys.fold(0, max)));
 
   /// Les chemins des marques, que le préchargement lit.
   Iterable<String> get paths => _marks.values;

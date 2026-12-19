@@ -52,10 +52,12 @@ sont barrées.
 > **Depuis la vague 7 du bestiaire, dans `main` depuis le 2026-12-09**
 > ([ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), A17 à A22), **chaque effet suit sa famille**,
 > lue dans la table `families` de `assets/data/encounters.json`, seule source, par type de `castable`
-> (et `statusId`) et par champ. `M / baseDamage` cède au **m** posé sur l'instance — celui de l'acte, × le
-> nœud, × 1,5 pour le champion (`champion.weight`), depuis le lot 2 ([ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) — ;
-> **k** compte les crans de tier ouvert au-dessus du sien, à l'acte de tier du nœud
-> ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §2 et §4).
+> (et `statusId`) et par champ. Le **m** est posé sur l'instance — la force tirée du niveau, du tier voulu et
+> de l'acte, × le nœud, × le poids du champion ([ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md)) — ;
+> **k** compte les crans atteints à l'acte même, au-dessus de ceux du tier naturel de l'ennemi
+> ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §5 et §6).
+> - **La hausse d'un promu** multiplie les familles attaque et PV, en un seul arrondi, d'un facteur à
+>   chacune par tier gravi ; les familles amortie et douce ne la prennent pas.
 > - **Famille attaque** — arrondi(valeur × m × ratio d'attaque du nœud), au moins 1 : la valeur de
 >   `damage` (B226, le playtest du 08/12). Le ratio se lit dans `attackRatios` : **1 au combat,
 >   0,8 à l'élite** ; ce produit est le **coefficient d'attaque** de l'instance. Depuis la vague 8
@@ -69,7 +71,7 @@ sont barrées.
 > - **Famille douce** — valeur + k : la valeur du Gel, de la Foudre et de la Puissance qu'un ennemi se donne ; la durée de la
 >   Faiblesse et de la Vulnérabilité.
 > - **Chez un boss et ses petits** (vague 10 — [ADR-140](../_adr/ADR-140-les-boss.md)), m est
->   celui de l'acte, sans nœud : la famille attaque vaut × m^0,5, la famille PV × m^2 ; les autres ne changent
+>   (niveau + acte) / 2, sans nœud : la famille attaque vaut × m^0,5, la famille PV × m^1,5 ; les autres ne changent
 >   pas. Un petit aux valeurs écrites chez le boss frappe de son `attack` au lieu de la valeur de sa fiche,
 >   en un seul arrondi.
 > - **Telle qu'écrite** : le vol de vie (un %), `steal_gold`, `summon`, la valeur de la Faiblesse et de la

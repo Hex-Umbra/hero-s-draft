@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/rat_alpha/sprite.png",
   "shadowPath": "assets/data/enemies/rat_alpha/sprite_shadow.png",
   "tier": 2,
+  "locations": ["forest"],
   "critChance": 10,
   "traits": [
     {

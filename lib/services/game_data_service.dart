@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../game/systems/encounter_system.dart';
 import '../models/data/charge_data.dart';
 import '../models/data/effect_icon_table.dart';
 import '../models/data/location_data.dart';
@@ -91,7 +93,7 @@ final EntitySource<ChargeData> chargeSource = EntitySource(
 /// Construit le registre complet : les entites et la courbe d XP depuis
 /// [bundle], l audio depuis `rootBundle`.
 ///
-/// **Unique declaration des onze sources du jeu.** Le provider de production
+/// **Unique declaration des douze sources du jeu.** Le provider de production
 /// et le registre des tests du tutoriel passent tous deux par ici : une
 /// seconde declaration serait une seconde verite, et c est exactement ce que
 /// ce chantier supprime.
@@ -183,10 +185,7 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     'assets/data/encounters.json',
     EncounterRulesData.fromJson,
   );
-  if (encounterRules != null) {
-    tierWeightFaults(enemies: enemies, rules: encounterRules)
-        .forEach(loader.fault);
-  }
+  tierLadderFaults(enemies: enemies).forEach(loader.fault);
 
   // Sans règles lisibles, la faute est déjà levée et le démarrage échouera :
   // la courbe se lit quand même, pour que ses propres fautes remontent avec
@@ -206,15 +205,33 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     EffectIconTable.fromJson,
   );
 
-  // Les lieux se lisent dans le manifeste, tout fichier compris : ce qui n est
-  // pas un PNG est refuse par le catalogue, pas ignore.
-  final locations = LocationCatalog.fromAssetKeys([
-    for (final asset in await loader.assetsMatching('assets/data/locations/*/*'))
-      asset.key,
+  // Les lieux : leurs noms dans `location.json`, leurs images dans le
+  // manifeste, tout fichier compris : ce qui n est ni l un ni l autre est
+  // refuse par le catalogue, pas ignore.
+  final locationData = await loader.loadAll<LocationData>([
+    EntitySource('assets/data/locations/*/location.json', LocationData.fromJson,
+        inject: (c) => {'id': c[0]}),
   ]);
+  final locations = LocationCatalog.fromAssetKeys(
+    [
+      for (final asset
+          in await loader.assetsMatching('assets/data/locations/*/*'))
+        asset.key,
+    ],
+    data: locationData,
+  );
   locations.faults.forEach(loader.fault);
   bossLocationFaults(enemies: enemies, locations: locations)
       .forEach(loader.fault);
+  enemyLocationFaults(
+    enemies: enemies,
+    locations: locations,
+    pending: encounterRules?.loop.pending ?? const [],
+  ).forEach(loader.fault);
+  if (encounterRules != null) {
+    biomeLoopFaults(loop: encounterRules.loop, locations: locations)
+        .forEach(loader.fault);
+  }
 
   // Les marques des tiers se lisent aussi dans le manifeste : un tier d'ennemi
   // sans marque est une faute.
@@ -254,20 +271,29 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   );
 }
 
-/// Les fautes des tiers sans acte d'ouverture (spec P-05 vague 7, C10) : un
-/// ennemi dont le tier dépasse le nombre d'actes d'ouverture de [rules] plus
-/// un ne serait jamais tiré. Un boss n'a pas de tier : il y échappe.
-List<String> tierWeightFaults({
-  required List<EnemyData> enemies,
-  required EncounterRulesData rules,
-}) {
-  final tiers = rules.tierOpeningActs.length + 1;
-  return [
-    for (final enemy in enemies)
-      if (enemy.boss == null && enemy.tier > tiers)
-        'assets/data/enemies/${enemy.id}/enemy.json : tier ${enemy.tier} '
-            'sans acte d ouverture dans assets/data/encounters.json',
-  ];
+/// Les fautes de l'échelle des tiers (biomes, vague 1, K4), lue sur les ennemis
+/// qui se tirent : du tier 1 au plus haut, un tier sans ennemi, ou dont aucun ne
+/// tient en une place, empreinte comprise. Le tirage qui voudrait ce tier ne
+/// trouverait personne.
+List<String> tierLadderFaults({required List<EnemyData> enemies}) {
+  final drawable = enemies.where(EncounterSystem.isDrawable).toList();
+  final top = drawable.fold(0, (top, enemy) => max(top, enemy.tier));
+  final faults = <String>[];
+  for (var tier = 1; tier <= top; tier++) {
+    final held = drawable.where((enemy) => enemy.tier == tier);
+    if (held.isEmpty) {
+      faults.add(
+        'assets/data/enemies/ : aucun ennemi du tier $tier, les tiers se '
+        'suivent sans trou jusqu au tier $top',
+      );
+    } else if (held.every((e) => EncounterSystem.footprint(e).places > 1)) {
+      faults.add(
+        'assets/data/enemies/ : aucun ennemi du tier $tier ne tient en une '
+        'place, il en faut un au moins',
+      );
+    }
+  }
+  return faults;
 }
 
 /// Les fautes des marques de tier (spec P-05, mise en scène, §4.2) : un tier
@@ -299,6 +325,62 @@ List<String> bossLocationFaults({
     for (final id in known)
       if (!enemies.any((enemy) => enemy.boss == id))
         'assets/data/locations/$id : aucun boss, il en faut un au moins',
+  ];
+}
+
+/// Les fautes des biomes des ennemis (biomes, vague 1, L10) : un ennemi
+/// ordinaire sans biome, un biome en attente dans [pending], que rien ne
+/// jouerait, un biome dont le lieu n'est pas dans [locations]. Un boss et un
+/// ennemi invoqué seulement ne se tirent pas : ils y échappent.
+List<String> enemyLocationFaults({
+  required List<EnemyData> enemies,
+  required LocationCatalog locations,
+  required List<String> pending,
+}) {
+  final known = {for (final location in locations.locations) location.id};
+  return [
+    for (final enemy in enemies)
+      if (enemy.boss == null && !enemy.summonedOnly) ...[
+        if (enemy.locations.isEmpty)
+          'assets/data/enemies/${enemy.id}/enemy.json : `locations` est '
+              'exigée, les biomes où il vit',
+        for (final id in enemy.locations)
+          if (pending.contains(id))
+            'assets/data/enemies/${enemy.id}/enemy.json : vit dans `$id`, un '
+                'biome en attente dans assets/data/encounters.json'
+          else if (!known.contains(id))
+            'assets/data/enemies/${enemy.id}/enemy.json : vit dans `$id`, un '
+                'lieu absent de assets/data/locations/',
+      ],
+  ];
+}
+
+/// Les fautes entre la boucle des biomes et les dossiers des lieux (biomes,
+/// vague 1, L4) : un biome de l'ordre sans lieu et hors de l'attente, un biome
+/// en attente qui a son lieu, un lieu que l'ordre ne nomme pas et qui ne se
+/// jouerait jamais, un remplaçant sans lieu.
+List<String> biomeLoopFaults({
+  required BiomeLoop loop,
+  required LocationCatalog locations,
+}) {
+  const file = 'assets/data/encounters.json';
+  const folder = 'assets/data/locations';
+  final known = {for (final location in locations.locations) location.id};
+  return [
+    for (final id in loop.order)
+      if (!known.contains(id) && !loop.pending.contains(id))
+        '$file : `$id`, biome de "loop.order" sans dossier dans $folder/ ni '
+            'ligne dans "loop.pending"',
+    for (final id in loop.pending)
+      if (known.contains(id))
+        '$file : `$id`, en attente dans "loop.pending", a son dossier dans '
+            '$folder/',
+    for (final id in known)
+      if (!loop.order.contains(id))
+        '$folder/$id : lieu absent de "loop.order" dans $file',
+    if (!known.contains(loop.standIn))
+      '$file : `${loop.standIn}`, le remplaçant de "loop.standIn", n\'a pas de '
+          'dossier dans $folder/',
   ];
 }
 
@@ -487,18 +569,4 @@ final chargeCatalogProvider = Provider<ChargeCatalog>(
   (ref) =>
       ref.watch(gameDataLoaderProvider).valueOrNull?.charges ??
       const ChargeCatalog.empty(),
-);
-
-/// Le lieu courant, ou `null` tant que le registre n'est pas chargé : les
-/// écrans gardent alors leur fond d'origine (spec P-05, vague 2, B76).
-final currentLocationProvider = Provider<LocationAssets?>(
-  (ref) => ref.watch(gameDataLoaderProvider).valueOrNull?.locations.current,
-);
-
-/// Les boss du lieu courant, dont chaque carte d'acte tire ses nœuds de boss ;
-/// vide tant que le registre n'est pas chargé : aucun nœud ne nomme alors de
-/// boss.
-final currentBossIdsProvider = Provider<List<String>>(
-  (ref) =>
-      ref.watch(gameDataLoaderProvider).valueOrNull?.currentBossIds ?? const [],
 );

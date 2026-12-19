@@ -1,0 +1,6 @@
+# Archive — livraison sortie de `activeContext.md` le 2026-12-19
+
+Rotation de la section « 3 dernières livraisons » de `_memory_bank/activeContext.md` : la vague 1 des
+biomes y est entrée, la vague 8 du bestiaire en est sortie. Ligne conservée **verbatim**, jamais réécrite.
+
+3. **Bestiaire, vague 8 — le soutien et le tier 4** (2026-12-12, dans `main` depuis le 2026-12-13 ; B237 à B244, B248, B266 à B268) — **partie 1** : un effet d'intention vise un allié (`"target": "ally"`) par un sélecteur en donnée (`most_wounded`, `strongest`, `minLost`), le soin `heal` et la Puissance donnée et leurs familles, la cible choisie à l'annonce et redésignée à chaque écriture de l'état (`SupportRules`), `has_target`, trois effets par intention, le médaillon à droite de la barre de la cible, le « +N », l'éditeur ; **partie 2** : les six ennemis du tier 4 en donnée, avec leurs sprites — 29 ennemis. Méthode allégée, [fichier de lot](../../docs/chantiers/chantier_bestiaire/spec/vague_8_tier_4_lourd_spec.md) lourd — [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md), [_rules/02-5](../_rules/02-5-bestiaire.md). Clôture : à l'[historique des releases](progress.md#4-historique-des-releases-10-dernières).

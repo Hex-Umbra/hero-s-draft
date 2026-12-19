@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/gobelin/sprite.png",
   "shadowPath": "assets/data/enemies/gobelin/sprite_shadow.png",
   "tier": 1,
+  "locations": ["forest"],
   "critChance": 10,
   "intents": [
     {

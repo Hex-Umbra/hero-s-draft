@@ -16,6 +16,7 @@ import 'package:roguelike_card_game/services/map/map_content_placer.dart';
 import 'package:roguelike_card_game/services/map_generator_service.dart';
 
 import 'intent_fixtures.dart';
+import 'shipped_data.dart';
 
 /// Le choix des boss d'un acte, gardé avec la carte : trois noeuds de boss,
 /// un boss par noeud, et le `bossId` qui fait l'aller-retour de la sauvegarde.
@@ -185,28 +186,29 @@ void main() {
           intents: [attackIntent(5)],
         );
 
-    GameDataRegistry registry({
-      LocationCatalog? locations,
-      List<EnemyData>? enemies,
-    }) =>
-        GameDataRegistry(
-          enemies: enemies ??
-              [
-                enemy('rat'),
-                enemy('mere', boss: 'foret'),
-                enemy('roi', boss: 'foret'),
-                enemy('liche', boss: 'crypte'),
-              ],
+    GameDataRegistry registry() => GameDataRegistry(
+          enemies: [
+            enemy('rat'),
+            enemy('mere', boss: 'foret'),
+            enemy('roi', boss: 'foret'),
+            enemy('liche', boss: 'crypte'),
+          ],
           heroes: const [],
           cards: const [],
           events: const [],
           passives: const [],
           relics: const [],
           forgeUpgrades: const [],
-          locations: locations ??
-              LocationCatalog.fromAssetKeys(
-                const ['assets/data/locations/foret/combat.png'],
-              ),
+          encounterRules: shippedEncounterRules(
+            loop: {
+              'order': ['foret', 'crypte'],
+              'pending': ['crypte'],
+              'standIn': 'foret',
+            },
+          ),
+          locations: LocationCatalog.fromAssetKeys(
+            const ['assets/data/locations/foret/combat.png'],
+          ),
         );
 
     const paladin = HeroData(
@@ -227,15 +229,13 @@ void main() {
       return container;
     }
 
-    test('les boss du lieu courant, et eux seuls', () {
-      expect(registry().currentBossIds, unorderedEquals(['mere', 'roi']));
+    test('les boss d un lieu, et eux seuls', () {
+      expect(registry().bossIdsOf('foret'), unorderedEquals(['mere', 'roi']));
+      expect(registry().bossIdsOf('crypte'), ['liche']);
     });
 
-    test('un registre sans lieu n a aucun boss', () {
-      expect(
-        registry(locations: const LocationCatalog.empty()).currentBossIds,
-        isEmpty,
-      );
+    test('sans lieu, aucun boss', () {
+      expect(registry().bossIdsOf(null), isEmpty);
     });
 
     test('la run neuve pose un boss par noeud, tires de la reserve', () async {

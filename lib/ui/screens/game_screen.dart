@@ -8,6 +8,7 @@ import '../../game/heros_draft_game.dart';
 import '../../game/controllers/champion_reveal_guard_controller.dart';
 import '../../game/controllers/debug_run_controller.dart';
 import '../../game/controllers/run_controller.dart';
+import '../../game/controllers/run_location_providers.dart';
 import '../../game/controllers/deck_controller.dart';
 import '../../game/controllers/combat_controller.dart';
 import '../../game/controllers/reward_controller.dart';
@@ -304,7 +305,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             gameData.enemies,
             act: runState.act,
             bossId: runState.currentNodeBossId,
-            location: gameData.locations.current?.id,
+            location: ref.read(currentLocationProvider)?.id,
           );
     });
 

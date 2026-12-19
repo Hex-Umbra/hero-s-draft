@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/chaman_orc/sprite.png",
   "shadowPath": "assets/data/enemies/chaman_orc/sprite_shadow.png",
   "tier": 4,
+  "locations": ["forest"],
   "critChance": 10,
   "intents": [
     {

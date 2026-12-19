@@ -158,7 +158,7 @@ void main() {
         attackRatio: 1.5,
         hpExponent: 2,
         attackExponent: 0.5,
-        openTierSteps: 3,
+        softSteps: 3,
         isBoss: true,
       ).copyWith(id: 'K');
       pose([boss]);
@@ -171,9 +171,33 @@ void main() {
         slime.stats.might,
         slimeDetache.attackAt(1, boss.attackCoefficient),
       );
-      expect(slime.openTierSteps, 3);
+      expect(slime.softSteps, 3);
       expect(slime.isBoss, isFalse);
       expect(slime.rank, EnemyRank.normal);
+    });
+
+    // 🔒 M35 : un entrant a recu la force de celui qui l'appelle, et monte
+    // d'autant de tiers que lui.
+    test('🔒 la promotion de celui qui l appelle, aux valeurs propres (M35)',
+        () {
+      const promotion = EnemyPromotion(tiers: 2, hp: 1.7, attack: 2.1);
+      final caller = CombatController.scaledEnemy(
+        roiTest,
+        families: shippedEncounterRules().families,
+        coefficient: 2,
+        promotion: promotion,
+      ).copyWith(id: 'K');
+      pose([caller]);
+
+      setPv('K', caller.stats.maxPv * 74 ~/ 100);
+
+      final slime = only('slime_test');
+      expect(slime.promotion, same(promotion));
+      expect(slime.stats.maxPv, (slimeDetache.maxHp * 2 * 1.7).round());
+      expect(
+        slime.effectiveIntent!.lead.effect.value,
+        (slimeDetache.attack * 2 * 2.1).round(),
+      );
     });
 
     test('deux encoches d un coup : deux entrants, dans l ordre', () {

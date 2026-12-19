@@ -7,6 +7,7 @@
   "spritePath": "assets/data/enemies/necromancien_novice/sprite.png",
   "shadowPath": "assets/data/enemies/necromancien_novice/sprite_shadow.png",
   "tier": 3,
+  "locations": ["forest"],
   "critChance": 10,
   "intents": [
     {

@@ -39,6 +39,8 @@ la décision ci-dessous et sa formule des PV, 1 + 0,7 × (m − 1), se lisent av
 
 **Amendé le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : le boss — `nodeMultipliers.boss`, `attackRatios.boss`, `tiers.nodeActOffsets.boss` et `boss.minPlace` sont retirés ; un nœud de boss n'ouvre que sur un boss, au m de l'acte, PV × m² et coups × √m (B307). Sa récompense, × 2, reste.
 
+**Remplacé en partie le 2026-12-19 par [ADR-143](ADR-143-la-difficulte-par-niveau.md)** (vague 1 du chantier des biomes, livrée sur la branche `feat/v0.7.1-moteur-des-biomes`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le m par acte et sa pente (point 2), l'acte de tier, l'ouverture, le fondu et le vieillissement des tiers, l'avance de trois actes de l'élite (point 5), les blocs `coefficient` et `tiers` (point 1). Le niveau de l'acte, le tier tiré et l'acte donnent la force d'un ennemi. **Restent valables** : les places, la récompense et son partage, les multiplicateurs de nœud, l'ennemi seul.
+
 ### Contexte
 
 Quatre playtests du 08/12 sur la partie 1 de la vague ont amendé ADR-134 trois fois (B226 à B228) sans

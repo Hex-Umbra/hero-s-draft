@@ -43,6 +43,11 @@ class EnemyData implements AudioSource {
   /// sur tout autre.
   final String? headPath;
 
+  /// Les biomes où il vit, par l'id de leur lieu, distincts (biomes, vague 1,
+  /// L10) : exigés au registre d'un ennemi ordinaire (`enemyLocationFaults`),
+  /// vides pour un boss et pour un [summonedOnly], que rien ne tire.
+  final List<String> locations;
+
   /// Vrai s'il n'entre qu'invoqué : jamais tiré à la composition.
   final bool summonedOnly;
 
@@ -107,6 +112,7 @@ class EnemyData implements AudioSource {
     this.critChance = 0,
     this.boss,
     this.headPath,
+    this.locations = const [],
     this.summonedOnly = false,
     this.feminineFr = false,
     this.place = 1.0,
@@ -139,6 +145,7 @@ class EnemyData implements AudioSource {
         critChance = source.critChance,
         boss = source.boss,
         headPath = source.headPath,
+        locations = source.locations,
         summonedOnly = source.summonedOnly,
         feminineFr = source.feminineFr,
         place = source.place,
@@ -259,7 +266,8 @@ class EnemyData implements AudioSource {
 
   /// Refuse `boss` qui n'est pas un lieu, `tier`, `place` et `summonedOnly: true`
   /// sur un boss, un boss
-  /// sans `headPath`, `headPath` sur un ennemi ordinaire,
+  /// sans `headPath`, `headPath` sur un ennemi ordinaire, des `locations`
+  /// fautives ou sur un ennemi que rien ne tire (`_readLocations`),
   /// `summonedOnly` ou `feminine_fr` qui n'est pas un booléen, `xp` et `gold`,
   /// que la table de récompense remplace (C13), un ennemi sans intention (A10) ;
   /// une faute d'intention remonte nommée par l'ennemi et l'indice de
@@ -323,6 +331,7 @@ class EnemyData implements AudioSource {
         throw FormatException('`$id` : `$field` est un booléen');
       }
     }
+    final locations = _readLocations(id, json, isBoss: boss != null);
     final rawIntents = json['intents'];
     if (rawIntents is! List || rawIntents.isEmpty) {
       throw FormatException(
@@ -424,6 +433,7 @@ class EnemyData implements AudioSource {
       critChance: json['critChance'] as int? ?? 0,
       boss: boss as String?,
       headPath: head as String?,
+      locations: locations,
       summonedOnly: json['summonedOnly'] as bool? ?? false,
       feminineFr: json['feminine_fr'] as bool? ?? false,
       place: rawPlace.toDouble(),
@@ -433,6 +443,33 @@ class EnemyData implements AudioSource {
       traits: traits,
       sfx: json['sfx'] as String?,
     );
+  }
+
+  /// Les biomes de [json] (biomes, vague 1, L10) : aucun sans la clé
+  /// `locations`, que le registre exige d'un ennemi ordinaire ; sinon une liste
+  /// non vide d'ids distincts, refusée sur un boss et sur un `summonedOnly`.
+  static List<String> _readLocations(
+    String id,
+    Map<String, dynamic> json, {
+    required bool isBoss,
+  }) {
+    if (!json.containsKey('locations')) return const [];
+    if (isBoss || json['summonedOnly'] == true) {
+      throw FormatException(
+        '`$id` : `locations` n\'a pas de sens sur un boss ni sur un '
+        '`summonedOnly`, que le tirage ignore',
+      );
+    }
+    final raw = json['locations'];
+    if (raw is! List ||
+        raw.isEmpty ||
+        raw.any((location) => location is! String || location.isEmpty) ||
+        raw.toSet().length != raw.length) {
+      throw FormatException(
+        '`$id` : `locations` est une liste non vide d\'ids de lieux, distincts',
+      );
+    }
+    return List.unmodifiable(raw.cast<String>());
   }
 
   /// Les phases de [json] (bestiaire, vague 6, A1 à A3, A9) : aucune sans la

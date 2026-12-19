@@ -75,6 +75,8 @@ Chacun ne change que de Statut.
 
 **Amendé le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : l'ennemi au préfixe `boss_`, à ses stats écrites, quitte le moteur ; un boss se dit par `boss: "<lieu>"` et suit sa propre courbe.
 
+**Amendé le 2026-12-19 par [ADR-143](ADR-143-la-difficulte-par-niveau.md)** (vague 1 du chantier des biomes, livrée sur la branche `feat/v0.7.1-moteur-des-biomes`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : k se lit à l'acte même, sur le tier naturel de l'ennemi, et non plus à l'acte de tier du nœud ; le journal n'assouplit plus ses cibles qu'à l'acte 1 (B221).
+
 ### Contexte
 
 Le budget d'un combat lisait le héros — sa puissance mesurée contre une puissance attendue, son niveau,

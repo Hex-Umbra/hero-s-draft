@@ -9,6 +9,7 @@
   "spritePath": "assets/data/enemies/squelette/sprite.png",
   "shadowPath": "assets/data/enemies/squelette/sprite_shadow.png",
   "tier": 2,
+  "locations": ["forest"],
   "critChance": 10,
   "intents": [
     {

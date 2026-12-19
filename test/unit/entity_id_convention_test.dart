@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Le nom de fichier EST l id (§6.1 de la spec), sauf pour `class.json` et
-/// `enemy.json`, dont l id vient du repertoire parent.
+/// Le nom de fichier EST l id (§6.1 de la spec), sauf pour `class.json`,
+/// `enemy.json` et `location.json`, dont l id vient du repertoire parent.
 ///
 /// La casse compte : le poste de dev est Windows (NTFS insensible a la
 /// casse), la CI est `ubuntu-latest`, et les cibles web/Android sont
@@ -36,7 +36,9 @@ Iterable<File> _entityFiles() sync* {
 String _idOf(File file) {
   final segments = file.uri.pathSegments;
   final name = segments.last;
-  if (name == 'class.json' || name == 'enemy.json') {
+  if (name == 'class.json' ||
+      name == 'enemy.json' ||
+      name == 'location.json') {
     return segments[segments.length - 2];
   }
   return name.substring(0, name.length - '.json'.length);
@@ -55,7 +57,8 @@ void main() {
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
-  test('le nom de fichier est l id, ou le repertoire parent pour class/enemy', () {
+  test('le nom de fichier est l id, ou le repertoire parent pour '
+      'class/enemy/location', () {
     final offenders = <String>[];
 
     for (final file in _entityFiles()) {

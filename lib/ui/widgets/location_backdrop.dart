@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../game/controllers/run_location_providers.dart';
 import '../../game/systems/decor_fit.dart';
 import '../../models/data/location_data.dart';
-import '../../services/game_data_service.dart';
 
 /// Le décor du lieu courant derrière un écran (spec P-05, vague 2, §5.8) :
 /// sans image pour [screen], le [fallback] ; sinon l'image, posée comme celle
