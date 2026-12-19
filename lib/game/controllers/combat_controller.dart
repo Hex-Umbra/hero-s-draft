@@ -146,9 +146,9 @@ class CombatController extends Notifier<CombatState> {
   }
 
   /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C13) et ouvre le
-  /// combat : le m ne lit que l'acte et le nœud, jamais le héros. [bossId] est
-  /// le boss que le nœud de boss nomme ; nul, inconnu ou d'un autre lieu que
-  /// [location], il se tire parmi ceux du lieu.
+  /// combat : la force d'un ennemi ne lit que l'acte, son tier et le nœud,
+  /// jamais le héros. [bossId] est le boss que le nœud de boss nomme ; nul,
+  /// inconnu ou d'un autre lieu que [location], il se tire parmi ceux du lieu.
   void initializeCombat(
     int level,
     MapNodeType? nodeType,

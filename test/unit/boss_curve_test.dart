@@ -21,27 +21,42 @@ import 'intent_fixtures.dart';
 import 'shipped_data.dart';
 import 'summon_fixtures.dart';
 
-/// La courbe d'un boss (bestiaire, vague 10, A6, A7, A10) : m de l'acte sans
-/// multiplicateur de nœud, PV et Armure à m^e₁, coup à m^e₂, Poison amorti,
-/// Gel + k sans décalage d'acte ; ses petits la prennent aussi. Exposants et m
-/// sont posés ici : aucun chiffre livré n'est affirmé.
+/// La courbe d'un boss (bestiaire, vague 10, A6, A7, A10 ; biomes, M29) : sa
+/// force est la somme du niveau et de l'acte, sans tier ni multiplicateur de
+/// nœud ; PV et Armure à m^e₁, coup à m^e₂, Poison amorti, Gel + k à l'acte
+/// même ; ses petits la prennent aussi. Poids, exposants et crans sont posés
+/// ici : aucun chiffre livré n'est affirmé.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const hpExponent = 3.0;
   const attackExponent = 0.25;
 
-  /// Les règles livrées, les exposants du boss posés par le test et un ratio
-  /// d'attaque et de PV bonus qu'un boss ne doit pas prendre.
+  /// Les règles livrées : le niveau, la courbe du boss et les crans posés par
+  /// le test, et un multiplicateur de nœud, un ratio d'attaque et de PV bonus
+  /// qu'un boss ne doit pas prendre.
   EncounterRulesData rulesWith({
     double hp = hpExponent,
     double attack = attackExponent,
   }) {
     final json = jsonDecode(File('assets/data/encounters.json').readAsStringSync())
         as Map<String, dynamic>;
-    (json['boss'] as Map<String, dynamic>)
-      ..['hpExponent'] = hp
-      ..['attackExponent'] = attack;
+    json['boss'] = {
+      'level': 3,
+      'act': 0.5,
+      'divisor': 4,
+      'hpExponent': hp,
+      'attackExponent': attack,
+    };
+    json['levels'] = {
+      'places': [1, 2, 2, 3, 5],
+      'perLoop': 2,
+    };
+    json['softSteps'] = {
+      'acts': [4, 7],
+      'step': 2,
+    };
+    (json['nodeMultipliers'] as Map<String, dynamic>)['normal'] = 3;
     (json['hpBonus'] as Map<String, dynamic>)['ratio'] = 0.5;
     (json['attackRatios'] as Map<String, dynamic>)['normal'] = 0.5;
     return EncounterRulesData.fromJson(json);
@@ -191,37 +206,38 @@ void main() {
   });
 
   group('la rencontre d un nœud de boss', () {
-    const act = 4;
+    EncounterShare shareAt(int act) => EncounterSystem.compose(
+          rules: rules,
+          pool: [species('mere', boss: 'foret'), species('rat')],
+          act: act,
+          isBoss: true,
+          bossId: 'mere',
+          random: Random(3),
+        ).enemies.single;
 
-    test('le boss nomme : m de l acte seul, ni ratio ni bonus, k a l acte meme',
-        () {
-      final mere = species('mere', boss: 'foret');
-      final encounter = EncounterSystem.compose(
-        rules: rules,
-        pool: [mere, species('rat')],
-        act: act,
-        isBoss: true,
-        bossId: 'mere',
-        random: Random(3),
-      );
-      final share = encounter.enemies.single;
+    // 🔒 M29 : la force d'un boss ne lit que le niveau et l'acte.
+    test('🔒 le boss nomme a la force du niveau et de l acte, sans tier ni '
+        'arrondi, ni multiplicateur, ni ratio, ni promotion (M29)', () {
+      // Acte 4, niveau 3 : (9 + 2) / 4. Acte 5, niveau 5 : (15 + 2,5) / 4.
+      // Acte 6, en seconde boucle, niveau 3 : (9 + 3) / 4.
+      for (final (act, m) in [(4, 2.75), (5, 4.375), (6, 3.0)]) {
+        final share = shareAt(act);
+        expect(share.coefficient, closeTo(m, 1e-9), reason: 'acte $act');
+        expect(share.attackRatio, 1);
+        expect(share.hpBonusRatio, 1);
+        expect(share.hpExponent, hpExponent);
+        expect(share.attackExponent, attackExponent);
+        expect(share.promotion.tiers, 0);
+        expect(share.hpCoefficient, closeTo(pow(m, hpExponent), 1e-9));
+        expect(share.attackCoefficient, closeTo(pow(m, attackExponent), 1e-9));
+      }
+    });
 
-      expect(share.coefficient, rules.coefficientAt(act));
-      expect(share.attackRatio, 1);
-      expect(share.hpBonusRatio, 1);
-      expect(share.hpExponent, hpExponent);
-      expect(share.attackExponent, attackExponent);
-      // Sans le decalage de 3 actes du noeud : 0 a l acte 4, un tier ouvert a
-      // l acte d ouverture.
-      expect(share.openTierSteps, 0);
-      final opening = rules.tierOpeningActs.first;
-      expect(
-        EncounterSystem.scale(rules, [mere], act: opening, isBoss: true)
-            .single
-            .openTierSteps,
-        rules.openStepsAt(1, opening),
-      );
-      expect(rules.openStepsAt(1, opening), greaterThan(0));
+    test('k se lit a l acte meme (K2)', () {
+      // Les crans aux actes 4 et 7, de 2 chacun.
+      for (final (act, k) in [(3, 0), (4, 2), (6, 2), (7, 4)]) {
+        expect(shareAt(act).openTierSteps, k, reason: 'acte $act');
+      }
     });
   });
 
@@ -266,7 +282,7 @@ void main() {
       );
       final boss = combat.currentState.enemies.single;
       expect(boss.isBoss, isTrue);
-      expect(boss.coefficient, rules.coefficientAt(5));
+      expect(boss.coefficient, closeTo(4.375, 1e-9));
 
       expect(combat.summon(boss.id), isTrue);
       final petit = combat.currentState.enemies

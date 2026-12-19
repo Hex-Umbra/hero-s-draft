@@ -90,8 +90,8 @@ class EnemyInstance {
   /// rôle par défaut.
   final PackRole? packRole;
 
-  /// m : le m de l'acte fois le multiplicateur du nœud, fois le poids du
-  /// champion s'il l'est (vague 7, lot 2, C3) ; ses PV et sa Puissance de
+  /// m : la force de son tier fois le multiplicateur du nœud, fois le poids du
+  /// champion s'il l'est (C3 ; biomes, M22) ; ses PV et sa Puissance de
   /// frappe en suivent, à leurs ratios. Un invoqué
   /// prend celui de son invocateur (A16) ; 1 hors d'une rencontre composée.
   final double coefficient;
@@ -161,8 +161,8 @@ class EnemyInstance {
   ) =>
       pow(1 + hpBonusRatio * (coefficient - 1), hpExponent) * promotion.hp;
 
-  /// k : les crans de tier ouvert au-dessus du sien, à l'acte de tier de son
-  /// nœud (C9) ; ce qu'ajoute une valeur douce.
+  /// k : les crans ouverts au-dessus de son tier naturel, à l'acte même (biomes,
+  /// K2, K3) ; ce qu'ajoute une valeur douce.
   final int openTierSteps;
 
   /// Le champion d'une élite (A12) : la marque que la partie 2 affiche.

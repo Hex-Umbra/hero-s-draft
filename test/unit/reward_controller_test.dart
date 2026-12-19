@@ -187,8 +187,8 @@ void main() {
           );
 
       /// Les ennemis [drawn] qu'un nœud de l'acte [act] pose, mis à
-      /// l'échelle comme le moteur les met, leur XP et leur or posés sur
-      /// l'instance.
+      /// l'échelle comme le moteur les met, à leur tier, leur XP et leur or
+      /// posés sur l'instance.
       List<EnemyInstance> shared(
         int act,
         List<EnemyData> drawn, {
@@ -197,7 +197,7 @@ void main() {
           [
             for (final part in EncounterSystem.scale(
               rules,
-              drawn,
+              [for (final enemy in drawn) (enemy: enemy, tier: enemy.tier)],
               act: act,
               isElite: isElite,
             ))

@@ -16,6 +16,7 @@ import 'package:roguelike_card_game/game/services/debug_actions.dart';
 import 'package:roguelike_card_game/game/systems/biome_rules.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/game/systems/enemy_trait_rules.dart';
+import 'package:roguelike_card_game/game/systems/tier_rules.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
@@ -378,12 +379,11 @@ void main() {
       }
     });
 
-    test('l ennemi du debug prend le m du noeud courant', () {
+    test('l ennemi du debug prend la force du noeud courant, au tier effectif '
+        'de l acte', () {
       final container = _startedRun();
       addTearDown(container.dispose);
       final a = freshGoblin();
-      // L elite de l acte 4 : m 1,6 x 1,5 = 2,4 ; 176 x 1,5 = 264 de
-      // recompense ; ses tiers lus a l acte 7.
       container.read(combatProvider.notifier).updateState(
             CombatState(
               enemies: [a],
@@ -398,17 +398,43 @@ void main() {
       expect(enemies.first.id, a.id);
       final spawned = enemies.last;
       expect(spawned.id, isNot(a.id));
-      // Seul, il prend le m du noeud, sans champion, et toute la recompense
-      // (C17).
-      expect(spawned.coefficient, closeTo(2.4, 1e-9));
+      // Seul, il prend la force du noeud, sans champion, et toute la
+      // recompense (C17) ; sous le plancher, il y est promu (L24).
+      final rules = shippedEncounterRules();
+      final floor = TierRules.floorAt(rules, 4);
+      expect(floor, greaterThan(goblinData.tier));
+      expect(goblinData.tier + spawned.promotion.tiers, floor);
+      final weights = rules.strength;
+      final m = (weights.levelWeight * TierRules.levelAt(rules, 4) +
+              weights.tierWeight * floor +
+              weights.actWeight * 4) /
+          weights.divisor *
+          rules.nodeMultipliers.elite;
+      expect(spawned.coefficient, closeTo(m, 1e-9));
       // B235 : les PV suivent m entier.
-      expect(spawned.stats.maxPv, 48); // 20 x 2,4
-      expect(spawned.stats.currentPv, 48);
-      // B226 : a l elite, la Puissance de frappe prend 0,8 de m.
-      expect(spawned.stats.might, 10); // 5 x 2,4 x 0,8 = 9,6
-      expect(spawned.openTierSteps, 1);
-      expect(spawned.xpReward, 264);
-      expect(spawned.goldReward, 69); // 264 x 0,26
+      expect(
+        spawned.stats.maxPv,
+        (goblinData.maxHp * m * spawned.promotion.hp).round(),
+      );
+      expect(spawned.stats.currentPv, spawned.stats.maxPv);
+      // B226 : a l elite, la Puissance de frappe prend sa part de m.
+      expect(
+        spawned.stats.might,
+        (goblinData.baseDamage *
+                m *
+                rules.attackRatios.elite *
+                spawned.promotion.attack)
+            .round(),
+      );
+      // k a l acte meme, sans l avance de l elite (K2).
+      expect(
+        spawned.openTierSteps,
+        rules.softSteps.acts.where((act) => act <= 4).length *
+            rules.softSteps.step,
+      );
+      final reward = rules.rewardAt(4) * rules.reward.nodeMultipliers.elite;
+      expect(spawned.xpReward, reward.round());
+      expect(spawned.goldReward, (reward * rules.reward.goldRate).round());
       expect(spawned.isChampion, isFalse);
       expect(spawned.currentIntent?.lead.effect.type, 'damage');
     });

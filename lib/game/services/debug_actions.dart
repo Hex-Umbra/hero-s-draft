@@ -346,9 +346,9 @@ class DebugActions {
   static const int maxEnemiesOnBoard = EncounterSystem.boardEnemies;
 
   /// Fait entrer un ennemi de [data] sur le plateau, intention tiree, a
-  /// l'echelle d'un ennemi seul au noeud courant : son m, sans champion, et
-  /// toute sa recompense (vague 7, lot 2, C17). Rien hors d'un combat en
-  /// cours, ni au-dela de [maxEnemiesOnBoard].
+  /// l'echelle d'un ennemi seul au noeud courant : la force de son tier
+  /// effectif (biomes, L24), sans champion, et toute la recompense du noeud
+  /// (C17). Rien hors d'un combat en cours, ni au-dela de [maxEnemiesOnBoard].
   static void spawnEnemy(RefReader read, EnemyData data) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);

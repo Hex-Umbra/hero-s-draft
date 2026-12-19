@@ -102,10 +102,11 @@ class RewardMultipliers {
   const RewardMultipliers(this.normal, this.elite, this.boss);
 }
 
-/// La courbe d'un boss (bestiaire, vague 10, A6, B307) : ses PV et son Armure
-/// suivent le m de l'acte élevé à [hpExponent], ses coups à [attackExponent] ;
-/// un ennemi ordinaire a 1 aux deux. Sa force (M29) est la somme du niveau et
-/// de l'acte, chacun fois son poids, sur [divisor] : un boss n'a pas de tier.
+/// La courbe d'un boss (bestiaire, vague 10, B307) : sa force (M29) est la
+/// somme du niveau et de l'acte, chacun fois son poids, sur [divisor], jamais
+/// arrondie : un boss n'a pas de tier. Ses PV et son Armure la suivent élevée à
+/// [hpExponent], ses coups à [attackExponent] ; un ennemi ordinaire a 1 aux
+/// deux.
 class BossCurve {
   final double levelWeight;
   final double actWeight;
@@ -273,7 +274,8 @@ class PromotionRules {
 }
 
 /// Les crans des familles douces (K2) : chaque acte de [acts] atteint en ouvre
-/// un, qui ajoute [step] à leurs valeurs.
+/// un, qui ajoute [step] à leurs valeurs ; un ennemi en a un de moins par tier
+/// naturel au-dessus du premier (K3).
 class SoftSteps {
   final List<int> acts;
   final int step;
@@ -395,8 +397,8 @@ class EncounterRulesData {
   /// Le déroulé de sa sélection à l'écran (B16).
   final ChampionRevealRules championReveal;
 
-  /// La courbe d'un boss (B307) : m de l'acte sans multiplicateur de nœud,
-  /// élevé à ces exposants.
+  /// La courbe d'un boss (B307, M29) : sa propre force, sans multiplicateur de
+  /// nœud, élevée à ces exposants.
   final BossCurve boss;
 
   /// Les actes où s'ouvrent les tiers 2, 3, … (A7) : le premier est celui du

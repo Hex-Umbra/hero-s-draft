@@ -131,43 +131,33 @@ void main() {
       intents: [attackIntent(8)],
     );
 
-    /// Un champion, et un ennemi d'escorte du meme fichier, a un noeud de
-    /// l'acte [act] : l'elite si [isElite], a son ratio d'attaque (B226).
+    /// Un champion, et un ennemi d'escorte du meme fichier, tires au tier
+    /// [tier], le leur par defaut, a un noeud de l'acte [act] : l'elite si
+    /// [isElite], a son ratio d'attaque (B226).
     ({EnemyInstance champion, EnemyInstance escort}) crowned(
       EnemyData data,
       int act, {
       bool isElite = false,
-      EnemyPromotion promotion = EnemyPromotion.none,
+      int? tier,
     }) {
+      final drawn = (enemy: data, tier: tier ?? data.tier);
       final shares = EncounterSystem.scale(
         rules,
-        [data, data],
+        [drawn, drawn],
         act: act,
         isElite: isElite,
         champion: 1,
       );
-      EnemyInstance enter(EncounterShare share) => CombatController.scaledShare(
-            EncounterShare(
-              data: share.data,
-              coefficient: share.coefficient,
-              attackRatio: share.attackRatio,
-              hpBonusRatio: share.hpBonusRatio,
-              openTierSteps: share.openTierSteps,
-              promotion: promotion,
-              isChampion: share.isChampion,
-              xp: share.xp,
-              gold: share.gold,
-            ),
-            families: rules.families,
-          );
+      EnemyInstance enter(EncounterShare share) =>
+          CombatController.scaledShare(share, families: rules.families);
       return (escort: enter(shares[0]), champion: enter(shares[1]));
     }
 
     test('un champion promu vaut l escorte du meme tier, promue comme lui', () {
-      const promotion = EnemyPromotion(tiers: 2, hp: 1.7, attack: 2.1);
       for (final isElite in [false, true]) {
         final (:champion, :escort) =
-            crowned(squelette, 7, isElite: isElite, promotion: promotion);
+            crowned(squelette, 7, isElite: isElite, tier: 4);
+        expect(champion.promotion.tiers, 2);
         final view = ChampionReveal.escortView(
           champion.copyWith(currentIntent: squelette.intents.single),
           rules,
@@ -179,9 +169,26 @@ void main() {
           escort.effectiveIntentOf(squelette.intents.single).lead.effect.value,
         );
         // L'escorte a bien pris la hausse : la vue ne l'egale pas par oubli.
-        final plain = crowned(squelette, 7, isElite: isElite).escort;
-        expect(escort.stats.maxPv, greaterThan(plain.stats.maxPv));
-        expect(escort.stats.might, greaterThan(plain.stats.might));
+        final plainHp = EnemyInstance.hpCoefficientOf(
+          escort.coefficient,
+          escort.hpBonusRatio,
+          escort.hpExponent,
+          EnemyPromotion.none,
+        );
+        final plainAttack = EnemyInstance.attackCoefficientOf(
+          escort.coefficient,
+          escort.attackRatio,
+          escort.attackExponent,
+          EnemyPromotion.none,
+        );
+        expect(
+          escort.stats.maxPv,
+          greaterThan((squelette.maxHp * plainHp).round()),
+        );
+        expect(
+          escort.stats.might,
+          greaterThan((squelette.baseDamage * plainAttack).round()),
+        );
       }
     });
 
@@ -290,7 +297,7 @@ void main() {
       );
       final shares = EncounterSystem.scale(
         rules,
-        [slime, slime],
+        [(enemy: slime, tier: 1), (enemy: slime, tier: 1)],
         act: 6,
         champion: 1,
       );
