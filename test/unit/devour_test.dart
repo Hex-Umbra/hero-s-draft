@@ -611,7 +611,6 @@ void main() {
       final tally = CombatTally(
         const EncounterRecord(
           nodeType: MapNodeType.boss,
-          coefficient: 1,
           reward: 0,
           places: 1,
           enemies: [],

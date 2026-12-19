@@ -129,19 +129,33 @@ def _nom_depuis(chemin: str, ident: str, noms: dict[str, str]) -> None:
 # Calculs
 
 
+FORMAT_AVANT, FORMAT_VAGUE_7, FORMAT_BIOMES = "avant", "vague 7", "biomes"
+
+
+def format_de(rencontre: dict) -> str:
+    """Le format d'un `encounter`, à la présence de ses clés, même nulles :
+    celui des biomes n'a plus de m d'acte."""
+    if "loop" in rencontre:
+        return FORMAT_BIOMES
+    return FORMAT_VAGUE_7 if "m" in rencontre else FORMAT_AVANT
+
+
 @dataclass
 class Combat:
-    """Une rencontre et son issue. Deux formats d'`encounter` : celui d'avant
-    la vague 7 du bestiaire (niveau d'ennemi, multiplicateurs, budget et prix)
-    et celui de la vague 7, `0.6.7` (m de l'acte, récompense, et par ennemi
-    son m, son k, champion, XP et or) : `vague_7` dit lequel."""
+    """Une rencontre et son issue. Trois formats d'`encounter`, que `format`
+    distingue : celui d'avant la vague 7 du bestiaire (niveau d'ennemi,
+    multiplicateurs, budget et prix) ; celui de la vague 7, `0.6.7` (m de
+    l'acte, récompense, et par ennemi son m, son k, champion, XP et or) ; celui
+    des biomes, `0.7.1` (le niveau, la boucle et la place de l'acte au lieu de
+    son m, et le tier sous lequel chaque ennemi est tiré). `level` est toujours
+    le niveau du héros."""
     act: int
     node: str | None
     node_type: str
     level: int | None
     places: int | None
     ennemis: list[dict]
-    vague_7: bool = False
+    format: str
     enemy_level: int | None = None
     hp_mult: float | None = None
     dmg_mult: float | None = None
@@ -149,6 +163,9 @@ class Combat:
     price: float | None = None
     power_ratio: float | None = None
     m_acte: float | None = None
+    niveau_acte: int | None = None
+    boucle: int | None = None
+    place: int | None = None
     recompense: float | None = None
     outcome: str | None = None
     turns: int | None = None
@@ -182,12 +199,13 @@ def combats_de(evenements: list[dict]) -> list[Combat]:
             courant = Combat(
                 act=e.get("act"), node=e.get("node"), node_type=e.get("nodeType", "?"),
                 level=e.get("level"), places=e.get("places", e.get("maxEnemies")),
-                ennemis=list(e.get("enemies") or []), vague_7="m" in e,
+                ennemis=list(e.get("enemies") or []), format=format_de(e),
                 enemy_level=e.get("enemyLevel"),
                 hp_mult=e.get("hpMultiplier"), dmg_mult=e.get("damageMultiplier"),
                 budget=budget.get("finalBudget"), price=e.get("price"),
                 power_ratio=budget.get("powerRatio"),
-                m_acte=e.get("m"), recompense=e.get("reward"),
+                m_acte=e.get("m"), niveau_acte=e.get("actLevel"), boucle=e.get("loop"),
+                place=e.get("loopPlace"), recompense=e.get("reward"),
             )
             combats.append(courant)
         elif courant is None:
@@ -465,9 +483,11 @@ def graphique_nombre(stats: dict[int, dict[str, dict]]) -> str:
 
 def _cellule_ennemis(c: Combat, noms: dict) -> list[str]:
     """Les colonnes par ennemi, une ligne par groupe d'ennemis identiques :
-    nom (★ = champion), tier, PV, dégâts, puis, au format de la vague 7, m,
-    k, XP et or."""
-    champs = ("id", "tier", "hp", "damage") + (("m", "k", "xp", "gold", "champion") if c.vague_7 else ())
+    nom (★ = champion), tier (« 1 → 3 » pour un promu), PV, dégâts, puis,
+    depuis la vague 7, m, k, XP et or."""
+    detaille = c.format != FORMAT_AVANT
+    champs = (("id", "tier", "drawnTier", "hp", "damage")
+              + (("m", "k", "xp", "gold", "champion") if detaille else ()))
     groupes: list[list] = []
     for en in c.ennemis:
         cle = tuple(en.get(ch) for ch in champs)
@@ -477,20 +497,35 @@ def _cellule_ennemis(c: Combat, noms: dict) -> list[str]:
                 break
         else:
             groupes.append([cle, 1])
-    colonnes: list[list[str]] = [[] for _ in range(8 if c.vague_7 else 4)]
+    colonnes: list[list[str]] = [[] for _ in range(8 if detaille else 4)]
     for cle, n in groupes:
         valeurs = dict(zip(champs, cle))
         etoile = " ★" if valeurs.get("champion") else ""
         colonnes[0].append(e(nom(noms, valeurs["id"])) + etoile + (f" ×{n}" if n > 1 else ""))
-        colonnes[1].append(e(valeurs["tier"] if valeurs["tier"] is not None else "—"))
+        colonnes[1].append(_tier_de(valeurs["tier"], valeurs["drawnTier"]))
         colonnes[2].append(nombre(valeurs["hp"], 0))
         colonnes[3].append(nombre(valeurs["damage"], 0))
-        if c.vague_7:
+        if detaille:
             colonnes[4].append(nombre(valeurs["m"], 2))
             colonnes[5].append(nombre(valeurs["k"], 0))
             colonnes[6].append(nombre(valeurs["xp"], 0))
             colonnes[7].append(nombre(valeurs["gold"], 0))
     return ["<br>".join(col) for col in colonnes]
+
+
+def _tier_de(naturel: int | None, tire: int | None) -> str:
+    """Le tier d'un ennemi, et celui sous lequel un promu est tiré ; un boss
+    n'en a pas, et les formats d'avant les biomes ne disent que le premier."""
+    if naturel is None:
+        return "—"
+    return e(naturel if tire in (None, naturel) else f"{naturel} → {tire}")
+
+
+def _acte_de(c: Combat) -> str:
+    """Le niveau de l'acte, sa boucle et sa place, au format des biomes."""
+    if c.niveau_acte is None:
+        return "—"
+    return f"{c.niveau_acte} (boucle {c.boucle}, place {c.place})"
 
 
 def _issue(c: Combat) -> str:
@@ -503,14 +538,16 @@ def _issue(c: Combat) -> str:
 
 ENTETES_AVANT = ("Niv. ennemi", "×PV", "×Dégâts", "Places", "Prix / budget", "Puissance")
 ENTETES_VAGUE_7 = ("m", "k", "XP", "Or", "Places", "m de l'acte", "Récompense")
+ENTETES_BIOMES = ("m", "k", "XP", "Or", "Places", "Niveau de l'acte", "Récompense")
+ENTETES = {FORMAT_AVANT: ENTETES_AVANT, FORMAT_VAGUE_7: ENTETES_VAGUE_7, FORMAT_BIOMES: ENTETES_BIOMES}
 
 
 def tableau_combats(combats: list[Combat], noms: dict) -> str:
     """Le tableau des combats d'un acte. Ses colonnes suivent le format du
     journal : un acte n'en mélange pas deux, une run non plus."""
-    vague_7 = any(c.vague_7 for c in combats)
+    format_acte = combats[0].format
     entetes = (("#", "Nœud", "Type", "Ennemis", "Tier", "PV", "Dégâts")
-               + (ENTETES_VAGUE_7 if vague_7 else ENTETES_AVANT)
+               + ENTETES[format_acte]
                + ("Issue", "Tours", "PV du héros", "Perdus", "Soins", "Pic"))
     lignes = []
     for i, c in enumerate(combats, 1):
@@ -522,8 +559,9 @@ def tableau_combats(combats: list[Combat], noms: dict) -> str:
         pertes = nombre(c.hp_lost, 0)
         if c.hp_paid:
             pertes += f" <span class=\"discret\">(dont {c.hp_paid} payés)</span>"
-        if vague_7:
-            propres = [*par_ennemi[4:], nombre(c.places, 0), nombre(c.m_acte, 2), nombre(c.recompense, 0)]
+        if format_acte != FORMAT_AVANT:
+            acte = _acte_de(c) if format_acte == FORMAT_BIOMES else nombre(c.m_acte, 2)
+            propres = [*par_ennemi[4:], nombre(c.places, 0), acte, nombre(c.recompense, 0)]
         else:
             prix = f"{nombre(c.price, 0)} / {nombre(c.budget, 0)}" if c.price is not None else "—"
             propres = [nombre(c.enemy_level, 0), nombre(c.hp_mult, 2), nombre(c.dmg_mult, 2),
@@ -532,8 +570,11 @@ def tableau_combats(combats: list[Combat], noms: dict) -> str:
                     _issue(c), nombre(c.turns, 0), heros, pertes, nombre(c.healed, 0), pic_texte]
         lignes.append(f'<tr class="type-{e(c.node_type)}">' + "".join(f"<td>{x}</td>" for x in cellules) + "</tr>")
     tete = "".join(f"<th>{h}</th>" for h in entetes)
-    note = ('<p class="note">★ champion d\'élite · m : le coefficient de l\'ennemi · k : les crans de tier ouverts · '
-            'XP et or : sa part de la récompense du nœud.</p>' if vague_7 else "")
+    promu = ("1 → 3 : un promu, son tier puis celui sous lequel il est tiré ; m est sans sa hausse · "
+             if format_acte == FORMAT_BIOMES else "")
+    note = (f'<p class="note">★ champion d\'élite · {promu}m : le coefficient de l\'ennemi · '
+            'k : les crans de tier ouverts · XP et or : sa part de la récompense du nœud.</p>'
+            if format_acte != FORMAT_AVANT else "")
     return (f'<div class="defile"><table class="combats"><thead><tr>{tete}</tr></thead>'
             f'<tbody>{"".join(lignes)}</tbody></table></div>{note}')
 

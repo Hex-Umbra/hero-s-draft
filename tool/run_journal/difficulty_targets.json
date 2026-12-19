@@ -45,28 +45,6 @@
         "boss": { "max": 0.50 },
         "margin": 0.03
       }
-    },
-    "2": {
-      "kill_death_ratio": { "all": { "min": 2 }, "margin": 0.5 },
-      "combat_turns": {
-        "combat": { "max": 4 },
-        "elite": { "max": 6, "alert": true },
-        "boss": { "max": 8, "alert": true },
-        "margin": 0.5
-      },
-      "never_acted": { "margin": 0.05 },
-      "wear": {
-        "combat": { "max": 0.15 },
-        "elite": { "max": 0.30 },
-        "boss": { "max": 0.50 },
-        "margin": 0.03
-      },
-      "peak": {
-        "combat": { "max": 0.25 },
-        "elite": { "max": 0.40 },
-        "boss": { "max": 0.50 },
-        "margin": 0.03
-      }
     }
   },
   "classes": {}

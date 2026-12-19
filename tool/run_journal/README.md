@@ -34,9 +34,10 @@ La page contient :
   - les ennemis, leur tier, leurs PV et leurs dégâts ;
   - l'issue, les tours, les PV du héros, les PV perdus et soignés, et le pic.
 
-  Les autres colonnes suivent le format du journal :
+  Les autres colonnes suivent le format du journal, que le script reconnaît aux clés de ses rencontres :
   - **avant la `0.6.7`** : niveau d'ennemi, multiplicateurs, places, prix et budget, rapport de puissance ;
-  - **depuis la `0.6.7`** : m, k, XP et or de chaque ennemi, champion marqué ★, places, m de l'acte, récompense ;
+  - **de la `0.6.7` à la `0.7.0`** (clé `m`) : m, k, XP et or de chaque ennemi, champion marqué ★, places, m de l'acte, récompense ;
+  - **depuis la `0.7.1`** (clé `loop`) : les mêmes colonnes, sauf que le niveau de l'acte, sa boucle et sa place remplacent son m, et que le tier d'un promu s'écrit « 1 → 3 », son tier naturel puis celui sous lequel il est tiré ;
 - **sous chaque tableau, les critères de la fin d'acte et l'économie de l'acte**. Les pastilles viennent du journal. Quand le journal n'en a pas (release, build web), elles sont recalculées avec `difficulty_targets.json`, par la même règle que le jeu ;
 - **puis les PV hors combat de l'acte**, par source (repos, boutique, événement, après combat, carte) : PV rendus, PV perdus, écart de PV max. Les journaux d'avant la `0.6.8` n'ont pas ces lignes.
 
@@ -54,6 +55,14 @@ Chaque événement est aussi écrit dans la console de debug, `[journal] ` suivi
 
 `run_start`, `encounter`, `turn_end`, `combat_end`, `choice`, `economy`, `act_end`, `run_end`. Leurs champs sont dans la table du plan (« Le format des événements ») et dans la spec, §5. Chaque ligne porte aussi un socle commun : numéro d'ordre, horodatage, identifiant de run, acte, niveau, nœud, type.
 
+Depuis la `0.7.1`, `encounter` n'a plus de `m` d'acte, et dit où se joue l'acte :
+
+- `biome` : le biome que l'ordre de la run nomme, même quand il n'est pas encore fait ; `location` : le lieu qui le joue ;
+- `loop` et `loopPlace` : la boucle et la place de l'acte, à partir de 1 ;
+- `actLevel` : le niveau de l'acte. `level`, dans le socle commun, reste le niveau du héros.
+
+Ces cinq clés sont toujours écrites, nulles quand l'acte ne se lit pas (sans registre, sans règles de rencontre ou sans lieu). Chaque ennemi garde `tier`, son tier naturel, et gagne `drawnTier`, le tier sous lequel il est tiré, sans plafond ; les deux sont nuls pour un boss. Le `m` d'un ennemi est sa force, sans la hausse de sa promotion ; ses `hp` et son `damage` la comptent.
+
 Depuis la `0.6.8`, `economy` a une quatrième ressource, `hp` : chaque mouvement des PV ou des PV max du héros **hors d'un combat ouvert** (repos, boutique, événement, montée de niveau, récompense d'après combat). Ses champs : `source`, `delta` (PV gagnés ou perdus), `balance` (PV après), `maxDelta` (écart de PV max) et `maxHp` (PV max après). Les PV d'un combat restent dans son `combat_end` ; ceux qui bougent pendant la récompense, avant la fin du nœud, ont la source `reward` et sont aussi dans le `hpEnd` de ce `combat_end`.
 
 Si le jeu est tué en cours d'écriture, la dernière ligne peut être tronquée : **l'ignorer à la lecture**.
@@ -63,7 +72,7 @@ Si le jeu est tué en cours d'écriture, la dernière ligne peut être tronquée
 Les cibles sont dans `tool/run_journal/difficulty_targets.json`, lues au lancement du jeu (relancer pour une valeur changée).
 
 - `criteria` : par critère, une entrée par **cellule** (`all`, un type de nœud `combat` / `elite` / `boss`, ou `last`), chacune avec `min` et/ou `max` (une borne absente ne borne pas de ce côté), plus la `margin` du critère : l'écart au-delà de la plage qui reste « à la limite » (orange) avant d'être « hors cible » (rouge). Une cellule marquée `"alert": true` ne donne jamais « hors cible » : tout écart donne le verdict « alerte » (orange, pastille d'avertissement). Les tours d'élite et de boss sont ainsi marqués.
-- `acts` : pour un acte donné, remplace l'entrée **entière** d'un critère ; une cellule absente de la surcharge n'a plus de cible à cet acte. Les actes 1 et 2 ne surchargent que cinq critères, pour ne garder que la borne du « trop dur » : le maximum de l'usure, des tours et du pic, le minimum du rapport tuer / mourir, et « jamais agi » sans cible. `armor_absorbed` et `power_ratio` y gardent leur cible de base.
+- `acts` : pour un acte donné, remplace l'entrée **entière** d'un critère ; une cellule absente de la surcharge n'a plus de cible à cet acte. Les cibles se rangent par acte, pas par niveau ni par boucle. Seul l'acte 1 est assoupli, et sur cinq critères, pour ne garder que la borne du « trop dur » : le maximum de l'usure, des tours et du pic, le minimum du rapport tuer / mourir, et « jamais agi » sans cible. `armor_absorbed` et `power_ratio` y gardent leur cible de base. L'acte 2, assoupli jusqu'à la `0.7.0`, se juge depuis aux cibles de base : la page recalcule avec elles les pastilles d'un journal plus ancien qui n'en porte pas.
 - `classes` : vide au départ. `classes.<id de la classe>` reprend les deux blocs `criteria` et `acts` ; une cible se cherche dans la classe et l'acte, puis la classe, puis l'acte, puis la base. La classe du run s'affiche dans l'onglet Journal. Remplir ce bloc est une décision du propriétaire.
 
 ## Ce que mesurent le pic et l'usure

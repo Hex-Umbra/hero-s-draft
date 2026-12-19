@@ -173,6 +173,7 @@ class CombatController extends Notifier<CombatState> {
     );
 
     CombatDebugLogger.logCombatInitialization(
+      rules: rules,
       act: act,
       nodeType: nodeType,
       encounter: encounter,

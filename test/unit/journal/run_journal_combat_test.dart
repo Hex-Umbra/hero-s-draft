@@ -7,8 +7,11 @@ import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart';
 import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
+import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
+import 'package:roguelike_card_game/models/data/location_data.dart';
 import 'package:roguelike_card_game/models/data/xp_curve_data.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
@@ -17,6 +20,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import '../enemy_phase_helper.dart';
 import '../intent_fixtures.dart';
+import '../shipped_data.dart';
 import 'journal_test_support.dart';
 import '../xp_curve_fixtures.dart';
 
@@ -127,25 +131,29 @@ void main() {
       run.completeCurrentNode();
     }
 
-    test('la rencontre porte le m de l acte, les places, et m, k, XP et or de '
-        'chaque ennemi', () {
+    test('la rencontre porte la recompense, les places, et les tiers, m, k, XP '
+        'et or de chaque ennemi, sans m d acte (L27)', () {
       combat.initializeCombat(1, MapNodeType.combat, [goblin]);
 
       final e = ofType('encounter').single;
       expect(e['nodeType'], 'combat');
-      // Le m de l acte 1, avant le noeud, et la recompense du noeud (C18).
-      expect(e['m'], 1.0);
+      expect(e.containsKey('m'), isFalse);
+      // La recompense du noeud (C18).
       expect(e['reward'], 28);
       expect(e['places'], 1);
       expect(e.containsKey('budget'), isFalse);
       expect(e.containsKey('enemyLevel'), isFalse);
       expect(e.containsKey('price'), isFalse);
+      // Sans registre charge, les cles de l acte sont la, nulles (L27).
+      expect(e, containsPair('loop', isNull));
+      expect(e, containsPair('actLevel', isNull));
       final enemies = (e['enemies'] as List).cast<Map<String, Object?>>();
       expect(enemies, hasLength(1));
       // Seul au combat de l acte 1 : m = 1, toute la recompense.
       expect(enemies.single, {
         'id': 'goblin',
         'tier': 1,
+        'drawnTier': 1,
         'hp': 20,
         'damage': 5,
         'm': closeTo(1, 1e-9),
@@ -156,7 +164,8 @@ void main() {
       });
     });
 
-    test('la rencontre d un boss ne porte pas de tier : un boss n en a pas', () {
+    test('la rencontre d un boss ne porte aucun des deux tiers : un boss n en a '
+        'pas', () {
       final mere = EnemyData(
         id: 'mere',
         maxHp: 100,
@@ -172,7 +181,9 @@ void main() {
       final enemies = (ofType('encounter').single['enemies'] as List)
           .cast<Map<String, Object?>>();
       expect(enemies.single['id'], 'mere');
-      expect(enemies.single['tier'], isNull);
+      for (final key in ['tier', 'drawnTier']) {
+        expect(enemies.single, containsPair(key, isNull));
+      }
     });
 
     test('la fin du tour du heros porte ses degats et ceux de l ennemi', () {
@@ -465,6 +476,124 @@ void main() {
       expect(sink.events.last['type'], 'run_end');
       expect(sink.events, hasLength(2));
       expect(container.read(runJournalProvider).combat, isNull);
+    });
+  });
+
+  group('RunJournal, l acte de la rencontre (biomes, L27)', () {
+    /// Deux biomes, le second sans lieu : le premier le joue. A l acte 4, la
+    /// seconde place de la boucle 2, au niveau 9 + 1.
+    final rules = EncounterRulesData.fromJson({
+      ...shippedEncounterRulesJson(
+        loop: {
+          'order': ['bois', 'tombes'],
+          'pending': ['tombes'],
+          'standIn': 'bois',
+        },
+      ),
+      'levels': {
+        'places': [1, 9],
+        'perLoop': 1,
+      },
+    });
+
+    /// Une rencontre de [goblin] a l acte 4, sur un registre qui porte
+    /// [registryRules] et, si [withLocation], le lieu du bois.
+    Future<(ProviderContainer, Map<String, Object?>)> encounterAtActFour({
+      required EncounterRulesData? registryRules,
+      bool withLocation = true,
+    }) async {
+      final sink = MemoryJournalSink();
+      final container = journalContainer(
+        sink: sink,
+        overrides: [
+          encounterRulesProvider.overrideWithValue(rules),
+          gameDataLoaderProvider.overrideWith(
+            (ref) async => GameDataRegistry(
+              enemies: [goblin],
+              heroes: const [],
+              cards: const [],
+              events: const [],
+              passives: const [],
+              relics: const [],
+              forgeUpgrades: const [],
+              encounterRules: registryRules,
+              locations: withLocation
+                  ? LocationCatalog.fromAssetKeys(
+                      const ['assets/data/locations/bois/combat.png'],
+                    )
+                  : const LocationCatalog.empty(),
+            ),
+          ),
+        ],
+      );
+      await container.read(gameDataLoaderProvider.future);
+      final run = container.read(runProvider.notifier)..startNewRun(paladin);
+      container.read(runJournalProvider.notifier).openRun();
+      for (var act = 1; act < 4; act++) {
+        run.advanceToNextWorld();
+      }
+      container
+          .read(combatProvider.notifier)
+          .initializeCombat(1, MapNodeType.combat, [goblin], act: 4);
+      return (
+        container,
+        sink.events.singleWhere((e) => e['type'] == 'encounter'),
+      );
+    }
+
+    test('elle porte le biome nomme par l ordre, le lieu qui le joue, la '
+        'boucle, la place et le niveau de l acte ; level reste celui du heros',
+        () async {
+      final (container, e) = await encounterAtActFour(registryRules: rules);
+
+      expect(e['act'], 4);
+      expect(e['biome'], 'tombes');
+      expect(e['location'], 'bois');
+      expect(e['loop'], 2);
+      expect(e['loopPlace'], 2);
+      expect(e['actLevel'], 10);
+      expect(e['level'], container.read(runProvider).heroStats.level);
+      expect(e['level'], isNot(e['actLevel']));
+    });
+
+    test('un promu porte son tier naturel et celui sous lequel il est tire, '
+        'sans plafond', () async {
+      final (container, e) = await encounterAtActFour(registryRules: rules);
+
+      final combat = container.read(combatProvider);
+      final drawn = [...combat.enemies, ...combat.pendingEnemies];
+      final enemies = (e['enemies'] as List).cast<Map<String, Object?>>();
+      expect(enemies.map((enemy) => enemy['tier']).toSet(), {goblin.tier});
+      expect(
+        enemies.map((enemy) => enemy['drawnTier']).toList()..sort(),
+        [for (final enemy in drawn) goblin.tier + enemy.promotion.tiers]
+          ..sort(),
+      );
+      for (final enemy in enemies) {
+        // Le plancher de l acte : un niveau sous le sien.
+        expect(enemy['drawnTier'], greaterThanOrEqualTo(9));
+      }
+    });
+
+    test('sans regles ou sans lieu, les cles de l acte sont nulles, et rien ne '
+        'leve', () async {
+      final (_, unruled) = await encounterAtActFour(registryRules: null);
+      final (_, nowhere) = await encounterAtActFour(
+        registryRules: rules,
+        withLocation: false,
+      );
+
+      for (final e in [unruled, nowhere]) {
+        for (final key in [
+          'biome',
+          'location',
+          'loop',
+          'loopPlace',
+          'actLevel',
+        ]) {
+          expect(e, containsPair(key, isNull));
+        }
+      }
     });
   });
 }
