@@ -433,6 +433,133 @@ void main() {
     );
   });
 
+  group('La promotion (biomes, M16, M26)', () {
+    // m = 2,5 et k = 2, la promotion loin de 1 sur chaque axe : chaque famille
+    // dit laquelle elle prend.
+    const promotion = EnemyPromotion(tiers: 2, hp: 1.7, attack: 2.1);
+    EnemyInstance promoted({
+      double attackRatio = 1,
+      double hpExponent = 1,
+      double attackExponent = 1,
+    }) =>
+        CombatController.scaledEnemy(
+          shipped('slime'),
+          coefficient: 2.5,
+          attackRatio: attackRatio,
+          hpExponent: hpExponent,
+          attackExponent: attackExponent,
+          openTierSteps: 2,
+          promotion: promotion,
+          families: registry.encounterRules!.families,
+        );
+
+    Map<String, dynamic> status(
+      String id,
+      int value, {
+      String target = 'hero',
+      bool lasts = true,
+    }) =>
+        {
+          'type': 'apply_status',
+          'statusId': id,
+          'value': value,
+          if (lasts) 'duration': 3,
+          'target': target,
+          if (target == 'ally') 'select': {'rule': 'strongest'},
+        };
+
+    test('PV, Armure et soins prennent une hausse, une seule fois et d un seul '
+        'arrondi', () {
+      final slime = promoted();
+      // 2,5 x 1,7 = 4,25 : une valeur de 3 fait 12,75 ; arrondie au m d'abord
+      // (8), elle ferait 14.
+      expect(slime.stats.maxPv, (slime.data.maxHp * 2.5 * 1.7).round());
+      expect(slime.stats.currentPv, slime.stats.maxPv);
+      expect(
+        valueOf(slime, {'type': 'armor', 'value': 3, 'target': 'self'}),
+        13,
+      );
+      expect(
+        valueOf(slime, {'type': 'heal', 'value': 3, 'target': 'self'}),
+        13,
+      );
+
+      // L'exposant est celui de m, pas celui de la hausse.
+      final curved = promoted(hpExponent: 2);
+      expect(
+        curved.stats.maxPv,
+        (curved.data.maxHp * 2.5 * 2.5 * 1.7).round(),
+      );
+      expect(
+        valueOf(curved, {'type': 'armor', 'value': 3, 'target': 'self'}),
+        (3 * 2.5 * 2.5 * 1.7).round(),
+      );
+    });
+
+    test('coups, Puissance et marques prennent l autre, une seule fois et d un '
+        'seul arrondi', () {
+      final slime = promoted();
+      // 2,5 x 2,1 = 5,25 : une valeur de 3 fait 15,75 ; arrondie au m d'abord
+      // (8), elle ferait 17.
+      expect(slime.stats.might, (slime.data.baseDamage * 2.5 * 2.1).round());
+      expect(
+        valueOf(
+          slime,
+          {'type': 'damage', 'value': 3, 'hits': 2, 'target': 'hero'},
+        ),
+        16,
+      );
+      expect(
+        valueOf(slime, {'type': 'damage', 'value': 7, 'target': 'hero'}),
+        (7 * 2.5 * 2.1).round(),
+      );
+      expect(valueOf(slime, status('mark', 3)), 16);
+      expect(valueOf(slime, status('might', 3, target: 'ally')), 16);
+
+      final curved = promoted(attackRatio: 0.8, attackExponent: 2);
+      expect(
+        valueOf(curved, status('mark', 3)),
+        (3 * 2.5 * 2.5 * 0.8 * 2.1).round(),
+      );
+    });
+
+    // 🔒 M26 : la hausse est celle des PV, de l'Armure et des coups.
+    test('🔒 Poison, Feu et effets doux ne la prennent pas (M26)', () {
+      final slime = promoted();
+      final plain = at('slime');
+      for (final effect in [
+        status('poison', 3),
+        status('burn', 2, lasts: false),
+        status('freeze', 2, lasts: false),
+        status('shock', 1, lasts: false),
+        status('might', 2, target: 'self'),
+        status('weakness', 1),
+        status('vulnerable', 1),
+      ]) {
+        final raised = effective(slime, effect).effect;
+        final written = effective(plain, effect).effect;
+        expect(raised.value, written.value, reason: '${effect['statusId']}');
+        expect(
+          raised.duration,
+          written.duration,
+          reason: '${effect['statusId']}',
+        );
+      }
+    });
+
+    test('neutre par defaut, et gardee par copyWith', () {
+      final plain = at('slime');
+      expect(plain.promotion.tiers, 0);
+      expect(plain.promotion.hp, 1);
+      expect(plain.promotion.attack, 1);
+
+      final copy = promoted().copyWith(loot: 1);
+      expect(copy.promotion, same(promotion));
+      expect(copy.hpCoefficient, closeTo(2.5 * 1.7, 1e-9));
+      expect(copy.attackCoefficient, closeTo(2.5 * 2.1, 1e-9));
+    });
+  });
+
   test('une table vide posee explicitement laisse chaque valeur telle '
       'qu ecrite, a m = 2,5 comme a k = 2', () {
     final plain = CombatController.scaledEnemy(

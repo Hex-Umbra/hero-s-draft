@@ -461,6 +461,26 @@ void main() {
       );
     });
 
+    // 🔒 M35 : un invoque a recu la force de son invocateur, et monte d'autant
+    // de tiers que lui.
+    test('🔒 l invoque recoit la promotion de son invocateur (M35)', () {
+      const promotion = EnemyPromotion(tiers: 2, hp: 1.7, attack: 2.1);
+      final summoner = CombatController.scaledEnemy(
+        summonerTest,
+        families: shippedEncounterRules().families,
+        coefficient: 2.5,
+        promotion: promotion,
+      ).copyWith(id: 'S');
+      pose([combat.rollIntent(summoner)]);
+
+      expect(combat.summon('S'), isTrue);
+
+      final summoned = byId(ids()[1]);
+      expect(summoned.promotion, same(promotion));
+      expect(summoned.stats.maxPv, (ratTest.maxHp * 2.5 * 1.7).round());
+      expect(summoned.stats.might, (ratTest.baseDamage * 2.5 * 2.1).round());
+    });
+
     test('le drapeau de boss de l invoque suit sa donnee, non le combat (A10)',
         () {
       // Un petit invoque dans un combat de boss a le rang ordinaire : la

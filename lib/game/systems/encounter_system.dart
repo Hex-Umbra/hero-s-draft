@@ -17,6 +17,7 @@ class EncounterShare {
     required this.attackRatio,
     required this.hpBonusRatio,
     required this.openTierSteps,
+    required this.promotion,
     required this.isChampion,
     required this.xp,
     required this.gold,
@@ -39,24 +40,34 @@ class EncounterShare {
   /// L'exposant de m sur sa frappe (B307) : 1, sauf un boss.
   final double attackExponent;
 
-  /// m^[attackExponent] fois [attackRatio] : ce que prennent ses dégâts et sa
-  /// Puissance de frappe.
+  /// m^[attackExponent] fois [attackRatio], fois la hausse de [promotion] : ce
+  /// que prennent ses dégâts et sa Puissance de frappe.
   double get attackCoefficient => EnemyInstance.attackCoefficientOf(
         coefficient,
         attackRatio,
         attackExponent,
+        promotion,
       );
 
   /// La part du bonus de PV qu'il prend de m (B228), celle des règles.
   final double hpBonusRatio;
 
-  /// (1 + [hpBonusRatio] × (m − 1))^[hpExponent] : ce que prennent ses PV.
-  double get hpCoefficient =>
-      EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio, hpExponent);
+  /// (1 + [hpBonusRatio] × (m − 1))^[hpExponent], fois la hausse de
+  /// [promotion] : ce que prennent ses PV.
+  double get hpCoefficient => EnemyInstance.hpCoefficientOf(
+        coefficient,
+        hpBonusRatio,
+        hpExponent,
+        promotion,
+      );
 
   /// k : les crans de tier ouvert au-dessus du sien, à l'acte de tier de son
   /// nœud (C9).
   final int openTierSteps;
+
+  /// Les tiers qu'il a gravis, et leur hausse (biomes, M26). Elle n'entre pas
+  /// dans le partage de la récompense.
+  final EnemyPromotion promotion;
 
   /// Le champion d'une élite (A12).
   final bool isChampion;
@@ -208,6 +219,7 @@ class EncounterSystem {
             hpExponent: rules.boss.hpExponent,
             attackExponent: rules.boss.attackExponent,
             openTierSteps: rules.openStepsAt(drawn[i].tier, act),
+            promotion: EnemyPromotion.none,
             isChampion: false,
             xp: (xp * coefficients[i] / total).round(),
             gold: (gold * coefficients[i] / total).round(),
@@ -220,6 +232,7 @@ class EncounterSystem {
             hpBonusRatio: rules.hpBonusRatio,
             openTierSteps:
                 openTierSteps(rules, drawn[i].tier, act, isElite: isElite),
+            promotion: EnemyPromotion.none,
             isChampion: i == champion,
             xp: (xp * coefficients[i] / total).round(),
             gold: (gold * coefficients[i] / total).round(),

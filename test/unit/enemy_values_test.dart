@@ -5,6 +5,7 @@ import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_values.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 
 import 'intent_fixtures.dart';
@@ -162,6 +163,35 @@ void main() {
         full.effectiveEffect(armor).effect.value,
       );
       expect(half.stats.maxPv, lessThan(full.stats.maxPv));
+    });
+
+    test('la promotion les hausse une fois, au meme arrondi que la part et m',
+        () {
+      const raised = EnemyValues(enemyId: 'araignee_test', maxHp: 8, attack: 7);
+      final enemy = CombatController.scaledValues(
+        raised,
+        species(),
+        families: families,
+        share: 0.6,
+        coefficient: 1.8,
+        promotion: const EnemyPromotion(tiers: 1, hp: 1.3, attack: 1.45),
+      );
+      // 8 x 0,6 x 1,8 = 8,64 et 7 x 0,6 x 1,8 = 7,56 : arrondis avant la
+      // hausse, 9 et 8 donneraient 12 et 12.
+      expect(enemy.stats.maxPv, 11);
+      expect(enemy.stats.might, 11);
+      expect(
+        enemy
+            .effectiveEffect(
+              EnemyEffect.fromJson(
+                {'type': 'damage', 'value': 5, 'target': 'hero'},
+              ),
+            )
+            .effect
+            .value,
+        11,
+      );
+      expect(enemy.promotion.tiers, 1);
     });
 
     test('un ennemi sans valeurs propres garde la valeur de son fichier', () {

@@ -505,6 +505,8 @@ void main() {
                   EnemyInstance.hpCoefficientOf(
                     2.4 * rules.championWeight,
                     rules.hpBonusRatio,
+                    1,
+                    EnemyPromotion.none,
                   ))
               .round(),
         );
@@ -950,10 +952,11 @@ void main() {
     test('le ratio livre vaut 1 : les PV suivent m entier (B235) ; a 0,7, ils '
         'ne prendraient que 0,7 du bonus de m', () {
       expect(rules.hpBonusRatio, 1);
-      expect(EnemyInstance.hpCoefficientOf(1, 0.7), 1);
-      expect(EnemyInstance.hpCoefficientOf(7, 0.7), closeTo(5.2, 1e-9));
-      expect(EnemyInstance.hpCoefficientOf(7, 1), 7,
-          reason: 'a 1, les PV suivent m entier');
+      double vitality(double m, double ratio) =>
+          EnemyInstance.hpCoefficientOf(m, ratio, 1, EnemyPromotion.none);
+      expect(vitality(1, 0.7), 1);
+      expect(vitality(7, 0.7), closeTo(5.2, 1e-9));
+      expect(vitality(7, 1), 7, reason: 'a 1, les PV suivent m entier');
 
       final drawn = EncounterSystem.alone(rules, brute, act: 4);
       final m = drawn.coefficient;

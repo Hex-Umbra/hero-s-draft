@@ -225,14 +225,21 @@ void main() {
       }
     });
 
-    test('l eclose annoncee est celle qui sort, a chaque part', () {
-      for (final pv in [100, 66, 33]) {
+    test('l eclose annoncee est celle qui sort, a chaque part, d un oeuf promu '
+        'aussi', () {
+      for (final (pv, promotion) in [
+        for (final pv in [100, 66, 33]) ...[
+          (pv, EnemyPromotion.none),
+          (pv, const EnemyPromotion(tiers: 2, hp: 1.7, attack: 2.1)),
+        ],
+      ]) {
         final egg = CombatController.scaledEnemy(
           oeufTest,
           families: shippedEncounterRules().families,
           coefficient: 1.8,
           hpExponent: 1.2,
           attackExponent: 0.5,
+          promotion: promotion,
         ).copyWith(id: 'E');
         pose([combat.rollIntent(egg)]);
         setPv('E', (byId('E').stats.maxPv * pv / 100).floor());
@@ -268,6 +275,29 @@ void main() {
       expect(born.stats.might, eclosion.attackAt(1, egg.attackCoefficient));
       expect(born.openTierSteps, 3);
       expect(born.coefficient, 1.8);
+    });
+
+    // 🔒 M35 : un eclos a recu la force de son oeuf, et monte d'autant de tiers
+    // que lui.
+    test('🔒 la promotion de l oeuf, aux valeurs propres (M35)', () {
+      const promotion = EnemyPromotion(tiers: 2, hp: 1.7, attack: 2.1);
+      final egg = CombatController.scaledEnemy(
+        oeufTest,
+        families: shippedEncounterRules().families,
+        coefficient: 1.8,
+        promotion: promotion,
+      ).copyWith(id: 'E');
+      pose([combat.rollIntent(egg)]);
+      playTurn();
+      playTurn();
+      final born = byId('E');
+      expect(born.data.id, 'eclose_test');
+      expect(born.promotion, same(promotion));
+      expect(born.stats.maxPv, (eclosion.maxHp * 1.8 * 1.7).round());
+      expect(
+        born.effectiveIntent!.lead.effect.value,
+        (eclosion.attack * 1.8 * 2.1).round(),
+      );
     });
   });
 

@@ -10,6 +10,31 @@ import 'data/encounter_rules_data.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
 
+/// La promotion d'un ennemi (biomes, M16, M26) : les tiers qu'il a gravis
+/// au-dessus du sien, et ce que cette montée ajoute à sa force. Un invoqué, un
+/// entrant de phase ou un éclos prend celle d'où il vient (M35).
+@immutable
+class EnemyPromotion {
+  /// Les tiers gravis : son tier naturel plus eux, le tier sous lequel il
+  /// combat.
+  final int tiers;
+
+  /// La hausse de ses PV et de la famille `hp`, déjà élevée à [tiers].
+  final double hp;
+
+  /// Celle de sa frappe et de la famille `attack`, déjà élevée à [tiers].
+  final double attack;
+
+  const EnemyPromotion({
+    required this.tiers,
+    required this.hp,
+    required this.attack,
+  });
+
+  /// Celle d'un ennemi tiré à son tier : elle ne change rien.
+  static const none = EnemyPromotion(tiers: 0, hp: 1, attack: 1);
+}
+
 @immutable
 class EnemyInstance {
   final String id;
@@ -83,26 +108,33 @@ class EnemyInstance {
   /// boss et ses petits ; un invoqué prend celui de son invocateur.
   final double attackExponent;
 
+  /// Sa promotion, posée à la composition comme m et k ; neutre par défaut.
+  final EnemyPromotion promotion;
+
   /// Son coup propre (bestiaire, vague 10, A8), déjà à l'échelle : il remplace
   /// la valeur d'un `damage` du fichier, que le debug réécrit sans l'effacer.
   /// Nul pour un ennemi qui joue ses coups tels qu'écrits.
   final int? ownAttack;
 
-  /// m^[attackExponent] fois [attackRatio] : sa Puissance de frappe est celle
-  /// du fichier fois ce coefficient, et la famille `attack` le lit.
+  /// m^[attackExponent] fois [attackRatio], fois la hausse de [promotion] : sa
+  /// Puissance de frappe est celle du fichier fois ce coefficient, et la
+  /// famille `attack` le lit.
   double get attackCoefficient => attackCoefficientOf(
         coefficient,
         attackRatio,
         attackExponent,
+        promotion,
       );
 
-  /// Le coefficient d'attaque d'un m, d'un ratio et d'un exposant.
+  /// Le coefficient d'attaque d'un m, d'un ratio, d'un exposant et d'une
+  /// promotion.
   static double attackCoefficientOf(
     double coefficient,
     double attackRatio,
     double attackExponent,
+    EnemyPromotion promotion,
   ) =>
-      pow(coefficient, attackExponent) * attackRatio;
+      pow(coefficient, attackExponent) * attackRatio * promotion.attack;
 
   /// La Puissance de frappe d'une espèce de [baseDamage] au coefficient
   /// d'attaque [attack] : au moins 1, sauf une espèce qui ne frappe jamais
@@ -113,20 +145,21 @@ class EnemyInstance {
   /// La part du bonus de PV qu'il prend de m (B228), 1 par défaut ; un invoqué prend celle de son invocateur.
   final double hpBonusRatio;
 
-  /// (1 + [hpBonusRatio] × (m − 1))^[hpExponent] : ses PV sont ceux du
-  /// fichier fois ce coefficient.
+  /// (1 + [hpBonusRatio] × (m − 1))^[hpExponent], fois la hausse de
+  /// [promotion] : ses PV sont ceux du fichier fois ce coefficient.
   double get hpCoefficient =>
-      hpCoefficientOf(coefficient, hpBonusRatio, hpExponent);
+      hpCoefficientOf(coefficient, hpBonusRatio, hpExponent, promotion);
 
-  /// Le coefficient de PV d'un m, d'un ratio de PV bonus (B228) et d'un
-  /// exposant : le fichier, plus [hpBonusRatio] du bonus que m lui donne, le
-  /// tout élevé à [hpExponent].
+  /// Le coefficient de PV d'un m, d'un ratio de PV bonus (B228), d'un exposant
+  /// et d'une promotion : le fichier, plus [hpBonusRatio] du bonus que m lui
+  /// donne, le tout élevé à [hpExponent], puis haussé de [promotion].
   static double hpCoefficientOf(
     double coefficient,
-    double hpBonusRatio, [
-    double hpExponent = 1,
-  ]) =>
-      pow(1 + hpBonusRatio * (coefficient - 1), hpExponent).toDouble();
+    double hpBonusRatio,
+    double hpExponent,
+    EnemyPromotion promotion,
+  ) =>
+      pow(1 + hpBonusRatio * (coefficient - 1), hpExponent) * promotion.hp;
 
   /// k : les crans de tier ouvert au-dessus du sien, à l'acte de tier de son
   /// nœud (C9) ; ce qu'ajoute une valeur douce.
@@ -234,9 +267,10 @@ class EnemyInstance {
 
   /// [effect], chaque champ à la famille de sa ligne — type, statut et cible
   /// (A17 ; vague 8, A6) : la famille PV vaut
-  /// arrondi(valeur × m^[hpExponent]), au moins 1 ; l'attaque,
-  /// arrondi(valeur × m^[attackExponent] × ratio) (B226) ; l'amortie,
-  /// arrondi(valeur × m^exposant) (B227) ; la douce, valeur + k ; telle
+  /// arrondi(valeur × m^[hpExponent] × hausse de PV), au moins 1 ; l'attaque,
+  /// arrondi(valeur × m^[attackExponent] × ratio × hausse d'attaque) (B226) ;
+  /// l'amortie, arrondi(valeur × m^exposant) (B227), et la douce, valeur + k,
+  /// ne prennent rien de [promotion] (biomes, M26) ; telle
   /// qu'écrite, ou sans famille, ou sans table, la valeur du fichier. Un coup
   /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`.
   EnemyEffect _byFamily(EnemyEffect effect) {
@@ -249,7 +283,10 @@ class EnemyInstance {
       if (own != null && type == 'damage' && field == 'value') return own;
       return switch (table.familyOf(type, statusId, field, ally: ally)) {
         EffectFamily.hp =>
-          max(1, (value * pow(coefficient, hpExponent)).round()),
+          max(
+            1,
+            (value * pow(coefficient, hpExponent) * promotion.hp).round(),
+          ),
         EffectFamily.attack => max(1, (value * attackCoefficient).round()),
         EffectFamily.damped =>
           max(1, (value * pow(coefficient, table.dampingExponent)).round()),
@@ -318,6 +355,7 @@ class EnemyInstance {
     this.hpBonusRatio = 1,
     this.hpExponent = 1,
     this.attackExponent = 1,
+    this.promotion = EnemyPromotion.none,
     this.ownAttack,
     this.openTierSteps = 0,
     this.isChampion = false,
@@ -384,6 +422,7 @@ class EnemyInstance {
       hpBonusRatio: hpBonusRatio ?? this.hpBonusRatio,
       hpExponent: hpExponent ?? this.hpExponent,
       attackExponent: attackExponent ?? this.attackExponent,
+      promotion: promotion,
       ownAttack: ownAttack ?? this.ownAttack,
       openTierSteps: openTierSteps ?? this.openTierSteps,
       isChampion: isChampion ?? this.isChampion,

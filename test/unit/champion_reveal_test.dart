@@ -137,6 +137,7 @@ void main() {
       EnemyData data,
       int act, {
       bool isElite = false,
+      EnemyPromotion promotion = EnemyPromotion.none,
     }) {
       final shares = EncounterSystem.scale(
         rules,
@@ -145,12 +146,44 @@ void main() {
         isElite: isElite,
         champion: 1,
       );
-      return (
-        escort: CombatController.scaledShare(shares[0], families: rules.families),
-        champion:
-            CombatController.scaledShare(shares[1], families: rules.families),
-      );
+      EnemyInstance enter(EncounterShare share) => CombatController.scaledShare(
+            EncounterShare(
+              data: share.data,
+              coefficient: share.coefficient,
+              attackRatio: share.attackRatio,
+              hpBonusRatio: share.hpBonusRatio,
+              openTierSteps: share.openTierSteps,
+              promotion: promotion,
+              isChampion: share.isChampion,
+              xp: share.xp,
+              gold: share.gold,
+            ),
+            families: rules.families,
+          );
+      return (escort: enter(shares[0]), champion: enter(shares[1]));
     }
+
+    test('un champion promu vaut l escorte du meme tier, promue comme lui', () {
+      const promotion = EnemyPromotion(tiers: 2, hp: 1.7, attack: 2.1);
+      for (final isElite in [false, true]) {
+        final (:champion, :escort) =
+            crowned(squelette, 7, isElite: isElite, promotion: promotion);
+        final view = ChampionReveal.escortView(
+          champion.copyWith(currentIntent: squelette.intents.single),
+          rules,
+        );
+
+        expect(view.maxPv, escort.stats.maxPv);
+        expect(
+          view.effectiveIntent!.lead.effect.value,
+          escort.effectiveIntentOf(squelette.intents.single).lead.effect.value,
+        );
+        // L'escorte a bien pris la hausse : la vue ne l'egale pas par oubli.
+        final plain = crowned(squelette, 7, isElite: isElite).escort;
+        expect(escort.stats.maxPv, greaterThan(plain.stats.maxPv));
+        expect(escort.stats.might, greaterThan(plain.stats.might));
+      }
+    });
 
     test('PV, Puissance et pastilles a m / 2,5 : ceux d un ennemi d escorte du '
         'meme tier, au ratio d attaque de l elite aussi (B226)', () {
@@ -243,6 +276,8 @@ void main() {
       final vitality = EnemyInstance.hpCoefficientOf(
         champion.coefficient / 4,
         champion.hpBonusRatio,
+        champion.hpExponent,
+        champion.promotion,
       );
       expect(view.maxPv, max(1, (slime.maxHp * vitality).round()));
     });

@@ -103,6 +103,7 @@ class CombatController extends Notifier<CombatState> {
           hpExponent: caller.hpExponent,
           attackExponent: caller.attackExponent,
           openTierSteps: caller.openTierSteps,
+          promotion: caller.promotion,
           isElite: caller.isElite,
         ),
       );
@@ -246,10 +247,10 @@ class CombatController extends Notifier<CombatState> {
     }
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
     // L'invoqué prend le m, le k et la table des familles de son
-    // invocateur, ses exposants de boss, et ne rapporte rien (A16, C13) : il ne
-    // compte pas dans le partage de la récompense. Son drapeau de boss suit sa
-    // donnée (A10), et il prend le rang d'élite de son invocateur, jamais celui
-    // de champion.
+    // invocateur, ses exposants de boss, sa promotion (M35), et ne rapporte
+    // rien (A16, C13) : il ne compte pas dans le partage de la récompense. Son
+    // drapeau de boss suit sa donnée (A10), et il prend le rang d'élite de son
+    // invocateur, jamais celui de champion.
     final enemies = [...state.enemies];
     _seatBeside(
       enemies,
@@ -262,6 +263,7 @@ class CombatController extends Notifier<CombatState> {
         hpExponent: summoner.hpExponent,
         attackExponent: summoner.attackExponent,
         openTierSteps: summoner.openTierSteps,
+        promotion: summoner.promotion,
         isBoss: link.enemy.boss != null,
         isElite: summoner.isElite,
         families: summoner.families,
@@ -322,9 +324,9 @@ class CombatController extends Notifier<CombatState> {
   /// fichier fois 1 + [hpBonusRatio] × (m − 1) (B228), Puissance de frappe
   /// fois m × [attackRatio] (B226), arrondis, au moins 1 ; PV et frappe sont
   /// élevés à [hpExponent] et [attackExponent], 1 hors d'un boss et de ses
-  /// petits (B307) ; sa marque de champion, son nœud d'élite, k, l'XP et l'or
-  /// posés tels quels. Sans intention : c'est l'entrée sur le plateau qui la
-  /// tire.
+  /// petits (B307), et haussés de [promotion] (biomes, M26), dans le même
+  /// arrondi ; sa marque de champion, son nœud d'élite, k, l'XP et l'or posés
+  /// tels quels. Sans intention : c'est l'entrée sur le plateau qui la tire.
   static EnemyInstance scaledEnemy(
     EnemyData data, {
     required EffectFamilyTable families,
@@ -334,6 +336,7 @@ class CombatController extends Notifier<CombatState> {
     double hpExponent = 1,
     double attackExponent = 1,
     int openTierSteps = 0,
+    EnemyPromotion promotion = EnemyPromotion.none,
     bool isChampion = false,
     int xpReward = 0,
     int goldReward = 0,
@@ -344,9 +347,14 @@ class CombatController extends Notifier<CombatState> {
       coefficient,
       attackRatio,
       attackExponent,
+      promotion,
     );
-    final vitality =
-        EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio, hpExponent);
+    final vitality = EnemyInstance.hpCoefficientOf(
+      coefficient,
+      hpBonusRatio,
+      hpExponent,
+      promotion,
+    );
     final int maxPv = max(1, (data.maxHp * vitality).round());
     return EnemyInstance(
       data: data,
@@ -364,6 +372,7 @@ class CombatController extends Notifier<CombatState> {
       hpExponent: hpExponent,
       attackExponent: attackExponent,
       openTierSteps: openTierSteps,
+      promotion: promotion,
       isChampion: isChampion,
       isElite: isElite,
       xpReward: xpReward,
@@ -390,6 +399,7 @@ class CombatController extends Notifier<CombatState> {
     double hpExponent = 1,
     double attackExponent = 1,
     int openTierSteps = 0,
+    EnemyPromotion promotion = EnemyPromotion.none,
     bool isBoss = false,
     bool isElite = false,
   }) {
@@ -403,13 +413,11 @@ class CombatController extends Notifier<CombatState> {
       hpExponent: hpExponent,
       attackExponent: attackExponent,
       openTierSteps: openTierSteps,
+      promotion: promotion,
       isBoss: isBoss,
       isElite: isElite,
     );
-    final maxPv = values.hpAt(
-      share,
-      EnemyInstance.hpCoefficientOf(coefficient, hpBonusRatio, hpExponent),
-    );
+    final maxPv = values.hpAt(share, scaled.hpCoefficient);
     final attack = values.attackAt(share, scaled.attackCoefficient);
     return scaled.copyWith(
       stats: scaled.stats.copyWith(maxPv: maxPv, currentPv: maxPv, might: attack),
@@ -442,6 +450,7 @@ class CombatController extends Notifier<CombatState> {
       hpBonusRatio: enemy.hpBonusRatio,
       hpExponent: enemy.hpExponent,
       attackExponent: enemy.attackExponent,
+      promotion: enemy.promotion,
     );
     return enemy.copyWith(
       data: born.data,
@@ -458,9 +467,9 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// Un ennemi tiré, à son échelle : [drawn] porte m, k, la marque de
-  /// champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance ; son
-  /// drapeau de boss suit sa donnée (A10).
+  /// Un ennemi tiré, à son échelle : [drawn] porte m, k, la promotion, la
+  /// marque de champion, l'XP et l'or, que [scaledEnemy] pose sur l'instance ;
+  /// son drapeau de boss suit sa donnée (A10).
   static EnemyInstance scaledShare(
     EncounterShare drawn, {
     required EffectFamilyTable families,
@@ -475,6 +484,7 @@ class CombatController extends Notifier<CombatState> {
         hpExponent: drawn.hpExponent,
         attackExponent: drawn.attackExponent,
         openTierSteps: drawn.openTierSteps,
+        promotion: drawn.promotion,
         isChampion: drawn.isChampion,
         xpReward: drawn.xp,
         goldReward: drawn.gold,

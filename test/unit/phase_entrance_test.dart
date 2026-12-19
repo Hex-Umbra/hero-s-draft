@@ -176,6 +176,30 @@ void main() {
       expect(slime.rank, EnemyRank.normal);
     });
 
+    // 🔒 M35 : un entrant a recu la force de celui qui l'appelle, et monte
+    // d'autant de tiers que lui.
+    test('🔒 la promotion de celui qui l appelle, aux valeurs propres (M35)',
+        () {
+      const promotion = EnemyPromotion(tiers: 2, hp: 1.7, attack: 2.1);
+      final caller = CombatController.scaledEnemy(
+        roiTest,
+        families: shippedEncounterRules().families,
+        coefficient: 2,
+        promotion: promotion,
+      ).copyWith(id: 'K');
+      pose([caller]);
+
+      setPv('K', caller.stats.maxPv * 74 ~/ 100);
+
+      final slime = only('slime_test');
+      expect(slime.promotion, same(promotion));
+      expect(slime.stats.maxPv, (slimeDetache.maxHp * 2 * 1.7).round());
+      expect(
+        slime.effectiveIntent!.lead.effect.value,
+        (slimeDetache.attack * 2 * 2.1).round(),
+      );
+    });
+
     test('deux encoches d un coup : deux entrants, dans l ordre', () {
       pose([king()]);
 
