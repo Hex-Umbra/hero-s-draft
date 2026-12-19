@@ -11,7 +11,7 @@ restent les places, la récompense, le nœud et les familles d'effets. Les boss 
 > **Un combat ne lit pas le héros, et il n'a pas de budget.** La force d'un ennemi vient du niveau de
 > l'acte, du tier tiré, de l'acte et du nœud ; ni la puissance du héros, ni son niveau, ni son deck n'y
 > entrent. **Tous les nombres ci-dessous sont des données de départ d'`assets/data/encounters.json`**,
-> calculées et pas encore jouées : le propriétaire les calibre avec le journal de run. La règle est la
+> calculées : le propriétaire les calibre avec le journal de run. La règle est la
 > forme, pas le chiffre ; en cas d'écart, le fichier fait foi.
 
 1. **Le niveau d'un acte** (M10 ; bloc `levels`). Une run avance par **boucles** de cinq actes, un biome

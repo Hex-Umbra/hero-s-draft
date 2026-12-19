@@ -80,7 +80,7 @@ Aucune décision de classe P ou D absente du fichier de lot : le filet n'a pas j
 
 ## 3. Les tests manuels
 
-[14 tests](2026-12-19-biomes-vague-1-tests-manuels.md), du plus risqué au moins risqué, chaque attendu chiffré vérifié dans le code. Résultats à remplir par le propriétaire.
+[14 tests](2026-12-19-biomes-vague-1-tests-manuels.md), du plus risqué au moins risqué, chaque attendu chiffré vérifié dans le code. **14 ✅ · 0 ❌ · 0 non testés**, le 19/12, validés d'un bloc par le propriétaire ; les onze points à juger sont gardés tels quels, sans réponse une à une.
 
 ## 4. Trouvé périmé, et pour la file
 

@@ -9,8 +9,8 @@ description: Difficulty by level (P-12, biomes wave 1; M10 to M19, M22, M25 to M
 ✅ Accepté — 2026-12-19 (P-12, les biomes ; décisions du propriétaire **M10 à M19, M22, M25 à M30 et
 M32 à M36** au [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 ;
 choix A2, A3, A7 et A8, §4). **Livrée sur la branche `feat/v0.7.1-moteur-des-biomes` — vague 1 du
-[chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), en attente du test, de la PR, de la
-fusion et du tag du propriétaire.** Partie 2 de la vague ;
+[chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), testée et validée par le
+propriétaire (14 sur 14), en attente de la fusion et du tag du propriétaire.** Partie 2 de la vague ;
 [fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_1_moteur_lourd_spec.md), lourd (Q1 à Q9,
 K2 à K5, L15 à L30 au §2 ; options écartées, §6) ;
 [compte rendu](../../docs/superpowers/reports/2026-12-19-biomes-vague-1-compte-rendu.md). Livrée avec
@@ -100,7 +100,7 @@ comparé 500 000 rencontres à la loi recalculée : aucun écart (compte rendu, 
 
 ### Conséquences
 
-- **Le début durcit beaucoup**, l'acte 4 surtout, calculé et pas encore joué : PV × 2,5 et coups × 3,6
+- **Le début durcit beaucoup**, l'acte 4 surtout, calculé : PV × 2,5 et coups × 3,6
   en moyenne par ennemi contre la `0.7.0`. C'est le premier réglage à juger.
 - **La fin n'est pas plus douce partout.** En moyenne, les ennemis ordinaires des actes 16 et 20 sont
   **plus durs** qu'en `0.7.0` ; aux actes 21 et 25, leurs PV et leurs coups sont plus bas. Les PV d'un boss, plus hauts

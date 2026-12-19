@@ -9,8 +9,8 @@ description: The biome as run data (P-12, biomes wave 1; M1, M2, M4, M21, M31; A
 ✅ Accepté — 2026-12-19 (P-12, les biomes ; décisions du propriétaire **M1, M2, M4, M21 et M31** au
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 ; choix A1, A4, A9
 et A10, §4 ; K1 du lot). **Livrée sur la branche `feat/v0.7.1-moteur-des-biomes` — vague 1 du
-[chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), en attente du test, de la PR, de la
-fusion et du tag du propriétaire.** Partie 1 de la vague ;
+[chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), testée et validée par le
+propriétaire (14 sur 14), en attente de la fusion et du tag du propriétaire.** Partie 1 de la vague ;
 [fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_1_moteur_lourd_spec.md), lourd (K1, L1 à
 L14 au §2 ; options écartées, §6). Livrée avec [ADR-143](ADR-143-la-difficulte-par-niveau.md). Leurs
 motifs ne se recopient pas ici.
