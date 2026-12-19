@@ -62,6 +62,19 @@
 - **Le Squelette existe en deux rangs, l'Araignée et les Slimes ont un boss en Forêt** : déplacer une famille coupe parfois un lien avec un boss déjà en jeu.
 - **La part tirée partout (M18) vaut 0 % en première boucle.** Pour la voir, il faut atteindre l'acte 6.
 
+### Ce que l'essai d'un second biome a montré
+
+À la fin de la vague 1, un Cimetière d'essai (trois espèces, un boss copié) a été ajouté dans une copie jetable, **sans toucher au code**. La marche qui en sort :
+
+1. **Le dossier** `assets/data/locations/graveyard/`, avec `location.json` (`name_fr`, `name_en`) et `combat.png`.
+2. **Retirer `graveyard` de `loop.pending`**, dans `assets/data/encounters.json` : le laisser quand le dossier existe est une faute de chargement.
+3. **`locations`** dans l'`enemy.json` de chaque créature déplacée ou partagée ; `"boss": "graveyard"` pour les trois boss, qui n'écrivent pas `locations`.
+4. `dart run tool/sync_assets.dart`.
+
+- **Un lieu sans aucune créature ordinaire se charge sans rien dire** : M19 fait venir toutes les autres d'ailleurs. À compter à la main.
+- **Trois espèces ne suffisent pas** : à l'acte 9, tombé sur le Cimetière d'essai, 45 % des ennemis de combat venaient du lieu, et aucun à l'élite. C'est l'argument à donner à la répartition (O7).
+- **Les tests à relever**, qui comptent ou nomment les ennemis livrés : `real_bundle_load_test`, `audio_catalogue_test`, `enemy_phase_data_test`, `enemy_intent_test`, et `flame_image_prefix_test` dès les nouveaux sprites.
+
 ## À arbitrer
 
 La répartition et les trois boss ont leur réponse avant l'ouverture. Reste le point 4 ci-dessus, visible, à poser sur maquette.

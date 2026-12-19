@@ -24,6 +24,8 @@ blanc du repos disparaît. **Amende [ADR-002](ADR-002-responsivite-dynamique-par
 ennemis quittent `scaleFactor`, que gardent le héros et la main. Chacun de ces deux ADR ne change que
 de Statut.
 
+**Point 6 amendé le 2026-12-19 par [ADR-144](ADR-144-le-biome-donnee-de-la-run.md)** (vague 1 du chantier des biomes, livrée sur la branche `feat/v0.7.1-moteur-des-biomes`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : le lieu n'est plus unique, il porte un `location.json` (ses noms), et `currentLocationProvider` suit le biome de l'acte.
+
 ### Contexte
 
 Une carte d'ennemi était une carte peinte entière, mise à l'échelle en continu par `scaleFactor`, au

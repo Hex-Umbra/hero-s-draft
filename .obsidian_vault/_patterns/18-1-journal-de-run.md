@@ -57,18 +57,23 @@ héros à un nœud, `EncounterRecord` la rencontre composée.
 
 **Les cibles, sans code** — `criteria` (par critère, par cellule, `min` et/ou `max`, une `margin` en
 deçà de laquelle un écart reste « à la limite ») ; `acts` (une surcharge d'acte remplace l'entrée entière
-d'un critère — les actes 1 et 2 ne surchargent que cinq critères, pour ne juger que le « trop dur »,
-B221) ; **`classes`** (vague 7, B214 : vide, une cible se cherche dans la classe et l'acte, puis la classe,
+d'un critère — seul l'acte 1 en a une, de cinq critères, pour ne juger que le « trop dur » ; celle de l'acte 2, B221,
+est partie avec M30) ; **`classes`** (vague 7, B214 : vide, une cible se cherche dans la classe et l'acte, puis la classe,
 puis l'acte, puis la base ; une clé inconnue est refusée ; la classe du run s'affiche dans l'onglet).
 Les verdicts (`Verdict`) : `in`, `edge` (orange), `out` (rouge) et, depuis la vague 7, **`alert`** — une
 cellule marquée `"alert": true` ne donne jamais « hors cible », tout écart y est orange avec une pastille
 d'avertissement (A30, S14).
 
-**La trace d'une rencontre** (vague 7, A34 ; lot 2, C18 — [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) :
-`EncounterRecord` et l'événement `encounter` écrivent `m` (celui de l'acte, avant le nœud), `reward` (la
-récompense du nœud), `places` et, par ennemi, `id`, `tier`, `hp`, `damage`, `m`, `k`, `champion`, `xp`,
-`gold` (`tier` nul pour un boss, que le rapport écrit « — », depuis la vague 10) ; l'onglet Journal du tiroir lit « m 1.60 » au lieu du budget — la même rencontre que
+**La trace d'une rencontre** ([ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md), M30) :
+`EncounterRecord` et l'événement `encounter` écrivent le biome et la position de l'acte — `biome` (celui de la
+run), `location` (le lieu qui le joue), `loop`, `loopPlace`, `actLevel`, toujours présents, nuls si l'acte ne se
+lit pas ; le `level` du socle reste celui du héros —, puis `reward`, `places` et, par ennemi, `id`, `tier` (le
+naturel), `drawnTier` (le voulu, sans plafond), `hp`, `damage`, `m` (sans la hausse d'un promu), `k`, `champion`,
+`xp`, `gold` ; les deux tiers sont nuls pour un boss, que le rapport écrit « — ». **L'événement n'a plus de `m`
+d'acte.** L'onglet Journal du tiroir lit « niveau · boucle, place » — la même rencontre que
 `CombatDebugLogger` imprime ([`_patterns/03-5`](03-5-combatdebuglogger-service-de-journalisation-m.md)).
+`tool/run_journal/analyse_journal.py` lit les trois formats : avec `loop` (`0.7.1` et après), avec le `m` de
+l'acte (`0.6.7` à `0.7.0`), et ceux d'avant.
 
 Tests : `test/unit/journal/` (`difficulty_targets_test.dart`, `act_report_rules_test.dart`,
 `journal_output_test.dart`, `run_journal_run_test.dart`, `run_journal_combat_test.dart`,

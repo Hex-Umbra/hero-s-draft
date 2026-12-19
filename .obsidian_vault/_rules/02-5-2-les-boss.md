@@ -1,7 +1,9 @@
 ### 2.5.2. Les Boss
 
 *Vague 10 du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0` — [ADR-140](../_adr/ADR-140-les-boss.md), B288 à B318 au
-[cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.35 à §1.37.* Qui
+[cadrage](../../docs/possible_upgrades/21-11-2026_cadrage_bestiaire_P05_Fable5.md) §1.35 à §1.37 ; leur
+courbe de force, [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md) ; le lieu d'un acte,
+[ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md).* Qui
 porte quoi, et à quelles valeurs : la table de [`_rules/02-5`](02-5-bestiaire.md). Le langage des
 intentions et les phases d'un ennemi ordinaire : [`_rules/02-5-1`](02-5-1-mecanismes-des-ennemis.md).
 
@@ -13,32 +15,39 @@ intentions et les phases d'un ennemi ordinaire : [`_rules/02-5-1`](02-5-1-mecani
 
 #### Le choix sur la carte
 
-- À la génération de la carte, les boss du lieu sont mélangés et posés **un par nœud** du dernier étage ;
+- À la génération de la carte, les boss du lieu qui joue le biome de l'acte (la Forêt, tant qu'un biome
+  n'est pas fait) sont mélangés et posés **un par nœud** du dernier étage ;
   s'il y en a moins que de nœuds, chacun paraît une fois avant tout doublon (B306). Le nom se garde avec
   la carte, sauvegarde comprise. Sans lien avec la récompense du nœud.
 - **La tête du boss tient lieu d'icône** (B314) : 84 px, 102 au survol, à pleine opacité dès le début de
   l'acte ; l'anneau seul dit si le nœud est atteignable. La récompense est une pastille à côté ;
   l'infobulle nomme le boss, au survol de la souris aussi.
-- Un nœud sans nom, ou au nom inconnu (une carte d'avant les boss), tire dans la réserve du lieu à
+- Un nœud sans nom, ou au nom inconnu, tire dans la réserve du lieu à
   l'entrée du combat, et garde son ancienne icône.
 
 #### La force d'un boss
 
-- **m est celui de l'acte, sans multiplicateur de nœud** ; PV et Armure × **m²**, coups × **√m** (B307 ;
-  `encounters.json`, bloc `boss`). Ni bonus de PV, ni ratio d'attaque. Les autres effets suivent leur
-  famille ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)) ; k se lit à l'acte même : 0 aux actes
-  1 à 5, 1 à l'acte 8. Un montant de départ se lit donc à l'acte 1.
+- **m = (niveau de l'acte + acte) / 2, sans tier, nœud ni promotion** (M29) ; PV et Armure × **m^1,5**,
+  coups × **√m**. Le niveau se lit en [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md)
+  §1 ; poids, diviseur et exposants sont des données de départ (`encounters.json`, bloc `boss`). Ni bonus de
+  PV, ni ratio d'attaque. Les autres effets suivent leur famille
+  ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)) ; k se lit à l'acte même : 0 aux actes
+  1 à 5, 1 aux actes 6 à 10. Un montant de départ se lit donc à l'acte 1.
 
   | Acte | 1 | 3 | 5 | 8 |
   |:---|---:|---:|---:|---:|
-  | PV de la Mère (120 écrits) | 120 | 235 | 389 | 1 080 |
-  | Sa Morsure (12 écrits) | 12 | 14 | 16 | 21 |
+  | m | 1 | 2,5 | 4 | 5,5 |
+  | PV de la Mère (120 écrits) | 120 | 474 | 960 | 1 548 |
+  | Sa Morsure (12 écrits) | 12 | 19 | 24 | 28 |
+
+- **Un boss a la même force à l'acte 5 et à l'acte 6** : la boucle recommence, le niveau recule d'un cran
+  quand l'acte avance d'un.
 
 - **Ses petits suivent la même courbe**, depuis leurs propres valeurs écrites chez le boss (`maxHp`,
-  `attack`), et non celles de leur fiche. Ils ont le rang d'un ennemi ordinaire : Gel à 3 points, riposte
+  `attack`), et non celles de leur fiche. Ils se lisent comme des ennemis ordinaires : Gel à 3 points, riposte
   au taux le plus bas (B296, B317). Le boss, lui, gèle à 6.
 - Il porte seul la récompense du nœud ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md)
-  §8) ; un petit ne rapporte rien. Le combat finit quand **tous** sont morts.
+  §12) ; un petit ne rapporte rien. Le combat finit quand **tous** sont morts.
 
 #### Ce que ses phases savent faire
 

@@ -15,23 +15,20 @@
 assets/data/
 ├── audio.json, patch_notes.json,   # à plat : documents de configuration, pas des catalogues
 │   xp_curve.json, effect_icons.json,
-│   encounters.json                 # les règles des rencontres (vague 7 du bestiaire, sur sa branche)
+│   encounters.json                 # les règles des rencontres et la boucle des biomes
 ├── cards/<id>.json                 # cartes neutres ; idem relics/, events/,
 │                                   #   forge_upgrades/, passives/, level_up_rewards/, charges/
 ├── cards/<passif>/<id>.json        # cartes de lot : le dossier est le passif (vague 5) ;
 │                                   #   neuf dossiers depuis la vague 8
-├── classes/<id>/{class.json, <id>.png, skills/<id>.json}
-├── enemies/<id>/{enemy.json, sprite.png}
-├── tier_frames.json, frames/tier_<n>.png   # les cadres des tiers (vague 2 du bestiaire)
-└── locations/<id>/{combat.png, window_<n>.png, …}   # un lieu, sans JSON : le répertoire le dit
+├── classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}
+├── enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}   # un boss ajoute head.png
+├── tier_marks/tier_<n>.png         # les marques de tier, lues dans le manifeste, sans JSON
+└── locations/<id>/{location.json, combat.png}   # un lieu : ses noms et son décor de combat
 ```
 
-*Depuis la mise en scène* (vague 3 bis du bestiaire, fusionnée dans `main` le 2026-11-30 par la PR #64 — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)), l'arbre devient :
-`enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}` (`shadowPath` obligatoire),
-`classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}` (`combatSprite`,
-`combatShadow` obligatoires), `tier_marks/tier_<n>.png` — l'écusson et les gemmes d'un tier, lus dans le
-manifeste sans JSON, un ennemi dont le tier n'a pas de marque refusé au chargement — au lieu de
-`tier_frames.json` et `frames/`, et `locations/<id>/{combat.png}` sans fonds de fenêtre (B101).
+Les ombres (`shadowPath`, `combatShadow`) et `combatSprite` sont obligatoires, et un ennemi dont le tier
+n'a pas de marque est refusé au chargement
+([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)).
 Le 2026-12-03, une classe gagne un `portrait.png` optionnel (`portraitSprite`, le héros de face pour les
 menus quand `combat.png` le montre de dos — [`_rules/02-2`](02-2-systeme-de-heros.md)).
 Depuis la vague 6 du bestiaire, sur sa branche, un dossier d'ennemi peut porter un second sprite et son
@@ -44,7 +41,11 @@ sans boss fait échouer le chargement. Un ennemi peut dire `summonedOnly` et `fe
 nom dans les phrases françaises.
 
 > [!NOTE]
-> **Les cadres de tier et les lieux** (vague 2 du bestiaire, fusionnée dans `main` par la PR #62 — [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md)) : `tier_frames.json` est un document plat obligatoire (cinq tiers ; un tier d'ennemi sans cadre fait échouer le démarrage), `locations/<id>/` un dossier d'images lu dans le manifeste, sans JSON, avec un seul lieu admis. Mécanisme : [`_patterns/17-00`](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8.
+> **Les lieux** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) : `location.json` porte `name_fr` et
+> `name_en`, rien d'autre que l'`id` ; plusieurs lieux sont admis. **Ajouter un biome** : son dossier, au moins
+> un boss qui le nomme, son id dans les `locations` de ses ennemis, et son id retiré de `loop.pending` dans
+> `encounters.json` — tout ensemble, le chargement refuse un état intermédiaire. Mécanisme :
+> [`_patterns/17-00`](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8.
 
 **Un fichier est éclaté s'il est un catalogue d'entités interchangeables ; il reste à plat
 s'il est un document de configuration unique** — [ADR-085](../_adr/ADR-085-regle-de-partage-catalogue-configuration.md).
@@ -60,20 +61,23 @@ de l'éditeur de contenu ; **à sa différence, son absence ou sa faute fait éc
 avec les fautes des entités.
 
 **`encounters.json`** (vague 7 du bestiaire, dans `main` depuis le 2026-12-09 —
-[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), schéma refait au lot 2 —
-[ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)) porte **les règles des rencontres** : la courbe
-du m par acte (`coefficient`), les multiplicateurs de nœud du m (`nodeMultipliers`), les ratios d'attaque
+[ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), schéma refait par
+[ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) puis
+[ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md)) porte **les règles des rencontres** : la boucle des
+biomes, ceux en attente et leur remplaçant (`loop`), le niveau de chaque place (`levels`), les parts de
+tiers (`tierTable`), le décalage de l'élite (`elite`), la part tirée de partout (`everywhere`), les poids de
+la force (`strength`), la hausse par tier gravi (`promotion`), les actes des crans (`softSteps`), les multiplicateurs de nœud du m (`nodeMultipliers`), les ratios d'attaque
 (`attackRatios`), l'amortissement (`damping`), le bonus de PV (`hpBonus`), le nombre de places
-(`places`), le champion et le déroulé de sa sélection (`champion`, `champion.reveal`), les deux exposants des boss (`boss`),
-les actes d'ouverture, les décalages de nœud et la courbe de vie des tiers (`tiers`), la table de
+(`places`), le champion et le déroulé de sa sélection (`champion`, `champion.reveal`), la force et les
+exposants des boss (`boss`), la table de
 récompense, ses multiplicateurs de nœud et ses taux (`reward`), et la table des familles d'effets
 (`families`) — règles : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Lu par
 `EncounterRulesData` (`lib/models/data/encounter_rules_data.dart`) et `encounterRulesProvider`, chargé
 **avant** `xp_curve.json`, dont la table se prolonge sur sa récompense ; hors de l'éditeur ; **son
 absence ou sa faute fait échouer le démarrage**, la clé nommée — une clé inconnue ou absente, une table
-de récompense qui recule ou dépasse la droite, des actes d'ouverture qui ne croissent pas, une pente qui
-recule, un effet de famille que `EnemyEffect.castable` ne connaît pas, un ennemi d'un tier sans acte
-d'ouverture, et, pour un effet des familles PV et douce, une valeur sous 1.
+de récompense qui recule ou dépasse la droite, un niveau qui baisse ou n'est pas un par biome, des parts de
+tiers dont la somme n'est pas 1, des actes de crans qui ne croissent pas, un biome sans dossier ni attente, un
+trou dans l'échelle des tiers, un effet de famille que `EnemyEffect.castable` ne connaît pas, et, pour un effet des familles PV et douce, une valeur sous 1.
 
 **Le schéma d'un ennemi perd `xp` et `gold`** (même vague, A24) : un `enemy.json` qui les porte est
 refusé au chargement, le revenu d'un ennemi suivant sa part de la récompense
@@ -133,9 +137,9 @@ AssetManifest.listAssets()  →  appariement par motif de chemin  →  loadStrin
 ```
 
 `loadGameDataRegistry(bundle)` (`lib/services/game_data_service.dart`) est l'**unique
-déclaration des onze sources du jeu** — la dixième, `cards/*/*.json`, celle des cartes de lot
-(vague 5) ; la onzième, `charges/*.json`, celle des charges élémentaires (vague 7, fusionnée dans `main` le 2026-11-18),
-que `chargeCatalogProvider` expose ; le provider de production et le registre des tests du
+déclaration des douze sources du jeu** — la dixième, `cards/*/*.json`, celle des cartes de lot
+(vague 5) ; la onzième, `charges/*.json`, celle des charges élémentaires, que `chargeCatalogProvider`
+expose ; la douzième, `locations/*/location.json`, celle des lieux ; le provider de production et le registre des tests du
 tutoriel passent tous deux par elle. Les fautes de chargement **s'accumulent** et sont levées
 en une fois, en nommant fichier et champ. Depuis la vague 3, elle charge aussi la
 courbe d'XP, un document plat, par `GameDataLoader.loadDocument`, avant la levée ; le registre la
@@ -154,6 +158,8 @@ CombatState.signaturesReadyOn ───► SignatureData.id → tour de disponib
 PassiveData.trigger ─────────────► RelicTrigger (enum partagé avec RelicData)
 CardInstance.data ───────────────► CardData
 EnemyInstance.data ──────────────► EnemyData
+EnemyData.locations, .boss ──────► LocationAssets.id (les biomes d'un ennemi, le lieu d'un boss)
+RunState.biome, .biomeOrder ─────► encounters.json, loop.order (résolus par BiomeRules.locationOf)
 EnemyInstance.stats ─────────────► EntityStats
 EntityStats.statuses ────────────► List<StatusEffect>
 CombatState.enemies ─────────────► List<EnemyInstance>

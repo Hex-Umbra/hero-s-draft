@@ -94,7 +94,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 
 | Vague | Version | Branche | Fichier de lot | Tests | État |
 |:---|:---|:---|:---|:---|:---|
-| 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | [le lot](spec/vague_1_moteur_lourd_spec.md) (**lourd — S2, S4, S5, S6, S7** ; un tour : 0 bloquant, 3 moyens, 8 mineurs, 3 de rédaction, corrigés) | 2 408 → 2 524 | en cours — `3.7 · en cours`, le 19/12 : porte d'entrée passée sur `f23cc9e5` (CI verte, `v0.7.0` taguée et publiée) ; le propriétaire a répondu aux neuf questions, toutes les recommandations retenues (M25 à M33), puis à trois nées de la vérification (M34 à M36) |
+| 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | [le lot](spec/vague_1_moteur_lourd_spec.md) (**lourd — S2, S4, S5, S6, S7** ; un tour : 0 bloquant, 3 moyens, 8 mineurs, 3 de rédaction, corrigés) | 2 408 → 2 525 | en cours — `3.7 · fait`, le 19/12 : porte d'entrée passée sur `f23cc9e5` (CI verte, `v0.7.0` taguée et publiée) ; le propriétaire a répondu aux neuf questions, toutes les recommandations retenues (M25 à M33), puis à trois nées de la vérification (M34 à M36) |
 | 2 — le Cimetière | `0.7.2` | `feat/v0.7.2-cimetiere` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 3 — le Donjon | `0.7.3` | `feat/v0.7.3-donjon` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 4 — les Enfers | `0.7.4` | `feat/v0.7.4-enfers` | — | — | à faire — attend son art et ses cadrages (§5) |

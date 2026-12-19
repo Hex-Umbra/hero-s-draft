@@ -144,7 +144,7 @@ chaque niveau ajoute un draft en attente (`pendingDrafts`).
 [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), B232), la table est **recalculée sur la
 récompense d'un combat** : le palier de l'acte a vaut 115 × R(a) / 28 aux 5 près, R(a) la récompense
 d'un combat normal, qui reprend les valeurs de l'ancien budget
-([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §8) — **115 · 250 · 500 · 725 ·
+([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §12) — **115 · 250 · 500 · 725 ·
 1140 · 1295 · 1520 · 1745 · 1970 · 2195 · 2425 · 2650 · 2875 · 3100 · 3325** —, de quoi gagner environ
 deux niveaux par acte (2,12 mesuré au lot 1). **Au-delà de l'acte 15**, le palier suit la récompense,
 3 325 × R(a) / R(15) (3 551 à l'acte 16, 4 680 à l'acte 21), au lieu de répéter la dernière valeur. La
@@ -159,7 +159,7 @@ puis [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) (B232, qui remplace
 
 - **Un combat rapporte la récompense de son acte**, × son nœud, partagée entre ses ennemis au prorata de
   leur m — la table, le partage et leurs valeurs :
-  [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §8. Chaque ennemi porte sa part
+  [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §12. Chaque ennemi porte sa part
   d'XP et d'or, posée à la composition et rendue à sa mort (`RewardController.handleVictory` les somme) ;
   les taux vivent au bloc `reward` de `assets/data/encounters.json`, valeurs de départ.
 - L'élite paie 1,5 fois et le boss 2 fois un combat normal ; le ×3 du boss « XP » reste, sur l'XP et sur

@@ -13,7 +13,7 @@
 | `corbeau_charognard` | Corbeau charognard | 24 | 4 | 1 | 5 % | 1 | [damage 4 → hero, lifesteal 50 % → self] | — |
 | `kobold_eclaireur` | Kobold éclaireur | 21 | 4 | 1 | 5 % | 1 | [damage 4 → hero] | esquive 20 % |
 | `gobelin` | Gobelin | 42 | 5 | 1 | 10 % | 1 | [damage 5 → hero, **steal_gold 5 → hero**] | — |
-| `rat_alpha` | Rat alpha | 24 | 6 | 2 | 10 % | 1 (empreinte 2) | **sous condition** : [summon `rat` 1, 2 au plus → self] si `can_summon`, sinon [damage 6 → hero] « Morsure » | **meute** (`pack` 1) |
+| `rat_alpha` | Rat alpha | 24 | 6 | 2 | 10 % | 1 (empreinte 3) | **sous condition** : [summon `rat` 1, 2 au plus → self] si `can_summon`, sinon [damage 6 → hero] « Morsure » | **meute** (`pack` 1) |
 | `squelette` | Squelette | 22 | 8 | 2 | 10 % | 1 | [damage 8 → hero, apply_status `weakness` 1 pour 1 tour → hero], [damage 10 → hero] — cycle de deux, **repris en vague 5** (sprite neuf, sa Faiblesse) ; « squelettes » · *skeletons* (vague 6) | — |
 | `zombie_enrage` | Zombie enragé | 26 | 5 | 2 | 10 % | 1 | [damage 5 → hero, apply_status `poison` 2 pour 3 tours → hero], [damage 7 → hero, `poison` 1 pour 3 tours → hero] | — |
 | `loup_ombres` | Loup des ombres | 18 | 6 | 2 | 20 % | 1 | **tirage** : [damage 3, **hits 2** → hero] « Morsures », poids 2 ; [damage 9 → hero] « Croc », poids 1 | — |
@@ -43,20 +43,21 @@
 | `roi_slimes` | Roi des slimes | 100 | 10 | **boss** (forêt) | 0 | 1 | [damage 10, `shock` 1 → hero] « Orage », [damage 10, `freeze` 2 → hero] « Givre », [damage 10, `burn` 1 → hero] « Braise » ; **sous 75 %** 💧 entre un `slime_orage` (14 PV, attaque 6), plus d'Orage ; **sous 50 %** 💧 un `slime_givre` (14, 5), la Braise seule ; **sous 25 %** 👑 un `slime_braise` (14, 5), puis [wind_up → self], [damage 26 → hero] « Écrasement royal » | — |
 | `seigneur_cornu` | Seigneur cornu | 110 | 10 | **boss** (forêt) | 0 | 1 | [damage 4, hits 3 → hero] « Griffes », [armor 24 → self] « Écorce », [damage 28 → hero, **needs armor**] « Ramure » ; **sous 50 %** 🌲 « l'éveil de la forêt » : [damage 10 → hero, armor 24 → self] « Écorce », [damage 28 → hero, **needs armor**] « Ramure » | — |
 
-Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute (seul ici : il ne vient plus en paire depuis B225), les slimes les charges, l'Araignée le Poison, le Gobelin le larcin, le Corbeau le vol de vie, le Kobold l'esquive ; au tier 2 : le Rat alpha la meute, le Squelette la Faiblesse, le Zombie la contagion (du Poison à chaque coup), le Loup la curée (plusieurs coups), le Voleur briser l'armure, le Golem l'Armure, la Harpie le Vulnérable ; au tier 3 (B186) : l'Orc la Puissance, la Faucheuse la Faiblesse (un ennemi à part qui croise le Squelette, B187), le Nécromancien relever les morts, le Chevalier ignorer l'armure, la Sorcière les maléfices alternés, l'Ogre la rage, la Gargouille la forme de tier 3 du Golem ; au tier 4 (B238) : les trois Élémentaires une charge chacun, à forte dose, le Chevalier spectral ignorer l'armure, le Chaman le soutien, le Docteur les maléfices groupés ; au tier 5 (B274) : la Liche le soin de soi, le Bourreau le coup annoncé deux tours avant, le Cavalier la marque, le Golem moine l'Armure (la famille du Golem d'argile), le Démon les chaînes qui cèdent ; les boss (B289) : la Mère l'éclosion, le Roi la division, le Seigneur l'écorce. L'XP et l'or ne se lisent plus dans le fichier d'un ennemi : **B130** a cédé à B211 (vague 7, lot 1), puis à **B232** (lot 2) — la récompense de l'acte, partagée au prorata du m ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §8). Le Rat et, depuis la vague 6, le Squelette portent `name_plural_fr` et `name_plural_en`, que lit la règle de la fiche de leur invocateur.
+Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute (seul ici : il ne vient plus en paire depuis B225), les slimes les charges, l'Araignée le Poison, le Gobelin le larcin, le Corbeau le vol de vie, le Kobold l'esquive ; au tier 2 : le Rat alpha la meute, le Squelette la Faiblesse, le Zombie la contagion (du Poison à chaque coup), le Loup la curée (plusieurs coups), le Voleur briser l'armure, le Golem l'Armure, la Harpie le Vulnérable ; au tier 3 (B186) : l'Orc la Puissance, la Faucheuse la Faiblesse (un ennemi à part qui croise le Squelette, B187), le Nécromancien relever les morts, le Chevalier ignorer l'armure, la Sorcière les maléfices alternés, l'Ogre la rage, la Gargouille la forme de tier 3 du Golem ; au tier 4 (B238) : les trois Élémentaires une charge chacun, à forte dose, le Chevalier spectral ignorer l'armure, le Chaman le soutien, le Docteur les maléfices groupés ; au tier 5 (B274) : la Liche le soin de soi, le Bourreau le coup annoncé deux tours avant, le Cavalier la marque, le Golem moine l'Armure (la famille du Golem d'argile), le Démon les chaînes qui cèdent ; les boss (B289) : la Mère l'éclosion, le Roi la division, le Seigneur l'écorce. L'XP et l'or ne se lisent plus dans le fichier d'un ennemi : **B130** a cédé à B211 (vague 7, lot 1), puis à **B232** (lot 2) — la récompense de l'acte, partagée au prorata du m ([`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §12). Le Rat et, depuis la vague 6, le Squelette portent `name_plural_fr` et `name_plural_en`, que lit la règle de la fiche de leur invocateur.
 
 > [!IMPORTANT]
-> **La force d'un ennemi vient de l'acte** (vague 7, dans `main` depuis le 2026-12-09 —
-> [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), remplacé pour son moteur par
-> [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md)). Un ennemi n'a plus de niveau ni de part d'un
-> budget : son **m** est celui de l'acte, × son nœud, × 1,5 s'il est le champion (`735518c5` ; 2 depuis B234, 2,5 avant) ; ses PV
-> sont ceux de son fichier × m (B235, qui remplace le 1 + 0,7 × (m − 1) de B228) — les neuf ennemis du
-> tier 1 ont 50 % de PV de base en plus dans leur fichier depuis B234 (le Rat 8 → 12) —, sa Puissance de frappe celle de son fichier × m — à l'élite, sa
-> Puissance de frappe et ses dégâts ne prennent que 0,8 de m (B226) ; ses effets suivent m, √m (le Poison
-> et le Feu, B227) ou k. La courbe du m, les places, les tiers (ouverts aux actes 6, 11, 16 et 21, qui
-> vieillissent) et la récompense : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md).
-> L'escalier d'acte, le niveau d'ennemi et le tier débloqué tous les cinq actes qui vivaient ici
-> (ADR-070, ADR-072) sont remplacés.
+> **La force d'un ennemi vient du niveau de l'acte, du tier tiré et de l'acte**
+> ([ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md)). Son **m** est leur moyenne, × son nœud, × le
+> poids du champion ; ses PV et sa Puissance de frappe sont ceux de son fichier × m, ses effets suivent m,
+> √m (le Poison et le Feu, B227) ou k. **Un ennemi dont le tier est sous le plancher de l'acte revient
+> promu** : PV et attaque en hausse, la marque du tier gagné. Le niveau, les tiers, les places et la
+> récompense : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md).
+
+> [!IMPORTANT]
+> **Un ennemi ordinaire nomme ses biomes** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) :
+> `"locations": ["forest"]` dans `enemy.json`, une liste non vide de lieux qui existent, exigée au
+> chargement ; refusée sur un boss, dont le lieu est `boss`, et sur un ennemi `summonedOnly`. Les 34
+> livrés nomment la Forêt.
 
 > [!IMPORTANT]
 > **Un combat de boss, un ennemi boss : deux faits distincts** (vague 10, [ADR-140](../_adr/ADR-140-les-boss.md)).
@@ -65,4 +66,4 @@ Les familles et leur signature (B2, B131, B165) — au tier 1 : le Rat la meute 
 > est un boss si son fichier porte `boss` : lui seul gèle à 6 points et tient la barre du haut. Ses petits
 > sont des ennemis ordinaires.
 
-Le **nombre** se lit en **places** : un entier tiré entre 1 + ⌊(acte − 1) / 3⌋ et 1 + ⌊(acte − 1) / 2⌋, l'élite comme le combat ; un nœud de boss ouvre sur son seul boss ; un Rat compte une place entière (B225), un invocateur son empreinte, l'alpha et le Nécromancien deux places — [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3 et §9.
+Le **nombre** se lit en **places** : un entier tiré entre 1 + ⌊(acte − 1) / 3⌋ et 1 + ⌊(acte − 1) / 2⌋, l'élite comme le combat ; un nœud de boss ouvre sur son seul boss ; un Rat compte une place entière (B225), un invocateur son empreinte, trois places pour l'alpha, deux pour le Nécromancien — [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §8 et §13.

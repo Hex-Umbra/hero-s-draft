@@ -28,6 +28,8 @@ tours, ou a une sœur), **[ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.
 petits) **et [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (l'élan du Roi ;
 `WindUpStrategy` devient `AnnounceStrategy`). Tous dix ne changent que de Statut.
 
+**Amendé le 2026-12-19** (vague 1 du chantier des biomes, livrée sur la branche `feat/v0.7.1-moteur-des-biomes`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : par [ADR-143](ADR-143-la-difficulte-par-niveau.md), la force d'un boss est (niveau + acte) / 2 au lieu du m de l'acte, et l'exposant de ses PV passe de 2 à 1,5 (B307) ; par [ADR-144](ADR-144-le-biome-donnee-de-la-run.md), les boss d'une carte sont ceux du lieu qui joue le biome de l'acte.
+
 ### Contexte
 
 Un nœud de boss ouvrait sur un ennemi ordinaire, seul, à m × 2, tiré à l'entrée du combat : le joueur
