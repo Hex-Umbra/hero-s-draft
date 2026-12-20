@@ -1,8 +1,8 @@
 # Vague 2 — `0.7.2` — le Cimetière : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 2](../vague_2_cimetiere.md) ([README](../README.md) §6). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 20/12/2026 sur `feat/v0.7.2-cimetiere` (`8624dd40`). Décisions acquises : M1 à M49 et A1 à A13 du [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. M44 accepte les trois pages de combat : [Fossoyeur](../../../presentations/2026-12-19_fossoyeur_combat/index.html), [Sonneur](../../../presentations/2026-12-19_sonneur_combat/index.html), [Roi](../../../presentations/2026-12-19_roi_combat/index.html).
+> Fichier de lot de la [fiche de la vague 2](../vague_2_cimetiere.md) ([README](../README.md) §6). **Poids : lourd — S1, S2, S3, S5, S7.** Écrit le 20/12/2026 sur `feat/v0.7.2-cimetiere` (`8624dd40`). Décisions acquises : M1 à M50 et A1 à A13 du [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. M44 accepte les trois pages de combat : [Fossoyeur](../../../presentations/2026-12-19_fossoyeur_combat/index.html), [Sonneur](../../../presentations/2026-12-19_sonneur_combat/index.html), [Roi](../../../presentations/2026-12-19_roi_combat/index.html).
 >
-> **Deux parties.** Partie 1 : les mécanismes des trois boss, dans les données et la logique. Partie 2 : l'écran, les images, les créatures, et l'entrée du Cimetière. La partie 1 est faite, son épreuve (tâche 5) exceptée ; les tâches de la partie 2 sont écrites sur son code, `a31d7e98`.
+> **Deux parties.** Partie 1 : les mécanismes des trois boss, dans les données et la logique. Partie 2 : l'écran, les images, les créatures, et l'entrée du Cimetière. Les deux sont faites le 20/12 ; les tâches de la partie 2 ont été écrites sur le code de la première, `a31d7e98`.
 >
 > **L'invariant qui fixe l'ordre** : *la partie 1 ne change rien au jeu livré*. **Le Cimetière entre ensuite d'un seul commit** : un lieu sans boss, ou resté dans `pending` avec son dossier, fait échouer le chargement.
 

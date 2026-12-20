@@ -1,6 +1,6 @@
 # Vague 2 — `0.7.2` — le Cimetière — tests manuels
 
-**Branche** : `feat/v0.7.2-cimetiere` · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantiers/chantier_biomes/spec/vague_2_cimetiere_lourd_spec.md)
+**Branche** : `feat/v0.7.2-cimetiere` · **Compte rendu** : [vague 2](2026-12-20-biomes-vague-2-compte-rendu.md) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantiers/chantier_biomes/spec/vague_2_cimetiere_lourd_spec.md)
 **Testé le** : … · **Résultat** : … ✅ · … ❌ · … non testés
 
 **Ce que la vague change.** L'acte 2 se joue au Cimetière : décor de nuit, trois créatures neuves, trois boss neufs. La Forêt a un nouveau décor. La carte nomme le lieu et l'annonce à l'ouverture de l'acte. Les actes 3, 4 et 5 se jouent encore en Forêt : c'est normal.
@@ -19,7 +19,7 @@
 - **En combat**, onglet « Combat » : « Soin complet », « Mana (max N) » à mettre à 99, « Mana plein », un champ de PV par ennemi, « Passer le seuil », et les charges « +1 Feu », « +1 Gel ».
 - **La fiche d'un ennemi** : clique dessus sans carte choisie. **Une infobulle** : passe la souris sur une pastille.
 
-**Les valeurs attendues.** Un boss frappe plus fort à chaque acte. *Pelletée / Coup de pelle*, par exemple, sont ses deux coups, dans l'ordre. Le Coup de pelle garde ce nom dans la fiche du boss ; la pastille qui l'annonce, elle, dit « Attaque Dévastatrice ».
+**Les valeurs attendues.** Un boss frappe plus fort à chaque acte. *Pelletée / Coup de pelle*, par exemple, sont ses deux coups, dans l'ordre. Le Coup de pelle garde ce nom dans la fiche du boss ; la pastille qui l'annonce, elle, dit « Attaque Dévastatrice ». Les noms des coups du Roi, Taille et Estoc, ne s'affichent nulle part : lis « Attaque Dévastatrice » (« Attaque » sans l'épée) et « Attaque perçante ».
 
 | | Acte 2 | Acte 6 |
 |:---|:---|:---|
