@@ -186,7 +186,7 @@ Chaque tâche finit sur `dart analyze` sans aucun problème et `flutter test` ve
   - les têtes, la même, `--calques Créature`, vers `head.png` : Fossoyeur `--tete 110,80,280,250 --eclaircir 1.4`, Sonneur `--tete 186,4,352,170 --eclaircir 1.25`, Roi `--tete 90,2,262,174` ;
   - les os, de `roi_exhume/boss/roi_exhume_os`, `--taille 459x273`, découpés par `--tete`, au même cadre pour l'os et son ombre : `Crâne` `0,110,102,273`, `Côtes` `107,100,283,273`, `Épée` `284,4,425,273`. Leurs trois calques d'ombre se dessinent d'abord (C37) ;
   - le décor : `python export_jeu.py ../decors/graveyard/arene/graveyard_arene_abbaye_detail.aseprite ../../assets/data/locations/graveyard/combat.png --taille 640x360`.
-- **Tests relevés** : `real_bundle_load_test` et `audio/audio_catalogue_test` (38 ennemis, puis 47) ; `flame_image_prefix_test` (97 images, puis 115) ; `enemy_intent_test.dart:2208`, qui lit `intents.first` : un os n'en a pas ; `enemy_phase_data_test`.
+- **Tests relevés** : `real_bundle_load_test` et `audio/audio_catalogue_test` (38 ennemis, puis 47) ; `flame_image_prefix_test` (97 images, puis 117) ; `enemy_intent_test.dart:2208`, qui lit `intents.first` : un os n'en a pas ; `enemy_phase_data_test`.
 - **Vérification** : `dart run tool/sync_assets.dart`, puis `--check` ; la suite entière ; le risque 6, à la main.
 
 ### Tâche 11 — la revue d'ensemble

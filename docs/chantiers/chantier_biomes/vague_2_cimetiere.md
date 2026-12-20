@@ -84,8 +84,7 @@ Mesuré le 19/12 sur le vrai tirage du jeu, par un banc jetable : 20 000 combats
 
 ## Pièges
 
-- **Un lieu sans boss fait échouer le chargement.** Le dossier, le décor, les trois boss et les références doivent entrer ensemble : pas de commit intermédiaire où le Cimetière existe sans boss.
-- **Un dossier neuf non déclaré disparaît du build sans bruit** : `dart run tool/sync_assets.dart` après chaque dossier de lieu ou d'ennemi.
+- **Le lieu et ses boss entrent ensemble, et chaque dossier neuf se déclare** : la [marche du README](README.md), §6.4.
 - **La Forêt s'appauvrit.** Elle joue seule l'acte 1, tout en tier 1, et tient encore les places 3 à 5, qui demandent les tiers 1 à 4. M37 lui en laisse assez à chaque tier ; les vagues 3 et 4 doivent tenir M39, au moins trois par tier.
 - **Les familles liées par l'invocation** : le Rat alpha appelle des Rats, le Nécromancien novice un Squelette. M37 garde chaque invocateur dans un lieu où vit son invoqué.
 - **Le Squelette existe à deux tiers, l'Araignée et les Slimes ont un boss en Forêt** : déplacer une famille coupe parfois un lien avec un boss déjà en jeu.
@@ -93,16 +92,9 @@ Mesuré le 19/12 sur le vrai tirage du jeu, par un banc jetable : 20 000 combats
 
 ### Ce que l'essai d'un second biome a montré
 
-À la fin de la vague 1, un Cimetière d'essai (trois espèces, un boss copié) a été ajouté dans une copie jetable, **sans toucher au code**. La marche qui en sort :
+À la fin de la vague 1, un Cimetière d'essai (trois espèces, un boss copié) a été ajouté dans une copie jetable, **sans toucher au code**. **La marche qui en sort, complétée par l'entrée réelle, est au [README du chantier](README.md), §6.4** : les étapes, les commandes et les tests à relever.
 
-1. **Le dossier** `assets/data/locations/graveyard/`, avec `location.json` (`name_fr`, `name_en`) et `combat.png`.
-2. **Retirer `graveyard` de `loop.pending`**, dans `assets/data/encounters.json` : le laisser quand le dossier existe est une faute de chargement.
-3. **`locations`** dans l'`enemy.json` de chaque créature déplacée ou partagée ; `"boss": "graveyard"` pour les trois boss, qui n'écrivent pas `locations`.
-4. `dart run tool/sync_assets.dart`.
-
-- **Un lieu sans aucune créature ordinaire se charge sans rien dire** : M19 fait venir toutes les autres d'ailleurs. À compter à la main.
-- **Trois espèces ne suffisent pas** : à l'acte 9, tombé sur le Cimetière d'essai, 45 % des ennemis de combat venaient du lieu, et aucun à l'élite. La répartition de M37 y répond : 94 % au combat comme à l'élite.
-- **Les tests à relever**, qui comptent ou nomment les ennemis livrés : `real_bundle_load_test`, `audio_catalogue_test`, `enemy_phase_data_test`, `enemy_intent_test`, et `flame_image_prefix_test` dès les nouveaux sprites.
+**Trois espèces ne suffisent pas** : à l'acte 9, tombé sur le Cimetière d'essai, 45 % des ennemis de combat venaient du lieu, et aucun à l'élite. La répartition de M37 y répond : 94 % au combat comme à l'élite.
 
 ## À arbitrer
 
