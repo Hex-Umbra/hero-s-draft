@@ -9,7 +9,7 @@
   "spritePath": "assets/data/enemies/rat/sprite.png",
   "shadowPath": "assets/data/enemies/rat/sprite_shadow.png",
   "tier": 1,
-  "locations": ["forest"],
+  "locations": ["forest", "graveyard"],
   "critChance": 5,
   "intents": [
     {

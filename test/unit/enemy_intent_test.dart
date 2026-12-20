@@ -2205,7 +2205,8 @@ void main() {
         final carrier = EnemyInstance(
           data: enemy,
           stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
-          currentIntent: enemy.intents.first,
+          // Un os n'a pas d'intention (biomes, vague 2, C2).
+          currentIntent: enemy.intents.firstOrNull,
         );
         // Toutes les listes : la racine, puis celle de chaque phase.
         for (final intent in enemy.allIntents) {
@@ -2233,8 +2234,12 @@ void main() {
             l10n: l10n,
             locale: l10n.localeName,
           );
-          expect(sheet.traits, hasLength(enemy.traits.length),
-              reason: enemy.id);
+          // La fiche ajoute la chute de qui tombe en pièces (C43).
+          expect(
+            sheet.traits,
+            hasLength(enemy.traits.length + (enemy.collapse == null ? 0 : 1)),
+            reason: enemy.id,
+          );
         }
         for (final trait in enemy.traits.whereType<RiposteTrait>()) {
           for (final effect in trait.effects) {
@@ -2255,11 +2260,13 @@ void main() {
         },
         {
           'cavalier_mort',
+          'fossoyeur',
           'kobold_eclaireur',
           'rat_alpha',
           'slime_braise',
           'slime_givre',
           'slime_orage',
+          'sonneur_glas',
         },
       );
       expect(
@@ -2273,9 +2280,11 @@ void main() {
           'elementaire_feu',
           'elementaire_foudre',
           'elementaire_givre',
+          'fossoyeur',
           'gobelin',
           'golem_moine',
           'harpie',
+          'main_rampante',
           'mere_araignees',
           'roi_slimes',
           'seigneur_cornu',

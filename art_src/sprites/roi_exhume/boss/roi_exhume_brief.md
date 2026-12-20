@@ -44,6 +44,6 @@ Les versions montrées sont sur [la page des trois boss](../../../../docs/presen
 - **La greffe :** `roi_exhume_figure.png` est la version C (`_figure_brute.png`) avec les pieds du tour 3, et le bas du suaire refait derrière eux.
 - **Les trois os :** `roi_exhume_os_figure.png`. Le crâne est celui de la figure ; les côtes et l'épée, prises du même dessin en volume, ont été repeintes (débruitage 0.5, graine 418203, et 0.62, graine 418203).
 - **Le masque :** `python comfy_masque.py ../sprites/roi_exhume/boss/roi_exhume_figure.png ../sprites/roi_exhume/boss/roi_exhume_masque.png`.
-- **La grille fine :** `python creature_boss_sprite.py roi_exhume`, qui écrit le `.aseprite`. Hauteur 461. Il écrit aussi `roi_exhume_os.aseprite`, un os par calque (Crâne, Côtes, Épée), à l'échelle et sur la palette du Roi ; leurs ombres se posent en jeu, sous chacun.
+- **La grille fine :** `python creature_boss_sprite.py roi_exhume`, qui écrit le `.aseprite`. Hauteur 461. Il écrit aussi `roi_exhume_os.aseprite`, un os par calque (Crâne, Côtes, Épée), à l'échelle et sur la palette du Roi, son ombre juste dessous (Ombre Crâne, Ombre Côtes, Ombre Épée).
 - **La tête, pour la carte du monde :** `roi_exhume_tete.png`, découpée du sprite : `python export_jeu.py ../sprites/roi_exhume/boss/roi_exhume.aseprite ../sprites/roi_exhume/boss/roi_exhume_tete.png --calques Créature --taille 360x477 --tete 90,2,262,174`. La vague 2 l'exporte en `head.png`.
 - **Le contrôle :** dans l'[abbaye](../../../decors/graveyard/arene/graveyard_arene_abbaye_brief.md), à la taille du jeu, le 20/12.

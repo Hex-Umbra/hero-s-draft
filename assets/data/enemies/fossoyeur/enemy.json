@@ -1,0 +1,91 @@
+{
+  "id": "fossoyeur",
+  "name_en": "Gravedigger",
+  "name_fr": "Fossoyeur",
+  "boss": "graveyard",
+  "maxHp": 65,
+  "baseDamage": 4,
+  "spritePath": "assets/data/enemies/fossoyeur/sprite.png",
+  "shadowPath": "assets/data/enemies/fossoyeur/sprite_shadow.png",
+  "headPath": "assets/data/enemies/fossoyeur/head.png",
+  "intents": [
+    {
+      "name_fr": "Pelletée",
+      "name_en": "Shovelful",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        },
+        {
+          "type": "bury",
+          "value": 1,
+          "max": 3,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Coup de pelle",
+      "name_en": "Spade Blow",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 50,
+      "keepStep": true,
+      "icon": "⚰️",
+      "name_fr": "la fosse ouverte",
+      "name_en": "the open grave",
+      "state_fr": "Fosse ouverte",
+      "state_en": "Open grave",
+      "shout_fr": "La terre pèse plus lourd !",
+      "shout_en": "The earth weighs heavier!",
+      "intents": [
+        {
+          "name_fr": "Pelletée",
+          "name_en": "Shovelful",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 4,
+              "target": "hero"
+            },
+            {
+              "type": "bury",
+              "value": 1,
+              "max": 3,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Coup de pelle",
+          "name_en": "Spade Blow",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 14,
+              "perBuried": 5,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "unearth",
+      "value": 12
+    }
+  ]
+}

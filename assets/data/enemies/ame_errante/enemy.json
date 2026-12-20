@@ -1,0 +1,25 @@
+{
+  "id": "ame_errante",
+  "name_en": "Wandering Soul",
+  "name_fr": "Âme errante",
+  "feminine_fr": true,
+  "maxHp": 20,
+  "baseDamage": 3,
+  "spritePath": "assets/data/enemies/ame_errante/sprite.png",
+  "shadowPath": "assets/data/enemies/ame_errante/sprite_shadow.png",
+  "tier": 1,
+  "locations": ["graveyard"],
+  "critChance": 5,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 3,
+          "pierce": 100,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

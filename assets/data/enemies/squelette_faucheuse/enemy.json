@@ -7,7 +7,7 @@
   "spritePath": "assets/data/enemies/squelette_faucheuse/sprite.png",
   "shadowPath": "assets/data/enemies/squelette_faucheuse/sprite_shadow.png",
   "tier": 3,
-  "locations": ["forest"],
+  "locations": ["graveyard"],
   "critChance": 15,
   "intents": [
     {

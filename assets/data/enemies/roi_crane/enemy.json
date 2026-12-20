@@ -1,0 +1,10 @@
+{
+  "id": "roi_crane",
+  "name_en": "Skull",
+  "name_fr": "Crâne",
+  "maxHp": 8,
+  "baseDamage": 0,
+  "spritePath": "assets/data/enemies/roi_crane/sprite.png",
+  "shadowPath": "assets/data/enemies/roi_crane/sprite_shadow.png",
+  "summonedOnly": true
+}

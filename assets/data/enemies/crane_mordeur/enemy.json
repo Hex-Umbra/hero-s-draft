@@ -1,0 +1,24 @@
+{
+  "id": "crane_mordeur",
+  "name_en": "Biting Skull",
+  "name_fr": "Crâne mordeur",
+  "maxHp": 20,
+  "baseDamage": 2,
+  "spritePath": "assets/data/enemies/crane_mordeur/sprite.png",
+  "shadowPath": "assets/data/enemies/crane_mordeur/sprite_shadow.png",
+  "tier": 1,
+  "locations": ["graveyard"],
+  "critChance": 5,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 2,
+          "hits": 2,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

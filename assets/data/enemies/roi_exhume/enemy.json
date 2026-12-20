@@ -1,0 +1,64 @@
+{
+  "id": "roi_exhume",
+  "name_en": "Exhumed King",
+  "name_fr": "Roi exhumé",
+  "boss": "graveyard",
+  "maxHp": 42,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/roi_exhume/sprite.png",
+  "shadowPath": "assets/data/enemies/roi_exhume/sprite_shadow.png",
+  "headPath": "assets/data/enemies/roi_exhume/head.png",
+  "intents": [
+    {
+      "name_fr": "Taille",
+      "name_en": "Cleave",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Estoc",
+      "name_en": "Thrust",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "pierce": 100,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "collapse": {
+    "afterTurns": 2,
+    "share": 50,
+    "pieces": [
+      {
+        "enemyId": "roi_crane",
+        "brokenShare": 25,
+        "broken_fr": "Le crâne se brise !",
+        "broken_en": "The skull shatters!"
+      },
+      {
+        "enemyId": "roi_cotes",
+        "armor": 4,
+        "broken_fr": "Les côtes se brisent !",
+        "broken_en": "The ribs shatter!"
+      },
+      {
+        "enemyId": "roi_epee",
+        "brokenAttack": 50,
+        "broken_fr": "L'épée se brise !",
+        "broken_en": "The sword shatters!"
+      }
+    ],
+    "rise_fr": "Le Roi se relève !",
+    "rise_en": "The King rises!",
+    "defeat_fr": "Le Roi est vaincu",
+    "defeat_en": "The King is defeated"
+  }
+}

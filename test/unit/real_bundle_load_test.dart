@@ -26,7 +26,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 178 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 188 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -65,7 +65,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      38,
+      47,
     );
     expect(
       json
@@ -75,7 +75,7 @@ void main() {
                 a.endsWith('/location.json'),
           )
           .length,
-      1,
+      2,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -103,6 +103,7 @@ void main() {
       expect(assets, contains('assets/data/classes/$id/combat_shadow.png'));
     }
     for (final id in [
+      'ame_errante',
       'araignee_venimeuse',
       'bourreau',
       'cavalier_mort',
@@ -115,6 +116,8 @@ void main() {
       'elementaire_givre',
       'corbeau_charognard',
       'couvee',
+      'crane_mordeur',
+      'fossoyeur',
       'gargouille_animee',
       'demon_enchaine',
       'gobelin',
@@ -124,18 +127,24 @@ void main() {
       'kobold_eclaireur',
       'liche_mineure',
       'loup_ombres',
+      'main_rampante',
       'mere_araignees',
       'necromancien_novice',
       'ogre_bourrin',
       'orc',
       'rat',
       'rat_alpha',
+      'roi_cotes',
+      'roi_crane',
+      'roi_epee',
+      'roi_exhume',
       'roi_slimes',
       'seigneur_cornu',
       'slime',
       'slime_braise',
       'slime_givre',
       'slime_orage',
+      'sonneur_glas',
       'sorciere_marais',
       'squelette',
       'squelette_faucheuse',
@@ -168,13 +177,26 @@ void main() {
       expect(assets, contains('assets/data/enemies/couvee/${phase}_shadow.png'));
     }
     // Les tetes des boss, que la carte montre (A40).
-    for (final id in ['mere_araignees', 'roi_slimes', 'seigneur_cornu']) {
+    for (final id in [
+      'fossoyeur',
+      'mere_araignees',
+      'roi_exhume',
+      'roi_slimes',
+      'seigneur_cornu',
+      'sonneur_glas',
+    ]) {
       expect(assets, contains('assets/data/enemies/$id/head.png'));
+    }
+    // La cloche du Sonneur, et son corps sans elle (biomes, vague 2, C46).
+    for (final part in ['sprite_swing', 'sprite_still']) {
+      expect(assets, contains('assets/data/enemies/sonneur_glas/$part.png'));
     }
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
-    expect(assets, contains('assets/data/locations/forest/combat.png'));
+    for (final id in ['forest', 'graveyard']) {
+      expect(assets, contains('assets/data/locations/$id/combat.png'));
+    }
   });
 
   test('le registre se charge entierement depuis le vrai bundle', () async {
@@ -193,7 +215,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(38));
+    expect(registry.enemies, hasLength(47));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.
