@@ -106,7 +106,7 @@ Mesuré le 19/12 sur le vrai tirage du jeu, par un banc jetable : 20 000 combats
 
 ## À arbitrer
 
-La répartition a sa réponse ; les trois boss ont la leur (M40 à M44). Reste le point 4 ci-dessus, visible, à poser sur maquette.
+La répartition a sa réponse ; les trois boss ont la leur (M40 à M44). Le point 4 a la sienne le 20/12 (M45) : le nom dans le titre de la carte, et une annonce à l'ouverture de l'acte.
 
 ## Ne pas absorber
 
