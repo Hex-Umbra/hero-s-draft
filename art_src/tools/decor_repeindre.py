@@ -4,7 +4,7 @@ Une generation ne compose bien qu'autour d'un megapixel, mais elle sait repeindr
 plus grande : le decor se peint donc sans tuiles, et sans raccord. L'image de depart est une
 sortie de ComfyUI, l'image d'ensemble ou une repeinte precedente : son prompt, ses exclusions, sa
 graine et la force du LoRA sont relus dans l'image, et repris tels quels. Voir
-../docs/workflow_decor.md, etape 4. ComfyUI doit tourner.
+../docs/workflow_decor_comfyui.md, etape 4. ComfyUI doit tourner.
 
     python decor_repeindre.py <image> <LARGEURxHAUTEUR> [--denoise D] [--contours <image>] [--force F] [--seed N] [--nom <nom>]
 

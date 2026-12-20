@@ -11,7 +11,7 @@ Il existe deux sortes de fonds, et elles ne se font pas de la même façon. **De
 | **Où on le voit** | Derrière tout un écran : combat, aire de repos… | Dans la fenêtre du cadre d'un ennemi, derrière la créature |
 | **Taille** | 640 × 360 | 128 × 192 |
 | **Combien** | Un par lieu et par écran | Trois variations par lieu |
-| **Méthode** | La structure par le code, puis deux passes de génération, dont une par tuiles | ComfyUI compose librement, en une génération ; on choisit |
+| **Méthode** | Entièrement par le code, sans génération | ComfyUI compose librement, en une génération ; on choisit |
 | **Calques** | Un calque par objet | Un seul : c'est une surface |
 | **Rangement** | `decors/<lieu>/<écran>/` | `fonds/<lieu>/` |
 | **Document** | [Le workflow des décors](workflow_decor.md) | Celui-ci |

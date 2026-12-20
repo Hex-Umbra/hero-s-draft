@@ -1,6 +1,6 @@
 # Brief — Donjon, arène de combat
 
-**État :** fait le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor.md#les-décors-darène-de-combat)) ; retenu par le propriétaire le même jour
+**État :** fait le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor_comfyui.md#les-décors-darène-de-combat)) ; retenu par le propriétaire le même jour
 
 Le décor de combat d'arène du lieu « donjon » (`dungeon`), en 640 × 360 (B74), en couleurs peintes (B80) : une grande salle de donjon, très sombre, dont le milieu reste libre, où le moteur pose les ennemis sur l'arc (B104). Il ne porte **ni structure ni calques**. Le décor de combat installé, `../combat/`, reste celui que le jeu attend ; poser ce décor dans le jeu est le travail d'une vague.
 

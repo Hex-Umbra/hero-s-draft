@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Décor du Cimetière</title>
+<meta name="claude:search" content="La page de suivi pour le décor de combat du Cimetière, dans un jeu de cartes roguelike en pixel art. Quatre lieux dessinés en maquette (colline aux croix, abbaye en ruine, cité des morts, arbre aux lanternes), puis le plan et les images générées du lieu choisi, l’abbaye, affichés en grand avec ou sans les créatures, et comparés à l'ancien décor et à la Forêt. En français.">
+<style>
+:root{color-scheme:dark;--bg:#2a2419;--deep:#1c1811;--ink:#f3ead2;--mut:#c6b993;--or:#cfb469;--rouge:#d3503f;--line:#50452f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:23px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}
+.b>*+*{margin-top:18px}
+header.b{padding-top:26px;background:var(--deep)}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene img:first-child{image-rendering:pixelated}
+.sans .scene img+img{visibility:hidden}
+.barre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#201a0d;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#oeil{margin-left:auto}
+.idee{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:26px;border-top:1px solid var(--line)}
+.idee .t>*+*{margin-top:12px}
+dl{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.mes{background:var(--deep)}
+.l{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 16px;align-items:center;margin-top:14px}
+.l b{font-weight:600}
+.r{display:flex;align-items:center;gap:10px;height:21px;font-size:14px}
+.r i{display:block;height:13px;background:var(--mut)}.r.k i{background:var(--rouge)}
+.r span{white-space:nowrap}
+.note{color:var(--mut);font-size:15px}
+@media(max-width:760px){.idee{grid-template-columns:minmax(0,1fr)}.l{grid-template-columns:minmax(0,1fr)}#oeil{margin-left:0}}
+.vig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.vig figure{margin:0}.vig img{width:100%;display:block}.vig figcaption{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.vig{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:22px;border-top:1px solid var(--line)}.duo h3,.duo p{grid-column:1/-1}.duo img{width:100%;display:block;image-rendering:pixelated}.duo img.c{image-rendering:auto}
+</style></head><body>
+<header class="b">
+<h1>L’abbaye en ruine, la version retenue</h1>
+<p>L’abbaye d’Opus 5.5, dessinée par le code, gardée pour son contraste entre la lune et l’ombre. Les boutons montrent toutes les versions au même endroit.</p>
+<div class="barre" id="choix"></div>
+<div class="scene" id="grand"></div>
+<p class="note" id="sous"></p>
+</header>
+<section class="b"><h2>La reprise au sol clair, non retenue</h2>
+<div class="duo"><h3>La rosace au sol</h3><p>La version retenue à gauche, la reprise à droite : le moyeu, l’anneau et les huit rayons de la fenêtre se reconnaissent, et l’herbe ne pousse plus dedans.</p><img src="img/d_sol_opus.png" alt="La rosace au sol, version retenue"><img src="img/d_sol_finale.png" alt="La rosace au sol, reprise"></div>
+<div class="duo"><h3>Le sol sous un combat</h3><p>Sur la reprise, les dalles sont plus claires et plus égales. Sept des neuf créatures mesurées se détachent mieux ; la Main et l’Âme, pâles, un peu moins. Mais la lune contraste moins avec l’ombre, et c’est ce contraste que le propriétaire garde.</p><img class="c" src="img/combat_opus.webp" alt="Le combat, version retenue"><img class="c" src="img/combat_finale.webp" alt="Le combat, reprise"></div>
+</section>
+<section class="b"><h2>La comparaison des deux modèles</h2>
+<p>La version retenue, d’Opus 5.5, à gauche, Fable 5.2 à droite.</p>
+<div class="duo"><h3>La façade et la lune</h3><p>Opus a plus de matière : les pierres, l’encadrement des arcs, le lierre, les nuages. Chez Fable, le mur est plus plat et des traits clairs parasitent le ciel.</p><img src="img/d_facade_opus.png" alt="La façade et la lune, par Opus 5.5"><img src="img/d_facade_fable.png" alt="La façade et la lune, par Fable 5.2"></div>
+<div class="duo"><h3>La rosace au sol</h3><p>Fable est plus net : on reconnaît le dessin de la fenêtre. Chez Opus, il se brouille avec les dalles.</p><img src="img/d_sol_opus.png" alt="La rosace au sol, par Opus 5.5"><img src="img/d_sol_fable.png" alt="La rosace au sol, par Fable 5.2"></div>
+<div class="duo"><h3>Les piliers</h3><p>Opus a des cannelures et un bord pris par la lune. Chez Fable, le pilier est un bloc, et une bande claire passe au-dessus du mur.</p><img src="img/d_pilier_opus.png" alt="Les piliers, par Opus 5.5"><img src="img/d_pilier_fable.png" alt="Les piliers, par Fable 5.2"></div>
+<div class="duo"><h3>Le premier plan</h3><p>Opus grave sa croix et pose des pierres brisées. Fable montre une croix entière, plus lisible mais plus simple.</p><img src="img/d_avant_opus.png" alt="Le premier plan, par Opus 5.5"><img src="img/d_avant_fable.png" alt="Le premier plan, par Fable 5.2"></div>
+<div class="duo"><h3>Avec les trois nouvelles créatures</h3><p>L’écart de clarté est, pour Opus puis Fable : Main 50 et 43, Âme 43 et 29, Crâne 45 et 42. Les trois, pâles, se voient mieux sur le sol plus sombre d’Opus.</p><img class="c" src="img/combat_opus.webp" alt="Le combat dans l’abbaye d’Opus 5.5"><img class="c" src="img/combat_fable.webp" alt="Le combat dans l’abbaye de Fable 5.2"></div>
+</section>
+<section class="b">
+<h2>Les huit premiers essais</h2>
+<p>Au premier tour, le générateur a descendu le mur trop bas : l'ennemi du centre s'y retrouvait collé. Au second tour, en suivant le plan de plus près, une seule image sur quatre a corrigé ce défaut, mais sans la rosace au sol. J'ai donc pris la plus belle, la première du second tour, remonté son mur par le code, et fait repeindre le tout légèrement : ce sont les images A à D.</p>
+<div class="vig" id="vig"></div>
+</section>
+<section class="b" id="idees">
+<h2>Les quatre idées du départ</h2>
+<p>Ce sont des maquettes dessinées par le code, pas des images finales. Elles fixent la composition, l'heure, la lumière et les couleurs. </p>
+</section>
+<section class="b mes">
+<h2>Le Corbeau se détache nettement, le Squelette reste le plus difficile</h2>
+<p>Chaque barre donne l'écart de clarté, sur 255, entre le bord d'une créature et le décor juste à côté, mesuré zone par zone. En rouge, le Corbeau, celui qui se perdait. Plus la barre est longue, mieux on voit la créature.</p>
+<div id="mesures"></div>
+<p class="note">Mesuré avec les sprites du jeu à leur place sur l'arc (le Rat à la place du Corbeau). Les chiffres d'avant faisaient une seule moyenne pour tout le corps, ce qui trompait quand une créature se tient à moitié dans l'ombre ; ils sont tous remplacés. Les trois créatures nouvelles sont mesurées plus haut, dans la comparaison.</p>
+</section>
+<section class="b">
+<h2>L'historique</h2>
+<p><b>28/11/2026.</b> Première arène : un pré de nuit, une grande lune, un mausolée, des tombes éparses. Elle est visible en haut de la page, sous « Arène du 28/11 ».</p>
+<p><b>19/12/2026.</b> Le propriétaire demande de tout repenser. Quatre lieux en maquette : il choisit l’abbaye en ruine. Il valide le plan, puis trois tours donnent douze images ; quatre lui sont proposées. Il demande alors si l’image d’origine ne pourrait pas être gardée et dessinée par le code : l’abbaye est refaite ainsi, en entier, et il la garde. Il demande la même abbaye à Fable 5.2, pour comparer les deux modèles.</p>
+<p><b>19/12/2026, le soir.</b> Fable 5.2 livre son abbaye. Les deux sont comparées sur cette page. Le propriétaire garde celle d’Opus 5.5, et en fait reprendre le sol : une rosace plus nette, des dalles plus claires. Il revient ensuite à la version d’avant, pour son contraste de lumière.</p>
+</section>
+<script>{
+const N=['Corbeau','Voleur','Faucheuse','Squelette','Zombie','Rat'];
+const D=[
+{id:'code',n:'Opus 5.5 (retenue)',v:1,m:[91,49,47,28,51,90]},
+{id:'finale',n:'Opus 5.5, sol clair',v:1,m:[105,52,54,31,64,101]},
+{id:'fable',n:'Fable 5.2',v:1,m:[115,77,73,36,80,116]},
+{id:'cand_a',n:'A',v:1,m:[75,66,49,27,54,65]},
+{id:'cand_b',n:'B',v:1,m:[78,62,51,25,55,65]},
+{id:'cand_c',n:'C',v:1,m:[76,63,51,26,55,65]},
+{id:'cand_d',n:'D',v:1,m:[77,64,50,28,52,65]},
+{id:'plan',n:'Le plan',v:1,m:[72,66,62,39,67,65]},
+{id:'plan_gabarit',n:'Sous le gabarit',v:1,g:1},
+{id:'colline',n:'La colline aux croix',r:1,m:[86,74,57,40,65,75],
+ p:'Des centaines de croix plantées sur une colline, des rubans rouges noués dessus, un grand arbre mort au sommet. On comprend le lieu tout de suite.',
+ d:[['Heure','Fin de journée, sous un ciel d’orage'],['Lumière','Rasante et dorée, sur une herbe sèche'],['Au fond','La colline et sa forêt de croix, à droite'],['Pour','Le seul lieu ouvert et de jour : il tranche avec la Forêt et avec le futur Donjon. Aucune créature ne s’y perd : le plus petit écart y est de 40, contre 26 ou moins ailleurs.'],['Contre','Moins nocturne qu’un cimetière classique. Le Squelette, couleur d’os, est celui qui s’y détache le moins.']]},
+{id:'abbaye',n:'L’abbaye en ruine',m:[74,63,52,37,76,72],
+ p:'La façade d’une abbaye sans toit. La lune est juste derrière la rosace et la dessine sur les dalles, au milieu du combat.',
+ d:[['Heure','Pleine nuit, ciel dégagé'],['Lumière','La lune, à travers les ouvertures du mur'],['Au fond','La façade, sa rosace et ses arcades brisées'],['Pour','La lune sert enfin à quelque chose : elle éclaire le sol.'],['Contre','De la pierre et des arcades, comme l’arène du Donjon. Le dessin de la rosace au sol risque de se perdre à la génération.']]},
+{id:'cite',n:'La cité des morts',m:[50,55,89,12,33,31],
+ p:'Une avenue dallée entre deux rangées de tombeaux, hauts comme des maisons. Tout mène au portail et au soleil qui se couche derrière.',
+ d:[['Heure','Coucher de soleil'],['Lumière','Orange au bout de l’avenue, violette dans l’ombre'],['Au fond','Le portail, le soleil et les toits de la ville'],['Pour','La plus forte profondeur et les couleurs les plus marquées.'],['Contre','Se lit comme une ville avant de se lire comme un cimetière. Le Squelette s’y perd un peu, et l’orange peut empiéter sur les Enfers.']]},
+{id:'arbre',n:'L’arbre aux lanternes',m:[87,60,32,11,45,75],
+ p:'Un arbre énorme, des lanternes pendues à toutes ses branches, des fosses fraîches et des pelles autour. Quelqu’un creuse encore.',
+ d:[['Heure','Nuit noire'],['Lumière','Les lanternes, chaudes au centre, sombre sur les bords'],['Au fond','L’arbre, le muret et les ifs'],['Pour','Garde la nuit, avec un sol éclairé. C’est le lieu qui raconte le plus.'],['Contre','La Faucheuse passe devant le tronc et s’en détache peu. Le Squelette se fond dans le sol ocre.']]},
+{id:'ancienne',n:'Arène du 28/11',m:[17,30,34,28,19,10],v:1},{id:'foret',n:'La Forêt, en jeu',m:[36,43,36,22,25,33],v:1}];
+const $=i=>document.getElementById(i);
+const sc=x=>`<img src="img/${x.id}.webp" alt="${x.n}">${x.g?'':'<img src="img/creatures.webp" alt="">'}`;
+$('choix').innerHTML=D.filter(x=>x.v).map(x=>`<button id="b-${x.id}" data-i="${x.id}">${x.n}</button>`).join('')+'<button id="oeil" aria-pressed="true">Créatures affichées</button>';
+const voir=i=>{const x=D.find(d=>d.id===i);$('grand').innerHTML=sc(x);$('grand').style.aspectRatio=x.g?'1920/1314':'';$('sous').textContent={finale:'La reprise : une rosace nette et des dalles plus claires. Seuls le sol et l’herbe changent.',fable:'Même plan, autre main : un sol plus clair, la lande et ses tombes derrière le mur, et la rosace très nette sur les dalles. Quarante-huit calques dans Aseprite.',code:'Tout est calculé : les pierres, le lierre, les dalles, et la lumière de la lune qui passe par les ouvertures du mur. Chaque objet a son calque dans Aseprite.',cand_a:'La rosace au sol est la plus nette, sur de vraies dalles. À retoucher : la touffe d’herbe en bas à gauche, trop grosse, et un trait dans le ciel.',cand_b:'La façade la plus ruinée, plus d’herbe et de lierre. La lumière au sol ressemble plus à un sceau gravé qu’à la rosace.',cand_c:'Le ciel le plus propre, des piliers rompus. Plus de dalles : un sol de terre, et la même lumière en forme de sceau.',cand_d:'La rosace se lit au sol, mais le sol est presque uni, et une tour inventée apparaît au fond à droite.',plan:'La lune passe par la rosace et la dessine au sol, sous l’ennemi du centre.',plan_gabarit:'En vert, la zone des pieds et la place du héros, qui restent libres. En voile clair, ce que l’interface recouvre.',foret:'Le décor actuel de la Forêt, pour comparer.',ancienne:'L’ancien décor, pour comparer.'}[i]||x.p;
+ document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===i))};
+$('choix').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='oeil'){const s=document.body.classList.toggle('sans');b.setAttribute('aria-pressed',!s);b.textContent=s?'Créatures masquées':'Créatures affichées'}else voir(b.dataset.i)});
+voir('code');
+$('idees').insertAdjacentHTML('beforeend',D.filter(x=>!x.v).map(x=>`<article class="idee"><div class="scene">${sc(x)}</div><div class="t"><h3>${x.n}${x.r?' (recommandée)':x.id==='abbaye'?' (choisie)':''}</h3><p>${x.p}</p><dl>${x.d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></article>`).join(''));
+$('mesures').innerHTML=D.filter(x=>x.m&&(x.v||x.id==='abbaye')).map(x=>`<div class="l"><b>${x.n}</b><div>${x.m.map((v,i)=>`<div class="r${i?'':' k'}"><i style="width:${v*.7}%"></i><span>${N[i]} ${v}</span></div>`).join('')}</div></div>`).join('');
+$('vig').innerHTML=['t1','t2'].flatMap(t=>[116910,500697,326401,494482].map(g=>`<figure><img src="img/${t}_${g}.webp" alt="Tour ${t[1]}, graine ${g}"><figcaption>Tour ${t[1]}, graine ${g}</figcaption></figure>`)).join('');
+}</script>
+</body></html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trois créatures du Cimetière</title>
+<meta name="claude:search" content="Trois sprites de créatures de tier 1 pour le Cimetière d'un jeu de cartes roguelike en pixel art : la Main rampante, l'Âme errante et le Crâne mordeur. Quatre versions de chacune, repeintes par ComfyUI dans le style du jeu à partir d'un dessin par le code, puis en combat dans l'abbaye et la Forêt. En français.">
+<style>
+:root{color-scheme:dark;--bg:#2a2419;--deep:#1c1811;--ink:#f3ead2;--mut:#c6b993;--or:#cfb469;--rouge:#d3503f;--line:#50452f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:23px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}
+.b>*+*{margin-top:18px}
+header.b{padding-top:26px;background:var(--deep)}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene img:first-child{image-rendering:pixelated}
+.sans .scene img+img{visibility:hidden}
+.barre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#201a0d;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#oeil{margin-left:auto}
+.idee{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:26px;border-top:1px solid var(--line)}
+.idee .t>*+*{margin-top:12px}
+dl{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.mes{background:var(--deep)}
+.l{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 16px;align-items:center;margin-top:14px}
+.l b{font-weight:600}
+.r{display:flex;align-items:center;gap:10px;height:21px;font-size:14px}
+.r i{display:block;height:13px;background:var(--mut)}.r.k i{background:var(--rouge)}
+.r span{white-space:nowrap}
+.note{color:var(--mut);font-size:15px}
+@media(max-width:760px){.idee{grid-template-columns:minmax(0,1fr)}.l{grid-template-columns:minmax(0,1fr)}#oeil{margin-left:0}}
+.vig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.vig figure{margin:0}.vig img{width:100%;display:block}.vig figcaption{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.vig{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lot{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(336px,100%),1fr));gap:12px}.lot figure{margin:0}
+.case{display:flex;align-items:flex-end;justify-content:center;width:100%;height:404px;padding:0 0 8px;border:0;background:#688478;overflow:hidden;cursor:zoom-in}
+.case[aria-pressed=true]{background:#688478;outline:4px solid var(--or);outline-offset:-4px}
+.case img{image-rendering:pixelated;flex:none;display:block}.lot figcaption{margin-top:8px;font-weight:600}.lot .rec{color:var(--or)}
+.cr{padding-top:22px;border-top:1px solid var(--line)}.cr>*+*{margin-top:12px}
+dialog{border:0;padding:0;background:#688478;max-width:96vw;max-height:94vh;overflow:auto}dialog::backdrop{background:#000b}dialog img{image-rendering:pixelated;display:block;margin:auto;cursor:zoom-out}
+.plein[hidden]{display:none}.plein{width:100%;display:block;image-rendering:pixelated}.defile{overflow-x:auto}
+</style></head><body>
+<header class="b"><h1>Les trois créatures, repeintes dans le style du jeu</h1>
+<p>Mes dessins par le code ont servi d'esquisses : ils donnent la pose, et ComfyUI repeint la matière avec la recette des sprites du jeu. A et B sont repeintes légèrement, C et D plus librement. Un clic agrandit.</p>
+<div class="cr"><h2>La Main rampante</h2><p>Retenue : la B. Elle garde la pose, avec un moignon net et des griffes sales. Sur C et D, des sortes de branches poussent au poignet.</p><div class="lot"><figure><button class="case" data-z="img/main_A.png" data-w="138" data-h="167" aria-label="Agrandir La Main rampante, A"><img src="img/main_A.png" alt="La Main rampante, A"></button><figcaption>A</figcaption></figure><figure><button class="case" data-z="img/main_B.png" data-w="140" data-h="167" aria-label="Agrandir La Main rampante, B, retenue"><img src="img/main_B.png" alt="La Main rampante, B, retenue"></button><figcaption class=rec>B, retenue</figcaption></figure><figure><button class="case" data-z="img/main_C.png" data-w="142" data-h="167" aria-label="Agrandir La Main rampante, C"><img src="img/main_C.png" alt="La Main rampante, C"></button><figcaption>C</figcaption></figure><figure><button class="case" data-z="img/main_D.png" data-w="136" data-h="167" aria-label="Agrandir La Main rampante, D"><img src="img/main_D.png" alt="La Main rampante, D"></button><figcaption>D</figcaption></figure><figure><button class="case" data-z="img/main.png" data-w="166" data-h="154" aria-label="Agrandir La Main rampante, Le dessin par le code"><img src="img/main.png" alt="La Main rampante, Le dessin par le code"></button><figcaption>Le dessin par le code</figcaption></figure></div></div><div class="cr"><h2>L’Âme errante</h2><p>Retenue : la C. De vrais plis dans le drap et un visage qui crie. A et B restent plus lisses. Sur D, la queue se troue.</p><div class="lot"><figure><button class="case" data-z="img/ame_A.png" data-w="112" data-h="187" aria-label="Agrandir L’Âme errante, A"><img src="img/ame_A.png" alt="L’Âme errante, A"></button><figcaption>A</figcaption></figure><figure><button class="case" data-z="img/ame_B.png" data-w="112" data-h="187" aria-label="Agrandir L’Âme errante, B"><img src="img/ame_B.png" alt="L’Âme errante, B"></button><figcaption>B</figcaption></figure><figure><button class="case" data-z="img/ame_C.png" data-w="114" data-h="187" aria-label="Agrandir L’Âme errante, C, retenue"><img src="img/ame_C.png" alt="L’Âme errante, C, retenue"></button><figcaption class=rec>C, retenue</figcaption></figure><figure><button class="case" data-z="img/ame_D.png" data-w="114" data-h="187" aria-label="Agrandir L’Âme errante, D"><img src="img/ame_D.png" alt="L’Âme errante, D"></button><figcaption>D</figcaption></figure><figure><button class="case" data-z="img/ame.png" data-w="132" data-h="191" aria-label="Agrandir L’Âme errante, Le dessin par le code"><img src="img/ame.png" alt="L’Âme errante, Le dessin par le code"></button><figcaption>Le dessin par le code</figcaption></figure></div></div><div class="cr"><h2>Le Crâne mordeur</h2><p>Retenue : la C. Ses crocs lui vont bien, et sa mâchoire tient au crâne. B et D ont des dents en or, et la mâchoire de D est cassée.</p><div class="lot"><figure><button class="case" data-z="img/crane_A.png" data-w="88" data-h="137" aria-label="Agrandir Le Crâne mordeur, A"><img src="img/crane_A.png" alt="Le Crâne mordeur, A"></button><figcaption>A</figcaption></figure><figure><button class="case" data-z="img/crane_B.png" data-w="88" data-h="137" aria-label="Agrandir Le Crâne mordeur, B"><img src="img/crane_B.png" alt="Le Crâne mordeur, B"></button><figcaption>B</figcaption></figure><figure><button class="case" data-z="img/crane_C.png" data-w="92" data-h="137" aria-label="Agrandir Le Crâne mordeur, C, retenue"><img src="img/crane_C.png" alt="Le Crâne mordeur, C, retenue"></button><figcaption class=rec>C, retenue</figcaption></figure><figure><button class="case" data-z="img/crane_D.png" data-w="84" data-h="137" aria-label="Agrandir Le Crâne mordeur, D"><img src="img/crane_D.png" alt="Le Crâne mordeur, D"></button><figcaption>D</figcaption></figure><figure><button class="case" data-z="img/crane.png" data-w="96" data-h="144" aria-label="Agrandir Le Crâne mordeur, Le dessin par le code"><img src="img/crane.png" alt="Le Crâne mordeur, Le dessin par le code"></button><figcaption>Le dessin par le code</figcaption></figure></div></div></header>
+<section class="b"><h2>Le trio retenu, dans un combat</h2>
+<div class="barre"><button data-s="abbaye" aria-pressed="true">L'abbaye</button><button data-s="foret" aria-pressed="false">La Forêt</button></div>
+<img class="plein" id="s-abbaye" src="img/abbaye_comfy.webp" alt="La Main B, l'Âme C et le Crâne C dans l'abbaye, avec le Corbeau, le Zombie et le Paladin"><img class="plein" id="s-foret" src="img/foret_comfy.webp" alt="Les mêmes dans la Forêt, avec le Slime" hidden>
+<p class="note">L'écart de clarté avec le décor, sur 255, mesuré zone par zone : Main 50, Âme 43, Crâne 45 dans l'abbaye ; 48, 62 et 48 dans la Forêt. Pour repère, le Squelette est à 28 dans l'abbaye.</p></section>
+<section class="b"><h2>À côté des sprites du jeu</h2>
+<p>À taille réelle : le Rat, la Main, le Corbeau, l'Âme, le Gobelin, le Crâne et le Slime.</p>
+<div class="defile"><img src="img/voisins.png" alt="Le trio retenu entre le Rat, le Corbeau, le Gobelin et le Slime"></div></section>
+<section class="b"><h2>L'historique</h2>
+<p><b>19/12/2026.</b> Le propriétaire garde l'abbaye dessinée par le code, et demande le même essai pour les trois sprites attendus du Cimetière. Première version des trois, par le code.</p>
+<p><b>19/12/2026, ensuite.</b> Il demande que ComfyUI les repeigne, pour garder le style artistique du jeu. Douze images, quatre par créature, à partir des dessins par le code.</p>
+<p><b>19/12/2026, le choix.</b> Il retient la Main B, l'Âme C et le Crâne C.</p></section>
+<dialog id="g" aria-label="Créature agrandie"><img alt=""></dialog>
+<script>{
+const L=[...document.querySelectorAll('.case')],g=document.getElementById('g');
+const pose=()=>{const k=Math.max(1,Math.min(...L.map(b=>Math.floor(Math.min(b.clientWidth/b.dataset.w,392/b.dataset.h)))));L.forEach(b=>b.firstChild.style.width=b.dataset.w*k+'px')};
+addEventListener('resize',pose);pose();
+L.forEach(b=>b.addEventListener('click',()=>{const i=g.firstChild,k=Math.max(1,Math.floor(Math.min(innerWidth*.94/b.dataset.w,innerHeight*.92/b.dataset.h)));i.src=b.dataset.z;i.alt=b.firstChild.alt;i.style.width=b.dataset.w*k+'px';g.showModal()}));
+g.addEventListener('click',()=>g.close());
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('[data-s]').forEach(c=>{c.setAttribute('aria-pressed',c===b);document.getElementById('s-'+c.dataset.s).hidden=c!==b})));
+}</script></body></html>

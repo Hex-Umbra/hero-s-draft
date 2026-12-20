@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boss du Cimetière</title>
+<meta name="claude:search" content="Les trois boss du Cimetière d'un jeu de cartes roguelike en pixel art : le Fossoyeur, le Sonneur de glas et le Roi exhumé, finis et posés dans le décor de l'abbaye, avec leurs têtes pour la carte du monde et leur taille à côté des boss de la Forêt. En français.">
+<style>
+:root{color-scheme:dark;--bg:#2a2419;--deep:#1c1811;--ink:#f3ead2;--mut:#c6b993;--or:#cfb469;--rouge:#d3503f;--line:#50452f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:23px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}
+.b>*+*{margin-top:18px}
+header.b{padding-top:26px;background:var(--deep)}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene img:first-child{image-rendering:pixelated}
+.sans .scene img+img{visibility:hidden}
+.barre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#201a0d;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#oeil{margin-left:auto}
+.idee{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:26px;border-top:1px solid var(--line)}
+.idee .t>*+*{margin-top:12px}
+dl{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.mes{background:var(--deep)}
+.l{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 16px;align-items:center;margin-top:14px}
+.l b{font-weight:600}
+.r{display:flex;align-items:center;gap:10px;height:21px;font-size:14px}
+.r i{display:block;height:13px;background:var(--mut)}.r.k i{background:var(--rouge)}
+.r span{white-space:nowrap}
+.note{color:var(--mut);font-size:15px}
+@media(max-width:760px){.idee{grid-template-columns:minmax(0,1fr)}.l{grid-template-columns:minmax(0,1fr)}#oeil{margin-left:0}}
+.vig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.vig figure{margin:0}.vig img{width:100%;display:block}.vig figcaption{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.vig{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:22px;border-top:1px solid var(--line)}.duo h3,.duo p{grid-column:1/-1}.duo img{width:100%;display:block;image-rendering:pixelated}.duo img.c{image-rendering:auto}
+</style>
+<style>.boss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin:0 0 40px}.boss>img{display:block;margin:auto;max-width:100%;max-height:480px;object-fit:contain}.boss .s{font-weight:600;margin:0 0 8px}.tailles{overflow-x:auto}.tailles img{display:block;width:100%;min-width:760px;height:auto}.tetes,.essais{display:flex;flex-wrap:wrap;gap:24px;align-items:end}.tetes{max-width:720px}.barre[hidden]{display:none}.tetes figure,.essais figure{margin:0}.tetes img{display:block;image-rendering:pixelated}.essais img{display:block;height:260px;width:auto;max-width:100%}figcaption{padding:6px 0;font-weight:600}@media(max-width:720px){.boss{grid-template-columns:minmax(0,1fr)}}</style></head><body>
+<header class="b"><h1>Les trois boss, finis</h1>
+<p>À leur taille en jeu, dans l’abbaye, avec leurs ombres.</p>
+<div class="barre" id="choix"></div><div class="barre" id="ver"></div><div class="scene" id="grand" style="aspect-ratio:16/9"></div><p id="sous" aria-live="polite"></p></header>
+<section class="b"><h2>Leurs têtes, pour la carte du monde</h2><p>Les trois nouvelles, puis celles des boss de la Forêt, à la même échelle.</p><div class="tetes" id="tetes"></div></section>
+<section class="b" id="fiches"><h2>Un boss, un combat</h2></section>
+<section class="b"><h2>À côté des boss de la Forêt</h2><p>Tous à la même échelle. Les trois nouveaux sont à gauche.</p><div class="tailles"><img src="img/tailles.png" alt="Le Fossoyeur, le Sonneur et le Roi exhumé, puis le Seigneur cornu, la Mère des araignées et le Roi des slimes"></div></section>
+<section class="b"><h2>Les essais écartés</h2><p>Les versions du 20 décembre 2026 qui n’ont pas été retenues.</p><div class="essais"><figure><img src="img/sonneur_H_grand.webp" alt="La perche"><figcaption>La perche</figcaption></figure><figure><img src="img/sonneur_J_grand.webp" alt="Le joug, mieux tenu"><figcaption>Le joug, mieux tenu</figcaption></figure><figure><img src="img/sonneur_P_grand.webp" alt="Les bras pendants"><figcaption>Les bras pendants</figcaption></figure><figure><img src="img/sonneur_C_grand.webp" alt="Le joug du premier tour"><figcaption>Le joug du premier tour</figcaption></figure><figure><img src="img/roi_C_grand.webp" alt="Le Roi, avant ses pieds"><figcaption>Le Roi, avant ses pieds</figcaption></figure></div></section>
+<script>
+const D=[{"id": "fossoyeur", "n": "Le Fossoyeur", "v": [["1", "Trois cartes enterrées", "Chaque carte a son propre calque. La fosse montrera donc zéro, une, deux ou trois cartes, comme dans le combat."], ["2", "La fosse vide", "Le même sprite, sans carte. C’est ainsi qu’il commencera le combat."]], "s": "Il enterre tes cartes", "d": [["Le combat", "Il marque une carte de ta main. Si tu ne la joues pas, elle part dans la fosse. Un gros coup sur lui la fait ressortir."], ["Sous 50 %", "Il frappe plus fort pour chaque carte encore enterrée."]]}, {"id": "sonneur", "n": "Le Sonneur de glas", "v": [["1", "Le marteau", "La pose que tu as choisie. J’ai effacé une fêlure en angle droit, peu naturelle, à gauche de la cloche."]], "s": "Il compte tes cartes", "d": [["Le combat", "Chaque carte jouée fait tinter la cloche. Au dernier coup, le glas s’abat aussitôt sur toi, et le compte repart."], ["Sous 50 %", "Il faut moins de coups."]]}, {"id": "roi", "n": "Le Roi exhumé", "v": [["1", "Debout", "Ses nouveaux pieds : la cheville, le talon et cinq orteils articulés. Validés le 20 décembre 2026."], ["2", "En trois os", "À 0 PV, il tombe en trois os : le crâne, les côtes, l’épée. Le crâne est le sien, au pixel près."]], "s": "Il faut le tuer deux fois", "d": [["Le combat", "À 0 PV, il tombe en trois os. Chaque os brisé lui manque s’il se relève."], ["Ta question", "Quel os briser d’abord ?"]]}],$=i=>document.getElementById(i);let i='fossoyeur',v='1';
+$('choix').innerHTML=D.map(x=>`<button data-i="${x.id}">${x.n}</button>`).join('');
+const voir=()=>{const x=D.find(d=>d.id===i),n=x.v.find(y=>y[0]===v);$('ver').hidden=x.v.length<2;$('ver').innerHTML=x.v.map(([l,t])=>`<button data-v="${l}" aria-pressed="${l===v}">${t}</button>`).join('');
+$('grand').innerHTML=`<img src="img/${i}_${v}.webp" alt="${x.n}, ${n[1]}, face au héros dans l’abbaye">`;$('sous').textContent=n[2];
+document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===i))};
+$('choix').addEventListener('click',e=>{const b=e.target.closest('button');if(b){i=b.dataset.i;v='1';voir()}});$('ver').addEventListener('click',e=>{const b=e.target.closest('button');if(b){v=b.dataset.v;voir();$('ver').querySelector(`[data-v="${v}"]`).focus({preventScroll:true})}});voir();
+$('tetes').innerHTML=[['fossoyeur','Le Fossoyeur'],['sonneur','Le Sonneur de glas'],['roi','Le Roi exhumé'],['seigneur_cornu','Le Seigneur cornu'],['mere_araignees','La Mère des araignées'],['roi_slimes','Le Roi des slimes']].map(([a,b])=>`<figure><img src="img/${a}_tete.png" alt="${b}"><figcaption>${b}</figcaption></figure>`).join('');
+$('fiches').insertAdjacentHTML('beforeend',D.map(x=>`<article class="boss"><img src="img/${x.id}.png" alt="${x.n}"><div class="t"><h3>${x.n}</h3><p class="s">${x.s}</p><dl>${x.d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></article>`).join(''));
+</script></body></html>

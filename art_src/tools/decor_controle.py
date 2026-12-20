@@ -3,7 +3,7 @@
 Un decor se juge sous son interface, jamais seul. L'outil l'agrandit a la taille d'un ecran en
 1080p et pose dessus un combat : une rangee d'ennemis dans les cadres de leurs tiers, sur les
 fonds de fenetre du lieu, avec leurs barres et leurs languettes, le heros, et une main de cinq
-cartes. Voir ../docs/workflow_decor.md, etape 6.
+cartes. Voir ../docs/workflow_decor_comfyui.md, etape 6.
 
     python decor_controle.py <decor> <sortie.png> [--lieu forest] [--ennemis <tier>:<sprite> ...] [--zones]
 
