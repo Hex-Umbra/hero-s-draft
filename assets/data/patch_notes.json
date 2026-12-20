@@ -30,7 +30,8 @@
         "entries": [
           "Quitter une partie tout juste commencée laisse bien « Continuer » à l'accueil, et « Jouer » demande confirmation avant de l'effacer.",
           "Une carte lancée sur un ennemi qui vient de tomber reste dans votre main, sans dépenser de mana.",
-          "Le héros garde sa taille après un coup qui entame à la fois son Armure et ses PV."
+          "Le héros garde sa taille après un coup qui entame à la fois son Armure et ses PV.",
+          "Votre Feu et votre Poison frappent désormais les ennemis avant la marque du Cavalier de la mort."
         ]
       }
     ]

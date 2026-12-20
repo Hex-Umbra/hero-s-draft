@@ -1393,13 +1393,6 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       if (card.stats.armure > 0) card.suppressArmorChangeAnimation = true;
     }
 
-    // Les marques du héros, une à la fois : `StateSyncSystem` ne montre que
-    // le dernier état d'une image, la pause donne à chaque coup le sien
-    // (bestiaire, vague 9, A14).
-    while (onStrikeNextMark()) {
-      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
-    }
-
     // La chaîne du Feu, une vague à la fois : chacune laisse son compte rendu
     // dans l'état, que `StateSyncSystem` montre avant la suivante (spec
     // P-53, §4.10). Après chaque vague, le filet relâche un voisin que sa
@@ -1413,6 +1406,14 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     onResolveEnemyStatuses();
 
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
+
+    // Les marques du héros, après le Feu et le Poison des ennemis (biomes,
+    // vague 2, M51), une à la fois : `StateSyncSystem` ne montre que le
+    // dernier état d'une image, la pause donne à chaque coup le sien
+    // (bestiaire, vague 9, A14).
+    while (onStrikeNextMark()) {
+      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
+    }
 
     for (final action in onEnemyActions()) {
       final enemy =

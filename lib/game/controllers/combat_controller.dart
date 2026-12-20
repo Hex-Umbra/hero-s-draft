@@ -833,13 +833,14 @@ class CombatController extends Notifier<CombatState> {
     _turnPhaseManager.startPlayerTurn();
   }
 
-  /// La fin du tour du héros marqué : ses marques dues le frappent, une par
-  /// appel ; faux quand il n'y en a plus (bestiaire, vague 9, A14).
+  /// Les marques dues du héros le frappent, une par appel, dans la phase
+  /// ennemie, après le Feu et le Poison des ennemis ; faux quand il n'y en a
+  /// plus (bestiaire, vague 9, A14 ; biomes, vague 2, M51).
   bool strikeNextMark() => _turnPhaseManager.strikeNextMark();
 
-  /// Début de la phase ennemie : les marques dues du héros que
-  /// [strikeNextMark] n'a pas jouées, la fermeture du tour du joueur et la
-  /// première vague du Feu ; vrai si elle s'est jouée (spec P-53, A12).
+  /// Début de la phase ennemie : son ouverture et le décompte des marques du
+  /// héros, la fermeture du tour du joueur et la première vague du Feu ;
+  /// vrai si elle s'est jouée (spec P-53, A12).
   bool startEnemyTurn() => _turnPhaseManager.startEnemyTurn();
 
   /// La vague suivante du Feu ; faux quand la chaîne est finie.

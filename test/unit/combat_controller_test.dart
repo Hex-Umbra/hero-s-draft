@@ -1200,10 +1200,9 @@ void main() {
           );
 
       test(
-          'le heros tue par la marque : ni Feu, ni Poison, ni nettoyage, ni '
-          'action, ni tour ; le dernier ennemi en feu ne donne pas la victoire',
-          () {
-        run.updateHeroStats((s) => s.copyWith(currentPv: 10, currentMana: 0));
+          'le Feu et le Poison du heros passent avant la marque : le dernier '
+          'ennemi tue, la marque ne frappe pas, meme due et mortelle', () {
+        run.updateHeroStats((s) => s.copyWith(currentPv: 10));
         run.addStatus(mark(40, 1));
         oneFoe(
           burning(EntityStats(maxPv: 5, currentPv: 5, armure: 0, might: 5)
@@ -1211,15 +1210,37 @@ void main() {
           intent: attackIntent(5),
         );
 
+        runEnemyPhaseStart(combat);
+
+        expect(combat.currentState.isVictory, isTrue);
+        expect(run.currentState.isDead, isFalse);
+        expect(run.currentState.heroStats.currentPv, 10);
+        expect(combat.enemyActions(), isEmpty);
+      });
+
+      test(
+          'le dernier ennemi survit au Feu et au Poison, la marque tue le '
+          'heros : ni marque de plus, ni action, ni tour', () {
+        run.updateHeroStats((s) => s.copyWith(currentPv: 10, currentMana: 0));
+        run.addStatus(mark(40, 1));
+        oneFoe(
+          burning(EntityStats(maxPv: 20, currentPv: 20, armure: 0, might: 5)
+              .addStatus(status('poison', 3))),
+          intent: attackIntent(5),
+        );
+
+        expect(combat.startEnemyTurn(), isTrue);
+        while (combat.resolveNextFireWave()) {}
+        combat.resolveEnemyStatuses();
+        expect(combat.currentState.enemies.single.stats.currentPv, 5);
+        expect(run.currentState.heroStats.currentPv, 10);
+
         expect(combat.strikeNextMark(), isTrue);
         expect(run.currentState.isDead, isTrue);
         final combatThen = combat.currentState;
         final runThen = run.currentState;
 
         expect(combat.strikeNextMark(), isFalse);
-        expect(combat.startEnemyTurn(), isFalse);
-        expect(combat.resolveNextFireWave(), isFalse);
-        combat.resolveEnemyStatuses();
         expect(combat.enemyActions(), isEmpty);
         endEnemyPhase();
 
@@ -1247,19 +1268,6 @@ void main() {
         expect(combat.currentState, same(combatThen));
         expect(run.currentState, same(runThen));
         expect(run.currentState.heroStats.currentPv, 100);
-      });
-
-      test('la marque frappe, puis le Feu tue le dernier ennemi : victoire',
-          () {
-        run.addStatus(mark(40, 1));
-        oneFoe(burning(
-            EntityStats(maxPv: 12, currentPv: 12, armure: 0, might: 0)));
-
-        runEnemyPhaseStart(combat);
-
-        expect(run.currentState.heroStats.currentPv, 60);
-        expect(combat.currentState.isCombatEnded, isTrue);
-        expect(combat.currentState.isVictory, isTrue);
       });
 
       test(
@@ -1387,19 +1395,24 @@ void main() {
       for (final stepped in [true, false]) {
         test(
             'posee en phase ennemie pour deux tours, elle frappe a la fin du '
-            'deuxieme tour du heros, pas avant, que le pas soit appele avant '
-            'startEnemyTurn ou par lui (${stepped ? 'avant' : 'par lui'})', () {
+            'deuxieme tour du heros, pas avant, que le pas soit appele apres '
+            'les statuts ennemis ou que les actions la frappent '
+            '(${stepped ? 'le pas' : 'les actions'})', () {
           /// La fin du tour du heros ; rend le nombre de coups vus par le pas.
           int endHeroTurn() {
+            combat.startEnemyTurn();
+            while (combat.resolveNextFireWave()) {}
+            combat.resolveEnemyStatuses();
             var struck = 0;
             if (stepped) {
               while (combat.strikeNextMark()) {
                 struck++;
               }
-              // Un pas de plus, la phase ouverte, ne decompte plus.
-              expect(combat.strikeNextMark(), isFalse);
+            } else {
+              combat.enemyActions().toList();
             }
-            combat.startEnemyTurn();
+            // Un pas de plus ne frappe plus, ni ne decompte.
+            expect(combat.strikeNextMark(), isFalse);
             return struck;
           }
 
@@ -1426,8 +1439,8 @@ void main() {
         });
       }
 
-      // Le pas court a chaque fin de tour : sans marque, il laisse a
-      // `startEnemyTurn` l ouverture d aujourd hui.
+      // Le pas court a chaque fin de tour : il ne fait que frapper, et
+      // `startEnemyTurn` ouvre la phase.
       test('sans marque, le pas n ecrit rien', () {
         fight([foe('A', armor: 5)]);
         final combatThen = combat.currentState;
@@ -1463,6 +1476,7 @@ void main() {
         run.addStatus(EffectResolver.createStatus('vulnerable', 2, 3)!);
         markHero(40, 1);
         fight([foe('A')]);
+        combat.startEnemyTurn();
 
         expect(combat.strikeNextMark(), isTrue);
 
@@ -1480,6 +1494,7 @@ void main() {
         markHero(5, 2);
         markHero(20, 1);
         fight([foe('A')]);
+        combat.startEnemyTurn();
 
         expect(combat.strikeNextMark(), isTrue);
         expect(hero().currentPv, 90);
@@ -1495,6 +1510,7 @@ void main() {
         markHero(10, 1);
         markHero(20, 1);
         fight([foe('A')]);
+        combat.startEnemyTurn();
 
         expect(combat.strikeNextMark(), isTrue);
         expect(run.currentState.isDead, isTrue);
@@ -1516,7 +1532,7 @@ void main() {
         combat.cleanDeadEnemies();
         expect(combat.currentState.enemies.single.id, 'B');
 
-        combat.startEnemyTurn();
+        runEnemyPhaseStart(combat);
 
         expect(hero().currentPv, 60);
       });

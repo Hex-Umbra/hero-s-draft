@@ -142,31 +142,30 @@ class TurnPhaseManager {
 
   /// Frappe la prochaine marque due du héros et dit s'il y en avait une
   /// (bestiaire, vague 9, A14) : la scène rejoue ce pas, une pause entre deux
-  /// coups. Le premier pas d'un héros marqué ouvre la phase et fait tomber le
-  /// décompte ; la phase ouverte, il ne décompte plus. Sans marque, ou sur un
-  /// combat fini, il n'écrit rien.
+  /// coups, après le Feu et le Poison des ennemis — les dégâts du joueur
+  /// passent avant les siens (biomes, vague 2, M51). Il ne frappe que dans la
+  /// phase ennemie, que [startEnemyTurn] ouvre en faisant tomber le décompte.
+  /// Sans marque due, hors de la phase ou sur un combat fini, il n'écrit rien.
   bool strikeNextMark() {
-    if (controller.isCombatOver) return false;
-    final run = ref.read(runProvider.notifier);
-    if (!MarkRules.isMarked(run.currentState.heroStats)) return false;
-    if (!_isEnemyPhaseOpen) {
-      _openEnemyPhase();
-      run.updateHeroStats(MarkRules.countDown);
-    }
-    return run.strikeNextMark();
+    if (controller.isCombatOver || !_isEnemyPhaseOpen) return false;
+    return ref.read(runProvider.notifier).strikeNextMark();
   }
 
-  /// Début de la phase ennemie (spec P-53, A12) : les marques dues du héros
-  /// qu'aucun pas n'a jouées, l'ouverture de la phase si [strikeNextMark] ne
-  /// l'a pas faite, la fermeture du tour du joueur et la première vague du
-  /// Feu. Rend vrai si elle s'est jouée ; les suivantes passent par
-  /// [resolveNextFireWave], le reste des statuts par [resolveEnemyStatuses].
-  /// Sans effet sur un combat fini, la marque qui vient de tuer le héros
-  /// comprise (A20).
+  /// Début de la phase ennemie (spec P-53, A12) : son ouverture, qui fait
+  /// tomber le décompte des marques du héros, la fermeture du tour du joueur
+  /// et la première vague du Feu. Rend vrai si elle s'est jouée ; les
+  /// suivantes passent par [resolveNextFireWave], le reste des statuts par
+  /// [resolveEnemyStatuses], les marques dues par [strikeNextMark]. Sans
+  /// effet sur un combat fini.
   bool startEnemyTurn() {
-    while (strikeNextMark()) {}
     if (controller.isCombatOver) return false;
-    if (!_isEnemyPhaseOpen) _openEnemyPhase();
+    if (!_isEnemyPhaseOpen) {
+      _openEnemyPhase();
+      final run = ref.read(runProvider.notifier);
+      if (MarkRules.isMarked(run.currentState.heroStats)) {
+        run.updateHeroStats(MarkRules.countDown);
+      }
+    }
     _closePhase(endsPlayerTurn: true);
     return _playFireWave(bearerIds: null, wave: 1);
   }
@@ -345,8 +344,11 @@ class TurnPhaseManager {
   /// `moveNext`, et un appel sans itération n'écrit rien. Un ennemi entré
   /// pendant la passe n'entre pas dans cette liste, même la passe finie. Le
   /// consommateur résout chaque action par [resolveEnemyIntent] avant de
-  /// demander la suivante. Sans effet sur un combat fini.
+  /// demander la suivante. Les marques dues du héros qu'aucun pas n'a jouées
+  /// frappent au premier pas, avant toute action (B276). Sans effet sur un
+  /// combat fini, la marque qui vient de tuer le héros comprise (A20).
   Iterable<EnemyAction> enemyActions() sync* {
+    while (strikeNextMark()) {}
     if (controller.isCombatOver) return;
     final opened = controller.currentState;
     final ids = [

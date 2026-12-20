@@ -562,7 +562,7 @@ class DebugActions {
   /// vieillissement de fin de tour du heros (B167) et la retombee de
   /// l'armure ennemie (B168), qui vivent dans `startEnemyTurn`. Il ne frappe
   /// pas les marques dues (A14) : appele pendant la pause entre deux marques,
-  /// il rouvre la phase et la scene decompte les marques une seconde fois.
+  /// il ferme la phase et les suivantes attendent la fin du tour d'apres.
   static void skipEnemyPhase(RefReader read) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
