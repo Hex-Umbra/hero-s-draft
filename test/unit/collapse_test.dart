@@ -477,6 +477,8 @@ void main() {
         () {
       pose([theKing(), instance(slimeTest, id: 'a')]);
       fall();
+      // Le slime a 5 % de critique : à 0, son coup vaut toujours 4.
+      combat.updateEnemyStats('a', enemy('a').stats.copyWith(critChance: 0));
       final before = hero().currentPv;
       runEnemyPhaseStart(combat);
 
