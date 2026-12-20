@@ -65,6 +65,8 @@ class LocationAssets {
 
   const LocationAssets._(this.id, this.nameFr, this.nameEn, this._decors);
 
+  String getName(String locale) => locale == 'fr' ? nameFr : nameEn;
+
   /// Le chemin complet du décor de [screen], ou `null` quand le lieu n'en
   /// porte pas : le repli de B76.
   String? decorFor(DecorScreen screen) => _decors[screen];

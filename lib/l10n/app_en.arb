@@ -4,6 +4,13 @@
     "description": "The title of the application"
   },
   "worldMap": "World Map",
+  "mapTitle": "{place} — Act {act}",
+  "@mapTitle": {
+    "placeholders": {
+      "place": { "type": "String" },
+      "act": { "type": "int" }
+    }
+  },
   "shop": "Shop",
   "youAreDead": "YOU ARE DEAD",
   "mainMenu": "Main Menu",

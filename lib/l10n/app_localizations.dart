@@ -107,6 +107,12 @@ abstract class AppLocalizations {
   /// **'World Map'**
   String get worldMap;
 
+  /// No description provided for @mapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} — Act {act}'**
+  String mapTitle(String place, int act);
+
   /// No description provided for @shop.
   ///
   /// In en, this message translates to:

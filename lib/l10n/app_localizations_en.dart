@@ -15,6 +15,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get worldMap => 'World Map';
 
   @override
+  String mapTitle(String place, int act) {
+    return '$place — Act $act';
+  }
+
+  @override
   String get shop => 'Shop';
 
   @override

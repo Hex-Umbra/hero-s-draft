@@ -91,8 +91,9 @@ void main() {
     // Les stats de run : la main par tour, la main maximale (spec P-43 E3,
     // §4.3, §8), les deux règles de trouvaille des reliques, celle de la
     // *Meule* et le bonus de plafond de Transcendance (spec P-43 E3, §3.8,
-    // §8). Chacune revient telle quelle, et prend son défaut sur une
-    // sauvegarde antérieure, sans la clé.
+    // §8), et l'annonce de l'acte (biomes, vague 2, C35). Chacune revient
+    // telle quelle, et prend son défaut sur une sauvegarde antérieure, sans
+    // la clé.
     test('chaque stat de run round-trip et prend son defaut quand la cle '
         'manque', () {
       final cases = <({
@@ -136,6 +137,10 @@ void main() {
               isEmpty,
             ),
           },
+        ),
+        (
+          state: buildRunState().copyWith(actAnnounced: true),
+          fields: {'actAnnounced': (true, (s) => s.actAnnounced, false)},
         ),
       ];
       for (final c in cases) {

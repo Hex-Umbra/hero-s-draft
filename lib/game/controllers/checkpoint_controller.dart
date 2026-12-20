@@ -7,7 +7,8 @@ class CheckpointNotifier extends Notifier<int> {
   int build() => 0;
 
   /// Signale qu'un nœud de la carte vient d'être résolu (combat, boutique,
-  /// repos, event, forge, échange de reliques, ou draft de Level Up).
+  /// repos, event, forge, échange de reliques, ou draft de Level Up), ou que
+  /// l'annonce d'un acte vient de partir.
   void bump() => state = state + 1;
 }
 

@@ -1,6 +1,7 @@
 {
   "appTitle": "Hero's Draft",
   "worldMap": "Carte du Monde",
+  "mapTitle": "{place} — Acte {act}",
   "shop": "Boutique",
   "youAreDead": "VOUS ÊTES MORT",
   "mainMenu": "Menu Principal",
