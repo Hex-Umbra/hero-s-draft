@@ -9,7 +9,7 @@
 2. **Le passage de l'acte 1 à l'acte 2** dans une vraie partie : le titre, l'annonce, les têtes de boss, le décor et les ennemis changent ensemble.
 3. **Le son et Windows** : seul le build web a été lancé, sans l'écouter.
 
-**Une question de règle, à trancher.** Un héros tué à l'instant même où il gagne, par la riposte d'un Slime de braise, garde sa récompense et revient sur la carte à 0 PV. C'est ancien, et la vague n'y touche pas. Qui l'emporte, la victoire ou la mort ?
+**Une règle, donnée par le propriétaire le 20/12 : les dégâts du joueur passent toujours avant la riposte ou tout autre dégât.** La question posée à la livraison était fausse : elle supposait qu'une riposte de Slime de braise pouvait tuer le héros au moment où il gagne. Une riposte n'inflige aucun dégât, elle pose une charge, et le Feu du héros ne brûle qu'au début de son tour. **Un seul cas contredit la règle** : en fin de tour, la marque du Cavalier (B276) frappe le héros avant que son Feu et son Poison agissent sur les ennemis. À trancher.
 
 **À juger, vu au jeu lancé** : les dix points de la partie « À juger » du cahier, dont le Corbeau charognard, qui se fond dans le décor de nuit. Chacun se change en une ou deux lignes.
 

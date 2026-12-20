@@ -15,7 +15,7 @@
 
 - **Ce que la vague 2 des biomes laisse ouvert** — Conséquences d'[ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md) et d'[ADR-146](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md), [compte rendu](../../docs/superpowers/reports/2026-12-20-biomes-vague-2-compte-rendu.md) §0 et §4 :
   - **la difficulté des trois boss n'a jamais été jouée**, leurs valeurs sont calculées ; dix points à juger au cahier ;
-  - **une règle à trancher** : un héros tué par une riposte au coup même qui gagne le combat garde sa récompense, à 0 PV. Ancien, non touché ;
+  - **une règle à trancher** : les dégâts du joueur passent avant tout autre (propriétaire, 2026-12-20), mais la marque du Cavalier frappe en fin de tour avant le Feu et le Poison posés sur les ennemis ;
   - **la Forêt est à trois créatures de tier 5**, le minimum de M39 : le Donjon et les Enfers peuvent en partager une, pas la lui prendre ;
   - **le build web seul a été lancé**, sans son ; Windows non essayé.
 - **Ce que la vague 1 des biomes laisse ouvert** — Conséquences d'[ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md) et d'[ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md), [compte rendu](../../docs/superpowers/reports/2026-12-19-biomes-vague-1-compte-rendu.md) §0, [tests manuels](../../docs/superpowers/reports/2026-12-19-biomes-vague-1-tests-manuels.md) :
