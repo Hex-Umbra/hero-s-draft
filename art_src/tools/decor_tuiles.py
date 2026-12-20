@@ -4,7 +4,7 @@ Une generation ne peint qu'une grille d'environ 160 x 90 cases (le LoRA pose des
 le generateur compose autour d'un megapixel). Un decor plus grand se peint donc par morceaux :
 l'image d'ensemble est agrandie a 8 fois la taille de la scene, decoupee en tuiles, et chaque tuile
 est repeinte par ComfyUI, guidee par son morceau de la profondeur et des contours de la scene.
-Voir ../docs/workflow_decor.md, etape 4. ComfyUI doit tourner, sauf pour --a-blanc et pour grille.
+Voir ../docs/workflow_decor_comfyui.md, etape 4. ComfyUI doit tourner, sauf pour --a-blanc et pour grille.
 
     python decor_tuiles.py peindre <scene> <prefixe> <image d'ensemble> "<prompt>" [options]
     python decor_tuiles.py assembler <nom> <sortie.png>
