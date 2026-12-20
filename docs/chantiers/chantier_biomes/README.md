@@ -2,7 +2,7 @@
 
 > **Statut** : chantier ouvert le 18/12/2026, sur le [cadrage des biomes et de la finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md). Sept vagues, la première close le 19/12 (`0.7.1`). Déroulé, numérotation (§1) et retouches de méthode (§6.3) validés par le propriétaire le 18/12.
 >
-> **Ce répertoire fait foi pour le déroulé** : l'ordre des vagues, ce que chacune livre, sa version, sa porte d'ouverture, son état. **Les décisions de conception n'y sont pas** : leur source est le cadrage, §3 (M1 à M36) et §4 (A1 à A13). Ce répertoire les cite par leur numéro, sans les recopier. En cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*.
+> **Ce répertoire fait foi pour le déroulé** : l'ordre des vagues, ce que chacune livre, sa version, sa porte d'ouverture, son état. **Les décisions de conception n'y sont pas** : leur source est le cadrage, §3 (M1 à M44) et §4 (A1 à A13). Ce répertoire les cite par leur numéro, sans les recopier. En cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*.
 >
 > **Il livre trois lignes de [`ROADMAP.md`](../../ROADMAP.md)** : P-12 (les biomes), P-10 (la finale) et P-11 (l'historique des runs).
 
@@ -68,7 +68,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 ## 2. Pourquoi cet ordre
 
 - **Le moteur d'abord, seul, sans art.** Il change la difficulté de tout le jeu : le propriétaire le teste sur des ennemis qu'il connaît, dans le lieu qu'il connaît. Chaque vague de biome ne fait ensuite que remplir une place (A9). Et il se code pendant que l'art des biomes se produit.
-- **Le Cimetière et le Donjon ensuite** : leurs décors de combat existent, et une bonne part des créatures qui leur conviennent aussi (leurs fiches).
+- **Le Cimetière et le Donjon ensuite** : leurs décors de combat existaient à l'ouverture du chantier (celui du Cimetière a été refait le 19/12), et une bonne part des créatures qui leur conviennent aussi (leurs fiches).
 - **Les Enfers et les Abysses après** : tout y est à produire, décor compris.
 - **La finale après les biomes** : la boucle qu'elle conclut n'est complète qu'avec ses cinq lieux. **Elle peut passer avant les Enfers et les Abysses** si le propriétaire veut une fin plus tôt, la Forêt tenant leurs places (A9, cadrage §7). Échanger l'ordre revient à échanger les lignes du §1 et du §4.
 - **L'historique en dernier**, parce qu'il archive ce que l'écran des scores affiche. S'il reste petit, il se fond dans la vague 6 : cela se décide à l'ouverture de celle-ci.
@@ -83,7 +83,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 | `0.7.1` | Une run ne montre que la Forêt, aux cinq places de la boucle (A9). Les 34 ennemis lui appartiennent tous | Les vagues 2 à 5, une place chacune |
 | `0.7.1` | **La part tirée dans tous les biomes (M18), le repli sur un autre biome (M19) et l'ordre tiré au hasard (M21) existent sans se voir** : avec un seul biome, ils rendent toujours la Forêt | La vague 2, où ils se voient pour la première fois. D'ici là, seuls des tests les gardent |
 | `0.7.2` → `0.7.5` | La Forêt revient plusieurs fois par boucle, une pour chaque biome absent : la règle de non-répétition (M21) ne se tient pas encore à l'écran | Voulu (A9) ; tenue depuis la vague 5 |
-| `0.7.2` → `0.7.5` | La Forêt perd des ennemis à chaque vague de biome, alors qu'elle tient encore des places de niveau 3, qui tirent des tiers 2 à 4 | Le repli de M19 ; la fiche de chaque vague dit ce que la Forêt doit garder |
+| `0.7.2` → `0.7.5` | La Forêt perd des ennemis à chaque vague de biome, alors qu'elle tient encore des places de niveau 3, qui tirent des tiers 2 à 4 | M39 : la Forêt garde au moins trois créatures par tier jusqu'à la vague 5 ; le repli de M19 pour le reste |
 | `0.7.1` → `0.7.6` | La run n'a toujours pas de fin : la boucle recommence après l'acte 5 | La vague 6 |
 | `0.7.1` → après le chantier | La promotion ne passe que par les statistiques (A3) | P-14, les affixes d'élite, hors de ce chantier |
 | `0.7.6` → `0.7.7` | Une run gagnée montre son score, mais ne laisse aucune trace | La vague 7 |
@@ -95,7 +95,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 | Vague | Version | Branche | Fichier de lot | Tests | État |
 |:---|:---|:---|:---|:---|:---|
 | 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | [le lot](spec/vague_1_moteur_lourd_spec.md) (**lourd — S2, S4, S5, S6, S7** ; un tour : 0 bloquant, 3 moyens, 8 mineurs, 3 de rédaction, corrigés) | 2 408 → 2 525 | ✅ **close** le 19/12, validée 14 sur 14 : PR #98, fusion `ac6e7b34`, tag `v0.7.1`, CI et release vertes ([compte rendu](../../superpowers/reports/2026-12-19-biomes-vague-1-compte-rendu.md), [tests manuels](../../superpowers/reports/2026-12-19-biomes-vague-1-tests-manuels.md)) — porte d'entrée passée sur `f23cc9e5` (CI verte, `v0.7.0` taguée et publiée) ; le propriétaire a répondu aux neuf questions, toutes les recommandations retenues (M25 à M33), puis à trois nées de la vérification (M34 à M36) |
-| 2 — le Cimetière | `0.7.2` | `feat/v0.7.2-cimetiere` | — | — | à faire — attend son art et ses cadrages (§5) |
+| 2 — le Cimetière | `0.7.2` | `feat/v0.7.2-cimetiere` | — | — | à faire — répartition décidée le 19/12 (M37 à M39) ; ses trois boss choisis le même jour (M40), leurs combats cadrés (M41 à M44) et leurs sprites finis et validés le 20/12 (§5) |
 | 3 — le Donjon | `0.7.3` | `feat/v0.7.3-donjon` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 4 — les Enfers | `0.7.4` | `feat/v0.7.4-enfers` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 5 — les Abysses | `0.7.5` | `feat/v0.7.5-abysses` | — | — | à faire — attend son art et ses cadrages (§5) |
@@ -115,8 +115,8 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 
 | Lieu | Décor de combat | Répartition des créatures (O7) | Sprites des créatures nouvelles | Les trois boss : cadrage, puis sprites |
 |:---|:---|:---|:---|:---|
-| **Forêt** | en jeu | se règle à mesure que les autres prennent les leurs | — | en jeu |
-| **Cimetière** | ✅ [arène validée le 28/11](../../../art_src/decors/graveyard/arene/graveyard_arene_brief.md), pas encore dans `assets/` | à faire | liste inconnue avant la répartition | à faire |
+| **Forêt** | en jeu ; son remplaçant, [les pins au matin](../../../art_src/decors/forest/arene/forest_arene_matin_brief.md), validé le 19/12, arrive avec la vague 2 | 25 créatures après le Cimetière (M37) ; au moins trois par tier jusqu'à la vague 5 (M39), et tout juste trois au tier 5 | — | en jeu |
+| **Cimetière** | l'[abbaye en ruine](../../../art_src/decors/graveyard/arene/graveyard_arene_abbaye_brief.md), dessinée par le code, retenue le 19/12 ; l'[arène du 28/11](../../../art_src/decors/graveyard/arene/graveyard_arene_brief.md) ne va plus en jeu | ✅ décidée le 19/12 (M37) | trois, de tier 1 (M38) : ✅ la [Main rampante](../../../art_src/sprites/main_rampante/tier_1/main_rampante_brief.md), l'[Âme errante](../../../art_src/sprites/ame_errante/tier_1/ame_errante_brief.md) et le [Crâne mordeur](../../../art_src/sprites/crane_mordeur/tier_1/crane_mordeur_brief.md), retenus le 19/12 | le Fossoyeur, le Sonneur de glas et le Roi exhumé, choisis le 19/12 (M40) ; combats cadrés (M41 à M44), sprites finis et validés le 20/12 ([fiche](vague_2_cimetiere.md)) |
 | **Donjon** | ✅ [arène validée le 28/11](../../../art_src/decors/dungeon/arene/dungeon_arene_brief.md), pas encore dans `assets/` | à faire | liste inconnue avant la répartition | à faire |
 | **Enfers** | à faire | à faire | liste inconnue avant la répartition | à faire |
 | **Abysses** | à faire | à faire | liste inconnue avant la répartition | à faire |
@@ -129,7 +129,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 3. **Les sprites** : `/workflow-creature`, une créature à la fois, le propriétaire validant chaque étape. Le skill s'arrête au sprite ; la vague fait l'ennemi.
 4. **Le décor**, pour les Enfers, les Abysses et le Vide : une arène, selon [`workflow_decor.md`](../../../art_src/docs/workflow_decor.md).
 
-**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M37 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
+**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M45 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
 
 **Une valeur proposée au propriétaire** (des PV, un coup, une dose) se calcule sur les formules du jeu, avant d'être posée, jamais à la main (ADR-133, D5). Avant la vague 1, les formules sont celles d'aujourd'hui ; après elle, celles de M22. **Les valeurs d'un boss se calculent donc après la vague 1**, ou se recalculent.
 
