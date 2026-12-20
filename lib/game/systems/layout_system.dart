@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart' hide Image;
 import '../components/card_component.dart';
+import '../components/entities/bone_card.dart';
 import '../components/entities/enemy_card.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
@@ -64,6 +65,17 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     game.refreshHover();
   }
 
+  /// Pose les os d'un ennemi tombé, brisés compris, dans leur rangée (biomes,
+  /// vague 2, C32) : hors de l'arc, à l'échelle qu'il donnait à leur porteur.
+  void _placeBones({required bool resized}) {
+    for (final bone in [
+      ...game.enemyCards.whereType<BoneCard>(),
+      ...game.brokenBones,
+    ]) {
+      bone.place(bone.rowFeet, depth: bone.rank, glide: !resized);
+    }
+  }
+
   /// Vrai dès qu'un boss a pris place : les ennemis glissent vers leurs places
   /// neuves jusqu'à la fin du combat, boss mort compris.
   bool _bossFight = false;
@@ -74,9 +86,13 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
   /// (bestiaire, vague 10, A31) ; [resized] vrai, l'écran a changé : chacun
   /// saute à sa place. Le seul écrivain de la place d'un ennemi.
   void repositionEnemies({bool resized = false}) {
-    final enemyCards = game.enemyCards;
+    _placeBones(resized: resized);
+    final enemyCards = [
+      for (final card in game.enemyCards)
+        if (card is! BoneCard) card,
+    ];
     if (enemyCards.isEmpty) {
-      // Le dernier ennemi vient de partir : il ne reste pas survolé.
+      // Le dernier ennemi de l'arc vient de partir : il ne reste pas survolé.
       game.refreshEntityHover();
       return;
     }

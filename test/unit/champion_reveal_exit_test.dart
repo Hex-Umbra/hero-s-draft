@@ -82,6 +82,7 @@ void main() {
       tierMarks: testTierMarks(),
       encounterRules: rules,
       onChampionRevealEnd: () => calls++,
+      isCombatEnded: () => false,
       onEnemiesDead: () {},
       onPhaseChanged: (_) {},
       onShowTooltip: (_, _, _, _) {},

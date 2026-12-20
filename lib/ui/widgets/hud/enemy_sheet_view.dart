@@ -11,6 +11,7 @@ import '../../../models/data/enemy_phase_data.dart';
 import '../../../models/data/target_selector.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
+import '../../../models/fallen_enemy.dart';
 
 /// Une ligne d'une section de la fiche : « {émoji} {titre} », suivi des tours
 /// restants, et sa ligne d'aide dessous (spec P-05, §4.4).
@@ -77,7 +78,8 @@ class EnemySheetView {
 
   /// La fiche de [enemy] ; [board] est le plateau que le rendu lit, où le nom
   /// de la cible d'un soutien se cherche (A23) ; [burial], ce que dit l'annonce
-  /// d'un enterrement (biomes, vague 2, C8).
+  /// d'un enterrement (biomes, vague 2, C8) ; [owner], l'ennemi tombé dont
+  /// [enemy] est une pièce, qui n'agit pas (C44).
   static EnemySheetView of(
     EnemyInstance enemy, {
     required Iterable<EnemyInstance> board,
@@ -85,6 +87,7 @@ class EnemySheetView {
     required AppLocalizations l10n,
     required String locale,
     Burial burial = Burial.marked,
+    FallenEnemy? owner,
   }) {
     final stats = enemy.stats;
     final intent = enemy.effectiveIntent;
@@ -97,14 +100,17 @@ class EnemySheetView {
       maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
       might: l10n.sheetMight(enemy.effectiveMight),
-      pips: IntentPips.of(
-        intent,
-        skipped: enemy.losesAction,
-        l10n: l10n,
-        burial: burial,
-      ),
+      pips: owner != null
+          ? const []
+          : IntentPips.of(
+              intent,
+              skipped: enemy.losesAction,
+              l10n: l10n,
+              burial: burial,
+            ),
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
       intentSentence: switch (intent) {
+        _ when owner != null => l10n.sheetIntentNone,
         null => l10n.sheetIntentWaiting,
         _ when skippingCharge != null => l10n.intentSkipped(
             charges[skippingCharge]?.brokenName(locale) ?? ''),
@@ -144,7 +150,11 @@ class EnemySheetView {
       traits: [
         for (final entry in [
           ...StatusReadout.ofTraits(enemy, charges, l10n, locale),
-          ...StatusReadout.ofSummoned(enemy, l10n),
+          ...StatusReadout.ofCollapse(enemy, l10n, locale),
+          if (owner != null)
+            StatusReadout.ofPiece(enemy.id, owner, l10n)
+          else
+            ...StatusReadout.ofSummoned(enemy, l10n),
         ])
           SheetEntry.of(entry, l10n),
       ],

@@ -50,6 +50,14 @@ class DebrisBurst extends PositionComponent {
     Color(0xFFB9C9A6),
   ];
 
+
+  /// L'os d'un ennemi tombé en pièces.
+  static const List<Color> bone = [
+    Color(0xFFE8DEBB),
+    Color(0xFFCDBF98),
+    Color(0xFFAB9A78),
+  ];
+
   late final List<_Shard> _shards;
   double _age = 0;
 

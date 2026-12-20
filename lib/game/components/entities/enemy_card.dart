@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
-import 'package:flutter/animation.dart' show Curves;
+import 'package:flutter/animation.dart' show Curve, Curves;
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/enemy_action.dart';
@@ -77,6 +77,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 
   /// Ce que l'arc garde au-dessus de sa couronne, en px réf.
   double get arcStack => EnemyStackLayout.stackFor(markPixels);
+
+  /// Vrai pour un ennemi qui naît en se relevant de sa chute.
+  bool isRising = false;
 
   /// Vrai pour un boss, que l'arc garde au centre.
   bool get holdsCenter => false;
@@ -319,6 +322,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _refreshStatuses();
     _refreshBorderVisuals();
     game.stateSyncSystem?.refreshSupportMarks();
+    if (isRising) _rise();
   }
 
   /// Crée ce que l'ennemi montre de son état et le pose à sa place : ici, sa
@@ -487,6 +491,22 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         suppressArmorChange: suppressArmorChange,
       );
     }
+  }
+
+  /// Montre qu'il perd ses derniers PV, à l'impact comme tout coup : l'état l'a
+  /// déjà retiré du plateau (biomes, vague 2, C32).
+  void showLastBlow({bool fireDamage = false}) {
+    suppressArmorChangeAnimation = true;
+    updateStats(
+      instance.copyWith(
+        stats: stats.copyWith(
+          currentPv: 0,
+          armure: 0,
+          lastActionWasCrit: false,
+        ),
+      ),
+      fireDamage: fireDamage,
+    );
   }
 
   /// L'unique application d'un etat a l'ennemi, que `updateStats` la joue tout
@@ -707,16 +727,99 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     );
   }
 
-  /// La mort (D8) : la créature, son ombre et ses canaux s'estompent, la pile
-  /// disparaît, l'ennemi s'écrase vers ses pieds puis part.
-  void playDeath() {
+  static const double _fallSeconds = 0.4;
+
+  /// Il tombe en pièces (biomes, vague 2, C32, C46), sans le son ni l'effet
+  /// d'une mort : il s'efface sur place dans une gerbe d'os, sa barre avec lui.
+  void fall() {
+    _leave();
+    _crest?.fade(to: 0, delay: 0.05, seconds: 0.25);
+    if (isLoaded) {
+      silhouette.add(
+        OpacityEffect.to(0, EffectController(duration: _fallSeconds)),
+      );
+    }
+    game.add(
+      DebrisBurst(
+        position: bodyCenter,
+        unit: game.hudUnit,
+        colors: DebrisBurst.bone,
+        count: 14,
+        force: 0.9,
+      ),
+    );
+    add(RemoveEffect(delay: _fallSeconds));
+  }
+
+  static const double _riseDelay = 0.47;
+  static const double _riseSeconds = 0.4;
+
+  /// Il se relève (C46) : ses pièces s'effacent d'abord, puis il grandit depuis
+  /// ses pieds ; l'écran tremble et son cri part quand il est debout. Sa
+  /// créature seule grandit : l'Armure qu'il reprend fait sursauter l'ennemi,
+  /// et couperait un effet posé sur lui.
+  void _rise() {
+    silhouette
+      ..anchor = anchor
+      ..position = Vector2(metrics.feetX.toDouble(), metrics.ground.toDouble())
+      ..scale = Vector2.zero()
+      ..add(
+        ScaleEffect.to(
+          Vector2.all(1),
+          EffectController(
+            startDelay: _riseDelay,
+            duration: _riseSeconds,
+            curve: const _RiseCurve(),
+          ),
+        ),
+      );
+    _crest
+      ?..opacity = 0
+      ..fade(to: 1, delay: _riseDelay + _riseSeconds - 0.1, seconds: 0.2);
+    add(
+      TimerComponent(
+        period: _riseDelay + _riseSeconds,
+        removeOnFinish: true,
+        onTick: _standUp,
+      ),
+    );
+  }
+
+  void _standUp() {
+    game.audio.onMoment(GameMoment.impact);
+    game.shake.jolt(hudCqw * game.hudUnit);
+    game.addAll([
+      DebrisBurst(
+        position: restFeet,
+        unit: game.hudUnit,
+        colors: const [...DebrisBurst.stone, ...DebrisBurst.bone],
+        count: 22,
+        force: 1.1,
+      ),
+      BoardShout(data.collapse!.riseOf(activeLocale), top: 0.495),
+    ]);
+  }
+
+  /// Il quitte le plateau : ni marque, ni cloche, ni tiroir ne lui survivent.
+  void _leave() {
     isDead = true;
     isPendingDeath = true;
     _refreshChampionMark();
     game.stateSyncSystem?.refreshSupportMarks();
-    ornaments.isVisible = false;
     _tollCounter?.removeFromParent();
     game.statusDrawer.hideFor(this);
+  }
+
+  /// La mort (D8) : la créature, son ombre et ses canaux s'estompent, la pile
+  /// disparaît, l'ennemi s'écrase vers ses pieds puis part. Celle d'un ennemi
+  /// qui tombe en pièces est sa dernière chute : elle porte le cri de sa défaite
+  /// (biomes, vague 2, C47).
+  void playDeath() {
+    _leave();
+    ornaments.isVisible = false;
+    if (data.collapse case final collapse?) {
+      game.add(BoardShout(collapse.defeatOf(activeLocale), top: 0.495));
+    }
     if (isLoaded) {
       silhouette.add(OpacityEffect.to(0.0, EffectController(duration: 0.4)));
     }
@@ -771,4 +874,15 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _pipPress = false;
     if (_longPress) game.hideIntentTooltip();
   }
+}
+
+/// La poussée d'un ennemi qui se relève, celle de la maquette : un élan, puis un
+/// arrêt doux.
+class _RiseCurve extends Curve {
+  const _RiseCurve();
+
+  @override
+  double transformInternal(double t) =>
+      0.35 * Curves.easeInCubic.transform(t) +
+      0.65 * Curves.easeOutCubic.transform(t);
 }

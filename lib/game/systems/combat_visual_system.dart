@@ -85,9 +85,10 @@ class CombatVisualSystem extends Component with HasGameReference<HerosDraftGame>
     }
   }
 
-  /// La carte montee de l'ennemi [id], nulle si elle n'est plus en jeu.
+  /// La carte montee de l'ennemi [id], nulle si elle n'est plus en jeu ; un os
+  /// que sa propre chaine vient de briser l'est encore.
   EnemyCard? _cardOf(String id) {
-    for (final card in game.enemyCards) {
+    for (final card in [...game.enemyCards, ...game.brokenBones]) {
       if (card.id == id && card.isMounted) return card;
     }
     return null;

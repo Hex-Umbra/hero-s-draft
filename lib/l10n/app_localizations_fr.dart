@@ -1836,6 +1836,55 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ne rapporte ni XP ni or, et sa mort ne déclenche aucun effet « à chaque ennemi abattu ».';
 
   @override
+  String get pieceBroken => 'Brisé';
+
+  @override
+  String get collapseTitle => 'Tombe en morceaux';
+
+  @override
+  String collapseHint(String pieces, int turns, int share) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns tours entiers',
+      one: '1 tour entier',
+    );
+    return 'À 0 PV la première fois, il se brise : $pieces. Tous brisés, il est vaincu ; sinon il se relève après $_temp0, à $share % de ses PV.';
+  }
+
+  @override
+  String get risenTitle => 'Relevé';
+
+  @override
+  String get risenHint => 'Sa prochaine chute est la dernière.';
+
+  @override
+  String risenArmorHint(int armor) {
+    return 'Il reprend $armor d\'Armure à chaque tour.';
+  }
+
+  @override
+  String get pieceTitle => 'Une fois brisé';
+
+  @override
+  String pieceShareHint(int broken, int share) {
+    return 'Il se relèvera à $broken % de ses PV au lieu de $share %.';
+  }
+
+  @override
+  String pieceArmorHint(int armor) {
+    return 'Il n\'aura plus $armor d\'Armure à chaque tour.';
+  }
+
+  @override
+  String pieceAttackHint(int percent) {
+    return 'Ses coups seront réduits à $percent %.';
+  }
+
+  @override
+  String get sheetIntentNone => 'N\'agit pas.';
+
+  @override
   String lootTitle(int gold) {
     return 'Butin : $gold or';
   }

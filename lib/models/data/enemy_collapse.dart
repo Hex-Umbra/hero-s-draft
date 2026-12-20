@@ -1,3 +1,5 @@
+import 'bilingual_pair.dart';
+
 /// Une pièce d'un ennemi tombé (biomes, vague 2, C1, C19) : l'espèce qui la
 /// joue, et ce que la briser coûte à l'ennemi relevé. Une pièce en écrit au
 /// moins un : [brokenShare], [armor] ou [brokenAttack].
@@ -17,23 +19,33 @@ class CollapsePiece {
   /// brisée.
   final int? brokenAttack;
 
+  /// Le cri du moment où elle se brise, dans les deux langues.
+  final String brokenFr;
+  final String brokenEn;
+
   const CollapsePiece({
     required this.enemyId,
     this.brokenShare,
     this.armor,
     this.brokenAttack,
+    this.brokenFr = '',
+    this.brokenEn = '',
   });
 
   static const _costKeys = ['brokenShare', 'armor', 'brokenAttack'];
+  static const _keys = ['enemyId', ..._costKeys, 'broken_fr', 'broken_en'];
+
+  String brokenOf(String locale) => locale == 'fr' ? brokenFr : brokenEn;
 
   /// Refuse, en nommant la clé : une clé inconnue, un `enemyId` absent ou vide,
-  /// une pièce sans aucun coût, une part hors de 1 à 100, une Armure sous 1.
+  /// une pièce sans aucun coût, une part hors de 1 à 100, une Armure sous 1,
+  /// un cri `broken` absent.
   factory CollapsePiece.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
-      if (key != 'enemyId' && !_costKeys.contains(key)) {
+      if (!_keys.contains(key)) {
         throw FormatException(
-          'clé `$key` refusée sur une pièce — admises : `enemyId`, '
-          '${_costKeys.map((k) => '`$k`').join(', ')}',
+          'clé `$key` refusée sur une pièce — admises : '
+          '${_keys.map((k) => '`$k`').join(', ')}',
         );
       }
     }
@@ -60,11 +72,14 @@ class CollapsePiece {
         );
       }
     }
+    final (brokenFr, brokenEn) = bilingualPair(json, 'broken');
     return CollapsePiece(
       enemyId: enemyId,
       brokenShare: json['brokenShare'] as int?,
       armor: json['armor'] as int?,
       brokenAttack: json['brokenAttack'] as int?,
+      brokenFr: brokenFr,
+      brokenEn: brokenEn,
     );
   }
 
@@ -73,6 +88,8 @@ class CollapsePiece {
         'brokenShare': ?brokenShare,
         'armor': ?armor,
         'brokenAttack': ?brokenAttack,
+        'broken_fr': brokenFr,
+        'broken_en': brokenEn,
       };
 
   /// [armor] à l'acte de [hpCoefficient], la courbe de PV de l'ennemi tombé
@@ -100,18 +117,39 @@ class EnemyCollapse {
   /// Ses pièces, dans l'ordre du plateau, d'espèces distinctes.
   final List<CollapsePiece> pieces;
 
+  /// Le cri de son relèvement et celui de sa défaite, dans les deux langues.
+  final String riseFr;
+  final String riseEn;
+  final String defeatFr;
+  final String defeatEn;
+
   const EnemyCollapse({
     required this.afterTurns,
     required this.share,
     required this.pieces,
+    this.riseFr = '',
+    this.riseEn = '',
+    this.defeatFr = '',
+    this.defeatEn = '',
   });
 
-  static const _keys = ['afterTurns', 'share', 'pieces'];
+  static const _keys = [
+    'afterTurns',
+    'share',
+    'pieces',
+    'rise_fr',
+    'rise_en',
+    'defeat_fr',
+    'defeat_en',
+  ];
 
-  /// Lit `{afterTurns, share, pieces: [{enemyId, …}]}`. Refuse toute autre clé,
-  /// un `afterTurns` sous 1, une `share` hors de 1 à 100, des `pieces` absentes
-  /// ou vides, une pièce fautive, nommée `pieces[i]`, et deux pièces de la même
-  /// espèce. L'espèce elle-même se juge au registre (`resolveSummons`).
+  String riseOf(String locale) => locale == 'fr' ? riseFr : riseEn;
+  String defeatOf(String locale) => locale == 'fr' ? defeatFr : defeatEn;
+
+  /// Lit `{afterTurns, share, pieces: [{enemyId, …}], rise_fr, …}`. Refuse toute
+  /// autre clé, un `afterTurns` sous 1, une `share` hors de 1 à 100, des
+  /// `pieces` absentes ou vides, une pièce fautive, nommée `pieces[i]`, deux
+  /// pièces de la même espèce, et un cri `rise` ou `defeat` absent. L'espèce elle-même se juge au registre (`resolveSummons`).
   factory EnemyCollapse.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
       throw const FormatException('un objet est exigé');
@@ -155,10 +193,16 @@ class EnemyCollapse {
         throw FormatException('`pieces[$i]` : ${e.message}');
       }
     }
+    final (riseFr, riseEn) = bilingualPair(json, 'rise');
+    final (defeatFr, defeatEn) = bilingualPair(json, 'defeat');
     return EnemyCollapse(
       afterTurns: afterTurns,
       share: share,
       pieces: List.unmodifiable(pieces),
+      riseFr: riseFr,
+      riseEn: riseEn,
+      defeatFr: defeatFr,
+      defeatEn: defeatEn,
     );
   }
 
@@ -166,5 +210,9 @@ class EnemyCollapse {
         'afterTurns': afterTurns,
         'share': share,
         'pieces': [for (final piece in pieces) piece.toJson()],
+        'rise_fr': riseFr,
+        'rise_en': riseEn,
+        'defeat_fr': defeatFr,
+        'defeat_en': defeatEn,
       };
 }

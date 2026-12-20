@@ -1727,6 +1727,55 @@ class AppLocalizationsEn extends AppLocalizations {
       'Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.';
 
   @override
+  String get pieceBroken => 'Broken';
+
+  @override
+  String get collapseTitle => 'Falls apart';
+
+  @override
+  String collapseHint(String pieces, int turns, int share) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns full turns',
+      one: '1 full turn',
+    );
+    return 'The first time it drops to 0 HP, it breaks apart: $pieces. Break them all and it is defeated; otherwise it rises after $_temp0 with $share% of its HP.';
+  }
+
+  @override
+  String get risenTitle => 'Risen';
+
+  @override
+  String get risenHint => 'Its next fall is its last.';
+
+  @override
+  String risenArmorHint(int armor) {
+    return 'It regains $armor Armor each turn.';
+  }
+
+  @override
+  String get pieceTitle => 'Once broken';
+
+  @override
+  String pieceShareHint(int broken, int share) {
+    return 'It will rise with $broken% of its HP instead of $share%.';
+  }
+
+  @override
+  String pieceArmorHint(int armor) {
+    return 'It will no longer regain $armor Armor each turn.';
+  }
+
+  @override
+  String pieceAttackHint(int percent) {
+    return 'Its blows will be cut to $percent%.';
+  }
+
+  @override
+  String get sheetIntentNone => 'Does not act.';
+
+  @override
   String lootTitle(int gold) {
     return 'Loot: $gold gold';
   }

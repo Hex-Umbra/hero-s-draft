@@ -16,6 +16,7 @@ import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
 import '../../game/systems/pit_rules.dart';
 import '../../game/systems/player_agency.dart';
+import '../../game/systems/victory_hold.dart';
 import '../../models/combat_state.dart';
 import '../../models/map_node.dart';
 import '../../models/signature_instance.dart';
@@ -89,6 +90,33 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   /// Le détail d'une signature à poser à côté de son médaillon, ou nul.
   SignatureDetailRequest? _signatureDetail;
+
+  /// L'attente de la récompense derrière le cri d'un ennemi à `collapse` (C47).
+  late final VictoryHold _victoryHold = VictoryHold(
+    isCardInFlight: () => _game.isCardAnimating,
+    isOnScreen: () => mounted && (ModalRoute.of(context)?.isActive ?? true),
+    onOpen: _handleCombatVictory,
+  );
+
+  @override
+  void dispose() {
+    _victoryHold.cancel();
+    super.dispose();
+  }
+
+  /// Le combat est gagné : la récompense s'ouvre aussitôt, sauf derrière un
+  /// ennemi tombé en pièces, dont le cri se lit d'abord (C47).
+  void _onCombatWon() {
+    final fellApart = ref
+        .read(combatProvider)
+        .defeatedEnemies
+        .any((enemy) => enemy.data.collapse != null);
+    if (fellApart) {
+      _victoryHold.won();
+    } else {
+      _handleCombatVictory();
+    }
+  }
 
   void _handleCombatVictory() {
     if (_isVictoryHandled) return;
@@ -319,7 +347,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       creatureSprites:
           ref.read(gameDataLoaderProvider).requireValue.creatureSprites,
       location: ref.read(currentLocationProvider),
-      onEnemiesDead: _handleCombatVictory,
+      isCombatEnded: () => ref.read(combatProvider).isCombatEnded,
+      onEnemiesDead: _onCombatWon,
       onPhaseChanged: (phase) {
         final l10n = AppLocalizations.of(context)!;
         _triggerPhaseBanner(
@@ -451,6 +480,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             ),
       ),
       onAnimationStateChanged: () {
+        if (!_game.isCardAnimating) _victoryHold.cardLanded();
         if (mounted) {
           setState(() {});
         }
@@ -621,7 +651,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     ref.listen<CombatState>(combatProvider, (previous, next) {
       final wasEnded = previous?.isCombatEnded ?? false;
       if (next.isCombatEnded && next.isVictory && !wasEnded) {
-        _handleCombatVictory();
+        _onCombatWon();
       }
     });
 

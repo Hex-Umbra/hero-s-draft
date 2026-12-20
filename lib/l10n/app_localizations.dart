@@ -2550,6 +2550,72 @@ abstract class AppLocalizations {
   /// **'Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.'**
   String get sheetSummonedHint;
 
+  /// Label above a broken piece of a fallen boss.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken'**
+  String get pieceBroken;
+
+  /// Sheet entry of an enemy that breaks apart instead of dying the first time.
+  ///
+  /// In en, this message translates to:
+  /// **'Falls apart'**
+  String get collapseTitle;
+
+  /// Help line of collapseTitle; pieces lists the piece names.
+  ///
+  /// In en, this message translates to:
+  /// **'The first time it drops to 0 HP, it breaks apart: {pieces}. Break them all and it is defeated; otherwise it rises after {turns, plural, =1{1 full turn} other{{turns} full turns}} with {share}% of its HP.'**
+  String collapseHint(String pieces, int turns, int share);
+
+  /// Sheet entry of an enemy that rose after breaking apart.
+  ///
+  /// In en, this message translates to:
+  /// **'Risen'**
+  String get risenTitle;
+
+  /// Help line of risenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Its next fall is its last.'**
+  String get risenHint;
+
+  /// Follows risenHint while the armor piece was not broken.
+  ///
+  /// In en, this message translates to:
+  /// **'It regains {armor} Armor each turn.'**
+  String risenArmorHint(int armor);
+
+  /// Sheet entry of a piece: what breaking it costs its owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Once broken'**
+  String get pieceTitle;
+
+  /// Help line of pieceTitle: share of HP the owner rises with.
+  ///
+  /// In en, this message translates to:
+  /// **'It will rise with {broken}% of its HP instead of {share}%.'**
+  String pieceShareHint(int broken, int share);
+
+  /// Help line of pieceTitle: armor the owner loses.
+  ///
+  /// In en, this message translates to:
+  /// **'It will no longer regain {armor} Armor each turn.'**
+  String pieceArmorHint(int armor);
+
+  /// Help line of pieceTitle: share of its blows the owner keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Its blows will be cut to {percent}%.'**
+  String pieceAttackHint(int percent);
+
+  /// Intent section of a piece, which never acts.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not act.'**
+  String get sheetIntentNone;
+
   /// No description provided for @lootTitle.
   ///
   /// In en, this message translates to:

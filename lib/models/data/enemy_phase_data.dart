@@ -1,4 +1,5 @@
 import '../enemy_intent.dart';
+import 'bilingual_pair.dart';
 import 'enemy_values.dart';
 
 /// Ce qui choisit entre deux phases sœurs, au même seuil (bestiaire, vague 10,
@@ -192,9 +193,12 @@ class EnemyPhaseData {
     if (!mute && (icon is! String || icon.isEmpty)) {
       throw const FormatException('`icon` est exigée, un émoji non vide');
     }
-    final (nameFr, nameEn) = mute ? (null, null) : _pair(json, 'name');
-    final (stateFr, stateEn) = mute ? (null, null) : _pair(json, 'state');
-    final (shoutFr, shoutEn) = mute ? (null, null) : _pair(json, 'shout');
+    final (nameFr, nameEn) =
+        mute ? (null, null) : bilingualPair(json, 'name');
+    final (stateFr, stateEn) =
+        mute ? (null, null) : bilingualPair(json, 'state');
+    final (shoutFr, shoutEn) =
+        mute ? (null, null) : bilingualPair(json, 'shout');
     final spritePath = json['spritePath'];
     final shadowPath = json['shadowPath'];
     if ((spritePath == null) != (shadowPath == null) ||
@@ -275,18 +279,6 @@ class EnemyPhaseData {
       }
     }
     return entrants;
-  }
-
-  /// La paire `<prefix>_fr`, `<prefix>_en` : exigée, deux textes non vides.
-  static (String, String) _pair(Map<String, dynamic> json, String prefix) {
-    final fr = json['${prefix}_fr'];
-    final en = json['${prefix}_en'];
-    if (fr is! String || fr.isEmpty || en is! String || en.isEmpty) {
-      throw FormatException(
-        '`${prefix}_fr` et `${prefix}_en` sont exigés ensemble, non vides',
-      );
-    }
-    return (fr, en);
   }
 
   Map<String, dynamic> toJson() => {

@@ -12,10 +12,12 @@ import '../controllers/deck_controller.dart';
 import '../../models/combat_state.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/fire_wave_report.dart';
+import '../components/entities/bone_card.dart';
 import '../components/entities/boss_card.dart';
 import '../components/entities/hero_card.dart';
 import '../components/entities/enemy_card.dart';
 import '../components/card_component.dart';
+import '../components/visual_effects/board_shout.dart';
 
 class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   RunState? currentState;
@@ -185,8 +187,17 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         .toList();
 
     bool immediateRemovals = false;
+    final fallen = <EnemyCard>[];
     for (var card in cardsToRemove) {
-      if (game.isCardAnimating) {
+      if (card is BoneCard && _hasRisen(card, state)) {
+        // Son porteur se relève : il ne se brise pas, il s'efface.
+        card.crumble();
+        game.enemyCards.remove(card);
+        immediateRemovals = true;
+      } else if (_fallsOrBreaks(card, state)) {
+        card.isPendingDeath = true;
+        fallen.add(card);
+      } else if (game.isCardAnimating) {
         card.isPendingDeath = true;
         card.holdVisualStats();
       } else {
@@ -221,6 +232,13 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         }
       }
     }
+
+    // Un ennemi tombe, un os se brise : avant que les os n'entrent, et à
+    // l'impact de la carte ou de la boule de feu qui le frappe.
+    for (final card in fallen) {
+      card.showLastBlow(fireDamage: fireIds.contains(card.id));
+    }
+    if (_showFalls(state)) listChanged = true;
 
     for (final enemyInstance in state.enemies) {
       game.enemyCards
@@ -270,11 +288,81 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     }
 
     currentCombatState = state;
+    _showHourglasses(state);
     showPit();
     game.closeInspectionIfStale(state);
     game.refreshMedallions();
     // Le combat fini, le joueur ne peut plus agir : la main se range.
     if (state.isCombatEnded && !wasEnded) game.layoutHand();
+  }
+
+  static bool _hasRisen(BoneCard bone, CombatState state) =>
+      state.enemies.any((e) => e.id == bone.ownerId && e.hasRisen);
+
+  /// Vrai si [card], que [state] n'a plus, est un ennemi tombé en pièces, ou un
+  /// os brisé : au dernier os, son porteur n'est plus tombé, il est vaincu.
+  static bool _fallsOrBreaks(EnemyCard card, CombatState state) {
+    if (card is! BoneCard) {
+      return state.fallen.any((fallen) => fallen.enemy.id == card.id);
+    }
+    final owner = state.fallenOf(card.id);
+    return owner == null
+        ? _defeatedOwnerOf(card, state) != null
+        : owner.brokenIds.contains(card.id);
+  }
+
+  static EnemyInstance? _defeatedOwnerOf(BoneCard bone, CombatState state) =>
+      state.defeatedEnemies.where((e) => e.id == bone.ownerId).firstOrNull;
+
+  /// Montre les chutes et les os brisés de [state] dont le dernier coup s'est
+  /// vu (biomes, vague 2, C32, C46) : le geste, puis le cri, celui de la
+  /// défaite au dernier os (C47). Vrai si une carte a quitté le plateau.
+  bool _showFalls(CombatState state) {
+    final shown = {for (final enemy in state.enemies) enemy.id};
+    final leaving = [
+      for (final card in game.enemyCards)
+        if (!shown.contains(card.id) &&
+            !card.awaitsImpact &&
+            _fallsOrBreaks(card, state))
+          card,
+    ];
+    final cries = <String>{};
+    for (final card in leaving) {
+      game.enemyCards.remove(card);
+      if (card is! BoneCard) {
+        card.fall();
+        continue;
+      }
+      card.shatter();
+      game.brokenBones.add(card);
+      final locale = card.activeLocale;
+      cries.add(
+        _defeatedOwnerOf(card, state)?.data.collapse?.defeatOf(locale) ??
+            card.piece.brokenOf(locale),
+      );
+    }
+    if (cries.isNotEmpty) {
+      game.add(BoardShout(cries.join(' '), top: 0.495));
+    }
+    return leaving.isNotEmpty;
+  }
+
+  /// Le sablier de chaque ennemi tombé (C33), sur son os du milieu, sinon sur
+  /// le premier encore debout.
+  void _showHourglasses(CombatState state) {
+    for (final fallen in state.fallen) {
+      final bones = [
+        for (final bone in game.enemyCards.whereType<BoneCard>())
+          if (bone.ownerId == fallen.enemy.id) bone,
+      ];
+      final bearer =
+          bones.where((bone) => bone.rank == bone.count ~/ 2).firstOrNull ??
+              bones.firstOrNull;
+      for (final bone in bones) {
+        bone.turnsLeft =
+            bone == bearer ? fallen.turnsLeftOn(state.turnCount) : null;
+      }
+    }
   }
 
   /// Montre la fosse de l'état avec son porteur (biomes, vague 2, C30) : tant
@@ -307,12 +395,35 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     for (final enemy in state.enemies) {
       if (cards.containsKey(enemy.id)) continue;
       if (cards[enemy.summonerId]?.awaitsImpact ?? false) continue;
-      final card = _cardFor(enemy);
+      final card = (_boneFor(enemy, state) ?? _cardFor(enemy))
+        ..isRising = enemy.hasRisen;
+      if (enemy.hasRisen) _clearBrokenBones(enemy.id);
       game.enemyCards.add(card);
       game.add(card);
       born.add(card);
     }
     return born;
+  }
+
+  void _clearBrokenBones(String ownerId) {
+    for (final bone in game.brokenBones) {
+      if (bone.ownerId == ownerId) bone.crumble();
+    }
+    game.brokenBones.removeWhere((bone) => bone.ownerId == ownerId);
+  }
+
+  /// La carte de [enemy] s'il est un os d'un ennemi tombé (C32), sinon nulle.
+  BoneCard? _boneFor(EnemyInstance enemy, CombatState state) {
+    final fallen = state.fallenOf(enemy.id);
+    if (fallen == null) return null;
+    return BoneCard(
+      instance: enemy,
+      metrics: game.metricsOf(enemy.data.spritePath),
+      onTapEnemy: game.handlePlayerTargeting,
+      piece: fallen.pieces[enemy.id]!,
+      rank: fallen.pieces.keys.toList().indexOf(enemy.id),
+      count: fallen.pieces.length,
+    );
   }
 
   /// La carte de [enemy] : un boss n'a pas de tier ; tout autre porte la marque
@@ -369,15 +480,18 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     return true;
   }
 
-  /// Montre les entrants qui attendaient l'impact (bestiaire, vague 10, A19) :
-  /// à appeler dès qu'un ennemi vient de montrer son état retenu, pour que
-  /// l'entrée se voie avec le cri de la phase. Sans entrant en attente, ne fait
-  /// rien.
+  /// Montre les chutes et les entrants qui attendaient l'impact (bestiaire,
+  /// vague 10, A19 ; biomes, vague 2, C32) : à appeler dès qu'un ennemi
+  /// vient de montrer son état retenu, pour que l'entrée se voie avec le cri de
+  /// la phase. Sans rien en attente, ne fait rien.
   void showEntrants() {
     final state = currentCombatState;
-    if (state == null || _showNewcomers(state).isEmpty) return;
+    if (state == null) return;
+    final fell = _showFalls(state);
+    if (_showNewcomers(state).isEmpty && !fell) return;
     _followStateOrder(state);
     game.repositionEnemies();
+    _showHourglasses(state);
     game.onEnemiesSpawned?.call();
   }
 }

@@ -1484,6 +1484,68 @@
   },
   "sheetSummonedTitle": "Summoned",
   "sheetSummonedHint": "Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.",
+  "pieceBroken": "Broken",
+  "@pieceBroken": {
+    "description": "Label above a broken piece of a fallen boss."
+  },
+  "collapseTitle": "Falls apart",
+  "@collapseTitle": {
+    "description": "Sheet entry of an enemy that breaks apart instead of dying the first time."
+  },
+  "collapseHint": "The first time it drops to 0 HP, it breaks apart: {pieces}. Break them all and it is defeated; otherwise it rises after {turns, plural, =1{1 full turn} other{{turns} full turns}} with {share}% of its HP.",
+  "@collapseHint": {
+    "description": "Help line of collapseTitle; pieces lists the piece names.",
+    "placeholders": {
+      "pieces": {"type": "String"},
+      "turns": {"type": "int"},
+      "share": {"type": "int"}
+    }
+  },
+  "risenTitle": "Risen",
+  "@risenTitle": {
+    "description": "Sheet entry of an enemy that rose after breaking apart."
+  },
+  "risenHint": "Its next fall is its last.",
+  "@risenHint": {
+    "description": "Help line of risenTitle."
+  },
+  "risenArmorHint": "It regains {armor} Armor each turn.",
+  "@risenArmorHint": {
+    "description": "Follows risenHint while the armor piece was not broken.",
+    "placeholders": {
+      "armor": {"type": "int"}
+    }
+  },
+  "pieceTitle": "Once broken",
+  "@pieceTitle": {
+    "description": "Sheet entry of a piece: what breaking it costs its owner."
+  },
+  "pieceShareHint": "It will rise with {broken}% of its HP instead of {share}%.",
+  "@pieceShareHint": {
+    "description": "Help line of pieceTitle: share of HP the owner rises with.",
+    "placeholders": {
+      "broken": {"type": "int"},
+      "share": {"type": "int"}
+    }
+  },
+  "pieceArmorHint": "It will no longer regain {armor} Armor each turn.",
+  "@pieceArmorHint": {
+    "description": "Help line of pieceTitle: armor the owner loses.",
+    "placeholders": {
+      "armor": {"type": "int"}
+    }
+  },
+  "pieceAttackHint": "Its blows will be cut to {percent}%.",
+  "@pieceAttackHint": {
+    "description": "Help line of pieceTitle: share of its blows the owner keeps.",
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "sheetIntentNone": "Does not act.",
+  "@sheetIntentNone": {
+    "description": "Intent section of a piece, which never acts."
+  },
   "lootTitle": "Loot: {gold} gold",
   "@lootTitle": {
     "placeholders": {

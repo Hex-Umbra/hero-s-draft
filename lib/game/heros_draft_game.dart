@@ -10,6 +10,7 @@ import 'components/card_component.dart';
 import 'components/signature_medallion.dart';
 import 'components/entities/combat_entity.dart';
 import 'components/entities/hero_card.dart';
+import 'components/entities/bone_card.dart';
 import 'components/entities/enemy_card.dart';
 import 'components/entities/grave_pit_board.dart';
 import 'components/visual_effects/champion_reveal_effect.dart';
@@ -107,6 +108,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   List<HeroData> availableHeroes = [];
   HeroCard? heroCard;
   List<EnemyCard> enemyCards = [];
+
+  /// Les os brisés d'un ennemi tombé : hors de [enemyCards], donc de toute
+  /// cible, ils restent en vue jusqu'à ce qu'il se relève (biomes, vague 2,
+  /// C32).
+  final List<BoneCard> brokenBones = [];
   List<CardComponent> handCards = [];
   CardComponent? hoveredCard;
   CardComponent? focusedCard;
@@ -325,6 +331,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   SpriteComponent? _decor;
 
+  /// Vrai si le combat est fini, lu dans l'état du moment : un plateau sans
+  /// ennemi ne le dit pas, un ennemi tombé en pièces pouvant revenir (biomes,
+  /// vague 2, C23).
+  final bool Function() isCombatEnded;
+
   final void Function() onEnemiesDead;
   final void Function(TurnPhase) onPhaseChanged;
   final void Function(
@@ -501,6 +512,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     required this.audio,
     required this.imagesToPreload,
     required this.chargeCatalog,
+    required this.isCombatEnded,
     required this.onEnemiesDead,
     required this.onPhaseChanged,
     required this.onShowTooltip,
@@ -833,7 +845,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     super.onGameResize(size);
     heroCard?.position = heroFeet;
     _reemitInspection();
-    if (enemyCards.isNotEmpty) {
+    if (enemyCards.isNotEmpty || brokenBones.isNotEmpty) {
       repositionEnemies(resized: true);
     }
     layoutHand();
@@ -895,7 +907,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   }
 
   /// Rend visibles et audibles les coups mis en attente pendant l'animation,
-  /// heros compris, puis les ennemis qu'un passage de phase a fait entrer et la
+  /// heros compris, puis les ennemis tombes ou brises, ceux qui entrent et la
   /// fosse.
   /// Idempotent : les entites sans etat en attente ne font rien, ce qui permet
   /// a [resolvePendingDeaths] de le rappeler en filet.
@@ -1362,7 +1374,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
     currentPhase = TurnPhase.enemy;
 
-    if (enemyCards.isEmpty) {
+    if (isCombatEnded()) {
       onEnemiesDead();
       currentPhase = TurnPhase.player;
       return;
@@ -1405,6 +1417,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     for (final action in onEnemyActions()) {
       final enemy =
           enemyCards.where((card) => card.id == action.enemyId).firstOrNull;
+
+      // Un os n'agit pas : gelé, son Gel se dépense sans rien montrer.
+      if (enemy is BoneCard) {
+        onResolveEnemyIntent(action.enemyId);
+        continue;
+      }
 
       if (action.cue == EnemyActionCue.frozen) {
         // Un ennemi gelé ne fonce pas : son action est perdue, et le contrôleur

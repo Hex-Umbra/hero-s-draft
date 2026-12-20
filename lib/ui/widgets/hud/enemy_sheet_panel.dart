@@ -50,6 +50,7 @@ class EnemySheetPanel extends ConsumerWidget {
       l10n: l10n,
       locale: Localizations.localeOf(context).languageCode,
       burial: PitRules.burialOf(combat, enemyId),
+      owner: combat.fallenOf(enemyId),
     );
     final topLeft = SheetPlacement.topLeftFor(
       card: card,
@@ -165,28 +166,31 @@ class EnemySheetPanel extends ConsumerWidget {
   List<Widget> _intent(AppLocalizations l10n, EnemySheetView view) => [
         _sectionTitle(l10n.sheetSectionIntent),
         const SizedBox(height: _lineGap),
-        Row(
-          children: [
-            for (var i = 0; i < view.pips.length; i++) ...[
-              if (i > 0) const SizedBox(width: 4),
-              IntentPipChip(view.pips[i]),
-            ],
-            if (view.intentName.isNotEmpty) ...[
-              const SizedBox(width: _pipToName - IntentPipChip.marginX),
-              Flexible(
-                child: Text(
-                  view.intentName,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+        // Une pièce n'agit pas : sa phrase seule.
+        if (view.pips.isNotEmpty) ...[
+          Row(
+            children: [
+              for (var i = 0; i < view.pips.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                IntentPipChip(view.pips[i]),
+              ],
+              if (view.intentName.isNotEmpty) ...[
+                const SizedBox(width: _pipToName - IntentPipChip.marginX),
+                Flexible(
+                  child: Text(
+                    view.intentName,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
-        ),
-        const SizedBox(height: _lineGap),
+          ),
+          const SizedBox(height: _lineGap),
+        ],
         Text(
           view.intentSentence,
           style: const TextStyle(color: _hintColor, fontSize: 12),

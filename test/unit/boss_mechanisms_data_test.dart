@@ -81,6 +81,14 @@ void main() {
         'collapse': ?collapse,
       };
 
+  /// Une pièce et ce qu'elle coûte, son cri compris.
+  Map<String, dynamic> piece(String enemyId, Map<String, Object> cost) => {
+        'enemyId': enemyId,
+        ...cost,
+        'broken_fr': 'La pièce se brise !',
+        'broken_en': 'The piece shatters!',
+      };
+
   Map<String, dynamic> collapse({
     Object? afterTurns = 2,
     Object? share = 50,
@@ -91,10 +99,14 @@ void main() {
         'share': share,
         'pieces': pieces ??
             [
-              {'enemyId': 'crane_test', 'brokenShare': 25},
-              {'enemyId': 'cotes_test', 'armor': 6},
-              {'enemyId': 'epee_test', 'brokenAttack': 50},
+              piece('crane_test', {'brokenShare': 25}),
+              piece('cotes_test', {'armor': 6}),
+              piece('epee_test', {'brokenAttack': 50}),
             ],
+        'rise_fr': 'Il se relève !',
+        'rise_en': 'It rises!',
+        'defeat_fr': 'Il est vaincu',
+        'defeat_en': 'It is defeated',
       };
 
   /// Un os : invoqué seulement, sans coup ni intention.
@@ -482,8 +494,8 @@ void main() {
       (
         'deux fois la meme piece',
         enemy(collapse: collapse(pieces: [
-          {'enemyId': 'crane_test', 'armor': 5},
-          {'enemyId': 'crane_test', 'brokenShare': 25},
+          piece('crane_test', {'armor': 5}),
+          piece('crane_test', {'brokenShare': 25}),
         ])),
         'crane_test',
         'deux pièces',
@@ -495,6 +507,36 @@ void main() {
         refusing('porteur_test', key, why),
         reason: label,
       );
+    }
+  });
+
+  test('un cri manquant est refuse, la cle nommee', () {
+    for (final cry in ['rise', 'defeat']) {
+      for (final key in ['${cry}_fr', '${cry}_en']) {
+        for (final (label, json) in [
+          ('absent', {...collapse()}..remove(key)),
+          ('vide', {...collapse(), key: ''}),
+        ]) {
+          expect(
+            () => EnemyData.fromJson(enemy(collapse: json)),
+            refusing('porteur_test', key, 'exigés ensemble, non vides'),
+            reason: '$key $label',
+          );
+        }
+      }
+    }
+    for (final key in ['broken_fr', 'broken_en']) {
+      final bone = piece('crane_test', {'armor': 5});
+      for (final (label, json) in [
+        ('absent', {...bone}..remove(key)),
+        ('vide', {...bone, key: ''}),
+      ]) {
+        expect(
+          () => EnemyData.fromJson(enemy(collapse: collapse(pieces: [json]))),
+          refusing('porteur_test', key, 'exigés ensemble, non vides'),
+          reason: '$key $label',
+        );
+      }
     }
   });
 
@@ -520,6 +562,13 @@ void main() {
     expect(read.pitSize, 3);
     final bell = read.traits.whereType<TollTrait>().single;
     expect([bell.cardsAt(0), bell.cardsAt(1)], [6, 4]);
+    final fall = read.collapse!;
+    expect([fall.riseOf('fr'), fall.riseOf('en')],
+        ['Il se relève !', 'It rises!']);
+    expect([fall.defeatOf('fr'), fall.defeatOf('en')],
+        ['Il est vaincu', 'It is defeated']);
+    expect([fall.pieces.first.brokenOf('fr'), fall.pieces.first.brokenOf('en')],
+        ['La pièce se brise !', 'The piece shatters!']);
     final plain = EnemyData.fromJson(enemy(intents: [
       intent([blow(5)]),
     ]));
@@ -666,7 +715,10 @@ void main() {
   });
 
   test('l annonce, la fiche et les icones lisent chaque genre neuf', () {
-    final data = EnemyData.fromJson(bearer());
+    final data = EnemyData.fromJson(bearer()).withEntrants({
+      for (final id in ['crane_test', 'cotes_test', 'epee_test'])
+        id: EnemyData.fromJson(bone(id, intents: [intent([blow(1)])])),
+    });
     final carrier = instance(data).copyWith(currentIntent: data.intents.first);
     for (final language in ['fr', 'en']) {
       final l10n = lookupAppLocalizations(Locale(language));
@@ -685,7 +737,7 @@ void main() {
       );
       expect(sheet.intentSentence, endsWith(l10n.intentThenBuries));
       expect(sheet.pips, hasLength(2));
-      expect(sheet.traits, hasLength(2));
+      expect(sheet.traits, hasLength(3));
 
       // Le compte du glas suit la phase.
       String bell(EnemyInstance enemy) => StatusReadout.ofTraits(

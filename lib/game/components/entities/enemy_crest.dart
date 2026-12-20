@@ -90,6 +90,40 @@ abstract class Crest extends PositionComponent {
         for (var i = 0; i < _supportMarks.length; i++) layout.supportMark(i),
       ];
 
+  /// L'opacité de tout ce qu'elle montre, et le fondu qui la mène.
+  double opacity = 1;
+  ({double from, double to, double delay, double seconds})? _fade;
+  double _fadeAge = 0;
+
+  /// Mène [opacity] à [to] en [seconds], après [delay].
+  void fade({required double to, required double seconds, double delay = 0}) {
+    _fade = (from: opacity, to: to, delay: delay, seconds: seconds);
+    _fadeAge = 0;
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    final fade = _fade;
+    if (fade == null) return;
+    _fadeAge += dt;
+    final k = ((_fadeAge - fade.delay) / fade.seconds).clamp(0.0, 1.0);
+    opacity = lerpDouble(fade.from, fade.to, k)!;
+    if (k == 1) _fade = null;
+  }
+
+  @override
+  void renderTree(Canvas canvas) {
+    if (opacity == 0) return;
+    if (opacity == 1) {
+      super.renderTree(canvas);
+      return;
+    }
+    canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
+    super.renderTree(canvas);
+    canvas.restore();
+  }
+
   @override
   void render(Canvas canvas) {
     for (var i = 0; i < _supportMarks.length; i++) {

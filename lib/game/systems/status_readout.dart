@@ -6,6 +6,7 @@ import '../../models/data/charge_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_trait.dart';
 import '../../models/entity_stats.dart';
+import '../../models/fallen_enemy.dart';
 import '../../models/status_effect.dart';
 import '../services/proportional_status.dart';
 import 'charge_rules.dart';
@@ -301,6 +302,69 @@ class StatusReadout {
             hint: l10n.sheetSummonedHint,
           ),
       ];
+
+  /// Ce que la fiche seule dit d'un ennemi qui tombe en pièces (biomes, vague 2,
+  /// C43) : sa chute et ses pièces, puis, relevé, que la prochaine est la
+  /// dernière et l'Armure qu'il reprend ; vide pour tout autre.
+  static List<StatusReadout> ofCollapse(
+    EnemyInstance enemy,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final collapse = enemy.data.collapse;
+    if (collapse == null) return const [];
+    return [
+      StatusReadout(
+        key: 'collapse',
+        emoji: _boneEmoji,
+        restValue: '',
+        tone: ReadoutTone.trait,
+        title: enemy.hasRisen ? l10n.risenTitle : l10n.collapseTitle,
+        hint: enemy.hasRisen
+            ? [
+                l10n.risenHint,
+                if (enemy.standingArmor > 0)
+                  l10n.risenArmorHint(enemy.standingArmor),
+              ].join(' ')
+            : l10n.collapseHint(
+                [
+                  for (final piece in collapse.pieces)
+                    enemy.data.entrants[piece.enemyId]!.getName(locale),
+                ].join(', '),
+                collapse.afterTurns,
+                collapse.share,
+              ),
+      ),
+    ];
+  }
+
+  /// Ce que briser la pièce [pieceId] coûte à [fallen], que sa fiche écrit à la
+  /// place d'« Invoqué » (C44).
+  static StatusReadout ofPiece(
+    String pieceId,
+    FallenEnemy fallen,
+    AppLocalizations l10n,
+  ) {
+    final piece = fallen.pieces[pieceId]!;
+    final enemy = fallen.enemy;
+    return StatusReadout(
+      key: 'piece',
+      emoji: _boneEmoji,
+      restValue: '',
+      tone: ReadoutTone.trait,
+      title: l10n.pieceTitle,
+      hint: [
+        if (piece.brokenShare case final share?)
+          l10n.pieceShareHint(share, enemy.data.collapse!.share),
+        if (piece.armor != null)
+          l10n.pieceArmorHint(piece.armorAt(enemy.hpCoefficient)),
+        if (piece.brokenAttack case final percent?)
+          l10n.pieceAttackHint(percent),
+      ].join(' '),
+    );
+  }
+
+  static const String _boneEmoji = '🦴';
 
   /// L'icône de la phase où [enemy] est passé (bestiaire, vague 6, B188,
   /// B196) : son émoji, sans valeur, titré de son état (« En rage ») ; nulle

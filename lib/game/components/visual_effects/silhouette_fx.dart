@@ -121,6 +121,18 @@ class SilhouetteFx extends SpriteComponent
   SilhouetteOutline outline = SilhouetteOutline.none;
   bool amberHalo = false;
 
+  /// Vrai : tout se dessine en gris, teintes des coups comprises ; la force de
+  /// l'ombre, rapportée à l'opacité de la créature (biomes, vague 2, C32).
+  bool isGrey = false;
+  double shadowStrength = 1;
+
+  static const ColorFilter _grey = ColorFilter.matrix([
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0, 0, 0, 1, 0, //
+  ]);
+
   double? _chargeAge;
   double? _chargeFade;
   double _flash = 0;
@@ -190,6 +202,7 @@ class SilhouetteFx extends SpriteComponent
   void render(Canvas canvas) {
     final creature = sprite;
     if (creature == null) return;
+    if (isGrey) canvas.saveLayer(null, Paint()..colorFilter = _grey);
     final opacity = paint.color.a;
     final s = game.boardUnit.s;
     final scale = absoluteScale.x;
@@ -220,7 +233,12 @@ class SilhouetteFx extends SpriteComponent
           _ring(canvas, creature, Colors.cyanAccent, opacity, radius(_outlineRef));
         case SilhouetteLayer.shadow:
           _shadowPaint
-            ..color = Color.fromRGBO(255, 255, 255, opacity)
+            ..color = Color.fromRGBO(
+              255,
+              255,
+              255,
+              min(1, opacity * shadowStrength),
+            )
             ..filterQuality = paint.filterQuality;
           _shadow.render(canvas, size: size, overridePaint: _shadowPaint);
         case SilhouetteLayer.creature:
@@ -233,6 +251,7 @@ class SilhouetteFx extends SpriteComponent
           _frostVeil(canvas, creature, _frost!, opacity);
       }
     }
+    if (isGrey) canvas.restore();
   }
 
   /// La créature peinte avec [paint], sa pièce à l'angle de son balancement :
