@@ -374,13 +374,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         final combatController = ref.read(combatProvider.notifier);
         final previousMana = runController.currentState.heroStats.currentMana;
 
-        if (!EffectResolver.canPlayCard(
-          card,
-          runController.currentState,
-          target?.id,
-        )) {
-          return false;
-        }
+        if (!combatController.canPlay(card, target?.id)) return false;
 
         if (card.data.type == CardType.attack) {
           _game.heroCard?.dashAnimation();

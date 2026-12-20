@@ -160,7 +160,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.read(musicConductorProvider).onScene(MusicScene.menu);
+    // S'abonner à la route reconstruit l'accueil chaque fois qu'il revient au
+    // premier plan, d'où qu'on revienne : la sauvegarde et la musique y sont
+    // relues. Couvert, il se tait : sa musique prendrait la place de la carte.
+    if (ModalRoute.isCurrentOf(context) ?? true) {
+      ref.read(musicConductorProvider).onScene(MusicScene.menu);
+    }
 
     return Scaffold(
       // SafeArea + defilement : chaque colonne defile si elle ne tient pas en

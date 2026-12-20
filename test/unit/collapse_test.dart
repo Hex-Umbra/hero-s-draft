@@ -20,11 +20,13 @@ import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
 import 'package:roguelike_card_game/models/data/relic_data.dart';
+import 'package:roguelike_card_game/models/data/signature_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/fallen_enemy.dart';
 import 'package:roguelike_card_game/models/inventory_state.dart';
+import 'package:roguelike_card_game/models/signature_instance.dart';
 
 import 'enemy_phase_helper.dart';
 import 'intent_fixtures.dart';
@@ -320,6 +322,75 @@ void main() {
         'slime_test',
         'slime_test',
       ]);
+    });
+
+    // L'écran garde le Roi visible le temps que la carte de sa chute se pose :
+    // un coup qui le vise encore ne part pas.
+    group('un coup qui vise le Roi deja tombe est refuse', () {
+      const effects = [CardEffect(type: 'damage', value: 5)];
+
+      void expectNothingHappened() {
+        expect(hero().currentMana, 3);
+        expect(state().cardsPlayedThisTurn, 1);
+        for (final bone in state().enemies) {
+          expect(bone.stats.currentPv, bone.data.maxHp);
+        }
+      }
+
+      test('une carte reste en main, son mana aussi', () {
+        pose([theKing()]);
+        fall();
+        final card = CardInstance(
+          data: const CardData(
+            id: 'coup_test',
+            cost: 1,
+            type: CardType.attack,
+            rarity: CardRarity.common,
+            target: CardTarget.singleEnemy,
+            effects: effects,
+          ),
+        );
+        play(card, target: 'R');
+
+        expectNothingHappened();
+        expect(container.read(deckProvider).hand, contains(card));
+
+        // La même carte, sur un os, se joue.
+        combat.selectEnemy(boneOf('crane').id);
+        combat.applyPlayerCardPlay(card);
+        expect(hero().currentMana, 2);
+        expect(boneOf('crane').stats.currentPv, 5);
+      });
+
+      test('une signature ne recharge pas, son mana reste', () {
+        pose([theKing()]);
+        const signature = SignatureInstance(
+          SignatureData(
+            id: 'signature_test',
+            heroClass: 'berserker',
+            nameEn: 'Test',
+            nameFr: 'Test',
+            descriptionEn: 'Test',
+            descriptionFr: 'Test',
+            cost: 1,
+            cooldown: 2,
+            type: CardType.attack,
+            target: CardTarget.singleEnemy,
+            effects: effects,
+          ),
+        );
+        run.updateState(run.currentState.copyWith(signatures: [signature]));
+        fall();
+
+        expect(combat.playSignature(signature, enemyId: 'R'), isFalse);
+        expectNothingHappened();
+        expect(state().isSignatureReady('signature_test'), isTrue);
+
+        expect(
+          combat.playSignature(signature, enemyId: boneOf('crane').id),
+          isTrue,
+        );
+      });
     });
 
     // M49 : aucun os n'est visé d'office.

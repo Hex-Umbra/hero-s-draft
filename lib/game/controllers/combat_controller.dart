@@ -595,10 +595,20 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
+  /// Vrai si [card], carte ou vue d'une signature, peut se jouer sur [enemyId] :
+  /// ses règles propres, et une cible unique encore au combat. L'écran montre
+  /// un ennemi tombé le temps que la carte de sa chute se pose : un coup qui le
+  /// vise encore partirait, payé, sans toucher personne.
+  bool canPlay(CardInstance card, String? enemyId) =>
+      EffectResolver.canPlayCard(card, ref.read(runProvider), enemyId) &&
+      (card.data.target != CardTarget.singleEnemy ||
+          state.enemies.any((enemy) => enemy.id == enemyId));
+
   /// Applique le jeu d'une carte par le joueur ; sans effet sur un combat fini,
-  /// le héros qu'un glas vient de tuer compris (biomes, vague 2, C15).
+  /// le héros qu'un glas vient de tuer compris (biomes, vague 2, C15), ni quand
+  /// [canPlay] la refuse.
   void applyPlayerCardPlay(CardInstance card) {
-    if (isCombatOver) return;
+    if (isCombatOver || !canPlay(card, state.selectedEnemyId)) return;
     final runController = ref.read(runProvider.notifier);
     final deckController = ref.read(deckProvider.notifier);
     final shownTolls = _shownTolls();
@@ -642,7 +652,7 @@ class CombatController extends Notifier<CombatState> {
   /// Rend `false` sans rien toucher si le tour n'est pas au joueur, si le
   /// combat est fini, si la signature n'est pas de la run, si elle recharge,
   /// si elle vise un seul ennemi sans [enemyId] — jamais la sélection
-  /// restante d'une carte précédente —, ou si le mana manque.
+  /// restante d'une carte précédente —, ou si [canPlay] la refuse.
   bool playSignature(SignatureInstance signature, {String? enemyId}) {
     final runController = ref.read(runProvider.notifier);
     final runState = runController.currentState;
@@ -660,7 +670,7 @@ class CombatController extends Notifier<CombatState> {
     if (isSingleTarget && enemyId == null) return false;
 
     // 2. Mana et cible, avant toute écriture.
-    if (!EffectResolver.canPlayCard(card, runState, enemyId)) return false;
+    if (!canPlay(card, enemyId)) return false;
 
     // 3. La cible, comme l'écran la pose avant de jouer une carte, puis la
     // résolution, qui paie le mana. Le contrôle de l'étape 2 porte sur le
