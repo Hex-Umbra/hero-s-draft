@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le nom du lieu</title>
+<meta name="claude:search" content="Maquette d'un jeu de cartes roguelike : ce que le joueur lit quand l'acte 2 quitte la Forêt pour le Cimetière. Trois options sur la vraie carte du jeu : rien d'autre que le décor, le nom dans le titre, ou le nom dans le titre plus une annonce au début de l'acte. En français.">
+<style>
+:root{color-scheme:dark;--bg:#2a2419;--deep:#1c1811;--ink:#f3ead2;--mut:#c6b993;--or:#cfb469;--line:#50452f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:23px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}
+.b>*+*{margin-top:18px}
+header.b{padding-top:26px;background:var(--deep)}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.barre>span{color:var(--mut);font-size:15px;width:4.2em}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#201a0d;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#e8d5b5}
+.scene.tel{aspect-ratio:844/390}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#sur{opacity:0}
+#sur.joue{animation:annonce 2.9s linear both}
+@keyframes annonce{0%,10%{opacity:0}22%{opacity:1}79%{opacity:1}100%{opacity:0}}
+.note{color:var(--mut);font-size:15px}
+.recadre{display:none}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,34px)}
+.trois>div{padding-top:14px;border-top:3px solid var(--line)}
+.trois>div.vu{border-top-color:var(--or)}
+.trois>div>*+*{margin-top:10px}
+.titres{display:grid;gap:2px;max-width:720px}
+.titres img{width:100%;display:block}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.duo figure{margin:0}.duo img{width:100%;display:block}.duo .px{image-rendering:pixelated}
+figcaption{margin-top:8px;font-size:15px;color:var(--mut)}
+.reco{border-left:4px solid var(--or);padding-left:16px}
+@media(max-width:760px){.trois,.duo{grid-template-columns:minmax(0,1fr)}.scene:not(.tel){aspect-ratio:1/1}.recadre{display:block}.barre>span{width:100%}}
+</style></head><body>
+<header class="b">
+<h1>Le nom du lieu</h1>
+<p>L’acte 2 quitte la Forêt pour le Cimetière. Que lit le joueur quand la carte s’ouvre ? La réponse vaudra pour les cinq lieux.</p>
+<div class="barre" id="choix"><button data-o="A">A. Rien que le décor</button><button data-o="B">B. Le nom dans le titre</button><button data-o="C">C. Le titre et une annonce</button></div>
+<div class="scene" id="scene"><img id="base" src="img/A.webp" alt=""><img id="sur" src="img/C_cimetiere.webp" alt=""></div>
+<p id="resume" aria-live="polite"></p>
+<div class="barre" id="bRejouer"><button id="rejouer">Rejouer l’annonce</button></div>
+<div class="barre" id="bLieux"><span>Lieu</span><button data-l="foret">La Forêt</button><button data-l="cimetiere">Le Cimetière</button><button data-l="donjon">Le Donjon</button><button data-l="enfers">Les Enfers</button><button data-l="abysses">Les Abysses</button></div>
+<div class="barre" id="bEcran"><span>Écran</span><button data-e="ordi">Ordinateur</button><button data-e="tel">Téléphone couché</button></div>
+<p class="note recadre">Sur un écran étroit, l’image de l’ordinateur est recadrée au centre.</p>
+<p class="note">Vraies images du jeu, prises à l’ouverture de l’acte 2. Le titre, l’annonce et les têtes des boss du Cimetière y sont ajoutés pour la maquette. La même carte sert aux cinq lieux.</p>
+</header>
+<section class="b">
+<h2>Pour et contre</h2>
+<div class="trois">
+<div data-c="A"><h3>A. Rien que le décor</h3><p><b>Pour :</b> rien à lire, rien à ajouter. Le lieu se découvre en jouant.</p><p><b>Contre :</b> à l’ouverture de l’acte, rien n’a changé à l’écran. Les têtes des boss sont tout en haut de la carte, et le décor n’arrive qu’au premier combat.</p></div>
+<div data-c="B"><h3>B. Le nom dans le titre</h3><p><b>Pour :</b> le nom reste lisible pendant tout l’acte, et le titre n’est pas plus long qu’aujourd’hui.</p><p><b>Contre :</b> c’est discret. Un joueur qui ne regarde pas le haut de l’écran ne remarque pas le changement.</p></div>
+<div data-c="C"><h3>C. Le titre et une annonce</h3><p><b>Pour :</b> on ne peut pas manquer l’arrivée dans un nouveau lieu, et le titre garde ensuite le nom.</p><p><b>Contre :</b> le nom passe deux secondes devant la carte, à chaque nouvel acte. C’est aussi la plus longue à faire.</p></div>
+</div>
+<p class="reco"><b>Ma recommandation : C</b>, parce que la carte a le même aspect dans tous les lieux : sans annonce, le voyage passe inaperçu.</p>
+<p>Dans C, l’annonce passe une seule fois par acte, jamais au retour d’un combat. On peut cliquer sur la carte pendant qu’elle est là.</p>
+</section>
+<section class="b" style="background:var(--deep)">
+<h2>Les cinq titres, et celui d’aujourd’hui</h2>
+<div class="titres">
+<img src="img/titre_A.webp" alt="Carte du Monde - Acte 2"><img src="img/titre_foret.webp" alt="La Forêt — Acte 1"><img src="img/titre_cimetiere.webp" alt="Le Cimetière — Acte 2"><img src="img/titre_donjon.webp" alt="Le Donjon — Acte 3"><img src="img/titre_enfers.webp" alt="Les Enfers — Acte 4"><img src="img/titre_abysses.webp" alt="Les Abysses — Acte 5">
+</div>
+<p>Le titre d’aujourd’hui, en haut, est plus long que les cinq autres : la place suffit partout où il tient déjà.</p>
+<p class="note">Sur un téléphone tenu debout, la barre du haut est déjà trop pleine pour montrer un titre, celui d’aujourd’hui compris. Là, seule l’annonce de C dit le nom.</p>
+</section>
+<section class="b">
+<h2>Ce qui change déjà, dans les trois options</h2>
+<div class="duo">
+<figure><img src="img/boss.webp" alt="Le haut de la carte, avec les têtes des trois boss du Cimetière"><figcaption>Les trois boss du Cimetière, tout en haut de la carte. Il faut remonter pour les voir.</figcaption></figure>
+<figure><img class="px" src="img/decor.webp" alt="Le décor de combat du Cimetière : une abbaye en ruine"><figcaption>Le décor des combats. Il n’apparaît qu’en entrant dans le premier.</figcaption></figure>
+</div>
+</section>
+<script>
+const $=i=>document.getElementById(i),R={A:'Le titre reste celui d’aujourd’hui. Le lieu se voit au premier combat.',B:'Le nom du lieu prend la place de « Carte du Monde ».',C:'Le nom s’affiche en grand à l’ouverture de l’acte, puis s’efface seul. Le titre le garde.'};
+let o='A',l='cimetiere',e='ordi';
+function jouer(){const s=$('sur');s.classList.remove('joue');if(o!=='C')return;void s.offsetWidth;s.classList.add('joue')}
+async function voir(){
+const p=e==='tel'?'tel_':'';$('scene').classList.toggle('tel',e==='tel');
+$('base').src=`img/${p}${o==='A'?'A':'B_'+l}.webp`;$('base').alt=o==='A'?'La carte, titre « Carte du Monde - Acte 2 »':'La carte, avec le nom du lieu dans le titre';
+$('resume').textContent=R[o];$('bLieux').hidden=o==='A';$('bRejouer').hidden=o!=='C';
+for(const [a,v] of [['o',o],['l',l],['e',e]])document.querySelectorAll(`[data-${a}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]===v));
+document.querySelectorAll('[data-c]').forEach(d=>d.classList.toggle('vu',d.dataset.c===o));
+$('sur').classList.remove('joue');
+if(o==='C'){const src=`img/${p}C_${l}.webp`;$('sur').src=src;try{await $('sur').decode()}catch{}if($('sur').getAttribute('src')===src)jouer()}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='rejouer')return jouer();const d=b.dataset;if(d.o)o=d.o;if(d.l)l=d.l;if(d.e)e=d.e;voir()});
+voir();
+</script></body></html>
