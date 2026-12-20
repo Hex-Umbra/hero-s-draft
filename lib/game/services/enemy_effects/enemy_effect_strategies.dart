@@ -244,10 +244,21 @@ class SummonStrategy extends EnemyEffectStrategy {
   }
 }
 
+/// `bury` vers le héros, après son coup : la carte marquée part dans la fosse
+/// (biomes, vague 2, C5).
+class BuryStrategy extends EnemyEffectStrategy {
+  const BuryStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.isBury);
+    cast.combat.buryMarkedCard(cast.casterId);
+  }
+}
+
 /// `wind_up` et `countdown` sur soi : ils annoncent, et n'écrivent rien. Le
 /// coup d'un élan vient au tour d'après (bestiaire, vague 9, A9) ; l'éclosion,
-/// à la fin de la phase (vague 10, A13). `bury` aussi, tant que le combat n'a
-/// pas de fosse (biomes, vague 2).
+/// à la fin de la phase (vague 10, A13).
 class AnnounceStrategy extends EnemyEffectStrategy {
   const AnnounceStrategy();
 
@@ -261,7 +272,7 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'apply_status': ApplyStatusStrategy(),
   'lifesteal': DrainStrategy(),
   'steal_gold': StealGoldStrategy(),
-  'bury': AnnounceStrategy(),
+  'bury': BuryStrategy(),
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),
   'heal': HealStrategy(),

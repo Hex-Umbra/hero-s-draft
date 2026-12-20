@@ -317,6 +317,37 @@ void main() {
       );
     }
 
+    // Les deux gestes de la fosse (biomes, vague 2, C7).
+    test('takeCard sort la carte de sa pile, sans toucher au deck complet', () {
+      final cards = List.generate(3, (i) => _card('c$i'));
+      notifier.initializeStarterDeck(cards);
+      notifier.state = notifier.state.copyWith(
+        drawPile: [cards[0]],
+        hand: [cards[1]],
+        discardPile: [cards[2]],
+      );
+
+      expect(notifier.takeCard(cards[2].uniqueId), same(cards[2]));
+      expect(notifier.state.discardPile, isEmpty);
+      expect(notifier.takeCard(cards[0].uniqueId), same(cards[0]));
+      expect(notifier.state.drawPile, isEmpty);
+      expect(notifier.takeCard(cards[0].uniqueId), isNull);
+      expect(notifier.state.hand, [cards[1]]);
+      expect(notifier.state.masterDeck, cards);
+    });
+
+    test('returnCard rend la carte en main, ou en defausse si elle est pleine',
+        () {
+      final cards = List.generate(3, (i) => _card('c$i'));
+      notifier.state = notifier.state.copyWith(hand: [cards[0]]);
+
+      notifier.returnCard(cards[1], maxHandSize: 2);
+      expect(notifier.state.hand, [cards[0], cards[1]]);
+      notifier.returnCard(cards[2], maxHandSize: 2);
+      expect(notifier.state.hand, hasLength(2));
+      expect(notifier.state.discardPile, [cards[2]]);
+    });
+
     test('remélange à sec au milieu d\'une pioche', () {
       final cards = List.generate(10, (i) => _card('c$i'));
       notifier.initializeStarterDeck(cards);

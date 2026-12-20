@@ -3,6 +3,7 @@ import 'dart:math' show max;
 import 'package:meta/meta.dart';
 import 'enemy_instance.dart';
 import 'fire_wave_report.dart';
+import 'grave_pit.dart';
 
 enum TurnPhase { player, enemy }
 
@@ -75,6 +76,10 @@ class CombatState {
   /// chaque phase ennemie.
   final Set<String> phaseEntrantIds;
 
+  /// La fosse du combat, vide et sans marque tant que personne n'enterre
+  /// (biomes, vague 2, C7).
+  final GravePit pit;
+
   CombatState({
     List<EnemyInstance> enemies = const [],
     List<EnemyInstance> pendingEnemies = const [],
@@ -91,13 +96,15 @@ class CombatState {
     this.scale = const CombatScale(),
     List<String>? phaseActorIds,
     Set<String> phaseEntrantIds = const {},
+    GravePit? pit,
   })  : enemies = List.unmodifiable(enemies),
         pendingEnemies = List.unmodifiable(pendingEnemies),
         defeatedEnemies = List.unmodifiable(defeatedEnemies),
         signaturesReadyOn = Map.unmodifiable(signaturesReadyOn),
         phaseActorIds =
             phaseActorIds == null ? null : List.unmodifiable(phaseActorIds),
-        phaseEntrantIds = Set.unmodifiable(phaseEntrantIds);
+        phaseEntrantIds = Set.unmodifiable(phaseEntrantIds),
+        pit = pit ?? GravePit();
 
   CombatState copyWith({
     List<EnemyInstance>? enemies,
@@ -115,6 +122,7 @@ class CombatState {
     CombatScale? scale,
     List<String>? phaseActorIds,
     Set<String>? phaseEntrantIds,
+    GravePit? pit,
     bool clearSelectedEnemy = false,
     bool clearFireWaveReport = false,
     bool clearPhaseActorIds = false,
@@ -142,6 +150,7 @@ class CombatState {
           ? null
           : (phaseActorIds ?? this.phaseActorIds),
       phaseEntrantIds: phaseEntrantIds ?? this.phaseEntrantIds,
+      pit: pit ?? this.pit,
     );
   }
 

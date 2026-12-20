@@ -8,6 +8,7 @@ import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
+import '../../../models/grave_pit.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/encounter_rules_data.dart';
 import '../../../models/data/enemy_data.dart';
@@ -22,6 +23,7 @@ import '../systems/encounter_system.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
 import '../systems/phase_rules.dart';
+import '../systems/pit_rules.dart';
 import '../systems/support_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
@@ -48,9 +50,10 @@ class CombatController extends Notifier<CombatState> {
   /// A5), où il fait entrer ses ennemis (vague 10, A19), et où la cible d'un
   /// soutien se redésigne (vague 8, A10), où un coup s'annule (vague 10, A28) :
   /// toute écriture de l'état, d'ici, des managers, des effets ou du debug,
-  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par le
-  /// réglage des cibles, et enfin, au tour du joueur seul, par celui des coups
-  /// annulés.
+  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par la
+  /// fosse, qui compte ici ce que son porteur perd au tour du joueur (biomes,
+  /// vague 2, C10), puis par le réglage des cibles, et enfin, au tour du joueur
+  /// seul, par celui des coups annulés.
   @override
   @protected
   @visibleForTesting
@@ -59,13 +62,14 @@ class CombatController extends Notifier<CombatState> {
     final entered = identical(passed, value.enemies)
         ? value
         : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);
-    final aimed = SupportRules.settle(entered.enemies);
-    final enemies = entered.turnPhase == TurnPhase.player
+    final counted = PitRules.settle(super.state, entered);
+    final aimed = SupportRules.settle(counted.enemies);
+    final enemies = counted.turnPhase == TurnPhase.player
         ? CancelRules.settle(aimed)
         : aimed;
-    super.state = identical(enemies, entered.enemies)
-        ? entered
-        : entered.copyWith(enemies: enemies);
+    super.state = identical(enemies, counted.enemies)
+        ? counted
+        : counted.copyWith(enemies: enemies);
   }
 
   /// [passed], l'état dont les phases viennent d'être réglées, plus les ennemis
@@ -149,6 +153,8 @@ class CombatController extends Notifier<CombatState> {
   /// combat : la force d'un ennemi ne lit que l'acte, son tier et le nœud,
   /// jamais le héros. [bossId] est le boss que le nœud de boss nomme ; nul,
   /// inconnu ou d'un autre lieu que [location], il se tire parmi ceux du lieu.
+  /// La main d'ouverture est déjà piochée : le porteur de la fosse y marque sa
+  /// carte (biomes, vague 2, C4).
   void initializeCombat(
     int level,
     MapNodeType? nodeType,
@@ -225,6 +231,7 @@ class CombatController extends Notifier<CombatState> {
       scale: CombatScale(act: act, isBoss: isBoss, isElite: isElite),
     );
     guard.raise();
+    markCard();
   }
 
   /// Vrai dès qu'un camp a perdu : le dernier ennemi est mort, ou le héros.
@@ -281,6 +288,7 @@ class CombatController extends Notifier<CombatState> {
   /// Festin joué ne se montre plus : il viserait le petit suivant, qu'il ne
   /// mangera pas.
   void devour(String eaterId, String preyId) {
+    final pit = _pitOnceGone({preyId});
     final enemies = state.enemies;
     final prey = enemies.firstWhere((e) => e.id == preyId);
     state = state.copyWith(
@@ -300,7 +308,77 @@ class CombatController extends Notifier<CombatState> {
             enemy,
       ]),
       clearSelectedEnemy: state.selectedEnemyId == preyId,
+      pit: pit,
     );
+  }
+
+  /// Le porteur de la fosse marque une carte de la main, au hasard, s'il annonce
+  /// un enterrement et qu'il lui reste une place (biomes, vague 2, C4). Appelé
+  /// une fois la pioche du tour finie, et jamais ensuite.
+  void markCard() {
+    final hand = ref.read(deckProvider).hand;
+    if (isCombatOver || hand.isEmpty || !PitRules.canMark(state)) return;
+    final at = ref.read(intentRandomProvider).nextInt(hand.length);
+    state = state.copyWith(
+      pit: state.pit.copyWith(markedCardId: hand[at].uniqueId),
+    );
+  }
+
+  /// Retire sa marque à la carte qui n'est plus en main : sortie avant la fin du
+  /// tour, elle est sauvée, même si elle y revient (C5).
+  void releaseLostMark() {
+    final marked = state.pit.markedCardId;
+    if (marked == null ||
+        ref.read(deckProvider).hand.any((card) => card.uniqueId == marked)) {
+      return;
+    }
+    state = state.copyWith(pit: state.pit.copyWith(clearMark: true));
+  }
+
+  /// [casterId] enterre la carte marquée, s'il porte la fosse (C5, C6) ; sans
+  /// marque, rien.
+  void buryMarkedCard(String casterId) {
+    final marked = state.pit.markedCardId;
+    if (marked == null || PitRules.bearerOf(state.enemies)?.id != casterId) {
+      return;
+    }
+    final card = ref.read(deckProvider.notifier).takeCard(marked);
+    state = state.copyWith(
+      pit: state.pit.copyWith(
+        buried: [...state.pit.buried, ?card],
+        clearMark: true,
+      ),
+    );
+  }
+
+  /// Rend la dernière carte enterrée si le compte du tour y est (C11) : le seul
+  /// point où un déterrement se résout, à la fin d'une carte, d'une signature ou
+  /// de l'ouverture du tour. Sans effet sur un combat fini.
+  void unearthCard() {
+    if (isCombatOver || !PitRules.canUnearth(state)) return;
+    final buried = state.pit.buried;
+    state = state.copyWith(
+      pit: state.pit.copyWith(
+        buried: buried.sublist(0, buried.length - 1),
+        hasUnearthed: true,
+      ),
+    );
+    ref.read(deckProvider.notifier).returnCard(
+          buried.last,
+          maxHandSize: ref.read(runProvider).maxHandSize,
+        );
+  }
+
+  /// La fosse une fois les ennemis [goneIds] partis, le combat continuant (C6) :
+  /// si son porteur en est, elle rend ses cartes à la défausse et repart à neuf,
+  /// marque comprise ; sinon, la même.
+  GravePit _pitOnceGone(Set<String> goneIds) {
+    if (!goneIds.contains(PitRules.bearerOf(state.enemies)?.id)) {
+      return state.pit;
+    }
+    final deck = ref.read(deckProvider.notifier);
+    state.pit.buried.forEach(deck.addCardToDiscardPile);
+    return GravePit();
   }
 
   /// L'index où entre un invoqué (B182) : à droite si ses invoqués vivants à
@@ -612,8 +690,10 @@ class CombatController extends Notifier<CombatState> {
   /// Ce qui suit le jeu d'une carte comme celui d'une signature : les
   /// passifs (l'événement générique, celui du type, puis celui de la carte de
   /// dégâts, qui n'atteint pas les reliques), les reliques des deux premiers
-  /// événements, puis le nettoyage des morts. Un seul chemin : tout ce
-  /// qui écoute une carte jouée voit une signature jouée (spec P-43 E4,
+  /// événements, puis le nettoyage des morts, et enfin le déterrement
+  /// (biomes, vague 2, C11, C14). La marque d'une carte sortie de la main tombe
+  /// d'abord, avant qu'un passif la fasse repiocher (C5). Un seul chemin : tout
+  /// ce qui écoute une carte jouée voit une signature jouée (spec P-43 E4,
   /// §4.4 ; Q-P1).
   void _afterCardPlayed(
     CardInstance card, {
@@ -621,6 +701,7 @@ class CombatController extends Notifier<CombatState> {
     required Set<String> dodgedEnemyIds,
   }) {
     final runController = ref.read(runProvider.notifier);
+    releaseLostMark();
 
     // Une signature compte, résolue comme une carte (A12) ; le compte se
     // remet à zéro de lui-même au tour suivant.
@@ -669,6 +750,7 @@ class CombatController extends Notifier<CombatState> {
     if (typedTrigger != null) runController.applyRelics(typedTrigger);
 
     cleanDeadEnemies();
+    unearthCard();
   }
 
   /// Applique l'effet de l'intention d'un ennemi
@@ -726,24 +808,26 @@ class CombatController extends Notifier<CombatState> {
   /// orphelin compris, part sans rien rapporter ni déclencher (spec §5.4,
   /// invariant 5, A25) — l'exclusion se lit ici et nulle part ailleurs.
   /// Puis la réserve avance, la meute se recompte, la victoire attend que
-  /// plateau et réserve soient vides, invoqués compris (invariant 2).
+  /// plateau et réserve soient vides, invoqués compris (invariant 2). Le combat
+  /// continuant, le porteur mort rend les cartes de sa fosse (biomes, vague 2,
+  /// C6).
   void cleanDeadEnemies() {
     final runController = ref.read(runProvider.notifier);
     final List<EnemyInstance> remainingEnemies = [];
     final List<EnemyInstance> defeated = [];
-    var anyDead = false;
+    final deadIds = <String>{};
 
     for (final enemy in state.enemies) {
       if (enemy.stats.currentPv > 0) {
         remainingEnemies.add(enemy);
         continue;
       }
-      anyDead = true;
+      deadIds.add(enemy.id);
       if (enemy.summonerId != null) continue;
       defeated.add(enemy);
       runController.onEnemyKilled();
     }
-    if (!anyDead) return;
+    if (deadIds.isEmpty) return;
 
     // La file avance tant que sa tête tient sur le plateau restant (A5, A18) ;
     // chaque entrant tire sur le plateau où il arrive (A27). Les survivants
@@ -774,6 +858,7 @@ class CombatController extends Notifier<CombatState> {
       clearSelectedEnemy: nextSelected == null,
       isCombatEnded: isCombatEnded,
       isVictory: isCombatEnded,
+      pit: isCombatEnded ? null : _pitOnceGone(deadIds),
     );
   }
 

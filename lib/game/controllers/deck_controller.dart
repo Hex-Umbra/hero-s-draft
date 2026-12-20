@@ -408,6 +408,35 @@ class DeckNotifier extends Notifier<DeckState> {
     currentDiscardPile.add(newCard);
     state = state.copyWith(discardPile: currentDiscardPile);
   }
+
+  /// Retire du combat la carte [uniqueId], que la fosse emporte (biomes, vague
+  /// 2, C7), et la rend ; nulle si elle n'est dans aucune pile. Elle est dans la
+  /// défausse, où la fin du tour a mis la main, sauf si une pioche de la phase
+  /// ennemie (*Frénésie*) l'a remélangée. Le deck complet ne change pas.
+  CardInstance? takeCard(String uniqueId) {
+    bool isTaken(CardInstance card) => card.uniqueId == uniqueId;
+    List<CardInstance> without(List<CardInstance> pile) =>
+        pile.where((card) => !isTaken(card)).toList();
+    final taken = state.discardPile
+        .followedBy(state.drawPile)
+        .followedBy(state.hand)
+        .where(isTaken)
+        .firstOrNull;
+    if (taken == null) return null;
+    state = state.copyWith(
+      discardPile: without(state.discardPile),
+      drawPile: without(state.drawPile),
+      hand: without(state.hand),
+    );
+    return taken;
+  }
+
+  /// Rend [card], sortie de la fosse, en main, ou en défausse si la main a déjà
+  /// [maxHandSize] cartes (biomes, vague 2, C7).
+  void returnCard(CardInstance card, {required int maxHandSize}) {
+    if (state.hand.length >= maxHandSize) return addCardToDiscardPile(card);
+    state = state.copyWith(hand: [...state.hand, card]);
+  }
 }
 
 /// Source d'aléatoire de la pioche. Surchargeable en test via

@@ -208,6 +208,7 @@ class DebugActions {
   static void discardHand(RefReader read) {
     if (!_allowed(read)) return;
     read(deckProvider.notifier).discardHand();
+    read(combatProvider.notifier).releaseLostMark();
   }
 
   /// `addRelic` declenche deja l'effet des reliques `startOfRun` : le

@@ -54,6 +54,11 @@ class EnemyInstance {
   /// `SupportRules.settle` ; 0 hors d'un Festin, ou sans proie.
   final int preyPv;
 
+  /// Les cartes de la fosse du combat, s'il la porte, que lit le `perBuried` de
+  /// ses coups (biomes, vague 2, C9) : un champ calculé, écrit par
+  /// `PitRules.settle` ; 0 pour tout autre.
+  final int buriedCards;
+
   /// Vrai si le coup qu'il annonce ne partira pas, faute de ce que son intention
   /// exige (bestiaire, vague 10, A28) : un champ calculé, que
   /// `CancelRules.settle` écrit à chaque écriture du tour du joueur, figé dès
@@ -253,14 +258,18 @@ class EnemyInstance {
   /// aucune famille (A21). Une marque prend la Puissance gagnée comme un coup,
   /// sans plancher (bestiaire, vague 9, A17). Un compte à rebours vaut les
   /// tours qui restent, [turnsToHatch] (vague 10, A15) ; un Festin, les PV de sa
-  /// proie, [preyPv], hors de toute famille (A24).
+  /// proie, [preyPv], hors de toute famille (A24). Un coup qui porte
+  /// `perBuried` le compte, arrondi, une fois par carte de sa fosse
+  /// (biomes, vague 2, C9).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     if (effect.isDevour) return effect.withValue(preyPv);
     final scaled = _byFamily(effect);
     if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
     final int inBattleBonus = effectiveMight - stats.might;
-    final int perHit = scaled.effect.value + inBattleBonus;
+    final int perHit = scaled.effect.value +
+        inBattleBonus +
+        buriedCards * (scaled.perBuried ?? 0);
     if (effect.isMark || scaled.effect.hits > 1) return scaled.withValue(perHit);
     return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
   }
@@ -352,6 +361,7 @@ class EnemyInstance {
     this.intentStep = 0,
     this.intentTargetId,
     this.preyPv = 0,
+    this.buriedCards = 0,
     this.isCancelled = false,
     this.phaseIndex = 0,
     this.turnsPlayed = 0,
@@ -384,6 +394,7 @@ class EnemyInstance {
     int? intentStep,
     String? intentTargetId,
     int? preyPv,
+    int? buriedCards,
     bool? isCancelled,
     int? phaseIndex,
     int? turnsPlayed,
@@ -419,6 +430,7 @@ class EnemyInstance {
           ? null
           : (intentTargetId ?? this.intentTargetId),
       preyPv: preyPv ?? this.preyPv,
+      buriedCards: buriedCards ?? this.buriedCards,
       isCancelled: isCancelled ?? this.isCancelled,
       phaseIndex: phaseIndex ?? this.phaseIndex,
       turnsPlayed: turnsPlayed ?? this.turnsPlayed,

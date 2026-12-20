@@ -45,7 +45,9 @@ class TurnPhaseManager {
   }
 
   /// Ouvre un tour joueur : mana, armure, reliques `startOfTurn`, statuts,
-  /// cooldowns et passifs, puis pioche.
+  /// cooldowns et passifs, puis pioche ; enfin la marque du porteur de la fosse,
+  /// et le déterrement si l'ouverture a déjà fait le compte (biomes, vague 2,
+  /// C4, C11) : la carte déterrée n'est donc jamais marquée.
   ///
   /// L'ordre est celui d'avant P-02 et doit le rester : inverser les deux
   /// appels décalerait toute relique `startOfTurn` d'un tour.
@@ -61,6 +63,8 @@ class TurnPhaseManager {
           runController.currentState.cardsPerTurn,
           maxHandSize: runController.currentState.maxHandSize,
         );
+    controller.markCard();
+    controller.unearthCard();
   }
 
   /// Une fermeture de phase chez tous les porteurs, héros et ennemis (spec
