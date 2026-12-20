@@ -1,6 +1,6 @@
 # Vague 2 des biomes — `0.7.2` — le Cimetière — compte rendu
 
-**Branche** : `feat/v0.7.2-cimetiere` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M37 à M44 ; M45 à M50, nées de cette vague) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantiers/chantier_biomes/spec/vague_2_cimetiere_lourd_spec.md) · **Fiche** : [vague 2](../../chantiers/chantier_biomes/vague_2_cimetiere.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6)
+**Branche** : `feat/v0.7.2-cimetiere` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M37 à M44 ; M45 à M51, nées de cette vague) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S7](../../chantiers/chantier_biomes/spec/vague_2_cimetiere_lourd_spec.md) · **Fiche** : [vague 2](../../chantiers/chantier_biomes/vague_2_cimetiere.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6)
 
 ## 0. Pour le propriétaire
 
@@ -9,7 +9,7 @@
 2. **Le passage de l'acte 1 à l'acte 2** dans une vraie partie : le titre, l'annonce, les têtes de boss, le décor et les ennemis changent ensemble.
 3. **Le son et Windows** : seul le build web a été lancé, sans l'écouter.
 
-**Une règle, donnée par le propriétaire le 20/12 : les dégâts du joueur passent toujours avant la riposte ou tout autre dégât.** La question posée à la livraison était fausse : elle supposait qu'une riposte de Slime de braise pouvait tuer le héros au moment où il gagne. Une riposte n'inflige aucun dégât, elle pose une charge, et le Feu du héros ne brûle qu'au début de son tour. **Un seul cas contredit la règle** : en fin de tour, la marque du Cavalier (B276) frappe le héros avant que son Feu et son Poison agissent sur les ennemis. À trancher.
+**Une règle, donnée par le propriétaire le 20/12 : les dégâts du joueur passent toujours avant la riposte ou tout autre dégât.** La question posée à la livraison était fausse : elle supposait qu'une riposte de Slime de braise pouvait tuer le héros au moment où il gagne. Une riposte n'inflige aucun dégât, elle pose une charge, et le Feu du héros ne brûle qu'au début de son tour. **Un seul cas contredit la règle** : en fin de tour, la marque du Cavalier (B276) frappait le héros avant que son Feu et son Poison agissent sur les ennemis. **Tranché le même jour (M51)** : le Feu et le Poison d'abord, puis la marque, toujours avant les actions des ennemis ; corrigé sur la branche, avec ses tests.
 
 **À juger, vu au jeu lancé** : les dix points de la partie « À juger » du cahier, dont le Corbeau charognard, qui se fond dans le décor de nuit. Chacun se change en une ou deux lignes.
 
@@ -49,6 +49,7 @@ ADR nés de la vague : [ADR-145](../../../.obsidian_vault/_adr/ADR-145-les-mecan
 | Les valeurs des trois créatures | P | 24, 20 et 20 PV, et leurs coups | **M48** |
 | Sept choix visibles des boss | P | Tous confirmés | **M49** |
 | Les textes et les gestes des boss (C41 à C47) | P | Tous confirmés, sur maquette | **M50** |
+| L'ordre des dégâts en fin de tour, à la sortie | D | Le Feu et le Poison du héros, puis la marque du Cavalier | **M51** |
 
 ### 2.2. À l'implémentation
 

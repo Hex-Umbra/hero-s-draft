@@ -25,7 +25,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 | `onEnemyTargetCancelled` | *Branche de la vague 4.* Le jeu abandonne l'attente d'une cible — carte focalisée ou saisie, toucher du décor —, jamais quand l'écran la lève |
 | `onPhaseChanged` | Changement de phase |
 | `onStartEnemyTurn` / `onEndEnemyTurn` | Début/fin de phase ennemie |
-| `onStrikeNextMark` | *Vague 9 du bestiaire.* La prochaine marque due du héros, avant `onStartEnemyTurn` ; rend vrai s'il y en avait une — `bool Function()` (§4.3) |
+| `onStrikeNextMark` | *Vague 9 du bestiaire.* La prochaine marque due du héros, après `onResolveEnemyStatuses` (M51) ; rend vrai s'il y en avait une — `bool Function()` (§4.3) |
 | `onResolveFireWave` / `onResolveEnemyStatuses` | Vague 7 : la vague suivante de la chaîne du Feu, puis les autres statuts des ennemis |
 | `onEnemyActions` | *Vague 3 du bestiaire.* Les actions de la phase ennemie, une à une, tirées de `CombatController.enemyActions()` — `Iterable<EnemyAction> Function()` (§4.3) |
 | `onResolveEnemyIntent` | Résolution d'une action de la phase ennemie |
@@ -110,12 +110,12 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 `_enemyRipostePhase`, la riposte désignant désormais un mécanisme du héros attaqué (B71). Flux
 asynchrone séquentiel :
 1. `onPhaseChanged(TurnPhase.enemy)` + délai `combatDelayEnemyTurnStartMs`
-2. Tant que `onStrikeNextMark()` rend vrai, le délai `combatDelayAfterTicksMs` : **une marque à la fois**,
-   parce que `StateSyncSystem` ne montre que le dernier état d'une image (vague 9 du
-   bestiaire, dans `main` depuis le 2026-12-16, `v0.6.9` —
-   [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) ; puis `onStartEnemyTurn()`, puis tant qu'il rend vrai `onResolveFireWave()` (la chaîne du Feu, vague par
+2. `onStartEnemyTurn()`, puis tant qu'il rend vrai `onResolveFireWave()` (la chaîne du Feu, vague par
    vague), puis `onResolveEnemyStatuses()`
-3. Délai `combatDelayAfterTicksMs`
+3. Délai `combatDelayAfterTicksMs`, puis, tant que `onStrikeNextMark()` rend vrai, le même délai :
+   **une marque à la fois**, parce que `StateSyncSystem` ne montre que le dernier état d'une image
+   (vague 9 du bestiaire, [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)),
+   après le Feu et le Poison des ennemis (M51, biomes, vague 2)
 4. **Pour chaque action de `onEnemyActions()`** : la carte de l'ennemi est cherchée par son id ; selon
    l'indice — `frozen` : `frozenTurnAnimation()` et le délai des secousses ; `strike` : le moment
    `enemyAttack` et `dashAnimation()` ; `guard` ou `empower` : `buffAnimation(cue)` (icône `defend` ou

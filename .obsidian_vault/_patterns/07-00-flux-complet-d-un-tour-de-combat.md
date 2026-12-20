@@ -79,10 +79,8 @@
                └→ _playEnemyPhase()   (_enemyRipostePhase avant la vague 3 du bestiaire)
 
 4. PHASE ENNEMIE   [vague 9 — ADR-139 : chaque pas ci-dessous ne fait rien sur un combat fini (isCombatOver)]
-   ├→ tant que CombatController.strikeNextMark() est vrai : délai combatDelayAfterTicksMs   [vague 9 : les
-   │   marques du héros, une à une ; le premier pas ouvre la phase et décompte, l'Armure puis les PV]
    ├→ CombatController.startEnemyTurn() → bool   [vague 7 : la phase ennemie s'ouvre en trois temps]
-   │   ├→ [vague 9] les marques dues qu'aucun pas n'a jouées, puis l'ouverture si elle n'est pas faite
+   │   ├→ l'ouverture de la phase ; [vague 9] le décompte des marques du héros
    │   ├→ [vague 5 — ADR-129] l'armure des ennemis à 0, dans l'écriture qui ouvre la phase (B168) ;
    │   │   muette : _playEnemyPhase arme suppressArmorChangeAnimation sur chaque EnemyCard qui en a,
    │   │   avant la première écriture de la phase (B183)
@@ -97,6 +95,9 @@
    │   ├→ Pour chaque ennemi : poison/regen, tick des périodiques (charges exemptes), Source de Vie
    │   │   (symétrique, vague 8 — aucun ennemi n'en pose), déclins des charges
    │   └→ _cleanDeadEnemies() — une seule fois, les morts de la chaîne compris
+   ├→ tant que CombatController.strikeNextMark() est vrai : délai combatDelayAfterTicksMs   [vague 9 : les
+   │   marques dues du héros, une à une, l'Armure puis les PV ; après le Feu et le Poison (M51) ;
+   │   enemyActions() frappe au premier pas celles qu'aucun pas n'a jouées]
    ├→ Pour chaque action de CombatController.enemyActions()   [vague 3 du bestiaire : la séquence au contrôleur]
    │   │   (ordre du plateau au premier pas, écrit dans CombatState.phaseActorIds [vague 5] ; arrêt sur
    │   │   combat fini ou héros mort ; rien pour un ennemi parti, entré après le premier pas — un invoqué —,

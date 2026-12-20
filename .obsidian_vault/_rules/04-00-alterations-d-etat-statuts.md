@@ -34,7 +34,7 @@ Les combattants accumulent des altérations d'état. Le décompte (`tickStatuses
 | `freeze` — **le Gel** | Charge | Points | Une **charge** (§4.5) : au seuil, l'ennemi perd sa prochaine action ; le héros frappe moitié moins à son tour suivant | Aucun ; déclin −1 sans gel |
 | `shock` — **la Foudre** | Charge | Points | Une **charge** (§4.5) : chaque coup reçu fait plus, deux fois plus une fois chargé | Aucun ; déclin −1 sous le seuil |
 | `vulnerable` | Debuff | Oui | **+25 % de dégâts reçus par point, 4 points au plus** (+100 %), arrondi — §4.4. Affecte autant le Héros que les Ennemis. | **Fin** du tour du porteur, −1 (durable) |
-| `mark` — **la marque** | Debuff | **Jamais** (§4.3) | Frappe **une fois**, au bout de `duration` tours du porteur, de sa valeur figée à la pose : l'Armure puis les PV, sans critique, Vulnérable ni Foudre. Posée par le Cavalier de la mort, à qui elle survit ([`_rules/02-5-1`](02-5-1-mecanismes-des-ennemis.md)) | Fin du tour du héros, avant la phase ennemie ; fin de la phase ennemie pour un ennemi (échéance) |
+| `mark` — **la marque** | Debuff | **Jamais** (§4.3) | Frappe **une fois**, au bout de `duration` tours du porteur, de sa valeur figée à la pose : l'Armure puis les PV, sans critique, Vulnérable ni Foudre. Posée par le Cavalier de la mort, à qui elle survit ([`_rules/02-5-1`](02-5-1-mecanismes-des-ennemis.md)) | Fin du tour du héros, après le Feu et le Poison des ennemis, avant leurs actions (M51) ; fin de la phase ennemie pour un ennemi (échéance) |
 
 ### 4.2. Statuts Partiellement Implémentés
 Aucun. Tous les statuts décrits ci-dessus sont 100% implémentés et opérationnels dans le calcul des dégâts.

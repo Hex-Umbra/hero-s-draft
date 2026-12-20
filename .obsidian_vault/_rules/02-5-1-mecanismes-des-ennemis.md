@@ -160,14 +160,14 @@ l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss
 >   coup, le coup est perdu** et l'élan revient. Le chargement refuse un élan hors d'un cycle, en fin de
 >   liste, sans `damage` → `hero` derrière lui, ou suivi d'une phase qui n'ouvre pas par un coup.
 > - **La marque** (B276, B277, B283). Un coup unique, à date fixe : acte, Puissance gagnée et Faiblesse
->   du lanceur comptées **à la pose**, puis montant figé. Elle frappe **après la fin du tour du héros,
->   avant la phase ennemie**, l'Armure puis les PV, **hors du calcul partagé**
+>   du lanceur comptées **à la pose**, puis montant figé. Elle frappe **à la fin du tour du héros, après
+>   son Feu et son Poison sur les ennemis et avant leurs actions** (M51), l'Armure puis les PV, **hors du calcul partagé**
 >   ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)) : ni critique, ni Vulnérable, ni Foudre, ni
 >   esquive, ni riposte, ni relique. Plusieurs marques dues frappent l'une après l'autre, dans l'ordre
 >   de leur pose, et **ne s'additionnent jamais**. Elle survit à la mort du Cavalier ; la fin du combat
 >   l'efface. Un ennemi marqué la recevrait en fin de phase ennemie — aucun contenu ne le fait encore.
-> - **Un combat fini n'écrit plus** : un héros mort de sa marque ne gagne pas parce que le Feu tue
->   ensuite le dernier ennemi ; le dernier ennemi mort au tour du héros, la marque ne frappe pas.
+> - **Un combat fini n'écrit plus** : le dernier ennemi tué par le Feu ou le Poison du héros, ou à son
+>   tour, la marque ne frappe pas et le héros gagne ; un héros mort de sa marque ne voit aucune action.
 > - **À l'écran** : l'élan, un sablier ambre au montant nu, titré du nom de l'intention (« Hache levée :
 >   570 ») ; la marque, une cible rouge au montant nu, puis 💀 **en tête des altérations du héros** et un
 >   **médaillon compte à rebours** à droite de sa barre, rouge au dernier tour ; le soin de soi, le cœur
