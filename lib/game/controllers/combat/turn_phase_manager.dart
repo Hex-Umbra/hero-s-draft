@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
+import '../../../models/enemy_intent.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/status_effect.dart';
 import '../run_controller.dart';
@@ -11,7 +12,9 @@ import '../inventory_controller.dart';
 import '../run_journal_controller.dart';
 import 'status_effect_processor.dart';
 import '../../systems/charge_rules.dart';
+import '../../systems/collapse_rules.dart';
 import '../../systems/mark_rules.dart';
+import '../../systems/pack_rules.dart';
 import '../../services/enemy_effects/enemy_effect_resolver.dart';
 import '../../../services/audio/audio_providers.dart';
 import '../../../services/game_data_service.dart';
@@ -45,7 +48,9 @@ class TurnPhaseManager {
   }
 
   /// Ouvre un tour joueur : mana, armure, reliques `startOfTurn`, statuts,
-  /// cooldowns et passifs, puis pioche.
+  /// cooldowns et passifs, puis pioche ; enfin la marque du porteur de la fosse,
+  /// et le déterrement si l'ouverture a déjà fait le compte (biomes, vague 2,
+  /// C4, C11) : la carte déterrée n'est donc jamais marquée.
   ///
   /// L'ordre est celui d'avant P-02 et doit le rester : inverser les deux
   /// appels décalerait toute relique `startOfTurn` d'un tour.
@@ -61,6 +66,8 @@ class TurnPhaseManager {
           runController.currentState.cardsPerTurn,
           maxHandSize: runController.currentState.maxHandSize,
         );
+    controller.markCard();
+    controller.unearthCard();
   }
 
   /// Une fermeture de phase chez tous les porteurs, héros et ennemis (spec
@@ -135,31 +142,30 @@ class TurnPhaseManager {
 
   /// Frappe la prochaine marque due du héros et dit s'il y en avait une
   /// (bestiaire, vague 9, A14) : la scène rejoue ce pas, une pause entre deux
-  /// coups. Le premier pas d'un héros marqué ouvre la phase et fait tomber le
-  /// décompte ; la phase ouverte, il ne décompte plus. Sans marque, ou sur un
-  /// combat fini, il n'écrit rien.
+  /// coups, après le Feu et le Poison des ennemis — les dégâts du joueur
+  /// passent avant les siens (biomes, vague 2, M51). Il ne frappe que dans la
+  /// phase ennemie, que [startEnemyTurn] ouvre en faisant tomber le décompte.
+  /// Sans marque due, hors de la phase ou sur un combat fini, il n'écrit rien.
   bool strikeNextMark() {
-    if (controller.isCombatOver) return false;
-    final run = ref.read(runProvider.notifier);
-    if (!MarkRules.isMarked(run.currentState.heroStats)) return false;
-    if (!_isEnemyPhaseOpen) {
-      _openEnemyPhase();
-      run.updateHeroStats(MarkRules.countDown);
-    }
-    return run.strikeNextMark();
+    if (controller.isCombatOver || !_isEnemyPhaseOpen) return false;
+    return ref.read(runProvider.notifier).strikeNextMark();
   }
 
-  /// Début de la phase ennemie (spec P-53, A12) : les marques dues du héros
-  /// qu'aucun pas n'a jouées, l'ouverture de la phase si [strikeNextMark] ne
-  /// l'a pas faite, la fermeture du tour du joueur et la première vague du
-  /// Feu. Rend vrai si elle s'est jouée ; les suivantes passent par
-  /// [resolveNextFireWave], le reste des statuts par [resolveEnemyStatuses].
-  /// Sans effet sur un combat fini, la marque qui vient de tuer le héros
-  /// comprise (A20).
+  /// Début de la phase ennemie (spec P-53, A12) : son ouverture, qui fait
+  /// tomber le décompte des marques du héros, la fermeture du tour du joueur
+  /// et la première vague du Feu. Rend vrai si elle s'est jouée ; les
+  /// suivantes passent par [resolveNextFireWave], le reste des statuts par
+  /// [resolveEnemyStatuses], les marques dues par [strikeNextMark]. Sans
+  /// effet sur un combat fini.
   bool startEnemyTurn() {
-    while (strikeNextMark()) {}
     if (controller.isCombatOver) return false;
-    if (!_isEnemyPhaseOpen) _openEnemyPhase();
+    if (!_isEnemyPhaseOpen) {
+      _openEnemyPhase();
+      final run = ref.read(runProvider.notifier);
+      if (MarkRules.isMarked(run.currentState.heroStats)) {
+        run.updateHeroStats(MarkRules.countDown);
+      }
+    }
     _closePhase(endsPlayerTurn: true);
     return _playFireWave(bearerIds: null, wave: 1);
   }
@@ -231,19 +237,32 @@ class TurnPhaseManager {
   /// 10, A13), après toutes les actions, puis le tirage des seuls acteurs de la
   /// phase — un invoqué ou un entrant venu après le premier pas garde le pas
   /// que son entrée lui a donné (A21, B173) ; sans phase jouée (`phaseActorIds`
-  /// nul), tous tirent, hors les entrants de la phase (`phaseEntrantIds`). Sans
-  /// effet sur un combat fini ; si une marque le finit, ni fermeture, ni
-  /// tirage, ni tour.
+  /// nul), tous tirent, hors les entrants de la phase (`phaseEntrantIds`). Les
+  /// cloches que leur glas avait fait taire reprennent avec le tour du joueur
+  /// (biomes, vague 2, C16). L'ennemi tombé dont le compte finit se relève à la
+  /// place de ses pièces debout, qui partent avec la sélection qui visait l'une
+  /// d'elles ; il tire, et qui a gardé une pièce à Armure s'en recouvre (C21,
+  /// C22). Sans effet sur un combat fini ; si une marque le finit, ni fermeture,
+  /// ni relèvement, ni tirage, ni tour.
   void endEnemyTurn() {
     if (controller.isCombatOver) return;
     _strikeEnemyMarks();
     if (controller.isCombatOver) return;
     _closePhase(endsPlayerTurn: false);
     final current = controller.currentState;
-    final actors = current.phaseActorIds?.toSet();
-    final board = [
-      for (final enemy in current.enemies) CombatController.hatched(enemy),
+    final rising = [
+      for (final fallen in current.fallen)
+        if (fallen.risesOnTurn <= current.turnCount) fallen,
     ];
+    final actors = current.phaseActorIds
+        ?.toSet()
+        .union({for (final fallen in rising) fallen.enemy.id});
+    var board = [
+      for (final enemy in CollapseRules.withRisen(current.enemies, rising))
+        CollapseRules.covered(CombatController.hatched(enemy))
+            .copyWith(bell: enemy.bell.resumed()),
+    ];
+    if (rising.isNotEmpty) board = PackRules.refresh(board);
     controller.updateState(
       current.copyWith(
         enemies: [
@@ -254,6 +273,12 @@ class TurnPhaseManager {
             else
               enemy,
         ],
+        fallen: [
+          for (final fallen in current.fallen)
+            if (!rising.contains(fallen)) fallen,
+        ],
+        clearSelectedEnemy:
+            !board.any((enemy) => enemy.id == current.selectedEnemyId),
         turnPhase: TurnPhase.player,
         turnCount: current.turnCount + 1,
         clearPhaseActorIds: true,
@@ -291,17 +316,22 @@ class TurnPhaseManager {
       );
     }
 
-    EnemyEffectResolver.resolve(
-      EnemyCast(
-        enemy.id,
-        combat: controller,
-        run: ref.read(runProvider.notifier),
-        inventory: ref.read(inventoryProvider.notifier),
-        charges: ref.read(chargeCatalogProvider),
-      ),
-      intent.effects,
-    );
+    castEffects(enemy.id, intent.effects);
   }
+
+  /// L'ennemi [casterId] lance [effects], déjà effectifs, par l'interprète côté
+  /// ennemi : son intention, ou son glas. Rend le coup que le héros en a pris.
+  EnemyStrike castEffects(String casterId, List<EnemyEffect> effects) =>
+      EnemyEffectResolver.resolve(
+        EnemyCast(
+          casterId,
+          combat: controller,
+          run: ref.read(runProvider.notifier),
+          inventory: ref.read(inventoryProvider.notifier),
+          charges: ref.read(chargeCatalogProvider),
+        ),
+        effects,
+      );
 
   /// Les actions de la phase, dans l'ordre du plateau au premier pas ;
   /// chaque pas relit l'état : rien après la fin du combat ou la mort du
@@ -314,8 +344,11 @@ class TurnPhaseManager {
   /// `moveNext`, et un appel sans itération n'écrit rien. Un ennemi entré
   /// pendant la passe n'entre pas dans cette liste, même la passe finie. Le
   /// consommateur résout chaque action par [resolveEnemyIntent] avant de
-  /// demander la suivante. Sans effet sur un combat fini.
+  /// demander la suivante. Les marques dues du héros qu'aucun pas n'a jouées
+  /// frappent au premier pas, avant toute action (B276). Sans effet sur un
+  /// combat fini, la marque qui vient de tuer le héros comprise (A20).
   Iterable<EnemyAction> enemyActions() sync* {
+    while (strikeNextMark()) {}
     if (controller.isCombatOver) return;
     final opened = controller.currentState;
     final ids = [

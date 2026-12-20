@@ -32,6 +32,7 @@ HerosDraftGame _game() => HerosDraftGame(
       ),
       imagesToPreload: const [],
       chargeCatalog: const ChargeCatalog.empty(),
+      isCombatEnded: () => false,
       onEnemiesDead: () {},
       onPhaseChanged: (_) {},
       onShowTooltip: (_, _, _, _) {},

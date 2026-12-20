@@ -21,7 +21,8 @@ assets/data/
 ├── cards/<passif>/<id>.json        # cartes de lot : le dossier est le passif (vague 5) ;
 │                                   #   neuf dossiers depuis la vague 8
 ├── classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}
-├── enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}   # un boss ajoute head.png
+├── enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}   # un boss ajoute head.png ; une pièce qui
+│                                   #   balance, sprite_swing.png et sprite_still.png
 ├── tier_marks/tier_<n>.png         # les marques de tier, lues dans le manifeste, sans JSON
 └── locations/<id>/{location.json, combat.png}   # un lieu : ses noms et son décor de combat
 ```
@@ -38,13 +39,17 @@ chemins `spritePath`/`shadowPath` de la phase — [`_rules/02-5`](02-5-bestiaire
 **Depuis la vague 10** ([ADR-140](../_adr/ADR-140-les-boss.md)), un boss nomme son lieu
 (`"boss": "forest"`), sans `tier` ni `place`, et porte `head.png` (`headPath`, refusé ailleurs) ; un lieu
 sans boss fait échouer le chargement. Un ennemi peut dire `summonedOnly` et `feminine_fr`, l'accord de son
-nom dans les phrases françaises.
+nom dans les phrases françaises. **Les clés des boss du Cimetière**
+([ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md)) : `collapse`, dont les pièces
+sont des `summonedOnly` sans `intents` — les seuls ennemis à pouvoir les omettre — ; `keepStep` d'une phase ;
+`swingPath` et `stillPath`, l'un jamais sans l'autre.
 
 > [!NOTE]
 > **Les lieux** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) : `location.json` porte `name_fr` et
 > `name_en`, rien d'autre que l'`id` ; plusieurs lieux sont admis. **Ajouter un biome** : son dossier, au moins
 > un boss qui le nomme, son id dans les `locations` de ses ennemis, et son id retiré de `loop.pending` dans
-> `encounters.json` — tout ensemble, le chargement refuse un état intermédiaire. Mécanisme :
+> `encounters.json` — tout ensemble, le chargement refuse un état intermédiaire. La marche, pas à pas : le
+> [README du chantier](../../docs/chantiers/chantier_biomes/README.md), §6.4. Mécanisme :
 > [`_patterns/17-00`](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8.
 
 **Un fichier est éclaté s'il est un catalogue d'entités interchangeables ; il reste à plat

@@ -1,0 +1,11 @@
+{
+  "id": "roi_epee",
+  "name_en": "Sword",
+  "name_fr": "Épée",
+  "feminine_fr": true,
+  "maxHp": 8,
+  "baseDamage": 0,
+  "spritePath": "assets/data/enemies/roi_epee/sprite.png",
+  "shadowPath": "assets/data/enemies/roi_epee/sprite_shadow.png",
+  "summonedOnly": true
+}

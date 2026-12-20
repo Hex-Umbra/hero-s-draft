@@ -46,7 +46,7 @@ restent les places, la récompense, le nœud et les familles d'effets. Les boss 
    qu'un ennemi tient dans les places restantes ; la **provenance**, le lieu de l'acte ou tous les biomes
    de la boucle — part « de partout » **0 %** en boucle 1, **+10 points** par boucle ; puis **l'ennemi**,
    uniforme. Si le lieu n'a personne à ce tier, tous les biomes répondent : le tier est toujours respecté.
-   Avec la seule Forêt, la provenance ne se voit pas.
+   Qui vit où : [`_rules/02-5`](02-5-bestiaire.md).
 
 5. **La force M** (M22, M26 ; `strength`) = **(niveau + tier voulu + acte) / 3**, chaque terme à son poids,
    jamais arrondie. Deux ennemis d'un même combat peuvent donc différer.
@@ -113,7 +113,7 @@ restent les places, la récompense, le nœud et les familles d'effets. Les boss 
     - **L'empreinte** (B19, B21, B30, B174) : sur le plateau, un invocateur compte `place + max × place de l'invoqué` places et `1 + max` ennemis (l'alpha : 3 places, 3 ennemis), un invoqué dont l'invocateur vit compte 0, un orphelin sa place et 1. **Un seul chef de meute à l'écran** : `fitsOnBoard` refuse un second invocateur au trait `pack` tant qu'un premier vit ; il attend en réserve, la file restant stricte. À la mort de l'alpha, son empreinte part et ses orphelins n'en reprennent qu'une part (2 places et 2 ennemis pour deux rats) : le second alpha peut entrer. Sur l'arc, rien n'est réservé : les voisins glissent quand un rat entre — et, si deux voisins se touchent, l'arc garde ses bords et ses écarts s'ajustent ; le groupe ne passe côte à côte, au centre, que si même l'arc ajusté ne tient plus (B184, [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), point 11).
     - À l'ouverture, les ennemis tirés entrent dans l'ordre tant qu'ils tiennent ; le premier qui ne tient pas et tous ceux qui le suivent vont à la réserve. Le champion d'une élite est d'abord échangé avec l'entrant du milieu (B11).
     - Après chaque nettoyage des morts, **la file avance tant que sa tête tient** sur le plateau restant, son intention tirée ; **aucun ne passe devant** (B19) : un invocateur en tête, qui attend la place de son empreinte, bloque ceux qui le suivent.
-    - Le combat ne se termine par une victoire que lorsque la liste des ennemis actifs **ET** la liste de réserve sont entièrement vides — invoqués compris.
+    - Le combat ne se termine par une victoire que lorsque la liste des ennemis actifs **ET** la liste de réserve sont entièrement vides — invoqués compris —, et qu'aucun ennemi n'est tombé en pièces ([`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md)) : sa chute ne libère pas de place non plus.
     - Le menu de debug garde un plafond de six ennemis, hors des places, pour montrer l'arc plein.
 
 > [!NOTE]

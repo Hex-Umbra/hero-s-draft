@@ -456,6 +456,13 @@ void main() {
     });
   });
 
+  test('les intentions d un ennemi s offrent au gabarit sans etre exigees : '
+      'un os n en ecrit pas', () {
+    final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+    expect(enemy.requiredKeys, isNot(contains('intents')));
+    expect(enemy.decodeTemplate().keys, contains('intents'));
+  });
+
   test('classes, feeds et icon sont exiges, et au gabarit', () {
     final descriptor = kEntityDescriptors[EntityCategory.passive]!;
     expect(descriptor.requiredKeys, containsAll(['classes', 'feeds', 'icon']));
@@ -548,6 +555,7 @@ void main() {
       'apply_status',
       'lifesteal',
       'steal_gold',
+      'bury',
       'break_armor',
       'summon',
       'heal',
@@ -625,8 +633,9 @@ void main() {
   test('les types, cibles et statuts d un trait et de sa riposte sont des '
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
-    expect(enumKeys['traits[].type'], ['dodge', 'riposte', 'pack']);
-    expect(enumKeys['traits[].effects[].type'], ['apply_status']);
+    expect(enumKeys['traits[].type'],
+        ['dodge', 'riposte', 'pack', 'unearth', 'toll']);
+    expect(enumKeys['traits[].effects[].type'], ['apply_status', 'damage']);
     expect(enumKeys['traits[].effects[].target'], ['hero']);
     expect(enumKeys['traits[].effects[].statusId'],
         ['poison', 'weakness', 'vulnerable', 'freeze', 'burn', 'shock']);

@@ -388,7 +388,11 @@ abstract class CombatEntity extends PositionComponent
   /// L'éclat cyan d'un coup encaissé sur l'armure (§5.8, D20).
   void flashArmorHit() => silhouette.flash();
 
-  void shieldHitAnimation() {
+  /// Le choc sur l'armure ; [bumps] faux, l'éclat seul : des PV tombent du même
+  /// coup, et deux sursauts à la fois laisseraient l'entité à une autre taille.
+  void shieldHitAnimation({bool bumps = true}) {
+    flashArmorHit();
+    if (!bumps) return;
     removeAll(children.whereType<ScaleEffect>());
     final double bScale = entityBaseScale;
 
@@ -408,8 +412,6 @@ abstract class CombatEntity extends PositionComponent
         ),
       ]),
     );
-
-    flashArmorHit();
   }
 
   void shakeAndFlashAnimation({bool isPoison = false, bool isCritical = false}) {
@@ -639,7 +641,9 @@ abstract class CombatEntity extends PositionComponent
               bodyCenter + Vector2(towardHero * traitTextSideX, 0),
             );
           case TraitKind.pack:
-            // La meute n'écrit jamais dans le journal des traits.
+          case TraitKind.unearth:
+          case TraitKind.toll:
+            // Ceux-là n'écrivent jamais dans le journal des traits.
             break;
         }
       });
@@ -747,7 +751,7 @@ abstract class CombatEntity extends PositionComponent
           isShield: true,
         );
         game.audio.onMoment(GameMoment.armorHit);
-        shieldHitAnimation();
+        shieldHitAnimation(bumps: newStats.currentPv >= oldStats.currentPv);
         bumped = true;
       } else if (newStats.armure > oldStats.armure) {
         final gainedArmor = newStats.armure - oldStats.armure;

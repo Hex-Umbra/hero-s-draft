@@ -1,0 +1,40 @@
+{
+  "id": "main_rampante",
+  "name_en": "Crawling Hand",
+  "name_fr": "Main rampante",
+  "feminine_fr": true,
+  "maxHp": 24,
+  "baseDamage": 3,
+  "spritePath": "assets/data/enemies/main_rampante/sprite.png",
+  "shadowPath": "assets/data/enemies/main_rampante/sprite_shadow.png",
+  "tier": 1,
+  "locations": ["graveyard"],
+  "critChance": 5,
+  "intents": [
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 3,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "weakness",
+          "value": 1,
+          "duration": 1,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

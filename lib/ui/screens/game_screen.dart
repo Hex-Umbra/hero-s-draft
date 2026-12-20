@@ -14,7 +14,9 @@ import '../../game/controllers/combat_controller.dart';
 import '../../game/controllers/reward_controller.dart';
 import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
+import '../../game/systems/pit_rules.dart';
 import '../../game/systems/player_agency.dart';
+import '../../game/systems/victory_hold.dart';
 import '../../models/combat_state.dart';
 import '../../models/map_node.dart';
 import '../../models/signature_instance.dart';
@@ -88,6 +90,33 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   /// Le détail d'une signature à poser à côté de son médaillon, ou nul.
   SignatureDetailRequest? _signatureDetail;
+
+  /// L'attente de la récompense derrière le cri d'un ennemi à `collapse` (C47).
+  late final VictoryHold _victoryHold = VictoryHold(
+    isCardInFlight: () => _game.isCardAnimating,
+    isOnScreen: () => mounted && (ModalRoute.of(context)?.isActive ?? true),
+    onOpen: _handleCombatVictory,
+  );
+
+  @override
+  void dispose() {
+    _victoryHold.cancel();
+    super.dispose();
+  }
+
+  /// Le combat est gagné : la récompense s'ouvre aussitôt, sauf derrière un
+  /// ennemi tombé en pièces, dont le cri se lit d'abord (C47).
+  void _onCombatWon() {
+    final fellApart = ref
+        .read(combatProvider)
+        .defeatedEnemies
+        .any((enemy) => enemy.data.collapse != null);
+    if (fellApart) {
+      _victoryHold.won();
+    } else {
+      _handleCombatVictory();
+    }
+  }
 
   void _handleCombatVictory() {
     if (_isVictoryHandled) return;
@@ -318,7 +347,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       creatureSprites:
           ref.read(gameDataLoaderProvider).requireValue.creatureSprites,
       location: ref.read(currentLocationProvider),
-      onEnemiesDead: _handleCombatVictory,
+      isCombatEnded: () => ref.read(combatProvider).isCombatEnded,
+      onEnemiesDead: _onCombatWon,
       onPhaseChanged: (phase) {
         final l10n = AppLocalizations.of(context)!;
         _triggerPhaseBanner(
@@ -344,13 +374,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         final combatController = ref.read(combatProvider.notifier);
         final previousMana = runController.currentState.heroStats.currentMana;
 
-        if (!EffectResolver.canPlayCard(
-          card,
-          runController.currentState,
-          target?.id,
-        )) {
-          return false;
-        }
+        if (!combatController.canPlay(card, target?.id)) return false;
 
         if (card.data.type == CardType.attack) {
           _game.heroCard?.dashAnimation();
@@ -450,6 +474,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             ),
       ),
       onAnimationStateChanged: () {
+        if (!_game.isCardAnimating) _victoryHold.cardLanded();
         if (mounted) {
           setState(() {});
         }
@@ -620,7 +645,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     ref.listen<CombatState>(combatProvider, (previous, next) {
       final wasEnded = previous?.isCombatEnded ?? false;
       if (next.isCombatEnded && next.isVictory && !wasEnded) {
-        _handleCombatVictory();
+        _onCombatWon();
       }
     });
 
@@ -649,12 +674,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     } catch (_) {}
 
     // Le joueur peut agir côté état et côté Flame — tour du joueur, combat en
-    // cours, garde de la sélection baissée (B2, B15) —, sans animation de
-    // carte : ce qui permet de finir le tour, et de jouer une signature.
+    // cours, garde de la sélection baissée (B2, B15), héros vivant —, sans
+    // animation de carte : ce qui permet de finir le tour, et de jouer une
+    // signature.
     final bool isPlayerActionable = canPlayerAct(
           turnPhase: combatState.turnPhase,
           combatEnded: combatState.isCombatEnded,
           revealGuarded: revealGuarded,
+          heroDead: runState.isDead,
         ) &&
         _game.playerCanAct &&
         !_game.isCardAnimating;
@@ -673,8 +700,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 _game.currentPhase == TurnPhase.enemy,
           );
 
+    // Le glas peut tuer pendant que la carte vole encore : la mort ne se
+    // montre qu'une fois le coup vu (biomes, vague 2).
+    final bool isDeathShown = runState.isDead && !_game.isCardAnimating;
+
     return PopScope(
-      canPop: isCompleted || runState.isDead,
+      canPop: isCompleted || isDeathShown,
       child: Scaffold(
         // Après Flame dans le même appui (le `GameWidget` est plus profond) :
         // tout appui du bouton principal que Flame n'a pas retenu sur la
@@ -700,7 +731,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               // Le HUD se mesure sur l'écran, comme le canevas de Flame : hors
               // de la SafeArea, qui le décalerait du plateau (D15). Au-dessus
               // du plateau, sous la bannière, l'infobulle et l'écran de mort.
-              if (!runState.isDead && !_showDraft)
+              if (!isDeathShown && !_showDraft)
                 CombatHud(
                   act: runState.act,
                   level: runState.currentLevel,
@@ -727,18 +758,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 child: Stack(
                   children: [
 
-                    if (!_showDraft && runState.isDead) const DeathOverlay(),
+                    if (!_showDraft && isDeathShown) const DeathOverlay(),
 
                     // Phase Banner Overlay (Centre). Une marque peut tuer sous
                     // elle (bestiaire, vague 9) : elle cède à l'écran de mort.
-                    if (_showPhaseBanner && !runState.isDead)
+                    if (_showPhaseBanner && !isDeathShown)
                       CombatPhaseBanner(text: _phaseBannerText ?? ''),
 
                     // Tiroir de debug, ancre au bord gauche et pose en dernier
                     // pour passer au-dessus des signatures et des panneaux.
                     // `kDebugMode` etant une constante de compilation, il
                     // disparait du build release avec tout ce qu'il atteint.
-                    if (kDebugMode && !runState.isDead && !_showDraft)
+                    if (kDebugMode && !isDeathShown && !_showDraft)
                       DebugDrawer(
                         inCombat: true,
                         debugRun: ref.watch(debugRunProvider).isDebugRun,
@@ -751,7 +782,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               // l'écran entier. Jamais visible à la mort du héros : une
               // infobulle encore ouverte ne couvre pas l'écran de mort.
               CombatTooltipOverlay(
-                visible: _showTooltip && !runState.isDead,
+                visible: _showTooltip && !isDeathShown,
                 title: _tooltipTitle,
                 description: _tooltipDescription,
                 borderColor: _getTooltipBorderColor(),
@@ -769,13 +800,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     child: IntentTooltip(
                       enemy: enemy,
                       board: combatState.enemies,
+                      burial: PitRules.burialOf(combatState, enemy.id),
                       pips: request.rect,
                       topClearance: boardTopClearance * _game.hudUnit,
                       charges: ref.watch(chargeCatalogProvider),
                       locale: Localizations.localeOf(context).languageCode,
                     ),
                   ),
-              if (!runState.isDead && !_showDraft)
+              if (!isDeathShown && !_showDraft)
                 if (_signatureDetail case final request?)
                   if (runState.signatures
                         .where((sig) => sig.data.id == request.signatureId)

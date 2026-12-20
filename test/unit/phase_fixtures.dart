@@ -12,14 +12,16 @@ import 'summon_fixtures.dart';
 /// n'en a dans cette partie, ils n'existent qu'ici.
 
 /// Une phase de test sous [below] % de ses PV max, aux textes de la rage, qui
-/// fait entrer [onEnter] à son passage.
+/// fait entrer [onEnter] à son passage, au pas gardé si [keepStep].
 EnemyPhaseData phaseTest({
   required int below,
   required List<EnemyIntent> intents,
   List<EnemyValues> onEnter = const [],
+  bool keepStep = false,
 }) =>
     EnemyPhaseData(
       below: below,
+      keepStep: keepStep,
       intents: intents,
       icon: '💢',
       nameFr: 'la rage',

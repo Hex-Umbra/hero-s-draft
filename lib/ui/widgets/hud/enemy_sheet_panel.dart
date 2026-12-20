@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../game/controllers/combat_controller.dart';
+import '../../../game/systems/pit_rules.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/game_data_service.dart';
 import 'enemy_sheet_view.dart';
@@ -35,7 +36,8 @@ class EnemySheetPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final board = ref.watch(combatProvider).enemies;
+    final combat = ref.watch(combatProvider);
+    final board = combat.enemies;
     final enemy = board.where((e) => e.id == enemyId).firstOrNull;
     // Le reflet est différé : l'ennemi parti peut y rester une ou deux images.
     if (enemy == null) return const SizedBox.shrink();
@@ -47,6 +49,8 @@ class EnemySheetPanel extends ConsumerWidget {
       charges: ref.watch(chargeCatalogProvider),
       l10n: l10n,
       locale: Localizations.localeOf(context).languageCode,
+      burial: PitRules.burialOf(combat, enemyId),
+      owner: combat.fallenOf(enemyId),
     );
     final topLeft = SheetPlacement.topLeftFor(
       card: card,
@@ -162,28 +166,31 @@ class EnemySheetPanel extends ConsumerWidget {
   List<Widget> _intent(AppLocalizations l10n, EnemySheetView view) => [
         _sectionTitle(l10n.sheetSectionIntent),
         const SizedBox(height: _lineGap),
-        Row(
-          children: [
-            for (var i = 0; i < view.pips.length; i++) ...[
-              if (i > 0) const SizedBox(width: 4),
-              IntentPipChip(view.pips[i]),
-            ],
-            if (view.intentName.isNotEmpty) ...[
-              const SizedBox(width: _pipToName - IntentPipChip.marginX),
-              Flexible(
-                child: Text(
-                  view.intentName,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+        // Une pièce n'agit pas : sa phrase seule.
+        if (view.pips.isNotEmpty) ...[
+          Row(
+            children: [
+              for (var i = 0; i < view.pips.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                IntentPipChip(view.pips[i]),
+              ],
+              if (view.intentName.isNotEmpty) ...[
+                const SizedBox(width: _pipToName - IntentPipChip.marginX),
+                Flexible(
+                  child: Text(
+                    view.intentName,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
-        ),
-        const SizedBox(height: _lineGap),
+          ),
+          const SizedBox(height: _lineGap),
+        ],
         Text(
           view.intentSentence,
           style: const TextStyle(color: _hintColor, fontSize: 12),

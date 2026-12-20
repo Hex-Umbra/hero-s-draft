@@ -2,7 +2,7 @@
 
 > **Statut** : chantier ouvert le 18/12/2026, sur le [cadrage des biomes et de la finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md). Sept vagues, la première close le 19/12 (`0.7.1`). Déroulé, numérotation (§1) et retouches de méthode (§6.3) validés par le propriétaire le 18/12.
 >
-> **Ce répertoire fait foi pour le déroulé** : l'ordre des vagues, ce que chacune livre, sa version, sa porte d'ouverture, son état. **Les décisions de conception n'y sont pas** : leur source est le cadrage, §3 (M1 à M44) et §4 (A1 à A13). Ce répertoire les cite par leur numéro, sans les recopier. En cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*.
+> **Ce répertoire fait foi pour le déroulé** : l'ordre des vagues, ce que chacune livre, sa version, sa porte d'ouverture, son état. **Les décisions de conception n'y sont pas** : leur source est le cadrage, §3 (M1 à M50) et §4 (A1 à A13). Ce répertoire les cite par leur numéro, sans les recopier. En cas d'écart, le cadrage a raison sur le *quoi*, ce répertoire sur le *comment* et le *quand*.
 >
 > **Il livre trois lignes de [`ROADMAP.md`](../../ROADMAP.md)** : P-12 (les biomes), P-10 (la finale) et P-11 (l'historique des runs).
 
@@ -95,7 +95,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 | Vague | Version | Branche | Fichier de lot | Tests | État |
 |:---|:---|:---|:---|:---|:---|
 | 1 — le moteur | `0.7.1` | `feat/v0.7.1-moteur-des-biomes` | [le lot](spec/vague_1_moteur_lourd_spec.md) (**lourd — S2, S4, S5, S6, S7** ; un tour : 0 bloquant, 3 moyens, 8 mineurs, 3 de rédaction, corrigés) | 2 408 → 2 525 | ✅ **close** le 19/12, validée 14 sur 14 : PR #98, fusion `ac6e7b34`, tag `v0.7.1`, CI et release vertes ([compte rendu](../../superpowers/reports/2026-12-19-biomes-vague-1-compte-rendu.md), [tests manuels](../../superpowers/reports/2026-12-19-biomes-vague-1-tests-manuels.md)) — porte d'entrée passée sur `f23cc9e5` (CI verte, `v0.7.0` taguée et publiée) ; le propriétaire a répondu aux neuf questions, toutes les recommandations retenues (M25 à M33), puis à trois nées de la vérification (M34 à M36) |
-| 2 — le Cimetière | `0.7.2` | `feat/v0.7.2-cimetiere` | — | — | à faire — répartition décidée le 19/12 (M37 à M39) ; ses trois boss choisis le même jour (M40), leurs combats cadrés (M41 à M44) et leurs sprites finis et validés le 20/12 (§5) |
+| 2 — le Cimetière | `0.7.2` | `feat/v0.7.2-cimetiere` | [le lot](spec/vague_2_cimetiere_lourd_spec.md) (**lourd — S1, S2, S3, S5, S7** ; un tour : 1 bloquant, 1 moyen, 8 mineurs, 3 de rédaction, corrigés) | 2 525 → 2 618 | **livrée sur branche** le 20/12, `3.9 · arrêt` : attend le test du propriétaire ([compte rendu](../../superpowers/reports/2026-12-20-biomes-vague-2-compte-rendu.md), [tests manuels](../../superpowers/reports/2026-12-20-biomes-vague-2-tests-manuels.md)) — porte d'entrée passée sur `22ab1994` (CI verte, `v0.7.1` taguée et publiée, art et cadrages livrés) ; toutes les recommandations retenues (M45 à M48), puis les choix visibles des boss confirmés en deux fois (M49, M50) ; partie 1 éprouvée sur 22 544 combats sans écart ; un acte 2 entier joué sur un build web |
 | 3 — le Donjon | `0.7.3` | `feat/v0.7.3-donjon` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 4 — les Enfers | `0.7.4` | `feat/v0.7.4-enfers` | — | — | à faire — attend son art et ses cadrages (§5) |
 | 5 — les Abysses | `0.7.5` | `feat/v0.7.5-abysses` | — | — | à faire — attend son art et ses cadrages (§5) |
@@ -115,8 +115,8 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 
 | Lieu | Décor de combat | Répartition des créatures (O7) | Sprites des créatures nouvelles | Les trois boss : cadrage, puis sprites |
 |:---|:---|:---|:---|:---|
-| **Forêt** | en jeu ; son remplaçant, [les pins au matin](../../../art_src/decors/forest/arene/forest_arene_matin_brief.md), validé le 19/12, arrive avec la vague 2 | 25 créatures après le Cimetière (M37) ; au moins trois par tier jusqu'à la vague 5 (M39), et tout juste trois au tier 5 | — | en jeu |
-| **Cimetière** | l'[abbaye en ruine](../../../art_src/decors/graveyard/arene/graveyard_arene_abbaye_brief.md), dessinée par le code, retenue le 19/12 ; l'[arène du 28/11](../../../art_src/decors/graveyard/arene/graveyard_arene_brief.md) ne va plus en jeu | ✅ décidée le 19/12 (M37) | trois, de tier 1 (M38) : ✅ la [Main rampante](../../../art_src/sprites/main_rampante/tier_1/main_rampante_brief.md), l'[Âme errante](../../../art_src/sprites/ame_errante/tier_1/ame_errante_brief.md) et le [Crâne mordeur](../../../art_src/sprites/crane_mordeur/tier_1/crane_mordeur_brief.md), retenus le 19/12 | le Fossoyeur, le Sonneur de glas et le Roi exhumé, choisis le 19/12 (M40) ; combats cadrés (M41 à M44), sprites finis et validés le 20/12 ([fiche](vague_2_cimetiere.md)) |
+| **Forêt** | en jeu : [les pins au matin](../../../art_src/decors/forest/arene/forest_arene_matin_brief.md), depuis la vague 2 | 25 créatures après le Cimetière (M37) ; au moins trois par tier jusqu'à la vague 5 (M39), et tout juste trois au tier 5 | — | en jeu |
+| **Cimetière**, en jeu depuis la vague 2 | l'[abbaye en ruine](../../../art_src/decors/graveyard/arene/graveyard_arene_abbaye_brief.md), dessinée par le code, retenue le 19/12 ; l'[arène du 28/11](../../../art_src/decors/graveyard/arene/graveyard_arene_brief.md) ne va plus en jeu | ✅ décidée le 19/12 (M37) : 15 créatures, dont 3 partagées | trois, de tier 1 (M38) : ✅ la [Main rampante](../../../art_src/sprites/main_rampante/tier_1/main_rampante_brief.md), l'[Âme errante](../../../art_src/sprites/ame_errante/tier_1/ame_errante_brief.md) et le [Crâne mordeur](../../../art_src/sprites/crane_mordeur/tier_1/crane_mordeur_brief.md), retenus le 19/12 | le Fossoyeur, le Sonneur de glas et le Roi exhumé, choisis le 19/12 (M40) ; combats cadrés (M41 à M44), sprites finis et validés le 20/12 ([fiche](vague_2_cimetiere.md)) |
 | **Donjon** | ✅ [arène validée le 28/11](../../../art_src/decors/dungeon/arene/dungeon_arene_brief.md), pas encore dans `assets/` | à faire | liste inconnue avant la répartition | à faire |
 | **Enfers** | à faire | à faire | liste inconnue avant la répartition | à faire |
 | **Abysses** | à faire | à faire | liste inconnue avant la répartition | à faire |
@@ -129,7 +129,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 3. **Les sprites** : `/workflow-creature`, une créature à la fois, le propriétaire validant chaque étape. Le skill s'arrête au sprite ; la vague fait l'ennemi.
 4. **Le décor**, pour les Enfers, les Abysses et le Vide : une arène, selon [`workflow_decor.md`](../../../art_src/docs/workflow_decor.md).
 
-**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M45 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
+**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M51 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
 
 **Une valeur proposée au propriétaire** (des PV, un coup, une dose) se calcule sur les formules du jeu, avant d'être posée, jamais à la main (ADR-133, D5). Avant la vague 1, les formules sont celles d'aujourd'hui ; après elle, celles de M22. **Les valeurs d'un boss se calculent donc après la vague 1**, ou se recalculent.
 
@@ -189,6 +189,63 @@ Les décisions B du bestiaire et les ADR qui en sont nés restent en vigueur par
 | P9 | Toute exception à une décision du cadrage se pose en D, même si une autre décision la suggère | oui | Évite qu'un agent amende le cadrage sans le dire |
 | P10 | Chaque attendu chiffré du cahier de tests se vérifie dans le code | oui | Deux vagues de suite avaient des attendus faux |
 | P11 | Supprimer un ancien chemin se prouve en comparant à la version d'avant, sur des milliers de combats, par un banc jetable | oui | La vague 1 remplace le tirage et la force de tous les ennemis |
+
+### 6.4. Ajouter un biome : la marche
+
+Écrite à l'entrée du Cimetière (vague 2, C39) ; **les vagues 3 à 5 la suivent.** L'art est fini et validé (§5). Aucun code ne change, sauf pour les mécanismes des boss, livrés avant elle. Les étapes 1 à 6 tiennent en **un seul commit** : un lieu sans boss, ou un boss sans lieu, fait échouer le chargement.
+
+**1. Compter avant d'écrire.** Les créatures de chaque lieu, par tier, une partagée comptant dans chacun des siens :
+
+```
+python -c "import json,glob,collections as c; e=[json.load(open(f,encoding='utf-8')) for f in glob.glob('assets/data/enemies/*/enemy.json')]; print(sorted(c.Counter((l,x['tier']) for x in e for l in x.get('locations',[])).items()))"
+```
+
+- **La Forêt garde au moins trois créatures par tier** jusqu'à la vague 5 (M39). Après la vague 2 : 8, 5, 5, 4 et 3, du tier 1 au tier 5. Au tier 5 elle est au minimum : le Donjon et les Enfers peuvent y partager une créature, pas la lui prendre.
+- **Le jeu ne signale pas un lieu sans créature ordinaire** : M19 fait venir toutes les autres d'ailleurs. Trois espèces ne suffisent pas non plus. Le Cimetière en a 5, 3, 3, 2 et 2.
+- Un invocateur reste dans un lieu où vit son invoqué.
+
+**2. Le lieu**, dans `assets/data/locations/<id>/`, où `<id>` est celui de `loop.order` (`dungeon`, `hell`, `abyss`) :
+
+- `location.json` : `id`, `name_fr`, `name_en`, rien d'autre. **Un lieu porte son article** (« Le Cimetière », « The Graveyard »), parce que son nom se lit seul, dans le titre et l'annonce ; **un boss n'en a pas** (« Fossoyeur »).
+- `combat.png`, obligatoire, exporté depuis `art_src/tools/` :
+  `python export_jeu.py ../decors/<lieu>/arene/<décor>.aseprite ../../assets/data/locations/<id>/combat.png --taille 640x360`
+- Tout autre fichier est refusé, sauf les images facultatives `rest.png`, `shop.png`, `event.png`, `relic_exchange.png` et `forge_fusion.png`. Sans elles, ces écrans gardent leur fond habituel ; aucun lieu n'en a pour l'instant.
+
+**3. Les trois boss**, un dossier chacun dans `assets/data/enemies/<id>/` :
+
+- `enemy.json` avec `"boss": "<lieu>"`. Sont refusés : `tier`, `place`, `locations`, `xp`, `gold`.
+- `sprite.png` et `sprite_shadow.png`, puis `head.png`, la tête du nœud de la carte :
+  `python export_jeu.py ../sprites/<source>.aseprite ../../assets/data/enemies/<id>/sprite.png --calques Créature --taille <LxH>`
+  De même pour l'ombre, avec `--calques Ombre`. La tête ajoute `--tete X0,Y0,X1,Y1`, et `--eclaircir F` si elle est trop sombre. Les cadres de chaque boss livré sont au [README des outils](../../../art_src/tools/README.md) ; ajoute-y les tiens.
+- Une pièce ou un invoqué du boss est un ennemi `"summonedOnly": true`, sans `locations`. Une image découpée d'une autre (la cloche du Sonneur, `creature_sonneur_cloche.py`) se refait si le sprite change.
+
+**4. Les créatures ordinaires.** Les nouvelles ont leur dossier : `sprite.png`, `sprite_shadow.png`, et un `enemy.json` avec `tier` et `locations`. Celles qui déménagent ou se partagent changent de `locations`. Deux oublis passent sans bruit : `critChance` absent vaut 0, et un sprite de tier 2 à 5 n'a sa règle stricte que s'il est ajouté à `canvasByTier` (étape 6).
+
+**5. Ouvrir le lieu.** Retirer son id de `loop.pending`, dans `assets/data/encounters.json` : l'y laisser quand le dossier existe est une faute. Puis, à la racine :
+
+```
+dart run tool/sync_assets.dart
+dart run tool/sync_assets.dart --check
+```
+
+**Un dossier non déclaré dans `pubspec.yaml` marche en développement et disparaît du build sans bruit.**
+
+**6. Relever les tests**, dans `test/unit/`. Compter les **images**, pas les dossiers : sprite, ombre, images de phase ou de mouvement, pièces.
+
+| Test | Ce qui s'y relève |
+|:---|:---|
+| `real_bundle_load_test` | Le nombre de fichiers d'entité, d'ennemis et de lieux ; les listes nommées de créatures, de têtes et de décors |
+| `audio/audio_catalogue_test` | Le nombre de fichiers et d'ennemis |
+| `flame_image_prefix_test` | Le nombre d'images |
+| `enemy_phase_data_test` | La liste des ennemis à phases |
+| `enemy_intent_test` | Les listes nommées, et les pièces sans intention |
+| `referential_integrity_test` | Le canevas d'un sprite de tier 2 à 5, dans `canvasByTier`. Il refuse un pixel à demi transparent et une ombre qui n'atteint pas le sol, les 12 dernières rangées : **à contrôler dès la validation du sprite** ; les deux écarts admis y sont nommés |
+
+`build/unit_test_assets` n'est jamais purgé : après avoir supprimé ou renommé une entité, effacer ce dossier, sinon elle compte encore.
+
+**7. Vérifier, dans l'ordre.** `dart analyze`, `flutter test`, puis `flutter build web`, **et jouer ce build** : lui seul montre un dossier oublié. En run de debug, sur la carte, onglet « Run » : « Aller a l'acte (regenere la carte) », puis le bouton du biome, puis ceux de ses trois boss. Au-delà de l'acte 5, la place du lieu est tirée au sort : passer par le bouton du biome. Voir aussi un acte 6 à 10, où les biomes se mêlent (M18).
+
+**8. Remettre l'art à jour.** Les briefs disent « en jeu », la table du §5 aussi ; `python index_art.py`, depuis `art_src/tools/`, si une image de `art_src` a changé.
 
 ---
 

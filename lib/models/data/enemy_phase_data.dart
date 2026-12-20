@@ -1,4 +1,5 @@
 import '../enemy_intent.dart';
+import 'bilingual_pair.dart';
 import 'enemy_values.dart';
 
 /// Ce qui choisit entre deux phases sœurs, au même seuil (bestiaire, vague 10,
@@ -32,6 +33,11 @@ class EnemyPhaseData {
   /// Ce qui la choisit contre sa sœur, la phase voisine au même seuil (vague
   /// 10, A16) ; nulle hors d'une paire.
   final PhaseCondition? when;
+
+  /// Vrai si le passage garde le pas du cycle quitté au lieu de repartir du
+  /// début (biomes, vague 2, C17) : « un tour sur deux » le reste. Les deux
+  /// listes sont des cycles de même longueur, que `EnemyData.fromJson` vérifie.
+  final bool keepStep;
 
   /// Les intentions jouées une seule fois, en tête de la phase, avant
   /// [intents] (vague 10, A17) ; vide sans la clé `opening`.
@@ -67,6 +73,7 @@ class EnemyPhaseData {
   const EnemyPhaseData({
     required this.below,
     this.when,
+    this.keepStep = false,
     this.opening = const [],
     required this.intents,
     this.onEnter = const [],
@@ -103,6 +110,7 @@ class EnemyPhaseData {
   static const List<String> _admittedKeys = [
     'below',
     'when',
+    'keepStep',
     ..._voiceKeys,
     'spritePath',
     'shadowPath',
@@ -112,7 +120,8 @@ class EnemyPhaseData {
   ];
 
   /// Refuse toute autre clé que [_admittedKeys], un `below` qui n'est pas un
-  /// entier de 1 à 99, un `when` inconnu, `intents` absente, vide ou aux
+  /// entier de 1 à 99, un `when` inconnu, un `keepStep` qui n'est pas un
+  /// booléen, ou à côté d'une `opening`, `intents` absente, vide ou aux
   /// intentions refusées (nommées par leur indice, compté depuis 0), `opening`
   /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, ou absente à
   /// côté d'un `when: has_minion`, `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
@@ -142,7 +151,16 @@ class EnemyPhaseData {
         '${PhaseCondition.values.map((c) => '`${c.key}`').join(', ')}',
       );
     }
+    final keepStep = json['keepStep'] ?? false;
+    if (keepStep is! bool) {
+      throw FormatException('`keepStep` est un booléen — reçu `$keepStep`');
+    }
     final opening = _readOpening(json);
+    if (keepStep && opening.isNotEmpty) {
+      throw const FormatException(
+        "`keepStep` ne va pas avec `opening` : une ouverture repart du début",
+      );
+    }
     if (when == PhaseCondition.hasMinion && opening.isEmpty) {
       throw const FormatException(
         "`when: has_minion` exige `opening` : c'est jusqu'à son annonce "
@@ -175,9 +193,12 @@ class EnemyPhaseData {
     if (!mute && (icon is! String || icon.isEmpty)) {
       throw const FormatException('`icon` est exigée, un émoji non vide');
     }
-    final (nameFr, nameEn) = mute ? (null, null) : _pair(json, 'name');
-    final (stateFr, stateEn) = mute ? (null, null) : _pair(json, 'state');
-    final (shoutFr, shoutEn) = mute ? (null, null) : _pair(json, 'shout');
+    final (nameFr, nameEn) =
+        mute ? (null, null) : bilingualPair(json, 'name');
+    final (stateFr, stateEn) =
+        mute ? (null, null) : bilingualPair(json, 'state');
+    final (shoutFr, shoutEn) =
+        mute ? (null, null) : bilingualPair(json, 'shout');
     final spritePath = json['spritePath'];
     final shadowPath = json['shadowPath'];
     if ((spritePath == null) != (shadowPath == null) ||
@@ -193,6 +214,7 @@ class EnemyPhaseData {
     return EnemyPhaseData(
       below: below,
       when: when,
+      keepStep: keepStep,
       opening: opening,
       intents: intents,
       onEnter: onEnter,
@@ -259,21 +281,10 @@ class EnemyPhaseData {
     return entrants;
   }
 
-  /// La paire `<prefix>_fr`, `<prefix>_en` : exigée, deux textes non vides.
-  static (String, String) _pair(Map<String, dynamic> json, String prefix) {
-    final fr = json['${prefix}_fr'];
-    final en = json['${prefix}_en'];
-    if (fr is! String || fr.isEmpty || en is! String || en.isEmpty) {
-      throw FormatException(
-        '`${prefix}_fr` et `${prefix}_en` sont exigés ensemble, non vides',
-      );
-    }
-    return (fr, en);
-  }
-
   Map<String, dynamic> toJson() => {
         'below': below,
         'when': ?when?.key,
+        if (keepStep) 'keepStep': true,
         'icon': ?icon,
         'name_fr': ?nameFr,
         'name_en': ?nameEn,

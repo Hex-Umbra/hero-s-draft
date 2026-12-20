@@ -16,7 +16,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 
 ### 4.2. Remontée d'Événements (Flame → Riverpod)
 
-**21 callbacks fortement typés** injectés via le constructeur de `HerosDraftGame` — **re-compté le 2026-11-30** sur la branche `feat/v0.6.3-langage-des-intentions`, la mise en scène livrée (18 le 2026-11-27 sur la même branche, 17 sur `main` le 2026-11-22, 16 avant, 14 le 2026-10-16, 13 le 2026-09-05) : `grep -cE "^\s+final (void Function|bool Function|Iterable<EnemyAction> Function|VoidCallback)" lib/game/heros_draft_game.dart`. Le constructeur reçoit aussi une fonction qui n'est pas un événement, `effectVisuals` (voir la note en fin de fiche) :
+**22 callbacks fortement typés** injectés via le constructeur de `HerosDraftGame` — re-compté le 2026-12-20 : `grep -cE "^\s+final (void Function|bool Function|Iterable<EnemyAction> Function|VoidCallback)" lib/game/heros_draft_game.dart` rend 23, dont `isCombatEnded`, une **lecture** et non un événement : la fin du combat, demandée à l'état ([`_patterns/05-14`](05-14-la-fosse-la-cloche-et-la-chute.md)). Le constructeur reçoit aussi `effectVisuals` (voir la note en fin de fiche) :
 
 | Callback | Déclencheur |
 |:---|:---|
@@ -25,7 +25,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 | `onEnemyTargetCancelled` | *Branche de la vague 4.* Le jeu abandonne l'attente d'une cible — carte focalisée ou saisie, toucher du décor —, jamais quand l'écran la lève |
 | `onPhaseChanged` | Changement de phase |
 | `onStartEnemyTurn` / `onEndEnemyTurn` | Début/fin de phase ennemie |
-| `onStrikeNextMark` | *Vague 9 du bestiaire.* La prochaine marque due du héros, avant `onStartEnemyTurn` ; rend vrai s'il y en avait une — `bool Function()` (§4.3) |
+| `onStrikeNextMark` | *Vague 9 du bestiaire.* La prochaine marque due du héros, après `onResolveEnemyStatuses` (M51) ; rend vrai s'il y en avait une — `bool Function()` (§4.3) |
 | `onResolveFireWave` / `onResolveEnemyStatuses` | Vague 7 : la vague suivante de la chaîne du Feu, puis les autres statuts des ennemis |
 | `onEnemyActions` | *Vague 3 du bestiaire.* Les actions de la phase ennemie, une à une, tirées de `CombatController.enemyActions()` — `Iterable<EnemyAction> Function()` (§4.3) |
 | `onResolveEnemyIntent` | Résolution d'une action de la phase ennemie |
@@ -99,7 +99,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 - **La remontée baisse la garde** : chaque sortie de la séquence (fin, arrêt, retrait du composant) appelle
   une fois le callback `onChampionRevealEnd`, que `GameScreen` traduit, dans une microtâche, en
   `championRevealGuardProvider.notifier.lower()`. Une séquence remplacée par une neuve ne rend pas la main.
-- **Un seul point lit les deux** : `canPlayerAct` (`lib/game/systems/player_agency.dart`) — l'écran sur
+- **Un seul point lit les deux**, et la mort du héros : `canPlayerAct` (`lib/game/systems/player_agency.dart`) — l'écran sur
   l'état du combat et le provider (`isPlayerActionable`), le jeu sur sa phase et son miroir
   (`playerCanAct`) ; la main, la visée, le glisser, la fin du tour, la fiche et l'infobulle de survol s'y
   plient.
@@ -110,12 +110,12 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 `_enemyRipostePhase`, la riposte désignant désormais un mécanisme du héros attaqué (B71). Flux
 asynchrone séquentiel :
 1. `onPhaseChanged(TurnPhase.enemy)` + délai `combatDelayEnemyTurnStartMs`
-2. Tant que `onStrikeNextMark()` rend vrai, le délai `combatDelayAfterTicksMs` : **une marque à la fois**,
-   parce que `StateSyncSystem` ne montre que le dernier état d'une image (vague 9 du
-   bestiaire, dans `main` depuis le 2026-12-16, `v0.6.9` —
-   [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) ; puis `onStartEnemyTurn()`, puis tant qu'il rend vrai `onResolveFireWave()` (la chaîne du Feu, vague par
+2. `onStartEnemyTurn()`, puis tant qu'il rend vrai `onResolveFireWave()` (la chaîne du Feu, vague par
    vague), puis `onResolveEnemyStatuses()`
-3. Délai `combatDelayAfterTicksMs`
+3. Délai `combatDelayAfterTicksMs`, puis, tant que `onStrikeNextMark()` rend vrai, le même délai :
+   **une marque à la fois**, parce que `StateSyncSystem` ne montre que le dernier état d'une image
+   (vague 9 du bestiaire, [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)),
+   après le Feu et le Poison des ennemis (M51, biomes, vague 2)
 4. **Pour chaque action de `onEnemyActions()`** : la carte de l'ennemi est cherchée par son id ; selon
    l'indice — `frozen` : `frozenTurnAnimation()` et le délai des secousses ; `strike` : le moment
    `enemyAttack` et `dashAnimation()` ; `guard` ou `empower` : `buffAnimation(cue)` (icône `defend` ou
@@ -159,6 +159,9 @@ Pour éliminer la condition de concurrence visuelle (race condition) où l'état
      - Cette méthode bascule `game.isCardAnimating = false`.
      - Elle lance simultanément l'animation de mort (réduction de taille via `ScaleEffect` et fondu d'opacité via `OpacityEffect` de Flame) pour toutes les `EnemyCard` ayant `isPendingDeath == true`.
      - Les réactions dupliquées ont été nettoyées de `CardAnimator` pour prévenir tout double déclenchement visuel.
+
+5. **La fosse, la cloche et les os suivent la même règle** : ils ne montrent que l'état montré
+   ([`_patterns/05-14`](05-14-la-fosse-la-cloche-et-la-chute.md)). L'écran de mort attend lui aussi la fin de la carte en vol.
 
 > [!NOTE]
 > **Ce que `GameScreen` passe au jeu** : le lieu courant (`currentLocationProvider`, celui qui joue le biome de l'acte — [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)), lu une fois à l'entrée du combat et reçu par le constructeur de `HerosDraftGame`, qui en charge le décor ; Flame n'en lit aucun provider.

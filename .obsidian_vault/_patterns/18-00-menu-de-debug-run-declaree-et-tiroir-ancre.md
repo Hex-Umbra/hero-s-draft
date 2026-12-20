@@ -100,7 +100,8 @@ n'apparaît pas si aucun PV ne tient sous le seuil, et rien ne se fait hors d'un
 **Depuis la vague 10** ([ADR-140](../_adr/ADR-140-les-boss.md)) : l'onglet Run choisit le boss de la carte
 (`DebugActions.chooseBoss` l'écrit sur les trois nœuds et pose le héros au repos d'avant) ; l'onglet Combat
 propose « Éclore » pour un œuf (`DebugActions.hatch`), et sa liste d'ajout (`spawnable`) montre tout le
-bestiaire, la Couvée comprise, sauf les boss.
+bestiaire, la Couvée comprise, sauf les boss. « Tous les ennemis à 0 » brise aussi les pièces d'un ennemi
+qui tombe, et « gagner » vide les tombés ([ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md)).
 
 ### 18.3 bis. L'identité de la run dans l'onglet Héros
 

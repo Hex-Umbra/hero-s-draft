@@ -1,0 +1,92 @@
+{
+  "id": "sonneur_glas",
+  "name_en": "Knell Ringer",
+  "name_fr": "Sonneur de glas",
+  "boss": "graveyard",
+  "maxHp": 60,
+  "baseDamage": 5,
+  "spritePath": "assets/data/enemies/sonneur_glas/sprite.png",
+  "shadowPath": "assets/data/enemies/sonneur_glas/sprite_shadow.png",
+  "swingPath": "assets/data/enemies/sonneur_glas/sprite_swing.png",
+  "stillPath": "assets/data/enemies/sonneur_glas/sprite_still.png",
+  "headPath": "assets/data/enemies/sonneur_glas/head.png",
+  "intents": [
+    {
+      "name_fr": "Clochettes",
+      "name_en": "Handbells",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 2,
+          "hits": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Bourdon",
+      "name_en": "Great Bell",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 50,
+      "keepStep": true,
+      "icon": "🔔",
+      "name_fr": "le glas pressé",
+      "name_en": "the hurried knell",
+      "state_fr": "Glas pressé",
+      "state_en": "Hurried knell",
+      "shout_fr": "Le glas se presse !",
+      "shout_en": "The knell quickens!",
+      "intents": [
+        {
+          "name_fr": "Clochettes",
+          "name_en": "Handbells",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 2,
+              "hits": 2,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Bourdon",
+          "name_en": "Great Bell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "toll",
+      "every": [
+        10,
+        8
+      ],
+      "effects": [
+        {
+          "type": "damage",
+          "value": 18,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

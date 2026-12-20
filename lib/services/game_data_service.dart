@@ -8,6 +8,7 @@ import '../models/data/charge_data.dart';
 import '../models/data/effect_icon_table.dart';
 import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
+import '../models/data/enemy_collapse.dart';
 import '../models/data/enemy_data.dart';
 import '../models/data/enemy_values.dart';
 import '../models/data/hero_data.dart';
@@ -395,7 +396,10 @@ List<String> biomeLoopFaults({
 /// inconnue, qui en fait venir d autres, ou dont les coups n ont pas tous la
 /// meme valeur, est une faute, et ne se relie pas ; de meme celle d une
 /// eclosion qui eclot a son tour. Les oeufs se relient d abord : un oeuf invoque
-/// ou entrant arrive relie.
+/// ou entrant arrive relie. Relie enfin les pieces d un `collapse` (biomes, vague
+/// 2, C2) de la meme facon : leur espece, `summonedOnly`, n ecrit pas
+/// d `intents`, ne frappe pas, n eclot pas et ne tombe pas a son tour. Une espece
+/// sans `intents` que nul `collapse` ne nomme est une faute.
 ({List<EnemyData> enemies, List<String> faults}) resolveSummons(
   List<EnemyData> enemies,
 ) {
@@ -409,9 +413,21 @@ List<String> biomeLoopFaults({
     for (final enemy in enemies)
       if (enemy.summonSpec != null) enemy.summonSpec!.enemyId,
   };
+  final pieceIds = {
+    for (final enemy in enemies) ...?enemy.collapse?.pieces.map((p) => p.enemyId),
+  };
   final resolved = <EnemyData>[];
   for (final written in hatchable) {
-    final enemy = _withEntrants(written, byId, faults);
+    if (written.summonedOnly &&
+        written.intents.isEmpty &&
+        !pieceIds.contains(written.id)) {
+      faults.add(
+        "`${written.id}` n'écrit pas d'`intents`, et n'est la pièce d'aucun "
+        '`collapse`',
+      );
+    }
+    final enemy =
+        _withPieces(_withEntrants(written, byId, faults), byId, faults);
     final spec = enemy.summonSpec;
     final summoned = spec == null ? null : byId[spec.enemyId];
     if (spec == null) {
@@ -467,6 +483,41 @@ EnemyData _withEntrants(
   return entrants.isEmpty
       ? enemy
       : enemy.withEntrants({...enemy.entrants, ...entrants});
+}
+
+/// [enemy], les especes de ses pieces lues dans [byId] ; chaque piece fautive
+/// s ajoute a [faults]. Sans intention, une espece n invoque pas non plus.
+EnemyData _withPieces(
+  EnemyData enemy,
+  Map<String, EnemyData> byId,
+  List<String> faults,
+) {
+  final collapse = enemy.collapse;
+  if (collapse == null) return enemy;
+  final species = <String, EnemyData>{};
+  for (final CollapsePiece(:enemyId) in collapse.pieces) {
+    final piece = byId[enemyId];
+    final why = switch (piece) {
+      null => 'inconnu au registre',
+      EnemyData(summonedOnly: false) => "qui n'est pas `summonedOnly`",
+      EnemyData(:final allIntents) when allIntents.isNotEmpty =>
+        'qui écrit des `intents`',
+      EnemyData(:final baseDamage, :final traits)
+          when baseDamage > 0 || traits.any((t) => t is TollTrait) =>
+        'qui frappe',
+      EnemyData(hatching: != null) => 'qui éclôt',
+      EnemyData(collapse: != null) => 'qui tombe à son tour',
+      _ => null,
+    };
+    if (why == null) {
+      species[enemyId] = piece!;
+    } else {
+      faults.add('`${enemy.id}` : `collapse` nomme `$enemyId`, $why');
+    }
+  }
+  return species.isEmpty
+      ? enemy
+      : enemy.withEntrants({...enemy.entrants, ...species});
 }
 
 /// [enemy], l espece en laquelle il eclot lue dans [byId] ; fautive, elle

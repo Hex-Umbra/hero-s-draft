@@ -5,23 +5,23 @@
 
 ## Métriques
 
-**Vérifié le 2026-12-19**
+**Vérifié le 2026-12-20**
 
 | Métrique | Valeur | Commande |
 |:---|:---|:---|
-| Tests automatisés (jeu) | 2525 au vert | `flutter test` |
-| Fichiers de test | 218 | `find test -name "*.dart" \| wc -l` |
+| Tests automatisés (jeu) | 2618 au vert | `flutter test` |
+| Fichiers de test | 223 | `find test -name "*.dart" \| wc -l` |
 | Analyse statique | 0 erreur (`No issues found!`) | `dart analyze` |
-| Fichiers Dart (`lib/`) | 368 | `find lib -name "*.dart" \| wc -l` |
-| Lignes de code (`lib/`) | 82 461 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
-| Fichiers de données | 183 | `find assets/data -name '*.json' \| wc -l` |
-| Ennemis livrés | 38, dont trois boss | `ls assets/data/enemies/*/enemy.json \| wc -l` |
+| Fichiers Dart (`lib/`) | 388 | `find lib -name "*.dart" \| wc -l` |
+| Lignes de code (`lib/`) | 86 818 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
+| Fichiers de données | 193 | `find assets/data -name '*.json' \| wc -l` |
+| Ennemis livrés | 47, dont six boss, en deux lieux | `ls assets/data/enemies/*/enemy.json \| wc -l` |
 | Tests de la logique du site | 20 au vert | `cd site && node --test` |
 | Assertions du harnais CI | 57 au vert | `bash .github/scripts/test_scripts.sh` |
 | Fichiers suivis sous `site/` | 16 | `git ls-files site/ \| wc -l` |
 
 > [!NOTE]
-> **Métriques mesurées le 2026-12-19 sur la branche `feat/v0.7.1-moteur-des-biomes`**, à la livraison de la vague 1 des biomes.
+> **Métriques mesurées le 2026-12-20 sur la branche `feat/v0.7.2-cimetiere`**, à la livraison de la vague 2 des biomes.
 > Une métrique n'a qu'une valeur, la dernière mesurée : ses valeurs intermédiaires ne s'écrivent pas ici.
 > L'état de chaque livraison (fusion, tag, CI, validation) est au §4.
 
@@ -38,9 +38,9 @@
 
 | Fonctionnalité | Fichiers clés | Détails |
 |:---|:---|:---|
-| Autosave à checkpoint carte | `SaveService`, `checkpointProvider`, `autosaveOrchestratorProvider` | `shared_preferences`, slot unique, JSON versionné (`schemaVersion`), à chaque nœud résolu, jamais en cours de combat |
+| Autosave à checkpoint carte | `SaveService`, `checkpointProvider`, `autosaveOrchestratorProvider` | `shared_preferences`, slot unique, JSON versionné (`schemaVersion`), à l'ouverture de chaque acte et à chaque nœud résolu, jamais en cours de combat — [ADR-146](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md) |
 | Réhydratation des contrôleurs | `RunController.hydrate()`, `DeckNotifier`, `InventoryController` | Remplacement intégral de l'état depuis les données chargées, navigation directe vers `MapScreen` |
-| Reprise depuis l'accueil | `HomeScreen` | Bouton « Continuer » (si `SaveService.hasSave()`), confirmation avant écrasement ; réactivité après retour via `Navigator.popUntil` corrigée — [ADR-073](../_adr/ADR-073-reactivite-du-bouton-continuer-de-homescreen-apres.md) |
+| Reprise depuis l'accueil | `HomeScreen` | Bouton « Continuer » (si `SaveService.hasSave()`), relu à chaque retour à l'accueil, confirmation avant écrasement — [ADR-146](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md) |
 | Dégradation gracieuse du contenu manquant | `MissingSaveItem`, `SaveLoadResult.missingItems` | Élément supprimé du catalogue depuis la sauvegarde : retiré silencieusement, signalé nommément au chargement — [ADR-094](../_adr/ADR-094-echelle-de-rarete-explicite-et-runes-non-cumulables.md), [ADR-109](../_adr/ADR-109-signatures-hors-du-deck.md) |
 | Chaîne de migration de schéma | `SaveMigrator`, `saveMigrator` (`lib/services/save_migrations.dart`) | Amène un blob ancien à la version courante (2) au lieu de l'effacer ; clé `run_save`, repli en lecture sur l'ancienne `run_save_v1` — [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puissances-et.md) |
 | Évolutions de signature sauvegardées | `RunState.toJson`, `SignatureInstance.restore` | Vague 5 : clé `signatureEvolutions`, toujours écrite, des références `id:niveau` par signature — [ADR-114](../_adr/ADR-114-les-evolutions-de-signature.md) |
@@ -63,7 +63,8 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Choix du boss et de sa récompense | `MapContentPlacer.placeBosses`, `MapNode.bossId`, `MapNodeWidget`, `RewardController`, `BossCardDraftScreen` | Trois nœuds, un boss nommé et montré par sa tête sur chacun (*vague 10*), récompenses différenciées par position (clonage, or/xp triplés, relique) — [_rules/02-5-2](../_rules/02-5-2-les-boss.md), [ADR-140](../_adr/ADR-140-les-boss.md) |
 | Rencontre d'Échange de Reliques | `MapGeneratorService`, `InventoryController`, `RelicExchangeScreen` | Nœud `relicExchange` (Acte 5+), offre déterministe par seeded random, échange 3 reliques R-1 → 1 rareté R |
 | Nœud Puits d'échange | `MapContentPlacer`, `MapNodeWidget`, `ForgeFusionScreen` | Nœud `forgeFusion` — il garde le nom de la Forge de Fusion qu'il remplace —, **garanti tous les trois actes** sur un combat ou un événement des étages 3 à 7 ; une rune d'une carte contre une autre,… — [ADR-106](../_adr/ADR-106-fusion-egale-forge.md), [ADR-074](../_adr/ADR-074-introduction-de-la-forge-de-fusion-procedurale-et.md) |
-| Boucle des biomes | `BiomeRules` (`lib/game/systems/biome_rules.dart`), `RunState.biomeOrder`/`.biome`, `MapProgressionManager.openAct`, `run_location_providers.dart` | *Biomes, vague 1, sur sa branche* : un biome par acte, cinq par boucle, l'ordre fixe puis tiré au hasard, gardé avec la run ; un biome pas encore fait se joue en Forêt, sans que rien ne l'affiche — [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md), [_rules/02-1](../_rules/02-1-generation-procedurale-de-carte.md) |
+| Boucle des biomes | `BiomeRules` (`lib/game/systems/biome_rules.dart`), `RunState.biomeOrder`/`.biome`, `MapProgressionManager.openAct`, `run_location_providers.dart` | Un biome par acte, cinq par boucle, l'ordre fixe puis tiré au hasard, gardé avec la run ; la Forêt et le Cimetière sont faits, les trois autres se jouent en Forêt — [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md), [_rules/02-1](../_rules/02-1-generation-procedurale-de-carte.md) |
+| Nom et annonce du lieu | `MapScreen`, `PlaceAnnouncement`, `RunState.actAnnounced`, `RunController.announceAct` | *Biomes, vague 2, sur sa branche* : la carte se titre par le lieu joué et l'acte, et l'annonce une fois par acte — [ADR-146](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md) |
 | Navigation et rendu | `RunController.travelToNode()`, `MapScreen` | Validation d'accessibilité, caméra centrée, widgets dédiés par type, barre d'XP HUD |
 
 ### 🧠 Contrôleurs (Riverpod)
@@ -119,9 +120,11 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Soutien d'un ennemi | `TargetSelector`, `SupportRules` (`lib/game/systems/support_rules.dart`), `EnemyInstance.intentTargetId`, `HealStrategy`, `IntentKind.heal`, `IntentPips.supportMarks`, `BarMedallionPainter` | *Bestiaire, vague 8*, dans `main` depuis le 2026-12-13 : un effet vise un allié par un sélecteur en donnée (`most_wounded`, `strongest`), la cible choisie à l'annonce et redésignée à chaque écriture de l'état, soin et Puissance donnée, trois effets par intention, le médaillon et le « +N » — [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md), [_rules/02-5-1](../_rules/02-5-1-mecanismes-des-ennemis.md) |
 | Dégâts différés : l'élan et la marque | `EnemyInstance.effectiveIntent`, `AnnounceStrategy`, `EnemyData` (`_checkWindUps`), `MarkRules`, `StatusFamily.deadline`, `TurnPhaseManager.strikeNextMark`, `CombatController.isCombatOver`, `HeroCrest.setCountdown`, `DebugActions.poseMark` | *Bestiaire, vague 9*, dans `main` depuis le 2026-12-16 : un coup annoncé deux tours avant, une marque qui frappe à date fixe, le soin de soi (`HealStrategy`), et un combat fini qui n'écrit plus — [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md), [_rules/02-5-1](../_rules/02-5-1-mecanismes-des-ennemis.md) |
 | Boss | `EnemyData.boss`/`.hatching`, `BossCurve`, `EnemyValues`, `PhaseRules`, `CancelRules`, `DevourStrategy`, `CombatController.hatched`, `BossCard`, `BossCrest`, `BossBarLayout`, `placeAroundBoss` | *Bestiaire, vague 10* : une réserve de boss par lieu, une courbe de force à eux (amendée par [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md)), des phases qui agissent quand elles commencent, l'éclosion, le Festin, le coup annulé, la barre en haut de l'écran — [ADR-140](../_adr/ADR-140-les-boss.md), [_rules/02-5-2](../_rules/02-5-2-les-boss.md) |
+| L'enterrement, le glas et la chute | `PitRules`, `GravePit`, `TollBell`, `CollapseRules`, `FallenEnemy`, `GravePitBoard`, `TollCounter`, `BoneCard`, `VictoryHold` | *Biomes, vague 2, sur sa branche* : les boss du Cimetière volent des cartes, frappent pendant le tour du joueur, tombent en pièces et se relèvent ; tout est donnée — [ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md), [_rules/02-5-3](../_rules/02-5-3-les-mecanismes-des-boss-du-cimetiere.md), [_patterns/05-14](../_patterns/05-14-la-fosse-la-cloche-et-la-chute.md) |
+| Coup refusé sur une cible partie | `CombatController.canPlay` | *Même vague* : une carte ou une signature vers un ennemi qui n'est plus au combat n'est ni jouée, ni payée — [_patterns/02-2](../_patterns/02-2-combatcontroller-pilote-de-combat.md) |
 | Statuts et nettoyage des morts | `EntityStats.addStatus()`/`.tickStatuses()`, `CombatController._cleanDeadEnemies()` | Stacking, tick de durée, auto-sélection du prochain ennemi, trigger `onEnemyKilled` — [_rules/04-00](../_rules/04-00-alterations-d-etat-statuts.md), [ADR-104](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md), [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md) |
-| La difficulté par niveau, les places, la récompense et la réserve | `EncounterSystem` (`scale`, `compose`, `alone`, `placeRange`, `nodeReward`), `EncounterRulesData`, `encounterRulesProvider` | *Biomes, vague 1, sur sa branche* : la force d'un ennemi vient du niveau de l'acte, du tier tiré et de l'acte, jamais du héros ; toutes les valeurs dans `assets/data/encounters.json` — [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md), [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), [_rules/02-6](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) |
-| Les tiers par boucle et la promotion | `TierRules` (`lib/game/systems/tier_rules.dart`), `EnemyPromotion`, `tierLadderFaults` | *Biomes, vague 1, sur sa branche* : des parts de tiers relatives au niveau, une ligne par boucle, l'élite un tier plus haut ; un ennemi sous le plancher de l'acte revient promu, et ses invoqués avec lui — [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md), [_rules/02-6](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) |
+| La difficulté par niveau, les places, la récompense et la réserve | `EncounterSystem` (`scale`, `compose`, `alone`, `placeRange`, `nodeReward`), `EncounterRulesData`, `encounterRulesProvider` | La force d'un ennemi vient du niveau de l'acte, du tier tiré et de l'acte, jamais du héros ; toutes les valeurs dans `assets/data/encounters.json` — [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md), [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md), [_rules/02-6](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) |
+| Les tiers par boucle et la promotion | `TierRules` (`lib/game/systems/tier_rules.dart`), `EnemyPromotion`, `tierLadderFaults` | Des parts de tiers relatives au niveau, une ligne par boucle, l'élite un tier plus haut ; un ennemi sous le plancher de l'acte revient promu, et ses invoqués avec lui — [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md), [_rules/02-6](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) |
 | Familles d'effets d'un ennemi | `EffectFamilyTable`, `EnemyInstance.effectiveEffect` | chaque champ d'un effet suit sa famille, une table en donnée (`families`) — [_rules/03-3](../_rules/03-3-pipeline-de-degats-centralise.md) |
 | Sélection du champion d'élite | `EncounterSystem.compose`, `ChampionReveal` (`lib/game/systems/champion_reveal.dart`), `ChampionRevealEffect`, `ChampionAura`, `championRevealGuardProvider`, `canPlayerAct` | partie 2 : le champion (poids ×1,5 depuis le 2026-12-10, tiré parmi les entrants) **assis au milieu des entrants dans l'état** (B11) — [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md), [_patterns/04-00](../_patterns/04-00-synchronisation-bidirectionnelle-flame-riverp.md) |
 | Décomposition des écrans de combat/carte | `lib/ui/screens/map_screen.dart` (418 lignes), `lib/ui/screens/game_screen.dart` (524 lignes) — **vérifié le 2026-08-06** | Chantiers de refactoring Phase 2 achevés (god classes historiquement à 2471/1667 lignes) — [ADR-078](../_adr/ADR-078-assainissement-du-systeme-de-pioche-remelange-a-sec.md) |
@@ -155,7 +158,7 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Décomposition des god classes UI | `UiCard`, `CardComponent`, `MapScreen`, `GameScreen` | Refactoring Phases 2-3 achevé — historique dans `.obsidian_vault/_archive/2026-08-03-progress-historique.md` |
 | Jus visuel de dégâts et impacts | `CardComponent`, `EnemyCard` | Secousses, rebond élastique, flashes de sprite, particules radiales |
 | Système de mort et de stats synchronisé (Z-Sync) | `isPendingDeath`, `resolvePendingDeaths()` | Diffère morts/stats HUD jusqu'à l'impact réel de la carte animée — [ADR-013](../_adr/ADR-013-systeme-de-mort-et-de-stats-synchronise-z-sync.md) |
-| Décor de lieu | `LocationCatalog`, `decorFitFor`, `LocationBackdrop`, `currentLocationProvider` | Un décor de combat de forêt en 640 × 360, en couleurs peintes, qui couvre l'écran centré et rogné, jamais lissé, celui du lieu qui joue le biome de l'acte — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md) |
+| Décor de lieu | `LocationCatalog`, `decorFitFor`, `LocationBackdrop`, `currentLocationProvider` | Un décor de combat par lieu, la Forêt et le Cimetière, en 640 × 360, qui couvre l'écran centré et rogné, jamais lissé, celui du lieu qui joue le biome de l'acte — [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md) |
 | Texte flottant et HUD | `FloatingText`, `CombatHealthBar`, `CombatHud`, `ManaIndicator` | Textes néon thématiques, jauge HP dual-bar du héros — [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md), [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) |
 | Carrousel de reliques et Draft Reels | `RelicRewardCarouselOverlay`, `DraftCardReel` | Machine à sous PageView, célébration légendaire, masquage anti-spoil |
 | Optimisations de rendu | `FloatingText`, `EffectIcon`, `CardComponent` | Suppression des `saveLayer` redondants, caching des layouts de texte |
@@ -312,6 +315,7 @@ ici au 2026-08-20 le doublait : chacun de ses dix chemins y figure (vérifié le
 
 | Version | Date | Titre | Clôture | Liens |
 |:---|:---|:---|:---|:---|
+| **0.7.2** | 2026-12-20 | Le Glas Sonne au Cimetière | Livrée sur la branche `feat/v0.7.2-cimetiere` ; ni testée par le propriétaire, ni fusionnée, ni taguée | Biomes, vague 2 ; [ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md), [ADR-146](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md) |
 | **0.7.1** | 2026-12-19 | La Forêt Montre les Crocs | PR #98, fusion `ac6e7b34` (2026-12-19), tag `v0.7.1` ; CI de `main` verte (run `50500918792`), release verte du premier coup (run `50505120177`) ; validée 14 sur 14 | Biomes, vague 1 ; [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md), [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md) |
 | **0.7.0** | 2026-12-17 | Les Rois de la Forêt | PR #91, fusion `4173f929` (2026-12-17), tag `v0.7.0` ; CI de `main` verte (run `50105122292`), release verte du premier coup (run `50112125929`) ; validée 19 sur 19. **Clôt le chantier du bestiaire** (dix vagues, depuis `0.6.1`) | Bestiaire, vague 10 ; [ADR-140](../_adr/ADR-140-les-boss.md), [ADR-141](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md) |
 | **0.6.9** | 2026-12-15 | Les Lourds Sortent de l'Ombre | PR #87, fusion `0d2c3d3d` (2026-12-16), tag `v0.6.9`, CI et release vertes ; cahier des 17 tests manuels non rempli | Bestiaire, vague 9 ; [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md) |
@@ -321,6 +325,5 @@ ici au 2026-08-20 le doublait : chacun de ses dix chemins y figure (vérifié le
 | **0.6.5** | 2026-12-04 | La Meute Sort des Ombres | PR #67, fusion `68ab6834`, tag `v0.6.5`, CI et release vertes ; validée 12 sur 12 | Bestiaire, vague 5 ; [ADR-129](../_adr/ADR-129-les-mecanismes-du-tier-2.md), [ADR-130](../_adr/ADR-130-le-choix-d-intention.md) |
 | **0.6.4** | 2026-12-01 | Sept Créatures, Un Héros en Pied | PR #66, fusion `e2ccab96`, tag `v0.6.4`, CI et release vertes ; validée 28 sur 28 et 24 sur 24 | Bestiaire, vague 4 et 4 bis ; [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md), [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md) |
 | **0.6.3** | 2026-11-30 | Le Bestiaire Entre en Scène | PR #64, fusion `6a4e8ee1`, tag `v0.6.3`, CI et release vertes ; validée 24 sur 24 et 46 sur 46 | Bestiaire, vague 3 et 3 bis ; [ADR-124](../_adr/ADR-124-le-langage-des-intentions.md), [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), [ADR-126](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md) |
-| **0.6.2** | 2026-11-25 | Les Ennemis Prennent Cadre | PR #62, fusion `d45ae32f`, tag `v0.6.2`, CI et release vertes | Bestiaire, vague 2 ; [ADR-123](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md) |
 
 Les versions longues de ces lignes, avec le récit de chaque livraison, sont à [l'archive du 2026-12-09](../_archive/2026-12-09-progress-avant-remise-au-format.md). Les releases plus anciennes sortent de ce tableau par rotation, verbatim, vers `../_archive/AAAA-MM-JJ-progress-releases.md` (une par rotation depuis le 2026-09-05). Le schéma `v3.x` est gelé, à l'archive du 2026-09-20 ; toute ligne est clée sur la version de `assets/data/patch_notes.json`.

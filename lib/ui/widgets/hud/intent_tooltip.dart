@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../game/systems/intent_texts.dart';
+import '../../../game/systems/pit_rules.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
@@ -27,6 +28,7 @@ class IntentTooltip extends StatelessWidget {
     super.key,
     required this.enemy,
     required this.board,
+    required this.burial,
     required this.pips,
     required this.topClearance,
     required this.charges,
@@ -37,6 +39,9 @@ class IntentTooltip extends StatelessWidget {
 
   /// Le plateau du rendu, où le nom de la cible d'un soutien se lit.
   final List<EnemyInstance> board;
+
+  /// Ce que dit l'annonce d'un enterrement (biomes, vague 2, C8).
+  final Burial burial;
   final Rect pips;
   final double topClearance;
   final ChargeCatalog charges;
@@ -105,6 +110,7 @@ class IntentTooltip extends StatelessWidget {
                     targetName:
                         IntentTexts.targetNameOf(enemy, board, locale),
                     noPreyBlow: IntentTexts.noPreyBlowOf(enemy, l10n),
+                    burial: burial,
                   ),
                   style: skipped
                       ? const TextStyle(

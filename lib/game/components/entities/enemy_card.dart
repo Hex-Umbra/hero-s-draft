@@ -3,27 +3,32 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
-import 'package:flutter/animation.dart' show Curves;
+import 'package:flutter/animation.dart' show Curve, Curves;
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
+import '../../../services/audio/game_moment.dart';
 import '../../game_constants.dart';
 import '../../systems/armor_veil.dart';
 import '../../systems/board_unit.dart';
 import '../../systems/cancel_rules.dart';
 import '../../systems/champion_reveal.dart';
+import '../../systems/hud_layout.dart';
 import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/phase_rules.dart';
 import '../../systems/status_readout.dart';
+import '../visual_effects/board_shout.dart';
 import '../visual_effects/champion_aura.dart';
+import '../visual_effects/debris_burst.dart';
 import '../visual_effects/frost_shell.dart';
 import '../visual_effects/silhouette_fx.dart';
 import '../effect_icon.dart';
 import 'combat_entity.dart';
 import 'enemy_crest.dart';
+import 'toll_counter.dart';
 
 /// Les statuts d'un ennemi, montrés et cachés sous « +N ».
 typedef StatusSplit = ({List<StatusReadout> shown, List<StatusReadout> hidden});
@@ -67,8 +72,14 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       EnemyStackLayout.of(crown: Offset.zero, markPixels: markPixels);
   Crest? _crest;
 
+  /// Le compte de sa cloche ; nul s'il n'en porte pas.
+  TollCounter? _tollCounter;
+
   /// Ce que l'arc garde au-dessus de sa couronne, en px réf.
   double get arcStack => EnemyStackLayout.stackFor(markPixels);
+
+  /// Vrai pour un ennemi qui naît en se relevant de sa chute.
+  bool isRising = false;
 
   /// Vrai pour un boss, que l'arc garde au centre.
   bool get holdsCenter => false;
@@ -299,6 +310,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   Future<void> onLoad() async {
     mountSilhouette();
     _crest = mountCrest();
+    if (instance.cardsToToll != null) {
+      game.add(_tollCounter = TollCounter(this));
+    }
     add(ChampionAura());
     _refreshChampionMark();
     refreshRestScale();
@@ -308,6 +322,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _refreshStatuses();
     _refreshBorderVisuals();
     game.stateSyncSystem?.refreshSupportMarks();
+    if (isRising) _rise();
   }
 
   /// Crée ce que l'ennemi montre de son état et le pose à sa place : ici, sa
@@ -360,6 +375,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       intent,
       skipped: intent != null && instance.losesAction,
       l10n: l10n,
+      burial: game.gravePit.burialOf(id),
     );
     crest.setIntent(
       pips,
@@ -477,6 +493,22 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     }
   }
 
+  /// Montre qu'il perd ses derniers PV, à l'impact comme tout coup : l'état l'a
+  /// déjà retiré du plateau (biomes, vague 2, C32).
+  void showLastBlow({bool fireDamage = false}) {
+    suppressArmorChangeAnimation = true;
+    updateStats(
+      instance.copyWith(
+        stats: stats.copyWith(
+          currentPv: 0,
+          armure: 0,
+          lastActionWasCrit: false,
+        ),
+      ),
+      fireDamage: fireDamage,
+    );
+  }
+
   /// L'unique application d'un etat a l'ennemi, que `updateStats` la joue tout
   /// de suite ou que `resolvePendingVisualStats` la rejoue apres l'impact.
   /// Le passage de phase s'y montre, avec l'impact, par la différence entre
@@ -507,6 +539,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     if (swapped && !bumped) glideToBaseScale();
     if (passage) _shout();
     if (CancelRules.gaveWay(instance, next)) _sayBroken(next);
+    if (next.bell.tolls > instance.bell.tolls) _toll(next);
+    _tollCounter?.show(next);
     refreshChargeVisuals(stats, next.stats);
     _armorPeak = ArmorVeil.nextPeak(
       peak: _armorPeak,
@@ -573,6 +607,44 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       '${phase.icon} ${phase.shoutOf(activeLocale)}',
       _shoutColor,
       (crown + bodyCenter) / 2,
+    );
+  }
+
+  /// Le glas de [next] (biomes, vague 2, C31, C46) : la cloche balance, l'ennemi
+  /// s'élance, l'écran tremble, et le cri dit les PV vraiment perdus, ou le
+  /// glas seul si l'Armure a tout pris. Gelé, il ne s'élance pas : la cloche
+  /// sonne sans lui.
+  void _toll(EnemyInstance next) {
+    if (data.swingAt(_shownPhase) case final swing?) {
+      silhouette.swing(
+        SwingingPart(
+          part: Sprite(game.images.fromCache(swing.swingPath)),
+          still: Sprite(game.images.fromCache(swing.stillPath)),
+          pivot: game.metricsOf(swing.swingPath).hangPoint,
+        ),
+      );
+    }
+    if (!next.losesAction) dashAnimation();
+    game.audio.onMoment(GameMoment.enemyAttack, source: data);
+    game.shake.jolt(hudCqw * game.hudUnit);
+    if (game.heroCard case final hero?) {
+      game.add(
+        DebrisBurst(
+          position: (hero.crown + hero.bodyCenter) / 2,
+          unit: game.hudUnit,
+          colors: DebrisBurst.stone,
+          count: 16,
+          force: 1.1,
+        ),
+      );
+    }
+    final lost = next.bell.lastHpLost;
+    game.add(
+      BoardShout(
+        lost > 0 ? l10n.tollShoutHp(lost) : l10n.tollShout,
+        top: BoardShout.bossTop,
+        hold: 1.6,
+      ),
     );
   }
 
@@ -655,15 +727,101 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     );
   }
 
-  /// La mort (D8) : la créature, son ombre et ses canaux s'estompent, la pile
-  /// disparaît, l'ennemi s'écrase vers ses pieds puis part.
-  void playDeath() {
+  static const double _fallSeconds = 0.4;
+
+  /// Il tombe en pièces (biomes, vague 2, C32, C46), sans le son ni l'effet
+  /// d'une mort : il s'efface sur place dans une gerbe d'os, sa barre avec lui.
+  void fall() {
+    _leave();
+    _crest?.fade(to: 0, delay: 0.05, seconds: 0.25);
+    if (isLoaded) {
+      silhouette.add(
+        OpacityEffect.to(0, EffectController(duration: _fallSeconds)),
+      );
+    }
+    game.add(
+      DebrisBurst(
+        position: bodyCenter,
+        unit: game.hudUnit,
+        colors: DebrisBurst.bone,
+        count: 14,
+        force: 0.9,
+      ),
+    );
+    add(RemoveEffect(delay: _fallSeconds));
+  }
+
+  static const double _riseDelay = 0.47;
+  static const double _riseSeconds = 0.4;
+
+  /// Il se relève (C46) : ses pièces s'effacent d'abord, puis il grandit depuis
+  /// ses pieds ; l'écran tremble et son cri part quand il est debout. Sa
+  /// créature seule grandit : l'Armure qu'il reprend fait sursauter l'ennemi,
+  /// et couperait un effet posé sur lui.
+  void _rise() {
+    silhouette
+      ..anchor = anchor
+      ..position = Vector2(metrics.feetX.toDouble(), metrics.ground.toDouble())
+      ..scale = Vector2.zero()
+      ..add(
+        ScaleEffect.to(
+          Vector2.all(1),
+          EffectController(
+            startDelay: _riseDelay,
+            duration: _riseSeconds,
+            curve: const _RiseCurve(),
+          ),
+        ),
+      );
+    _crest
+      ?..opacity = 0
+      ..fade(to: 1, delay: _riseDelay + _riseSeconds - 0.1, seconds: 0.2);
+    add(
+      TimerComponent(
+        period: _riseDelay + _riseSeconds,
+        removeOnFinish: true,
+        onTick: _standUp,
+      ),
+    );
+  }
+
+  void _standUp() {
+    game.audio.onMoment(GameMoment.impact);
+    game.shake.jolt(hudCqw * game.hudUnit);
+    game.addAll([
+      DebrisBurst(
+        position: restFeet,
+        unit: game.hudUnit,
+        colors: const [...DebrisBurst.stone, ...DebrisBurst.bone],
+        count: 22,
+        force: 1.1,
+      ),
+      BoardShout(data.collapse!.riseOf(activeLocale), top: BoardShout.bossTop),
+    ]);
+  }
+
+  /// Il quitte le plateau : ni marque, ni cloche, ni tiroir ne lui survivent.
+  void _leave() {
     isDead = true;
     isPendingDeath = true;
     _refreshChampionMark();
     game.stateSyncSystem?.refreshSupportMarks();
-    ornaments.isVisible = false;
+    _tollCounter?.removeFromParent();
     game.statusDrawer.hideFor(this);
+  }
+
+  /// La mort (D8) : la créature, son ombre et ses canaux s'estompent, la pile
+  /// disparaît, l'ennemi s'écrase vers ses pieds puis part. Celle d'un ennemi
+  /// qui tombe en pièces est sa dernière chute : elle porte le cri de sa défaite
+  /// (biomes, vague 2, C47).
+  void playDeath() {
+    _leave();
+    ornaments.isVisible = false;
+    if (data.collapse case final collapse?) {
+      game.add(
+        BoardShout(collapse.defeatOf(activeLocale), top: BoardShout.bossTop),
+      );
+    }
     if (isLoaded) {
       silhouette.add(OpacityEffect.to(0.0, EffectController(duration: 0.4)));
     }
@@ -674,6 +832,12 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         onComplete: removeFromParent,
       ),
     );
+  }
+
+  @override
+  void onRemove() {
+    _tollCounter?.removeFromParent();
+    super.onRemove();
   }
 
   /// Sur les pastilles, l'appui ouvre la fiche au relâché, sauf appui long,
@@ -712,4 +876,15 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _pipPress = false;
     if (_longPress) game.hideIntentTooltip();
   }
+}
+
+/// La poussée d'un ennemi qui se relève, celle de la maquette : un élan, puis un
+/// arrêt doux.
+class _RiseCurve extends Curve {
+  const _RiseCurve();
+
+  @override
+  double transformInternal(double t) =>
+      0.35 * Curves.easeInCubic.transform(t) +
+      0.65 * Curves.easeOutCubic.transform(t);
 }

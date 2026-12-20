@@ -77,6 +77,7 @@ class MapProgressionManager {
         biomeOrder: opened.order,
         biome: opened.biome,
         clearBiome: opened.biome == null,
+        actAnnounced: false,
         resetCurrentNode: true, // Reset la position pour le nouveau monde
       ),
     );

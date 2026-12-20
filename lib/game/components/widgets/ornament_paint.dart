@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
-import '../../systems/pierce_glyph.dart';
 import '../../systems/status_readout.dart';
 
 /// Les couleurs des ornements, celles des maquettes
@@ -143,7 +142,7 @@ class OutlinedLabel {
       )..layout();
 }
 
-/// Un émoji, une icône Material ou l'icône du coup perçant, dessiné centré.
+/// Un émoji, une icône Material ou une icône propre au jeu, dessiné centré.
 class Glyph {
   Glyph.emoji(String emoji, double size)
       : this._text(OutlinedLabel._layout(emoji, TextStyle(fontSize: size)));
@@ -161,10 +160,9 @@ class Glyph {
           ),
         );
 
-  /// L'icône du coup perçant, un chemin de côté [size] (A29).
-  Glyph.pierce(double size, Color color)
-      : _paint = ((canvas, center) =>
-            PierceGlyph.paint(canvas, center, size, color));
+  /// Une icône propre au jeu, un chemin de côté [size] (A29).
+  Glyph.drawn(GlyphPaint paint, double size, Color color)
+      : _paint = ((canvas, center) => paint(canvas, center, size, color));
 
   Glyph._text(TextPainter painter)
       : _paint = ((canvas, center) => painter.paint(

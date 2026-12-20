@@ -816,9 +816,14 @@ Future<List<String>> _spriteFaults(
 }
 
 /// Le Demon a genoux : ses anneaux, plantes devant lui, font le bas de
-/// l'image ; l'ombre est sous ses genoux, plus haut que son sol.
-int _shadowAboveFloor(String spritePath) =>
-    spritePath == 'assets/data/enemies/demon_enchaine/sprite.png' ? 12 : 0;
+/// l'image ; l'ombre est sous ses genoux, plus haut que son sol. La Main
+/// rampante, posee a plat : son ombre, sous toute son empreinte, s'arrete a la
+/// rangee juste au-dessus de son sol.
+int _shadowAboveFloor(String spritePath) => switch (spritePath) {
+      'assets/data/enemies/demon_enchaine/sprite.png' => 12,
+      'assets/data/enemies/main_rampante/sprite.png' => 1,
+      _ => 0,
+    };
 
 /// Le calcul de [_spriteFaults], sur deux images deja decodees.
 List<String> _spriteFaultsOf(

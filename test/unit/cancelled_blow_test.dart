@@ -129,16 +129,17 @@ void main() {
       expect(playTurn(), strikes);
     });
 
-    test('4. un heros marque : le pas de sa marque ouvre la phase, et n annule '
-        'rien de plus', () {
+    test('4. un heros marque : sa marque frappe dans la phase, apres le Feu et '
+        'le Poison (M51), et n annule rien de plus', () {
       for (final broken in [false, true]) {
         poseAntlers();
         if (broken) hit(24);
         run.addStatus(EffectResolver.createStatus('mark', 7, 1)!);
-        expect(combat.strikeNextMark(), isTrue);
-        expect(lord().stats.armure, 0);
-        expect(lord().isCancelled, broken);
-        expect(playTurn(), broken ? lost : strikes, reason: '$broken');
+        expect(
+          playTurn(),
+          broken ? (lost.$1, 7) : (strikes.$1, strikes.$2 + 7),
+          reason: '$broken',
+        );
       }
     });
 

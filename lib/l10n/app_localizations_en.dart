@@ -15,6 +15,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get worldMap => 'World Map';
 
   @override
+  String mapTitle(String place, int act) {
+    return '$place — Act $act';
+  }
+
+  @override
   String get shop => 'Shop';
 
   @override
@@ -1151,6 +1156,45 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cancelled if it has no Armor left at the end of your turn.';
 
   @override
+  String get intentThenBuries => 'Then buries the marked card.';
+
+  @override
+  String get intentPitFull => 'The pit is full: it only strikes.';
+
+  @override
+  String get intentNoMarkedCard => 'No marked card.';
+
+  @override
+  String intentPerBuried(int value) {
+    return 'Includes $value per buried card.';
+  }
+
+  @override
+  String get pitTitle => 'The pit';
+
+  @override
+  String pitEffort(int value, int threshold) {
+    return '$value / $threshold this turn';
+  }
+
+  @override
+  String get pitShoutBuried => 'Buried!';
+
+  @override
+  String get pitShoutUnearthed => 'Unearthed!';
+
+  @override
+  String get tollSilent => 'silent';
+
+  @override
+  String get tollShout => 'The knell tolls!';
+
+  @override
+  String tollShoutHp(int value) {
+    return 'The knell tolls! −$value HP';
+  }
+
+  @override
   String get intentCancelled => 'Without Armor, this blow will not land.';
 
   @override
@@ -1652,11 +1696,84 @@ class AppLocalizationsEn extends AppLocalizations {
       'Its summoner has fallen: the pack no longer grants anything.';
 
   @override
+  String traitUnearthTitle(int value) {
+    return 'Unearth: $value';
+  }
+
+  @override
+  String traitUnearthHint(int value) {
+    return 'If it loses $value HP and Armor combined during your turn, it gives back the last buried card, once per turn.';
+  }
+
+  @override
+  String get traitTollTitle => 'Knell';
+
+  @override
+  String traitTollHint(int cards, int damage) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: 'after $cards cards played',
+      one: 'after every card played',
+    );
+    return 'The knell tolls $_temp0: $damage damage at once. The count carries over between turns; after a knell, the bell stays silent until the end of the turn.';
+  }
+
+  @override
   String get sheetSummonedTitle => 'Summoned';
 
   @override
   String get sheetSummonedHint =>
       'Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.';
+
+  @override
+  String get pieceBroken => 'Broken';
+
+  @override
+  String get collapseTitle => 'Falls apart';
+
+  @override
+  String collapseHint(String pieces, int turns, int share) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns full turns',
+      one: '1 full turn',
+    );
+    return 'The first time it drops to 0 HP, it breaks apart: $pieces. Break them all and it is defeated; otherwise it rises after $_temp0 with $share% of its HP.';
+  }
+
+  @override
+  String get risenTitle => 'Risen';
+
+  @override
+  String get risenHint => 'Its next fall is its last.';
+
+  @override
+  String risenArmorHint(int armor) {
+    return 'It regains $armor Armor each turn.';
+  }
+
+  @override
+  String get pieceTitle => 'Once broken';
+
+  @override
+  String pieceShareHint(int broken, int share) {
+    return 'It will rise with $broken% of its HP instead of $share%.';
+  }
+
+  @override
+  String pieceArmorHint(int armor) {
+    return 'It will no longer regain $armor Armor each turn.';
+  }
+
+  @override
+  String pieceAttackHint(int percent) {
+    return 'Its blows will be cut to $percent%.';
+  }
+
+  @override
+  String get sheetIntentNone => 'Does not act.';
 
   @override
   String lootTitle(int gold) {

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roguelike_card_game/game/controllers/checkpoint_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_location_providers.dart';
 import 'package:roguelike_card_game/game/systems/biome_rules.dart';
@@ -296,6 +297,31 @@ void main() {
       );
       expect(resumed.read(runProvider).biome, kept.read(runProvider).biome);
       _expectOnePlace(resumed, reason: 'acte 6');
+    });
+
+    // 🔒 M45 : une fois par acte. L'annonce se sauve d'elle-même : fermer le
+    // jeu pendant qu'elle passe ne la rejoue pas.
+    test('annonce, sauve, recharge : l acte ne s annonce plus ; l acte suivant '
+        's annonce', () async {
+      final announced = await _runAt(2);
+      announced.read(autosaveOrchestratorProvider);
+      expect(announced.read(runProvider).actAnnounced, isFalse);
+
+      announced.read(runProvider.notifier).announceAct();
+      await Future<void>.delayed(Duration.zero);
+
+      final resumed = await _containerOf(_world());
+      expect((await SaveService.load(resumed.read)).success, isTrue);
+      expect(resumed.read(runProvider).act, 2);
+      expect(resumed.read(runProvider).actAnnounced, isTrue);
+
+      final written = <RunState>[];
+      resumed.listen(runProvider, (_, run) => written.add(run));
+      resumed.read(runProvider.notifier).advanceToNextWorld();
+      expect(
+        [for (final run in written) (run.act, run.actAnnounced)],
+        [(3, false)],
+      );
     });
   });
 

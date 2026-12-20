@@ -77,6 +77,10 @@ class HeroCard extends CombatEntity with TapCallbacks {
   @override
   double get pileHeight => heroStackAboveCrown;
 
+  /// Le haut de sa pile au repos : sa barre et ses languettes sont dessous.
+  double get restPileTop =>
+      restFeet.y - (metrics.height + pileHeight) * restScale;
+
   @override
   List<Rect> get ornamentRects => [
         ...?_crest?.zoneRects,

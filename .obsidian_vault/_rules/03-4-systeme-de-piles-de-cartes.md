@@ -24,6 +24,10 @@ Cinq piles logiques gérées par `DeckNotifier` :
 > `masterDeck.length == drawPile + hand + discardPile + exhaustPile`.
 > Aucune carte ne se perd ni ne se duplique entre les piles. Cet invariant est asserté
 > par `expectConservation()` dans chaque test du moteur de pioche.
+> **Une exception, le temps d'un combat : la fosse** du Fossoyeur. Une carte enterrée n'est dans aucune
+> pile ; `CombatState.pit` s'ajoute alors au compte. Elle revient en main, ou dans la défausse si la main est
+> pleine ou si le boss meurt, et le Master Deck la garde toujours
+> ([`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md)).
 
 #### Les deux règles de la pioche
 

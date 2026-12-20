@@ -42,6 +42,11 @@ class RunState {
   /// une run ouverte sans lieu.
   final List<String> biomeOrder;
   final String? biome;
+
+  /// Vrai dès que l'annonce de l'acte est partie (biomes, vague 2, C35) : elle
+  /// ne passe qu'une fois par acte, partie rechargée comprise. Chaque
+  /// ouverture d'acte le remet à faux.
+  final bool actAnnounced;
   final EntityStats heroStats;
   final String heroClassId;
   final List<MapNode> mapNodes;
@@ -142,6 +147,7 @@ class RunState {
     this.act = 1,
     this.biomeOrder = const [],
     this.biome,
+    this.actAnnounced = false,
     required this.heroStats,
     required this.heroClassId,
     this.mapNodes = const [],
@@ -165,6 +171,7 @@ class RunState {
     List<String>? biomeOrder,
     String? biome,
     bool clearBiome = false,
+    bool? actAnnounced,
     EntityStats? heroStats,
     String? heroClassId,
     List<MapNode>? mapNodes,
@@ -187,6 +194,7 @@ class RunState {
       act: act ?? this.act,
       biomeOrder: biomeOrder ?? this.biomeOrder,
       biome: clearBiome ? null : (biome ?? this.biome),
+      actAnnounced: actAnnounced ?? this.actAnnounced,
       heroStats: heroStats ?? this.heroStats,
       heroClassId: heroClassId ?? this.heroClassId,
       mapNodes: mapNodes ?? this.mapNodes,
@@ -213,6 +221,7 @@ class RunState {
         'act': act,
         'biomeOrder': biomeOrder,
         'biome': biome,
+        'actAnnounced': actAnnounced,
         'heroStats': heroStats.toJson(),
         'heroClassId': heroClassId,
         'mapNodes': mapNodes.map((n) => n.toJson()).toList(),
@@ -265,6 +274,7 @@ class RunState {
           id as String,
       ],
       biome: json['biome'] as String?,
+      actAnnounced: json['actAnnounced'] as bool? ?? false,
       heroStats: EntityStats.fromJson(json['heroStats'] as Map<String, dynamic>),
       heroClassId: json['heroClassId'] as String,
       mapNodes: (json['mapNodes'] as List<dynamic>? ?? const [])
@@ -445,6 +455,14 @@ class RunController extends Notifier<RunState> {
 
   /// Rouvre l'acte en cours, sa boucle suivant désormais [order].
   void reopenAct(List<String> order) => _mapProgressionManager.reopenAct(order);
+
+  /// L'annonce de l'acte part : elle ne se rejouera plus, et la partie se
+  /// sauve aussitôt, pour que fermer le jeu pendant le fondu n'y change rien
+  /// (biomes, vague 2, C35).
+  void announceAct() {
+    state = state.copyWith(actAnnounced: true);
+    ref.read(checkpointProvider.notifier).bump();
+  }
 
   /// Avance d'un niveau (après avoir drafté)
   void nextLevel() {

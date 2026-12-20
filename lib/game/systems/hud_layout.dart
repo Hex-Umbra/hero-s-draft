@@ -20,6 +20,10 @@ const double boardTopClearance = 56;
 double boardTopGuard({required double hudUnit, required double s}) =>
     boardTopClearance * hudUnit / s;
 
+/// Un centième de la largeur d'un écran 16:9, la mesure (`cqw`) des pages et des
+/// maquettes de boss (biomes, vague 2, C30), en px réf de HUD.
+const double hudCqw = 19.2;
+
 /// Le décalage horizontal de l'orbe de mana et du sceau, du centre de l'écran.
 const double hudOrbOffsetX = 495;
 const double hudOrbRadius = 70;

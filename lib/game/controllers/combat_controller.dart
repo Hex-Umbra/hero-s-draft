@@ -8,8 +8,11 @@ import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
+import '../../../models/fallen_enemy.dart';
+import '../../../models/grave_pit.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/encounter_rules_data.dart';
+import '../../../models/data/enemy_collapse.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/enemy_values.dart';
 import '../../../models/data/relic_data.dart';
@@ -18,10 +21,12 @@ import '../../../models/signature_instance.dart';
 import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
 import '../systems/cancel_rules.dart';
+import '../systems/collapse_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
 import '../systems/phase_rules.dart';
+import '../systems/pit_rules.dart';
 import '../systems/support_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
@@ -48,9 +53,10 @@ class CombatController extends Notifier<CombatState> {
   /// A5), où il fait entrer ses ennemis (vague 10, A19), et où la cible d'un
   /// soutien se redésigne (vague 8, A10), où un coup s'annule (vague 10, A28) :
   /// toute écriture de l'état, d'ici, des managers, des effets ou du debug,
-  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par le
-  /// réglage des cibles, et enfin, au tour du joueur seul, par celui des coups
-  /// annulés.
+  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par la
+  /// fosse, qui compte ici ce que son porteur perd au tour du joueur (biomes,
+  /// vague 2, C10), puis par le réglage des cibles, et enfin, au tour du joueur
+  /// seul, par celui des coups annulés.
   @override
   @protected
   @visibleForTesting
@@ -59,13 +65,14 @@ class CombatController extends Notifier<CombatState> {
     final entered = identical(passed, value.enemies)
         ? value
         : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);
-    final aimed = SupportRules.settle(entered.enemies);
-    final enemies = entered.turnPhase == TurnPhase.player
+    final counted = PitRules.settle(super.state, entered);
+    final aimed = SupportRules.settle(counted.enemies);
+    final enemies = counted.turnPhase == TurnPhase.player
         ? CancelRules.settle(aimed)
         : aimed;
-    super.state = identical(enemies, entered.enemies)
-        ? entered
-        : entered.copyWith(enemies: enemies);
+    super.state = identical(enemies, counted.enemies)
+        ? counted
+        : counted.copyWith(enemies: enemies);
   }
 
   /// [passed], l'état dont les phases viennent d'être réglées, plus les ennemis
@@ -149,6 +156,8 @@ class CombatController extends Notifier<CombatState> {
   /// combat : la force d'un ennemi ne lit que l'acte, son tier et le nœud,
   /// jamais le héros. [bossId] est le boss que le nœud de boss nomme ; nul,
   /// inconnu ou d'un autre lieu que [location], il se tire parmi ceux du lieu.
+  /// La main d'ouverture est déjà piochée : le porteur de la fosse y marque sa
+  /// carte (biomes, vague 2, C4).
   void initializeCombat(
     int level,
     MapNodeType? nodeType,
@@ -225,6 +234,7 @@ class CombatController extends Notifier<CombatState> {
       scale: CombatScale(act: act, isBoss: isBoss, isElite: isElite),
     );
     guard.raise();
+    markCard();
   }
 
   /// Vrai dès qu'un camp a perdu : le dernier ennemi est mort, ou le héros.
@@ -247,32 +257,35 @@ class CombatController extends Notifier<CombatState> {
       return false;
     }
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
-    // L'invoqué prend le m, le k et la table des familles de son
-    // invocateur, ses exposants de boss, sa promotion (M35), et ne rapporte
-    // rien (A16, C13) : il ne compte pas dans le partage de la récompense. Son
-    // drapeau de boss suit sa donnée (A10), et il prend le rang d'élite de son
-    // invocateur, jamais celui de champion.
     final enemies = [...state.enemies];
     _seatBeside(
       enemies,
       summoner,
-      scaledEnemy(
-        _underPackOf(summoner, link.enemy),
-        coefficient: summoner.coefficient,
-        attackRatio: summoner.attackRatio,
-        hpBonusRatio: summoner.hpBonusRatio,
-        hpExponent: summoner.hpExponent,
-        attackExponent: summoner.attackExponent,
-        softSteps: summoner.softSteps,
-        promotion: summoner.promotion,
-        isBoss: link.enemy.boss != null,
-        isElite: summoner.isElite,
-        families: summoner.families,
-      ),
+      _scaledLike(summoner, _underPackOf(summoner, link.enemy)),
     );
     state = state.copyWith(enemies: PackRules.refresh(enemies));
     return true;
   }
+
+  /// Un ennemi de [species] que [parent] fait venir, par son invocation ou par
+  /// sa chute : il prend son m, son k et sa table des familles, ses exposants
+  /// de boss, sa promotion (M35), et ne rapporte rien (A16, C13) : il ne compte
+  /// pas dans le partage de la récompense. Son drapeau de boss suit sa donnée
+  /// (A10), et il prend le rang d'élite de [parent], jamais celui de champion.
+  static EnemyInstance _scaledLike(EnemyInstance parent, EnemyData species) =>
+      scaledEnemy(
+        species,
+        coefficient: parent.coefficient,
+        attackRatio: parent.attackRatio,
+        hpBonusRatio: parent.hpBonusRatio,
+        hpExponent: parent.hpExponent,
+        attackExponent: parent.attackExponent,
+        softSteps: parent.softSteps,
+        promotion: parent.promotion,
+        isBoss: species.boss != null,
+        isElite: parent.isElite,
+        families: parent.families,
+      );
 
   /// [eaterId] dévore [preyId], un de ses petits (bestiaire, vague 10, A24) :
   /// il regagne les PV qui restent à la proie, bornés à ses PV max, et elle
@@ -281,6 +294,7 @@ class CombatController extends Notifier<CombatState> {
   /// Festin joué ne se montre plus : il viserait le petit suivant, qu'il ne
   /// mangera pas.
   void devour(String eaterId, String preyId) {
+    final pit = _pitOnceGone({preyId});
     final enemies = state.enemies;
     final prey = enemies.firstWhere((e) => e.id == preyId);
     state = state.copyWith(
@@ -300,7 +314,77 @@ class CombatController extends Notifier<CombatState> {
             enemy,
       ]),
       clearSelectedEnemy: state.selectedEnemyId == preyId,
+      pit: pit,
     );
+  }
+
+  /// Le porteur de la fosse marque une carte de la main, au hasard, s'il annonce
+  /// un enterrement et qu'il lui reste une place (biomes, vague 2, C4). Appelé
+  /// une fois la pioche du tour finie, et jamais ensuite.
+  void markCard() {
+    final hand = ref.read(deckProvider).hand;
+    if (isCombatOver || hand.isEmpty || !PitRules.canMark(state)) return;
+    final at = ref.read(intentRandomProvider).nextInt(hand.length);
+    state = state.copyWith(
+      pit: state.pit.copyWith(markedCardId: hand[at].uniqueId),
+    );
+  }
+
+  /// Retire sa marque à la carte qui n'est plus en main : sortie avant la fin du
+  /// tour, elle est sauvée, même si elle y revient (C5).
+  void releaseLostMark() {
+    final marked = state.pit.markedCardId;
+    if (marked == null ||
+        ref.read(deckProvider).hand.any((card) => card.uniqueId == marked)) {
+      return;
+    }
+    state = state.copyWith(pit: state.pit.copyWith(clearMark: true));
+  }
+
+  /// [casterId] enterre la carte marquée, s'il porte la fosse (C5, C6) ; sans
+  /// marque, rien.
+  void buryMarkedCard(String casterId) {
+    final marked = state.pit.markedCardId;
+    if (marked == null || PitRules.bearerOf(state.enemies)?.id != casterId) {
+      return;
+    }
+    final card = ref.read(deckProvider.notifier).takeCard(marked);
+    state = state.copyWith(
+      pit: state.pit.copyWith(
+        buried: [...state.pit.buried, ?card],
+        clearMark: true,
+      ),
+    );
+  }
+
+  /// Rend la dernière carte enterrée si le compte du tour y est (C11) : le seul
+  /// point où un déterrement se résout, à la fin d'une carte, d'une signature ou
+  /// de l'ouverture du tour. Sans effet sur un combat fini.
+  void unearthCard() {
+    if (isCombatOver || !PitRules.canUnearth(state)) return;
+    final buried = state.pit.buried;
+    state = state.copyWith(
+      pit: state.pit.copyWith(
+        buried: buried.sublist(0, buried.length - 1),
+        hasUnearthed: true,
+      ),
+    );
+    ref.read(deckProvider.notifier).returnCard(
+          buried.last,
+          maxHandSize: ref.read(runProvider).maxHandSize,
+        );
+  }
+
+  /// La fosse une fois les ennemis [goneIds] partis, le combat continuant (C6) :
+  /// si son porteur en est, elle rend ses cartes à la défausse et repart à neuf,
+  /// marque comprise ; sinon, la même.
+  GravePit _pitOnceGone(Set<String> goneIds) {
+    if (!goneIds.contains(PitRules.bearerOf(state.enemies)?.id)) {
+      return state.pit;
+    }
+    final deck = ref.read(deckProvider.notifier);
+    state.pit.buried.forEach(deck.addCardToDiscardPile);
+    return GravePit();
   }
 
   /// L'index où entre un invoqué (B182) : à droite si ses invoqués vivants à
@@ -511,10 +595,23 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// Applique le jeu d'une carte par le joueur
+  /// Vrai si [card], carte ou vue d'une signature, peut se jouer sur [enemyId] :
+  /// ses règles propres, et une cible unique encore au combat. L'écran montre
+  /// un ennemi tombé le temps que la carte de sa chute se pose : un coup qui le
+  /// vise encore partirait, payé, sans toucher personne.
+  bool canPlay(CardInstance card, String? enemyId) =>
+      EffectResolver.canPlayCard(card, ref.read(runProvider), enemyId) &&
+      (card.data.target != CardTarget.singleEnemy ||
+          state.enemies.any((enemy) => enemy.id == enemyId));
+
+  /// Applique le jeu d'une carte par le joueur ; sans effet sur un combat fini,
+  /// le héros qu'un glas vient de tuer compris (biomes, vague 2, C15), ni quand
+  /// [canPlay] la refuse.
   void applyPlayerCardPlay(CardInstance card) {
+    if (isCombatOver || !canPlay(card, state.selectedEnemyId)) return;
     final runController = ref.read(runProvider.notifier);
     final deckController = ref.read(deckProvider.notifier);
+    final shownTolls = _shownTolls();
 
     // 1. Résolution des effets
     final dodged = <String>{};
@@ -545,6 +642,7 @@ class CombatController extends Notifier<CombatState> {
           ? state.selectedEnemyId
           : null,
       dodgedEnemyIds: dodged,
+      shownTolls: shownTolls,
     );
   }
 
@@ -554,7 +652,7 @@ class CombatController extends Notifier<CombatState> {
   /// Rend `false` sans rien toucher si le tour n'est pas au joueur, si le
   /// combat est fini, si la signature n'est pas de la run, si elle recharge,
   /// si elle vise un seul ennemi sans [enemyId] — jamais la sélection
-  /// restante d'une carte précédente —, ou si le mana manque.
+  /// restante d'une carte précédente —, ou si [canPlay] la refuse.
   bool playSignature(SignatureInstance signature, {String? enemyId}) {
     final runController = ref.read(runProvider.notifier);
     final runState = runController.currentState;
@@ -564,7 +662,7 @@ class CombatController extends Notifier<CombatState> {
 
     // 1. Les refus sans effet. La run se compare par id : une run rechargée
     // reconstruit ses instances (A8).
-    if (state.turnPhase != TurnPhase.player || state.isCombatEnded) {
+    if (state.turnPhase != TurnPhase.player || isCombatOver) {
       return false;
     }
     if (!runState.signatures.any((s) => s.data.id == id)) return false;
@@ -572,12 +670,13 @@ class CombatController extends Notifier<CombatState> {
     if (isSingleTarget && enemyId == null) return false;
 
     // 2. Mana et cible, avant toute écriture.
-    if (!EffectResolver.canPlayCard(card, runState, enemyId)) return false;
+    if (!canPlay(card, enemyId)) return false;
 
     // 3. La cible, comme l'écran la pose avant de jouer une carte, puis la
     // résolution, qui paie le mana. Le contrôle de l'étape 2 porte sur le
     // même état : elle réussit.
     if (isSingleTarget) selectEnemy(enemyId);
+    final shownTolls = _shownTolls();
     final dodged = <String>{};
     EffectResolver.resolveCard(
       card,
@@ -605,6 +704,7 @@ class CombatController extends Notifier<CombatState> {
       card,
       enemyId: isSingleTarget ? enemyId : null,
       dodgedEnemyIds: dodged,
+      shownTolls: shownTolls,
     );
     return true;
   }
@@ -612,15 +712,19 @@ class CombatController extends Notifier<CombatState> {
   /// Ce qui suit le jeu d'une carte comme celui d'une signature : les
   /// passifs (l'événement générique, celui du type, puis celui de la carte de
   /// dégâts, qui n'atteint pas les reliques), les reliques des deux premiers
-  /// événements, puis le nettoyage des morts. Un seul chemin : tout ce
-  /// qui écoute une carte jouée voit une signature jouée (spec P-43 E4,
-  /// §4.4 ; Q-P1).
+  /// événements, puis le nettoyage des morts, le déterrement, et enfin le glas,
+  /// aux seuils [shownTolls] (biomes, vague 2, C11, C14). La marque d'une carte
+  /// sortie de la main tombe d'abord, avant qu'un passif la fasse repiocher (C5).
+  /// Un seul chemin : tout ce qui écoute une carte jouée voit une signature jouée
+  /// (spec P-43 E4, §4.4 ; Q-P1).
   void _afterCardPlayed(
     CardInstance card, {
     required String? enemyId,
     required Set<String> dodgedEnemyIds,
+    required Map<String, int> shownTolls,
   }) {
     final runController = ref.read(runProvider.notifier);
+    releaseLostMark();
 
     // Une signature compte, résolue comme une carte (A12) ; le compte se
     // remet à zéro de lui-même au tour suivant.
@@ -669,6 +773,46 @@ class CombatController extends Notifier<CombatState> {
     if (typedTrigger != null) runController.applyRelics(typedTrigger);
 
     cleanDeadEnemies();
+    unearthCard();
+    _ringBells(shownTolls);
+  }
+
+  /// Le compte que demande chaque cloche du plateau, par id de porteur : lu
+  /// avant la carte, c'est celui qui vaut pour elle, même si elle fait passer
+  /// le porteur de phase (biomes, vague 2, C13).
+  Map<String, int> _shownTolls() => {
+        for (final enemy in state.enemies) enemy.id: ?enemy.cardsToToll,
+      };
+
+  /// La carte finie, chaque cloche de [shownTolls] qui ne se tait pas la
+  /// compte, et sonne si le compte y est (biomes, vague 2, C12 à C16) : le glas
+  /// frappe le héros comme tout coup d'ennemi, gel ou non. Rien pour un porteur
+  /// parti ou entré pendant la carte, ni sur un combat fini.
+  void _ringBells(Map<String, int> shownTolls) {
+    for (final MapEntry(key: id, value: threshold) in shownTolls.entries) {
+      if (isCombatOver) return;
+      final bearer = state.enemies.where((e) => e.id == id).firstOrNull;
+      final toll = bearer?.toll;
+      if (bearer == null || toll == null || bearer.bell.isSilent) continue;
+      final counted = bearer.bell.counted();
+      if (counted.count < threshold) {
+        updateEnemy(bearer.copyWith(bell: counted));
+        continue;
+      }
+      final strike = _turnPhaseManager.castEffects(
+        id,
+        [for (final effect in toll.effects) bearer.effectiveEffect(effect)],
+      );
+      // Relu après le coup : ce que le glas a pu changer sur lui reste.
+      state = state.copyWith(
+        enemies: [
+          for (final enemy in state.enemies)
+            enemy.id == id
+                ? enemy.copyWith(bell: counted.tolled(strike.hpLost))
+                : enemy,
+        ],
+      );
+    }
   }
 
   /// Applique l'effet de l'intention d'un ennemi
@@ -689,13 +833,14 @@ class CombatController extends Notifier<CombatState> {
     _turnPhaseManager.startPlayerTurn();
   }
 
-  /// La fin du tour du héros marqué : ses marques dues le frappent, une par
-  /// appel ; faux quand il n'y en a plus (bestiaire, vague 9, A14).
+  /// Les marques dues du héros le frappent, une par appel, dans la phase
+  /// ennemie, après le Feu et le Poison des ennemis ; faux quand il n'y en a
+  /// plus (bestiaire, vague 9, A14 ; biomes, vague 2, M51).
   bool strikeNextMark() => _turnPhaseManager.strikeNextMark();
 
-  /// Début de la phase ennemie : les marques dues du héros que
-  /// [strikeNextMark] n'a pas jouées, la fermeture du tour du joueur et la
-  /// première vague du Feu ; vrai si elle s'est jouée (spec P-53, A12).
+  /// Début de la phase ennemie : son ouverture et le décompte des marques du
+  /// héros, la fermeture du tour du joueur et la première vague du Feu ;
+  /// vrai si elle s'est jouée (spec P-53, A12).
   bool startEnemyTurn() => _turnPhaseManager.startEnemyTurn();
 
   /// La vague suivante du Feu ; faux quand la chaîne est finie.
@@ -725,32 +870,61 @@ class CombatController extends Notifier<CombatState> {
   /// Nettoie les morts : un ennemi libre est vaincu et fêté ; un invoqué,
   /// orphelin compris, part sans rien rapporter ni déclencher (spec §5.4,
   /// invariant 5, A25) — l'exclusion se lit ici et nulle part ailleurs.
-  /// Puis la réserve avance, la meute se recompte, la victoire attend que
-  /// plateau et réserve soient vides, invoqués compris (invariant 2).
+  /// Celui qui porte un `collapse` tombe, la première fois, au lieu de mourir :
+  /// ses pièces prennent sa place, et il n'est vaincu qu'à la dernière brisée
+  /// (biomes, vague 2, C18 à C20, C23). Puis la réserve avance, la meute se
+  /// recompte, la victoire attend que plateau et réserve soient vides, invoqués
+  /// compris (invariant 2), et que nul ne soit en chute. Le combat continuant,
+  /// le porteur mort ou tombé rend les cartes de sa fosse (C6).
   void cleanDeadEnemies() {
     final runController = ref.read(runProvider.notifier);
     final List<EnemyInstance> remainingEnemies = [];
     final List<EnemyInstance> defeated = [];
-    var anyDead = false;
+    final fallen = [...state.fallen];
+    final goneIds = <String>{};
+
+    void defeat(EnemyInstance enemy) {
+      if (enemy.summonerId != null) return;
+      defeated.add(enemy);
+      runController.onEnemyKilled();
+    }
 
     for (final enemy in state.enemies) {
       if (enemy.stats.currentPv > 0) {
         remainingEnemies.add(enemy);
         continue;
       }
-      anyDead = true;
-      if (enemy.summonerId != null) continue;
-      defeated.add(enemy);
-      runController.onEnemyKilled();
+      goneIds.add(enemy.id);
+      final at = fallen.indexWhere((f) => f.pieces.containsKey(enemy.id));
+      if (at != -1) {
+        final broken = fallen[at].withBroken(enemy.id);
+        if (broken.isDefeated) {
+          fallen.removeAt(at);
+          defeat(broken.enemy);
+        } else {
+          fallen[at] = broken;
+        }
+      } else if (CollapseRules.falls(enemy)) {
+        final pieces = _piecesOf(enemy);
+        remainingEnemies.addAll([for (final (entrant, _) in pieces) entrant]);
+        fallen.add(
+          FallenEnemy(
+            enemy: CollapseRules.stripped(enemy),
+            fellOnTurn: state.turnCount,
+            pieces: {for (final (entrant, piece) in pieces) entrant.id: piece},
+          ),
+        );
+      } else {
+        defeat(enemy);
+      }
     }
-    if (!anyDead) return;
+    if (goneIds.isEmpty) return;
 
     // La file avance tant que sa tête tient sur le plateau restant (A5, A18) ;
     // chaque entrant tire sur le plateau où il arrive (A27). Les survivants
     // gardent l'intention annoncée (B171).
     final List<EnemyInstance> nextPending = List.from(state.pendingEnemies);
-    final entering =
-        EncounterSystem.boardEntrants(remainingEnemies, nextPending);
+    final entering = _reserveEntrants(remainingEnemies, fallen, nextPending);
     final entrants = nextPending.sublist(0, entering);
     final arrival = [...remainingEnemies, ...entrants];
     for (final incoming in entrants) {
@@ -764,17 +938,52 @@ class CombatController extends Notifier<CombatState> {
       nextSelected = null;
     }
 
-    final bool isCombatEnded = remainingEnemies.isEmpty && nextPending.isEmpty;
+    final bool isCombatEnded =
+        remainingEnemies.isEmpty && nextPending.isEmpty && fallen.isEmpty;
 
     state = state.copyWith(
       enemies: PackRules.refresh(remainingEnemies),
       pendingEnemies: nextPending,
       defeatedEnemies: [...state.defeatedEnemies, ...defeated],
+      fallen: fallen,
       selectedEnemyId: nextSelected,
       clearSelectedEnemy: nextSelected == null,
       isCombatEnded: isCombatEnded,
       isVictory: isCombatEnded,
+      pit: isCombatEnded ? null : _pitOnceGone(goneIds),
     );
+  }
+
+  /// Les pièces de [enemy], qui tombe (biomes, vague 2, C19, C20), dans l'ordre
+  /// de son `collapse`, chacune avec ce que la briser lui coûte : à son échelle,
+  /// marquées de son id comme des invoqués, et sans intention. Les six ennemis
+  /// du plateau n'en refusent aucune.
+  static List<(EnemyInstance, CollapsePiece)> _piecesOf(EnemyInstance enemy) =>
+      [
+        for (final piece in enemy.data.collapse!.pieces)
+          (
+            _scaledLike(enemy, enemy.data.entrants[piece.enemyId]!)
+                .copyWith(summonerId: enemy.id),
+            piece,
+          ),
+      ];
+
+  /// Combien de têtes de [queue] entrent sur [board] : autant qu'il en tient à
+  /// côté des pièces des ennemis [fallen], et qu'il en tiendra une fois ceux-ci
+  /// relevés à leur place — leur chute ne libère rien.
+  static int _reserveEntrants(
+    List<EnemyInstance> board,
+    List<FallenEnemy> fallen,
+    List<EnemyInstance> queue,
+  ) {
+    final now = EncounterSystem.boardEntrants(board, queue);
+    if (fallen.isEmpty) return now;
+    final risen = [
+      for (final enemy in board)
+        if (!fallen.any((f) => f.pieces.containsKey(enemy.id))) enemy,
+      for (final f in fallen) f.enemy,
+    ];
+    return min(now, EncounterSystem.boardEntrants(risen, queue));
   }
 
   /// Met à jour l'instance interne d'un ennemi

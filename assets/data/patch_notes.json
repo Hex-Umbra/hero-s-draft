@@ -1,5 +1,42 @@
 [
   {
+    "version": "0.7.2",
+    "date": "2026-12-20",
+    "title": "Le Glas Sonne au Cimetière",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "L'acte 2 se joue désormais au Cimetière, une abbaye en ruine, la nuit ; les actes 3 à 5 restent en Forêt.",
+          "Le Fossoyeur marque une carte de votre main : non jouée, elle part dans sa fosse, et il faut le frapper fort en un tour pour la reprendre.",
+          "Le Sonneur de glas compte les cartes que vous jouez : le compte atteint, sa cloche vous frappe aussitôt, en plein tour.",
+          "À 0 PV, le Roi exhumé tombe en trois os : brisez-les tous à temps, sinon il se relève, affaibli par chaque os brisé.",
+          "Trois nouvelles créatures hantent le Cimetière : la Main rampante, l'Âme errante et le Crâne mordeur."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "Neuf créatures quittent la Forêt pour le Cimetière, et trois autres vivent dans les deux.",
+          "Le nom du lieu s'annonce à l'ouverture de chaque acte et figure dans le titre de la carte.",
+          "La Forêt a un nouveau décor de combat : une pinède au matin."
+        ]
+      },
+      {
+        "category": "Corrections",
+        "emoji": "🐛",
+        "entries": [
+          "Quitter une partie tout juste commencée laisse bien « Continuer » à l'accueil, et « Jouer » demande confirmation avant de l'effacer.",
+          "Une carte lancée sur un ennemi qui vient de tomber reste dans votre main, sans dépenser de mana.",
+          "Le héros garde sa taille après un coup qui entame à la fois son Armure et ses PV.",
+          "Votre Feu et votre Poison frappent désormais les ennemis avant la marque du Cavalier de la mort."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.1",
     "date": "2026-12-19",
     "title": "La Forêt Montre les Crocs",

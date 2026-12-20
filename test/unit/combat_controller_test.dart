@@ -10,6 +10,7 @@ import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
@@ -1199,10 +1200,9 @@ void main() {
           );
 
       test(
-          'le heros tue par la marque : ni Feu, ni Poison, ni nettoyage, ni '
-          'action, ni tour ; le dernier ennemi en feu ne donne pas la victoire',
-          () {
-        run.updateHeroStats((s) => s.copyWith(currentPv: 10, currentMana: 0));
+          'le Feu et le Poison du heros passent avant la marque : le dernier '
+          'ennemi tue, la marque ne frappe pas, meme due et mortelle', () {
+        run.updateHeroStats((s) => s.copyWith(currentPv: 10));
         run.addStatus(mark(40, 1));
         oneFoe(
           burning(EntityStats(maxPv: 5, currentPv: 5, armure: 0, might: 5)
@@ -1210,15 +1210,37 @@ void main() {
           intent: attackIntent(5),
         );
 
+        runEnemyPhaseStart(combat);
+
+        expect(combat.currentState.isVictory, isTrue);
+        expect(run.currentState.isDead, isFalse);
+        expect(run.currentState.heroStats.currentPv, 10);
+        expect(combat.enemyActions(), isEmpty);
+      });
+
+      test(
+          'le dernier ennemi survit au Feu et au Poison, la marque tue le '
+          'heros : ni marque de plus, ni action, ni tour', () {
+        run.updateHeroStats((s) => s.copyWith(currentPv: 10, currentMana: 0));
+        run.addStatus(mark(40, 1));
+        oneFoe(
+          burning(EntityStats(maxPv: 20, currentPv: 20, armure: 0, might: 5)
+              .addStatus(status('poison', 3))),
+          intent: attackIntent(5),
+        );
+
+        expect(combat.startEnemyTurn(), isTrue);
+        while (combat.resolveNextFireWave()) {}
+        combat.resolveEnemyStatuses();
+        expect(combat.currentState.enemies.single.stats.currentPv, 5);
+        expect(run.currentState.heroStats.currentPv, 10);
+
         expect(combat.strikeNextMark(), isTrue);
         expect(run.currentState.isDead, isTrue);
         final combatThen = combat.currentState;
         final runThen = run.currentState;
 
         expect(combat.strikeNextMark(), isFalse);
-        expect(combat.startEnemyTurn(), isFalse);
-        expect(combat.resolveNextFireWave(), isFalse);
-        combat.resolveEnemyStatuses();
         expect(combat.enemyActions(), isEmpty);
         endEnemyPhase();
 
@@ -1246,19 +1268,6 @@ void main() {
         expect(combat.currentState, same(combatThen));
         expect(run.currentState, same(runThen));
         expect(run.currentState.heroStats.currentPv, 100);
-      });
-
-      test('la marque frappe, puis le Feu tue le dernier ennemi : victoire',
-          () {
-        run.addStatus(mark(40, 1));
-        oneFoe(burning(
-            EntityStats(maxPv: 12, currentPv: 12, armure: 0, might: 0)));
-
-        runEnemyPhaseStart(combat);
-
-        expect(run.currentState.heroStats.currentPv, 60);
-        expect(combat.currentState.isCombatEnded, isTrue);
-        expect(combat.currentState.isVictory, isTrue);
       });
 
       test(
@@ -1386,19 +1395,24 @@ void main() {
       for (final stepped in [true, false]) {
         test(
             'posee en phase ennemie pour deux tours, elle frappe a la fin du '
-            'deuxieme tour du heros, pas avant, que le pas soit appele avant '
-            'startEnemyTurn ou par lui (${stepped ? 'avant' : 'par lui'})', () {
+            'deuxieme tour du heros, pas avant, que le pas soit appele apres '
+            'les statuts ennemis ou que les actions la frappent '
+            '(${stepped ? 'le pas' : 'les actions'})', () {
           /// La fin du tour du heros ; rend le nombre de coups vus par le pas.
           int endHeroTurn() {
+            combat.startEnemyTurn();
+            while (combat.resolveNextFireWave()) {}
+            combat.resolveEnemyStatuses();
             var struck = 0;
             if (stepped) {
               while (combat.strikeNextMark()) {
                 struck++;
               }
-              // Un pas de plus, la phase ouverte, ne decompte plus.
-              expect(combat.strikeNextMark(), isFalse);
+            } else {
+              combat.enemyActions().toList();
             }
-            combat.startEnemyTurn();
+            // Un pas de plus ne frappe plus, ni ne decompte.
+            expect(combat.strikeNextMark(), isFalse);
             return struck;
           }
 
@@ -1425,8 +1439,8 @@ void main() {
         });
       }
 
-      // Le pas court a chaque fin de tour : sans marque, il laisse a
-      // `startEnemyTurn` l ouverture d aujourd hui.
+      // Le pas court a chaque fin de tour : il ne fait que frapper, et
+      // `startEnemyTurn` ouvre la phase.
       test('sans marque, le pas n ecrit rien', () {
         fight([foe('A', armor: 5)]);
         final combatThen = combat.currentState;
@@ -1462,6 +1476,7 @@ void main() {
         run.addStatus(EffectResolver.createStatus('vulnerable', 2, 3)!);
         markHero(40, 1);
         fight([foe('A')]);
+        combat.startEnemyTurn();
 
         expect(combat.strikeNextMark(), isTrue);
 
@@ -1479,6 +1494,7 @@ void main() {
         markHero(5, 2);
         markHero(20, 1);
         fight([foe('A')]);
+        combat.startEnemyTurn();
 
         expect(combat.strikeNextMark(), isTrue);
         expect(hero().currentPv, 90);
@@ -1494,6 +1510,7 @@ void main() {
         markHero(10, 1);
         markHero(20, 1);
         fight([foe('A')]);
+        combat.startEnemyTurn();
 
         expect(combat.strikeNextMark(), isTrue);
         expect(run.currentState.isDead, isTrue);
@@ -1515,7 +1532,7 @@ void main() {
         combat.cleanDeadEnemies();
         expect(combat.currentState.enemies.single.id, 'B');
 
-        combat.startEnemyTurn();
+        runEnemyPhaseStart(combat);
 
         expect(hero().currentPv, 60);
       });
@@ -2189,6 +2206,96 @@ void main() {
       expect(announced[1], same(rage[1]));
       expect(announced[2], same(rage[0]));
       expect(byId('O').intentStep, 1);
+    });
+
+    // Une décision du propriétaire (M44, B189) : ce test ne se modifie
+    // qu'avec son accord.
+    test('avec keepStep, le cycle garde son pas au passage, et l annoncee se '
+        'joue (B189)', () {
+      /// Joue [card] après [turns] tours, puis rend les deux annonces d'après.
+      ({int lost, List<EnemyIntent?> next}) crossed(
+        EnemyData data, {
+        required int turns,
+        required CardInstance card,
+      }) {
+        start();
+        pose([combat.rollIntent(instance(data, id: 'O'))]);
+        for (var turn = 0; turn < turns; turn++) {
+          runEnemyPhase(combat);
+          combat.endEnemyTurn();
+        }
+        final announced = byId('O').currentIntent;
+        play(card);
+        expect(byId('O').currentIntent, same(announced));
+        final before = heroPv();
+        runEnemyPhase(combat);
+        final lost = before - heroPv();
+        final next = <EnemyIntent?>[];
+        for (var turn = 0; turn < 2; turn++) {
+          combat.endEnemyTurn();
+          next.add(byId('O').currentIntent);
+          runEnemyPhase(combat);
+        }
+        return (lost: lost, next: next);
+      }
+
+      EnemyData twoSteps(List<EnemyPhaseData> phases) => EnemyData(
+            id: 'deux_pas_test',
+            maxHp: 100,
+            baseDamage: 1,
+            spritePath: 'deux_pas_test.png',
+            intents: [attackIntent(4), attackIntent(14)],
+            phases: phases,
+          );
+      final fifty = phaseTest(
+        below: 50,
+        intents: [attackIntent(5), attackIntent(15)],
+        keepStep: true,
+      );
+      final kept = twoSteps([fifty]);
+
+      // Le petit coup annoncé se joue, le gros de la liste neuve suit ; et
+      // l'inverse un tour plus tard.
+      final small = crossed(kept, turns: 0, card: strike(60));
+      expect(small.lost, 4);
+      expect(small.next[0], same(fifty.intents[1]));
+      expect(small.next[1], same(fifty.intents[0]));
+      final big = crossed(kept, turns: 1, card: strike(60));
+      expect(big.lost, 14);
+      expect(big.next[0], same(fifty.intents[0]));
+      expect(big.next[1], same(fifty.intents[1]));
+
+      // Deux seuils d'un coup : le pas tient si chaque phase franchie le
+      // garde, et repart du début dès que l'une ne le garde pas.
+      final twenty = phaseTest(
+        below: 20,
+        intents: [attackIntent(6), attackIntent(16)],
+        keepStep: true,
+      );
+      final reset = phaseTest(
+        below: 50,
+        intents: [attackIntent(5), attackIntent(15)],
+      );
+      final both =
+          crossed(twoSteps([fifty, twenty]), turns: 0, card: strike(90));
+      expect(both.next[0], same(twenty.intents[1]));
+      final broken =
+          crossed(twoSteps([reset, twenty]), turns: 0, card: strike(90));
+      expect(broken.next[0], same(twenty.intents[0]));
+
+      // L'ouverture de la phase quittée ne compte pas dans le pas gardé.
+      final opened = EnemyPhaseData(
+        below: 50,
+        opening: [attackIntent(9)],
+        intents: [attackIntent(5), attackIntent(15)],
+      );
+      final past =
+          crossed(twoSteps([opened, twenty]), turns: 0, card: strike(60));
+      expect(past.next[0], same(opened.opening.single));
+      expect(past.next[1], same(opened.intents[0]));
+      play(strike(30));
+      combat.endEnemyTurn();
+      expect(byId('O').currentIntent, same(twenty.intents[1]));
     });
 
     test('le Feu en debut de phase ennemie fait passer, l annoncee se joue, '

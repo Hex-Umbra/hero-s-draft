@@ -1,0 +1,11 @@
+{
+  "id": "roi_cotes",
+  "name_en": "Ribs",
+  "name_fr": "Côtes",
+  "feminine_fr": true,
+  "maxHp": 8,
+  "baseDamage": 0,
+  "spritePath": "assets/data/enemies/roi_cotes/sprite.png",
+  "shadowPath": "assets/data/enemies/roi_cotes/sprite_shadow.png",
+  "summonedOnly": true
+}

@@ -73,6 +73,7 @@ jets des traits, celui de l'écho.
 > | `apply_status` (`mark`) → héros *(vague 9)* | `ApplyStatusStrategy`, branche `hero` | `DamagePipeline.weakened` sur la valeur effective, puis `createStatus` et `RunController.addStatus` : le montant est figé ([ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) |
 > | `wind_up` → soi *(vague 9)*, `countdown` → soi *(vague 10)* | `AnnounceStrategy` | aucune : l'élan et le compte à rebours ne font qu'annoncer |
 > | `devour` → allié *(vague 10)* | `DevourStrategy` | `CombatController.devour` : les PV courants de la proie, retirée sans mort ([ADR-140](../_adr/ADR-140-les-boss.md)) |
+> | `bury` → héros, après un coup *(vague 2 des biomes)* | `BuryStrategy` | `CombatController.buryMarkedCard(casterId)` : la carte marquée part dans la fosse ([ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md)) |
 >
 > Les types admis sont ceux de `EnemyEffect.castable`, la table de ce qu'un ennemi porte ; un test
 > vérifie que chaque ligne a sa stratégie et chaque stratégie sa ligne. Le chemin des cartes n'avait

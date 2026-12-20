@@ -7,7 +7,8 @@ sprite a plat dans .work/<nom>_grille.png. En plus de la grille ordinaire :
 - le corps est au milieu du canevas, et non la boite de l'image, que la cloche ou la pelle decentre ;
 - l'ombre est posee boss par boss : sous les pieds, et sous la cloche qui pend ;
 - les trois cartes du Fossoyeur ont chacune leur calque, au-dessus d'une terre nue (fossoyeur_sans_cartes.png) ;
-- les trois os du Roi sortent dans roi_exhume_os.aseprite, un calque chacun, a l'echelle et sur la palette du Roi.
+- les trois os du Roi sortent dans roi_exhume_os.aseprite, un calque chacun, son ombre juste dessous, a l'echelle et
+  sur la palette du Roi.
 """
 import argparse
 import math
@@ -26,6 +27,13 @@ BOSS = {
     "fossoyeur": dict(hauteur=423, milieu=11, ombres=[(15, -17, 105, 11, 170), (15, -16, 142, 17, 90)]),
     "sonneur_glas": dict(hauteur=449, milieu=0, ombres=[(0, -4, 104, 10, 170), (0, -3, 146, 14, 90), (166, -5, 62, 7, 80)]),
     "roi_exhume": dict(hauteur=461, milieu=-4, ombres=[(0, -17, 128, 15, 170), (0, -15, 176, 21, 90)]),
+}
+# ombres des os : (x depuis le milieu de l'os, y depuis son bas, demi-largeur, demi-hauteur, opacite) ; elles tiennent
+# dans le cadre ou export_jeu.py decoupe l'os (--tete)
+OS = {
+    "Crâne": [(-11, -5, 29, 5, 170), (-11, -4, 39, 7, 90)],
+    "Côtes": [(0, -6, 50, 6, 170), (0, -5, 72, 8, 90)],
+    "Épée": [(2, -4, 22, 4, 170), (2, -3, 38, 6, 90)],
 }
 
 
@@ -105,10 +113,11 @@ def main(nom):
         bords = [0] + [x + 4 for x in coupes] + [taille[0]]
         assert len(bords) == 4, f"trois os attendus, {len(bords) - 1} trouves"
         morceaux = []
-        for n, x0, x1 in zip(("Crâne", "Côtes", "Épée"), bords, bords[1:]):
+        for n, x0, x1 in zip(OS, bords, bords[1:]):
             c = Image.new("RGBA", taille, (0, 0, 0, 0))
             c.paste(entier.crop((x0, 0, x1, taille[1])), (x0, 0))
-            morceaux.append((n, c))
+            x0, _, x1, bas = c.getbbox()
+            morceaux += [(f"{SHADOW} {n}", ombre(taille, (x0 + x1) / 2, bas, OS[n], sombre)), (n, c)]
         write("roi_exhume_os_grille", morceaux, os.path.join(dossier, "roi_exhume_os.aseprite"), [n for n, _ in morceaux], palette)
         entier.save(work("roi_exhume_os_grille.png"))
         print("les os :", ", ".join(f"{n} {im.getbbox()}" for n, im in morceaux))

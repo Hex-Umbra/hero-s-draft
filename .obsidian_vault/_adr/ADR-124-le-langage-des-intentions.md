@@ -42,6 +42,8 @@ une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR n
 
 **Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : la table `castable` gagne `countdown` (le compte à rebours d'une éclosion) et `devour` → `ally` ; `armor` → `self` s'admet aussi en complément d'un coup unique ; une intention porte `needs: armor` et `skipUnless`.
 
+**Complété le 2026-12-20 par [ADR-145](ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md)** (vague 2 du chantier des biomes) : la table `castable` gagne `bury`, complément d'un coup, et un `damage` peut porter `perBuried`.
+
 ### Contexte
 
 Une intention ennemie était un couple `type` + `value` (`IntentType` : `attack`, `defend`, `buff`),

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les gestes des trois boss</title>
+<meta name="claude:search" content="Maquette animée, en français, des trois boss du Cimetière de Hero's Draft : six scènes de combat en pixel art à rejouer (carte enterrée, carte déterrée, glas, chute, relèvement et défaite du Roi), puis la marque grise et les fiches des boss et des os.">
+<style>
+:root{color-scheme:light dark;--bg:#efe6cf;--deep:#e3d7b8;--ink:#2a2213;--mut:#65583a;--or:#7a5a12;--or-ink:#fff8e4;--line:#bfae84}
+@media(prefers-color-scheme:dark){:root{--bg:#2a2419;--deep:#1c1811;--ink:#f3ead2;--mut:#c6b993;--or:#cfb469;--or-ink:#201a0d;--line:#50452f}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(23px,2.6vw,32px)}h3{font-size:21px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(24px,3vw,40px) max(16px,calc((100% - 1280px)/2))}
+.b>*+*{margin-top:16px}
+.b:nth-of-type(even),header.b{background:var(--deep)}
+.tete{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+.tete>div{flex:1 1 300px}.tete p{margin-top:6px;max-width:100ch}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 20px;border:1px solid var(--or);background:var(--or);color:var(--or-ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.note{color:var(--mut)}
+
+/* l'ecran de combat : 16:9, et cadre sur l'action quand la page est etroite */
+.vue{container-type:inline-size;overflow:hidden;background:#0c1220}
+.jeu{--W:max(100cqw,780px);position:relative;width:var(--W);aspect-ratio:16/9;margin-left:clamp(100cqw - var(--W),50cqw - var(--f,.5)*var(--W),0px);container-type:inline-size;overflow:hidden;font:600 max(1.25cqw,11px)/1.1 "Segoe UI",system-ui,sans-serif;color:#fff;text-shadow:0 0 .25cqw #000,0 0 .25cqw #000}
+.jeu div,.jeu>img,.tr>img{position:absolute}
+.tr{inset:0}
+.jeu .fond{inset:0;width:100%;height:100%;image-rendering:pixelated}
+.sp{display:block;height:auto}
+.jeu .nom{left:0;right:0;top:.35cqw;text-align:center;color:#ffecb3;font-size:max(1.25cqw,12px)}
+.jeu .pv{left:34.4%;width:31.2%;top:2cqw;height:max(1.75cqw,15px);background:#101010cc;border:.1cqw solid #666;border-radius:.4cqw;overflow:hidden}
+.pv i,.bar i,.jauge i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8b0000,#ff6b6b)}
+.pv b,.bar b,.jauge b{position:absolute;inset:0;display:grid;place-items:center;line-height:1}
+.jeu .cran{left:50%;top:calc(2.05cqw + max(1.75cqw,15px));border:.45cqw solid transparent;border-bottom-color:#ffecb3;border-top:0;transform:translateX(-50%)}
+.jeu .pips{left:66.4%;top:1.9cqw;display:flex;gap:.4cqw}
+.jeu .statut{right:66.4%;left:auto}
+@container (max-width:780.5px){#enterre .pips,#deterre .pips{left:auto;right:34.4%;top:4.7cqw}}
+.jeu .pip{position:static;display:flex;align-items:center;gap:.3cqw;background:#0d0a14;border:.14cqw solid;border-radius:.5cqw;padding:.12cqw .55cqw;font-size:max(1.35cqw,12px)}
+.pip svg{width:max(1.2cqw,11px);height:max(1.2cqw,11px);fill:currentColor}
+.coup{color:#ff7b7b}.pelle{color:#e0a85a}.bouc{color:#7cc7ff}.temps{color:#ffbf40}
+.jeu .fosse{left:21.5%;top:31.5%;width:18.5%}
+.fosse .tt{position:static;text-align:center;margin-bottom:.4cqw}
+.trous{position:static!important;display:flex;gap:.5cqw;justify-content:center}
+.trou{position:relative!important;width:5cqw;height:7.57cqw;border-radius:.4cqw;background:#120c08d9;box-shadow:inset 0 0 1cqw #000,0 0 0 .12cqw #5b4128}
+.jauge{position:relative!important;height:max(1.5cqw,14px);margin-top:.6cqw;background:#101010cc;border:.1cqw solid #666;border-radius:.4cqw;overflow:hidden;font-size:max(1.05cqw,10px)}
+.jauge i{background:#a8702c}
+.jeu .carte{left:0;top:0;width:8.4cqw;height:12.72cqw;margin:-6.36cqw 0 0 -4.2cqw;will-change:transform}
+.carte img{display:block;width:100%;height:100%}
+.marque{position:absolute;left:50%;top:-1.5cqw;transform:translateX(-50%);color:#201407;background:#f0b45c;border-radius:50%;width:2.5cqw;height:2.5cqw;display:grid;place-items:center;box-shadow:0 0 1.2cqw #f0b45c}
+.marque svg{width:1.7cqw;height:1.7cqw;fill:currentColor}
+.jeu .cloche{left:53%;top:27.5%;width:11.2%;text-align:center}
+.cloche b{display:block;font-size:3.1cqw;color:#fff3c9}.cloche.pres b{color:#ff8a6b}
+.cloche .pts{position:static;display:flex;justify-content:center;gap:.28cqw;margin-top:.3cqw}
+.pts i{flex:none;width:.75cqw;height:.75cqw;border-radius:50%;background:#1a1408;border:.1cqw solid #ffd071}.pts i.on{background:#ffd071}
+.cloche.pres .pts i{border-color:#ff8a6b}.cloche.pres .pts i.on{background:#ff8a6b}
+.jeu .arm{left:43.2%;top:70%}
+.jeu .cri{left:0;right:0;text-align:center;font-size:2.4cqw;color:#ffcf7a}
+.jeu .nb{text-align:center;width:12cqw;margin-left:-6cqw;font-size:1.9cqw;font-weight:700;color:#ff6b6b}
+.jeu .os{width:10.4cqw;margin-left:-5.2cqw;bottom:51.8%;text-align:center}
+.os .pile{position:static;display:grid;justify-items:center;gap:.35cqw;margin-bottom:.4cqw}
+.os .et{background:#101010cc;border-radius:.3cqw;padding:.1cqw .5cqw}
+.os .bar{position:relative;width:8.6cqw;height:max(1.35cqw,13px);background:#101010cc;border:.1cqw solid #666;border-radius:.35cqw;overflow:hidden;font-size:max(1.05cqw,10px)}
+.os .corps{position:relative}.os .corps img{position:relative;display:block;margin:auto;height:auto}
+.os .omb{left:8%;right:8%;bottom:-.45cqw;height:1.1cqw;border-radius:50%;background:#0a0d16a0}
+.jeu .eclat{left:0;top:0}
+.jeu .prix{inset:0;background:#000000d9;display:grid;align-content:center;justify-items:center;gap:4.4cqw;text-shadow:none}
+.prix .tp{position:static;color:#ffffffb3;font-size:max(1.1cqw,12px);font-weight:700;letter-spacing:.18em}
+.prix .roue{position:relative;width:100%;height:17cqw}
+.rel{left:50%;top:0;width:max(11.5cqw,130px);height:max(16.7cqw,150px);margin-left:calc(max(11.5cqw,130px)/-2);border-radius:1.2cqw;background:#2a2a3d;border:2px solid #8e8e9366;padding:.8cqw;display:grid;grid-template-rows:auto 1fr auto auto;text-align:center;font-size:max(.85cqw,11px)}
+.rel span{display:block}.rel .q{display:flex;justify-content:space-between;color:#8e8e93;font-size:max(.6cqw,10px)}.rel .e{font-size:3.4cqw;align-self:center;line-height:1.2}.rel .d{color:#ffffffb3;padding:.5cqw 0}
+
+/* la marque, en grand */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:clamp(20px,6vw,90px)}
+.duo figure{margin:0;text-align:center}
+.duo .g{position:relative;container-type:inline-size;margin-top:34px}
+.duo .g img{display:block;width:100%;height:auto}
+.duo .marque{top:-17.8cqw;width:29.8cqw;height:29.8cqw;box-shadow:0 0 14cqw #f0b45c}.duo .marque svg{width:20cqw;height:20cqw}
+.marque.gris{color:#1b1b1f;background:#9c9ca3;box-shadow:none!important}
+.duo figcaption{margin-top:12px;font-weight:600}
+
+/* les fiches : les mesures et les couleurs de celle du jeu */
+.fiches{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.fi{width:310px;max-width:100%;padding:13px 15px;border-radius:12px;border:1.5px solid #ffd74064;background:#1e1e2cf5;box-shadow:0 4px 8px #0009;color:#c9c9d6;font:12px/1.35 Roboto,"Segoe UI",system-ui,sans-serif}
+.fi>*{margin:5px 0 0}.fi>:first-child{margin:0}
+.fi hr{border:0;border-top:1px solid #ffffff1f;margin:6px 0}.fi hr+*{margin-top:0}
+.fi .ti{color:#ffd740;font-size:14px;font-weight:700;letter-spacing:.5px}
+.fi .ba{position:relative;height:20px;border-radius:6px;background:#000000c8;color:#fff;font-weight:700}
+.fi .ba i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#8b0000,#e74c3c,#ff7675)}
+.fi .ba i+i{background:linear-gradient(90deg,#448aff73,#40c4ffa6)}
+.fi .ba b{position:absolute;inset:0;display:grid;place-items:center;text-shadow:1px 1px 2px #000}
+.fi .ba u{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:4px solid transparent;border-top:0;border-bottom:5px solid #ffecb3}
+.fi .ch{display:flex;gap:18px;font-weight:700;color:#ff5252;margin-top:8px}.fi .ch span{display:flex;align-items:center;gap:4px;color:#00e5ff}.fi .ch svg{width:12px;height:12px;fill:#2196f3}
+.fi .se{color:#8e8e9c;font-weight:700;letter-spacing:1px}
+.fi .in{display:flex;align-items:center;color:#fff;font-weight:700}
+.fi .pa{display:flex;align-items:center;gap:4px;margin:2px 8px 2px 6px;padding:2px 6px;border-radius:6px;border:1px solid;font-weight:700}.fi .pa svg{width:14px;height:14px;fill:currentColor}
+.p3{color:#ff5a4a;background:#c0392b33;border-color:#c0392b99!important}.p1{color:#ff7675;background:#ff767514;border-color:#ff76753c!important}
+.fi .tr1{color:#69f0ae;font-weight:700}.fi .tr1+p{margin:0}
+.avant{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:760px}
+.avant h3{font-size:17px;margin-bottom:8px}.avant .fi{width:auto}
+@media(max-width:700px){.avant{grid-template-columns:minmax(0,1fr)}.fiches .fi{width:100%}}
+</style></head><body>
+<header class="b"><h1>Les gestes des trois boss</h1>
+<p>Six moments du Cimetière et sept fiches, confirmés par le propriétaire le 20/12 (M50). Les chiffres sont ceux de l’acte 2.</p></header>
+<main id="scenes"></main>
+<section class="b"><h2>La marque du Fossoyeur</h2>
+<p>Gelé, il n’enterre rien : sa marque deviendrait grise.</p>
+<div class="duo">
+<figure><div class="g"><img src="img/eclat.webp" alt="Éclat de bouclier, marque orange"><div class="marque"><svg viewBox="0 0 24 24"><use href="#pelle"/></svg></div></div><figcaption>Normale</figcaption></figure>
+<figure><div class="g"><img src="img/eclat.webp" alt="Éclat de bouclier, marque grise"><div class="marque gris"><svg viewBox="0 0 24 24"><use href="#pelle"/></svg></div></div><figcaption>Fossoyeur gelé</figcaption></figure></div></section>
+<section class="b"><h2>La phrase de « Déterrer »</h2>
+<p>Celle d’aujourd’hui peut laisser croire que c’est le héros qui perd les PV.</p>
+<div class="avant"><div><h3>Aujourd’hui</h3><div class="fi"><p class="tr1">⛏️ Déterrer : 34</p><p>Perdre 34 PV ou Armure pendant votre tour lui fait rendre la dernière carte enterrée, une fois par tour.</p></div></div>
+<div><h3>Proposée</h3><div class="fi"><p class="tr1">⛏️ Déterrer : 34</p><p>S’il perd 34 PV et Armure réunis pendant votre tour, il rend la dernière carte enterrée, une fois par tour.</p></div></div></div></section>
+<section class="b"><h2>Les fiches du Fossoyeur et du Sonneur</h2><p>Le Fossoyeur est ici sous 50 % de ses PV, trois cartes dans la fosse.</p><div class="fiches" id="f1"></div></section>
+<section class="b"><h2>La fiche du Roi</h2><p>D’abord avant sa chute, puis relevé avec ses trois os entiers.</p><div class="fiches" id="f2"></div></section>
+<section class="b"><h2>Les fiches des trois os</h2><p>Chacune dit ce que le briser enlève au Roi.</p><div class="fiches" id="f3"></div></section>
+<section class="b"><p class="note"><b>Le son :</b> aucun son de cloche n’existe, le glas emploierait celui d’un coup d’ennemi.</p></section>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="coup" d="M14 1 4 14h6l-2 9L20 9h-7z"/>
+<path id="pelle" d="M15 1l8 8-2 2-2.6-2.6-6.8 6.8 1.8 1.8-5 5.5L1 23l.5-7.4L7 10.600l1.800 1.800 6.800-6.800L13 3z"/>
+<path id="bouc" d="M12 1 3 4v7c0 6 4 10 9 12 5-2 9-6 9-12V4z"/>
+<path id="temps" d="M5 1h14v3l-5 8 5 8v3H5v-3l5-8-5-8z"/>
+<path id="eclair" d="M7 2v11h3v9l7-12h-4l4-8z"/>
+<path id="marteau" d="M1 21h12v2H1zM5.245 8.070l2.830-2.827 14.140 14.142-2.828 2.828zM12.317 1l5.657 5.656-2.830 2.830-5.654-5.660zM3.825 9.485l5.657 5.657-2.828 2.828-5.657-5.657z"/></defs></svg>
+<script>
+const CALME=matchMedia('(prefers-reduced-motion: reduce)');
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${n}"/></svg>`,pip=(n,v)=>`<div class="pip ${n}">${ic(n)}${v}</div>`;
+
+/* --- le temps : p = avancement de 0 a 1 ; tout est une fonction du temps de la scene --- */
+const p=(t,a,d)=>Math.max(0,Math.min(1,(t-a)/d)),mix=(a,b,k)=>a+(b-a)*k;
+const vite=k=>k*k*k,doux=k=>1-(1-k)**3,aller=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
+const rebond=k=>{const n=7.5625,d=2.75;return k<1/d?n*k*k:k<2/d?n*(k-=1.5/d)*k+.75:k<2.5/d?n*(k-=2.25/d)*k+.9375:n*(k-=2.625/d)*k+.984375};
+/* le coup d'un ennemi : recul, frappe a 0,2 s, retour a 0,35 s */
+const elan=(t,a)=>{const u=t-a;return u<=0||u>=.35?0:u<.12?-1.5*doux(u/.12):u<.2?mix(-1.5,2.9,vite((u-.12)/.08)):2.9*(1-rebond((u-.2)/.15))};
+const secousse=(t,a,f,d=.3)=>{const u=t-a;if(u<0||u>d)return[0,0];const k=(1-u/d)**1.5*f;return[Math.sin(u*95)*k,Math.cos(u*78)*k*.8]};
+const pose=(e,x=0,y=0,s=1,r=0)=>e.style.transform=`translate(${x.toFixed(3)}cqw,${y.toFixed(3)}cqw) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+const op=(e,o)=>e.style.opacity=o;
+
+function scene(racine,o){
+  racine.innerHTML=`<img class="fond" src="img/fond.png" alt=""><div class="tr"><img class="fond" src="img/fond.png" alt=""></div>`;
+  const tr=racine.querySelector('.tr'),S={t:0,tr,faits:[]};
+  S.mets=(html,ou=tr)=>{ou.insertAdjacentHTML('beforeend',html);return ou.lastElementChild};
+  S.sprite=(n,x,y,w,pied='50% 100%')=>S.mets(`<img class="sp" src="img/${n}.png" alt="" style="left:${x/19.2}%;top:${y/10.8}%;width:${w/19.2}cqw;transform-origin:${pied}">`);
+  S.boss=(nom,max,pips,cran=1)=>{const b=S.mets(`<div style="inset:0"><div class="nom">${nom}</div><div class="pv"><i></i><b></b></div>${cran?'<div class="cran"></div>':''}<div class="pips">${pips}</div></div>`);
+    b.pv=v=>{b.querySelector('i').style.width=v/max*100+'%';b.querySelector('b').textContent=v+'/'+max};return b};
+  /* une carte : sa place dans la main, i sur n */
+  S.carte=(n,marque)=>S.mets(`<div class="carte"><img src="img/${n}.webp" alt="">${marque?`<div class="marque">${ic('pelle')}</div>`:''}</div>`);
+  S.main=(i,n)=>{const d=i-(n-1)/2;return[50+d*7.6,56.25+3.4+Math.abs(d)*.25-6.36+Math.abs(d)*.25,1,d*4]};
+  S.entre=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k));
+  S.joue=(e,de,t,a,vers)=>{/* recul de 0,1 s, frappe de 0,15 s */const k1=doux(p(t,a,.1)),k2=vite(p(t,a+.1,.15)),d=[de[0],de[1]+2.1*k1,de[2],de[3]];pose(e,...S.entre(d,[vers[0],vers[1],1,0],k2).map((v,i)=>i===2?v*(1-p(t,a+.25,.05)):v));op(e,t>=a+.3?0:1)};
+  S.cri=(txt,y)=>{const e=S.mets(`<div class="cri" style="top:${y}%">${txt}</div>`);return(t,a,d=1.2)=>{const k=p(t,a,.15);op(e,t<a?0:k*(1-p(t,a+d,.3)));e.style.transform=`scale(${CALME.matches?1:mix(1.5,1,doux(k))})`}};
+  S.nb=(txt,x,y,c)=>{const e=S.mets(`<div class="nb" style="left:${x}%;top:${y}%;${c?'color:'+c:''}">${txt}</div>`);return(t,a)=>{const k=p(t,a,1.2);op(e,t<a||k>=1?0:1-vite(k));pose(e,0,-4*doux(k))}};
+  S.eclats=(n,x,y,coul,f=1,graine=1)=>{let g=graine*7919;const h=()=>(g=(g*16807)%2147483647)/2147483647;
+    const l=Array.from({length:n},()=>{const s=.28+h()*.5,a=-Math.PI*(.12+.76*h()),v=(11+h()*21)*f;return{e:S.mets(`<div class="eclat" style="width:${s}cqw;height:${s}cqw;background:${coul[Math.floor(h()*coul.length)]}"></div>`),x:x+(h()-.5)*5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,d:.45+h()*.35}});
+    return(t,a)=>{const u=t-a;for(const q of l){const v=!CALME.matches&&u>=0&&u<q.d;op(q.e,v?1-vite(u/q.d):0);if(v)pose(q.e,q.x+q.vx*u,Math.min(y+1.6,y+q.vy*u+45*u*u))}}};
+  S.touche=(e,t,a)=>{const k=t<a?0:t<a+.08?p(t,a,.08):1-rebond(p(t,a+.08,.3));e.style.scale=1+.07*k;e.style.filter=t>=a&&t<a+.12?'brightness(1.7)':''};
+  S.os=(n,nom,x,w,max)=>{const e=S.mets(`<div class="os" style="left:${x}%"><div class="pile"><span class="et">${nom}</span><div class="pip temps" hidden>${ic('temps')}<span></span></div><div class="bar"><i></i><b></b></div></div><div class="corps"><div class="omb"></div><img class="sp" src="img/${n}.png" alt="" style="width:${w/19.2}cqw"></div></div>`);
+    e.pile=e.querySelector('.pile');e.im=e.querySelector('img');e.ombre=e.querySelector('.omb');
+    e.pv=v=>{const c=v<=0;e.querySelector('.et').textContent=c?'Brisé':nom;e.querySelector('.bar').style.display=c?'none':'';e.querySelector('.bar i').style.width=v/max*100+'%';e.querySelector('.bar b').textContent=v+'/'+max;e.im.style.filter=c?'grayscale(1)':'';e.im.style.opacity=c?.28:1;e.ombre.style.opacity=c?.35:1};
+    e.sablier=n=>{const s=e.querySelector('.temps');s.style.display=n?'':'none';s.hidden=false;s.lastElementChild.textContent=n};
+    e.sablier(0);e.pv(max);return e};
+  S.trembler=(t,...l)=>{let x=0,y=0;for(const[a,f]of l){const s=secousse(t,a,f);x+=s[0];y+=s[1]}pose(tr,CALME.matches?0:x,CALME.matches?0:y)};
+  const rendre=o.monter(S);
+  S.voir=t=>{S.t=t;rendre(t)};
+  S.jouer=()=>{cancelAnimationFrame(S.r);clearTimeout(S.h);
+    if(CALME.matches){let i=0;const suite=()=>{S.voir(o.pas[i]);if(++i<o.pas.length)S.h=setTimeout(suite,1500)};return suite()}
+    const t0=performance.now(),tic=n=>{const t=(n-t0)/1000;S.voir(Math.max(0,Math.min(t,o.duree)));if(t<o.duree)S.r=requestAnimationFrame(tic)};S.r=requestAnimationFrame(tic)};
+  S.voir(CALME.matches?o.pas[0]:0);return S}
+
+const TERRE=['#6b4a30','#8a6140','#4a3322','#a87b52'],PIERRE=['#8fa78f','#6d8a80','#49636a','#b9c9a6'],OS=['#e8debb','#cdbf98','#ab9a78'],OR=['#ffd071','#e2c781','#b0914c'];
+const CORPS=[50,20];
+const fosseHtml=`<div class="fosse"><div class="tt">La fosse</div><div class="trous"><div class="trou"></div><div class="trou"></div><div class="trou"></div></div><div class="jauge"><i></i><b></b></div></div>`;
+/* le centre d'un trou, mesure a l'ecran : le titre de la fosse n'a pas la meme hauteur partout */
+const centre=(S,i)=>{const j=S.tr.parentElement.getBoundingClientRect(),r=S.tr.getBoundingClientRect(),q=S.tr.querySelectorAll('.trou')[i].getBoundingClientRect(),u=j.width/100;return[(q.left+q.width/2-r.left)/u,(q.top+q.height/2-r.top)/u]};
+const PETIT=5/8.4;
+
+const SCENES=[
+{id:'enterre',titre:'La carte enterrée',phrase:'La carte marquée, gardée en main, tombe dans la fosse juste après son coup.',f:.435,duree:4.6,pas:[0,4.2],alt:'Le Fossoyeur face au Paladin, la fosse à gauche',
+ monter(S){const boss=S.sprite('fossoyeur',761,104,398),hero=S.sprite('paladin',870,606,180),b=S.boss('Fossoyeur',184,pip('coup',6)+pip('pelle',1));b.pv(152);
+  const fo=S.mets(fosseHtml),ja=fo.querySelector('.jauge');ja.querySelector('i').style.width=32/.34+'%';ja.querySelector('b').textContent='32 / 34 ce tour';
+  const terre=S.eclats(16,25.25,24.5,TERRE,.8,3),coup=S.eclats(10,49.8,33,PIERRE,.8,5),c=[S.carte('concentration'),S.carte('pacte')],m=S.carte('eclat',1),mq=m.querySelector('.marque'),cri=S.cri('Enterrée !',47),nb=S.nb('−6',56,60);
+  const fin=.9,dash=fin+1,choc=dash+.2,chute=choc+.1,pose1=chute+.32;
+  return t=>{const[x,y]=centre(S,0);
+   c.forEach((e,i)=>{const k=aller(p(t,fin+i*.05,.35));pose(e,...S.entre(S.main(i?2:0,3),[97,55,.35,25],k));op(e,1-p(t,fin+.25+i*.05,.12))});
+   if(t<chute){const k=aller(p(t,fin+.03,.35));pose(m,...S.entre(S.main(1,3),[97,55,.35,25],k));op(m,1-p(t,fin+.28,.12));m.style.filter='';op(mq,1)}
+   else{const k=vite(p(t,chute,pose1-chute));const u=p(t,pose1,.22),ec=Math.sin(u*Math.PI);pose(m,x,mix(y-11,y,k)+.25*ec,mix(PETIT*1.35,PETIT,k),mix(-14,0,k));op(m,p(t,chute,.06));m.style.filter=`brightness(${mix(1,.72,p(t,pose1,.3))})`;op(mq,1-p(t,pose1,.12))}
+   op(ja,t<fin?1:0);pose(boss,0,CALME.matches?0:elan(t,dash));S.touche(hero,t,choc);coup(t,choc);terre(t,pose1);nb(t,choc);cri(t,pose1);S.trembler(t,[choc,.45],[pose1,.5])}}},
+{id:'deterre',titre:'La carte déterrée',phrase:'Il a perdu assez de PV dans le tour : la dernière carte enterrée revient dans la main.',f:.435,duree:3.6,pas:[0,3.4],alt:'Une carte sort de la fosse et revient dans la main',
+ monter(S){const boss=S.sprite('fossoyeur',761,104,398);S.sprite('paladin',870,606,180);const b=S.boss('Fossoyeur',184,pip('coup',20));
+  const fo=S.mets(fosseHtml),ja=fo.querySelector('.jauge'),terre=S.eclats(18,25.25,24.5,TERRE,1,9),coup=S.eclats(8,50,20,OS,.7,4),r=[S.carte('concentration'),S.carte('pacte')],j=S.carte('frappe'),m=S.carte('eclat'),cri=S.cri('Déterrée !',47),nb=S.nb('−6',57,18);
+  const a=.9,choc=a+.25,sort=choc+.25,vol=sort+.16,arr=vol+.5;
+  return t=>{const[x,y]=centre(S,0),v=t>=choc?38:32;b.pv(t>=choc?114:120);ja.querySelector('i').style.width=Math.min(100,v/.34)+'%';ja.querySelector('b').textContent=v+' / 34 ce tour';
+   const k=aller(p(t,a+.1,.35));r.forEach((e,i)=>pose(e,...S.entre(S.main(i+1,3),S.main(i,3),k)));
+   S.joue(j,S.main(0,3),t,a,CORPS);
+   if(t<vol){const u=p(t,sort,.16);pose(m,x+(u&&u<1?Math.sin(u*25)*.12:0),y+.35*Math.sin(u*Math.PI),PETIT);m.style.filter=`brightness(${mix(.72,1,u)})`}
+   else{const q=p(t,vol,.5),e=aller(q),d=S.entre([x,y,PETIT,0],S.main(2,3),e);d[1]-=13*Math.sin(q*Math.PI)*(1-.35*q);d[3]+=-10*Math.sin(q*Math.PI);pose(m,...d);m.style.filter=''}
+   S.touche(boss,t,choc);coup(t,choc);terre(t,vol);nb(t,choc);cri(t,vol);S.trembler(t,[choc,.2],[vol,.45])}}},
+{id:'glas',titre:'Le glas',phrase:'À la dixième carte, la cloche balance, le Sonneur s’élance, et le coup tombe aussitôt.',f:.565,duree:4.6,pas:[0,1.95,4.4],alt:'Le Sonneur de glas face à la Mage, le compte sur sa cloche',
+ monter(S){const gr=S.mets('<div style="inset:0"></div>');const co=S.mets(`<img class="sp" src="img/sonneur.png" alt="" style="position:absolute;left:${696/19.2}%;top:${78/10.8}%;width:27.5cqw">`,gr),cl=S.mets(`<img class="sp" src="img/cloche.png" alt="" style="position:absolute;left:${1028/19.2}%;top:${219/10.8}%;width:10cqw;transform-origin:${(410-332)/1.92}% 1%">`,gr);gr.style.transformOrigin='50% 49%';
+  const hero=S.sprite('mage',876,606,168),b=S.boss('Sonneur de glas',170,pip('coup','3×2'));
+  const n=S.mets(`<div class="cloche pres"><b></b><div class="pts">${'<i></i>'.repeat(10)}</div></div>`),arm=S.mets(`<div class="arm">${pip('bouc','<span>12</span>')}</div>`);
+  const or=S.eclats(14,58.6,23,OR,1,6),ch=S.eclats(16,49.8,36,PIERRE,1.1,8),os=S.eclats(8,50,20,TERRE,.7,2),main=S.carte('eclat'),j=S.carte('sang'),cri=S.cri('Le glas sonne !&ensp;−13 PV',49.5),nb=S.nb('−8',56.5,14),nh=S.nb('−13',57,60);
+  const a=.9,carte=a+.25,dash=carte+.3,choc=dash+.2,muet=choc+1;
+  return t=>{b.pv(t>=carte?112:120);const c=t>=carte?10:9,tu=t>=muet;n.className='cloche'+(tu?'':' pres');n.firstElementChild.textContent=tu?'se tait':c+'/10';n.lastElementChild.style.display=tu?'none':'';[...n.lastElementChild.children].forEach((e,i)=>e.className=i<c?'on':'');
+   const u=t-carte,ba=CALME.matches||u<0?0:16*Math.sin(u*2*Math.PI/.75)*Math.exp(-u*1.15);cl.style.transform=`rotate(${ba.toFixed(2)}deg)`;
+   const z=u>0&&u<.12&&!CALME.matches?1.14:1;n.style.transform=`scale(${z})`;
+   pose(gr,0,CALME.matches?0:elan(t,dash)*1.25);S.joue(j,S.main(0,2),t,a,CORPS);pose(main,...S.entre(S.main(1,2),S.main(0,1),aller(p(t,a+.1,.35))));
+   S.touche(co,t,carte);S.touche(hero,t,choc);arm.style.display=t>=choc?'none':'';nb(t,carte);nh(t,choc);or(t,carte);os(t,carte);ch(t,choc);cri(t,choc,1.6);S.trembler(t,[choc,1])}}},
+{id:'chute',titre:'La chute du Roi',phrase:'À 0 PV, il s’efface et ses trois os tombent à sa place.',f:.5,duree:4,pas:[0,3.8],alt:'Le Roi exhumé s’efface, trois os tombent',
+ monter(S){const roi=S.sprite('roi',780,66,360),b=S.boss('Roi exhumé',119,pip('coup',20),0);
+  const os=[S.os('crane','Crâne',39.6,95,23),S.os('cotes','Côtes',50,165,23),S.os('epee','Épée',60.4,126,23)],pous=[39.6,50,60.4].map((x,i)=>S.eclats(10,x,26.6,PIERRE.concat(OS),.75,11+i)),frag=S.eclats(14,50,16,OS,.9,21);
+  S.sprite('berserker',841,606,239);const r=[S.carte('sang'),S.carte('eclat')],j=S.carte('frappe'),nb=S.nb('−5',57,16);os[1].sablier(2);
+  const a=.9,choc=a+.25,l=[choc+.1,choc+.17,choc+.24],H=[-17,-13,-11],D=.36;
+  return t=>{b.pv(t>=choc?0:5);op(b,1-p(t,choc+.05,.25));op(roi,1-p(t,choc,.4));S.touche(roi,t,choc);
+   S.joue(j,S.main(0,3),t,a,CORPS);r.forEach((e,i)=>pose(e,...S.entre(S.main(i+1,3),S.main(i,2),aller(p(t,a+.1,.35)))));
+   os.forEach((e,i)=>{const u=t-l[i],k=p(t,l[i],D),q=p(t,l[i]+D,.26);op(e,u<0?0:p(t,l[i],.12));const sol=u>=D;
+     pose(e.im,(sol?0:mix([6.5,0,-5.5][i],0,k)),sol?-.9*Math.sin(q*Math.PI)*(1-q*.3):mix(H[i],0,k*k),1,sol?[7,-3,5][i]*Math.sin(q*Math.PI)*.6:mix([-35,14,28][i],0,k));
+     op(e.ombre,k);op(e.pile,p(t,l[2]+D+.12,.2));pous[i](t,l[i]+D)});
+   frag(t,choc);nb(t,choc);S.trembler(t,[l[0]+D,.55],[l[1]+D,.7],[l[2]+D,.9])}}},
+{id:'releve',titre:'Le relèvement',phrase:'Les os s’effacent, il grandit depuis ses pieds, et revient avec ce qu’on ne lui a pas brisé.',f:.5,duree:3.6,pas:[0,3.4],alt:'Le Roi exhumé se relève face au Berserker',
+ monter(S){const os=[S.os('crane','Crâne',39.6,95,23),S.os('cotes','Côtes',50,165,23),S.os('epee','Épée',60.4,126,23)];os[0].pv(0);os[2].pv(9);os[1].sablier(1);
+  const roi=S.sprite('roi',780,66,360,'46% 97%'),b=S.boss('Roi exhumé',119,pip('coup',20),0);b.pv(30);S.mets(`<div class="pips statut">${pip('bouc',11)}</div>`,b);
+  const pous=S.eclats(22,50,26.5,PIERRE.concat(OS),1.1,31);S.sprite('berserker',841,606,239);const cri=S.cri('Le Roi se relève !',49.5);
+  const a=1,tr=a+.35,eff=.2,g=tr+.12,fin=g+.4;
+  return t=>{os.forEach((e,i)=>{const v=!CALME.matches&&t>a&&t<tr+eff?Math.sin(t*88+i*2)*.16*p(t,a,.3):0;pose(e.im,v,-Math.abs(v)*.8);op(e,1-p(t,tr,eff));op(e.pile,1-p(t,a,.15))});
+   const k=p(t,g,.4);op(roi,k>0?1:0);roi.style.transform=`scale(${Math.max(.001,mix(0,1,vite(k)*.35+doux(k)*.65)).toFixed(4)})`;op(b,p(t,fin-.1,.2));pous(t,fin);cri(t,fin);S.trembler(t,[fin,1])}}},
+{id:'vaincu',titre:'Le Roi est vaincu',phrase:'La récompense attend 1,2 s après le dernier coup, le temps de lire le cri. Le même cri suit sa seconde chute.',f:.5,duree:4.4,pas:[0,2,3.6],alt:'Le dernier os se brise, puis l’écran de récompense',
+ monter(S){const os=[S.os('crane','Crâne',39.6,95,23),S.os('cotes','Côtes',50,165,23),S.os('epee','Épée',60.4,126,23)];os[0].pv(0);os[1].pv(0);
+  const e=os[2],br=S.eclats(26,60.4,21,OS.concat(['#8a7a58']),1.15,41);S.sprite('berserker',841,606,239);const r=[S.carte('sang'),S.carte('eclat')],j=S.carte('frappe'),cri=S.cri('Le Roi est vaincu',49.5),nb=S.nb('−5',66,20);
+  const prix=S.mets(`<div class="prix"><div class="tp">RÉCOMPENSE DE RELIQUE</div><div class="roue">${[['🍀','Trèfle Enchanté'],['🎲','Dé de Fortune'],['👑','Couronne des Rois'],['🪶','Plume de Phénix'],['📿','Amulette du Mage']].map(([i,n])=>`<div class="rel"><span class="q"><span>???</span><span>???</span></span><span class="e">${i}</span><span>${n}</span><span class="d">???</span></div>`).join('')}</div></div>`,S.tr.parentElement);
+  const cartes=[...prix.querySelectorAll('.rel')],a=.9,choc=a+.25,rec=choc+1.2;
+  return t=>{const c=t>=choc;e.pv(c?0:5);e.sablier(c?0:1);S.touche(e.im,t,choc);
+   S.joue(j,S.main(0,3),t,a,[60.4,21]);r.forEach((x,i)=>pose(x,...S.entre(S.main(i+1,3),S.main(i,2),aller(p(t,a+.1,.35)))));
+   br(t,choc);nb(t,choc);cri(t,choc,1.2);S.trembler(t,[choc,.8]);
+   prix.style.display=t>=rec?'':'none';op(prix,p(t,rec,.15));
+   const v=CALME.matches?1:1+2*aller(p(t,rec+.6,1.4));cartes.forEach((x,i)=>{const d=i-v;x.style.transform=`translateX(${d*20}cqw) scale(${Math.abs(d)<.5?1:.85})`;x.style.opacity=Math.abs(d)<.5?1:Math.abs(d)>1.6?0:.4})}}}];
+
+const lieu=document.getElementById('scenes'),joues={};
+for(const o of SCENES){lieu.insertAdjacentHTML('beforeend',`<section class="b" id="${o.id}"><div class="tete"><div><h2>${o.titre}</h2><p>${o.phrase}</p></div><button type="button">Rejouer</button></div><div class="vue"><div class="jeu" style="--f:${o.f}" role="img" aria-label="${o.alt}"></div></div></section>`);
+  const s=lieu.lastElementChild,S=joues[o.id]=scene(s.querySelector('.jeu'),o);s.querySelector('button').addEventListener('click',()=>S.jouer());
+  new ResizeObserver(()=>S.voir(S.t)).observe(s.querySelector('.vue'))}
+/* #scene@temps : une image arretee, pour controler la page */
+const arret=location.hash.match(/^#(\w+)@([\d.]+)$/);
+if(arret){const s=document.getElementById(arret[1]);joues[arret[1]].voir(+arret[2]);addEventListener('load',()=>s.scrollIntoView())}
+else{const vu=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){vu.unobserve(x.target);joues[x.target.closest('section').id].jouer()}}),{threshold:.6});document.querySelectorAll('.vue').forEach(v=>vu.observe(v))}
+
+/* --- les fiches --- */
+const fiche=f=>`<div class="fi"><p class="ti">${f.n}</p><hr><div class="ba"><i style="width:${f.pv/f.max*100}%"></i>${f.arm?`<i style="width:${Math.min(100,f.voile)}%"></i>`:''}${f.cran?'<u></u>':''}<b>${f.pv}/${f.max}</b></div><p class="ch"><span>${ic('bouc')}Armure ${f.arm||0}</span>⚡ Puissance ${f.pui}</p><hr><p class="se">INTENTION</p>${f.pa?`<p class="in"><span class="pa ${f.pa[0]}">${ic(f.pa[1])}${f.pa[2]}</span>${f.pa[3]}</p>`:''}${f.ph.map(x=>`<p>${x}</p>`).join('')}<p class="se">TRAITS</p><p class="tr1">${f.t}</p><p>${f.a}</p></div>`;
+const met=(i,l)=>document.getElementById(i).innerHTML=l.map(fiche).join('');
+const FORT='Attaque Dévastatrice',roi={n:'ROI EXHUMÉ',max:119,pui:8,pa:['p3','marteau',20,FORT],ph:['Attaquera le héros pour 20 dégâts.']},os={pv:23,max:23,pui:0,ph:['N’agit pas.'],t:'🦴 Une fois brisé'};
+met('f1',[{n:'FOSSOYEUR',pv:75,max:184,pui:6,pa:['p3','marteau',41,FORT],ph:['Attaquera le héros pour 41 dégâts. Dont 7 par carte enterrée.','⚰️ Fosse ouverte : Pelletée 6, puis Coup de pelle 41.'],t:'⛏️ Déterrer : 34',a:'S’il perd 34 PV et Armure réunis pendant votre tour, il rend la dernière carte enterrée, une fois par tour.'},
+ {n:'SONNEUR DE GLAS',pv:139,max:170,cran:1,pui:7,pa:['p1','eclair','3×2','Attaque'],ph:['Attaquera le héros 2 fois, pour 3 dégâts par coup.','Sous 50 % de ses PV, le glas pressé : Clochettes 3×2, puis Bourdon 7.'],t:'🔔 Glas',a:'Le glas tombe à la 10e carte jouée : 25 dégâts aussitôt. Le compte se garde d’un tour à l’autre ; après un glas, la cloche se tait jusqu’à la fin du tour.'}]);
+met('f2',[{...roi,pv:119,t:'🦴 Tombe en morceaux',a:'À 0 PV la première fois, il se brise : Crâne, Côtes, Épée. Tous brisés, il est vaincu ; sinon il se relève après 2 tours entiers, à 50 % de ses PV.'},
+ {...roi,pv:60,arm:11,voile:100,t:'🦴 Relevé',a:'Sa prochaine chute est la dernière. Il reprend 11 d’Armure à chaque tour.'}]);
+met('f3',[{...os,n:'CRÂNE',a:'Il se relèvera à 25 % de ses PV au lieu de 50 %.'},{...os,n:'CÔTES',a:'Il n’aura plus 11 d’Armure à chaque tour.'},{...os,n:'ÉPÉE',a:'Ses coups seront réduits à 50 %.'}]);
+</script></body></html>

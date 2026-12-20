@@ -6,11 +6,23 @@ import '../../models/data/model_extensions.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
 import 'phase_rules.dart';
+import 'pierce_glyph.dart';
+import 'pit_rules.dart';
+import 'spade_glyph.dart';
+
+/// Peint une icône propre au jeu, de côté `size`, centrée en `center`.
+typedef GlyphPaint = void Function(
+  Canvas canvas,
+  Offset center,
+  double size,
+  Color color,
+);
 
 /// Une pastille d'intention : son icône, sa couleur et sa valeur (spec P-05,
 /// §4.2).
 class IntentPip {
-  /// Nulle sur la pastille de compte « +N » : elle n'a pas d'icône (B267).
+  /// Nulle sur la pastille de compte « +N », qui n'a pas d'icône (B267), et sur
+  /// celle que [glyph] seul dessine.
   final IconData? icon;
   final Color color;
   final String value;
@@ -22,9 +34,9 @@ class IntentPip {
   /// La pastille d'attente d'une intention pas encore connue.
   final bool waiting;
 
-  /// Un coup perçant : la pastille porte `PierceGlyph`, son icône propre, à
-  /// la place de [icon], celle du palier de son total (A29).
-  final bool pierce;
+  /// L'icône propre au jeu, à la place de [icon] : la flèche d'un coup perçant
+  /// (A29), la pelle d'un enterrement (biomes, vague 2, C8).
+  final GlyphPaint? glyph;
 
   const IntentPip({
     this.icon,
@@ -32,11 +44,11 @@ class IntentPip {
     required this.value,
     required this.struck,
     required this.waiting,
-    this.pierce = false,
+    this.glyph,
   });
 
   /// La pastille de compte des effets que le plateau ne détaille pas (B244).
-  bool get isCount => icon == null;
+  bool get isCount => icon == null && glyph == null;
 }
 
 /// La marque d'un soutien sur sa cible (A19) : l'icône et la couleur de la
@@ -55,11 +67,14 @@ abstract final class IntentPips {
 
   /// Une pastille par effet, dans l'ordre des effets (B6), les deux premières
   /// seulement ; au-delà, une pastille de compte « +N », N = effets − 2
-  /// (A22). Sans intention, la pastille d'attente.
+  /// (A22). Sans intention, la pastille d'attente. [burial] : ce que dit
+  /// l'annonce d'un enterrement, dont la pastille grise si rien ne partira
+  /// (biomes, vague 2, C8).
   static List<IntentPip> of(
     EnemyIntent? intent, {
     required bool skipped,
     required AppLocalizations l10n,
+    Burial burial = Burial.marked,
   }) {
     if (intent == null) {
       return [
@@ -75,7 +90,7 @@ abstract final class IntentPips {
     final extra = intent.effects.length - shownEffects;
     return [
       for (final effect in intent.effects.take(shownEffects))
-        _pip(effect, skipped, l10n),
+        _pip(effect, skipped, burial, l10n),
       if (extra > 0)
         IntentPip(
           color: skipped ? Colors.white38 : countColor,
@@ -104,7 +119,9 @@ abstract final class IntentPips {
                   .where((e) => e.target == EnemyEffectTarget.ally)
                   .firstOrNull
               case final effect?)
-            _look(effect, support.losesAction),
+            if (_look(effect, support.losesAction)
+                case (icon: final icon?, :final color))
+              (icon: icon, color: color),
     ];
   }
 
@@ -122,16 +139,21 @@ abstract final class IntentPips {
   static IntentPip _pip(
     EnemyEffect effect,
     bool skipped,
+    Burial burial,
     AppLocalizations l10n,
   ) {
-    final (:icon, :color) = _look(effect, skipped);
+    final (:icon, :color) = _look(effect, skipped, burial);
     return IntentPip(
       icon: icon,
       color: color,
       value: IntentTexts.compactValue(effect, l10n),
       struck: skipped,
       waiting: false,
-      pierce: _kindOf(effect) == IntentKind.piercingAttack,
+      glyph: effect.isBury
+          ? SpadeGlyph.paint
+          : _kindOf(effect) == IntentKind.piercingAttack
+              ? PierceGlyph.paint
+              : null,
     );
   }
 
@@ -140,12 +162,13 @@ abstract final class IntentPips {
       effect.line!.role == CastableRole.follow ? null : IntentKind.of(effect);
 
   /// L'icône et la couleur de la pastille de [effect], grise si l'ennemi ne
-  /// jouera pas ([skipped]), ou pour un Festin sans proie, qui vaut 0 (vague
-  /// 10, A38).
-  static ({IconData icon, Color color}) _look(
+  /// jouera pas ([skipped]), pour un Festin sans proie, qui vaut 0 (vague
+  /// 10, A38), ou un enterrement dont rien ne partira ([burial]).
+  static ({IconData? icon, Color color}) _look(
     EnemyEffect effect,
-    bool skipped,
-  ) {
+    bool skipped, [
+    Burial burial = Burial.marked,
+  ]) {
     final kind = _kindOf(effect);
     // Un coup perçant prend l'icône et la couleur du palier de son total ;
     // son icône propre remplace la première au dessin (A29).
@@ -156,7 +179,9 @@ abstract final class IntentPips {
         ),
       _ => visuals(kind),
     };
-    final grey = skipped || (effect.isDevour && effect.effect.value == 0);
+    final grey = skipped ||
+        (effect.isDevour && effect.effect.value == 0) ||
+        (effect.isBury && burial != Burial.marked);
     return (icon: icon, color: grey ? Colors.white38 : color);
   }
 
@@ -195,8 +220,9 @@ abstract final class IntentPips {
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
   /// la charge qu'il pose, le cœur vert du vol de vie, la pièce du larcin
-  /// (A15).
-  static (IconData, Color) followVisuals(EnemyEffect effect) {
+  /// (A15) ; l'enterrement n'a que sa couleur, son icône est `SpadeGlyph`
+  /// (biomes, vague 2).
+  static (IconData?, Color) followVisuals(EnemyEffect effect) {
     final key = effect.effect.type == 'apply_status'
         ? effect.effect.statusId
         : effect.effect.type;
@@ -209,6 +235,7 @@ abstract final class IntentPips {
       'vulnerable' => (Icons.gps_fixed_rounded, Colors.deepOrangeAccent),
       'lifesteal' => (Icons.favorite_rounded, const Color(0xFF69F0AE)),
       'steal_gold' => (Icons.paid_rounded, const Color(0xFFFFD54F)),
+      'bury' => (null, const Color(0xFFE0A85A)),
       _ => throw ArgumentError.value(
           key,
           'effect',
@@ -326,7 +353,8 @@ abstract final class IntentTexts {
   /// rebours. [targetName], lu par [targetNameOf], nomme la cible d'un soutien ou
   /// d'un Festin ; nul, la phrase est celle sans cible, et [noPreyBlow], lu par
   /// [noPreyBlowOf], suit le Festin. [cancelled] : le coup ne partira pas, sa
-  /// phrase remplacée. Toute autre phrase finit par [finished].
+  /// phrase remplacée. Toute autre phrase finit par [finished], qui lit
+  /// [burial].
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -338,6 +366,7 @@ abstract final class IntentTexts {
     HatchlingLine? hatchling,
     String? targetName,
     NoPreyBlow? noPreyBlow,
+    Burial burial = Burial.marked,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     if (skippedState != null) return l10n.intentSkipped(skippedState);
@@ -349,6 +378,7 @@ abstract final class IntentTexts {
       l10n,
       intent,
       _explanation(l10n, intent, enemyName, statusName, summon, targetName),
+      burial: burial,
     );
   }
 
@@ -430,6 +460,8 @@ abstract final class IntentTexts {
           l10n.intentAttackStealExplanation(enemyName, value, amount),
         IntentFollow.cover =>
           l10n.intentAttackCoverExplanation(enemyName, value, amount),
+        // [finished] dit l'enterrement, en phrase à part.
+        IntentFollow.bury => l10n.intentAttackExplanation(enemyName, value),
       };
     }
     final hits = intent.lead.effect.hits;
@@ -481,15 +513,26 @@ abstract final class IntentTexts {
   }
 
   /// La phrase [sentence] de [intent], finie : ce qu'ignore un coup perçant
-  /// ([pierced]), puis, sur un coup qui en a besoin, ce qui l'annulerait
-  /// (bestiaire, vague 10, A28). Lue par l'infobulle et la fiche.
+  /// ([pierced]), ce que chaque carte enterrée lui ajoute (biomes, vague 2,
+  /// C42), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
+  /// (C8), puis, sur un coup qui en a besoin, ce qui l'annulerait (bestiaire,
+  /// vague 10, A28). Lue par l'infobulle et la fiche.
   static String finished(
     AppLocalizations l10n,
     EnemyIntent intent,
-    String sentence,
-  ) =>
+    String sentence, {
+    Burial burial = Burial.marked,
+  }) =>
       [
         pierced(l10n, intent.lead, sentence),
+        if (intent.lead.perBuried case final perBuried?)
+          l10n.intentPerBuried(perBuried),
+        if (intent.effects.any((effect) => effect.isBury))
+          switch (burial) {
+            Burial.marked => l10n.intentThenBuries,
+            Burial.pitFull => l10n.intentPitFull,
+            Burial.noMark => l10n.intentNoMarkedCard,
+          },
         ?switch (intent.needs) {
           null => null,
           IntentNeed.armor => l10n.intentNeedsArmor,

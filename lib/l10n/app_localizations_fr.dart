@@ -15,6 +15,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get worldMap => 'Carte du Monde';
 
   @override
+  String mapTitle(String place, int act) {
+    return '$place — Acte $act';
+  }
+
+  @override
   String get shop => 'Boutique';
 
   @override
@@ -1211,6 +1216,45 @@ class AppLocalizationsFr extends AppLocalizations {
       'Annulé s\'il ne lui reste plus d\'Armure à la fin de votre tour.';
 
   @override
+  String get intentThenBuries => 'Puis enterre la carte marquée.';
+
+  @override
+  String get intentPitFull => 'La fosse est pleine : il ne fait que frapper.';
+
+  @override
+  String get intentNoMarkedCard => 'Aucune carte marquée.';
+
+  @override
+  String intentPerBuried(int value) {
+    return 'Dont $value par carte enterrée.';
+  }
+
+  @override
+  String get pitTitle => 'La fosse';
+
+  @override
+  String pitEffort(int value, int threshold) {
+    return '$value / $threshold ce tour';
+  }
+
+  @override
+  String get pitShoutBuried => 'Enterrée !';
+
+  @override
+  String get pitShoutUnearthed => 'Déterrée !';
+
+  @override
+  String get tollSilent => 'se tait';
+
+  @override
+  String get tollShout => 'Le glas sonne !';
+
+  @override
+  String tollShoutHp(int value) {
+    return 'Le glas sonne ! −$value PV';
+  }
+
+  @override
   String get intentCancelled => 'Sans Armure, ce coup ne partira pas.';
 
   @override
@@ -1755,11 +1799,90 @@ class AppLocalizationsFr extends AppLocalizations {
       'Son invocateur est tombé : la meute ne lui donne plus rien.';
 
   @override
+  String traitUnearthTitle(int value) {
+    return 'Déterrer : $value';
+  }
+
+  @override
+  String traitUnearthHint(int value) {
+    return 'S\'il perd $value PV et Armure réunis pendant votre tour, il rend la dernière carte enterrée, une fois par tour.';
+  }
+
+  @override
+  String get traitTollTitle => 'Glas';
+
+  @override
+  String traitTollHint(int cards, int damage) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: 'Le glas tombe à la ${cards}e carte jouée',
+      one: 'Le glas tombe à chaque carte jouée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      damage,
+      locale: localeName,
+      other: '$damage dégâts',
+      one: '1 dégât',
+    );
+    return '$_temp0 : $_temp1 aussitôt. Le compte se garde d\'un tour à l\'autre ; après un glas, la cloche se tait jusqu\'à la fin du tour.';
+  }
+
+  @override
   String get sheetSummonedTitle => 'Invoqué';
 
   @override
   String get sheetSummonedHint =>
       'Ne rapporte ni XP ni or, et sa mort ne déclenche aucun effet « à chaque ennemi abattu ».';
+
+  @override
+  String get pieceBroken => 'Brisé';
+
+  @override
+  String get collapseTitle => 'Tombe en morceaux';
+
+  @override
+  String collapseHint(String pieces, int turns, int share) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: '$turns tours entiers',
+      one: '1 tour entier',
+    );
+    return 'À 0 PV la première fois, il se brise : $pieces. Tous brisés, il est vaincu ; sinon il se relève après $_temp0, à $share % de ses PV.';
+  }
+
+  @override
+  String get risenTitle => 'Relevé';
+
+  @override
+  String get risenHint => 'Sa prochaine chute est la dernière.';
+
+  @override
+  String risenArmorHint(int armor) {
+    return 'Il reprend $armor d\'Armure à chaque tour.';
+  }
+
+  @override
+  String get pieceTitle => 'Une fois brisé';
+
+  @override
+  String pieceShareHint(int broken, int share) {
+    return 'Il se relèvera à $broken % de ses PV au lieu de $share %.';
+  }
+
+  @override
+  String pieceArmorHint(int armor) {
+    return 'Il n\'aura plus $armor d\'Armure à chaque tour.';
+  }
+
+  @override
+  String pieceAttackHint(int percent) {
+    return 'Ses coups seront réduits à $percent %.';
+  }
+
+  @override
+  String get sheetIntentNone => 'N\'agit pas.';
 
   @override
   String lootTitle(int gold) {

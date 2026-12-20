@@ -4,7 +4,7 @@ import 'dart:ui';
 /// gauche à droite (spec P-05 vague 6, A29, B197). Aucune icône Material ne la
 /// donne : c'est un chemin pur, dessiné comme `pierce_icon` de la maquette
 /// (`docs/presentations/2026-12-05_vague_6_questions_lot/maquettes_lot.py`),
-/// sur sa grille de [grid] × [grid]. Le plateau la peint par `Glyph.pierce`,
+/// sur sa grille de [grid] × [grid]. Le plateau la peint par `Glyph.drawn`,
 /// la pastille de la fiche et de l'infobulle par un `CustomPaint`.
 abstract final class PierceGlyph {
   /// Le côté de la grille de la maquette, celui d'une icône de pastille.

@@ -9,6 +9,7 @@ import 'data/charge_data.dart';
 import 'data/encounter_rules_data.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
+import 'toll_bell.dart';
 
 /// La promotion d'un ennemi (biomes, M16, M26) : les tiers qu'il a gravis
 /// au-dessus du sien, et ce que cette montée ajoute à sa force. Un invoqué, un
@@ -53,6 +54,16 @@ class EnemyInstance {
   /// (bestiaire, vague 10, A24) : un champ calculé, écrit par
   /// `SupportRules.settle` ; 0 hors d'un Festin, ou sans proie.
   final int preyPv;
+
+  /// Les cartes de la fosse du combat, s'il la porte, que lit le `perBuried` de
+  /// ses coups (biomes, vague 2, C9) : un champ calculé, écrit par
+  /// `PitRules.settle` ; 0 pour tout autre.
+  final int buriedCards;
+
+  /// La cloche de son glas (biomes, vague 2, C12 à C16) : son compte, son
+  /// silence et ce qu'elle a sonné ; muette à jamais sans trait `toll`. Elle vit
+  /// avec lui.
+  final TollBell bell;
 
   /// Vrai si le coup qu'il annonce ne partira pas, faute de ce que son intention
   /// exige (bestiaire, vague 10, A28) : un champ calculé, que
@@ -110,6 +121,22 @@ class EnemyInstance {
 
   /// Sa promotion, posée à la composition comme m et k ; neutre par défaut.
   final EnemyPromotion promotion;
+
+  /// Les espèces des pièces qu'il a perdues en tombant, dans l'ordre où elles
+  /// se sont brisées (biomes, vague 2, C22) ; vide si toutes ont tenu, nulle
+  /// s'il ne s'est jamais relevé.
+  final List<String>? brokenPieces;
+
+  /// Vrai s'il est tombé et s'est relevé : sa prochaine chute est une mort.
+  bool get hasRisen => brokenPieces != null;
+
+  /// La part de ses coups qu'il garde, en % : 100, sauf relevé sans une pièce
+  /// qui en coûte (C22). Sa Puissance de frappe, dans [stats], la porte déjà.
+  final int attackShare;
+
+  /// L'Armure dont une pièce restée entière le couvre, relevé, à la fin de
+  /// chaque phase ennemie (C22), déjà à son échelle ; 0 pour tout autre.
+  final int standingArmor;
 
   /// Son coup propre (bestiaire, vague 10, A8), déjà à l'échelle : il remplace
   /// la valeur d'un `damage` du fichier, que le debug réécrit sans l'effacer.
@@ -253,14 +280,18 @@ class EnemyInstance {
   /// aucune famille (A21). Une marque prend la Puissance gagnée comme un coup,
   /// sans plancher (bestiaire, vague 9, A17). Un compte à rebours vaut les
   /// tours qui restent, [turnsToHatch] (vague 10, A15) ; un Festin, les PV de sa
-  /// proie, [preyPv], hors de toute famille (A24).
+  /// proie, [preyPv], hors de toute famille (A24). Un coup qui porte
+  /// `perBuried` le compte, arrondi, une fois par carte de sa fosse
+  /// (biomes, vague 2, C9).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     if (effect.isDevour) return effect.withValue(preyPv);
     final scaled = _byFamily(effect);
     if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
     final int inBattleBonus = effectiveMight - stats.might;
-    final int perHit = scaled.effect.value + inBattleBonus;
+    final int perHit = scaled.effect.value +
+        inBattleBonus +
+        buriedCards * (scaled.perBuried ?? 0);
     if (effect.isMark || scaled.effect.hits > 1) return scaled.withValue(perHit);
     return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
   }
@@ -272,29 +303,59 @@ class EnemyInstance {
   /// l'amortie, arrondi(valeur × m^exposant) (B227), et la douce, valeur + k,
   /// ne prennent rien de [promotion] (biomes, M26) ; telle
   /// qu'écrite, ou sans famille, ou sans table, la valeur du fichier. Un coup
-  /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`.
+  /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`. Ce qui frappe,
+  /// coup ou marque, se réduit ensuite à [attackShare] (biomes, vague 2, C22).
   EnemyEffect _byFamily(EnemyEffect effect) {
     final table = families;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;
     final ally = effect.target == EnemyEffectTarget.ally;
     final own = ownAttack;
+    final strikes = type == 'damage' || effect.isMark;
     return effect.withScaledFields((field, value) {
-      if (own != null && type == 'damage' && field == 'value') return own;
-      return switch (table.familyOf(type, statusId, field, ally: ally)) {
-        EffectFamily.hp =>
-          max(
+      final scaled = own != null && type == 'damage' && field == 'value'
+          ? own
+          : _scaled(table.familyOf(type, statusId, field, ally: ally), value);
+      return strikes && (field == 'value' || field == 'perBuried')
+          ? shareOfBlow(scaled, attackShare)
+          : scaled;
+    });
+  }
+
+  /// [share] % d'un coup ou d'une Puissance de frappe de [value], déjà à
+  /// l'échelle (biomes, vague 2, C22) : arrondi, au moins 1, 0 pour qui ne
+  /// frappe pas.
+  static int shareOfBlow(int value, int share) =>
+      value <= 0 ? value : max(1, (value * share / 100).round());
+
+  /// [value] à l'échelle de la famille [family] ; telle qu'écrite sans famille.
+  int _scaled(EffectFamily? family, int value) => switch (family) {
+        EffectFamily.hp => max(
             1,
             (value * pow(coefficient, hpExponent) * promotion.hp).round(),
           ),
         EffectFamily.attack => max(1, (value * attackCoefficient).round()),
         EffectFamily.damped =>
-          max(1, (value * pow(coefficient, table.dampingExponent)).round()),
+          max(1, (value * pow(coefficient, families.dampingExponent)).round()),
         EffectFamily.soft => value + softSteps,
         EffectFamily.asWritten || null => value,
       };
-    });
+
+  /// Le seuil de son trait `unearth`, à son échelle (biomes, vague 2, C3) : les
+  /// PV et l'Armure à lui faire perdre en un tour du joueur pour déterrer une
+  /// carte ; nul sans ce trait.
+  int? get unearthThreshold {
+    final trait = data.traits.whereType<UnearthTrait>().firstOrNull;
+    if (trait == null) return null;
+    return _scaled(families.familyOf(trait.kind.name, null, 'value'), trait.value);
   }
+
+  /// Son glas ; nul sans trait `toll`.
+  TollTrait? get toll => data.traits.whereType<TollTrait>().firstOrNull;
+
+  /// Les cartes que sa cloche demande dans sa phase (biomes, vague 2, C13) : ce
+  /// qu'elle montre à côté de son compte ; nul sans trait `toll`.
+  int? get cardsToToll => toll?.cardsAt(phaseIndex);
 
   /// L'intention courante à ses valeurs effectives. L'annonce a déjà avancé
   /// le pas, et un passage de phase le remet à 0 sur la liste neuve : en
@@ -341,6 +402,8 @@ class EnemyInstance {
     this.intentStep = 0,
     this.intentTargetId,
     this.preyPv = 0,
+    this.buriedCards = 0,
+    this.bell = const TollBell(),
     this.isCancelled = false,
     this.phaseIndex = 0,
     this.turnsPlayed = 0,
@@ -357,6 +420,9 @@ class EnemyInstance {
     this.attackExponent = 1,
     this.promotion = EnemyPromotion.none,
     this.ownAttack,
+    this.brokenPieces,
+    this.attackShare = 100,
+    this.standingArmor = 0,
     this.softSteps = 0,
     this.isChampion = false,
     this.isElite = false,
@@ -373,6 +439,8 @@ class EnemyInstance {
     int? intentStep,
     String? intentTargetId,
     int? preyPv,
+    int? buriedCards,
+    TollBell? bell,
     bool? isCancelled,
     int? phaseIndex,
     int? turnsPlayed,
@@ -388,6 +456,9 @@ class EnemyInstance {
     double? hpExponent,
     double? attackExponent,
     int? ownAttack,
+    List<String>? brokenPieces,
+    int? attackShare,
+    int? standingArmor,
     int? softSteps,
     bool? isChampion,
     bool? isElite,
@@ -408,6 +479,8 @@ class EnemyInstance {
           ? null
           : (intentTargetId ?? this.intentTargetId),
       preyPv: preyPv ?? this.preyPv,
+      buriedCards: buriedCards ?? this.buriedCards,
+      bell: bell ?? this.bell,
       isCancelled: isCancelled ?? this.isCancelled,
       phaseIndex: phaseIndex ?? this.phaseIndex,
       turnsPlayed: turnsPlayed ?? this.turnsPlayed,
@@ -424,6 +497,9 @@ class EnemyInstance {
       attackExponent: attackExponent ?? this.attackExponent,
       promotion: promotion,
       ownAttack: ownAttack ?? this.ownAttack,
+      brokenPieces: brokenPieces ?? this.brokenPieces,
+      attackShare: attackShare ?? this.attackShare,
+      standingArmor: standingArmor ?? this.standingArmor,
       softSteps: softSteps ?? this.softSteps,
       isChampion: isChampion ?? this.isChampion,
       isElite: isElite ?? this.isElite,

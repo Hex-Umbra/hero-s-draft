@@ -74,7 +74,11 @@ sont barrées.
 >   (niveau + acte) / 2, sans nœud : la famille attaque vaut × m^0,5, la famille PV × m^1,5 ; les autres ne changent
 >   pas. Un petit aux valeurs écrites chez le boss frappe de son `attack` au lieu de la valeur de sa fiche,
 >   en un seul arrondi.
-> - **Telle qu'écrite** : le vol de vie (un %), `steal_gold`, `summon`, la valeur de la Faiblesse et de la
+> - **Les boss du Cimetière** ([`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md)) : `perBuried`
+>   est de la famille attaque, arrondi par carte puis multiplié par les cartes de la fosse ; le seuil
+>   `unearth`, les PV des os et l'Armure des côtes, de la famille PV ; le glas est un `damage`. Le Roi relevé
+>   sans son épée frappe à 50 % de ses coups déjà à l'échelle, au moins 1.
+> - **Telle qu'écrite** : le vol de vie (un %), `steal_gold`, `summon`, `bury`, la valeur de la Faiblesse et de la
 >   Vulnérabilité, la durée du Poison et celle de la marque, `hits`, `pierce`, les chances de trait.
 >
 > Sur un `damage` — et sur une marque, sans plancher —, la Puissance **gagnée en combat** (`M' − M`, meute comprise) s'ajoute ensuite, la

@@ -696,7 +696,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     label: 'Ennemi',
     directory: 'enemies',
     folderFile: 'enemy.json',
-    requiredKeys: const {'maxHp', 'baseDamage', 'intents'},
+    // Ni `intents`, que la pièce d'un `collapse` n'écrit pas (biomes, vague 2,
+    // C2) : le gabarit l'offre, `EnemyData.fromJson` l'exige des autres.
+    requiredKeys: const {'maxHp', 'baseDamage'},
     // Un ennemi n'a **pas** de description : seulement un nom.
     bilingualBases: const ['name'],
     construct: EnemyData.fromJson,
@@ -706,6 +708,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       // Exigée sur un boss, refusée sur tout autre : l'écrivain ne la calcule
       // pas, `EnemyData.fromJson` la juge.
       'headPath': AssetSlot.image('head.png', isRequired: false),
+      // Optionnelles, et ensemble : la pièce qui balance, le corps sans elle.
+      'swingPath': AssetSlot.image('sprite_swing.png', isRequired: false),
+      'stillPath': AssetSlot.image('sprite_still.png', isRequired: false),
       'sfx': AssetSlot.sound(),
     },
     // Ce qu'un ennemi porte : la table du modele, lue une fois (A14).
@@ -744,11 +749,14 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       'phases[].when': [
         for (final condition in PhaseCondition.values) condition.key,
       ],
-      // Les traits : leurs genres, et pour la riposte les lignes de sa propre
-      // table, un statut posé sur le heros.
+      // Les traits : leurs genres, et les lignes des tables de la riposte, un
+      // statut posé sur le heros, et du glas, un coup vers lui.
       'traits[].type': _names(TraitKind.values),
       'traits[].effects[].type': [
-        ...{for (final row in RiposteTrait.castable) row.type},
+        ...{
+          for (final row in [...RiposteTrait.castable, ...TollTrait.castable])
+            row.type,
+        },
       ],
       'traits[].effects[].target': [
         ...{for (final row in RiposteTrait.castable) row.target.name},

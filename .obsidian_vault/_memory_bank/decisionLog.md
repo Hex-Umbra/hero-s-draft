@@ -5,15 +5,17 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 > [!IMPORTANT]
 > **Index, jamais contenu.** Une ligne : numéro, titre court lié au fichier, statut, version, relations (remplace, amende, complète). Plafonds et contrôle : `.claude/skills/memory-bank-sync/check.mjs`. Un nouvel ADR prend le numéro `max(index) + 1` lu ici.
 
-**Vérifié le 2026-12-19** — 144 décisions, `ADR-001` à `ADR-144`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
+**Vérifié le 2026-12-20** — 146 décisions, `ADR-001` à `ADR-146`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
 
 | N° | Décision | Statut | Version | Relations |
 |:---|:---|:---:|:---:|:---|
-| ADR-144 | [Le Biome, Donnée de la Run](../_adr/ADR-144-le-biome-donnee-de-la-run.md) | ✅ | — | amende ADR-123 et ADR-140 |
+| ADR-146 | [Le Lieu Nommé, et la Partie Sauvée dès l'Ouverture d'un Acte](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md) | ✅ | — | amende ADR-069 et ADR-073 ; complète ADR-144 |
+| ADR-145 | [Les Mécanismes de Boss Portés par la Donnée](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md) | ✅ | — | complète ADR-124, ADR-127, ADR-131 et ADR-140 |
+| ADR-144 | [Le Biome, Donnée de la Run](../_adr/ADR-144-le-biome-donnee-de-la-run.md) | ✅ | — | amende ADR-123 et ADR-140 ; complété par ADR-146 |
 | ADR-143 | [La Difficulté par Niveau](../_adr/ADR-143-la-difficulte-par-niveau.md) | ✅ | — | remplace en partie ADR-136 ; amende ADR-134, ADR-135 et ADR-140 |
 | ADR-142 | [Dix Retouches de Méthode Adoptées, et des Versions sans Trou](../_adr/ADR-142-dix-retouches-et-des-versions-sans-trou.md) | ✅ | — | complète ADR-102 et ADR-141 |
 | ADR-141 | [Ce que le Chantier du Bestiaire Lègue à la Méthode par Vagues](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md) | ✅ | — | complète ADR-133 ; complété par ADR-142 |
-| ADR-140 | [Les Boss : une Réserve par Lieu, une Courbe à Eux, des Phases qui Agissent](../_adr/ADR-140-les-boss.md) | ✅ | — | amende ADR-117, ADR-134 et ADR-136 ; complète ADR-124, ADR-125, ADR-129, ADR-130, ADR-131, ADR-138 et ADR-139 ; amendé par ADR-143 et ADR-144 |
+| ADR-140 | [Les Boss : une Réserve par Lieu, une Courbe à Eux, des Phases qui Agissent](../_adr/ADR-140-les-boss.md) | ✅ | — | amende ADR-117, ADR-134 et ADR-136 ; complète ADR-124, ADR-125, ADR-129, ADR-130, ADR-131, ADR-138 et ADR-139 ; amendé par ADR-143 et ADR-144 ; complété par ADR-145 |
 | ADR-139 | [Les Dégâts Différés : l'Élan, la Marque, et un Combat Fini qui n'Écrit Plus](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md) | ✅ | — | amende ADR-104, ADR-129 et ADR-130 ; complète ADR-122, ADR-124, ADR-131, ADR-136 et ADR-138 ; complété par ADR-140 |
 | ADR-138 | [Le Soutien et les Ennemis du Tier 4](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md) | ✅ | — | complète ADR-124, ADR-127, ADR-130 et ADR-136 ; complété par ADR-139 et ADR-140 |
 | ADR-137 | [Ce qu'un Test Garde : D77 Étendue aux Fonctions Pures, sans Valeur Livrée](../_adr/ADR-137-ce-qu-un-test-garde.md) | ✅ | — | amende ADR-113 ; complète ADR-133 |
@@ -22,14 +24,14 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 | ADR-134 | [Le Moteur de la Difficulté](../_adr/ADR-134-le-moteur-de-la-difficulte.md) | ⚠️ | — | remplace ADR-028, ADR-066, ADR-070, ADR-071 et ADR-072 ; amende ADR-107, ADR-124, ADR-127 et ADR-129 ; remplacé en partie par ADR-136 ; amendé par ADR-140 et ADR-143 |
 | ADR-133 | [La Méthode Allégée par Vagues : un Fichier de Lot Trié selon son Poids, à la Place de la Spec, des Plans et de leurs Boucles de Vérification](../_adr/ADR-133-la-methode-allegee-par-vagues.md) | ✅ | — | amende ADR-108 ; complète ADR-120 ; complété par ADR-137 et ADR-141 |
 | ADR-132 | [Le Coup Perçant et les Ennemis du Tier 3](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md) | ✅ | — | complète ADR-124, ADR-129 et ADR-130 ; amendé par ADR-136 |
-| ADR-131 | [Les Phases d'un Ennemi](../_adr/ADR-131-les-phases-d-un-ennemi.md) | ✅ | — | complète ADR-124 et ADR-130 ; amendé par ADR-136 ; complété par ADR-139 et ADR-140 |
+| ADR-131 | [Les Phases d'un Ennemi](../_adr/ADR-131-les-phases-d-un-ennemi.md) | ✅ | — | complète ADR-124 et ADR-130 ; amendé par ADR-136 ; complété par ADR-139, ADR-140 et ADR-145 |
 | ADR-130 | [Le Choix d'Intention](../_adr/ADR-130-le-choix-d-intention.md) | ✅ | — | complète ADR-124 ; complété par ADR-138 ; amendé par ADR-139 ; complété par ADR-140 |
 | ADR-129 | [Les Mécanismes du Tier 2](../_adr/ADR-129-les-mecanismes-du-tier-2.md) | ✅ | — | complète ADR-127, ADR-122 et ADR-124 ; amende ADR-125 ; amendé par ADR-134 et ADR-139 ; complété par ADR-140 |
 | ADR-128 | [L'Écran de Sélection du Héros](../_adr/ADR-128-l-ecran-de-selection-du-heros.md) | ✅ | — | amende ADR-099 ; complète ADR-090 et ADR-125 |
-| ADR-127 | [Les Mécanismes du Tier 1](../_adr/ADR-127-les-mecanismes-du-tier-1.md) | ✅ | — | complète ADR-124, ADR-125 et ADR-118 ; amende ADR-028 et ADR-071 ; amendé par ADR-134 ; complété par ADR-138 |
+| ADR-127 | [Les Mécanismes du Tier 1](../_adr/ADR-127-les-mecanismes-du-tier-1.md) | ✅ | — | complète ADR-124, ADR-125 et ADR-118 ; amende ADR-028 et ADR-071 ; amendé par ADR-134 ; complété par ADR-138 et ADR-145 |
 | ADR-126 | [Les Retouches des Tests de la Mise en Scène](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md) | ✅ | — | amende ADR-125 |
 | ADR-125 | [La Mise en Scène : le Plateau sans Fond ni Cadre](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) | ✅ | — | amende ADR-123 ; complète ADR-119, ADR-109 et ADR-114 ; points 6 et 10 amendés par ADR-126 ; point 5 amendé par ADR-129 ; complété par ADR-140 |
-| ADR-124 | [Le Langage des Intentions](../_adr/ADR-124-le-langage-des-intentions.md) | ✅ | — | complète ADR-061 ; amendé par ADR-134 ; complété par ADR-138, ADR-139 et ADR-140 |
+| ADR-124 | [Le Langage des Intentions](../_adr/ADR-124-le-langage-des-intentions.md) | ✅ | — | complète ADR-061 ; amendé par ADR-134 ; complété par ADR-138, ADR-139, ADR-140 et ADR-145 |
 | ADR-123 | [Le Cadre de Tier et la Carte d'Ennemi Composée](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md) | ✅ | — | amende ADR-121 et ADR-002 ; compositing et placement amendés par ADR-125 ; couture de lieu amendée par ADR-144 |
 | ADR-122 | [Un Combat Fini ne Rouvre Aucun Tour (S9)](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md) | ✅ | — | complété par ADR-129 et ADR-139 |
 | ADR-121 | [L'Interface des Ennemis en Combat](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md) | ✅ | — | amende ADR-119 ; complète ADR-104, ADR-117 et ADR-013 ; amendé par ADR-123 ; amendé par ADR-125 |
@@ -80,11 +82,11 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 | ADR-076 | [Synchronisation Synchrone du Bouton Fin de Tour](../_adr/ADR-076-synchronisation-synchrone-du-bouton-fin-de-tour.md) | ✅ | v0.2.5 |  |
 | ADR-075 | [Résolution Robuste des Clés Dupliquées dans l'Overlay de Notification (v0.2.8)](../_adr/ADR-075-resolution-robuste-des-cles-dupliquees-dans-l-over.md) | ✅ | v0.2.8 |  |
 | ADR-074 | [Introduction de la Forge de Fusion Procédurale et Forge Pilotée par les Données (v3.1.0)](../_adr/ADR-074-introduction-de-la-forge-de-fusion-procedurale-et.md) | ⚠️ | v3.1.0 | amendé par ADR-106 |
-| ADR-073 | [Réactivité du Bouton « Continuer » de HomeScreen après Retour via popUntil (branche fix/combat_scaling)](../_adr/ADR-073-reactivite-du-bouton-continuer-de-homescreen-apres.md) | ✅ | — |  |
+| ADR-073 | [Réactivité du Bouton « Continuer » de HomeScreen après Retour via popUntil (branche fix/combat_scaling)](../_adr/ADR-073-reactivite-du-bouton-continuer-de-homescreen-apres.md) | ✅ | — | amendé par ADR-146 |
 | ADR-072 | [Resserrement de la Cadence du Scaling de Difficulté — Palier tous les 2 Actes & Tier tous les 5 Actes (branche fix/combat_scaling, suite d'ADR-070/ADR-071)](../_adr/ADR-072-resserrement-de-la-cadence-du-scaling-de-difficult.md) | ⚠️ | v0.4.6 | remplacé par ADR-134 |
 | ADR-071 | [Plafonnement du Nombre d'Ennemis par Acte & Résolution de la Dérive Log/Calcul (branche feature/combat_scaling, suite d'ADR-070)](../_adr/ADR-071-plafonnement-du-nombre-d-ennemis-par-acte-resoluti.md) | ⚠️ | — | amendé par ADR-127 ; remplacé par ADR-134 |
 | ADR-070 | [Scaling de Difficulté en Escalier Géométrique & Déblocage de Tier d'Ennemi (branche feature/combat_scaling)](../_adr/ADR-070-scaling-de-difficulte-en-escalier-geometrique-debl.md) | ⚠️ | v0.4.5 | remplacé par ADR-134 |
-| ADR-069 | [Système de Sauvegarde de Run — Checkpoint Carte, RefReader, et Dégradation Gracieuse du Contenu Manquant (v3.2.0)](../_adr/ADR-069-systeme-de-sauvegarde-de-run-checkpoint-carte-refr.md) | ✅ | v3.2.0 | point 5 amendé par ADR-095 |
+| ADR-069 | [Système de Sauvegarde de Run — Checkpoint Carte, RefReader, et Dégradation Gracieuse du Contenu Manquant (v3.2.0)](../_adr/ADR-069-systeme-de-sauvegarde-de-run-checkpoint-carte-refr.md) | ✅ | v3.2.0 | point 5 amendé par ADR-095 ; amendé par ADR-146 |
 | ADR-068 | [Refonte Équilibrée, Rendu Visuel et Validation d'Éligibilité du Système d'Événements (v0.3.0)](../_adr/ADR-068-refonte-equilibree-rendu-visuel-et-validation-d-el.md) | ✅ | v0.3.0 |  |
 | ADR-067 | [Équilibrage de l'Économie, Scaling par Acte des Cartes en Boutique et Réinitialisation du Miroir Magique (v0.2.9)](../_adr/ADR-067-equilibrage-de-l-economie-scaling-par-acte-des-car.md) | ✅ | v0.2.9 | point 5 amendé par ADR-106 |
 | ADR-066 | [Révision du Scaling de Difficulté et du Spawn des Ennemis (v0.2.7)](../_adr/ADR-066-revision-du-scaling-de-difficulte-et-du-spawn-des.md) | ⚠️ | v0.2.7 | remplacé par ADR-134 |

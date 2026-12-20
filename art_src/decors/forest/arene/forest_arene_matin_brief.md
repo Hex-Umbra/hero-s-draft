@@ -1,8 +1,8 @@
 # Brief — Les pins au matin (Forêt, combat)
 
-**État :** validé par le propriétaire le 19/12/2026 ; il entre en jeu avec la vague 2 des biomes, le Cimetière. Idée choisie par le propriétaire le 19/12/2026 parmi quatre, plan puis décor validés le même jour
+**État :** validé par le propriétaire le 19/12/2026 ; en jeu depuis la vague 2 des biomes (20/12/2026). Idée choisie par le propriétaire le 19/12/2026 parmi quatre, plan puis décor validés le même jour
 
-Le nouveau décor de combat de la Forêt, dessiné entièrement par le code ([méthode](../../../docs/workflow_decor.md)). Il remplacera l'[arène des pins](forest_arene_brief.md) du 28/11, peinte par ComfyUI, que le jeu affiche encore. [La page du décor](../../../../docs/presentations/2026-12-19_decor_foret/index.html) montre les idées et le plan.
+Le nouveau décor de combat de la Forêt, dessiné entièrement par le code ([méthode](../../../docs/workflow_decor.md)). Il remplace en jeu l'[arène des pins](forest_arene_brief.md) du 28/11, peinte par ComfyUI : c'est `assets/data/locations/forest/combat.png`. [La page du décor](../../../../docs/presentations/2026-12-19_decor_foret/index.html) montre les idées et le plan.
 
 ## 1. Identité
 

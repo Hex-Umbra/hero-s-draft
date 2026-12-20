@@ -152,6 +152,41 @@ void main() {
     });
   });
 
+  group('la piece qui balance', () {
+    test('elle se lit avec le corps sans elle, et les copies la gardent', () {
+      final swinging = load({'swingPath': 'cloche.png', 'stillPath': 'corps.png'});
+
+      expect(swinging.swing, (swingPath: 'cloche.png', stillPath: 'corps.png'));
+      expect(swinging.withTraits(const [PackTrait(1)]).swing, swinging.swing);
+      expect(load({}).swing, isNull);
+    });
+
+    test('l une sans l autre, ou vide, est refusee, l ennemi nomme', () {
+      for (final extra in [
+        {'swingPath': 'cloche.png'},
+        {'stillPath': 'corps.png'},
+        {'swingPath': '', 'stillPath': 'corps.png'},
+        {'swingPath': 'cloche.png', 'stillPath': 3},
+      ]) {
+        expect(
+          () => load(extra),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('mere_araignee'),
+                contains('swingPath'),
+                contains('stillPath'),
+              ),
+            ),
+          ),
+          reason: '$extra',
+        );
+      }
+    });
+  });
+
   group('summonedOnly', () {
     test('absent, l ennemi se tire comme avant', () {
       expect(load({}).summonedOnly, isFalse);

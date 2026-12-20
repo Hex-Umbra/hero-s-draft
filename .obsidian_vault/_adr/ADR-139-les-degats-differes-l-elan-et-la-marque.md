@@ -66,6 +66,8 @@ tour.
 7. **Un combat fini n'écrit plus.** Chaque pas de la phase ennemie — marque, Feu, autres statuts,
    actions, clôture — lit `isCombatOver` et ne fait rien. Un héros mort d'une marque ne gagne pas
    parce que le Feu tue ensuite le dernier ennemi ; un dernier ennemi mort retient la marque.
+   *Renversé le 2026-12-20 par M51 (biomes, vague 2)* : les dégâts du joueur passent d'abord, la
+   marque frappe après le Feu et le Poison des ennemis, et un dernier ennemi tué par eux la retient.
 8. **Le soin de soi** (B279) : `heal` admet `self`. La stratégie lit la cible sur l'effet et prend le
    nom de `HealStrategy`. Se soigner ne fait pas d'un ennemi un soutien.
 9. **À l'écran** : l'élan en sablier ambre à montant nu, titré du nom de l'intention (« Hache levée :

@@ -7,6 +7,7 @@ import 'package:roguelike_card_game/game/systems/pack_rules.dart';
 import 'package:roguelike_card_game/game/systems/status_readout.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_collapse.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
@@ -359,6 +360,71 @@ void main() {
     final played = braise.effectiveEffect(riposte.effects.single);
     expect(played.effect.statusId, 'burn');
     expect(played.effect.value, 2); // 1 x 1,58, arrondi
+  });
+
+  test('le seuil du deterrement suit les PV, le supplement par carte suit '
+      'l attaque (C3)', () {
+    const exhumer = EnemyData(
+      id: 'fossoyeur_test',
+      maxHp: 100,
+      baseDamage: 3,
+      spritePath: 'fossoyeur_test.png',
+      traits: [UnearthTrait(10)],
+      collapse: EnemyCollapse(
+        afterTurns: 1,
+        share: 50,
+        riseFr: 'Il se relève !',
+        riseEn: 'It rises!',
+        defeatFr: 'Il est vaincu',
+        defeatEn: 'It is defeated',
+        pieces: [
+          CollapsePiece(
+            enemyId: 'cotes_test',
+            armor: 6,
+            brokenFr: 'La pièce se brise !',
+            brokenEn: 'The piece shatters!',
+          ),
+        ],
+      ),
+    );
+    // Un boss a m = 4 : fois 8 sur ses PV, fois 2 sur sa frappe.
+    final boss = CombatController.scaledEnemy(
+      exhumer,
+      coefficient: 4,
+      hpExponent: 1.5,
+      attackExponent: 0.5,
+      softSteps: 2,
+      families: registry.encounterRules!.families,
+    );
+
+    expect(boss.unearthThreshold, 80);
+    final blow = effective(boss, {
+      'type': 'damage',
+      'value': 20,
+      'perBuried': 5,
+      'target': 'hero',
+    });
+    expect(blow.effect.value, 40);
+    expect(blow.perBuried, 10);
+    final buried = effective(
+      boss,
+      {'type': 'bury', 'value': 1, 'max': 3, 'target': 'hero'},
+    );
+    expect([buried.effect.value, buried.max], [1, 3]);
+    expect(
+      exhumer.collapse!.pieces.single.armorAt(boss.hpCoefficient),
+      48,
+    );
+
+    // Un seuil et un supplément ne tombent pas sous 1 ; sans trait, aucun
+    // seuil.
+    final weak = CombatController.scaledEnemy(
+      exhumer.withTraits(const [UnearthTrait(1)]),
+      coefficient: 0.2,
+      families: registry.encounterRules!.families,
+    );
+    expect(weak.unearthThreshold, 1);
+    expect(at('slime').unearthThreshold, isNull);
   });
 
   test('la duree du Poison reste ecrite', () {

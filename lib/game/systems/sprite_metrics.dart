@@ -98,6 +98,17 @@ class SpriteMetrics {
   /// Le masque dilaté de [hitMaskRadius], calculé une fois.
   final SpriteMask hitMask;
 
+  /// Le milieu de sa plus haute rangée : d'où pend une pièce qui balance.
+  Offset get hangPoint {
+    final taken = [
+      for (var x = 0; x < canvasWidth; x++)
+        if (mask.at(x, top)) x,
+    ];
+    return taken.isEmpty
+        ? Offset.zero
+        : Offset((taken.first + taken.last + 1) / 2, top.toDouble());
+  }
+
   SpriteMetrics._({
     required this.canvasWidth,
     required this.canvasHeight,

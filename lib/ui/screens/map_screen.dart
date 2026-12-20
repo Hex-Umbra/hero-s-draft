@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../game/controllers/run_controller.dart';
+import '../../game/controllers/run_location_providers.dart';
 import '../../game/controllers/inventory_controller.dart';
 import '../../models/data/enemy_data.dart';
 import '../../models/map_node.dart';
@@ -29,6 +30,7 @@ import '../widgets/map/hero_mini_stats_panel.dart';
 import '../widgets/map/level_up_overlay.dart';
 import '../widgets/map/map_toolbar.dart';
 import '../widgets/map/map_tooltip_overlay.dart';
+import '../widgets/map/place_announcement.dart';
 import '../widgets/screen_scaffold.dart';
 import '../widgets/gold_indicator.dart';
 import 'package:flutter/foundation.dart';
@@ -172,6 +174,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final canMerge = _checkCanMerge(deckState.masterDeck);
 
     final l10n = AppLocalizations.of(context)!;
+    final placeName =
+        ref.watch(currentLocationProvider)?.getName(l10n.localeName) ??
+            l10n.worldMap;
 
     // Le boss que nomme un nœud, connu du registre : un `bossId` inconnu garde
     // l'icône d'aujourd'hui (bestiaire, vague 10, A40).
@@ -194,7 +199,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       },
       appBar: AppBar(
         title: Text(
-          '${l10n.worldMap} - Acte ${runState.act}',
+          l10n.mapTitle(placeName, runState.act),
           style: const TextStyle(
             color: Color(0xFF4A3728),
             fontWeight: FontWeight.bold,
@@ -317,6 +322,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
             ),
           // Aperçu des Stats du Joueur (Flottant en bas à droite)
           const Positioned(right: 20, bottom: 20, child: HeroMiniStatsPanel()),
+
+          // Le nom du lieu, à l'ouverture de l'acte
+          const Positioned.fill(child: PlaceAnnouncement()),
 
           // Overlay de Level Up
           if (runState.hasPendingChoice)

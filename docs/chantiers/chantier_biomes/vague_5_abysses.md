@@ -1,6 +1,6 @@
 # Vague 5 — `0.7.5` — les Abysses
 
-> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; **à compléter quand la répartition des créatures et les trois boss seront cadrés**. La marche à suivre pour un biome est celle de la [vague 2](vague_2_cimetiere.md).
+> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; **à compléter quand la répartition des créatures et les trois boss seront cadrés**. La marche à suivre pour un biome est au [README](README.md), §6.4, écrite à l'entrée du [Cimetière](vague_2_cimetiere.md).
 
 **Poids** : à fixer au triage, selon les boss et les mécanismes des créatures nouvelles.
 

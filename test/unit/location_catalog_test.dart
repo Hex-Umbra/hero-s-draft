@@ -328,7 +328,7 @@ void main() {
       final forest =
           registry.locations.locations.firstWhere((l) => l.id == 'forest');
 
-      expect((forest.nameFr, forest.nameEn), ('Forêt', 'Forest'));
+      expect((forest.nameFr, forest.nameEn), ('La Forêt', 'The Forest'));
       expect(
         await _sizeOf(forest.decorFor(DecorScreen.combat)!),
         (640, 360),

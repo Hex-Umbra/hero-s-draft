@@ -107,6 +107,12 @@ abstract class AppLocalizations {
   /// **'World Map'**
   String get worldMap;
 
+  /// No description provided for @mapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} — Act {act}'**
+  String mapTitle(String place, int act);
+
   /// No description provided for @shop.
   ///
   /// In en, this message translates to:
@@ -1807,6 +1813,72 @@ abstract class AppLocalizations {
   /// **'Cancelled if it has no Armor left at the end of your turn.'**
   String get intentNeedsArmor;
 
+  /// Follows the sentence of an enemy's blow that also buries the marked card of the hero's hand, in its tooltip and in the enemy sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Then buries the marked card.'**
+  String get intentThenBuries;
+
+  /// Replaces intentThenBuries when the pit holds no more cards.
+  ///
+  /// In en, this message translates to:
+  /// **'The pit is full: it only strikes.'**
+  String get intentPitFull;
+
+  /// Replaces intentThenBuries once the marked card has left the hero's hand.
+  ///
+  /// In en, this message translates to:
+  /// **'No marked card.'**
+  String get intentNoMarkedCard;
+
+  /// Follows the sentence of an enemy's blow that grows with each card in its pit. The announced damage already counts them.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {value} per buried card.'**
+  String intentPerBuried(int value);
+
+  /// Above the holes where an enemy buries the hero's cards, on the combat board.
+  ///
+  /// In en, this message translates to:
+  /// **'The pit'**
+  String get pitTitle;
+
+  /// The gauge under the pit: the HP and Armor its bearer lost during the hero's turn, over what it takes to unearth a card.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} / {threshold} this turn'**
+  String pitEffort(int value, int threshold);
+
+  /// Shouted on the combat board when a card falls into the pit.
+  ///
+  /// In en, this message translates to:
+  /// **'Buried!'**
+  String get pitShoutBuried;
+
+  /// Shouted on the combat board when a card comes back from the pit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unearthed!'**
+  String get pitShoutUnearthed;
+
+  /// On an enemy's bell, instead of its count of played cards, from its knell to the end of the hero's turn.
+  ///
+  /// In en, this message translates to:
+  /// **'silent'**
+  String get tollSilent;
+
+  /// Shouted on the combat board when an enemy's knell falls and Armor absorbs all of it.
+  ///
+  /// In en, this message translates to:
+  /// **'The knell tolls!'**
+  String get tollShout;
+
+  /// Shouted on the combat board when an enemy's knell falls: the HP the hero really lost.
+  ///
+  /// In en, this message translates to:
+  /// **'The knell tolls! −{value} HP'**
+  String tollShoutHp(int value);
+
   /// Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone.
   ///
   /// In en, this message translates to:
@@ -2442,6 +2514,30 @@ abstract class AppLocalizations {
   /// **'Its summoner has fallen: the pack no longer grants anything.'**
   String get traitPackOrphanHint;
 
+  /// No description provided for @traitUnearthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unearth: {value}'**
+  String traitUnearthTitle(int value);
+
+  /// No description provided for @traitUnearthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If it loses {value} HP and Armor combined during your turn, it gives back the last buried card, once per turn.'**
+  String traitUnearthHint(int value);
+
+  /// No description provided for @traitTollTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Knell'**
+  String get traitTollTitle;
+
+  /// No description provided for @traitTollHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The knell tolls {cards, plural, =1{after every card played} other{after {cards} cards played}}: {damage} damage at once. The count carries over between turns; after a knell, the bell stays silent until the end of the turn.'**
+  String traitTollHint(int cards, int damage);
+
   /// No description provided for @sheetSummonedTitle.
   ///
   /// In en, this message translates to:
@@ -2453,6 +2549,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.'**
   String get sheetSummonedHint;
+
+  /// Label above a broken piece of a fallen boss.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken'**
+  String get pieceBroken;
+
+  /// Sheet entry of an enemy that breaks apart instead of dying the first time.
+  ///
+  /// In en, this message translates to:
+  /// **'Falls apart'**
+  String get collapseTitle;
+
+  /// Help line of collapseTitle; pieces lists the piece names.
+  ///
+  /// In en, this message translates to:
+  /// **'The first time it drops to 0 HP, it breaks apart: {pieces}. Break them all and it is defeated; otherwise it rises after {turns, plural, =1{1 full turn} other{{turns} full turns}} with {share}% of its HP.'**
+  String collapseHint(String pieces, int turns, int share);
+
+  /// Sheet entry of an enemy that rose after breaking apart.
+  ///
+  /// In en, this message translates to:
+  /// **'Risen'**
+  String get risenTitle;
+
+  /// Help line of risenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Its next fall is its last.'**
+  String get risenHint;
+
+  /// Follows risenHint while the armor piece was not broken.
+  ///
+  /// In en, this message translates to:
+  /// **'It regains {armor} Armor each turn.'**
+  String risenArmorHint(int armor);
+
+  /// Sheet entry of a piece: what breaking it costs its owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Once broken'**
+  String get pieceTitle;
+
+  /// Help line of pieceTitle: share of HP the owner rises with.
+  ///
+  /// In en, this message translates to:
+  /// **'It will rise with {broken}% of its HP instead of {share}%.'**
+  String pieceShareHint(int broken, int share);
+
+  /// Help line of pieceTitle: armor the owner loses.
+  ///
+  /// In en, this message translates to:
+  /// **'It will no longer regain {armor} Armor each turn.'**
+  String pieceArmorHint(int armor);
+
+  /// Help line of pieceTitle: share of its blows the owner keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Its blows will be cut to {percent}%.'**
+  String pieceAttackHint(int percent);
+
+  /// Intent section of a piece, which never acts.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not act.'**
+  String get sheetIntentNone;
 
   /// No description provided for @lootTitle.
   ///

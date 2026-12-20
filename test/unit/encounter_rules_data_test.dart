@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/location_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
+import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 /// Les regles des rencontres (spec P-05 vague 7, A1, A17, A18 ; lot 2, C3 a
@@ -218,7 +219,8 @@ void main() {
     expectRefused((j) => block(j, 'reward').remove('nodeMultipliers'), 'nodeMultipliers');
   });
 
-  test('chaque ligne de castable a sa famille, et chaque famille sa ligne', () {
+  test('chaque ligne de castable et chaque trait chiffre a sa famille, et '
+      'chaque famille sa ligne ou son trait', () {
     final r = rules();
 
     for (final line in EnemyEffect.castable) {
@@ -238,6 +240,10 @@ void main() {
         );
       }
     }
+    for (final kind in EnemyTrait.scaled) {
+      expect(r.families.familyOf(kind.name, null, 'value'), isNotNull,
+          reason: kind.name);
+    }
     for (final family in r.families.lines) {
       final admitted = EnemyEffect.castable.any(
         (line) =>
@@ -247,7 +253,9 @@ void main() {
                 ? line.statusIds == null
                 : line.statusIds?.contains(family.statusId) ?? false),
       );
-      expect(admitted, isTrue, reason: family.label);
+      final scaled =
+          EnemyTrait.scaled.any((kind) => kind.name == family.label);
+      expect(admitted || scaled, isTrue, reason: family.label);
     }
     // La cible compte dans la clé : la Puissance qu'on se donne et celle
     // qu'on donne à un allié sont deux lignes (A6).
@@ -371,6 +379,28 @@ void main() {
         'un champ que la table ne porte pas',
         (j) => families(j).first['chance'] = 'soft',
         'chance',
+      ),
+      (
+        'un trait chiffre sans famille',
+        (j) => families(j).removeWhere((f) => f['type'] == 'unearth'),
+        'pas de ligne pour `unearth`, un trait chiffre',
+      ),
+      (
+        'une famille pour un trait sans famille',
+        (j) => families(j).add({'type': 'pack', 'value': 'hp'}),
+        'pack',
+      ),
+      (
+        'une duree sur un trait chiffre',
+        (j) => families(j)
+            .firstWhere((f) => f['type'] == 'unearth')['duration'] = 'soft',
+        'duration',
+      ),
+      (
+        'un supplement par carte enterree hors d un coup',
+        (j) => families(j)
+            .firstWhere((f) => f['type'] == 'armor')['perBuried'] = 'hp',
+        'perBuried',
       ),
     ];
     for (final (label, mutate, named) in cases) {

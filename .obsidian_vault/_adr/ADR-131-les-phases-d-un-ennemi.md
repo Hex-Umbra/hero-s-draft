@@ -32,6 +32,8 @@ l'autre ne changent que de Statut.
 
 **Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : une phase agit quand elle commence (`onEnter`, `opening`), se compte en tours (`afterTurns`, l'éclosion) ou partage son seuil avec une sœur (`when: has_minion` / `no_minion`) ; hors d'un boss, elle peut être muette, sans icône ni textes.
 
+**Complété le 2026-12-20 par [ADR-145](ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md)** (vague 2 du chantier des biomes) : une phase `keepStep` garde le pas du cycle au passage, au lieu de le remettre à 0.
+
 ### Contexte
 
 Deux ennemis du tier 3 changent quand ils faiblissent (B185) : l'Ogre bourrin enrage, la Gargouille

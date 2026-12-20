@@ -57,6 +57,8 @@ invoqués ajouté à celui de l'invocateur ; plusieurs coups sur un seul `damage
 
 **Complété le 2026-12-12 par [ADR-138](ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)** (vague 8 du chantier du bestiaire, dans `main` depuis le 2026-12-13, fusionnée et taguée `v0.6.8`) : une intention porte trois effets au plus — le deuxième et le troisième, deux altérations à durée sur le héros, distinctes.
 
+**Complété le 2026-12-20 par [ADR-145](ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md)** (vague 2 du chantier des biomes) : deux traits neufs, `unearth` (le déterrement) et `toll` (le glas, qui frappe pendant le tour du joueur).
+
 ### Contexte
 
 Le tier 1 du catalogue demande des mécanismes que le langage des intentions avait prévus sans les
