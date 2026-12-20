@@ -17,6 +17,8 @@ class GameConstants {
   /// La fosse (biomes, vague 2, C30) : au-dessus des entités, sous la barre du
   /// boss.
   static const int priorityGravePit = 3;
+  /// Le compte d'une cloche, de même : sous les cartes et les fiches.
+  static const int priorityTollCounter = 3;
   /// Les statuts cachés d'un ennemi survolé (A20) : au-dessus des entités, sous la main.
   static const int priorityStatusDrawer = 5;
   /// Les médaillons des signatures (§5.4) : sous la main ; au-dessus du voile

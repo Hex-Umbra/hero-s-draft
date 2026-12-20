@@ -901,6 +901,21 @@
   "@pitShoutUnearthed": {
     "description": "Shouted on the combat board when a card comes back from the pit."
   },
+  "tollSilent": "silent",
+  "@tollSilent": {
+    "description": "On an enemy's bell, instead of its count of played cards, from its knell to the end of the hero's turn."
+  },
+  "tollShout": "The knell tolls!",
+  "@tollShout": {
+    "description": "Shouted on the combat board when an enemy's knell falls and Armor absorbs all of it."
+  },
+  "tollShoutHp": "The knell tolls! −{value} HP",
+  "@tollShoutHp": {
+    "description": "Shouted on the combat board when an enemy's knell falls: the HP the hero really lost.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
   "intentCancelled": "Without Armor, this blow will not land.",
   "@intentCancelled": {
     "description": "Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone."

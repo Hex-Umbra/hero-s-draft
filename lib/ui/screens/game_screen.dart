@@ -650,12 +650,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     } catch (_) {}
 
     // Le joueur peut agir côté état et côté Flame — tour du joueur, combat en
-    // cours, garde de la sélection baissée (B2, B15) —, sans animation de
-    // carte : ce qui permet de finir le tour, et de jouer une signature.
+    // cours, garde de la sélection baissée (B2, B15), héros vivant —, sans
+    // animation de carte : ce qui permet de finir le tour, et de jouer une
+    // signature.
     final bool isPlayerActionable = canPlayerAct(
           turnPhase: combatState.turnPhase,
           combatEnded: combatState.isCombatEnded,
           revealGuarded: revealGuarded,
+          heroDead: runState.isDead,
         ) &&
         _game.playerCanAct &&
         !_game.isCardAnimating;
@@ -674,8 +676,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 _game.currentPhase == TurnPhase.enemy,
           );
 
+    // Le glas peut tuer pendant que la carte vole encore : la mort ne se
+    // montre qu'une fois le coup vu (biomes, vague 2).
+    final bool isDeathShown = runState.isDead && !_game.isCardAnimating;
+
     return PopScope(
-      canPop: isCompleted || runState.isDead,
+      canPop: isCompleted || isDeathShown,
       child: Scaffold(
         // Après Flame dans le même appui (le `GameWidget` est plus profond) :
         // tout appui du bouton principal que Flame n'a pas retenu sur la
@@ -701,7 +707,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               // Le HUD se mesure sur l'écran, comme le canevas de Flame : hors
               // de la SafeArea, qui le décalerait du plateau (D15). Au-dessus
               // du plateau, sous la bannière, l'infobulle et l'écran de mort.
-              if (!runState.isDead && !_showDraft)
+              if (!isDeathShown && !_showDraft)
                 CombatHud(
                   act: runState.act,
                   level: runState.currentLevel,
@@ -728,18 +734,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 child: Stack(
                   children: [
 
-                    if (!_showDraft && runState.isDead) const DeathOverlay(),
+                    if (!_showDraft && isDeathShown) const DeathOverlay(),
 
                     // Phase Banner Overlay (Centre). Une marque peut tuer sous
                     // elle (bestiaire, vague 9) : elle cède à l'écran de mort.
-                    if (_showPhaseBanner && !runState.isDead)
+                    if (_showPhaseBanner && !isDeathShown)
                       CombatPhaseBanner(text: _phaseBannerText ?? ''),
 
                     // Tiroir de debug, ancre au bord gauche et pose en dernier
                     // pour passer au-dessus des signatures et des panneaux.
                     // `kDebugMode` etant une constante de compilation, il
                     // disparait du build release avec tout ce qu'il atteint.
-                    if (kDebugMode && !runState.isDead && !_showDraft)
+                    if (kDebugMode && !isDeathShown && !_showDraft)
                       DebugDrawer(
                         inCombat: true,
                         debugRun: ref.watch(debugRunProvider).isDebugRun,
@@ -752,7 +758,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               // l'écran entier. Jamais visible à la mort du héros : une
               // infobulle encore ouverte ne couvre pas l'écran de mort.
               CombatTooltipOverlay(
-                visible: _showTooltip && !runState.isDead,
+                visible: _showTooltip && !isDeathShown,
                 title: _tooltipTitle,
                 description: _tooltipDescription,
                 borderColor: _getTooltipBorderColor(),
@@ -777,7 +783,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       locale: Localizations.localeOf(context).languageCode,
                     ),
                   ),
-              if (!runState.isDead && !_showDraft)
+              if (!isDeathShown && !_showDraft)
                 if (_signatureDetail case final request?)
                   if (runState.signatures
                         .where((sig) => sig.data.id == request.signatureId)

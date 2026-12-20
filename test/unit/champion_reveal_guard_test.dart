@@ -105,6 +105,7 @@ void main() {
         turnPhase: c.read(combatProvider).turnPhase,
         combatEnded: c.read(combatProvider).isCombatEnded,
         revealGuarded: c.read(championRevealGuardProvider),
+        heroDead: false,
       ), isFalse);
     });
 
@@ -208,20 +209,23 @@ void main() {
   });
 
   group('Le joueur peut agir (B2, B15)', () {
-    test('au tour du joueur, combat en cours, garde baissee, et seulement '
-        'alors', () {
+    test('au tour du joueur, combat en cours, garde baissee, heros vivant, et '
+        'seulement alors : un heros mort ne peut pas agir', () {
       for (final phase in TurnPhase.values) {
         for (final ended in [false, true]) {
           for (final guarded in [false, true]) {
-            expect(
-              canPlayerAct(
-                turnPhase: phase,
-                combatEnded: ended,
-                revealGuarded: guarded,
-              ),
-              phase == TurnPhase.player && !ended && !guarded,
-              reason: '$phase, fini : $ended, garde : $guarded',
-            );
+            for (final dead in [false, true]) {
+              expect(
+                canPlayerAct(
+                  turnPhase: phase,
+                  combatEnded: ended,
+                  revealGuarded: guarded,
+                  heroDead: dead,
+                ),
+                phase == TurnPhase.player && !ended && !guarded && !dead,
+                reason: '$phase, fini : $ended, garde : $guarded, mort : $dead',
+              );
+            }
           }
         }
       }

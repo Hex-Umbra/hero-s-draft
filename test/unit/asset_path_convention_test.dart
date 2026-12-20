@@ -51,6 +51,9 @@ void main() {
     check('classes', 'iconPath');
     check('enemies', 'spritePath');
     check('enemies', 'shadowPath');
+    // Optionnels : la piece du sprite qui balance, et le corps sans elle.
+    check('enemies', 'swingPath');
+    check('enemies', 'stillPath');
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });

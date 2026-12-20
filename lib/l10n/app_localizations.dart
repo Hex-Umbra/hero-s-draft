@@ -1861,6 +1861,24 @@ abstract class AppLocalizations {
   /// **'Unearthed!'**
   String get pitShoutUnearthed;
 
+  /// On an enemy's bell, instead of its count of played cards, from its knell to the end of the hero's turn.
+  ///
+  /// In en, this message translates to:
+  /// **'silent'**
+  String get tollSilent;
+
+  /// Shouted on the combat board when an enemy's knell falls and Armor absorbs all of it.
+  ///
+  /// In en, this message translates to:
+  /// **'The knell tolls!'**
+  String get tollShout;
+
+  /// Shouted on the combat board when an enemy's knell falls: the HP the hero really lost.
+  ///
+  /// In en, this message translates to:
+  /// **'The knell tolls! −{value} HP'**
+  String tollShoutHp(int value);
+
   /// Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone.
   ///
   /// In en, this message translates to:

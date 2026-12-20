@@ -1244,6 +1244,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pitShoutUnearthed => 'Déterrée !';
 
   @override
+  String get tollSilent => 'se tait';
+
+  @override
+  String get tollShout => 'Le glas sonne !';
+
+  @override
+  String tollShoutHp(int value) {
+    return 'Le glas sonne ! −$value PV';
+  }
+
+  @override
   String get intentCancelled => 'Sans Armure, ce coup ne partira pas.';
 
   @override

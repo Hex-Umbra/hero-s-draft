@@ -32,6 +32,32 @@ class FrostVeil {
   void shatter() => _shattered = true;
 }
 
+/// La pièce d'une créature qui balance autour de [pivot], et le corps sans
+/// elle (biomes, vague 2, C46) : les deux au cadre de la créature.
+class SwingingPart {
+  const SwingingPart({
+    required this.part,
+    required this.still,
+    required this.pivot,
+  });
+
+  final Sprite part;
+  final Sprite still;
+  final Offset pivot;
+
+  /// Le balancement de la maquette (`glas`), qui s'éteint de lui-même.
+  static const double _degrees = 16;
+  static const double _periodSeconds = 0.75;
+  static const double _damping = 1.15;
+  static const double seconds = 3.5;
+
+  static double angleAt(double age) =>
+      _degrees *
+      degrees2Radians *
+      sin(2 * pi * age / _periodSeconds) *
+      exp(-_damping * age);
+}
+
 /// La créature d'une entité de combat et ce qui se dessine sur sa silhouette
 /// (spec P-05 vague 3 bis, A17, A24 à A28). Il ne décide rien : l'entité
 /// allume ses canaux, qui se cumulent dans l'ordre de B127, l'ombre entre eux
@@ -83,6 +109,7 @@ class SilhouetteFx extends SpriteComponent
     required SpriteMetrics metrics,
   }) {
     sprite = creature;
+    _swinging = null;
     _shadow = shadow;
     _box = metrics.box;
     size = Vector2(
@@ -98,6 +125,15 @@ class SilhouetteFx extends SpriteComponent
   double? _chargeFade;
   double _flash = 0;
   FrostVeil? _frost;
+
+  SwingingPart? _swinging;
+  double _swingAge = 0;
+
+  /// Fait balancer [part], depuis le début si elle balance déjà.
+  void swing(SwingingPart part) {
+    _swinging = part;
+    _swingAge = 0;
+  }
 
   bool get chargeHalo => _chargeAge != null;
 
@@ -135,6 +171,8 @@ class SilhouetteFx extends SpriteComponent
       }
     }
     if (_flash > 0) _flash = max(0, _flash - dt);
+    _swingAge += dt;
+    if (_swingAge >= SwingingPart.seconds) _swinging = null;
     final frost = _frost;
     if (frost != null) {
       frost._age += dt;
@@ -186,20 +224,45 @@ class SilhouetteFx extends SpriteComponent
             ..filterQuality = paint.filterQuality;
           _shadow.render(canvas, size: size, overridePaint: _shadowPaint);
         case SilhouetteLayer.creature:
-          super.render(canvas);
+          if (_swinging == null) {
+            super.render(canvas);
+          } else {
+            _paintCreature(canvas, creature, paint);
+          }
         case SilhouetteLayer.frost:
           _frostVeil(canvas, creature, _frost!, opacity);
       }
     }
   }
 
+  /// La créature peinte avec [paint], sa pièce à l'angle de son balancement :
+  /// le corps et la pièce se composent d'abord, pour que teinte, contour et
+  /// voile ne voient qu'une silhouette.
+  void _paintCreature(Canvas canvas, Sprite creature, Paint paint) {
+    final swinging = _swinging;
+    if (swinging == null) {
+      creature.render(canvas, size: size, overridePaint: paint);
+      return;
+    }
+    final plain = Paint()..filterQuality = paint.filterQuality;
+    final pivot = swinging.pivot;
+    canvas.saveLayer(null, paint);
+    swinging.still.render(canvas, size: size, overridePaint: plain);
+    canvas
+      ..translate(pivot.dx, pivot.dy)
+      ..rotate(SwingingPart.angleAt(_swingAge))
+      ..translate(-pivot.dx, -pivot.dy);
+    swinging.part.render(canvas, size: size, overridePaint: plain);
+    canvas.restore();
+  }
+
   /// La silhouette teinte, dilatée d'un carré : sous la créature, il n'en
   /// reste que l'anneau (A24).
   void _ring(Canvas canvas, Sprite creature, Color color, double opacity, double r) {
-    creature.render(
+    _paintCreature(
       canvas,
-      size: size,
-      overridePaint: Paint()
+      creature,
+      Paint()
         ..colorFilter = ColorFilter.mode(
           color.withValues(alpha: color.a * opacity),
           BlendMode.srcIn,
@@ -219,10 +282,10 @@ class SilhouetteFx extends SpriteComponent
   ) {
     final blur = radius(_haloBlurRef);
     final dilate = radius(_haloDilateRef);
-    creature.render(
+    _paintCreature(
       canvas,
-      size: size,
-      overridePaint: Paint()
+      creature,
+      Paint()
         ..colorFilter = ColorFilter.mode(
           color.withValues(alpha: alpha.clamp(0.0, 1.0)),
           BlendMode.srcIn,
@@ -245,10 +308,10 @@ class SilhouetteFx extends SpriteComponent
     canvas.clipRect(
       Rect.fromLTRB(0, _box.bottom - _box.height * rise, size.x, size.y),
     );
-    creature.render(
+    _paintCreature(
       canvas,
-      size: size,
-      overridePaint: Paint()
+      creature,
+      Paint()
         ..colorFilter = ColorFilter.mode(
           FrostShell.veilColor
               .withValues(alpha: (frost.opacity * fade * opacity).clamp(0.0, 1.0)),

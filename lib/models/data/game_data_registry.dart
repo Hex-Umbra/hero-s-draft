@@ -110,19 +110,27 @@ class GameDataRegistry {
   /// casser les dizaines de `GameDataRegistry(...)` construits par les tests.
   List<String> get imagesToPreload => <String>{
         for (final hero in heroes) ...[hero.combatSprite, hero.combatShadow],
-        for (final enemy in enemies)
+        for (final enemy in enemies) ...[
           for (final sprite in enemy.allSprites) ...[
             sprite.spritePath,
             sprite.shadowPath,
           ],
+          if (enemy.swing case final swing?) ...[
+            swing.swingPath,
+            swing.stillPath,
+          ],
+        ],
         ...tierMarks.paths,
       }.where((path) => path.isNotEmpty).toList();
 
   /// Les sprites dont `HerosDraftGame` lit les métriques au chargement (A2) :
-  /// les créatures, celles des phases comprises (A12), jamais leurs ombres.
+  /// les créatures, celles des phases comprises (A12), et leurs pièces qui
+  /// balancent, dont le haut est le point d'attache ; jamais leurs ombres.
   List<String> get creatureSprites => <String>{
         for (final hero in heroes) hero.combatSprite,
-        for (final enemy in enemies)
+        for (final enemy in enemies) ...[
           for (final sprite in enemy.allSprites) sprite.spritePath,
+          ?enemy.swing?.swingPath,
+        ],
       }.where((path) => path.isNotEmpty).toList();
 }

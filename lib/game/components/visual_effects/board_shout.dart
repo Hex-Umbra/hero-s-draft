@@ -10,11 +10,13 @@ import '../../systems/hud_layout.dart';
 import '../widgets/ornament_paint.dart';
 
 /// Un cri du plateau, au milieu de l'écran (biomes, vague 2, C30) : il claque à
-/// sa taille, se tient, puis s'efface. Son haut est à [top], en part de la
-/// hauteur de l'écran ; trop long pour un écran étroit, il se réduit.
+/// sa taille, se tient [hold] secondes, puis s'efface. Son haut est à [top], en
+/// part de la hauteur de l'écran. Sur un écran plus étroit que la page du
+/// combat, il se réduit s'il est trop long, et s'arrête au-dessus de l'Armure
+/// et des PV du héros.
 class BoardShout extends PositionComponent
     with HasGameReference<HerosDraftGame> {
-  BoardShout(String text, {required this.top})
+  BoardShout(String text, {required this.top, this.hold = 1.2})
       : _label = OutlinedLabel(
           text,
           fontSize: _fontSize,
@@ -27,13 +29,16 @@ class BoardShout extends PositionComponent
   static const Color _color = Color(0xFFFFCF7A);
 
   static const double _popSeconds = 0.15;
-  static const double _holdSeconds = 1.2;
   static const double _fadeSeconds = 0.3;
 
   /// La part de la largeur de l'écran qu'un cri peut prendre.
   static const double _maxWidthShare = 0.92;
 
+  /// Les proportions de la page du combat, d'où vient [top].
+  static const double _pageRatio = 16 / 9;
+
   final double top;
+  final double hold;
   final OutlinedLabel _label;
   double _age = 0;
 
@@ -44,7 +49,7 @@ class BoardShout extends PositionComponent
   void update(double dt) {
     super.update(dt);
     _age += dt;
-    if (_age >= _holdSeconds + _fadeSeconds) {
+    if (_age >= hold + _fadeSeconds) {
       removeFromParent();
       return;
     }
@@ -52,16 +57,19 @@ class BoardShout extends PositionComponent
       game.hudUnit,
       game.size.x * _maxWidthShare / _label.size.width,
     );
-    position = Vector2(
-      game.size.x / 2,
-      game.size.y * top + _label.size.height * unit / 2,
-    );
+    final half = _label.size.height * unit / 2;
+    var middle = game.size.y * top + half;
+    if (game.heroCard case final hero?
+        when game.size.x < game.size.y * _pageRatio) {
+      middle = min(middle, hero.restPileTop - half);
+    }
+    position = Vector2(game.size.x / 2, middle);
     scale = Vector2.all(unit * (1.5 - 0.5 * _pop));
   }
 
   @override
   void render(Canvas canvas) {
-    final fade = ((_age - _holdSeconds) / _fadeSeconds).clamp(0.0, 1.0);
+    final fade = ((_age - hold) / _fadeSeconds).clamp(0.0, 1.0);
     canvas.saveLayer(
       null,
       Paint()..color = Color.fromRGBO(0, 0, 0, _pop * (1 - fade)),

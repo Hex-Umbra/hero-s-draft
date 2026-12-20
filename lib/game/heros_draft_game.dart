@@ -200,11 +200,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   }
 
   /// Le point unique « le joueur peut agir » (B2, B15), lu sur la phase de
-  /// Flame : tour du joueur, combat en cours, garde baissée.
+  /// Flame : tour du joueur, combat en cours, garde baissée, héros vivant.
   bool get playerCanAct => canPlayerAct(
         turnPhase: currentPhase,
         combatEnded: currentCombatState?.isCombatEnded ?? false,
         revealGuarded: _revealGuarded,
+        heroDead: currentRunState?.isDead ?? false,
       );
 
   bool _handRaised = false;

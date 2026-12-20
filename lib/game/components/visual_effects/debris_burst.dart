@@ -37,6 +37,19 @@ class DebrisBurst extends PositionComponent {
     Color(0xFFA87B52),
   ];
 
+  /// Le bronze doré d'une cloche, et la pierre du sol.
+  static const List<Color> gold = [
+    Color(0xFFFFD071),
+    Color(0xFFE2C781),
+    Color(0xFFB0914C),
+  ];
+  static const List<Color> stone = [
+    Color(0xFF8FA78F),
+    Color(0xFF6D8A80),
+    Color(0xFF49636A),
+    Color(0xFFB9C9A6),
+  ];
+
   late final List<_Shard> _shards;
   double _age = 0;
 

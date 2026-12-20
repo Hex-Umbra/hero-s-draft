@@ -708,6 +708,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       // Exigée sur un boss, refusée sur tout autre : l'écrivain ne la calcule
       // pas, `EnemyData.fromJson` la juge.
       'headPath': AssetSlot.image('head.png', isRequired: false),
+      // Optionnelles, et ensemble : la pièce qui balance, le corps sans elle.
+      'swingPath': AssetSlot.image('sprite_swing.png', isRequired: false),
+      'stillPath': AssetSlot.image('sprite_still.png', isRequired: false),
       'sfx': AssetSlot.sound(),
     },
     // Ce qu'un ennemi porte : la table du modele, lue une fois (A14).

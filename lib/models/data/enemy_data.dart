@@ -34,6 +34,11 @@ class EnemyData implements AudioSource {
   /// dans son contour. Obligatoire dans `enemy.json` ; la valeur par défaut ne
   /// sert qu'aux constructions écrites en code.
   final String shadowPath;
+
+  /// La pièce de son sprite qui balance, une cloche, et le corps sans elle
+  /// (biomes, vague 2, C46) : deux images au cadre du sprite, les clés
+  /// `swingPath` et `stillPath` ; nulle, rien ne balance.
+  final ({String swingPath, String stillPath})? swing;
   final int tier;
   final int critChance;
 
@@ -115,6 +120,7 @@ class EnemyData implements AudioSource {
     required this.baseDamage,
     required this.spritePath,
     this.shadowPath = '',
+    this.swing,
     this.tier = 1,
     this.critChance = 0,
     this.boss,
@@ -149,6 +155,7 @@ class EnemyData implements AudioSource {
         baseDamage = source.baseDamage,
         spritePath = source.spritePath,
         shadowPath = source.shadowPath,
+        swing = source.swing,
         tier = source.tier,
         critChance = source.critChance,
         boss = source.boss,
@@ -212,6 +219,11 @@ class EnemyData implements AudioSource {
     }
     return (spritePath: spritePath, shadowPath: shadowPath);
   }
+
+  /// La pièce qui balance à la phase [phase] : celle du sprite de la racine,
+  /// nulle sous celui qu'une phase écrit.
+  ({String swingPath, String stillPath})? swingAt(int phase) =>
+      spriteAt(phase).spritePath == spritePath ? swing : null;
 
   /// Ses sprites et leurs ombres, la racine puis chaque phase qui en écrit
   /// (A12) : ce que le registre précharge et mesure, et ce que le contrôle des
@@ -440,6 +452,19 @@ class EnemyData implements AudioSource {
         '`$id` : `shadowPath` est exigé sur un ennemi : l\'ombre de son sprite',
       );
     }
+    final swingPath = json['swingPath'];
+    final stillPath = json['stillPath'];
+    final swing = swingPath is String &&
+            swingPath.isNotEmpty &&
+            stillPath is String &&
+            stillPath.isNotEmpty
+        ? (swingPath: swingPath, stillPath: stillPath)
+        : null;
+    if (swing == null && (swingPath != null || stillPath != null)) {
+      throw FormatException(
+        '`$id` : `swingPath` et `stillPath` vont ensemble, non vides',
+      );
+    }
     final rawPlace = json['place'] ?? 1;
     if (rawPlace is! num || !places.contains(rawPlace.toDouble())) {
       throw FormatException(
@@ -474,6 +499,7 @@ class EnemyData implements AudioSource {
       baseDamage: json['baseDamage'] as int,
       spritePath: json['spritePath'] as String,
       shadowPath: shadowPath,
+      swing: swing,
       tier: json['tier'] as int? ?? 1,
       critChance: json['critChance'] as int? ?? 0,
       boss: boss as String?,

@@ -186,6 +186,39 @@ void main() {
       );
     });
 
+    test('la piece qui balance et le corps sans elle sont precharges, la piece '
+        'mesuree', () {
+      final registry = GameDataRegistry(
+        cards: const [],
+        relics: const [],
+        events: const [],
+        passives: const [],
+        forgeUpgrades: const [],
+        heroes: const [],
+        enemies: const [
+          EnemyData(
+            id: 'sonneur_test',
+            maxHp: 60,
+            baseDamage: 5,
+            spritePath: 'sonneur.png',
+            shadowPath: 'sonneur_shadow.png',
+            swing: (swingPath: 'cloche.png', stillPath: 'corps.png'),
+          ),
+        ],
+      );
+
+      expect(
+        registry.imagesToPreload,
+        unorderedEquals(
+          ['sonneur.png', 'sonneur_shadow.png', 'cloche.png', 'corps.png'],
+        ),
+      );
+      expect(
+        registry.creatureSprites,
+        unorderedEquals(['sonneur.png', 'cloche.png']),
+      );
+    });
+
     test('ajoute les cinq marques, jamais le decor d un lieu', () {
       final registry = GameDataRegistry(
         cards: const [],

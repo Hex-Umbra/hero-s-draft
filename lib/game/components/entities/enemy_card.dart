@@ -8,22 +8,27 @@ import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
+import '../../../services/audio/game_moment.dart';
 import '../../game_constants.dart';
 import '../../systems/armor_veil.dart';
 import '../../systems/board_unit.dart';
 import '../../systems/cancel_rules.dart';
 import '../../systems/champion_reveal.dart';
+import '../../systems/hud_layout.dart';
 import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/phase_rules.dart';
 import '../../systems/status_readout.dart';
+import '../visual_effects/board_shout.dart';
 import '../visual_effects/champion_aura.dart';
+import '../visual_effects/debris_burst.dart';
 import '../visual_effects/frost_shell.dart';
 import '../visual_effects/silhouette_fx.dart';
 import '../effect_icon.dart';
 import 'combat_entity.dart';
 import 'enemy_crest.dart';
+import 'toll_counter.dart';
 
 /// Les statuts d'un ennemi, montrés et cachés sous « +N ».
 typedef StatusSplit = ({List<StatusReadout> shown, List<StatusReadout> hidden});
@@ -66,6 +71,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   late final EnemyStackLayout stackLayout =
       EnemyStackLayout.of(crown: Offset.zero, markPixels: markPixels);
   Crest? _crest;
+
+  /// Le compte de sa cloche ; nul s'il n'en porte pas.
+  TollCounter? _tollCounter;
 
   /// Ce que l'arc garde au-dessus de sa couronne, en px réf.
   double get arcStack => EnemyStackLayout.stackFor(markPixels);
@@ -299,6 +307,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   Future<void> onLoad() async {
     mountSilhouette();
     _crest = mountCrest();
+    if (instance.cardsToToll != null) {
+      game.add(_tollCounter = TollCounter(this));
+    }
     add(ChampionAura());
     _refreshChampionMark();
     refreshRestScale();
@@ -508,6 +519,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     if (swapped && !bumped) glideToBaseScale();
     if (passage) _shout();
     if (CancelRules.gaveWay(instance, next)) _sayBroken(next);
+    if (next.bell.tolls > instance.bell.tolls) _toll(next);
+    _tollCounter?.show(next);
     refreshChargeVisuals(stats, next.stats);
     _armorPeak = ArmorVeil.nextPeak(
       peak: _armorPeak,
@@ -574,6 +587,44 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       '${phase.icon} ${phase.shoutOf(activeLocale)}',
       _shoutColor,
       (crown + bodyCenter) / 2,
+    );
+  }
+
+  /// Le glas de [next] (biomes, vague 2, C31, C46) : la cloche balance, l'ennemi
+  /// s'élance, l'écran tremble, et le cri dit les PV vraiment perdus, ou le
+  /// glas seul si l'Armure a tout pris. Gelé, il ne s'élance pas : la cloche
+  /// sonne sans lui.
+  void _toll(EnemyInstance next) {
+    if (data.swingAt(_shownPhase) case final swing?) {
+      silhouette.swing(
+        SwingingPart(
+          part: Sprite(game.images.fromCache(swing.swingPath)),
+          still: Sprite(game.images.fromCache(swing.stillPath)),
+          pivot: game.metricsOf(swing.swingPath).hangPoint,
+        ),
+      );
+    }
+    if (!next.losesAction) dashAnimation();
+    game.audio.onMoment(GameMoment.enemyAttack, source: data);
+    game.shake.jolt(hudCqw * game.hudUnit);
+    if (game.heroCard case final hero?) {
+      game.add(
+        DebrisBurst(
+          position: (hero.crown + hero.bodyCenter) / 2,
+          unit: game.hudUnit,
+          colors: DebrisBurst.stone,
+          count: 16,
+          force: 1.1,
+        ),
+      );
+    }
+    final lost = next.bell.lastHpLost;
+    game.add(
+      BoardShout(
+        lost > 0 ? l10n.tollShoutHp(lost) : l10n.tollShout,
+        top: 0.495,
+        hold: 1.6,
+      ),
     );
   }
 
@@ -664,6 +715,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _refreshChampionMark();
     game.stateSyncSystem?.refreshSupportMarks();
     ornaments.isVisible = false;
+    _tollCounter?.removeFromParent();
     game.statusDrawer.hideFor(this);
     if (isLoaded) {
       silhouette.add(OpacityEffect.to(0.0, EffectController(duration: 0.4)));
@@ -675,6 +727,12 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         onComplete: removeFromParent,
       ),
     );
+  }
+
+  @override
+  void onRemove() {
+    _tollCounter?.removeFromParent();
+    super.onRemove();
   }
 
   /// Sur les pastilles, l'appui ouvre la fiche au relâché, sauf appui long,

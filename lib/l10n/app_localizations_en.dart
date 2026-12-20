@@ -1184,6 +1184,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pitShoutUnearthed => 'Unearthed!';
 
   @override
+  String get tollSilent => 'silent';
+
+  @override
+  String get tollShout => 'The knell tolls!';
+
+  @override
+  String tollShoutHp(int value) {
+    return 'The knell tolls! −$value HP';
+  }
+
+  @override
   String get intentCancelled => 'Without Armor, this blow will not land.';
 
   @override
