@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
+import '../../../models/enemy_intent.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/status_effect.dart';
 import '../run_controller.dart';
@@ -235,9 +236,10 @@ class TurnPhaseManager {
   /// 10, A13), après toutes les actions, puis le tirage des seuls acteurs de la
   /// phase — un invoqué ou un entrant venu après le premier pas garde le pas
   /// que son entrée lui a donné (A21, B173) ; sans phase jouée (`phaseActorIds`
-  /// nul), tous tirent, hors les entrants de la phase (`phaseEntrantIds`). Sans
-  /// effet sur un combat fini ; si une marque le finit, ni fermeture, ni
-  /// tirage, ni tour.
+  /// nul), tous tirent, hors les entrants de la phase (`phaseEntrantIds`). Les
+  /// cloches que leur glas avait fait taire reprennent avec le tour du joueur
+  /// (biomes, vague 2, C16). Sans effet sur un combat fini ; si une marque le
+  /// finit, ni fermeture, ni tirage, ni tour.
   void endEnemyTurn() {
     if (controller.isCombatOver) return;
     _strikeEnemyMarks();
@@ -246,7 +248,8 @@ class TurnPhaseManager {
     final current = controller.currentState;
     final actors = current.phaseActorIds?.toSet();
     final board = [
-      for (final enemy in current.enemies) CombatController.hatched(enemy),
+      for (final enemy in current.enemies)
+        CombatController.hatched(enemy).copyWith(bell: enemy.bell.resumed()),
     ];
     controller.updateState(
       current.copyWith(
@@ -295,17 +298,22 @@ class TurnPhaseManager {
       );
     }
 
-    EnemyEffectResolver.resolve(
-      EnemyCast(
-        enemy.id,
-        combat: controller,
-        run: ref.read(runProvider.notifier),
-        inventory: ref.read(inventoryProvider.notifier),
-        charges: ref.read(chargeCatalogProvider),
-      ),
-      intent.effects,
-    );
+    castEffects(enemy.id, intent.effects);
   }
+
+  /// L'ennemi [casterId] lance [effects], déjà effectifs, par l'interprète côté
+  /// ennemi : son intention, ou son glas. Rend le coup que le héros en a pris.
+  EnemyStrike castEffects(String casterId, List<EnemyEffect> effects) =>
+      EnemyEffectResolver.resolve(
+        EnemyCast(
+          casterId,
+          combat: controller,
+          run: ref.read(runProvider.notifier),
+          inventory: ref.read(inventoryProvider.notifier),
+          charges: ref.read(chargeCatalogProvider),
+        ),
+        effects,
+      );
 
   /// Les actions de la phase, dans l'ordre du plateau au premier pas ;
   /// chaque pas relit l'état : rien après la fin du combat ou la mort du

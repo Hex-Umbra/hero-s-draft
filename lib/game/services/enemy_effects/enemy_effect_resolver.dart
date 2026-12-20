@@ -52,12 +52,13 @@ class EnemyCast {
   }
 }
 
-/// L'interprète côté ennemi : lance des effets déjà effectifs, un à un.
+/// L'interprète côté ennemi : lance des effets déjà effectifs, un à un, et rend
+/// le coup que le héros en a pris.
 abstract final class EnemyEffectResolver {
-  static void resolve(EnemyCast cast, List<EnemyEffect> effects) {
+  static EnemyStrike resolve(EnemyCast cast, List<EnemyEffect> effects) {
     final strike = EnemyStrike();
     for (final effect in effects) {
-      if (cast.caster == null) return;
+      if (cast.caster == null) break;
       final strategy = enemyEffectStrategies[effect.effect.type];
       if (strategy == null) {
         throw StateError(
@@ -66,5 +67,6 @@ abstract final class EnemyEffectResolver {
       }
       strategy.resolve(cast, effect, strike);
     }
+    return strike;
   }
 }

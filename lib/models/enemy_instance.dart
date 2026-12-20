@@ -9,6 +9,7 @@ import 'data/charge_data.dart';
 import 'data/encounter_rules_data.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
+import 'toll_bell.dart';
 
 /// La promotion d'un ennemi (biomes, M16, M26) : les tiers qu'il a gravis
 /// au-dessus du sien, et ce que cette montée ajoute à sa force. Un invoqué, un
@@ -58,6 +59,11 @@ class EnemyInstance {
   /// ses coups (biomes, vague 2, C9) : un champ calculé, écrit par
   /// `PitRules.settle` ; 0 pour tout autre.
   final int buriedCards;
+
+  /// La cloche de son glas (biomes, vague 2, C12 à C16) : son compte, son
+  /// silence et ce qu'elle a sonné ; muette à jamais sans trait `toll`. Elle vit
+  /// avec lui.
+  final TollBell bell;
 
   /// Vrai si le coup qu'il annonce ne partira pas, faute de ce que son intention
   /// exige (bestiaire, vague 10, A28) : un champ calculé, que
@@ -316,6 +322,13 @@ class EnemyInstance {
     return _scaled(families.familyOf(trait.kind.name, null, 'value'), trait.value);
   }
 
+  /// Son glas ; nul sans trait `toll`.
+  TollTrait? get toll => data.traits.whereType<TollTrait>().firstOrNull;
+
+  /// Les cartes que sa cloche demande dans sa phase (biomes, vague 2, C13) : ce
+  /// qu'elle montre à côté de son compte ; nul sans trait `toll`.
+  int? get cardsToToll => toll?.cardsAt(phaseIndex);
+
   /// L'intention courante à ses valeurs effectives. L'annonce a déjà avancé
   /// le pas, et un passage de phase le remet à 0 sur la liste neuve : en
   /// cycle, l'intention du pas est celle qui viendra, celle que montre un élan
@@ -362,6 +375,7 @@ class EnemyInstance {
     this.intentTargetId,
     this.preyPv = 0,
     this.buriedCards = 0,
+    this.bell = const TollBell(),
     this.isCancelled = false,
     this.phaseIndex = 0,
     this.turnsPlayed = 0,
@@ -395,6 +409,7 @@ class EnemyInstance {
     String? intentTargetId,
     int? preyPv,
     int? buriedCards,
+    TollBell? bell,
     bool? isCancelled,
     int? phaseIndex,
     int? turnsPlayed,
@@ -431,6 +446,7 @@ class EnemyInstance {
           : (intentTargetId ?? this.intentTargetId),
       preyPv: preyPv ?? this.preyPv,
       buriedCards: buriedCards ?? this.buriedCards,
+      bell: bell ?? this.bell,
       isCancelled: isCancelled ?? this.isCancelled,
       phaseIndex: phaseIndex ?? this.phaseIndex,
       turnsPlayed: turnsPlayed ?? this.turnsPlayed,

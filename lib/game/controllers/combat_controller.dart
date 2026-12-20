@@ -589,10 +589,13 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// Applique le jeu d'une carte par le joueur
+  /// Applique le jeu d'une carte par le joueur ; sans effet sur un combat fini,
+  /// le héros qu'un glas vient de tuer compris (biomes, vague 2, C15).
   void applyPlayerCardPlay(CardInstance card) {
+    if (isCombatOver) return;
     final runController = ref.read(runProvider.notifier);
     final deckController = ref.read(deckProvider.notifier);
+    final shownTolls = _shownTolls();
 
     // 1. Résolution des effets
     final dodged = <String>{};
@@ -623,6 +626,7 @@ class CombatController extends Notifier<CombatState> {
           ? state.selectedEnemyId
           : null,
       dodgedEnemyIds: dodged,
+      shownTolls: shownTolls,
     );
   }
 
@@ -642,7 +646,7 @@ class CombatController extends Notifier<CombatState> {
 
     // 1. Les refus sans effet. La run se compare par id : une run rechargée
     // reconstruit ses instances (A8).
-    if (state.turnPhase != TurnPhase.player || state.isCombatEnded) {
+    if (state.turnPhase != TurnPhase.player || isCombatOver) {
       return false;
     }
     if (!runState.signatures.any((s) => s.data.id == id)) return false;
@@ -656,6 +660,7 @@ class CombatController extends Notifier<CombatState> {
     // résolution, qui paie le mana. Le contrôle de l'étape 2 porte sur le
     // même état : elle réussit.
     if (isSingleTarget) selectEnemy(enemyId);
+    final shownTolls = _shownTolls();
     final dodged = <String>{};
     EffectResolver.resolveCard(
       card,
@@ -683,6 +688,7 @@ class CombatController extends Notifier<CombatState> {
       card,
       enemyId: isSingleTarget ? enemyId : null,
       dodgedEnemyIds: dodged,
+      shownTolls: shownTolls,
     );
     return true;
   }
@@ -690,15 +696,16 @@ class CombatController extends Notifier<CombatState> {
   /// Ce qui suit le jeu d'une carte comme celui d'une signature : les
   /// passifs (l'événement générique, celui du type, puis celui de la carte de
   /// dégâts, qui n'atteint pas les reliques), les reliques des deux premiers
-  /// événements, puis le nettoyage des morts, et enfin le déterrement
-  /// (biomes, vague 2, C11, C14). La marque d'une carte sortie de la main tombe
-  /// d'abord, avant qu'un passif la fasse repiocher (C5). Un seul chemin : tout
-  /// ce qui écoute une carte jouée voit une signature jouée (spec P-43 E4,
-  /// §4.4 ; Q-P1).
+  /// événements, puis le nettoyage des morts, le déterrement, et enfin le glas,
+  /// aux seuils [shownTolls] (biomes, vague 2, C11, C14). La marque d'une carte
+  /// sortie de la main tombe d'abord, avant qu'un passif la fasse repiocher (C5).
+  /// Un seul chemin : tout ce qui écoute une carte jouée voit une signature jouée
+  /// (spec P-43 E4, §4.4 ; Q-P1).
   void _afterCardPlayed(
     CardInstance card, {
     required String? enemyId,
     required Set<String> dodgedEnemyIds,
+    required Map<String, int> shownTolls,
   }) {
     final runController = ref.read(runProvider.notifier);
     releaseLostMark();
@@ -751,6 +758,37 @@ class CombatController extends Notifier<CombatState> {
 
     cleanDeadEnemies();
     unearthCard();
+    _ringBells(shownTolls);
+  }
+
+  /// Le compte que demande chaque cloche du plateau, par id de porteur : lu
+  /// avant la carte, c'est celui qui vaut pour elle, même si elle fait passer
+  /// le porteur de phase (biomes, vague 2, C13).
+  Map<String, int> _shownTolls() => {
+        for (final enemy in state.enemies) enemy.id: ?enemy.cardsToToll,
+      };
+
+  /// La carte finie, chaque cloche de [shownTolls] qui ne se tait pas la
+  /// compte, et sonne si le compte y est (biomes, vague 2, C12 à C16) : le glas
+  /// frappe le héros comme tout coup d'ennemi, gel ou non. Rien pour un porteur
+  /// parti ou entré pendant la carte, ni sur un combat fini.
+  void _ringBells(Map<String, int> shownTolls) {
+    for (final MapEntry(key: id, value: threshold) in shownTolls.entries) {
+      if (isCombatOver) return;
+      final bearer = state.enemies.where((e) => e.id == id).firstOrNull;
+      final toll = bearer?.toll;
+      if (bearer == null || toll == null || bearer.bell.isSilent) continue;
+      final counted = bearer.bell.counted();
+      if (counted.count < threshold) {
+        updateEnemy(bearer.copyWith(bell: counted));
+        continue;
+      }
+      final strike = _turnPhaseManager.castEffects(
+        id,
+        [for (final effect in toll.effects) bearer.effectiveEffect(effect)],
+      );
+      updateEnemy(bearer.copyWith(bell: counted.tolled(strike.hpLost)));
+    }
   }
 
   /// Applique l'effet de l'intention d'un ennemi
