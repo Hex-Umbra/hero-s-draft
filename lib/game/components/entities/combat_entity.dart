@@ -639,7 +639,9 @@ abstract class CombatEntity extends PositionComponent
               bodyCenter + Vector2(towardHero * traitTextSideX, 0),
             );
           case TraitKind.pack:
-            // La meute n'écrit jamais dans le journal des traits.
+          case TraitKind.unearth:
+          case TraitKind.toll:
+            // Ceux-là n'écrivent jamais dans le journal des traits.
             break;
         }
       });

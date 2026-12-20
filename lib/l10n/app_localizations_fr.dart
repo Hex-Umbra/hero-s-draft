@@ -1211,6 +1211,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Annulé s\'il ne lui reste plus d\'Armure à la fin de votre tour.';
 
   @override
+  String get intentThenBuries => 'Puis enterre la carte marquée.';
+
+  @override
+  String get intentPitFull => 'La fosse est pleine : il ne fait que frapper.';
+
+  @override
+  String get intentNoMarkedCard => 'Aucune carte marquée.';
+
+  @override
   String get intentCancelled => 'Sans Armure, ce coup ne partira pas.';
 
   @override
@@ -1753,6 +1762,36 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get traitPackOrphanHint =>
       'Son invocateur est tombé : la meute ne lui donne plus rien.';
+
+  @override
+  String traitUnearthTitle(int value) {
+    return 'Déterrer : $value';
+  }
+
+  @override
+  String traitUnearthHint(int value) {
+    return 'Perdre $value PV ou Armure pendant votre tour lui fait rendre la dernière carte enterrée, une fois par tour.';
+  }
+
+  @override
+  String get traitTollTitle => 'Glas';
+
+  @override
+  String traitTollHint(int cards, int damage) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: 'Le glas tombe à la ${cards}e carte jouée',
+      one: 'Le glas tombe à chaque carte jouée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      damage,
+      locale: localeName,
+      other: '$damage dégâts',
+      one: '1 dégât',
+    );
+    return '$_temp0 : $_temp1 aussitôt. Le compte se garde d\'un tour à l\'autre ; après un glas, la cloche se tait jusqu\'à la fin du tour.';
+  }
 
   @override
   String get sheetSummonedTitle => 'Invoqué';

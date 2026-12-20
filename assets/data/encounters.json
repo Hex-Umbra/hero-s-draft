@@ -80,7 +80,7 @@
     "goldRate": 0.26
   },
   "families": [
-    { "type": "damage", "value": "attack", "hits": "asWritten", "pierce": "asWritten" },
+    { "type": "damage", "value": "attack", "hits": "asWritten", "pierce": "asWritten", "perBuried": "attack" },
     { "type": "armor", "value": "hp" },
     { "type": "break_armor", "value": "hp" },
     { "type": "apply_status", "statusId": "poison", "value": "damped", "duration": "asWritten" },
@@ -96,9 +96,11 @@
     { "type": "heal", "value": "hp" },
     { "type": "lifesteal", "value": "asWritten" },
     { "type": "steal_gold", "value": "asWritten" },
+    { "type": "bury", "value": "asWritten" },
     { "type": "wind_up", "value": "asWritten" },
     { "type": "countdown", "value": "asWritten" },
     { "type": "devour", "target": "ally", "value": "asWritten" },
-    { "type": "summon", "value": "asWritten" }
+    { "type": "summon", "value": "asWritten" },
+    { "type": "unearth", "value": "hp" }
   ]
 }

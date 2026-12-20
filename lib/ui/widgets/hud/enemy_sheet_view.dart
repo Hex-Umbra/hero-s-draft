@@ -404,6 +404,8 @@ class EnemySheetView {
         IntentFollow.drain => l10n.sheetIntentAttackDrain(value, amount),
         IntentFollow.steal => l10n.sheetIntentAttackSteal(value, amount),
         IntentFollow.cover => l10n.sheetIntentAttackCover(value, amount),
+        // `IntentTexts.finished` dit l'enterrement, en phrase à part.
+        IntentFollow.bury => l10n.sheetIntentAttack(value),
       };
     }
     final hits = intent.lead.effect.hits;

@@ -855,6 +855,18 @@
   "@intentNeedsArmor": {
     "description": "Follows the sentence of an enemy's blow that only lands while the enemy has Armor, in its tooltip and in the enemy sheet."
   },
+  "intentThenBuries": "Then buries the marked card.",
+  "@intentThenBuries": {
+    "description": "Follows the sentence of an enemy's blow that also buries the marked card of the hero's hand, in its tooltip and in the enemy sheet."
+  },
+  "intentPitFull": "The pit is full: it only strikes.",
+  "@intentPitFull": {
+    "description": "Replaces intentThenBuries when the pit holds no more cards."
+  },
+  "intentNoMarkedCard": "No marked card.",
+  "@intentNoMarkedCard": {
+    "description": "Replaces intentThenBuries once the marked card has left the hero's hand."
+  },
   "intentCancelled": "Without Armor, this blow will not land.",
   "@intentCancelled": {
     "description": "Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone."
@@ -1401,6 +1413,26 @@
     }
   },
   "traitPackOrphanHint": "Its summoner has fallen: the pack no longer grants anything.",
+  "traitUnearthTitle": "Unearth: {value}",
+  "@traitUnearthTitle": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "traitUnearthHint": "Losing {value} HP or Armor during your turn makes it give back the last buried card, once per turn.",
+  "@traitUnearthHint": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "traitTollTitle": "Knell",
+  "traitTollHint": "The knell tolls {cards, plural, =1{after every card played} other{after {cards} cards played}}: {damage} damage at once. The count carries over between turns; after a knell, the bell stays silent until the end of the turn.",
+  "@traitTollHint": {
+    "placeholders": {
+      "cards": { "type": "int" },
+      "damage": { "type": "int" }
+    }
+  },
   "sheetSummonedTitle": "Summoned",
   "sheetSummonedHint": "Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.",
   "lootTitle": "Loot: {gold} gold",

@@ -281,19 +281,30 @@ class EnemyInstance {
     final own = ownAttack;
     return effect.withScaledFields((field, value) {
       if (own != null && type == 'damage' && field == 'value') return own;
-      return switch (table.familyOf(type, statusId, field, ally: ally)) {
-        EffectFamily.hp =>
-          max(
+      return _scaled(table.familyOf(type, statusId, field, ally: ally), value);
+    });
+  }
+
+  /// [value] à l'échelle de la famille [family] ; telle qu'écrite sans famille.
+  int _scaled(EffectFamily? family, int value) => switch (family) {
+        EffectFamily.hp => max(
             1,
             (value * pow(coefficient, hpExponent) * promotion.hp).round(),
           ),
         EffectFamily.attack => max(1, (value * attackCoefficient).round()),
         EffectFamily.damped =>
-          max(1, (value * pow(coefficient, table.dampingExponent)).round()),
+          max(1, (value * pow(coefficient, families.dampingExponent)).round()),
         EffectFamily.soft => value + softSteps,
         EffectFamily.asWritten || null => value,
       };
-    });
+
+  /// Le seuil de son trait `unearth`, à son échelle (biomes, vague 2, C3) : les
+  /// PV et l'Armure à lui faire perdre en un tour du joueur pour déterrer une
+  /// carte ; nul sans ce trait.
+  int? get unearthThreshold {
+    final trait = data.traits.whereType<UnearthTrait>().firstOrNull;
+    if (trait == null) return null;
+    return _scaled(families.familyOf(trait.kind.name, null, 'value'), trait.value);
   }
 
   /// L'intention courante à ses valeurs effectives. L'annonce a déjà avancé

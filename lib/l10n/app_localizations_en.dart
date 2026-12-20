@@ -1151,6 +1151,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cancelled if it has no Armor left at the end of your turn.';
 
   @override
+  String get intentThenBuries => 'Then buries the marked card.';
+
+  @override
+  String get intentPitFull => 'The pit is full: it only strikes.';
+
+  @override
+  String get intentNoMarkedCard => 'No marked card.';
+
+  @override
   String get intentCancelled => 'Without Armor, this blow will not land.';
 
   @override
@@ -1650,6 +1659,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get traitPackOrphanHint =>
       'Its summoner has fallen: the pack no longer grants anything.';
+
+  @override
+  String traitUnearthTitle(int value) {
+    return 'Unearth: $value';
+  }
+
+  @override
+  String traitUnearthHint(int value) {
+    return 'Losing $value HP or Armor during your turn makes it give back the last buried card, once per turn.';
+  }
+
+  @override
+  String get traitTollTitle => 'Knell';
+
+  @override
+  String traitTollHint(int cards, int damage) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: 'after $cards cards played',
+      one: 'after every card played',
+    );
+    return 'The knell tolls $_temp0: $damage damage at once. The count carries over between turns; after a knell, the bell stays silent until the end of the turn.';
+  }
 
   @override
   String get sheetSummonedTitle => 'Summoned';

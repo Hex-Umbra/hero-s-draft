@@ -203,7 +203,7 @@ void main() {
               '`apply_status` (`might`) → `self`, '
               '`apply_status` (`poison`, `weakness`, `vulnerable`) → `hero`, '
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
-              '`lifesteal` → `self`, `steal_gold` → `hero`, '
+              '`lifesteal` → `self`, `steal_gold` → `hero`, `bury` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
               '`apply_status` (`might`) → `ally`, `heal` → `self`, '
               '`wind_up` → `self`, `apply_status` (`mark`) → `hero`, '
@@ -1129,7 +1129,7 @@ void main() {
               '`apply_status` (`might`) → `self`, '
               '`apply_status` (`poison`, `weakness`, `vulnerable`) → `hero`, '
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
-              '`lifesteal` → `self`, `steal_gold` → `hero`, '
+              '`lifesteal` → `self`, `steal_gold` → `hero`, `bury` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
               '`apply_status` (`might`) → `ally`, `heal` → `self`, '
               '`wind_up` → `self`'),
@@ -2190,7 +2190,7 @@ void main() {
                 ),
               ]),
       ];
-      expect(intents, hasLength(2 + 8));
+      expect(intents, hasLength(2 + 9));
       for (final intent in intents) {
         expect(IntentKind.of(intent.lead), IntentKind.piercingAttack);
         expect(() => readEverywhere(intent, charges), returnsNormally,

@@ -1,6 +1,7 @@
 import 'dart:math' show max, min;
 
 import '../enemy_intent.dart';
+import '../enemy_trait.dart';
 
 /// Comment une valeur d'effet d'ennemi suit la difficulté (spec P-05 vague 7,
 /// A17) : avec les PV de l'ennemi, en douceur, ou telle qu'écrite.
@@ -27,10 +28,10 @@ enum EffectFamily {
 }
 
 /// Une ligne de la table des familles : un type d'effet (et son `statusId`
-/// pour un `apply_status`), sa cible quand il vise un allié, et la famille de
-/// chacun de ses champs. Type, statut et cible font sa clé (bestiaire, vague
-/// 8, A6) : la Puissance qu'un ennemi se donne et celle qu'il donne à un
-/// allié sont deux lignes.
+/// pour un `apply_status`) ou un trait chiffré ([EnemyTrait.scaled]), sa cible
+/// quand il vise un allié, et la famille de chacun de ses champs. Type, statut
+/// et cible font sa clé (bestiaire, vague 8, A6) : la Puissance qu'un ennemi se
+/// donne et celle qu'il donne à un allié sont deux lignes.
 class EffectFamilyLine {
   final String type;
   final String? statusId;
@@ -442,7 +443,13 @@ class EncounterRulesData {
     'hpExponent',
     'attackExponent',
   ];
-  static const _familyFieldKeys = ['value', 'duration', 'hits', 'pierce'];
+  static const _familyFieldKeys = [
+    'value',
+    'duration',
+    'hits',
+    'pierce',
+    'perBuried',
+  ];
 
   /// L'écart à 1 admis sur la somme des parts d'une ligne de la table des
   /// tiers : l'erreur de flottant, pas une part oubliée.
@@ -456,8 +463,8 @@ class EncounterRulesData {
   /// parts ne font pas 1, une part tirée partout hors de 0 à 1, une promotion
   /// sous 1, des actes de crans non croissants, une table de récompense vide,
   /// non croissante ou au-dessus de sa droite, une ligne de
-  /// [EnemyEffect.castable] sans famille, une famille pour un effet que la
-  /// table ne connaît pas.
+  /// [EnemyEffect.castable] ou un trait chiffré sans famille, une famille pour
+  /// un effet ou un trait que la table ne connaît pas.
   factory EncounterRulesData.fromJson(Map<String, dynamic> json) {
     _checkKeys(json, _rootKeys, 'encounters');
     final loop = _loop(_section(json, 'loop', _loopKeys));
@@ -750,10 +757,11 @@ class EncounterRulesData {
     );
   }
 
-  /// La table des familles, confrontée à [EnemyEffect.castable] : une ligne de
-  /// la table des effets sans famille, ou une famille sans ligne, est une
-  /// faute. La cible compte dans la clé : une ligne écrit `"target": "ally"`
-  /// pour un effet vers un allié, et rien sinon (vague 8, A6).
+  /// La table des familles, confrontée à [EnemyEffect.castable] et aux traits
+  /// chiffrés, [EnemyTrait.scaled] : une ligne de la table des effets ou un trait
+  /// chiffré sans famille, ou une famille sans l'un ni l'autre, est une faute. La
+  /// cible compte dans la clé : une ligne écrit `"target": "ally"` pour un effet
+  /// vers un allié, et rien sinon (vague 8, A6).
   static List<EffectFamilyLine> _families(Object? raw) {
     if (raw is! List) {
       throw const FormatException('encounters : "families" doit etre une liste');
@@ -768,6 +776,8 @@ class EncounterRulesData {
             ally: line.target == EnemyEffectTarget.ally,
           ): line,
     };
+
+    final scaledTraits = {for (final kind in EnemyTrait.scaled) kind.name};
 
     for (final entry in raw) {
       if (entry is! Map<String, dynamic>) {
@@ -792,10 +802,10 @@ class EncounterRulesData {
       final ally = target != null;
       final key = _key('$type', statusId as String?, ally: ally);
       final castable = lineFor[key];
-      if (castable == null) {
+      if (castable == null && !scaledTraits.contains(key)) {
         throw FormatException(
           'encounters : "families" nomme `$key`, un effet que '
-          '`EnemyEffect.castable` ne connait pas',
+          '`EnemyEffect.castable` ne connait pas, ni un trait chiffre',
         );
       }
       if (lines.any((line) => line.label == key)) {
@@ -817,13 +827,14 @@ class EncounterRulesData {
       if (!fields.containsKey('value')) {
         throw FormatException('encounters : `$key` n a pas de "value"');
       }
-      if (fields.containsKey('duration') != (castable.needsDuration == true)) {
+      final needsDuration = castable?.needsDuration == true;
+      if (fields.containsKey('duration') != needsDuration) {
         throw FormatException(
-          'encounters : `$key` ${castable.needsDuration == true ? 'exige' : 'refuse'} '
+          'encounters : `$key` ${needsDuration ? 'exige' : 'refuse'} '
           'une "duration"',
         );
       }
-      for (final field in const ['hits', 'pierce']) {
+      for (final field in const ['hits', 'pierce', 'perBuried']) {
         if (fields.containsKey(field) && type != 'damage') {
           throw FormatException(
             'encounters : `$key` ne porte pas "$field", propre a `damage`',
@@ -838,6 +849,14 @@ class EncounterRulesData {
         throw FormatException(
           'encounters : "families" n a pas de ligne pour `$key`, qui figure '
           'dans `EnemyEffect.castable`',
+        );
+      }
+    }
+    for (final key in scaledTraits) {
+      if (!lines.any((line) => line.label == key)) {
+        throw FormatException(
+          'encounters : "families" n a pas de ligne pour `$key`, un trait '
+          'chiffre',
         );
       }
     }

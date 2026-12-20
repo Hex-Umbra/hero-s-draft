@@ -246,7 +246,8 @@ class SummonStrategy extends EnemyEffectStrategy {
 
 /// `wind_up` et `countdown` sur soi : ils annoncent, et n'écrivent rien. Le
 /// coup d'un élan vient au tour d'après (bestiaire, vague 9, A9) ; l'éclosion,
-/// à la fin de la phase (vague 10, A13).
+/// à la fin de la phase (vague 10, A13). `bury` aussi, tant que le combat n'a
+/// pas de fosse (biomes, vague 2).
 class AnnounceStrategy extends EnemyEffectStrategy {
   const AnnounceStrategy();
 
@@ -260,6 +261,7 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'apply_status': ApplyStatusStrategy(),
   'lifesteal': DrainStrategy(),
   'steal_gold': StealGoldStrategy(),
+  'bury': AnnounceStrategy(),
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),
   'heal': HealStrategy(),

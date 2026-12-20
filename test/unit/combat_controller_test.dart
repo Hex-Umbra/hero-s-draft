@@ -10,6 +10,7 @@ import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_phase_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
@@ -2189,6 +2190,96 @@ void main() {
       expect(announced[1], same(rage[1]));
       expect(announced[2], same(rage[0]));
       expect(byId('O').intentStep, 1);
+    });
+
+    // Une décision du propriétaire (M44, B189) : ce test ne se modifie
+    // qu'avec son accord.
+    test('avec keepStep, le cycle garde son pas au passage, et l annoncee se '
+        'joue (B189)', () {
+      /// Joue [card] après [turns] tours, puis rend les deux annonces d'après.
+      ({int lost, List<EnemyIntent?> next}) crossed(
+        EnemyData data, {
+        required int turns,
+        required CardInstance card,
+      }) {
+        start();
+        pose([combat.rollIntent(instance(data, id: 'O'))]);
+        for (var turn = 0; turn < turns; turn++) {
+          runEnemyPhase(combat);
+          combat.endEnemyTurn();
+        }
+        final announced = byId('O').currentIntent;
+        play(card);
+        expect(byId('O').currentIntent, same(announced));
+        final before = heroPv();
+        runEnemyPhase(combat);
+        final lost = before - heroPv();
+        final next = <EnemyIntent?>[];
+        for (var turn = 0; turn < 2; turn++) {
+          combat.endEnemyTurn();
+          next.add(byId('O').currentIntent);
+          runEnemyPhase(combat);
+        }
+        return (lost: lost, next: next);
+      }
+
+      EnemyData twoSteps(List<EnemyPhaseData> phases) => EnemyData(
+            id: 'deux_pas_test',
+            maxHp: 100,
+            baseDamage: 1,
+            spritePath: 'deux_pas_test.png',
+            intents: [attackIntent(4), attackIntent(14)],
+            phases: phases,
+          );
+      final fifty = phaseTest(
+        below: 50,
+        intents: [attackIntent(5), attackIntent(15)],
+        keepStep: true,
+      );
+      final kept = twoSteps([fifty]);
+
+      // Le petit coup annoncé se joue, le gros de la liste neuve suit ; et
+      // l'inverse un tour plus tard.
+      final small = crossed(kept, turns: 0, card: strike(60));
+      expect(small.lost, 4);
+      expect(small.next[0], same(fifty.intents[1]));
+      expect(small.next[1], same(fifty.intents[0]));
+      final big = crossed(kept, turns: 1, card: strike(60));
+      expect(big.lost, 14);
+      expect(big.next[0], same(fifty.intents[0]));
+      expect(big.next[1], same(fifty.intents[1]));
+
+      // Deux seuils d'un coup : le pas tient si chaque phase franchie le
+      // garde, et repart du début dès que l'une ne le garde pas.
+      final twenty = phaseTest(
+        below: 20,
+        intents: [attackIntent(6), attackIntent(16)],
+        keepStep: true,
+      );
+      final reset = phaseTest(
+        below: 50,
+        intents: [attackIntent(5), attackIntent(15)],
+      );
+      final both =
+          crossed(twoSteps([fifty, twenty]), turns: 0, card: strike(90));
+      expect(both.next[0], same(twenty.intents[1]));
+      final broken =
+          crossed(twoSteps([reset, twenty]), turns: 0, card: strike(90));
+      expect(broken.next[0], same(twenty.intents[0]));
+
+      // L'ouverture de la phase quittée ne compte pas dans le pas gardé.
+      final opened = EnemyPhaseData(
+        below: 50,
+        opening: [attackIntent(9)],
+        intents: [attackIntent(5), attackIntent(15)],
+      );
+      final past =
+          crossed(twoSteps([opened, twenty]), turns: 0, card: strike(60));
+      expect(past.next[0], same(opened.opening.single));
+      expect(past.next[1], same(opened.intents[0]));
+      play(strike(30));
+      combat.endEnemyTurn();
+      expect(byId('O').currentIntent, same(twenty.intents[1]));
     });
 
     test('le Feu en debut de phase ennemie fait passer, l annoncee se joue, '

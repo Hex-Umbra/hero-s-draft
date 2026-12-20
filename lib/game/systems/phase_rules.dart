@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import '../../models/data/enemy_phase_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
@@ -72,8 +74,9 @@ abstract final class PhaseRules {
   }
 
   /// [enemies] réglés : chaque ennemi qui atteint une phase plus profonde y
-  /// passe, son pas à 0 sur la liste neuve, son intention annoncée intacte —
-  /// elle se joue, la liste neuve ne sert qu'au tirage suivant (A6, B189).
+  /// passe, son pas à [_stepAfter] sur la liste neuve, son intention annoncée
+  /// intacte — elle se joue, la liste neuve ne sert qu'au tirage suivant (A6,
+  /// B189).
   /// Rend [enemies] même, sans copie, quand aucun ne passe.
   static List<EnemyInstance> settle(List<EnemyInstance> enemies) {
     List<EnemyInstance>? settled;
@@ -82,9 +85,24 @@ abstract final class PhaseRules {
       final phase = reached(enemy, enemies);
       if (phase == enemy.phaseIndex) continue;
       settled ??= List.of(enemies);
-      settled[i] = enemy.copyWith(phaseIndex: phase, intentStep: 0);
+      settled[i] = enemy.copyWith(
+        phaseIndex: phase,
+        intentStep: _stepAfter(enemy, phase),
+      );
     }
     return settled ?? enemies;
+  }
+
+  /// Le pas de [enemy] dans la liste de [phase], qu'il atteint : 0, sauf si
+  /// chaque phase franchie garde le pas du cycle (`keepStep` ; biomes, vague 2,
+  /// C17). L'ouverture de la phase quittée n'y compte pas.
+  static int _stepAfter(EnemyInstance enemy, int phase) {
+    final crossed = enemy.data.phases.sublist(enemy.phaseIndex, phase);
+    if (!crossed.every((phase) => phase.keepStep)) return 0;
+    return max(
+      0,
+      enemy.intentStep - enemy.data.openingAt(enemy.phaseIndex).length,
+    );
   }
 
   /// Les phases que [after] vient de passer depuis [before], la même instance

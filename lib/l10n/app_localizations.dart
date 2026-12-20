@@ -1807,6 +1807,24 @@ abstract class AppLocalizations {
   /// **'Cancelled if it has no Armor left at the end of your turn.'**
   String get intentNeedsArmor;
 
+  /// Follows the sentence of an enemy's blow that also buries the marked card of the hero's hand, in its tooltip and in the enemy sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Then buries the marked card.'**
+  String get intentThenBuries;
+
+  /// Replaces intentThenBuries when the pit holds no more cards.
+  ///
+  /// In en, this message translates to:
+  /// **'The pit is full: it only strikes.'**
+  String get intentPitFull;
+
+  /// Replaces intentThenBuries once the marked card has left the hero's hand.
+  ///
+  /// In en, this message translates to:
+  /// **'No marked card.'**
+  String get intentNoMarkedCard;
+
   /// Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone.
   ///
   /// In en, this message translates to:
@@ -2441,6 +2459,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Its summoner has fallen: the pack no longer grants anything.'**
   String get traitPackOrphanHint;
+
+  /// No description provided for @traitUnearthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unearth: {value}'**
+  String traitUnearthTitle(int value);
+
+  /// No description provided for @traitUnearthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Losing {value} HP or Armor during your turn makes it give back the last buried card, once per turn.'**
+  String traitUnearthHint(int value);
+
+  /// No description provided for @traitTollTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Knell'**
+  String get traitTollTitle;
+
+  /// No description provided for @traitTollHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The knell tolls {cards, plural, =1{after every card played} other{after {cards} cards played}}: {damage} damage at once. The count carries over between turns; after a knell, the bell stays silent until the end of the turn.'**
+  String traitTollHint(int cards, int damage);
 
   /// No description provided for @sheetSummonedTitle.
   ///

@@ -33,6 +33,11 @@ class EnemyPhaseData {
   /// 10, A16) ; nulle hors d'une paire.
   final PhaseCondition? when;
 
+  /// Vrai si le passage garde le pas du cycle quitté au lieu de repartir du
+  /// début (biomes, vague 2, C17) : « un tour sur deux » le reste. Les deux
+  /// listes sont des cycles de même longueur, que `EnemyData.fromJson` vérifie.
+  final bool keepStep;
+
   /// Les intentions jouées une seule fois, en tête de la phase, avant
   /// [intents] (vague 10, A17) ; vide sans la clé `opening`.
   final List<EnemyIntent> opening;
@@ -67,6 +72,7 @@ class EnemyPhaseData {
   const EnemyPhaseData({
     required this.below,
     this.when,
+    this.keepStep = false,
     this.opening = const [],
     required this.intents,
     this.onEnter = const [],
@@ -103,6 +109,7 @@ class EnemyPhaseData {
   static const List<String> _admittedKeys = [
     'below',
     'when',
+    'keepStep',
     ..._voiceKeys,
     'spritePath',
     'shadowPath',
@@ -112,7 +119,8 @@ class EnemyPhaseData {
   ];
 
   /// Refuse toute autre clé que [_admittedKeys], un `below` qui n'est pas un
-  /// entier de 1 à 99, un `when` inconnu, `intents` absente, vide ou aux
+  /// entier de 1 à 99, un `when` inconnu, un `keepStep` qui n'est pas un
+  /// booléen, ou à côté d'une `opening`, `intents` absente, vide ou aux
   /// intentions refusées (nommées par leur indice, compté depuis 0), `opening`
   /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, ou absente à
   /// côté d'un `when: has_minion`, `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
@@ -142,7 +150,16 @@ class EnemyPhaseData {
         '${PhaseCondition.values.map((c) => '`${c.key}`').join(', ')}',
       );
     }
+    final keepStep = json['keepStep'] ?? false;
+    if (keepStep is! bool) {
+      throw FormatException('`keepStep` est un booléen — reçu `$keepStep`');
+    }
     final opening = _readOpening(json);
+    if (keepStep && opening.isNotEmpty) {
+      throw const FormatException(
+        "`keepStep` ne va pas avec `opening` : une ouverture repart du début",
+      );
+    }
     if (when == PhaseCondition.hasMinion && opening.isEmpty) {
       throw const FormatException(
         "`when: has_minion` exige `opening` : c'est jusqu'à son annonce "
@@ -193,6 +210,7 @@ class EnemyPhaseData {
     return EnemyPhaseData(
       below: below,
       when: when,
+      keepStep: keepStep,
       opening: opening,
       intents: intents,
       onEnter: onEnter,
@@ -274,6 +292,7 @@ class EnemyPhaseData {
   Map<String, dynamic> toJson() => {
         'below': below,
         'when': ?when?.key,
+        if (keepStep) 'keepStep': true,
         'icon': ?icon,
         'name_fr': ?nameFr,
         'name_en': ?nameEn,

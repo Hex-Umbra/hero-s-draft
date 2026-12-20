@@ -3,8 +3,9 @@ import 'package:meta/meta.dart';
 import 'enemy_intent.dart';
 
 /// Les genres de trait : un effet permanent que l'ennemi porte dès le début du
-/// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4).
-enum TraitKind { dodge, riposte, pack }
+/// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
+/// et le glas, biomes, vague 2, C1).
+enum TraitKind { dodge, riposte, pack, unearth, toll }
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
 /// le champion d'une élite, un ennemi d'un nœud d'élite ou un boss, ou tout
@@ -108,16 +109,26 @@ sealed class EnemyTrait {
 
   Map<String, dynamic> toJson();
 
+  /// Les traits chiffrés : ceux dont le nombre suit la difficulté, chacun à sa
+  /// ligne dans la table des familles de `encounters.json`, qui la refuse
+  /// manquante ou de trop (biomes, vague 2, C3). La meute n'en est pas : son
+  /// aura ne suit aucune famille. Le glas non plus : son coup est un `damage`.
+  static const List<TraitKind> scaled = [TraitKind.unearth];
+
   static const List<String> _admittedKeys = [
     'type',
     'chance',
     'effects',
     'value',
+    'every',
   ];
 
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
-  /// type absent ou inconnu ; sur `pack`, `chance` ou `effects`, puis `value`
-  /// absente ou sous 1 ; ailleurs `value`, une chance absente ou hors de 1 à
+  /// type absent ou inconnu, `value` hors de `pack` et d'`unearth`, `every` hors
+  /// de `toll` ; sur `pack` et `unearth`, `chance` ou `effects`, puis `value`
+  /// absente ou sous 1 ; sur `toll`, `chance`, un `every` qui n'est pas une liste
+  /// non vide d'entiers d'au moins 1, des `effects` qui ne sont pas un unique
+  /// coup vers le héros ; ailleurs une chance absente ou hors de 1 à
   /// 100 ([TraitChance.fromJson]), `effects` sur une esquive, puis sur une
   /// riposte `effects` absente, vide ou de plus d'un effet, et tout effet hors
   /// de [RiposteTrait.castable].
@@ -138,19 +149,23 @@ sealed class EnemyTrait {
         '${TraitKind.values.map((k) => '`${k.name}`').join(', ')}',
       );
     }
-    if (kind != TraitKind.pack && json.containsKey('value')) {
-      throw const FormatException('`value` ne se lit que sur `pack`');
+    if (kind != TraitKind.pack &&
+        kind != TraitKind.unearth &&
+        json.containsKey('value')) {
+      throw const FormatException(
+        '`value` ne se lit que sur `pack` et `unearth`',
+      );
+    }
+    if (kind != TraitKind.toll && json.containsKey('every')) {
+      throw const FormatException('`every` ne se lit que sur `toll`');
     }
     switch (kind) {
       case TraitKind.pack:
-        if (json.containsKey('chance') || json.containsKey('effects')) {
-          throw const FormatException('`pack` refuse `chance` et `effects`');
-        }
-        final value = json['value'];
-        if (value is! int || value < 1) {
-          throw const FormatException('`pack` exige `value`, au moins 1');
-        }
-        return PackTrait(value);
+        return PackTrait(_readValue(json, kind));
+      case TraitKind.unearth:
+        return UnearthTrait(_readValue(json, kind));
+      case TraitKind.toll:
+        return _readToll(json);
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -182,6 +197,46 @@ sealed class EnemyTrait {
         }
         return RiposteTrait.ranked(chance, [effect]);
     }
+  }
+
+  /// La `value` d'un trait [kind] sans chance ni effets.
+  static int _readValue(Map<String, dynamic> json, TraitKind kind) {
+    if (json.containsKey('chance') || json.containsKey('effects')) {
+      throw FormatException('`${kind.name}` refuse `chance` et `effects`');
+    }
+    final value = json['value'];
+    if (value is! int || value < 1) {
+      throw FormatException('`${kind.name}` exige `value`, au moins 1');
+    }
+    return value;
+  }
+
+  static TollTrait _readToll(Map<String, dynamic> json) {
+    if (json.containsKey('chance')) {
+      throw const FormatException('`toll` refuse `chance`');
+    }
+    final every = json['every'];
+    if (every is! List ||
+        every.isEmpty ||
+        every.any((cards) => cards is! int || cards < 1)) {
+      throw FormatException(
+        '`every` est une liste non vide de nombres de cartes, au moins 1, un '
+        'par phase — reçu `$every`',
+      );
+    }
+    final raw = json['effects'];
+    final effect = raw is List && raw.length == 1
+        ? EnemyEffect.fromJson(raw.single as Map<String, dynamic>)
+        : null;
+    if (effect == null ||
+        !TollTrait.castable.any((line) => line.admits(effect)) ||
+        effect.effect.hits > 1) {
+      throw const FormatException(
+        '`toll` exige dans `effects` un unique coup vers le héros : un seul '
+        '`damage` → `hero`, sans `hits`',
+      );
+    }
+    return TollTrait(every.cast<int>(), [effect]);
   }
 }
 
@@ -224,6 +279,54 @@ final class PackTrait extends EnemyTrait {
 
   @override
   Map<String, dynamic> toJson() => {'type': 'pack', 'value': value};
+}
+
+/// Le déterrement (biomes, vague 2, C1, C10) : le porteur qui perd, pendant un
+/// tour du joueur, ce nombre de PV et d'Armure rend la dernière carte enterrée.
+/// [value] est le seuil écrit ; `EnemyInstance.unearthThreshold` le met à
+/// l'échelle.
+final class UnearthTrait extends EnemyTrait {
+  final int value;
+
+  const UnearthTrait(this.value) : assert(value >= 1);
+
+  @override
+  TraitKind get kind => TraitKind.unearth;
+
+  @override
+  Map<String, dynamic> toJson() => {'type': 'unearth', 'value': value};
+}
+
+/// Le glas (biomes, vague 2, C1, C12 à C16) : au bout d'un nombre de cartes
+/// jouées, [effects], un unique coup vers le héros, tombe aussitôt.
+final class TollTrait extends EnemyTrait {
+  /// Les cartes à jouer avant le glas, une valeur par phase : la racine
+  /// d'abord. `EnemyData.fromJson` en vérifie le compte.
+  final List<int> every;
+
+  final List<EnemyEffect> effects;
+
+  const TollTrait(this.every, this.effects);
+
+  /// Les lignes de [EnemyEffect.castable] qu'un glas admet : un coup vers le
+  /// héros.
+  static Iterable<CastableEffect> get castable => EnemyEffect.castable.where(
+        (line) =>
+            line.type == 'damage' && line.target == EnemyEffectTarget.hero,
+      );
+
+  /// Les cartes à jouer avant le glas dans la phase [phase].
+  int cardsAt(int phase) => every[phase];
+
+  @override
+  TraitKind get kind => TraitKind.toll;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'toll',
+        'every': every,
+        'effects': [for (final effect in effects) effect.toJson()],
+      };
 }
 
 /// L'esquive : chaque coup du héros a [chance] % de manquer (spec P-05 vague

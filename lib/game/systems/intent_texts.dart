@@ -195,7 +195,7 @@ abstract final class IntentPips {
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
   /// la charge qu'il pose, le cœur vert du vol de vie, la pièce du larcin
-  /// (A15).
+  /// (A15), la pelle de l'enterrement (biomes, vague 2).
   static (IconData, Color) followVisuals(EnemyEffect effect) {
     final key = effect.effect.type == 'apply_status'
         ? effect.effect.statusId
@@ -209,6 +209,7 @@ abstract final class IntentPips {
       'vulnerable' => (Icons.gps_fixed_rounded, Colors.deepOrangeAccent),
       'lifesteal' => (Icons.favorite_rounded, const Color(0xFF69F0AE)),
       'steal_gold' => (Icons.paid_rounded, const Color(0xFFFFD54F)),
+      'bury' => (Icons.move_to_inbox_rounded, const Color(0xFFE0A85A)),
       _ => throw ArgumentError.value(
           key,
           'effect',
@@ -430,6 +431,8 @@ abstract final class IntentTexts {
           l10n.intentAttackStealExplanation(enemyName, value, amount),
         IntentFollow.cover =>
           l10n.intentAttackCoverExplanation(enemyName, value, amount),
+        // [finished] dit l'enterrement, en phrase à part.
+        IntentFollow.bury => l10n.intentAttackExplanation(enemyName, value),
       };
     }
     final hits = intent.lead.effect.hits;
@@ -481,8 +484,9 @@ abstract final class IntentTexts {
   }
 
   /// La phrase [sentence] de [intent], finie : ce qu'ignore un coup perçant
-  /// ([pierced]), puis, sur un coup qui en a besoin, ce qui l'annulerait
-  /// (bestiaire, vague 10, A28). Lue par l'infobulle et la fiche.
+  /// ([pierced]), l'enterrement qui le suit (biomes, vague 2, C8), puis, sur un
+  /// coup qui en a besoin, ce qui l'annulerait (bestiaire, vague 10, A28). Lue
+  /// par l'infobulle et la fiche.
   static String finished(
     AppLocalizations l10n,
     EnemyIntent intent,
@@ -490,6 +494,8 @@ abstract final class IntentTexts {
   ) =>
       [
         pierced(l10n, intent.lead, sentence),
+        if (intent.effects.any((effect) => effect.isBury))
+          l10n.intentThenBuries,
         ?switch (intent.needs) {
           null => null,
           IntentNeed.armor => l10n.intentNeedsArmor,

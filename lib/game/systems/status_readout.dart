@@ -209,7 +209,9 @@ class StatusReadout {
   /// qu'elle pose, à la valeur effective de l'instance (spec P-05 vague 7,
   /// A20), et son statut, nommé au catalogue ;
   /// pour la meute, la Puissance qu'elle lui donne et la phrase de son rôle,
-  /// lues sur l'instance (spec P-05 vague 5, §6.3, §6.4, A23).
+  /// lues sur l'instance (spec P-05 vague 5, §6.3, §6.4, A23) ; pour le
+  /// déterrement, son seuil à l'échelle ; pour le glas, les cartes de sa phase
+  /// et les dégâts du coup (biomes, vague 2, C1).
   static List<StatusReadout> ofTraits(
     EnemyInstance enemy,
     ChargeCatalog charges,
@@ -259,6 +261,25 @@ class StatusReadout {
                   PackRole.member => l10n.traitPackMemberHint(value),
                   PackRole.orphan => l10n.traitPackOrphanHint,
                 },
+              ),
+            UnearthTrait() => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '⛏️',
+                restValue: '${enemy.unearthThreshold!}',
+                tone: ReadoutTone.trait,
+                title: l10n.traitUnearthTitle(enemy.unearthThreshold!),
+                hint: l10n.traitUnearthHint(enemy.unearthThreshold!),
+              ),
+            TollTrait(:final effects) => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '🔔',
+                restValue: '${trait.cardsAt(enemy.phaseIndex)}',
+                tone: ReadoutTone.trait,
+                title: l10n.traitTollTitle,
+                hint: l10n.traitTollHint(
+                  trait.cardsAt(enemy.phaseIndex),
+                  enemy.effectiveEffect(effects.single).effect.value,
+                ),
               ),
           },
       ];
