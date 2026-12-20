@@ -11,6 +11,7 @@ import '../services/card_rule_texts.dart';
 import '../services/displayed_effect_value.dart';
 import '../services/effect_resolver.dart';
 import '../services/proportional_status.dart';
+import '../systems/hud_layout.dart';
 import 'entities/enemy_card.dart';
 import 'visual_effects/ribbon_trail.dart';
 import 'widgets/card_text_renderer.dart';
@@ -42,6 +43,16 @@ class CardComponent extends PositionComponent
   bool isHoveringCancelZone = false;
   bool isPlayed = false;
   bool isEnteringHand = false;
+
+  /// Vrai si elle entre en main depuis la fosse, et non depuis la pioche
+  /// (biomes, vague 2, C46) : elle en part à la taille qu'elle y avait.
+  final bool fromPit;
+
+  /// Le vol d'une carte qui quitte la fosse, vers la main ou la défausse : sa
+  /// durée, la hauteur de son arc en px réf de HUD, son inclinaison en degrés.
+  static const double pitFlightSeconds = 0.5;
+  static const double pitFlightRise = 13 * hudCqw;
+  static const double pitFlightTilt = -10;
 
   bool get isSelected => game.focusedCard == this;
 
@@ -475,7 +486,8 @@ class CardComponent extends PositionComponent
     ..style = PaintingStyle.stroke
     ..strokeWidth = 3;
 
-  CardComponent(this.card) : super(size: Vector2(cardWidth, cardHeight)) {
+  CardComponent(this.card, {this.fromPit = false})
+      : super(size: Vector2(cardWidth, cardHeight)) {
     anchor = Anchor.center;
     textRenderer = CardTextRenderer(this);
     animator = CardAnimator(this);
@@ -500,7 +512,7 @@ class CardComponent extends PositionComponent
 
   @override
   Future<void> onLoad() async {
-    scale = Vector2.all(game.handCardScale);
+    if (!fromPit) scale = Vector2.all(game.handCardScale);
     refreshVisuals();
   }
 
@@ -512,13 +524,20 @@ class CardComponent extends PositionComponent
     _lastSize = size.clone();
     super.onGameResize(size);
 
-    if (!isDragging && game.focusedCard != this) {
+    if (!isDragging &&
+        game.focusedCard != this &&
+        !(fromPit && isEnteringHand)) {
       scale = Vector2.all(game.handCardScale);
     }
   }
 
   @override
-  void render(Canvas canvas) => renderer.render(canvas);
+  void render(Canvas canvas) {
+    renderer.render(canvas);
+    game.gravePit
+        .markOn(card.uniqueId)
+        ?.paint(canvas, size.x, opacity: opacity);
+  }
 
   void superRender(Canvas canvas) {
     super.render(canvas);

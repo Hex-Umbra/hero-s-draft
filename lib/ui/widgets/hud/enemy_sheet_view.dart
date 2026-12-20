@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import '../../../game/systems/intent_texts.dart';
 import '../../../game/systems/phase_rules.dart';
+import '../../../game/systems/pit_rules.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
@@ -75,13 +76,15 @@ class EnemySheetView {
   });
 
   /// La fiche de [enemy] ; [board] est le plateau que le rendu lit, où le nom
-  /// de la cible d'un soutien se cherche (A23).
+  /// de la cible d'un soutien se cherche (A23) ; [burial], ce que dit l'annonce
+  /// d'un enterrement (biomes, vague 2, C8).
   static EnemySheetView of(
     EnemyInstance enemy, {
     required Iterable<EnemyInstance> board,
     required ChargeCatalog charges,
     required AppLocalizations l10n,
     required String locale,
+    Burial burial = Burial.marked,
   }) {
     final stats = enemy.stats;
     final intent = enemy.effectiveIntent;
@@ -94,7 +97,12 @@ class EnemySheetView {
       maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
       might: l10n.sheetMight(enemy.effectiveMight),
-      pips: IntentPips.of(intent, skipped: enemy.losesAction, l10n: l10n),
+      pips: IntentPips.of(
+        intent,
+        skipped: enemy.losesAction,
+        l10n: l10n,
+        burial: burial,
+      ),
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
       intentSentence: switch (intent) {
         null => l10n.sheetIntentWaiting,
@@ -121,6 +129,7 @@ class EnemySheetView {
               IntentTexts.summonOf(enemy, locale),
               IntentTexts.targetNameOf(enemy, board, locale),
             ),
+            burial: burial,
           ),
       },
       intentRule: _rule(

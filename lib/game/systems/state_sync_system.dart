@@ -5,6 +5,7 @@ import '../heros_draft_game.dart';
 import 'arc_layout.dart';
 import 'champion_reveal.dart';
 import 'intent_texts.dart';
+import 'pit_rules.dart';
 import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
@@ -22,6 +23,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   DeckState? nextDeckState;
   CombatState? currentCombatState;
   CombatState? nextCombatState;
+
+  /// Le dernier deck montré, où la fosse cherche une carte qu'elle rend.
+  DeckState? _deck;
 
   /// Le dernier compte rendu de vague du Feu montré : chaque vague en écrit un
   /// neuf, que l'état garde tel quel jusqu'à la suivante.
@@ -69,13 +73,18 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     for (var card in game.handCards) {
       card.refreshVisuals();
     }
+    game.gravePit.refreshCards();
 
     // La run morte ferme toute fiche, celle du héros comprise (§5.10).
     if (state.isDead) game.closeInspection();
     game.refreshMedallions();
   }
 
+  /// Une carte déterrée est dans la main de [deck] avant que l'écran ne montre
+  /// le coup qui la rend : elle n'y entre qu'en quittant son trou
+  /// ([enterHandFromPit]).
   void _applyDeckState(DeckState deck) {
+    _deck = deck;
     final newHandIds = deck.hand.map((c) => c.uniqueId).toSet();
     final cardsToRemove = game.handCards
         .where((c) => !newHandIds.contains(c.card.uniqueId))
@@ -88,7 +97,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
 
     final currentHandIds = game.handCards.map((c) => c.card.uniqueId).toSet();
     final cardsToAdd = deck.hand
-        .where((c) => !currentHandIds.contains(c.uniqueId))
+        .where((c) =>
+            !currentHandIds.contains(c.uniqueId) &&
+            !game.gravePit.holds(c.uniqueId))
         .toList();
 
     for (var c in cardsToAdd) {
@@ -103,6 +114,29 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     if (cardsToRemove.isNotEmpty || cardsToAdd.isNotEmpty) {
       game.layoutHand();
     }
+  }
+
+  /// La carte [cardId] quitte la fosse, en [position] et à l'échelle [scale] :
+  /// elle entre en main de là (biomes, vague 2, C46) ; faux si la main ne l'a
+  /// pas, pleine ou déjà défaussée.
+  bool enterHandFromPit(
+    String cardId, {
+    required Vector2 position,
+    required double scale,
+  }) {
+    final card =
+        _deck?.hand.where((card) => card.uniqueId == cardId).firstOrNull;
+    if (card == null) return false;
+    final entering = CardComponent(card, fromPit: true)
+      ..isEnteringHand = true
+      ..position = position
+      ..scale = Vector2.all(scale);
+    game.handCards.add(entering);
+    game
+      ..add(entering)
+      ..layoutHand();
+    entering.animator.riseFromPit();
+    return true;
   }
 
   /// Vrai pendant la sélection du champion, jusqu'à l'arrêt de la couronne :
@@ -236,10 +270,32 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     }
 
     currentCombatState = state;
+    showPit();
     game.closeInspectionIfStale(state);
     game.refreshMedallions();
     // Le combat fini, le joueur ne peut plus agir : la main se range.
     if (state.isCombatEnded && !wasEnded) game.layoutHand();
+  }
+
+  /// Montre la fosse de l'état avec son porteur (biomes, vague 2, C30) : tant
+  /// qu'il retient le sien, celui qui la montre ou celui qui la prend, elle
+  /// attend le même impact. À appeler dès qu'un ennemi vient de montrer un état
+  /// retenu.
+  void showPit() {
+    final state = currentCombatState;
+    if (state == null) return;
+    final pit = game.gravePit;
+    final bearers = {pit.bearerId, PitRules.bearerOf(state.enemies)?.id};
+    final cards = [
+      for (final card in game.enemyCards)
+        if (bearers.contains(card.id)) card,
+    ];
+    if (cards.any((card) => card.awaitsImpact)) return;
+    final said = [for (final card in cards) pit.burialOf(card.id)];
+    pit.show(state);
+    for (final (i, card) in cards.indexed) {
+      if (pit.burialOf(card.id) != said[i]) card.refreshIntent();
+    }
   }
 
   /// Fait naître la carte de chaque ennemi de [state] qui n'en a pas encore et

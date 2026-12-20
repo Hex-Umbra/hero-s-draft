@@ -14,6 +14,9 @@ class GameConstants {
   /// Les ennemis, par profondeur (A6) : `priorityEnemyDepthBase + rang`, le
   /// rang 0 au plus loin ; sous le héros, à 0.
   static const int priorityEnemyDepthBase = -40;
+  /// La fosse (biomes, vague 2, C30) : au-dessus des entités, sous la barre du
+  /// boss.
+  static const int priorityGravePit = 3;
   /// Les statuts cachés d'un ennemi survolé (A20) : au-dessus des entités, sous la main.
   static const int priorityStatusDrawer = 5;
   /// Les médaillons des signatures (§5.4) : sous la main ; au-dessus du voile

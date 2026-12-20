@@ -360,6 +360,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       intent,
       skipped: intent != null && instance.losesAction,
       l10n: l10n,
+      burial: game.gravePit.burialOf(id),
     );
     crest.setIntent(
       pips,

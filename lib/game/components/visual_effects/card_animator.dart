@@ -84,6 +84,27 @@ class CardAnimator {
     );
   }
 
+  /// L'arc d'une carte qui quitte la fosse pour la main (biomes, vague 2, C46) :
+  /// il s'ajoute à la pose que la main vient de lui donner.
+  void riseFromPit() {
+    EffectController arc() => EffectController(
+          duration: CardComponent.pitFlightSeconds / 2,
+          curve: Curves.easeOutSine,
+          alternate: true,
+          reverseCurve: Curves.easeOutSine,
+        );
+    card
+      ..add(
+        MoveEffect.by(
+          Vector2(0, -CardComponent.pitFlightRise * card.game.hudUnit),
+          arc(),
+        ),
+      )
+      ..add(
+        RotateEffect.by(CardComponent.pitFlightTilt * degrees2Radians, arc()),
+      );
+  }
+
   void returnToHand() {
     card.isHoveringCancelZone = false;
     card.isCancelling = false;

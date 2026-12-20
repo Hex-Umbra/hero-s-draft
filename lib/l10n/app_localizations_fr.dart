@@ -1225,6 +1225,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentNoMarkedCard => 'Aucune carte marquée.';
 
   @override
+  String intentPerBuried(int value) {
+    return 'Dont $value par carte enterrée.';
+  }
+
+  @override
+  String get pitTitle => 'La fosse';
+
+  @override
+  String pitEffort(int value, int threshold) {
+    return '$value / $threshold ce tour';
+  }
+
+  @override
+  String get pitShoutBuried => 'Enterrée !';
+
+  @override
+  String get pitShoutUnearthed => 'Déterrée !';
+
+  @override
   String get intentCancelled => 'Sans Armure, ce coup ne partira pas.';
 
   @override
@@ -1775,7 +1794,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String traitUnearthHint(int value) {
-    return 'Perdre $value PV ou Armure pendant votre tour lui fait rendre la dernière carte enterrée, une fois par tour.';
+    return 'S\'il perd $value PV et Armure réunis pendant votre tour, il rend la dernière carte enterrée, une fois par tour.';
   }
 
   @override

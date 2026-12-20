@@ -1,5 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart' hide Image;
+import '../components/card_component.dart';
 import '../components/entities/enemy_card.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
@@ -37,8 +38,14 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
         target.position,
         angle: target.angle,
         scale: target.scale,
-        duration: card.isEnteringHand ? 0.7 : 0.35,
-        curve: Curves.easeOutCubic,
+        duration: !card.isEnteringHand
+            ? 0.35
+            : card.fromPit
+                ? CardComponent.pitFlightSeconds
+                : 0.7,
+        curve: card.isEnteringHand && card.fromPit
+            ? Curves.easeInOutCubic
+            : Curves.easeOutCubic,
         onComplete: card.isEnteringHand ? () {
           card.isEnteringHand = false;
           // Arrivée en main, la carte devient survolable : le pointeur

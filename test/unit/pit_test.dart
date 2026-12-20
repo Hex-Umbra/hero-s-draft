@@ -5,6 +5,7 @@ import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/game/systems/charge_rules.dart';
+import 'package:roguelike_card_game/game/systems/pit_rules.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
@@ -530,6 +531,30 @@ void main() {
       endTurn();
       expect(pit().buried, isEmpty);
     });
+  });
+
+  // C8 : la phrase et la pastille ne promettent que ce qui partira.
+  test("ce que l'annonce peut dire : la marquee partira, la fosse est pleine, "
+      'aucune carte marquee', () {
+    Burial said([String id = 'E0']) =>
+        PitRules.burialOf(combat.currentState, id);
+
+    newRun(plainDeck());
+    pose([digger(), digger(id: 'second_test')]);
+    expect(said(), Burial.marked);
+    // Une seule fosse par combat : le second n'enterrera rien.
+    expect(said('E1'), Burial.noMark);
+
+    combat.applyPlayerCardPlay(marked());
+    expect(said(), Burial.noMark);
+
+    newRun(plainDeck());
+    buryTwo();
+    expect(said(), Burial.pitFull);
+
+    // Déterrer libère une place, mais la marque ne se pose plus ce tour.
+    play(strike(20));
+    expect(said(), Burial.noMark);
   });
 
   group('Une seule fosse (C6)', () {

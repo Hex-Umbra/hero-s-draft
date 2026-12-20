@@ -14,6 +14,7 @@ import '../../game/controllers/combat_controller.dart';
 import '../../game/controllers/reward_controller.dart';
 import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
+import '../../game/systems/pit_rules.dart';
 import '../../game/systems/player_agency.dart';
 import '../../models/combat_state.dart';
 import '../../models/map_node.dart';
@@ -769,6 +770,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                     child: IntentTooltip(
                       enemy: enemy,
                       board: combatState.enemies,
+                      burial: PitRules.burialOf(combatState, enemy.id),
                       pips: request.rect,
                       topClearance: boardTopClearance * _game.hudUnit,
                       charges: ref.watch(chargeCatalogProvider),

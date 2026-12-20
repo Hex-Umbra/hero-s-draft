@@ -1165,6 +1165,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentNoMarkedCard => 'No marked card.';
 
   @override
+  String intentPerBuried(int value) {
+    return 'Includes $value per buried card.';
+  }
+
+  @override
+  String get pitTitle => 'The pit';
+
+  @override
+  String pitEffort(int value, int threshold) {
+    return '$value / $threshold this turn';
+  }
+
+  @override
+  String get pitShoutBuried => 'Buried!';
+
+  @override
+  String get pitShoutUnearthed => 'Unearthed!';
+
+  @override
   String get intentCancelled => 'Without Armor, this blow will not land.';
 
   @override
@@ -1672,7 +1691,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String traitUnearthHint(int value) {
-    return 'Losing $value HP or Armor during your turn makes it give back the last buried card, once per turn.';
+    return 'If it loses $value HP and Armor combined during your turn, it gives back the last buried card, once per turn.';
   }
 
   @override

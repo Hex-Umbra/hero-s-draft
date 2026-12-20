@@ -874,6 +874,33 @@
   "@intentNoMarkedCard": {
     "description": "Replaces intentThenBuries once the marked card has left the hero's hand."
   },
+  "intentPerBuried": "Includes {value} per buried card.",
+  "@intentPerBuried": {
+    "description": "Follows the sentence of an enemy's blow that grows with each card in its pit. The announced damage already counts them.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "pitTitle": "The pit",
+  "@pitTitle": {
+    "description": "Above the holes where an enemy buries the hero's cards, on the combat board."
+  },
+  "pitEffort": "{value} / {threshold} this turn",
+  "@pitEffort": {
+    "description": "The gauge under the pit: the HP and Armor its bearer lost during the hero's turn, over what it takes to unearth a card.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "threshold": { "type": "int" }
+    }
+  },
+  "pitShoutBuried": "Buried!",
+  "@pitShoutBuried": {
+    "description": "Shouted on the combat board when a card falls into the pit."
+  },
+  "pitShoutUnearthed": "Unearthed!",
+  "@pitShoutUnearthed": {
+    "description": "Shouted on the combat board when a card comes back from the pit."
+  },
   "intentCancelled": "Without Armor, this blow will not land.",
   "@intentCancelled": {
     "description": "Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone."
@@ -1426,7 +1453,7 @@
       "value": { "type": "int" }
     }
   },
-  "traitUnearthHint": "Losing {value} HP or Armor during your turn makes it give back the last buried card, once per turn.",
+  "traitUnearthHint": "If it loses {value} HP and Armor combined during your turn, it gives back the last buried card, once per turn.",
   "@traitUnearthHint": {
     "placeholders": {
       "value": { "type": "int" }

@@ -1831,6 +1831,36 @@ abstract class AppLocalizations {
   /// **'No marked card.'**
   String get intentNoMarkedCard;
 
+  /// Follows the sentence of an enemy's blow that grows with each card in its pit. The announced damage already counts them.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {value} per buried card.'**
+  String intentPerBuried(int value);
+
+  /// Above the holes where an enemy buries the hero's cards, on the combat board.
+  ///
+  /// In en, this message translates to:
+  /// **'The pit'**
+  String get pitTitle;
+
+  /// The gauge under the pit: the HP and Armor its bearer lost during the hero's turn, over what it takes to unearth a card.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} / {threshold} this turn'**
+  String pitEffort(int value, int threshold);
+
+  /// Shouted on the combat board when a card falls into the pit.
+  ///
+  /// In en, this message translates to:
+  /// **'Buried!'**
+  String get pitShoutBuried;
+
+  /// Shouted on the combat board when a card comes back from the pit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unearthed!'**
+  String get pitShoutUnearthed;
+
   /// Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone.
   ///
   /// In en, this message translates to:
@@ -2475,7 +2505,7 @@ abstract class AppLocalizations {
   /// No description provided for @traitUnearthHint.
   ///
   /// In en, this message translates to:
-  /// **'Losing {value} HP or Armor during your turn makes it give back the last buried card, once per turn.'**
+  /// **'If it loses {value} HP and Armor combined during your turn, it gives back the last buried card, once per turn.'**
   String traitUnearthHint(int value);
 
   /// No description provided for @traitTollTitle.

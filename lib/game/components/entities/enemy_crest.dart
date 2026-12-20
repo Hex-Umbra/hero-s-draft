@@ -180,10 +180,11 @@ class EnemyCrest extends Crest {
 /// Une pastille d'intention dessinée (D17).
 class _PipPainter {
   _PipPainter(this.pip)
-      : _icon = switch (pip.icon) {
-          _ when pip.pierce => Glyph.pierce(pipIconSize, pip.color),
-          final icon? => Glyph.icon(icon, pipIconSize, pip.color),
-          null => null,
+      : _icon = switch (pip) {
+          IntentPip(:final glyph?) =>
+            Glyph.drawn(glyph, pipIconSize, pip.color),
+          IntentPip(:final icon?) => Glyph.icon(icon, pipIconSize, pip.color),
+          _ => null,
         },
         _value = OutlinedLabel(
           pip.value,

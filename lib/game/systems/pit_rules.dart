@@ -4,6 +4,10 @@ import '../../models/combat_state.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/grave_pit.dart';
 
+/// Ce que l'annonce d'un enterrement peut dire (biomes, vague 2, C8) : la carte
+/// marquée partira, la fosse est pleine, ou aucune carte n'est marquée.
+enum Burial { marked, pitFull, noMark }
+
 /// Les règles pures de la fosse (biomes, vague 2, C4 à C11) : qui la porte, ce
 /// qu'une écriture du combat y change, quand une carte se marque et quand une
 /// autre se déterre. `CombatController` les applique et déplace les cartes.
@@ -64,6 +68,18 @@ abstract final class PitRules {
         intent != null &&
         intent.effects.any((effect) => effect.isBury) &&
         state.pit.buried.length < bearer.data.pitSize!;
+  }
+
+  /// Ce que dit l'annonce de [enemyId] s'il enterre (C8). Un second porteur n'a
+  /// ni fosse ni marque (C6) : rien ne partira par lui.
+  static Burial burialOf(CombatState state, String enemyId) {
+    final bearer = bearerOf(state.enemies);
+    final pit = state.pit;
+    if (bearer == null || bearer.id != enemyId) return Burial.noMark;
+    if (pit.markedCardId != null) return Burial.marked;
+    return pit.buried.length >= bearer.data.pitSize!
+        ? Burial.pitFull
+        : Burial.noMark;
   }
 
   /// Vrai si la dernière carte enterrée revient (C11) : le compte du tour est au

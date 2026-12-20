@@ -11,8 +11,10 @@ import 'components/signature_medallion.dart';
 import 'components/entities/combat_entity.dart';
 import 'components/entities/hero_card.dart';
 import 'components/entities/enemy_card.dart';
+import 'components/entities/grave_pit_board.dart';
 import 'components/visual_effects/champion_reveal_effect.dart';
 import 'components/visual_effects/inspection_veil.dart';
+import 'components/visual_effects/screen_shake.dart';
 import 'components/visual_effects/targeting_line.dart';
 import '../models/card_instance.dart';
 import '../models/data/enemy_data.dart';
@@ -304,6 +306,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   /// Le panneau des statuts cachés de l'ennemi survolé (A20).
   late final StatusDrawer statusDrawer = StatusDrawer();
+
+  /// La fosse du combat (biomes, vague 2, C30), vide sans ennemi qui enterre.
+  late final GravePitBoard gravePit = GravePitBoard();
+
+  /// Les secousses du plateau.
+  late final ScreenShake shake = ScreenShake();
 
   /// Le lieu dont le décor habille le combat, injecté comme [audio] ; nul,
   /// le fond reste la couleur du jeu.
@@ -785,7 +793,24 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       _placeDecor();
     }
     add(_inspectionVeil = InspectionVeil(size: size.clone()));
-    add(statusDrawer);
+    addAll([statusDrawer, gravePit, shake]);
+  }
+
+  /// Une secousse décale tout le plateau ; le décor, peint une fois de plus
+  /// dessous à sa place, remplit les bords qu'elle découvre.
+  @override
+  void renderTree(Canvas canvas) {
+    final offset = shake.offset;
+    if (offset == Offset.zero) {
+      super.renderTree(canvas);
+      return;
+    }
+    _decor?.renderTree(canvas);
+    canvas
+      ..save()
+      ..translate(offset.dx, offset.dy);
+    super.renderTree(canvas);
+    canvas.restore();
   }
 
   /// Lit l'alpha de chaque créature, une fois (A2).
@@ -869,7 +894,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   }
 
   /// Rend visibles et audibles les coups mis en attente pendant l'animation,
-  /// heros compris, puis les ennemis qu'un passage de phase a fait entrer.
+  /// heros compris, puis les ennemis qu'un passage de phase a fait entrer et la
+  /// fosse.
   /// Idempotent : les entites sans etat en attente ne font rien, ce qui permet
   /// a [resolvePendingDeaths] de le rappeler en filet.
   void resolvePendingHits() {
@@ -877,7 +903,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     for (var card in enemyCards) {
       card.resolvePendingVisualStats();
     }
-    stateSyncSystem?.showEntrants();
+    stateSyncSystem
+      ?..showEntrants()
+      ..showPit();
   }
 
   void resolvePendingDeaths() {

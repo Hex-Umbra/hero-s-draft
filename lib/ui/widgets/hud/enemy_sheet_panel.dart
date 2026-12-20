@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../game/controllers/combat_controller.dart';
+import '../../../game/systems/pit_rules.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/game_data_service.dart';
 import 'enemy_sheet_view.dart';
@@ -35,7 +36,8 @@ class EnemySheetPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final board = ref.watch(combatProvider).enemies;
+    final combat = ref.watch(combatProvider);
+    final board = combat.enemies;
     final enemy = board.where((e) => e.id == enemyId).firstOrNull;
     // Le reflet est différé : l'ennemi parti peut y rester une ou deux images.
     if (enemy == null) return const SizedBox.shrink();
@@ -47,6 +49,7 @@ class EnemySheetPanel extends ConsumerWidget {
       charges: ref.watch(chargeCatalogProvider),
       l10n: l10n,
       locale: Localizations.localeOf(context).languageCode,
+      burial: PitRules.burialOf(combat, enemyId),
     );
     final topLeft = SheetPlacement.topLeftFor(
       card: card,
