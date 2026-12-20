@@ -4,7 +4,8 @@ Ce qu'un fichier d'ennemi peut écrire, et ce que cela fait en combat : le langa
 les mécanismes que chaque tier a apportés. Qui porte quoi, et à quelles valeurs : la table de
 [`_rules/02-5`](02-5-bestiaire.md). **Ce que les boss ont apporté** — la phase qui agit quand elle
 commence, les phases sœurs, l'éclosion (`countdown`), le Festin (`devour`), `skipUnless`, `needs` et
-l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss.md).
+l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss.md) ; l'enterrement
+(`bury`), le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md).
 
 > [!IMPORTANT]
 > **Le langage des intentions** (vague 3 du bestiaire, B1 — fusionnée dans `main` le 2026-11-30 par
@@ -15,7 +16,7 @@ l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss
 > l'ancien format (`type`/`value` à la racine) compris. Chaque effet suit sa
 > famille — × m (et la hausse d'un ennemi promu), × √m (le Poison et le Feu, B227) ou + k, ou tel qu'écrit ([`_rules/03-3`](03-3-pipeline-de-degats-centralise.md)) ; la Puissance s'ajoute aux dégâts. Le nom affiché (« Attaque
 > Lourde », « Défense », « Buff Puissance ») se lit sur le premier effet, après l'échelle, aux seuils
-> 6, 12 et 20 (`IntentKind`). Un ennemi sans intention n'existe plus. *Depuis la vague 5* : le cycle reste le défaut, mais une intention peut se tirer au poids ou sous condition
+> 6, 12 et 20 (`IntentKind`). Seule une pièce d'un ennemi qui tombe n'a pas d'intention. *Depuis la vague 5* : le cycle reste le défaut, mais une intention peut se tirer au poids ou sous condition
 > (ci-dessous, [ADR-130](../_adr/ADR-130-le-choix-d-intention.md)) ; *depuis la vague 6*, un
 > ennemi peut porter d'autres listes, ses phases (ci-dessous, [ADR-131](../_adr/ADR-131-les-phases-d-un-ennemi.md)).
 
@@ -99,7 +100,8 @@ l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss
 >   `PV × 100 < below × PV max` — à 50 % pile, rien ; **une seule fois**, sans retour même si les PV
 >   remontent ; deux seuils d'un coup mènent à la plus profonde ; **un coup mortel ne fait pas passer**
 >   (B195). **L'intention annoncée se joue** : au passage, seul le pas revient à 0 sur la liste neuve,
->   qui sert au tirage suivant (B189) — sur un coup de carte comme sur le Feu ou le Poison.
+>   qui sert au tirage suivant (B189) — sur un coup de carte comme sur le Feu ou le Poison. Une phase
+>   `keepStep` garde le pas.
 > - **À l'écran** : **une encoche** sur la barre, au plateau et dans la fiche, pour chaque seuil encore
 >   devant (B188), qui disparaît une fois franchi (B194) ; au passage, avec l'impact, **le sprite de la
 >   phase** sur les mêmes pieds, l'arc replacé, puis **le cri** (« 💢 Rage ! », « 👁️ Éveil ! ») en

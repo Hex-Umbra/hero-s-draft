@@ -152,10 +152,12 @@ Deux méthodes **publiques** du chargeur servent les images : `assetsMatching(pa
 
 `resolveSummons` relie un invocateur à son invoqué, un ennemi à ceux qu'une phase fait entrer et à l'espèce de
 son éclosion, et refuse une espèce inconnue, qui en fait venir d'autres, ou dont les coups n'ont pas tous la
-même valeur ([ADR-140](../_adr/ADR-140-les-boss.md)).
+même valeur ([ADR-140](../_adr/ADR-140-les-boss.md)). Il relie aussi les pièces d'un `collapse`
+([ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md)) : chacune `summonedOnly`, sans
+`intents`, qui ne frappe, n'éclot ni ne tombe ; une espèce sans `intents` que nul `collapse` ne nomme est une faute.
 
 **`imagesToPreload`** rend les sprites et les ombres des ennemis, les sprites de combat des héros et leurs
-ombres, et les marques. **Le décor n'y est pas** : `HerosDraftGame`, qui naît à chaque combat, charge celui du
+ombres, les images d'une pièce qui balance (`swingPath`, `stillPath`), et les marques. **Le décor n'y est pas** : `HerosDraftGame`, qui naît à chaque combat, charge celui du
 lieu qu'on lui donne.
 
 ### 17.6. Ce qui garde la structure

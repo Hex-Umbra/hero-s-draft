@@ -20,6 +20,8 @@ n'est plus unique, ni sans fichier de données) **et [ADR-140](ADR-140-les-boss.
 sont ceux du lieu de l'acte qui s'ouvre, et non plus du seul lieu du jeu). L'un et l'autre ne changent que
 de Statut.
 
+**Complété le 2026-12-20 par [ADR-146](ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md)** (vague 2 du chantier des biomes) : le nom du lieu s'affiche et s'annonce sur la carte (point 8) ; le niveau, non.
+
 ### Contexte
 
 Le décor et les boss se lisaient depuis « le seul lieu du jeu », que le chargeur imposait. Les biomes

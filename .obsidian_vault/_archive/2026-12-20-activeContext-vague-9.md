@@ -1,0 +1,6 @@
+# Archive — livraison sortie de `activeContext.md` le 2026-12-20
+
+Rotation de la section « 3 dernières livraisons » de `_memory_bank/activeContext.md` : la vague 2 des
+biomes y est entrée, la vague 9 du bestiaire en est sortie. Ligne conservée **verbatim**, jamais réécrite.
+
+3. **Bestiaire, vague 9 — les dégâts différés et le tier 5** (2026-12-15 ; B273 à B287 ; dans `main` depuis le 2026-12-16) — **partie 1** : l'élan, une annonce sans effet dont le montant est le coup suivant, relu à chaque lecture ; la marque, un statut à échéance qui frappe le héros avant la phase ennemie, montant figé à la pose, avec son compte à rebours à droite de la barre ; le soin de soi ; un combat fini n'écrit plus ; **partie 2** : la Liche mineure, le Bourreau, le Cavalier de la mort, le Golem moine et le Démon enchaîné en donnée, avec leurs sprites — 34 ennemis. Méthode allégée, [fichier de lot](../../docs/chantiers/chantier_bestiaire/spec/vague_9_tier_5_lourd_spec.md) lourd — [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md), [_rules/02-5](../_rules/02-5-bestiaire.md), [_rules/02-5-1](../_rules/02-5-1-mecanismes-des-ennemis.md). Clôture : à l'[historique des releases](progress.md#4-historique-des-releases-10-dernières).

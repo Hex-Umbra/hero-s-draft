@@ -9,6 +9,8 @@ le reste à la version courante au lieu d'échouer dès qu'il diffère de 1.
 
 **Point 3 complété le 2026-11-19 par [ADR-119](ADR-119-les-corrections-de-fin-de-vague-8.md)** (corrections de fin de vague 8, sur la branche) : la sauvegarde s'efface au moment de la mort, par l'orchestrateur d'autosave, et non plus au clic d'un bouton de `DeathOverlay`.
 
+**Amendé le 2026-12-20 par [ADR-146](ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md)** (vague 2 du chantier des biomes) : une run se sauve aussi quand l'annonce d'un acte part, donc avant son premier nœud résolu.
+
 ### Contexte
 `RunState`, `DeckState`, `InventoryState` et `SkillState` ne vivaient qu'en mémoire dans les `Notifier` Riverpod (cf. ADR-011). Fermer l'application, la mettre en arrière-plan ou un crash entraînait la perte totale d'une run pouvant durer 30 à 60+ minutes sur ~10 étages. Le point d'extension existait déjà mais était un stub vide (`RunPersistenceManager`), et `shared_preferences` était déjà une dépendance du projet (utilisée par `TutorialProgressService`).
 

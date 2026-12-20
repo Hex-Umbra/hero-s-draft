@@ -16,7 +16,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 
 ### 4.2. Remontée d'Événements (Flame → Riverpod)
 
-**21 callbacks fortement typés** injectés via le constructeur de `HerosDraftGame` — **re-compté le 2026-11-30** sur la branche `feat/v0.6.3-langage-des-intentions`, la mise en scène livrée (18 le 2026-11-27 sur la même branche, 17 sur `main` le 2026-11-22, 16 avant, 14 le 2026-10-16, 13 le 2026-09-05) : `grep -cE "^\s+final (void Function|bool Function|Iterable<EnemyAction> Function|VoidCallback)" lib/game/heros_draft_game.dart`. Le constructeur reçoit aussi une fonction qui n'est pas un événement, `effectVisuals` (voir la note en fin de fiche) :
+**22 callbacks fortement typés** injectés via le constructeur de `HerosDraftGame` — re-compté le 2026-12-20 : `grep -cE "^\s+final (void Function|bool Function|Iterable<EnemyAction> Function|VoidCallback)" lib/game/heros_draft_game.dart` rend 23, dont `isCombatEnded`, une **lecture** et non un événement : la fin du combat, demandée à l'état ([`_patterns/05-14`](05-14-la-fosse-la-cloche-et-la-chute.md)). Le constructeur reçoit aussi `effectVisuals` (voir la note en fin de fiche) :
 
 | Callback | Déclencheur |
 |:---|:---|
@@ -99,7 +99,7 @@ Dans `HerosDraftGame.update(dt)`, si `hasLayout == true` et qu'un buffer est non
 - **La remontée baisse la garde** : chaque sortie de la séquence (fin, arrêt, retrait du composant) appelle
   une fois le callback `onChampionRevealEnd`, que `GameScreen` traduit, dans une microtâche, en
   `championRevealGuardProvider.notifier.lower()`. Une séquence remplacée par une neuve ne rend pas la main.
-- **Un seul point lit les deux** : `canPlayerAct` (`lib/game/systems/player_agency.dart`) — l'écran sur
+- **Un seul point lit les deux**, et la mort du héros : `canPlayerAct` (`lib/game/systems/player_agency.dart`) — l'écran sur
   l'état du combat et le provider (`isPlayerActionable`), le jeu sur sa phase et son miroir
   (`playerCanAct`) ; la main, la visée, le glisser, la fin du tour, la fiche et l'infobulle de survol s'y
   plient.
@@ -159,6 +159,9 @@ Pour éliminer la condition de concurrence visuelle (race condition) où l'état
      - Cette méthode bascule `game.isCardAnimating = false`.
      - Elle lance simultanément l'animation de mort (réduction de taille via `ScaleEffect` et fondu d'opacité via `OpacityEffect` de Flame) pour toutes les `EnemyCard` ayant `isPendingDeath == true`.
      - Les réactions dupliquées ont été nettoyées de `CardAnimator` pour prévenir tout double déclenchement visuel.
+
+5. **La fosse, la cloche et les os suivent la même règle** : ils ne montrent que l'état montré
+   ([`_patterns/05-14`](05-14-la-fosse-la-cloche-et-la-chute.md)). L'écran de mort attend lui aussi la fin de la carte en vol.
 
 > [!NOTE]
 > **Ce que `GameScreen` passe au jeu** : le lieu courant (`currentLocationProvider`, celui qui joue le biome de l'acte — [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)), lu une fois à l'entrée du combat et reçu par le constructeur de `HerosDraftGame`, qui en charge le décor ; Flame n'en lit aucun provider.

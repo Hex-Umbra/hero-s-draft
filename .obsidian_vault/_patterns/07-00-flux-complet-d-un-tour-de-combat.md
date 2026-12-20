@@ -8,6 +8,7 @@
        │   ├→ applyRelics(startOfCombat)
        │   └→ TraitSystem.onTurnStart(runController)   (ex: Berserker)
        └→ DeckNotifier.startCombat(handSize: cardsPerTurn, maxHandSize: RunState.maxHandSize)
+   La marque d'un enterrement se pose sur cette main, à la fin d'initializeCombat (ADR-145).
 
 1. DÉBUT TOUR JOUEUR
    └→ CombatController.startPlayerTurn()   [TurnPhaseManager]
@@ -22,8 +23,9 @@
        │   │   bornée aux PV max, rien si le Feu ou le poison viennent de tuer le porteur
        │   ├→ ChargeRules.decay, puis startBearerTurn : un gel du héros « en attente » passe « actif »
        │   └→ TraitSystem.onTurnStart(runController)
-       └→ DeckNotifier.drawCards(cardsPerTurn, maxHandSize: RunState.maxHandSize)
-           └→ remélange à sec si la pioche se vide en cours de route
+       ├→ DeckNotifier.drawCards(cardsPerTurn, maxHandSize: RunState.maxHandSize)
+       │   └→ remélange à sec si la pioche se vide en cours de route
+       └→ [ADR-145] markCard() : la pioche finie, une carte au hasard si l'annonce enterre ; puis unearthCard()
 
 2. JOUEUR JOUE UNE CARTE
    └→ CombatController.applyPlayerCardPlay(card, runCtrl, deckNotif)
@@ -39,16 +41,20 @@
        │       avant l'effet suivant de la carte ; un statut de la carte ne se pose pas sur un ennemi
        │       que le dernier effet de dégâts a entièrement manqué ; dodgedEnemyIds rempli
        ├→ DeckNotifier.playCard() → main → défausse (ou exhaust)
-       └→ _afterCardPlayed(card, enemyId:, dodgedEnemyIds:) — la suite commune :
+       └→ _afterCardPlayed(card, enemyId:, dodgedEnemyIds:, shownTolls:) — la suite commune :
+           ├→ [ADR-145] releaseLostMark() : la marque d'une carte sortie de la main tombe
            ├→ TraitSystem : onCardPlayed, puis l'événement du type, puis onDamagingCardPlayed si
            │   card.effective.dealsDamage (vague 8 — Marque du Mage, son seul lecteur, qui saute
            │   depuis la vague 4 un ennemi de dodgedEnemyIds)
            ├→ applyRelics(onCardPlayed), puis l'événement du type (jamais onDamagingCardPlayed)
-           └→ _cleanDeadEnemies() → onEnemyKilled() → la réserve avance tant que sa tête tient sur le plateau
-               (EncounterSystem.boardEntrants : cinq places, six ennemis — vague 4 ; avant elle, un entrant
-               par mort tant que les actifs sont moins de 5 ; vague 5 : l'empreinte d'un
-               invocateur, un seul chef de meute, un invoqué ni vaincu ni onEnemyKilled), chaque entrant
-               avec son intention, puis PackRules.refresh.
+           ├→ cleanDeadEnemies() → onEnemyKilled() → la réserve avance tant que sa tête tient sur le plateau
+           │   (EncounterSystem.boardEntrants : cinq places, six ennemis ; l'empreinte d'un invocateur, un
+           │   seul chef de meute, un invoqué ni vaincu ni onEnemyKilled), chaque entrant avec son
+           │   intention, puis PackRules.refresh ; [ADR-145] une chute : l'ennemi part sans mourir, ses
+           │   pièces à sa place
+           ├→ [ADR-145] unearthCard() : le compte du tour au seuil, la dernière enterrée revient
+           └→ [ADR-145] _ringBells(shownTolls) : chaque cloche compte la carte, et sonne au seuil affiché avant
+               elle — castEffects, un coup d'ennemi, pendant le tour du joueur
 
 2 bis. JOUEUR JOUE UNE SIGNATURE (vague 4 — ADR-109)
    └→ SignatureBar → GameScreen._playSignature(signature, enemyId:) — une signature à cible
@@ -56,7 +62,7 @@
       depuis la mise en scène (ADR-125) : SignatureMedallion → HerosDraftGame.tapSignature
       → onSignatureTap → GameScreen, la suite inchangée
        └→ CombatController.playSignature(signature, enemyId:)
-           ├→ refus sans effet : tour ennemi, combat fini, pas prête, pas de cible, mana
+           ├→ refus sans effet : tour ennemi, combat fini, pas prête, pas de cible, cible partie, mana
            ├→ EffectResolver.resolveCard(signature.asCard) → consomme mana, applique effets
            ├→ signaturesReadyOn[id] = turnCount + cooldown — aucune pile touchée
            └→ _afterCardPlayed(card, enemyId:) — la même suite que la carte
@@ -115,7 +121,9 @@
        ├→ [vague 9] les marques des ennemis (MarkRules.endTurn), puis leurs morts — aucun contenu n'en pose encore
        ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste) ;
        │   [vague 5] les statuts durables des ennemis vieillissent (B167)
-       ├→ [vague 10, ADR-140] l'éclosion (CombatController.hatched), après toutes les actions
+       ├→ [ADR-145] le relèvement des ennemis tombés dont c'est le tour (CollapseRules.withRisen)
+       ├→ [vague 10, ADR-140] l'éclosion (CombatController.hatched), après toutes les actions ;
+       │   [ADR-145] l'Armure des côtes (CollapseRules.covered), les cloches reprennent (TollBell.resumed)
        ├→ Re-roll des intentions (l'intention perdue d'un gelé est consommée) — [vague 5, ADR-130] des seuls
        │   acteurs de phaseActorIds, puis effacé (nul : tous) ; rollIntent selon le mode : cycle, poids, condition
        │   — [vague 6, ADR-131] dans la liste de la phase courante ; le passage de phase, lui, se règle à
@@ -125,8 +133,9 @@
        └→ turnCount++
 
 5. FIN DE COMBAT & TRANSITION DE VICTOIRE
-   └→ _cleanDeadEnemies() détecte 0 ennemis
-       ├→ isCombatEnded = true, isVictory = true
+   └→ cleanDeadEnemies() ne trouve plus ni ennemi, ni réserve, ni ennemi tombé
+       ├→ isCombatEnded = true, isVictory = true ; si un vaincu était tombé en pièces, VictoryHold retient
+       │   la récompense : l'impact, puis 1,2 s (_patterns/05-14)
        └→ onEnemiesDead callback → UI (GameScreen) délègue la gestion des récompenses à RewardController :
            ├→ RewardController.handleVictory() : calcule l'XP et l'or de façon unifiée (scaling par niveau de monstre de +10% par niveau), et résout les tirages de reliques ou de cartes selon bossRewardType — et, vague 3, la trouvaille (foundCards) d'un combat normal ou d'une élite.
            ├→ Le joueur clique pour récupérer l'XP et l'or : RewardController.collectGoldAndXp()

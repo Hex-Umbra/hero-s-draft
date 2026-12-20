@@ -3,6 +3,8 @@
 ### Statut
 ✅ Accepté, Implémenté & **Mergé vers `main`** (branche `fix/combat_scaling`, commit `17564b4`, mergé aux côtés d'ADR-072 via PR #22, commit de merge `b32e9e9`, 2026-07-26).
 
+**Amendé le 2026-12-20 par [ADR-146](ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md)** (vague 2 du chantier des biomes) : l'accueil s'abonne à sa route et se relit à chaque retour au premier plan, et non plus au seul retour de ses deux `push`.
+
 ### Contexte
 `HomeScreen._continueGame()` et `_startNewGame()` naviguent vers `MapScreen`/`ClassSelectionScreen` via `Navigator.push`, mais les deux points de retour vers l'accueil — le menu pause et l'écran de mort (`GameOverScreen`) — utilisent `Navigator.popUntil((route) => route.isFirst)` plutôt qu'un `push` qui recréerait l'écran. `HomeScreen` ne se reconstruit donc pas à son retour, et son `FutureProvider` sur `SaveService.hasSave()` n'était réévalué qu'à la création initiale du widget. Conséquence : le bouton « Continuer » pouvait afficher un état obsolète — rester visible après une défaite ayant effacé la sauvegarde, ou rester absent après le démarrage d'une nouvelle run — jusqu'à un redémarrage complet de l'application.
 

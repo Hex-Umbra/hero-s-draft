@@ -10,8 +10,9 @@ intentions et les phases d'un ennemi ordinaire : [`_rules/02-5-1`](02-5-1-mecani
 > [!IMPORTANT]
 > **Un boss habite un lieu, et un lieu a ses boss.** `"boss": "forest"` dans `enemy.json` : le lieu doit
 > exister, `head.png` est exigé, `tier` et `place` sont refusés. **Un lieu sans boss fait échouer le
-> chargement.** Un boss ne se croise qu'au bout d'un acte ; un ennemi `"summonedOnly": true` (la Couvée)
-> n'entre qu'invoqué. Les combats ordinaires et d'élite ne tirent ni l'un ni l'autre.
+> chargement.** Un boss ne se croise qu'au bout d'un acte ; un ennemi `"summonedOnly": true` (la Couvée,
+> les os du Roi exhumé) n'entre qu'invoqué ou par une chute. Les combats ordinaires et d'élite ne tirent ni
+> l'un ni l'autre.
 
 #### Le choix sur la carte
 
@@ -76,6 +77,8 @@ Tout ce qui suit est une donnée, ouverte à un ennemi ordinaire sauf mention.
   flotte, la pastille reste, grise et barrée. Entamée ou percée, le coup part. Annoncée sans Armure
   (l'Écorce gelée), elle naît barrée, sans texte.
 
+L'enterrement, le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md).
+
 #### Les trois boss de la forêt
 
 - **La Mère des araignées** : une course contre l'éclosion. Elle pond des Couvées, deux au plus. Sous
@@ -85,6 +88,15 @@ Tout ce qui suit est une donnée, ouverte à un ennemi ordinaire sauf mention.
   détache, et le Roi perd le coup de cet élément. Sous 25 %, 👑 il se dresse, puis l'Écrasement royal.
 - **Le Seigneur cornu** : seul, autour de son Écorce. Sa Ramure ne part que s'il garde de l'Armure. Sous
   50 %, 🌲 plus de Griffes, et l'Écorce frappe en le couvrant.
+
+#### Les trois boss du Cimetière
+
+- **Le Fossoyeur** : il vole des cartes. Jouer la carte marquée la sauve ; le frapper fort en un tour en
+  déterre une. Sous 50 %, son Coup de pelle pèse de chaque carte qu'il garde.
+- **Le Sonneur de glas** : il punit les tours longs. Dix cartes jouées, huit sous 50 %, et sa cloche frappe
+  aussitôt. Le compte se garde d'un tour à l'autre : c'est le joueur qui choisit quand il tombe.
+- **Le Roi exhumé** : à terre, il n'est que trois os. Les briser tous le vainc ; sinon il se relève, plus
+  faible de chaque os brisé.
 
 #### À l'écran
 
