@@ -115,9 +115,9 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 
 | Lieu | Décor de combat | Répartition des créatures (O7) | Sprites des créatures nouvelles | Les trois boss : cadrage, puis sprites |
 |:---|:---|:---|:---|:---|
-| **Forêt** | en jeu : [les pins au matin](../../../art_src/decors/forest/arene/forest_arene_matin_brief.md), depuis la vague 2 | 25 créatures après le Cimetière (M37) ; au moins trois par tier jusqu'à la vague 5 (M39), et tout juste trois au tier 5 | — | en jeu |
+| **Forêt** | en jeu : [les pins au matin](../../../art_src/decors/forest/arene/forest_arene_matin_brief.md), depuis la vague 2 | 21 créatures après le Donjon (M37, M52) : 7, 5, 3, 3 et 3 ; au moins trois par tier jusqu'à la vague 5 (M39), et tout juste trois aux tiers 3, 4 et 5 | — | en jeu |
 | **Cimetière**, en jeu depuis la vague 2 | l'[abbaye en ruine](../../../art_src/decors/graveyard/arene/graveyard_arene_abbaye_brief.md), dessinée par le code, retenue le 19/12 ; l'[arène du 28/11](../../../art_src/decors/graveyard/arene/graveyard_arene_brief.md) ne va plus en jeu | ✅ décidée le 19/12 (M37) : 15 créatures, dont 3 partagées | trois, de tier 1 (M38) : ✅ la [Main rampante](../../../art_src/sprites/main_rampante/tier_1/main_rampante_brief.md), l'[Âme errante](../../../art_src/sprites/ame_errante/tier_1/ame_errante_brief.md) et le [Crâne mordeur](../../../art_src/sprites/crane_mordeur/tier_1/crane_mordeur_brief.md), retenus le 19/12 | le Fossoyeur, le Sonneur de glas et le Roi exhumé, choisis le 19/12 (M40) ; combats cadrés (M41 à M44), sprites finis et validés le 20/12 ([fiche](vague_2_cimetiere.md)) |
-| **Donjon** | ✅ [arène validée le 28/11](../../../art_src/decors/dungeon/arene/dungeon_arene_brief.md), pas encore dans `assets/` | à faire | liste inconnue avant la répartition | à faire |
+| **Donjon** | ✅ [arène validée le 28/11](../../../art_src/decors/dungeon/arene/dungeon_arene_brief.md), pas encore dans `assets/` | ✅ décidée le 21/12 (M52 à M54) : 14 créatures, dont 6 partagées ; au moins deux par tier, 4, 3, 3, 2 et 2 ([page](../../presentations/2026-12-21_donjon_repartition/index.html)) | quatre (M53), à faire : le Coffre mimique et le Forçat (tier 1), l'Arbalétrier (tier 2), le Geôlier (tier 4) | à faire |
 | **Enfers** | à faire | à faire | liste inconnue avant la répartition | à faire |
 | **Abysses** | à faire | à faire | liste inconnue avant la répartition | à faire |
 | **Vide** | à faire | cinq créatures, une par tier (M8) : à cadrer | les cinq, à faire | le boss final (M7) : à faire |
@@ -129,7 +129,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 3. **Les sprites** : `/workflow-creature`, une créature à la fois, le propriétaire validant chaque étape. Le skill s'arrête au sprite ; la vague fait l'ennemi.
 4. **Le décor**, pour les Enfers, les Abysses et le Vide : une arène, selon [`workflow_decor.md`](../../../art_src/docs/workflow_decor.md).
 
-**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M51 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
+**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M55 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
 
 **Une valeur proposée au propriétaire** (des PV, un coup, une dose) se calcule sur les formules du jeu, avant d'être posée, jamais à la main (ADR-133, D5). Avant la vague 1, les formules sont celles d'aujourd'hui ; après elle, celles de M22. **Les valeurs d'un boss se calculent donc après la vague 1**, ou se recalculent.
 
@@ -200,8 +200,8 @@ Les décisions B du bestiaire et les ADR qui en sont nés restent en vigueur par
 python -c "import json,glob,collections as c; e=[json.load(open(f,encoding='utf-8')) for f in glob.glob('assets/data/enemies/*/enemy.json')]; print(sorted(c.Counter((l,x['tier']) for x in e for l in x.get('locations',[])).items()))"
 ```
 
-- **La Forêt garde au moins trois créatures par tier** jusqu'à la vague 5 (M39). Après la vague 2 : 8, 5, 5, 4 et 3, du tier 1 au tier 5. Au tier 5 elle est au minimum : le Donjon et les Enfers peuvent y partager une créature, pas la lui prendre.
-- **Le jeu ne signale pas un lieu sans créature ordinaire** : M19 fait venir toutes les autres d'ailleurs. Trois espèces ne suffisent pas non plus. Le Cimetière en a 5, 3, 3, 2 et 2.
+- **La Forêt garde au moins trois créatures par tier** jusqu'à la vague 5 (M39). Après la vague 2 : 8, 5, 5, 4 et 3, du tier 1 au tier 5. Au tier 5 elle est au minimum : le Donjon et les Enfers peuvent y partager une créature, pas la lui prendre. Après la répartition du Donjon (M52) : 7, 5, 3, 3 et 3 ; les Enfers ne peuvent plus que partager, aux tiers 3 à 5.
+- **Le jeu ne signale pas un lieu sans créature ordinaire** : M19 fait venir toutes les autres d'ailleurs. Trois espèces ne suffisent pas non plus. Le Cimetière en a 5, 3, 3, 2 et 2 ; le Donjon en aura 4, 3, 3, 2 et 2 (M54).
 - Un invocateur reste dans un lieu où vit son invoqué.
 
 **2. Le lieu**, dans `assets/data/locations/<id>/`, où `<id>` est celui de `loop.order` (`dungeon`, `hell`, `abyss`) :
