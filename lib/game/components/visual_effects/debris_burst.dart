@@ -50,7 +50,6 @@ class DebrisBurst extends PositionComponent {
     Color(0xFFB9C9A6),
   ];
 
-
   /// L'os d'un ennemi tombé en pièces.
   static const List<Color> bone = [
     Color(0xFFE8DEBB),

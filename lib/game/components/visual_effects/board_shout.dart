@@ -25,6 +25,9 @@ class BoardShout extends PositionComponent
         ),
         super(priority: GameConstants.priorityFloatingText);
 
+  /// Le haut du cri d'un boss, sous ses pieds (biomes, vague 2, C46).
+  static const double bossTop = 0.495;
+
   static const double _fontSize = 2.4 * hudCqw;
   static const Color _color = Color(0xFFFFCF7A);
 

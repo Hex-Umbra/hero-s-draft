@@ -59,6 +59,10 @@ class BoneCard extends EnemyCard {
   static const double _reboundHeight = 0.9;
   static const double _appearSeconds = 0.12;
 
+  /// Le temps qu'il faut aux [count] os pour être tous au sol.
+  static double landingSeconds(int count) =>
+      _dropDelay + (count - 1) * _dropStagger + _dropSeconds;
+
   // Le relèvement de son porteur : il tremble, puis s'efface.
   static const double _trembleSeconds = 0.35;
   static const double _trembleReach = 0.16;
@@ -104,10 +108,7 @@ class BoneCard extends EnemyCard {
       ..opacity = 0
       ..fade(
         to: 1,
-        delay: _dropDelay +
-            (count - 1) * _dropStagger +
-            _dropSeconds +
-            _appearSeconds,
+        delay: landingSeconds(count) + _appearSeconds,
         seconds: 0.2,
       );
     ornaments.add(_boneCrest);

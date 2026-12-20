@@ -11,6 +11,8 @@ import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
 import '../../models/combat_state.dart';
 import '../../models/enemy_instance.dart';
+import '../../models/entity_stats.dart';
+import '../../models/fallen_enemy.dart';
 import '../../models/fire_wave_report.dart';
 import '../components/entities/bone_card.dart';
 import '../components/entities/boss_card.dart';
@@ -341,9 +343,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
             card.piece.brokenOf(locale),
       );
     }
-    if (cries.isNotEmpty) {
-      game.add(BoardShout(cries.join(' '), top: 0.495));
-    }
+    _shout(cries);
     return leaving.isNotEmpty;
   }
 
@@ -402,7 +402,74 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       game.add(card);
       born.add(card);
     }
+    return born..addAll(_showBonesBrokenUnseen(state));
+  }
+
+  /// Les os brisés avant que leur porteur n'ait montré sa chute, rendus : une
+  /// seconde carte les a frappés pendant que celle de la chute volait encore.
+  /// Ils tombent avec les autres, hors des cibles, et se brisent dès que tous
+  /// sont au sol.
+  List<BoneCard> _showBonesBrokenUnseen(CombatState state) {
+    final shown = {
+      for (final card in game.enemyCards) card.id,
+      for (final bone in game.brokenBones) bone.id,
+    };
+    final born = <BoneCard>[];
+    for (final fallen in state.fallen) {
+      if (shown.contains(fallen.enemy.id)) continue;
+      for (final id in fallen.brokenIds) {
+        if (shown.contains(id)) continue;
+        final species =
+            fallen.enemy.data.entrants[fallen.pieces[id]!.enemyId]!;
+        born.add(
+          _boneOf(
+            EnemyInstance(
+              id: id,
+              data: species,
+              stats: EntityStats(
+                maxPv: species.maxHp,
+                currentPv: 0,
+                armure: 0,
+                might: 0,
+              ),
+              summonerId: fallen.enemy.id,
+            ),
+            fallen,
+          )..isPendingDeath = true,
+        );
+      }
+    }
+    if (born.isEmpty) return born;
+    game
+      ..brokenBones.addAll(born)
+      ..addAll(born)
+      ..add(
+        TimerComponent(
+          period: BoneCard.landingSeconds(born.first.count),
+          removeOnFinish: true,
+          onTick: () => _breakUnseen(born),
+        ),
+      );
     return born;
+  }
+
+  /// Brise [bones], tombés à l'instant : ceux que leur porteur, déjà relevé, a
+  /// repris sont partis ; s'il est vaincu, son cri a remplacé les leurs.
+  void _breakUnseen(List<BoneCard> bones) {
+    final cries = <String>{};
+    for (final bone in bones) {
+      if (!game.brokenBones.contains(bone)) continue;
+      bone.shatter();
+      if (currentCombatState?.fallenOf(bone.id) != null) {
+        cries.add(bone.piece.brokenOf(bone.activeLocale));
+      }
+    }
+    _shout(cries);
+  }
+
+  void _shout(Set<String> cries) {
+    if (cries.isEmpty) return;
+    game.add(BoardShout(cries.join(' '), top: BoardShout.bossTop));
   }
 
   void _clearBrokenBones(String ownerId) {
@@ -415,16 +482,17 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   /// La carte de [enemy] s'il est un os d'un ennemi tombé (C32), sinon nulle.
   BoneCard? _boneFor(EnemyInstance enemy, CombatState state) {
     final fallen = state.fallenOf(enemy.id);
-    if (fallen == null) return null;
-    return BoneCard(
-      instance: enemy,
-      metrics: game.metricsOf(enemy.data.spritePath),
-      onTapEnemy: game.handlePlayerTargeting,
-      piece: fallen.pieces[enemy.id]!,
-      rank: fallen.pieces.keys.toList().indexOf(enemy.id),
-      count: fallen.pieces.length,
-    );
+    return fallen == null ? null : _boneOf(enemy, fallen);
   }
+
+  BoneCard _boneOf(EnemyInstance bone, FallenEnemy fallen) => BoneCard(
+        instance: bone,
+        metrics: game.metricsOf(bone.data.spritePath),
+        onTapEnemy: game.handlePlayerTargeting,
+        piece: fallen.pieces[bone.id]!,
+        rank: fallen.pieces.keys.toList().indexOf(bone.id),
+        count: fallen.pieces.length,
+      );
 
   /// La carte de [enemy] : un boss n'a pas de tier ; tout autre porte la marque
   /// de son tier, monté de ceux qu'il a gravis (biomes, M33, M35), et une marque

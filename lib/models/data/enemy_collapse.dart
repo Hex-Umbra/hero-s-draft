@@ -28,8 +28,8 @@ class CollapsePiece {
     this.brokenShare,
     this.armor,
     this.brokenAttack,
-    this.brokenFr = '',
-    this.brokenEn = '',
+    required this.brokenFr,
+    required this.brokenEn,
   });
 
   static const _costKeys = ['brokenShare', 'armor', 'brokenAttack'];
@@ -127,10 +127,10 @@ class EnemyCollapse {
     required this.afterTurns,
     required this.share,
     required this.pieces,
-    this.riseFr = '',
-    this.riseEn = '',
-    this.defeatFr = '',
-    this.defeatEn = '',
+    required this.riseFr,
+    required this.riseEn,
+    required this.defeatFr,
+    required this.defeatEn,
   });
 
   static const _keys = [
@@ -149,7 +149,8 @@ class EnemyCollapse {
   /// Lit `{afterTurns, share, pieces: [{enemyId, …}], rise_fr, …}`. Refuse toute
   /// autre clé, un `afterTurns` sous 1, une `share` hors de 1 à 100, des
   /// `pieces` absentes ou vides, une pièce fautive, nommée `pieces[i]`, deux
-  /// pièces de la même espèce, et un cri `rise` ou `defeat` absent. L'espèce elle-même se juge au registre (`resolveSummons`).
+  /// pièces de la même espèce, et un cri `rise` ou `defeat` absent. L'espèce
+  /// elle-même se juge au registre (`resolveSummons`).
   factory EnemyCollapse.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
       throw const FormatException('un objet est exigé');

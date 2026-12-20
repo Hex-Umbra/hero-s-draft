@@ -89,10 +89,29 @@ void main() {
         collapse: const EnemyCollapse(
           afterTurns: 2,
           share: 50,
+          riseFr: 'Il se relève !',
+          riseEn: 'It rises!',
+          defeatFr: 'Il est vaincu',
+          defeatEn: 'It is defeated',
           pieces: [
-            CollapsePiece(enemyId: 'crane', brokenShare: 25),
-            CollapsePiece(enemyId: 'cotes', armor: 5),
-            CollapsePiece(enemyId: 'epee', brokenAttack: 50),
+            CollapsePiece(
+              enemyId: 'crane',
+              brokenShare: 25,
+              brokenFr: 'La pièce se brise !',
+              brokenEn: 'The piece shatters!',
+            ),
+            CollapsePiece(
+              enemyId: 'cotes',
+              armor: 5,
+              brokenFr: 'La pièce se brise !',
+              brokenEn: 'The piece shatters!',
+            ),
+            CollapsePiece(
+              enemyId: 'epee',
+              brokenAttack: 50,
+              brokenFr: 'La pièce se brise !',
+              brokenEn: 'The piece shatters!',
+            ),
           ],
         ),
       ).withEntrants(bones);

@@ -373,7 +373,18 @@ void main() {
       collapse: EnemyCollapse(
         afterTurns: 1,
         share: 50,
-        pieces: [CollapsePiece(enemyId: 'cotes_test', armor: 6)],
+        riseFr: 'Il se relève !',
+        riseEn: 'It rises!',
+        defeatFr: 'Il est vaincu',
+        defeatEn: 'It is defeated',
+        pieces: [
+          CollapsePiece(
+            enemyId: 'cotes_test',
+            armor: 6,
+            brokenFr: 'La pièce se brise !',
+            brokenEn: 'The piece shatters!',
+          ),
+        ],
       ),
     );
     // Un boss a m = 4 : fois 8 sur ses PV, fois 2 sur sa frappe.

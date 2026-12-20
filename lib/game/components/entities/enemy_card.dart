@@ -642,7 +642,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     game.add(
       BoardShout(
         lost > 0 ? l10n.tollShoutHp(lost) : l10n.tollShout,
-        top: 0.495,
+        top: BoardShout.bossTop,
         hold: 1.6,
       ),
     );
@@ -796,7 +796,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         count: 22,
         force: 1.1,
       ),
-      BoardShout(data.collapse!.riseOf(activeLocale), top: 0.495),
+      BoardShout(data.collapse!.riseOf(activeLocale), top: BoardShout.bossTop),
     ]);
   }
 
@@ -818,7 +818,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _leave();
     ornaments.isVisible = false;
     if (data.collapse case final collapse?) {
-      game.add(BoardShout(collapse.defeatOf(activeLocale), top: 0.495));
+      game.add(
+        BoardShout(collapse.defeatOf(activeLocale), top: BoardShout.bossTop),
+      );
     }
     if (isLoaded) {
       silhouette.add(OpacityEffect.to(0.0, EffectController(duration: 0.4)));
