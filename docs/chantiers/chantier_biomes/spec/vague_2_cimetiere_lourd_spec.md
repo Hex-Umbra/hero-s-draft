@@ -16,7 +16,7 @@ Battre le boss de la Forêt mène ailleurs : un cimetière de nuit, ses morts, s
 
 ### 2.1. Les questions au propriétaire, et ses réponses
 
-**Répondu le 20/12 : les quatre recommandations**, devenues M45 à M48 , où sont les options écartées. Quatre choix visibles de l'agent lui ont été présentés le même jour (C12, C14 et C15, C19, C33), puis sept autres confirmés (M49). **Attendent sa réponse : C41 à C47**, des textes et des gestes que ni une page ni une décision ne fixe ; le choix écrit est la recommandation.
+**Répondu le 20/12 : les quatre recommandations**, devenues M45 à M48 , où sont les options écartées. Quatre choix visibles de l'agent lui ont été présentés le même jour (C12, C14 et C15, C19, C33), puis sept autres confirmés (M49). Puis **C41 à C47**, les textes et les gestes, confirmés le même jour (M50).
 
 - **Q1 → M45** — le nom du lieu dans le titre de la carte, et une annonce à l'ouverture de l'acte ([maquette](../../../presentations/2026-12-20_nom_du_lieu/index.html)), pour tous les biomes.
 - **Q2 → M46** — pour briser les os, le reste du tour de la chute, puis deux tours entiers ; le sablier montre 2, 2, puis 1. **M46 l'emporte sur les étapes dessinées de la page du Roi**, qui en montrent un de moins.
@@ -34,7 +34,7 @@ Critique 5 %, une place, comme presque tout le tier. M = 1,67 à l'acte 2.
 
 ### 2.2. Partie 1 — les mécanismes
 
-T : tranchée par les huit filtres (orchestration §5). P : confirmée par le propriétaire (M49), ou à confirmer (C41 à C47). Les valeurs citées sont celles de l'acte 2, sauf mention.
+T : tranchée par les huit filtres (orchestration §5). P : confirmée par le propriétaire (M49, M50). Les valeurs citées sont celles de l'acte 2, sauf mention.
 
 | # | Question | Cl | Choix — raison | Filtre |
 |:---:|:---|:---:|:---|:---|
