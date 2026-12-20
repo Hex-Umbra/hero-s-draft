@@ -8,9 +8,11 @@ import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
+import '../../../models/fallen_enemy.dart';
 import '../../../models/grave_pit.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/encounter_rules_data.dart';
+import '../../../models/data/enemy_collapse.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/enemy_values.dart';
 import '../../../models/data/relic_data.dart';
@@ -19,6 +21,7 @@ import '../../../models/signature_instance.dart';
 import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
 import '../systems/cancel_rules.dart';
+import '../systems/collapse_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
@@ -254,32 +257,35 @@ class CombatController extends Notifier<CombatState> {
       return false;
     }
     if (!PackRules.hasRoomToSummon(summoner, state.enemies)) return false;
-    // L'invoqué prend le m, le k et la table des familles de son
-    // invocateur, ses exposants de boss, sa promotion (M35), et ne rapporte
-    // rien (A16, C13) : il ne compte pas dans le partage de la récompense. Son
-    // drapeau de boss suit sa donnée (A10), et il prend le rang d'élite de son
-    // invocateur, jamais celui de champion.
     final enemies = [...state.enemies];
     _seatBeside(
       enemies,
       summoner,
-      scaledEnemy(
-        _underPackOf(summoner, link.enemy),
-        coefficient: summoner.coefficient,
-        attackRatio: summoner.attackRatio,
-        hpBonusRatio: summoner.hpBonusRatio,
-        hpExponent: summoner.hpExponent,
-        attackExponent: summoner.attackExponent,
-        softSteps: summoner.softSteps,
-        promotion: summoner.promotion,
-        isBoss: link.enemy.boss != null,
-        isElite: summoner.isElite,
-        families: summoner.families,
-      ),
+      _scaledLike(summoner, _underPackOf(summoner, link.enemy)),
     );
     state = state.copyWith(enemies: PackRules.refresh(enemies));
     return true;
   }
+
+  /// Un ennemi de [species] que [parent] fait venir, par son invocation ou par
+  /// sa chute : il prend son m, son k et sa table des familles, ses exposants
+  /// de boss, sa promotion (M35), et ne rapporte rien (A16, C13) : il ne compte
+  /// pas dans le partage de la récompense. Son drapeau de boss suit sa donnée
+  /// (A10), et il prend le rang d'élite de [parent], jamais celui de champion.
+  static EnemyInstance _scaledLike(EnemyInstance parent, EnemyData species) =>
+      scaledEnemy(
+        species,
+        coefficient: parent.coefficient,
+        attackRatio: parent.attackRatio,
+        hpBonusRatio: parent.hpBonusRatio,
+        hpExponent: parent.hpExponent,
+        attackExponent: parent.attackExponent,
+        softSteps: parent.softSteps,
+        promotion: parent.promotion,
+        isBoss: species.boss != null,
+        isElite: parent.isElite,
+        families: parent.families,
+      );
 
   /// [eaterId] dévore [preyId], un de ses petits (bestiaire, vague 10, A24) :
   /// il regagne les PV qui restent à la proie, bornés à ses PV max, et elle
@@ -787,7 +793,15 @@ class CombatController extends Notifier<CombatState> {
         id,
         [for (final effect in toll.effects) bearer.effectiveEffect(effect)],
       );
-      updateEnemy(bearer.copyWith(bell: counted.tolled(strike.hpLost)));
+      // Relu après le coup : ce que le glas a pu changer sur lui reste.
+      state = state.copyWith(
+        enemies: [
+          for (final enemy in state.enemies)
+            enemy.id == id
+                ? enemy.copyWith(bell: counted.tolled(strike.hpLost))
+                : enemy,
+        ],
+      );
     }
   }
 
@@ -845,34 +859,61 @@ class CombatController extends Notifier<CombatState> {
   /// Nettoie les morts : un ennemi libre est vaincu et fêté ; un invoqué,
   /// orphelin compris, part sans rien rapporter ni déclencher (spec §5.4,
   /// invariant 5, A25) — l'exclusion se lit ici et nulle part ailleurs.
-  /// Puis la réserve avance, la meute se recompte, la victoire attend que
-  /// plateau et réserve soient vides, invoqués compris (invariant 2). Le combat
-  /// continuant, le porteur mort rend les cartes de sa fosse (biomes, vague 2,
-  /// C6).
+  /// Celui qui porte un `collapse` tombe, la première fois, au lieu de mourir :
+  /// ses pièces prennent sa place, et il n'est vaincu qu'à la dernière brisée
+  /// (biomes, vague 2, C18 à C20, C23). Puis la réserve avance, la meute se
+  /// recompte, la victoire attend que plateau et réserve soient vides, invoqués
+  /// compris (invariant 2), et que nul ne soit en chute. Le combat continuant,
+  /// le porteur mort ou tombé rend les cartes de sa fosse (C6).
   void cleanDeadEnemies() {
     final runController = ref.read(runProvider.notifier);
     final List<EnemyInstance> remainingEnemies = [];
     final List<EnemyInstance> defeated = [];
-    final deadIds = <String>{};
+    final fallen = [...state.fallen];
+    final goneIds = <String>{};
+
+    void defeat(EnemyInstance enemy) {
+      if (enemy.summonerId != null) return;
+      defeated.add(enemy);
+      runController.onEnemyKilled();
+    }
 
     for (final enemy in state.enemies) {
       if (enemy.stats.currentPv > 0) {
         remainingEnemies.add(enemy);
         continue;
       }
-      deadIds.add(enemy.id);
-      if (enemy.summonerId != null) continue;
-      defeated.add(enemy);
-      runController.onEnemyKilled();
+      goneIds.add(enemy.id);
+      final at = fallen.indexWhere((f) => f.pieces.containsKey(enemy.id));
+      if (at != -1) {
+        final broken = fallen[at].withBroken(enemy.id);
+        if (broken.isDefeated) {
+          fallen.removeAt(at);
+          defeat(broken.enemy);
+        } else {
+          fallen[at] = broken;
+        }
+      } else if (CollapseRules.falls(enemy)) {
+        final pieces = _piecesOf(enemy);
+        remainingEnemies.addAll([for (final (entrant, _) in pieces) entrant]);
+        fallen.add(
+          FallenEnemy(
+            enemy: CollapseRules.stripped(enemy),
+            fellOnTurn: state.turnCount,
+            pieces: {for (final (entrant, piece) in pieces) entrant.id: piece},
+          ),
+        );
+      } else {
+        defeat(enemy);
+      }
     }
-    if (deadIds.isEmpty) return;
+    if (goneIds.isEmpty) return;
 
     // La file avance tant que sa tête tient sur le plateau restant (A5, A18) ;
     // chaque entrant tire sur le plateau où il arrive (A27). Les survivants
     // gardent l'intention annoncée (B171).
     final List<EnemyInstance> nextPending = List.from(state.pendingEnemies);
-    final entering =
-        EncounterSystem.boardEntrants(remainingEnemies, nextPending);
+    final entering = _reserveEntrants(remainingEnemies, fallen, nextPending);
     final entrants = nextPending.sublist(0, entering);
     final arrival = [...remainingEnemies, ...entrants];
     for (final incoming in entrants) {
@@ -886,18 +927,52 @@ class CombatController extends Notifier<CombatState> {
       nextSelected = null;
     }
 
-    final bool isCombatEnded = remainingEnemies.isEmpty && nextPending.isEmpty;
+    final bool isCombatEnded =
+        remainingEnemies.isEmpty && nextPending.isEmpty && fallen.isEmpty;
 
     state = state.copyWith(
       enemies: PackRules.refresh(remainingEnemies),
       pendingEnemies: nextPending,
       defeatedEnemies: [...state.defeatedEnemies, ...defeated],
+      fallen: fallen,
       selectedEnemyId: nextSelected,
       clearSelectedEnemy: nextSelected == null,
       isCombatEnded: isCombatEnded,
       isVictory: isCombatEnded,
-      pit: isCombatEnded ? null : _pitOnceGone(deadIds),
+      pit: isCombatEnded ? null : _pitOnceGone(goneIds),
     );
+  }
+
+  /// Les pièces de [enemy], qui tombe (biomes, vague 2, C19, C20), dans l'ordre
+  /// de son `collapse`, chacune avec ce que la briser lui coûte : à son échelle,
+  /// marquées de son id comme des invoqués, et sans intention. Les six ennemis
+  /// du plateau n'en refusent aucune.
+  static List<(EnemyInstance, CollapsePiece)> _piecesOf(EnemyInstance enemy) =>
+      [
+        for (final piece in enemy.data.collapse!.pieces)
+          (
+            _scaledLike(enemy, enemy.data.entrants[piece.enemyId]!)
+                .copyWith(summonerId: enemy.id),
+            piece,
+          ),
+      ];
+
+  /// Combien de têtes de [queue] entrent sur [board] : autant qu'il en tient à
+  /// côté des pièces des ennemis [fallen], et qu'il en tiendra une fois ceux-ci
+  /// relevés à leur place — leur chute ne libère rien.
+  static int _reserveEntrants(
+    List<EnemyInstance> board,
+    List<FallenEnemy> fallen,
+    List<EnemyInstance> queue,
+  ) {
+    final now = EncounterSystem.boardEntrants(board, queue);
+    if (fallen.isEmpty) return now;
+    final risen = [
+      for (final enemy in board)
+        if (!fallen.any((f) => f.pieces.containsKey(enemy.id))) enemy,
+      for (final f in fallen) f.enemy,
+    ];
+    return min(now, EncounterSystem.boardEntrants(risen, queue));
   }
 
   /// Met à jour l'instance interne d'un ennemi

@@ -2,6 +2,7 @@ import 'dart:math' show max;
 
 import 'package:meta/meta.dart';
 import 'enemy_instance.dart';
+import 'fallen_enemy.dart';
 import 'fire_wave_report.dart';
 import 'grave_pit.dart';
 
@@ -39,6 +40,11 @@ class CombatState {
   final List<EnemyInstance> enemies;
   final List<EnemyInstance> pendingEnemies;
   final List<EnemyInstance> defeatedEnemies;
+
+  /// Les ennemis tombés en pièces (biomes, vague 2, C18) : hors d'[enemies], où
+  /// leurs pièces tiennent leur place, et hors de [defeatedEnemies]. Tant qu'il
+  /// y en a un, le combat n'est pas gagné (C23).
+  final List<FallenEnemy> fallen;
   final TurnPhase turnPhase;
   final int turnCount;
   final String? selectedEnemyId;
@@ -84,6 +90,7 @@ class CombatState {
     List<EnemyInstance> enemies = const [],
     List<EnemyInstance> pendingEnemies = const [],
     List<EnemyInstance> defeatedEnemies = const [],
+    List<FallenEnemy> fallen = const [],
     this.turnPhase = TurnPhase.player,
     this.turnCount = 1,
     this.selectedEnemyId,
@@ -100,6 +107,7 @@ class CombatState {
   })  : enemies = List.unmodifiable(enemies),
         pendingEnemies = List.unmodifiable(pendingEnemies),
         defeatedEnemies = List.unmodifiable(defeatedEnemies),
+        fallen = List.unmodifiable(fallen),
         signaturesReadyOn = Map.unmodifiable(signaturesReadyOn),
         phaseActorIds =
             phaseActorIds == null ? null : List.unmodifiable(phaseActorIds),
@@ -110,6 +118,7 @@ class CombatState {
     List<EnemyInstance>? enemies,
     List<EnemyInstance>? pendingEnemies,
     List<EnemyInstance>? defeatedEnemies,
+    List<FallenEnemy>? fallen,
     TurnPhase? turnPhase,
     int? turnCount,
     String? selectedEnemyId,
@@ -131,6 +140,7 @@ class CombatState {
       enemies: enemies ?? this.enemies,
       pendingEnemies: pendingEnemies ?? this.pendingEnemies,
       defeatedEnemies: defeatedEnemies ?? this.defeatedEnemies,
+      fallen: fallen ?? this.fallen,
       turnPhase: turnPhase ?? this.turnPhase,
       turnCount: turnCount ?? this.turnCount,
       selectedEnemyId: clearSelectedEnemy
@@ -153,6 +163,10 @@ class CombatState {
       pit: pit ?? this.pit,
     );
   }
+
+  /// L'ennemi tombé dont [enemyId] est une pièce ; nul pour tout autre ennemi.
+  FallenEnemy? fallenOf(String enemyId) =>
+      fallen.where((f) => f.pieces.containsKey(enemyId)).firstOrNull;
 
   /// Les cartes et signatures jouées pendant le tour courant : 0 dès qu'un
   /// nouveau tour s'ouvre.

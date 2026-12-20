@@ -8,6 +8,7 @@ import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart
 import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_collapse.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
@@ -184,6 +185,80 @@ void main() {
       for (final key in ['tier', 'drawnTier']) {
         expect(enemies.single, containsPair(key, isNull));
       }
+    });
+
+    test('un ennemi tombe en os puis releve n a qu une ligne par fin de tour, '
+        'les degats de ses deux vies reunis sous son id ; chaque os a la sienne',
+        () {
+      final king = EnemyData(
+        id: 'roi',
+        maxHp: 40,
+        baseDamage: 1,
+        spritePath: '',
+        intents: [attackIntent(1)],
+        collapse: const EnemyCollapse(
+          afterTurns: 1,
+          share: 50,
+          pieces: [
+            CollapsePiece(enemyId: 'crane', brokenShare: 25),
+            CollapsePiece(enemyId: 'cotes', armor: 4),
+          ],
+        ),
+      ).withEntrants({
+        for (final id in ['crane', 'cotes'])
+          id: EnemyData(
+            id: id,
+            maxHp: 10,
+            baseDamage: 0,
+            spritePath: '',
+            summonedOnly: true,
+          ),
+      });
+      combat.initializeCombat(1, MapNodeType.combat, [king]);
+      final id = combat.currentState.enemies.single.id;
+      void hit(String actor, int amount) {
+        final enemy = combat.currentState.enemies
+            .firstWhere((e) => e.id == actor || e.data.id == actor);
+        combat.updateEnemyStats(enemy.id, enemy.stats.takeDamage(amount));
+        combat.cleanDeadEnemies();
+      }
+
+      void endTurn() {
+        runEnemyPhase(combat);
+        combat.endEnemyTurn();
+        combat.startPlayerTurn();
+      }
+
+      hit(id, 99);
+      endTurn();
+      hit('crane', 99);
+      endTurn();
+      // Relevé à 10 PV et 4 d'Armure.
+      hit(id, 99);
+      expect(combat.currentState.isVictory, isTrue);
+
+      final turns = ofType('turn_end');
+      var taken = 0;
+      for (final turn in turns) {
+        final lines = [
+          for (final line in actors(turn))
+            if (line['id'] == id) line,
+        ];
+        expect(lines.length, lessThanOrEqualTo(1));
+        for (final line in lines) {
+          taken += line['taken']! as int;
+        }
+      }
+      expect(taken, 40 + 10);
+      expect(actor(turns.first, id)['hp'], 0);
+      expect(
+        [for (final line in actors(turns.first)) line['actor']],
+        ['hero', 'crane', 'cotes', 'roi'],
+      );
+      expect(
+        [for (final line in actors(turns.last)) line['actor']],
+        ['hero', 'roi'],
+      );
     });
 
     test('la fin du tour du heros porte ses degats et ceux de l ennemi', () {

@@ -12,7 +12,9 @@ import '../inventory_controller.dart';
 import '../run_journal_controller.dart';
 import 'status_effect_processor.dart';
 import '../../systems/charge_rules.dart';
+import '../../systems/collapse_rules.dart';
 import '../../systems/mark_rules.dart';
+import '../../systems/pack_rules.dart';
 import '../../services/enemy_effects/enemy_effect_resolver.dart';
 import '../../../services/audio/audio_providers.dart';
 import '../../../services/game_data_service.dart';
@@ -238,19 +240,30 @@ class TurnPhaseManager {
   /// que son entrée lui a donné (A21, B173) ; sans phase jouée (`phaseActorIds`
   /// nul), tous tirent, hors les entrants de la phase (`phaseEntrantIds`). Les
   /// cloches que leur glas avait fait taire reprennent avec le tour du joueur
-  /// (biomes, vague 2, C16). Sans effet sur un combat fini ; si une marque le
-  /// finit, ni fermeture, ni tirage, ni tour.
+  /// (biomes, vague 2, C16). L'ennemi tombé dont le compte finit se relève à la
+  /// place de ses pièces debout, qui partent avec la sélection qui visait l'une
+  /// d'elles ; il tire, et qui a gardé une pièce à Armure s'en recouvre (C21,
+  /// C22). Sans effet sur un combat fini ; si une marque le finit, ni fermeture,
+  /// ni relèvement, ni tirage, ni tour.
   void endEnemyTurn() {
     if (controller.isCombatOver) return;
     _strikeEnemyMarks();
     if (controller.isCombatOver) return;
     _closePhase(endsPlayerTurn: false);
     final current = controller.currentState;
-    final actors = current.phaseActorIds?.toSet();
-    final board = [
-      for (final enemy in current.enemies)
-        CombatController.hatched(enemy).copyWith(bell: enemy.bell.resumed()),
+    final rising = [
+      for (final fallen in current.fallen)
+        if (fallen.risesOnTurn <= current.turnCount) fallen,
     ];
+    final actors = current.phaseActorIds
+        ?.toSet()
+        .union({for (final fallen in rising) fallen.enemy.id});
+    var board = [
+      for (final enemy in CollapseRules.withRisen(current.enemies, rising))
+        CollapseRules.covered(CombatController.hatched(enemy))
+            .copyWith(bell: enemy.bell.resumed()),
+    ];
+    if (rising.isNotEmpty) board = PackRules.refresh(board);
     controller.updateState(
       current.copyWith(
         enemies: [
@@ -261,6 +274,12 @@ class TurnPhaseManager {
             else
               enemy,
         ],
+        fallen: [
+          for (final fallen in current.fallen)
+            if (!rising.contains(fallen)) fallen,
+        ],
+        clearSelectedEnemy:
+            !board.any((enemy) => enemy.id == current.selectedEnemyId),
         turnPhase: TurnPhase.player,
         turnCount: current.turnCount + 1,
         clearPhaseActorIds: true,

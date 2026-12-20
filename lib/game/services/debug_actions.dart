@@ -310,14 +310,21 @@ class DebugActions {
               : a.nameFr.compareTo(b.nameFr),
         );
 
+  /// Tue tout le plateau par le vrai chemin ; un ennemi qui tombe en pieces les
+  /// perd aussitot, et meurt avec elles (biomes, vague 2, C23).
   static void killAllEnemies(RefReader read) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
-    // Copie explicite : `updateEnemyStats` remplace la liste a chaque appel.
-    for (final enemy in List.of(combat.currentState.enemies)) {
-      combat.updateEnemyStats(enemy.id, enemy.stats.copyWith(currentPv: 0));
+    void kill(bool Function(EnemyInstance enemy) isTarget) {
+      // Copie explicite : `updateEnemyStats` remplace la liste a chaque appel.
+      for (final enemy in combat.currentState.enemies.where(isTarget).toList()) {
+        combat.updateEnemyStats(enemy.id, enemy.stats.copyWith(currentPv: 0));
+      }
+      combat.cleanDeadEnemies();
     }
-    combat.cleanDeadEnemies();
+
+    kill((_) => true);
+    kill((enemy) => combat.currentState.fallenOf(enemy.id) != null);
   }
 
   /// Termine le combat sans passer par la mort des ennemis : va directement a
@@ -329,6 +336,7 @@ class DebugActions {
       combat.currentState.copyWith(
         enemies: const [],
         pendingEnemies: const [],
+        fallen: const [],
         isCombatEnded: true,
         isVictory: true,
       ),

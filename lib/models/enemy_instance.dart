@@ -122,6 +122,22 @@ class EnemyInstance {
   /// Sa promotion, posée à la composition comme m et k ; neutre par défaut.
   final EnemyPromotion promotion;
 
+  /// Les espèces des pièces qu'il a perdues en tombant, dans l'ordre où elles
+  /// se sont brisées (biomes, vague 2, C22) ; vide si toutes ont tenu, nulle
+  /// s'il ne s'est jamais relevé.
+  final List<String>? brokenPieces;
+
+  /// Vrai s'il est tombé et s'est relevé : sa prochaine chute est une mort.
+  bool get hasRisen => brokenPieces != null;
+
+  /// La part de ses coups qu'il garde, en % : 100, sauf relevé sans une pièce
+  /// qui en coûte (C22). Sa Puissance de frappe, dans [stats], la porte déjà.
+  final int attackShare;
+
+  /// L'Armure dont une pièce restée entière le couvre, relevé, à la fin de
+  /// chaque phase ennemie (C22), déjà à son échelle ; 0 pour tout autre.
+  final int standingArmor;
+
   /// Son coup propre (bestiaire, vague 10, A8), déjà à l'échelle : il remplace
   /// la valeur d'un `damage` du fichier, que le debug réécrit sans l'effacer.
   /// Nul pour un ennemi qui joue ses coups tels qu'écrits.
@@ -287,18 +303,30 @@ class EnemyInstance {
   /// l'amortie, arrondi(valeur × m^exposant) (B227), et la douce, valeur + k,
   /// ne prennent rien de [promotion] (biomes, M26) ; telle
   /// qu'écrite, ou sans famille, ou sans table, la valeur du fichier. Un coup
-  /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`.
+  /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`. Ce qui frappe,
+  /// coup ou marque, se réduit ensuite à [attackShare] (biomes, vague 2, C22).
   EnemyEffect _byFamily(EnemyEffect effect) {
     final table = families;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;
     final ally = effect.target == EnemyEffectTarget.ally;
     final own = ownAttack;
+    final strikes = type == 'damage' || effect.isMark;
     return effect.withScaledFields((field, value) {
-      if (own != null && type == 'damage' && field == 'value') return own;
-      return _scaled(table.familyOf(type, statusId, field, ally: ally), value);
+      final scaled = own != null && type == 'damage' && field == 'value'
+          ? own
+          : _scaled(table.familyOf(type, statusId, field, ally: ally), value);
+      return strikes && (field == 'value' || field == 'perBuried')
+          ? shareOfBlow(scaled, attackShare)
+          : scaled;
     });
   }
+
+  /// [share] % d'un coup ou d'une Puissance de frappe de [value], déjà à
+  /// l'échelle (biomes, vague 2, C22) : arrondi, au moins 1, 0 pour qui ne
+  /// frappe pas.
+  static int shareOfBlow(int value, int share) =>
+      value <= 0 ? value : max(1, (value * share / 100).round());
 
   /// [value] à l'échelle de la famille [family] ; telle qu'écrite sans famille.
   int _scaled(EffectFamily? family, int value) => switch (family) {
@@ -392,6 +420,9 @@ class EnemyInstance {
     this.attackExponent = 1,
     this.promotion = EnemyPromotion.none,
     this.ownAttack,
+    this.brokenPieces,
+    this.attackShare = 100,
+    this.standingArmor = 0,
     this.softSteps = 0,
     this.isChampion = false,
     this.isElite = false,
@@ -425,6 +456,9 @@ class EnemyInstance {
     double? hpExponent,
     double? attackExponent,
     int? ownAttack,
+    List<String>? brokenPieces,
+    int? attackShare,
+    int? standingArmor,
     int? softSteps,
     bool? isChampion,
     bool? isElite,
@@ -463,6 +497,9 @@ class EnemyInstance {
       attackExponent: attackExponent ?? this.attackExponent,
       promotion: promotion,
       ownAttack: ownAttack ?? this.ownAttack,
+      brokenPieces: brokenPieces ?? this.brokenPieces,
+      attackShare: attackShare ?? this.attackShare,
+      standingArmor: standingArmor ?? this.standingArmor,
       softSteps: softSteps ?? this.softSteps,
       isChampion: isChampion ?? this.isChampion,
       isElite: isElite ?? this.isElite,
