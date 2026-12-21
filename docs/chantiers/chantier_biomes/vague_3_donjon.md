@@ -20,7 +20,7 @@
 | Art du Donjon | État |
 |:---|:---|
 | Décor | ✅ validé, à exporter |
-| Créatures nouvelles | quatre (M53), à dessiner : le Coffre mimique, le Forçat, l'Arbalétrier, le Geôlier |
+| Créatures nouvelles | quatre (M53) ; ✅ **deux validées le 21/12** : **le Forçat** ([brief](../../../art_src/sprites/forcat/tier_1/forcat_brief.md)), 270, et **le Geôlier** ([brief](../../../art_src/sprites/geolier/tier_4/geolier_brief.md)), 330, qui portent le même trou de serrure ; à dessiner : le Coffre mimique, l'Arbalétrier |
 | Boss | cadrés (M55 à M62) ; ✅ **les trois validés le 21/12, avec leurs ombres et leurs têtes** (`<nom>_tete.png`, dans leur dossier). **La Bête en cage** ([brief](../../../art_src/sprites/loup_garou/boss/loup_garou_brief.md)) : un loup-garou en quatre sprites, un par phase (l'homme 300, le début 330, la moitié 400, l'énorme 460), et sa cage dessinée par le code, deux calques par état (fermée, porte ouverte, brisée). **Le Hobgobelin pillard** ([brief](../../../art_src/sprites/gobelin/boss/hobgobelin_pillard_brief.md)) : un sprite, 420, et son sac à part, en quatre états (presque vide, à moitié, plein, crevé). **Le Gardien du gouffre** ([brief](../../../art_src/sprites/gardien_gouffre/boss/gardien_gouffre_brief.md)) : quatre sprites, un par cran, 460, et le puits qui tient lieu de porte, dix calques dont un anneau tombe à chaque seuil |
 
 ## Les questions que la vague tranche
