@@ -65,13 +65,15 @@ class StatusReadout {
   /// à droite les marques, la plus proche d'abord (bestiaire, vague 9, A29),
   /// les autres statuts `debuff` qui ne sont pas des charges, puis les lignes
   /// de charge. [counterId] est l'id du compteur du passif actif, nul pour un
-  /// ennemi.
+  /// ennemi. [isHero] dit que le porteur est le héros : son Feu et son Poison
+  /// frappent à la fin du tour ennemi (biomes, vague 3, M60).
   static ({List<StatusReadout> left, List<StatusReadout> right}) of(
     EntityStats stats,
     ChargeCatalog charges,
     AppLocalizations l10n,
     String locale, {
     String? counterId,
+    bool isHero = false,
   }) {
     StatusReadout ofStatus(StatusEffect status) {
       final isBuff = status.type == StatusType.buff;
@@ -97,7 +99,9 @@ class StatusReadout {
               ProportionalStatus.vulnerable.percentPerPoint,
               ProportionalStatus.vulnerable.maxPercent,
             ),
-          'poison' => l10n.statusPoisonHint(status.value),
+          'poison' => isHero
+              ? l10n.statusPoisonHeroHint(status.value)
+              : l10n.statusPoisonHint(status.value),
           'might' => l10n.statusMightHint(status.value),
           'might_regen' => l10n.statusMightRegenHint(status.value),
           'armor_regen' => l10n.statusArmorRegenHint(status.value),
@@ -122,7 +126,14 @@ class StatusReadout {
               !charges.isCharge(status.id))
             ofStatus(status),
         for (final line in ChargeRules.linesFor(stats))
-          _ofCharge(line, stats.charges[line.chargeId], charges, l10n, locale),
+          _ofCharge(
+            line,
+            stats.charges[line.chargeId],
+            charges,
+            l10n,
+            locale,
+            isHero: isHero,
+          ),
       ],
     );
   }
@@ -142,14 +153,15 @@ class StatusReadout {
   /// Une ligne de charge : « Gel 2/3 » sous le seuil, « Feu 5 », l'état rompu
   /// (« Gelé ») et, pour la Foudre chargée, ses points en jaune. Sa ligne
   /// d'aide est la phrase courte de la charge, selon la rupture en vigueur de
-  /// [track].
+  /// [track] ; celle qui explose n'a pas de voisin à atteindre sur le héros.
   static StatusReadout _ofCharge(
     ChargeLine line,
     ChargeTrack? track,
     ChargeCatalog charges,
     AppLocalizations l10n,
-    String locale,
-  ) {
+    String locale, {
+    required bool isHero,
+  }) {
     final data = charges[line.chargeId];
     final name = data?.name(locale) ?? line.chargeId;
     final state = data?.brokenName(locale) ?? name;
@@ -161,7 +173,7 @@ class StatusReadout {
       return StatusReadout(
         key: key,
         emoji: emoji,
-        hint: hint,
+        hint: isHero ? l10n.chargeExplodeHeroHint : hint,
         restValue: '${line.points}',
         tone: ReadoutTone.debuff,
         title: l10n.tabChargeOpen(name, line.points),

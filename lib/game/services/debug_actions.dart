@@ -562,12 +562,17 @@ class DebugActions {
   /// vieillissement de fin de tour du heros (B167) et la retombee de
   /// l'armure ennemie (B168), qui vivent dans `startEnemyTurn`. Il ne frappe
   /// pas les marques dues (A14) : appele pendant la pause entre deux marques,
-  /// il ferme la phase et les suivantes attendent la fin du tour d'apres.
+  /// il ferme la phase et les suivantes attendent la fin du tour d'apres. La
+  /// phase quittee, ses acteurs et sa fermeture s'oublient.
   static void skipEnemyPhase(RefReader read) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
     combat.updateState(
-      combat.currentState.copyWith(turnPhase: TurnPhase.player),
+      combat.currentState.copyWith(
+        turnPhase: TurnPhase.player,
+        clearPhaseActorIds: true,
+        clearPhaseClosing: true,
+      ),
     );
   }
 }

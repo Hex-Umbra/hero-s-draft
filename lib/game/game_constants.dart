@@ -112,7 +112,8 @@ class GameConstants {
   static const int combatDelayAfterSkillMs = 400;
   /// Délai avant le début du tour des ennemis.
   static const int combatDelayEnemyTurnStartMs = 600;
-  /// Délai après la résolution des ticks (poison, buffs, etc.) au début du tour ennemi.
+  /// Délai après la résolution des ticks (poison, buffs, etc.) au début du tour ennemi,
+  /// et après le Feu et le Poison du héros, à sa fin.
   static const int combatDelayAfterTicksMs = 400;
   /// Délai entre deux vagues de la chaîne du Feu (spec P-53, §4.10) : 0,6 s
   /// d'animation — l'éclair puis la boule de feu — et 0,2 s de pause (§5.2).

@@ -1,4 +1,4 @@
-import 'dart:math' show Random, max, min;
+import 'dart:math' show Random, max;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -553,9 +553,9 @@ class RunController extends Notifier<RunState> {
 
     // Ce que l'armure a réellement absorbé — la seule part qui protège, celle
     // que le coup consomme : de quoi nourrir *Ferveur*, chez qui encaisser
-    // devient une ressource offensive (spec §6.3). Les dégâts de poison
-    // n'arrivent pas ici — ils sont appliqués par `StatusEffectProcessor`,
-    // fonction pure sans controller — et ne déclenchent donc pas le passif.
+    // devient une ressource offensive (spec §6.3). Le Feu et le Poison n'arrivent
+    // pas ici, mais dans [strikeOwnStatuses] : absorbés, ils ne déclenchent pas
+    // le passif (M60).
     final absorbed = armorBefore - state.heroStats.armure;
     if (absorbed > 0) {
       TraitSystem.dispatch(
@@ -583,6 +583,31 @@ class RunController extends Notifier<RunState> {
     }
     state = state.copyWith(heroStats: after);
     return true;
+  }
+
+  /// Le Feu puis le Poison du héros le frappent, en une seule écriture, à la
+  /// fin du tour ennemi (biomes, vague 3, M60) : son Armure, puis ses PV. Hors
+  /// de [takeDamage], comme la marque : ni *Ferveur*, ni relique. Le journal
+  /// reçoit le coup avant l'écriture, qui peut clore le combat. Rend vrai si le
+  /// héros y a perdu de l'Armure ou des PV.
+  bool strikeOwnStatuses() {
+    final before = state.heroStats;
+    final charges = ref.read(chargeCatalogProvider);
+    final after = StatusEffectProcessor.strikePlayer(before, charges);
+    if (identical(after, before)) return false;
+    final absorbed = before.armure - after.armure;
+    final hpLost = before.currentPv - after.currentPv;
+    final hurt = absorbed > 0 || hpLost > 0;
+    if (hurt && ref.read(runJournalProvider.notifier).isActive) {
+      ref.read(runJournalProvider.notifier).heroHit(
+            raw: StatusEffectProcessor.playerStatusDamage(before, charges),
+            absorbed: absorbed,
+            hpLost: hpLost,
+            ownStatus: true,
+          );
+    }
+    state = state.copyWith(heroStats: after);
+    return hurt;
   }
 
   /// Applique un effet de statut
@@ -678,9 +703,10 @@ class RunController extends Notifier<RunState> {
   }
 
   void startTurn() {
-    // L'armure que le tour précédent a laissée, avant sa remise à zéro : c'est
-    // la seule valeur que *Bénédiction* peut convertir, et elle n'existe plus
-    // une ligne plus bas (spec §1.1, §6.3).
+    // L'armure que le tour précédent a laissée, son Feu et son Poison absorbés
+    // (M60, M68), avant sa remise à zéro : c'est la seule valeur que
+    // *Bénédiction* peut convertir, et elle n'existe plus une ligne plus bas
+    // (spec §1.1, §6.3).
     //
     // Capturée ici plutôt que le dispatch déplacé avant la remise à zéro :
     // là, tout passif `startOfTurn` qui donne de l'armure la verrait effacée
@@ -704,12 +730,9 @@ class RunController extends Notifier<RunState> {
     // 2. Déclencher les reliques de début de tour (qui peuvent maintenant rajouter du mana par-dessus)
     applyRelics(RelicTrigger.startOfTurn);
 
-    // 3. Appliquer les effets de début de tour (ex: Poison, Regen) et décrémenter les statuts via le StatusEffectProcessor
-    if (ref.read(runJournalProvider.notifier).isActive) {
-      final raw = StatusEffectProcessor.playerStatusDamage(state.heroStats, ref.read(chargeCatalogProvider));
-      final absorbed = min(raw, state.heroStats.armure);
-      if (raw > 0) ref.read(runJournalProvider.notifier).heroHit(raw: raw, absorbed: absorbed, hpLost: min(raw - absorbed, state.heroStats.currentPv));
-    }
+    // 3. Appliquer les effets de début de tour (les régénérations) et
+    //    décrémenter leurs statuts via le StatusEffectProcessor ; le Feu et le
+    //    Poison ont frappé à la fin du tour ennemi ([strikeOwnStatuses]).
     final updatedStats = StatusEffectProcessor.processPlayerStatuses(
       state.heroStats,
       state.statRules,

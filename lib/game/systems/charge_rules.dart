@@ -288,8 +288,8 @@ abstract final class ChargeRules {
     );
   }
 
-  /// Le Feu du héros à son tour : sa part seule, sans voisin (spec P-53,
-  /// §4.7). L'Armure absorbe, hors pipeline.
+  /// Le Feu du héros, à la fin du tour ennemi (biomes, vague 3, M60) : sa part
+  /// seule, sans voisin (spec P-53, §4.7). L'Armure absorbe, hors pipeline.
   static EntityStats resolveOwnFire(EntityStats stats, ChargeCatalog charges) {
     var result = stats;
     for (final charge in _exploding(charges)) {

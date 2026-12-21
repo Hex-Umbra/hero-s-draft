@@ -121,7 +121,7 @@ class TurnPhaseManager {
   /// passerait au journal pour de l'Armure absorbée (bestiaire, vague 9, A24).
   /// Un coup annulé l'est déjà : l'Armure qui tombe ici n'en annule aucun
   /// (vague 10, A28). Les entrants de la phase ennemie précédente y deviennent
-  /// des ennemis comme les autres.
+  /// des ennemis comme les autres, et sa fermeture s'oublie.
   void _openEnemyPhase() {
     controller.updateState(
       controller.currentState.copyWith(
@@ -133,6 +133,7 @@ class TurnPhaseManager {
                 : enemy.copyWith(stats: enemy.stats.copyWith(armure: 0)),
         ],
         phaseEntrantIds: const {},
+        clearPhaseClosing: true,
       ),
     );
   }
@@ -232,9 +233,39 @@ class TurnPhaseManager {
     controller.cleanDeadEnemies();
   }
 
-  /// Fin de la phase ennemie : les marques des ennemis, sa fermeture (spec
-  /// P-53, A9), l'éclosion des œufs au bout de leur compte (bestiaire, vague
-  /// 10, A13), après toutes les actions, puis le tirage des seuls acteurs de la
+  /// La fermeture de la phase ennemie, dans la phase, après toutes les actions
+  /// (biomes, vague 3, M60, M68) : les marques des ennemis, la fermeture des
+  /// charges (spec P-53, A9), puis le Feu et le Poison du héros, sur l'Armure qui
+  /// lui reste. Rend vrai s'il en a perdu de l'Armure ou des PV : la scène laisse
+  /// alors un temps avant [endEnemyTurn]. Une fois par phase ; sans effet hors
+  /// d'elle ou sur un combat fini. Une marque qui le finit n'inflige rien au
+  /// héros.
+  bool closeEnemyPhase() => _isEnemyPhaseOpen && _closeOnce();
+
+  /// [closeEnemyPhase], si la phase ouverte ne l'a pas déjà jouée.
+  bool _closeOnce() {
+    if (controller.isCombatOver ||
+        controller.currentState.phaseClosing != null) {
+      return false;
+    }
+    _strikeEnemyMarks();
+    if (controller.isCombatOver) return false;
+    _closePhase(endsPlayerTurn: false);
+    final run = ref.read(runProvider.notifier);
+    controller.updateState(
+      controller.currentState.copyWith(
+        phaseClosing: PhaseClosing(
+          poisoned:
+              run.currentState.heroStats.statuses.any((s) => s.id == 'poison'),
+        ),
+      ),
+    );
+    return run.strikeOwnStatuses();
+  }
+
+  /// Fin de la phase ennemie : sa fermeture si la scène ne l'a pas jouée
+  /// ([closeEnemyPhase]), l'éclosion des œufs au bout de leur compte (bestiaire,
+  /// vague 10, A13), puis le tirage des seuls acteurs de la
   /// phase — un invoqué ou un entrant venu après le premier pas garde le pas
   /// que son entrée lui a donné (A21, B173) ; sans phase jouée (`phaseActorIds`
   /// nul), tous tirent, hors les entrants de la phase (`phaseEntrantIds`). Les
@@ -242,13 +273,11 @@ class TurnPhaseManager {
   /// (biomes, vague 2, C16). L'ennemi tombé dont le compte finit se relève à la
   /// place de ses pièces debout, qui partent avec la sélection qui visait l'une
   /// d'elles ; il tire, et qui a gardé une pièce à Armure s'en recouvre (C21,
-  /// C22). Sans effet sur un combat fini ; si une marque le finit, ni fermeture,
-  /// ni relèvement, ni tirage, ni tour.
+  /// C22). Sans effet sur un combat fini ; si sa fermeture le finit, ni
+  /// relèvement, ni tirage, ni tour.
   void endEnemyTurn() {
+    _closeOnce();
     if (controller.isCombatOver) return;
-    _strikeEnemyMarks();
-    if (controller.isCombatOver) return;
-    _closePhase(endsPlayerTurn: false);
     final current = controller.currentState;
     final rising = [
       for (final fallen in current.fallen)
@@ -282,6 +311,7 @@ class TurnPhaseManager {
         turnPhase: TurnPhase.player,
         turnCount: current.turnCount + 1,
         clearPhaseActorIds: true,
+        clearPhaseClosing: true,
       ),
     );
   }

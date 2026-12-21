@@ -44,6 +44,7 @@ HerosDraftGame _game() => HerosDraftGame(
       onStartEnemyTurn: () => false,
       onResolveFireWave: () => false,
       onResolveEnemyStatuses: () {},
+      onCloseEnemyPhase: () => false,
       onEndEnemyTurn: () {},
       onSelectEnemy: (_) {},
       onUpdateEnemyStats: (_, _) {},

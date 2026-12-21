@@ -851,8 +851,13 @@ class CombatController extends Notifier<CombatState> {
     _turnPhaseManager.resolveEnemyStatuses();
   }
 
-  /// Fin de la phase ennemie : les marques des ennemis, sa fermeture de
-  /// phase, puis roll intents et retour au joueur
+  /// La fermeture de la phase ennemie : les marques des ennemis, puis le Feu et
+  /// le Poison du héros ; vrai s'ils l'ont blessé, Armure comprise (biomes,
+  /// vague 3, M60).
+  bool closeEnemyPhase() => _turnPhaseManager.closeEnemyPhase();
+
+  /// Fin de la phase ennemie : sa fermeture si elle n'est pas jouée, puis roll
+  /// intents et retour au joueur
   void endEnemyTurn() {
     _turnPhaseManager.endEnemyTurn();
   }

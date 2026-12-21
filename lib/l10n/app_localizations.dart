@@ -2430,6 +2430,18 @@ abstract class AppLocalizations {
   /// **'Takes {value} damage at the start of its turn'**
   String statusPoisonHint(int value);
 
+  /// Help line of the hero's Poison, which strikes before their Armor resets; statusPoisonHint is the enemies' one.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes {value} damage at the end of the enemy turn; Armor absorbs it.'**
+  String statusPoisonHeroHint(int value);
+
+  /// Help line of an exploding charge (Burn) on the hero: it hurts them alone, before their Armor resets.
+  ///
+  /// In en, this message translates to:
+  /// **'Burns at the end of the enemy turn, without exploding; Armor absorbs it.'**
+  String get chargeExplodeHeroHint;
+
   /// No description provided for @statusMightHint.
   ///
   /// In en, this message translates to:

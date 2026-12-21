@@ -30,6 +30,7 @@ HerosDraftGame _buildGame({List<String> imagesToPreload = const []}) =>
       onStartEnemyTurn: () => false,
       onResolveFireWave: () => false,
       onResolveEnemyStatuses: () {},
+      onCloseEnemyPhase: () => false,
       onEndEnemyTurn: () {},
       onSelectEnemy: (_) {},
       onUpdateEnemyStats: (_, _) {},

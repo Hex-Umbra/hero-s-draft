@@ -1720,6 +1720,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String statusPoisonHeroHint(int value) {
+    return 'Subit $value dégâts à la fin du tour ennemi ; l\'Armure les absorbe.';
+  }
+
+  @override
+  String get chargeExplodeHeroHint =>
+      'Brûle à la fin du tour ennemi, sans exploser ; l\'Armure l\'absorbe.';
+
+  @override
   String statusMightHint(int value) {
     return '+$value aux dégâts de ses attaques';
   }

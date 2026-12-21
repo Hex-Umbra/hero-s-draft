@@ -10,7 +10,6 @@ import '../../heros_draft_game.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/enemy_trait.dart';
 import '../../../models/entity_stats.dart';
-import '../../../models/combat_state.dart';
 import '../../../services/audio/game_moment.dart';
 import '../../../models/charge_track.dart';
 import '../../../models/data/charge_data.dart';
@@ -717,24 +716,20 @@ abstract class CombatEntity extends PositionComponent
             t.state == ChargeState.brokenActive,
       );
 
-  /// [fireDamage] vrai : les degats viennent du Feu, et ne prennent jamais la
-  /// teinte ni le texte du Poison ; [markDamage] vrai, d'une marque : son
-  /// texte porte le crâne (bestiaire, vague 9, A31). Rend vrai si un sursaut
-  /// d'échelle part — armure perdue ou PV perdus — : il mène l'entité à son
-  /// échelle de base.
+  /// [poisonDamage] vrai : les degats viennent du Poison, et en prennent la
+  /// teinte et le texte, sauf mêlés à ceux du Feu ([fireDamage]) ou d'une
+  /// marque ; [markDamage] vrai, d'une marque : son texte porte le crâne
+  /// (bestiaire, vague 9, A31). Rend vrai si un sursaut d'échelle part — armure
+  /// perdue ou PV perdus — : il mène l'entité à son échelle de base.
   bool triggerHitReactions(
     EntityStats oldStats,
     EntityStats newStats, {
+    required bool poisonDamage,
     bool suppressArmorChange = false,
     bool fireDamage = false,
     bool markDamage = false,
   }) {
-    final isTurnPhaseForPoison = isPlayer
-        ? game.currentPhase == TurnPhase.player
-        : game.currentPhase == TurnPhase.enemy;
-    final hadPoison = oldStats.statuses.any((s) => s.id == 'poison');
-    final isPoisonDamage =
-        !fireDamage && !markDamage && isTurnPhaseForPoison && hadPoison;
+    final isPoisonDamage = poisonDamage && !fireDamage && !markDamage;
     final splitsMark = markDamage &&
         !suppressArmorChange &&
         newStats.armure < oldStats.armure &&

@@ -172,15 +172,19 @@ class EntityStats {
   /// qui expirent ; les autres familles passent intactes, une marque à 0 qui
   /// attend de frapper comprise (bestiaire, vague 9, A11). Les entrées des
   /// charges de [chargeIds] passent intactes : leurs points ne vieillissent
-  /// pas, ils se règlent par les règles des charges.
+  /// pas, ils se règlent par les règles des charges. [where] n'en retient que
+  /// certains de la famille.
   EntityStats tickStatuses(
     Set<String> chargeIds, {
     required StatusFamily family,
+    bool Function(StatusEffect status)? where,
   }) {
     return copyWith(
       statuses: [
         for (final s in statuses)
-          if (chargeIds.contains(s.id) || StatusFamily.of(s.id) != family)
+          if (chargeIds.contains(s.id) ||
+              StatusFamily.of(s.id) != family ||
+              !(where?.call(s) ?? true))
             s
           else if (s.duration > 1)
             s.copyWith(duration: s.duration - 1),

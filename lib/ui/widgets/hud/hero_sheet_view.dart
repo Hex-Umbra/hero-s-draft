@@ -62,6 +62,7 @@ class HeroSheetView {
       l10n,
       locale,
       counterId: passive == null ? null : PassiveCounters.idOf(passive),
+      isHero: true,
     );
     return HeroSheetView(
       title: hero.getName(locale).toUpperCase(),

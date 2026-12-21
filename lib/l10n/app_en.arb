@@ -1377,6 +1377,17 @@
       "value": { "type": "int" }
     }
   },
+  "statusPoisonHeroHint": "Takes {value} damage at the end of the enemy turn; Armor absorbs it.",
+  "@statusPoisonHeroHint": {
+    "description": "Help line of the hero's Poison, which strikes before their Armor resets; statusPoisonHint is the enemies' one.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "chargeExplodeHeroHint": "Burns at the end of the enemy turn, without exploding; Armor absorbs it.",
+  "@chargeExplodeHeroHint": {
+    "description": "Help line of an exploding charge (Burn) on the hero: it hurts them alone, before their Armor resets."
+  },
   "statusMightHint": "+{value} damage on its attacks",
   "@statusMightHint": {
     "placeholders": {

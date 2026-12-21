@@ -156,6 +156,7 @@ class HeroCard extends CombatEntity with TapCallbacks {
       l10n,
       activeLocale,
       counterId: _counterId,
+      isHero: true,
     );
     bonusTabs.setEntries(readout.left);
     alterationTabs.setEntries(readout.right);
@@ -171,8 +172,11 @@ class HeroCard extends CombatEntity with TapCallbacks {
   /// frappe d'impact de l'animation, comme pour les ennemis.
   EntityStats? _pendingStats;
   bool _pendingSuppressArmorChange = false;
+  bool _pendingPoisonDamage = false;
 
-  void updateStats(EntityStats newStats) {
+  /// [poisonDamage] vrai : le Poison du heros vient de frapper (biomes, vague
+  /// 3, M60) ; il suit l'etat retenu jusqu'a son application.
+  void updateStats(EntityStats newStats, {bool poisonDamage = false}) {
     // Le drapeau est consomme dans les deux branches : le laisser arme
     // jusqu'a la resolution le ferait s'appliquer a une mise a jour ulterieure
     // qui ne l'a pas demande.
@@ -182,10 +186,11 @@ class HeroCard extends CombatEntity with TapCallbacks {
     if (game.isCardAnimating) {
       _pendingStats = newStats;
       _pendingSuppressArmorChange = suppress;
+      _pendingPoisonDamage = _pendingPoisonDamage || poisonDamage;
       return;
     }
 
-    _applyStats(newStats, suppress);
+    _applyStats(newStats, suppress, poisonDamage: poisonDamage);
   }
 
   /// Applique ce qui attendait la frappe d'impact. Sans rien en attente, ne
@@ -194,7 +199,13 @@ class HeroCard extends CombatEntity with TapCallbacks {
     final pending = _pendingStats;
     if (pending == null) return;
     _pendingStats = null;
-    _applyStats(pending, _pendingSuppressArmorChange);
+    final poisonDamage = _pendingPoisonDamage;
+    _pendingPoisonDamage = false;
+    _applyStats(
+      pending,
+      _pendingSuppressArmorChange,
+      poisonDamage: poisonDamage,
+    );
   }
 
   /// Le Feu du heros resolu dans la transition (spec P-53, §5.2, F-a), lu sur
@@ -229,7 +240,11 @@ class HeroCard extends CombatEntity with TapCallbacks {
       newStats.statuses.where(MarkRules.isMark).length <
       oldStats.statuses.where(MarkRules.isMark).length;
 
-  void _applyStats(EntityStats newStats, bool suppressArmorChange) {
+  void _applyStats(
+    EntityStats newStats,
+    bool suppressArmorChange, {
+    required bool poisonDamage,
+  }) {
     final ownFire = _ownFire(stats, newStats);
     triggerHitReactions(
       stats,
@@ -237,6 +252,7 @@ class HeroCard extends CombatEntity with TapCallbacks {
       suppressArmorChange: suppressArmorChange,
       fireDamage: ownFire.burst || ownFire.ember,
       markDamage: _markStruck(stats, newStats),
+      poisonDamage: poisonDamage,
     );
     // Apres les reactions : le rougeoiement remplace la teinte des degats.
     if (ownFire.burst) {

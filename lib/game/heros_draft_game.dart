@@ -366,6 +366,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   /// Les autres statuts des ennemis, après la chaîne du Feu.
   final void Function() onResolveEnemyStatuses;
+
+  /// Ferme la phase ennemie ; vrai si le Feu ou le Poison du héros l'a blessé.
+  final bool Function() onCloseEnemyPhase;
   final void Function() onEndEnemyTurn;
   final void Function(String? enemyId) onSelectEnemy;
   final void Function(String enemyId, EntityStats stats) onUpdateEnemyStats;
@@ -524,6 +527,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     required this.onStartEnemyTurn,
     required this.onResolveFireWave,
     required this.onResolveEnemyStatuses,
+    required this.onCloseEnemyPhase,
     required this.onEndEnemyTurn,
     required this.onSelectEnemy,
     required this.onUpdateEnemyStats,
@@ -1450,6 +1454,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     }
 
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyTurnEndMs));
+
+    // Le Feu et le Poison du héros se voient sur l'Armure qui lui reste, avant
+    // qu'elle ne retombe (biomes, vague 3, M60).
+    if (onCloseEnemyPhase()) {
+      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
+    }
 
     onEndEnemyTurn();
   }

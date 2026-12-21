@@ -8,12 +8,32 @@ import '../../systems/charge_rules.dart';
 import '../../systems/stat_gains.dart';
 
 class StatusEffectProcessor {
+  static bool _isPoison(StatusEffect status) => status.id == 'poison';
+
+  static int _poisonOf(EntityStats stats) => stats.statuses
+      .where(_isPoison)
+      .fold(0, (sum, status) => sum + status.value);
+
+  /// Les dégâts que ses statuts infligent au héros à la fin du tour ennemi
+  /// (biomes, vague 3, M60) : son Feu, puis son Poison, qui y perd un tour.
+  /// L'Armure qui lui reste absorbe. Sans Feu ni Poison, [stats] elle-même.
+  static EntityStats strikePlayer(EntityStats stats, ChargeCatalog charges) {
+    final burned = ChargeRules.resolveOwnFire(stats, charges);
+    if (!burned.statuses.any(_isPoison)) return burned;
+    return burned.takeDamage(_poisonOf(burned)).tickStatuses(
+          charges.ids,
+          family: StatusFamily.periodic,
+          where: _isPoison,
+        );
+  }
+
   /// Applique les effets de statut de début de tour sur le joueur.
   /// Retourne les nouvelles statistiques du joueur.
   ///
-  /// L'ordre est celui de la spec P-53, §4.10 : son Feu d'abord, puis le
-  /// Poison, l'Éveil, le tic, la Métallisation, la Source de Mana et la Source
-  /// de Vie, puis les déclins ; un gel en attente devient enfin actif.
+  /// L'ordre est celui de la spec P-53, §4.10 : l'Éveil, le tic, la
+  /// Métallisation, la Source de Mana et la Source de Vie, puis les déclins ; un
+  /// gel en attente devient enfin actif. Le Feu et le Poison ont déjà frappé, et
+  /// le Poison perdu son tour, à la fin du tour ennemi ([strikePlayer]).
   ///
   /// [rules] vient de l'appelant, `RunController.startTurn` : cette méthode ne
   /// reçoit que des stats et ne peut pas les deviner (spec P-41, §4.1).
@@ -22,17 +42,13 @@ class StatusEffectProcessor {
     List<StatRule> rules,
     ChargeCatalog charges,
   ) {
-    final burned = ChargeRules.resolveOwnFire(stats, charges);
-    int poisonDamage = 0;
     int mightGain = 0;
     int armorGain = 0;
     int manaGain = 0;
     int hpGain = 0;
 
-    for (var status in burned.statuses) {
-      if (status.id == 'poison') {
-        poisonDamage += status.value;
-      } else if (status.id == 'might_regen') {
+    for (var status in stats.statuses) {
+      if (status.id == 'might_regen') {
         mightGain += status.value;
       } else if (status.id == 'armor_regen') {
         armorGain += status.value;
@@ -43,10 +59,7 @@ class StatusEffectProcessor {
       }
     }
 
-    EntityStats updatedStats = burned;
-    if (poisonDamage > 0) {
-      updatedStats = updatedStats.takeDamage(poisonDamage);
-    }
+    EntityStats updatedStats = stats;
     if (mightGain > 0) {
       updatedStats = updatedStats.addStatus(
         StatusEffect(
@@ -68,6 +81,7 @@ class StatusEffectProcessor {
     updatedStats = updatedStats.tickStatuses(
       charges.ids,
       family: StatusFamily.periodic,
+      where: (status) => !_isPoison(status),
     );
 
     if (armorGain > 0) {
@@ -91,17 +105,14 @@ class StatusEffectProcessor {
     );
   }
 
-  /// Les dégâts bruts que les statuts du héros lui infligent au début de son
-  /// tour, comme [processPlayerStatuses] les applique : PV et Armure perdus
-  /// par son Feu, puis le Poison de l'état brûlé. Les soins n'y entrent pas.
+  /// Les dégâts bruts que ses statuts infligent au héros à la fin du tour
+  /// ennemi, comme [strikePlayer] les applique : PV et Armure perdus par son
+  /// Feu, puis le Poison de l'état brûlé.
   static int playerStatusDamage(EntityStats stats, ChargeCatalog charges) {
     final burned = ChargeRules.resolveOwnFire(stats, charges);
     final fire = (stats.currentPv + stats.armure) -
         (burned.currentPv + burned.armure);
-    final poison = burned.statuses
-        .where((status) => status.id == 'poison')
-        .fold(0, (sum, status) => sum + status.value);
-    return fire + poison;
+    return fire + _poisonOf(burned);
   }
 
   /// Applique les effets de statut de début de tour sur un ennemi, après la
@@ -167,7 +178,8 @@ class StatusEffectProcessor {
   }
 
   /// Rend [amount] PV au porteur, bornés à ses PV max. Un porteur à 0 PV n'est
-  /// pas relevé : le Poison ou le Feu du même début de tour vient de le tuer.
+  /// pas relevé : chez un ennemi, le Poison ou le Feu du même début de tour
+  /// vient de le tuer.
   /// Ni `StatGains`, ni critique, ni vol de vie (spec P-42 tranche 3, A6).
   static EntityStats _heal(EntityStats stats, int amount) {
     if (amount <= 0 || stats.currentPv <= 0) return stats;

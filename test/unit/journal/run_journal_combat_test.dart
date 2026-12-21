@@ -394,17 +394,14 @@ void main() {
       expect(record.heroMaxHp, 100);
     });
 
-    test('le Poison et le Feu tombes au tour du heros restent hors du pic',
-        () {
+    test('le Poison du heros, tombe a la fin de la phase ennemie, reste hors '
+        'du pic et hors du compte de l ennemi qui vient d agir (M60)', () {
       enterCombatNode();
       combat.initializeCombat(1, MapNodeType.combat, [goblin]);
       final enemy = combat.currentState.enemies.first;
       combat.startEnemyTurn();
       journal.enemyActs(enemy.id);
       run.takeDamage(7);
-      combat.endEnemyTurn();
-
-      // Le tour du heros s ouvre : le Poison tombe, hors de la phase ennemie.
       run.updateHeroStats(
         (s) => s.copyWith(
           statuses: const [
@@ -418,7 +415,13 @@ void main() {
           ],
         ),
       );
+      combat.endEnemyTurn();
       run.startTurn();
+
+      final end = ofType('turn_end').last;
+      expect(end['side'], 'enemies');
+      expect(actor(end, enemy.id)['raw'], 7);
+      expect(end['other'], {'raw': 9, 'dealt': 9, 'absorbed': 0});
       winAndLeave();
 
       final record = journal.actCombats.single;
@@ -483,6 +486,29 @@ void main() {
       expect(end['hpEnd'], 0);
       expect(end['enemyActed'], false);
       expect(ofType('run_end').single['cause'], 'death');
+    });
+
+    test('un Poison mortel est dans le combat que la mort clot, une seule fois '
+        '(M60)', () {
+      enterCombatNode();
+      run.updateHeroStats((s) => s.copyWith(currentPv: 6, armure: 3));
+      combat.initializeCombat(1, MapNodeType.combat, [goblin]);
+      run.addStatus(EffectResolver.createStatus('poison', 20, 2)!);
+
+      combat.startEnemyTurn();
+      combat.closeEnemyPhase();
+      combat.endEnemyTurn();
+      combat.startPlayerTurn();
+
+      expect(
+        ofType('turn_end').last['other'],
+        {'raw': 20, 'dealt': 6, 'absorbed': 3},
+      );
+      final end = ofType('combat_end').single;
+      expect(end['outcome'], 'defeat');
+      expect(end['hpLost'], 6);
+      expect(end['enemyRaw'], 20);
+      expect(end['peakRaw'], 0);
     });
 
     test('les PV payes pour une carte se notent a part', () {

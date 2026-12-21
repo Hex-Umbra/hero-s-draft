@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
 import 'package:flutter/animation.dart' show Curve, Curves;
+import '../../../models/combat_state.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/enemy_action.dart';
@@ -531,6 +532,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     final bumped = triggerHitReactions(
       stats,
       next.stats,
+      poisonDamage: game.currentPhase == TurnPhase.enemy &&
+          stats.statuses.any((s) => s.id == 'poison'),
       fireDamage: fireDamage,
       suppressArmorChange: suppressArmorChange,
     );

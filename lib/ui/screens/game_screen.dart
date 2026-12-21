@@ -409,6 +409,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           ref.read(combatProvider.notifier).resolveNextFireWave(),
       onResolveEnemyStatuses: () =>
           ref.read(combatProvider.notifier).resolveEnemyStatuses(),
+      onCloseEnemyPhase: () =>
+          ref.read(combatProvider.notifier).closeEnemyPhase(),
       onEndEnemyTurn: () {
         ref.read(combatProvider.notifier).endEnemyTurn();
         _startPlayerNewTurn();

@@ -852,7 +852,12 @@ void main() {
       final a = freshGoblin();
       container
           .read(combatProvider.notifier)
-          .updateState(CombatState(enemies: [a], turnPhase: TurnPhase.enemy));
+          .updateState(CombatState(
+            enemies: [a],
+            turnPhase: TurnPhase.enemy,
+            phaseActorIds: [a.id],
+            phaseClosing: const PhaseClosing(poisoned: false),
+          ));
       for (var i = 0; i < 3; i++) {
         DebugActions.poseCharge(container.read, 'shock', enemyId: a.id);
       }
@@ -862,6 +867,8 @@ void main() {
       final foe = container.read(combatProvider).enemies.single.stats;
       expect(foe.charges['shock']!.state, ChargeState.brokenActive);
       expect(container.read(combatProvider).turnPhase, TurnPhase.player);
+      expect(container.read(combatProvider).phaseActorIds, isNull);
+      expect(container.read(combatProvider).phaseClosing, isNull);
     });
   });
 

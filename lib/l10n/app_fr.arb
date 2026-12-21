@@ -398,6 +398,8 @@
   "statusWeaknessHint": "−{percent} % de dégâts infligés par point, jusqu'à −{max} %",
   "statusVulnerableHint": "+{percent} % de dégâts subis par point, jusqu'à +{max} %",
   "statusPoisonHint": "Subit {value} dégâts au début de son tour",
+  "statusPoisonHeroHint": "Subit {value} dégâts à la fin du tour ennemi\u00a0; l'Armure les absorbe.",
+  "chargeExplodeHeroHint": "Brûle à la fin du tour ennemi, sans exploser\u00a0; l'Armure l'absorbe.",
   "statusMightHint": "+{value} aux dégâts de ses attaques",
   "statusMightRegenHint": "Gagne {value} Puissance au début de son tour",
   "statusArmorRegenHint": "Gagne {value} Armure au début de son tour",
