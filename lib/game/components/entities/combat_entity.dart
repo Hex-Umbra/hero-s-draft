@@ -649,6 +649,18 @@ abstract class CombatEntity extends PositionComponent
     }
   }
 
+  /// « À l'abri » au haut de la pile, une fois par coup arrêté que le nouvel
+  /// état a de plus que l'ancien (biomes, vague 3, M64).
+  void _spawnShelterTexts(EntityStats oldStats, EntityStats newStats) {
+    final fresh = newStats.shelteredHits - oldStats.shelteredHits;
+    for (var k = 0; k < fresh; k++) {
+      Future.delayed(Duration(milliseconds: k * chargeHitStaggerMs), () {
+        if (!isMounted) return;
+        spawnFloatingText(l10n.sheltered, _traitColor, pileTop);
+      });
+    }
+  }
+
   FrostVeil? _frostVeil;
   FrostVignette? _frostVignette;
 
@@ -764,6 +776,7 @@ abstract class CombatEntity extends PositionComponent
 
     _spawnChargeHitBonuses(oldStats, newStats);
     _spawnTraitTexts(oldStats, newStats);
+    _spawnShelterTexts(oldStats, newStats);
 
     if (newStats.currentPv < oldStats.currentPv) {
       final lostHp = oldStats.currentPv - newStats.currentPv;

@@ -1567,6 +1567,14 @@
   "sheetSectionTraits": "TRAITS",
   "floatDodge": "Dodge!",
   "floatRiposte": "Riposte!",
+  "sheltered": "Sheltered",
+  "@sheltered": {
+    "description": "Floats over an enemy no damage can reach, once per hit stopped; also the name of that status."
+  },
+  "shelteredHint": "No damage can reach it until the end of its turn.",
+  "@shelteredHint": {
+    "description": "Help line of the sheltered status; also follows the sentence of the intent that shelters its bearer."
+  },
   "floatGoldLost": "−{gold} gold",
   "@floatGoldLost": {
     "placeholders": {

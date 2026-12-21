@@ -409,6 +409,20 @@ class StatusReadout {
           ),
       ];
 
+  /// L'abri où son intention annoncée met [enemy] (biomes, vague 3, M64) ; nul
+  /// hors de l'abri.
+  static StatusReadout? ofShelter(EnemyInstance enemy, AppLocalizations l10n) =>
+      enemy.isSheltered
+          ? StatusReadout(
+              key: 'shelter',
+              emoji: '🔒',
+              restValue: '',
+              tone: ReadoutTone.buff,
+              title: l10n.sheltered,
+              hint: l10n.shelteredHint,
+            )
+          : null;
+
   /// L'Armure d'un boss, que sa barre range parmi ses statuts (vague 10, A33,
   /// B309) ; nulle à 0.
   static StatusReadout? ofArmor(int armor, AppLocalizations l10n) => armor <= 0

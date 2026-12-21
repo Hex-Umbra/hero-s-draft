@@ -93,6 +93,35 @@ class EnemySheetView {
     final intent = enemy.effectiveIntent;
     final skippingCharge = enemy.skippingCharge;
     final readouts = StatusReadout.of(stats, charges, l10n, locale);
+    final sentence = switch (intent) {
+      _ when owner != null => l10n.sheetIntentNone,
+      null => l10n.sheetIntentWaiting,
+      _ when skippingCharge != null => l10n.intentSkipped(
+          charges[skippingCharge]?.brokenName(locale) ?? ''),
+      _ when enemy.isCancelled => l10n.intentCancelled,
+      _ when intent.lead.isCountdown => IntentTexts.hatchSentence(
+          l10n,
+          intent.lead,
+          IntentTexts.hatchlingOf(enemy, locale)!,
+        ),
+      _ when intent.lead.isDevour => IntentTexts.devourSentence(
+          l10n,
+          IntentTexts.targetNameOf(enemy, board, locale),
+          IntentTexts.noPreyBlowOf(enemy, l10n),
+        ),
+      _ => IntentTexts.finished(
+          l10n,
+          intent,
+          _sentence(
+            intent,
+            l10n,
+            (id) => statusOrChargeName(id, charges, l10n, locale),
+            IntentTexts.summonOf(enemy, locale),
+            IntentTexts.targetNameOf(enemy, board, locale),
+          ),
+          burial: burial,
+        ),
+    };
 
     return EnemySheetView(
       title: enemy.data.getName(locale).toUpperCase(),
@@ -109,35 +138,9 @@ class EnemySheetView {
               burial: burial,
             ),
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
-      intentSentence: switch (intent) {
-        _ when owner != null => l10n.sheetIntentNone,
-        null => l10n.sheetIntentWaiting,
-        _ when skippingCharge != null => l10n.intentSkipped(
-            charges[skippingCharge]?.brokenName(locale) ?? ''),
-        _ when enemy.isCancelled => l10n.intentCancelled,
-        _ when intent.lead.isCountdown => IntentTexts.hatchSentence(
-            l10n,
-            intent.lead,
-            IntentTexts.hatchlingOf(enemy, locale)!,
-          ),
-        _ when intent.lead.isDevour => IntentTexts.devourSentence(
-            l10n,
-            IntentTexts.targetNameOf(enemy, board, locale),
-            IntentTexts.noPreyBlowOf(enemy, l10n),
-          ),
-        _ => IntentTexts.finished(
-            l10n,
-            intent,
-            _sentence(
-              intent,
-              l10n,
-              (id) => statusOrChargeName(id, charges, l10n, locale),
-              IntentTexts.summonOf(enemy, locale),
-              IntentTexts.targetNameOf(enemy, board, locale),
-            ),
-            burial: burial,
-          ),
-      },
+      intentSentence: intent == null
+          ? sentence
+          : IntentTexts.withShelter(l10n, intent, sentence),
       intentRule: _rule(
         enemy,
         enemy.currentIntents,
@@ -160,6 +163,7 @@ class EnemySheetView {
       ],
       bonuses: [
         for (final entry in [
+          ?StatusReadout.ofShelter(enemy, l10n),
           ...readouts.left,
           ...StatusReadout.ofLoot(enemy.loot, l10n),
         ])

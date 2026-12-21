@@ -436,6 +436,8 @@
   "sheetSectionTraits": "TRAITS",
   "floatDodge": "Esquive !",
   "floatRiposte": "Riposte !",
+  "sheltered": "À l'abri",
+  "shelteredHint": "Aucun dégât ne l'atteint jusqu'à la fin de son tour.",
   "floatGoldLost": "−{gold} or",
   "intentNameDevastatingAttack": "Attaque Dévastatrice",
   "intentNameHeavyAttack": "Attaque Lourde",

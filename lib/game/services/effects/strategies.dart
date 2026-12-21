@@ -116,8 +116,10 @@ class DamageEffectStrategy implements EffectStrategy {
   /// d'abord le jet d'esquive — esquivé, seul le journal des traits de
   /// l'ennemi change ; sinon le pipeline contre **ses** statuts, puis
   /// l'Armure, perforation de la carte comprise ; puis la riposte d'un porteur
-  /// encore vivant. Rend les dégâts de pipeline — ceux que le vol de vie
-  /// compte, 0 pour un coup esquivé — et si le coup a porté.
+  /// encore vivant. Un ennemi à l'abri ne perd rien et ne riposte pas, mais le
+  /// coup a porté (biomes, vague 3, M64). Rend les dégâts de pipeline — ceux
+  /// que le vol de vie compte, 0 pour un coup esquivé ou arrêté — et si le coup
+  /// a porté.
   ({int dealt, bool landed}) _strike(
     RunController runController,
     CombatController combatController,
@@ -147,6 +149,13 @@ class DamageEffectStrategy implements EffectStrategy {
       charges: charges,
       critChanceBonus: effective.critChanceBonus,
     );
+    if (enemy.isSheltered) {
+      combatController.updateEnemyStats(
+        enemy.id,
+        enemy.stats.takeDamage(finalDmg, sheltered: true),
+      );
+      return (dealt: 0, landed: true);
+    }
     combatController.updateEnemyStats(
       enemy.id,
       ChargeRules.noteHit(enemy.stats, charges).takeDamage(

@@ -240,6 +240,11 @@ class EnemyInstance {
   /// coup annulé. Sa pastille en prend le gris et la barre.
   bool get losesAction => skipsAction || isCancelled;
 
+  /// Vrai si rien ne peut le blesser : son intention annoncée le met à l'abri
+  /// (biomes, vague 3, M56). Gelée ou annulée, elle l'y met encore ; c'est le
+  /// tirage suivant qui l'en sort.
+  bool get isSheltered => currentIntent?.shelter ?? false;
+
   /// Les tours qu'il lui reste à jouer avant d'éclore (A12), 0 quand il éclôt à
   /// la fin de la phase ; nul s'il n'éclôt pas.
   int? get turnsToHatch {
@@ -372,8 +377,8 @@ class EnemyInstance {
   }
 
   /// [intent], chaque effet à sa valeur effective, son poids, ses conditions,
-  /// son besoin et ses textes gardés. Un élan prend la valeur effective et les
-  /// coups du premier effet de [next], l'intention qui le suit dans sa liste
+  /// son besoin, ses textes et son abri gardés. Un élan prend la valeur
+  /// effective et les coups du premier effet de [next], l'intention qui le suit dans sa liste
   /// (vague 9, A5) : recalculé à chaque lecture, jamais figé. Le chargement
   /// garantit à tout élan un coup derrière lui ; sans [next], il reste tel quel.
   EnemyIntent effectiveIntentOf(EnemyIntent intent, {EnemyIntent? next}) =>
@@ -392,6 +397,7 @@ class EnemyInstance {
         brokenEn: intent.brokenEn,
         nameFr: intent.nameFr,
         nameEn: intent.nameEn,
+        shelter: intent.shelter,
       );
 
   EnemyInstance({

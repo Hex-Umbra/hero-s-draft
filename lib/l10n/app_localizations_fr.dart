@@ -1911,6 +1911,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get floatRiposte => 'Riposte !';
 
   @override
+  String get sheltered => 'À l\'abri';
+
+  @override
+  String get shelteredHint =>
+      'Aucun dégât ne l\'atteint jusqu\'à la fin de son tour.';
+
+  @override
   String floatGoldLost(int gold) {
     return '−$gold or';
   }

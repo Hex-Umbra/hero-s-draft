@@ -184,7 +184,8 @@ abstract final class ChargeRules {
   /// A11) : les porteurs vivants — ceux de [bearerIds] s'il n'est pas nul —
   /// se résolvent ensemble sur l'état du début de la vague ; les dégâts
   /// s'appliquent dans l'ordre de la rangée, l'Armure absorbant, hors
-  /// pipeline (P-d) ; puis le Feu des explosions se pose, sans bonus de
+  /// pipeline (P-d), et l'abri les arrêtant (biomes, vague 3, M64) ; puis le
+  /// Feu des explosions se pose, sans bonus de
   /// Puissance, sur les seuls vivants. Les morts gardent leur place. Rend la
   /// rangée et le compte rendu de la vague [wave], `null` sans porteur.
   static (List<EnemyInstance>, FireWaveReport?) fireWave(
@@ -241,8 +242,11 @@ abstract final class ChargeRules {
 
     for (var i = 0; i < working.length; i++) {
       if (hits[i] > 0) {
-        working[i] =
-            working[i].copyWith(stats: working[i].stats.takeDamage(hits[i]));
+        final struck = working[i];
+        working[i] = struck.copyWith(
+          stats: struck.stats
+              .takeDamage(hits[i], sheltered: struck.isSheltered),
+        );
       }
     }
 

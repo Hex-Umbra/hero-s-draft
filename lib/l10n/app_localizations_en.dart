@@ -1802,6 +1802,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get floatRiposte => 'Riposte!';
 
   @override
+  String get sheltered => 'Sheltered';
+
+  @override
+  String get shelteredHint =>
+      'No damage can reach it until the end of its turn.';
+
+  @override
   String floatGoldLost(int gold) {
     return '−$gold gold';
   }

@@ -81,6 +81,7 @@ void main() {
           'cutsIntent': true,
           'opening': [
             {
+              'shelter': true,
               'effects': [
                 {'type': 'damage', 'value': 4, 'target': 'hero'},
               ],
@@ -116,6 +117,7 @@ void main() {
       'skipUnless',
       'opening',
       'cutsIntent',
+      'shelter',
       'onEnter',
       'afterTurns',
       'becomes',

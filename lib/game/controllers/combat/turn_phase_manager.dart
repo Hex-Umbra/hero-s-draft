@@ -204,6 +204,7 @@ class TurnPhaseManager {
               stats: StatusEffectProcessor.processEnemyStatuses(
                 enemy.stats,
                 charges,
+                sheltered: enemy.isSheltered,
               ),
             ),
         ],
@@ -225,7 +226,12 @@ class TurnPhaseManager {
         enemies: [
           for (final enemy in enemies)
             MarkRules.isMarked(enemy.stats)
-                ? enemy.copyWith(stats: MarkRules.endTurn(enemy.stats))
+                ? enemy.copyWith(
+                    stats: MarkRules.endTurn(
+                      enemy.stats,
+                      sheltered: enemy.isSheltered,
+                    ),
+                  )
                 : enemy,
         ],
       ),

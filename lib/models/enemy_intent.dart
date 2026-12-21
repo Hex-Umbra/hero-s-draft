@@ -43,6 +43,11 @@ class EnemyIntent {
   final String? nameFr;
   final String? nameEn;
 
+  /// Vrai si elle met son porteur à l'abri tant qu'elle est annoncée (biomes,
+  /// vague 3, M56, M64) : rien ne le blesse, de l'annonce au tirage de la fin
+  /// de la phase ennemie où elle se joue.
+  final bool shelter;
+
   const EnemyIntent(
     this.effects, {
     this.weight,
@@ -53,6 +58,7 @@ class EnemyIntent {
     this.brokenEn,
     this.nameFr,
     this.nameEn,
+    this.shelter = false,
   });
 
   /// Son nom dans [locale] (`fr`, sinon l'anglais) ; nul sans nom.
@@ -71,6 +77,7 @@ class EnemyIntent {
     'broken_en',
     'name_fr',
     'name_en',
+    'shelter',
   ];
 
   /// Refuse l'ancien format — `type` ou `value` à la racine (A15) —, toute
@@ -84,7 +91,8 @@ class EnemyIntent {
   /// intention sans effet vers un allié (vague 8, A8) ou sur un Festin, un
   /// `skipUnless` autre que `can_summon` (vague 10, A22), un `needs` inconnu,
   /// sans ses deux textes, ou hors d'une intention qui ouvre par un coup vers le
-  /// héros (A28, B315), et un seul des deux noms, ou un nom vide.
+  /// héros (A28, B315), un seul des deux noms, ou un nom vide, et un `shelter`
+  /// autre que `true` (biomes, vague 3).
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
       throw const FormatException(
@@ -189,6 +197,12 @@ class EnemyIntent {
         '`name_fr` et `name_en` vont ensemble, non vides',
       );
     }
+    final shelter = json.containsKey('shelter');
+    if (shelter && json['shelter'] != true) {
+      throw FormatException(
+        "`shelter` ne s'écrit que `true` — reçu `${json['shelter']}`",
+      );
+    }
     return EnemyIntent(
       effects,
       weight: weight as int?,
@@ -199,6 +213,7 @@ class EnemyIntent {
       brokenEn: json['broken_en'] as String?,
       nameFr: nameFr as String?,
       nameEn: nameEn as String?,
+      shelter: shelter,
     );
   }
 
@@ -263,6 +278,7 @@ class EnemyIntent {
         'needs': ?needs?.key,
         'broken_fr': ?brokenFr,
         'broken_en': ?brokenEn,
+        if (shelter) 'shelter': true,
         'effects': [for (final effect in effects) effect.toJson()],
       };
 

@@ -354,7 +354,7 @@ abstract final class IntentTexts {
   /// d'un Festin ; nul, la phrase est celle sans cible, et [noPreyBlow], lu par
   /// [noPreyBlowOf], suit le Festin. [cancelled] : le coup ne partira pas, sa
   /// phrase remplacée. Toute autre phrase finit par [finished], qui lit
-  /// [burial].
+  /// [burial]. L'abri se dit après elles toutes ([withShelter]).
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -369,18 +369,41 @@ abstract final class IntentTexts {
     Burial burial = Burial.marked,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
-    if (skippedState != null) return l10n.intentSkipped(skippedState);
-    if (cancelled) return l10n.intentCancelled;
     final lead = intent.lead;
-    if (lead.isCountdown) return hatchSentence(l10n, lead, hatchling!);
-    if (lead.isDevour) return devourSentence(l10n, targetName, noPreyBlow);
-    return finished(
+    return withShelter(
       l10n,
       intent,
-      _explanation(l10n, intent, enemyName, statusName, summon, targetName),
-      burial: burial,
+      switch (skippedState) {
+        final state? => l10n.intentSkipped(state),
+        _ when cancelled => l10n.intentCancelled,
+        _ when lead.isCountdown => hatchSentence(l10n, lead, hatchling!),
+        _ when lead.isDevour => devourSentence(l10n, targetName, noPreyBlow),
+        _ => finished(
+            l10n,
+            intent,
+            _explanation(
+              l10n,
+              intent,
+              enemyName,
+              statusName,
+              summon,
+              targetName,
+            ),
+            burial: burial,
+          ),
+      },
     );
   }
+
+  /// La phrase [sentence] de [intent], puis l'abri où elle met son porteur, s'il
+  /// y en a un (biomes, vague 3, M64) : même gelée ou annulée, elle l'y met. La
+  /// même dans l'infobulle et la fiche.
+  static String withShelter(
+    AppLocalizations l10n,
+    EnemyIntent intent,
+    String sentence,
+  ) =>
+      intent.shelter ? '$sentence ${l10n.shelteredHint}' : sentence;
 
   /// La phrase d'un compte à rebours, la même dans l'infobulle et la fiche :
   /// les tours qui restent et celui qui sortira.

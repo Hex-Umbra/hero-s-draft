@@ -392,12 +392,16 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         left: [...readout.left, ...StatusReadout.ofLoot(instance.loot, l10n)],
         right: readout.right,
       ),
-      traits: StatusReadout.ofTraits(
-        instance,
-        game.chargeCatalog,
-        l10n,
-        activeLocale,
-      ),
+      // L'abri en tête, jamais sous « +N » : il dit de ne pas frapper.
+      traits: [
+        ?StatusReadout.ofShelter(instance, l10n),
+        ...StatusReadout.ofTraits(
+          instance,
+          game.chargeCatalog,
+          l10n,
+          activeLocale,
+        ),
+      ],
       phase: StatusReadout.ofPhase(_shown, activeLocale),
     );
     _crest?.setStatuses(_statuses.shown, _statuses.hidden.length);

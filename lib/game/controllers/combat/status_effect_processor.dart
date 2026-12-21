@@ -117,12 +117,14 @@ class StatusEffectProcessor {
 
   /// Applique les effets de statut de début de tour sur un ennemi, après la
   /// chaîne du Feu (spec P-53, A10) : Poison, Éveil, Métallisation, le tic,
-  /// la Source de Vie, puis les déclins. Retourne les nouvelles statistiques de
-  /// l'ennemi.
+  /// la Source de Vie, puis les déclins. [sheltered], il est à l'abri : son
+  /// Poison s'écoule sans le blesser (biomes, vague 3, M64). Retourne les
+  /// nouvelles statistiques de l'ennemi.
   static EntityStats processEnemyStatuses(
     EntityStats stats,
-    ChargeCatalog charges,
-  ) {
+    ChargeCatalog charges, {
+    bool sheltered = false,
+  }) {
     int poisonDamage = 0;
     int mightGain = 0;
     int armorGain = 0;
@@ -142,7 +144,8 @@ class StatusEffectProcessor {
 
     EntityStats updatedStats = stats;
     if (poisonDamage > 0) {
-      updatedStats = updatedStats.takeDamage(poisonDamage);
+      updatedStats =
+          updatedStats.takeDamage(poisonDamage, sheltered: sheltered);
     }
     if (mightGain > 0) {
       updatedStats = updatedStats.addStatus(

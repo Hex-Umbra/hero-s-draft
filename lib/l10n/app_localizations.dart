@@ -2658,6 +2658,18 @@ abstract class AppLocalizations {
   /// **'Riposte!'**
   String get floatRiposte;
 
+  /// Floats over an enemy no damage can reach, once per hit stopped; also the name of that status.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheltered'**
+  String get sheltered;
+
+  /// Help line of the sheltered status; also follows the sentence of the intent that shelters its bearer.
+  ///
+  /// In en, this message translates to:
+  /// **'No damage can reach it until the end of its turn.'**
+  String get shelteredHint;
+
   /// No description provided for @floatGoldLost.
   ///
   /// In en, this message translates to:
