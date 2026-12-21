@@ -1,8 +1,8 @@
 # Vague 3 — `0.7.3` — le Donjon
 
-> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; la répartition des créatures est décidée le 21/12 (M52 à M54) ; **à compléter quand les trois boss seront cadrés**. La marche à suivre pour un biome est au [README](README.md), §6.4, écrite à l'entrée du [Cimetière](vague_2_cimetiere.md) : relis sa fiche et son fichier de lot avant d'écrire celui-ci.
+> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; la répartition des créatures est décidée le 21/12 (M52 à M54), et ses trois boss le même jour (M55 à M61). La marche à suivre pour un biome est au [README](README.md), §6.4, écrite à l'entrée du [Cimetière](vague_2_cimetiere.md) : relis sa fiche et son fichier de lot avant d'écrire celui-ci.
 
-**Poids** : à fixer au triage, selon les boss.
+**Poids** : à fixer au triage. Probablement lourd : cinq mécanismes neufs (M56 à M60), dont une étape de combat qui vaut pour tout le jeu (M60).
 
 ## Ce qu'elle livre
 
@@ -13,7 +13,7 @@
 
 1. **La vague 2 close.**
 2. ✅ **La répartition des créatures décidée** par le propriétaire (O7) : M52 à M54, le 21/12, sur la [page de la répartition](../../presentations/2026-12-21_donjon_repartition/index.html).
-3. **Le cadrage de chacun de ses trois boss** (M5), valeurs calculées sur les formules de la vague 1.
+3. ✅ **Le cadrage de chacun de ses trois boss** (M5) : la Bête en cage, le Hobgobelin pillard et le Gardien du gouffre (M55 à M61), valeurs calculées sur les formules de la vague 1 par [`valeurs_donjon.py`](../../presentations/2026-12-21_boss_donjon/valeurs_donjon.py).
 4. **Tous les sprites** : les quatre créatures nouvelles (M53), les trois boss et leurs petits, les ombres, une tête par boss.
 5. **Le décor de combat** : ✅ [l'arène du donjon](../../../art_src/decors/dungeon/arene/dungeon_arene_brief.md), validée le 28/11 ; c'est elle qui va en jeu, et elle reste à exporter dans `assets/`.
 
@@ -21,7 +21,7 @@
 |:---|:---|
 | Décor | ✅ validé, à exporter |
 | Créatures nouvelles | quatre (M53), à dessiner : le Coffre mimique, le Forçat, l'Arbalétrier, le Geôlier |
-| Boss 1, 2 et 3 | à cadrer |
+| Boss | cadrés (M55 à M61) ; trois sprites à dessiner, chacun avec son ombre et sa tête : la Bête en cage (cage fermée et cage brisée), le Hobgobelin pillard (son sac), le Gardien du gouffre (la porte et ses crans) |
 
 ## Les questions que la vague tranche
 
@@ -43,7 +43,12 @@
 
 1. **La répartition** (M52), en donnée : les `locations` de dix ennemis existants.
 2. **Les quatre créatures nouvelles** (M53) : valeurs, intentions, textes en français et en anglais ; pour le Geôlier, combien de Forçats il invoque, ce qui fixe les places qu'il compte à la composition.
-3. **Les trois boss**, d'après leurs cadrages, et leurs mécanismes neufs.
+3. **Les trois boss** (M55 à M61), et leurs mécanismes neufs, chacun une donnée qu'un ennemi ordinaire pourra porter :
+   - **l'abri** de la Bête (M56) : ce qui touche une Bête intouchable (le Feu, le Poison, la marque, une carte de zone), et ce qu'affiche la cage fermée ;
+   - **le sac** du Pillard (M57) : le vol qui remplit un sac, le bonus par pièce, le lancer, l'or rendu à sa mort ;
+   - **la phase qui coupe l'intention** (M58), exception à B171 et B189 : avec l'élan, la marque, une intention déjà jouée dans le tour ;
+   - **la riposte par phase** du Gardien (M59) : la dose écrite par phase, non mise à l'échelle, et son ouverture sans perte de tour ;
+   - **la fin du tour ennemi** (M60), qui vaut pour tout le jeu : son ordre avec la marque (M51), les reliques de début de tour, le journal de run.
 4. **Ce que la vague 2 a laissé ouvert** : lis son compte rendu.
 
 ## Pièges
@@ -54,6 +59,8 @@ Ceux de la [vague 2](vague_2_cimetiere.md) valent ici : un lieu n'entre pas sans
 - **D'autres décors de donjon existent** sous `art_src/decors/` : celui de `dungeon/combat/`, un carrefour de galeries, et l'ancien `anciens_320x180/dungeon/`. Ne pas les confondre avec l'arène validée.
 - **Les réglages de la paire** : à ce niveau, une créature faible seule peut être dure à deux. Les valeurs se calculent pour les deux cas. À surveiller à l'acte 3 : deux Golems d'argile ou deux Arbalétriers (deux marques) à l'élite, deux Gobelins au combat.
 - **Le Geôlier invoque le Forçat**, créature ordinaire du Donjon, comme le Rat alpha ses rats : l'invocateur et son invoqué vivent dans le même lieu.
+- **La fin du tour ennemi (M60) affaiblit les poseurs de Poison et de Feu** de tout le jeu (l'Araignée, le Zombie, les slimes, la Sorcière, le Docteur…) contre un héros qui se défend : leurs valeurs ne changent pas, l'écart se mesure et se montre au propriétaire.
+- **Le Gardien punit les coups multiples** : un deck de Berserker à plusieurs coups par carte y souffre le plus (M61). À jouer avec chaque classe.
 
 ## À arbitrer
 
@@ -65,12 +72,12 @@ Comme la vague 2 : aucun autre biome, aucune variante, aucun affixe, aucun régl
 
 ## Tâches à risque
 
-Les boss, selon leurs cadrages.
+La fin du tour ennemi (M60) : elle touche tous les combats, et se prouve par un banc jetable sur des milliers de combats (P11). La phase qui coupe l'intention (M58), qui croise des règles acquises.
 
 ## Pour `memory-bank-sync`
 
-Un ADR si un boss apporte un mécanisme ; les fiches du bestiaire et des boss ; l'état du Donjon au README du chantier, §5.
+Un ADR pour les mécanismes des boss du Donjon, et un autre, ou le même, pour la fin du tour ennemi (M60) ; les fiches du bestiaire et des boss ; l'état du Donjon au README du chantier, §5.
 
 ## Ce que le joueur voit
 
-Après le Cimetière, une grande salle de pierre éclairée aux torches, ses gardiens, ses voleurs et ses prisonniers, et trois nouveaux boss.
+Après le Cimetière, une grande salle de pierre éclairée aux torches, ses gardiens, ses voleurs et ses prisonniers, et trois nouveaux boss : une bête qui charge quand sa cage s'ouvre, un hobgobelin qui te lance l'or qu'il t'a volé, et le gardien de la porte des Enfers, qui brûle qui le frappe.
