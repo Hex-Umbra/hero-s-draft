@@ -109,7 +109,15 @@ Chacune : ses tests d'abord, `dart analyze` propre, toute la suite verte, un com
 
 ### Partie 2
 
-S'écrit après la partie 1 : T6, le regard (E18 à E22) ; T7, les pièces et le lancer (E23 à E25) ; T8, l'entrée du Donjon (E26 à E29, README §6.4) ; T9, le jeu web joué à l'acte 3 et de 6 à 10.
+Écrite le 22/12, sur le code de la partie 1 (`b7098185`).
+
+**T6 — Le regard** (E18 à E22). `enemy_data.dart`, `enemy_phase_data.dart`, `sprite_metrics.dart`, `silhouette_fx.dart`, `combat_entity.dart`, `enemy_card.dart`, `boss_card.dart`, `layout_system.dart`, les dix `enemy.json` orientés. Tests : `facing` lu, réécrit, refusé ; le côté selon le rang, avec et sans boss ; le miroir selon le côté et l'orientation ; les mesures retournées, largeurs paire et impaire. Et `fixed` sur une Puissance de tête : celle des Barreaux reste à +3 (M62), quand la table la ferait grandir.
+
+**T7 — Les pièces et le lancer** (E23 à E25). `enemy_data.dart`, `enemy_trait.dart`, `game_asset_loader.dart`, `enemy_card.dart`, `combat_entity.dart`, `silhouette_fx.dart`, `heros_draft_game.dart`. Tests : `pieces` lu, réécrit, refusé ; quelles pièces se montrent selon la phase, l'abri et l'or ; images présentes et déclarées.
+
+**T8 — L'entrée du Donjon** (E26 à E29), d'un seul commit, selon le README §6.4, après un essai dans une copie jetable (P8). Banc jetable : tirages des actes 3 et 8, tous les niveaux possibles.
+
+**T9 — Le jeu web**, construit puis joué : l'acte 3 et ses trois boss, l'acte 8, un échange de champion, la Forêt et le Cimetière pour le regard.
 
 ## 6. Les options écartées
 

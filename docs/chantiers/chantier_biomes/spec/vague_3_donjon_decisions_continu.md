@@ -6,6 +6,7 @@
 
 - **Question.** Pendant que la cage est fermée (M56), que font à la Bête le Feu, le Poison, une marque, une carte de zone ?
 - **Retenu.** **Aucun dégât, d'aucune source**, de l'annonce jusqu'à la fin du tour ennemi où l'intention se joue. On peut toujours la viser. Ce que la carte pose d'autre (Vulnérable, Feu, Poison, Gel) se pose. Le ricochet d'une carte part vers les autres. Le Feu et le Poison s'écoulent comme d'habitude, sans blesser. « À l'abri » / *Sheltered* flotte sur chaque coup arrêté ; un statut 🔒 et l'infobulle de l'intention le disent avant de jouer. Une carte de zone frappe les autres normalement.
+- **La Puissance des Barreaux reste à +3** à tout acte, comme M62 l'écrit et comme le script l'a mesurée ; la table générale l'aurait fait grandir.
 - **Raison.** C'est M56 à la lettre (« elle ne prend aucun dégât ») et ce que le script des valeurs a compté. Une seule phrase à retenir.
 - **Autres options.** Le Feu et le Poison passent les barreaux : la Bête perd son temps fort contre deux classes de decks. Les statuts attendent, gelés, la fin de l'abri : plus doux, mais une règle de plus à expliquer.
 - **Renverser.** Une condition au même endroit du code ; les valeurs de la Bête seraient à remesurer.
