@@ -119,19 +119,19 @@ def snap(figure, mask, height, colours):
     return small, alpha, palette
 
 
-def shadow_cells(alpha, feet_row):
+def shadow_cells(alpha, feet_row, appui=4):
     """L'ombre posee par le code : une ellipse aplatie sous ce qui repose au sol, un peu plus large que l'appui."""
     al = alpha.load()
-    feet = [x for y in range(max(0, feet_row - 4), feet_row + 1) for x in range(alpha.width) if al[x, y]]
+    feet = [x for y in range(max(0, feet_row - appui), feet_row + 1) for x in range(alpha.width) if al[x, y]]
     cx, cy = (min(feet) + max(feet)) / 2 + 0.5, feet_row + 0.5
     rx, ry = 0.674 * ((max(feet) - min(feet)) / 2 + 12), 0.674 * 6.4
     return cx, cy, rx, ry
 
 
 
-def body_shadow(alpha, feet_row):
+def body_shadow(alpha, feet_row, appui=4):
     """L'ombre sous tout le corps : deux ellipses, (cx, cy, rx, ry, alpha), a la mesure de la largeur ; la plus dense d'abord."""
-    cx, _, _, _ = shadow_cells(alpha, feet_row)
+    cx, _, _, _ = shadow_cells(alpha, feet_row, appui)
     rx, ry = 0.42 * alpha.width, 0.064 * alpha.width
     cy = feet_row + 5 - ry  # elle finit 5 pixels sous la ligne de sol, dans la marge
     return [(cx, cy + 0.1 * ry, 0.74 * rx, 0.66 * ry, 155), (cx, cy, rx, ry, 80)]
@@ -169,6 +169,7 @@ def main():
     ap.add_argument("figure")
     ap.add_argument("masque")
     ap.add_argument("sprite", help="le sprite a ecrire, en .aseprite")
+    ap.add_argument("--appui", type=int, default=4, help="les rangées au-dessus du sol où chercher les pieds, pour centrer l'ombre : plus haut quand un pied est en retrait")
     ap.add_argument("--gabarit", help="un gabarit de l'index des gabarits : une hauteur et une largeur nommees")
     high = ap.add_mutually_exclusive_group()
     high.add_argument("--taille-h", type=int, help="la hauteur maximale, en taille de 1 a 10 (index des hauteurs)")
@@ -196,7 +197,7 @@ def main():
 
     small, alpha, palette = snap(a.figure, a.masque, a.hauteur, a.couleurs)
     feet_row = a.hauteur - 1 if a.pieds is None else a.pieds
-    cx, cy, rx, ry = shadow_cells(alpha, feet_row)
+    cx, cy, rx, ry = shadow_cells(alpha, feet_row, a.appui)
     left = min(0, math.floor(cx - rx) - 1)
     right = max(small.width, math.ceil(cx + rx) + 1)
     below = a.hauteur - 1 - feet_row
@@ -209,7 +210,7 @@ def main():
     dark = min(palette, key=lambda v: _lab(v)[0])
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sp = shadow.load()
-    ellipses = body_shadow(alpha, feet_row) if a.ombre_corps else [] if a.sans_ombre or a.ombre_pied else [(cx, cy, rx, ry, 255)]
+    ellipses = body_shadow(alpha, feet_row, a.appui) if a.ombre_corps else [] if a.sans_ombre or a.ombre_pied else [(cx, cy, rx, ry, 255)]
     if ellipses:
         for gy in range(H):
             for gx in range(W):
