@@ -39,6 +39,11 @@ class EnemyPhaseData {
   /// listes sont des cycles de même longueur, que `EnemyData.fromJson` vérifie.
   final bool keepStep;
 
+  /// Vrai si le passage coupe l'intention annoncée (biomes, vague 3, M58) : la
+  /// première de l'[opening] prend sa place aussitôt, au lieu de la suivre.
+  /// Exige une [opening].
+  final bool cutsIntent;
+
   /// Les intentions jouées une seule fois, en tête de la phase, avant
   /// [intents] (vague 10, A17) ; vide sans la clé `opening`.
   final List<EnemyIntent> opening;
@@ -74,6 +79,7 @@ class EnemyPhaseData {
     required this.below,
     this.when,
     this.keepStep = false,
+    this.cutsIntent = false,
     this.opening = const [],
     required this.intents,
     this.onEnter = const [],
@@ -111,6 +117,7 @@ class EnemyPhaseData {
     'below',
     'when',
     'keepStep',
+    'cutsIntent',
     ..._voiceKeys,
     'spritePath',
     'shadowPath',
@@ -121,7 +128,8 @@ class EnemyPhaseData {
 
   /// Refuse toute autre clé que [_admittedKeys], un `below` qui n'est pas un
   /// entier de 1 à 99, un `when` inconnu, un `keepStep` qui n'est pas un
-  /// booléen, ou à côté d'une `opening`, `intents` absente, vide ou aux
+  /// booléen, ou à côté d'une `opening`, un `cutsIntent` qui n'est pas un
+  /// booléen, ou sans `opening`, `intents` absente, vide ou aux
   /// intentions refusées (nommées par leur indice, compté depuis 0), `opening`
   /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, ou absente à
   /// côté d'un `when: has_minion`, `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
@@ -159,6 +167,16 @@ class EnemyPhaseData {
     if (keepStep && opening.isNotEmpty) {
       throw const FormatException(
         "`keepStep` ne va pas avec `opening` : une ouverture repart du début",
+      );
+    }
+    final cutsIntent = json['cutsIntent'] ?? false;
+    if (cutsIntent is! bool) {
+      throw FormatException('`cutsIntent` est un booléen — reçu `$cutsIntent`');
+    }
+    if (cutsIntent && opening.isEmpty) {
+      throw const FormatException(
+        "`cutsIntent` exige `opening` : c'est elle qui remplace l'intention "
+        'annoncée',
       );
     }
     if (when == PhaseCondition.hasMinion && opening.isEmpty) {
@@ -215,6 +233,7 @@ class EnemyPhaseData {
       below: below,
       when: when,
       keepStep: keepStep,
+      cutsIntent: cutsIntent,
       opening: opening,
       intents: intents,
       onEnter: onEnter,
@@ -285,6 +304,7 @@ class EnemyPhaseData {
         'below': below,
         'when': ?when?.key,
         if (keepStep) 'keepStep': true,
+        if (cutsIntent) 'cutsIntent': true,
         'icon': ?icon,
         'name_fr': ?nameFr,
         'name_en': ?nameEn,

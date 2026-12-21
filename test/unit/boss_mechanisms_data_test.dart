@@ -32,11 +32,13 @@ void main() {
     List<Map<String, dynamic>> intents, {
     int below = 50,
     Object? keepStep,
+    Object? cutsIntent,
     Object? opening,
   }) =>
       {
         'below': below,
         'keepStep': ?keepStep,
+        'cutsIntent': ?cutsIntent,
         'icon': '⚰️',
         'name_fr': 'la fosse ouverte',
         'name_en': 'the open grave',
@@ -353,6 +355,23 @@ void main() {
         enemy(phases: [phase(plain, keepStep: 1)]),
         'keepStep',
         'un booléen',
+      ),
+      // cutsIntent : une clé de phase, qui exige une ouverture.
+      (
+        'cutsIntent qui n est pas un booleen',
+        enemy(phases: [
+          phase(plain, cutsIntent: 1, opening: [
+            intent([blow(3)]),
+          ]),
+        ]),
+        'cutsIntent',
+        'un booléen',
+      ),
+      (
+        'cutsIntent sans ouverture',
+        enemy(phases: [phase(plain, cutsIntent: true)]),
+        'cutsIntent',
+        '`opening`',
       ),
       (
         'keepStep avec une ouverture',

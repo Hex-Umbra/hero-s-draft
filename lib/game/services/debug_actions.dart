@@ -262,7 +262,8 @@ class DebugActions {
   /// Fait passer l'ennemi [enemyId] à sa prochaine phase : ses PV au plus haut
   /// entier sous le seuil ([thresholdHp]), par [setEnemyHp] — donc par le
   /// réglage des phases du contrôleur de combat (A5), l'intention annoncée
-  /// gardée (B189). Ne fait rien sans phase devant lui.
+  /// gardée (B189), ou coupée si la phase le veut (M58). Ne fait rien
+  /// sans phase devant lui.
   static void passThreshold(RefReader read, String enemyId) {
     if (!_allowed(read)) return;
     final enemy = read(

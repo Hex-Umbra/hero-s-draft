@@ -242,15 +242,14 @@ class TurnPhaseManager {
   /// héros.
   bool closeEnemyPhase() => _isEnemyPhaseOpen && _closeOnce();
 
-  /// [closeEnemyPhase], si la phase ouverte ne l'a pas déjà jouée.
+  /// [closeEnemyPhase], si la phase ouverte ne l'a pas déjà jouée. Elle s'écrit
+  /// dans l'état avant tout : un seuil que ses marques franchissent ne coupe
+  /// aucune intention (biomes, vague 3, M66).
   bool _closeOnce() {
     if (controller.isCombatOver ||
         controller.currentState.phaseClosing != null) {
       return false;
     }
-    _strikeEnemyMarks();
-    if (controller.isCombatOver) return false;
-    _closePhase(endsPlayerTurn: false);
     final run = ref.read(runProvider.notifier);
     controller.updateState(
       controller.currentState.copyWith(
@@ -260,6 +259,9 @@ class TurnPhaseManager {
         ),
       ),
     );
+    _strikeEnemyMarks();
+    if (controller.isCombatOver) return false;
+    _closePhase(endsPlayerTurn: false);
     return run.strikeOwnStatuses();
   }
 

@@ -56,12 +56,17 @@ class CombatController extends Notifier<CombatState> {
   /// passe par le réglage des phases du plateau, puis par l'entrée, puis par la
   /// fosse, qui compte ici ce que son porteur perd au tour du joueur (biomes,
   /// vague 2, C10), puis par le réglage des cibles, et enfin, au tour du joueur
-  /// seul, par celui des coups annulés.
+  /// seul, par celui des coups annulés. Une phase ne coupe l'intention annoncée
+  /// que tant que les ennemis n'ont pas commencé à agir, et jamais pendant la
+  /// fermeture de leur phase (biomes, vague 3, M66).
   @override
   @protected
   @visibleForTesting
   set state(CombatState value) {
-    final passed = PhaseRules.settle(value.enemies);
+    final passed = PhaseRules.settle(
+      value.enemies,
+      cuts: value.phaseActorIds == null && value.phaseClosing == null,
+    );
     final entered = identical(passed, value.enemies)
         ? value
         : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);

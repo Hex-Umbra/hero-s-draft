@@ -76,22 +76,40 @@ abstract final class PhaseRules {
   /// [enemies] réglés : chaque ennemi qui atteint une phase plus profonde y
   /// passe, son pas à [_stepAfter] sur la liste neuve, son intention annoncée
   /// intacte — elle se joue, la liste neuve ne sert qu'au tirage suivant (A6,
-  /// B189).
+  /// B189) —, sauf si la dernière phase atteinte la coupe et que [cuts]
+  /// l'admet ([_cut]).
   /// Rend [enemies] même, sans copie, quand aucun ne passe.
-  static List<EnemyInstance> settle(List<EnemyInstance> enemies) {
+  static List<EnemyInstance> settle(
+    List<EnemyInstance> enemies, {
+    bool cuts = true,
+  }) {
     List<EnemyInstance>? settled;
     for (var i = 0; i < enemies.length; i++) {
       final enemy = enemies[i];
       final phase = reached(enemy, enemies);
       if (phase == enemy.phaseIndex) continue;
       settled ??= List.of(enemies);
-      settled[i] = enemy.copyWith(
-        phaseIndex: phase,
-        intentStep: _stepAfter(enemy, phase),
-      );
+      settled[i] = cuts && enemy.data.phases[phase - 1].cutsIntent
+          ? _cut(enemy, phase)
+          : enemy.copyWith(
+              phaseIndex: phase,
+              intentStep: _stepAfter(enemy, phase),
+            );
     }
     return settled ?? enemies;
   }
+
+  /// [enemy] passé à [phase], qui coupe (biomes, vague 3, M58, M66) : la
+  /// première intention de son ouverture est annoncée comme par un tirage, le
+  /// pas derrière elle, et rien ne reste de l'annonce perdue. Si elle vise un
+  /// allié, `SupportRules.settle` lui en désigne un dans la même écriture.
+  static EnemyInstance _cut(EnemyInstance enemy, int phase) => enemy.copyWith(
+        phaseIndex: phase,
+        currentIntent: enemy.data.openingAt(phase).first,
+        intentStep: 1,
+        clearIntentTarget: true,
+        isCancelled: false,
+      );
 
   /// Le pas de [enemy] dans la liste de [phase], qu'il atteint : 0, sauf si
   /// chaque phase franchie garde le pas du cycle (`keepStep` ; biomes, vague 2,

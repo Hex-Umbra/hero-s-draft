@@ -78,6 +78,14 @@ void main() {
       'phases': [
         {
           ...(seigneurJson()['phases'] as List).single as Map<String, dynamic>,
+          'cutsIntent': true,
+          'opening': [
+            {
+              'effects': [
+                {'type': 'damage', 'value': 4, 'target': 'hero'},
+              ],
+            },
+          ],
           'onEnter': [
             {'enemyId': 'slime', 'maxHp': 14, 'attack': 6},
           ],
@@ -107,6 +115,7 @@ void main() {
       'broken_en',
       'skipUnless',
       'opening',
+      'cutsIntent',
       'onEnter',
       'afterTurns',
       'becomes',

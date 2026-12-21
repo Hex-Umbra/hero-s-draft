@@ -329,6 +329,23 @@ void main() {
       );
     });
 
+    test('cutsIntent se lit a cote d une ouverture, et se reecrit ; absente, '
+        'la phase ne coupe rien', () {
+      final [hungry, angry] =
+          (mereJson()['phases'] as List).cast<Map<String, dynamic>>();
+      final json = {
+        ...mereJson(),
+        'phases': [{...hungry, 'cutsIntent': true}, angry],
+      };
+
+      final mother = EnemyData.fromJson(json);
+
+      expect([for (final phase in mother.phases) phase.cutsIntent],
+          [true, false]);
+      expect([for (final phase in mother.phases) phase.toJson()],
+          json['phases']);
+    });
+
     test('withTraits et withSummon gardent chaque cle neuve', () {
       for (final copy in [
         mereTest.withTraits(const [DodgeTrait(20)]),
