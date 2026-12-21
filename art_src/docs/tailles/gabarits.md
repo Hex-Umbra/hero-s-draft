@@ -58,6 +58,8 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Golem d'argile (`golem/tier_2/`), livré le 01/12/2026 sur les index | H6 | L3 | 270 × 192, dans une boîte `H6 × L6` | — |
 | Voleur des cryptes (`voleur/tier_2/`), livré le 02/12/2026 sur les index | H6 | L4 | 270 × 209, dans une boîte `H6 × L6` | — |
 | Harpie (`harpie/tier_2/`), livrée le 02/12/2026 sur les index | H4 | L3 | 210 × 176, dans une boîte `H4 × L5` | — |
+| Coffre mimique (`coffre_mimique/tier_1/`), livré le 21/12/2026 sur les index | H2 | L3 | 150 × 167 | `petite_bete` |
+| Archer (`archer/tier_2/`), livré le 21/12/2026 sur les index | H6 | L6 | 270 × 160 | — |
 | Mère des araignées (`araignee/boss/`), livrée le 15/12/2026, hors de l'échelle : 640 pixels de large | — | — | 384 × 639 | — |
 | Couvée (`araignee/boss/`), les œufs de la Mère, trois sprites livrés le 16/12/2026, hors de l'échelle : la même réduction pour les trois | — | — | 77 × 126, 91 × 149 et 94 × 174, à 3, 4 et 5 œufs | — |
 | Roi des slimes (`slimes/boss/`), livré le 16/12/2026, hors de l'échelle : 620 pixels de large | — | — | 387 × 619 | — |

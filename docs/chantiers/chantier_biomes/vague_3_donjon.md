@@ -20,7 +20,7 @@
 | Art du Donjon | État |
 |:---|:---|
 | Décor | ✅ validé, à exporter |
-| Créatures nouvelles | quatre (M53) ; ✅ **deux validées le 21/12** : **le Forçat** ([brief](../../../art_src/sprites/forcat/tier_1/forcat_brief.md)), 270, et **le Geôlier** ([brief](../../../art_src/sprites/geolier/tier_4/geolier_brief.md)), 330, qui portent le même trou de serrure ; à dessiner : le Coffre mimique, l'Arbalétrier |
+| Créatures nouvelles | quatre (M53) ; ✅ **les quatre validées le 21/12** : **le Forçat** ([brief](../../../art_src/sprites/forcat/tier_1/forcat_brief.md)), 270, et **le Geôlier** ([brief](../../../art_src/sprites/geolier/tier_4/geolier_brief.md)), 330, qui portent le même trou de serrure ; **le Coffre mimique** ([brief](../../../art_src/sprites/coffre_mimique/tier_1/coffre_mimique_brief.md)), 150 ; **l'Archer** ([brief](../../../art_src/sprites/archer/tier_2/archer_brief.md)), 270, garde de la prison au même trou de serrure, **né Arbalétrier** : le propriétaire l'a fait archer le 21/12, le générateur ne sachant pas dessiner une arbalète |
 | Boss | cadrés (M55 à M62) ; ✅ **les trois validés le 21/12, avec leurs ombres et leurs têtes** (`<nom>_tete.png`, dans leur dossier). **La Bête en cage** ([brief](../../../art_src/sprites/loup_garou/boss/loup_garou_brief.md)) : un loup-garou en quatre sprites, un par phase (l'homme 300, le début 330, la moitié 400, l'énorme 460), et sa cage dessinée par le code, deux calques par état (fermée, porte ouverte, brisée). **Le Hobgobelin pillard** ([brief](../../../art_src/sprites/gobelin/boss/hobgobelin_pillard_brief.md)) : un sprite, 420, et son sac à part, en quatre états (presque vide, à moitié, plein, crevé). **Le Gardien du gouffre** ([brief](../../../art_src/sprites/gardien_gouffre/boss/gardien_gouffre_brief.md)) : quatre sprites, un par cran, 460, et le puits qui tient lieu de porte, dix calques dont un anneau tombe à chaque seuil |
 
 ## Les questions que la vague tranche
@@ -32,7 +32,7 @@
 | Tier | Au Donjon seul | Partagées (A10) | Nouvelles (M53) |
 |:---:|:---|:---|:---|
 | 1 | Kobold éclaireur | Gobelin (Forêt) | Coffre mimique, Forçat |
-| 2 | — | Golem d'argile (Forêt) ; Voleur des cryptes (Forêt, Cimetière) | Arbalétrier |
+| 2 | — | Golem d'argile (Forêt) ; Voleur des cryptes (Forêt, Cimetière) | Archer (né Arbalétrier) |
 | 3 | Chevalier déchu, Orc Furieux | Gargouille animée (Forêt, Cimetière) | — |
 | 4 | Chaman orc | — | Geôlier, qui invoque des Forçats |
 | 5 | — | Bourreau, Golem moine (Forêt) | — |
@@ -58,7 +58,7 @@ Ceux de la [vague 2](vague_2_cimetiere.md) valent ici : un lieu n'entre pas sans
 
 - **Le décor est très sombre** : un sprite sombre (une gargouille, un chevalier noir) peut s'y perdre. Chaque sprite nouveau se valide **sur ce décor**, dans l'arc, avec `creature_arc.py --decor` ; et les ennemis déplacés, dessinés devant la Forêt, s'y vérifient aussi. Contrôlés le 21/12 : tous se lisent ; le Voleur, le Chevalier déchu et la Gargouille, les plus sombres, se jugent en jeu (M52).
 - **D'autres décors de donjon existent** sous `art_src/decors/` : celui de `dungeon/combat/`, un carrefour de galeries, et l'ancien `anciens_320x180/dungeon/`. Ne pas les confondre avec l'arène validée.
-- **Les réglages de la paire** : à ce niveau, une créature faible seule peut être dure à deux. Les valeurs se calculent pour les deux cas. À surveiller à l'acte 3 : deux Golems d'argile ou deux Arbalétriers (deux marques) à l'élite, deux Gobelins au combat.
+- **Les réglages de la paire** : à ce niveau, une créature faible seule peut être dure à deux. Les valeurs se calculent pour les deux cas. À surveiller à l'acte 3 : deux Golems d'argile ou deux Archers (deux marques) à l'élite, deux Gobelins au combat.
 - **Le Geôlier invoque le Forçat**, créature ordinaire du Donjon, comme le Rat alpha ses rats : l'invocateur et son invoqué vivent dans le même lieu.
 - **La fin du tour ennemi (M60) affaiblit les poseurs de Poison et de Feu** de tout le jeu (l'Araignée, le Zombie, les slimes, la Sorcière, le Docteur…) contre un héros qui se défend : leurs valeurs ne changent pas, l'écart se mesure et se montre au propriétaire.
 - **Le Gardien punit les coups multiples** : un deck de Berserker à plusieurs coups par carte y souffre le plus (M61). À jouer avec chaque classe.
