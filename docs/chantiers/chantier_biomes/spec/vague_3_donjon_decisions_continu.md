@@ -5,7 +5,7 @@
 ## M64 — L'abri : ce qu'il arrête
 
 - **Question.** Pendant que la cage est fermée (M56), que font à la Bête le Feu, le Poison, une marque, une carte de zone ?
-- **Retenu.** **Aucun dégât, d'aucune source**, de l'annonce jusqu'à la fin du tour ennemi où l'intention se joue. On peut toujours la viser. Ce que la carte pose d'autre (Vulnérable, Feu, Poison, Gel) se pose. Le Feu et le Poison s'écoulent comme d'habitude, sans blesser. « À l'abri » flotte sur chaque coup arrêté ; un statut 🔒 et l'infobulle de l'intention le disent avant de jouer. Une carte de zone frappe les autres normalement.
+- **Retenu.** **Aucun dégât, d'aucune source**, de l'annonce jusqu'à la fin du tour ennemi où l'intention se joue. On peut toujours la viser. Ce que la carte pose d'autre (Vulnérable, Feu, Poison, Gel) se pose. Le ricochet d'une carte part vers les autres. Le Feu et le Poison s'écoulent comme d'habitude, sans blesser. « À l'abri » / *Sheltered* flotte sur chaque coup arrêté ; un statut 🔒 et l'infobulle de l'intention le disent avant de jouer. Une carte de zone frappe les autres normalement.
 - **Raison.** C'est M56 à la lettre (« elle ne prend aucun dégât ») et ce que le script des valeurs a compté. Une seule phrase à retenir.
 - **Autres options.** Le Feu et le Poison passent les barreaux : la Bête perd son temps fort contre deux classes de decks. Les statuts attendent, gelés, la fin de l'abri : plus doux, mais une règle de plus à expliquer.
 - **Renverser.** Une condition au même endroit du code ; les valeurs de la Bête seraient à remesurer.
@@ -22,7 +22,8 @@
 
 - **Question.** Que devient une intention coupée (M58) si c'était un élan, une marque, ou si l'ennemi a déjà agi ce tour ?
 - **Retenu.** L'intention coupée est perdue, quelle qu'elle soit : ni élan, ni marque. L'ouverture s'annonce à sa place dans l'instant, et se joue à la phase ennemie qui suit. **Si le seuil tombe après que les ennemis ont commencé à agir, rien n'est coupé** : l'ouverture est l'annonce suivante, comme aujourd'hui. Franchi par le Feu ou le Poison au début de la phase ennemie, il coupe, et le sac part dans cette phase.
-- **Raison.** L'ouverture se joue toujours une fois, et une seule.
+- **Gelé**, l'ennemi perd l'ouverture, comme toute action : geler le Pillard au moment du lancer lui fait garder son sac jusqu'au lancer suivant.
+- **Raison.** L'ouverture s'annonce toujours une fois, et une seule.
 - **Autres options.** Ne couper que pendant le tour du joueur : le Feu et le Poison ne déclencheraient plus le lancer aussitôt, contre M58.
 - **Renverser.** Une condition.
 
@@ -38,7 +39,7 @@
 
 - **Question.** Où tombe l'étape de M60, par rapport aux marques posées sur les ennemis, aux reliques et au journal ?
 - **Retenu.** Actions des ennemis ; marques posées sur les ennemis ; fermeture de la phase ; **Feu du héros, puis Poison** ; retombée de l'Armure ; début du tour, avec ses reliques et ses soins. La scène marque un temps après les dégâts, pour qu'ils se voient sur l'Armure. Les marques passent avant, parce que les dégâts du joueur passent avant les siens (M51) : une marque qui tue le dernier ennemi donne la victoire.
-- **Conséquence visible.** Une relique qui donne de l'Armure au début du tour ne protège plus du Feu ni du Poison ; un soin de début de tour ne sauve plus d'un Poison mortel. En échange, toute l'Armure restée du tour les absorbe. *Bénédiction* ne convertit que l'Armure qui reste **après** eux.
+- **Conséquence visible.** Une relique qui donne de l'Armure au début du tour ne protège plus du Feu ni du Poison. En échange, toute l'Armure restée du tour les absorbe. *Bénédiction* ne convertit que l'Armure qui reste **après** eux.
 - **Autres options.** Convertir l'Armure d'avant l'étape : elle servirait deux fois.
 - **Renverser.** Coûteux : c'est l'ordre du tour.
 
@@ -50,25 +51,26 @@
 | Créature | Tier | PV | Tour par tour | Critique | Repère |
 |:---|:---:|:---:|:---|:---:|:---|
 | Coffre mimique | 1 | 26 | s'élance, puis mord : 8 | 5 % | 4 par tour, comme un Slime, mais annoncé un tour d'avance |
-| Forçat | 1 | 24 | Chaîne : 6 ; Rage : +2 de Puissance | 5 % | 3 par tour au début, 5 au huitième tour : à tuer vite |
+| Forçat | 1 | 24 | Chaîne : 6 ; Rage : +2 de Puissance | 5 % | coups de 6, 8, 10, 12, un tour sur deux : 3 par tour au début, 6 aux tours 7 et 8 ; à tuer vite |
 | Archer | 2 | 22 | marque de 8 (2 tours), puis tire : 7 | 10 % | 7,5 par tour ; la Harpie fait 6,5, le Squelette 9 |
 | Geôlier | 4 | 40 | appelle un Forçat s'il n'en a pas, sinon Coup de clé : 10 | 10 % | sous ses pairs (54 PV, 12) parce que son Forçat s'y ajoute, comme le Nécromancien au tier 3 |
 
-- **Un seul Forçat à la fois.** Le Geôlier compte ainsi deux places : c'est tout ce qu'offre un combat de l'acte 3. Avec deux Forçats, il en compterait trois et n'y sortirait jamais, comme le Rat alpha.
+- **Un seul Forçat à la fois.** Deux Forçats qui montent en Puissance pendant que le Geôlier frappe dépasseraient ses pairs du tier 4 ; un seul garde la règle du Nécromancien. Il compte deux places. **Du tier 4, il ne sort pas à l'acte 3**, où l'on tire les tiers 1 à 3 : on le rencontre dès le Donjon de la deuxième boucle, ou quand il vient d'ailleurs.
 - **Autres options.** Un Forçat qui frappe et se renforce dans le même tour : plus dur que son tier dès le troisième tour.
 - **Renverser.** Des chiffres dans un fichier.
 
 ## M70 — Les noms, les mots et les icônes
 
 - **Question.** Ce que le joueur lit.
-- **Retenu.** Sans article, comme tous les ennemis. Coffre mimique / *Mimic Chest* (Gueule ouverte / *Gaping Maw*, Morsure / *Bite*) ; Forçat / *Convict* (Coup de chaîne / *Chain Lash*, Rage / *Rage*) ; Archer / *Archer* (Viser / *Take Aim*, Flèche / *Arrow*) ; Geôlier / *Jailer* (Lever d'écrou / *Release*, Coup de clé / *Key Blow*).
+- **Retenu.** Sans article, comme tous les ennemis. Coffre mimique / *Mimic Chest* (Gueule ouverte / *Gaping Maw*, Morsure / *Bite*) ; Forçat / *Convict* (Coup de chaîne / *Chain Lash*, Rage / *Rage*) ; Archer / *Archer* (Viser / *Take Aim*, Flèche / *Arrow*) ; Geôlier / *Jailer* (Lever d'écrou / *Release*, Coup de clé / *Key Blow*) ; au pluriel, Forçats / *Convicts*.
 
 | Boss | Ses coups | Ses phases : icône, état, cri |
 |:---|:---|:---|
 | Bête en cage / *Caged Beast* | Barreaux / *Bars* ; Charge / *Charge* | 🌕 « Transformation » / *Changing*, « Quelque chose s'éveille en lui ! » / *Something wakes within him!* · ⛓️ « Cage brisée » / *Broken cage*, « La cage cède ! » / *The cage gives way!* · 🐺 « Énorme » / *Enormous*, « La bête est lâchée ! » / *The beast is loose!* |
 | Hobgobelin pillard / *Hobgoblin Raider* | Larcin / *Larceny* ; Lancer du sac / *Sack Throw* | 💰 « Vol double » / *Double theft*, « Attrape ça ! » / *Catch this!* |
-| Gardien du gouffre / *Chasm Warden* | Griffe / *Claw* ; Fouet de flammes / *Flame Whip* | 🔥 « Porte : 1, 2, 3 crans » / *Gate: 1, 2, 3 notches*, « La porte s'entrouvre ! » / *The gate cracks open!* · « La porte cède ! » / *The gate gives way!* · « Les Enfers s'ouvrent ! » / *Hell opens!* |
+| Gardien du gouffre / *Chasm Warden* | Griffe / *Claw* ; Fouet de flammes / *Flame Whip* | 🔥 « Porte : 1, 2, 3 crans » / *Gate: 1 notch, 2 notches, 3 notches*, « La porte s'entrouvre ! » / *The gate cracks open!* · « La porte cède ! » / *The gate gives way!* · « Les Enfers s'ouvrent ! » / *Hell opens!* |
 
+- **Le nom de chaque phase**, dans la fiche avant qu'elle n'arrive : la transformation / *the change*, la cage brisée / *the broken cage*, la bête énorme / *the enormous beast* ; le vol double / *the double theft* ; le premier, le deuxième, le troisième cran / *the first, second, third notch*.
 - **Renverser.** Des mots dans un fichier.
 
 ## M71 — Le regard : l'orientation de chaque sprite
