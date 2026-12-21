@@ -105,6 +105,8 @@ Quatre états : presque vide, à moitié, plein, crevé. **Formes validées par 
 | `hobgobelin_pillard_sac_vide.aseprite`, `_sac_moitie`, `_sac_plein` | 460 × 436 | Ombre, Sac ; derrière le Pillard |
 | `hobgobelin_pillard_sac_creve.aseprite` | 243 × 96 | Ombre, Sac ; seul au sol |
 
+**La tête, pour la carte du monde :** `hobgobelin_pillard_tete.png`, avec les oreilles et le collier de pièces, choisie par le propriétaire le 21/12/2026 : `python export_jeu.py ../sprites/gobelin/boss/hobgobelin_pillard.aseprite ../sprites/gobelin/boss/hobgobelin_pillard_tete.png --calques Créature --taille 264x436 --tete 60,0,236,176 --eclaircir 1.1`. La vague 3 l'exporte en `head.png`.
+
 **Pour l'intégration :** le sac lancé est le plein, déplacé par le moteur, son calque Ombre masqué en vol. La place du sac crevé au sol n'est pas fixée : la maquette le posait entre le Pillard et le héros.
 
 **À reprendre à la main, si le propriétaire le veut :** les yeux jaunes, petits et peu vifs à cette taille ; sur le sac à moitié, la pièce recousue, un peu brouillée.
