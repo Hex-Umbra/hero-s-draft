@@ -9,9 +9,10 @@ Chaque ligne : tours, usure (PV perdus / PV max), pic (plus gros tour ennemi, Fe
 une colonne propre au boss : la Puissance de la Bete, l'or perdu au Pillard en comptant le sac rendu a sa mort, les
 points de Feu poses par tour par le Gardien.
 
-Ce qui suit le cadrage du 21/12 (M56 a M61) :
-- Bete en cage : cycle [Barreaux, Charge, Charge] ; cage fermee pendant le tour du joueur ou Barreaux est annonce,
-  Puissance a chaque Barreaux ; sous 50 %, plus de cage, Charge en deux coups.
+Ce qui suit le cadrage du 21/12 (M56 a M62) :
+- Bete en cage, un loup-garou en quatre phases (M62) : cycle [Barreaux, Charge, Charge] ; cage fermee pendant le tour
+  du joueur ou Barreaux est annonce, Puissance a chaque Barreaux ; sous 75 %, la Charge prend PLUS75 ; sous 50 %, plus
+  de cage, Charge en deux coups ; sous 25 %, en trois.
 - Pillard : chaque coup vole OR_VOL, +0,5 degat par piece du sac ; au passage sous 50 %, le sac remplace l'intention
   annoncee (1 degat par piece, plus son coup), la moitie revient au heros ; puis il vole le double, frappe a la base et
   relance le sac tous les trois tours. OR : l'or du heros en entrant.
@@ -27,7 +28,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from valeurs_fossoyeur import Heros, rnd  # noqa: E402
 
 TIRAGES = 3000
-BETE = dict(pv=50, charge=6, puissance=3)
+BETE = dict(pv=50, charge=4, puissance=3, plus75=2)     # M62 ; la Charge 6 de M61 sans phase a 75 %
 PILLARD = dict(pv=55, coup=6, vol=10, sac=6)
 GARDIEN = dict(pv=50, griffe=4, fouet=3, riposte=(1, 2, 3, 4))   # M59 ; (2, 3, 4, 5) ecartees : mortelles des deux coups par tour
 
@@ -48,7 +49,8 @@ def bete(h, jeu, coups, R, v=BETE, limite=40):
     for tour in range(1, limite):
         rage = pv < plein / 2
         fermee = cage and not rage and pas % 3 == 0
-        vient = 0 if fermee else (h.c(v["charge"]) + puiss) * (2 if rage else 1)
+        charge = h.c(v["charge"] + (v["plus75"] if pv < plein * .75 else 0)) + puiss
+        vient = 0 if fermee else charge * (3 if pv < plein / 4 else 2 if rage else 1)
         frappes, arm = tour_heros(h, jeu, vient, R, coups)
         if not fermee:
             pv -= sum(frappes)
@@ -135,7 +137,8 @@ def table(nom, combat, cas, actes=(3, 8)):
 if __name__ == "__main__":
     h = Heros(3, 1)
     print(f"acte 3 : heros {h.dmg:.0f} degats par tour, {h.max:.0f} PV, Armure {h.arm:.0f} a pleine garde")
-    print(f"Bete : PV {h.p(BETE['pv'])}, Charge {h.c(BETE['charge'])}, Puissance +{BETE['puissance']}")
+    print(f"Bete : PV {h.p(BETE['pv'])}, Charge {h.c(BETE['charge'])} puis {h.c(BETE['charge'] + BETE['plus75'])} "
+          f"sous 75 %, Puissance +{BETE['puissance']}")
     print(f"Pillard : PV {h.p(PILLARD['pv'])}, Larcin {h.c(PILLARD['coup'])} et {PILLARD['vol']} or, sac {h.c(PILLARD['sac'])} + 1 par piece")
     print(f"Gardien : PV {h.p(GARDIEN['pv'])}, Griffe {h.c(GARDIEN['griffe'])}, Fouet {h.c(GARDIEN['fouet'])}, riposte {GARDIEN['riposte']}")
     table("bete", bete, (2, 3, 5))
