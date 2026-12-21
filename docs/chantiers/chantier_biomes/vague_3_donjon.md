@@ -1,6 +1,6 @@
 # Vague 3 — `0.7.3` — le Donjon
 
-> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; la répartition des créatures est décidée le 21/12 (M52 à M54), et ses trois boss le même jour (M55 à M61). La marche à suivre pour un biome est au [README](README.md), §6.4, écrite à l'entrée du [Cimetière](vague_2_cimetiere.md) : relis sa fiche et son fichier de lot avant d'écrire celui-ci.
+> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; la répartition des créatures est décidée le 21/12 (M52 à M54), et ses trois boss le même jour (M55 à M61) ; la Bête en cage devient un loup-garou en quatre phases à son sprite, le même jour (M62). La marche à suivre pour un biome est au [README](README.md), §6.4, écrite à l'entrée du [Cimetière](vague_2_cimetiere.md) : relis sa fiche et son fichier de lot avant d'écrire celui-ci.
 
 **Poids** : à fixer au triage. Probablement lourd : cinq mécanismes neufs (M56 à M60), dont une étape de combat qui vaut pour tout le jeu (M60).
 
@@ -13,7 +13,7 @@
 
 1. **La vague 2 close.**
 2. ✅ **La répartition des créatures décidée** par le propriétaire (O7) : M52 à M54, le 21/12, sur la [page de la répartition](../../presentations/2026-12-21_donjon_repartition/index.html).
-3. ✅ **Le cadrage de chacun de ses trois boss** (M5) : la Bête en cage, le Hobgobelin pillard et le Gardien du gouffre (M55 à M61), valeurs calculées sur les formules de la vague 1 par [`valeurs_donjon.py`](../../presentations/2026-12-21_boss_donjon/valeurs_donjon.py).
+3. ✅ **Le cadrage de chacun de ses trois boss** (M5) : la Bête en cage, le Hobgobelin pillard et le Gardien du gouffre (M55 à M62), valeurs calculées sur les formules de la vague 1 par [`valeurs_donjon.py`](../../presentations/2026-12-21_boss_donjon/valeurs_donjon.py).
 4. **Tous les sprites** : les quatre créatures nouvelles (M53), les trois boss et leurs petits, les ombres, une tête par boss.
 5. **Le décor de combat** : ✅ [l'arène du donjon](../../../art_src/decors/dungeon/arene/dungeon_arene_brief.md), validée le 28/11 ; c'est elle qui va en jeu, et elle reste à exporter dans `assets/`.
 
@@ -21,7 +21,7 @@
 |:---|:---|
 | Décor | ✅ validé, à exporter |
 | Créatures nouvelles | quatre (M53), à dessiner : le Coffre mimique, le Forçat, l'Arbalétrier, le Geôlier |
-| Boss | cadrés (M55 à M61) ; trois sprites à dessiner, chacun avec son ombre et sa tête : la Bête en cage (cage fermée et cage brisée), le Hobgobelin pillard (son sac), le Gardien du gouffre (la porte et ses crans) |
+| Boss | cadrés (M55 à M62). **La Bête en cage : ✅ validée le 21/12** ([brief](../../../art_src/sprites/loup_garou/boss/loup_garou_brief.md), branche `art/boss-donjon`) : un loup-garou en quatre sprites, un par phase (l'homme 300, le début 330, la moitié 400, l'énorme 460), et sa cage dessinée par le code, deux calques par état (fermée, porte ouverte, brisée) ; reste sa tête. À dessiner, chacun avec son ombre et sa tête : le Hobgobelin pillard (son sac), le Gardien du gouffre (la porte et ses crans) |
 
 ## Les questions que la vague tranche
 
@@ -43,8 +43,9 @@
 
 1. **La répartition** (M52), en donnée : les `locations` de dix ennemis existants.
 2. **Les quatre créatures nouvelles** (M53) : valeurs, intentions, textes en français et en anglais ; pour le Geôlier, combien de Forçats il invoque, ce qui fixe les places qu'il compte à la composition.
-3. **Les trois boss** (M55 à M61), et leurs mécanismes neufs, chacun une donnée qu'un ennemi ordinaire pourra porter :
+3. **Les trois boss** (M55 à M62), et leurs mécanismes neufs, chacun une donnée qu'un ennemi ordinaire pourra porter :
    - **l'abri** de la Bête (M56) : ce qui touche une Bête intouchable (le Feu, le Poison, la marque, une carte de zone), et ce qu'affiche la cage fermée ;
+   - **les quatre phases** de la Bête (M62) : un sprite et un état de cage par phase, posés au passage des seuils de 75, 50 et 25 %, la cage dessinée en deux calques autour de la créature ; la barre de PV de l'énorme, haut de 460, passe sous la barre du haut et se place à part ;
    - **le sac** du Pillard (M57) : le vol qui remplit un sac, le bonus par pièce, le lancer, l'or rendu à sa mort ;
    - **la phase qui coupe l'intention** (M58), exception à B171 et B189 : avec l'élan, la marque, une intention déjà jouée dans le tour ;
    - **la riposte par phase** du Gardien (M59) : la dose écrite par phase, non mise à l'échelle, et son ouverture sans perte de tour ;
@@ -80,4 +81,4 @@ Un ADR pour les mécanismes des boss du Donjon, et un autre, ou le même, pour l
 
 ## Ce que le joueur voit
 
-Après le Cimetière, une grande salle de pierre éclairée aux torches, ses gardiens, ses voleurs et ses prisonniers, et trois nouveaux boss : une bête qui charge quand sa cage s'ouvre, un hobgobelin qui te lance l'or qu'il t'a volé, et le gardien de la porte des Enfers, qui brûle qui le frappe.
+Après le Cimetière, une grande salle de pierre éclairée aux torches, ses gardiens, ses voleurs et ses prisonniers, et trois nouveaux boss : un prisonnier qui devient loup-garou à mesure qu'on le blesse, jusqu'à briser sa cage, un hobgobelin qui te lance l'or qu'il t'a volé, et le gardien de la porte des Enfers, qui brûle qui le frappe.
