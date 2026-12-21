@@ -18,10 +18,11 @@
 
 **Tu es l'orchestrateur d'une vague. Une session, une vague, un orchestrateur.**
 
+0. **Demande d'abord le mode** : en continu ou supervisée (§6.3, P12). Rien ne part avant la réponse.
 1. Lis `CLAUDE.md`, ce fichier en entier, le cadrage en entier, puis la fiche de ta vague.
 2. **Trouve ta vague.** Cherche une branche de ce chantier non fusionnée : `git branch -a --no-merged main`, comparé aux noms de branche du §1. S'il y en a une, c'est une reprise ou une correction. Sinon, ta vague est la première ligne du journal (§4) à l'état « à faire ».
 3. **Vérifie sa porte d'ouverture** (§1, et la section « Prérequis » de sa fiche). **Un prérequis manquant arrête la session avant la branche** : dis lequel, n'écris rien.
-4. Déroule le cycle du §6, arrête-toi à la relecture du propriétaire, puis à la porte de sortie.
+4. Déroule le cycle du §6. Supervisée, arrête-toi à la relecture du propriétaire et à chaque décision qui lui revient ; en continu, prends tes recommandations sans t'arrêter. Dans les deux modes, arrête-toi à la porte de sortie.
 5. **Suivi en direct** : rapporte chaque étape au mod `suivi-vagues`, comme le dit le [README du bestiaire](../chantier_bestiaire/README.md), §0, point 5.
 
 **Ce répertoire doit être dans `main` avant qu'une vague ne s'ouvre** : la porte d'entrée part de `main`, et le prompt ci-dessous le lit de là.
@@ -29,7 +30,7 @@
 **Le prompt qui lance une vague**, le même pour toutes, à coller dans une session neuve :
 
 ````
-Tu travailles dans le dépôt Hero's Draft (Flutter, Flame, Riverpod, 100 % data-driven). Lis `CLAUDE.md` d'abord, puis `docs/chantiers/chantier_biomes/README.md` en entier : ce répertoire fait foi pour le déroulé du chantier des biomes, le cadrage qu'il cite pour ses décisions. Tu es l'orchestrateur d'une vague : trouve laquelle comme son §0 le dit, vérifie sa porte d'ouverture, puis déroule le cycle de son §6 en orchestrant des sous-agents — la délégation est demandée, y compris par un workflow si tu en as l'outil. Arrête-toi à la relecture du propriétaire, puis à la porte de sortie. Réponds et écris en français.
+Tu travailles dans le dépôt Hero's Draft (Flutter, Flame, Riverpod, 100 % data-driven). Avant toute autre chose, demande-moi si la vague se fait en continu ou supervisée, et attends ma réponse. Ensuite, lis `CLAUDE.md`, puis `docs/chantiers/chantier_biomes/README.md` en entier : ce répertoire fait foi pour le déroulé du chantier des biomes, le cadrage qu'il cite pour ses décisions, et son §6.3 (P12) dit ce que change le mode. Tu es l'orchestrateur d'une vague : trouve-la comme son §0 le dit, vérifie sa porte d'ouverture, et déroule le cycle de son §6 en orchestrant des sous-agents — la délégation est demandée, y compris par un workflow si tu en as l'outil. Supervisée, arrête-toi à la relecture du propriétaire et à chaque décision qui me revient ; en continu, prends toujours ta recommandation et continue. Dans les deux cas, arrête-toi à la porte de sortie. Réponds et écris en français.
 ````
 
 Pour une session de correction, prends le prompt du [fichier d'orchestration](../../possible_upgrades/01-10-2026_orchestration_chantier_economie_et_catalogue_Fable5.md), §3.10, en remplaçant le chemin qu'il cite par celui de ce `README.md`.
@@ -103,7 +104,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 | 7 — l'historique des runs | `0.7.7` | `feat/v0.7.7-historique-des-runs` | — | — | à faire — attend la vague 6 |
 | la clôture | — | `docs/cloture-chantier-biomes` | — | — | à faire |
 
-**Tenir une ligne** : la colonne « Fichier de lot » porte son lien, son poids et, pour un lot lourd, le verdict de son tour de vérification. « Tests » va de la base au total. « État » dit l'étape et sa date, puis « livrée sur branche », puis « close », constatée par la vague suivante. Une ligne tient en quelques phrases : le détail est au compte rendu.
+**Tenir une ligne** : la colonne « Fichier de lot » porte son lien, son poids et, pour un lot lourd, le verdict de son tour de vérification. « Tests » va de la base au total. « État » dit le mode, continu ou supervisé (§6.3, P12), puis l'étape et sa date, puis « livrée sur branche », puis « close », constatée par la vague suivante. Une ligne tient en quelques phrases : le détail est au compte rendu.
 
 **Arrêts** : aucun.
 
@@ -147,7 +148,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 | **3.2** La branche | Une branche du checkout principal, **jamais de worktree** ; le journal passe à « en cours » | orchestration §3.2 |
 | Le triage | Léger, moyen ou lourd, en sept signaux | bestiaire §6.1 |
 | **3.3** Le fichier de lot | Les décisions, pas le code ; un seul document par vague, sous `spec/` | bestiaire §6.3 |
-| **3.4** La relecture | **Arrêt** : le propriétaire répond, sur maquettes pour tout ce qui se voit ; puis un vérificateur neuf, un tour, si le lot est lourd | bestiaire §6.4 |
+| **3.4** La relecture | **Arrêt**, supervisée : le propriétaire répond, sur maquettes pour tout ce qui se voit. En continu, ni arrêt ni maquette : tes recommandations sont prises et écrites au fichier des décisions (§6.3, P12). Puis un vérificateur neuf, un tour, si le lot est lourd | bestiaire §6.4 |
 | **3.5** L'implémentation | Par délégation, tâche par tâche, les tests avec la tâche | bestiaire §6.5, orchestration §3.5 |
 | **3.7** Les deux skills | `patch-notes-writer`, avec la version de la vague, puis `memory-bank-sync` | orchestration §3.7 |
 | **3.8** Les écrits de fin | Le compte rendu, les tests manuels, la section du [suivi](../../suivi_vagues_chantier/biomes.md), le journal | orchestration §3.8 |
@@ -189,6 +190,15 @@ Les décisions B du bestiaire et les ADR qui en sont nés restent en vigueur par
 | P9 | Toute exception à une décision du cadrage se pose en D, même si une autre décision la suggère | oui | Évite qu'un agent amende le cadrage sans le dire |
 | P10 | Chaque attendu chiffré du cahier de tests se vérifie dans le code | oui | Deux vagues de suite avaient des attendus faux |
 | P11 | Supprimer un ancien chemin se prouve en comparant à la version d'avant, sur des milliers de combats, par un banc jetable | oui | La vague 1 remplace le tirage et la force de tous les ennemis |
+| P12 | La vague se fait **en continu** ou **supervisée**, au choix du propriétaire, demandé dès le lancement | oui, le 21/12 | La vague 2 a duré 17 h 52, dont 11 h 15 à attendre sept confirmations, toutes prises telles que recommandées (M50) |
+
+**Continu ou supervisé (P12).** Ta première action, avant toute lecture, est de demander au propriétaire : « La vague se fait-elle en continu ou supervisée ? » Rien d'autre ne part avant sa réponse.
+
+- **Supervisée** : rien ne change. Chaque arrêt pour une décision du propriétaire tient, comme le disent ce fichier, le bestiaire §6 et l'orchestration §6.
+- **En continu** : le propriétaire ne regarde pas les recommandations pendant la vague. **Partout où la méthode s'arrête pour lui demander une décision, tu prends ta recommandation et tu continues** : la relecture du fichier de lot (3.4), une décision P ou D rendue par l'implémentation (bestiaire §6.5), la bascule du filet (bestiaire §6.6). **Aucune maquette ne se dresse**, même pour ce qui se voit : chaque décision s'écrit au **fichier des décisions** de la vague, `spec/vague_<n>_<nom>_decisions_continu.md`, un seul fichier par vague, une section par décision — la question, la recommandation retenue et sa raison, les autres options, ce qu'il en coûte de la renverser. Elle prend aussi son numéro M au cadrage, en disant « prise en continu, sur recommandation ».
+- **Ce qui s'arrête dans les deux modes** : un prérequis manquant, avant la branche (§0), et la porte de sortie (3.9), où le propriétaire teste, fusionne et pose le tag. Ce ne sont pas des recommandations.
+- **Le compte rendu**, §2.1, range les décisions prises en continu à part, une ligne chacune, avec le lien vers le fichier des décisions : le propriétaire les juge en testant, et un renversement passe par une question P ou D, comme pour toute décision M.
+- Le mode s'écrit au journal (§4) à l'ouverture. Le propriétaire peut en changer en cours de vague en le disant ; le journal le note.
 
 ### 6.4. Ajouter un biome : la marche
 
