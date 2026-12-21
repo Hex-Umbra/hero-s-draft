@@ -89,6 +89,7 @@ void main() {
               'target': 'hero',
             },
           ],
+          'perPhase': [1, 2],
         },
       ],
       'phases': [
@@ -148,6 +149,7 @@ void main() {
       'shelter',
       'perCoin',
       'fixed',
+      'perPhase',
       'onEnter',
       'afterTurns',
       'becomes',

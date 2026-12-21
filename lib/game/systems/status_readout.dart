@@ -219,7 +219,7 @@ class StatusReadout {
 
   /// Les entrées des traits de [enemy], dans l'ordre : une icône, sa chance
   /// à son rang ([EnemyInstance.rank]) en vert, et pour la riposte la dose
-  /// qu'elle pose, à la valeur effective de l'instance (spec P-05 vague 7,
+  /// qu'elle pose dans la phase où il est, à la valeur effective de l'instance (spec P-05 vague 7,
   /// A20), et son statut, nommé au catalogue ;
   /// pour la meute, la Puissance qu'elle lui donne et la phrase de son rôle,
   /// lues sur l'instance (spec P-05 vague 5, §6.3, §6.4, A23) ; pour le
@@ -243,7 +243,7 @@ class StatusReadout {
                 title: l10n.traitDodgeTitle(trait.chanceAt(enemy.rank)),
                 hint: l10n.traitDodgeHint(trait.chanceAt(enemy.rank)),
               ),
-            RiposteTrait(:final effects) => StatusReadout(
+            RiposteTrait() => StatusReadout(
                 key: 'trait:${trait.kind.name}',
                 emoji: '↩️',
                 restValue: l10n.intentPercent(trait.chanceAt(enemy.rank)),
@@ -251,9 +251,14 @@ class StatusReadout {
                 title: l10n.traitRiposteTitle(trait.chanceAt(enemy.rank)),
                 hint: l10n.traitRiposteHint(
                   trait.chanceAt(enemy.rank),
-                  enemy.effectiveEffect(effects.single).effect.value,
+                  enemy
+                      .effectiveEffect(
+                        trait.effectsAt(enemy.phaseIndex).single,
+                      )
+                      .effect
+                      .value,
                   statusOrChargeName(
-                    effects.single.effect.statusId!,
+                    trait.effects.single.effect.statusId!,
                     charges,
                     l10n,
                     locale,

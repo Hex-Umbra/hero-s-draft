@@ -121,6 +121,7 @@ sealed class EnemyTrait {
     'effects',
     'value',
     'every',
+    'perPhase',
   ];
 
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
@@ -130,8 +131,10 @@ sealed class EnemyTrait {
   /// non vide d'entiers d'au moins 1, des `effects` qui ne sont pas un unique
   /// coup vers le héros ; ailleurs une chance absente ou hors de 1 à
   /// 100 ([TraitChance.fromJson]), `effects` sur une esquive, puis sur une
-  /// riposte `effects` absente, vide ou de plus d'un effet, et tout effet hors
-  /// de [RiposteTrait.castable].
+  /// riposte `effects` absente, vide ou de plus d'un effet, tout effet hors
+  /// de [RiposteTrait.castable], et un `perPhase`, refusé hors d'elle, qui n'est
+  /// pas une liste non vide d'entiers d'au moins 1 ou dont la première n'est pas
+  /// la `value` de l'effet (biomes, vague 3, E2).
   factory EnemyTrait.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -166,6 +169,9 @@ sealed class EnemyTrait {
     }
     if (kind != TraitKind.toll && json.containsKey('every')) {
       throw const FormatException('`every` ne se lit que sur `toll`');
+    }
+    if (kind != TraitKind.riposte && json.containsKey('perPhase')) {
+      throw const FormatException('`perPhase` ne se lit que sur `riposte`');
     }
     switch (kind) {
       case TraitKind.pack:
@@ -205,8 +211,36 @@ sealed class EnemyTrait {
             '${RiposteTrait.castable.map((line) => line.label).join(', ')}',
           );
         }
-        return RiposteTrait.ranked(chance, [effect]);
+        return RiposteTrait.ranked(
+          chance,
+          [effect],
+          perPhase: _readPerPhase(json, effect),
+        );
     }
+  }
+
+  /// Les doses par phase d'une riposte de [effect] ; nulles sans la clé.
+  static List<int>? _readPerPhase(
+    Map<String, dynamic> json,
+    EnemyEffect effect,
+  ) {
+    if (!json.containsKey('perPhase')) return null;
+    final doses = json['perPhase'];
+    if (doses is! List ||
+        doses.isEmpty ||
+        doses.any((dose) => dose is! int || dose < 1)) {
+      throw FormatException(
+        '`perPhase` est une liste non vide de doses, au moins 1, une par phase '
+        '— reçu `$doses`',
+      );
+    }
+    if (doses.first != effect.effect.value) {
+      throw FormatException(
+        "`perPhase` s'ouvre par la `value` de l'effet, "
+        '${effect.effect.value} — reçu ${doses.first}',
+      );
+    }
+    return doses.cast<int>();
   }
 
   /// La `value` d'un trait [kind] sans chance ni effets.
@@ -380,12 +414,28 @@ final class DodgeTrait extends ChanceTrait {
 /// La riposte : le héros qui frappe le porteur subit [effects] avec la chance
 /// du rang du porteur (spec P-05 vague 4, B71).
 final class RiposteTrait extends ChanceTrait {
+  /// Ce qu'elle pose dans la première phase, et dans toutes sans [perPhase].
   final List<EnemyEffect> effects;
 
-  /// [chance] % à tout rang.
-  const RiposteTrait(super.chance, this.effects) : super.flat();
+  /// Sa dose dans chaque phase du porteur, la racine d'abord (biomes, vague 3,
+  /// M59) ; nulle pour une dose qui ne change pas. `EnemyData.fromJson` en
+  /// vérifie le compte.
+  final List<int>? perPhase;
 
-  const RiposteTrait.ranked(super.chances, this.effects) : super.ranked();
+  /// [chance] % à tout rang.
+  const RiposteTrait(super.chance, this.effects, {this.perPhase})
+      : super.flat();
+
+  const RiposteTrait.ranked(super.chances, this.effects, {this.perPhase})
+      : super.ranked();
+
+  /// Ce qu'elle pose dans la phase [phase], avant toute échelle.
+  List<EnemyEffect> effectsAt(int phase) {
+    final doses = perPhase;
+    return doses == null
+        ? effects
+        : [for (final effect in effects) effect.withValue(doses[phase])];
+  }
 
   /// Les lignes de [EnemyEffect.castable] qu'une riposte admet : un statut
   /// posé sur le héros, de ceux qui suivent un coup — la marque, seule dans
@@ -401,12 +451,14 @@ final class RiposteTrait extends ChanceTrait {
   TraitKind get kind => TraitKind.riposte;
 
   @override
-  RiposteTrait withChance(int chance) => RiposteTrait(chance, effects);
+  RiposteTrait withChance(int chance) =>
+      RiposteTrait(chance, effects, perPhase: perPhase);
 
   @override
   Map<String, dynamic> toJson() => {
         'type': 'riposte',
         'chance': chances.toJson(),
         'effects': [for (final effect in effects) effect.toJson()],
+        'perPhase': ?perPhase,
       };
 }

@@ -309,10 +309,11 @@ class EnemyData implements AudioSource {
   /// (bestiaire, vague 10, A15), deux `summon` qui ne nomment pas le même invoqué
   /// et le même `max`, toutes listes comprises (A10) — les entrants d'une phase
   /// n'y comptent pas —, et un seul des deux pluriels, ou un pluriel vide.
-  /// Refuse enfin une fosse ou un sac fautifs (`_checkPit`, `_checkSack`), un `toll` dont `every` n'a pas
-  /// une valeur par phase, racine comprise, et un `collapse` fautif. Seul un
-  /// `summonedOnly` peut ne pas écrire `intents` : le registre juge s'il est la
-  /// pièce d'un `collapse` (biomes, vague 2, C2).
+  /// Refuse enfin une fosse ou un sac fautifs (`_checkPit`, `_checkSack`), un
+  /// `toll` dont `every`, ou une riposte dont `perPhase`, n'a pas une valeur par
+  /// phase, racine comprise, et un `collapse` fautif. Seul un `summonedOnly`
+  /// peut ne pas écrire `intents` : le registre juge s'il est la pièce d'un
+  /// `collapse` (biomes, vague 2, C2).
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     for (final field in const ['xp', 'gold']) {
@@ -429,12 +430,16 @@ class EnemyData implements AudioSource {
     }
     _checkPit(id, allIntents, traits);
     _checkSack(id, allIntents, traits);
-    for (final toll in traits.whereType<TollTrait>()) {
-      final given = toll.every.length;
+    for (final (key, values) in [
+      for (final toll in traits.whereType<TollTrait>()) ('every', toll.every),
+      for (final riposte in traits.whereType<RiposteTrait>())
+        if (riposte.perPhase case final doses?) ('perPhase', doses),
+    ]) {
+      final given = values.length;
       final expected = phases.length + 1;
       if (given != expected) {
         throw FormatException(
-          '`$id` : `every` porte $given valeur${given > 1 ? 's' : ''} pour '
+          '`$id` : `$key` porte $given valeur${given > 1 ? 's' : ''} pour '
           '$expected phase${expected > 1 ? 's' : ''}, la racine comprise',
         );
       }

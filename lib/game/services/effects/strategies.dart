@@ -167,7 +167,14 @@ class DamageEffectStrategy implements EffectStrategy {
     );
     // Tout coup de dégâts, absorbé ou non, déclenche la riposte (B133).
     if (finalDmg >= 1) {
-      _riposte(runController, combatController, enemy.id, charges, ledger);
+      _riposte(
+        runController,
+        combatController,
+        enemy.id,
+        enemy.phaseIndex,
+        charges,
+        ledger,
+      );
     }
     return (dealt: finalDmg, landed: true);
   }
@@ -175,12 +182,14 @@ class DamageEffectStrategy implements EffectStrategy {
   /// La riposte du porteur [enemyId], juste après le coup qu'il a reçu
   /// (B132 à B135, B144) : le porteur est relu après l'écriture du coup — un
   /// mort, encore sur le plateau jusqu'au nettoyage, ne riposte pas ; gelé, il
-  /// riposte. Ses effets se résolvent par l'interprète côté ennemi, le porteur
+  /// riposte. Sa dose est celle de [phase], où le porteur était avant le coup
+  /// (biomes, vague 3, M67). Ses effets se résolvent par l'interprète côté ennemi, le porteur
   /// pour lanceur (spec P-05 vague 4, A12).
   void _riposte(
     RunController runController,
     CombatController combatController,
     String enemyId,
+    int phase,
     ChargeCatalog charges,
     StrikeLedger ledger,
   ) {
@@ -210,7 +219,10 @@ class DamageEffectStrategy implements EffectStrategy {
         inventory: runController.ref.read(inventoryProvider.notifier),
         charges: charges,
       ),
-      [for (final effect in riposte.effects) carrier.effectiveEffect(effect)],
+      [
+        for (final effect in riposte.effectsAt(phase))
+          carrier.effectiveEffect(effect),
+      ],
     );
   }
 
