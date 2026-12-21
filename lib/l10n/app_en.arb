@@ -881,6 +881,20 @@
       "value": { "type": "int" }
     }
   },
+  "intentFromCoins": "Includes {value} from the gold in its sack.",
+  "@intentFromCoins": {
+    "description": "Follows the sentence of an enemy's blow that grows with the gold it stole. The announced damage already counts it.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "intentThenBursts": "Then its sack bursts: the hero takes back {gold} gold.",
+  "@intentThenBursts": {
+    "description": "Follows the sentence of the blow an enemy deals with its sack of stolen gold.",
+    "placeholders": {
+      "gold": { "type": "int" }
+    }
+  },
   "pitTitle": "The pit",
   "@pitTitle": {
     "description": "Above the holes where an enemy buries the hero's cards, on the combat board."
@@ -1493,6 +1507,8 @@
       "damage": { "type": "int" }
     }
   },
+  "traitSackTitle": "Sack",
+  "traitSackHint": "It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.",
   "sheetSummonedTitle": "Summoned",
   "sheetSummonedHint": "Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.",
   "pieceBroken": "Broken",
@@ -1564,6 +1580,7 @@
     }
   },
   "lootHint": "Stolen gold is lost.",
+  "lootReturnedHint": "When it dies, all this gold returns to the hero.",
   "sheetSectionTraits": "TRAITS",
   "floatDodge": "Dodge!",
   "floatRiposte": "Riposte!",
@@ -1577,6 +1594,12 @@
   },
   "floatGoldLost": "−{gold} gold",
   "@floatGoldLost": {
+    "placeholders": {
+      "gold": { "type": "int" }
+    }
+  },
+  "floatGoldReturned": "+{gold} gold",
+  "@floatGoldReturned": {
     "placeholders": {
       "gold": { "type": "int" }
     }

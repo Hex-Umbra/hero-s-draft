@@ -8,6 +8,7 @@ import '../../models/enemy_intent.dart';
 import 'phase_rules.dart';
 import 'pierce_glyph.dart';
 import 'pit_rules.dart';
+import 'sack_rules.dart';
 import 'spade_glyph.dart';
 
 /// Peint une icône propre au jeu, de côté `size`, centrée en `center`.
@@ -236,6 +237,7 @@ abstract final class IntentPips {
       'lifesteal' => (Icons.favorite_rounded, const Color(0xFF69F0AE)),
       'steal_gold' => (Icons.paid_rounded, const Color(0xFFFFD54F)),
       'bury' => (null, const Color(0xFFE0A85A)),
+      'burst_sack' => (Icons.savings_rounded, const Color(0xFFFFD54F)),
       _ => throw ArgumentError.value(
           key,
           'effect',
@@ -265,11 +267,13 @@ abstract final class IntentTexts {
   /// `damage` ou du coup qu'un élan montre (« 3×2 » à plusieurs coups),
   /// l'Armure nue d'un `break_armor`, le montant nu d'une marque, les tours d'un
   /// compte à rebours, un gain signé pour tout autre effet, l'Armure d'un coup
-  /// qui couvre comprise ; le 0 d'un Festin sans proie n'en est pas un.
+  /// qui couvre comprise ; le 0 d'un Festin sans proie n'en est pas un. Un sac
+  /// qui crève n'en a pas : son icône suffit.
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
     final hits = effect.effect.hits;
     if (hits > 1) return '$value×$hits';
+    if (effect.isSackBurst) return '';
     if (effect.line?.role == CastableRole.follow) {
       return effect.effect.type == 'lifesteal'
           ? l10n.intentPercent(value)
@@ -354,7 +358,7 @@ abstract final class IntentTexts {
   /// d'un Festin ; nul, la phrase est celle sans cible, et [noPreyBlow], lu par
   /// [noPreyBlowOf], suit le Festin. [cancelled] : le coup ne partira pas, sa
   /// phrase remplacée. Toute autre phrase finit par [finished], qui lit
-  /// [burial]. L'abri se dit après elles toutes ([withShelter]).
+  /// [burial] et [coins], les pièces du lanceur. L'abri se dit après elles toutes ([withShelter]).
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -367,6 +371,7 @@ abstract final class IntentTexts {
     String? targetName,
     NoPreyBlow? noPreyBlow,
     Burial burial = Burial.marked,
+    int coins = 0,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     final lead = intent.lead;
@@ -390,6 +395,7 @@ abstract final class IntentTexts {
               targetName,
             ),
             burial: burial,
+            coins: coins,
           ),
       },
     );
@@ -483,8 +489,10 @@ abstract final class IntentTexts {
           l10n.intentAttackStealExplanation(enemyName, value, amount),
         IntentFollow.cover =>
           l10n.intentAttackCoverExplanation(enemyName, value, amount),
-        // [finished] dit l'enterrement, en phrase à part.
-        IntentFollow.bury => l10n.intentAttackExplanation(enemyName, value),
+        // [finished] dit l'enterrement et le sac qui crève, en phrase à part.
+        IntentFollow.bury ||
+        IntentFollow.burst =>
+          l10n.intentAttackExplanation(enemyName, value),
       };
     }
     final hits = intent.lead.effect.hits;
@@ -537,25 +545,31 @@ abstract final class IntentTexts {
 
   /// La phrase [sentence] de [intent], finie : ce qu'ignore un coup perçant
   /// ([pierced]), ce que chaque carte enterrée lui ajoute (biomes, vague 2,
-  /// C42), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
-  /// (C8), puis, sur un coup qui en a besoin, ce qui l'annulerait (bestiaire,
+  /// C42), ce que les [coins] pièces du lanceur y pèsent (biomes, vague 3,
+  /// M57), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
+  /// (C8), le sac qui crève et l'or qu'il rend, puis, sur un coup qui en a besoin, ce qui l'annulerait (bestiaire,
   /// vague 10, A28). Lue par l'infobulle et la fiche.
   static String finished(
     AppLocalizations l10n,
     EnemyIntent intent,
     String sentence, {
     Burial burial = Burial.marked,
+    int coins = 0,
   }) =>
       [
         pierced(l10n, intent.lead, sentence),
         if (intent.lead.perBuried case final perBuried?)
           l10n.intentPerBuried(perBuried),
+        if (intent.lead.coinBonus(coins) case final bonus when bonus > 0)
+          l10n.intentFromCoins(bonus),
         if (intent.effects.any((effect) => effect.isBury))
           switch (burial) {
             Burial.marked => l10n.intentThenBuries,
             Burial.pitFull => l10n.intentPitFull,
             Burial.noMark => l10n.intentNoMarkedCard,
           },
+        if (coins > 0 && intent.effects.any((effect) => effect.isSackBurst))
+          l10n.intentThenBursts(SackRules.returnedOnBurst(coins)),
         ?switch (intent.needs) {
           null => null,
           IntentNeed.armor => l10n.intentNeedsArmor,

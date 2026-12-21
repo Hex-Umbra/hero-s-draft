@@ -4,8 +4,8 @@ import 'enemy_intent.dart';
 
 /// Les genres de trait : un effet permanent que l'ennemi porte dès le début du
 /// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
-/// et le glas, biomes, vague 2, C1).
-enum TraitKind { dodge, riposte, pack, unearth, toll }
+/// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1).
+enum TraitKind { dodge, riposte, pack, unearth, toll, sack }
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
 /// le champion d'une élite, un ennemi d'un nœud d'élite ou un boss, ou tout
@@ -124,7 +124,7 @@ sealed class EnemyTrait {
   ];
 
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
-  /// type absent ou inconnu, `value` hors de `pack` et d'`unearth`, `every` hors
+  /// type absent ou inconnu, toute autre clé que `type` sur `sack`, `value` hors de `pack` et d'`unearth`, `every` hors
   /// de `toll` ; sur `pack` et `unearth`, `chance` ou `effects`, puis `value`
   /// absente ou sous 1 ; sur `toll`, `chance`, un `every` qui n'est pas une liste
   /// non vide d'entiers d'au moins 1, des `effects` qui ne sont pas un unique
@@ -149,6 +149,14 @@ sealed class EnemyTrait {
         '${TraitKind.values.map((k) => '`${k.name}`').join(', ')}',
       );
     }
+    if (kind == TraitKind.sack) {
+      for (final key in json.keys) {
+        if (key == 'type') continue;
+        throw FormatException(
+          'clé `$key` refusée sur `sack` — admise : `type`',
+        );
+      }
+    }
     if (kind != TraitKind.pack &&
         kind != TraitKind.unearth &&
         json.containsKey('value')) {
@@ -166,6 +174,8 @@ sealed class EnemyTrait {
         return UnearthTrait(_readValue(json, kind));
       case TraitKind.toll:
         return _readToll(json);
+      case TraitKind.sack:
+        return const SackTrait();
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -234,6 +244,12 @@ sealed class EnemyTrait {
       throw const FormatException(
         '`toll` exige dans `effects` un unique coup vers le héros : un seul '
         '`damage` → `hero`, sans `hits`',
+      );
+    }
+    if (effect.fixed) {
+      throw const FormatException(
+        "`fixed` ne se lit que sur le complément d'un coup, ou sur l'effet "
+        "d'une riposte",
       );
     }
     return TollTrait(every.cast<int>(), [effect]);
@@ -327,6 +343,19 @@ final class TollTrait extends EnemyTrait {
         'every': every,
         'effects': [for (final effect in effects) effect.toJson()],
       };
+}
+
+/// Le sac (biomes, vague 3, M57, M65) : l'or que le porteur a volé, son
+/// `EnemyInstance.loot`, pèse dans les coups qui portent `perCoin`, se perd à
+/// moitié quand le sac crève, et revient tout entier au héros à sa mort.
+final class SackTrait extends EnemyTrait {
+  const SackTrait();
+
+  @override
+  TraitKind get kind => TraitKind.sack;
+
+  @override
+  Map<String, dynamic> toJson() => {'type': 'sack'};
 }
 
 /// L'esquive : chaque coup du héros a [chance] % de manquer (spec P-05 vague

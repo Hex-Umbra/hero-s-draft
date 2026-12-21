@@ -20,6 +20,7 @@ import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/phase_rules.dart';
+import '../../systems/sack_rules.dart';
 import '../../systems/status_readout.dart';
 import '../visual_effects/board_shout.dart';
 import '../visual_effects/champion_aura.dart';
@@ -389,7 +390,14 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         StatusReadout.of(stats, game.chargeCatalog, l10n, activeLocale);
     _statuses = splitStatuses(
       (
-        left: [...readout.left, ...StatusReadout.ofLoot(instance.loot, l10n)],
+        left: [
+          ...readout.left,
+          ...StatusReadout.ofLoot(
+            instance.loot,
+            l10n,
+            returned: SackRules.bears(instance),
+          ),
+        ],
         right: readout.right,
       ),
       // L'abri en tête, jamais sous « +N » : il dit de ne pas frapper.
@@ -555,13 +563,10 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       newArmor: next.stats.armure,
     );
     final stolen = next.loot - instance.loot;
-    final hero = game.heroCard;
-    if (stolen > 0 && hero != null) {
-      hero.spawnFloatingText(
-        l10n.floatGoldLost(stolen),
-        const Color(0xFFFFD54F),
-        hero.pileTop,
-      );
+    if (stolen > 0) {
+      _floatGold(l10n.floatGoldLost(stolen));
+    } else if (stolen < 0) {
+      _floatReturned(SackRules.returnedOnBurst(instance.loot));
     }
     instance = next;
     _refreshHealthBar();
@@ -570,6 +575,17 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     // Les marques se lisent sur l'état d'un autre ennemi que celui qui les
     // porte : chaque état appliqué les relit toutes.
     game.stateSyncSystem?.refreshSupportMarks();
+  }
+
+  /// L'or qui change de main, au haut de la pile du héros.
+  void _floatGold(String text) {
+    final hero = game.heroCard;
+    hero?.spawnFloatingText(text, const Color(0xFFFFD54F), hero.pileTop);
+  }
+
+  /// L'or que son sac rend au héros (biomes, vague 3, M65) ; rien à 0.
+  void _floatReturned(int gold) {
+    if (gold > 0) _floatGold(l10n.floatGoldReturned(gold));
   }
 
   /// L'éclosion (bestiaire, vague 10, A36) : l'espèce de [next] à sa première
@@ -820,9 +836,10 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// La mort (D8) : la créature, son ombre et ses canaux s'estompent, la pile
   /// disparaît, l'ennemi s'écrase vers ses pieds puis part. Celle d'un ennemi
   /// qui tombe en pièces est sa dernière chute : elle porte le cri de sa défaite
-  /// (biomes, vague 2, C47).
+  /// (biomes, vague 2, C47). L'or de son sac revient au héros (vague 3, M65).
   void playDeath() {
     _leave();
+    _floatReturned(SackRules.returnedOnDeath(instance));
     ornaments.isVisible = false;
     if (data.collapse case final collapse?) {
       game.add(

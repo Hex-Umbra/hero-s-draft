@@ -287,7 +287,8 @@ class EnemyInstance {
   /// tours qui restent, [turnsToHatch] (vague 10, A15) ; un Festin, les PV de sa
   /// proie, [preyPv], hors de toute famille (A24). Un coup qui porte
   /// `perBuried` le compte, arrondi, une fois par carte de sa fosse
-  /// (biomes, vague 2, C9).
+  /// (biomes, vague 2, C9) ; un coup qui porte `perCoin`, les pièces de [loot],
+  /// une fois sa valeur à l'échelle (vague 3, M57).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     if (effect.isDevour) return effect.withValue(preyPv);
@@ -296,7 +297,8 @@ class EnemyInstance {
     final int inBattleBonus = effectiveMight - stats.might;
     final int perHit = scaled.effect.value +
         inBattleBonus +
-        buriedCards * (scaled.perBuried ?? 0);
+        buriedCards * (scaled.perBuried ?? 0) +
+        scaled.coinBonus(loot);
     if (effect.isMark || scaled.effect.hits > 1) return scaled.withValue(perHit);
     return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
   }
@@ -310,7 +312,9 @@ class EnemyInstance {
   /// qu'écrite, ou sans famille, ou sans table, la valeur du fichier. Un coup
   /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`. Ce qui frappe,
   /// coup ou marque, se réduit ensuite à [attackShare] (biomes, vague 2, C22).
+  /// Un effet [EnemyEffect.fixed] n'en suit aucune (vague 3, M59, M67).
   EnemyEffect _byFamily(EnemyEffect effect) {
+    if (effect.fixed) return effect;
     final table = families;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;

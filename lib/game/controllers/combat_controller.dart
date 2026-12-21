@@ -27,12 +27,14 @@ import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
 import '../systems/phase_rules.dart';
 import '../systems/pit_rules.dart';
+import '../systems/sack_rules.dart';
 import '../systems/support_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
 import '../services/effects/effect_strategy.dart';
 import 'champion_reveal_guard_controller.dart';
+import 'inventory_controller.dart';
 import 'run_controller.dart';
 import 'deck_controller.dart';
 import 'run_journal_controller.dart';
@@ -295,13 +297,15 @@ class CombatController extends Notifier<CombatState> {
   /// [eaterId] dévore [preyId], un de ses petits (bestiaire, vague 10, A24) :
   /// il regagne les PV qui restent à la proie, bornés à ses PV max, et elle
   /// quitte le plateau dans la même écriture, la meute recomptée. Ce n'est pas
-  /// une mort : ni récompense, ni passif, et sa place se libère aussitôt. Le
+  /// une mort : ni récompense, ni passif, et sa place se libère aussitôt ; seul
+  /// l'or de son sac revient au héros (biomes, vague 3, M65). Le
   /// Festin joué ne se montre plus : il viserait le petit suivant, qu'il ne
   /// mangera pas.
   void devour(String eaterId, String preyId) {
     final pit = _pitOnceGone({preyId});
     final enemies = state.enemies;
     final prey = enemies.firstWhere((e) => e.id == preyId);
+    _returnSack(prey);
     state = state.copyWith(
       enemies: PackRules.refresh([
         for (final enemy in enemies)
@@ -885,7 +889,9 @@ class CombatController extends Notifier<CombatState> {
   /// (biomes, vague 2, C18 à C20, C23). Puis la réserve avance, la meute se
   /// recompte, la victoire attend que plateau et réserve soient vides, invoqués
   /// compris (invariant 2), et que nul ne soit en chute. Le combat continuant,
-  /// le porteur mort ou tombé rend les cartes de sa fosse (C6).
+  /// le porteur mort ou tombé rend les cartes de sa fosse (C6). Un porteur de
+  /// sac, invoqué compris, rend son or à sa mort, avant la récompense (vague 3,
+  /// M65).
   void cleanDeadEnemies() {
     final runController = ref.read(runProvider.notifier);
     final List<EnemyInstance> remainingEnemies = [];
@@ -894,6 +900,7 @@ class CombatController extends Notifier<CombatState> {
     final goneIds = <String>{};
 
     void defeat(EnemyInstance enemy) {
+      _returnSack(enemy);
       if (enemy.summonerId != null) return;
       defeated.add(enemy);
       runController.onEnemyKilled();
@@ -962,6 +969,13 @@ class CombatController extends Notifier<CombatState> {
       isVictory: isCombatEnded,
       pit: isCombatEnded ? null : _pitOnceGone(goneIds),
     );
+  }
+
+  /// L'or du sac de [enemy], qui meurt, revient au héros (biomes, vague 3, M57,
+  /// M65), sans bonus de gain ; celui d'un voleur sans sac est perdu (B57).
+  void _returnSack(EnemyInstance enemy) {
+    final gold = SackRules.returnedOnDeath(enemy);
+    if (gold > 0) ref.read(inventoryProvider.notifier).gainGold(gold);
   }
 
   /// Les pièces de [enemy], qui tombe (biomes, vague 2, C19, C20), dans l'ordre

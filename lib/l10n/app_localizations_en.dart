@@ -1170,6 +1170,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentFromCoins(int value) {
+    return 'Includes $value from the gold in its sack.';
+  }
+
+  @override
+  String intentThenBursts(int gold) {
+    return 'Then its sack bursts: the hero takes back $gold gold.';
+  }
+
+  @override
   String get pitTitle => 'The pit';
 
   @override
@@ -1729,6 +1739,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get traitSackTitle => 'Sack';
+
+  @override
+  String get traitSackHint =>
+      'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.';
+
+  @override
   String get sheetSummonedTitle => 'Summoned';
 
   @override
@@ -1793,6 +1810,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lootHint => 'Stolen gold is lost.';
 
   @override
+  String get lootReturnedHint =>
+      'When it dies, all this gold returns to the hero.';
+
+  @override
   String get sheetSectionTraits => 'TRAITS';
 
   @override
@@ -1811,6 +1832,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String floatGoldLost(int gold) {
     return '−$gold gold';
+  }
+
+  @override
+  String floatGoldReturned(int gold) {
+    return '+$gold gold';
   }
 
   @override

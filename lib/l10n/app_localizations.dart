@@ -1837,6 +1837,18 @@ abstract class AppLocalizations {
   /// **'Includes {value} per buried card.'**
   String intentPerBuried(int value);
 
+  /// Follows the sentence of an enemy's blow that grows with the gold it stole. The announced damage already counts it.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {value} from the gold in its sack.'**
+  String intentFromCoins(int value);
+
+  /// Follows the sentence of the blow an enemy deals with its sack of stolen gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Then its sack bursts: the hero takes back {gold} gold.'**
+  String intentThenBursts(int gold);
+
   /// Above the holes where an enemy buries the hero's cards, on the combat board.
   ///
   /// In en, this message translates to:
@@ -2550,6 +2562,18 @@ abstract class AppLocalizations {
   /// **'The knell tolls {cards, plural, =1{after every card played} other{after {cards} cards played}}: {damage} damage at once. The count carries over between turns; after a knell, the bell stays silent until the end of the turn.'**
   String traitTollHint(int cards, int damage);
 
+  /// No description provided for @traitSackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sack'**
+  String get traitSackTitle;
+
+  /// No description provided for @traitSackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.'**
+  String get traitSackHint;
+
   /// No description provided for @sheetSummonedTitle.
   ///
   /// In en, this message translates to:
@@ -2640,6 +2664,12 @@ abstract class AppLocalizations {
   /// **'Stolen gold is lost.'**
   String get lootHint;
 
+  /// No description provided for @lootReturnedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When it dies, all this gold returns to the hero.'**
+  String get lootReturnedHint;
+
   /// No description provided for @sheetSectionTraits.
   ///
   /// In en, this message translates to:
@@ -2675,6 +2705,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'−{gold} gold'**
   String floatGoldLost(int gold);
+
+  /// No description provided for @floatGoldReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'+{gold} gold'**
+  String floatGoldReturned(int gold);
 
   /// No description provided for @intentNameDevastatingAttack.
   ///

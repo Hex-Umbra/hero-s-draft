@@ -4,6 +4,7 @@ import 'dart:ui';
 import '../../../game/systems/intent_texts.dart';
 import '../../../game/systems/phase_rules.dart';
 import '../../../game/systems/pit_rules.dart';
+import '../../../game/systems/sack_rules.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
@@ -120,6 +121,7 @@ class EnemySheetView {
             IntentTexts.targetNameOf(enemy, board, locale),
           ),
           burial: burial,
+          coins: enemy.loot,
         ),
     };
 
@@ -165,7 +167,11 @@ class EnemySheetView {
         for (final entry in [
           ?StatusReadout.ofShelter(enemy, l10n),
           ...readouts.left,
-          ...StatusReadout.ofLoot(enemy.loot, l10n),
+          ...StatusReadout.ofLoot(
+            enemy.loot,
+            l10n,
+            returned: SackRules.bears(enemy),
+          ),
         ])
           SheetEntry.of(entry, l10n),
       ],
@@ -436,8 +442,11 @@ class EnemySheetView {
         IntentFollow.drain => l10n.sheetIntentAttackDrain(value, amount),
         IntentFollow.steal => l10n.sheetIntentAttackSteal(value, amount),
         IntentFollow.cover => l10n.sheetIntentAttackCover(value, amount),
-        // `IntentTexts.finished` dit l'enterrement, en phrase à part.
-        IntentFollow.bury => l10n.sheetIntentAttack(value),
+        // `IntentTexts.finished` dit l'enterrement et le sac qui crève, en
+        // phrase à part.
+        IntentFollow.bury ||
+        IntentFollow.burst =>
+          l10n.sheetIntentAttack(value),
       };
     }
     final hits = intent.lead.effect.hits;

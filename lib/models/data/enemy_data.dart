@@ -309,7 +309,7 @@ class EnemyData implements AudioSource {
   /// (bestiaire, vague 10, A15), deux `summon` qui ne nomment pas le même invoqué
   /// et le même `max`, toutes listes comprises (A10) — les entrants d'une phase
   /// n'y comptent pas —, et un seul des deux pluriels, ou un pluriel vide.
-  /// Refuse enfin une fosse fautive (`_checkPit`), un `toll` dont `every` n'a pas
+  /// Refuse enfin une fosse ou un sac fautifs (`_checkPit`, `_checkSack`), un `toll` dont `every` n'a pas
   /// une valeur par phase, racine comprise, et un `collapse` fautif. Seul un
   /// `summonedOnly` peut ne pas écrire `intents` : le registre juge s'il est la
   /// pièce d'un `collapse` (biomes, vague 2, C2).
@@ -428,6 +428,7 @@ class EnemyData implements AudioSource {
       }
     }
     _checkPit(id, allIntents, traits);
+    _checkSack(id, allIntents, traits);
     for (final toll in traits.whereType<TollTrait>()) {
       final given = toll.every.length;
       final expected = phases.length + 1;
@@ -532,10 +533,7 @@ class EnemyData implements AudioSource {
       );
     }
     if (sizes.isNotEmpty) return;
-    final blows = [
-      for (final intent in intents) ...intent.effects,
-      for (final toll in traits.whereType<TollTrait>()) ...toll.effects,
-    ];
+    final blows = _everyEffect(intents, traits);
     final orphan = traits.any((trait) => trait is UnearthTrait)
         ? 'unearth'
         : blows.any((effect) => effect.perBuried != null)
@@ -547,6 +545,41 @@ class EnemyData implements AudioSource {
       );
     }
   }
+
+  /// Refuse un sac fautif (biomes, vague 3, E2) : sans le trait `sack`, un
+  /// `perCoin` ou un `burst_sack`, qui liraient un sac que nul ne porte ; avec
+  /// lui, aucun `steal_gold` dans [intents] pour le remplir.
+  static void _checkSack(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    final effects = _everyEffect(intents, traits);
+    if (traits.any((trait) => trait is SackTrait)) {
+      if (effects.any((effect) => effect.effect.type == 'steal_gold')) return;
+      throw FormatException(
+        '`$id` : `sack` exige un `steal_gold` dans les intentions',
+      );
+    }
+    final orphan = effects.any((effect) => effect.perCoin != null)
+        ? 'perCoin'
+        : effects.any((effect) => effect.isSackBurst)
+            ? 'burst_sack'
+            : null;
+    if (orphan != null) {
+      throw FormatException('`$id` : `$orphan` exige le trait `sack`');
+    }
+  }
+
+  /// Les effets de [intents], puis le coup d'un glas de [traits].
+  static List<EnemyEffect> _everyEffect(
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) =>
+      [
+        for (final intent in intents) ...intent.effects,
+        for (final toll in traits.whereType<TollTrait>()) ...toll.effects,
+      ];
 
   /// Les biomes de [json] (biomes, vague 1, L10) : aucun sans la clé
   /// `locations`, que le registre exige d'un ennemi ordinaire ; sinon une liste

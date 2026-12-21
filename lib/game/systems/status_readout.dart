@@ -224,7 +224,8 @@ class StatusReadout {
   /// pour la meute, la Puissance qu'elle lui donne et la phrase de son rôle,
   /// lues sur l'instance (spec P-05 vague 5, §6.3, §6.4, A23) ; pour le
   /// déterrement, son seuil à l'échelle ; pour le glas, les cartes de sa phase
-  /// et les dégâts du coup (biomes, vague 2, C1).
+  /// et les dégâts du coup (biomes, vague 2, C1) ; pour le sac, sa seule règle,
+  /// son or étant au butin ([ofLoot]).
   static List<StatusReadout> ofTraits(
     EnemyInstance enemy,
     ChargeCatalog charges,
@@ -293,6 +294,14 @@ class StatusReadout {
                   trait.cardsAt(enemy.phaseIndex),
                   enemy.effectiveEffect(effects.single).effect.value,
                 ),
+              ),
+            SackTrait() => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '👝',
+                restValue: '',
+                tone: ReadoutTone.trait,
+                title: l10n.traitSackTitle,
+                hint: l10n.traitSackHint,
               ),
           },
       ];
@@ -396,8 +405,14 @@ class StatusReadout {
     );
   }
 
-  /// Le butin d'un ennemi, l'or qu'il a volé : vide à 0.
-  static List<StatusReadout> ofLoot(int loot, AppLocalizations l10n) => [
+  /// Le butin d'un ennemi, l'or qu'il a volé : vide à 0. [returned] : il porte
+  /// un sac, et sa mort le rend au héros (biomes, vague 3, M57).
+  static List<StatusReadout> ofLoot(
+    int loot,
+    AppLocalizations l10n, {
+    bool returned = false,
+  }) =>
+      [
         if (loot > 0)
           StatusReadout(
             key: 'loot',
@@ -405,7 +420,7 @@ class StatusReadout {
             restValue: '$loot',
             tone: ReadoutTone.loot,
             title: l10n.lootTitle(loot),
-            hint: l10n.lootHint,
+            hint: returned ? l10n.lootReturnedHint : l10n.lootHint,
           ),
       ];
 

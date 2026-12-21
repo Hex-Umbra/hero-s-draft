@@ -1230,6 +1230,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentFromCoins(int value) {
+    return 'Dont $value grâce à l\'or de son sac.';
+  }
+
+  @override
+  String intentThenBursts(int gold) {
+    return 'Puis son sac crève : le héros reprend $gold or.';
+  }
+
+  @override
   String get pitTitle => 'La fosse';
 
   @override
@@ -1838,6 +1848,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get traitSackTitle => 'Sac';
+
+  @override
+  String get traitSackHint =>
+      'Il y garde l\'or volé, qui pèse dans certains de ses coups. À sa mort, tout cet or revient au héros.';
+
+  @override
   String get sheetSummonedTitle => 'Invoqué';
 
   @override
@@ -1902,6 +1919,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lootHint => 'L\'or volé est perdu.';
 
   @override
+  String get lootReturnedHint => 'À sa mort, tout cet or revient au héros.';
+
+  @override
   String get sheetSectionTraits => 'TRAITS';
 
   @override
@@ -1920,6 +1940,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String floatGoldLost(int gold) {
     return '−$gold or';
+  }
+
+  @override
+  String floatGoldReturned(int gold) {
+    return '+$gold or';
   }
 
   @override

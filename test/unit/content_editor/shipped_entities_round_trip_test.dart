@@ -75,6 +75,22 @@ void main() {
     final descriptor = kEntityDescriptors[EntityCategory.enemy]!;
     final king = {
       ...seigneurJson(),
+      'traits': [
+        {'type': 'sack'},
+        {
+          'type': 'riposte',
+          'chance': 100,
+          'effects': [
+            {
+              'type': 'apply_status',
+              'statusId': 'burn',
+              'value': 1,
+              'fixed': true,
+              'target': 'hero',
+            },
+          ],
+        },
+      ],
       'phases': [
         {
           ...(seigneurJson()['phases'] as List).single as Map<String, dynamic>,
@@ -84,6 +100,18 @@ void main() {
               'shelter': true,
               'effects': [
                 {'type': 'damage', 'value': 4, 'target': 'hero'},
+                {'type': 'steal_gold', 'value': 5, 'target': 'hero'},
+              ],
+            },
+            {
+              'effects': [
+                {
+                  'type': 'damage',
+                  'value': 4,
+                  'perCoin': 50,
+                  'target': 'hero',
+                },
+                {'type': 'burst_sack', 'target': 'self'},
               ],
             },
           ],
@@ -118,6 +146,8 @@ void main() {
       'opening',
       'cutsIntent',
       'shelter',
+      'perCoin',
+      'fixed',
       'onEnter',
       'afterTurns',
       'becomes',
