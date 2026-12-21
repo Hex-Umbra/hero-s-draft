@@ -129,7 +129,8 @@ class EnemyPhaseData {
   /// Refuse toute autre clé que [_admittedKeys], un `below` qui n'est pas un
   /// entier de 1 à 99, un `when` inconnu, un `keepStep` qui n'est pas un
   /// booléen, ou à côté d'une `opening`, un `cutsIntent` qui n'est pas un
-  /// booléen, ou sans `opening`, `intents` absente, vide ou aux
+  /// booléen, sans `opening`, ou devant une première intention qui porte
+  /// `needs`, `intents` absente, vide ou aux
   /// intentions refusées (nommées par leur indice, compté depuis 0), `opening`
   /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, ou absente à
   /// côté d'un `when: has_minion`, `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
@@ -177,6 +178,12 @@ class EnemyPhaseData {
       throw const FormatException(
         "`cutsIntent` exige `opening` : c'est elle qui remplace l'intention "
         'annoncée',
+      );
+    }
+    if (cutsIntent && opening.first.needs != null) {
+      throw const FormatException(
+        "`needs` ne va pas sur la première intention d'une `opening` que "
+        "`cutsIntent` annonce au milieu d'un tour : elle s'y perdrait aussitôt",
       );
     }
     if (when == PhaseCondition.hasMinion && opening.isEmpty) {

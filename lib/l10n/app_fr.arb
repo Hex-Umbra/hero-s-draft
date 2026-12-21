@@ -487,6 +487,7 @@
   "sheetIntentRuleTargetNext": "{first} ; sinon, {next}",
   "sheetIntentRuleTarget": "{clauses} ; sans allié, {label}.",
   "sheetPhaseNext": "Sous {below} % de ses PV, {name} : {intents}",
+  "sheetPhaseCuts": "Interrompt l'action annoncée.",
   "sheetPhaseSisters": "Sous {below} % de ses PV : {withMinion} s'il lui reste un petit, sinon {without}.",
   "sheetPhaseCurrent": "{icon} {state} : {intents}",
   "sheetPhaseSequence": "{intents}.",

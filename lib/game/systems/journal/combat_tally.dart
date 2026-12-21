@@ -65,6 +65,7 @@ class CombatTally {
   int _heroTaken = 0;
   int _heroAbsorbed = 0;
   final _Hits _other = _Hits();
+  int _ownStatusRaw = 0;
   final List<Map<String, Object?>> _cards = [];
   int _manaSpent = 0;
   String? _actingEnemyId;
@@ -117,19 +118,28 @@ class CombatTally {
   }
 
   /// Un coup reçu par le héros : à l'ennemi qui agit pendant la phase
-  /// ennemie, sinon à `other`.
+  /// ennemie, sinon à `other`. Son Feu et son Poison ([ownStatus]) y vont aussi,
+  /// et leur brut se note à part : ils n'entrent pas au pic (biomes, vague 3,
+  /// M60).
   void heroHit({
     required int raw,
     required int absorbed,
     required int hpLost,
     required bool enemyPhase,
+    bool ownStatus = false,
   }) {
     _enemyRaw += raw;
-    if (enemyPhase) _phaseRaw += raw;
+    if (ownStatus) {
+      _ownStatusRaw += raw;
+    } else if (enemyPhase) {
+      _phaseRaw += raw;
+    }
     _absorbed += absorbed;
     _heroAbsorbed += absorbed;
     final acting = _actingEnemyId;
-    final target = enemyPhase && acting != null ? _hitsOf(acting) : _other;
+    final target = enemyPhase && !ownStatus && acting != null
+        ? _hitsOf(acting)
+        : _other;
     target.raw += raw;
     target.dealt += hpLost;
     if (identical(target, _other)) _other.absorbed += absorbed;
@@ -224,6 +234,7 @@ class CombatTally {
         'dealt': _other.dealt,
         'absorbed': _other.absorbed,
       },
+      'ownStatusRaw': _ownStatusRaw,
       'cards': List.of(_cards),
       'manaSpent': _manaSpent,
     };
@@ -235,6 +246,7 @@ class CombatTally {
       ..raw = 0
       ..dealt = 0
       ..absorbed = 0;
+    _ownStatusRaw = 0;
     _cards.clear();
     _manaSpent = 0;
     _actingEnemyId = null;

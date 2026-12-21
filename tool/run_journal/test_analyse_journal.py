@@ -38,11 +38,11 @@ def fin(seq, act, node, **champs):
     return ligne(seq, "combat_end", act=act, node=node, **base)
 
 
-def tour_ennemi(seq, act, node, bruts, autre=0):
+def tour_ennemi(seq, act, node, bruts, autre=0, **champs):
     acteurs = [{"actor": "hero", "id": "paladin", "raw": 0}]
     acteurs += [{"actor": "rat", "id": f"e{i}", "raw": r} for i, r in enumerate(bruts)]
     return ligne(seq, "turn_end", act=act, node=node, side="enemies", turn=1,
-                 actors=acteurs, other={"raw": autre, "dealt": 0, "absorbed": 0})
+                 actors=acteurs, other={"raw": autre, "dealt": 0, "absorbed": 0}, **champs)
 
 
 class LectureDesLignes(unittest.TestCase):
@@ -107,6 +107,14 @@ class Combats(unittest.TestCase):
             fin(3, 1, "n1", peakRaw=9),
         )
         self.assertEqual(aj.combats_de(ev)[0].pic_brut, 9)
+
+    def test_le_feu_et_le_poison_du_heros_restent_hors_du_pic(self):
+        ev = self.evenements(
+            rencontre(1, 1, "n1", "combat", [{"id": "rat", "tier": 1, "hp": 10, "damage": 3}]),
+            tour_ennemi(2, 1, "n1", [4], autre=14, ownStatusRaw=12),
+            tour_ennemi(3, 1, "n1", [5], ownStatusRaw=0),
+        )
+        self.assertEqual(aj.combats_de(ev)[0].pic_brut, 6)
 
     def test_un_combat_sans_fin_reste_en_cours(self):
         ev = self.evenements(

@@ -13,6 +13,7 @@ import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart
 import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/services/debug_actions.dart';
+import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/game/systems/biome_rules.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/game/systems/enemy_trait_rules.dart';
@@ -868,7 +869,26 @@ void main() {
       expect(foe.charges['shock']!.state, ChargeState.brokenActive);
       expect(container.read(combatProvider).turnPhase, TurnPhase.player);
       expect(container.read(combatProvider).phaseActorIds, isNull);
-      expect(container.read(combatProvider).phaseClosing, isNull);
+      // La garde de la fermeture reste : la scène, qui attend, finit la phase.
+      expect(container.read(combatProvider).phaseClosing, isNotNull);
+    });
+
+    test('skipEnemyPhase pendant l attente de la fermeture : le Poison du heros '
+        'ne frappe pas deux fois', () {
+      final container = _startedRun();
+      addTearDown(container.dispose);
+      final combat = container.read(combatProvider.notifier);
+      combat.updateState(CombatState(enemies: [freshGoblin()]));
+      final run = container.read(runProvider.notifier);
+      run.addStatus(EffectResolver.createStatus('poison', 5, 3)!);
+      final before = run.currentState.heroStats.currentPv;
+
+      combat.startEnemyTurn();
+      expect(combat.closeEnemyPhase(), isTrue);
+      DebugActions.skipEnemyPhase(container.read);
+      combat.endEnemyTurn();
+
+      expect(run.currentState.heroStats.currentPv, before - 5);
     });
   });
 

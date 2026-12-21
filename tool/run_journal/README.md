@@ -77,7 +77,7 @@ Les cibles sont dans `tool/run_journal/difficulty_targets.json`, lues au lanceme
 
 ## Ce que mesurent le pic et l'usure
 
-- **Le pic** : le plus gros total des dégâts bruts, avant l'Armure, que le héros subit sur une seule phase ennemie, divisé par ses PV max. Le Feu et le Poison du héros restent hors du pic, dans `other` : depuis la `0.7.3`, ils tombent à la fin de la phase ennemie, sur l'Armure qui lui reste, et se lisent dans le `turn_end` des ennemis ; avant, à l'ouverture du tour du héros, dans le sien.
+- **Le pic** : le plus gros total des dégâts bruts, avant l'Armure, que le héros subit sur une seule phase ennemie, divisé par ses PV max. Le Feu et le Poison du héros restent hors du pic, dans `other` : depuis la `0.7.3`, ils tombent à la fin de la phase ennemie, sur l'Armure qui lui reste, et se lisent dans le `turn_end` des ennemis, où `ownStatusRaw` redit leur part de `other.raw`, que la page retire du pic ; avant, à l'ouverture du tour du héros, dans le sien.
 - **L'usure** : brute, la somme des PV perdus sous les coups après l'Armure, sans retirer les soins. Les PV payés pour une carte (`consumeResource`) n'usent pas : ils se notent à part (cellule `paid`, sans cible). L'usure nette d'avant, soins déduits, reste en cellule `net`, sans cible.
 
 L'économie n'a pas de cible : ses valeurs sont affichées sans verdict.

@@ -2221,6 +2221,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get sheetPhaseCuts => 'Interrompt l\'action annoncée.';
+
+  @override
   String sheetPhaseSisters(int below, String withMinion, String without) {
     return 'Sous $below % de ses PV : $withMinion s\'il lui reste un petit, sinon $without.';
   }

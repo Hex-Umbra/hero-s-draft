@@ -2979,6 +2979,12 @@ abstract class AppLocalizations {
   /// **'Below {below}% of its HP, {name}: {intents}'**
   String sheetPhaseNext(int below, String name, String intents);
 
+  /// Follows the line of an enemy's next phase, in its sheet, when entering that phase replaces the intent it has announced.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupts the announced action.'**
+  String get sheetPhaseCuts;
+
   /// Sheet line of two phases at the same threshold: the bare names of what each one opens with.
   ///
   /// In en, this message translates to:

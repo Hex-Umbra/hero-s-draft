@@ -300,8 +300,9 @@ class EnemySheetView {
   /// En rage : … » ; puis, s'il en a une devant lui, la suivante seule,
   /// « Sous 50 % de ses PV, la rage : … » — une ligne par seuil : de deux phases
   /// sœurs, ce qui ouvre chacune, « Sous 50 % de ses PV : Festin s'il lui reste un
-  /// petit, sinon Morsure furieuse. » (vague 10, A16, A39). Une phase muette n'en
-  /// écrit pas (A37).
+  /// petit, sinon Morsure furieuse. » (vague 10, A16, A39). Si elle coupe
+  /// l'intention annoncée, la ligne le dit (biomes, vague 3, M58). Une phase
+  /// muette n'en écrit pas (A37).
   static List<String> _phaseLines(
     EnemyInstance enemy,
     AppLocalizations l10n,
@@ -310,6 +311,11 @@ class EnemySheetView {
     final phases = enemy.data.phases;
     final index = enemy.phaseIndex;
     final next = PhaseRules.ahead(enemy).firstOrNull;
+    final hasSister =
+        next != null && phases[next - 1].when == PhaseCondition.hasMinion;
+    final cuts = next != null &&
+        phases[next - 1].cutsIntent &&
+        (!hasSister || phases[next].cutsIntent);
     return [
       if (index > 0 && !phases[index - 1].isMute)
         l10n.sheetPhaseCurrent(
@@ -318,17 +324,20 @@ class EnemySheetView {
           _phaseIntents(enemy, index, l10n, locale),
         ),
       if (next != null && !phases[next - 1].isMute)
-        phases[next - 1].when == PhaseCondition.hasMinion
-            ? l10n.sheetPhaseSisters(
-                phases[next - 1].below,
-                _openingName(enemy, next, l10n),
-                _openingName(enemy, next + 1, l10n),
-              )
-            : l10n.sheetPhaseNext(
-                phases[next - 1].below,
-                phases[next - 1].nameOf(locale),
-                _phaseIntents(enemy, next, l10n, locale),
-              ),
+        [
+          hasSister
+              ? l10n.sheetPhaseSisters(
+                  phases[next - 1].below,
+                  _openingName(enemy, next, l10n),
+                  _openingName(enemy, next + 1, l10n),
+                )
+              : l10n.sheetPhaseNext(
+                  phases[next - 1].below,
+                  phases[next - 1].nameOf(locale),
+                  _phaseIntents(enemy, next, l10n, locale),
+                ),
+          if (cuts) l10n.sheetPhaseCuts,
+        ].join(' '),
     ];
   }
 

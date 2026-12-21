@@ -165,6 +165,9 @@ void main() {
       intent([blow(5)]),
       intent([blow(9)]),
     ];
+    final hidden = [
+      for (final i in plain) {...i, 'shelter': true},
+    ];
     // (cas, fichier, clé nommée, raison).
     final cases = <(String, Map<String, dynamic>, String, String)>[
       // bury : un complément de coup.
@@ -373,6 +376,34 @@ void main() {
         'cutsIntent',
         '`opening`',
       ),
+      (
+        'cutsIntent vers un coup qui a besoin d Armure',
+        enemy(phases: [
+          phase(plain, cutsIntent: true, opening: [
+            {
+              ...intent([blow(3)]),
+              'needs': 'armor',
+              'broken_fr': 'Brisé !',
+              'broken_en': 'Broken!',
+            },
+          ]),
+        ]),
+        'needs',
+        '`cutsIntent`',
+      ),
+      // shelter : jamais toute une liste, l'ouverture à part.
+      for (final (where, json) in [
+        ('`porteur_test`', enemy(intents: hidden)),
+        (
+          '`phases[0]`',
+          enemy(phases: [
+            phase(hidden, opening: [
+              intent([blow(3)]),
+            ]),
+          ]),
+        ),
+      ])
+        ('un cycle tout a l abri : $where', json, 'shelter', where),
       (
         'keepStep avec une ouverture',
         enemy(phases: [

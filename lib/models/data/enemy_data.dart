@@ -773,8 +773,16 @@ class EnemyData implements AudioSource {
   /// sur une partie seulement des intentions, deux conditions différentes
   /// (bestiaire, vague 8, A8), `when` sur la dernière, ou absente d'une
   /// autre ; `skipUnless` hors d'un cycle, ou sur toutes ses intentions (vague
-  /// 10, A22). [where] nomme l'ennemi, et la phase s'il y a lieu.
+  /// 10, A22) ; enfin une liste toute à l'abri (biomes, vague 3) : rien ne
+  /// blesserait plus son porteur. [where] nomme l'ennemi, et la phase s'il y a
+  /// lieu.
   static void _checkIntentMode(String where, List<EnemyIntent> intents) {
+    if (intents.every((intent) => intent.shelter)) {
+      throw FormatException(
+        '$where : une intention sans `shelter` au moins est exigée, hors de '
+        "l'ouverture : rien ne blesserait jamais son porteur",
+      );
+    }
     final weighted = intents.where((intent) => intent.weight != null).length;
     final conditional = intents.where((intent) => intent.when != null).length;
     final skippable = intents.where((intent) => intent.skipUnless != null).length;

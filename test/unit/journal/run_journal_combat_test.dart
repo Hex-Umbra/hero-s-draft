@@ -504,6 +504,8 @@ void main() {
         ofType('turn_end').last['other'],
         {'raw': 20, 'dealt': 6, 'absorbed': 3},
       );
+      // Sa part à part, que la page retire du pic : par camp, 0 hors d'elle.
+      expect([for (final e in ofType('turn_end')) e['ownStatusRaw']], [0, 20]);
       final end = ofType('combat_end').single;
       expect(end['outcome'], 'defeat');
       expect(end['hpLost'], 6);
