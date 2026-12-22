@@ -1,6 +1,6 @@
 # Brief — Le Forçat (forcat, tier 1)
 
-**État :** **livré le 21/12/2026, design et taille validés par le propriétaire** : la graine 65026 du tour 1, retouchée par le code (la marque, les cicatrices, la peau hâlée, la chaîne éclaircie), à `H6` : `forcat.aseprite` à 153 × 286, la créature 145 × 270. Reste, si le propriétaire le veut : la retouche à la main (étape 9), et l'export en jeu (une vague).
+**État :** **En jeu depuis la vague 3 des biomes (`0.7.3`).** **livré le 21/12/2026, design et taille validés par le propriétaire** : la graine 65026 du tour 1, retouchée par le code (la marque, les cicatrices, la peau hâlée, la chaîne éclaircie), à `H6` : `forcat.aseprite` à 153 × 286, la créature 145 × 270. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
 
 ## 1. Identité
 

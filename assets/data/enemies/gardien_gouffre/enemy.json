@@ -1,0 +1,270 @@
+{
+  "id": "gardien_gouffre",
+  "name_en": "Chasm Warden",
+  "name_fr": "Gardien du gouffre",
+  "boss": "dungeon",
+  "maxHp": 50,
+  "baseDamage": 3,
+  "spritePath": "assets/data/enemies/gardien_gouffre/sprite.png",
+  "shadowPath": "assets/data/enemies/gardien_gouffre/sprite_shadow.png",
+  "headPath": "assets/data/enemies/gardien_gouffre/head.png",
+  "intents": [
+    {
+      "name_fr": "Griffe",
+      "name_en": "Claw",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Fouet de flammes",
+      "name_en": "Flame Whip",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 3,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "burn",
+          "value": 1,
+          "fixed": true,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 75,
+      "keepStep": true,
+      "icon": "🔥",
+      "name_fr": "le premier cran",
+      "name_en": "the first notch",
+      "state_fr": "Porte : 1 cran",
+      "state_en": "Gate: 1 notch",
+      "shout_fr": "La porte s'entrouvre !",
+      "shout_en": "The gate cracks open!",
+      "spritePath": "assets/data/enemies/gardien_gouffre/sprite_cran_1.png",
+      "shadowPath": "assets/data/enemies/gardien_gouffre/sprite_cran_1_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Griffe",
+          "name_en": "Claw",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 4,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Fouet de flammes",
+          "name_en": "Flame Whip",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 3,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "burn",
+              "value": 1,
+              "fixed": true,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 50,
+      "keepStep": true,
+      "icon": "🔥",
+      "name_fr": "le deuxième cran",
+      "name_en": "the second notch",
+      "state_fr": "Porte : 2 crans",
+      "state_en": "Gate: 2 notches",
+      "shout_fr": "La porte cède !",
+      "shout_en": "The gate gives way!",
+      "spritePath": "assets/data/enemies/gardien_gouffre/sprite_cran_2.png",
+      "shadowPath": "assets/data/enemies/gardien_gouffre/sprite_cran_2_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Griffe",
+          "name_en": "Claw",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 4,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Fouet de flammes",
+          "name_en": "Flame Whip",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 3,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "burn",
+              "value": 2,
+              "fixed": true,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 25,
+      "keepStep": true,
+      "icon": "🔥",
+      "name_fr": "le troisième cran",
+      "name_en": "the third notch",
+      "state_fr": "Porte : 3 crans",
+      "state_en": "Gate: 3 notches",
+      "shout_fr": "Les Enfers s'ouvrent !",
+      "shout_en": "Hell opens!",
+      "spritePath": "assets/data/enemies/gardien_gouffre/sprite_cran_3.png",
+      "shadowPath": "assets/data/enemies/gardien_gouffre/sprite_cran_3_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Griffe",
+          "name_en": "Claw",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 4,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Fouet de flammes",
+          "name_en": "Flame Whip",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 3,
+              "target": "hero"
+            },
+            {
+              "type": "apply_status",
+              "statusId": "burn",
+              "value": 3,
+              "fixed": true,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "riposte",
+      "chance": 100,
+      "perPhase": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "burn",
+          "value": 1,
+          "fixed": true,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "pieces": [
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_margelle.png",
+      "layer": "behind",
+      "ground": 100
+    },
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_feu.png",
+      "layer": "behind",
+      "ground": 100
+    },
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_fut.png",
+      "layer": "behind",
+      "ground": 100
+    },
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_anneau_3.png",
+      "layer": "behind",
+      "ground": 100,
+      "phases": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_anneau_2.png",
+      "layer": "behind",
+      "ground": 100,
+      "phases": [
+        0,
+        1
+      ]
+    },
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_anneau_1.png",
+      "layer": "behind",
+      "ground": 100,
+      "phases": [
+        0
+      ]
+    },
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_flammes_1.png",
+      "layer": "behind",
+      "ground": 100,
+      "phases": [
+        1
+      ]
+    },
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_flammes_2.png",
+      "layer": "behind",
+      "ground": 100,
+      "phases": [
+        2
+      ]
+    },
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_flammes_3.png",
+      "layer": "behind",
+      "ground": 100,
+      "phases": [
+        3
+      ]
+    },
+    {
+      "path": "assets/data/enemies/gardien_gouffre/puits_ilot.png",
+      "layer": "behind",
+      "ground": 100
+    }
+  ]
+}

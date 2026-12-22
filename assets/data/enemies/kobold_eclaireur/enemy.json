@@ -8,7 +8,7 @@
   "shadowPath": "assets/data/enemies/kobold_eclaireur/sprite_shadow.png",
   "facing": "left",
   "tier": 1,
-  "locations": ["forest"],
+  "locations": ["dungeon"],
   "critChance": 5,
   "intents": [
     {

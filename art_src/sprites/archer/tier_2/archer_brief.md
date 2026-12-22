@@ -1,6 +1,6 @@
 # Brief — Archer (archer, tier 2)
 
-**État :** le 21/12/2026, le propriétaire fait de l'Arbalétrier **un archer**, renommé Archer, famille `archer` : Z-Image ne comprend pas l'arbalète (six tours en deux briefs, puis une esquisse repeinte). Les deux versions à l'arbalète sont aux archives ([en travers](../../../archives/sprites/arbaletrier/tier_2/2026-12-21_arbalete_en_travers/arbaletrier_brief.md), [esquissée](../../../archives/sprites/arbaletrier/tier_2/2026-12-21_arbalete_esquissee/arbaletrier_brief.md)). Le garde, sa tenue et ses couleurs restent ; l'archer est la graine 495463 du premier tour ; **design et taille validés le 21/12/2026,** 160 × 270.
+**État :** **En jeu depuis la vague 3 des biomes (`0.7.3`).** le 21/12/2026, le propriétaire fait de l'Arbalétrier **un archer**, renommé Archer, famille `archer` : Z-Image ne comprend pas l'arbalète (six tours en deux briefs, puis une esquisse repeinte). Les deux versions à l'arbalète sont aux archives ([en travers](../../../archives/sprites/arbaletrier/tier_2/2026-12-21_arbalete_en_travers/arbaletrier_brief.md), [esquissée](../../../archives/sprites/arbaletrier/tier_2/2026-12-21_arbalete_esquissee/arbaletrier_brief.md)). Le garde, sa tenue et ses couleurs restent ; l'archer est la graine 495463 du premier tour ; **design et taille validés le 21/12/2026,** 160 × 270.
 
 ## 1. Identité
 

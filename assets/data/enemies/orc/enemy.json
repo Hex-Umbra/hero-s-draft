@@ -7,7 +7,7 @@
   "spritePath": "assets/data/enemies/orc/sprite.png",
   "shadowPath": "assets/data/enemies/orc/sprite_shadow.png",
   "tier": 3,
-  "locations": ["forest"],
+  "locations": ["dungeon"],
   "critChance": 15,
   "intents": [
     { "effects": [{ "type": "damage", "value": 8, "target": "hero" }] },

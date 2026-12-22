@@ -1,6 +1,6 @@
 # Brief — Le Gardien du gouffre (gardien_gouffre, boss)
 
-**État :** livré — design, taille (460 pixels), quatre niveaux de feu et puits **validés par le propriétaire le 21/12/2026**, dans l'arène du Donjon.
+**État :** **En jeu depuis la vague 3 des biomes (`0.7.3`).** livré — design, taille (460 pixels), quatre niveaux de feu et puits **validés par le propriétaire le 21/12/2026**, dans l'arène du Donjon.
 
 ## 1. Identité
 

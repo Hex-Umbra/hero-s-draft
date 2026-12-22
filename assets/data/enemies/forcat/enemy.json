@@ -1,0 +1,42 @@
+{
+  "id": "forcat",
+  "name_en": "Convict",
+  "name_fr": "Forçat",
+  "name_plural_en": "convicts",
+  "name_plural_fr": "forçats",
+  "maxHp": 24,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/forcat/sprite.png",
+  "shadowPath": "assets/data/enemies/forcat/sprite_shadow.png",
+  "tier": 1,
+  "locations": [
+    "dungeon"
+  ],
+  "critChance": 5,
+  "intents": [
+    {
+      "name_fr": "Coup de chaîne",
+      "name_en": "Chain Lash",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Rage",
+      "name_en": "Rage",
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "might",
+          "value": 2,
+          "duration": 99,
+          "target": "self"
+        }
+      ]
+    }
+  ]
+}

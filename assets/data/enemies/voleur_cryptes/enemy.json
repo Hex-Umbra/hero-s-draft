@@ -8,7 +8,7 @@
   "shadowPath": "assets/data/enemies/voleur_cryptes/sprite_shadow.png",
   "facing": "left",
   "tier": 2,
-  "locations": ["forest", "graveyard"],
+  "locations": ["forest", "graveyard", "dungeon"],
   "critChance": 10,
   "intents": [
     {

@@ -1,6 +1,6 @@
 # Brief — Le Hobgobelin pillard (boss du Donjon)
 
-**État :** **livré.** Design et taille validés par le propriétaire le 21/12/2026, à 420 pixels ; le sac, en quatre états, validé le même jour (le crevé : A, éventré). La suite, l'ennemi jouable, est une autre demande.
+**État :** **En jeu depuis la vague 3 des biomes (`0.7.3`).** **livré.** Design et taille validés par le propriétaire le 21/12/2026, à 420 pixels ; le sac, en quatre états, validé le même jour (le crevé : A, éventré).
 
 ## 1. Identité
 

@@ -1,0 +1,37 @@
+{
+  "id": "coffre_mimique",
+  "name_en": "Mimic Chest",
+  "name_fr": "Coffre mimique",
+  "maxHp": 26,
+  "baseDamage": 8,
+  "spritePath": "assets/data/enemies/coffre_mimique/sprite.png",
+  "shadowPath": "assets/data/enemies/coffre_mimique/sprite_shadow.png",
+  "tier": 1,
+  "locations": [
+    "dungeon"
+  ],
+  "critChance": 5,
+  "intents": [
+    {
+      "name_fr": "Gueule ouverte",
+      "name_en": "Gaping Maw",
+      "effects": [
+        {
+          "type": "wind_up",
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Morsure",
+      "name_en": "Bite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 8,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}
