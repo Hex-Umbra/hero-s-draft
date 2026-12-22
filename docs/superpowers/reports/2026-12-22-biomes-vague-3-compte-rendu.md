@@ -76,7 +76,7 @@ Chacun est expliqué, avec ses autres options et ce qu'il coûte à renverser, a
 
 ## 3. Les tests manuels
 
-[Le cahier](2026-12-22-biomes-vague-3-tests-manuels.md) : un parcours court de dix étapes, 25 étapes par sujet, dix points à juger. Non joué à ce jour par le propriétaire. **Jamais essayés par un agent** (🆕) : le Pillard sans or à voler, l'Armure contre le Poison à l'acte 1, le Geôlier et son coup, le regard au Cimetière, l'élite de l'acte 8, un boss sans tricher, le son, Windows, l'acte 3 en anglais.
+[Le cahier](2026-12-22-biomes-vague-3-tests-manuels.md) : un parcours court de dix étapes, 25 étapes par sujet, dix points à juger. Validé en bloc par le propriétaire le 22/12 (mécaniques, boss, créatures) ; reste le nouveau décor du Donjon, à voir en jeu. **Jamais essayés par un agent** (🆕) : le Pillard sans or à voler, l'Armure contre le Poison à l'acte 1, le Geôlier et son coup, le regard au Cimetière, l'élite de l'acte 8, un boss sans tricher, le son, Windows, l'acte 3 en anglais.
 
 ## 4. Trouvé périmé, et pour la file
 
