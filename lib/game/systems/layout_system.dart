@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart' hide Image;
 import '../components/card_component.dart';
 import '../components/entities/bone_card.dart';
 import '../components/entities/enemy_card.dart';
+import '../../models/data/sprite_facing.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
+import 'enemy_gaze.dart';
 import 'ornament_layout.dart';
 
 /// L'échange de la sélection du champion (spec P-05 vague 7, B4, B12) : les
@@ -16,7 +18,14 @@ class EnemySwap {
 
   final List<EnemyCard> from;
   double progress = 0;
+
+  /// Où chacun regarde au départ et à l'arrivée, que l'arc fige à la première
+  /// image (biomes, vague 3, M71) : les deux dispositions ne bougent plus.
+  ({Gazes from, Gazes to})? gazes;
 }
+
+/// Où regarde chaque ennemi d'une disposition.
+typedef Gazes = Map<EnemyCard, SpriteFacing>;
 
 class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
   void layoutHand() {
@@ -80,11 +89,40 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
   /// neuves jusqu'à la fin du combat, boss mort compris.
   bool _bossFight = false;
 
+  /// L'échange en cours, s'il porte sur [enemyCards] ; nul hors de lui.
+  EnemySwap? _runningSwap(List<EnemyCard> enemyCards) {
+    final swap = game.enemySwap;
+    return swap != null &&
+            swap.progress < 1 &&
+            swap.from.length == enemyCards.length &&
+            enemyCards.every(swap.from.contains)
+        ? swap
+        : null;
+  }
+
+  /// Où regardent [cards], rangés dans cet ordre, chacun venant de [current].
+  Gazes _gazesIn(
+    List<EnemyCard> cards,
+    SpriteFacing? Function(EnemyCard enemy) current,
+  ) {
+    final boss = cards.indexWhere((enemy) => enemy.holdsCenter);
+    return Map.fromIterables(
+      cards,
+      boardGazes(
+        [for (final enemy in cards) enemy.drawnFacing],
+        current: [for (final enemy in cards) current(enemy)],
+        boss: boss < 0 ? null : boss,
+      ),
+    );
+  }
+
   /// Pose les ennemis sur l'arc (spec P-05 vague 3 bis, §5.3) : leurs pieds,
   /// le facteur commun `k`, le rang de profondeur de chacun (A6). Tant qu'un
   /// boss vit, il tient le centre et les autres se rangent autour de lui
-  /// (bestiaire, vague 10, A31) ; [resized] vrai, l'écran a changé : chacun
-  /// saute à sa place. Le seul écrivain de la place d'un ennemi.
+  /// (bestiaire, vague 10, A31). Le sens de chacun se lit d'abord, à son rang
+  /// (biomes, vague 3, M63) : les étendues, puis les places, en suivent.
+  /// [resized] vrai, l'écran a changé : chacun saute à sa place. Le seul
+  /// écrivain de la place et du sens d'un ennemi.
   void repositionEnemies({bool resized = false}) {
     _placeBones(resized: resized);
     final enemyCards = [
@@ -98,13 +136,16 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     }
 
     final unit = game.boardUnit;
-    ArcPlacement placeAll(List<EnemyCard> cards) {
+    ArcPlacement placeAll(List<EnemyCard> cards, Gazes gazes) {
       final entities = [
-        for (final enemy in cards)
+        for (final (enemy, metrics) in [
+          for (final enemy in cards)
+            (enemy, enemy.metricsLooking(gazes[enemy]!)),
+        ])
           ArcEntity(
-            left: enemy.metrics.left.toDouble(),
-            right: enemy.metrics.right.toDouble(),
-            height: enemy.metrics.height.toDouble(),
+            left: metrics.left.toDouble(),
+            right: metrics.right.toDouble(),
+            height: metrics.height.toDouble(),
             stack: enemy.arcStack,
             scale: enemy.growth,
           ),
@@ -127,20 +168,26 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
             );
     }
 
-    final placement = placeAll(enemyCards);
+    final swap = _runningSwap(enemyCards);
+    if (swap != null && swap.gazes == null) {
+      final from = _gazesIn(swap.from, (enemy) => enemy.gaze);
+      swap.gazes =
+          (from: from, to: _gazesIn(enemyCards, (enemy) => from[enemy]));
+    }
+    final gazes =
+        swap?.gazes!.to ?? _gazesIn(enemyCards, (enemy) => enemy.gaze);
+    final placement = placeAll(enemyCards, gazes);
     if (enemyCards.any((enemy) => enemy.holdsCenter)) _bossFight = true;
     var places = placement.feet;
     var k = placement.k;
 
     // Pendant l'échange, chacun glisse de sa place dans l'ordre du départ à
-    // la sienne dans l'ordre de l'état.
-    final swap = game.enemySwap;
-    if (swap != null &&
-        swap.progress < 1 &&
-        swap.from.length == enemyCards.length &&
-        enemyCards.every(swap.from.contains)) {
-      final from = placeAll(swap.from);
+    // la sienne dans l'ordre de l'état, et se tourne au milieu du trajet.
+    var shown = gazes;
+    if (swap != null) {
+      final from = placeAll(swap.from, swap.gazes!.from);
       final p = swap.progress;
+      if (p < 0.5) shown = swap.gazes!.from;
       places = [
         for (var i = 0; i < enemyCards.length; i++)
           Offset.lerp(
@@ -156,11 +203,13 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     final ranks = depthRanks([for (final feet in places) feet.dy]);
     for (var i = 0; i < enemyCards.length; i++) {
       final feet = unit.toScreen(places[i], screenWidth: game.size.x);
-      enemyCards[i].place(
-        Vector2(feet.dx, feet.dy),
-        depth: ranks[i],
-        glide: _bossFight && !resized,
-      );
+      enemyCards[i]
+        ..look(shown[enemyCards[i]]!)
+        ..place(
+          Vector2(feet.dx, feet.dy),
+          depth: ranks[i],
+          glide: _bossFight && !resized,
+        );
     }
 
     // Le plateau vient de changer sous un pointeur peut-être immobile :

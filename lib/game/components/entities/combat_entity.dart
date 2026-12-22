@@ -34,7 +34,7 @@ class OrnamentLayer extends PositionComponent with HasVisibility {
 abstract class CombatEntity extends PositionComponent
     with HasGameReference<HerosDraftGame> {
   CombatEntity({required SpriteMetrics metrics})
-      : _metrics = metrics,
+      : _drawnMetrics = metrics,
         ornaments = OrnamentLayer(
           position: Vector2(metrics.feetX.toDouble(), metrics.top.toDouble()),
         ),
@@ -64,14 +64,22 @@ abstract class CombatEntity extends PositionComponent
   static const Offset _markArmorText = Offset(-70, 30);
   static const Offset _markHpText = Offset(40, -10);
 
-  /// Les mesures de la créature montrée : tout ce qui se cale sur elle —
-  /// couronne, pile, boîte, masque, contour — les relit à chaque usage, si
-  /// bien qu'une créature remplacée (`wearSprite`) les déplace toutes.
-  SpriteMetrics get metrics => _metrics;
-  SpriteMetrics _metrics;
+  /// Les mesures de la créature montrée, retournées avec elle : tout ce qui se
+  /// cale sur elle — couronne, pile, boîte, masque, contour — les relit à
+  /// chaque usage, si bien qu'une créature remplacée (`wearSprite`) les déplace toutes.
+  SpriteMetrics get metrics => metricsWhen(mirrored: _mirrored);
+
+  /// Celles de la même créature, à l'endroit ou en miroir.
+  SpriteMetrics metricsWhen({required bool mirrored}) =>
+      mirrored ? _drawnMetrics.mirrored : _drawnMetrics;
+  SpriteMetrics _drawnMetrics;
+  bool _mirrored = false;
 
   final OrnamentLayer ornaments;
-  late final SilhouetteFx silhouette;
+  SilhouetteFx get silhouette => _silhouette!;
+
+  /// Nulle jusqu'à [mountSilhouette], qui précède `isLoaded`.
+  SilhouetteFx? _silhouette;
 
   String get spritePath;
   String get shadowPath;
@@ -96,10 +104,11 @@ abstract class CombatEntity extends PositionComponent
   /// Pose la créature et le calque des ornements : la première chose que fait
   /// le `onLoad` d'une entité.
   void mountSilhouette() {
-    silhouette = SilhouetteFx(
+    _silhouette = SilhouetteFx(
       creature: Sprite(game.images.fromCache(spritePath)),
       shadow: Sprite(game.images.fromCache(shadowPath)),
       metrics: metrics,
+      mirrored: _mirrored,
     );
     addAll([silhouette, ornaments]);
   }
@@ -111,7 +120,28 @@ abstract class CombatEntity extends PositionComponent
   /// neuve. Le composant demeure, et avec lui survol, fiche et animations.
   /// Seul le héros ne s'en sert pas.
   void wearSprite(SpriteMetrics metrics) {
-    _metrics = metrics;
+    _drawnMetrics = metrics;
+    _fitCanvas();
+    // Non montée, elle le sera avec la créature neuve.
+    _silhouette?.wear(
+      creature: Sprite(game.images.fromCache(spritePath)),
+      shadow: Sprite(game.images.fromCache(shadowPath)),
+      metrics: this.metrics,
+    );
+  }
+
+  /// Retourne la créature en miroir, ou la remet à l'endroit (biomes, vague 3,
+  /// M63), sur les mêmes pieds : ses mesures la suivent, ses ornements ne se
+  /// retournent pas.
+  void turnSprite({required bool mirrored}) {
+    if (mirrored == _mirrored) return;
+    _mirrored = mirrored;
+    _fitCanvas();
+    _silhouette?.turn(metrics, mirrored: mirrored);
+  }
+
+  /// La taille, l'ancre et la couronne, celles des [metrics].
+  void _fitCanvas() {
     size = Vector2(
       metrics.canvasWidth.toDouble(),
       metrics.canvasHeight.toDouble(),
@@ -122,13 +152,6 @@ abstract class CombatEntity extends PositionComponent
     );
     ornaments.position =
         Vector2(metrics.feetX.toDouble(), metrics.top.toDouble());
-    // Non chargée, l'entité montera la créature neuve à son chargement.
-    if (!isLoaded) return;
-    silhouette.wear(
-      creature: Sprite(game.images.fromCache(spritePath)),
-      shadow: Sprite(game.images.fromCache(shadowPath)),
-      metrics: metrics,
-    );
   }
 
   String get activeLocale {

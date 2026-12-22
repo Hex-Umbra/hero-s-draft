@@ -15,6 +15,7 @@ import '../../models/data/passive_data.dart';
 import '../../models/data/relic_data.dart';
 import '../../models/data/signature_data.dart';
 import '../../models/data/signature_evolution_data.dart';
+import '../../models/data/sprite_facing.dart';
 import '../../models/data/stat_rule.dart';
 import '../../models/data/target_selector.dart';
 import '../../models/enemy_intent.dart';
@@ -715,6 +716,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     },
     // Ce qu'un ennemi porte : la table du modele, lue une fois (A14).
     enumKeys: {
+      // Où regarde le sprite de la racine, et celui d'une phase.
+      'facing': _names(SpriteFacing.values),
+      'phases[].facing': _names(SpriteFacing.values),
       // Les listes d'intentions valent sous la racine, sous chaque phase
       // (`phases[].intents[]`, A31) et dans son ouverture (bestiaire, vague 10,
       // A17) : une même table, trois chemins.

@@ -6,6 +6,7 @@
   "baseDamage": 6,
   "spritePath": "assets/data/enemies/voleur_cryptes/sprite.png",
   "shadowPath": "assets/data/enemies/voleur_cryptes/sprite_shadow.png",
+  "facing": "left",
   "tier": 2,
   "locations": ["forest", "graveyard"],
   "critChance": 10,

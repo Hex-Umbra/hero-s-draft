@@ -6,6 +6,7 @@
   "baseDamage": 2,
   "spritePath": "assets/data/enemies/crane_mordeur/sprite.png",
   "shadowPath": "assets/data/enemies/crane_mordeur/sprite_shadow.png",
+  "facing": "left",
   "tier": 1,
   "locations": ["graveyard"],
   "critChance": 5,

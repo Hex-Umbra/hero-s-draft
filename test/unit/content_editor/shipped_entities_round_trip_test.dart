@@ -75,6 +75,7 @@ void main() {
     final descriptor = kEntityDescriptors[EntityCategory.enemy]!;
     final king = {
       ...seigneurJson(),
+      'facing': 'left',
       'traits': [
         {'type': 'sack'},
         {
@@ -146,6 +147,7 @@ void main() {
       'skipUnless',
       'opening',
       'cutsIntent',
+      'facing',
       'shelter',
       'perCoin',
       'fixed',

@@ -7,6 +7,7 @@ import 'package:flutter/animation.dart' show Curve, Curves;
 import '../../../models/combat_state.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
+import '../../../models/data/sprite_facing.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../services/audio/game_moment.dart';
@@ -15,12 +16,14 @@ import '../../systems/armor_veil.dart';
 import '../../systems/board_unit.dart';
 import '../../systems/cancel_rules.dart';
 import '../../systems/champion_reveal.dart';
+import '../../systems/enemy_gaze.dart';
 import '../../systems/hud_layout.dart';
 import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/phase_rules.dart';
 import '../../systems/sack_rules.dart';
+import '../../systems/sprite_metrics.dart';
 import '../../systems/status_readout.dart';
 import '../visual_effects/board_shout.dart';
 import '../visual_effects/champion_aura.dart';
@@ -92,6 +95,25 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   String get spritePath => data.spriteAt(_shownPhase).spritePath;
   @override
   String get shadowPath => data.spriteAt(_shownPhase).shadowPath;
+
+  /// Où regarde le sprite montré, tel qu'il est dessiné.
+  SpriteFacing get drawnFacing => data.facingAt(_shownPhase);
+
+  /// Où l'ennemi regarde (biomes, vague 3, M63) ; nul jusqu'à sa première place
+  /// sur l'arc.
+  SpriteFacing? get gaze => _gaze;
+  SpriteFacing? _gaze;
+
+  /// Ses mesures s'il regardait vers [gaze].
+  SpriteMetrics metricsLooking(SpriteFacing gaze) =>
+      metricsWhen(mirrored: isMirrored(drawnFacing, gaze));
+
+  /// Le tourne vers [gaze], d'un coup. `LayoutSystem.repositionEnemies` est le
+  /// seul à l'appeler.
+  void look(SpriteFacing gaze) {
+    _gaze = gaze;
+    turnSprite(mirrored: isMirrored(drawnFacing, gaze));
+  }
 
   String get id => instance.id;
   EnemyData get data => instance.data;
@@ -608,8 +630,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   }
 
   /// La créature de la phase montrée prend la place de l'autre, sur les mêmes
-  /// pieds, et l'arc se replace (A13, B104, B184) : ses métriques changent
-  /// la couronne, donc la barre, l'encoche, les statuts, le masque et le
+  /// pieds, et l'arc se replace, son sens relu (A13, B104, B184, M63) : ses
+  /// métriques changent la couronne, donc la barre, l'encoche, les statuts, le masque et le
   /// contour ; la fiche ouverte suit par le rectangle que l'arc réémet.
   /// L'arc pose l'échelle neuve d'un coup : l'ennemi garde celle qui se
   /// voyait, pour aller à la neuve sans saut.

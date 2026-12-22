@@ -6,6 +6,7 @@
   "baseDamage": 10,
   "spritePath": "assets/data/enemies/squelette_faucheuse/sprite.png",
   "shadowPath": "assets/data/enemies/squelette_faucheuse/sprite_shadow.png",
+  "facing": "left",
   "tier": 3,
   "locations": ["graveyard"],
   "critChance": 15,

@@ -6,6 +6,7 @@ import '../enemy_trait.dart';
 import 'enemy_collapse.dart';
 import 'enemy_hatching.dart';
 import 'enemy_phase_data.dart';
+import 'sprite_facing.dart';
 
 /// L'invocation résolue d'un invocateur (spec P-05 vague 5, A15) : l'ennemi
 /// qu'il invoque, et le plus d'invoqués vivants.
@@ -34,6 +35,10 @@ class EnemyData implements AudioSource {
   /// dans son contour. Obligatoire dans `enemy.json` ; la valeur par défaut ne
   /// sert qu'aux constructions écrites en code.
   final String shadowPath;
+
+  /// Où regarde son sprite, la clé `facing` (biomes, vague 3, M63) ; de face
+  /// sans elle, et jamais retourné.
+  final SpriteFacing facing;
 
   /// La pièce de son sprite qui balance, une cloche, et le corps sans elle
   /// (biomes, vague 2, C46) : deux images au cadre du sprite, les clés
@@ -120,6 +125,7 @@ class EnemyData implements AudioSource {
     required this.baseDamage,
     required this.spritePath,
     this.shadowPath = '',
+    this.facing = SpriteFacing.front,
     this.swing,
     this.tier = 1,
     this.critChance = 0,
@@ -155,6 +161,7 @@ class EnemyData implements AudioSource {
         baseDamage = source.baseDamage,
         spritePath = source.spritePath,
         shadowPath = source.shadowPath,
+        facing = source.facing,
         swing = source.swing,
         tier = source.tier,
         critChance = source.critChance,
@@ -218,6 +225,15 @@ class EnemyData implements AudioSource {
       }
     }
     return (spritePath: spritePath, shadowPath: shadowPath);
+  }
+
+  /// Où regarde le sprite de la phase [phase] (biomes, vague 3, M63) : le sens
+  /// se lit où ce sprite s'écrit, de face sans la clé `facing`.
+  SpriteFacing facingAt(int phase) {
+    for (var i = phase; i > 0; i--) {
+      if (phases[i - 1].spritePath != null) return phases[i - 1].facing;
+    }
+    return facing;
   }
 
   /// La pièce qui balance à la phase [phase] : celle du sprite de la racine,
@@ -309,11 +325,11 @@ class EnemyData implements AudioSource {
   /// (bestiaire, vague 10, A15), deux `summon` qui ne nomment pas le même invoqué
   /// et le même `max`, toutes listes comprises (A10) — les entrants d'une phase
   /// n'y comptent pas —, et un seul des deux pluriels, ou un pluriel vide.
-  /// Refuse enfin une fosse ou un sac fautifs (`_checkPit`, `_checkSack`), un
-  /// `toll` dont `every`, ou une riposte dont `perPhase`, n'a pas une valeur par
-  /// phase, racine comprise, et un `collapse` fautif. Seul un `summonedOnly`
-  /// peut ne pas écrire `intents` : le registre juge s'il est la pièce d'un
-  /// `collapse` (biomes, vague 2, C2).
+  /// Refuse enfin un `facing` inconnu, une fosse ou un sac fautifs (`_checkPit`,
+  /// `_checkSack`), un `toll` dont `every`, ou une riposte dont `perPhase`, n'a
+  /// pas une valeur par phase, racine comprise, et un `collapse` fautif. Seul un
+  /// `summonedOnly` peut ne pas écrire `intents` : le registre juge s'il est la
+  /// pièce d'un `collapse` (biomes, vague 2, C2).
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     for (final field in const ['xp', 'gold']) {
@@ -458,6 +474,12 @@ class EnemyData implements AudioSource {
         '`$id` : `shadowPath` est exigé sur un ennemi : l\'ombre de son sprite',
       );
     }
+    final SpriteFacing facing;
+    try {
+      facing = SpriteFacing.read(json);
+    } on FormatException catch (e) {
+      throw FormatException('`$id` : ${e.message}');
+    }
     final swingPath = json['swingPath'];
     final stillPath = json['stillPath'];
     final swing = swingPath is String &&
@@ -505,6 +527,7 @@ class EnemyData implements AudioSource {
       baseDamage: json['baseDamage'] as int,
       spritePath: json['spritePath'] as String,
       shadowPath: shadowPath,
+      facing: facing,
       swing: swing,
       tier: json['tier'] as int? ?? 1,
       critChance: json['critChance'] as int? ?? 0,

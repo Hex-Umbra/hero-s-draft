@@ -612,6 +612,9 @@ void main() {
     expect(enumKeys['intents[].skipUnless'], ['can_summon']);
     expect(enumKeys['intents[].needs'], ['armor']);
     expect(enumKeys['phases[].when'], ['has_minion', 'no_minion']);
+    for (final key in const ['facing', 'phases[].facing']) {
+      expect(enumKeys[key], ['left', 'right', 'front'], reason: key);
+    }
     for (final suffix in const [
       'effects[].type',
       'effects[].target',

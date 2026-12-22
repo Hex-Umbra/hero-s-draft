@@ -1,6 +1,7 @@
 import '../enemy_intent.dart';
 import 'bilingual_pair.dart';
 import 'enemy_values.dart';
+import 'sprite_facing.dart';
 
 /// Ce qui choisit entre deux phases sœurs, au même seuil (bestiaire, vague 10,
 /// A16) ; [key] est son écriture dans un fichier.
@@ -75,6 +76,10 @@ class EnemyPhaseData {
   final String? spritePath;
   final String? shadowPath;
 
+  /// Où regarde son sprite (biomes, vague 3, M63) : de face sans la clé
+  /// `facing`, qui ne s'écrit qu'à côté de [spritePath].
+  final SpriteFacing facing;
+
   const EnemyPhaseData({
     required this.below,
     this.when,
@@ -92,6 +97,7 @@ class EnemyPhaseData {
     this.shoutEn,
     this.spritePath,
     this.shadowPath,
+    this.facing = SpriteFacing.front,
   });
 
   /// Vrai pour une phase sans icône, ni nom, ni état, ni cri (A37) : elle
@@ -121,6 +127,7 @@ class EnemyPhaseData {
     ..._voiceKeys,
     'spritePath',
     'shadowPath',
+    'facing',
     'onEnter',
     'opening',
     'intents',
@@ -134,8 +141,8 @@ class EnemyPhaseData {
   /// intentions refusées (nommées par leur indice, compté depuis 0), `opening`
   /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, ou absente à
   /// côté d'un `when: has_minion`, `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
-  /// `shadowPath`, ou l'un d'eux vide, et, hors d'une phase muette, sans aucune
-  /// des [_voiceKeys], `icon` absente ou vide, ou une paire de textes incomplète
+  /// `shadowPath`, ou l'un d'eux vide, un `facing` inconnu ou sans eux,
+  /// et, hors d'une phase muette, sans aucune des [_voiceKeys], `icon` absente ou vide, ou une paire de textes incomplète
   /// ou vide.
   factory EnemyPhaseData.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
@@ -236,6 +243,11 @@ class EnemyPhaseData {
         '`spritePath` et `shadowPath` vont ensemble, non vides',
       );
     }
+    if (spritePath == null && json.containsKey('facing')) {
+      throw const FormatException(
+        '`facing` ne va que sur une phase qui a son `spritePath`',
+      );
+    }
     return EnemyPhaseData(
       below: below,
       when: when,
@@ -253,6 +265,7 @@ class EnemyPhaseData {
       shoutEn: shoutEn,
       spritePath: spritePath as String?,
       shadowPath: shadowPath as String?,
+      facing: SpriteFacing.read(json),
     );
   }
 
@@ -321,6 +334,7 @@ class EnemyPhaseData {
         'shout_en': ?shoutEn,
         'spritePath': ?spritePath,
         'shadowPath': ?shadowPath,
+        if (facing != SpriteFacing.front) 'facing': facing.name,
         if (onEnter.isNotEmpty)
           'onEnter': [for (final values in onEnter) values.toJson()],
         if (opening.isNotEmpty)

@@ -6,6 +6,7 @@
   "baseDamage": 4,
   "spritePath": "assets/data/enemies/kobold_eclaireur/sprite.png",
   "shadowPath": "assets/data/enemies/kobold_eclaireur/sprite_shadow.png",
+  "facing": "left",
   "tier": 1,
   "locations": ["forest"],
   "critChance": 5,

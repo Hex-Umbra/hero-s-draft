@@ -8,6 +8,7 @@
   "baseDamage": 8,
   "spritePath": "assets/data/enemies/squelette/sprite.png",
   "shadowPath": "assets/data/enemies/squelette/sprite_shadow.png",
+  "facing": "left",
   "tier": 2,
   "locations": ["graveyard"],
   "critChance": 10,

@@ -70,8 +70,10 @@ class SilhouetteFx extends SpriteComponent
     required Sprite creature,
     required Sprite shadow,
     required SpriteMetrics metrics,
+    bool mirrored = false,
   })  : _shadow = shadow,
         _box = metrics.box,
+        _mirrored = mirrored,
         super(
           sprite: creature,
           size: Vector2(
@@ -97,7 +99,10 @@ class SilhouetteFx extends SpriteComponent
   static const double _haloAlpha = 150 / 255;
 
   Sprite _shadow;
+
+  /// La boîte de la créature telle qu'elle se montre, retournée ou non.
   Rect _box;
+  bool _mirrored;
   final Paint _shadowPaint = Paint();
 
   /// Revêt une autre créature et son ombre, mesurées par [metrics] (A13) :
@@ -116,6 +121,14 @@ class SilhouetteFx extends SpriteComponent
       metrics.canvasWidth.toDouble(),
       metrics.canvasHeight.toDouble(),
     );
+  }
+
+  /// Retourne la créature en miroir, ou la remet à l'endroit (biomes, vague 3,
+  /// M63) : tout ce que [render] dessine se retourne d'un bloc dans son canevas,
+  /// et tombe sur [metrics], ses mesures dans ce sens.
+  void turn(SpriteMetrics metrics, {required bool mirrored}) {
+    _box = metrics.box;
+    _mirrored = mirrored;
   }
 
   SilhouetteOutline outline = SilhouetteOutline.none;
@@ -202,6 +215,12 @@ class SilhouetteFx extends SpriteComponent
   void render(Canvas canvas) {
     final creature = sprite;
     if (creature == null) return;
+    canvas.save();
+    if (_mirrored) {
+      canvas
+        ..translate(size.x, 0)
+        ..scale(-1, 1);
+    }
     if (isGrey) canvas.saveLayer(null, Paint()..colorFilter = _grey);
     final opacity = paint.color.a;
     final s = game.boardUnit.s;
@@ -252,6 +271,7 @@ class SilhouetteFx extends SpriteComponent
       }
     }
     if (isGrey) canvas.restore();
+    canvas.restore();
   }
 
   /// La créature peinte avec [paint], sa pièce à l'angle de son balancement :
