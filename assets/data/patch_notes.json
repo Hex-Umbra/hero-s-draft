@@ -1,5 +1,38 @@
 [
   {
+    "version": "0.7.3",
+    "date": "2026-12-22",
+    "title": "Les Portes du Donjon",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "L'acte 3 se joue désormais au Donjon, une cave voûtée à la lueur des torches ; les actes 4 et 5 restent en Forêt.",
+          "La Bête en cage est intouchable quand sa cage est fermée : elle y gagne de la Puissance, puis la porte s'ouvre et elle charge.",
+          "Le Hobgobelin pillard remplit un sac de votre or, frappe plus fort grâce à lui et finit par vous le lancer ; tuez-le pour reprendre ce que son sac contient.",
+          "Le Gardien du gouffre vous pose du Feu à chaque coup reçu, et de plus en plus à mesure que la porte des Enfers s'ouvre.",
+          "Quatre nouvelles créatures peuplent le Donjon : le Forçat, le Coffre mimique, l'Archer et le Geôlier."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "Les ennemis placés sur les côtés regardent désormais vers votre héros, dans tous les lieux.",
+          "Quatre créatures quittent la Forêt pour le Donjon, et six autres y vivent aussi."
+        ]
+      },
+      {
+        "category": "Équilibrage",
+        "emoji": "⚖️",
+        "entries": [
+          "Le Feu et le Poison posés sur votre héros le frappent à la fin du tour ennemi : l'Armure qui vous reste les absorbe."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.2",
     "date": "2026-12-20",
     "title": "Le Glas Sonne au Cimetière",
