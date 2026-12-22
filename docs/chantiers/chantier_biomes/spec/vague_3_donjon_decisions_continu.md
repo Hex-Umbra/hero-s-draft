@@ -1,6 +1,6 @@
 # Vague 3 — `0.7.3` — le Donjon : les décisions prises en continu
 
-> La vague se fait **en continu** (P12, choix du propriétaire le 21/12/2026) : partout où la méthode s'arrêterait pour lui demander une décision, la recommandation est prise et la vague avance. **Chaque décision ci-dessous attend son jugement**, au test de la porte de sortie. Elle porte un numéro M au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), avec la mention « prise en continu, sur recommandation ». Fichier de lot : [vague 3](vague_3_donjon_lourd_spec.md).
+> La vague se fait **en continu** (P12, choix du propriétaire le 21/12/2026) : partout où la méthode s'arrêterait pour lui demander une décision, la recommandation est prise et la vague avance. **Le propriétaire les a validées en bloc le 22/12**, après son test de la porte de sortie. Elle porte un numéro M au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), avec la mention « prise en continu, sur recommandation ». Fichier de lot : [vague 3](vague_3_donjon_lourd_spec.md).
 
 ## M64 — L'abri : ce qu'il arrête
 
