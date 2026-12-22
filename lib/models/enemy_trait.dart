@@ -122,10 +122,15 @@ sealed class EnemyTrait {
     'value',
     'every',
     'perPhase',
+    ..._sackImageKeys,
   ];
 
+  /// Les deux images d'un sac qui se lance.
+  static const List<String> _sackImageKeys = ['thrownPath', 'burstPath'];
+
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
-  /// type absent ou inconnu, toute autre clé que `type` sur `sack`, `value` hors de `pack` et d'`unearth`, `every` hors
+  /// type absent ou inconnu, toute autre clé que `type` et ses deux images sur
+  /// `sack`, qui vont ensemble et n'ont de sens que là, `value` hors de `pack` et d'`unearth`, `every` hors
   /// de `toll` ; sur `pack` et `unearth`, `chance` ou `effects`, puis `value`
   /// absente ou sous 1 ; sur `toll`, `chance`, un `every` qui n'est pas une liste
   /// non vide d'entiers d'au moins 1, des `effects` qui ne sont pas un unique
@@ -154,11 +159,16 @@ sealed class EnemyTrait {
     }
     if (kind == TraitKind.sack) {
       for (final key in json.keys) {
-        if (key == 'type') continue;
+        if (key == 'type' || _sackImageKeys.contains(key)) continue;
         throw FormatException(
-          'clé `$key` refusée sur `sack` — admise : `type`',
+          'clé `$key` refusée sur `sack` — admises : `type`, `thrownPath`, '
+          '`burstPath`',
         );
       }
+    } else if (_sackImageKeys.any(json.containsKey)) {
+      throw const FormatException(
+        '`thrownPath` et `burstPath` ne se lisent que sur `sack`',
+      );
     }
     if (kind != TraitKind.pack &&
         kind != TraitKind.unearth &&
@@ -181,7 +191,7 @@ sealed class EnemyTrait {
       case TraitKind.toll:
         return _readToll(json);
       case TraitKind.sack:
-        return const SackTrait();
+        return _readSack(json);
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -241,6 +251,21 @@ sealed class EnemyTrait {
       );
     }
     return doses.cast<int>();
+  }
+
+  static SackTrait _readSack(Map<String, dynamic> json) {
+    if (!_sackImageKeys.any(json.containsKey)) return const SackTrait();
+    final thrown = json['thrownPath'];
+    final burst = json['burstPath'];
+    if (thrown is! String ||
+        thrown.isEmpty ||
+        burst is! String ||
+        burst.isEmpty) {
+      throw const FormatException(
+        '`thrownPath` et `burstPath` vont ensemble, non vides',
+      );
+    }
+    return SackTrait(images: (thrownPath: thrown, burstPath: burst));
   }
 
   /// La `value` d'un trait [kind] sans chance ni effets.
@@ -380,13 +405,21 @@ final class TollTrait extends EnemyTrait {
 /// `EnemyInstance.loot`, pèse dans les coups qui portent `perCoin`, se perd à
 /// moitié quand le sac crève, et revient tout entier au héros à sa mort.
 final class SackTrait extends EnemyTrait {
-  const SackTrait();
+  const SackTrait({this.images});
+
+  /// Le sac qui vole au lancer et le sac crevé au sol (M72), ensemble ; nulles,
+  /// son lancer est un élan ordinaire.
+  final ({String thrownPath, String burstPath})? images;
 
   @override
   TraitKind get kind => TraitKind.sack;
 
   @override
-  Map<String, dynamic> toJson() => {'type': 'sack'};
+  Map<String, dynamic> toJson() => {
+        'type': 'sack',
+        'thrownPath': ?images?.thrownPath,
+        'burstPath': ?images?.burstPath,
+      };
 }
 
 /// L'esquive : chaque coup du héros a [chance] % de manquer (spec P-05 vague

@@ -75,6 +75,9 @@ abstract class CombatEntity extends PositionComponent
   SpriteMetrics _drawnMetrics;
   bool _mirrored = false;
 
+  /// Vrai si la créature se montre en miroir.
+  bool get isTurned => _mirrored;
+
   final OrnamentLayer ornaments;
   SilhouetteFx get silhouette => _silhouette!;
 
@@ -182,13 +185,7 @@ abstract class CombatEntity extends PositionComponent
   Vector2 get bodyCenter => (feet + crown) / 2;
 
   /// La boîte de la créature, à l'écran.
-  Rect get silhouetteRect {
-    final box = metrics.box;
-    return Rect.fromPoints(
-      absolutePositionOf(Vector2(box.left, box.top)).toOffset(),
-      absolutePositionOf(Vector2(box.right, box.bottom)).toOffset(),
-    );
-  }
+  Rect get silhouetteRect => _rectToScreen(metrics.box);
 
   /// Le haut de la pile, d'où partent les textes flottants.
   Vector2 get pileTop =>
@@ -219,21 +216,36 @@ abstract class CombatEntity extends PositionComponent
     return (screen - origin.toOffset()) / k;
   }
 
+  /// Ce qui se touche de l'entité devant sa créature, dans son repère : ses
+  /// pièces de décor (biomes, vague 3, E24).
+  Iterable<Rect> get pieceRects => const [];
+
+  /// [rect], dans le repère de l'entité, à l'écran.
+  Rect _rectToScreen(Rect rect) => Rect.fromPoints(
+        absolutePositionOf(rect.topLeft.toVector2()).toOffset(),
+        absolutePositionOf(rect.bottomRight.toVector2()).toOffset(),
+      );
+
   /// La zone de l'entité à l'écran (A5) : son masque élargi, à l'échelle
-  /// affichée, et les rectangles de sa pile.
+  /// affichée, les rectangles de sa pile et ceux de ses pièces.
   EntityZone get zone => EntityZone(
         mask: metrics.hitMask,
         origin: absolutePositionOf(Vector2.zero()).toOffset(),
         scale: absoluteScale.x,
-        rects: [for (final r in _shownOrnamentRects) ornamentToScreen(r)],
+        rects: [
+          for (final r in _shownOrnamentRects) ornamentToScreen(r),
+          for (final r in pieceRects) _rectToScreen(r),
+        ],
       );
 
   bool zoneContains(Vector2 point) => zone.contains(point.toOffset());
 
-  /// L'appui suit la même zone : le masque élargi, puis la pile (A5).
+  /// L'appui suit la même zone : le masque élargi, les pièces, puis la pile
+  /// (A5).
   @override
   bool containsLocalPoint(Vector2 point) {
     if (metrics.hitMask.at(point.x.floor(), point.y.floor())) return true;
+    if (pieceRects.any((rect) => rect.contains(point.toOffset()))) return true;
     final local = ornamentFromScreen(absolutePositionOf(point).toOffset());
     return _shownOrnamentRects.any((rect) => rect.contains(local));
   }

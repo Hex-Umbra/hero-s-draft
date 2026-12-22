@@ -7,6 +7,7 @@ import '../../models/data/card_delta.dart';
 import '../../models/data/charge_data.dart';
 import '../../models/data/enemy_data.dart';
 import '../../models/data/enemy_phase_data.dart';
+import '../../models/data/enemy_piece.dart';
 import '../../models/data/event_data.dart';
 import '../../models/data/forge_upgrade_data.dart';
 import '../../models/data/hero_data.dart';
@@ -719,6 +720,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       // Où regarde le sprite de la racine, et celui d'une phase.
       'facing': _names(SpriteFacing.values),
       'phases[].facing': _names(SpriteFacing.values),
+      // Ses pièces de décor : où elles se dessinent, et l'abri qui les montre.
+      'pieces[].layer': _names(PieceLayer.values),
+      'pieces[].when': _names(PieceMoment.values),
       // Les listes d'intentions valent sous la racine, sous chaque phase
       // (`phases[].intents[]`, A31) et dans son ouverture (bestiaire, vague 10,
       // A17) : une même table, trois chemins.

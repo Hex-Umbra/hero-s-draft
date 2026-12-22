@@ -1,6 +1,7 @@
 import 'charge_data.dart';
 import 'effect_icon_table.dart';
 import 'enemy_data.dart';
+import 'enemy_piece.dart';
 import 'hero_data.dart';
 import 'card_data.dart';
 import 'event_data.dart';
@@ -119,18 +120,27 @@ class GameDataRegistry {
             swing.swingPath,
             swing.stillPath,
           ],
+          for (final piece in enemy.pieces) piece.path,
+          if (enemy.sack?.images case final sack?) ...[
+            sack.thrownPath,
+            sack.burstPath,
+          ],
         ],
         ...tierMarks.paths,
       }.where((path) => path.isNotEmpty).toList();
 
   /// Les sprites dont `HerosDraftGame` lit les métriques au chargement (A2) :
   /// les créatures, celles des phases comprises (A12), et leurs pièces qui
-  /// balancent, dont le haut est le point d'attache ; jamais leurs ombres.
+  /// balancent, dont le haut est le point d'attache, et de leurs pièces de
+  /// décor, celles qui se touchent et celles du sac, d'où part son vol ; jamais
+  /// leurs ombres.
   List<String> get creatureSprites => <String>{
         for (final hero in heroes) hero.combatSprite,
         for (final enemy in enemies) ...[
           for (final sprite in enemy.allSprites) sprite.spritePath,
           ?enemy.swing?.swingPath,
+          for (final piece in enemy.pieces)
+            if (piece.layer == PieceLayer.front || piece.readsLoot) piece.path,
         ],
       }.where((path) => path.isNotEmpty).toList();
 }

@@ -76,8 +76,18 @@ void main() {
     final king = {
       ...seigneurJson(),
       'facing': 'left',
+      'pieces': [
+        {
+          'path': 'cage.png',
+          'layer': 'front',
+          'phases': [0, 1],
+          'when': 'sheltered',
+          'loot': {'from': 1, 'below': 30},
+          'ground': 100,
+        },
+      ],
       'traits': [
-        {'type': 'sack'},
+        {'type': 'sack', 'thrownPath': 'lance.png', 'burstPath': 'creve.png'},
         {
           'type': 'riposte',
           'chance': 100,
@@ -148,6 +158,9 @@ void main() {
       'opening',
       'cutsIntent',
       'facing',
+      'pieces',
+      'thrownPath',
+      'burstPath',
       'shelter',
       'perCoin',
       'fixed',

@@ -11,26 +11,32 @@ void main() {
   test('tout chemin d image des donnees est complet et designe un fichier existant', () {
     final offenders = <String>[];
 
-    void check(String directory, String field) {
+    void check(
+      String directory,
+      String field, {
+      List<Map<String, dynamic>> Function(Map<String, dynamic> entry)? within,
+    }) {
       for (final file in Directory('assets/data/$directory')
           .listSync(recursive: true)
           .whereType<File>()
           .where((f) => f.path.endsWith('.json'))) {
         final entry = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
-        final path = entry[field] as String?;
-        // `as String?` + `continue` : un champ absent est ignore ici, pas
-        // signale — ce n est donc pas une garde complete a soi seule. Elle
-        // est compensee deux fois ailleurs : `HeroData.fromJson` caste
-        // `classCard` en non-nullable (`hero_data.dart:73`), ce qui fait
-        // echouer le chargement si le champ manque, et
-        // `referential_integrity_test.dart:83` compare `classCard` a sa
-        // valeur exacte attendue. Ce test-ci ne verifie qu une chose : un
-        // chemin present est complet et designe un fichier existant.
-        if (path == null) continue;
-        if (!path.startsWith('assets/')) {
-          offenders.add('${file.path} : "$path" n est pas un chemin complet');
-        } else if (!File(path).existsSync()) {
-          offenders.add('${file.path} : "$path" ne designe aucun fichier');
+        for (final holder in within?.call(entry) ?? [entry]) {
+          final path = holder[field] as String?;
+          // `as String?` + `continue` : un champ absent est ignore ici, pas
+          // signale — ce n est donc pas une garde complete a soi seule. Elle
+          // est compensee deux fois ailleurs : `HeroData.fromJson` caste
+          // `classCard` en non-nullable (`hero_data.dart:73`), ce qui fait
+          // echouer le chargement si le champ manque, et
+          // `referential_integrity_test.dart:83` compare `classCard` a sa
+          // valeur exacte attendue. Ce test-ci ne verifie qu une chose : un
+          // chemin present est complet et designe un fichier existant.
+          if (path == null) continue;
+          if (!path.startsWith('assets/')) {
+            offenders.add('${file.path} : "$path" n est pas un chemin complet');
+          } else if (!File(path).existsSync()) {
+            offenders.add('${file.path} : "$path" ne designe aucun fichier');
+          }
         }
       }
     }
@@ -54,6 +60,14 @@ void main() {
     // Optionnels : la piece du sprite qui balance, et le corps sans elle.
     check('enemies', 'swingPath');
     check('enemies', 'stillPath');
+    // Les pieces de decor, et le sac qui se lance (biomes, vague 3).
+    List<Map<String, dynamic>> Function(Map<String, dynamic>) listed(
+      String key,
+    ) =>
+        (entry) => [...?(entry[key] as List?)?.cast<Map<String, dynamic>>()];
+    check('enemies', 'path', within: listed('pieces'));
+    check('enemies', 'thrownPath', within: listed('traits'));
+    check('enemies', 'burstPath', within: listed('traits'));
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });

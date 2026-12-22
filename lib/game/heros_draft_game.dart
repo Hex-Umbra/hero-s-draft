@@ -1437,15 +1437,22 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       } else if (action.cue != EnemyActionCue.cancelled) {
         // Un coup annulé ne montre rien : ni élan, ni son (bestiaire, vague 10,
         // A38).
-        if (action.cue == EnemyActionCue.strike) {
-          if (enemy != null) {
+        var delay = GameConstants.combatDelayEnemyDashMs;
+        switch (action.cue) {
+          case EnemyActionCue.strike when enemy != null:
             audio.onMoment(GameMoment.enemyAttack, source: enemy.data);
             enemy.dashAnimation();
-          }
-        } else {
-          enemy?.buffAnimation(action.cue);
+          case EnemyActionCue.hurlSack when enemy != null:
+            // Le sac vole à la place de l'élan ; ses dégâts tombent quand il
+            // touche (biomes, vague 3, M72).
+            audio.onMoment(GameMoment.enemyAttack, source: enemy.data);
+            enemy.hurlSack();
+            delay = GameConstants.combatDelaySackFlightMs;
+          default:
+            enemy?.buffAnimation(action.cue);
         }
-        await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyDashMs));
+        await Future.delayed(Duration(milliseconds: delay));
+        enemy?.landSack();
       }
 
       onResolveEnemyIntent(action.enemyId);

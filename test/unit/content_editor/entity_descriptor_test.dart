@@ -615,6 +615,8 @@ void main() {
     for (final key in const ['facing', 'phases[].facing']) {
       expect(enumKeys[key], ['left', 'right', 'front'], reason: key);
     }
+    expect(enumKeys['pieces[].layer'], ['behind', 'front']);
+    expect(enumKeys['pieces[].when'], ['sheltered', 'exposed']);
     for (final suffix in const [
       'effects[].type',
       'effects[].target',
