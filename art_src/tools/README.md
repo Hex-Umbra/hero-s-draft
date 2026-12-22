@@ -86,6 +86,7 @@ Toutes se lancent depuis ce dossier.
 | `python creature_boss_sprite.py <fossoyeur\|sonneur_glas\|roi_exhume>` | Le sprite d'un boss du Cimetière, à partir de sa figure et de son masque : la grille fine, le corps au milieu du canevas, une ombre par boss, les cartes du Fossoyeur et les os du Roi sur leurs propres calques, chaque os avec son ombre. |
 | `python creature_gardien_gouffre_puits.py <dossier>` | Le puits du Gardien du gouffre (M59), dessiné par le code à la taille du jeu : dix calques sur un même canevas (margelle, feu, fût et îlot, trois anneaux, les flammes de chaque cran), et les quatre états assemblés. |
 | `python creature_gardien_gouffre_feu.py <figure.png> <masque.png> <sans_fouet.png> <fouet.png> <préfixe> --hauteur N` | Les quatre niveaux de feu du Gardien du gouffre : la grille fine, puis le même corps aux quatre crans, le feu seul changé de tons ; trois calques (Ombre, Créature, Fouet), le canevas centré sur les pieds. |
+| `python creature_damne_figure.py <brute.png> <masque brut.png> <figure.png> <masque.png> [--force F] [--tas T]` | Les retouches de la figure du Damné, avant la grille : la peau vers l'ivoire cireux (0.55 retenue), le tas verdâtre en cendre, puis abaissé à la part `--tas` de sa hauteur, masque compris. |
 | `python creature_diablotin_figure.py <brute.png> <masque.png> <figure.png> [--force F]` | Les retouches de la figure du Diablotin, avant la grille : la peau passée au gris cendre, plus ou moins selon la force (0.8 retenue), et les yeux au jaune pâle. |
 | `python creature_forcat_figure.py <brute.png> <masque.png> <figure.png>` | Les retouches de la figure du Forçat, avant la grille : la marque et les cicatrices, la peau hâlée, la chaîne et les fers éclaircis, les restes du générateur nettoyés. |
 | `python creature_geolier_figure.py <brute.png> <figure.png> [--trou-noir] [--sans-fer]` | Les retouches de la figure du Geôlier, avant la grille et le masque : l'anneau de la clé vidé, la braise du trou de serrure, le fer ouvert au bout de la chaîne. |
@@ -152,7 +153,7 @@ Toutes se lancent depuis ce dossier.
 | `creature_boss_sprite.py` | Les sprites de ces trois boss, de la figure repeinte au `.aseprite`. |
 | `creature_sonneur_cloche.py` | La cloche du Sonneur de glas découpée de son sprite, et la robe refaite dessous. |
 | `creature_gardien_gouffre_puits.py`, `creature_gardien_gouffre_feu.py` | Le puits du Gardien du gouffre, et ses quatre sprites, un par cran. |
-| `creature_forcat_figure.py`, `creature_geolier_figure.py`, `creature_diablotin_figure.py` | Les retouches des figures du Forçat, du Geôlier et du Diablotin ; leurs zones sont en pixels de leur figure. |
+| `creature_forcat_figure.py`, `creature_geolier_figure.py`, `creature_diablotin_figure.py`, `creature_damne_figure.py` | Les retouches des figures du Forçat, du Geôlier, du Diablotin et du Damné ; leurs zones sont en pixels de leur figure. |
 | `creature_grille.py` | La grille fine ×1 d'une créature : la réduction par moyenne sur son masque, sa palette propre, son ombre. |
 | `creature_arc.py` | Le contrôle d'une créature dans l'arc, sur les décors de combat. |
 | `creature_retouche.py` | La passe de netteté d'une créature : le repérage des détails laissés par la mise sur la grille, puis leur retouche case par case. |

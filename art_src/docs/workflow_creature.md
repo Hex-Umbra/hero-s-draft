@@ -553,6 +553,13 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
 - **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
 
+**Ce que le Damné a appris** (22/12/2026), un homme enlisé dans la cendre, une figure du premier tour :
+- **Un corps enlisé sort du premier coup, sans jambes, sur les six,** écrit deux fois en positif : « buried up to his waist in a wide low mound of ash », puis « below the waist only the mound ».
+- **« arms stretched out in front of him, trying to grab the viewer » lève les bras au-dessus de la tête,** sur les six : un bras vers le spectateur ne sort pas par les mots.
+- **« broken bones half buried », loin du visage, n'en a pas fait une tête de mort.**
+- **Un tas « low » sort haut :** il s'abaisse par le code, figure et masque ensemble, à 70 %, sans que l'écrasement se voie à la grille.
+- **Une cendre d'un gris pur, claire, fait papier d'aluminium** sur un sol brun-rouge ; un gris chaud, un ton plus sombre, fait la cendre.
+
 **Ce que l'Archer a appris** (21/12/2026), né Arbalétrier, devenu archer après neuf tours :
 - **Z-Image ne sait pas dessiner une arbalète,** ni par les mots ni par une esquisse. « crossbow », avec « stock » et « trigger », donne un fusil ; décrite en T, un arc tenu à l'horizontale comme une barre ; plantée au sol, un arc de bois cinq fois sur six. Une esquisse de la prise, d'après une image du propriétaire, a tenu la forme à 0,5 et 0,6, mais en aplats lisses ; à 0,7 et 0,75, la matière est venue et l'arme s'est défaite (un fusil à deux canons, un arc). **Après trois tours sans l'objet voulu, on propose au propriétaire de changer d'objet :** l'arc et sa flèche encochée sont sortis au premier tour, cinq images sur six, les mains justes, sans une retouche.
 - **Une arme dessinée par le code sur une figure posée pour autre chose donne une prise fausse :** les bras tenaient une barre ; l'arbalète et la main greffées se lisaient, mais la manche s'étirait et la tenue n'était pas naturelle. La repeinture entière à 0,5 a fondu la matière sans corriger la pose. **L'objet tenu et les mains doivent venir de la génération, ensemble.**

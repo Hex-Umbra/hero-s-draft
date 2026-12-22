@@ -20,7 +20,7 @@
 | Art des Enfers | État |
 |:---|:---|
 | Décor | ✅ [sous le soleil noir](../../../art_src/decors/hell/arene/hell_arene_soleil_noir_brief.md), le 22/12 ([page](../../presentations/2026-12-22_decor_enfers/index.html)) |
-| Créatures nouvelles | six (M74), une par une : ✅ le [Diablotin](../../../art_src/sprites/diablotin/tier_1/diablotin_brief.md) (tier 1), validé le 22/12 ; à faire : Damné (tier 1), Chien des enfers et Fondeur (tier 2), Tourmenteur (tier 3), Ange déchu (tier 4) ; conseil de l'agent : plutôt pâles, cendre ou fer que rouges, pour se lire sur le décor |
+| Créatures nouvelles | six (M74), une par une : ✅ le [Diablotin](../../../art_src/sprites/diablotin/tier_1/diablotin_brief.md) et le [Damné](../../../art_src/sprites/damne/tier_1/damne_brief.md) (tier 1), validés le 22/12 ; à faire : Chien des enfers et Fondeur (tier 2), Tourmenteur (tier 3), Ange déchu (tier 4) ; conseil de l'agent : plutôt pâles, cendre ou fer que rouges, pour se lire sur le décor |
 | Le Cerbère, le Juge des damnés, le Marchand d'âmes | cadrés le 22/12 ; sprites à faire, liste ci-dessous |
 
 **Chaque sprite se valide sur ce décor** : `creature_arc.py … --decor ../decors/hell/arene/hell_arene_soleil_noir.png`. Les âmes du fond sont pâles : une créature pâle, comme le Damné, se vérifie aussi à la place du centre, devant elles.
