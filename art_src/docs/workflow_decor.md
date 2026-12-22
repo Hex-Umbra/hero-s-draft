@@ -1,6 +1,6 @@
 # Produire un décor d'écran en pixel art
 
-**État au 19/12/2026 : un décor se dessine entièrement par le code, sans génération d'image.** Le propriétaire l'a demandé sur l'abbaye du Cimetière ([son brief](../decors/graveyard/arene/graveyard_arene_abbaye_brief.md)), qu'il a préférée à quatre images de ComfyUI. C'est le premier décor fait ainsi, et le seul à ce jour. Il a validé cette méthode le même jour. La méthode d'avant, un plan par le code puis une image peinte par ComfyUI, devient un repli : elle a son document, [le décor par ComfyUI](workflow_decor_comfyui.md), avec ses essais.
+**État au 22/12/2026 : un décor se dessine entièrement par le code, sans génération d'image.** Le propriétaire l'a demandé sur l'abbaye du Cimetière ([son brief](../decors/graveyard/arene/graveyard_arene_abbaye_brief.md)), qu'il a préférée à quatre images de ComfyUI. Il a validé cette méthode le même jour. Les trois lieux du jeu en sortent aujourd'hui : l'abbaye, [les pins au matin](../decors/forest/arene/forest_arene_matin_brief.md) de la Forêt, et [la salle des piliers](../decors/dungeon/arene/dungeon_arene_piliers_brief.md) du Donjon, premier intérieur et première lumière de feu. La méthode d'avant, un plan par le code puis une image peinte par ComfyUI, devient un repli : elle a son document, [le décor par ComfyUI](workflow_decor_comfyui.md), avec ses essais.
 
 Les commandes se lancent depuis `art_src/tools/`. Leurs prérequis et les règles communes à toutes les images sont dans le [README des outils](../tools/README.md).
 
@@ -37,7 +37,7 @@ Le brief fixe quatre blocs, écrits dans `<nom>_brief.md` :
 | **Les plans et les objets** | L'ordre des calques, l'objet principal, la source de lumière, ce qui ne doit pas s'y trouver |
 | **Couleurs et style** | L'heure, les rampes, les accents, et le décor du jeu auquel celui-ci ne doit pas ressembler |
 
-**Quand le lieu est ouvert, montrer plusieurs idées en maquette,** dessinées par le code sous le même combat : quatre pour le Cimetière. Elles se distinguent par le lieu, l'heure et la lumière, pas par des détails. Chacune dit ce qu'elle a pour elle et contre elle.
+**Quand le lieu est ouvert, montrer plusieurs idées en maquette,** dessinées par le code sous le même combat : quatre pour le Cimetière, quatre puis trois pour le Donjon. Elles se distinguent par le lieu, l'heure et la lumière, pas par des détails. Chacune dit ce qu'elle a pour elle et contre elle.
 
 **À valider :** une idée.
 
@@ -62,17 +62,17 @@ Pour un autre écran que le combat, la place de l'interface se mesure sur une ca
 
 ### 3. Le dessin par le code
 
-**Un script par décor, `decor_<nom>.py`,** avec Pillow seul. [`decor_abbaye.py`](../tools/decor_abbaye.py) est le modèle d'une architecture, [`decor_foret_pins.py`](../tools/decor_foret_pins.py) celui d'un lieu naturel. [`decor_matiere.py`](../tools/decor_matiere.py) porte les matières communes : sol, herbe, troncs, feuillages, rochers, soleil.
+**Un script par décor, `decor_<nom>.py`,** avec Pillow seul. [`decor_abbaye.py`](../tools/decor_abbaye.py) est le modèle d'une architecture, [`decor_foret_pins.py`](../tools/decor_foret_pins.py) celui d'un lieu naturel, [`decor_piliers.py`](../tools/decor_piliers.py) celui d'un intérieur. [`decor_matiere.py`](../tools/decor_matiere.py) porte les matières communes : sol, herbe, troncs, feuillages, rochers, soleil ; [`decor_interieur.py`](../tools/decor_interieur.py), les volumes et les feux d'une salle.
 
 ```
 python decor_<nom>.py <décor.png> --aseprite <décor.aseprite>
 ```
 
 1. **Les mesures d'abord.** Le sol se mesure en rayons de l'arc, par la caméra ; la façade ou le fond, dans leur propre unité. Aucune position ne s'écrit en pixels à la main.
-2. **Une rampe par matière,** et deux pour le sol : à l'ombre et au clair de lune. Une fonction commune choisit le ton, avec un peu de trame entre deux tons voisins.
+2. **Une rampe par matière,** et deux pour le sol : à l'ombre et au clair de lune. Une fonction commune choisit le ton. Un peu de trame entre deux tons voisins passe dehors ; dans une salle, elle éparpille des points : `decor_piliers.py` n'en a pas.
 3. **La lumière se calcule.** Dire où est la source, puis, pour chaque point du sol, si son rayon passe. L'ombre du mur, des piliers et des tombes vient du même calcul : tout s'accorde. Le bord d'une ombre reste net : le propriétaire ne veut pas de points dispersés autour.
 4. **La matière, une par une :** pierres de tailles inégales, joints, arêtes qui prennent la lumière, herbe au pied des objets, lierre, cassures par rangs de pierre.
-5. **Un calque par objet,** du fond vers l'avant. L'objet peint son ombre dans son propre calque : le sol, redessiné sans lumière.
+5. **Un calque par objet,** du fond vers l'avant. L'objet peint son ombre dans son propre calque : le sol, redessiné sans lumière. Cette ombre ne couvre que du sol, jamais un objet déjà posé.
 6. **Deux refus écrits dans le script :** un objet debout qui empiète sur la place des ennemis ou du héros, et un calque qui laisse un trou quand on le masque (`check_independent`).
 7. **Un hasard à graine fixe.** Pour retirer un élément tiré au hasard, on le tire quand même sans le dessiner : sinon, tous les suivants bougent.
 
@@ -87,6 +87,8 @@ python decor_<nom>.py <décor.png> --aseprite <décor.aseprite>
 | Des traits clairs parasitent le ciel près de la lune | Le liseré de lune ne se pose que sur la pierre |
 | Le dessin d'une lumière au sol se brouille | Un dessin plus simple que l'ouverture, des bords nets, aucune herbe dedans |
 | Ce dessin ressemble à un autocollant | Garder les joints et les nuances de la pierre sous la lumière |
+| Un pilier semble coupé au pied (Donjon) | L'ombre d'un autre objet repeignait du sol par-dessus : elle s'arrête aux objets déjà posés |
+| Un objet cassé en gradins se lit comme un escalier (Donjon) | Une cassure en biais, d'un seul plan, et la face gravée tournée vers le joueur |
 
 ### 5. Le contrôle sous un combat, puis la validation
 
@@ -118,15 +120,25 @@ Le décor de combat d'un lieu est `combat.png`. L'outil ne convertit aucune coul
 
 ## Quand prendre le repli
 
-[Le décor par ComfyUI](workflow_decor_comfyui.md) reste possible si le propriétaire le demande, ou si une matière ne vient pas par le code. Les décors de la Forêt et du Donjon en sortent, et restent tels quels. Son image est à plat, sans calques, et sa composition bouge : elle se contrôle aux étapes 4 et 5, comme les autres.
+[Le décor par ComfyUI](workflow_decor_comfyui.md) reste possible si le propriétaire le demande, ou si une matière ne vient pas par le code. Aucun décor du jeu n'en sort plus : les anciens restent rangés avec leur brief. Son image est à plat, sans calques, et sa composition bouge : elle se contrôle aux étapes 4 et 5, comme les autres.
 
 ## Quel modèle dessine
 
 L'abbaye a été dessinée deux fois depuis le même plan, par Opus 5.5 et par Fable 5.2. Les deux ont livré un décor complet. Celui d'Opus avait plus de matière et un contraste plus fort ; celui de Fable, une lumière plus nette et un sol plus calme. Le propriétaire a gardé celui d'Opus. **Un seul essai ne départage pas deux modèles** : la comparaison se refait si le propriétaire la demande, dans une session à part qui ne voit pas l'autre version.
 
+## Un intérieur et une lumière de feu
+
+Ce que la salle des piliers a appris, le 22/12 :
+
+- **Des volumes, rayon par rayon.** Chaque pixel cherche la face qu'il voit, puis les feux qui l'atteignent. La perspective et les ombres croisées tombent juste sans rien placer à la main.
+- **Peu de hauteur.** Il n'y a que 60 pixels au-dessus de l'horizon, et la barre du haut en couvre 19 : une voûte ne se voit pas. Ce qui dit la grandeur, ce sont les rangées qui s'éloignent et une ouverture géante au bout.
+- **Le feu se place derrière l'arc.** Il détoure l'ennemi du centre, et laisse les côtés trop noirs. Une petite lumière de chaque côté les rattrape : le Geôlier est passé de 12 à 27, le Kobold de 13 à 34.
+- **Le feu reste plus vif que ce qu'il éclaire.** Une dalle aussi claire que la braise la fait disparaître : la clarté du sol est plafonnée.
+- **Le relief fait la matière.** Une hauteur par point de pierre, comparée à celle du point voisin : les joints, la gravure, les éclats et les fissures prennent la lumière d'un même calcul. De biais ou au loin, le détail devient du bruit : on le simplifie.
+- **Le calcul se partage.** Le sol et les objets se peignent sur quatre processus, puis les ombres se posent dans l'ordre : moins de 40 secondes.
+
 ## Ce qui reste ouvert
 
-- **Un intérieur et une lumière de feu.** La méthode a fait deux scènes dehors : une façade la nuit, une forêt le matin.
 - **L'animation.** Les calques séparés la rendent plus simple à préparer : des nuages qui glissent, une herbe qui bouge, une lumière qui tremble. Rien n'est essayé, et le jeu ne charge aujourd'hui qu'une image par décor.
 
 ## Le dossier d'un décor

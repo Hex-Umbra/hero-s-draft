@@ -1,8 +1,8 @@
 # Brief — Donjon, la salle des piliers, arène de combat
 
-**État :** en cours : l'idée et le plan sont validés par le propriétaire le 22/12/2026, le décor dessiné attend son accord
+**État :** **retenu par le propriétaire le 22/12/2026**, dessiné entièrement par le code (`art_src/tools/decor_piliers.py`) ; c'est `assets/data/locations/dungeon/combat.png`
 
-Le décor de combat du Donjon, en 640 × 360 (B74), en couleurs libres (B80), dessiné entièrement par le code selon le [workflow des décors](../../../docs/workflow_decor.md). Il doit prendre la suite de l'[arène du 28/11](dungeon_arene_brief.md). C'est le premier intérieur de la méthode, et sa première lumière de feu.
+Le décor de combat du Donjon, en 640 × 360 (B74), en couleurs libres (B80), dessiné entièrement par le code selon le [workflow des décors](../../../docs/workflow_decor.md). Il prend la suite de l'[arène du 28/11](dungeon_arene_brief.md). C'est le premier intérieur de la méthode, et sa première lumière de feu.
 
 ## 1. Identité
 
@@ -50,7 +50,7 @@ L'écart de clarté entre chaque créature et le décor autour d'elle, sur 255 (
 | Plan | La salle ouverte, quatre failles, deux lanternes, quatre objets de mine | **validé** | — |
 | Décor | La pierre en relief, les dalles usées, la roche de la faille, les objets dessinés ; plus aucun tramage : 19 calques, 35 couleurs | à reprendre | Le propriétaire retire l'échafaudage, et voit que le deuxième pilier de droite est incomplet |
 | Reprise | Sans échafaudage. L'ombre d'un objet repeignait du sol par-dessus les objets déjà posés, et effaçait le pied des piliers du deuxième rang : une ombre au sol ne couvre plus que du sol. 18 calques, 34 couleurs | à compléter | Le propriétaire veut une énorme arche ouverte dans un mur, tout au bout |
-| L'arche | Le mur du bout, l'arche et les profondeurs, un calque pour l'arche et un pour ce qu'on voit au travers. L'ouverture tient sous la barre du haut. 20 calques, 35 couleurs | à valider | — |
+| L'arche | Le mur du bout, l'arche et les profondeurs, un calque pour l'arche et un pour ce qu'on voit au travers. L'ouverture tient sous la barre du haut. 20 calques, 35 couleurs | **validé** | — |
 
 ## Les fichiers
 

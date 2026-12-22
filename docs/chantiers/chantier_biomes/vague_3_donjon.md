@@ -16,7 +16,7 @@
 2. ✅ **La répartition des créatures décidée** par le propriétaire (O7) : M52 à M54, le 21/12, sur la [page de la répartition](../../presentations/2026-12-21_donjon_repartition/index.html).
 3. ✅ **Le cadrage de chacun de ses trois boss** (M5) : la Bête en cage, le Hobgobelin pillard et le Gardien du gouffre (M55 à M62), valeurs calculées sur les formules de la vague 1 par [`valeurs_donjon.py`](../../presentations/2026-12-21_boss_donjon/valeurs_donjon.py).
 4. **Tous les sprites** : les quatre créatures nouvelles (M53), les trois boss et leurs petits, les ombres, une tête par boss.
-5. **Le décor de combat** : ✅ [l'arène du donjon](../../../art_src/decors/dungeon/arene/dungeon_arene_brief.md), validée le 28/11 ; c'est elle qui va en jeu, et elle reste à exporter dans `assets/`.
+5. **Le décor de combat** : ✅ [la salle des piliers](../../../art_src/decors/dungeon/arene/dungeon_arene_piliers_brief.md), dessinée par le code, validée et exportée dans `assets/` le 22/12. Elle remplace [l'arène du 28/11](../../../art_src/decors/dungeon/arene/dungeon_arene_brief.md), que la vague avait d'abord posée.
 
 | Art du Donjon | État |
 |:---|:---|
