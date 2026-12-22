@@ -243,16 +243,17 @@ def sol():
 
 
 CACHE = {}                        # pour chaque point du sol, les feux deja caches par les objets poses
+COUVERT = calque()                # les objets deja poses : une ombre au sol ne se peint pas par-dessus
 
 
 def ombre(im, volumes):
     """L'ombre d'un objet, dans son calque."""
-    px = im.load()
+    px, couvert = im.load(), COUVERT.load()
     X0, Z0, r0 = volumes[0].X, volumes[0].Z, max(math.hypot(v.X - volumes[0].X, v.Z - volumes[0].Z) + math.hypot(v.a, v.b) for v in volumes)
     for y in range(math.floor(cam.y(FAILLES[0][0])) - 3, H):
         for x in range(W):
             P, eclats = SOL[x, y][:2]
-            if P is None:
+            if P is None or couvert[x, y][3]:
                 continue
             avant = CACHE.get((x, y), ())
             pris = ()
@@ -310,19 +311,15 @@ def lointains(profondeurs):
 # le troncon tombe, casse en biais a son bout droit
 BLOC = Boite(-1.55, 2.88, .34, .17, 0, .30, .12, (.95, .31, .33))
 WAGONNET = Boite(1.62, 2.86, .25, .17, .095, .32, .30)
-ECHAFAUD = (-TRAVEE, PRES[1])
-_X, _Z, _E = *ECHAFAUD, .36
-PERCHES = [Boite(_X + a * _E, _Z + b * _E, .022, .022, 0, 2.2) for b in (1, -1) for a in (-1, 1)]
-PLANCHES = [Boite(_X + d, _Z - _E + k * .075, _E + .10 + e, .034, h, h + .026)
-            for h, dec in ((.47, 0), (.96, 3)) for k, d, e in ((1, .02, 0), (0, -.03, .03), (-1, .04, -.02)) for d in (d * (1 - dec / 2),)]
-LISSES = [Boite(_X, _Z - _E - .03, _E + .06, .013, h, h + .026) for h in (.44, .72, .93, 1.22)]
 
 
 def un_pilier(X, Z, autres):
     im = calque()
     froid = Feu(X * .5, .9, .4, .12, 4)
-    for b in pilier(X, Z):
-        peindre(im, b, pierre(round(X * 7 + Z * 3), sens=-1 if X > 0 else 1), FEUX + [froid], autres, .12, -.02)
+    *socle, fut = pilier(X, Z)
+    for b in (*socle, fut):
+        gene = autres if b is fut else autres + [fut]   # le fut fait de l'ombre sur son socle
+        peindre(im, b, pierre(round(X * 7 + Z * 3), sens=-1 if X > 0 else 1), FEUX + [froid], gene, .12, -.02)
     return im
 
 
@@ -360,52 +357,6 @@ def lanterne(s):
         for i, c in enumerate(ligne):
             if c != ".":
                 put(px, x + i - 6, y + j - 14, teinte[c])
-    return im
-
-
-def bois(g=0):
-    """Du bois brut : le fil, des noeuds, des fentes."""
-    def m(face, u, v, z):
-        long, court = (v, u) if g else (u, v)
-        fil = bruit(long * 4 + g, court * 90 + 5, 2)
-        w = .34 * (fil - .5) + (.10 if face == "dessus" else 0)
-        return BOIS, w - (.14 if bruit(long * 9 + g, court * 30, 1) > .86 else 0)
-    return m
-
-
-def echafaudage():
-    """L'echafaudage laisse autour d'un pilier du deuxieme rang : perches liees, planches, etai et echelle."""
-    im = calque()
-    feux = FEUX + [Feu(_X, .7, 3.6, .22, 1.5)]
-    d = ImageDraw.Draw(im)
-
-    def corde(x, y):
-        for k in range(-3, 4):
-            d.line([(x - 3, y + k), (x + 3, y + k - 1)], fill=BOIS[6 if k % 2 else 3])
-
-    for v in PERCHES[:2]:
-        peindre(im, v, bois(3), feux, (), .12, .3)
-    for v in PLANCHES + LISSES:
-        peindre(im, v, bois(), feux, (), .15, .3)
-    zf = _Z - _E - .04
-    a, b = ecran(_X - _E, .50, zf), ecran(_X + _E, .92, zf)           # l'etai
-    for k, c in enumerate((2, 4, 3, 1)):
-        d.line([(a[0], a[1] + k), (b[0], b[1] + k)], fill=BOIS[c])
-    for v in PERCHES[2:]:
-        peindre(im, v, bois(3), feux, (), .17, .3)
-    for X in (-_E, _E):
-        for Y in (.455, .945):
-            corde(*(round(c) for c in ecran(_X + X, Y, zf)))
-    (xa, ya), (xb, yb) = ecran(_X + .02, 0, _Z - _E - .26), ecran(_X + .11, .56, _Z - _E - .13)
-    n = 11                                                            # l'echelle
-    for k in range(1, n):
-        t = k / n
-        x, y = round(xa + (xb - xa) * t), round(ya + (yb - ya) * t)
-        d.line([(x, y + 1), (x + 12, y + 1)], fill=BOIS[2])
-        d.line([(x, y), (x + 12, y)], fill=BOIS[5])
-    for k in (0, 11):
-        d.line([(xa + k, ya), (xb + k, yb)], fill=BOIS[3])
-        d.line([(xa + k + 1, ya), (xb + k + 1, yb)], fill=BOIS[6])
     return im
 
 
@@ -518,7 +469,7 @@ def scene():
 
     corps = [pilier(a, b)[2] for a, b in pres]
     taches = [("un_pilier", X, Z, corps[:k] + corps[k + 1:]) for k, (X, Z) in enumerate(pres)]
-    taches += [("echafaudage",), ("benne",), ("lanterne", -1), ("lanterne", 1), ("bloc_tombe",), ("wagonnet",), ("noir",)]
+    taches += [("benne",), ("lanterne", -1), ("lanterne", 1), ("bloc_tombe",), ("wagonnet",), ("noir",)]
     loin = [LOIN[k:k + n][::-1] for k, n in ((9, 99), (4, 5), (0, 4))]
     bandes = [range(Y0 + k, H, 12) for k in range(12)]
     with ProcessPoolExecutor(4) as bassin:
@@ -528,6 +479,7 @@ def scene():
     lointain = faits[12]
     for im in faits[13:15]:
         lointain.alpha_composite(im)
+    COUVERT.alpha_composite(lointain)
     peints = dict(zip([t[:3] for t in taches], faits[15:]))
 
     def pose(cle, volumes=()):
@@ -535,13 +487,12 @@ def scene():
         if volumes:
             ombre(im, volumes)
         im.alpha_composite(peints[cle])
+        COUVERT.alpha_composite(peints[cle])
         return im
 
     calques = [("Noir du fond", peints["noir",]), ("Sol", sol()), ("Piliers lointains", lointain), ("Benne", pose(("benne",)))]
     for k, (X, Z) in enumerate(pres):
         calques.append((f"Pilier {k + 1}", pose(("un_pilier", X, Z), pilier(X, Z))))
-        if (X, Z) == ECHAFAUD:
-            calques.append(("Échafaudage", pose(("echafaudage",), PERCHES + PLANCHES)))
     return calques + [("Lanterne 1", pose(("lanterne", -1))), ("Lanterne 2", pose(("lanterne", 1))),
                       ("Bloc tombé", pose(("bloc_tombe",), [BLOC] + ECLATS)), ("Wagonnet", pose(("wagonnet",), [WAGONNET]))]
 

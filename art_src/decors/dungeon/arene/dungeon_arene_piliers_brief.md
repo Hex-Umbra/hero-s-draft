@@ -21,14 +21,14 @@ Le plan suit la caméra du gabarit de perspective (`decor_gabarit.py`) : l'horiz
 
 ## 3. Les plans et les objets
 
-Du plus lointain au plus proche : le noir ; le sol et ses quatre failles ; les rangées de piliers d'au-delà de la première faille ; une benne de minerai pendue à sa chaîne ; deux rangées de piliers de ce côté, un calque chacun ; un échafaudage autour de l'un d'eux ; deux lanternes ; aux bords, un pilier brisé à gauche et un wagonnet à droite.
+Du plus lointain au plus proche : le noir ; le sol et ses quatre failles ; les rangées de piliers d'au-delà de la première faille ; une benne de minerai pendue à sa chaîne ; deux rangées de piliers de ce côté, un calque chacun ; deux lanternes ; aux bords, un pilier brisé à gauche et un wagonnet à droite.
 
 - **La lumière :** la première faille, en trois points, et les deux lanternes. Chaque pilier y fait ses ombres, au bord net.
 - **Les lanternes éclairent les côtés,** où le Voleur, le Geôlier et le Kobold se perdaient sur la maquette.
 
 ## 4. Couleurs et style
 
-Une seule rampe pour la pierre, du noir bleuté à l'orange : la lumière la fait monter. Du rouge au jaune pâle pour le feu, un bois brun, un fer gris. Pas de brume.
+Une seule rampe pour la pierre, du noir bleuté à l'orange : la lumière la fait monter. Du rouge au jaune pâle pour le feu, un bois brun et un fer gris pour le wagonnet. Pas de brume.
 
 **À ne pas retrouver :** le bleu-vert du Cimetière, l'ancienne salle fermée par un mur, et un décor tout rouge, qui revient aux Enfers.
 
@@ -39,7 +39,7 @@ L'écart de clarté entre chaque créature et le décor autour d'elle, sur 255 (
 | Arène du 28/11 | 21 | 20 | 21 | 51 | 15 | 13 | 39 | 33 | 32 |
 | La maquette choisie | 18 | 20 | 72 | 39 | 12 | 13 | 43 | 60 | 63 |
 | Le plan | 33 | 23 | 59 | 32 | 28 | 33 | 41 | 59 | 50 |
-| **Le décor** | 37 | 21 | 53 | 28 | 27 | 34 | 37 | 49 | 40 |
+| **Le décor** | 37 | 24 | 53 | 32 | 27 | 34 | 38 | 49 | 40 |
 
 ## Le journal des tours
 
@@ -48,7 +48,8 @@ L'écart de clarté entre chaque créature et le décor autour d'elle, sur 255 (
 | Idées 1 | Quatre salles de château | aucune | Le propriétaire veut des tréfonds et des mines |
 | Idées 2 | Le pont, les piliers, la mine | **les piliers** | Sans mur au bout : la salle continue |
 | Plan | La salle ouverte, quatre failles, deux lanternes, quatre objets de mine | **validé** | — |
-| Décor | La pierre en relief, les dalles usées, la roche de la faille, les objets dessinés ; plus aucun tramage : 19 calques, 35 couleurs | à valider | — |
+| Décor | La pierre en relief, les dalles usées, la roche de la faille, les objets dessinés ; plus aucun tramage : 19 calques, 35 couleurs | à reprendre | Le propriétaire retire l'échafaudage, et voit que le deuxième pilier de droite est incomplet |
+| Reprise | Sans échafaudage. L'ombre d'un objet repeignait du sol par-dessus les objets déjà posés, et effaçait le pied des piliers du deuxième rang : une ombre au sol ne couvre plus que du sol. 18 calques, 34 couleurs | à valider | — |
 
 ## Les fichiers
 
