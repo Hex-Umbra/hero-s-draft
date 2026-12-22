@@ -1,6 +1,6 @@
 # Produire un décor d'écran en pixel art
 
-**État au 22/12/2026 : un décor se dessine entièrement par le code, sans génération d'image.** Le propriétaire l'a demandé sur l'abbaye du Cimetière ([son brief](../decors/graveyard/arene/graveyard_arene_abbaye_brief.md)), qu'il a préférée à quatre images de ComfyUI. Il a validé cette méthode le même jour. Les trois lieux du jeu en sortent aujourd'hui : l'abbaye, [les pins au matin](../decors/forest/arene/forest_arene_matin_brief.md) de la Forêt, et [la salle des piliers](../decors/dungeon/arene/dungeon_arene_piliers_brief.md) du Donjon, premier intérieur et première lumière de feu. La méthode d'avant, un plan par le code puis une image peinte par ComfyUI, devient un repli : elle a son document, [le décor par ComfyUI](workflow_decor_comfyui.md), avec ses essais.
+**État au 22/12/2026 : un décor se dessine entièrement par le code, sans génération d'image.** Le propriétaire l'a demandé sur l'abbaye du Cimetière ([son brief](../decors/graveyard/arene/graveyard_arene_abbaye_brief.md)), qu'il a préférée à quatre images de ComfyUI. Il a validé cette méthode le même jour. Les quatre décors retenus en sortent aujourd'hui : l'abbaye, [les pins au matin](../decors/forest/arene/forest_arene_matin_brief.md) de la Forêt, et [la salle des piliers](../decors/dungeon/arene/dungeon_arene_piliers_brief.md) du Donjon, premier intérieur et première lumière de feu, et [le soleil noir](../decors/hell/arene/hell_arene_soleil_noir_brief.md) des Enfers. La méthode d'avant, un plan par le code puis une image peinte par ComfyUI, devient un repli : elle a son document, [le décor par ComfyUI](workflow_decor_comfyui.md), avec ses essais.
 
 Les commandes se lancent depuis `art_src/tools/`. Leurs prérequis et les règles communes à toutes les images sont dans le [README des outils](../tools/README.md).
 
@@ -136,6 +136,15 @@ Ce que la salle des piliers a appris, le 22/12 :
 - **Le feu reste plus vif que ce qu'il éclaire.** Une dalle aussi claire que la braise la fait disparaître : la clarté du sol est plafonnée.
 - **Le relief fait la matière.** Une hauteur par point de pierre, comparée à celle du point voisin : les joints, la gravure, les éclats et les fissures prennent la lumière d'un même calcul. De biais ou au loin, le détail devient du bruit : on le simplifie.
 - **Le calcul se partage.** Le sol et les objets se peignent sur quatre processus, puis les ombres se posent dans l'ordre : moins de 40 secondes.
+
+## Un grand objet et un contre-jour
+
+Ce que le soleil noir a appris, le 22/12 :
+
+- **Un objet qu'on veut de biais se modèle en volume.** Le crâne dessiné de face ne se tournait pas. En volume (`decor_crane.py`), son angle et sa profondeur sont des réglages, et se montrent en plusieurs versions.
+- **Un objet enterré garde ce qui le nomme.** À 75 %, l'œil du crâne disparaissait et l'on voyait un rocher : montrer plusieurs profondeurs.
+- **Le grand objet va sur un côté.** Au centre, l'ennemi du milieu le cache.
+- **Des créatures rouges sur un sol rouge** se perdent. Éclaircir la cendre sous l'arc a fait passer le Slime de braise de 8 à 27 et le Démon de 13 à 34, sans éclaircir le premier plan.
 
 ## Ce qui reste ouvert
 

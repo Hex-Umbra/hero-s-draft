@@ -8,7 +8,7 @@ Tout ce que la chaîne pixel art a produit, par catégorie, avec une vignette de
 |:---|:---|:---|:---|
 | [Sprites](#sprites) | `sprites/<famille>/tier_<n>/`, `sprites/<famille>/boss/`, `sprites/heros/<classe>/` | Une créature ou un héros détouré, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | 64 |
 | [Fonds de fenêtre](#fonds-de-fenêtre) | `fonds/<lieu>/` | L'image derrière une créature, dans la fenêtre de son cadre, en 128 × 192 | 3 |
-| [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | 11 |
+| [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | 12 |
 | [Décors de la première méthode](#décors-de-la-première-méthode) | `decors/anciens_320x180/<thème>/` | Trois décors en 320 × 180, gardés à part : aucun n'est repris tel quel | 3 |
 | [Cadres](#cadres) | `cadres/` | Le cadre d'un tier d'ennemi, autour de la fenêtre | 5 |
 
@@ -112,6 +112,7 @@ Méthode : [le workflow des décors](docs/workflow_decor.md).
 | <img src="apercus/decor_graveyard_arene_abbaye.png" width="320" alt=""> | **graveyard_arene_abbaye** | graveyard · arene | 640 × 360 · 25 calques | `decors/graveyard/arene/graveyard_arene_abbaye_detail.aseprite` | **version dessinée par le code retenue par le propriétaire le 19/12/2026** (`art_src/tools/decor_abbaye.py`, tour 4), préférée à la même abbaye par Fable 5.2, puis à sa propre reprise au sol plus clair (tour 5) : il en préfère le contraste de lumière — [brief](decors/graveyard/arene/graveyard_arene_abbaye_brief.md) |
 | <img src="apercus/decor_graveyard_arene_cimetiere.png" width="320" alt=""> | **graveyard_arene_cimetiere** | graveyard · arene | 640 × 360 · 1 calque | `decors/graveyard/arene/graveyard_arene_cimetiere_detail.aseprite` | — |
 | <img src="apercus/decor_graveyard_combat.png" width="320" alt=""> | **graveyard_combat** | graveyard · combat | 640 × 360 · 1 calque | `decors/graveyard/combat/graveyard_combat_detail.aseprite` | refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca ; retenu par le propriétaire le même jour — [brief](decors/graveyard/combat/graveyard_combat_brief.md) |
+| <img src="apercus/decor_hell_arene_soleil_noir.png" width="320" alt=""> | **hell_arene_soleil_noir** | hell · arene | 640 × 360 · 46 calques | `decors/hell/arene/hell_arene_soleil_noir_detail.aseprite` | **retenu par le propriétaire le 22/12/2026**, dessiné entièrement par le code (`art_src/tools/decor_soleil_noir.py`) ; pas encore dans `assets/`, la vague 4 l'exporte — [brief](decors/hell/arene/hell_arene_soleil_noir_brief.md) |
 
 ## Décors de la première méthode
 
