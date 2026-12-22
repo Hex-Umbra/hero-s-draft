@@ -546,6 +546,47 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Une boîte posée à plat veut `--ombre-pied` :** l'ombre ordinaire, prise sous l'appui, était plus étroite que le coffre.
 - **BiRefNet garde l'ombre peinte d'un objet posé :** une bande sous le coffre. On l'efface de la figure, en fond uni, puis on refait le masque.
 
+**Ce que le Diablotin a appris** (22/12/2026), un petit démon accroupi, une figure du premier tour :
+- **« imp » donne le petit démon sans les ailes ni le croissant de « demon »,** sur les six. « swept back » ne couche pas les cornes : elles montent toujours.
+- **Un accroupi une main au sol, l'autre levée ouverte, sort sans guide,** sur cinq images sur six.
+- **Un anneau « hanging from one horn » va à l'oreille ou au cou,** jamais à la corne.
+- **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
+- **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
+
+**Ce que l'Ange déchu a appris** (22/12/2026), un guerrier ailé en armure, le corps d'une image et les ailes d'une autre :
+- **Deux images d'un même tour se combinent par le code,** quand leurs corps se superposent : le corps se découpe par un polygone, les ailes de l'autre passent dessous. Les plumes que cachait l'autre corps se prennent à l'aile d'en face, retournée. Aucune repeinte n'a été utile.
+- **« wings spread wide and raised » ne lève les ailes qu'une fois sur six ;** ailleurs, elles s'arrondissent et retombent, ouvertes.
+- **« pointing at the viewer », le bras baissé, donne un doigt vers le sol ;** la main, elle, est propre.
+- **Un halo se dessine par le code,** en cases de quatre pixels, et se juge à la taille du combat : un anneau trop ouvert se lit comme des cornes, un anneau fendu en cinq comme un anneau entier.
+- **Des ailes déployées font monter la taille d'un cran :** elles et la lance comptent dans la hauteur, et le corps rapetisse d'autant.
+
+**Ce que le Tourmenteur a appris** (22/12/2026), un aveugle au fouet à lanières, une figure du premier tour et le bras d'une autre :
+- **Un fouet à lanières sort par les mots,** quand on dit « a scourge, its six long black leather lashes [...] hanging straight down to the ground » : tenu et posé au sol sur cinq figures de six. « whip », lui, donne une corde (le Gardien du gouffre).
+- **Une main ratée se remplace par celle d'une autre image du même tour :** même pose, même échelle. Le membre se copie depuis l'articulation, sa peau prend les tons de la figure clarté par clarté, une repeinte à 0.45 fond la jointure, et l'on n'en garde que le membre.
+- **« hooks set in his shoulders » donne des tiges plantées droit.**
+- **Un cuir noir se lit sur le sol des Enfers ;** éclairci en brun-gris, il s'y perd.
+
+**Ce que le Fondeur a appris** (22/12/2026), un ouvrier trapu et sa louche, une figure du premier tour :
+- **Une toile carrée (1280 × 1280) garde trapu un corps trapu,** et laisse la place d'un long outil en travers.
+- **Un long outil tenu à deux mains en travers du corps sort bien,** mais son bout chargé se détache ou se double une fois sur deux : la louche est juste sur trois figures de six.
+- **« a cast iron mask shaped as a grimacing face », sans « demon », ne donne pas de cornes ;** « his bald head bare above the mask » en fait un masque, pas un casque.
+- **Un métal « molten » dans son récipient ne met pas le feu au corps.**
+- **Un reflet chaud trop fort sur une peau grise fait de la chair :** 0.3 suffit.
+
+**Ce que le Chien des enfers a appris** (22/12/2026), une bête maigre de trois quarts, trois tours :
+- **Un nom de race donne le chien de race :** « greyhound-like » a sorti six lévriers sains. « a starved infernal beast, long, bony and high on its legs, its ribs, hip bones and jagged ridged spine jutting out » donne la bête.
+- **Une toile en largeur ne baisse pas la tête à elle seule ;** la phrase du cou l'a fait en partie : « its neck stretched forward and its head hanging low below its shoulders ».
+- **De trois quarts mais tourné vers le joueur :** la formule du Loup, plus « both eyes visible » et « its body slightly angled so that its flank and hind legs show behind on the right », en 1280 × 1280.
+- **Une gueule fermée ne sort pas avec des crocs dans le prompt,** même « jaws clenched shut ». Elle se ferme par le code : la mâchoire du bas remonte telle quelle contre les dents du haut, sans repeinte.
+- **Tirer le masque avant de noircir les pattes,** pour que l'ombre peinte reste distincte d'elles.
+
+**Ce que le Damné a appris** (22/12/2026), un homme enlisé dans la cendre, une figure du premier tour :
+- **Un corps enlisé sort du premier coup, sans jambes, sur les six,** écrit deux fois en positif : « buried up to his waist in a wide low mound of ash », puis « below the waist only the mound ».
+- **« arms stretched out in front of him, trying to grab the viewer » lève les bras au-dessus de la tête,** sur les six : un bras vers le spectateur ne sort pas par les mots.
+- **« broken bones half buried », loin du visage, n'en a pas fait une tête de mort.**
+- **Un tas « low » sort haut :** il s'abaisse par le code, figure et masque ensemble, à 70 %, sans que l'écrasement se voie à la grille.
+- **Une cendre d'un gris pur, claire, fait papier d'aluminium** sur un sol brun-rouge ; un gris chaud, un ton plus sombre, fait la cendre.
+
 **Ce que l'Archer a appris** (21/12/2026), né Arbalétrier, devenu archer après neuf tours :
 - **Z-Image ne sait pas dessiner une arbalète,** ni par les mots ni par une esquisse. « crossbow », avec « stock » et « trigger », donne un fusil ; décrite en T, un arc tenu à l'horizontale comme une barre ; plantée au sol, un arc de bois cinq fois sur six. Une esquisse de la prise, d'après une image du propriétaire, a tenu la forme à 0,5 et 0,6, mais en aplats lisses ; à 0,7 et 0,75, la matière est venue et l'arme s'est défaite (un fusil à deux canons, un arc). **Après trois tours sans l'objet voulu, on propose au propriétaire de changer d'objet :** l'arc et sa flèche encochée sont sortis au premier tour, cinq images sur six, les mains justes, sans une retouche.
 - **Une arme dessinée par le code sur une figure posée pour autre chose donne une prise fausse :** les bras tenaient une barre ; l'arbalète et la main greffées se lisaient, mais la manche s'étirait et la tenue n'était pas naturelle. La repeinture entière à 0,5 a fondu la matière sans corriger la pose. **L'objet tenu et les mains doivent venir de la génération, ensemble.**
