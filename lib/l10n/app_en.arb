@@ -1845,6 +1845,14 @@
   "@sheetPhaseCuts": {
     "description": "Follows the line of an enemy's next phase, in its sheet, when entering that phase replaces the intent it has announced."
   },
+  "sheetPhaseRiposte": "Its riposte will apply {amount} {status}.",
+  "@sheetPhaseRiposte": {
+    "description": "Follows the line of an enemy's next phase, in its sheet, when that phase changes the dose of its riposte.",
+    "placeholders": {
+      "amount": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
   "sheetPhaseSisters": "Below {below}% of its HP: {withMinion} if it has young left, otherwise {without}.",
   "@sheetPhaseSisters": {
     "description": "Sheet line of two phases at the same threshold: the bare names of what each one opens with.",

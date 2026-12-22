@@ -331,15 +331,17 @@ class EnemyData implements AudioSource {
   /// l'intention, compté depuis 0 comme le chemin `intents[0]` de l'éditeur.
   /// Refuse aussi `summon` à la racine, résolu au registre (A15), un mélange des
   /// modes de choix d'intention (A26), des phases fautives (`_readPhases`), un
-  /// élan sans coup derrière lui (`_checkWindUps`), un compte à rebours sans phase `afterTurns`
-  /// (bestiaire, vague 10, A15), deux `summon` qui ne nomment pas le même invoqué
-  /// et le même `max`, toutes listes comprises (A10) — les entrants d'une phase
-  /// n'y comptent pas —, et un seul des deux pluriels, ou un pluriel vide.
+  /// élan sans coup derrière lui (`_checkWindUps`), un compte à rebours sans
+  /// phase `afterTurns` (bestiaire, vague 10, A15), deux `summon` qui ne
+  /// nomment pas le même invoqué et le même `max`, toutes listes comprises
+  /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
+  /// pluriels, ou un pluriel vide.
   /// Refuse enfin un `facing` inconnu, une fosse ou un sac fautifs (`_checkPit`,
-  /// `_checkSack`), des `pieces` fautives (`_readPieces`), un `toll` dont `every`, ou une riposte dont `perPhase`, n'a
-  /// pas une valeur par phase, racine comprise, et un `collapse` fautif. Seul un
-  /// `summonedOnly` peut ne pas écrire `intents` : le registre juge s'il est la
-  /// pièce d'un `collapse` (biomes, vague 2, C2).
+  /// `_checkSack`), des `pieces` fautives (`_readPieces`), un `toll` dont
+  /// `every`, ou une riposte dont `perPhase`, n'a pas une valeur par phase,
+  /// racine comprise, et un `collapse` fautif. Seul un `summonedOnly` peut ne
+  /// pas écrire `intents` : le registre juge s'il est la pièce d'un `collapse`
+  /// (biomes, vague 2, C2).
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     for (final field in const ['xp', 'gold']) {

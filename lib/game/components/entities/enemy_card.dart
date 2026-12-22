@@ -695,8 +695,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 
   /// La créature de la phase montrée prend la place de l'autre, sur les mêmes
   /// pieds, et l'arc se replace, son sens relu (A13, B104, B184, M63) : ses
-  /// métriques changent la couronne, donc la barre, l'encoche, les statuts, le masque et le
-  /// contour ; la fiche ouverte suit par le rectangle que l'arc réémet.
+  /// métriques changent la couronne, donc la barre, l'encoche, les statuts, le
+  /// masque et le contour ; la fiche ouverte suit par le rectangle que l'arc
+  /// réémet.
   /// L'arc pose l'échelle neuve d'un coup : l'ennemi garde celle qui se
   /// voyait, pour aller à la neuve sans saut.
   void _wearPhaseSprite() {

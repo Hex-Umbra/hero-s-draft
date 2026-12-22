@@ -6,6 +6,7 @@ import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/game/systems/charge_rules.dart';
+import 'package:roguelike_card_game/l10n/app_localizations_fr.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
@@ -16,6 +17,7 @@ import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
+import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 
 import 'enemy_phase_helper.dart';
 import 'shipped_data.dart';
@@ -61,7 +63,7 @@ void main() {
         'intents': [intent()],
         'phases': [
           for (final below in [75, 50, 25])
-            {
+            <String, dynamic>{
               'below': below,
               'intents': [intent()],
             },
@@ -213,6 +215,35 @@ void main() {
     expect(doseAt(true), 2);
     // Le Feu est amorti : 2 x racine de 4.
     expect(doseAt(false), 4);
+  });
+
+  test('la fiche dit la dose de la phase qui vient, quand elle change', () {
+    List<String> lines(Object? perPhase) {
+      final json = keeper([riposte(perPhase: perPhase)]);
+      for (final phase in json['phases'] as List) {
+        (phase as Map<String, dynamic>).addAll({
+          'icon': '🔥',
+          'name_fr': 'le cran',
+          'name_en': 'the notch',
+          'state_fr': 'Cran',
+          'state_en': 'Notch',
+          'shout_fr': 'Oh !',
+          'shout_en': 'Oh!',
+        });
+      }
+      final enemy = combat.rollIntent(scaled(json));
+      return EnemySheetView.of(
+        enemy,
+        board: [enemy],
+        charges: shippedChargeCatalog(),
+        l10n: AppLocalizationsFr(),
+        locale: 'fr',
+      ).phaseLines;
+    }
+
+    expect(lines([1, 2, 3, 4]).single, endsWith('Sa riposte posera 2 Feu.'));
+    expect(lines([1, 1, 3, 4]).single, isNot(contains('riposte')));
+    expect(lines(null).single, isNot(contains('riposte')));
   });
 
   group('la cle `perPhase` (E1, E2)', () {

@@ -3021,6 +3021,12 @@ abstract class AppLocalizations {
   /// **'Interrupts the announced action.'**
   String get sheetPhaseCuts;
 
+  /// Follows the line of an enemy's next phase, in its sheet, when that phase changes the dose of its riposte.
+  ///
+  /// In en, this message translates to:
+  /// **'Its riposte will apply {amount} {status}.'**
+  String sheetPhaseRiposte(int amount, String status);
+
   /// Sheet line of two phases at the same threshold: the bare names of what each one opens with.
   ///
   /// In en, this message translates to:

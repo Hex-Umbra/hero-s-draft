@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../../../game/systems/enemy_trait_rules.dart';
 import '../../../game/systems/intent_texts.dart';
 import '../../../game/systems/phase_rules.dart';
 import '../../../game/systems/pit_rules.dart';
@@ -150,7 +151,7 @@ class EnemySheetView {
         l10n,
         locale,
       ),
-      phaseLines: _phaseLines(enemy, l10n, locale),
+      phaseLines: _phaseLines(enemy, charges, l10n, locale),
       notches: PhaseRules.notchFractions(enemy),
       traits: [
         for (final entry in [
@@ -307,10 +308,11 @@ class EnemySheetView {
   /// « Sous 50 % de ses PV, la rage : … » — une ligne par seuil : de deux phases
   /// sœurs, ce qui ouvre chacune, « Sous 50 % de ses PV : Festin s'il lui reste un
   /// petit, sinon Morsure furieuse. » (vague 10, A16, A39). Si elle coupe
-  /// l'intention annoncée, la ligne le dit (biomes, vague 3, M58). Une phase
-  /// muette n'en écrit pas (A37).
+  /// l'intention annoncée, ou change la dose de sa riposte, la ligne le dit
+  /// (biomes, vague 3, M58, M59). Une phase muette n'en écrit pas (A37).
   static List<String> _phaseLines(
     EnemyInstance enemy,
+    ChargeCatalog charges,
     AppLocalizations l10n,
     String locale,
   ) {
@@ -343,8 +345,35 @@ class EnemySheetView {
                   _phaseIntents(enemy, next, l10n, locale),
                 ),
           if (cuts) l10n.sheetPhaseCuts,
+          ?_nextRiposte(enemy, next, charges, l10n, locale),
         ].join(' '),
     ];
+  }
+
+  /// La dose de la riposte de [enemy] dans la phase [next] ; nulle si cette
+  /// phase ne la change pas.
+  static String? _nextRiposte(
+    EnemyInstance enemy,
+    int next,
+    ChargeCatalog charges,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final riposte = EnemyTraitRules.riposteOf(enemy);
+    if (riposte == null) return null;
+    int doseAt(int phase) =>
+        enemy.effectiveEffect(riposte.effectsAt(phase).single).effect.value;
+    final dose = doseAt(next);
+    if (dose == doseAt(enemy.phaseIndex)) return null;
+    return l10n.sheetPhaseRiposte(
+      dose,
+      statusOrChargeName(
+        riposte.effects.single.effect.statusId!,
+        charges,
+        l10n,
+        locale,
+      ),
+    );
   }
 
   /// Le nom de ce que [enemy] joue en entrant dans la phase [phase].

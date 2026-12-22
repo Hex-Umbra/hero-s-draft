@@ -137,13 +137,13 @@ class EnemyPhaseData {
   /// entier de 1 à 99, un `when` inconnu, un `keepStep` qui n'est pas un
   /// booléen, ou à côté d'une `opening`, un `cutsIntent` qui n'est pas un
   /// booléen, sans `opening`, ou devant une première intention qui porte
-  /// `needs`, `intents` absente, vide ou aux
-  /// intentions refusées (nommées par leur indice, compté depuis 0), `opening`
-  /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, ou absente à
-  /// côté d'un `when: has_minion`, `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
-  /// `shadowPath`, ou l'un d'eux vide, un `facing` inconnu ou sans eux,
-  /// et, hors d'une phase muette, sans aucune des [_voiceKeys], `icon` absente ou vide, ou une paire de textes incomplète
-  /// ou vide.
+  /// `needs`, `intents` absente, vide ou aux intentions refusées (nommées par
+  /// leur indice, compté depuis 0), `opening` vide, à l'intention fautive ou qui
+  /// pourrait ne pas se jouer, ou absente à côté d'un `when: has_minion`,
+  /// `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de
+  /// `spritePath` et `shadowPath`, ou l'un d'eux vide, un `facing` inconnu ou
+  /// sans eux, et, hors d'une phase muette, sans aucune des [_voiceKeys],
+  /// `icon` absente ou vide, ou une paire de textes incomplète ou vide.
   factory EnemyPhaseData.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {

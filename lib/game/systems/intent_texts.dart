@@ -358,7 +358,8 @@ abstract final class IntentTexts {
   /// d'un Festin ; nul, la phrase est celle sans cible, et [noPreyBlow], lu par
   /// [noPreyBlowOf], suit le Festin. [cancelled] : le coup ne partira pas, sa
   /// phrase remplacée. Toute autre phrase finit par [finished], qui lit
-  /// [burial] et [coins], les pièces du lanceur. L'abri se dit après elles toutes ([withShelter]).
+  /// [burial] et [coins], les pièces du lanceur. L'abri se dit après elles
+  /// toutes ([withShelter]).
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -547,8 +548,9 @@ abstract final class IntentTexts {
   /// ([pierced]), ce que chaque carte enterrée lui ajoute (biomes, vague 2,
   /// C42), ce que les [coins] pièces du lanceur y pèsent (biomes, vague 3,
   /// M57), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
-  /// (C8), le sac qui crève et l'or qu'il rend, puis, sur un coup qui en a besoin, ce qui l'annulerait (bestiaire,
-  /// vague 10, A28). Lue par l'infobulle et la fiche.
+  /// (C8), le sac qui crève et l'or qu'il rend, puis, sur un coup qui en a
+  /// besoin, ce qui l'annulerait (bestiaire, vague 10, A28). Lue par l'infobulle
+  /// et la fiche.
   static String finished(
     AppLocalizations l10n,
     EnemyIntent intent,
