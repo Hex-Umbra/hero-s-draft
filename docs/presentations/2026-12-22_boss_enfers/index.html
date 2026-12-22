@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les trois boss des Enfers</title>
+<meta name="claude:search" content="Maquette de combats de boss pour un jeu de cartes roguelike, au lieu des Enfers. On passe d'une étape à l'autre pour voir ce que chaque boss change à l'écran, puis on lit son cycle, ses cas limites et ses valeurs de départ. Silhouettes provisoires. En français.">
+<style>
+:root{color-scheme:dark;--bg:#241a1c;--deep:#160f11;--ink:#f1e6dc;--mut:#bfa99f;--or:#d9a441;--line:#4d383a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:21px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(24px,4vw,48px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:16px}
+header.b,.mes{background:var(--deep)}
+.barre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#201508;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#texte{min-height:3.2em;font-size:18px}
+table{border-collapse:collapse;width:100%;max-width:960px}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}.tab{overflow-x:auto}
+ul{margin:0;padding-left:1.2em;max-width:72ch}li+li{margin-top:7px}.note{color:var(--mut);font-size:15px}
+#jeu{position:relative;overflow:hidden;container-type:inline-size;aspect-ratio:16/9;background:radial-gradient(60% 46% at 50% 34%,#4a3f45,#221b20 75%);font:600 1.25cqw/1.1 "Segoe UI",system-ui,sans-serif;color:#fff;text-shadow:0 0 .25cqw #000,0 0 .25cqw #000}
+#jeu::before{content:"";position:absolute;inset:44% 0 0;background:linear-gradient(#2f272b,#1a1418)}
+#jeu div,#jeu svg.fig,#mage{position:absolute}#hud{inset:0}
+#mage{left:46%;bottom:13%;width:8.8%;image-rendering:pixelated}
+.fig{left:0;top:0;width:100%;height:100%}
+.nom{left:0;right:0;top:.35cqw;text-align:center;color:#ffecb3}
+.pv{top:2cqw;height:1.75cqw;background:#101010cc;border:.1cqw solid #777;border-radius:.4cqw;overflow:hidden}.pv i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8b0000,#ff6b6b)}.pv b{position:absolute;inset:0;text-align:center;line-height:1.6cqw}
+.pv.mort{opacity:.45}
+.pips{display:flex;gap:.4cqw;transform:translateX(-50%)}.pip{position:static!important;white-space:nowrap;background:#0d0a14;border:.14cqw solid;border-radius:.5cqw;padding:.12cqw .55cqw;font-size:1.35cqw}
+.coup{color:#ff8585}.rage{color:#ffb14d}.bouc{color:#7cc7ff}.gris{color:#aaa}
+.cri{left:0;right:0;top:51%;text-align:center;font-size:2.4cqw;color:#ffcf7a}
+.carte{width:8.4cqw;height:12.72cqw;transform-origin:50% 140%}.carte img{width:100%;height:100%;display:block}
+.cran{left:50%;top:3.8cqw;border:.45cqw solid transparent;border-bottom-color:#ffecb3;border-top:0;transform:translateX(-50%)}
+.loi{left:50%;top:4.9cqw;transform:translateX(-50%);background:#2a0f10ee;border:.14cqw solid #d9a441;padding:.35cqw 1cqw;font-size:1.5cqw;white-space:nowrap}.loi b{color:#ffcf7a}
+.fautes{left:68%;top:15cqw;text-align:center;color:#ffb14d;line-height:1.3}
+.sceau{left:28%;top:5%;width:3.7cqw;height:3.7cqw;border-radius:50%;background:#a3201c;border:.2cqw solid #f0b9a0;font-size:2.2cqw;line-height:3.2cqw;text-align:center}
+.contrat,.suspend{background:#e3cf9f;color:#2b1a10;text-shadow:none;text-align:center}.contrat{inset:0;border:.2cqw solid #8d2a20;padding:1cqw .4cqw;line-height:1.25}.contrat b,.contrat span,.suspend span,.suspend b,.suspend u{display:block}.contrat span{margin-top:.7cqw;font-size:1.05cqw}
+.suspend{top:14cqw;width:11%;padding:.8cqw .4cqw;font-size:1.1cqw;line-height:1.4;transform:translateX(-10%)}.suspend b{color:#8d1a14;margin-top:.3cqw}
+@media(prefers-reduced-motion:no-preference){.pv i{transition:width .25s}}
+</style></head><body>
+<header class="b"><h1>Les trois boss des Enfers</h1>
+<p>Le Cerbère, le Juge des damnés et le Marchand d’âmes. Les silhouettes grises sont provisoires : elles montrent où tombent les choses, pas l’allure des boss. Leurs règles et leurs valeurs de départ sont décidées depuis le 22 décembre 2026.</p>
+<div class="barre" id="boss"></div><div class="barre" id="choix"></div>
+<div id="jeu"><img id="mage" src="img/mage.webp" alt="La Mage, de dos"><div id="hud"></div></div>
+<div class="barre" id="etapes"></div><p id="texte" aria-live="polite"></p></header>
+<main id="suite"></main>
+<script src="boss.js"></script>
+<script>{
+const $=i=>document.getElementById(i),MAIN=["concentration","frappe","pacte","sang","eclat"];
+let b=BOSS.find(x=>x.id===location.hash.slice(1))||BOSS[0],c=0,k=0;
+const rangee=(l,f,n)=>l.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===n}">${f(x,i)}</button>`).join('');
+function voir(){const e=b.etapes[k],l=Array.isArray(e.main)?e.main:MAIN.slice(0,e.main??5),n=l.length;
+$('boss').innerHTML=rangee(BOSS,x=>x.nom,BOSS.indexOf(b));
+$('choix').innerHTML=b.choix.length>1?rangee(b.choix,x=>x,c):'';
+$('etapes').innerHTML=rangee(b.etapes,(x,i)=>`${i+1}. ${x.t}`,k);
+$('texte').textContent=e.p;
+$('hud').innerHTML=b.dessin(e,c)+(e.cri?`<div class="cri">${e.cri}</div>`:'')+l.map((m,i)=>{const d=i-(n-1)/2;return `<div class="carte" style="left:${45.8+d*7.6}%;bottom:${-3.4-Math.abs(d)*.25}cqw;transform:rotate(${d*4}deg)">${b.carte?.(m)||`<img src="img/${m}.webp" alt="">`}${b.sceau?.(m,e,c)??''}</div>`}).join('');
+$('suite').innerHTML=b.suite}
+const lie=(id,f)=>$(id).addEventListener('click',e=>{const x=e.target.closest('button');if(x){f(+x.dataset.i);voir();$(id).children[+x.dataset.i]?.focus({preventScroll:true})}});
+lie('boss',i=>{b=BOSS[i];c=k=0;history.replaceState(null,'','#'+b.id)});lie('choix',i=>c=i);lie('etapes',i=>k=i);voir();
+}</script></body></html>
