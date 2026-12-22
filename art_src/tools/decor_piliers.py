@@ -2,8 +2,8 @@
 
     python decor_piliers.py <decor.png> [--aseprite <decor.aseprite>]
 
-Une salle sans fin, creusee sous la montagne : ni mur ni voute, des rangees de piliers jusqu'au noir. Une faille en feu
-la traverse derriere l'arc, une autre plus loin. La camera est celle du gabarit (decor_gabarit.py), les volumes et les
+Une salle immense, creusee sous la montagne : des rangees de piliers, et au bout un mur perce d'une arche geante, ouverte
+sur les profondeurs. Une faille en feu traverse la salle derriere l'arc, une autre devant l'arche. La camera est celle du gabarit (decor_gabarit.py), les volumes et les
 feux viennent de decor_interieur.py, les couleurs et le bruit de decor_matiere.py.
 
 Les ombres : pour chaque point du sol, on note quels feux chaque objet lui cache. Un objet peint son ombre dans son
@@ -31,9 +31,10 @@ FEU = ramp("8c2f1c c8501e ec8428 f8b844 fde48a fff8d8")
 TRAVEE = 1.42                     # l'ecart entre deux files de piliers
 R = 0.20                          # le demi-cote d'un pilier
 PRES = (3.55, 5.10)               # les rangees de ce cote de la faille : un calque par pilier
-LOIN = (10.0, 11.6, 13.3, 15.1, 18.9, 20.6, 22.4, 24.3, 26.3, 32.0, 34.5, 37.0, 40.0, 43.0, 46.0, 53.0, 57.0, 61.0, 66.0)
-FAILLES = ((7.35, 8.95), (16.4, 17.8), (28.4, 30.4), (48.5, 51.0))
-FIN = 72.0                        # au-dela, le noir
+LOIN = (10.0, 11.7, 13.4)         # au-dela de la faille
+FAILLES = ((7.35, 8.95), (15.4, 17.0))
+FIN = 19.5                        # le mur du bout, et son arche
+ARCHE = (1.50, .74, .29, 2.6)     # son demi-cote, la naissance de l'arc, la largeur des claveaux, l'epaisseur du mur
 
 # les feux : la faille, en trois points, et les deux lanternes des piliers de devant
 BRASIERS = [Feu(0, .30, 8.1, 1.20, 3.1), Feu(-3.6, .30, 7.9, .92, 2.8), Feu(3.6, .30, 8.1, .92, 2.8)]
@@ -126,13 +127,82 @@ def lointaine(face, u, v, p, g, r):
 
 # ---------------------------------------------------------------- le fond et le sol
 def noir():
-    """Le bout de la salle, qu'on ne voit pas : du noir, et la lueur d'autres failles."""
+    """Le noir, derriere tout le reste."""
+    im = calque()
+    ImageDraw.Draw(im).rectangle([0, 0, W, math.ceil(cam.y(FIN)) + 1], fill=ROC[0])
+    return im
+
+
+def profondeurs():
+    """Ce qu'on voit par l'arche : une caverne immense, ses cretes, ses chutes de feu et son lac de braise."""
     im = calque()
     px = im.load()
-    for y in range(math.ceil(cam.y(FIN)) + 2):
+    bas = math.ceil(cam.y(FIN)) + 1
+    for x in range(W // 2 - 56, W // 2 + 56):
+        loin = 55 - 20 * bruit(x / 12, 3, 3) - 5 * bruit(x / 3, 9, 2)
+        pres = 75 - 22 * bruit(x / 9 + 40, 5, 3) * min(1, abs(x - W / 2 + 4) / 26) - 3 * bruit(x / 2.5, 2, 2)
+        dents = 12 + 34 * bruit(x / 5, 21, 2) ** 2 + 7 * bruit(x / 2, 30, 1)
+        for y in range(bas):
+            t = .13 + .42 * math.exp(-((y - 60) / 17) ** 2) + .20 * (bruit(x / 16, y / 5, 3) - .5)
+            if y > loin:
+                t = .12 + .10 * bruit(x / 4, y / 6, 2) + .16 * max(0, (y - 56) / 12)
+                for c, l in ((-27, 1.0), (-19, 1.5), (15, 1.8), (30, 1.0)):
+                    d = abs(x + .5 - W / 2 - c - 1.2 * bruit(y / 7, c, 2)) / l
+                    if d < min(1, (y - loin) / 5):
+                        t = .92 - .30 * d
+                    elif d < 2.2:
+                        t += .14
+            if y > 65:
+                t = .55 + .035 * (y - 65) + .45 * (bruit(x / 7, y / 1.6, 2) - .5)
+            c = ton(BRAISE, t)
+            if y < dents:
+                c = ton(ROC, .06 + .07 * (y > dents - 1.5))
+            if y > pres:
+                c = ton(ROC, .10 + (.30 if y < pres + 1.2 else .10 * bruit(x / 3, y / 3, 2)))
+            put(px, x, y, c)
+    return im
+
+
+def dans_arche(X, Y, demi, naissance):
+    return abs(X) < demi if Y < naissance else X * X + (Y - naissance) ** 2 < demi * demi
+
+
+def arche():
+    """Le mur du bout de la salle et son arche ouverte, cernee de claveaux graves ; le feu d'en bas prend son epaisseur."""
+    im = calque()
+    px = im.load()
+    demi, nais, larg, prof = ARCHE
+    p = F / FIN
+    for y in range(math.ceil(cam.y(FIN)) + 1):
         for x in range(W):
-            q = math.hypot((x - W / 2) / 60, (y - 64) / 24)
-            put(px, x, y, ton(ROC, .01 + .46 * max(0, 1 - q) ** 1.5))
+            dx, dy = rayon(x, y)
+            X, Y = dx * FIN, OEIL + dy * FIN
+            if dans_arche(X, Y, demi, nais):
+                X2, Y2 = dx * (FIN + prof), OEIL + dy * (FIN + prof)
+                if not dans_arche(X2, Y2, demi, nais):   # l'epaisseur du mur
+                    t = .62 - .20 * max(0, Y) + .16 * (bruit(X * 5, Y * 9, 2) - .5)
+                    put(px, x, y, ton(ROC, t))
+                continue
+            r = abs(X) if Y < nais else math.hypot(X, Y - nais)
+            e = (r - demi) * p                           # la distance a l'ouverture, en pixels
+            chaud = .30 / (1 + (max(0, e) / 9) ** 2) * (1 - .30 * max(0, Y - .4))
+            if r < demi + larg:
+                pos = Y / .21 if Y < nais else nais / .21 + math.atan2(abs(X), Y - nais) * -1 * demi / .21
+                f = pos % 1 * .21 * p
+                w = .10 * (case(math.floor(pos), 4 + (X > 0)) - .5) + .10 * (bruit(X * 9, Y * 9, 2) - .5)
+                t = .22 + chaud + w - (.15 if f < 1 else 0)
+                if e < 1.1:
+                    t = .58 - .10 * max(0, Y)
+                elif e > larg * p - 1.2:
+                    t += .13
+                elif abs(e - larg * p * .52) < 1 and 1.5 < f:
+                    t -= .12
+                if abs(Y - nais) < 1.6 / p:              # l'imposte
+                    t = .42 if Y > nais else .16
+            else:
+                w = appareil(X, Y, .30, .62, 5, p, p)
+                t = .09 + .8 * chaud + .8 * w * (.35 + chaud * 2) - (.10 if e < larg * p + 1.1 else 0)
+            put(px, x, y, ton(ROC, t))
     return im
 
 
@@ -216,6 +286,7 @@ def terrain(lignes):
             fond = max(.02, .18 - .011 * max(0, z - 5))
             if z > 9:
                 fond += .34 / (1 + (min(abs(z - (a + b) / 2) / (1 + .5 * n) for n, (a, b) in enumerate(FAILLES) if n) / 1.4) ** 2)
+                fond += .30 / (1 + ((FIN - z) / 1.6) ** 2) / (1 + (X / 1.6) ** 2)      # l'arche
                 w *= max(.2, 1 - (z - 9) / 25)
             e = min([(a - z) * pas * OEIL / z for a, _ in bords if a > z] + [99])
             yield (x, y), (P, [ECLAT(i, P) for i in TOUS], w, fond, .95 if e < 1.2 else 0)
@@ -293,14 +364,15 @@ def positions(z):
     return [s * k * TRAVEE for k in range(1, n + 1) for s in (-1, 1)]
 
 
-def lointains(profondeurs):
+def lointains(rangees):
     """Les rangees d'au-dela de la faille. Chacune est eclairee au pied par la faille qu'elle regarde ; son haut se perd."""
     im = calque()
-    for Z in profondeurs:
+    lueur = Feu(0, .9, FIN, .55, 4.5)                  # celle de l'arche
+    for Z in rangees:
         n = max(k for k, (a, _) in enumerate(FAILLES) if a < Z)
         b = FAILLES[n][1]
         for X in positions(Z)[:16 if Z < 27 else 10]:
-            feu = [Feu(X * .85, -.10, b - .6, .78 - .10 * n, 1.7 + .9 * n)]
+            feu = [Feu(X * .85, -.10, b - .6, .78 - .10 * n, 1.7 + .9 * n), lueur]
             for v in pilier(X, Z):
                 peindre(im, v, pierre(round(X * 7 + Z)), feu, (), max(.04, .10 - .012 * n), .0)
     return im
@@ -469,8 +541,8 @@ def scene():
 
     corps = [pilier(a, b)[2] for a, b in pres]
     taches = [("un_pilier", X, Z, corps[:k] + corps[k + 1:]) for k, (X, Z) in enumerate(pres)]
-    taches += [("benne",), ("lanterne", -1), ("lanterne", 1), ("bloc_tombe",), ("wagonnet",), ("noir",)]
-    loin = [LOIN[k:k + n][::-1] for k, n in ((9, 99), (4, 5), (0, 4))]
+    taches += [("benne",), ("lanterne", -1), ("lanterne", 1), ("bloc_tombe",), ("wagonnet",), ("noir",), ("profondeurs",), ("arche",)]
+    loin = [[Z] for Z in reversed(LOIN)]
     bandes = [range(Y0 + k, H, 12) for k in range(12)]
     with ProcessPoolExecutor(4) as bassin:
         faits = list(bassin.map(_faire, [("terrain", b) for b in bandes] + [("lointains", z) for z in loin] + taches))
@@ -490,7 +562,7 @@ def scene():
         COUVERT.alpha_composite(peints[cle])
         return im
 
-    calques = [("Noir du fond", peints["noir",]), ("Sol", sol()), ("Piliers lointains", lointain), ("Benne", pose(("benne",)))]
+    calques = [("Noir du fond", peints["noir",]), ("Profondeurs", peints["profondeurs",]), ("Arche", peints["arche",]), ("Sol", sol()), ("Piliers lointains", lointain), ("Benne", pose(("benne",)))]
     for k, (X, Z) in enumerate(pres):
         calques.append((f"Pilier {k + 1}", pose(("un_pilier", X, Z), pilier(X, Z))))
     return calques + [("Lanterne 1", pose(("lanterne", -1))), ("Lanterne 2", pose(("lanterne", 1))),
