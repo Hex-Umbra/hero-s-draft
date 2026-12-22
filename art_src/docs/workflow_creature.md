@@ -553,6 +553,13 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
 - **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
 
+**Ce que le Fondeur a appris** (22/12/2026), un ouvrier trapu et sa louche, une figure du premier tour :
+- **Une toile carrée (1280 × 1280) garde trapu un corps trapu,** et laisse la place d'un long outil en travers.
+- **Un long outil tenu à deux mains en travers du corps sort bien,** mais son bout chargé se détache ou se double une fois sur deux : la louche est juste sur trois figures de six.
+- **« a cast iron mask shaped as a grimacing face », sans « demon », ne donne pas de cornes ;** « his bald head bare above the mask » en fait un masque, pas un casque.
+- **Un métal « molten » dans son récipient ne met pas le feu au corps.**
+- **Un reflet chaud trop fort sur une peau grise fait de la chair :** 0.3 suffit.
+
 **Ce que le Chien des enfers a appris** (22/12/2026), une bête maigre de trois quarts, trois tours :
 - **Un nom de race donne le chien de race :** « greyhound-like » a sorti six lévriers sains. « a starved infernal beast, long, bony and high on its legs, its ribs, hip bones and jagged ridged spine jutting out » donne la bête.
 - **Une toile en largeur ne baisse pas la tête à elle seule ;** la phrase du cou l'a fait en partie : « its neck stretched forward and its head hanging low below its shoulders ».
