@@ -1,6 +1,6 @@
 """Le decor de combat des Enfers, sous le soleil noir, dessine entierement par le code : 640 x 360, un calque par objet.
 
-    python decor_soleil_noir.py <decor.png> [--aseprite <decor.aseprite>]
+    python decor_soleil_noir.py <decor.png> [--niveau <n>] [--aseprite <decor.aseprite>]
 
 Un desert de cendre rouge sous une eclipse. Le crane cornu d'un demon geant y est a demi enterre, ses os affleurent, et
 des ames errent au loin. La camera est celle du gabarit (decor_gabarit.py). La lumiere vient du soleil, au fond : elle
@@ -12,10 +12,12 @@ import argparse
 import math
 import os
 import random
+from concurrent.futures import ProcessPoolExecutor
 
 from PIL import Image
 
 from aseprite_io import build, check_independent, work, write_manifest
+from decor_crane import Crane
 from decor_interieur import F, OEIL, ecran, rayon
 from decor_matiere import H, W, bruit, calque, cam, case, put, ramp, ton
 
@@ -73,18 +75,21 @@ def montagnes():
 SOL, COUVERT = {}, None
 
 
-def terrain():
+def terrain(lignes):
+    out = {}
     def h(a, b):
         return bruit(a * .75 + 3 + b * .25, b * .55, 3) * 1.15 + .035 * bruit(a * 2.2 + 1.3 * bruit(a, b, 2), b * 6 + a * 2.5, 1)
-    for y in range(64, H):
+    for y in lignes:
         z = -OEIL / rayon(0, y)[1]
         for x in range(W):
             X = rayon(x, y)[0] * z
-            v = .37 + .23 * lisse(1.5, 2.1, z + .35 * (bruit(X * 1.8, z * 2, 3) - .5)) - 3.4 * (h(X, z + .05) - h(X, z)) + .07 * (bruit(X * 11, z * 7, 2) - .5)
-            v += .15 * lisse(5, 16, z) - .13 * lisse(3.0, 1.35, z + .5 * (bruit(X * 2.4, z * 2.4, 3) - .5)) + .17 * math.exp(-(X / 1.1) ** 2) * lisse(3.0, 9, z)
-            if bruit(X * 21, z * 15, 1) > .95:
+            v = .37 + .23 * lisse(1.5, 2.1, z + .35 * (bruit(X * 1.8, z * 2, 3) - .5)) - 3.4 * (h(X, z + .05) - h(X, z)) * lisse(9, 4.5, z)
+            v += .30 * (bruit(X * .42 + 5, z * .30 + X * .10, 3) - .5) * lisse(4.5, 9, z) + .07 * lisse(16, 6, z) * (bruit(X * 11, z * 7, 2) - .5)
+            v += .15 * lisse(5, 16, z) - .13 * lisse(3.0, 1.35, z + .5 * (bruit(X * 2.4, z * 2.4, 3) - .5)) + .10 * math.exp(-(X / 1.1) ** 2) * lisse(3.0, 9, z)
+            if z < 9 and bruit(X * 21, z * 15, 1) > .95:
                 v += .13
-            SOL[x, y] = (X, z, max(.05, v))
+            out[x, y] = (X, z, max(.05, v))
+    return out
 
 
 def sol():
@@ -246,28 +251,78 @@ def tete(im, x0, cy, S, ang, soleil, base=.16):
             put(px, x, y, ton(OS, t))
 
 
-CRANE = (-2.50, 6.0, 64, -.13)                      # X, Z, demi-largeur en pixels, inclinaison
+# le crane du demon : X, Z, demi-largeur en pixels, sa pose (lacet, tangage, roulis), et la hauteur de la cendre sur lui
+CRANE = (-2.62, 6.0, 86, (.56, .34, .27), .13)
 
 
-def crane(soleil):
-    """Le crane cornu : ce qu'on voit de lui, le tertre qui le mange, son ombre."""
-    X, Z, S, ang = CRANE
-    im = calque()
+def felure(x, z):
+    """La distance a la plus proche des felures du front : des traits brises, qui partent de la crete."""
+    d = 9
+    for a, b, pas in ((.04, .55, (.20, -.10)), (.24, .45, (.05, -.22)), (.29, .23, (.16, -.05)), (-.10, .20, (-.20, -.12)), (-.30, .08, (-.04, -.24)), (.24, .45, (.17, .08))):
+        n = _seg(x + .03 * (bruit(x * 16, z * 16, 2) - .5), z, a, b, a + pas[0], b + pas[1], 0, True)
+        d = min(d, n)
+    return d
+
+
+def _vues(lignes):
+    """Ce qu'on voit du crane, ligne par ligne : le calcul se partage."""
+    C, S = Crane(*CRANE[3]), CRANE[2]
+    return [(i, j, h) for j in lignes for i in range(-88, 100) if (h := C.touche((i + .5) / S, -(j + .5) / S))]
+
+
+def corne(C, k, S, x0, cy):
+    """L'axe d'une corne a l'ecran ; k : son cote."""
+    P = ((.42, .52, .02, .22), (1.05, .98, -.12, .22), (1.72, 1.02, -.50, .19), (2.20, .40, -.30, .14), (2.15, 1.45, .50, .012))
+    pts = [(C.point((k * a, b, c)), r) for a, b, c, r in P]
+    return courbe([(x0 + S * q[0], cy - S * q[1], S * r) for q, r in pts])
+
+
+def crane(soleil, vues):
+    """La tete du demon, de trois quarts, renversee vers le soleil et prise aux trois quarts dans la cendre."""
+    X, Z, S, pose, niveau = CRANE
+    im, haut, C = calque(), calque(), Crane(*pose)
     x0, yb = ecran(X, 0, Z)
+    cy = yb + S * niveau
     r = S / (F / Z)
-    ombre(im, [(X, Z, r * .80, 1.0), (X + r * 1.25, Z, r * .60, .55)])
-    cy = yb - .80 * S
-    c, s = math.cos(ang), math.sin(ang)
-
-    haut = calque()
-
-    def corne(P, n):
-        tube(haut, courbe([(x0 + S * (u * c - v * s), cy + S * (u * s + v * c), S * e) for u, v, e in P])[:n], soleil, 7, .22, S * .10)
-    corne([(.44, -.40, .20), (1.00, -.78, .20), (1.55, -.62, .17), (1.86, -.25, .12), (1.80, -1.12, .012)], 61)
-    corne([(-.44, -.40, .20), (-1.00, -.78, .20), (-1.62, -.62, .17), (-1.98, -.20, .12), (-1.98, -1.25, .012)], 30)   # brisee
-    tete(haut, x0, cy, S, ang, soleil)
-    enterrer(im, haut, yb + 6)
-    tertre(im, x0 - S * 1.15, x0 + S * 1.0, yb + 4, S * .17, 3)
+    ombre(im, [(X, Z, r * .82, .75), (X + r * 1.2, Z, r * .55, .60)])
+    tube(haut, corne(C, 1, S, x0, cy), soleil, 7, .24, S * .085)
+    px = haut.load()
+    vu = {(i, j): h for i, j, h in vues}
+    for (i, j), (z, n, p, o) in vu.items():
+        lum = max(-.25, n[0] * .50 + n[1] * .62 + n[2] * .30)
+        grain = bruit(p[0] * 6 + 9, p[1] * 6 + p[2] * 5, 3) - .5
+        t = .19 + .52 * lum + .16 * grain
+        if o < .02:                                  # dans l'orbite : le noir, puis un fond qui prend un peu de jour
+            t = .02 + .16 * max(0, n[1]) + .06 * (p[2] > .62)
+        else:
+            f, g = (felure(p[0] + d, p[2] + d) for d in (0, .022))
+            if p[1] > .05 and f < .016:              # une felure, et son bord eclaire
+                t -= .26
+            elif p[1] > .05 and g < .016:
+                t += .10
+            if bruit(p[0] * 15, p[1] * 15 + p[2] * 13, 1) > .86:
+                t -= .10
+            if o < .045:                             # la levre de l'orbite
+                t += .16 if n[1] > -.1 else -.06
+        devant = vu.get((i, j - 1)), vu.get((i + 1, j))
+        if any(d is None or z - d[0] > .22 for d in devant) and o > .02:
+            t = max(t, .90 if devant[0] is None or devant[1] is None else .66)
+        put(px, round(x0) + i, round(cy) + j, ton(OS, t))
+    tube(haut, corne(C, -1, S, x0, cy), soleil, 5, .24, S * .085)
+    # la cendre monte derriere la tete et entre dans l'orbite
+    sol_ = calque()
+    ps = sol_.load()
+    for x in range(0, round(x0 + S * 1.3)):
+        u = (x - x0) / S
+        h = yb + 5 - S * (.30 * math.exp(-((u + .95) / .55) ** 2) + .13 * math.exp(-((u - .30) / .60) ** 2)) - 7 * (bruit(x / 13, 5, 3) - .4)
+        fin = yb + 6 + 10 * lisse(1.3, .4, abs(u + .2))
+        for y in range(round(h), H):
+            haut.putpixel((x, y), (0, 0, 0, 0))
+            if y <= fin:
+                q = y - h
+                put(ps, x, y, ton(CENDRE, (.84 if q < 1 else .60 - .010 * q) + .20 * (bruit(x / 9, y / 4, 3) - .5)))
+    im.alpha_composite(haut)
+    im.alpha_composite(sol_)
     return im
 
 
@@ -340,35 +395,58 @@ def restes(soleil, cote):
 
 
 # ---------------------------------------------------------------- les ames
-def ame(X, Z, g, sens, haut=.36, vol=.03):
-    """Une ame : une silhouette voutee, sans pieds, qui s'effiloche derriere elle."""
+def _seg(u, q, a, b, c, d, e, distance=False):
+    t = max(0, min(1, ((u - a) * (c - a) + (q - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)))
+    n = math.hypot(u - a - (c - a) * t, q - b - (d - b) * t)
+    return n if distance else n < e
+
+
+def ame(X, Z, g, sens, pose):
+    """Une ame : un corps voute sous un linceul, sans pieds, qui s'effiloche. pose : 0, les bras tombants ; 1, un bras
+    tendu ; 2, le visage dans les mains ; 3, la tete renversee, les bras ouverts."""
     im = calque()
     px = im.load()
-    x0, yb = ecran(X, vol, Z)
-    h = haut * F / Z
-    force = lisse(18, 6, Z)
+    x0, yb = ecran(X, .03, Z)
+    h = (.36 + .05 * (case(g, 2) - .5)) * F / Z
+    pres = h > 20
+    tx, ty = ((.13, .885), (.14, .885), (.15, .85), (.02, .915))[pose]
+    bras = (((.02, .72, .10, .52, .034), (.10, .52, .13, .36, .028)), ((.03, .73, .20, .68, .034), (.20, .68, .36, .74, .026)),
+            ((.02, .70, .16, .62, .034), (.16, .62, .19, .80, .030)), ((.02, .74, .20, .82, .032), (.20, .82, .27, .97, .026), (-.05, .74, -.20, .84, .030), (-.20, .84, -.25, .98, .024)))[pose]
     for y in range(round(yb - h * 1.08), round(yb) + 1):
-        q = (yb - y) / h                             # 0 en bas, 1 au sommet
-        for x in range(round(x0 - h * .6), round(x0 + h * .6) + 1):
+        q = (yb - y - .5) / h                        # 0 en bas, 1 au sommet
+        for x in range(round(x0 - h * .62), round(x0 + h * .62) + 1):
             u = (x + .5 - x0) / h * sens             # vers l'avant
-            u += .10 * (1 - q) ** 2 * math.sin(q * 9 + g) + .26 * max(0, .5 - q) ** 1.5
-            tete = math.hypot((u - .11) / .088, (q - .90) / .100) < 1
-            buste = q < .86 and abs(u - .055 * lisse(.4, .8, q)) < (.150 * lisse(.88, .72, q) if q > .62 else .150 - .085 * (.62 - q) / .62)
-            bras = .34 < q < .70 and abs(u - .13 - .22 * (.70 - q)) < .036
-            if not (tete or buste or bras):
+            w = u + .09 * (1 - q) ** 2 * math.sin(q * 8 + g) + .30 * max(0, .5 - q) ** 1.4
+            t = math.hypot((u - tx) / .080, (q - ty) / .098)
+            dos = .05 * lisse(.35, .8, q)
+            demi = .125 * lisse(.86, .72, q) if q > .64 else .125 - .015 * lisse(.64, .5, q) + .035 * lisse(.5, .15, q)
+            buste = .0 < q < .86 and abs(w - dos) < demi
+            main = any(_seg(u, q, *b) for b in bras)
+            if not (t < 1 or buste or main):
                 continue
-            if q < .34 and bruit(u * 13 + g, q * 5, 2) > .30 + q * 1.5:
+            if q < .36 and bruit(w * 16 + g, q * 3.5, 2) > .26 + q * 1.6:       # le linceul en lambeaux
                 continue
-            v = .22 + .52 * lisse(0, .9, q) * (.6 + .4 * force) + .20 * (bruit(u * 9 + g, q * 5, 2) - .5)
-            if tete and h > 13 and abs(q - .89) < .05 and .09 < u < .20:
-                v = .28
-            elif q > .80 and math.hypot((u - .11) / .088, (q - .90 - 1.2 / h) / .100) >= 1:
-                v = .85
+            if t < 1:
+                a, b = (u - tx) / .080, (q - ty) / .098
+                v = .74 - .12 * a + .22 * max(0, b)
+                if pres and pose != 2 and (math.hypot(a - .10, b - .12) < .24 or math.hypot(a - .72, b - .12) < .22 or math.hypot(a - .45, b + .52) < .26):
+                    v = .0                           # les yeux creux, la bouche ouverte
+                elif not pres and h > 12 and abs(a - .45) < .4 and abs(b) < .3:
+                    v = .30
+            elif main:
+                v = .80
+            else:
+                v = .16 + .55 * lisse(0, .8, q) - .9 * max(0, -(w - dos)) - .10 * (abs(w - dos) > demi - 1 / h)
+                v += .34 * (bruit((w - dos) * 17 + g * 3, q * 2.2, 2) - .5)     # les plis
             put(px, x, y, ton(AME, v))
     return im
 
 
-AMES = ((-.55, 12.5, 1, 1), (.98, 7.6, 2, -1), (1.75, 10.2, 5, -1), (-1.45, 9.4, 3, 1), (2.9, 9.0, 4, -1), (-4.6, 8.9, 6, 1), (1.6, 15, 7, 1), (-2.2, 14.5, 8, 1), (4.9, 12.0, 9, -1), (-.72, 7.0, 10, 1), (-6.4, 12, 11, 1), (.45, 11.4, 12, -1))
+# les ames, tirees au sort par plaques, loin de l'axe du soleil et des objets
+AMES = ((-.52, 12.5, 1, 1, 0), (.98, 7.4, 2, -1, 1), (1.72, 9.6, 3, -1, 0), (-1.28, 9.2, 4, 1, 2), (2.75, 9.0, 5, -1, 0), (-4.75, 8.9, 6, 1, 3), (1.6, 15.5, 7, 1, 0),
+        (-2.2, 14.5, 8, 1, 1), (4.9, 12.0, 9, -1, 0), (-.80, 6.9, 10, 1, 0), (-6.4, 12, 11, 1, 2), (.50, 11.4, 12, -1, 3), (-1.05, 7.3, 13, 1, 1), (.42, 7.0, 14, -1, 2), (1.42, 6.3, 15, -1, 3),
+        (-2.9, 12.0, 16, 1, 0), (-1.55, 17, 17, 1, 0), (.9, 18, 18, -1, 0), (2.9, 16, 19, -1, 2), (4.2, 17, 20, -1, 1), (6.6, 15, 21, -1, 0), (-4.3, 17, 22, 1, 0), (-6.2, 18, 23, 1, 3),
+        (2.05, 7.2, 24, -1, 0), (3.55, 13.8, 25, -1, 3), (-.42, 8.8, 26, 1, 0), (-1.02, 5.6, 27, 1, 0), (1.05, 5.4, 28, -1, 1), (2.42, 11.8, 29, 1, 0), (-.18, 16.5, 30, 1, 1), (-2.05, 10.6, 31, -1, 3), (1.22, 11.8, 32, -1, 2))
 
 
 def poussiere():
@@ -394,9 +472,14 @@ def scene():
     global COUVERT
     COUVERT = calque()
     SOL.clear()
-    terrain()
+    with ProcessPoolExecutor(6) as bassin:
+        sols = [bassin.submit(terrain, range(64 + k, H, 6)) for k in range(6)]
+        faces = [bassin.submit(_vues, range(-90 + k, 26, 6)) for k in range(6)]
+        for f in sols:
+            SOL.update(f.result())
+        vues = [h for f in faces for h in f.result()]
     soleil = SOLEIL
-    objets = [("Échine", 13, lambda: vertebres(soleil)), ("Crâne", CRANE[1], lambda: crane(soleil)), ("Main", 4.55, lambda: main_geante(soleil)),
+    objets = [("Échine", 13, lambda: vertebres(soleil)), ("Crâne", CRANE[1], lambda: crane(soleil, vues)), ("Main", 4.55, lambda: main_geante(soleil)),
               ("Restes de gauche", 2, lambda: restes(soleil, -1)), ("Restes de droite", 1.9, lambda: restes(soleil, 1))]
     for k, c in enumerate(((-1.35, 11.2, 1.0, -.55, .085, 1, .62), (-1.95, 13.5, 1.1, .5, .085, 2),
                            (1.15, 14, 1.0, .5, .08, 6, .7), (-2.42, 4.15, .62, .34, .06, 7), (-2.62, 3.75, .42, .22, .05, 8, .66))):
@@ -440,8 +523,10 @@ def ecrire(calques, image, sortie):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sortie")
+    ap.add_argument("--niveau", type=float, default=CRANE[4], help="la hauteur de la cendre sur le crane : plus grand, plus enterre")
     ap.add_argument("--aseprite", help="ecrit aussi le .aseprite, un calque par objet")
     a = ap.parse_args()
+    CRANE = CRANE[:4] + (a.niveau,)
     C = scene()
     image = plat(C)
     image.save(a.sortie)
