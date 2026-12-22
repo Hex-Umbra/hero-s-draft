@@ -6,7 +6,7 @@ Tout ce que la chaîne pixel art a produit, par catégorie, avec une vignette de
 
 | Catégorie | Dossier | Ce que c'est | Images |
 |:---|:---|:---|:---|
-| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/`, `sprites/<famille>/boss/`, `sprites/heros/<classe>/` | Une créature ou un héros détouré, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | 69 |
+| [Sprites](#sprites) | `sprites/<famille>/tier_<n>/`, `sprites/<famille>/boss/`, `sprites/heros/<classe>/` | Une créature ou un héros détouré, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | 70 |
 | [Fonds de fenêtre](#fonds-de-fenêtre) | `fonds/<lieu>/` | L'image derrière une créature, dans la fenêtre de son cadre, en 128 × 192 | 3 |
 | [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | 12 |
 | [Décors de la première méthode](#décors-de-la-première-méthode) | `decors/anciens_320x180/<thème>/` | Trois décors en 320 × 180, gardés à part : aucun n'est repris tel quel | 3 |
@@ -21,6 +21,7 @@ La première vignette est le sprite seul ; les suivantes, ses aperçus sur un fo
 | Aperçu | Nom | Famille · tier ou classe | Taille | Fichier | État |
 |:---|:---|:---|:---|:---|:---|
 | <img src="apercus/sprite_ame_errante.png" width="128" alt=""> | **ame_errante** | ame errante · tier 1 | 114 × 187 · 2 calques | `sprites/ame_errante/tier_1/ame_errante.aseprite` | **design retenu par le propriétaire le 19/12/2026**, version C sur quatre, à `H2` (103 × 150) — [brief](sprites/ame_errante/tier_1/ame_errante_brief.md) |
+| <img src="apercus/sprite_ange_dechu.png" width="128" alt=""> | **ange_dechu** | ange dechu · tier 4 | 343 × 376 · 2 calques | `sprites/ange_dechu/tier_4/ange_dechu.aseprite` | **livré le 22/12/2026, design et taille validés par le propriétaire** : le corps de 117024, les ailes de 662055 et un halo dessiné par le code, à `H9` : `ange_dechu.aseprite` à 343 × 376, la créature 335 × 360. Pas encore dans `assets/` : la vague 4 l'intègre. Reste, si le propriétaire le veut : la retouche à la main (étape 9) — [brief](sprites/ange_dechu/tier_4/ange_dechu_brief.md) |
 | <img src="apercus/sprite_couvee_3.png" width="128" alt=""> | **couvee_3** | araignee · boss | 134 × 93 · 2 calques | `sprites/araignee/boss/couvee_3.aseprite` | — |
 | <img src="apercus/sprite_couvee_4.png" width="128" alt=""> | **couvee_4** | araignee · boss | 157 × 107 · 2 calques | `sprites/araignee/boss/couvee_4.aseprite` | — |
 | <img src="apercus/sprite_couvee_5.png" width="128" alt=""> | **couvee_5** | araignee · boss | 182 × 110 · 2 calques | `sprites/araignee/boss/couvee_5.aseprite` | — |

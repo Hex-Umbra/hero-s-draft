@@ -553,6 +553,13 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
 - **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
 
+**Ce que l'Ange déchu a appris** (22/12/2026), un guerrier ailé en armure, le corps d'une image et les ailes d'une autre :
+- **Deux images d'un même tour se combinent par le code,** quand leurs corps se superposent : le corps se découpe par un polygone, les ailes de l'autre passent dessous. Les plumes que cachait l'autre corps se prennent à l'aile d'en face, retournée. Aucune repeinte n'a été utile.
+- **« wings spread wide and raised » ne lève les ailes qu'une fois sur six ;** ailleurs, elles s'arrondissent et retombent, ouvertes.
+- **« pointing at the viewer », le bras baissé, donne un doigt vers le sol ;** la main, elle, est propre.
+- **Un halo se dessine par le code,** en cases de quatre pixels, et se juge à la taille du combat : un anneau trop ouvert se lit comme des cornes, un anneau fendu en cinq comme un anneau entier.
+- **Des ailes déployées font monter la taille d'un cran :** elles et la lance comptent dans la hauteur, et le corps rapetisse d'autant.
+
 **Ce que le Tourmenteur a appris** (22/12/2026), un aveugle au fouet à lanières, une figure du premier tour et le bras d'une autre :
 - **Un fouet à lanières sort par les mots,** quand on dit « a scourge, its six long black leather lashes [...] hanging straight down to the ground » : tenu et posé au sol sur cinq figures de six. « whip », lui, donne une corde (le Gardien du gouffre).
 - **Une main ratée se remplace par celle d'une autre image du même tour :** même pose, même échelle. Le membre se copie depuis l'articulation, sa peau prend les tons de la figure clarté par clarté, une repeinte à 0.45 fond la jointure, et l'on n'en garde que le membre.
