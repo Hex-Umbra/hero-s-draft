@@ -1,6 +1,6 @@
 # Vague 4 — `0.7.4` — les Enfers
 
-> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; la répartition des créatures est décidée le 22/12 (M73, M74) ; **à compléter quand les trois boss seront cadrés**. La marche à suivre pour un biome est au [README](README.md), §6.4, écrite à l'entrée du [Cimetière](vague_2_cimetiere.md).
+> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; la répartition des créatures (M73, M74) et les trois boss (M75 à M80) sont décidés le 22/12. La marche à suivre pour un biome est au [README](README.md), §6.4, écrite à l'entrée du [Cimetière](vague_2_cimetiere.md).
 
 **Poids** : à fixer au triage, selon les boss et les mécanismes des créatures nouvelles.
 
@@ -13,7 +13,7 @@
 
 1. ✅ **La vague 3 close**, le 22/12.
 2. ✅ **La répartition des créatures décidée** par le propriétaire (O7) : M73 et M74, le 22/12.
-3. **Le cadrage de chacun de ses trois boss** (M5), valeurs calculées sur les formules de la vague 1.
+3. ✅ **Le cadrage de ses trois boss** (M5) : M75 à M80, le 22/12, valeurs calculées sur les formules de la vague 1.
 4. **Tous les sprites** : les créatures nouvelles, les trois boss et leurs petits, les ombres, une tête par boss.
 5. **Le décor de combat, à produire** : une arène, selon [`workflow_decor.md`](../../../art_src/docs/workflow_decor.md), validée par le propriétaire.
 
@@ -21,9 +21,23 @@
 |:---|:---|
 | Décor | à faire |
 | Créatures nouvelles | six (M74), à faire : Diablotin et Damné (tier 1), Chien des enfers et Fondeur (tier 2), Tourmenteur (tier 3), Ange déchu (tier 4) ; conseil de l'agent : plutôt pâles, cendre ou fer que rouges, pour se lire sur le décor |
-| Boss 1, 2 et 3 | à cadrer |
+| Le Cerbère, le Juge des damnés, le Marchand d'âmes | cadrés le 22/12 ; sprites à faire, liste ci-dessous |
 
 **Le décor se fait avant les sprites** : chacun se valide sur le fond de son lieu.
+
+### Les trois boss
+
+Leurs règles : M76 (Cerbère), M77 (Juge des damnés), M78 (Marchand d'âmes) ; leurs valeurs de départ, M79. Tout se joue étape par étape sur la [maquette](../../presentations/2026-12-22_boss_enfers/index.html) ; calculs : [`valeurs_enfers.py`](../../presentations/2026-12-22_boss_enfers/valeurs_enfers.py).
+
+**Les sprites à produire** (M80). Le propriétaire a décidé un corps par boss et ses pièces ; le découpage exact des images est le conseil de l'agent, à confirmer au `/workflow-creature` de chacun.
+
+| Boss | Corps | Pièces à part | Ombres | Tête sur la carte |
+|:---|:---|:---|:---|:---|
+| **Cerbère** | un, sans ses têtes, les trois cous tranchés déjà dessinés dessous | trois têtes, une par rôle : la Mordeuse, la Hurleuse, la Veilleuse | le corps ; une par tête, qui part avec elle | une, les trois têtes ensemble |
+| **Juge des damnés** | un | la balance, en trois états : droite, penchée, au plus bas | le corps ; la balance si elle dépasse de lui | une |
+| **Marchand d'âmes** | un | le parchemin suspendu, une image répétée | le corps | une |
+
+Soit **trois corps, trois têtes de Cerbère, trois balances, un parchemin et trois têtes de carte**, plus les ombres. La carte Contrat (force, mana, sang) a aussi besoin d'un dessin, hors des sprites de créature. Les sceaux, la loi et les barres sont de l'interface, dessinés par le code.
 
 ## Les questions que la vague tranche
 
@@ -46,7 +60,7 @@
 
 1. **La répartition** (M73), en donnée : les `locations` de six ennemis existants.
 2. **Les créatures nouvelles** (M74) : valeurs, intentions, mécanismes, textes en français et en anglais.
-3. **Les trois boss**, d'après leurs cadrages, et leurs mécanismes neufs.
+3. **Les trois boss** (M75 à M80), et leurs mécanismes neufs, chacun une donnée que tout ennemi peut porter : des parties qui sont des cibles et qui agissent, la rage à la perte d'une partie, un soutien donné à toutes les autres ; un type de cartes interdit, les fautes et le coup qui en pèse, l'innocence ; une carte glissée dans la main, la dette par tour, le refus qui profite au boss. Restent à fixer : le nom des coups du Marchand, les textes anglais, et la durée du Vulnérable de « Innocent ! », qui doit couvrir deux tours entiers du héros.
 4. **Le retour de la Forêt à ses vraies places** : après cette vague, elle ne tient plus que la première et la cinquième.
 
 ## Pièges
@@ -67,7 +81,7 @@ Comme la vague 2 : aucun autre biome, aucune variante, aucun affixe (Ardent comp
 
 ## Tâches à risque
 
-Les boss, selon leurs cadrages ; les rencontres à plusieurs ennemis de Feu.
+Les boss : le Cerbère d'abord, un ennemi à trois cibles (ciblage, mort, statuts, récompense), puis la carte Contrat du Marchand, qui entre dans la main sans entrer dans le deck ; les rencontres à plusieurs ennemis de Feu.
 
 ## Pour `memory-bank-sync`
 
