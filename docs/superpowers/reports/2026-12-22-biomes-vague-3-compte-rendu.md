@@ -80,7 +80,7 @@ Chacun est expliqué, avec ses autres options et ce qu'il coûte à renverser, a
 
 ## 4. Trouvé périmé, et pour la file
 
-- **`CLAUDE.md`, à valider par le propriétaire** : l'arbre des données (ligne 85) ne cite ni les images de phase d'un boss, ni ses pièces de décor, ni son sac. S'y ajoutent les deux phrases que la vague 2 avait signalées (compte rendu, §4).
+- **`CLAUDE.md`** : l'arbre des données ne citait ni les images de phase, ni les pièces de décor, ni le sac ; complété le 22/12 avec l'accord du propriétaire. Restent à valider les deux phrases que la vague 2 avait signalées (compte rendu, §4).
 - **Le journal du chantier disait la CI verte à la fusion de la vague 2** : elle était rouge, par un test au critique non neutralisé (`collapse_test`), corrigé par `c3f20c8f` ; `main` est verte depuis. Le fait exact est dans `progress.md`.
 - **Pour la file, antérieur à la vague** : quitter un combat pendant le tour ennemi n'arrête pas la phase en cours (`heros_draft_game.dart:1390`).
 - **Toujours en file depuis la vague 2** : le téléphone tenu debout, et la carte qui redemande sa musique.
