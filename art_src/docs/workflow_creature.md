@@ -546,6 +546,13 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Une boîte posée à plat veut `--ombre-pied` :** l'ombre ordinaire, prise sous l'appui, était plus étroite que le coffre.
 - **BiRefNet garde l'ombre peinte d'un objet posé :** une bande sous le coffre. On l'efface de la figure, en fond uni, puis on refait le masque.
 
+**Ce que le Diablotin a appris** (22/12/2026), un petit démon accroupi, une figure du premier tour :
+- **« imp » donne le petit démon sans les ailes ni le croissant de « demon »,** sur les six. « swept back » ne couche pas les cornes : elles montent toujours.
+- **Un accroupi une main au sol, l'autre levée ouverte, sort sans guide,** sur cinq images sur six.
+- **Un anneau « hanging from one horn » va à l'oreille ou au cou,** jamais à la corne.
+- **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
+- **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
+
 **Ce que l'Archer a appris** (21/12/2026), né Arbalétrier, devenu archer après neuf tours :
 - **Z-Image ne sait pas dessiner une arbalète,** ni par les mots ni par une esquisse. « crossbow », avec « stock » et « trigger », donne un fusil ; décrite en T, un arc tenu à l'horizontale comme une barre ; plantée au sol, un arc de bois cinq fois sur six. Une esquisse de la prise, d'après une image du propriétaire, a tenu la forme à 0,5 et 0,6, mais en aplats lisses ; à 0,7 et 0,75, la matière est venue et l'arme s'est défaite (un fusil à deux canons, un arc). **Après trois tours sans l'objet voulu, on propose au propriétaire de changer d'objet :** l'arc et sa flèche encochée sont sortis au premier tour, cinq images sur six, les mains justes, sans une retouche.
 - **Une arme dessinée par le code sur une figure posée pour autre chose donne une prise fausse :** les bras tenaient une barre ; l'arbalète et la main greffées se lisaient, mais la manche s'étirait et la tenue n'était pas naturelle. La repeinture entière à 0,5 a fondu la matière sans corriger la pose. **L'objet tenu et les mains doivent venir de la génération, ensemble.**
