@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Décor des Enfers</title>
+<meta name="claude:search" content="La page de suivi du décor de combat des Enfers, l’acte 4 d’un jeu de cartes roguelike en pixel art. Quatre idées de lieu dessinées par le code : la cité noire, le lac gelé, sous le soleil noir et les cercles, avec ou sans les créatures, comparées au décor du Donjon. En français.">
+<style>
+:root{color-scheme:dark;--bg:#2a2128;--deep:#17121a;--ink:#f3e9dc;--mut:#bcaca6;--or:#ecd0a0;--line:#54434b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:24px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}
+.b>*+*{margin-top:18px}
+header.b,.mes{background:var(--deep)}header.b{padding-top:26px}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene img:first-child{image-rendering:pixelated}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:6.2em}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#1d1510;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.idee{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:26px;border-top:1px solid var(--line)}
+.idee .t>*+*{margin-top:12px}
+dl{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.tab{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;min-width:700px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-weight:400}th:first-child{text-align:left;font-weight:600}thead th{color:var(--mut);font-size:15px;vertical-align:bottom}
+td.k{color:#ff9c7c;font-weight:700}
+.note{color:var(--mut);font-size:15px}
+@media(max-width:760px){.idee{grid-template-columns:minmax(0,1fr)}.barre span{width:100%}}
+</style></head><body>
+<header class="b"><h1>Quatre idées pour les Enfers</h1>
+<p>Le Donjon a déjà la pierre bleue, les failles et la lave. Chaque idée quitte ce mélange : une autre matière, une autre couleur, une autre lumière. Ce sont des maquettes ; la matière et les détails viendront sur l’idée choisie.</p>
+<div class="barre" id="choix"><span>Décor</span></div><div class="barre" id="qui"><span>Créatures</span></div>
+<div class="scene" id="grand"></div><p class="note" id="sous"></p></header>
+<section class="b" id="idees"><h2>Ce que chaque lieu apporte</h2></section>
+<section class="b mes"><h2>Les créatures se voient-elles ?</h2>
+<p>L’écart de clarté entre chaque créature et le décor juste à côté, de 0 à 255. En rouge, sous 20. La mesure ne lit que la clarté, pas la couleur : le Slime de braise, orange sur un sol gris, se voit bien mieux que son chiffre. Elle alerte, elle ne choisit pas.</p>
+<div class="tab"><table id="mesures"></table></div></section>
+<section class="b"><h2>Historique</h2><dl id="histo"><dt>22/12, tour 1</dt><dd>Quatre idées en maquette, sous le même combat. En attente du choix.</dd></dl></section>
+<script>{
+const N=["Slime de braise","Ogre","Chevalier déchu","Élémentaire de feu","Bourreau","Démon enchaîné"];
+const C=[["groupe","Cinq créatures"],["demon","Le Démon enchaîné"],["","Aucune"]];
+const D=[
+{id:"cendres",n:"Sous le soleil noir",m:[10,27,53,25,22,22],p:"Un désert de cendre sous une éclipse. On se bat dans la cage thoracique d’un géant mort, parmi les lances d’une armée oubliée.",d:[["Lumière","Une couronne pâle autour du soleil noir ; elle blanchit le bord des os."],["Pour","À ciel ouvert, juste après une salle fermée : c’est l’écart le plus net avec le Donjon. Le monde est éteint, donc le feu des créatures est la seule couleur vive. Les côtes cadrent le combat sans le gêner."],["Contre","Moins « flammes de l’Enfer » que ce qu’on attend. Le sol nu demande du travail pour ne pas paraître vide."],["Si choisi","Des dunes plus marquées, l’ombre des côtes au sol, de la cendre qui file au vent."]]},
+{id:"cite",n:"La cité noire",m:[14,22,21,38,19,18],p:"L’avenue de la capitale des Enfers. Des obélisques gravés mènent à un palais cornu ; le sol d’obsidienne polie renvoie le ciel de sang.",d:[["Lumière","Le ciel rouge, à contre-jour, et son reflet au sol."],["Pour","L’Enfer au premier regard. Le lieu va bien au Juge des damnés et au Marchand d’âmes."],["Contre","La plus sombre : trois créatures sur six passent sous le seuil, deux le touchent. Piliers et dalles rappellent la composition du Donjon, même si la couleur change."],["Si choisi","Un sol plus clair sur les côtés, et des obélisques plus écartés."]]},
+{id:"lac",n:"Le lac gelé",m:[56,31,31,27,28,15],p:"Le dernier cercle est de glace. Les damnés sont pris sous la surface ; au fond, un géant ailé, captif jusqu’à la taille, regarde.",d:[["Lumière","Une lueur violette dans la glace, une braise lointaine à l’horizon."],["Pour","La plus surprenante, et celle où le rouge et l’orange ressortent le plus. Les corps sous la glace racontent tout."],["Contre","Froide, alors que ce biome est celui du Feu. Les Abysses, juste après, seront sans doute bleus aussi. Le géant promet un boss qu’on n’affronte pas."],["Si choisi","Des corps mieux dessinés, et une glace plus calme au loin."]]},
+{id:"cercles",n:"Les cercles",m:[14,33,68,42,23,69],p:"Un gouffre à l’échelle d’une montagne, creusé de cercles et de milliers de cellules. Du fond monte la colonne des âmes. On se bat sur la corniche.",d:[["Lumière","La colonne, d’un jaune de soufre ; quelques cellules encore allumées."],["Pour","L’échelle la plus écrasante, et une couleur qu’aucun lieu n’a. L’ennemi du centre se découpe devant la lumière."],["Contre","Encore un lieu creusé, avec une lumière jaune au fond et des dalles : de loin, le schéma du Donjon. L’ennemi du centre cache la colonne."],["Si choisi","Une roche brute à la place des dalles, et une colonne où l’on devine des silhouettes."]]},
+{id:"donjon",n:"Le Donjon, pour comparer",v:1,m:[36,32,55,30,29,40],p:"Le décor de l’acte 3, que le joueur vient de quitter."}];
+const $=i=>document.getElementById(i);let dec="cendres",qui="groupe";
+const sc=x=>`<img src="img/${x.id}.webp" alt="${x.n}">`+(qui?`<img src="img/c_${qui}.webp" alt="">`:'');
+$('choix').insertAdjacentHTML('beforeend',D.map(x=>`<button data-d="${x.id}">${x.n}</button>`).join(''));
+$('qui').insertAdjacentHTML('beforeend',C.map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join(''));
+$('idees').insertAdjacentHTML('beforeend',D.filter(x=>!x.v).map(x=>`<article class="idee"><div class="scene" data-s="${x.id}"></div><div class="t"><h3>${x.n}</h3><p>${x.p}</p><dl>${x.d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></article>`).join(''));
+const voir=()=>{const x=D.find(d=>d.id===dec);$('grand').innerHTML=sc(x);$('sous').textContent=x.p;
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=sc(D.find(d=>d.id===e.dataset.s)));
+document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dec));
+document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===qui))};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('d' in b.dataset)dec=b.dataset.d;if('c' in b.dataset)qui=b.dataset.c;voir()});
+$('mesures').innerHTML='<thead><tr><th></th>'+N.map(n=>`<th>${n}</th>`).join('')+'</tr></thead><tbody>'+D.map(x=>`<tr><th>${x.n}</th>`+x.m.map(v=>`<td${v<20?' class="k"':''}>${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+voir();
+}</script></body></html>
