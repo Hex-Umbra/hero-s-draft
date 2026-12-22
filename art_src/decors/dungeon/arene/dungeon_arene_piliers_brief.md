@@ -1,0 +1,56 @@
+# Brief — Donjon, la salle des piliers, arène de combat
+
+**État :** en cours : l'idée est retenue par le propriétaire le 22/12/2026, le plan attend son accord
+
+Le décor de combat du Donjon, en 640 × 360 (B74), en couleurs libres (B80), dessiné entièrement par le code selon le [workflow des décors](../../../docs/workflow_decor.md). Il doit prendre la suite de l'[arène du 28/11](dungeon_arene_brief.md). C'est le premier intérieur de la méthode, et sa première lumière de feu.
+
+## 1. Identité
+
+- **Le lieu et l'écran :** le Donjon (`dungeon`), le combat.
+- **Ce qu'on comprend au premier regard :** une salle sans fin, creusée sous la montagne ; le sol s'y est fendu, et le feu des Enfers en monte.
+- **D'où vient le sujet :** quatre premières idées refusées le 22/12 (la porte du dehors, la grande cheminée, la citerne, la grande porte). Le propriétaire veut des tréfonds, des mines, l'échelle de la Moria, et un acte qui approche des Enfers. Sur trois idées de tréfonds (le pont sur le gouffre, la salle des piliers, la mine abandonnée), **il a choisi la salle des piliers, sans mur au bout : la salle continue.** Tout est sur [la page du décor](../../../../docs/presentations/2026-12-22_decor_donjon/index.html).
+- **Un lieu à nous :** l'échelle vient de la Moria, aucun lieu ni aucun motif n'en est repris.
+
+## 2. L'écran et son interface
+
+Le plan suit la caméra du gabarit de perspective (`decor_gabarit.py`) : l'horizon à y = 60 sur la grille, le point de fuite au centre, les pieds du héros en y = 313.
+
+- **Le sol est libre et plat** dans la zone des pieds et à la place du héros. Le script refuse un pilier, le bloc tombé ou le wagonnet qui empiète dessus.
+- **Une allée large** passe entre les deux files du milieu et mène l'œil au point de fuite.
+- **Les trois boss :** la cage de la Bête, le sac du Pillard et le puits du Gardien se posent au centre, où le décor n'a aucun objet debout.
+
+## 3. Les plans et les objets
+
+Du plus lointain au plus proche : le noir ; le sol et ses quatre failles ; les rangées de piliers d'au-delà de la première faille ; une benne de minerai pendue à sa chaîne ; deux rangées de piliers de ce côté, un calque chacun ; un échafaudage autour de l'un d'eux ; deux lanternes ; aux bords, un pilier brisé à gauche et un wagonnet à droite.
+
+- **La lumière :** la première faille, en trois points, et les deux lanternes. Chaque pilier y fait ses ombres, au bord net.
+- **Les lanternes éclairent les côtés,** où le Voleur, le Geôlier et le Kobold se perdaient sur la maquette.
+
+## 4. Couleurs et style
+
+Une seule rampe pour la pierre, du noir bleuté à l'orange : la lumière la fait monter. Du rouge au jaune pâle pour le feu, un bois brun, un fer gris. Pas de brume.
+
+**À ne pas retrouver :** le bleu-vert du Cimetière, l'ancienne salle fermée par un mur, et un décor tout rouge, qui revient aux Enfers.
+
+L'écart de clarté entre chaque créature et le décor autour d'elle, sur 255 (`decor_lisibilite.py`) :
+
+| Décor | Voleur | Archer | Chevalier | Gobelin | Geôlier | Kobold | Bête | Pillard | Gardien |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Arène du 28/11 | 21 | 20 | 21 | 51 | 15 | 13 | 39 | 33 | 32 |
+| La maquette choisie | 18 | 20 | 72 | 39 | 12 | 13 | 43 | 60 | 63 |
+| **Le plan** | 33 | 23 | 59 | 32 | 28 | 33 | 41 | 59 | 50 |
+
+## Le journal des tours
+
+| Tour | Ce qui change | Retenu | Pourquoi |
+|:---|:---|:---|:---|
+| Idées 1 | Quatre salles de château | aucune | Le propriétaire veut des tréfonds et des mines |
+| Idées 2 | Le pont, les piliers, la mine | **les piliers** | Sans mur au bout : la salle continue |
+| Plan | La salle ouverte, quatre failles, deux lanternes, quatre objets de mine | à valider | — |
+
+## Les fichiers
+
+| Fichier | Rôle |
+|:---|:---|
+| `dungeon_arene_piliers_plan.png` | Le plan, agrandi deux fois |
+| [`decor_piliers.py`](../../../tools/decor_piliers.py), [`decor_interieur.py`](../../../tools/decor_interieur.py) | Le script du décor, et le socle des intérieurs |
