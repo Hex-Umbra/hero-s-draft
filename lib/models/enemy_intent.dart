@@ -83,8 +83,8 @@ class EnemyIntent {
   /// Refuse l'ancien format — `type` ou `value` à la racine (A15) —, toute
   /// autre clé que [_admittedKeys], et `effects` absente, vide ou de plus de
   /// [maxEffects] effets (A5), puis un complément en tête, un effet suivant
-  /// qui n'en est pas un, ou un complément qui ne suit pas un coup ; à trois
-  /// effets, un deuxième ou un troisième qui n'est pas une altération à durée
+  /// qui n'en est pas un, ou un complément qui ne suit pas un coup, un `fixed`
+  /// en tête hors d'une Puissance vers soi ; à trois effets, un deuxième ou un troisième qui n'est pas une altération à durée
   /// vers le héros, ou deux fois le même statut (vague 8, A15) ; enfin un
   /// `weight` qui n'est pas un entier d'au moins 1, une condition inconnue, et
   /// `can_summon` sur une intention qui n'invoque pas, `has_target` sur une
@@ -126,11 +126,8 @@ class EnemyIntent {
         'jamais seul ni en tête',
       );
     }
-    if (effects.first.fixed) {
-      throw const FormatException(
-        "`fixed` ne se lit que sur le complément d'un coup, ou sur l'effet "
-        "d'une riposte",
-      );
+    if (effects.first.fixed && !effects.first.isOwnMight) {
+      throw const FormatException(EnemyEffect.fixedPlaces);
     }
     if (effects.length > 1) {
       final first = effects[0];
@@ -382,9 +379,9 @@ class CastableEffect {
 /// coups, et, vers le héros, `pierce`, `perBuried` et `perCoin` ; un `summon`
 /// nomme l'ennemi qu'il invoque et le plus d'invoqués vivants (spec P-05 vague
 /// 5, A14) ; un `bury`, les places de la fosse (biomes, vague 2, C1) ; un effet
-/// vers un allié porte son sélecteur (bestiaire, vague 8, A1) ; un complément
-/// ou l'effet d'une riposte peut être [fixed] (biomes, vague 3, E1) ; les autres
-/// clés d'un effet de carte ne se lisent pas ici.
+/// vers un allié porte son sélecteur (bestiaire, vague 8, A1) ; un complément,
+/// l'effet d'une riposte ou une Puissance vers soi peut être [fixed] (biomes,
+/// vague 3, E1, M62) ; les autres clés d'un effet de carte ne se lisent pas ici.
 @immutable
 class EnemyEffect {
   final CardEffect effect;
@@ -416,6 +413,11 @@ class EnemyEffect {
   /// Vrai si rien de cet effet ne suit la difficulté : il vaut ce que son
   /// fichier écrit, à tout acte (biomes, vague 3, M59, M67).
   final bool fixed;
+
+  /// Où [fixed] s'écrit : ce que dit son refus.
+  static const String fixedPlaces =
+      "`fixed` ne se lit que sur le complément d'un coup, sur l'effet d'une "
+      'riposte, ou sur une Puissance vers `self`';
 
   /// Le sélecteur d'un effet vers `ally` (vague 8, A1), exigé sur lui seul ;
   /// nul sur tout autre effet.
@@ -561,6 +563,12 @@ class EnemyEffect {
   /// sur le héros, qui frappe au bout de `duration` de ses tours.
   bool get isMark =>
       effect.type == 'apply_status' && effect.statusId == 'mark';
+
+  /// Vrai pour une Puissance que le lanceur se donne.
+  bool get isOwnMight =>
+      effect.type == 'apply_status' &&
+      effect.statusId == 'might' &&
+      target == EnemyEffectTarget.self;
 
   /// Vrai pour un enterrement (biomes, vague 2, C1) : la carte marquée part à
   /// la fosse, qui en tient [max].

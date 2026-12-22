@@ -385,6 +385,34 @@ void main() {
       expect(turns(poison), 5);
       expect(turns({...poison, 'fixed': true}), 2);
     });
+
+    test('M62, une Puissance vers soi, en tete : la valeur ecrite', () {
+      final roar = {
+        'type': 'apply_status',
+        'statusId': 'might',
+        'value': 3,
+        'duration': 99,
+        'target': 'self',
+      };
+      int gained(Map<String, dynamic> effect) {
+        fight([
+          scaled(
+            raider(intents: [intent([effect]), larceny]),
+            m: 2.5,
+            k: 2,
+          ),
+        ]);
+        enemiesPlay();
+        return foe()
+            .stats
+            .statuses
+            .singleWhere((status) => status.id == 'might')
+            .value;
+      }
+
+      expect(gained(roar), greaterThan(3));
+      expect(gained({...roar, 'fixed': true}), 3);
+    });
   });
 
   group('Les cles du sac et `fixed` (E1, E2)', () {
@@ -557,6 +585,22 @@ void main() {
           ]),
           'fixed',
           'complément',
+        ),
+        (
+          'fixed en tete, sur un autre effet vers soi',
+          raider(intents: [
+            larceny,
+            intent([
+              {
+                'type': 'armor',
+                'value': 3,
+                'fixed': true,
+                'target': 'self',
+              },
+            ]),
+          ]),
+          'fixed',
+          'Puissance',
         ),
         (
           'fixed sur un glas',

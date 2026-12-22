@@ -281,10 +281,7 @@ sealed class EnemyTrait {
       );
     }
     if (effect.fixed) {
-      throw const FormatException(
-        "`fixed` ne se lit que sur le complément d'un coup, ou sur l'effet "
-        "d'une riposte",
-      );
+      throw const FormatException(EnemyEffect.fixedPlaces);
     }
     return TollTrait(every.cast<int>(), [effect]);
   }
