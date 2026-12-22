@@ -1,7 +1,7 @@
 # Vague 3 — `0.7.3` — le Donjon — tests manuels
 
 **Branche** : `feat/v0.7.3-donjon` · **Compte rendu** : [vague 3](2026-12-22-biomes-vague-3-compte-rendu.md) · **Fichier de lot** : [lourd](../../chantiers/chantier_biomes/spec/vague_3_donjon_lourd_spec.md)
-**Testé le** : … · **Résultat** : … ✅ · … ❌ · … non testés
+**Testé le** : 22/12/2026 · **Résultat** : validé en bloc par le propriétaire (mécaniques, boss, créatures), sans relevé étape par étape. **Reste à voir en jeu** : le nouveau décor du Donjon, dessiné par le code, une fois intégré à la branche.
 
 **Ce que la vague change.** L'acte 3 se joue au Donjon : 14 créatures, dont quatre neuves, et trois boss neufs. Dans tous les lieux, les ennemis des côtés se tournent vers le héros. Le Feu et le Poison du héros le frappent maintenant à la fin du tour ennemi, et l'Armure qui lui reste les absorbe. Les actes 4 et 5 se jouent encore en Forêt : c'est normal.
 
