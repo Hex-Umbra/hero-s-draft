@@ -61,6 +61,7 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Coffre mimique (`coffre_mimique/tier_1/`), livré le 21/12/2026 sur les index | H2 | L3 | 150 × 167 | `petite_bete` |
 | Diablotin (`diablotin/tier_1/`), livré le 22/12/2026 sur les index | H3 | L3 | 180 × 161, cornes comprises | — |
 | Damné (`damne/tier_1/`), livré le 22/12/2026 sur les index | H4 | L4 | 210 × 206, bras levés et tas de cendre compris | — |
+| Chien des enfers (`chien_enfers/tier_2/`), livré le 22/12/2026 sur les index | H5 | L5 | 240 × 215, oreilles et queue comprises | — |
 | Archer (`archer/tier_2/`), livré le 21/12/2026 sur les index | H6 | L6 | 270 × 160 | — |
 | Mère des araignées (`araignee/boss/`), livrée le 15/12/2026, hors de l'échelle : 640 pixels de large | — | — | 384 × 639 | — |
 | Couvée (`araignee/boss/`), les œufs de la Mère, trois sprites livrés le 16/12/2026, hors de l'échelle : la même réduction pour les trois | — | — | 77 × 126, 91 × 149 et 94 × 174, à 3, 4 et 5 œufs | — |

@@ -553,6 +553,13 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
 - **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
 
+**Ce que le Chien des enfers a appris** (22/12/2026), une bête maigre de trois quarts, trois tours :
+- **Un nom de race donne le chien de race :** « greyhound-like » a sorti six lévriers sains. « a starved infernal beast, long, bony and high on its legs, its ribs, hip bones and jagged ridged spine jutting out » donne la bête.
+- **Une toile en largeur ne baisse pas la tête à elle seule ;** la phrase du cou l'a fait en partie : « its neck stretched forward and its head hanging low below its shoulders ».
+- **De trois quarts mais tourné vers le joueur :** la formule du Loup, plus « both eyes visible » et « its body slightly angled so that its flank and hind legs show behind on the right », en 1280 × 1280.
+- **Une gueule fermée ne sort pas avec des crocs dans le prompt,** même « jaws clenched shut ». Elle se ferme par le code : la mâchoire du bas remonte telle quelle contre les dents du haut, sans repeinte.
+- **Tirer le masque avant de noircir les pattes,** pour que l'ombre peinte reste distincte d'elles.
+
 **Ce que le Damné a appris** (22/12/2026), un homme enlisé dans la cendre, une figure du premier tour :
 - **Un corps enlisé sort du premier coup, sans jambes, sur les six,** écrit deux fois en positif : « buried up to his waist in a wide low mound of ash », puis « below the waist only the mound ».
 - **« arms stretched out in front of him, trying to grab the viewer » lève les bras au-dessus de la tête,** sur les six : un bras vers le spectateur ne sort pas par les mots.
