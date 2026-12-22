@@ -553,6 +553,12 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
 - **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
 
+**Ce que le Tourmenteur a appris** (22/12/2026), un aveugle au fouet à lanières, une figure du premier tour et le bras d'une autre :
+- **Un fouet à lanières sort par les mots,** quand on dit « a scourge, its six long black leather lashes [...] hanging straight down to the ground » : tenu et posé au sol sur cinq figures de six. « whip », lui, donne une corde (le Gardien du gouffre).
+- **Une main ratée se remplace par celle d'une autre image du même tour :** même pose, même échelle. Le membre se copie depuis l'articulation, sa peau prend les tons de la figure clarté par clarté, une repeinte à 0.45 fond la jointure, et l'on n'en garde que le membre.
+- **« hooks set in his shoulders » donne des tiges plantées droit.**
+- **Un cuir noir se lit sur le sol des Enfers ;** éclairci en brun-gris, il s'y perd.
+
 **Ce que le Fondeur a appris** (22/12/2026), un ouvrier trapu et sa louche, une figure du premier tour :
 - **Une toile carrée (1280 × 1280) garde trapu un corps trapu,** et laisse la place d'un long outil en travers.
 - **Un long outil tenu à deux mains en travers du corps sort bien,** mais son bout chargé se détache ou se double une fois sur deux : la louche est juste sur trois figures de six.
