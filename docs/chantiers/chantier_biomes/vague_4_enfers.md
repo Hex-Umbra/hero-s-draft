@@ -15,15 +15,15 @@
 2. ✅ **La répartition des créatures décidée** par le propriétaire (O7) : M73 et M74, le 22/12.
 3. ✅ **Le cadrage de ses trois boss** (M5) : M75 à M80, le 22/12, valeurs calculées sur les formules de la vague 1.
 4. **Tous les sprites** : les créatures nouvelles, les trois boss et leurs petits, les ombres, une tête par boss.
-5. **Le décor de combat, à produire** : une arène, selon [`workflow_decor.md`](../../../art_src/docs/workflow_decor.md), validée par le propriétaire.
+5. ✅ **Le décor de combat** : [sous le soleil noir](../../../art_src/decors/hell/arene/hell_arene_soleil_noir_brief.md), dessiné par le code, validé par le propriétaire le 22/12. La vague l'exporte dans `assets/`.
 
 | Art des Enfers | État |
 |:---|:---|
-| Décor | à faire |
+| Décor | ✅ [sous le soleil noir](../../../art_src/decors/hell/arene/hell_arene_soleil_noir_brief.md), le 22/12 ([page](../../presentations/2026-12-22_decor_enfers/index.html)) |
 | Créatures nouvelles | six (M74), à faire : Diablotin et Damné (tier 1), Chien des enfers et Fondeur (tier 2), Tourmenteur (tier 3), Ange déchu (tier 4) ; conseil de l'agent : plutôt pâles, cendre ou fer que rouges, pour se lire sur le décor |
 | Le Cerbère, le Juge des damnés, le Marchand d'âmes | cadrés le 22/12 ; sprites à faire, liste ci-dessous |
 
-**Le décor se fait avant les sprites** : chacun se valide sur le fond de son lieu.
+**Chaque sprite se valide sur ce décor** : `creature_arc.py … --decor ../decors/hell/arene/hell_arene_soleil_noir.png`. Les âmes du fond sont pâles : une créature pâle, comme le Damné, se vérifie aussi à la place du centre, devant elles.
 
 ### Les trois boss
 
@@ -68,7 +68,7 @@ Soit **trois corps, trois têtes de Cerbère, trois balances, un parchemin et tr
 Ceux des vagues [2](vague_2_cimetiere.md) et [3](vague_3_donjon.md) valent ici. S'y ajoutent :
 
 - **Un biome entier de Feu.** Plusieurs ennemis qui posent du Feu ensemble cumulent leurs charges sur le héros. Les rencontres se calculent à plusieurs, pas créature par créature. Trois créatures seulement en posent : le Slime, le Chien et l'Élémentaire. Le Fondeur retire l'Armure qui absorbe ce Feu (M60) : la paire Fondeur et Chien se calcule aussi.
-- **Le Feu et le décor** : des créatures rouges et orange devant un fond rouge et orange se lisent mal. Le plan du décor garde des valeurs sombres derrière l'arc. Le décor du Donjon, juste avant, a déjà des failles en feu et de la lave : celui des Enfers doit s'en distinguer.
+- **Le Feu et le décor** : des créatures rouges et orange devant un fond rouge et orange se lisent mal. Le décor retenu y répond : le rouge est dans le ciel, le sol est une cendre éteinte, éclaircie sous les ennemis. Mesuré sur six créatures, l'écart de clarté va de 25 (Élémentaire de feu) à 62. Les créatures nouvelles se mesurent de même.
 - **Le premier acte de niveau 3** : la marche entre l'acte 3 et l'acte 4 est une des plus hautes de la première boucle, par le tier et par la force à la fois. Le test du propriétaire la regarde en premier.
 
 ## À arbitrer
