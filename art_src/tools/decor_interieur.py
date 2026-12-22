@@ -77,9 +77,11 @@ class Tour:
 
 
 class Boite:
-    """Un pave : son centre (X, Z), ses demi-cotes, son bas et son haut, tourne de angle radians."""
+    """Un pave : son centre (X, Z), ses demi-cotes, son bas et son haut, tourne de angle radians.
+    cassure (nx, ny, d) : on n'en garde que nx * x + ny * y <= d, x le long du pave et y la hauteur."""
 
-    def __init__(self, X, Z, demi_x, demi_z, bas, haut, angle=0.0):
+    def __init__(self, X, Z, demi_x, demi_z, bas, haut, angle=0.0, cassure=None):
+        self.cassure = cassure
         self.X, self.Z, self.a, self.b, self.bas, self.haut = X, Z, demi_x, demi_z, bas, haut
         self.c, self.s = math.cos(angle), math.sin(angle)
 
@@ -111,16 +113,28 @@ class Boite:
             if p > t0:
                 t0, axe = p, (k, s)
             t1 = min(t1, q)
+        if self.cassure:
+            nx, ny, n = self.cassure
+            reste, pente = n - nx * ox - ny * O[1], nx * ex + ny * D[1]
+            if pente < 0 and reste / pente > t0:
+                t0, axe = reste / pente, (3, 1)
+            elif pente > 0:
+                t1 = min(t1, reste / pente)
+            elif not pente and reste < 0:
+                return None
         return (t0, axe) if t0 < t1 and axe else None
 
     def touche(self, dx, dy):
-        """(z, normale, u, v, face) ; face : 'cote', 'dessus' ou 'devant'."""
+        """(z, normale, u, v, face) ; face : 'cote', 'dessus', 'devant' ou 'cassure'."""
         e = self._entre((0.0, OEIL, 0.0), (dx, dy, 1.0))
         if not e:
             return None
         z, (k, s) = e
         lx, lz = self.local(dx * z, z)
         y = OEIL + dy * z
+        if k == 3:
+            nx, ny, _ = self.cassure
+            return z, (nx * self.c, ny, nx * self.s), lz, y, "cassure"
         if k == 1:
             return z, (0.0, float(s), 0.0), lx, lz, "dessus"
         if k == 0:

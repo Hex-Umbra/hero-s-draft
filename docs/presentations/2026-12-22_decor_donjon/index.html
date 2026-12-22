@@ -31,20 +31,24 @@ td.k{color:#ff9c7c;font-weight:700}
 @media(max-width:760px){.idee{grid-template-columns:minmax(0,1fr)}.barre span{width:100%}}
 </style></head><body>
 <header class="b"><h1>La salle des piliers</h1>
-<p>Le nouveau décor du Donjon, au stade du plan : la place des piliers, des feux et des objets. La salle n’a plus de mur au bout. Ses rangées continuent jusqu’au noir, et d’autres failles y brûlent, de plus en plus loin.</p>
+<p>Le nouveau décor du Donjon, dessiné : la pierre gravée, les dalles usées, le bois et le fer des mineurs. La salle continue jusqu’au noir, et d’autres failles y brûlent, de plus en plus loin.</p>
 <div class="barre" id="choix"><span>Décor</span></div><div class="barre" id="qui"><span>Créatures</span></div>
 <div class="scene" id="grand"></div><p class="note" id="sous"></p></header>
-<section class="b"><h2>Le bout de la salle, de près</h2><p>Quatre failles se suivent, et les rangées de piliers vont se perdre derrière la dernière. Une benne de minerai pend encore au-dessus de la première.</p><img src="img/d_fond.webp" alt="Le fond de la salle, agrandi : les rangées de piliers qui s’éloignent et les failles en feu" style="width:100%;display:block;image-rendering:pixelated"></section>
+<section class="b"><h2>Le bout de la salle, de près</h2><p>Quatre failles se suivent, et les rangées de piliers se perdent derrière la dernière. La paroi de la première montre sa roche au-dessus du feu. Une benne de minerai pend encore à sa chaîne.</p><img src="img/d_fond.webp" alt="Le fond de la salle, agrandi : les rangées de piliers et les failles en feu" style="width:100%;display:block;image-rendering:pixelated"></section>
+<section class="b"><h2>Un pilier et sa lanterne</h2><p>Des panneaux en creux, une frise de losanges taillés, des blocs ébréchés. Derrière, l’échafaudage a ses planches, son étai, ses cordes et son échelle.</p><img src="img/d_lanterne.webp" alt="Un pilier gravé et sa lanterne, l’échafaudage derrière, agrandis" style="width:100%;display:block;image-rendering:pixelated"></section>
+<section class="b"><h2>Le pilier tombé</h2><p>Un tronçon couché, cassé en biais. On y retrouve la même frise que sur les piliers debout.</p><img src="img/d_bloc.webp" alt="Un tronçon de pilier couché et ses éclats, agrandis" style="width:100%;display:block;image-rendering:pixelated"></section>
+<section class="b"><h2>Le wagonnet</h2><p>Du bois cerclé de fer riveté, encore plein de minerai.</p><img src="img/d_wagonnet.webp" alt="Le wagonnet de minerai, agrandi" style="width:100%;display:block;image-rendering:pixelated"></section>
 <section class="b" id="idees"><h2>Les trois idées de tréfonds</h2></section>
 <section class="b" id="avant"><h2>Écartées : les quatre premières idées</h2></section>
 <section class="b mes"><h2>Les créatures se voient-elles ?</h2>
 <p>L’écart de clarté entre chaque créature et le décor juste à côté, de 0 à 255. Plus il est grand, mieux on la voit. En rouge, sous 20 : elle se fond dans le décor. La mesure alerte, elle ne choisit pas.</p>
 <div class="tab"><table id="mesures"></table></div></section>
-<section class="b"><h2>Historique</h2><dl><dt>22/12, tour 1</dt><dd>Quatre idées en maquette, sous le même combat. Aucune retenue : le Donjon doit montrer des tréfonds et des mines, et l’approche des Enfers.</dd><dt>22/12, tour 2</dt><dd>Trois idées de tréfonds. Retenue : la salle des piliers, sans mur au bout, pour que la salle continue.</dd><dt>22/12, plan</dt><dd>Le plan de la salle, sous le gabarit et sous un combat. L’accord du propriétaire est attendu.</dd></dl></section>
+<section class="b"><h2>Historique</h2><dl><dt>22/12, tour 1</dt><dd>Quatre idées en maquette, sous le même combat. Aucune retenue : le Donjon doit montrer des tréfonds et des mines, et l’approche des Enfers.</dd><dt>22/12, tour 2</dt><dd>Trois idées de tréfonds. Retenue : la salle des piliers, sans mur au bout, pour que la salle continue.</dd><dt>22/12, plan</dt><dd>Le plan de la salle, sous le gabarit et sous un combat. Validé.</dd><dt>22/12, décor</dt><dd>La matière, les objets et la roche de la faille. L’accord du propriétaire est attendu.</dd></dl></section>
 <script>{
 const N=["Voleur","Archer","Chevalier","Gobelin","Geôlier","Kobold","Bête","Pillard","Gardien"];
 const C=[["groupe","Cinq créatures"],["bete","La Bête en cage"],["pillard","Le Pillard"],["gardien","Le Gardien"],["","Aucune"]];
 const D=[
+{id:"final",n:"Le décor",v:1,m:[37,21,53,28,27,34,37,49,40],p:"Le décor à valider, tel que le jeu l’afficherait. Chaque ombre a un bord net, sans tramage."},
 {id:"plan",n:"Le plan",v:1,m:[33,23,59,32,28,33,41,59,50],p:"Deux lanternes de mineur éclairent les côtés, trop noirs sur la maquette. La mine revient par quatre objets : un échafaudage, une benne au bout de sa chaîne, un wagonnet et un pilier brisé."},
 {id:"gabarit",n:"Sous le gabarit",v:1,g:"1920/1314",p:"En vert, la place des ennemis et du héros : rien ne s’y dresse. En voile clair, ce que l’interface recouvre."},
 {id:"pont",i:1,n:"Le pont sur le gouffre",m:[62,48,44,45,39,53,51,43,42],p:"On se bat au bord du vide. En face, une cité morte taillée dans la montagne, où brûlent encore quelques fenêtres. Un pont de pierre enjambe le gouffre, et le feu des Enfers monte du fond.",d:[["Lumière","Le gouffre en feu, et deux vasques sur les côtés."],["Pour","L’échelle est immense et l’acte 4 est déjà là, sous les pieds. Toutes les créatures se voient bien. Le puits du Gardien semble s’ouvrir sur le même feu."],["Contre","Une cité plus qu’une mine. Le rouge est déjà fort : les Enfers devront trouver le leur."],["Si choisie","On y amène la mine : des échafaudages et des échelles sur la paroi, une grue et ses chaînes au bord, un wagonnet dans un coin."]]},
@@ -55,7 +59,7 @@ const D=[
 {id:"citerne",e:1,n:"La citerne",m:[42,37,34,38,32,38,41,33,27],p:"Sous le Donjon, une forêt de colonnes dans l’eau noire. Une lueur tombe de la voûte ; deux lanternes éclairent le quai où l’on se bat.",d:[["Lumière","Une lueur verte au fond, deux petits feux sur le quai."],["Pour","Le lieu le plus original et le plus profond. Aucune créature ne s’y perd."],["Contre","On pense à des caves noyées avant de penser à un donjon. L’eau servira sans doute aux Abysses, à l’acte 5."]]},
 {id:"porte",e:1,n:"La grande porte",m:[36,75,82,34,31,27,47,61,70],p:"Une porte de bois et de fer, fermée, entre deux braseros. Les piliers prennent la lumière du côté du feu.",d:[["Lumière","Deux feux, un de chaque côté."],["Pour","Le donjon qu’on attend. C’est là que les créatures se détachent le mieux dans l’ensemble."],["Contre","La plus sage des quatre, et la plus proche du décor actuel. Les braseros touchent la tête des deuxième et quatrième ennemis."]]},
 {id:"actuel",n:"Le décor actuel",m:[21,20,21,51,15,13,39,33,32],v:1,p:"Le décor en jeu dans la 0.7.3, fait par un générateur d’images le 28 novembre."}];
-const $=i=>document.getElementById(i);let dec="plan",qui="groupe";
+const $=i=>document.getElementById(i);let dec="final",qui="groupe";
 const sc=x=>`<img src="img/${x.id}.webp" alt="${x.n}">`+(qui&&!x.g?`<img src="img/c_${qui}.webp" alt="">`:'');
 $('choix').insertAdjacentHTML('beforeend',D.filter(x=>!x.e&&!x.i).map(x=>`<button data-d="${x.id}">${x.n}</button>`).join(''));
 $('qui').insertAdjacentHTML('beforeend',C.map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join(''));

@@ -1,6 +1,6 @@
 # Brief — Donjon, la salle des piliers, arène de combat
 
-**État :** en cours : l'idée est retenue par le propriétaire le 22/12/2026, le plan attend son accord
+**État :** en cours : l'idée et le plan sont validés par le propriétaire le 22/12/2026, le décor dessiné attend son accord
 
 Le décor de combat du Donjon, en 640 × 360 (B74), en couleurs libres (B80), dessiné entièrement par le code selon le [workflow des décors](../../../docs/workflow_decor.md). Il doit prendre la suite de l'[arène du 28/11](dungeon_arene_brief.md). C'est le premier intérieur de la méthode, et sa première lumière de feu.
 
@@ -38,7 +38,8 @@ L'écart de clarté entre chaque créature et le décor autour d'elle, sur 255 (
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | Arène du 28/11 | 21 | 20 | 21 | 51 | 15 | 13 | 39 | 33 | 32 |
 | La maquette choisie | 18 | 20 | 72 | 39 | 12 | 13 | 43 | 60 | 63 |
-| **Le plan** | 33 | 23 | 59 | 32 | 28 | 33 | 41 | 59 | 50 |
+| Le plan | 33 | 23 | 59 | 32 | 28 | 33 | 41 | 59 | 50 |
+| **Le décor** | 37 | 21 | 53 | 28 | 27 | 34 | 37 | 49 | 40 |
 
 ## Le journal des tours
 
@@ -46,11 +47,13 @@ L'écart de clarté entre chaque créature et le décor autour d'elle, sur 255 (
 |:---|:---|:---|:---|
 | Idées 1 | Quatre salles de château | aucune | Le propriétaire veut des tréfonds et des mines |
 | Idées 2 | Le pont, les piliers, la mine | **les piliers** | Sans mur au bout : la salle continue |
-| Plan | La salle ouverte, quatre failles, deux lanternes, quatre objets de mine | à valider | — |
+| Plan | La salle ouverte, quatre failles, deux lanternes, quatre objets de mine | **validé** | — |
+| Décor | La pierre en relief, les dalles usées, la roche de la faille, les objets dessinés ; plus aucun tramage : 19 calques, 35 couleurs | à valider | — |
 
 ## Les fichiers
 
 | Fichier | Rôle |
 |:---|:---|
-| `dungeon_arene_piliers_plan.png` | Le plan, agrandi deux fois |
+| `dungeon_arene_piliers_detail.aseprite`, `dungeon_arene_piliers.png` | Le décor, un calque par objet, et son rendu à plat : `python decor_piliers.py ../decors/dungeon/arene/dungeon_arene_piliers.png --aseprite ../decors/dungeon/arene/dungeon_arene_piliers_detail.aseprite` |
+| `dungeon_arene_piliers_plan.png` | Le plan validé, agrandi deux fois |
 | [`decor_piliers.py`](../../../tools/decor_piliers.py), [`decor_interieur.py`](../../../tools/decor_interieur.py) | Le script du décor, et le socle des intérieurs |
