@@ -3,7 +3,7 @@
 **Chantier** : faire traverser à une run cinq lieux, chacun avec ses créatures et ses boss, et lui donner une fin — P-10, P-11 et P-12 dans `docs/ROADMAP.md`
 **Versions** : de `0.7.1` à `0.7.7`
 **Ouvert le** : 18/12/2026
-**Avancement** : 2 vagues livrées sur 7 — dernière : vague 2, le 20/12/2026
+**Avancement** : 3 vagues livrées sur 7 — dernière : vague 3, le 22/12/2026
 **Ce qui fait foi techniquement** : le [chantier des biomes](../chantiers/chantier_biomes/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
@@ -36,3 +36,13 @@ Il avance en sept vagues. La première refait la difficulté, encore dans la seu
 **Pourquoi cette vague.** La run savait avancer par boucles, mais elle ne changeait jamais de lieu : cinq actes dans la même forêt, devant les trois mêmes boss. Rien à l'écran ne disait non plus où l'on était. Cette vague ouvre le premier des lieux promis. Elle sert aussi de modèle : le chemin qu'elle trace est écrit, et les trois lieux suivants le reprendront.
 
 **Ce qu'elle apporte au jeu.** L'acte 2 se joue désormais au Cimetière, dans une abbaye en ruine, la nuit. Son nom s'annonce en grand à l'ouverture de l'acte, puis reste dans le titre de la carte, comme celui de tous les lieux. On y croise trois créatures nouvelles, la Main rampante, l'Âme errante et le Crâne mordeur, et les morts-vivants qui ont quitté la Forêt. Trois boss l'attendent, chacun avec une règle qui change la façon de jouer son tour. Le Fossoyeur enterre une carte de la main si on ne la joue pas à temps, et il faut le frapper fort pour la reprendre. Le Sonneur de glas compte les cartes jouées, et sa cloche frappe en plein dans le tour du joueur. Le Roi exhumé tombe en trois os : tous brisés à temps, il est vaincu ; sinon il se relève, privé de ceux qu'on a brisés. La Forêt change de décor, une pinède au matin. Les actes 3 à 5 s'y jouent encore, en attendant le Donjon, les Enfers et les Abysses. La force des trois boss est calculée, pas encore éprouvée en vraie partie : elle pourra bouger. Enfin, le Feu et le Poison du joueur agissent désormais avant la marque du Cavalier de la mort : s'ils achèvent le dernier ennemi, la marque ne frappe pas.
+
+---
+
+## Vague 3 — version `0.7.3` — Le Donjon
+
+*Livrée le 22/12/2026.*
+
+**Pourquoi cette vague.** Après le Cimetière, l'acte 3 ramenait le joueur dans la Forêt. Il lui fallait son propre lieu. Deux choses gênaient aussi dans tous les combats. Les ennemis regardaient tous dans la direction de leur dessin, parfois dos au héros. Et le Feu ou le Poison du héros le frappait au début de son tour, quand son Armure venait de tomber : se protéger n'y changeait rien.
+
+**Ce qu'elle apporte au jeu.** L'acte 3 se joue désormais au Donjon, dans une cave voûtée. On y croise quatre créatures nouvelles. Le Coffre mimique prend son élan avant de mordre, le Forçat devient plus fort à chaque colère, l'Archer vise avant de tirer, et le Geôlier fait sortir des Forçats. Ce dernier ne se montre qu'à la deuxième boucle. Trois boss gardent la sortie. La Bête en cage est un homme qui devient loup-garou : tant que sa cage est fermée, rien ne la blesse, et elle finit par la briser. Le Hobgobelin pillard vole de l'or, frappe plus fort à mesure que son sac se remplit, puis le lance à la figure du héros ; une partie de l'or revient. Le Gardien du gouffre brûle qui le frappe, de plus en plus fort à mesure que sa porte s'ouvre. Dans tous les lieux, les ennemis des côtés se tournent vers le héros. Le Feu et le Poison du héros le frappent maintenant à la fin du tour ennemi, et l'Armure qui lui reste l'en protège. Les actes 4 et 5 se jouent encore en Forêt, en attendant les Enfers et les Abysses. La force des trois boss est calculée, pas encore éprouvée en vraie partie, et plusieurs choix d'écran attendent l'avis du propriétaire : l'un et l'autre pourront bouger.
