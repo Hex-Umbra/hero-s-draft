@@ -77,7 +77,9 @@ Tout ce qui suit est une donnée, ouverte à un ennemi ordinaire sauf mention.
   flotte, la pastille reste, grise et barrée. Entamée ou percée, le coup part. Annoncée sans Armure
   (l'Écorce gelée), elle naît barrée, sans texte.
 
-L'enterrement, le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md).
+L'enterrement, le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md) ;
+l'abri, le sac, la phase qui coupe et la riposte par phase :
+[`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md).
 
 #### Les trois boss de la forêt
 
@@ -97,6 +99,15 @@ L'enterrement, le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-me
   aussitôt. Le compte se garde d'un tour à l'autre : c'est le joueur qui choisit quand il tombe.
 - **Le Roi exhumé** : à terre, il n'est que trois os. Les briser tous le vainc ; sinon il se relève, plus
   faible de chaque os brisé.
+
+#### Les trois boss du Donjon
+
+- **La Bête en cage** : on ne la touche que cage ouverte, et chaque passage dans la cage la renforce. À 50 %,
+  la cage cède : elle ne s'abrite plus, et charge deux fois par tour, puis trois sous 25 %.
+- **Le Hobgobelin pillard** : son sac pèse de l'or qu'il vole. À 50 %, il le lance aussitôt, à la place de
+  ce qu'il annonçait. Le vaincre rend ce que le sac contient.
+- **Le Gardien du gouffre** : chaque coup qu'il reçoit pose du Feu au héros, de plus en plus à 75, 50 et
+  25 %. L'Armure gardée absorbe ce Feu à la fin du tour ennemi.
 
 #### À l'écran
 

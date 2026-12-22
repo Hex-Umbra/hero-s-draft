@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Plafond : 240 lignes.** Ce fichier est un index, jamais un contenu. Chaque règle métier vit dans sa fiche sous `../_rules/`. Les arbitrages qui les ont produites vivent dans `../_adr/`.
 
-**Vérifié le 2026-12-20** — 32 fiches, en bijection avec `../_rules/`, colonne « Lignes » re-mesurée par `wc -l`, découpées depuis un `productContext.md` de 807 lignes. La **§5 (Compétences Héroïques) a été retirée le 2026-09-05** : le système qu'elle décrivait est supprimé du jeu ([ADR-084](../_adr/ADR-084-suppression-de-la-chaine-de-competences-heroiques.md)), sa fiche est archivée verbatim dans `../_archive/2026-09-05-competences-heroiques.md`, et son numéro n'est pas réattribué.
+**Vérifié le 2026-12-22** — 33 fiches, en bijection avec `../_rules/`, colonne « Lignes » re-mesurée par `wc -l`, découpées depuis un `productContext.md` de 807 lignes. La **§5 (Compétences Héroïques) a été retirée le 2026-09-05** : le système qu'elle décrivait est supprimé du jeu ([ADR-084](../_adr/ADR-084-suppression-de-la-chaine-de-competences-heroiques.md)), sa fiche est archivée verbatim dans `../_archive/2026-09-05-competences-heroiques.md`, et son numéro n'est pas réattribué.
 
 ### 1. Boucle de Gameplay Principale (Core Loop)
 
@@ -19,10 +19,11 @@
 | 2.2. Système de Héros | [02-2-systeme-de-heros.md](../_rules/02-2-systeme-de-heros.md) | 183 |
 | 2.3. Catalogue de Cartes | [02-3-catalogue-de-cartes.md](../_rules/02-3-catalogue-de-cartes.md) | 128 |
 | 2.4. Progression de Rareté Dynamique et Fusion Interactive | [02-4-progression-de-rarete-dynamique-et-fusion-int.md](../_rules/02-4-progression-de-rarete-dynamique-et-fusion-int.md) | 33 |
-| 2.5. Bestiaire | [02-5-bestiaire.md](../_rules/02-5-bestiaire.md) | 83 |
-| 2.5.1. Les Mécanismes des Ennemis | [02-5-1-mecanismes-des-ennemis.md](../_rules/02-5-1-mecanismes-des-ennemis.md) | 174 |
-| 2.5.2. Les Boss | [02-5-2-les-boss.md](../_rules/02-5-2-les-boss.md) | 111 |
+| 2.5. Bestiaire | [02-5-bestiaire.md](../_rules/02-5-bestiaire.md) | 91 |
+| 2.5.1. Les Mécanismes des Ennemis | [02-5-1-mecanismes-des-ennemis.md](../_rules/02-5-1-mecanismes-des-ennemis.md) | 176 |
+| 2.5.2. Les Boss | [02-5-2-les-boss.md](../_rules/02-5-2-les-boss.md) | 122 |
 | 2.5.3. Les Mécanismes des Boss du Cimetière | [02-5-3-les-mecanismes-des-boss-du-cimetiere.md](../_rules/02-5-3-les-mecanismes-des-boss-du-cimetiere.md) | 95 |
+| 2.5.4. Les Mécanismes des Boss du Donjon | [02-5-4-les-mecanismes-des-boss-du-donjon.md](../_rules/02-5-4-les-mecanismes-des-boss-du-donjon.md) | 60 |
 | 2.6. La Force d'un Ennemi par Niveau, les Places, les Tiers, la Récompense et la Réserve de Vagues (`EncounterSystem`, `encounters.json`) | [02-6-equilibrage-hybride-budget-de-menace-et-reser.md](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) | 125 |
 | 2.7. 🔄 Autel d'Échange de Reliques (Relic Exchange Shrine) | [02-7-autel-d-echange-de-reliques.md](../_rules/02-7-autel-d-echange-de-reliques.md) | 24 |
 | 2.8. ✨ Évolutions de Signature | [02-8-evolutions-de-signature.md](../_rules/02-8-evolutions-de-signature.md) | 78 |
@@ -50,7 +51,7 @@
 
 | Domaine | Fiche | Lignes |
 |:---|:---|---:|
-| 4. Altérations d'État & Statuts (Status Effects) | [04-00-alterations-d-etat-statuts.md](../_rules/04-00-alterations-d-etat-statuts.md) | 211 |
+| 4. Altérations d'État & Statuts (Status Effects) | [04-00-alterations-d-etat-statuts.md](../_rules/04-00-alterations-d-etat-statuts.md) | 212 |
 
 ### 6. Économie de Jeu
 
@@ -62,7 +63,7 @@
 
 | Domaine | Fiche | Lignes |
 |:---|:---|---:|
-| 7. Architecture des Données (100% Data-Driven) | [07-00-architecture-des-donnees.md](../_rules/07-00-architecture-des-donnees.md) | 196 |
+| 7. Architecture des Données (100% Data-Driven) | [07-00-architecture-des-donnees.md](../_rules/07-00-architecture-des-donnees.md) | 200 |
 
 ### 8. Système de Tutoriel Autonome (Tutorial System)
 

@@ -15,12 +15,12 @@
        ├→ RunController.startTurn()
        │   ├→ Armure remise à 0, mana = maxMana + manaReserve, puis manaReserve = 0
        │   ├→ applyRelics(startOfTurn)
-       │   ├→ Process statuts: Feu d'abord (ChargeRules.resolveOwnFire — sa part seule, sans explosion),
-       │   │   puis poison (dégâts), might_regen (→might), armor_regen (→armure), mana_regen (→mana)
-       │   ├→ tickStatuses(charges.ids, family: periodic) (les seuls périodiques — poison et régénérations ;
+       │   ├→ Process statuts: might_regen (→might), armor_regen (→armure), mana_regen (→mana) ; le Feu et
+       │   │   le poison ont frappé à la fin de l'étape 4 (ADR-148)
+       │   ├→ tickStatuses(charges.ids, family: periodic) (les régénérations ; le poison a déjà vieilli ;
        │   │   vague 5 : les durables vieillissent à la fin du tour, étape 4 ; charges exemptes)
        │   ├→ hp_regen (→PV, vague 8) : la Source de Vie, sommée avant le tic, rendue après lui,
-       │   │   bornée aux PV max, rien si le Feu ou le poison viennent de tuer le porteur
+       │   │   bornée aux PV max, rien sur un porteur à 0 PV
        │   ├→ ChargeRules.decay, puis startBearerTurn : un gel du héros « en attente » passe « actif »
        │   └→ TraitSystem.onTurnStart(runController)
        ├→ DeckNotifier.drawCards(cardsPerTurn, maxHandSize: RunState.maxHandSize)
@@ -118,10 +118,14 @@
    │       vague 10 — ADR-140 : devour → la proie rend ses PV et part ; countdown → soi, rien ;
    │       un coup annulé (isCancelled, figé à l'ouverture de la phase) ne résout rien, l'indice cancelled ;
    │       un ennemi qui éclôt compte le tour joué (turnsPlayed), pas un tour gelé
-   └→ CombatController.endEnemyTurn()
-       ├→ [vague 9] les marques des ennemis (MarkRules.endTurn), puis leurs morts — aucun contenu n'en pose encore
-       ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste) ;
-       │   [vague 5] les statuts durables des ennemis vieillissent (B167)
+   ├→ CombatController.closeEnemyPhase() → bool   [ADR-148 : une fois par phase, CombatState.phaseClosing]
+   │   ├→ [vague 9] les marques des ennemis (MarkRules.endTurn), puis leurs morts — aucun contenu n'en pose encore
+   │   ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste) ;
+   │   │   [vague 5] les statuts durables des ennemis vieillissent (B167)
+   │   └→ RunController.strikeOwnStatuses() : le Feu du héros (ChargeRules.resolveOwnFire — sa part seule,
+   │       sans explosion), puis son poison, sur l'Armure puis les PV, hors de takeDamage ; vrai s'il a
+   │       frappé : délai combatDelayAfterTicksMs
+   └→ CombatController.endEnemyTurn()   (joue closeEnemyPhase si la scène ne l'a pas fait)
        ├→ [ADR-145] le relèvement des ennemis tombés dont c'est le tour (CollapseRules.withRisen)
        ├→ [vague 10, ADR-140] l'éclosion (CombatController.hatched), après toutes les actions ;
        │   [ADR-145] l'Armure des côtes (CollapseRules.covered), les cloches reprennent (TollBell.resumed)

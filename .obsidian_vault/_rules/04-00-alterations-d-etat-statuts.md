@@ -23,13 +23,13 @@ Les combattants accumulent des altérations d'état. Le décompte (`tickStatuses
 
 | Statut (`id`) | Type | Empilable | Effet Mécanique | Tick |
 |:---|:---:|:---:|:---|:---|
-| `poison` | Debuff | Oui | Inflige dégâts directs = valeur au début du tour. Depuis la vague 7, **le seul dégât sur la durée** (D83) | Début du tour du porteur, −1 (périodique) |
+| `poison` | Debuff | Oui | Inflige dégâts directs = valeur : à un ennemi, au début de sa phase ; au héros, **à la fin du tour ennemi**, sur l'Armure puis les PV ([ADR-148](../_adr/ADR-148-la-fin-du-tour-ennemi.md)). Depuis la vague 7, **le seul dégât sur la durée** (D83) | Début du tour du porteur, −1 (périodique) |
 | `might` | Buff | Oui, **par source** (§4.3) | La **Puissance** : ajoute sa valeur à `effectiveMight`, que la classe oriente par `mightTargets` — Attaques, Compétences, altérations ([ADR-097](../_adr/ADR-097-puissance-unique-orientee-par-la-classe.md)). `effectiveMight` somme **toutes** les entrées `might`, une par source | **Fin** du tour du porteur, −1, chaque entrée pour elle-même (durable) |
 | `weakness` | Debuff | Oui | **−25 % de dégâts infligés par point, 2 points au plus** (−50 %) — §4.4. Posée par les cartes du lot Sanctifié depuis la vague 8, par l'évolution *Sentence* avant | **Fin** du tour du porteur, −1 (durable) |
 | `might_regen` | Buff | Oui | Ajoute sa valeur au statut `might` au début du tour, sous la source `status:might_regen` | Début du tour du porteur, −1 (périodique) |
 | `mana_regen` | Buff | Oui | La **Source de Mana** (vague 6, fusionnée dans `main` le 2026-11-15 — [ADR-116](../_adr/ADR-116-canalisation-une-banque-de-mana.md)) : donne sa valeur en Mana au début du tour du héros, par `StatGains` (source `status`), après le tic, comme `armor_regen` ; posée par *Méditation* (1 pendant 2 tours). Héros seulement : aucun ennemi n'a de mana. Icône et couleur de `gain_mana`. *Persistant* et *Résonant* ne s'offrent pas à une carte qui la pose ([`_rules/03-8`](03-8-systeme-de-forge-forge-de-fusion.md)) | Début du tour du porteur, −1 (périodique) |
 | `armor_regen` | Buff | Oui | Génère de l'armure = valeur au début du tour | Début du tour du porteur, −1 (périodique) |
-| `hp_regen` | Buff | Oui | La **Source de Vie** (vague 8, fusionnée dans `main` le 2026-11-19 par la PR #56 — [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md), D55) : rend sa valeur en PV au début du tour du porteur, après le tic, avec la Métallisation et la Source de Mana ; bornée aux PV max ; **ne relève jamais un porteur à 0 PV** (le Poison ou le Feu du même début de tour l'ont tué). Ni `StatGains`, ni critique, ni vol de vie. **Symétrique** : le début de tour d'un ennemi la traite de même, bien qu'aucun n'en pose. Posée par *Prière* (2 pendant 3 tours). Icône et couleur du soin (cœur rose) ; jamais sauvegardée | Début du tour du porteur, −1 (périodique) |
+| `hp_regen` | Buff | Oui | La **Source de Vie** (vague 8, fusionnée dans `main` le 2026-11-19 par la PR #56 — [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md), D55) : rend sa valeur en PV au début du tour du porteur, après le tic, avec la Métallisation et la Source de Mana ; bornée aux PV max ; **ne relève jamais un porteur à 0 PV** (le Poison ou le Feu l'ont tué). Ni `StatGains`, ni critique, ni vol de vie. **Symétrique** : le début de tour d'un ennemi la traite de même, bien qu'aucun n'en pose. Posée par *Prière* (2 pendant 3 tours). Icône et couleur du soin (cœur rose) ; jamais sauvegardée | Début du tour du porteur, −1 (périodique) |
 | `burn` — **le Feu** | Charge | Points | Une **charge** (§4.5) : au tour du porteur, chaque tranche de 3 points le blesse et explose sur ses voisins | Aucun : la charge se résout entière |
 | `freeze` — **le Gel** | Charge | Points | Une **charge** (§4.5) : au seuil, l'ennemi perd sa prochaine action ; le héros frappe moitié moins à son tour suivant | Aucun ; déclin −1 sans gel |
 | `shock` — **la Foudre** | Charge | Points | Une **charge** (§4.5) : chaque coup reçu fait plus, deux fois plus une fois chargé | Aucun ; déclin −1 sous le seuil |
@@ -194,9 +194,10 @@ durée de chaque entrée.
   Tonnerre* frappe avant de poser : il prépare.
 - **Les fermetures de phase** : au début de la phase ennemie (fin du tour du joueur) et à sa fin,
   toute Foudre chargée retombe à 0 ; le gel actif du héros prend fin avec son tour.
-- **Le tour du héros** : son Feu se résout d'abord, avant le Poison ; puis les déclins ; un gel en
-  attente passe actif. **La phase ennemie** : la chaîne du Feu, puis les autres statuts de chaque
-  ennemi et les déclins, puis les actions.
+- **Le tour du héros** : les régénérations, puis les déclins ; un gel en attente passe actif. **La phase
+  ennemie** : la chaîne du Feu, puis les autres statuts de chaque ennemi et les déclins, puis les actions ;
+  à sa fin, **le Feu du héros, puis son Poison**, que l'Armure restante absorbe sans nourrir *Ferveur*
+  ([ADR-148](../_adr/ADR-148-la-fin-du-tour-ennemi.md)).
 - **Les noms** (P-a) : Gel, Feu, Foudre ; Freeze, Burn, Shock ; états Gelé / Frozen et Chargé /
   Charged. La règle du Gel sur le héros (`heroDescription`) ne s'affiche nulle part tant qu'aucun
   ennemi ne pose de charge (Q-P1 (d)) — **des ennemis en posent depuis la vague 4, et elle n'a

@@ -79,7 +79,7 @@ restent les places, la récompense, le nœud et les familles d'effets. Les boss 
    (`places.minEvery`, `maxEvery`) : actes 1 et 2, un ennemi ; acte 3, 1 ou 2 ; acte 4, 2 ; acte 7, 3 ou
    4 ; acte 10, 4 ou 5. **L'élite tire ses places comme le combat** ; un nœud de boss n'en tire aucune.
    Aucun ennemi livré ne porte de demi-place (B225) ; un invocateur ne sort que s'il reste la place de son
-   **empreinte**, ses invoqués réservés : trois places pour le Rat alpha, deux pour le Nécromancien. Au-delà
+   **empreinte**, ses invoqués réservés : trois places pour le Rat alpha, deux pour le Nécromancien et le Geôlier. Au-delà
    de cinq places, le surplus va en réserve (point 13). **Au chargement**, les tiers doivent se suivre sans
    trou depuis le tier 1, chacun avec au moins un ennemi dont l'empreinte tient en une place (K4).
 

@@ -41,6 +41,8 @@ elle ; la description reste celle des infobulles des cartes.
 
 **Amendé le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : le seuil de Gel de 6 (`isBoss`) suit la donnée de l'ennemi, et non plus le combat : les petits d'un boss gèlent à 3 (B296).
 
+**Amendé le 2026-12-22 par [ADR-148](ADR-148-la-fin-du-tour-ennemi.md)** (vague 3 du chantier des biomes) : le Feu du héros se résout à la fin du tour ennemi, l'Armure qui lui reste l'absorbe.
+
 ### Contexte
 
 Sous le barème de P-1 (vague 5, ADR-111 D4), le Gel réduisait ce que l'ennemi inflige, comme la

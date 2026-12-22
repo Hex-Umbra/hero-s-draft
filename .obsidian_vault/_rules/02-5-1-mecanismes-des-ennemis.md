@@ -5,7 +5,9 @@ les mécanismes que chaque tier a apportés. Qui porte quoi, et à quelles valeu
 [`_rules/02-5`](02-5-bestiaire.md). **Ce que les boss ont apporté** — la phase qui agit quand elle
 commence, les phases sœurs, l'éclosion (`countdown`), le Festin (`devour`), `skipUnless`, `needs` et
 l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss.md) ; l'enterrement
-(`bury`), le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md).
+(`bury`), le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md) ;
+l'abri, le sac, `cutsIntent`, la riposte par phase et `fixed` :
+[`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md).
 
 > [!IMPORTANT]
 > **Le langage des intentions** (vague 3 du bestiaire, B1 — fusionnée dans `main` le 2026-11-30 par
@@ -101,7 +103,7 @@ l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss
 >   remontent ; deux seuils d'un coup mènent à la plus profonde ; **un coup mortel ne fait pas passer**
 >   (B195). **L'intention annoncée se joue** : au passage, seul le pas revient à 0 sur la liste neuve,
 >   qui sert au tirage suivant (B189) — sur un coup de carte comme sur le Feu ou le Poison. Une phase
->   `keepStep` garde le pas.
+>   `keepStep` garde le pas ; une phase `cutsIntent` coupe l'annonce.
 > - **À l'écran** : **une encoche** sur la barre, au plateau et dans la fiche, pour chaque seuil encore
 >   devant (B188), qui disparaît une fois franchi (B194) ; au passage, avec l'impact, **le sprite de la
 >   phase** sur les mêmes pieds, l'arc replacé, puis **le cri** (« 💢 Rage ! », « 👁️ Éveil ! ») en
