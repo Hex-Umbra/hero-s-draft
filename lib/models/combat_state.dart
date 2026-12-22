@@ -35,6 +35,16 @@ class CombatScale {
   int get hashCode => Object.hash(act, isBoss, isElite);
 }
 
+/// La fermeture de la phase ennemie, jouée (biomes, vague 3, M60) : une neuve à
+/// chaque fois, que l'écran reconnaît à son identité. [poisoned] dit si le
+/// Poison du héros y a frappé : ses dégâts en ont la couleur.
+@immutable
+class PhaseClosing {
+  final bool poisoned;
+
+  const PhaseClosing({required this.poisoned});
+}
+
 @immutable
 class CombatState {
   final List<EnemyInstance> enemies;
@@ -82,6 +92,10 @@ class CombatState {
   /// chaque phase ennemie.
   final Set<String> phaseEntrantIds;
 
+  /// La fermeture de la phase ennemie ouverte, si elle est jouée ; nulle sinon.
+  /// Elle ne se joue qu'une fois par phase (biomes, vague 3, M60).
+  final PhaseClosing? phaseClosing;
+
   /// La fosse du combat, vide et sans marque tant que personne n'enterre
   /// (biomes, vague 2, C7).
   final GravePit pit;
@@ -103,6 +117,7 @@ class CombatState {
     this.scale = const CombatScale(),
     List<String>? phaseActorIds,
     Set<String> phaseEntrantIds = const {},
+    this.phaseClosing,
     GravePit? pit,
   })  : enemies = List.unmodifiable(enemies),
         pendingEnemies = List.unmodifiable(pendingEnemies),
@@ -131,10 +146,12 @@ class CombatState {
     CombatScale? scale,
     List<String>? phaseActorIds,
     Set<String>? phaseEntrantIds,
+    PhaseClosing? phaseClosing,
     GravePit? pit,
     bool clearSelectedEnemy = false,
     bool clearFireWaveReport = false,
     bool clearPhaseActorIds = false,
+    bool clearPhaseClosing = false,
   }) {
     return CombatState(
       enemies: enemies ?? this.enemies,
@@ -160,6 +177,8 @@ class CombatState {
           ? null
           : (phaseActorIds ?? this.phaseActorIds),
       phaseEntrantIds: phaseEntrantIds ?? this.phaseEntrantIds,
+      phaseClosing:
+          clearPhaseClosing ? null : (phaseClosing ?? this.phaseClosing),
       pit: pit ?? this.pit,
     );
   }

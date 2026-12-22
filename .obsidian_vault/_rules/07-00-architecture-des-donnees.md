@@ -42,7 +42,11 @@ sans boss fait échouer le chargement. Un ennemi peut dire `summonedOnly` et `fe
 nom dans les phrases françaises. **Les clés des boss du Cimetière**
 ([ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md)) : `collapse`, dont les pièces
 sont des `summonedOnly` sans `intents` — les seuls ennemis à pouvoir les omettre — ; `keepStep` d'une phase ;
-`swingPath` et `stillPath`, l'un jamais sans l'autre.
+`swingPath` et `stillPath`, l'un jamais sans l'autre. **Depuis le Donjon**
+([ADR-147](../_adr/ADR-147-l-abri-le-sac-et-la-porte-les-boss-du-donjon-en-donnee.md)) : `facing`, le sens
+du dessin, et `pieces`, des images à part que la donnée nomme
+([`_patterns/05-15`](../_patterns/05-15-le-regard-et-les-pieces-d-un-ennemi.md)) ; `cutsIntent` d'une phase ;
+`shelter` d'une intention.
 
 > [!NOTE]
 > **Les lieux** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) : `location.json` porte `name_fr` et

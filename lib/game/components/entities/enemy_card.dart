@@ -3,9 +3,13 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
+import 'package:flame/extensions.dart';
 import 'package:flutter/animation.dart' show Curve, Curves;
+import '../../../models/combat_state.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
+import '../../../models/data/enemy_piece.dart';
+import '../../../models/data/sprite_facing.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../services/audio/game_moment.dart';
@@ -14,16 +18,22 @@ import '../../systems/armor_veil.dart';
 import '../../systems/board_unit.dart';
 import '../../systems/cancel_rules.dart';
 import '../../systems/champion_reveal.dart';
+import '../../systems/enemy_gaze.dart';
 import '../../systems/hud_layout.dart';
 import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/phase_rules.dart';
+import '../../systems/piece_rules.dart';
+import '../../systems/sack_rules.dart';
+import '../../systems/sprite_metrics.dart';
 import '../../systems/status_readout.dart';
 import '../visual_effects/board_shout.dart';
 import '../visual_effects/champion_aura.dart';
 import '../visual_effects/debris_burst.dart';
 import '../visual_effects/frost_shell.dart';
+import '../visual_effects/piece_stack.dart';
+import '../visual_effects/sack_throw.dart';
 import '../visual_effects/silhouette_fx.dart';
 import '../effect_icon.dart';
 import 'combat_entity.dart';
@@ -91,6 +101,25 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   String get shadowPath => data.spriteAt(_shownPhase).shadowPath;
 
+  /// Où regarde le sprite montré, tel qu'il est dessiné.
+  SpriteFacing get drawnFacing => data.facingAt(_shownPhase);
+
+  /// Où l'ennemi regarde (biomes, vague 3, M63) ; nul jusqu'à sa première place
+  /// sur l'arc.
+  SpriteFacing? get gaze => _gaze;
+  SpriteFacing? _gaze;
+
+  /// Ses mesures s'il regardait vers [gaze].
+  SpriteMetrics metricsLooking(SpriteFacing gaze) =>
+      metricsWhen(mirrored: isMirrored(drawnFacing, gaze));
+
+  /// Le tourne vers [gaze], d'un coup. `LayoutSystem.repositionEnemies` est le
+  /// seul à l'appeler.
+  void look(SpriteFacing gaze) {
+    _gaze = gaze;
+    turnSprite(mirrored: isMirrored(drawnFacing, gaze));
+  }
+
   String get id => instance.id;
   EnemyData get data => instance.data;
   @override
@@ -100,6 +129,15 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   EnemyInstance get _shown => instance.phaseIndex == _shownPhase
       ? instance
       : instance.copyWith(phaseIndex: _shownPhase);
+
+  /// Ses pièces de décor à l'écran, dans l'ordre du dessin (biomes, vague 3,
+  /// E23).
+  List<EnemyPiece> _shownPieces = const [];
+
+  /// Son sac en vol, et vrai tant qu'il n'est plus dans ses mains : du départ
+  /// jusqu'à ce que l'état montre l'or parti.
+  SackFlight? _sackFlight;
+  bool _sackAway = false;
 
   bool isSelected = false;
   bool isDead = false;
@@ -310,6 +348,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   Future<void> onLoad() async {
     mountSilhouette();
     _crest = mountCrest();
+    _refreshPieces();
     if (instance.cardsToToll != null) {
       game.add(_tollCounter = TollCounter(this));
     }
@@ -364,6 +403,51 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     );
   }
 
+  /// Montre les pièces de décor de la phase montrée, de l'abri et du sac ;
+  /// celles que la phase ôte tombent.
+  void _refreshPieces() {
+    // Sans sa pile, l'ennemi n'est pas encore monté.
+    if (_crest == null || data.pieces.isEmpty) return;
+    final before = _shownPieces;
+    _shownPieces = PieceRules.shown(_shown, sackAway: _sackAway);
+    silhouette.pieces.show(
+      data.pieces,
+      shown: _shownPieces,
+      falling: PieceRules.falling(before, _shownPieces, phase: _shownPhase),
+      spriteOf: (path) => Sprite(game.images.fromCache(path)),
+    );
+    // Une cage change sous un pointeur peut-être immobile.
+    if (isLoaded) game.refreshEntityHover();
+  }
+
+  /// Le rectangle visible de [piece], dans le repère de l'ennemi.
+  Rect _visibleRectOf(EnemyPiece piece) {
+    final image = game.metricsOf(piece.path);
+    final drawn = metricsWhen(mirrored: false);
+    final rect = image.box.shift(
+      PieceStack.originOf(
+        piece,
+        width: image.canvasWidth,
+        height: image.canvasHeight,
+        feet: Offset(drawn.feetX.toDouble(), drawn.ground.toDouble()),
+      ),
+    );
+    return isTurned
+        ? Rect.fromLTRB(
+            size.x - rect.right,
+            rect.top,
+            size.x - rect.left,
+            rect.bottom,
+          )
+        : rect;
+  }
+
+  @override
+  Iterable<Rect> get pieceRects => [
+        for (final piece in _shownPieces)
+          if (piece.layer == PieceLayer.front) _visibleRectOf(piece),
+      ];
+
   /// Relit les pastilles de l'intention montrée.
   void refreshIntent() {
     final crest = _crest;
@@ -388,15 +472,26 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         StatusReadout.of(stats, game.chargeCatalog, l10n, activeLocale);
     _statuses = splitStatuses(
       (
-        left: [...readout.left, ...StatusReadout.ofLoot(instance.loot, l10n)],
+        left: [
+          ...readout.left,
+          ...StatusReadout.ofLoot(
+            instance.loot,
+            l10n,
+            returned: SackRules.bears(instance),
+          ),
+        ],
         right: readout.right,
       ),
-      traits: StatusReadout.ofTraits(
-        instance,
-        game.chargeCatalog,
-        l10n,
-        activeLocale,
-      ),
+      // L'abri en tête, jamais sous « +N » : il dit de ne pas frapper.
+      traits: [
+        ?StatusReadout.ofShelter(instance, l10n),
+        ...StatusReadout.ofTraits(
+          instance,
+          game.chargeCatalog,
+          l10n,
+          activeLocale,
+        ),
+      ],
       phase: StatusReadout.ofPhase(_shown, activeLocale),
     );
     _crest?.setStatuses(_statuses.shown, _statuses.hidden.length);
@@ -531,6 +626,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     final bumped = triggerHitReactions(
       stats,
       next.stats,
+      poisonDamage: game.currentPhase == TurnPhase.enemy &&
+          stats.statuses.any((s) => s.id == 'poison'),
       fireDamage: fireDamage,
       suppressArmorChange: suppressArmorChange,
     );
@@ -548,21 +645,31 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       newArmor: next.stats.armure,
     );
     final stolen = next.loot - instance.loot;
-    final hero = game.heroCard;
-    if (stolen > 0 && hero != null) {
-      hero.spawnFloatingText(
-        l10n.floatGoldLost(stolen),
-        const Color(0xFFFFD54F),
-        hero.pileTop,
-      );
+    if (stolen != 0) _sackAway = false;
+    if (stolen > 0) {
+      _floatGold(l10n.floatGoldLost(stolen));
+    } else if (stolen < 0) {
+      _floatReturned(SackRules.returnedOnBurst(instance.loot));
     }
     instance = next;
     _refreshHealthBar();
     refreshIntent();
     _refreshStatuses();
+    _refreshPieces();
     // Les marques se lisent sur l'état d'un autre ennemi que celui qui les
     // porte : chaque état appliqué les relit toutes.
     game.stateSyncSystem?.refreshSupportMarks();
+  }
+
+  /// L'or qui change de main, au haut de la pile du héros.
+  void _floatGold(String text) {
+    final hero = game.heroCard;
+    hero?.spawnFloatingText(text, const Color(0xFFFFD54F), hero.pileTop);
+  }
+
+  /// L'or que son sac rend au héros (biomes, vague 3, M65) ; rien à 0.
+  void _floatReturned(int gold) {
+    if (gold > 0) _floatGold(l10n.floatGoldReturned(gold));
   }
 
   /// L'éclosion (bestiaire, vague 10, A36) : l'espèce de [next] à sa première
@@ -571,6 +678,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   void _hatchInto(EnemyInstance next) {
     final worn = spritePath;
     _shownPhase = 0;
+    _shownPieces = const [];
+    if (_crest != null) silhouette.pieces.clear();
     instance = instance.copyWith(
       data: next.data,
       phaseIndex: 0,
@@ -585,9 +694,10 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   }
 
   /// La créature de la phase montrée prend la place de l'autre, sur les mêmes
-  /// pieds, et l'arc se replace (A13, B104, B184) : ses métriques changent
-  /// la couronne, donc la barre, l'encoche, les statuts, le masque et le
-  /// contour ; la fiche ouverte suit par le rectangle que l'arc réémet.
+  /// pieds, et l'arc se replace, son sens relu (A13, B104, B184, M63) : ses
+  /// métriques changent la couronne, donc la barre, l'encoche, les statuts, le
+  /// masque et le contour ; la fiche ouverte suit par le rectangle que l'arc
+  /// réémet.
   /// L'arc pose l'échelle neuve d'un coup : l'ennemi garde celle qui se
   /// voyait, pour aller à la neuve sans saut.
   void _wearPhaseSprite() {
@@ -690,6 +800,74 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   void dashAnimation({bool isDownward = true}) {
     super.dashAnimation(isDownward: isDownward);
+  }
+
+  /// Lance son sac sur le héros, à la place de l'élan (biomes, vague 3, M72) :
+  /// il part d'où ses mains le tenaient, qui restent vides. [landSack] le
+  /// reçoit.
+  void hurlSack() {
+    final hero = game.heroCard;
+    final images = data.sack?.images;
+    if (hero == null || images == null) {
+      dashAnimation();
+      return;
+    }
+    final held =
+        _shownPieces.where((piece) => piece.readsLoot).lastOrNull;
+    final from = held == null
+        ? bodyCenter
+        : absolutePositionOf(_visibleRectOf(held).center.toVector2());
+    _sackAway = true;
+    _refreshPieces();
+    game.add(
+      _sackFlight = SackFlight(
+        sack: Sprite(game.images.fromCache(images.thrownPath)),
+        from: from,
+        to: hero.bodyCenter,
+        fromScale: absoluteScale.x,
+        toScale: hero.restScale,
+        filterQuality: sprite.paint.filterQuality,
+      ),
+    );
+  }
+
+  /// Le sac touche le héros, à l'instant de ses dégâts : l'écran tremble, des
+  /// pièces jaillissent, et le sac crevé reste au sol, devant le lanceur, du
+  /// côté d'où il venait. Rien sans sac en vol.
+  void landSack() {
+    final flight = _sackFlight;
+    final hero = game.heroCard;
+    final images = data.sack?.images;
+    if (flight == null || hero == null || images == null) return;
+    _dropFlight();
+    game.shake.jolt(1.2 * hudCqw * game.hudUnit);
+    final burst = Sprite(game.images.fromCache(images.burstPath));
+    final pixelScale = (absoluteScale.x + hero.restScale) / 2;
+    final body = hero.silhouetteRect;
+    final reach = burst.srcSize.x * pixelScale / 2;
+    game.addAll([
+      DebrisBurst(
+        position: hero.bodyCenter,
+        unit: game.hudUnit,
+        colors: DebrisBurst.gold,
+        count: 18,
+        force: 1.1,
+      ),
+      BurstSack(
+        sack: burst,
+        position: Vector2(
+          flight.from.x < hero.feet.x ? body.left - reach : body.right + reach,
+          (feet.y + hero.feet.y) / 2,
+        ),
+        pixelScale: pixelScale,
+        filterQuality: sprite.paint.filterQuality,
+      ),
+    ]);
+  }
+
+  void _dropFlight() {
+    _sackFlight?.removeFromParent();
+    _sackFlight = null;
   }
 
   void buffAnimation(EnemyActionCue cue) {
@@ -800,22 +978,25 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     ]);
   }
 
-  /// Il quitte le plateau : ni marque, ni cloche, ni tiroir ne lui survivent.
+  /// Il quitte le plateau : ni marque, ni cloche, ni sac en vol, ni tiroir ne
+  /// lui survivent.
   void _leave() {
     isDead = true;
     isPendingDeath = true;
     _refreshChampionMark();
     game.stateSyncSystem?.refreshSupportMarks();
     _tollCounter?.removeFromParent();
+    _dropFlight();
     game.statusDrawer.hideFor(this);
   }
 
   /// La mort (D8) : la créature, son ombre et ses canaux s'estompent, la pile
   /// disparaît, l'ennemi s'écrase vers ses pieds puis part. Celle d'un ennemi
   /// qui tombe en pièces est sa dernière chute : elle porte le cri de sa défaite
-  /// (biomes, vague 2, C47).
+  /// (biomes, vague 2, C47). L'or de son sac revient au héros (vague 3, M65).
   void playDeath() {
     _leave();
+    _floatReturned(SackRules.returnedOnDeath(instance));
     ornaments.isVisible = false;
     if (data.collapse case final collapse?) {
       game.add(
@@ -837,6 +1018,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   void onRemove() {
     _tollCounter?.removeFromParent();
+    _dropFlight();
     super.onRemove();
   }
 

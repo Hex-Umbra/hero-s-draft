@@ -18,11 +18,15 @@ abstract final class PitRules {
       board.where((enemy) => enemy.data.pitSize != null).firstOrNull;
 
   /// [after], l'état qui va s'écrire sur [before], sa fosse à jour et le nombre
-  /// de cartes enterrées posé sur son porteur (C9). Rend [after] même, sans
-  /// copie, quand rien ne change.
+  /// de cartes enterrées posé sur son porteur (C9). La carte marquée se libère
+  /// quand l'enterrement annoncé est coupé (biomes, vague 3, M66). Rend [after]
+  /// même, sans copie, quand rien ne change.
   static CombatState settle(CombatState before, CombatState after) {
     final bearer = bearerOf(after.enemies);
-    final pit = _followed(before, after, bearer);
+    final followed = _followed(before, after, bearer);
+    final pit = followed.markedCardId != null && !_announcesBurial(bearer)
+        ? followed.copyWith(clearMark: true)
+        : followed;
     List<EnemyInstance>? enemies;
     for (final (i, enemy) in after.enemies.indexed) {
       final buried = enemy.id == bearer?.id ? pit.buried.length : 0;
@@ -59,14 +63,15 @@ abstract final class PitRules {
   /// Ce qui a baissé de [before] à [after], jamais plus que ce qu'il y avait.
   static int _lost(int before, int after) => max(0, before - max(0, after));
 
+  static bool _announcesBurial(EnemyInstance? bearer) =>
+      bearer?.currentIntent?.effects.any((effect) => effect.isBury) ?? false;
+
   /// Vrai si le porteur annonce un enterrement et que sa fosse a une place
   /// (C4).
   static bool canMark(CombatState state) {
     final bearer = bearerOf(state.enemies);
-    final intent = bearer?.currentIntent;
     return bearer != null &&
-        intent != null &&
-        intent.effects.any((effect) => effect.isBury) &&
+        _announcesBurial(bearer) &&
         state.pit.buried.length < bearer.data.pitSize!;
   }
 

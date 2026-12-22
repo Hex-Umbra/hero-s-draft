@@ -240,6 +240,11 @@ class EnemyInstance {
   /// coup annulé. Sa pastille en prend le gris et la barre.
   bool get losesAction => skipsAction || isCancelled;
 
+  /// Vrai si rien ne peut le blesser : son intention annoncée le met à l'abri
+  /// (biomes, vague 3, M56). Gelée ou annulée, elle l'y met encore ; c'est le
+  /// tirage suivant qui l'en sort.
+  bool get isSheltered => currentIntent?.shelter ?? false;
+
   /// Les tours qu'il lui reste à jouer avant d'éclore (A12), 0 quand il éclôt à
   /// la fin de la phase ; nul s'il n'éclôt pas.
   int? get turnsToHatch {
@@ -282,7 +287,8 @@ class EnemyInstance {
   /// tours qui restent, [turnsToHatch] (vague 10, A15) ; un Festin, les PV de sa
   /// proie, [preyPv], hors de toute famille (A24). Un coup qui porte
   /// `perBuried` le compte, arrondi, une fois par carte de sa fosse
-  /// (biomes, vague 2, C9).
+  /// (biomes, vague 2, C9) ; un coup qui porte `perCoin`, les pièces de [loot],
+  /// une fois sa valeur à l'échelle (vague 3, M57).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     if (effect.isDevour) return effect.withValue(preyPv);
@@ -291,7 +297,8 @@ class EnemyInstance {
     final int inBattleBonus = effectiveMight - stats.might;
     final int perHit = scaled.effect.value +
         inBattleBonus +
-        buriedCards * (scaled.perBuried ?? 0);
+        buriedCards * (scaled.perBuried ?? 0) +
+        scaled.coinBonus(loot);
     if (effect.isMark || scaled.effect.hits > 1) return scaled.withValue(perHit);
     return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
   }
@@ -305,7 +312,9 @@ class EnemyInstance {
   /// qu'écrite, ou sans famille, ou sans table, la valeur du fichier. Un coup
   /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`. Ce qui frappe,
   /// coup ou marque, se réduit ensuite à [attackShare] (biomes, vague 2, C22).
+  /// Un effet [EnemyEffect.fixed] n'en suit aucune (vague 3, M59, M67).
   EnemyEffect _byFamily(EnemyEffect effect) {
+    if (effect.fixed) return effect;
     final table = families;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;
@@ -372,8 +381,8 @@ class EnemyInstance {
   }
 
   /// [intent], chaque effet à sa valeur effective, son poids, ses conditions,
-  /// son besoin et ses textes gardés. Un élan prend la valeur effective et les
-  /// coups du premier effet de [next], l'intention qui le suit dans sa liste
+  /// son besoin, ses textes et son abri gardés. Un élan prend la valeur
+  /// effective et les coups du premier effet de [next], l'intention qui le suit dans sa liste
   /// (vague 9, A5) : recalculé à chaque lecture, jamais figé. Le chargement
   /// garantit à tout élan un coup derrière lui ; sans [next], il reste tel quel.
   EnemyIntent effectiveIntentOf(EnemyIntent intent, {EnemyIntent? next}) =>
@@ -392,6 +401,7 @@ class EnemyInstance {
         brokenEn: intent.brokenEn,
         nameFr: intent.nameFr,
         nameEn: intent.nameEn,
+        shelter: intent.shelter,
       );
 
   EnemyInstance({

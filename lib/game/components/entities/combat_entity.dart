@@ -10,7 +10,6 @@ import '../../heros_draft_game.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/enemy_trait.dart';
 import '../../../models/entity_stats.dart';
-import '../../../models/combat_state.dart';
 import '../../../services/audio/game_moment.dart';
 import '../../../models/charge_track.dart';
 import '../../../models/data/charge_data.dart';
@@ -35,7 +34,7 @@ class OrnamentLayer extends PositionComponent with HasVisibility {
 abstract class CombatEntity extends PositionComponent
     with HasGameReference<HerosDraftGame> {
   CombatEntity({required SpriteMetrics metrics})
-      : _metrics = metrics,
+      : _drawnMetrics = metrics,
         ornaments = OrnamentLayer(
           position: Vector2(metrics.feetX.toDouble(), metrics.top.toDouble()),
         ),
@@ -65,14 +64,25 @@ abstract class CombatEntity extends PositionComponent
   static const Offset _markArmorText = Offset(-70, 30);
   static const Offset _markHpText = Offset(40, -10);
 
-  /// Les mesures de la créature montrée : tout ce qui se cale sur elle —
-  /// couronne, pile, boîte, masque, contour — les relit à chaque usage, si
-  /// bien qu'une créature remplacée (`wearSprite`) les déplace toutes.
-  SpriteMetrics get metrics => _metrics;
-  SpriteMetrics _metrics;
+  /// Les mesures de la créature montrée, retournées avec elle : tout ce qui se
+  /// cale sur elle — couronne, pile, boîte, masque, contour — les relit à
+  /// chaque usage, si bien qu'une créature remplacée (`wearSprite`) les déplace toutes.
+  SpriteMetrics get metrics => metricsWhen(mirrored: _mirrored);
+
+  /// Celles de la même créature, à l'endroit ou en miroir.
+  SpriteMetrics metricsWhen({required bool mirrored}) =>
+      mirrored ? _drawnMetrics.mirrored : _drawnMetrics;
+  SpriteMetrics _drawnMetrics;
+  bool _mirrored = false;
+
+  /// Vrai si la créature se montre en miroir.
+  bool get isTurned => _mirrored;
 
   final OrnamentLayer ornaments;
-  late final SilhouetteFx silhouette;
+  SilhouetteFx get silhouette => _silhouette!;
+
+  /// Nulle jusqu'à [mountSilhouette], qui précède `isLoaded`.
+  SilhouetteFx? _silhouette;
 
   String get spritePath;
   String get shadowPath;
@@ -97,10 +107,11 @@ abstract class CombatEntity extends PositionComponent
   /// Pose la créature et le calque des ornements : la première chose que fait
   /// le `onLoad` d'une entité.
   void mountSilhouette() {
-    silhouette = SilhouetteFx(
+    _silhouette = SilhouetteFx(
       creature: Sprite(game.images.fromCache(spritePath)),
       shadow: Sprite(game.images.fromCache(shadowPath)),
       metrics: metrics,
+      mirrored: _mirrored,
     );
     addAll([silhouette, ornaments]);
   }
@@ -112,7 +123,28 @@ abstract class CombatEntity extends PositionComponent
   /// neuve. Le composant demeure, et avec lui survol, fiche et animations.
   /// Seul le héros ne s'en sert pas.
   void wearSprite(SpriteMetrics metrics) {
-    _metrics = metrics;
+    _drawnMetrics = metrics;
+    _fitCanvas();
+    // Non montée, elle le sera avec la créature neuve.
+    _silhouette?.wear(
+      creature: Sprite(game.images.fromCache(spritePath)),
+      shadow: Sprite(game.images.fromCache(shadowPath)),
+      metrics: this.metrics,
+    );
+  }
+
+  /// Retourne la créature en miroir, ou la remet à l'endroit (biomes, vague 3,
+  /// M63), sur les mêmes pieds : ses mesures la suivent, ses ornements ne se
+  /// retournent pas.
+  void turnSprite({required bool mirrored}) {
+    if (mirrored == _mirrored) return;
+    _mirrored = mirrored;
+    _fitCanvas();
+    _silhouette?.turn(metrics, mirrored: mirrored);
+  }
+
+  /// La taille, l'ancre et la couronne, celles des [metrics].
+  void _fitCanvas() {
     size = Vector2(
       metrics.canvasWidth.toDouble(),
       metrics.canvasHeight.toDouble(),
@@ -123,13 +155,6 @@ abstract class CombatEntity extends PositionComponent
     );
     ornaments.position =
         Vector2(metrics.feetX.toDouble(), metrics.top.toDouble());
-    // Non chargée, l'entité montera la créature neuve à son chargement.
-    if (!isLoaded) return;
-    silhouette.wear(
-      creature: Sprite(game.images.fromCache(spritePath)),
-      shadow: Sprite(game.images.fromCache(shadowPath)),
-      metrics: metrics,
-    );
   }
 
   String get activeLocale {
@@ -160,13 +185,7 @@ abstract class CombatEntity extends PositionComponent
   Vector2 get bodyCenter => (feet + crown) / 2;
 
   /// La boîte de la créature, à l'écran.
-  Rect get silhouetteRect {
-    final box = metrics.box;
-    return Rect.fromPoints(
-      absolutePositionOf(Vector2(box.left, box.top)).toOffset(),
-      absolutePositionOf(Vector2(box.right, box.bottom)).toOffset(),
-    );
-  }
+  Rect get silhouetteRect => _rectToScreen(metrics.box);
 
   /// Le haut de la pile, d'où partent les textes flottants.
   Vector2 get pileTop =>
@@ -197,21 +216,36 @@ abstract class CombatEntity extends PositionComponent
     return (screen - origin.toOffset()) / k;
   }
 
+  /// Ce qui se touche de l'entité devant sa créature, dans son repère : ses
+  /// pièces de décor (biomes, vague 3, E24).
+  Iterable<Rect> get pieceRects => const [];
+
+  /// [rect], dans le repère de l'entité, à l'écran.
+  Rect _rectToScreen(Rect rect) => Rect.fromPoints(
+        absolutePositionOf(rect.topLeft.toVector2()).toOffset(),
+        absolutePositionOf(rect.bottomRight.toVector2()).toOffset(),
+      );
+
   /// La zone de l'entité à l'écran (A5) : son masque élargi, à l'échelle
-  /// affichée, et les rectangles de sa pile.
+  /// affichée, les rectangles de sa pile et ceux de ses pièces.
   EntityZone get zone => EntityZone(
         mask: metrics.hitMask,
         origin: absolutePositionOf(Vector2.zero()).toOffset(),
         scale: absoluteScale.x,
-        rects: [for (final r in _shownOrnamentRects) ornamentToScreen(r)],
+        rects: [
+          for (final r in _shownOrnamentRects) ornamentToScreen(r),
+          for (final r in pieceRects) _rectToScreen(r),
+        ],
       );
 
   bool zoneContains(Vector2 point) => zone.contains(point.toOffset());
 
-  /// L'appui suit la même zone : le masque élargi, puis la pile (A5).
+  /// L'appui suit la même zone : le masque élargi, les pièces, puis la pile
+  /// (A5).
   @override
   bool containsLocalPoint(Vector2 point) {
     if (metrics.hitMask.at(point.x.floor(), point.y.floor())) return true;
+    if (pieceRects.any((rect) => rect.contains(point.toOffset()))) return true;
     final local = ornamentFromScreen(absolutePositionOf(point).toOffset());
     return _shownOrnamentRects.any((rect) => rect.contains(local));
   }
@@ -643,9 +677,22 @@ abstract class CombatEntity extends PositionComponent
           case TraitKind.pack:
           case TraitKind.unearth:
           case TraitKind.toll:
+          case TraitKind.sack:
             // Ceux-là n'écrivent jamais dans le journal des traits.
             break;
         }
+      });
+    }
+  }
+
+  /// « À l'abri » au haut de la pile, une fois par coup arrêté que le nouvel
+  /// état a de plus que l'ancien (biomes, vague 3, M64).
+  void _spawnShelterTexts(EntityStats oldStats, EntityStats newStats) {
+    final fresh = newStats.shelteredHits - oldStats.shelteredHits;
+    for (var k = 0; k < fresh; k++) {
+      Future.delayed(Duration(milliseconds: k * chargeHitStaggerMs), () {
+        if (!isMounted) return;
+        spawnFloatingText(l10n.sheltered, _traitColor, pileTop);
       });
     }
   }
@@ -717,24 +764,20 @@ abstract class CombatEntity extends PositionComponent
             t.state == ChargeState.brokenActive,
       );
 
-  /// [fireDamage] vrai : les degats viennent du Feu, et ne prennent jamais la
-  /// teinte ni le texte du Poison ; [markDamage] vrai, d'une marque : son
-  /// texte porte le crâne (bestiaire, vague 9, A31). Rend vrai si un sursaut
-  /// d'échelle part — armure perdue ou PV perdus — : il mène l'entité à son
-  /// échelle de base.
+  /// [poisonDamage] vrai : les degats viennent du Poison, et en prennent la
+  /// teinte et le texte, sauf mêlés à ceux du Feu ([fireDamage]) ou d'une
+  /// marque ; [markDamage] vrai, d'une marque : son texte porte le crâne
+  /// (bestiaire, vague 9, A31). Rend vrai si un sursaut d'échelle part — armure
+  /// perdue ou PV perdus — : il mène l'entité à son échelle de base.
   bool triggerHitReactions(
     EntityStats oldStats,
     EntityStats newStats, {
+    required bool poisonDamage,
     bool suppressArmorChange = false,
     bool fireDamage = false,
     bool markDamage = false,
   }) {
-    final isTurnPhaseForPoison = isPlayer
-        ? game.currentPhase == TurnPhase.player
-        : game.currentPhase == TurnPhase.enemy;
-    final hadPoison = oldStats.statuses.any((s) => s.id == 'poison');
-    final isPoisonDamage =
-        !fireDamage && !markDamage && isTurnPhaseForPoison && hadPoison;
+    final isPoisonDamage = poisonDamage && !fireDamage && !markDamage;
     final splitsMark = markDamage &&
         !suppressArmorChange &&
         newStats.armure < oldStats.armure &&
@@ -769,6 +812,7 @@ abstract class CombatEntity extends PositionComponent
 
     _spawnChargeHitBonuses(oldStats, newStats);
     _spawnTraitTexts(oldStats, newStats);
+    _spawnShelterTexts(oldStats, newStats);
 
     if (newStats.currentPv < oldStats.currentPv) {
       final lostHp = oldStats.currentPv - newStats.currentPv;

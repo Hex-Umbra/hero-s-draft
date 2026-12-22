@@ -83,6 +83,8 @@ assets/data/
 │                                   #   any other non-PNG file fails the load, and so does a location without a boss
 ├── classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}
 └── enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}   # an ordinary enemy lists its biomes in "locations"; a boss ("boss": "<location>") adds head.png instead
+                                    #   any other image is named by its path in enemy.json: a phase's own sprite and its shadow,
+                                    #   and the scenery drawn apart from the creature ("pieces": a cage, a sack, a well)
 ```
 
 To add or modify a card, signature (a file under `classes/<id>/skills/`), enemy, hero, relic, passive, event, forge upgrade, level-up reward or elemental charge:

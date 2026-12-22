@@ -1170,6 +1170,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentFromCoins(int value) {
+    return 'Includes $value from the gold in its sack.';
+  }
+
+  @override
+  String intentThenBursts(int gold) {
+    return 'Then its sack bursts: the hero takes back $gold gold.';
+  }
+
+  @override
   String get pitTitle => 'The pit';
 
   @override
@@ -1621,6 +1631,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String statusPoisonHeroHint(int value) {
+    return 'Takes $value damage at the end of the enemy turn; Armor absorbs it.';
+  }
+
+  @override
+  String get chargeExplodeHeroHint =>
+      'Burns at the end of the enemy turn, without exploding; Armor absorbs it.';
+
+  @override
   String statusMightHint(int value) {
     return '+$value damage on its attacks';
   }
@@ -1720,6 +1739,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get traitSackTitle => 'Sack';
+
+  @override
+  String get traitSackHint =>
+      'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.';
+
+  @override
   String get sheetSummonedTitle => 'Summoned';
 
   @override
@@ -1784,6 +1810,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lootHint => 'Stolen gold is lost.';
 
   @override
+  String get lootReturnedHint =>
+      'When it dies, all this gold returns to the hero.';
+
+  @override
   String get sheetSectionTraits => 'TRAITS';
 
   @override
@@ -1793,8 +1823,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get floatRiposte => 'Riposte!';
 
   @override
+  String get sheltered => 'Sheltered';
+
+  @override
+  String get shelteredHint =>
+      'No damage can reach it until the end of its turn.';
+
+  @override
   String floatGoldLost(int gold) {
     return '−$gold gold';
+  }
+
+  @override
+  String floatGoldReturned(int gold) {
+    return '+$gold gold';
   }
 
   @override
@@ -2024,6 +2066,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sheetPhaseNext(int below, String name, String intents) {
     return 'Below $below% of its HP, $name: $intents';
+  }
+
+  @override
+  String get sheetPhaseCuts => 'Interrupts the announced action.';
+
+  @override
+  String sheetPhaseRiposte(int amount, String status) {
+    return 'Its riposte will apply $amount $status.';
   }
 
   @override

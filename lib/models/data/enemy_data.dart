@@ -6,6 +6,8 @@ import '../enemy_trait.dart';
 import 'enemy_collapse.dart';
 import 'enemy_hatching.dart';
 import 'enemy_phase_data.dart';
+import 'enemy_piece.dart';
+import 'sprite_facing.dart';
 
 /// L'invocation résolue d'un invocateur (spec P-05 vague 5, A15) : l'ennemi
 /// qu'il invoque, et le plus d'invoqués vivants.
@@ -35,10 +37,18 @@ class EnemyData implements AudioSource {
   /// sert qu'aux constructions écrites en code.
   final String shadowPath;
 
+  /// Où regarde son sprite, la clé `facing` (biomes, vague 3, M63) ; de face
+  /// sans elle, et jamais retourné.
+  final SpriteFacing facing;
+
   /// La pièce de son sprite qui balance, une cloche, et le corps sans elle
   /// (biomes, vague 2, C46) : deux images au cadre du sprite, les clés
   /// `swingPath` et `stillPath` ; nulle, rien ne balance.
   final ({String swingPath, String stillPath})? swing;
+
+  /// Ses pièces de décor, le bloc `pieces`, dans l'ordre de leur dessin
+  /// (biomes, vague 3, E23) ; vide sans elles.
+  final List<EnemyPiece> pieces;
   final int tier;
   final int critChance;
 
@@ -120,7 +130,9 @@ class EnemyData implements AudioSource {
     required this.baseDamage,
     required this.spritePath,
     this.shadowPath = '',
+    this.facing = SpriteFacing.front,
     this.swing,
+    this.pieces = const [],
     this.tier = 1,
     this.critChance = 0,
     this.boss,
@@ -155,7 +167,9 @@ class EnemyData implements AudioSource {
         baseDamage = source.baseDamage,
         spritePath = source.spritePath,
         shadowPath = source.shadowPath,
+        facing = source.facing,
         swing = source.swing,
+        pieces = source.pieces,
         tier = source.tier,
         critChance = source.critChance,
         boss = source.boss,
@@ -220,6 +234,15 @@ class EnemyData implements AudioSource {
     return (spritePath: spritePath, shadowPath: shadowPath);
   }
 
+  /// Où regarde le sprite de la phase [phase] (biomes, vague 3, M63) : le sens
+  /// se lit où ce sprite s'écrit, de face sans la clé `facing`.
+  SpriteFacing facingAt(int phase) {
+    for (var i = phase; i > 0; i--) {
+      if (phases[i - 1].spritePath != null) return phases[i - 1].facing;
+    }
+    return facing;
+  }
+
   /// La pièce qui balance à la phase [phase] : celle du sprite de la racine,
   /// nulle sous celui qu'une phase écrit.
   ({String swingPath, String stillPath})? swingAt(int phase) =>
@@ -242,6 +265,9 @@ class EnemyData implements AudioSource {
         (intent) => intent.effects.any((effect) =>
             effect.target == EnemyEffectTarget.ally && !effect.isDevour),
       );
+
+  /// Son sac ; nul sans trait `sack`.
+  SackTrait? get sack => traits.whereType<SackTrait>().firstOrNull;
 
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
@@ -305,14 +331,17 @@ class EnemyData implements AudioSource {
   /// l'intention, compté depuis 0 comme le chemin `intents[0]` de l'éditeur.
   /// Refuse aussi `summon` à la racine, résolu au registre (A15), un mélange des
   /// modes de choix d'intention (A26), des phases fautives (`_readPhases`), un
-  /// élan sans coup derrière lui (`_checkWindUps`), un compte à rebours sans phase `afterTurns`
-  /// (bestiaire, vague 10, A15), deux `summon` qui ne nomment pas le même invoqué
-  /// et le même `max`, toutes listes comprises (A10) — les entrants d'une phase
-  /// n'y comptent pas —, et un seul des deux pluriels, ou un pluriel vide.
-  /// Refuse enfin une fosse fautive (`_checkPit`), un `toll` dont `every` n'a pas
-  /// une valeur par phase, racine comprise, et un `collapse` fautif. Seul un
-  /// `summonedOnly` peut ne pas écrire `intents` : le registre juge s'il est la
-  /// pièce d'un `collapse` (biomes, vague 2, C2).
+  /// élan sans coup derrière lui (`_checkWindUps`), un compte à rebours sans
+  /// phase `afterTurns` (bestiaire, vague 10, A15), deux `summon` qui ne
+  /// nomment pas le même invoqué et le même `max`, toutes listes comprises
+  /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
+  /// pluriels, ou un pluriel vide.
+  /// Refuse enfin un `facing` inconnu, une fosse ou un sac fautifs (`_checkPit`,
+  /// `_checkSack`), des `pieces` fautives (`_readPieces`), un `toll` dont
+  /// `every`, ou une riposte dont `perPhase`, n'a pas une valeur par phase,
+  /// racine comprise, et un `collapse` fautif. Seul un `summonedOnly` peut ne
+  /// pas écrire `intents` : le registre juge s'il est la pièce d'un `collapse`
+  /// (biomes, vague 2, C2).
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     for (final field in const ['xp', 'gold']) {
@@ -428,12 +457,17 @@ class EnemyData implements AudioSource {
       }
     }
     _checkPit(id, allIntents, traits);
-    for (final toll in traits.whereType<TollTrait>()) {
-      final given = toll.every.length;
+    _checkSack(id, allIntents, traits);
+    for (final (key, values) in [
+      for (final toll in traits.whereType<TollTrait>()) ('every', toll.every),
+      for (final riposte in traits.whereType<RiposteTrait>())
+        if (riposte.perPhase case final doses?) ('perPhase', doses),
+    ]) {
+      final given = values.length;
       final expected = phases.length + 1;
       if (given != expected) {
         throw FormatException(
-          '`$id` : `every` porte $given valeur${given > 1 ? 's' : ''} pour '
+          '`$id` : `$key` porte $given valeur${given > 1 ? 's' : ''} pour '
           '$expected phase${expected > 1 ? 's' : ''}, la racine comprise',
         );
       }
@@ -452,6 +486,12 @@ class EnemyData implements AudioSource {
         '`$id` : `shadowPath` est exigé sur un ennemi : l\'ombre de son sprite',
       );
     }
+    final SpriteFacing facing;
+    try {
+      facing = SpriteFacing.read(json);
+    } on FormatException catch (e) {
+      throw FormatException('`$id` : ${e.message}');
+    }
     final swingPath = json['swingPath'];
     final stillPath = json['stillPath'];
     final swing = swingPath is String &&
@@ -465,6 +505,7 @@ class EnemyData implements AudioSource {
         '`$id` : `swingPath` et `stillPath` vont ensemble, non vides',
       );
     }
+    final pieces = _readPieces(id, json, phases, allIntents, traits);
     final rawPlace = json['place'] ?? 1;
     if (rawPlace is! num || !places.contains(rawPlace.toDouble())) {
       throw FormatException(
@@ -499,7 +540,9 @@ class EnemyData implements AudioSource {
       baseDamage: json['baseDamage'] as int,
       spritePath: json['spritePath'] as String,
       shadowPath: shadowPath,
+      facing: facing,
       swing: swing,
+      pieces: pieces,
       tier: json['tier'] as int? ?? 1,
       critChance: json['critChance'] as int? ?? 0,
       boss: boss as String?,
@@ -532,10 +575,7 @@ class EnemyData implements AudioSource {
       );
     }
     if (sizes.isNotEmpty) return;
-    final blows = [
-      for (final intent in intents) ...intent.effects,
-      for (final toll in traits.whereType<TollTrait>()) ...toll.effects,
-    ];
+    final blows = _everyEffect(intents, traits);
     final orphan = traits.any((trait) => trait is UnearthTrait)
         ? 'unearth'
         : blows.any((effect) => effect.perBuried != null)
@@ -547,6 +587,87 @@ class EnemyData implements AudioSource {
       );
     }
   }
+
+  /// Refuse un sac fautif (biomes, vague 3, E2) : sans le trait `sack`, un
+  /// `perCoin` ou un `burst_sack`, qui liraient un sac que nul ne porte ; avec
+  /// lui, aucun `steal_gold` dans [intents] pour le remplir.
+  static void _checkSack(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    final effects = _everyEffect(intents, traits);
+    if (traits.any((trait) => trait is SackTrait)) {
+      if (effects.any((effect) => effect.effect.type == 'steal_gold')) return;
+      throw FormatException(
+        '`$id` : `sack` exige un `steal_gold` dans les intentions',
+      );
+    }
+    final orphan = effects.any((effect) => effect.perCoin != null)
+        ? 'perCoin'
+        : effects.any((effect) => effect.isSackBurst)
+            ? 'burst_sack'
+            : null;
+    if (orphan != null) {
+      throw FormatException('`$id` : `$orphan` exige le trait `sack`');
+    }
+  }
+
+  /// Les pièces de décor de [json] (biomes, vague 3, E23) : aucune sans la clé
+  /// `pieces` ; sinon une liste non vide d'objets, dont chaque faute remonte
+  /// nommée `pieces[i]`, compté depuis 0. Refuse aussi une phase que l'ennemi
+  /// n'a pas, un `when` sans intention à l'abri, un `loot` sans trait `sack`.
+  static List<EnemyPiece> _readPieces(
+    String id,
+    Map<String, dynamic> json,
+    List<EnemyPhaseData> phases,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    if (!json.containsKey('pieces')) return const [];
+    final raw = json['pieces'];
+    if (raw is! List || raw.isEmpty) {
+      throw FormatException('`$id` : `pieces` est une liste, non vide');
+    }
+    final pieces = <EnemyPiece>[];
+    for (final (i, entry) in raw.indexed) {
+      try {
+        if (entry is! Map<String, dynamic>) {
+          throw const FormatException('une pièce est un objet');
+        }
+        final piece = EnemyPiece.fromJson(entry);
+        for (final phase in piece.phases ?? const <int>[]) {
+          if (phase <= phases.length) continue;
+          throw FormatException(
+            '`phases` nomme la phase $phase — la dernière est '
+            '${phases.length}, 0 pour la racine',
+          );
+        }
+        if (piece.when != null && !intents.any((intent) => intent.shelter)) {
+          throw const FormatException(
+            '`when` exige une intention qui porte `shelter`',
+          );
+        }
+        if (piece.readsLoot && !traits.any((trait) => trait is SackTrait)) {
+          throw const FormatException('`loot` exige le trait `sack`');
+        }
+        pieces.add(piece);
+      } on FormatException catch (e) {
+        throw FormatException('`$id`, `pieces[$i]` : ${e.message}');
+      }
+    }
+    return pieces;
+  }
+
+  /// Les effets de [intents], puis le coup d'un glas de [traits].
+  static List<EnemyEffect> _everyEffect(
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) =>
+      [
+        for (final intent in intents) ...intent.effects,
+        for (final toll in traits.whereType<TollTrait>()) ...toll.effects,
+      ];
 
   /// Les biomes de [json] (biomes, vague 1, L10) : aucun sans la clé
   /// `locations`, que le registre exige d'un ennemi ordinaire ; sinon une liste
@@ -773,8 +894,16 @@ class EnemyData implements AudioSource {
   /// sur une partie seulement des intentions, deux conditions différentes
   /// (bestiaire, vague 8, A8), `when` sur la dernière, ou absente d'une
   /// autre ; `skipUnless` hors d'un cycle, ou sur toutes ses intentions (vague
-  /// 10, A22). [where] nomme l'ennemi, et la phase s'il y a lieu.
+  /// 10, A22) ; enfin une liste toute à l'abri (biomes, vague 3) : rien ne
+  /// blesserait plus son porteur. [where] nomme l'ennemi, et la phase s'il y a
+  /// lieu.
   static void _checkIntentMode(String where, List<EnemyIntent> intents) {
+    if (intents.every((intent) => intent.shelter)) {
+      throw FormatException(
+        '$where : une intention sans `shelter` au moins est exigée, hors de '
+        "l'ouverture : rien ne blesserait jamais son porteur",
+      );
+    }
     final weighted = intents.where((intent) => intent.weight != null).length;
     final conditional = intents.where((intent) => intent.when != null).length;
     final skippable = intents.where((intent) => intent.skipUnless != null).length;

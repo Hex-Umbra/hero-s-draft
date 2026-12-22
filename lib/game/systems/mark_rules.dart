@@ -48,22 +48,28 @@ abstract final class MarkRules {
           .firstOrNull;
 
   /// [mark] sort et frappe, d'un seul tenant : l'Armure, puis les PV. Ni
-  /// critique, ni Vulnérable, ni Foudre : la règle du Poison (A15).
-  static EntityStats strike(EntityStats stats, StatusEffect mark) => stats
+  /// critique, ni Vulnérable, ni Foudre : la règle du Poison (A15). [sheltered],
+  /// elle sort sans blesser son porteur, à l'abri (biomes, vague 3, M64).
+  static EntityStats strike(
+    EntityStats stats,
+    StatusEffect mark, {
+    bool sheltered = false,
+  }) => stats
       .copyWith(
         statuses: [
           for (final status in stats.statuses)
             if (!identical(status, mark)) status,
         ],
       )
-      .takeDamage(mark.value);
+      .takeDamage(mark.value, sheltered: sheltered);
 
   /// La fin d'un tour d'un porteur dont les marques ne se montrent pas une à
-  /// une, un ennemi : le décompte, puis chaque marque due.
-  static EntityStats endTurn(EntityStats stats) {
+  /// une, un ennemi, à l'abri si [sheltered] : le décompte, puis chaque marque
+  /// due.
+  static EntityStats endTurn(EntityStats stats, {required bool sheltered}) {
     var next = countDown(stats);
     for (var mark = nextDue(next); mark != null; mark = nextDue(next)) {
-      next = strike(next, mark);
+      next = strike(next, mark, sheltered: sheltered);
     }
     return next;
   }

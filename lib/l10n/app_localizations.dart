@@ -1837,6 +1837,18 @@ abstract class AppLocalizations {
   /// **'Includes {value} per buried card.'**
   String intentPerBuried(int value);
 
+  /// Follows the sentence of an enemy's blow that grows with the gold it stole. The announced damage already counts it.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {value} from the gold in its sack.'**
+  String intentFromCoins(int value);
+
+  /// Follows the sentence of the blow an enemy deals with its sack of stolen gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Then its sack bursts: the hero takes back {gold} gold.'**
+  String intentThenBursts(int gold);
+
   /// Above the holes where an enemy buries the hero's cards, on the combat board.
   ///
   /// In en, this message translates to:
@@ -2430,6 +2442,18 @@ abstract class AppLocalizations {
   /// **'Takes {value} damage at the start of its turn'**
   String statusPoisonHint(int value);
 
+  /// Help line of the hero's Poison, which strikes before their Armor resets; statusPoisonHint is the enemies' one.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes {value} damage at the end of the enemy turn; Armor absorbs it.'**
+  String statusPoisonHeroHint(int value);
+
+  /// Help line of an exploding charge (Burn) on the hero: it hurts them alone, before their Armor resets.
+  ///
+  /// In en, this message translates to:
+  /// **'Burns at the end of the enemy turn, without exploding; Armor absorbs it.'**
+  String get chargeExplodeHeroHint;
+
   /// No description provided for @statusMightHint.
   ///
   /// In en, this message translates to:
@@ -2538,6 +2562,18 @@ abstract class AppLocalizations {
   /// **'The knell tolls {cards, plural, =1{after every card played} other{after {cards} cards played}}: {damage} damage at once. The count carries over between turns; after a knell, the bell stays silent until the end of the turn.'**
   String traitTollHint(int cards, int damage);
 
+  /// No description provided for @traitSackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sack'**
+  String get traitSackTitle;
+
+  /// No description provided for @traitSackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.'**
+  String get traitSackHint;
+
   /// No description provided for @sheetSummonedTitle.
   ///
   /// In en, this message translates to:
@@ -2628,6 +2664,12 @@ abstract class AppLocalizations {
   /// **'Stolen gold is lost.'**
   String get lootHint;
 
+  /// No description provided for @lootReturnedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When it dies, all this gold returns to the hero.'**
+  String get lootReturnedHint;
+
   /// No description provided for @sheetSectionTraits.
   ///
   /// In en, this message translates to:
@@ -2646,11 +2688,29 @@ abstract class AppLocalizations {
   /// **'Riposte!'**
   String get floatRiposte;
 
+  /// Floats over an enemy no damage can reach, once per hit stopped; also the name of that status.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheltered'**
+  String get sheltered;
+
+  /// Help line of the sheltered status; also follows the sentence of the intent that shelters its bearer.
+  ///
+  /// In en, this message translates to:
+  /// **'No damage can reach it until the end of its turn.'**
+  String get shelteredHint;
+
   /// No description provided for @floatGoldLost.
   ///
   /// In en, this message translates to:
   /// **'−{gold} gold'**
   String floatGoldLost(int gold);
+
+  /// No description provided for @floatGoldReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'+{gold} gold'**
+  String floatGoldReturned(int gold);
 
   /// No description provided for @intentNameDevastatingAttack.
   ///
@@ -2954,6 +3014,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Below {below}% of its HP, {name}: {intents}'**
   String sheetPhaseNext(int below, String name, String intents);
+
+  /// Follows the line of an enemy's next phase, in its sheet, when entering that phase replaces the intent it has announced.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupts the announced action.'**
+  String get sheetPhaseCuts;
+
+  /// Follows the line of an enemy's next phase, in its sheet, when that phase changes the dose of its riposte.
+  ///
+  /// In en, this message translates to:
+  /// **'Its riposte will apply {amount} {status}.'**
+  String sheetPhaseRiposte(int amount, String status);
 
   /// Sheet line of two phases at the same threshold: the bare names of what each one opens with.
   ///

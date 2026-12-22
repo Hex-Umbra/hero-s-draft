@@ -881,6 +881,20 @@
       "value": { "type": "int" }
     }
   },
+  "intentFromCoins": "Includes {value} from the gold in its sack.",
+  "@intentFromCoins": {
+    "description": "Follows the sentence of an enemy's blow that grows with the gold it stole. The announced damage already counts it.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "intentThenBursts": "Then its sack bursts: the hero takes back {gold} gold.",
+  "@intentThenBursts": {
+    "description": "Follows the sentence of the blow an enemy deals with its sack of stolen gold.",
+    "placeholders": {
+      "gold": { "type": "int" }
+    }
+  },
   "pitTitle": "The pit",
   "@pitTitle": {
     "description": "Above the holes where an enemy buries the hero's cards, on the combat board."
@@ -1377,6 +1391,17 @@
       "value": { "type": "int" }
     }
   },
+  "statusPoisonHeroHint": "Takes {value} damage at the end of the enemy turn; Armor absorbs it.",
+  "@statusPoisonHeroHint": {
+    "description": "Help line of the hero's Poison, which strikes before their Armor resets; statusPoisonHint is the enemies' one.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "chargeExplodeHeroHint": "Burns at the end of the enemy turn, without exploding; Armor absorbs it.",
+  "@chargeExplodeHeroHint": {
+    "description": "Help line of an exploding charge (Burn) on the hero: it hurts them alone, before their Armor resets."
+  },
   "statusMightHint": "+{value} damage on its attacks",
   "@statusMightHint": {
     "placeholders": {
@@ -1482,6 +1507,8 @@
       "damage": { "type": "int" }
     }
   },
+  "traitSackTitle": "Sack",
+  "traitSackHint": "It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.",
   "sheetSummonedTitle": "Summoned",
   "sheetSummonedHint": "Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.",
   "pieceBroken": "Broken",
@@ -1553,11 +1580,26 @@
     }
   },
   "lootHint": "Stolen gold is lost.",
+  "lootReturnedHint": "When it dies, all this gold returns to the hero.",
   "sheetSectionTraits": "TRAITS",
   "floatDodge": "Dodge!",
   "floatRiposte": "Riposte!",
+  "sheltered": "Sheltered",
+  "@sheltered": {
+    "description": "Floats over an enemy no damage can reach, once per hit stopped; also the name of that status."
+  },
+  "shelteredHint": "No damage can reach it until the end of its turn.",
+  "@shelteredHint": {
+    "description": "Help line of the sheltered status; also follows the sentence of the intent that shelters its bearer."
+  },
   "floatGoldLost": "−{gold} gold",
   "@floatGoldLost": {
+    "placeholders": {
+      "gold": { "type": "int" }
+    }
+  },
+  "floatGoldReturned": "+{gold} gold",
+  "@floatGoldReturned": {
     "placeholders": {
       "gold": { "type": "int" }
     }
@@ -1797,6 +1839,18 @@
       "below": { "type": "int" },
       "name": { "type": "String" },
       "intents": { "type": "String" }
+    }
+  },
+  "sheetPhaseCuts": "Interrupts the announced action.",
+  "@sheetPhaseCuts": {
+    "description": "Follows the line of an enemy's next phase, in its sheet, when entering that phase replaces the intent it has announced."
+  },
+  "sheetPhaseRiposte": "Its riposte will apply {amount} {status}.",
+  "@sheetPhaseRiposte": {
+    "description": "Follows the line of an enemy's next phase, in its sheet, when that phase changes the dose of its riposte.",
+    "placeholders": {
+      "amount": { "type": "int" },
+      "status": { "type": "String" }
     }
   },
   "sheetPhaseSisters": "Below {below}% of its HP: {withMinion} if it has young left, otherwise {without}.",

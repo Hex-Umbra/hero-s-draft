@@ -38,6 +38,17 @@ class SpriteMask {
     return _bits[y * width + x] != 0;
   }
 
+  /// Le masque retourné : le pixel `x` passe à `largeur − 1 − x`.
+  SpriteMask get mirrored {
+    final out = Uint8List(width * height);
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        out[y * width + width - 1 - x] = _bits[y * width + x];
+      }
+    }
+    return SpriteMask._(width, height, out);
+  }
+
   /// La dilatation carrée : un pixel est pris si un pixel du masque est à
   /// [radius] au plus sur chaque axe (A5, A24). Séparable : les lignes, puis
   /// les colonnes.
@@ -80,7 +91,7 @@ class SpriteMetrics {
   /// La ligne de sol : `hauteur − 12`.
   final int ground;
 
-  /// L'axe des pieds : `largeur ~/ 2`.
+  /// L'axe des pieds : `largeur ~/ 2` ; retourné, `largeur − largeur ~/ 2`.
   final int feetX;
 
   /// Le pixel opaque le plus haut, arme comprise.
@@ -97,6 +108,32 @@ class SpriteMetrics {
 
   /// Le masque dilaté de [hitMaskRadius], calculé une fois.
   final SpriteMask hitMask;
+
+  /// Les mesures du même sprite retourné en miroir (biomes, vague 3, M63),
+  /// calculées une fois ; les siennes, retournées, sont celles-ci.
+  SpriteMetrics get mirrored => _mirrored ??= _flipped();
+  SpriteMetrics? _mirrored;
+
+  SpriteMetrics _flipped() => SpriteMetrics._(
+        canvasWidth: canvasWidth,
+        canvasHeight: canvasHeight,
+        box: box.isEmpty
+            ? box
+            : Rect.fromLTRB(
+                canvasWidth - box.right,
+                box.top,
+                canvasWidth - box.left,
+                box.bottom,
+              ),
+        ground: ground,
+        feetX: canvasWidth - feetX,
+        top: top,
+        left: right,
+        right: left,
+        height: height,
+        mask: mask.mirrored,
+        hitMask: hitMask.mirrored,
+      ).._mirrored = this;
 
   /// Le milieu de sa plus haute rangée : d'où pend une pièce qui balance.
   Offset get hangPoint {

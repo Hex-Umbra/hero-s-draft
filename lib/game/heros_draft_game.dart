@@ -366,6 +366,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   /// Les autres statuts des ennemis, après la chaîne du Feu.
   final void Function() onResolveEnemyStatuses;
+
+  /// Ferme la phase ennemie ; vrai si le Feu ou le Poison du héros l'a blessé.
+  final bool Function() onCloseEnemyPhase;
   final void Function() onEndEnemyTurn;
   final void Function(String? enemyId) onSelectEnemy;
   final void Function(String enemyId, EntityStats stats) onUpdateEnemyStats;
@@ -524,6 +527,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     required this.onStartEnemyTurn,
     required this.onResolveFireWave,
     required this.onResolveEnemyStatuses,
+    required this.onCloseEnemyPhase,
     required this.onEndEnemyTurn,
     required this.onSelectEnemy,
     required this.onUpdateEnemyStats,
@@ -1433,15 +1437,22 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       } else if (action.cue != EnemyActionCue.cancelled) {
         // Un coup annulé ne montre rien : ni élan, ni son (bestiaire, vague 10,
         // A38).
-        if (action.cue == EnemyActionCue.strike) {
-          if (enemy != null) {
+        var delay = GameConstants.combatDelayEnemyDashMs;
+        switch (action.cue) {
+          case EnemyActionCue.strike when enemy != null:
             audio.onMoment(GameMoment.enemyAttack, source: enemy.data);
             enemy.dashAnimation();
-          }
-        } else {
-          enemy?.buffAnimation(action.cue);
+          case EnemyActionCue.hurlSack when enemy != null:
+            // Le sac vole à la place de l'élan ; ses dégâts tombent quand il
+            // touche (biomes, vague 3, M72).
+            audio.onMoment(GameMoment.enemyAttack, source: enemy.data);
+            enemy.hurlSack();
+            delay = GameConstants.combatDelaySackFlightMs;
+          default:
+            enemy?.buffAnimation(action.cue);
         }
-        await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyDashMs));
+        await Future.delayed(Duration(milliseconds: delay));
+        enemy?.landSack();
       }
 
       onResolveEnemyIntent(action.enemyId);
@@ -1450,6 +1461,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     }
 
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyTurnEndMs));
+
+    // Le Feu et le Poison du héros se voient sur l'Armure qui lui reste, avant
+    // qu'elle ne retombe (biomes, vague 3, M60).
+    if (onCloseEnemyPhase()) {
+      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
+    }
 
     onEndEnemyTurn();
   }

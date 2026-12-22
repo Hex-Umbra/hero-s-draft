@@ -35,6 +35,10 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   /// neuf, que l'état garde tel quel jusqu'à la suivante.
   FireWaveReport? _lastFireWaveReport;
 
+  /// La dernière fermeture de phase montrée sur le héros : elle ne teinte que
+  /// les dégâts de son écriture.
+  PhaseClosing? _lastPhaseClosing;
+
   @override
   void update(double dt) {
     super.update(dt);
@@ -54,6 +58,11 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
 
   void _applyState(RunState state) {
     currentState = state;
+    final closing = (nextCombatState ?? currentCombatState)?.phaseClosing;
+    final poisonDamage = closing != null &&
+        !identical(closing, _lastPhaseClosing) &&
+        closing.poisoned;
+    _lastPhaseClosing = closing;
 
     if (game.heroCard == null) {
       // Pas de repli : un héros introuvable est un bug de données, pas un cas
@@ -71,7 +80,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       game.heroCard!.position = game.heroFeet;
       game.add(game.heroCard!);
     } else {
-      game.heroCard!.updateStats(state.heroStats);
+      game.heroCard!.updateStats(state.heroStats, poisonDamage: poisonDamage);
     }
 
     for (var card in game.handCards) {

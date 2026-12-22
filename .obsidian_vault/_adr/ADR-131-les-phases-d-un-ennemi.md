@@ -34,6 +34,8 @@ l'autre ne changent que de Statut.
 
 **Complété le 2026-12-20 par [ADR-145](ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md)** (vague 2 du chantier des biomes) : une phase `keepStep` garde le pas du cycle au passage, au lieu de le remettre à 0.
 
+**Complété le 2026-12-22 par [ADR-147](ADR-147-l-abri-le-sac-et-la-porte-les-boss-du-donjon-en-donnee.md)** (vague 3 du chantier des biomes) : une phase `cutsIntent` remplace l'intention annoncée par son ouverture, exception à B189.
+
 ### Contexte
 
 Deux ennemis du tier 3 changent quand ils faiblissent (B185) : l'Ogre bourrin enrage, la Gargouille

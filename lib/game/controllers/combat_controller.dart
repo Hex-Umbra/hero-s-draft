@@ -27,12 +27,14 @@ import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
 import '../systems/phase_rules.dart';
 import '../systems/pit_rules.dart';
+import '../systems/sack_rules.dart';
 import '../systems/support_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
 import '../services/effects/effect_strategy.dart';
 import 'champion_reveal_guard_controller.dart';
+import 'inventory_controller.dart';
 import 'run_controller.dart';
 import 'deck_controller.dart';
 import 'run_journal_controller.dart';
@@ -56,12 +58,17 @@ class CombatController extends Notifier<CombatState> {
   /// passe par le réglage des phases du plateau, puis par l'entrée, puis par la
   /// fosse, qui compte ici ce que son porteur perd au tour du joueur (biomes,
   /// vague 2, C10), puis par le réglage des cibles, et enfin, au tour du joueur
-  /// seul, par celui des coups annulés.
+  /// seul, par celui des coups annulés. Une phase ne coupe l'intention annoncée
+  /// que tant que les ennemis n'ont pas commencé à agir, et jamais pendant la
+  /// fermeture de leur phase (biomes, vague 3, M66).
   @override
   @protected
   @visibleForTesting
   set state(CombatState value) {
-    final passed = PhaseRules.settle(value.enemies);
+    final passed = PhaseRules.settle(
+      value.enemies,
+      cuts: value.phaseActorIds == null && value.phaseClosing == null,
+    );
     final entered = identical(passed, value.enemies)
         ? value
         : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);
@@ -290,13 +297,15 @@ class CombatController extends Notifier<CombatState> {
   /// [eaterId] dévore [preyId], un de ses petits (bestiaire, vague 10, A24) :
   /// il regagne les PV qui restent à la proie, bornés à ses PV max, et elle
   /// quitte le plateau dans la même écriture, la meute recomptée. Ce n'est pas
-  /// une mort : ni récompense, ni passif, et sa place se libère aussitôt. Le
+  /// une mort : ni récompense, ni passif, et sa place se libère aussitôt ; seul
+  /// l'or de son sac revient au héros (biomes, vague 3, M65). Le
   /// Festin joué ne se montre plus : il viserait le petit suivant, qu'il ne
   /// mangera pas.
   void devour(String eaterId, String preyId) {
     final pit = _pitOnceGone({preyId});
     final enemies = state.enemies;
     final prey = enemies.firstWhere((e) => e.id == preyId);
+    _returnSack(prey);
     state = state.copyWith(
       enemies: PackRules.refresh([
         for (final enemy in enemies)
@@ -851,8 +860,13 @@ class CombatController extends Notifier<CombatState> {
     _turnPhaseManager.resolveEnemyStatuses();
   }
 
-  /// Fin de la phase ennemie : les marques des ennemis, sa fermeture de
-  /// phase, puis roll intents et retour au joueur
+  /// La fermeture de la phase ennemie : les marques des ennemis, puis le Feu et
+  /// le Poison du héros ; vrai s'ils l'ont blessé, Armure comprise (biomes,
+  /// vague 3, M60).
+  bool closeEnemyPhase() => _turnPhaseManager.closeEnemyPhase();
+
+  /// Fin de la phase ennemie : sa fermeture si elle n'est pas jouée, puis roll
+  /// intents et retour au joueur
   void endEnemyTurn() {
     _turnPhaseManager.endEnemyTurn();
   }
@@ -875,7 +889,9 @@ class CombatController extends Notifier<CombatState> {
   /// (biomes, vague 2, C18 à C20, C23). Puis la réserve avance, la meute se
   /// recompte, la victoire attend que plateau et réserve soient vides, invoqués
   /// compris (invariant 2), et que nul ne soit en chute. Le combat continuant,
-  /// le porteur mort ou tombé rend les cartes de sa fosse (C6).
+  /// le porteur mort ou tombé rend les cartes de sa fosse (C6). Un porteur de
+  /// sac, invoqué compris, rend son or à sa mort, avant la récompense (vague 3,
+  /// M65).
   void cleanDeadEnemies() {
     final runController = ref.read(runProvider.notifier);
     final List<EnemyInstance> remainingEnemies = [];
@@ -884,6 +900,7 @@ class CombatController extends Notifier<CombatState> {
     final goneIds = <String>{};
 
     void defeat(EnemyInstance enemy) {
+      _returnSack(enemy);
       if (enemy.summonerId != null) return;
       defeated.add(enemy);
       runController.onEnemyKilled();
@@ -952,6 +969,13 @@ class CombatController extends Notifier<CombatState> {
       isVictory: isCombatEnded,
       pit: isCombatEnded ? null : _pitOnceGone(goneIds),
     );
+  }
+
+  /// L'or du sac de [enemy], qui meurt, revient au héros (biomes, vague 3, M57,
+  /// M65), sans bonus de gain ; celui d'un voleur sans sac est perdu (B57).
+  void _returnSack(EnemyInstance enemy) {
+    final gold = SackRules.returnedOnDeath(enemy);
+    if (gold > 0) ref.read(inventoryProvider.notifier).gainGold(gold);
   }
 
   /// Les pièces de [enemy], qui tombe (biomes, vague 2, C19, C20), dans l'ordre

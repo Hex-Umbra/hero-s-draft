@@ -75,9 +75,58 @@ void main() {
     final descriptor = kEntityDescriptors[EntityCategory.enemy]!;
     final king = {
       ...seigneurJson(),
+      'facing': 'left',
+      'pieces': [
+        {
+          'path': 'cage.png',
+          'layer': 'front',
+          'phases': [0, 1],
+          'when': 'sheltered',
+          'loot': {'from': 1, 'below': 30},
+          'ground': 100,
+        },
+      ],
+      'traits': [
+        {'type': 'sack', 'thrownPath': 'lance.png', 'burstPath': 'creve.png'},
+        {
+          'type': 'riposte',
+          'chance': 100,
+          'effects': [
+            {
+              'type': 'apply_status',
+              'statusId': 'burn',
+              'value': 1,
+              'fixed': true,
+              'target': 'hero',
+            },
+          ],
+          'perPhase': [1, 2],
+        },
+      ],
       'phases': [
         {
           ...(seigneurJson()['phases'] as List).single as Map<String, dynamic>,
+          'cutsIntent': true,
+          'opening': [
+            {
+              'shelter': true,
+              'effects': [
+                {'type': 'damage', 'value': 4, 'target': 'hero'},
+                {'type': 'steal_gold', 'value': 5, 'target': 'hero'},
+              ],
+            },
+            {
+              'effects': [
+                {
+                  'type': 'damage',
+                  'value': 4,
+                  'perCoin': 50,
+                  'target': 'hero',
+                },
+                {'type': 'burst_sack', 'target': 'self'},
+              ],
+            },
+          ],
           'onEnter': [
             {'enemyId': 'slime', 'maxHp': 14, 'attack': 6},
           ],
@@ -107,6 +156,15 @@ void main() {
       'broken_en',
       'skipUnless',
       'opening',
+      'cutsIntent',
+      'facing',
+      'pieces',
+      'thrownPath',
+      'burstPath',
+      'shelter',
+      'perCoin',
+      'fixed',
+      'perPhase',
       'onEnter',
       'afterTurns',
       'becomes',

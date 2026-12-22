@@ -87,7 +87,14 @@ void main() {
 
   test('un porteur que son Poison tue n est pas releve, heros ou ennemi', () {
     final cases = {
-      'heros': playerTurn,
+      // Le Poison du heros frappe a la fin du tour ennemi, avant ses soins
+      // (biomes, vague 3, M60).
+      'heros': (EntityStats stats) => playerTurn(
+            StatusEffectProcessor.strikePlayer(
+              stats,
+              const ChargeCatalog.empty(),
+            ),
+          ),
       'ennemi': enemyTurn,
     };
     for (final MapEntry(key: name, value: turn) in cases.entries) {

@@ -1,7 +1,7 @@
 {
   "loop": {
     "order": ["forest", "graveyard", "dungeon", "hell", "abyss"],
-    "pending": ["dungeon", "hell", "abyss"],
+    "pending": ["hell", "abyss"],
     "standIn": "forest"
   },
   "levels": {
@@ -97,6 +97,7 @@
     { "type": "lifesteal", "value": "asWritten" },
     { "type": "steal_gold", "value": "asWritten" },
     { "type": "bury", "value": "asWritten" },
+    { "type": "burst_sack", "value": "asWritten" },
     { "type": "wind_up", "value": "asWritten" },
     { "type": "countdown", "value": "asWritten" },
     { "type": "devour", "target": "ally", "value": "asWritten" },

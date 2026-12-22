@@ -50,9 +50,9 @@ void main() {
             .where((f) => f.path.endsWith('enemy.json')),
       ].where((f) => f.path.endsWith('.json'));
 
-      expect(contentFiles.length, 139,
+      expect(contentFiles.length, 146,
           reason: '9 cartes neutres + 49 cartes de lot + 28 reliques + 6 '
-              'signatures + 47 ennemis');
+              'signatures + 54 ennemis');
 
       final declared = audio.sounds.keys.toSet();
       final offenders = <String>[];

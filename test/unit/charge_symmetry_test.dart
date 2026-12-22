@@ -190,16 +190,22 @@ void main() {
     expect(hero().charges[freeze.id]!.state, ChargeState.brokenActive);
   });
 
-  test('Feu du heros : sa part au debut de son tour, sans explosion', () {
+  test('Feu du heros : sa part a la fin du tour ennemi, sans explosion ; le '
+      'declin des autres charges au debut du sien', () {
     startRun();
     fight([foe('A'), foe('B')]);
     poseOnHero(burn, 5);
     poseOnHero(freeze, 2);
 
-    run.startTurn();
+    combat.endEnemyTurn();
 
     expect(hero().currentPv, 100 - 16);
     expect(ChargeRules.points(hero(), 'burn'), 0);
+    expect(ChargeRules.points(hero(), 'freeze'), 2);
+
+    run.startTurn();
+
+    expect(hero().currentPv, 100 - 16);
     expect(ChargeRules.points(hero(), 'freeze'), 1);
     expect(byId('A').stats.currentPv, 100);
     expect(byId('B').stats.currentPv, 100);

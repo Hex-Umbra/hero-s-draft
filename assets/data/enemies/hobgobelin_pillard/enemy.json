@@ -1,0 +1,156 @@
+{
+  "id": "hobgobelin_pillard",
+  "name_en": "Hobgoblin Raider",
+  "name_fr": "Hobgobelin pillard",
+  "boss": "dungeon",
+  "maxHp": 55,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/hobgobelin_pillard/sprite.png",
+  "shadowPath": "assets/data/enemies/hobgobelin_pillard/sprite_shadow.png",
+  "headPath": "assets/data/enemies/hobgobelin_pillard/head.png",
+  "intents": [
+    {
+      "name_fr": "Larcin",
+      "name_en": "Larceny",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "perCoin": 50,
+          "target": "hero"
+        },
+        {
+          "type": "steal_gold",
+          "value": 10,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 50,
+      "cutsIntent": true,
+      "opening": [
+        {
+          "name_fr": "Lancer du sac",
+          "name_en": "Sack Throw",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "perCoin": 100,
+              "target": "hero"
+            },
+            {
+              "type": "burst_sack",
+              "target": "self"
+            }
+          ]
+        }
+      ],
+      "icon": "💰",
+      "name_fr": "le vol double",
+      "name_en": "the double theft",
+      "state_fr": "Vol double",
+      "state_en": "Double theft",
+      "shout_fr": "Attrape ça !",
+      "shout_en": "Catch this!",
+      "intents": [
+        {
+          "name_fr": "Larcin",
+          "name_en": "Larceny",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            },
+            {
+              "type": "steal_gold",
+              "value": 20,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Larcin",
+          "name_en": "Larceny",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            },
+            {
+              "type": "steal_gold",
+              "value": 20,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Lancer du sac",
+          "name_en": "Sack Throw",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "perCoin": 100,
+              "target": "hero"
+            },
+            {
+              "type": "burst_sack",
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "sack",
+      "thrownPath": "assets/data/enemies/hobgobelin_pillard/sac_lance.png",
+      "burstPath": "assets/data/enemies/hobgobelin_pillard/sac_creve.png"
+    }
+  ],
+  "pieces": [
+    {
+      "path": "assets/data/enemies/hobgobelin_pillard/sac_vide.png",
+      "layer": "behind",
+      "phases": [
+        0
+      ],
+      "loot": {
+        "below": 10
+      }
+    },
+    {
+      "path": "assets/data/enemies/hobgobelin_pillard/sac_vide.png",
+      "layer": "behind",
+      "phases": [
+        1
+      ],
+      "loot": {
+        "from": 1,
+        "below": 10
+      }
+    },
+    {
+      "path": "assets/data/enemies/hobgobelin_pillard/sac_moitie.png",
+      "layer": "behind",
+      "loot": {
+        "from": 10,
+        "below": 30
+      }
+    },
+    {
+      "path": "assets/data/enemies/hobgobelin_pillard/sac_plein.png",
+      "layer": "behind",
+      "loot": {
+        "from": 30
+      }
+    }
+  ]
+}

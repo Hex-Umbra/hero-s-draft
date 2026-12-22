@@ -25,6 +25,8 @@ la phase (`phaseActorIds`).
 
 **Complété le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : la garde couvre la phase ennemie entière — marque, Feu, autres statuts, actions, clôture —, et non plus la seule ouverture d'un tour : un combat fini n'écrit plus.
 
+**Complété le 2026-12-22 par [ADR-148](ADR-148-la-fin-du-tour-ennemi.md)** (vague 3 du chantier des biomes) : le Feu et le Poison du héros tuent dans la phase ennemie ; y mourir est une défaite, sans pioche ni relèvement.
+
 ### Contexte
 
 `HerosDraftGame._enemyRipostePhase` joue la phase ennemie jusqu'au bout, sans lire

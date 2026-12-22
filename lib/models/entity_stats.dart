@@ -36,6 +36,11 @@ class EntityStats {
   /// le rendu lit pour montrer l'esquive et la riposte. [clearCombatEffects]
   /// le vide. Hors sauvegarde : ni `toJson` ni `fromJson`.
   final List<TraitKind> traitLog;
+
+  /// Les coups que l'abri de ce porteur a arrêtés (biomes, vague 3, M64) : ce
+  /// que le rendu lit pour le dire à chacun. [clearCombatEffects] le remet à 0.
+  /// Hors sauvegarde : ni `toJson` ni `fromJson`.
+  final int shelteredHits;
   final bool lastActionWasCrit;
 
   EntityStats({
@@ -56,6 +61,7 @@ class EntityStats {
     Map<String, ChargeTrack> charges = const {},
     List<ChargeHit> chargeHits = const [],
     List<TraitKind> traitLog = const [],
+    this.shelteredHits = 0,
     this.lastActionWasCrit = false,
   })  : statuses = List.unmodifiable(statuses),
         charges = Map.unmodifiable(charges),
@@ -80,6 +86,7 @@ class EntityStats {
     Map<String, ChargeTrack>? charges,
     List<ChargeHit>? chargeHits,
     List<TraitKind>? traitLog,
+    int? shelteredHits,
     bool? lastActionWasCrit,
   }) {
     return EntityStats(
@@ -100,6 +107,7 @@ class EntityStats {
       charges: charges ?? this.charges,
       chargeHits: chargeHits ?? this.chargeHits,
       traitLog: traitLog ?? this.traitLog,
+      shelteredHits: shelteredHits ?? this.shelteredHits,
       lastActionWasCrit: lastActionWasCrit ?? this.lastActionWasCrit,
     );
   }
@@ -172,15 +180,19 @@ class EntityStats {
   /// qui expirent ; les autres familles passent intactes, une marque à 0 qui
   /// attend de frapper comprise (bestiaire, vague 9, A11). Les entrées des
   /// charges de [chargeIds] passent intactes : leurs points ne vieillissent
-  /// pas, ils se règlent par les règles des charges.
+  /// pas, ils se règlent par les règles des charges. [where] n'en retient que
+  /// certains de la famille.
   EntityStats tickStatuses(
     Set<String> chargeIds, {
     required StatusFamily family,
+    bool Function(StatusEffect status)? where,
   }) {
     return copyWith(
       statuses: [
         for (final s in statuses)
-          if (chargeIds.contains(s.id) || StatusFamily.of(s.id) != family)
+          if (chargeIds.contains(s.id) ||
+              StatusFamily.of(s.id) != family ||
+              !(where?.call(s) ?? true))
             s
           else if (s.duration > 1)
             s.copyWith(duration: s.duration - 1),
@@ -189,12 +201,13 @@ class EntityStats {
   }
 
   /// Vide ce que le combat a posé : les statuts, les pistes des charges et les
-  /// journaux des coups et des traits.
+  /// journaux des coups, des traits et de l'abri.
   EntityStats clearCombatEffects() => copyWith(
         statuses: const [],
         charges: const {},
         chargeHits: const [],
         traitLog: const [],
+        shelteredHits: 0,
       );
 
   int get effectiveMastery {
@@ -231,14 +244,18 @@ class EntityStats {
 
   /// Inflige [amount] dégâts. [armorPiercePercent] % de l'Armure — au moins
   /// [armorPierceFloor], jamais plus que l'Armure présente — est ignoré : cette
-  /// part ne protège pas et n'est pas consommée (spec §4.6, A16).
+  /// part ne protège pas et n'est pas consommée (spec §4.6, A16). [sheltered],
+  /// le porteur est à l'abri : ni Armure ni PV perdus, le coup seul se note
+  /// (biomes, vague 3, M64).
   EntityStats takeDamage(
     int amount, {
     bool isCrit = false,
     int armorPiercePercent = 0,
     int armorPierceFloor = 0,
+    bool sheltered = false,
   }) {
     if (amount <= 0) return copyWith(lastActionWasCrit: isCrit);
+    if (sheltered) return copyWith(shelteredHits: shelteredHits + 1);
 
     final percent = min(100, armorPiercePercent);
     final ignored = percent > 0

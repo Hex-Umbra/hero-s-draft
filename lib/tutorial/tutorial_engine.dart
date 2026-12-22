@@ -416,7 +416,11 @@ class TutorialEngine extends ChangeNotifier {
           charges: data.charges,
         );
         mockState.enemy = enemy.copyWith(
-          stats: enemy.stats.takeDamage(dealt, isCrit: isCrit),
+          stats: enemy.stats.takeDamage(
+            dealt,
+            isCrit: isCrit,
+            sheltered: enemy.isSheltered,
+          ),
         );
       } else if (effect.type == 'armor') {
         mockState.heroStats = StatGains.apply(

@@ -5,6 +5,7 @@ import '../../../models/enemy_intent.dart';
 import '../../../models/status_effect.dart';
 import '../../systems/charge_rules.dart';
 import '../../systems/phase_rules.dart';
+import '../../systems/sack_rules.dart';
 import '../../systems/stat_gains.dart';
 import '../damage_pipeline.dart';
 import '../effect_resolver.dart';
@@ -213,6 +214,22 @@ class StealGoldStrategy extends EnemyEffectStrategy {
   }
 }
 
+/// `burst_sack` sur soi, après le coup, absorbé ou non (biomes, vague 3, M57,
+/// M65) : le sac se vide, la moitié revient au héros, sans bonus de gain, et le
+/// reste est perdu.
+class BurstSackStrategy extends EnemyEffectStrategy {
+  const BurstSackStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.isSackBurst);
+    final caster = cast.caster!;
+    if (caster.loot == 0) return;
+    cast.inventory.gainGold(SackRules.returnedOnBurst(caster.loot));
+    cast.combat.updateEnemy(caster.copyWith(loot: 0));
+  }
+}
+
 /// `break_armor` vers le héros : l'Armure retirée, plafonnée à celle qu'il a ;
 /// ni critique, ni pipeline de dégâts, aucun PV perdu (B169).
 class BreakArmorStrategy extends EnemyEffectStrategy {
@@ -272,6 +289,7 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'apply_status': ApplyStatusStrategy(),
   'lifesteal': DrainStrategy(),
   'steal_gold': StealGoldStrategy(),
+  'burst_sack': BurstSackStrategy(),
   'bury': BuryStrategy(),
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),

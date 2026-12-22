@@ -26,7 +26,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 188 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 196 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -65,7 +65,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      47,
+      54,
     );
     expect(
       json
@@ -75,7 +75,7 @@ void main() {
                 a.endsWith('/location.json'),
           )
           .length,
-      2,
+      3,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -105,11 +105,14 @@ void main() {
     for (final id in [
       'ame_errante',
       'araignee_venimeuse',
+      'archer',
+      'bete_cage',
       'bourreau',
       'cavalier_mort',
       'chaman_orc',
       'chevalier_dechu',
       'chevalier_spectral',
+      'coffre_mimique',
       'docteur_peste',
       'elementaire_feu',
       'elementaire_foudre',
@@ -120,10 +123,14 @@ void main() {
       'fossoyeur',
       'gargouille_animee',
       'demon_enchaine',
+      'forcat',
+      'gardien_gouffre',
+      'geolier',
       'gobelin',
       'golem_argile',
       'golem_moine',
       'harpie',
+      'hobgobelin_pillard',
       'kobold_eclaireur',
       'liche_mineure',
       'loup_ombres',
@@ -176,9 +183,24 @@ void main() {
       expect(assets, contains('assets/data/enemies/couvee/$phase.png'));
       expect(assets, contains('assets/data/enemies/couvee/${phase}_shadow.png'));
     }
+    // La Bete en quatre corps, le Gardien et ses trois crans (biomes, vague 3).
+    for (final sprite in [
+      'bete_cage/sprite_debut',
+      'bete_cage/sprite_moitie',
+      'bete_cage/sprite_enorme',
+      'gardien_gouffre/sprite_cran_1',
+      'gardien_gouffre/sprite_cran_2',
+      'gardien_gouffre/sprite_cran_3',
+    ]) {
+      expect(assets, contains('assets/data/enemies/$sprite.png'));
+      expect(assets, contains('assets/data/enemies/${sprite}_shadow.png'));
+    }
     // Les tetes des boss, que la carte montre (A40).
     for (final id in [
+      'bete_cage',
       'fossoyeur',
+      'gardien_gouffre',
+      'hobgobelin_pillard',
       'mere_araignees',
       'roi_exhume',
       'roi_slimes',
@@ -194,7 +216,7 @@ void main() {
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
-    for (final id in ['forest', 'graveyard']) {
+    for (final id in ['forest', 'graveyard', 'dungeon']) {
       expect(assets, contains('assets/data/locations/$id/combat.png'));
     }
   });
@@ -215,7 +237,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(47));
+    expect(registry.enemies, hasLength(54));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.

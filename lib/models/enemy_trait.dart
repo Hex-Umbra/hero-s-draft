@@ -4,8 +4,8 @@ import 'enemy_intent.dart';
 
 /// Les genres de trait : un effet permanent que l'ennemi porte dès le début du
 /// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
-/// et le glas, biomes, vague 2, C1).
-enum TraitKind { dodge, riposte, pack, unearth, toll }
+/// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1).
+enum TraitKind { dodge, riposte, pack, unearth, toll, sack }
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
 /// le champion d'une élite, un ennemi d'un nœud d'élite ou un boss, ou tout
@@ -121,17 +121,25 @@ sealed class EnemyTrait {
     'effects',
     'value',
     'every',
+    'perPhase',
+    ..._sackImageKeys,
   ];
 
+  /// Les deux images d'un sac qui se lance.
+  static const List<String> _sackImageKeys = ['thrownPath', 'burstPath'];
+
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
-  /// type absent ou inconnu, `value` hors de `pack` et d'`unearth`, `every` hors
+  /// type absent ou inconnu, toute autre clé que `type` et ses deux images sur
+  /// `sack`, qui vont ensemble et n'ont de sens que là, `value` hors de `pack` et d'`unearth`, `every` hors
   /// de `toll` ; sur `pack` et `unearth`, `chance` ou `effects`, puis `value`
   /// absente ou sous 1 ; sur `toll`, `chance`, un `every` qui n'est pas une liste
   /// non vide d'entiers d'au moins 1, des `effects` qui ne sont pas un unique
   /// coup vers le héros ; ailleurs une chance absente ou hors de 1 à
   /// 100 ([TraitChance.fromJson]), `effects` sur une esquive, puis sur une
-  /// riposte `effects` absente, vide ou de plus d'un effet, et tout effet hors
-  /// de [RiposteTrait.castable].
+  /// riposte `effects` absente, vide ou de plus d'un effet, tout effet hors
+  /// de [RiposteTrait.castable], et un `perPhase`, refusé hors d'elle, qui n'est
+  /// pas une liste non vide d'entiers d'au moins 1 ou dont la première n'est pas
+  /// la `value` de l'effet (biomes, vague 3, E2).
   factory EnemyTrait.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -149,6 +157,19 @@ sealed class EnemyTrait {
         '${TraitKind.values.map((k) => '`${k.name}`').join(', ')}',
       );
     }
+    if (kind == TraitKind.sack) {
+      for (final key in json.keys) {
+        if (key == 'type' || _sackImageKeys.contains(key)) continue;
+        throw FormatException(
+          'clé `$key` refusée sur `sack` — admises : `type`, `thrownPath`, '
+          '`burstPath`',
+        );
+      }
+    } else if (_sackImageKeys.any(json.containsKey)) {
+      throw const FormatException(
+        '`thrownPath` et `burstPath` ne se lisent que sur `sack`',
+      );
+    }
     if (kind != TraitKind.pack &&
         kind != TraitKind.unearth &&
         json.containsKey('value')) {
@@ -159,6 +180,9 @@ sealed class EnemyTrait {
     if (kind != TraitKind.toll && json.containsKey('every')) {
       throw const FormatException('`every` ne se lit que sur `toll`');
     }
+    if (kind != TraitKind.riposte && json.containsKey('perPhase')) {
+      throw const FormatException('`perPhase` ne se lit que sur `riposte`');
+    }
     switch (kind) {
       case TraitKind.pack:
         return PackTrait(_readValue(json, kind));
@@ -166,6 +190,8 @@ sealed class EnemyTrait {
         return UnearthTrait(_readValue(json, kind));
       case TraitKind.toll:
         return _readToll(json);
+      case TraitKind.sack:
+        return _readSack(json);
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -195,8 +221,51 @@ sealed class EnemyTrait {
             '${RiposteTrait.castable.map((line) => line.label).join(', ')}',
           );
         }
-        return RiposteTrait.ranked(chance, [effect]);
+        return RiposteTrait.ranked(
+          chance,
+          [effect],
+          perPhase: _readPerPhase(json, effect),
+        );
     }
+  }
+
+  /// Les doses par phase d'une riposte de [effect] ; nulles sans la clé.
+  static List<int>? _readPerPhase(
+    Map<String, dynamic> json,
+    EnemyEffect effect,
+  ) {
+    if (!json.containsKey('perPhase')) return null;
+    final doses = json['perPhase'];
+    if (doses is! List ||
+        doses.isEmpty ||
+        doses.any((dose) => dose is! int || dose < 1)) {
+      throw FormatException(
+        '`perPhase` est une liste non vide de doses, au moins 1, une par phase '
+        '— reçu `$doses`',
+      );
+    }
+    if (doses.first != effect.effect.value) {
+      throw FormatException(
+        "`perPhase` s'ouvre par la `value` de l'effet, "
+        '${effect.effect.value} — reçu ${doses.first}',
+      );
+    }
+    return doses.cast<int>();
+  }
+
+  static SackTrait _readSack(Map<String, dynamic> json) {
+    if (!_sackImageKeys.any(json.containsKey)) return const SackTrait();
+    final thrown = json['thrownPath'];
+    final burst = json['burstPath'];
+    if (thrown is! String ||
+        thrown.isEmpty ||
+        burst is! String ||
+        burst.isEmpty) {
+      throw const FormatException(
+        '`thrownPath` et `burstPath` vont ensemble, non vides',
+      );
+    }
+    return SackTrait(images: (thrownPath: thrown, burstPath: burst));
   }
 
   /// La `value` d'un trait [kind] sans chance ni effets.
@@ -235,6 +304,9 @@ sealed class EnemyTrait {
         '`toll` exige dans `effects` un unique coup vers le héros : un seul '
         '`damage` → `hero`, sans `hits`',
       );
+    }
+    if (effect.fixed) {
+      throw const FormatException(EnemyEffect.fixedPlaces);
     }
     return TollTrait(every.cast<int>(), [effect]);
   }
@@ -329,6 +401,27 @@ final class TollTrait extends EnemyTrait {
       };
 }
 
+/// Le sac (biomes, vague 3, M57, M65) : l'or que le porteur a volé, son
+/// `EnemyInstance.loot`, pèse dans les coups qui portent `perCoin`, se perd à
+/// moitié quand le sac crève, et revient tout entier au héros à sa mort.
+final class SackTrait extends EnemyTrait {
+  const SackTrait({this.images});
+
+  /// Le sac qui vole au lancer et le sac crevé au sol (M72), ensemble ; nulles,
+  /// son lancer est un élan ordinaire.
+  final ({String thrownPath, String burstPath})? images;
+
+  @override
+  TraitKind get kind => TraitKind.sack;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'sack',
+        'thrownPath': ?images?.thrownPath,
+        'burstPath': ?images?.burstPath,
+      };
+}
+
 /// L'esquive : chaque coup du héros a [chance] % de manquer (spec P-05 vague
 /// 4, B4).
 final class DodgeTrait extends ChanceTrait {
@@ -351,12 +444,28 @@ final class DodgeTrait extends ChanceTrait {
 /// La riposte : le héros qui frappe le porteur subit [effects] avec la chance
 /// du rang du porteur (spec P-05 vague 4, B71).
 final class RiposteTrait extends ChanceTrait {
+  /// Ce qu'elle pose dans la première phase, et dans toutes sans [perPhase].
   final List<EnemyEffect> effects;
 
-  /// [chance] % à tout rang.
-  const RiposteTrait(super.chance, this.effects) : super.flat();
+  /// Sa dose dans chaque phase du porteur, la racine d'abord (biomes, vague 3,
+  /// M59) ; nulle pour une dose qui ne change pas. `EnemyData.fromJson` en
+  /// vérifie le compte.
+  final List<int>? perPhase;
 
-  const RiposteTrait.ranked(super.chances, this.effects) : super.ranked();
+  /// [chance] % à tout rang.
+  const RiposteTrait(super.chance, this.effects, {this.perPhase})
+      : super.flat();
+
+  const RiposteTrait.ranked(super.chances, this.effects, {this.perPhase})
+      : super.ranked();
+
+  /// Ce qu'elle pose dans la phase [phase], avant toute échelle.
+  List<EnemyEffect> effectsAt(int phase) {
+    final doses = perPhase;
+    return doses == null
+        ? effects
+        : [for (final effect in effects) effect.withValue(doses[phase])];
+  }
 
   /// Les lignes de [EnemyEffect.castable] qu'une riposte admet : un statut
   /// posé sur le héros, de ceux qui suivent un coup — la marque, seule dans
@@ -372,12 +481,14 @@ final class RiposteTrait extends ChanceTrait {
   TraitKind get kind => TraitKind.riposte;
 
   @override
-  RiposteTrait withChance(int chance) => RiposteTrait(chance, effects);
+  RiposteTrait withChance(int chance) =>
+      RiposteTrait(chance, effects, perPhase: perPhase);
 
   @override
   Map<String, dynamic> toJson() => {
         'type': 'riposte',
         'chance': chances.toJson(),
         'effects': [for (final effect in effects) effect.toJson()],
+        'perPhase': ?perPhase,
       };
 }

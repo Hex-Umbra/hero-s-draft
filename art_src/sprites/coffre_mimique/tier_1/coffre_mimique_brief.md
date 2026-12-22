@@ -1,6 +1,6 @@
 # Brief — Coffre mimique (coffre_mimique, tier 1)
 
-**État :** **design et taille validés par le propriétaire le 21/12/2026**, version B, à 167 × 150 (`petite_bete`, `H2 × L3`)
+**État :** **En jeu depuis la vague 3 des biomes (`0.7.3`).** **design et taille validés par le propriétaire le 21/12/2026**, version B, à 167 × 150 (`petite_bete`, `H2 × L3`)
 
 ## 1. Identité
 

@@ -1,7 +1,8 @@
 enum StatusType { buff, debuff }
 
 /// Les familles d'un statut (spec P-05 vague 5, A11, B167) : un périodique
-/// agit au début du tour de son porteur et y vieillit ; un durable vieillit à
+/// agit au début du tour de son porteur et y vieillit, sauf le Poison du héros,
+/// à la fin du tour ennemi (biomes, vague 3, M60) ; un durable vieillit à
 /// la fin du tour de son porteur ; un statut à échéance (bestiaire, vague 9,
 /// A11) compte les tours de son porteur au bout desquels il frappe, et chaque
 /// pose garde son montant et sa date. Les charges ne vieillissent pas.

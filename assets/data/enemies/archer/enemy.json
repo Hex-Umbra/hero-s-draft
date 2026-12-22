@@ -1,0 +1,41 @@
+{
+  "id": "archer",
+  "name_en": "Archer",
+  "name_fr": "Archer",
+  "maxHp": 22,
+  "baseDamage": 7,
+  "spritePath": "assets/data/enemies/archer/sprite.png",
+  "shadowPath": "assets/data/enemies/archer/sprite_shadow.png",
+  "tier": 2,
+  "locations": [
+    "dungeon"
+  ],
+  "critChance": 10,
+  "facing": "right",
+  "intents": [
+    {
+      "name_fr": "Viser",
+      "name_en": "Take Aim",
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "mark",
+          "value": 8,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Flèche",
+      "name_en": "Arrow",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 7,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

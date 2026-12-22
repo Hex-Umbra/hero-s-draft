@@ -1230,6 +1230,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentFromCoins(int value) {
+    return 'Dont $value grâce à l\'or de son sac.';
+  }
+
+  @override
+  String intentThenBursts(int gold) {
+    return 'Puis son sac crève : le héros reprend $gold or.';
+  }
+
+  @override
   String get pitTitle => 'La fosse';
 
   @override
@@ -1720,6 +1730,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String statusPoisonHeroHint(int value) {
+    return 'Subit $value dégâts à la fin du tour ennemi ; l\'Armure les absorbe.';
+  }
+
+  @override
+  String get chargeExplodeHeroHint =>
+      'Brûle à la fin du tour ennemi, sans exploser ; l\'Armure l\'absorbe.';
+
+  @override
   String statusMightHint(int value) {
     return '+$value aux dégâts de ses attaques';
   }
@@ -1829,6 +1848,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get traitSackTitle => 'Sac';
+
+  @override
+  String get traitSackHint =>
+      'Il y garde l\'or volé, qui pèse dans certains de ses coups. À sa mort, tout cet or revient au héros.';
+
+  @override
   String get sheetSummonedTitle => 'Invoqué';
 
   @override
@@ -1893,6 +1919,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lootHint => 'L\'or volé est perdu.';
 
   @override
+  String get lootReturnedHint => 'À sa mort, tout cet or revient au héros.';
+
+  @override
   String get sheetSectionTraits => 'TRAITS';
 
   @override
@@ -1902,8 +1931,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get floatRiposte => 'Riposte !';
 
   @override
+  String get sheltered => 'À l\'abri';
+
+  @override
+  String get shelteredHint =>
+      'Aucun dégât ne l\'atteint jusqu\'à la fin de son tour.';
+
+  @override
   String floatGoldLost(int gold) {
     return '−$gold or';
+  }
+
+  @override
+  String floatGoldReturned(int gold) {
+    return '+$gold or';
   }
 
   @override
@@ -2202,6 +2243,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sheetPhaseNext(int below, String name, String intents) {
     return 'Sous $below % de ses PV, $name : $intents';
+  }
+
+  @override
+  String get sheetPhaseCuts => 'Interrompt l\'action annoncée.';
+
+  @override
+  String sheetPhaseRiposte(int amount, String status) {
+    return 'Sa riposte posera $amount $status.';
   }
 
   @override

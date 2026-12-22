@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import '../../../game/systems/enemy_trait_rules.dart';
 import '../../../game/systems/intent_texts.dart';
 import '../../../game/systems/phase_rules.dart';
 import '../../../game/systems/pit_rules.dart';
+import '../../../game/systems/sack_rules.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
@@ -93,6 +95,36 @@ class EnemySheetView {
     final intent = enemy.effectiveIntent;
     final skippingCharge = enemy.skippingCharge;
     final readouts = StatusReadout.of(stats, charges, l10n, locale);
+    final sentence = switch (intent) {
+      _ when owner != null => l10n.sheetIntentNone,
+      null => l10n.sheetIntentWaiting,
+      _ when skippingCharge != null => l10n.intentSkipped(
+          charges[skippingCharge]?.brokenName(locale) ?? ''),
+      _ when enemy.isCancelled => l10n.intentCancelled,
+      _ when intent.lead.isCountdown => IntentTexts.hatchSentence(
+          l10n,
+          intent.lead,
+          IntentTexts.hatchlingOf(enemy, locale)!,
+        ),
+      _ when intent.lead.isDevour => IntentTexts.devourSentence(
+          l10n,
+          IntentTexts.targetNameOf(enemy, board, locale),
+          IntentTexts.noPreyBlowOf(enemy, l10n),
+        ),
+      _ => IntentTexts.finished(
+          l10n,
+          intent,
+          _sentence(
+            intent,
+            l10n,
+            (id) => statusOrChargeName(id, charges, l10n, locale),
+            IntentTexts.summonOf(enemy, locale),
+            IntentTexts.targetNameOf(enemy, board, locale),
+          ),
+          burial: burial,
+          coins: enemy.loot,
+        ),
+    };
 
     return EnemySheetView(
       title: enemy.data.getName(locale).toUpperCase(),
@@ -109,35 +141,9 @@ class EnemySheetView {
               burial: burial,
             ),
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
-      intentSentence: switch (intent) {
-        _ when owner != null => l10n.sheetIntentNone,
-        null => l10n.sheetIntentWaiting,
-        _ when skippingCharge != null => l10n.intentSkipped(
-            charges[skippingCharge]?.brokenName(locale) ?? ''),
-        _ when enemy.isCancelled => l10n.intentCancelled,
-        _ when intent.lead.isCountdown => IntentTexts.hatchSentence(
-            l10n,
-            intent.lead,
-            IntentTexts.hatchlingOf(enemy, locale)!,
-          ),
-        _ when intent.lead.isDevour => IntentTexts.devourSentence(
-            l10n,
-            IntentTexts.targetNameOf(enemy, board, locale),
-            IntentTexts.noPreyBlowOf(enemy, l10n),
-          ),
-        _ => IntentTexts.finished(
-            l10n,
-            intent,
-            _sentence(
-              intent,
-              l10n,
-              (id) => statusOrChargeName(id, charges, l10n, locale),
-              IntentTexts.summonOf(enemy, locale),
-              IntentTexts.targetNameOf(enemy, board, locale),
-            ),
-            burial: burial,
-          ),
-      },
+      intentSentence: intent == null
+          ? sentence
+          : IntentTexts.withShelter(l10n, intent, sentence),
       intentRule: _rule(
         enemy,
         enemy.currentIntents,
@@ -145,7 +151,7 @@ class EnemySheetView {
         l10n,
         locale,
       ),
-      phaseLines: _phaseLines(enemy, l10n, locale),
+      phaseLines: _phaseLines(enemy, charges, l10n, locale),
       notches: PhaseRules.notchFractions(enemy),
       traits: [
         for (final entry in [
@@ -160,8 +166,13 @@ class EnemySheetView {
       ],
       bonuses: [
         for (final entry in [
+          ?StatusReadout.ofShelter(enemy, l10n),
           ...readouts.left,
-          ...StatusReadout.ofLoot(enemy.loot, l10n),
+          ...StatusReadout.ofLoot(
+            enemy.loot,
+            l10n,
+            returned: SackRules.bears(enemy),
+          ),
         ])
           SheetEntry.of(entry, l10n),
       ],
@@ -296,16 +307,23 @@ class EnemySheetView {
   /// En rage : … » ; puis, s'il en a une devant lui, la suivante seule,
   /// « Sous 50 % de ses PV, la rage : … » — une ligne par seuil : de deux phases
   /// sœurs, ce qui ouvre chacune, « Sous 50 % de ses PV : Festin s'il lui reste un
-  /// petit, sinon Morsure furieuse. » (vague 10, A16, A39). Une phase muette n'en
-  /// écrit pas (A37).
+  /// petit, sinon Morsure furieuse. » (vague 10, A16, A39). Si elle coupe
+  /// l'intention annoncée, ou change la dose de sa riposte, la ligne le dit
+  /// (biomes, vague 3, M58, M59). Une phase muette n'en écrit pas (A37).
   static List<String> _phaseLines(
     EnemyInstance enemy,
+    ChargeCatalog charges,
     AppLocalizations l10n,
     String locale,
   ) {
     final phases = enemy.data.phases;
     final index = enemy.phaseIndex;
     final next = PhaseRules.ahead(enemy).firstOrNull;
+    final hasSister =
+        next != null && phases[next - 1].when == PhaseCondition.hasMinion;
+    final cuts = next != null &&
+        phases[next - 1].cutsIntent &&
+        (!hasSister || phases[next].cutsIntent);
     return [
       if (index > 0 && !phases[index - 1].isMute)
         l10n.sheetPhaseCurrent(
@@ -314,18 +332,48 @@ class EnemySheetView {
           _phaseIntents(enemy, index, l10n, locale),
         ),
       if (next != null && !phases[next - 1].isMute)
-        phases[next - 1].when == PhaseCondition.hasMinion
-            ? l10n.sheetPhaseSisters(
-                phases[next - 1].below,
-                _openingName(enemy, next, l10n),
-                _openingName(enemy, next + 1, l10n),
-              )
-            : l10n.sheetPhaseNext(
-                phases[next - 1].below,
-                phases[next - 1].nameOf(locale),
-                _phaseIntents(enemy, next, l10n, locale),
-              ),
+        [
+          hasSister
+              ? l10n.sheetPhaseSisters(
+                  phases[next - 1].below,
+                  _openingName(enemy, next, l10n),
+                  _openingName(enemy, next + 1, l10n),
+                )
+              : l10n.sheetPhaseNext(
+                  phases[next - 1].below,
+                  phases[next - 1].nameOf(locale),
+                  _phaseIntents(enemy, next, l10n, locale),
+                ),
+          if (cuts) l10n.sheetPhaseCuts,
+          ?_nextRiposte(enemy, next, charges, l10n, locale),
+        ].join(' '),
     ];
+  }
+
+  /// La dose de la riposte de [enemy] dans la phase [next] ; nulle si cette
+  /// phase ne la change pas.
+  static String? _nextRiposte(
+    EnemyInstance enemy,
+    int next,
+    ChargeCatalog charges,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final riposte = EnemyTraitRules.riposteOf(enemy);
+    if (riposte == null) return null;
+    int doseAt(int phase) =>
+        enemy.effectiveEffect(riposte.effectsAt(phase).single).effect.value;
+    final dose = doseAt(next);
+    if (dose == doseAt(enemy.phaseIndex)) return null;
+    return l10n.sheetPhaseRiposte(
+      dose,
+      statusOrChargeName(
+        riposte.effects.single.effect.statusId!,
+        charges,
+        l10n,
+        locale,
+      ),
+    );
   }
 
   /// Le nom de ce que [enemy] joue en entrant dans la phase [phase].
@@ -423,8 +471,11 @@ class EnemySheetView {
         IntentFollow.drain => l10n.sheetIntentAttackDrain(value, amount),
         IntentFollow.steal => l10n.sheetIntentAttackSteal(value, amount),
         IntentFollow.cover => l10n.sheetIntentAttackCover(value, amount),
-        // `IntentTexts.finished` dit l'enterrement, en phrase à part.
-        IntentFollow.bury => l10n.sheetIntentAttack(value),
+        // `IntentTexts.finished` dit l'enterrement et le sac qui crève, en
+        // phrase à part.
+        IntentFollow.bury ||
+        IntentFollow.burst =>
+          l10n.sheetIntentAttack(value),
       };
     }
     final hits = intent.lead.effect.hits;

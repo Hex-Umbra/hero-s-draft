@@ -1,0 +1,260 @@
+{
+  "id": "bete_cage",
+  "name_en": "Caged Beast",
+  "name_fr": "Bête en cage",
+  "boss": "dungeon",
+  "maxHp": 50,
+  "baseDamage": 4,
+  "spritePath": "assets/data/enemies/bete_cage/sprite.png",
+  "shadowPath": "assets/data/enemies/bete_cage/sprite_shadow.png",
+  "headPath": "assets/data/enemies/bete_cage/head.png",
+  "intents": [
+    {
+      "name_fr": "Barreaux",
+      "name_en": "Bars",
+      "shelter": true,
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "might",
+          "value": 3,
+          "duration": 99,
+          "fixed": true,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Charge",
+      "name_en": "Charge",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Charge",
+      "name_en": "Charge",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 75,
+      "keepStep": true,
+      "icon": "🌕",
+      "name_fr": "la transformation",
+      "name_en": "the change",
+      "state_fr": "Transformation",
+      "state_en": "Changing",
+      "shout_fr": "Quelque chose s'éveille en lui !",
+      "shout_en": "Something wakes within him!",
+      "spritePath": "assets/data/enemies/bete_cage/sprite_debut.png",
+      "shadowPath": "assets/data/enemies/bete_cage/sprite_debut_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Barreaux",
+          "name_en": "Bars",
+          "shelter": true,
+          "effects": [
+            {
+              "type": "apply_status",
+              "statusId": "might",
+              "value": 3,
+              "duration": 99,
+              "fixed": true,
+              "target": "self"
+            }
+          ]
+        },
+        {
+          "name_fr": "Charge",
+          "name_en": "Charge",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Charge",
+          "name_en": "Charge",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 50,
+      "keepStep": true,
+      "icon": "⛓️",
+      "name_fr": "la cage brisée",
+      "name_en": "the broken cage",
+      "state_fr": "Cage brisée",
+      "state_en": "Broken cage",
+      "shout_fr": "La cage cède !",
+      "shout_en": "The cage gives way!",
+      "spritePath": "assets/data/enemies/bete_cage/sprite_moitie.png",
+      "shadowPath": "assets/data/enemies/bete_cage/sprite_moitie_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Charge",
+          "name_en": "Charge",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "hits": 2,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Charge",
+          "name_en": "Charge",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "hits": 2,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Charge",
+          "name_en": "Charge",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "hits": 2,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 25,
+      "keepStep": true,
+      "icon": "🐺",
+      "name_fr": "la bête énorme",
+      "name_en": "the enormous beast",
+      "state_fr": "Énorme",
+      "state_en": "Enormous",
+      "shout_fr": "La bête est lâchée !",
+      "shout_en": "The beast is loose!",
+      "spritePath": "assets/data/enemies/bete_cage/sprite_enorme.png",
+      "shadowPath": "assets/data/enemies/bete_cage/sprite_enorme_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Charge",
+          "name_en": "Charge",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "hits": 3,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Charge",
+          "name_en": "Charge",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "hits": 3,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Charge",
+          "name_en": "Charge",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "hits": 3,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pieces": [
+    {
+      "path": "assets/data/enemies/bete_cage/cage_fermee_arriere.png",
+      "layer": "behind",
+      "phases": [
+        0,
+        1
+      ],
+      "when": "sheltered"
+    },
+    {
+      "path": "assets/data/enemies/bete_cage/cage_fermee_avant.png",
+      "layer": "front",
+      "phases": [
+        0,
+        1
+      ],
+      "when": "sheltered"
+    },
+    {
+      "path": "assets/data/enemies/bete_cage/cage_ouverte_arriere.png",
+      "layer": "behind",
+      "phases": [
+        0,
+        1
+      ],
+      "when": "exposed"
+    },
+    {
+      "path": "assets/data/enemies/bete_cage/cage_ouverte_avant.png",
+      "layer": "front",
+      "phases": [
+        0,
+        1
+      ],
+      "when": "exposed"
+    },
+    {
+      "path": "assets/data/enemies/bete_cage/cage_brisee_arriere.png",
+      "layer": "behind",
+      "phases": [
+        2,
+        3
+      ]
+    },
+    {
+      "path": "assets/data/enemies/bete_cage/cage_brisee_avant.png",
+      "layer": "front",
+      "phases": [
+        2,
+        3
+      ]
+    }
+  ]
+}

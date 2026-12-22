@@ -116,8 +116,10 @@ class DamageEffectStrategy implements EffectStrategy {
   /// d'abord le jet d'esquive — esquivé, seul le journal des traits de
   /// l'ennemi change ; sinon le pipeline contre **ses** statuts, puis
   /// l'Armure, perforation de la carte comprise ; puis la riposte d'un porteur
-  /// encore vivant. Rend les dégâts de pipeline — ceux que le vol de vie
-  /// compte, 0 pour un coup esquivé — et si le coup a porté.
+  /// encore vivant. Un ennemi à l'abri ne perd rien et ne riposte pas, mais le
+  /// coup a porté (biomes, vague 3, M64). Rend les dégâts de pipeline — ceux
+  /// que le vol de vie compte, 0 pour un coup esquivé ou arrêté — et si le coup
+  /// a porté.
   ({int dealt, bool landed}) _strike(
     RunController runController,
     CombatController combatController,
@@ -147,6 +149,13 @@ class DamageEffectStrategy implements EffectStrategy {
       charges: charges,
       critChanceBonus: effective.critChanceBonus,
     );
+    if (enemy.isSheltered) {
+      combatController.updateEnemyStats(
+        enemy.id,
+        enemy.stats.takeDamage(finalDmg, sheltered: true),
+      );
+      return (dealt: 0, landed: true);
+    }
     combatController.updateEnemyStats(
       enemy.id,
       ChargeRules.noteHit(enemy.stats, charges).takeDamage(
@@ -158,7 +167,14 @@ class DamageEffectStrategy implements EffectStrategy {
     );
     // Tout coup de dégâts, absorbé ou non, déclenche la riposte (B133).
     if (finalDmg >= 1) {
-      _riposte(runController, combatController, enemy.id, charges, ledger);
+      _riposte(
+        runController,
+        combatController,
+        enemy.id,
+        enemy.phaseIndex,
+        charges,
+        ledger,
+      );
     }
     return (dealt: finalDmg, landed: true);
   }
@@ -166,12 +182,14 @@ class DamageEffectStrategy implements EffectStrategy {
   /// La riposte du porteur [enemyId], juste après le coup qu'il a reçu
   /// (B132 à B135, B144) : le porteur est relu après l'écriture du coup — un
   /// mort, encore sur le plateau jusqu'au nettoyage, ne riposte pas ; gelé, il
-  /// riposte. Ses effets se résolvent par l'interprète côté ennemi, le porteur
+  /// riposte. Sa dose est celle de [phase], où le porteur était avant le coup
+  /// (biomes, vague 3, M67). Ses effets se résolvent par l'interprète côté ennemi, le porteur
   /// pour lanceur (spec P-05 vague 4, A12).
   void _riposte(
     RunController runController,
     CombatController combatController,
     String enemyId,
+    int phase,
     ChargeCatalog charges,
     StrikeLedger ledger,
   ) {
@@ -201,7 +219,10 @@ class DamageEffectStrategy implements EffectStrategy {
         inventory: runController.ref.read(inventoryProvider.notifier),
         charges: charges,
       ),
-      [for (final effect in riposte.effects) carrier.effectiveEffect(effect)],
+      [
+        for (final effect in riposte.effectsAt(phase))
+          carrier.effectiveEffect(effect),
+      ],
     );
   }
 

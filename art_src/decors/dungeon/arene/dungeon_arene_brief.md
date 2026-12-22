@@ -1,8 +1,8 @@
 # Brief — Donjon, arène de combat
 
-**État :** fait le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor_comfyui.md#les-décors-darène-de-combat)) ; retenu par le propriétaire le même jour
+**État :** **remplacé dans le jeu le 22/12/2026 par [la salle des piliers](dungeon_arene_piliers_brief.md)** ; il reste rangé ici. Fait le 28/11/2026 par la méthode des arènes ([workflow des décors](../../../docs/workflow_decor_comfyui.md#les-décors-darène-de-combat)) ; retenu par le propriétaire le même jour
 
-Le décor de combat d'arène du lieu « donjon » (`dungeon`), en 640 × 360 (B74), en couleurs peintes (B80) : une grande salle de donjon, très sombre, dont le milieu reste libre, où le moteur pose les ennemis sur l'arc (B104). Il ne porte **ni structure ni calques**. Le décor de combat installé, `../combat/`, reste celui que le jeu attend ; poser ce décor dans le jeu est le travail d'une vague.
+Le décor de combat d'arène du lieu « donjon » (`dungeon`), en 640 × 360 (B74), en couleurs peintes (B80) : une grande salle de donjon, très sombre, dont le milieu reste libre, où le moteur pose les ennemis sur l'arc (B104). Il ne porte **ni structure ni calques**. Il a été `assets/data/locations/dungeon/combat.png`, le temps de la vague 3 des biomes, et n'y est plus.
 
 ## 1. Identité
 

@@ -14,6 +14,9 @@ class GameConstants {
   /// Les ennemis, par profondeur (A6) : `priorityEnemyDepthBase + rang`, le
   /// rang 0 au plus loin ; sous le héros, à 0.
   static const int priorityEnemyDepthBase = -40;
+
+  /// Le sac crevé : au sol devant les ennemis, derrière le héros.
+  static const int priorityBurstSack = -1;
   /// La fosse (biomes, vague 2, C30) : au-dessus des entités, sous la barre du
   /// boss.
   static const int priorityGravePit = 3;
@@ -112,13 +115,16 @@ class GameConstants {
   static const int combatDelayAfterSkillMs = 400;
   /// Délai avant le début du tour des ennemis.
   static const int combatDelayEnemyTurnStartMs = 600;
-  /// Délai après la résolution des ticks (poison, buffs, etc.) au début du tour ennemi.
+  /// Délai après la résolution des ticks (poison, buffs, etc.) au début du tour ennemi,
+  /// et après le Feu et le Poison du héros, à sa fin.
   static const int combatDelayAfterTicksMs = 400;
   /// Délai entre deux vagues de la chaîne du Feu (spec P-53, §4.10) : 0,6 s
   /// d'animation — l'éclair puis la boule de feu — et 0,2 s de pause (§5.2).
   static const int combatDelayFireWaveMs = 800;
   /// Délai du dash d'un ennemi lors de son attaque.
   static const int combatDelayEnemyDashMs = 200;
+  /// Durée du vol d'un sac lancé, à la place de ce dash (biomes, vague 3, M72).
+  static const int combatDelaySackFlightMs = 450;
   /// Durée des trois secousses d'un ennemi gelé, qui perd son action.
   static const int combatDelayFrozenShakeMs = 300;
   /// Délai après la résolution d'une intention d'ennemi.

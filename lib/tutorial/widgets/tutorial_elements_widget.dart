@@ -469,6 +469,7 @@ class _TutorialElementsWidgetState extends State<TutorialElementsWidget> {
       widget.engine.data.charges,
       l10n,
       isFrench ? 'fr' : 'en',
+      isHero: true,
     );
 
     Widget column(String title, Color color, List<StatusReadout> entries) {

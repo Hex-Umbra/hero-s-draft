@@ -262,7 +262,8 @@ class DebugActions {
   /// Fait passer l'ennemi [enemyId] à sa prochaine phase : ses PV au plus haut
   /// entier sous le seuil ([thresholdHp]), par [setEnemyHp] — donc par le
   /// réglage des phases du contrôleur de combat (A5), l'intention annoncée
-  /// gardée (B189). Ne fait rien sans phase devant lui.
+  /// gardée (B189), ou coupée si la phase le veut (M58). Ne fait rien
+  /// sans phase devant lui.
   static void passThreshold(RefReader read, String enemyId) {
     if (!_allowed(read)) return;
     final enemy = read(
@@ -562,12 +563,18 @@ class DebugActions {
   /// vieillissement de fin de tour du heros (B167) et la retombee de
   /// l'armure ennemie (B168), qui vivent dans `startEnemyTurn`. Il ne frappe
   /// pas les marques dues (A14) : appele pendant la pause entre deux marques,
-  /// il ferme la phase et les suivantes attendent la fin du tour d'apres.
+  /// il ferme la phase et les suivantes attendent la fin du tour d'apres. La
+  /// phase quittee, ses acteurs s'oublient ; sa fermeture reste ecrite, jusqu'au
+  /// tirage que la scene joue encore : clique pendant l'attente qui la suit, il
+  /// ferait sinon frapper deux fois le Feu et le Poison du heros.
   static void skipEnemyPhase(RefReader read) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
     combat.updateState(
-      combat.currentState.copyWith(turnPhase: TurnPhase.player),
+      combat.currentState.copyWith(
+        turnPhase: TurnPhase.player,
+        clearPhaseActorIds: true,
+      ),
     );
   }
 }

@@ -1,6 +1,6 @@
 # Brief — Le Geôlier (geolier, tier 4)
 
-**État :** **livré le 21/12/2026, design et taille validés par le propriétaire** : la graine 74048 du tour 1, version A (braise et fer ouvert), à `H8` : `geolier.aseprite` à 213 × 346, la créature 205 × 330. Reste, si le propriétaire le veut, sa retouche à la main.
+**État :** **En jeu depuis la vague 3 des biomes (`0.7.3`).** **livré le 21/12/2026, design et taille validés par le propriétaire** : la graine 74048 du tour 1, version A (braise et fer ouvert), à `H8` : `geolier.aseprite` à 213 × 346, la créature 205 × 330. Reste, si le propriétaire le veut, sa retouche à la main.
 
 ## 1. Identité
 

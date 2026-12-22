@@ -7,6 +7,7 @@
   "baseDamage": 3,
   "spritePath": "assets/data/enemies/main_rampante/sprite.png",
   "shadowPath": "assets/data/enemies/main_rampante/sprite_shadow.png",
+  "facing": "left",
   "tier": 1,
   "locations": ["graveyard"],
   "critChance": 5,

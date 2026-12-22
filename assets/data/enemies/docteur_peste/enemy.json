@@ -6,6 +6,7 @@
   "baseDamage": 10,
   "spritePath": "assets/data/enemies/docteur_peste/sprite.png",
   "shadowPath": "assets/data/enemies/docteur_peste/sprite_shadow.png",
+  "facing": "right",
   "tier": 4,
   "locations": ["graveyard"],
   "critChance": 10,

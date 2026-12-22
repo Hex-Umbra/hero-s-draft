@@ -112,6 +112,55 @@ void main() {
     expect(count, 75);
   });
 
+  group('🔒 M63, les mesures retournees', () {
+    // Une creature penchee a gauche, une pointe d un pixel en haut.
+    SpriteMetrics leaning(int width) => SpriteMetrics.fromRgba(
+        _rgba(width, 30, [..._block(2, 12, 6, 17), (3, 4)]), width, 30);
+
+    for (final (width, feetX) in [(20, 10), (21, 11)]) {
+      test('largeur $width : chaque pixel va a sa place, au pixel pres', () {
+        final drawn = leaning(width);
+        final mirrored = drawn.mirrored;
+
+        expect(mirrored.feetX, feetX);
+        expect(mirrored.left, drawn.right);
+        expect(mirrored.right, drawn.left);
+        expect(mirrored.box, Rect.fromLTRB(width - 13, 4, width - 2, 18));
+        expect(mirrored.box.left, mirrored.feetX - mirrored.left);
+        expect(mirrored.box.right, mirrored.feetX + mirrored.right);
+        expect(mirrored.hangPoint, Offset(width - 3.5, 4));
+        expect(
+          (mirrored.top, mirrored.ground, mirrored.height),
+          (drawn.top, drawn.ground, drawn.height),
+        );
+        expect(
+          (mirrored.canvasWidth, mirrored.canvasHeight),
+          (width, 30),
+        );
+        for (var y = 0; y < 30; y++) {
+          for (var x = 0; x < width; x++) {
+            final other = width - 1 - x;
+            expect(mirrored.mask.at(x, y), drawn.mask.at(other, y));
+            expect(mirrored.hitMask.at(x, y), drawn.hitMask.at(other, y));
+          }
+        }
+      });
+    }
+
+    test('elles se calculent une fois, et se retournent en celles d avant', () {
+      final drawn = leaning(21);
+      expect(drawn.mirrored, same(drawn.mirrored));
+      expect(drawn.mirrored.mirrored, same(drawn));
+    });
+
+    test('une image vide se retourne sans mesure', () {
+      final mirrored =
+          SpriteMetrics.fromRgba(_rgba(10, 10, const []), 10, 10).mirrored;
+      expect(mirrored.box.isEmpty, isTrue);
+      expect((mirrored.left, mirrored.right, mirrored.height), (0, 0, 0));
+    });
+  });
+
   test('EntityZone lit le masque pose et ses rectangles', () {
     final mask = _maskOf(10, 10, const [(3, 4)]);
     final zone = EntityZone(

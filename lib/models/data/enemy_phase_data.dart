@@ -1,6 +1,7 @@
 import '../enemy_intent.dart';
 import 'bilingual_pair.dart';
 import 'enemy_values.dart';
+import 'sprite_facing.dart';
 
 /// Ce qui choisit entre deux phases sœurs, au même seuil (bestiaire, vague 10,
 /// A16) ; [key] est son écriture dans un fichier.
@@ -39,6 +40,11 @@ class EnemyPhaseData {
   /// listes sont des cycles de même longueur, que `EnemyData.fromJson` vérifie.
   final bool keepStep;
 
+  /// Vrai si le passage coupe l'intention annoncée (biomes, vague 3, M58) : la
+  /// première de l'[opening] prend sa place aussitôt, au lieu de la suivre.
+  /// Exige une [opening].
+  final bool cutsIntent;
+
   /// Les intentions jouées une seule fois, en tête de la phase, avant
   /// [intents] (vague 10, A17) ; vide sans la clé `opening`.
   final List<EnemyIntent> opening;
@@ -70,10 +76,15 @@ class EnemyPhaseData {
   final String? spritePath;
   final String? shadowPath;
 
+  /// Où regarde son sprite (biomes, vague 3, M63) : de face sans la clé
+  /// `facing`, qui ne s'écrit qu'à côté de [spritePath].
+  final SpriteFacing facing;
+
   const EnemyPhaseData({
     required this.below,
     this.when,
     this.keepStep = false,
+    this.cutsIntent = false,
     this.opening = const [],
     required this.intents,
     this.onEnter = const [],
@@ -86,6 +97,7 @@ class EnemyPhaseData {
     this.shoutEn,
     this.spritePath,
     this.shadowPath,
+    this.facing = SpriteFacing.front,
   });
 
   /// Vrai pour une phase sans icône, ni nom, ni état, ni cri (A37) : elle
@@ -111,9 +123,11 @@ class EnemyPhaseData {
     'below',
     'when',
     'keepStep',
+    'cutsIntent',
     ..._voiceKeys,
     'spritePath',
     'shadowPath',
+    'facing',
     'onEnter',
     'opening',
     'intents',
@@ -121,13 +135,15 @@ class EnemyPhaseData {
 
   /// Refuse toute autre clé que [_admittedKeys], un `below` qui n'est pas un
   /// entier de 1 à 99, un `when` inconnu, un `keepStep` qui n'est pas un
-  /// booléen, ou à côté d'une `opening`, `intents` absente, vide ou aux
-  /// intentions refusées (nommées par leur indice, compté depuis 0), `opening`
-  /// vide, à l'intention fautive ou qui pourrait ne pas se jouer, ou absente à
-  /// côté d'un `when: has_minion`, `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de `spritePath` et
-  /// `shadowPath`, ou l'un d'eux vide, et, hors d'une phase muette, sans aucune
-  /// des [_voiceKeys], `icon` absente ou vide, ou une paire de textes incomplète
-  /// ou vide.
+  /// booléen, ou à côté d'une `opening`, un `cutsIntent` qui n'est pas un
+  /// booléen, sans `opening`, ou devant une première intention qui porte
+  /// `needs`, `intents` absente, vide ou aux intentions refusées (nommées par
+  /// leur indice, compté depuis 0), `opening` vide, à l'intention fautive ou qui
+  /// pourrait ne pas se jouer, ou absente à côté d'un `when: has_minion`,
+  /// `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de
+  /// `spritePath` et `shadowPath`, ou l'un d'eux vide, un `facing` inconnu ou
+  /// sans eux, et, hors d'une phase muette, sans aucune des [_voiceKeys],
+  /// `icon` absente ou vide, ou une paire de textes incomplète ou vide.
   factory EnemyPhaseData.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -159,6 +175,22 @@ class EnemyPhaseData {
     if (keepStep && opening.isNotEmpty) {
       throw const FormatException(
         "`keepStep` ne va pas avec `opening` : une ouverture repart du début",
+      );
+    }
+    final cutsIntent = json['cutsIntent'] ?? false;
+    if (cutsIntent is! bool) {
+      throw FormatException('`cutsIntent` est un booléen — reçu `$cutsIntent`');
+    }
+    if (cutsIntent && opening.isEmpty) {
+      throw const FormatException(
+        "`cutsIntent` exige `opening` : c'est elle qui remplace l'intention "
+        'annoncée',
+      );
+    }
+    if (cutsIntent && opening.first.needs != null) {
+      throw const FormatException(
+        "`needs` ne va pas sur la première intention d'une `opening` que "
+        "`cutsIntent` annonce au milieu d'un tour : elle s'y perdrait aussitôt",
       );
     }
     if (when == PhaseCondition.hasMinion && opening.isEmpty) {
@@ -211,10 +243,16 @@ class EnemyPhaseData {
         '`spritePath` et `shadowPath` vont ensemble, non vides',
       );
     }
+    if (spritePath == null && json.containsKey('facing')) {
+      throw const FormatException(
+        '`facing` ne va que sur une phase qui a son `spritePath`',
+      );
+    }
     return EnemyPhaseData(
       below: below,
       when: when,
       keepStep: keepStep,
+      cutsIntent: cutsIntent,
       opening: opening,
       intents: intents,
       onEnter: onEnter,
@@ -227,6 +265,7 @@ class EnemyPhaseData {
       shoutEn: shoutEn,
       spritePath: spritePath as String?,
       shadowPath: shadowPath as String?,
+      facing: SpriteFacing.read(json),
     );
   }
 
@@ -285,6 +324,7 @@ class EnemyPhaseData {
         'below': below,
         'when': ?when?.key,
         if (keepStep) 'keepStep': true,
+        if (cutsIntent) 'cutsIntent': true,
         'icon': ?icon,
         'name_fr': ?nameFr,
         'name_en': ?nameEn,
@@ -294,6 +334,7 @@ class EnemyPhaseData {
         'shout_en': ?shoutEn,
         'spritePath': ?spritePath,
         'shadowPath': ?shadowPath,
+        if (facing != SpriteFacing.front) 'facing': facing.name,
         if (onEnter.isNotEmpty)
           'onEnter': [for (final values in onEnter) values.toJson()],
         if (opening.isNotEmpty)

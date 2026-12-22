@@ -1,0 +1,41 @@
+{
+  "id": "geolier",
+  "name_en": "Jailer",
+  "name_fr": "Geôlier",
+  "maxHp": 40,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/geolier/sprite.png",
+  "shadowPath": "assets/data/enemies/geolier/sprite_shadow.png",
+  "tier": 4,
+  "locations": [
+    "dungeon"
+  ],
+  "critChance": 10,
+  "intents": [
+    {
+      "name_fr": "Lever d'écrou",
+      "name_en": "Release",
+      "when": "can_summon",
+      "effects": [
+        {
+          "type": "summon",
+          "enemyId": "forcat",
+          "value": 1,
+          "max": 1,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Coup de clé",
+      "name_en": "Key Blow",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

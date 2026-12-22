@@ -154,7 +154,7 @@ choix par défaut ([ADR-099](../_adr/ADR-099-choix-du-passif-et-conditionnement-
 |:---:|:---|:---|:---|:---|:---|:---|
 | 1 | `regen_armor` | Paladin | `endOfTurn` | `gain_armor` | 2 | +2 armure à chaque fin de tour |
 | 2 | `fervor` | Paladin | `onDamageTaken` | `fervor` | 1, durée 2 | Quand l'armure encaisse des dégâts, +1 Puissance pendant 2 tours |
-| 3 | `blessing` | Paladin | `startOfTurn` | `blessing` | 1, seuil 5 | Chaque tranche de 5 d'**armure survivante** devient 1 PV ; son soin s'ajoute à celui de la *Source de Vie* (`hp_regen`) du même début de tour, sous les PV max |
+| 3 | `blessing` | Paladin | `startOfTurn` | `blessing` | 1, seuil 5 | Chaque tranche de 5 d'**armure survivante**, après le Feu et le Poison du héros, devient 1 PV ; son soin s'ajoute à celui de la *Source de Vie* (`hp_regen`) du même début de tour, sous les PV max |
 | 1 | `rage` | Berserker | `startOfTurn` | `rage` | 1, durée 1 | +1 Puissance pour le tour, +1 par tranche de 10 PV manquants |
 | 2 | `bloodthirst` | Berserker | `onAttackPlayed` | `bloodthirst` | 1, durée 2 | Arme le Vol de vie 2 tours : 1 PV par carte de dégâts, +1 par quart de PV manquants |
 | 3 | `frenzy` | Berserker | `onEnemyKilled` | `frenzy` | 2, durée 1, pioche 1 | Chaque ennemi abattu : +2 Puissance pour le tour et 1 carte piochée |

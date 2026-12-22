@@ -4,10 +4,12 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart' show Colors;
 
+import '../../../models/data/enemy_piece.dart';
 import '../../heros_draft_game.dart';
 import '../../systems/silhouette_layers.dart';
 import '../../systems/sprite_metrics.dart';
 import 'frost_shell.dart';
+import 'piece_stack.dart';
 
 /// Le contour d'une silhouette : aucun, cible possible, cible choisie ou
 /// fiche ouverte (B107).
@@ -70,8 +72,11 @@ class SilhouetteFx extends SpriteComponent
     required Sprite creature,
     required Sprite shadow,
     required SpriteMetrics metrics,
+    bool mirrored = false,
   })  : _shadow = shadow,
         _box = metrics.box,
+        _feet = _feetOf(metrics),
+        _mirrored = mirrored,
         super(
           sprite: creature,
           size: Vector2(
@@ -97,7 +102,25 @@ class SilhouetteFx extends SpriteComponent
   static const double _haloAlpha = 150 / 255;
 
   Sprite _shadow;
+
+  /// La boîte de la créature telle qu'elle se montre, retournée ou non.
   Rect _box;
+  bool _mirrored;
+
+  /// Ses pièces de décor, que [render] peint sous tous ses calques ou sur eux
+  /// (biomes, vague 3, E24) : son opacité, son échelle et son miroir les
+  /// emportent ; ni contour, ni halo, ni teinte, ni voile ne les voient.
+  final PieceStack pieces = PieceStack();
+
+  /// Les pieds de la créature telle qu'elle est dessinée, où ses pièces se
+  /// posent avant tout miroir.
+  Offset _feet;
+
+  static Offset _feetOf(SpriteMetrics metrics) => Offset(
+        (metrics.canvasWidth ~/ 2).toDouble(),
+        metrics.ground.toDouble(),
+      );
+
   final Paint _shadowPaint = Paint();
 
   /// Revêt une autre créature et son ombre, mesurées par [metrics] (A13) :
@@ -112,10 +135,19 @@ class SilhouetteFx extends SpriteComponent
     _swinging = null;
     _shadow = shadow;
     _box = metrics.box;
+    _feet = _feetOf(metrics);
     size = Vector2(
       metrics.canvasWidth.toDouble(),
       metrics.canvasHeight.toDouble(),
     );
+  }
+
+  /// Retourne la créature en miroir, ou la remet à l'endroit (biomes, vague 3,
+  /// M63) : tout ce que [render] dessine se retourne d'un bloc dans son canevas,
+  /// et tombe sur [metrics], ses mesures dans ce sens.
+  void turn(SpriteMetrics metrics, {required bool mirrored}) {
+    _box = metrics.box;
+    _mirrored = mirrored;
   }
 
   SilhouetteOutline outline = SilhouetteOutline.none;
@@ -182,6 +214,7 @@ class SilhouetteFx extends SpriteComponent
         }
       }
     }
+    pieces.update(dt);
     if (_flash > 0) _flash = max(0, _flash - dt);
     _swingAge += dt;
     if (_swingAge >= SwingingPart.seconds) _swinging = null;
@@ -202,6 +235,12 @@ class SilhouetteFx extends SpriteComponent
   void render(Canvas canvas) {
     final creature = sprite;
     if (creature == null) return;
+    canvas.save();
+    if (_mirrored) {
+      canvas
+        ..translate(size.x, 0)
+        ..scale(-1, 1);
+    }
     if (isGrey) canvas.saveLayer(null, Paint()..colorFilter = _grey);
     final opacity = paint.color.a;
     final s = game.boardUnit.s;
@@ -215,6 +254,7 @@ class SilhouetteFx extends SpriteComponent
       flash: _flash > 0,
       frost: _frost != null,
     );
+    _paintPieces(canvas, PieceLayer.behind);
     for (final layer in layers) {
       switch (layer) {
         case SilhouetteLayer.chargeHalo:
@@ -251,8 +291,18 @@ class SilhouetteFx extends SpriteComponent
           _frostVeil(canvas, creature, _frost!, opacity);
       }
     }
+    _paintPieces(canvas, PieceLayer.front);
     if (isGrey) canvas.restore();
+    canvas.restore();
   }
+
+  void _paintPieces(Canvas canvas, PieceLayer layer) => pieces.paint(
+        canvas,
+        layer,
+        feet: _feet,
+        opacity: paint.color.a,
+        filterQuality: paint.filterQuality,
+      );
 
   /// La créature peinte avec [paint], sa pièce à l'angle de son balancement :
   /// le corps et la pièce se composent d'abord, pour que teinte, contour et

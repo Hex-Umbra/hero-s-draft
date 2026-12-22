@@ -278,6 +278,32 @@ void main() {
     expect(hints(en)['poison:'], 'Takes 2 damage at the start of its turn');
   });
 
+  test('le Feu et le Poison du heros disent la fin du tour ennemi, FR et EN '
+      '(M60)', () {
+    final entity = stats(
+      statuses: [poison(), point('burn', 5)],
+      tracks: {'burn': track('burn', ChargeState.none)},
+    );
+
+    for (final (l10n, moment, armor) in [
+      (fr, 'à la fin du tour ennemi', "l'Armure"),
+      (en, 'at the end of the enemy turn', 'Armor'),
+    ]) {
+      final entries = StatusReadout.of(
+        entity,
+        charges,
+        l10n,
+        l10n.localeName,
+        isHero: true,
+      ).right;
+      expect(entries, hasLength(2));
+      for (final entry in entries) {
+        expect(entry.hint, contains(moment), reason: entry.key);
+        expect(entry.hint, contains(armor), reason: entry.key);
+      }
+    }
+  });
+
   test('chaque bonus porte sa ligne d aide, FR et EN', () {
     StatusEffect buff(String id, int value) => StatusEffect(
           id: id,

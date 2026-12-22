@@ -1,6 +1,6 @@
 # Brief — La Bête en cage, le loup-garou (loup_garou, boss)
 
-**État :** **livré le 21/12/2026, design et tailles validés par le propriétaire** (étape 7) ; M62 écrit au cadrage. La tête du boss est choisie. Reste : l'export en jeu (une vague). Les quatre formes retenues le 21/12/2026 sur la graine 353022 (l'homme H2 a, le début D1 c corrigé, la moitié M1 c à la chaîne cassée, l'énorme É5 b) ; masques et grille fine faits ; la cage en trois états dessinée par le code (`tools/creature_loup_garou_cage.py`), gardée telle quelle par le propriétaire ; **design et tailles validés par le propriétaire le 21/12/2026** (l'énorme gardé à 460, malgré sa barre de PV sous la barre du haut).
+**État :** **En jeu depuis la vague 3 des biomes (`0.7.3`).** **livré le 21/12/2026, design et tailles validés par le propriétaire** (étape 7) ; M62 écrit au cadrage. La tête du boss est choisie. Les quatre formes retenues le 21/12/2026 sur la graine 353022 (l'homme H2 a, le début D1 c corrigé, la moitié M1 c à la chaîne cassée, l'énorme É5 b) ; masques et grille fine faits ; la cage en trois états dessinée par le code (`tools/creature_loup_garou_cage.py`), gardée telle quelle par le propriétaire ; **design et tailles validés par le propriétaire le 21/12/2026** (l'énorme gardé à 460, malgré sa barre de PV sous la barre du haut).
 
 ## 1. Identité
 

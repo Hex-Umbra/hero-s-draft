@@ -65,13 +65,15 @@ class StatusReadout {
   /// à droite les marques, la plus proche d'abord (bestiaire, vague 9, A29),
   /// les autres statuts `debuff` qui ne sont pas des charges, puis les lignes
   /// de charge. [counterId] est l'id du compteur du passif actif, nul pour un
-  /// ennemi.
+  /// ennemi. [isHero] dit que le porteur est le héros : son Feu et son Poison
+  /// frappent à la fin du tour ennemi (biomes, vague 3, M60).
   static ({List<StatusReadout> left, List<StatusReadout> right}) of(
     EntityStats stats,
     ChargeCatalog charges,
     AppLocalizations l10n,
     String locale, {
     String? counterId,
+    bool isHero = false,
   }) {
     StatusReadout ofStatus(StatusEffect status) {
       final isBuff = status.type == StatusType.buff;
@@ -97,7 +99,9 @@ class StatusReadout {
               ProportionalStatus.vulnerable.percentPerPoint,
               ProportionalStatus.vulnerable.maxPercent,
             ),
-          'poison' => l10n.statusPoisonHint(status.value),
+          'poison' => isHero
+              ? l10n.statusPoisonHeroHint(status.value)
+              : l10n.statusPoisonHint(status.value),
           'might' => l10n.statusMightHint(status.value),
           'might_regen' => l10n.statusMightRegenHint(status.value),
           'armor_regen' => l10n.statusArmorRegenHint(status.value),
@@ -122,7 +126,14 @@ class StatusReadout {
               !charges.isCharge(status.id))
             ofStatus(status),
         for (final line in ChargeRules.linesFor(stats))
-          _ofCharge(line, stats.charges[line.chargeId], charges, l10n, locale),
+          _ofCharge(
+            line,
+            stats.charges[line.chargeId],
+            charges,
+            l10n,
+            locale,
+            isHero: isHero,
+          ),
       ],
     );
   }
@@ -142,14 +153,15 @@ class StatusReadout {
   /// Une ligne de charge : « Gel 2/3 » sous le seuil, « Feu 5 », l'état rompu
   /// (« Gelé ») et, pour la Foudre chargée, ses points en jaune. Sa ligne
   /// d'aide est la phrase courte de la charge, selon la rupture en vigueur de
-  /// [track].
+  /// [track] ; celle qui explose n'a pas de voisin à atteindre sur le héros.
   static StatusReadout _ofCharge(
     ChargeLine line,
     ChargeTrack? track,
     ChargeCatalog charges,
     AppLocalizations l10n,
-    String locale,
-  ) {
+    String locale, {
+    required bool isHero,
+  }) {
     final data = charges[line.chargeId];
     final name = data?.name(locale) ?? line.chargeId;
     final state = data?.brokenName(locale) ?? name;
@@ -161,7 +173,7 @@ class StatusReadout {
       return StatusReadout(
         key: key,
         emoji: emoji,
-        hint: hint,
+        hint: isHero ? l10n.chargeExplodeHeroHint : hint,
         restValue: '${line.points}',
         tone: ReadoutTone.debuff,
         title: l10n.tabChargeOpen(name, line.points),
@@ -207,12 +219,13 @@ class StatusReadout {
 
   /// Les entrées des traits de [enemy], dans l'ordre : une icône, sa chance
   /// à son rang ([EnemyInstance.rank]) en vert, et pour la riposte la dose
-  /// qu'elle pose, à la valeur effective de l'instance (spec P-05 vague 7,
+  /// qu'elle pose dans la phase où il est, à la valeur effective de l'instance (spec P-05 vague 7,
   /// A20), et son statut, nommé au catalogue ;
   /// pour la meute, la Puissance qu'elle lui donne et la phrase de son rôle,
   /// lues sur l'instance (spec P-05 vague 5, §6.3, §6.4, A23) ; pour le
   /// déterrement, son seuil à l'échelle ; pour le glas, les cartes de sa phase
-  /// et les dégâts du coup (biomes, vague 2, C1).
+  /// et les dégâts du coup (biomes, vague 2, C1) ; pour le sac, sa seule règle,
+  /// son or étant au butin ([ofLoot]).
   static List<StatusReadout> ofTraits(
     EnemyInstance enemy,
     ChargeCatalog charges,
@@ -230,7 +243,7 @@ class StatusReadout {
                 title: l10n.traitDodgeTitle(trait.chanceAt(enemy.rank)),
                 hint: l10n.traitDodgeHint(trait.chanceAt(enemy.rank)),
               ),
-            RiposteTrait(:final effects) => StatusReadout(
+            RiposteTrait() => StatusReadout(
                 key: 'trait:${trait.kind.name}',
                 emoji: '↩️',
                 restValue: l10n.intentPercent(trait.chanceAt(enemy.rank)),
@@ -238,9 +251,14 @@ class StatusReadout {
                 title: l10n.traitRiposteTitle(trait.chanceAt(enemy.rank)),
                 hint: l10n.traitRiposteHint(
                   trait.chanceAt(enemy.rank),
-                  enemy.effectiveEffect(effects.single).effect.value,
+                  enemy
+                      .effectiveEffect(
+                        trait.effectsAt(enemy.phaseIndex).single,
+                      )
+                      .effect
+                      .value,
                   statusOrChargeName(
-                    effects.single.effect.statusId!,
+                    trait.effects.single.effect.statusId!,
                     charges,
                     l10n,
                     locale,
@@ -281,6 +299,14 @@ class StatusReadout {
                   trait.cardsAt(enemy.phaseIndex),
                   enemy.effectiveEffect(effects.single).effect.value,
                 ),
+              ),
+            SackTrait() => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '👝',
+                restValue: '',
+                tone: ReadoutTone.trait,
+                title: l10n.traitSackTitle,
+                hint: l10n.traitSackHint,
               ),
           },
       ];
@@ -384,8 +410,14 @@ class StatusReadout {
     );
   }
 
-  /// Le butin d'un ennemi, l'or qu'il a volé : vide à 0.
-  static List<StatusReadout> ofLoot(int loot, AppLocalizations l10n) => [
+  /// Le butin d'un ennemi, l'or qu'il a volé : vide à 0. [returned] : il porte
+  /// un sac, et sa mort le rend au héros (biomes, vague 3, M57).
+  static List<StatusReadout> ofLoot(
+    int loot,
+    AppLocalizations l10n, {
+    bool returned = false,
+  }) =>
+      [
         if (loot > 0)
           StatusReadout(
             key: 'loot',
@@ -393,9 +425,23 @@ class StatusReadout {
             restValue: '$loot',
             tone: ReadoutTone.loot,
             title: l10n.lootTitle(loot),
-            hint: l10n.lootHint,
+            hint: returned ? l10n.lootReturnedHint : l10n.lootHint,
           ),
       ];
+
+  /// L'abri où son intention annoncée met [enemy] (biomes, vague 3, M64) ; nul
+  /// hors de l'abri.
+  static StatusReadout? ofShelter(EnemyInstance enemy, AppLocalizations l10n) =>
+      enemy.isSheltered
+          ? StatusReadout(
+              key: 'shelter',
+              emoji: '🔒',
+              restValue: '',
+              tone: ReadoutTone.buff,
+              title: l10n.sheltered,
+              hint: l10n.shelteredHint,
+            )
+          : null;
 
   /// L'Armure d'un boss, que sa barre range parmi ses statuts (vague 10, A33,
   /// B309) ; nulle à 0.

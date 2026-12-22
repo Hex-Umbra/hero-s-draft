@@ -94,6 +94,7 @@ void main() {
       onStartEnemyTurn: () => false,
       onResolveFireWave: () => false,
       onResolveEnemyStatuses: () {},
+      onCloseEnemyPhase: () => false,
       onEndEnemyTurn: () {},
       onSelectEnemy: (_) {},
       onUpdateEnemyStats: (_, _) {},

@@ -656,6 +656,7 @@ void main() {
       'leur canevas (spec 4.8)', () async {
     const canvasByTier = <int, Map<String, (int, int)>>{
       2: {
+        'archer/sprite': (168, 286),
         'golem_argile/sprite': (200, 286),
         'harpie/sprite': (184, 226),
         'loup_ombres/sprite': (103, 256),
@@ -680,6 +681,7 @@ void main() {
         'elementaire_foudre/sprite': (236, 346),
         'chevalier_spectral/sprite': (193, 346),
         'chaman_orc/sprite': (222, 346),
+        'geolier/sprite': (213, 346),
         'docteur_peste/sprite': (152, 316),
       },
       5: {

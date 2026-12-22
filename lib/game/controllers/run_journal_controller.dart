@@ -315,8 +315,15 @@ class RunJournalController extends Notifier<RunJournalState> {
   }
 
   /// Un coup reçu par le héros : [raw] avant Armure, [absorbed] arrêté par
-  /// elle, [hpLost] PV perdus.
-  void heroHit({required int raw, required int absorbed, required int hpLost}) {
+  /// elle, [hpLost] PV perdus. Son Feu et son Poison ([ownStatus]) tombent dans
+  /// la phase ennemie sans être d'aucun ennemi : dans `other`, hors du pic,
+  /// leur brut redit dans `ownStatusRaw` (biomes, vague 3, M60).
+  void heroHit({
+    required int raw,
+    required int absorbed,
+    required int hpLost,
+    bool ownStatus = false,
+  }) {
     final tally = _openCombat;
     if (tally == null) return;
     final combat = ref.read(combatProvider);
@@ -325,6 +332,7 @@ class RunJournalController extends Notifier<RunJournalState> {
       absorbed: absorbed,
       hpLost: hpLost,
       enemyPhase: combat.turnPhase == TurnPhase.enemy,
+      ownStatus: ownStatus,
     );
     _refreshView(combat);
   }
