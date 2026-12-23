@@ -148,10 +148,10 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 | **3.2** La branche | Une branche du checkout principal, **jamais de worktree** ; le journal passe à « en cours » | orchestration §3.2 |
 | Le triage | Léger, moyen ou lourd, en sept signaux | bestiaire §6.1 |
 | **3.3** Le fichier de lot | Les décisions, pas le code ; un seul document par vague, sous `spec/` | bestiaire §6.3 |
-| **3.4** La relecture | **Arrêt**, supervisée : le propriétaire répond, sur maquettes pour tout ce qui se voit. En continu, ni arrêt ni maquette : tes recommandations sont prises et écrites au fichier des décisions (§6.3, P12). Puis un vérificateur neuf, un tour, si le lot est lourd | bestiaire §6.4 |
-| **3.5** L'implémentation | Par délégation, tâche par tâche, les tests avec la tâche | bestiaire §6.5, orchestration §3.5 |
+| **3.4** La relecture | **Arrêt**, supervisée : le propriétaire répond, sur maquettes pour tout ce qui se voit. En continu, ni arrêt ni maquette : tes recommandations sont prises et écrites au fichier des décisions (§6.3, P12). Puis un vérificateur neuf, un tour, si le lot est lourd ; il contrôle aussi les tests demandés (P15) | bestiaire §6.4 |
+| **3.5** L'implémentation | Par délégation, tâche par tâche, les tests avec la tâche. Puis le cahier de tests manuels, joué dans l'unique essai complet (P13, P14) | bestiaire §6.5, orchestration §3.5 |
 | **3.7** Les deux skills | `patch-notes-writer`, avec la version de la vague, puis `memory-bank-sync` | orchestration §3.7 |
-| **3.8** Les écrits de fin | Le compte rendu, les tests manuels, la section du [suivi](../../suivi_vagues_chantier/biomes.md), le journal | orchestration §3.8 |
+| **3.8** Les écrits de fin | Le compte rendu, le cahier de tests manuels mis au propre, la section du [suivi](../../suivi_vagues_chantier/biomes.md), le journal | orchestration §3.8 |
 | **3.9** La porte de sortie | **Arrêt** : le propriétaire teste, fusionne, puis pose le tag | orchestration §3.9 |
 
 **Une session neuve par phase** : le cadrage d'un boss, la production d'un sprite et l'implémentation ne partagent pas leur session. Le fichier de lot et l'implémentation peuvent aussi se séparer : la seconde session lit alors le fichier de lot validé, et le journal dit où elle reprend.
@@ -191,6 +191,9 @@ Les décisions B du bestiaire et les ADR qui en sont nés restent en vigueur par
 | P10 | Chaque attendu chiffré du cahier de tests se vérifie dans le code | oui | Deux vagues de suite avaient des attendus faux |
 | P11 | Supprimer un ancien chemin se prouve en comparant à la version d'avant, sur des milliers de combats, par un banc jetable | oui | La vague 1 remplace le tirage et la force de tous les ennemis |
 | P12 | La vague se fait **en continu** ou **supervisée**, au choix du propriétaire, demandé dès le lancement | oui, le 21/12 | La vague 2 a duré 17 h 52, dont 11 h 15 à attendre sept confirmations, toutes prises telles que recommandées (M50) |
+| P13 | **Un seul essai complet du jeu** : le cahier de tests manuels s'écrit avant, et l'agent d'essai le joue, le corrige et rend ses constats dans le même passage. Après les corrections, seules les étapes qu'elles touchent se rejouent | oui, le 23/12 | À la vague 4, un agent a joué tout le jeu (85 min), puis un autre le cahier (environ 45 min, hors panne) |
+| P14 | **L'essai passe par le menu DEBUG** (« Gagner le combat », choix du boss et de l'acte, valeurs). Un seul combat par boss se joue pour de vrai, jusqu'à la récompense | oui, le 23/12 | Les trois boss vus en 14 min à la vague 3 ; 85 min à la vague 4, sans jamais « Gagner le combat » |
+| P15 | **Le vérificateur du fichier de lot contrôle ses tests contre le bestiaire §6.5** : une tâche qui demande un test d'écran est un constat, corrigé avant de lancer les agents. Un lot sans vérificateur : l'orchestrateur le fait | oui, le 23/12 | Le lot de la vague 4 en demandait ; trois agents les ont écrits, puis il a fallu les retirer |
 
 **Continu ou supervisé (P12).** Ta première action, avant toute lecture, est de demander au propriétaire : « La vague se fait-elle en continu ou supervisée ? » Rien d'autre ne part avant sa réponse.
 
