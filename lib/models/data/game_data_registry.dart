@@ -125,6 +125,8 @@ class GameDataRegistry {
             sack.thrownPath,
             sack.burstPath,
           ],
+          if (enemy.contracts case final contracts?)
+            for (final contract in contracts.list) ...contract.images,
         ],
         ...tierMarks.paths,
       }.where((path) => path.isNotEmpty).toList();

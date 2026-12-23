@@ -204,6 +204,10 @@ class CombatState {
   bool forbids(CardType type) =>
       enemies.any((enemy) => enemy.forbiddenType == type);
 
+  /// Ce que ses Contrats coûteront au héros à la fin de la phase ennemie, tous
+  /// porteurs vivants réunis (biomes, vague 4, F21).
+  int get owedDebt => enemies.fold(0, (sum, enemy) => sum + enemy.owedDebt);
+
   /// Les cartes et signatures jouées pendant le tour courant : 0 dès qu'un
   /// nouveau tour s'ouvre.
   int get cardsPlayedThisTurn =>

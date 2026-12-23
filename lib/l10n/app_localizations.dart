@@ -2610,6 +2610,64 @@ abstract class AppLocalizations {
   /// **'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.'**
   String get traitSackHint;
 
+  /// No description provided for @traitContractsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contracts'**
+  String get traitContractsTitle;
+
+  /// No description provided for @traitContractsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It offers Contracts. Each one you sign costs you {debt} HP at the end of every enemy turn, through Armor, as long as it lives. It signs the ones you refuse itself, after its action.'**
+  String traitContractsHint(int debt);
+
+  /// No description provided for @traitContractsOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered: {contract}. Signed by you: {heroGain}. Signed by it: {bearerGain}.'**
+  String traitContractsOffer(
+    String contract,
+    String heroGain,
+    String bearerGain,
+  );
+
+  /// No description provided for @traitContractsOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'You have signed: {contracts}. Debt: {debt} HP per turn.'**
+  String traitContractsOwed(String contracts, int debt);
+
+  /// No description provided for @traitContractsHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'It has signed: {contracts}.'**
+  String traitContractsHeld(String contracts);
+
+  /// What signing a Contract grants, for the rest of the combat.
+  ///
+  /// In en, this message translates to:
+  /// **'+{value} Might'**
+  String contractGainMight(int value);
+
+  /// No description provided for @contractGainMana.
+  ///
+  /// In en, this message translates to:
+  /// **'+{value} mana per turn'**
+  String contractGainMana(int value);
+
+  /// What signing a Contract grants its bearer: more hits on its multiplying blow.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, plural, =1{+1 hit} other{+{value} hits}}'**
+  String contractGainHits(int value);
+
+  /// No description provided for @contractGainHeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Restores {percent}% of max HP'**
+  String contractGainHeal(int percent);
+
   /// No description provided for @sheetSummonedTitle.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/data/card_data.dart' show CardType;
+import '../../models/data/contract_data.dart';
 import '../../models/data/enemy_data.dart';
 import '../../models/data/model_extensions.dart';
 import '../../models/enemy_instance.dart';
@@ -437,6 +438,15 @@ abstract final class IntentTexts {
             'type',
             "aucune loi n'interdit ce type",
           ),
+      };
+
+  /// Ce que gagne qui signe un Contrat (biomes, vague 4, F15), sans point final.
+  static String contractGain(AppLocalizations l10n, ContractGain gain) =>
+      switch (gain.kind) {
+        ContractGainKind.might => l10n.contractGainMight(gain.value),
+        ContractGainKind.mana => l10n.contractGainMana(gain.value),
+        ContractGainKind.hits => l10n.contractGainHits(gain.value),
+        ContractGainKind.heal => l10n.contractGainHeal(gain.value),
       };
 
   /// La phrase d'un compte à rebours, la même dans l'infobulle et la fiche :

@@ -1770,6 +1770,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.';
 
   @override
+  String get traitContractsTitle => 'Contracts';
+
+  @override
+  String traitContractsHint(int debt) {
+    return 'It offers Contracts. Each one you sign costs you $debt HP at the end of every enemy turn, through Armor, as long as it lives. It signs the ones you refuse itself, after its action.';
+  }
+
+  @override
+  String traitContractsOffer(
+    String contract,
+    String heroGain,
+    String bearerGain,
+  ) {
+    return 'Offered: $contract. Signed by you: $heroGain. Signed by it: $bearerGain.';
+  }
+
+  @override
+  String traitContractsOwed(String contracts, int debt) {
+    return 'You have signed: $contracts. Debt: $debt HP per turn.';
+  }
+
+  @override
+  String traitContractsHeld(String contracts) {
+    return 'It has signed: $contracts.';
+  }
+
+  @override
+  String contractGainMight(int value) {
+    return '+$value Might';
+  }
+
+  @override
+  String contractGainMana(int value) {
+    return '+$value mana per turn';
+  }
+
+  @override
+  String contractGainHits(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '+$value hits',
+      one: '+1 hit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contractGainHeal(int percent) {
+    return 'Restores $percent% of max HP';
+  }
+
+  @override
   String get sheetSummonedTitle => 'Summoned';
 
   @override

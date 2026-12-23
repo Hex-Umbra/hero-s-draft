@@ -59,6 +59,10 @@ class EnemyIntent {
   /// (biomes, vague 4, F14) ; nul sans la clé.
   final EnemyInnocence? innocent;
 
+  /// Vrai si, annoncée, elle fait tendre à son porteur un Contrat de son trait
+  /// `contracts` (biomes, vague 4, F17).
+  final bool offers;
+
   const EnemyIntent(
     this.effects, {
     this.weight,
@@ -72,6 +76,7 @@ class EnemyIntent {
     this.shelter = false,
     this.forbids,
     this.innocent,
+    this.offers = false,
   });
 
   /// Son nom dans [locale] (`fr`, sinon l'anglais) ; nul sans nom.
@@ -93,6 +98,7 @@ class EnemyIntent {
     'shelter',
     'forbids',
     'innocent',
+    'offers',
   ];
 
   /// Les types qu'une loi interdit : ni les Pouvoirs, ni les Statuts (M77).
@@ -113,7 +119,9 @@ class EnemyIntent {
   /// sans ses deux textes, ou hors d'une intention qui ouvre par un coup vers le
   /// héros (A28, B315), un seul des deux noms, ou un nom vide, un `shelter`
   /// autre que `true` (biomes, vague 3), un `forbids` hors de [forbiddable], et
-  /// un `innocent` fautif ou sans coup à `perFault` (vague 4, F10, F14).
+  /// un `innocent` fautif ou sans coup à `perFault` (vague 4, F10, F14). Un
+  /// `offers` ne s'écrit, lui aussi, que `true`, et un complément ne suit pas un
+  /// coup à `perContract`, que les Contrats multiplient (vague 4, F17, F20).
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
       throw const FormatException(
@@ -171,6 +179,12 @@ class EnemyIntent {
       if (first.effect.hits > 1) {
         throw const FormatException(
           'un complément ne suit pas un coup de plusieurs coups',
+        );
+      }
+      if (first.perContract) {
+        throw const FormatException(
+          'un complément ne suit pas un coup à `perContract`, que les Contrats '
+          'multiplient',
         );
       }
     }
@@ -241,6 +255,12 @@ class EnemyIntent {
         "`shelter` ne s'écrit que `true` — reçu `${json['shelter']}`",
       );
     }
+    final offers = json.containsKey('offers');
+    if (offers && json['offers'] != true) {
+      throw FormatException(
+        "`offers` ne s'écrit que `true` — reçu `${json['offers']}`",
+      );
+    }
     final rawForbids = json['forbids'];
     final forbids =
         forbiddable.where((type) => type.name == rawForbids).firstOrNull;
@@ -277,6 +297,7 @@ class EnemyIntent {
       shelter: shelter,
       forbids: forbids,
       innocent: innocent,
+      offers: offers,
     );
   }
 
@@ -344,6 +365,7 @@ class EnemyIntent {
         if (shelter) 'shelter': true,
         'forbids': ?forbids?.name,
         'innocent': ?innocent?.toJson(),
+        if (offers) 'offers': true,
         'effects': [for (final effect in effects) effect.toJson()],
       };
 
@@ -468,7 +490,8 @@ class CastableEffect {
 }
 
 /// Un effet de carte, plus la cible qu'il vise. Un `damage` peut porter `hits`
-/// coups, et, vers le héros, `pierce`, `perBuried`, `perCoin` et `perFault` ; un `summon`
+/// coups, et, vers le héros, `pierce`, `perBuried`, `perCoin`, `perFault` et
+/// `perContract` ; un `summon`
 /// nomme l'ennemi qu'il invoque et le plus d'invoqués vivants (spec P-05 vague
 /// 5, A14) ; un `bury`, les places de la fosse (biomes, vague 2, C1) ; un effet
 /// vers un allié porte son sélecteur (bestiaire, vague 8, A1) ; un complément,
@@ -508,6 +531,10 @@ class EnemyEffect {
   /// du lanceur. Nul sur un coup ordinaire et sur tout autre effet.
   final FaultPrice? perFault;
 
+  /// Vrai si un `damage` vers le héros frappe une fois de plus par coup que ses
+  /// Contrats ont donné à son lanceur (biomes, vague 4, F20).
+  final bool perContract;
+
   /// Vrai si rien de cet effet ne suit la difficulté : il vaut ce que son
   /// fichier écrit, à tout acte (biomes, vague 3, M59, M67).
   final bool fixed;
@@ -530,6 +557,7 @@ class EnemyEffect {
     this.perBuried,
     this.perCoin,
     this.perFault,
+    this.perContract = false,
     this.fixed = false,
     this.select,
   });
@@ -715,6 +743,7 @@ class EnemyEffect {
     'perBuried',
     'perCoin',
     'perFault',
+    'perContract',
     'fixed',
     'select',
   ];
@@ -727,10 +756,11 @@ class EnemyEffect {
   /// Festin réglé sur autre chose que `strongest` (vague 10, A23),
   /// `statusId` ou `duration` sur un effet qui n'est pas `apply_status`,
   /// `enemyId` hors d'un `summon`, `max` hors d'un `summon` ou d'un `bury`, l'un
-  /// d'eux sans ce qu'il exige, `pierce`, `perBuried`, `perCoin` ou `perFault`
-  /// hors d'un `damage` vers le héros, `pierce` hors de 1 à 100, `perBuried` ou
-  /// `perCoin` sous 1, un `perFault` fautif ([FaultPrice.fromJson]), `fixed`
-  /// autre que `true`, puis tout effet absent de [castable].
+  /// d'eux sans ce qu'il exige, `pierce`, `perBuried`, `perCoin`, `perFault` ou
+  /// `perContract` hors d'un `damage` vers le héros, `pierce` hors de 1 à 100,
+  /// `perBuried` ou `perCoin` sous 1, un `perFault` fautif
+  /// ([FaultPrice.fromJson]), `perContract` ou `fixed` autre que `true`, puis
+  /// tout effet absent de [castable].
   factory EnemyEffect.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -866,6 +896,20 @@ class EnemyEffect {
       }
       perFault = FaultPrice.fromJson(json['perFault']);
     }
+    final perContract = json.containsKey('perContract');
+    if (perContract) {
+      if (type != 'damage' || target != EnemyEffectTarget.hero) {
+        throw const FormatException(
+          '`perContract` ne se lit que sur un `damage` vers `hero`',
+        );
+      }
+      if (json['perContract'] != true) {
+        throw FormatException(
+          "`perContract` ne s'écrit que `true` — reçu "
+          '`${json['perContract']}`',
+        );
+      }
+    }
     final fixed = json.containsKey('fixed');
     if (fixed && json['fixed'] != true) {
       throw FormatException(
@@ -883,6 +927,7 @@ class EnemyEffect {
       perBuried: perBuried as int?,
       perCoin: perCoin as int?,
       perFault: perFault,
+      perContract: perContract,
       fixed: fixed,
       select: select,
     );
@@ -985,13 +1030,15 @@ class EnemyEffect {
         'perBuried': ?perBuried,
         'perCoin': ?perCoin,
         'perFault': ?perFault?.toJson(),
+        if (perContract) 'perContract': true,
         if (fixed) 'fixed': true,
         'target': target.name,
         'select': ?select?.toJson(),
       };
 
   /// Cet élan, à la valeur et aux coups de [blow], le coup qui le suit
-  /// (vague 9, A5), et à ce que chaque pièce et chaque faute y pèsent.
+  /// (vague 9, A5), et à ce que chaque pièce, chaque faute et chaque Contrat y
+  /// pèsent.
   EnemyEffect announcing(EnemyEffect blow) => EnemyEffect(
         CardEffect(
           type: effect.type,
@@ -1001,6 +1048,7 @@ class EnemyEffect {
         target,
         perCoin: blow.perCoin,
         perFault: blow.perFault,
+        perContract: blow.perContract,
       );
 
   /// Cet effet, les champs donnés remplacés, tout le reste gardé.
@@ -1019,12 +1067,18 @@ class EnemyEffect {
         perBuried: perBuried ?? this.perBuried,
         perCoin: perCoin,
         perFault: perFault ?? this.perFault,
+        perContract: perContract,
         fixed: fixed,
         select: select,
       );
 
   EnemyEffect withValue(int value) =>
       _with(effect: effect.copyWithValue(value));
+
+  /// Cet effet, frappant [hits] fois.
+  EnemyEffect withHits(int hits) => withScaledFields(
+        (field, value) => field == 'hits' ? hits : value,
+      );
 
   /// Cet effet, le prix d'une faute réduit à celui de la phase [phase] (biomes,
   /// vague 4, F12) ; le même sans [perFault].

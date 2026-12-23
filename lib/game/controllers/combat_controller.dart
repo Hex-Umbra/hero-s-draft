@@ -1,10 +1,14 @@
 import 'dart:math' show Random, max, min;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart' show protected, visibleForTesting;
 import '../../../models/entity_stats.dart';
 import '../../../models/card_instance.dart';
 import '../../../models/combat_state.dart';
+import '../../../models/contract_ledger.dart';
+import '../../../models/status_effect.dart';
+import '../../../models/data/contract_data.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
@@ -22,6 +26,7 @@ import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
 import '../systems/cancel_rules.dart';
 import '../systems/collapse_rules.dart';
+import '../systems/contract_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/fault_rules.dart';
 import '../systems/journal/encounter_record.dart';
@@ -30,6 +35,7 @@ import '../systems/parts_rules.dart';
 import '../systems/phase_rules.dart';
 import '../systems/pit_rules.dart';
 import '../systems/sack_rules.dart';
+import '../systems/stat_gains.dart';
 import '../systems/support_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
@@ -268,6 +274,7 @@ class CombatController extends Notifier<CombatState> {
     );
     guard.raise();
     markCard();
+    offerContracts();
   }
 
   /// Vrai dès qu'un camp a perdu : le dernier ennemi est mort, ou le héros.
@@ -363,6 +370,7 @@ class CombatController extends Notifier<CombatState> {
     final enemies = state.enemies;
     final prey = enemies.firstWhere((e) => e.id == preyId);
     _returnSack(prey);
+    endContractsOf([preyId]);
     state = state.copyWith(
       enemies: PackRules.refresh([
         for (final enemy in enemies)
@@ -395,6 +403,56 @@ class CombatController extends Notifier<CombatState> {
       pit: state.pit.copyWith(markedCardId: hand[at].uniqueId),
     );
   }
+
+  /// Chaque porteur de Contrats tend le sien, ou n'en tend plus (biomes, vague
+  /// 4, F17). Appelé une fois à l'ouverture de chaque tour du héros, et jamais
+  /// ensuite.
+  void offerContracts() {
+    if (isCombatOver) return;
+    final enemies = [
+      for (final enemy in state.enemies) ContractRules.opened(enemy),
+    ];
+    if (listEquals(enemies, state.enemies)) return;
+    state = state.copyWith(enemies: enemies);
+  }
+
+  /// Le héros signe le Contrat que lui tend [bearerId] (biomes, vague 4, F18) :
+  /// gratuit, il n'est ni une carte ni une signature, et rien de ce qui les
+  /// écoute ne l'entend. Rend faux sans rien toucher si le tour n'est pas au
+  /// joueur, si le combat est fini, ou si ce porteur, vivant, ne tend rien.
+  bool signContract(String bearerId) {
+    if (state.turnPhase != TurnPhase.player || isCombatOver) return false;
+    final bearer = state.enemies.where((e) => e.id == bearerId).firstOrNull;
+    final gain = bearer?.ledger.offer?.hero;
+    if (bearer == null || gain == null || bearer.stats.currentPv <= 0) {
+      return false;
+    }
+    updateEnemy(
+      bearer.copyWith(ledger: bearer.ledger.signedBy(ContractParty.hero)),
+    );
+    final run = ref.read(runProvider.notifier);
+    switch (gain.kind) {
+      case ContractGainKind.might:
+        run.addStatus(ContractRules.might(gain.value, bearerId));
+      case ContractGainKind.mana:
+        run.grant(
+          StatGain(GainResource.mana, gain.value, GainSource.contract),
+        );
+      case ContractGainKind.heal:
+        run.heal(ContractRules.healOf(run.currentState.heroStats, gain.value));
+      case ContractGainKind.hits:
+        throw StateError('le héros ne gagne pas de coups');
+    }
+    return true;
+  }
+
+  /// La Puissance que le héros tient des Contrats de [goneIds], partis du
+  /// plateau, s'éteint avec eux (biomes, vague 4, F22) ; la dette et le mana, qui
+  /// se lisent sur eux, partent d'eux-mêmes.
+  void endContractsOf(Iterable<String> goneIds) =>
+      ref.read(runProvider.notifier).removeStatusesFrom({
+        for (final id in goneIds) StatusSource.contract(id),
+      });
 
   /// Retire sa marque à la carte qui n'est plus en main : sortie avant la fin du
   /// tour, elle est sauvée, même si elle y revient (C5).
@@ -959,7 +1017,8 @@ class CombatController extends Notifier<CombatState> {
   /// (vague 4, F8, F9). Puis la réserve avance, la meute se recompte, la
   /// victoire attend que plateau et réserve soient vides, invoqués compris
   /// (invariant 2), et que [CombatState.divided] le soit. Le combat continuant,
-  /// le porteur mort ou tombé rend les cartes de sa fosse (C6). Un porteur de
+  /// le porteur mort ou tombé rend les cartes de sa fosse (C6), et ses Contrats
+  /// s'éteignent ([endContractsOf]). Un porteur de
   /// sac, invoqué ou membre compris, rend son or à sa mort, avant la récompense
   /// (vague 3, M65).
   void cleanDeadEnemies() {
@@ -1007,6 +1066,7 @@ class CombatController extends Notifier<CombatState> {
       }
     }
     if (goneIds.isEmpty) return;
+    endContractsOf(goneIds);
     final remainingEnemies = PartsRules.enraged(
       standing,
       PartsRules.rages(state.divided, divided),

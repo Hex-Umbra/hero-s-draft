@@ -678,6 +678,7 @@ abstract class CombatEntity extends PositionComponent
           case TraitKind.unearth:
           case TraitKind.toll:
           case TraitKind.sack:
+          case TraitKind.contracts:
             // Ceux-là n'écrivent jamais dans le journal des traits.
             break;
         }

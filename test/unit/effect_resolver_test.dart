@@ -320,6 +320,31 @@ void main() {
 
   // Un seul bonus de Puissance de statut par resolution : le premier
   // `apply_status`, tous statuts confondus (Q11, A15).
+  test('une carte Statut ne se joue pas, meme gratuite et une cible '
+      'choisie', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final run = container.read(runProvider);
+    bool playable(CardType type) => EffectResolver.canPlayCard(
+          CardInstance(
+            data: CardData(
+              id: 'carte_test',
+              cost: 0,
+              type: type,
+              rarity: CardRarity.common,
+              target: CardTarget.self,
+              effects: const [],
+            ),
+          ),
+          run,
+          'E0',
+        );
+    expect(
+      [for (final type in CardType.values) if (!playable(type)) type],
+      [CardType.status],
+    );
+  });
+
   group('Q11 : un seul bonus de statut par resolution', () {
     TestWidgetsFlutterBinding.ensureInitialized();
 

@@ -104,6 +104,7 @@
     { "type": "countdown", "value": "asWritten" },
     { "type": "devour", "target": "ally", "value": "asWritten" },
     { "type": "summon", "value": "asWritten" },
-    { "type": "unearth", "value": "hp" }
+    { "type": "unearth", "value": "hp" },
+    { "type": "contracts", "value": "attack" }
   ]
 }

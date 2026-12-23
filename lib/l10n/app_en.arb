@@ -1545,6 +1545,60 @@
   },
   "traitSackTitle": "Sack",
   "traitSackHint": "It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.",
+  "traitContractsTitle": "Contracts",
+  "traitContractsHint": "It offers Contracts. Each one you sign costs you {debt} HP at the end of every enemy turn, through Armor, as long as it lives. It signs the ones you refuse itself, after its action.",
+  "@traitContractsHint": {
+    "placeholders": {
+      "debt": { "type": "int" }
+    }
+  },
+  "traitContractsOffer": "Offered: {contract}. Signed by you: {heroGain}. Signed by it: {bearerGain}.",
+  "@traitContractsOffer": {
+    "placeholders": {
+      "contract": { "type": "String" },
+      "heroGain": { "type": "String" },
+      "bearerGain": { "type": "String" }
+    }
+  },
+  "traitContractsOwed": "You have signed: {contracts}. Debt: {debt} HP per turn.",
+  "@traitContractsOwed": {
+    "placeholders": {
+      "contracts": { "type": "String" },
+      "debt": { "type": "int" }
+    }
+  },
+  "traitContractsHeld": "It has signed: {contracts}.",
+  "@traitContractsHeld": {
+    "placeholders": {
+      "contracts": { "type": "String" }
+    }
+  },
+  "contractGainMight": "+{value} Might",
+  "@contractGainMight": {
+    "description": "What signing a Contract grants, for the rest of the combat.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "contractGainMana": "+{value} mana per turn",
+  "@contractGainMana": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "contractGainHits": "{value, plural, =1{+1 hit} other{+{value} hits}}",
+  "@contractGainHits": {
+    "description": "What signing a Contract grants its bearer: more hits on its multiplying blow.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "contractGainHeal": "Restores {percent}% of max HP",
+  "@contractGainHeal": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
   "sheetSummonedTitle": "Summoned",
   "sheetSummonedHint": "Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.",
   "pieceBroken": "Broken",

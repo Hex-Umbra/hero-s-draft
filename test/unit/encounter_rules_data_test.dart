@@ -404,6 +404,11 @@ void main() {
         'pas de ligne pour `unearth`, un trait chiffre',
       ),
       (
+        'la dette des Contrats sans famille',
+        (j) => families(j).removeWhere((f) => f['type'] == 'contracts'),
+        'pas de ligne pour `contracts`, un trait chiffre',
+      ),
+      (
         'une famille pour un trait sans famille',
         (j) => families(j).add({'type': 'pack', 'value': 'hp'}),
         'pack',

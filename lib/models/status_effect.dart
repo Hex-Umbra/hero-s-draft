@@ -61,6 +61,11 @@ abstract final class StatusSource {
   /// la donnée de ce dernier : `innocence:judge`.
   static String innocence(String enemyId) => 'innocence:$enemyId';
 
+  /// Un Contrat (biomes, vague 4, F18, F22), par l'id de l'instance qui le
+  /// tendait : à sa mort, sa seule Puissance part, même face à un autre porteur
+  /// de la même espèce. La seule source qui nomme un exemplaire.
+  static String contract(String bearerId) => 'contract:$bearerId';
+
   /// Un ennemi, par l'id de sa donnée, jamais celui de l'instance :
   /// `enemy:orc`.
   static String enemy(String enemyId) => 'enemy:$enemyId';

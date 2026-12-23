@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../services/audio/audio_source.dart';
 import '../enemy_intent.dart';
 import '../enemy_trait.dart';
+import 'contract_data.dart';
 import 'enemy_collapse.dart';
 import 'enemy_hatching.dart';
 import 'enemy_parts.dart';
@@ -295,6 +296,10 @@ class EnemyData implements AudioSource {
   /// Son sac ; nul sans trait `sack`.
   SackTrait? get sack => traits.whereType<SackTrait>().firstOrNull;
 
+  /// Ses Contrats ; nuls sans trait `contracts`.
+  ContractsTrait? get contracts =>
+      traits.whereType<ContractsTrait>().firstOrNull;
+
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
   /// aucun.
@@ -364,14 +369,15 @@ class EnemyData implements AudioSource {
   /// nomment pas le même invoqué et le même `max`, toutes listes comprises
   /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
   /// pluriels, ou un pluriel vide.
-  /// Refuse enfin un `facing` inconnu, une fosse, un sac ou un prix des fautes
-  /// fautifs (`_checkPit`, `_checkSack`, `_checkFaults`), des `pieces` fautives
-  /// (`_readPieces`), un `toll` dont `every`, une riposte dont `perPhase`, ou un
-  /// coup dont `perFault`, écrit en liste, n'a pas une valeur par phase,
-  /// racine comprise, et un `collapse` fautif. Un `summonedOnly` peut ne pas
-  /// écrire `intents` : le registre juge s'il est la pièce d'un `collapse`
-  /// (biomes, vague 2, C2). Un porteur de `parts` n'écrit rien de [_ofMembers]
-  /// (vague 4, F3) ; tout autre ennemi écrit `maxHp` et `baseDamage`.
+  /// Refuse enfin un `facing` inconnu, une fosse, un sac, un prix des fautes ou
+  /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
+  /// `_checkContracts`), des `pieces` fautives (`_readPieces`), un `toll` dont
+  /// `every`, une riposte dont `perPhase`, ou un coup dont `perFault`, écrit en
+  /// liste, n'a pas une valeur par phase, racine comprise, et un `collapse`
+  /// fautif. Un `summonedOnly` peut ne pas écrire `intents` : le
+  /// registre juge s'il est la pièce d'un `collapse` (biomes, vague 2, C2). Un
+  /// porteur de `parts` n'écrit rien de [_ofMembers] (vague 4, F3) ; tout autre
+  /// ennemi écrit `maxHp` et `baseDamage`.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     for (final field in const ['xp', 'gold']) {
@@ -490,6 +496,7 @@ class EnemyData implements AudioSource {
     _checkPit(id, allIntents, traits);
     _checkSack(id, allIntents, traits);
     _checkFaults(id, allIntents, traits);
+    _checkContracts(id, allIntents, traits);
     for (final (key, given) in [
       for (final toll in traits.whereType<TollTrait>())
         ('every', toll.every.length),
@@ -714,6 +721,48 @@ class EnemyData implements AudioSource {
         '`$id` : `perFault` exige un `forbids` dans les intentions',
       );
     }
+  }
+
+  /// Refuse des Contrats fautifs (biomes, vague 4, F15) : un `perContract` sur
+  /// un glas, dont le coup reste unique ; sans le trait `contracts`, un `offers`
+  /// ou un `perContract` ; avec lui, aucun `offers` pour les tendre, un gain
+  /// `hits` sans coup à `perContract` pour le recevoir, ou l'inverse.
+  static void _checkContracts(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    if (_everyEffect(const [], traits).any((effect) => effect.perContract)) {
+      throw FormatException(
+        "`$id` : `perContract` ne va que sur le coup d'une intention, jamais "
+        'sur un `toll`',
+      );
+    }
+    final offers = intents.any((intent) => intent.offers);
+    final multiplies = intents.any(
+      (intent) => intent.effects.any((effect) => effect.perContract),
+    );
+    final trait = traits.whereType<ContractsTrait>().firstOrNull;
+    if (trait == null) {
+      if (!offers && !multiplies) return;
+      throw FormatException(
+        '`$id` : `${offers ? 'offers' : 'perContract'}` exige le trait '
+        '`contracts`',
+      );
+    }
+    if (!offers) {
+      throw FormatException(
+        '`$id` : `contracts` exige une intention qui porte `offers`',
+      );
+    }
+    final givesHits = trait.list
+        .any((contract) => contract.bearer.kind == ContractGainKind.hits);
+    if (givesHits == multiplies) return;
+    throw FormatException(
+      givesHits
+          ? '`$id` : un Contrat à `hits` exige un coup à `perContract`'
+          : '`$id` : `perContract` exige un Contrat à `hits`',
+    );
   }
 
   /// Les pièces de décor de [json] (biomes, vague 3, E23) : aucune sans la clé

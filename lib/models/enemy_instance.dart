@@ -2,8 +2,10 @@ import 'dart:math' show max, pow;
 
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
+import 'contract_ledger.dart';
 import 'entity_stats.dart';
 import 'data/card_data.dart' show CardType;
+import 'data/contract_data.dart';
 import 'data/enemy_data.dart';
 import 'data/enemy_innocence.dart';
 import 'charge_track.dart';
@@ -74,6 +76,11 @@ class EnemyInstance {
   /// silence et ce qu'elle a sonné ; muette à jamais sans trait `toll`. Elle vit
   /// avec lui.
   final TollBell bell;
+
+  /// Ses Contrats (biomes, vague 4, F16) : celui qu'il tend, ceux qui sont
+  /// signés et par qui ; vide à jamais sans trait `contracts`. Ils vivent avec
+  /// lui.
+  final ContractLedger ledger;
 
   /// Vrai si le coup qu'il annonce ne partira pas, faute de ce que son intention
   /// exige (bestiaire, vague 10, A28) : un champ calculé, que
@@ -306,7 +313,10 @@ class EnemyInstance {
   /// (biomes, vague 2, C9) ; un coup qui porte `perCoin`, les pièces de [loot],
   /// une fois sa valeur à l'échelle (vague 3, M57) ; un coup qui porte
   /// `perFault`, le prix de sa phase actuelle, arrondi, une fois par faute de
-  /// [faults], celles d'avant le passage comprises (vague 4, F12).
+  /// [faults], celles d'avant le passage comprises (vague 4, F12). Un coup qui
+  /// porte `perContract` frappe une fois de plus par coup qu'ont donné les
+  /// Contrats que l'ennemi a signés, chacun au dégât du coup écrit, plancher
+  /// compris (vague 4, F20).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     if (effect.isDevour) return effect.withValue(preyPv);
@@ -318,8 +328,14 @@ class EnemyInstance {
         buriedCards * (scaled.perBuried ?? 0) +
         faults * (scaled.perFault?.at(phaseIndex) ?? 0) +
         scaled.coinBonus(loot);
-    if (effect.isMark || scaled.effect.hits > 1) return scaled.withValue(perHit);
-    return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
+    final hits = scaled.effect.hits;
+    final blow = scaled.withValue(
+      effect.isMark || hits > 1 ? perHit : max(effectiveMight, perHit),
+    );
+    if (!effect.perContract) return blow;
+    return blow.withHits(
+      hits + ledger.gained(ContractParty.bearer, ContractGainKind.hits),
+    );
   }
 
   /// [effect], chaque champ à la famille de sa ligne — type, statut et cible
@@ -378,6 +394,21 @@ class EnemyInstance {
     return _scaled(families.familyOf(trait.kind.name, null, 'value'), trait.value);
   }
 
+  /// Ce que chaque Contrat signé par le héros lui coûte à la fin d'une phase
+  /// ennemie, à l'échelle du porteur (biomes, vague 4, F21) ; 0 sans trait
+  /// `contracts`.
+  int get contractDebt {
+    final trait = data.contracts;
+    if (trait == null) return 0;
+    return _scaled(families.familyOf(trait.kind.name, null, 'value'), trait.debt);
+  }
+
+  /// La dette que le héros lui doit à la fin de la phase : [contractDebt], une
+  /// fois par Contrat qu'il a signé ; 0 si le porteur n'a plus de PV.
+  int get owedDebt => stats.currentPv <= 0
+      ? 0
+      : contractDebt * ledger.countOf(ContractParty.hero);
+
   /// Son glas ; nul sans trait `toll`.
   TollTrait? get toll => data.traits.whereType<TollTrait>().firstOrNull;
 
@@ -400,10 +431,11 @@ class EnemyInstance {
   }
 
   /// [intent], chaque effet à sa valeur effective, son poids, ses conditions,
-  /// son besoin, ses textes, son abri, sa loi et son innocence gardés. Un élan prend la valeur
-  /// effective et les coups du premier effet de [next], l'intention qui le suit dans sa liste
-  /// (vague 9, A5) : recalculé à chaque lecture, jamais figé. Le chargement
-  /// garantit à tout élan un coup derrière lui ; sans [next], il reste tel quel.
+  /// son besoin, ses textes, son abri, sa loi, son innocence et son offre
+  /// gardés. Un élan prend la valeur effective et les coups du premier effet de
+  /// [next], l'intention qui le suit dans sa liste (vague 9, A5) : recalculé à
+  /// chaque lecture, jamais figé. Le chargement garantit à tout élan un
+  /// coup derrière lui ; sans [next], il reste tel quel.
   EnemyIntent effectiveIntentOf(EnemyIntent intent, {EnemyIntent? next}) =>
       EnemyIntent(
         [
@@ -423,6 +455,7 @@ class EnemyInstance {
         shelter: intent.shelter,
         forbids: intent.forbids,
         innocent: intent.innocent,
+        offers: intent.offers,
       );
 
   EnemyInstance({
@@ -437,6 +470,7 @@ class EnemyInstance {
     this.faults = 0,
     this.acquittals = const [],
     this.bell = const TollBell(),
+    this.ledger = const ContractLedger(),
     this.isCancelled = false,
     this.phaseIndex = 0,
     this.turnsPlayed = 0,
@@ -476,6 +510,7 @@ class EnemyInstance {
     int? faults,
     List<EnemyInnocence>? acquittals,
     TollBell? bell,
+    ContractLedger? ledger,
     bool? isCancelled,
     int? phaseIndex,
     int? turnsPlayed,
@@ -518,6 +553,7 @@ class EnemyInstance {
       faults: faults ?? this.faults,
       acquittals: acquittals ?? this.acquittals,
       bell: bell ?? this.bell,
+      ledger: ledger ?? this.ledger,
       isCancelled: isCancelled ?? this.isCancelled,
       phaseIndex: phaseIndex ?? this.phaseIndex,
       turnsPlayed: turnsPlayed ?? this.turnsPlayed,

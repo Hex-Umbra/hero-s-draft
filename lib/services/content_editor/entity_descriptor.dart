@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 import '../../models/data/card_data.dart';
 import '../../models/data/card_delta.dart';
 import '../../models/data/charge_data.dart';
+import '../../models/data/contract_data.dart';
 import '../../models/data/enemy_data.dart';
 import '../../models/data/enemy_phase_data.dart';
 import '../../models/data/enemy_piece.dart';
@@ -780,6 +781,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       'traits[].effects[].statusId': [
         ...{for (final row in RiposteTrait.castable) ...?row.statusIds},
       ],
+      // Ce qu'un Contrat donne au héros, puis au porteur (biomes, vague 4, F15).
+      'traits[].list[].hero.type': _names(ContractGainKind.ofHero),
+      'traits[].list[].bearer.type': _names(ContractGainKind.ofBearer),
     },
     // `locations` vient du gabarit, pas de `requiredKeys` : un boss n'en a pas,
     // et un ennemi ordinaire sans elle ferait échouer le chargement suivant.

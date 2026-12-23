@@ -315,9 +315,10 @@ class RunJournalController extends Notifier<RunJournalState> {
   }
 
   /// Un coup reçu par le héros : [raw] avant Armure, [absorbed] arrêté par
-  /// elle, [hpLost] PV perdus. Son Feu et son Poison ([ownStatus]) tombent dans
-  /// la phase ennemie sans être d'aucun ennemi : dans `other`, hors du pic,
-  /// leur brut redit dans `ownStatusRaw` (biomes, vague 3, M60).
+  /// elle, [hpLost] PV perdus. Son Feu, son Poison et la dette de ses Contrats
+  /// ([ownStatus]) tombent dans la phase ennemie sans être le coup d'aucun
+  /// ennemi : dans `other`, hors du pic, leur brut redit dans `ownStatusRaw`
+  /// (biomes, vague 3, M60 ; vague 4, F21).
   void heroHit({
     required int raw,
     required int absorbed,

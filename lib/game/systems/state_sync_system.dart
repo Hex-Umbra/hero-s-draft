@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
 import 'champion_reveal.dart';
+import 'contract_rules.dart';
 import 'intent_texts.dart';
 import 'fault_rules.dart';
 import 'parts_rules.dart';
@@ -303,7 +304,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       }
     }
 
-    _showInnocence(state);
+    _showCries(state);
     currentCombatState = state;
     _showHourglasses(state);
     showRages();
@@ -508,18 +509,18 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     });
   }
 
-  /// Crie les innocences que [state] prononce (biomes, vague 4, F14), à côté du
-  /// dernier état montré.
-  void _showInnocence(CombatState state) {
+  /// Crie ce que [state] a de plus que le dernier état montré : les innocences
+  /// prononcées (biomes, vague 4, F14) et les Contrats que leur porteur a signés
+  /// à la place du héros (F19).
+  void _showCries(CombatState state) {
     final hero = game.heroCard;
     if (hero == null) return;
-    _shout(
-      FaultRules.cries(
-        currentCombatState?.enemies ?? const [],
-        state.enemies,
-        hero.activeLocale,
-      ),
-    );
+    final before = currentCombatState?.enemies ?? const <EnemyInstance>[];
+    final locale = hero.activeLocale;
+    _shout({
+      ...FaultRules.cries(before, state.enemies, locale),
+      ...ContractRules.cries(before, state.enemies, locale),
+    });
   }
 
   void _shout(Set<String> cries) {
