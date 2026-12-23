@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thème des Abysses</title>
+<meta name="claude:search" content="La page de choix du thème des Abysses, l’acte 5 d’un jeu de cartes roguelike en pixel art. Le lieu retenu, une mer noire hors du monde, et les trois autres en maquette sous le même combat : une cité engloutie, les grands fonds et un gouffre de cristaux, avec ou sans les créatures, comparés aux Enfers et au Donjon. Pour chacun, ce qu’il entraîne pour les créatures et les boss. En français.">
+<style>
+:root{color-scheme:dark;--bg:#0f3446;--deep:#0a2230;--ink:#eaf5ea;--mut:#a3c4c4;--or:#f59a78;--line:#2b5c6e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:25px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}
+.b>*+*{margin-top:18px}
+header.b,.fonce{background:var(--deep)}header.b{padding-top:26px}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene img:first-child{image-rendering:pixelated}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:6.2em}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#2a120c;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.idee{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:28px;border-top:1px solid var(--line)}
+.idee .t>*+*{margin-top:12px}
+dl{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.tab{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;min-width:660px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-weight:400}th:first-child{text-align:left;font-weight:600}thead th{color:var(--mut);font-size:15px;vertical-align:bottom}
+td.k{color:#ffb090;font-weight:700}
+.note{color:var(--mut);font-size:15px}
+@media(max-width:760px){.idee{grid-template-columns:minmax(0,1fr)}.barre span{width:100%}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}}
+</style></head><body>
+<header class="b"><h1>Les Abysses sont l’autre côté</h1>
+<p>Le lieu retenu pour l’acte 5 : une mer noire hors du monde. Les trois autres restent ici, sous le même combat.</p>
+<div class="barre" id="choix"><span>Lieu</span></div><div class="barre" id="qui"><span>Créatures</span></div>
+<div class="scene" id="grand"></div><p class="note" id="sous"></p></header>
+<section class="b"><h2>Ce que le choix laisse à régler</h2>
+<p><b>Le Vide.</b> Il suit les Abysses dans une run gagnée, et devra montrer autre chose qu’un ciel étoilé et sombre.</p>
+<p><b>Les créatures sombres.</b> Le Chevalier spectral se perd sur l’eau noire. Le décor final devra l’éclaircir sous l’arc des ennemis.</p></section>
+<section class="b"><h2>La recommandation d’avant le choix : la cité engloutie</h2>
+<p>Son turquoise est à l’opposé du rouge des Enfers, que le joueur vient de quitter, et ses lumières laissent le noir au Vide, qui peut suivre. C’est aussi le seul décor où aucune créature du test ne passe sous le seuil de lisibilité.</p>
+<p>Les deux fonds marins partagent les mêmes créatures : on peut prendre la cité comme lieu et y faire monter les bêtes des grands fonds.</p></section>
+<section class="b fonce" id="idees"><h2>Les quatre lieux</h2><p class="note">Les créatures et les boss cités sont des exemples, pour sentir ce que chaque thème entraîne. Rien n’est décidé : la répartition et la liste des boss viennent après.</p></section>
+<section class="b"><h2>Les créatures se voient-elles ?</h2>
+<p>L’écart de clarté entre chaque créature et le décor juste à côté, de 0 à 255. En orange, sous 20. La mesure alerte, elle ne choisit pas. Les cinq ennemis viennent d’autres lieux du jeu : ils servent au test, pas à la répartition.</p>
+<div class="tab"><table id="mesures"></table></div></section>
+<section class="b fonce"><h2>Historique</h2><dl><dt>23/12, tour 1</dt><dd>Quatre lieux en maquette, dessinés par le code sous le même combat. Recommandée : la cité engloutie. Retenu par le propriétaire : l’autre côté.</dd></dl></section>
+<script>{
+const N=["Slime de givre","Chevalier spectral","Élémentaire de foudre","Sorcière des marais","Golem d’argile"];
+const C=[["groupe","Avec le combat"],["","Sans"]];
+const D=[
+{id:"cite",n:"La cité engloutie",m:[99,64,43,58,29],p:"Fond marin. Une ville noyée, son temple au bout de l’allée ; le bras d’un colosse serre encore son trident.",d:[
+["Lumière","Les rayons de la surface, et leurs reflets qui courent sur les dalles."],
+["Pour","Une couleur qu’aucun lieu du jeu n’a. La plus lisible des quatre, et la plus éloignée des Enfers comme du Vide."],
+["Contre","Elle est claire : on attend des Abysses plus sombres et plus inquiétants. Les colonnes et l’allée rappellent un peu le Donjon."],
+["Créatures","Gardes noyés, tritons, crabes cuirassés, murènes, prêtresse des marées. Presque tout serait à dessiner."],
+["Boss","La Tentatrice, gardée en réserve aux Enfers, y devient une sirène qui charme tes cartes. Un kraken, un roi noyé."]]},
+{id:"fonds",n:"Les grands fonds",m:[128,32,59,45,19],p:"Fond marin. Là où le jour ne descend pas : un galion éventré, encore éclairé, et une baudroie géante derrière son leurre.",d:[
+["Lumière","Seulement celle des bêtes, verte et froide."],
+["Pour","Le plus fidèle au mot « Abysses », et le plus inquiétant. L’épave et la baudroie se retiennent."],
+["Contre","Sombre et gris, juste avant le Vide. La baudroie promet un boss : il faudrait qu’on l’affronte, ou la retirer."],
+["Créatures","Marins noyés, méduses, poissons à leurre, vers géants. Les squelettes du Cimetière pourraient y servir d’équipage."],
+["Boss","La baudroie, dont la lumière attire. Le capitaine du galion. Un kraken."]]},
+{id:"gouffre",n:"Le gouffre",m:[141,41,45,48,18],p:"Sous la terre. Une corniche au bord du vide, des chutes d’eau qui n’ont pas de fond, des cristaux qui éclairent seuls.",d:[
+["Lumière","Le violet des cristaux, le bleu des chutes."],
+["Pour","Celui qui demanderait le moins de sprites neufs : gargouille, golems et slimes y sont chez eux."],
+["Contre","Encore un lieu creusé, deux actes après le Donjon, dont l’arche s’ouvre déjà sur des profondeurs et dont un boss s’appelle le Gardien du gouffre. Le moins surprenant."],
+["Créatures","Chauves-souris aveugles, mangeurs de cristal, vers des roches."],
+["Boss","Un ver colossal, une reine de cristal, le Peseur d’âmes, lui aussi en réserve."]]},
+{id:"ailleurs",n:"L’autre côté",t:"L’autre côté (retenu)",m:[168,9,73,33,43],p:"Hors du monde. Une mer noire et lisse qui rend les étoiles ; à l’horizon, quelque chose ouvre l’œil.",d:[
+["Lumière","Une galaxie, et l’or de l’œil."],
+["Pour","L’image la plus forte des quatre. Le sommet d’une montée, de la Forêt jusqu’à l’inconnu."],
+["Contre","Il prend la place du Vide, qui suit dans une run gagnée : il faudrait trouver autre chose pour la finale. Les créatures sombres s’y perdent, le Chevalier surtout."],
+["Créatures","Cultistes, yeux flottants, choses à tentacules, reflets du héros. Les élémentaires et la Liche peuvent y passer."],
+["Boss","L’œil lui-même, un prophète, un reflet qui joue tes cartes."]]},
+{id:"enfers",n:"Les Enfers, pour comparer",v:1,m:[125,50,49,56,18],p:"Le décor de l’acte 4, que le joueur vient de quitter."},
+{id:"donjon",n:"Le Donjon, pour comparer",v:1,p:"Le décor de l’acte 3."}];
+const $=i=>document.getElementById(i);let dec="ailleurs",qui="groupe";
+const sc=x=>`<img src="img/${x.id}.webp" alt="${x.n}">`+(qui?`<img src="img/c_${qui}.webp" alt="">`:'');
+$('choix').insertAdjacentHTML('beforeend',D.map(x=>`<button data-d="${x.id}">${x.n}</button>`).join(''));
+$('qui').insertAdjacentHTML('beforeend',C.map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join(''));
+$('idees').insertAdjacentHTML('beforeend',D.filter(x=>!x.v).map(x=>`<article class="idee"><div class="scene" data-s="${x.id}"></div><div class="t"><h3>${x.t||x.n}</h3><p>${x.p}</p><dl>${x.d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></article>`).join(''));
+const voir=()=>{const x=D.find(d=>d.id===dec);$('grand').innerHTML=sc(x);$('sous').textContent=x.p;
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=sc(D.find(d=>d.id===e.dataset.s)));
+document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dec));
+document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===qui))};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('d' in b.dataset)dec=b.dataset.d;if('c' in b.dataset)qui=b.dataset.c;voir()});
+$('mesures').innerHTML='<thead><tr><th></th>'+N.map(n=>`<th>${n}</th>`).join('')+'</tr></thead><tbody>'+D.filter(x=>x.m).map(x=>`<tr><th>${x.n}</th>`+x.m.map(v=>`<td${v<20?' class="k"':''}>${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+voir();
+}</script></body></html>

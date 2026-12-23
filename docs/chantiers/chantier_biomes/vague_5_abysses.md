@@ -13,7 +13,7 @@
 ## Prérequis — avant l'ouverture
 
 1. ✅ **La vague 4 close**, le 23/12.
-2. **Ce que sont les Abysses** : le cadrage les nomme sans les décrire. Un fond marin, un gouffre, un lieu hors du monde ? La réponse du propriétaire commande le décor et toutes les créatures. **À poser en premier, sur maquette**, en distinguant les Abysses du Vide (M6), qui les suit dans une run gagnée.
+2. ✅ **Ce que sont les Abysses** : « l'autre côté », un lieu hors du monde (M91), choisi par le propriétaire le 23/12 sur [quatre maquettes](../../presentations/2026-12-23_theme_abysses/index.html). **Reste à les distinguer du Vide** (M6), qui les suit dans une run gagnée.
 3. **La répartition des créatures décidée** par le propriétaire (O7).
 4. **Le cadrage de chacun de ses trois boss** (M5), valeurs calculées sur les formules de la vague 1.
 5. **Tous les sprites** : les créatures nouvelles, les trois boss et leurs petits, les ombres, une tête par boss.
@@ -21,7 +21,7 @@
 
 | Art des Abysses | État |
 |:---|:---|
-| Le thème | à décider (prérequis 2) |
+| Le thème | ✅ « l'autre côté » (M91) |
 | Décor | à faire |
 | Créatures nouvelles | liste à écrire au cadrage (prérequis 3) |
 | Boss 1, 2 et 3 | à cadrer |
@@ -46,7 +46,7 @@
 Ceux des vagues [2](vague_2_cimetiere.md), [3](vague_3_donjon.md) et [4](vague_4_enfers.md) valent ici. S'y ajoutent :
 
 - **Le boss de l'acte 5 est aujourd'hui un boss comme les autres.** Il deviendra le dernier avant le portail : ses cadrages doivent savoir qu'ils précèdent le choix de la vague 6, sans le construire.
-- **Les Abysses et le Vide peuvent se ressembler** : deux lieux sombres et étranges, qui se suivent. Leurs décors se jugent côte à côte.
+- **Les Abysses et le Vide peuvent se ressembler**, plus encore depuis M91 : deux lieux hors du monde, qui se suivent. Leurs décors se jugent côte à côte.
 - **Retirer le repli de la Forêt est une suppression d'ancien chemin** : à prouver par comparaison (P11, README §6.3).
 - **Les boucles suivantes changent de visage** : avec cinq biomes, chaque ordre tiré est neuf. Le cas à vérifier est le passage d'une boucle à l'autre, où le premier lieu ne doit pas répéter le dernier.
 

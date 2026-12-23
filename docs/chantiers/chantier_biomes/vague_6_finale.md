@@ -25,7 +25,7 @@
 2. **Le cadrage du boss final** : son combat, ses phases, son nom, et comment il se renforce à chaque boucle.
 3. **Le cadrage des cinq créatures du Vide** (M8).
 4. **Tous les sprites** : les cinq créatures, le boss final et ses petits, les ombres, sa tête pour la carte.
-5. **Le décor du Vide** : une arène, validée avant les sprites, et jugée à côté de celle des Abysses.
+5. **Le décor du Vide** : une arène, validée avant les sprites, et jugée à côté de celle des Abysses, un lieu hors du monde lui aussi (M91) : une mer noire étoilée, un œil à l'horizon. Le Vide doit montrer autre chose. **Son visage n'est pas décidé** : le propriétaire a remis la question à plus tard le 23/12. Une piste proposée, ni retenue ni écartée : un lieu blanc et presque vide, à l'opposé des Abysses, dont les créatures seraient sombres.
 6. **O2 et O3 répondues sur maquettes.**
 
 | Art du Vide | État |
