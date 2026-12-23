@@ -1959,6 +1959,41 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String contractHpGain(int value) {
+    return '+$value PV';
+  }
+
+  @override
+  String contractDebt(int debt) {
+    return '−$debt PV par tour';
+  }
+
+  @override
+  String contractSignedByBearer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Signés par lui',
+      one: 'Signé par lui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get contractCardHint =>
+      'Le signer est gratuit, et ce n\'est pas jouer une carte.';
+
+  @override
+  String contractCardSigned(String gain, int debt) {
+    return 'Signé : $gain, contre $debt PV à la fin de chaque tour ennemi, à travers l\'Armure, tant qu\'il vit.';
+  }
+
+  @override
+  String contractCardRefused(String gain) {
+    return 'Refusé : il le signe à votre place après son action. Il y gagne $gain.';
+  }
+
+  @override
   String get sheetSummonedTitle => 'Invoqué';
 
   @override

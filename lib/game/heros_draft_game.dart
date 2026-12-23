@@ -7,10 +7,12 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flutter/widgets.dart' show IconData, View;
 import 'components/card_component.dart';
+import 'components/contract_card.dart';
 import 'components/signature_medallion.dart';
 import 'components/entities/combat_entity.dart';
 import 'components/entities/hero_card.dart';
 import 'components/entities/bone_card.dart';
+import 'components/entities/contract_board.dart';
 import 'components/entities/enemy_card.dart';
 import 'components/entities/fault_scale_board.dart';
 import 'components/entities/grave_pit_board.dart';
@@ -20,6 +22,7 @@ import 'components/visual_effects/inspection_veil.dart';
 import 'components/visual_effects/screen_shake.dart';
 import 'components/visual_effects/targeting_line.dart';
 import '../models/card_instance.dart';
+import '../models/data/contract_data.dart';
 import '../models/data/enemy_data.dart';
 import '../models/data/hero_data.dart';
 import '../models/data/card_data.dart';
@@ -51,6 +54,7 @@ import 'systems/decor_fit.dart';
 import 'components/entities/status_drawer.dart';
 import 'systems/board_unit.dart';
 import 'systems/hud_layout.dart';
+import 'systems/intent_texts.dart';
 import 'systems/ornament_layout.dart';
 import 'systems/player_agency.dart';
 import 'systems/signature_state.dart';
@@ -121,6 +125,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// tant qu'un de ses membres tient.
   final Map<String, PartedBody> partedBodies = {};
   List<CardComponent> handCards = [];
+
+  /// Les parchemins des Contrats à l'écran (biomes, vague 4, F27), en main, en
+  /// vol ou tenus par leur porteur, jusqu'à ce qu'ils se suspendent ou
+  /// s'éteignent.
+  final List<ContractCard> contracts = [];
   CardComponent? hoveredCard;
   CardComponent? focusedCard;
 
@@ -188,6 +197,17 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     layoutHand();
     // La souris immobile sous la main : elle remonte sans attendre un mouvement.
     if (phase == TurnPhase.player && _lastPointerPos != null) refreshHover();
+  }
+
+  /// Vrai du « Fin du tour » à la fin de la phase ennemie : le combat, qui ne
+  /// change de tour qu'après la bannière, dit encore le tour du joueur.
+  bool _turnEnded = false;
+
+  /// La phase que dit l'état du combat ; celle d'un tour déjà fini ne rend pas
+  /// la main au joueur.
+  void syncPhase(TurnPhase phase) {
+    if (_turnEnded && phase == TurnPhase.player) return;
+    currentPhase = phase;
   }
 
   bool _revealGuarded = false;
@@ -324,6 +344,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// La fosse du combat (biomes, vague 2, C30), vide sans ennemi qui enterre.
   late final GravePitBoard gravePit = GravePitBoard();
 
+  /// Les Contrats signés, suspendus près de leur porteur (biomes, vague 4,
+  /// F29), vide sans lui.
+  late final ContractBoard contractBoard = ContractBoard();
+
   /// Les secousses du plateau.
   late final ScreenShake shake = ScreenShake();
 
@@ -353,6 +377,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   ) onShowTooltip;
   final void Function() onHideTooltip;
   final bool Function(CardInstance, EnemyCard?) onPlayCard;
+
+  /// Le héros signe le Contrat que tend l'ennemi [bearerId] (biomes, vague 4,
+  /// F18) ; faux si la règle le refuse.
+  final bool Function(String bearerId)? onSignContract;
   final VoidCallback? onEnemiesSpawned;
 
   final void Function(String enemyId) onResolveEnemyIntent;
@@ -529,6 +557,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     required this.onShowTooltip,
     required this.onHideTooltip,
     required this.onPlayCard,
+    this.onSignContract,
     required this.onResolveEnemyIntent,
     required this.onEnemyActions,
     required this.onStrikeNextMark,
@@ -823,7 +852,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       _placeDecor();
     }
     add(_inspectionVeil = InspectionVeil(size: size.clone()));
-    addAll([statusDrawer, gravePit, FaultScaleBoard(), shake]);
+    addAll([statusDrawer, gravePit, FaultScaleBoard(), contractBoard, shake]);
   }
 
   /// Une secousse décale tout le plateau ; le décor, peint une fois de plus
@@ -896,6 +925,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// quand le joueur ne peut pas agir (B15).
   bool tryPlayCard(dynamic cardComp, EnemyCard? target) {
     if (!playerCanAct) return false;
+    if (cardComp is ContractCard) return _signContract(cardComp);
     if (cardComp is CardComponent && onPlayCard(cardComp.card, target)) {
       handCards.remove(cardComp);
       layoutHand();
@@ -921,6 +951,67 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       return true;
     }
     return false;
+  }
+
+  /// Signer n'est pas jouer une carte (biomes, vague 4, F18) : rien de ce qui
+  /// écoute les cartes ne l'entend. Le gain attend que la signature soit écrite.
+  bool _signContract(ContractCard contract) {
+    if (contract.isPlayed) return false;
+    if (!(onSignContract?.call(contract.bearerId) ?? false)) return false;
+    dropFromHand(contract);
+    isCardAnimating = true;
+    onAnimationStateChanged?.call();
+    contract.sign(
+      onSigned: () {
+        _showContractGain(contract.contract.hero);
+        isCardAnimating = false;
+        onAnimationStateChanged?.call();
+        resolvePendingDeaths();
+      },
+    );
+    return true;
+  }
+
+  /// Montre sur le héros ce qu'il vient de gagner : son chiffre, un soin en PV
+  /// vraiment rendus.
+  void _showContractGain(ContractGain gain) {
+    final hero = heroCard;
+    if (hero == null) return;
+    final before = hero.stats.currentPv;
+    resolvePendingHits();
+    final isHeal = gain.kind == ContractGainKind.heal;
+    final color = switch (gain.kind) {
+      ContractGainKind.heal => const Color(0xFF10B981),
+      ContractGainKind.mana => const Color(0xFF38BDF8),
+      ContractGainKind.might || ContractGainKind.hits => const Color(0xFFFFBF40),
+    };
+    hero
+      ..buffAnimation('buff')
+      ..spawnFloatingText(
+        isHeal
+            ? hero.l10n.contractHpGain(hero.stats.currentPv - before)
+            : IntentTexts.contractGain(hero.l10n, gain),
+        color,
+        hero.pileTop,
+      )
+      ..spawnDamageParticles(color: color, count: 24);
+  }
+
+  /// Ajoute [card] à la main ; un Contrat y reste au bout (biomes, vague 4,
+  /// F27).
+  void takeInHand(CardComponent card) {
+    final end = card is ContractCard
+        ? -1
+        : handCards.indexWhere((other) => other is ContractCard);
+    handCards.insert(end < 0 ? handCards.length : end, card);
+  }
+
+  /// Retire [contract] de la main, sans plus le survoler ni le tenir.
+  void dropFromHand(ContractCard contract) {
+    if (!handCards.remove(contract)) return;
+    if (focusedCard == contract) setFocusedCard(null);
+    if (hoveredCard == contract) setHoveredCard(null);
+    layoutHand();
   }
 
   /// Rend visibles et audibles les coups mis en attente pendant l'animation,
@@ -1389,12 +1480,20 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     closeInspection();
     audio.onMoment(GameMoment.turnEnd);
 
+    _turnEnded = true;
     currentPhase = TurnPhase.enemy;
 
     if (isCombatEnded()) {
       onEnemiesDead();
+      _turnEnded = false;
       currentPhase = TurnPhase.player;
       return;
+    }
+
+    // Un Contrat non signé repart vers son porteur (biomes, vague 4, F27).
+    for (final contract in handCards.whereType<ContractCard>().toList()) {
+      dropFromHand(contract);
+      contract.leave();
     }
 
     await _playEnemyPhase();
@@ -1481,6 +1580,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
     }
 
+    _turnEnded = false;
     onEndEnemyTurn();
   }
 

@@ -14,6 +14,7 @@ import '../../systems/mark_rules.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/passives/passive_counters.dart';
 import '../../systems/status_readout.dart';
+import '../visual_effects/debt_strike.dart';
 import '../visual_effects/fire_wave_effects.dart';
 import '../visual_effects/silhouette_fx.dart';
 import 'combat_entity.dart';
@@ -173,10 +174,22 @@ class HeroCard extends CombatEntity with TapCallbacks {
   EntityStats? _pendingStats;
   bool _pendingSuppressArmorChange = false;
   bool _pendingPoisonDamage = false;
+  int _pendingDebt = 0;
+
+  /// L'état que la dette de ses Contrats laissera en touchant ; nul hors de sa
+  /// chute.
+  EntityStats? _owedStats;
 
   /// [poisonDamage] vrai : le Poison du heros vient de frapper (biomes, vague
-  /// 3, M60) ; il suit l'etat retenu jusqu'a son application.
-  void updateStats(EntityStats newStats, {bool poisonDamage = false}) {
+  /// 3, M60) ; il suit l'etat retenu jusqu'a son application. [debt] : les PV
+  /// que la dette de ses Contrats vient de lui prendre (vague 4, F21), qui se
+  /// voient apres le reste.
+  void updateStats(
+    EntityStats newStats, {
+    bool poisonDamage = false,
+    int debt = 0,
+  }) {
+    if (identical(newStats, _owedStats)) return;
     // Le drapeau est consomme dans les deux branches : le laisser arme
     // jusqu'a la resolution le ferait s'appliquer a une mise a jour ulterieure
     // qui ne l'a pas demande.
@@ -187,10 +200,11 @@ class HeroCard extends CombatEntity with TapCallbacks {
       _pendingStats = newStats;
       _pendingSuppressArmorChange = suppress;
       _pendingPoisonDamage = _pendingPoisonDamage || poisonDamage;
+      _pendingDebt += debt;
       return;
     }
 
-    _applyStats(newStats, suppress, poisonDamage: poisonDamage);
+    _showStats(newStats, suppress, poisonDamage: poisonDamage, debt: debt);
   }
 
   /// Applique ce qui attendait la frappe d'impact. Sans rien en attente, ne
@@ -201,11 +215,44 @@ class HeroCard extends CombatEntity with TapCallbacks {
     _pendingStats = null;
     final poisonDamage = _pendingPoisonDamage;
     _pendingPoisonDamage = false;
-    _applyStats(
+    final debt = _pendingDebt;
+    _pendingDebt = 0;
+    _showStats(
       pending,
       _pendingSuppressArmorChange,
       poisonDamage: poisonDamage,
+      debt: debt,
     );
+  }
+
+  /// Montre [newStats] ; la dette, s'il y en a une, tombe de son total, et ses
+  /// PV ne partent qu'a son arrivee. Un etat neuf la fait toucher aussitot.
+  void _showStats(
+    EntityStats newStats,
+    bool suppressArmorChange, {
+    required bool poisonDamage,
+    required int debt,
+  }) {
+    _landDebt();
+    final from = debt > 0 ? game.contractBoard.debtOrigin : null;
+    if (from == null) {
+      _applyStats(newStats, suppressArmorChange, poisonDamage: poisonDamage);
+      return;
+    }
+    _applyStats(
+      newStats.copyWith(currentPv: newStats.currentPv + debt),
+      suppressArmorChange,
+      poisonDamage: poisonDamage,
+    );
+    _owedStats = newStats;
+    game.add(DebtStrike(debt: debt, from: from, hero: this, onLand: _landDebt));
+  }
+
+  void _landDebt() {
+    final owed = _owedStats;
+    if (owed == null) return;
+    _owedStats = null;
+    _applyStats(owed, false, poisonDamage: false, debtDamage: true);
   }
 
   /// Le Feu du heros resolu dans la transition (spec P-53, §5.2, F-a), lu sur
@@ -244,6 +291,7 @@ class HeroCard extends CombatEntity with TapCallbacks {
     EntityStats newStats,
     bool suppressArmorChange, {
     required bool poisonDamage,
+    bool debtDamage = false,
   }) {
     final ownFire = _ownFire(stats, newStats);
     triggerHitReactions(
@@ -253,6 +301,7 @@ class HeroCard extends CombatEntity with TapCallbacks {
       fireDamage: ownFire.burst || ownFire.ember,
       markDamage: _markStruck(stats, newStats),
       poisonDamage: poisonDamage,
+      debtDamage: debtDamage,
     );
     // Apres les reactions : le rougeoiement remplace la teinte des degats.
     if (ownFire.burst) {

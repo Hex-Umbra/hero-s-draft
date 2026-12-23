@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,10 +11,13 @@ import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/game/systems/charge_rules.dart';
 import 'package:roguelike_card_game/game/systems/collapse_rules.dart';
 import 'package:roguelike_card_game/game/systems/contract_rules.dart';
+import 'package:roguelike_card_game/game/systems/intent_texts.dart';
+import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/contract_ledger.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/contract_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/passive_data.dart';
@@ -440,6 +444,76 @@ void main() {
     expect(entry.party, ContractParty.hero);
   });
 
+  group('Ce que l ecran montre (F27, F29)', () {
+    ContractFate fate(int rank, int signedBefore) => ContractRules.fateOf(
+          combat.currentState.enemies.where((e) => e.id == 'E0').firstOrNull,
+          rank: rank,
+          signedBefore: signedBefore,
+        );
+
+    test('un Contrat tendu l est jusqu a sa signature, puis dit qui l a signe',
+        () {
+      pose([peddler()]);
+      expect(fate(1, 0), ContractFate.offered);
+      combat.signContract('E0');
+      expect(fate(1, 0), ContractFate.signedByHero);
+
+      nextTurn();
+      nextTurn();
+      expect(fate(2, 1), ContractFate.offered);
+      runEnemyPhase(combat);
+      expect(fate(2, 1), ContractFate.signedByBearer);
+    });
+
+    test('gele, ou son porteur parti, il est eteint', () {
+      pose([peddler()]);
+      freeze();
+      expect(fate(1, 0), ContractFate.offered);
+      runEnemyPhase(combat);
+      expect(fate(1, 0), ContractFate.lapsed);
+
+      pose([peddler(), slimeTest]);
+      kill();
+      expect(fate(1, 0), ContractFate.lapsed);
+    });
+
+    test('un Contrat encore en vol ne compte ni dans les feuilles ni dans la '
+        'dette montrees', () {
+      pose([peddlerOf([manaContractJson()])]);
+      combat.signContract('E0');
+      nextTurn();
+      nextTurn();
+      combat.signContract('E0');
+
+      final ledger = foe().ledger;
+      expect(ledger.groupsOf(ContractParty.hero).single.count, 2);
+      final shown = ledger.without({1});
+      expect(shown.groupsOf(ContractParty.hero).single.count, 1);
+      expect(foe().copyWith(ledger: shown).owedDebt, 4);
+      expect(ledger.without({}).countOf(ContractParty.hero), 2);
+    });
+
+    test('les gains s ecrivent en chiffres, un soin a la taille de qui signe',
+        () {
+      final fr = lookupAppLocalizations(const Locale('fr'));
+      final en = lookupAppLocalizations(const Locale('en'));
+      final ogre = EntityStats(maxPv: 210, currentPv: 50, armure: 0, might: 0);
+      String card(ContractGainKind kind, int value, [AppLocalizations? l10n]) =>
+          IntentTexts.contractCardGain(l10n ?? fr, ContractGain(kind, value), ogre);
+      String sheet(ContractGainKind kind, int value) =>
+          IntentTexts.contractSheetGain(fr, ContractGain(kind, value), ogre);
+
+      expect(card(ContractGainKind.might, 5), '+5 Puissance');
+      expect(card(ContractGainKind.mana, 1), '+1 mana par tour');
+      expect(card(ContractGainKind.heal, 10), '+21 PV');
+      expect(card(ContractGainKind.heal, 10, en), '+21 HP');
+      expect(sheet(ContractGainKind.might, 5), '+5');
+      expect(sheet(ContractGainKind.mana, 1), '+1');
+      expect(sheet(ContractGainKind.heal, 10), '+21');
+      expect(sheet(ContractGainKind.hits, 1), '+1 coup');
+    });
+  });
+
   group('La dette (F21)', () {
     /// Joue les actions des ennemis, puis pose [armor] d'Armure au héros.
     void actAndArm(int armor) {
@@ -457,6 +531,8 @@ void main() {
       expect(combat.closeEnemyPhase(), isTrue);
       expect(hero().currentPv, before - 4);
       expect(hero().armure, 50);
+      expect(combat.currentState.phaseClosing!.debt, 4);
+      expect(combat.currentState.phaseClosing!.poisoned, isFalse);
 
       expect(combat.closeEnemyPhase(), isFalse);
       combat.endEnemyTurn();
@@ -469,6 +545,7 @@ void main() {
       final before = hero();
       expect(combat.closeEnemyPhase(), isFalse);
       expect(hero(), same(before));
+      expect(combat.currentState.phaseClosing!.debt, 0);
     });
 
     test('deux Contrats de meme sorte se paient deux fois', () {
@@ -488,6 +565,7 @@ void main() {
       expect(hero().currentPv, 3);
       expect(combat.closeEnemyPhase(), isTrue);
       expect(hero().currentPv, 0);
+      expect(combat.currentState.phaseClosing!.debt, 3);
       expect(run.currentState.isDead, isTrue);
       expect(combat.currentState.isVictory, isFalse);
 
@@ -553,6 +631,8 @@ void main() {
       combat.closeEnemyPhase();
       expect(hero().armure, 0);
       expect(hero().currentPv, before - 4);
+      expect(combat.currentState.phaseClosing!.poisoned, isTrue);
+      expect(combat.currentState.phaseClosing!.debt, 4);
     });
 
     test('elle ne reveille pas Ferveur', () {

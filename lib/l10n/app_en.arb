@@ -1622,6 +1622,40 @@
       "percent": { "type": "int" }
     }
   },
+  "contractHpGain": "+{value} HP",
+  "@contractHpGain": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "contractDebt": "−{debt} HP per turn",
+  "@contractDebt": {
+    "description": "What signed Contracts cost the hero, on their card and under the hanging sheets.",
+    "placeholders": {
+      "debt": { "type": "int" }
+    }
+  },
+  "contractSignedByBearer": "Signed by it",
+  "@contractSignedByBearer": {
+    "description": "Title under the hanging sheets of the Contracts the enemy signed itself.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "contractCardHint": "Signing it is free, and is not playing a card.",
+  "contractCardSigned": "Signed: {gain}, for {debt} HP at the end of every enemy turn, through Armor, as long as it lives.",
+  "@contractCardSigned": {
+    "placeholders": {
+      "gain": { "type": "String" },
+      "debt": { "type": "int" }
+    }
+  },
+  "contractCardRefused": "Refused: it signs it instead, after its action. It gains {gain}.",
+  "@contractCardRefused": {
+    "placeholders": {
+      "gain": { "type": "String" }
+    }
+  },
   "sheetSummonedTitle": "Summoned",
   "sheetSummonedHint": "Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.",
   "pieceBroken": "Broken",

@@ -1844,6 +1844,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String contractHpGain(int value) {
+    return '+$value HP';
+  }
+
+  @override
+  String contractDebt(int debt) {
+    return '−$debt HP per turn';
+  }
+
+  @override
+  String contractSignedByBearer(int count) {
+    return 'Signed by it';
+  }
+
+  @override
+  String get contractCardHint =>
+      'Signing it is free, and is not playing a card.';
+
+  @override
+  String contractCardSigned(String gain, int debt) {
+    return 'Signed: $gain, for $debt HP at the end of every enemy turn, through Armor, as long as it lives.';
+  }
+
+  @override
+  String contractCardRefused(String gain) {
+    return 'Refused: it signs it instead, after its action. It gains $gain.';
+  }
+
+  @override
   String get sheetSummonedTitle => 'Summoned';
 
   @override

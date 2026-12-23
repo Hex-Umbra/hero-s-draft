@@ -314,8 +314,8 @@ abstract class CombatEntity extends PositionComponent
           ? GameConstants.priorityInspectedEntity
           : restPriority;
 
-  /// Pose l'échelle de base, sauf si l'agrandissement y va déjà : une
-  /// reconstruction de `GameScreen` à taille inchangée ne le coupe pas.
+  /// Pose l'échelle de base, sauf si l'agrandissement ou un sursaut y va déjà :
+  /// une reconstruction de `GameScreen` à taille inchangée ne les coupe pas.
   void snapScale() {
     final target = baseScale;
     final running = _inspectionScale;
@@ -325,6 +325,14 @@ abstract class CombatEntity extends PositionComponent
         _inspectionScaleTarget == target) {
       return;
     }
+    final bump = _bump;
+    if (bump != null &&
+        !bump.isRemoving &&
+        !bump.isRemoved &&
+        _bumpBase == target) {
+      return;
+    }
+    bump?.removeFromParent();
     running?.removeFromParent();
     _inspectionScale = null;
     scale = Vector2.all(target);
@@ -425,8 +433,12 @@ abstract class CombatEntity extends PositionComponent
   /// d'une partie (biomes, vague 4, F23).
   PositionComponent get swayed => this;
 
+  SequenceEffect? _bump;
+  double? _bumpBase;
+
   /// Un sursaut d'échelle : jusqu'à [peak] fois sa taille de repos en [rise]
-  /// secondes, puis retour en [fall].
+  /// secondes, puis retour en [fall]. Il remplace celui qui joue, même ajouté à
+  /// la même image : deux à la fois laisseraient l'entité à une autre taille.
   @protected
   void bump(
     double peak, {
@@ -435,10 +447,12 @@ abstract class CombatEntity extends PositionComponent
     Curve riseCurve = Curves.linear,
     Curve fallCurve = Curves.linear,
   }) {
-    removeAll(children.whereType<ScaleEffect>());
+    _bump?.removeFromParent();
+    removeAll(children.where(_carriesScale).toList());
     final base = entityBaseScale;
+    _bumpBase = base;
     add(
-      SequenceEffect([
+      _bump = SequenceEffect([
         ScaleEffect.to(
           Vector2.all(base * peak),
           EffectController(duration: rise, curve: riseCurve),
@@ -619,6 +633,7 @@ abstract class CombatEntity extends PositionComponent
     bool isPoison = false,
     bool isShield = false,
     bool isMark = false,
+    bool isDebt = false,
   }) {
     final ft = FloatingText(
       text: text,
@@ -629,6 +644,7 @@ abstract class CombatEntity extends PositionComponent
       isPoison: isPoison,
       isShield: isShield,
       isMark: isMark,
+      isDebt: isDebt,
     );
     ft.priority = GameConstants.priorityFloatingText;
     game.add(ft);
@@ -776,6 +792,7 @@ abstract class CombatEntity extends PositionComponent
     bool suppressArmorChange = false,
     bool fireDamage = false,
     bool markDamage = false,
+    bool debtDamage = false,
   }) {
     final isPoisonDamage = poisonDamage && !fireDamage && !markDamage;
     final splitsMark = markDamage &&
@@ -818,7 +835,9 @@ abstract class CombatEntity extends PositionComponent
       final lostHp = oldStats.currentPv - newStats.currentPv;
       final isCritical = newStats.lastActionWasCrit;
       game.audio.onMoment(isCritical ? GameMoment.impactCrit : GameMoment.impact);
-      final damageColor = isPoisonDamage
+      final damageColor = debtDamage
+          ? FloatingText.debtColor
+          : isPoisonDamage
           ? const Color(0xFF10B981) // Poison neon green
           : (isCritical
               ? const Color(0xFFF59E0B)
@@ -831,6 +850,7 @@ abstract class CombatEntity extends PositionComponent
         isCritical: isCritical,
         isPoison: isPoisonDamage,
         isMark: markDamage,
+        isDebt: debtDamage,
       );
 
       // Visual animations feedback

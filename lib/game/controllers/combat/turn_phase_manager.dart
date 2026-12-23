@@ -269,19 +269,22 @@ class TurnPhaseManager {
       return false;
     }
     final run = ref.read(runProvider.notifier);
-    controller.updateState(
-      controller.currentState.copyWith(
-        phaseClosing: PhaseClosing(
-          poisoned:
-              run.currentState.heroStats.statuses.any((s) => s.id == 'poison'),
-        ),
-      ),
-    );
+    final poisoned =
+        run.currentState.heroStats.statuses.any((s) => s.id == 'poison');
+    void write({int debt = 0}) => controller.updateState(
+          controller.currentState.copyWith(
+            phaseClosing: PhaseClosing(poisoned: poisoned, debt: debt),
+          ),
+        );
+    write();
     _strikeEnemyMarks();
     if (controller.isCombatOver) return false;
     _closePhase(endsPlayerTurn: false);
     final hurt = run.strikeOwnStatuses();
-    return run.strikeDebt(controller.currentState.owedDebt) || hurt;
+    final before = run.currentState.heroStats.currentPv;
+    if (!run.strikeDebt(controller.currentState.owedDebt)) return hurt;
+    write(debt: before - run.currentState.heroStats.currentPv);
+    return true;
   }
 
   /// Fin de la phase ennemie : sa fermeture si la scène ne l'a pas jouée

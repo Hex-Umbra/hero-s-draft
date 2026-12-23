@@ -84,9 +84,9 @@ class CardAnimator {
     );
   }
 
-  /// L'arc d'une carte qui quitte la fosse pour la main (biomes, vague 2, C46) :
-  /// il s'ajoute à la pose que la main vient de lui donner.
-  void riseFromPit() {
+  /// L'arc d'une carte qui quitte le plateau pour la main (biomes, vague 2,
+  /// C46) : il s'ajoute à la pose que la main vient de lui donner.
+  void riseFromBoard() {
     EffectController arc() => EffectController(
           duration: CardComponent.pitFlightSeconds / 2,
           curve: Curves.easeOutSine,

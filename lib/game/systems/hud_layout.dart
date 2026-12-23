@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'hand_geometry.dart';
@@ -146,3 +147,16 @@ typedef CardTooltipAnchor = ({bool onLeft, double medallionEdge});
     maxWidth: 300 * u,
   );
 }
+
+/// Ce qu'une infobulle laisse au bord de l'écran, en px.
+const double tooltipScreenMargin = 8;
+
+/// Le haut d'une infobulle de carte haute de [height] : [top], remonté de ce
+/// qu'il faut pour que son bas tienne dans l'écran.
+double cardTooltipTop({
+  required double top,
+  required double height,
+  required double screenHeight,
+}) =>
+    max(tooltipScreenMargin,
+        min(top, screenHeight - height - tooltipScreenMargin));

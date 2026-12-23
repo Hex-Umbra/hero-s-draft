@@ -358,18 +358,25 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           phase == TurnPhase.player ? l10n.playerTurn : l10n.enemyTurn,
         );
       },
+      // Différés, comme la fiche plus bas : le survol d'une carte change aussi
+      // pendant un `build`.
       onShowTooltip: (title, description, cardType, anchor) {
-        setState(() {
-          _tooltipTitle = title;
-          _tooltipDescription = description;
-          _tooltipCardType = cardType;
-          _tooltipAnchor = anchor;
-          _showTooltip = true;
+        if (!mounted) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          setState(() {
+            _tooltipTitle = title;
+            _tooltipDescription = description;
+            _tooltipCardType = cardType;
+            _tooltipAnchor = anchor;
+            _showTooltip = true;
+          });
         });
       },
       onHideTooltip: () {
-        setState(() {
-          _showTooltip = false;
+        if (!mounted) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _showTooltip = false);
         });
       },
       onPlayCard: (card, target) {
@@ -396,6 +403,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
         _refreshManaWarnings(previousMana);
 
+        return true;
+      },
+      onSignContract: (bearerId) {
+        final previousMana = ref.read(runProvider).heroStats.currentMana;
+        if (!ref.read(combatProvider.notifier).signContract(bearerId)) {
+          return false;
+        }
+        _refreshManaWarnings(previousMana);
         return true;
       },
       onResolveEnemyIntent: (enemyId) {

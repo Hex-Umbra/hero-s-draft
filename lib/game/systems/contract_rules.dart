@@ -10,6 +10,10 @@ import '../services/effect_resolver.dart';
 /// Une signature : le porteur du Contrat, après elle, et ce qui s'est signé.
 typedef ContractSignature = ({EnemyInstance bearer, SignedContract entry});
 
+/// Le devenir d'un Contrat tendu : encore à signer, signé par l'un ou l'autre,
+/// ou éteint sans signature.
+enum ContractFate { offered, signedByHero, signedByBearer, lapsed }
+
 /// Les règles pures des Contrats (biomes, vague 4, F15 à F22) : quand un porteur
 /// en tend un, et ce qu'il gagne à signer celui que le héros refuse.
 /// `CombatController` les applique à l'ouverture du tour du héros et à sa
@@ -61,6 +65,25 @@ abstract final class ContractRules {
           throw StateError("un ennemi n'a pas de mana à gagner"),
       },
     );
+  }
+
+  /// Ce qu'est devenu le Contrat que [bearer], nul s'il a quitté le plateau, a
+  /// tendu en [rank]e, quand [signedBefore] étaient déjà signés.
+  static ContractFate fateOf(
+    EnemyInstance? bearer, {
+    required int rank,
+    required int signedBefore,
+  }) {
+    final ledger = bearer?.ledger;
+    if (ledger == null) return ContractFate.lapsed;
+    if (ledger.offer != null && ledger.offered == rank) {
+      return ContractFate.offered;
+    }
+    return switch (ledger.signed.elementAtOrNull(signedBefore)?.party) {
+      ContractParty.hero => ContractFate.signedByHero,
+      ContractParty.bearer => ContractFate.signedByBearer,
+      null => ContractFate.lapsed,
+    };
   }
 
   /// La Puissance d'un Contrat de l'ennemi [bearerId], à la source de cet

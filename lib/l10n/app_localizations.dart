@@ -2686,6 +2686,42 @@ abstract class AppLocalizations {
   /// **'Restores {percent}% of max HP'**
   String contractGainHeal(int percent);
 
+  /// No description provided for @contractHpGain.
+  ///
+  /// In en, this message translates to:
+  /// **'+{value} HP'**
+  String contractHpGain(int value);
+
+  /// What signed Contracts cost the hero, on their card and under the hanging sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'−{debt} HP per turn'**
+  String contractDebt(int debt);
+
+  /// Title under the hanging sheets of the Contracts the enemy signed itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed by it'**
+  String contractSignedByBearer(int count);
+
+  /// No description provided for @contractCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing it is free, and is not playing a card.'**
+  String get contractCardHint;
+
+  /// No description provided for @contractCardSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed: {gain}, for {debt} HP at the end of every enemy turn, through Armor, as long as it lives.'**
+  String contractCardSigned(String gain, int debt);
+
+  /// No description provided for @contractCardRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused: it signs it instead, after its action. It gains {gain}.'**
+  String contractCardRefused(String gain);
+
   /// No description provided for @sheetSummonedTitle.
   ///
   /// In en, this message translates to:

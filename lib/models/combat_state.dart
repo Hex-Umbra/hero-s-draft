@@ -38,12 +38,14 @@ class CombatScale {
 
 /// La fermeture de la phase ennemie, jouée (biomes, vague 3, M60) : une neuve à
 /// chaque fois, que l'écran reconnaît à son identité. [poisoned] dit si le
-/// Poison du héros y a frappé : ses dégâts en ont la couleur.
+/// Poison du héros y a frappé : ses dégâts en ont la couleur. [debt] est ce que
+/// la dette de ses Contrats lui a pris ensuite, en PV (vague 4, F21).
 @immutable
 class PhaseClosing {
   final bool poisoned;
+  final int debt;
 
-  const PhaseClosing({required this.poisoned});
+  const PhaseClosing({required this.poisoned, this.debt = 0});
 }
 
 @immutable

@@ -23,6 +23,7 @@ import '../components/entities/enemy_card.dart';
 import '../components/entities/part_card.dart';
 import '../components/entities/parted_body.dart';
 import '../components/card_component.dart';
+import '../components/contract_card.dart';
 import '../components/visual_effects/board_shout.dart';
 
 class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
@@ -66,9 +67,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   void _applyState(RunState state) {
     currentState = state;
     final closing = (nextCombatState ?? currentCombatState)?.phaseClosing;
-    final poisonDamage = closing != null &&
-        !identical(closing, _lastPhaseClosing) &&
-        closing.poisoned;
+    final fresh = identical(closing, _lastPhaseClosing) ? null : closing;
     _lastPhaseClosing = closing;
 
     if (game.heroCard == null) {
@@ -87,7 +86,11 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       game.heroCard!.position = game.heroFeet;
       game.add(game.heroCard!);
     } else {
-      game.heroCard!.updateStats(state.heroStats, poisonDamage: poisonDamage);
+      game.heroCard!.updateStats(
+        state.heroStats,
+        poisonDamage: fresh?.poisoned ?? false,
+        debt: fresh?.debt ?? 0,
+      );
     }
 
     for (var card in game.handCards) {
@@ -107,7 +110,8 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     _deck = deck;
     final newHandIds = deck.hand.map((c) => c.uniqueId).toSet();
     final cardsToRemove = game.handCards
-        .where((c) => !newHandIds.contains(c.card.uniqueId))
+        .where((c) =>
+            c is! ContractCard && !newHandIds.contains(c.card.uniqueId))
         .toList();
 
     for (var c in cardsToRemove) {
@@ -127,8 +131,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       cardComp.isEnteringHand = true;
       cardComp.position = Vector2(40, game.size.y - 40);
       cardComp.scale = Vector2.zero();
-      game.handCards.add(cardComp);
-      game.add(cardComp);
+      game
+        ..takeInHand(cardComp)
+        ..add(cardComp);
     }
 
     if (cardsToRemove.isNotEmpty || cardsToAdd.isNotEmpty) {
@@ -147,16 +152,43 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     final card =
         _deck?.hand.where((card) => card.uniqueId == cardId).firstOrNull;
     if (card == null) return false;
-    final entering = CardComponent(card, fromPit: true)
+    final entering = CardComponent(card, fromBoard: true)
       ..isEnteringHand = true
       ..position = position
       ..scale = Vector2.all(scale);
-    game.handCards.add(entering);
     game
+      ..takeInHand(entering)
       ..add(entering)
       ..layoutHand();
-    entering.animator.riseFromPit();
+    entering.animator.riseFromBoard();
     return true;
+  }
+
+  /// Le rang du dernier Contrat que chaque porteur a tendu à l'écran.
+  final Map<String, int> _lastOffers = {};
+
+  /// Fait entrer en main chaque Contrat que [state] tend et que l'écran n'a pas
+  /// encore montré (biomes, vague 4, F16, F27) : il part de son porteur.
+  void _showOffers(CombatState state) {
+    if (state.isCombatEnded || state.turnPhase != TurnPhase.player) return;
+    for (final card in game.enemyCards) {
+      final bearer =
+          state.enemies.where((enemy) => enemy.id == card.id).firstOrNull;
+      if (bearer == null || bearer.ledger.offer == null) continue;
+      final rank = bearer.ledger.offered;
+      if (rank <= (_lastOffers[bearer.id] ?? 0)) continue;
+      _lastOffers[bearer.id] = rank;
+      final contract = ContractCard(bearer)
+        ..isEnteringHand = true
+        ..position = card.bodyCenter
+        ..scale = Vector2.zero();
+      game
+        ..contracts.add(contract)
+        ..takeInHand(contract)
+        ..add(contract)
+        ..layoutHand();
+      contract.animator.riseFromBoard();
+    }
   }
 
   /// Vrai pendant la sélection du champion, jusqu'à l'arrêt de la couronne :
@@ -191,7 +223,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   }
 
   void _applyCombatState(CombatState state) {
-    game.currentPhase = state.turnPhase;
+    game.syncPhase(state.turnPhase);
     final wasEnded = currentCombatState?.isCombatEnded ?? false;
 
     // Le combat fini pendant la sélection du champion l'arrête : la main
@@ -309,6 +341,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     _showHourglasses(state);
     showRages();
     showPit();
+    _showOffers(state);
     game.closeInspectionIfStale(state);
     game.refreshMedallions();
     // Le combat fini, le joueur ne peut plus agir : la main se range.

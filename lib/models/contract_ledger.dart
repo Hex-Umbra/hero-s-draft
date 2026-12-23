@@ -56,6 +56,17 @@ class ContractLedger {
   /// Lui, tout éteint, sauf le rang du prochain (F22).
   ContractLedger voided() => ContractLedger(offered: offered);
 
+  /// Lui, sans les signatures dont le rang est dans [ranks] : ce que l'écran
+  /// montre tant que leur parchemin vole encore.
+  ContractLedger without(Set<int> ranks) => ContractLedger(
+        offer: offer,
+        offered: offered,
+        signed: [
+          for (final (rank, entry) in signed.indexed)
+            if (!ranks.contains(rank)) entry,
+        ],
+      );
+
   /// Ceux que [party] a signés, une entrée par sorte, dans l'ordre de leur
   /// première signature, chacune avec leur nombre.
   List<({ContractData contract, int count})> groupsOf(ContractParty party) {

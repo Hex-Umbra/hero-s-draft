@@ -90,13 +90,15 @@ class BarMedallionPainter {
   }
 }
 
-/// Un texte cerné de sombre, comme les maquettes l'écrivent (`outlined`).
+/// Un texte cerné de sombre, comme les maquettes l'écrivent (`outlined`) ; de sa
+/// propre couleur, le cerne l'épaissit.
 class OutlinedLabel {
   OutlinedLabel(
     String text, {
     required double fontSize,
     required Color color,
     double stroke = 2,
+    Color strokeColor = OrnamentColors.ink,
     FontWeight fontWeight = FontWeight.bold,
     FontStyle? fontStyle,
     bool struck = false,
@@ -109,7 +111,7 @@ class OutlinedLabel {
             foreground: Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = 2 * stroke
-              ..color = OrnamentColors.ink,
+              ..color = strokeColor,
           ),
         ),
         _fill = _layout(

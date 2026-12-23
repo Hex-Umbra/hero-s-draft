@@ -7,6 +7,8 @@ import '../../models/data/enemy_data.dart';
 import '../../models/data/model_extensions.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
+import '../../models/entity_stats.dart';
+import 'contract_rules.dart';
 import 'phase_rules.dart';
 import 'pierce_glyph.dart';
 import 'pit_rules.dart';
@@ -485,6 +487,31 @@ abstract final class IntentTexts {
         ContractGainKind.mana => l10n.contractGainMana(gain.value),
         ContractGainKind.hits => l10n.contractGainHits(gain.value),
         ContractGainKind.heal => l10n.contractGainHeal(gain.value),
+      };
+
+  /// [gain] tel que l'écrit la carte d'un Contrat que signerait [signer] : un
+  /// soin y est en PV rendus.
+  static String contractCardGain(
+    AppLocalizations l10n,
+    ContractGain gain,
+    EntityStats signer,
+  ) =>
+      gain.kind == ContractGainKind.heal
+          ? l10n.contractHpGain(ContractRules.healOf(signer, gain.value))
+          : contractGain(l10n, gain);
+
+  /// [gain] tel que l'écrit la feuille d'un Contrat qu'a signé [signer] : son
+  /// chiffre, que l'image dit de quoi.
+  static String contractSheetGain(
+    AppLocalizations l10n,
+    ContractGain gain,
+    EntityStats signer,
+  ) =>
+      switch (gain.kind) {
+        ContractGainKind.might || ContractGainKind.mana => '+${gain.value}',
+        ContractGainKind.heal =>
+          '+${ContractRules.healOf(signer, gain.value)}',
+        ContractGainKind.hits => l10n.contractGainHits(gain.value),
       };
 
   /// La phrase d'un compte à rebours, la même dans l'infobulle et la fiche :

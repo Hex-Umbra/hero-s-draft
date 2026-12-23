@@ -51,10 +51,10 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
         scale: target.scale,
         duration: !card.isEnteringHand
             ? 0.35
-            : card.fromPit
+            : card.fromBoard
                 ? CardComponent.pitFlightSeconds
                 : 0.7,
-        curve: card.isEnteringHand && card.fromPit
+        curve: card.isEnteringHand && card.fromBoard
             ? Curves.easeInOutCubic
             : Curves.easeOutCubic,
         onComplete: card.isEnteringHand ? () {
