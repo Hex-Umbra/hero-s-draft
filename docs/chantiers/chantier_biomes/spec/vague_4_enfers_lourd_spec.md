@@ -110,7 +110,17 @@ Chacune : ses tests d'abord, `dart analyze` propre, toute la suite verte, un com
 
 ### Partie 2
 
-À écrire sur le code de la partie 1.
+Écrite le 23/12 sur le code de la partie 1. **Les Enfers entrent d'abord** (T6), d'un seul commit : chaque écran se juge ensuite dans le vrai combat, à l'acte 4, par le menu de debug.
+
+**T6 — Les Enfers en jeu** (F30 à F33, F28 pour les images ; risques 5 et 6). D'abord dans une copie jetable (P8), puis README §6.4, points 1 à 6. `assets/data/locations/hell/`, six créatures, trois boss, trois têtes `summonedOnly`, `encounters.json`, les six existants, `pubspec.yaml` par `sync_assets`, l'outil d'export des Contrats dans `art_src/tools/`, les briefs et l'index de l'art, les tests qui comptent. Tests : ceux du chargement et de la répartition, relevés ; aucun sur une valeur. Un banc jetable donne les rencontres des actes 4 et 9.
+
+**T7 — Les têtes à l'écran** (F23, F24 ; *à risque*). Un composant du corps et un de tête, sur le modèle de `bone_card.dart` ; `state_sync_system.dart`, `layout_system.dart`, `boss_card.dart`, `boss_bar_layout.dart`, `combat_visual_system.dart`. Une tête tranchée part, son cou apparaît, la rage se lit ; le corps s'efface à la dernière. Chaque pile reste lisible aux deux tailles d'écran, sans en couvrir une autre. Tests : la géométrie des piles (aucun chevauchement, dans l'écran).
+
+**T8 — La loi à l'écran** (F25, F26). Le libellé, les sceaux sur les cartes et les signatures, la balance dessinée par le code. L'infobulle du Maillet dit ce que coûtera une faute, celle de la Sentence ce que rapporte l'innocence. Tests : l'angle et la place des plateaux selon les fautes.
+
+**T9 — Les Contrats à l'écran** (F27 à F29). La carte parchemin au bout de l'éventail, son geste, son infobulle, son départ vers le Marchand ; les feuilles suspendues des deux côtés, la dette totale. Rien ne passe par le deck. Tests : la géométrie de l'éventail avec une carte de plus, et des suspendus jusqu'à trois sortes de chaque côté.
+
+**T10 — Le jeu lancé** : `flutter build web`, les trois boss jusqu'à la victoire, les six créatures, acte 4 puis acte 9, écran large et 1000 × 460, sans exception.
 
 ## 6. Les options écartées
 
