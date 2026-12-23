@@ -31,10 +31,13 @@
 - **Autres options.** +2 au Diablotin ; un Feu à chaque morsure du Chien, qui s'emballe à deux.
 - **Renverser.** Des nombres dans six fichiers.
 
-## M85 — Le Cerbère : la tête seule, et la rage
+## M85 — Le Cerbère : la tête seule, la rage, et le Gel
+
+> **Une exception à une décision acquise** (P9) : B171 dit qu'une intention annoncée ne change plus, même si son motif disparaît pendant le tour du héros. Elle est limitée à l'intention qui n'a plus personne à aider.
 
 - **Question.** Que devient un hurlement annoncé quand les deux autres têtes tombent avant qu'il parte ?
 - **Retenu.** **La tête change d'intention aussitôt** et montre sa morsure. Si les autres tombent pendant les actions ennemies, son aide ne fait rien ce tour-là. La rage donne sa Puissance à la seconde où une tête tombe, même par le Feu ou le Poison.
+- **Le Gel.** Chaque tête se gèle au seuil d'un boss (6), pas d'un ennemi ordinaire (3) : elle est le boss, pas une invocation.
 - **Raison.** M76 : « seule, elle frappe à chaque tour ». Le script des valeurs l'a compté ainsi.
 - **Autres options.** L'intention annoncée se perd : trancher deux têtes le même tour offrirait un tour sans danger.
 - **Renverser.** Une condition.
@@ -42,7 +45,7 @@
 ## M86 — « Innocent ! » : combien de temps
 
 - **Question.** Le Vulnérable doit couvrir deux tours entiers du héros. Quelle durée écrire ?
-- **Retenu.** **3 dans la donnée** : il perd un tour à la fin de la phase où il naît. Le joueur lit « 2 » pendant son premier tour, « 1 » pendant le second. Il ne grandit pas avec l'acte.
+- **Retenu.** **3 dans la donnée** : il perd un tour à la fin de la phase où il naît. Le joueur lit « 2 » pendant son premier tour, « 1 » pendant le second. Il ne grandit pas avec l'acte. **Deux innocences de suite ne s'ajoutent pas** : la seconde remplace ce qui reste de la première.
 - **Raison.** M77 à la lettre, sans règle neuve.
 - **Renverser.** Un nombre.
 
@@ -79,10 +82,10 @@
 | Ses coups | Morsure, Mâchoires ; Morsure, Veille ; Hurlement, Morsure | Bite, Crushing Jaws ; Bite, Vigil ; Howl, Bite |
 | Sa rage | « Les têtes enragent ! » | "The heads rage!" |
 | Juge des damnés | Maillet, Sentence ; « Interdit : Attaques », « Innocent ! » | Judge of the Damned : Gavel, Sentence ; "Forbidden: Attacks", "Innocent!" |
-| Sous 50 % | Main lourde ; « Chaque faute pèse double ! » | Heavy hand ; "Every fault weighs double!" |
+| Sous 50 % (⚖️) | la main lourde, état « Main lourde » ; « Chaque faute pèse double ! » | the heavy hand, "Heavy hand" ; "Every fault weighs double!" |
 | Marchand d'âmes | **Coup de plume**, **Recouvrement** ; « Il signe à ta place ! » | Soul Merchant : Quill Jab, Debt Collection ; "He signs in your place!" |
-| Sous 50 % | Il brade ; « Tout doit partir ! » | Clearance ; "Everything must go!" |
-| Contrats | de force, de mana, de sang | Contract of Might, of Mana, of Blood |
+| Sous 50 % (📜) | la braderie, état « Il brade » ; « Tout doit partir ! » | the clearance, "Clearance" ; "Everything must go!" |
+| Contrats | de force, de mana, de sang ; « −7 PV par tour » ; « Signé par lui », « Signés par lui » | Contract of Might, of Mana, of Blood ; "−7 HP per turn" ; "Signed by him" |
 
 - **Raison.** Les mots de la maquette quand elle en a ; pour les autres, le registre des boss précédents.
 - **Renverser.** Du texte.
