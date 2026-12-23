@@ -1,0 +1,50 @@
+{
+  "id": "ange_dechu",
+  "name_en": "Fallen Angel",
+  "name_fr": "Ange déchu",
+  "maxHp": 56,
+  "baseDamage": 12,
+  "spritePath": "assets/data/enemies/ange_dechu/sprite.png",
+  "shadowPath": "assets/data/enemies/ange_dechu/sprite_shadow.png",
+  "tier": 4,
+  "locations": ["hell"],
+  "critChance": 15,
+  "intents": [
+    {
+      "name_fr": "Condamnation",
+      "name_en": "Condemnation",
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "mark",
+          "value": 12,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Ailes closes",
+      "name_en": "Folded Wings",
+      "effects": [
+        {
+          "type": "armor",
+          "value": 12,
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Lance",
+      "name_en": "Spear",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 12,
+          "pierce": 100,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

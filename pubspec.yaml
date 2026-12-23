@@ -54,23 +54,32 @@ flutter:
     - assets/data/classes/paladin/
     - assets/data/classes/paladin/skills/
     - assets/data/enemies/ame_errante/
+    - assets/data/enemies/ange_dechu/
     - assets/data/enemies/araignee_venimeuse/
     - assets/data/enemies/archer/
     - assets/data/enemies/bete_cage/
     - assets/data/enemies/bourreau/
     - assets/data/enemies/cavalier_mort/
+    - assets/data/enemies/cerbere/
+    - assets/data/enemies/cerbere_hurleuse/
+    - assets/data/enemies/cerbere_mordeuse/
+    - assets/data/enemies/cerbere_veilleuse/
     - assets/data/enemies/chaman_orc/
     - assets/data/enemies/chevalier_dechu/
     - assets/data/enemies/chevalier_spectral/
+    - assets/data/enemies/chien_enfers/
     - assets/data/enemies/coffre_mimique/
     - assets/data/enemies/corbeau_charognard/
     - assets/data/enemies/couvee/
     - assets/data/enemies/crane_mordeur/
+    - assets/data/enemies/damne/
     - assets/data/enemies/demon_enchaine/
+    - assets/data/enemies/diablotin/
     - assets/data/enemies/docteur_peste/
     - assets/data/enemies/elementaire_feu/
     - assets/data/enemies/elementaire_foudre/
     - assets/data/enemies/elementaire_givre/
+    - assets/data/enemies/fondeur/
     - assets/data/enemies/forcat/
     - assets/data/enemies/fossoyeur/
     - assets/data/enemies/gardien_gouffre/
@@ -81,10 +90,12 @@ flutter:
     - assets/data/enemies/golem_moine/
     - assets/data/enemies/harpie/
     - assets/data/enemies/hobgobelin_pillard/
+    - assets/data/enemies/juge_damnes/
     - assets/data/enemies/kobold_eclaireur/
     - assets/data/enemies/liche_mineure/
     - assets/data/enemies/loup_ombres/
     - assets/data/enemies/main_rampante/
+    - assets/data/enemies/marchand_ames/
     - assets/data/enemies/mere_araignees/
     - assets/data/enemies/necromancien_novice/
     - assets/data/enemies/ogre_bourrin/
@@ -105,6 +116,7 @@ flutter:
     - assets/data/enemies/sorciere_marais/
     - assets/data/enemies/squelette/
     - assets/data/enemies/squelette_faucheuse/
+    - assets/data/enemies/tourmenteur/
     - assets/data/enemies/voleur_cryptes/
     - assets/data/enemies/zombie_enrage/
     - assets/data/events/
@@ -113,6 +125,7 @@ flutter:
     - assets/data/locations/dungeon/
     - assets/data/locations/forest/
     - assets/data/locations/graveyard/
+    - assets/data/locations/hell/
     - assets/data/passives/
     - assets/data/relics/
     - assets/data/tier_marks/

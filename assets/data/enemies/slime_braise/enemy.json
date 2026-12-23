@@ -7,7 +7,7 @@
   "spritePath": "assets/data/enemies/slime_braise/sprite.png",
   "shadowPath": "assets/data/enemies/slime_braise/sprite_shadow.png",
   "tier": 1,
-  "locations": ["forest"],
+  "locations": ["forest", "hell"],
   "critChance": 5,
   "intents": [
     {

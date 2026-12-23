@@ -1,0 +1,117 @@
+{
+  "id": "marchand_ames",
+  "name_en": "Soul Merchant",
+  "name_fr": "Marchand d'âmes",
+  "boss": "hell",
+  "maxHp": 54,
+  "baseDamage": 5,
+  "spritePath": "assets/data/enemies/marchand_ames/sprite.png",
+  "shadowPath": "assets/data/enemies/marchand_ames/sprite_shadow.png",
+  "headPath": "assets/data/enemies/marchand_ames/head.png",
+  "intents": [
+    {
+      "name_fr": "Coup de plume",
+      "name_en": "Quill Jab",
+      "offers": true,
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "perContract": true,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Recouvrement",
+      "name_en": "Debt Collection",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 8,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 50,
+      "keepStep": true,
+      "icon": "📜",
+      "name_fr": "la braderie",
+      "name_en": "the clearance",
+      "state_fr": "Il brade",
+      "state_en": "Clearance",
+      "shout_fr": "Tout doit partir !",
+      "shout_en": "Everything must go!",
+      "intents": [
+        {
+          "name_fr": "Coup de plume",
+          "name_en": "Quill Jab",
+          "offers": true,
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "perContract": true,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Recouvrement",
+          "name_en": "Debt Collection",
+          "offers": true,
+          "effects": [
+            {
+              "type": "damage",
+              "value": 8,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "contracts",
+      "debt": 4,
+      "shout_fr": "Il signe à ta place !",
+      "shout_en": "He signs in your place!",
+      "list": [
+        {
+          "id": "force",
+          "name_fr": "Contrat de force",
+          "name_en": "Contract of Might",
+          "hero": { "type": "might", "value": 5 },
+          "bearer": { "type": "might", "value": 2 },
+          "cardPath": "assets/data/enemies/marchand_ames/contrat_force.png",
+          "heroSheetPath": "assets/data/enemies/marchand_ames/feuille_force_heros.png",
+          "bearerSheetPath": "assets/data/enemies/marchand_ames/feuille_force_porteur.png"
+        },
+        {
+          "id": "mana",
+          "name_fr": "Contrat de mana",
+          "name_en": "Contract of Mana",
+          "hero": { "type": "mana", "value": 1 },
+          "bearer": { "type": "hits", "value": 1 },
+          "cardPath": "assets/data/enemies/marchand_ames/contrat_mana.png",
+          "heroSheetPath": "assets/data/enemies/marchand_ames/feuille_mana_heros.png",
+          "bearerSheetPath": "assets/data/enemies/marchand_ames/feuille_mana_porteur.png"
+        },
+        {
+          "id": "sang",
+          "name_fr": "Contrat de sang",
+          "name_en": "Contract of Blood",
+          "hero": { "type": "heal", "value": 15 },
+          "bearer": { "type": "heal", "value": 6 },
+          "cardPath": "assets/data/enemies/marchand_ames/contrat_sang.png",
+          "heroSheetPath": "assets/data/enemies/marchand_ames/feuille_sang_heros.png",
+          "bearerSheetPath": "assets/data/enemies/marchand_ames/feuille_sang_porteur.png"
+        }
+      ]
+    }
+  ]
+}

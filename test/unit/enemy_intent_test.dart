@@ -2206,7 +2206,8 @@ void main() {
         final carrier = EnemyInstance(
           data: enemy,
           stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
-          // Un os n'a pas d'intention (biomes, vague 2, C2).
+          // Un os n'a pas d'intention (biomes, vague 2, C2), ni un porteur de
+          // `parts` (vague 4, F3).
           currentIntent: enemy.intents.firstOrNull,
         );
         // Toutes les listes : la racine, puis celle de chaque phase.
@@ -2261,10 +2262,12 @@ void main() {
         },
         {
           'cavalier_mort',
+          'damne',
           'fossoyeur',
           'gardien_gouffre',
           'hobgobelin_pillard',
           'kobold_eclaireur',
+          'marchand_ames',
           'rat_alpha',
           'slime_braise',
           'slime_givre',
@@ -2279,6 +2282,7 @@ void main() {
         },
         {
           'araignee_venimeuse',
+          'chien_enfers',
           'corbeau_charognard',
           'elementaire_feu',
           'elementaire_foudre',
@@ -2299,6 +2303,7 @@ void main() {
           'sorciere_marais',
           'squelette',
           'squelette_faucheuse',
+          'tourmenteur',
           'zombie_enrage',
         },
       );

@@ -26,7 +26,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 196 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 209 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -65,7 +65,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      54,
+      66,
     );
     expect(
       json
@@ -75,7 +75,7 @@ void main() {
                 a.endsWith('/location.json'),
           )
           .length,
-      3,
+      4,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -104,14 +104,20 @@ void main() {
     }
     for (final id in [
       'ame_errante',
+      'ange_dechu',
       'araignee_venimeuse',
       'archer',
       'bete_cage',
       'bourreau',
       'cavalier_mort',
+      'cerbere',
+      'cerbere_hurleuse',
+      'cerbere_mordeuse',
+      'cerbere_veilleuse',
       'chaman_orc',
       'chevalier_dechu',
       'chevalier_spectral',
+      'chien_enfers',
       'coffre_mimique',
       'docteur_peste',
       'elementaire_feu',
@@ -120,9 +126,12 @@ void main() {
       'corbeau_charognard',
       'couvee',
       'crane_mordeur',
+      'damne',
+      'diablotin',
       'fossoyeur',
       'gargouille_animee',
       'demon_enchaine',
+      'fondeur',
       'forcat',
       'gardien_gouffre',
       'geolier',
@@ -131,10 +140,12 @@ void main() {
       'golem_moine',
       'harpie',
       'hobgobelin_pillard',
+      'juge_damnes',
       'kobold_eclaireur',
       'liche_mineure',
       'loup_ombres',
       'main_rampante',
+      'marchand_ames',
       'mere_araignees',
       'necromancien_novice',
       'ogre_bourrin',
@@ -155,6 +166,7 @@ void main() {
       'sorciere_marais',
       'squelette',
       'squelette_faucheuse',
+      'tourmenteur',
       'voleur_cryptes',
       'zombie_enrage',
     ]) {
@@ -198,9 +210,12 @@ void main() {
     // Les tetes des boss, que la carte montre (A40).
     for (final id in [
       'bete_cage',
+      'cerbere',
       'fossoyeur',
       'gardien_gouffre',
       'hobgobelin_pillard',
+      'juge_damnes',
+      'marchand_ames',
       'mere_araignees',
       'roi_exhume',
       'roi_slimes',
@@ -213,10 +228,21 @@ void main() {
     for (final part in ['sprite_swing', 'sprite_still']) {
       expect(assets, contains('assets/data/enemies/sonneur_glas/$part.png'));
     }
+    // Les Contrats du Marchand d ames, la carte et ses deux feuilles (biomes,
+    // vague 4, F28).
+    for (final contract in ['force', 'mana', 'sang']) {
+      for (final image in [
+        'contrat_$contract',
+        'feuille_${contract}_heros',
+        'feuille_${contract}_porteur',
+      ]) {
+        expect(assets, contains('assets/data/enemies/marchand_ames/$image.png'));
+      }
+    }
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
-    for (final id in ['forest', 'graveyard', 'dungeon']) {
+    for (final id in ['forest', 'graveyard', 'dungeon', 'hell']) {
       expect(assets, contains('assets/data/locations/$id/combat.png'));
     }
   });
@@ -237,7 +263,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(54));
+    expect(registry.enemies, hasLength(66));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.

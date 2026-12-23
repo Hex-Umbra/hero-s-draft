@@ -7,7 +7,7 @@
   "spritePath": "assets/data/enemies/chevalier_dechu/sprite.png",
   "shadowPath": "assets/data/enemies/chevalier_dechu/sprite_shadow.png",
   "tier": 3,
-  "locations": ["dungeon"],
+  "locations": ["dungeon", "hell"],
   "critChance": 15,
   "intents": [
     {

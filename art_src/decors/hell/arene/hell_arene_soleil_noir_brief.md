@@ -1,6 +1,6 @@
 # Brief — Enfers, sous le soleil noir, arène de combat
 
-**État :** **retenu par le propriétaire le 22/12/2026**, dessiné entièrement par le code (`art_src/tools/decor_soleil_noir.py`) ; pas encore dans `assets/`, la vague 4 l'exporte
+**État :** **retenu par le propriétaire le 22/12/2026**, dessiné entièrement par le code (`art_src/tools/decor_soleil_noir.py`) ; c'est `assets/data/locations/hell/combat.png`
 
 Le décor de combat des Enfers, en 640 × 360 (B74), en couleurs libres (B80), dessiné entièrement par le code selon le [workflow des décors](../../../docs/workflow_decor.md). C'est le deuxième lieu naturel de la méthode, après les pins de la Forêt.
 

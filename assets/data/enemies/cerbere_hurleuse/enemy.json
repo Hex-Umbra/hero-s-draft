@@ -1,0 +1,39 @@
+{
+  "id": "cerbere_hurleuse",
+  "name_en": "Howler",
+  "name_fr": "Hurleuse",
+  "feminine_fr": true,
+  "maxHp": 10,
+  "baseDamage": 4,
+  "spritePath": "assets/data/enemies/cerbere_hurleuse/sprite.png",
+  "shadowPath": "assets/data/enemies/cerbere_hurleuse/sprite_shadow.png",
+  "summonedOnly": true,
+  "intents": [
+    {
+      "name_fr": "Hurlement",
+      "name_en": "Howl",
+      "skipUnless": "has_others",
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "might",
+          "value": 2,
+          "duration": 99,
+          "fixed": true,
+          "target": "allies"
+        }
+      ]
+    },
+    {
+      "name_fr": "Morsure",
+      "name_en": "Bite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

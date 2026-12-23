@@ -1,0 +1,36 @@
+{
+  "id": "cerbere_veilleuse",
+  "name_en": "Watcher",
+  "name_fr": "Veilleuse",
+  "feminine_fr": true,
+  "maxHp": 10,
+  "baseDamage": 4,
+  "spritePath": "assets/data/enemies/cerbere_veilleuse/sprite.png",
+  "shadowPath": "assets/data/enemies/cerbere_veilleuse/sprite_shadow.png",
+  "summonedOnly": true,
+  "intents": [
+    {
+      "name_fr": "Morsure",
+      "name_en": "Bite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Veille",
+      "name_en": "Vigil",
+      "skipUnless": "has_others",
+      "effects": [
+        {
+          "type": "armor",
+          "value": 3,
+          "target": "allies"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Brief — Le Marchand d'âmes (marchand_ames, boss)
 
-**État :** ✅ **livré le 23/12/2026** : le design, la taille (464 × 266) et la tête de carte sont validés par le propriétaire dans l'arène des Enfers. **Sans parchemin suspendu :** il est au moteur.
+**État :** **En jeu depuis la vague 4 des biomes (`0.7.4`).** ✅ **livré le 23/12/2026** : le design, la taille (464 × 266) et la tête de carte sont validés par le propriétaire dans l'arène des Enfers. **Sans parchemin suspendu :** il est au moteur.
 
 ## 1. Identité
 
@@ -56,5 +56,5 @@ Réponses du propriétaire, le 23/12/2026 :
 - **La figure :** `marchand_ames_figure_brute.png` est la graine 390098. `python creature_marchand_figure.py retouche` dresse la capuche en pointe et couvre les chaussures ; `fondre` reprend de `marchand_ames_retouche_brute.png` (la graine 885026) ces deux zones seules.
 - **Le masque :** `python comfy_masque.py` sur `marchand_ames_figure.png`.
 - **La grille fine :** `python creature_grille.py ../sprites/marchand_ames/boss/marchand_ames_figure.png ../sprites/marchand_ames/boss/marchand_ames_masque.png ../sprites/marchand_ames/boss/marchand_ames.aseprite --hauteur 464 --ombre-pied`. Un canevas de 274 × 480, 24 couleurs, les calques `Ombre` et `Créature`.
-- **La tête, pour la carte du monde :** `python export_jeu.py ../sprites/marchand_ames/boss/marchand_ames.aseprite ../sprites/marchand_ames/boss/marchand_ames_tete.png --calques Créature --taille 274x480 --tete 86,24,188,126`. La vague 4 l'exporte en `head.png`.
+- **La tête, pour la carte du monde :** `python export_jeu.py ../sprites/marchand_ames/boss/marchand_ames.aseprite ../sprites/marchand_ames/boss/marchand_ames_tete.png --calques Créature --taille 274x480 --tete 86,24,188,126`. C'est `head.png` dans le jeu.
 - **Le contrôle :** sous le [soleil noir](../../../decors/hell/arene/hell_arene_soleil_noir_brief.md), entre le Chien des enfers et l'Ange déchu, le 23/12.

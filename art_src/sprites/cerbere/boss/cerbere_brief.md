@@ -1,6 +1,6 @@
 # Brief — Le Cerbère (cerbere, boss)
 
-**État :** ✅ **livré le 23/12/2026** : le design, les trois cous tranchés, la taille (497 × 464) et la tête de carte (la Veilleuse seule) sont validés par le propriétaire dans l'arène des Enfers. Le brief valable est la section 0, refaite sur une image de référence du propriétaire. **Les blocs 1 à 4 plus bas sont ceux de la première version, le vieux gardien noir, abandonnée : ils ne valent que là où la section 0 les confirme.**
+**État :** **En jeu depuis la vague 4 des biomes (`0.7.4`).** ✅ **livré le 23/12/2026** : le design, les trois cous tranchés, la taille (497 × 464) et la tête de carte (la Veilleuse seule) sont validés par le propriétaire dans l'arène des Enfers. Le brief valable est la section 0, refaite sur une image de référence du propriétaire. **Les blocs 1 à 4 plus bas sont ceux de la première version, le vieux gardien noir, abandonnée : ils ne valent que là où la section 0 les confirme.**
 
 ## 0. La reprise du 23/12/2026
 
@@ -128,5 +128,5 @@ Validé par le propriétaire avec le brief complet, le 22/12/2026. **Tour 1, six
 - **Les cous tranchés :** `python creature_cerbere_tetes.py montage` pose sous les têtes `cerbere_code_sans_tetes.png`, la bête du code rendue par `creature_cerbere.py --sans hurleuse veilleuse mordeuse` et calée sur la figure ; `cerbere_cous_brute.png` en est la repeinte (graine 961542) ; `corps` n'en garde que ce que les têtes cachent, dans `cerbere_corps.png`.
 - **Les masques :** `python comfy_masque.py` sur `cerbere_figure.png`, puis sur `cerbere_corps.png`.
 - **La grille fine :** `python creature_cerbere_tetes.py sprite ../sprites/cerbere/boss/cerbere 464 ../sprites/cerbere/boss/cerbere.aseprite`. Un canevas de 505 × 480 et 28 couleurs, le même pour tous les calques : `Corps`, `Hurleuse`, `Veilleuse`, `Mordeuse`, et une ombre pour chacun (`Ombre corps`, `Ombre hurleuse`…). Une tête et son ombre se retirent ensemble ; les ombres ne se recouvrent pas.
-- **La tête, pour la carte du monde :** la Veilleuse seule, décision du propriétaire : les trois têtes serrées dans le rond étaient confuses. `python export_jeu.py ../sprites/cerbere/boss/cerbere.aseprite ../sprites/cerbere/boss/cerbere_tete.png --calques Corps Veilleuse --taille 505x480 --tete 162,14,342,194 --eclaircir 1.3`. La vague 4 l'exporte en `head.png`.
+- **La tête, pour la carte du monde :** la Veilleuse seule, décision du propriétaire : les trois têtes serrées dans le rond étaient confuses. `python export_jeu.py ../sprites/cerbere/boss/cerbere.aseprite ../sprites/cerbere/boss/cerbere_tete.png --calques Corps Veilleuse --taille 505x480 --tete 162,14,342,194 --eclaircir 1.3`. C'est `head.png` dans le jeu.
 - **Le contrôle :** sous le [soleil noir](../../../decors/hell/arene/hell_arene_soleil_noir_brief.md), entre le Chien des enfers et l'Ange déchu, les trois têtes en place puis chacune tranchée, le 23/12.
