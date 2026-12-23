@@ -192,4 +192,10 @@
 		- [ ] Soit une chance globale comme une stat qui permettrait au joueur de survivre a un coup qui aurait pu le tuer, le laissant a 1 hp par exemple ou en esquivant 100% des dégâts
 		- [ ] Soit un item achetable dans le shop pour 1000g par exemple, qui sauverait a coup sûr le joueur (c'est le joueur qui choisit en combat de l'utilsier ou non)
 		- [ ] Soit un QTE qui s'active une fois par acte qui permettrait au joueur de tester ces réflexes et d'esquiver la mort. Voir ce qui pourrait être fait, soit un bouton qui apparait quelque part au hasard, soit un symbole parmi plusieurs que l'on défini et le joueur devra le dessiner le plus rapidement possible et le symbole sera tiré au hasard dans une grande liste avec d'autres symboles.
+- [ ] **Faire du Marchand d'âmes un nœud de la carte, en plus d'un boss.** *(idée du 23/12/2026, pendant la préparation des Enfers ; à cadrer à part, à ne PAS traiter dans la vague 4)* — En voyant les Contrats et leurs dilemmes, on va le garder comme boss des Enfers et lui donner aussi son propre nœud, où le joueur le rencontre sans le combattre.
+	- [ ] Le nœud peut apparaître sur les cartes après l'acte 4, donc à partir de l'acte 5, avec 33 % de chances par carte.
+	- [ ] Sa présence est annoncée dès le début de la carte, avec le nom du biome qui apparaît en grand (par exemple une ligne en dessous : « Le Marchand d'âmes rôde ici »).
+	- [ ] Au nœud, il propose des Contrats comme en combat : un avantage contre une dette. Les Contrats, leurs valeurs et la durée de la dette restent à définir. Proposition : une dette qui court sur plusieurs combats, par exemple jusqu'au prochain boss, pour que ce nœud ne ressemble pas aux événements, qui font déjà payer un échange sur le moment.
+	- [ ] Réutiliser son sprite de boss, déjà fait, et son combat ne change pas (M78, M79, M82 du cadrage des biomes).
+	- [ ] Voir comment il cohabite avec les autres nœuds spéciaux, l'Autel d'échange de reliques (à partir de l'acte 5) et le Puits d'échange (tous les 3 actes), pour qu'ils ne prennent pas la place l'un de l'autre sur la même carte.
 
