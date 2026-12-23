@@ -117,7 +117,7 @@ Chacun est expliqué, avec ses autres options et ce qu'il coûte à renverser, a
 - **La flamme du Chien des enfers** a une place prévue dans son brief, mais aucun champ dans les données.
 - **Pour la vague 5** : la Forêt n'a pas perdu de créature ; elle reste au minimum de M39 aux tiers 3 à 5.
 - **Un ennemi qui ne saurait qu'aider tous les autres n'est pas refusé au chargement**, alors que, seul, il n'aurait rien à jouer. Aucun cas livré.
-- **`CLAUDE.md` est incomplet, à compléter avec ton accord** : l'arbre des données ne cite ni les images des Contrats, ni un boss fait de parties ; la liste de `lib/models/data/` omet sept fichiers, dont `contract_data.dart` et `enemy_parts.dart`.
+- **`CLAUDE.md` était incomplet** : complété le 23/12 avec l'accord du propriétaire. L'arbre des données cite les images des Contrats et les boss faits de parties ; la liste de `lib/models/data/`, tous ses fichiers, vingt manquaient.
 - **La mémoire disait encore M64 à M72 « à juger » et la `0.7.3` non fusionnée** : corrigé.
 
 ## 5. Les leçons
