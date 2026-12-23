@@ -80,8 +80,8 @@ class StatusEffect {
   final bool isStackable;
 
   /// Ce qui a posé le statut ([StatusSource]), ou `null` : « sans source ».
-  /// Seule la Puissance en reçoit une (spec P-43 E0, A1) ; tout autre statut
-  /// est posé sans source et fusionne comme avant.
+  /// La Puissance en reçoit une (spec P-43 E0, A1), et l'altération d'une
+  /// innocence (biomes, vague 4, F14) ; tout autre statut est posé sans source.
   final String? sourceId;
 
   const StatusEffect({

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,11 +8,12 @@ import 'package:roguelike_card_game/game/controllers/debug_run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
+import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart';
 import 'package:roguelike_card_game/game/services/debug_actions.dart';
 import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/game/systems/charge_rules.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
-import 'package:roguelike_card_game/game/systems/journal/encounter_record.dart';
+
 import 'package:roguelike_card_game/game/systems/parts_rules.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
@@ -30,6 +33,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 import 'package:roguelike_card_game/ui/widgets/hud/enemy_sheet_view.dart';
 
 import 'enemy_phase_helper.dart';
+import 'journal/journal_test_support.dart';
 import 'parts_fixtures.dart';
 import 'shipped_data.dart';
 
@@ -52,10 +56,9 @@ void main() {
     duration: 9,
   );
 
-  setUp(() {
-    container = ProviderContainer(
-      overrides: [shippedChargeOverride(), shippedEncounterRulesOverride()],
-    );
+  /// Une course neuve dans [opened], le conteneur du test.
+  void startIn(ProviderContainer opened) {
+    container = opened;
     combat = container.read(combatProvider.notifier);
     run = container.read(runProvider.notifier)
       ..startNewRun(
@@ -72,7 +75,13 @@ void main() {
     container.listen(combatProvider, (before, after) {
       if (after.isVictory && !(before?.isVictory ?? false)) victories++;
     });
-  });
+  }
+
+  ProviderContainer combatContainer() => ProviderContainer(
+        overrides: [shippedChargeOverride(), shippedEncounterRulesOverride()],
+      );
+
+  setUp(() => startIn(combatContainer()));
   tearDown(() => container.dispose());
 
   CombatState state() => combat.currentState;
@@ -217,28 +226,20 @@ void main() {
     });
 
     test('le journal ecrit le porteur, ses PV a un point pres par tete', () {
+      container.dispose();
+      final sink = MemoryJournalSink();
+      startIn(
+        journalContainer(sink: sink, overrides: [shippedChargeOverride()]),
+      );
+      container.read(runJournalProvider.notifier).openRun();
       open(act: 4);
-      final encounter = EncounterSystem.compose(
-        rules: shippedEncounterRules(),
-        pool: hydra(),
-        act: 4,
-        isBoss: true,
-        bossId: 'hydre',
-      );
-      final record = EncounterRecord.of(
-        nodeType: MapNodeType.boss,
-        encounter: encounter,
-        enemies: [
-          for (final drawn in encounter.enemies)
-            CombatController.scaledShare(
-              drawn,
-              families: shippedEncounterRules().families,
-            ),
-        ],
-      );
-      expect(record.enemies.single.id, 'hydre');
+
+      final event = sink.events.singleWhere((e) => e['type'] == 'encounter');
+      final written =
+          (event['enemies'] as List).cast<Map<String, Object?>>().single;
+      expect(written['id'], 'hydre');
       expect(
-        record.enemies.single.hp,
+        written['hp'],
         closeTo(state().enemies.fold(0, (sum, e) => sum + e.stats.maxPv), 3),
       );
     });
@@ -309,9 +310,13 @@ void main() {
     }
 
     test('par une carte, la derniere tete quelle qu elle soit', () {
-      leaveOnly('droite');
-      play(lethal, on: 'droite');
-      wonOnce('une carte');
+      for (final last in ['gauche', 'milieu', 'droite']) {
+        container.dispose();
+        startIn(combatContainer());
+        leaveOnly(last);
+        play(lethal, on: last);
+        wonOnce('une carte sur $last');
+      }
     });
 
     test('par une carte de zone, les trois a la fois', () {
@@ -435,6 +440,55 @@ void main() {
     expect(state().defeatedEnemies, isEmpty);
   });
 
+  test('a l elite, un porteur n est jamais le champion ; seul de son espece, '
+      'l elite n en a pas', () {
+    final carrier = hydra(boss: false).last;
+    final rat = EnemyData.fromJson({
+      ...headJson('rat'),
+      'summonedOnly': false,
+    });
+    List<EncounterShare> elite(List<EnemyData> pool, int seed) =>
+        EncounterSystem.compose(
+          rules: shippedEncounterRules(),
+          pool: pool,
+          act: 30,
+          isElite: true,
+          random: Random(seed),
+        ).enemies;
+
+    var mixed = 0;
+    var alone = 0;
+    for (var seed = 0; seed < 200; seed++) {
+      final drawn = elite([carrier, rat], seed);
+      final entered = drawn.take(
+        EncounterSystem.boardEntrants(const [], [
+          for (final share in drawn)
+            CombatController.scaledShare(
+              share,
+              families: shippedEncounterRules().families,
+            ),
+        ]),
+      );
+      final species = {for (final share in entered) share.data.id};
+      if (species.length == 2) mixed++;
+      expect(
+        [
+          for (final share in drawn)
+            if (share.isChampion) share.data.id,
+        ],
+        species.contains('rat') ? ['rat'] : isEmpty,
+        reason: 'graine $seed',
+      );
+
+      // Vide quand la graine tire moins de places que l'hydre n'en prend.
+      final bodies = elite([carrier], seed);
+      if (bodies.isNotEmpty) alone++;
+      expect(bodies.where((share) => share.isChampion), isEmpty);
+    }
+    expect(mixed, greaterThan(0));
+    expect(alone, greaterThan(0));
+  });
+
   test('les degats en trop sur une tete sont perdus', () {
     open();
     play(lethal, on: 'milieu');
@@ -490,6 +544,35 @@ void main() {
       runEnemyPhaseStart(combat);
       expect(species(), ['milieu', 'droite']);
       expect([rageOn('milieu'), rageOn('droite')], [2, 2]);
+    });
+
+    test('une seule tete tuee par une marque, a la fermeture de la phase : les '
+        'deux autres enragent, avancent d un seul pas, et rien n est gagne', () {
+      open(middle: [
+        for (final blow in [4, 6, 8]) intentJson(blowJson(blow)),
+      ]);
+      final marked = head('gauche');
+      combat.updateEnemyStats(
+        marked.id,
+        marked.stats
+            .copyWith(currentPv: 1)
+            .addStatus(EffectResolver.createStatus('mark', 9, 1)!),
+      );
+      final step = head('milieu').intentStep;
+
+      runEnemyPhase(combat);
+      expect(species(), ['gauche', 'milieu', 'droite']);
+      combat.closeEnemyPhase();
+      expect(species(), ['milieu', 'droite']);
+      expect([rageOn('milieu'), rageOn('droite')], [2, 2]);
+
+      combat.endEnemyTurn();
+      expect([rageOn('milieu'), rageOn('droite')], [2, 2]);
+      expect(head('milieu').intentStep, step + 1);
+      expect(head('milieu').currentIntent, same(head('milieu').data.intents[1]));
+      expect(state().isCombatEnded, isFalse);
+      expect(state().defeatedEnemies, isEmpty);
+      expect(kills(), 0);
     });
 
     test('elle ne va pas a un ennemi qui n est pas du corps', () {

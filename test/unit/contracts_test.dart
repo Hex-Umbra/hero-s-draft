@@ -390,6 +390,39 @@ void main() {
       expect(ContractRules.cries(before, after, 'fr'), {'Signé pour toi !'});
       expect(ContractRules.cries(before, after, 'en'), {'Signed for you!'});
       expect(ContractRules.cries(after, after, 'fr'), isEmpty);
+      // Relevé, il revient sur un plateau d'où il était absent.
+      expect(ContractRules.cries(const [], after, 'fr'), isEmpty);
+      expect(ContractRules.signedBetween(const [], after), isEmpty);
+    });
+
+    test('derriere un elan, l offre et les coups de plus restent a leur '
+        'intention', () {
+      const windUp = {
+        'effects': [
+          {'type': 'wind_up', 'target': 'self'},
+        ],
+      };
+      pose([
+        peddler(
+          peddlerJson(
+            intents: [windUp, offeringJson(), windUp, smallBlowJson()],
+            traits: [
+              contractsTraitJson(list: [manaContractJson()]),
+            ],
+          )..remove('phases'),
+        ),
+      ]);
+      expect(offered(), isNull);
+      expect(nextTurn(), 0);
+      expect(foe().ledger.signed, isEmpty);
+
+      expect(offered(), 'mana');
+      expect(nextTurn(), 4);
+      expect(foe().ledger.signed, hasLength(1));
+
+      expect(nextTurn(), 0);
+      expect(foe().ledger.signed, hasLength(1));
+      expect(nextTurn(), 10);
     });
   });
 

@@ -33,7 +33,7 @@ abstract final class FaultRules {
     ];
   }
 
-  /// [enemy], son intention [played] jouée : si un de ses coups pesait les
+  /// [enemy], son intention écrite [played] jouée : si un de ses coups pesait les
   /// fautes, le compte repart de zéro (F13), et sans aucune faute il prend
   /// l'altération de l'innocence (F14), telle qu'écrite, à la place de celle
   /// qu'une innocence d'avant lui a laissée. Lui-même sinon, ou à 0 PV.
@@ -69,7 +69,8 @@ abstract final class FaultRules {
       );
 
   /// Les cris, dans [locale], des innocences prononcées entre [before] et
-  /// [after], deux états du plateau (F14).
+  /// [after], deux états du plateau (F14). Un ennemi absent de [before] entre ou
+  /// se relève : ses innocences passées ne se recrient pas.
   static Set<String> cries(
     Iterable<EnemyInstance> before,
     Iterable<EnemyInstance> after,
@@ -80,8 +81,9 @@ abstract final class FaultRules {
     };
     return {
       for (final enemy in after)
-        for (final innocent in enemy.acquittals.skip(heard[enemy.id] ?? 0))
-          innocent.shoutOf(locale),
+        if (heard[enemy.id] case final count?)
+          for (final innocent in enemy.acquittals.skip(count))
+            innocent.shoutOf(locale),
     };
   }
 }

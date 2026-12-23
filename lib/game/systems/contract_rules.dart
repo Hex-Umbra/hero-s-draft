@@ -89,7 +89,8 @@ abstract final class ContractRules {
       );
 
   /// Les signatures, du héros ou d'un porteur, faites entre [before] et
-  /// [after], deux états du plateau, dans l'ordre du plateau.
+  /// [after], deux états du plateau, dans l'ordre du plateau. Un ennemi absent
+  /// de [before] entre ou se relève : ses Contrats passés n'y sont pas neufs.
   static List<ContractSignature> signedBetween(
     Iterable<EnemyInstance> before,
     Iterable<EnemyInstance> after,
@@ -99,8 +100,9 @@ abstract final class ContractRules {
     };
     return [
       for (final enemy in after)
-        for (final entry in enemy.ledger.signed.skip(known[enemy.id] ?? 0))
-          (bearer: enemy, entry: entry),
+        if (known[enemy.id] case final count?)
+          for (final entry in enemy.ledger.signed.skip(count))
+            (bearer: enemy, entry: entry),
     ];
   }
 

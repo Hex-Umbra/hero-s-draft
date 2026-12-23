@@ -349,9 +349,10 @@ class TurnPhaseManager {
   /// 10, A28), et ses fautes restent pour le coup suivant (biomes, vague 4,
   /// F13). Un ennemi qui éclôt compte ici le tour qu'il joue : gelé ou annulé,
   /// aucun (A12). Son intention jouée, le compte des fautes se juge
-  /// ([FaultRules.judged]), sauf si elle vient de tuer le héros. Puis il signe le
-  /// Contrat qu'il tendait et que le héros a laissé (vague 4, F19) ; un coup
-  /// annulé ne l'en empêche pas, le gel éteint l'offre.
+  /// ([FaultRules.judged]) sur l'intention écrite : un élan montre le prix du
+  /// coup qui le suit et ne le pèse pas. Rien si elle vient de tuer le héros.
+  /// Puis il signe le Contrat qu'il tendait et que le héros a laissé (vague 4,
+  /// F19) ; un coup annulé ne l'en empêche pas, le gel éteint l'offre.
   void resolveEnemyIntent(String enemyId) {
     final index =
         controller.currentState.enemies.indexWhere((e) => e.id == enemyId);
@@ -390,8 +391,9 @@ class TurnPhaseManager {
         .where((e) => e.id == enemyId)
         .firstOrNull;
     if (struck == null) return;
-    final settled =
-        ContractRules.signedByBearer(FaultRules.judged(struck, intent));
+    final settled = ContractRules.signedByBearer(
+      FaultRules.judged(struck, enemy.currentIntent!),
+    );
     if (!identical(settled, struck)) controller.updateEnemy(settled);
   }
 

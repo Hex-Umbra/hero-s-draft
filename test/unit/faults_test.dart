@@ -302,6 +302,33 @@ void main() {
       expect(foe().faults, 0);
     });
 
+    test('un elan ne pese rien : les fautes qu il voit restent pour le coup '
+        'qui le suit', () {
+      final winding = magistrateJson(
+        intents: [
+          {
+            'forbids': 'attack',
+            'effects': [
+              {'type': 'wind_up', 'target': 'self'},
+            ],
+          },
+          weighingJson(perFault: 3),
+        ],
+      )..remove('phases');
+      pose([magistrate(winding)]);
+      play(strike(5));
+      play(strike(5));
+      expect(announced(), 16);
+
+      expect(nextTurn(), 0);
+      expect(foe().faults, 2);
+      expect(announced(), 16);
+
+      expect(nextTurn(), 16);
+      expect(foe().faults, 0);
+      expect(foe().acquittals, isEmpty);
+    });
+
     test('un coup annule ne pese rien : ses fautes restent, sans faute il '
         'n est pas innocent', () {
       final needy = magistrateJson(
@@ -458,6 +485,8 @@ void main() {
       expect(FaultRules.cries(before, after, 'fr'), {'Blanchi !'});
       expect(FaultRules.cries(before, after, 'en'), {'Cleared!'});
       expect(FaultRules.cries(after, after, 'fr'), isEmpty);
+      // Relevé, il revient sur un plateau d'où il était absent.
+      expect(FaultRules.cries(const [], after, 'fr'), isEmpty);
       nextTurn();
       expect(
         FaultRules.cries(after, combat.currentState.enemies, 'fr'),
